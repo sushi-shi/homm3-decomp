@@ -650,18 +650,19 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
             const unsigned short* s = src;
             const unsigned short* od = odst;
             for (int x = 0; x < width; x++) {
-                int fromRed = *od & Bitmap16Bit::red_mask;
+                // Original: or (a C++ alternative token).
+                const int oldRed = *od & Bitmap16Bit::red_mask;
                 int toRed = *s & Bitmap16Bit::red_mask;
-                int fromGreen = *od & Bitmap16Bit::green_mask;
+                const int og = *od & Bitmap16Bit::green_mask;
                 int toGreen = *s & Bitmap16Bit::green_mask;
-                int fromBlue = *od & Bitmap16Bit::blue_mask;
+                const int oldBlue = *od & Bitmap16Bit::blue_mask;
                 int toBlue = *s & Bitmap16Bit::blue_mask;
                 const int outRed =
-                    ((toRed - fromRed) * factor >> FRACTION_BITS) + fromRed;
+                    ((toRed - oldRed) * factor >> FRACTION_BITS) + oldRed;
                 const int outGreen =
-                    ((toGreen - fromGreen) * factor >> FRACTION_BITS) + fromGreen;
+                    ((toGreen - og) * factor >> FRACTION_BITS) + og;
                 const int outBlue =
-                    ((toBlue - fromBlue) * factor >> FRACTION_BITS) + fromBlue;
+                    ((toBlue - oldBlue) * factor >> FRACTION_BITS) + oldBlue;
                 *d = static_cast<unsigned short>(
                     (outRed & Bitmap16Bit::red_mask)
                     | (outGreen & Bitmap16Bit::green_mask)
@@ -744,24 +745,24 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
         height = WINDOW_SCREEN_HEIGHT - startY;
     if (width <= 0 || height <= 0)
         return;
-    int savedColorCycling = colorCyclingOn;
+    int iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
     if (iFadeTime == -1)
         iFadeTime = DEFAULT_FADE_TIME;
-    Bitmap16Bit target(width, height);
-    target.Grab(screenBitmap, startX, startY);
+    Bitmap16Bit bmpFizzleTarget(width, height);
+    bmpFizzleTarget.Grab(screenBitmap, startX, startY);
     NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     NextFlashFrame(startX, startY, width, height, iFadeTime);
-    target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
+    bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     NextFlashFrame(startX, startY, width, height, iFadeTime);
-    target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
+    bmpFizzleTarget.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     NextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     BlitToScreenWithPointer(startX, startY, width, height);
-    colorCyclingOn = savedColorCycling;
+    colorCyclingOn = iColorCyclingSave;
     ReleaseFizzleSource();
 }
 
@@ -820,14 +821,14 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 for (int x = 0; x < sw; ++x) {
                     if (*s) {
                         unsigned short color = spal[*s];
-                        int oldRed = *od & Bitmap16Bit::red_mask;
+                        const int oldRed = *od & Bitmap16Bit::red_mask;
                         int red = color & Bitmap16Bit::red_mask;
-                        int oldGreen = *od & Bitmap16Bit::green_mask;
+                        const int og = *od & Bitmap16Bit::green_mask;
                         int green = color & Bitmap16Bit::green_mask;
-                        int oldBlue = *od & Bitmap16Bit::blue_mask;
+                        const int oldBlue = *od & Bitmap16Bit::blue_mask;
                         int blue = color & Bitmap16Bit::blue_mask;
                         int newRed = ((red - oldRed) * factor >> shift) + oldRed;
-                        int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
+                        int newGreen = ((green - og) * factor >> shift) + og;
                         int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                         *d = static_cast<unsigned short>(
                             (newRed & Bitmap16Bit::red_mask)
@@ -851,14 +852,14 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
                 const unsigned short* od = odst;
                 for (int x = 0; x < sw; ++x) {
                     unsigned short color = spal[*s];
-                    int oldRed = *od & Bitmap16Bit::red_mask;
+                    const int oldRed = *od & Bitmap16Bit::red_mask;
                     int red = color & Bitmap16Bit::red_mask;
-                    int oldGreen = *od & Bitmap16Bit::green_mask;
+                    const int og = *od & Bitmap16Bit::green_mask;
                     int green = color & Bitmap16Bit::green_mask;
-                    int oldBlue = *od & Bitmap16Bit::blue_mask;
+                    const int oldBlue = *od & Bitmap16Bit::blue_mask;
                     int blue = color & Bitmap16Bit::blue_mask;
                     int newRed = ((red - oldRed) * factor >> shift) + oldRed;
-                    int newGreen = ((green - oldGreen) * factor >> shift) + oldGreen;
+                    int newGreen = ((green - og) * factor >> shift) + og;
                     int newBlue = ((blue - oldBlue) * factor >> shift) + oldBlue;
                     *d = static_cast<unsigned short>(
                         (newRed & Bitmap16Bit::red_mask)
@@ -928,11 +929,11 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
-                unsigned long blue = (*pixelSrc & red_mask_2) >> shift;
-                unsigned long green = (*pixelSrc & green_mask_2) >> shift;
-                unsigned long red = (*pixelSrc & blue_mask_2) >> shift;
-                *pixelDst = (blue & red_mask_2) | (green & green_mask_2)
-                    | (red & blue_mask_2);
+                const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
+                const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
+                const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
+                *pixelDst = (r & red_mask_2) | (g & green_mask_2)
+                    | (b & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }
@@ -1003,11 +1004,11 @@ void heroWindowManager::FadeFromBlack(int speed)
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;
             for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
-                unsigned long blue = (*pixelSrc & red_mask_2) >> shift;
-                unsigned long green = (*pixelSrc & green_mask_2) >> shift;
-                unsigned long red = (*pixelSrc & blue_mask_2) >> shift;
-                *pixelDst = (blue & red_mask_2) | (green & green_mask_2)
-                    | (red & blue_mask_2);
+                const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
+                const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
+                const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
+                *pixelDst = (r & red_mask_2) | (g & green_mask_2)
+                    | (b & blue_mask_2);
                 pixelDst++;
                 pixelSrc++;
             }

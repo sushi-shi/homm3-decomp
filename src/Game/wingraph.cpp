@@ -247,7 +247,7 @@ DC_LOC(260, 107)
 void RobAppBlit(tagRECT* comb_rect)
 {
     HRESULT result;
-    RECT screenRect;
+    RECT rcDest;
     POINT window_origin;
     RECT pointerRect;
     RECT sourceRect;
@@ -266,17 +266,17 @@ void RobAppBlit(tagRECT* comb_rect)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);
 
-    screenRect = *comb_rect;
+    rcDest = *comb_rect;
     window_origin.x = 0;
     window_origin.y = 0;
     ClientToScreen(hwndApp, &window_origin);
-    OffsetRect(&screenRect, window_origin.x, window_origin.y);
+    OffsetRect(&rcDest, window_origin.x, window_origin.y);
 
     if (gpMouseManager->LastDraw.right <= comb_rect->left
         || comb_rect->right <= gpMouseManager->LastDraw.left
         || gpMouseManager->LastDraw.bottom <= comb_rect->top
         || comb_rect->bottom <= gpMouseManager->LastDraw.top) {
-        DDBlit(lpFrontBuffer, screenRect, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
     } else {
         if (gpMouseManager) {
             while (gpMouseManager->isBusy())
@@ -290,11 +290,11 @@ void RobAppBlit(tagRECT* comb_rect)
                    DDBLT_WAIT);
             if (gpMouseManager->IsVis() && gpMouseManager->Sprite
                 && gpMouseManager->GetFrame() >= 0) {
-                DDSURFACEDESC surfaceDesc;
-                memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-                surfaceDesc.dwSize = sizeof(surfaceDesc);
+                DDSURFACEDESC ddsd;
+                memset(&ddsd, 0, sizeof(ddsd));
+                ddsd.dwSize = sizeof(ddsd);
 #line 278
-                result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
+                result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                              __FILE__), __LINE__);
@@ -302,9 +302,9 @@ void RobAppBlit(tagRECT* comb_rect)
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left, pointerRect.bottom - pointerRect.top,
-                    static_cast<unsigned short*>(surfaceDesc.lpSurface),
-                    pointerRect.left, pointerRect.top, surfaceDesc.dwWidth,
-                    surfaceDesc.dwHeight, surfaceDesc.lPitch, false, true);
+                    static_cast<unsigned short*>(ddsd.lpSurface),
+                    pointerRect.left, pointerRect.top, ddsd.dwWidth,
+                    ddsd.dwHeight, ddsd.lPitch, false, true);
                 result = lpBackBuffer->Unlock(NULL);
                 if (result != DD_OK)
                     DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -312,7 +312,7 @@ void RobAppBlit(tagRECT* comb_rect)
             }
         }
 
-        DDBlit(lpFrontBuffer, screenRect, lpBackBuffer, *comb_rect, DDBLT_WAIT);
+        DDBlit(lpFrontBuffer, rcDest, lpBackBuffer, *comb_rect, DDBLT_WAIT);
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
@@ -321,23 +321,23 @@ void RobAppBlit(tagRECT* comb_rect)
         }
     }
 
-    DDSURFACEDESC surfaceDesc;
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
+    DDSURFACEDESC ddsd;
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
 #line 315
-    result = lpBackBuffer->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
+    result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);
 
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
-            surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
-            static_cast<unsigned short*>(surfaceDesc.lpSurface));
+            ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+            static_cast<unsigned short*>(ddsd.lpSurface));
     }
     InitWin.reference(
-        surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
-        static_cast<unsigned short*>(surfaceDesc.lpSurface));
+        ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+        static_cast<unsigned short*>(ddsd.lpSurface));
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);
@@ -602,27 +602,27 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
                                            unsigned long height,
                                            int bPrimary)
 {
-    DDSURFACEDESC surfaceDesc;
+    DDSURFACEDESC ddsd;
     HRESULT result;
-    IDirectDrawSurface* surface;
+    IDirectDrawSurface* psurf;
 
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
 
     if (bPrimary) {
         // The primary is the display itself and has no size of its own.
-        surfaceDesc.dwFlags = DDSD_CAPS;
-        surfaceDesc.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+        ddsd.dwFlags = DDSD_CAPS;
+        ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
     } else {
         // Every other surface is an off-screen buffer in system memory.
-        surfaceDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-        surfaceDesc.ddsCaps.dwCaps =
+        ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
+        ddsd.ddsCaps.dwCaps =
             DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-        surfaceDesc.dwHeight = height;
-        surfaceDesc.dwWidth = width;
+        ddsd.dwHeight = height;
+        ddsd.dwWidth = width;
     }
 
-    result = lpDD->CreateSurface(&surfaceDesc, &surface, NULL);
+    result = lpDD->CreateSurface(&ddsd, &psurf, NULL);
     if (result != DD_OK)
         DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -631,48 +631,46 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
 
     if (!bPrimary) {
         // Lock it once: both 16-bit bitmaps draw straight into its memory.
-        result = surface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
+        result = psurf->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      __FILE__), __LINE__);
 
         if (gpWindowManager->screenBitmap) {
             gpWindowManager->screenBitmap->reference(
-                surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
-                static_cast<unsigned short*>(surfaceDesc.lpSurface));
+                ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+                static_cast<unsigned short*>(ddsd.lpSurface));
         }
         InitWin.reference(
-            surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
-            static_cast<unsigned short*>(surfaceDesc.lpSurface));
+            ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+            static_cast<unsigned short*>(ddsd.lpSurface));
     }
 
-    return surface;
+    return psurf;
 }
 
 // DC DDInitGraphics:248 and DDCleanUpWinGraphics:1524 retain these ordinary
 // source-static calls; inlined in DDInitGraphics/DDCleanUpWinGraphics.
 // DDSURFACEDESC (108 bytes) is the v1 API replacement for DC's
-// DDSURFACEDESC2. Original names: DDCreateMouseSurfaces,
-// DDReleaseMouseSurfaces; locals ddsd and color_key. DC:1256 calls RGBto16
-// separately for both key endpoints.
+// DDSURFACEDESC2. DC:1256 calls RGBto16 separately for both key endpoints.
 DC_ADDRESS(0x199598, 0x134)
 DC_LOC(1238, 49)
 #line 634
 static void DDCreateMouseSurfaces()
 {
-    DDSURFACEDESC surfaceDesc;
+    DDSURFACEDESC ddsd;
     HRESULT result;
 
     // The pointer image, drawn with cyan as its transparent colour.
 
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
 
-    surfaceDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-    surfaceDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-    surfaceDesc.dwHeight = 64;
-    surfaceDesc.dwWidth = 64;
-    result = lpDD->CreateSurface(&surfaceDesc, &MouseSurface, NULL);
+    ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
+    ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+    ddsd.dwHeight = 64;
+    ddsd.dwWidth = 64;
+    result = lpDD->CreateSurface(&ddsd, &MouseSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);
@@ -682,28 +680,28 @@ static void DDCreateMouseSurfaces()
     color_key.dwColorSpaceHighValue = RGBto16(0, 255, 255);
     MouseSurface->SetColorKey(DDCKEY_SRCBLT, &color_key);
     // The screen under the pointer, saved while it is drawn.
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
 
-    surfaceDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-    surfaceDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-    surfaceDesc.dwHeight = 64;
-    surfaceDesc.dwWidth = 64;
-    result = lpDD->CreateSurface(&surfaceDesc, &SaveMouseSurface, NULL);
+    ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
+    ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+    ddsd.dwHeight = 64;
+    ddsd.dwWidth = 64;
+    result = lpDD->CreateSurface(&ddsd, &SaveMouseSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);
 
     // The surface the pointer is composited in, twice the image size
     // each way.
-    memset(&surfaceDesc, 0, sizeof(surfaceDesc));
-    surfaceDesc.dwSize = sizeof(surfaceDesc);
+    memset(&ddsd, 0, sizeof(ddsd));
+    ddsd.dwSize = sizeof(ddsd);
 
-    surfaceDesc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-    surfaceDesc.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
-    surfaceDesc.dwHeight = 128;
-    surfaceDesc.dwWidth = 128;
-    result = lpDD->CreateSurface(&surfaceDesc, &MouseWorkSurface, NULL);
+    ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
+    ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
+    ddsd.dwHeight = 128;
+    ddsd.dwWidth = 128;
+    result = lpDD->CreateSurface(&ddsd, &MouseWorkSurface, NULL);
     if (result != DD_OK)
         DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                  __FILE__), __LINE__);

@@ -287,9 +287,9 @@ int town::save(TAbstractFile* outfile)
 {
     int spell;
     char char_buffer;
-    char posBuffer;
+    unsigned char uchar_buffer;
     int count;
-    unsigned char spellBuf[kNumSpells];
+    unsigned char outBuf[kNumSpells];
 
     char_buffer = id;
     count = outfile->write(&char_buffer, sizeof(char_buffer));
@@ -311,25 +311,25 @@ int town::save(TAbstractFile* outfile)
     count = outfile->write(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    posBuffer = mapX;
-    count = outfile->write(&posBuffer, sizeof(posBuffer));
-    if (count < sizeof(posBuffer))
+    uchar_buffer = mapX;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    posBuffer = mapY;
-    count = outfile->write(&posBuffer, sizeof(posBuffer));
-    if (count < sizeof(posBuffer))
+    uchar_buffer = mapY;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    posBuffer = mapZ;
-    count = outfile->write(&posBuffer, sizeof(posBuffer));
-    if (count < sizeof(posBuffer))
+    uchar_buffer = mapZ;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    posBuffer = boatX;
-    count = outfile->write(&posBuffer, sizeof(posBuffer));
-    if (count < sizeof(posBuffer))
+    uchar_buffer = boatX;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
-    posBuffer = boatY;
-    count = outfile->write(&posBuffer, sizeof(posBuffer));
-    if (count < sizeof(posBuffer))
+    uchar_buffer = boatY;
+    count = outfile->write(&uchar_buffer, sizeof(uchar_buffer));
+    if (count < sizeof(uchar_buffer))
         return -1;
 
     count = town_army.save(outfile);
@@ -376,13 +376,13 @@ int town::save(TAbstractFile* outfile)
     if (count < sizeof(townSpells))
         return -1;
 
-    memset(spellBuf, 0, sizeof(spellBuf));
+    memset(outBuf, 0, sizeof(outBuf));
     for (spell = 0; spell < kNumSpells; ++spell) {
         if (SpellDisabledMask[spell])
-            spellBuf[spell / 8] |= 1 << (spell % 8);
+            outBuf[spell / 8] |= 1 << (spell % 8);
     }
-    count = outfile->write(spellBuf, sizeof(spellBuf));
-    if (count < sizeof(spellBuf))
+    count = outfile->write(outBuf, sizeof(outBuf));
+    if (count < sizeof(outBuf))
         return -1;
 
     char_buffer = ManaVortexFull;
@@ -1401,21 +1401,21 @@ static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
     int i;
-    std::string text;
+    std::string msg;
     for (i = 0; i < rewards.size(); i++) {
         if (i > 0) {
             if (i == rewards.size() - 1)
-                text += (*GameText)[GENERAL_TEXT_LIST_AND];
+                msg += (*GameText)[GENERAL_TEXT_LIST_AND];
             else
-                text += ", ";
+                msg += ", ";
         }
-        text += GetBuildingName(this_town->townType, rewards[i].qualifier);
+        msg += GetBuildingName(this_town->townType, rewards[i].qualifier);
     }
-    text = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
-                         this_town->cName.c_str(), text.c_str());
+    msg = format_string((*GameText)[GENERAL_TEXT_EVENT_BUILDINGS_FORMAT],
+                         this_town->cName.c_str(), msg.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
-        extended_dialog(text.c_str(), rewards, -1, -1, 0);
+        extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
 

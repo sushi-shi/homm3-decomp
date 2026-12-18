@@ -2606,10 +2606,10 @@ tagPOINT combatManager::hex_to_point(long hex)
 {
     long col = GridX(hex);
     long row = GridY(hex);
-    tagPOINT point;
-    point.x = col - (row + 1) / 2;
-    point.y = col + row / 2;
-    return point;
+    tagPOINT result;
+    result.x = col - (row + 1) / 2;
+    result.y = col + row / 2;
+    return result;
 }
 
 DC_ADDRESS(0x15368c, 0x48)
@@ -2617,13 +2617,13 @@ MAC_ADDRESS(0x194bac, 0x5c)
 DC_LOC(3121, 10)
 long combatManager::point_to_hex(tagPOINT point)
 {
-    long col = (point.x + point.y + 1) / 2;
-    long row = point.y - point.x;
-    if (col <= 0 || col >= COMBAT_GRID_LAST_COLUMN)
+    long x = (point.x + point.y + 1) / 2;
+    long y = point.y - point.x;
+    if (x <= 0 || x >= COMBAT_GRID_LAST_COLUMN)
         return -1;
-    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT)
+    if (y < 0 || y >= COMBAT_GRID_ROW_COUNT)
         return -1;
-    return GetHexIndex(col, row);
+    return GetHexIndex(x, y);
 }
 
 DC_ADDRESS(0x1536d4, 0x60)
@@ -4957,7 +4957,7 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
 
     const char* targetName = targetArmy ? targetArmy->GetName() : NULL;
     const char* spellName = akSpellTraits[spellId].m_name;
-    std::string message;
+    std::string result;
     switch (bIsMonsterSpell) {
     case eCasterCreature:
         switch (spellId) {
@@ -4974,48 +4974,48 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
                             * targetArmy->poison_penalty + 0.95f)
                 - targetArmy->sMonInfo.hitPoints;
             if (targetArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_AGE_ONE_FORMAT],
+                result = format_string((*GameText)[GENERAL_TEXT_AGE_ONE_FORMAT],
                                         targetName, lost);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_AGE_MANY_FORMAT],
+                result = format_string((*GameText)[GENERAL_TEXT_AGE_MANY_FORMAT],
                                         targetName, lost);
             break;
         }
         case eSpellDisease:
             if (targetArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_DISEASE_ONE_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_DISEASE_ONE_FORMAT], targetName);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_DISEASE_MANY_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_DISEASE_MANY_FORMAT], targetName);
             break;
         case eSpellDispelHelpful:
-            message = format_string((*GameText)[GENERAL_TEXT_DISPEL_BENEFICIAL_SPELLS_FORMAT], targetName);
+            result = format_string((*GameText)[GENERAL_TEXT_DISPEL_BENEFICIAL_SPELLS_FORMAT], targetName);
             break;
         case eSpellBlind:
-            message = format_string((*GameText)[GENERAL_TEXT_BLIND_FORMAT], targetName);
+            result = format_string((*GameText)[GENERAL_TEXT_BLIND_FORMAT], targetName);
             break;
         case eSpellCurse:
-            message = format_string((*GameText)[GENERAL_TEXT_MISFORTUNE_FORMAT], targetName);
+            result = format_string((*GameText)[GENERAL_TEXT_MISFORTUNE_FORMAT], targetName);
             break;
         case eSpellStoneGaze:
             if (targetArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_PETRIFY_ONE_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_PETRIFY_ONE_FORMAT], targetName);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_PETRIFY_MANY_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_PETRIFY_MANY_FORMAT], targetName);
             break;
         case eSpellBind:
-            message = format_string((*GameText)[GENERAL_TEXT_BIND_FORMAT], targetName);
+            result = format_string((*GameText)[GENERAL_TEXT_BIND_FORMAT], targetName);
             break;
         case eSpellPoison:
             if (targetArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_POISON_ONE_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_POISON_ONE_FORMAT], targetName);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_POISON_MANY_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_POISON_MANY_FORMAT], targetName);
             break;
         case eSpellParalyze:
             if (targetArmy->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_PARALYZE_ONE_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_ONE_FORMAT], targetName);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
+                result = format_string((*GameText)[GENERAL_TEXT_PARALYZE_MANY_FORMAT], targetName);
             break;
         default: {
             // Every OTHER creature ability names its own caster - the
@@ -5024,13 +5024,13 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
             const army* caster = get_current_army();
             const char* casterName = caster->GetName();
             if (caster->numTroops == 1)
-                message = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_ONE_FORMAT],
+                result = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_ONE_FORMAT],
                                         casterName, spellName);
             else
-                message = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_MANY_FORMAT],
+                result = format_string((*GameText)[GENERAL_TEXT_CREATURE_CASTS_SPELL_MANY_FORMAT],
                                         casterName, spellName);
             if (targetName)
-                message += format_string((*GameText)[GENERAL_TEXT_SPELL_TARGET_SUFFIX_FORMAT],
+                result += format_string((*GameText)[GENERAL_TEXT_SPELL_TARGET_SUFFIX_FORMAT],
                                          targetName);
             break;
         }
@@ -5049,21 +5049,21 @@ void combatManager::ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spell
             artifact = eArtifactArmorOfTheDamned;
             break;
         }
-        message = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
+        result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
                                 akArtifactTraits[artifact].m_name, spellName);
         break;
     }
     default:
         if (targetName)
-            message = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
+            result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT],
                                     Heroes[currControl]->name, spellName,
                                     targetName);
         else
-            message = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
+            result = format_string((*GameText)[GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT],
                                     Heroes[currControl]->name, spellName);
         break;
     }
-    mainWindow->combat_message(message.c_str(), true, false);
+    mainWindow->combat_message(result.c_str(), true, false);
 }
 
 // The spell-effect sprite cache: it keys on powSpellEffect, releases the held
