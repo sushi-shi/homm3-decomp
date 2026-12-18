@@ -24,7 +24,6 @@
 #include "abstractfile.h"
 #include "artifact.h"
 #include "map_io.h"
-#include "campaignbrief.h"
 #include "castle.h"
 #include "customcampaign_legacy.h"
 #include "gzinflatebuf.h"
@@ -1099,59 +1098,15 @@ int t_crossover_options::get_bonus_frame(int which) const
 // own scenario but the last completed scenario sharing its crossover slot;
 // the map name itself is only available after re-opening the campaign file
 // and inflating that scenario's header.
-// Mac +0x93974 calls the retained campaign score scan at +0x98b7c, and
-// +0x93a58 calls t_campaign_header::get_map_header (+0x96c64), ignoring
-// its result. Complete expands both; the retained Windows get_map_header
-// body (0x488810) is exact and its expansion calls the scenario's.
-// Sharing the choice-to-score lookup with the icon and get_hero_pool_id callers restores
-// the retained get_map_header call and all 19 retail blocks: 75.24 -> 92.51%.
-// Remaining named differences are map/_Tree destruction and a retained
-// vector<THeroID>::_Destroy; preserve the complete canonical helper path.
-// Native +0x93a64..+0x93a8c obtains the map-name pointer before the text
-// lookup and constructs the formatted string directly in the return slot.
-// A named string result adds two CodeWarrior copies absent from that body.
-// The old flattened source gave 86.04%, but omitted both Mac helpers.
-// 2026-11-28: retail expands ~CMapHeaderData's vector<THeroID>::_Destroy
-// here, which the replay admits with get_pool_scenario at cost
-// 106..124 (141 before) or the root at cb 509..510; a free getCrossoverSlot
-// overshoots and moves eleven decisions. Mac's scan addresses each score
-// element once (0x98b9c), so findLatest binds it to a reference. Cost
-// 125 + getCrossoverSlot 50 reproduces retail's call set: 92.53 -> 95.31%.
-// Heavier: a for-scoped index (+3), nested ifs (+7..+10), a continue
-// guard (+7); const findLatest (+3). The residual is scheduling: the
-// source -1 store, the gpGame reload, get_map_header's scenario pointer
-// through EAX and the GameText register. t_campaign_header::open
-// expands the same _Destroy.
-// 2026-12-06 (95.31 -> 98.71): get_map_header reaches its scenario through
-// getScenario(which). Retail forms the pointer in EAX and moves it to ECX
-// (0x4856d5..0x4856e6), an inlined getter's result, and the GameText
-// register follows; the retained 0x488810 body stays exact. Left: the
-// scan's -1 store stands after the offset counter's zero store, and the
-// latch reloads gpGame before the campaign copy. One object for every
-// declaration and initialization order of score and source in findLatest
-// (for-head, comma, score first); a pointer to the campaign or a nested
-// slot argument are flat, gpGame->sCampaign written at either call 84.83.
-// 2026-12-10 (98.71 -> 99.35): as the /Od SoD 3.1 body (0x4eefd0) has it,
-// the header cast and the map name's c_str() stand at their uses (no
-// locals) and the campaign is held through a pointer (flat). Left: the
-// scan's -1 store before the offset counter's (state oracle: no compiler
-// state reaches it). The SoD score accessor in getCrossoverSlot 98.71,
-// reusing one index variable flat, the compare's operands swapped 97.82,
-// the scan indexing m_mapScores at every use 94.91.
-// 2026-12-11: the residual is the order of the two strength-reduced
-// induction variables' preheader stores (score*20 into [ebp+0x10], source*20
-// = -20); the state oracle (handles, phase, inline, rotate, color,
-// priority, bins, addr) finds no state for it. Flat: `!(order < ...)`, a
-// const info reference, a static_cast source store, an info pointer
-// local, get_scenario(source) in the compare, the score zero hoisted out
-// of the for head. The SoD continue form and nested ifs (95.55, inline
-// budget) keep the same store order.
-// 2026-12-11 (lane FA): 99.35 -> 100. The two induction stores follow the
-// scan's /Od shape, which had only been tried without the cost it needs:
-// the scenario named and reused for the result, the slot read through
-// get_scenario (no getCrossoverSlot here; Mac expands that lookup too) and
-// get_pool_scenario as SoD 3.1 wrote it, at cost 163 (its note).
-// The body is byte-equal to od 0x4eefd0 at /ZI.
+// Mac 0x93974 calls get_pool_scenario (0x98b7c), then 0x93a58 calls
+// t_campaign_header::get_map_header (0x96c64). Complete expands both
+// and calls t_scenario::get_map_header at 0x4856d4. It obtains the slot
+// through get_scenario and reuses the scenario variable for the result,
+// as in SoD 3.1 at 0x4eefd0.
+// Mac 0x93a64..0x93a8c takes the map name before the text lookup and
+// constructs the formatted string directly in the return slot. Naming a
+// string result adds two copies. A separate slot helper also changes the
+// inlining of CMapHeaderData's destructor.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(t_campaign_header::Load 0x488880), retail-only
 OD_ADDRESS(0x4eefd0, 0xf0)
@@ -2993,27 +2948,17 @@ void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
     }
 }
 
-// Mac +0x98b7c retains this scan between trim_hero_pools and the
-// epilogue wrapper. Its sole direct caller is getText at +0x93974; the
-// Windows caller expands the same loop. It returns a score-table index.
-// The body is the /Od SoD 3.1 one (od 0x4f5820, byte-equal at /ZI): a const
-// member that indexes m_mapScores at every use, a completed test around an
-// index `continue` and an order `continue`, the index signed. Its caller
-// t_crossover_options::get_right_click_text (od 0x4eefd0) reads the choice's score
-// through get_scenario in place. Written so, getText is 100% once this body
-// costs 161..174 tuples (`vc6 states --knob inline`: at 157..160 retail's
-// get_map_header call is expanded and ~CMapHeaderData's _Destroy is not,
-// 76.55%; that is the 75.91 once read as "Complete reworked this code").
-// FLAGGED FOR CLEANUP (accepted for 100%): `long source` (2026-12-11). With
-// an int result the body costs 160; the long's two conversions bring it to
-// 163 and leave the /Od bytes as they are. Cleanup target: Complete's real
-// declaration types here (an unsigned index is 157, an unsigned char
-// completed flag one less).
+// Later entries win ties in completion order. Return the index in the
+// score table, which can differ from the requested crossover slot.
+//
+// Mac 0x98b7c and SoD 3.1 at 0x4f5820 test the signed previous index
+// before comparing orders. SoD indexes m_mapScores at every use. Binding
+// a score reference changes the induction variables in the Windows caller.
 MAC_ADDRESS(0x098b7c, 0x74)
 int t_campaign_state::get_pool_scenario(int slot) const
 {
     int score;
-    long source = -1;
+    int source = -1;
     for (score = 0; score < m_mapScores.size(); ++score) {
         if (!m_mapScores[score].m_completed
             || m_mapScores[score].m_index != slot)

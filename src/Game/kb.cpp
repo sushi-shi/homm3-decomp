@@ -4072,8 +4072,6 @@ short game::get_map_score() const
                               * static_cast<float>(baseScore));
 }
 
-std::string get_campaign_name();
-
 // The victory screen.  The four numbers the high-score table wants are
 // gathered per high-score type - a scenario win reads the map score
 // family and the calendar, a campaign win the campaign's own score and

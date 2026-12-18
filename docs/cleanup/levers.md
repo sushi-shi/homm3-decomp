@@ -610,16 +610,6 @@ same register outcome.
   /Od SoD 3.1 one; the three addresses they order are `[top + row]` twice
   and the skill byte's `[hero + lookup]`.
 
-## SCampaign::findLatestCrossoverScenario's long result (lane FA, 2026-12-11)
-
-- **`SCampaign::findLatestCrossoverScenario`** (`src/Game/customcampaign.cpp`,
-  expanded in `t_crossover_options::getText`, game `0x485530`): `long source`
-  where the function returns int. The /Od SoD 3.1 body costs 160 tuples with
-  an int result and must cost 161..174 for getText to make retail's inline
-  decisions (99.35 -> 100); the long's conversions give 163 without changing
-  the /Od bytes. Cleanup target: Complete's real local and field types in
-  this scan.
-
 ## readLengthPrefixedString charged: the SoD 3.1 readers (lane OS, 2026-12-11)
 
 `readLengthPrefixedString` is an inline function of `map_io.h` with its /Od

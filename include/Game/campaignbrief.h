@@ -227,4 +227,6 @@ private:
 };
 SIZE(TCampaignBrief, 0xb4);
 
+std::string get_campaign_name();
+
 #endif  /* HOMM3_CAMPAIGNBRIEF_H */
