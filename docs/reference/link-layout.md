@@ -2069,6 +2069,10 @@ cell in adventuremapwindow, and the army ahead of the hero in ai.
 The map cell conversion uses the editor's object type table. Including
 that table through advmgr_objects.h also brought a direct bitset test
 into unrelated units a round early. The test itself is unchanged.
+The cell reader includes `hero.h` before terrain for the hero town mask
+and reads `objecttype.h` after the town and garrison pools. This places
+the object template vector after both pools and keeps the 48-bit mask
+ahead of the terrain mask in Complete.
 Dreamcast declares `button::remove_hotkey(int)`. Its inferred indexed
 erase accounts for the order of `begin`, `end` and `_Destroy` in SoD 3.1.
 Checking the index also puts `vector<int>::size` at 0x421190 between
