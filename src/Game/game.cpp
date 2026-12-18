@@ -3876,8 +3876,8 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
         campaignContext->convert_placeholders();
     CreateTownHeroes(playerHeroFaces);
 
-    for (i = 0; i < worldMap.m_mapObjectData.size(); ++i)
-        worldMap.m_mapObjectData[i]->update();
+    for (i = 0; i < worldMap.m_quests.size(); ++i)
+        worldMap.m_quests[i]->update();
 
     std::fill_n(playerDead, sizeof(playerDead), false);
     for (i = 0; i < kNumPlayers; ++i)

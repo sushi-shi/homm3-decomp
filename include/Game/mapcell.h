@@ -1141,9 +1141,9 @@ public:
     // _Last at +0xa8 and +0xc8.
     std::vector<t_hero_placeholder> m_heroPlaceholders;
     // Both map readers and both savegame loaders register the same quest
-    // pointers held by guards and seer huts. Init deletes them here, and
+    // pointers held by guards and seer huts. Close deletes them here, and
     // the two broadcasts call type_quest slots 9 and 10 on these entries.
-    std::vector<type_quest*> m_mapObjectData;  // +0xb0
+    std::vector<type_quest*> m_quests;  // +0xb0
     std::vector<type_random_generator> m_randomDwellings;  // +0xc0
 
 private:
@@ -1154,6 +1154,7 @@ private:
 public:
     // objects.txt's object-type templates per object class, which
     // get_type and setObjectType search by subtype and terrain.
+    // The 232 slots match ADVENTURE_OBJECT_TRAIT_COUNT in objnames.h.
     std::vector<CObjectType> m_objectTypeTemplates[232];
     // DC records this public const MapCell.h accessor; retail callers
     // read the same size member used by zCell's row and level strides.

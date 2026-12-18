@@ -936,6 +936,14 @@ spelling now compiles both builds exactly (2026-12-17).
 
 ## Investigated and kept shared
 
+- A monster disposition grade outside 0 through 4 leaves `disposition`
+  uninitialized in `NewfullMap::readMonsterData`. The two trees share the
+  same switch without a default. Chinese SoD 3.1 jumps from 0x5a8dec to
+  0x5a8e35 and reads a separate, unwritten byte from the stack. Optimized
+  English SoD 3.0, 3.1, 3.2 and Complete reload the grade itself at
+  0x5016de, 0x501f4e, 0x501b2e and 0x5014de respectively. All versions
+  retain the low five bits. The compiler's choice of storage matters only
+  for malformed input.
 - A carried hero with a custom biography keeps both its flag and its
   text. SoD calls `set_custom_bio` at 0x4f0f20 during crossover
   (0x4f01c0). Complete inlines that same setter in 0x486590. Using
