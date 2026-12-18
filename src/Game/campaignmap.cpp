@@ -661,14 +661,17 @@ bool InitializeCampaignMapTraitsTable()
     if (!pAutoTextBuf.get())
         return false;
 
+    // Dreamcast names the source pointer pSrc. The two PC copy loops
+    // use separate locals here. Sharing one with strSize changes the frame
+    // size and stack offsets in the SoD loader at 0x4ab640.
     char* destination = pAutoTextBuf.get();
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
-        const char* source = pTextResource->GetText(textLine);
-        unsigned length = strlen(source) + 1;
-        memcpy(destination, source, length);
+        const char* pSrc = pTextResource->GetText(textLine);
+        unsigned length = strlen(pSrc) + 1;
+        memcpy(destination, pSrc, length);
         aCampaignMapTraitsImp[campaign].m_name = destination;
         destination += length;
         ++textLine;
@@ -683,9 +686,9 @@ bool InitializeCampaignMapTraitsTable()
         for (unsigned region = 0;
              region < akCampaignMapTraits[campaign].m_numRegions;
              ++region) {
-            const char* source = pTextResource->GetText(textLine);
-            unsigned length = strlen(source) + 1;
-            memcpy(destination, source, length);
+            const char* pSrc = pTextResource->GetText(textLine);
+            unsigned length = strlen(pSrc) + 1;
+            memcpy(destination, pSrc, length);
             aaCampaignMapRegionTraits[campaign][region].m_name = destination;
             destination += length;
             ++textLine;
