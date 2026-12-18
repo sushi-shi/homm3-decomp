@@ -6,8 +6,10 @@
 // retain their IFC 2.0 declarations. The project and effect layouts
 // below are reconstructed from IFC21.dll and the game's imports.
 //
-// Evidence: addresses below are RVAs in the IFC21.dll shipped with the
-// French game (gog-french-28740). Field names follow the adjacent SDKs.
+// Evidence: the addresses below are RVAs in the French game's IFC21.dll
+// (gog-french-28740). IFC 2.0.2 and 2.0.3 agree on the parameter names
+// for the retained interfaces, including WallWallWidth. The DLL exports
+// confirm the 2.1 signatures. Names unique to the added fields are inferred.
 #include <ImmMouse.h>
 #include <IFCErrors.h>
 #include <ImmIFR.h>
@@ -23,10 +25,10 @@ public:
     CImmEffect(const GUID& rguidEffect);
     virtual ~CImmEffect();
     virtual BOOL GetIsCompatibleGUID(GUID& guid);
-    virtual BOOL Initialize(CImmDevice* device, const IMM_EFFECT& effect, DWORD noDownload);
-    virtual BOOL InitializeFromProject(CImmProject& project, LPCSTR name,
-                                       CImmDevice* device, DWORD noDownload);
-    virtual BOOL Start(DWORD iterations, DWORD flags, BOOL allowStartDelayEmulation);
+    virtual BOOL Initialize(CImmDevice* pDevice, const IMM_EFFECT& effect, DWORD dwNoDownload);
+    virtual BOOL InitializeFromProject(CImmProject& project, LPCSTR lpszEffectName,
+                                       CImmDevice* pDevice, DWORD dwNoDownload);
+    virtual BOOL Start(DWORD dwIterations, DWORD dwFlags, BOOL bAllowStartDelayEmulation);
     virtual BOOL Stop();
 
     ECacheState m_CacheState;
@@ -65,19 +67,21 @@ public:
     CImmEnclosure();
     virtual ~CImmEnclosure();
     virtual BOOL GetIsCompatibleGUID(GUID& guid);
-    virtual BOOL Initialize(CImmDevice* device, const IMM_EFFECT& effect, DWORD noDownload);
-    BOOL Initialize(CImmDevice* device, LPCRECT rect, LONG horizontalStiffness,
-                    LONG verticalStiffness, DWORD horizontalWidth, DWORD verticalWidth,
-                    DWORD horizontalSaturation, DWORD verticalSaturation,
-                    DWORD stiffnessMask, DWORD clippingMask, CImmEffect* insideEffect,
-                    LONG angle, DWORD noDownload);
-    BOOL ChangeParameters(LPCRECT rect, LONG horizontalStiffness, LONG verticalStiffness,
-                          DWORD horizontalWidth, DWORD verticalWidth,
-                          DWORD horizontalSaturation, DWORD verticalSaturation,
-                          DWORD stiffnessMask, DWORD clippingMask = MINLONG,
-                          CImmEffect* insideEffect = (CImmEffect*)MINLONG, LONG angle = MINLONG);
-    BOOL SetRect(LPCRECT rect);
-    virtual BOOL Start(DWORD flags);
+    virtual BOOL Initialize(CImmDevice* pDevice, const IMM_EFFECT& effect, DWORD dwNoDownload);
+    BOOL Initialize(CImmDevice* pDevice, LPCRECT pRectOutside,
+                    LONG lTopAndBottomWallStiffness, LONG lLeftAndRightWallStiffness,
+                    DWORD dwTopAndBottomWallWallWidth, DWORD dwLeftAndRightWallWallWidth,
+                    DWORD dwTopAndBottomWallSaturation, DWORD dwLeftAndRightWallSaturation,
+                    DWORD dwStiffnessMask, DWORD dwClippingMask, CImmEffect* pInsideEffect,
+                    LONG lAngle, DWORD dwNoDownload);
+    BOOL ChangeParameters(LPCRECT pRectOutside,
+                          LONG lTopAndBottomWallStiffness, LONG lLeftAndRightWallStiffness,
+                          DWORD dwTopAndBottomWallWallWidth, DWORD dwLeftAndRightWallWallWidth,
+                          DWORD dwTopAndBottomWallSaturation, DWORD dwLeftAndRightWallSaturation,
+                          DWORD dwStiffnessMask, DWORD dwClippingMask = MINLONG,
+                          CImmEffect* pInsideEffect = (CImmEffect*)MINLONG, LONG lAngle = MINLONG);
+    BOOL SetRect(LPCRECT pRect);
+    virtual BOOL Start(DWORD dwFlags);
     virtual BOOL Stop();
 
 protected:
@@ -90,7 +94,7 @@ protected:
 // The project owns the compound effects created from its effect list.
 class DLLIFC CImmCompoundEffect {
 public:
-    BOOL Start(DWORD iterations, DWORD flags);
+    BOOL Start(DWORD dwIterations, DWORD dwFlags);
 
 protected:
     CImmEffect** m_paEffects;
@@ -109,9 +113,9 @@ class DLLIFC CImmProject {
 public:
     CImmProject();
     ~CImmProject();
-    BOOL LoadProjectFromMemory(void* data, CImmDevice* device);
-    CImmCompoundEffect* CreateEffect(LPCSTR name, CImmDevice* device, DWORD noDownload);
-    void DestroyEffect(CImmCompoundEffect* effect);
+    BOOL LoadProjectFromMemory(LPVOID pProjectDef, CImmDevice* pDevice);
+    CImmCompoundEffect* CreateEffect(LPCSTR lpszEffectName, CImmDevice* pDevice, DWORD dwNoDownload);
+    void DestroyEffect(CImmCompoundEffect* pCompoundEffect);
     void Close();
 
 protected:
