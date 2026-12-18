@@ -638,8 +638,8 @@ rmg.h's `m_unknownNN` and `m_opaqueNNNN` stay for the same reason.
   `slot <= TOWN_DWELLING_COUNT`, one slot into the upgraded dwellings.
   That is retail's bound, not a naming problem.
 - **Quest text columns (lane S3):** the Loki `seerhut.txt` is the older
-  single-column layout, so `type_quest`'s `QUEST_TEXT_*` columns cannot be
-  read against it. GENRLTXT rows from 710 on are past the Loki file.
+  single-column layout and cannot identify the five fields in Complete's
+  `type_quest_text`. GENRLTXT rows from 710 on are past the Loki file.
 
 ## Name contracts (lane ON2, 2026-12-11)
 
