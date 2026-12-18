@@ -1245,9 +1245,11 @@ STD_ALGORITHMS = {"_Sort": "std_sort", "_Sort_0": "std_sort_0",
 STD_ALGORITHM_RE = re.compile(
     r"^\?(" + "|".join(sorted(STD_ALGORITHMS, key=len, reverse=True))
     + r")@std@@YI(.*)$")
-#: A trailing `U<Name>@@` that is not the element is the predicate; a
-#: `greater<T>` arrives as a template and is named for its template.
-STD_PREDICATE_RE = re.compile(r"U([A-Za-z_]\w*)@@")
+# VC6 passes the predicate by value, as either a class or a struct.
+# In an unnamed namespace its home follows the type as ?%path.cppNN.
+# A final iterator or value parameter may repeat an earlier type.
+STD_PREDICATE_RE = re.compile(r"[UV]([A-Za-z_]\w*)@(?:\?%[^@]+@)?@[0-9]?@Z$")
+
 
 
 def _std_algorithm_element(rest: str):
@@ -1304,11 +1306,9 @@ def _std_algorithm_key(mangled: str):
     if "U?$greater@" in mangled:
         owner += "_greater"
     else:
-        predicate = next(
-            (name for name in STD_PREDICATE_RE.findall(rest)
-             if name.lower() != element.lower()), None)
-        if predicate:
-            owner += "_" + predicate.lower()
+        predicate = STD_PREDICATE_RE.search(rest)
+        if predicate and predicate[1].lower() != element.lower():
+            owner += "_" + predicate[1].lower()
     return f"{owner}@{STD_ALGORITHMS[member]}"
 
 
@@ -1821,16 +1821,6 @@ def _demangle_key(mangled: str):
             "??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@") \
             and mangled.endswith("@PBD@Z"):
         return "char@ostream_insert_cstr"
-    if (mangled.startswith("?_Insertion_sort_1@std@@")
-            and "CampaignHeaderPointerLess" in mangled):
-        return "campaignheaderpointerless@insertion_sort_1"
-    # The spellbook's own list sort. Named explicitly beside the campaign
-    # one rather than generalized: the two instantiations put DIFFERENT
-    # things in the mangling (that one names its predicate, this one its
-    # element), so no single extraction covers both.
-    if (mangled.startswith("?_Insertion_sort_1@std@@")
-            and "TSpellbookEntry" in mangled):
-        return "tspellbookentry@insertion_sort_1"
     algorithm_key = _std_algorithm_key(mangled)
     if algorithm_key:
         return algorithm_key
@@ -4057,9 +4047,9 @@ def selftest() -> list[str]:
             "AAV10@PBD@Z") != "char@ostream_insert_cstr":
         failures.append("MSVC ostream<char> c-string insertion key regressed")
     if _demangle_key(
-            "?_Insertion_sort_1@std@@YIXPAPAX0V"
+            "?_Insertion_sort_1@std@@YIXPAPAVt_campaign_header@@0V"
             "CampaignHeaderPointerLess@@0@Z") != \
-            "campaignheaderpointerless@insertion_sort_1":
+            "t_campaign_header_ptr_campaignheaderpointerless@insertion_sort_1":
         failures.append("MSVC campaign pointer insertion-sort key regressed")
     if _demangle_key(
             "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@"

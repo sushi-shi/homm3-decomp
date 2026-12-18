@@ -201,28 +201,29 @@ unsigned int TStreamBufFile::write(const void* data, unsigned int size)
     return m_buffer->sputn(static_cast<const char*>(data), size);
 }
 
-}  // namespace
-
 // The primary-total plus 28 secondary-skill sum moved with campaign hero
-// sorting into this TU.
+// sorting into this TU. DC and Android take a pointer. The SoD jump
+// at 0x4ec530 supports a private function taking the same const
+// reference as the sorting predicate.
 VA(0x00483f50, 0x26)
 DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
 OD_ADDRESS(0x4ec530, 0x5a)
 DC_LOC(3275, 11)  // game.cpp
-int hero_power(hero* this_hero)
+int hero_power(const hero& this_hero)
 {
-    int pri_skill = this_hero->get_primary_skill_total();
+    int pri_skill = this_hero.get_primary_skill_total();
     int sec_skill = 0;
     // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < kNumSecSkills; ++skill)
-        sec_skill += this_hero->SSLevel[skill];
+        sec_skill += this_hero.SSLevel[skill];
     // DC line 3284 adds sec_skill to pri_skill.
     return pri_skill + sec_skill;
 }
 
-struct CrossoverHeroStronger {
-    bool operator()(hero& lhs, hero& rhs) const;
+class f_compare_heroes {
+public:
+    bool operator()(const hero& lhs, const hero& rhs);
 };
 
 // DC compare_heroes (game.cpp:3288, dc 0xa8c6c) returns a signed qsort
@@ -231,10 +232,10 @@ struct CrossoverHeroStronger {
 VA(0x00483f80, 0x9B)
 MAC_ADDRESS(0x091d38, 0xbc)  // retained written predicate; score/experience/hero-id ordering
 OD_ADDRESS(0x4ec5a0, 0x8a)
-bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
+bool f_compare_heroes::operator()(const hero& lhs, const hero& rhs)
 {
-    int leftValue = hero_power(&lhs);
-    int rightValue = hero_power(&rhs);
+    int leftValue = hero_power(lhs);
+    int rightValue = hero_power(rhs);
     if (leftValue != rightValue)
         return leftValue > rightValue;
     leftValue += lhs.experience;
@@ -244,8 +245,10 @@ bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
     return lhs.id > rhs.id;
 }
 
+}  // namespace
+
 // --- the eight campaign start bonuses ---
-// Mac emits this destructor after CrossoverHeroStronger. On Windows the
+// Mac emits this destructor after f_compare_heroes. On Windows the
 // base deleting destructor precedes SpellBonus::read at 0x484020.
 VA(0x00485370, 0x7)
 MAC_ADDRESS(0x091df4, 0x48)
@@ -270,7 +273,7 @@ static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     case kMostPowerfulHero: {
         for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
             hero* candidate = gpGame->GetHero(player->heroes[heroIndex]);
-            if (!result || hero_power(result) < hero_power(candidate))
+            if (!result || hero_power(*result) < hero_power(*candidate))
                 result = candidate;
         }
         return result;
@@ -1697,18 +1700,21 @@ void t_scenario::placeStartingHero(
 
 // The map placeholders are handed the campaign's carried heroes strongest
 // first, so retail sorts them by their power rating before the pass below.
-// Retail-only, name provisional (the whole std::sort instantiation this
-// predicate pulls into customcampaign.obj is at 0x48eec0 and its helpers).
+// The private class names, non-const call operators and const arguments
+// fit both SoD jumps and the sixteen typed sorting helpers.
 // SoD 3.1 emits this predicate at 0x4ff2d0 among the sort helpers,
 // after _Unguarded_insert at 0x4ff230. The hero predicate above has
 // its own ordinary definition at 0x4ec5a0.
-struct HeroPlaceholderStronger {
+namespace {
+class f_compare_placeholders {
+public:
     bool operator()(const t_hero_placeholder& left,
-                    const t_hero_placeholder& right) const
+                    const t_hero_placeholder& right)
     {
         return left.m_powerRating > right.m_powerRating;
     }
 };
+}  // namespace
 
 // Complete-only, and game::NewMap's second campaign callee (the first is
 // t_campaign_state::DoPreLoadCustomization). The scenario's chosen start option
@@ -1753,7 +1759,7 @@ void t_scenario::convert_placeholders()
         return;
 
     std::sort(placeholders.begin(), placeholders.end(),
-              HeroPlaceholderStronger());
+              f_compare_placeholders());
 
     if (slot >= 0)
         heroes = campaign->get_hero_pool(slot);
@@ -2927,7 +2933,7 @@ void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
             keepCount = max(keepCount, scenario->getMaxCrossoverHeroes());
         }
 
-        std::sort(pooled.begin(), pooled.end(), CrossoverHeroStronger());
+        std::sort(pooled.begin(), pooled.end(), f_compare_heroes());
 
         for (index = 0; index < keepCount && pooled.size() > 0; ++index) {
             kept.push_back(pooled[0]);
@@ -2938,7 +2944,7 @@ void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
         while (index--)
             collectCrossoverArtifacts(carryover_artifact[pool], pooled[index]);
 
-        std::sort(kept.begin(), kept.end(), CrossoverHeroStronger());
+        std::sort(kept.begin(), kept.end(), f_compare_heroes());
         pooled = kept;
     }
 }
@@ -3301,22 +3307,21 @@ void t_campaign_state::start_scenario(int option)
 
 VA_COMPGEN(0x0048C500, 0xA3, VECTOR_ERASE, hero_vector)
 
-// COMDAT pairing: std::_Sort<hero, CrossoverHeroStronger>. The map hero
-// placeholders' own sort, instantiated by t_scenario::PlaceCrossoverHeroes.
-VA_COMPGEN(0x0048eec0, 0x3ED, STD_SORT_0, t_hero_placeholder_HeroPlaceholderStronger)
+// The map hero placeholders' own sort, instantiated by t_scenario::PlaceCrossoverHeroes.
+VA_COMPGEN(0x0048eec0, 0x3ED, STD_SORT_0, t_hero_placeholder_f_compare_placeholders)
 
-VA_COMPGEN(0x0048f630, 0x1AE, STD_SORT, t_hero_placeholder_HeroPlaceholderStronger)
+VA_COMPGEN(0x0048f630, 0x1AE, STD_SORT, t_hero_placeholder_f_compare_placeholders)
 
-VA_COMPGEN(0x0048f7e0, 0x159, STD_SORT, hero_crossoverherostronger)
+VA_COMPGEN(0x0048f7e0, 0x159, STD_SORT, hero_f_compare_heroes)
 
-// COMDAT pairing: std::_Sort_0<hero, CrossoverHeroStronger>.
-VA_COMPGEN(0x0048f2b0, 0x333, STD_SORT_0, hero_crossoverherostronger)
+// COMDAT pairing: std::_Sort_0<hero, f_compare_heroes>.
+VA_COMPGEN(0x0048f2b0, 0x333, STD_SORT_0, hero_f_compare_heroes)
 
-VA_COMPGEN(0x0048fa40, 0x1D7, STD_MEDIAN, hero_crossoverherostronger)
+VA_COMPGEN(0x0048fa40, 0x1D7, STD_MEDIAN, hero_f_compare_heroes)
 
-VA_COMPGEN(0x0048f940, 0xF4, STD_UNGUARDED_INSERT, hero_crossoverherostronger)
+VA_COMPGEN(0x0048f940, 0xF4, STD_UNGUARDED_INSERT, hero_f_compare_heroes)
 
-VA_COMPGEN(0x0048fc20, 0x195, STD_UNGUARDED_PARTITION, hero_crossoverherostronger)
+VA_COMPGEN(0x0048fc20, 0x195, STD_UNGUARDED_PARTITION, hero_f_compare_heroes)
 
 // COMDAT pairing: bitset<145>::_Xran and bitset<8>::_Xran.
 VA_COMPGEN(0x0048d9a0, 0xCB, BITSET_XRAN, Bitset145)

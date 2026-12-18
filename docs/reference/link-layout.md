@@ -2597,9 +2597,17 @@ search before the offer changes the release sort input at indices
 2041 through 2043 (counting from zero). The sort model predicts no
 change to the winners from this move alone.
 
+Chinese SoD identifies two private comparison classes. Each class
+spelling fits eight independent sort-template jumps. The call operators
+take const references and have no trailing const. The respective jump
+buckets are 6775 and 7036. The private `hero_power(const hero&)` fits
+bucket 418 at 0x4ec530, inside 417 through 419. DC and Android have the
+older pointer interface paired with a qsort callback. Recalibrating
+without the nineteen rows leaves every proposed signature in range.
+
 The two campaign sort predicates have different placements in SoD.
-`CrossoverHeroStronger` is an ordinary definition at 0x4ec5a0.
-`HeroPlaceholderStronger` at 0x4ff2d0 follows the placeholder
+`f_compare_heroes` is an ordinary definition at 0x4ec5a0.
+`f_compare_placeholders` at 0x4ff2d0 follows the placeholder
 `_Unguarded_insert` at 0x4ff230 and precedes the hero insertion sort
 at 0x4ff360. Defining the latter predicate in its class reproduces that
 sequence under `/Od /ZI`. The release compile drops one 32-byte

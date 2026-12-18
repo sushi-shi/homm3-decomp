@@ -74,7 +74,7 @@ SIZE(t_scenario_state, 0x14);
 // after those files: Restoration of Erathia's seven (0..6), Armageddon's
 // Blade's six (7..12) and Shadow of Death's seven (13..19), the split
 // TCampaignWindow's pages and the save list's version icons follow.
-// t_custom_campaign_window::acceptSelection selects a campaign file of the
+// t_custom_campaign_window::start_campaign() selects a campaign file of the
 // player's as CAMPAIGN_CUSTOM (saves before version 36 stored it as 13,
 // which t_campaign_state::read moves), and the constructor's CAMPAIGN_NONE is no
 // campaign. Invented names: no source spelling of this enum survives.

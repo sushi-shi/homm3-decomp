@@ -11,6 +11,30 @@ from homm3.retail_labels import source
 
 
 class CallOperatorKeysTest(unittest.TestCase):
+    def test_sort_labels_distinguish_class_and_struct_predicates_from_the_element(self):
+        scope = r"@?%C:\Dev\Heroes 3 Exp 2\Game\CustomCampaign.cpp24815661@@"
+        cases = [
+            ("?_Sort@std@@YIXPAVhero@@0Vf_compare_heroes" + scope + "0@Z",
+             "hero_f_compare_heroes@std_sort"),
+            ("?_Median@std@@YI?AVhero@@V2@00Vf_compare_heroes" + scope + "@Z",
+             "hero_f_compare_heroes@std_median"),
+            ("?_Sort_0@std@@YIXPAUt_hero_placeholder@@0Vf_compare_placeholders" + scope + "0@Z",
+             "t_hero_placeholder_f_compare_placeholders@std_sort_0"),
+            ("?_Sort@std@@YIXPAW4SpellID@@0Vspell_level_order@@0@Z",
+             "spellid_spell_level_order@std_sort"),
+            ("?_Sort@std@@YIXPAUGameSelectionHeadersStruct@@0UTSortMapsByName@@0@Z",
+             "gameselectionheadersstruct_tsortmapsbyname@std_sort"),
+            ("?_Insertion_sort_1@std@@YIXPAPAVt_campaign_header@@0VCampaignHeaderPointerLess@@0@Z",
+             "t_campaign_header_ptr_campaignheaderpointerless@insertion_sort_1"),
+            ("?_Insertion_sort_1@std@@YIXPAVTSpellbookEntry@TSpellbookWindow@@00@Z",
+             "tspellbookentry@insertion_sort_1"),
+            ("?_Insertion_sort_1@std@@YIXPAUtype_creature_value@@00@Z",
+             "type_creature_value@insertion_sort_1"),
+        ]
+        for symbol, expected in cases:
+            with self.subTest(symbol=symbol):
+                self.assertEqual(source._demangle_key(symbol), expected)
+
     def test_equal_size_predicates_bind_by_written_owner(self):
         declarations = (
             "bool First::operator()(int left, int right) const",
