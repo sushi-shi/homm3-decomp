@@ -4,20 +4,19 @@
 
 #include "va.h"
 
-// Dreamcast-attested resource-type domain; each value notes its evidence.
-// The spellings are Dreamcast CodeView's EResourceType enumerators (its
-// RType_misc and RType_bitmap8 are second names of 0 and 16, not
-// repeated here). SoD routes 74 through 78 to the default case.
+// Dreamcast CodeView EResourceType 0x1774 preserves this order and both
+// names for 0 and 16. SoD routes 74 through 78 to the default case.
 enum EResourceType {
     RType_invalid = -1,
+    RType_misc = 0,
     RType_null = 0,
     // Complete's common missing-resource reporter maps switch value 1 to
     // the literal "data"; NH3API's cross-build enum independently names it.
     RType_data = 1,
-    // Bitmap816; Dreamcast also names 16 RType_bitmap8.
-    RType_bitmap = 16,
     // Both retail text-resource constructors pass 2 to the base ctor.
     RType_text = 2,
+    RType_bitmap = 16,
+    RType_bitmap8 = 16,
     // Bitmap24Bit's retail constructors pass 0x11 to resource::resource.
     RType_bitmap24 = 17,
     // The remaining bitmap and sprite values are the Dreamcast EResourceType

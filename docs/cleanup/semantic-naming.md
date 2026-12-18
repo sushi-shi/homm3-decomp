@@ -1117,7 +1117,6 @@ restored directly ("proven original spelling wins"):
 | `KEYCODE_KP_0..9`/`KP_DECIMAL` | Every consumer uses them as the grey navigation keys (same scan codes). | NH3API spellings, and both readings are true. |
 | `g_saveVersionCompleteHeroRoster` (25), `g_saveVersionWideAlignments` (28) | General format steps (AB, SoD) shared with raw literals. | Which expansion each step belongs to is a guess. |
 | `CNetPlayerHandler::m_playerPos`/`m_assignedPos` | The last clicked seat and the vacated seat. | Medium confidence. |
-| `SSW_RANDOM_MAP_WATER_FIRST/LAST`, `MONSTERS_FIRST/LAST`, `EScenarioFilterCategory` | The None/Random buttons and Weak/Strong; the enum has no readers. | Medium confidence; enum cleanup. |
 | `g_artMerchantDialog`/`g_buyWindow`, `g_tradeBackpackScroll` | The sell-artifact and buy-artifact dialogs; the backpack start. | Low confidence. |
 | `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `WIDGET_RETURN_32`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
 | The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |

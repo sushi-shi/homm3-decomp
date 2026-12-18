@@ -130,6 +130,8 @@ enum TCreatureType {
     // retaliations is worth nothing).
     eCreatureGriffin = 0x4,
     eCreatureRoyalGriffin = 0x5,
+    // Dreamcast counts the fourteen slots of each of the original eight towns.
+    kNumAlignedCreatureTypes = 112,
     // The four base elementals (NH3API enum spellings; IDs proven by
     // GetAlignments' compare chain at 0x44ac08).
     eCreatureAirElemental = 0x70,

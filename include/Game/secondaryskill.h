@@ -2,13 +2,10 @@
 #ifndef HOMM3_SECONDARYSKILL_H
 #define HOMM3_SECONDARYSKILL_H
 
-// DC LF_ENUM `TSecondarySkill`, transcribed from
-// NB11 enum records (31 enumerators; the DC spellings, minus
-// aliases that name no distinct skill). Retail corroborates the domain in
-// hero specialty lookups and type_university's four elemental-school slots.
+// Dreamcast TSecondarySkill (0x1ad8) includes the two limits and
+// the alias for its first skill after the skill IDs.
 enum TSecondarySkill {
     eSecSkillNone = -1,
-    kNumSecSkillsPerHero = 8,
     eSecSkillPathfinding = 0,
     eSecSkillArchery = 1,
     eSecSkillLogistics = 2,
@@ -37,7 +34,9 @@ enum TSecondarySkill {
     eSecSkillSorcery = 25,
     eSecSkillMagicResistance = 26,
     eSecSkillFirstAid = 27,
-    kNumSecSkills = 28
+    kNumSecSkills = 28,
+    kNumSecSkillsPerHero = 8,
+    const_first_secondary_skill = eSecSkillPathfinding
 };
 
 #endif  /* HOMM3_SECONDARYSKILL_H */

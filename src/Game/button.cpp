@@ -37,6 +37,7 @@
 #include "sample.h"
 #include "soundmgr.h"
 #include "window.h"
+#include "wingraph.h"
 #include "winmgr.h"
 #include "winmm_thunks.h"
 

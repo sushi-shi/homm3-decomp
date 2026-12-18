@@ -82,7 +82,7 @@
 // none there, and none of the six includes it (no other image runs masks in
 // them either). Each still ends with retail's 32-byte ctype<unsigned
 // short>::id guard (0x450930, 0x4eb340, 0x50da60, 0x5587b0, 0x566ea0,
-// 0x5990c0), so each reaches <string>'s locale state: iconwdgt (button.h)
+// 0x5990c0), so each reaches <string>'s locale state: iconwdgt (misc.h)
 // and smackmgr directly, border, mousemgr, resource and sample through
 // <bitset>, the standard header this one used to supply them; nothing in
 // the retail bytes picks <bitset> over <string>. The bitset<10>::_Xran

@@ -50,6 +50,9 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
 TGenericResource* GetResource(const char* name);
 CSprite* GetSprite(const char* name);
 font* GetFont(const char* name);
+// Dreamcast ?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD_N@Z
+// (retail body 0x55b3e0 takes just the name; called by button::Main).
+TPalette16* GetPalette(const char* name);
 // Dreamcast and retail oldmain load the same Players.pal through the 24-bit
 // sibling immediately after the two TPalette16 loads (retail 0x55b470).
 TPalette24* GetPalette24(const char* name);

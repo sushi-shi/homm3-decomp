@@ -2506,12 +2506,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             gpGame->player[i].Init();
     }
 
-    Widgets.reserve(111);
+    Widgets.reserve(NWIDGETS);
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
     // Complete's separate 16-bit backdrop has no recorded DC local name.
     bitmapBorder16* backdrop = new bitmapBorder16(
-        0, 0, 800, 600, 100, gText, 0x800);
+        0, 0, 800, 600, BACKGROUND_ID, gText, 0x800);
     Widgets.push_back(backdrop);
     backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
         backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
@@ -2520,7 +2520,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
     // backgrounds. Its stored owner is distinct from the handicap widget w.
     bitmapBorder* tempBack = new bitmapBorder(
-        396, 6, 370, 585, 100, "GSelPop1.pcx", 0x800);
+        396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", 0x800);
     // DC2073 names push_back; retain the canonical append rather than the
     // earlier insert(end(), ...) spelling chosen only for its inline depth.
     Widgets.push_back(tempBack);
@@ -2553,14 +2553,14 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
-        132, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        MAP_DIFFICULTY_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
-        133, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        RATING_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         414, 435, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
-        headerFont, 134,
+        headerFont, MAP_SIZE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         422, 27, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
@@ -2648,7 +2648,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             35, 542, 342, 21, 61,
             g_newGameFileName,
             "smalfont.fnt", font::WHITE, font::VERT_CENTER_JUSTIFIED,
-            NULL, 0, 160, 0x100, 0, 7, 5);
+            NULL, 0, ENTRY_SCENARIO_NAME_1_ID, 0x100, 0, 7, 5);
         Widgets.push_back(saveGameEdit);
     }
 
@@ -2702,45 +2702,45 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         for (i = 0; i < kNumPlayers; ++i) {
             sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
             Widgets.push_back(new button(
-                14 - x, 130 - y + i * 50, 42, 50, 263 + i,
+                14 - x, 130 - y + i * 50, 42, 50, HERO_POSITION_1_ID + i,
                 flagName, 0, 1, false, 0, 2));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) + 18, 46, 24, (*GameText)[GENERAL_TEXT_HUMAN],
-                "tiny.fnt", font::WHITE, 199 + i,
+                "tiny.fnt", font::WHITE, HUMAN_CPU1_ID + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 0, 8));
 
             sprintf(tempName, "adopb2%c.def", g_playerColorLetters[i]);
             if (IsMultiPlayer()) {
                 w = new textButton(
-                    110, (133 + i * 50) + 18, 50, 24, 207 + i,
+                    110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
                     tempName, HandiText[0], "tiny.fnt",
                     0, 1, false, 0, 2, font::WHITE);
             } else {
                 w = new button(
-                    110, (133 + i * 50) + 18, 50, 24, 207 + i,
+                    110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
                     tempName, 0, 1, false, 0, 2);
             }
             Widgets.push_back(w);
 
             Widgets.push_back(new button(
-                164, (133 + i * 50), 11, 24, 215 + i,
+                164, (133 + i * 50), 11, 24, TOWN_LEFT1_ID + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
             Widgets.push_back(new button(
-                225, (133 + i * 50), 11, 24, 223 + i,
+                225, (133 + i * 50), 11, 24, TOWN_RITE1_ID + i,
                 "adoprta.def", 1, 0, false, 0, 2));
             Widgets.push_back(new button(
-                240, (133 + i * 50), 11, 24, 231 + i,
+                240, (133 + i * 50), 11, 24, HERO_LEFT1_ID + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
             Widgets.push_back(new button(
-                301, (133 + i * 50), 11, 24, 239 + i,
+                301, (133 + i * 50), 11, 24, HERO_RITE1_ID + i,
                 "adoprta.def", 1, 0, false, 0, 2));
             Widgets.push_back(new button(
-                316, (133 + i * 50), 11, 24, 247 + i,
+                316, (133 + i * 50), 11, 24, RES_LEFT1_ID + i,
                 "adoplfa.def", 0, 1, false, 0, 2));
             Widgets.push_back(new button(
-                377, (133 + i * 50), 11, 24, 255 + i,
+                377, (133 + i * 50), 11, 24, RES_RITE1_ID + i,
                 "adoprta.def", 1, 0, false, 0, 2));
 
             Widgets.push_back(new textWidget(
@@ -2956,14 +2956,14 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             GetWidget(BEGIN_ID)->enable(false);
     }
 
-    SetHelpText(gSingleSelectionHelp + 4, 104, HELP_END + 1, false);
+    SetHelpText(gSingleSelectionHelp + 4, HELP_START + 4, HELP_END + 1, false);
     for (i = 0; i < kNumPlayers; ++i) {
         ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
         playerHeroFaces[i] = eHeroNone;
     }
 
     if (saveGameMode) {
-        SetFocus(160);
+        SetFocus(ENTRY_SCENARIO_NAME_1_ID);
         saveGameEdit->SetAutoDraw(true);
         if (SelectionHeaders.size() == 0)
             SetCurrentMap(-1, false);
@@ -3176,14 +3176,14 @@ void TSingleSelectionWindow::create_random_map_widgets()
         71, 398, 105, 16, (*GameText)[GENERAL_TEXT_WATER_CONTENT], "smalfont.fnt",
         font::PRIMARY, SSW_RANDOM_MAP_WATER_LABEL, font::LEFT_JUSTIFIED, 0, 8));
     m_waterContentButtons[0] = new button(
-        70, 419, 83, 32, SSW_RANDOM_MAP_WATER_FIRST, "RanNone.def", 0, 1, false, 0, 2);
+        70, 419, 83, 32, SSW_RANDOM_MAP_WATER_NONE, "RanNone.def", 0, 1, false, 0, 2);
     m_waterContentButtons[1] = new button(
         155, 419, 83, 32, SSW_RANDOM_MAP_WATER_NORMAL, "RanNorm.def", 0, 1, false, 0, 2);
     m_waterContentButtons[2] = new button(
         240, 419, 83, 32, SSW_RANDOM_MAP_WATER_ISLANDS, "RanIsld.def", 0, 1, false, 0, 2);
     m_waterContentButtons[3] = new button(
-        326, 419, 55, 32, SSW_RANDOM_MAP_WATER_LAST, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1; ++i) {
+        326, 419, 55, 32, SSW_RANDOM_MAP_WATER_RANDOM, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < SSW_RANDOM_MAP_WATER_RANDOM - SSW_RANDOM_MAP_WATER_NONE + 1; ++i) {
         m_waterContentButtons[i]->set_highlighted_frame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
@@ -3193,14 +3193,14 @@ void TSingleSelectionWindow::create_random_map_widgets()
         71, 465, 105, 16, (*GameText)[GENERAL_TEXT_MONSTER_STRENGTH], "smalfont.fnt",
         font::PRIMARY, SSW_RANDOM_MAP_MONSTERS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
     m_monsterStrengthButtons[0] = new button(
-        70, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_FIRST, "RanWeak.def", 0, 1, false, 0, 2);
+        70, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_WEAK, "RanWeak.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[1] = new button(
         155, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_NORMAL, "RanNorm.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[2] = new button(
-        240, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_LAST, "RanStrg.def", 0, 1, false, 0, 2);
+        240, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_STRONG, "RanStrg.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, SSW_RANDOM_MAP_MONSTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1; ++i) {
+    for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_WEAK + 1; ++i) {
         m_monsterStrengthButtons[i]->set_highlighted_frame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);
@@ -3289,10 +3289,10 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
                                 m_randomMapOptions.m_computerTeamCount);
         WidgetSetStatus(computerTeams + 0x13d, widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = SSW_RANDOM_MAP_WATER_FIRST; i <= SSW_RANDOM_MAP_WATER_LAST; ++i)
+    for (i = SSW_RANDOM_MAP_WATER_NONE; i <= SSW_RANDOM_MAP_WATER_RANDOM; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
-        WidgetSetStatus(SSW_RANDOM_MAP_WATER_LAST, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(SSW_RANDOM_MAP_WATER_RANDOM, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(m_randomMapOptions.m_waterContent + 0x146,
                         widget::WIDGET_HIGHLIGHTED);
@@ -3534,14 +3534,14 @@ void TSingleSelectionWindow::setup_random_map()
     GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->show();
     GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->show();
     GetWidget(SSW_RANDOM_MAP_WATER_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_FIRST)->show();
+    GetWidget(SSW_RANDOM_MAP_WATER_NONE)->show();
     GetWidget(SSW_RANDOM_MAP_WATER_NORMAL)->show();
     GetWidget(SSW_RANDOM_MAP_WATER_ISLANDS)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_WATER_RANDOM)->show();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_FIRST)->show();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_WEAK)->show();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_NORMAL)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->show();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_STRONG)->show();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->show();
     GetWidget(SSW_SHOW_RANDOM_MAPS)->show();
 
@@ -3732,6 +3732,30 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
+// Map and save versions index the installed-game feature table.
+// SoD emits these after SetupAdvancedOptions, between getGameVersion
+// (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
+// also serve OnBeginGame and add_new_player.
+inline int mapVersionClass(int mapVersion)
+{
+    if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
+        return 2;
+    else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
+        return 1;
+    else
+        return 0;
+}
+
+inline int savedGameVersionClass(int gameVersion)
+{
+    if (gameVersion == GAME_VERSION_SOD)
+        return 2;
+    else if (gameVersion == GAME_VERSION_AB)
+        return 1;
+    else
+        return 0;
+}
+
 // SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return
 // test, each version check's class in a named local and its message built
 // inline (a conditional expression for the game name), the widget pointers
@@ -3831,7 +3855,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
         if (loadMode && gpGame->playerDead[i])
             continue;
 
-        typeText = GetWidget(i + 199);
+        typeText = GetWidget(i + HUMAN_CPU1_ID);
         handicapButton = GetWidget(i + 207);
         nameText = GetWidget(i + HERO_SETTING_1_ID);
         flagButton = GetWidget(i + 263);
@@ -3946,7 +3970,7 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     GetWidget(ADVANCED_BACKGROUND_ID)->hide();
     durationSlider->hide();
     for (int i = 0; i < kNumPlayers; ++i) {
-        GetWidget(i + 199)->hide();
+        GetWidget(i + HUMAN_CPU1_ID)->hide();
         GetWidget(i + 207)->hide();
         GetWidget(i + HERO_SETTING_1_ID)->hide();
         GetWidget(i + 263)->hide();
@@ -4035,14 +4059,14 @@ void TSingleSelectionWindow::turn_off_random_map()
     GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->hide();
     GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->hide();
     GetWidget(SSW_RANDOM_MAP_WATER_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_FIRST)->hide();
+    GetWidget(SSW_RANDOM_MAP_WATER_NONE)->hide();
     GetWidget(SSW_RANDOM_MAP_WATER_NORMAL)->hide();
     GetWidget(SSW_RANDOM_MAP_WATER_ISLANDS)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_WATER_RANDOM)->hide();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_FIRST)->hide();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_WEAK)->hide();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_NORMAL)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_LAST)->hide();
+    GetWidget(SSW_RANDOM_MAP_MONSTERS_STRONG)->hide();
     GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->hide();
     GetWidget(SSW_SHOW_RANDOM_MAPS)->hide();
     m_inRandomMapOptions = false;
@@ -5786,49 +5810,49 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         case HANDICAP7_ID:
         case HANDICAP8_ID:
         case SSW_RANDOM_MAP_HUMANS_FIRST:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 1:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 2:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 3:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 4:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 5:
-        case SSW_RANDOM_MAP_HUMANS_FIRST + 6:
+        case SSW_RANDOM_MAP_HUMANS_2:
+        case SSW_RANDOM_MAP_HUMANS_3:
+        case SSW_RANDOM_MAP_HUMANS_4:
+        case SSW_RANDOM_MAP_HUMANS_5:
+        case SSW_RANDOM_MAP_HUMANS_6:
+        case SSW_RANDOM_MAP_HUMANS_7:
         case SSW_RANDOM_MAP_HUMANS_LAST:
         case SSW_RANDOM_MAP_HUMANS_ANY:
         case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 2:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 3:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 4:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 5:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 6:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_1:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_2:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_3:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_4:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_5:
+        case SSW_RANDOM_MAP_HUMAN_TEAMS_6:
         case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
         case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
         // Both native dispatchers also broadcast the computer-row label (306).
         case SSW_RANDOM_MAP_COMPUTERS_LABEL:
         case SSW_RANDOM_MAP_COMPUTERS_FIRST:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 1:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 2:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 3:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 4:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 5:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST + 6:
+        case SSW_RANDOM_MAP_COMPUTERS_1:
+        case SSW_RANDOM_MAP_COMPUTERS_2:
+        case SSW_RANDOM_MAP_COMPUTERS_3:
+        case SSW_RANDOM_MAP_COMPUTERS_4:
+        case SSW_RANDOM_MAP_COMPUTERS_5:
+        case SSW_RANDOM_MAP_COMPUTERS_6:
         case SSW_RANDOM_MAP_COMPUTERS_LAST:
         case SSW_RANDOM_MAP_COMPUTERS_ANY:
         case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 2:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 3:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 4:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 5:
+        case SSW_RANDOM_MAP_COMPUTER_TEAMS_1:
+        case SSW_RANDOM_MAP_COMPUTER_TEAMS_2:
+        case SSW_RANDOM_MAP_COMPUTER_TEAMS_3:
+        case SSW_RANDOM_MAP_COMPUTER_TEAMS_4:
+        case SSW_RANDOM_MAP_COMPUTER_TEAMS_5:
         case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
         case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
-        case SSW_RANDOM_MAP_WATER_FIRST:
-        case SSW_RANDOM_MAP_WATER_FIRST + 1:
-        case SSW_RANDOM_MAP_WATER_FIRST + 2:
-        case SSW_RANDOM_MAP_WATER_LAST:
-        case SSW_RANDOM_MAP_MONSTERS_FIRST:
-        case SSW_RANDOM_MAP_MONSTERS_FIRST + 1:
-        case SSW_RANDOM_MAP_MONSTERS_LAST:
+        case SSW_RANDOM_MAP_WATER_NONE:
+        case SSW_RANDOM_MAP_WATER_NORMAL:
+        case SSW_RANDOM_MAP_WATER_ISLANDS:
+        case SSW_RANDOM_MAP_WATER_RANDOM:
+        case SSW_RANDOM_MAP_MONSTERS_WEAK:
+        case SSW_RANDOM_MAP_MONSTERS_NORMAL:
+        case SSW_RANDOM_MAP_MONSTERS_STRONG:
         case SSW_RANDOM_MAP_MONSTERS_ANY:
         case SSW_SHOW_RANDOM_MAPS: {
             CClickMsg netMsg(msg.codeY);
@@ -6029,12 +6053,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
 
     case SSW_RANDOM_MAP_HUMANS_FIRST:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 1:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 2:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 3:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 4:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 5:
-    case SSW_RANDOM_MAP_HUMANS_FIRST + 6:
+    case SSW_RANDOM_MAP_HUMANS_2:
+    case SSW_RANDOM_MAP_HUMANS_3:
+    case SSW_RANDOM_MAP_HUMANS_4:
+    case SSW_RANDOM_MAP_HUMANS_5:
+    case SSW_RANDOM_MAP_HUMANS_6:
+    case SSW_RANDOM_MAP_HUMANS_7:
     case SSW_RANDOM_MAP_HUMANS_LAST:
         m_randomMapOptions.m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
         update_random_map();
@@ -6046,12 +6070,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 2:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 3:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 4:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 5:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 6:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_1:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_2:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_3:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_4:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_5:
+    case SSW_RANDOM_MAP_HUMAN_TEAMS_6:
     case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
         m_randomMapOptions.m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
         update_random_map();
@@ -6062,12 +6086,12 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         update_random_map();
         break;
     case SSW_RANDOM_MAP_COMPUTERS_FIRST:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 1:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 2:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 3:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 4:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 5:
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST + 6:
+    case SSW_RANDOM_MAP_COMPUTERS_1:
+    case SSW_RANDOM_MAP_COMPUTERS_2:
+    case SSW_RANDOM_MAP_COMPUTERS_3:
+    case SSW_RANDOM_MAP_COMPUTERS_4:
+    case SSW_RANDOM_MAP_COMPUTERS_5:
+    case SSW_RANDOM_MAP_COMPUTERS_6:
     case SSW_RANDOM_MAP_COMPUTERS_LAST:
         m_randomMapOptions.m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
         update_random_map();
@@ -6079,11 +6103,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         rebuildRandomMapPlayerSetup();
         break;
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 2:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 3:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 4:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 5:
+    case SSW_RANDOM_MAP_COMPUTER_TEAMS_1:
+    case SSW_RANDOM_MAP_COMPUTER_TEAMS_2:
+    case SSW_RANDOM_MAP_COMPUTER_TEAMS_3:
+    case SSW_RANDOM_MAP_COMPUTER_TEAMS_4:
+    case SSW_RANDOM_MAP_COMPUTER_TEAMS_5:
     case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
         m_randomMapOptions.m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
         update_random_map();
@@ -6092,17 +6116,17 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         m_randomMapOptions.m_computerTeamCount = -1;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_WATER_FIRST:
-    case SSW_RANDOM_MAP_WATER_FIRST + 1:
-    case SSW_RANDOM_MAP_WATER_FIRST + 2:
-    case SSW_RANDOM_MAP_WATER_LAST:
-        m_randomMapOptions.m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_FIRST;
+    case SSW_RANDOM_MAP_WATER_NONE:
+    case SSW_RANDOM_MAP_WATER_NORMAL:
+    case SSW_RANDOM_MAP_WATER_ISLANDS:
+    case SSW_RANDOM_MAP_WATER_RANDOM:
+        m_randomMapOptions.m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_NONE;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_MONSTERS_FIRST:
-    case SSW_RANDOM_MAP_MONSTERS_FIRST + 1:
-    case SSW_RANDOM_MAP_MONSTERS_LAST:
-        m_randomMapOptions.m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_FIRST;
+    case SSW_RANDOM_MAP_MONSTERS_WEAK:
+    case SSW_RANDOM_MAP_MONSTERS_NORMAL:
+    case SSW_RANDOM_MAP_MONSTERS_STRONG:
+        m_randomMapOptions.m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_WEAK;
         update_random_map();
         break;
     case SSW_RANDOM_MAP_MONSTERS_ANY:
@@ -8537,7 +8561,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
                                  position * 50 + 128, true);
-    GetWidget(playerPos + 199)->Draw();
+    GetWidget(playerPos + HUMAN_CPU1_ID)->Draw();
     GetWidget(playerPos + 207)->Draw();
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(playerPos);
     if (pPlayer == NULL)

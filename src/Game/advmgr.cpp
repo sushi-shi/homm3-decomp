@@ -67,6 +67,7 @@
 #include "viewwrld.h"
 #include "widget.h"
 #include "window.h"
+#include "wingraph.h"
 #include "winmgr.h"
 
 // DC name: suffix (char[20] in the Dreamcast build). Retail SaveGame passes

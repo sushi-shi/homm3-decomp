@@ -545,7 +545,7 @@ int CSprite::GetNumSeqs(int type)
 {
     switch (type) {
     case RType_creature:
-        return 22;
+        return cs_max;
     case RType_hero:
         return hs_max;
     case RType_combat_hero:

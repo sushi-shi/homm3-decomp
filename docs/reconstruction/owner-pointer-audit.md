@@ -60,6 +60,13 @@ exposed two instances of the latter problem.
 | Six-field palette constructors (`0x5226d0`, `0x522770`) and `CSprite::ResetPalette` (`0x47bc00`) | Give the existing byte-oriented helper/constructor the complete `paletteHiColor` object representation. Keep their signatures, source calls and inlining decisions. | 94.854836%, 94.93651%, 100%, unchanged |
 | `CDiffFile::GetData`, inline in `apply` (`0x490f60`) | Remove the fabricated one-byte tail. A diff is an allocated byte stream with a four-byte size header and variable records; derive its payload from the allocation/header base plus `sizeof(m_numBytes)`. DC `diff.cpp:58` independently returns `this + 4`; retail writes the same header. | 99.6429%, unchanged |
 
+The palette rows describe the earlier reconstruction. Dreamcast type
+`0x1a26` identifies the full 768-byte `TPalette24::Palette` array.
+`Convert24to16` reads that array directly and `Bitmap816` embeds both
+palette resources. The provisional raw classes are gone. Dreamcast's
+`?gPalette@@3PAVpalette@@A` still calls for a forward declaration of
+`class palette`.
+
 `CDiffFile` now models just the four-byte header. No allocation was shortened:
 `MakeDiff` still allocates `max(oldSize, newSize) + 5000` bytes. The existing
 serialized-byte-buffer convention is retained, as for network message headers;

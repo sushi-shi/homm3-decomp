@@ -124,7 +124,6 @@ const int g_saveVersionFullArtifactTables = 34;
 const int g_saveVersionOfferedCombinations = 37;
 const int g_saveVersionProductField = 40;
 const int g_saveVersionGrailFinder = 41;
-const int g_saveVersionCurrent = 42;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
@@ -2615,7 +2614,7 @@ t_save_game_header::t_save_game_header()
 {
     memset(id, 0, sizeof(id));
     strcpy(id, "H3SVG");
-    version = g_saveVersionCurrent;
+    version = game::SavedGameVersion;
 }
 
 VA(0x004bc350, 0x271)
@@ -2630,7 +2629,7 @@ void t_save_game_header::reset()
     else
         strcpy(id, "H3SVG");
 
-    version = g_saveVersionCurrent;
+    version = game::SavedGameVersion;
     m_gameVersion = gpGame->iGameType;
 
     m_campaign = gpGame->sCampaign;
@@ -2730,7 +2729,7 @@ int t_save_game_header::load(TAbstractFile* infile)
         return -1;
 
     version = read_long(infile);
-    if (version > g_saveVersionCurrent)
+    if (version > game::SavedGameVersion)
         return -1;
 
     if (version >= g_saveVersionProductField) {
@@ -5909,7 +5908,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (count < sizeof(iVersion))
         return -1;
 
-    if (iVersion != MAP_FORMAT_SHADOW_OF_DEATH
+    if (iVersion != game::MapVersion
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
         Name.assign((*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);

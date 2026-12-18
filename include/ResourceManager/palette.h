@@ -18,37 +18,20 @@ struct TRGBA {
 };
 SIZE(TRGBA, 4);
 
-// Bootstrap VIEW of the 16-bit palette resource: the RGB555 table
-// lives at +0x1c past the resource head (same shape CSprite::GetPalette
-// exposes); Dispose is the shared resource slot 1.
-// Raw palette records (distinct from the resource-derived TPalette*
-// classes): the 16-bit record's 0x200-byte extent is byte-proven by
-// Bitmap816's embedded pair at +0x50/+0x250
-// (bitmapBorder::SetPlayerPaletteColors 0x450520). Storage only;
-// names provisional.
-class palette {
-public:
-    unsigned short m_data[256];
-};
-
-class paletteHiColor {
-public:
-    unsigned char m_data[256][3];
-};
-
 // Retail constructors at 0x522e80 and 0x522f00 copy 0x300 palette bytes
 // to/from +0x1c; vtable slot 2 at 0x522f70 returns the resulting 0x31c
-// total extent. This is the resource-owning 24-bit palette class, distinct
-// from the same-sized paletteHiColor raw record embedded in Bitmap816.
+// total extent. Bitmap816 embeds the complete resource beside TPalette16.
 class TPalette24 : public resource {
 public:
+    enum { Size = 768 };
+
     TPalette24();
     TPalette24(const unsigned char* data);
     TPalette24(const TRGBA* rgba);
     TPalette24(const tagRGBQUAD* quad);
     // DC LF_MEMBER Palette at +0x1c, type 0x1a26: unsigned char[768].
     // Retail copies the same 0x300-byte payload; preserve the native array.
-    unsigned char Palette[768];
+    unsigned char Palette[Size];
     TPalette24(const TPalette24& copy);
     TPalette24& operator=(const TPalette24& from);
     // NO exception specification: Bitmap816::~Bitmap816's retail unwind map
@@ -67,6 +50,8 @@ SIZE(TPalette24, 0x31c);
 
 class TPalette16 : public resource {
 public:
+    enum { Size = 512 };
+
     TPalette16();
     TPalette16(const unsigned short* data);
     TPalette16(const TPalette24& p24);
@@ -96,7 +81,7 @@ public:
         blue_mask = blue;
     }
 
-    unsigned short Palette[256];
+    unsigned short Palette[Size / sizeof(unsigned short)];
 
 private:
     // Dreamcast CodeView names these three class statics directly. Retail's
@@ -145,15 +130,5 @@ private:
 // selected recruit borders, 45 for level-up selection and 64 onwards for
 // players; townmgr.h records the band CycleOutline walks.
 extern TPalette16* gGamePalette;
-// Dreamcast publishes these as gPlayerPalette/gPlayerPalette24. Retail
-// oldmain stores the consecutive Players.pal results at 0x6aaca8/0x6aacac.
-extern TPalette16* gPlayerPalette;
-extern TPalette24* gPlayerPalette24;
-
-// Dreamcast ?GetPalette@ResourceManager@@YAPAVTPalette16@@PBD_N@Z
-// (retail body 0x55b3e0 takes just the name; called by button::Main).
-namespace ResourceManager {
-TPalette16* GetPalette(const char* name);
-}
 
 #endif  /* HOMM3_PALETTE_H */

@@ -2,7 +2,6 @@
 
 #include "iconwdgt.h"
 
-#include "button.h"
 #include "csequence.h"
 #include "csprite.h"
 #include "cspriteframe.h"
@@ -11,6 +10,7 @@
 #include "palette.h"
 #include "resourcemanager.h"
 #include "window.h"
+#include "wingraph.h"
 #include "winmgr.h"
 
 

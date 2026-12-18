@@ -239,6 +239,7 @@ enum SpellID {
     // same value; the neighbours 0x4a/0x4b above and 0x4e below bracket
     // it.
     eSpellDeathCloud = 0x4c,
+    eSpellThunderBolt = 0x4d,
     // 78, byte-proven by combatManager::ShowSpellMessage (0x5a8950).
     // Its creature-spell dispatch is a jump table over 0x2a..0x4e and
     // 0x4e is the TOP entry, with an arm of its own that prints one

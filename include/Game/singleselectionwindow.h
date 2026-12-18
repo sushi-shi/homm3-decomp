@@ -20,30 +20,6 @@ void BackupGameHeaders(game* dest, game* src);
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
-// Map and save versions index the installed-game feature table.
-// SoD emits these after SetupAdvancedOptions, between getGameVersion
-// (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
-// also serve OnBeginGame and add_new_player.
-inline int mapVersionClass(int mapVersion)
-{
-    if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
-        return 2;
-    else if (mapVersion > MAP_FORMAT_RESTORATION_OF_ERATHIA)
-        return 1;
-    else
-        return 0;
-}
-
-inline int savedGameVersionClass(int gameVersion)
-{
-    if (gameVersion == GAME_VERSION_SOD)
-        return 2;
-    else if (gameVersion == GAME_VERSION_AB)
-        return 1;
-    else
-        return 0;
-}
-
 // The sort columns SortMaps' jump table dispatches (`how`), in the file
 // list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
 // Players. These values are carried in RS_SORT_MAPS messages.
@@ -54,13 +30,6 @@ enum ESortMapsColumn {
     SORT_MAPS_BY_PLAYERS = 3,
     SORT_MAPS_BY_VICTORY = 4,
     SORT_MAPS_BY_LOSS = 5
-};
-
-// field_18A0[6] selects one of the first three filter buttons; the fourth
-// button is the aggregate choice. The underlying category names are not yet
-// attested, so only the byte-proven aggregate member is named.
-enum EScenarioFilterCategory {
-    SCENARIO_FILTER_CATEGORY_ANY = 3
 };
 
 // Constructor-only domains. DC gives gameMode as int; retail proves the two
@@ -343,11 +312,11 @@ SIZE(RandomMapOptions, 0x20);
 // netMsgHandler at +0x1888; the tail after it remains under reconstruction.
 class TSingleSelectionWindow : public CAdvPopup {
 public:
-    // Dreamcast TSingleSelectionWindow::EOtherWidgetIDs, with Complete's
+    // Dreamcast TSingleSelectionWindow::EOtherWidgetIDs (0x473a), with Complete's
     // values: the constructor, retail jump table and Dreamcast's named
     // handler calls agree on these ranges. Complete inserts its random-map
-    // pane and a version sort, so each Dreamcast name sits 2..62 above its
-    // Dreamcast value (EASY_ID 105 -> 107, SCENARIO_NAME_1_ID 139 -> 142,
+    // pane and a version sort. Later widgets sit 2..62 above their
+    // Dreamcast values (EASY_ID 105 -> 107, SCENARIO_NAME_1_ID 139 -> 142,
     // HANDICAP1_ID 203 -> 207, FACE_ID_1 300 -> 362); HERO_SETTING_1_ID and
     // FLAG_RCLICK_ID are placed by that uniform +62 shift. The backgrounds,
     // flags, chat, slider and header names are placed by what the constructor
@@ -355,6 +324,8 @@ public:
     // SSW_* members are Complete-only widgets with no Dreamcast name: their
     // names are the project's.
     enum EOtherWidgetIDs {
+        BACKGROUND_ID = 100,
+        HELP_START = BACKGROUND_ID,
         SCENARIO_BACKGROUND_ID = 101,
         ADVANCED_BACKGROUND_ID = 102,
         SSW_RANDOM_MAP_BACKGROUND = 103,
@@ -384,6 +355,11 @@ public:
         ADVANCED_OPTIONS_ID = 129,
         SSW_RANDOM_MAP_OPTIONS = 130,
         CHAT_DESC_ID = 131,
+        // The inherited names predate the current captions. The constructor
+        // puts player difficulty, rating and map difficulty in these slots.
+        MAP_DIFFICULTY_ID = 132,
+        RATING_ID = 133,
+        MAP_SIZE_ID = 134,
         SMALL_FILTER_ID = 137,
         MEDIUM_FILTER_ID = 138,
         LARGE_FILTER_ID = 139,
@@ -407,6 +383,8 @@ public:
         SCENARIO_NAME_16_ID = 157,
         SCENARIO_NAME_17_ID = 158,
         SCENARIO_NAME_18_ID = 159,
+        // The save-name entry follows the 18 scenario rows in both builds.
+        ENTRY_SCENARIO_NAME_1_ID = 160,
         CHAT_TEXT_ID = 179,
         CHAT_ENTRY_ID = 180,
         CHAT_PLUG_ID = 181,
@@ -420,6 +398,14 @@ public:
         SORT_ALPHA_ID = 193,
         SORT_VICTORY_ID = 194,
         SORT_LOSS_ID = 195,
+        HUMAN_CPU1_ID = 199,
+        HUMAN_CPU2_ID = 200,
+        HUMAN_CPU3_ID = 201,
+        HUMAN_CPU4_ID = 202,
+        HUMAN_CPU5_ID = 203,
+        HUMAN_CPU6_ID = 204,
+        HUMAN_CPU7_ID = 205,
+        HUMAN_CPU8_ID = 206,
         HANDICAP1_ID = 207,
         HANDICAP2_ID = 208,
         HANDICAP3_ID = 209,
@@ -535,14 +521,14 @@ public:
         SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST = 323,
         SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY = 324,
         SSW_RANDOM_MAP_WATER_LABEL = 325,
-        SSW_RANDOM_MAP_WATER_FIRST = 326,
+        SSW_RANDOM_MAP_WATER_NONE = 326,
         SSW_RANDOM_MAP_WATER_NORMAL = 327,
         SSW_RANDOM_MAP_WATER_ISLANDS = 328,
-        SSW_RANDOM_MAP_WATER_LAST = 329,
+        SSW_RANDOM_MAP_WATER_RANDOM = 329,
         SSW_RANDOM_MAP_MONSTERS_LABEL = 330,
-        SSW_RANDOM_MAP_MONSTERS_FIRST = 331,
+        SSW_RANDOM_MAP_MONSTERS_WEAK = 331,
         SSW_RANDOM_MAP_MONSTERS_NORMAL = 332,
-        SSW_RANDOM_MAP_MONSTERS_LAST = 333,
+        SSW_RANDOM_MAP_MONSTERS_STRONG = 333,
         SSW_RANDOM_MAP_MONSTERS_ANY = 334,
         SSW_SHOW_RANDOM_MAPS = 335,
         SLIDER_CHATWINDOW_ID = 336,
@@ -601,6 +587,10 @@ public:
         SAVE_GAME_STRIP = 388,
         SSW_CHAT_SLIDER_BACKGROUND = 389
     };
+    // Dreamcast 0x130e78 passes its NWIDGETS (211) to Widgets.reserve.
+    // Complete requests 111 in the corresponding constructor.
+    enum { NWIDGETS = 111 };
+
     // DC CNewPlayerUpdateProc::Go at singleselectionwindow.cpp:1277
     // loads private gameVersion directly for the message constructor
     // (dc 0x1480cc); retail 0x5789f0 preserves that relationship.
@@ -818,8 +808,8 @@ public:
     button* m_humanTeamButtons[SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1];  // 0x18e4, ids 0x129..0x131
     button* m_computerPlayerButtons[SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1];  // 0x1908, ids 0x133..0x13b
     button* m_computerTeamButtons[SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1];  // 0x192c, ids 0x13d..0x144
-    button* m_waterContentButtons[SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1];  // 0x194c, ids 0x146..0x149
-    button* m_monsterStrengthButtons[SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1];  // 0x195c, ids 0x14b..0x14e
+    button* m_waterContentButtons[SSW_RANDOM_MAP_WATER_RANDOM - SSW_RANDOM_MAP_WATER_NONE + 1];  // 0x194c, ids 0x146..0x149
+    button* m_monsterStrengthButtons[SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_WEAK + 1];  // 0x195c, ids 0x14b..0x14e
 
     // Retail-only tail member (no DC counterpart - DC's roster ends at
     // netMsgHandler): the widget the TurnChat pair shows with widget 105

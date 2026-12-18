@@ -96,13 +96,4 @@ public:
     void SetImage(const char* bitmap_name);
 };
 
-// The free palette painters (declared for button.cpp in button.h;
-// re-declared here for the border family).
-class palette;
-class paletteHiColor;
-class TPalette24;
-void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
-void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
-void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
-
 #endif  /* HOMM3_BORDER_H */

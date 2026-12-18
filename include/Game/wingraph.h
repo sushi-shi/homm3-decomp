@@ -3,6 +3,7 @@
 
 #include "va.h"
 
+#include "platform.h"
 #include <ddraw.h>
 
 // E:\gamedcs\WinGraph.h:55.  Dreamcast keeps this header helper out of
@@ -32,6 +33,19 @@ inline unsigned RGBto16(int r, int g, int b)
 
     return color;
 }
+
+class TPalette16;
+class TPalette24;
+
+// Dreamcast publishes these as gPlayerPalette/gPlayerPalette24. Retail
+// oldmain stores the consecutive Players.pal results at 0x6aaca8/0x6aacac.
+extern TPalette16* gPlayerPalette;
+extern TPalette24* gPlayerPalette24;
+
+// wingraph.cpp copies one player's 32 colors to either palette format.
+// Buttons, icons and bitmap borders set both representations together.
+void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
+void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 // Live prototypes (claimed wingraph.cpp bodies; called from kbwin's
 // AppCommand fullscreen arm, AppExit, WM_PAINT and WinMain).
