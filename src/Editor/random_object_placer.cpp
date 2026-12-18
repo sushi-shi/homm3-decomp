@@ -65,16 +65,14 @@ public:
                            type_release_version version);
     virtual ~t_random_object_placer();
 
-protected:
-    virtual void place_object(type_object* object, type_3d_point position);
-public:
-
     void place_objects(bool replaceObjects);
 
-private:
-    type_object_type_link* _getProperties(const TObjectType& objType);
-    bool _isInObstacleArea(type_object* object);
+protected:
+    virtual void place_object(type_object* object, type_3d_point position);
+    type_object_type_link* find_link(const TObjectType* objType);
+    bool is_inside_obstacle(type_object* object);
 
+private:
     t_random_object_map& m_editorMap;
     std::vector<TObjectType*> m_ownedTypes;
     std::vector<t_editor_object> m_mapObjects;
@@ -124,7 +122,7 @@ t_random_object_placer::t_random_object_placer(t_random_object_map& editorMap, t
             position.m_x = objLoc.x();
             position.m_y = objLoc.y();
             position.m_z = 0;
-            properties = _getProperties(*objectType);
+            properties = find_link(objectType);
             object = new type_object(properties);
             t_abstract_random_generator::place_object(object, position);
             entry.m_id = objID;
@@ -143,8 +141,13 @@ t_random_object_placer::~t_random_object_placer()
 
 // Whether every blocked cell of the object inside the map lies outside the
 // paths the generator keeps clear, and there is one.
+//
+// The inferred protected pointer methods follow the generator's other
+// obstacle operations. Their names fit the Chinese SoD jumps at 0x62e3c0
+// and 0x62e560. The constructor already holds a const TObjectType* for
+// the link lookup.
 VA(0x004af6db, 0xaa)
-bool t_random_object_placer::_isInObstacleArea(type_object* object)
+bool t_random_object_placer::is_inside_obstacle(type_object* object)
 {
     const TObjectType* prototype = object->get_link()->m_prototype;
     unsigned int col = 0;
@@ -180,24 +183,24 @@ bool t_random_object_placer::_isInObstacleArea(type_object* object)
 // the same base type, terrain and subtype with identical bytes, or a copy
 // of the type added with the placement rule of the last such prototype.
 VA(0x004af785, 0x11a)
-type_object_type_link* t_random_object_placer::_getProperties(const TObjectType& objType)
+type_object_type_link* t_random_object_placer::find_link(const TObjectType* objType)
 {
     int type;
-    int extra = objType.getExtra();
-    type = akAdvObjectTypeTraits[objType.getType()].m_baseType;
+    int extra = objType->getExtra();
+    type = akAdvObjectTypeTraits[objType->getType()].m_baseType;
     unsigned int i;
-    int terrain = getPreferredTerrain(objType);
+    int terrain = getPreferredTerrain(*objType);
     // Retail bug: no matching type, terrain and subtype leaves the rule uninitialized.
     type_obstacle_weight* placementRule;
     for (i = 0; i < m_objectPrototypes[type].size(); i++) {
         type_object_type_link* properties = m_objectPrototypes[type][i];
         if (properties->m_preferredTerrain == terrain && properties->m_prototype->getExtra() == extra) {
             placementRule = properties->m_placementRule;
-            if (memcmp(properties->m_prototype, &objType, sizeof(TObjectType)) == 0)
+            if (memcmp(properties->m_prototype, objType, sizeof(TObjectType)) == 0)
                 return properties;
         }
     }
-    TObjectType* objectType = new TObjectType(objType);
+    TObjectType* objectType = new TObjectType(*objType);
     type_object_type_link* properties = new type_object_type_link(objectType);
     m_ownedTypes.push_back(objectType);
     properties->m_preferredTerrain = terrain;
@@ -240,7 +243,7 @@ void t_random_object_placer::place_objects(bool replaceObjects)
             type_3d_point position;
             type_2d_point mapPoint;
             type_map_square* item;
-            if (!prototype->hasTrigger() && _isInObstacleArea(object)) {
+            if (!prototype->hasTrigger() && is_inside_obstacle(object)) {
                 std::vector<type_object*>::iterator found = std::find(m_objects.begin(), m_objects.end(), object);
                 if (found != m_objects.end())
                     m_objects.erase(found);

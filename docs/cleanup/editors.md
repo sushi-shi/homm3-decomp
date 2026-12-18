@@ -396,7 +396,7 @@ Findings not applied (retail behaviour or Loki text; file, reason):
 - Original bugs: MapSpecsRumorsPage/MapSpecsTimedEventsPage/
   TownPropsTimedEventsPage double-click handlers edit without the LB_ERR
   test the other lists make (GetItemData(LB_ERR) indexes the vector);
-  random_object_placer `_getProperties` uses `placementRule` uninitialised when no
+  random_object_placer `find_link` uses `placementRule` uninitialised when no
   prototype of the type/terrain/subtype exists; PannerCtrl `_track`
   horizontal east offset subtracts the height; MainFrame refuses
   restore/maximize below 16 bpp but OnDisplayChange/OnQueryOpen test 15;
