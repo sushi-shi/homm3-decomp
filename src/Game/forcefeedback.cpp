@@ -87,10 +87,10 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
     g_immWindowOrigin.x = 0;
     g_immWindowOrigin.y = 0;
     ClientToScreen(g_immWindow, &g_immWindowOrigin);
-    CIFCErrors::SetErrorHandling(1);
+    IFC_SET_ERROR_HANDLING(IFC_OUTPUT_ERR_TO_DEBUG);
 
     std::auto_ptr<CImmMouse> mouse(new CImmMouse);
-    if (!mouse->Initialize(instance, hwnd, 4))
+    if (!mouse->Initialize(instance, hwnd, IMM_COOPLEVEL_FOREGROUND))
         throw t_initialize_failure();
 
     DATA(0x0063e600) static const char shadowProjectName[] = "H3Shad.ifr";
