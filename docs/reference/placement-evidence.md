@@ -1281,10 +1281,10 @@ for the methods whose linkage changed.
 
 | function | kind | line | Dreamcast line | Mac offset | SoD 3.1 (first user) | Complete VA (first user) | model at the pinned place | verdict |
 |---|---|---:|---:|---:|---|---|---|---|
-| getRmgPointOrientation | file-static | 123 | - | `0x25c2b4` | `0x725a30` after isRmgCounterClockwise | `0x5fdae0` after TRmgVoronoi::addSite | SoD fits, Complete fits | **proven** |
+| getRmgPointOrientation | file-static | 123 | - | `0x25c2b4` | `0x725a30` after isRmgCounterClockwise | `0x5fdae0` after type_triangle_map::insert | SoD fits, Complete fits | **proven** |
 | isRmgCounterClockwise | file-static | 141 | - | `0x25c304` | `0x7259e0` after TRmgHalfEdge::isRightOf | - | SoD fits | **proven** |
-| getRmgSquaredDistance | file-static | 168 | - | `0x25c3b4` | `0x725b80` after TRmgHalfEdge::isPointOnSegment | `0x5fdb10` after TRmgVoronoi::addSite | SoD fits, Complete fits | **proven** |
-| isRmgPointInsideCircle | file-static | 349 | - | `0x25cb80` | `0x726520` after TRmgVoronoi::addSite | - | SoD fits | **proven** |
+| getRmgSquaredDistance | file-static | 168 | - | `0x25c3b4` | `0x725b80` after TRmgHalfEdge::isPointOnSegment | `0x5fdb10` after type_triangle_map::insert | SoD fits, Complete fits | **proven** |
+| isRmgPointInsideCircle | file-static | 349 | - | `0x25cb80` | `0x726520` after type_triangle_map::insert | - | SoD fits | **proven** |
 
 ### src/Editor/rmg_support.cpp
 

@@ -75,12 +75,12 @@ struct type_2d_vector {
     type_2d_vector operator*(int scale) const;
     type_2d_vector operator/(int divisor) const;
     // The analogous Graphics Gems vector dot is a tiny header inline. Retail
-    // likewise expands both calls in buildVertices and retains no separate
+    // likewise expands both calls in compute_voronoi_vertices and retains no separate
     // body; the by-value operand also recovers that caller's register homes.
     // Mac multiplies the x components first in both circumcenter products
     // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
     // images once the perpendicular is rotate_left's; with the
-    // constructed perpendicular, x first lowered the game's buildVertices
+    // constructed perpendicular, x first lowered the game's compute_voronoi_vertices
     // 96.19 -> 90.92.
     int dot(type_2d_vector other) const
     {
@@ -98,7 +98,7 @@ inline bool type_2d_vector::operator!=(const type_2d_vector& other) const
 // positions: vector+vector is a member call, point+vector and point-point
 // are free calls. All carry two signed dwords; names remain provisional.
 // Retail rmg.obj expands all five where its callers use them, while their
-// retained bodies sit in the Voronoi object after buildVertices: header
+// retained bodies sit in the Voronoi object after compute_voronoi_vertices: header
 // inline definitions, emitted by the object that still calls them.
 VA(0x005FDCB0, 0x1E) // caller 0x5fdc49; thiscall, hidden result + eight-byte operand
 inline type_2d_vector type_2d_vector::operator+(type_2d_vector other) const
@@ -183,7 +183,7 @@ inline type_2d_vector operator-(type_2d_point left, type_2d_point right)
 // both images and the game's carveBranchingPaths gains (99.12 -> 99.26).
 // Measured alternatives in the circumcenter: a const-reference operand
 // (editor 55.06, no Mac copy), a const member (editor flat, the game's
-// buildVertices 83.15, no Mac copy), the constructor written in place (the
+// compute_voronoi_vertices 83.15, no Mac copy), the constructor written in place (the
 // former form: editor 90.29). SoD 3.1 retains the operation at 0x60b580.
 //
 // Evidence: rotate_left, a free function, fits the SoD 3.1 jump table.

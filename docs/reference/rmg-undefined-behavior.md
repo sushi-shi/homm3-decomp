@@ -480,8 +480,8 @@ entry validation bounds what they are built from.
 | `writeMap` | `RANDOM_MONSTER` and `TERRAIN_HOLE` entry zero. Only the final write result is checked. | Family check. Unlatched short writes are an output issue, not input. |
 | `TLineTilesetTraits` / terrain pattern tables and selectors | Fixed tables are well formed. | Internal fixed tables. |
 | Voronoi geometry / vector operators | 32-bit differences, squares and cross products stay representable; triangles noncollinear. | Internal; sites are scaled map positions. The unscaled layout (`canPlaceZone`, `canConnect`, radial positions) has no upper bound on template sizes: **not covered**. |
-| `TRmgVoronoi::removeEdge` | Both half-edges belong to the owner. | Internal topology. |
-| `TRmgVoronoi::locate` | Sites inside the triangulation; valid rings. See [Voronoi provenance](rmg-voronoi-provenance.md). | Internal topology. |
+| `type_triangle_map::delete_edge` | Both half-edges belong to the owner. | Internal topology. |
+| `type_triangle_map::locate_edge` | Sites inside the triangulation; valid rings. See [Voronoi provenance](rmg-voronoi-provenance.md). | Internal topology. |
 
 Other preserved behavior defects, separate from undefined behavior:
 

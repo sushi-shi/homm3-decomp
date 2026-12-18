@@ -26,9 +26,9 @@ SHA-256 `057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274`.
 Addresses below are virtual addresses; `+` ranges are function-local and
 end-exclusive. The owning reconstruction is in
 [rmg_voronoi.cpp](../../src/Editor/rmg_voronoi.cpp), [rmg.cpp](../../src/Editor/rmg.cpp), and
-[rmg.h](../../include/Editor/rmg.h). Its role-derived class/helper names are not recovered
-original spellings. Names printed by delinked disassembly come from those
-annotations, not from symbols shipped in the retail executable.
+[rmg.h](../../include/Editor/rmg.h). The initial investigation used names inferred from the operations. The Chinese
+release now supplies the independent evidence below. Names shown in delinked
+disassembly still come from our declarations.
 
 No Dreamcast counterpart was found for the selected Voronoi procedures:
 `dreamcast find Voronoi`, `find Delaunay`, `find TRmgBoundaryVertex`, and
@@ -36,6 +36,36 @@ No Dreamcast counterpart was found for the selected Voronoi procedures:
 source-line layout. This is a limit of the available bridge/search, not proof
 that every older source file lacked related code. No speculative C++ rewrite
 or declaration promotion is part of this investigation.
+
+## The Chinese SoD jump table
+
+The [incremental link order](od-structure.md) constrains a decorated name at
+each destination. The initial `TRmgVoronoi` declarations missed all eight
+intervals. A single class name, `type_triangle_map`, accounts for both
+special members and all six operations. The table shows the computed
+buckets for the declarations in [rmg.h](../../include/Editor/rmg.h).
+
+| Chinese SoD destination | Member | Access | Bucket |
+| --- | --- | --- | --- |
+| 0x725bc0 | `type_triangle_map()` | public | 3805 |
+| 0x725da0 | `~type_triangle_map()` | public | 824 |
+| 0x725e60 | `create_edge` | protected | 6349 |
+| 0x725f50 | `delete_edge` | protected | 3194 |
+| 0x726090 | `locate_edge` | public | 4166 |
+| 0x7261f0 | `connect` | protected | 2317 |
+| 0x7262a0 | `insert` | public | 4104 |
+| 0x7268f0 | `compute_voronoi_vertices` | public | 4908 |
+
+The last name hashes to 4908 for both public and protected access.
+`type_random_map_generator::create_zones` calls it on a local subdivision
+after inserting the zone centers and before walking the edges. This supports
+a public operation alongside `insert` and `locate_edge`. The three
+protected operations edit the paired edges inside the subdivision.
+
+These are inferred spellings. Hash collisions remain possible, and the
+table does not identify a third-party author. The separate generator
+routine at 0x60db40 takes the diagram and an original zone count. Its
+current name, `joinExtraZones`, still misses that entry.
 
 ## Pinned external references
 
@@ -128,7 +158,7 @@ invalidate the specific retail loads, branches, calls and stores cited above.
 
 ### Circumcenter helper and inline evidence
 
-The retained `buildVertices` body at `0x005FDB40` provides a second, narrower
+The retained `compute_voronoi_vertices` body at `0x005FDB40` provides a second, narrower
 connection to the pinned geometry source. [geom2d.h][gg-geom], lines 97–100,
 defines its two-multiply vector dot directly in the header as an inline helper.
 The reconstructed integer vector now uses the same source boundary: a small
@@ -138,7 +168,7 @@ but it does not recover the game's original helper name, member/free choice,
 or parameter spelling.
 
 That model, combined with a named point snapshot in the expanded vertex setter,
-raises `buildVertices` from 97.5070% to 98.2254%. Candidate and retail share the
+raises `compute_voronoi_vertices` from 97.5070% to 98.2254%. Candidate and retail share the
 `0x78` frame, all eight CFG blocks, all seven named calls and relocations, the
 complete function length, and the entire three-edge output tail. Bytes agree
 through `+0x5a` and from `+0x6e` through the return. The remaining twelve

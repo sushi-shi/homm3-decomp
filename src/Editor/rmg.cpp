@@ -6083,7 +6083,7 @@ VA_COMPGEN(0x0054C1E0, 0x1E9, VECTOR_RESIZE, Short)
 VA_COMPGEN(0x0054C3D0, 0x12, VECTOR_SIZE, Short)
 VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 
-// BuildZoneBoundaries passes the count from before the radial sites were
+// create_zones passes the count from before the radial sites were
 // added and its live Voronoi diagram. Extra-to-extra edges become completed
 // unguarded connections when their shared boundary intersects the map.
 // Extra-to-original edges are admitted only if they do not shorten another
@@ -6104,7 +6104,7 @@ VA_COMPGEN_AT(h3maped, 0x004ae1eb, 0x12, VECTOR_SIZE, Short)
 // a zone loop in this body (Mac reuses the index register), with no
 // generator-level wrapper. The direct loop raises this root's cb, and the
 // game then expands later connection inserts that retail calls; passing the
-// returned level position directly to locate restores the base-point
+// returned level position directly to locate_edge restores the base-point
 // conversion and short temporary lifetime, recovering much of that
 // expansion decision. Mac 23f5fc..23f62c and 23f810..23f840 explicitly track
 // search success. Both native records assign destination, connected, value,
@@ -6142,7 +6142,8 @@ VA(0x0053DAD0, 0x57F)
 MAC_ADDRESS(0x23f518, 0x40c) // anchor-callee create_zones; Complete-only, ret 8
 VA_AT(h3maped, 0x004a3710, 0x2f3)
 OD_ADDRESS(0x60db40, 0x4e6)
-void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* diagram)
+void type_random_map_generator::joinExtraZones(
+    int originalZones, type_triangle_map* diagram)
 {
     int index;
     int other;
@@ -6162,7 +6163,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
     bounds.m_maximumX = m_map.get_width();
     for (index = originalZones; index < m_zones.size(); ++index) {
         zone = m_zones[index];
-        first = diagram->locate(zone->get_center());
+        first = diagram->locate_edge(zone->get_center());
         for (other = index + 1; other < m_zones.size(); ++other) {
             type_zone_connection connection;
             destination = m_zones[other];
@@ -6202,7 +6203,7 @@ void type_random_map_generator::joinExtraZones(int originalZones, TRmgVoronoi* d
 
     for (index = originalZones; index < m_zones.size(); ++index) {
         zone = m_zones[index];
-        first = diagram->locate(zone->get_center());
+        first = diagram->locate_edge(zone->get_center());
         for (other = 0; other < originalZones; ++other) {
             destination = m_zones[other];
             if (destination->get_center().m_z != zone->get_center().m_z)
@@ -6250,7 +6251,7 @@ VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, type_zone_connection)
 // The radial tests repeat the direction products and the width and height
 // queries. The water assignment at 0x60e765 calls set_terrain (0x60ec00).
 // Mac 0x23f990..0x23f9b8, 0x23ff80..0x23ffa4 and 0x24003c..0x240060 pass a
-// fresh get_center() copy directly to addSite or locate.
+// fresh get_center() copy directly to insert or locate_edge.
 VA(0x0053E050, 0x64D)
 MAC_ADDRESS(0x23f924, 0x798) // anchor-callee 0x549af9; thiscall, ret 8
 VA_AT(h3maped, 0x004a3a03, 0x524)
@@ -6260,12 +6261,12 @@ void type_random_map_generator::create_zones(
 {
     int zone;
     type_map_zone* current;
-    TRmgVoronoi diagram;
+    type_triangle_map diagram;
     for (zone = 0; zone < m_zones.size(); ++zone) {
         current = m_zones[zone];
         if (current->get_center().m_z != level)
             continue;
-        diagram.addSite(current->get_center(), current);
+        diagram.insert(current->get_center(), current);
     }
     int originalZones = m_zones.size();
     if (level == RMG_UNDERGROUND_LEVEL || m_waterContent != RMG_WATER_NONE) {
@@ -6353,18 +6354,18 @@ void type_random_map_generator::create_zones(
                         mapTemplate->m_zones.push_back(slot);
                         m_zones.push_back(addedZone);
                     }
-                    diagram.addSite(position, addedZone);
+                    diagram.insert(position, addedZone);
                 }
             }
         }
     }
-    diagram.buildVertices();
+    diagram.compute_voronoi_vertices();
     type_edge* first;
     for (zone = 0; zone < m_zones.size(); ++zone) {
         current = m_zones[zone];
         if (current->get_center().m_z != level)
             continue;
-        first = diagram.locate(current->get_center());
+        first = diagram.locate_edge(current->get_center());
         traceZoneBoundary(first,
             zone < originalZones && (m_waterContent != RMG_WATER_ISLANDS || level == RMG_UNDERGROUND_LEVEL));
     }
@@ -6372,7 +6373,7 @@ void type_random_map_generator::create_zones(
         current = m_zones[zone];
         if (current->get_center().m_z != level)
             continue;
-        first = diagram.locate(current->get_center());
+        first = diagram.locate_edge(current->get_center());
         fillZoneArea(current, first);
     }
     joinExtraZones(originalZones, &diagram);
