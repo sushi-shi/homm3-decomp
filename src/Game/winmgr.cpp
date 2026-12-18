@@ -382,7 +382,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                             case widget::WIDGET_END_DIALOG:
                                 endFlag = 1;
                                 break;
-                            case widget::WIDGET_RETURN_32:
+                            case widget::WIDGET_REDRAW_DIALOG:
                                 dialogDrawFunction(msg);
                                 break;
                             }

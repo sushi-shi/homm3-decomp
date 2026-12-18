@@ -109,6 +109,7 @@ public:
         UP_ID = 1027
     };
 
+    enum { NWIDGETS = 18 };
 
     THighScoreWindow();
     virtual ~THighScoreWindow();

@@ -102,6 +102,9 @@ public:
     enum EOtherWidgetIDs {
         ROLLOVER_ID = 200
     };
+
+    enum { NWIDGETS = 39 };
+
     // The DC roster puts RadarWidget/MapWidget at +0x44/+0x48. Retail's
     // heroWindow is eight bytes wider, placing them at +0x4c/+0x50;
     // InMapArea independently proves MapWidget's retail offset and reads

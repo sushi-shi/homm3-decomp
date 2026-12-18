@@ -100,7 +100,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 | `textntry.cpp:479` | `SetupDisplayString` copies into `char shown[300]` where `draw` uses 600 | retail behaviour; overflow only past 299 characters |
 | `exec.cpp:71` | `DoDialog` saves at most 20 managers without a bound check | retail behaviour |
 | `combatoptionswindow.cpp:330` | `msg.m_id != MESSAGE_KEY_DOWN &&` is redundant before `== MESSAGE_WIDGET` | not tested; compare spelling can change VC6 output |
-| `systemoptionswindow.cpp:461` | AI speed maps through `HERO_SPEED_GALLOP_ID` as base, as the header's `AI_SPEED_BLACKOUT_VALUE` does | needs a header-owned base name; batch with the header |
+| `systemoptionswindow.cpp:461` | AI speed maps the selected button to a walk-speed ordinal | Resolved in the header with `AI_SPEED_BASE_ID`. |
 | `systemoptionswindow.cpp:296` | `id - 195` (= `MUSIC_VOLUME_0_ID - 6`) | no clearer spelling without a new constant |
 | `quickherowindow.cpp:126` | `118` is the RoE `kNumCreatureTypes` (DC `eCreatureCatapult`) | needs a game-level name in `armygrp.h`; `rmg.h` and an editor file have private copies (`RMG_ROE_CREATURE_TYPE_COUNT`, `kNumRoECreatures`) |
 | `questlogwindow.cpp:164`, `:211`; `strip.cpp` | visible-row count 16, slider id 17, strip widget-id families 100..147 | need new header enumerators; `.cpp`-local enums are ratcheted |
@@ -141,7 +141,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 
 | Header | Change |
 | --- | --- |
-| `systemoptionswindow.h` | New `EWalkSpeedBases` (`HERO_SPEED_BASE_ID`, `AI_SPEED_BASE_ID`) for the configuration's walk-speed ordinals; `AI_SPEED_BLACKOUT_VALUE` derives from the AI base instead of `HERO_SPEED_GALLOP_ID`. |
+| `systemoptionswindow.h` | `EWalkSpeedSettings` holds the hero and AI widget bases. The AI blackout ordinal is `AI_SPEED_NONE_ID - AI_SPEED_BASE_ID`. |
 | `strip.h` | New `EStripWidgetIds` for the two widget-id families the strip comment documents; strip.cpp uses them. |
 | `questlogwindow.h` | `QUEST_LOG_VISIBLE_ROWS` (16) and `QUEST_LOG_SLIDER_ID` (17). |
 | `resourcedisplay.h` | `m_resourceWidgets`/`m_resourceIconWidgets` sized by `NUM_RESOURCES` (header now includes `armygrp.h`, the owner). |

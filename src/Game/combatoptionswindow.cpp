@@ -35,7 +35,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
       bPrefsChanged(false)
 {
     g_combatOptionsScreen = this;
-    Widgets.reserve(46);
+    Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 431, BACKGROUND_ID, "comopbck.pcx", 0x800);

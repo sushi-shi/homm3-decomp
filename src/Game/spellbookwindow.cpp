@@ -166,7 +166,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     }
     g_spellbook = this;
 
-    Widgets.reserve(51);
+    Widgets.reserve(NWIDGETS);
 
     bitmapBorder* const background = new bitmapBorder(
         0, 0, 620, 595, BACKGROUND_ID,

@@ -90,7 +90,8 @@ public:
         ROLLOVER_ID = 249
     };
 
-    enum { SPELLS_PER_PAGE = 12 };
+    // Dreamcast reserves the same capacity and displays six spells per page.
+    enum { NWIDGETS = 51, SPELLS_PER_PAGE = 12 };
 
     class TSpellbookEntry {
     public:

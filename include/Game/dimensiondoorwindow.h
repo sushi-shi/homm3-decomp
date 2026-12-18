@@ -19,6 +19,8 @@ public:
         MAP_ID = 0
     };
 
+    enum { NWIDGETS = 2 };
+
     TDimensionDoorWindow();
     virtual ~TDimensionDoorWindow();
     virtual int WindowHandler(message& msg);
@@ -41,6 +43,8 @@ public:
     enum EOtherWidgetIDs {
         MAP_ID = 0
     };
+
+    enum { NWIDGETS = 2 };
 
     TSkuttleBoatWindow();
     virtual ~TSkuttleBoatWindow();

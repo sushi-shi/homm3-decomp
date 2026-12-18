@@ -27,7 +27,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     : CAdvPopup(255, 106, 289, 387,
                 SAVEBACK | DROP_SHADOW)
 {
-    Widgets.reserve(8);
+    Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 289, 387, BACKGROUND_ID,
@@ -67,7 +67,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     Widgets.push_back(turn);
 
     action = new button(
-        203, 313, 64, 32, ADVENTURE_OPTION_ACCEPT_ID,
+        203, 313, 64, 32, ACCEPT_ID,
         "iOk6432.def", 0, 1, true, 0, 2);
     action->set_hotkey(KEYCODE_ENTER);
     action->set_hotkey(KEYCODE_ESCAPE);
@@ -127,7 +127,7 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
     case VIEW_SCENARIO_ID: helpID = 2; break;
     case DIG_ID: helpID = 3; break;
     case REPLAY_ID: helpID = 4; break;
-    case ADVENTURE_OPTION_ACCEPT_ID: helpID = 6; break;
+    case ACCEPT_ID: helpID = 6; break;
     default: helpID = -1; break;
     }
     return helpID;
@@ -159,7 +159,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.codeY == ADVENTURE_OPTION_ACCEPT_ID) {
+            if (msg.codeY == ACCEPT_ID) {
                 closeDialog = true;
             } else {
                 switch (msg.codeY) {

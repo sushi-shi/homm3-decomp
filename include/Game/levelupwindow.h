@@ -29,8 +29,9 @@ public:
         SKILLBORDER_1_ID,
         SKILLBORDER_2_ID
     };
-    enum ERetailDialogIDs {
-        LEVELUP_ACCEPT_ID = 0x7802
+    enum {
+        NWIDGETS = 25,
+        ACCEPT_ID = 0x7802
     };
 
     TLevelUpWindow(hero* thisHero, int gained_skill,
