@@ -811,9 +811,9 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     // the old target's distance copied beside old_target, and the town GetTown
     // returns below; nothing reads any of the three (names ours). Retail keeps
     // the GetTown call, and old_target, which is as dead, is Dreamcast's.
-    bool hero_moved = false;
+    bool heroMoved = false;
     type_point old_target = current_hero->get_target();
-    int old_distance = current_hero->target_distance;
+    int oldDistance = current_hero->target_distance;
 
     long maximumDistance = 32000;
     if (current_hero->targetX < 0)
@@ -855,7 +855,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 
     if (current_hero->maxMobility == current_hero->currMobility) {
-        hero_moved = false;
+        heroMoved = false;
         IncrementHourGlass();
     }
 
@@ -874,7 +874,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                current_hero->mapZ);
     if (townId != -1) {
-        town* current_town = gpGame->GetTown(townId);
+        town* currentTown = gpGame->GetTown(townId);
         if (rv < 75
             && gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->IsSleeping = 1;
@@ -910,8 +910,8 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode)
 {
     bool mouse_was_visible = gpMouseManager->IsVis();
-    int player_id = current_hero->playerOwner;
-    playerData* player = &gpGame->player[player_id];
+    int playerId = current_hero->playerOwner;
+    playerData* player = &gpGame->player[playerId];
 
     check_for_town(current_hero);
     if (current_hero->patrolX != hero::kPatrolNone
@@ -938,9 +938,9 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         } else {
             gpAdvManager->DemobilizeCurrHero(false, true);
             gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
-            long level_size = MAP_WIDTH * MAP_HEIGHT;
-            long map_size = level_size * gpGame->GetNumMapLevels();
-            memset(danger_zones, 0, map_size * sizeof(long));
+            long levelSize = MAP_WIDTH * MAP_HEIGHT;
+            long mapSize = levelSize * gpGame->GetNumMapLevels();
+            memset(danger_zones, 0, mapSize * sizeof(long));
             if (gpGame->sSetup.difficulty > 0
                 || gpGame->is_human_ally(giCurPlayer))
                 AI_mark_danger_zones(current_hero, danger_zones);
@@ -1591,9 +1591,9 @@ void philAI::DoAI(int whichPlayer)
     gpAdvManager->UpdBottomView(false, true, true);
     if (!gbGameOver) {
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {
-            long level_size = MAP_WIDTH * MAP_HEIGHT;
-            long map_size = level_size * gpGame->GetNumMapLevels();
-            long* dangerZones = new long[map_size];
+            long levelSize = MAP_WIDTH * MAP_HEIGHT;
+            long mapSize = levelSize * gpGame->GetNumMapLevels();
+            long* dangerZones = new long[mapSize];
             AI_player[whichPlayer].start_turn();
             GetTurnAIVars(whichPlayer);
             ShowStatus();
@@ -3507,16 +3507,16 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         // Dead in retail (never read; SoD 3.1 /Od 0x5ecbe0, unconfirmed in
         // Complete): the garrison fight's value kept in a local that nothing
         // reads (name ours). Retail keeps the AI_value_of_combat call.
-        long combat_value = 0;
+        long combatValue = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->GetHero(currentTown->occupyingHero);
-            combat_value = AI_value_of_combat(current_hero, visitingHero,
-                                              visitingHero->heroArmy, NULL,
-                                              cell);
+            combatValue = AI_value_of_combat(current_hero, visitingHero,
+                                             visitingHero->heroArmy, NULL,
+                                             cell);
         }
         return value_of_enemy_town(current_hero, currentTown, move_cost,
                                    cell);

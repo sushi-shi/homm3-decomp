@@ -533,12 +533,12 @@ MAC_ADDRESS(0x020990, 0x124)
 DC_LOC(558, 31)
 void combatManager::choose_shooter_action(const army* current_army, bool simulated, long side)
 {
-    long enemy_side = 1 - side;
+    long enemySide = 1 - side;
     long targetHex;
     long best_value = 0;
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
-    find_AI_targets(enemy_side, NULL, false, data, NULL);
+    find_AI_targets(enemySide, NULL, false, data, NULL);
     targetHex = choose_shooter_target(current_army, data, best_value);
     if (!simulated && current_army->Is(creatureCatapult)
             && choose_cyclops_action(best_value, side, data))
@@ -1476,7 +1476,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
     long value;
     long our_value = current_army->get_total_combat_value(
             estimate.lowest_attack, estimate.lowest_defense);
-    long target_value;
+    long targetValue;
     type_AI_spellcaster caster(this, estimate.get_group(), true);
     if (best_value != 0 && Random(1, 100) <= 30)
         return false;
@@ -1487,9 +1487,9 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
         if (!current_army->can_cast_spell(target->gridIndex))
             continue;
         if (best_value > 0) {
-            target_value = target->get_total_combat_value(
+            targetValue = target->get_total_combat_value(
                 estimate.lowest_attack, estimate.lowest_defense);
-            if (our_value > target_value)
+            if (our_value > targetValue)
                 continue;
         }
         switch (current_army->armyType) {
