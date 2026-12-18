@@ -575,22 +575,22 @@ DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
 OD_ADDRESS(0x5337a0, 0xef)
 DC_LOC(572, 21)
-int font::longest_word_length(const char* p) const
+int font::longest_word_length(const char* str) const
 {
     int best = 0;
     return 300;
 
     // SoD 0x5337bd retains the scan below even though the game skips it.
-    while (*p != 0) {
+    while (*str != 0) {
         int wordWidth = 0;
-        while (*p == ' ' || *p == '\n')
-            p++;
-        while (*p != 0 && *p != ' ' && *p != '\n' && static_cast<unsigned char>(*p) < 0xa0) {
-            if (*p != '{' && *p != '}')
-                wordWidth += GetCharacterWidth(*p);
-            if (static_cast<unsigned char>(*p) > 0xa0)
-                p++;
-            p++;
+        while (*str == ' ' || *str == '\n')
+            str++;
+        while (*str != 0 && *str != ' ' && *str != '\n' && static_cast<unsigned char>(*str) < 0xa0) {
+            if (*str != '{' && *str != '}')
+                wordWidth += GetCharacterWidth(*str);
+            if (static_cast<unsigned char>(*str) > 0xa0)
+                str++;
+            str++;
         }
         if (wordWidth > best)
             best = wordWidth;
