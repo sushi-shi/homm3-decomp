@@ -14,9 +14,12 @@
 
 #include <vector>
 
-// Unqualified names reach the library's std members, among them the
-// _cpp_max and _cpp_min selectors the wrappers below call.
-using namespace std;
+// VC6 supplies these two selectors in <xutility>. Other libraries
+// use the definitions in DC_precompiledheaders.h.
+#if defined(_MSC_VER) && _MSC_VER <= 1200
+using std::_cpp_max;
+using std::_cpp_min;
+#endif
 
 void debugTrace(const char* format, ...);  // game.cpp; no retail body
 // Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
@@ -78,13 +81,13 @@ inline double min(double a, double b)
 template <class T>
 DC_ADDRESS(0x020d2c, 0x38)
 DC_LOC(124, 8)
-inline const T& t_limit(const T& minimum, const T& value,
-                       const T& maximum)
+inline const T& t_limit(const T& min, const T& value,
+                       const T& max)
 {
-    if (value < minimum) {
-        return minimum;
-    } else if (maximum < value) {
-        return maximum;
+    if (value < min) {
+        return min;
+    } else if (max < value) {
+        return max;
     } else {
         return value;
     }

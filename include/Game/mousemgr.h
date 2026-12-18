@@ -12,7 +12,7 @@ struct IDirectDrawSurface;
 
 // DC DDSetFullScreenStatus is a (static) wingraph.cpp procedure; declare it
 // static before mouseManager befriends it so the friend names that function.
-static bool DDSetFullScreenStatus(int newStatus);
+static bool DDSetFullScreenStatus(int iNewStatus);
 
 // button::Main pumps messages through the inherited baseManager::Main
 // slot. Byte-proven by the retail ctor 0x50cb50: the baseManager base ends
@@ -136,7 +136,7 @@ private:
 public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;
     // retail 0x601a00 retains that call. Preserve this specific friend.
-    friend bool DDSetFullScreenStatus(int newStatus);
+    friend bool DDSetFullScreenStatus(int iNewStatus);
     // RobAppBlit waits on the private busy test: SoD 3.1 /Od 0x72bf10
     // calls ?isBusy@mouseManager@@ABE_NXZ (0x5bdba0, private const).
     friend void RobAppBlit(tagRECT* comb_rect);

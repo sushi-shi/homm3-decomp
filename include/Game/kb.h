@@ -88,7 +88,7 @@ public:
     long m_qualifier;
 
     type_normal_dialog_frame(long _x, long _y, long _w, long _h, long _id,
-                             EGameResource resource, long qualifier);
+                             EGameResource _resource, long _qualifier);
     virtual bool handle_click(bool down_click,
                                        bool right_click);
 };

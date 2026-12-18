@@ -45,7 +45,7 @@ public:
     unsigned short BackColor;
     iconWidget(int x, int y, int w, int h, int id, const char* image,
                int frame, int sequence, bool flipped,
-               unsigned backColor, int style);
+               unsigned back_color, int style);
     virtual ~iconWidget();  // retail 0x4ea7b0
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
