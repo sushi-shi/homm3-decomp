@@ -2492,7 +2492,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     mapChanged = true;
     chatEdit = NULL;
     sortDirection = 0;
-    sortWhich = 0;
+    sortWhich = SORT_MAPS_BY_NAME;
     filterSize = 0;
     pNewPlayerUpdateMan = NULL;
     chatShowing = false;
@@ -3012,21 +3012,26 @@ MAC_COMPGEN_ADDRESS(0x186abc, 0x60, IMPLICIT_DTOR, CSaveGameEdit)
 // where the /Od SoD 3.1 game has it (0x6713b0): its body, which /OPT:REF
 // drops, emits "random_maps" there, and retail's literal stands between
 // the IsHost trace and the random-map option names (0x6836ac).
+//
+// The adjacent Chinese SoD jumps support the same file_directory stem.
+// At 0x6713b0 the private const getter fits bucket 4166 with either char*
+// or const char*. The returned literals go to chdir and the read-only
+// path argument of GetHeader.
 MAC_ADDRESS(0x175674, 0x48)
-char* TSingleSelectionWindow::getHeaderDirectory()
+const char* TSingleSelectionWindow::get_file_directory() const
 {
     if (m_randomMapMode)
-        return const_cast<char*>(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"));
+        return DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps");
     if (loadMode || saveGameMode)
-        return const_cast<char*>(DATA_COMPGEN(0x00677d70, gamesDir, "games"));
-    return const_cast<char*>(DATA_COMPGEN(0x006772d0, mapsDir, "maps"));
+        return DATA_COMPGEN(0x00677d70, gamesDir, "games");
+    return DATA_COMPGEN(0x006772d0, mapsDir, "maps");
 }
 
-// The /Od SoD 3.1 game keeps this body behind getHeaderDirectory (0x671410),
-// called by GetHeaders and OnMapFileNameMsg; retail expands it in both.
-void TSingleSelectionWindow::changeToHeaderDirectory()
+// Chinese SoD 0x671410 follows the getter. The private mutator fits
+// bucket 2238. Complete expands it in GetHeaders and OnMapFileNameMsg.
+void TSingleSelectionWindow::change_to_file_directory()
 {
-    chdir(getHeaderDirectory());
+    chdir(get_file_directory());
 }
 
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
@@ -3249,7 +3254,7 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetClearStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
     else
         WidgetSetStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x11f; i <= 0x127; ++i)
+    for (i = SSW_RANDOM_MAP_HUMANS_FIRST; i <= SSW_RANDOM_MAP_HUMANS_ANY; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     int minHumanPlayerCount = m_humanPlayerCount;
     int maxHumanPlayerCount = m_humanPlayerCount;
@@ -3260,11 +3265,12 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     if (m_humanPlayerCount == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_humanPlayerCount + 0x11e,
+        WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_FIRST + m_humanPlayerCount - 1,
                         widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x129; i <= 0x131; ++i)
+    for (i = SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_ANY; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x12a; i < maxHumanPlayerCount + 0x129; ++i)
+    for (i = SSW_RANDOM_MAP_HUMAN_TEAMS_1;
+         i < maxHumanPlayerCount + SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
@@ -3272,11 +3278,13 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
         int humanTeams = min(maxHumanPlayerCount, m_humanTeamCount);
-        WidgetSetStatus(humanTeams + 0x129, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(humanTeams + SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST,
+                        widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = 0x133; i <= 0x13b; ++i)
+    for (i = SSW_RANDOM_MAP_COMPUTERS_FIRST; i <= SSW_RANDOM_MAP_COMPUTERS_ANY; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x134; i <= 0x13b - minHumanPlayerCount; ++i)
+    for (i = SSW_RANDOM_MAP_COMPUTERS_1;
+         i <= SSW_RANDOM_MAP_COMPUTERS_ANY - minHumanPlayerCount; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
@@ -3286,11 +3294,13 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     } else {
-        WidgetSetStatus(maxComputerPlayerCount + 0x133, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(maxComputerPlayerCount + SSW_RANDOM_MAP_COMPUTERS_FIRST,
+                        widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = 0x13d; i <= 0x144; ++i)
+    for (i = SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x13e; i < maxComputerPlayerCount + 0x13d; ++i)
+    for (i = SSW_RANDOM_MAP_COMPUTER_TEAMS_1;
+         i < maxComputerPlayerCount + SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
@@ -3298,21 +3308,22 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
     else {
         int computerTeams = min(maxComputerPlayerCount, m_computerTeamCount);
-        WidgetSetStatus(computerTeams + 0x13d, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(computerTeams + SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST,
+                        widget::WIDGET_HIGHLIGHTED);
     }
     for (i = SSW_RANDOM_MAP_WATER_NONE; i <= SSW_RANDOM_MAP_WATER_RANDOM; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_waterContent == RMG_WATER_RANDOM)
         WidgetSetStatus(SSW_RANDOM_MAP_WATER_RANDOM, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_waterContent + 0x146,
+        WidgetSetStatus(m_waterContent + SSW_RANDOM_MAP_WATER_NONE,
                         widget::WIDGET_HIGHLIGHTED);
-    for (i = 0x14b; i <= 0x14e; ++i)
+    for (i = SSW_RANDOM_MAP_MONSTERS_WEAK; i <= SSW_RANDOM_MAP_MONSTERS_ANY; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_monsterStrength == -1)
         WidgetSetStatus(SSW_RANDOM_MAP_MONSTERS_ANY, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_monsterStrength + 0x14b,
+        WidgetSetStatus(m_monsterStrength + SSW_RANDOM_MAP_MONSTERS_WEAK,
                         widget::WIDGET_HIGHLIGHTED);
 }
 
@@ -3687,7 +3698,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
                 }
             }
         }
-        SortMaps(2, false, false);
+        SortMaps(SORT_MAPS_BY_VERSION, false, false);
     }
 
     GetWidget(SCENARIO_BACKGROUND_ID)->show();
@@ -4306,7 +4317,7 @@ void TSingleSelectionWindow::GetHeaders(
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
     long res;
-    changeToHeaderDirectory();
+    change_to_file_directory();
     res = _findfirst(fileSpec[GetFileSpecNbr()], &mapNames[count]);
     if (res != -1) {
         ++count;
@@ -4318,7 +4329,7 @@ void TSingleSelectionWindow::GetHeaders(
 
     headers.clear();
     GameSelectionHeadersStruct mapHeader;
-    char* pszDir = getHeaderDirectory();
+    const char* pszDir = get_file_directory();
     for (int x = 0; x < count; ++x) {
         if (GetHeader(pszDir, mapNames[x].name, &mapHeader) == 0) {
             if (!IsMultiPlayer()
@@ -4346,8 +4357,8 @@ void TSingleSelectionWindow::setMapHeaders(
         notifyNoSaved = true;
 
     sortDirection = 0;
-    sortWhich = 1;
-    SortMaps(2, false, false);
+    sortWhich = SORT_MAPS_BY_SIZE;
+    SortMaps(SORT_MAPS_BY_VERSION, false, false);
 
     if (SelectionHeaders.size() > 0) {
         fileSlider->SetResolution(
@@ -5765,9 +5776,11 @@ TTownType pick_next_alignment(unsigned legal_alignments, TTownType type)
     return type;
 }
 
-// Inlined in the random-maps arm; Mac retains it.
+// RanShow.def opens the list of maps saved in random_maps. Complete
+// inlines this callback in the button arm. Its private declaration follows
+// update_random_map and fits the Chinese SoD 0x67d0b0 jump at bucket 5969.
 MAC_ADDRESS(0x17e3c4, 0x60)
-void TSingleSelectionWindow::toggleGeneratedMapList()
+void TSingleSelectionWindow::show_saved_random_maps()
 {
     SetupScenarioOptions(true);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -6135,7 +6148,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         update_random_map();
         break;
     case SSW_SHOW_RANDOM_MAPS:
-        toggleGeneratedMapList();
+        show_saved_random_maps();
         break;
 
     case CHAT_DESC_ID:
@@ -7030,7 +7043,7 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 // the third assignment is still refused (budget 238 < cb 257) and the tail
 // expands as retail does (90.52%). Assigning the selection row directly,
 // like the transfer and header rows, instead of through a `sel` reference
-// gives 91.19%; getHeaderDirectory's guarded returns raise it to 96.68%,
+// gives 91.19%. Guarded returns in get_file_directory raise it to 96.68%,
 // where the call sequence agrees with retail. Retail's early exits share a
 // final epilogue that never saw EBX, while both access arms restore it on
 // their own way out: one `||` guard (Mac 0x180c48..0x180c64 tests both
@@ -7056,15 +7069,15 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
         return true;
 #if defined(HOMM3_TARGET_MAC)
     // Mac 0:0x180c68..0x180c98 opens through the native fork adapter.
-    // Native getHeaderDirectory returns an eight-byte directory adapter;
-    // its shared pathname declaration still needs the native pointer-cell
+    // The Mac helper returns an eight-byte directory adapter.
+    // Its shared pathname declaration still needs the native pointer-cell
     // model. Preserve the pointer value at this platform boundary.
     MacFileAdapter file;
     if (file.open(static_cast<const MacDirectoryAdapter*>(
-                      static_cast<const void*>(getHeaderDirectory())),
+                      static_cast<const void*>(get_file_directory())),
                   mapFileNameMsg->m_mapFileName, 0, 0, false) == 0)
 #else
-    changeToHeaderDirectory();
+    change_to_file_directory();
     if (access(mapFileNameMsg->m_mapFileName, 0) == 0)
 #endif
     {
@@ -7072,7 +7085,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
         chdir("..");
 #endif
         GameSelectionHeadersStruct mapHeader;
-        GetHeader(getHeaderDirectory(),
+        GetHeader(get_file_directory(),
                   mapFileNameMsg->m_mapFileName, &mapHeader);
         if (memcmp(&mapHeader.m_fileTime, &mapFileNameMsg->m_fileTime, sizeof(FileTime)) == 0) {
             memcpy(mapHeader.m_setup.alignment, mapFileNameMsg->m_townType,
@@ -7733,7 +7746,7 @@ void TSingleSelectionWindow::OnNewHostMsg(CNetMsg* pNetMsg)
     currentIndex = 0;
     currentMap = 0;
     sortDirection = 1;
-    sortWhich = 0;
+    sortWhich = SORT_MAPS_BY_NAME;
     TurnOffScenarioOptions();
     TurnOffAdvancedOptions();
     char sOut[0x100];
