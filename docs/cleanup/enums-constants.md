@@ -189,7 +189,7 @@ image that compiles them, no MAX change.
 | `m_formation` bits | Canonical (renamed) | bit 0 `HERO_FORMATION_TIGHT`, bit 1 `HERO_FORMATION_TACTICS` (was `_GROUPED`; the tactics toggle). |
 | hero.cpp spell and creature-flag constants | Retire | `g_spellFireWall/MagicArrow/Haste/ScuttleBoat` and `g_creatureAttrDragon` duplicated `SPELL_*` (armygrp.h) and `creatureDragon`; the file uses the header names. `g_ctaSiegeWeapon` (armygrp.h) is replaced by `creatureSiegeWeapon` in hero.cpp; the armygrp.h copy stays for the second lane's users. |
 | `eSpellFirstCombatSpell` | Reuse | ai_tactical's cancel and caliph loops start at the first combat spell (DC SpellID range enumerator). |
-| `TSpellSchool` | Reuse | `spellIsExpertOnMagicTerrain`'s school bits. |
+| `TSpellSchool` | Reuse | `special_terrain_boosts_school`'s school bits. |
 | `widget::WIDGET_SET_Y` (53) | Reuse | townmgr and hero locator highlight moves (`m_codeX = 0x35`). |
 | `NORMAL_DIALOG_POPUP/DEFAULT` | Reuse | the mage guild's `qualifier ? 4 : 1` dialog type. |
 | `GAME_VERSION_AB/SOD` | Reuse | `m_gameVersion`/`getGameVersion()` comparisons in exact hero, mapcell bodies. |

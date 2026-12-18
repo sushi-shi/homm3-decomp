@@ -27,9 +27,10 @@ DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers. An ordinary external function: the SoD 3.1 /Od build emits it
 // in source order at 0x46dd80 with an incremental-link jump, which a file
-// static would not get.
+// static would not get. All three callers pass the combat manager's
+// TSpecialTerrainType. The inferred school test fits SoD bucket 3496.
 MAC_ADDRESS(0x03ca2c, 0xd8)
-bool spellIsExpertOnMagicTerrain(SpellID spell, int terrain)
+bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
 {
     switch (terrain) {
     case MAGIC_TERRAIN_MAGIC_PLAINS:
@@ -2979,8 +2980,8 @@ long type_AI_spellcaster::get_ogre_mage_value(const army* target) const
     if (target->get_spell_time(eSpellBloodLust))
         return 0;
     TSkillMastery mastery = eMasteryAdvanced;
-    if (spellIsExpertOnMagicTerrain(eSpellBloodLust,
-                                   gpCombatManager->m_magicTerrain))
+    if (special_terrain_boosts_school(eSpellBloodLust,
+                                      gpCombatManager->m_magicTerrain))
         mastery = eMasteryExpert;
     type_spell_choice choice(eSpellBloodLust, mastery, 6, 6);
     if (SpellTargetsASingleArmy(eSpellBloodLust, mastery))
@@ -3004,8 +3005,8 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
         if (!is_valid_caliph_spell(SpellID(spell), target))
             continue;
         mastery = eMasteryAdvanced;
-        if (spellIsExpertOnMagicTerrain(SpellID(spell),
-                                       gpCombatManager->m_magicTerrain))
+        if (special_terrain_boosts_school(SpellID(spell),
+                                          gpCombatManager->m_magicTerrain))
             mastery = eMasteryExpert;
         count++;
         valueOf = get_enchantment_function(SpellID(spell));
@@ -3025,14 +3026,17 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
     return total / count;
 }
 
+// Like get_ogre_mage_value and get_caliph_value, this prices the creature's
+// action. The inferred name follows choose_dragon_spell and get_dragon_spell.
+// The two int parameters give SoD 0x476d30 its required bucket 1446.
 VA(0x0043c620, 0x1DD)
 MAC_ADDRESS(0x046390, 0x198)
-long type_AI_spellcaster::getFaerieDragonSpellValue(
-        long hex, long power, SpellID spell)
+long type_AI_spellcaster::get_dragon_value(
+        int hex, int power, SpellID spell)
 {
     TSkillMastery mastery = eMasteryAdvanced;
-    if (spellIsExpertOnMagicTerrain(spell,
-                                   gpCombatManager->m_magicTerrain))
+    if (special_terrain_boosts_school(spell,
+                                      gpCombatManager->m_magicTerrain))
         mastery = eMasteryExpert;
 
     type_spell_choice choice(spell,

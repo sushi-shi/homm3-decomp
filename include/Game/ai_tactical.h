@@ -260,7 +260,7 @@ protected:
     type_AI_enemy_data worst_enemies[20];  // +0x2d0
 
 public:
-    long getFaerieDragonSpellValue(long hex, long power, SpellID spell);
+    long get_dragon_value(int hex, int power, SpellID spell);
 
 protected:
     void consider_chain_lightning(type_spell_choice& choice) const;

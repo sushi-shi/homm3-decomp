@@ -1525,7 +1525,7 @@ bool combatManager::choose_dragon_spell(
     for (hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
         if (InInvisibleColumn(hex))
             continue;
-        value = caster.getFaerieDragonSpellValue(
+        value = caster.get_dragon_value(
                 hex, currentArmy->numTroops * 5,
                 currentArmy->get_dragon_spell());
         if (value > 0 && (bestHex < 0 || value > bestValue)) {

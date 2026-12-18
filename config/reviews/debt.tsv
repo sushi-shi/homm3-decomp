@@ -211,7 +211,7 @@ bool-returns	src/Game/ai_player.cpp	*check_move_spell(*	Dreamcast file-static ch
 bool-returns	src/Game/ai_player.cpp	*attempt_teleport(*	Dreamcast file-static attempt_teleport at 0x34630 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/Game/ai_player.cpp	*get_map_shipyard(*	Dreamcast file-static get_map_shipyard at 0x35888 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
 bool-returns	src/Game/ai_player.cpp	*add_artifact(*	Dreamcast file-static add_artifact at 0x37898 has CodeView result 0x20 (byte). The internal name has no decoration distinguishing bool from unsigned char.
-bool-returns	src/Game/ai_tactical.cpp	*spellIsExpertOnMagicTerrain(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
+bool-returns	src/Game/ai_tactical.cpp	*special_terrain_boosts_school(*	Chinese SoD 0x46dd80 fits the inferred predicate returning bool, but no original mangling survives
 bool-returns	src/Game/army.cpp	*army::CanFit(*	Dreamcast public ?CanFit@army@@QBAHHHPAH@Z returns int (H): the interface is int
 bool-returns	src/Game/army.cpp	*army::castEnchanterSpell(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/Game/armygrp.cpp	*armyGroup::CanJoin(*	Dreamcast public ?CanJoin@armyGroup@@QBAHH@Z returns int (H): the interface is int
