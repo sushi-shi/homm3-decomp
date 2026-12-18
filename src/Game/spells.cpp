@@ -1052,7 +1052,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         const int n_hexes = (mastery >= eMasteryAdvanced) + 2;
         const TObstacleInfo* shape = &WallObstacleInfo[4];
         int hex = targetIndex;
-        for (int i = 0; i < n_hexes; ++i) {
+        for (int i = SPELL_WALL_BASE_ROW; i < n_hexes; ++i) {
             SpellEffect(traits->m_effect, hex, 100, true);
 
             TObstacle new_wall = {
@@ -2397,7 +2397,7 @@ bool combatManager::ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
         return false;
     } else if (spellId == eSpellFireWall) {
         long wallCells = mastery < eMasteryAdvanced ? 2 : 3;
-        for (long i = 0; i < wallCells; i++) {
+        for (long i = SPELL_WALL_BASE_ROW; i < wallCells; i++) {
             long hex = GetSpellWallHex(targetIndex, i, currControl);
             const hexcell* tcell = &cell[hex];
             if (!ValidHex(hex) || InInvisibleColumn(hex)
@@ -2709,7 +2709,7 @@ void combatManager::mark_wall_area_effect(long target_hex,
                                           std::vector<long>& result)
 {
     int rows = mastery < eMasteryAdvanced ? 2 : 3;
-    for (int i = 0; i < rows; i++) {
+    for (int i = SPELL_WALL_BASE_ROW; i < rows; i++) {
         long hex = GetSpellWallHex(target_hex, i, currControl);
         result.push_back(hex);
     }
@@ -5133,7 +5133,7 @@ DC_LOC(5928, 23)
 int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
 {
     int hex = base_index;
-    if (row_offset == 1) {
+    if (row_offset == SPELL_WALL_FIRST_ROW) {
         hex -= COMBAT_GRID_ROW_STRIDE;
         if (RowIsOdd(GridY(base_index))) {
             if (side == 1)
@@ -5142,7 +5142,7 @@ int combatManager::GetSpellWallHex(int base_index, int row_offset, int side)
             ++hex;
         }
     } else if (row_offset == SPELL_WALL_SECOND_ROW) {
-        hex -= 2 * COMBAT_GRID_ROW_STRIDE;
+        hex -= SPELL_WALL_SECOND_ROW * COMBAT_GRID_ROW_STRIDE;
     }
     return hex;
 }
