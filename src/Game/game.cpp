@@ -5275,40 +5275,36 @@ bool game::load_map(TAbstractFile& mapFile)
                          sMapHeader.iVersion) >= 0;
 }
 
-// Complete appends one optional customization record for each of the 156
-// fixed hero identities. Missing records leave SetupOrigData's defaults
-// intact; present fields overlay only the editor-selected portions. The
-// second argument is part of the proved retail arity (`ret 8`) but this body
-// never reads it.
-// The body is the /Od SoD 3.1 one (0x548640): the record located after the
-// presence test, one index for both artifact loops, the artifacts assigned
-// from the TArtifact (an implicit conversion, so the temporary itself is
-// copied), char reads of the sex and unsigned ones of the primary skills,
-// and read_long and read_short for the experience and the artifact
-// shorts (od 0x4ede20, 0x4ec780); the skill count is the unsigned int
-// reader (0x4ef830). SoD has one reader body per type.
-// FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-11: every flag test
-// compares explicitly (`== 0`, `!= 0`), the same spelling as
-// t_scenario::read's text tests (customcampaign.cpp). It is
-// /Od-identical to the plain truth test and has no native support; it holds
-// Complete's inline decisions in this body (92.49% with plain tests).
+// The map carries one presence byte per hero. A missing record leaves
+// SetupOrigData's defaults intact. Each field in a present record has
+// its own flag, except sex, for which -1 keeps the default.
+//
+// Evidence: Chinese SoD 3.1 at 0x548640 looks up the record after the
+// presence test, uses one index for both artifact arrays and ignores
+// mapVersion. Its scalar readers are read_long for experience, read_ulong
+// for the skill count and read_short for artifacts and backpack size.
+// Mac 0xd9304 and SoD compare the signed index with kNumHeroes. THeroID
+// follows HeroExtra::id and the caller's hero availability loop. An int
+// index with the same flag tests gives 92.49% in Complete. Either index
+// reproduces all 281 SoD instructions.
 VA(0x004c2ce0, 0x3A8)
 MAC_ADDRESS(0x0d8ec0, 0x460)  // sole caller load_map + HeroExtra field-offset walk
 OD_ADDRESS(0x548640, 0x383)
 void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 {
-    for (int heroId = 0; heroId < kNumHeroes; ++heroId) {
-        if (read_char(mapFile) == 0)
+    for (THeroID heroId = eHeroGier; heroId < kNumHeroes;
+         heroId = THeroID(heroId + 1)) {
+        if (!read_char(mapFile))
             continue;
 
         HeroExtra* heroRecord = &heroExtraPool[heroId];
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->m_customExperience = true;
             heroRecord->Experience = read_long(mapFile);
         }
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->bCustomSecondarySkills = true;
             heroRecord->NumSecondarySkills = read_ulong(mapFile);
             for (int skill = 0;
@@ -5319,7 +5315,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
         }
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->bCustomArtifacts = true;
             int i;
             for (i = 0; i < kNumArtifactSlots + 1; ++i) {
@@ -5338,7 +5334,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             heroRecord->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
         }
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->m_hasCustomBiography = true;
             heroRecord->m_biography = read_string32(mapFile);
         }
@@ -5347,7 +5343,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         if (sex != -1)
             heroRecord->m_sex = sex;
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->m_customSpells = true;
             unsigned char spellMask[9];
             mapFile->read(spellMask, sizeof(spellMask));
@@ -5357,7 +5353,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             }
         }
 
-        if (read_char(mapFile) != 0) {
+        if (read_char(mapFile)) {
             heroRecord->m_customPrimarySkills = true;
             for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
                 heroRecord->m_primarySkills[skill] = read_uchar(mapFile);

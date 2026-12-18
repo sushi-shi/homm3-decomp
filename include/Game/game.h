@@ -146,7 +146,7 @@ struct HeroExtra {
     type_artifact artifacts[kNumArtifactSlots + 1];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
     #pragma pack(push, 1)
-    unsigned char numInBackpack;  // +0x300 - no retail body reads it
+    unsigned char numInBackpack;  // +0x300 - bounds the backpack read loop
     type_point location;  // +0x301 - unaligned, hence the band
     char PatrolRadius;  // +0x305 - sign gates the patrol XY
     // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
