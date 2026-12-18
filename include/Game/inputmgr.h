@@ -7,9 +7,9 @@
 
 // Keyboard scan codes as message::codeX carries them (low byte for
 // plain keys, the second byte for extended keys - textntry's numpad
-// row and smackmgr's video-abort filter read them). NH3API
-// interface/key_codes.hpp EKeyCodes spellings; only the byte-proven
-// consumers' values are listed - grow the roster as consumers land.
+// row and smackmgr's video-abort filter read them). The names follow
+// NH3API interface/key_codes.hpp where the key agrees. The punctuation
+// keys use their unshifted symbols and keypad Del has its own entry.
 // Mac CChatEdit::OnKeyPress at 0x212248 proves Enter, Escape and F1..F8's
 // native values through its key dispatch and literal recipient arms. Other
 // rows currently retain their Windows values until a Mac consumer proves them.
@@ -106,14 +106,10 @@ enum EKeyCodes {
     // 0x5bac50 indexes msg->codeX over 0x47..0x53 and files this case
     // at the table's last slot.
     KEYCODE_KP_DECIMAL = 0x53,
-    // Not a scan code: the value inputManager::AsciiConvert 0x4ec6f0
-    // leaves in msg->codeX for the backspace key, which is the only
-    // reason a consumer ever sees it. textEntryWidget::OnKeyPress tests
-    // for it immediately after the AsciiConvert call and takes its
-    // delete-left arm. Filed in this enum because codeX is the carrier
-    // for both domains and every other consumer of the ASCII half
-    // compares character literals.
-    KEYCODE_ASCII_BACKSPACE = 0x7f,
+    // MakeScanCodeTable maps Backspace (scan code 14) to ASCII DEL.
+    // After AsciiConvert, textEntryWidget::OnKeyPress uses that byte to
+    // delete the character to the left of the caret.
+    KEYCODE_ASCII_DEL = 0x7f,
     KEYCODE_F11 = 0x57,
     KEYCODE_F12 = 0x58
 };

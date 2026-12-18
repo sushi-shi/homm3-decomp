@@ -344,7 +344,7 @@ void inputManager::MakeScanCodeTable()
     scanCodeTable[11] = '0';
     scanCodeTable[12] = '-';
     scanCodeTable[13] = '=';
-    scanCodeTable[14] = 0x7f;
+    scanCodeTable[14] = KEYCODE_ASCII_DEL;
     scanCodeTable[15] = 0x09;
     scanCodeTable[16] = 'Q';
     scanCodeTable[17] = 'W';

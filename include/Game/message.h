@@ -52,7 +52,7 @@ enum EExecutiveCommand {
 };
 
 // Modifier bits carried in message::qualifier (homm2 lineage names):
-// button::Select latches qualifier & MASK into iLeftRightSave and the
+// button::Select latches qualifier & MASK into g_leftRightSave and the
 // right-select stamp writes RIGHT.
 enum EMessageModifiers {
     // Byte-proven by inputManager::ForceMouseMove, which builds the
