@@ -179,12 +179,6 @@ struct type_university {
 };
 SIZE(type_university, 0x10);
 
-// Conflux towns always teach the four schools of magic.
-struct t_magic_university : public type_university {
-    t_magic_university();
-};
-SIZE(t_magic_university, 0x10);
-
 // Declared with its inline constructors in struct.h, as Dreamcast CodeView
 // identifies.
 class CNetPlayerInfo;

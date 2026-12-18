@@ -28,6 +28,7 @@
 #include "recruit.h"
 #include "soundmgr.h"
 #include "town.h"
+#include "townmgr.h"
 #include "tradpost.h"
 
 void AI_set_hero_bonuses(hero* our_hero);
