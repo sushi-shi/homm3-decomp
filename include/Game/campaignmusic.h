@@ -32,7 +32,8 @@ SIZE(SCampaignMusicCue, 8);
 // stops the table cursor at 0x66c21c (0x66c094 + 49 * 8).
 enum ECampaignMusicConstants {
     CAMPAIGN_MUSIC_CUE_COUNT = 49,
-    // The cue a new campaign scenario starts with (TScenario's constructor).
+    // TCampaign::_TImpl starts a new campaign with GoodTheme.
+    // The scenario prologue stores its own music selection.
     CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22
 };
 
