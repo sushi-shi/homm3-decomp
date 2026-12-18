@@ -158,6 +158,30 @@ int after() { return count(0); }
         self.assertEqual(proof["other::amount"], "pending")
         self.assertEqual(proof["OFF::arg"], "inactive")
 
+    def test_request_pointer_does_not_inherit_the_reply_spelling(self):
+        def classify(name):
+            inv = scan("""
+#define DC_ADDRESS(a,b) __attribute__((annotate("dc")))
+struct Request {};
+struct Reply {};
+DC_ADDRESS(0x10, 4)
+void handle() { Request* packet = 0; }
+""".replace("packet", name))
+            proc = SimpleNamespace(name="handle", variables=[
+                SimpleNamespace(kind="local", name="pMsg"),
+                SimpleNamespace(kind="local", name="msg"),
+            ])
+            ev = nr.Evidence(inv, {16: proc}, [
+                nr.LocalRecord(16, "pMsg", "Request *"),
+                nr.LocalRecord(16, "msg", "Reply"),
+            ])
+            return ev.classify(next(d for d in inv.decls if d.kind == "local"))
+
+        proof, citations, leads = classify("msg")
+        self.assertEqual((proof, citations), ("candidate", ""))
+        self.assertIn("pMsg has type Request *", leads)
+        self.assertEqual(classify("pMsg")[0], "attested")
+
     def test_nested_anonymous_enum_requires_owner_name_and_evaluated_value(self):
         inv = scan("struct Menu { enum { START = 2, SIZE }; }; struct Panel { enum { SIZE = 3 }; };")
         constants = [nr.NestedConstant("Menu", "SIZE", 3, 10, 11),
