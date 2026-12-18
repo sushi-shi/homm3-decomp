@@ -124,9 +124,18 @@ DATA(0x0065f688) static int g_unnamed65f688 = -1;
 // game::NextPlayer and philAI write it.
 DATA(0x00691684) int iCurHourGlassPhase = 0;
 DATA(0x0065f68c) static int g_unnamed65f68c = 1;
-DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
-// Retail initial data; dimensions follow the typed table consumers.
-DATA(0x0065f694) unsigned char g_cloudType[256] = {
+// CompleteDraw records the last 100 frame times when DebugShowFPS is on.
+// Android HD 0x905da addresses the private index at 0x2872b8 after
+// boatFrothFilenames. The first draw only starts the timer.
+enum ECompleteDrawFps {
+    COMPLETE_DRAW_FPS_FRAME_COUNT = 100
+};
+DATA(0x0065f690) static int g_completeDrawFpsFrame = -1;
+
+// GetCloudLookup chooses a shroud sprite from eight surrounding fog bits.
+// Complete 0x40fb1a and Android HD 0x89760 use the same 256 bytes.
+// Android addresses the table directly at 0x273098.
+DATA(0x0065f694) static unsigned char g_cloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
     108, 29, 30, 32, 28, 133, 34, 22,
     11, 7, 8, 113, 9, 10, 128, 126,
@@ -166,13 +175,16 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 DATA(0x0069127c) const char* gExtraInfoText[28];
 DATA(0x006914fc) const char* gCreatureGenerator1Names[80];
 DATA(0x00691354) const char* gCreatureGenerator4Names[2];
-// CompleteDraw's frame-rate meter: the frame times, the text it formats
-// "FPS:%10.2f" into (the next verified datum bounds its zero-filled slot to
-// 100 bytes, with a 97..100-byte array extent) and the last frame's tick.
-// Names fit retail's .bss order; no native spelling.
-DATA(0x0069136c) int g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
-DATA(0x006912ec) char g_frameRateText[100];
-DATA(0x00691240) unsigned long g_lastFrameTicks;
+
+// The FPS text occupies a 100-byte aligned slot in Windows, allowing
+// an array of 97 to 100 bytes. The names fit the .bss order.
+//
+// Evidence: Android HD CompleteDraw addresses the sample ring at
+// 0x297628, the text at 0x29784c and the previous timer at 0x297848.
+// No native spelling survives.
+DATA(0x0069136c) static int g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
+DATA(0x006912ec) static char g_frameRateText[100];
+DATA(0x00691240) static unsigned long g_lastFrameTicks;
 
 // Dead in retail (never used; confirmed in Complete): the three cells below;
 // retail keeps them, and no code reads or writes them.

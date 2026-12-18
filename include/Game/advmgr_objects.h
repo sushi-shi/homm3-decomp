@@ -33,17 +33,6 @@ protected:
 };
 SIZE(type_cell_adjuster, 0xc);
 
-enum ECompleteDrawFps {
-    COMPLETE_DRAW_FPS_FRAME_COUNT = 100
-};
-
-
-extern int g_completeDrawFpsFrame;
-extern unsigned long g_lastFrameTicks;
-extern int
-    g_completeDrawFrameTicks[COMPLETE_DRAW_FPS_FRAME_COUNT];
-extern char g_frameRateText[];
-
 // GARRISON's two object subtypes (GetSoundId's garrison and anti-magic
 // garrison sounds). Project names; no native enumerator survives.
 enum EGarrisonType {

@@ -94,9 +94,11 @@ The naming audit reduced `g_unnamed*` / `g_unk*` globals from 83 to one. It
 also removed address suffixes from named globals. Original names come from
 positive Dreamcast references where available, including `gConfig`, `InitWin`,
 `gbRemoteOn`, `currentLoop` and `waitingLoop`; other names describe proven
-retail roles. The sole remaining placeholder, `g_unnamed6968e8`, is a
-retail-only byte cleared by `animate_move`. No reader or original name has been
-established, so its role remains unknown.
+retail roles. The placeholder `g_unnamed6968e8` denotes the private byte
+cleared beside `bHeroMoving` in `animate_move`. Android HD performs both
+stores too. Its second store at 0xffe44 addresses 0x2a2f84 directly,
+between the exported `hWalkSample` and `newWalkSample`. No reader or
+original name has been established, so its role remains unknown.
 
 Four former screen-geometry globals were fields of `InitWin`, and fourteen
 other definitions duplicated fields of `gConfig`. The consumers now access

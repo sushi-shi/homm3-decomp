@@ -251,8 +251,8 @@ g_boatIconNames	proven	boatIconFilenames	Same ordered filenames in the Windows a
 g_boatFrothIconNames	proven	boatFrothFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_unnamed65f688	no-native-counterpart		Complete 0x65f688 (int) has no direct instruction relocation to the object in the retail inventory. The retained initialized word is -1. No decoded retail read ties it to a subsystem operation or a native declaration. No paired DC reader identifies this object.
 g_unnamed65f68c	no-native-counterpart		Complete 0x65f68c (int) has no direct instruction relocation to the object in the retail inventory. The retained initialized word is 1. No decoded retail read ties it to a subsystem operation or a native declaration. No paired DC reader identifies this object.
-g_completeDrawFpsFrame	no-compatible-dc-ref		Complete 0x65f690 (int) is referenced by 0x40f3f0 advManager::CompleteDraw. Index into Complete's frame-timing ring, advanced after recording the current sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
-g_cloudType	no-compatible-dc-ref		Complete 0x65f694 (unsigned char[256]) is referenced by 0x40f8c0 advManager::GetCloudLookup. Cloud sprite index selected by the fog-of-war neighborhood lookup. No matching named data reference in advManager::GetCloudLookup (DC 0x10cf4).
+g_completeDrawFpsFrame	no-compatible-dc-ref		Complete 0x65f690 (int) is referenced by 0x40f3f0 advManager::CompleteDraw. Index into Complete's frame-timing ring, advanced after recording the current sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788). Android HD 0x905da and 0x90686 address the private index at 0x2872b8 after boatFrothFilenames.
+g_cloudType	no-compatible-dc-ref		Complete 0x65f694 (unsigned char[256]) is referenced by 0x40f8c0 advManager::GetCloudLookup. Cloud sprite index selected by the fog-of-war neighborhood lookup. No matching named data reference in advManager::GetCloudLookup (DC 0x10cf4). Dreamcast VA 0x220ac loads the identical table at VA 0x1b9448. Android HD 0x89760 addresses its private copy at 0x273098.
 g_loopingSoundNames	proven	LoopingSampleNames
 g_defenseEstimates	proven	defense_estimates
 g_constThresholds	no-native-counterpart	
@@ -446,15 +446,15 @@ g_victorLowBitMasks	no-native-counterpart		Windows 0x68d770. The nine byte masks
 g_goSoloTest	proven	?gbGoSoloTest@@3_NA
 g_goSolo	proven	?gbGoSolo@@3_NA
 g_soloPos	proven	?giSoloPos@@3HA
-g_lastFrameTicks	no-compatible-dc-ref		Complete 0x691240 (unsigned long) is referenced by 0x40f3f0 advManager::CompleteDraw. Previous timer reading subtracted to obtain the next frame-duration sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
+g_lastFrameTicks	no-compatible-dc-ref		Complete 0x691240 (unsigned long) is referenced by 0x40f3f0 advManager::CompleteDraw. Previous timer reading subtracted to obtain the next frame-duration sample. No matching named data reference in advManager::CompleteDraw (DC 0x10788). Android HD 0x905f2, 0x90660 and 0x90788 address the private timer at 0x297848.
 g_advMapViewLimits	proven	?mapLimits@advManager@@2USLimitData@@B
 g_saveGameSuffix	proven	?suffix@@3PADA
 g_globalInfoFlagNames	proven	gExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
-g_frameRateText	no-compatible-dc-ref		Complete 0x6912ec (char[100]) is referenced by 0x40f3f0 advManager::CompleteDraw. Complete draws the FPS counter from this text buffer. No matching named data reference in advManager::CompleteDraw (DC 0x10788).
+g_frameRateText	no-compatible-dc-ref		Complete 0x6912ec (char[100]) is referenced by 0x40f3f0 advManager::CompleteDraw. Complete draws the FPS counter from this text buffer. No matching named data reference in advManager::CompleteDraw (DC 0x10788). Android HD 0x90662 and 0x906b0 address the private buffer at 0x29784c.
 g_creatureGenerator1Text	proven	?CreatureGenerator_1_Names@@3PBVTTextResource@@B
 g_creatureGenerator4RolloverNames	proven	?gCreatureGenerator4Names@@3PAPBDA
 g_extraInfoText	proven	ExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
-g_completeDrawFrameTicks	no-compatible-dc-ref		Complete 0x69136c (int[100]) is referenced by 0x405d20 InitializeCreatureGeneratorNames, 0x40f3f0 advManager::CompleteDraw. Ring of frame times read to calculate the FPS counter in Complete. No matching named data reference in InitializeCreatureGeneratorNames (DC 0x5714).
+g_completeDrawFrameTicks	no-compatible-dc-ref		Complete 0x69136c (int[100]) is referenced by 0x40f3f0 advManager::CompleteDraw. Ring of frame times read to calculate the FPS counter in Complete. No matching named data reference in advManager::CompleteDraw (DC 0x10788). Android HD 0x905f4 addresses the private ring at 0x297628. Complete 0x405d48 uses an indexed displacement at 0x6914f8 to write gCreatureGenerator1Names, beginning at 0x6914fc.
 g_creatureGenerator1RolloverNames	proven	?gCreatureGenerator1Names@@3PAPBDA
 g_creatureGenerator4Text	proven	?CreatureGenerator_4_Names@@3PBVTTextResource@@B
 g_lastMapScrollTime	no-compatible-dc-ref		Complete 0x691674 (unsigned long) is referenced by 0x4195c0 advManager::ScreenScroll, 0x419820 advManager::CheckScreenScroll. Scroll timer advanced in 70-millisecond steps, with catch-up capped against the current time. No matching named data reference in advManager::CheckScreenScroll (DC 0x1cb08).
@@ -491,7 +491,7 @@ g_combatResult	proven	?combatMusic@@3HA
 g_surrenderCost	no-compatible-dc-ref		Complete 0x695030 (long) is referenced by 0x474d80 combatManager::ProcessCombatMsg, 0x477ee0 combatManager::CheckGetAIMove. The combat dialog computes the current surrender price and copies it into giNextActionExtra when accepted. No matching named data reference in combatManager::CheckGetAIMove (DC 0x6ee60).
 g_creatureBankTypesImp	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. The Complete loader initializes these mutable bank records directly. No matching named data reference in initialize_creature_bank_traits (DC 0x7112c).
 g_walkSample	proven	?hWalkSample@@3PAVds_memsample@@A
-g_unnamed6968e8	no-compatible-dc-ref		Complete 0x6968e8 (unsigned char) is referenced by 0x480380 advManager::animate_move. animate_move clears the byte together with bHeroMoving. No retail read establishes a further meaning. No matching named data reference in advManager::animate_move (DC 0x7a7f4).
+g_unnamed6968e8	no-compatible-dc-ref		Complete 0x6968e8 (unsigned char) is referenced by 0x480380 advManager::animate_move. animate_move clears the byte together with bHeroMoving. No retail read establishes a further meaning. No matching named data reference in advManager::animate_move (DC 0x7a7f4). Android HD 0xffe44 clears the private byte at 0x2a2f84 after clearing bHeroMoving.
 g_combatGridPosted	proven	?bGridWasShowing@@3HA
 g_coInitialized	no-compatible-dc-ref	
 g_completeDrawMessageBypass	proven	?gbInReplay@@3_NA
