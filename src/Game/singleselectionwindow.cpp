@@ -400,11 +400,9 @@ void BackupGameHeaders(game* dest, game* src)
 // singleselectionwindow.cpp keeps notifyNoSaved, hMouseThread and
 // hEndMouseThreadEvent in its .data in the same order.
 
-// The one-shot empty-save-list notice: WindowHandler tests and clears it
-// before showing general-text row 686. Dreamcast's notifyNoSaved is bool;
-// Complete keeps a byte, since a bool drops setMapHeaders, WindowHandler and
-// OnSetAsHostMsg from 100% (to 99.98/99.98/99.99%).
-DATA(0x0069fda0) unsigned char notifyNoSaved = 0;
+// WindowHandler clears this one-shot flag before showing the empty save
+// list notice from general-text row 686.
+DATA(0x0069fda0) bool notifyNoSaved = false;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
 // DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
@@ -2469,7 +2467,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                      "TSingleSelectionWindow::IsHost()=%d"),
         IsHost());
 
-    notifyNoSaved = 0;
+    notifyNoSaved = false;
     receivedMaps = false;
     chatWidget = NULL;
     nameList1 = NULL;
@@ -4327,7 +4325,7 @@ void TSingleSelectionWindow::setMapHeaders(
     SelectionHeaders = *list;
     currentMap = 0;
     if (SelectionHeaders.size() == 0 && loadMode)
-        notifyNoSaved = 1;
+        notifyNoSaved = true;
 
     sortDirection = 0;
     sortWhich = 1;
@@ -6446,7 +6444,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     PollSound();
 
     if (loadMode && notifyNoSaved) {
-        notifyNoSaved = 0;
+        notifyNoSaved = false;
         NormalDialog((*GameText)[GENERAL_TEXT_NO_SAVED_GAMES],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         GetWidget(BEGIN_ID)->enable(false);
@@ -7684,7 +7682,7 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     scenarioOptionsStarted = false;
     inScenarioOptions = false;
-    notifyNoSaved = 0;
+    notifyNoSaved = false;
     SetupScenarioOptions(false);
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;

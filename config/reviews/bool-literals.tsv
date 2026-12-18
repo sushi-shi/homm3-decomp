@@ -3,4 +3,3 @@
 # disagreement. Columns (tab-separated): qualified name, position (parameter
 # number from 1, or `return`/`type`), reason. docs/cleanup/bool-literals.md.
 name	position	reason
-notifyNoSaved	type	DC ?notifyNoSaved@@3_NA; as bool, setMapHeaders, WindowHandler and OnSetAsHostMsg drop from 100% (99.98/99.98/99.99%) (lane TN)
