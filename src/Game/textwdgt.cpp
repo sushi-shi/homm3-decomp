@@ -24,27 +24,29 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 
 VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
 
-// the twelve-argument constructor the whole
-// image builds its labels with. The base call is widget(x, y, w, h, id, 8)
-// with the style argument a LITERAL 8; the trailing `style` parameter is
-// read nowhere in the body.
+// SoD 3.1 at 0x6ccfc0, Complete and the HD game at Thumb 0x1fea38
+// take eleven arguments. Dreamcast has a twelfth, focusable, after
+// textWidgetStyle. Both Windows builds pass 8 to the base constructor
+// regardless of the supplied style.
 VA(0x005bc280, 0x12D)
 DC_ADDRESS(0x164c80, 0xa4)
 MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
 OD_ADDRESS(0x6ccfc0, 0xc6)
 DC_LOC(62, 12)
-textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
-                       const char* fontName, font::TColor color, int textWidgetId,
+textWidget::textWidget(int textWidgetX, int textWidgetY,
+                       int textWidgetWidth, int textWidgetHeight,
+                       const char* textString, const char* textFontName,
+                       font::TColor color, int textWidgetId,
                        unsigned justify, int back_color, int textWidgetStyle)
     : widget(static_cast<short>(textWidgetX), static_cast<short>(textWidgetY),
-             static_cast<short>(w), static_cast<short>(h),
+             static_cast<short>(textWidgetWidth), static_cast<short>(textWidgetHeight),
              static_cast<short>(textWidgetId), 8)
 {
-    Font = ResourceManager::GetFont(fontName);
+    Font = ResourceManager::GetFont(textFontName);
     // DC textwdgt.cpp:64..65 records the conditional body's lexical scope;
     // the braces stay.
-    if (text) {
-        Text = text;
+    if (textString) {
+        Text = textString;
     }
     Color = color;
     BackColor = back_color;

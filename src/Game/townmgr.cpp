@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "townmgr.h"
+#include "townmgr_globals.h"
 
 #include "advmgr.h"
 #include "bitmap816.h"
@@ -779,11 +780,6 @@ void StopMouseThread();
 long AI_approximate_strength(const hero* current_hero);
 long AI_approximate_strength(const hero* current_hero,
                              const armyGroup& current_army);
-// The scoreboard's statistics pair, defined (with their claims) after
-// SetupThievesGuild in link order; declared here so the builder above
-// them can call both.
-void GetCategoryStats(int whichCat, long value[], signed char index[]);
-void SortStats(long value[], signed char index[]);
 
 // Shared state of the tavern chooser. DoTavern selects a recruit into the
 // hero pointer; the flag distinguishes map-object hiring from town hiring.

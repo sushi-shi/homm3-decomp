@@ -22,12 +22,11 @@ public:
     font::TColor Color;
     int BackColor;
     unsigned int Justify;
-    textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
-               const char* fontName, font::TColor color, int textWidgetId,
-               unsigned justify, int backColor, int textWidgetStyle);
-    textWidget(int x, int y, int w, int h, const char* text,
-               const char* fontName, font::TColor color, int id,
-               unsigned justify, int backColor, unsigned char focusable);
+    textWidget(int textWidgetX, int textWidgetY,
+               int textWidgetWidth, int textWidgetHeight,
+               const char* textString, const char* textFontName,
+               font::TColor color, int textWidgetId,
+               unsigned justify, int back_color, int textWidgetStyle);
     virtual ~textWidget();  // retail 0x5bc3b0
     void initialize(int x, int y, int w, int h, int id, int style,
                     const char* _text, const char* _font, font::TColor _color,
