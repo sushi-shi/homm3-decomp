@@ -10346,7 +10346,7 @@ MAC_ADDRESS(0x0e7118, 0x3c)  // sole caller 0x5013b0 + game+0x4e7bc vector layou
 OD_ADDRESS(0x558d30, 0x3b)
 void game::add_monster(int identifier, type_point point)
 {
-    MonsterIdentifier record;
+    type_monster_link record;
     record.m_identifier = identifier;
     record.m_point = point;
     m_monsterIdentifiers.push_back(record);
