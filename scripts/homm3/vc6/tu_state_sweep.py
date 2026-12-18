@@ -62,7 +62,6 @@ UNSAFE_RANDOM_INCLUDE_HEADERS = frozenset({
     "ai_tactical.h",
     "army.h",
     "creaturetype.h",
-    "customcampaign_legacy.h",
     "herodefs.h",
     "homm3_minmax.h",
     "pcx.h",

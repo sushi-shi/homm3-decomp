@@ -319,11 +319,20 @@ the object types ahead of the manager and hero headers reproduces
 both sequences. The inclusion route is inferred.
 
 The pre-v28 campaign record owns sixteen old heroes. SoD emits the
-conversion at 0x4f63e0 before the record constructors at 0x4f6670
-and 0x4f66b0. All three are needed by `t_campaign_state::read`.
-Keeping the conversion by the hero record ahead of the enclosing save
-reproduces that order. Complete expands it and Mac retains it at
-0x98cb0. The [shared stream prefix](../vc6/anonymous-namespace-names.md#which-source-path-survives-zi)
+conversion at 0x4f63e0 before `t_old_campaign` at 0x4f6670 and
+`t_old_hero` at 0x4f66b0. The two constructor names fit buckets
+410 and 6593 in the same anonymous namespace as `TStreamBufFile`.
+VC6 takes the file name of the first anonymous namespace in the unit.
+Defining the stream adapter before reading `customcampaign.h` preserves
+the observed `CustomCampaign.cpp` spelling for all three classes.
+Dreamcast attributes the adventure window's array constructor iterator
+to CustomCampaign.h:977. The inline campaign constructor in that header
+emits the iterator before `Open` in SoD and Complete. Keeping the
+conversion by the hero record ahead of the enclosing save reproduces
+the order in `t_campaign_state::read`. Complete expands it and Mac
+retains it at 0x98cb0.
+
+The [shared stream prefix](../vc6/anonymous-namespace-names.md#which-source-path-survives-zi)
 also recovers `std::_Fputc` and `char_traits<char>::not_eof` at
 0x4f8880 and 0x4f88c0 while preserving the mixed-case adapter names.
 

@@ -920,10 +920,6 @@ SOURCE=..\..\include\Game\customcampaign.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\customcampaign_legacy.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\customcampaignwindow.h
 # End Source File
 # Begin Source File
