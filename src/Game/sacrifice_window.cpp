@@ -55,7 +55,6 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
         break;
     case ArtifactClassRelic:
         value = 6000;
-        break;
     }
     // DC 151 reloads m_value after the factor call and multiplies in single
     // precision, as the compound form does.
@@ -907,8 +906,9 @@ void type_sacrifice_window::update_all_slots()
 {
     long slot;
     long slotCount = gpGame->iGameType >= GAME_VERSION_SOD ? 19 : 18;
-    for (slot = 0; slot < slotCount; ++slot)
+    for (slot = 0; slot < slotCount; ++slot) {
         update_slot(TArtifactSlot(slot));
+    }
 }
 
 VA(0x00562a20, 0x24e)
@@ -1167,9 +1167,10 @@ MAC_ADDRESS(0x159eec, 0xb8)
 DC_LOC(1127, 17)
 void type_sacrifice_window::update_backpack()
 {
-    for (unsigned long i = 0; i < backpack_widgets.size(); ++i)
+    for (unsigned long i = 0; i < backpack_widgets.size(); ++i) {
         update_artifact_widget(backpack_widgets[i],
                                current_hero->get_backpack(i));
+    }
 
     bool scrollBackpack =
         current_hero->get_last_backpack_index() + 1
@@ -1386,10 +1387,12 @@ int type_sacrifice_window::empty_backpack(message& msg)
 
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
-// all_artifacts inlines UpdateBackpack after empty_backpack's nested
-// add_artifact; the unbraced empty_backpack loop body, `m_value *=` and the
-// const-reference update_offering keep set, update_artifact_offering and
-// UpdateBackpack's size call out of line there (docs/vc6/inliner.md).
+//
+// Evidence: Dreamcast records scopes around the update_slot and
+// update_artifact_widget calls in the two refresh loops. The last case in
+// type_artifact_offering::set flows into the common multiplier (SoD 3.1
+// 0x64b2d8, Dreamcast 0x123ee6). With both loops braced, a final break
+// there changes VC6's expansion of update_backpack in this callback.
 VA(0x00564340, 0x35f)
 DC_ADDRESS(0x1269ac, 0xc4)
 MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
