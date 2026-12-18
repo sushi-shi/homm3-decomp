@@ -446,17 +446,17 @@ VA(0x004b5a10, 0x6F)
 DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
 DC_LOC(572, 21)
-int font::longest_word_length(const char* p) const
+int font::longest_word_length(const char* str) const
 {
     int best = 0;
-    while (*p != 0) {
+    while (*str != 0) {
         int wordWidth = 0;
-        while (*p == ' ' || *p == '\n')
-            p++;
-        while (*p != 0 && *p != ' ' && *p != '\n') {
-            if (*p != '{' && *p != '}')
-                wordWidth += GetCharacterWidth(*p);
-            p++;
+        while (*str == ' ' || *str == '\n')
+            str++;
+        while (*str != 0 && *str != ' ' && *str != '\n') {
+            if (*str != '{' && *str != '}')
+                wordWidth += GetCharacterWidth(*str);
+            str++;
         }
         if (wordWidth > best)
             best = wordWidth;
