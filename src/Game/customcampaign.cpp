@@ -1322,22 +1322,18 @@ t_scenario::~t_scenario()
         delete m_options;
 }
 
-// Complete-only. DoPreLoadCustomization's per-hero half: the map's own
-// setup record for a carry-over hero is copied onto a freshly allocated
-// hero of the same class (the whole HeroExtra assignment is compiler-
-// generated and expanded here), the original slot is retired by driving its
-// placement x to -1, and the availability table follows - the new id takes
-// the record's owner, the old one goes back to the tavern pool. Name
-// provisional.
-// setup.m_owner is read directly in the GetNewHeroId call after the named
-// heroClass. The new slot is bound first and receives a copy of the indexed
-// original slot; Mac 0x942cc..0x94484 likewise forms the new slot's address
-// once and uses it for the copy and every later store.
-// The major recovery still depends on game.h's HeroExtra pads not being
-// members: retail's generated assignment skips every one of them.
+// A campaign hero can displace a hero already placed on the map.
+// Transfer its setup to a replacement, preferring the original class.
+// A negative x retires the old placement in either case.
+//
+// Evidence: both callers pass THeroID, from the carried hero's id or the
+// placeholder's m_heroId. The method name is provisional. SoD 3.1 /Od
+// 0x4efb50 reads setup.Owner in the GetNewHeroId call. Mac
+// 0x942cc..0x94484 computes the new setup's address once and uses it for
+// assignment and every later store. The generated copy skips padding.
 VA(0x00486110, 0x32F)
 MAC_ADDRESS(0x094248, 0x290)  // anchor-caller(DoPreLoadCustomization +0x117), retail-only
-void game::rehomeCampaignHeroSetup(int heroId)
+void game::rehomeCampaignHeroSetup(THeroID heroId)
 {
     HeroExtra& setup = heroExtraPool[heroId];
     if (setup.location.x < 0)
@@ -1347,15 +1343,15 @@ void game::rehomeCampaignHeroSetup(int heroId)
     THeroClass heroClass = traits.m_class;
     // Dead in retail (never read; SoD 3.1 /Od 0x4efbab, unconfirmed in Complete):
     TTownType townType = akHeroClassTraits[heroClass].m_townType;
-    int newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
-    if (newHeroId == -1) {
+    THeroID newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
+    if (newHeroId == eHeroNone) {
         setup.location.x = -1;
         return;
     }
 
     HeroExtra& newSetup = heroExtraPool[newHeroId];
     newSetup = setup;
-    newSetup.id = static_cast<THeroID>(newHeroId);
+    newSetup.id = newHeroId;
     setup.location.x = -1;
     heroAllocInfo[newHeroId] = setup.Owner;
     heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_RESERVED;
