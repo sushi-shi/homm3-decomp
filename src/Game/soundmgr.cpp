@@ -818,24 +818,16 @@ void GetMP3Position()
 
 // Dead in retail (never called; SoD 3.1 /Od 0x6937e0, confirmed in Complete):
 // nothing calls it, so the linker drops its body.
-// The play-only worker, between ProcessMP3Stop and ProcessStopAndPlayMP3.
-// No retail body: nothing starts it, so `/OPT:REF` drops it. Retail's mss32
-// names are pulled `AIL_set_stream_position`, `AIL_start_stream`,
-// `AIL_open_stream`, `AIL_set_stream_loop_count`, and the exact
-// ProcessStopAndPlayMP3 by itself lists start, loop count, open
-// (docs/vc6/external-order.md): a body compiled ahead of it opened a stream
-// and then started it without setting a loop count. Dreamcast's line table
-// leaves ninety source lines unrecorded between ProcessMP3Stop (1068..1071)
-// and ProcessStopAndPlayMP3 (1162), for which its build emits nothing. The
-// unoptimized SoD 3.1 game keeps the body itself, unreferenced, between
-// GetMP3Position and ProcessStopAndPlayMP3 (/Od 0x6937e0), and it
-// agrees: while a stream is open it reopens the current one silent,
-// restores its position, starts it and ramps the volume up in ten steps,
-// with no loop count. The name follows the other two workers'. The
-// Chinese SoD jump requires bucket 3879. ProcessMP3Play(void*) gives
-// 6978, so the exact worker name or signature is still unknown.
+// Reopen the current stream at its saved position and raise the volume
+// in ten steps. ResumeStream now queues ProcessStopAndPlayMP3 instead.
+//
+// The Chinese SoD body opens and starts a stream without setting a loop
+// count. Its position between GetMP3Position and ProcessStopAndPlayMP3
+// explains the Miles import order in Complete (docs/vc6/external-order.md).
+// The name is inferred from Dreamcast's ResumeStream and ThreadStopMP3.
+// ThreadResumeStream(void*) fits the only Chinese jump bucket, 3879.
 OD_ADDRESS(0x6937e0, 0x1b2)
-void __cdecl ProcessMP3Play(void* nothing)
+void __cdecl ThreadResumeStream(void* nothing)
 {
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     if (MP3stream && !bInShutDown && currentStream[0]) {

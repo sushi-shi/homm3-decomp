@@ -108,9 +108,18 @@ link table and the reciprocal operations on the same saved-position
 records. Using that build’s cdecl convention, `GetMP3Position()` maps to
 6855 in the 6854–6855 interval at 0x6936f0 and `SaveMP3Position()` to
 5778 in 5777–5778 at 0x693f00. The former retrieves the saved value and
-seeks the stream to it. The play-only worker’s provisional name remains
-unresolved. Its `ProcessMP3Play(void*)` signature maps to 6978, outside
-the one-bucket interval at 3879 for 0x6937e0.
+seeks the stream to it.
+
+The callback at 0x6937e0 reopens `currentStream` and restores its saved
+position. Dreamcast supplies both `soundManager::ResumeStream` (0x14b8e8)
+and `soundManager::ThreadStopMP3` (0x14b984). The two retained free workers
+use the `void __cdecl (void*)` callback signature. The old reconstruction
+`ProcessMP3Play` gives jump bucket 6978 for this signature. The only bucket
+allowed at 0x6937e0 is 3879, which fits `?ThreadResumeStream@@YAXPAX@Z`.
+Of the names formed by prefixing the 19 surviving `soundManager` method
+names in `docs/reference/original-function-names.tsv` with `Process` or
+`Thread`, only `ThreadResumeStream` fits. Broader word combinations also
+yield collisions, so this spelling remains an inference.
 
 **The play-only worker (lane FI, 2026-12-07).** The body that named start
 and open stood between `GetMP3Position` (which names set position)
@@ -121,11 +130,12 @@ the loop count between them, so nothing called it. Dreamcast's line table
 has the room: `ProcessMP3Stop` is lines 1068..1071 and
 `ProcessStopAndPlayMP3` begins at 1162, ninety source lines for which that
 build emits nothing (the next gaps are 30 lines behind `ResumeStream` and 4
-ahead of `ThreadStopMP3`). The two retained thread procedures are the stop
-worker and the stop-and-play worker; `ProcessMP3Play`, a play-only worker
-that reopens the current stream and starts it, is the third. With it defined
-there the object lists the six names in retail's order and all 29
-functions of `soundmgr` stay exact: `imports-pull` 264 of 264, every named
-import of the game in retail's load order. Only the two calls and their
-order are evidenced; the rest of the body follows the playing half of
-`ProcessStopAndPlayMP3` and the name follows the other two workers'.
+ahead of `ThreadStopMP3`).
+
+The unoptimized Chinese body supplies the remaining operations. It
+opens the current stream at zero volume, services it, restores the
+position and starts playback before gradually raising the volume.
+The worker sets no loop count. Complete drops its uncalled body, but
+compiling it here restores the order of the six Miles imports. All
+29 functions of `soundmgr` remain exact and `imports-pull` accounts for
+all 264 named imports in load order.
