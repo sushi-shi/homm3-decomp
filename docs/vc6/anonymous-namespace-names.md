@@ -125,6 +125,21 @@ the destructor at 0x6c8660 fits 3557 and the state-change hook at
 0x6c8690 fits 3920. All the scroller's uses of its slider go through
 the public `slider` interface after construction.
 
+Chinese SoD's `SortMaps` at 0x67b160 calls six `std::sort` instances at
+0x688930–0x688a70. Each predicate accounts for its constructor, call
+operator and eight algorithm instances. Excluding the entire window
+module from the anchors, all 60 names fit the jump table with
+`?%D:\Source_Code\Game\SingleSelectionWindow.cpp2986513053@`
+(05:50:26 UTC). Lowercasing the path or letting `customcampaign.h`
+introduce the first anonymous namespace loses all 60 matches.
+
+For example, the `f_victory_compare(bool)` constructor at 0x67b5a0 gives
+bucket 6488 in the range 6487–6488. An unsigned byte gives 6339.
+Its call operator at 0x68acd0 gives 3168 in the range 3167–3168.
+Making the operator `const` gives 3323. Using `struct` for the six
+predicate classes loses all 48 algorithm matches. These observations
+recover the Chinese scope. Complete's compile time remains unknown.
+
 Older editor builds decode the same way. SoD 3.0 shows several incremental build
 sessions between 1999-09 and 2000-02-29. Buka's SP5 rebuild compiled every
 unit on 2003-02-27.
