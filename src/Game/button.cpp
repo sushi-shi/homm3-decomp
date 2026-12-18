@@ -473,13 +473,15 @@ DC_ADDRESS(0x057c4c, 0x90)
 MAC_ADDRESS(0x063a98, 0x6c)
 OD_ADDRESS(0x4a0d50, 0x58)
 DC_LOC(557, 3)
-type_func_button::type_func_button(long _x, long _y, long w, long h, long _id,
+type_func_button::type_func_button(long _x, long _y, long _width,
+                                   long _height, long _id,
                                    const char* _image,
-                                   handler_type newHandler,
+                                   handler_type _handler,
                                    int _normal, int _selected)
-    : button(_x, _y, w, h, _id, _image, _normal, _selected, false, 0, 2)
+    : button(_x, _y, _width, _height, _id, _image,
+             _normal, _selected, false, 0, 2)
 {
-    m_handler = newHandler;
+    m_handler = _handler;
 }
 
 DC_ADDRESS(0x057cdc, 0x6a)
