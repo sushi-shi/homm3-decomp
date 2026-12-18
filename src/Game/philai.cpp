@@ -324,15 +324,15 @@ static long get_artifact_purchase_value(
     if (artifact == eArtifactNone)
         return 0;
 
-    EGameResource resource;
+    EGameResource res_type;
     long price = get_artifact_purchase_price(
-        artifact, market_count, resource);
-    if (price > funds[resource])
+        artifact, market_count, res_type);
+    if (price > funds[res_type])
         return 0;
 
     long value = static_cast<long>(
         AI_get_value_of_artifact(type_artifact(artifact), giCurPlayer)
-        - price * gpCurPlayer->ai.resource_value[resource]);
+        - price * gpCurPlayer->ai.resource_value[res_type]);
     if (value < 0)
         value = 0;
     return value;

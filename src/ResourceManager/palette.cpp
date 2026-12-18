@@ -118,16 +118,16 @@ DC_LOC(92, 20)
 TPalette16::TPalette16(const TPalette24& p24)
     : resource(NULL, RType_null)
 {
-    unsigned short* destination = Palette;
-    const unsigned int redScale = (red_mask << 1) & ~red_mask;
-    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
-    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
+    unsigned short* p16 = Palette;
+    const unsigned int rm1 = (red_mask << 1) & ~red_mask;
+    const unsigned int gm1 = (green_mask << 1) & ~green_mask;
+    const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((p24.Palette[3 * index] * redScale) >> 8) & red_mask;
-        unsigned int green = ((p24.Palette[3 * index + 1] * greenScale) >> 8) & green_mask;
-        unsigned int blue = ((p24.Palette[3 * index + 2] * blueScale) >> 8) & blue_mask;
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        unsigned int red = ((p24.Palette[3 * index] * rm1) >> 8) & red_mask;
+        unsigned int green = ((p24.Palette[3 * index + 1] * gm1) >> 8) & green_mask;
+        unsigned int blue = ((p24.Palette[3 * index + 2] * bm1) >> 8) & blue_mask;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -138,16 +138,16 @@ DC_LOC(116, 20)
 TPalette16::TPalette16(const TRGBA* rgba)
     : resource(NULL, RType_null)
 {
-    unsigned short* destination = Palette;
-    const unsigned int redScale = (red_mask << 1) & ~red_mask;
-    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
-    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
+    unsigned short* p16 = Palette;
+    const unsigned int rm1 = (red_mask << 1) & ~red_mask;
+    const unsigned int gm1 = (green_mask << 1) & ~green_mask;
+    const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((rgba[index].Red * redScale) >> 8) & red_mask;
-        unsigned int green = ((rgba[index].Green * greenScale) >> 8) & green_mask;
-        unsigned int blue = ((rgba[index].Blue * blueScale) >> 8) & blue_mask;
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        unsigned int red = ((rgba[index].Red * rm1) >> 8) & red_mask;
+        unsigned int green = ((rgba[index].Green * gm1) >> 8) & green_mask;
+        unsigned int blue = ((rgba[index].Blue * bm1) >> 8) & blue_mask;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -158,16 +158,16 @@ DC_LOC(140, 20)
 TPalette16::TPalette16(const tagRGBQUAD* quad)
     : resource(NULL, RType_null)
 {
-    unsigned short* destination = Palette;
-    const unsigned int redScale = (red_mask << 1) & ~red_mask;
-    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
-    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
+    unsigned short* p16 = Palette;
+    const unsigned int rm1 = (red_mask << 1) & ~red_mask;
+    const unsigned int gm1 = (green_mask << 1) & ~green_mask;
+    const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((quad[index].rgbRed * redScale) >> 8) & red_mask;
-        unsigned int green = ((quad[index].rgbGreen * greenScale) >> 8) & green_mask;
-        unsigned int blue = ((quad[index].rgbBlue * blueScale) >> 8) & blue_mask;
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        unsigned int red = ((quad[index].rgbRed * rm1) >> 8) & red_mask;
+        unsigned int green = ((quad[index].rgbGreen * gm1) >> 8) & green_mask;
+        unsigned int blue = ((quad[index].rgbBlue * bm1) >> 8) & blue_mask;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -178,16 +178,16 @@ DC_LOC(165, 20)
 TPalette16::TPalette16(const char* name, const TPalette24& p24)
     : resource(name, RType_palette)
 {
-    unsigned short* destination = Palette;
-    const unsigned int redScale = (red_mask << 1) & ~red_mask;
-    const unsigned int greenScale = (green_mask << 1) & ~green_mask;
-    const unsigned int blueScale = (blue_mask << 1) & ~blue_mask;
+    unsigned short* p16 = Palette;
+    const unsigned int rm1 = (red_mask << 1) & ~red_mask;
+    const unsigned int gm1 = (green_mask << 1) & ~green_mask;
+    const unsigned int bm1 = (blue_mask << 1) & ~blue_mask;
     for (int index = 0; index < 256; ++index) {
-        unsigned int red = ((p24.Palette[3 * index] * redScale) >> 8) & red_mask;
-        unsigned int green = ((p24.Palette[3 * index + 1] * greenScale) >> 8) & green_mask;
-        unsigned int blue = ((p24.Palette[3 * index + 2] * blueScale) >> 8) & blue_mask;
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        unsigned int red = ((p24.Palette[3 * index] * rm1) >> 8) & red_mask;
+        unsigned int green = ((p24.Palette[3 * index + 1] * gm1) >> 8) & green_mask;
+        unsigned int blue = ((p24.Palette[3 * index + 2] * bm1) >> 8) & blue_mask;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -239,7 +239,7 @@ DC_LOC(210, 22)
 void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
                                int gbits, int gshift, int bbits, int bshift)
 {
-    unsigned short* destination = Palette;
+    unsigned short* p16 = Palette;
     for (int index = 0; index < 256; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (p24[3 * index] >> (8 - rbits)) << rshift);
@@ -247,8 +247,8 @@ void TPalette16::Convert24to16(const unsigned char* p24, int rbits, int rshift,
             (p24[3 * index + 1] >> (8 - gbits)) << gshift);
         unsigned short blue = static_cast<unsigned short>(
             (p24[3 * index + 2] >> (8 - bbits)) << bshift);
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -257,7 +257,7 @@ DC_LOC(236, 22)
 void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
                                  int gbits, int gshift, int bbits, int bshift)
 {
-    unsigned short* destination = Palette;
+    unsigned short* p16 = Palette;
     for (int index = 0; index < 256; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (rgba[index].Red >> (8 - rbits)) << rshift);
@@ -265,8 +265,8 @@ void TPalette16::ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
             (rgba[index].Green >> (8 - gbits)) << gshift);
         unsigned short blue = static_cast<unsigned short>(
             (rgba[index].Blue >> (8 - bbits)) << bshift);
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 
@@ -276,7 +276,7 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
                                     int rshift, int gbits, int gshift,
                                     int bbits, int bshift)
 {
-    unsigned short* destination = Palette;
+    unsigned short* p16 = Palette;
     for (int index = 0; index < 256; ++index) {
         unsigned short red = static_cast<unsigned short>(
             (quad[index].rgbRed >> (8 - rbits)) << rshift);
@@ -284,8 +284,8 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
             (quad[index].rgbGreen >> (8 - gbits)) << gshift);
         unsigned short blue = static_cast<unsigned short>(
             (quad[index].rgbBlue >> (8 - bbits)) << bshift);
-        *destination = static_cast<unsigned short>(red | green | blue);
-        ++destination;
+        *p16 = static_cast<unsigned short>(red | green | blue);
+        ++p16;
     }
 }
 

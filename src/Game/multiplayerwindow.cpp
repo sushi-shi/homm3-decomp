@@ -110,10 +110,10 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
     if (!pSession)
         return false;
 
-    char separator[2];
-    separator[0] = static_cast<char>(0xfa);
-    separator[1] = 0;
-    char* split = strstr(pSession->sessionName, separator);
+    char sTemp[2];
+    sTemp[0] = static_cast<char>(0xfa);
+    sTemp[1] = 0;
+    char* split = strstr(pSession->sessionName, sTemp);
     int nameLength = strlen(pSession->sessionName);
     if (split)
         nameLength = split - pSession->sessionName;
@@ -1695,11 +1695,11 @@ bool TMultiPlayerWindow::OnTCP()
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
                 IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
-            char addressText[256];
+            char sOut[256];
             Widgets.push_back(ipWidget);
             AddWidget(ipWidget, -1);
-            sprintf(addressText, (*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], sIPAddress);
-            ipWidget->SetText(addressText);
+            sprintf(sOut, (*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], sIPAddress);
+            ipWidget->SetText(sOut);
         }
     }
 
@@ -1863,10 +1863,10 @@ OD_ADDRESS(0x5c3dc0, 0x4b)
 DC_LOC(2061, 15)
 bool TMultiPlayerWindow::IsNT()
 {
-    OSVERSIONINFOA versionInfo;
-    versionInfo.dwOSVersionInfoSize = sizeof(versionInfo);
-    BOOL gotVersion = GetVersionExA(&versionInfo);
-    if (gotVersion && versionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
+    OSVERSIONINFOA vInfo;
+    vInfo.dwOSVersionInfoSize = sizeof(vInfo);
+    BOOL gotVersion = GetVersionExA(&vInfo);
+    if (gotVersion && vInfo.dwPlatformId == VER_PLATFORM_WIN32_NT)
         return true;
     return false;
 }
