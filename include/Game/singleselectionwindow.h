@@ -624,10 +624,10 @@ public:
     // stores its state to +0x378 alongside gpGame->setup.turnDuration,
     // WindowHandler's Enter arm reads the editor's text through +0x380,
     // and its net pump ticks the manager at +0x388.
-    unsigned char sortDirection;  // 0x36c (DC sortDirection, a byte here)
+    bool sortDirection;  // 0x36c
     // 0x5850ae and direction toggles 0x587188/0x5871c5 all access
-    // sortDirection as one byte, unlike Dreamcast's int. The dword access at
-    // 0x57a2a6 belongs to gGeneralText's string table, not this window.
+    // sortDirection as one byte. Chinese SoD passes it directly to the
+    // six bool comparison constructors. Dreamcast used an int for qsort.
     int currentIndex;  // 0x370, top visible file row
     int currentMap;  // 0x374
     int durationIndex;  // 0x378
