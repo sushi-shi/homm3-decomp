@@ -151,8 +151,8 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4
 static const int g_campaignVersionWideArtifacts = 6;
 
 static const int g_crossoverPrimaryArtifactSlots = 16;
-static const int g_crossoverBonusAmount = 4;
-static const int g_crossoverPatrolRadius = 10;
+static const int g_mutareCrossoverSkillBonus = 4;
+static const int g_xeronCrossoverPatrolRadius = 10;
 
 // Campaign movie 17 and the expansion movies from 24 onward start
 // 100 pixels lower, except for movie 69. Movie 100 is a separate
@@ -1489,16 +1489,16 @@ void t_scenario::initializeCrossoverHero(
             currentHero->portrait = eHeroMutareDrake;
             currentHero->SetPrimarySkill(
                 0, currentHero->GetPrimarySkill(0)
-                    + g_crossoverBonusAmount);
+                    + g_mutareCrossoverSkillBonus);
             currentHero->SetPrimarySkill(
                 1, currentHero->GetPrimarySkill(1)
-                    + g_crossoverBonusAmount);
+                    + g_mutareCrossoverSkillBonus);
         }
         if (currentCampaign->getCurrentCampaign() == CAMPAIGN_AB
             && (currentCampaign->get_scenario_id() == GAME_SCENARIO_6
                 || currentCampaign->get_scenario_id() == GAME_SCENARIO_7)
             && sourceHero->id == eHeroXeron) {
-            currentHero->patrolRadius = g_crossoverPatrolRadius;
+            currentHero->patrolRadius = g_xeronCrossoverPatrolRadius;
             currentHero->patrolX = static_cast<unsigned char>(triggerX);
             currentHero->patrolY = static_cast<unsigned char>(triggerY);
         }
