@@ -193,7 +193,7 @@ DATA(0x006839c0) SVideoDescriptor SmackManager::SmackOptions[141] = {
 // are bool. Their Windows addresses below are inferred from the matching
 // auto-draw, pending-frame and active-playback roles, parallel to Bink;
 // the CE stubs contain no data accesses that could prove these VA bindings.
-DATA(0x0069fdf4) bool SmackManager::updateScreen;     // ShowVideo arg 7: pump its own VideoDrawRects
+DATA(0x0069fdf4) bool SmackManager::updateScreen;     // OpenSmacker requests automatic screen updates
 DATA(0x0069fdf5) bool SmackManager::needsUpdate;        // decoded frame awaits a blit
 // Mac and Windows agree on this eleven-field playback record; see
 // SmackManagerStruct in smackmgr.h. Name fits retail's .bss order; no
@@ -251,7 +251,7 @@ DATA(0x0069fe4c) HANDLE g_installedVideoFile = NULL;
 // after VideoFile as this one follows the installed handle.
 DATA(0x0069fe50) HANDLE AnimFile = NULL;
 DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry latch
-// DC bSmackSound. ShowVideo publishes whether Miles and user sound are live,
+// DC bSmackSound. OpenSmacker publishes whether Miles and user sound are live,
 // then uses it to select the 0xfe000 Smacker track mask.
 DATA(0x0069fe58) static int bSmackSound = 0;
 // Dreamcast's PlayingSmacker is bool; the SoD 3.1 /Od PlaySmacker
@@ -823,7 +823,7 @@ void DeleteSoundHeaders()
 VA(0x00598790, 0x2AB)
 MAC_ADDRESS(0x25f474, 0x270)
 OD_ADDRESS(0x690b60, 0x2a7)
-Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
+Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x690b60, unconfirmed in
     // Complete): each SetFilePointer result stored in a local nothing reads
@@ -842,7 +842,7 @@ Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
                 position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
-                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                    trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
         }
@@ -853,7 +853,7 @@ Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
             gpSoundManager->service_sounds();
             position = SetFilePointer(g_installedVideoFile, g_installedSmackIndex[i].offset, NULL, FILE_BEGIN);
             return SmackOpen(static_cast<const char*>(g_installedVideoFile),
-                flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                     | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
         }
     }
@@ -865,7 +865,7 @@ Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
                 position = SetFilePointer(AnimFile, AnimHeader[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(AnimFile),
-                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                    trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
         }
@@ -878,7 +878,7 @@ Smack* GetSmackFilePtr(char* filename, int flags, int extraFlags)
                 position = SetFilePointer(g_expansionVideoFile, g_armageddonSmackIndex[i].offset, NULL,
                     FILE_BEGIN);
                 return SmackOpen(static_cast<const char*>(g_expansionVideoFile),
-                    flags | extraFlags | SMACKFILEHANDLE | SMACKLOADEXTRA
+                    trackMask | videoMode | SMACKFILEHANDLE | SMACKLOADEXTRA
                         | SMACKNEEDVOLUME, SMACKAUTOEXTRA);
             }
         }
