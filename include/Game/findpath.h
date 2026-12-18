@@ -5,7 +5,6 @@
 
 #include <vector>
 #include "platform.h"
-#include "platform.h"
 
 #include "struct.h"
 #include "herospec.h"
@@ -26,8 +25,9 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
-// SeedPosition seeds every search's monster position with (255, 255, -1).
-enum EPathMonsterCoordinate { NO_MONSTER_COORDINATE = 255 };
+// A missing map point is constructed with 0xff for each coordinate.
+// The packed result is (255, 255, -1). Gate and path searches test x.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
 
 // A movement allowance no path exhausts: build_path's limit and
 // SeedPosition's mobility when a route must not be cut short

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "mapcell.h"
+#include "findpath.h"
 #include "game.h"
 #include "netmsg.h"
 #include "events.h"
@@ -4074,9 +4075,6 @@ void advManager::do_event_whirlpool(hero* current_hero,
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
 
-// game::get_underground_gate_exit's "no exit" point: every coordinate 0xff.
-static const int kNoGateExit = 0xff;
-
 // The adventure map's object dispatcher: a
 // 94-arm jump-table switch over cell->type, biased by 2 and indexed
 // through a 214-entry byte table.  Fifty-six arms are a single call to a
@@ -4627,7 +4625,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case UNDERGROUND_GATE: {
         type_point exit_point = gpGame->get_underground_gate_exit(cell);
-        if (exit_point.x == kNoGateExit) {
+        if (exit_point.x == NO_MAP_COORDINATE) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_SUBTERRANEAN_BLOCKED],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
