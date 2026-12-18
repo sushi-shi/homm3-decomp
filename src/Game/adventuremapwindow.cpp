@@ -15,6 +15,7 @@
 #include "border.h"
 #include "bottomviewsubwindow.h"
 #include "forcefeedback.h"
+#include "customcampaign.h"
 #include "game.h"
 #include "hero.h"
 #include "iconwdgt.h"

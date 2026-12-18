@@ -9,6 +9,7 @@
 #include "combatcontrolsubwindow.h"
 #include "combatwindowchatedit.h"
 #include "font.h"
+#include "customcampaign.h"
 #include "game.h"
 #include "inputmgr.h"
 #include "kb.h"

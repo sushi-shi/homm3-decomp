@@ -5,6 +5,7 @@
 #include "va.h"
 #include "homm3_bool.h"
 #include "homm3_int.h"
+#include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;
 class type_progress_bar;
@@ -19,7 +20,7 @@ enum type_map_generator_error {
 
 // Player colours (red, blue, tan, green, orange, purple, teal, pink).
 enum ERmgPlayerLimits {
-    RMG_PLAYER_COUNT = 8
+    RMG_PLAYER_COUNT = kNumPlayers
 };
 
 // The player a neutral town belongs to: the town placers' player argument

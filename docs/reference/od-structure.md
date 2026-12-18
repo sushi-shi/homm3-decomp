@@ -318,6 +318,8 @@ advmgr.cpp and before `bitset<144>` in customcampaign.cpp. Reading
 the object types ahead of the manager and hero headers reproduces
 both sequences. The inclusion route is inferred.
 
+### Campaign progress and private records
+
 The pre-v28 campaign record owns sixteen old heroes. SoD emits the
 conversion at 0x4f63e0 before `t_old_campaign` at 0x4f6670 and
 `t_old_hero` at 0x4f66b0. The two constructor names fit buckets
@@ -331,6 +333,27 @@ emits the iterator before `Open` in SoD and Complete. Keeping the
 conversion by the hero record ahead of the enclosing save reproduces
 the order in `t_campaign_state::read`. Complete expands it and Mac
 retains it at 0x98cb0.
+
+The lobby copies the current campaign state from a saved header.
+Its six private comparison classes give a second constraint. In
+Chinese SoD the constructor at 0x67b660 admits
+`f_alpha_compare(bool, bool)` under
+`?%D:\Source_Code\Game\SingleSelectionWindow.cpp2986513053@`
+at bucket 3963 in 3962–3963. Its call operator at 0x689e10 gives
+5860 in 5858–5860. All sixty constructor, predicate and algorithm
+jumps fit that scope. Reading the old records before these classes
+gives the header's name under VC6 with the shared precompiled header.
+
+The game and its save header both contain `t_campaign_state`.
+They share the current progress records in `savegame.h`. Campaign
+loaders and the callers of `set_cheated` also read `customcampaign.h`.
+The lobby needs the state before the map tree. Without that direct
+include the constructor of `vector<hero>` at 0x58fef0 follows the
+tree helpers at 0x58ff80 and 0x58ffc0. The file names for the split
+are inferred. In army.cpp the sample and resource declarations
+used by `LoadResources` precede the drawing headers. This retains
+the Dreamcast order from Bitmap16 to CSpriteFrame and CSprite, and
+restores the argument load in `do_attack` at 0x441610.
 
 The [shared stream prefix](../vc6/anonymous-namespace-names.md#which-source-path-survives-zi)
 also recovers `std::_Fputc` and `char_traits<char>::not_eof` at

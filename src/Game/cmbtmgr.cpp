@@ -33,6 +33,7 @@
 #include "drawing.h"
 #include "findpath.h"
 #include "forcefeedback.h"
+#include "customcampaign.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"

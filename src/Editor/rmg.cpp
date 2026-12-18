@@ -28,7 +28,7 @@
 // Complete emits four terrain masks before place_treasure (0x535970)
 // and six after it. The header groups that give this order are inferred.
 // Both generator support units use the allocation failure header.
-// Reading it with the town and save declarations puts the terrain map
+// Reading it with the town and TGzFile declarations puts the terrain map
 // destructors after the generator. The resource and iterator bodies
 // put the two line map destructors after get_square (0x5378e0).
 // Reading the generator before the Windows SDK keeps the two vector
@@ -49,7 +49,7 @@
 #include "map_io.h"
 #include "town.h"
 #include "exceptions.h"
-#include "savegame.h"
+#include "gzfile.h"
 #include "terrainplacement.h"
 #include "resourcemanager.h"
 #include "bitset_iterator.h"
