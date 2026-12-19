@@ -1002,10 +1002,13 @@ source = "src/Editor/objecttype.cpp"
 flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
+# The constructor cleanup targets ~TAbstractFile after TGzFile::write
+# in all three English SoD releases. /YX defers this header body to
+# that position. See docs/reference/header-boundaries.md.
 unit = "gzfile"
 module = "codec"
 source = "src/Game/gzfile.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "gzinflatebuf"
