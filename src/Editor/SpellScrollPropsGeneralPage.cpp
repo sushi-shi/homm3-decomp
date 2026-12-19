@@ -1,7 +1,8 @@
-// SpellScrollPropsGeneralPage.cpp - the general page of the spell scroll
-// property sheet (h3maped 0x4b9580..0x4b9bb2; GOG only). It shares the
-// artifact general page's texts and help; a Restoration of Erathia map
-// keeps 300 characters of the message.
+// The general page of the spell scroll property sheet. It shares the
+// artifact general page's texts and help; a Restoration of Erathia map keeps
+// 300 characters of the message.
+//
+// Evidence: h3maped 0x4b9580..0x4b9bb2; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -45,6 +46,8 @@ VA(0x004b9904, 0x6)
 BEGIN_MESSAGE_MAP(TSpellScrollPropsGeneralPage, CPropertyPage)
 END_MESSAGE_MAP()
 
+// Load the scroll into the controls and list the school spells that are not
+// disabled by default, each item's data its spell; select the scroll's.
 VA(0x004b990a, 0x1c7)
 BOOL TSpellScrollPropsGeneralPage::OnInitDialog()
 {
@@ -61,7 +64,7 @@ BOOL TSpellScrollPropsGeneralPage::OnInitDialog()
     if (_m_mapVersion == GAME_VERSION_ROE)
         _m_messageEdit.LimitText(TTreasure::s_kMaxMessageLen);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school)
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
     int index = 0;

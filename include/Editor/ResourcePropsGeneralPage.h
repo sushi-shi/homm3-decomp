@@ -1,9 +1,10 @@
-// ResourcePropsGeneralPage.h - the general page of the resource property
-// sheet (ResourcePropsGeneralPage.cpp; GOG only): the resource's type
-// name, a random or a custom quantity and its pickup message. Layout from
-// the image: the quantity spin at 0x8c, the quantity edit at 0xc8, the
-// message edit at 0x104, the DDX message at 0x140, the DDX radio index
-// (0 random, 1 custom) at 0x144, the DDX type name at 0x148, then the
+// The general page of the resource property sheet: the resource's type
+// name, a random or a custom quantity and its pickup message. The quantity
+// radio's data is 0 for random and 1 for custom.
+//
+// Evidence: GOG only. The layout from the image: the quantity spin at 0x8c,
+// the quantity edit at 0xc8, the message edit at 0x104, the DDX message at
+// 0x140, the DDX radio index at 0x144, the DDX type name at 0x148, then the
 // resource, the map's version, the quantity and the modified flag (0x15c
 // bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_RESOURCEPROPSGENERALPAGE_H

@@ -1,8 +1,9 @@
-// TownPropsGeneralPage.cpp - the general page of the town property sheet
-// (h3maped 0x4c5068..0x4c64a5; Loki h3maped object 93). The visiting hero
-// is added to, edited in and removed from the map's copy directly; a town
-// whose owner cannot keep a hero loses its visitor once the user agrees.
-// A random town takes its alignment from the Shadow of Death map format on.
+// The general page of the town property sheet. The visiting hero is added
+// to, edited in and removed from the map's copy directly; a town whose owner
+// cannot keep a hero loses its visitor once the user agrees. A random town
+// takes its alignment from the Shadow of Death map format on.
+//
+// Evidence: h3maped 0x4c5068..0x4c64a5; Loki h3maped object 93.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -44,8 +45,11 @@ TTownPropsGeneralPage::TTownPropsGeneralPage(TTownPropsGeneralPageParentSheet* p
     _m_bCustomName = FALSE;
     _m_name = _T("");
     const TPlayerInfo& ownerInfo = _m_oldMap.getPlayers()[_m_pOldTown->getOwner()];
-    // Loki TownPropsSheet constructs the comparison reference from layer/ID.
-    // Complete retains separate fields like the sibling town pages; its third
+    // The town is the main town when its owner's main town is this one and
+    // the owner generates a hero there.
+    //
+    // Evidence: Loki TownPropsSheet constructs the comparison reference from
+    // layer/ID. The sibling town pages keep separate fields too; the third
     // test reads the generated-hero bit (0x04), where Loki's sheet has no
     // flag test and the has-main-town bit is 0x08.
     _m_bIsMainTown = _m_pOldTown->getOwner() != ePlayerNone
@@ -62,6 +66,8 @@ TTownPropsGeneralPage::~TTownPropsGeneralPage()
 {
 }
 
+// Offer the hero classes (and the random class) the map can still create
+// for the town's owner; with none left, beep and say so.
 VA(0x004c553e, 0x166)
 THero* TTownPropsGeneralPage::_createHero()
 {
@@ -126,6 +132,11 @@ BEGIN_MESSAGE_MAP(TTownPropsGeneralPage, CPropertyPage)
     ON_CBN_SELCHANGE(IDC_PLAYER_COMBO, OnSelChangePlayerCombo)
 END_MESSAGE_MAP()
 
+// Name the controls and load the town: its type, its name ("unknown" unless
+// customized) and its visiting hero's class and name. The name is limited to
+// 12 characters before Armageddon's Blade. A hero can be added to a town of
+// an owner that may have more heroes, unless it is the main town. A random
+// town lists its alignment: as its owner's or random, or as a player's town.
 VA(0x004c5812, 0x547)
 BOOL TTownPropsGeneralPage::OnInitDialog()
 {
@@ -205,6 +216,8 @@ BOOL TTownPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
+// Store the name and, for a random town, the alignment; the owner and the
+// visiting hero were changed in the map's copy as they were edited.
 VA(0x004c5d59, 0x122)
 void TTownPropsGeneralPage::OnOK()
 {
@@ -248,6 +261,7 @@ void TTownPropsGeneralPage::OnAddHeroButton()
     }
 }
 
+// Edit the visiting hero in its own property sheet and show its name again.
 VA(0x004c5fdf, 0x194)
 void TTownPropsGeneralPage::OnEditHeroButton()
 {
@@ -290,6 +304,7 @@ void TTownPropsGeneralPage::OnRemoveHeroButton()
     _m_removeHeroButton.EnableWindow(FALSE);
 }
 
+// Keep the typed name; the sheet's OK is held off while it is blank.
 VA(0x004c61e5, 0x5a)
 void TTownPropsGeneralPage::OnChangeNameEdit()
 {
@@ -327,6 +342,9 @@ void TTownPropsGeneralPage::OnCustomizeCheck()
     }
 }
 
+// Give the town its new owner. An owner that cannot have the visiting hero
+// (none, or one with the most heroes) removes the hero once the user agrees;
+// otherwise the old owner is selected again.
 VA(0x004c62d6, 0x1b2)
 void TTownPropsGeneralPage::OnSelChangePlayerCombo()
 {

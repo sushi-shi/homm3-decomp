@@ -1,10 +1,12 @@
-// ResourceQuantitiesDlg.cpp - the resource quantities dialog (h3maped
-// 0x4b3442..0x4b39d6; Loki h3maped object 26). A taken quantity shows as
-// its magnitude with the take radio set.
-// No stdafx.h: retail's object runs no std::ctype<wchar_t>::id guard, and every
-// object that reads stdafx.h runs one (its <string> and <bitset> include
-// <istream>; an all-units build without them took the guard from 17 objects
-// that have it in retail). The MFC classes come from the headers named here.
+// The resource quantities dialog. A taken quantity is negative; it shows as
+// its magnitude with the take radio set. The file does without stdafx.h: the
+// MFC classes come from the headers named here.
+//
+// Evidence: h3maped 0x4b3442..0x4b39d6; Loki h3maped object 26. The object
+// runs no std::ctype<wchar_t>::id guard, and every object that reads
+// stdafx.h runs one (its <string> and <bitset> include <istream>; an
+// all-units build without them took the guard from 17 objects that have it
+// in the editor).
 #include <afxwin.h>
 #include <afxcmn.h>
 
@@ -20,6 +22,8 @@ using namespace std;
 #include "Editor/MapEditorText.h"
 #include "Editor/ResourceQuantitiesDlg.h"
 
+// The edit, spin and give radio of each resource; the take radio follows
+// the give radio in its group.
 struct TResourceControlIDs {
     int m_editID;
     int m_spinID;
@@ -107,6 +111,7 @@ BOOL TResourceQuantitiesDlg::OnInitDialog()
     return TRUE;
 }
 
+// Take each typed quantity, negated when it is taken.
 VA(0x004b3910, 0xc6)
 void TResourceQuantitiesDlg::OnOK()
 {

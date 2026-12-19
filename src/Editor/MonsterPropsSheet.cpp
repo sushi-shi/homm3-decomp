@@ -1,5 +1,7 @@
-// MonsterPropsSheet.cpp - the monster property sheet (h3maped
-// 0x4898d1..0x489e5d; GOG only).
+// The monster property sheet, its caption formatted with the monster object
+// type's name.
+//
+// Evidence: h3maped 0x4898d1..0x489e5d; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -49,6 +51,8 @@ VA(0x00489cf2, 0x6)
 BEGIN_MESSAGE_MAP(TMonsterPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
+// Copy each page that OK changed into the monster; a cancelled sheet changes
+// nothing, as only OK marks a page modified.
 VA(0x00489cf8, 0x12c)
 int TMonsterPropsSheet::DoModal()
 {

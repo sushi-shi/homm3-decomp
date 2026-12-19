@@ -1,5 +1,7 @@
-// SpellsDlg.cpp - the spell check list (h3maped 0x4ba27f..0x4ba65e; GOG
-// only). Only school spells are listed.
+// The spell check list. Only school spells that are not disabled by default
+// are listed, in two columns, each item's data its spell.
+//
+// Evidence: h3maped 0x4ba27f..0x4ba65e; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -62,10 +64,12 @@ BEGIN_MESSAGE_MAP(TSpellsDlg, CDialog)
     ON_CLBN_CHKCHANGE(IDC_SPELLS_LIST, OnCheckChangeSpellsList)
 END_MESSAGE_MAP()
 
-// The cleared set is a hero spell set (THeroPrototype::TSpells), as on the
-// hero spells page: retail copies it from the temporary's frame slot, as the
-// inline TSpells constructor leaves it, not from the bitset constructor's
-// returned this.
+// Start with no spells checked and list the spells.
+//
+// Evidence: The cleared set is a hero spell set (THeroPrototype::TSpells), as
+// on the hero spells page: it is copied from the temporary's frame slot, as
+// the inline TSpells constructor leaves it, not from the bitset
+// constructor's returned this.
 VA(0x004ba48a, 0xc3)
 BOOL TSpellsDlg::OnInitDialog()
 {
@@ -83,6 +87,8 @@ BOOL TSpellsDlg::OnInitDialog()
     return TRUE;
 }
 
+// Follow the changed check; before Shadow of Death a newly checked spell
+// clears the one checked before it.
 VA(0x004ba54d, 0x111)
 void TSpellsDlg::OnCheckChangeSpellsList()
 {

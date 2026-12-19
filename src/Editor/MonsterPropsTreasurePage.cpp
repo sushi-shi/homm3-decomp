@@ -1,6 +1,8 @@
-// MonsterPropsTreasurePage.cpp - the treasure page of the monster property
-// sheet (h3maped 0x489e5d..0x48a5ac; GOG only). The artifact combo offers
-// none and the non-special artifacts of the map's version.
+// The treasure page of the monster property sheet. The artifact combo offers
+// none and the non-special artifacts of the map's version, disabled ones
+// included.
+//
+// Evidence: h3maped 0x489e5d..0x48a5ac; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -15,6 +17,7 @@
 #include "Editor/Monster.h"
 #include "Editor/MonsterPropsTreasurePage.h"
 
+// The quantity edit and spin of each resource type.
 DATA(0x0053f3e8)
 static const int g_treasureResourceControlIds[kNumGameResourceTypes][2] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN },
@@ -70,7 +73,11 @@ VA(0x0048a246, 0x6)
 BEGIN_MESSAGE_MAP(TMonsterPropsTreasurePage, CPropertyPage)
 END_MESSAGE_MAP()
 
-// The quantity is unsigned in the control and rendered with the signed %d format.
+// Show each quantity (the spin runs from 0), list the artifacts and select
+// the monster's.
+//
+// Evidence: The quantity is unsigned in the control and rendered with the
+// signed %d format through an int local.
 VA(0x0048a24c, 0x28d)
 BOOL TMonsterPropsTreasurePage::OnInitDialog()
 {
@@ -112,6 +119,7 @@ BOOL TMonsterPropsTreasurePage::OnInitDialog()
     return TRUE;
 }
 
+// Take the typed quantities as they are and the chosen artifact.
 VA(0x0048a4d9, 0xd3)
 void TMonsterPropsTreasurePage::OnOK()
 {

@@ -1,14 +1,14 @@
-// RandomGeneratorPropsDlg.h - the properties dialogs of the Armageddon's
-// Blade random dwellings (RandomGeneratorPropsDlg.cpp; GOG only, Loki's
-// port has no counterpart). Each lays the file's owner, level and
-// alignment child dialogs over its frames and edits a copy: of the map
-// for the dwellings with a random alignment (the alignment may link the
-// dwelling to a random town), of the object for the randomly leveled one.
-// DoModal assigns the copy back when OK changed something.
+// The properties dialogs of the Armageddon's Blade random dwellings. Each
+// lays the owner, level and alignment child dialogs over its frames and
+// edits a copy: of the map for the dwellings with a random alignment (the
+// alignment may link the dwelling to a random town), of the object for the
+// randomly leveled one. DoModal assigns the copy back when OK changed
+// something.
 //
-// Layout from the image: the map or object at 0x5c, its copy at 0x60, the
-// old dwelling (map dialogs) at 0x68, the modified flag at 0x6c (0x68 for
-// the leveled dwelling) and the child dialogs after it.
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the map or object at 0x5c, its copy at 0x60, the old dwelling (map
+// dialogs) at 0x68, the modified flag at 0x6c (0x68 for the leveled
+// dwelling) and the child dialogs after it.
 #ifndef HOMM3_EDITOR_RANDOMGENERATORPROPSDLG_H
 #define HOMM3_EDITOR_RANDOMGENERATORPROPSDLG_H
 

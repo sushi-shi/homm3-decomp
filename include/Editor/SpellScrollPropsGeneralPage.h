@@ -1,10 +1,11 @@
-// SpellScrollPropsGeneralPage.h - the general page of the spell scroll
-// property sheet (SpellScrollPropsGeneralPage.cpp; GOG only, the artifact
-// general page plus a spell combo): the scroll's type name, its spell and
-// its pickup message. Layout from the image: the spell combo at 0x8c, the
-// message edit at 0xc8, the DDX type name and message at 0x104, then the
-// scroll, the map's version, the spell and the modified flag (0x11c
-// bytes, the sheet's new).
+// The general page of the spell scroll property sheet, the artifact general
+// page plus a spell combo: the scroll's type name, its spell and its pickup
+// message.
+//
+// Evidence: GOG only. The layout from the image: the spell combo at 0x8c,
+// the message edit at 0xc8, the DDX type name and message at 0x104, then the
+// scroll, the map's version, the spell and the modified flag (0x11c bytes,
+// the sheet's new).
 #ifndef HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_SPELLSCROLLPROPSGENERALPAGE_H
 

@@ -1,10 +1,9 @@
-// QuestGuardPropsDlg.h - the Quest Guard's properties dialog
-// (QuestGuardPropsDlg.cpp; GOG only, Loki's port has no counterpart): the
-// quest location dialog over a copy of the map, which DoModal assigns
-// back when OK changed it. The guard's default messages are seerhut.txt's
-// fifth column.
+// The Quest Guard's properties dialog: the quest location dialog over a copy
+// of the map, which DoModal assigns back when OK changed it. The guard's
+// default messages are seerhut.txt's fifth column.
 //
-// Layout from the image: the map at 0x428 and its copy at 0x42c.
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the map at 0x428 and its copy at 0x42c.
 #ifndef HOMM3_EDITOR_QUESTGUARDPROPSDLG_H
 #define HOMM3_EDITOR_QUESTGUARDPROPSDLG_H
 

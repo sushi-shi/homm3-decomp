@@ -1,8 +1,10 @@
-// TreasurePropsGuardiansPage.h - the guardians page of the treasure
-// property sheets (TreasurePropsGuardiansPage.cpp; Loki h3maped object
-// 102): a customize check over a TArmyDlg child. Layout from the image:
-// the DDX customize flag at 0x8c, then the treasure, the army dialog and
-// the custom and modified flags (0x9c bytes, the sheets' new).
+// The guardians page of the treasure property sheets: a customize check
+// over a TArmyDlg child. The sheet reads the edited guardians through the
+// getters and passes the help id of its own guardians topic.
+//
+// Evidence: Loki h3maped object 102. The layout from the image: the DDX
+// customize flag at 0x8c, then the treasure, the army dialog and the custom
+// and modified flags (0x9c bytes, the sheets' new).
 #ifndef HOMM3_EDITOR_TREASUREPROPSGUARDIANSPAGE_H
 #define HOMM3_EDITOR_TREASUREPROPSGUARDIANSPAGE_H
 

@@ -1,8 +1,10 @@
-// OptionsDlg.h - the options dialog (OptionsDlg.cpp; GOG only): the
-// special tile frequency slider, the repaint check and the autosave
-// period. Layout from the image: the slider, spin, edit and check controls
-// at 0x5c, 0x98, 0xd4 and 0x110, then the DDX repaint flag, the autosave
-// period and the frequency.
+// The options dialog: the special tile frequency slider, the repaint check
+// and the autosave period. The caller reads the chosen values through the
+// getters.
+//
+// Evidence: GOG only. The layout from the image: the slider, spin, edit and
+// check controls at 0x5c, 0x98, 0xd4 and 0x110, then the DDX repaint flag,
+// the autosave period and the frequency.
 #ifndef HOMM3_EDITOR_OPTIONSDLG_H
 #define HOMM3_EDITOR_OPTIONSDLG_H
 

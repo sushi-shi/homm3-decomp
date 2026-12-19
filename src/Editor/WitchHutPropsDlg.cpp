@@ -1,7 +1,8 @@
-// WitchHutPropsDlg.cpp - the witch hut's skills dialog (h3maped
-// 0x4cd09b..0x4cd567; GOG only). OnOK stores changed skills in the hut;
-// unchecking the last skill checks the next one. The implicit destructor
-// is MapView's copy (0x482046).
+// The witch hut's skills dialog. OnOK stores changed skills in the hut;
+// unchecking the last skill checks the next one, wrapping to the top.
+//
+// Evidence: h3maped 0x4cd09b..0x4cd567; GOG only. The implicit destructor is
+// MapView's copy (0x482046).
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

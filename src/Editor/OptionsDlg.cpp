@@ -1,8 +1,9 @@
-// OptionsDlg.cpp - the options dialog (h3maped 0x4930c8..0x49381d). The
-// autosave check enables the controls after it up to OK and fills the
-// period with its default; the period is kept within 1..60 minutes. The
-// implicit destructor has no body here: /OPT:ICF folded it onto an
-// identical one at 0x45d4ca.
+// The options dialog. The autosave check enables the controls after it up to
+// OK and fills the period with its default of 5 minutes; the period is kept
+// within 1..60 minutes, and 0 turns autosave off.
+//
+// Evidence: h3maped 0x4930c8..0x49381d. The implicit destructor has no body
+// here: /OPT:ICF folded it onto an identical one at 0x45d4ca.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -52,6 +53,8 @@ int TOptionsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// Name the controls and load the saved settings; without autosave the
+// controls after its check are disabled. The repaint check starts clear.
 VA(0x004933de, 0x249)
 BOOL TOptionsDlg::OnInitDialog()
 {
@@ -105,6 +108,8 @@ void TOptionsDlg::OnOK()
     _m_specialTileFrequency = _m_frequencySlider.GetPos();
 }
 
+// Enable the period controls with autosave, showing 5 minutes, or disable
+// them showing 0.
 VA(0x004936eb, 0x70)
 void TOptionsDlg::OnAutosaveCheck()
 {
@@ -118,6 +123,7 @@ void TOptionsDlg::OnAutosaveCheck()
         _m_minutesEdit.SetWindowText("0");
 }
 
+// Clamp the typed period when the edit loses the focus.
 VA(0x0049375b, 0xa6)
 void TOptionsDlg::OnKillFocusMinutesEdit()
 {

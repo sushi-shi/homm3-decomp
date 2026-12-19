@@ -1,10 +1,10 @@
-// SecondarySkillsDlg.h - the eight secondary skill slots (GOG
-// SecondarySkillsDlg.cpp, not in Loki), a child dialog of the hero
-// secondary skills page. Each slot is a skill combo (none, then the skills
-// no other slot holds) and a mastery combo, which a slot without a skill
-// disables. Layout from the image: the dialog, the slots' controls at 0x5c
-// (0x78 bytes each) and the slots' skills and masteries at 0x41c (0x45c
-// bytes).
+// The eight secondary skill slots, a child dialog of the hero secondary
+// skills page. Each slot is a skill combo (none, then the skills no other
+// slot holds) and a mastery combo, which a slot without a skill disables.
+//
+// Evidence: GOG SecondarySkillsDlg.cpp, not in Loki. The layout from the
+// image: the dialog, the slots' controls at 0x5c (0x78 bytes each) and the
+// slots' skills and masteries at 0x41c (0x45c bytes).
 #ifndef HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 #define HOMM3_EDITOR_SECONDARYSKILLSDLG_H
 

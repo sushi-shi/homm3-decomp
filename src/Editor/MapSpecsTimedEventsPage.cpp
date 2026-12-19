@@ -1,7 +1,8 @@
-// MapSpecsTimedEventsPage.cpp - the timed events page of the map
-// specifications sheet (h3maped 0x477e53..0x478d43; Loki h3maped object
-// 75). Only neighbours that occur on the same day can be reordered; the
-// Delete key removes the selected event.
+// The timed events page of the map specifications sheet. Only neighbours
+// that occur on the same day can be reordered; the Delete key removes the
+// selected event.
+//
+// Evidence: h3maped 0x477e53..0x478d43; Loki h3maped object 75.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -16,6 +17,7 @@
 
 namespace {
 
+// The players present on the map, the ones an event can be given to.
 VA(0x00478027, 0x39)
 TPlayerMask getPlayerPresentMask(const TGameMap& gameMap)
 {
@@ -45,6 +47,9 @@ TMapSpecsTimedEventsPage::~TMapSpecsTimedEventsPage()
 {
 }
 
+// List an event by its first day (counted from 1) and name, after every
+// event that comes first on an earlier day, or on the same day with a lower
+// index; returns its item.
 VA(0x0047823a, 0xf2)
 int TMapSpecsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
 {
@@ -153,6 +158,8 @@ void TMapSpecsTimedEventsPage::OnEditEventButton()
     }
 }
 
+// Remove the selected event, renumber the items of the events after it and
+// select the item now at its place (or the last one).
 VA(0x00478807, 0x156)
 void TMapSpecsTimedEventsPage::OnRemoveEventButton()
 {
@@ -191,6 +198,8 @@ void TMapSpecsTimedEventsPage::OnRemoveAllEventButton()
         OnRemoveEventButton();
 }
 
+// The selected event can move up or down past a neighbour of the same first
+// day.
 VA(0x004789b0, 0xe1)
 void TMapSpecsTimedEventsPage::OnSelChangeEventsListbox()
 {
@@ -226,6 +235,7 @@ void TMapSpecsTimedEventsPage::OnDblClkEventsListbox()
     OnEditEventButton();
 }
 
+// Delete removes the selected event; -2 tells the list the key was handled.
 VA(0x00478acf, 0x47)
 int TMapSpecsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
@@ -236,6 +246,8 @@ int TMapSpecsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT n
     return CPropertyPage::OnVKeyToItem(nKey, pListBox, nIndex);
 }
 
+// Swap the selected event with the one above it in the map's list, which
+// sets the order of events on the same day, and relist it.
 VA(0x00478b16, 0xb7)
 void TMapSpecsTimedEventsPage::OnMoveUpButton()
 {

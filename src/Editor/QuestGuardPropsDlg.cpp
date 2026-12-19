@@ -1,5 +1,6 @@
-// QuestGuardPropsDlg.cpp - the Quest Guard's properties dialog (h3maped
-// 0x495de9..0x496124; GOG only).
+// The Quest Guard's properties dialog.
+//
+// Evidence: h3maped 0x495de9..0x496124; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -9,6 +10,7 @@
 #include "Editor/GameMap.h"
 #include "Editor/QuestGuardPropsDlg.h"
 
+// The guard's default messages: seerhut.txt's fifth column.
 enum { kQuestGuardTextColumn = 4 };
 
 VA(0x00495fbd, 0xe1)

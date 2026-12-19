@@ -1,9 +1,9 @@
-// WitchHutPropsDlg.h - the witch hut's skills dialog (WitchHutPropsDlg.cpp;
-// GOG only, Loki's port has no counterpart): the secondary skills the hut
-// may teach, at least one of them. Maps before Armageddon's Blade show the
-// list disabled. Layout from the image: the hut at 0x5c, the map version at
-// 0x60, the modified flag at 0x64, the potential skills at 0x68 and the
-// check list at 0x6c.
+// The witch hut's skills dialog: the secondary skills the hut may teach, at
+// least one of them. Maps before Armageddon's Blade show the list disabled.
+//
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the hut at 0x5c, the map version at 0x60, the modified flag at
+// 0x64, the potential skills at 0x68 and the check list at 0x6c.
 #ifndef HOMM3_EDITOR_WITCHHUTPROPSDLG_H
 #define HOMM3_EDITOR_WITCHHUTPROPSDLG_H
 

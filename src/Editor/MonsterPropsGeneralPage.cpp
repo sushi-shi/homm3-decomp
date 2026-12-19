@@ -1,6 +1,7 @@
-// MonsterPropsGeneralPage.cpp - the general page of the monster property
-// sheet (h3maped 0x488f0e..0x4898d1; GOG only). A quantity of 0 is random:
-// the edit shows nothing and is disabled; entering 0 selects random.
+// The general page of the monster property sheet. A quantity of 0 is
+// random: the edit shows nothing and is disabled; entering 0 selects random.
+//
+// Evidence: h3maped 0x488f0e..0x4898d1; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -59,6 +60,8 @@ BEGIN_MESSAGE_MAP(TMonsterPropsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_CUSTOM_QTY_RADIO, OnCustomQtyRadio)
 END_MESSAGE_MAP()
 
+// Load the monster into the controls; the message edit shows Windows line
+// breaks, and on a Restoration of Erathia map is limited in length.
 VA(0x0048932a, 0x2ee)
 BOOL TMonsterPropsGeneralPage::OnInitDialog()
 {
@@ -101,6 +104,8 @@ BOOL TMonsterPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
+// Take the quantity (0 for random, at most the maximum) and note whether any
+// field differs from the monster's.
 VA(0x00489618, 0x168)
 void TMonsterPropsGeneralPage::OnOK()
 {
@@ -122,6 +127,8 @@ void TMonsterPropsGeneralPage::OnOK()
                    || std::string(_m_message) != _m_pMonster->getMessage();
 }
 
+// A typed 0 switches to a random quantity; a quantity over the maximum is
+// lowered to it.
 VA(0x00489780, 0xbd)
 void TMonsterPropsGeneralPage::OnKillFocusQuantityEdit()
 {
@@ -154,6 +161,7 @@ void TMonsterPropsGeneralPage::OnRandomQtyRadio()
     }
 }
 
+// A custom quantity starts at 1.
 VA(0x00489887, 0x4a)
 void TMonsterPropsGeneralPage::OnCustomQtyRadio()
 {

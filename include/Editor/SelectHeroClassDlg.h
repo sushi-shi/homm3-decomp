@@ -1,8 +1,9 @@
-// SelectHeroClassDlg.h - the hero class picker (SelectHeroClassDlg.cpp;
-// Loki h3maped object 90): lists the classes a mask allows, the random
-// class last. Layout from the image: the OK button at 0x5c, the class list
-// at 0x98, then the mask, the map's version and the chosen class (0xe0
-// bytes).
+// The hero class picker: lists the classes a mask allows, the random class
+// last.
+//
+// Evidence: Loki h3maped object 90. The layout from the image: the OK button
+// at 0x5c, the class list at 0x98, then the mask, the map's version and the
+// chosen class (0xe0 bytes).
 #ifndef HOMM3_EDITOR_SELECTHEROCLASSDLG_H
 #define HOMM3_EDITOR_SELECTHEROCLASSDLG_H
 

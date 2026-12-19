@@ -1,6 +1,7 @@
-// SpellScrollPropsSheet.cpp - the spell scroll property sheet (h3maped
-// 0x4b9bb2..0x4ba0c7; GOG only). Its caption names the artifact object
+// The spell scroll property sheet. Its caption names the artifact object
 // type, and the guardians page keeps the artifact's help.
+//
+// Evidence: h3maped 0x4b9bb2..0x4ba0c7; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -50,6 +51,7 @@ VA(0x004b9fd5, 0x6)
 BEGIN_MESSAGE_MAP(TSpellScrollPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
+// Copy each page that OK changed into the scroll.
 VA(0x004b9fdb, 0xb3)
 int TSpellScrollPropsSheet::DoModal()
 {

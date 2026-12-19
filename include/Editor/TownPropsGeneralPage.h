@@ -1,12 +1,13 @@
-// TownPropsGeneralPage.h - the general page of the town property sheet
-// (TownPropsGeneralPage.cpp; Loki h3maped object 93): the town's type,
-// owner and name, its visiting hero and, for a random town, its alignment.
-// The sheet implements its parent interface, which the page tells when the
-// custom name turns blank or not. Layout from the image: the controls from
-// 0x8c, the DDX type, hero class and name, custom-name flag and name at
+// The general page of the town property sheet: the town's type, owner and
+// name, its visiting hero and, for a random town, its alignment. The sheet
+// implements its parent interface, which the page tells when the custom name
+// turns blank or not.
+//
+// Evidence: Loki h3maped object 93. The layout from the image: the controls
+// from 0x8c, the DDX type, hero class and name, custom-name flag and name at
 // 0x230, then the parent sheet, the maps, the town's layer flag and ID, the
-// original town, the main-town and blank-name flags, the custom name and
-// the modified flags (0x268 bytes, the sheet's new).
+// original town, the main-town and blank-name flags, the custom name and the
+// modified flags (0x268 bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSGENERALPAGE_H
 
@@ -71,6 +72,8 @@ private:
     bool _m_bSecondLayer;
     unsigned int _m_objectID;
     const TTown* _m_pOldTown;
+    // The owner's main town, where the owner generates a hero: it takes no
+    // visiting hero from this page.
     bool _m_bIsMainTown;
     bool _m_bNameIsSpace;
     CString _m_customName;

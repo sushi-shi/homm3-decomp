@@ -1,7 +1,8 @@
-// ScholarPropsDlg.cpp - the scholar's reward dialog (h3maped
-// 0x4b4bae..0x4b5361; GOG only). Only the chosen kind's combo is enabled;
-// DoModal stores the reward type and all three choices on OK. The implicit
-// destructor is MapView's copy (0x481cd9).
+// The scholar's reward dialog. Only the chosen kind's combo is enabled;
+// DoModal stores the reward type and all three choices on OK.
+//
+// Evidence: h3maped 0x4b4bae..0x4b5361; GOG only. The implicit destructor is
+// MapView's copy (0x481cd9).
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -65,6 +66,9 @@ int TScholarPropsDlg::DoModal()
     return result;
 }
 
+// Fill the three combos, each item's data its skill or spell (the spells:
+// school spells not disabled by default), select the scholar's choices and
+// enable the chosen kind's combo.
 VA(0x004b4f75, 0x2c6)
 BOOL TScholarPropsDlg::OnInitDialog()
 {
@@ -100,7 +104,7 @@ BOOL TScholarPropsDlg::OnInitDialog()
     _m_secondarySkillCombo.SetCurSel(index);
     _m_secondarySkillCombo.EnableWindow(FALSE);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school)
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school)
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
     index = 0;
@@ -135,6 +139,7 @@ void TScholarPropsDlg::OnOK()
                    || _m_spell != _m_pScholar->getSpell();
 }
 
+// Disable the old kind's combo and enable the new one's.
 VA(0x004b52f4, 0x6d)
 void TScholarPropsDlg::OnRewardRadio()
 {

@@ -1,12 +1,12 @@
-// TownPropsBuildingsPage.h - the buildings page of the town property sheet
-// (TownPropsBuildingsPage.cpp; Loki h3maped object 91). An uncustomized
-// town only chooses whether it has a fort; a customized one shows the town
-// type's building tree, whose items carry each building's built, disabled
-// and grayed (under a disabled building) flags in the high word of their
-// data. Layout from the image: the controls from 0x8c, the maps, the
-// town's reference, the original town and the modified and custom flags
-// from 0x2a8, then the building states at 0x2be (0x2e8 bytes, the sheet's
-// new).
+// The buildings page of the town property sheet. An uncustomized town only
+// chooses whether it has a fort; a customized one shows the town type's
+// building tree, whose items carry each building's built, disabled and
+// grayed (under a disabled building) flags in the high word of their data.
+//
+// Evidence: Loki h3maped object 91. The layout from the image: the controls
+// from 0x8c, the maps, the town's reference, the original town and the
+// modified and custom flags from 0x2a8, then the building states at 0x2be
+// (0x2e8 bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSBUILDINGSPAGE_H
 

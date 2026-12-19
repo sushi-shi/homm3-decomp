@@ -1,8 +1,9 @@
-// ResourcePropsSheet.h - the resource property sheet
-// (ResourcePropsSheet.cpp; GOG only, TArtifactPropsSheet's twin): the
+// The resource property sheet, the artifact property sheet's twin: the
 // general and guardians pages over the resource itself, which DoModal
-// updates from the pages that changed. Layout from the image: the resource
-// at 0x88 and the two pages' auto_ptrs (0xa0 bytes).
+// updates from the pages that changed.
+//
+// Evidence: GOG only. The layout from the image: the resource at 0x88 and
+// the two pages' auto_ptrs (0xa0 bytes).
 #ifndef HOMM3_EDITOR_RESOURCEPROPSSHEET_H
 #define HOMM3_EDITOR_RESOURCEPROPSSHEET_H
 

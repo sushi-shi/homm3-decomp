@@ -1,7 +1,10 @@
-// TownPropsTimedEventsPage.cpp - the timed events page of the town
-// property sheet (h3maped 0x4c7653..0x4c85b2; Loki h3maped object 96). It
-// works as the map specifications' events page does, with the town event
-// sheet; its selection-cancel handler folds with that page's.
+// The timed events page of the town property sheet. It works as the map
+// specifications' events page does, with the town event sheet: the events
+// are listed by first day, then by index; only neighbours on the same day
+// can be reordered, and the Delete key removes the selected event.
+//
+// Evidence: h3maped 0x4c7653..0x4c85b2; Loki h3maped object 96. Its
+// selection-cancel handler folds with that page's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -38,6 +41,9 @@ TTownPropsTimedEventsPage::~TTownPropsTimedEventsPage()
 {
 }
 
+// List an event by its first day (counted from 1) and name, after every
+// event that comes first on an earlier day, or on the same day with a lower
+// index; returns its item.
 VA(0x004c7a4c, 0xf2)
 int TTownPropsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
 {
@@ -241,6 +247,7 @@ void TTownPropsTimedEventsPage::OnDblClkEventsList()
     OnEditEventButton();
 }
 
+// Delete removes the selected event; -2 tells the list the key was handled.
 VA(0x004c833e, 0x47)
 int TTownPropsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {

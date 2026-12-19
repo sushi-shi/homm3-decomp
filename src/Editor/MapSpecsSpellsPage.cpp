@@ -1,8 +1,9 @@
-// MapSpecsSpellsPage.cpp - the spells page of the map specifications
-// sheet (h3maped 0x4765ed..0x476c1b; GOG only). Only school spells are
-// listed; before Shadow of Death every spell is allowed and the list is
-// read-only. Clearing a level's last allowed spell allows the next one of
-// that level in the list.
+// The spells page of the map specifications sheet. Only school spells that
+// are not disabled by default are listed; before Shadow of Death every spell
+// is allowed and the list is read-only. Clearing a level's last allowed spell
+// allows the next one of that level in the list.
+//
+// Evidence: h3maped 0x4765ed..0x476c1b; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -41,6 +42,8 @@ BEGIN_MESSAGE_MAP(TMapSpecsSpellsPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_AVAILABLE_SPELLS_LIST, OnCheckChangeSpellsList)
 END_MESSAGE_MAP()
 
+// List the spells in two columns, each item's data its spell, check the
+// allowed ones and count them per level.
 VA(0x004768d6, 0x19e)
 BOOL TMapSpecsSpellsPage::OnInitDialog()
 {
@@ -87,6 +90,9 @@ void TMapSpecsSpellsPage::OnOK()
     _m_bModified = _m_bModified || _m_newMap.getDisabledSpells() != _m_oldMap.getDisabledSpells();
 }
 
+// Follow the changed check. Clearing a level's last allowed spell goes on
+// from the cleared item, wrapping to the top, to the next spell of that level
+// (the cleared spell itself when it is the level's only one) and allows it.
 VA(0x00476ac8, 0x153)
 void TMapSpecsSpellsPage::OnCheckChangeSpellsList()
 {

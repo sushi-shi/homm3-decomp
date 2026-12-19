@@ -1,8 +1,10 @@
-// SpellsDlg.h - the spell check list (GOG SpellsDlg.cpp, not in Loki), a
-// child dialog of the hero spells page. Before Shadow of Death a hero
-// keeps a single spell: checking one clears the other. Layout from the
-// image: the dialog, the map's version, whether the items are enabled,
-// the checked spells and the list (0xb4 bytes).
+// The spell check list, a child dialog of the hero spells page. Before
+// Shadow of Death a hero keeps a single spell: checking one clears the
+// other.
+//
+// Evidence: GOG SpellsDlg.cpp, not in Loki. The layout from the image: the
+// dialog, the map's version, whether the items are enabled, the checked
+// spells and the list (0xb4 bytes).
 #ifndef HOMM3_EDITOR_SPELLSDLG_H
 #define HOMM3_EDITOR_SPELLSDLG_H
 

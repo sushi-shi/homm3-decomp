@@ -1,6 +1,8 @@
-// MapSpecsRumorsPage.cpp - the rumors page of the map specifications
-// sheet (h3maped 0x47471d..0x475213; Loki h3maped object 73). A map holds
-// at most 30 rumors; the Delete key removes the selected one.
+// The rumors page of the map specifications sheet. A map holds at most 30
+// rumors; the Delete key removes the selected one. The list is sorted by
+// name, and each item's data is its rumor's index in the page's rumors.
+//
+// Evidence: h3maped 0x47471d..0x475213; Loki h3maped object 73.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -97,6 +99,7 @@ void TMapSpecsRumorsPage::OnAddRumorButton()
     }
 }
 
+// Edit the selected rumor and list it again under its new name.
 VA(0x00474eb7, 0xf8)
 void TMapSpecsRumorsPage::OnEditRumorButton()
 {
@@ -112,6 +115,9 @@ void TMapSpecsRumorsPage::OnEditRumorButton()
     }
 }
 
+// Remove the selected rumor, renumber the items of the rumors after it and
+// select the item now at its place (or the last one). Removing the last
+// rumor leaves only the add button enabled.
 VA(0x00474faf, 0x133)
 void TMapSpecsRumorsPage::OnRemoveRumorButton()
 {
@@ -138,6 +144,8 @@ void TMapSpecsRumorsPage::OnRemoveRumorButton()
     }
 }
 
+// Remove the rumors one at a time, starting from the selected one (or the
+// first).
 VA(0x004750e2, 0x53)
 void TMapSpecsRumorsPage::OnRemoveAllRumorButton()
 {
@@ -167,6 +175,7 @@ void TMapSpecsRumorsPage::OnDblClkRumorsList()
     OnEditRumorButton();
 }
 
+// Delete removes the selected rumor; -2 tells the list the key was handled.
 VA(0x00475178, 0x47)
 int TMapSpecsRumorsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {

@@ -1,7 +1,9 @@
-// MapSpecsTeamsPage.cpp - the teams page of the map specifications sheet
-// (h3maped 0x476c1b..0x477e53; Loki h3maped object 74). A team that loses
-// its last player takes one from the largest team; enabling teams or
-// changing their number deals the present players out evenly in order.
+// The teams page of the map specifications sheet. A team that loses its last
+// player takes one from the largest team; enabling teams or changing their
+// number deals the present players out evenly in order. Teams need at least
+// three present players, and there are always fewer teams than players.
+//
+// Evidence: h3maped 0x476c1b..0x477e53; Loki h3maped object 74.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -18,6 +20,8 @@ BEGIN_MESSAGE_MAP(TFocusRectStatic, CStatic)
     ON_WM_PAINT()
 END_MESSAGE_MAP()
 
+// Paint the static as usual, then its focus rectangle around the client
+// area, clipped to the part being updated.
 VA(0x00476df5, 0x96)
 void TFocusRectStatic::OnPaint()
 {
@@ -38,9 +42,12 @@ void TFocusRectStatic::OnPaint()
     }
 }
 
-// The page's tables are defined behind the focus static: .rdata holds
-// TFocusRectStatic's message map (0x53b418) ahead of them (0x53b450..0x53b588)
-// and the page's map behind (0x53b588).
+// Each player's team member, then the control ids of the player labels, the
+// player rows' team radios and the number-of-teams radios.
+//
+// Evidence: The page's tables are defined behind the focus static: .rdata
+// holds TFocusRectStatic's message map (0x53b418) ahead of them
+// (0x53b450..0x53b588) and the page's map behind (0x53b588).
 DATA(0x0053b450)
 int TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers] = {
     &TMapSpecsTeamsPage::_m_player1Team,
@@ -102,6 +109,9 @@ TMapSpecsTeamsPage::~TMapSpecsTeamsPage()
 {
 }
 
+// Move the player to the team of the clicked radio. When the player's old
+// team is left without players, the next present player after this one
+// (wrapping round) that is in a largest team moves to the old team.
 VA(0x00477131, 0x10d)
 void TMapSpecsTeamsPage::_onPlayerTeamRadio(unsigned int player)
 {
@@ -154,6 +164,7 @@ void TMapSpecsTeamsPage::_onKillFocusPlayerTeamRadio(unsigned int player)
     _m_aPlayerControls[player].m_playerStatic.showFocusRect(false);
 }
 
+// A click on a player's label moves the focus to the control after it.
 VA(0x00477297, 0x34)
 void TMapSpecsTeamsPage::_onPlayerStatic(unsigned int player)
 {
@@ -374,8 +385,15 @@ BEGIN_MESSAGE_MAP(TMapSpecsTeamsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_PLAYER8_STATIC, OnPlayer8Static)
 END_MESSAGE_MAP()
 
-// Loki MapSpecsTeamsPage.cpp keeps each player traversal index local to its
-// loop. Those lifetimes also recover Complete's member-pointer store order.
+// Label the player rows, load the teams into the radios and disable what
+// does not apply: without teams every control after the enable check (and
+// the check itself with fewer than three players); with teams the number
+// radios of as many teams as players or more, the team radios past the
+// number of teams, and the rows of absent players.
+//
+// Evidence: Loki MapSpecsTeamsPage.cpp keeps each player traversal index
+// local to its loop. Those lifetimes also give the member-pointer store
+// order.
 VA(0x00477459, 0x469)
 BOOL TMapSpecsTeamsPage::OnInitDialog()
 {
@@ -441,6 +459,7 @@ BOOL TMapSpecsTeamsPage::OnInitDialog()
     return TRUE;
 }
 
+// Give the map the teams; an absent player is put in the first team.
 VA(0x004778c2, 0xef)
 void TMapSpecsTeamsPage::OnOK()
 {
@@ -463,9 +482,16 @@ void TMapSpecsTeamsPage::OnOK()
 
 VA_COMPGEN(0x004779de, 0xa, IMPLICIT_DTOR, TTeamInfo)
 
-// Loki separates playerNum/teamSize used for distribution from the later UI
-// traversal indices, and declares playerNum before team. Together these recover
-// Complete's saved zero register and member-pointer store order.
+// Enabling teams starts with two and deals the present players out in order,
+// the earlier teams taking the larger share (five players make teams of
+// three and two). The labels and group boxes come back, as do the number
+// radios of fewer teams than players and each present player's first two
+// team radios. Disabling clears the radios and every control after the
+// check.
+//
+// Evidence: Loki separates playerNum/teamSize used for distribution from the
+// later UI traversal indices, and declares playerNum before team. Together
+// these give the saved zero register and the member-pointer store order.
 VA(0x004779e8, 0x1f3)
 void TMapSpecsTeamsPage::OnEnableTeamsCheck()
 {
@@ -494,8 +520,9 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
             team++;
         }
         CWnd* pWnd;
-        // Only the labels and group boxes (IDC_STATIC) come back here; the
-        // radios follow the teams' and players' counts below.
+        // Only the labels and group boxes (IDC_STATIC, whose low word is
+        // 0xffff) come back here; the radios follow the teams' and players'
+        // counts below.
         for (pWnd = _m_enableTeamsCheck.GetNextWindow(); pWnd != NULL; pWnd = pWnd->GetNextWindow()) {
             if ((pWnd->GetDlgCtrlID() & 0xffff) == 0xffff)
                 pWnd->EnableWindow(TRUE);
@@ -520,6 +547,9 @@ void TMapSpecsTeamsPage::OnEnableTeamsCheck()
     }
 }
 
+// Deal the present players out again over the new number of teams, as
+// enabling does, and enable each present player's team radios up to that
+// number.
 VA(0x00477bdb, 0x14d)
 void TMapSpecsTeamsPage::OnNumTeamsRadio()
 {

@@ -1,6 +1,7 @@
-// TownPropsGarrisonPage.cpp - the garrison page of the town property sheet
-// (h3maped 0x4c49a7..0x4c5068; Loki h3maped object 92). The army dialog
-// takes the frame control's place; unchecking customize disables it.
+// The garrison page of the town property sheet. The army dialog takes the
+// frame control's place; unchecking customize disables it.
+//
+// Evidence: h3maped 0x4c49a7..0x4c5068; Loki h3maped object 92.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -83,6 +84,9 @@ void TTownPropsGarrisonPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
+// Name the controls, load the formation, put the army dialog at the frame's
+// top left (after it in the z order) and remove the frame; without a custom
+// garrison the army dialog is disabled.
 VA(0x004c4e46, 0x122)
 BOOL TTownPropsGarrisonPage::OnInitDialog()
 {
@@ -109,6 +113,7 @@ BOOL TTownPropsGarrisonPage::OnInitDialog()
     return TRUE;
 }
 
+// Store the customize flag, the army dialog's garrison and the formation.
 VA(0x004c4f68, 0xab)
 void TTownPropsGarrisonPage::OnOK()
 {

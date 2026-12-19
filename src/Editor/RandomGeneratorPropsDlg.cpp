@@ -1,9 +1,11 @@
-// RandomGeneratorPropsDlg.cpp - the properties dialogs of the random
-// dwellings (h3maped 0x4afcfb..0x4b23cf; GOG only). The owner, level and
+// The properties dialogs of the random dwellings. The owner, level and
 // alignment child dialogs each edit their part of the copy; a dwelling of
 // random alignment either draws from the checked town types (at least one
 // stays checked) or takes the type of a random town, listed nearest first
 // from the dwelling's entrance, its own level's towns before the other's.
+//
+// Evidence: h3maped 0x4afcfb..0x4b23cf; GOG only. The random dwelling's
+// DoModal has no claim: it folds with the randomly aligned dwelling's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -163,6 +165,8 @@ void TRandomGeneratorOwnerDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_OWNER_COMBO, _m_ownerCombo);
 }
 
+// List "none" and the players, each item's data its player, and select the
+// dwelling's owner.
 VA(0x004afdb4, 0xc8)
 BOOL TRandomGeneratorOwnerDlg::OnInitDialog()
 {
@@ -214,6 +218,8 @@ void TRandomGeneratorLevelDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_MAX_LEVEL_SPIN, _m_maxLevelSpin);
 }
 
+// Show the levels from 1. Each spin is bounded by the other level, so the
+// lowest level cannot pass the highest.
 VA(0x004b003c, 0x14f)
 BOOL TRandomGeneratorLevelDlg::OnInitDialog()
 {
@@ -231,6 +237,8 @@ BOOL TRandomGeneratorLevelDlg::OnInitDialog()
     return TRUE;
 }
 
+// Take the levels, the lowest clamped to the level range and the highest to
+// the lowest up to the last level.
 VA(0x004b018b, 0x11e)
 void TRandomGeneratorLevelDlg::OnOK()
 {
@@ -254,6 +262,8 @@ void TRandomGeneratorLevelDlg::OnOK()
                    || _m_pNewGenerator->getMaxLevel() != _m_pOldGenerator->getMaxLevel();
 }
 
+// Clamp the lowest level to 1..the highest, and let the highest level's
+// spin start there.
 VA(0x004b02a9, 0xea)
 void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
 {
@@ -274,6 +284,8 @@ void TRandomGeneratorLevelDlg::OnKillFocusMinLevelEdit()
     _m_maxLevelSpin.SetRange(minLevel + 1, TAbstractRandomlyLeveledGenerator::s_kNumLevels);
 }
 
+// Clamp the highest level to the lowest..the last level, and let the lowest
+// level's spin end there.
 VA(0x004b0393, 0xf0)
 void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
 {
@@ -294,19 +306,27 @@ void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
     _m_minLevelSpin.SetRange(1, maxLevel + 1);
 }
 
-// Retail converts the squared displacement as a signed integer: a signed
-// point takes each town's anchor (its location less its trigger cell, the
-// trigger read through a named object reference as the map validation and
-// quest dialogs read theirs) and then the dwelling's. Naming the objects
-// keeps rhs in EBX from entry and frees both parameter homes for the layer
-// and the distance temporaries; the two assignments share one returned
-// location (frame 8). Probes: the anchor subtracted from
-// layer.getObject(id).getTriggerLoc() in one expression 82.88 (84.12 with
-// the displacement assigned twice); the displacement initialized by the
-// first anchor 97.12; the member flag compared on the left 99.81. Ordinary,
-// static, inline and in-class distance or anchor helpers stay calls
-// (33.6-65.8%): at /O1 the post-substitution veto counts 16 statement
-// tuples for the x difference alone against a limit of 15 (docs/vc6/inliner.md 6).
+// Whether town lhs comes before town rhs: a town on the dwelling's level
+// comes first, then the nearer one. A town's distance is from its entrance
+// to the dwelling's, rounded to the nearest tile. Both towns of a pair that
+// reaches the distances are on the same level, so lhs's layer serves both.
+//
+//     (dx, dy) = town entrance - dwelling entrance
+//     distance = round(sqrt(dx * dx + dy * dy))
+//
+// Evidence: The squared displacement is converted as a signed integer: a
+// signed point takes each town's anchor (its location less its trigger
+// cell, the trigger read through a named object reference as the map
+// validation and quest dialogs read theirs) and then the dwelling's. Naming
+// the objects keeps rhs in EBX from entry and frees both parameter homes for
+// the layer and the distance temporaries; the two assignments share one
+// returned location (frame 8). The anchor subtracted from
+// layer.getObject(id).getTriggerLoc() in one expression gives 82.88%, the
+// displacement initialized by the first anchor 97.12% and the member flag
+// compared on the left 99.81%. Distance or anchor helpers of every kind
+// stay calls: at /O1 the post-substitution veto counts 16 statement tuples
+// for the x difference alone against a limit of 15 (docs/vc6/inliner.md 6).
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the displacement is declared,
 // then assigned by both towns (2026-12-06).
 VA(0x004b0483, 0x10b)
@@ -398,6 +418,7 @@ BEGIN_MESSAGE_MAP(TRandomGeneratorAlignmentDlg, CDialog)
     ON_BN_CLICKED(IDC_ALIGNMENT_CONFLUX_CHECK, OnConfluxCheck)
 END_MESSAGE_MAP()
 
+// Collect the map's random towns, nearest the dwelling's entrance first.
 VA(0x004b05dc, 0x1ed)
 TRandomGeneratorAlignmentDlg::TRandomGeneratorAlignmentDlg(const TGameMap* pOldMap, TGameMap* pNewMap,
                                                            bool bSecondLayer, unsigned int objID)
@@ -426,6 +447,8 @@ TRandomGeneratorAlignmentDlg::TRandomGeneratorAlignmentDlg(const TGameMap* pOldM
 VA_COMPGEN(0x004b07c9, 0x1c, SCALAR_DELETING_DTOR, TRandomGeneratorAlignmentDlg)
 VA_COMPGEN(0x004b07e5, 0x6f, IMPLICIT_DTOR, TRandomGeneratorAlignmentDlg)
 
+// Follow a town type check; clearing the last checked type checks the next
+// type instead, wrapping round.
 VA(0x004b0854, 0x7a)
 void TRandomGeneratorAlignmentDlg::_onAlignmentCheck(int townType)
 {
@@ -450,6 +473,8 @@ TAbstractRandomlyAlignedGenerator* TRandomGeneratorAlignmentDlg::_getNewGenerato
     return dynamic_cast<TAbstractRandomlyAlignedGenerator*>(_m_pNewMap->getPLayer(_m_bSecondLayer)->getPObject(_m_objectID));
 }
 
+// The radio data is 0 for "one of" the checked types and 1 for "same as"
+// the chosen town.
 VA(0x004b0940, 0x69)
 void TRandomGeneratorAlignmentDlg::DoDataExchange(CDataExchange* pDX)
 {
@@ -465,6 +490,24 @@ void TRandomGeneratorAlignmentDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_TOWN_LIST, _m_townList);
 }
 
+// Name the controls, check the dwelling's town types and list the random
+// towns as "town type at (x, y)". A dwelling linked to a town selects it and
+// locks the type checks; otherwise the list is disabled, and so is the
+// "same as" radio on a map without random towns.
+//
+//     +- alignment ------------------------+
+//     | (o) one of:                        |
+//     |     [x] castle       [x] dungeon   |
+//     |     [x] rampart      [ ] stronghold|
+//     |     [ ] tower        [ ] fortress  |
+//     |     [ ] inferno      [ ] conflux   |
+//     |     [x] necropolis                 |
+//     | ---------------------------------- |
+//     | ( ) same as:                       |
+//     |     +----------------------------+ |
+//     |     | random towns, nearest first| |
+//     |     +----------------------------+ |
+//     +------------------------------------+
 VA(0x004b09a9, 0x383)
 BOOL TRandomGeneratorAlignmentDlg::OnInitDialog()
 {
@@ -516,6 +559,8 @@ BOOL TRandomGeneratorAlignmentDlg::OnInitDialog()
     return TRUE;
 }
 
+// Link the dwelling to the chosen town, relink it to another or unlink it,
+// and store the town types.
 VA(0x004b0d2c, 0x11e)
 void TRandomGeneratorAlignmentDlg::OnOK()
 {
@@ -536,6 +581,8 @@ void TRandomGeneratorAlignmentDlg::OnOK()
                    || _m_pNewGenerator->getAlignments() != _m_pOldGenerator->getAlignments();
 }
 
+// "Same as" checks and locks every town type and selects the nearest town;
+// "one of" clears the selection and unlocks the checks.
 VA(0x004b0e4a, 0xe6)
 void TRandomGeneratorAlignmentDlg::OnAlignmentRadio()
 {
@@ -644,6 +691,18 @@ int TRandomGeneratorPropsDlg::DoModal()
     return result;
 }
 
+// Put each child dialog at the top left of its frame, after it in the z
+// order, and remove the frame.
+//
+//     +-------------------------------+
+//     | owner      (IDC_FRAME)        |
+//     | level      (IDC_SECOND_FRAME) |
+//     | alignment  (IDC_THIRD_FRAME)  |
+//     |                               |
+//     | [  OK  ] [Cancel] [ Help ]    |
+//     +-------------------------------+
+//
+// The other two dialogs do the same with two frames.
 VA(0x004b13ee, 0x12d)
 BOOL TRandomGeneratorPropsDlg::OnInitDialog()
 {

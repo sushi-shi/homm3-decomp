@@ -1,9 +1,10 @@
-// SelectArtifactDlg.h - the artifact picker (SelectArtifactDlg.cpp; GOG
-// only): a list of the map version's artifacts, the special and disabled
-// ones left out. Layout from the image: the list at 0x5c, the OK button at
-// 0x98, the map version at 0xd4 and the chosen artifact (-1 for none) at
-// 0xd8. The object includes no terrain masks: its only initializer is the
-// shared guard.
+// The artifact picker: a list of the map version's artifacts, the special
+// and disabled ones left out. The chosen artifact is -1 for none.
+//
+// Evidence: GOG only. The layout from the image: the list at 0x5c, the OK
+// button at 0x98, the map version at 0xd4 and the chosen artifact at 0xd8.
+// The object includes no terrain masks: its only initializer is the shared
+// guard.
 #ifndef HOMM3_EDITOR_SELECTARTIFACTDLG_H
 #define HOMM3_EDITOR_SELECTARTIFACTDLG_H
 

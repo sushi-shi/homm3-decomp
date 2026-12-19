@@ -1,11 +1,12 @@
-// MapSpecsPlayerSpecsPage.cpp - the player page of the map specifications
-// sheet (h3maped 0x472f6a..0x47471d; Loki h3maped object 72). The player
-// combo lists the present players; switching players stores the controls
-// into the edited player and loads the next. A map keeps at least one
-// human-playable player: unchecking the last one re-checks it, or makes the
-// first present player human-playable. Before Armageddon's Blade a hero is
-// always generated at the main town, and a town with a visiting hero
-// cannot be the main town.
+// The player page of the map specifications sheet. The player combo lists
+// the present players; switching players stores the controls into the
+// edited player and loads the next. A map keeps at least one human-playable
+// player: unchecking the last one re-checks it, or makes the first present
+// player human-playable. Before Armageddon's Blade a hero is always
+// generated at the main town, and a town with a visiting hero cannot be the
+// main town.
+//
+// Evidence: h3maped 0x472f6a..0x47471d; Loki h3maped object 72.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -76,13 +77,17 @@ void TMapSpecsPlayerSpecsPage::OnConfluxCheck()
     _onTownTypeCheck(eTownConflux);
 }
 
+// The check of each town type, in town type order.
 DATA(0x0053ac08)
 static const int g_townTypeCheckIds[kNumTownTypes] = { IDC_CASTLE_CHECK, IDC_RAMPART_CHECK, IDC_TOWER_CHECK, IDC_INFERNO_CHECK, IDC_NECROPOLIS_CHECK, IDC_DUNGEON_CHECK, IDC_STRONGHOLD_CHECK, IDC_FORTRESS_CHECK, IDC_CONFLUX_CHECK };
 
 namespace {
 
-// Loki defines it in MapSpecsPlayerSpecsPage.cpp's anonymous namespace
-// (h3maped 0x81d8334, getBehaviorTypeName__44_GLOBAL_.N.MapSpecsPlayerSpecsPage.cpp...).
+// The name of a computer behaviour, as the behaviour combo lists it.
+//
+// Evidence: Loki defines it in MapSpecsPlayerSpecsPage.cpp's anonymous
+// namespace (h3maped 0x81d8334,
+// getBehaviorTypeName__44_GLOBAL_.N.MapSpecsPlayerSpecsPage.cpp...).
 VA(0x00472fb2, 0x4c)
 const char* getBehaviorTypeName(TPlayerInfo::TBehaviorType behaviorType)
 {
@@ -116,10 +121,19 @@ TMapSpecsPlayerSpecsPage::~TMapSpecsPlayerSpecsPage()
 {
 }
 
-// Loki reads the map through its const _m_map member at each lookup, and so
-// does retail; this page reads its edited map the same way, without casts or
-// a bound alias. TGameMap has only Loki's const getLayer, so the three
-// lookups reach the const getPLayer as retail does.
+// Load the current player into the controls. The main town combo lists the
+// player's towns as "town type at (x, y)" (before Armageddon's Blade only
+// those without a visiting hero); its item data is the index in the town
+// list. Generating a hero is offered when the player may generate one and
+// the main town has no visiting hero, and before Armageddon's Blade only
+// shown. The computer-playable check always shows grayed: it is a plain
+// three-state button the page never sets otherwise. Customizing the town
+// types needs a Shadow of Death map.
+//
+// Evidence: Loki reads the map through its const _m_map member at each
+// lookup, and so does the editor; this page reads its edited map the same
+// way, without casts or a bound alias. TGameMap has only Loki's const
+// getLayer, so the three lookups reach the const getPLayer.
 VA(0x004732df, 0x4f5)
 void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
 {
@@ -191,6 +205,9 @@ void TMapSpecsPlayerSpecsPage::_setPlayerInfo()
         _m_customizeCheck.EnableWindow(FALSE);
 }
 
+// Store the controls into the current player. The behaviour is kept only
+// for a player the map lets the computer play (a flag the page never
+// changes), and the custom town types only while customized.
 VA(0x004737d4, 0x131)
 void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
 {
@@ -214,6 +231,8 @@ void TMapSpecsPlayerSpecsPage::_retrievePlayerInfo()
     playerInfo.setTownTypes(_m_customTownTypes);
 }
 
+// Follow a town type check in the shown types and their count; the sheet's
+// OK button is disabled while no type is checked.
 VA(0x00473905, 0x9d)
 void TMapSpecsPlayerSpecsPage::_onTownTypeCheck(unsigned int townType)
 {
@@ -232,6 +251,8 @@ void TMapSpecsPlayerSpecsPage::_onTownTypeCheck(unsigned int townType)
     }
 }
 
+// Show the player's custom town types, editable, or the map's default ones,
+// read only. A random town checks every type and locks the type checks.
 VA(0x004739a2, 0x12f)
 void TMapSpecsPlayerSpecsPage::_enableCustomTownTypes(bool bCustom)
 {
@@ -296,6 +317,11 @@ BEGIN_MESSAGE_MAP(TMapSpecsPlayerSpecsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_CONFLUX_CHECK, OnConfluxCheck)
 END_MESSAGE_MAP()
 
+// Name the controls (the Conflux check is hidden unless the installed game
+// is the Complete edition), copy the map's players and count the
+// human-playable ones. A player that already
+// generates a hero may keep doing so. On a map without players the combo
+// says so and every control is disabled.
 VA(0x00473bbc, 0x3e4)
 BOOL TMapSpecsPlayerSpecsPage::OnInitDialog()
 {
@@ -390,6 +416,8 @@ void TMapSpecsPlayerSpecsPage::OnGenerateHeroCheck()
     assert(_m_abCanGenerateHero[_m_curPlayer]);
 }
 
+// A main town selects the first listed town; before Armageddon's Blade it
+// always generates a hero.
 VA(0x00474051, 0xc4)
 void TMapSpecsPlayerSpecsPage::OnHasMainTownCheck()
 {
@@ -409,6 +437,8 @@ void TMapSpecsPlayerSpecsPage::OnHasMainTownCheck()
     }
 }
 
+// From Armageddon's Blade on, a main town with a visiting hero cannot
+// generate one.
 VA(0x00474115, 0xd5)
 void TMapSpecsPlayerSpecsPage::OnSelChangeMainTownCombo()
 {
@@ -423,6 +453,8 @@ void TMapSpecsPlayerSpecsPage::OnSelChangeMainTownCombo()
     }
 }
 
+// Keep at least one human-playable player, and a player playable by
+// someone.
 VA(0x004741ea, 0xb3)
 void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
 {
@@ -445,6 +477,8 @@ void TMapSpecsPlayerSpecsPage::OnHumanPlayableCheck()
         _m_numHumanPlayable++;
 }
 
+// The behaviour applies only to a computer-playable player; turning it on
+// selects the behaviour whose item data is 0, random.
 VA(0x0047429d, 0xc8)
 void TMapSpecsPlayerSpecsPage::OnComputerPlayableCheck()
 {
@@ -482,6 +516,8 @@ void TMapSpecsPlayerSpecsPage::OnCustomizeCheck()
     }
 }
 
+// A random town allows every type and locks the type checks; clearing it
+// unlocks them with every type still checked.
 VA(0x004743cd, 0xb8)
 void TMapSpecsPlayerSpecsPage::OnRandomTownCheck()
 {

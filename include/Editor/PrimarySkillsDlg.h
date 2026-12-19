@@ -1,8 +1,10 @@
-// PrimarySkillsDlg.h - the four primary skill edits (GOG
-// PrimarySkillsDlg.cpp, not in Loki), a child dialog of the hero primary
-// skills page; each skill runs 0..s_kMaxSkill. Layout from the image: the
-// dialog, each skill's edit and spin at 0x5c (0x78 bytes each) and the
-// skills at 0x23c (0x24c bytes).
+// The four primary skill edits, a child dialog of the hero primary skills
+// page; each skill runs 0..s_kMaxSkill. Disabling the dialog disables its
+// edits and spins.
+//
+// Evidence: GOG PrimarySkillsDlg.cpp, not in Loki. The layout from the
+// image: the dialog, each skill's edit and spin at 0x5c (0x78 bytes each)
+// and the skills at 0x23c (0x24c bytes).
 #ifndef HOMM3_EDITOR_PRIMARYSKILLSDLG_H
 #define HOMM3_EDITOR_PRIMARYSKILLSDLG_H
 
@@ -42,6 +44,7 @@ private:
     void _onKillFocusSkillEdit(unsigned int skill);
 
     _TSkillControls _m_aSkillControls[kNumPrimarySkills];
+    // Set to zeros and never read: the skills live in the edits.
     TArray<int, kNumPrimarySkills> _m_skills;
 };
 

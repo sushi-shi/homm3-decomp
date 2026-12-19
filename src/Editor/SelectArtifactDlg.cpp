@@ -1,7 +1,9 @@
-// SelectArtifactDlg.cpp - the artifact picker (h3maped 0x4b7dcf..0x4b8063).
-// RoE maps offer 127 artifacts, AB maps 129 and SoD maps all 144. The
-// implicit destructor has no body here: /OPT:ICF folded it onto an
-// identical one at 0x4099d6.
+// The artifact picker. Restoration of Erathia maps offer 127 artifacts,
+// Armageddon's Blade maps 129 and Shadow of Death maps all 144. OK needs a
+// selection; a double click picks the clicked artifact.
+//
+// Evidence: h3maped 0x4b7dcf..0x4b8063. The implicit destructor has no body
+// here: /OPT:ICF folded it onto an identical one at 0x4099d6.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -45,6 +47,8 @@ int TSelectArtifactDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// List the artifacts, each item's data its artifact, and select and scroll
+// to the current one; with none, OK starts disabled.
 VA(0x004b7ed1, 0x11d)
 BOOL TSelectArtifactDlg::OnInitDialog()
 {

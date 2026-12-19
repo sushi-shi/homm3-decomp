@@ -1,5 +1,7 @@
-// TownPropsSheet.cpp - the town property sheet (h3maped 0x4c64a5..0x4c6c3c;
-// Loki h3maped object 90).
+// The town property sheet. Only the general page holds OK off, so the
+// sheet enables and disables OK without counting.
+//
+// Evidence: h3maped 0x4c64a5..0x4c6c3c; Loki h3maped object 90.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

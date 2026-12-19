@@ -1,9 +1,9 @@
-// NewMapDlg.h - the new map dialog (NewMapDlg.cpp, h3maped
-// 0x48a5ac..0x48b8ef; not in Loki): the new map's version, size and
-// levels, and the random map generator's settings, shown only while the
-// generate check is set. It runs from an in-memory copy of its dialog
-// template whose size it sets to the collapsed one before
-// InitModalIndirect.
+// The new map dialog: the new map's version, size and levels, and the random
+// map generator's settings, shown only while the generate check is set. It
+// runs from an in-memory copy of its dialog template whose size it sets to
+// the collapsed one before InitModalIndirect.
+//
+// Evidence: h3maped 0x48a5ac..0x48b8ef; not in Loki.
 #ifndef HOMM3_EDITOR_NEWMAPDLG_H
 #define HOMM3_EDITOR_NEWMAPDLG_H
 

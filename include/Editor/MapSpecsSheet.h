@@ -1,12 +1,13 @@
-// MapSpecsSheet.h - the map specifications sheet (MapSpecsSheet.cpp; Loki
-// h3maped object 69): the general, players, teams, rumors, timed events,
-// victory and loss condition, heroes, artifacts, spells and secondary
-// skills pages edit a copy of the map, which OK stores back when a page
-// changed it. The sheet collects the map's towns, heroes and monsters for
-// the condition pages, and lets the players page hold OK off. Layout from
-// the image: the property sheet, the players page's sheet interface at
-// 0x88, the map, its copy, the count of pages holding OK off, the eleven
-// pages and the towns, heroes and monsters (0x124 bytes).
+// The map specifications sheet: the general, players, teams, rumors, timed
+// events, victory and loss condition, heroes, artifacts, spells and
+// secondary skills pages edit a copy of the map, which OK stores back when a
+// page changed it. The sheet collects the map's towns, heroes and monsters
+// for the condition pages, and lets the players page hold OK off.
+//
+// Evidence: Loki h3maped object 69. The layout from the image: the property
+// sheet, the players page's sheet interface at 0x88, the map, its copy, the
+// count of pages holding OK off, the eleven pages and the towns, heroes and
+// monsters (0x124 bytes).
 #ifndef HOMM3_EDITOR_MAPSPECSSHEET_H
 #define HOMM3_EDITOR_MAPSPECSSHEET_H
 
@@ -28,7 +29,9 @@ class TMapSpecsArtifactsPage;
 class TMapSpecsSpellsPage;
 class TMapSpecsSecSkillsPage;
 
-// RTTI: the interface base is private (attributes 9).
+// The sheet answers the players page through a private interface base.
+//
+// Evidence: RTTI attributes 9.
 class TMapSpecsSheet : public CPropertySheet, private TMapSpecsPlayerSpecsPage::TParentSheet {
 public:
     TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency);
@@ -48,7 +51,9 @@ protected:
 private:
     TGameMap* _m_pMap;
     std::auto_ptr<TGameMap> _m_pNewMap;
-    // THeroPropsSheet's counter (Loki spells it _m_disableOKCtr).
+    // How many pages hold the OK button off.
+    //
+    // Evidence: the counter THeroPropsSheet has too.
     int _m_disableOKCtr;
     std::auto_ptr<TMapSpecsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<TMapSpecsPlayerSpecsPage> _m_pPlayerSpecsPage;

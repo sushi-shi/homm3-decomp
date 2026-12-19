@@ -1,7 +1,8 @@
-// TreasurePropsGuardiansPage.cpp - the guardians page of the treasure
-// property sheets (h3maped 0x4cba60..0x4cbd22; Loki h3maped object 102).
-// The army dialog takes the frame control's place; unchecking customize
-// disables it. The data exchange folds with another page's identical one.
+// The guardians page of the treasure property sheets. The army dialog takes
+// the frame control's place; unchecking customize disables it.
+//
+// Evidence: h3maped 0x4cba60..0x4cbd22; Loki h3maped object 102. The data
+// exchange folds with another page's identical one.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -76,8 +77,8 @@ BOOL TTreasurePropsGuardiansPage::OnInitDialog()
     GetDlgItem(IDC_CUSTOMIZE_CHECK)->SetWindowText(kCustomizeCheckStr);
     _m_bModified = false;
     _m_bCustomGuardians = _m_pTreasure->getBCustomGuardians();
-    // The BOOL comes from a conditional: a plain bool-to-BOOL assignment
-    // measures 89.96%.
+    // Evidence: The BOOL comes from a conditional; a plain bool-to-BOOL
+    // assignment gives 89.96%.
     _m_bCustomize = _m_bCustomGuardians ? TRUE : FALSE;
     CPropertyPage::OnInitDialog();
     CWnd* pFrame = GetDlgItem(IDC_FRAME);
@@ -90,6 +91,7 @@ BOOL TTreasurePropsGuardiansPage::OnInitDialog()
     return TRUE;
 }
 
+// Take the customize flag and the army dialog's guardians.
 VA(0x004cbcb1, 0x54)
 void TTreasurePropsGuardiansPage::OnOK()
 {

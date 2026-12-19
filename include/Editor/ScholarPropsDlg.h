@@ -1,10 +1,12 @@
-// ScholarPropsDlg.h - the scholar's reward dialog (ScholarPropsDlg.cpp;
-// GOG only, Loki's port has no counterpart): a random reward, a primary
-// skill, a secondary skill or a spell, each kind with its combo. Layout
-// from the image: the spell combo at 0x5c, the secondary skill combo at
-// 0x98, the primary skill combo at 0xd4, the DDX radio index (the reward
-// type plus one) at 0x110, the scholar at 0x114, the modified flag at
-// 0x118, then the primary skill, secondary skill and spell.
+// The scholar's reward dialog: a random reward, a primary skill, a secondary
+// skill or a spell, each kind with its combo. The reward radio's data is the
+// reward type plus one, random being first.
+//
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the spell combo at 0x5c, the secondary skill combo at 0x98, the
+// primary skill combo at 0xd4, the DDX radio index at 0x110, the scholar at
+// 0x114, the modified flag at 0x118, then the primary skill, secondary
+// skill and spell.
 #ifndef HOMM3_EDITOR_SCHOLARPROPSDLG_H
 #define HOMM3_EDITOR_SCHOLARPROPSDLG_H
 

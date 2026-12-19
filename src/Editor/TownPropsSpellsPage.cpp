@@ -1,9 +1,9 @@
-// TownPropsSpellsPage.cpp - the spells page of the town property sheet
-// (h3maped 0x4c6c3c..0x4c7653; Loki h3maped object 95). A guild level
-// holds a fixed number of spells, so once that many must appear the other
-// spells of the level cannot be made obligatory. Before Armageddon's Blade
-// no spell can be made obligatory, and a spell the town type never offers
-// cannot be allowed.
+// The spells page of the town property sheet. A guild level holds a fixed
+// number of spells, so once that many must appear the other spells of the
+// level cannot be made obligatory. Before Armageddon's Blade no spell can be
+// made obligatory, and a spell the town type never offers cannot be allowed.
+//
+// Evidence: h3maped 0x4c6c3c..0x4c7653; Loki h3maped object 95.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -36,6 +36,9 @@ TTownPropsSpellsPage::~TTownPropsSpellsPage()
 {
 }
 
+// List the level's school spells that are not disabled by default in both
+// lists, each item's data its spell: checked in the first when obligatory,
+// checked in the second when allowed. A random town may get any of them.
 VA(0x004c6f8d, 0x1a2)
 void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
 {
@@ -44,7 +47,7 @@ void TTownPropsSpellsPage::_fillSpellLists(unsigned int level)
     TTownType townType = pNewTown->getTownType();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
         const TSpellTraits& traits = akSpellTraits[spell];
-        if (!(traits.m_flags & 0x2000) && traits.m_school != const_invalid_school && traits.m_level - 1 == level) {
+        if (!(traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && traits.m_school != const_invalid_school && traits.m_level - 1 == level) {
             int index = _m_obligatorySpellsList.AddString(traits.m_name);
             _m_obligatorySpellsList.SetItemData(index, spell);
             if (_m_newMap.getVersion() >= GAME_VERSION_AB) {
@@ -97,6 +100,8 @@ BEGIN_MESSAGE_MAP(TTownPropsSpellsPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_DISABLED_SPELLS_LIST, OnCheckChangeDisabledSpellsList)
 END_MESSAGE_MAP()
 
+// Load the spell masks, count the obligatory spells of each level and list
+// the levels the town type's guild has, showing the first.
 VA(0x004c71fc, 0x185)
 BOOL TTownPropsSpellsPage::OnInitDialog()
 {
@@ -148,6 +153,8 @@ void TTownPropsSpellsPage::OnSelChangeLevelCombo()
     _fillSpellLists(_m_levelCombo.GetItemData(_m_levelCombo.GetCurSel()));
 }
 
+// Follow the changed check; reaching the level's spell count disables the
+// other unchecked spells, and dropping below it enables them again.
 VA(0x004c7454, 0x19d)
 void TTownPropsSpellsPage::OnCheckChangeObligatorySpellsList()
 {

@@ -1,10 +1,11 @@
-// TownPropsSpellsPage.h - the spells page of the town property sheet
-// (TownPropsSpellsPage.cpp; Loki h3maped object 95): for one mage guild
-// level, the spells that must appear in the guild and those that may.
-// Layout from the image: the level combo at 0x8c, the maps, the town's
-// reference, the original town and the modified flag from 0xc8, the two
-// spell masks at 0xe0 and 0xec, each level's obligatory spell count at
-// 0xf8, then the two check lists (0x194 bytes, the sheet's new).
+// The spells page of the town property sheet: for one mage guild level, the
+// spells that must appear in the guild and those that may.
+//
+// Evidence: Loki h3maped object 95. The layout from the image: the level
+// combo at 0x8c, the maps, the town's reference, the original town and the
+// modified flag from 0xc8, the two spell masks at 0xe0 and 0xec, each
+// level's obligatory spell count at 0xf8, then the two check lists (0x194
+// bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_TOWNPROPSSPELLSPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSSPELLSPAGE_H
 

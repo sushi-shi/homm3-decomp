@@ -1,6 +1,7 @@
-// SeersHutPropsDlg.cpp - the Seer's Hut's properties dialog (h3maped
-// 0x4b732f..0x4b7dcf; GOG only): the quest location dialog with the hut's
-// reward, described by a visitor of the reward.
+// The Seer's Hut's properties dialog: the quest location dialog with the
+// hut's reward, described by a visitor of the reward.
+//
+// Evidence: h3maped 0x4b732f..0x4b7dcf; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -16,6 +17,7 @@
 #include "Editor/Monster.h"
 #include "Editor/SeersHutPropsDlg.h"
 
+// The hut's default messages: seerhut.txt's second column.
 enum { kSeersHutTextColumn = 1 };
 
 namespace {
@@ -149,6 +151,8 @@ const TSeersHut* TSeersHutPropsDlg::_getOldHut() const
     return dynamic_cast<const TSeersHut*>(pMap->getLayer(_m_bSecondLayer).getPObject(_m_objID));
 }
 
+// Removing the quest drops the reward and disables its controls; a quest
+// enables them.
 VA(0x004b79d7, 0xcf)
 void TSeersHutPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
 {
@@ -191,6 +195,8 @@ int TSeersHutPropsDlg::DoModal()
     return result;
 }
 
+// Copy the hut's reward and describe it; a hut without a quest disables the
+// reward's controls.
 VA(0x004b7b1a, 0x130)
 BOOL TSeersHutPropsDlg::OnInitDialog()
 {
@@ -212,6 +218,9 @@ BOOL TSeersHutPropsDlg::OnInitDialog()
     return TRUE;
 }
 
+// Store the quest location, then the reward of a hut with a quest. The
+// dialog is modified when the quest location changed or the hut gained,
+// lost or changed its reward.
 VA(0x004b7c4a, 0xa9)
 void TSeersHutPropsDlg::OnOK()
 {

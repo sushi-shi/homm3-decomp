@@ -1,5 +1,6 @@
-// PrimarySkillsDlg.cpp - the four primary skill edits (h3maped
-// 0x494709..0x494c0b; GOG only). Leaving an edit clamps its value.
+// The four primary skill edits. Leaving an edit clamps its value.
+//
+// Evidence: h3maped 0x494709..0x494c0b; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -14,6 +15,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/PrimarySkillsDlg.h"
 
+// The edit and spin of each primary skill.
 DATA(0x0053ff48)
 static const int g_primarySkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
@@ -67,6 +69,7 @@ void TPrimarySkillsDlg::setPrimarySkills(const TArray<int, kNumPrimarySkills>& s
         _m_aSkillControls[skill].m_edit.SetWindowText(TFormattedString("%d", skills[skill]));
 }
 
+// The typed skills, each clamped to 0..s_kMaxSkill.
 VA(0x0049491d, 0xdc)
 TArray<int, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
 {

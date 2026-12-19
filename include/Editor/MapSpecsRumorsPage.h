@@ -1,9 +1,10 @@
-// MapSpecsRumorsPage.h - the rumors page of the map specifications sheet
-// (MapSpecsRumorsPage.cpp; Loki h3maped object 73): the rumors by name,
-// each list item keeping its rumor's index, edited through TEditRumorDlg.
-// Layout from the image: the add, edit, remove-all and remove buttons and
-// the list from 0x8c, the map before and during the sheet at 0x1b8 and
-// 0x1bc, the modified flag and the rumors at 0x1c4.
+// The rumors page of the map specifications sheet: the rumors by name, each
+// list item keeping its rumor's index, edited through TEditRumorDlg.
+//
+// Evidence: Loki h3maped object 73. The layout from the image: the add,
+// edit, remove-all and remove buttons and the list from 0x8c, the map before
+// and during the sheet at 0x1b8 and 0x1bc, the modified flag and the rumors
+// at 0x1c4.
 #ifndef HOMM3_EDITOR_MAPSPECSRUMORSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSRUMORSPAGE_H
 

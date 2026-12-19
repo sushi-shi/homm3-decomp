@@ -1,11 +1,12 @@
-// MonsterPropsGeneralPage.h - the general page of the monster property
-// sheet (MonsterPropsGeneralPage.cpp; GOG only): the creature's name, a
+// The general page of the monster property sheet: the creature's name, a
 // random or a custom quantity, the disposition, the flee and growth flags
-// and the message. Layout from the image: the quantity spin at 0x8c, the
-// quantity edit at 0xc8, the message edit at 0x104, the DDX type name,
+// and the message. The sheet reads the edited values through the getters.
+//
+// Evidence: GOG only. The layout from the image: the quantity spin at 0x8c,
+// the quantity edit at 0xc8, the message edit at 0x104, the DDX type name,
 // disposition, message, quantity radio and the two flags from 0x140, then
-// the monster, the map's version, the modified flag and the quantity
-// (0x168 bytes, the sheet's new).
+// the monster, the map's version, the modified flag and the quantity (0x168
+// bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_MONSTERPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_MONSTERPROPSGENERALPAGE_H
 
@@ -37,6 +38,7 @@ public:
     CString _m_typeName;
     int _m_disposition;
     CString _m_message;
+    // 0 for a random quantity, 1 for a custom one.
     int _m_quantityChoice;
     BOOL _m_bNeverFlees;
     BOOL _m_bNeverGrows;

@@ -1,9 +1,11 @@
-// ShrinePropsDlg.cpp - the shrine's spell dialog (h3maped
-// 0x4b854e..0x4b8b94; GOG only). The list offers the spells of the
-// shrine's level that belong to a school and are not special; DoModal
-// stores the spell when OK changed it, and a double click on the list is
-// an OK. The double click handler folds into TFlaggablePropsDlg's
-// (0x41e573) and the implicit destructor into MapView's copy (0x481e37).
+// The shrine's spell dialog. The list offers the spells of the shrine's
+// level that belong to a school and are not disabled by default; DoModal
+// stores the spell when OK changed it, and a double click on the list is an
+// OK.
+//
+// Evidence: h3maped 0x4b854e..0x4b8b94; GOG only. The double click handler
+// folds into TFlaggablePropsDlg's (0x41e573) and the implicit destructor
+// into MapView's copy (0x481e37).
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -60,6 +62,9 @@ int TShrinePropsDlg::DoModal()
     return result;
 }
 
+// Name the controls, put the shrine's level into the group box's format,
+// list the level's spells (each item's data its spell) and select and
+// scroll to the shrine's; a random spell disables the list.
 VA(0x004b88c0, 0x1f4)
 BOOL TShrinePropsDlg::OnInitDialog()
 {
@@ -80,7 +85,7 @@ BOOL TShrinePropsDlg::OnInitDialog()
     text.Format(format, level);
     _m_spellGroup.SetWindowText(text);
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
-        if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_school != const_invalid_school
+        if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) && akSpellTraits[spell].m_school != const_invalid_school
             && akSpellTraits[spell].m_level == level)
             _m_spellList.SetItemData(_m_spellList.AddString(akSpellTraits[spell].m_name), spell);
     }
@@ -107,6 +112,7 @@ void TShrinePropsDlg::OnOK()
     _m_bModified = _m_bModified || _m_spell != _m_pShrine->getSpell();
 }
 
+// A chosen spell starts at the first listed one.
 VA(0x004b8b1d, 0x34)
 void TShrinePropsDlg::OnCustomSpellRadio()
 {

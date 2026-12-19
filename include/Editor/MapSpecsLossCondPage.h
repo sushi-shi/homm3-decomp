@@ -1,12 +1,12 @@
-// MapSpecsLossCondPage.h - the special loss condition page of the map
-// specifications sheet (MapSpecsLossCondPage.cpp; Loki h3maped object 71).
-// A radio per condition type shows that type's child dialog in the page's
-// frame; each child dialog (a TLossConditionDlg) builds its condition. The
-// page visits the map's condition to select its type and fill its dialog.
-// Layout from the image: the property page, the visitor at 0x8c, the
-// chosen type, the map before and during the sheet, whether the map has
-// towns and heroes, the modified flag, the child dialogs and a pointer to
-// each, then an unused condition (0xbc bytes).
+// The special loss condition page of the map specifications sheet. A radio
+// per condition type shows that type's child dialog in the page's frame;
+// each child dialog (a TLossConditionDlg) builds its condition. The page
+// visits the map's condition to select its type and fill its dialog.
+//
+// Evidence: Loki h3maped object 71. The layout from the image: the property
+// page, the visitor at 0x8c, the chosen type, the map before and during the
+// sheet, whether the map has towns and heroes, the modified flag, the child
+// dialogs and a pointer to each, then an unused condition (0xbc bytes).
 #ifndef HOMM3_EDITOR_MAPSPECSLOSSCONDPAGE_H
 #define HOMM3_EDITOR_MAPSPECSLOSSCONDPAGE_H
 
@@ -19,8 +19,9 @@
 #include "Editor/resource.h"
 
 // A child dialog of the loss condition page: the page presses its OK and
-// takes the condition it built (RTTI TLossConditionDlg; its OnOK is the
-// dialog's, made public, h3maped 0x413ff7).
+// takes the condition it built. Its OnOK is the dialog's, made public.
+//
+// Evidence: RTTI TLossConditionDlg; the OnOK is h3maped 0x413ff7.
 class TLossConditionDlg : public CDialog {
 public:
     virtual void OnOK() { CDialog::OnOK(); }
@@ -72,8 +73,10 @@ private:
     bool _m_bModified;
     _TDialogs* _m_pDialogs;
     TLossConditionDlg* _m_apDialog[_s_kNumLossConditionTypes];
-    // Never set: OnOK hands the condition straight to the map. Kept as
-    // declared, as the class layout and destructor follow retail.
+    // Never set: OnOK hands the condition straight to the map.
+    //
+    // Evidence: Kept as declared; the class layout and the destructor
+    // include it.
     std::auto_ptr<TLossCondition> _m_pLossCondition;
 };
 

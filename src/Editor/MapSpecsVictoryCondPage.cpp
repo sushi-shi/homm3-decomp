@@ -1,10 +1,13 @@
-// MapSpecsVictoryCondPage.cpp - the special victory condition page of the
-// map specifications sheet (h3maped 0x478fac..0x47c4f5). The page creates a
-// child dialog per condition type in its frame and shows the chosen type's;
-// the dialogs list the map's towns, heroes and monsters as "name at
-// (x, y)", the artifacts and creatures of the map's version, or the
-// resources. The loss condition page's radio, data exchange and type switch
-// fold with this page's.
+// The special victory condition page of the map specifications sheet. The
+// page creates a child dialog per condition type in its frame and shows the
+// chosen type's; the dialogs list the map's towns, heroes and monsters as
+// "name at (x, y)", the artifacts and creatures of the map's version, or the
+// resources. Each condition's dialog holds a general dialog with the "normal
+// victory too" and "computer players too" checks the condition supports.
+//
+// Evidence: h3maped 0x478fac..0x47c4f5. The loss condition page's radio,
+// data exchange and type switch fold with this page's. The definitions
+// without a claim fold with another dialog's identical body.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -37,6 +40,9 @@ enum {
 
 // The "normal victory too" and "computer players too" checks; a
 // condition shows the ones it supports.
+//
+//     [ ] normal victory too       removed when not shown; the
+//     [ ] computer players too     computer check then moves up
 class TVictoryConditionGeneralDlg : public CDialog {
 public:
     enum { IDD = IDD_VICTORY_CONDITION_GENERAL };
@@ -63,7 +69,9 @@ protected:
 }
 
 // A child dialog of the victory condition page, with its general dialog
-// in its frame (RTTI TVictoryConditionDlg).
+// in its frame.
+//
+// Evidence: RTTI TVictoryConditionDlg.
 class TVictoryConditionDlg : public CDialog {
 public:
     TVictoryConditionDlg(bool bShowAllowNormalVictory, bool bShowAppliesToComputer, bool bGeneral);
@@ -374,6 +382,8 @@ void TVictoryConditionGeneralDlg::DoDataExchange(CDataExchange* pDX)
         DDX_Check(pDX, IDC_APPLIES_TO_COMPUTER_CHECK, _m_appliesToComputer);
 }
 
+// Remove the checks the condition does not support. Without the normal
+// victory check, the computer check takes its place.
 VA(0x00479131, 0xfa)
 BOOL TVictoryConditionGeneralDlg::OnInitDialog()
 {
@@ -451,6 +461,8 @@ void TVictoryConditionDlg::OnDestroy()
         _m_pGeneralDlg->DestroyWindow();
 }
 
+// Fit the general dialog to the frame, after it in the z order, and remove
+// the frame.
 VA(0x00479382, 0x76)
 BOOL TVictoryConditionDlg::OnInitDialog()
 {
@@ -501,6 +513,8 @@ void TAquireArtifactDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_ARTIFACT_COMBO, _m_artifactCombo);
 }
 
+// List the grail first, then the version's artifacts that are enabled and
+// not special, and select the grail.
 VA(0x004795ba, 0x10a)
 BOOL TAquireArtifactDlg::OnInitDialog()
 {
@@ -588,6 +602,8 @@ void TAccumulateCreatureDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_QUANTITY_SPIN, _m_quantitySpin);
 }
 
+// List the version's creatures that have a level, in the lists' order, and
+// select creature 0; the quantity starts at 1.
 VA(0x00479a1c, 0xef)
 BOOL TAccumulateCreatureDlg::OnInitDialog()
 {
@@ -609,6 +625,7 @@ BOOL TAccumulateCreatureDlg::OnInitDialog()
     return TRUE;
 }
 
+// Take the creature and its quantity, clamped to 1..99999.
 VA(0x00479b0b, 0xba)
 void TAccumulateCreatureDlg::OnOK()
 {
@@ -621,6 +638,7 @@ void TAccumulateCreatureDlg::OnOK()
     _m_quantity = clamp<int>(1, quantity, kMaxCreatureQuantity);
 }
 
+// Clamp the typed quantity when the edit loses the focus.
 VA(0x00479bc5, 0xa8)
 void TAccumulateCreatureDlg::OnKillFocusQuantityEdit()
 {
@@ -672,6 +690,7 @@ void TAccumulateResourceDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_QUANTITY_SPIN, _m_quantitySpin);
 }
 
+// List the resources and select gold; the quantity starts at 1.
 VA(0x00479e14, 0xd5)
 BOOL TAccumulateResourceDlg::OnInitDialog()
 {
@@ -692,6 +711,7 @@ BOOL TAccumulateResourceDlg::OnInitDialog()
     return TRUE;
 }
 
+// Take the resource and its quantity, clamped to 1..9999999.
 VA(0x00479ee9, 0xb4)
 void TAccumulateResourceDlg::OnOK()
 {
@@ -779,6 +799,7 @@ void TUpgradeTownDlg::OnOK()
     _m_townRef = _m_aTownsOnMap[_m_townCombo.GetItemData(_m_townCombo.GetCurSel())];
 }
 
+// Select the condition's town, or "any town" for a condition without one.
 VA(0x0047a356, 0xa1)
 void TBuildHolyGrailStructDlg::setVictoryCondition(const TVCBuildHolyGrailStruct& vc)
 {
@@ -803,6 +824,8 @@ std::auto_ptr<TVictoryCondition> TBuildHolyGrailStructDlg::getVictoryCondition()
     return pVictoryCondition;
 }
 
+// List "any town" first, its item data one past the town list, then the
+// map's towns, and select "any town".
 VA(0x0047a4a2, 0xa4)
 BOOL TBuildHolyGrailStructDlg::OnInitDialog()
 {
@@ -850,6 +873,7 @@ void TDefeatHeroDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_HERO_COMBO, _m_heroCombo);
 }
 
+// List the map's heroes as the loss condition's hero dialog does.
 VA(0x0047a6d9, 0x2f7)
 BOOL TDefeatHeroDlg::OnInitDialog()
 {
@@ -985,6 +1009,9 @@ void TDefeatMonsterDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_MONSTER_COMBO, _m_monsterCombo);
 }
 
+// List the map's monsters as "name at (x, y)": a placed monster by its
+// creature's name for its quantity, a random one as "random monster" or
+// "random monsters".
 VA(0x0047abca, 0x1d5)
 BOOL TDefeatMonsterDlg::OnInitDialog()
 {
@@ -1072,6 +1099,8 @@ void TTransportArtifactDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
 }
 
+// List the artifacts as the acquire artifact dialog does, and the map's
+// towns; both stay empty on a map without towns.
 VA(0x0047b15e, 0x162)
 BOOL TTransportArtifactDlg::OnInitDialog()
 {
@@ -1322,6 +1351,10 @@ void TMapSpecsVictoryCondPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
+// Name the controls, disable the conditions the map has no towns, heroes or
+// monsters for, then stack every child dialog at the frame's top left, after
+// the frame in the z order, and remove the frame. The map's condition, if
+// any, selects its type and fills its dialog.
 VA(0x0047c116, 0x29b)
 BOOL TMapSpecsVictoryCondPage::OnInitDialog()
 {
@@ -1369,6 +1402,8 @@ BOOL TMapSpecsVictoryCondPage::OnInitDialog()
     return TRUE;
 }
 
+// Give the map the chosen dialog's condition. The page is modified when the
+// map gained or lost a condition, or its condition changed.
 VA(0x0047c3b1, 0x10a)
 void TMapSpecsVictoryCondPage::OnOK()
 {

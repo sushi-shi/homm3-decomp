@@ -1,19 +1,18 @@
-// QuestLocationPropsDlg.h - the properties dialog a Seer's Hut and a Quest
-// Guard share (QuestLocationPropsDlg.cpp; GOG only, Loki's port has no
-// counterpart): the quest's description and its edit button, the optional
-// deadline as month, week and day, and the proposal, progress and
-// completion messages on a tab each. A message keeps the default text of
-// the quest until customized; OK stays disabled while a customized
-// message is blank. The derived dialogs own the map the dialog edits and
-// pass it to _setNewMap; seerhut.txt's column of the default messages is
-// theirs too (the Seer's Hut's 1, the Quest Guard's 4).
+// The properties dialog a Seer's Hut and a Quest Guard share: the quest's
+// description and its edit button, the optional deadline as month, week and
+// day, and the proposal, progress and completion messages on a tab each. A
+// message keeps the default text of the quest until customized; OK stays
+// disabled while a customized message is blank. The derived dialogs own the
+// map the dialog edits and pass it to _setNewMap; seerhut.txt's column of
+// the default messages is theirs too (the Seer's Hut's 1, the Quest Guard's
+// 4).
 //
-// Layout from the image: the map at 0x5c, the layer and id at 0x60 and
-// 0x64, the text column at 0x68, the modified flag at 0x6c, the old
-// location at 0x70, the edited map and location at 0x74 and 0x78, the
-// edited quest at 0x7c, the shown message at 0x84, the messages at 0x88,
-// the controls from 0xa0 and the number of blank customized messages at
-// 0x424.
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the map at 0x5c, the layer and id at 0x60 and 0x64, the text column
+// at 0x68, the modified flag at 0x6c, the old location at 0x70, the edited
+// map and location at 0x74 and 0x78, the edited quest at 0x7c, the shown
+// message at 0x84, the messages at 0x88, the controls from 0xa0 and the
+// number of blank customized messages at 0x424.
 #ifndef HOMM3_EDITOR_QUESTLOCATIONPROPSDLG_H
 #define HOMM3_EDITOR_QUESTLOCATIONPROPSDLG_H
 

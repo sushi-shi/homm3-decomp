@@ -1,6 +1,8 @@
-// MapSpecsSheet.cpp - the map specifications sheet (h3maped
-// 0x475a1d..0x4765eb; Loki h3maped object 69). Its OK-holding interface
-// folds with the hero definition sheet's (0x457b9c, 0x457bb8).
+// The map specifications sheet.
+//
+// Evidence: h3maped 0x475a1d..0x4765eb; Loki h3maped object 69. Its
+// OK-holding interface folds with the hero definition sheet's (0x457b9c,
+// 0x457bb8).
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -24,6 +26,9 @@
 #include "Editor/Monster.h"
 #include "Editor/Town.h"
 
+// Copy the map, collect the towns, heroes and monsters of both layers for the
+// condition pages (a town with a visiting hero is listed as a hero too) and
+// add the pages. The sheet has no Apply button.
 VA(0x00475a1d, 0x902)
 TMapSpecsSheet::TMapSpecsSheet(CWnd* pParentWnd, TGameMap* pMap, int specialTileFrequency)
     : CPropertySheet(kMapSpecsSheetCaptionStr, pParentWnd),
@@ -146,7 +151,10 @@ int TMapSpecsSheet::DoModal()
     return result;
 }
 
-// Retail folds both with THeroPrototypePropsSheet's bodies (0x457b9c,
+// A page lets the OK button go or holds it off; OK is enabled while no page
+// holds it.
+//
+// Evidence: Both fold with THeroPrototypePropsSheet's bodies (0x457b9c,
 // 0x457bb8), so they are spelled as those are: the button in a local, which
 // pushes EnableWindow's argument after the GetDlgItem call.
 void TMapSpecsSheet::onEnableOK()

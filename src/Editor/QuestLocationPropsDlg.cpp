@@ -1,8 +1,10 @@
-// QuestLocationPropsDlg.cpp - the properties dialog a Seer's Hut and a
-// Quest Guard share (h3maped 0x49717b..0x499bda; GOG only). The quest's
+// The properties dialog a Seer's Hut and a Quest Guard share. The quest's
 // description and its default messages are visitors of the quest: the
 // description names the target and its location, the messages fill
-// seerhut.txt's texts of the quest's kind.
+// seerhut.txt's texts of the quest's kind. The deadline and customized
+// messages need an Armageddon's Blade map.
+//
+// Evidence: h3maped 0x49717b..0x499bda; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -41,6 +43,15 @@
 // seerhut.txt's texts: two heading rows, then five rows per quest kind,
 // the proposal, progress and completion messages first; one column per
 // quest location kind.
+//
+//     row      texts
+//     0..1     headings
+//     2..6     experience level: proposal, progress, completion, ...
+//     7..11    primary skill level
+//     ...      five rows for each kind below, in order
+//     42..46   belong to a specific player
+//
+//     row = kFirstQuestTextRow + kind * kNumQuestTextRows + message
 enum TQuestTexts {
     kExperienceLevelQuestTexts,
     kPrimarySkillLevelQuestTexts,
@@ -125,6 +136,8 @@ void TGetQuestDescFunc::visit(const TQuestAchieveExperienceLevel& quest)
     _m_desc.Format(kQuestExperienceLevelFmtStr, quest.getLevel());
 }
 
+// A single skill reads as one sentence; several are listed on their own
+// indented lines under "the following". The other lists do the same.
 VA(0x00497433, 0xfc)
 void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
@@ -154,6 +167,8 @@ void TGetQuestDescFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
     }
 }
 
+// Name the hero (a town stands for its visiting hero) as "name at (x, y)",
+// the location being its entrance.
 VA(0x0049752f, 0x1e8)
 void TGetQuestDescFunc::visit(const TQuestDefeatHero& quest)
 {
@@ -283,6 +298,7 @@ void TGetQuestDescFunc::visit(const TQuestBelongToASpecificPlayer& quest)
 
 namespace {
 
+// A text of seerhut.txt, loaded on first use and kept.
 VA(0x00497bde, 0xbb)
 const char* getQuestText(TQuestTexts texts, unsigned int message, int column)
 {
@@ -319,6 +335,8 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestAchieveExperienceLevel& ques
     _m_text.Format(getQuestText(kExperienceLevelQuestTexts, _m_message, _m_column), quest.getLevel());
 }
 
+// The required skills as "a 1, b 2 and c 3"; the artifact, creature and
+// resource lists are joined the same way.
 VA(0x00497d62, 0x110)
 void TGetDefaultQuestMessageFunc::visit(const TQuestAchievePrimarySkillLevel& quest)
 {
@@ -364,6 +382,8 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestDefeatHero& quest)
     _m_text.Format(getQuestText(kDefeatHeroQuestTexts, _m_message, _m_column), (LPCTSTR)heroName);
 }
 
+// The monster's creature (or random monster kind) and the part of the world
+// it stands in, with "underground" on the second level.
 VA(0x00497f62, 0x16e)
 void TGetDefaultQuestMessageFunc::visit(const TQuestDefeatMonster& quest)
 {
@@ -517,6 +537,11 @@ void TQuestLocationPropsDlg::_setNewMap(TGameMap* pNewMap)
     _m_pNewLocation = dynamic_cast<TQuestLocation*>(pNewMap->getPLayer(_m_bSecondLayer)->getPObject(_m_objID));
 }
 
+// Removing the quest clears and disables the deadline and the messages.
+// Changing it refreshes the messages that are not customized. Adding one
+// fills the default messages and enables the deadline, the tabs and the
+// customize check (the deadline and customizing on Armageddon's Blade maps
+// only).
 VA(0x00498867, 0x237)
 void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
 {
@@ -563,6 +588,7 @@ void TQuestLocationPropsDlg::_onQuestChanged(const TQuest* pNewQuest)
     }
 }
 
+// Count the customized messages left blank; OK is disabled while any is.
 VA(0x00498a9e, 0x24)
 void TQuestLocationPropsDlg::_addBlankMessage()
 {
@@ -614,6 +640,13 @@ void TQuestLocationPropsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDOK, _m_okButton);
 }
 
+// Name the controls and copy the quest. A message the location stores is
+// customized; an empty one shows the quest's default. The deadline, a day
+// count from 0, shows as month, week and day, each from 1:
+//
+//     deadline = (month - 1) * 28 + (week - 1) * 7 + (day - 1)
+//
+// The message tabs carry their message number as item data.
 VA(0x00498ceb, 0x57c)
 BOOL TQuestLocationPropsDlg::OnInitDialog()
 {
@@ -712,6 +745,10 @@ BOOL TQuestLocationPropsDlg::OnInitDialog()
 
 VA_COMPGEN(0x00499267, 0x8, IMPLICIT_DTOR, TGetQuestDescFunc)
 
+// Store the quest, its deadline (clamped) and the customized messages (an
+// empty message means the default), or clear the quest. The dialog is
+// modified when the quest, the deadline or a message differs from the
+// location's.
 VA(0x0049926f, 0x2eb)
 void TQuestLocationPropsDlg::OnOK()
 {
@@ -759,6 +796,8 @@ void TQuestLocationPropsDlg::OnOK()
     }
 }
 
+// Edit the quest in its own dialog; a different quest updates the deadline,
+// the messages and the description.
 VA(0x0049956c, 0x117)
 void TQuestLocationPropsDlg::OnEditQuestButton()
 {
@@ -775,6 +814,8 @@ void TQuestLocationPropsDlg::OnEditQuestButton()
     }
 }
 
+// A new deadline starts at month 1, week 1, day 1; removing it empties the
+// edits.
 VA(0x00499683, 0x15c)
 void TQuestLocationPropsDlg::OnDeadlineCheck()
 {
@@ -868,6 +909,8 @@ void TQuestLocationPropsDlg::OnSelChangeMessageTab(NMHDR* pNMHDR, LRESULT* pResu
     *pResult = 0;
 }
 
+// Customizing lets the message be edited; clearing the check returns it to
+// the quest's default text.
 VA(0x00499a7a, 0xb5)
 void TQuestLocationPropsDlg::OnCustomizeMessageCheck()
 {
@@ -888,6 +931,7 @@ void TQuestLocationPropsDlg::OnCustomizeMessageCheck()
     }
 }
 
+// Keep the shown message's text and whether it is blank.
 VA(0x00499b2f, 0x4f)
 void TQuestLocationPropsDlg::OnChangeMessageEdit()
 {

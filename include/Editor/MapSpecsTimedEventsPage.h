@@ -1,9 +1,10 @@
-// MapSpecsTimedEventsPage.h - the timed events page of the map
-// specifications sheet (MapSpecsTimedEventsPage.cpp; Loki h3maped object
-// 75). The list shows the events by first day, then by index; each item
-// keeps its event's index. Layout from the image: the move, remove, edit
-// and add buttons and the list from 0x8c, the map before and during the
-// sheet at 0x230 and 0x234, the modified flag and the events at 0x23c.
+// The timed events page of the map specifications sheet. The list shows the
+// events by first day, then by index; each item keeps its event's index.
+//
+// Evidence: Loki h3maped object 75. The layout from the image: the move,
+// remove, edit and add buttons and the list from 0x8c, the map before and
+// during the sheet at 0x230 and 0x234, the modified flag and the events at
+// 0x23c.
 #ifndef HOMM3_EDITOR_MAPSPECSTIMEDEVENTSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSTIMEDEVENTSPAGE_H
 
@@ -39,7 +40,7 @@ protected:
     afx_msg void OnEditEventButton();
     afx_msg void OnRemoveEventButton();
     afx_msg void OnRemoveAllEventButton();
-    // Loki's handler names (0x081ddcac, 0x081ddf30, 0x081ddf8c).
+    // Evidence: Loki's handler names (0x081ddcac, 0x081ddf30, 0x081ddf8c).
     afx_msg void OnSelChangeEventsListbox();
     afx_msg void OnSelCancelEventsListbox();
     afx_msg void OnDblClkEventsListbox();

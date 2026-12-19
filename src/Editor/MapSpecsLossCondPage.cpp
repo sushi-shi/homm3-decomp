@@ -1,10 +1,12 @@
-// MapSpecsLossCondPage.cpp - the special loss condition page of the map
-// specifications sheet (h3maped 0x471b84..0x472d8b; Loki h3maped object
-// 71). The page creates a child dialog per condition type in its frame and
-// shows the chosen type's: none, losing a town or a hero (each listed as
-// "name at (x, y)") or a time limit. Its type radios, data exchange and type
-// switch fold with the victory condition page's (0x47c4bb, 0x47be7c,
-// 0x47bc8b), as do the town and hero dialogs' selection and OK.
+// The special loss condition page of the map specifications sheet. The page
+// creates a child dialog per condition type in its frame and shows the
+// chosen type's: none, losing a town or a hero (each listed as "name at
+// (x, y)") or a time limit.
+//
+// Evidence: h3maped 0x471b84..0x472d8b; Loki h3maped object 71. The type
+// radios, data exchange and type switch fold with the victory condition
+// page's (0x47c4bb, 0x47be7c, 0x47bc8b), as do the town and hero dialogs'
+// selection and OK, so those definitions carry no claim here.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -122,6 +124,9 @@ void TLoseTownDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_TOWN_COMBO, _m_townCombo);
 }
 
+// List the map's towns as "town type at (x, y)", the location being the
+// town's entrance (its first trigger cell); each item's data is its index in
+// the town list.
 VA(0x00471c3e, 0x190)
 BOOL TLoseTownDlg::OnInitDialog()
 {
@@ -142,6 +147,7 @@ BOOL TLoseTownDlg::OnInitDialog()
     return TRUE;
 }
 
+// Select the condition's town in the combo.
 VA(0x00471dce, 0x54)
 void TLoseTownDlg::setLossCondition(const TLCLoseTown& lc)
 {
@@ -166,6 +172,10 @@ void TLoseHeroDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_HERO_COMBO, _m_heroCombo);
 }
 
+// List the map's heroes, a town standing for its visiting hero, as "name at
+// (x, y)". An identified hero shows its name (custom or the prototype's) and
+// class; a placeholder its chosen hero and class, or the placeholder's name;
+// a random hero its custom name beside "random hero", or that name alone.
 VA(0x00471edc, 0x2f7)
 BOOL TLoseHeroDlg::OnInitDialog()
 {
@@ -281,7 +291,10 @@ BOOL TTimeExpiresDlg::OnInitDialog()
 
 namespace {
 
-VA(0x0047238b, 0xf5)  // after its first user
+// The name of a time limit entry.
+//
+// Evidence: emitted after its first user.
+VA(0x0047238b, 0xf5)
 inline const char* getTimeLimitEntryName(unsigned int i)
 {
     const char* const akName[kNumTimeLimitEntries] = {
@@ -418,6 +431,10 @@ void TMapSpecsLossCondPage::OnLossConditionRadio()
     _m_apDialog[_m_lossConditionType]->ShowWindow(SW_SHOW);
 }
 
+// Name the controls, disable the town and hero radios on a map without towns
+// or heroes, then stack every child dialog at the frame's top left, after the
+// frame in the z order, and remove the frame. The map's condition, if any,
+// selects its type and fills its dialog.
 VA(0x00472b13, 0x16e)
 BOOL TMapSpecsLossCondPage::OnInitDialog()
 {
@@ -450,6 +467,8 @@ BOOL TMapSpecsLossCondPage::OnInitDialog()
     return TRUE;
 }
 
+// Give the map the chosen dialog's condition. The page is modified when the
+// map gained or lost a condition, or its condition changed.
 VA(0x00472c81, 0x10a)
 void TMapSpecsLossCondPage::OnOK()
 {

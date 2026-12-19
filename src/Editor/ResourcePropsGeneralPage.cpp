@@ -1,6 +1,8 @@
-// ResourcePropsGeneralPage.cpp - the general page of the resource property
-// sheet (h3maped 0x4b266a..0x4b2ec0; GOG only). A quantity of 0 is random:
-// the edit shows nothing and is disabled; entering 0 selects random.
+// The general page of the resource property sheet. A quantity of 0 is
+// random: the edit shows nothing and is disabled; entering 0 selects random.
+// It works as the monster's general page does.
+//
+// Evidence: h3maped 0x4b266a..0x4b2ec0; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -54,6 +56,8 @@ BEGIN_MESSAGE_MAP(TResourcePropsGeneralPage, CPropertyPage)
     ON_EN_KILLFOCUS(IDC_QUANTITY_EDIT, OnKillFocusQuantityEdit)
 END_MESSAGE_MAP()
 
+// Load the resource into the controls; the message edit shows Windows line
+// breaks, and on a Restoration of Erathia map is limited in length.
 VA(0x004b2a1f, 0x22b)
 BOOL TResourcePropsGeneralPage::OnInitDialog()
 {
@@ -87,6 +91,7 @@ BOOL TResourcePropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
+// Take the quantity (0 for random, at most the maximum) and the message.
 VA(0x004b2c4a, 0x125)
 void TResourcePropsGeneralPage::OnOK()
 {
@@ -105,6 +110,8 @@ void TResourcePropsGeneralPage::OnOK()
                    || std::string(_m_message) != _m_pResource->getMessage();
 }
 
+// A typed 0 switches to a random quantity; a quantity over the maximum is
+// lowered to it.
 VA(0x004b2d6f, 0xbd)
 void TResourcePropsGeneralPage::OnKillFocusQuantityEdit()
 {
@@ -137,6 +144,7 @@ void TResourcePropsGeneralPage::OnRandomQtyRadio()
     }
 }
 
+// A custom quantity starts at 1.
 VA(0x004b2e76, 0x4a)
 void TResourcePropsGeneralPage::OnCustomQtyRadio()
 {

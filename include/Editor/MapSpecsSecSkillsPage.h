@@ -1,8 +1,9 @@
-// MapSpecsSecSkillsPage.h - the secondary skills page of the map
-// specifications sheet (MapSpecsSecSkillsPage.cpp; GOG only): a check
-// list of the skills the map allows; at least four stay allowed. Layout
-// from the image: the map before and during the sheet at 0x8c, the
-// modified flag, the disabled skills at 0x98 and the list at 0x9c.
+// The secondary skills page of the map specifications sheet: a check list of
+// the skills the map allows; at least four stay allowed.
+//
+// Evidence: GOG only. The layout from the image: the map before and during
+// the sheet at 0x8c, the modified flag, the disabled skills at 0x98 and the
+// list at 0x9c.
 #ifndef HOMM3_EDITOR_MAPSPECSSECSKILLSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSSECSKILLSPAGE_H
 

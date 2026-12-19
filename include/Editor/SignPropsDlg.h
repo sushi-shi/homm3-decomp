@@ -1,7 +1,8 @@
-// SignPropsDlg.h - the sign properties dialog (SignPropsDlg.cpp; Loki
-// h3maped object 89): it edits the sign's message. Layout from the image:
-// the message edit at 0x5c, the DDX text at 0x98, the sign (_m_pSign, from
-// Loki's constructor assert) at 0x9c and the modified flag at 0xa0.
+// The sign properties dialog: it edits the sign's message.
+//
+// Evidence: Loki h3maped object 89. The layout from the image: the message
+// edit at 0x5c, the DDX text at 0x98, the sign (_m_pSign, from Loki's
+// constructor assert) at 0x9c and the modified flag at 0xa0.
 #ifndef HOMM3_EDITOR_SIGNPROPSDLG_H
 #define HOMM3_EDITOR_SIGNPROPSDLG_H
 

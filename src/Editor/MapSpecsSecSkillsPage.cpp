@@ -1,8 +1,9 @@
-// MapSpecsSecSkillsPage.cpp - the secondary skills page of the map
-// specifications sheet (h3maped 0x475213..0x475849; GOG only). Before
-// Shadow of Death every skill is allowed and the list is read-only.
-// Clearing a skill that would leave fewer than four allowed allows the
-// next cleared one in the list.
+// The secondary skills page of the map specifications sheet. Before Shadow
+// of Death every skill is allowed and the list is read-only. Clearing a skill
+// that would leave fewer than four allowed allows the next cleared one in
+// the list.
+//
+// Evidence: h3maped 0x475213..0x475849; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -42,6 +43,8 @@ BEGIN_MESSAGE_MAP(TMapSpecsSecSkillsPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_AVAILABLE_SEC_SKILLS_LIST, OnCheckChangeSecSkillsList)
 END_MESSAGE_MAP()
 
+// List every skill in two columns, its item data the skill, and check the
+// allowed ones.
 VA(0x004755a5, 0x137)
 BOOL TMapSpecsSecSkillsPage::OnInitDialog()
 {
@@ -80,6 +83,9 @@ void TMapSpecsSecSkillsPage::OnOK()
     _m_bModified = _m_bModified || _m_newMap.getDisabledSkills() != _m_oldMap.getDisabledSkills();
 }
 
+// Follow the changed check. When too few skills would stay allowed, the
+// search goes on from the cleared item, wrapping to the top, and checks the
+// first cleared item it finds.
 VA(0x00475730, 0x10c)
 void TMapSpecsSecSkillsPage::OnCheckChangeSecSkillsList()
 {

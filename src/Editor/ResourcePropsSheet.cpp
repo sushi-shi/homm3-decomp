@@ -1,5 +1,6 @@
-// ResourcePropsSheet.cpp - the resource property sheet (h3maped
-// 0x4b2ec0..0x4b33d4; GOG only, TArtifactPropsSheet's twin).
+// The resource property sheet, the artifact property sheet's twin.
+//
+// Evidence: h3maped 0x4b2ec0..0x4b33d4; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -49,6 +50,7 @@ VA(0x004b32e6, 0x6)
 BEGIN_MESSAGE_MAP(TResourcePropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
+// Copy each page that OK changed into the resource.
 VA(0x004b32ec, 0xaf)
 int TResourcePropsSheet::DoModal()
 {

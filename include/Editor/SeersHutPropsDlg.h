@@ -1,13 +1,13 @@
-// SeersHutPropsDlg.h - the Seer's Hut's properties dialog
-// (SeersHutPropsDlg.cpp; GOG only, Loki's port has no counterpart): the
-// quest location dialog over a copy of the map with the hut's reward, its
-// description and the reward editor's button; the reward needs a quest.
-// DoModal assigns the copy back when OK changed the quest location or the
-// reward. The hut's default messages are seerhut.txt's second column.
+// The Seer's Hut's properties dialog: the quest location dialog over a copy
+// of the map with the hut's reward, its description and the reward editor's
+// button; the reward needs a quest. DoModal assigns the copy back when OK
+// changed the quest location or the reward. The hut's default messages are
+// seerhut.txt's second column.
 //
-// Layout from the image: the map, layer and id at 0x428, the old hut at
-// 0x434, the map's copy at 0x438, its hut at 0x440, the edited reward at
-// 0x444, the modified flag at 0x44c and the controls from 0x450.
+// Evidence: GOG only, Loki's port has no counterpart. The layout from the
+// image: the map, layer and id at 0x428, the old hut at 0x434, the map's
+// copy at 0x438, its hut at 0x440, the edited reward at 0x444, the modified
+// flag at 0x44c and the controls from 0x450.
 #ifndef HOMM3_EDITOR_SEERSHUTPROPSDLG_H
 #define HOMM3_EDITOR_SEERSHUTPROPSDLG_H
 

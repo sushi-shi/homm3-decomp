@@ -1,8 +1,9 @@
-// SignPropsDlg.cpp - the sign properties dialog (h3maped
-// 0x4b8b94..0x4b909d; Loki h3maped object 89). DoModal stores the edited
-// message in the sign on OK; the edit control shows it with Windows line
-// breaks. The implicit destructor has no body here: /OPT:ICF folded it
-// onto an identical one at 0x481a8d.
+// The sign properties dialog. DoModal stores the edited message in the sign
+// on OK; the edit control shows it with Windows line breaks.
+//
+// Evidence: h3maped 0x4b8b94..0x4b909d; Loki h3maped object 89. The implicit
+// destructor has no body here: /OPT:ICF folded it onto an identical one at
+// 0x481a8d.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

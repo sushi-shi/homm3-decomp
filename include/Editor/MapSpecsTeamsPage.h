@@ -1,11 +1,24 @@
-// MapSpecsTeamsPage.h - the teams page of the map specifications sheet
-// (MapSpecsTeamsPage.cpp; Loki h3maped object 74): whether the map has
-// teams, how many, and a row of team radios per player. The focused row's
-// player label draws a focus rectangle. Layout from the image: the team
-// number static, the two group boxes and the enable check from 0x8c, the
-// DDX team of each player at 0x17c and the number of teams (less two) at
-// 0x19c, the eight player rows at 0x1a0 (0x1e4 bytes each), the number of
-// teams radios at 0x10c0, then the map before and during the sheet and the
+// The teams page of the map specifications sheet: whether the map has teams,
+// how many, and a row of team radios per player. The focused row's player
+// label draws a focus rectangle.
+//
+//     [x] enable teams
+//     +- number of teams -------------+
+//     | (o)2 ( )3 ( )4 ( )5 ( )6 ( )7 |
+//     +-------------------------------+
+//     +- team assignments ---------------------------+
+//     | team number      1   2   3   4   5   6   7   |
+//     | player 1 label  (o) ( ) ( ) ( ) ( ) ( ) ( )  |
+//     | player 2 label  ( ) (o) ( ) ( ) ( ) ( ) ( )  |
+//     | ...                                          |
+//     | player 8 label  ( ) ( ) ( ) ( ) ( ) ( ) ( )  |
+//     +----------------------------------------------+
+//
+// Evidence: Loki h3maped object 74. The layout from the image: the team
+// number static, the two group boxes and the enable check from 0x8c, the DDX
+// team of each player at 0x17c and the number of teams (less two) at 0x19c,
+// the eight player rows at 0x1a0 (0x1e4 bytes each), the number of teams
+// radios at 0x10c0, then the map before and during the sheet and the
 // modified flag.
 #ifndef HOMM3_EDITOR_MAPSPECSTEAMSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSTEAMSPAGE_H
@@ -13,8 +26,9 @@
 #include "Editor/GameMap.h"
 #include "Editor/resource.h"
 
-// A static that draws a focus rectangle around itself while shown so
-// (RTTI TFocusRectStatic, 0x40 bytes).
+// A static that draws a focus rectangle around itself while shown so.
+//
+// Evidence: RTTI TFocusRectStatic, 0x40 bytes.
 class TFocusRectStatic : public CStatic {
 public:
     TFocusRectStatic() : _m_bShowFocusRect(false) {}
@@ -49,6 +63,8 @@ public:
     CButton _m_teamAssignmentsGroup;
     CButton _m_numTeamsGroup;
     CButton _m_enableTeamsCheck;
+    // The radio data: each player's team, and the number of teams less two
+    // (the first number radio is two teams); -1 checks no radio.
     int _m_player1Team;
     int _m_player2Team;
     int _m_player3Team;

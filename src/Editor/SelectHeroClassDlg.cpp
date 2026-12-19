@@ -1,6 +1,8 @@
-// SelectHeroClassDlg.cpp - the hero class picker (h3maped 0x4b821b..0x4b854e;
-// Loki h3maped object 90). Before Armageddon's Blade the Conflux classes
-// are not offered; OK needs a selection.
+// The hero class picker. Before Armageddon's Blade the Conflux classes are
+// not offered; OK needs a selection. The chosen class starts as the random
+// class.
+//
+// Evidence: h3maped 0x4b821b..0x4b854e; Loki h3maped object 90.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

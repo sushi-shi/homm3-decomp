@@ -1,10 +1,11 @@
-// TownPropsSheet.h - the town property sheet (TownPropsSheet.cpp; Loki
-// h3maped object 90): the general, garrison, buildings, spells and timed
-// events pages edit the town in a copy of the map, which OK stores back
-// when a page changed it. The general page holds OK off while the custom
-// name is blank. Layout from the image: the property sheet, the general
-// page's sheet interface at 0x88, the map, its copy and the five pages
-// (0xc0 bytes).
+// The town property sheet: the general, garrison, buildings, spells and
+// timed events pages edit the town in a copy of the map, which OK stores
+// back when a page changed it. The general page holds OK off while the
+// custom name is blank.
+//
+// Evidence: Loki h3maped object 90. The layout from the image: the property
+// sheet, the general page's sheet interface at 0x88, the map, its copy and
+// the five pages (0xc0 bytes).
 #ifndef HOMM3_EDITOR_TOWNPROPSSHEET_H
 #define HOMM3_EDITOR_TOWNPROPSSHEET_H
 
@@ -19,7 +20,9 @@ class TTownPropsBuildingsPage;
 class TTownPropsSpellsPage;
 class TTownPropsTimedEventsPage;
 
-// RTTI: the interface base is private (attributes 9).
+// The sheet answers the general page through a private interface base.
+//
+// Evidence: RTTI attributes 9.
 class TTownPropsSheet : public CPropertySheet, private TTownPropsGeneralPageParentSheet {
 public:
     TTownPropsSheet(CWnd* pParentWnd, TGameMap* pMap, bool bSecondLayer, unsigned int objID);

@@ -1,8 +1,9 @@
-// NewMapDlg.cpp - the new map dialog (h3maped 0x48a5ac..0x48b8ef; GOG
-// only). The generate check grows the window to show the random map
-// settings below it; the player and team combo boxes offer only the
-// counts that still fit beside the human players chosen. OK resolves
-// every random setting before it hands them to the map document.
+// The new map dialog. The generate check grows the window to show the random
+// map settings below it; the player and team combo boxes offer only the
+// counts that still fit beside the human players chosen. OK resolves every
+// random setting before it hands them to the map document.
+//
+// Evidence: h3maped 0x48a5ac..0x48b8ef; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -18,7 +19,20 @@
 #include "Editor/Player.h"
 
 // The dialog's size in dialog units without and with the random map
-// settings.
+// settings. The collapsed size ends just below the generate check.
+//
+//     +------------------------------+-------------------------+
+//     | version         [ OK     ]   |                         |
+//     | map size        [ Cancel ]   |                         |
+//     |                 [ Help   ]   |                         |
+//     | [ ] two-level map            |                         |
+//     | [ ] generate random map      |                         |
+//     +------------------------------+ collapsed, 226 x 134    |
+//     | players  human or computer [v]  computer only [v]      |
+//     | teams    human or computer [v]  computer only [v]      |
+//     | water    (o) random ( ) none ( ) normal ( ) islands    |
+//     | monsters (o) random ( ) weak ( ) normal ( ) strong     |
+//     +--------------------------------- expanded, 311 x 272 --+
 VA_COMPGEN(0x0048a780, 0x15, STATIC_CTOR, kCollapsedDialogSize)
 DATA(0x005a1fb0) static const CSize kCollapsedDialogSize(226, 134);
 VA_COMPGEN(0x0048a795, 0x15, STATIC_CTOR, kExpandedDialogSize)
@@ -78,6 +92,12 @@ void TNewMapDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_MONSTER_RANDOM_RADIO, _m_monsterStrength);
 }
 
+// Take the version, size and levels. For a random map, resolve each random
+// choice: 1..8 human players, 1..that many human teams, 0..the free slots of
+// computer players and 1..that many computer teams; no teams, or more teams
+// than players, means a team per player. The water radios after random are
+// the water kinds in order; the monster strength radios after random give
+// -1, 0 and 1, and random picks one of them.
 VA(0x0048aa8e, 0x235)
 void TNewMapDlg::OnOK()
 {
@@ -152,8 +172,16 @@ int TNewMapDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Separate population-loop counters with a shared insertion index reproduce
-// retail's local homes. These random-map controls are absent from the Linux editor.
+// Measure the collapsed window and the expanded one, name the controls and
+// load the map parameters. Without Armageddon's Blade installed, its version
+// radio is disabled and the generate check hidden. Each count combo starts
+// with "random" (item data -1): human players 1..8, computer players 0..7,
+// and the team combos "none" (0, selected) and 1..7 for humans, 1..6 for
+// computers.
+//
+// Evidence: Separate population-loop counters with a shared insertion index
+// give the local homes. These random-map controls are absent from the Linux
+// editor.
 VA(0x0048acee, 0x684)
 BOOL TNewMapDlg::OnInitDialog()
 {
@@ -242,6 +270,8 @@ BOOL TNewMapDlg::OnInitDialog()
     return TRUE;
 }
 
+// Show or hide every control after the generate check up to the OK button
+// in the z order, and resize the window, keeping its top left.
 VA(0x0048b372, 0xe0)
 void TNewMapDlg::OnGenerateRandomMapCheck()
 {
@@ -261,6 +291,10 @@ void TNewMapDlg::OnGenerateRandomMapCheck()
     MoveWindow(&rect);
 }
 
+// Trim or extend the other combos to the counts that fit: fewer human teams
+// than human players, computer players up to the free slots, and fewer
+// computer teams than computer players. A random count allows the most.
+// A combo whose selection was trimmed selects its last item.
 VA(0x0048b452, 0x345)
 void TNewMapDlg::OnSelchangeHumanPlayersCombo()
 {
@@ -321,6 +355,8 @@ void TNewMapDlg::OnSelchangeHumanPlayersCombo()
     }
 }
 
+// Trim or extend the computer teams combo to fewer teams than computer
+// players.
 VA(0x0048b797, 0x158)
 void TNewMapDlg::OnSelchangeComputerPlayersCombo()
 {

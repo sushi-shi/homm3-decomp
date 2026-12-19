@@ -1,9 +1,9 @@
-// MapSpecsSpellsPage.h - the spells page of the map specifications sheet
-// (MapSpecsSpellsPage.cpp; GOG only): a check list of the spells the map
-// allows. Every spell level keeps at least one allowed spell. Layout from
-// the image: the map before and during the sheet at 0x8c, the modified
-// flag, the disabled spells at 0x98, the allowed count of each level at
-// 0xa4 and the list at 0xb8.
+// The spells page of the map specifications sheet: a check list of the
+// spells the map allows. Every spell level keeps at least one allowed spell.
+//
+// Evidence: GOG only. The layout from the image: the map before and during
+// the sheet at 0x8c, the modified flag, the disabled spells at 0x98, the
+// allowed count of each level at 0xa4 and the list at 0xb8.
 #ifndef HOMM3_EDITOR_MAPSPECSSPELLSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSSPELLSPAGE_H
 

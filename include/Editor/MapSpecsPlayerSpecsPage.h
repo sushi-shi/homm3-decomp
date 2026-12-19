@@ -1,16 +1,16 @@
-// MapSpecsPlayerSpecsPage.h - the player page of the map specifications
-// sheet (MapSpecsPlayerSpecsPage.cpp; Loki h3maped object 72): per present
-// player, who may play it, the computer's behaviour, the main town and
-// whether a hero is generated there, and (Shadow of Death maps) the town
-// types the player may start with. Customized town types need at least one
-// type, so the page has the sheet disable its OK button while none is
-// checked. Layout from the image: the controls from 0x8c, the sheet, the
-// map before and during the sheet, the modified flag, the edited players at
-// 0x2f4, the current player, the number of human-playable players, the
-// current player's towns, which players may generate a hero, then the town
-// types (customized, the map's default and the shown ones), the number of
-// checked types and the nine type checks at 0x3f0 (0x60c bytes, the
-// sheet's new).
+// The player page of the map specifications sheet: per present player, who
+// may play it, the computer's behaviour, the main town and whether a hero is
+// generated there, and (Shadow of Death maps) the town types the player may
+// start with. Customized town types need at least one type, so the page has
+// the sheet disable its OK button while none is checked.
+//
+// Evidence: Loki h3maped object 72. The layout from the image: the controls
+// from 0x8c, the sheet, the map before and during the sheet, the modified
+// flag, the edited players at 0x2f4, the current player, the number of
+// human-playable players, the current player's towns, which players may
+// generate a hero, then the town types (customized, the map's default and
+// the shown ones), the number of checked types and the nine type checks at
+// 0x3f0 (0x60c bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_MAPSPECSPLAYERSPECSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSPLAYERSPECSPAGE_H
 
@@ -82,7 +82,9 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
-    // Loki spelling: _setPlayerInfo asserts
+    // The players as edited on the page, written to the map on OK.
+    //
+    // Evidence: Loki spelling; _setPlayerInfo asserts
     // "_m_intPlayers[_m_curPlayer].getBPresent()".
     TArray<TPlayerInfo, kNumPlayers> _m_intPlayers;
     TPlayer _m_curPlayer;

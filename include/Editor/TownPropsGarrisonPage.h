@@ -1,11 +1,12 @@
-// TownPropsGarrisonPage.h - the garrison page of the town property sheet
-// (TownPropsGarrisonPage.cpp; Loki h3maped object 92): a customize check
-// over a TArmyDlg child and the garrison's formation. The page edits the
-// town in the sheet's copy of the map and compares it with the original.
-// Layout from the image: the check at 0x8c, the formation radio index at
-// 0xc8, then the maps, the town's reference, the original town, the
-// modified and custom flags, the army dialog and the grouped flag (0xec
-// bytes, the sheet's new).
+// The garrison page of the town property sheet: a customize check over a
+// TArmyDlg child and the garrison's formation (radio 0 spread, 1 grouped).
+// The page edits the town in the sheet's copy of the map and compares it
+// with the original.
+//
+// Evidence: Loki h3maped object 92. The layout from the image: the check at
+// 0x8c, the formation radio index at 0xc8, then the maps, the town's
+// reference, the original town, the modified and custom flags, the army
+// dialog and the grouped flag (0xec bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_TOWNPROPSGARRISONPAGE_H
 #define HOMM3_EDITOR_TOWNPROPSGARRISONPAGE_H
 

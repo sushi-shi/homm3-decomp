@@ -1,7 +1,8 @@
-// MonsterPropsSheet.h - the monster property sheet (MonsterPropsSheet.cpp;
-// GOG only): the general and treasure pages over the monster itself,
-// which DoModal updates from the pages that changed. Layout from the
-// image: the monster at 0x88 and the two pages' auto_ptrs (0xa0 bytes).
+// The monster property sheet: the general and treasure pages over the
+// monster itself, which DoModal updates from the pages that changed.
+//
+// Evidence: GOG only. The layout from the image: the monster at 0x88 and the
+// two pages' auto_ptrs (0xa0 bytes).
 #ifndef HOMM3_EDITOR_MONSTERPROPSSHEET_H
 #define HOMM3_EDITOR_MONSTERPROPSSHEET_H
 

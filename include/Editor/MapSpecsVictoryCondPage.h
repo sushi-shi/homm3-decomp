@@ -1,12 +1,13 @@
-// MapSpecsVictoryCondPage.h - the special victory condition page of the
-// map specifications sheet (MapSpecsVictoryCondPage.cpp; Loki names the
-// page in its sheet but ships no source). As on the loss condition page, a
-// radio per condition type shows that type's child dialog in the page's
-// frame and the page visits the map's condition to select it.
-// Layout from the image: the property page, the visitor at 0x8c, the
-// chosen type, the map before and during the sheet, whether the map has
-// towns, heroes and monsters, the modified flag, the child dialogs and a
-// pointer to each (0xd4 bytes).
+// The special victory condition page of the map specifications sheet. As on
+// the loss condition page, a radio per condition type shows that type's
+// child dialog in the page's frame and the page visits the map's condition
+// to select it.
+//
+// Evidence: Loki names the page in its sheet but ships no source. The layout
+// from the image: the property page, the visitor at 0x8c, the chosen type,
+// the map before and during the sheet, whether the map has towns, heroes and
+// monsters, the modified flag, the child dialogs and a pointer to each (0xd4
+// bytes).
 #ifndef HOMM3_EDITOR_MAPSPECSVICTORYCONDPAGE_H
 #define HOMM3_EDITOR_MAPSPECSVICTORYCONDPAGE_H
 
@@ -18,8 +19,9 @@
 #include "Editor/VictoryCondition.h"
 #include "Editor/resource.h"
 
-// A child dialog of the page (RTTI TVictoryConditionDlg; the file
-// defines it).
+// A child dialog of the page, defined in the page's source.
+//
+// Evidence: RTTI TVictoryConditionDlg.
 class TVictoryConditionDlg;
 
 class TMapSpecsVictoryCondPage : public CPropertyPage, private TVictoryCondition::TVisitor {
@@ -45,7 +47,8 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    // The dialogs in the radios' order: none, then the condition kinds.
+    // The dialogs in the radios' order: none, then the condition kinds, so a
+    // condition kind's radio and dialog are its number plus one.
     enum {
         _s_kNumVictoryConditionTypes = kNumVictoryConditionTypes + 1
     };

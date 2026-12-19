@@ -1,8 +1,9 @@
-// TownPropsBuildingsPage.cpp - the buildings page of the town property
-// sheet (h3maped 0x4c38e3..0x4c49a7; Loki h3maped object 91). Building an
-// item builds what it hangs under and demolishing one demolishes what
-// hangs under it; disabling one grays its subtree. Built buildings are
-// bold.
+// The buildings page of the town property sheet. Each building hangs in the
+// tree under the building it needs. Building an item builds what it hangs
+// under and demolishing one demolishes what hangs under it; disabling one
+// grays its subtree. Built buildings are bold.
+//
+// Evidence: h3maped 0x4c38e3..0x4c49a7; Loki h3maped object 91.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -15,6 +16,13 @@
 #include "Editor/TownPropsBuildingsPage.h"
 
 // The state flags in the high word of a tree item's data.
+//
+//      31            16 15             0
+//     +----------------+----------------+
+//     |  state flags   |    building    |
+//     +----------------+----------------+
+//
+// A grayed item hangs under a disabled one; a disabled item is grayed too.
 enum {
     kBuiltFlag = 1,
     kDisabledFlag = 2,
@@ -23,6 +31,8 @@ enum {
 
 namespace {
 
+// Demolish every built building that needs baseBuilding, and what needs
+// those, in the building states.
 VA(0x004c38e3, 0x3d)
 void demolishDependentBuildings(const TTown::TBuildingTraits (&akBuildingTraits)[kNumBuildings],
                                 TBuilding baseBuilding,
@@ -61,6 +71,9 @@ TTownPropsBuildingsPage::~TTownPropsBuildingsPage()
 {
 }
 
+// Add the town type's allowed buildings that need parentBuilding under
+// hParent, each with its own subtree; an item's data is its building with
+// no flags.
 VA(0x004c3b5a, 0x9b)
 void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hParent)
 {
@@ -80,6 +93,8 @@ void TTownPropsBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hP
     }
 }
 
+// Collapse the tree, clear every item's flags and bold, and scroll to the
+// top.
 VA(0x004c3bf5, 0x35)
 void TTownPropsBuildingsPage::_resetTree()
 {
@@ -99,6 +114,8 @@ void TTownPropsBuildingsPage::_resetTree(HTREEITEM hParent)
     }
 }
 
+// Mark each item from the building states: built in bold, disabled with its
+// subtree grayed.
 VA(0x004c3cbc, 0xb7)
 void TTownPropsBuildingsPage::_showBuildingStates(HTREEITEM hParent)
 {
@@ -132,6 +149,8 @@ void TTownPropsBuildingsPage::_retrieveBuildingStates(HTREEITEM hParent)
     }
 }
 
+// Gray an item and its subtree, stopping at items that are disabled
+// themselves; _enableTree takes the gray off the same way.
 VA(0x004c3df9, 0x7a)
 void TTownPropsBuildingsPage::_disableTree(HTREEITEM hItem)
 {
@@ -158,6 +177,7 @@ void TTownPropsBuildingsPage::_enableTree(HTREEITEM hItem)
         _enableTree(hChild);
 }
 
+// Build an item and every unbuilt item above it.
 VA(0x004c3eed, 0x88)
 void TTownPropsBuildingsPage::_buildItem(HTREEITEM hItem)
 {
@@ -170,6 +190,7 @@ void TTownPropsBuildingsPage::_buildItem(HTREEITEM hItem)
     _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, TVIS_BOLD, TVIS_BOLD, 0);
 }
 
+// Enable and build every item under hParent.
 VA(0x004c3f75, 0x99)
 void TTownPropsBuildingsPage::_buildAll(HTREEITEM hParent)
 {
@@ -188,6 +209,7 @@ void TTownPropsBuildingsPage::_buildAll(HTREEITEM hParent)
     }
 }
 
+// Demolish an item and every built item under it.
 VA(0x004c400e, 0xa0)
 void TTownPropsBuildingsPage::_demolishItem(HTREEITEM hItem)
 {
@@ -212,8 +234,11 @@ void TTownPropsBuildingsPage::_demolishAll(HTREEITEM hParent)
     }
 }
 
-// Loki exports _setCheckStates(unsigned short); the flags occupy the high
-// word of the tree item data passed by OnSelChangedBuildingTree.
+// Show the selected building's flags in the built and enabled checks; only
+// a building that is neither disabled nor grayed can be built.
+//
+// Evidence: Loki exports _setCheckStates(unsigned short); the flags occupy
+// the high word of the tree item data passed by OnSelChangedBuildingTree.
 VA(0x004c4102, 0x69)
 void TTownPropsBuildingsPage::_setCheckStates(WORD stateFlags)
 {
@@ -265,6 +290,9 @@ BEGIN_MESSAGE_MAP(TTownPropsBuildingsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_DEMOLISH_ALL_BUTTON, OnDemolishAllButton)
 END_MESSAGE_MAP()
 
+// Build the tree; a customized town shows its building states in it, an
+// uncustomized one only its fort check, with the tree and its controls
+// disabled.
 VA(0x004c42a4, 0x1d6)
 BOOL TTownPropsBuildingsPage::OnInitDialog()
 {
@@ -299,6 +327,8 @@ BOOL TTownPropsBuildingsPage::OnInitDialog()
     return TRUE;
 }
 
+// Store whether the buildings are customized and the building states, read
+// back from the tree for a customized town.
 VA(0x004c447a, 0xc7)
 void TTownPropsBuildingsPage::OnOK()
 {
@@ -324,6 +354,8 @@ void TTownPropsBuildingsPage::OnBuiltCheck()
         _demolishItem(hItem);
 }
 
+// Disabling a building demolishes it and grays its subtree. Enabling it
+// takes the gray off again unless it hangs under a grayed building.
 VA(0x004c4587, 0x116)
 void TTownPropsBuildingsPage::OnEnabledCheck()
 {
@@ -369,6 +401,9 @@ void TTownPropsBuildingsPage::OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* p
     *pResult = 0;
 }
 
+// Customizing shows the building states in the tree and enables it.
+// Uncustomizing reads the tree back, demolishes everything that needs the
+// fort, resets the tree and shows only the fort check.
 VA(0x004c4706, 0x1b9)
 void TTownPropsBuildingsPage::OnCustomizeCheck()
 {
@@ -403,6 +438,7 @@ void TTownPropsBuildingsPage::OnCustomizeCheck()
     }
 }
 
+// A fort that is built is enabled too.
 VA(0x004c48bf, 0x3c)
 void TTownPropsBuildingsPage::OnHasFortCheck()
 {
@@ -411,6 +447,7 @@ void TTownPropsBuildingsPage::OnHasFortCheck()
         _m_buildingStates[eBuildingFort].setBDisabled(false);
 }
 
+// Build everything, then select the item again to refresh the checks.
 VA(0x004c48fb, 0x48)
 void TTownPropsBuildingsPage::OnBuildAllButton()
 {

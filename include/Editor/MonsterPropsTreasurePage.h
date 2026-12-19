@@ -1,10 +1,10 @@
-// MonsterPropsTreasurePage.h - the treasure page of the monster property
-// sheet (MonsterPropsTreasurePage.cpp; GOG only): the resources and the
-// artifact the monster guards. Layout from the image: the artifact combo
-// at 0x8c, the monster at 0xc8, the map's version at 0xcc, one quantity
-// with its edit and spin per resource type at 0xd0 (0x7c bytes each), the
-// artifact at 0x434 and the modified flag at 0x438 (0x43c bytes, the
-// sheet's new).
+// The treasure page of the monster property sheet: the resources and the
+// artifact the monster guards.
+//
+// Evidence: GOG only. The layout from the image: the artifact combo at 0x8c,
+// the monster at 0xc8, the map's version at 0xcc, one quantity with its edit
+// and spin per resource type at 0xd0 (0x7c bytes each), the artifact at
+// 0x434 and the modified flag at 0x438 (0x43c bytes, the sheet's new).
 #ifndef HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 #define HOMM3_EDITOR_MONSTERPROPSTREASUREPAGE_H
 
