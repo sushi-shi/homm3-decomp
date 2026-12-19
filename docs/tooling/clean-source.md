@@ -27,7 +27,7 @@ The generator lives in `scripts/homm3/clean/` (`source.py` the passes, rule
 table and self-checks; `comments.py` the comment classifier; `fallthrough.py`
 the break-less `case` markers; `verify.py` the VC6 comparison; `publish.py`
 the branch flow; `project/` the files the tree carries verbatim). Keep its rule
-table in step with `include/Game/va.h`, `include/Game/domains.h` and `include/Game/platform.h`;
+table in step with `include/Game/va.h` and `include/Game/platform.h`;
 a test fails when either annotation header defines a macro the table does not
 cover.
 
@@ -77,7 +77,8 @@ Counts are sites (files) at `94583a2`, 707 generated files.
 | `#if` over `__clang__` | the VC6 arm | 3 (3) |
 | `#if` over `HOMM3_RMG_HOTFIX` | the retail arm (switch undefined) | 61 (3) |
 | `#if H3_STRICT_ENUMS`, `HOMM3_SOURCE_OWNERSHIP` | the VC6 arm | only in `domains.h`, `va.h` |
-| `include/Game/va.h`, `include/Game/domains.h`, `include/Game/codewarrior_prefix.h` | not generated; every `#include` of them deleted | 439 (438) |
+| `include/Game/va.h` | an empty header with a short note (`STAND_INS`); every `#include` of it kept | 455 includes at `d126b03` |
+| `include/Game/codewarrior_prefix.h` | not generated (only `platform.h`'s Mac arm includes it) | 0 |
 | `#define` of a rule macro outside those headers | deleted (`H3_NATIVE_KEY_CODE` in `platform.h`) | 1 (1) |
 | `#pragma inline_depth`, `#pragma auto_inline` | deleted | 0 today |
 | `#pragma pack` | kept | 24 (8) |
@@ -274,56 +275,73 @@ those nested labels, and add three genuine ones clang does not report
   (docs/reference/rmg-undefined-behavior.md).
 - **`H3_NATIVE_KEY_CODE`**: the Windows key code; the tree is the Windows
   program.
-- **The dropped headers' includes**: deleted. Keeping `va.h`, `domains.h`
-  and `codewarrior_prefix.h` as empty stand-ins (or keeping their `#include`
-  lines) would make the three `different` functions below byte-identical, at
-  the cost of matching-only files in the clean tree. Not done; a decision
-  for the project.
+- **`va.h`**: written as an empty header, and every `#include` of it kept.
+  VC6 gives every header it opens a symbol handle
+  ([handle order](../vc6/handle-order.md)), while the annotation macros,
+  defined or invoked, cost none. Without `va.h`'s handle every later handle
+  of a unit is one lower: `TCampaignBrief::TCampaignBrief` and Victor's
+  `victorClearBits` are register-allocated differently
+  ([period-64 effect](../vc6/handle-period.md)), `resourcemanager` and
+  `random_object_placer` emit their sections in another order, and the
+  `$SG`/`$L` counters of 131 more game objects move (measured at
+  `d126b03`). The empty header is part of the
+  matching tree's compiler state, not a recovered original header.
+  `codewarrior_prefix.h` is not generated: only the Mac arm of `platform.h`
+  includes it.
 - **`_WIN32` and `_MSC_VER` conditionals** stay: they are ordinary
   compiler-defined portability tests that select the same arm under VC6, and a
   later modern build may need them.
 
 ## Verification
 
-`homm3 clean --verify` compiles every unit of the three images twice with its
-manifest profile and the pinned compiler (`cc_wrap`'s toolchain selection,
-include ordering, MFC overlays and Wine prefix): once from the matching tree
-and once from the generated one. Both sides are copied in turn to the same
-staging directory, `build/clean-verify/tree`, with every file stamped with the
-same time, and compiled from there into
-`build/clean-verify/<image>/{matching,clean}/`. Both sides are compiled fresh,
-so the matching build's stale or newer objects never decide the verdict, and
-its state under `build/` is never touched. Units compiled from `vendor/` are
-copied verbatim and are not compiled. A full-tree run refuses to start while
-a landing holds the repository lock (`homm3 land --status`); `--unit
-[IMAGE:]UNIT` selects units and always runs. Failed compiles are retried one at
-a time, because VC6 under Wine fails silently under load. A full run also
-compiles the generated `src/Game/heroes3.rc` with the pinned RC and gates every
-payload against the retail `.rsrc` (`homm3.build.resources`).
+`homm3 clean --verify` compiles every unit of the three images twice, once
+from the matching tree and once from the generated one, exactly as the
+matching build compiles it (`homm3.core.cc_wrap`): the unit's manifest
+profile and compiler, its source under the spelling CL is given there
+(`retail_source.presentations`: retail's path, its directory, or the
+checkout under `C:\Dev\Heroes 3 Exp 2\`), each include directory under its
+fixed spelling (`config/retail/include-paths.tsv`) and the headers retail
+kept beside the source (`header-paths.tsv`), all symbolic links in the
+worktree's Wine prefix, with the clock frozen at the unit's second. Each
+object gets a precompiled-header file of its own (`cc_wrap.precompiled_header`;
+a `/Yc` object writes its project's shared one before any `/Yu` object
+compiles): parallel `/YX` compiles sharing the default `vc60.pch` used to
+crash CL (C1001 in `<exception>`) in both trees. The matching side is
+therefore the matching build's object, byte for byte.
+
+Both sides are copied in turn to the same staging directory,
+`build/clean-verify/tree`, and compiled from there into
+`build/clean-verify/<image>/{matching,clean}/`. Both sides are compiled
+fresh, so the matching build's stale or newer objects never decide the
+verdict, and its objects under `build/` are never touched; the prefix's
+links are restaged by the next ordinary compile. Units compiled from
+`vendor/` are copied verbatim and are not compiled. A full-tree run refuses
+to start while a landing holds the repository lock (`homm3 land --status`);
+`--unit [IMAGE:]UNIT` selects units and always runs. Failed compiles are
+retried one at a time, because VC6 under Wine fails silently under load. A
+full run also compiles the generated `src/Game/heroes3.rc` with the pinned RC
+and gates every payload against the retail `.rsrc` (`homm3.build.resources`).
 
 Each object pair is reported in `report.tsv` as:
 
 - `identical`: equal bytes once the COFF header timestamp is masked;
-- `equivalent`: every section's bytes, flags and relocations and the symbol
-  set are equal, once two legitimate differences are resolved: VC6's one
-  running counter (`$SG1234`, `$L5678`, `_$E28` initializers, `$S12`
-  local-static suffixes), which deleting includes and macro definitions
-  shifts, is compared by rank, with literals and local data matched by
-  content; and the number in an anonymous namespace's name
-  (`?%Z:\...\src\a.cpp1334815906@`, also inside RTTI type-name strings),
-  which VC6 derives from the path as spelled and the compiler's clock at
-  one-second resolution (docs/vc6/anonymous-namespace-names.md), is masked
-  (the path part is equal because both sides compile from one path);
+- `equivalent`: every section's bytes, flags and relocations, the order of
+  the sections and the symbol set are equal, once VC6's one running counter
+  (`$SG1234`, `$L5678`, `_$E28` initializers, `$S12` local-static suffixes)
+  is compared by rank, with literals and local data matched by content, and
+  symbol-table order is ignored;
+- `section order`: equivalent but for the order of the sections. LINK lays
+  out an object's sections in that order, so the linked image differs;
 - `data placement`: the code sections are exactly equal and every datum has
   the same contents and relocations, but static data sits in a different
-  order inside `.data`/`.bss` (so relocation offsets into it differ). VC6
-  orders a unit's static data by name, including the anonymous-namespace
-  numbers above; `--control`, which compiles the matching tree twice with
-  no generator involved, reproduces the same verdict in units of the same
-  kind: the two compiles run at different seconds. The linked program's data addresses
-  would differ, not its behaviour; matching objects from two checkouts
-  already differ this way (`config/retail/anon-ns-paths.tsv`);
+  order inside `.data`/`.bss` (VC6 orders it by decorated name);
 - `different`, naming each differing section.
+
+The run fails unless every object is `identical` or `equivalent`. An
+anonymous namespace's number (`?%C:\...\a.cpp1334815906@`) is still masked
+in the comparison, but with both sides under one spelling and one frozen
+second it no longer differs; `--control` (the matching tree twice, the
+second copy's files a day newer) reports every object identical.
 
 The sources use no `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__` or
 `__COUNTER__`, so keeping, rewriting or deleting comments, and with them
@@ -339,43 +357,48 @@ still fail, or the table is stale.
 
 ### Results
 
-Full run at `5db25bc` (tree of `94583a2`'s sources), 387 compiled units
-(146 game, 184 map editor, 57 campaign editor; the 14 zlib units per image are
-verbatim) plus the resource script:
+Full run at `d126b03` (2026-12-19), 449 compiled units (167 game, 204 map
+editor, 77 campaign editor; the 14 zlib units per image are verbatim) plus
+the resource script:
 
 | Verdict | game | h3maped | h3ccmped | total |
 |---|---|---|---|---|
-| identical | 12 + `heroes3.rc` | 10 | 5 | 28 |
-| equivalent | 126 | 146 | 43 | 315 |
-| data placement | 5 | 28 | 9 | 42 |
-| different | 3 | 0 | 0 | 3 |
+| identical | 157 + `heroes3.rc` | 140 | 64 | 361 + 1 |
+| equivalent | 9 | 0 | 0 | 9 |
+| section order | 2 | 64 | 13 | 79 |
+| data placement, different, not compiled | 0 | 0 | 0 | 0 |
 
-**Data placement (42 units).** Every one of them owns anonymous-namespace
-names (83 of the 387 objects do; none of the other 304 shows the effect), and
-`--control` on the same 42 units, which compiles the matching tree twice with
-file times one day apart and no generator at all, reports `data placement` for
-41 of them (`h3maped:MapSpecsPlayerSpecsPage` happened to keep its order). In
-all 42 the code bytes are equal; only the order of static data in
-`.data`/`.bss` differs, and so the offsets the code's relocations use.
+**Equivalent (9 game units).** `customcampaign`, `adventuremapwindow`,
+`bottomviewsubwindow`, `quickherowindow`, `singleselectionwindow`, `remote`,
+`error`, `swapmgr` and `forcefeedback` list some undefined symbols (deleting
+destructors a vtable names) in another order, so the vtables' relocations
+use other symbol indices; sections, bytes and targets are equal. Linking
+them changes no byte of the game (below).
 
-**Different (3 units, 3 functions, 4 bytes each).** `game:game`
-`game::TransmitSaveGame`, `game:kb` `oldmain` and `game:rmg`
-`type_random_map_generator::writeMapHeader` compile to the same instructions
-with two registers or two stack slots exchanged (`mov ebx,[ebp+8]` /
-`mov edi,[ebp-18h]` emitted in the other order; two saved registers in
-swapped frame slots). This is VC6's documented include-set sensitivity
-(`include/Game/codewarrior_prefix.h` explains why `platform.h` still includes that
-empty file): deleting the `va.h`, `domains.h` and `codewarrior_prefix.h`
-includes moves its register and slot tie-breaks. Isolating the passes on
-these units: deleting comments only, or comments with line numbers kept,
-leaves all three equivalent; keeping the three headers (reduced to their
-guards) while applying every other rule leaves all three equivalent; keeping
-`va.h` alone or `codewarrior_prefix.h` alone repairs `game` and `kb` but not
-`rmg`. The behaviour is identical; byte identity would need the dropped
-headers kept as empty stand-ins, which is a decision for the project
-(below).
+**Section order (2 game units, 77 editor units).** `objecttype` emits the
+end-of-unit batches of `std::istrstream` and `std::bitset<48>` in the other
+order (2 of 648 sections); `rmg` those of the two `TAbstractMap` operations,
+`t_abstract_random_generator`, `TObjectTypeTable` and two static
+initializers (16 of 862). In the editors the RTTI groups move as well. The
+front end orders these by the heap address of each class record
+([emission order](../vc6/emission-order.md)), and the annotation macros,
+although they expand to nothing, allocate in that heap where they are
+invoked: the generated tree with every annotation call kept (and `va.h`'s
+definitions) compiles `objecttype`, `forcefeedback`, `campaignbrief` and
+`onebit` identically; with only one family of them kept (the address
+claims, the Dreamcast lines, the Mac claims, the data claims, the claims
+with identifier arguments, or the code macros) `objecttype` still differs,
+and so it does with only `objecttype.h`'s own annotations restored. So no source the generator could write
+reproduces these batches short of the annotations themselves; the order
+in the matching tree follows from them. In the game these two objects are
+the only ones that change the linked image.
 
-`homm3 clean --parse` on the same tree: of 387 units, 356 parse from both
+`--control` on `objecttype`, `rmg`, `forcefeedback`, `creaturetype`,
+`campaignbrief`, `onebit`, `h3maped:GUIGameObject` and
+`h3ccmped:CampaignEditor` (with their projects' `StdAfx` writers) reports
+every object identical.
+
+`homm3 clean --parse` at `5db25bc`: of 387 units, 356 parse from both
 trees, 28 parse from neither (existing clang gaps in the matching tree: Bink's
 `Rad.h` inline assembly, VC6 `std::min`/`std::max` overloads, `rmg.cpp`'s
 temporaries), 3 are the expected `csprite.cpp` failure (one per image), and
@@ -466,7 +489,58 @@ and a run that Wine loses silently is retried. CMake identifies the
 compiler as MSVC 12.0 and uses its Visual C++ 6 rules (no `/showIncludes`,
 so header changes do not rebuild dependent objects).
 
-### Verified
+**The reproducible game** (`-DHOMM3_REPRODUCIBLE=ON`, Linux only) compiles
+and links `HEROES3.EXE` as the matching build does. `cmake/vc6-wine.cmake`
+creates a private Wine prefix in the build directory with the Visual C++
+6.0 SP3 `MSVCRT.DLL` 6.00.8397 (`HOMM3_MSVCRT`, checked by SHA-256) as the
+linker's runtime, and the shims run the tools under libfaketime
+(`HOMM3_FAKETIME_LIB`). For every unit of the game, Victor and zlib
+projects, `vc6-wine.py` presents the source at the matching build's
+spelling (`C:\Dev\Heroes 3 Exp 2\Game\<retail file name>` for the game,
+the tree path under the same root for Victor and zlib), the include
+directories under the same root and the toolchain's under its
+installation path, and freezes the clock at the unit's second
+(`SOURCE_NAMES` and `BUILD_TIMES`, filled in by `build_files.game_driver`
+from `retail_source.presentations`). Victor compiles with Visual C++ 5.0
+SP3 (`HOMM3_MSVC5_DIR`), zlib with 6.0 RTM (`HOMM3_MSVC6_RTM_DIR`), whose
+librarian also writes the Bink and IFC20 import libraries in VC6's short
+format, and the game links at retail's second, 2000-09-08 00:52:05 UTC,
+in the object order of `config/retail/link-order.tsv`
+(`build_files.game_order`).
+
+### Verified (2026-12-19, `d126b03`)
+
+On Linux with the pinned toolchains under Wine, from a tree generated by
+`homm3 clean` (`HOMM3_MSVC_DIR` the SP3 toolchain's `msvc/`, the VC5 SP3
+and VC6 RTM toolchains, `build/linker-runtime/MSVCRT.DLL`, the build
+shell's libfaketime, the pinned `HEROES3.EXE`):
+
+- `cmake -G Ninja -DHOMM3_REPRODUCIBLE=ON` (configure 32 s) and `cmake
+  --build --target Heroes3 -- -j6`: 188 steps, 2 min 25 s on a loaded
+  machine; LINK reports no unresolved or duplicate symbols.
+- Each of its 182 objects against the object `homm3 clean --verify`
+  compiles from the matching tree: 157 identical, the 9 equivalent and 2
+  section-order units of [Results](#results) (zlib is verbatim and not
+  verified; both links below use the CMake build's zlib objects). So the
+  CMake compile is the verify's compile.
+- Its `HEROES3.EXE` (2,732,032 bytes, SHA-256
+  `a904aea9ac10a0f936874aa081ecebc602091b7e0934ce0a2fbf4492e0caf2cc`)
+  is not the matching build's candidate
+  (`be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`):
+  the code of `rmg` and `objecttype` stands elsewhere, so references to it
+  differ from `.text+0x47f` on. Rerunning the same LINK command with only
+  those two objects taken from the matching tree writes the candidate byte
+  for byte, and `homm3 link --post-link` turns that into the pinned GOG
+  executable. The other 180 objects, the link line, the libraries, the
+  import libraries, the resources and the clock are therefore the matching
+  build's; the 9 equivalent objects change nothing.
+- `homm3 projects check --tree` passes for all three images, including
+  the converted `.vcxproj` files' source lists against CMake's.
+
+Not verified here: the editors' CMake build (lower priority; they are
+compiled with the ordinary shims, not reproducibly).
+
+### Verified earlier
 
 At the commit that added the build files (tree of `cd08297`), on Linux with
 the pinned toolchain under Wine (`HOMM3_MSVC_DIR` the toolchain's `msvc/`,
