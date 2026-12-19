@@ -11,11 +11,9 @@ struct message;
 struct VictoryConditionStruct;
 struct LossConditionStruct;
 
-// Dreamcast supplies the identity, member function roster, and the source
-// order consumed by set(). Retail independently fixes the Complete layout:
-// two four-byte selectors, two VC6 strings, then seven dwords. The paired
-// position fields remain split until a shared point type with an eight-byte
-// retail layout is admitted.
+// Dreamcast names the icon and set(). CodeView 0x4750 is a forward
+// declaration. Complete's 0x4c-byte record has two selectors, two
+// strings and nine longs for the frame and the two rectangles.
 struct type_dialog_icon {
     EGameResource m_resource;
     long m_qualifier;
@@ -35,10 +33,9 @@ struct type_dialog_icon {
 };
 SIZE(type_dialog_icon, 0x4c);
 
-// DoNormalDialog (0x4f6990) uses an int, as do Dreamcast's iMBType and
-// NormalDialog. The labels follow NH3API, with OK_CANCEL, WAIT_OK and
-// WAIT_CANCEL from HoMM2's KB.h. Values 8 and 9 have no corresponding
-// buttons or callers. ExitNormalDialog defaults to Cancel for both.
+// DoNormalDialog takes an int. The labels follow NH3API and HoMM2's
+// KB.h. Values 8 and 9 have no buttons or callers. ExitNormalDialog
+// defaults to Cancel for both.
 enum EMBType {
     NORMAL_DIALOG_DEFAULT = 1,
     NORMAL_DIALOG_YESNO = 2,
@@ -50,12 +47,11 @@ enum EMBType {
     NORMAL_DIALOG_CHOOSE_OPTIONAL = 10
 };
 
-// Dreamcast supplies the record identity, all shared members and the array
-// count. Complete adds text_expansion between the text rectangle and icons;
-// retail's by-value DoNormalDialog ABI fixes every translated VC6 offset and
-// the final 0x2a0 extent. The special members are intentionally implicit:
-// CodeView marks them compiler-generated, and retail expands this aggregate's
-// teardown while retaining type_dialog_icon's element destructor boundary.
+// Complete adds a flag for scrolling text before the eight icons.
+// DoNormalDialog receives the entire record by value.
+//
+// Dreamcast type 0x4754 names the shared fields. Both compilers
+// generate the copy and destruction operations.
 struct TNormalDialogInfo {
     // Two rows of four icons at most (CalculateNormalDialogSize).
     enum { NORMAL_DIALOG_ICON_COUNT = 8 };
@@ -79,9 +75,7 @@ struct TNormalDialogInfo {
 };
 SIZE(TNormalDialogInfo, 0x2a0);
 
-// The normal-dialog rollover frame has one canonical project-wide model.
-// Retail's inlined constructor proves the base extent, derived vtable store
-// and the two four-byte tail members.
+// Each clickable icon frame keeps the resource and its qualifier.
 class type_normal_dialog_frame : public coloredBorderFrame {
 public:
     EGameResource m_resource;
@@ -89,27 +83,19 @@ public:
 
     type_normal_dialog_frame(long _x, long _y, long _w, long _h, long _id,
                              EGameResource _resource, long _qualifier);
-    virtual bool handle_click(bool down_click,
-                                       bool right_click);
+    virtual bool handle_click(bool down_click, bool right_click);
 };
 SIZE(type_normal_dialog_frame, 0x40);
 
-// The team size, menu commands, amounts and score columns below are
-// project names for integer literals. The original Developer Studio
-// resource IDs were macros. Dreamcast, Loki, HD and Mac show no enum for
-// these values. Making them enums also introduces extra VC6 symbols
-// ahead of gText, changing the code generated for oldmain.
+// The constants below name literals used by the game. Developer Studio
+// menu IDs were macros. Declaring enums here changes oldmain's code.
 
-// GetTeamNames selects the natural-language conjunction only for a team of
-// exactly two active players; larger teams use comma-separated forms.
+// GetTeamNames uses a separate conjunction for exactly two players.
 #define TEAM_NAMES_PAIR 2
 
-// HandleAppSpecificMenuCommands' command domain. The shared names and values
-// come from the original HoMM2 source lineage; Complete retail independently
-// proves every retained value through its two jump tables and four range
-// guards. Combat menu 113 supplies the captions for the three debug toggles.
-// Both Complete and Collector's Edition end menu 113 at 47005. Command
-// 47006 has its own empty arm in the Complete dispatch table.
+// HandleAppSpecificMenuCommands shares command IDs with HoMM2.
+// Menu 113 supplies the combat captions through 47005. Command 47006
+// has an empty dispatch arm and no matching menu item.
 #define APP_MENU_FORCE_VICTORY 0x9c7b
 #define APP_MENU_FORCE_DEFEAT 0x9c7c
 #define APP_MENU_TOGGLE_VIEW_ALL 0x9c7e
@@ -158,11 +144,7 @@ SIZE(type_normal_dialog_frame, 0x40);
 #define APP_MENU_ARMY_QUANTITY 5
 #define APP_MENU_SPELL_POINTS 999
 
-// The five columns of the end-of-game score sheet CongratsWait draws.
-// Retail dispatches the value line through a five-entry jump table on the
-// column ordinal, and each arm is what names the column: the calendar day
-// count, the base map score, the difficulty row from the ARRAYTXT table,
-// the rated final score, and the rank string ShowCongrats formats.
+// CongratsWait draws these columns from left to right.
 #define CONGRATS_COLUMN_DAYS 0
 #define CONGRATS_COLUMN_BASE_SCORE 1
 #define CONGRATS_COLUMN_DIFFICULTY 2
@@ -170,49 +152,29 @@ SIZE(type_normal_dialog_frame, 0x40);
 #define CONGRATS_COLUMN_RANK 4
 #define CONGRATS_COLUMN_COUNT 5
 
-// The shared fonts oldmain (0x4ee3e0) loads by name and ShutDown
-// (0x4f3690) releases through the resource vtable, in retail's own .bss
-// order: 0x698a04 tiny.fnt, 0x698a08 smalfont.fnt, 0x698a0c medfont.fnt,
-// 0x698a10 bigfont.fnt, 0x698a14 Calli10R.fnt. Every cell takes the
-// return of the same one-argument loader and the name is the string that
-// load passes, which fixes both the type and the identity; ShutDown's
-// `mov edx,[cell] / call [edx+4]` teardown independently proves they are
-// resource pointers. The hill fort constructor's per-slot count widget
-// takes its y as `0x7c - font->height`, reading font+0x21, i.e.
-// TFontSpec::height at font+0x1c+5.
+// oldmain loads the shared fonts. ShutDown releases caligFont,
+// bigFont and smallFont through the resource interface.
 class font;
 
-// Retail .bss 0x699540. DoCombat raises it across the whole interactive
-// battle (set to 1 right after the mouse pointer swap, cleared just
-// before the final ShowPointer) - an "a combat is on screen" latch by
-// role. Dreamcast's gbInCombat; kb.cpp's explicit-zero tail defines it.
+// DoCombat sets this while the interactive combat screen is open.
 extern int gbInCombat;
 
-// CreditsWait reads the scrolling text from Credits[0] and its closing line
-// from Credits[1] (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp)
-// and draws the latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
+// CreditsWait scrolls Credits[0] and uses Credits[1] for the last line.
 extern const char* Credits[];
-// The last cell of the run (Calli10R.fnt): army::DrawToBuffer (0x43e140)
-// draws the troop-count box's number with it.
+// Calli10R.fnt supplies the numbers under army portraits.
 extern font* caligFont;
-// The first cell of the run (tiny.fnt). CWaitForReadyPlayersDlg passes it
-// to CAnimatedDlg::Setup.
+// The lobby's waiting screen uses tiny.fnt.
 extern font* tinyFont;
-// The third cell of the run (medfont.fnt): the lobby window's panel
-// titles (TSingleSelectionWindow::Update, 0x584550) draw with it.
+// The selection window uses medfont.fnt for panel titles.
 extern font* medFont;
 extern font* bigFont;
 
-// Live prototypes (claimed kb.cpp bodies; called from kbwin's
-// AppCommand and exec's DoDialog).
 void ShutDown(const char* cInExitMessage);               // 0x4f3690
-// Dreamcast kb.cpp:4187 tears the CD/serial layer down; Complete's body
-// is EMPTY - executive::ShutDownSystem's call lands on the image-wide
-// `ret` at 0x5bc690 that /OPT:ICF folded every empty function onto.
+// Dreamcast shuts down the CD and serial layer here. Complete keeps
+// an empty hook called by executive::ShutDownSystem.
 void EarlyShutDownSystem();
 void FileError(const char* cBuf);                        // 0x4f3a60
-// The five .rdata score multipliers game::get_map_score indexes with
-// setup.difficulty; kb.cpp owns the definition.
+// game::get_map_score indexes the five multipliers by difficulty.
 DATA(0x0067f558) extern float diffPercent[];
 int HandleAppSpecificMenuCommands(int idItem);           // 0x4f4350
 void CleanUpMenus();                                     // 0x4f4b50
@@ -229,27 +191,17 @@ void extended_dialog(const char* text,
     long x, long y, long timeout);
 void __fastcall get_quickview_size(const char* text, int* width,
                                    int* height);                 // 0x4f62a0
-// kb.cpp bodies kbwin's WinMain / AppWndProc call.
-// WinMain's first gate. The retail row at 0x4ed650 is the Dreamcast
-// EarlySetup - it guards on bEarlySetupDone, calls InitMainClasses,
-// GetDesktopInfo, ReadPrefs/WritePrefs, ResourceManager::SetPath/Open and
-// then the whole LoadGameData table run - NOT InitMainClasses, whose own
-// body is the twelve manager `new`s at 0x4edb40.
+// WinMain calls EarlySetup to create the managers and load game data.
 int EarlySetup();                                        // 0x4ed650
 int oldmain();
-// kb.obj's map-name buffer (Dreamcast kb.obj .bss): Complete's tutorial
-// setup copies its selected filename here before loading the map header.
-// Declared here, ahead of advmgr.h's gbBlackoutPlayer: retail's .bss (and
-// Dreamcast's) holds gbBlackoutPlayer first in their shared bucket, the
-// later entry.
-extern char gMapName[256];
-// Dreamcast names giTotalHighMem at 0x1e64e4. CheckMem sets it
-// alongside giHighMemBuffer during startup.
+// The tutorial stores its map filename here before loading the header.
+//
+// The declaration precedes gbBlackoutPlayer in advmgr.h. Complete
+// and Dreamcast place gbBlackoutPlayer first in their shared bucket.
+extern char gMapName[255];
+// CheckMem sets this alongside giHighMemBuffer.
 extern int giTotalHighMem;
-// The image-wide allocation-failure handler: every `new` site that
-// null-checks its result calls it (67 B at 0x4f42c0, no args, sprintf
-// into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
-// kb.cpp:4168 - arity and role both agree.
+// Report allocation failure through ShutDown.
 void MemError();
 void HandleRemoteDeadPlayerExit(int iDPGamePos, bool showMsg);
 int GameUnsaved();                                       // 0x4f4310
@@ -261,20 +213,16 @@ int NormalDialogHandler(message& msg);
 int EventWindowHandler(message& msg);
 int TrueFalseDialogHandler(message& msg);
 
-// kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;
-// kbwin's WinMain sprintf's the already-running message into it,
-// strip's DrawIcons the troop counts).
+// Shared scratch space for formatted messages and troop counts.
 DATA(0x006973d8) extern char gText[768];
 
-// homm2 gbForegroundApp (KB.cpp) lineage: AppWndProc's WM_ACTIVATEAPP
-// arm stores the activation byte here (retail .data 0x6783d0, defined in
-// kb.cpp; kbwin is the only known writer).
+// AppWndProc updates this flag on WM_ACTIVATEAPP.
 extern bool gbForegroundApp;
 
 void IncProgressBar(bool bUpdate);
 void ShowProgressBar();
 void UnloadProgressBar();
-// kb.cpp:2270.
+
 int NullHandler(message& msg);
 
 #endif  /* HOMM3_KB_H */
