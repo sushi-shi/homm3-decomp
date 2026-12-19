@@ -1341,6 +1341,7 @@ order the lane went (each forced line has every kind named before it):
 | + `checksum` | 1,334,482 | 18 | 1,171,101 | 100,510 | 62,427 | 426 |
 | + the selection fixes | 1,219,367 | 6 | 1,065,323 | 93,348 | 60,690 | 0 |
 | + each round's own survivors, the frame's array pointer | 1,136,886 | 6 | 984,876 | 91,718 | 60,286 | 0 |
+| + one object's copies taken alike as survivors | 1,137,403 | 6 | 985,387 | 91,721 | 60,289 | 0 |
 
 The partition is retail's in the last line (no body is folded on one side
 only), `.bss` is placed for all but 5 of 333 contributions, and the code
@@ -1350,25 +1351,45 @@ is worse because a group it joins across selections cannot fold, which
 the source fixes then resolve. `config/forced_link.h3maped.tsv` holds the
 result.
 
+The last line settles the one-byte group (MapDoc's copy at 0x45f6da, which
+the stock table had given to an NAFXCW member) and with it the NAFXCW stubs
+around 0x4cdb..0x4ce9; its byte count is a little higher only because the
+shifts behind the first definers below land differently.
+
 What the map editor's forced link still differs in, by cause (round 3 of
 the last run):
 
-- **Duplicate definitions.** LINK keeps the first object's definition of
-  an inline function before it folds anything. Retail keeps
-  `TArray<int,7>`'s destructor from EditQuestDlg (0x412cf0), so no
-  earlier object of retail's defined it; the tree's BlackBox does (a call
-  VC6 did not expand). Likewise GameMap keeps `TArray<int,4>::operator==`,
-  which retail keeps in Quest (0x4959fb). Each is source shape in the
-  earlier object.
+- **First definers.** LINK keeps the first object's definition of an
+  inline function before it folds anything, so a retail body inside
+  object Y needs Y to define one of its names first. Of the 5,768 retail
+  bodies our COMDATs land on, three fail that (the others the check lists
+  fold onto toolchain library copies, which is no conflict):
+  `TArray<int,7>::~TArray` (retail EditQuestDlg 0x412cf0, ours BlackBox),
+  `TArray<int,4>::operator==` (retail Quest 0x4959fb, ours GameMap) and
+  `TArray<int,7>::operator==` (retail Quest 0x495abe, ours BlackBox). In
+  each the earlier object calls the inner function where retail called a
+  wrapper that folds onto the same body: BlackBox's stream constructor
+  expands `~TResourceQuantities` (cost 35, budget 291, "kept 3/9") and
+  calls `~TArray<int,7>` (cost 61, refused at a share of 291/8); retail
+  called `~TResourceQuantities` itself, which the post-substitution veto
+  gives when the nested destructor expands (a share of at least 61, so at
+  most 4 candidate sites left where ours has 8). Removing four of the
+  later sites in the replay does not flip it, so the missing source shape
+  is not found yet.
 - **Library load order.** LIBCMT's `throw` loads ahead of `ehvecdtr`,
   `memcmp` and `strlen`, and `_ctype` behind `rand`: the first object
-  (AbandonedMinePropsDlg) lists `__CxxThrowException@8` ahead of
-  `??_M@YGXPAXIHP6EX0@Z@Z` and `_strlen`, and `_isspace` is first named by
-  GameMap. VC6 lists undefined externals in its allocation order, not in
-  the order of first reference (measured: neither direction reproduces
-  the objects' tables), so the order cannot be derived from the emitted
-  code; a forced permutation of those names, tried, moved other members of
-  both editors out of retail's order and is not part of the step.
+  (AbandonedMinePropsDlg) lists `__CxxThrowException@8` (symbol 226)
+  ahead of `??_M@YGXPAXIHP6EX0@Z@Z` (244) and `_strlen` (451), and
+  `_isspace` is first named by GameMap. The object follows
+  [the compile-order rule](../vc6/external-order.md) item by item,
+  vtables included (each vtable's MFC slots in reverse), but the throw
+  helper is listed between the constructor's names and the scalar deleting
+  destructor's, although its first reference in the object is
+  `bitset<7>::_Xran` (section 104): a body compiled behind the constructor
+  named it, as the constructor's `bitset(0)` brings `_Xran` in. Retail named
+  it only after `strlen`. A forced permutation of those names, tried,
+  moved other members of both editors out of retail's order and is not
+  part of the step.
 - **Data.** A 4-byte zero ahead of GUIGameObject's constant tables
   (0x535814, unreferenced; `akSpriteNames` follows at 0x535818)
   is missing, and the 8-aligned message map behind it moves 8 bytes.
