@@ -1551,12 +1551,46 @@ void AI_trade_resources(int playerId, const int* costs, int number)
     AI_player[playerId].trade_resources(costs, number);
 }
 
-// The same table prices damage two ways. The first column depends on how
-// often the hero can cast. The other three approximate the return from
-// more damage per cast. Use the lower of the two estimates.
+// The adventure AI prices a hero's damage spell as a multiple of the
+// hero's own army value. The input is one ratio,
+//
+//     d = 10 * damage per cast / army value
+//
+// and the same table gives two estimates. The game uses the lower.
+//
+//   m_castCurve, indexed by the casts the hero's mana allows (0..13):
+//       estimate = d * m_castCurve[casts]
+//     The first cast counts 0.83 and each later one about 83% of the
+//     cast before it, so mana beyond a few casts adds little:
+//
+//       casts   1     2     3     4     5   ...   13
+//       total  0.83  1.53  2.11  2.59  2.99      4.53
+//
+//   m_threshold, m_slope and m_intercept, indexed by the size of d:
+//       estimate = d * m_slope[row] + m_intercept[row]
+//     for the first row whose threshold d reaches. The thirteen lines
+//     join into one curve that rises 4.53 per unit for a weak spell and
+//     is flat at 4.0 from d = 4.8, so no damage spell is worth more
+//     than four times the army:
+//
+//       4.0 |                  .-----------------
+//           |            .--'
+//           |        .-'
+//           |     .'
+//           |   .'
+//           |  /
+//         0 +-+------+-------+--------+---------> d
+//             0    0.75    1.56      4.8
+//
+// Retail bug: row 9 has the slope 3.353 where the curve needs 3.535.
+// For d from 0.054 up to 0.071 the estimate is up to 4% low.
 //
 // Evidence: Complete reads all four columns at a 32-byte stride from
-// 0x640398, between the skill tables and legion_artifacts.
+// 0x640398, between the skill tables and legion_artifacts. Adjacent
+// lines agree to 0.0009 at eleven joints and differ by 0.0126 and
+// 0.0097 at the two that touch row 9; with 3.535 both agree to 0.0003.
+// Every build from Restoration of Erathia 1.0 to the 2015 HD edition
+// has 3.353. No native build names the table or its columns.
 DATA(0x00640398)
 static const struct {
     double m_castCurve;
