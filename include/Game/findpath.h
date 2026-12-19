@@ -35,6 +35,18 @@ enum EPathMobilityLimit {
 // A tile can have two predecessors, depending on whether the hero
 // can stop there. last_can_stop selects the predecessor's copy.
 //
+// The bit fields after the point share one word:
+//
+//    31     26 25     21 20     16 15  12 11 10  9 8     0
+//   +---------+---------+---------+------+--+--+--+-------+
+//   | flight  |   dy    |   dx    | dir  |ls|cs|st| modes |
+//   +---------+---------+---------+------+--+--+--+-------+
+//
+// modes from bit 0: visited, trigger, in boat, magic forbidden,
+// flying, water walking, town portal, dimension door, castle gate.
+// st starts at the trigger under the hero, cs can stop here, ls is
+// last_can_stop. dx and dy are signed; flight is the flight cost.
+//
 // Evidence: Windows packs the record into 30 bytes. Dreamcast type 0x267b is
 // 32 bytes and lacks the starting-trigger bit. Windows uses bit 9,
 // followed by can_stop and last_can_stop and the four direction bits.

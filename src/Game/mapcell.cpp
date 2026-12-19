@@ -1251,6 +1251,17 @@ type_point CObject::get_trigger() const
     return type_point(result_x, result_y, z);
 }
 
+// The entrance is the first trigger cell found starting at the object's
+// own cell: each row right to left, the rows bottom to top, within the
+// template's width and height. Cells off the map are skipped. With no
+// trigger cell the result is (-1, -1).
+//
+//   A 4 x 3 template at (x, y), in search order:
+//
+//      x-3 x-2 x-1  x
+//       12  11  10   9    y-2
+//        8   7   6   5    y-1
+//        4   3   2   1    y
 VA(0x004fec30, 0x106)
 DC_ADDRESS(0x0edab8, 0x140)
 MAC_ADDRESS(0x120b38, 0x114)
