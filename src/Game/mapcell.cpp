@@ -638,6 +638,13 @@ void NewfullMap::Init(int size, bool two_layers)
     memset(mapExtra, 0, MapExtraSize * sizeof(*mapExtra));
 }
 
+// The map body follows the scenario header and its optional records
+// (disabled items, rumours, hero settings) in the scenario file:
+//
+//   surface layer -> [underground layer] -> object templates
+//   -> objects -> timed events
+//
+// Each layer is Size x Size cells of seven bytes, row by row.
 VA(0x004fd690, 0x2B3)
 DC_ADDRESS(0x0ec8f4, 0x2a0)
 MAC_ADDRESS(0x11f3dc, 0x1f0)
@@ -959,6 +966,17 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
     return size * size;
 }
 
+// A saved cell takes 22 bytes plus four for each entry of its object
+// list. loadMapLayer reads the same fields in the same order.
+//
+//   0  1  2  3  4  5  6    8    10   12   14     18     22
+//   +--+--+--+--+--+--+----+----+----+----+------+------+---------
+//   |G |g |R |r |D |d |flag|type|obj |otyp|extra |count | entries
+//   +--+--+--+--+--+--+----+----+----+----+------+------+---------
+//
+// G g, R r, D d: ground, river and road set and image. flag is
+// cellFlags, obj the object index, otyp the object type index and
+// extra the cell's extraInfo word.
 VA(0x004fe490, 0x22A)
 DC_ADDRESS(0x0ed384, 0x302)
 MAC_ADDRESS(0x1200b4, 0x334)
