@@ -434,13 +434,36 @@ def landing_in_progress(repo: Path) -> bool:
         return False
 
 
+def _precompiled(job: Job, kind: str) -> str | None:
+    """The header a /Yc (kind "/YC") or /Yu ("/YU") flag of the job names."""
+    from homm3.core import cc_wrap
+    return next((cc_wrap._named_header(f) for f in job.flags
+                 if f.upper().startswith(kind) and cc_wrap._named_header(f)), None)
+
+
+def with_header_writers(selected: list[Job], everything: list[Job]) -> list[Job]:
+    """`selected` and, for each /Yu job among them, the /Yc job of the same
+    image that writes its precompiled header, so `--unit` can name one
+    source of a precompiled project."""
+    writers = {(job.image, _precompiled(job, "/YC").lower()): job
+               for job in everything if _precompiled(job, "/YC")}
+    result = list(selected)
+    for job in selected:
+        header = _precompiled(job, "/YU")
+        writer = writers.get((job.image, header.lower())) if header else None
+        if writer is not None and writer not in result:
+            result.append(writer)
+    return result
+
+
 def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = None,
         jobs: int = 4, allow_during_landing: bool = False, control: bool = False) -> int:
     """Compile and compare. With `control`, the second side is the matching
     tree again, staged with file times a day later: whatever differs then
     is not the generator's doing (with every clock frozen, nothing should)."""
     repo = repo.resolve()
-    selected = jobs_for(repo, result, units)
+    selected = with_header_writers(jobs_for(repo, result, units),
+                                   jobs_for(repo, result, None) if units else [])
     if not units and landing_in_progress(repo) and not allow_during_landing:
         print("[clean] verify: a landing holds the repository lock; a full-tree compile "
               "waits for it (`homm3 land --status`). Retry later, or pass --unit.",
