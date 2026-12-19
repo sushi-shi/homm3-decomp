@@ -1,9 +1,12 @@
 #include "va.h"
+#include "game.h"
+
+#include <crt_stdio.h>
+#include <strstream>
 
 #include "bottomviewsubwindow.h"
 
 #include "border.h"
-#include "game.h"
 #include "advmgr.h"
 #include "iconwdgt.h"
 #include "kb.h"
@@ -16,9 +19,6 @@
 #include "textwdgt.h"
 #include "widget.h"
 #include "window.h"
-
-#include <crt_stdio.h>
-#include <strstream>
 
 // Dreamcast bottomviewsubwindow.cpp:123/662 names GameTime::ElapsedSince;
 // :676-681 names widget::set_visible; the NewTurn, Kingdom, and EnemyTurn
