@@ -19,6 +19,7 @@ enum EKeyCodes {
     KEYCODE_TAB = H3_NATIVE_KEY_CODE(0x0f, 0x30),
     KEYCODE_ENTER = H3_NATIVE_KEY_CODE(0x1c, 0x24),
     KEYCODE_A = H3_NATIVE_KEY_CODE(0x1e, 0x1041),
+    KEYCODE_B = H3_NATIVE_KEY_CODE(0x30, 0x1042),
     KEYCODE_C = H3_NATIVE_KEY_CODE(0x2e, 0x1043),
     KEYCODE_Q = H3_NATIVE_KEY_CODE(0x10, 0x1051),
     KEYCODE_W = H3_NATIVE_KEY_CODE(0x11, 0x1057),
@@ -51,11 +52,26 @@ enum EKeyCodes {
     KEYCODE_F7 = H3_NATIVE_KEY_CODE(0x41, 0x62),
     KEYCODE_F8 = H3_NATIVE_KEY_CODE(0x42, 0x64),
     KEYCODE_F10 = 0x44,
+    // Keyboard navigation. Windows uses the scan codes shared with the
+    // number pad. The Mac distinguishes page and cursor keys.
+    //
+    // Mac OnKeyPress at 0x1afbf0, overview at 0x13b204 and the
+    // slider table at section 1 + 0x4f398 identify these actions.
+    KEYCODE_HOME = H3_NATIVE_KEY_CODE(0x47, 0x73),
+    KEYCODE_UP = H3_NATIVE_KEY_CODE(0x48, 0x7e),
+    KEYCODE_PAGE_UP = H3_NATIVE_KEY_CODE(0x49, 0x74),
+    KEYCODE_LEFT = H3_NATIVE_KEY_CODE(0x4b, 0x7b),
+    KEYCODE_RIGHT = H3_NATIVE_KEY_CODE(0x4d, 0x7c),
+    KEYCODE_END = H3_NATIVE_KEY_CODE(0x4f, 0x77),
+    KEYCODE_DOWN = H3_NATIVE_KEY_CODE(0x50, 0x7d),
+    KEYCODE_PAGE_DOWN = H3_NATIVE_KEY_CODE(0x51, 0x79),
+    KEYCODE_DELETE = H3_NATIVE_KEY_CODE(0x53, 0x75),
+
+    // GetCharPressed reads the high byte for keypad digits. The Mac
+    // retains the same table at section 1 + 0x53b70.
     KEYCODE_KP_7 = 0x47,
     KEYCODE_KP_8 = 0x48,
     KEYCODE_KP_9 = 0x49,
-    // Combat-log scroll-up. The adjacent numpad table fixes the value.
-    KEYCODE_KP_MINUS = 0x4a,
     KEYCODE_KP_4 = 0x4b,
     KEYCODE_KP_5 = 0x4c,
     KEYCODE_KP_6 = 0x4d,
@@ -63,13 +79,16 @@ enum EKeyCodes {
     KEYCODE_KP_2 = 0x50,
     KEYCODE_KP_3 = 0x51,
     KEYCODE_KP_0 = 0x52,
-    // The level-up dialog picks its left skill with the 1 key (scan
-    // code 2) and its right skill with KEYCODE_2 (TLevelUpWindow's handler).
-    KEYCODE_1 = 0x02,
-    // CSaveGameEdit filters characters that cannot occur in a filename.
-    KEYCODE_2 = 0x03,
-    KEYCODE_5 = 0x06,
-    KEYCODE_8 = 0x09,
+    // Level-up choices and world map zoom use the Mac keypad
+    // (0x11af34..40 and 0x208568, 0x208634, 0x208700).
+    KEYCODE_1 = H3_NATIVE_KEY_CODE(0x02, 0x53),
+    KEYCODE_2 = H3_NATIVE_KEY_CODE(0x03, 0x54),
+    KEYCODE_4 = H3_NATIVE_KEY_CODE(0x05, 0x56),
+    // CSaveGameEdit checks the shifted number row. The three Mac
+    // entries in the table at 0x4f044 dispatch to the same test at 0x186bcc.
+    KEYCODE_NUMBER_ROW_2 = H3_NATIVE_KEY_CODE(0x03, 0x13),
+    KEYCODE_5 = H3_NATIVE_KEY_CODE(0x06, 0x17),
+    KEYCODE_8 = H3_NATIVE_KEY_CODE(0x09, 0x1c),
     KEYCODE_SEMICOLON = 0x27,
     KEYCODE_APOSTROPHE = 0x28,
     KEYCODE_GRAVE = 0x29,
@@ -82,8 +101,6 @@ enum EKeyCodes {
     KEYCODE_RIGHT_SHIFT = 0x36,
     // CSaveGameEdit::IgnoreKey's Mac table entry 0x2c selects its ignore arm.
     KEYCODE_SLASH = H3_NATIVE_KEY_CODE(0x35, 0x2c),
-    // Forward delete uses the keypad decimal scan code on Windows.
-    KEYCODE_KP_DECIMAL = 0x53,
     // MakeScanCodeTable maps Backspace (scan code 14) to ASCII DEL.
     // After AsciiConvert, textEntryWidget::OnKeyPress uses that byte to
     // delete the character to the left of the caret.

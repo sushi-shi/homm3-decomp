@@ -104,7 +104,7 @@ COMDAT case). Byte-proven absences: `initialize.cpp`
 `recruitUnit::UpdateCost`,
 `TRecruitQuickWindow::TRecruitQuickWindow`; `strip`
 `DrawNumber`/`DrawSelector`; `soundmgr` `SamplePlaying`/`ServeSampleStream`;
-`findpath` `valid_move_adjacent`×2, `build_combat_path`, `mark_enemy`,
+`findpath` `build_combat_path`, `mark_enemy`,
 `check_enemy_armies`; `armygrp` `UpdateSplitArmy`, `SetRolloverText`,
 `DamageGroup`; `exec` `executive::executive`.
 - evidence: `src/Game/armygrp.cpp:156-158`, `src/Game/recruit.cpp:108-118`, `src/Game/findpath.cpp:136-140`

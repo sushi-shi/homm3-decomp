@@ -1,54 +1,37 @@
-// Retail emits this TU in the drawing->event_record gap (0x96c50..0x9a1e0,
-// retail address bracket); ds_engine, the other alphabetical
-// candidate for that gap, is NOT resident here - GetErrorDesc's DPERR switch,
-// the CDPlay/CDPlayLobby/CAutoArray vtables and the cinit tail all place the
-// whole gap in dxplay. Header-inline virtuals retain their canonical bodies
-// and VA annotations in dxplay.h; ordinary definitions here follow retail RVA.
-
-// The CDPlay (0x63dc28, 62 slots), CDPlayLobby (0x63dd20, 73 slots) and
-// CAutoArray<CDPlayAddressElement> (0x63de44, 7 slots) vtables read out of the
-// image are the primary identity oracle: each slot is a direct address-take of
-// a virtual, and the slot order matches dxplay.h's declaration order exactly
-// (SetGuid slot30 +0x78, IsHost slot36 +0x90, both already proven by the three
-// compiled bodies).  Non-virtual Create*Connection are dispatched from one
-// remote-side caller (0x1556e0) in source order; the two CDPlayLobby ctor/dtor
-// rows are proven by their dual base+derived vtable stores.
-// dxplay.cpp is the DirectPlay TU: it sees the complete DP6 value structures and
-// the lobby non-virtual member set, exactly as retail did.
+// DirectPlay sessions, messages and lobby connections.
+//
+// Evidence: Complete has 62 CDPlay slots at 0x63dc28, 73 CDPlayLobby slots at
+// 0x63dd20 and seven address-array slots at 0x63de44.
 #include "va.h"
 
-// The standard header prefix is inferred from the GUID operators'
-// position after the address element destructor in Chinese SoD.
+// Evidence: The prefix is inferred. Dreamcast reads objbase.h before dxplay.h.
+// Chinese SoD defers both GUID comparisons until 0x50f700 and 0x50f730,
+// after the address element destructor.
 #include <string>
 #include <limits>
 #include <vector>
 #include <objbase.h>
-// SoD 0x50f700 and 0x50f730 place the GUID comparisons in the
-// precompiled part. CDPlay's inline members follow their first callers.
 #pragma hdrstop
 
 #include "dxplay.h"
 
 #include "dxplay_com.h"
-#include "exceptions.h"
+#include <windowsx.h>
 
-// File-scope DirectPlay enumeration trampolines (defined at the tail of this TU),
-// forward-declared so the Enum* wrappers above them can take their addresses.
 int __stdcall EnumAddressCallback(const GUID&, unsigned long, const void*, void*);
 int __stdcall EnumSession(const DPSESSIONDESC2*, unsigned long*, unsigned long, void*);
-int __stdcall EnumConnectionsCallback(const GUID*, void*, unsigned long, const DPNAME*, unsigned long, void*);
-int __stdcall EnumGroupsCallback(unsigned long, unsigned long, const DPNAME*, unsigned long, void*);
-int __stdcall EnumPlayersCallback(unsigned long, unsigned long, const DPNAME*, unsigned long, void*);
+int __stdcall EnumConnectionsCallback(const GUID*, void*, unsigned long,
+    const DPNAME*, unsigned long, void*);
+int __stdcall EnumGroupsCallback(unsigned long, unsigned long,
+    const DPNAME*, unsigned long, void*);
+int __stdcall EnumPlayersCallback(unsigned long, unsigned long,
+    const DPNAME*, unsigned long, void*);
 
-// One-shot COM apartment guard: the CDPlay base constructor CoInitializes the
-// process the first time any DirectPlay object is built. Retail's inlined copy
-// in the CDPlayLobby constructor tests and sets this byte around CoInitialize
-// (0x4988ca/0x4988d9).
+// Only the first CDPlay object calls CoInitialize.
 DATA(0x006969d8) static bool bCoInitialized = false;
 
-// inlined into the CDPlayLobby (and CDPlayHeroes)
-// constructors. The process is CoInitialized once, guarded by a file-scope
-// flag.
+// Evidence: The lobby constructor tests this guard at 0x4988ca and sets it
+// at 0x4988d9. Chinese SoD retains the base constructor at 0x509b40.
 DC_ADDRESS(0x08a074, 0x70)
 DC_LOC(66, 24)
 CDPlay::CDPlay()
@@ -118,7 +101,7 @@ DC_ADDRESS(0x08a154, 0x4)
 OD_ADDRESS(0x509fe0, 0xe6)
 DC_LOC(134, 37)  // DC stub
 bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
-                                  unsigned long maxPlayers, char* password)
+    unsigned long maxPlayers, char* password)
 {
     if (!m_lpDP)
         return false;
@@ -130,9 +113,11 @@ bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
     desc.lpszSessionNameA = sessionName;
     if (password) {
         desc.lpszPasswordA = password;
+        // Retail bug: the password is passed to Open, but this flag
+        // change never reaches the descriptor.
+        //
         // Dead in retail (never read; SoD 3.1 /Od 0x509fe0, unconfirmed in
-        // Complete): the flag lands in the parameter after desc.dwFlags
-        // took its copy.
+        // Complete): desc.dwFlags already holds the previous flags.
         dwFlags |= DPSESSION_PASSWORDREQUIRED;
     }
     if (m_guid != GUID_NULL)
@@ -169,6 +154,12 @@ bool CDPlay::JoinSession(GUID* lpSessionGuid, char* pPassword)
     return true;
 }
 
+// Query the required buffer size first. The session, name and
+// password come back in the same allocation.
+//
+// Evidence: Dreamcast and VC6 use the same release call for scalar and byte-array
+// deletes here and in the data and connection getters. The exact delete
+// syntax is uncertain.
 VA(0x00496f20, 0x6D)
 DC_ADDRESS(0x08a15c, 0x72)
 OD_ADDRESS(0x50a220, 0xb8)
@@ -307,7 +298,11 @@ bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGr
     return true;
 }
 
-// SoD 3.1 /Od 0x50a6c0 form: the array is cleared through the member just set.
+// Enumeration callbacks receive this as their context. Store and
+// clear the caller's array before DirectPlay starts filling it.
+//
+// Evidence: Chinese SoD clears each array through the saved member. The group,
+// player and lobby enumerations use the same sequence.
 VA(0x004971b0, 0x94)
 DC_ADDRESS(0x08a3cc, 0x46)
 OD_ADDRESS(0x50a6c0, 0x6f)
@@ -349,12 +344,11 @@ bool CDPlay::CloseSession()
     return m_hRes >= 0;
 }
 
-// SoD 3.1 /Od 0x50a820 form: the array is cleared through the member just set.
 VA(0x004972c0, 0x71)
 DC_ADDRESS(0x08a484, 0x44)
 OD_ADDRESS(0x50a820, 0x63)
 DC_LOC(397, 11)
-bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
     m_pGroupArray->Destroy(true);
@@ -364,12 +358,11 @@ bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInsta
     return true;
 }
 
-// SoD 3.1 /Od 0x50a8a0 form: the array is cleared through the member just set.
 VA(0x00497340, 0x71)
 DC_ADDRESS(0x08a4c8, 0x44)
 OD_ADDRESS(0x50a8a0, 0x63)
 DC_LOC(413, 11)
-bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -379,12 +372,11 @@ bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidIn
     return true;
 }
 
-// SoD 3.1 /Od 0x50a920 form: the array is cleared through the member just set.
 VA(0x004973c0, 0x75)
 DC_ADDRESS(0x08a50c, 0x4c)
 OD_ADDRESS(0x50a920, 0x67)
 DC_LOC(429, 11)
-bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -449,6 +441,12 @@ bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsi
     return true;
 }
 
+// The sender identifies system traffic. Only those packets start
+// with a DirectPlay message type.
+//
+//    Receive --+-- from DPID_SYSMSG --> ReceiveSystemMsg --> SysMsg...
+//              |
+//              +-- from a player ----> ReceiveMsg
 VA(0x004975b0, 0xF3)
 DC_ADDRESS(0x08a678, 0xcc)
 OD_ADDRESS(0x50abb0, 0xe1)
@@ -469,7 +467,7 @@ bool CDPlay::Receive(unsigned long* pFromID, unsigned long* pToID, CDPlayMsg* pM
     } while (m_hRes == DPERR_BUFFERTOOSMALL);
     if (m_hRes < 0)
         return false;
-    if (!*pFromID)
+    if (*pFromID == DPID_SYSMSG)
         return ReceiveSystemMsg(*pToID, pMsg);
     return ReceiveMsg(*pFromID, *pToID, pMsg);
 }
@@ -530,17 +528,17 @@ bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
     case DPSYS_CREATEPLAYERORGROUP:
         return SysMsgCreatePlayerOrGroup(reinterpret_cast<DPMSG_CREATEPLAYERORGROUP*>(pMsg->pData), toID);
     case DPSYS_DELETEGROUPFROMGROUP:
-        return SysMsgDeleteGroupFromGroup(reinterpret_cast<DPMSG_ADDGROUPTOGROUP*>(pMsg->pData), toID);
+        return SysMsgDeleteGroupFromGroup(reinterpret_cast<DPMSG_DELETEGROUPFROMGROUP*>(pMsg->pData), toID);
     case DPSYS_DELETEPLAYERFROMGROUP:
-        return SysMsgDeletePlayerFromGroup(reinterpret_cast<DPMSG_ADDPLAYERTOGROUP*>(pMsg->pData), toID);
+        return SysMsgDeletePlayerFromGroup(reinterpret_cast<DPMSG_DELETEPLAYERFROMGROUP*>(pMsg->pData), toID);
     case DPSYS_DESTROYPLAYERORGROUP:
         return SysMsgDestroyPlayerOrGroup(reinterpret_cast<DPMSG_DESTROYPLAYERORGROUP*>(pMsg->pData), toID);
     case DPSYS_HOST:
-        return SysMsgHost(reinterpret_cast<DPMSG_GENERIC*>(pMsg->pData), toID);
+        return SysMsgHost(reinterpret_cast<DPMSG_HOST*>(pMsg->pData), toID);
     case DPSYS_SECUREMESSAGE:
         return SysMsgSecureMessage(reinterpret_cast<DPMSG_SECUREMESSAGE*>(pMsg->pData), toID);
     case DPSYS_SESSIONLOST:
-        return SysMsgSessionLost(reinterpret_cast<DPMSG_GENERIC*>(pMsg->pData), toID);
+        return SysMsgSessionLost(reinterpret_cast<DPMSG_SESSIONLOST*>(pMsg->pData), toID);
     case DPSYS_SETPLAYERORGROUPDATA:
         return SysMsgSetPlayerOrGroupData(reinterpret_cast<DPMSG_SETPLAYERORGROUPDATA*>(pMsg->pData), toID);
     case DPSYS_SETPLAYERORGROUPNAME:
@@ -777,7 +775,7 @@ VA(0x004981d0, 0x8)
 DC_ADDRESS(0x08af3c, 0xa)
 OD_ADDRESS(0x50c110, 0x1e)
 DC_LOC(878, 4)
-bool CDPlay::SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID)
+bool CDPlay::SysMsgHost(DPMSG_HOST* pSysMsg, unsigned long toID)
 {
     m_isHost = true;
     return true;
@@ -792,7 +790,7 @@ bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsig
     return true;
 }
 
-// Shares the return-true CreatePlayerOrGroup body.
+// Evidence: Shares the return-true CreatePlayerOrGroup body.
 DC_ADDRESS(0x08af4c, 0x4)
 DC_LOC(890, 2)  // DC stub
 bool CDPlay::SysMsgDestroyPlayerOrGroup(
@@ -859,7 +857,7 @@ bool CDPlay::GetPlayerName(unsigned long playerId, char* sShort, int maxShort, c
     m_hRes = m_lpDP->GetPlayerName(playerId, name.pData, &size);
     if (m_hRes < 0)
         return false;
-    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.pData));
+    DPNAME* dpName = reinterpret_cast<DPNAME*>(name.pData);
     if (sShort) {
         if (dpName->lpszShortNameA)
             strncpy(sShort, dpName->lpszShortNameA, maxShort);
@@ -950,7 +948,7 @@ bool CDPlay::GetGroupName(unsigned long groupId, char* sShort, int maxShort, cha
     m_hRes = m_lpDP->GetGroupName(groupId, name.pData, &size);
     if (m_hRes < 0)
         return false;
-    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.pData));
+    DPNAME* dpName = reinterpret_cast<DPNAME*>(name.pData);
     if (sShort) {
         if (dpName->lpszShortNameA)
             strncpy(sShort, dpName->lpszShortNameA, maxShort);
@@ -1008,7 +1006,7 @@ void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x50ca20, unconfirmed in Complete):
-// buf's NULL before its allocation.
+// buf is set to NULL before allocation.
 VA(0x00498710, 0x8C)
 DC_ADDRESS(0x08b494, 0x88)
 OD_ADDRESS(0x50ca20, 0xc8)
@@ -1097,11 +1095,15 @@ CDPlayLobby::~CDPlayLobby()
         m_lpLobby->Release();
 }
 
-// DC's older RegisterApp takes four arguments. Complete's caller supplies
-// executableName as a fifth argument for DPAPPLICATIONDESC2's app launcher.
+// Register the game in the current directory and name its launcher.
+//
+// Evidence: Windows adds the fifth argument for the launcher name.
+// Dreamcast records the older four-argument declaration.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x50cdd0, unconfirmed in Complete):
-// an unread 64 stored first; its meaning is unknown (not the descriptor's
-// size). Declaring the descriptor before the directory is /Od's order.
+// The first local holds 64. Its purpose is unknown.
+//
+// Evidence: The descriptor occupies 56 bytes.
 VA(0x004989a0, 0xB7)
 DC_ADDRESS(0x08b60c, 0x4)
 OD_ADDRESS(0x50cdd0, 0xd4)
@@ -1109,9 +1111,9 @@ DC_LOC(1224, 41)  // DC stub
 bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
                               GUID appGuid, char* executableName)
 {
-    unsigned long unusedLength = 0x40;
+    unsigned long unused = 0x40;
     DPAPPLICATIONDESC2 desc;
-    char curDir[0x105];
+    char curDir[MAX_PATH + 1];
     if (!m_lpLobby)
         return false;
     desc.dwSize = sizeof(desc);
@@ -1119,7 +1121,7 @@ bool CDPlayLobby::RegisterApp(char* szAppName, char* szFile, char* szCmd,
     desc.lpszApplicationNameA = szAppName;
     desc.lpszDescriptionA = NULL;
     desc.lpszDescriptionW = NULL;
-    if (!GetCurrentDirectoryA(0x105, curDir))
+    if (!GetCurrentDirectoryA(sizeof(curDir), curDir))
         return false;
     desc.lpszPathA = curDir;
     desc.lpszCurrentDirectoryA = curDir;
@@ -1176,18 +1178,15 @@ DPLCONNECTION* CDPlayLobby::GetConnectionSettings(unsigned long dwAppId, unsigne
     return buf;
 }
 
-// DirectX SDK lobby-launch sequence (the samples' ConnectUsingLobby): size
-// probe, GlobalAllocPtr's GHND GlobalLock(GlobalAlloc()) buffer, then the
-// settings themselves, whose DPLCONNECTION flags say whether the lobby wants
-// this launch to create or join its session. Each mode returns its own flag;
-// the bool return keeps only "lobbied". Retail keeps those two success exits
-// (jge to separate return-0/return-1 epilogues after the second call, the
-// flag load dead once both collapse to true); every single-exit spelling of
-// the final test folds into `setge al` instead (88.42%: ternary, bool/int/
-// byte results, FAILED/SUCCEEDED, goto, nested guards, trailing returns; a
-// `?:` between the two flags scores 66.58%). The buffer is never freed, as
-// retail shows. Dreamcast (no lobby) compiles 1352..1379 out to `return 1`.
-VA(0x00498b70, 0x6E)  // anchor-callee IDirectPlayLobby::GetConnectionSettings probe + GlobalAlloc/GlobalLock; ret 0, src-order
+// A successful second query means the lobby launched this process.
+// Connect checks the settings separately to decide whether to host.
+//
+// Retail bug: The locked settings buffer is never released.
+//
+// Evidence: Chinese SoD 0x50d10a checks DPERR_NOTLOBBIED even though both
+// failure paths return false. Removing the test changes the final
+// branch in Complete. The Dreamcast version is a stub.
+VA(0x00498b70, 0x6E)
 DC_ADDRESS(0x08b69c, 0x4)
 OD_ADDRESS(0x50d080, 0xa4)
 DC_LOC(1351, 30)  // DC stub
@@ -1198,7 +1197,7 @@ bool CDPlayLobby::TestLobbied()
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
     DPLCONNECTION* connection =
-        static_cast<DPLCONNECTION*>(GlobalLock(GlobalAlloc(GHND, size)));
+        static_cast<DPLCONNECTION*>(GlobalAllocPtr(GHND, size));
     if (!connection)
         return false;
     m_hRes = m_lpLobby->GetConnectionSettings(0, connection, &size);
@@ -1256,6 +1255,8 @@ DPLCONNECTION* CDPlayLobby::GetGroupConnectionSettings(unsigned long dpidGroup)
     return buf;
 }
 
+// Retail bug: The settings pointer is used without checking whether
+// GetConnectionSettings succeeded.
 VA(0x00498cd0, 0xAB)
 DC_ADDRESS(0x08b780, 0x88)
 OD_ADDRESS(0x50d300, 0xad)
@@ -1278,11 +1279,10 @@ bool CDPlayLobby::Connect()
     return true;
 }
 
-// The ordinary lobby-message APIs use the same interface and HRESULT state
-// as Complete's connection-setting wrappers. DC1478/1479 proves the
-// null-lobby guard and SendLobbyMessage flags2; no separate retail entries
-// are claimed.
+// Dead in retail (never called; SoD 3.1 /Od 0x50d3e0, unconfirmed in Complete):
+// Send a standard lobby message.
 DC_ADDRESS(0x08b808, 0x5c)
+OD_ADDRESS(0x50d3e0, 0x57)
 DC_LOC(1476, 9)
 bool CDPlayLobby::SendStandardLobbyMsg(
     unsigned long dwAppId, void* pData, unsigned long dwSize)
@@ -1296,7 +1296,10 @@ bool CDPlayLobby::SendStandardLobbyMsg(
     return true;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x50d450, unconfirmed in Complete):
+// Send application data without the standard lobby flag.
 DC_ADDRESS(0x08b864, 0x42)
+OD_ADDRESS(0x50d450, 0x57)
 DC_LOC(1490, 8)
 bool CDPlayLobby::SendLobbyMsg(
     unsigned long dwAppId, void* pData, unsigned long dwSize)
@@ -1310,9 +1313,11 @@ bool CDPlayLobby::SendLobbyMsg(
     return true;
 }
 
-// DC1511..1521 retries after growing CDPlayMsg's buffer. DC1525/1526
-// dispatches SYSTEM/STANDARD messages and negates the handler result.
+// Dead in retail (never called; SoD 3.1 /Od 0x50d4c0, unconfirmed in Complete):
+// Retry after growing the buffer. A system or standard message
+// handled by the lobby is withheld from the application.
 DC_ADDRESS(0x08b8a8, 0xa6)
+OD_ADDRESS(0x50d4c0, 0xba)
 DC_LOC(1503, 24)
 bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 {
@@ -1332,18 +1337,21 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
     return true;
 }
 
-// The four Create*Connection builders follow the DirectX SDK's
-// CreateServiceProviderAddress sample: an untyped address buffer, the
-// element count declared bare and zeroed below, and one element filled and
-// counted at a time.
+// Each builder reserves ten elements for CreateCompoundAddress.
+// Brackets mark optional components. Strings include the final NUL.
 //
-// Evidence: SoD 3.1 /Od 0x50d5b0 keeps address, addressSize, count, the
-// address array, the loop counter, element and the connection at
-// -0x104..-0x12c and zeroes count after the array's constructor. Complete's
-// inline budget (homm3 vc6 states --knob inline) needs this body at cb <=
-// 513 to leave the first return's Destroy a call: an unsigned char* buffer
-// with a for-scope counter is 517 (94.33%), the void* buffer with the
-// counter declared ahead is 511.
+//    TCP/IP   [previous elements] + TCP/IP + [IP address]
+//    IPX      [previous elements] + IPX
+//    Modem                          MODEM  + [modem name] + [phone]
+//    Serial                         SERIAL + [port settings]
+//
+// Retail bug: TCP/IP and IPX never check how many slots remain after
+// copying the previous elements.
+//
+// Evidence: SoD initializes count after constructing the array at 0x50d5fa for
+// TCP/IP and before it at 0x50db08 for IPX. Moving the TCP/IP counter
+// into the loop and typing the buffer as unsigned char* also changes
+// whether VC6 expands Destroy on the first failure path.
 VA(0x00498d80, 0x3C9)
 DC_ADDRESS(0x08b950, 0x4)
 OD_ADDRESS(0x50d5b0, 0x416)
@@ -1511,7 +1519,7 @@ CDPlayConnection* CDPlayLobby::CreateSerialConnection(char* sName, _DPCOMPORTADD
     return conn;
 }
 
-// Shares the return-true body.
+// Evidence: Shares the return-true body.
 DC_ADDRESS(0x08b960, 0x4)
 DC_LOC(1802, 2)  // DC stub
 bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
@@ -1519,9 +1527,9 @@ bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
     return true;
 }
 
-// Clearing the array through the member is /Od's form.
 VA(0x00499900, 0x97)
 DC_ADDRESS(0x08b964, 0x4)
+OD_ADDRESS(0x50e680, 0x9c)
 DC_LOC(1807, 21)  // DC stub
 bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
 {
@@ -1530,13 +1538,10 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     m_pConnectionArray = pConnectionArray;
     m_pConnectionArray->Destroy(true);
     // Dead in retail (never used; SoD 3.1 /Od 0x50e6af, unconfirmed in
-    // Complete): the application GUID is chosen, NULL for GUID_NULL, but
-    // the call passes &m_guid.
+    // Complete): EnumConnections receives &m_guid even for GUID_NULL.
     //
-    // Evidence: the /Od body compares m_guid with GUID_NULL through the GUID
-    // operator (0x50e6c2) and stores the choice, then pushes this + 0x30
-    // (0x50e6e5); Complete (0x499900) and English SoD 3.0, 3.1 and 3.2
-    // (0x4994a0, 0x4999e0, 0x499500) fold the unused choice away.
+    // Evidence: SoD compares the GUID at 0x50e6c2 and passes this + 0x30 at
+    // 0x50e6e5. English SoD 3.0 through 3.2 and Complete omit the test.
     const GUID* application = NULL;
     if (m_guid != GUID_NULL)
         application = &m_guid;
@@ -1547,7 +1552,6 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     return true;
 }
 
-// SoD 3.1 /Od 0x50e750 form: the array is cleared through the member just set.
 VA(0x004999a0, 0x75)
 DC_ADDRESS(0x08b968, 0x48)
 OD_ADDRESS(0x50e750, 0x68)
@@ -1562,7 +1566,6 @@ bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsign
     return true;
 }
 
-// SoD 3.1 /Od 0x50e7e0 form: the array is cleared through the member just set.
 VA(0x00499a20, 0x72)
 DC_ADDRESS(0x08b9b0, 0x46)
 OD_ADDRESS(0x50e7e0, 0x65)
@@ -1577,12 +1580,11 @@ bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsig
     return true;
 }
 
-// SoD 3.1 /Od 0x50e860 form: the array is cleared through the member just set.
 VA(0x00499aa0, 0x78)
 DC_ADDRESS(0x08b9f8, 0x70)
 OD_ADDRESS(0x50e860, 0x6f)
 DC_LOC(1863, 13)
-bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
+bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
     m_pPlayerArray->Destroy(true);
@@ -1594,7 +1596,6 @@ bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray,
     return true;
 }
 
-// SoD 3.1 /Od 0x50e8f0 form: the array is cleared through the member just set.
 VA(0x00499b20, 0x89)
 DC_ADDRESS(0x08ba68, 0x46)
 OD_ADDRESS(0x50e8f0, 0x63)
@@ -1695,24 +1696,24 @@ int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType
     CDPlay* dplay = static_cast<CDPlay*>(lpContext);
     return dplay->AddPlayerEnum(dpid, lpName, dwFlags);
 }
-// Ordinary destructor from array.h: the vtable store precedes Destroy.
+
+// Evidence: The ordinary array destructor installs the vtable before Destroy.
 VA_COMPGEN(0x00499f00, 0x5B, CLASS_DTOR, CDPlayAddressElement_CAutoArray)
 
 template
-VA(0x00499f60, 0x60)  // anchor-body: ret 4 (deleteData param at [ebp+8]) + Destroy loop, no vtable store; called from CreateTCPIPConnection
+VA(0x00499f60, 0x60)
 void CAutoArray<CDPlayAddressElement>::Destroy(bool deleteData);
 
 template
-VA(0x00499fc0, 0x1D)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot2 (Get)
+VA(0x00499fc0, 0x1D)
 CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elementNbr);
 
 template
-VA(0x00499fe0, 0x22)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot3 (Put)
+VA(0x00499fe0, 0x22)
 bool CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element);
 
 template
-VA(0x0049a010, 0x4)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot6 (GetCount)
+VA(0x0049a010, 0x4)
 unsigned long CAutoArray<CDPlayAddressElement>::GetCount();
 
-// CAutoArray<CDPlayAddressElement> scalar deleting destructor (vtable slot 0).
 VA_COMPGEN(0x0049a020, 0x73, SCALAR_DELETING_DTOR, CAutoArray)

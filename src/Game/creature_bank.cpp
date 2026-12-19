@@ -12,13 +12,12 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-// The bank traits table itself, and the pointer every consumer reads it
-// through. Retail proves the split from both ends: the loader below
-// addresses 0x695038 as an IMMEDIATE (a compiland-local array), while
-// get_creature_bank_help_text at 0x40d3f0 reaches the same records with
-// `mov edx, [0x67029c]` - a pointer LOAD. The array carries a constructor,
-// so its cinit initializer at 0x47aa20 is retail's own and stays excluded.
-// Name fits retail's .bss order; no native spelling.
+// The loader fills the table directly. The rest of the game reads
+// it through a const reference.
+//
+// Dreamcast 0x1bf254 points to the unnamed storage at 0x1e195c.
+// In Windows 0x47ab30 fills 0x695038 and the help text at 0x40d3f0
+// follows 0x67029c. The backing array name is inferred.
 DATA(0x00695038)
 static type_creature_bank_traits g_creatureBankTypesImp[const_creature_bank_types];
 
@@ -26,23 +25,22 @@ DATA(0x0067029c)
 const type_creature_bank_traits (&const_creature_bank_traits)[const_creature_bank_types] =
     g_creatureBankTypesImp;
 
-// The name string and each level's armyGroup supply all the construction.
-// SoD emits the traits constructor, its destructor and the level constructor
-// in that order. Dreamcast attributes all three to creature_bank.cpp:25.
+// Each bank name and its four armies need construction. Dreamcast
+// attributes the generated constructor and destructor to the table.
 VA_COMPGEN(0x0047aad0, 0x5E, CLASS_CTOR, type_creature_bank_traits)
 MAC_COMPGEN_ADDRESS(0x089f90, 0x54, CLASS_CTOR, type_creature_bank_traits)
 
 // The Mac array-construction descriptor at TOC-0x75bc names this constructor.
 MAC_COMPGEN_ADDRESS(0x089fe4, 0x30, CLASS_CTOR, type_creature_bank_level)
 
-// original initialize_creature_bank_level.
-// DC proves static linkage and both reference parameters; inlined in
-// initialize_creature_bank_traits.
+// The sheet gives counts and chances. The caller supplies the creature
+// types, so skip the columns containing their names.
 DC_ADDRESS(0x070fe0, 0x14a)
 MAC_ADDRESS(0x0893bc, 0x19c)
 DC_LOC(32, 30)
-static void initialize_creature_bank_level(type_creature_bank_level& traits,
-                                       const std::vector<char*>& resource)
+static void initialize_creature_bank_level(
+    type_creature_bank_level& traits,
+    const TSpreadsheetResource::TStringVector& resource)
 {
     int column = 2;
     int i;
@@ -82,10 +80,9 @@ bool initialize_creature_bank_traits()
         DATA_COMPGEN(0x006703a8, creatureBankSpreadsheetName, "crbanks.txt"));
     if (!sheet)
         return false;
-    // DC retains ResourceManager::Dispose; the wrapper is inlined.
     // Retail bug: the guard admits 13 rows (two headers and one per
     // bank), but the loop below reads a row per bank level, 2 + 11 * 4.
-    if (sheet->GetNumberOfRows() < 13) {
+    if (sheet->GetNumberOfRows() < const_creature_bank_types + 2) {
         ResourceManager::Dispose(sheet);
         return false;
     }
@@ -141,9 +138,8 @@ bool initialize_creature_bank_traits()
     return true;
 }
 
-// Inlined at all five of
-// initialize_creature_bank's call sites. The free-slot cursor starts AT the
-// slot being split and is carried across the whole run.
+// Divide the remaining troops between the original stack and each
+// new stack. Keep searching forward from the last free slot.
 DC_ADDRESS(0x071218, 0xb8)
 MAC_ADDRESS(0x089704, 0x9c)
 DC_LOC(146, 16)
@@ -163,19 +159,8 @@ static void split_slot(armyGroup& army_group, long slot, long groups)
     }
 }
 
-// One roll picks the level: the first three weights are walked down until
-// the running roll goes non-positive, and falling off the end selects the
-// fourth. The chosen record's guards, resource row, reward creature and
-// reward count are copied straight into the bank, then four artifact loops
-// draw from the relic, major, minor and treasure classes in that order.
-
-// The guard split is a three-case switch on the army count, and its arms
-// also decide which slot the upgrade roll may promote: one stack becomes
-// five groups and slot 2 is the candidate, two become 2+3 with slot 3, and
-// three become 2+2 with slot 0.
-
-// DC records bank as
-// type_creature_bank& (parameter sp+0x34).
+// A roll above the first three weights selects the fourth level.
+// Draw artifact rewards from the highest class down.
 VA(0x0047ad90, 0x36E)
 DC_ADDRESS(0x0712d0, 0x210)
 MAC_ADDRESS(0x0897a0, 0x348)
@@ -209,6 +194,13 @@ void initialize_creature_bank(type_creature_bank& bank,
     for (drawn = 0; drawn < level->m_treasureArtifacts; ++drawn)
         bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassTreasure));
 
+    // Each letter is one starting stack. Brackets mark the slot
+    // tested for an upgrade after splitting.
+    //
+    //    A       ->   A  A [A] A  A
+    //    A B     ->   A  B  B [A] A
+    //    A B C   ->  [A] B  C  B  A
+    //    A B C D ->  [A] B  C  D
     long slot = 0;
     switch (bank.guards.GetNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:

@@ -1,8 +1,7 @@
 #include "va.h"
 
-// Evidence for <string>: SoD 3.1's border object ends in the guarded
-// initializer pair the library's stream headers leave (0x4973a0, 0x4973c0);
-// ours has it only with a header that includes them.
+// Evidence: SoD 3.1 retains the two stream initializers at 0x4973a0 and
+// 0x4973c0 associated with the string header.
 #include <string>
 #include <string.h>
 
@@ -16,7 +15,6 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-// Ordinary source-local body, inlined in the three derived constructors.
 DC_ADDRESS(0x05433c, 0x3c)
 MAC_ADDRESS(0x05e244, 0x38)
 DC_LOC(34, 2)
@@ -43,11 +41,8 @@ border::~border()
 {
 }
 
-// Complete removes widget's focusable storage (see widget.h), and the
-// parameter with it: the /Od SoD 3.1 body (0x495f70) takes six arguments
-// (ret 0x18) where Dreamcast's takes a seventh `focusable`, and its four
-// derived constructors push six. The derived constructors inline this
-// forwarding call to widget::initialize.
+// Evidence: SoD 3.1 at 0x495f70 and its callers pass six arguments.
+// The extra focusable argument belongs to the DC widget interface.
 DC_ADDRESS(0x054408, 0x36)
 MAC_ADDRESS(0x05e32c, 0x20)
 DC_LOC(67, 4)
@@ -96,10 +91,10 @@ int border::Main(message& msg)
                 msg.codeX = WIDGET_SELECT;
             }
             if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             msg.id = MESSAGE_WIDGET;
             msg.codeY = id;
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         return 0;
 
@@ -111,11 +106,11 @@ int border::Main(message& msg)
         if (status & WIDGET_SELECTED) {
             status &= ~WIDGET_SELECTED;
             if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
             msg.codeY = id;
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         return 0;
     default:
@@ -124,9 +119,7 @@ int border::Main(message& msg)
     return widget::Main(msg);
 }
 
-// E:\gamedcs\border.cpp:153/154. The DC body returns zero; its public
-// UAA_N_N0 signature proves native bool for the return and both
-// parameters. Shares iconWidget's body.
+// Returning false lets Main forward the selection to the parent.
 DC_ADDRESS(0x054590, 0x4)
 MAC_ADDRESS(0x05e57c, 0x8)
 DC_LOC(153, 2)  // DC stub
@@ -135,13 +128,11 @@ bool border::handle_click(bool down_click, bool right_click)
     return false;
 }
 
-// Shares textWidget's empty two-argument body.
 DC_ADDRESS(0x054594, 0x4)
 MAC_ADDRESS(0x05e584, 0x4)
 DC_LOC(158, 2)  // DC stub
 void border::zBufferDraw(unsigned short* zBuffer, int id) const {}
 
-// Shares the empty no-argument body.
 DC_ADDRESS(0x054598, 0x4)
 MAC_ADDRESS(0x05e588, 0x4)
 DC_LOC(161, 2)  // DC stub
@@ -168,12 +159,6 @@ void coloredBorder::Draw() const
         parentWindow->y + y, width, height, color);
 }
 
-// Six of the seven arguments go to
-// widget::initialize in x,y,w,h,id,style order; the sixth argument is the
-// colour stored at +0x30, which fixes the DC parameter order (..., int
-// color_, int style). The colorize flag at +0x34 is a byte.
-//
-// widget::initialize runs in the constructor BODY, not a base initializer.
 VA(0x00450130, 0x6D)
 DC_ADDRESS(0x054650, 0x80)
 MAC_ADDRESS(0x05e58c, 0x88)  // anchor-bracket + arity (`ret 0x1c`)
@@ -194,7 +179,6 @@ VA_COMPGEN(0x004501a0, 0x21, SCALAR_DELETING_DTOR, coloredBorderFrame)
 VA_COMPGEN(0x004501d0, 0xB, IMPLICIT_DTOR, coloredBorderFrame)
 MAC_COMPGEN_ADDRESS(0x05ef68, 0x60, IMPLICIT_DTOR, coloredBorderFrame)
 
-// Shares the empty two-argument body with border and textWidget.
 DC_ADDRESS(0x0546d0, 0x4)
 MAC_ADDRESS(0x05e614, 0x4)
 DC_LOC(210, 2)  // DC stub
@@ -235,13 +219,13 @@ int coloredBorderFrame::Main(message& msg)
         case WIDGET_SET_COLOR:
             if (msg.codeY == id) {
                 color = msg.extra & 0xFFFF;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_COLORIZE:
             if (msg.codeY == id) {
                 colorize = msg.extra != 0;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         }
@@ -287,8 +271,8 @@ void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
     if (borderBitmap)
         borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
             parentWindow->x + x, parentWindow->y + y,
-            WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-            WINDOW_SCREEN_WIDTH * 2, id);
+            SCREEN_WIDTH, SCREEN_HEIGHT,
+            SCREEN_WIDTH * 2, id);
 }
 
 VA(0x00450450, 0x44)
@@ -321,7 +305,6 @@ int bitmapBorder::GetRealHeight() const
     return borderBitmap ? borderBitmap->GetHeight() : 0;
 }
 
-// Inlined in Main's SET_PALETTE arm.
 DC_ADDRESS(0x054988, 0x38)
 MAC_ADDRESS(0x05e9dc, 0x6c)
 DC_LOC(323, 12)
@@ -382,13 +365,13 @@ int bitmapBorder::Main(message& msg)
             switch (msg.codeX) {
             case WIDGET_SET_PALETTE:
                 SetPalette(reinterpret_cast<const char*>(msg.extra));
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_IMAGE:
                 SetImage(reinterpret_cast<const char*>(msg.extra));
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
         }
     }
@@ -423,7 +406,6 @@ bitmapBorder16::~bitmapBorder16()
         ResourceManager::Dispose(borderBitmap16);
 }
 
-// Shares the empty two-argument body.
 DC_ADDRESS(0x054ba4, 0x4)
 MAC_ADDRESS(0x05ecfc, 0x4)
 DC_LOC(415, 2)  // DC stub
@@ -441,6 +423,7 @@ void bitmapBorder16::Draw() const
             parentWindow->x + x, parentWindow->y + y, false);
 }
 
+// Draw2 takes the stored position as screen coordinates.
 VA(0x00450810, 0x44)
 DC_ADDRESS(0x054bf0, 0x3a)
 MAC_ADDRESS(0x05ed8c, 0x78)
@@ -453,8 +436,6 @@ void bitmapBorder16::Draw2() const
             x, y, false);
 }
 
-// Shares bitmapBorder::GetRealWidth: both bitmap types put Width at +0x24
-// after their resource base.
 DC_ADDRESS(0x054c2c, 0x20)
 MAC_ADDRESS(0x05ee04, 0x1c)
 DC_LOC(431, 2)
@@ -463,7 +444,6 @@ int bitmapBorder16::GetRealWidth() const
     return borderBitmap16 ? borderBitmap16->GetWidth() : 0;
 }
 
-// Shares bitmapBorder::GetRealHeight.
 DC_ADDRESS(0x054c4c, 0x20)
 MAC_ADDRESS(0x05ee20, 0x1c)
 DC_LOC(436, 2)
@@ -472,8 +452,6 @@ int bitmapBorder16::GetRealHeight() const
     return borderBitmap16 ? borderBitmap16->GetHeight() : 0;
 }
 
-// bitmapBorder::SetImage one class up with the
-// hi-colour loader. No VA: inlined into Main.
 DC_ADDRESS(0x054c6c, 0x2c)
 MAC_ADDRESS(0x05ee3c, 0x74)
 DC_LOC(441, 6)
@@ -487,11 +465,7 @@ void bitmapBorder16::SetImage(const char* bitmap_name)
     borderBitmap16 = ResourceManager::GetBitmap16(bitmap_name);
 }
 
-// bitmapBorder::Main one class up, arm for arm.
-// Only two commands survive on the 16-bit variant. SET_PALETTE is an EMPTY
-// accepting arm, which is what a hi-colour image with no palette to retint
-// leaves. The SET_IMAGE arm calls bitmapBorder16::SetImage, inlined here
-// (Main is its only caller).
+// Direct-color bitmaps accept palette messages without changing the image.
 VA(0x00450860, 0xC6)
 DC_ADDRESS(0x054c98, 0x84)
 MAC_ADDRESS(0x05eeb0, 0xb0)
@@ -511,10 +485,10 @@ int bitmapBorder16::Main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_PALETTE:
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_IMAGE:
                 SetImage(reinterpret_cast<const char*>(msg.extra));
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
         }
     }

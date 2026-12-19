@@ -3,7 +3,6 @@
 
 #include "lineplacement.h"
 #include <assert.h>
-#include "homm3_int.h"
 #include "terrain.h"
 #include "terrain_type.h"
 
@@ -35,7 +34,7 @@ TRoadOp::~TRoadOp()
 // All road types share one tileset.
 VA(0x0055f320, 0x08)
 MAC_ADDRESS(0x253fc0, 0x8)
-const TLineTilesetTraits& TRoadOp::getTilesetTraits(u32) const
+const TLineTilesetTraits& TRoadOp::getTilesetTraits(unsigned int) const
 {
     return g_rmgRoadLineTileTraits;
 }
@@ -50,7 +49,7 @@ void TRoadOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellI
 
 VA(0x0055f330, 0x17)
 MAC_ADDRESS(0x25401c, 0x30)
-void TRoadOp::_setCellType(const TTilePoint& point, u32 type)
+void TRoadOp::_setCellType(const TTilePoint& point, unsigned int type)
 {
     assert(type >= 0 && type < kNumRoadTypes);
     m_adapter->setTileRoadType(point, static_cast<TRoadType>(type));
@@ -78,7 +77,7 @@ void TRoadOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* p
 
 VA(0x0055f390, 0x13)
 MAC_ADDRESS(0x254118, 0x30)
-u32 TRoadOp::_getCellType(const TTilePoint& point) const
+unsigned int TRoadOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getTileRoadType(point);
 }

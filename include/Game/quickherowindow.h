@@ -6,10 +6,6 @@
 
 class hero;
 
-// Retail's constructor initializes heroWindow directly and the deleting
-// destructor passes the same allocation head back to operator delete. No
-// derived storage is touched; the DC 0x44 size differs only by its 12-byte
-// vector/base layout, while retail inherits the byte-proven 0x4c base.
 class TQuickHeroWindow : public heroWindow {
 public:
     enum TViewLevel {
@@ -18,7 +14,10 @@ public:
         ViewAll = 2
     };
 
-    // Dreamcast CodeView names this id set TQuickHeroWindow::EOtherWidgetIDs.
+    TQuickHeroWindow(hero* thisHero, TViewLevel view_level);
+    virtual ~TQuickHeroWindow();
+    void QuickWindowWait();
+
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 2000,
         PORTRAIT_ID = 2001,
@@ -48,10 +47,6 @@ public:
     };
 
     enum { NWIDGETS = 25 };
-
-    TQuickHeroWindow(hero* thisHero, TViewLevel view_level);
-    virtual ~TQuickHeroWindow();
-    void QuickWindowWait();
 };
 SIZE(TQuickHeroWindow, 0x4c);
 

@@ -13,6 +13,7 @@
 #include "map_io.h"
 
 #include "advmgr_objects.h"
+#include "creaturegenerator4.h"
 #include "csprite.h"
 #include "game.h"
 #include "seerhut.h"
@@ -33,7 +34,6 @@ DC_LOC(46, 14)
 void ExtraInfoUnion::SetCellVisited(short player)
 {
     if (player >= 0 && player < kNumPlayers) {
-        // DC mapcell.cpp:49 calls the canonical Game.h GetTeam member.
         int team = gpGame->GetTeam(player);
 
         for (int x = 0; x < kNumPlayers; ++x) {
@@ -68,26 +68,12 @@ int NewfullMap::readTimedEventList(TAbstractFile* infile, int mapVersion)
     return 0;
 }
 
-// The timed-event record.  Field order is fixed independently by Save
-// (0x4fc440, exact): message, seven resource deltas, the player mask, the
-// two apply-to flags, then the first-occurrence day and the repeat interval.
-
-// Three details are retail's and none of them is tidy.  The record carries
-// TWO strings and the first is read into a throwaway - `readString` runs
-// once against a local and once against Message, which is why this body owns
-// a std::string it never reads and why every error path below the first read
-// releases it.  The first-occurrence day is incremented after reading
-// (`inc word ptr [ebx]`), so the stream stores it zero-based.  And the record
-// ends with sixteen discarded bytes.
-
-// The apply-to-human flag is gated on the map format: Shadow of Death maps
-// (format 28) store it; older formats force it on rather than read it.
-// (The version is NewfullMap::Read's mapVersion, not a save version: Load
-// gates the same flag at save version 42.)
-// DC locals prove int count, string throwAway, and char padding[16].
+// A map event starts with its editor name and message. Only the message
+// survives in a saved game. Map days start at zero. The record ends
+// with sixteen reserved bytes.
 VA(0x004fc1a0, 0x1EE)
 DC_ADDRESS(0x0eb7d0, 0x1ce)
-MAC_ADDRESS(0x11d5f0, 0x284)  // order-map: callers readTimedEventList + readTownData (inlined TTownEvent::Read), calls readString 0x4c6010; EH-bearing
+MAC_ADDRESS(0x11d5f0, 0x284)
 OD_ADDRESS(0x5a1e20, 0x21e)
 DC_LOC(85, 39)
 int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
@@ -134,7 +120,6 @@ int TTimedEvent::Read(TAbstractFile* infile, int mapVersion)
     return 0;
 }
 
-// DC records separate int_buffer/count/x/err locals.
 VA(0x004fc390, 0xA5)
 DC_ADDRESS(0x0eb9a0, 0x98)
 MAC_ADDRESS(0x11d874, 0xc4)
@@ -296,7 +281,6 @@ int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
     return 0;
 }
 
-// DC records int_buffer/count/x/err separately.
 VA(0x004fc770, 0xFA)
 DC_ADDRESS(0x0ebd24, 0x98)
 MAC_ADDRESS(0x11df10, 0xbc)
@@ -322,8 +306,6 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
     return 0;
 }
 
-// CodeView calls the base at dc 0xebdca and deliberately ignores its result;
-// inlined in saveTownEventList.
 DC_ADDRESS(0x0ebdbc, 0x7e)
 MAC_ADDRESS(0x11dfcc, 0xc0)
 DC_LOC(283, 22)
@@ -372,8 +354,6 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// Complete adds saveVersion for the canonical base loader; inlined in the
-// list caller. CodeView calls the base at dc 0xebefa and ignores its result.
 DC_ADDRESS(0x0ebeec, 0x7e)
 MAC_ADDRESS(0x11e13c, 0xc0)
 DC_LOC(329, 22)
@@ -397,8 +377,6 @@ int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// Dreamcast retains an out-of-line copy; is_diggable and get_special_terrain
-// inline this ordinary lookup.
 DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
 DC_LOC(354, 3)
@@ -513,7 +491,6 @@ bool NewmapCell::is_diggable() const
     return true;
 }
 
-// DC 0xec354/0xec396 test giCurPlayerBit; retail reads 0x69ccc4.
 VA(0x004fcdc0, 0x58)
 DC_ADDRESS(0x0ec324, 0x8e)
 MAC_ADDRESS(0x11e5f8, 0xb4)
@@ -570,11 +547,9 @@ TAdventureObjectType NewmapCell::get_special_terrain() const
     return NOTHING;
 }
 
-// Chinese SoD 0x5a3130 gives the const classifier bucket 3215 in
-// 3214..3215. The inferred name follows get_special_terrain(), which
-// returns the adventure object. Only five of those objects affect magic.
+// Only five of the special terrain objects affect spell mastery.
 VA(0x004fcf40, 0x112)
-MAC_ADDRESS(0x11e7f8, 0x88)  // hd-crossbuild, anchor-callee
+MAC_ADDRESS(0x11e7f8, 0x88)
 OD_ADDRESS(0x5a3130, 0x140)
 TSpecialTerrainType NewmapCell::get_special_magic_terrain() const
 {
@@ -607,11 +582,9 @@ NewfullMap::NewfullMap()
 
 VA_COMPGEN(0x004fd1c0, 0x18, DEFAULT_CTOR_CLOSURE, CObjectType)
 
-// DC line 532 calls Close before member destruction. Complete additionally
-// disposes the sprite resources here.
 VA(0x004fd1e0, 0x271)
 DC_ADDRESS(0x0ec6a4, 0x80)
-MAC_ADDRESS(0x11ef58, 0x22c)  // anchor-global
+MAC_ADDRESS(0x11ef58, 0x22c)
 OD_ADDRESS(0x5a34c0, 0x17a)
 DC_LOC(530, 4)
 NewfullMap::~NewfullMap()
@@ -625,9 +598,7 @@ NewfullMap::~NewfullMap()
     Sprites.clear();
 }
 
-// DC lines 539/541/542 prove the guard, array deletion and null store.
-// Complete also deletes and clears the quests. The destructor and Init
-// share this cleanup. Only the destructor disposes of sprites.
+// Init reuses the map's sprites. Only the destructor releases them.
 DC_ADDRESS(0x0ec724, 0xe8)
 MAC_ADDRESS(0x11f184, 0xa0)
 DC_LOC(537, 8)
@@ -645,7 +616,6 @@ void NewfullMap::Close()
 
 VA_COMPGEN(0x004fd460, 0x58, VECTOR_DELETING_DTOR, NewmapCell)
 
-// CodeView marks this destructor compiler-generated (dc 0xf4bdc).
 VA_COMPGEN(0x004fd4c0, 0x26, IMPLICIT_DTOR, NewmapCell)
 
 VA(0x004fd4f0, 0x160)
@@ -728,7 +698,6 @@ int NewfullMap::Read(TAbstractFile* infile, int size, bool two_layers,
     return 0;
 }
 
-// Inlined in NewfullMap::Save; Mac retains it.
 MAC_ADDRESS(0x11f5cc, 0xb0)
 int NewfullMap::SaveSeerList(TAbstractFile* outfile)
 {
@@ -742,13 +711,7 @@ int NewfullMap::SaveSeerList(TAbstractFile* outfile)
     return 0;
 }
 
-// DC TSeerHut::LoadSeerList (0x12d854, seerhut.cpp:503..522) owns the
-// count/read/resize/row-load operation. Complete moves the pool into this
-// map, makes row load void, and registers quests in m_quests.
-//
-// Evidence: the SoD jump table places this body (0x5a3e30) and its save
-// twin (0x5a3d80) under Dreamcast's capitalized names as NewfullMap
-// members (buckets 2040 of 2037..2041 and 4705 of 4704..4707).
+// Register the huts' quests with the map so Close can delete them.
 MAC_ADDRESS(0x11f67c, 0x11c)
 int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
 {
@@ -770,8 +733,6 @@ int NewfullMap::LoadSeerList(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// Inlined in save; Mac retains it. The count is narrowed at the
-// serialization boundary.
 MAC_ADDRESS(0x11f798, 0x9c)
 void NewfullMap::save_quest_guards(TAbstractFile* outfile)
 {
@@ -781,31 +742,9 @@ void NewfullMap::save_quest_guards(TAbstractFile* outfile)
         m_questGuardList[i].save(outfile);
 }
 
-// Savegame-only quest-guard list loader. Load calls this only for version 25
-// and newer, immediately after the older seer-hut list. Retail reads the
-// 16-bit count without branching on the byte count, resizes the five-byte
-// type_quest_guard vector, loads every row, and registers each non-null polymorphic
-// quest record in m_quests just as the seer-hut loop in Load does.
-
-// The quest pointer is a named local read once before the test: Mac
-// 0x11f8a8..0x11f8b8 loads it, stores it to its own slot ahead of the branch
-// and pushes that slot, and retail stores [ebp-4] in the shadow of the same
-// test. Retail also keeps resize's erase out of line, which the budget rule
-// allows only with six root inline candidates after the count read (the
-// resize body then starts at 886/5 = 177 and reaches erase's 69 with 51;
-// with five it starts at 221 and erase expands, 85.90%). Two subscripts and
-// the push_back leave one candidate missing, so the pointer read goes
-// through type_quest_guard's accessor. SoD 3.1 calls the same getter at 0x5a4061
-// and 0x5a3ec8 in the seer-hut loader. Its name is inferred.
-// Native Mac 0x11f86c decodes the little-endian count; 0x11f924..0x11f930
-// increments an index and compares against the unchanged count.
-// Both _Ufill calls reach 0x48d940. LINK folds the pointer specialization
-// with the campaign's four-byte hero ID specialization.
-//
-// Evidence: load_quest_guards, save_quest_guards, read_quest_guard and
-// read_hero_placeholder fit the SoD 3.1 jump table.
+// Saved games from version 25 onward store quest guards after seer huts.
 VA(0x004fd950, 0x268)
-MAC_ADDRESS(0x11f834, 0x114)  // caller Load 0xfdbc0; type_quest_guard ctor/load + vector resize/push_back
+MAC_ADDRESS(0x11f834, 0x114)
 OD_ADDRESS(0x5a3fe0, 0xac)
 void NewfullMap::load_quest_guards(
     TAbstractFile* infile, int saveVersion)
@@ -821,11 +760,9 @@ void NewfullMap::load_quest_guards(
     }
 }
 
-// Dreamcast's int count is the reusable result of the layer/list loaders,
-// distinct from Complete's signed-short seerCount read from the save stream.
 VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
-MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
+MAC_ADDRESS(0x11f948, 0x274)
 OD_ADDRESS(0x5a40c0, 0x27a)
 DC_LOC(679, 78)
 int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
@@ -896,20 +833,11 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:759
-// The save-game driver: two layers, the objects, then the five custom
-// record sets in the order their vectors sit in the class - black boxes,
-// treasure, monsters, seer huts, quest guards - and finally the two event
-// lists. The five custom sets' headers are two-byte counts taken from
-// size(); the object and event lists' are four-byte.
-
-// The first three sets retain their DC-proven ordinary member helpers.
-// Complete's seer pool belongs to this map (DC SaveSeerList is a static
-// TSeerHut helper); the friend relationship permits calling private
-// TSeerHut::save.
+// The five custom lists have two-byte counts. Object and event lists
+// have four-byte counts.
 VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
-MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, type_quest_guard::save
+MAC_ADDRESS(0x11fbbc, 0x164)
 OD_ADDRESS(0x5a43e0, 0x132)
 DC_LOC(759, 46)
 int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
@@ -951,31 +879,12 @@ int NewfullMap::Save(TAbstractFile* outfile, int size, bool two_layers)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:809
-// The .h3m map-layer reader, and NOT the twin of saveMapLayer: the map
-// format carries seven bytes per cell where the save format carries the
-// whole record.  Six of them are the terrain/river/road set-index pairs;
-// the seventh is a flag byte whose low six bits are the mirror flags, one
-// bit each, and whose bit 6 marks a coastal square.
-
-// Everything after that byte is derived, not read, which is why this body
-// writes flags the stream never mentions:
-//   - a coastal square on anything but water becomes an ANCHOR_POINT and
-//     loses its trigger bit;
-//   - rock is the one impassable ground;
-//   - shallow water (index below 20) is beach border;
-//   - water, lava, rivers and roads are the animated surfaces.
-// The flag byte's bit 6 and the cell's Passable bit share a position by
-// coincidence; the byte is tested with `& 0x40` and never stored whole.
-
-// DC names plain char char_buffer; its 861..866 flag groups mask each bit
-// and test truth before the bitfield assignment.
-// DC and SoD 3.1 /Od 0x5a4560 declare c, y, x and count in that order and
-// store each read result in count. The staging byte belongs to the inner
-// loop: declared beside count, Complete's /O2 body drops to 80.35%.
+// Each .h3m cell stores three pairs of surface and image indices followed
+// by a flag byte. Bits 0 to 5 flip the images and bit 6 marks the coast.
+// A saved game also stores the flags and objects derived from this data.
 VA(0x004fe220, 0x26B)
 DC_ADDRESS(0x0ecf98, 0x3ea)
-MAC_ADDRESS(0x11fd20, 0x394)  // order-map: leaf (file I/O devirtualized-inline); called x2 by Read 0xfd690 in the layer slot
+MAC_ADDRESS(0x11fd20, 0x394)
 DC_LOC(809, 96)
 int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 {
@@ -1041,7 +950,7 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 
             if (c->GroundSet == eTerrainWater
                 || c->GroundSet == eTerrainLava
-                || c->RiverSet != 0 || c->RoadSet != 0)
+                || c->RiverSet != eRiverNone || c->RoadSet != eRoadNone)
                 c->Animated = 1;
 
             ++c;
@@ -1050,8 +959,6 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
     return size * size;
 }
 
-// DC records separate byte, unsigned/signed short, int and unsigned-long
-// staging, count and two scoped x counters.
 VA(0x004fe490, 0x22A)
 DC_ADDRESS(0x0ed384, 0x302)
 MAC_ADDRESS(0x1200b4, 0x334)
@@ -1134,14 +1041,10 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
     return size * size;
 }
 
-// The game converts each loaded map cell when reading a save older than version 25.
-// The seven non-default lookup-table entries are object ids 5, 22, 54, 63,
-// 101, 105 and 108; the case spellings below are therefore byte-proven.
-// Each arm snapshots the old packed value before writing through the cell's
-// current typed view, because the source and destination share one dword.
-// SoD 3.1 /Od 0x5a4e70 gives each arm its own snapshot slot.
+// Saves before version 25 pack seven object types differently. Copy the
+// old fields first because the converted fields occupy the same word.
 VA(0x004fe6c0, 0x254)
-MAC_ADDRESS(0x1203e8, 0x2d8)  // caller loadMapLayer; v25 gate + seven-arm bitfield upgrade
+MAC_ADDRESS(0x1203e8, 0x2d8)
 OD_ADDRESS(0x5a4e70, 0x4cc)
 void convert_extra_info(NewmapCell* cell, int saveVersion)
 {
@@ -1164,7 +1067,7 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
     case DEAD_GUY: {
         LegacySkeletonInfo legacy =
             *reinterpret_cast<LegacySkeletonInfo*>(&cell->extraInfo);
-        cell->skeleton_info.artifact = legacy.artifact;
+        cell->skeleton_info.artifact = TArtifact(legacy.artifact);
         cell->skeleton_info.has_treasure = legacy.has_treasure;
         cell->skeleton_info.id = legacy.id;
         break;
@@ -1177,6 +1080,7 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
         cell->monster_info.disposition = legacy.disposition;
         cell->monster_info.never_flee = legacy.never_flee;
         cell->monster_info.dont_grow = legacy.dont_grow;
+        // Retail bug: converting the old twelve-bit index loses its top four bits.
         cell->monster_info.index = legacy.index;
         cell->monster_info.m_growthRemainder = 0;
         cell->monster_info.custom = legacy.custom;
@@ -1224,10 +1128,6 @@ void convert_extra_info(NewmapCell* cell, int saveVersion)
     }
 }
 
-// The two-byte object type widens into the four-byte enum field.  That is
-// the one crossing this body cannot spell without a cast: the stream
-// carries sixteen bits and TAdventureObjectType is a full int, so the
-// widening is a real domain crossing, not a modelling slip.
 VA(0x004fe920, 0x2E5)
 DC_ADDRESS(0x0ed688, 0x2fc)
 MAC_ADDRESS(0x1206c0, 0x354)
@@ -1315,8 +1215,6 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
     return size * size;
 }
 
-// DC proves the ordinary helper, boatType/x/y locals and call order.
-// Inlined in readObject's BOAT arm, which discards the status.
 DC_ADDRESS(0x0ed984, 0x98)
 MAC_ADDRESS(0x120a14, 0x84)
 DC_LOC(1095, 10)
@@ -1342,8 +1240,6 @@ CObjectType* CObject::get_object_type_ptr() const
     return &gpGame->worldMap.ObjectTypes[TypeID];
 }
 
-// Dreamcast retains this source helper out of
-// line; Complete inlines its uses.
 DC_ADDRESS(0x0eda4c, 0x6c)
 MAC_ADDRESS(0x120ab8, 0x80)
 DC_LOC(1119, 7)
@@ -1420,7 +1316,6 @@ int NewfullMap::readGeneratorData(
     return 0;
 }
 
-// readObject discards the -1/0 status.
 DC_ADDRESS(0x0edd14, 0xd2)
 MAC_ADDRESS(0x120d94, 0xdc)
 DC_LOC(1199, 23)
@@ -1443,7 +1338,6 @@ int NewfullMap::readHolyGrailData(TAbstractFile* infile, CObject* grailObject)
     return 0;
 }
 
-// readObject discards the final status.
 DC_ADDRESS(0x0edde8, 0x70)
 MAC_ADDRESS(0x120e70, 0xa4)
 DC_LOC(1224, 20)
@@ -1455,7 +1349,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     if (count < sizeof(char_buffer)) {
         return -1;
     }
-    shrineObject->shrine_info.spell = char_buffer;
+    shrineObject->shrine_info.spell = SpellID(char_buffer);
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -1511,8 +1405,6 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
     return 0;
 }
 
-// DC mapcell.cpp:1293 records this ordinary public member.
-// Inlined in Save. The file interface replaces DC gzwrite through void*.
 DC_ADDRESS(0x0edf80, 0xa0)
 MAC_ADDRESS(0x121094, 0xc4)
 DC_LOC(1293, 20)
@@ -1575,10 +1467,6 @@ int NewfullMap::loadTreasureList(TAbstractFile* infile)
     return 0;
 }
 
-// CodeView proves this NewfullMap member (inlined in its callers); the
-// record is a reference in the formal list. DC stores both loadString and
-// read results in count; the first result is intentionally overwritten
-// before the scalar read guard.
 DC_ADDRESS(0x0ee12c, 0x76)
 MAC_ADDRESS(0x1212ac, 0xa0)
 DC_LOC(1362, 19)
@@ -1660,10 +1548,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         }
     }
 
-    // The scroll's own payload, read whether or not a custom treasure
-    // record preceded it: the spell id into the low byte of extraInfo,
-    // then three bytes of padding whose short count is the only failure
-    // this tail reports.
+    // The spell follows the optional treasure record.
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
@@ -1718,45 +1603,8 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:1524
-// The map-file twin of loadBlackBox (0x500430), field for field.
-
-// Two things separate it from the save-file reader.  readTreasureData is
-// CALLED where loadBlackBox inlines its twin, and the two narrow/wide width
-// tests read from DIFFERENT sources: the artifact ids consult
-// gpGame->sMapHeader.iVersion while the creature ids consult the
-// mapVersion PARAMETER.  Both gates are retail's, and the asymmetry is the
-// same one readGarrisonData carries.
-
-// The two width tests also do not spell their store the same way, and the
-// bytes are explicit about it: the artifact arms each write
-// `m_artifacts[x]` themselves (`mov [edx+4*edi],ecx` in one arm,
-// `mov [eax+4*edi],edx` in the other), while the creature arms join first and
-// store once (`mov [ebx-0x1c],eax`) so the loop's induction pointer anchors on
-// numTroops rather than armies - the same induction-base shape as
-// readGarrisonData.  Both width tests read UNCHECKED; only the troop count
-// that follows is checked.
-
-// The record ends with eight discarded bytes whose short count is folded into
-// the return by `cmp eax,8 / sbb eax,eax`.
-
-// Each of the three lists carries an explicit zero test that loadBlackBox
-// does not: `if (count == 0) list.clear(); else { list.resize(count); <read
-// loop> }`.  This is a real source difference, not a codegen artifact:
-// retail's own loadBlackBox reaches the same resize with no zero test, and a
-// plain `resize(count)` here leaves the CFG one branch short.  Tried and
-// rejected: spelling the empty case `erase(begin(), end())` rather than
-// `clear()` (93.0057 -> 66.1138 when measured).
-
-// Mac retains these adjacent source helpers at 0:0x1217a0 and 0:0x12180c.
-// The first is called by readBlackBox, readTownData and readHeroData; the
-// second is called by loadBlackBox. Each reads a signed creature ID using the
-// byte width of its older file format and the short width of later formats.
-// Complete VC6 expands the calls in all four readers. The original names are
-// unavailable in the older Dreamcast build.
-// SoD 3.1 /Od 0x5a6e50 and 0x5a7de0 return the char or short value reader
-// directly (0x4eddf0, 0x4ec780); Mac 0x1217f4/0x121860 byte-reverses the
-// short inside the same read.
+// Both formats widened creature IDs from one to two bytes. Map files
+// and saved games use different version numbers for that change.
 MAC_ADDRESS(0x1217a0, 0x6c)
 static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 {
@@ -1773,20 +1621,11 @@ static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
     return static_cast<TCreatureType>(read_short(infile));
 }
 
-// DC names int count (sp+0x14) and long number (sp+0x20). Lines
-// 1532/1533 store read status before the guard; 1597/1599 store and test
-// the list length before resize at 1603, repeated at 1628/1630. Keep those
-// distinct owners and the char/short/int buffers with int x.
-// Native Mac 0x12193c/0x121978/0x121a24 decodes checked int scalars and
-// 0x121d84 the checked troop short in place after each guard (stored back
-// to the buffer), as LITTLE_ENDIAN_LONG/SHORT spell it. The unchecked
-// artifact short (0x121c34) keeps the value reader.
-// DC mapcell.cpp:1524 proves BlackBoxData&. Both Complete callers
-// supply their constructed stack records; retain that interface through
-// the versioned creature reader rather than introducing a nullable pointer.
+// Artifact IDs follow the map header. Creature IDs follow the version
+// supplied by the caller.
 VA(0x004ff6b0, 0x535)
 DC_ADDRESS(0x0ee56c, 0x4f2)
-MAC_ADDRESS(0x121878, 0x570)  // order-map: calls armyGroup::Initialize + readTreasureData 0x4fee50; callers readBlackBoxData + readEventData (DC-isomorphic)
+MAC_ADDRESS(0x121878, 0x570)
 DC_LOC(1524, 181)
 int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                              int mapVersion)
@@ -1854,7 +1693,6 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             count = infile->read(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
-            // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
             thisBox.SecondarySkills[x].type =
                 static_cast<TSecondarySkill>(char_buffer);
             count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -1890,10 +1728,6 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         return -1;
     number = char_buffer;
     if (number == 0) {
-        // Dreamcast mapcell.cpp:1655 calls vector<SpellID>::clear here,
-        // just as the two preceding empty-list arms do.
-        // Mac clear 0xbed64 is also called by the scholar spell-vector
-        // destructor 0xbe748; resize 0x128e9c is the same enum family.
         thisBox.Spells.clear();
     } else {
         thisBox.Spells.resize(number);
@@ -1927,12 +1761,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     return 0;
 }
 
-// The cap here is 400, not the 4000 the treasure readers use, and the index
-// lands in extraInfo's LOW TEN BITS rather than the 19..30 custom-record
-// field.
-
-// mapVersion is carried purely to hand to readBlackBox - this body never
-// inspects it, which is why the third parameter looks unused here.
+// The map can store 400 Pandora's boxes and events in the shared list.
 VA(0x004ffbf0, 0x1F5)
 DC_ADDRESS(0x0eea60, 0xdc)
 MAC_ADDRESS(0x121de8, 0x180)
@@ -1955,10 +1784,6 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
     return 0;
 }
 
-// DC mapcell.cpp:1729 records this ordinary public member.
-// Inlined in Save. The file interface replaces DC gzwrite through void*.
-// DC CodeView names short_buffer, count, x and err, each with its own
-// statement row.
 DC_ADDRESS(0x0eeb3c, 0xa0)
 MAC_ADDRESS(0x1220f8, 0xc4)
 DC_LOC(1729, 20)
@@ -1982,15 +1807,8 @@ int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
     return 0;
 }
 
-// CodeView marks this destructor compiler-generated (dc 0xf4bfc).
 VA_COMPGEN(0x004ffdf0, 0xB0, IMPLICIT_DTOR, BlackBoxData)
 
-// saveTreasureData is inlined into the leading conditional; the guardians
-// flag gets a byte local of its own while every other byte write shares one.
-
-// Three list members go out as a one-byte count followed by that many
-// records; the counts are taken with the empty-vector guard, so a null
-// _First writes a literal zero rather than differencing two pointers.
 VA(0x004ffea0, 0x35A)
 DC_ADDRESS(0x0eebdc, 0x4c2)
 MAC_ADDRESS(0x1221bc, 0x4b0)
@@ -2121,39 +1939,11 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:1914
-// The load twin of saveBlackBox, field for field, plus the one thing Save
-// has no counterpart for: a save VERSION, which picks the creature id's
-// width in the army tail - one byte below version 25, two from 25 on.
-
-// The two customization flags are NORMALIZED on the way in (`setne`), not
-// copied, where every other scalar is a straight assignment. The three
-// list counts arrive as single signed bytes and are widened before resize.
-
-// The three lists do not read alike, and the asymmetry is retail's:
-// secondary skills and spells come in as SIGNED bytes through checked
-// reads, while each artifact is an UNCHECKED unsigned byte.
-
-// DC records the BlackBoxData reference and function-scope
-// int_buffer, short_buffer, char_buffer, count (read status), number (list
-// length), and x; all six locals and the NUM_RESOURCES/kNumPrimarySkills
-// bounds are kept. Mac reuses scalar homes +0x60/+0x5d across the resource
-// and skill reads, and the creature reader owns the versioned unchecked read.
-// Every checked read stores its status in count and tests it in the next
-// statement: Dreamcast's unoptimized body writes count (@r14) after each
-// gzread, from 0xef17c on, with the comparison on the following source line.
-// The unchecked artifact byte is the value reader, like the creature id's:
-// Mac 0x122a38 gives it a byte slot of its own (+0x5c, lbz) apart from the
-// shared buffers, and VC6 widens the returned unsigned char with retail's
-// dword load and `and 0xff`. As a root inline candidate it also lowers the
-// secondary-skill resize's share so that erase stays a call, as in retail;
-// reading the byte into int_buffer through the stream expanded erase into
-// copy/_Destroy (91.45%). With the reader: 100%.
-// Retail's std::copy<SecondarySkillData> at 0x50adb0 is the const-iterator
-// instantiation: BlackBoxData's assignment (0x50a543) is its only caller.
+// Saved artifacts have unsigned byte IDs. The other lists read signed
+// bytes, including their counts. Creature IDs widen in save version 25.
 VA(0x00500430, 0x478)
 DC_ADDRESS(0x0ef158, 0x484)
-MAC_ADDRESS(0x122720, 0x49c)  // order-map: calls armyGroup::load + Initialize + loadString 0x4bb990 (loadTreasureData inlined); sole caller loadBlackBoxList (DC-isomorphic)
+MAC_ADDRESS(0x122720, 0x49c)
 OD_ADDRESS(0x5a7890, 0x43e)
 DC_LOC(1914, 156)
 int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
@@ -2215,7 +2005,6 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
-        // Mac 0x12298c..0x1229d8 stores enum words directly after each read.
         thisBox.SecondarySkills[x].type =
             static_cast<TSecondarySkill>(char_buffer);
         count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2307,13 +2096,8 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     return 0;
 }
 
-// The random arms differ by lane.  A primary skill is a flat Random(0, 3),
-// but a secondary skill or a spell is drawn from a CANDIDATE LIST built on
-// the spot - every skill the scenario has not disabled, or every spell that
-// both belongs to a school and is not disabled - and then indexed by one
-// Random over the list's length. Both lists own their vector teardown.
-// The spell candidates are SpellID (exchange_spells' DC locals prove
-// vector<enum SpellID>), the skill candidates TSecondarySkill.
+// Draw a primary skill directly. For a secondary skill or spell, build
+// the choices allowed on this map before drawing one.
 VA(0x00500b30, 0x2AE)
 DC_ADDRESS(0x0efbb8, 0x26e)
 MAC_ADDRESS(0x122f6c, 0x318)
@@ -2331,27 +2115,27 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     scholar_info = &scholarObject->scholar_info;
     bool is_random = false;
     if (char_buffer == -1) {
-        scholar_info->award_type = Random(0, 2);
+        scholar_info->award_type = ScholarAwards(Random(0, 2));
         is_random = true;
     } else {
-        scholar_info->award_type = char_buffer;
+        scholar_info->award_type = ScholarAwards(char_buffer);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
 
-    scholar_info->primary_skill = 3;
-    scholar_info->secondary_skill = -1;
-    scholar_info->spell = -1;
+    scholar_info->primary_skill = ePriSkillKnowledge;
+    scholar_info->secondary_skill = eSecSkillNone;
+    scholar_info->spell = eSpellNone;
 
     // Dreamcast mapcell.cpp:2333 calls ExtraInfoUnion::GetScholarAward.
     switch (scholarObject->GetScholarAward()) {
     case const_scholar_primary_skill:
         if (is_random)
-            scholar_info->primary_skill = Random(0, 3);
+            scholar_info->primary_skill = TPrimarySkill(Random(0, kNumPrimarySkills - 1));
         else
-            scholar_info->primary_skill = char_buffer;
+            scholar_info->primary_skill = TPrimarySkill(char_buffer);
         break;
 
     case const_scholar_secondary_skill:
@@ -2366,7 +2150,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             scholar_info->secondary_skill =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholar_info->secondary_skill = char_buffer;
+            scholar_info->secondary_skill = TSecondarySkill(char_buffer);
         }
         break;
 
@@ -2383,7 +2167,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             scholar_info->spell =
                 candidates[Random(0, candidates.size() - 1)];
         } else {
-            scholar_info->spell = char_buffer;
+            scholar_info->spell = SpellID(char_buffer);
         }
         break;
     }
@@ -2395,29 +2179,14 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     return 0;
 }
 
-// For every trigger shipyard, the first valid adjacent square in
-// legal_cells order must be water, unblocked, and either non-triggering
-// or a boat. Its coordinates are then copied into the ShipyardInfo overlay of
-// every shipyard cell in the object's three-wide horizontal footprint.
-// The private name follows town::update_shipyard in Dreamcast. Its
-// Chinese SoD 0x5a8530 jump lies in 3..5 and the candidate gives 4.
-// Dreamcast readShipyardData gets checkX and checkY from FindTrigger.
-// The map scan now supplies those coordinates for legal_cells[x].
-// Its candidate point, cell and terrain keep the earlier local names.
-// Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
-// the candidate cell's terrain is copied to a local before the water test.
+// Pick the first unblocked water tile next to the shipyard and copy its
+// coordinates to all three shipyard squares. A boat can occupy that tile.
 VA(0x00500de0, 0x239)
 MAC_ADDRESS(0x1232e8, 0x264)
 OD_ADDRESS(0x5a8530, 0x27c)
 void NewfullMap::update_shipyards()
 {
-    // The twelve adjacent squares, in retail order. The body
-    // strength-reduces the indexed walk to a pointer at +4 (the first dy),
-    // reads dx from -4, and advances eight bytes through each pair.
-    // Retail's writable .data bytes at 0x67faa8..0x67fb07 prove every
-    // value. Dreamcast names the table legal_cells, a POINT[12] local
-    // static of readShipyardData, which did this search before Complete
-    // moved it here.
+    // Search beside the building first, then below and above it.
     DATA(0x0067faa8)
     static POINT legal_cells[12] = {
         { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
@@ -2450,6 +2219,8 @@ void NewfullMap::update_shipyards()
                         continue;
 
                     NewmapCell* cell = this->cell(new_point);
+                    // Dead in retail (never read; SoD 3.1 /Od 0x5a8530, unconfirmed in Complete):
+                    // The water test reads GroundSet again.
                     TTerrainType terrain = cell->GroundSet;
                     if (cell->GroundSet != eTerrainWater)
                         continue;
@@ -2475,9 +2246,7 @@ void NewfullMap::update_shipyards()
     }
 }
 
-// Complete defers the later DC
-// trigger/terrain scan to update_shipyards; its readObject arm only initializes
-// the two boat coordinates after the reads, then discards the status.
+// update_shipyards chooses the boat location once all objects are placed.
 DC_ADDRESS(0x0efe28, 0x1c2)
 MAC_ADDRESS(0x12354c, 0xa4)
 DC_LOC(2383, 59)
@@ -2525,7 +2294,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     if (ObjectTypes[mineObject->TypeID].Type != LIGHTHOUSE)
         tempMine.type = static_cast<char>(ObjectTypes[mineObject->TypeID].Extra);
     else
-        tempMine.type = 100;
+        tempMine.type = mine::MINE_TYPE_LIGHTHOUSE;
 
     mineObject->FindTrigger(x, y);
     tempMine.mapX = static_cast<unsigned char>(x);
@@ -2613,31 +2382,13 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
     return 0;
 }
 
-// The map file's wandering-monster record.  Everything it learns is packed
-// into the object's extraInfo, one masked insert per field: the troop count
-// at bits 0..11, the army-size grade at 12..16, the custom-record index at
-// 19..26 with its marker at 31, and the never-flees / no-growth flags above.
-
-// Disposition grade 0 sets the sentinel -4. Grades 1..3 draw Random(1,7),
-// Random(1,10) and Random(4,10). Grade 4 always sets 10.
-
-// Two version tests, both on gpGame->sMapHeader.iVersion rather than a
-// parameter: the leading identifier dword is skipped entirely on the oldest
-// map format, and the custom record's artifact is a byte there and a short
-// after.
-
-// The tail packs the object's own coordinates into a type_point and hands it
-// to the game with the identifier read at the top; the two bytes read just
-// before are discarded padding.
-
-// Dreamcast uses unsigned char_buffer. Complete 0x501493 and Chinese SoD
-// 0x5a8de1 sign-extend the grade byte. Chinese SoD also preserves the
-// distinct grade and disposition slots seen on Dreamcast.
-// Both Complete builds clear MonsterInfo bits 27..30 after dontGrow (mask
-// 0x87fbffff).
+// Read the monster disposition as a signed byte.
+//
+// Evidence: Complete 0x501493 and Chinese SoD 0x5a8de1 sign-extend
+// the grade. Dreamcast reads it as an unsigned byte.
 VA(0x005013b0, 0x3DC)
 DC_ADDRESS(0x0f0390, 0x358)
-MAC_ADDRESS(0x123b10, 0x3dc)  // order-map: calls Random 0x50b230 + readString 0x4c6010 + vector<MonsterData> grow 0x506d70; called by readObject; EH-bearing; MAC_ABSTRACTION_FROM(tokens1:e0d3baad5b6f,42.5703): native little-endian readers replace the pasted read/swap pairs; Mac swaps before its count test, so the reader order costs masked 180 -> 172 of 247.
+MAC_ADDRESS(0x123b10, 0x3dc)  // MAC_ABSTRACTION_FROM(tokens1:e0d3baad5b6f,42.5703): Shared little-endian readers test the byte count before swapping. Mac swaps first.
 DC_LOC(2579, 114)
 int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
@@ -2646,9 +2397,10 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     short short_buffer;
     char char_buffer;
     int x;
-    // Retail bug: An invalid grade leaves disposition uninitialized.
-    // Complete reloads the input byte at 0x5014de. Chinese SoD 0x5a8e35
-    // reads a separate stack slot. The switch has no default in either.
+    // Retail bug: an unknown grade leaves disposition uninitialized.
+    //
+    // Complete 0x5014de reuses the grade byte. Chinese SoD 0x5a8e35
+    // reads a separate stack slot.
     char disposition;
     int ListSize = CustomMonsterList.size();
 
@@ -2693,7 +2445,6 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         return -1;
 
     if (char_buffer) {
-        // The Artifact = eArtifactNone store is MonsterData's constructor.
         MonsterData monster;
         count = NewSMapHeader::readString(infile, monster.Message);
 
@@ -2711,6 +2462,8 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
             monster.Artifact = static_cast<TArtifact>(read_short(infile));
         }
 
+        // Retail bug: the list accepts 4,000 records, but the eight-bit
+        // index wraps to zero on the 257th custom monster.
         if (ListSize < 4000) {
             CustomMonsterList.push_back(monster);
             monsterObject->monster_info.custom = 1;
@@ -2726,8 +2479,6 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    // Retail clears bits 27..30 in the same masked store as this flag
-    // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
     monsterObject->monster_info.dont_grow = char_buffer;
     monsterObject->monster_info.m_growthRemainder = 0;
 
@@ -2742,10 +2493,6 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     return 0;
 }
 
-// DC mapcell.cpp:2695 records this ordinary public member.
-// Inlined in Save. The file interface replaces DC gzwrite through void*.
-// DC CodeView names short_buffer, count, x and err, each with its own
-// statement row.
 DC_ADDRESS(0x0f06e8, 0xa0)
 MAC_ADDRESS(0x123f44, 0xc4)
 DC_LOC(2695, 20)
@@ -2820,8 +2567,6 @@ int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData& thisMonster
     return 0;
 }
 
-// CodeView proves this NewfullMap member (inlined in its callers); the
-// record is a reference in the formal list.
 DC_ADDRESS(0x0f08b8, 0x94)
 MAC_ADDRESS(0x1241a4, 0xd4)
 DC_LOC(2768, 28)
@@ -2847,45 +2592,12 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:2798
-// The h3m town record, and the fullest statement of this pool's layout:
-// every offset game.h's gated view models is written here (136-byte stride).
-
-// The record index goes straight into the OBJECT rather than into a local the
-// way readArtifactData's does - it is taken BEFORE the push_back that will
-// create the entry, so it is the index the entry is about to get.
-
-// THREE version tests, and they do not read the same source.  The leading
-// identifier dword and the obligatory-spell mask consult
-// gpGame->sMapHeader.iVersion; the creature field's WIDTH and the trailing
-// alignment byte consult the mapVersion PARAMETER.  That asymmetry is
-// retail's, the same one readGarrisonData and readBlackBox carry.
-
-// The two spell masks are read into ONE nine-byte buffer, which is why the
-// oldest map format still memsets it before skipping the loop that would
-// read it: the second Read overwrites the whole thing regardless. Each mask
-// is unpacked bit by bit with a signed int counter (`/ 8`, `% 8`).
-
-// The tail resolves a RANDOM_TOWN's faction: the alignment byte's player slot
-// if that slot is playable at all, else the town's own owner, else a roll -
-// widened to nine alignments only when the scenario is expansion-era.
-
-// DC records plain char char_buffer and a shared int count read-status owner
-// (2814/2815, 2821/2822); DC 2887/2888, 2894/2895, 2913/2914 and 2942/2943
-// read every checked field through the shared count before testing it, and
-// DC 2919's spell loop body is braced.
-// SoD 3.1 /Od 0x5a9540 form: locals in its declaration order, the three
-// custom flags tested through char_buffer, the random-town arms nested as
-// there, m_mapIdentifier assigned straight from the reader, the event count read
-// into int_buffer and the loop bounded by numTownEvents, and the alignment
-// byte taken through read_char. Those forms alone leave retail at
-// 91.47 (the inline budget needs root cost 1265..1325, ours 1256); each
-// checked read's `return -1;` is braced, as DC's one unrecorded line after
-// every such return records (2817, 2824, 2844, 2856, 2863, 2872, 2881, 2890,
-// 2897, 2906, 2916, 2926, 2945), which is +24 and exact.
+// The map header determines whether the town has an identifier and a
+// list of required spells. The caller's map version determines the width
+// of creature IDs and whether the town has an alignment player.
 VA(0x005019f0, 0x7CC)
 DC_ADDRESS(0x0f094c, 0x4a8)
-MAC_ADDRESS(0x124278, 0x700)  // order-map: calls TTimedEvent::Read 0x4fc1a0 (TTownEvent::Read inlined) + bitset<70> throw helper + vector<TTownEvent> grow 0x508250 + vector<TownExtra> grow 0x508cf0; called by readObject; EH-bearing
+MAC_ADDRESS(0x124278, 0x700)
 OD_ADDRESS(0x5a9540, 0x7b4)
 DC_LOC(2798, 150)
 int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
@@ -3005,7 +2717,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     }
 
     char alignmentPlayer = -1;
-    if (mapVersion >= 28)
+    if (mapVersion >= MAP_FORMAT_SHADOW_OF_DEATH)
         alignmentPlayer = read_char(infile);
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
@@ -3014,12 +2726,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                 && !gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
                         .CanBeComputer)) {
             if (tempTown.playerOwner == -1) {
-                // Eight town bits, widened to the ninth only for an
-                // expansion-era scenario in the two game states that allow it.
-
-                // The enumerator reads oddly: smackmgr named this domain (global
-                // 0x69923c) from its own use; the pointee is a small
-                // game/resource-context ordinal, not a video flag.
+                // Include Conflux when the installation and scenario both allow it.
                 int legalAlignments = 0xff;
                 if ((g_installedGameContext == GAME_CONTEXT_AB
                      || g_installedGameContext == GAME_CONTEXT_COMPLETE)
@@ -3044,53 +2751,16 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:2951
-// The map file's hero record, and the widest one this compiland reads: it
-// fills a whole HeroExtra out of gpGame's 156-record setup pool at +0xa4 and
-// leaves the object's extraInfo holding the hero id.
-
-// THREE version gates, and they do not read the same source.  The leading
-// quest identifier and the experience block test the mapVersion PARAMETER;
-// the armies width tests the parameter again out of its stack home;
-// everything from the artifacts on tests gpGame->sMapHeader.iVersion.  That is
-// readBlackBox's and readTownData's asymmetry again, not a slip.
-
-// EXACTLY ONE READ IS CHECKED - the sixteen trailing padding bytes, whose
-// short count is the function's only -1.  Twenty-eight other Reads ignore
-// their result, including every one whose value reaches the record.
-
-// The hero id is resolved in three steps: the stream byte through read_hero_id
-// (0x4ba1c0), then the per-player reservation playerHeroFaces
-// (0x69fb24; CONSUMED on use - the slot is stored -1 again), then
-// get_start_hero as the fallback. Whichever answer wins is also latched
-// into the setup screen's startingHero slot if that is still -1.
-
-// The two spell formats are exclusive and THE PRIMARY SKILLS RIDE WITH THE
-// SECOND: Armageddon's Blade carries one signed spell id (-2 = no record,
-// -1 = clear the set) and jumps straight to the padding, while every later
-// format carries a 70-bit mask in nine bytes and then the four primaries.
-
-// All thirteen DC locals are function-scope: one int_buffer, short_buffer
-// and char_buffer are reused across the reads. HeroID is a THeroID;
-// Complete expands the roster to 156.
-
-// The mask loop's bit store uses `operator[]`. Complete has no Random here:
-// unlike Dreamcast, an absent custom experience stays zero and is passed
-// unchanged to GetStartingHeroId.
-
-// DC char_buffer is plain char. The quest identifier is stored before owner
-// and hero ID.
+// Use a hero ID from the map, then the player's reserved hero, then a
+// starting hero chosen for that player. The object keeps the chosen ID.
+// Only the trailing padding read is checked.
 VA(0x005021c0, 0x835)
 DC_ADDRESS(0x0f0df4, 0x726)
-MAC_ADDRESS(0x124a84, 0x998)  // order-map: calls GetStartingHeroId 0x4bb400 (DC-unique callee) + FindTrigger 0x4fec30 (get_trigger inlined); called by readObject
+MAC_ADDRESS(0x124a84, 0x998)
 DC_LOC(2951, 275)
 int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                              int mapVersion)
 {
-    // Dreamcast records thirteen source locals at function scope and reads
-    // through shared buffers; the Windows source reads each value through
-    // scalar readers and keeps block locals for the portrait, the slot count, the
-    // sex and the spell.
     int count;
     char tempText[100] = { 0 };
     int x;
@@ -3099,9 +2769,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     int experience;
     char Owner = -1;
     THeroID HeroID = eHeroNone;
-    // The map object identifier (Armageddon's Blade and later formats;
-    // absent on Restoration of Erathia). It survives the whole body to
-    // reach HeroExtra::m_mapIdentifier, which defeat-hero quests match.
+    // Defeat-hero quests refer to this map identifier.
     int identifier;
     bool isRandomHero;
     HeroExtra* hero_data;
@@ -3115,7 +2783,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     HeroID = read_hero_id(infile, mapVersion);
     isRandomHero = false;
-    if (HeroID == -1)
+    if (HeroID == eHeroNone)
         isRandomHero = true;
 
     customName = read_char(infile) != 0;
@@ -3125,10 +2793,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         tempText[count] = 0;
     }
 
-    // Restoration of Erathia and Armageddon's Blade always carry the
-    // experience dword; Shadow of Death gates it behind a flag byte.  In a
-    // campaign game a value below forty is treated as no custom experience at
-    // all, which is what the gbInCampaign consult is doing on both arms.
+    // Only Shadow of Death has a separate flag for custom experience.
+    // Campaigns ignore starting experience below 40.
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA
         || mapVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
         experience = read_long(infile);
@@ -3145,11 +2811,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
     }
 
-    // Owner must survive the scratch-byte reads above. DC lines 3035/3039
-    // use the preserved Owner (sp+0x13); retail likewise uses the original
-    // owner byte for these player-table lookups.
-    if (HeroID == -1) {
-        if (playerHeroFaces[Owner] != -1) {
+    if (HeroID == eHeroNone) {
+        if (playerHeroFaces[Owner] != eHeroNone) {
             HeroID = playerHeroFaces[Owner];
             playerHeroFaces[Owner] = eHeroNone;
         } else {
@@ -3166,8 +2829,6 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     hero_data->id = HeroID;
     heroObject->extraInfo = HeroID;
 
-    // Complete has one customName guard, stores 1, then copies with strcpy;
-    // DC's bounded copy and isRandomHero guard are DC-only.
     if (customName) {
         hero_data->bCustomName = true;
         strcpy(hero_data->Name, tempText);
@@ -3178,8 +2839,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         hero_data->Experience = experience;
     }
 
-    // A random hero keeps its rolled portrait unless the campaign engine is
-    // running, which is the only reader of the flag byte pair.
+    // A random hero uses the map's portrait only in a campaign.
     if (read_char(infile)) {
         unsigned char portrait = read_uchar(infile);
         if (!isRandomHero || gbInCampaign) {
@@ -3235,8 +2895,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             }
         }
 
-        // The fourth war-machine position is never serialized: every hero
-        // starts with the catapult in it.
+        // Always replace the fourth war machine from the map with a catapult.
         hero_data->artifacts[eArtifactSlotWarMachine4] = eArtifactCatapult;
     }
 
@@ -3257,13 +2916,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (spell != -2) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                // SoD 3.1 (replaced in Complete): every value but -2 is
-                // stored, so -1 (no spell) reaches the range error;
-                //     hero_data->m_spells[spell] = true;
-                // English 3.2 and Complete skip -1 and call set(): English
-                // SoD 3.1's optimized body keeps the assign call in the mask
-                // loop's range error and Complete expands it, which the
-                // guarded subscript does not reproduce and set() does.
+                // SoD 3.1 (replaced in Complete): -1 meant no spell, but using it
+                // as a bit index threw out_of_range. English SoD 3.2 and Complete
+                // skip the store, leaving the spell set empty.
                 hero_data->m_spells[spell] = true;
             }
         } else {
@@ -3292,9 +2947,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (count < sizeof(padding))
         return -1;
 
-    // A prison hero is not owned and not in any tavern pool.
     if (ObjectTypes[heroObject->TypeID].Type == PRISON)
-        gpGame->heroAllocInfo[HeroID] = 0x41;
+        gpGame->heroAllocInfo[HeroID] = hero::HERO_AVAILABILITY_PRISON;
     else
         gpGame->heroAllocInfo[HeroID] = Owner;
 
@@ -3302,8 +2956,6 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     return 0;
 }
 
-// The map file's garrison record, appended to the game's garrison pool with
-// the object's extraInfo left holding its index.
 VA(0x00502a00, 0x151)
 DC_ADDRESS(0x0f151c, 0x1ac)
 MAC_ADDRESS(0x12541c, 0x1d4)
@@ -3360,13 +3012,8 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     return 0;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x5aac80, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od 0x5aac80, between readGarrisonData and
-// readSeerData) and linked out of Complete: a length-prefixed map string
-// returned by value; it never frees its buffer (NewSMapHeader::readString
-// is what the map readers use). The cdecl name read_string fits the
-// only possible SoD jump bucket, 3100.
+// Dead in retail (never called; SoD 3.1 /Od 0x5aac80, unconfirmed in Complete):
+// Map readers use NewSMapHeader::readString. This helper leaks its buffer.
 OD_ADDRESS(0x5aac80, 0x9a)
 std::string read_string(TAbstractFile* infile)
 {
@@ -3379,10 +3026,6 @@ std::string read_string(TAbstractFile* infile)
     return std::string(buffer);
 }
 
-// SoD 3.1 (0x5aad40) and Mac group this with the quest guard and
-// dwelling readers. Dreamcast read the fixed quest fields here.
-// TSeerHut::read_definition now decodes the quest and reward. The map adds the hut
-// to its pool, records its index and registers the polymorphic quest.
 DC_ADDRESS(0x0ef7c8, 0x3f0)
 MAC_ADDRESS(0x1255f0, 0xe8)
 DC_LOC(2124, 173)
@@ -3397,7 +3040,6 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     return 0;
 }
 
-// Mac retains these map-object readers. Windows inlines them in readObject.
 MAC_ADDRESS(0x1256d8, 0xe4)
 void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
 {
@@ -3409,8 +3051,8 @@ void NewfullMap::read_quest_guard(TAbstractFile* infile, CObject* tempObject)
         m_quests.push_back(questGuard.get_quest());
 }
 
-// SoD 3.1 0x5abae6 calls the four-byte value reader. Mac 0x125814
-// byte-reverses the result before storing the mask.
+// In Restoration of Erathia a Witch Hut can teach the first sixteen
+// secondary skills except Leadership and Necromancy.
 MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
@@ -3460,9 +3102,6 @@ void NewfullMap::read_randomly_aligned_generator(TAbstractFile* infile,
 
     dwelling.m_minLevel = static_cast<signed char>(
         ObjectTypes[object->TypeID].Extra);
-    // Native Mac 0x125a3c..0x125a4c stores the subtype into minLevel,
-    // then reads it back into maxLevel. Retail shares that single byte;
-    // repeating the table lookup gives it two independent source owners.
     dwelling.m_maxLevel = dwelling.m_minLevel;
 
     dwelling.m_object = object;
@@ -3480,8 +3119,6 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
     char padding[3];
     infile->read(padding, 3);
 
-    // Native Mac 0x125b08/0x125b0c stores the faction mask before the zero
-    // castle id; retail readObject schedules the two stores in that order.
     dwelling.m_factionMask = static_cast<short>(
         1 << ObjectTypes[object->TypeID].Extra);
     dwelling.m_linkedTownIdentifier = 0;
@@ -3493,10 +3130,8 @@ void NewfullMap::read_randomly_leveled_generator(TAbstractFile* infile,
     m_randomDwellings.push_back(dwelling);
 }
 
-// Evidence: update_random_generators and the three readers above it
-// (read_random_generator, read_randomly_aligned_generator,
-// read_randomly_leveled_generator) fit the SoD 3.1 jump table; the readers are
-// named for what they leave random.
+// A random dwelling can take its faction from a town read later in the map.
+// Resolve the links after reading all objects.
 VA(0x00502b60, 0x29B)
 MAC_ADDRESS(0x125b78, 0x280)
 void NewfullMap::update_random_generators()
@@ -3532,9 +3167,10 @@ void NewfullMap::update_random_generators()
         creature = gDwellingType[alignment][level];
 
         if (creature == eCreatureStoneGolem) {
-            setObjectType(dwelling->m_object, CREATURE_GENERATOR_4, 1, -1);
+            setObjectType(dwelling->m_object, CREATURE_GENERATOR_4,
+                          CREATURE_GENERATOR_4_GOLEM_FACTORY, -1);
             newGenerator.genClass = CREATURE_GENERATOR_4;
-            generatorType = 1;
+            generatorType = CREATURE_GENERATOR_4_GOLEM_FACTORY;
         } else {
             generatorType = 80;
             newGenerator.genClass = CREATURE_GENERATOR_1;
@@ -3576,7 +3212,6 @@ void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObjec
 
     placeholder.m_owner = read_char(infile);
 
-    // Mac 0x125e58 and Windows 0x502fe1 widen the serialized ID unsigned.
     placeholder.m_heroId = static_cast<THeroID>(read_uchar(infile));
     if (placeholder.m_heroId
             == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
@@ -3587,42 +3222,11 @@ void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObjec
     m_heroPlaceholders.push_back(placeholder);
 }
 
-// E:\gamedcs\mapcell.cpp:3290
-// The h3m object dispatcher.  Five stream fields land in the object itself -
-// x, y, z, a FOUR-byte type index of which only the low word is kept, and
-// five discarded bytes - and each of those five reads is checked and returns
-// -1.  Everything after that is a switch on the object TYPE, read out of the
-// type record the index selects, and every arm of it returns 1: the reads
-// inside an arm that are checked at all `break` to that shared 1, they do not
-// report failure.
-
-// The switch is a jump table over 5..218 with a 214-entry byte index, and its
-// arm order is retail's own source order - the reconstruction keeps it.
-// Dreamcast calls the ordinary readBoatData/readShipyardData/
-// readHolyGrailData/readShrineData members. Their definitions stay at their
-// original mapcell.cpp positions, and Complete expands those calls here.
-// No standalone retail slot is needed to preserve those source boundaries.
-// Mac retains the placeholder, quest, witch-hut, and random-dwelling
-// readers; Complete expands their calls in this dispatcher.
-
-// MINE and LIGHTHOUSE share a compiler-generated tail. Retail calls the three
-// dwelling inserts, both quest-guard inserts, and the quest-guard size query;
-// natural push_back reproduces all three dwelling count-insert calls without
-// pins. All 29 virtual read calls agree; DC's gzread calls are the older file
-// API. Complete additionally passes mapVersion and includes the new object
-// arms. Keep DC's function-scope count and the five separate
-// header-read/result-test statements. SoD 3.1 calls the stream directly
-// for x, y and z (0x5ab50a, 0x5ab535, 0x5ab560). Routing those reads
-// through scalar readers leaves readWitchHutData out of line once both quest
-// readers use get_quest at the test and at the insertion.
-// Failed probe (older pinned model): a second `char entry;` for the switch
-// arms' byte scratch moves the header reads onto retail's [ebp+0xb] but homes
-// `entry` at [ebp-0x4] and grows the frame 0x2c -> 0x30; retail packs that
-// scratch into the dead `mapVersion` parameter slot, which no declaration
-// reaches.
+// Retail bug: only a short header read reports failure. The dispatcher
+// ignores failures while reading each object's data.
 VA(0x00502e00, 0x832)
 DC_ADDRESS(0x0f16c8, 0x454)
-MAC_ADDRESS(0x125ebc, 0x3ac)  // order-map: dispatches to all read*Data rows (DC-isomorphic callee set) + CreateBoat 0x4bb250 (readBoatData inlined) + type_quest_guard::read_definition (retail quest path); readHolyGrail/readShrine/readShipyard inlined
+MAC_ADDRESS(0x125ebc, 0x3ac)
 OD_ADDRESS(0x5ab4f0, 0x49c)
 DC_LOC(3290, 150)
 int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
@@ -3646,7 +3250,6 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
         return -1;
     tempObject.z = char_buffer;
 
-    // Native Mac 0x125fb0..0x125fcc decodes the map type index with lwbrx.
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
         return -1;
@@ -3789,8 +3392,6 @@ int NewfullMap::readObject(TAbstractFile* infile, CObject& tempObject,
     return 1;
 }
 
-// DC records char_buffer, ushort_buffer and count at function scope and
-// calls gzwrite directly at each of the four rows.
 VA(0x00503640, 0x8D)
 DC_ADDRESS(0x0f1b1c, 0xda)
 MAC_ADDRESS(0x126268, 0x108)
@@ -3857,42 +3458,12 @@ int NewfullMap::loadObject(TAbstractFile* infile, CObject& tempObject)
     return 0;
 }
 
-// E:\gamedcs\mapcell.cpp:3514
-// The h3m object-TYPE record, and the only reader in this compiland that
-// draws on TWO streams at once.  The map file carries the record, but the
-// PLACEMENT and SHADOW footprints come out of the object's own .msk
-// resource, and retail interleaves them: msk mask -> drawCells, stream mask
-// -> passableCells, msk mask -> shadowCells, stream mask -> triggerCells.
-// Only the stream's two are checked; the resource reads discard their
-// result, which is why the msk halves have no error path.
-
-// The resource name is built from the image name IN PLACE, and the way it
-// is built is retail's: `_strrev`, overwrite the first three characters
-// with "ksm", `_strrev` back. That replaces whatever extension the name
-// carried without ever measuring it.
-
-// When the object's own mask is missing, "default.msk" stands in, the
-// player is told through a message box, and the function answers 100
-// instead of 1; readMapObjects cases on it to collect the offending type
-// indices. The caption is the same pooled "Error!" readMapObjects claims,
-// written bare here.
-
-// The missing-mask report uses the original object type. Only then
-// does the game replace it with m_baseType from the adventure-object
-// trait table at 0x660428, a dword at offset eight in each 16-byte row.
-
-// Four of the record's fields are read and thrown away - two 2-byte
-// landscape masks into one slot, and the object-group byte before the
-// overlay flag - and the record ends with sixteen discarded bytes.
-
-// The full-width type read uses the native enum, then commits only after
-// the short-read guard. DC's CObjectType reference, separate int count, and
-// char dummy[2] are recorded in Dreamcast. It assigns tempText at
-// sp+0x70 to ImageName before reversing it in place. The six bytes
-// read into inBuf at sp+0x38 supply each of the four footprint masks.
+// The .msk resource supplies dimensions, placement and shadow. The map
+// supplies passability and triggers. If the object's mask is missing,
+// report its type before replacing the type with its base type.
 VA(0x00503780, 0x4C0)
 DC_ADDRESS(0x0f1cd8, 0x5f2)
-MAC_ADDRESS(0x126478, 0x528)  // order-map: calls _strrev + sprintf + PointToSpriteResource 0x55cf50 x2 + the 0x55d0d0 resource reader x4 (DC call counts match exactly); called by readMapObjects
+MAC_ADDRESS(0x126478, 0x528)
 DC_LOC(3514, 141)
 int NewfullMap::readObjectType(TAbstractFile* infile,
                                CObjectType& tempObjectType)
@@ -4008,12 +3579,8 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     return READ_OBJECT_TYPE_OK;
 }
 
-// The final Write returns 1, not 0, on success.
-// Written as the /Od SoD 3.1 body (0x5ac2f0): every write's result through
-// count.
 // Dead in retail (never read; SoD 3.1 /Od 0x5ac2f0, unconfirmed in Complete):
-// a hundred-byte tempText, zero-filled and never read (readHeroData and its
-// siblings keep the same buffer in retail).
+// tempText is initialized even though saveString writes the name directly.
 VA(0x00503c40, 0x2B9)
 DC_ADDRESS(0x0f22cc, 0x4b6)
 MAC_ADDRESS(0x1269a0, 0x3a0)
@@ -4094,8 +3661,6 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     return 1;
 }
 
-// The trailing byte is normalized to bool, not copied. Like Save, this
-// returns 1 on success rather than 0.
 VA(0x00503f00, 0x35D)
 DC_ADDRESS(0x0f2784, 0x3fa)
 MAC_ADDRESS(0x126d40, 0x380)
@@ -4171,37 +3736,16 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     return 1;
 }
 
-// The h3m object-table reader, loadMapObjects' twin - same resize/refill/
-// dispose shape for the sprite table, same re-taken subscripts - plus the
-// missing-mask reporting the save path has no need of.
-
-// readObjectType answers 100, not 1, when an object's own .msk was missing
-// and default.msk stood in.  Every such TYPE index is collected here, and
-// then every OBJECT that turns out to reference one is reported by name and
-// position.  That is what the file-scope vector below is for, and why it is
-// CLEARED on entry rather than merely constructed empty.
-
+// Remember which types used default.msk so each affected object can
+// be reported with its map coordinates.
 VA_COMPGEN(0x00504290, 0x2A, STATIC_DTOR, InvalidPlacementList)
 DATA(0x00699690)
 std::vector<int> InvalidPlacementList;
 
-// A map can contain several images with the same object class and
-// subtype. Clear the base templates' map IDs, then look backwards for
-// each matching image and record its index in this map.
-//
-// Mac 0x1270c0 and Complete 0x5042c0 both run this pass after reading
-// the object types from a map or save. Dreamcast has no corresponding
-// member. In Chinese SoD the jump for set_base_type_ids lands at 4625,
-// between the TObjectCell reverse iterator's postfix ++ (0x5b1d60,
-// bucket 4624) and the THeroID customization tree's _Init (0x4a9700,
-// bucket 4626). The spelling is inferred together with read_base_types.
-//
-// Chinese SoD 0x5acc80 reuses both indices and calls string::compare
-// after testing Extra. Mac 0x1271fc reloads ObjectTypes in that branch.
-// With an unsigned template index VC6 reloads ObjectTypes' first pointer
-// third at 0x504408 (99.89%). The signed field restores the first reload.
+// Different images can share a class and subtype. Match all three
+// properties when assigning map IDs to the base templates.
 VA(0x005042c0, 0x1A5)
-MAC_ADDRESS(0x1270c0, 0x1b8)  // retail body + two callers: readMapObjects/loadMapObjects; no DC roster row
+MAC_ADDRESS(0x1270c0, 0x1b8)
 void NewfullMap::set_base_type_ids()
 {
     int i, j;
@@ -4226,23 +3770,9 @@ void NewfullMap::set_base_type_ids()
     }
 }
 
-// DC's long i belongs to the preceding hero-reset loop, absent in Complete.
-// These three loading loops use int x, passed directly to
-// vector<int>::push_back(const int&). Both count reads use int_buffer, then
-// copy to numObjects; count owns read lengths and object-reader status, and
-// int v scans invalid placements.
-//
-// Evidence: Dreamcast's CodeView scopes v to the object loop's block, and
-// SoD 3.1 /Od 0x5ace50 frames it last, after oldSprites; it is declared at
-// the head of that block rather than in its for (Dreamcast leaves two
-// lines, 3900..3901, between the loop and its first statement). With the
-// stream's unsigned byte counts converted into count, that body costs 940
-// IL tuples, inside the 940..942 for which the game's inline decisions
-// hold (943 with v declared in the for: one more size() expanded in the
-// sprite resize and oldSprites' _Destroy kept a call, 90.80%).
 VA(0x00504470, 0x5C9)
 DC_ADDRESS(0x0f2c20, 0x3f6)
-MAC_ADDRESS(0x127278, 0x440)  // order-map: calls readObject 0x502e00 + readObjectType 0x503780 + GetSprite 0x55c7b0 + Random x2 (CObject ctor inlined) + progress-bar helpers; $E482-$E485 pair sits just before at 0x104260/0x104290 matching DC link order; EH-bearing
+MAC_ADDRESS(0x127278, 0x440)
 OD_ADDRESS(0x5ace50, 0x4c7)
 DC_LOC(3838, 84)
 int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
@@ -4333,8 +3863,6 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     return 1;
 }
 
-// DC separates int_buffer from write/helper status count, records int x and
-// calls gzwrite directly.
 VA(0x00504a40, 0x127)
 DC_ADDRESS(0x0f3018, 0x174)
 MAC_ADDRESS(0x1276b8, 0x138)
@@ -4370,12 +3898,8 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
     return 1;
 }
 
-// Neither list read has the `count == 0 -> clear()` arm readBlackBox
-// carries: both go straight into resize, which is loadBlackBox's shape.
-// DC mapcell.cpp:3974 names distinct int_buffer, count and x locals;
-// Both Windows readers copy the old CSprite pointers into a vector of
-// resource pointers. SoD calls its subscript at 0x5ad762 and dispatches
-// dispose directly at 0x5ad862. Its resize body survives at 0x5b1c70.
+// Load the new sprites before disposing of the previous references.
+// A sprite can occur in both lists.
 VA(0x00504b70, 0x4E9)
 DC_ADDRESS(0x0f318c, 0x270)
 MAC_ADDRESS(0x1277f0, 0x2a8)
@@ -4437,20 +3961,14 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
     return 1;
 }
 
-// The WIDTH index is the outer loop and the height index the inner one,
-// which fixes the orientation as heightMap[width][height]. Both loop bounds
-// are re-read from the type record on every iteration.
-
-// DC names four CObjectType::_getBitPos calls; Complete inlines them.
-// DC joins each pair of mask tests on one line (4032, 4039). SoD 3.1 /Od
-// 0x5ada80 skips the whole body for underlays, calls _getBitPos through
-// the object type (its discarded subscript call precedes each position)
-// and tests the masks one at a time: VC6 /Od materializes a logical operand
-// paired with a bitset reference temporary, which the SoD body never does.
+// Build columns from right to left, each from the bottom up. A blocked
+// cell above an open one starts at 1. An open cell copies the height of
+// a blocked neighbor on its right. Underlays stay at height zero.
 //
-// Evidence: Dreamcast's signature is (const CObject &obj, char (&map)[8][6])
-// and the SoD jump at 0x5ada80 fits only that decorated name (bucket 3662
-// of 3662..3662).
+//   map    height
+//   . .     2 2        . open
+//   . #     1 1        # blocked
+//   . .     1 1
 VA(0x00505060, 0x1CD)
 DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
@@ -4485,6 +4003,11 @@ void NewfullMap::GenerateHeightMap(const CObject& obj,
     }
 }
 
+// For equal heights, compare the two objects across their whole overlap.
+//
+// Dead in retail (never read; SoD 3.1 /Od 0x5add30, unconfirmed in Complete):
+// Intersects, objOnMapX and objOnMapY. The old object's height comes
+// from the cell list.
 VA(0x00505230, 0x3D9)
 DC_ADDRESS(0x0f36b0, 0x372)
 MAC_ADDRESS(0x127c4c, 0x320)
@@ -4569,8 +4092,8 @@ void NewfullMap::StampObject(NewmapCell& thisCell,
     list.insert(pos, objCell);
 }
 
-// DC record 0x30b7 declares four-bit char CellX at bit 0 and CellY at bit 4,
-// read signed for the 47 - row*8 - col index.
+// A trigger takes precedence over a flag, then a blocking object,
+// then a hole. Each search starts with the topmost object.
 VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
@@ -4700,17 +4223,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell& thisCell, bool bSetExtraInfo)
         thisBoat->obscure_cell();
 }
 
-// Five object classes are filed by something other than this pass and are
-// skipped outright: HOLY_GRAIL, HERO, RANDOM_HERO, HERO_PLACEHOLDER and BOAT.
-// EVENT is skipped too but not silently - where its trigger mask covers the
-// cell, the cell is cleared of IsBlocked and is_trigger, retyped EVENT, and
-// given the object's extraInfo.  Everything else builds a TObjectCell and
-// hands it to StampObject, then recalculates the cell's derived extra.
-
-// The two bounds tests are not the same test twice: the x test guards the
-// whole inner loop (it `continue`s the OUTER one) while the y test guards a
-// single cell.  Both compare against the world extents MAP_WIDTH/MAP_HEIGHT
-// that game::SetMapSize writes.
+// Events mark their trigger cells without entering the drawing list.
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
@@ -4726,6 +4239,12 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
 
     objectClass = Obj->get_type();
 
+    // Walk up each column from right to left. The object starts at the
+    // lower right of the 8 x 6 mask, whatever its own size.
+    //
+    //     Horiz  2   1   0
+    //   Vert 1  37  38  39      mask bits for a 3 x 2 object
+    //        0  45  46  47  <-  (Obj->x, Obj->y)
     for (int Horiz = 0; Horiz < objectType.Width; ++Horiz) {
         if (Obj->x - Horiz < 0 || Obj->x - Horiz >= MAP_WIDTH)
             continue;
@@ -4764,8 +4283,6 @@ int NewfullMap::PlaceObject(int ObjectIndex, bool setExtraInfo)
     return 0;
 }
 
-// Read's placement pass owns this ordinary helper; the int loop variable is
-// compared with vector::size() as in DC.
 DC_ADDRESS(0x0f4740, 0x50)
 MAC_ADDRESS(0x128708, 0x5c)
 DC_LOC(4404, 14)
@@ -4776,11 +4293,6 @@ int NewfullMap::placeObjects()
     return 0;
 }
 
-// Evidence: the SoD jump table names the two broadcasts and the quest
-// virtuals they call hero_defeated(THeroID, int) and
-// monster_defeated(type_point, int): six jumps fit (0x5aed50, 0x5aedd0,
-// type_quest 0x65d190 and 0x65d1b0, type_defeat_hero_quest 0x65eb10,
-// type_monster_quest 0x65f290), none fits an int hero id.
 VA(0x00505d20, 0x3F)
 MAC_ADDRESS(0x128764, 0x70)
 OD_ADDRESS(0x5aed50, 0x66)
@@ -4799,12 +4311,7 @@ void NewfullMap::monster_defeated(type_point point, int player)
         m_quests[i]->monster_defeated(point, player);
 }
 
-// The base types come from objects.txt. Each template keeps a slot for
-// the ID assigned by set_base_type_ids when a map is opened.
-//
-// Chinese SoD 0x5aee50 places this method between the TShipWindow and
-// TTavernWindow destructors at 0x6ebd10 and 0x6f3470. The inferred
-// public read_base_types gives bucket 3009 in 3009..3010.
+// Keep the original templates for objects added after the map loads.
 VA(0x00505da0, 0xF8)
 MAC_ADDRESS(0x12885c, 0xb4)
 OD_ADDRESS(0x5aee50, 0xde)
@@ -4821,10 +4328,7 @@ void NewfullMap::read_base_types()
     }
 }
 
-// The two callers pass MONSTER and a creature ID. Chinese SoD 0x5aeff0
-// indexes the matching vector at +0xdc and returns the element address
-// in EAX. The inferred name with CObjectType* and TAdventureObjectType
-// gives 3742 in the jump interval 3741..3743.
+// The caller must supply a subtype present in the template list.
 VA(0x00505ea0, 0x80)
 MAC_ADDRESS(0x1289dc, 0x50)
 OD_ADDRESS(0x5aeff0, 0x7b)
@@ -4838,17 +4342,10 @@ CObjectType* NewfullMap::get_type(TAdventureObjectType objectType, int extra)
     return &m_objectTypeTemplates[objectType][i];
 }
 
-// game::InsertObject's helper reverse-scans m_objectTypeTemplates[objectType] for
-// the record matching `objectIndex` (its m_extra) and, when terrain != -1,
-// recommended for `terrain` (its mask bit). If the matched record has no
-// resolved ObjectTypes index yet (m_mapTypeId < 0), it appends a copy
-// to ObjectTypes and its sprite to Sprites and records the new index,
-// then writes the resolved index into object->TypeID.
-// No direct DC counterpart; Complete retains both vector count-insert
-// calls. There is no missing-record failure branch; the caller must supply
-// a match.
+// Add the template and its sprite to the map the first time a matching
+// object is placed. Terrain -1 accepts any template for the subtype.
 VA(0x00505f20, 0x157)
-MAC_ADDRESS(0x128a2c, 0x158)  // linkorder + this@+0xdc=objectTypeIndex; caller game::InsertObject, retail-only
+MAC_ADDRESS(0x128a2c, 0x158)
 void NewfullMap::setObjectType(CObject* object, int objectType,
                                int objectIndex, int terrain)
 {
@@ -4873,60 +4370,14 @@ void NewfullMap::setObjectType(CObject* object, int objectType,
     object->TypeID = m_objectTypeTemplates[objectType][i].m_mapTypeId;
 }
 
-// SoD 0x5af280 places the default constructor beside the conversion
-// constructor, after NewfullMap::setObjectType.
 CObjectType::CObjectType()
 {
 }
 
-// NewfullMap::read_base_types converts each objects.txt row
-// from the map editor's template to the runtime object type here.
-
-// The four 48-cell masks are transposed cell by cell through the class's own
-// _getBitPos(x, y) = 47 - y * 8 - x.
-
-// The image name, sizes, four masks, recommended-terrain mask, type, subtype
-// and underlay flag cross here. hasTrigger, triggerCell, slotCategory and
-// terrainMask stay with the editor template.
-// Complete-only conversion constructor: retail 0x506080 constructs the
-// string and five masks, then copies the editor template's runtime fields.
-// Controls: equivalent reversed-grid _getBitPos arithmetic and signed/long
-// position locals produced no constructor gain across nine source states.
-// DC CObjectType fieldlist 0x309c (class 0x309b) declares only the generated
-// default/copy constructors (attributes 0x103), with no editor-template overload.
-// Lane A r4: retail CALLS bitset<48>::test for the draw and passable cells
-// and expands it (with _Xran) for shadow and trigger; set is always called.
-// Caller cb 454 floors the /Ob2 budget at 1000, so a direct depth-1 test
-// (cb 58, budget 956) cannot be refused: retail's test sits at depth >= 2,
-// where budget/remaining grows as the cell's later candidates are consumed.
-// Retail also keeps the tested position (esi = 0x2f - 8y - x, recomputed)
-// apart from the strength-reduced set position (edi), so the two positions
-// are not one shared `pos` expression. Source-mask subscripts assigned
-// reference-to-reference (test at depth 3) fall to 41.91%.
-// Lane A r5: that form for draw/passable only refuses both tests at depth 3
-// (budgets 31/34) and calls set, as retail does, but the shadow/trigger
-// _Xran<48> then expands at 70/71 (retail calls it; needs <= 64, one or two
-// more candidates after each test) and the terrain loop still calls
-// test<10> (52 < 58) and expands set<10> (155), the reverse of retail
-// (44.72%). Not adopted.
-// Canonical const cell queries now own each source mask lookup and its
-// coordinate mapping. Template mask and metadata storage is private;
-// existing setters own their updates. The terrain copy reads Loki's const
-// getRecommendedTerrainMask() through its subscript: that one more inline
-// site divides the passable test's nested budget below its cost, so draw and
-// passable call test while shadow and trigger expand it, as retail does
-// (77.93% -> 85.24%; the project-named isRecommendedTerrain query and a
-// direct .test(terrain) on the mask (65.93%) do not). The destination
-// position is a signed local: retail strength-reduces it apart from the
-// unsigned query positions (edi versus esi), which an unsigned pos shared
-// with them through CSE (85.24% -> 100%). Failed probe: a _getBitPos call in
-// each destination subscript instead of the local (62.81%).
-// Const-reference input is inferred from the sole caller converting an
-// existing table record, with no writes or nullable-source path.
-// SoD 3.1 /Od 0x5af330 declares x, y and pos ahead of the body and reuses
-// pos as the terrain copy's index.
+// Copy the four cell masks and the recommended terrain mask. The game
+// uses the latter to select a template for the terrain.
 VA(0x00506080, 0x1D4)
-MAC_ADDRESS(0x128be8, 0x1c4)  // sole caller NewfullMap::read_base_types, retail-only
+MAC_ADDRESS(0x128be8, 0x1c4)
 CObjectType::CObjectType(const TObjectType& source)
 {
     unsigned x;
@@ -4947,8 +4398,6 @@ CObjectType::CObjectType(const TObjectType& source)
         }
     }
 
-    // Mac 0x128d4c..0x128d6c tests and sets each terrain bit. The const
-    // source's const mask subscript reads it without a mutable proxy.
     for (pos = 0; pos < kNumTerrainTypes; pos++)
         m_recommendedTerrainMask[pos] = source.getRecommendedTerrainMask()[pos];
 
@@ -5077,11 +4526,8 @@ VA_COMPGEN(0x00508cf0, 0x3B9, VECTOR_INSERT, TownExtra)
 
 VA_COMPGEN(0x00507ad0, 0x2F9, VECTOR_INSERT_COUNT, type_quest_guard)
 
-// COMDAT pairing: bitset10::set.
 VA_COMPGEN(0x00506820, 0x60, BITSET_SET, bitset10)
 
-// COMDAT pairing: vector<type_quest*>::clear.
 VA_COMPGEN(0x0048b4a0, 0x3D, VECTOR_CLEAR, type_quest)
 
-// COMDAT pairing: bitset<48>::_Tidy.
 VA_COMPGEN(0x004e66c0, 0x28, BITSET_TIDY, Bitset48)

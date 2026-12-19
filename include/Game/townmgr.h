@@ -235,7 +235,7 @@ public:
 // The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
-    // DoHall allocates 0x64 bytes. The last four bytes have no known use.
+    // Evidence: DoHall allocates 0x64 bytes. The last four bytes have no known use.
     int m_field60;  // +0x60
 
     THallWindow(int which);
@@ -299,6 +299,8 @@ public:
     // Implicit destructor; CodeView dc 0x181638 compgenx.
 };
 
+void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
+void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 void DoEventGarrison(hero* inHero, garrison* thisGarrison);
 
 class TGarrisonWindow : public type_garrison_base_window {
@@ -433,7 +435,7 @@ public:
     CSprite* MonPix[7];
     townObject* objects[44];
     int numObjects;  // +0x10c
-    int loadedTownType;  // +0x110  ctor -1
+    int loadedTownType;  // +0x110
 
     // Index 0 is the neutral town type (-1).
     static const TTerrainType TownNativeTerrains[];
@@ -444,20 +446,20 @@ public:
     strip* garrisonStrip;  // +0x11c
     strip* heroStrip;  // +0x120
     strip* currStrip;  // +0x124
-    int currIndex;  // +0x128  ctor -1
+    int currIndex;  // +0x128
     strip* srcStrip;  // +0x12c
-    int srcIndex;  // +0x130  ctor -1
+    int srcIndex;  // +0x130
     strip* destStrip;  // +0x134
-    int destIndex;  // +0x138  ctor -1
+    int destIndex;  // +0x138
     TResourceDisplay* townBank;  // +0x13c
     // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;  // +0x140
     // RedrawTownScreen sends this buffer to the status widget.
     char townText[0x50];  // +0x144
     // Update the rollover line when either value changes.
-    int lastHover;  // +0x194  ctor -1
-    int lastQualifier;  // +0x198  ctor -1
-    int command;  // +0x19c  ctor -1
+    int lastHover;  // +0x194
+    int lastQualifier;  // +0x198
+    int command;  // +0x19c
     // Affordability and building prerequisites are checked separately.
     __int64 canBuyMask;  // +0x1a0
     __int64 canBuildMask;  // +0x1a8
@@ -474,11 +476,11 @@ public:
     void SwapHeroes();
     void create_popup_bank(heroWindow* parent);
     void handle_mage_guild_click();
-    int objToBuild;  // +0x1b8  ctor -1
+    int objToBuild;  // +0x1b8
     // The current modal town page.
     CAdvPopup* dialogWindow;  // +0x1bc
     heroWindow* multiWin;  // +0x1c0
-    int divideStatus;  // +0x1c4  ResetStrips
+    int divideStatus;  // +0x1c4
     int recruitSelected;  // +0x1c8  untouched by the retail bodies
     // Each dwelling selects its base or upgraded creature in the town's
     // fourteen-entry roster.

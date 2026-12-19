@@ -48,7 +48,6 @@ searchArray::searchArray()
     limit_reached = false;
 }
 
-// Dreamcast findpath.cpp:66 calls Close; inlined.
 VA(0x004b13e0, 0x78)
 DC_ADDRESS(0x09ee08, 0x2c)
 MAC_ADDRESS(0x0c465c, 0xa8)
@@ -59,8 +58,6 @@ searchArray::~searchArray()
     Close();
 }
 
-// Dreamcast findpath.cpp:72/77 calls Close then game::GetNumMapLevels;
-// both inlined.
 VA(0x004b1460, 0x9F)
 DC_ADDRESS(0x09ee34, 0xb4)
 MAC_ADDRESS(0x0c4704, 0x128)
@@ -93,7 +90,6 @@ void searchArray::Close()
     bIsMoatSlowed = NULL;
 }
 
-// Dreamcast findpath.cpp:116 calls FindPath.h get_cell; inlined.
 VA(0x004b1530, 0x20F)
 DC_ADDRESS(0x09ef20, 0x112)
 MAC_ADDRESS(0x0c48e0, 0x198)
@@ -122,10 +118,10 @@ void searchArray::Clear(long fly_level, long start_z, long stop_z)
     }
 }
 
-// DC 0x9f034 names the mastery, road and native-terrain enum parameters.
-// The trailing parameter: GetTerrainCost passes GetCreatureTotal(0x8e)'s
-// positive-result byte, and hasNomad names that creature predicate, which
-// removes the Sand penalty.
+// A Nomad in the army cancels the sand penalty.
+//
+// Evidence: Dreamcast 0x9f034 lacks the final parameter. GetTerrainCost supplies
+// the result of testing the number of Nomads in the army.
 VA(0x004b1740, 0x13E)
 DC_ADDRESS(0x09f034, 0x11e)
 MAC_ADDRESS(0x0c4a78, 0x204)
@@ -135,9 +131,8 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
                     TSkillMastery flying, TSkillMastery water_walking,
                     TTerrainType native_terrain, bool hasNomad)
 {
-    // DC findpath.obj records these three integer tables inside CalcTerrainCost.
-    // Rows 0..9 select ground, rows 10..12 the three road surfaces.
-    DATA(0x0063e510) static const int terrain_cost[13][4] = {
+    // Ground types first, followed by the three road surfaces.
+    DATA(0x0063e510) static const int terrain_cost[kNumTerrainTypes + kNumRoadTypes - 1][kNumMasteries + 1] = {
         { 100, 100, 100, 100 },
         { 150, 125, 100, 100 },
         { 100, 100, 100, 100 },
@@ -153,13 +148,11 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         { 50,  50,  50,  50 }
     };
     DATA(0x0063e5e0) static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
-    DATA(0x006778ac) static int magic_costs[kNumMasteries] = { 140, 140, 120, 100 };
+    DATA(0x006778ac) static int magic_costs[kNumMasteries + 1] = { 140, 140, 120, 100 };
 
     TTerrainType terrain = cell->GroundSet;
     TRoadType road = cell->RoadSet;
-    // Evidence: SoD 3.1 /Od 0x52d4e0 keeps the diagonal multiplier in this
-    // local (0x3fb504f3 stored behind `road`); Complete folds it into the
-    // constant behind road_terrain_map (0x63e5f0).
+    // SoD 0x52d4e0 stores the float locally. Complete uses 0x63e5f0.
     float diagonalCost = 1.4142135f;
     long cost;
     if (hasNomad && terrain == eTerrainSand)
@@ -171,9 +164,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         cost = 100;
     else
         cost = terrain_cost[terrain][iPathfinding];
-    // A third off every sea step. 0xe1 is one of the ten object ids
-    // get_special_terrain can answer with and the only one this body
-    // reacts to on water; mapcell.h carries the whole answer set.
+    // Water Walk and Fly replace the cost after the wind discount.
     if (terrain == eTerrainWater
             && special == FAVORABLE_WINDS)
         cost = cost * 2 / 3;
@@ -183,8 +174,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
         if (!cell->Passable || terrain == eTerrainWater)
             cost = magic_costs[flying];
         else
-            // dc 0x9f034 row 196 calls `min` [dc 0x2da4], the includes.h
-            // by-value wrapper, not the const-ref cppMin.
+            // Dreamcast 0x9f034 calls the by-value min at 0x2da4.
             cost = min(cost, magic_costs[flying]);
     }
     if (dir & 1) {
@@ -210,8 +200,6 @@ int MinimumTerrainCost(const NewmapCell* cell, int points_left,
                            cell->GroundSet, hasNomad);
 }
 
-// Dreamcast findpath.cpp:237/239 calls game::get_cell twice, then Hero.h
-// get_secondary_skill at 259; these header accessors are inlined.
 VA(0x004b18c0, 0x1A2)
 DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
@@ -240,19 +228,13 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
                                eCreatureNomad) > 0);
 }
 
-// E:\gamedcs\findpath.cpp:271..447 (). Dreamcast proves
-// const pathCell& old_cell, pathCell& point, the local upper/lower binary
-// search, and the eight point stores at lines 429..436. Original local
-// spellings include adjusted_cost, pCell, move_cost, barrier_value, delta_x
-// and delta_y. The queue orders barrier plus danger after this turn's
-// movement, with adjusted cost breaking ties. Only after queue/visited
-// insertion is the point copied to its grid cell. DC line 396 calls
-// pop_back for the 500-entry cap.
-
-// The real game::get_cell accessor remains a canonical game.h inline.
-
-// One comparison-key local is shared by the visited-cell check and queue
-// search; the original local name is not recorded.
+// The search takes points from the back of the queue, preferring
+// a higher barrier value and then a lower adjusted cost. Danger
+// counts only beyond this turn's movement.
+//
+// Dreamcast 0x9f2a4 pops the back at 500 entries before searching
+// for the insertion point. The queue receives a copy before the
+// map entry is updated.
 VA(0x004b1a70, 0x88D)
 DC_ADDRESS(0x09f2a4, 0x472)
 MAC_ADDRESS(0x0c4ecc, 0x65c)  // anchor-bracket
@@ -296,9 +278,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         danger = get_danger_cell(danger_zones, point);
         if (cost > this_turns_movement) {
             danger = min(old_cell.danger_value, danger);
-            // The "unreachable" sentinel the danger map carries; every
-            // producer that vetoes a square outright writes a value at or
-            // below it.
+            // The AI excludes this route on a later turn.
             if (danger <= -500000000)
                 return;
         }
@@ -385,125 +365,16 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     *pCell = point;
 }
 
-// E:\gamedcs\findpath.cpp:461
-// `ret 0x24` = nine stack arguments over `this`, the DC count exactly.
-// The opening three instructions corroborate the second parameter:
-// `mov ebx,[ebp+0xc]; mov eax,[ebx]; call advManager::GetCell` - it
-// reads the type_point at pathCell+0 out of `source` and asks the
-// adventure manager for that cell.
-
-// RECONSTRUCTED 2026-08-14 from the decoded map banked here on
-// 2026-08-13. THE BODY IS ONE EIGHT-DIRECTION LOOP over a by-value COPY
-// of `*source`; every write in it lands on that copy, and the copy is
-// what the three PushPoint calls hand on. The three byte latches the
-// frame carries at [ebp-1] / [ebp-2] / [ebp-3] are the three ways a
-// square can be unreachable on foot - `blocked` (something stands in
-// the way), `impassable` (the square itself is not walkable) and
-// `needs_boat` (open water) - and each one has its own spell remedy
-// further down: Fly / Dimension Door for the first, Dimension Door for
-// the second, Summon Boat / Water Walk for the third.
-
-// THE CANDIDATE POINT is built in [ebp-0x60]/[ebp-0x5e] with the
-// engine-wide read-modify-write bitfield triple (`shl 6 / sar 6` to
-// extract, `xor / and 0x3ff / xor word` to insert) and then bound-checked
-// by type_point::is_valid, which /Ob2 expands here while still emitting
-// its own body at 0x4b1330. When adjacent_monster is set the candidate is
-// compared against monster_location field by field (x, then y, then the z
-// nibble masked with 0x3c00) and every direction that does NOT land on
-// the monster is skipped - the "you may only step onto the thing that is
-// blocking you" rule, and the inverse of what the earlier map note said.
-
-// THE THREE UNLOCATED CALLEES, all three confirmed against the bytes and
-// now declared (see findpath.h / hero.h for the pairing evidence):
-// searchArray::enter_hostile_trigger (0x56aad0), check_adjacent_monster
-// (0x56a360) and AI_get_ship_cost (0x431160).
-
-// THE SECOND FOG TEST TAKES ITS POINT BY VALUE, and that is worth 89.0387 ->
-// 90.1238 (2026-08-20).  Retail loads `source->point` there as ONE DWORD
-// (`mov eax,[edi]` plus a frame copy) and pulls x, y and z out of the
-// register; three separate member reads give two 16-bit loads instead.  The
-// DC roster names the spelling exactly - AdvMgr.h:1254 (dc 0x1f084) declares
-// `int GetMapExtra(type_point point)` beside kb.h's three-argument reader -
-// so the by-value overload is a source fact, not a device.  The FIRST fog
-// test is byte-FLAT either way (90.1238 both), because `candidate` is already
-// a local pathCell copy, and is left in the three-argument form the retail
-// bytes show there.
-
-// THE WATER-CROSSING PAIR READS THE MAP THROUGH `NewfullMap::cell`, AND
-// THAT IS WORTH 93.0950 -> 98.7182 (2026-08-20).  Retail reloads BOTH
-// `worldMap.Size` and `worldMap.cellData` for each of the two subscripts -
-// `mov edx,[edi+0x1fc44]` twice and `mov ecx,[edi+0x1fc40]` twice - while
-// keeping the `gpGame` load ITSELF in EDI across the whole block and on into
-// the hero scan below.  Written longhand as
-// `gpGame->worldMap.cellData[(z*Size + y)*Size + x]` our CL does the exact
-// inverse: it hoists the two MEMBERS into edx/edi and rematerialises the
-// GLOBAL at each block.  Spelling both subscripts as game.h's own
-// `worldMap.cell(x, y, z)` header inline gives retail's shape, and the whole
-// EBX/EDI transposition that the standing note called a register wall falls
-// in behind it - the register story was downstream of the accessor.
-// Same edit, same round: `GetTerrainCost` 88.0238 -> 98.6032, and
-// `terrain_forbids_magic` (PushPoint's helper) +0.09.
-
-// AND THE READ-BACK IS PART OF THE SAME DOSE.  `across_x.x = across_x.x +
-// gStepDeltaX[...]` rather than a second read of `source->point.x` is worth
-// 0.17 on its own and 4.75 once the accessor lands (93.9702 against
-// 98.7182, measured both ways).  Retail extracts each coordinate from the
-// dword it has JUST stored into the copy - `mov ebx,eax / shl ebx,6 / sar
-// ebx,6` on across_x and `mov eax,[ebp-0x2e]` on across_y - where re-reading
-// the member gives a 16-bit `mov bx,ax / shl bx,6` off its own word
-// container.  Note the FIRST candidate at the top of the loop is the
-// opposite: retail reads `source->point` there as a word (`mov dx,word ptr
-// [ebx]`) and that spelling is already exact, so this is not a blanket rule.
-
-// TWO CHEAPER SHAPE FACTS, both measured on the way (90.1238 -> 93.0950):
-//   * the anchor test is `if (type == ANCHOR_POINT) { ... } else { latch }`,
-//     not `if (type != ANCHOR_POINT) { latch } else if (...)`.  Retail's
-//     `cmp/jne` into a latch it SHARES with the water arm's dimension-door
-//     copy - a backward cross-jump - only appears with the equality form;
-//     the inequality form emits a THIRD full copy of the latch.  +2.28, and
-//     it is the "one extra fall-through copy" the standing note described
-//     from the wrong side.
-//   * `cost = 0` precedes the adjusted_cost add in the rock and
-//     dimension-door arms (retail's `xor esi,esi` before the `add word ptr`).
-//     DC lines 504..507 put the rock arm's zero after teleport_required and
-//     can_stop; that order is byte-flat now and is adopted.
-
-// DC SCOPE DEPTHS CLOSE THE EBX/EDI SWAP (99.2022 -> 99.2906, 2026-11-23).
-// DC 592/595/596 and 600/603/604 sit at depths 3/6/7: each direction-mask
-// test is its own `if` enclosing the trigger/traits test, not one `&&` chain.
-// Nesting the two mask tests alone moves `destCell` to EBX and the reloaded
-// `source` to EDI after the second GetCell, as retail does. DC 569/576/578
-// nests the fog/human test the same way (byte-flat, adopted). Also adopted
-// byte-flat from DC: can_stop is cleared before the flag at 563/564, 578/579
-// and 614/615, and 542/544 spell the refill as if/else, not a conditional.
-// The initial Nomad predicate was the last residual (99.29%); the byte-flat
-// spellings tried on it then (bool, const, `?1:0`, inline wrappers,
-// `register`, declaration moves) are in git history.
-// DC-local follow-up: moving candidate and the three path flags to function
-// scope/order is byte-flat. DC source_terrain is TTerrainType and terrain
-// is const int; the shared enum decoder retains the typed source local.
-// Reversing the two diagonal corner
-// declarations regresses to 99.19779%. DC's const srcCell was deferred
-// until the canonical NewmapCell accessors regained const.
-// Dreamcast findpath.cpp:482/635/697 calls point inequality, game::get_cell
-// twice, and type_obscuring_object::get_obscured_type. Retail expands these
-// header helpers inside the path direction loop.
-// DC findpath.cpp:461 proves the const hero pointer, pathCell reference,
-// skill/terrain enum parameters and const cell pointer below. The retail
-// stack homes remain addresses or 32-bit signed values; SeedPosition already
-// carries those same enum domains. Canonical accessors preserve constness.
-// DC line 466 constructs dest before the direction loop; line 477 assigns
-// source to that existing object. Lines 495/496/497 initialize the original
-// teleport_required, flying_required and water_walking_required, in that
-// order. Mac 0xc5780/0xc578c initializes the same teleport/flying registers.
-// Restore those lifetimes and the native names corner_1/corner_2.
-// Both the flag-order-only and complete native-local restorations are
-// byte-flat at 99.2%; all other findpath Windows/Mac scores are unchanged.
-// Mac's extra get_special_terrain calls are nested in getSpellLevel(spell),
-// not missing caller operations; its Nomad predicate follows the terrain
-// read and uses the retained canonical get_creature_total(eCreatureNomad).
-// Preserve the caller's 0/1 adjacent_monster latch, which retail forwards
-// without normalization.
+// Try the eight neighboring tiles. A monster guarding the source
+// can force the next step onto its own tile. A spell may let the
+// hero cross a tile where he cannot stop.
+//
+// Evidence: Dreamcast 0x9f718 constructs dest once and copies source into it on
+// each pass. The direction masks enclose separate trigger checks.
+// SoD uses GetMapExtra(point) for both fog tests at 0x52e3dc and
+// 0x52e41e. Both diagonal corners go through game::get_cell at
+// 0x52e5ff and 0x52e61c. Complete advances the copied coordinates.
+// On Mac the extra terrain reads belong to getSpellLevel.
 VA(0x004b2300, 0xA94)
 DC_ADDRESS(0x09f718, 0xbb0)
 MAC_ADDRESS(0x0c552c, 0xf80)  // anchor-callee
@@ -609,6 +480,12 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.can_stop = 0;
         }
 
+        // Direction bits around the source. Some triggers restrict
+        // travel across their north edge.
+        //
+        //    7 0 1   0x83  leaving the source to the north
+        //    6 . 2
+        //    5 4 3   0x38  entering the destination from the north
         if ((1 << direction) & 0x83) {
             if (srcCell->cell_is_trigger()
                     && akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection == 0)
@@ -629,14 +506,13 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 if (source_terrain == eTerrainWater
                         && normalDirTable[direction].m_x != 0
                         && normalDirTable[direction].m_y != 0) {
-                    // READ-BACK, not a re-read of `source`. Retail extracts
-                    // both coordinates from the dword it has just stored into
-                    // the copy (`mov ebx,eax / shl ebx,6` on across_x, `mov
-                    // eax,[ebp-0x2e]` on across_y), where reading
-                    // `source.point.x` again gives a 16-bit `mov bx,ax /
-                    // shl bx,6` off the member's own word container.
                     type_point corner_1 = source;
                     type_point corner_2 = source;
+                    // A southeast boat step checks both corner tiles.
+                    //
+                    //    source ---- corner_1
+                    //       |            |
+                    //    corner_2 ---- dest
                     corner_1.x += normalDirTable[direction].m_x;
                     corner_2.y += normalDirTable[direction].m_y;
                     if (gpGame->get_cell(corner_1)->GroundSet
@@ -822,9 +698,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
     }
 }
 
-// The two ordinary predicates test reachable, non-moat hexes next to either
-// half of an enemy; no standalone retail body.
+// Dead in retail (never called; SoD 3.1 /Od 0x52f2c0, unconfirmed in Complete):
+// Only the unused enemy overload calls this hex test.
 DC_ADDRESS(0x0a02c8, 0xc6)
+OD_ADDRESS(0x52f2c0, 0x102)
 DC_LOC(877, 22)
 bool searchArray::valid_move_adjacent(const army* current_army, int hex)
 {
@@ -845,7 +722,10 @@ bool searchArray::valid_move_adjacent(const army* current_army, int hex)
     return false;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x52f410, unconfirmed in Complete):
+// Test both halves of a wide enemy for a reachable adjacent hex.
 DC_ADDRESS(0x0a0390, 0x6c)
+OD_ADDRESS(0x52f410, 0x6C)
 DC_LOC(905, 7)
 bool searchArray::valid_move_adjacent(const army* current_army,
                                       const army& enemy)
@@ -858,14 +738,8 @@ bool searchArray::valid_move_adjacent(const army* current_army,
     return false;
 }
 
-// FindCombatPath gets 1000 for BOTH limit and base_speed in the placement
-// phase; outside it, base_speed falls back to the stack's own speed when
-// the caller passed a negative and the limit collapses to zero for a bound
-// stack.
-
-// Dreamcast findpath.cpp:943/952/960/963 calls army::get_spell_time,
-// FindPath.h get_hex, army::OffsetToFront and
-// combatManager::InInvisibleColumn; inlined.
+// Placement gives the stack both a movement limit and speed of 1000.
+// In ordinary combat Bind leaves no movement.
 VA(0x004b2da0, 0x24B)
 DC_ADDRESS(0x0a03fc, 0x232)
 MAC_ADDRESS(0x0c64ac, 0x2c0)  // anchor-global
@@ -889,8 +763,8 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
         if (thisArmy->get_spell_time(eSpellBind))
             limit = 0;
     }
-    FindCombatPath(thisArmy, current_group, -1, in_placement_phase, limit,
-                   base_speed);
+    FindCombatPath(thisArmy, current_group, combatManager::INVALID_HEX_INDEX,
+                   in_placement_phase, limit, base_speed);
 
     for (i = 0; i < COMBAT_GRID_CELLS; i++) {
         cell = get_hex(i);
@@ -931,10 +805,8 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     }
 }
 
-// Dreamcast findpath.cpp:1013/1060 calls get_hex in both passes.
-// The enemy_group at sp+0x10 holds 1 - current_group (0xa0736).
-// The outer side loop uses r10. The get_adjacent_hex result at
-// 0xa07a4 goes into hex at sp+0x14.
+// Dreamcast 0xa0736 assigns enemy_group separately from the outer
+// group counter. At 0xa07a4 hex holds the adjacent hex index.
 VA(0x004b2ff0, 0x298)
 DC_ADDRESS(0x0a0630, 0x1d2)
 MAC_ADDRESS(0x0c676c, 0x29c)
@@ -969,7 +841,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
     }
 
     enemy_group = 1 - current_group;
-    for (group = 0; group < 2; group++) {
+    for (group = 0; group < combatManager::NUM_SIDES; group++) {
         if (group == current_group)
             continue;
         enemy = gpCombatManager->Armies[group];
@@ -982,9 +854,9 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                 continue;
 
             if (enemy->Is(creatureDoubleWide))
-                direction = 8;
+                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
             else
-                direction = 6;
+                direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
                 hex = enemy->get_adjacent_hex(direction);
                 if (gpCombatManager->ValidHex(hex)) {
@@ -995,8 +867,8 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
             if (direction >= 0) {
                 mark_enemy(enemy->gridIndex, 1);
 
-                // Retail bug: a two-hex enemy's front hex is marked a second
-                // time; its second hex (get_second_grid_index) never is.
+                // Retail bug: both calls mark the same hex of a wide enemy.
+                // Its second hex is skipped.
                 if (enemy->Is(creatureDoubleWide))
                     mark_enemy(enemy->gridIndex, 1);
             }
@@ -1004,9 +876,8 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
     }
 }
 
-// Dreamcast findpath.cpp:1098/1117 calls get_controlling_side,
-// get_owning_side and TObstacle::IsVisible; inlined in the drawbridge and
-// quicksand checks.
+// The controlling side decides who can cross the drawbridge.
+// The owning side determines whether the stack can see quicksand.
 VA(0x004b3290, 0x16F)
 DC_ADDRESS(0x0a0804, 0x16a)
 MAC_ADDRESS(0x0c6a08, 0x1d0)
@@ -1019,16 +890,16 @@ void searchArray::set_moat(const army* current_army)
             || current_army->armyType == eCreatureDevil)
         return;
     if (gpCombatManager->bMoatOn) {
-        for (int hex = 0; hex < 11; ++hex) {
+        for (int hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
             bIsMoatSlowed[combatManager::moatCell[hex]] = true;
             if (gpCombatManager->moatIsWide)
                 bIsMoatSlowed[combatManager::moat2Cell[hex]] = true;
         }
         if (gpCombatManager->iDoorStatus != combatManager::DOOR_UP
                 || current_army->get_controlling_side() == 1) {
-            bIsMoatSlowed[combatManager::moatCell[5]] = false;
+            bIsMoatSlowed[combatManager::moatCell[combatManager::DRAWBRIDGE_HEX_Y]] = false;
             if (gpCombatManager->moatIsWide)
-                bIsMoatSlowed[combatManager::moat2Cell[5]] = false;
+                bIsMoatSlowed[combatManager::moat2Cell[combatManager::DRAWBRIDGE_HEX_Y]] = false;
         }
     }
     for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
@@ -1045,15 +916,12 @@ void searchArray::set_moat(const army* current_army)
         bIsMoatSlowed[current_army->get_second_grid_index()] = false;
 }
 
-// DC 1143/1165 test the result vector's own
-// size; DC1143 tests an ordinary army's result vector before the side==-1
-// destination check at 1147. SoD 3.1 /Od (0x52fde0) keeps the opposite
-// direction in a local before stepping back.
-// Evidence: Dreamcast's scopes leave the else-if's return unbraced (one
-// scope at 1147, against two for the braced group-attack arm). That keeps
-// the body at 174 IL tuples, under the auto-inline save limit of 175, so
-// FindCombatPath expands it as the game does (176 and an out-of-line call
-// with the braces, 76.40%).
+// Trace the route back to its start. A group attack already has
+// the final step in result.
+//
+// SoD 0x52fde0 saves the opposite direction before stepping back.
+// Dreamcast has a single scope at the second failure test. Braces
+// there take VC6 from 174 to 176 tuples, past its inline limit of 175.
 DC_ADDRESS(0x0a0970, 0xd4)
 MAC_ADDRESS(0x0c6bd8, 0x170)
 DC_LOC(1136, 30)
@@ -1090,9 +958,8 @@ void searchArray::mark_enemy(long hex, long cost)
     cell->cost = static_cast<unsigned short>(cost);
 }
 
-// Both of FindCombatPath's expansions are here; the DC body's own range
-// check is not. It answers "the hex this enemy stands on IS the
-// destination".
+// Mark both hexes of a wide enemy as attackable. Only the hex
+// under examination counts as reaching the destination.
 DC_ADDRESS(0x0a0a8c, 0x8c)
 MAC_ADDRESS(0x0c6da0, 0xd8)
 DC_LOC(1187, 19)
@@ -1113,23 +980,15 @@ bool searchArray::check_enemy_armies(long hex, long cost,
     return hex == destination;
 }
 
-// The moat-avoidance preamble is absent from the older DC body. In a siege
-// a computer-controlled stack that defends, meets a gate not up, or is too
-// frail for the moat (HP at most 4x its damage) treats moat hexes as
-// occupied - it may attack there but never walks in - unless its HP is
-// above 40x the moat damage.
-// Preserve the repeated town/type and get_total_hit_points reads.
+// A computer stack avoids walking into the moat when defending,
+// when the gate is open or broken, or with at most four hits of
+// moat damage left. A stack that can survive forty hits ignores
+// this restriction. Enemies in the moat can still be attacked.
 //
-// DC1325..1333 share a successful enemy condition, update the reached
-// pathCell inside it, then break the direction loop; there is no post-loop
-// direction test. The canonical mark_enemy calls use the combined
-// early-return guard recorded on DC1176..1177. DC1304..1307 initializes the
-// blocked state before testing the moat, and DC1304/1313/1355 read pc's
-// cost and current point directly.
-//
-// DC best_dist/end_hex/move_cost are int; move_cost is the one-step
-// increment, not pc.cost. Mac computes the current front before the
-// adjacent front.
+// Evidence: Dreamcast 0xa0b18 lacks the opening moat check. It constructs pc
+// before clearing either vector and records the last step inside
+// the successful enemy test before leaving the direction loop.
+// Mac computes the current front hex before the adjacent one.
 VA(0x004b3400, 0x787)
 DC_ADDRESS(0x0a0b18, 0x43a)
 MAC_ADDRESS(0x0c6e78, 0x720)  // anchor-global
@@ -1182,10 +1041,7 @@ bool searchArray::FindCombatPath(const army* current_army,
     set_moat(current_army);
 
     int best_dist = 800;
-    int end_hex = -1;
-    // Dreamcast CodeView names function-scope `pathCell pc` and emits its
-    // empty constructor before both vector clears; that function-scope
-    // lifetime is kept.
+    int end_hex = combatManager::INVALID_HEX_INDEX;
     pathCell pc;
     long direction;
     long distance;
@@ -1201,7 +1057,9 @@ bool searchArray::FindCombatPath(const army* current_army,
     queue.clear();
     memset(cellData, 0, COMBAT_GRID_CELLS * sizeof(pathCell));
 
-    PushCombatPoint(start_hex, current_army->facing ? 1 : 4, 0, 0, limit);
+    PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
+                                                    : COMBAT_DIRECTION_WEST,
+                    0, 0, limit);
 
     while (queue.size() > 0) {
         pc = queue.back();
@@ -1283,7 +1141,6 @@ bool searchArray::FindCombatPath(const army* current_army,
                             flight_cost, limit);
         }
 
-        // DC 1358/1360 read the result vector directly here as well.
         if (result.size() > 0) {
             end_hex = result[0]->last_point.x;
             break;
@@ -1341,6 +1198,10 @@ void searchArray::PushCombatPoint(int index, int direction, int cost, int flight
     *pCell = path_cell;
 }
 
+// The drawbridge on row 5, from attacker to defender.
+// The outer hex belongs to the moat only in a Fortress.
+//
+//    [94 outer] [95 moat] [96 gate]
 VA(0x004b3f10, 0xF)
 DC_ADDRESS(0x0a10b0, 0x12)
 MAC_ADDRESS(0x0c772c, 0x18)
@@ -1348,11 +1209,10 @@ OD_ADDRESS(0x530a40, 0x27)
 DC_LOC(1427, 3)
 void searchArray::lower_door()
 {
-    bIsMoatSlowed[0x5f] = false;
-    bIsMoatSlowed[0x5e] = false;
+    bIsMoatSlowed[COMBAT_HEX_GATE_MOAT] = false;
+    bIsMoatSlowed[COMBAT_HEX_OUTER_MOAT] = false;
 }
 
-// Dreamcast findpath.cpp:1436 calls get_hex before computing the time.
 VA(0x004b3f20, 0x41)
 DC_ADDRESS(0x0a10c4, 0x78)
 MAC_ADDRESS(0x0c7744, 0x64)

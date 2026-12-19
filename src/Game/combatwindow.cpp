@@ -7,7 +7,6 @@
 #include "border.h"
 #include "cmbtmgr.h"
 #include "combatcontrolsubwindow.h"
-#include "combatwindowchatedit.h"
 #include "font.h"
 #include "customcampaign.h"
 #include "game.h"
@@ -24,24 +23,18 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Retail .bss 0x695000. The constructor publishes itself here for the chat
-// edit callbacks and the destructor clears the slot. The Dreamcast image has
-// the corresponding compiland-local pointer at 0x1bf12c.
-// Defined with a zero: retail lays it out behind combatwindow's
-// walk-ordered .bss (docs/vc6/data-layout.md).
+// The chat callbacks use this window while it is open.
 DATA(0x00695000) static TCombatWindow* g_combatWindow = NULL;
 
-// DC records only the TCheatCode local, and DC line93 records text-resource
-// indexing followed by string assignment; the cheater flags follow the
-// assignment (SoD 3.1 /Od 0x4c9720: the campaign's through set_cheated).
+// A recognized command replaces the outgoing text and marks the game.
+// SoD 3.1 also calls the campaign's set_cheated at 0x4c989f.
 VA(0x00472010, 0x1C0)
 DC_ADDRESS(0x069638, 0x218)
 MAC_ADDRESS(0x07fef4, 0x198)  // anchor-caller SendChat + three cheat arms
 DC_LOC(42, 59)
 void CheckCombatCheatCode(std::string& chatString)
 {
-    // Every cheat code is its own array in source order (the combat copies
-    // of shared codes are separate objects).
+    // Combat keeps its own copies of the encoded commands.
     DATA(0x0063d490) static const char bluePillCode[] = "ajpoyhrcvyy";
     DATA(0x0063d49c) static const char redPillCode[] = "ajperqcvyy";
     DATA(0x0063d4a8) static const char allSpellsCode[] = "ajpgurervfabfcbba";
@@ -62,7 +55,6 @@ void CheckCombatCheatCode(std::string& chatString)
         recognized = true;
         currentHero->mana = 999;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
-            // DC line82 constructs the artifact in the GiveArtifact call.
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
         }
         for (spell = 0; spell < kNumSpells; spell++) {
@@ -78,106 +70,99 @@ void CheckCombatCheatCode(std::string& chatString)
     }
 }
 
-// DC139 calls CGameChatEdit's constructor. The vtable has 27 slots; slots
-// 25/26 are CGameChatEdit::SendChatCleanup and activate. The base owns
-// activated at +0x70 and its alignment.
+// Evidence: Dreamcast puts the constructor and four overrides in
+// CombatWindow.cpp between the cheat check and the window constructor.
+class CCombatChatEdit : public CGameChatEdit {
+public:
+    DC_ADDRESS(0x06a3ec, 0x98)
+    DC_LOC(139, 2)
+    CCombatChatEdit(
+        int textWidgetX, int textWidgetY,
+        int textWidgetWidth, int textWidgetHeight,
+        int textStringSize, char* textString, char* textFontName,
+        int colorIndex, font::EJustify justification,
+        char* backgroundIconName, int backgroundFrame,
+        int textWidgetId, int textWidgetStyle, int iReadType,
+        int textInsetX, int textInsetY)
+        : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
+                        textStringSize, textString, textFontName, colorIndex,
+                        justification, backgroundIconName, backgroundFrame,
+                        textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
+    {
+    }
 
-VA(0x00472600, 0xA5)
-DC_ADDRESS(0x06a484, 0x4)
-MAC_ADDRESS(0x08146c, 0x118)
-OD_ADDRESS(0x4ca070, 0xcf)
-DC_LOC(143, 24)  // DC stub
-inline int CCombatChatEdit::OnKeyPress(message& msg)
-{
-    if (activated)
-        return CGameChatEdit::OnKeyPress(msg);
+    VA(0x00472600, 0xA5)
+    DC_ADDRESS(0x06a484, 0x4)
+    MAC_ADDRESS(0x08146c, 0x118)
+    OD_ADDRESS(0x4ca070, 0xcf)
+    DC_LOC(143, 24)  // DC stub
+    virtual int OnKeyPress(message& msg)
+    {
+        if (activated)
+            return CGameChatEdit::OnKeyPress(msg);
 
-    if (GetCharPressed(msg) == KEYCODE_TAB) {
-        g_combatWindow->OnChatActivate(true);
-        activated = true;
-        SetFocus(true);
-        parentWindow->SetFocus(id);
+        if (GetCharPressed(msg) == KEYCODE_TAB) {
+            g_combatWindow->OnChatActivate(true);
+            activated = true;
+            SetFocus(true);
+            parentWindow->SetFocus(id);
+            Draw();
+            gpWindowManager->UpdateScreen(
+                x + parentWindow->x, y + parentWindow->y, width, height);
+            return 1;
+        }
+        return 0;
+    }
+
+    VA(0x004726b0, 0x131)
+    DC_ADDRESS(0x06a488, 0xb8)
+    MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
+    DC_LOC(171, 20)
+    virtual void SendChat(const char* sChat, int toWho)
+    {
+        // Chinese SoD 3.1 scans for cheat codes without the multiplayer test
+        // (docs/versions/sod-3.1-chs.md, combat chat).
+        std::string chatString(sChat);
+        CheckCombatCheatCode(chatString);
+
+        activated = false;
+        ::SendChat(chatString.c_str(), toWho);
+        parentWindow->SetFocus(-1);
+        SetFocus(false);
+
+        g_combatWindow->OnChatActivate(false);
+    }
+
+    VA(0x004727f0, 0x5E)
+    DC_ADDRESS(0x06a540, 0x50)
+    MAC_ADDRESS(0x081634, 0x78)
+    OD_ADDRESS(0x4ca260, 0x53)
+    DC_LOC(193, 11)
+    virtual int OnEscape(message msg)
+    {
+        activated = false;
+        parentWindow->SetFocus(-1);
+        SetFocus(false);
         Draw();
-        gpWindowManager->UpdateScreen(
-            x + parentWindow->x, y + parentWindow->y, width, height);
+
+        g_combatWindow->OnChatActivate(false);
         return 1;
     }
-    return 0;
-}
 
-VA(0x004726b0, 0x131)
-DC_ADDRESS(0x06a488, 0xb8)
-MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
-DC_LOC(171, 20)
-inline void CCombatChatEdit::SendChat(const char* sChat, int toWho)
-{
-    // Chinese SoD 3.1 scans for cheat codes without the multiplayer test
-    // (docs/versions/sod-3.1-chs.md, combat chat).
-    std::string chatString(sChat);
-    CheckCombatCheatCode(chatString);
-
-    activated = false;
-    ::SendChat(chatString.c_str(), toWho);
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-
-    g_combatWindow->OnChatActivate(false);
-}
-
-VA(0x004727f0, 0x5E)
-DC_ADDRESS(0x06a540, 0x50)
-MAC_ADDRESS(0x081634, 0x78)
-OD_ADDRESS(0x4ca260, 0x53)
-DC_LOC(193, 11)
-inline int CCombatChatEdit::OnEscape(message msg)
-{
-    activated = false;
-    parentWindow->SetFocus(-1);
-    SetFocus(false);
-    Draw();
-
-    g_combatWindow->OnChatActivate(false);
-    return 1;
-}
-
-VA(0x00472850, 0x3D)
-DC_ADDRESS(0x06a590, 0x4c)
-MAC_ADDRESS(0x0816ac, 0x78)
-DC_LOC(207, 7)
-inline void CCombatChatEdit::UpdateScreen()
-{
-    if (activated) {
-        Draw();
-        gpWindowManager->UpdateScreen(
-            parentWindow->x + x, parentWindow->y + y, width, height);
+    VA(0x00472850, 0x3D)
+    DC_ADDRESS(0x06a590, 0x4c)
+    MAC_ADDRESS(0x0816ac, 0x78)
+    DC_LOC(207, 7)
+    virtual void UpdateScreen()
+    {
+        if (activated) {
+            Draw();
+            gpWindowManager->UpdateScreen(
+                parentWindow->x + x, parentWindow->y + y, width, height);
+        }
     }
-}
-
-// Inlined into TCombatWindow. The canonical CGameChatEdit base owns the
-// +0x70 clear.
-// The chat edit's members are inline bodies of this source, defined ahead of
-// the window's constructor in Dreamcast's order, with the constructor last:
-// retail emits them behind the window's constructor when its expansion of
-// this one needs the vtable (OnKeyPress 0x472600 .. UpdateScreen 0x472850),
-// then the edit's implicit destructor (0x472890), written where this
-// constructor is read, then the window's deleting destructor (0x4728a0).
-// Ordinary definitions came out around the window's constructor instead.
-DC_ADDRESS(0x06a3ec, 0x98)
-DC_LOC(139, 2)
-inline CCombatChatEdit::CCombatChatEdit(
-    int textWidgetX, int textWidgetY,
-    int textWidgetWidth, int textWidgetHeight,
-    int textStringSize, char* textString, char* textFontName,
-    int colorIndex, font::EJustify justification,
-    char* backgroundIconName, int backgroundFrame,
-    int textWidgetId, int textWidgetStyle, int iReadType,
-    int textInsetX, int textInsetY)
-    : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight,
-                    textStringSize, textString, textFontName, colorIndex,
-                    justification, backgroundIconName, backgroundFrame,
-                    textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
-{
-}
+};
+SIZE(CCombatChatEdit, 0x74);
 
 VA(0x004721d0, 0x42A)
 DC_ADDRESS(0x069850, 0x2dc)
@@ -185,7 +170,7 @@ MAC_ADDRESS(0x08008c, 0x52c)
 OD_ADDRESS(0x4c9910, 0x56d)
 DC_LOC(221, 58)
 TCombatWindow::TCombatWindow(bool do_placement)
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                  BACKDROP)
 {
     g_combatWindow = this;
@@ -193,12 +178,13 @@ TCombatWindow::TCombatWindow(bool do_placement)
     m_chatEdit = NULL;
 
     Widgets.reserve(3);
-    Widgets.push_back(new border(0, 0, WINDOW_SCREEN_WIDTH, 556, 0, 1));
+    Widgets.push_back(new border(
+        0, 0, SCREEN_WIDTH, COMBAT_AREA_HEIGHT, COMBAT_FIELD_ID, 1));
 
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
         DATA_COMPGEN(0x0065f2ec, combatWindowMedfont, "medfont.fnt"),
-        font::CHAT, 1, font::BOTTOM_JUSTIFIED, 0, 8);
+        font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
     m_chatEdit = new CCombatChatEdit(
         214, 563, 400, 32, 127,
         DATA_COMPGEN(0x00691210, combatChatEmptyText, ""),
@@ -244,7 +230,6 @@ TCombatWindow::TCombatWindow(bool do_placement)
 VA_COMPGEN(0x00472890, 0x05, IMPLICIT_DTOR, CCombatChatEdit)
 MAC_COMPGEN_ADDRESS(0x0813f4, 0x78, IMPLICIT_DTOR, CCombatChatEdit)
 
-// Vtable slot 0.
 VA_COMPGEN(0x004728a0, 0x21, SCALAR_DELETING_DTOR, TCombatWindow)
 
 VA(0x004728d0, 0x2A)
@@ -288,8 +273,7 @@ TCombatWindow::~TCombatWindow()
     g_combatWindow = NULL;
 }
 
-// The DC helper at combatwindow.cpp:322-346 is inlined into its only caller.
-// The two scroll arrows deliberately share help row 5.
+// Both scroll arrows share help row 5.
 DC_ADDRESS(0x069c70, 0x6a)
 MAC_ADDRESS(0x080894, 0xe0)
 DC_LOC(322, 25)
@@ -343,7 +327,6 @@ int TCombatWindow::convertID2HelpID(int id)
     return helpID;
 }
 
-// DC combatwindow.cpp:356 (0x69cdc) proves const message&.
 VA(0x00472a50, 0x124)
 DC_ADDRESS(0x069cdc, 0x7e)
 MAC_ADDRESS(0x080974, 0xb4)
@@ -358,16 +341,14 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     int height;
     const char* text = gCombatWindowHelp[helpID].RightClick;
     get_quickview_size(text, &width, &height);
-    int x = (WINDOW_SCREEN_WIDTH - width) / 2;
-    int y = (WINDOW_SCREEN_HEIGHT - height) / 2;
+    int x = (SCREEN_WIDTH - width) / 2;
+    int y = (SCREEN_HEIGHT - height) / 2;
     NormalDialog(text, NORMAL_DIALOG_POPUP, x, y,
         -1, 0, -1, 0, -1, 0, -1, 0);
     return true;
 }
 
-// Dreamcast keeps this source helper out of line; inlined at both call
-// sites in handle_widget_hover. The control-bar vtable and the chat
-// editor's +0x6d focus byte prove the two member types.
+// Keep the combat log hidden while the chat field has focus.
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
 DC_LOC(382, 9)
@@ -596,7 +577,6 @@ void TCombatWindow::DrawChatEdit(bool update)
     }
 }
 
-// DC calls this ordinary member from SendChat:189 and OnEscape:201; inlined.
 DC_ADDRESS(0x06a310, 0xb0)
 MAC_ADDRESS(0x081318, 0x98)
 DC_LOC(633, 17)
@@ -628,15 +608,10 @@ void TCombatWindow::DrawWindow(bool update, int low, int high)
     DrawChatEdit(update);
 }
 
-// COMDAT pairing: substr on the char instantiation.
 VA_COMPGEN(0x00473350, 0x1A0, BASIC_STRING_SUBSTR, char)
 
-// COMDAT pairing: find on the char instantiation.
 VA_COMPGEN(0x004734f0, 0x87, BASIC_STRING_FIND, char)
 
-// COMDAT pairing: _Freeze on the char instantiation.
 VA_COMPGEN(0x00473580, 0x76, BASIC_STRING_FREEZE, char)
 
-// COMDAT pairing: vector<std::string*>::insert, reached from
-// TCombatWindow::combat_message and t_custom_campaign_window's read_headers.
 VA_COMPGEN(0x00473600, 0x209, VECTOR_INSERT, string_ptr)

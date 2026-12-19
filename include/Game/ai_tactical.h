@@ -12,13 +12,9 @@
 
 class hero;
 class searchArray;
-// findpath.h's cell record; get_attack_time takes one by pointer and
-// this header does not need the definition.
 struct pathCell;
 
-// PROVEN by set_melee_enemies (0x43bf20): a 16-byte record
-// written as {army*, damage, 1, damage} at this+0x50 + i*0x10, with the
-// whole 0x140-byte block cleared by one rep stosd of 0x50 dwords.
+// For one friendly stack, count its attackers and keep the worst attack.
 struct type_AI_enemy_data {
 public:
     const army* enemy;  // +0x00
@@ -27,24 +23,17 @@ public:
     long total_damage;  // +0x0c
 };
 
-// PROVEN layout: get_mastery_value (0x436930) reads spell
-// at +0, mastery at +4; get_damage_spell_value (0x436f60) reads power
-// at +8; get_haste_value (0x4396b0) reads duration at +0xc. The
-// by-value stack footprint is 20 bytes (ret 0x18 with one pointer
-// argument), and type_spell_choice's ctors (0x436950/0x436980) store
-// the same four words plus a 1-byte 1 at +0x10 before their own
-// members - so the record ends at +0x14 and derives.
+// The combat AI passes this part of a spell choice by value.
+//
+// Dreamcast type 0x599a and the constructors at 0x436950 and 0x436980
+// place the resistance flag after the four scalar values.
 struct type_enchant_data {
 public:
-    // Native LF_STRUCT 0x599a/0x6839 types spell as LF_ENUM SpellID
-    // 0x1b61 (signed int), not a legacy integer selector.
-    // Constructors retain that domain; legacy ordinal scans and integer
-    // interfaces convert explicitly at their construction boundary.
     SpellID spell;  // +0x00
     TSkillMastery mastery;  // +0x04
     long power;  // +0x08
     long duration;  // +0x0c
-    // Both ctors seed it to 1; no located consumer reads it yet.
+    // get_cancel_value clears this when pricing an existing enchantment.
     bool check_resistance;  // +0x10
 
     type_enchant_data(SpellID new_spell, TSkillMastery new_mastery,
@@ -53,20 +42,14 @@ public:
 };
 SIZE(type_enchant_data, 0x14);
 
-// PROVEN layout: both ctors (0x436950 default,
-// 0x436980 four-argument) write -1/-1/0 into +0x14/+0x18/+0x1c and a
-// zero byte at +0x20 after the type_enchant_data prefix.
+// Both constructors initialize the target hexes to -1.
 struct type_spell_choice : public type_enchant_data {
 public:
-    // Names from ai_combat.obj's consumers: target indexes the
-    // defender's monster vector in get_area_value (0x424c00),
-    // second_target_hex is cast_enchantment's fallback slot (0x425b2e), value is
-    // get_area_value's accumulator (0x424ce7). The ctors seed
-    // -1/-1/0/0.
-    long target_hex;  // +0x14 (-1)
-    long second_target_hex;  // +0x18 (-1)
-    long value;  // +0x1c (0)
-    bool cast_now;  // +0x20 (0)
+    // In quick combat the targets are indices into the monster vector.
+    long target_hex;  // +0x14
+    long second_target_hex;  // +0x18
+    long value;  // +0x1c
+    bool cast_now;  // +0x20
 
     type_spell_choice();
     type_spell_choice(SpellID new_spell, TSkillMastery new_mastery,
@@ -74,11 +57,8 @@ public:
 };
 SIZE(type_spell_choice, 0x24);
 
-// PROVEN layout: the ctor (0x435ec0) writes every field
-// below in order; get_simple_attack_effect (0x435b90) forwards +0/+4/+8
-// into army::get_loss_combat_value as (lowest_attack, lowest_defense,
-// kills_only) and branches on the byte at +9. The record ends at 0x28
-// because type_AI_spellcaster embeds it at +0x20 and owns +0x48.
+// The two sides' combat values include incapacitated stacks. The awake
+// totals count the stacks that can still fight.
 class type_AI_combat_parameters {
 public:
     type_AI_combat_parameters(const combatManager* combat, long side);
@@ -101,27 +81,21 @@ public:
     void simulate_attack(const army& current_army, long& our_hits,
                          const army& enemy, long& enemy_hits,
                          bool ranged, long distance) const;
-    // DC ai_tactical.cpp:200..390 proves const army references, referenced
-    // hit outputs, and const combat-query receivers across this family.
-    // Retail uses those same pointer-width ABI slots and writes only the hit
-    // outputs. Original simulate_attack/simulate_single_attack publics end
-    // AAJ01_NJ@Z; both get_simple_attack_effect publics likewise prove _N.
-    // Keep bool throughout the connected attack simulation interfaces.
+    // Dreamcast's decorated names give the hit counts by reference
+    // and the ranged flag as bool for both simulation methods.
     void simulate_single_attack(const army& current_army, long& our_hits,
                                 const army& enemy, long& enemy_hits,
                                 bool ranged, long distance) const;
     long lowest_attack;  // +0x00
     long lowest_defense;  // +0x04
-    // Bool inference: kills_only is written only 0/1; simulated is written
-    // 0 or native bool choose-action parameters. Retail forwards both fields
-    // unchanged to native bool get_loss_combat_value/get_total_hit_points parameters.
-    // The lowered DC member byte types alone do not distinguish bool/uchar.
+    // Evidence: Calls to get_loss_combat_value and get_total_hit_points pass the
+    // two flags to bool parameters. Dreamcast stores both in bytes.
     bool kills_only;  // +0x08
     bool simulated;  // +0x09
-    long friendly_combat_value;  // +0x0c  get_total_combat_value(side, .., 1)
-    long enemy_combat_value;  // +0x10  ... (enemy_side, .., 1)
-    long awake_friendly_value;  // +0x14  ... (side, .., 0)
-    long awake_enemy_value;  // +0x18  ... (enemy_side, .., 0)
+    long friendly_combat_value;  // +0x0c
+    long enemy_combat_value;  // +0x10
+    long awake_friendly_value;  // +0x14
+    long awake_enemy_value;  // +0x18
     long rounds_left;  // +0x1c  1..7, from the 0x63b798 ladder
 
 protected:
@@ -130,12 +104,8 @@ protected:
 };
 SIZE(type_AI_combat_parameters, 0x28);
 
-// PROVEN layout: the ctor (0x4360c0) writes +0/4/8/c/10/
-// 14/18/1c/20/24/28 and find_attack_hex (0x436840) reads +8 (enemy),
-// +0 (attacker) and +0x20 (the chosen hex).
-// Member and constructor-parameter names are the Dreamcast originals; the
-// constructor's troop counts are the stacks left after one exchange, i.e.
-// the strength the enemy retaliates with and the strength we keep.
+// Compare the hexes around a target using the stacks left after one
+// exchange. Their strengths determine retaliation and subsequent attacks.
 class type_AI_attack_hex_chooser {
 public:
     type_AI_attack_hex_chooser(const army* attack_army, const army* enemy_army,
@@ -144,13 +114,9 @@ public:
                                const type_AI_combat_parameters& data);
     bool find_attack_hex();
 protected:
-    // dc 0x3d154. Inlined into check_adjacent_hexes and carrying no
-    // retail body of its own.
     long get_attack_time(const pathCell* cell) const;
 public:
 
-    // DC ai_tactical.h:471..482 returns best_attack_time, best_hex and
-    // best_value.
     DC_ADDRESS(0x027fdc, 0x4)
     DC_LOC(471, 2)  // DC stub
     long get_attack_time() const { return best_attack_time; }
@@ -185,59 +151,35 @@ protected:
     const type_AI_combat_parameters& estimate;  // +0x28
 };
 
-// PROVEN offsets from the ctor 0x4369c0 (vptr, +4/+8 the
-// two sides' heroes, +0xc side, +0x10 enemy side, +0x1c/+0x1d flags,
-// the embedded parameters at +0x20, the deputy caster at +0x48 with
-// its owning flag at +0x4c) and the 0x410 operator-new size in the
-// same body.
 class type_AI_spellcaster {
 public:
-    // dc 0x3d604 (ai_tactical.cpp:793). ai.cpp's choose_creature_spell
-    // (0x420d20) builds one on the stack with exactly (this, side, 1)
-    // and the 0x420 frame the 0x410 operator-new size predicts.
     type_AI_spellcaster(combatManager* combat, long side,
                         bool creature_spell);
-    // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
-    // reaches through `new` for the other side's caster, with `parent`
-    // landing in the deputy's own +0x48 and its owns_enemy_caster byte left
-    // clear. Complete expands this ordinary constructor into the public
-    // constructor.
+    // The opposing caster points back to its parent without owning it.
     type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
                         long side, bool creature_spell);
-    // CodeWarrior places the vptr at the first virtual declaration. Mac's
-    // constructor 0x3e444 stores it at +0, then builds estimate at +0x20;
-    // declaring this before the fields reproduces that layout naturally.
+    // Mac 0x3e444 stores the vtable pointer at +0 before building
+    // estimate at +0x20. CodeWarrior lays it out at the first virtual.
     virtual ~type_AI_spellcaster();
     long get_caliph_value(const army* target) const;
-    // 0x43c330 / 0x43c4a0. choose_creature_spell dispatches to them on
-    // the creature type: the Ogre Mage (0x5b) to get_ogre_mage_value, the
-    // Master Genie (0x25) to get_caliph_value.
+    // choose_creature_spell scores Master Genies and Ogre Magi separately.
     long get_ogre_mage_value(const army* target) const;
 
 protected:
-    // dc 0x425a8. "Is anything left on the other side that can still
-    // fight?" - the answer lands in win_likely and it is what the two
-    // constructors both end on. Inlined into both in retail.
+    // Check whether the simulation leaves any living enemy troops.
     void check_simulation();
 
     void initialize(combatManager* combat, long side);
-    // dc 0x3d7b0. "Is this the last stack on our side that can still
-    // act?" - inlined into consider_teleport, consider_resurrect and
-    // consider_single_enchantment, with no retail body of its own.
+    // True when no other friendly stack can still act this round.
     bool is_last_action() const;
-    // +0x00 is the compiler's own vptr (vftable 0x63b7d8, one slot:
-    // the scalar deleting destructor at 0x436bf0).
 
-    hero* current_hero;  // +0x04 combat->[0x53cc + side*4]
+    hero* current_hero;  // +0x04
 
-    hero* enemy_hero;  // +0x08 combat->[0x53cc + enemy_side*4]
+    hero* enemy_hero;  // +0x08
 
     long our_group;  // +0x0c
     long enemy_group;  // +0x10
-    // Bitmask over army::index of the enemy stacks that can attack one
-    // of ours: add_enemy sets each enemy's bit as it records the damage
-    // that enemy can deal. should_attack_now (0x436c60) and the curse
-    // pricers answer 0 outright when the enemy's bit is clear.
+    // One bit for each enemy stack that can attack a friendly stack.
     long enemy_can_attack;  // +0x14
     long can_be_attacked;  // +0x18
     bool win_likely;  // +0x1c
@@ -245,19 +187,12 @@ protected:
     type_AI_combat_parameters estimate;  // +0x20
     type_AI_spellcaster* enemy_caster;  // +0x48
     bool owns_enemy_caster;  // +0x4c
-    // Two parallel 20-record censuses, both indexed by army::index, in
-    // the original Dreamcast spellings: set_melee_enemies (0x43bf20) fills
-    // melee_enemies and find_enemy_attacks fills ranged_enemies from the
-    // enemy stacks that can shoot; get_defense_boost_value (0x4387c0) sums
-    // total_damage from BOTH (this + i*16 + 0x5c and this + i*16 + 0x19c).
-    type_AI_enemy_data melee_enemies[20];  // +0x50
-    type_AI_enemy_data ranged_enemies[20];  // +0x190
-    // A THIRD census on the same 16-byte stride, byte-proven by
-    // get_defense_skill_value (0x438910): it reads the record's `enemy`
-    // pointer as `(bitIndex + 0x2d) * 16 + this`, i.e. this + 0x2d0 +
-    // bitIndex*16, and bails when it is null. set_worst_enemies fills this
-    // array with the larger of the melee and ranged damage records.
-    type_AI_enemy_data worst_enemies[20];  // +0x2d0
+    // Each array uses the friendly stack's index. Keep separate totals
+    // for melee and ranged attackers.
+    type_AI_enemy_data melee_enemies[combatManager::MAX_COMBAT_ARMIES];  // +0x50
+    type_AI_enemy_data ranged_enemies[combatManager::MAX_COMBAT_ARMIES];  // +0x190
+    // Keep the entry with the larger single attack for each stack.
+    type_AI_enemy_data worst_enemies[combatManager::MAX_COMBAT_ARMIES];  // +0x2d0
 
 public:
     long get_dragon_value(int hex, int power, SpellID spell);
@@ -271,7 +206,6 @@ protected:
     long get_antimagic_value(const army* our_army, type_enchant_data caster) const;
     long get_area_effect_value(SpellID spell, long base_damage,
                                TSkillMastery mastery, long hex) const;
-    // DC ai_tactical.cpp:1158/1186: get_attack_boost_value, const overloads.
     long get_attack_boost_value(const army* our_army, const army* enemy,
                             long old_damage, long duration, double increase) const;
     long get_attack_boost_value(const army* our_army, const army* enemy,
@@ -299,7 +233,6 @@ protected:
                                  long bonus) const;
     long get_disease_value(const army* enemy, type_enchant_data caster) const;
     long get_dispel_value(const army* our_army, type_enchant_data caster) const;
-    // DC ai_tactical.cpp:2116, get_duration. Retail protection expands it.
     double get_duration(long turns, bool moved_this_turn) const;
     long get_disruptive_ray_value(const army* enemy, type_enchant_data caster) const;
     long get_earth_protection_value(const army* our_army,
@@ -308,9 +241,6 @@ protected:
                                    type_enchant_data caster) const;
     long get_fire_shield_value(const army* our_army, type_enchant_data caster) const;
     long get_forgetfulness_value(const army* enemy, type_enchant_data caster) const;
-    // The luck twin of get_mirth_value / get_sorrow_value below;
-    // get_enchantment_function (0x43b690) address-takes it for the
-    // eSpellFortune row of its dispatch.
     long get_fortune_value(const army* our_army, type_enchant_data caster) const;
     long get_frenzy_value(const army* our_army, type_enchant_data caster) const;
     long get_haste_value(const army* our_army, type_enchant_data caster) const;
@@ -336,13 +266,8 @@ protected:
     long get_weakness_value(const army* enemy, type_enchant_data caster) const;
     bool should_attack_now(const army& enemy) const;
     long unimplemented(const army* enemy, type_enchant_data caster) const;
-    // The shape of every row in get_enchantment_function's table, and
-    // the shape get_cancel_value (0x439a80) and get_caliph_value
-    // (0x43c4a0) call back through: retail's `call dword ptr [ebp-x]`
-    // with the object in ECX and no this-adjust is a single-inheritance
-    // pointer-to-member-function, which is one code address wide. CodeView
-    // declares these pricers const; their callback type keeps that receiver
-    // qualifier too (get_enchantment_function, ai_tactical.cpp:2884).
+    // Evidence: get_enchantment_function selects a const member. The VC6 callback
+    // at 0x439a80 takes one code address and uses this unchanged.
     typedef long (type_AI_spellcaster::*type_enchant_func)(const army*,
                                                        type_enchant_data) const;
 
@@ -363,14 +288,10 @@ protected:
     void consider_single_enchantment(type_spell_choice& choice, long group) const;
     void consider_spell(type_spell_choice& choice) const;
     void consider_summon(type_spell_choice& choice) const;
-    // DC 0x3de90: const member with a writable type_spell_choice reference.
     void consider_mass_damage(type_spell_choice& choice) const;
     void consider_teleport(type_spell_choice& choice) const;
     void find_enemy_attacks();
     type_enchant_func get_enchantment_function(SpellID spell) const;
-    // These pricers expand into consider_spell (0x43bb20), and the carve
-    // has no retained row for them. That does not itself prove source inline;
-    // the group, mass and summon definitions are ordinary source helpers.
     long get_group_damage_value(SpellID spell, long base_damage, long group,
                                 hero* target_hero) const;
     void set_melee_enemies();
@@ -378,8 +299,6 @@ protected:
     bool spells_not_required() const;
 };
 SIZE(type_AI_spellcaster, 0x410);
-
-// --- globals ---
 
 double AI_value_of_morale(long morale, long change);
 double AI_value_of_luck(long luck, long change);

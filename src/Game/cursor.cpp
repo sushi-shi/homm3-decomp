@@ -26,15 +26,12 @@ enum ECursorMoveTuning {
     CURSOR_TILE_PIXELS = 32
 };
 
-// Retail cursor.obj constants, read from the hash-verified image. Dreamcast
-// names startVals and its animate_move line table proves the two speed-table
-// lookups surrounding it.
+// The same speed setting indexes both the pixel step and the frame delay.
 DATA(0x0063d6c8) static const int g_walkSpeedPixels[5] = { 2, 8, 10, 16, 32 };
 DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 100 };
 
-// The walk sound: StopCursor stops and clears the playback handle and the
-// queued sample resource. cursor.obj's in Dreamcast (.data, zeros) and in
-// retail, behind the walk-ordered .bss, ahead of the byte below.
+// Current and queued walking sounds. The next sample starts when the
+// eight-frame walk cycle wraps.
 DATA(0x006968e0) HSAMPLE hWalkSample = NULL;
 DATA(0x006968e4) sample* newWalkSample = NULL;
 
@@ -181,6 +178,17 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
     }
 }
 
+// The cursor covers three columns and two rows of the adventure view.
+// Clip the source at the map edges and move the destination origin by
+// the number of pixels removed at the top or left.
+//
+//                     view column
+//                   8     9    10
+//   (256,232) --> +-----+-----+-----+
+//        row 7    |     |     |     |
+//                 +-----+-----+-----+
+//        row 8    |     |hero |     |
+//                 +-----+-----+-----+
 VA(0x0047fc80, 0x35A)
 DC_ADDRESS(0x07a024, 0x402)
 MAC_ADDRESS(0x08eb4c, 0x404)
@@ -335,8 +343,8 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     StopCursor(true);
 
     if (bShowIt) {
-        map_origin.x = curr->mapX - 9;
-        map_origin.y = curr->mapY - 8;
+        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
     }
 
@@ -354,10 +362,11 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
                        curr->mapX, curr->mapY, standEnd, bFoughtBattle);
 }
 
-// Separate preference index and pixel step: DC
-// 520 loads the pixel table, DC 521 the delay table, and DC 522 divides 32
-// by the pixel step. The DC tables contain {2,8,10,16,32}/{100,50,50,50,100};
-// both use the original index, while walk_speed becomes the pixel step.
+// The hero moves to the destination first. The view then scrolls one
+// tile into place. At ten pixels per frame the middle step absorbs the
+// two extra pixels.
+//
+//   remaining offset   32 --10--> 22 --12--> 10 --10--> 0
 VA(0x00480380, 0x25C)
 DC_ADDRESS(0x07a7f4, 0x25e)
 MAC_ADDRESS(0x08f3b8, 0x1e8)  // exhaustive order + timeGetTime call
@@ -376,8 +385,8 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
         int speedIndex;
         speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
-        map_origin.x = curr->mapX - 9;
-        map_origin.y = curr->mapY - 8;
+        map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
+        map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
         gbForceCompleteDraw = 1;
 
@@ -421,18 +430,14 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
     g_unnamed6968e8 = 0;
 }
 
-// `oldBoat` keeps the Dreamcast procedure scope it has at dc sp+0x34
-// (positive DC evidence; byte-flat when tested on 2026-09-06).
-// Access recovery: DC cursor.cpp:731/750/905 switches to hero.h:641/645
-// for IsFlying, including its can_land call. Complete expands that same
-// check_terrain=1 wrapper; can_land is private, not a direct cursor API.
-// Mac 90374..903d0 and 904fc..9055c construct the fixed viewport center
-// before GetCell and SetEnvironmentOrigin; preserve get_map_center there.
-// The locals follow SoD 3.1 /Od (0x4e7500): declared in its frame order,
-// each failed move passes returnCell and bIsRemoteMove to end_move_hero
-// (the constants where they are known), and the map center goes straight
-// to GetCell and SetEnvironmentOrigin. SoD 0x4e7500 takes the address of the
-// boat directly through the vector subscript.
+// A step can stop at an object before entering its cell. Boarding and
+// disembarking record separate hide and show operations for the boat and
+// hero. A remote step replays the move without sending another message.
+//
+// Evidence: DC expands IsFlying(true) with the private can_land check.
+// Mac 0x90374 and 0x904fc construct the view center before the terrain
+// and sound updates. SoD 3.1 at 0x4e7500 takes the boat's address through
+// the vector subscript.
 VA(0x004805e0, 0x131C)
 DC_ADDRESS(0x07aa54, 0x1166)
 MAC_ADDRESS(0x08f5a0, 0x1578)  // ret 0x1c + caller arg order/call set
@@ -464,8 +469,6 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     xInc = normalDirTable[direction].m_x;
     yInc = normalDirTable[direction].m_y;
 
-    // Assigning type_point(x, y, z) here measures 97.85; retail stores the
-    // three members of the caller's point.
     trigger_point.x = curr->mapX + xInc;
     trigger_point.y = curr->mapY + yInc;
     trigger_point.z = curr->mapZ;
@@ -474,10 +477,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (pNetMsgHandler && pNetMsgHandler->IsInPopup())
         bShowIt = 0;
 
-    // Dead in retail (never read; SoD 3.1 /Od 0x4e7500, unconfirmed in
-    // Complete): the hero's cell and its ground type.
-    // Dreamcast's two line groups preserve this source lookup separately
-    // from the destination lookup even though its result is unused.
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e7500, unconfirmed in Complete):
+    // The source cell and its terrain.
     NewmapCell* sourceCell = GetCell(curr->get_location());
     TTerrainType sourceGround = sourceCell->GroundSet;
     NewmapCell* destCell = GetCell(trigger_point);
@@ -485,7 +486,6 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     curMoveCost = GetTerrainCost(curr, curr->get_location(), direction,
                                  curr->currMobility);
-    // DC 617/623 independently expands get_secondary_skill in these arms.
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
         nextMoveMinCost = MinimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->get_secondary_skill(eSecSkillPathfinding),
@@ -563,8 +563,6 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                                    bFoughtBattle);
             else {
                 gpGame->record_hide_hero(curr, curr->playerOwner, false);
-                // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
-                // hero; DC records no boat local here.
                 gpGame->record_hide_boat(&gpGame->boatPool[destCell->extraInfo],
                                        true, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
@@ -596,8 +594,6 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             break;
 
         case TOWN:
-            // DC expands GetTown (game.h:1016..1018) once for the owner test
-            // and again for HasGarrison; there is no town local.
             if (!gpGame->OnSameTeam(
                     gpGame->GetTown(destCell->extraInfo)->playerOwner,
                     giCurPlayer)
@@ -761,23 +757,11 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     return returnCell;
 }
 
-// E:\gamedcs\cursor.cpp:961. After a step, look for a wandering monster on
-// one of the eight neighbouring squares and, if one is there, stop the walk
-// cursor and run the encounter.
-
-// The (0xff, 0xff, 0xff) point is the same invalid-point sentinel
-// game::SetupAdjacentMons already uses (not the Dreamcast's (-1, -1, -1)).
-// The one point serves as BOTH the result buffer and the `excluded`
-// by-value argument.
+// Stop for a wandering monster in any neighboring square. The invalid
+// coordinate means no monster is excluded from the search.
 //
-// The StopCursor(1) body is written out here, and the second GetCell's
-// result is discarded in the original.
-//
-// `location` is a named local built before the sentinel.
 // Dead in retail (never read; SoD 3.1 /Od 0x4e8a00, unconfirmed in Complete):
-// the unread zero and heroCell. The point built from the hero's fields, the
-// uninitialised monster and the 0xff search point passed as a temporary are
-// /Od's form.
+// unusedZero and the second lookup stored in heroCell.
 VA(0x00481900, 0x1C1)
 DC_ADDRESS(0x07bbbc, 0x210)
 MAC_ADDRESS(0x090b18, 0x1a4)  // exhaustive cursor-tail order/call set
@@ -840,9 +824,6 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
     return ValidMove(thisHero, direction, 1, false);
 }
 
-// DC cursor.cpp:1027 proves const hero* currHero; bWithEvent and
-// normal_move_only supply the two remaining semantic parameter names.
-// All hero accessors used here have recovered const contracts.
 VA(0x00481be0, 0x2ED)
 DC_ADDRESS(0x07bee4, 0x2f4)
 MAC_ADDRESS(0x090dec, 0x3f8)
@@ -883,6 +864,11 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
                 return 0;
         }
 
+        // A boat can move diagonally only if both side cells are water.
+        //
+        //   S ~     S #       S start, D destination
+        //   ~ D     ~ D       ~ water, # land
+        //   open    blocked
         if (srcCell->GroundSet == eTerrainWater && deltaX && deltaY
                 && !(currHero->CanWalkOnWater(false) && !normal_move_only)) {
             if (map->cell(srcX + deltaX, srcY, currHero->mapZ)->GroundSet
@@ -900,6 +886,9 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
             return 1;
     }
 
+    // Objects with restricted approaches cannot be crossed on the north
+    // side. Check the source when moving north and the destination when
+    // moving south.
     int stepsNorth = (1 << direction) & 0x83;
     int stepsSouth = (1 << direction) & 0x38;
     if (stepsNorth) {
@@ -1036,6 +1025,8 @@ DC_LOC(1224, 19)
 void advManager::OnRecruitHero(CMapChange* pMapChange)
 {
     CMCRecruitHero* change = static_cast<CMCRecruitHero*>(pMapChange);
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e9510, unconfirmed in Complete):
+    // The cell lookup precedes the hero lookup.
     NewmapCell* cell = gpGame->get_cell(change->m_point);
     hero* currentHero = gpGame->GetHero(change->m_heroId);
     currentHero->mapX = change->m_point.x;

@@ -8,24 +8,21 @@
 
 #include "array.h"
 
-// Complete uses the SDK ANSI aliases and their inherited COM interfaces.
 #include <dplay.h>
 #include <dplobby.h>
 
+SIZE(DPCAPS, 0x28);
 SIZE(DPNAME, 0x10);
 SIZE(DPSESSIONDESC2, 0x50);
 SIZE(DPLCONNECTION, 0x28);
 SIZE(DPMSG_CREATEPLAYERORGROUP, 0x30);
 SIZE(DPAPPLICATIONDESC2, 0x38);
 
-// The Windows structure consumed here preserves the complete Dreamcast
-// value layout (E:\gamedcs\dxplay.h:57 for the constructor, :96 for
-// IsPasswordProtected).  HandleMPlayerLaunch's inlined Get(0) reaches
-// guidInstance at +4, which is the retail proof needed by that TU, and the
-// three predicates are the multiplayer window's - IsJoinDisabled has its own
-// retail row at 0x5112c0.  This class was carried a SECOND time in
-// multiplayerwindow.h behind a per-TU macro; the two copies had the same
-// layout and disjoint member sets, and this is the union.
+// Copy the session details while the enumeration callback owns the
+// descriptor. The session name and password live in this record.
+//
+// Evidence: Dreamcast supplies the layout. HandleMPlayerLaunch reads guidInstance
+// at +4 and the Windows session list tests the flags and player counts.
 class CDPlaySession {
 public:
     unsigned long dwFlags;  // +0x00
@@ -62,15 +59,14 @@ public:
         }
     }
 
-    // DC dxplay.h:90 retains the third early success arm.
-    VA(0x005112c0, 0x1C)  // exact selected COMDAT
+    VA(0x005112c0, 0x1C)
     DC_ADDRESS(0x101d58, 0x2a)
     DC_LOC(82, 9)
     bool IsJoinDisabled()
     {
-        if (dwFlags & 0x20)
+        if (dwFlags & DPSESSION_JOINDISABLED)
             return true;
-        if (dwFlags & 1)
+        if (dwFlags & DPSESSION_NEWPLAYERSDISABLED)
             return true;
         if (playerCount == maxPlayers)
             return true;
@@ -81,16 +77,17 @@ public:
     DC_LOC(96, 3)
     bool IsPasswordProtected()
     {
-        if (dwFlags & 0x400)
+        if (dwFlags & DPSESSION_PASSWORDREQUIRED)
             return true;
         return false;
     }
 };
 SIZE(CDPlaySession, 0x10c);
 
-// Dreamcast publishes the complete 0x98-byte value layout. Retail's two
-// inlined delete paths in remote::InitConnection independently prove the
-// owned connection buffer at +0x10 and the trivial non-virtual destructor.
+// A connection owns a copy of the service provider's address.
+//
+// Dreamcast describes this record. Both Windows cleanup paths in
+// remote::InitConnection delete the buffer at +0x10.
 class CDPlayConnection {
 public:
     GUID guidSP;  // +0x00
@@ -119,18 +116,12 @@ public:
 };
 SIZE(CDPlayConnection, 0x98);
 
-// Dreamcast fixes both fields and the eight-byte extent. Retail's
-// CDPlayHeroes constructor/destructor independently show these header-inline
-// members: construction clears both dwords, while destruction delegates to
-// Destroy(), which frees pData and clears the pair.
+// Incoming data and the size passed to the next DirectPlay read.
 class CDPlayMsg {
 public:
     unsigned char* pData;
     unsigned long dataSize;
 
-    // Dreamcast dxplay.h:137 (dc 0x8bda8): the constructor's separate line
-    // rows prove body assignments rather than an initializer list; inlined
-    // in its callers.
     DC_ADDRESS(0x08bda8, 0xa)
     DC_LOC(137, 6)
     CDPlayMsg()
@@ -139,10 +130,9 @@ public:
         dataSize = 0;
     }
 
-    // Mac's CDPlayHeroes deleting destructor reads its data pointer at +0x0c
-    // where this Windows wrapper stores it at +0, so its class identity is
-    // unresolved.
-    VA(0x00497790, 0x21)  // annotation-only anchor for the active header-inline COMDAT
+    // Evidence: The Mac destructor reads its pointer at +0x0c. Its correspondence
+    // to the Windows two-word message remains uncertain.
+    VA(0x00497790, 0x21)
     DC_ADDRESS(0x08bdb4, 0x18)
     DC_LOC(145, 3)
     ~CDPlayMsg()
@@ -150,8 +140,8 @@ public:
         Destroy();
     }
 
-    // Dreamcast dxplay.h:150 (dc 0x8bdcc) proves the early size guard,
-    // conditional delete, allocation, and size store.
+    // ReceiveLobbyMsg lets DirectPlay overwrite dataSize with the
+    // requested size. Equality must still allocate a new buffer.
     DC_ADDRESS(0x08bdcc, 0x40)
     DC_LOC(150, 9)
     bool AllocSize(unsigned long dSize)
@@ -177,8 +167,7 @@ public:
         return true;
     }
 
-    // Inlined in ReceiveSystemMsg: the null-data sentinel and the payload's
-    // first dword. The bytes are a DirectPlay message.
+    // Every system packet begins with the message type.
     DC_ADDRESS(0x08be38, 0x10)
     DC_LOC(177, 8)
     unsigned long GetId()
@@ -189,17 +178,13 @@ public:
         return generic->dwType;
     }
 
-    // Dreamcast declares SetMessage after GetId and never calls it; no native
-    // image has a body.
+    // Evidence: Dreamcast declares this method. No definition or call is known.
     bool SetMessage(void* data, unsigned long size);
 };
 SIZE(CDPlayMsg, 0x08);
 
-// DC's complete 0x104-byte class: a 0x100-byte name (members.csv puts
-// m_dpid at 256) followed by the DPID. Retail independently proves that
-// tail: UpdateCurrentPlayers compares the result of CAutoArray::Get at
-// +0x100. The constructor (DC dxplay.h:203) is in-class: AddPlayerEnum
-// news one per enumerated player and expands it there.
+// UpdateCurrentPlayers reads the ID just beyond the 256-byte name.
+// Both offsets agree with the Dreamcast class.
 class CDPlayPlayer {
 public:
     DC_ADDRESS(0x08be48, 0x28)
@@ -214,22 +199,20 @@ public:
     DC_LOC(210, 1)
     char* GetName() { return m_sName; }
 
-         // DC dxplay.h:210
     DC_ADDRESS(0x11f7ac, 0x8)
     DC_LOC(211, 1)
     unsigned long GetId() { return m_dpid; }
 
 protected:
-    // DC dxplay.h:211
-
     char m_sName[0x100];  // +0x00
     unsigned long m_dpid;  // +0x100
 };
 SIZE(CDPlayPlayer, 0x104);
 
-// DC types 0x3d83/0x5447 prove the public CDPlayPlayer base at offset zero
-// and no added fields. The constructor at 0x8be70 calls that base at
-// 0x8be7a. Retail AddGroupEnum expands the same name copy and DPID store.
+// Groups use the same name and ID fields as players.
+//
+// Dreamcast types 0x3d83 and 0x5447 show the public base with no
+// further fields. AddGroupEnum expands the base constructor in Windows.
 class CDPlayGroup : public CDPlayPlayer {
 public:
     DC_ADDRESS(0x08be70, 0x1c)
@@ -241,11 +224,8 @@ public:
 };
 SIZE(CDPlayGroup, 0x104);
 
-// The address-element records one DirectPlay SP address chunk EnumAddress splits
-// out: a 16-byte data-type GUID, an owned copy of the chunk bytes at +0x10 and
-// its size at +0x14. AddAddressEnum news one per enumerated chunk; the array's
-// inlined teardown frees the buffer, then the element. CodeView places the
-// constructor/destructor in dxplay.h:244/257.
+// One component of a compound address. The record owns a copy of
+// the bytes passed to EnumAddressCallback.
 class CDPlayAddressElement {
 public:
     GUID m_guid;  // +0x00
@@ -271,13 +251,11 @@ public:
     }
 };
 
-// Dreamcast CodeView proves this complete virtual order. Retail's
-// CDPlay/CDPlayLobby/CDPlayHeroes vtables preserve it: in particular,
-// IsHost is slot 36 (+0x90), exactly the indirect call emitted by the main
-// menu and oldmain. Retail bodies also prove the complete base data layout.
+// The Windows vtables preserve Dreamcast's virtual order. The main
+// menu and oldmain both call IsHost through slot 36 (+0x90).
 class CDPlay {
 public:
-    DPCAPS m_caps;  // +0x04; first public field in DC field list 0x2a35.
+    DPCAPS m_caps;  // +0x04
 
     CDPlay();
     virtual ~CDPlay();
@@ -378,21 +356,25 @@ public:
         unsigned long& numMsgs, unsigned long& numBytes);
 
 protected:
-    // Native DC field list 0x2a35 places the data before protected methods.
-    IDirectPlay4A* m_lpDP;  // +0x2c: DC m_lpDP; Complete creates IDirectPlay4A.
+    // Dreamcast field list 0x2a35 places these members before the
+    // protected virtuals. Dreamcast uses IDirectPlay3. Windows requests
+    // IDirectPlay4A in Init.
+    IDirectPlay4A* m_lpDP;  // +0x2c
     GUID m_guid;  // +0x30
-    long m_hRes;  // +0x40: DC field list 0x2a35 proves this name and long type.
+    long m_hRes;  // +0x40
     CAutoArray<CDPlaySession>* m_pSessionArray;  // +0x44
     CAutoArray<CDPlayConnection>* m_pConnectionArray;  // +0x48
     CAutoArray<CDPlayGroup>* m_pGroupArray;  // +0x4c
     CAutoArray<CDPlayPlayer>* m_pPlayerArray;  // +0x50
+    // Only the constructor clears these two bytes. Dreamcast's type
+    // records also admit bool. IsHost supplies the third byte's type.
     unsigned char m_connected;  // +0x54
     unsigned char m_inSession;  // +0x55
-    bool m_isHost;  // +0x56 (original m_isHost)
+    bool m_isHost;  // +0x56
 
     VA(0x00496cc0, 0x5)
     DC_ADDRESS(0x08bf14, 0x4)
-    DC_LOC(434, 1)  // DC stub
+    DC_LOC(434, 1)
     virtual bool ReceiveMsg(unsigned long from, unsigned long to, CDPlayMsg* pMsg)
     {
         return true;
@@ -402,16 +384,16 @@ protected:
 
     VA(0x00496cd0, 0x5)
     DC_ADDRESS(0x08bf18, 0x4)
-    DC_LOC(440, 1)  // DC stub
+    DC_LOC(440, 1)
     virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
-    // These Complete base/lobby vtable slots share one return-true body;
-    // DC's distinct in-class virtual defaults remain distinct source methods.
+    // Complete folds the return-true handlers together. Dreamcast and
+    // the Chinese SoD vtable retain a separate entry for each message.
     DC_ADDRESS(0x08bf1c, 0x4)
-    DC_LOC(441, 1)  // DC stub
+    DC_LOC(441, 1)
     virtual bool SysMsgAddPlayerToGroup(
         DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
@@ -419,7 +401,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf20, 0x4)
-    DC_LOC(442, 1)  // DC stub
+    DC_LOC(442, 1)
     virtual bool SysMsgChat(
         DPMSG_CHAT* pSysMsg, unsigned long toID)
     {
@@ -427,23 +409,23 @@ protected:
     }
 
     DC_ADDRESS(0x08bf24, 0x4)
-    DC_LOC(443, 1)  // DC stub
+    DC_LOC(443, 1)
     virtual bool SysMsgDeleteGroupFromGroup(
-        DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
+        DPMSG_DELETEGROUPFROMGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
     DC_ADDRESS(0x08bf28, 0x4)
-    DC_LOC(444, 1)  // DC stub
+    DC_LOC(444, 1)
     virtual bool SysMsgDeletePlayerFromGroup(
-        DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
+        DPMSG_DELETEPLAYERFROMGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
     DC_ADDRESS(0x08bf2c, 0x4)
-    DC_LOC(445, 1)  // DC stub
+    DC_LOC(445, 1)
     virtual bool SysMsgSecureMessage(
         DPMSG_SECUREMESSAGE* pSysMsg, unsigned long toID)
     {
@@ -451,15 +433,15 @@ protected:
     }
 
     DC_ADDRESS(0x08bf30, 0x4)
-    DC_LOC(446, 1)  // DC stub
+    DC_LOC(446, 1)
     virtual bool SysMsgSessionLost(
-        DPMSG_GENERIC* pSysMsg, unsigned long toID)
+        DPMSG_SESSIONLOST* pSysMsg, unsigned long toID)
     {
         return true;
     }
 
     DC_ADDRESS(0x08bf34, 0x4)
-    DC_LOC(447, 1)  // DC stub
+    DC_LOC(447, 1)
     virtual bool SysMsgSetPlayerOrGroupData(
         DPMSG_SETPLAYERORGROUPDATA* pSysMsg, unsigned long toID)
     {
@@ -467,7 +449,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf38, 0x4)
-    DC_LOC(448, 1)  // DC stub
+    DC_LOC(448, 1)
     virtual bool SysMsgSetPlayerOrGroupName(
         DPMSG_SETPLAYERORGROUPNAME* pSysMsg, unsigned long toID)
     {
@@ -475,7 +457,7 @@ protected:
     }
 
     DC_ADDRESS(0x08bf3c, 0x4)
-    DC_LOC(449, 1)  // DC stub
+    DC_LOC(449, 1)
     virtual bool SysMsgSetSessionDesc(
         DPMSG_SETSESSIONDESC* pSysMsg, unsigned long toID)
     {
@@ -483,34 +465,38 @@ protected:
     }
 
     DC_ADDRESS(0x08bf40, 0x4)
-    DC_LOC(450, 1)  // DC stub
+    DC_LOC(450, 1)
     virtual bool SysMsgStartSession(
         DPMSG_STARTSESSION* pSysMsg, unsigned long toID)
     {
         return true;
     }
     virtual bool SysMsgHost(
-        DPMSG_GENERIC* pSysMsg, unsigned long toID);
+        DPMSG_HOST* pSysMsg, unsigned long toID);
     virtual bool SysMsgCreatePlayerOrGroup(
         DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
         DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
 
 public:
-    // The DirectPlay enum trampolines are file-scope callbacks that forward to
-    // these virtuals through the lpContext object; keep them reachable without
-    // reordering (vtable slots 58-61 are unchanged).
-    // DC free enum callbacks 0x8bbc4..0x8bc28 call the protected virtuals;
-    // retail 0x499e50..0x499ed0 preserves their address-taken stdcall ABI.
-    friend int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    // DirectPlay passes this object back as lpContext. The callbacks
+    // forward each result to the corresponding protected virtual.
+    //
+    // Dreamcast 0x8bbc4..0x8bc28 and Windows 0x499e50..0x499ed0 agree
+    // on the four targets at slots 58..61.
+    friend int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc,
+        unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumConnectionsCallback(const GUID* lpguidSP,
+        void* lpConnection, unsigned long dwConnectionSize,
+        const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumGroupsCallback(unsigned long dpid,
+        unsigned long dwPlayerType, const DPNAME* lpName,
+        unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumPlayersCallback(unsigned long dpid,
+        unsigned long dwPlayerType, const DPNAME* lpName,
+        unsigned long dwFlags, void* lpContext);
 
 protected:
-    // The DirectPlay enum trampolines are file-scope callbacks that forward to
-    // these virtuals through the lpContext object; keep them reachable without
-    // reordering (vtable slots 58-61 are unchanged).
     virtual bool AddGroupEnum(
         unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags);
     virtual bool AddPlayerEnum(
@@ -521,13 +507,11 @@ protected:
         const GUID* lpguidSP, void* lpConnection,
         unsigned long dwConnectionSize, const DPNAME* lpName,
         unsigned long dwFlags);
-
 };
 SIZE(CDPlay, 0x58);
 
-// Dreamcast CodeView and retail's inherited IsHost call both prove the
-// zero-offset CDPlay base.  The two trailing pointers retain their DC offsets
-// in retail, so this is also the complete PC layout needed by CDPlayHeroes.
+// Windows keeps the two lobby pointers at the Dreamcast offsets
+// immediately after the CDPlay base.
 class CDPlayLobby : public CDPlay {
 public:
     CDPlayLobby();
@@ -542,7 +526,7 @@ public:
         unsigned long dwAppId, DPLCONNECTION* pConnection);
     bool Connect();
     bool SendStandardLobbyMsg(unsigned long dwAppId, void* pData,
-                                       unsigned long dwSize);
+        unsigned long dwSize);
     bool SendLobbyMsg(unsigned long dwAppId, void* pData, unsigned long dwSize);
     bool ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
@@ -575,20 +559,19 @@ public:
     virtual bool GetIPAddress(
         unsigned long dpid, char* sIPAddress);
 
-    // Reachable by the EnumAddress file-scope callback (vtable slot unchanged).
-    // DC 0x8bba4 and retail 0x499e20 directly call this protected virtual.
-    friend int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwDataSize, const void* lpData, void* lpContext);
+    // Dreamcast 0x8bba4 and Windows 0x499e20 forward to AddAddressEnum.
+    friend int __stdcall EnumAddressCallback(const GUID& guidDataType,
+        unsigned long dwDataSize, const void* lpData, void* lpContext);
 
 protected:
-    // DC: IDirectPlayLobby2* m_lpLobby; Complete creates IID_IDirectPlayLobby3A.
+    // Dreamcast uses IDirectPlayLobby2. Windows requests Lobby3A for
+    // RegisterApplication and ConnectEx.
     IDirectPlayLobby3A* m_lpLobby;  // +0x58
     CAutoArray<CDPlayAddressElement>* m_pAddressArray;  // +0x5c
     virtual bool HandleSystemLobbyMsg(
         unsigned long dwAppId, CDPlayMsg* pMsg);
-    // Reachable by the EnumAddress file-scope callback (vtable slot unchanged).
     virtual bool AddAddressEnum(
         const GUID* guid, unsigned long dataSize, const void* pData);
-
 };
 SIZE(CDPlayLobby, 0x60);
 

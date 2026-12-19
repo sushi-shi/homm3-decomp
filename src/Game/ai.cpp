@@ -3,8 +3,6 @@
 
 #include <algorithm>
 
-#include "ai.h"
-
 #include "herospec.h"
 #include "ai_spellvalue.h"
 #include "army.h"
@@ -21,30 +19,23 @@
 #include "soundmgr.h"
 #include "terrain.h"
 
-// The arrow tower's / ballista's target picker. `attack_skill` is a DEAD
-// parameter in retail - nothing reads [ebp+0xc] - and the DC prototype
-// names it, so it is transcribed rather than dropped. The scan runs
-// TWICE with the identical body: the first pass prices each stack with
-// the estimate's own kills_only, and when that pass leaves no candidate
-// (or none worth a positive score) the whole walk repeats with kills_only
-// forced to 0. Both passes keep the running best - the retry does not
-// reset best_value or result - and both re-read numArmies[target_group]
-// through the back edge.
-// One value local and one scan index are shared by the two scans.
-// Platform difference: Mac divides by the defender factor in both scans,
-// where Windows multiplies (DC ai.cpp:61/89 calls __muld).
+// Try a kill first when requested. If no target scores above zero,
+// include partial damage too. The last stack wins a tie in either pass.
 //
-// SoD 3.1 (replaced in Complete): both scans divide the ballista's damage
-// by the target's reduction factor, as the arrow towers' KeepAttack does,
-// so a protected stack looks more profitable to shoot; Complete multiplies.
-// Complete converts the damage into the double `damage` first. English SoD
-// 3.1 converts it before the call for its division, and Complete's multiply
-// keeps that order; this compile does so only through the local (96.40%
-// with `average_damage *` written directly, or with an explicit cast).
+// SoD 3.1 (replaced in Complete): Both passes divide by the damage
+// reduction factor. That makes a protected stack more attractive.
+// Complete multiplies by the factor.
 //
-// Evidence: Chinese SoD 3.1 /Od 0x447ca9 and its second scan use fdivr, as
-// English SoD 3.0 (0x41e4b3, 0x41e5ef), 3.1 (0x41e203, 0x41e33f) and 3.2
-// (0x41e3a3, 0x41e4df) do; Complete uses fmul (0x41e223, 0x41e35f).
+// Evidence: Both Mac scans and the Chinese SoD scan at 0x447ca9 divide,
+// as do English SoD 3.0, 3.1 and 3.2 at 0x41e4b3, 0x41e203 and 0x41e3a3.
+// Dreamcast and Complete multiply. At 0x41e223 and 0x41e35f, Complete
+// converts average_damage to double before the call. With a single
+// expression VC6 delays that conversion even with an explicit cast.
+//
+// Dead in retail (never read; confirmed in Complete): the caller supplies
+// attack_skill. Both passes estimate hits from average_damage.
+//
+// Evidence: Dreamcast names the second parameter attack_skill.
 VA(0x0041e190, 0x2A8)
 DC_ADDRESS(0x023450, 0x2fe)
 MAC_ADDRESS(0x01f2b4, 0x3b0)  // order-map(DC ai.obj head) + anchor-callee find_AI_targets // MAC_ABSTRACTION_FROM(tokens1:faad412b5038,97.9873): IsIncapacitated now reads durations through get_spell_time; native Mac 0x1f38c expands spell slots 62/70/74.
@@ -149,44 +140,18 @@ bool combatManager::failed_siege()
     return true;
 }
 
-// E:\gamedcs\ai.cpp:162
-// The whole retreat decision, and the DC local roster names four of its
-// variables verbatim (surrender_cost, combat_value, iSideFV, artifact).
-// Five gates, then a value model:
-//   - a computer (non-human) side is gated on the scenario difficulty,
-//     and difficulty 1 only retreats on a coin flip;
-//   - either hero wielding artifact 0x7d (Shackles of War) forbids it, and
-//     so does being the target of a defeat-hero victory condition;
-//   - a retreating hero needs a Tavern to arrive in, so the owner's town
-//     roster is censused for one; if the only such town IS the town under
-//     siege and we are the defender, there is nowhere to go;
-//   - a defender in a siege additionally needs a Stronghold's Escape
-//     Tunnel (town type 6, SPECIAL_BUILDING_ID);
-//   - failed_siege answers yes outright.
-// The value model prices the hero's equipped and backpack artifacts at
-// max(AI value, half the traits cost), refuses to retreat a poor and
-// inexperienced hero, retreats unconditionally when no stack of ours is
-// still standing, refuses when the treasury cannot cover the surrender
-// price plus 2500, and finally compares our side's share of the total
-// fight value against a difficulty- and experience-adjusted threshold.
-
-// Evidence: Dreamcast has the chain of early returns sharing one return-0
-// exit (ai.cpp:164..264), the locals surrender_cost, combat_value, artifact
-// and iSideFV (an int[2]), the stack walk's pointer-before-count header on
-// line 248, Is and IsActive calls at 253 and 280 beside a direct read of the
-// attribute word for the Done test at 285, and the ratio as one statement at
-// 324. The body follows the SoD 3.1 /Od frame (0x448300): owner, player,
-// count, i, besiegedTownHasTavern, currentTown, artifactsValue, slot,
-// artifact, value, surrender_cost, currentArmy, side, iSideFV, threshold,
-// ratio, combat_value (in the side loop) and experienceBonus, with one i and
-// one value serving every loop and the town bonus scaling iSideFV[side]
-// itself. Mac's census loop has no numTowns guard either.
+// A retreating hero needs another tavern to return to. A town defender
+// also needs the Stronghold's Escape Tunnel. If the attackers can no
+// longer get through the walls, they leave without weighing the odds.
 //
-// Dreamcast records iSideFV as int[2]. Parenthesizing both float casts
-// preserves the separate conversions at SoD 3.1 /Od 0x448300 and the
-// dividend load order in Complete. The previous checked division left
-// numTroops in ECX for the fight-value multiply (99.56%). A double ratio
-// gives 98.74% and a named numerator gives 98.93%.
+// Equipment and experience raise the share of the total fight value
+// below which the AI will save its hero. A wipeout in the simulation
+// skips the check for enough gold to surrender and rehire the hero.
+//
+// Evidence: Dreamcast records iSideFV as int[2] and tests creatureDone
+// directly. SoD 3.1 /Od 0x448300 reuses i and value and applies the town
+// bonus to iSideFV itself. Keep both float conversions in the ratio.
+// A double ratio or a separate numerator changes the load order.
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
@@ -236,7 +201,7 @@ bool combatManager::AICheckRetreat()
     long slot;
     type_artifact artifact;
     long value;
-    for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
         artifact = Heroes[currControl]->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone) {
             value = AI_get_value_of_artifact(artifact, iPlayer[currControl]);
@@ -297,11 +262,8 @@ bool combatManager::AICheckRetreat()
     }
     iSideFV[1 - currControl] *= 1.1;
 
-    // Mac 0+0x1fef4..0x1ff2c loads 0.16f and adds
-    // 0.06f, 0.05f, or 0.04f in the selected arm.
-    // VC6 also needs the third increment: 0.16f +
-    // 0.04f rounds to retail 0x3e4ccccc in single
-    // precision; the decimal 0.2f is 0x3e4ccccd.
+    // Evidence: Mac 0x1fef4 adds each increment to 0.16f. In single
+    // precision 0.16f + 0.04f rounds one step below the literal 0.2f.
     threshold = 0.16f;
     if (artifactsValue > 10000)
         threshold += 0.06f;
@@ -310,6 +272,8 @@ bool combatManager::AICheckRetreat()
     else if (artifactsValue > 0)
         threshold += 0.04f;
     threshold -= (4 - gpGame->sSetup.difficulty) * 0.015;
+    // Integer division gives no bonus below 200,000 experience.
+    // From there on the cap gives every hero the full three percentage points.
     float experienceBonus =
         Heroes[currControl]->experience / 200000;
     if (experienceBonus > 0.03)
@@ -347,12 +311,8 @@ long combatManager::get_total_combat_value(long side, long lowest_attack, long l
     return total;
 }
 
-// DC ai.cpp:365 identifies this as a TU-local helper before the shooter
-// chooser.
-// THE UNDEAD SKIP is a four-term conjunction and its polarity is the
-// whole shape: when the attacker is undead (the Lich's cloud), an undead
-// target is dropped unless the centre hex is one of its two hexes, so
-// only the stack aimed at directly is priced among the undead.
+// A lich's death cloud spares the surrounding undead. Check both
+// hexes of a wide stack before excluding it from the direct hit.
 VA(0x0041eda0, 0xFD)
 DC_ADDRESS(0x02400c, 0xd8)
 MAC_ADDRESS(0x020180, 0x114)
@@ -372,14 +332,19 @@ static long get_area_attack_value(const army& current_army, long hex, long our_g
                 && target->get_second_grid_index() != hex)
             continue;
         if (target->group == our_group)
-            total -= data.get_simple_attack_effect(current_army, *(target), true, 0);
+            total -= data.get_simple_attack_effect(current_army, *target, true, 0);
         else
-            total += data.get_ranged_attack_value(current_army, *(target));
+            total += data.get_ranged_attack_value(current_army, *target);
     }
     return total;
 }
 
-// The AI choice/effect helpers use their recorded reference interfaces.
+// For splash damage, compare the cost to friends and enemies at each
+// end of a wide target. Prefer a stack that can still act.
+//
+// Dead in retail (never used; SoD 3.1 /Od 0x448d93, confirmed in Complete):
+// The local targets vector stays empty. get_area_attack_value builds
+// a separate list for each aim point.
 VA(0x0041eb80, 0x220)
 DC_ADDRESS(0x0240e4, 0x1b8)
 MAC_ADDRESS(0x020318, 0x2ac)
@@ -427,7 +392,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
             if (value < 0)
                 continue;
         } else {
-            value = data.get_ranged_attack_value(*(current_army), *(target));
+            value = data.get_ranged_attack_value(*current_army, *target);
         }
 
         if (bestArmy) {
@@ -482,7 +447,8 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
             estimate.lowest_attack, estimate.lowest_defense);
     }
 
-    // Retail +0xee multiplies by the double 3.0 at 0x63ac28, not 1.2.
+    // Compare the share of our force without a target to three times
+    // the share of the enemy force we could destroy by shooting.
     if (static_cast<double>(value) / estimate.friendly_combat_value
             <= static_cast<double>(best_value) * 3.0 / estimate.enemy_combat_value)
         return false;
@@ -508,7 +474,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
                 break;
         }
     }
-    giNextAction = 9;
+    giNextAction = COMBAT_ACTION_CATAPULT_SHOOT;
     giNextActionGridIndex = wallTargets[walls[i]].target_hex;
     giNextActionExtra = -1;
     return true;
@@ -531,7 +497,7 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
             && choose_cyclops_action(best_value, side, data))
         return;
     if (targetHex < 0) {
-        giNextAction = 3;
+        giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         return;
     }
     if (data.kills_only && !best_value) {
@@ -543,14 +509,12 @@ void combatManager::choose_shooter_action(const army* current_army, bool simulat
     DEBUG_TRACE(("%s shooting at hex %d", current_army->GetName(), targetHex));
 }
 
-// The four-byte slot passed to sort has no relocation. Dreamcast gives
-// operator() a this pointer and two arguments. Its source precedes
-// get_move_order, but its body follows DoSpellAI in the object. SoD 3.1
-// also emits it among the sort helpers (0x450f00). An in-class definition
-// gives the same order here, between _Sort_0 and _Sort.
+// Evidence: Dreamcast records a member with two arguments. Its source
+// precedes get_move_order, yet both Dreamcast and SoD 3.1 at 0x450f00
+// emit it with the sort helpers. The sort argument has no relocation.
 class func_moves_before {
 public:
-    VA(0x004235c0, 0x44)  // retained comparator + CodeView identity
+    VA(0x004235c0, 0x44)
     DC_ADDRESS(0x028024, 0x2a)
     OD_ADDRESS(0x450f00, 0x5c)
     DC_LOC(597, 5)
@@ -564,9 +528,9 @@ public:
     }
 };
 
-// STATIC with a single call site, inlined (DC's row has no retail slot); a
-// separate function so the five arms converge on one return. The `> 1` on
-// the two disabled counters is the retail test.
+// Faster stacks move first until the waiting phase reverses the order.
+// Blind or petrified stacks get lower priority if they will miss the
+// next round as well.
 DC_ADDRESS(0x024604, 0x90)
 MAC_ADDRESS(0x020ab4, 0xe0)
 DC_LOC(610, 15)
@@ -634,10 +598,13 @@ void combatManager::find_move_order(army_array* result)
     }
 }
 
-// original get_attack_value.
-// DC proves this ordinary file-static helper, its data reference,
-// named double combat_value, and separate integer-return branches; inlined
-// in get_attack_change below.
+// Retail bug: In kills-only mode the AI adds the top creature's remaining
+// health instead of the damage it has already taken. For a 10 HP creature
+// with 2 HP left, 2 more damage scores no kill.
+//
+// Evidence: SoD 3.1 /Od 0x449dc0 and Complete 0x41f4d7 both add the
+// remainder before the second division. Dreamcast gives combat_value
+// type double and keeps the integer returns separate.
 DC_ADDRESS(0x0248b4, 0x180)
 MAC_ADDRESS(0x020e48, 0x14c)
 DC_LOC(696, 24)
@@ -698,10 +665,9 @@ long combatManager::get_attack_change(const army* current_army, const army* enem
     return committed + bestOther;
 }
 
-// DC calls get_spell_time but reads the side without a call.
-// Its move_toward public ends in PBJ_N, proving the waiting flag is bool.
-// GetSpeed fills limit (SP+0x20), get_step reads step (SP+0x1c), and the
-// rounded product goes to minimum_move (SP+0x3c) at DC 0x024cbe.
+// Evidence: Dreamcast reads the side directly and calls get_spell_time.
+// Its public symbol ends in PBJ_N. The rounded product at 0x24cbe is
+// the local minimum_move.
 VA(0x0041f580, 0x304)
 DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
@@ -724,7 +690,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
                                   InPlacementPhase, 0x7f, -1);
     if (static_cast<long>(gpSearchArray->get_path_steps()) <= 0)
         return false;
-    giNextAction = 2;
+    giNextAction = COMBAT_ACTION_ARMY_MOVE;
     limit = current_army->GetSpeed();
     step = gpSearchArray->get_path_steps() - 1;
     hex = current_army->gridIndex;
@@ -749,6 +715,15 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     }
 
     committed = false;
+    // result[] starts at the destination. With 8 steps to go and speed 3,
+    // the first 2 moves leave exactly 2 more full turns of travel.
+    //
+    //    path index     7  6  5   4  3  2   1  0
+    //    distance    @--1--2--3---4--5--6---7--8
+    //                      ^  ^                goal
+    //            keep pace |  | full move
+    //
+    // When committed to moving, compare danger on the optional steps.
     minimum_move = (step / limit) * limit;
     while (step >= 0 && limit > 0) {
         hex = current_army->GetAdjacentCellIndex(
@@ -791,12 +766,12 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
 
     if (consider_waiting && giNextActionGridIndex != hex
             && bestDanger >= start_danger)
-        giNextAction = 8;
+        giNextAction = COMBAT_ACTION_ARMY_WAIT;
     if (giNextActionGridIndex == current_army->gridIndex) {
         if (consider_waiting)
-            giNextAction = 8;
+            giNextAction = COMBAT_ACTION_ARMY_WAIT;
         else
-            giNextAction = 3;
+            giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
     }
     if (giNextAction == COMBAT_ACTION_ARMY_MOVE) {
         DEBUG_TRACE(("%s moving to hex %d", current_army->GetName(),
@@ -937,9 +912,9 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
         if (area_effect == 0 && meleeValue == 0)
             continue;
         if (friendly->Is(creatureDoubleWide))
-            direction = 8;
+            direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
         else
-            direction = 6;
+            direction = COMBAT_DIRECTION_COUNT;
         while (direction-- > 0) {
             hex = friendly->get_adjacent_hex(direction);
             if (!combatManager::ValidHex(hex))
@@ -966,19 +941,6 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
     }
 }
 
-static void find_attack_hexes(const army* our_army, long target_hex, long start,
-                              long stop, long limit_cost,
-                              const searchArray* search_array,
-                              std::vector<long>& result);
-
-// E:\gamedcs\ai.cpp:1121
-// No retail slot: a static with a single call site, inlined.
-
-// The body is READ OFF mark_multiheaded_enemy's retail expansion: the
-// side count comes from OUR stack's two-hex bit, the extra sweep from
-// the ENEMY's, and the enemy's facing picks both the tail hex and which
-// half of the direction ring is searched.
-
 VA(0x00420060, 0x1FB)
 DC_ADDRESS(0x025308, 0x9e)
 MAC_ADDRESS(0x021a9c, 0x124)
@@ -998,8 +960,8 @@ static void find_attack_hexes(const army* our_army, long target_hex, long start,
     }
 }
 
-// DC ai.cpp:1124 calls vector::clear at this helper's entry; the result is
-// a reference in DC CodeView.
+// Search around our stack. A wide attacker can also reach us with its
+// front hex, so check the extra half-ring on the side it attacks from.
 DC_ADDRESS(0x0253a8, 0xa4)
 MAC_ADDRESS(0x021bc0, 0x100)
 DC_LOC(1121, 22)
@@ -1008,14 +970,14 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
     result.clear();
     long sides;
     if (our_army->Is(creatureDoubleWide))
-        sides = 8;
+        sides = COMBAT_DIRECTION_WIDE_LOWER + 1;
     else
-        sides = 6;
+        sides = COMBAT_DIRECTION_COUNT;
     find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
                       enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
         long secondHex = our_army->gridIndex - enemy->OffsetToFront(-1);
-        if (enemy->facing == 0)
+        if (enemy->facing == FACING_LEFT)
             find_attack_hexes(our_army, secondHex, 0, 3, enemy->GetSpeed(),
                               search_array, result);
         else
@@ -1024,17 +986,9 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
     }
 }
 
-// E:\gamedcs\ai.cpp:1152
-// Six stack arguments, the DC count; the body calls
-// army::get_multi_head_directions.
-
-// TWO parallel 187-byte marks: `priced` spans the whole call and decides
-// whether a hex is charged the full breath value or just one more point,
-// and `counted` is re-zeroed per defending stack so one stack cannot pay
-// for the same hex twice.
-
-// DC locals place the vector below the two 187-byte marks: priced, counted,
-// then hexes.
+// Count each threatened hex once per ally that could be attacked.
+// The first ally costs the full attack value, each extra ally one point.
+// Reset marked for each ally and keep overlap_hex across the whole scan.
 VA(0x0041fd60, 0x2F6)
 DC_ADDRESS(0x02544c, 0x254)
 MAC_ADDRESS(0x021cc0, 0x27c)  // anchor-callee
@@ -1042,7 +996,7 @@ DC_LOC(1152, 82)
 void combatManager::mark_multiheaded_enemy(const army* our_army, const army* enemy, long* enemy_attacks, long limit_value, searchArray* search_array, const type_AI_combat_parameters& estimate) const
 {
     const army* allied_army = Armies[estimate.get_group()];
-    long value = -estimate.get_simple_attack_effect(*(enemy), *(our_army), false, 0);
+    long value = -estimate.get_simple_attack_effect(*enemy, *our_army, false, 0);
     unsigned char overlap_hex[COMBAT_GRID_CELLS];
     unsigned char marked[COMBAT_GRID_CELLS];
     std::vector<long> attack_hexes;
@@ -1070,9 +1024,9 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
             directions = enemy->get_multi_head_directions(
                     hex, allied_army, allied_army->gridIndex);
             if (enemy->Is(creatureDoubleWide))
-                direction = 8;
+                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
             else
-                direction = 6;
+                direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
                 if ((directions & (1 << direction)) == 0)
                     continue;
@@ -1144,7 +1098,7 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
                                        limit_value, gpSearchArray, estimate);
             continue;
         }
-        value = -estimate.get_simple_attack_effect(*(enemy), *(our_army), false, 0);
+        value = -estimate.get_simple_attack_effect(*enemy, *our_army, false, 0);
         if (value >= 0)
             continue;
         for (j = 0; j < COMBAT_GRID_CELLS; j++) {
@@ -1156,10 +1110,10 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
             }
         }
         if (enemy->Is(creatureDoubleWide)) {
-            if (enemy->facing == 0)
-                direction = 4;
+            if (enemy->facing == FACING_LEFT)
+                direction = COMBAT_DIRECTION_WEST;
             else
-                direction = 1;
+                direction = COMBAT_DIRECTION_EAST;
             for (j = 0; j < COMBAT_GRID_CELLS; j++) {
                 pathHex = gpSearchArray->get_hex(j);
                 if (!pathHex->visited
@@ -1179,18 +1133,9 @@ void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks
     }
 }
 
-// E:\gamedcs\ai.cpp:1357
-// Where a stack should stand to shield `client`: the walk visits the
-// client's six neighbours - eight when the client is two hexes wide -
-// keeps the hexes that are empty or already the mover's own, and counts
-// every one of them into *open_hexes even when it is unreachable. Among
-// the reachable ones the cheapest to walk to wins; a tie goes to the hex
-// that also puts the mover's SECOND cell next to the client, and a tie
-// on that goes by screen x, toward the side the client faces.
-
-// DC's best_travel_time / best_hexes_covered are deliberately uninitialised:
-// retail writes neither before the loop and both are only read once *best_hex
-// is no longer -1.
+// Count every exposed side of the shooter, even if we cannot reach it.
+// Prefer a short trip, then cover as many sides as possible. On a tie
+// stand farther forward in the direction the shooter faces.
 
 VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
@@ -1255,6 +1200,11 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
     return best_hex >= 0;
 }
 
+// Retail bug: The decision to stay put uses the last hex tested, even
+// if an earlier shooter won. Movement uses the winning hex.
+//
+// Evidence: The comparison and move at 0x4208b4 and 0x4208cd read
+// different locals. SoD 3.1 repeats this at 0x44bbad and 0x44bbc7.
 VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
@@ -1306,7 +1256,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
     if (bestClient == NULL)
         return false;
     if (hex == current_army->gridIndex) {
-        giNextAction = 3;
+        giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         return true;
     }
     move_toward(current_army, best_hex, NULL, false);
@@ -1365,14 +1315,8 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
     return move_toward(our_army, bestHex, enemy_attacks, false);
 }
 
-// Per side it sums get_total_combat_value over every stack that can
-// still act - not dead (creatureDead), none of the three
-// disable counters set, and not the immovable Arrow Tower - and keeps a
-// second running total over just the shooters. A side whose hero can
-// still cast then adds the best spell that hero has, priced by
-// type_spellvalue with the side's WHOLE combat value as the stack
-// value: a hero's spell reaches the enemy from the back row exactly as
-// a shot does, so it belongs in the shooting column.
+// Count shooters, the hero's best damage spell and any intact towers.
+// The hero's spell is valued against the strength of the whole active army.
 VA(0x00420a80, 0x264)
 DC_ADDRESS(0x025df8, 0x214)
 MAC_ADDRESS(0x0229c4, 0x28c)
@@ -1434,21 +1378,9 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 // CodeView's type_spellvalue destructor is compiler-generated (dc 0x28050).
 VA_COMPGEN(0x00420cf0, 0x26, IMPLICIT_DTOR, type_spellvalue)
 
-// E:\gamedcs\ai.cpp:1635
-// The Master Genie / Ogre Mage chooser: it walks OUR OWN side from the
-// last slot down, skips anything the caster cannot legally target, and
-// takes the best-scoring friend. Two gates are worth naming - once the
-// caller's best_value (the melee or spell action already priced) is
-// non-zero the whole call is abandoned three times in ten, and once
-// best_value is positive a friend is only considered when it is worth at
-// least as much as the caster itself.
-
-// `value` IS UNINITIALISED on the fall-through arm (it reads the dead
-// `estimate` parameter slot back). Only choose_spell_action reaches this
-// body, and it only sends the two ids the test names, so the arm is
-// unreachable - but it is transcribed as written.
-
-// One `i` is initialized before the caster.
+// Only Master Genies and Ogre Magi reach this switch. If an alternative
+// scores above zero, only help allies worth at least as much as the caster.
+// With any nonzero alternative, there is a 30% chance to skip the search.
 
 VA(0x00420d20, 0x1D5)
 DC_ADDRESS(0x02600c, 0x132)
@@ -1456,8 +1388,7 @@ MAC_ADDRESS(0x022cb8, 0x1ac)  // anchor-callee
 DC_LOC(1635, 51)
 bool combatManager::choose_creature_spell(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
-    // Dreamcast calls get_group again in the loop; Complete caches the side
-    // before construction.
+    // Evidence: Complete caches the side. Dreamcast repeats get_group.
     long side = estimate.get_group();
     long i = numArmies[side];
     const army* target;
@@ -1501,16 +1432,11 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
     return true;
 }
 
-// RETAIL-ONLY SoD chooser. choose_spell_action's jump table routes only
-// eCreatureFaerieDragon here. It scans the visible 15 columns of every
-// combat row and asks the creature-specific spell valuer for the best hex;
-// positive ties do not replace an earlier choice.
-
-// bestValue is stored before bestHex on acceptance.
-// SoD 3.1 /Od 0x44c520 form: value and hex declared ahead of the caster,
-// the spell read through army's getter as the call's argument.
+// Aim the Faerie Dragon's spell at the first visible hex with the
+// highest positive score.
 //
-// Evidence: choose_dragon_spell fits the SoD 3.1 jump table.
+// Evidence: SoD 3.1 /Od 0x44c520 reads the spell through the getter.
+// choose_dragon_spell fits the incremental link table.
 VA(0x00420f00, 0xFB)
 MAC_ADDRESS(0x022e64, 0x130)
 OD_ADDRESS(0x44c520, 0x135)
@@ -1540,20 +1466,9 @@ bool combatManager::choose_dragon_spell(
     return true;
 }
 
-// E:\gamedcs\ai.cpp:1694
-// The only caller of army::get_resurrection_size in this TU.
-
-// The Archangel and the Pit Lord share one chooser and differ in three
-// places: the Pit Lord looks for ANIMATE-DEAD targets (and only DEAD
-// ones), and it prices the raise as DEMONS - which is what the scratch
-// `army demon_army` is for, built once outside the walk and valued instead of
-// the corpse. The Archangel prices the stack it is actually restoring.
-// Either way the value doubles while our side is already ahead on live
-// value and the odds have not turned.
-
-// DC's can_cast_resurrect/get_group helpers stay, and Complete calls
-// find_demonic_resurrection_target for both Pit Lord probes; separate per-arm
-// assignments follow DC's branch shape.
+// A Pit Lord turns a fallen stack into Demons. Price the Demons that
+// will appear. An Archangel restores the original creatures instead.
+// Double the value if we are ahead and expect at most one round left.
 VA(0x00421000, 0x275)
 DC_ADDRESS(0x026140, 0x324)
 MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
@@ -1660,12 +1575,8 @@ bool combatManager::choose_spell_action(const army* current_army, long& best_val
     return false;
 }
 
-// Only the DEFENDER (side 1) of a walled combat can stay in: every breached
-// wall segment whose hex is walkable is a way in, and one of those loses
-// the argument outright. If the
-// walls still hold, the AI needs a shooting advantage AND every one of
-// its own live stacks - bar the arrow tower - has to be inside the
-// castle already.
+// Keep the defenders inside while they have the ranged advantage.
+// A breach only matters if the attackers can walk through it.
 VA(0x004213f0, 0xF5)
 DC_ADDRESS(0x0264fc, 0x102)
 MAC_ADDRESS(0x0233c0, 0x160)
@@ -1703,8 +1614,7 @@ bool combatManager::should_stay_in_castle(type_AI_combat_parameters& estimate)
     return true;
 }
 
-// Retail bug (here and in mark_moats): lowest_attack is passed as both the
-// attack and the defence floor of get_loss_combat_value.
+// Retail bug: Fire Wall losses use the attack floor for defense too.
 VA(0x004214f0, 0x94)
 DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
@@ -1730,8 +1640,10 @@ void combatManager::mark_firewalls(const army* current_army, long* enemy_attacks
     }
 }
 
-// Evidence: mark_moats, private with the parameters by reference, fits the SoD
-// 3.1 jump table.
+// Retail bug: Moat losses use the attack floor for defense too.
+//
+// Evidence: A private mark_moats with the estimate by reference fits
+// the SoD 3.1 jump table.
 VA(0x00421590, 0xE1)
 MAC_ADDRESS(0x0235fc, 0x128)
 void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
@@ -1741,7 +1653,7 @@ void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
         return;
 
     long row;
-    for (row = 0; row < 11; row++) {
+    for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
         long hex = moatCell[row];
         if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_GATE_MOAT)
             continue;
@@ -1753,7 +1665,7 @@ void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
     }
 
     if (moatIsWide) {
-        for (row = 0; row < 11; row++) {
+        for (row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
             long hex = moat2Cell[row];
             if (iDoorStatus != DOOR_UP && hex == COMBAT_HEX_OUTER_MOAT)
                 continue;
@@ -1766,29 +1678,14 @@ void combatManager::mark_moats(const army* currentArmy, long* enemyAttacks,
     }
 }
 
-// E:\gamedcs\ai.cpp:1896
-// The melee chooser: score every enemy stack the mover could reach,
-// keep the best, and turn that into an order - or, when nothing is
-// worth attacking, into a defensive one. Four danger-map passes run
-// first (fire walls always, the moat from game version 2 on, the
-// enemy and friendly maps under the difficulty/AI gates), then the
-// mover's reachability is seeded, then the enemy walk, then a tail
-// with SEVEN exits.
-
-// Things worth knowing about the transcription:
-//   * the two COMBAT_ACTION_ARMY_MELEE_ATTACK exits store in DIFFERENT orders -
-//     the teleport one writes giNextAction, giNextActionExtra,
-//     giNextActionGridIndex, the commit one giNextActionExtra first.
-//   * DC 2119..2138 puts the defensive action in its own positive scope
-//     after the fortification arm.
-//   * the moat-row walk is the fortification arm's last resort: index
-//     gCastleWallColumns by the mover's row (gridIndex / 17), then scan DOWN
-//     from that hex for the first one that is both reachable and out of the
-//     moat, pricing BOTH cells of a two-hex stack.
-// DC ai.cpp:1899/1900 names value locals our_group and enemy_group and calls
-// get_group/get_enemy_group; the incapacity assignment is conditional
-// (1925/1926). chooser.get_attack_time() stays at its query and acceptance
-// sites (1976, 2027/2028, 2052), with the by-value max at 2059.
+// Map hazards and nearby attacks before choosing a target. If the
+// attackers cannot find one, scan left from the wall on the mover's
+// row for a reachable spot that keeps both hexes clear of the moat.
+//
+// Evidence: Dreamcast reads both sides through the estimate, sets the
+// limit conditionally and queries get_attack_time at each decision.
+// The teleport path sets giNextAction first. The ordinary attack sets
+// giNextActionExtra first.
 VA(0x00421680, 0x8F9)
 DC_ADDRESS(0x0266d4, 0x80c)
 MAC_ADDRESS(0x023724, 0xbb0)  // linkorder
@@ -1815,7 +1712,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     memset(enemy_attacks, 0, sizeof(enemy_attacks));
 
     mark_firewalls(current_army, enemy_attacks, estimate);
-    if (gpGame->iGameType >= 2)
+    if (gpGame->iGameType >= GAME_TYPE_SOD)
         mark_moats(current_army, enemy_attacks, estimate);
     if (gpGame->sSetup.difficulty > 0 || IsHuman[our_group])
         mark_enemy_attacks(current_army, enemy_attacks, marked_enemies,
@@ -1925,7 +1822,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     action_value = max(best_value, best_hex_value);
     if (teleport) {
         if (best_target == NULL || action_value < 0) {
-            giNextAction = 3;
+            giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         } else {
             giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
             giNextActionExtra = bestHex;
@@ -1945,7 +1842,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         return true;
     }
 
-    if (best_target == NULL && fortificationLevel > 0 && currControl == 0) {
+    if (best_target == NULL && fortificationLevel > eFortificationNone && currControl == 0) {
         long row = combatManager::GridY(current_army->gridIndex);
         bestHex = combatManager::wallCell[row];
         while (bestHex > current_army->gridIndex) {
@@ -1960,7 +1857,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             move_toward(current_army, bestHex, enemy_attacks, false);
             return true;
         }
-        giNextAction = 3;
+        giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         return true;
     }
     if (best_target == NULL
@@ -2014,9 +1911,9 @@ long combatManager::choose_melee_action(const army* current_army, bool teleport,
     if (!simulated && choose_spell_action(current_army, action_value, estimate))
         return action_value;
     if (in_second_phase || (gpGame->sSetup.difficulty < 2 && !IsHuman[side]))
-        giNextAction = 3;
+        giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
     else
-        giNextAction = 8;
+        giNextAction = COMBAT_ACTION_ARMY_WAIT;
     return 0;
 }
 
@@ -2036,7 +1933,7 @@ void combatManager::place_shooter(const army* current_army)
     const pathCell* pathHex;
     if (!current_army->GetSpeed() ||
         (!gpGame->sSetup.difficulty && !IsHuman[currControl])) {
-        giNextAction = 8;
+        giNextAction = COMBAT_ACTION_ARMY_WAIT;
         return;
     }
     best_hex = current_army->gridIndex;
@@ -2072,32 +1969,26 @@ void combatManager::place_shooter(const army* current_army)
         best_open_hexes = value;
     }
     if (best_hex == current_army->gridIndex) {
-        giNextAction = 8;
+        giNextAction = COMBAT_ACTION_ARMY_WAIT;
         return;
     }
-    giNextAction = 2;
+    giNextAction = COMBAT_ACTION_ARMY_MOVE;
     giNextActionGridIndex = best_hex;
     DEBUG_TRACE(("%s moving to hex %d", current_army->GetName(), best_hex));
     return;
 }
 
-// E:\gamedcs\ai.cpp:2272
-// The TU's entry point; its callees are the choose_shooter_action and
-// choose_melee_action slots - the two arms a per-stack AI turn dispatches
-// to.
-
-// whichGroup IS DEAD: the side comes from currentSide and the stack from
-// get_current_army(). Transcribed faithfully.
-
-// The 2-vs-3 arm is dead too: `action` can only be 1, 2 or 3 and only
-// `== 1` is tested. Retail still computes the flier bit, which is why
-// it is written out - a stack that is neither a shooter nor a ballista
-// dispatches to choose_melee_action either way.
-
-// DC lines 2289-2292 put army::Is in a nested branch, then assign 2 and 3 in
-// separate scoped arms.
+// Shooters and ballistas get a ranged turn. Flyers and walkers take
+// the same melee path even though they have different action numbers.
+//
+// Evidence: Dreamcast tests the flying attribute and assigns 2 or 3
+// separately. Complete also tests the attribute.
+//
+// Dead in retail (never read; confirmed in Complete): the combat manager
+// supplies the active stack and side directly, so whichGroup is ignored.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x44e480, unconfirmed in Complete):
-// action's zero before its real assignment.
+// Each path assigns an action before using it.
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
@@ -2118,7 +2009,7 @@ void combatManager::DoCompAI(int whichGroup)
         action = 2;
     else
         action = 3;
-    giNextAction = 3;
+    giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
     if (action == 1) {
         if (InPlacementPhase)
             place_shooter(currentArmy);
@@ -2129,18 +2020,8 @@ void combatManager::DoCompAI(int whichGroup)
     }
 }
 
-// This function shows that groupToAttack/indexToAttack (army+0x10/+0x14)
-// are the chosen target, not the stack's own identity: its first two
-// statements copy the target's group and index into them, and it clears
-// both back to -1 the moment it decides to walk instead of strike.
-// ValidAttack sees the same fact from the other end: it checks that the
-// hex still holds the chosen target.
-
-// Three outcomes, keyed off the path length: no path at all is
-// COMBAT_ACTION_SKIP_TURN, a one-cell path (already adjacent) is
-// COMBAT_ACTION_ARMY_MELEE_ATTACK aimed from where the stack stands, and anything
-// longer is that order aimed at the first step - unless the target is further away than one turn's movement,
-// in which case the order is dropped and move_toward walks instead.
+// Remember the exact stack for ValidAttack. A berserk army can strike
+// an ally. If it can only approach this turn, forget the target.
 VA(0x004222c0, 0x175)
 DC_ADDRESS(0x027200, 0x116)
 MAC_ADDRESS(0x0246f4, 0x1f0)
@@ -2181,8 +2062,7 @@ void combatManager::berserk_attack(army* current_army, const army* target)
         PlayDoh[target->group] = 1;
 }
 
-// DC ai.cpp:2378 calls includes.h's value-returning min wrapper before
-// GetFireShieldStrength at 2382; the capped damage is its own statement.
+// Fire Shield reflects only the hit points the target could lose.
 VA(0x00422440, 0x99)
 DC_ADDRESS(0x027318, 0xc0)
 MAC_ADDRESS(0x0248e4, 0x120)
@@ -2203,9 +2083,7 @@ long combatManager::compute_fire_shield_damage(long damage, const army* attacker
     return result;
 }
 
-// Canonical static single-exchange scorer, inlined
-// at all three melee call sites. DC line 2409 tests ranged first, then
-// breath_attack, before computing fire-shield retaliation.
+// A shot or the second hit of a breath attack bypasses Fire Shield.
 DC_ADDRESS(0x0273d8, 0x92)
 MAC_ADDRESS(0x024a04, 0xc4)
 DC_LOC(2397, 29)
@@ -2245,7 +2123,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
     if (current_army->Is(creatureMultiHeaded)) {
         long directions = current_army->get_multi_head_directions(hex, target,
                                                                   enemy_hex);
-        long direction = 8;
+        long direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
         long hit = 0;
         long adjacent;
         while (direction-- > 0) {
@@ -2268,6 +2146,12 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
                            gpSearchArray->get_hex(hex)->cost, false, false);
 
     if (current_army->Is(creatureHasExtendedAttack)) {
+        // Breath continues one hex in the same direction.
+        //
+        //    [attacker] -> [target] -> [behind]
+        //
+        // The extra hit can hurt a friend. A wide target covering both
+        // hexes takes just one hit.
         long direction = current_army->get_attack_direction(hex, target,
                                                             enemy_hex);
         hex = current_army->get_adjacent_hex(hex, direction);
@@ -2383,10 +2267,10 @@ void combatManager::simulate_combat(long our_group, bool checking_surrender)
     giNextActionGridIndex2 = savedGridIndex2;
 }
 
-// separate outer/inner pointer inductions, a
-// split shooter guard, and source calls to get_spell_time and clear_AI_values.
-// Complete clears four AI target fields without clearing expectedDamage,
-// unlike the older DC helper.
+// Clear each stack's target choices but keep damage already forecast
+// for this simulation.
+//
+// Evidence: The older Dreamcast clear_AI_values also resets expectedDamage.
 VA(0x00422b20, 0x278)
 DC_ADDRESS(0x027888, 0x28e)
 MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_melee_action) + anchor-callee(SeedCombatPosition)
@@ -2454,9 +2338,9 @@ void combatManager::find_AI_targets(long our_group, const army* current_army,
                         continue;
                 }
                 if (time > ours->GetSpeed())
-                    effect = data.get_simple_attack_effect(*(ours), *(theirs), shooter, 0);
+                    effect = data.get_simple_attack_effect(*ours, *theirs, shooter, 0);
                 else
-                    effect = data.get_simple_attack_effect(*(ours), *(theirs), shooter, time);
+                    effect = data.get_simple_attack_effect(*ours, *theirs, shooter, time);
                 ours->consider_attack(theirs, effect, time);
             }
         }
@@ -2469,7 +2353,7 @@ MAC_ADDRESS(0x0253d4, 0x170)
 DC_LOC(2699, 21)
 bool combatManager::DoSpellAI()
 {
-    giNextAction = 0;
+    giNextAction = COMBAT_ACTION_NONE;
     if (bSpellsCast[currControl] || InPlacementPhase
         || get_current_army()->Is(creatureSiegeWeapon))
         return false;
@@ -2485,7 +2369,7 @@ bool combatManager::DoSpellAI()
     type_AI_spellcaster spellcaster(this, currControl, false);
     if (spellcaster.cast_spell(AICheckRetreat()))
         return true;
-    giNextAction = 0;
+    giNextAction = COMBAT_ACTION_NONE;
     return false;
 }
 

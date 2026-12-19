@@ -22,21 +22,14 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-// Every cross-TU callee and global now comes from its owner's header
-// (inputmgr.h message bridges, forcefeedback.h Imm hooks, misc.h WritePrefs,
-// kb.h oldmain/GameUnsaved/gText/bForegroundApp,
-// wingraph.h AppPaint/InitGraphics, textresource.h's gpGeneralText).
-// NOTE the timeGetTime import-form split: this TU takes the
-// IAT form from mmsystem.h via <windows.h> and must never see
-// winmm_thunks.h's plain declaration (see that header).
+// Evidence: This file imports timeGetTime through mmsystem.h. The plain
+// declaration in winmm_thunks.h belongs to other modules.
 
 static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine);
-// DC AppWndProc and SetMenus are (static) procedures of this file.
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg,
     WPARAM wParam, LPARAM lParam);
 static void SetMenus(HMENU menu, int enabled);
-// SoD 3.1 /Od links the About callback without an incremental jump
-// (0x59a760): a procedure of this file, as AppWndProc is.
+// SoD 0x59a760 has no incremental jump for this file-local callback.
 static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam,
     LPARAM messageData);
 
@@ -45,12 +38,14 @@ DC_ADDRESS(0x0e7c90, 0x8e)
 DC_LOC(102, 58)
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
 {
-    // The debug CRT's leak report at exit; the release macros compile to
-    // nothing.
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x599bdb, unconfirmed in Complete):
+    // Report memory leaks when the game exits.
     int tmpFlag = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
     tmpFlag |= _CRTDBG_LEAK_CHECK_DF;
     _CrtSetDbgFlag(tmpFlag);
     DWORD lastError;
+    // Dead in retail (never read; SoD 3.1 /Od 0x599c8f, unconfirmed in Complete):
+    // the game ignores the timer request's return value.
     MMRESULT timerResult;
 
     hInstApp = hInst;
@@ -58,6 +53,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
         DATA_COMPGEN(0x0067f9ac, winMainEventName, "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III"));
     lastError = GetLastError();
     if (gEventHandle == NULL || lastError == ERROR_ALREADY_EXISTS) {
+        // The title argument goes unused. The message has no format specifier
+        // in either language.
         sprintf(gText,
             DATA_COMPGEN(0x0067f958, winMainAlreadyRunning,
                 "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III\xd2\xd1\xbe\xad\xd4\xda\xd4\xcb\xd0\xd0\xa1\xa3"),
@@ -80,9 +77,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     return 0;
 }
 
-// Complete uses ANSI window APIs and initializes the desktop Imm mouse;
-// DC uses wide WinCE APIs and its own DirectInput/sound initialization.
-// Inlined into WinMain.
+// SoD 0x599caf passes the command line as a fourth argument.
+// Dreamcast 0xe7d20 takes three and uses the WinCE wide APIs.
 DC_ADDRESS(0x0e7d20, 0x118)
 DC_LOC(166, 126)
 static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
@@ -102,10 +98,9 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
         if (!RegisterClassA(&cls))
             return 0;
     }
-    // Dead in retail (debug build only; SoD 3.1 /Od 0x599d30, unconfirmed
-    // in Complete): the title gets the product version and the build time;
-    // English SoD 3.1's release WinMain (0x4f85a4) goes from RegisterClassA
-    // straight to the window style.
+    // Dead in retail (debug build only; SoD 3.1 /Od 0x599d30, unconfirmed in Complete):
+    // append the version and build time to the title.
+    // English SoD 3.1 at 0x4f85a4 skips this step.
 #ifdef _DEBUG
     strcat(g_windowTitle, "  ");
     {
@@ -130,8 +125,8 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     }
     rectWind.left = 0;
     rectWind.top = 0;
-    rectWind.right = WINDOW_SCREEN_WIDTH;
-    rectWind.bottom = WINDOW_SCREEN_HEIGHT;
+    rectWind.right = SCREEN_WIDTH;
+    rectWind.bottom = SCREEN_HEIGHT;
     AdjustWindowRect(&rectWind, windowStyle, gConfig.wc.bFullScreen == 0);
     hwndApp = CreateWindowExA(windowExStyle, g_windowClassName, g_windowTitle, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
@@ -144,14 +139,14 @@ static int AppInit(HINSTANCE hInst, HINSTANCE hPrev, int sw, LPSTR szCmdLine)
     return 1;
 }
 
-// AppWndProc retains its AppCommand call at +0x359 without an inline fence.
 VA(0x004f7c00, 0x394)
 DC_ADDRESS(0x0e7e38, 0x180)
 DC_LOC(335, 152)
 static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
-    // WM_ACTIVATE's two flags, as SoD 3.1 /Od (0x59a060) keeps them; the
-    // game reads only the minimized one.
+    // Dead in retail (never read; SoD 3.1 /Od 0x59a265, unconfirmed in Complete):
+    // WM_ACTIVATE supplies an activation code as well as
+    // the minimized flag.
     int active;
     bool minimized;
 
@@ -159,7 +154,6 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         default:
             return DefWindowProcA(hwnd, msg, wParam, lParam);
         case WM_CREATE:
-            // GameTime::Get before srand (timeGetTime on Windows).
             srand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
@@ -267,8 +261,8 @@ void AppExit()
     CleanUpMenus();
 }
 
-// Mac retains the shared event pump with Mac OS polling; this Windows body
-// pumps native window messages.
+// A minimized local game waits for messages. A network game must
+// continue even when minimized.
 VA(0x004f7fb0, 0xAA)
 DC_ADDRESS(0x0e7fd0, 0x42)
 MAC_ADDRESS(0x20f90c, 0x350)
@@ -282,8 +276,7 @@ void Process1WindowsMessage()
             TranslateMessage(&winMsg);
             DispatchMessageA(&winMsg);
         } else if (IsIconic(hwndApp) && !gbRemoteOn) {
-            // Evidence: SoD 3.1 /Od (0x59a590) has this do-while after the
-            // if; a top-tested while measures 78.69%.
+            // SoD 0x59a590 waits at least once after the first check.
             do {
                 if (GetMessageA(&winMsg, NULL, 0, 0)) {
                     TranslateMessage(&winMsg);
@@ -298,10 +291,8 @@ void Process1WindowsMessage()
     insideProcessMessage = false;
 }
 
-// homm2 lineage kept the three non-size menu commands; the About
-// template is the ordinal 0x67 (homm2 passed the string "HEROES"). The
-// Chinese build handles only About and Full Screen: it has no help
-// command or help file.
+// The Chinese build still sends the Help command on F1 but has no
+// WinHelp case. The command reaches HandleAppSpecificMenuCommands.
 VA(0x004f8060, 0xD4)
 DC_ADDRESS(0x0e8014, 0x4)
 DC_LOC(648, 29)  // DC stub
@@ -333,10 +324,13 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-VA(0x004f8140, 0x37)  // address-taken DialogBoxParamA callback, retail-only
+VA(0x004f8140, 0x37)
 static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM messageData)
 {
     int command;
+    // Dead in retail (never read; SoD 3.1 /Od 0x59a799, unconfirmed in Complete):
+    // WM_COMMAND supplies the sender and notification code.
+    // Only the command ID is used.
     HWND control;
     WORD notification;
 
@@ -355,11 +349,11 @@ static BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LP
     return 0;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x59a800, unconfirmed in
-// Complete): the released menu-update hook has an empty body and no caller.
+// Dead in retail (never called; SoD 3.1 /Od 0x59a800, unconfirmed in Complete):
+// this menu hook has an empty body.
 //
-// Evidence: SoD emits it between appAbout (0x59a760) and KBChangeMenu
-// (0x59a820); Dreamcast has no About callback.
+// SoD places it between appAbout and KBChangeMenu. Dreamcast has
+// no About callback.
 DC_ADDRESS(0x0e8018, 0x4)
 OD_ADDRESS(0x59a800, 0x10)
 DC_LOC(680, 38)  // DC stub
@@ -481,7 +475,6 @@ void GameTime::Delay(int interval)
     GameTime::DelayTil(GameTime::Get() + interval);
 }
 
-// Empty hook; heroWindowManager::Open still calls it.
 DC_ADDRESS(0x0e80b4, 0x30)
 MAC_ADDRESS(0x20fcdc, 0x4)
 DC_LOC(851, 1)
@@ -489,18 +482,17 @@ void InitVideo()
 {
 }
 
-// hwndApp, hmnuApp, bInShutDown, bWasInactive, gEventHandle,
-// lLastCycleColorsTickCount, g_musicWasPlaying and gbNoDialogMenusOn are
-// defined with a zero: retail lays them out behind kbwin's walk-ordered .bss
-// in this order (0x699600..0x69961b, docs/vc6/data-layout.md), and
-// Dreamcast's kbwin.cpp keeps all of them but g_musicWasPlaying in its .data
-// in the same order.
+// Evidence: Dreamcast 0x1cbbf4 through 0x1cbc0c preserves the initialized
+// sequence from hwndApp to gbNoDialogMenusOn. Windows adds the
+// music flag after lLastCycleColorsTickCount.
 DATA(0x00699600)
 HWND hwndApp = NULL;
 
 DATA(0x006995b4)
 HINSTANCE hInstApp;
 
+// Dead in retail (never read; confirmed in Complete): the message
+// pump sets this flag on entry and clears it on exit.
 DATA(0x006995b8)
 bool insideProcessMessage;
 
@@ -510,71 +502,63 @@ HMENU hmnuCurrent;
 DATA(0x00699604)
 HMENU hmnuApp = NULL;
 
-// ShutDown sets its global after testing its private __inside__ latch;
-// AppWndProc and the sound routines also inspect this shared flag in both
-// versions.
+// Shared by the window and sound handlers. ShutDown has a separate
+// guard against reentry.
 DATA(0x00699608)
 bool bInShutDown = false;
 
-// Dreamcast's bWasInactive, at the same place in its .data: AppWndProc sets
-// it on deactivation and restores the cursor when it is set on activation.
 DATA(0x00699609)
 bool bWasInactive = false;
 
-// The Chinese class and title both start with the event name used by WinMain.
+// The class and the single-instance event share a name.
 DATA(0x0067f820)
 char g_windowClassName[] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 
-// A MAX_PATH buffer: retail's next object, g_menuEnableStatus, starts
-// 0x104 bytes after it. kbwin's .data section holds exactly g_windowClassName,
-// g_windowTitle and g_menuEnableStatus, and only the 260-byte buffer places the
-// third at retail's +0x110 from the first (a 30-byte title placed it at
-// +0x30). The Chinese class name occupies 20 bytes (12 in Complete).
+// The title has room for the version and build time in a debug build.
+//
+// Evidence: The menu table follows the title by 260 bytes in both images.
+// The class occupies 12 bytes in Complete and 20 in Chinese SoD.
 DATA(0x0067f82c)
 char g_windowTitle[MAX_PATH] = "\xc4\xa7\xb7\xa8\xc3\xc5\xd6\xae\xd3\xa2\xd0\xdb\xce\xde\xb5\xd0III";
 
 DATA(0x0069960c)
 HANDLE gEventHandle = NULL;
 
-// Dead in retail (never used; confirmed in Complete): retail keeps the zero
-// cell, and no code reads or writes it.
-// Dreamcast's kbwin.obj global; no retail code reads it, and retail keeps an
-// unreferenced zero cell between gEventHandle and g_musicWasPlaying.
+// Dead in retail (never used; confirmed in Complete): the color
+// cycling timer stays at zero.
+//
+// Dreamcast names the long at 0x1cbc08.
 DATA(0x00699610)
 long lLastCycleColorsTickCount = 0;
 
 DATA(0x006995c0)
 char gcCommandLine[61];
 
-
-
-// Dreamcast's kbwin.obj temporaries, in its .bss order: AppWndProc's
-// WM_MOVE style snapshot (lTemp) and GetWindowRect output (rcTemp); no
-// Windows code reads iTempX or iTempY, and retail keeps their two
-// unreferenced cells between lTemp and hInstApp.
 DATA(0x006995a8)
 LONG lTemp;
 
 DATA(0x00699598)
 RECT rcTemp;
 
-// Dead in retail (never used; confirmed in Complete): iTempX and iTempY;
-// retail keeps their cells, and no code reads or writes them.
+// Dead in retail (never used; confirmed in Complete): Neither
+// temporary coordinate is used.
 DATA(0x006995ac)
 int iTempX;
 
 DATA(0x006995b0)
 int iTempY;
 
+// Dead in retail (never read; confirmed in Complete): deactivation
+// records whether music was playing. Reactivation resumes the
+// stream without testing this flag.
 DATA(0x00699614)
 bool g_musicWasPlaying = false;
 
 DATA(0x00699618)
 int gbNoDialogMenusOn = 0;
 
-// The menu table at 0x67f930 starts with the fallback row for a failed
-// command lookup. AppCommand handles the next three entries and forwards
-// Exit to HandleAppSpecificMenuCommands.
+// Unknown commands use the first row. The Chinese table retains
+// the Help entry even though its menu omits the command.
 DATA(0x0067f930)
 SMenuEnableStatus g_menuEnableStatus[KBWIN_MENU_ENTRY_COUNT] = {
     { 0, 0, 0 },

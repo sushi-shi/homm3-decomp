@@ -7,11 +7,6 @@ class town;
 class garrison;
 class armyGroup;
 
-// The garrison constructor's quick-view label is gQuickViewText[GARRISON]
-// (text.h; retail .bss 0x6a7a70), owned by the text-loading TU.
-
-// Both retail constructors initialize heroWindow directly, install vtable
-// 0x6406f4, and touch no storage beyond heroWindow's proven 0x4c-byte extent.
 class TQuickTownWindow : public heroWindow {
 public:
     enum TViewLevel {
@@ -29,8 +24,7 @@ public:
     void initialize_army_display(const armyGroup& army_group,
                                  TViewLevel view_level);
 
-    // Dreamcast EWidgetIDs (0x1c66). initialize_army_display walks
-    // the interleaved sprite and quantity IDs from ARMY_1_SPRITE_ID.
+    // Sprite and quantity ids alternate for each stack.
     enum EWidgetIDs {
         BACKGROUND_ID = 2000,
         PORTRAIT_ID = 2001,
@@ -57,11 +51,7 @@ public:
         ARMY_7_QUANTITY_ID = 2022
     };
 
-    enum {
-        NWIDGETS = 25,
-        SINGLE_RESOURCE_BONUS = 1,
-        DOUBLE_RESOURCE_BONUS = 2
-    };
+    enum { NWIDGETS = 25 };
 };
 SIZE(TQuickTownWindow, 0x4c);
 

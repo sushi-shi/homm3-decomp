@@ -68,16 +68,8 @@ void advManager::CheckCastSpell()
     }
 }
 
-// The dispatcher, and the ONE place every adventure spell is charged from.
-// Ten ascending cases; four of the arms are Dreamcast handlers inlined here
-// because each has exactly this one call site. Each arm re-derives its own
-// `who` because each inlined handler opens with its own
-// game::GetCurrHero. The mastery is looked up with the hero's terrain read
-// into a local first, and the two ViewWorld arms pass the spell parameter.
-//
-// Evidence: SoD 0x445290 calls get_location_special_terrain (0x4452b3) and the
-// two-argument get_spell_level, with level at [ebp-0xc] ahead of the
-// terrain at [ebp-0x10]; both ViewWorld arms push [ebp+8].
+// The mastery calculation uses the terrain under the hero. The View
+// spells spend mana here. The other spells handle their own costs.
 VA(0x0041c490, 0x404)
 DC_ADDRESS(0x021a2c, 0x158)
 MAC_ADDRESS(0x01d1a8, 0x1bc)  // linkorder + anchor-callee hero::Fly / get_spell_level
@@ -134,20 +126,9 @@ void advManager::CastSpell(SpellID whichSpell)
     }
 }
 
-// E:\gamedcs\advspells.cpp:171
-// Summon Boat. The caster must be ashore; the spell then looks for the
-// first free water tile in the eight-neighbour order findpath's
-// normalDirTable fixes, rolls against the mastery row, and either MOVES the
-// hero's own summonable boat there (fizzling it out of its old square first,
-// but only while that square is on the displayed 19x17 adventure view) or, at
-// advanced mastery and above, builds a new one.
-
-// The old-position visibility test is what the two SLimitData clips are
-// for: the boat's previous cell stays out of the fizzle when it is off the
-// current view.
-
-// The foundWater flag records the actual successful cell test while
-// preserving search order and refusal side effects.
+// Use the first open water tile next to the hero. Move an available
+// boat there, or create one with advanced or expert mastery. A failed
+// roll still costs mana.
 VA(0x0041c8a0, 0x54D)
 DC_ADDRESS(0x021b84, 0x4d0)
 MAC_ADDRESS(0x01d364, 0x650)  // anchor-callee hero::find_summonable_boat + game::CreateBoat
@@ -201,13 +182,12 @@ void advManager::SummonBoat(TSkillMastery level)
         boat* theBoat = who->find_summonable_boat();
         if (theBoat != NULL) {
             theBoat->restore_cell();
-            // Only fizzle the boat's OLD square while it is in the adventure
-            // view - 19 cells across and 17 down from map_origin.
+            // Fade out the old boat only if the player can see the tile.
             if (theBoat->mapZ == map_origin.z
                 && theBoat->mapX >= map_origin.x
-                && theBoat->mapX < map_origin.x + 19
+                && theBoat->mapX < map_origin.x + COMPLETE_DRAW_LAST_X
                 && theBoat->mapY >= map_origin.y
-                && theBoat->mapY < map_origin.y + 17) {
+                && theBoat->mapY < map_origin.y + COMPLETE_DRAW_LAST_Y) {
                 SLimitData boat_limits(
                     32 * (theBoat->mapX - map_origin.x) - 32,
                     32 * (theBoat->mapY - map_origin.y) - 32,
@@ -282,15 +262,10 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     if (SRandom(1, 100)
         <= akSpellTraits[eSpellSkuttleBoat].m_mastery_bonus[level]) {
-        // The CONST get_map_center overload
-        // (?get_map_center@advManager@@QBE...).
         NewmapCell* cell = GetCell(get_mouse_map_point());
         boat& theBoat = gpGame->boatPool[cell->extraInfo];
         theBoat.restore_cell();
 
-        // The fizzle covers the boat's sprite footprint: one cell of slack
-        // left and above, three cells wide and two deep, in 32-pixel map
-        // cells relative to map_origin.
         SLimitData boat_limits(
             32 * (theBoat.mapX - map_origin.x) - 32,
             32 * (theBoat.mapY - map_origin.y) - 32,
@@ -318,14 +293,8 @@ void advManager::SkuttleBoat(TSkillMastery level)
     who->UseSpell(who->GetManaCost(eSpellSkuttleBoat));
 }
 
-// The handler order SkuttleBoat / DimensionDoor / TownGate follows the
-// Dreamcast's own advspells.cpp line order. The four small DC handlers
-// between TownGate and TeleportTo (Identify, WaterWalk, Disguise, Flight)
-// are inlined into CastSpell; hero::Fly is Flight's own body.
-// DC398 names GetCurrHero, DC414 the one-argument get_spell_level (SoD
-// 0x446204 calls it inside the limit test, with no local),
-// DC425..427 the scoped doorWin, and DC462 one-argument GetManaCost.
-// The traits reference and mastery parameter retain their recorded types.
+// The daily limit uses the hero's spell level. A valid selection
+// costs movement and mana even when the terrain blocks the jump.
 VA(0x0041d090, 0x2C6)
 DC_ADDRESS(0x02225c, 0x2b4)
 MAC_ADDRESS(0x01dcc4, 0x404)  // anchor-vtable TDimensionDoorWindow ctor/dtor + anchor-callee TeleportTo
@@ -392,26 +361,9 @@ void advManager::DimensionDoor(TSkillMastery level)
         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
-// E:\gamedcs\advspells.cpp:485
-// Town Portal. Three refusals up front (no movement, no team town, cast
-// from a boat), then the destination: at advanced/expert mastery a
-// TTownGateWindow lists every eligible town, at novice/basic the caster is
-// sent to the NEAREST one, chosen by squared map distance with no z term.
-
-// The two loops that pick a town both spell the team test as
-// game::OnSameTeam, and both reach the record through game::GetTown.
-//
-// The AddTown call is TTownGateWindow::AddTown, a member call with one
-// argument that pushes onto TTownGateWindow::Towns.
-
-// DC records const movement_cost[4], const traits by reference, GetCurrHero,
-// and one-argument GetManaCost. DistanceSquared keeps its const-reference
-// interface (struct.h:120) with X-before-Y locals; both callers pass the
-// local town location directly. The max facade and text[] keep their
-// proven boundaries. DC549 initializes nearest distance before DC552
-// heroLocation; DC564 stores closest_distance_2 before DC565 stores
-// closest_town. DC 561 tests DistanceSquared and DC 564 calls it again with
-// no local between them.
+// With advanced Town Portal the player chooses an unoccupied allied
+// town. At lower levels, choose the nearest allied town in the map
+// plane and only then check whether another hero is there.
 VA(0x0041d360, 0x5C8)
 DC_ADDRESS(0x022510, 0x3d6)
 MAC_ADDRESS(0x01e0c8, 0x6c0)  // anchor-vtable TTownGateWindow ctor/dtor
@@ -419,7 +371,7 @@ DC_LOC(485, 112)
 void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellPortal];
-    const int movement_cost[4] = {300, 300, 300, 200};
+    const int movement_cost[kNumMasteries + 1] = {300, 300, 300, 200};
     hero* who = gpGame->GetCurrHero();
     int selectedTown = -1;
 
@@ -511,8 +463,6 @@ void advManager::TownGate(TSkillMastery level)
     }
 }
 
-// Visions. Raises the caster's own visions level, posts the confirmation
-// line and charges the mana; the sample runs across all of it.
 DC_ADDRESS(0x0228e8, 0xdc)
 MAC_ADDRESS(0x01e798, 0x138)
 DC_LOC(605, 16)
@@ -530,9 +480,7 @@ void advManager::Identify(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// Water Walk. hero::CanWalkOnWater is the whole gate - already walking, or
-// wearing the boots (artifact 0x5a), and nothing happens; aboard a boat the
-// helper answers no and the spell runs.
+// Boots of Levitation make the spell unnecessary on land.
 DC_ADDRESS(0x0229c4, 0x7a)
 MAC_ADDRESS(0x01e8d0, 0x128)
 DC_LOC(629, 17)
@@ -550,7 +498,6 @@ void advManager::WaterWalk(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// Disguise. The shortest of the four: set the level, charge, wait.
 DC_ADDRESS(0x022a40, 0x5a)
 MAC_ADDRESS(0x01e9f8, 0xc8)
 DC_LOC(654, 12)
@@ -564,10 +511,7 @@ void advManager::Disguise(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// Fly. hero::IsFlying gates it exactly as CanWalkOnWater gates Water Walk,
-// but the boat case is not silent here - it gets its own refusal line, with
-// the boat bit re-read for that second test. hero::Fly charges the mana
-// itself.
+// Fly charges the hero for the spell.
 DC_ADDRESS(0x022a9c, 0xec)
 MAC_ADDRESS(0x01eac0, 0x160)
 DC_LOC(674, 20)
@@ -591,11 +535,12 @@ void advManager::Flight(TSkillMastery level)
     WaitEndSample(sample, -1);
 }
 
-// Its three parameters do three different jobs: bIsRemoteMove means another
-// machine's hero, so no map-change packet, no recentring and no fizzle -
-// just re-obscure the cell; is_replay only suppresses the packet; and
-// draw_changes decides whether the sample plays and whether the visibility
-// scan runs at all.
+// A remote move or replay skips transmission and recording. A remote
+// move also skips the camera change and fade. The local player hears
+// the sound even when drawing is disabled.
+//
+// Dead in retail (never read; SoD 3.1 /Od 0x44715a, confirmed in Complete):
+// GetCell still runs for the old location, but the result goes unused.
 VA(0x0041d930, 0x464)
 DC_ADDRESS(0x022b88, 0x45c)
 MAC_ADDRESS(0x01ec20, 0x4d4)
@@ -645,10 +590,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (!bIsRemoteMove) {
         if (bShowIt || gpCurPlayer->IsLocalHuman()) {
-            // The map view is 19x17 cells, so the origin lands nine left
-            // and eight up from the arrival square.
-            map_origin.x = destination.x - 9;
-            map_origin.y = destination.y - 8;
+            map_origin.x = destination.x - HERO_VIEW_TILE_X;
+            map_origin.y = destination.y - HERO_VIEW_TILE_Y;
             map_origin.z = destination.z;
             advWindow->SetElevationToggleImage(map_origin.z);
         }
@@ -666,8 +609,8 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
-            int fizzleWidth = 0x250;
-            int fizzleHeight = 0x220;
+            int fizzleWidth = ADVENTURE_VIEW_RIGHT - ADVENTURE_VIEW_LEFT;
+            int fizzleHeight = ADVENTURE_SCREEN_HEIGHT;
             gpWindowManager->SaveFizzleSourceX(8, 8, fizzleWidth,
                                                fizzleHeight);
             gpAdvManager->RedrawAdvScreen(false, false);

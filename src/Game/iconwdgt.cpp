@@ -48,9 +48,8 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
         Sprite = NULL;
 }
 
-// Complete removed widget's focusable field (DC +0x20) and the parameter
-// that set it: the /Od SoD 3.1 body (0x586790) takes eleven arguments
-// (ret 0x2c) and stores the flipped flag as it comes.
+// Evidence: SoD 3.1 at 0x586790 takes eleven arguments. The DC release
+// had a separate focusable flag.
 DC_ADDRESS(0x0d93f4, 0x6e)
 DC_LOC(75, 11)
 void iconWidget::initialize(int x, int y, int w, int h, int id,
@@ -77,14 +76,6 @@ iconWidget::~iconWidget()
         ResourceManager::Dispose(Sprite);
 }
 
-// E:\gamedcs\iconwdgt.cpp:119
-// DC 151 calls SetIconSequence; its 447..448 stores are seqId then Frame.
-// DC 159 calls the ordinary SetPalette helper. Both helpers are inlined
-// here.
-
-// DC 190..217 and 229..245 retain nested mouse-hit and selected scopes.
-// Mac retains three widget::Main calls: inactive, unhandled disabled widget
-// message, and the shared active tail.
 VA(0x004ea810, 0x2F4)
 DC_ADDRESS(0x0d94a4, 0x212)
 MAC_ADDRESS(0x10c514, 0x33c)  // vtable 0x63ec48 slot 2
@@ -113,22 +104,22 @@ int iconWidget::Main(message& msg)
             switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
                 SetSprite(reinterpret_cast<const char*>(msg.extra));
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_ICON_FRAME:
                 SetIconFrame(msg.extra & 0xFFFF);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_ICON_SEQUENCE:
                 SetIconSequence(msg.extra & 0xFFFF);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_ICON_COLOR:
                 BackColor = msg.extra & 0xFFFF;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PALETTE:
                 SetPalette(reinterpret_cast<const char*>(msg.extra));
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
                 SetPlayerPaletteColors(msg.extra);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
         }
         if (isDisabled)
@@ -145,7 +136,7 @@ int iconWidget::Main(message& msg)
         if (mouseX >= x && mouseY >= y && mouseX < x + width
             && mouseY < y + height) {
             if (handle_click(true, msg.id == MESSAGE_RIGHT_BUTTON_DOWN))
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             if (msg.id == MESSAGE_RIGHT_BUTTON_DOWN) {
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
                 msg.codeX = WIDGET_RIGHT_SELECT;
@@ -155,7 +146,7 @@ int iconWidget::Main(message& msg)
             }
             msg.id = MESSAGE_WIDGET;
             msg.codeY = id;
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         return 0;
 
@@ -166,14 +157,17 @@ int iconWidget::Main(message& msg)
     case MESSAGE_RIGHT_BUTTON_UP:
         if (status & WIDGET_SELECTED) {
             status &= ~WIDGET_SELECTED;
+            // Retail bug: Replacing the message ID here loses the original
+            // button. The right-button check passed to handle_click is
+            // always false.
             msg.id = MESSAGE_WIDGET;
             msg.codeX = WIDGET_DESELECT;
             msg.codeY = id;
             if (handle_click(false, msg.id == MESSAGE_RIGHT_BUTTON_UP))
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             if (msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         return 0;
 
@@ -186,10 +180,6 @@ int iconWidget::Main(message& msg)
     return widget::Main(msg);
 }
 
-// The DC roster's handle_click slot, immediately before GetRealWidth and
-// GetRealHeight; vtable slot 13. Both arguments are dead - it returns a
-// bare zero. The public UAA_N_N0 signature preserves native Boolean click
-// values.
 VA(0x004eab10, 0x5)
 DC_ADDRESS(0x0d96b8, 0x4)
 MAC_ADDRESS(0x10c850, 0x8)  // anchor-vtable (slot 13 of 0x63ec48)
@@ -217,8 +207,6 @@ int iconWidget::GetRealHeight() const
     return Sprite->GetHeight();
 }
 
-// CodeView's formal type proves two arguments; the empty hook shares the
-// two-argument return body.
 DC_ADDRESS(0x0d96e4, 0x4)
 MAC_ADDRESS(0x10c870, 0x4)
 DC_LOC(275, 2)  // DC stub
@@ -226,19 +214,23 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 {
 }
 
-// The creature path is the one with real arithmetic: it centres on the
-// crop box of the FIRST FRAME OF THE cs_wait SEQUENCE (Sprite->s[2]
-// ->f[0]), puts the portrait 275 rows up from the widget's bottom edge,
-// and then clips the source rectangle on all four sides - each negative
-// offset moving into sx/sy and shrinking sw/sh, each overrun clamping
-// sw/sh against the widget box.
+// Center a creature using the first waiting frame, so switching to another
+// pose does not shift the whole image. The source starts 275 pixels above
+// the widget's bottom edge. Clip any overhang on all four sides.
+//
+//   full frame   +--------------------------+
+//   wait crop    |   [    *    ]            |
+//   widget       | +------*------+          |
+//                | |    visible  |          |
+//                +-+-------------+----------+
+//                   * shared horizontal center
 VA(0x004eab40, 0x4B0)
 DC_ADDRESS(0x0d96e8, 0x592)
 MAC_ADDRESS(0x10c874, 0x6ec)
 DC_LOC(280, 154)
 void iconWidget::Draw() const
 {
-    // Chinese: Complete draws without testing the frame.
+    // Chinese SoD 3.1 skips negative frames. The English releases draw them.
     if (Frame < 0)
         return;
     int drawX = parentWindow->x + x;
@@ -377,8 +369,6 @@ void iconWidget::SetIconFrame(int newFrame)
     Frame = newFrame % Sprite->GetNumFrames(seqId);
 }
 
-// Dreamcast line 447 stores new_sequence to seqId and line 448 clears Frame,
-// as Main's inlined WIDGET_SET_ICON_SEQUENCE arm does.
 DC_ADDRESS(0x0d9ca4, 0x8)
 MAC_ADDRESS(0x10cfb0, 0x10)
 DC_LOC(444, 5)
@@ -406,7 +396,6 @@ DC_LOC(462, 5)
 void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 {
     ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
-    // DC 465 calls the non-const GetPalette24 reference accessor.
     ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 
@@ -422,6 +411,10 @@ void iconWidget::SetSprite(const char* new_sprite)
     Sprite = ResourceManager::GetSprite(new_sprite);
 }
 
+// Reroll missing poses. Use the transition frames when entering or
+// leaving the walk sequence, remembering which pose should follow it.
+//
+//   other --> prewalk --> walk --> postwalk --> chosen pose
 VA(0x004eb060, 0x1EB)
 DC_ADDRESS(0x0d9d90, 0x158)
 MAC_ADDRESS(0x10d0d0, 0x210)

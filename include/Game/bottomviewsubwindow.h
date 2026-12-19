@@ -2,24 +2,16 @@
 #define HOMM3_BOTTOMVIEWSUBWINDOW_H
 
 #include "subwindow.h"
+#include "playercount.h"
 
 class iconWidget;
 class textWidget;
 
-// PROVEN narrow retail layouts. The constructor reached by
-// advManager::UpdBottomViewEnemyTurn allocates 0x74 bytes and uses the
-// TSubWindow subobject at offset zero; its first derived-field access is
-// +0x34. The retail type_bottom_view_window vtable at 0x63bb04 has two
-// entries, agreeing with the Dreamcast record's virtual destructor and
-// animate slot. No unobserved derived fields are named here.
+// The adventure screen switches the contents of its lower panel when
+// the selection, turn or message changes.
 class type_bottom_view_window : public TSubWindow {
 public:
-    // Widget ids of the family, read off the constructors. The hero
-    // banner numbers its widgets as TQuickHeroWindow does (Dreamcast
-    // EOtherWidgetIDs 2001..2011: PORTRAIT_ID, NAME_ID, ATTACK_ID and the
-    // three skills after it, MORALE_ID, LUCK_ID, SPELL_POINTS_ID, then a
-    // sprite and a quantity id per shown stack from ARMY_1_SPRITE_ID); the
-    // town banner follows TQuickTownWindow from the same base.
+    // The hero and town banners number widgets like their quick views.
     enum EWidgetIDs {
         BOTTOM_VIEW_BACKGROUND_ID = 0x7d0,
         BOTTOM_VIEW_HERO_PORTRAIT_ID = 0x7d1,
@@ -33,8 +25,7 @@ public:
         // The resource message's amount and icon under the text.
         BOTTOM_VIEW_RESOURCE_QUANTITY_ID = 0x836,
         BOTTOM_VIEW_RESOURCE_ICON_ID = 0x837,
-        // The enemy-turn window numbers its own widgets from a separate
-        // base; its constructor seeds one incrementing local with 0x88e.
+        // The enemy-turn icons start a separate run of IDs.
         BOTTOM_VIEW_ENEMY_TURN_ID = 0x88e
     };
 
@@ -51,9 +42,6 @@ public:
 };
 SIZE(type_bottom_view_window, 0x34);
 
-// Retail allocates each of these three presentation-only subclasses at the
-// unchanged 0x34-byte base extent. Dreamcast supplies the real class and
-// constructor identities; their UI state is owned by the inherited window.
 class TBottomViewHero : public type_bottom_view_window {
 public:
     TBottomViewHero(heroWindow* parent);
@@ -72,30 +60,19 @@ public:
 };
 SIZE(TBottomViewKingdom, 0x34);
 
-// Slot 1 of 0x63bb44 is this class's own body 0x4536f0, so it overrides
-// animate; the five classes whose slot 1 is still the base's 0x5bc690 do
-// not. No derived class here declares a destructor: the seven implicit
-// ones are byte-identical apart from their EH table pointer, each the base
-// destructor inlined whole.
-// The 0x40-byte derived tail is byte-proven twice over - the constructor
-// writes every field and animate reads every one of them back.
+// For a computer player the hourglass tracks the share of the heroes'
+// movement points already spent.
 class TBottomViewEnemyTurn : public type_bottom_view_window {
 public:
-    // +0x34, 'crest58.def' at (20,51). Its FRAME is the acting player's
-    // game position, and animate re-frames it whenever that position
-    // changes - which is what pairs it with lastPlayerPos below.
+    // The crest frame identifies the player taking the turn.
     iconWidget* m_crest;
-    // +0x38 / +0x3c, the two halves of the hourglass at (98,51):
-    // 'HourGlas.def' is the level indicator (animate steps it toward the
-    // share of the AI's mobility spent, scaled by ITS sprite's frame count)
-    // and 'HourSand.def' the looping animation.
+    // Both sprites occupy the same rectangle. The glass shows the
+    // level and the falling sand loops underneath.
     iconWidget* m_hourGlass;
     iconWidget* m_sand;
     unsigned long m_lastStepTime;  // +0x40, GameTime::Get at the last step
-    // +0x44. One entry per player, filled here and refreshed by animate
-    // through the SAME sum_mobility below, which is why the two bodies
-    // carry the identical inlined loop.
-    long m_mobility[8];
+    // Initial movement budget for each computer player, including the extra 1000.
+    long m_mobility[kNumPlayers];
     int m_lastPlayerPos;           // +0x64
     int m_frame;                   // +0x68
     int m_frameDelay;              // +0x6c, 50 ticks
@@ -105,34 +82,17 @@ public:
     virtual void animate();
 
 private:
-    // dc 0x56bbc, :646. No retail body: /Ob2 expands it into both of
-    // its call sites and the unreferenced copy is dropped. Private: the SoD
-    // 3.1 jump table fits it so.
+    // Evidence: Chinese SoD's jump table supports private access.
     long sum_mobility(long player_id);
 };
 SIZE(TBottomViewEnemyTurn, 0x74);
 
-// Retail UpdBottomViewNewTurn allocates 0x48 bytes before invoking the
-// Dreamcast-attested constructor. Slot 1 of 0x63bb0c is 0x4511a0, this
-// class's own animate, and that body proves the entire 0x14-byte derived
-// tail on its own: it reads all five fields and writes two of them. The
-// Dreamcast dump carries NO fieldlist for this class - only its four
-// function symbols - so every SPELLING below is the house ordinal
-// convention applied to a proven role, not an attested name.
+// Redraw the week or day caption over the animated icon.
 class TBottomViewNewTurn : public type_bottom_view_window {
 public:
-    // +0x34. A textWidget, redrawn through slot 4 immediately after the
-    // icon on every frame step. The DERIVED type is byte-proven by the
-    // constructor, not by animate (slot 4 is widget's own Draw either
-    // way): retail copies the pointer into a stack temporary before
-    // handing it to Widgets.push_back, and only a textWidget*->widget*
-    // conversion makes that temporary exist - a plain widget* member is
-    // passed by address (`lea ecx,[esi+0x34]`).
-    // The "Week N" / "Day N" caption over the icon (the AdStatOt.pcx
-    // backdrop is not kept).
+    // Evidence: The temporary passed to Widgets.push_back comes from
+    // converting a textWidget pointer to a widget pointer.
     textWidget* m_caption;
-    // +0x38. An iconWidget: animate calls SetIconFrame and send_message
-    // on it and reads Sprite->GetNumFrames(0) through it.
     iconWidget* m_icon;
     int m_frame;                   // +0x3c, the current sequence-0 frame
     int m_frameDelay;              // +0x40, ticks between steps
@@ -143,8 +103,7 @@ public:
 };
 SIZE(TBottomViewNewTurn, 0x48);
 
-// Resource-message state is supplied by advManager; retail allocates no
-// derived storage beyond the 0x34-byte bottom-view base.
+// The adventure manager supplies the message and the resource amount.
 class TBottomViewResourceMessage : public type_bottom_view_window {
 public:
     TBottomViewResourceMessage(heroWindow* parent, int res,

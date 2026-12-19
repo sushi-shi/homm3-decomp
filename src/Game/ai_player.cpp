@@ -28,7 +28,6 @@
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
-#include "netmsg.h"
 #include "soundmgr.h"
 #include "terrain.h"
 #include "text.h"
@@ -37,152 +36,11 @@
 
 DATA(0x006604f8) float type_AI_player::attack_computer_bonus = 0.5f;
 DATA(0x006604fc) float type_AI_player::attack_human_bonus = 0.5f;
-// The current-target scale of net_value_of_location. Retail's 1.5f is no
-// float-literal COMDAT: it sits at 0x63ac78 directly ahead of the effect
-// table, at the head of this object's own .rdata (the /Od SoD 3.1 game has
-// it at the same place, 0x7af9dc), which only a named constant gives; a
-// literal would follow the object's vtables. Name inferred.
-DATA(0x0063ac78) static const float kTargetDestinationScale = 1.5f;
-DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
-    2, 16, 5000, 6, 17, 0, 5, 17, 1, 4, 17, 2, 3, 17, 3, 2, 17, 4, 1, 17, 5, 1, 17, 6, 1, -1,
-    7, 0, 1, -1,
-    8, 0, 2, -1,
-    9, 0, 3, -1,
-    10, 0, 4, -1,
-    11, 0, 5, -1,
-    12, 0, 9, -1,
-    13, 0, 1, -1,
-    14, 0, 2, -1,
-    15, 0, 3, -1,
-    16, 0, 4, -1,
-    17, 0, 5, -1,
-    18, 0, 9, -1,
-    19, 2, 1, -1,
-    20, 2, 2, -1,
-    21, 2, 3, -1,
-    22, 2, 4, -1,
-    23, 2, 5, -1,
-    24, 2, 12, 1, -3, -1,
-    25, 1, 1, -1,
-    26, 1, 2, -1,
-    27, 1, 3, -1,
-    28, 1, 4, -1,
-    29, 1, 5, -1,
-    30, 1, 12, 2, -3, -1,
-    31, 0, 2, 1, 1, 2, 1, -1,
-    32, 0, 4, 1, 2, 2, 2, -1,
-    33, 0, 6, 1, 3, 2, 3, -1,
-    34, 0, 8, 1, 4, 2, 4, -1,
-    35, 0, 10, 1, 5, 2, 5, -1,
-    36, 0, 12, 1, 6, 2, 6, -1,
-    37, 0, 2, -1,
-    38, 0, 4, -1,
-    39, 0, 6, -1,
-    40, 0, 8, -1,
-    41, 1, 1, 2, 1, -1,
-    42, 1, 2, 2, 2, -1,
-    43, 1, 3, 2, 3, -1,
-    44, 1, 4, 2, 4, -1,
-    45, 4, 1, 3, 1, -1,
-    46, 4, 1, -1,
-    47, 4, 1, -1,
-    48, 4, 1, -1,
-    49, 3, 1, -1,
-    50, 3, 1, -1,
-    51, 3, 1, -1,
-    52, 5, 1, -1,
-    53, 5, 1, -1,
-    54, 6, 5, -1,
-    55, 6, 10, -1,
-    56, 6, 15, -1,
-    57, 7, 1, -1,
-    58, 7, 3, -1,
-    59, 7, 5, -1,
-    60, 19, 2, -1,
-    61, 19, 5, -1,
-    62, 19, 7, -1,
-    63, 7, 1, -1,
-    64, 7, 2, -1,
-    65, 7, 3, -1,
-    66, 7, 1, -1,
-    67, 7, 2, -1,
-    68, 7, 3, -1,
-    98, 8, 25, -1,
-    70, 8, 12, -1,
-    71, 8, 25, -1,
-    72, 8, 50, -1,
-    73, 9, 2, -1,
-    74, 9, 4, -1,
-    75, 9, 6, -1,
-    76, 10, 1, -1,
-    77, 10, 2, -1,
-    78, 10, 3, -1,
-    79, 11, 1, 100, -1,
-    80, 11, 8, 100, -1,
-    81, 11, 2, 100, -1,
-    82, 11, 4, 100, -1,
-    83, 13, 3, -1,
-    84, 14, -1,
-    85, 15, -1,
-    86, 12, 2, -1,
-    87, 12, 1, -1,
-    88, 12, 4, -1,
-    89, 12, 8, -1,
-    90, 7, 5, -1,
-    91, 19, 5, -1,
-    92, 7, 2, -1,
-    93, 7, 10, -1,
-    94, 7, 1, -1,
-    95, 7, 1, -1,
-    96, 7, 2, -1,
-    97, 7, 5, -1,
-    69, 7, 5, -1,
-    99, 7, 10, -1,
-    100, 7, 1, -1,
-    101, 7, 10, -1,
-    102, 7, 1, -1,
-    103, 7, 5, -1,
-    104, 7, 5, -1,
-    105, 7, 1, -1,
-    106, 7, 10, -1,
-    107, 7, 1, -1,
-    108, 7, 10, -1,
-    109, 16, 1, 4, -1,
-    110, 16, 1, 5, -1,
-    111, 16, 1, 1, -1,
-    112, 16, 1, 2, -1,
-    113, 16, 1, 3, -1,
-    114, 16, 1, 0, -1,
-    115, 16, 1000, 6, -1,
-    116, 16, 750, 6, -1,
-    117, 16, 500, 6, -1,
-    118, 17, 1, 5, -1,
-    119, 17, 2, 4, -1,
-    120, 17, 3, 3, -1,
-    121, 17, 4, 2, -1,
-    122, 17, 5, 1, -1,
-    123, 8, 5, -1,
-    124, 9, 20, -1,
-    125, 7, 5, -1,
-    126, 13, 0, -1,
-    128, 0, 6, 1, 3, 2, 6, -1,
-    127, 0, 10, -1,
-    129, 20, -1,
-    130, 21, -1,
-    131, 22, -1,
-    132, 7, 15, 0, 6, 19, 10, -1,
-    133, 23, -1,
-    134, 0, 12, 1, 6, 2, 6, 7, 10, -1,
-    135, 18, 57, -1,
-    136, 8, 12, -1,
-    137, 19, 7, -1,
-    138, 9, 10, -1,
-    139, 10, 50, -1,
-    140, 16, 4, 4, 16, 4, 5, 16, 4, 1, 16, 4, 3, -1,
-    -100
-};
 
-// AIInitialize's eight 0x98-byte records and GetAttackBonus's two floats.
+// Evidence: The current target's scale precedes the effect table in
+// Complete and Chinese SoD (0x7af9dc). A float literal would instead
+// follow the virtual tables. The name is inferred.
+DATA(0x0063ac78) static const float kTargetDestinationScale = 1.5f;
 DATA(0x00692950) type_AI_player AI_player[kNumPlayers];
 
 #ifdef min
@@ -192,38 +50,26 @@ DATA(0x00692950) type_AI_player AI_player[kNumPlayers];
 #undef max
 #endif
 
-static bool consider_hiring(long player_id, hero* candidate);
-// DC records these as (static) procedures of this file; their callers
-// precede the bodies.
-static bool can_take_town(const hero* attacking_hero,
-                                 const town* defending_town);
-static long find_magus_hut_value(long player_id, bool explore_mode);
-static long find_all_destinations(hero* current_hero,
-                                searchArray* search_array,
-                                std::vector<HeroDestination>& destinations,
-                                long max_distance, bool hiring_hero,
-                                bool allow_spells,
-                                bool explore_mode);
-static int net_value_of_location(hero* current_hero,
-                       HeroDestination& destination,
-                       long* strategic_map,
-                       struct pathCell* path_cell,
-                       searchArray* search_array);
 const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask();
-// DC source63 has the global initializer's generated call to its ordinary
-// constructor (0x37bbc). Retail startup entry0x428070 expands that body.
+
+// Evidence: The Dreamcast initializer calls the ordinary constructor at
+// 0x37bbc. Complete inlines that call at 0x428070.
 class type_AI_initializer {
 public:
     type_AI_initializer();
 };
-// Retail keeps the object's one-byte cell (no symbol: nothing names it)
-// between the Snow and Rough masks, as Dreamcast's ai_player .bss does.
-// Name chosen for its .bss bucket (300), after this file's AI_ globals; no
-// native spelling.
+
+// Evidence: Both images put a one-byte object between the Snow and
+// Rough masks. The name was chosen for .bss bucket 300. No original
+// symbol survives.
 DATA(0x006925a0) static type_AI_initializer AI_initializer;
 
-// Retail startup0x428070 clears 232 one-byte flags and 232 long values.
-// Name fits retail's .bss order; no native spelling.
+// Destination search leaves a flagged object to the nearer hero.
+//
+// Evidence: Dreamcast 0x37bc8 addresses private storage at 0x1d901c. Android
+// 0xaf47c addresses 0x297a78 directly and loads the public visibility
+// values through the global offset table. The name is fitted to
+// Complete's .bss order.
 DATA(0x00693718)
 unsigned char g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
@@ -244,18 +90,15 @@ static bool can_take_town(const hero* attacking_hero, const town* defending_town
     type_AI_combat_data defender(NULL, &local_defender, 0.75, attacking_hero, NULL,
                                  cell);
     attacker.simulate_combat(defender);
-    // Dreamcast ai_player.cpp:82 calls the canonical combat-value accessor.
     return attacker.get_total() > 0;
 }
 
-// Retail and Dreamcast both make this an 8-byte strategy object: a
-// three-slot vptr followed by the current player id. start_turn inlines
-// both constructors and calls check_towns on one base and one derived
-// instance. The virtual roster/order comes from the three retail vtable
-// entries and the corresponding DC public names.
-// Dreamcast's class record (type 0x5a4d) gives the declaration order and
-// access below: the constructor and check_towns public, the player id, the
-// marking pass and the three virtuals protected.
+// Each player checks the towns twice with different rules for marking
+// attackers.
+//
+// Evidence: Dreamcast type 0x5a4d supplies the access and member order.
+// Complete's two 8-byte objects in start_turn have the same three virtual
+// slots followed by the player ID.
 class type_town_threat_checker {
 public:
     type_town_threat_checker(long new_player);
@@ -270,11 +113,8 @@ protected:
     virtual void mark_town(town* our_town) const;
 };
 
-// An ordinary constructor: Complete expands both calls in start_turn and
-// its /OPT:REF link drops the body.
-//
-// Evidence: Dreamcast (ai_player.cpp:89), Mac (0x02ae18) and SoD 3.1 /Od
-// (0x456c40) keep it out of line ahead of check_towns.
+// Evidence: Dreamcast, Mac 0x02ae18 and Chinese SoD 0x456c40 keep this
+// constructor immediately before check_towns. Complete expands it twice.
 DC_ADDRESS(0x02dd40, 0x22)
 MAC_ADDRESS(0x02ae18, 0x10)
 DC_LOC(89, 3)
@@ -352,7 +192,6 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
     }
 }
 
-// DC returns false at source180 (retail shares a folded false body).
 DC_ADDRESS(0x02dfa0, 0x4)
 DC_LOC(179, 2)  // DC stub
 bool type_town_threat_checker::is_marked(const town* our_town) const
@@ -380,8 +219,8 @@ protected:
     virtual void mark_town(town* our_town) const;
 };
 
-// Ordinary, like the base constructor: Dreamcast (ai_player.cpp:195), Mac
-// (0x02b200) and SoD 3.1 /Od (0x457190) keep it out of line.
+// Evidence: Mac 0x02b200 and Chinese SoD 0x457190 also emit this
+// ordinary constructor out of line.
 DC_ADDRESS(0x02dfb8, 0x32)
 MAC_ADDRESS(0x02b200, 0x38)
 DC_LOC(195, 2)
@@ -390,19 +229,14 @@ type_garrison_purchaser::type_garrison_purchaser(long new_player)
 {
 }
 
-// The retail slot is the shared empty return.
 DC_ADDRESS(0x02dfec, 0x4)
 DC_LOC(202, 2)  // DC stub
 void type_garrison_purchaser::clear_marks() const
 {
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x02b238, 0x4, IMPLICIT_DTOR, type_garrison_purchaser)
 
-// The retail slot shares the folded false body.
 DC_ADDRESS(0x02dff0, 0x4)
 DC_LOC(209, 2)  // DC stub
 bool type_garrison_purchaser::is_marked(const town* our_town) const
@@ -428,12 +262,10 @@ void type_garrison_purchaser::mark_town(town* our_town) const
 VA_COMPGEN(0x004286e0, 0x26, IMPLICIT_DTOR, type_AI_creature_purchaser)
 MAC_COMPGEN_ADDRESS(0x02b304, 0x68, IMPLICIT_DTOR, type_AI_creature_purchaser)
 
-// DC235/236 sums seven resources with conversion back to long each turn;
-// GetTotalValue calls it at DC1359 and inlines it. The indexed double reads
-// are direct: DC 236 has no call to the ai_player.h:278 getter.
-// Original DC ?get_resource_value@type_AI_player@@QBAJQAH@Z puts the
-// const pointer on the header declaration; DC's CodeView parameter record
-// (int *resources) shows this definition without top-level const.
+// Truncate the running total to a long after each resource.
+//
+// Evidence: The Dreamcast name ends in QAH for the declaration. Its
+// CodeView definition has int *resources and direct double reads.
 DC_ADDRESS(0x02e094, 0xc8)
 MAC_ADDRESS(0x02b36c, 0x78)
 DC_LOC(230, 8)
@@ -459,30 +291,14 @@ float type_AI_player::get_attack_bonus(short player)
     return attack_computer_bonus;
 }
 
-// E:\gamedcs\ai_player.cpp:258
-// Retail establishes the complete economy model: current stock plus two
-// turns of production supplies resources; every legal build contributes
-// the per-resource maximum cost; all 145 creature records are valued and
-// sorted so the strongest three populations contribute recruitment cost;
-// Marketplace count selects the trading efficiency; and the resulting
-// seven doubles are mirrored into playerData before the six-resource
-// running total is divided by five.
-
-// DC's named doubles have distinct uses: total_value (sp+0x3c) is the
-// sufficient-supply numerator at lines 381/384; average_value (sp+0x24)
-// receives its quotient at 386 and the other branches at 374/390/394.
-// Lines 397/398 multiply average_value into this object's resource value,
-// then copy that field to playerData (also Mac 0x2ba40..0x2ba50).
-// The population loop uses the procedure-scope creature record: DC stores
-// its type/amount at sp+0x6c/0x74; Mac uses the same C0/C8 homes before the
-// later whole-record copy. This recovers retail's word growth addition and
-// the top-three loop's three-dword copy, including its amount-word reload.
-// The initialization and valuation loops count in that record's type field:
-// DC keeps both counters in creature.m_type (@(40,r14) = sp+0x6c) and Mac in
-// its 0xc0 home.
-// The locals are declared C-style ahead of the first statement and shared:
-// one resource counter, one town counter and one town pointer serve every
-// pass (the SoD 3.1 /Od frame at 0x457430 has a single slot for each).
+// Estimate supply after two turns and reserve the highest cost of each
+// resource across legal buildings. Add the cost of recruiting the three
+// most valuable populations and price shortages at the market rate.
+//
+// Evidence: Dreamcast and Mac 0x2ba40 share the creature record between
+// the population, valuation and ranking loops. Its type field doubles as
+// the loop index. The Chinese SoD frame at 0x457430 has one town pointer
+// and one counter each for towns and resources.
 VA(0x00428740, 0x68E)
 DC_ADDRESS(0x02e188, 0x64e)
 MAC_ADDRESS(0x02b43c, 0x704)  // linkorder
@@ -590,25 +406,20 @@ void type_AI_player::calculate_demand()
         player->ai.resource_value[i] = resource_value[i];
     }
 
-    // The final accumulator is separate from the double average_value above.
-    // DC 0x2e73c..0x2e7b4, Mac 0x2ba68..0x2baf4 and Windows all convert each
-    // sum back to integer before the next resource, then divide by five.
-    // The sum is written out: `+=` compiles to the same SoD 3.1 /Od body,
-    // and Complete's bytes decide (measured 2026-12-14: with `+=` this
-    // function is 95.70% in Complete).
+    // Six resources contribute to the sum. Each addition truncates to
+    // an integer and the final divisor is five.
+    //
+    // Evidence: Dreamcast 0x2e73c and Mac 0x2ba68 both truncate each
+    // sum. Replacing the explicit addition with += changes Complete.
     int resourceTotal = 0;
     for (i = 0; i < GOLD; i++)
         resourceTotal = resourceTotal + resource_value[i];
     player->ai.average_resource_value = resourceTotal / 5;
 }
 
-// Evidence: Dreamcast ai_player.cpp:452 (dc 0x2e7d8) calls
-// town::HasBuilding(MARKETPLACE_ID, true) for the marketplace gate. Its
-// scopes give the town loop an unbraced body (two scopes where the test
-// opens, against three in the braced gift loops) and the gate's arm a
-// braced one. Unbraced, the body costs 691 IL tuples, inside the 646..692
-// for which the resource warning's string append stays a call as in the
-// game (693 with the braces, 77.00%).
+// Evidence: Dreamcast 0x2e7d8 calls HasBuilding(MARKETPLACE_ID, true).
+// Its scopes put braces around the test's body and leave the enclosing
+// loop unbraced. Adding braces there changes how VC6 inlines the warning.
 VA(0x00428dd0, 0x33E)
 DC_ADDRESS(0x02e7d8, 0x248)
 MAC_ADDRESS(0x02bba4, 0x3a8)
@@ -676,21 +487,13 @@ void type_AI_player::end_turn()
                      -1, 0, -1, 0, -1, 0);
 }
 
-// E:\gamedcs\ai_player.cpp:504
-// Retail proves both halves of the alliance exchange. Positive surplus is
-// capped by the recipient gap, minimum reserves, explicit reservations,
-// threshold and five-times-recipient tests. AI recipients refresh demand
-// and receive only their shortage; human recipients receive local dialogs
-// or the 0x432/0x433 network messages, including negative-surplus requests.
-// The request dialog alone observes CTurnDuration and times out at 15000 ms.
-
-// Dreamcast names player as playerData& and calls the by-value min/max
-// wrappers in the surplus calculation (lines 519, 522/526, 541); the
-// recipient-demand selector uses the ordinary min wrapper too.
-
-// Both dialog-resource records are initialized before IsLocalHuman, then
-// shared by the local display and remote-message arms (DC lines 591-600 and
-// 622-631).
+// Offer allies any surplus above reserves. An AI recipient accepts
+// only what it needs. A shortfall can prompt a human ally for supplies.
+// The request dialog has a 15-second timeout.
+//
+// Evidence: Dreamcast uses a playerData reference and the by-value min
+// and max helpers. Both local and network paths share the two dialog
+// resources prepared before IsLocalHuman.
 VA(0x00429110, 0x6AC)
 DC_ADDRESS(0x02ea20, 0x5a6)
 MAC_ADDRESS(0x02bf4c, 0x6e0)  // linkorder
@@ -892,12 +695,9 @@ void type_AI_player::reset_magus_hut_value()
     magus_hut_value = find_magus_hut_value(team, false);
 }
 
-// DC ai_player.cpp:784..788 separates the population load (785), record
-// amount store (786), short multiplication (787) and record value store
-// (788); one short local carries the amount and then the value (SoD 3.1
-// /Od 0x458e40 keeps both in the slot at -0x64). DC function-scope
-// total_cost is long[7], distinct from int cost[7], and creature_info is
-// copied into the vector.
+// Evidence: Chinese SoD 0x458e40 reuses a short for the creature count
+// and stack value. Dreamcast distinguishes long total_cost[7] from
+// int cost[7] and copies the creature record into the vector.
 VA(0x00429ad0, 0x280)
 DC_ADDRESS(0x02f280, 0x22e)
 MAC_ADDRESS(0x02c9d8, 0x2ac)  // anchor-callee
@@ -937,9 +737,9 @@ void type_AI_player::calculate_reserve()
 
         std::sort(creatures.begin(), creatures.end());
         memset(total_cost, 0, sizeof(total_cost));
-        // Reserves for the two most valuable stacks. Retail bug: the
-        // bound size() - 2 is unsigned, so a town with a single stack
-        // wraps it and reserves nothing.
+        // Reserve the cost of the two most valuable stacks.
+        // Retail bug: With only one stack, the unsigned size() - 2
+        // wraps and the town reserves nothing.
         for (creature = creatures.size() - 1;
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
@@ -999,8 +799,6 @@ static long value_of_dwelling_upgrade(town* current_town, short dwelling, int* e
     return value * amount;
 }
 
-// DC ai_player.cpp:895..919 proves this ordinary adjacent helper and its
-// long parameter; inlined at both calls in fill_prohibited_array.
 DC_ADDRESS(0x02f5fc, 0x98)
 MAC_ADDRESS(0x02cf4c, 0xf0)
 DC_LOC(895, 25)
@@ -1134,8 +932,6 @@ static int value_of_castle_upgrade(town* current_town, int* extra_cost)
     return value;
 }
 
-// Single-call-site static: /Ob2 folds it into value_of_building below,
-// which is itself folded into purchase_building - no retail body.
 DC_ADDRESS(0x02f998, 0x24)
 MAC_ADDRESS(0x02d634, 0x40)
 DC_LOC(1045, 4)
@@ -1152,9 +948,9 @@ DC_LOC(1056, 17)
 static long value_of_horde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
     type_horde_effect* horde = current_town->get_horde_effect(building);
-    // Retail bug: the pointer is tested below zero, which never holds (SoD
-    // 3.1 /Od 0x45aea0 has the unsigned compare); a missing horde is not
-    // refused.
+    // Retail bug: A null horde passes this test and is dereferenced.
+    //
+    // Evidence: Chinese SoD 0x45aea0 compares the pointer as unsigned.
     if (horde < 0)
         return -1;
     if (prohibited[horde->creature])
@@ -1220,11 +1016,9 @@ static long value_of_hall(town* current_town, type_building_id building)
     }
 }
 
-// Prices one candidate building for the town, seeding extra_cost with the
-// creature costs the dwelling/horde helpers accumulate. -1 refuses
-// illegal, built, and Grail slots and every threatened growth building.
-// The faction switch keeps retail's source order (Stronghold's arm sits
-// between Tower's and Necropolis'). Single call site - no retail body.
+// Score a building and add the recruiting costs of any extra growth.
+// The caller has already checked legality and ownership. A score of -1
+// rules the building out for this turn.
 DC_ADDRESS(0x02fdac, 0x29c)
 MAC_ADDRESS(0x02dacc, 0x290)
 DC_LOC(1147, 126)
@@ -1232,9 +1026,8 @@ static long value_of_building(town* current_town, type_building_id building,
                             bool* prohibited_creatures,
                             int* extra_cost)
 {
-    // One result variable, as the /Od SoD 3.1 body has it (0x45a620): every
-    // arm above the default stores into it and breaks, the Necropolis tally
-    // reuses it, and only the default's own returns leave early.
+    // Evidence: Chinese SoD 0x45a620 shares value across the switch
+    // arms, including the Necropolis tally.
     long value = 0;
     playerData* player = &gpGame->player[current_town->playerOwner];
     switch (building) {
@@ -1301,7 +1094,6 @@ static long value_of_building(town* current_town, type_building_id building,
         switch (current_town->townType) {
         case eTownRampart:
             if (building == EXTRA_1_ID) {
-                // DC line 1227 and Mac 0x2dc04 keep this early return 0.
                 if (gpGame->day != DAY_OF_WEEK_SUNDAY)
                     return 0;
                 return static_cast<long>(
@@ -1337,8 +1129,8 @@ static long value_of_building(town* current_town, type_building_id building,
         case eTownFortress:
             if ((building == EXTRA_0_ID || building == EXTRA_1_ID)
                 && current_town->threatening_heroes)
-                // Mac value_of_building calls the mutable getArmy at 0x1b6fdc;
-                // Windows folds both overload bodies at 0x5c1460.
+                // Evidence: Mac calls the mutable get_army at 0x1b6fdc.
+                // Complete folds the two overloads at 0x5c1460.
                 return current_town->get_army().get_AI_value() / 20;
             break;
         }
@@ -1347,16 +1139,23 @@ static long value_of_building(town* current_town, type_building_id building,
     return value;
 }
 
-// DC CodeView names the working set `prerequisites` and the returned
-// chain `requirements`, and records no separate scan index: DC r6 and Mac r4
-// keep the `building` parameter itself as the scan, reset at line 1300 and
-// stepped at 1303. The SoD 3.1 /Od body (0x45b210) has no scan slot either.
+// Include the building and every unmet prerequisite. Retry the scan
+// from zero whenever a new building adds requirements. An illegal
+// prerequisite rules out the entire chain.
+//
+// Evidence: Dreamcast, Mac and Chinese SoD 0x45b210 all reuse building
+// as the scan index.
 DC_ADDRESS(0x030048, 0x106)
 MAC_ADDRESS(0x02dd5c, 0x10c)
 DC_LOC(1279, 27)
 static __int64 get_requirements(const town* current_town,
                                type_building_id building)
 {
+    // Each arrow points to a prerequisite.
+    //
+    //       +-> B -+
+    //     A |      +-> D    D appears in both branches. Its bit
+    //       +-> C -+        enters the cost and score only once.
     __int64 prerequisites = bitNumber[building];
     __int64 requirements = 0;
     while (building < MAX_BUILDING_TYPE) {
@@ -1375,7 +1174,6 @@ static __int64 get_requirements(const town* current_town,
     return requirements;
 }
 
-// Single call site - no retail body.
 DC_ADDRESS(0x030150, 0x74)
 MAC_ADDRESS(0x02de68, 0xf4)
 DC_LOC(1313, 15)
@@ -1393,8 +1191,8 @@ static void get_full_cost(const town* current_town, int* result,
     }
 }
 
-// Original DC public ?get_total_value@type_AI_player@@IAAJJQAH@Z comes
-// from the header's int* const; DC's CodeView parameter is plain int*.
+// Evidence: The Dreamcast declaration's pointer is const. CodeView
+// records a plain int* in this definition.
 VA(0x0042a150, 0x157)
 DC_ADDRESS(0x0301c4, 0x11c)
 MAC_ADDRESS(0x02df5c, 0x13c)
@@ -1423,7 +1221,6 @@ long type_AI_player::get_total_value(long basic_value, int* cost)
     return basic_value * 1000 / get_resource_value(cost);
 }
 
-// Single call site - no retail body.
 DC_ADDRESS(0x0302e0, 0x54)
 MAC_ADDRESS(0x02e098, 0x11c)
 DC_LOC(1367, 8)
@@ -1438,10 +1235,11 @@ static void mark_values(long* full_value, long total_value,
     }
 }
 
-// The reserve floor of 20 goes through a named local; the supply-minus-demand
-// cap is written out at both uses, with no local (SoD 3.1 /Od 0x459360).
-// Original DC public IAA_NQBHJQAH... proves the header's const pointer
-// parameters; DC's CodeView records the definition's as const int* / int*.
+// Record the first quantity that would exceed the stock of each resource, then
+// cap the tradeable surplus by expected demand and the reserve.
+//
+// Evidence: Chinese SoD 0x459360 gives the reserve floor of 20 its
+// own local. Dreamcast has const pointers on the declaration only.
 VA(0x0042a2b0, 0x1BF)
 DC_ADDRESS(0x030334, 0x196)
 MAC_ADDRESS(0x02e1b4, 0x284)  // retail link order + arity
@@ -1517,8 +1315,7 @@ void type_AI_player::trade_resources(const int cost[], long number)
     do_resource_trade(supply);
 }
 
-// The Dreamcast public name retains the header's top-level const on both pointers.
-// CodeView gives the definition's parameters as const int *cost and int *supply.
+// Evidence: Dreamcast has const pointers on the declaration only.
 VA(0x0042a580, 0x5BE)
 DC_ADDRESS(0x0305b4, 0x41e)
 MAC_ADDRESS(0x02e580, 0x424)  // retail link order + arity
@@ -1526,20 +1323,17 @@ DC_LOC(1474, 107)
 bool type_AI_player::can_trade_resources(const int* cost, int* supply,
                                        std::vector<long>& trade_qty)
 {
-    // Dreamcast records the long market counts and values, double efficiency,
-    // and separate vector<long> constructors and inserts at lines 1505-1506 and 1509-1510.
     long markets = 0;
     town* currentTown;
     bool canBuildMarket = false;
     int j;
     playerData* player = &gpGame->player[team];
-    if (supply[0] >= 0
-        && player->ai.turnProductionResource[0] > 0)
+    if (supply[WOOD] >= 0
+        && player->ai.turnProductionResource[WOOD] > 0)
         canBuildMarket = true;
 
     for (j = 0; j < player->numTowns; ++j) {
         currentTown = gpGame->GetTown(player->towns[j]);
-        // Mac 0x2e64c and 0x2e66c count existing and buildable markets separately.
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
         else if (canBuildMarket) {
@@ -1558,6 +1352,13 @@ bool type_AI_player::can_trade_resources(const int* cost, int* supply,
     long required;
     long value;
 
+    // Eight recruits at 2 wood and 3 ore each, with 6 wood and 15 ore.
+    // Price each shortage at market value. Between columns, each extra
+    // recruit needs the same trade until the next resource runs short.
+    //
+    //     trade_qty          4       6       8
+    //     wood short         2       6      10
+    //     ore short          0       3       9
     std::vector<long> base_cost;
     std::vector<long> unit_cost;
     base_cost.insert(base_cost.begin(), trade_qty.size(), 0);
@@ -1621,7 +1422,7 @@ bool type_AI_player::build_markets(int supply[])
     playerData* player = &gpGame->player[team];
     town* currentTown;
     bool built = false;
-    if (supply[0] < 0 || player->ai.turnProductionResource[0] <= 0)
+    if (supply[WOOD] < 0 || player->ai.turnProductionResource[WOOD] <= 0)
         return false;
     for (townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         currentTown = gpGame->GetTown(player->towns[townIndex]);
@@ -1692,26 +1493,12 @@ void type_AI_player::do_resource_trade(int* supply)
     calculate_demand();
 }
 
-// E:\gamedcs\ai_player.cpp:1279
-// Chases the requirement chain: starting from the building's own bit,
-// every unmet requirement pulls its faction row from gHierarchyMask,
-// drops what the town already built or the chain already holds, and
-// rescans from zero. Returns the chain, or 0 when a link is not legal
-// here. Single call site - no retail body.
-
-// Prices every candidate building in every town: value_of_building seeds
-// basic_value/extra_costs per building, get_requirements resolves the
-// build chain, get_full_cost adds the chain's resource bill, and
-// get_total_value's affordability-scaled score is spread over the chain
-// by mark_values. The best buildable-this-turn candidate across all
-// towns is bought after a trade pass, gated by CanBuy for the
-// hall/marketplace band and by reserved funds everywhere else.
+// Score every candidate and credit its full score to each prerequisite.
+// Buy the best building available this turn across all towns.
 //
-// Evidence: DC lines 1710/1776 call game::TownAlreadyBuiltOn and line 1721
-// calls town::HasBuilding. DC records build_mask and cost[7] at procedure
-// scope, and the prohibited-creature table's pointer type (0x420) is shared
-// by the fill, dwelling, horde and value-of-building interfaces. Mac passes
-// building ids directly (0:0x2ed58).
+// Evidence: Dreamcast calls TownAlreadyBuiltOn and HasBuilding. The cost
+// and mask locals last through the function. Mac 0x2ed58 passes building
+// IDs directly.
 VA(0x0042ae00, 0x718)
 DC_ADDRESS(0x030d6c, 0x2c2)
 MAC_ADDRESS(0x02ed58, 0x420)  // retail callee set + arity
@@ -1720,9 +1507,8 @@ DC_LOC(1686, 113)
 bool type_AI_player::purchase_building(
     bool* prohibited_creatures)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x45a130); the town id
-    // is held in a short of its own and an already built-on town skips the
-    // whole body through one if; the one short counter serves both loops.
+    // Evidence: Chinese SoD 0x45a130 uses one short counter across
+    // both loops and keeps the town ID in another short.
     short i;
     short townId;
     town* currentTown;
@@ -1808,12 +1594,10 @@ bool type_AI_player::purchase_building(
     return true;
 }
 
-// (DC 0x31030..0x31092): the static
-// MaxBuyableCreatures(const long*, TCreatureType, int). Classic Mac retains
-// the same helper at code 0:0x2f178..0x2f20c (0x94 bytes): it calls
-// GetMonsterCost at 0:0x2f1a0, loops exactly seven costs, divides positive
-// funds by positive costs, and lowers the limit. Both Mac do_best_purchase
-// call sites branch to 0:0x2f178. No Windows retail VA is established.
+// The scarcest required resource limits the number of recruits.
+//
+// Evidence: Dreamcast 0x31030 and Mac 0x2f178 keep this file-local
+// helper. Mac calls it twice from do_best_purchase.
 DC_ADDRESS(0x031030, 0x62)
 MAC_ADDRESS(0x02f178, 0x94)
 DC_LOC(1808, 24)
@@ -1836,7 +1620,6 @@ static int MaxBuyableCreatures(
     return limit;
 }
 
-// Complete extends the prohibited-creature table to 145 entries.
 DC_ADDRESS(0x031094, 0x60)
 MAC_ADDRESS(0x02f20c, 0x60)
 DC_LOC(1838, 6)
@@ -1848,19 +1631,12 @@ void type_AI_player::purchase_buildings()
     }
 }
 
-// Retail expands the purchaser ctor, do_swap, both set overloads,
-// TownAlreadyBuiltOn (builtThisTurn) and is_human_ally in place while
-// keeping set(town-ctor path)/do_purchase/get_purchase_value/AI_arrange_army
-// out of line. The dwelling scan walks bitNumber[DWELLING_0_ID..DWELLING_6_ID]
-// against get_buildable_mask and prices each candidate through the
-// single-candidate set overload with the leftover supply as funds.
+// Price each buildable dwelling with the resources left over after
+// construction. Keep the best affordable purchase.
 //
-// Evidence: DC ai_player.cpp:1869/1873 has two early exits and line 1873
-// calls is_human_ally; 1893 records a short morale. The SoD 3.1 /Od body
-// (0x45bb20) declares build_mask, value, bestValue, building, best_building,
-// creature, cost, affordable, resource, amount, funds, morale and traits
-// C-style in that order, tests build_mask directly and reuses the short
-// resource counter for the purchase loop.
+// Evidence: Dreamcast calls is_human_ally on the second early exit.
+// Chinese SoD 0x45bb20 declares the locals before the build_mask test
+// and reuses the short resource counter during the purchase.
 VA(0x0042ba60, 0x447)
 DC_ADDRESS(0x0310f4, 0x2a2)
 MAC_ADDRESS(0x02f26c, 0x3f4)  // retail callee set + arity
@@ -1913,8 +1689,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
             cost = current_town->get_build_cost_array(
                 static_cast<type_building_id>(building));
             affordable = true;
-            // Mac 0:0x2f4ec increments and sign-extends this index before
-            // comparing it with seven; the short spelling gives that loop.
+            // Evidence: Mac 0x2f4ec sign-extends the incremented index.
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
                 funds[resource] = player->resources[resource] - cost[resource];
                 if (funds[resource] < 0)
@@ -1994,13 +1769,11 @@ void type_AI_player::buy_mage_guild(hero* current_hero, town* current_town)
     trade_resources(cost, 1);
     if (!CanBuy(current_town, building))
         return;
-    // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     current_town->buy_building(type_building_id(building));
 }
 
-// AddCreatures calls this static ordinary helper at DC2086 and inlines it.
 DC_ADDRESS(0x031514, 0xa8)
 MAC_ADDRESS(0x02f874, 0x100)
 DC_LOC(2022, 34)
@@ -2058,6 +1831,11 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     if (m_hasAngelicAlliance) {
         const std::bitset<kNumTownTypes>& alliedAlignments =
             get_angelic_alliance_alignment_mask();
+        // Retail bug: Neutral creatures have alignment -1. If checked
+        // here, they index past the end of the bitset.
+        //
+        // Evidence: Complete 0x42c778 and 0x42c8ad compare the unsigned
+        // index with nine. Chinese SoD 0x45c2b7 uses the checked accessor.
         if (alliedAlignments[alignment]) {
             int firstAlignment;
             for (firstAlignment = 0; !alliedAlignments[firstAlignment];
@@ -2069,10 +1847,7 @@ int type_AI_creature_swapper::normalizeAlignment(int alignment) const
     return alignment;
 }
 
-// Refills alignments and alignment_count from the army, counting the
-// Angelic Alliance's alignments as one. Returns nothing.
-//
-// Evidence: compute_alignments, protected, fits the SoD 3.1 jump table.
+// Count all alignments covered by Angelic Alliance as one.
 VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
 OD_ADDRESS(0x45c320, 0xc3)
@@ -2177,10 +1952,8 @@ long type_AI_creature_swapper::do_best_swap(bool can_take_all)
     return best_value;
 }
 
-// Dreamcast retains this source helper;
-// Complete's /Ob2 folds it into both swap entry points. Retail independently
-// proves the two short totals, optional subtraction, and zero floor.
-// DC declares an ordinary static helper with const hero receivers.
+// Evidence: Dreamcast declares an ordinary file-local helper taking
+// const hero pointers. Complete expands it in both swap entry points.
 DC_ADDRESS(0x0317d4, 0x34)
 MAC_ADDRESS(0x02fd40, 0x5c)
 DC_LOC(2171, 8)
@@ -2213,8 +1986,7 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     improvement = calculate_improvement(current_hero, second_hero);
     AI_consolidate_army(*army);
     dump_extra_creature();
-    // Swaps until none improves the army: SoD 3.1 /Od 0x45c8d0 tests a
-    // named result, as do_purchase does.
+// Keep swapping until no trade improves the army.
     long swap;
     do {
         swap = do_best_swap(adjacent_army->GetNumArmies() > 1);
@@ -2222,11 +1994,10 @@ void type_AI_creature_swapper::do_swap(hero* current_hero,
     AI_arrange_army(*army);
 }
 
-// The two 56-byte locals, six helper
-// boundaries, and positive-value loop come from the Dreamcast dossier.
-// Complete adds the Angelic-Alliance byte used by the three philai callers;
-// calculate_improvement and the consolidation helper are inlined here. The
-// accumulator is declared before the two army copies.
+// Try the swap on copies so the original armies keep their stacks.
+//
+// Evidence: Dreamcast stores both army groups after the accumulator.
+// Complete adds a flag for Angelic Alliance.
 VA(0x0042c4a0, 0x108)
 DC_ADDRESS(0x031864, 0xc0)
 MAC_ADDRESS(0x02fe60, 0x19c)  // DC method/locals + Complete parameter
@@ -2257,8 +2028,8 @@ long type_AI_creature_swapper::get_swap_value(
     return value;
 }
 
-// Dreamcast uses a short slot. Chinese SoD 0x45cb53..0x45cb77
-// initializes, increments and indexes with a 32-bit slot.
+// Evidence: Dreamcast uses a short here. Chinese SoD 0x45cb53
+// uses a 32-bit slot throughout the loop.
 VA(0x0042c5b0, 0xD1)
 DC_ADDRESS(0x031924, 0xda)
 MAC_ADDRESS(0x02fffc, 0x11c)
@@ -2304,16 +2075,13 @@ void type_AI_creature_swapper::dump_extra_creature()
     }
 }
 
-// DC proves the identity, parameter roles, and shooter_count local. Retail
-// adds the Complete elemental-alignment gate and exposes both shooter-policy
-// predicates: preserve a sole shooter, but replace a shooter once there are
-// already more than three. Alignment checking admits only a singleton group.
-// normalizeAlignment is inlined here; it keeps the incoming alignment and
-// the first allied alignment it finds in separate locals.
-// Mac expands the same game::get_creature_alignment body here before
-// normalizeAlignment.
-// Complete's sole caller supplies the shooter comparison and badMorale bool,
-// and uses the returned signed slot (including -1) without a bool conversion.
+// Preserve a lone shooter and prefer to replace a shooter when the army
+// has more than three. The alignment check restricts the choice to
+// stacks that are the only representatives of their alignment.
+//
+// Evidence: The Dreamcast result is a signed slot, with -1 for no choice.
+// Complete also accounts for elementals and Angelic Alliance. Mac calls
+// the alignment helper after expanding game::get_creature_alignment.
 VA(0x0042c690, 0x192)
 DC_ADDRESS(0x031a00, 0xf2)
 MAC_ADDRESS(0x030118, 0x198)  // DC method + retail body/caller;
@@ -2361,17 +2129,12 @@ long type_AI_creature_swapper::choose_weakest_army(
     return weakestSlot;
 }
 
-// DC proves the signature, source-line phases, and both replacement exits.
-// Retail adds Complete's elemental and Angelic-Alliance alignment folding.
-// A new singleton alignment is rejected when its morale loss outweighs the
-// incoming stack; slowing the army also subtracts the proportional movement
-// loss before an existing, empty, or weakest slot is selected.
-// All five Complete call sites pass true/false and retain the short& slot.
-// DC records the min(int,int) wrapper at line 2404. Retail copies the current
-// minimum and creature speed to separate temporary homes before choosing
-// their addresses, so the call is the by-value min, not the reference-only
-// cppMin.
-// DC lines 2351/2352 place traits and value before the morale locals.
+// Charge the incoming stack for lost movement and morale. Try to merge
+// it first, then use an empty slot, then consider replacing a stack.
+//
+// Evidence: Dreamcast declares traits and value before the morale
+// locals and calls the by-value min(int,int). Complete also keeps the
+// two temporary speed values and passes the chosen slot by reference.
 VA(0x0042c830, 0x33F)
 DC_ADDRESS(0x031af4, 0x346)
 MAC_ADDRESS(0x0302b0, 0x3d4)  // DC method/callgraph + retail Complete body;
@@ -2394,10 +2157,10 @@ long type_AI_creature_swapper::value_of_adding_army(
 
     if (alignments[normalizeAlignment(gpGame->get_creature_alignment(type)) + 1] == 0
         && army->GetNumArmies() > 0) {
-        // get_creature_alignment carries Complete's version-0 elemental exception;
-        // only a Necropolis stack needs the higher morale threshold. The Mac
-        // body (0x30354..0x30390) has no game-version arm and re-expands
-        // get_creature_alignment instead, a platform/edition difference.
+        // Only a Necropolis stack uses the higher morale threshold.
+        //
+        // Evidence: Complete's get_creature_alignment handles elementals
+        // on version-zero maps. Mac 0x30354 omits that exception.
         if (gpGame->get_creature_alignment(type) == eTownNecropolis)
             minimumMorale = 2;
         else
@@ -2508,9 +2271,6 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     set(current_town);
 }
 
-// Both architectures default-construct
-// the swapper base and creature vector, initialize the same scalar tail, and
-// push exactly one source carrying the supplied creature, amount and bool.
 VA(0x0042cf50, 0x25a)
 DC_ADDRESS(0x031f24, 0x6e)
 MAC_ADDRESS(0x030860, 0x94)
@@ -2525,8 +2285,6 @@ type_AI_creature_purchaser::type_AI_creature_purchaser(
     creatures.push_back(type_creature_source(type, amount, is_free));
 }
 
-// The SoD 3.1 /Od body (0x45d690) loops a short dwelling over
-// population[dwelling] without a walking pointer.
 VA(0x0042d1b0, 0x268)
 DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
@@ -2553,13 +2311,12 @@ void type_AI_creature_purchaser::set(TCreatureType type,
         type_creature_source(type, amount, false));
 }
 
-// DC proves the method, signature, and the add_creatures/value_of_adding_army
-// edges. Retail proves the Complete purchaser tail: two independent cost
-// arrays, optional resource trading, a seven-resource affordability cap, and
-// the three-quarter cap on the cost penalty that selects the best source.
-// Its callback `slot` and `best_slot` are function-scope shorts. The final
-// resource deductions reuse the source counter (SoD 3.1 /Od 0x45d790). Free
-// and paid purchases consume source stock after their paths rejoin.
+// Compare each source at its affordable quantity. Paid recruits can
+// cost at most three quarters of their value in this comparison. Both
+// paid and free recruits reduce the chosen source's stock.
+//
+// Evidence: Chinese SoD 0x45d790 has two cost arrays and two short
+// slot locals. It reuses the source index for the resource deductions.
 VA(0x0042d420, 0x264)
 DC_ADDRESS(0x032038, 0x250)
 MAC_ADDRESS(0x030a08, 0x2a0)  // DC method/callgraph + exact retail caller;
@@ -2579,6 +2336,8 @@ long type_AI_creature_purchaser::do_best_purchase(
     int resource_cost[NUM_RESOURCES];
     long costValue;
 
+    // Dead in retail (redundant; SoD 3.1 /Od 0x45d7b8, unconfirmed in Complete):
+    // Both variables already hold -1.
     bestSource = -1;
     best_slot = -1;
     compute_alignments();
@@ -2634,8 +2393,6 @@ long type_AI_creature_purchaser::do_best_purchase(
     return best_value;
 }
 
-// allow_trade is forwarded to do_best_purchase. All seven Complete callers
-// pass 0/1; its added Angelic-Alliance argument remains separate.
 VA(0x0042d690, 0xE1)
 DC_ADDRESS(0x032288, 0x70)
 MAC_ADDRESS(0x030ca8, 0xa4)
@@ -2652,8 +2409,8 @@ void type_AI_creature_purchaser::do_purchase(
     funds = new_funds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
-    // Mac 0x30cd8 loads the stored army. DC ai_player.cpp:2639 assigns
-    // the purchase result inside the loop and tests it on line 2640.
+    // Evidence: Mac 0x30cd8 loads the stored army. Dreamcast assigns
+    // the purchase result inside the loop before testing it.
     AI_consolidate_army(*army);
     dump_extra_creature();
     long purchase;
@@ -2665,11 +2422,8 @@ void type_AI_creature_purchaser::do_purchase(
         *creatures[source].ptr = creatures[source].number;
 }
 
-// Complete adds the final Angelic-Alliance byte to the DC signature. Both
-// armies and all seven resources are copied, so the valuation can run the
-// real purchaser loop without mutating caller-owned state; the adjacent
-// local is constructed even when the optional source pointer is null, and
-// adjacent_army is assigned in each branch.
+// Simulate the full purchase on copies of the armies and resources.
+// The adjacent army may be absent.
 VA(0x0042d780, 0xEF)
 DC_ADDRESS(0x0322f8, 0xc2)
 MAC_ADDRESS(0x030d4c, 0x194)  // DC method/locals + retail Complete tail;
@@ -2756,6 +2510,12 @@ void AI_arrange_army(armyGroup& current_army)
     }
     std::sort(creatures.begin(), creatures.end());
 
+    // Place shooters fastest first in slots 0,2,4,6,1,3,5. Fill gaps
+    // with the other stacks, slowest first.
+    //
+    //     slot      0   1   2   3   4   5   6
+    //     shooters  1       2       3
+    //     others        1       2       3   4
     slot = 0;
     for (i = creatures.size() - 1; i >= 0; --i) {
         creature_info = creatures[i];
@@ -2779,9 +2539,6 @@ void AI_arrange_army(armyGroup& current_army)
         }
     }
 }
-
-static long split_army(armyGroup& current_army, short index, short limit,
-                      short open_slots);
 
 VA(0x0042dd70, 0xdc)
 DC_ADDRESS(0x0325bc, 0xb4)
@@ -2821,11 +2578,8 @@ static long split_army(armyGroup& current_army, short index, short limit,
     return pieces - 1;
 }
 
-// This static ordinary helper owns only splitting and its early returns.
-// DC2820 binds current_army;2823 counts free slots;2880/2939 return when
-// the split loops exhaust those slots. Consolidation and final arrangement
-// belong to AI_arrange_army_for_combat below, which inlines it.
-// DC2832..2834 initializes max value, shooter count, then shooter value.
+// Split the stacks until the army has no open slots. The caller handles
+// consolidation before the split and positioning afterwards.
 DC_ADDRESS(0x032670, 0x1ec)
 MAC_ADDRESS(0x031248, 0x258)
 DC_LOC(2817, 124)
@@ -2853,8 +2607,7 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     if (enemy_hero == NULL)
         ratio = 1.0f;
     else
-        ratio = const_cast<hero*>(enemy_hero)
-                    ->get_combat_value_modifier();
+        ratio = enemy_hero->get_combat_value_modifier();
     ratio /= current_hero->get_combat_value_modifier();
 
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -2872,8 +2625,8 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
         }
     }
 
-    // Retail bug: split_army's limit is a short (DC signature), so the
-    // strongest enemy stack's value (five times it here) is cut to 16 bits.
+    // Retail bug: Five times the strongest enemy stack's value is
+    // truncated to 16 bits when passed to split_army.
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         type = current_army.armies[slot];
         if (type != eCreatureNone
@@ -2925,8 +2678,6 @@ static void split_armies(hero* current_hero, const hero* enemy_hero,
     }
 }
 
-// DC2953..2955 calls consolidate, split_armies and arrange in this order.
-// events::DoCombat calls this wrapper, not its static splitting helper.
 VA(0x0042db20, 0x249)
 DC_ADDRESS(0x03285c, 0x36)
 MAC_ADDRESS(0x0314a0, 0x60)  // anchor-events DoCombat + canonical wrapper call sequence
@@ -2940,10 +2691,8 @@ void AI_arrange_army_for_combat(hero* current_hero, const hero* enemy_hero,
     AI_arrange_army(current_hero->heroArmy);
 }
 
-// CodeView makes mark_danger_zones a static three-argument helper and names
-// GetMobility, GetLocation, SeedPosition and the visited-cell accessors.
-// Inlined in AI_mark_danger_zones; the outer player/hero census belongs to
-// that two-argument wrapper.
+// Mark the cells that this enemy hero can reach. The caller visits
+// every enemy hero in turn.
 DC_ADDRESS(0x032894, 0x164)
 MAC_ADDRESS(0x031500, 0x1f4)
 DC_LOC(2975, 32)
@@ -2996,25 +2745,15 @@ void AI_mark_danger_zones(hero* current_hero, long* danger_zones)
     }
 }
 
-// Seeds the hero's own search, then for every OTHER hero of the current
-// player seeds a friendly allied search from that hero's path target (or
-// position when the target is invalid) and folds each visited cell's cost
-// plus the friend's remaining-target cost into the friendly-distance map,
-// clipped to that friend's patrol radius. Returns the danger under the
-// hero's feet.
+// For each friendly hero, start at their target if valid, otherwise
+// at their current tile. Add the cost left to that target to every
+// reachable tile within their patrol radius. Return the danger at the
+// active hero's location.
 //
-// Evidence: DC lines 3060/3078 read the hero through get_location for the
-// danger query and the seed; Complete expands both into separate point
-// temporaries at entry. DC line 3053 names level_size; line 3054 calls
-// GetNumMapLevels
-// and multiplies by it, then drops the product (the indexed distance map
-// keeps its single-level stride). DC 3102 builds the friend's cell point as
-// an unnamed get_cell argument from its coordinates, and 3109..3115 fill the
-// function-scope point field by field from the path target, then the
-// position.
-// DC 3141 and retail test the FRIEND's patrol radius (r9/esi), not the
-// current hero's; DC 3095/3096 are separate rows for the hero id and
-// GetHero; DC 3144 forms the distance-slot address before 3146's cost.
+// Evidence: Dreamcast reads the active hero's location separately for
+// the danger query and the search. It builds the other hero's point
+// from coordinates, then reuses one point for target and position.
+// Both versions test the other hero's patrol radius.
 VA(0x0042f570, 0x40e)
 DC_ADDRESS(0x032a84, 0x3ac)
 MAC_ADDRESS(0x03180c, 0x4b4)  // anchor-callee + arity
@@ -3032,8 +2771,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
     int heroId;
     type_point point;
     long level_size = MAP_WIDTH * MAP_HEIGHT;
-    // DC 3054 evaluates the whole-map cell count and discards it; the
-    // inline accessor leaves no retail code but stays in the body.
+    // Dead in retail (never read; SoD 3.1 /Od 0x45f729, unconfirmed in Complete):
+    // Only the single-level stride is used below.
     long mapSize = level_size * gpGame->GetNumMapLevels();
     unsigned short extraCost;
     unsigned short cost;
@@ -3050,8 +2789,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
                                max_distance,
                                current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
                                movePoints, false);
-    // DC 3090 looks up the hero's own search cell and drops the result;
-    // the inline lookup leaves no retail code.
+    // Dead in retail (never read; SoD 3.1 /Od 0x45f7fe, unconfirmed in Complete):
+    // The next lookup replaces this starting cell.
     cell = search_array->get_cell(
         type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
 
@@ -3073,10 +2812,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
                 point.z = friendly->mapZ;
                 extraCost = 0;
             } else {
-                // Retail bug: the test is the reverse of
-                // AI_choose_destination's remaining-distance tail. A target
-                // beyond this turn's movement adds nothing; a nearer one
-                // wraps the unsigned difference.
+                // Retail bug: A target beyond this turn's movement adds
+                // no cost. For a nearer target the unsigned cost wraps.
                 extraCost = friendly->target_distance;
                 if (extraCost > friendly->currMobility)
                     extraCost = 0;
@@ -3108,29 +2845,14 @@ static long mark_destinations(hero* current_hero, long max_distance,
     return current_value;
 }
 
-// check_holy_grail, mark_strategic_map and unblock_lith are source-visible
-// in the Dreamcast line table but folded into their callers by retail VC6
-// (check_holy_grail into find_all_destinations, the other two into
-// AI_choose_destination). Their boundaries are reconstruction facts: keeping
-// them here preserves the same helper calls without manufacturing
-// retail-only out-of-line slots.
+// Consider the puzzle guess as a destination for digging up the Grail.
 //
-// Evidence: the destination helpers stand in Dreamcast line order
-// (mark_destinations 3044, check_holy_grail 3164, find_all_destinations 3225,
-// mark_strategic_map 3390, net_value_of_location 3498, unblock_lith 3573,
-// AI_choose_destination 3645). The Chinese SoD 3.1 /Od object emits the
-// file-static ones behind AI_choose_destination (0x45e9e0) in exactly that
-// order (0x45f130 find_all_destinations first, as the first one needed, then
-// 0x45f6e0, 0x45fcb0, 0x45ff60, 0x460850, 0x460c90).
-
-// Dreamcast preserves this static helper boundary, vector-reference
-// parameter and local `point`; Complete adds the build-grail value change
-// but expands the helper into its sole caller. DC lines 3181/3205 call
-// game::get_cell and construct the typed artifact temporary for
-// AI_get_value_of_artifact. DC's lexical scopes are all function-level if
-// statements whose bodies are lone exits: the helper is a chain of early
-// returns, with `point` declared after the first one (its constructor
-// follows the guess test) and the friendly-distance test as one expression.
+// Evidence: Dreamcast constructs point after checking the guess and
+// uses one expression for the friendly-distance test. The file-local
+// helpers follow Dreamcast source order. Chinese SoD emits
+// find_all_destinations first at 0x45f130, then mark_destinations,
+// check_holy_grail, mark_strategic_map, net_value_of_location and
+// unblock_lith.
 DC_ADDRESS(0x032e30, 0x208)
 MAC_ADDRESS(0x031cc0, 0x2bc)
 DC_LOC(3164, 50)
@@ -3164,8 +2886,7 @@ static void check_holy_grail(
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
         == eVCBuildHolyGrailStruct) {
-        // Windows0x42f4f4 and Mac0x31edc/0x31ee0
-        // store the five-million victory objective value.
+        // Evidence: Complete 0x42f4f4 and Mac 0x31edc use five million.
         point.value = 5000000;
     } else {
         point.value = AI_get_value_of_artifact(
@@ -3178,21 +2899,14 @@ static void check_holy_grail(
         destinations.push_back(point);
 }
 
-// Builds the candidate-destination list: every visited search cell that is
-// a trigger (or an unexplored tile while the player still has towns) inside
-// the patrol radius becomes a HeroDestination - valued 100/100000 for
-// exploration or by AI_value_of_event, cost-adjusted, with one-use objects
-// left to a friendly hero who reaches them more cheaply. Inside a town only
-// enemy heroes within this turn's movement qualify (is_critical). The tail
-// adds the player's puzzle-guess grail spot, valued 5000000 under the
-// build-grail victory or as the Holy Grail artifact otherwise. Returns the
-// danger under the hero (mark_destinations' result).
+// Collect triggers and, while we own a town, unexplored tiles within
+// the hero's patrol radius. Leave a one-use object to a friend who can
+// reach it more cheaply. In town, only enemy heroes reachable this turn
+// qualify. Finally consider the Grail.
 //
-// Evidence: DC lines 3300/3359 call GetMapExtra(point), not pasted
-// coordinate extraction; DC 3300 is one if scope, so the trigger/explored
-// test is one condition. level_size is MAP_HEIGHT * MAP_WIDTH here and
-// W * H in mark_destinations, as the SoD /Od bodies multiply them.
-// Dreamcast has push_back for the destination list.
+// Evidence: Dreamcast calls GetMapExtra(point) and groups the trigger
+// and exploration tests in one condition. Chinese SoD 0x45f130 computes
+// the level size as height times width.
 VA(0x0042edd0, 0x79b)
 DC_ADDRESS(0x033038, 0x3ca)
 MAC_ADDRESS(0x031f7c, 0x558)  // anchor-callee + arity
@@ -3208,6 +2922,8 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
     NewmapCell* mapCell;
     unsigned short* friendlyDistances;
     long current_value;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x45f144, unconfirmed in Complete):
+    // The map's cell count replaces the initial zero.
     long levelCells = 0;
     long level_size = MAP_HEIGHT * MAP_WIDTH;
 
@@ -3346,6 +3062,16 @@ static void mark_strategic_map(
         if (akAdvObjectTypeTraits[type].m_stopOnTrigger)
             cell->is_trigger = 0;
 
+        // Search five tiles each way from the prize, clipping to the map.
+        // For a stop-on-trigger object the highest path cost in the inner
+        // three by three sets the limit for awarding full value.
+        //
+        //       -5    -1 0 1    +5
+        //    -5  +---------------+
+        //    -1  |     o o o     |
+        //     0  |     o @ o     |   @ prize
+        //    +1  |     o o o     |   o adjacent tile
+        //    +5  +---------------+
         rect.left = max(0, point.x - 5);
         rect.top = max(0, point.y - 5);
         rect.right = min(MAP_WIDTH, point.x + 6);
@@ -3392,17 +3118,17 @@ static void mark_strategic_map(
     }
 }
 
-// Dreamcast line 3539 calls type_point::operator!= after
-// FindAdjacentMonster. DC's monster and point locals both belong to function
-// scope; currentPathCell is reused after the refund. DC3510 groups the three
-// refund guards; its monster local is declared at 3531, after danger
-// accumulation.
-// Prices one candidate destination: a stop-on-trigger cell already revealed
-// to this player (its shroud bit) refunds the final step (move_cost re-based to last_point's
-// cost), the strategic map plus the path's barrier/danger fields give the
-// base value, an adjacent monster other than the path's own adds its event
-// value, and the hero's current path target scales the result by 1.5 (+20)
-// where anything else is scaled by Random(1,25)+75 percent.
+// Refund the last step onto a visible stop-on-trigger tile. Combine
+// nearby rewards with danger and the cost of barriers. A second monster
+// next to the destination can change the total.
+//
+// Favor the current target by multiplying gains by 1.5 or dividing
+// losses by 1.5, then adding 20. Other targets keep 76 to 100 percent
+// of their gains and take the reciprocal penalty on losses.
+//
+// Evidence: Dreamcast places the three refund guards together and
+// compares points after FindAdjacentMonster. It reuses currentPathCell
+// for the predecessor.
 VA(0x0042f980, 0x2c9)
 DC_ADDRESS(0x033854, 0x1f6)
 MAC_ADDRESS(0x032a90, 0x454)  // anchor-callee unique (Random, FindAdjacentMonster)
@@ -3422,7 +3148,6 @@ static int net_value_of_location(hero* current_hero, HeroDestination& destinatio
         && (GetMapExtra(point) & giCurPlayerBit)) {
         point = path_cell->last_point;
         destination.move_cost -= path_cell->cost;
-        // The refund changes the active path cell, not just its cost.
         path_cell = search_array->get_cell(point, false);
         destination.move_cost += path_cell->cost;
     }
@@ -3531,27 +3256,14 @@ static void unblock_lith(hero* current_hero,
         current_hero->obscure_cell();
 }
 
-// Picks the hero's next destination. find_all_destinations lists the
-// candidates, mark_strategic_map spreads their values over the nearby
-// cells, and each candidate is priced by net_value_of_location per
-// movement point. A critical point always wins; otherwise a nearby point
-// beats a distant one, the closer of two nearby points wins, then the more
-// valuable. With no candidate and no danger, unblock_lith steps the hero
-// off a trigger cell it stands on.
+// Compare destinations by value per 100 movement points. A critical
+// destination ends the search. Otherwise nearby targets get priority
+// while we own a town. A trigger one step away can count as nearby
+// even beyond the usual 21 percent of a day's movement.
 //
-// Evidence: the SoD 3.1 /Od body (0x45e9e0) gives the locals, the statement
-// order and the calls. The zero-count destination vector is the fill
-// constructor (Mac 0x33328..0x3335c, DC constructor 0x38c3c). The map
-// bounds in mark_strategic_map call the by-value int max/min with the limit
-// first (DC 3437..3440, 3458..3461). DC line 3746 divides a positive value
-// by ten when the cell is not yet visible to the player; Complete and Mac
-// (0x33854..0x3387c) have no such penalty. The best point is nearby when
-// its path starts at the hero or its cell cost is within nearby_cost (DC
-// 3708); a candidate needs both cell cost and move cost within it (DC
-// 3728); both are cleared when the player has no towns (DC 3711/3730). The
-// trigger test reads the candidate's own cell (DC 3725), not last_point.
-// unblock_lith assigns destination x, y and z separately (DC 3626..3628)
-// and looks the loop cell up through NewfullMap::cell (DC 0x33bd6).
+// Evidence: Chinese SoD 0x45e9e0 preserves the call and local order.
+// Mac 0x33328 uses the vector fill constructor. Complete and Mac both
+// omit Dreamcast's tenfold penalty for unseen cells.
 VA(0x0042e0b0, 0xb6e)
 DC_ADDRESS(0x033cf8, 0x46a)
 MAC_ADDRESS(0x0332f8, 0x71c)  // anchor-caller move_hero + order bracket
@@ -3573,8 +3285,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     mark_strategic_map(current_hero, strategicMap, destinations);
 
     short i;
-    // Direct initialization: SoD's /Od body is the same for the
-    // copy-initialized spelling, Complete's is exact only for this one.
+    // Evidence: Copy initialization changes Complete despite identical
+    // Chinese SoD code.
     type_point start(current_hero->get_location());
     bool isNearby;
     long nearby_cost = current_hero->maxMobility * 21 / 100;
@@ -3583,8 +3295,6 @@ int AI_choose_destination(hero* current_hero, long max_distance,
     long candidateRaw;
     bool no_towns = false;
     pathCell* cell;
-    // The player record is indexed by giCurPlayer here, not read through
-    // gpCurPlayer.
     if (!gpGame->player[giCurPlayer].numTowns)
         no_towns = true;
     best_point.is_critical = false;
@@ -3649,10 +3359,8 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
         if (point.value == 0 && value <= raw_value)
             continue;
-        // A critical point always wins. Otherwise, against a best point of
-        // the same kind (both valueless or both valued): a nearby point beats
-        // a distant one; of two nearby points the closer wins, then the more
-        // valuable; of two distant points the more valuable wins.
+        // For two nearby targets break distance ties by value. For
+        // two distant targets compare only their values.
         if (!point.is_critical
             && ((best_point.value == 0 && point.value == 0)
                 || (best_point.value > 0 && point.value > 0))) {
@@ -3694,20 +3402,7 @@ int AI_choose_destination(hero* current_hero, long max_distance,
 
 void AI_build_ship(const hero* our_hero, long x, long y, long z);
 
-static void build_path(hero* current_hero, searchArray* search_array,
-                      std::vector<pathCell>& path,
-                      HeroDestination& destination);
-static bool check_move_spell(hero* current_hero,
-                                    std::vector<pathCell>& path,
-                                    long step, SpellID spell,
-                                    bool already_active);
-static bool attempt_teleport(hero* current_hero,
-                             std::vector<pathCell>& path,
-                             long step);
-
-// DC3815 calls IsVis/GetMoveShowIt;3819..3822 saves, enables, hides and
-// restores the drawing flag. AttemptStep calls this ordinary static helper
-// at DC3838 and inlines it.
+// Hide the mouse during a visible move and restore the old drawing flag.
 DC_ADDRESS(0x034164, 0x90)
 MAC_ADDRESS(0x033a78, 0x80)
 DC_LOC(3813, 12)
@@ -3801,6 +3496,9 @@ static void build_path(hero* current_hero, searchArray* search_array,
                       HeroDestination& destination)
 {
     const pathCell* currentPathCell;
+    // Dead in retail (never read; SoD 3.1 /Od 0x461d1a, confirmed in Complete):
+    // The search_array parameter is ignored. Every step comes from
+    // gpSearchArray.
     path.clear();
     gpSearchArray->BuildPath(current_hero, 99999);
     long i = gpSearchArray->get_path_steps();
@@ -3866,13 +3564,12 @@ static bool check_move_spell(hero* current_hero,
     return true;
 }
 
-// DC4145 copies the destination point to its own stack slot (sp+0x44),
-// separate from start_point (sp+0x24); DC's local list is a lower bound.
-// Keep the recorded DC local spellings. The SoD 3.1 /Od body (0x4620b0)
-// declares the locals up to in_boat C-style, then start_point and the
-// destination bookkeeping at the get_location call, holds the mastery's
-// cast allowance in its own local, scans forward with a pre-increment
-// while, and passes the path cell to TeleportTo through a temporary.
+// Test Dimension Door from here and from the next possible stops.
+// Wait if a later jump saves more movement.
+//
+// Evidence: Chinese SoD 0x4620b0 keeps the cast allowance in its own
+// local. Dreamcast passes TeleportTo a destination copy separate from
+// start_point.
 VA(0x00430ab0, 0x4c1)
 DC_ADDRESS(0x034630, 0x44a)
 MAC_ADDRESS(0x0340a4, 0x574)  // caller/callee/body bridge
@@ -3881,7 +3578,6 @@ static bool attempt_teleport(hero* current_hero,
                                      std::vector<pathCell>& path,
                                      long step)
 {
-    // E:\gamedcs\ai_player.cpp:4000: Dreamcast's local static.
     DATA(0x00660500) static long const_thresholds[6] = {
         1000, 150, 100, 75, 50, 25
     };
@@ -3921,6 +3617,8 @@ static bool attempt_teleport(hero* current_hero,
     }
 
     castsRemaining = (current_hero->mana - 20) / mana_cost;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x4621a5, unconfirmed in Complete):
+    // The target type determines this flag below.
     targetIsManaSource = false;
     targetType = gpGame->get_cell(current_hero->get_target())->type;
     targetIsManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
@@ -3948,6 +3646,14 @@ static bool attempt_teleport(hero* current_hero,
 
         savings = 0;
         candidateDestination = -1;
+        // Dimension Door reaches this 19 by 17 rectangle on one level.
+        // Land only on a safe stop with the same boat status.
+        //
+        //         -9       0       +9  x
+        //     -8   +---------------+
+        //      0   |       @       |   @ proposed takeoff
+        //     +8   +---------------+
+        //      y
         for (i = pathIndex + 1; i < path.size(); ++i) {
             if (path[i].dimension_door)
                 will_teleport = true;
@@ -4012,24 +3718,18 @@ static void check_gate_purchase(type_point point)
     if (town_id < 0)
         return;
     town* currentTown = gpGame->GetTown(town_id);
-    if (currentTown->HasBuilding(EXTRA_1_ID, true))
+    if (currentTown->HasBuilding(CASTLE_GATE_ID, true))
         return;
-    currentTown->buy_building(EXTRA_1_ID);
+    currentTown->buy_building(CASTLE_GATE_ID);
 }
 
-// Walks the hero along the path to best_point one step at a time: castle
-// gate and town portal jumps first, then dimension door, fly and water
-// walk, then an ordinary step. After each step that leaves the hero able to
-// stop with 100 movement points or more it chooses the destination again
-// and rebuilds the path when the choice changed.
+// Try Castle Gate or Town Portal, then Dimension Door, Fly or Water
+// Walk before taking an ordinary step. At a stop with at least 100
+// movement points left, reconsider any noncritical destination.
 //
-// Evidence: the SoD 3.1 /Od body (0x461550) gives the locals and statement
-// order: step first holds the look-ahead index, and the distance limit is
-// three statements (size clamp, mobility clamp, 350 floor). Dreamcast line
-// 4188 is one short-circuit puzzle-guess test, line 4234 one town-portal
-// statement subtracting the expert 200/300 ternary, and the vector-size
-// loop tests are unsigned (DC and retail `jae`). philai.cpp declares this
-// function locally.
+// Evidence: Chinese SoD 0x461550 uses step for the look-ahead index
+// and applies three distance limits in order. Dreamcast groups the
+// puzzle checks and keeps the Town Portal cost in a single expression.
 VA(0x0042fee0, 0x6b8)
 DC_ADDRESS(0x034b08, 0x4b0)
 MAC_ADDRESS(0x0346d4, 0x938)  // anchor-caller move_hero + order bracket
@@ -4038,17 +3738,10 @@ DC_LOC(4179, 135)
 void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
                    long& best_raw_value, bool explore_mode)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x461550): path,
-    // max_distance, step (it first holds the look-ahead index), the
-    // trigger arm's cell, then first_step, standEnd and total_cost where
-    // they are first set; destination is a copy made in the loop.
     std::vector<pathCell> path;
     long max_distance;
     long step;
 
-    // Dreamcast line 4188 groups both comparisons and all four accessors in
-    // one short-circuit statement; retail likewise constructs get_target's
-    // temporary before the second get_location temporary.
     if (gpCurPlayer->puzzle_guess == current_hero->get_location()
         && current_hero->get_location() == current_hero->get_target()) {
         if (current_hero->currMobility == current_hero->maxMobility)
@@ -4076,8 +3769,8 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     step = min(static_cast<long>(path.size()) - 1, 7);
     max_distance = min(path[step].cost, current_hero->currMobility);
     max_distance = max(max_distance, 350);
-    // DC's lowered byte local is ambiguous; retail passes first_step and
-    // standEnd straight to attempt_step's proven bool parameters.
+    // Evidence: Complete passes both bytes directly to attempt_step's
+    // bool parameters.
     bool first_step = true;
     bool standEnd = false;
     long total_cost = 0;
@@ -4107,13 +3800,11 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
             return;
         }
 
-        // Dreamcast retains attempt_teleport as a source-real static helper,
-        // and Complete keeps the same out-of-line boundary at 0x00430ab0.
         if (attempt_teleport(current_hero, path, step))
             return;
 
-        // Dreamcast nests both move-spell tests under braced flag tests
-        // (lines 4246/4247 and 4254/4255 sit at scope depths 6 and 7).
+        // Evidence: Dreamcast puts each movement spell check in its
+        // own nested scope.
         if (path[step].flying) {
             if (!check_move_spell(current_hero, path, step, eSpellFlight,
                                   current_hero->IsFlying(false)))
@@ -4162,17 +3853,12 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 }
 
-// Simulates hiring the candidate at this town: army and funds are staged on
-// copies, the candidate is placed on the town square, and
-// find_all_destinations prices what the new hero could reach. Values behind
-// a monster count only when they outweigh it, and the total is shared with
-// every own hero whose cell the search touched.
+// Try the recruit on the town square with copies of the army and
+// funds. Count prizes behind a monster only if they outweigh it. Share
+// the result with friendly heroes the search also reached.
 //
-// Evidence: Dreamcast's local-procedure record gives the static linkage,
-// the searchArray reference and thirteen named locals; it names the
-// mutable town::get_army overload (Mac 0:0x35070 calls 0:0x1b6fdc). DC line
-// 4422 constructs the other hero's type_point directly, without
-// get_location. consider_hiring is the only caller (0x432bce).
+// Evidence: Dreamcast records a file-local function taking searchArray
+// by reference. Mac 0x35070 calls the mutable town::get_army.
 VA(0x00431bd0, 0x64b)
 DC_ADDRESS(0x034fb8, 0x446)
 MAC_ADDRESS(0x035070, 0x770)  // anchor-callee (consider_hiring 0x432bce + AI_arrange_army 0x431d9d)
@@ -4181,10 +3867,8 @@ DC_LOC(4320, 131)
 static long value_of_hiring(town* current_town, hero* candidate,
                           searchArray& search_array)
 {
-    // Declarations and statements in the /Od SoD 3.1 body's order
-    // (0x4633d0): the two saved arrays ahead of the purchaser; i, mapCell,
-    // cell and monster_cell declared ahead of destination; one value local
-    // for both loops; the best hero's value added to the total.
+    // Evidence: Chinese SoD 0x4633d0 saves both arrays before creating
+    // the purchaser and reuses value for both loops.
     short player_id = current_town->playerOwner;
     playerData* player = &gpGame->player[current_town->playerOwner];
     armyGroup hero_army = candidate->heroArmy;
@@ -4280,14 +3964,11 @@ static long value_of_hiring(town* current_town, hero* candidate,
     return totalValue / heroes_touched;
 }
 
-// The summed AI value of a recruit's backpack and equipped artifacts for
-// this player. hire_heroes tests both recruit ids before calling, so there
-// is no null guard here.
+// Price the recruit's backpack and equipped artifacts for this player.
 //
-// Evidence: Dreamcast has two artifact loops with construction and
-// valuation grouped in each statement, and constructs the type_artifact
-// from the stored id directly. The SoD 3.1 /Od body (0x462ee0) declares
-// both loop indices ahead of total.
+// Evidence: Dreamcast constructs the artifact directly from the stored
+// ID in each expression. Chinese SoD 0x462ee0 declares both indices
+// before total.
 DC_ADDRESS(0x035400, 0xbc)
 MAC_ADDRESS(0x035864, 0xa8)
 DC_LOC(4457, 13)
@@ -4301,7 +3982,7 @@ static long total_artifact_value(hero* candidate, long player_id)
             candidate->get_backpack(i).type);
         total += AI_get_value_of_artifact(backpackArtifact, player_id);
     }
-    for (j = 0; j < kNumArtifactSlots + 1; ++j) {
+    for (j = 0; j < kNumArtifactSlots; ++j) {
         type_artifact equippedArtifact(
             candidate->get_artifact(TArtifactSlot(j)).type);
         total += AI_get_value_of_artifact(equippedArtifact, player_id);
@@ -4309,11 +3990,8 @@ static long total_artifact_value(hero* candidate, long player_id)
     return total;
 }
 
-// Evidence: the body is the /Od SoD 3.1 one (0x462fc0): the scalars
-// declared ahead of the player reference, one index for the slot and town
-// loops, the troop count multiplied in place (Mac 0x35980 converts it in
-// every unrolled iteration, so there is no double local), the town id and
-// the tavern cost row named.
+// Evidence: Chinese SoD 0x462fc0 reuses one index across the slot and
+// town loops. Mac 0x35980 converts the troop count inside each iteration.
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
 MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -4386,9 +4064,10 @@ static bool consider_hiring(long player_id, hero* candidate)
     return true;
 }
 
-// The Dreamcast roster marks both coordinate lookups static, and its
-// AI_build_ship xrefs mark both calls inlined. Retail retains those two
-// source-level passes: owned town docks first, then claimed map shipyards.
+// Try owned town docks before checking claimed map shipyards.
+//
+// Evidence: Dreamcast records both coordinate lookups as file-local
+// functions and expands both calls inside AI_build_ship.
 DC_ADDRESS(0x0357ec, 0x9c)
 MAC_ADDRESS(0x035e34, 0x84)
 DC_LOC(4565, 12)
@@ -4481,8 +4160,6 @@ MAC_ADDRESS(0x0361f4, 0x240)
 DC_LOC(4670, 50)
 bool type_AI_player::hire_heroes()
 {
-    // Dreamcast's local statics; retail .data holds them right behind
-    // attempt_teleport's const_thresholds (0x660518 / 0x66052c).
     DATA(0x00660518) static long hero_limits[5] = { 2, 3, 4, 5, 6 };
     DATA(0x0066052c) static long global_limits[5] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
@@ -4520,8 +4197,8 @@ bool type_AI_player::hire_heroes()
         secondValue = total_artifact_value(second, team);
     }
 
-    // Retail bug: with the second recruit slot empty, secondValue is read
-    // uninitialised; a stale value above firstValue skips the first hero.
+    // Retail bug: An empty second recruit slot leaves secondValue
+    // uninitialized. A stale high value can skip the first hero.
     if (!first || secondValue > firstValue) {
         if (!second)
             return false;
@@ -4562,7 +4239,7 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
                                         + (point.x - origin.x)
                                           * (point.x - origin.x))) > distance)
                 continue;
-            // GetMapExtra(point), the by-value overload, changes this body.
+            // Evidence: Calling the point overload of GetMapExtra changes the code.
             if (GetMapExtra(point.x, point.y, point.z) & bPlayerBit)
                 continue;
 
@@ -4576,11 +4253,193 @@ long AI_value_of_observatory(type_point origin, long player_id, long range)
     return value;
 }
 
-// Dreamcast names the 144 vector rows and Complete's initializer passes this
-// address, count and 16-byte stride to the vector-constructor iterator.
-// Retail runs that initializer (0x432460) after AI_initializer's and emits
-// it between AI_value_of_observatory and the artifact-effect classes: VC6 emits
-// a dynamic initializer where its object is defined.
+// Each row gives an artifact, its effects and their arguments. A -1 ends
+// the row and -100 ends the table.
+//
+// Evidence: Dreamcast 0x1ae27c uses the older combat effect for the
+// three Archery items and the Golden Bow. The PC table at 0x63ac7c
+// also includes combination artifacts.
+DATA(0x0063ac7c) extern const int g_aiArtifactEffectDefinitions[] = {
+    eArtifactHolyGrail,
+        ARTIFACT_EFFECT_INCOME, 5000, GOLD,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 0, 5,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 1, 4,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 2, 3,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 3, 2,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 4, 1,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 5, 1,
+        ARTIFACT_EFFECT_CREATURE_GROWTH, 6, 1, -1,
+    eArtifactCentaursAxe, ARTIFACT_EFFECT_MIGHT, 1, -1,
+    eArtifactBlackshardOfTheDeadKnight, ARTIFACT_EFFECT_MIGHT, 2, -1,
+    eArtifactGreaterGnollsFlail, ARTIFACT_EFFECT_MIGHT, 3, -1,
+    eArtifactOgresClubOfHavoc, ARTIFACT_EFFECT_MIGHT, 4, -1,
+    eArtifactSwordOfHellfire, ARTIFACT_EFFECT_MIGHT, 5, -1,
+    eArtifactTitansGladius, ARTIFACT_EFFECT_MIGHT, 9, -1,
+    eArtifactShieldOfTheDwarvenLords, ARTIFACT_EFFECT_MIGHT, 1, -1,
+    eArtifactShieldOfTheYawningDead, ARTIFACT_EFFECT_MIGHT, 2, -1,
+    eArtifactBucklerOfTheGnollKing, ARTIFACT_EFFECT_MIGHT, 3, -1,
+    eArtifactTargOfTheRampagingOgre, ARTIFACT_EFFECT_MIGHT, 4, -1,
+    eArtifactShieldOfTheDamned, ARTIFACT_EFFECT_MIGHT, 5, -1,
+    eArtifactSentinelsShield, ARTIFACT_EFFECT_MIGHT, 9, -1,
+    eArtifactHelmOfTheAlabasterUnicorn, ARTIFACT_EFFECT_KNOWLEDGE, 1, -1,
+    eArtifactSkullHelmet, ARTIFACT_EFFECT_KNOWLEDGE, 2, -1,
+    eArtifactHelmOfTheChaos, ARTIFACT_EFFECT_KNOWLEDGE, 3, -1,
+    eArtifactCrownOfTheSupremeMagi, ARTIFACT_EFFECT_KNOWLEDGE, 4, -1,
+    eArtifactHellstormHelmet, ARTIFACT_EFFECT_KNOWLEDGE, 5, -1,
+    eArtifactThunderHelmet, ARTIFACT_EFFECT_KNOWLEDGE, 12, ARTIFACT_EFFECT_POWER, -3, -1,
+    eArtifactBreastplateOfPetrifiedWood, ARTIFACT_EFFECT_POWER, 1, -1,
+    eArtifactRibCage, ARTIFACT_EFFECT_POWER, 2, -1,
+    eArtifactScalesOfTheGreaterBasilisk, ARTIFACT_EFFECT_POWER, 3, -1,
+    eArtifactTunicOfTheCyclopsKing, ARTIFACT_EFFECT_POWER, 4, -1,
+    eArtifactBreastplateOfBrimstone, ARTIFACT_EFFECT_POWER, 5, -1,
+    eArtifactTitansCuirass, ARTIFACT_EFFECT_POWER, 12, ARTIFACT_EFFECT_KNOWLEDGE, -3, -1,
+    eArtifactArmorOfWonder,
+        ARTIFACT_EFFECT_MIGHT, 2,
+        ARTIFACT_EFFECT_POWER, 1,
+        ARTIFACT_EFFECT_KNOWLEDGE, 1, -1,
+    eArtifactSandalsOfTheSaint,
+        ARTIFACT_EFFECT_MIGHT, 4,
+        ARTIFACT_EFFECT_POWER, 2,
+        ARTIFACT_EFFECT_KNOWLEDGE, 2, -1,
+    eArtifactCelestialNecklaceOfBliss,
+        ARTIFACT_EFFECT_MIGHT, 6,
+        ARTIFACT_EFFECT_POWER, 3,
+        ARTIFACT_EFFECT_KNOWLEDGE, 3, -1,
+    eArtifactLionsShieldOfCourage,
+        ARTIFACT_EFFECT_MIGHT, 8,
+        ARTIFACT_EFFECT_POWER, 4,
+        ARTIFACT_EFFECT_KNOWLEDGE, 4, -1,
+    eArtifactSwordOfJudgement,
+        ARTIFACT_EFFECT_MIGHT, 10,
+        ARTIFACT_EFFECT_POWER, 5,
+        ARTIFACT_EFFECT_KNOWLEDGE, 5, -1,
+    eArtifactHelmOfHeavenlyEnlightenment,
+        ARTIFACT_EFFECT_MIGHT, 12,
+        ARTIFACT_EFFECT_POWER, 6,
+        ARTIFACT_EFFECT_KNOWLEDGE, 6, -1,
+    eArtifactQuietEyeOfTheDragon, ARTIFACT_EFFECT_MIGHT, 2, -1,
+    eArtifactRedDragonFlameTongue, ARTIFACT_EFFECT_MIGHT, 4, -1,
+    eArtifactDragonScaleShield, ARTIFACT_EFFECT_MIGHT, 6, -1,
+    eArtifactDragonScaleArmor, ARTIFACT_EFFECT_MIGHT, 8, -1,
+    eArtifactDragonboneGreaves, ARTIFACT_EFFECT_POWER, 1, ARTIFACT_EFFECT_KNOWLEDGE, 1, -1,
+    eArtifactDragonWingTabard, ARTIFACT_EFFECT_POWER, 2, ARTIFACT_EFFECT_KNOWLEDGE, 2, -1,
+    eArtifactNecklaceOfDragonteeth, ARTIFACT_EFFECT_POWER, 3, ARTIFACT_EFFECT_KNOWLEDGE, 3, -1,
+    eArtifactCrownOfDragonTooth, ARTIFACT_EFFECT_POWER, 4, ARTIFACT_EFFECT_KNOWLEDGE, 4, -1,
+    eArtifactStillEyeOfTheDragon, ARTIFACT_EFFECT_LUCK, 1, ARTIFACT_EFFECT_MORALE, 1, -1,
+    eArtifactCloverOfFortune, ARTIFACT_EFFECT_LUCK, 1, -1,
+    eArtifactCardsOfProphecy, ARTIFACT_EFFECT_LUCK, 1, -1,
+    eArtifactLadybirdOfLuck, ARTIFACT_EFFECT_LUCK, 1, -1,
+    eArtifactBadgeOfCourage, ARTIFACT_EFFECT_MORALE, 1, -1,
+    eArtifactCrestOfValor, ARTIFACT_EFFECT_MORALE, 1, -1,
+    eArtifactGlyphOfGallantry, ARTIFACT_EFFECT_MORALE, 1, -1,
+    eArtifactSpeculum, ARTIFACT_EFFECT_SCOUTING, 1, -1,
+    eArtifactSpyglass, ARTIFACT_EFFECT_SCOUTING, 1, -1,
+    eArtifactAmuletOfTheUndertaker, ARTIFACT_EFFECT_NECROMANCY, 5, -1,
+    eArtifactVampiresCowl, ARTIFACT_EFFECT_NECROMANCY, 10, -1,
+    eArtifactDeadMansBoots, ARTIFACT_EFFECT_NECROMANCY, 15, -1,
+    eArtifactGarnitureOfInterference, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactSurcoatOfCounterpoise, ARTIFACT_EFFECT_COMBAT, 3, -1,
+    eArtifactBootsOfPolarity, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactBowOfElvenCherrywood, ARTIFACT_EFFECT_SHOOTER_BONUS, 2, -1,
+    eArtifactBowstringOfTheUnicornsMane, ARTIFACT_EFFECT_SHOOTER_BONUS, 5, -1,
+    eArtifactAngelFeatherArrows, ARTIFACT_EFFECT_SHOOTER_BONUS, 7, -1,
+    eArtifactBirdOfPerception, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactStoicWatchman, ARTIFACT_EFFECT_COMBAT, 2, -1,
+    eArtifactEmblemOfCognizance, ARTIFACT_EFFECT_COMBAT, 3, -1,
+    eArtifactStatesmansMedal, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactDiplomatsRing, ARTIFACT_EFFECT_COMBAT, 2, -1,
+    eArtifactAmbassadorsSash, ARTIFACT_EFFECT_COMBAT, 3, -1,
+    eArtifactBootsOfSpeed, ARTIFACT_EFFECT_MOVEMENT, 25, -1,
+    eArtifactEquestriansGloves, ARTIFACT_EFFECT_MOVEMENT, 12, -1,
+    eArtifactNecklaceOfOceanGuidance, ARTIFACT_EFFECT_MOVEMENT, 25, -1,
+    eArtifactAngelWings, ARTIFACT_EFFECT_MOVEMENT, 50, -1,
+    eArtifactCharmOfMana, ARTIFACT_EFFECT_SPELLCASTER, 2, -1,
+    eArtifactTalismanOfMana, ARTIFACT_EFFECT_SPELLCASTER, 4, -1,
+    eArtifactMysticOrbOfMana, ARTIFACT_EFFECT_SPELLCASTER, 6, -1,
+    eArtifactCollarOfConjuring, ARTIFACT_EFFECT_DURATION, 1, -1,
+    eArtifactRingOfConjuring, ARTIFACT_EFFECT_DURATION, 2, -1,
+    eArtifactCapeOfConjuring, ARTIFACT_EFFECT_DURATION, 3, -1,
+    eArtifactOrbOfTheFirmament, ARTIFACT_EFFECT_SCHOOL, eSchoolAir, 100, -1,
+    eArtifactOrbOfSilt, ARTIFACT_EFFECT_SCHOOL, eSchoolEarth, 100, -1,
+    eArtifactOrbOfTempestuousFire, ARTIFACT_EFFECT_SCHOOL, eSchoolFire, 100, -1,
+    eArtifactOrbOfDrivingRain, ARTIFACT_EFFECT_SCHOOL, eSchoolWater, 100, -1,
+    eArtifactRecantersCloak, ARTIFACT_EFFECT_ANTIMAGIC, 3, -1,
+    eArtifactSpiritOfOppression, ARTIFACT_EFFECT_ANTIMORALE, -1,
+    eArtifactHourglassOfTheEvilHour, ARTIFACT_EFFECT_ANTILUCK, -1,
+    eArtifactTomeOfFireMagic, ARTIFACT_EFFECT_TOME, eSchoolFire, -1,
+    eArtifactTomeOfAirMagic, ARTIFACT_EFFECT_TOME, eSchoolAir, -1,
+    eArtifactTomeOfWaterMagic, ARTIFACT_EFFECT_TOME, eSchoolWater, -1,
+    eArtifactTomeOfEarthMagic, ARTIFACT_EFFECT_TOME, eSchoolEarth, -1,
+    eArtifactBootsOfLevitation, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactGoldenBow, ARTIFACT_EFFECT_SHOOTER_BONUS, 5, -1,
+    eArtifactSphereOfPermanence, ARTIFACT_EFFECT_COMBAT, 2, -1,
+    eArtifactOrbOfVulnerability, ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactRingOfVitality, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactRingOfLife, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactVialOfLifeblood, ARTIFACT_EFFECT_COMBAT, 2, -1,
+    eArtifactNecklaceOfSwiftness, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactRingOfTheWayfarer, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactCapeOfVelocity, ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactPendantOfDispassion, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactPendantOfSecondSight, ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactPendantOfHoliness, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactPendantOfLife, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactPendantOfDeath, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactPendantOfFreeWill, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactPendantOfAgitation, ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactPendantOfTotalRecall, ARTIFACT_EFFECT_COMBAT, 1, -1,
+    eArtifactPendantOfCourage, ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactEverflowingCrystalCloak, ARTIFACT_EFFECT_INCOME, 1, CRYSTAL, -1,
+    eArtifactRingOfInfiniteGems, ARTIFACT_EFFECT_INCOME, 1, GEMS, -1,
+    eArtifactEverpouringVialOfMercury, ARTIFACT_EFFECT_INCOME, 1, MERCURY, -1,
+    eArtifactInexhaustableCartOfOre, ARTIFACT_EFFECT_INCOME, 1, ORE, -1,
+    eArtifactEversmokingRingOfSulfur, ARTIFACT_EFFECT_INCOME, 1, SULFUR, -1,
+    eArtifactInexhaustableCartOfLumber, ARTIFACT_EFFECT_INCOME, 1, WOOD, -1,
+    eArtifactEndlessSackOfGold, ARTIFACT_EFFECT_INCOME, 1000, GOLD, -1,
+    eArtifactEndlessBagOfGold, ARTIFACT_EFFECT_INCOME, 750, GOLD, -1,
+    eArtifactEndlessPurseOfGold, ARTIFACT_EFFECT_INCOME, 500, GOLD, -1,
+    eArtifactLegsOfLegion, ARTIFACT_EFFECT_CREATURE_GROWTH, 1, 5, -1,
+    eArtifactHipsOfLegion, ARTIFACT_EFFECT_CREATURE_GROWTH, 2, 4, -1,
+    eArtifactTorsoOfLegion, ARTIFACT_EFFECT_CREATURE_GROWTH, 3, 3, -1,
+    eArtifactArmsOfLegion, ARTIFACT_EFFECT_CREATURE_GROWTH, 4, 2, -1,
+    eArtifactHeadOfLegion, ARTIFACT_EFFECT_CREATURE_GROWTH, 5, 1, -1,
+    eArtifactSeaCaptainsHat, ARTIFACT_EFFECT_MOVEMENT, 5, -1,
+    eArtifactSpellbindersHat, ARTIFACT_EFFECT_SPELLCASTER, 20, -1,
+    eArtifactShacklesOfWar, ARTIFACT_EFFECT_COMBAT, 5, -1,
+    eArtifactOrbOfInhibition, ARTIFACT_EFFECT_ANTIMAGIC, 0, -1,
+    eArtifactArmageddonsBlade,
+        ARTIFACT_EFFECT_MIGHT, 6,
+        ARTIFACT_EFFECT_POWER, 3,
+        ARTIFACT_EFFECT_KNOWLEDGE, 6, -1,
+    eArtifactVialOfDragonBlood, ARTIFACT_EFFECT_MIGHT, 10, -1,
+    eArtifactAngelicAlliance, ARTIFACT_EFFECT_ANGELIC_ALLIANCE, -1,
+    eArtifactCloakOfTheUndeadKing, ARTIFACT_EFFECT_UNDEAD_KING_CLOAK, -1,
+    eArtifactElixirOfLife, ARTIFACT_EFFECT_ELIXIR_OF_LIFE, -1,
+    eArtifactArmorOfTheDamned,
+        ARTIFACT_EFFECT_COMBAT, 15,
+        ARTIFACT_EFFECT_MIGHT, 6,
+        ARTIFACT_EFFECT_SHOOTER_BONUS, 10, -1,
+    eArtifactStatueOfLegion, ARTIFACT_EFFECT_STATUE_OF_LEGION, -1,
+    eArtifactPowerOfTheDragonFather,
+        ARTIFACT_EFFECT_MIGHT, 12,
+        ARTIFACT_EFFECT_POWER, 6,
+        ARTIFACT_EFFECT_KNOWLEDGE, 6,
+        ARTIFACT_EFFECT_COMBAT, 10, -1,
+    eArtifactTitansThunder, ARTIFACT_EFFECT_SPELL, eSpellTitansLightningBolt, -1,
+    eArtifactAdmiralsHat, ARTIFACT_EFFECT_MOVEMENT, 12, -1,
+    eArtifactBowOfTheSharpshooter, ARTIFACT_EFFECT_SHOOTER_BONUS, 7, -1,
+    eArtifactWizardsWell, ARTIFACT_EFFECT_SPELLCASTER, 10, -1,
+    eArtifactRingOfTheMagi, ARTIFACT_EFFECT_DURATION, 50, -1,
+    eArtifactCornucopia,
+        ARTIFACT_EFFECT_INCOME, 4, CRYSTAL,
+        ARTIFACT_EFFECT_INCOME, 4, GEMS,
+        ARTIFACT_EFFECT_INCOME, 4, MERCURY,
+        ARTIFACT_EFFECT_INCOME, 4, SULFUR, -1,
+    -100
+};
+
+// Evidence: The Dreamcast vector initializer follows AI_value_of_observatory.
+// Complete 0x432460 constructs 144 vectors with a stride of 16 bytes.
 DATA(0x00692e18)
 std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
 
@@ -4588,21 +4447,12 @@ VA_COMPGEN(0x004324b0, 0x18, DEFAULT_CTOR_CLOSURE, type_artifact_effect)
 
 VA_COMPGEN(0x004324d0, 0x23, SCALAR_DELETING_DTOR, type_artifact_effect)
 
-// The definition table (.rdata 0x63ac7c) is a sentinel-delimited stream:
-// artifact id, then effect kind and its arguments, repeated until -1, and a
-// final -1. Every artifact's list is cleared and refilled with one effect
-// object per entry.
+// Replace each listed artifact's effects in table order.
 //
-// Evidence: Dreamcast names the helper and has the artifact read (line
-// 4938) and the clear (4941) ahead of the inner loop and the push_back at
-// 5031. The SoD 3.1 /Od body (0x467c00) gives the arm order and the named
-// first argument of the two-argument arms (SCHOOL, INCOME, CREATURE_GROWTH
-// read it ahead of operator new, retail 0x434dd1..0x434df6). The effect
-// constructors assign their members in the body: retail stores the vtable
-// first. The no-data type_base_necromancy_artifact base gives both
-// necromancy paths their type_combat_artifact constructor call. The
-// artifact id local is a TArtifact; with an int Complete expands a
-// different constructor arm.
+// Evidence: Dreamcast clears each vector before entering the effect
+// loop. Chinese SoD 0x467c00 reads the first argument of school,
+// income and growth before allocation, as does Complete at 0x434dd1.
+// Using int in place of TArtifact changes which constructor is inlined.
 VA(0x00434100, 0x490)
 DC_ADDRESS(0x035f08, 0x2be)
 MAC_ADDRESS(0x036748, 0x4b4)  // tail target/fresh frame + DC helper
@@ -4708,9 +4558,8 @@ static void initialize_artifact_effects()
     }
 }
 
-// Native ai_player.cpp:5043 precedes the combat-derived constructor at
-// 5073; Mac 0x36bfc likewise precedes 0x36cc0. Keep the ordinary base body
-// visible before the derived constructors and their initialization caller.
+// Evidence: Dreamcast and Mac 0x36bfc both put the ordinary base
+// constructor ahead of the derived classes.
 DC_ADDRESS(0x0361c8, 0x2c)
 MAC_ADDRESS(0x036bfc, 0xc)
 DC_LOC(5043, 2)
@@ -4727,21 +4576,11 @@ type_artifact_effect::~type_artifact_effect()
 {
 }
 
-// Complete keeps the DC artifact-effect class boundaries but expands these
-// tiny construction helpers into initialize_artifact_effects. DC also proves
-// the explicit type_artifact_effect default constructor (line 5043).
-// Retail writes the concrete vtable before the member stores for scouting,
-// school, antimagic, tome, income, and creature growth. Assigning those
-// members in the constructor bodies reproduces that order. The recovered
-// no-data necromancy base accounts for the two retained combat-base calls.
-// Mac initialize_artifact_effects retains these ordinary constructors;
-// VC6 still expands their calls in the Windows body. The two unpaired elixir
-// and statue constructors remain inline: Mac retains their effect-base calls.
-// Each constructor stands directly ahead of its class's get_value, as
-// Dreamcast's lines (5057 ctor, 5065 get_value, 5073, 5081, 5090, ...) and
-// the /Od SoD 3.1 game (0x464140..0x466620) have them. VC6 emits a vtable
-// where the first constructor is compiled, so this order is retail's .rdata
-// vtable order (scouting ahead of combat, 0x63b6b8/0x63b6c0).
+// Evidence: Dreamcast and Chinese SoD 0x464140 through 0x466620 place
+// each constructor before its evaluator. Complete writes the virtual
+// table pointer before the members and expands the constructors in
+// initialize_artifact_effects. Mac also emits an implicit destructor
+// for each class. Complete shares the deleting destructor in slot zero.
 DC_ADDRESS(0x036214, 0x44)
 MAC_ADDRESS(0x036c50, 0x48)
 DC_LOC(5057, 3)
@@ -4760,9 +4599,6 @@ long type_scouting_artifact::get_value(const hero* owner, bool, bool) const
     return owner->maxMobility * m_bonus / 100;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039f5c, 0x60, IMPLICIT_DTOR, type_scouting_artifact)
 
 VA(0x00432540, 0x15)
@@ -4805,9 +4641,6 @@ long type_might_artifact::get_value(const hero* owner, bool, bool exact) const
     return owner->heroArmy.get_AI_value() * m_bonus / 40;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0381cc, 0x6c, IMPLICIT_DTOR, type_might_artifact)
 
 DC_ADDRESS(0x036350, 0x40)
@@ -4829,9 +4662,6 @@ long type_power_artifact::get_value(const hero* owner, bool, bool exact) const
     return owner->get_value_of_power() * m_bonus;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x037478, 0x6c, IMPLICIT_DTOR, type_power_artifact)
 
 DC_ADDRESS(0x0363b4, 0x3c)
@@ -4853,9 +4683,6 @@ long type_knowledge_artifact::get_value(const hero* owner, bool, bool exact) con
     return owner->get_value_of_knowledge() * m_bonus;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039ef0, 0x6c, IMPLICIT_DTOR, type_knowledge_artifact)
 
 MAC_ADDRESS(0x036f00, 0x38)
@@ -4865,8 +4692,7 @@ type_base_necromancy_artifact::type_base_necromancy_artifact(
 {
 }
 
-// Mac retains this evaluator as a base-class call from both necromancy
-// artifacts; inlined in their getValue bodies.
+// Evidence: Mac keeps this shared evaluator in both necromancy paths.
 MAC_ADDRESS(0x036f38, 0xfc)
 long type_base_necromancy_artifact::get_base_value(
     const hero* owner, bool equipped, bool) const
@@ -4885,9 +4711,6 @@ long type_base_necromancy_artifact::get_base_value(
     return effect * owner->heroArmy.get_AI_value() / 250;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03706c, 0x6c, IMPLICIT_DTOR, type_base_necromancy_artifact)
 
 DC_ADDRESS(0x036414, 0x3c)
@@ -4898,8 +4721,6 @@ type_necromancy_artifact::type_necromancy_artifact(long new_bonus)
 {
 }
 
-// DC's older body contains the calculation directly; its std::min call
-// corroborates the shared evaluator's minimum operation.
 VA(0x00432640, 0x97)
 DC_ADDRESS(0x036450, 0x8a)
 MAC_ADDRESS(0x0370d8, 0x34)  // artifact get_value cluster order-map + get_AI_value
@@ -4907,14 +4728,11 @@ OD_ADDRESS(0x464920, 0x3b)
 DC_LOC(5152, 20)
 long type_necromancy_artifact::get_value(const hero* owner, bool equipped, bool exact) const
 {
-    if (owner->SSLevel[eSecSkillNecromancy] == 0)
+    if (owner->SSLevel[eSecSkillNecromancy] == eMasteryNone)
         return 0;
     return get_base_value(owner, equipped, exact);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039e78, 0x78, IMPLICIT_DTOR, type_necromancy_artifact)
 
 DC_ADDRESS(0x0364dc, 0x50)
@@ -4935,9 +4753,6 @@ long type_movement_artifact::get_value(const hero* owner, bool, bool) const
     return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039e0c, 0x6c, IMPLICIT_DTOR, type_movement_artifact)
 
 DC_ADDRESS(0x036558, 0x44)
@@ -4957,14 +4772,11 @@ long type_spellcaster_artifact::get_value(const hero* owner, bool, bool) const
 {
     if (owner->get_value_of_power() == 0)
         return 0;
-    if (owner->SSLevel[eSecSkillWisdom] == 0)
+    if (owner->SSLevel[eSecSkillWisdom] == eMasteryNone)
         return 0;
     return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039da0, 0x6c, IMPLICIT_DTOR, type_spellcaster_artifact)
 
 DC_ADDRESS(0x0365e4, 0x48)
@@ -4990,9 +4802,6 @@ long type_morale_artifact::get_value(const hero* owner, bool equipped, bool exac
                              * owner->heroArmy.get_AI_value());
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039d34, 0x6c, IMPLICIT_DTOR, type_morale_artifact)
 
 DC_ADDRESS(0x0366d8, 0x48)
@@ -5018,9 +4827,6 @@ long type_luck_artifact::get_value(const hero* owner, bool equipped, bool exact)
                              * owner->heroArmy.get_AI_value());
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039cc8, 0x6c, IMPLICIT_DTOR, type_luck_artifact)
 
 DC_ADDRESS(0x0367cc, 0x48)
@@ -5042,9 +4848,6 @@ long type_duration_artifact::get_value(const hero* owner, bool, bool exact) cons
     return owner->get_value_of_duration() * m_bonus;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039c50, 0x78, IMPLICIT_DTOR, type_duration_artifact)
 
 DC_ADDRESS(0x036838, 0x44)
@@ -5104,9 +4907,6 @@ long type_school_artifact::get_value(const hero* owner, bool equipped,
     return best_value;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039bd8, 0x78, IMPLICIT_DTOR, type_school_artifact)
 
 DC_ADDRESS(0x0369dc, 0x40)
@@ -5138,9 +4938,6 @@ long type_antimagic_artifact::get_value(const hero* owner, bool equipped, bool e
     return value;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039b78, 0x60, IMPLICIT_DTOR, type_antimagic_artifact)
 
 DC_ADDRESS(0x036ab4, 0x48)
@@ -5166,9 +4963,6 @@ long type_antimorale_artifact::get_value(const hero* owner, bool, bool exact) co
     return result;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039b18, 0x60, IMPLICIT_DTOR, type_antimorale_artifact)
 
 DC_ADDRESS(0x036c40, 0x50)
@@ -5194,9 +4988,6 @@ long type_antiluck_artifact::get_value(const hero* owner, bool equipped, bool ex
     return result;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039ab8, 0x60, IMPLICIT_DTOR, type_antiluck_artifact)
 
 DC_ADDRESS(0x036dd4, 0x54)
@@ -5240,9 +5031,6 @@ long type_tome_artifact::get_value(const hero* owner, bool equipped,
     return best_value;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039a4c, 0x6c, IMPLICIT_DTOR, type_tome_artifact)
 
 DC_ADDRESS(0x036ee8, 0x6c)
@@ -5267,9 +5055,6 @@ long type_income_artifact::get_value(const hero* owner, bool,
         * m_amount * 3.0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0399ec, 0x60, IMPLICIT_DTOR, type_income_artifact)
 
 DC_ADDRESS(0x036fec, 0x60)
@@ -5330,9 +5115,6 @@ long type_creature_growth_artifact::get_value(const hero* owner,
     return value;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03998c, 0x60, IMPLICIT_DTOR, type_creature_growth_artifact)
 
 MAC_ADDRESS(0x037fcc, 0x48)
@@ -5341,10 +5123,8 @@ type_spell_artifact::type_spell_artifact(SpellID newSpell)
 {
 }
 
-// Complete extends initialize_artifact_effects from DC's effect kinds 0..17
-// to 0..23; the six new kinds construct these concrete effects, each with
-// the shared deleting destructor at slot 0 and its getValue at slot 1.
-// Class names are provisional semantic names.
+// Evidence: Complete adds six effects to the Dreamcast set. Their class
+// names are inferred from the evaluators.
 VA(0x00432f90, 0xe4)
 MAC_ADDRESS(0x038014, 0xd4)  // vtable-slot 0x63b750 + get_raw_spell_value, retail-only
 OD_ADDRESS(0x465ff0, 0xf1)
@@ -5353,7 +5133,7 @@ long type_spell_artifact::get_value(const hero* owner, bool equipped,
 {
     if (exact)
         return 0;
-    if (owner->is_in_spellbook(SpellID(m_spell)))
+    if (owner->is_in_spellbook(m_spell))
         return 0;
     if (!equipped && owner->SpellIsAvailable(m_spell))
         return 0;
@@ -5364,9 +5144,6 @@ long type_spell_artifact::get_value(const hero* owner, bool equipped,
     return caster.get_raw_spell_value(m_spell);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x03992c, 0x60, IMPLICIT_DTOR, type_spell_artifact)
 
 VA_COMPGEN(0x00433080, 0x21, SCALAR_DELETING_DTOR, type_combat_artifact)
@@ -5393,9 +5170,6 @@ long type_shooter_bonus_artifact::get_value(const hero* owner, bool, bool) const
     return total * m_bonus / 100;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0398c0, 0x6c, IMPLICIT_DTOR, type_shooter_bonus_artifact)
 
 MAC_ADDRESS(0x038190, 0x3c)
@@ -5404,9 +5178,8 @@ type_angelic_alliance_artifact::type_angelic_alliance_artifact()
 {
 }
 
-// The alignment tests index the copy: the /Od SoD 3.1 body (0x466370) calls
-// bitset<9>'s non-const operator[] and the reference's bool conversion, and
-// retail emits bitset<9>::_Xran a batch round behind bitset<144>'s (0x434ad0).
+// Evidence: Chinese SoD 0x466370 indexes a mutable copy of the
+// bitset and then converts the reference to bool.
 VA(0x00433130, 0x26f)
 MAC_ADDRESS(0x038238, 0x26c)
 long type_angelic_alliance_artifact::get_value(
@@ -5455,9 +5228,6 @@ long type_angelic_alliance_artifact::get_value(
         + type_might_artifact::get_value(owner, equipped, exact);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039848, 0x78, IMPLICIT_DTOR, type_angelic_alliance_artifact)
 
 MAC_ADDRESS(0x0384a4, 0x3c)
@@ -5466,7 +5236,6 @@ type_undead_king_cloak_artifact::type_undead_king_cloak_artifact()
 {
 }
 
-// Mac calls the shared base evaluator twice, once for each mastery path.
 VA(0x004333a0, 0x174)
 MAC_ADDRESS(0x0384e0, 0x104)  // vtable slot 0x63b768, Mac 0:0x384e0
 long type_undead_king_cloak_artifact::get_value(const hero* owner,
@@ -5495,9 +5264,6 @@ long type_undead_king_cloak_artifact::get_value(const hero* owner,
     return static_cast<long>(get_base_value(owner, equipped, exact) * multiplier);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0397d0, 0x78, IMPLICIT_DTOR, type_undead_king_cloak_artifact)
 
 VA(0x00433520, 0x5a)
@@ -5514,9 +5280,6 @@ long type_elixir_of_life_artifact::get_value(const hero* owner, bool, bool) cons
     return total / 8;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039770, 0x60, IMPLICIT_DTOR, type_elixir_of_life_artifact)
 
 VA(0x00433580, 0x13a)
@@ -5546,17 +5309,14 @@ long type_statue_of_legion_artifact::get_value(
     return total;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x039710, 0x60, IMPLICIT_DTOR, type_statue_of_legion_artifact)
 
-// The contiguous 1..6 jump table separates the scroll and three war-machine
-// appraisals from the ordinary effect-vector path; Dreamcast independently
-// names the function, its four parameters and const_artifact_effects. The
-// effects row and the component bitset are ordinary references. DC line
-// 5578 calls hero::get_secondary_skill(20), and DC line 5620 calls the
-// by-value max(int,int).
+// Price scrolls and war machines separately. Other artifacts draw
+// their values from the effect list.
+//
+// Evidence: Dreamcast names const_artifact_effects and reads the bonus
+// through get_secondary_skill. Complete reserves switch values 1 to 6
+// for the special cases.
 VA(0x004336c0, 0x320)
 DC_ADDRESS(0x037194, 0x2d0)
 MAC_ADDRESS(0x03879c, 0x428)  // anchor-callee unique (hero::GetFirstAidFactor)
@@ -5588,7 +5348,6 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
             * 500.0);
         value += value * owner->get_secondary_skill(
             eSecSkillBattlefieldBallistics) / 2;
-        // The /Od body (0x466a40) keeps the army value in the loop counter.
         i = owner->heroArmy.get_AI_value()
             * (owner->get_primary_skill_total() + 40)
             / 40;
@@ -5671,7 +5430,7 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
     long value;
     long replacedValue;
     bool first;
-    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
          slot = TArtifactSlot(slot + 1)) {
         if (our_hero->can_equip_artifact(artifact.type, slot)) {
             break;
@@ -5680,13 +5439,13 @@ long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
 
     value = AI_get_value_of_artifact(artifact, our_hero, false, exact);
     value = max(value, 0);
-    if (slot < kNumArtifactSlots + 1)
+    if (slot < kNumArtifactSlots)
         return value;
     replacedValue = 0;
-    // Retail bug: first is never cleared, so the last replaceable slot's
-    // artifact is the one priced, not the cheapest.
+    // Retail bug: first stays true, so the last replaceable item sets
+    // the price even when another one costs less.
     first = true;
-    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots + 1;
+    for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
          slot = TArtifactSlot(slot + 1)) {
         if (const_cast<hero*>(our_hero)->canReplaceArtifactInSlot(
                 artifact.type, slot)) {
@@ -5722,13 +5481,6 @@ long AI_get_value_of_artifact(const type_artifact& artifact, long player_id)
     }
     return best;
 }
-
-static long remove_negative_artifacts(hero* our_hero);
-static long get_full_value(const hero* our_hero);
-static bool add_artifact(hero* our_hero, type_artifact artifact,
-                         long& base_value, hero* source_hero,
-                         TArtifactSlot source_slot, long* source_value,
-                         long best_change);
 
 VA(0x00433c60, 0x1b3)
 DC_ADDRESS(0x037588, 0x266)
@@ -5772,10 +5524,10 @@ static long get_full_value(const hero* our_hero)
         SPELL_FLAG_AI_CLASS_MASK ^ SPELL_FLAG_AI_SPECIAL);
     value += caster.get_best_spell_value(SPELL_FLAG_AI_SPECIAL);
 
-    // DC 0x37758 constructs this artifact with -1 before the slot loop; its
-    // initial value is dead, but the source lifetime spans the loop.
+    // Dead in retail (never read; SoD 3.1 /Od 0x4674fa, unconfirmed in Complete):
+    // The slot loop replaces the initial empty artifact.
     type_artifact artifact(eArtifactNone);
-    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+    for (slot = 0; slot < kNumArtifactSlots; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             value += AI_get_value_of_artifact(artifact, our_hero, true, true);
@@ -5783,8 +5535,6 @@ static long get_full_value(const hero* our_hero)
     return value;
 }
 
-// DC 0x377f0, 0x37898 and 0x37acc call the TArtifact(-1) constructor for
-// these artifact locals.
 VA(0x00433bb0, 0xad)
 DC_ADDRESS(0x0377f0, 0xa8)
 MAC_ADDRESS(0x038ffc, 0x100)
@@ -5798,8 +5548,8 @@ static long remove_negative_artifacts(hero* our_hero)
     if (our_hero->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
         return bestValue;
 
-    // Quirk: this scan, add_artifact's and AI_swap_artifacts' stop at the
-    // spellbook, so Complete's fifth misc slot (after it) is never considered.
+    // Retail bug: This loop, add_artifact and AI_swap_artifacts all
+    // stop at the spellbook, skipping the fifth miscellaneous slot.
     for (slot = 0; slot < eArtifactSlotSpellbook; ++slot) {
         artifact = our_hero->get_artifact(TArtifactSlot(slot));
         if (artifact.type == eArtifactNone)
@@ -5833,7 +5583,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
 
     type_artifact old_artifact(eArtifactNone);
     TArtifactSlot slot;
-    TArtifactSlot bestSlot = TArtifactSlot(kNumArtifactSlots + 1);
+    TArtifactSlot bestSlot = kNumArtifactSlots;
     long best_value;
     long newValue;
     long newSourceValue = 0;
@@ -5886,7 +5636,7 @@ static bool add_artifact(hero* our_hero, type_artifact artifact,
             break;
     }
 
-    if (bestSlot == kNumArtifactSlots + 1)
+    if (bestSlot == kNumArtifactSlots)
         return false;
 
     old_artifact = our_hero->get_artifact(bestSlot);
@@ -5919,7 +5669,7 @@ void AI_equip_artifacts(hero* our_hero)
         if (artifact.type == eArtifactNone)
             continue;
         if (add_artifact(our_hero, artifact, base_value, NULL,
-                         TArtifactSlot(kNumArtifactSlots + 1), NULL, 0))
+                         kNumArtifactSlots, NULL, 0))
             our_hero->remove_backpack_artifact(backpackSlot);
     }
 }
@@ -5960,19 +5710,18 @@ void AI_swap_artifacts(hero* source, hero* dest)
         if (artifact.type == eArtifactNone)
             continue;
         if (add_artifact(dest, artifact, dest_value, NULL,
-                         TArtifactSlot(kNumArtifactSlots + 1), NULL, 0))
+                         kNumArtifactSlots, NULL, 0))
             source->remove_backpack_artifact(backpackSlot);
     }
 }
 
-// Fills the one-use flags and the visibility values from two
-// zero-terminated tables.
-// Retail bug: the one-use loop sets the flags of indices 0..36 in turn, not
-// of the listed object types.
+// Initialize one-use flags and discovery values by object type.
 //
-// Evidence: Dreamcast lines 6014, 6034, 6039 and 6087..6090; the startup
-// body 0x428070 expands this constructor; the tables are .data 0x660540 and
-// 0x6605d8.
+// Retail bug: The first loop marks indices 0 through 36, ignoring the
+// object IDs in the list.
+//
+// Evidence: Dreamcast 0x37bc8 preserves both tables. Complete's startup
+// routine at 0x428070 expands the constructor.
 DC_ADDRESS(0x037bbc, 0x7a)
 DC_LOC(6012, 80)
 type_AI_initializer::type_AI_initializer()
@@ -5987,24 +5736,28 @@ type_AI_initializer::type_AI_initializer()
         SHIPWRECK, SHIPWRECK_SURVIVOR, SPELL_SCROLL, TRADING_POST,
         TREASURE_CHEST, WAGON, WARRIOR_TOMB, WATER_WHEEL, WINDMILL, NOTHING
     };
-    // Alternating event/value pairs,
-    // ended by a (0, 0) pair: Windows and the Mac data section both store
-    // the second zero directly after the first, before the next object.
+    // Each object type is followed by the value of discovering it.
     DATA(0x006605d8)
     static long const_visibility_values[] = {
-        2, 1, 4, 100, 5, 200, 6, 400, 8, 100, 10, 500,
-        11, 1, 12, 10, 13, 1000, 14, 1, 15, 1, 16, 10,
-        17, 10, 20, 10, 22, 1, 23, 100, 24, 10, 25, 10,
-        28, 1, 29, 5, 30, 1, 31, 1, 32, 100, 35, 1,
-        36, 1000, 37, 200, 38, 1, 39, 1, 41, 400, 42, 10,
-        43, 50, 45, 100, 47, 50, 48, 10, 49, 10, 51, 100,
-        52, 1, 53, 20, 55, 10, 56, 1, 57, 10, 58, 100,
-        60, 100, 61, 100, 62, 200, 63, 10, 64, 1, 78, 10,
-        79, 10, 81, 20, 82, 10, 83, 10, 84, 10, 85, 10,
-        86, 10, 88, 10, 89, 10, 90, 10, 93, 10, 94, 10,
-        96, 1, 98, 200, 100, 50, 101, 20, 102, 100, 104, 50,
-        105, 1, 106, 1, 107, 50, 108, 10, 109, 10, 110, 1,
-        111, 50, 112, 10, 113, 50, 0, 0
+        ALTAR_OF_SACRIFICE, 1, ARENA, 100, ARTIFACT, 200, BLACK_BOX, 400, BOAT, 100,
+        BORDER_TENT, 500, BUOY, 1, CAMPFIRE, 10, CARTOGRAPHER, 1000,
+        CLOVER_FIELD, 1, COVER_OF_DARKNESS, 1, CREATURE_BANK, 10,
+        CREATURE_GENERATOR_1, 10, CREATURE_GENERATOR_4, 10, DEAD_GUY, 1,
+        DEFENSE_TOWER, 100, DERELICT_SHIP, 10, DRAGON_CITY, 10, FAERIE_RING, 1,
+        FLOTSAM, 5, FOUNTAIN_OF_FORTUNE, 1, FOUNTAIN_OF_YOUTH, 1,
+        GARDEN_OF_REVELATION, 100, HILL_FORT, 1, HOLY_GRAIL, 1000, HUT_OF_MAGI, 200,
+        IDOL_OF_FORTUNE, 1, LEAN_TO, 1, LIBRARY, 400, LIGHTHOUSE, 10,
+        LITH_ONEWAY_ENTRANCE, 50, LITH_TWOWAY, 100, MAGIC_SCHOOL, 50,
+        MAGIC_SPRING, 10, MAGIC_WELL, 10, MERC_CAMP, 100, MERMAID, 1, MINE, 20,
+        MYSTICAL_GARDEN, 10, OASIS, 1, OBELISK, 10, OBSERVATORY, 100,
+        PILLAR_OF_FIRE, 100, POWER_SCHOOL, 100, PRISON, 200, PYRAMID, 10,
+        RALLY_FLAG, 1, REFUGEE_CAMP, 10, RESOURCE, 10, SCHOLAR, 20, SEA_CHEST, 10,
+        SEER, 10, SEPULCHER, 10, SHIPWRECK, 10, SHIPWRECK_SURVIVOR, 10, SHRINE1, 10,
+        SHRINE2, 10, SHRINE3, 10, SPELL_SCROLL, 10, STABLES, 10, TEMPLE, 1,
+        TOWN, 200, TRAINING_GROUNDS, 50, TREASURE_CHEST, 20, TREE_OF_KNOWLEDGE, 100,
+        UNIVERSITY, 50, WAGON, 1, WAR_MACHINE_FACTORY, 1, WAR_SCHOOL, 50,
+        WARRIOR_TOMB, 10, WATER_WHEEL, 10, WATERING_HOLE, 1, WHIRLPOOL, 50,
+        WINDMILL, 10, WITCH_HUT, 50, NOTHING, 0
     };
     int i;
     memset(g_oneUseFlags, 0, sizeof(g_oneUseFlags));
@@ -6044,57 +5797,42 @@ void AI_shut_down()
     }
 }
 
-// COMDAT pairing: vector<type_creature_source>::size.
 VA_COMPGEN(0x00434600, 0x20, VECTOR_SIZE, type_creature_source)
 
 VA_COMPGEN(0x00434620, 0x23, VECTOR_SIZE, pathCell)
 
-// The element destructor const_artifact_effects' eh vector iterators
-// register (0x432460, 0x432490); nothing calls it. Every vector<pathCell>
-// destruction calls the folded copy at 0x46a650 (73 call sites).
+// Evidence: The vector iterators at 0x432460 and 0x432490 register this
+// destructor. The pathCell vectors call the copy at 0x46a650.
 VA_COMPGEN(0x00434650, 0x26, VECTOR_DTOR, type_artifact_effect)
 
 VA_COMPGEN(0x00434680, 0x4D, VECTOR_ERASE, type_creature_source)
 
 VA_COMPGEN(0x00434ba0, 0x43, VECTOR_UCOPY, type_creature_source)
 
-// The retained uninitialized fill of type_creature_source records.
 VA_COMPGEN(0x0054d580, 0x3A, VECTOR_UFILL, type_creature_source)
 
-// COMDAT pairing: vector<pathCell>::_Ucopy.
 VA_COMPGEN(0x00434bf0, 0x3D, VECTOR_UCOPY, pathCell)
 
-// COMDAT pairing: std::_Sort<type_creature_value, greater>.
 VA_COMPGEN(0x00434ce0, 0x199, STD_SORT, type_creature_value_greater)
 
-// COMDAT pairing: std::_Sort<type_creature_value>.
 VA_COMPGEN(0x00434e80, 0x191, STD_SORT, type_creature_value)
 
-// COMDAT pairing: std::_Sort<long>.
 VA_COMPGEN(0x00435070, 0xCF, STD_SORT, long)
 
-// COMDAT pairing: std::_Insertion_sort_1<type_creature_value, greater>.
 VA_COMPGEN(0x00435160, 0xD5, INSERTION_SORT_1, type_creature_value_greater)
 
-// COMDAT pairing: std::_Insertion_sort_1<type_creature_value>.
 VA_COMPGEN(0x00435310, 0xD5, INSERTION_SORT_1, type_creature_value)
 
-// COMDAT pairing: std::_Insertion_sort_1<long>.
 VA_COMPGEN(0x004353f0, 0x67, INSERTION_SORT_1, long)
 
-// COMDAT pairing: std::_Unguarded_partition<type_creature_value, greater>.
 VA_COMPGEN(0x00435290, 0x78, STD_UNGUARDED_PARTITION, type_creature_value_greater)
 
-// COMDAT pairing: std::_Median<type_creature_value, greater>.
 VA_COMPGEN(0x00435240, 0x4E, STD_MEDIAN, type_creature_value_greater)
 
-// COMDAT pairing: bitset<144>::_Xran.
 VA_COMPGEN(0x004346d0, 0xCB, BITSET_XRAN, Bitset144)
 
-// COMDAT pairing: bitset<9>::_Xran.
 VA_COMPGEN(0x00434ad0, 0xCB, BITSET_XRAN, Bitset9)
 
 VA_COMPGEN(0x00435020, 0x42, STD_UNGUARDED_INSERT, type_creature_value)
 
-// COMDAT pairing: std::_Unguarded_insert<long>.
 VA_COMPGEN(0x00435140, 0x1C, STD_UNGUARDED_INSERT, long)

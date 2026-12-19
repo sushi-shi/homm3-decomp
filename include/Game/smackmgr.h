@@ -19,12 +19,10 @@ typedef SmackTag Smack;
 SIZE(Smack, 944);
 
 namespace SmackManager {
-// The Smacker playback state parallel to BinkManagerStruct. DC's WinCE port
-// stubs Smacker and records no such type; the names are provisional. The
-// Mac port addresses one 44-byte object through a single TOC base (video
-// +0, video2 +4, x/y +8/+0xc, requested extent +0x10/+0x14, id +0x18,
-// loop +0x1c, paused +0x20, advance +0x24, buffer flags +0x28), and
-// Windows keeps the same eleven fields contiguous at 0x69fdf8..0x69fe23.
+// Playback state for the main Smacker clip and its optional loop.
+//
+// Evidence: Mac accesses the eleven contiguous fields as one 44-byte
+// object. Windows uses the same layout at 0x69fdf8. DC stubs Smacker.
 struct SmackManagerStruct {
     Smack* m_smack;               // +0x00 video track handle
     Smack* m_smack2;              // +0x04 second (looping) clip handle
@@ -40,7 +38,6 @@ struct SmackManagerStruct {
 };
 SIZE(SmackManagerStruct, 0x2c);
 extern SmackManagerStruct g_playingSmackState;
-// DC namespace globals; Windows VA mappings are documented at definitions.
 extern bool updateScreen;
 extern bool needsUpdate;
 extern unsigned char PlayingSmacker;
@@ -56,35 +53,28 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x598a40
 }
 
-// LoadAnimHeaders (0x598210) allocates (11*count + 22) * 4 bytes
-// and reads 44*count. GetSmackFilePtr (0x598790) walks 0x2c-byte
-// records, compares the name at +0 and seeks to the offset at +0x28.
-// Dreamcast's AnimHeader and VideoHeader are both AnimHeaderStruct*.
-// CodeView gives filename at +0 and offset at +0x28.
+// One archive directory entry. The offset is measured from the beginning
+// of the archive to the first byte of this clip.
 struct AnimHeaderStruct {
     char filename[40];
     int offset;
 };
 
-// Per-id video descriptor table (.data 0x6839c0, defined in smackmgr.cpp;
-// stride 20). Both codecs index this table by video ID.
-// OpenSmacker and OpenBink read the main clip stem at +0 and the
-// optional looping clip stem at +4. VideoOpen and VideoPlay check the
-// Bink permission at +8. Member names are inferred.
-// Pointer qualification is inferred from the DC-proven char* interface of
-// BinkManager::GetBinkFilePtr; retail passes both fields directly. This does
-// not establish the descriptor's original name or owning translation unit.
+// Both codecs look up file stems and playback options by video ID.
+//
+// Evidence: SmackOptions at 0x6839c0 has 20-byte rows. Field names are
+// inferred from OpenSmacker, OpenBink, VideoOpen and VideoPlay.
 struct SVideoDescriptor {
     char* m_mainStem;             // +0
-    // The second clip ("" = none): opened beside the first, it takes over
-    // and loops once the first ends (rtstart/rtloop, lbstart/lbloop...).
+    // An empty string means no loop. Otherwise both clips open together
+    // and the second one repeats after the first finishes.
     char* m_loopStem;             // +4
     bool m_useBink;               // +8
     // Both decoders can fade in the second clip on the transition.
     bool m_fadeInSecondClip;      // +9
     // Fade out on abort, at the clip switch and at the natural end.
     bool m_fadeOut;               // +0x0a
-    // Bink requests BINKNOSKIP and Smacker requests SMACKPRELOADALL.
+    // Bink checks this row for BINKNOSKIP. Smacker reads row zero.
     bool m_noFrameSkip;           // +0x0b
     // All 141 rows end in eight zero bytes. Neither decoder reads them.
     char m_unknown[8];            // +0x0c
@@ -98,14 +88,24 @@ extern SVideoDescriptor SmackOptions[];   // .data 0x6839c0
 extern char g_archiveDriveLetter;
 std::string get_video_file_name();
 
-// SmackOptions rows 28 and 29 name the two startup clips, 3DOLogo
-// and NWCLogo. Earlier IDs always use Bink. The NWC logo draws through
-// the primary-surface Blt instead of the merged dirty rectangle.
-// The Credits row clears m_useBink, so the SoD and Complete check in
-// VideoPlay and VideoOpen does not change the codec choice.
+// IDs below 3DOLogo always use Bink. NWCLogo uses a full-screen blit.
+// SoD 3.1 (replaced in Complete): Credits can use Bink when the player
+// enables it in SoD or Complete mode. Complete clears the Credits flag.
 enum EVideoId {
+    VIDEO_ID_WIN_BATTLE = 0x00,
+    VIDEO_ID_LOSE_CASTLE = 0x01,
+    VIDEO_ID_RETREAT = 0x02,
+    VIDEO_ID_SURRENDER = 0x03,
+    VIDEO_ID_DEFEND_CASTLE = 0x04,
+    VIDEO_ID_LOSE_BATTLE = 0x05,
+    VIDEO_ID_TAVERN = 0x06,
+
+    // First launch times the Testing clip to decide whether to use Bink.
+    VIDEO_ID_BINK_TEST = 0x1b,
     VIDEO_ID_3DO_LOGO = 0x1c,
     VIDEO_ID_NWC_LOGO = 0x1d,
+    VIDEO_ID_H3_INTRO = 0x1e,
+    VIDEO_ID_ENDGAME = 0x20,
     VIDEO_ID_CREDITS = 0x21,
     // LostGame opens LoseGame. ShowCongrats opens hsAnim and loops
     // hsloop while the player reads the high-score result.
@@ -139,14 +139,6 @@ void DeleteSoundHeaders();
 bool LoadAnimHeaders();   // 0x598210; kb.cpp startup consumer
 void DeleteAnimHeaders();      // 0x598440
 
-// The video-archive directory record. LoadAnimHeaders (0x598210) sizes its
-// allocation `new AnimHeaderStruct[count + 2]` as (11*count + 22) * 4 and
-// reads 44*count bytes into it, so the record is 44 bytes; kb.obj's
-// EarlySetup walks the third directory with exactly that stride and
-// _strcmpi's the member name at offset 0 against two .smk literals, which
-// is what fixes the name field's position and the whole extent. The
-// trailing dword is whatever LoadAnimHeaders' own reader puts there (the
-// record itself is defined once, above).
 SIZE(AnimHeaderStruct, 0x2c);
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
@@ -157,11 +149,7 @@ extern AnimHeaderStruct* g_armageddonSmackIndex;
 extern AnimHeaderStruct* g_installedSmackIndex;
 extern int g_armageddonSmackEntryCount;
 extern int g_installedSmackCount;
-// Spelt `void*` and not `HANDLE`: this header pulls in no windows.h of its
-// own and several of its sixteen consumers include it first. HANDLE is a
-// typedef of void* either side of winnt.h's STRICT switch, so the definitions
-// in src/Game/smackmgr.cpp and src/ResourceManager/resourcemanager.cpp keep their HANDLE
-// spelling and the types agree.
+// These Windows file handles are opaque to other modules.
 extern void* g_expansionVideoFile;
 extern void* g_installedVideoFile;
 extern void* AnimFile;

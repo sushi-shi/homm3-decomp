@@ -1,7 +1,7 @@
 // Campaign music cues. The loader measures the track names in CmpMusic.txt
 // and copies them into one buffer.
 //
-// The file name is inferred from the text resource and the link position
+// Evidence: The file name is inferred from the text resource and the link position
 // between campaignmovie and campaignwindow. Dreamcast has no corresponding
 // compiland.
 #include "va.h"
@@ -11,7 +11,8 @@
 
 #include "campaignmusic.h"
 
-#include "ownership.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
@@ -70,7 +71,7 @@ DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT]
 
 DATA(0x0066c218) const SCampaignMusicCue* g_campaignMusicTraits = g_campaignMusicCues;
 
-// The loader and buffer names follow InitializeCampaignMapTraitsTable.
+// Evidence: The loader and buffer names follow InitializeCampaignMapTraitsTable.
 // All three campaign table loaders use a function-local static TAutoArrayPtr<char>.
 VA(0x0045e250, 0x160)
 MAC_ADDRESS(0x21dd80, 0x1c4)

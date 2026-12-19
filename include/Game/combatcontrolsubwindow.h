@@ -14,72 +14,43 @@ class iconWidget;
 class textWidget;
 class army;
 
-// The family base. Retail's 0x46b610 constructor takes (parent, sprite
-// name), chains ??0TSubWindow, stores the 0x63d410 vptr and one dword at
-// +0x34. The two derived tables 0x63d420 and 0x63d430 follow 0x63d410 at a
-// 16-byte stride, so every table in the family holds FOUR slots - exactly
-// the Dreamcast record's virtual set: the destructor, set_rollover,
-// set_rollover_buttons and DisableAllButtons (see the CODEVIEW block).
-
-// The base's extent is NOT settled and no derived field is named here.
-// 0x4721d0 allocates TCombatPlacementSubWindow at 0x3c and
-// TCombatControlSubWindow at 0x40; the base constructor writes +0x34, the
-// control constructor writes +0x38 and +0x3c, and the placement
-// constructor writes neither - which leaves the +0x38 dword attributable
-// either to the base or to each derived class. The three destructors
-// below need none of it: every one is the base body, and the base body
-// touches only the inherited TSubWindow subobject.
+// The combat controls and the placement bar share seven commands. Only
+// the combat controls add the message log and its scroll buttons.
+//
+// The three Windows tables at 0x63d410, 0x63d420 and 0x63d430 each have
+// four slots. Dreamcast 0x5708 is a forward declaration.
 class type_combat_sub_window : public TSubWindow {
 public:
-    // Project-inferred boundary: the derived control bar creates this widget.
-    // DC 0x5708 is forward-only and does not record field access.
-    // +0x34, and the base owns it: the base constructor NULLS it and the
-    // family's set_rollover slot is what reads it. Only
-    // TCombatControlSubWindow fills it in - with a bitmapBackedTextWidget
-    // over 'cRollovr.pcx' - and the derived TYPE is what the constructor
-    // proves, because push_back has to build a widget* temporary for it.
+    // The base clears this pointer. The control bar installs cRollovr.pcx.
     bitmapBackedTextWidget* m_rolloverWidget;
 
-public:
     type_combat_sub_window(heroWindow* parent,
                            const char* background_sprite_name);
     virtual ~type_combat_sub_window();
-    // Slots 1 and 2 inherit the image-wide empty-body folds at 0x485d80
-    // (`ret 4`) and 0x5bc7e0 (`ret 8`).
+    // Both rollover methods do nothing on the placement bar.
     virtual void set_rollover(const char* newText);
-    virtual void set_rollover_buttons(long first, long second);
+    virtual void set_rollover_buttons(long start, long count);
     virtual void DisableAllButtons();
 };
 SIZE(type_combat_sub_window, 0x38);
 
-// Its constructor stores 0x63d420 and passes "cbar.pcx" (0x670030) to the
-// base; the sole construction site is 0x4721d0, reached from
-// combatManager::Open. The destructor body is empty in retail - all 120
-// bytes are the base destructor inlined whole.
 class TCombatControlSubWindow : public type_combat_sub_window {
 public:
-    // Owned control widgets; DC 0x570f supplies no field-list access evidence.
-    // The two 'ComSlide.def' arrows over the combat message log, +0x38 and
-    // +0x3c; the constructor is the only body that writes either, and it
-    // dims both at the end.
     type_func_button* m_logScrollUpButton;
     type_func_button* m_logScrollDownButton;
 
-public:
     TCombatControlSubWindow(heroWindow* parent);
     virtual ~TCombatControlSubWindow();
     virtual void set_rollover(const char* new_text);
-    virtual void set_rollover_buttons(long first, long second);
+    virtual void set_rollover_buttons(long start, long count);
     virtual void DisableAllButtons();
 };
 SIZE(TCombatControlSubWindow, 0x40);
 
-// The same shape one class over: 0x63d430, "coplacbr.pcx" (0x670054), the
-// same 0x4721d0 construction site, the same empty destructor.
 class TCombatPlacementSubWindow : public type_combat_sub_window {
 private:
-    // 0x4721d0 allocates this class at 0x3c against the base's 0x38, and
-    // no body in the image writes the difference.
+    // Evidence: TCombatWindow allocates 0x3c bytes. No known access identifies
+    // this last word. The control bar uses the same offset for its up arrow.
     char m_pad038[4];
 
 public:
@@ -89,13 +60,8 @@ public:
 };
 SIZE(TCombatPlacementSubWindow, 0x3c);
 
-// Retail's two construction sites allocate 0x5c bytes. The constructor and
-// Show/UnShow pair independently fix the TSubWindow base, the nine pointer
-// fields at +0x34..+0x54, and the shown byte at +0x58.
 class TCombatHeroSubWindow : public TSubWindow {
 public:
-    // Project-inferred complete popup state; callers use update/show/UnShow.
-    // DC 0x54c2 is only a forward declaration. Keep the retail data order.
     bitmapBorder* m_backgroundWidget;
     bitmapBorder* m_portrait;
     textWidget* m_attackText;
@@ -108,7 +74,6 @@ public:
 
     bool m_shown;
 
-public:
     TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent);
     virtual ~TCombatHeroSubWindow();
     void Update(const hero& info, const hero* otherHero,
@@ -122,48 +87,30 @@ public:
 };
 SIZE(TCombatHeroSubWindow, 0x5c);
 
-// Retail's two constructor arms close the entire 0x34..0x6f tail. The
-// full-stat arm creates the compact creature portrait and six statistic
-// rows; both arms create the three standing-spell icons and their text
-// overlay. DrawCreatureAndHeroSubwindows independently proves the shown
-// byte at +0x68 for each of TCombatWindow's four panels.
+// The full panel adds a portrait, a troop count and six statistic rows.
+// Either panel can show the last three active spells.
 class TCombatCreatureSubWindow : public TSubWindow {
 public:
-    // Project-inferred complete popup state, including its construction mode.
-    // DC 0x571f is forward-only; no field order or padding is changed here.
     bitmapBorder* m_backgroundWidget;  // +0x34
-    iconWidget* m_creatureIcon;         // +0x38, full-stat arm only
-    textWidget* m_attackText;           // +0x3c, full-stat arm only
-    textWidget* m_defenseText;          // +0x40, full-stat arm only
-    textWidget* m_damageText;           // +0x44, full-stat arm only
-    textWidget* m_healthText;            // +0x48, full-stat arm only
-    iconWidget* m_moraleIcon;            // +0x4c, full-stat arm only
-    iconWidget* m_luckIcon;              // +0x50, full-stat arm only
-    textWidget* m_countText;             // +0x54, full-stat arm only
+    iconWidget* m_creatureIcon;         // +0x38
+    textWidget* m_attackText;           // +0x3c
+    textWidget* m_defenseText;          // +0x40
+    textWidget* m_damageText;           // +0x44
+    textWidget* m_healthText;            // +0x48
+    iconWidget* m_moraleIcon;            // +0x4c
+    iconWidget* m_luckIcon;              // +0x50
+    textWidget* m_countText;             // +0x54
     iconWidget* m_spellIcons[3];         // +0x58
     textWidget* m_spellText;             // +0x64
 
     bool m_shown;
-
-    // Retail shown is a byte at +0x68; m_viewLevel is an int at +0x6c.
     int m_viewLevel;                     // +0x6c
 
-public:
     TCombatCreatureSubWindow(int x, int y, int w, int h,
                              heroWindow* parent, int view_level);
-
-    // Its 0x63d444 table holds exactly one slot: 0x63d440 (the sibling
-    // TCombatHeroSubWindow's table) sits four bytes earlier, so neither
-    // class adds a virtual beyond the destructor.
     virtual ~TCombatCreatureSubWindow();
-
-    // Dreamcast's public symbols preserve these two source boundaries and
-    // ProcessCombatMsg's retail call sites independently prove their
-    // pointer ABI.  They remain out of line just like the sibling hero
-    // panel methods.
     void Update(const army& info, const hero* owner);
     void Show();
-
     void UnShow();
     bool IsShown() const { return m_shown; }
 };

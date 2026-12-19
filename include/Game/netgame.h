@@ -1,16 +1,3 @@
-// netgame.h - the multiplayer-protocol selector.
-
-// `eNetGameType` is a Dreamcast LF_ENUM (NB11 enum records),
-// and the DC roster also names the global that carries it,
-// iMPNetProtocol (dc 0xcc2c). On retail that global
-// is .bss 0x6989f0, byte-identified in game.obj - game::GetLocalPlayer,
-// game::GetLocalPlayerGamePos and game::IsMultiplayer all branch on
-// `== 3`, and 3 is MP_HOTSEAT, which is exactly the mode where "the
-// local player" is whoever's turn it is rather than a fixed slot.
-
-// The DC attributes InitRemote(eNetGameType, const char*) to remote.obj;
-// the enum keeps its own domain header so the game.obj readers need not
-// include remote.h.
 #ifndef HOMM3_NETGAME_H
 #define HOMM3_NETGAME_H
 
@@ -23,7 +10,13 @@ enum eNetGameType {
     MP_MODEM = 5
 };
 
-// .bss 0x6989f0, defined in global.cpp.
+// Hot-seat play counts as multiplayer. The local slot follows the
+// current human player, falling back to the last human slot during
+// an AI turn. Other modes use the fixed local slot.
 extern eNetGameType iMPNetProtocol;
+
+struct _DPCOMPORTADDRESS;
+bool InitRemote(eNetGameType iMPType, const char* sUserName);
+bool InitConnection(char* IpAddressOrPhoneNbr, _DPCOMPORTADDRESS* comportInfo);
 
 #endif /* HOMM3_NETGAME_H */

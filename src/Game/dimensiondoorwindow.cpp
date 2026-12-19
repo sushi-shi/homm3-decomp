@@ -19,7 +19,7 @@ DC_ADDRESS(0x0827f8, 0x140)
 MAC_ADDRESS(0x0a2b94, 0x160)
 DC_LOC(53, 19)
 TDimensionDoorWindow::TDimensionDoorWindow()
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);
@@ -49,16 +49,9 @@ TDimensionDoorWindow::~TDimensionDoorWindow()
     }
 }
 
-// The two handlers are one shape as well - a base forward, an animation
-// catch-up, then a switch on msg->id with the same three arms. The
-// skuttle-boat one has no WIDGET_DESELECT arm, keeps its exit flag in an
-// int, tests the message's own mouse position, hovers on
-// `cell->type == BOAT && cell->is_trigger` instead of the dimension-door
-// passability mask, and arms cursor 42 instead of 41.
-
 VA(0x00491900, 0x1B9)
 DC_ADDRESS(0x0829a0, 0x1e2)
-MAC_ADDRESS(0x0a2da0, 0x26c)  // vtable slot 9 + source order
+MAC_ADDRESS(0x0a2da0, 0x26c)
 DC_LOC(100, 102)
 int TDimensionDoorWindow::WindowHandler(message& msg)
 {
@@ -146,12 +139,9 @@ int TDimensionDoorWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// The twin of the skuttle-boat window's exit path: the two classes share
-// it verbatim.
-
 VA(0x00491ac0, 0x2C)
 DC_ADDRESS(0x082b84, 0x16)
-MAC_ADDRESS(0x0a300c, 0x2c)  // vtable slot 14 + source order
+MAC_ADDRESS(0x0a300c, 0x2c)
 DC_LOC(208, 6)
 int TDimensionDoorWindow::ExitDialog(message& msg)
 {
@@ -166,7 +156,7 @@ DC_ADDRESS(0x082b9c, 0x114)
 MAC_ADDRESS(0x0a3038, 0x160)
 DC_LOC(235, 16)
 TSkuttleBoatWindow::TSkuttleBoatWindow()
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                 BACKDROP)
 {
     Widgets.reserve(NWIDGETS);
@@ -198,7 +188,7 @@ TSkuttleBoatWindow::~TSkuttleBoatWindow()
 
 VA(0x00491d00, 0x1A9)
 DC_ADDRESS(0x082d14, 0x1bc)
-MAC_ADDRESS(0x0a3244, 0x248)  // vtable slot 9 + source order
+MAC_ADDRESS(0x0a3244, 0x248)
 DC_LOC(280, 109)
 int TSkuttleBoatWindow::WindowHandler(message& msg)
 {
@@ -276,7 +266,7 @@ int TSkuttleBoatWindow::WindowHandler(message& msg)
 
 VA(0x00491eb0, 0x2c)
 DC_ADDRESS(0x082ed0, 0x1c)
-MAC_ADDRESS(0x0a348c, 0x2c)  // vtable slot 14 + source order
+MAC_ADDRESS(0x0a348c, 0x2c)
 DC_LOC(395, 6)
 int TSkuttleBoatWindow::ExitDialog(message& msg)
 {

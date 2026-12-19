@@ -7,12 +7,13 @@
 #include "border.h"
 #include "button.h"
 #include "csprite.h"
-#include "dplaycaps.h"
+
 #include "gametypewindow.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "netgame.h"
+#include "playercount.h"
 #include "prefs.h"
 #include "remote.h"
 #include "resourcemanager.h"
@@ -21,24 +22,17 @@
 #include "text.h"
 #include "terrain.h"
 #include "textresource.h"
-#include "winfile.h"
+#include "videogamestate.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
-// Name fits retail's .bss order; no native spelling.
+// The player name edit and the slider callback both use the active window.
 DATA(0x0069ca28) static TMultiPlayerWindow* g_multiplayerWindow;
 
-// The hot-seat manager is this object's: retail holds it directly behind
-// multiplayerwindow's walk-ordered .bss (an explicit zero,
-// docs/vc6/data-layout.md), and Dreamcast's multiplayerwindow.cpp defines it
-// in its .data. remote.cpp and the rest reach it through remote.h.
+// Evidence: Dreamcast also defines pHotSeatMan in multiplayerwindow.cpp.
 DATA(0x0069ca50) CHotSeatMan* pHotSeatMan = NULL;
 
-bool InitRemote(eNetGameType iMPType, const char* sUserName);
-bool InitConnection(char* IpAddressOrPhoneNbr, _DPCOMPORTADDRESS* comportInfo);
-
 // Dead in retail (never called; SoD 3.1 /Od 0x5be2c0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Complete): use the rollover for both help strings if only one is given.
 DC_ADDRESS(0x0ffaac, 0x12)
 OD_ADDRESS(0x5be2c0, 0x32)
 DC_LOC(94, 8)
@@ -51,11 +45,7 @@ void AddHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
         pHelpText->RightClick = RightClick;
 }
 
-// CMultiPlayerWindowEdit - the text-entry widget the session-host name field
-// uses. Derives textEntryWidget, forwarding all sixteen constructor arguments;
-// its only addition is the slot-15 key-handler override that gives it a
-// distinct vtable (retail 0x640054, stored by the TMultiPlayerWindow
-// constructor).
+// This field supplies the local player name for hosting and joining.
 class CMultiPlayerWindowEdit : public textEntryWidget {
 public:
 
@@ -73,15 +63,9 @@ public:
               textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
     }
-    // Slot 15. Defined in the class, as the dialog edits below are.
-    //
-    // Evidence: Dreamcast has the constructor on lines 141..142 and this
-    // body from line 145, one blank line and the declarator apart. SoD 3.1
-    // /Od emits it between the constructor (0x5bf660) and the deleting
-    // destructor (0x5bf760), where a class's in-class virtuals go (compare
-    // CMPEdit, 0x5c19e0..0x5c1b70); Complete has it behind the window's
-    // constructor, between GetRolloverWidget and the deleting destructors
-    // (0x50ed50, 0x50ed60, 0x50edb0).
+
+    // Let the window handle Enter. Other edits can change which buttons
+    // are available.
     VA(0x0050ed60, 0x43)
     DC_ADDRESS(0x101e98, 0x50)
     MAC_ADDRESS(0x21d044, 0x74)
@@ -100,6 +84,11 @@ public:
     }
 };
 
+// HostSession packs two names into one DirectPlay string.
+//
+//     session name | FA | host player name | 00       (bytes in hex)
+//
+// Without a separator the whole string names the session.
 DC_ADDRESS(0x101f34, 0xe0)
 DC_LOC(174, 35)
 inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
@@ -133,32 +122,12 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
     return true;
 }
 
-// --- Retail-located TMultiPlayerWindow / CMPInputDlg / CHotSeatDlg cores ---
-// Located by class vtable slots (0x6400a0 TMultiPlayerWindow, 0x6400f4
-// CMPInputDlg, 0x6401d8 CHotSeatDlg) read from the retail image, plus the
-// scalar-deleting-dtor->~dtor call edges. Retail lays these out in an order
-// that does NOT follow the Dreamcast emission order (the reference block above
-// keeps DC order), so they claim their retail RVAs in a dedicated ascending
-// block. The constructor uses gMultiSelectionHelp from row one (0x6a6578),
-// and rows 22/24 for the slider and cancel button. InitializeHelpText
-// fills the canonical 25-row table at 0x6a6570.
-
-// The sole retail read at 0x50fade promotes the DirectPlay session from the
-// mandatory migrate-host flag to migrate-host|keep-alive.
+// Hosts always allow migration. Keep-alive can be turned off separately.
 DATA(0x00681628) bool gbKeepAlive = true;
 
-// Dialog help comes from gMPHelp, populated by InitializeHelpText at
-// 0x6a7750: row 1 edit, 2 OK, 3 Back, 4 name, 5 password, 6 label,
-// and 7 search address. These are table entries, not separate globals.
-
-// CMPEdit owns the focus-ring links and navigation slots shared by the
-// multiplayer and hot-seat edits. Retail tables 0x640184/0x640130/0x640210
-// share SetFocus (0x510890), OnNextEdit (0x510850), and OnPrevEdit (0x510870).
-// The high-score edit uses the same three addresses. Defining the methods
-// in the class, in DC line order, lets LINK fold them with CHighScoreEdit.
-// DC CHotSeatEdit::OnKeyPress calls CMPEdit::OnKeyPress directly at line 861.
-// Different constructor expansion in CMPInputDlg and CHotSeatDlg does not
-// establish different base classes; keep the common base and its real calls.
+// Both dialogs link the edit fields into a ring. The two-field dialog
+// uses the same neighbor in either direction. Hot seat wraps from the
+// last name back to the first.
 class CMPEdit : public textEntryWidget {
 private:
     CMPEdit* m_nextEdit;   // +0x70
@@ -184,19 +153,17 @@ public:
         m_prevEdit = NULL;
     }
 
-    // DC 0x1020b8 stores the argument at this+0x70.
     DC_ADDRESS(0x1020b4, 0x6)
     DC_LOC(269, 2)
     void SetNextEdit(CMPEdit* pNextEdit) { m_nextEdit = pNextEdit; }
 
-    // DC 0x1020c0 stores the argument at this+0x74.
     DC_ADDRESS(0x1020bc, 0x6)
     DC_LOC(274, 2)
     void SetPrevEdit(CMPEdit* pPrevEdit) { m_prevEdit = pPrevEdit; }
 
-    // Mac 0x21cecc, slot 15 of the RTTI-named CMPEdit vtable, is this handler
-    // with Mac key codes: up arrow (0x7e) moves to the previous edit without a
-    // shift test; tab, return and down arrow (0x30, 0x24, 0x7d) move to the next.
+    // Up and Shift+Tab move to the previous field. Down, Tab and
+    // Enter advance to the next one. An inactive neighbor leaves the
+    // focus where it is.
     VA(0x005107d0, 0x73)
     DC_ADDRESS(0x1020c4, 0x98)
     MAC_ADDRESS(0x21cecc, 0x88)
@@ -213,13 +180,13 @@ public:
             shift = true;
 
         if ((shift && msg.codeX == KEYCODE_TAB)
-            || msg.codeX == KEYCODE_KP_8) {
+            || msg.codeX == KEYCODE_UP) {
             OnPrevEdit();
             return 1;
         }
 
         if (msg.codeX == KEYCODE_TAB || msg.codeX == KEYCODE_ENTER
-            || msg.codeX == KEYCODE_KP_2) {
+            || msg.codeX == KEYCODE_DOWN) {
             OnNextEdit();
             return 1;
         }
@@ -265,7 +232,7 @@ public:
 class CMPInputEdit : public CMPEdit {
 public:
 
-    VA(0x00511cd0, 0x62)  // exact body + selected-COMDAT ownership
+    VA(0x00511cd0, 0x62)
     DC_ADDRESS(0x102210, 0x98)
     OD_ADDRESS(0x5c1950, 0x69)
     DC_LOC(383, 2)
@@ -281,16 +248,14 @@ public:
               textWidgetId, textWidgetStyle, iReadType, textInsetX, textInsetY)
     {
     }
-    virtual int OnKeyPress(message& msg);         // slot 15, retail 0x50de50
+    virtual int OnKeyPress(message& msg);
 };
 
-// This dialog-specific edit stays with the private CMPEdit hierarchy.
-// Its retained CodeView procedures are OnKillFocus and OnKeyPress below;
-// constructor source-line evidence is unavailable. DC CHotSeatDlg instead
-// constructs textWidget labels at dc 0x1029d8/0x102a10 (line 648). Complete
-// constructs 0x78-byte edit controls at 0x511fbb, installs vtable 0x640210
-// at 0x51201f and initializes their focus links at +0x70/+0x74. The added
-// constructor forwards the canonical CMPEdit interface in this local class.
+// Edit each hot-seat player's name directly in its row.
+//
+// Evidence: Complete creates CHotSeatEdit with both CMPEdit links and
+// the 0x640210 vtable. Dreamcast constructs textWidget here and opens
+// an on-screen keyboard to change the name.
 class CHotSeatEdit : public CMPEdit {
 public:
     CHotSeatEdit(int textWidgetX, int textWidgetY,
@@ -309,24 +274,13 @@ public:
     virtual int OnKeyPress(message& msg);
 };
 
-// CMPInputDlg - a CHeroWindowEx text-entry dialog (host name / password).
-// DC field list 0x4493 (base CHeroWindowEx @0, DC size 0x60) lays out
-// field1@0x4c, field2@0x50 (CMPInputEdit*), header1@0x54, header2@0x58,
-// rollover@0x5c (textWidget*). Retail's CHeroWindowEx is four bytes wider,
-// so every member shifts +4: the getter at 0x510970 reads rollover@0x60 and
-// OnWidgetDeselect reads field1@0x50 (status@0x16 & WIDGET_ACTIVE, Text@0x30).
-// The vtable 0x6400f4 is FIFTEEN slots, not fourteen: it runs 0x2400f4 to
-// 0x24012f and CMPInputEdit's own table starts at 0x240130, so slot 14 is
-// real and holds 0x510980 - UpdateOK. That is the one place this dialog
-// diverges from CHotSeatDlg's roster (whose table stops at slot 13), and
-// CMPInputEdit::OnKeyPress 0x50de50 calls it through `[edx+0x38]` rather
-// than inlining it, which is the other half of the same proof.
-// DisableOK/OnOK stay non-virtual. field1/field2 are DC CMPInputEdit* but
-// reached only as textWidget here.
+// Host and Search prompt for a name or address and an optional password.
+// Join fills the first field with the session name and disables it.
+//
+// Evidence: CMPInputEdit calls UpdateOK through slot 14. This extra
+// virtual belongs to CMPInputDlg alone.
 class CMPInputDlg : public CHeroWindowEx {
 public:
-    // CodeView CMPInputDlg field list 0x4493 owns this nested enum:
-    // type 0x4483 / enumerators 0x4482 preserve these widget IDs and values.
     enum {
         FIRST_WIDGET = 500,
         BACKGROUND_ID = 500,
@@ -346,51 +300,48 @@ public:
     textWidget* header2;   // +0x5c
     textWidget* rollover;  // +0x60
 
-    // Dreamcast places this class's methods in one run from line 418
-    // through 523. The constructor expands in OnSearch and remains a
-    // call in OnHost and OnJoin. The deleting destructor follows UpdateOK.
     VA(0x00510060, 0x6F7)
     DC_ADDRESS(0x1022f4, 0x424)
     OD_ADDRESS(0x5c1280, 0x526)
     DC_LOC(418, 45)
     CMPInputDlg(int maxChars1, int maxChars2)
-        : CHeroWindowEx(284, 194, 232, 212,
+        : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
+                        (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
         // Dead in retail (never read; SoD 3.1 /Od 0x5c1280, unconfirmed in
-        // Complete): a first local zeroed here that nothing reads (name not
-        // recovered).
+        // Complete): a zeroed local.
         int unused = 0;
 
         Widgets.reserve(6);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
-                                           "MuDialog.pcx", 0x800));
+                                           "MuDialog.pcx", widget::BITMAP_BORDER));
 
         field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
-                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
+                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD1_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
-                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
+                                  font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, FIELD2_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         field1->SetNextEdit(field2);
         field2->SetNextEdit(field1);
         field1->SetPrevEdit(field2);
         field2->SetPrevEdit(field1);
 
         header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED, 0, 8);
+                                 -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED, 0, 8);
+                                 -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
 
         Widgets.push_back(field1);
         Widgets.push_back(field2);
         Widgets.push_back(header1);
         Widgets.push_back(header2);
         Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, KEYCODE_ENTER, 2));
+                                     false, KEYCODE_ENTER, widget::BUTTON));
         Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, KEYCODE_ESCAPE, 2));
+                                     false, KEYCODE_ESCAPE, widget::BUTTON));
 
         rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
-                                  ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
+                                  ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
         Widgets.push_back(rollover);
 
         AddWidgetsToMessageStream();
@@ -436,8 +387,7 @@ public:
         return 0;
     }
 
-    // DC keeps this source helper out of line and OnWidgetDeselect calls it;
-    // Complete inlines it (the active-field/empty-text guard).
+    // The second field is optional. Only an editable first field needs text.
     DC_ADDRESS(0x1027b4, 0x38)
     DC_LOC(493, 10)
     bool OnOK()
@@ -483,8 +433,6 @@ public:
 };
 SIZE(CMPInputDlg, 0x64);
 
-// The same focus/navigation/base-key helper as CHotSeatEdit, before
-// updating the dialog.
 VA(0x0050de50, 0x8F)
 DC_ADDRESS(0x0ffac0, 0x2c)
 MAC_ADDRESS(0x219a1c, 0xc4)
@@ -498,17 +446,8 @@ int CMPInputEdit::OnKeyPress(message& msg)
     return handled;
 }
 
-// DC groups the dialog methods in this source, from the constructor
-// through the rollover getter and the keyboard override. SoD 3.1 emits
-// them after OnHotSeat (0x5c3120), leaving the deleting wrapper last,
-// as in Complete (0x512540).
-//
-// DC derives CHotSeatDlg from CHeroWindowEx and places its `edit` run at
-// +0x4c, followed by m_rollover at +0x6c. Retail's independently proven
-// CHeroWindowEx is four bytes wider, and the retail getter at 0x512530 reads
-// m_rollover at +0x70, proving the corresponding repack. DC identifies the
-// edit run as textWidget*[8]; retail OnOK corroborates its +0x50 start, four-
-// byte stride, and textWidget::Text access.
+// Hot seat accepts any two or more names. Empty slots are skipped
+// when OnOK builds the player list.
 class CHotSeatDlg : public CHeroWindowEx {
 public:
     enum {
@@ -536,37 +475,33 @@ public:
         BACK_ID = 520,
         LAST_WIDGET = 520
     };
-    CHotSeatEdit* edit[8];  // +0x50
+    CHotSeatEdit* edit[kNumPlayers];  // +0x50
     textWidget* m_rollover;  // +0x70
     THelpText gHotSeatHelp[20];
 
-    // DC CHotSeatDlg::WindowHandler (786) invokes VRKeyboard for player-name
-    // edits; Complete inherits CHeroWindowEx::WindowHandler and CHotSeatEdit
-    // handles native keys.
-
-    // Mac inlines this constructor inside OnHotSeat.
     VA(0x00511e20, 0x5A1)
     DC_ADDRESS(0x1028c4, 0x364)
     DC_LOC(629, 69)
     CHotSeatDlg()
-        : CHeroWindowEx(218, 96, 363, 407,
+        : CHeroWindowEx((SCREEN_WIDTH - 363) / 2,
+                        (SCREEN_HEIGHT - 407) / 2, 363, 407,
                         SAVEBACK | DROP_SHADOW)
     {
         int i = 0;
         Widgets.reserve(19);
         Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
-                                           "muhotsea.pcx", 0x800));
-        // DC multiplayerwindow.cpp:637 looks up this text through its indexer.
+                                           "muhotsea.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(0, 30, width, 150,
                                          (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
                                          font::WHITE, HEADER_ID,
-                                         font::CENTER_JUSTIFIED, 0, 8));
+                                         font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
         int sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
-            edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
+            edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18,
+                                       CHotSeatMan::PLAYER_NAME_SIZE, "",
                                        "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED, NULL, 0,
-                                       EDIT_0 + i, 0x100, 0, 7, 5);
+                                       EDIT_0 + i, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
             edit[i]->set_help_text(gMPHelp[1].Rollover, gMPHelp[1].RightClick, false);
             Widgets.push_back(edit[i]);
             sy += 30;
@@ -576,17 +511,17 @@ public:
             edit[i]->SetNextEdit(edit[i + 1]);
         for (i = 1; i < kNumPlayers; i++)
             edit[i]->SetPrevEdit(edit[i - 1]);
-        edit[0]->SetPrevEdit(edit[7]);
-        edit[7]->SetNextEdit(edit[0]);
+        edit[0]->SetPrevEdit(edit[kNumPlayers - 1]);
+        edit[kNumPlayers - 1]->SetNextEdit(edit[0]);
 
         Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, KEYCODE_ENTER, 2));
+                                     false, KEYCODE_ENTER, widget::BUTTON));
         Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, KEYCODE_ESCAPE, 2));
+                                     false, KEYCODE_ESCAPE, widget::BUTTON));
 
         m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
-                                    font::CENTER_JUSTIFIED, 32, 8);
+                                    font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
         Widgets.push_back(m_rollover);
 
         AddWidgetsToMessageStream();
@@ -635,10 +570,7 @@ public:
         return 0;
     }
 
-    // These helpers expand in the two CHotSeatEdit overrides. They are
-    // non-virtual. The 14 slots at 0x6401d8 end at CHotSeatEdit's table.
-    // DC proves that UpdateOK only updates widget 519; OnKillFocus performs the
-    // full-window redraw.
+    // The edit redraws the dialog after UpdateOK changes the button state.
     DC_ADDRESS(0x102cc8, 0x30)
     DC_LOC(729, 6)
     void OnKillFocus(int id)
@@ -700,9 +632,6 @@ SIZE(CHotSeatDlg, 0x114);
 
 static void SliderGames(int state, heroWindow* parent_window);
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x21d124, 0x6c, IMPLICIT_DTOR, CMPInputEdit)
 
 VA(0x0050dee0, 0x7F)
@@ -716,13 +645,8 @@ void CHotSeatEdit::OnKillFocus()
     static_cast<CHotSeatDlg*>(parentWindow)->OnKillFocus(id);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x21d0b8, 0x6c, IMPLICIT_DTOR, CHotSeatEdit)
 
-// CHotSeatEdit and CMPInputEdit share CMPEdit's ring layout and inherited
-// navigation slots. Preserve the qualified base call instead of casting between unrelated class copies.
 VA(0x0050df60, 0xEE)
 DC_ADDRESS(0x0ffb0c, 0x32)
 MAC_ADDRESS(0x219d28, 0x12c)
@@ -738,8 +662,9 @@ int CHotSeatEdit::OnKeyPress(message& msg)
     return handled;
 }
 
-// DC builds the same RMT path but elides deletion; Complete calls DeleteFileA.
-// DC spells the comparison strnicmp, as does Windows.
+// Only names beginning with RMT qualify as temporary saves.
+//
+// Evidence: Dreamcast builds the same path but omits the deletion.
 DC_ADDRESS(0x0ffb40, 0x30)
 MAC_ADDRESS(0x219e54, 0x94)
 DC_LOC(872, 9)
@@ -752,19 +677,27 @@ void DeleteTempSaveGame(const char* filename)
     }
 }
 
-// DC's derived member types make each push_back convert through a widget*
-// temporary, and DC 938..940 guards the host button's push like the
-// hot-seat one. Complete registers the player edit before the two headers
-// (the older DC run is header-first).
-// DC multiplayerwindow.cpp:926/927 looks up the session and user headers
-// through the text indexer.
+// The right column changes with the transport. Y is in pixels from
+// the top of the window. No-CD mode omits Host and Hot Seat.
+//
+//      Y    main menu       IPX / TCP       modem / direct
+//     78    Hot Seat        Host            Host
+//    135    IPX             Join            Join
+//    192    TCP             Search (TCP)
+//    249    Modem
+//    306    Direct
+//    363    Online
+//    424    Back            Back            Back
+//
+// Evidence: Windows registers the player edit before both headers.
+// Dreamcast adds the headers first.
 VA(0x0050e050, 0xCFC)
 DC_ADDRESS(0x0ffb70, 0x898)
-MAC_ADDRESS(0x219ee8, 0xc3c)  // anchor-vtable 0x6400a0 + CHeroWindowEx base + DeleteFileA + 800x600 dims
+MAC_ADDRESS(0x219ee8, 0xc3c)
 OD_ADDRESS(0x5be6a0, 0xc6c)
 DC_LOC(889, 112)
 TMultiPlayerWindow::TMultiPlayerWindow()
-    : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     x = 173;
     y = 55;
@@ -776,38 +709,39 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", 0x800));
+    Widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", widget::BITMAP_BORDER));
 
     hotSeat = NULL;
     if (!gbNoCDRom)
-        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, 2);
+        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, widget::BUTTON);
 
-    ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, 2);
-    tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def", 0, 1, false, 0, 2);
-    modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def", 0, 1, false, 0, 2);
-    direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def", 0, 1, false, 0, 2);
-    online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, 2);
+    ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, widget::BUTTON);
+    tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def", 0, 1, false, 0, widget::BUTTON);
+    modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def", 0, 1, false, 0, widget::BUTTON);
+    direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def", 0, 1, false, 0, widget::BUTTON);
+    online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, widget::BUTTON);
 
     host = NULL;
     if (!gbNoCDRom)
-        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, 2);
+        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, widget::BUTTON);
 
-    join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, 2);
-    search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, 2);
+    join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, widget::BUTTON);
+    search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, widget::BUTTON);
     cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false,
-                        KEYCODE_ESCAPE, 2);
+                        KEYCODE_ESCAPE, widget::BUTTON);
 
     sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID,
-                                    font::CENTER_JUSTIFIED, 0, 8);
+                                    font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID,
-                                    font::CENTER_JUSTIFIED, 0, 8);
-    playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
+                                    font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+    playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,
+                                            sizeof(gConfig.cNetName),
                                             gConfig.cNetName, "smalfont.fnt",
-                                            font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
+                                            font::WHITE, font::LEFT_JUSTIFIED, NULL, 0, PLAYER_NAME_ID, widget::TEXT_ENTRY_WIDGET, 0,
                                             7, 5);
 
     if (hotSeat)
@@ -828,20 +762,19 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     RolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
-                                    font::CENTER_JUSTIFIED, 32, 8);
+                                    font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, SliderGames,
                               slider::BLUE, 0, false);
     Widgets.push_back(gameSlider);
 
-    // DC line 956 retains 112 + i * 25.
     for (int i = 0; i < 12; i++)
         Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
-            GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, 8));
+            GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
-    splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
+    splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(splash);
 
     AddWidgetsToMessageStream();
@@ -868,9 +801,6 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     GoMainMenu();
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x21cfe4, 0x60, IMPLICIT_DTOR, CMultiPlayerWindowEdit)
 
 VA_COMPGEN(0x0050ede0, 0x21, SCALAR_DELETING_DTOR, CHeroSessions)
@@ -879,17 +809,6 @@ VA_COMPGEN(0x00558350, 0x54, IMPLICIT_DTOR, CHeroSessions)
 
 VA_COMPGEN(0x0050edb0, 0x21, SCALAR_DELETING_DTOR, TMultiPlayerWindow)
 
-// CHeroSessions declares no constructor; the compiler's own initializes the
-// CAutoArray base for the window constructor's `new CHeroSessions`.
-//
-// Evidence: Dreamcast attributes CHeroSessions::CHeroSessions (dc 0x102fcc)
-// to multiplayerwindow.cpp:1000, the closing line of the window's
-// constructor (889..1000), as it does every implicit member. SoD 3.1 /Od
-// emits it (0x5bf830) behind the window's deleting destructor, ahead of
-// SliderGames.
-
-// The slider's callback. Both builds use the global window, store its
-// index, redraw, then call update; the parent is unused.
 VA(0x0050ee10, 0x2a)
 DC_ADDRESS(0x100408, 0x28)
 MAC_ADDRESS(0x21ab24, 0x54)
@@ -971,9 +890,20 @@ void TMultiPlayerWindow::GoMainMenu()
     pSessions->Destroy();
 }
 
+// The row widgets receive clicks. Draw the contents at these
+// X offsets from the window. Each row begins 25 pixels below the last.
+//
+//    18    43                173              304     337
+//    +-----+-----------------+----------------+-------+----+
+//    |icon | session name    | host name      | count | ^  |  y = 112
+//    +-----+-----------------+----------------+-------+    |
+//    |     |                 |                |       |    |  y = 137
+//    .     .                 .                .       .    .
+//    |     |                 |                |       | v  |  y = 387
+//    +-----+-----------------+----------------+-------+----+
 VA(0x0050f0f0, 0x3E6)
 DC_ADDRESS(0x1005fc, 0x3a6)
-MAC_ADDRESS(0x21ace4, 0x184)  // anchor-callee: sole big drawing method (font::DrawBoundedString x3, CSprite::Draw, session-name strncpy/sprintf), size 0.99x DC
+MAC_ADDRESS(0x21ace4, 0x184)
 DC_LOC(1083, 107)
 void TMultiPlayerWindow::Update()
 {
@@ -1072,10 +1002,8 @@ void TMultiPlayerWindow::Update()
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
-// DC 1197..1297 fixes every arm's shape: CANCEL tests inSessionList
-// positively, HOST nests its cancel test and host/join-screen test under the
-// failed OnHost with the success flag in the else arm, and every arm leaves
-// through break to the single return.
+// Back returns to transport selection from a session screen. At the
+// main menu it exits multiplayer.
 VA(0x0050f4e0, 0x458)
 DC_ADDRESS(0x1009a4, 0x276)
 MAC_ADDRESS(0x21ae68, 0x2e0)  // anchor-vtable 0x6400a0 slot 12 (OnWidgetDeselect)
@@ -1083,9 +1011,9 @@ DC_LOC(1192, 141)
 int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     int game = 0;
-    // Dead in retail (never read; SoD 3.1 /Od 0x5c0553, unconfirmed in
-    // Complete): a cleared flag beside the game index. Name inferred.
-    bool handled = false;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c0553, unconfirmed in Complete):
+    // A flag is cleared beside the game index.
+    bool unused = false;
     switch (id) {
     case BACK_ID:
         if (inSessionList) {
@@ -1213,11 +1141,9 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
     return 1;
 }
 
-// VC6 expands CheckSessions and RefreshSessions here even though their
-// definitions follow WindowHandler in Dreamcast and SoD 3.1.
 VA(0x0050f940, 0xC5)
 DC_ADDRESS(0x100c1c, 0x28)
-MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); ret 4 = (this,message*)->int.
+MAC_ADDRESS(0x21b148, 0x44)
 OD_ADDRESS(0x5c0950, 0x2e)
 DC_LOC(1336, 5)
 int TMultiPlayerWindow::WindowHandler(message& msg)
@@ -1228,7 +1154,6 @@ int TMultiPlayerWindow::WindowHandler(message& msg)
     return CHeroWindowEx::WindowHandler(msg);
 }
 
-// Expanded in OnTCP and the timed window handler.
 DC_ADDRESS(0x100c44, 0x5a)
 DC_LOC(1344, 13)
 void TMultiPlayerWindow::RefreshSessions()
@@ -1238,6 +1163,9 @@ void TMultiPlayerWindow::RefreshSessions()
         pSessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
+    // Retail bug: 13 sessions need two starting positions to show
+    // rows 1 to 12 and then rows 2 to 13. This supplies just one.
+    // The slider clamps its state on refresh without updating currentIndex.
     sessTimer = GameTime::Get();
     gameSlider->UpdateResolution(
         pSessions->GetCount() - 12);
@@ -1267,8 +1195,6 @@ bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* passwo
     return true;
 }
 
-// Mac calls InitRemote, then its Mac transport setup; Windows hosts through
-// DirectPlay in this method.
 VA(0x0050fab0, 0x106)
 DC_ADDRESS(0x100d0c, 0x10a)
 MAC_ADDRESS(0x21b18c, 0x7c)
@@ -1287,7 +1213,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     if (iMPNetProtocol != MP_TCP)
         flags |= DPSESSION_DIRECTPLAYPROTOCOL;
 
-    if (!pDPlay->HostSession(sFullName, flags, 8,
+    if (!pDPlay->HostSession(sFullName, flags, kNumPlayers,
                              const_cast<char*>(password)))
         return false;
 
@@ -1326,7 +1252,7 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     return true;
 }
 
-// The second timer read follows the complete refresh operation.
+// Restart the timeout after the browser finishes drawing the results.
 DC_ADDRESS(0x100e94, 0x3a)
 DC_LOC(1449, 10)
 void TMultiPlayerWindow::CheckSessions()
@@ -1339,8 +1265,6 @@ void TMultiPlayerWindow::CheckSessions()
     }
 }
 
-// Complete inlines this body into OnHost; the nested member InitRemote call
-// stays out of line.
 DC_ADDRESS(0x100ed0, 0xc2)
 DC_LOC(1461, 31)
 bool TMultiPlayerWindow::OnModemHost()
@@ -1372,8 +1296,8 @@ DC_LOC(1495, 42)
 bool TMultiPlayerWindow::OnDirectHost()
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x5c0ee0, unconfirmed in
-    // Complete): four of a DPCOMPORTADDRESS's five fields filled (never the
-    // parity) while InitRemote is passed NULL.
+    // Complete): the host sets four serial port fields, leaving parity
+    // untouched. InitRemote receives NULL for the port settings.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_19200;
@@ -1442,9 +1366,6 @@ bool TMultiPlayerWindow::OnHost()
     return true;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x21b77c, 0x60, IMPLICIT_DTOR, CMPEdit)
 
 VA_COMPGEN(0x005109e0, 0x21, SCALAR_DELETING_DTOR, CMPInputDlg)
@@ -1506,9 +1427,9 @@ DC_LOC(1665, 73)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x5c2180, unconfirmed in
-    // Complete): the unused port settings, as in OnDirectHost but at 57600
-    // baud, and enumFailed cleared ahead of the retry loop that always assigns
-    // it.
+    // Complete): the guest sets the port speed to 57600 baud, but
+    // InitRemote still receives NULL. The first call to EnumSessions
+    // overwrites the initial value of enumFailed.
     DPCOMPORTADDRESS comportInfo;
     comportInfo.dwComPort = 1;
     comportInfo.dwBaudRate = CBR_57600;
@@ -1621,6 +1542,8 @@ bool TMultiPlayerWindow::OnJoin()
     return false;
 }
 
+// Retail bug: WSAStartup has no matching WSACleanup here. Failures in
+// bind, ioctlsocket or gethostname also leave the socket open.
 VA(0x005112e0, 0x101)
 DC_ADDRESS(0x101780, 0x4)
 MAC_ADDRESS(0x21c3e8, 0xc0)
@@ -1659,8 +1582,7 @@ bool GetIPAddress(char* sIPAddress)
     if (result == SOCKET_ERROR)
         return false;
 
-    // Retail bug: the failure returns above leave the socket open and
-    // WinSock started, and gethostbyname's result is used unchecked.
+    // Retail bug: a failed name lookup leaves host null here.
     hostent* host = gethostbyname(hostName);
     internetAddress = *reinterpret_cast<in_addr*>(host->h_addr_list[0]);
     strcpy(sIPAddress, inet_ntoa(internetAddress));
@@ -1690,11 +1612,13 @@ bool TMultiPlayerWindow::OnTCP()
     search->enable(true);
     join->enable(false);
 
+    // Retail bug: Back hides this widget. Returning to TCP finds the
+    // hidden widget and skips both displaying and refreshing the address.
     if (GetIPAddress(sIPAddress)) {
         if (!GetWidget(IP_ADDRESS)) {
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
-                IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
+                IP_ADDRESS, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
             char sOut[256];
             Widgets.push_back(ipWidget);
             AddWidget(ipWidget, -1);
@@ -1707,14 +1631,6 @@ bool TMultiPlayerWindow::OnTCP()
     return true;
 }
 
-// Complete expands this helper, OnModem and OnDirect in OnWidgetDeselect's
-// arms; the IPX arm's session setup there is the member InitRemote this
-// helper calls.
-//
-// Evidence: Dreamcast keeps all three out of line at lines 1924, 2025 and
-// 2043, and SoD 3.1 /Od emits them as ordinary functions in that order
-// (0x5c2c00 behind OnTCP, 0x5c3c80 and 0x5c3d20 behind OnHotSeat and its
-// dialog).
 DC_ADDRESS(0x1018ec, 0x7e)
 DC_LOC(1924, 16)
 bool TMultiPlayerWindow::OnIPX()
@@ -1734,18 +1650,9 @@ bool TMultiPlayerWindow::OnIPX()
     return true;
 }
 
-// DC lines 1947/1948 look up the two headers through the text indexer.
-// Complete expands CMPInputDlg's constructor at this site, asks for a TCP
-// address, tears down the browser's current DirectPlay connection, and runs
-// one bounded session enumeration. The four failure dialogs are pinned by
-// their folded general-text indices (459, 463, 456, then GetErrorDesc), and
-// the Dreamcast xref graph independently records exactly four NormalDialog
-// calls plus JoinSession, InitRemote, CAutoArray::Destroy and CHourGlass.
-// Retail expands the first two ~CMPInputDlg sites and retains the three
-// late destructor calls. A byte-identity-gated C2 trace reproduces those
-// decisions (caller cb 574, budget 1148). The missing late call sites in a
-// mismatching build come from merged cleanup paths, not over-inlining.
-VA(0x00511660, 0x666)  // caller slot + complete TCP search flow
+// Search connects to a specific TCP address and waits up to five seconds
+// for sessions. A failed search or join resets the connection for browsing.
+VA(0x00511660, 0x666)
 DC_ADDRESS(0x10196c, 0x294)
 OD_ADDRESS(0x5c2ce0, 0x32d)
 DC_LOC(1944, 58)
@@ -1785,9 +1692,8 @@ bool TMultiPlayerWindow::OnSearch()
         return false;
     }
 
-    // The session is a named local, as in the sibling join flows: the SoD
-    // 3.1 /Od body (0x5c2ce0) stores Get's result before it stages
-    // JoinSession's arguments.
+    // Retail bug: Search prompts for a password, then tries the first
+    // session without passing the password to DirectPlay.
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
         long lastError = pDPlay->GetLastError();
@@ -1820,11 +1726,10 @@ bool TMultiPlayerWindow::OnHotSeat()
     return true;
 }
 
-// Mac uses the same host and join controls for AppleTalk. Its
-// OnWidgetDeselect jump table (section 1, 0x5b138) sends button 103
-// to the call at 0x21af3c. The callee at 0x21c67c sets protocol 1.
-// Buttons 105 and 106, modem and serial here, both take the default
-// path at 0x21b128 there. The Mac sprites are muBapl.def and muBtcp.def.
+// Modem and direct connections offer the same Host and Join actions.
+//
+// Evidence: Mac offers AppleTalk in place of IPX and omits modem and
+// serial. Its AppleTalk screen uses this pair of controls.
 DC_ADDRESS(0x101c4c, 0x56)
 DC_LOC(2025, 15)
 bool TMultiPlayerWindow::OnModem()
@@ -1856,8 +1761,7 @@ bool TMultiPlayerWindow::OnDirect()
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5c3dc0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// The ordinary platform query uses the PC ANSI OSVERSIONINFO representation.
+// Complete): checks for Windows NT.
 DC_ADDRESS(0x101cfc, 0x5c)
 OD_ADDRESS(0x5c3dc0, 0x4b)
 DC_LOC(2061, 15)
@@ -1873,23 +1777,16 @@ bool TMultiPlayerWindow::IsNT()
 
 VA_COMPGEN(0x00512540, 0x21, SCALAR_DELETING_DTOR, CHotSeatDlg)
 
-// E:\gamedcs\array.h:51. DC emits this CDPlaySession specialization from
-// dxplay.obj, while Complete's selected COMDAT physically occupies the
-// multiplayerwindow.obj band and is called by OnSearch. The active template
-// definition is in array.h.
 template
-VA(0x00512570, 0x53)  // exact selected COMDAT
+VA(0x00512570, 0x53)
 void CAutoArray<CDPlaySession>::Destroy(bool deleteData);
 
-// E:\gamedcs\array.h:113,127. These selected CAutoArray<CDPlaySession>
-// COMDATs physically occupy multiplayerwindow.obj and DC records the same
-// specialization in this module. Their definitions are in array.h.
 template
-VA(0x005125d0, 0x3A)  // exact selected COMDAT
+VA(0x005125d0, 0x3A)
 bool CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr);
 
 template
-VA(0x00512610, 0x5B)  // exact selected COMDAT
+VA(0x00512610, 0x5B)
 bool CAutoArray<CDPlaySession>::Insert(
     unsigned long nextElementNbr, CDPlaySession* element);
 

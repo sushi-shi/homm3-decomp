@@ -18,36 +18,24 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The combat sub-window family's help-text table. Eleven rows, each
-// referenced from exactly one of this compiland's three constructors: the
-// base takes rows 0..3 and 6..8, TCombatControlSubWindow rows 4 and 5,
-// TCombatPlacementSubWindow rows 9 and 10. The eleven-row extent is a floor
-// rather than a measured end.
-
-// It is an 800x44 strip at (0, 556) with a ten-slot reserve, a
-// bitmapBorder over the caller's sprite and SEVEN buttons -
-// 'icm001.def'..'icm007.def', all 48x36 on row 5, ids 0x7d1..0x7d4 then
-// 0x7d8..0x7da. The four-id gap is real: 0x7d5/0x7d6/0x7d7 belong to
-// TCombatControlSubWindow's rollover strip and its two log arrows, which is
-// why these are seven literal ids and not one incrementing local.
-
-// rolloverWidget is nulled here, in the body (after the vptr store), which
-// makes the member the base's rather than TCombatControlSubWindow's.
-
-// The tail dims 0x7d4 through the PARENT window rather than through this
-// sub-window, and only when both sides are human.
+// Rows 0..3 and 6..8 of gCombatWindowHelp serve both control bars.
+// The combat log uses rows 4 and 5, and the placement buttons use 9 and 10.
+// Two human players disable Auto Combat through the parent window.
 VA(0x0046b610, 0x570)
 DC_ADDRESS(0x064a84, 0x468)
 MAC_ADDRESS(0x07765c, 0x894)
 DC_LOC(44, 73)
 type_combat_sub_window::type_combat_sub_window(
     heroWindow* parent, const char* background_sprite_name)
-    : TSubWindow(0, 556, 800, 44, parent)
+    : TSubWindow(0, COMBAT_AREA_HEIGHT, SCREEN_WIDTH,
+                 SCREEN_HEIGHT - COMBAT_AREA_HEIGHT, parent)
 {
     m_rolloverWidget = NULL;
     Widgets.reserve(10);
 
-    bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
+    bitmapBorder* background = new bitmapBorder(
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT - COMBAT_AREA_HEIGHT,
+        TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID,
         background_sprite_name, 0x800);
     if (gpCombatManager->iPlayer[gpCombatManager->currControl] >= 0)
         background->SetPlayerPaletteColors(
@@ -56,7 +44,6 @@ type_combat_sub_window::type_combat_sub_window(
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
     button* b = new button(54, 5, 48, 36,
         TCombatWindow::COMBAT_SURRENDER_ID, "icm001.def",
         0, 1, false, 0, 2);
@@ -66,7 +53,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(105, 5, 48, 36,
-
         TCombatWindow::COMBAT_RETREAT_ID, "icm002.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[1].Rollover,
         gCombatWindowHelp[1].RightClick, true);
@@ -74,7 +60,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(3, 5, 48, 36,
-
         TCombatWindow::COMBAT_OPTIONS_ID, "icm003.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[2].Rollover,
         gCombatWindowHelp[2].RightClick, true);
@@ -82,7 +67,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(156, 5, 48, 36,
-
         TCombatWindow::COMBAT_AUTO_COMBAT_ID, "icm004.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[3].Rollover,
         gCombatWindowHelp[3].RightClick, true);
@@ -90,7 +74,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(645, 5, 48, 36,
-
         TCombatWindow::COMBAT_CAST_SPELL_ID, "icm005.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[6].Rollover,
         gCombatWindowHelp[6].RightClick, true);
@@ -98,7 +81,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(696, 5, 48, 36,
-
         TCombatWindow::COMBAT_WAIT_ID, "icm006.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[7].Rollover,
         gCombatWindowHelp[7].RightClick, true);
@@ -106,7 +88,6 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(b);
 
     b = new button(747, 5, 48, 36,
-
         TCombatWindow::COMBAT_DEFEND_ID, "icm007.def", 0, 1, false, 0, 2);
     b->set_help_text(gCombatWindowHelp[8].Rollover,
         gCombatWindowHelp[8].RightClick, true);
@@ -143,8 +124,8 @@ type_combat_sub_window::~type_combat_sub_window()
     }
 }
 
-// DC136/140 and their retained publics prove these empty virtual methods;
-// keep the bodies and original long arguments (JJ).
+// Evidence: Dreamcast retains both empty bodies. The two scroll
+// arguments are long.
 DC_ADDRESS(0x064f60, 0x4)
 DC_LOC(136, 2)  // DC stub
 void type_combat_sub_window::set_rollover(const char*)
@@ -183,19 +164,8 @@ void type_combat_sub_window::DisableAllButtons()
     gpWindowManager->UpdateScreen(X, Y, Width, Height);
 }
 
-// The combat control bar: the rollover strip and the two message-log
-// arrows. Same family shape as the placement bar below - an out-of-line
-// base call, a LOCAL vector<widget*> that the tail loop drains into the
-// inherited Widgets, and a bare operator delete for the local's storage -
-// with three differences:
-//   * the tail loop pushes unconditionally and only guards AddWidget, where
-//     the placement bar's loop wraps both calls in one `if`;
-//   * rolloverWidget is the base's member at +0x34, a
-//     bitmapBackedTextWidget*, pushed through a widget* conversion;
-//   * the two arrows' handlers are address-taken only (combatwindow.obj,
-//     under their Dreamcast-attested static TCombatWindow names).
-// DC191 names set_disabled_frame and DC199 calls it again: both arrows use the
-// canonical setter. Original vector local new_widgets.
+// Keep even null entries in Widgets, but register only live widgets.
+// The placement bar skips null entries in both lists.
 VA(0x0046bc30, 0x26D)
 DC_ADDRESS(0x064fcc, 0x278)
 MAC_ADDRESS(0x0780a0, 0x3f8)
@@ -220,7 +190,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollUpButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollUpButton->set_disabled_frame(1);
-    m_logScrollUpButton->set_hotkey(KEYCODE_KP_8);
+    m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
@@ -228,7 +198,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         "ComSlide.def", TCombatWindow::scroll_down, 2, 3);
     m_logScrollDownButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
-    m_logScrollDownButton->set_hotkey(KEYCODE_KP_2);
+    m_logScrollDownButton->set_hotkey(KEYCODE_DOWN);
     m_logScrollDownButton->set_disabled_frame(3);
     new_widgets.push_back(m_logScrollDownButton);
 
@@ -255,7 +225,6 @@ TCombatControlSubWindow::~TCombatControlSubWindow()
 {
 }
 
-// DC227..246 retains an empty derived override with the same JJ ABI.
 DC_ADDRESS(0x065270, 0x4)
 DC_LOC(227, 20)  // DC stub
 void TCombatControlSubWindow::set_rollover_buttons(long, long)
@@ -274,9 +243,7 @@ void TCombatControlSubWindow::set_rollover(const char* new_text)
     m_rolloverWidget->force_update();
 }
 
-// Dreamcast line 271 and SoD 3.1 at 0x4c13ff call the base method.
-// Complete inlines that call and folds both copies at 0x46bf90,
-// between this class's set_rollover and the placement constructor.
+// SoD 3.1 calls the base at 0x4c13ff. Complete folds both bodies at 0x46bf90.
 DC_ADDRESS(0x065298, 0x10)
 MAC_ADDRESS(0x0785dc, 0x20)
 DC_LOC(261, 12)
@@ -285,9 +252,6 @@ void TCombatControlSubWindow::DisableAllButtons()
     type_combat_sub_window::DisableAllButtons();
 }
 
-// The battlefield-placement bar: two buttons over the family base, the
-// smallest of the family's constructors. The base is an out-of-line call
-// with (parent, "CoPlacbr.pcx").
 VA(0x0046c050, 0x18C)
 DC_ADDRESS(0x0652a8, 0x1a4)
 MAC_ADDRESS(0x0785fc, 0x2d8)
@@ -298,20 +262,17 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
 {
     std::vector<widget*> new_widgets;
 
-    // The two ids are TCombatWindow's placement commands. 0x7802 equals
-    // winmgr.h's DIALOG_RETURN_OK, but nothing here proves this id is that
-    // domain. The hotkeys are the SPACE and ENTER scancodes.
+    // Ending placement uses the same number as DIALOG_RETURN_OK.
     widget* new_widget = new button(213, 4, 198, 36,
         TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
-        0, 1, false, 0x39, 2);
+        0, 1, false, KEYCODE_SPACE, 2);
     new_widget->set_help_text(gCombatWindowHelp[9].Rollover,
         gCombatWindowHelp[9].RightClick, true);
     new_widgets.push_back(new_widget);
 
     new_widget = new button(419, 4, 198, 36,
-
         TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
-        0, 1, false, 0x1c, 2);
+        0, 1, false, KEYCODE_ENTER, 2);
     new_widget->set_help_text(gCombatWindowHelp[10].Rollover,
         gCombatWindowHelp[10].RightClick, true);
     new_widgets.push_back(new_widget);
@@ -437,9 +398,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     m_shown = false;
 }
 
-// TCombatHeroSubWindow's own destructor deletes each widget but does NOT
-// hand it to parentWindow->RemoveWidget first; it derives straight from
-// TSubWindow.
+// The hero and creature panels delete their widgets without calling RemoveWidget.
 VA_COMPGEN(0x0046cb70, 0x21, SCALAR_DELETING_DTOR, TCombatHeroSubWindow)
 
 VA(0x0046cba0, 0x6B)
@@ -528,22 +487,12 @@ void TCombatHeroSubWindow::UnShow()
     m_shown = false;
 }
 
-// The compiland's last class: constructor, scalar deleting destructor,
-// destructor, Update, Show and UnShow in DC roster order (562, 655, 666,
-// 688, 773, 820). Its destructor is TCombatHeroSubWindow's delete-only loop
-// over Widgets; both classes carry a one-slot table holding nothing but the
-// destructor.
-
-// The DC lexical map proves the two view-level arms and their common
-// spellText append; Complete adds the compact-stat labels and the
-// three-iteration standing-spell loops. Each caption lookup is the format
-// call's own argument, and the spell icons' origin, size and spacing are
-// locals of each arm. DC-separated member assignments stay apart from
-// push_back.
+// Each layout has its own spell icon origins and spacing. Both finish with
+// a text overlay for the case where no spells are active.
 //
-// Evidence: SoD 0x4c2800 pushes operator[]'s result directly at all six
-// captions and stores 15, y, 48, 36 and 38 at [ebp-0x14] to [ebp-0x24]
-// (0x4c3126) and [ebp-0x2c] to [ebp-0x3c] (0x4c331f).
+// Evidence: SoD 3.1 passes each caption lookup straight to sprintf at 0x4c2800.
+// The two sets of icon dimensions and positions are stored at 0x4c3126
+// and 0x4c331f.
 VA(0x0046ceb0, 0xCD1)
 DC_ADDRESS(0x065dbc, 0x824)
 MAC_ADDRESS(0x079b2c, 0x10ec)  // roster order + vtable 0x63d444 + CCrPop/SpellInf
@@ -713,10 +662,10 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         int defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
             attack = max(attack, info.get_adjusted_attack(NULL, false));
-        // Dead in retail (never read; SoD 3.1 /Od 0x4c3a79, unconfirmed in
-        // Complete): the stack's own attack and a zero beside it.
+        // Dead in retail (never read; SoD 3.1 /Od 0x4c3a79, unconfirmed in Complete):
+        // The base attack and a second integer cleared beside it.
         int stackAttack = info.sMonInfo.attackSkill;
-        int attackBonus = 0;
+        int unused = 0;
 
         sprintf(buffer, "%d(%d)", normal_traits.attackSkill, attack);
         m_attackText->SetText(buffer);
@@ -777,8 +726,8 @@ void TCombatCreatureSubWindow::Show()
             w->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     }
     Draw(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    // SoD presents the rectangle through the window manager (0x4c3e9c);
-    // DC 0x6695c goes through the four-coordinate combat facade.
+    // SoD 3.1 calls the window manager at 0x4c3e9c. Dreamcast calls
+    // the combat manager at 0x6695c.
     gpWindowManager->UpdateScreen(
         X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
     m_shown = true;

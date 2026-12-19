@@ -11,40 +11,46 @@
 class hero;
 class town;
 
-// Original DisplayVCWinLoss and CPlayerWonMsg publics use AAU: source struct.
+// Only the target fields for the selected condition are meaningful.
+// The constructors clear the result and set the type and player to -1.
+//
+// Network messages copy the entire in-memory record after the player
+// number. Maps and saves encode just the fields their condition needs.
+//
+//    byte 0             20       24
+//         +-------------+--------+----------------------------+
+//     won |   CNetMsg   | winner | VictoryConditionStruct     | 100
+//         +-------------+--------+----------------------------+
+//    lost |   CNetMsg   | loser  | LossConditionStruct |        60
+//         +-------------+--------+---------------------+
 struct VictoryConditionStruct {
 public:
-    // Dreamcast records Type, AllowNormalVictory and AppliesToComputer (and
-    // LossConditionStruct::Type) as plain char, in its older 36-byte record.
-    // NewSMapHeader::Save's inline budget moves with Type's type: its note
-    // records the form that is exact with plain char.
+    // The upgrade-town victory counts hall and fortification levels separately.
+    enum EVictoryHallLevel {
+        VICTORY_HALL_TOWN = 0,
+        VICTORY_HALL_CITY = 1,
+        VICTORY_HALL_CAPITOL = 2
+    };
+    enum EVictoryCastleLevel {
+        VICTORY_CASTLE_FORT = 0,
+        VICTORY_CASTLE_CITADEL = 1,
+        VICTORY_CASTLE_CASTLE = 2
+    };
+
     char Type;
-    // The two flags are bool: the /Od SoD 3.1 game reads Type with movsx and
-    // zero-extends these two in every test (applies_to_player 0x717d90,
-    // CheckEndGame 0x592580, GetVCText and seven CheckFor... bodies), which
-    // plain char never does; both editors' records spell them
+    // Evidence: Chinese SoD reads Type as signed but zero-extends
+    // the flags (0x717d90 and 0x592580). The editors name them
     // m_bAllowNormalVictory and m_bAppliesToComputer.
     bool AllowNormalVictory;
     bool AppliesToComputer;
-    // CheckForArtifactTransportWin and AI_get_value_of_artifact both read
-    // the full retail dword at +4 as the requested artifact ordinal.
-    // Dreamcast CodeView carries the source enum type; value_of_town is the
-    // first retail consumer whose register schedule distinguishes the typed
-    // member from an int-to-enum bridge. Storage remains the same dword;
-    // game.cpp's loaders cross the map-format ordinal into it.
+    // Evidence: Dreamcast records 0x1ac2, 0x6175 and 0x6d59 all put
+    // a char ArtifactNum at byte 3. Windows uses a four-byte field at
+    // byte 4. Chinese SoD 0x719348 and Complete 0x5f2961 pass that
+    // field directly to hero::HasArtifact(TArtifact).
     TArtifact ArtifactNum;
-    // The Dreamcast field list (dump 0x3e34) orders ArtifactNum,
-    // CreatureType, NumCreatures between AppliesToComputer and
-    // ResourceType; retail widens the trailing pair to ints.
-    // CheckForTotalCreatures (0x5f1b10) pushes the dword at +0x8
-    // straight into armyGroup::get_creature_total(TCreatureType) and
-    // compares the summed total against the dword at +0xc, fixing both
-    // offsets. ArtifactNum is exposed above from its independent +4 retail
-    // reads.
-    // Complete stores the widened creature ordinal as a dword. The condition
-    // checker needs the enum type for its armyGroup call; display-only
-    // consumers use the same proven representation without pulling the enum
-    // through fragile include cycles.
+    // Evidence: Complete 0x5f1b10 passes the next four-byte field to
+    // get_creature_total(TCreatureType) and compares the total to the
+    // count at byte 12. Dreamcast already used an int for the count.
     TCreatureType CreatureType;
     int NumCreatures;
     int ResourceType;
@@ -52,51 +58,38 @@ public:
     int TownX;
     int TownY;
     int TownZ;
-    // CheckForUpgradedTown (0x5f1d40) dispatches both of its switches
-    // with `movsx` BYTE reads at +0x24/+0x25 - retail kept the DC pair
-    // HallLevel/CastleLevel char-sized where it widened the neighbours.
-    // ai_player.obj's two purchase_building helpers read them too:
-    // value_of_hall reads HallLevel + HALL_TOWN_ID as its victory bar,
-    // value_of_castle_upgrade indexes bitNumber[CASTLE_FORT_ID +
-    // CastleLevel].
+    // Each level is a zero-based offset from the first building
+    // in its row, Town Hall or Fort.
     char HallLevel;
     char CastleLevel;
-    // ValidateVictoryLossConditions constructs a type_point from these
-    // three dwords at +0x28/+0x2c/+0x30 before resolving HeroID.  They are
-    // the retail-widened form of the DC HeroX/HeroY/HeroZ trio.
+    // The map identifies a hero by position. The game resolves
+    // HeroID once it knows which heroes occupy those squares.
     int HeroX;
     int HeroY;
     int HeroZ;
     int HeroID;
-    // CheckForDefeatedMonsterWin (0x5f2390) packs the words at
-    // +0x38/+0x3c and the byte at +0x40 into a type_point - the DC
-    // MonsterX/MonsterY/MonsterZ trio, int-widened like the town trio.
     int MonsterX;
     int MonsterY;
     int MonsterZ;
-    // CheckForTimeSurvival (0x5f2810) compares the computed absolute day
-    // against the full dword at +0x44.
+    // A survival objective counts whole days completed.
     int m_numDays;
     bool GameWon;
     char playerWinner;
 
-    // E:\gamedcs\VictoryLossConditions.h
-    VA(0x004bc340, 0xE)  // anchor-caller (t_save_game_header ctor)
+    VA(0x004bc340, 0xE)
     DC_ADDRESS(0x0bccdc, 0x1e)
     DC_LOC(77, 1)
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(false), playerWinner(-1) {}
     bool applies_to_player(long player_id) const;
-    // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
-    // (0x4aaaa0) calls the pair back to back on the same
-    // `gpGame->sMapHeader.m_victoryCondition`, each followed by its own
-    // CheckEndGame(0).
+    bool CheckForArtifactWin();
     bool CheckForTotalCreatures();
     bool CheckForTotalResources();
     bool CheckForUpgradedTown();
-    bool CheckForHeroDefeatWin(int winning_player, const hero* loser);
-    // Dreamcast declares IsTargetHeroDead here and never calls it; no native
-    // image has a body.
+    bool CheckForGrailBuildingWin();
+    bool CheckForHeroDefeatWin(const int winning_player, const hero* loser);
+    // Evidence: Dreamcast declares IsTargetHeroDead here. No body
+    // or caller has been identified in any build.
     bool IsTargetHeroDead();
     bool IsTownCaptureTarget(town* thisTown);
     bool CheckForTownCaptureWin();
@@ -108,12 +101,9 @@ public:
                                       const type_point town_loc);
     bool IsGrailTarget(town* thisTown);
     bool check_time_limit();
-    bool CheckForArtifactWin();
-    bool CheckForGrailBuildingWin();
 };
 SIZE(VictoryConditionStruct, 0x4C);
 
-// Original DisplayLCWinLoss and CPlayerLostMsg publics use AAU: source struct.
 struct LossConditionStruct {
 public:
     char Type;
@@ -125,20 +115,19 @@ public:
     int HeroZ;
     int HeroID;
     short NumDays;
-    // Bool inferred from the native direct return through the proven bool
-    // town-loss interface; all writers assign zero or one. DC 0x20 is lowered.
+    // Evidence: CheckForDefeatedTownLoss returns GameLost directly
+    // through its bool interface. Dreamcast's byte type is ambiguous.
     bool GameLost;
     char playerLoser;
 
-    VA(0x0045bac0, 0xE)  // retained retail body
+    VA(0x0045bac0, 0xE)
     DC_ADDRESS(0x0bccfc, 0x22)
     DC_LOC(141, 1)
     LossConditionStruct()
       : Type(eLCNone), GameLost(false), playerLoser(-1) {}
     bool CheckForDefeatedHeroLoss(const hero* loser);
     bool heroKilled(const hero* loser);
-    bool CheckForDefeatedTownLoss(int old_owner,
-                                           const town* lost_town);
+    bool CheckForDefeatedTownLoss(const int old_owner, const town* lost_town);
     bool CheckForTimeLimitExpired();
 };
 SIZE(LossConditionStruct, 0x24);

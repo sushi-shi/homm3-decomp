@@ -14,25 +14,16 @@ class type_combat_sub_window;
 struct message;
 class Bitmap16Bit;
 
-// gCombatWindowHelp (text.h) holds eleven interleaved rollover/right-click
-// rows at retail 0x6a6968. The combat-window right-click handler consumes
-// the same table as the combat sub-window constructors.
-
-// Retail vtable 0x63d528 and Close independently prove the heroWindow base;
-// combatManager::Open allocates the complete 0x8c-byte object. Close deletes
-// the polymorphic combat-control subwindow at +0x70 before delegating to
-// heroWindow::Close. DrawCreatureAndHeroSubwindows independently proves the
-// two hero panels and four creature panels that fill the remaining tail.
+// The combat window owns the chat controls, a two-line battle log and
+// separate information panels for the two sides.
 class TCombatWindow : public heroWindow {
 public:
-    // The control bar's ids. combatManager's WIDGET_DESELECT arms give the
-    // command buttons their roles; Dreamcast names none of them.
+    // Clicks on either the battlefield or the overlaid chat text go to
+    // combatManager::ProcessCombatMsg.
     enum EWidgetIds {
-        // The battlefield border and the combat log text drawn over it
-        // (the constructor's ids 0 and 1): a click on either is a click on
-        // the battlefield.
         COMBAT_FIELD_ID = 0,
-        COMBAT_LOG_ID = 1,
+        COMBAT_CHAT_TEXT_ID = 1,
+        COMBAT_CONTROL_BACKGROUND_ID = 0x7d0,
         COMBAT_SURRENDER_ID = 0x7d1,
         COMBAT_RETREAT_ID = 0x7d2,
         COMBAT_OPTIONS_ID = 0x7d3,
@@ -47,27 +38,11 @@ public:
         COMBAT_END_PLACEMENT_ID = 0x7802
     };
 
-    // Project-inferred owner boundary for the complete data block. DC type
-    // 0x43dc is only a forward declaration, so it supplies no access levels.
-    // Keep the retail field order; callers borrow panels through the public
-    // interface while the window owns chat, message history and panel lifetime.
-    // combat_message and handle_widget_hover both follow this pointer to
-    // textEntryWidget::bHasFocus at +0x6d. The constructor initially nulls
-    // it; the concrete object is the combat chat editor.
-
     textEntryWidget* m_chatEdit;
-
-    // DrawChatText and DrawFrame both load the same pointer at retail +0x50;
-    // its DC counterpart is likewise the combat chat text widget.
     textWidget* m_chatWidget;
-    // The four-word VC6 vector begins at +0x54; its pointer triplet at
-    // +0x58/+0x5c/+0x60 is byte-proven by combat_message, scroll_rollover,
-    // and the destructor.
     std::vector<std::string*> m_combatMessages;
-    // Lines posted recently (each message adds 1 or 2, capped at 2),
-    // shown at the log's foot until ClearCombatMessages drops them after
-    // three seconds; hover text waits while any remain. The log's size
-    // is m_combatMessages.size().
+    // New messages occupy up to two lines for three seconds. The scroll
+    // buttons still have access to the full combat history.
     int m_recentMessageLines;
     int m_combatMessageStart;
     unsigned long m_combatMessageTime;
@@ -76,7 +51,6 @@ public:
     TCombatHeroSubWindow* m_heroSubWindows[2];
     TCombatCreatureSubWindow* m_creatureSubWindows[4];
 
-public:
     virtual ~TCombatWindow();
     virtual void Close(bool update);
     virtual void handle_widget_hover(widget* current_widget);
@@ -98,7 +72,6 @@ public:
     void DrawChatText(bool update);
     void DrawChatEdit(bool update);
     void OnChatActivate(bool active);
-
 };
 SIZE(TCombatWindow, 0x8c);
 

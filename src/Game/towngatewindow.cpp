@@ -18,12 +18,8 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Every retail reference to this slot is in towngatewindow.obj. Dreamcast's
-// constructor line 41 is the matching source-private current-window store.
-// Name fits retail's .bss order; no native spelling.
+// The slider callback and the message handler share the current window.
 DATA(0x006aa608) static TTownGateWindow* g_townGatewayScreen;
-
-static void TownGateSliderCallback(int state, heroWindow* parent_window);
 
 VA(0x005c1ab0, 0x882)
 DC_ADDRESS(0x1690b0, 0x774)
@@ -86,21 +82,21 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     if (adventure_spell) {
         Widgets.push_back(new iconWidget(
             111, 44, 83, 61, ICON_ID, "SpellScr.def",
-            9, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            eSpellPortal, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     } else {
         Widgets.push_back(new iconWidget(
             78, 40, 150, 70, ICON_ID, "hallinfr.def",
-            22, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            CASTLE_GATE_ID, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
     Widgets.push_back(new slider(
         277, 120, 16, 258, SLIDER_ID, 10, TownGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES, false));
     Widgets.push_back(new button(
-        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, 28, 2));
+        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, KEYCODE_ENTER, 2));
     Widgets.push_back(new button(
         228, 402, 64, 30,
-        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, 1, 2));
+        DIALOG_RETURN_CANCEL, "iCancel.def", 0, 1, false, KEYCODE_ESCAPE, 2));
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
@@ -174,7 +170,7 @@ void TTownGateWindow::UpdateTownLocator(int i)
 
         msg.codeX = widget::WIDGET_SET_COLOR;
         const town* whichTown = gpGame->GetTown(Towns[topTown + i]);
-        if ((whichTown->HasBuilding(EXTRA_1_ID, true) || adventure_spell)
+        if ((whichTown->HasBuilding(CASTLE_GATE_ID, true) || adventure_spell)
             && whichTown->occupyingHero < 0) {
             msg.extra = font::PRIMARY;
             if (topTown + i == selectedTown) {
@@ -197,8 +193,6 @@ void TTownGateWindow::UpdateTownLocator(int i)
     BroadcastMessage(msg);
 }
 
-// Inlined in DoModal, WindowHandler, and TownGateSliderCallback. Dreamcast
-// preserves the call boundary and one loop scope.
 DC_ADDRESS(0x1699e8, 0x9e)
 MAC_ADDRESS(0x1b88bc, 0xc0)
 DC_LOC(168, 14)
@@ -237,15 +231,10 @@ void TTownGateWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-// The two widget verdicts this window answers: a list-row select moves the
-// highlight, and a button deselect stamps gpWindowManager->dialogReturn with
-// the chosen town id (or -1 for Cancel) and rewrites the message into the
-// shared END_DIALOG forward. Every state read goes through the file-local
-// window pointer, not `this` - only GetWidget uses the receiver.
-// The END_DIALOG forward is written out in BOTH deselect arms.
+// A row selects a town. OK returns its map ID and Cancel returns -1.
 VA(0x005c2840, 0x13B)
 DC_ADDRESS(0x169ae0, 0xc6)
-MAC_ADDRESS(0x1b8a28, 0x154)  // anchor-vtable (slot 9) + CAdvPopup::WindowHandler
+MAC_ADDRESS(0x1b8a28, 0x154)
 DC_LOC(208, 48)
 int TTownGateWindow::WindowHandler(message& msg)
 {

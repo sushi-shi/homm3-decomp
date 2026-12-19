@@ -1,5 +1,7 @@
 #include "va.h"
 
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 #include <zlib.h>
 
@@ -7,7 +9,6 @@
 
 #include "advmgr.h"
 #include "armygrp.h"
-#include "crt_stdio.h"
 #include "csprite.h"
 #include "cspriteframe.h"
 #include "game.h"
@@ -19,7 +20,6 @@
 #include "mousemgr.h"
 #include "netgame.h"
 #include "prefs.h"
-#include "remotedlg.h"
 #include "resourcemanager.h"
 #include "sample.h"
 #include "smackmgr.h"
@@ -29,39 +29,22 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// GameMode, pDPlay, g_lobbyLaunched, gbPlayerDrop, g_weMoved and the two
-// local statics DPSD::__inside__ and PollRemote::lastActiveUpdate are defined
-// with a zero, in this order: retail lays them out behind remote's
-// walk-ordered .bss (0x69d804..0x69d81b, docs/vc6/data-layout.md), and
-// Dreamcast's remote.cpp keeps GameMode, pDPlay, g_lobbyLaunched,
-// gbPlayerDrop and lastActiveUpdate in its .data in the same order.
-
-// The PC layout is crossed from the HD build through whole-function operand
-// correspondence; the names and types are the Dreamcast CodeView globals.
-// The network game type: InitRemote stores iMPType here and RemoteCleanup
-// clears it. (The player-drop recovery byte is gbPlayerDrop below.)
+// GameMode holds the selected network protocol. The lobby can launch
+// the game before a local player has joined a session.
+//
+// Evidence: the explicit zero initializers from GameMode through
+// PollRemote's lastActiveUpdate occupy 0x69d804 through 0x69d81b.
+// The Dreamcast data segment preserves their order.
 DATA(0x0069d804) unsigned char GameMode = 0;
-// DC names the network singleton pDPlay; retail's remote/front-end call
-// graph locates the pointer at 0x69d808.
 DATA(0x0069d808) CDPlayHeroes* pDPlay = NULL;
-// Retail oldmain stores the TestIfLobbyLaunched result directly here;
-// main-menu host handling agrees.
 DATA(0x0069d80c) bool g_lobbyLaunched = false;
 DATA(0x0069d80d) bool gbPlayerDrop = false;
 DATA(0x0069d80e) bool g_weMoved = false;
-// StartLocalPlayerTurn and the remote turn handoff. Dreamcast's remote.obj
-// holds it as a zero in .data behind g_weMoved, as retail's zero run does.
 DATA(0x0069d810) int g_playerTurn = 0;
 
-// remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
-// helpers at each use. They stay file-local declarations because this is the
-// only remote consumer and widening the shared header would perturb its TUs.
 void StartMouseThread();
 void StopMouseThread();
 
-// Definition order from retail's initializer table (0x5521c0, 0x552260,
-// 0x552290, 0x5522b0, all ahead of calc_crc_long): chat manager, log file,
-// this player's info, turn duration.
 DATA(0x0069d7b0) CChatManager chatMan(20);
 
 DATA(0x0069d648) CLogFile logFile(
@@ -72,9 +55,9 @@ VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, logFile)
 DATA(0x0069d608) CNetPlayerInfo gsThisNetPlayerInfo;
 DATA(0x0069d630) CTurnDuration g_turnDuration;
 
-// Dreamcast retains this as an out-of-line
-// helper; inlined at both call sites in InitConnection (three beeps, a
-// 200-byte local error buffer and a recursion guard).
+// Ignore another DirectPlay failure while reporting the first one.
+// Both callers pass an error code, but this path queries the current
+// DirectPlay error again.
 DC_ADDRESS(0x11b8c4, 0x7a)
 DC_LOC(102, 20)
 void DPSD(int iDPErr, char* cFile, int iLine)
@@ -107,7 +90,7 @@ void DPSD(int iDPErr, char* cFile, int iLine)
 
 VA(0x005522d0, 0x1E)
 DC_ADDRESS(0x11b940, 0x2a)
-MAC_ADDRESS(0x210260, 0x50)  // Mac and retail both call crc32 twice.
+MAC_ADDRESS(0x210260, 0x50)
 OD_ADDRESS(0x635900, 0x33)
 DC_LOC(129, 6)
 int calc_crc_long(unsigned char* buffer, int len)
@@ -119,10 +102,7 @@ int calc_crc_long(unsigned char* buffer, int len)
 
 VA_COMPGEN(0x005522f0, 0x21, SCALAR_DELETING_DTOR, CDPlayHeroes)
 
-// E:\gamedcs\remote.cpp:146,1841 - inlined at CreateDPlayObject's sole
-// construction site. The two named records and offsets come from the DC
-// class field list; the PC tail sits at +0x98/+0xe8/+0xec/+0xf0 after the
-// wider VC6 deque. currMessageId is deliberately not initialized.
+// The constructor leaves currMessageId untouched.
 DC_ADDRESS(0x11b96c, 0xcc)
 DC_LOC(146, 7)
 CDPlayHeroes::CDPlayHeroes()
@@ -142,11 +122,6 @@ CDPlayHeroes::~CDPlayHeroes()
     DestroyMsgQueue();
 }
 
-// E:\gamedcs\remote.cpp:155,160 - DestroyMsgQueue is inlined into the
-// destructor: the first deque walk deletes every queued message, then the
-// member deque destructor, CDPlayMsg cleanup, and the lobby-base destructor
-// run in declaration order. CDPlayLobby declares its real virtual
-// destructor.
 DC_ADDRESS(0x11ba80, 0x58)
 MAC_ADDRESS(0x210814, 0x80)
 DC_LOC(160, 15)
@@ -187,9 +162,7 @@ bool CDPlayHeroes::SysMsgSessionLost(DPMSG_GENERIC* pSysMsg,
     return true;
 }
 
-// DC207 calls HandlePlayerDrop for a player,
-// then returns true; other object kinds go through the base dispatcher.
-VA(0x00552920, 0x216)  // anchor-string(playerDroppedLog) + dc-order-map
+VA(0x00552920, 0x216)
 DC_ADDRESS(0x11bb40, 0x20)
 OD_ADDRESS(0x635c70, 0x41)
 DC_LOC(204, 5)
@@ -203,8 +176,6 @@ bool CDPlayHeroes::SysMsgDestroyPlayerOrGroup(
     return CDPlay::SysMsgDestroyPlayerOrGroup(pSysMsg, toID);
 }
 
-// DC216 hands a created player's DPID, short name and data block to the
-// empty HandleNewPlayer hook before forwarding to the base dispatcher.
 VA(0x00552b40, 0x14)
 DC_ADDRESS(0x11bb60, 0x3a)
 OD_ADDRESS(0x635cd0, 0x52)
@@ -218,10 +189,9 @@ bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
     return CDPlay::SysMsgCreatePlayerOrGroup(pSysMsg, toID);
 }
 
-// Mac polls its native receive buffer here and calls the same low-level
-// dispatcher and queue helper; Windows uses DirectPlay receive/error state.
-// DC remote.cpp:232 and :243 read the error through CDPlay::GetLastError.
-// The no-message and logging paths both return inside the receive loop.
+// Drain the receive buffer until DirectPlay has no more messages.
+// Ignore echoes from this player. DirectPlay handles its own events
+// during Receive, leaving application messages for the game.
 VA(0x00552b60, 0x24B)
 DC_ADDRESS(0x11bb9c, 0xec)
 MAC_ADDRESS(0x210944, 0xa0)
@@ -257,15 +227,12 @@ bool CDPlayHeroes::PollRemote()
     }
 }
 
-// Dreamcast publishes gcTCPAddress as char[21]; retail's client launch arm
-// passes this exact cell both to the log formatter and InitConnection.
-
 DATA(0x00682a38) bool gbFollowPlayerMode = true;
 
 static const long g_playerActiveUpdateInterval = 600000;
 
-// DC remote.cpp:318/331 names text lookups at the ping reply and
-// destroyed-session messages.
+// Respond to pings and drop notifications immediately, before
+// queuing ordinary game messages.
 VA(0x00552db0, 0x28F)
 DC_ADDRESS(0x11bc88, 0xd2)
 MAC_ADDRESS(0x2109e4, 0x1a0)
@@ -278,8 +245,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
         {
             CPingMsg* pingMsg = static_cast<CPingMsg*>(pNetMsg);
 #if defined(HOMM3_TARGET_MAC)
-            // Mac retains a diagnostic call here; the Windows snapshot has
-            // neither the call nor its string (docs/vc6/variadic-members.md).
+            // Evidence: the Mac build logs the request here.
             logFile.Log("Recieved RS_PING from %d", pNetMsg->m_dpidFrom);
 #endif
             TransmitRemoteDataDPID(
@@ -304,8 +270,6 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
             CDestroyPlayerMsg* destroyMsg =
                 static_cast<CDestroyPlayerMsg*>(pNetMsg);
 #if defined(HOMM3_TARGET_MAC)
-            // Same logging snapshot difference at Mac 0x210adc; both the call
-            // and the RS_DESTROY_PLAYER format string are absent on Windows.
             logFile.Log("Recieved RS_DESTROY_PLAYER from %d [kill %d]",
                           pNetMsg->m_dpidFrom, destroyMsg->m_dpid);
 #endif
@@ -329,11 +293,17 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// IsCompressed and UncompressMsg are inlined; the result is assigned before
-// setting wasCompressed.
+// The caller can inspect a message without removing it. A compressed
+// packet always decodes into a new buffer.
+//
+//     operation     queued packet       caller receives
+//     peek          kept                borrowed pointer
+//     peek, packed  kept                owned copy
+//     take          removed             original packet
+//     take, packed  removed and freed   owned copy
 VA(0x00553040, 0x1D1)
 DC_ADDRESS(0x11bd5c, 0xf4)
-MAC_ADDRESS(0x210b84, 0x14c)  // anchor-caller(the free GetRemoteData wrapper, CheckHandleNet) + dc-order-map
+MAC_ADDRESS(0x210b84, 0x14c)
 OD_ADDRESS(0x636070, 0x109)
 DC_LOC(350, 54)
 CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
@@ -356,6 +326,8 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
         if (netMsg->IsCompressed()) {
             CNetMsg* uncompressedMsg = UncompressMsg(netMsg);
             if (!uncompressedMsg) {
+                // Retail bug: on a failed peek this frees the packet
+                // while its pointer is still in the queue.
                 DestroyMsg(netMsg);
                 return NULL;
             }
@@ -369,6 +341,10 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
     return netMsg;
 }
 
+// All-player sends use the transport's broadcast ID. A directed send
+// to an unoccupied slot reports success without sending.
+//
+// Evidence: Mac 0x210cdc initializes the ID to -1. DirectPlay uses 0.
 VA(0x00553220, 0x89)
 DC_ADDRESS(0x11be50, 0x44)
 MAC_ADDRESS(0x210cd0, 0x58)
@@ -377,7 +353,7 @@ DC_LOC(407, 13)
 bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
                                       bool compressMsg, bool guaranteed)
 {
-    unsigned long dpidTo = 0;
+    unsigned long dpidTo = NET_BROADCAST_DPID;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         dpidTo = gpGame->player[toWho].dpid;
         if (!dpidTo)
@@ -388,7 +364,8 @@ bool CDPlayHeroes::TransmitRemoteData(CNetMsg* pMsg, int toWho,
         pMsg, dpidTo, compressMsg, guaranteed);
 }
 
-// Both failed-compression exits destroy the message.
+// Compress the bytes after the fixed header. If the result would
+// not save space, the sender still has the original packet.
 VA(0x005532b0, 0xB9)
 DC_ADDRESS(0x11be94, 0xaa)
 MAC_ADDRESS(0x210d28, 0x100)
@@ -423,7 +400,6 @@ CNetMsg* CDPlayHeroes::CompressMsg(CNetMsg* pNetMsg)
     return compressedMsg;
 }
 
-// Inlined in GetRemoteData: header copy, zlib call and cleanup.
 DC_ADDRESS(0x11bf40, 0xac)
 MAC_ADDRESS(0x210e28, 0xbc)
 DC_LOC(463, 30)
@@ -449,8 +425,7 @@ CNetMsg* CDPlayHeroes::UncompressMsg(CNetMsg* pNetMsg)
     return result;
 }
 
-// DC 509..514 scope the packet choice inside the compression guard, and
-// 569/571 brace the DestroyMsg release; one SendIt join.
+// Stamp the sender before making the optional compressed copy.
 VA(0x00553370, 0x5C)
 DC_ADDRESS(0x11bfec, 0x60)
 MAC_ADDRESS(0x210ee4, 0xb4)
@@ -477,15 +452,15 @@ bool CDPlayHeroes::TransmitRemoteDataDPID(CNetMsg* pMsg,
     return result;
 }
 
-// DC 579/581 initialize the send result and the
-// retry counter, and 584 tests both in the loop header; its two sErr locals
-// are block-scoped per error arm. DC then tests the result three times: the
-// logging arm, an early success return (615/616) and the retry-limit dialog
-// (`retries >= 5 && !sent`). Send returns unsigned char. Mac sends once;
-// Windows has the DirectPlay retry and error-dialog flow.
+// Retry up to five times after the first failed send. Accepting the
+// retry prompt starts another batch. An invalid player is dropped and
+// the send is considered handled.
+//
+// Evidence: the Mac transport sends once. DirectPlay also treats
+// DPERR_INVALIDPARAMS as handled regardless of the send result.
 VA(0x005533d0, 0x1AB)
 DC_ADDRESS(0x11c04c, 0x18a)
-MAC_ADDRESS(0x210f98, 0x74)  // anchor-strings + virtual-slots + dc-order-map
+MAC_ADDRESS(0x210f98, 0x74)
 OD_ADDRESS(0x636540, 0x1ef)
 DC_LOC(578, 74)
 bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
@@ -495,8 +470,7 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
     int retries = 0;
     // Dead in retail (never read; SoD 3.1 /Od 0x636540, unconfirmed in
-    // Complete): a third local zeroed here and never read (name not
-    // recovered).
+    // Complete): a third local is initialized beside the retry count.
     int unused = 0;
 
     while (!sent && retries <= 5) {
@@ -555,8 +529,6 @@ void CDPlayHeroes::HandleHostXFer()
     QueueMsg(&CSetAsHostMsg());
 }
 
-// Both builds construct a player-drop message and queue it; Mac uses the
-// native network identity passed from its transport layer.
 VA(0x00553580, 0x1F0)
 DC_ADDRESS(0x11c1f8, 0x30)
 MAC_ADDRESS(0x21100c, 0x7c)
@@ -576,8 +548,8 @@ void CDPlayHeroes::HandleNewPlayer(unsigned long, char*, void*, unsigned long)
 {
 }
 
-// Inlined into both member drop paths. DC 707
-// stores the copied buffer into its CNetMsg* local before 709 queues it.
+// The packet may be a temporary or part of the shared receive buffer.
+// The queue owns a copy of the complete packet.
 DC_ADDRESS(0x11c22c, 0x3a)
 MAC_ADDRESS(0x211088, 0x64)
 DC_LOC(702, 9)
@@ -589,7 +561,7 @@ void CDPlayHeroes::QueueMsg(CNetMsg* pNetMsg)
     msgQueue.push_back(pNewMsg);
 }
 
-// DC788 records both guard tests together, followed by Copy at 789.
+// Pass a pending popup message to the newly installed handler.
 VA(0x00553770, 0x30)
 DC_ADDRESS(0x11c268, 0x28)
 MAC_ADDRESS(0x2110ec, 0x60)
@@ -613,8 +585,6 @@ CNetMsgHandler* CDPlayHeroes::GetNetMsgHandler()
     return m_pNetMsgHandler;
 }
 
-// chatMan is constructed with 20 lines; Complete adds the Miles handle at
-// +0x28 between isSysMsg and the five sample stores.
 DC_ADDRESS(0x11c298, 0x7c)
 MAC_ADDRESS(0x2113a0, 0x7c)
 DC_LOC(804, 23)
@@ -639,7 +609,6 @@ CChatManager::CChatManager(int maxChatLines)
     SetMaxLines(maxChatLines);
 }
 
-// Retail's registered cleanup 0x552240 deletes these two arrays in order.
 DC_ADDRESS(0x11c314, 0x1c)
 DC_LOC(829, 4)
 CChatManager::~CChatManager()
@@ -683,6 +652,15 @@ void CChatManager::ShutDown()
     }
 }
 
+// Keep the view at the bottom if the newest line was visible.
+// Otherwise keep its logical position as history advances.
+//
+//   Example with four messages in the 20-slot buffer
+//
+//      physical slot   18    19     0     1     2
+//      logical row      0     1     2     3
+//                       ^                 ^     ^
+//                     currMsg          newest  next free
 VA(0x00553840, 0x11B)
 DC_ADDRESS(0x11c3a8, 0x104)
 MAC_ADDRESS(0x211584, 0x148)
@@ -707,6 +685,8 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     }
 
     int msgNbr = GetNextFreeMsgNbr();
+    // Retail bug: a line of 127 or more bytes can lack a terminator.
+    // The constructor clears only the first byte of each text buffer.
     strncpy(msgArray[msgNbr].sText, cOut, 127);
     msgArray[msgNbr].killTime = 0;
     msgArray[msgNbr].isSystem = isSysMsg;
@@ -720,12 +700,11 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
     }
 }
 
-// Variadic member ownership follows DC. The display guard is IsClose(59000)
-// with the adventure-suspended and popup checks; the sound tail prefers
-// timeover.wav and falls back to chat.wav.
+// In the last 59 seconds, suppress the text during a popup or while
+// the adventure map is suspended. The warning sound still plays.
 VA(0x00553960, 0x136)
 DC_ADDRESS(0x11c4ac, 0xaa)
-MAC_ADDRESS(0x2116cc, 0x120)  // anchor-callees + arity/order-map
+MAC_ADDRESS(0x2116cc, 0x120)
 OD_ADDRESS(0x636e40, 0x129)
 DC_LOC(904, 41)
 void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
@@ -748,7 +727,6 @@ void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...)
             canDisplay = false;
     }
 
-    // DC line 918 calls CTurnDuration::IsClose.
     if (!g_turnDuration.IsClose(59000))
         canDisplay = true;
     if (canDisplay) {
@@ -840,10 +818,11 @@ void __cdecl CChatManager::PlayerEnterMsg(const char* cChatMsg, ...)
     isSysMsg = false;
 }
 
-// Mac retains one method called by all five chat formatters; Windows
-// inlines its sound-state and fallback sequence at those call sites. The HD
-// Android port names it CChatManager::PlayChatSound(sample*), with the same
-// five callers and the MemorySample/DigitalReport calls.
+// Do not interrupt a chat sound already playing. Temporarily enable
+// sound for the new alert, falling back to the ordinary chat sample.
+//
+// Evidence: Mac and Android retain this helper in all five formatters.
+// The Android name and public signature fit Chinese SoD 0x637200.
 MAC_ADDRESS(0x2119d8, 0xa0)
 void CChatManager::PlayChatSound(sample* preferred)
 {
@@ -881,9 +860,6 @@ void CChatManager::UpdateWidget(textWidget* widget, bool killOld, int numLines)
     changed = false;
 }
 
-// E:\gamedcs\remote.cpp:1060/1065. DC records these named source helpers;
-// AddChat uses the first, and the second is inlined at both KillOldChat
-// call sites.
 DC_ADDRESS(0x11c71c, 0x1a)
 MAC_ADDRESS(0x211b34, 0x20)
 DC_LOC(1060, 2)
@@ -892,7 +868,6 @@ int CChatManager::GetNextFreeMsgNbr()
     return (currMsg + msgCount) % maxLines;
 }
 
-// Inlined at both KillOldChat call sites.
 DC_ADDRESS(0x11c738, 0x1a)
 MAC_ADDRESS(0x211b54, 0x18)
 DC_LOC(1065, 2)
@@ -911,12 +886,14 @@ bool CChatManager::HasOldChat()
     if (msgCount == 0)
         return false;
     // Dead in retail (never read; SoD 3.1 /Od 0x6373e0, unconfirmed in
-    // Complete): the current message's index copied into a local nothing reads
-    // (name ours).
+    // Complete): a local copy of the current message index.
     int msgNbr = currMsg;
     return GameTime::ElapsedSince(msgArray[currMsg].killTime) > 20000;
 }
 
+// Remove at most one expired message per update. Extend the other
+// expired chat lines by ten seconds, stopping at the first unexpired
+// message or the newest line. System messages get no extra time.
 VA(0x00553df0, 0xE4)
 DC_ADDRESS(0x11c7b0, 0xcc)
 MAC_ADDRESS(0x211bd8, 0x11c)
@@ -928,7 +905,7 @@ void CChatManager::KillOldChat()
     if (msgCount == 0)
         return;
     // Dead in retail (never read; SoD 3.1 /Od 0x637450, unconfirmed in
-    // Complete): the current time kept in a local nothing reads.
+    // Complete): ElapsedSince reads the clock again.
     unsigned long currTime = GameTime::Get();
     unsigned long elapsed =
         GameTime::ElapsedSince(msgArray[currMsg].killTime);
@@ -952,6 +929,7 @@ void CChatManager::KillOldChat()
     position = msgCount - 1;
 }
 
+// A new line starts aging when the widget first updates.
 DC_ADDRESS(0x11c87c, 0x52)
 MAC_ADDRESS(0x211cf4, 0x90)
 DC_LOC(1115, 10)
@@ -965,6 +943,9 @@ void CChatManager::UpdateNewChat()
     }
 }
 
+// A long message can wrap to several lines. Work backward from the
+// selected message, then discard whole messages from the top until
+// the text fits.
 VA(0x00553ee0, 0x163)
 DC_ADDRESS(0x11c8d0, 0x12a)
 MAC_ADDRESS(0x211d84, 0x16c)
@@ -979,11 +960,11 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
         position = msgCount - 1;
 
     // Dead in retail (never read; SoD 3.1 /Od 0x6376c0, unconfirmed in
-    // Complete): firstMsg is zeroed before assignment. stop is never read.
+    // Complete): the initial value of firstMsg and the local stop.
     //
-    // DC 0x11c8d0 attributes both lineCount and stop to sp+0x10. The live
-    // index counts elements of numLineArray. SoD stores a separate zero
-    // before that array. The pairing of those two names is inferred.
+    // Evidence: SoD 0x637704..0x637715 retains both subtractions and
+    // the first zero. Dreamcast gives lineCount and stop the same
+    // stack address. Their assignment here is inferred.
     int lastMsg = msgCount - (msgCount - position);
     int firstMsg = 0;
     firstMsg = lastMsg - numLines + 1;
@@ -1048,7 +1029,7 @@ void CChatManager::ResumeTimeOuts()
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x6379e0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Complete): check whether the chat buffer contains any lines.
 DC_ADDRESS(0x11ca60, 0x10)
 OD_ADDRESS(0x6379e0, 0x22)
 DC_LOC(1213, 3)
@@ -1072,8 +1053,8 @@ void CChatManager::ClearChat()
         msgArray[i].killTime = 0;
 }
 
-// Retail bug: the new size is never stored; both arrays are sized from the
-// current maxLines (the constructor sets it first, so chatMan's 20 holds).
+// Retail bug: the requested size is ignored. Both buffers keep the
+// capacity supplied to the constructor. The global chat uses 20 lines.
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
@@ -1132,9 +1113,6 @@ void CChatEdit::UpdateScreen()
         parentWindow->x + x, parentWindow->y + y, width, height);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x002080, 0x60, IMPLICIT_DTOR, CChatEdit)
 
 VA(0x00554240, 0xEA)
@@ -1168,8 +1146,8 @@ int CChatEdit::OnKeyPress(message& msg)
         case KEYCODE_F8:
             return OnFunctionKey(msg, 7);
 #else
-        // Windows and Dreamcast's contiguous F-key scan codes permit one
-        // recipient computation; Classic Mac's native codes above are sparse.
+        // F1 through F8 are consecutive on Windows and Dreamcast.
+        // Classic Mac uses a different scan code for each key.
         case KEYCODE_F1:
         case KEYCODE_F2:
         case KEYCODE_F3:
@@ -1251,6 +1229,10 @@ bool CChatEdit::IgnoreKey(message& msg)
     return false;
 }
 
+// Retail bug: this wrapper ignores wasCompressed. A caller peeking
+// at compressed data cannot tell that it received a separate copy.
+//
+// Evidence: Windows 0x554400 and Mac 0x21295c both pass null.
 VA(0x00554400, 0xF)
 DC_ADDRESS(0x11cdfc, 0x18)
 MAC_ADDRESS(0x21294c, 0x30)
@@ -1290,7 +1272,7 @@ OD_ADDRESS(0x638190, 0xc8)
 DC_LOC(1411, 25)
 void RemoteCleanup()
 {
-    GameMode = 0;
+    GameMode = MP_SINGLE;
     iMPNetProtocol = MP_SINGLE;
     chatMan.ClearChat();
 
@@ -1337,6 +1319,8 @@ int TransmitRemoteData(CNetMsg* pMsg, int toWho,
         pMsg, toWho, compressMsg, guaranteed);
 }
 
+// During a local human turn, broadcast an activity update after each
+// ten-minute interval. Other turns reset the timer.
 VA(0x005546b0, 0x103)
 DC_ADDRESS(0x11cf94, 0x8a)
 MAC_ADDRESS(0x212c58, 0x118)
@@ -1344,7 +1328,6 @@ OD_ADDRESS(0x638350, 0xb3)
 DC_LOC(1454, 25)
 void PollRemote()
 {
-    // Dreamcast's local static.
     DATA(0x0069d818) static unsigned long lastActiveUpdate = 0;
     if (gbGameOver)
         return;
@@ -1367,6 +1350,8 @@ void PollRemote()
     }
 }
 
+// A whisper includes the recipient's name in the local echo. Only
+// the whisper marker and the message text go over the network.
 VA(0x005547c0, 0x25A)
 DC_ADDRESS(0x11d020, 0x1a6)
 MAC_ADDRESS(0x212d70, 0x220)
@@ -1438,7 +1423,7 @@ MAC_ADDRESS(0x212fd8, 0x50)
 OD_ADDRESS(0x6387d0, 0x4e)
 DC_LOC(1539, 6)
 CAnimatedDlg::CAnimatedDlg()
-    : CTextDialog(0x12)
+    : CTextDialog(SAVEBACK | DROP_SHADOW)
 {
     m_pSprite = NULL;
     m_spriteFrame = 0;
@@ -1449,7 +1434,6 @@ CAnimatedDlg::CAnimatedDlg()
 VA_COMPGEN(0x00554a80, 0x21, SCALAR_DELETING_DTOR, CAnimatedDlg)
 MAC_COMPGEN_ADDRESS(0x213028, 0x8c, SCALAR_DELETING_DTOR, CAnimatedDlg)
 
-// WaitForReadyToPlayMsg calls this destructor out of line.
 VA(0x00554ab0, 0x55)
 DC_ADDRESS(0x11d250, 0x40)
 OD_ADDRESS(0x638890, 0x69)
@@ -1474,6 +1458,22 @@ bool CAnimatedDlg::Setup(
     return result;
 }
 
+// Measure the union of the cropped frames in pixels. The first
+// frame's cropped corner is (0,0). A later frame can start above
+// or to the left of it.
+//
+//       minX     0                        spanWidth
+//         |      |                            |
+//   minY  +-------------------+               |
+//         |   later frame     |               |
+//      0  |      +------------+---------------+
+//         |      |            |               |
+//         +------+------------+  first frame  |
+//                |                            |
+//                +----------------------------+  spanHeight
+//
+// The dialog offsets the draw origin by -minY to fit the highest
+// frame below the text. DrawSprite applies each crop displacement.
 VA(0x00554b30, 0xF5)
 DC_ADDRESS(0x11d2b0, 0xe2)
 MAC_ADDRESS(0x2130dc, 0x10c)
@@ -1538,14 +1538,14 @@ void CAnimatedDlg::CalcDimensions(
 
     if (spW > winWidth) {
         winWidth = spW + 40;
-        winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
+        winX = (SCREEN_WIDTH - winWidth) / 2;
     }
     winHeight += 20;
     m_spriteX = (winWidth - spW) / 2;
     m_spriteY = winHeight - minY;
     winHeight = m_spriteY + spH + 20;
-    winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
-    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
+    winX = (SCREEN_WIDTH - winWidth) / 2;
+    winY = (SCREEN_HEIGHT - winHeight) / 2;
 }
 
 VA(0x00554cf0, 0x94)
@@ -1595,6 +1595,12 @@ void CAnimatedDlg::TickAnimation()
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
+// Apply the local player's colors once, then draw the window twice
+// before adding the sprite.
+//
+// Evidence: both calls survive at 0x554eed and 0x554efa, and on Mac
+// at 0x213560 and 0x213574. Dreamcast names the last argument
+// iHighIDtrue.
 VA(0x00554e90, 0x7D)
 DC_ADDRESS(0x11d5dc, 0xec)
 MAC_ADDRESS(0x2134d0, 0xc4)
@@ -1618,21 +1624,18 @@ void CAnimatedDlg::DrawWindow(bool update, int iLowID, int iHighIDtrue)
     DrawSprite();
 }
 
-// DC's CWaitForReadyPlayersDlg is 0x90 over its 0x70 CAnimatedDlg.  Retail
-// widens only that base by eight bytes, giving this 0x98-byte translation:
-// startTime/lastMsg move to +0x78/+0x7c, the already proven 0x10-byte pause
-// handler occupies +0x80, and the eight player-ready bytes begin at +0x90.
-// Retail's fourteen-slot vtable at 0x640ecc overrides the deleting destructor
-// and the message handler in slots 0 and 3. DC remote.cpp:1708..1820 owns
-// the member bodies and the implicit destructor at the end of the class.
+// Wait for every human seat. Each guest repeats its ready message
+// until the host announces that everyone is ready.
+//
+// Evidence: the Dreamcast class is local to remote.cpp. Its animated
+// base grows by eight bytes on Windows, placing the eight ready flags
+// at +0x90.
 class CWaitForReadyPlayersDlg : public CAnimatedDlg {
 public:
     unsigned long startTime;  // +0x78
     unsigned long lastMsg;  // +0x7c
     CNetMsgHandlerPause m_netMsgHandler;  // +0x80
 
-    // Clear/mark playerReady first, then clear the
-    // timestamps; Dreamcast gives the member identities.
     DC_ADDRESS(0x11f8b0, 0x78)
     DC_LOC(1708, 8)
     CWaitForReadyPlayersDlg()
@@ -1643,7 +1646,8 @@ public:
         lastMsg = 0;
     }
 
-    // DC1729/1734 preserve the text subscript and TransmitRemoteData wrappers.
+    // The walking animation uses the original eight towns' creatures.
+    // Devil and Arch Devil are excluded from this sequence.
     DC_ADDRESS(0x11f928, 0xc8)
     DC_LOC(1718, 18)
     void Wait()
@@ -1651,12 +1655,12 @@ public:
         startTime = GameTime::Get();
         SRand(startTime);
 
-        int creature = SRandom(0, 111);
+        int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
         while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-            creature = SRandom(0, 111);
+            creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
 
         Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_READY_PLAYERS], medFont,
-              akCreatureTypeTraits[creature].m_sprite_name, 0);
+              akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
         DoModal(false);
 
         if (pDPlay->IsHost())
@@ -1682,6 +1686,8 @@ public:
             }
         }
 
+        // Guests can announce readiness immediately, but the modal
+        // leaves incoming messages queued for the first three seconds.
         if (GameTime::ElapsedSince(startTime) < 3000)
             return 0;
 
@@ -1738,8 +1744,6 @@ public:
 protected:
     unsigned char playerReady[kNumPlayers];  // +0x90
 
-    // forget the dropped player's DirectPlay
-    // identity and close only once every remaining human has checked in.
     DC_ADDRESS(0x11fc3c, 0x70)
     DC_LOC(1813, 8)
     int OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
@@ -1754,15 +1758,10 @@ protected:
 };
 SIZE(CWaitForReadyPlayersDlg, 0x98);
 
-// E:\gamedcs\remote.cpp:1829 - the readiness fast path avoids opening the
-// modal at all; constructor, AllPlayersReady, Wait and the destructor chain
-// are inlined.
-
-// The derived destructor stays implicit (DC compgenx). DC's palette flag is
-// T_UCHAR.
+// With no other human players, skip the modal altogether.
 VA(0x00554f10, 0x23A)
 DC_ADDRESS(0x11d6c8, 0x40)
-MAC_ADDRESS(0x213594, 0x1ec)  // anchor-vtable + dc-order-map
+MAC_ADDRESS(0x213594, 0x1ec)
 OD_ADDRESS(0x638fb0, 0x89)
 DC_LOC(1829, 8)
 void WaitForReadyToPlayMsg()
@@ -1774,12 +1773,9 @@ void WaitForReadyToPlayMsg()
     dlg.Wait();
 }
 
-// E:\gamedcs\remote.cpp:1820 - CWaitForReadyPlayersDlg's compiler-generated
-// deleting destructor; DC marks the following implicit destructor compgenx.
 VA_COMPGEN(0x005554b0, 0x21, SCALAR_DELETING_DTOR,
            CWaitForReadyPlayersDlg)
 
-// E:\gamedcs\remote.cpp:1820 - implicit destructor called by ??_G above.
 VA_COMPGEN(0x005554e0, 0xC9, IMPLICIT_DTOR, CWaitForReadyPlayersDlg)
 MAC_COMPGEN_ADDRESS(0x213780, 0x6c, IMPLICIT_DTOR, CWaitForReadyPlayersDlg)
 
@@ -1792,6 +1788,8 @@ bool CreateDPlayObject()
     if (pDPlay)
         return true;
 
+    // Retail bug: if Init fails, the cached pointer makes a later
+    // call report success until cleanup removes the object.
     pDPlay = new CDPlayHeroes;
     if (!pDPlay->Init())
         return false;
@@ -1802,8 +1800,13 @@ bool CreateDPlayObject()
     return true;
 }
 
+// The DirectPlay error dialog prints the source file and line.
+//
+// Evidence: the two Windows failure paths supply lines 1867 and 1898.
+// Chinese SoD adds 3 and 34 to the line base 1864 at 0x811d18.
 VA(0x005556e0, 0x224)
 DC_ADDRESS(0x11d770, 0x17c)
+OD_ADDRESS(0x639910, 0x1b1)
 DC_LOC(1858, 47)
 #line 1862
 bool InitConnection(char* IpAddressOrPhoneNbr,
@@ -1865,10 +1868,10 @@ void DestroyMsg(CNetMsg* pNetMsg)
     delete pNetMsg;
 }
 
-// DC remote.obj keeps file-static const arrays cDPLAY_REGISTRY_KEY
-// (const wchar_t[73] on CE) and cEXECUTABLE_NAME (const char[12]); retail
-// holds the registry key, the Windows-only .icd name and the executable
-// name as consecutive .rdata arrays at 0x640ca0/0x640cec/0x640cf8.
+// Register the game with DirectPlay if it has no application key.
+//
+// Evidence: Dreamcast names the registry key and executable arrays.
+// The separate Windows ICD name is inferred from the registration call.
 DATA(0x00640ca0) static const char cDPLAY_REGISTRY_KEY[] =
     "SOFTWARE\\Microsoft\\DirectPlay\\Applications\\Heroes of Might and Magic III";
 DATA(0x00640cec) static const char g_icdName[] = "Heroes3.icd";
@@ -1912,14 +1915,13 @@ bool TestIfLobbyLaunched()
     return pDPlay->TestLobbied();
 }
 
-// the PC path adds the MPlayer host/client
-// bootstrap around the same DC function. The client explicitly clears its
-// enumerated session pointers before leaving the loop, so the automatic
-// CAutoArray destructor only matters on the two failure exits.
-// SoD 3.1 /Od 0x639cf0 form: the protocol is set before the base type, the
-// first session is held in a local and InitRemote's result is tested (its
-// constant true folds away once retail inlines it).
-VA(0x00555aa0, 0x443)  // anchor-IAT/vtable/data + dc-xref/order-map
+// MPlayer hosts create a session that can migrate to another player.
+// Guests try up to three times to find a session at the supplied IP
+// address and join the first one they find.
+//
+// Evidence: DPLAY.H gives DPSESSION_MIGRATEHOST as 4 and
+// DPENUMSESSIONS_ALL as 2. Chinese SoD localizes the session name.
+VA(0x00555aa0, 0x443)
 DC_ADDRESS(0x11d9ac, 0x210)
 OD_ADDRESS(0x639cf0, 0x2c5)
 DC_LOC(1960, 82)
@@ -1941,7 +1943,7 @@ bool HandleMPlayerLaunch()
         if (!pDPlay->HostSession(
                 DATA_COMPGEN(0x00682c24, remoteMPlayerSession,
                              "\xc1\xac\xcf\xdf\xb6\xd4\xd5\xbd"),
-                4, 8, NULL))
+                DPSESSION_MIGRATEHOST, kNumPlayers, NULL))
             return false;
     } else {
         logFile.Log(DATA_COMPGEN(0x00682c00, remoteMPlayerClient,
@@ -1953,7 +1955,7 @@ bool HandleMPlayerLaunch()
         bool connected = false;
         CAutoArray<CDPlaySession> sessions;
         for (int attempt = 0; attempt < 3; ++attempt) {
-            if (pDPlay->EnumSessions(&sessions, 0, 2)) {
+            if (pDPlay->EnumSessions(&sessions, 0, DPENUMSESSIONS_ALL)) {
                 if (sessions.GetCount() > 0) {
                     CDPlaySession* session = sessions.Get(0);
                     if (!pDPlay->JoinSession(&session->guidInstance, NULL)) {
@@ -1994,9 +1996,8 @@ bool HandleMPlayerLaunch()
     return true;
 }
 
-// SoD 3.1 /Od 0x63a070 form: InitRemote's result is tested (false leaves
-// through the hourglass's destructor); retail inlines InitRemote, whose
-// constant true folds the test away.
+// A DirectPlay lobby supplies the session settings and the player's
+// short name. MPlayer handles the connection separately.
 VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
 OD_ADDRESS(0x63a070, 0x3ae)
@@ -2023,9 +2024,8 @@ bool LobbyLaunchConnect()
         return false;
 
     // Dead in retail (never read; SoD 3.1 /Od 0x63a070, unconfirmed in
-    // Complete): a host flag set in the create-session arm, and the connection
-    // pointer cleared after its delete below; nothing reads either (flag name
-    // ours).
+    // Complete): the host flag and the assignment of NULL after
+    // deleting the connection.
     bool isHost = false;
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
@@ -2092,8 +2092,6 @@ bool LobbyLaunchConnect()
     return true;
 }
 
-// Inlined in HandlePlayerDrop, which consumes
-// -1 as its not-found sentinel.
 DC_ADDRESS(0x11dde8, 0xb4)
 MAC_ADDRESS(0x213ba4, 0xec)
 DC_LOC(2150, 8)
@@ -2106,8 +2104,7 @@ int GetPlayerPos(unsigned long dpid)
     return -1;
 }
 
-// Inlined in both HandleNewHost paths: wrap at
-// zero and ask game::IsHuman until the prior human seat is found.
+// Search backward around the player slots. At least one human remains.
 DC_ADDRESS(0x11de9c, 0x2c)
 MAC_ADDRESS(0x213c90, 0x58)
 DC_LOC(2161, 10)
@@ -2121,8 +2118,6 @@ int GetPriorPlayer(int gamePos)
     return gamePos;
 }
 
-// DC supplies this source boundary and the
-// CDPlayPlayer member names; inlined into UpdateCurrentPlayers.
 DC_ADDRESS(0x11dec8, 0x48)
 MAC_ADDRESS(0x213ce8, 0x94)
 DC_LOC(2174, 10)
@@ -2148,9 +2143,11 @@ void UpdateCurrentPlayers()
     pDPlay->EnumPlayers(&playerArray, NULL, 0);
 
     for (int i = 0; i < kNumPlayers; ++i) {
-        // The valid arm is empty: SoD 3.1 /Od 0x63a717 leaves it with a jump
-        // to the end of the loop body, not to the increment a continue
-        // takes.
+        // Leave connected players alone. Revert all other slots to
+        // computer control.
+        //
+        // Evidence: Chinese SoD 0x63a717 jumps to the end of the body
+        // in the true arm. A continue would target the loop increment.
         if (gpGame->player[i].dpid
             && IsValidHuman(playerArray, gpGame->player[i].dpid)) {
         } else {
@@ -2166,6 +2163,9 @@ void UpdateCurrentPlayers()
     playerArray.Destroy(true);
 }
 
+// If the player on turn drops out, the previous human has the last
+// usable turn save. The host either reloads it or asks that player
+// to restore it.
 VA(0x00556430, 0x1A1)
 DC_ADDRESS(0x11e01c, 0xd6)
 MAC_ADDRESS(0x213ee4, 0x178)
@@ -2189,8 +2189,7 @@ void HandlePlayerDrop(unsigned long dpid)
         && !gpGame->playerDead[playerPos]) {
         giCurPlayer = GetPriorPlayer(g_playerTurn);
         // Dead in retail (never read; SoD 3.1 /Od 0x63a830, unconfirmed in
-        // Complete): the dropped player's turn slot saved in a local nothing
-        // reads (name ours).
+        // Complete): a local copy of the dropped player's turn slot.
         int droppedTurn = g_playerTurn;
         g_playerTurn = giCurPlayer;
 
@@ -2214,9 +2213,8 @@ void HandlePlayerDrop(unsigned long dpid)
     }
 }
 
-// DC publishes this free-function boundary and
-// both call edges; inlined into CLevelPickWaitDlg's dispatcher and
-// CNetMsgHandler::HandleNetMsg.
+// If a computer now owns the turn, have the previous human recover
+// it. The -1 marker means there is no particular dropped ID to clear.
 DC_ADDRESS(0x11e0f4, 0xd8)
 MAC_ADDRESS(0x21405c, 0xe0)
 DC_LOC(2289, 21)
@@ -2237,13 +2235,11 @@ void HandleNewHost()
     chatMan.SystemMsg((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_IS_HOST]);
 }
 
-// Dreamcast supplies the public boundary and
-// local CTextDialog/CHourGlass types. DC 2352..2359 store the seat globals
-// directly from the two local-seat queries, with the turn copy after the
-// seat bit.
+// Try the local outgoing save first, then the last incoming save.
+// Rebuild both the current and watched player from the local seat.
 VA(0x005565e0, 0x19E)
 DC_ADDRESS(0x11e1cc, 0x1d0)
-MAC_ADDRESS(0x21413c, 0x1d4)  // anchor-string + callgraph + dc-order-map
+MAC_ADDRESS(0x21413c, 0x1d4)
 OD_ADDRESS(0x63ab00, 0x1da)
 DC_LOC(2317, 55)
 void OnPlayerDropUpdateMsg(unsigned long dpid)
@@ -2253,7 +2249,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
                 dpid);
 
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
-    CTextDialog dlg(0x12);
+    CTextDialog dlg(heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
     dlg.Setup((*GameText)[GENERAL_TEXT_PLAYER_DROP_RELOAD],
               medFont);
     dlg.Open(0, true);
@@ -2413,12 +2409,12 @@ void CLevelPickWaitDlg::WaitForLevels(int fromWho)
     m_fromWho = fromWho;
     SRand(GameTime::Get());
 
-    int creature = SRandom(0, 111);
+    int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-        creature = SRandom(0, 111);
+        creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
 
     Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION], medFont,
-          akCreatureTypeTraits[creature].m_sprite_name, 0);
+          akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
     DoModal(false);
 }
 
@@ -2466,15 +2462,14 @@ int CLevelPickWaitDlg::handle_message(message& msg)
     return 0;
 }
 
-// Inlined into the dispatcher. A drop from the
-// player whose level choice is pending marks the
-// modal and closes it; every other drop is still handed to the global handler.
+// Only a drop by the player choosing a skill closes this dialog.
+// DoCombat uses the flag to finish the level check locally.
 DC_ADDRESS(0x11e848, 0x4c)
 MAC_ADDRESS(0x2149ec, 0x88)
 DC_LOC(2546, 18)
 int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
-    CNetMsg* dropMsg = pNetMsg;
+    CPlayerDropMsg* dropMsg = static_cast<CPlayerDropMsg*>(pNetMsg);
     int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     if (gamePos == m_fromWho) {
         m_playerDropped = true;
@@ -2485,9 +2480,8 @@ int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
     return 0;
 }
 
-// DC names the message fields: the 28
-// secondary-skill levels and four primary stats are copied into the selected
-// hero before replacing the secondary-skill count.
+// Apply the complete secondary and primary skill arrays before
+// replacing the number of learned secondary skills.
 DC_ADDRESS(0x11e894, 0x4a)
 MAC_ADDRESS(0x214a74, 0x8c)
 DC_LOC(2567, 17)
@@ -2516,11 +2510,11 @@ CWaitForRemoteBattleDlg::CWaitForRemoteBattleDlg()
     m_combatInitMsgReceived = false;
 }
 
-// E:\gamedcs\remote.cpp:2595 - the generated deleting wrapper; the ordinary
-// destructor is events.obj's.
 VA_COMPGEN(0x00557060, 0x21, SCALAR_DELETING_DTOR,
            CWaitForRemoteBattleDlg)
 
+// The battle wait shows a rightward attack. Unlike the two walking
+// animations, it accepts both devils.
 VA(0x00557090, 0x5C)
 DC_ADDRESS(0x11e948, 0x56)
 MAC_ADDRESS(0x214c04, 0xac)
@@ -2529,9 +2523,9 @@ DC_LOC(2600, 11)
 void CWaitForRemoteBattleDlg::Wait(int playerPos)
 {
     m_playerPos = playerPos;
-    int creature = SRandom(0, 111);
+    int creature = SRandom(eCreaturePikeman, eCreatureChaosHydra);
     Setup((*GameText)[GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE], medFont,
-          akCreatureTypeTraits[creature].m_sprite_name, 12);
+          akCreatureTypeTraits[creature].m_sprite_name, cs_attack_r);
     DoModal(false);
 }
 
@@ -2547,6 +2541,11 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
 
     CNetMsg* netMsg = GetRemoteData(true, NULL);
     if (netMsg) {
+        // The combat message receiver manages its own input. For every
+        // other message the guard releases the buffer on return.
+        //
+        // Evidence: Chinese SoD 0x63b7fb passes NULL to the pointer
+        // constructor at 0x4cd100 through the jump at 0x40d2e2.
         CMessageKill killMsg(NULL);
         if (netMsg->m_subType != RS_COMBAT_INIT)
             killMsg.SetMessage(netMsg);
@@ -2581,9 +2580,7 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
     return 0;
 }
 
-// Inlined into the dispatcher: it resolves and
-// processes every dropped DPID, but closes this modal only when the dropped
-// player is the combat peer it is waiting for.
+// Remember the slot before HandlePlayerDrop clears the network ID.
 DC_ADDRESS(0x11eaf8, 0x46)
 MAC_ADDRESS(0x214e68, 0x84)
 DC_LOC(2660, 7)
@@ -2706,9 +2703,10 @@ void CGameTransferSmack::Start()
                      false);
 }
 
-// DrawCurrentFrame is defined in remote.cpp:2784 in DC. Mac additionally
-// clamps NaN progress to zero; Windows proceeds directly to the frame
-// calculation.
+// The fraction selects a frame from 0 to 20. The displayed percentage
+// is rounded separately. The map can use the animation without text.
+//
+// Evidence: the Mac build replaces NaN with zero before the multiply.
 VA(0x005574b0, 0x12D)
 DC_ADDRESS(0x11ece4, 0x102)
 MAC_ADDRESS(0x215158, 0x160)
@@ -2741,8 +2739,8 @@ void CGameTransferSmack::SetPercentage(float pct)
     gpWindowManager->UpdateScreen(m_x, m_y, 160, 160);
 }
 
-// DC retains an empty body on the console; the Windows helper draws the
-// video frame.
+// Evidence: the Mac and Windows builds draw a frame here.
+// Dreamcast leaves this hook empty.
 DC_ADDRESS(0x11ede8, 0x4)
 MAC_ADDRESS(0x2152b8, 0x24)
 DC_LOC(2784, 3)  // DC stub
@@ -2793,13 +2791,15 @@ MAC_ADDRESS(0x2153bc, 0x54)
 OD_ADDRESS(0x63c160, 0x6c)
 DC_LOC(2816, 3)
 CGameTransferDlg::CGameTransferDlg(bool sending)
-    : CTextDialog(0x12)
+    : CTextDialog(SAVEBACK | DROP_SHADOW)
 {
     m_sending = sending;
 }
 
 VA_COMPGEN(0x00557760, 0x21, SCALAR_DELETING_DTOR, CGameTransferDlg)
 
+// Center a 160 by 160 pixel window. The progress movie starts
+// 15 pixels inside it on both axes.
 VA(0x00557790, 0x51)
 DC_ADDRESS(0x11eed8, 0x5c)
 MAC_ADDRESS(0x215410, 0x74)
@@ -2811,12 +2811,11 @@ void CGameTransferDlg::CalcDimensions(const char* cText, font* pFont,
 {
     winHeight = 160;
     winWidth = 160;
-    winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
-    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
+    winX = (SCREEN_WIDTH - winWidth) / 2;
+    winY = (SCREEN_HEIGHT - winHeight) / 2;
     smack.Setup(winX + 15, winY + 15, m_sending, true);
 }
 
-// E:\gamedcs\remote.cpp:1293
 VA(0x005577f0, 0x11)
 DC_ADDRESS(0x11ef34, 0x2a)
 MAC_ADDRESS(0x215484, 0x18)
@@ -2828,8 +2827,6 @@ CNetMsgHandler::CNetMsgHandler()
     m_pAbortPopupMsg = NULL;
 }
 
-// CNetMsgHandler's scalar deleting destructor, with the small destructor
-// below inlined.
 VA_COMPGEN(0x00557810, 0x45, SCALAR_DELETING_DTOR, CNetMsgHandler)
 MAC_COMPGEN_ADDRESS(0x215568, 0x84, SCALAR_DELETING_DTOR, CNetMsgHandler)
 
@@ -2846,7 +2843,8 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     m_inPopup = inPopup;
     if (m_pAbortPopupMsg) {
         if (m_inPopup) {
-            // Retail bug: the only unguarded msgReceived store.
+            // Retail bug: this path assumes msgReceived is non-null
+            // even though the other paths allow a null output.
             *msgReceived = true;
             return NULL;
         }
@@ -2862,7 +2860,11 @@ CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
     return HandleNetMsg(netMsg);
 }
 
-VA(0x005578d0, 0x30)  // anchor-vtable: slot 0 chain of 0x640f14; Complete-only
+// Detach a handler that is still registered at destruction.
+//
+// Evidence: Chinese SoD 0x63c440 already has this destructor.
+// Dreamcast's older CNetMsgHandler declaration lacks it.
+VA(0x005578d0, 0x30)
 OD_ADDRESS(0x63c440, 0x42)
 CNetMsgHandler::~CNetMsgHandler()
 {
@@ -2870,17 +2872,14 @@ CNetMsgHandler::~CNetMsgHandler()
         pDPlay->SetNetMsgHandler(NULL);
 }
 
-// Out of line here, between the destructor and SetAbortPopupMsg, where
-// retail (0x557900), SoD 3.1's /Od object (0x63c4a0) and Mac (0x2155ec)
-// all have it; Dreamcast's older remote.h defined it in the class (line
-// 629). Retail's body is its own fold group with the out-of-line
-// t_start_spell_bonus/t_start_artifact_bonus::get_bonus_frame: an in-class
-// definition would fold into the inline vector<widget*>::end (0x4e64f0),
-// as LINK never folds an out-of-line COMDAT with an inline one.
+// Evidence: both Chinese SoD and Mac place this getter between the
+// destructor and SetAbortPopupMsg. On Windows the out-of-line body
+// at 0x557900 folds with the two campaign bonus getters. Defining it
+// in the class, as on Dreamcast, changes the fold group.
 VA(0x00557900, 0x4)
 DC_ADDRESS(0x0201f8, 0xc)
 MAC_ADDRESS(0x2155ec, 0x8)
-DC_LOC(629, 1)  // remote.h
+DC_LOC(629, 1)
 CNetMsg* CNetMsgHandler::GetAbortPopupMsg()
 {
     return m_pAbortPopupMsg;
@@ -2924,7 +2923,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
     return NULL;
 }
 
-// Retail initializer 0x5522b0 leaves nextWarning untouched, as does DC.
+// Start sets the first warning delay when the clock is enabled.
 DC_ADDRESS(0x11f060, 0xe)
 MAC_ADDRESS(0x2156cc, 0x18)
 DC_LOC(2912, 6)
@@ -2943,7 +2942,6 @@ OD_ADDRESS(0x63c610, 0x32)
 DC_LOC(2920, 6)
 bool CTurnDuration::IsOn()
 {
-    // DC remote.cpp:2921/2922 and 2925 retain two separate early-outs.
     if (m_currDuration == 0)
         return false;
     if (gbInCampaign)
@@ -2970,15 +2968,19 @@ bool CTurnDuration::IsExpired()
     return false;
 }
 
-// DC lines 2951 and 2964 call IsOn and GameTime::ElapsedSince.
-// Three spellings look odd and are retail's:
-// `((m_currDuration >> 1) << 1) > 120000` rather than
-// `(m_currDuration / 2) * 2`; m_lastWarned is read into a local between the
-// two GameTime::Get() calls; and the last arm assigns 1000 in the THEN arm
-// and 0 in the ELSE. The two Get() calls really are two calls.
+// A warning schedules the next one using the time still available.
+// For a four-minute turn with no pauses or polling delay, in seconds
+//
+//   elapsed    0        60                   180       230 ... 239   240
+//   remaining  240     180                    60        10 ...   1     0
+//              |--------|----------------------|---------|-------|-----|
+//            start    first                one minute   every second  end
+//
+// Evidence: Windows and Chinese SoD sample the time twice, first
+// for the remaining time and then to test the warning interval.
 VA(0x00557af0, 0x208)
 DC_ADDRESS(0x11f108, 0x1f4)
-MAC_ADDRESS(0x2157b8, 0x284)  // anchor-global
+MAC_ADDRESS(0x2157b8, 0x284)
 OD_ADDRESS(0x63c6f0, 0x23f)
 DC_LOC(2950, 68)
 void CTurnDuration::CheckForWarning()
@@ -3138,19 +3140,12 @@ CNetMsgHandlerPause::CNetMsgHandlerPause()
 VA_COMPGEN(0x00557eb0, 0x21, SCALAR_DELETING_DTOR, CNetMsgHandlerPause)
 MAC_COMPGEN_ADDRESS(0x215c94, 0x78, SCALAR_DELETING_DTOR, CNetMsgHandlerPause)
 
-// CAutoArray<CDPlayPlayer>'s two out-of-line destructors; remote.obj emits
-// both the CDPlaySession and the CDPlayPlayer instantiation of each, so the
-// claims name the instantiation. The element is settled by the vftable both
-// bodies store (0x640f24, distinct from CDPlaySession's 0x6400d8 only in its
-// deleting destructor); `CAutoArray<CDPlayPlayer> playerArray` at
-// remote.cpp:2568 is the local whose teardown reaches it. The sibling row
-// at 0x558350 is ~CHeroSessions in multiplayerwindow.cpp.
+// Evidence: UpdateCurrentPlayers owns the CDPlayPlayer array.
+// The session specialization uses a different deleting destructor.
 VA_COMPGEN(0x005583b0, 0x54, CLASS_DTOR, CDPlayPlayer_CAutoArray)
 
 VA_COMPGEN(0x00558490, 0x6C, SCALAR_DELETING_DTOR, CDPlayPlayer_CAutoArray)
 
-// deque<CNetMsg*>'s back-block allocator, the half of the pair army.obj's
-// int deque needed the freeing side of.
 VA_COMPGEN(0x00558500, 0x142, DEQUE_BUYBACK, CNetMsg)
 
 VA(0x00557ee0, 0x91)
@@ -3184,12 +3179,8 @@ CHourGlass::~CHourGlass()
     Stop();
 }
 
-// Start and Stop are inlined into their
-// one caller each (the constructor and the destructor claimed above).
-// Each arm ends in a mouse-thread call when the guard was built with a
-// worker thread, and in a direct pointer store when it was not. Stop
-// deliberately leaves m_thread armed, so an explicit Stop and the later
-// destructor both stop the thread.
+// Stop leaves the thread flag set. An explicit stop while recovering
+// from a dropped player is followed by another at scope exit.
 DC_ADDRESS(0x11f4f8, 0x2a)
 MAC_ADDRESS(0x215d94, 0x44)
 DC_LOC(3125, 7)
@@ -3212,14 +3203,17 @@ void CHourGlass::Start()
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x63cf00, unconfirmed in
+// Complete): no caller requests per-player send queue statistics.
 DC_ADDRESS(0x11f550, 0x94)
+OD_ADDRESS(0x63cf00, 0x78)
 DC_LOC(3142, 13)
 bool GetQueueSize(int toWho, unsigned long& numMsgs,
                   unsigned long& queueSize)
 {
     if (!pDPlay)
         return false;
-    unsigned long dpidTo = 0;
+    unsigned long dpidTo = DPID_ALLPLAYERS;
     if (toWho != NET_MESSAGE_RECIPIENT_ALL)
         dpidTo = gpGame->player[toWho].dpid;
     if (!pDPlay->GetSendQueueSize(gsThisNetPlayerInfo.dpid, dpidTo,
@@ -3228,19 +3222,14 @@ bool GetQueueSize(int toWho, unsigned long& numMsgs,
     return true;
 }
 
-// The 160-byte destructor releases this object's deque of message pointers.
 VA_COMPGEN(0x00557fe0, 0xA0, DEQUE_DTOR, CNetMsg_ptr)
 
-// Both vtables (0x6400d8 and 0x640f24) point to this Add in slot 1.
-// The session and player specializations have identical bytes and relocations;
-// the comparison target uses the session specialization as its representative.
+// Evidence: the session and player arrays share this Add body in
+// vtable slot 1. The session specialization represents both.
 template
-VA(0x00558410, 0x7C)  // COMDAT pairing (ICF-folded CAutoArray<T>::Add)
+VA(0x00558410, 0x7C)
 bool CAutoArray<CDPlaySession>::Add(CDPlaySession* element);
 
-// E:\gamedcs\remote.cpp:3125
-// COMDAT pairing: deque<CNetMsg*>::push_back and its map-growth helper
-// _Growmap. This object is the only one that instantiates the message queue.
 VA_COMPGEN(0x00558080, 0x2CF, DEQUE_PUSH_BACK, CNetMsg_ptr)
 
 VA_COMPGEN(0x00558650, 0x10, DEQUE_CONST_ITERATOR_CTOR, CNetMsg_ptr)

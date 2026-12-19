@@ -7,7 +7,6 @@
 
 #include <memory>
 
-#include "homm3_int.h"
 #include "Point.h"
 #include "Uncopyable.h"
 #include "terrain_type.h"
@@ -53,15 +52,15 @@ private:
     std::auto_ptr<_TImpl> m_painter;
 
 public:
-    TTerrainPlacementOp(TAbstractMap* pMap, TTerrainType terrainType, u32 specialTileFrequency);
+    TTerrainPlacementOp(TAbstractMap* pMap, TTerrainType terrainType, unsigned int specialTileFrequency);
     ~TTerrainPlacementOp();
-    void reset(TTerrainType terrain, u32 strength);
+    void reset(TTerrainType terrain, unsigned int strength);
     void operator()(
-        u32 left, u32 top,
-        u32 rectangleWidth, u32 rectangleHeight);
+        unsigned int left, unsigned int top,
+        unsigned int rectangleWidth, unsigned int rectangleHeight);
 
     // Reroll the full tiles on a layer from the map editor's Tools menu.
-    static void repaintMap(TAbstractMap* pMap, u32 specialTileFrequency);
+    static void repaintMap(TAbstractMap* pMap, unsigned int specialTileFrequency);
 };
 
 #endif  // HOMM3_TERRAINPLACEMENT_H

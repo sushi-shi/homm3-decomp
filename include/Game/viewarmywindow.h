@@ -15,30 +15,18 @@ class bitmapBackedTextWidget;
 class iconWidget;
 struct TCreatureTypeTraits;
 
-// DC's named tail begins at +0x58 after its 0x58-byte CAdvPopup. Retail's
-// proven CAdvPopup is 0x60, and each of the two STLport 12-byte strings
-// expands to a 16-byte VC6 string. Retail's destructor independently
-// confirms their data pointers at +0x70/+0x84 and the total allocation
-// sites bound the resulting 0xb8-byte object.
-// The DC class records agree on method order and private helper/member
-// ownership. Retail allocation and member accesses independently fix layout.
 class TViewArmyWindow : public CAdvPopup {
 public:
-    // Complete retains public action IDs; the older DC enum records UPGRADE_ID.
     enum EWidgetIDs {
         UPGRADE_ID = 300,
-        // The battle view's Faerie Dragon cast button (icm005.def);
-        // combatManager casts get_dragon_spell when the dialog returns it.
+        // Faerie Dragon spell button in combat.
         CAST_SPELL_ID = 301,
-        ACCEPT_ID = 0x7802,
         DISMISS_ID = 0x7803
     };
 
     TViewArmyWindow(TCreatureType army_type, int x0, int y0, bool show_ok);
     TViewArmyWindow(const army* this_army, int x0, int y0,
                     bool show_ok);
-    // The tenth argument is new since Dreamcast. SoD still passes the
-    // group by const reference and uses the creature enum for the upgrade.
     TViewArmyWindow(const armyGroup& group, int iarmy, const hero* this_hero,
                     const town* this_town, int x0, int y0, TCreatureType upgrade,
                     bool show_dismiss, bool show_ok, bool hasAngelicAlliance);
@@ -73,17 +61,11 @@ private:
         AFFECTING_SPELLS_0_ID = 221,
         AFFECTING_SPELLS_1_ID = 222,
         AFFECTING_SPELLS_2_ID = 223,
-        // The bitmapBackedTextWidget the one-army constructor parks in
-        // RolloverWidget: id 0xe0 pushed at 0x5f3940, one past the
-        // spell row and the only widget id in the popup that is not
-        // already named.
         ROLLOVER_ID = 224,
         OK_BORDER_ID = 225
     };
     enum { NWIDGETS = 28, VIEW_ARMY_DELAY = 100, NSPELLS = 3 };
 
-    // Original declaration order from both complete DC class records,
-    // 0x1a93/0x4aff. Bodies and named source-call boundaries remain in the TU.
     void create_background_widget(const hero* this_hero);
     void create_name_widget(const char* name);
     void create_portrait_widget(const char* sprite_name, TTownType town_type, int count);
@@ -103,12 +85,8 @@ private:
     void create_dismiss_widget();
     void create_rollover_widget();
     int convertID2HelpID(int id) const;
-    // The Faerie Dragon's in-combat cast button handler (retail 0x5f5030):
-    // it turns the button's click into a CAST_SPELL_ID widget message.
     static int cast_spell(message& msg);
 
-    // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
-    // keeps this four-byte field at +0x60.
     TCreatureType ArmyType;
     int ArmySize;
     int morale;
@@ -119,13 +97,10 @@ private:
     bool ShowingUpgradeButton;
     bool ShowingDismissButton;
     bool ShowingOkButton;
-    // The three flag bytes leave one byte of natural four-byte alignment
-    // before Influence. DC records 14 real members and no padding field.
-    SpellID Influence[3];
-    int Duration[3];
+    SpellID Influence[NSPELLS];
+    int Duration[NSPELLS];
     bitmapBackedTextWidget* RolloverWidget;
     iconWidget* SpriteWidget;
-
 };
 SIZE(TViewArmyWindow, 0xb8);
 

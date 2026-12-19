@@ -5,47 +5,28 @@
 
 #include "basemgr.h"
 #include "message.h"
+#include "screen.h"
 #include "struct.h"
 
 class Bitmap16Bit;
 class Bitmap816;
 class heroWindow;
 
-// heroWindowManager::dialogReturn's domain: only the byte-proven
-// value is listed (AppWndProc's WM_CLOSE confirm test at 0x4f7cb9);
-// NH3API window_manager.hpp DialogReturnType spelling - the roster
-// grows as consumers prove values.
+// Modal dialogs return a button ID or a timeout.
 enum EDialogReturnType {
     DIALOG_RETURN_TIMEOUT = 9999,
-    // The exit button's id and reply in the windows that close without a
-    // choice. recruitUnit::Open and close broadcast a dim and its undo to
-    // this id in every window beneath the recruit dialog.
+    // Recruiting temporarily dims this button in windows below the dialog.
     DIALOG_RETURN_CLOSE = 0x7800,
     DIALOG_RETURN_CANCEL = 0x7801,
     DIALOG_RETURN_OK = 0x7802,
     DIALOG_RETURN_ACCEPT = 0x7805,
-    // ACCEPT's partner in the iMBType-2 yes/no pair, byte-proven by the
-    // two wandering-stack refusals: advManager::monsters_join (0x4a7000)
-    // and monsters_sell_out (0x4a7250) both ask with iMBType 2 and take
-    // the DECLINE arm on 0x7806, where monsters_flee (0x4a6df0) tests the
-    // same dialog's reply against 0x7805 to take the ACCEPT arm.
-    // StartLocalPlayerTurn takes the DECLINE arm of the gosolo hand-back
-    // dialog on the same value.
+    // Yes/no dialogs use ACCEPT and DECLINE.
     DIALOG_RETURN_DECLINE = 0x7806,
-    // The two picture-choice replies of the iMBType-10 dialog, byte-proven
-    // by advManager::DoEventWarSchool (0x4a7a40): it offers the two
-    // primary-skill pictures 0x1f and 0x20 as iResType1/iResType2 and then
-    // switches the reply over 0x7801 / 0x7809 / 0x780a, taking the FIRST
-    // picture on 0x7809 and the second on 0x780a. Ordinal spellings - the
-    // pairing is proven, the words are not attested.
+    // Picture choices return the selected image or CANCEL.
     DIALOG_RETURN_CHOICE_1 = 0x7809,
     DIALOG_RETURN_CHOICE_2 = 0x780a
 };
 
-// heroWindowManager (Dreamcast size 104). DC puts dialogReturn@56,
-// lastHover@60, lastHoverAK@64, screenBitmap@68; retail
-// widget::Dim reads the screen at [gpWindowManager+0x40], so retail
-// dropped one of the two hover ints.
 class heroWindowManager : public baseManager {
 public:
     heroWindowManager();
@@ -57,10 +38,7 @@ public:
     void RemoveWindow(heroWindow* killWindow);
     int BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, int msgExtra);
 
-    // The dialog pump's per-message handler: retail calls it through
-    // `lea ecx,[msg]; call [ebp+0xc]` - one argument, no stack, i.e. the
-    // /Gr default fastcall applied to a function pointer. Returns an
-    // EMessageDispatchResult.
+    // A handler returns an EMessageDispatchResult for each message.
     typedef int (*TDialogHandler)(message& msg);
 
     int DoDialog(heroWindow* dialogWindow, TDialogHandler dialogFunction,
@@ -68,14 +46,7 @@ public:
     int DoDialogDraw(heroWindow* dialogWindow, TDialogHandler dialogFunction,
                      TDialogHandler dialogDrawFunction, int bFadeIn);
     void DoQuickView(heroWindow* window);
-    // +0x38: NormalDialog's result slot (AppWndProc's WM_CLOSE tests
-    // it against 0x7805, the confirm-OK command).
     int dialogReturn;
-    // +0x3c: DC's lastHover (members.csv heroWindowManager@60), the
-    // first of DC's lastHover/lastHoverAK pair - retail dropped the
-    // second, which is why screenBitmap lands at 0x40 here and 68
-    // there. Byte-proven: DoDialog stores -1 into it right before
-    // AddWindow, exactly where the buka twin writes m_lastHoverId.
     int lastHover;
     Bitmap16Bit* screenBitmap;
     static const SLimitData ScreenLimits;
@@ -84,40 +55,19 @@ public:
     bool isWaitingForFadeIn;
 
 private:
-    // +0x4c: the manager's SECOND owned bitmap. Byte-proven by Close
-    // (0x6022d0), which deletes it through the same virtual slot-0 +
-    // flag-1 tail it uses on screenBitmap, and it is the only member
-    // besides screenBitmap the destructor path touches - the fizzle
-    // source the Save/Release pair works on. Dreamcast supplies the
-    // bmpFizzleSource member name.
-
+    // Snapshot of the old image for a fizzle transition.
     Bitmap16Bit* bmpFizzleSource;
 
 private:
     void SleepAllWindows(bool sleep);
 
 public:
-    // DC winmgr.cpp:844 and :856.
-    // Dreamcast has a separate no-argument body (dc 0x19b1f0, 0x3e bytes)
-    // that translates its combat viewport. Windows has one 800x600 client
-    // surface and no such body: the full-screen form is the default
-    // arguments.
+    // With no rectangle, update the entire client area.
     //
-    // Evidence: every SoD 3.1 /Od caller of `UpdateScreen()` pushes 600,
-    // 800, 0, 0 itself and calls this four-argument body (0x41e6b7 in
-    // TAdventureMapWindow::UpdateHeroLocators, 0x41e4f0); that image, which keeps
-    // every inline member as a function, has no forwarding body. Mac
-    // 0x0186d8 and 0x1a61c0 load the same four arguments ahead of their
-    // call to 0x20df2c. Complete agrees: with a forwarding overload VC6
-    // expands swapManager::IsLeftHero where retail calls it.
-    void UpdateScreen(int x = 0, int y = 0, int width = 800, int height = 600);
-    // Dreamcast's heroWindowManager declares UpdateScreen(const SLimitData&)
-    // with the rectangle overloads of the fizzle functions below (WinMgr.h)
-    // and emits no body for it. combatManager::UpdateCombatArea's extent
-    // overload is its caller here; every function of the 84 units that
-    // include this header keeps its bytes with it.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // Evidence: SoD 3.1 at 0x41e6b7 and Mac at 0x0186d8 pass all four
+    // default values directly. DC has a separate translated combat viewport.
+    void UpdateScreen(int x = 0, int y = 0, int width = SCREEN_WIDTH,
+                      int height = SCREEN_HEIGHT);
     // @dc-declaration-only: 0x1889
     void UpdateScreen(const SLimitData& limits)
     {
@@ -141,9 +91,6 @@ public:
                         int iFadeTime);
 
     void FizzleForwardX(const SLimitData& limits, int fadeTime);
-    // 0x6030c0, the fizzle buffer's release. Order-mapped between
-    // FizzleForwardX and FadeToBlack and byte-shaped: it deletes
-    // bmpFizzleSource through the virtual slot-0 tail and nulls it.
     void ReleaseFizzleSource();
     void FizzleForward(int startX, int startY, int width, int height, int iFadeTime);
 
@@ -172,8 +119,6 @@ private:
     // a body.
     void BlitToScreen(int x, int y, int w, int h);
 
-    // The window list, byte-proven by RemoveWindow: headWindow@0x50,
-    // tailWindow@0x54, lastActive@0x58, activeWindow@0x5c.
     heroWindow* headWindow;
     heroWindow* tailWindow;
 
@@ -182,9 +127,8 @@ public:
     heroWindow* activeWindow;
 };
 
-// Chinese SoD emits the save at 0x445cc0 before the fade at 0x445d70.
-// Dreamcast WinMgr.h:193..200 has the same rectangle overloads and
-// Width/Height calls in the opposite definition order.
+// Evidence: SoD 3.1 emits these rectangle overloads in the opposite order
+// from WinMgr.h on DC.
 DC_ADDRESS(0x070b40, 0x48)
 DC_LOC(198, 3)
 inline void heroWindowManager::SaveFizzleSourceX(const SLimitData& limits)
@@ -201,17 +145,10 @@ inline void heroWindowManager::FizzleForwardX(const SLimitData& limits, int fade
                    limits.Width(), limits.Height(), fadeTime);
 }
 
-// Retail .bss 0x699280, defined in kb.cpp.
 DATA(0x00699280) extern heroWindowManager* gpWindowManager;
 
-// Three cross-TU dialog globals DoDialog drives, defined in winmgr.cpp.
-//   0x6989cc  gbInDialog - set 1 on entry, 0 on
-//             the level-1 cleanup, both normal and unwind paths.
-//   0x698a1c  gbSendMouseMoveMessages - gates
-//             whether MESSAGE_MOUSE_MOVE reaches the dialog window.
-//   0x6aad20  the dialog nest counter: 0->1 arms SetNoDialogMenus(0),
-//             1->0 fires SetNoDialogMenus(1). No DC public; the name is
-//             homm2(buka) BASE lineage (iDialogNestCount), PROVISIONAL.
+// Nested dialogs share the menu lock. Opening the first and closing
+// the last dialog change the system menu state.
 extern int gbInDialog;
 extern int gbSendMouseMoveMessages;
 extern int g_dialogNestCount;

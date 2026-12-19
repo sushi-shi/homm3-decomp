@@ -12,11 +12,14 @@
 #include "hero.h"
 #include "herospec.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "mousemgr.h"
 #include "netgame.h"
+#include "netmsg.h"
 #include "questlogwindow.h"
+#include "remote.h"
 #include "resourcemanager.h"
 #include "sskilltraits.h"
 #include "text.h"
@@ -25,20 +28,16 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// Name fits retail's .bss order; no native spelling.
+// Evidence: the split flag's name is inferred. It affects .bss order.
 DATA(0x006a3d08) static int g_divideMode;
-// swapmgr singleton (bss 0x6a3d30): the ctor stores `this`, Reset/Open/Close
-// consult it. Defined with a zero: retail lays it out behind swapmgr's
-// walk-ordered .bss (docs/vc6/data-layout.md).
 DATA(0x006a3d30) static swapManager* g_swapManager = NULL;
 
-// The shared includes.h helper is named by Reset's four Dreamcast xrefs
-// (dc 0x1ef5c), once around each morale/luck call: the reference-returning
-// template.
-
-// Dreamcast proves the class identity and
-// constructor signature; the CNetMsg base carries two complete hero
-// snapshots (0x938-byte wire extent).
+// The giver sends both heroes together after a move.
+//
+//   byte  0          20                 1190              2360
+//         +----------+------------------+------------------+
+//         | CNetMsg  | left hero        | right hero       |
+//         +----------+------------------+------------------+
 class CHeroUpdateMsg : public CNetMsg {
 public:
     hero m_leftHero;
@@ -94,10 +93,6 @@ public:
     {
     }
 
-    // Inline, at its Dreamcast line ahead of the window's constructor: retail
-    // emits it behind that constructor, ahead of the window's deleting
-    // destructor (0x5ae370, 0x5ae390), when the constructor's expansion of the
-    // edit's needs the vtable.
     VA(0x005ae370, 0x1D)
     DC_ADDRESS(0x15f13c, 0x28)
     MAC_ADDRESS(0x1aa048, 0x48)
@@ -110,29 +105,22 @@ public:
     }
 };
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x1a9fc8, 0x80, IMPLICIT_DTOR, CSwapManagerChatEdit)
 
-// Dreamcast proves the source-level sequence:
-// reserve the widget roster, construct one widget per line, append the two
-// late-owned controls, then register every non-null widget in vector order.
-// Complete adds the SoD background and artifact slots plus the network
-// arrow split.
+// Each hero has a panel. The center holds their shared primary skill
+// icons, the direction of trade and the chat transcript.
 //
-// Evidence: the array parameter fits the SoD 3.1 jump table. Chinese
-// 0x6ab40f stores the chosen background locally. Each later expansion
-// test guards one widget (0x6ae39f, 0x6aeded, 0x6af7f6, 0x6b020a).
-// With type_game_type the four single statements retain the vector
-// insert call. Bracing all four expands it in VC6.
+// Evidence: Chinese SoD 0x6ab40f stores the background choice locally.
+// Each Shadow of Death check adds one widget (0x6ae39f, 0x6aeded,
+// 0x6af7f6, 0x6b020a). Bracing all four checks changes whether VC6
+// inlines the vector insertion.
 VA(0x005aaa80, 0x38E9)
 DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
 OD_ADDRESS(0x6ab3b0, 0x5ed4)
 DC_LOC(210, 245)
 TSwapWindow::TSwapWindow(hero* heroes[])
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                  BACKDROP)
 {
     Widgets.reserve(125);
@@ -140,32 +128,33 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     const char* backgroundName =
         gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, backgroundName, 0x800));
+        0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
     m_chatText = new textWidget(
         325, 250, 148, 306, NULL, "smalfont.fnt",
-        font::CHAT, 0x12d, font::BOTTOM_JUSTIFIED, 0, 8);
+        font::CHAT, kSwapChatText,
+        font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
     m_chatEdit = new CSwapManagerChatEdit(
-        4, 0x242, 0x2d4, 0x12, 0x7f, "", "smalfont.fnt",
+        4, 578, 724, 18, 127, "", "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED, "TStatBar.pcx",
-        0, kSwapChatEdit, 0x100, 0, 7, 5);
+        0, kSwapChatEdit, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
 
     if (gbRemoteOn && g_swapManager->m_humanPlayerTrade) {
         m_leftArrow = new bitmapBorder(
-            366, 250, 67, 271, 0, "trarrowl.pcx", 0x800);
+            366, 250, 67, 271, 0, "trarrowl.pcx", widget::BITMAP_BORDER);
         m_rightArrow = new bitmapBorder(
-            366, 250, 67, 271, 0, "trarrowr.pcx", 0x800);
+            366, 250, 67, 271, 0, "trarrowr.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_leftArrow);
         Widgets.push_back(m_rightArrow);
         m_receiveButton = new button(
             351, 189, 98, 48, kSwapReceiveFromAlly,
-            "trrecb.def", 0, 1, false, 0, 2);
+            "trrecb.def", 0, 1, false, 0, widget::BUTTON);
         UpdateArrows();
     } else {
         if (heroes[1]->playerOwner != gpGame->GetLocalPlayerGamePos()) {
             Widgets.push_back(new bitmapBorder(
                 366, 250, 67, 271, 0,
-                "trarrowr.pcx", 0x800));
+                "trarrowr.pcx", widget::BITMAP_BORDER));
         }
         m_leftArrow = NULL;
         m_rightArrow = NULL;
@@ -175,537 +164,619 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(m_chatText);
 
     Widgets.push_back(new iconWidget(
-        384, 17, 32, 32, 0x73, "pskil32.def",
+        384, 17, 32, 32, kSwapRolloverPrimaryIcon0, "pskil32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        384, 53, 32, 32, 0x74, "pskil32.def",
+        384, 53, 32, 32, kSwapRolloverPrimaryIcon1, "pskil32.def",
         1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        384, 89, 32, 32, 0x75, "pskil32.def",
+        384, 89, 32, 32, kSwapRolloverPrimaryIcon2, "pskil32.def",
         2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        384, 125, 32, 32, 0x76, "pskil32.def",
+        384, 125, 32, 32, kSwapRolloverPrimaryIcon3, "pskil32.def",
         3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        67, 45, 32, 32, 0x69, "un32.def",
+        67, 45, 32, 32, kSwapRolloverSpecialtyLeft, "un32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        103, 45, 32, 32, 0x6f, "pskil32.def",
+        103, 45, 32, 32, kSwapRolloverExperienceLeft, "pskil32.def",
         4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        139, 45, 32, 32, 0x71, "pskil32.def",
+        139, 45, 32, 32, kSwapRolloverSpellPointsLeft, "pskil32.def",
         5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        176, 45, 30, 20, 0x6b, "imrl30.def",
+        176, 45, 30, 20, kSwapRolloverMoraleLeft, "imrl30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        212, 45, 30, 20, 0x6d, "ilck30.def",
+        212, 45, 30, 20, kSwapRolloverLuckLeft, "ilck30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         330, 27, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 3, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftPrimary0,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         330, 63, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 4, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftPrimary1,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         330, 99, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 5, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftPrimary2,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         330, 135, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 6, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftPrimary3,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         44, 17, 200, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x57, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapLeftHeroName,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         103, 63, 32, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x51, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapLeftExperience,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         139, 63, 32, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x53, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapLeftSpellPoints,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(
         10, 44, 52, 36, kSwapLeftQuestLog,
-        "hsbtns4.def", 0, 1, false, 0, 2));
+        "hsbtns4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         10, 132, 48, 30, kSwapSplitLeft,
-        "tsbtns.def", 0, 1, false, 0, 2));
+        "tsbtns.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         46, 515, 22, 46, kSwapLeftBackpackLeft,
-        "hsbtns3.def", 0, 1, false, 0, 2));
+        "hsbtns3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         299, 515, 22, 46, kSwapLeftBackpackRight,
-        "hsbtns5.def", 0, 1, false, 0, 2));
+        "hsbtns5.def", 0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(
-        558, 45, 32, 32, 0x6a, "un32.def",
+        558, 45, 32, 32, kSwapRolloverSpecialtyRight, "un32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        593, 45, 32, 32, 0x70, "pskil32.def",
+        593, 45, 32, 32, kSwapRolloverExperienceRight, "pskil32.def",
         4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        629, 45, 32, 32, 0x72, "pskil32.def",
+        629, 45, 32, 32, kSwapRolloverSpellPointsRight, "pskil32.def",
         5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        666, 45, 30, 20, 0x6c, "imrl30.def",
+        666, 45, 30, 20, kSwapRolloverMoraleRight, "imrl30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        702, 45, 30, 20, 0x6e, "ilck30.def",
+        702, 45, 30, 20, kSwapRolloverLuckRight, "ilck30.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         424, 26, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 8, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightPrimary0,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         424, 62, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 9, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightPrimary1,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         424, 98, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 10, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightPrimary2,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         424, 134, 46, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 11, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightPrimary3,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         555, 17, 200, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x58, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRightHeroName,
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         593, 63, 32, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x52, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRightExperience,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         629, 63, 32, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x54, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRightSpellPoints,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(
         740, 44, 52, 36, kSwapRightQuestLog,
-        "hsbtns4.def", 0, 1, false, 0, 2));
+        "hsbtns4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         740, 132, 48, 30, kSwapSplitRight,
-        "tsbtns.def", 0, 1, false, 0, 2));
+        "tsbtns.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         477, 515, 22, 46, kSwapRightBackpackLeft,
-        "hsbtns3.def", 0, 1, false, 0, 2));
+        "hsbtns3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         730, 515, 22, 46, kSwapRightBackpackRight,
-        "hsbtns5.def", 0, 1, false, 0, 2));
+        "hsbtns5.def", 0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new bitmapBorder(
-        257, 13, 58, 64, 1, NULL, 0x800));
+        257, 13, 58, 64, kSwapRolloverHeroLeft, NULL, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        485, 13, 58, 64, 2, NULL, 0x800));
+        485, 13, 58, 64, kSwapRolloverHeroRight, NULL, widget::BITMAP_BORDER));
 
+    // Each row has seven 32-pixel icons at a 36-pixel pitch. The count
+    // starts one pixel to the right and 22 pixels below its icon.
     Widgets.push_back(new iconWidget(
-        69, 131, 32, 32, 0x0d, "cprsmall.def",
+        69, 131, 32, 32, kSwapRolloverLeftArmy0, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        105, 131, 32, 32, 0x0e, "cprsmall.def",
+        105, 131, 32, 32, kSwapRolloverLeftArmy1, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        141, 131, 32, 32, 0x0f, "cprsmall.def",
+        141, 131, 32, 32, kSwapRolloverLeftArmy2, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        177, 131, 32, 32, 0x10, "cprsmall.def",
+        177, 131, 32, 32, kSwapRolloverLeftArmy3, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        213, 131, 32, 32, 0x11, "cprsmall.def",
+        213, 131, 32, 32, kSwapRolloverLeftArmy4, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        249, 131, 32, 32, 0x12, "cprsmall.def",
+        249, 131, 32, 32, kSwapRolloverLeftArmy5, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        285, 131, 32, 32, 0x13, "cprsmall.def",
+        285, 131, 32, 32, kSwapRolloverLeftArmy6, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         70, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x41, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount0,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         106, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x42, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount1,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         142, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x43, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount2,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         178, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x44, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount3,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         214, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x45, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount4,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         250, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x46, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount5,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         286, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x47, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverLeftArmyCount6,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new iconWidget(
-        487, 131, 32, 32, 0x14, "cprsmall.def",
+        487, 131, 32, 32, kSwapRolloverRightArmy0, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        523, 131, 32, 32, 0x15, "cprsmall.def",
+        523, 131, 32, 32, kSwapRolloverRightArmy1, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        559, 131, 32, 32, 0x16, "cprsmall.def",
+        559, 131, 32, 32, kSwapRolloverRightArmy2, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        595, 131, 32, 32, 0x17, "cprsmall.def",
+        595, 131, 32, 32, kSwapRolloverRightArmy3, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        631, 131, 32, 32, 0x18, "cprsmall.def",
+        631, 131, 32, 32, kSwapRolloverRightArmy4, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        667, 131, 32, 32, 0x19, "cprsmall.def",
+        667, 131, 32, 32, kSwapRolloverRightArmy5, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        703, 131, 32, 32, 0x1a, "cprsmall.def",
+        703, 131, 32, 32, kSwapRolloverRightArmy6, "cprsmall.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
         488, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x48, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount0,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         524, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x49, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount1,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         560, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x4a, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount2,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         596, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x4b, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount3,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         632, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x4c, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount4,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         668, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x4d, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount5,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         704, 153, 29, 20, NULL, "tiny.fnt",
-        font::PRIMARY, 0x4e, font::RIGHT_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapRolloverRightArmyCount6,
+        font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
+    // Equipment slot numbers on the left hero. The right hero uses
+    // the same layout 432 pixels farther right. Each icon is 44 x 44.
+    //
+    //                 0     13   14
+    //    3    6       2          15
+    //                 5          16
+    //    9
+    //      10                4    7
+    //        11              1
+    //   18    12       8         17
+    //
+    // Slot 18 is the extra miscellaneous slot in Shadow of Death.
     Widgets.push_back(new iconWidget(
-        174, 180, 44, 44, 0x96, "artifact.def",
+        174, 180, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotHead, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        233, 392, 44, 44, 0x97, "artifact.def",
+        233, 392, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotShoulders, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        174, 230, 44, 44, 0x98, "artifact.def",
+        174, 230, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotNeck, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        48, 219, 44, 44, 0x99, "artifact.def",
+        48, 219, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotRightHand, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        227, 334, 44, 44, 0x9a, "artifact.def",
+        227, 334, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotLeftHand, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        174, 281, 44, 44, 0x9b, "artifact.def",
+        174, 281, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotTorso, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        96, 219, 44, 44, 0x9c, "artifact.def",
+        96, 219, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotRightRing, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 334, 44, 44, 0x9d, "artifact.def",
+        275, 334, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotLeftRing, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        180, 445, 44, 44, 0x9e, "artifact.def",
+        180, 445, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotFeet, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        48, 293, 44, 44, 0x9f, "artifact.def",
+        48, 293, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        64, 343, 44, 44, 0xa0, "artifact.def",
+        64, 343, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        80, 394, 44, 44, 0xa1, "artifact.def",
+        80, 394, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        96, 445, 44, 44, 0xa2, "artifact.def",
+        96, 445, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        229, 180, 44, 44, 0xa3, "artifact.def",
+        229, 180, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 180, 44, 44, 0xa4, "artifact.def",
+        275, 180, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 226, 44, 44, 0xa5, "artifact.def",
+        275, 226, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 272, 44, 44, 0xa6, "artifact.def",
+        275, 272, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 461, 44, 44, 0xa7, "artifact.def",
+        275, 461, 44, 44,
+        kSwapLeftArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
-            46, 445, 44, 44, 0xa8, "artifact.def",
+            46, 445, 44, 44,
+            kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        606, 180, 44, 44, 0xa9, "artifact.def",
+        606, 180, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotHead, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        665, 392, 44, 44, 0xaa, "artifact.def",
+        665, 392, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotShoulders, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        606, 230, 44, 44, 0xab, "artifact.def",
+        606, 230, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotNeck, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        480, 219, 44, 44, 0xac, "artifact.def",
+        480, 219, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotRightHand, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        659, 334, 44, 44, 0xad, "artifact.def",
+        659, 334, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotLeftHand, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        606, 281, 44, 44, 0xae, "artifact.def",
+        606, 281, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotTorso, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        528, 219, 44, 44, 0xaf, "artifact.def",
+        528, 219, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotRightRing, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 334, 44, 44, 0xb0, "artifact.def",
+        707, 334, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotLeftRing, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        612, 445, 44, 44, 0xb1, "artifact.def",
+        612, 445, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotFeet, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        480, 293, 44, 44, 0xb2, "artifact.def",
+        480, 293, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotMisc1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        496, 343, 44, 44, 0xb3, "artifact.def",
+        496, 343, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotMisc2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        512, 394, 44, 44, 0xb4, "artifact.def",
+        512, 394, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotMisc3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        528, 445, 44, 44, 0xb5, "artifact.def",
+        528, 445, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotMisc4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        661, 180, 44, 44, 0xb6, "artifact.def",
+        661, 180, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 180, 44, 44, 0xb7, "artifact.def",
+        707, 180, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 226, 44, 44, 0xb8, "artifact.def",
+        707, 226, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 272, 44, 44, 0xb9, "artifact.def",
+        707, 272, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 461, 44, 44, 0xba, "artifact.def",
+        707, 461, 44, 44,
+        kSwapRightArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
-            478, 445, 44, 44, 0xbb, "artifact.def",
+            478, 445, 44, 44,
+            kSwapRightArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
+    // Repeat the positions for the clickable layer above the underlays.
     Widgets.push_back(new iconWidget(
-        174, 180, 44, 44, 0x1b, "artifact.def",
+        174, 180, 44, 44, kSwapRolloverLeftArtifact0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        233, 392, 44, 44, 0x1c, "artifact.def",
+        233, 392, 44, 44, kSwapRolloverLeftArtifact1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        174, 230, 44, 44, 0x1d, "artifact.def",
+        174, 230, 44, 44, kSwapRolloverLeftArtifact2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        48, 219, 44, 44, 0x1e, "artifact.def",
+        48, 219, 44, 44, kSwapRolloverLeftArtifact3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        227, 334, 44, 44, 0x1f, "artifact.def",
+        227, 334, 44, 44, kSwapRolloverLeftArtifact4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        174, 281, 44, 44, 0x20, "artifact.def",
+        174, 281, 44, 44, kSwapRolloverLeftArtifact5, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        96, 219, 44, 44, 0x21, "artifact.def",
+        96, 219, 44, 44, kSwapRolloverLeftArtifact6, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 334, 44, 44, 0x22, "artifact.def",
+        275, 334, 44, 44, kSwapRolloverLeftArtifact7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        180, 445, 44, 44, 0x23, "artifact.def",
+        180, 445, 44, 44, kSwapRolloverLeftArtifact8, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        48, 293, 44, 44, 0x24, "artifact.def",
+        48, 293, 44, 44, kSwapRolloverLeftArtifact9, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        64, 343, 44, 44, 0x25, "artifact.def",
+        64, 343, 44, 44, kSwapRolloverLeftArtifact10, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        80, 394, 44, 44, 0x26, "artifact.def",
+        80, 394, 44, 44, kSwapRolloverLeftArtifact11, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        96, 445, 44, 44, 0x27, "artifact.def",
+        96, 445, 44, 44, kSwapRolloverLeftArtifact12, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        229, 180, 44, 44, 0x28, "artifact.def",
+        229, 180, 44, 44, kSwapRolloverLeftArtifact13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 180, 44, 44, 0x29, "artifact.def",
+        275, 180, 44, 44, kSwapRolloverLeftArtifact14, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 226, 44, 44, 0x2a, "artifact.def",
+        275, 226, 44, 44, kSwapRolloverLeftArtifact15, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 272, 44, 44, 0x2b, "artifact.def",
+        275, 272, 44, 44, kSwapRolloverLeftArtifact16, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        275, 461, 44, 44, 0x2c, "artifact.def",
+        275, 461, 44, 44, kSwapRolloverLeftArtifact17, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
-            46, 445, 44, 44, 0x2d, "artifact.def",
+            46, 445, 44, 44, kSwapRolloverLeftArtifact18, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        606, 180, 44, 44, 0x2e, "artifact.def",
+        606, 180, 44, 44, kSwapRolloverRightArtifact0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        665, 392, 44, 44, 0x2f, "artifact.def",
+        665, 392, 44, 44, kSwapRolloverRightArtifact1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        606, 230, 44, 44, 0x30, "artifact.def",
+        606, 230, 44, 44, kSwapRolloverRightArtifact2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        480, 219, 44, 44, 0x31, "artifact.def",
+        480, 219, 44, 44, kSwapRolloverRightArtifact3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        659, 334, 44, 44, 0x32, "artifact.def",
+        659, 334, 44, 44, kSwapRolloverRightArtifact4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        606, 281, 44, 44, 0x33, "artifact.def",
+        606, 281, 44, 44, kSwapRolloverRightArtifact5, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        528, 219, 44, 44, 0x34, "artifact.def",
+        528, 219, 44, 44, kSwapRolloverRightArtifact6, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 334, 44, 44, 0x35, "artifact.def",
+        707, 334, 44, 44, kSwapRolloverRightArtifact7, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        612, 445, 44, 44, 0x36, "artifact.def",
+        612, 445, 44, 44, kSwapRolloverRightArtifact8, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        480, 293, 44, 44, 0x37, "artifact.def",
+        480, 293, 44, 44, kSwapRolloverRightArtifact9, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        496, 343, 44, 44, 0x38, "artifact.def",
+        496, 343, 44, 44, kSwapRolloverRightArtifact10, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        512, 394, 44, 44, 0x39, "artifact.def",
+        512, 394, 44, 44, kSwapRolloverRightArtifact11, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        528, 445, 44, 44, 0x3a, "artifact.def",
+        528, 445, 44, 44, kSwapRolloverRightArtifact12, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        661, 180, 44, 44, 0x3b, "artifact.def",
+        661, 180, 44, 44, kSwapRolloverRightArtifact13, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 180, 44, 44, 0x3c, "artifact.def",
+        707, 180, 44, 44, kSwapRolloverRightArtifact14, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 226, 44, 44, 0x3d, "artifact.def",
+        707, 226, 44, 44, kSwapRolloverRightArtifact15, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 272, 44, 44, 0x3e, "artifact.def",
+        707, 272, 44, 44, kSwapRolloverRightArtifact16, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        707, 461, 44, 44, 0x3f, "artifact.def",
+        707, 461, 44, 44, kSwapRolloverRightArtifact17, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
-            478, 445, 44, 44, 0x40, "artifact.def",
+            478, 445, 44, 44, kSwapRolloverRightArtifact18, "artifact.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        68, 515, 44, 44, 0x59, "artifact.def",
+        68, 515, 44, 44, kSwapRolloverLeftBackpack0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        114, 515, 44, 44, 0x5a, "artifact.def",
+        114, 515, 44, 44, kSwapRolloverLeftBackpack1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        160, 515, 44, 44, 0x5b, "artifact.def",
+        160, 515, 44, 44, kSwapRolloverLeftBackpack2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        206, 515, 44, 44, 0x5c, "artifact.def",
+        206, 515, 44, 44, kSwapRolloverLeftBackpack3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        252, 515, 44, 44, 0x5d, "artifact.def",
+        252, 515, 44, 44, kSwapRolloverLeftBackpack4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        500, 515, 44, 44, 0x5e, "artifact.def",
+        500, 515, 44, 44, kSwapRolloverRightBackpack0, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        546, 515, 44, 44, 0x5f, "artifact.def",
+        546, 515, 44, 44, kSwapRolloverRightBackpack1, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        592, 515, 44, 44, 0x60, "artifact.def",
+        592, 515, 44, 44, kSwapRolloverRightBackpack2, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        638, 515, 44, 44, 0x61, "artifact.def",
+        638, 515, 44, 44, kSwapRolloverRightBackpack3, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        684, 515, 44, 44, 0x62, "artifact.def",
+        684, 515, 44, 44, kSwapRolloverRightBackpack4, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new iconWidget(
-        30, 87, 32, 32, 0xc8, "secsk32.def",
+        30, 87, 32, 32, kSwapRolloverLeftSkill0, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        66, 87, 32, 32, 0xc9, "secsk32.def",
+        66, 87, 32, 32, kSwapRolloverLeftSkill1, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        102, 87, 32, 32, 0xca, "secsk32.def",
+        102, 87, 32, 32, kSwapRolloverLeftSkill2, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        138, 87, 32, 32, 0xcb, "secsk32.def",
+        138, 87, 32, 32, kSwapRolloverLeftSkill3, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        174, 87, 32, 32, 0xcc, "secsk32.def",
+        174, 87, 32, 32, kSwapRolloverLeftSkill4, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        210, 87, 32, 32, 0xcd, "secsk32.def",
+        210, 87, 32, 32, kSwapRolloverLeftSkill5, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        246, 87, 32, 32, 0xce, "secsk32.def",
+        246, 87, 32, 32, kSwapRolloverLeftSkill6, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        282, 87, 32, 32, 0xcf, "secsk32.def",
+        282, 87, 32, 32, kSwapRolloverLeftSkill7, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        484, 87, 32, 32, 0xd0, "secsk32.def",
+        484, 87, 32, 32, kSwapRolloverRightSkill0, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        520, 87, 32, 32, 0xd1, "secsk32.def",
+        520, 87, 32, 32, kSwapRolloverRightSkill1, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        556, 87, 32, 32, 0xd2, "secsk32.def",
+        556, 87, 32, 32, kSwapRolloverRightSkill2, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        592, 87, 32, 32, 0xd3, "secsk32.def",
+        592, 87, 32, 32, kSwapRolloverRightSkill3, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        628, 87, 32, 32, 0xd4, "secsk32.def",
+        628, 87, 32, 32, kSwapRolloverRightSkill4, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        664, 87, 32, 32, 0xd5, "secsk32.def",
+        664, 87, 32, 32, kSwapRolloverRightSkill5, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        700, 87, 32, 32, 0xd6, "secsk32.def",
+        700, 87, 32, 32, kSwapRolloverRightSkill6, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        736, 87, 32, 32, 0xd7, "secsk32.def",
+        736, 87, 32, 32, kSwapRolloverRightSkill7, "secsk32.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new bitmapBorder(
-        4, 578, 724, 18, 0x7a, "TStatBar.pcx", 0x800));
+        4, 578, 724, 18, kSwapStatusBar, "TStatBar.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         4, 578, 724, 18, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7b, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, kSwapStatusText,
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new button(
         732, 567, 64, 30, kSwapTradeRequestDone,
-        "iOkay.def", 0, 1, true, 0x1c, 2));
+        "iOkay.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON));
 
     Widgets.push_back(m_chatEdit);
     if (m_receiveButton)
@@ -728,7 +799,8 @@ MAC_ADDRESS(0x1a5b9c, 0xb0)
 DC_LOC(457, 5)
 TSwapWindow::~TSwapWindow()
 {
-    for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
+    for (std::vector<widget*>::iterator it = Widgets.begin();
+         it != Widgets.end(); ++it)
         delete *it;
 }
 
@@ -772,11 +844,6 @@ void TSwapWindow::UpdateArrows()
     }
 }
 
-// Dreamcast proves this private handler boundary and its CNetMsgHandler
-// base. Retail's Open inlines the constructor: the base constructor call,
-// derived vtable store and final byte clear are all visible at 0x5aeab4.
-// DC's separate line 514 assignment and retail's vtable-then-clear order
-// prove that the byte is assigned in the body, not a member initializer.
 class CSwapMgrNetMsgHandler : public CNetMsgHandler {
 public:
 
@@ -830,6 +897,12 @@ public:
             break;
 
         default:
+            // Retail bug: the base handler normally deletes this message.
+            // The common cleanup below then deletes it again. If a popup
+            // defers a host change, cleanup frees the pending message.
+            //
+            // Evidence: 0x5aec9d calls the base handler, whose normal exit
+            // deletes at 0x557a66. DestroyMsg at 0x5aeca8 uses the same pointer.
             CNetMsgHandler::HandleNetMsg(pNetMsg);
             break;
         }
@@ -839,13 +912,10 @@ public:
         return NULL;
     }
 
-    bool m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
+    bool m_exitRequested;  // The trade ended or the other player disconnected.
 };
 SIZE(CSwapMgrNetMsgHandler, 0x10);
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x1a6778, 0x60, IMPLICIT_DTOR, CSwapMgrNetMsgHandler)
 
 VA(0x005ae500, 0xA9)
@@ -881,6 +951,9 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_netMsgHandler = NULL;
 }
 
+// Cancel any pending split and recalculate morale and luck after the swap.
+//
+// Evidence: Dreamcast calls limit at 0x1ef5c for all four indicators.
 VA(0x005ae5b0, 0x19B)
 DC_ADDRESS(0x15c534, 0x114)
 MAC_ADDRESS(0x1a5eb4, 0x2c0)
@@ -931,15 +1004,9 @@ int swapManager::DrawSwapWin()
     return 0;
 }
 
-// Dreamcast proves the single message local, constructor/helper boundaries,
-// two-by-eight widget walk and final network-handler lifetime; Complete
-// shifts the widget ids and replaces swap_side() with Update(). The portrait
-// pointer goes directly through the four-argument BroadcastMessage ABI (a
-// pointer-to-int cast). DC line 703 uses TTextResource::operator[] for the
-// hero-name format.
 VA(0x005ae750, 0x3A2)
 DC_ADDRESS(0x15c66c, 0x3d8)
-MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
+MAC_ADDRESS(0x1a61d8, 0x478)
 DC_LOC(665, 120)
 int swapManager::Open(int newPriority)
 {
@@ -967,10 +1034,8 @@ int swapManager::Open(int newPriority)
     m_parent->BroadcastMessage(msg);
 
     for (hero = 0; hero < 2; hero++) {
-        // DC line 698 is one portrait-update statement; the portrait pointer
-        // goes directly to the four-argument overload.
         m_parent->BroadcastMessage(
-            MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, hero + 1,
+            MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, kSwapRolloverHeroLeft + hero,
             reinterpret_cast<int>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
 
@@ -978,7 +1043,7 @@ int swapManager::Open(int newPriority)
                 m_heroes[hero]->name, m_heroes[hero]->Level,
                 m_heroes[hero]->get_class_name());
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = hero + 87;
+        msg.codeY = kSwapLeftHeroName + hero;
         msg.extra = reinterpret_cast<int>(gText);
         m_parent->BroadcastMessage(msg);
 
@@ -986,11 +1051,11 @@ int swapManager::Open(int newPriority)
             sprintf(gText, "%d", m_heroes[hero]->experience);
         else
             sprintf(gText, "%dk", m_heroes[hero]->experience / 1000);
-        msg.codeY = hero + 81;
+        msg.codeY = kSwapLeftExperience + hero;
         m_parent->BroadcastMessage(msg);
 
         sprintf(gText, "%d", m_heroes[hero]->mana);
-        msg.codeY = hero + 83;
+        msg.codeY = kSwapLeftSpellPoints + hero;
         m_parent->BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -1002,12 +1067,14 @@ int swapManager::Open(int newPriority)
             if (skillIndex < m_heroes[hero]->numSSs) {
                 int skill = m_heroes[hero]->GetNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
+                msg.codeY = kSwapRolloverLeftSkill0
+                          + hero * kNumSecSkillsPerHero + skillIndex;
                 msg.extra = 3 * skill + m_heroes[hero]->SSLevel[skill] + 2;
                 m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
+                msg.codeY = kSwapRolloverLeftSkill0
+                          + hero * kNumSecSkillsPerHero + skillIndex;
                 msg.extra = widget::WIDGET_DRAWN;
                 m_parent->BroadcastMessage(msg);
             }
@@ -1041,6 +1108,8 @@ int swapManager::Open(int newPriority)
     return 0;
 }
 
+// Always give a dragged item to the left hero when closing, even when
+// the right hero supplied it. The game ignores a failed transfer.
 VA(0x005aed20, 0x9B)
 DC_ADDRESS(0x15ca44, 0x98)
 MAC_ADDRESS(0x1a6650, 0x128)
@@ -1065,6 +1134,8 @@ void swapManager::Close()
     gpAdvManager->Reseed(0, 0);
 }
 
+// In split mode, highlight every other slot that can take this type
+// of creature. An ordinary move highlights just the selected stack.
 VA(0x005aedc0, 0x140)
 DC_ADDRESS(0x15cadc, 0x1ee)
 MAC_ADDRESS(0x1a67d8, 0x204)
@@ -1072,10 +1143,9 @@ OD_ADDRESS(0x6b3ba0, 0x219)
 DC_LOC(816, 94)
 void swapManager::DrawSelector()
 {
-    // Dead in retail (never read; SoD 3.1 /Od 0x6b3ba0, unconfirmed in
-    // Complete): the two columns' left edges, the row's top and the slot size
-    // stored into four short locals that nothing reads, named constants (names
-    // ours).
+    // Dead in retail (never read; SoD 3.1 /Od 0x6b3ba0, unconfirmed in Complete):
+    // Only the stored copies go unused. The drawing code uses each
+    // coordinate and the slot width as immediate constants.
     const short kLeftArmyX = 0x43;
     const short kRightArmyX = 0x1e5;
     const short kArmyY = 0x83;
@@ -1164,8 +1234,12 @@ void swapManager::update_artifact_widget(long id, TArtifact artifact)
     m_parent->BroadcastMessage(msg);
 }
 
-// Dreamcast keeps a type_artifact. Chinese SoD 0x6b3eff loads only
-// the artifact ID for display, as in THeroScreenWindow::update_slot.
+// Locks are counted by slot type. Display them on the highest-numbered
+// empty slots first, using frame 145. When an item fits, draw the old
+// contents underneath the highlight in frame 144.
+//
+// Evidence: Chinese SoD 0x6b3eff loads the ID. Dreamcast keeps a
+// complete type_artifact in this local.
 VA(0x005aef00, 0x24C)
 DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
@@ -1179,8 +1253,8 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
         unsigned int remaining = m_heroes[iHero]->getLockedSlotCount(type);
         if (remaining > 0)
         {
-            const std::bitset<kNumArtifactSlots + 1>& slots = aArtifactSlotMasks[type];
-            for (int i = kNumArtifactSlots + 1; ; )
+            const std::bitset<kNumArtifactSlots>& slots = aArtifactSlotMasks[type];
+            for (int i = kNumArtifactSlots; ; )
             {
                 --i;
                 if (!slots[i])
@@ -1202,26 +1276,25 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
                holding_artifact.type, slot))
     {
         update_artifact_widget(
-            kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
+            kSwapLeftArtifactUnderlay0 + iHero * kNumArtifactSlots + slot,
             artifact);
         update_artifact_widget(
-            kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
+            kSwapRolloverLeftArtifact0 + iHero * kNumArtifactSlots + slot,
             TArtifact(0x90));
     }
     else
     {
         update_artifact_widget(
-            kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
+            kSwapLeftArtifactUnderlay0 + iHero * kNumArtifactSlots + slot,
             eArtifactNone);
         update_artifact_widget(
-            kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
+            kSwapRolloverLeftArtifact0 + iHero * kNumArtifactSlots + slot,
             artifact);
     }
 }
 
-// Dreamcast's ?update_all_slots@swapManager@@AAAXXZ is private.
-// The x86 private member hashes to 6841 in Chinese SoD's 6840..6842
-// interval at 0x6b40b0. The public spelling of this signature gives 6745.
+// Evidence: Dreamcast gives update_all_slots private access. The same
+// signature fits the Chinese SoD jump table at 0x6b40b0.
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
 DC_LOC(962, 10)
@@ -1231,16 +1304,11 @@ void swapManager::update_all_slots()
     int hero;
     for (hero = 0; hero < 2; ++hero)
         for (slot = const_first_artifact_slot;
-             slot < kNumArtifactSlots + 1;
+             slot < kNumArtifactSlots;
              slot++)
-            // Complete adds ordinal 18 to Dreamcast's public TArtifactSlot
-            // domain; keep the proved callee ABI and make that revision
-            // boundary explicit instead of flattening UpdateSlot to int.
-            UpdateSlot(hero, static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            UpdateSlot(hero, static_cast<TArtifactSlot>(slot));
 }
 
-// Dreamcast preserves this source helper boundary; inlined at its sole call
-// in UpdateBackpack, with the parameterized subscript.
 DC_ADDRESS(0x15ce20, 0x84)
 MAC_ADDRESS(0x1a6c8c, 0x108)
 DC_LOC(977, 25)
@@ -1250,7 +1318,6 @@ void swapManager::UpdateBackpackItem(int iHero, int i)
     type_artifact artifact = m_heroes[iHero]->get_backpack(i);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    // Complete shifts the backpack widget band by two from Dreamcast's 0x57.
     msg.codeY = kSwapRolloverLeftBackpack0 + 5 * iHero + i;
     if (artifact.type == eArtifactNone)
     {
@@ -1366,23 +1433,17 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
     Reset();
 }
 
-// Dreamcast proves the two source locals and the get/view/remove/equip/
-// Update/SetPointer/Reset helper order. Complete retains that shared shape
-// and adds combination-artifact handling plus the campaign scenario guard.
-// Every outcome is an arm of one nested if/else chain with no early return,
-// and the combination test reads the combo type and target into locals,
-// as SoD 3.1 /Od 0x6b4640 shows. DC lines 1118/1124 use
-// TTextResource::operator[] for the two trade warnings.
+// Evidence: Chinese SoD 0x6b4640 adds combination artifacts and the
+// campaign check to the older Dreamcast click handler.
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
-MAC_ADDRESS(0x1a71a4, 0x450)  // Main roster/callees + full retail body
+MAC_ADDRESS(0x1a71a4, 0x450)
 DC_LOC(1106, 57)
 void swapManager::handle_artifact_click(long side, long id, bool right_click)
 {
-    TArtifactSlot slot =
-        static_cast<TArtifactSlot>(id) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
-    type_artifact old_artifact = ourHero->get_artifact(TArtifactSlot(slot));
+    type_artifact old_artifact = ourHero->get_artifact(slot);
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -1436,6 +1497,9 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         }
     } else if (!right_click
                && ourHero->canReplaceArtifactInSlot(holding_artifact.type, slot)) {
+        // Retail bug: the warning says only Gelu can carry the blade.
+        // This checks the item already equipped, so it blocks replacing
+        // the blade on another hero and allows giving it to that hero.
         if (gbInCampaign
             && old_artifact.type == eArtifactArmageddonsBlade
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
@@ -1445,7 +1509,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                 (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else if (old_artifact.type == eArtifactNone) {
-            ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
+            ourHero->equip_artifact(holding_artifact, slot);
             if (gpGame->iGameType >= GAME_TYPE_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact.type = eArtifactNone;
@@ -1454,7 +1518,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             Reset();
         } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
-            ourHero->equip_artifact(holding_artifact, TArtifactSlot(slot));
+            ourHero->equip_artifact(holding_artifact, slot);
             if (gpGame->iGameType >= GAME_TYPE_SOD)
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
@@ -1469,7 +1533,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
 VA(0x005af990, 0x251)
 DC_ADDRESS(0x15d2e0, 0x160)
-MAC_ADDRESS(0x1a75f4, 0x1a8)  // roster bracket + body/callees
+MAC_ADDRESS(0x1a75f4, 0x1a8)
 DC_LOC(1168, 38)
 void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
@@ -1523,29 +1587,16 @@ void swapManager::SendHeroUpdate()
         TransmitRemoteData(&CHeroUpdateMsg(m_heroes[0], m_heroes[1]), otherPlayer, true, true);
 }
 
-// Complete's two hero snapshots are 0x492 bytes apart. Retail tears down the
-// two std::string members at CHeroUpdateMsg +0x884 and +0x3f2 in reverse
-// member order; the active VC6 object already emits this exact 123-byte body.
 VA_COMPGEN(0x005afd70, 0x7B, IMPLICIT_DTOR, CHeroUpdateMsg)
 
-// Dreamcast supplies the one exitFlag local, helper boundaries and complete
-// statement order. DC attributes request-done construction, GetOtherHero
-// and transmission to one line at each of 1243, 1259 and 1291, with only
-// exitFlag named; GetOtherHero is evaluated before the packet. Explicit
-// if/else modifier assignments; full-expression packet temporaries.
-// Complete shares the right experience/mana sprintf tail and shares the
-// expired return with the final ExitSwapManager tail (DC returns explicitly
-// at 1245). Each level is preserved across getExperience, so the level
-// snapshots are case-owned; the left count precedes the right icon.
 VA(0x005afdf0, 0xABB)
 DC_ADDRESS(0x15d4ac, 0x986)
-MAC_ADDRESS(0x1a7954, 0xdc0)  // full retail dispatcher + DC dossier
+MAC_ADDRESS(0x1a7954, 0xdc0)
 OD_ADDRESS(0x6b4f60, 0xbf0)
 DC_LOC(1222, 433)
 int swapManager::Main(message& msg)
 {
     int exitFlag = 0;
-    // Inferred binary carriers for the native Boolean click/shift formals.
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightMouse = true;
@@ -1613,55 +1664,56 @@ int swapManager::Main(message& msg)
             case widget::WIDGET_RIGHT_SELECT:
                 switch (msg.codeY)
                 {
-                int skillHero;
-                int skillIndex;
-            case kSwapRolloverLeftSkill0:
-            case kSwapRolloverLeftSkill1:
-            case kSwapRolloverLeftSkill2:
-            case kSwapRolloverLeftSkill3:
-            case kSwapRolloverLeftSkill4:
-            case kSwapRolloverLeftSkill5:
-            case kSwapRolloverLeftSkill6:
-            case kSwapRolloverLeftSkill7:
-                if (holding_artifact.type == eArtifactNone) {
-                    skillHero = 0;
-                    skillIndex = msg.codeY - kSwapRolloverLeftSkill0;
-                    goto show_secondary_skill;
-                }
-                break;
+                    int skillHero;
+                    int skillIndex;
 
-            case kSwapRolloverRightSkill0:
-            case kSwapRolloverRightSkill1:
-            case kSwapRolloverRightSkill2:
-            case kSwapRolloverRightSkill3:
-            case kSwapRolloverRightSkill4:
-            case kSwapRolloverRightSkill5:
-            case kSwapRolloverRightSkill6:
-            case kSwapRolloverRightSkill7:
-                if (holding_artifact.type == eArtifactNone) {
-                    skillHero = 1;
-                    skillIndex = msg.codeY - kSwapRolloverRightSkill0;
+                case kSwapRolloverLeftSkill0:
+                case kSwapRolloverLeftSkill1:
+                case kSwapRolloverLeftSkill2:
+                case kSwapRolloverLeftSkill3:
+                case kSwapRolloverLeftSkill4:
+                case kSwapRolloverLeftSkill5:
+                case kSwapRolloverLeftSkill6:
+                case kSwapRolloverLeftSkill7:
+                    if (holding_artifact.type == eArtifactNone) {
+                        skillHero = 0;
+                        skillIndex = msg.codeY - kSwapRolloverLeftSkill0;
+                        goto show_secondary_skill;
+                    }
+                    break;
 
-                // DC lines 1311-1338 expose two side/index assignments and
-                // one shared GetNthSS/string/dialog scope.
-                show_secondary_skill:
-                    if (skillIndex >= m_heroes[skillHero]->numSSs)
-                        break;
-                    int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
-                    strcpy(gText,
-                           akSSkillTraits[skill].m_levelDescriptions[
-                               m_heroes[skillHero]->SSLevel[skill] - 1]);
-                    NormalDialog(
-                        gText,
-                        rightMouse
-                            ? NORMAL_DIALOG_POPUP
-                            : NORMAL_DIALOG_DEFAULT,
-                        -1, -1, RES_SECONDARY_SKILL,
-                        3 * skill + m_heroes[skillHero]->SSLevel[skill]
-                            + 2,
-                        -1, 0, -1, 0, -1, 0);
-                }
-                break;
+                case kSwapRolloverRightSkill0:
+                case kSwapRolloverRightSkill1:
+                case kSwapRolloverRightSkill2:
+                case kSwapRolloverRightSkill3:
+                case kSwapRolloverRightSkill4:
+                case kSwapRolloverRightSkill5:
+                case kSwapRolloverRightSkill6:
+                case kSwapRolloverRightSkill7:
+                    if (holding_artifact.type == eArtifactNone) {
+                        skillHero = 1;
+                        skillIndex = msg.codeY - kSwapRolloverRightSkill0;
+
+                    // Evidence: the left skill cases jump here in Chinese
+                    // SoD 0x6b4f60. Both sides share one GetNthSS call.
+                    show_secondary_skill:
+                        if (skillIndex >= m_heroes[skillHero]->numSSs)
+                            break;
+                        int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
+                        strcpy(gText,
+                               akSSkillTraits[skill].m_levelDescriptions[
+                                   m_heroes[skillHero]->SSLevel[skill] - 1]);
+                        NormalDialog(
+                            gText,
+                            rightMouse
+                                ? NORMAL_DIALOG_POPUP
+                                : NORMAL_DIALOG_DEFAULT,
+                            -1, -1, RES_SECONDARY_SKILL,
+                            3 * skill + m_heroes[skillHero]->SSLevel[skill]
+                                + 2,
+                            -1, 0, -1, 0, -1, 0);
+                    }
+                    break;
 
                 case kSwapRolloverHeroLeft:
                     if (holding_artifact.type == eArtifactNone
@@ -1764,8 +1816,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverLeftArmy4:
                 case kSwapRolloverLeftArmy5:
                 case kSwapRolloverLeftArmy6:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmy0,
@@ -1781,8 +1832,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverLeftArmyCount4:
                 case kSwapRolloverLeftArmyCount5:
                 case kSwapRolloverLeftArmyCount6:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmyCount0,
@@ -1798,8 +1848,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverRightArmy4:
                 case kSwapRolloverRightArmy5:
                 case kSwapRolloverRightArmy6:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmy0,
@@ -1815,8 +1864,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverRightArmyCount4:
                 case kSwapRolloverRightArmyCount5:
                 case kSwapRolloverRightArmyCount6:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmyCount0,
@@ -1825,12 +1873,8 @@ int swapManager::Main(message& msg)
                     }
                     break;
 
-                // Complete places the paired morale/luck cases before its
-                // three left text cases (the older Dreamcast switch laid the
-                // left text statements first).
                 case kSwapRolloverMoraleLeft:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         gpGame->ShowMoraleInfo(
                             m_heroes[0],
                             rightMouse
@@ -1839,8 +1883,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverLuckLeft:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         gpGame->ShowLuckInfo(
                             m_heroes[0],
                             rightMouse
@@ -1849,8 +1892,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverExperienceLeft:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         int level = m_heroes[0]->Level;
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
@@ -1866,8 +1908,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverSpellPointsLeft:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[0]->name, m_heroes[0]->mana,
@@ -1882,8 +1923,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverSpecialtyLeft:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         strcpy(gText,
                                akHeroSpecificAbilities[m_heroes[0]->id].m_longText);
@@ -1896,11 +1936,8 @@ int swapManager::Main(message& msg)
                     }
                     break;
 
-                // Complete repeats the same paired ordering for the right
-                // hero.
                 case kSwapRolloverMoraleRight:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         gpGame->ShowMoraleInfo(
                             m_heroes[1],
                             rightMouse
@@ -1909,8 +1946,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverLuckRight:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         gpGame->ShowLuckInfo(
                             m_heroes[1],
                             rightMouse
@@ -1919,8 +1955,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverExperienceRight:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         int level = m_heroes[1]->Level;
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT],
@@ -1936,8 +1971,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverSpellPointsRight:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                                 m_heroes[1]->name, m_heroes[1]->mana,
@@ -1952,8 +1986,7 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverSpecialtyRight:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                     {
                         strcpy(gText,
                                akHeroSpecificAbilities[m_heroes[1]->id].m_longText);
@@ -1970,8 +2003,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverLeftPrimary1:
                 case kSwapRolloverLeftPrimary2:
                 case kSwapRolloverLeftPrimary3:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         m_heroes[0]->ViewStat(
                             msg.codeY - kSwapRolloverLeftPrimary0,
                             rightMouse);
@@ -1981,8 +2013,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverRightPrimary1:
                 case kSwapRolloverRightPrimary2:
                 case kSwapRolloverRightPrimary3:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         m_heroes[1]->ViewStat(
                             msg.codeY - kSwapRolloverRightPrimary0,
                             rightMouse);
@@ -1992,8 +2023,7 @@ int swapManager::Main(message& msg)
                 case kSwapRolloverPrimaryIcon1:
                 case kSwapRolloverPrimaryIcon2:
                 case kSwapRolloverPrimaryIcon3:
-                    if (holding_artifact.type
-                        == eArtifactNone)
+                    if (holding_artifact.type == eArtifactNone)
                         m_heroes[1]->ViewStat(
                             msg.codeY - kSwapRolloverPrimaryIcon0,
                             rightMouse);
@@ -2039,8 +2069,6 @@ int swapManager::Main(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Dreamcast and Mac define this helper immediately after Main. VC6
-// expands it at both exits even with the definition below the caller.
 DC_ADDRESS(0x15de34, 0xc)
 MAC_ADDRESS(0x1a8714, 0x18)
 DC_LOC(1660, 3)
@@ -2051,26 +2079,11 @@ int swapManager::ExitSwapManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// Dreamcast retains a substantial WinCE side-swap body. The desktop
-// dispatcher does not call it: SoD 3.1 /Od's Main has no call after the
-// right backpack click, where Dreamcast's attested call site was.
-DC_ADDRESS(0x15de40, 0x4c8)
-DC_LOC(1667, 124)
-inline void swapManager::swap_side()
-{
-}
-
-// Dreamcast proves the source order below: three primary-stat bands, hero
-// heading, morale/luck, fixed status rows, two army bands, two skill bands,
-// and the four artifact/backpack bands; Complete shifts the backpack ids by
-// two. GetArmyName, get_artifact/get_backpack, GetNthSS and
-// get_rollover_text retain their recovered source boundaries. Dreamcast
-// attributes the hero-heading format lookup to TTextResource::operator[].
-// The 115..118 primary-stat band subtracts 115 before indexing the canonical
-// four entries; widget 145 maps to the default arm.
+// The status line and the chat editor occupy the same rectangle.
+// Leave the line alone while the player types a message.
 VA(0x005b08b0, 0x4EF)
 DC_ADDRESS(0x15e308, 0x552)
-MAC_ADDRESS(0x1a872c, 0x5a8)  // retail byte table + DC statement roster
+MAC_ADDRESS(0x1a872c, 0x5a8)
 DC_LOC(1793, 229)
 void swapManager::SetRolloverText(int codeY)
 {
@@ -2151,7 +2164,7 @@ void swapManager::SetRolloverText(int codeY)
         else
             sprintf(gText, cHeroScreen[1],
                     GetArmyName(m_heroes[0]->heroArmy.armies[
-                                    codeY - kSwapRolloverLeftArmy0], 2));
+                                    codeY - kSwapRolloverLeftArmy0]));
         break;
 
     case kSwapRolloverRightArmy0: case kSwapRolloverRightArmy1:
@@ -2163,7 +2176,7 @@ void swapManager::SetRolloverText(int codeY)
         else
             sprintf(gText, cHeroScreen[1],
                     GetArmyName(m_heroes[1]->heroArmy.armies[
-                                    codeY - kSwapRolloverRightArmy0], 2));
+                                    codeY - kSwapRolloverRightArmy0]));
         break;
 
     case kSwapRolloverLeftSkill0: case kSwapRolloverLeftSkill1:
@@ -2204,7 +2217,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverLeftArtifact14: case kSwapRolloverLeftArtifact15:
     case kSwapRolloverLeftArtifact16: case kSwapRolloverLeftArtifact17:
     case kSwapRolloverLeftArtifact18: {
-        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverLeftArtifact0);
         m_heroes[0]->get_artifact(slot).get_rollover_text(gText);
         break;
     }
@@ -2227,7 +2240,7 @@ void swapManager::SetRolloverText(int codeY)
     case kSwapRolloverRightArtifact14: case kSwapRolloverRightArtifact15:
     case kSwapRolloverRightArtifact16: case kSwapRolloverRightArtifact17:
     case kSwapRolloverRightArtifact18: {
-        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        TArtifactSlot slot = static_cast<TArtifactSlot>(codeY - kSwapRolloverRightArtifact0);
         m_heroes[1]->get_artifact(slot).get_rollover_text(gText);
         break;
     }
@@ -2246,14 +2259,11 @@ void swapManager::SetRolloverText(int codeY)
     }
 
     m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                             0x7b, reinterpret_cast<int>(gText));
-    m_parent->DrawWindow(false, 0x7a, 0x7b);
+                             kSwapStatusText, reinterpret_cast<int>(gText));
+    m_parent->DrawWindow(false, kSwapStatusBar, kSwapStatusText);
     gpWindowManager->UpdateScreen(4, 578, 724, 18);
 }
 
-// Dreamcast proves this as one source statement with no locals; inlined in
-// HandleMonster (Mac retains it), keeping the GetNumArmies and ViewArmy call
-// order.
 DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
 DC_LOC(2024, 3)
@@ -2272,8 +2282,7 @@ DC_LOC(2030, 39)
 void swapManager::SwapMons()
 {
     // Dead in retail (never used; SoD 3.1 /Od 0x6b6710, confirmed in Complete):
-    // The local counts occupied stacks. Complete keeps the seven-step walk
-    // at 0x5b0dbb but discards the count. The later guards call GetNumArmies.
+    // The count goes unused. The checks below call GetNumArmies again.
     int slot;
     int nonemptyStacks = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
@@ -2306,7 +2315,7 @@ void swapManager::SwapMons()
 
 VA(0x005b0ef0, 0x1D4)
 DC_ADDRESS(0x15ea00, 0x190)
-MAC_ADDRESS(0x1a8f20, 0x2a4)  // body/callee corroborates
+MAC_ADDRESS(0x1a8f20, 0x2a4)
 OD_ADDRESS(0x6b68f0, 0x216)
 DC_LOC(2072, 63)
 void swapManager::Update()
@@ -2322,6 +2331,7 @@ void swapManager::Update()
         msg.extra = reinterpret_cast<int>(gText);
         for (i = 0; i < kNumPrimarySkills; ++i)
         {
+            // ID 7 separates the two groups of four values.
             msg.codeY = kSwapRolloverLeftPrimary0 + side * 5 + i;
             sprintf(gText,
                     DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
@@ -2331,7 +2341,8 @@ void swapManager::Update()
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
-            msg.codeY = kSwapRolloverLeftArmy0 + side * 7 + i;
+            msg.codeY = kSwapRolloverLeftArmy0
+                      + side * armyGroup::ARMY_GROUP_SLOT_COUNT + i;
             if (m_heroes[side]->heroArmy.armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -2350,7 +2361,8 @@ void swapManager::Update()
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         {
-            msg.codeY = kSwapRolloverLeftArmyCount0 + side * 7 + i;
+            msg.codeY = kSwapRolloverLeftArmyCount0
+                      + side * armyGroup::ARMY_GROUP_SLOT_COUNT + i;
             if (m_heroes[side]->heroArmy.armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -2374,8 +2386,6 @@ void swapManager::Update()
     update_all_slots();
 }
 
-// The older build retains this refresh
-// boundary; Complete inlines it at Main's chat-refresh site.
 DC_ADDRESS(0x15eb90, 0x1a)
 MAC_ADDRESS(0x1a91c4, 0x34)
 DC_LOC(2140, 4)
@@ -2385,8 +2395,7 @@ void swapManager::OnChatUpdate()
     Update();
 }
 
-// Dreamcast proves two snapshot assignments followed by the popup guard and
-// UpdateBackpack(0/1), Update, DrawSwapWin helper order; inlined.
+// Apply the new hero data immediately. A popup delays the redraw.
 DC_ADDRESS(0x15ebac, 0xaa)
 MAC_ADDRESS(0x1a91f8, 0x7a0)
 DC_LOC(2147, 16)
@@ -2405,12 +2414,9 @@ void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
     }
 }
 
-// DC attributes each packet construction, GetOtherHero and transmission to
-// one source row and records no named locals; the packets are unnamed
-// full-expression temporaries.
 VA(0x005b10d0, 0x2A8)
 DC_ADDRESS(0x15ec58, 0x1a0)
-MAC_ADDRESS(0x1a9998, 0x234)  // switch ids/callees + ret 8
+MAC_ADDRESS(0x1a9998, 0x234)
 DC_LOC(2165, 64)
 void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 {
@@ -2510,7 +2516,10 @@ hero* swapManager::GetOtherHero()
     return m_heroes[0];
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6b7020, unconfirmed in Complete):
+// The trade messages address the other hero's owner.
 DC_ADDRESS(0x15ee74, 0x22)
+OD_ADDRESS(0x6b7020, 0x32)
 DC_LOC(2259, 3)
 hero* swapManager::GetOurHero()
 {
@@ -2524,10 +2533,8 @@ MAC_ADDRESS(0x1a9ca4, 0x110)
 DC_LOC(2267, 11)
 bool swapManager::CanModHero(int hero)
 {
-    // Complete lowers this helper as false guards followed by one true tail in
-    // handle_backpack_click, HandleMonster and SwapMons; the older Dreamcast
-    // direct-return expressions do not. The calls, predicates and statement
-    // order are the DC-proved ones.
+    // Hotseat allies can edit both heroes. During a network trade,
+    // the receiver waits for the giver's updates.
     if (iMPNetProtocol == MP_HOTSEAT) {
         if (gpGame->OnSameTeam(
                 m_heroes[hero]->playerOwner,
@@ -2549,12 +2556,9 @@ void swapManager::OnReceiveFromAlly()
     m_parent->UpdateArrows();
     DrawSwapWin();
 
-    // DC line 2294 is one ctor/GetOtherHero/transmit statement, with no locals.
     TransmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
 }
 
-// Dreamcast proves the three-statement helper; inlined in the give-me-stuff
-// dispatcher arm.
 DC_ADDRESS(0x15ef60, 0x70)
 MAC_ADDRESS(0x1a9e44, 0x40)
 DC_LOC(2298, 5)

@@ -10,8 +10,6 @@
 #include <string>
 
 #include "exceptions.h"
-#include "homm3_bool.h"
-#include "homm3_int.h"
 #include "TilePoint.h"
 
 // Zero means an empty cell in both the road and river layers.
@@ -21,11 +19,11 @@ const unsigned int kLineTypeNone = 0;
 // The frames for each shape occupy one contiguous range.
 VA(0x004f9be0, 0xb7)
 MAC_ADDRESS(0x22210c, 0x1ec)
-TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape)
+TLineTilesetTraits::TLineTilesetTraits(unsigned int frameCount, const TLineShape* akTileLineShape)
     : _m_numTiles(frameCount), m_framePatterns(NULL)
 {
-    u32 lineShape;
-    u32 index;
+    unsigned int lineShape;
+    unsigned int index;
     assert(_m_numTiles > 0);
     assert(akTileLineShape != NULL);
 
@@ -65,7 +63,7 @@ TLineTilesetTraits::~TLineTilesetTraits()
 //   W  .  E   W  .  E   E  .  W   E  .  W
 //   SW S SE   NW N NE   SE S SW   NE N NW
 DATA(0x0063fe9c)
-static const s32 g_rmgLineReflectedNeighbours[2][2][kNumDirs] = {
+static const int g_rmgLineReflectedNeighbours[2][2][kNumDirs] = {
     {
         {TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST,
          TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST}, // none
@@ -86,7 +84,7 @@ static const bool g_rmgLineReflections[4][2] = {
 };
 
 MAC_ADDRESS(0x22234c, 0x54)
-u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
+unsigned int TLineTilesetTraits::pickRandom(TLineShape lineShape) const
 {
     assert(lineShape >= 0 && lineShape < kNumLineShapes);
     assert(_m_aLineShapeProps[lineShape].m_numTiles > 0);
@@ -112,12 +110,12 @@ namespace {
 
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
-                          u32 lineType, bool (&abAdjLine)[kNumDirs])
+                          unsigned int lineType, bool (&abAdjLine)[kNumDirs])
 {
     bool abAdjDir[kNumDirs];
     computeAdjacentDirs(pMapFilter->getWidth(), pMapFilter->getHeight(),
                         point.x(), point.y(), abAdjDir);
-    for (u32 dir = 0; dir < kNumDirs; ++dir) {
+    for (unsigned int dir = 0; dir < kNumDirs; ++dir) {
         if (abAdjDir[dir]) {
             TTilePoint adjLoc = TPoint<int>(point) + akAdjOffset[dir];
             abAdjLine[dir] = pMapFilter->getCell(adjLoc).getType() == lineType;
@@ -168,8 +166,8 @@ void computeLineShape(
         return;
     }
     bool hasCornerVariant = traits.getNumTilesOfLineShape(LINE_SE_VARIANT) > 0;
-    for (u32 reflection = 0; reflection < 4; ++reflection) {
-        const s32* order = g_rmgLineReflectedNeighbours
+    for (unsigned int reflection = 0; reflection < 4; ++reflection) {
+        const int* order = g_rmgLineReflectedNeighbours
             [g_rmgLineReflections[reflection][0]][g_rmgLineReflections[reflection][1]];
         if (neighbours[order[TILE_DIR_EAST]] && neighbours[order[TILE_DIR_SOUTH]]) {
             if (hasCornerVariant && (neighbours[order[TILE_DIR_NORTHEAST]] || neighbours[order[TILE_DIR_SOUTHWEST]]))
@@ -213,7 +211,7 @@ MAC_ADDRESS(0x22273c, 0x168)
 void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = painter->getCell(point);
-    u32 oldType = tile.getType();
+    unsigned int oldType = tile.getType();
     bool matches[kNumDirs];
     computeAdjacentLines(painter, point, oldType, matches);
     const TLineTilesetTraits& traits = painter->getTilesetTraits(oldType);
@@ -252,8 +250,8 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
     }
     if (rectangle.left() > 0) {
         point.x(rectangle.left() - 1);
-        u32 first = rectangle.top() > 0 ? rectangle.top() - 1 : 0;
-        u32 end = rectangle.bottom() < pMapFilter->getHeight()
+        unsigned int first = rectangle.top() > 0 ? rectangle.top() - 1 : 0;
+        unsigned int end = rectangle.bottom() < pMapFilter->getHeight()
             ? rectangle.bottom() + 1
             : rectangle.bottom();
         for (point.y(first); point.y() < end; point.y(point.y() + 1)) {
@@ -263,10 +261,10 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
     }
     if (rectangle.right() < pMapFilter->getWidth()) {
         point.x(rectangle.right());
-        u32 first = rectangle.top() > 0 ? rectangle.top() - 1 : 0;
+        unsigned int first = rectangle.top() > 0 ? rectangle.top() - 1 : 0;
         // Retail bug: if one row remains below the rectangle, the right
         // edge skips the tile in that row. The left edge includes it.
-        u32 end = rectangle.bottom() < pMapFilter->getHeight() - 1
+        unsigned int end = rectangle.bottom() < pMapFilter->getHeight() - 1
             ? rectangle.bottom() + 1
             : rectangle.bottom();
         for (point.y(first); point.y() < end; point.y(point.y() + 1)) {
@@ -298,7 +296,7 @@ VA(0x004fa280, 0x30)
 MAC_ADDRESS(0x222c40, 0x4c)
 TLinePlacementOp::TLinePlacementOp(
     TMapLineFilter* newPainter,
-    u32 newLineType,
+    unsigned int newLineType,
     const TTilePoint& start)
     : _m_pMapFilter(newPainter), _m_lineType(newLineType), m_position(start)
 {
@@ -346,8 +344,8 @@ void TLinePlacementOp::operator()(const TTilePoint& destination)
         major = &y;
         minor = &x;
     }
-    u32 error = 0;
-    for (u32 count = major->m_distance; count > 0; --count) {
+    unsigned int error = 0;
+    for (unsigned int count = major->m_distance; count > 0; --count) {
         _placeLine(TTilePoint(x.m_position, y.m_position));
         error += minor->m_distance;
         if (error >= major->m_distance) {
@@ -367,7 +365,7 @@ MAC_ADDRESS(0x222e1c, 0x18c)
 void TLinePlacementOp::_placeLine(const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = _m_pMapFilter->getCell(point);
-    u32 oldType = tile.getType();
+    unsigned int oldType = tile.getType();
     if (oldType == _m_lineType || tile.isBlocked())
         return;
     if (oldType != kLineTypeNone)
@@ -377,7 +375,7 @@ void TLinePlacementOp::_placeLine(const TTilePoint& point)
 
     bool matches[kNumDirs];
     computeAdjacentLines(_m_pMapFilter, point, _m_lineType, matches);
-    u32 direction;
+    unsigned int direction;
     for (direction = 0; direction < kNumDirs; ++direction) {
         if (matches[direction]) {
             TTilePoint adjacent(TPoint<int>(point) + akAdjOffset[direction]);

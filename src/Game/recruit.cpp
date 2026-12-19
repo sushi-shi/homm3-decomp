@@ -3,6 +3,7 @@
 #include "includes.h"
 
 #include <stdio.h>
+#include <string.h>
 #if defined(_MSC_VER)
 #include <xutility>
 #else
@@ -21,11 +22,13 @@
 #include "game.h"
 #include "hero.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "message.h"
 #include "misc.h"
 #include "mousemgr.h"
+#include "palette.h"
 #include "resourcedisplay.h"
 #include "slider.h"
 #include "terrain.h"
@@ -36,31 +39,25 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The recruit dialog's window, .bss 0x69d5e8. Name provisional (the
-// gp<Type> house convention); recruitUnit::Open builds it,
-// recruitUnit::Close RemoveWindow()s and deletes it, and Update
-// broadcasts every widget refresh through it. Mac's direct TOC storage
-// confirms this pointer belongs to the TU rather than a public interface.
+// Evidence: the Mac table of contents stores the window pointer
+// directly. Its source name is inferred.
 DATA(0x0069d5e8) static TRecruitWindow* g_recruitWindow;
-DATA(0x0069d5f4) HMENU__* hmnuRecruitSave;
+DATA(0x0069d5f4) HMENU hmnuRecruitSave;
 
-// Dreamcast original: CreatureBackgroundNames. Complete adds Conflux.
-// Retail stores the neutral entry at 0x68290c; callers fold alignment + 1
-// into the indexed address 0x682910. Mac create_portrait_widget (0x201300)
-// likewise loads table[alignment + 1], retaining the four-byte displacement.
-// Defined here, not in armygrp.cpp: retail's table and its ten literals
-// open recruit.obj's .data (0x68290c..0x6829d3, then iCN6432.def), and
-// Dreamcast has the same run directly ahead of recruit.obj's strings
-// (0x1ce660, then TPrcrt.pcx ... recruitManager).
-DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
+// The neutral backdrop comes first. Town alignments start at zero,
+// so adding one also handles neutral creatures with alignment -1.
+//
+// Evidence: the Complete array and its ten strings precede the button
+// sprites in recruit.obj. Dreamcast has the same order at 0x1ce660
+// with nine backgrounds before Conflux was added.
+DATA(0x0068290c) const char* CreatureBackgroundNames[kNumTownTypes + 1] = {
     "CrBkgNeu.pcx", "CrBkgCas.pcx", "CrBkgRam.pcx", "CrBkgTow.pcx",
     "CrBkgInf.pcx", "CrBkgNec.pcx", "CrBkgDun.pcx", "CrBkgStr.pcx",
     "CrBkgFor.pcx", "CrBkgEle.pcx"
 };
 
-// recruit.cpp-owned rollover text pointers. Each has exactly one retail
-// reader, the SetRolloverText expansion in recruitUnit::Main; the adjacent
-// TRecruitWindow constructor initializes the dialog family that owns them.
+// An upgrade charges only positive differences. Lower costs in one
+// resource never offset higher costs in another.
 VA(0x0054e750, 0x64)
 DC_ADDRESS(0x118adc, 0x5a)
 MAC_ADDRESS(0x14d19c, 0x70)
@@ -92,9 +89,6 @@ void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
            NUM_RESOURCES * sizeof(resCost[0]), resource);
 }
 
-// ---------------------------------------------------------------------
-
-// ---------------------------------------------------------------------
 VA(0x0054e800, 0x4F)
 DC_ADDRESS(0x118b68, 0x4a)
 MAC_ADDRESS(0x14d288, 0x88)
@@ -109,30 +103,23 @@ void RecruitSliderCallback(int state, heroWindow* parent_window)
                                 heroWindow::MAX_WIDGET_ID);
 }
 
-// Retail's 49-slot reserve and the 29 fixed widgets explain the long body:
-// each push_back carries VC6's checked vector-growth path, followed by the
-// variable one-to-four creature cards and a final AddWidget registration
-// pass. The resource columns shift right 24 pixels when no alternate
-// resource exists; retail spells that branchlessly in edi.
-// DC line 193 stores the 0/24 selection in r10, where it had copied
-// altResource for the base call; this DC records no locals for any of the
-// constructor's scopes (not even the clear-loop index), so that register
-// reuse does not distinguish a parameter overwrite from a separate local.
-// Retail's dead-parameter homes do: a separate `xShift` keeps altResource's
-// [ebp+0x10] occupied until its last use, so the vector temporaries color
-// into x2/y2's [ebp+0x8]/[ebp+0xc] as retail does (99.93 -> 100). The
-// parameter overwrite rotated every temporary home one slot. Writing the
-// selection as `altResource != -1 ? 0 : 24` gives retail's inc/neg/sbb
-// in EDI; `== -1 ? 24 : 0`, the if/else and default-then-if forms
-// measured lower.
-// DC lines 207/215/218/224 name the four TTextResource::operator[] calls
-// below; restoring that canonical wrapper is VC6 byte-flat.
-// DC lines 247/249 implement a four-element clear loop, not four source
-// assignments; Mac 0x14e9c8..0x14e9d4 unrolls it. Keep the native loop
-// rather than flattening it to four source stores.
+// Creature cards are 100 pixels wide. All rows start at y=65.
+// The last offered creature determines how many cards to lay out.
+//
+//   cards    x positions in the window
+//     1                    193
+//     2              133         253
+//     3       30           193           356
+//     4       28     138         248     358
+//
+// A gold-only price shifts both gold columns right by 24 pixels.
+//
+// Evidence: assigning the shift back to altResource changes the Windows
+// temporary locations. Dreamcast clears four portrait pointers in a
+// loop. Mac 0x14e624 passes the M key to the Maximum button.
 VA(0x0054e850, 0x1295)
 DC_ADDRESS(0x118bb4, 0xc08)
-MAC_ADDRESS(0x14d310, 0x186c)  // unique x86/DC structure + constructor call
+MAC_ADDRESS(0x14d310, 0x186c)
 OD_ADDRESS(0x630710, 0x1193)
 DC_LOC(192, 97)
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
@@ -140,7 +127,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     : heroWindow(x2, y2, 485, 395,
                  SAVEBACK | DROP_SHADOW)
 {
-    int xShift = (altResource != -1) ? 0 : 24;
+    int xShift = (altResource != const_no_resource) ? 0 : 24;
 
     Widgets.reserve(49);
     Widgets.push_back(new bitmapBorder(0, 0, 485, 395, 0,
@@ -169,11 +156,11 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.push_back(new iconWidget(xShift + 74, 243,
         32, 32, RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(122, 243, 32, 32,
         RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new textWidget(xShift + 66, 279,
         48, 17,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
@@ -221,11 +208,11 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.push_back(new iconWidget(xShift + 332, 243,
         32, 32, RECRUIT_TOTAL_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(380, 243, 32, 32,
         RECRUIT_TOTAL_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, recruitResourceSprite, "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new textWidget(xShift + 324, 279,
         48, 17,
         DATA_COMPGEN(0x00691210, recruitEmptyText, ""),
@@ -251,7 +238,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         0x800));
     m_maximumButton = new button(134, 313, 64, 32, RECRUIT_MAXIMUM_ID,
         DATA_COMPGEN(0x006829ec, recruitMaximumButton, "ircbtns.def"),
-        0, 1, false, 0x32, 2);
+        0, 1, false, KEYCODE_M, 2);
     Widgets.push_back(m_maximumButton);
 
     Widgets.push_back(new bitmapBorder(211, 312, 66,
@@ -322,14 +309,12 @@ TRecruitWindow::~TRecruitWindow()
         delete *it;
 }
 
-// Complete-only elemental-card rule: when the campaign/version flag is
-// zero, the four base elementals have alignment -1 and select the neutral
-// background at table index zero. `name_y` is genuinely unused here; the
-// constructor uses it for the adjacent name widgets after calling this
-// helper.
+// RoE uses the neutral background for the four basic elementals.
+// The callers still pass a y coordinate for a name, but this version
+// creates only the background, creature sprite and selection frame.
 VA(0x0054fb90, 0x30D)
 DC_ADDRESS(0x119820, 0x12c)
-MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
+MAC_ADDRESS(0x14ec28, 0x2a0)
 OD_ADDRESS(0x631e40, 0x1d0)
 DC_LOC(302, 13)
 void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_y, TCreatureType creature, long slot)
@@ -374,7 +359,7 @@ int recruitUnit::Open(int newPriority)
     g_recruitWindow->BroadcastMessage(msg);
 
     sprintf(gText, "%s %s",
-        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], GetArmyName(monsterType, 2));
+        (*GameText)[GENERAL_TEXT_RECRUIT_TITLE], GetArmyName(monsterType));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -388,7 +373,7 @@ int recruitUnit::Open(int newPriority)
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    if (altResource != -1) {
+    if (altResource != const_no_resource) {
         sprintf(gText, "%d", resourcesPerTroop);
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
@@ -435,6 +420,8 @@ int recruitUnit::Open(int newPriority)
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
+    // Visit occupied cards in reverse so the first stock pointer
+    // remains selected when the window opens.
     for (int slot = 3; slot >= 0; slot--) {
         if (g_recruitWindow->m_creatureWidgets[slot])
             Update(true, slot);
@@ -447,6 +434,8 @@ int recruitUnit::Open(int newPriority)
 
     g_recruitWindow->m_quantitySlider->SetResolution(maxAvail + 1);
     updateNeeded = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x63243f, confirmed in Complete):
+    // Open clears this flag even though no error path tests it.
     errorExit = 0;
     g_recruitWindow->m_acceptButton->enable(false);
 
@@ -472,8 +461,7 @@ int recruitUnit::Open(int newPriority)
     return 0;
 }
 
-// This body is what types townManager's +0x13c: it calls
-// TResourceDisplay::Update through the member.
+// Restore the menu that was active before recruitment.
 VA(0x005502d0, 0x8C)
 DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
@@ -483,11 +471,10 @@ void recruitUnit::Close()
 {
     gpWindowManager->RemoveWindow(g_recruitWindow);
     delete g_recruitWindow;
-    // DIALOG_RETURN_CLOSE is the exit-button id the whole window family
-    // uses.
     gpWindowManager->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-    if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
+    // Open clears updateNeeded and the purchase handler never sets it.
+    if (type == TOWN && updateNeeded && bInTownMainScreen) {
         gpTownManager->ResetStrips();
         gpTownManager->townBank->Update(true, false);
     }
@@ -495,15 +482,9 @@ void recruitUnit::Close()
     KBChangeMenu(hmnuRecruitSave);
 }
 
-// E:\gamedcs\recruit.cpp:492
-// Both directions pair each war machine with its own artifact (Ammo Cart
-// artifact 5 with creature 0x94, First Aid Tent 6 with 0x93), exactly
-// inverse to each other.
-// SiegeMonsterToSiegeArtifact has no out-of-line retail body:
-// recruitUnit::Update is its only call site, so /Ob2
-// inlined it there as the jump table at 0x5504d4 and /OPT:REF dropped
-// the unreferenced standalone copy. Dreamcast records an external
-// (S_GPROC32) recruit.obj procedure.
+// War machines use creature IDs in the dialog and artifact IDs in
+// the hero's inventory. The two tables are inverses, including the
+// reversed order of the First Aid Tent and Ammo Cart.
 DC_ADDRESS(0x119d64, 0x32)
 MAC_ADDRESS(0x14f3cc, 0x50)
 DC_LOC(473, 16)
@@ -542,24 +523,12 @@ TCreatureType siege_artifact_to_creature(TArtifact engine)
     return eCreatureNone;
 }
 
-// Windows Update matches all 55 CFG blocks and 29 calls. The remaining
-// products at +0x390/+0x41c needed each per-troop cost's address expression
-// created before numberToBuy's. Reversing the multiplication is byte-flat;
-// operand references after UpdateCost restore the retail cost-first imul.
-// Mac code0+0x14f85c loads numberToBuy before goldPerTroop too; this does
-// not decide VC6's load order. Reviewed retail ABI aliases for gpCurrentPlayer
-// and gSystemPalette make the named relocations agree but do not change the
-// 99.989845% score, so this source keeps the canonical global names.
-// The reviewed Mac Update and native-header candidate are both 1484 B;
-// 1367/1484 bytes and all 33 ordered calls agree. Mac's 20 uses of the
-// recruit-window pointer resolve directly to the TU's zero-filled TOC cell.
-// Remaining Mac differences are register and stack-home choices; this does
-// not decide VC6's load order at the Windows multiplication sites.
-// DC line 521 calls TTextResource::operator[] for the recruit title. Restoring
-// that canonical source call is VC6 byte-flat and clears its audit finding.
+// Quantity is limited by stock, gold and the first other resource
+// with a nonzero price. A siege engine is available only if the
+// hero does not already have the corresponding artifact.
 VA(0x005503a0, 0x594)
 DC_ADDRESS(0x119dcc, 0x4b4)
-MAC_ADDRESS(0x14f46c, 0x5cc)  // anchor-global
+MAC_ADDRESS(0x14f46c, 0x5cc)
 DC_LOC(511, 153)
 void recruitUnit::Update(bool new_monster, long slot)
 {
@@ -572,7 +541,7 @@ void recruitUnit::Update(bool new_monster, long slot)
 
     sprintf(gText, "%s %s",
         (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
-        GetArmyName(monsterType, 2));
+        GetArmyName(monsterType));
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = RECRUIT_TITLE_ID;
@@ -596,7 +565,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     g_recruitWindow->BroadcastMessage(msg);
 
     long maxGold = gpCurPlayer->resources[GOLD] / goldPerTroop;
-    if (altResource != -1) {
+    if (altResource != const_no_resource) {
         int byResource = gpCurPlayer->resources[altResource] / resourcesPerTroop;
         maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
@@ -643,7 +612,7 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.extra = reinterpret_cast<int>(gText);
     g_recruitWindow->BroadcastMessage(msg);
 
-    if (altResource == -1)
+    if (altResource == const_no_resource)
         resourcesPerTroop = 0;
     totalResources = numberToBuy * resourcesPerTroop;
     sprintf(gText, "%d", totalResources);
@@ -691,9 +660,8 @@ void recruitUnit::Update(bool new_monster, long slot)
     g_recruitWindow->BroadcastMessage(msg);
 }
 
-// SoD emits SetRolloverText at 0x6330e0 immediately before Main.
-// An explicit inline definition puts it after Main. Complete expands
-// the ordinary helper in Main (0x550940).
+// Evidence: SoD 0x6330e0 emits this ordinary method before Main.
+// Marking it inline moves it after Main.
 DC_ADDRESS(0x11a280, 0x74)
 MAC_ADDRESS(0x14fa38, 0xec)
 DC_LOC(666, 25)
@@ -714,9 +682,6 @@ void recruitUnit::SetRolloverText(int codeY)
         break;
     }
 
-    // Mac 0x14fab0..0x14fac4 passes gText directly as the four-int
-    // broadcast payload; the callee owns message construction. DC line 687
-    // also calls that overload, with no recorded caller message operation.
     g_recruitWindow->BroadcastMessage(MESSAGE_WIDGET,
         widget::WIDGET_SET_TEXT, RECRUIT_STATUS_ID, reinterpret_cast<int>(gText));
     g_recruitWindow->DrawWindow(false, RECRUIT_STATUS_BAR_ID,
@@ -725,8 +690,8 @@ void recruitUnit::SetRolloverText(int codeY)
         g_recruitWindow->y + 370, 468, 18);
 }
 
-// Mac 0x14fb24 is retained at both timeout/remote-abort call sites
-// (0x14fb94 and 0x14fc10).
+// A timeout and a network abort both close the dialog without
+// committing the selected quantity.
 DC_ADDRESS(0x11a2f4, 0x18)
 MAC_ADDRESS(0x14fb24, 0x30)
 DC_LOC(693, 6)
@@ -739,29 +704,15 @@ int ExitRecruitUnit(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// The message command map is fixed by the retail switch tables: 0x20e is the
-// typed quantity, 0x214 the maximum button, 0x21a..0x21d the four creature
-// borders, and 0x7801/0x7802 the cancel/accept controls. Right-select is
-// carried independently in qualifier bit 9 and opens a quick army view.
-// DC 705..723 and Mac 0x14fb94/0x14fc10 return through ExitRecruitUnit at
-// the timeout and at the remote abort; VC6 merges the two expansions into
-// the tail after the network check.
-// DC local `exitFlag` (int, stack-homed; DC 752, 1045, 1058) and Mac r23
-// (0x14fd30, 0x1502ac, 0x1502d4, 0x150360, 0x150618, 0x150670) are the
-// finish flag: three arms set it, the full-backpack arm clears it again, and
-// one test after the widget-command switch ends the dialog. VC6 threads the
-// three constant stores straight into that block. The right-click bit is a
-// separate value (DC r13 from the braced if/else at 754..761, Mac r24).
-// Mac reloads numberToBuy for every slider update and for the cancel
-// arm's accept-button state, and returns from the unchanged-hover test
-// (DC 1069/1070, Mac 0x1506a8).
-// The admitted Mac Main pair is currently unavailable: CodeWarrior emits an
-// anonymous 16-byte zero template for DC's const mon_type[4] array that Mac
-// retail never loads; Main also expands SetRolloverText in the candidate while
-// Mac retail calls its retained helper.
+// Left-click a different card to select it or the selected card to
+// inspect it. Right-click previews any card without changing the order.
+//
+// Evidence: Dreamcast records exitFlag separately from the right-click
+// modifier and four scopes for the army window. Mac 0x14fb94 and
+// 0x14fc10 retain the two ExitRecruitUnit calls.
 VA(0x00550940, 0xA08)
 DC_ADDRESS(0x11a30c, 0x970)
-MAC_ADDRESS(0x14fb54, 0xb8c)  // anchor-callee + switch-table bracket
+MAC_ADDRESS(0x14fb54, 0xb8c)
 DC_LOC(704, 374)
 int recruitUnit::Main(message& msg)
 {
@@ -974,7 +925,7 @@ int recruitUnit::Main(message& msg)
 
                 gpCurPlayer->resources[GOLD] -=
                     numberToBuy * goldPerTroop;
-                if (altResource != -1)
+                if (altResource != const_no_resource)
                     gpCurPlayer->resources[altResource] -=
                         numberToBuy * resourcesPerTroop;
                 *numAvail -= static_cast<short>(numberToBuy);
@@ -983,7 +934,7 @@ int recruitUnit::Main(message& msg)
                 g_recruitWindow->m_acceptButton->enable(numberToBuy != 0);
 
                 if (MonType2 == eCreatureNone
-                    || type == RECRUIT_SOURCE_TOWN) {
+                    || type == TOWN) {
                     exitFlag = 1;
                 } else {
                     Update(true, selectedPosition);
@@ -1016,10 +967,7 @@ int recruitUnit::Main(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Dreamcast and Mac keep this source-visible helper out of line. Without an
-// explicit inline specifier, VC6 still expands it in all three constructors.
-// Raw NB11 names the sole surviving local `resCost`, while the body calls the
-// exact GetMonsterCost helper before deriving the two costs.
+// The dialog has room for gold and one other resource per creature.
 DC_ADDRESS(0x11ac7c, 0x88)
 MAC_ADDRESS(0x1506e0, 0xd8)
 DC_LOC(1082, 26)
@@ -1038,17 +986,15 @@ void recruitUnit::UpdateCost()
         altResource = i;
         resourcesPerTroop = resCost[altResource];
     } else {
-        altResource = -1;
+        altResource = const_no_resource;
         resourcesPerTroop = 0;
     }
 }
 
-// The ten Dreamcast parameters each land on the field the DC roster names,
-// the first (type, count-pointer) pair also seeding monsterType/numAvail.
-// DC lines 1121..1141 preserve the full field-store order below.
+// An army purchase adds creatures directly to the supplied group.
 VA(0x00551350, 0x101)
 DC_ADDRESS(0x11ad04, 0xae)
-MAC_ADDRESS(0x1507b8, 0xc4)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
+MAC_ADDRESS(0x1507b8, 0xc4)
 OD_ADDRESS(0x634290, 0xe2)
 DC_LOC(1120, 27)
 recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
@@ -1057,7 +1003,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     TCreatureType _MonType3, short* _numMon3,
     TCreatureType _MonType4, short* _numMon4)
 {
-    type = RECRUIT_SOURCE_NONE;
+    type = -1;
     view_only = false;
     bInTownMainScreen = 0;
     thisHero = NULL;
@@ -1078,12 +1024,10 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     UpdateCost();
 }
 
-// The nine hero-flavoured parameters; identical body with thisHero taking
-// the armyGroup pair's place. DC lines 1159..1179 establish the complete
-// field-store order below.
+// A war machine purchase gives an artifact to the hero.
 VA(0x00551460, 0xFE)
 DC_ADDRESS(0x11adb4, 0xa4)
-MAC_ADDRESS(0x15087c, 0xc0)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
+MAC_ADDRESS(0x15087c, 0xc0)
 OD_ADDRESS(0x6343b0, 0xe0)
 DC_LOC(1158, 27)
 recruitUnit::recruitUnit(hero* _thisHero,
@@ -1092,9 +1036,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     TCreatureType _MonType3, short* _numMon3,
     TCreatureType _MonType4, short* _numMon4)
 {
-    // DC lines 1159..1179 put the source fields in this order after
-    // baseManager construction.
-    type = RECRUIT_SOURCE_NONE;
+    type = -1;
     view_only = false;
     bInTownMainScreen = 0;
     thisHero = _thisHero;
@@ -1115,6 +1057,12 @@ recruitUnit::recruitUnit(hero* _thisHero,
     UpdateCost();
 }
 
+// Upgrading a dwelling adds a choice without adding stock. Either
+// purchase debits the same population counter.
+//
+//   card 0   upgraded creature  ---+
+//                                   +--> population[newDwellingIndex]
+//   card 1   basic creature     ---+
 VA(0x00551560, 0x14B)
 DC_ADDRESS(0x11ae58, 0xca)
 MAC_ADDRESS(0x15093c, 0x130)
@@ -1122,7 +1070,7 @@ DC_LOC(1188, 27)
 recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen)
 {
     bInTownMainScreen = bInInTownMainScreen;
-    type = RECRUIT_SOURCE_TOWN;
+    type = TOWN;
     thisHero = NULL;
     monsterType = gDwellingType[newTown->townType][newDwellingIndex];
     numAvail = &newTown->population[newDwellingIndex];
@@ -1146,8 +1094,6 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     UpdateCost();
 }
 
-// Dreamcast and Mac retain this constructor;
-// inlined into the sole Windows caller, QuickViewRecruit.
 DC_ADDRESS(0x11af24, 0x74)
 MAC_ADDRESS(0x150a6c, 0x58)
 DC_LOC(1219, 3)
@@ -1182,7 +1128,9 @@ void QuickViewRecruit(town* newTown, int newDwellingIndex)
     QuickViewRecruit(MonType, numMon);
 }
 
-// DC recruit.cpp:1295 names GetArmyName.
+// Evidence: Dreamcast and Android take a char here. Windows passes
+// a full-width creature ID from 0x551768 to 0x551780. The SoD jump
+// allows buckets 2390..2392, with TCreatureType at 2391 and char at 2817.
 VA(0x00551780, 0x641)
 DC_ADDRESS(0x11b028, 0x514)
 MAC_ADDRESS(0x150bb8, 0x688)
@@ -1209,7 +1157,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
         ResCost = resCost[altResource];
         resourceX = 0;
     } else {
-        altResource = -1;
+        altResource = const_no_resource;
         ResCost = 0;
         resourceX = 24;
     }
@@ -1231,7 +1179,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     recruitWindow->BroadcastMessage(msg);
 
     recruitWindow->AddWidget(new textWidget(0, 20, 161, 20,
-        GetArmyName(MonType, 2),
+        GetArmyName(MonType),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, RECRUIT_CREATURE_NAME_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
@@ -1262,13 +1210,13 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
         RECRUIT_COST_GOLD_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),
-        6, 0, false, 0,
+        GOLD, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN), -1);
     recruitWindow->AddWidget(new iconWidget(90, 238, 32, 32,
         RECRUIT_COST_RESOURCE_ICON_ID,
         DATA_COMPGEN(0x00660224, quickRecruitResourceSprite,
             "resource.def"),
-        6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN), -1);
+        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN), -1);
     recruitWindow->AddWidget(new textWidget(resourceX + 40, 273, 32, 17,
         DATA_COMPGEN(0x00691210, quickRecruitEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, quickRecruitSmallFont, "smalfont.fnt"),
@@ -1289,7 +1237,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     msg.extra = reinterpret_cast<int>(gText);
     recruitWindow->BroadcastMessage(msg);
 
-    if (altResource != -1) {
+    if (altResource != const_no_resource) {
         sprintf(gText,
             DATA_COMPGEN(0x00660a1c, quickRecruitDecimalFormat, "%d"),
             ResCost);
@@ -1321,6 +1269,4 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     gpWindowManager->DoQuickView(recruitWindow);
 }
 
-// COMDAT pairing: vector<widget*>::insert, the single shared COMDAT window
-// constructors all over the tree reach.
 VA_COMPGEN(0x0054d120, 0x209, VECTOR_INSERT, widget)

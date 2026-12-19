@@ -26,26 +26,21 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Source-private active-window slot. Retail's constructor stores `this` at
-// 0x59be77 and the destructor clears the same address before widget teardown.
-// Name fits retail's .bss order; no native spelling.
+// Dead in retail (never read; confirmed in Complete):
+// The book records itself while open and clears the pointer on close.
+//
+// The only references are stores at 0x59be77 and 0x59c916 in Complete
+// and 0x695131 and 0x6968a1 in SoD 3.1. The name is inferred.
 DATA(0x006a34ec) static TSpellbookWindow* g_spellbook;
 
-// Complete retains the DC static member and initializes it to the same
-// sentinel used for every empty SpellMap slot.
+// Remember the page and school until the hero or spell context changes.
 DATA(0x00684b40) int TSpellbookWindow::LastPage = -1;
 DATA(0x00684b44) TSpellbookWindow::TSpellContext
     TSpellbookWindow::LastContext = TSpellbookWindow::eContextInvalid;
-// The hero of the last spellbook instance: the constructor resets the
-// remembered view when the spellbook changes heroes. Defined here, between
-// LastContext and the hover cache, in retail's .data order.
 DATA(0x00684b48) THeroID TSpellbookWindow::LastHero = eHeroNone;
 
-// Complete places the current school in zero-fill storage immediately
-// before get_level_string's five-pointer table.  The handler and constructor
-// both retain it across spellbook instances. Defined with a zero: retail lays
-// it out behind the walk-ordered .bss, ahead of get_level_string's table
-// (docs/vc6/data-layout.md); Dreamcast keeps it in .data.
+// Complete places the explicit zero initializer before the five level
+// strings in .bss. Dreamcast keeps LastSchool in .data.
 DATA(0x006a34f4) TSpellSchool TSpellbookWindow::LastSchool = const_invalid_school;
 
 VA(0x0059ba80, 0x1D)
@@ -74,7 +69,6 @@ inline int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
     return 0;
 }
 
-// Dreamcast retains both calls from DisplayNewSchool.
 DC_ADDRESS(0x14d3cc, 0x12)
 DC_LOC(103, 3)
 inline TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
@@ -83,16 +77,13 @@ inline TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
                                  : eSchoolAll;
 }
 
-// Dreamcast retains this source-private helper out of line, as does Mac;
-// inlined in get_spell_description.
+// Dreamcast and Mac keep this helper out of line. Complete expands it
+// in both get_spell_description and GotoPage.
 DC_ADDRESS(0x14bc80, 0x74)
 MAC_ADDRESS(0x18ada4, 0xec)
 DC_LOC(115, 5)
 static const char* get_level_string(SpellID spell)
 {
-    // Retail: construction guard 0x6a34dc and the five label pointers at
-    // 0x6a34f8 (stored by the inlined copies in get_spell_description and
-    // GotoPage, indexed by get_spell_description).
     DATA_COMPGEN_GUARD(0x006a34dc, levelStringsGuard, level_strings)
     DATA(0x006a34f8)
     static const char* level_strings[] = {
@@ -102,15 +93,14 @@ static const char* get_level_string(SpellID spell)
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_FOUR_LABEL],
         (*GameText)[GENERAL_TEXT_SPELL_LEVEL_FIVE_LABEL]
     };
-    // DC117 initializes the five labels; DC119 reads the level, subtracts
-    // one and indexes this table.
     return level_strings[akSpellTraits[spell].m_level - 1];
 }
 
-// The ordinary get_level_string helper takes the bound lookup index.
+// A rollover shows the first line and the spell level. The full description
+// includes the hero's damage bonus for a damage spell.
 VA(0x0059baa0, 0x341)
 DC_ADDRESS(0x14bcf4, 0x194)
-MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
+MAC_ADDRESS(0x18ae90, 0x21c)
 OD_ADDRESS(0x694d30, 0x1ec)
 DC_LOC(128, 41)
 std::string TSpellbookWindow::get_spell_description(
@@ -118,7 +108,7 @@ std::string TSpellbookWindow::get_spell_description(
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     std::string result;
-    int mastery = 0;
+    TSkillMastery mastery = eMasteryNone;
     if (current_hero)
         mastery = current_hero->get_spell_level(
             spell, m_magicTerrain);
@@ -137,7 +127,7 @@ std::string TSpellbookWindow::get_spell_description(
     } else if (current_hero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = current_hero->GetPrimarySkill(ePriSkillPower);
         int damage = traits->m_power_factor * power + traits->m_mastery_bonus[mastery];
-        damage = const_cast<hero*>(current_hero)->modify_spell_damage(
+        damage = current_hero->modify_spell_damage(
             spell, damage, NULL);
         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT], damage);
         result += gText;
@@ -147,7 +137,7 @@ std::string TSpellbookWindow::get_spell_description(
 
 VA(0x0059bdf0, 0xAC9)
 DC_ADDRESS(0x14be88, 0x9dc)
-MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
+MAC_ADDRESS(0x18b0ac, 0x1424)
 DC_LOC(180, 286)
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context,
                                    TSpecialTerrainType magicTerrain)
@@ -178,9 +168,19 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
-    // Each block of the page grid sets the cell box, the spacing and the
-    // row and column counts, as SoD 3.1 /Od (0x695080) does before every
-    // pair of loops.
+    // The icon, level and name arrays share the same slot order.
+    //
+    //         left    right           first page of one school
+    //        +-----+ +-----+             +-----+ +-----+
+    //        | 0 1 | | 6 7 |             |title| | 4 5 |
+    //        | 2 3 | | 8 9 |             | 0 1 | | 6 7 |
+    //        | 4 5 | |10 11|             | 2 3 | | 8 9 |
+    //        +-----+ +-----+             +-----+ +-----+
+    //
+    // The title takes two slots, so the next page starts at spell 10.
+    //
+    // SoD 3.1 at 0x695080 resets the cell size, spacing and row and column
+    // counts before each pair of loops.
     int row;
     int id;
     int numRows;
@@ -405,8 +405,6 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
 VA_COMPGEN(0x0059c8c0, 0x21, SCALAR_DELETING_DTOR, TSpellbookWindow)
 
-// Dinkumware's _Insertion_sort_1 over TSpellbookEntry, the tail of the sort
-// that orders the open page's entries.
 VA_COMPGEN(0x0059def0, 0x170, INSERTION_SORT_1, TSpellbookEntry)
 
 VA(0x0059c8f0, 0x75)
@@ -443,15 +441,17 @@ void TSpellbookWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
-// DC uses push_back for the available-spell entry. Complete uses
-// getSpellLevel here (DC's older caller uses GetSpellSchoolLevel).
+// A spell in several schools uses the hero's best school on the All tab.
+// On a single school's tab the same spell uses that school's frame.
+//
+// Dreamcast calls GetSpellSchoolLevel here. Complete passes the terrain
+// type to get_spell_level.
 VA(0x0059c9a0, 0x691)
 DC_ADDRESS(0x14c904, 0x50c)
 MAC_ADDRESS(0x18c5d8, 0x5c4)
 DC_LOC(526, 146)
 void TSpellbookWindow::GotoPage(int page)
 {
-    // The game indexes the four school sprites directly.
     DATA(0x00641d94) static const char* const level_sprites[] = {
         DATA_COMPGEN(0x00684b74, spellLevelAirSprite, "SPLEVA.def"),
         DATA_COMPGEN(0x00684b68, spellLevelFireSprite, "SPLEVF.def"),
@@ -459,7 +459,6 @@ void TSpellbookWindow::GotoPage(int page)
         DATA_COMPGEN(0x00684b50, spellLevelEarthSprite, "SPLEVE.def")
     };
 
-    // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
     const int FIRST_SLOT_AFTER_HEADING = 2;
     if (page < 0)
         return;
@@ -528,8 +527,7 @@ void TSpellbookWindow::GotoPage(int page)
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
-        // The three abbreviated mastery labels belong to text.cpp.
-        if (entry.Mastery > 0) {
+        if (entry.Mastery > eMasteryNone) {
             sprintf(gText,
                     DATA_COMPGEN(0x00684bec, spellInfoWithMastery,
                                  "{%s}\n%s/%s\n%s: %d"),
@@ -612,36 +610,54 @@ int TSpellbookWindow::convertID2HelpID(int id) const
 {
     if (id < 0)
         return -1;
+    enum ESpellbookHelp {
+        SPELLBOOK_HELP_PREVIOUS_PAGE,
+        SPELLBOOK_HELP_NEXT_PAGE,
+        SPELLBOOK_HELP_ADVENTURE_SPELLS,
+        SPELLBOOK_HELP_COMBAT_SPELLS,
+        SPELLBOOK_HELP_AIR_SPELLS,
+        SPELLBOOK_HELP_FIRE_SPELLS,
+        SPELLBOOK_HELP_WATER_SPELLS,
+        SPELLBOOK_HELP_EARTH_SPELLS,
+        SPELLBOOK_HELP_ALL_SPELLS,
+        SPELLBOOK_HELP_SPELL_POINTS,
+        SPELLBOOK_HELP_EXIT
+    };
     int helpID;
     switch (id) {
-    case PREVIOUS_PAGE_ID: helpID = 0; break;
-    case NEXT_PAGE_ID: helpID = 1; break;
-    case ADVENTURE_SPELLS_ID: helpID = 2; break;
-    case COMBAT_SPELLS_ID: helpID = 3; break;
-    case AIR_SCHOOL_ID: helpID = 4; break;
-    case FIRE_SCHOOL_ID: helpID = 5; break;
-    case WATER_SCHOOL_ID: helpID = 6; break;
-    case EARTH_SCHOOL_ID: helpID = 7; break;
-    case ALL_SCHOOL_ID: helpID = 8; break;
-    case SPELL_POINTS_ID: helpID = 9; break;
-    case DIALOG_RETURN_CANCEL: helpID = 10; break;
+    case PREVIOUS_PAGE_ID: helpID = SPELLBOOK_HELP_PREVIOUS_PAGE; break;
+    case NEXT_PAGE_ID: helpID = SPELLBOOK_HELP_NEXT_PAGE; break;
+    case ADVENTURE_SPELLS_ID: helpID = SPELLBOOK_HELP_ADVENTURE_SPELLS; break;
+    case COMBAT_SPELLS_ID: helpID = SPELLBOOK_HELP_COMBAT_SPELLS; break;
+    case AIR_SCHOOL_ID: helpID = SPELLBOOK_HELP_AIR_SPELLS; break;
+    case FIRE_SCHOOL_ID: helpID = SPELLBOOK_HELP_FIRE_SPELLS; break;
+    case WATER_SCHOOL_ID: helpID = SPELLBOOK_HELP_WATER_SPELLS; break;
+    case EARTH_SCHOOL_ID: helpID = SPELLBOOK_HELP_EARTH_SPELLS; break;
+    case ALL_SCHOOL_ID: helpID = SPELLBOOK_HELP_ALL_SPELLS; break;
+    case SPELL_POINTS_ID: helpID = SPELLBOOK_HELP_SPELL_POINTS; break;
+    case DIALOG_RETURN_CANCEL: helpID = SPELLBOOK_HELP_EXIT; break;
     default: helpID = -1;
     }
     return helpID;
 }
 
-// The widget dispatch (spells, schools, combat, adventure, previous, next,
-// cancel), real exit flag, mana-ok SpellMap re-subscript, and rollover
-// cache guard. dialogReturn is stored after the id, and a rollover cache
-// hit does not return early. DC redraws the whole book on mouse movement
-// when gpCombatManager+52 equals 1; Complete instead enters the cached
-// rollover path, drawing only widget 249 and updating its rectangle.
+// The player may browse either set of spells. Only the matching context
+// permits casting, and a book opened just for viewing permits neither.
+//
+// Dreamcast can redraw the whole book on mouse movement. Complete updates
+// the rollover rectangle only when the hovered widget changes.
 VA(0x0059d040, 0xBA0)
 DC_ADDRESS(0x14cecc, 0x3c2)
-MAC_ADDRESS(0x18cdb8, 0xaa0)  // anchor-callee: calls GotoPage/get_spell_description/GetManaCost/SetIconFrame, msg jump-table, ret 4; absorbs inlined DisplayNewSchool+convertID2HelpID;
+MAC_ADDRESS(0x18cdb8, 0xaa0)
 DC_LOC(755, 279)
 int TSpellbookWindow::WindowHandler(message& msg)
 {
+    // The up and down keys follow the tabs down the page. Tab IDs and
+    // sprite frames follow the bit positions in the school mask.
+    //
+    //                      Air  Earth  Fire  Water  All
+    //     row from top       0      1     2      3    4
+    //     frame / ID offset  0      3     1      2    4
     DATA(0x00641da4) static const int tab_map[] = {0, 2, 3, 1, 4};
 
     DATA(0x00641db8) static const int tab_id_offset_map[] = {0, 3, 1, 2, 4};
@@ -671,7 +687,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
-        case KEYCODE_KP_4: // left
+        case KEYCODE_LEFT:
             if (PreviousPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
@@ -681,7 +697,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             }
             break;
 
-        case KEYCODE_KP_6: // right
+        case KEYCODE_RIGHT:
             if (NextPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
@@ -691,7 +707,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             }
             break;
 
-        case KEYCODE_KP_8: { // up
+        case KEYCODE_UP: {
             int tab = tab_map[GetPositionFromSchool(GetSchool())] - 1;
             if (tab < 0)
                 tab = 4;
@@ -699,7 +715,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
         }
 
-        case KEYCODE_KP_2: { // down
+        case KEYCODE_DOWN: {
             int tab = tab_map[GetPositionFromSchool(GetSchool())] + 1;
             if (tab >= 5)
                 tab = 0;
@@ -708,7 +724,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
         }
 
         case KEYCODE_A: // adventure spells
-            if (GetContextMask() != eAdventureContextMask) {
+            if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
@@ -719,7 +735,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
             break;
 
         case KEYCODE_C: // combat spells
-            if (GetContextMask() != eCombatContextMask) {
+            if (GetContextMask() != SPELL_FLAG_COMBAT) {
                 if (gConfig.AnimateSpellBook)
                     VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
@@ -753,9 +769,9 @@ int TSpellbookWindow::WindowHandler(message& msg)
             case SPELL_11_ID: {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 if ((AllowedContext == eContextCombat
-                     && GetContextMask() == eCombatContextMask)
+                     && GetContextMask() == SPELL_FLAG_COMBAT)
                     || (AllowedContext == eContextAdventure
-                        && GetContextMask() == eAdventureContextMask)) {
+                        && GetContextMask() == SPELL_FLAG_ADVENTURE)) {
                     int manaCost = Hero.GetManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
@@ -785,7 +801,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                 break;
 
             case COMBAT_SPELLS_ID:
-                if (GetContextMask() != eCombatContextMask) {
+                if (GetContextMask() != SPELL_FLAG_COMBAT) {
                     if (gConfig.AnimateSpellBook)
                         VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                                   -1, -1);
@@ -796,7 +812,7 @@ int TSpellbookWindow::WindowHandler(message& msg)
                 break;
 
             case ADVENTURE_SPELLS_ID:
-                if (GetContextMask() != eAdventureContextMask) {
+                if (GetContextMask() != SPELL_FLAG_ADVENTURE) {
                     if (gConfig.AnimateSpellBook)
                         VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                                   -1, -1);
@@ -890,8 +906,6 @@ bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) cons
     return stricmp(traits->m_name, yTraits->m_name) < 0;
 }
 
-// COMDAT pairing: std::_Sort<TSpellbookEntry>.
 VA_COMPGEN(0x0059dc90, 0x260, STD_SORT, tspellbookentry)
 
-// COMDAT pairing: basic_string<char>::erase(size_t, size_t).
 VA_COMPGEN(0x0041bdb0, 0x11C, BASIC_STRING_ERASE, char)

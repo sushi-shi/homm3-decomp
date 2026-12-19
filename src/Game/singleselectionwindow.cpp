@@ -2,7 +2,6 @@
 #include "va.h"
 #include "resourcemanager.h"
 #include "textresource.h"
-#include "includes.h"
 #include "terrain.h"
 #include "struct.h"
 #include "textwdgt.h"
@@ -23,6 +22,7 @@
 #include <direct.h>
 #include <io.h>
 #include <map>
+#include <process.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +35,6 @@
 #include "bitmap16.h"
 #include "bitmap816.h"
 #include "border.h"
-#include "crt_process.h"
 #include "csprite.h"
 #include "font.h"
 #include "gametypewindow.h"
@@ -52,7 +51,6 @@
 #include "newgame.h"
 #include "playercount.h"
 #include "progress_bar.h"
-#include "remotedlg.h"
 #include "rmg_request.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
@@ -65,27 +63,29 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The next aligned object leaves 257 to 260 bytes for the map path.
+// Evidence: The next aligned object leaves 257 to 260 bytes for the map path.
 // The Windows path limit is inferred.
 DATA(0x00683238) static char g_mapFileName[260] = "Arrogance.h3m";
 
 // The save field starts with the last filename, stripped of its extension.
 //
-// Android exports the NEWGAME.gm1 buffer at 0x292c30. OnKeyPress at
+// Evidence: Android exports the NEWGAME.gm1 buffer at 0x292c30. OnKeyPress at
 // 0x1de41c compares the edit text against it. Windows leaves 253..260
 // bytes before the following aligned object. The path limit is inferred.
 DATA(0x0068333c) char lastSaveName[260] = "NEWGAME.gm1";
 
 DATA(0x0069fc2c) char saved_game_filename[351];
 
-// DrawBasicMapInfo and scenario information use the same five percentage
-// weights. DC declares unsigned long elements. Windows stores writable data.
+// The selection and scenario panels show the same difficulty percentages.
+//
+// Evidence: DC declares unsigned long elements. Windows stores writable data.
 DATA(0x00683440) unsigned long difficultyRating[5] = {
     80, 100, 130, 160, 200
 };
 DATA(0x00683454) int lastDiff = 1;
-// GetFileSpecNbr selects the search pattern. The literal addresses run
-// in reverse order. Dreamcast exports fileSpec.
+// GetFileSpecNbr selects the search pattern for the current game mode.
+//
+// Evidence: The literal addresses run in reverse order. DC exports fileSpec.
 DATA(0x00683458) const char* fileSpec[5] = {
     DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
     DATA_COMPGEN(0x0068348c, savedGameFileSpec, "*.gm?"),
@@ -97,10 +97,10 @@ DATA(0x00683458) const char* fileSpec[5] = {
 // DoDialogDraw uses this message pump alongside HeroWindowHandler.
 static int Update(message& msg);
 
-// Both calls in SoD reach 0x67e7e0 directly, with no incremental jump.
+// Evidence: Both calls in SoD reach 0x67e7e0 directly, with no incremental jump.
 static std::string getRandomMapName();
 
-// ProcessRightSelect expands both resource bonus helpers.
+// Evidence: ProcessRightSelect expands both resource bonus helpers.
 VA(0x00576e00, 0x80)
 DC_ADDRESS(0x12f6d4, 0xbc)
 MAC_ADDRESS(0x16d4f4, 0xb0)
@@ -146,7 +146,8 @@ const char* GetResourceBonusDescription(int townType)
 }
 
 // The random map generator displays this progress dialog while it runs.
-// Mac RTTI at data+0x4f340 identifies the class. Windows vtable 0x641b14
+//
+// Evidence: Mac RTTI at data+0x4f340 identifies the class. Windows vtable 0x641b14
 // includes the deleting destructor, set_max_value and increment.
 class type_map_creation_bar : public type_progress_bar {
 public:
@@ -162,10 +163,10 @@ public:
     virtual void increment(int amount);
     void draw();
 };
-// make_random_map places the progress object at ebp-0x5c (0x5862ef).
+// Evidence: make_random_map places the progress object at ebp-0x5c (0x5862ef).
 SIZE(type_map_creation_bar, 0x28);
 
-// Complete and Mac place these definitions between the bonus text
+// Evidence: Complete and Mac place these definitions between the bonus text
 // functions and SavedGameExists.
 VA(0x00576F00, 0x190)
 MAC_ADDRESS(0x16d654, 0x21c)
@@ -187,7 +188,7 @@ type_map_creation_bar::type_map_creation_bar(int totalSteps)
     captionWidget = new textWidget(
         captionX, 30, captionWidth, 20, caption,
         DATA_COMPGEN(0x0065F2EC, progressBarFontName, "medfont.fnt"),
-        font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
+        font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     m_widgets.push_back(captionWidget);
 
     for (unsigned int i = 0; i < m_widgets.size(); i++)
@@ -258,7 +259,7 @@ void type_map_creation_bar::set_max_value(int totalSteps)
     draw();
 }
 
-// Both Mac and Windows keep this vtable method after set_max_value.
+// Evidence: Both Mac and Windows keep this vtable method after set_max_value.
 // The generator also expands its final increment.
 VA(0x00577320, 0x31)
 MAC_ADDRESS(0x16dba8, 0x58)
@@ -269,8 +270,10 @@ void type_map_creation_bar::increment(int amount)
     draw();
 }
 
-// DC keeps tempText[100] and the call from SaveValid but returns false.
-// The desktop check opens the file from games and restores the directory.
+// Try the selected filename with the game mode's suffix in the games
+// directory. Move up one directory even if the open fails.
+//
+// Evidence: DC keeps tempText[100] and the call from SaveValid but returns false.
 DC_ADDRESS(0x12f84c, 0x20)
 MAC_ADDRESS(0x16dc00, 0x84)
 DC_LOC(209, 19)
@@ -327,7 +330,7 @@ bool SaveValid(const char* filename)
 DATA(0x0069fb0c) int saveCurPlayer;
 DATA(0x0069fb24) THeroID playerHeroFaces[kNumPlayers];
 DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
-// DC exports tew. Complete has 64 unreferenced bytes between VictoryText
+// Evidence: DC exports tew. Complete has 64 unreferenced bytes between VictoryText
 // and the scenario window pointer, enough for sixteen pointers.
 DATA(0x0069fba8) textEntryWidget* tew[16];
 
@@ -366,12 +369,11 @@ void BackupGameHeaders(game* dest, game* src)
               dest->playerDead);
 }
 
-// Explicit zero initializers place these globals together at 0x69fda0
+// Evidence: Explicit zero initializers place these globals together at 0x69fda0
 // through 0x69fdd3 in declaration order. DC retains the same order for
 // the shared globals.
 
-// WindowHandler clears this one-shot flag before showing the empty save
-// list notice from general-text row 686.
+// Show the empty save list notice once on the next pass through WindowHandler.
 DATA(0x0069fda0) bool notifyNoSaved = false;
 // SetHumanSlot checks the saved human seats before assigning open ones.
 // game::Load restores this array from t_save_game_header::m_wasHuman.
@@ -427,7 +429,7 @@ void StartMouseThread()
     }
 }
 
-// Windows calls this from SetupScenarioOptions and expands it in make_random_map.
+// Evidence: Windows calls this from SetupScenarioOptions and expands it in make_random_map.
 VA(0x00577810, 0x61)
 DC_ADDRESS(0x12fdd4, 0x1c)
 MAC_ADDRESS(0x16e358, 0x30)
@@ -463,7 +465,7 @@ void GetGameVersion(char* version)
         version[0] = 0;
 }
 
-// DC keeps both hero tests file-local and calls them from ProcessRightSelect.
+// Evidence: DC keeps both hero tests file-local and calls them from ProcessRightSelect.
 // Windows expands both calls and looks up the current slot for each test.
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
@@ -487,7 +489,7 @@ static bool HasRandomHero(int gamePos)
     return slotAtt->hasRandomHero || slotAtt->GenerateHero;
 }
 
-// Mac retains the row serializers. Windows expands them in the message wrappers.
+// Evidence: Mac retains the row serializers. Windows expands them in the message wrappers.
 MAC_ADDRESS(0x16e420, 0x100)
 bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
 {
@@ -514,8 +516,9 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     return !m_saved.save(outfile);
 }
 
-// This animated dialog polls for a message from one player. Its vtable
-// overrides the deleting destructor and handle_message.
+// This animated dialog polls for a message from one player.
+//
+// Evidence: Its vtable overrides the deleting destructor and handle_message.
 class CHostWaitDlg : public CAnimatedDlg {
 public:
 
@@ -527,8 +530,10 @@ public:
         m_waitForDPID = 0;
     }
 
-    // DC uses general text 534. Windows callers choose 731 or 534 before
-    // storing forWho and seeding the creature roll (0x588ea1, 0x588f67).
+    // Choose a creature for the wait animation, excluding both devils.
+    //
+    // Evidence: DC uses general text 534. Windows callers choose 731 or 534
+    // before setting forWho and seeding the roll (0x588ea1, 0x588f67).
     // DC, Mac and Chinese 0x680440 all reroll the two devil creatures.
     void Wait(unsigned long forWho, const char* text)
     {
@@ -542,7 +547,7 @@ public:
         DoModal(false);
     }
 
-    // DC defines this override inside the class. Windows emits it between
+    // Evidence: DC defines this override inside the class. Windows emits it between
     // the first vtable use in HandleNetMsg and the deleting destructor.
     VA(0x005891b0, 0x45)
     DC_ADDRESS(0x1477b0, 0x78)
@@ -562,9 +567,11 @@ public:
     unsigned long m_waitForDPID;  // +0x7c
 };
 
-// DC groups the lobby messages together. Chinese SoD emits their small
-// constructors with their callers. Payloads start after the 0x14-byte
-// CNetMsg header. The launch notice has no payload.
+// These lobby messages start with a 20-byte CNetMsg header. The launch
+// notice consists of the header alone.
+//
+// Evidence: DC groups the messages together. Chinese SoD emits their small
+// constructors with their callers.
 class CLaunchingGameMsg : public CNetMsg {
 public:
 
@@ -576,8 +583,8 @@ public:
     }
 };
 
-// The header transfer opens with the map count and load flag. Go builds
-// the extended message with a 20-byte version string at +0x1c.
+// Start the header transfer with the map count and the load flag.
+// The extended form also carries the sender's version in 20 bytes.
 class CGameHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;   // +0x14
@@ -611,8 +618,9 @@ public:
     }
 };
 
-// Reply to a request for one missing header. Windows adds the list
-// selector to the row number and header, and serializes the payload
+// A reply supplies one missing header, its list and the row in that list.
+//
+// Evidence: Windows adds the list selector and serializes the payload
 // through the complex message vtable at 0x641b20.
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
@@ -622,7 +630,7 @@ public:
 
     CGameHeaderInfoMsg() {}
 
-    // Chinese SoD emits this constructor after HandleRequests, followed
+    // Evidence: Chinese SoD emits this constructor after HandleRequests, followed
     // by the destructor and the header assignment operator (0x66b070).
     VA(0x00579060, 0x251)
     DC_ADDRESS(0x147940, 0x18c)
@@ -655,8 +663,10 @@ class CNewSetupInfoMsg : public CNetMsg {
 public:
     SGameSetupOptions m_gameSetupOptions;  // +0x14
     bool m_randomMapSelected;  // +0x1e0, the window's +0x37f byte
-    // SendSetupInfo copies each of the window's eight generator settings.
-    // A nested record here loses the expansion in CNewPlayerUpdateProc::Finish.
+    // SendSetupInfo copies all eight generator settings from the window.
+    //
+    // Evidence: A nested record here loses the expansion in
+    // CNewPlayerUpdateProc::Finish.
     int m_mapSize;              // +0x1e4
     int m_mapLevels;            // +0x1e8
     int m_humanPlayerCount;     // +0x1ec
@@ -691,13 +701,14 @@ public:
     }
 };
 
-// Windows wraps the selected map header in a complex message. Its read
-// and write methods agree on the payload at +0x18.
+// Send the selected map header as a single complex message.
+//
+// Evidence: The read and write methods agree on the payload at +0x18.
 class CNewMapHeaderInfoMsg : public t_complex_net_message {
 public:
     NewSMapHeader m_mapHeader;  // +0x18
 
-    // Complete's receive arm constructs the complex-message base and header
+    // Evidence: Complete's receive arm constructs the complex-message base and header
     // before deserialization (HandleNetMsg +0x310, vtable 0x641d30).
     CNewMapHeaderInfoMsg() {}
 
@@ -713,9 +724,11 @@ public:
     virtual bool write(TAbstractFile* outfile);
 };
 
-// Tick broadcasts the filename, starting towns and timestamp for each
-// row. DC 0x147c78 records the mutable filename parameter. Windows adds
-// the list selector at +0x14.
+// Send the filename, starting towns and timestamp for one map to the
+// joining player. The list selector distinguishes saved random maps.
+//
+// Evidence: DC 0x147c78 records the mutable filename parameter. Windows
+// adds the list selector at +0x14.
 class CMapFileNameMsg : public CNetMsg {
 public:
     bool m_randomMapList;         // +0x14
@@ -743,8 +756,8 @@ public:
     bool m_randomMapList;  // +0x14
     int m_nbr;          // +0x18
 
-    // Complete adds a list selector before the original row number.
-    // The constructor writes the row number first.
+    // Evidence: Windows adds a list selector before the original row
+    // number. The constructor writes the row number first.
     DC_ADDRESS(0x147cec, 0x30)
     DC_LOC(605, 4)
     CMapHeaderRequestMsg(bool randomMapList, int nbr)
@@ -777,7 +790,9 @@ public:
     }
 };
 
-// SortMaps dispatches these wire values through the table at 0x5852e0.
+// The host and the joining player use the same numbers for sort columns.
+//
+// Evidence: SortMaps dispatches these values through the table at 0x5852e0.
 enum ESortMapsColumn {
     SORT_MAPS_BY_NAME = 0,
     SORT_MAPS_BY_SIZE = 1,
@@ -874,7 +889,8 @@ public:
     }
 };
 
-// The receiver reads the human roster at +0x14 and the computer roster at +0x3f4.
+// Evidence: The receiver reads the human roster at +0x14 and the computer
+// roster at +0x3f4.
 class CUpdatePlayerPosMsg : public CNetMsg {
 public:
     CNetPlayerHandlerPlayer m_netPlayer[kNumPlayers];   // +0x014
@@ -921,11 +937,11 @@ public:
     }
 };
 
-// OnNewPlayerMsg checks the version following the new player's record.
-// CNetMsg supplies the sender's DirectPlay identifier.
+// The player record carries the installed expansions. The separate
+// version string lets the host check compatibility with this game.
 class CNewPlayerMsg : public CNetMsg {
 public:
-    CNetPlayerInfo m_playerInfo;  // +0x14 (dpid/sName/version int)
+    CNetPlayerInfo m_playerInfo;  // +0x14
     char m_version[20];           // +0x34
 
     DC_ADDRESS(0x147f90, 0xa8)
@@ -941,7 +957,7 @@ public:
 // Announce how many generated maps the host will send. The ordinary
 // header opener also carries the game mode and version.
 //
-// The name is inferred from t_map_list_update and receive_map_list.
+// Evidence: The name is inferred from t_map_list_update and receive_map_list.
 // With vector::size_type it fits the Chinese 0x66a9c0 jump interval
 // between TDebugBreak and the next mapcell function.
 class t_random_map_list_msg : public CNetMsg {
@@ -956,8 +972,10 @@ public:
     }
 };
 
-// A host sends only the header when generation begins. The inferred name
-// fits the Chinese constructor at 0x683e50 after OnBeginGame.
+// A host sends only the header when generation begins.
+//
+// Evidence: The inferred name fits the Chinese constructor at 0x683e50
+// after OnBeginGame.
 class t_generating_map_message : public CNetMsg {
 public:
     t_generating_map_message()
@@ -1002,7 +1020,9 @@ bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile)
 }
 
 // The selection and scenario panels cache these fixed prefixes of the
-// victory, loss and duration text resources. DC exports all three pairs.
+// victory, loss and duration text resources.
+//
+// Evidence: DC exports all three pairs.
 DATA(0x0069fc28) TTextResource* VCDescriptions;
 DATA(0x0069fb70) const char* VictoryText[14];
 DATA(0x0069fbf4) TTextResource* LCDescriptions;
@@ -1011,7 +1031,8 @@ DATA(0x0069fc18) const char* LossText[4];
 DATA(0x0069fb14) const TTextResource* TurnDurationText;
 DATA(0x0069fb44) const char* TurnDurations[11];
 // Button and flag filenames use these eight letters without a terminator.
-// Scenario information reads a separate string at 0x6831a8.
+//
+// Evidence: The scenario panel reads a separate string at 0x6831a8.
 DATA(0x00641ae0) static const char g_playerColorLetters[kNumPlayers] = {
     'r', 'b', 'y', 'g', 'o', 'p', 't', 's'
 };
@@ -1020,9 +1041,10 @@ DATA(0x00641ae8) static const unsigned long g_turnDurationMinutes[11] = {
     1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 0
 };
 
-// Callbacks and network handlers need the current window while the dialog
-// is open. All observed references are local to this file. The name and
-// internal linkage are inferred and consistent with the data order.
+// Callbacks and network handlers need the current window while it is open.
+//
+// Evidence: All observed references are local to this file. The name
+// and internal linkage are inferred and consistent with the data order.
 DATA(0x0069fbe8) static TSingleSelectionWindow* g_scenarioSelectionWindow;
 
 // A campaign selection forces unlimited turn duration after transfer.
@@ -1031,8 +1053,8 @@ DATA(0x0069fd90) bool campaignMode;
 class CBadVersionMsg : public CNetMsg {
 public:
     char m_version[20];   // +0x14
-    // The 0x50-byte copy and 0x78-byte message size agree on this bound.
-    char m_errText[80];   // +0x28, format string
+    // Evidence: The 0x50-byte copy and 0x78-byte message size agree on this bound.
+    char m_errText[80];  // +0x28, format string for the local and remote versions
 
     DC_ADDRESS(0x148038, 0x54)
     DC_LOC(773, 6)
@@ -1092,10 +1114,10 @@ bool InitializeTurnDurationText()
     return true;
 }
 
-// Dreamcast used qsort here. Windows passes saveGameMode || loadGameMode
-// to the name and version predicates so they can sort by filename.
+// In the save and load dialogs, compare filenames instead of map titles.
+// The version column uses the same comparison to break ties.
 //
-// Each class fits eight Chinese SoD algorithm jumps in the same private
+// Evidence: Each class fits eight Chinese SoD algorithm jumps in the same private
 // namespace. The constructors at 0x67b5a0..0x67b6a0 take bool arguments.
 // The six non-const call operators at 0x689e10, 0x68a290, 0x68a610,
 // 0x68a980, 0x68acd0 and 0x68b030 each take two const references.
@@ -1148,7 +1170,7 @@ class f_size_compare {
 public:
     f_size_compare(bool dir) { m_direction = dir; }
 
-    // Windows expands every size comparison, loading both operands before
+    // Evidence: Windows expands every size comparison, loading both operands before
     // choosing direction (0x592f3b).
     bool operator()(const GameSelectionHeadersStruct& a,
                     const GameSelectionHeadersStruct& b)
@@ -1181,8 +1203,9 @@ public:
     }
 };
 
-// Prefix autosave filenames with a space so they sort first in ascending
-// order. Complete 0x5903b0 uses a separate 256-byte buffer for each name.
+// Prefix autosave filenames with a space so they sort first in ascending order.
+//
+// Evidence: Complete 0x5903b0 uses a separate 256-byte buffer for each name.
 class f_alpha_compare {
 protected:
     bool m_direction;  // +0
@@ -1226,9 +1249,9 @@ public:
     }
 };
 
-// For equal versions, _Median, _Unguarded_partition and _Unguarded_insert
-// call the name comparison with the address of the version predicate
-// itself. This identifies f_alpha_compare as the base class.
+// Evidence: For equal versions, _Median, _Unguarded_partition and
+// _Unguarded_insert call the name comparison with the address of the
+// version predicate itself. This identifies f_alpha_compare as its base.
 class f_version_compare : public f_alpha_compare {
 public:
     f_version_compare(bool dir, bool byFileName)
@@ -1252,7 +1275,7 @@ public:
 
 }  // namespace
 
-// DC and Mac place all three callbacks before CNetPlayerHandler. VC6
+// Evidence: DC and Mac place all three callbacks before CNetPlayerHandler. VC6
 // emits them when the selection window constructor takes their addresses.
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
@@ -1284,8 +1307,8 @@ static void SliderFileMenu(int state, heroWindow* parent_window)
     g_scenarioSelectionWindow->OnFileMenuSlider(state);
 }
 
-// m_netPos is the fixed roster index. SetNextPlayer resumes scanning
-// at the following index even when the seat has changed.
+// Changing seats leaves the roster order alone. SetNextPlayer always
+// resumes at the following roster index.
 DC_ADDRESS(0x1303fc, 0xac)
 MAC_ADDRESS(0x16ecc8, 0xd4)
 DC_LOC(1005, 13)
@@ -1515,11 +1538,13 @@ class CNewPlayerUpdateProc {
 public:
     unsigned long m_dpid;           // +0x04
     int m_nextHeader;               // +0x08, next row to send
-    // DC queues integers. Windows stores a flag and row number by value
+    // Each pending request identifies both a list and a row.
+    //
+    // Evidence: DC queues integers. Windows stores each request by value
     // and releases the vector storage at 0x583ef0.
     std::vector<t_map_header_request> m_requests;
-    unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
-    bool m_finished;                // +0x20, Tick-loop delete gate
+    unsigned long m_lastSendTime;  // +0x1c, batches at least 75 ms apart
+    bool m_finished;  // +0x20, the manager deletes finished transfers in Tick
 
     DC_ADDRESS(0x14808c, 0x40)
     DC_LOC(1262, 8)
@@ -1555,8 +1580,9 @@ public:
     }
 
 protected:
-    // Chinese 0x66ac50 passes only the format string. The release logger
-    // ignores its arguments, including the unfilled %d.
+    // No argument supplies the %d. The release logger ignores the format string.
+    //
+    // Evidence: Chinese 0x66ac50 passes only the format string.
     DC_ADDRESS(0x1483a8, 0x50)
     DC_LOC(1369, 4)
     void RequestConfirmation()
@@ -1685,9 +1711,10 @@ void CNewPlayerUpdateProc::Go()
     TransmitRemoteDataDPID(&initMsg, m_dpid, false, true);
 }
 
-// In load mode each message carries a full saved-game header. A new game
-// sends filenames and fills missing rows on request. DC keeps separate
-// message variables in the two branches.
+// Send up to five rows per batch. For a saved game send the full header.
+// For a new game send filenames and supply missing headers on request.
+//
+// Evidence: DC keeps separate message variables in the two branches.
 VA(0x00578A90, 0x370)
 DC_ADDRESS(0x148130, 0x208)
 MAC_ADDRESS(0x16ffc0, 0x68c)
@@ -1774,11 +1801,11 @@ void CNewPlayerUpdateProc::Finish()
     g_scenarioSelectionWindow->SendPlayerFaces();
 }
 
-// Chinese SoD emits the constructor at its first use in the window
+// Evidence: Chinese SoD emits the constructor at its first use in the window
 // (0x670530) and the destructor with the window destructor (0x6796d0).
 class CNewPlayerUpdateMan {
 public:
-    // DC deletes each occupied slot through a CNewPlayerUpdateProc pointer.
+    // Evidence: DC deletes each occupied slot through a CNewPlayerUpdateProc pointer.
     CNewPlayerUpdateProc* m_procs[kNumPlayers];
 
     VA(0x0057C9B0, 0x12)
@@ -1813,8 +1840,9 @@ public:
         m_procs[index]->Go();
     }
 
-    // The map list uses the same slot ownership as an ordinary transfer.
-    // The method name fits the Chinese 0x6805f0 jump interval.
+    // A generated map list occupies one of the ordinary transfer slots.
+    //
+    // Evidence: The method name fits the Chinese 0x6805f0 jump interval.
     void send_map_list(unsigned long dpid)
     {
         int index = GetFirstAvailable();
@@ -2082,10 +2110,10 @@ public:
     {
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:
-        case KEYCODE_KP_8:
-        case KEYCODE_KP_9:
-        case KEYCODE_KP_2:
-        case KEYCODE_KP_3:
+        case KEYCODE_UP:
+        case KEYCODE_PAGE_UP:
+        case KEYCODE_DOWN:
+        case KEYCODE_PAGE_DOWN:
             return true;
         default:
             return false;
@@ -2097,7 +2125,7 @@ public:
 class CEnterNameEdit : public textEntryWidget {
 public:
 
-    // DC uses EJustify here. The base takes unsigned justification.
+    // Evidence: DC uses EJustify here. The base takes unsigned justification.
     DC_ADDRESS(0x149124, 0xbc)
     DC_LOC(1805, 3)
     CEnterNameEdit(
@@ -2136,7 +2164,7 @@ public:
         return 1;
     }
 
-    // DC reads struct.h, TextWdgt.h, game.h and remote.h before the
+    // Evidence: DC reads struct.h, TextWdgt.h, game.h and remote.h before the
     // window header. Including the window first swaps two reloads.
     VA(0x0057cee0, 0xFD)
     DC_ADDRESS(0x149290, 0x28)
@@ -2169,7 +2197,8 @@ public:
     }
 
     // A shifted period falls through to the keys rejected unconditionally.
-    // DC and Chinese 0x6710d0 retain both returns.
+    //
+    // Evidence: DC and Chinese 0x6710d0 retain both returns.
     VA(0x0057cfe0, 0xCF)
     DC_ADDRESS(0x1493c8, 0x14c)
     MAC_ADDRESS(0x186b1c, 0xec)
@@ -2178,7 +2207,7 @@ public:
     virtual bool IgnoreKey(message& msg)
     {
         switch (msg.codeX) {
-        case KEYCODE_KP_DECIMAL:
+        case KEYCODE_DELETE:
             if (HIWORD(GetKeyState(VK_CONTROL)))
                 return true;
             break;
@@ -2191,12 +2220,12 @@ public:
         case KEYCODE_ENTER:
         case KEYCODE_BACKSLASH:
         case KEYCODE_SLASH:
-        case KEYCODE_KP_8:
-        case KEYCODE_KP_9:
-        case KEYCODE_KP_2:
-        case KEYCODE_KP_3:
+        case KEYCODE_UP:
+        case KEYCODE_PAGE_UP:
+        case KEYCODE_DOWN:
+        case KEYCODE_PAGE_DOWN:
             return true;
-        case KEYCODE_2:
+        case KEYCODE_NUMBER_ROW_2:
         case KEYCODE_5:
         case KEYCODE_8:
         case KEYCODE_SEMICOLON:
@@ -2228,7 +2257,20 @@ public:
 // is available independently of the advanced options pane. Save mode
 // shortens the file list to make room for the name field.
 //
-// DC gives allies, enemies and the flag icons the base widget type and
+// Advanced options use one row per active player, 50 pixels apart.
+// Positions are in window pixels, with y = 130 + 50 * row.
+//
+//     x     62        110       176         252         328
+//          +--------------+    +-------+   +-------+   +-------+
+//     y    | player name  |    | town  |   | hero  |   | bonus |
+//  y+21    |human|handicap|    |       |   |       |   |       |
+//          +-----+--------+    +-------+   +-------+   +-------+
+//  y+32                           name        name        label
+//
+// Each 48 by 32 picture has a separate hotspot. Its arrows begin
+// three pixels below the top of the picture.
+//
+// Evidence: DC gives allies, enemies and the flag icons the base widget type and
 // scopes the two labels together. The 100-byte tempName serves the
 // handicap buttons, panels and flags. Windows indexes g_playerColorLetters
 // for these filenames. Its row coordinates differ from the DC layout.
@@ -2237,7 +2279,7 @@ DC_ADDRESS(0x1309f0, 0x4d6c)
 MAC_ADDRESS(0x170b90, 0x4a20)
 DC_LOC(1953, 680)
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     int i;
     StartMouseThread();
@@ -2312,7 +2354,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
     bitmapBorder16* backdrop = new bitmapBorder16(
-        0, 0, 800, 600, BACKGROUND_ID, gText, 0x800);
+        0, 0, 800, 600, BACKGROUND_ID, gText, widget::BITMAP_BORDER);
     Widgets.push_back(backdrop);
     backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
         backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
@@ -2320,30 +2362,30 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     // The same bitmapBorder pointer is reused for hidden panels.
     bitmapBorder* tempBack = new bitmapBorder(
-        396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", 0x800);
+        396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
         tempBack->x + x, tempBack->y + y, false);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, SCENARIO_BACKGROUND_ID,
-                               "SCSelBck.pcx", 0x800);
+                               "SCSelBck.pcx", widget::BITMAP_BORDER);
     tempBack->hide();
     Widgets.push_back(tempBack);
 
     Widgets.push_back(new textWidget(
         25, 23, 367, 23, NewLoadSaveText[saveGameMode ? 2 : (loadGameMode ? 1 : 0)],
         "medfont.fnt", font::HEADING_HIGHLIGHT, NEW_LOAD_SAVE_TEXT_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if ((!loadGameMode && !saveGameMode) || (loadGameMode && IsMultiPlayer())) {
         tempBack = new bitmapBorder(3, 6, 557, 585, ADVANCED_BACKGROUND_ID,
-                                   "AdvOptBk.pcx", 0x800);
+                                   "AdvOptBk.pcx", widget::BITMAP_BORDER);
         tempBack->hide();
         Widgets.push_back(tempBack);
 
         tempBack = new bitmapBorder(3, 6, 557, 585, SSW_RANDOM_MAP_BACKGROUND,
-                                   "RanMapBk.pcx", 0x800);
+                                   "RanMapBk.pcx", widget::BITMAP_BORDER);
         tempBack->hide();
         Widgets.push_back(tempBack);
     }
@@ -2351,21 +2393,23 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         414, 435, 334, 19, gText, "smalfont.fnt", headerFont,
-        MAP_DIFFICULTY_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        MAP_DIFFICULTY_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         665, 435, 84, 19, gText, "smalfont.fnt", headerFont,
-        RATING_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        RATING_ID,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         414, 435, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
         headerFont, MAP_SIZE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         422, 27, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
-        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         422, 137, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
-        headerFont, SCENARIO_DESC_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerFont, SCENARIO_DESC_ID, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     m_descriptionWidget = new type_text_scroller(
         "", 422, 155, 319, 115, "smalfont.fnt",
@@ -2374,15 +2418,15 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     Widgets.push_back(new textWidget(
         422, 288, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
-        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         422, 344, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_LOSS_CONDITION_LABEL], "smalfont.fnt",
-        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerFont, 100, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (gbRemoteOn && !saveGameMode) {
         chatToggle = new textButton(
             622, 81, 128, 20, CHAT_DESC_ID, "gspbut2.def", "",
-            "smalfont.fnt", 0, 1, false, 15, 2, font::WHITE);
+            "smalfont.fnt", 0, 1, false, KEYCODE_TAB, widget::BUTTON, font::WHITE);
         Widgets.push_back(chatToggle);
     }
 
@@ -2393,12 +2437,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
         widget* allies = new textWidget(
             414, 403, 44, 23, gText, "smalfont.fnt", font::WHITE, 100,
-            font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
+            font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(allies);
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
         widget* enemies = new textWidget(
             579, 403, 58, 23, gText, "smalfont.fnt", font::WHITE, ENEMY_TEXT_ID,
-            font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8);
+            font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(enemies);
 
         if (saveGameMode || (loadGameMode && !IsMultiPlayer())) {
@@ -2421,7 +2465,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(w);
     }
 
-    // Chinese SoD 0x66cd78 also puts the hotspot in the else of an empty test.
+    // Evidence: Chinese SoD 0x66cd78 also puts the hotspot in the else of an empty test.
     if (saveGameMode || (loadGameMode && !IsMultiPlayer())) {
     } else {
         Widgets.push_back(new CHotspotWidget(456, 402, 310, 25, FLAG_RCLICK_ID));
@@ -2431,47 +2475,47 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         textWidget* tempText = new textWidget(
             57, 122 + i * 25, 314, 25, NULL,
             "smalfont.fnt", font::WHITE, SCENARIO_NAME_1_ID + i,
-            font::CENTER_JUSTIFIED, 0, 8);
+            font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         tempText->hide();
         Widgets.push_back(tempText);
     }
 
     if (saveGameMode) {
         Widgets.push_back(new bitmapBorder(
-            3, 520 - y, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", 0x800));
+            3, 520 - y, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", widget::BITMAP_BORDER));
         strtok(lastSaveName,
                DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
         saveGameEdit = new CSaveGameEdit(
             35, 542, 342, 21, 61,
             lastSaveName,
             "smalfont.fnt", font::WHITE, font::VERT_CENTER_JUSTIFIED,
-            NULL, 0, ENTRY_SCENARIO_NAME_1_ID, 0x100, 0, 7, 5);
+            NULL, 0, ENTRY_SCENARIO_NAME_1_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         Widgets.push_back(saveGameEdit);
     }
 
     Widgets.push_back(new button(
-        161, 52, 44, 33, SMALL_FILTER_ID, "scsmbut.def", 0, 1, false, 0, 2));
+        161, 52, 44, 33, SMALL_FILTER_ID, "scsmbut.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        208, 52, 44, 33, MEDIUM_FILTER_ID, "scmdbut.def", 0, 1, false, 0, 2));
+        208, 52, 44, 33, MEDIUM_FILTER_ID, "scmdbut.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        255, 52, 44, 33, LARGE_FILTER_ID, "sclgbut.def", 0, 1, false, 0, 2));
+        255, 52, 44, 33, LARGE_FILTER_ID, "sclgbut.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        302, 52, 44, 33, EXTRALARGE_FILTER_ID, "scxlbut.def", 0, 1, false, 0, 2));
+        302, 52, 44, 33, EXTRALARGE_FILTER_ID, "scxlbut.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        349, 52, 44, 33, ALL_FILTER_ID, "scalbut.def", 0, 1, false, 0, 2));
+        349, 52, 44, 33, ALL_FILTER_ID, "scalbut.def", 0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new button(
-        26, 92, 31, 28, SORT_NUMBER_ID, "scbutt1.def", 0, 1, false, 0, 2));
+        26, 92, 31, 28, SORT_NUMBER_ID, "scbutt1.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        58, 92, 32, 28, SORT_SIZE_ID, "scbutt2.def", 0, 1, false, 0, 2));
+        58, 92, 32, 28, SORT_SIZE_ID, "scbutt2.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        91, 92, 32, 28, k_sort_version, "ScButCp.def", 0, 1, false, 0, 2));
+        91, 92, 32, 28, k_sort_version, "ScButCp.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        124, 92, 184, 33, SORT_ALPHA_ID, "scbutt3.def", 0, 1, false, 0, 2));
+        124, 92, 184, 33, SORT_ALPHA_ID, "scbutt3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        309, 92, 32, 28, SORT_VICTORY_ID, "scbutt4.def", 0, 1, false, 0, 2));
+        309, 92, 32, 28, SORT_VICTORY_ID, "scbutt4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        342, 92, 32, 28, SORT_LOSS_ID, "scbutt5.def", 0, 1, false, 0, 2));
+        342, 92, 32, 28, SORT_LOSS_ID, "scbutt5.def", 0, 1, false, 0, widget::BUTTON));
 
     // Save mode leaves room below the slider for the filename editor.
     int sliderHeight = 480;
@@ -2498,50 +2542,50 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             sprintf(flagName, "AOFLGB%c.DEF", flagColors[i]);
             Widgets.push_back(new button(
                 14 - x, 130 - y + i * 50, 42, 50, HERO_POSITION_1_ID + i,
-                flagName, 0, 1, false, 0, 2));
+                flagName, 0, 1, false, 0, widget::BUTTON));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) + 18, 46, 24, (*GameText)[GENERAL_TEXT_HUMAN],
                 "tiny.fnt", font::WHITE, HUMAN_CPU1_ID + i,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
-                0, 8));
+                0, widget::TEXT_WIDGET));
 
             sprintf(tempName, "adopb2%c.def", g_playerColorLetters[i]);
             if (IsMultiPlayer()) {
                 w = new textButton(
                     110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
                     tempName, HandiText[0], "tiny.fnt",
-                    0, 1, false, 0, 2, font::WHITE);
+                    0, 1, false, 0, widget::BUTTON, font::WHITE);
             } else {
                 w = new button(
                     110, (133 + i * 50) + 18, 50, 24, HANDICAP1_ID + i,
-                    tempName, 0, 1, false, 0, 2);
+                    tempName, 0, 1, false, 0, widget::BUTTON);
             }
             Widgets.push_back(w);
 
             Widgets.push_back(new button(
                 164, (133 + i * 50), 11, 24, TOWN_LEFT1_ID + i,
-                "adoplfa.def", 0, 1, false, 0, 2));
+                "adoplfa.def", 0, 1, false, 0, widget::BUTTON));
             Widgets.push_back(new button(
                 225, (133 + i * 50), 11, 24, TOWN_RITE1_ID + i,
-                "adoprta.def", 1, 0, false, 0, 2));
+                "adoprta.def", 1, 0, false, 0, widget::BUTTON));
             Widgets.push_back(new button(
                 240, (133 + i * 50), 11, 24, HERO_LEFT1_ID + i,
-                "adoplfa.def", 0, 1, false, 0, 2));
+                "adoplfa.def", 0, 1, false, 0, widget::BUTTON));
             Widgets.push_back(new button(
                 301, (133 + i * 50), 11, 24, HERO_RITE1_ID + i,
-                "adoprta.def", 1, 0, false, 0, 2));
+                "adoprta.def", 1, 0, false, 0, widget::BUTTON));
             Widgets.push_back(new button(
                 316, (133 + i * 50), 11, 24, RES_LEFT1_ID + i,
-                "adoplfa.def", 0, 1, false, 0, 2));
+                "adoplfa.def", 0, 1, false, 0, widget::BUTTON));
             Widgets.push_back(new button(
                 377, (133 + i * 50), 11, 24, RES_RITE1_ID + i,
-                "adoprta.def", 1, 0, false, 0, 2));
+                "adoprta.def", 1, 0, false, 0, widget::BUTTON));
 
             Widgets.push_back(new textWidget(
                 62, (133 + i * 50) - 3, 97, 17, (*GameText)[GENERAL_TEXT_DEFAULT_PLAYER_NAME],
                 "smalfont.fnt", font::PRIMARY, HERO_SETTING_1_ID + i,
-                font::CENTER_JUSTIFIED, 0, 8));
+                font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
             Widgets.push_back(new CHotspotWidget(
                 252, (133 + i * 50) - 3, 48, 32, FACE_ID_1 + i));
             Widgets.push_back(new CHotspotWidget(
@@ -2553,7 +2597,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                 CEnterNameEdit* edit = new CEnterNameEdit(
                     62, (133 + i * 50) - 3, 97, 17, 21, "",
                     "smalfont.fnt", font::PRIMARY, font::LEFT_JUSTIFIED,
-                    NULL, 0, PLAYER_NAME_EDIT_1 + i, 0x100, 0, 7, 5);
+                    NULL, 0, PLAYER_NAME_EDIT_1 + i, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
                 edit->hide();
                 edit->SetAutoDraw(true);
                 Widgets.push_back(edit);
@@ -2563,30 +2607,30 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(new textWidget(
             58, 90, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER],
             "smalfont.fnt", headerFont, PLAYER_HANDICAP_HEADER_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new textWidget(
             163, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER],
             "smalfont.fnt", headerFont, m_townHeadingId,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new textWidget(
             239, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER],
             "smalfont.fnt", headerFont, STARTING_HERO_HEADER_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new textWidget(
             315, 90, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER],
             "smalfont.fnt", headerFont, STARTING_BONUS_HEADER_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new textWidget(
             58, 534, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER],
             "smalfont.fnt", headerFont, TURN_DURATION_HEADER_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     if (gbRemoteOn && !saveGameMode) {
         chatWidget = new CChatWidget(
             416, 131, 315, 128, NULL,
             "smalfont.fnt", font::CHAT, CHAT_TEXT_ID,
-            font::BOTTOM_JUSTIFIED, 0, 8);
+            font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
         chatSlider = new CChatSlider(
             733, 133, 16, 126, SLIDER_CHATWINDOW_ID, 0, SliderChatWindow,
             slider::BLUE, 0);
@@ -2598,21 +2642,21 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         chatEdit = new CSingleSelectionChatEdit(
             415, 259, 334, 16, 127, "",
             "smalfont.fnt", font::WHITE, font::LEFT_JUSTIFIED,
-            "ircentry.pcx", 0, CHAT_ENTRY_ID, 0x100, 0, 7, 5);
+            "ircentry.pcx", 0, CHAT_ENTRY_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         bitmapBorder* chatBack = new bitmapBorder(
-            412, 282, 340, 114, CHAT_PLUG_ID, "CHATPLUG.pcx", 0x800);
+            412, 282, 340, 114, CHAT_PLUG_ID, "CHATPLUG.pcx", widget::BITMAP_BORDER);
         nameList1 = new textWidget(
             419, 287, 156, 103, NULL,
             "smalfont.fnt", font::PRIMARY, CHAT_PLAYER_ID,
-            font::LEFT_JUSTIFIED, 0, 8);
+            font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         nameList2 = new textWidget(
             584, 287, 156, 103, NULL,
             "smalfont.fnt", font::PRIMARY, CHAT_PLAYER_ID,
-            font::LEFT_JUSTIFIED, 0, 8);
+            font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
 
         Widgets.push_back(chatBack);
         Widgets.push_back(new bitmapBorder(
-            730, 133, 19, 126, SSW_CHAT_SLIDER_BACKGROUND, "selslide.pcx", 0x800));
+            730, 133, 19, 126, SSW_CHAT_SLIDER_BACKGROUND, "selslide.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(chatSlider);
         Widgets.push_back(chatWidget);
         Widgets.push_back(chatEdit);
@@ -2627,64 +2671,65 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 (*GameText)[GENERAL_TEXT_SHOW_SAVED_GAMES], "smalfont.fnt",
-                0, 1, false, 31, 2, font::WHITE));
+                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE));
         else
             Widgets.push_back(new textButton(
                 414, 81, 200, 20, SCENARIO_OPTIONS_ID, "gspbutt.def",
                 (*GameText)[GENERAL_TEXT_SHOW_AVAILABLE_SCENARIOS], "smalfont.fnt",
-                0, 1, false, 31, 2, font::WHITE));
+                0, 1, false, KEYCODE_S, widget::BUTTON, font::WHITE));
         Widgets.push_back(new textButton(
             414, 509, 200, 20, ADVANCED_OPTIONS_ID, "gspbutt.def",
             (*GameText)[GENERAL_TEXT_SHOW_ADVANCED_OPTIONS], "smalfont.fnt",
-            0, 1, false, 30, 2, font::WHITE));
+            0, 1, false, KEYCODE_A, widget::BUTTON, font::WHITE));
         if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
             Widgets.push_back(new textButton(
                 414, 105, 200, 20, SSW_RANDOM_MAP_OPTIONS, "gspbutt.def",
                 (*GameText)[GENERAL_TEXT_RANDOM_MAP_BUTTON], "smalfont.fnt",
-                0, 1, false, 19, 2, font::WHITE));
+                0, 1, false, KEYCODE_R, widget::BUTTON, font::WHITE));
         }
     }
 
     Widgets.push_back(new button(
-        506, 456, 30, 46, EASY_ID, "gspbut3.def", 0, 1, false, 0, 2));
+        506, 456, 30, 46, EASY_ID, "gspbut3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        538, 456, 30, 46, NORMAL_ID, "gspbut4.def", 0, 1, false, 0, 2));
+        538, 456, 30, 46, NORMAL_ID, "gspbut4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        570, 456, 30, 46, HARD_ID, "gspbut5.def", 0, 1, false, 0, 2));
+        570, 456, 30, 46, HARD_ID, "gspbut5.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        602, 456, 30, 46, EXPERT_ID, "gspbut6.def", 0, 1, false, 0, 2));
+        602, 456, 30, 46, EXPERT_ID, "gspbut6.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        634, 456, 30, 46, IMPOSSIBLE_ID, "gspbut7.def", 0, 1, false, 0, 2));
+        634, 456, 30, 46, IMPOSSIBLE_ID, "gspbut7.def", 0, 1, false, 0, widget::BUTTON));
 
     const char* t = "scnrbeg.def";
-    int key = 48;
+    int key = KEYCODE_B;
     if (loadGameMode) {
         t = "scnrlod.def";
-        key = 38;
+        key = KEYCODE_L;
     } else if (saveGameMode) {
         t = "scnrsav.def";
-        key = 31;
+        key = KEYCODE_S;
     }
     button* b = new button(
         414, 535, 166, 40, BEGIN_ID, t,
-        0, 1, false, key, 2);
+        0, 1, false, key, widget::BUTTON);
     if (loadGameMode)
         b->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(b);
 
-    // A completed campaign scenario cannot return to the map. Chinese
-    // SoD keeps distinct Back button constructions on the two paths.
+    // A completed campaign scenario cannot return to the map.
+    //
+    // Evidence: Chinese SoD keeps distinct Back buttons on the two paths.
     if (gbInCampaign) {
         if (!gpGame->sCampaign.get_scenario().m_completed) {
             Widgets.push_back(new button(
                 584, 535, 166, 40, BACK_ID, "scnrback.def",
-                0, 1, false, 1, 2));
+                0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
         }
     } else {
         Widgets.push_back(new button(
             584, 535, 166, 40, BACK_ID, "scnrback.def",
-            0, 1, false, 1, 2));
+            0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -2699,13 +2744,18 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     LossIcon = ResourceManager::GetSprite("scnrloss.def");
     TownPix = ResourceManager::GetSprite("itpa.def");
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
-    // The original second loop has the same limit as the first. The
-    // random portrait goes in the next slot (see HeroPix).
-    const int randomPortrait = kNumHeroPortraits;
-    for (i = 0; i < randomPortrait; ++i)
+
+    // The second loop clears any slots left before the random portrait.
+    // The game now loads every portrait, so there are no slots to clear.
+    //
+    // Evidence: AB 2.1 loads 159 and clears four slots at 0x57a6a0..0x57a6c1.
+    // Its table at 0x676d08 already contains all 163 names. Chinese SoD
+    // uses 163 for both signed comparisons at 0x66f1f3 and 0x66f22f.
+    const int portraitsToLoad = kNumHeroPortraits;
+    for (i = 0; i < portraitsToLoad; ++i)
         HeroPix[i] = ResourceManager::GetBitmap816(
             akHeroTraits[i].m_small_portrait_name);
-    for (; i < randomPortrait; ++i)
+    for (; i < int(kNumHeroPortraits); ++i)
         HeroPix[i] = NULL;
     HeroPix[i] = ResourceManager::GetBitmap816("hpsrand.pcx");
     Resource = ResourceManager::GetSprite("ScnrStar.def");
@@ -2782,10 +2832,10 @@ VA_COMPGEN(0x0057cd90, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionChatEdit)
 MAC_COMPGEN_ADDRESS(0x1865b8, 0x6c, SCALAR_DELETING_DTOR, CSingleSelectionChatEdit)
 
-// Windows shares the deleting wrapper. Mac emits a distinct destructor.
+// Evidence: Windows shares the deleting wrapper. Mac emits a distinct destructor.
 MAC_COMPGEN_ADDRESS(0x186abc, 0x60, IMPLICIT_DTOR, CSaveGameEdit)
 
-// Mac and Chinese 0x6713b0 retain this directory selector. Both char*
+// Evidence: Mac and Chinese 0x6713b0 retain this directory selector. Both char*
 // and const char* fit the Chinese jump. The callers read the literals
 // without changing them.
 MAC_ADDRESS(0x175674, 0x48)
@@ -2798,7 +2848,7 @@ const char* TSingleSelectionWindow::get_file_directory() const
     return DATA_COMPGEN(0x006772d0, mapsDir, "maps");
 }
 
-// Chinese 0x671410 keeps this wrapper after the getter.
+// Evidence: Chinese 0x671410 keeps this wrapper after the getter.
 void TSingleSelectionWindow::change_to_file_directory()
 {
     chdir(get_file_directory());
@@ -2823,51 +2873,53 @@ void TSingleSelectionWindow::create_random_map_widgets()
     m_monsterStrength = -1;
 
     // Dead in retail (debug build only; SoD 3.1 /Od 0x671440, unconfirmed
-    // in Complete): a button that generates a map from the options at once
-    // (OnWidgetDeselect's const_create_map arm). No English SoD or
-    // Complete image has its adopb2b.def; the Chinese build labels it
-    // "\xc9\xfa\xb3\xc9" ("generate").
+    // in Complete): generate a map immediately from the current options.
+    //
+    // Evidence: The const_create_map arm in OnWidgetDeselect handles this.
+    // No English SoD or Complete image has its adopb2b.def. The Chinese
+    // build labels it "\xc9\xfa\xb3\xc9" ("generate").
 #ifdef _DEBUG
     Widgets.push_back(new textButton(
         58, 46, 50, 24, const_create_map, "adopb2b.def", "\xc9\xfa\xb3\xc9",
-        "tiny.fnt", 0, 1, false, 0, 2, font::WHITE));
+        "tiny.fnt", 0, 1, false, 0, widget::BUTTON, font::WHITE));
 #endif
     Widgets.push_back(new textWidget(
         58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
         font::PRIMARY, const_map_size_label,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new button(
-        161, 81, 44, 33, const_small_map, "RanSizS.def", 0, 1, false, 0, 2));
+        161, 81, 44, 33, const_small_map, "RanSizS.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        208, 81, 44, 33, const_medium_map, "RanSizM.def", 0, 1, false, 0, 2));
+        208, 81, 44, 33, const_medium_map, "RanSizM.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        255, 81, 44, 33, const_large_map, "RanSizL.def", 0, 1, false, 0, 2));
+        255, 81, 44, 33, const_large_map, "RanSizL.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        302, 81, 44, 33, const_huge_map, "RanSizX.def", 0, 1, false, 0, 2));
+        302, 81, 44, 33, const_huge_map, "RanSizX.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
-        349, 81, 44, 33, const_map_levels, "RanUndr.def", 0, 1, false, 0, 2));
+        349, 81, 44, 33, const_map_levels, "RanUndr.def", 0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new textWidget(
         71, 133, 250, 16, (*GameText)[GENERAL_TEXT_HUMAN_OR_COMPUTER_PLAYERS], "smalfont.fnt",
-        font::PRIMARY, const_human_positions_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_human_positions_label,
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_humanPlayerButtons[0] = new button(
-        70, 153, 30, 32, const_1_human, "RanNum1.def", 0, 1, false, 0, 2);
+        70, 153, 30, 32, const_1_human, "RanNum1.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[1] = new button(
-        102, 153, 30, 32, const_2_humans, "RanNum2.def", 0, 1, false, 0, 2);
+        102, 153, 30, 32, const_2_humans, "RanNum2.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[2] = new button(
-        134, 153, 30, 32, const_3_humans, "RanNum3.def", 0, 1, false, 0, 2);
+        134, 153, 30, 32, const_3_humans, "RanNum3.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[3] = new button(
-        166, 153, 30, 32, const_4_humans, "RanNum4.def", 0, 1, false, 0, 2);
+        166, 153, 30, 32, const_4_humans, "RanNum4.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[4] = new button(
-        198, 153, 30, 32, const_5_humans, "RanNum5.def", 0, 1, false, 0, 2);
+        198, 153, 30, 32, const_5_humans, "RanNum5.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[5] = new button(
-        230, 153, 30, 32, const_6_humans, "RanNum6.def", 0, 1, false, 0, 2);
+        230, 153, 30, 32, const_6_humans, "RanNum6.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[6] = new button(
-        262, 153, 30, 32, const_7_humans, "RanNum7.def", 0, 1, false, 0, 2);
+        262, 153, 30, 32, const_7_humans, "RanNum7.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[7] = new button(
-        294, 153, 30, 32, const_8_humans, "RanNum8.def", 0, 1, false, 0, 2);
+        294, 153, 30, 32, const_8_humans, "RanNum8.def", 0, 1, false, 0, widget::BUTTON);
     m_humanPlayerButtons[8] = new button(
-        326, 153, 55, 32, const_random_humans, "RanRand.def", 0, 1, false, 0, 2);
+        326, 153, 55, 32, const_random_humans, "RanRand.def", 0, 1, false, 0, widget::BUTTON);
     int i;
     for (i = 0; i < const_random_humans - const_1_human + 1; ++i) {
         m_humanPlayerButtons[i]->set_highlighted_frame(2);
@@ -2877,25 +2929,26 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 199, 250, 16, (*GameText)[GENERAL_TEXT_HUMAN_OR_COMPUTER_TEAMS], "smalfont.fnt",
-        font::PRIMARY, const_human_teams_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_human_teams_label, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_humanTeamButtons[0] = new button(
-        70, 219, 30, 32, const_no_human_teams, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 219, 30, 32, const_no_human_teams, "RanNum0.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[1] = new button(
-        102, 219, 30, 24, const_1_human_team, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 219, 30, 24, const_1_human_team, "RanNum1.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[2] = new button(
-        134, 219, 30, 24, const_2_human_teams, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 219, 30, 24, const_2_human_teams, "RanNum2.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[3] = new button(
-        166, 219, 30, 32, const_3_human_teams, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 219, 30, 32, const_3_human_teams, "RanNum3.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[4] = new button(
-        198, 219, 30, 32, const_4_human_teams, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 219, 30, 32, const_4_human_teams, "RanNum4.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[5] = new button(
-        230, 219, 30, 32, const_5_human_teams, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 219, 30, 32, const_5_human_teams, "RanNum5.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[6] = new button(
-        262, 219, 30, 32, const_6_human_teams, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 219, 30, 32, const_6_human_teams, "RanNum6.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[7] = new button(
-        294, 219, 30, 32, const_7_human_teams, "RanNum7.def", 0, 1, false, 0, 2);
+        294, 219, 30, 32, const_7_human_teams, "RanNum7.def", 0, 1, false, 0, widget::BUTTON);
     m_humanTeamButtons[8] = new button(
-        326, 219, 55, 32, const_random_human_teams, "RanRand.def", 0, 1, false, 0, 2);
+        326, 219, 55, 32, const_random_human_teams, "RanRand.def",
+        0, 1, false, 0, widget::BUTTON);
     for (i = 0; i < const_random_human_teams - const_no_human_teams + 1; ++i) {
         m_humanTeamButtons[i]->set_highlighted_frame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
@@ -2904,25 +2957,27 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 265, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
-        font::PRIMARY, const_computer_positions_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_computer_positions_label,
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_computerPlayerButtons[0] = new button(
-        70, 285, 30, 32, const_no_computers, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 285, 30, 32, const_no_computers, "RanNum0.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[1] = new button(
-        102, 285, 30, 32, const_1_computer, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 285, 30, 32, const_1_computer, "RanNum1.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[2] = new button(
-        134, 285, 30, 32, const_2_computers, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 285, 30, 32, const_2_computers, "RanNum2.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[3] = new button(
-        166, 285, 30, 32, const_3_computers, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 285, 30, 32, const_3_computers, "RanNum3.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[4] = new button(
-        198, 285, 30, 32, const_4_computers, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 285, 30, 32, const_4_computers, "RanNum4.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[5] = new button(
-        230, 285, 30, 32, const_5_computers, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 285, 30, 32, const_5_computers, "RanNum5.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[6] = new button(
-        262, 285, 30, 32, const_6_computers, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 285, 30, 32, const_6_computers, "RanNum6.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[7] = new button(
-        294, 285, 30, 32, const_7_computers, "RanNum7.def", 0, 1, false, 0, 2);
+        294, 285, 30, 32, const_7_computers, "RanNum7.def", 0, 1, false, 0, widget::BUTTON);
     m_computerPlayerButtons[8] = new button(
-        326, 285, 55, 32, const_random_computers, "RanRand.def", 0, 1, false, 0, 2);
+        326, 285, 55, 32, const_random_computers, "RanRand.def",
+        0, 1, false, 0, widget::BUTTON);
     for (i = 0; i < const_random_computers - const_no_computers + 1; ++i) {
         m_computerPlayerButtons[i]->set_highlighted_frame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
@@ -2931,23 +2986,31 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 331, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_TEAMS], "smalfont.fnt",
-        font::PRIMARY, const_computer_teams_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_computer_teams_label,
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_computerTeamButtons[0] = new button(
-        70, 351, 30, 32, const_no_computer_teams, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 351, 30, 32, const_no_computer_teams, "RanNum0.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[1] = new button(
-        102, 351, 30, 32, const_1_computer_team, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 351, 30, 32, const_1_computer_team, "RanNum1.def", 0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[2] = new button(
-        134, 351, 30, 32, const_2_computer_teams, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 351, 30, 32, const_2_computer_teams, "RanNum2.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[3] = new button(
-        166, 351, 30, 32, const_3_computer_teams, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 351, 30, 32, const_3_computer_teams, "RanNum3.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[4] = new button(
-        198, 351, 30, 32, const_4_computer_teams, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 351, 30, 32, const_4_computer_teams, "RanNum4.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[5] = new button(
-        230, 351, 30, 32, const_5_computer_teams, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 351, 30, 32, const_5_computer_teams, "RanNum5.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[6] = new button(
-        262, 351, 30, 32, const_6_computer_teams, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 351, 30, 32, const_6_computer_teams, "RanNum6.def",
+        0, 1, false, 0, widget::BUTTON);
     m_computerTeamButtons[7] = new button(
-        326, 351, 55, 32, const_random_computer_teams, "RanRand.def", 0, 1, false, 0, 2);
+        326, 351, 55, 32, const_random_computer_teams, "RanRand.def",
+        0, 1, false, 0, widget::BUTTON);
     for (i = 0; i < const_random_computer_teams - const_no_computer_teams + 1; ++i) {
         m_computerTeamButtons[i]->set_highlighted_frame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
@@ -2956,15 +3019,15 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 398, 105, 16, (*GameText)[GENERAL_TEXT_WATER_CONTENT], "smalfont.fnt",
-        font::PRIMARY, const_water_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_water_label, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_waterContentButtons[0] = new button(
-        70, 419, 83, 32, const_no_water, "RanNone.def", 0, 1, false, 0, 2);
+        70, 419, 83, 32, const_no_water, "RanNone.def", 0, 1, false, 0, widget::BUTTON);
     m_waterContentButtons[1] = new button(
-        155, 419, 83, 32, const_normal_water, "RanNorm.def", 0, 1, false, 0, 2);
+        155, 419, 83, 32, const_normal_water, "RanNorm.def", 0, 1, false, 0, widget::BUTTON);
     m_waterContentButtons[2] = new button(
-        240, 419, 83, 32, const_islands, "RanIsld.def", 0, 1, false, 0, 2);
+        240, 419, 83, 32, const_islands, "RanIsld.def", 0, 1, false, 0, widget::BUTTON);
     m_waterContentButtons[3] = new button(
-        326, 419, 55, 32, const_random_water, "RanRand.def", 0, 1, false, 0, 2);
+        326, 419, 55, 32, const_random_water, "RanRand.def", 0, 1, false, 0, widget::BUTTON);
     for (i = 0; i < const_random_water - const_no_water + 1; ++i) {
         m_waterContentButtons[i]->set_highlighted_frame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
@@ -2973,15 +3036,16 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 465, 105, 16, (*GameText)[GENERAL_TEXT_MONSTER_STRENGTH], "smalfont.fnt",
-        font::PRIMARY, const_monster_strength_label, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_monster_strength_label,
+        font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_monsterStrengthButtons[0] = new button(
-        70, 485, 83, 32, const_weak_monsters, "RanWeak.def", 0, 1, false, 0, 2);
+        70, 485, 83, 32, const_weak_monsters, "RanWeak.def", 0, 1, false, 0, widget::BUTTON);
     m_monsterStrengthButtons[1] = new button(
-        155, 485, 83, 32, const_normal_monsters, "RanNorm.def", 0, 1, false, 0, 2);
+        155, 485, 83, 32, const_normal_monsters, "RanNorm.def", 0, 1, false, 0, widget::BUTTON);
     m_monsterStrengthButtons[2] = new button(
-        240, 485, 83, 32, const_strong_monsters, "RanStrg.def", 0, 1, false, 0, 2);
+        240, 485, 83, 32, const_strong_monsters, "RanStrg.def", 0, 1, false, 0, widget::BUTTON);
     m_monsterStrengthButtons[3] = new button(
-        326, 485, 55, 32, const_random_monsters, "RanRand.def", 0, 1, false, 0, 2);
+        326, 485, 55, 32, const_random_monsters, "RanRand.def", 0, 1, false, 0, widget::BUTTON);
     for (i = 0; i < const_random_monsters - const_weak_monsters + 1; ++i) {
         m_monsterStrengthButtons[i]->set_highlighted_frame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
@@ -2989,7 +3053,8 @@ void TSingleSelectionWindow::create_random_map_widgets()
     }
 
     Widgets.push_back(new button(
-        57, 535, 337, 40, const_show_saved_random_maps, "RanShow.def", 0, 1, false, 0, 2));
+        57, 535, 337, 40, const_show_saved_random_maps, "RanShow.def",
+        0, 1, false, 0, widget::BUTTON));
 }
 
 VA(0x0057ef70, 0x3B9)
@@ -3271,7 +3336,7 @@ void TSingleSelectionWindow::setup_random_map()
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->show();
     // Dead in retail (debug build only; SoD 3.1 /Od 0x674e40, unconfirmed
-    // in Complete): the generate button create_random_map_widgets makes.
+    // in Complete): show the button for immediate generation.
 #ifdef _DEBUG
     GetWidget(const_create_map)->show();
 #endif
@@ -3343,7 +3408,7 @@ void TSingleSelectionWindow::setup_random_map()
 // Build a temporary header for the current lobby settings, reset the
 // starting towns and heroes, then send the new positions to the players.
 //
-// Chinese 0x6754a0 and Mac 0x178800 select the three formats in separate
+// Evidence: Chinese 0x6754a0 and Mac 0x178800 select the three formats in separate
 // branches. Bracing the branches changes the vector destructor expansion.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)
@@ -3433,8 +3498,10 @@ DC_LOC(2838, 93)
 void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 {
     // Dead in retail (never used; SoD 3.1 /Od 0x6759f0, unconfirmed
-    // in Complete): DC passes msg to Update. Windows still constructs it
-    // before the mode test even though Update takes no argument.
+    // in Complete): the game constructs this message before checking the
+    // mode. Update now takes no arguments.
+    //
+    // Evidence: DC passes msg to Update.
     message msg;
 
     if (inScenarioOptions) {
@@ -3502,8 +3569,9 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
-// Map format and saved-game type use different numbering. Chinese
-// 0x676870 and 0x6768b0 both return the required installation level.
+// Maps and saved games use different codes for the expansion they need.
+//
+// Evidence: Chinese 0x676870 and 0x6768b0 return the required installation level.
 inline t_install_level get_map_version_install_level(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
@@ -3525,8 +3593,10 @@ inline t_install_level get_game_type_install_level(type_game_type gameType)
 }
 
 // Keep only active slots on screen and move all widgets for a player
-// to the same row. DC names i, nextColor and strNbr. Chinese 0x675de0
-// keeps separate widget pointers and chains the row assignments.
+// to the same row.
+//
+// Evidence: DC names i, nextColor and strNbr. Chinese 0x675de0 keeps
+// separate widget pointers and chains the row assignments.
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
 MAC_ADDRESS(0x178ed0, 0x790)
@@ -3585,7 +3655,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     GetWidget(m_townHeadingId)->show();
     GetWidget(STARTING_HERO_HEADER_ID)->show();
     GetWidget(STARTING_BONUS_HEADER_ID)->show();
-    // Both calls are present at Chinese 0x675de0+0x385 and +0x3a6.
+    // Evidence: Both calls are present at Chinese 0x675de0+0x385 and +0x3a6.
     durationSlider->SetState(durationIndex);
     durationSlider->SetState(durationIndex);
 
@@ -3769,7 +3839,7 @@ void TSingleSelectionWindow::turn_off_random_map()
 
     GetWidget(SSW_RANDOM_MAP_BACKGROUND)->hide();
     // Dead in retail (debug build only; SoD 3.1 /Od 0x676e20, unconfirmed
-    // in Complete): the generate button.
+    // in Complete): hide the button for immediate generation.
 #ifdef _DEBUG
     GetWidget(const_create_map)->hide();
 #endif
@@ -3832,7 +3902,7 @@ void TSingleSelectionWindow::turn_off_random_map()
     m_inRandomMapOptions = false;
 }
 
-// DC keeps nbr local to loading heroes and gamePos local to towns. The
+// Evidence: DC keeps nbr local to loading heroes and gamePos local to towns. The
 // town branch uses TTownType. The bonus branch has a separate int of
 // the same name and selects the sprite before looking up its text.
 VA(0x005822d0, 0x868)
@@ -4085,7 +4155,7 @@ void TSingleSelectionWindow::GetHeaders(
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x678480, unconfirmed in Complete):
-// the found flag cleared ahead of the lookup that sets it.
+// HighlightFile overwrites the initial false value on both paths.
 VA(0x00582E90, 0x2DB)
 MAC_ADDRESS(0x17ab18, 0x170)
 OD_ADDRESS(0x678480, 0x188)
@@ -4216,7 +4286,7 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 // UpdateGameVars selects the current row. The same transfer installs
 // the temporary row before and after random map generation.
 //
-// Chinese 0x678bd0 takes a row by reference. UpdateGameVars takes no argument.
+// Evidence: Chinese 0x678bd0 takes a row by reference. UpdateGameVars takes no argument.
 MAC_ADDRESS(0x17b0b0, 0x114)
 void TSingleSelectionWindow::update_game_vars(
     GameSelectionHeadersStruct& header)
@@ -4234,7 +4304,7 @@ void TSingleSelectionWindow::update_game_vars(
 // Setting the description can run widget code. In load mode, resolve the
 // selected row again before copying both player tables.
 //
-// Complete reloads the selection at 0x583833 and 0x583839. Chinese SoD
+// Evidence: Complete reloads the selection at 0x583833 and 0x583839. Chinese SoD
 // uses the two saved-header getters at 0x678ef0 and 0x678f20.
 VA(0x00583580, 0x30C)
 DC_ADDRESS(0x139090, 0x408)
@@ -4365,10 +4435,11 @@ void TSingleSelectionWindow::MakeHeroFilter()
     }
 }
 
-// Windows releases 164 portraits including the random one. Dreamcast
-// loads 130 regular portraits (0x1350d4) but visits only 129 here
-// (0x1397fe). DC also sweeps the sprite cache after releasing saveHeader.
-// Chinese SoD 0x679280 ends after the saveHeader block.
+// Release all 163 regular portraits and the random portrait.
+//
+// Evidence: Dreamcast loads 130 regular portraits (0x1350d4) but visits
+// only 129 here (0x1397fe). DC also sweeps the sprite cache after releasing
+// saveHeader. Chinese SoD 0x679280 ends after the saveHeader block.
 VA(0x00583b40, 0x37D)
 MAC_ADDRESS(0x17b504, 0x3a8)
 DC_ADDRESS(0x1396d8, 0x348)
@@ -4390,7 +4461,7 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     ResourceManager::Dispose(Resource);
-    // The final slot holds the random portrait. The loop bound is signed.
+    // Evidence: The portrait loop uses a signed bound.
     for (i = 0; i < int(kNumHeroPortraits) + 1; ++i) {
         if (HeroPix[i])
             ResourceManager::Dispose(HeroPix[i]);
@@ -4423,8 +4494,8 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 }
 
-// The implicit destructor releases the request vector. DC retains both
-// the deleting wrapper at 0x1489f0 and the destructor at 0x148a28.
+// Evidence: The implicit destructor releases the request vector. DC retains
+// both the deleting wrapper at 0x1489f0 and the destructor at 0x148a28.
 VA_COMPGEN(0x00583EC0, 0x21, SCALAR_DELETING_DTOR, CNewPlayerUpdateProc)  // dc 0x1489f0
 
 VA_COMPGEN(0x00583ef0, 0x26, IMPLICIT_DTOR, CNewPlayerUpdateProc)
@@ -4478,7 +4549,7 @@ const char* TSingleSelectionWindow::GetMapName(int which)
     return mapName;
 }
 
-// DC and Chinese 0x679a20 both copy the description before choosing
+// Evidence: DC and Chinese 0x679a20 both copy the description before choosing
 // between a combined victory message and a second copy.
 DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
@@ -4587,7 +4658,9 @@ int TSingleSelectionWindow::Update()
 {
     NewSMapHeader* mp = &gpGame->sMapHeader;
     // Dead in retail (never used; SoD 3.1 /Od 0x67a060, unconfirmed in
-    // Complete): Dreamcast's setup local, assigned and never read.
+    // Complete): this pointer to the game setup goes unused.
+    //
+    // Evidence: DC also names the pointer setup.
     SGameSetupOptions* setup = &gpGame->sSetup;
     VictoryConditionStruct* vc;
     LossConditionStruct* lc;
@@ -4760,7 +4833,7 @@ bool TSingleSelectionWindow::SetNewPlayerSlot(unsigned long dpid)
 // player takes the first human-only seat, then any human-capable seat,
 // then any enabled seat.
 //
-// DC and Mac 0x17cb6c..0x17cd14 keep the return inside each seat search.
+// Evidence: DC and Mac 0x17cb6c..0x17cd14 keep the return inside each seat search.
 // The host chooses the header before writing playerPos.
 VA(0x00584C40, 0x40D)
 DC_ADDRESS(0x13b22c, 0x4d8)
@@ -4870,7 +4943,9 @@ void TSingleSelectionWindow::SetHumanSlot()
 }
 
 // Ignore sort clicks during a header transfer. Clicking the same column
-// reverses its direction. Chinese SoD keeps this method at 0x67b050.
+// reverses its direction.
+//
+// Evidence: Chinese SoD keeps this method at 0x67b050.
 DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
 DC_LOC(4621, 23)
@@ -4890,7 +4965,7 @@ void TSingleSelectionWindow::OnSortMaps(int how)
 
 // Sort the source list before filtering it into the visible rows.
 //
-// Windows 0x5850c5 calls the vector sort at 0x590070. Its threshold of
+// Evidence: Windows 0x5850c5 calls the vector sort at 0x590070. Its threshold of
 // sixteen and median partition identify the library algorithm. Chinese
 // 0x67b160 uses clear, push_back and IsHost. DC sorts indices with qsort.
 // Mac 0x17cea0 calls the adjacent-swap helper 0x17cde8 on a pointer array.
@@ -4969,7 +5044,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 
     int playerPos = 0;
     CNetPlayerHandlerPlayer* player;
-    // Chinese 0x67b6e0 tests save mode again after restoring the background.
+    // Evidence: Chinese 0x67b6e0 tests save mode again after restoring the background.
     if (saveGameMode) {
         playerPos = gpGame->GetLocalPlayerGamePos();
     } else {
@@ -5263,7 +5338,7 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
 // Resolve random player and team counts before building the request.
 // The human count cannot fall below the number already seated.
 //
-// Chinese 0x67c8a0 destroys the path, progress bar and request before
+// Evidence: Chinese 0x67c8a0 destroys the path, progress bar and request before
 // StopMouseThread. Mac 0x17df38 and 0x17e114 test IsHuman and retain
 // the independent team limits.
 VA(0x005860E0, 0x4CC)
@@ -5383,7 +5458,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     return false;
 }
 
-// The random map buttons share this refresh sequence on Mac and Windows.
+// Refresh the random map buttons after an option changes.
 MAC_ADDRESS(0x17e308, 0x5c)
 void TSingleSelectionWindow::update_random_map()
 {
@@ -5392,9 +5467,12 @@ void TSingleSelectionWindow::update_random_map()
     this->Update();
 }
 
-// DC keeps both helpers in newgame.cpp. The Windows alignment mask also
-// includes Conflux. Both Chinese jumps accept unsigned, and the previous
-// town helper also admits unsigned char.
+// Cycle through the allowed towns, including Conflux. The random choice
+// between Conflux and Castle is always available.
+//
+// Evidence: DC keeps both helpers in newgame.cpp. The Windows alignment
+// mask includes Conflux. Both Chinese jumps accept unsigned, and the
+// previous town helper also admits unsigned char.
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 DC_LOC(355, 8)  // newgame.cpp
@@ -5432,7 +5510,7 @@ void TSingleSelectionWindow::show_saved_random_maps()
 
 // Only the host acts on local clicks. IsHost also covers offline games.
 //
-// Chinese 0x67d100 uses the player record for both town picks and steps
+// Evidence: Chinese 0x67d100 uses the player record for both town picks and steps
 // the bonus index twice to skip an unavailable choice. DC reads codeY
 // directly in each switch.
 VA(0x005865b0, 0x13EA)
@@ -5480,7 +5558,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         case const_6_human_teams:
         case const_7_human_teams:
         case const_random_human_teams:
-        // Both native dispatchers also broadcast the computer-row label (306).
+        // A click on the computer count label also gets broadcast.
         case const_computer_positions_label:
         case const_no_computers:
         case const_1_computer:
@@ -5693,7 +5771,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         update_random_map();
         break;
     case const_map_levels:
-        m_mapLevels = 3 - m_mapLevels;  // 1 <-> 2
+        m_mapLevels = 3 - m_mapLevels;  // toggle between one level and two
         update_random_map();
         break;
 
@@ -5986,7 +6064,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
 
 // Choose a free slot among fifteen filenames or reuse the oldest one.
 //
-// Chinese 0x67e7e0 clears each timestamp inside the name loop. VC6
+// Evidence: Chinese 0x67e7e0 clears each timestamp inside the name loop. VC6
 // coalesces these stores before the loop in both Complete and English
 // SoD 3.1 (0x5880e7).
 VA(0x005879A0, 0x219)
@@ -6078,7 +6156,7 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = msg.codeY;
     msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
-    return 2;
+    return MESSAGE_DISPATCH_FORWARD;
 }
 
 // Save mode uses the popup handler. In the lobby, service the transfer
@@ -6089,9 +6167,10 @@ MAC_ADDRESS(0x17f4d0, 0x6a8)
 DC_LOC(5976, 318)
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
-    // Dead in retail (never read; confirmed in Complete): the mouse arm
-    // shadows this static. DC retains both declarations and Windows
-    // stores them consecutively.
+    // Dead in retail (never read; confirmed in Complete): the mouse
+    // handler uses a different static of the same name.
+    //
+    // Evidence: DC retains both declarations. Windows stores them consecutively.
     DATA(0x0068346c) static int lastIMHoverID = -1;
 
     bool bExitFlag = false;
@@ -6130,10 +6209,10 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     if (!bExitFlag && msg.id != MESSAGE_NONE) {
         if (msg.id == MESSAGE_KEY_DOWN) {
             switch (msg.codeX) {
-            case KEYCODE_KP_DECIMAL:
+            case KEYCODE_DELETE:
                 OnDeleteFile();
                 break;
-            case KEYCODE_KP_8:
+            case KEYCODE_UP:
                 if (!inScenarioOptions)
                     break;
                 if (currentMap != 0 && !saveGameMode) {
@@ -6147,7 +6226,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                     SetCurrentMap(newMap, true);
                 }
                 break;
-            case KEYCODE_KP_2:
+            case KEYCODE_DOWN:
                 if (!inScenarioOptions)
                     break;
                 if (currentMap < SelectionHeaders.size() - 1
@@ -6166,7 +6245,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                     SetCurrentMap(newMap, true);
                 }
                 break;
-            case KEYCODE_KP_9:
+            case KEYCODE_PAGE_UP:
                 if (inScenarioOptions) {
                     int currentMapOff = currentMap - currentIndex;
                     int nextIndex = currentIndex - (g_scenarioListVisibleRows - 1);
@@ -6179,7 +6258,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
                     SetCurrentMap(currentIndex + currentMapOff, true);
                 }
                 break;
-            case KEYCODE_KP_3:
+            case KEYCODE_PAGE_DOWN:
                 if (inScenarioOptions) {
                     int currentMapOff = currentMap - currentIndex;
                     int nextIndex = currentIndex + g_scenarioListVisibleRows - 1;
@@ -6252,7 +6331,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// Chinese 0x67f5e0 keeps the ordinary definition after WindowHandler.
+// Evidence: Chinese 0x67f5e0 keeps the ordinary definition after WindowHandler.
 DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 DC_LOC(6296, 3)
@@ -6281,7 +6360,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
             if (!pPlayer)
                 pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
             if (pPlayer && pPlayer->IsHuman()) {
-                // Chinese 0x67f610 calls IsHuman at +0xcc and again at +0xdd.
+                // Evidence: Chinese 0x67f610 calls IsHuman at +0xcc and again at +0xdd.
                 if (pPlayer->IsHuman()) {
                     gpGame->player[i].AssignNetInfo(pPlayer);
                     if (iMPNetProtocol == MP_HOTSEAT) {
@@ -6336,7 +6415,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                     gpGame->sSetup.alignment[i] = pick_alignment(
                         gpGame->sMapHeader.PlayerSlotAttributes[i]
                             .legal_alignments, false);
-                // Chinese 0x67f610 also rechecks the mode at +0x3ea.
+                // Evidence: Chinese 0x67f610 also rechecks the mode at +0x3ea.
                 if (!loadGameMode)
                     gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
             }
@@ -6645,7 +6724,7 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 // Reuse a local map only when its timestamp matches. Otherwise request
 // the header from the sender.
 //
-// DC always returns success. Mac 0x180c48..0x180c64 joins both guard
+// Evidence: DC always returns success. Mac 0x180c48..0x180c64 joins both guard
 // tests and the two transfer paths meet at 0x18125c. Separate returns
 // change the Windows register saves.
 VA(0x00589710, 0x40F)
@@ -6658,7 +6737,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
 #if defined(HOMM3_TARGET_MAC)
-    // Mac 0x180c68 opens through the fork adapter. The shared directory
+    // Evidence: Mac 0x180c68 opens through the fork adapter. The shared directory
     // getter still represents the native pointer cell as a pathname.
     MacFileAdapter file;
     if (file.open(static_cast<const MacDirectoryAdapter*>(
@@ -6697,7 +6776,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Chinese 0x681020 and Mac retain this ordinary helper between handlers.
+// Evidence: Chinese 0x681020 and Mac retain this ordinary helper between handlers.
 DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
 DC_LOC(6773, 3)
@@ -6809,7 +6888,7 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
 // The host checks versions before adding the player and starting the
 // header transfer. Only the advanced panel assigns a specific free seat.
 //
-// Chinese 0x681490 constructs CBadVersionMsg inside the reply. Mac
+// Evidence: Chinese 0x681490 constructs CBadVersionMsg inside the reply. Mac
 // 0x1818a8 uses the broadcast DPID here. The other calls with a literal zero
 // keep that value on Mac.
 VA(0x00589FA0, 0x2D9)
@@ -6861,7 +6940,7 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// DC keeps a CNetPlayerInfo pointer while the player leaves the roster.
+// Evidence: DC keeps a CNetPlayerInfo pointer while the player leaves the roster.
 DC_ADDRESS(0x140c88, 0xc6)
 MAC_ADDRESS(0x181910, 0x12c)
 DC_LOC(6937, 29)
@@ -6881,7 +6960,7 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 
 // The game ignores the receive result and resets the setup data.
 //
-// Chinese 0x681980 and Mac 0x181a84 call receive and immediately enter
+// Evidence: Chinese 0x681980 and Mac 0x181a84 call receive and immediately enter
 // SetupOrigData. Complete retains the message destructor at 0x58a300.
 DC_ADDRESS(0x140d50, 0x22)
 MAC_ADDRESS(0x181a3c, 0xac)
@@ -6906,7 +6985,7 @@ bool TSingleSelectionWindow::SendPlayerPositions(
     return true;
 }
 
-// Windows adds the selected mode and eight random map options to the setup.
+// Send the selected mode and all eight random map options with the setup.
 DC_ADDRESS(0x140ee4, 0x40)
 MAC_ADDRESS(0x181c70, 0x110)
 DC_LOC(7009, 6)
@@ -7051,7 +7130,7 @@ bool TSingleSelectionWindow::IsHost()
     return pDPlay->IsHost();
 }
 
-// DC and Chinese 0x682500 preserve this empty callback.
+// Evidence: DC and Chinese 0x682500 preserve this empty callback.
 DC_ADDRESS(0x141448, 0x8)
 DC_LOC(7139, 2)
 void TSingleSelectionWindow::OnNameSlider(int newIndex)
@@ -7082,7 +7161,9 @@ DC_LOC(7156, 20)
 void TSingleSelectionWindow::OnDurationSlider(int newIndex)
 {
     // Dead in retail (never used; SoD 3.1 /Od 0x6825b0, unconfirmed in
-    // Complete): the message Dreamcast's Update(message&) took.
+    // Complete): the redraw no longer takes a message.
+    //
+    // Evidence: Dreamcast passes msg to Update(message&).
     message msg;
     durationIndex = newIndex;
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
@@ -7214,9 +7295,12 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
     OnRequestHeroFaceReplyMsg(&msg, inPopup);
 }
 
-// DC puts the hotseat return in its own scope and stores pPlayer only
-// on the network path. Removing the scope changes the OnPingMsg call
-// in HandleNetMsg.
+// Hot-seat games always use the first human player in the roster.
+// Network games identify the local player by DirectPlay ID.
+//
+// Evidence: DC puts the hot-seat return in its own scope and stores
+// pPlayer only on the network path. Removing the scope changes the
+// OnPingMsg call in HandleNetMsg.
 DC_ADDRESS(0x141a14, 0x60)
 MAC_ADDRESS(0x182c14, 0x44)
 DC_LOC(7323, 12)
@@ -7354,8 +7438,8 @@ void TSingleSelectionWindow::OnNameClick(int pos)
     }
 }
 
-// The host cycles the network roster. A single player swaps positions
-// through the setup array.
+// In multiplayer the host cycles the roster. A single player swaps
+// seats through the setup array.
 VA(0x0058B790, 0x2A3)
 DC_ADDRESS(0x142028, 0x180)
 MAC_ADDRESS(0x183224, 0x150)
@@ -7381,7 +7465,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
         CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
             if (player->m_playerPos == pos) {
-                // Chinese 0x68336f also leaves the same-seat arm empty.
+                // Evidence: Chinese 0x68336f also leaves the same-seat arm empty.
             } else {
                 if (player->m_playerPos != -1) {
                     button* b = static_cast<button*>(
@@ -7623,7 +7707,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
         player->m_playerPos = giCurPlayer;
     }
 
-    // Chinese 0x683e80 repeats the single-player restore at +0xdb and +0x10a.
+    // Evidence: Chinese 0x683e80 repeats the single-player restore at +0xdb and +0x10a.
     if (!IsMultiPlayer()) {
         CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(1);
         player->m_playerPos = giCurPlayer;
@@ -7691,7 +7775,7 @@ bool TSingleSelectionWindow::BeginNewGame()
 
     if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
-        // Chinese 0x6840a0 uses the int recipient overload. Mac 0x183f54
+        // Evidence: Chinese 0x6840a0 uses the int recipient overload. Mac 0x183f54
         // loads the broadcast DPID for its map header.
         int iReturn = mapHeaderMsg.transmit(0, false, true);
         if (!SendPlayerPositions(0))
@@ -7941,7 +8025,7 @@ THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
     return heroId;
 }
 
-// DC and Chinese 0x684f60 keep this helper separate from GetHeroName.
+// Evidence: DC and Chinese 0x684f60 keep this helper separate from GetHeroName.
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
 DC_LOC(8143, 21)
@@ -7962,8 +8046,11 @@ THeroID TSingleSelectionWindow::GetHeroInPos(int gamePos)
     return player->m_availableHeroes[player->m_heroIndex];
 }
 
-// The selected seat's town. Dreamcast falls back to pick_alignment when a
-// multi-town slot has no committed town; Complete returns -1 instead.
+// Show the player's choice for a random or multi-town seat, even if it is
+// still unset. A seat with one fixed town always shows that town.
+//
+// Evidence: Dreamcast falls back to pick_alignment when a multi-town
+// seat has no committed town. Complete returns -1 in that case.
 DC_ADDRESS(0x1435f8, 0xbc)
 MAC_ADDRESS(0x184ae4, 0xb0)
 DC_LOC(8166, 16)
@@ -7979,7 +8066,7 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
     return pick_alignment(slotAtt->legal_alignments, true);
 }
 
-// Chinese 0x685100 and MakeHeroFilter share a const map lookup. The
+// Evidence: Chinese 0x685100 and MakeHeroFilter share a const map lookup. The
 // lower_bound at 0x688280 constructs its const_iterator directly.
 // Complete merges the overloads at 0x58eb60.
 VA(0x0058D1F0, 0x1E7)
@@ -8025,8 +8112,10 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     return gpGame->heroPool[heroId].name;
 }
 
-// DC reads the row and icon position from the window. Windows uses the
-// supplied row and asks DrawHeroAdvancedOption to compute its position.
+// Save the edited name as the default for network games and redraw its row.
+//
+// Evidence: DC reads the row and icon position from the window. Windows
+// uses the supplied row and asks DrawHeroAdvancedOption for the position.
 DC_ADDRESS(0x143810, 0xa8)
 MAC_ADDRESS(0x184d94, 0xbc)
 DC_LOC(8230, 24)
@@ -8087,7 +8176,7 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
 // A generated hero may use the random portrait even when the local
 // player cannot change it. A random town has no fixed resource bonus.
 //
-// DC retains CalcPosition, GetDisplayTown and both hero predicates.
+// Evidence: DC retains CalcPosition, GetDisplayTown and both hero predicates.
 // Chinese 0x685680 tests for no hero before the face branch, draws the
 // random case first and handles the Conflux resource frame separately.
 VA(0x0058d510, 0xA40)
@@ -8182,6 +8271,8 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
         if (townType == eTownNeutral) {
+            // The town uses the random hero's dimensions. Both
+            // images are 48 by 32 pixels in the game data.
             randomTown->Draw(0, 0, randomHero->GetWidth(),
                 randomHero->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
@@ -8403,7 +8494,16 @@ VA_COMPGEN(0x0058e2e0, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionNetMsgHandler)
 MAC_COMPGEN_ADDRESS(0x1755b0, 0x60, SCALAR_DELETING_DTOR, CSingleSelectionNetMsgHandler)
 
-// Peek before dispatch. The popup handler consumes only the messages it handles.
+// Peek before dispatch. The popup consumes only the messages it handles.
+//
+// Retail bug: A successful peek at a compressed packet leaks the decoded
+// copy. Taking the packet decodes it again and frees only the second copy.
+// If the packet stays queued, the cleanup test sees a false flag because
+// GetRemoteData ignores the output argument.
+//
+// Evidence: Complete 0x58e315 passes the flag's address, but the wrapper
+// at 0x554400 passes null. SoD 0x686a00 and 0x6380d9 agree. The default
+// handler at 0x58e652 tests the flag, which remains false.
 VA(0x0058e310, 0x21)
 DC_ADDRESS(0x1451a0, 0x48)
 MAC_ADDRESS(0x186068, 0x58)
@@ -8473,7 +8573,7 @@ VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // d
 // Register the player before assigning a map seat. A lower common
 // installation level may make the current map or Conflux unavailable.
 //
-// Chinese 0x686cf0 retains add_new_player separately from SetNewPlayerSlot.
+// Evidence: Chinese 0x686cf0 retains add_new_player separately from SetNewPlayerSlot.
 // Complete expands GetDisplayTown at +0x236 and UpdateTown at +0x278.
 VA(0x0058e700, 0x2F9)
 MAC_ADDRESS(0x186224, 0x1e8)
@@ -8507,7 +8607,7 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
                             player = netPlayerHandler.GetCompPlayerInPos(i);
                         if (player && GetDisplayTown(i) == eTownConflux) {
                             player->m_townType = eTownNeutral;
-                            // Mac 0x1863d8 reloads the field for UpdateTown.
+                            // Evidence: Mac 0x1863d8 reloads the field for UpdateTown.
                             UpdateTown(i, player->m_townType, false);
                         }
                     }
@@ -8517,7 +8617,7 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
     }
 }
 
-// Mac OnPlayerDroppedMsg calls this helper before updating the player lists.
+// Evidence: Mac OnPlayerDroppedMsg calls this helper before updating the player lists.
 MAC_ADDRESS(0x18640c, 0x3c)
 void TSingleSelectionWindow::remove_player(unsigned long dpid)
 {
@@ -8579,19 +8679,20 @@ VA_COMPGEN(0x0058f750, 0x30A, IMPLICIT_COPY_ASSIGN, playerData)
 
 VA_COMPGEN(0x00591650, 0x318, STD_COPY_BACKWARD, gameselectionheadersstruct)
 
-// Each sort column uses a separate comparison object.
+// Evidence: The sort specializations below follow the cases in SortMaps.
+// The column numbers sent on the network put size at 1 and players at 3.
 VA_COMPGEN(0x00590070, 0x331, STD_SORT_0,
-           gameselectionheadersstruct_f_alpha_compare)  // SortMaps arm 0
+           gameselectionheadersstruct_f_alpha_compare)
 VA_COMPGEN(0x00590ad0, 0x324, STD_SORT_0,
-           gameselectionheadersstruct_f_number_compare)  // SortMaps arm 1
+           gameselectionheadersstruct_f_number_compare)
 VA_COMPGEN(0x00590e50, 0x331, STD_SORT_0,
-           gameselectionheadersstruct_f_version_compare)  // SortMaps arm 2
+           gameselectionheadersstruct_f_version_compare)
 VA_COMPGEN(0x00591310, 0x335, STD_SORT_0,
-           gameselectionheadersstruct_f_size_compare)  // SortMaps arm 3
+           gameselectionheadersstruct_f_size_compare)
 VA_COMPGEN(0x00591970, 0x332, STD_SORT_0,
-           gameselectionheadersstruct_f_victory_compare)  // SortMaps arm 4
+           gameselectionheadersstruct_f_victory_compare)
 VA_COMPGEN(0x00591cf0, 0x332, STD_SORT_0,
-           gameselectionheadersstruct_f_loss_compare)  // SortMaps arm 5
+           gameselectionheadersstruct_f_loss_compare)
 
 VA_COMPGEN(0x00592090, 0x14E, STD_SORT,
            gameselectionheadersstruct_f_alpha_compare)  // self-recursive
@@ -8619,11 +8720,11 @@ VA_COMPGEN(0x00593730, 0x2BB, STD_UNGUARDED_INSERT,
            gameselectionheadersstruct_f_loss_compare)
 
 VA_COMPGEN(0x005939f0, 0x551, STD_MEDIAN,
-           gameselectionheadersstruct_f_alpha_compare)  // 1st call in _Sort
+           gameselectionheadersstruct_f_alpha_compare)
 VA_COMPGEN(0x00594290, 0x87, VECTOR_COPY_CTOR, t_scenario_state)
 
 VA_COMPGEN(0x00594320, 0x3B8, STD_UNGUARDED_PARTITION,
-           gameselectionheadersstruct_f_alpha_compare)  // 2nd call in _Sort
+           gameselectionheadersstruct_f_alpha_compare)
 VA_COMPGEN(0x005946e0, 0x321, STD_MEDIAN,
            gameselectionheadersstruct_f_number_compare)
 VA_COMPGEN(0x00594a10, 0x20E, STD_UNGUARDED_PARTITION,
@@ -8645,7 +8746,7 @@ VA_COMPGEN(0x00595b30, 0x2DF, STD_MEDIAN,
 VA_COMPGEN(0x00595e10, 0x204, STD_UNGUARDED_PARTITION,
            gameselectionheadersstruct_f_loss_compare)
 
-// The four-bit AND assignment folds with the ten-bit terrain mask operation.
+// Evidence: The four-bit AND assignment folds with the ten-bit terrain mask operation.
 VA_COMPGEN(0x00515480, 0x14, BITSET_AND_ASSIGN, Bitset4)
 
 VA_COMPGEN(0x0058eae0, 0xE, BITSET_FLIP, Bitset4)
@@ -8680,7 +8781,7 @@ VA_COMPGEN(0x00594220, 0x6C, VECTOR_COPY_CTOR, type_artifact_vector)
 
 VA_COMPGEN(0x0045c1a0, 0x28, BITSET_TIDY, Bitset156)
 
-// TPlayerSlotAttributes::read expands the four-bit feature test. The
+// Evidence: TPlayerSlotAttributes::read expands the four-bit feature test. The
 // copy retained for add_new_player calls _Xran, including the unreachable
 // return path after the throw in the claimed extent.
 VA_COMPGEN(0x004cf960, 0x34, BITSET_TEST, Bitset4)

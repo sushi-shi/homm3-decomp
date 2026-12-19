@@ -15,16 +15,13 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// DC public gAdventureOptionsHelp; retail consumers prove seven THelpText
-// rows at 0x6a6530 (the sixth row is unused by this dialog's ID mapping).
-// Do not conflate it with Dreamcast's separate gAdventureWindowHelp table.
-
 VA(0x004051d0, 0x4AA)
 DC_ADDRESS(0x004cf4, 0x458)
 MAC_ADDRESS(0x005054, 0x828)
 DC_LOC(40, 62)
 TAdventureOptionsWindow::TAdventureOptionsWindow()
-    : CAdvPopup(255, 106, 289, 387,
+    : CAdvPopup((SCREEN_WIDTH - 289) / 2,
+                (SCREEN_HEIGHT - 387) / 2, 289, 387,
                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
@@ -67,7 +64,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     Widgets.push_back(turn);
 
     action = new button(
-        203, 313, 64, 32, ACCEPT_ID,
+        203, 313, 64, 32, DIALOG_RETURN_OK,
         "iOk6432.def", 0, 1, true, 0, 2);
     action->set_hotkey(KEYCODE_ENTER);
     action->set_hotkey(KEYCODE_ESCAPE);
@@ -108,10 +105,7 @@ TAdventureOptionsWindow::~TAdventureOptionsWindow()
     }
 }
 
-// Dreamcast emits this const helper out of line; inlined at both handler
-// calls. DC proves the early negative return followed by a switch assigning
-// one result for the final return; the upper-bound reject in Complete's
-// expansion is the switch's own range test.
+// The sixth help row is unused. The OK button uses the seventh.
 DC_ADDRESS(0x0051b0, 0x54)
 MAC_ADDRESS(0x005928, 0x84)
 DC_LOC(112, 19)
@@ -127,7 +121,7 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
     case VIEW_SCENARIO_ID: helpID = 2; break;
     case DIG_ID: helpID = 3; break;
     case REPLAY_ID: helpID = 4; break;
-    case ACCEPT_ID: helpID = 6; break;
+    case DIALOG_RETURN_OK: helpID = 6; break;
     default: helpID = -1; break;
     }
     return helpID;
@@ -159,7 +153,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.codeY == ACCEPT_ID) {
+            if (msg.codeY == DIALOG_RETURN_OK) {
                 closeDialog = true;
             } else {
                 switch (msg.codeY) {

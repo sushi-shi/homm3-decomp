@@ -50,8 +50,6 @@ bool armyGroup::HasCreatures() const
     return false;
 }
 
-// Dreamcast armygrp.cpp:62 and Mac place this standalone helper between
-// HasCreatures and SplitSliderCallback; inlined at the same-TU calls.
 DC_ADDRESS(0x04db08, 0x80)
 MAC_ADDRESS(0x0564e8, 0xf4)
 DC_LOC(62, 18)
@@ -246,8 +244,6 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, bool inSrc
     delete g_armySplitWindow;
 }
 
-// Inlined at the sole call below; Mac retains
-// it.
 DC_ADDRESS(0x04e388, 0xa0)
 MAC_ADDRESS(0x05751c, 0x118)
 DC_LOC(208, 19)
@@ -275,7 +271,7 @@ void TSplitWindow::SetRolloverText(int codeY)
 
 VA(0x0044a180, 0x2DF)
 DC_ADDRESS(0x04e428, 0x21a)
-MAC_ADDRESS(0x057634, 0x280)  //  (+ 0x4e388 inlined)
+MAC_ADDRESS(0x057634, 0x280)
 DC_LOC(229, 104)
 int TSplitWindow::WindowHandler(message& msg)
 {
@@ -354,10 +350,7 @@ MAC_ADDRESS(0x0578b4, 0x108)
 OD_ADDRESS(0x489f60, 0xdd)
 const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask()
 {
-    // The Angelic Alliance treats these five towns as one morale group.
-    // The compiler guard constructs the bitset. initialized tracks the fill.
-    //
-    // The inferred names fit the SoD jump and both Windows static layouts.
+    // With Angelic Alliance, troops from these towns count as one alignment.
     DATA_COMPGEN_GUARD(0x0069385c, resultGuard, result)
     DATA(0x00693884)
     static std::bitset<kNumTownTypes> result;
@@ -374,25 +367,12 @@ const std::bitset<kNumTownTypes>& get_angelic_alliance_alignment_mask()
     return result;
 }
 
-// Resurrection only tests undead; Bless adds the damage-high test of
-// Fortune/Misfortune/Slayer; Forgetfulness repeats Precision's shooter
-// test. Stone tests the Troglodyte pair; Poison tests living and the
-// Gargoyle pair. Diamond Golems take the normal path, Green/Red/Azure
-// Dragons level <= 3, Gold level <= 4, and Black/Magic Elemental the
-// unconditional zero path.
-//
-// Evidence: SoD 3.1 /Od 0x48a0a0 declares the chance after the trait
-// pointers and gives each case its own body in this order (the Crystal
-// Dragon's resistance after the Battle Dwarf's); Complete's /O2 merges the
-// identical tails.
-// DC lines 505..507 make mind immunity a creature trait OR a hero's Badge
-// of Courage. DC 564..565 apply GetMagicResistanceFactor after the entire
-// creature switch, including its default arm; it is not confined to
-// Dwarves. The arrow-tower rejection is independent of the siege-weapon
-// trait.
+// Check spell-specific exclusions before the Orb of Vulnerability.
+// The Orb bypasses creature and hero resistance, but the exclusions
+// still apply. Beneficial spells ignore the final resistance roll.
 VA(0x0044a4d0, 0x52E)
 DC_ADDRESS(0x04e644, 0x3f2)
-MAC_ADDRESS(0x0579bc, 0x574)  // linkorder
+MAC_ADDRESS(0x0579bc, 0x574)
 DC_LOC(341, 238)
 float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
 {
@@ -402,7 +382,7 @@ float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const
     float chance;
     if (target_hero && spellRec->m_level <= 4
         && target_hero->IsWieldingArtifact(eArtifactPowerOfTheDragonFather))
-        return 0.0f;  // Power of the Dragon Father
+        return 0.0f;
     if (spell == eSpellDispel) {
         if (target_hero
             && target_hero->IsWieldingArtifact(eArtifactSphereOfPermanence))
@@ -637,11 +617,10 @@ OD_ADDRESS(0x48aad0, 0x36)
 DC_LOC(636, 10)
 void armyGroup::Initialize()
 {
-    memset(armies, -1, sizeof(armies));
+    memset(armies, eCreatureNone, sizeof(armies));
     memset(numTroops, 0, sizeof(numTroops));
 }
 
-// SoD 3.1 /Od 0x48ab20 form: one combined slot test.
 VA(0x0044ab20, 0x3A)
 DC_ADDRESS(0x04eb50, 0x36)
 MAC_ADDRESS(0x05814c, 0x48)
@@ -657,7 +636,6 @@ bool armyGroup::HasAllUndead() const
     return true;
 }
 
-// Inlined at its morale consumers; no retail body.
 DC_ADDRESS(0x04eb88, 0x36)
 MAC_ADDRESS(0x058194, 0x48)
 DC_LOC(668, 10)
@@ -697,10 +675,8 @@ bool armyGroup::IsMember(TCreatureType monType) const
     return false;
 }
 
-// The creature is named once, through get_creature_alignment. Its ten byte
-// stores use counted std::fill_n (the older DC body calls memset).
-//
-// Evidence: the pointer to the ten-count array fits the SoD 3.1 jump table.
+// The neutral creatures occupy the first bucket. Count only occupied
+// alignments and ignore siege weapons.
 VA(0x0044abb0, 0x97)
 DC_ADDRESS(0x04ebf0, 0xa6)
 MAC_ADDRESS(0x05828c, 0x17c)
@@ -730,10 +706,8 @@ int armyGroup::GetAlignments(unsigned char (*alignments)[kNumTownTypes + 1]) con
     return count;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x48ade0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// GetMorale also accounts for the Angelic Alliance when counting
-// alignments before it applies this adjustment.
+// Dead in retail (never called; SoD 3.1 /Od 0x48ade0, unconfirmed in Complete):
+// GetMorale groups towns for the Angelic Alliance before applying this bonus.
 DC_ADDRESS(0x04ec98, 0x16)
 OD_ADDRESS(0x48ade0, 0x28)
 DC_LOC(748, 11)
@@ -771,9 +745,6 @@ long armyGroup::get_AI_value() const
     return value;
 }
 
-// The older DC body belongs to armygrp.cpp; Mac places its body after
-// get_AI_value and before add. Complete's hero bottom-view count inlines it,
-// so the original TU/placement is unresolved.
 VA(0x0044acc0, 0x14)
 DC_ADDRESS(0x04ed28, 0x24)
 MAC_ADDRESS(0x058528, 0x7c)
@@ -831,13 +802,15 @@ void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
     TCreatureType army = armies[srcIndex];
     armies[srcIndex] = destGroup->armies[destIndex];
     destGroup->armies[destIndex] = army;
+    // Retail bug: only the source count passes through a signed short.
+    // Counts above 32767 can become negative in the destination.
     short troops = numTroops[srcIndex];
     numTroops[srcIndex] = destGroup->numTroops[destIndex];
     destGroup->numTroops[destIndex] = troops;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x48b120, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x48b120, unconfirmed in Complete):
+// roll for each troop and spare the first stack's last unit below a 99.9% rate.
 DC_ADDRESS(0x04ee08, 0x180)
 OD_ADDRESS(0x48b120, 0x136)
 DC_LOC(885, 32)
@@ -944,8 +917,8 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
     int numAlignments = GetAlignments(&alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
-        for (int a = -1; a < kNumTownTypes; ++a) {
-            if (alignments[a + 1] > 0 && a != -1) {
+        for (int a = eTownNeutral; a < kNumTownTypes; ++a) {
+            if (alignments[a + 1] > 0 && a != eTownNeutral) {
                 if (get_angelic_alliance_alignment_mask()[a])
                     ++grouped;
             }
@@ -972,10 +945,6 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
     return apply_limits ? limit(-3, morale, 3) : morale;
 }
 
-// Complete has six parameters, extending the older DC five-argument API:
-// `magicTerrain` is the magic-terrain id and `hasAngelicAlliance` the side's
-// Angelic Alliance byte (it merges the alliance alignments), which
-// Complete also adds to DC's six-argument GetMorale and forwards there.
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
@@ -1027,10 +996,8 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
 {
     if (on_cursed_ground)
         return 0;
-    if ((ownerHero && const_cast<hero*>(ownerHero)
-                          ->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
-        || (otherHero && const_cast<hero*>(otherHero)
-                             ->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
+    if ((ownerHero && ownerHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour))
+        || (otherHero && otherHero->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour)))
         return 0;
     int luck = 0;
     if (ownerHero)
@@ -1236,17 +1203,9 @@ void armyGroup::merge_armies(armyGroup& source)
     } while (best_army >= 0);
 }
 
-// Complete adds the full-width magic-terrain
-// id and the Angelic Alliance byte (a hidden result and eight explicit
-// parameters). DC lines 1347..1451 retain result, alignments[9],
-// angel_type, the GetArmyName calls and nested modifier scopes. Complete's
-// neutral alignment requires the ten-byte array below. The source keeps
-// the two canonical town-classification helper calls. DC lines 1375..1378
-// retain explicit penalty assignments in if/else arms. Text indices 38/39
-// are holy good/evil and 41/40 evil-fog good/evil.
 VA(0x0044b960, 0x859)
 DC_ADDRESS(0x04f708, 0x3aa)
-MAC_ADDRESS(0x059734, 0x714)  // retail-body signature
+MAC_ADDRESS(0x059734, 0x714)
 DC_LOC(1347, 105)
 std::string armyGroup::get_morale_description(
     TCreatureType creature, int morale, const hero* ownerHero,
@@ -1257,7 +1216,6 @@ std::string armyGroup::get_morale_description(
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
         return cMoraleInfo[27];
 
-    // Indexed, not a named `const TCreatureTypeTraits&`.
     if (akCreatureTypeTraits[creature].attributes & creatureNoMorale)
         return cMoraleInfo[28];
 
@@ -1269,7 +1227,8 @@ std::string armyGroup::get_morale_description(
     if (ownerHero)
         result = ownerHero->get_morale_description();
 
-    // Complete terrain adjustments use the original incoming morale value.
+    // Subtract terrain bonuses already explained here so they do not
+    // count again in the remaining modifier.
     if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
         int alignment = classifyTownAlignment(gpGame->get_creature_alignment(creature));
         if (alignment == moralAlignmentGood) {
@@ -1295,8 +1254,8 @@ std::string armyGroup::get_morale_description(
     numAlignments = GetAlignments(&alignments);
     if (hasAngelicAlliance) {
         int grouped = 0;
-        for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
-            if (alignments[alignment + 1] > 0 && alignment != -1) {
+        for (int alignment = eTownNeutral; alignment < kNumTownTypes; ++alignment) {
+            if (alignments[alignment + 1] > 0 && alignment != eTownNeutral) {
                 if (get_angelic_alliance_alignment_mask()[alignment])
                     ++grouped;
             }
@@ -1326,7 +1285,7 @@ std::string armyGroup::get_morale_description(
         if (IsMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
         result += format_string(cMoraleInfo[32],
-                                GetArmyName(angel_type, 2));
+                                GetArmyName(angel_type));
     }
 
     if (other_group) {
@@ -1338,7 +1297,7 @@ std::string armyGroup::get_morale_description(
         if (dragonType != eCreatureNone)
             result += format_string(
                 cMoraleInfo[33],
-                GetArmyName(dragonType, 2));
+                GetArmyName(dragonType));
     }
 
     if (ownerTown) {
@@ -1355,7 +1314,7 @@ std::string armyGroup::get_morale_description(
         || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
             result += format_string(cMoraleInfo[35],
-                                    GetArmyName(creature, 2));
+                                    GetArmyName(creature));
             currentMorale = 1;
         }
     }
@@ -1379,15 +1338,9 @@ std::string armyGroup::get_morale_description(
     return result;
 }
 
-// Complete adds the creature argument and
-// full-width magic-terrain mode. DC line 1482 assigns the hero description;
-// line 1499 calls HasBuilding(EXTRA_0_ID, true). Preserve those source calls.
-// The town-classification helper call stays. The town-type snapshot stays
-// within its nonnull guard, and the formatted string is a temporary. Luck
-// remains int.
 VA(0x0044c1c0, 0x3C5)
 DC_ADDRESS(0x04fab4, 0x1e2)
-MAC_ADDRESS(0x059e48, 0x3a8)  // retail-body signature
+MAC_ADDRESS(0x059e48, 0x3a8)
 DC_LOC(1464, 44)
 std::string armyGroup::get_luck_description(
     TCreatureType creature, int luck, const hero* our_hero,
@@ -1412,8 +1365,6 @@ std::string armyGroup::get_luck_description(
     if (our_hero)
         result = our_hero->get_luck_description();
 
-    // Complete adds the clover-field luck bonus before applying enemy-group
-    // modifiers. Dreamcast has only the cursed-ground terrain parameter.
     if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
         if (classifyTownAlignment(gpGame->get_creature_alignment(creature))
             == moralAlignmentNeutral) {
@@ -1430,7 +1381,7 @@ std::string armyGroup::get_luck_description(
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
             result += format_string(cMoraleInfo[33],
-                                    GetArmyName(devilType, 2));
+                                    GetArmyName(devilType));
     }
 
     if (our_town && our_town->townType == eTownRampart
@@ -1440,7 +1391,7 @@ std::string armyGroup::get_luck_description(
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        // The incremental localization build first compiles the original
+        // Evidence: The incremental localization build first compiles the original
         // English literal, then updates this object with the Chinese text.
         result += format_string(
 #if defined(HOMM3_BEFORE_LUCK_TRANSLATION)
@@ -1448,7 +1399,7 @@ std::string armyGroup::get_luck_description(
 #else
             "%s\xd2\xbb\xd6\xb1\xbd\xbb\xba\xc3\xd4\xcb",
 #endif
-            GetArmyName(creature, 2));
+            GetArmyName(creature));
         currentLuck = 1;
     }
 
@@ -1482,8 +1433,6 @@ TTerrainType armyGroup::GetNativeTerrain() const
     return native;
 }
 
-// COMDAT pairing: bitset<9>::reference::operator=.
 VA_COMPGEN(0x0044c610, 0x67, BITSET_REFERENCE_ASSIGN, bitset9)
 
-// COMDAT pairing: the same bitset<9> instantiation's _Tidy.
 VA_COMPGEN(0x0044c6e0, 0x17, BITSET_TIDY, bitset9)

@@ -1,4 +1,3 @@
-// 4 functions in link order.
 #include "va.h"
 
 #include <stdio.h>
@@ -38,7 +37,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
         }
     } else {
         sprintf(gText, "%s %s", armyGroup::GetArmySizeName(count, 1),
-                GetArmyName(id, 2));
+                GetArmyName(id));
     }
 
     Widgets.push_back(new textWidget(
@@ -84,8 +83,6 @@ TQuickCreatureWindow::~TQuickCreatureWindow()
 {
 }
 
-// Identical quick-window wrappers share one body. Mac retains this
-// ordinary wrapper.
 DC_ADDRESS(0x117b8c, 0x28)
 MAC_ADDRESS(0x14bc30, 0x2c)
 DC_LOC(88, 3)

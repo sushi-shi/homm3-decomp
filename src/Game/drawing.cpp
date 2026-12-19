@@ -32,20 +32,10 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// UpdateGrid's private "the grid bitmap has been posted" latch. It is
-// cleared when the caller says the clean battlefield was reposted and set
-// after the complete visible-grid pass. No other retail body references it.
-// Defined with a zero: retail lays it out behind drawing's walk-ordered
-// .bss (docs/vc6/data-layout.md); Dreamcast's drawing.cpp keeps it in .data.
+// The grid lines stay on the cached battlefield until the background
+// or a shaded area is redrawn.
 DATA(0x006969d4) int bGridWasShowing = 0;
 
-// Complete's DrawArcher adds a trailing byte that selects the colour row
-// (table index 0 or 0x60); its only caller is the siege-wall/archer pass in
-// DrawWallAt.
-
-// Dreamcast retains this file-static helper;
-// inlined in CombatMessage, whose ValidHex guard, controlling-side accessor
-// and four shared cases are the helper's.
 DC_ADDRESS(0x0831b4, 0x124)
 MAC_ADDRESS(0x0a3678, 0x624)
 DC_LOC(47, 37)
@@ -75,9 +65,7 @@ static void get_creature_spell_message(char* buffer,
             currentSide, current_hex);
         sprintf(buffer, (*GameText)[GENERAL_TEXT_COMBAT_SUMMON_DEMONS_CURSOR_FORMAT], targetArmy->GetName());
         break;
-    // Complete adds the null-target message absent from DC line 79. Its
-    // retail expansion places format 27 before the named format 28; both
-    // a negative if/else and an early switch break reproduce that ordering.
+    // A Faerie Dragon can target an empty hex.
     case eCreatureFaerieDragon:
         targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
@@ -122,6 +110,7 @@ static void get_creature_spell_message(char* buffer,
     }
 }
 
+// The high end selects the precision for both ends of a damage range.
 VA(0x00493650, 0xBD)
 DC_ADDRESS(0x0832d8, 0xda)
 MAC_ADDRESS(0x0a3c9c, 0xe0)
@@ -155,8 +144,6 @@ static std::string format_rounded(long amount, long high)
         (amount + 500) / 1000);
 }
 
-// The tooltip's callers pass false/true shooting modes, forwarded unchanged
-// to adjust_damage's bool parameter.
 VA(0x004933d0, 0x27A)
 DC_ADDRESS(0x0833b4, 0x196)
 MAC_ADDRESS(0x0a3d7c, 0x208)
@@ -287,16 +274,16 @@ bool combatManager::show_creature_spell_error(
     case eCreaturePitFoe:
         if (!(targetArmy->Is(creatureAlive))) {
             sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_LIVING_CORPSES_ONLY_FORMAT],
-                    GetArmyName(eCreatureSingleHornedDemon, 2));
+                    GetArmyName(eCreatureSingleHornedDemon));
             return true;
         }
         if (current_army->get_resurrection_size(targetArmy) <= 0) {
             if (targetArmy->numTroops == 1) {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSE_ONE_FORMAT], targetArmy->GetName(),
-                        GetArmyName(eCreatureSingleHornedDemon, 2));
+                        GetArmyName(eCreatureSingleHornedDemon));
             } else {
                 sprintf(buffer, (*GameText)[GENERAL_TEXT_SUMMON_DEMONS_INSUFFICIENT_CORPSES_MANY_FORMAT], targetArmy->GetName(),
-                        GetArmyName(eCreatureSingleHornedDemon, 2));
+                        GetArmyName(eCreatureSingleHornedDemon));
             }
             return true;
         }
@@ -324,11 +311,9 @@ bool combatManager::show_creature_spell_error(
     return false;
 }
 
-// The Chinese build's /Od body also keeps the target's creature type in an
-// unread int between targetArmy and highPriority (zeroed, then set with the
-// target), and English SoD 3.1 has Complete's instructions. Restoring it
-// moves Complete's inlining here (GetArmyName expanded, a string _Tidy kept
-// out of line; 96.02%), so Complete's form stays without it.
+// Evidence: Chinese SoD 3.1 at 0x503890 also saves the target's creature
+// type without using it. English SoD 3.1 and Complete share the optimized
+// body. Adding that local changes which calls VC6 expands in Complete.
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
@@ -345,7 +330,6 @@ void combatManager::CombatMessage(int command)
     // Dead in retail (never read; SoD 3.1 /Od 0x503890, unconfirmed in Complete):
     // The target type is saved alongside the pointer.
     int targetType = 0;
-    // TCombatWindow's native bool parameter receives this flag directly.
     bool highPriority = false;
     if (currentArmy->groupToAttack >= 0 && currentArmy->indexToAttack >= 0) {
         targetArmy = &Armies[currentArmy->groupToAttack][currentArmy->indexToAttack];
@@ -386,6 +370,9 @@ void combatManager::CombatMessage(int command)
     case SELECT_SPECIAL_ATTACK_BROKEN: {
         long distance = get_distance(currentArmy->gridIndex,
                                      targetArmy->gridIndex);
+        // Dead in retail (never read; SoD 3.1 /Od 0x503890, confirmed in Complete):
+        // The target's hit points and the AI damage estimate are computed
+        // but the tooltip uses get_estimated_damage instead.
         long targetHits = targetArmy->get_total_hit_points(false);
         long currentHits = currentArmy->get_total_hit_points(false);
         long expectedDamage = AI_get_attack_damage(*(currentArmy), currentHits, *(targetArmy), true, distance);
@@ -447,8 +434,6 @@ void combatManager::CombatMessage(int command)
         break;
 
     case SELECT_FIRST_AID:
-        // DC drawing.cpp:445 reads manager +0x12984, the same side used
-        // by get_current_army.
         sprintf(gText, (*GameText)[GENERAL_TEXT_APPLY_FIRST_AID_TO_FORMAT],
                 Armies[currArmyGroup]
                     [cell[lastCellIndex].armyIndex].GetName());
@@ -499,20 +484,10 @@ void combatManager::UpdateCombatArea()
     gpWindowManager->UpdateScreen(combatManager::CombatAreaLimits);
 }
 
-// Windows fixed-viewport extent helpers are defined once in cmbtmgr.h;
-// see their platform evidence comment.
-// The fixed-viewport coordinate facade is also visible there to army.cpp.
-
-// DC drawing.cpp:679/680 (dc 0x84248) owns the older seven-coordinate
-// ScrollTo facade. Its single body is now visible in cmbtmgr.h: Complete's
-// combat missile callers also fold its fixed-viewport delegation across TUs.
-// Mac 0xa4ef0+0x7c ends exactly at SetupGridForArmy 0xa4f6c, leaving no
-// separate facade at this older source-order slot. No explicit inline
-// qualifier is recovered from that placement inference.
-
+// Shade the active stack, enemy targets and reachable empty hexes.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x504ab0, unconfirmed in Complete):
-// the unread attackMask. The joined first guard, the side passed in place and
-// the per-cell reference are /Od's form.
+// The return value of GetAttackMask is ignored.
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
@@ -522,7 +497,6 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
 {
     if (IsQuickCombat() || thisArmy->armyType == eCreatureArrowTower)
         return;
-    // DC 0x842c8 tests gConfig+0x6c, the shade preference.
     if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
@@ -552,6 +526,18 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
     }
 }
 
+// The clean grid area and the full battlefield use different origins.
+//
+//   SaveScreenPreGrid        SaveScreenPostGrid
+//   (0,0) +----------+       (0,0) +----------------+
+//         | unshaded |   restore   | (58,86)        |
+//         |   grid   | ----------> |    +----------+|
+//         +----------+             |    |  shades  ||
+//                                  |    |  + lines ||
+//                                  |    +----------+|
+//                                  +----------------+
+//
+// Restore the bounds of both the old and new marks before shading again.
 VA(0x00493930, 0x3c0)
 DC_ADDRESS(0x084420, 0x3bc)
 MAC_ADDRESS(0x0a5134, 0x4b8)
@@ -717,19 +703,22 @@ void combatManager::DrawBackground()
         }
     }
 
-    SaveScreenPostGrid->Draw(0x3a, 0x56, 0x2ab, 0x1d8,
-                     SaveScreenPreGrid, 0, 0, false);
+    SaveScreenPostGrid->Draw(COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
+                             COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT,
+                             SaveScreenPreGrid, 0, 0, false);
     UpdateGrid(1, 0);
-    SaveScreenPostGrid->Draw(0, 0, 800, 556,
+    SaveScreenPostGrid->Draw(0, 0, 800, COMBAT_AREA_HEIGHT,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
 }
 
-// DC's offset_used[19] has procedure scope (record 12712), alongside
-// SaveExtent and both recorded int locals. SoD 3.1 /Od 0x5055e0 walks all
-// four hex lists through one cell pointer and posts the extent through the
-// window manager's extent overload. Keep the DC-proven vector<long> and
-// canonical clear().
+// The mouse overlay keeps up to 19 backgrounds in one horizontal strip.
+// Save all new backgrounds before darkening any hex. Adjacent copies
+// overlap by a pixel and the tips also overlap vertically.
+//
+//   +----45----+----45----+----45----+
+//   |   hex 0  |   hex 1  |   hex 2  | ...
+//   +----------+----------+----------+
 VA(0x00493ea0, 0x4ca)
 DC_ADDRESS(0x0849c4, 0x3d4)
 MAC_ADDRESS(0x0a581c, 0x5d8)
@@ -762,33 +751,34 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     for (i = 0; i < old_hexes.size(); ++i) {
         tcell = &cell[old_hexes[i]];
         iCopyHeight = COMBAT_HEX_HEIGHT;
-        if (tcell->hexULY > 504)
-            iCopyHeight = 556 - tcell->hexULY;
+        if (tcell->hexULY > COMBAT_AREA_HEIGHT - COMBAT_HEX_HEIGHT)
+            iCopyHeight = COMBAT_AREA_HEIGHT - tcell->hexULY;
 
         combatMouseBackground->Draw(
-            tcell->background_offset * 45, 0, 45, iCopyHeight,
+            tcell->background_offset * (COMBAT_HEX_WIDTH + 1), 0,
+            COMBAT_HEX_WIDTH + 1, iCopyHeight,
             SaveScreenPostGrid, tcell->hexULX, tcell->hexULY, false);
         tcell->background_offset = -1;
     }
 
-    unsigned char offset_used[19];
+    unsigned char offset_used[COMBAT_MOUSE_HEX_COUNT];
     int offset = 0;
     memset(offset_used, 0, sizeof(offset_used));
     for (i = 0; i < hexes.size(); ++i) {
         tcell = &cell[hexes[i]];
         // Retail bug: offset_used[offset] is read before the bound test.
-        while (offset_used[offset] && offset < 19)
+        while (offset_used[offset] && offset < COMBAT_MOUSE_HEX_COUNT)
             ++offset;
 
         tcell->background_offset = offset;
         offset_used[offset] = 1;
         iCopyHeight = COMBAT_HEX_HEIGHT;
-        if (tcell->hexULY > 504)
-            iCopyHeight = 556 - tcell->hexULY;
+        if (tcell->hexULY > COMBAT_AREA_HEIGHT - COMBAT_HEX_HEIGHT)
+            iCopyHeight = COMBAT_AREA_HEIGHT - tcell->hexULY;
 
         SaveScreenPostGrid->Draw(
-            tcell->hexULX, tcell->hexULY, 45, iCopyHeight,
-            combatMouseBackground, offset * 45, 0, false);
+            tcell->hexULX, tcell->hexULY, COMBAT_HEX_WIDTH + 1, iCopyHeight,
+            combatMouseBackground, offset * (COMBAT_HEX_WIDTH + 1), 0, false);
     }
 
     for (i = 0; i < hexes.size(); ++i) {
@@ -806,13 +796,13 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         tcell = &cell[old_hexes[i]];
         Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
                                   tcell->hexULX + COMBAT_HEX_WIDTH,
-                                  tcell->hexULY + 51));
+                                  tcell->hexULY + COMBAT_HEX_HEIGHT - 1));
     }
     for (i = 0; i < hexes.size(); ++i) {
         tcell = &cell[hexes[i]];
         Extent.Include(SLimitData(tcell->hexULX, tcell->hexULY,
                                   tcell->hexULX + COMBAT_HEX_WIDTH,
-                                  tcell->hexULY + 51));
+                                  tcell->hexULY + COMBAT_HEX_HEIGHT - 1));
     }
 
     Extent.Clip(combatManager::CombatAreaLimits);
@@ -833,7 +823,6 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
         old_hexes.push_back(hexes[i]);
 }
 
-// DC retains ValidHex and InInvisibleColumn; both inlined.
 VA(0x00494390, 0xA7)
 DC_ADDRESS(0x084dac, 0x80)
 MAC_ADDRESS(0x0a5df4, 0x178)
@@ -855,20 +844,15 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     UpdateMouseGrid(iNewMouseGridIndex, hexes, false);
 }
 
-// Complete keeps the DC six-stage battlefield compositor. The first pass
-// draws underlay obstacles, the eight-priority pass interleaves walls, corpses,
-// ordinary obstacles and living stacks, and the tail posts either the full
-// combat area or the accumulated creature-effect extent. Dreamcast's line
-// table preserves the three small helper boundaries, inlined into these
-// walks. DC1165 groups the three chat reset assignments on one line; SoD
-// 3.1 /Od 0x505d60 clears LimitToExtent first and stores false into both
-// flags. DrawObstacle, DrawObstacleAt, DrawDeadOccupants and both
-// GetHexIndex source calls (DC drawing.cpp:1207/1307) remain canonical;
-// GetHexIndex is a static header member. The two walks share the column
-// and row counters, declared ahead of temp_limits (the /Od frame), and each
-// draw priority is its own test. DC1153 constructs temp_limits with the
-// empty default constructor, but DC1378/1380 clips and passes the member
-// rectangle directly to the window manager's extent overload.
+// Underlays go behind the back wall and heroes. Within each row, draw
+// walls, bodies, obstacles and living stacks by priority. In sieges the
+// scan reverses below the drawbridge to keep the near wall in front.
+//
+//   rows 0..5      ---->      drawbridge at row 5
+//   rows 6..10     <----      in open battles all rows run left to right
+//
+// A moving bridge goes down before its row and the lowered rope goes
+// over it afterward. Chat and status panels are drawn last.
 VA(0x00494440, 0x7d5)
 DC_ADDRESS(0x084e2c, 0x5c8)
 MAC_ADDRESS(0x0a5f6c, 0x758)  // anchor-global + retail arity
@@ -920,7 +904,7 @@ void combatManager::DrawFrame(bool update,
                     gpWindowManager->screenBitmap,
                     Extent.iMinX, Extent.iMinY, false);
             } else {
-                SaveScreenPostGrid->Draw(0, 0, 800, 556,
+                SaveScreenPostGrid->Draw(0, 0, 800, COMBAT_AREA_HEIGHT,
                                  gpWindowManager->screenBitmap,
                                  0, 0, false);
             }
@@ -1060,7 +1044,6 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 0;
 }
 
-// Dreamcast drawing.cpp:1399; inlined in DrawFrame.
 DC_ADDRESS(0x0853f4, 0x84)
 MAC_ADDRESS(0x0a66c4, 0xb4)
 DC_LOC(1399, 19)
@@ -1081,6 +1064,14 @@ void combatManager::DrawObstacleAt(int hex_index)
     }
 }
 
+// Towers cover their archers. Other wall images can span three passes.
+// Draw the strip inside the wall hex when visiting that hex. Draw the
+// pieces projecting past its sides when visiting the neighboring rows.
+//
+//   wall image  +-------+----------+-------+
+//               | left  | wall hex | right |
+//               +-------+----------+-------+
+//                       x         x + 44
 VA(0x00494c20, 0x31c)
 DC_ADDRESS(0x085478, 0x35a)
 MAC_ADDRESS(0x0a6778, 0x36c)
@@ -1194,7 +1185,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
     }
 }
 
-// Dreamcast drawing.cpp:1581; the corpse walk is inlined in DrawFrame.
+// A double-wide corpse is recorded in both hexes. Draw it only once.
 DC_ADDRESS(0x0857d4, 0x70)
 MAC_ADDRESS(0x0a6ae4, 0x84)
 DC_LOC(1581, 12)
@@ -1249,6 +1240,7 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
     }
 }
 
+// A waiting archer uses the highlight color only during its own turn.
 VA(0x00495090, 0x114)
 DC_ADDRESS(0x085978, 0xce)
 MAC_ADDRESS(0x0a6cfc, 0x1bc)
@@ -1451,8 +1443,6 @@ int combatManager::DrawCreatureAndHeroSubwindows()
     if (mainWindow->m_heroSubWindows[1]->IsShown())
         mainWindow->m_heroSubWindows[1]->Draw(
             false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    // Complete adds four creature-panel tests (Mac checks the shown byte
-    // for all six panels); the creature accessor is our name.
     if (mainWindow->m_creatureSubWindows[0]->IsShown())
         mainWindow->m_creatureSubWindows[0]->Draw(
             false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1468,7 +1458,7 @@ int combatManager::DrawCreatureAndHeroSubwindows()
     return 1;
 }
 
-// SoD 3.1 /Od 0x507d40 form: indexes Obstacles directly (Dreamcast does too).
+// Obstacles are anchored to their bottom row.
 VA(0x00495730, 0x73)
 DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
@@ -1543,11 +1533,15 @@ int combatManager::DrawObject(const Bitmap816* image, int x, int y)
     return 1;
 }
 
-// Draw the moat over the bottom six pixels of this hex.
-
-// SoD 0x50805b stores six directly before building the inclusive limits
-// y + 36 through y + 41. The grid uses a 42-pixel stride. VC6 folds the
-// height into the top coordinate even at /Od.
+// Redraw the moat over the creature's feet. The visible strip ends at
+// the next row's origin, above the bottom tip of the full hex.
+//
+//   y +  0  +----------+
+//           |          |
+//   y + 36  |==========|  six pixels of moat
+//   y + 42  +----------+  next row begins
+//           | overlap  |
+//   y + 52  +----------+
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)
@@ -1557,14 +1551,14 @@ int combatManager::DrawMoatOverlay(int index)
 {
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
-        akWallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
+        akWallTraits[combatTown->townType][eWallSectionMoat];
     const int moatHeight = 6;
     SLimitData moat_extent(tcell.hexULX, tcell.hexULY + COMBAT_HEX_ROW_STEP - moatHeight,
                            tcell.hexULX + COMBAT_HEX_WIDTH - 1,
                            tcell.hexULY + COMBAT_HEX_ROW_STEP - 1);
     moat_extent.Clip(combatManager::CombatAreaLimits);
 
-    Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
+    Bitmap816* image = wallImages[eWallSectionMoat][0];
     if (!image)
         return 0;
 
@@ -1605,6 +1599,8 @@ int combatManager::DrawMoatOverlay(int index)
     return 1;
 }
 
+// Use the drawing paths in measurement mode to include every affected
+// creature and archer without changing the screen.
 VA(0x00495bf0, 0x35e)
 DC_ADDRESS(0x086380, 0x32c)
 MAC_ADDRESS(0x0a7db8, 0x408)
@@ -1629,6 +1625,8 @@ void combatManager::ComputeMaxExtent()
 
     for (i = 0; i < NUM_SIDES; i++) {
         if (bHeroEffect[i] || bFlagEffect[i]) {
+            // Evidence: SoD 3.1 at 0x508486 and 0x5084ec selects by side
+            // even for the matching vertical coordinates.
             ComputeExtent(cmbtHero[i], cmbtHeroFrameType[i],
                           cmbtHeroFrameIndex[i], i ? 693 : -43,
                           i ? -19 : -19,
@@ -1689,6 +1687,11 @@ void combatManager::ComputeMaxExtent()
     Extent.Clip(combatManager::CombatAreaLimits);
 }
 
+// Mirror the cropped frame within the original sprite, exchanging the
+// left and right margins before computing the inclusive bounds.
+//
+//   normal    |..####......|
+//   flipped   |......####..|
 VA(0x00495f50, 0x17c)
 DC_ADDRESS(0x0866ac, 0x10e)
 MAC_ADDRESS(0x0a81c0, 0x1e8)
@@ -1723,6 +1726,8 @@ void combatManager::ComputeExtent(const CSprite* sprite, int sequence,
         Extent.Include(*psLimitData);
 }
 
+// Measure before advancing the frames. DrawFrame measures again, so the
+// repaint covers the old image as well as the new one.
 VA(0x004960d0, 0x76a)
 DC_ADDRESS(0x0867bc, 0x6e2)
 MAC_ADDRESS(0x0a83a8, 0x8ec)
@@ -1905,6 +1910,7 @@ void combatManager::CycleCombatScreen()
         GameTime::NextFrameTime(glTimers[8], 100);
 }
 
+// Play the wince and the spell together, then finish the longer sequence.
 VA(0x00496840, 0x1c5)
 DC_ADDRESS(0x086ea0, 0x19c)
 MAC_ADDRESS(0x0a8c94, 0x29c)

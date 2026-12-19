@@ -14,16 +14,8 @@
 #include "textresource.h"
 #include "town_type.h"
 
-// --- the resource holders and destination tables the loaders below
-// write.  Every address is read off the retail loader that stores
-// through it; every name is the Dreamcast text.obj global the same
-// loader names (`homm3 dreamcast asm Initialize*`).  Element counts come
-// from the RETAIL loop bounds, never from the Dreamcast build.
-
-// A datum whose rva already carries a src DATA() claim in another TU is
-// defined here WITHOUT one: the model allows a single claim per address
-// and the claims stay at their owning sites. The owning site is named in
-// the comment above each such definition.
+// The tables below point into loaded text resources. Keep each resource
+// alive for as long as its strings are in use.
 
 DATA(0x006a5328)
 TTextResource* ResourceNames;
@@ -58,9 +50,8 @@ const char* gAbbSecondarySkillLevels[3];
 DATA(0x006a5d5c)
 const TTextResource* GameText;
 
-// Thirty-six slots: InitializeTownText fills 35 (Dreamcast's array holds
-// 35), but retail's .bss gives it 0x90 bytes before AGRText, and no
-// image reference shows another object in the last four.
+// InitializeTownText takes the first 35 of the 36 entries in TCommand.txt.
+// The last pointer stays null.
 DATA(0x006a5d84)
 const char* cTownCommand[36];
 
@@ -73,8 +64,7 @@ const char* cTavernInfo[8];
 DATA(0x006a5e60)
 TSpreadsheetResource* CampaignDialog;
 
-// The seerhut consumer also identifies retail 0x006a5e64; this definition
-// owns the full eight-pointer table, including the spare final cell.
+// Restypes.txt lists seven resources followed by Abandoned for mines.
 DATA(0x006a5e64)
 const char* gResourceNames[8];
 
@@ -96,15 +86,10 @@ const TSpreadsheetResource* SpecialBuildingText;
 DATA(0x006a6288)
 const TSpreadsheetResource* DwellingText;
 
-// Retail's writer (0x5b9647) and reader (0x4cad13) share this table,
-// with sixteen pointers per faction. Keep its sole definition here. Its
-// first declaration follows DwellingText's: retail's .bss (and
-// Dreamcast's) holds it ahead of DwellingText in their shared bucket, so
-// it was entered later; text.h does not declare it.
+// Each town type has sixteen possible names.
 DATA(0x006a6048)
 const char* gTownNames[kNumTownTypes][16];
 
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006a628c)
 TTextResource* g_keymasterTentColorTable;
 
@@ -189,11 +174,9 @@ const char* gColors[kNumPlayers];
 DATA(0x006a7e24)
 const char* cBuildingInfoNeutral[28];
 
-// One Dreamcast-attested array: indices 0..1 and 3..5 are the two title
-// groups, 6..7 describe the overview selector buttons, 8..10 their
-// right-click help, 11..12 their rollover text, and 13..15 describe the
-// three hero-artifact pages on rollover. Complete accesses all sixteen
-// cells.
+// Rows 0..5 are the hero and town headings. Rows 6..10 give right-click
+// help for Heroes, Towns and the three artifact pages. Rows 11..15 give
+// the rollover text for the same buttons.
 DATA(0x006a7ec0)
 const char* cOverviewText[16];
 
@@ -208,10 +191,9 @@ const char* gCampaignRegionNames[23];
 
 DATA(0x006a8014)
 const char* cHeroScreen[33];
-// Help.txt tables share storage with every window that consumes them.
-// InitializeHelpText (0x5b98b0) proves each base and populated row count.
-// Original names include gSpellbookHelp, gGiveResourceWindowHelp,
-// gResourceWindowHelp, gSingleSelectionHelp and gUniversityWindowHelp.
+
+// The help tables share the Help.txt spreadsheet. Each window uses one
+// section of rollover and right-click text.
 
 DATA(0x006a52d0)
 THelpText gSpellbookHelp[11];
@@ -284,7 +266,8 @@ THelpText gUniversityWindowHelp[4];
 
 DATA(0x006a7e98)
 THelpText gSellCreatureWindowHelp[5];
-// --- Arraytxt.txt's 24 destination tables (below), Dreamcast-named ---
+
+// Arraytxt.txt supplies 24 groups of related strings.
 
 DATA(0x006a532c)
 const char* cLuckInfo[25];
@@ -310,17 +293,11 @@ const char* gSpeedNames[21];
 DATA(0x006a5d24)
 const char* cRumourTerrainDescriptions[10];
 
-// NOT gBorderGuardColors, however the Dreamcast public at dc 0x34f50
-// reads: that name arrived here by FILL POSITION, and retail's own bytes
-// refute it. The whole image references 0x6a5d60 exactly twice - the fill
-// below and 0x469ecc, inside combatManager's moat worker at 0x469e50,
-// which loads `[4*combatTown->type + 0x6a5d60]` and hands it to
-// damage_message as the message string. Nine entries, indexed by TOWN
-// TYPE, consumed as a message: that is the moat attacker line per faction,
-// and no border-guard consumer reads the array at all. Name is still an
-// invention (cmbtmgr.h declares the same datum under it), but it is the
-// role the retail bytes prove. Name fits retail's .bss order; no native
-// spelling.
+// Moat damage messages name the obstacle for the defending town type.
+//
+// Evidence: combatManager at 0x469ecc indexes this array by town type
+// and forwards the name to damage_message. The final Arraytxt section
+// is called Moat Names. Border guards use TentColr.txt separately.
 DATA(0x006a5d60)
 const char* g_moatAttackMessages[kNumTownTypes];
 
@@ -372,21 +349,16 @@ const char* HumanCPU[3];
 DATA(0x006a8098)
 const char* NewLoadSaveText[3];
 
-// These checks have empty release bodies in the DC image; the named calls
-// in the help/array initializers preserve their source boundaries and labels.
-// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
-// headers of the two checks' debug bodies. Each check compares the line (or
-// cell) with the label the loader expects and reports a mismatch in a
-// message box.
-//
-// Dreamcast's 25-line spans with no code are these bodies compiled out.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x6c82a0, unconfirmed in
+// Complete): the two text checks use these headers to report changes
+// to the section headings.
 #ifdef _DEBUG
 #include <strstream>
 #include "kbwin.h"
 #endif
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x6c82a0, unconfirmed in
-// Complete): the text check; its release body is empty.
+// Complete): compare the line with the expected section heading.
 DC_ADDRESS(0x160ff4, 0x4)
 OD_ADDRESS(0x6c82a0, 0x1be)
 DC_LOC(49, 25)  // DC stub
@@ -412,7 +384,7 @@ static void CheckTextResource(const TTextResource& text, int line,
 }
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x6c7460, unconfirmed in
-// Complete): the spreadsheet check; its release body is empty.
+// Complete): compare the spreadsheet cell with the expected heading.
 DC_ADDRESS(0x160ff8, 0x4)
 OD_ADDRESS(0x6c7460, 0x1fa)
 DC_LOC(86, 25)  // DC stub
@@ -601,7 +573,7 @@ bool InitializePlayerColors()
         DATA_COMPGEN(0x00688678, playerColorsName, "plcolors.txt"));
     if (!PlayerColors)
         return false;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < kNumPlayers; i++) {
         char* color = const_cast<char*>(PlayerColors->GetText(i));
         *color = static_cast<char>(toupper(*color));
         gColors[i] = color;
@@ -645,6 +617,8 @@ bool InitializeSecondarySkillLevelNames()
     return true;
 }
 
+// Nineteen buildings share a name table. The descriptions include nine
+// extra Blacksmith rows, one per town type.
 VA(0x005b9450, 0x8f)
 DC_ADDRESS(0x1614e4, 0xa8)
 MAC_ADDRESS(0x1adc8c, 0x13c)
@@ -673,6 +647,8 @@ bool InitializeNeutralBuildingText()
     return true;
 }
 
+// Special buildings and dwellings each have a tenth group of generic
+// labels after the nine town types.
 VA(0x005b94e0, 0x8d)
 DC_ADDRESS(0x16158c, 0x10c)
 MAC_ADDRESS(0x1addc8, 0x118)
@@ -718,6 +694,8 @@ bool InitializeDwellingText()
     int n = 0;
     for (int faction = 0; faction < 10; faction++) {
         for (int slot = 0; slot < 14; slot++) {
+            // Retail bug: a row with just one column passes this test,
+            // but both the name and description are read.
             if (DwellingText->GetNumberOfColumns(n) > 0) {
                 gDwellingNames[faction][slot] = DwellingText->GetSpreadsheet(n, 0);
                 gDwellingInfo[faction][slot] = DwellingText->GetSpreadsheet(n, 1);
@@ -758,6 +736,8 @@ bool InitializeTownNameText()
     return true;
 }
 
+// The biography file includes seven extra entries for portraits beyond
+// the playable hero list.
 VA(0x005b9680, 0x33)
 DC_ADDRESS(0x1617d8, 0x4a)
 MAC_ADDRESS(0x1ae0d4, 0xa0)
@@ -909,9 +889,7 @@ bool InitializeCreditsText()
     return true;
 }
 
-// The inferred name follows the other Initialize*Text routines and the
-// gBorderGuardColors destination. Its bool signature matches the Chinese
-// SoD incremental jump bucket 4355 for 0x6c6450.
+// Evidence: the inferred signature matches the SoD jump for 0x6c6450.
 VA(0x005b9880, 0x30)
 MAC_ADDRESS(0x1ae660, 0xa0)
 OD_ADDRESS(0x6c6450, 0x64)
@@ -926,10 +904,14 @@ bool InitializeBorderGuardColorsText()
     return true;
 }
 
-// Read each window's run of rollover/right-click text pairs in file order,
-// skipping two rows between runs. DC checks each section label with
-// CheckSpreadsheetResource; the final check uses i, whereas the section
-// headers use i - 1. Its release body is empty.
+// Read the sections in file order. Each starts with a separator and a
+// heading. The last section ends at a marker checked by the debug build.
+//
+//      column 0             column 1
+//      ------------------   ----------------
+//      section name
+//  i   rollover text        right-click text
+//      ...                  ...
 VA(0x005b98b0, 0x405)
 DC_ADDRESS(0x161ae4, 0x822)
 MAC_ADDRESS(0x1ae700, 0x830)
@@ -1219,7 +1201,7 @@ bool InitializeArrayText()
     }
     CheckTextResource(*ArrayText, i, "gOwnedByColor");
     i++;
-    for (j = 0; j < 8; j++) {
+    for (j = 0; j < kNumPlayers; j++) {
         gOwnedByColor[j] = ArrayText->GetText(i);
         i++;
     }

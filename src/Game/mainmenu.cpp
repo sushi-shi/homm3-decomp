@@ -44,7 +44,7 @@ MAC_ADDRESS(0x11c674, 0x550)
 OD_ADDRESS(0x5a0af0, 0x3b9)
 DC_LOC(66, 44)
 TMainMenu::TMainMenu()
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     MainMenu = this;
     bShowCDMessage = gbNoCDRom && !bShowedMessage;

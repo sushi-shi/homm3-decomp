@@ -7,7 +7,7 @@
 #include "platform.h"
 
 #include "dxplay.h"
-#include "hotseat.h"
+
 #include "netgame.h"
 #include "textntry.h"
 #include "textwdgt.h"
@@ -15,12 +15,10 @@
 
 struct _DPCOMPORTADDRESS;
 
-// Dreamcast iMPExtendedType, defined in kb.cpp: the host paths store 1,
-// OnJoin 2, and kb.cpp 10.
+// Host sets 1, Join sets 2, and the game resets this to 10 during setup.
 extern int iMPExtendedType;
 extern int gbWaitForRemoteReceive;
-// The session keep-alive flag (multiplayerwindow.cpp); kb.cpp's debug /K
-// switch clears it.
+// The /K debug switch disables DirectPlay keep-alive when hosting.
 extern bool gbKeepAlive;
 
 class bitmapBorder;
@@ -41,21 +39,13 @@ public:
 };
 SIZE(CHeroSessions, 0x14);
 
-// TMultiPlayerWindow - CHeroWindowEx multiplayer session browser / host UI.
-// DC field list 0x472e (base CHeroWindowEx @0, DC size 252); retail's four-
-// byte-wider base shifts every trailing member +4 (all are pointers, a char
-// array, or small scalars, so the shift is uniform). Retail proofs:
-// GetRolloverWidget reads RolloverWidget@0xfc; InitRemote reads playerName
-// @0xbc and sessTimer@0x68; ~dtor reads GameState@0x50 and pSessions@0x60;
-// GoSessionList/GoMainMenu toggle the button run @0xc4..0xf8. Total 0x100.
-// The 14-slot vtable 0x6400a0 overrides slot 0 (sdd/dtor), 9 (WindowHandler),
-// 12 (OnWidgetDeselect), 13 (GetRolloverWidget).
-
-// The widget members keep their DC types: bitmapBorder* (splash), button*
-// (the ten screen buttons), slider* (gameSlider), textEntryWidget* (player
-// name) and textWidget* (headers). Retail's constructor converts each derived
-// pointer into a widget* temporary for push_back, which a base-typed member
-// cannot reproduce.
+// Transport selection and the session browser share one window.
+// currentIndex is the first visible row and currentGame is the selected
+// session's index in the full list.
+//
+// Evidence: the Windows base adds four bytes to each Dreamcast offset.
+// InitRemote writes sessionRefreshTimeout at +0x68. WindowHandler reads
+// sessTimer at +0x64. The last member is the rollover at +0xfc.
 class TMultiPlayerWindow : public CHeroWindowEx {
 public:
     CSprite* GameState;  // +0x50
@@ -94,8 +84,7 @@ public:
     void Update();
     void GoSessionList();
     void GoMainMenu();
-    // Dreamcast declares ClearButtons here and never calls it; no native
-    // image has a body.
+    // Dreamcast declares ClearButtons. No body or callers are known.
     void ClearButtons();
     virtual int WindowHandler(message& msg);
     virtual int OnWidgetDeselect(int id, bool& bExitFlag);
@@ -125,7 +114,6 @@ private:
     textWidget* sessNameHeader;  // +0xf4
     textWidget* userNameHeader;  // +0xf8
 public:
-    // Native DC enum 0x472a, recorded between userNameHeader and RolloverWidget.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         ONLINE_ID = 101,

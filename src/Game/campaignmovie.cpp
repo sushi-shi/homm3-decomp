@@ -1,6 +1,6 @@
 // Movie previews for the campaign editor's prologue and epilogue pages.
 //
-// The game keeps the table at 0x66b7d0 and the initializer at 0x45e210.
+// Evidence: The game keeps the table at 0x66b7d0 and the initializer at 0x45e210.
 // Its position between the map and music objects and the filename
 // CmpMovie.txt suggest the source filename.
 #include "va.h"
@@ -10,7 +10,8 @@
 
 #include "campaignmovie.h"
 
-#include "ownership.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
@@ -123,8 +124,10 @@ const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT] =
     g_campaignMovieTraitsImp;
 
 // Dead in retail (never called; SoD 3.1 /Od 0x4abb90, unconfirmed in Complete):
-// Only the campaign editor calls this loader. Its copy is at 0x41b6c0.
-// The loader and buffer names follow InitializeCampaignMapTraitsTable.
+// Only the campaign editor calls this loader.
+//
+// Evidence: The editor's copy is at 0x41b6c0. The loader and buffer
+// names follow InitializeCampaignMapTraitsTable.
 OD_ADDRESS(0x4abb90, 0x1ba)
 bool InitializeCampaignMovieTraitsTable()
 {

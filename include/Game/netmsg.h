@@ -1,4 +1,4 @@
-// netmsg.h - narrow retail-proven network message layouts
+// Messages exchanged by the lobby and the game.
 #ifndef HOMM3_NETMSG_H
 #define HOMM3_NETMSG_H
 
@@ -8,64 +8,38 @@
 #include "struct.h"
 #include "victorylossconditions.h"
 
-// The Dreamcast enumerates this ladder from RS_GAME_TRANSMIT_INIT = 1000
-// with no gaps, and every value retail has independently produced lands on
-// the DC's own name at the same number: 1009 = 0x3f1 RS_COMBAT_TYPE, 1054 =
-// 0x41e RS_CLAIM_GENERATOR, 1055 = 0x41f RS_CLAIM_GARRISON. The numbering
-// transfers whole, so a retail subtype constant can be named from it.
+// The adventure handler routes the whole map change range, including
+// RS_MAP_CHANGE_START and RS_MAP_CHANGE_END, to ProcessMapChangeNew.
+//
+// Evidence: Dreamcast enum 0x2ccd ends at RS_GAME_XFER_CONFIRM_END.
+// The Windows setup window also handles the three random map messages.
 enum eRS_Messages {
-    RS_COMBAT_MAIN = 1006,
-    RS_COMBAT_CONTROL = 1007,
-    // CEndPlacementPhaseMsg's retail inline constructor stores 0x3f0.
-    RS_COMBAT_END_PLACEMENT = 1008,
-    RS_COMBAT_TYPE = 0x3f1,
-    RS_MAP_CHANGE = 1010,
-    // DC eRS_Messages has RS_SET_VISIBILITY = 1021, and retail's two
-    // monolith handlers stamp 0x3fd into the message they transmit.
-    RS_SET_VISIBILITY = 0x3fd,
-    // The next rung, and the DC ladder is gapless: 1022. Retail's
-    // DoEventCoverOfDarkness (0x4a14b0) stamps 0x3fe into a message whose
-    // layout is CSetVisibilityMsg's member for member, which is exactly the
-    // pairing the two names describe.
-    RS_RESET_VISIBILITY = 0x3fe,
-    // The complete map-change ladder is corroborated at once by
-    // ProcessMapChangeNew's 13-entry jump table. The Dreamcast enum supplies
-    // the names; the Windows dispatch and record constructors independently
-    // prove every value and the Complete-width payloads.
-    RS_MOVE_HERO = 0x41a,
-    RS_TELEPORT_HERO = 0x41b,
-    RS_CLAIM_MINE = 0x41c,
-    RS_CLAIM_TOWN = 0x41d,
-    RS_CLAIM_GENERATOR = 0x41e,
-    RS_CLAIM_GARRISON = 0x41f,
-    RS_CLAIM_SHIPYARD = 0x420,
-    RS_BUILD_BOAT = 0x421,
-    RS_ERASE_OBJECT = 0x422,
-    RS_DEAD_HERO = 0x423,
-    RS_RECRUIT_HERO = 0x424,
-    RS_DEAD_PLAYER = 0x425,
-    RS_HIDE_HERO = 0x426,
-    // The adventure dispatcher's case roster, named from the gapless DC
-    // eRS_Messages ladder (values 1000..1078 transfer whole; see the note
-    // at the top of this enum).
     RS_GAME_TRANSMIT_INIT = 1000,
     RS_GAME_TRANSMIT_MAIN = 1001,
     RS_GAME_TRANSMIT_REQ = 1002,
     RS_GAME_TRANSMIT_END = 1003,
-    RS_DESTROY_PLAYER = 1079,
-    RS_GAME_TRANSMIT_ACK = 1080,
-    RS_GAME_XFER_CONFIRM_END = 1081,
     RS_CHAT_MSG = 1004,
+
     RS_COMBAT_INIT = 1005,
+    RS_COMBAT_MAIN = 1006,
+    RS_COMBAT_CONTROL = 1007,
+    RS_COMBAT_END_PLACEMENT = 1008,
+    RS_COMBAT_TYPE = 1009,
+
+    RS_MAP_CHANGE = 1010,
+    RS_HERO_LEVEL_UPDATE = 1011,
+    RS_READY_TO_PLAY = 1012,
+    RS_ALL_READY_TO_PLAY = 1013,
     RS_PLAYER_DROPPED = 1014,
+    RS_SET_AS_HOST = 1015,
     RS_TURN_UPDATE = 1016,
     RS_PLAYER_DROP_UPDATE = 1017,
     RS_PLAYER_DEAD = 1018,
     RS_PLAYER_WON = 1019,
     RS_PLAYER_LOST = 1020,
-    // The Dreamcast eRS_Messages ladder consumed by the setup/lobby TU.
-    // Complete adds the final three transfer-control rungs after DC's
-    // 1081 endpoint.
+    RS_SET_VISIBILITY = 1021,
+    RS_RESET_VISIBILITY = 1022,
+
     RS_GAME_HEADER_INFO = 1023,
     RS_GAME_HEADER_INFO_INIT = 1024,
     RS_GAME_HEADER_INFO_END = 1025,
@@ -90,11 +64,25 @@ enum eRS_Messages {
     RS_TOWN_UPDATE = 1044,
     RS_LAUNCHING_GAME = 1045,
     RS_BAD_VERSION = 1046,
-    RS_RANDOM_MAP_GENERATING = 1082,
-    RS_RANDOM_MAP_HEADER_INFO_INIT = 1083,
-    RS_RANDOM_MAP_HEADERS_REQUEST = 1084,
+    RS_SETUP_PING = 1047,
+    RS_SETUP_PING_RESPONSE = 1048,
+
     RS_MAP_CHANGE_START = 1049,
+    RS_MOVE_HERO = 1050,
+    RS_TELEPORT_HERO = 1051,
+    RS_CLAIM_MINE = 1052,
+    RS_CLAIM_TOWN = 1053,
+    RS_CLAIM_GENERATOR = 1054,
+    RS_CLAIM_GARRISON = 1055,
+    RS_CLAIM_SHIPYARD = 1056,
+    RS_BUILD_BOAT = 1057,
+    RS_ERASE_OBJECT = 1058,
+    RS_DEAD_HERO = 1059,
+    RS_RECRUIT_HERO = 1060,
+    RS_DEAD_PLAYER = 1061,
+    RS_HIDE_HERO = 1062,
     RS_MAP_CHANGE_END = 1063,
+
     RS_TRADE_REQUEST = 1064,
     RS_TRADE_REQUEST_DONE = 1065,
     RS_HERO_UPDATE = 1066,
@@ -102,52 +90,51 @@ enum eRS_Messages {
     RS_BACKPACK_DROP = 1068,
     RS_MONSTER_DROP = 1069,
     RS_GIVE_ME_STUFF = 1070,
+
     RS_PLAYER_ACTIVE = 1071,
-    // SendChat's ping command constructs the next two rungs directly.
     RS_PING = 1072,
-    // The answer CDPlayHeroes::HandleLowLevelMsg (0x552db0) sends straight
-    // back at the DirectPlay layer: retail stores 0x431 into the 0x18-byte
-    // CPingResponseMsg it builds on its own frame, one rung above RS_PING.
     RS_PING_RESPONSE = 1073,
-    // Both transfer receiver and ready-player dispatcher consume this rung.
-    // Dreamcast names it in the shared message ladder; retail ReceiveSaveGame
-    // dispatches value 1015 to the host-status chat notification.
-    RS_SET_AS_HOST = 1015,
-    // The two consecutive ready-handshake records constructed by
-    // CWaitForReadyPlayersDlg.  DC's gapless roster names the rungs;
-    // retail stores 0x3f4/0x3f5 in their 20-byte base-only messages.
-    RS_HERO_LEVEL_UPDATE = 1011,
-    RS_READY_TO_PLAY = 1012,
-    RS_ALL_READY_TO_PLAY = 1013,
-    // The lobby keepalive pair (DC rungs verbatim); singleselectionwindow's
-    // OnPingMsg builds a CPingResponseMsg, whose ctor takes this enum.
-    RS_SETUP_PING = 1047,
-    RS_SETUP_PING_RESPONSE = 1048,
     RS_GIFT = 1074,
     RS_GIFT_REQUEST = 1075,
     RS_SESSION_LOST = 1076,
     RS_TEAM_WON = 1077,
-    RS_NORMAL_WIN = 1078
+    RS_NORMAL_WIN = 1078,
+
+    RS_DESTROY_PLAYER = 1079,
+    RS_GAME_TRANSMIT_ACK = 1080,
+    RS_GAME_XFER_CONFIRM_END = 1081,
+
+    RS_RANDOM_MAP_GENERATING = 1082,
+    RS_RANDOM_MAP_HEADER_INFO_INIT = 1083,
+    RS_RANDOM_MAP_HEADERS_REQUEST = 1084
 };
 
-// Network transfer wire limits shared by the sender and receiver.  Retail's
-// sender allocates 0x400 bytes per main message; the fixed 0x1c-byte header
-// leaves 996 payload bytes, and its idle watchdog compares against 30000 ms.
+// The sender reserves 1024 bytes per block, including the 28-byte
+// header. The timeout is in milliseconds.
 enum EGameTransmitLimits {
     GAME_TRANSMIT_PAYLOAD_SIZE = 996,
     GAME_TRANSMIT_TIMEOUT = 30000
 };
 
+// Every message begins with this 20-byte header. The sender writes
+// both its game position and its DirectPlay ID before transmission.
+//
+//    byte  0        4        8         12       16          20
+//          +--------+--------+---------+--------+-----------+
+//          | player | DPID   | subtype | size   | full size | ... data
+//          +--------+--------+---------+--------+-----------+
+//
+// Both sizes include the header. A zero or equal full size means that
+// the payload can be read without decompressing it.
 class CNetMsg {
 public:
-    // DC class records retain the enum subtype and unsigned wire fields.
     int m_from;
     unsigned long m_dpidFrom;
     eRS_Messages m_subType;
     unsigned long m_size;
     unsigned long m_UncompressedSize;
 
-    VA(0x004f2930, 0x23)  // anchor-callee + exact body, retail-only slot
+    VA(0x004f2930, 0x23)
     DC_ADDRESS(0x02018c, 0x2a)
     DC_LOC(167, 10)
     CNetMsg(eRS_Messages subType, unsigned long size)
@@ -183,7 +170,6 @@ SIZE(CReadyToPlayMsg, 0x14);
 class CAllReadyToPlayMsg : public CNetMsg {
 public:
 
-    // DC netmsg.h:199 (0x11f638) calls the canonical CNetMsg ctor.
     DC_ADDRESS(0x11f62c, 0x20)
     DC_LOC(199, 2)
     CAllReadyToPlayMsg()
@@ -191,9 +177,8 @@ public:
 };
 SIZE(CAllReadyToPlayMsg, 0x14);
 
-// Dreamcast publishes this exact five-dword payload and its names. Retail
-// Main copies the first four words into the pending action tuple, logs them,
-// and seeds the combat RNG from the fifth.
+// The receiver installs the pending action and restores the random
+// seed so both players resolve it the same way.
 class CCombatMainMsg : public CNetMsg {
 public:
     int m_nextAction;
@@ -209,9 +194,7 @@ public:
                    int seed)
         : CNetMsg(RS_COMBAT_MAIN, sizeof(CCombatMainMsg))
     {
-        // DC netmsg.h:217 calls CNetMsg at 0x70a78, then line 218
-        // explicitly assigns size again before the five payload stores.
-        // Retail 0x478f0b..0x478f2d expands that base initialization.
+        // Evidence: Dreamcast assigns the size again after the base call.
         m_size = sizeof(CCombatMainMsg);
         m_nextAction = nextAction;
         m_nextActionExtra = nextActionExtra;
@@ -224,33 +207,25 @@ SIZE(CCombatMainMsg, 0x28);
 
 class TAbstractFile;
 
-// Retail's complex wire-message base is a vptr followed by an ordinary
-// 20-byte CNetMsg image. The subtype constructor at 0x512c50 writes exactly
-// that layout, and 0x512e00 copies a received header into netmsg before
-// dispatching the remaining payload through virtual read(). The Chinese SoD
-// jumps support the shared read, write, receive and transmit interfaces.
+// A complex message writes the ordinary header first and serializes
+// each payload field through a stream. The vtable pointer stays local.
 class t_complex_net_message {
 public:
-    // The no-subtype form at 0x512c20 (stores the base vtable and
-    // zeroes the netmsg image); singleselectionwindow's received-row
-    // message constructs through it.
+    // A receiving object starts with a placeholder subtype. The incoming
+    // header replaces it before read() handles the payload.
     t_complex_net_message();
     t_complex_net_message(eRS_Messages subType);
     virtual bool read(TAbstractFile* infile) = 0;
     virtual bool write(TAbstractFile* outfile) = 0;
     bool receive(CNetMsg* netMsg);
     bool transmit(int toWho, bool compressMsg, bool guaranteed);
-    // 0x512c80, the DPID-addressed twin (its args mirror
-    // TransmitRemoteDataDPID's tail); CNewPlayerUpdateProc's
-    // HandleRequests hands each re-requested header row through it.
+    // A player can request a particular map header again by DirectPlay ID.
     bool transmit(unsigned long dpid, bool compressMsg, bool guaranteed);
 
-    // The received header. ReceiveHeroTownData reads the sender through it.
+    // ReceiveHeroTownData uses the header to identify the sender.
     //
-    // Evidence: the SoD 3.1 /Od game keeps it as its own body (0x52a0c0,
-    // `this + 4`), called only from ReceiveHeroTownData (0x529d30). No
-    // native name survives; this const spelling hashes into the incremental
-    // jump table's bucket bounds for its slot (6616, bounds 6616..6618).
+    // Evidence: Chinese SoD returns this + 4 at 0x52a0c0. The inferred
+    // const accessor fits its incremental jump table entry.
     const CNetMsg& get_header() const
     {
         return m_netmsg;
@@ -260,16 +235,15 @@ public:
 };
 SIZE(t_complex_net_message, 0x18);
 
-// DC supplies all seventeen payload names and their order. Retail shifts the
-// scalar prefix by four bytes for t_complex_net_message's vptr, retains both
-// 0x38-byte army groups, aligns town to +0xb0, and widens each hero to 0x492.
-// The last hero ends at +0xb3c; town's natural eight-byte alignment rounds the
-// complete PC class to 0xb40, exactly the stack extent in DoNetCombat and the
-// member extent in the wait-dialog constructor.
+// Both armies, the town and both heroes are always serialized. The
+// three flags tell the receiver which participants to use.
+//
+// Evidence: the Windows object occupies 0xb40 bytes, including the
+// eight-byte alignment required by town. The network record has its
+// own field widths in CCombatInitMsg::read and write.
 class CCombatInitMsg : public t_complex_net_message {
 public:
 
-    // Inlined in DoNetCombat and the wait dialog.
     DC_ADDRESS(0x09caa0, 0xd8)
     DC_LOC(264, 17)
     CCombatInitMsg()
@@ -291,8 +265,6 @@ public:
     virtual bool read(TAbstractFile* infile);
     virtual bool write(TAbstractFile* outfile);
     type_point m_point;  // +0x018
-    // Presence flags; the payloads are m_leftHeroData, m_town and
-    // m_rightHeroData.
     bool m_leftHero;  // +0x01c
     bool m_rightTown;  // +0x01d
     bool m_rightHero;  // +0x01e
@@ -312,11 +284,8 @@ public:
 };
 SIZE(CCombatInitMsg, 0xb40);
 
-// The dispatcher-facing message views advmgr's HandleNetMsg reads. Field
-// offsets are the handler's own byte-proven reads; the class names come
-// from the DC ctor publics (CGameTransmitInitMsg KKK_N_N, CChatMsg PBD,
-// CCombatTypeMsg H). (The three-dword resource message is CGiftMsg;
-// CTradeRequestMsg embeds two heroes, as on Dreamcast.)
+// A transfer can send either the whole save or changes relative to
+// an earlier copy. The CRC refers to the full save in either case.
 class CGameTransmitInitMsg : public CNetMsg {
 public:
     unsigned long m_fileSize;
@@ -343,9 +312,7 @@ public:
 };
 SIZE(CGameTransmitInitMsg, 0x24);
 
-// DC netmsg.h:312..395 supplies every boundary, member and access class.
-// Retail TransmitSaveGame independently proves the x86 extents, subtype
-// immediates and inline store order at 0x4cafd0.
+// The receiver requests a missing block by its zero-based number.
 class CGameTransmitReqMsg : public CNetMsg {
 public:
     int m_blockNbr;
@@ -360,13 +327,18 @@ public:
 };
 SIZE(CGameTransmitReqMsg, 0x18);
 
+// A block has a fixed header followed by only the bytes in this block.
+// For a full block the sender uses the whole allocation.
+//
+//    byte  0          20          24         28                 1024
+//          +----------+-----------+----------+----------------------+
+//          | CNetMsg  | block no. | byte len | up to 996 data bytes |
+//          +----------+-----------+----------+----------------------+
 class CGameTransmitMainMsg : public CNetMsg {
 public:
     unsigned long m_blockNbr;
     unsigned long m_blockSize;
 
-    // SoD 3.1 /Od 0x554720 keeps the array allocation temporary.
-    // Complete expands the helper in game::TransmitSaveGame.
     DC_ADDRESS(0x0bd13c, 0x48)
     DC_LOC(324, 11)
     static CGameTransmitMainMsg* CreateMsg(unsigned long maxSize)
@@ -385,9 +357,7 @@ public:
     void Update(unsigned char* pData, unsigned long blockSize)
     {
         m_blockSize = blockSize;
-        // DC netmsg.h:342 exposes this source local and its lifetime. The
-        // later ReceiveSaveGame call still uses the separately proven
-        // GetData helper boundary.
+        // Evidence: Dreamcast retains the local buffer pointer here.
         unsigned char* pTemp =
             static_cast<unsigned char*>(static_cast<void*>(this));
         pTemp += sizeof(CGameTransmitMainMsg);
@@ -458,11 +428,13 @@ public:
     CChatMsg(const char* sMsg)
         : CNetMsg(RS_CHAT_MSG, 0)
     {
+        // Retail bug: for 127 or more input bytes, strncpy leaves
+        // no guaranteed terminator for GetSize.
         strncpy(m_sMsg, sMsg, 127);
         m_size = GetSize();
     }
 
-    // The wire extent; readers consume only the address of m_sMsg.
+    // Only the text and its terminator follow the header.
     DC_ADDRESS(0x11f690, 0x18)
     DC_LOC(411, 2)
     unsigned long GetSize()
@@ -471,9 +443,8 @@ public:
     }
 };
 
-// netmsg.h:423 in the DC roster. Retail's CDPlayHeroes drop paths prove the
-// duplicated DPID: DirectPlay's sender cell at +4 and the message payload at
-// +0x14 both receive the dropped id.
+// The drop notice identifies the disconnected player in both the
+// header and the payload.
 class CPlayerDropMsg : public CNetMsg {
 public:
     unsigned long m_dpid;
@@ -498,9 +469,7 @@ public:
 };
 SIZE(CSetAsHostMsg, 0x14);
 
-// Dreamcast supplies the class/member names and the 24-byte size. Retail's
-// constructor stores subtype 0x3f8 (RS_TURN_UPDATE) and the game position at
-// +20 in both NextPlayer and advManager::StartLocalPlayerTurn.
+// A turn update names the player by game position.
 class CTurnUpdateMsg : public CNetMsg {
 public:
     int m_gamePos;
@@ -517,8 +486,6 @@ class CPlayerDropUpdateMsg : public CNetMsg {
 public:
     unsigned long m_dpidDropped;
 
-    // DC netmsg.h:461 supplies the constructor and payload name; inlined
-    // in both HandleNewHost copies (RS_PLAYER_DROP_UPDATE, 0x18 bytes).
     DC_ADDRESS(0x11f6f4, 0x28)
     DC_LOC(461, 3)
     CPlayerDropUpdateMsg(unsigned long dpidDropped)
@@ -531,9 +498,6 @@ class CPlayerDeadMsg : public CNetMsg {
 public:
     int m_deadGuy;
 
-    // kb.obj's HandleRemoteDeadPlayerExit builds this message at both of
-    // its transmit sites: RS_PLAYER_DEAD, 0x18 bytes, the seat number at
-    // +0x14.
     DC_ADDRESS(0x0e6f34, 0x28)
     DC_LOC(472, 3)
     CPlayerDeadMsg(int who)
@@ -542,9 +506,7 @@ public:
 };
 SIZE(CPlayerDeadMsg, 0x18);
 
-// DC netmsg.h:488 supplies the class and all four payload names. Retail's
-// CLevelPickWaitDlg dispatcher independently proves the 0x3c-byte wire
-// extent and every PC offset while copying the two skill bands into a hero.
+// Both skill arrays are sent in full, even when only one skill changes.
 class CHeroLevelUpdateMsg : public CNetMsg {
 public:
     int m_hero;  // +0x14
@@ -552,10 +514,8 @@ public:
     signed char m_stats[kNumPrimarySkills];  // +0x34
     int m_numSSs;  // +0x38
 
-    // DC netmsg.h:488: DoCombat expands this header body. Both scalar
-    // stores precede the skill copy: Mac DoCombat stores numSSs (0xbbf94)
-    // before its first opaque BlockMoveData call (0xbbf98), and DC fills
-    // that copy's delay slot with the store (rows 490/491 share it).
+    // Evidence: Dreamcast and Mac DoCombat both write the skill count
+    // before copying the two arrays.
     DC_ADDRESS(0x09cb78, 0x58)
     DC_LOC(488, 7)
     CHeroLevelUpdateMsg(int hero, int numSSs,
@@ -571,17 +531,12 @@ public:
 };
 SIZE(CHeroLevelUpdateMsg, 0x3c);
 
-// The two remote win/loss messages have one sender/loser dword between the
-// common 0x14-byte CNetMsg base and their respective condition records.
-// Retail's handlers read both payloads at +0x18 and copy 0x4c bytes for the
-// victory form; Dreamcast supplies the class and member roles.
+// Send the map condition along with the player who won or lost.
 class CPlayerWonMsg : public CNetMsg {
 public:
     int m_winner;
     VictoryConditionStruct m_victoryConditionStruct;
 
-    // Dreamcast netmsg.h:505 fixes the reference parameter and statement
-    // order; inlined in DisplayVCWinLoss.
     DC_ADDRESS(0x0e6f5c, 0x60)
     DC_LOC(505, 4)
     CPlayerWonMsg(int gamePos,
@@ -599,9 +554,8 @@ public:
     int m_loser;
     LossConditionStruct m_lossConditionStruct;
 
-    // kb.obj's SendPlayerLost builds this at all three DisplayLCWinLoss
-    // arms. The member's own default constructor runs before the body's
-    // assignment: a two-statement body, not a member initialiser.
+    // Evidence: the loss condition is default-constructed before the
+    // assignment in the constructor body.
     DC_ADDRESS(0x0e6fbc, 0x68)
     DC_LOC(519, 4)
     CPlayerLostMsg(int loser, LossConditionStruct& lossConditionStruct)
@@ -616,41 +570,35 @@ SIZE(CPlayerLostMsg, 0x3c);
 class CMapChange : public CNetMsg {
 public:
 
-    // Dreamcast netmsg.h:532 names the parameters `id` and `size` and keeps
-    // this CNetMsg construction as a distinct source boundary.
     DC_ADDRESS(0x023154, 0x1c)
     DC_LOC(532, 2)
     CMapChange(eRS_Messages id, unsigned long size)
         : CNetMsg(id, size) {}
 };
 
-// Dreamcast CodeView names CMCMoveHero and its m_heroId/m_dir/m_standEnd/
-// m_point sequence. Complete keeps the same source object but packs the
-// point at +0x17 rather than Dreamcast's +0x18: OnMoveHero (0x481ed0) reads
-// the three byte fields at +0x14..+0x16 and compares the packed coordinate
-// through word loads at +0x17/+0x19. The unsigned/signed split is likewise
-// retail-proven by zero-extending heroId, sign-extending dir, and testing
-// standEnd as a byte before the MoveHero call. Dreamcast's m_heroId is a
-// signed char; Complete's is unsigned (OnMoveHero +0xd: `xor ecx,ecx;
-// mov cl,[esi+0x14]`), so id 0xff indexes the pool instead of reading as -1.
-#pragma pack(push, 1)
+// The four-byte point follows three bytes of movement data. The
+// message inherits four-byte alignment from CNetMsg.
+//
+//   byte  0             20    21    22    23         27   28
+//         +-------------+-----+-----+-----+----------+----+
+//         |   CNetMsg   |hero | dir |stop |  point   |pad |
+//         +-------------+-----+-----+-----+----------+----+
+//
+// Evidence: Dreamcast also gives the message 28 bytes but places
+// the padding before the point. Windows OnMoveHero reads the point
+// at +0x17, and treats the hero ID as unsigned.
 class CMCMoveHero : public CMapChange {
 public:
     unsigned char m_heroId;
     signed char m_dir;
     signed char m_standEnd;
     type_point m_point;
-    // netmsg.h:547-551 in Dreamcast. The wire-size field is rounded to the
-    // retail record's dword boundary although Complete packs the point at
-    // +0x17 and therefore gives the C++ object a 0x1b extent.
-    // DC MoveHero's 0x7b526..0x7b572 line run constructs CMapChange and
-    // stores heroId, dir, standEnd and point in this declared overload.
     // @dc-inline-origin: 0x2d2e 0x7b526
     // SoD 3.1 /Od 0x4e8990 default-constructs the point and stores the four
     // fields in the body.
     CMCMoveHero(signed char heroId, signed char dir,
                 signed char standEnd, type_point point)
-        : CMapChange(RS_MOVE_HERO, 0x1c)
+        : CMapChange(RS_MOVE_HERO, sizeof(CMCMoveHero))
     {
         m_heroId = heroId;
         m_dir = dir;
@@ -658,29 +606,21 @@ public:
         m_point = point;
     }
 };
-#pragma pack(pop)
-SIZE(CMCMoveHero, 0x1b);
+SIZE(CMCMoveHero, 0x1c);
 
-// Dreamcast's teleport payload is char+padding+point; Windows widens the id
-// to the dword ProcessMapChangeNew reads at +0x14, leaving the packed point at
-// +0x18 and the same 0x1c wire extent.
+// Teleport, removal and recruitment messages carry a full hero ID.
 //
-// Evidence: the three hero map changes' constructors fit the SoD 3.1 jump
-// table with a THeroID id.
+// Evidence: the three constructor names with THeroID fit the Chinese
+// jump table. Dreamcast used signed char here.
 class CMCTeleportHero : public CMapChange {
 public:
     THeroID m_heroId;
     type_point m_point;
 
-    // Inlined in advManager::TeleportTo, the only constructor site. DC
-    // 0x2318a calls type_point's default constructor before the id/point
-    // assignments; keep that lifetime even though it is empty. Dreamcast
-    // types the id signed char; that parameter moves TeleportTo (98.80%):
-    // Complete widened it with the field.
     DC_ADDRESS(0x023170, 0x54)
     DC_LOC(563, 4)
     CMCTeleportHero(THeroID heroId, type_point point)
-        : CMapChange(RS_TELEPORT_HERO, 0x1c)
+        : CMapChange(RS_TELEPORT_HERO, sizeof(CMCTeleportHero))
     {
         m_heroId = heroId;
         m_point = point;
@@ -688,11 +628,7 @@ public:
 };
 SIZE(CMCTeleportHero, 0x1c);
 
-// Dreamcast CodeView names both classes and both constructors
-// (netmsg.h:577 / netmsg.h:591, dc 0x8f2c8 / 0x8f2fc), and the constructors
-// are the only bodies retail keeps - expanded into the two recorders. The
-// 0x1c extent and the +0x14 / +0x18 member offsets are what those
-// expansions store, in the CNetMsg base's own field order.
+// Mine and town IDs each use one byte. Their owner is a game position.
 class CMCClaimMine : public CMapChange {
 public:
     signed char m_mineId;
@@ -742,9 +678,7 @@ public:
     int m_garrisonId;
     int m_playerPos;
 
-    // Dreamcast netmsg.h:619 owns the two-argument constructor; Complete's
-    // out-of-line copy is in game.obj.
-    VA(0x004c23e0, 0x31)  // retained game.obj copy
+    VA(0x004c23e0, 0x31)
     DC_ADDRESS(0x0bd290, 0x38)
     DC_LOC(619, 4)
     CMCClaimGarrison(int garrisonId, int playerPos)
@@ -759,7 +693,6 @@ public:
     type_point m_point;
     int m_playerPos;
 
-    // DC netmsg.h:633 default-constructs the point before the two assignments.
     DC_ADDRESS(0x0bd2c8, 0x6c)
     DC_LOC(633, 4)
     CMCClaimShipYard(type_point point, int playerPos)
@@ -775,7 +708,6 @@ public:
     type_point m_point;
     int m_playerPos;
 
-    // DC netmsg.h:649 likewise default-constructs the point before assignment.
     DC_ADDRESS(0x0bd334, 0x6c)
     DC_LOC(649, 4)
     CMCBuildBoat(type_point point, int playerPos)
@@ -786,18 +718,11 @@ public:
     }
 };
 
-// Dreamcast CodeView names the class, its single `m_point` member at +0x14
-// and the netmsg.h:662 constructor that takes the point BY VALUE.
-// advManager::EraseObj (0x4aabb0) builds it on the stack and hands it
-// straight to SendMapChange, which fixes the 0x18 extent and the 0x422
-// subtype - the value that sits between RS_BUILD_BOAT and RS_TELEPORT_HERO
-// in the same ladder.
+// Erasing an object needs only its location.
 class CMCEraseObject : public CMapChange {
 public:
     type_point m_point;
 
-    // DC 0x9cbe6 calls the empty default point constructor, then copies
-    // the location in the body.
     DC_ADDRESS(0x09cbd0, 0x4c)
     DC_LOC(662, 3)
     CMCEraseObject(type_point point)
@@ -808,17 +733,11 @@ public:
 };
 SIZE(CMCEraseObject, 0x18);
 
-// DC netmsg.h:675 (dc 0xd5964, a hero.obj COMDAT); retail /Ob2-expands it
-// inside hero::Deallocate, whose 0x1c-byte frame record and 0x423 subtype
-// fix both the extent and the rung. `heroId` is an INT, not the DC row's
-// signed char: retail copies the whole dword out of hero::id.
 class CMCDeadHero : public CMapChange {
 public:
     THeroID m_heroId;
     type_point m_point;
 
-    // DC 0xd597e default-constructs m_point before hero ID and point assignments.
-    // Dreamcast's id is signed char; that moves hero::Deallocate (99.83%).
     DC_ADDRESS(0x0d5964, 0x54)
     DC_LOC(675, 4)
     CMCDeadHero(THeroID heroId, type_point point)
@@ -836,9 +755,6 @@ public:
     type_point m_point;
     int m_playerPos;
 
-    // DC 0x9cc3a constructs m_point before the hero ID, point and player stores.
-    // Dreamcast's id is signed char; that moves hero::PlaceInMap (99.31%)
-    // and DoEventPrison (98.68%).
     DC_ADDRESS(0x09cc1c, 0x5c)
     DC_LOC(690, 5)
     CMCRecruitHero(THeroID heroId, type_point point, int playerPos)
@@ -851,10 +767,7 @@ public:
 };
 SIZE(CMCRecruitHero, 0x20);
 
-// kb.obj's PlayerDead expands this constructor at its one broadcast site
-// and proves the whole record: CNetMsg's five stores in their declared
-// order, the RS_DEAD_PLAYER subtype, a 0x18 extent, and the seat number
-// landing at +0x14.
+// The map change identifies the player by game position.
 class CMCDeadPlayer : public CMapChange {
 public:
     int m_playerPos;
@@ -867,14 +780,11 @@ public:
 };
 SIZE(CMCDeadPlayer, 0x18);
 
-// game.obj opens this on its own narrow gate: playerData::add_garrison_hero
-// (0x4b9fc0) broadcasts the same record town::SwapHeroes does.
+// A hero entering a garrison disappears from the adventure map.
 class CMCHideHero : public CMapChange {
 public:
     int m_heroId;
 
-    // DC netmsg.h:717-718 calls CMapChange before storing the hero ID;
-    // CodeView records the int parameter heroId.
     DC_ADDRESS(0x0bd3a0, 0x30)
     DC_LOC(717, 3)
     CMCHideHero(int heroId)
@@ -884,24 +794,14 @@ public:
     }
 };
 
-// advmgr.obj joins the gate for CSetVisibilityMsg alone (its two
-// visibility dispatch arms read it); split guard, CMCEraseObject and the
-// reset twin stay events-view-only.
-// NOT a CMapChange - the Dreamcast classes list gives CSetVisibilityMsg a
-// 32-byte extent, three members and the base CNetMsg directly, and retail
-// agrees on both counts: the monolith handlers hand it to
-// TransmitRemoteData rather than to SendMapChange. The three members are
-// the DC's own m_point / m_playerPos / m_range (members list, DC offsets
-// 20/24/28), and retail's inlined constructor writes them at +0x14 / +0x18
-// / +0x1c of a 0x20-byte frame record whose subtype is 0x3fd.
+// Visibility changes travel directly to the network handler. A monolith
+// reveals the area around the destination. Cover of Darkness hides it.
 class CSetVisibilityMsg : public CNetMsg {
 public:
     type_point m_point;
     int m_playerPos;
     int m_range;
 
-    // DC 0x9cc96/0x9ccf2 call the empty default point constructor in
-    // both visibility messages, then assign point/player/range in that order.
     DC_ADDRESS(0x09cc78, 0x5c)
     DC_LOC(731, 5)
     CSetVisibilityMsg(type_point point, int playerPos, int range)
@@ -914,12 +814,6 @@ public:
 };
 SIZE(CSetVisibilityMsg, 0x20);
 
-// CResetVisibilityMsg (netmsg.h:747 in the DC roster, dc 0x9ccd4) is
-// CSetVisibilityMsg with the opposite subtype and nothing else changed:
-// advManager::DoEventCoverOfDarkness builds a 0x20-byte frame record with
-// -1/0/0x3fe/0x20/0 in the CNetMsg base and the point, the player and the
-// range at +0x14/+0x18/+0x1c, then hands it to TransmitRemoteData exactly
-// as the monolith pair hands over the set message.
 class CResetVisibilityMsg : public CNetMsg {
 public:
     type_point m_point;
@@ -938,8 +832,6 @@ public:
 };
 SIZE(CResetVisibilityMsg, 0x20);
 
-// DC netmsg.h:758 names the base-only message; retail ResetRound expands
-// this constructor in place and proves both the store order and 0x14 extent.
 class CEndPlacementPhaseMsg : public CNetMsg {
 public:
 
@@ -951,15 +843,10 @@ public:
 };
 SIZE(CEndPlacementPhaseMsg, 0x14);
 
-// Dreamcast CodeView names this one-dword CNetMsg derivative and its
-// `m_quick` member. Retail DoModal independently proves the 0x18-byte
-// extent, RS_COMBAT_TYPE subtype and member at +0x14.
 class CCombatTypeMsg : public CNetMsg {
 public:
     int m_quick;
 
-    // DC netmsg.h:770/771 calls CNetMsg before assigning quick; inlined in
-    // oldmain.
     DC_ADDRESS(0x0e704c, 0x28)
     DC_LOC(770, 3)
     CCombatTypeMsg(int quick)
@@ -970,11 +857,8 @@ public:
 };
 SIZE(CCombatTypeMsg, 0x18);
 
-// Dreamcast netmsg.h:782 (dc 0x9cd30) names CTradeRequestMsg and
-// m_left/m_right: default-construct both heroes, then assign left and right.
-// Retail HeroSwap expands that sequence at 0x4aae99..0x4aaefe: the 0x14
-// header carries RS_TRADE_REQUEST and size 0x938, followed by two 0x492
-// heroes. Before attribution repair: CTradeHeroesMsg, m_hero1/m_hero2.
+// A trade request sends a copy of both heroes. The two records
+// follow the header in left-to-right order.
 class CTradeRequestMsg : public CNetMsg {
 public:
     hero m_left;
@@ -1000,8 +884,7 @@ public:
 };
 SIZE(CPlayerActiveMsg, 0x14);
 
-// netmsg.h:804 in the Dreamcast roster. Retail SendChat independently
-// proves the one-dword payload, 0x18-byte extent and constructor store order.
+// The lobby and the running game use different IDs for the same ping data.
 class CPingMsg : public CNetMsg {
 public:
     unsigned long m_pingTime;
@@ -1013,11 +896,7 @@ public:
 };
 SIZE(CPingMsg, 0x18);
 
-// netmsg.h:815 in the Dreamcast roster - a distinct class from CPingMsg
-// above with the same one-dword payload and the same two-argument
-// constructor (DC ??0CPingResponseMsg@@QAA@KW4eRS_Messages@@@Z stores only
-// the base and the echoed time). Retail's HandleLowLevelMsg proves the same
-// 0x18-byte extent and store order on its own frame.
+// Echo the sender's time so it can calculate the round trip.
 class CPingResponseMsg : public CNetMsg {
 public:
     unsigned long m_pingTime;
@@ -1029,9 +908,7 @@ public:
 };
 SIZE(CPingResponseMsg, 0x18);
 
-// The two gift messages extend the shared 20-byte network-message head.
-// Their subtype and total-size constants are the immediates retail stores at
-// +8/+0xc; the derived payload offsets agree with the DC member roster.
+// Only the gift includes an amount. The request names the resource.
 class CGiftMsg : public CNetMsg {
 public:
     int m_niceGuy;
@@ -1070,15 +947,11 @@ public:
 };
 SIZE(CSessionLostMsg, 0x14);
 
-// The normal-win notification carries only the winning network game slot.
-// Retail's handler reads the dword immediately after CNetMsg at +0x14;
-// Dreamcast CodeView supplies the class/member identity.
+// A normal win only needs the winning game position.
 class CNormalWinMsg : public CNetMsg {
 public:
     int m_gamePos;
 
-    // kb.obj's CheckEndGame builds this message on the last-team-standing
-    // path: RS_NORMAL_WIN, 0x18 bytes, the winning seat at +0x14.
     DC_ADDRESS(0x0e7074, 0x28)
     DC_LOC(862, 3)
     CNormalWinMsg(int gamePos) : CNetMsg(RS_NORMAL_WIN, sizeof(CNormalWinMsg))
@@ -1102,9 +975,7 @@ public:
 };
 SIZE(CDestroyPlayerMsg, 0x18);
 
-// DC netmsg.h:882 proves this header-defined boundary. Complete retains no
-// standalone copy: ReceiveSaveGame expands the five CNetMsg stores at the
-// every-thirtieth-block acknowledgement site (subtype 1080, size 0x14).
+// On the first pass, acknowledge blocks 0, 30, 60 and so on.
 class CGameXferAckMsg : public CNetMsg {
 public:
 

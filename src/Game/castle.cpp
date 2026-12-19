@@ -16,8 +16,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The four parallel widget bands driven by SetupCastle. Values are the
-// Complete message operands; the names are reconstructed from their roles.
+// The frame, name, icon and button for each position share a slot number.
 enum ECastleHallWidgetId {
     CASTLE_BUILDING_NONE = -1,
     CASTLE_BUILD_FRAME_FIRST_ID = 0x190,
@@ -27,10 +26,7 @@ enum ECastleHallWidgetId {
     CASTLE_ROLLOVER_DRAW_FIRST_ID = 0x1f5
 };
 
-// Retail table initializers, in the layouts used by their named consumers.
-// The 64 single-bit building masks (Dreamcast bitNumber), indexed by
-// building id. castle.obj's .data opens with them: they end exactly where
-// g_hallBuildingIds begins.
+// One bit per building.
 DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0000000000000001i64, 0x0000000000000002i64, 0x0000000000000004i64, 0x0000000000000008i64, 0x0000000000000010i64, 0x0000000000000020i64, 0x0000000000000040i64, 0x0000000000000080i64,
     0x0000000000000100i64, 0x0000000000000200i64, 0x0000000000000400i64, 0x0000000000000800i64, 0x0000000000001000i64, 0x0000000000002000i64, 0x0000000000004000i64, 0x0000000000008000i64,
@@ -41,38 +37,73 @@ DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0001000000000000i64, 0x0002000000000000i64, 0x0004000000000000i64, 0x0008000000000000i64, 0x0010000000000000i64, 0x0020000000000000i64, 0x0040000000000000i64, 0x0080000000000000i64,
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
-// Complete extends the Dreamcast hall-screen table with Conflux while
-// preserving the original 18-byte row width. SetupCastle copies one row
-// into its working order and advances entries along their upgrade chains.
+// The hall shows the next upgrade for each building in this order.
 DATA(0x0066cf98) unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 0, 0 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 24, 22, 17, 0 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 22, 14, 7, 10, 16, 18, 21, 23, 17 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 21, 22, 23, 24 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 22, 17 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 17, 21, 22, 23 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 21, 22, 23, 17 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 17, 0 },
-    { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 17, 21, 0 }
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
+        MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        EXTRA_0_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, HORDE_2_ID,
+        EXTRA_1_ID, SPECIAL_BUILDING_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, EXTRA_1_ID,
+        MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        EXTRA_0_ID, EXTRA_2_ID, SPECIAL_BUILDING_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, EXTRA_0_ID,
+        EXTRA_1_ID, EXTRA_2_ID, HORDE_2_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
+        MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        EXTRA_0_ID, EXTRA_1_ID, SPECIAL_BUILDING_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        SPECIAL_BUILDING_ID, EXTRA_0_ID, EXTRA_1_ID, EXTRA_2_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, MARKETPLACE_ID,
+        CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID, EXTRA_0_ID,
+        EXTRA_1_ID, EXTRA_2_ID, SPECIAL_BUILDING_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
+        MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        EXTRA_0_ID, SPECIAL_BUILDING_ID
+    },
+    {
+        DWELLING_0_ID, DWELLING_1_ID, DWELLING_2_ID, DWELLING_3_ID, DWELLING_4_ID,
+        DWELLING_5_ID, DWELLING_6_ID, MAGE_GUILD_ID, TAVERN_ID, DOCK_ID,
+        MARKETPLACE_ID, CASTLE_FORT_ID, HALL_VILLAGE_ID, BLACKSMITH_ID, HORDE_ID,
+        SPECIAL_BUILDING_ID, EXTRA_0_ID
+    },
 };
 DATA(0x0066d03c) unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
-// File-local working state used by the hall page. All later references in
-// this function are relocations to these two bases plus source-array
-// addends, rather than independent globals. Names fit retail's .bss order;
-// no native spelling.
+// Current hall window and the building displayed in each slot.
 DATA(0x00694e60)
 static heroWindow* g_buildMenuWindow;
 DATA(0x00694e70)
 static unsigned char g_hallMenuSlots[CASTLE_HALL_SLOT_COUNT];
 
-// Dreamcast public `cHallInfo`; Complete extends the same hall-page text
-// roster through the Conflux-era cases while retaining ten pointer slots.
-// Storage is owned by text.cpp, whose InitializeHallText fills the table.
-
-// Both the rollover and right-click arms map the resource-display widget
-// bands through this shared retail table before indexing the two columns of
-// gAdventureWindowHelp.
+// Resource icons and amounts share their help text. Gold comes first
+// in the text table and last among the resource widgets.
 DATA(0x0063BCC8)
 static const int g_hallHelpIndices[8] = {19, 20, 21, 22, 23, 24, 18, 25};
 
@@ -111,19 +142,14 @@ int CanBuy(const town* currTown, int buildingId)
     return 1;
 }
 
-// The /Od SoD 3.1 body (0x4b0490) has the Dungeon and the Stronghold arm
-// written out separately, each with the same horde test; one shared arm
-// left the canBuildMask test loading the mask where retail copies the bit
-// (99.45%).
+// Evidence: SoD 3.1 /Od 0x4b0490 has separate Dungeon and Stronghold
+// cases. Combining them changes the buildable mask test.
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
-MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller
+MAC_ADDRESS(0x06cb28, 0xa14)
 DC_LOC(328, 241)
 void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 {
-    // The /Od SoD 3.1 body (0x4b0490) opens by storing three shorts 0, 1, 2
-    // that nothing loads: local constants, the three states of a hall
-    // button below. Their names are inferred.
     const short buildingBuilt = 0;
     const short buildingUnavailable = 1;
     const short buildingUnaffordable = 2;
@@ -155,23 +181,6 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             break;
 
         case HALL_VILLAGE_ID:
-            // DC lines 370/373/376 retain all three HasBuilding calls.
-            // Direct built/active masks are not an equivalent spelling:
-            // they drop Complete from 98.57% to 88.70% and lose two
-            // inline-site branches across the rest of this function.
-            // Residual: retail holds the 64-bit built mask in edx:edi
-            // across the first two tests and ANDs a copy of it, reloading
-            // the town for the third; ours holds the town and ANDs into
-            // the bit. TBottomViewTown's and townManager::Main's hall
-            // chains differ the same way. Byte-flat in all three:
-            // HasBuilding with its AND operands swapped, with an implicit
-            // bool return, and the table under its original name. DC
-            // 370..377 and Mac 0x6ccec..0x6cd6c
-            // spell this chain exactly like the mage-guild one below
-            // (unbraced arms in DC; byte-flat), which matches. The first
-            // optimized-function phase gives 83.38%. See "Which AND
-            // operand a HasBuilding chain overwrites" in
-            // docs/vc6/regalloc.md.
             if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
                 g_hallMenuSlots[i] = HALL_TOWN_ID;
             } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
@@ -193,9 +202,6 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                 else
                     g_hallMenuSlots[i] = MAGE_GUILD4_ID;
             } else if (currTown->HasBuilding(MAGE_GUILD4_ID, true)) {
-                // DC lines 398..401 retain this as an if/else pair. VC6
-                // folds that source shape to the retail setne/add sequence;
-                // spelling the arithmetic directly narrows the add to DL.
                 if (currTown->townType == eTownCastle) {
                     g_hallMenuSlots[i] = MAGE_GUILD4_ID;
                 } else {
@@ -321,7 +327,6 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.extra = widget::WIDGET_DRAWN;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
-            // Mac retains this clear-status call at 0:0x6d498.
             g_buildMenuWindow->BroadcastMessage(msg);
         }
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -338,14 +343,10 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     }
 }
 
-// The Dreamcast body carries show_hall_side arms for its two-column hall
-// page; Complete shows all eighteen slots at once and has none of them.
-// Both building dispatches span -1..43 with the buildings arm first, and
-// the click-side help lookup is a fifteen-case switch on the resource-bar
-// ids.
+// The Windows hall fits all eighteen building slots on one page.
 VA(0x00461AB0, 0x767)
 DC_ADDRESS(0x05c884, 0x77c)
-MAC_ADDRESS(0x06d53c, 0x74c)  // THallWindow vtable 0x6437a0 slot 9
+MAC_ADDRESS(0x06d53c, 0x74c)
 DC_LOC(572, 309)
 int THallWindow::WindowHandler(message& msg)
 {
@@ -353,8 +354,6 @@ int THallWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    // The /Od SoD 3.1 body (0x4b0fb0) stores the rollover text id as a
-    // local short constant.
     const short ROLLOVER_TEXT_ID = 0x1f6;
     int i;
     int building = CASTLE_BUILDING_NONE;
@@ -428,7 +427,6 @@ int THallWindow::WindowHandler(message& msg)
         case DWELLING_5_UPG_ID:
         case DWELLING_6_UPG_ID:
             if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
-                // Dreamcast castle.cpp:654 names TTextResource::operator[].
                 strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
             } else if (gpTownManager->currTown->HasBuilding(building, false)) {
                 sprintf(gText, cHallInfo[4],
@@ -549,6 +547,8 @@ int THallWindow::WindowHandler(message& msg)
             case DWELLING_4_UPG_ID:
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID:
+                // Dead in retail (never used; SoD 3.1 /Od 0x4b1535, confirmed in Complete):
+                // BuyBuild takes the building ID and ignores this search result.
                 for (i = 0; i < gpTownManager->numObjects; ++i) {
                     if (gpTownManager->objects[i]->objId == building)
                         break;

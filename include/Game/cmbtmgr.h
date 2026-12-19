@@ -32,83 +32,52 @@ class type_AI_combat_parameters;
 struct tagPOINT;
 struct type_artifact;
 
-// One segment of an animated lightning bolt. THE DREAMCAST DUMP HAS NO
-// MEMBER EVIDENCE FOR THIS TYPE AT ALL - members.csv carries zero rows
-// and the NAME comes only from the three spells.cpp prototypes that take
-// an SBolt* - so the layout below is reconstructed from retail bytes and
-// nothing else, and the field names are ordinal wherever the bytes do
-// not name them.
-
-// The 0x78 STRIDE is byte-proven twice over by DoBolt (0x5a5c20): it
-// allocates `new(0xbb8)` = 3000 bytes for the working set and walks it
-// with five separate `add r32, 0x78` steps, i.e. 25 records of 120.
-
-// The named fields are named because AddBolt (0x5a5a90) stores a DC-named
-// PARAMETER straight into them - it takes thirteen arguments and lands
-// twenty-four field writes, which is what fixes the first half of this
-// record. The rest is ResetBoltAngle (0x5a5260) and DrawBolt (0x5a5440).
+// One branch of a lightning bolt. DoBolt keeps up to 25 branches.
+//
+// Dreamcast names SBolt in the spell interfaces. The member names are
+// inferred from AddBolt, ResetBoltAngle and DrawBolt. The allocation and
+// 120-byte stride in DoBolt at 0x5a5c20 fix the size.
 struct SBolt {
 public:
-    // The four endpoints, clamped by AddBolt into the 800x556 screen
-    // (`0..0x31f` on x and `0..0x22b` on y) before they are stored.
+    // AddBolt clamps both endpoints to the 800 by 556 combat area.
     int m_sourceX;  // +0x00
     int m_sourceY;  // +0x04
     int m_destX;  // +0x08
     int m_destY;  // +0x0c
     int m_splitFrequency;  // +0x10
-    // The CURRENT thickness. AddBolt seeds it from iStartThickness and
-    // ResetBoltAngle re-interpolates it toward iEndThickness each step.
+    // Interpolate the thickness over the length of the bolt.
     int m_thickness;  // +0x14
     int m_color;  // +0x18
     int m_field1c;
     int m_segmentLength;  // +0x20
-    // The pen position, carried in float so the walk can advance by a
-    // fractional step; AddBolt seeds both from the (clamped) source.
+    // Fractional drawing position.
     float m_x;  // +0x24
     float m_y;  // +0x28
-    // The same position rounded to whole pixels - the end of the segment
-    // drawn so far, which is what ResetBoltAngle measures the remaining
-    // distance from.
+    // DrawBolt truncates the position to whole pixels.
     int m_pixelX;  // +0x2c
     int m_pixelY;  // +0x30
-    // Set when the run is longer than it is tall. AddBolt decides it from
-    // `abs(dx) > abs(dy)` for an ordinary bolt, and for the two colours
-    // below from whether the source x is strictly inside the screen -
-    // those two are drawn as screen-edge flashes, so the shallow/steep
-    // choice is made by where the bolt STARTS rather than by its run.
+    // Most bolts use the larger component of the displacement. Spectrum
+    // bolts use the horizontal axis when starting on a vertical edge.
     int m_shallow;  // +0x34
     float m_angle;  // +0x38
-    // fAngle plus the progress-weighted distortion ResetBoltAngle adds.
+    // The distorted angle used for forks.
     float m_distortedAngle;  // +0x3c
-    // "This segment has reached its destination". AddBolt clears it and
-    // DrawBolt sets it; DoBolt (0x5a5c20) is what names it - after each
-    // drawn pass it walks all live bolts and stops the whole animation
-    // only when EVERY one of them has this set, and it skips a bolt's
-    // ResetBoltAngle and its split check on the same test.
+    // A completed branch no longer turns or splits.
     int m_atDestination;  // +0x40
-    // DrawBolt raises it once the bolt is within 15 pixels (Manhattan) of
-    // its end; the bolt keeps drawing, but ResetBoltAngle stops re-aiming
-    // it. m_atDestination, raised later, is what ends the segment.
+    // Within 15 pixels the bolt stops turning and continues straight.
     int m_nearDestination;  // +0x44
-    // Retail DrawBolt 0x5a5440 seeds this when Manhattan distance to the
-    // endpoint falls below 15, then only lowers it. Passing the closest
-    // approach by more than one pixel ends the bolt. Role-derived name.
+    // Finish within two pixels or when the Manhattan distance rises by
+    // more than one pixel above the closest approach.
     int m_closestDistance;
-    // The half-width span the thick line is drawn over, recomputed from
-    // iThickness every reset: -(t >> 1) to -(t >> 1) + t - 1.
+    // Inclusive pixel offsets across the width of the line.
     int m_spanFirst;  // +0x4c
     int m_spanLast;  // +0x50
-    // The segment's own start, kept while fX/fY walk away from it, and
-    // RESTAMPED to the current position every time DoBolt forks a new
-    // bolt off this one - that is how a fork throttles the next fork,
-    // since the split test measures the manhattan distance from here.
+    // The most recent fork becomes the origin for the next split test.
     int m_startX;  // +0x54
     int m_startY;  // +0x58
     int m_startThickness;  // +0x5c
     int m_endThickness;  // +0x60
-    // The straight-line distance from source to destination, measured
-    // once by AddBolt; ResetBoltAngle divides the remaining distance by
-    // it to get fProgress.
+    // Straight-line distance between the clamped endpoints.
     int m_totalLength;  // +0x64
     int m_angleDistortMin;  // +0x68
     int m_angleDistortMax;  // +0x6c
@@ -118,17 +87,11 @@ public:
 };
 SIZE(SBolt, 0x78);
 
-// SBolt::iColor's SPECIAL values. DrawBolt (0x5a5440) proves both the
-// domain and its extent: it lowers `iColor - 0x12c` against 6 into a
-// jump table and for anything outside that window writes the value
-// straight into the framebuffer as a raw 16-bit pixel. No roster names
-// the members; each is named for the colour table its DrawBolt arm reads
-// (g_boltSpectrumColors forwards and backwards, g_boltGreenSpanColors,
-// g_boltWhiteSpanColors) and its producers: army::animate_missile's ray
-// shooters pick GREEN for the Arch Mage and WHITE for the beholders and
-// the psychic and magic elementals, and ChainLightning (0x5a6360) pushes
-// 0x131. The gap at 0x12d takes the ordinary raw-pixel branch.
-
+// DrawBolt interprets these values as color sequences. All other
+// values, including 0x12d, are literal 16-bit pixels.
+//
+// Evidence: The switch at 0x5a5440 selects the three color tables. ChainLightning
+// at 0x5a6360 supplies 0x131.
 enum EBoltColor {
     BOLT_COLOR_SPECTRUM = 0x12c,
     BOLT_COLOR_GREEN = 0x12e,
@@ -137,36 +100,23 @@ enum EBoltColor {
     BOLT_COLOR_CHAIN_LIGHTNING = 0x131
 };
 
-// Combat-grid geometry, byte-proven wherever a cmbtmgr or findpath body
-// touches it: the cell array is 187 entries (`cmp esi, 0xbb` guards it
-// in move_toward, SeedCombatPosition and FindCombatPath alike) laid out
-// 17 to a row (`idiv 0x11` in get_distance, IsInMoat, PlaceObstacle and
-// RemoveObstacle), which makes columns 0 and 16 the two off-field
-// margins SeedCombatPosition refuses to seed a wide stack's tail into.
+// Eleven rows of seventeen cells. The first and last columns are
+// outside the playable field.
 enum ECombatGrid {
     COMBAT_GRID_CELLS = 0xbb,
     COMBAT_GRID_ROW_STRIDE = 0x11,
     COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1,
-    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE
+    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE,
+    COMBAT_AREA_HEIGHT = 556                  // pixels above the combat controls
 };
 
-// The combat command domain: what a click on a combat hex means, and
-// with it the frame of the combat pointer set that shows it. Dreamcast
-// CodeView publishes the enum as type_combat_cursor (type 0x40fd; each
-// enumerator is also kept as an S_CONSTANT record, so each was used by
-// name). combatManager::GetCommand (0x476490) answers these,
-// combatManager::DoCommand (0x476bd0) consumes them through a 22-entry
-// jump table over `command - 1`, and combatManager::GetPointer maps its
-// `inCombatCommand` argument to the pointer frame: SELECT_ENEMY_TENT and
-// const_select_tower_info show SELECT_ARMY_INFO's frame, every other
-// value is its own frame. const_attack_northeast opens the six compass
-// sword frames SetCombatDirections stores per attack angle, followed by
-// the two wide-creature frames (up, down). CBT_ARROW_POINTER is the plain
-// arrow, which GetCommand also answers for a hex that is not actionable.
-// Dreamcast's other five compass frames, const_attack_east (8),
-// const_attack_southeast (9), const_attack_southwest (10),
-// const_attack_west (11) and const_attack_northwest (12), are only
-// reached as const_attack_northeast + direction and are not declared yet.
+// GetCommand chooses a cursor. DoCommand interprets the command and
+// GetPointer selects the frame. The enemy tent and tower use the army
+// information frame.
+//
+// Dreamcast type_combat_cursor (0x40fd) gives all 24 names. The first
+// six attack frames run clockwise from northeast and SetCombatDirections
+// selects them by adding the direction to const_attack_northeast.
 enum type_combat_cursor {
     SELECT_NULL = 0,
     SELECT_MOVE = 1,
@@ -177,6 +127,11 @@ enum type_combat_cursor {
     CBT_ARROW_POINTER = 6,
     const_attack_northeast = 7,
     SELECT_ATTACK = 7,
+    const_attack_east = 8,
+    const_attack_southeast = 9,
+    const_attack_southwest = 10,
+    const_attack_west = 11,
+    const_attack_northwest = 12,
     const_attack_up = 13,
     const_attack_down = 14,
     SELECT_SPECIAL_ATTACK_BROKEN = 15,
@@ -189,8 +144,8 @@ enum type_combat_cursor {
     const_select_tower_info = 22
 };
 
-// SetCombatDirections has two approach records per ordinary six-way combat
-// direction. These four endpoints are the source's asymmetric tie-break set.
+// Each direction has two possible approaches. SetCombatDirections
+// handles the first and last angles of each half separately.
 enum ECombatAttackAngle {
     COMBAT_ATTACK_ANGLE_0 = 0,
     COMBAT_ATTACK_ANGLE_5 = 5,
@@ -199,8 +154,7 @@ enum ECombatAttackAngle {
     COMBAT_ATTACK_ANGLE_COUNT = 12
 };
 
-// Original TFortificationLevel (DC type 0x42e1). InitializeArchers confirms
-// the same tiers: Citadel installs the keep; Castle adds the two towers.
+// A Citadel adds the keep and a Castle adds the two towers.
 enum TFortificationLevel {
     eFortificationNone = 0,
     eFortificationFort = 1,
@@ -208,38 +162,18 @@ enum TFortificationLevel {
     eFortificationCastle = 3
 };
 
-// Row 5's moat columns beside the gate (combatManager::DOOR_GRIDINDEX,
-// 0x60, gCastleWallColumns[5]), named from the byte tables they are the
-// fifth entry of: 0x5f gMoatColumns[5] and 0x5e gOuterMoatColumns[5].
-// HexIsBlocked admits the gate and 0x5f, should_lower_door all three,
-// and IsInMoat excludes 0x5f from the moat proper (0x5e from the
-// Fortress row) while the bridge is down. Bootstrap names.
+// The gate occupies hex 96 in row five. The drawbridge spans the
+// adjacent moat hex and the outer moat hex in a Fortress.
 enum ECombatGateHex {
     COMBAT_HEX_OUTER_MOAT = 0x5e,
     COMBAT_HEX_GATE_MOAT = 0x5f
 };
 
-// Head model from the byte-proven leaves. The battlefield holds two
-// sides of 21 army slots (20 used - ResetHitByCreature clears exactly
-// 20 per side - plus one spare making the 0x6ee8 side stride); the
-// army array base 0x54cc and the 0x548 record stride are byte-proven
-// by hexcell::get_army/get_dead_army, which index side*21 + slot.
-// The combat action codes combatManager::giNextAction carries (the
-// network command's m_nextAction): ProcessNextAction's twelve-entry switch
-// dispatches 1..12, and 0 is "no action chosen yet". No Dreamcast roster
-// survives; the spellings are NH3API's ECombatAction, which lines up one
-// to one with the retail rungs:
-//   - army::berserk_attack (0x4222c0) stores 6 on both of its melee paths
-//     and 12 on the path where it gives up, and fills the
-//     (giNextActionExtra, giNextActionGridIndex) pair "(where I go, what I
-//     hit)" - 6 is the move-and-strike action;
-//   - army::GoBerserk (0x4456d0) stores 7 for a ballista, an arrow tower or
-//     a stack with shots left, and 12 when the target list comes back empty;
-//   - ai_tactical's consider_teleport (0x43aa60) accepts a teleport only
-//     while the code is 6;
-//   - command.cpp's handlers store the hero cast 1, the creature cast 10,
-//     move 2, defense 3, retreat 4, surrender 5, wait 8, catapult 9 and the
-//     first-aid cure 11.
+// Pending combat action, also sent in the combat network message.
+//
+// Evidence: ProcessNextAction dispatches 1..12. The labels follow NH3API.
+// berserk_attack chooses 6 for melee, GoBerserk chooses 7 for ranged
+// attacks and both skip the turn with 12 if there is no target.
 enum ECombatAction {
     COMBAT_ACTION_NONE = 0,
     COMBAT_ACTION_CAST_SPELL = 1,
@@ -256,10 +190,8 @@ enum ECombatAction {
     COMBAT_ACTION_SKIP_TURN = 12
 };
 
-// The domain of combatManager::winner (+0x13d48), the post-combat
-// verdict DoCombat returns and switches its finish-heroes teardown on:
-// 0 = the left (attacking) side won, 1 = the right (defending) side won,
-// -1 = nobody did (retreat / surrender / mutual destruction).
+// The attacking side is on the left. CheckWin reports no winner if
+// neither side survives.
 enum ECombatWinner {
     COMBAT_WINNER_NONE = -1,
     COMBAT_WINNER_LEFT = 0,
@@ -268,49 +200,49 @@ enum ECombatWinner {
 
 class combatManager : public baseManager {
 public:
-    static const SLimitData CombatAreaLimits;
-    // Dreamcast field list 0x4429 declares both limits as const SLimitData.
-    // Complete has no identified storage for this second member.
-    // The full-screen limits belong to heroWindowManager.
-    static const SLimitData CombatAreaLimits_Visible;
-    // Dreamcast declares the four row tables and the traits tables below
-    // without a bound (LF_STMEMBER arrays of length 0); cmbtmgr.cpp sizes them.
-    static const unsigned char moatCell[];
-    static const unsigned char moat2Cell[];
-    // Per-castle hex-index table at 0x63bd00: InCastle divides the hex by
-    // 0x11 (the row stride) and compares against the row's wall column.
-    static const unsigned char wallCell[];
+    // Dreamcast combatManager's anonymous enum (0x432a).
+    enum {
+        INVALID_HEX_INDEX = -1,
+        LEFT_AMMOCART_GRIDINDEX = 18,
+        RIGHT_AMMOCART_GRIDINDEX = 32,
+        LEFT_BALLISTA_GRIDINDEX = 51,
+        RIGHT_BALLISTA_GRIDINDEX = 67,
+        DOOR_GRIDINDEX = 0x60,
+        LEFT_FIRSTAID_GRIDINDEX = 153,
+        RIGHT_FIRSTAID_GRIDINDEX = 169,
+        LEFT_CATAPULT_GRIDINDEX = 119,
+        RIGHT_CATAPULT_GRIDINDEX = 135,
 
-    // moatCell and moat2Cell: the moat column of each row, one hex
-    // left of wallCell (0x63bce8), and the Fortress's second ring one hex
-    // further left (0x63bcf4).
-    static const unsigned char leftCell[];
-    // Complete stores the three animation-speed factors at 0x63cf7c.
-    static const float CombatSpeedMod[3];
+        // Wall, tower and hero-panel hit codes.
+        LOWER_WALL_RIGHT_GRIDINDEX = 200,
+        LOWER_TOWER_DRAW_GRIDINDEX = 0xfb,
+        LEFT_GENERAL_GRIDINDEX = 0xfc,
+        RIGHT_GENERAL_GRIDINDEX = 0xfd,
+        MAIN_BUILDING_GRIDINDEX = 0xfe,
+        UPPER_TOWER_GRIDINDEX = 0xff,
+        DRAWBRIDGE_HEX_Y = 5,
 
-    // The console's combat view scrolls (Dreamcast drawing.cpp:598, 666 and
-    // 679); the Windows view is fixed and no Windows image has a body for
-    // these. The callers present their areas through the window manager.
-    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
-    bool ScrollTo(int x, int y, int width, int height, bool draw,
-                  bool doscroll_x, bool doscroll_y);
-    static const SLimitData GridAreaLimits;
-    static const SLimitData DrawbridgeLimits;
-    static const SLimitData LeftHeroLimits;
-    static const SLimitData RightHeroLimits;
-    static const SLimitData MainBuildingLimits;
-    static const SLimitData UpperTowerLimits;
-    // Dreamcast LF_ENUM 0x4312. LowerDoor (0x4671c0) draws each step
-    // from DOOR_UP to DOOR_DOWN. DamageWall stores DOOR_BROKEN.
-    enum TDoorStatus {
-        DOOR_BROKEN = 0,
-        DOOR_DOWN = 1,
-        DOOR_DOWN_1 = 2,
-        DOOR_UP = 3
+        // Draw walls, corpses and obstacles before live stacks.
+        DP_MIN = 0,
+        DP_WALLS = 0,
+        DP_DEAD_ARMIES = 1,
+        DP_OBSTACLES = 2,
+        DP_WALKING_UP = 3,
+        DP_NORMAL = 4,
+        DP_WINCING = 5,
+        DP_ATTACKING = 6,
+        DP_WALKING_DOWN = 7,
+        DP_MAX = 7,
+        DP_ALL = 8,
+
+        NUM_SIDES = 2,
+        MAX_COMBAT_ARMIES = 20,
+        BASE_COMBAT_ANIMATION_PERIOD = 50,
+        COMBAT_HERO_FIDGET_TIME = 4500,
+        MAX_WALL_LEVELS = 5
     };
 
-    // DC CmbtMgr.h's complete nested enum. Command's get_tower_string takes
-    // this type by value; retail indexes the same eighteen wall rows.
+    // Index into akWallTraits, wallImages, wallLevel and wall_frame.
     enum TWallSection {
         eWallSectionDoor = 0,
         eWallSectionDoorRope = 1,
@@ -332,14 +264,10 @@ public:
         eWallSectionUpperTowerCover = 17,
         kNumWallSections = 18
     };
-    // The exact Dreamcast nested record. Retail independently proves the
-    // whole 20-byte layout across PlaceAllObstacles, place_obstacle,
-    // PlaceObstacle, RemoveObstacle and DrawFrame: the catalogue masks are
-    // at +0/+2, placement bounds at +4/+5, signed occupied-hex offsets at
-    // +8, and the sprite name at +0x10.
-    // Dreamcast CodeView 0x1f11 names height, width, numSquares, underlay,
-    // sOffsets and FileName; its leading backgroundMask dword is two
-    // terrain masks here.
+    // Obstacle placement checks the terrain and special terrain masks
+    // separately.
+    //
+    // Evidence: Dreamcast type 0x1f11 begins with backgroundMask.
     struct TObstacleInfo {
         unsigned short m_terrainMask;
         unsigned short m_specialTerrainMask;
@@ -351,11 +279,63 @@ public:
         const char* FileName;
     };
 
+    // Each placed obstacle keeps its sprite and a pointer to its shape.
+    struct TObstacle {
+    public:
+        // RemoveObstacle releases the sprite with Dispose.
+        CSprite* sprite;                    // +0x0
+        const TObstacleInfo* info;          // +0x4
+        unsigned char grid_index;           // +0x8
+        // The owner always sees the obstacle. Revealing it makes it
+        // visible to both sides.
+        signed char owner;                  // +0x9
+        unsigned char is_visible;           // +0xa
+
+        DC_ADDRESS(0x0a1144, 0x16)
+        DC_LOC(327, 2)
+        bool IsVisible(int side) const
+        {
+            return side == owner || is_visible;
+        }
+        int damage;                        // +0xc
+        int duration;                      // +0x10
+        TSpellEffectID dispel_effect;        // +0x14
+    };
+    typedef std::vector<TObstacle> TObstacleVector;
+
+    static const SLimitData CombatAreaLimits;
+    // Evidence: Dreamcast declares a second limit for the visible combat area.
+    // The Windows screen limits belong to heroWindowManager.
+    static const SLimitData CombatAreaLimits_Visible;
+    // One entry per row, specified in combat-cell coordinates.
+    static const unsigned char moatCell[];
+    static const unsigned char moat2Cell[];
+    static const unsigned char wallCell[];
+
+    static const unsigned char leftCell[];
+    static const float CombatSpeedMod[3];
+
+    // Evidence: Dreamcast scrolls the combat view. The Windows view is fixed.
+    bool ScrollTo(int x, int y, bool draw, bool doscroll_x, bool doscroll_y);
+    bool ScrollTo(int x, int y, int width, int height, bool draw,
+                  bool doscroll_x, bool doscroll_y);
+    static const SLimitData GridAreaLimits;
+    static const SLimitData DrawbridgeLimits;
+    static const SLimitData LeftHeroLimits;
+    static const SLimitData RightHeroLimits;
+    static const SLimitData MainBuildingLimits;
+    static const SLimitData UpperTowerLimits;
+    // LowerDoor animates from DOOR_UP to DOOR_DOWN.
+    enum TDoorStatus {
+        DOOR_BROKEN = 0,
+        DOOR_DOWN = 1,
+        DOOR_DOWN_1 = 2,
+        DOOR_UP = 3
+    };
+
 private:
-    // The combat hero animations, indexed [townType][sex]: the Dreamcast
-    // table has 16 rows, retail's (.rdata 0x63bd40) 18. LoadIcons' `shl eax,
-    // 4` proves the 16-byte stride; CastSpell reads the three trailing
-    // dwords as the cast origin and animation length.
+    // Combat hero animation and spell origin for each town and sex.
+    // Windows adds a ninth town to the Dreamcast table.
     struct SCmbtHero {
         const char* SpriteName;
         int castX;
@@ -364,40 +344,30 @@ private:
     };
     static const SCmbtHero sCmbtHero[][2];
     static const TObstacleInfo ObstacleInfo[];
-    // Retail fixes the first elements at 0x63cee8, 0x63cf00 and 0x63cf18 respectively.
     static const TObstacleInfo QuicksandInfo[];
     static const TObstacleInfo LandMineInfo[];
     static const TObstacleInfo WallObstacleInfo[];
-    // One 68-byte elevation-overlay catalogue at retail 0x0063bec0.
-    // Dreamcast PlaceLargeObstacle references sElevationOverlay directly;
-    // retail placement reads masks at +0/+2 and 25 blocked shorts at +0xc.
-    // DrawBackground reads x/y at +4/+8 and FileName at +0x40 from the
-    // same rows. The unused synthetic TLargeObstacleInfo/LargeObstacleInfo
-    // declaration duplicated this type: opaque_04 was x/y; opaque_3e was
-    // two alignment bytes followed by FileName. Keep one owning record.
+    // Each large obstacle has one background image and up to 25
+    // blocked squares. PlaceLargeObstacle and DrawBackground share the row.
     struct SElevationOverlay {
         unsigned short terrainMask;
-        // PC adds a second terrain mask in Dreamcast's alignment slot.
-        // Retail PlaceLargeObstacle reads 0x0063bec2 + row*68.
+        // Windows puts a second mask in the alignment gap in Dreamcast's row.
         unsigned short m_specialTerrainMask;
         int x;
         int y;
-        // Dreamcast type 0x4328 gives 25 entries (50 bytes); retail's
-        // loop also stops at 25. +0x3e..+0x3f align the filename pointer.
         short blockedSquares[25];
         const char* FileName;
     };
     static const SElevationOverlay sElevationOverlay[];
 
 public:
-    // Retail writes only name/hitpoints here; Dreamcast CodeView supplies
-    // the intervening field identities and confirms the 36-byte extent.
+    // The wall table supplies coordinates and images. The loader
+    // fills in the name and hit points.
     struct TWallTraits {
         short x;
         short y;
         short hex;
-        // Dreamcast x/y/hex are shorts at 0/2/4, followed by filenames at +8.
-        const char* filenames[5];
+        const char* filenames[MAX_WALL_LEVELS];
         const char* name;
         short hitpoints;
     };
@@ -406,114 +376,8 @@ private:
     static TWallTraits akWallTraits[][kNumWallSections];
 
 public:
-    enum {
-        // The moat row of a town's eighteen wall records: LoadIcons
-        // (0x463370) suppresses exactly this row's five icons for
-        // Stronghold under the pre-expansion ruleset, and the static
-        // table's row 2 is the SgCsMoat.pcx group. An include-set trigger:
-        // this enumerator changes command.obj's GetCommand when visible there.
-        WALL_TRAITS_ROW_MOAT = 2
-    };
-    // Dreamcast combatManager's unnamed enum (LF_ENUM 0x432a).
-    enum {
-        // The stack slots of one side and the damage images of one wall
-        // section.
-        MAX_COMBAT_ARMIES = 20,
-        MAX_WALL_LEVELS = 5,
-        NUM_SIDES = 2,
-        INVALID_HEX_INDEX = -1,
-        // DrawFrame's passes DP_MIN .. DP_MAX (walls, corpses and
-        // obstacles first) and each army's iDrawPriority by animation,
-        // walking up 3 .. walking down 7. DrawOccupant draws every
-        // occupant for DP_ALL and skips the moat redraw for a stack
-        // walking down.
-        DP_MIN = 0,
-        DP_WALLS = 0,
-        DP_DEAD_ARMIES = 1,
-        DP_OBSTACLES = 2,
-        DP_WALKING_UP = 3,
-        DP_NORMAL = 4,
-        DP_WINCING = 5,
-        DP_ATTACKING = 6,
-        DP_WALKING_DOWN = 7,
-        DP_MAX = 7,
-        DP_ALL = 8,
-        // The war-machine hexes: the catapult stands at 119, attacker
-        // only; ballista, first-aid tent and ammo cart left and right.
-        LEFT_AMMOCART_GRIDINDEX = 18,
-        RIGHT_AMMOCART_GRIDINDEX = 32,
-        LEFT_BALLISTA_GRIDINDEX = 51,
-        RIGHT_BALLISTA_GRIDINDEX = 67,
-        LEFT_CATAPULT_GRIDINDEX = 119,
-        RIGHT_CATAPULT_GRIDINDEX = 135,
-        LEFT_FIRSTAID_GRIDINDEX = 153,
-        RIGHT_FIRSTAID_GRIDINDEX = 169,
-        // The hero-portrait and tower pseudo-hexes GetGridIndex answers
-        // with when the cursor is over a hero panel or a tower rather
-        // than the field. RightClick (0x4769c0) pairs the generals with
-        // a side: 0xfc opens heroes[0]'s panel and 0xfd heroes[1]'s,
-        // which is also the order the four screen hit rectangles at
-        // 0x694ea8..0x694f08 are tested in.
-        LEFT_GENERAL_GRIDINDEX = 0xfc,
-        RIGHT_GENERAL_GRIDINDEX = 0xfd,
-        MAIN_BUILDING_GRIDINDEX = 0xfe,
-        UPPER_TOWER_GRIDINDEX = 0xff,
-        LOWER_TOWER_DRAW_GRIDINDEX = 0xfb,
-        LOWER_WALL_RIGHT_GRIDINDEX = 200,
-        // The gate's row and hex. SetupAndLoadObstacles compares the row
-        // directly: it lays a mine in every moat row of a Tower except
-        // this one, testing the row index before loading gMoatColumns.
-        DRAWBRIDGE_HEX_Y = 5,
-        DOOR_GRIDINDEX = 0x60,
-        // The idle time before a combat hero fidgets (CycleCombatScreen).
-        COMBAT_HERO_FIDGET_TIME = 4500,
-        BASE_COMBAT_ANIMATION_PERIOD = 50
-    };
-    // One placed obstacle. Stride 0x18 is byte-proven by RemoveObstacle
-    // (0x466b30), which divides the manager's obstacle vector extent
-    // (+0x13d5c .. +0x13d60) by 24 with the 0x2aaaaaab/sar 2 magic; the
-    // shape pointer at +0x4 and the anchor hex BYTE at +0x8 are proven
-    // by the same body plus PlaceObstacle. Slot 0 holds a polymorphic
-    // object RemoveObstacle virtual-calls (vtable slot 1) and then
-    // clears - left padded until that class is modelled.
-    struct TObstacle {
-    public:
-        // RemoveObstacle calls vtable slot 1 on it with no arguments
-        // and then clears the slot - CSprite's slot 1 is Dispose().
-        CSprite* sprite;                    // +0x0
-        const TObstacleInfo* info;          // +0x4, DC name
-        unsigned char grid_index;           // +0x8, DC name
-        // DC CodeView names these owner/is_visible. Retail independently
-        // fixes both offsets: searchArray::set_moat (0x4b3290) marks an
-        // obstacle's cell as moat-slowed when either the acting stack's
-        // combatSide equals the signed byte at +9 or the byte at +0xa is
-        // set; DrawFrame expands the same IsVisible predicate.
-        signed char owner;                  // +0x9
-        unsigned char is_visible;           // +0xa
-
-        // Dreamcast CodeView names this one-argument const member and fixes
-        // its bool result; inlined in DrawFrame (bytes +0x9/+0xa).
-        DC_ADDRESS(0x0a1144, 0x16)
-        DC_LOC(327, 2)
-        bool IsVisible(int side) const
-        {
-            return side == owner || is_visible;
-        }
-        // Byte +0xb is implicit padding before the int-wide damage field.
-        // Original DC TObstacle record 0x1f16 names these damage,
-        // duration and dispel_effect; the last is TSpellEffectID.
-        // Retail mark_firewalls reads damage at +12, and spell/command
-        // readers preserve the same three int-wide slots.
-        int damage;                        // +0xc
-        int duration;                      // +0x10
-        TSpellEffectID dispel_effect;        // +0x14
-    };
-    typedef std::vector<TObstacle> TObstacleVector;
-    // Dreamcast CodeView records this exact nested type and the public static
-    // `combatManager::wallTargets` member. Retail independently proves the
-    // 0xc-byte row, all five fields, and the eight-row extent. Keeping the
-    // table on the class also lets get_wall_strength retain its original
-    // source-visible inline boundary instead of flattening it into callers.
+    // Each attackable section supplies an aim point and an optional
+    // blocked row. The main building has no blocked row.
     struct TWallTarget {
         short target_hex;             // +0x0
         short blocked_row;            // +0x2
@@ -529,16 +393,14 @@ public:
         }
     };
     static const TWallTarget wallTargets[kNumWallTargets];
-    // One of the three defending-town archer positions. DamageWall uses
-    // armySlot from each row when the corresponding tower is destroyed.
+    // The keep and each tower have an archer. DamageWall removes the
+    // corresponding stack when the building falls.
     //
-    // InitializeArchers clears three contiguous 0x24-byte rows at +0x13d78
-    // and fills these members in this order.
-    // DC TArcher (0x431d) has raw Sprite/Missile pointers. Complete owns
-    // both through four-byte resource handles, as in army: 0x462920 clears
-    // +4/+8 and 0x462930 releases them in reverse order with EH cleanup.
+    // Evidence: Windows owns the two sprites through handles. Their constructor
+    // at 0x462920 and destructor at 0x462930 replace Dreamcast's raw
+    // pointers in TArcher (0x431d).
     struct TArcher {
-        TCreatureType type;           // +0x0; original TArcher::type
+        TCreatureType type;                // +0x0
         t_resource_ptr<CSprite> Sprite;          // +0x4
         t_resource_ptr<CSprite> Missile;    // +0x8
         int X;                        // +0xc
@@ -546,45 +408,26 @@ public:
         int Facing;                 // +0x14
         int Sequence;                 // +0x18
         int Frame;                 // +0x1c
-        // Army-slot indexes for the main building, lower tower and upper
-        // tower defenders. DamageWall reads one selected slot when the
-        // corresponding target falls and marks that stack dead.
         int m_armySlot;                 // +0x20
     };
-    // Original nested TArcherID (DC 0x431f), in the same order used by
-    // the retail three-row archer array.
     enum TArcherID {
         eArcherMainBuilding = 0,
         eArcherLowerTower = 1,
         eArcherUpperTower = 2,
         kNumArchers = 3
     };
-    // WHO casts a combat spell: the spell entry points take it, and
-    // ShowSpellMessage's body (0x5a8950) is a three-way `dec eax / je`
-    // chain on it, each value picking a different NOUN for the message's
-    // subject:
-    //   1 names the acting stack, out of armies[actingSide][actingSlot];
-    //   2 names an ARTIFACT, out of akArtifactTraits;
-    //   everything else names the casting hero, heroes[currentSide].
-    // 1 is corroborated from outside this body - retail's ResetRound
-    // calls 0x5a8950 with exactly (1, eSpellPoison, this) - and 2 by
-    // combatManager::SetNextArmy (0x465330), whose two auto-cast
-    // artifacts are precisely the two rows the 2-arm special-cases.
-    // Dreamcast's parameters (`bIsMonsterSpell`, `creature_spell`) are bool;
-    // Complete widened them to this enum for the artifact caster. The
-    // enumerator names are ours, in the style of the neighbouring nested
-    // enums; no native spelling survives.
+    // ShowSpellMessage identifies the casting hero, stack or artifact.
     //
-    // Evidence: the type name fits the SoD 3.1 jump table in twelve
-    // combatManager members (CastSpell, InitiateSpell, ShowSpellMessage,
-    // the spell-target and work-chance family, find_resurrection_target).
+    // Dreamcast distinguished creatures from heroes with a Boolean.
+    // The added artifact case needs a third value. TSpellCasterType
+    // fits the SoD jump positions for twelve combatManager functions.
+    // The enumerator names are inferred.
     enum TSpellCasterType {
         eCasterHero = 0,
         eCasterCreature = 1,
         eCasterArtifact = 2
     };
-    // Dreamcast TArcherTraits (0x4321). Complete retains its
-    // flat 0x20-byte row and adds the ninth faction at 0x63cf88.
+    // Windows adds a ninth faction to Dreamcast's TArcherTraits table.
     struct TArcherTraits {
         TCreatureType CreatureType;
         int MainBuildingX;
@@ -595,132 +438,60 @@ public:
         int UpperTowerY;
         const char* MissileName;
     };
-    // baseManager occupies +0x00..+0x37. soundManager::SetMusicVolume
-    // (0x5994b0) independently reads its status member at +0x34 while
-    // combat music is active; the retail ctor's baseManager call and
-    // combatManager vptr store prove the inheritance directly.
-    // Open (0x462a20) constructs this CNetMsgHandlerPause with its native
-    // 0x10-byte size; Close deletes it.
+    // Open pauses the network handler until Close.
     CNetMsgHandlerPause* netMsgHandlerPause;
-    // The pending AI order, written as a (code, hex) pair. move_toward
-    // (0x41f580) sets the code to 2 the moment a path exists, raises it
-    // to 8 when waiting still looks better than the hex it settled on,
-    // and finally forces `consider_waiting ? 8 : 3` whenever the hex it
-    // settled on is the stack's own. The hex slot starts at the stack's
-    // own gridIndex and is overwritten with each accepted step - and
-    // the same body compares it back against gridIndex, so it is a
-    // combat cell index, not a pointer. Both names are role-derived: no
-    // Dreamcast member, string or roster entry reaches either slot.
-    // Project-inferred boundary for the pending-action protocol. Original
-    // field access is unknown; preserve the four existing slots in place.
+    // The pending action and its operands. For a melee attack, the
+    // extra value is the destination hex and the grid index is the
+    // victim's hex. A spell uses the extra value for its ID and both
+    // grid indices for targets.
+    //
+    // Dreamcast combatManager type 0x1ed7 names the same four words.
     int giNextAction;  // +0x3c
-    // The order's FIRST hex slot. berserk_attack (0x4222c0) writes the
-    // acting stack's own gridIndex here when the target is already
-    // adjacent and the next step of the path when it is not, with
-    // giNextActionGridIndex taking the target's hex in both cases - so the
-    // pair is (where I go, what I hit).
     int giNextActionExtra;  // +0x40
     int giNextActionGridIndex;  // +0x44
-    // The order's fourth slot. ai_tactical's cast_spell (0x43c800)
-    // stamps the chosen spell into giNextActionExtra, its target hex into
-    // giNextActionGridIndex and the choice's own +0x18 field here, all
-    // three behind giNextAction = 1.
     int giNextActionGridIndex2;  // +0x48
-    // Two 187-byte per-hex rows, both cleared by Open (0x462a20) with
-    // `mov ecx,0x2e / xor eax,eax / rep stosd / stosw / stosb` - 0x2e
-    // dwords plus a word plus a byte is exactly COMBAT_GRID_CELLS, and
-    // 0x4c + 0xbb == 0x107 and 0x107 + 0xbb == 0x1c2 closes the band
-    // exactly against `cells`. Same shape as the 187-byte row at
-    // +0x14031. No reader is decoded for either, so both stay ordinals.
+    // Grid updates compare old and new shading to repaint changed cells.
     unsigned char iLastDrawGridShade[COMBAT_GRID_CELLS];  // +0x4c
     unsigned char iCurDrawGridShade[COMBAT_GRID_CELLS];  // +0x107
-    // 187 combat cells, stride 0x70 - byte-proven by ValidAttack
-    // (0x523bb0: index*112 + 0x1c4).
-    // Dreamcast name.
-    hexcell cell[COMBAT_GRID_CELLS];  // +0x1c4, ends 0x5394
-    // PlaceAllObstacles shifts one by this dword while m_magicTerrain is -1;
-    // it is the current combat terrain selector for the catalogue mask.
+    hexcell cell[COMBAT_GRID_CELLS];  // +0x1c4
+    // PlaceAllObstacles uses the base terrain unless special terrain applies.
     int combatTerrain;  // +0x5394
-    // GetBackgroundName resets these two dwords after selecting the image.
-    // Their wider animation roles await decoded readers/writers.
     int combatFringe;  // +0x5398
     int iCombatCycleType;  // +0x539c
-    // Selected large-obstacle catalogue id, written by PlaceLargeObstacle.
     int iElevationOverlay;  // +0x53a0
-    // The drawbridge state (TDoorStatus). LowerDoor stores UP, DOWN_1,
-    // DOWN through it one frame at a time; RaiseDoor gates on DOWN;
-    // HexIsBlocked, should_lower_door and IsInMoat all gate on UP.
+    // RaiseDoor and LowerDoor step through the TDoorStatus values.
     int iDoorStatus;  // +0x53a4
-    // "This combat has a moat at all": IsInMoat (0x469dc0) answers 0
-    // outright while this byte is clear, before it looks at any row.
     bool bMoatOn;  // +0x53a8
-    // "This combat has a SECOND moat row": searchArray::set_moat
-    // (0x4b3290) stamps the eleven hexes of the second table, and later
-    // re-opens that table's gate hex, only while this byte is set -
-    // always nested inside the bMoatOn test above.
+    // A wide moat has a second row of cells outside the first.
     bool moatIsWide;  // +0x53a9
-    // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before the saved-
-    // screen pointer at +0x53bc; retail shifts this run by -0x10.
-    // Open constructs all three saved-screen buffers through the native
-    // Bitmap16Bit(w, h) constructor (0x44df70), allocating 0x38 bytes each.
+    // Saved battlefield images before and after the hex grid is drawn.
     Bitmap16Bit* SaveScreenPreGrid;
-    // army::Fly (0x4b4a40) calls Bitmap16Bit::Draw
-    // on this slot once per animation frame, blitting the clean
-    // battlefield back over the previous frame's extent - so it is the
-    // combat back-buffer, not a bare polymorphic object. Close still
-    // deletes it through the same slot-0 virtual destructor either way.
     Bitmap16Bit* SaveScreenPostGrid;
     Bitmap16Bit* combatMouseBackground;
-    // CombatSystemOptions clears this dword after the modal dialog closes.
+    // CombatSystemOptions clears this flag after the modal dialog closes.
     int bBackgroundDrawn;  // +0x53b8
-    // Adventure-map cell under the battlefield. DetermineCombatTerrain
-    // reads its terrain, object and special-terrain state.
+    // Adventure-map cell beneath the battlefield.
     NewmapCell* EventCell;  // +0x53bc
-    // can_cast_spells (0x41f890) refuses a CREATURE cast (hero_spell
-    // clear) while this word reads 2, and refuses every cast at all
-    // while the byte below is set. Both names await a writer.
+    // DetermineCombatTerrain selects the magic terrain and records
+    // whether an anti-magic garrison blocks spells.
     TSpecialTerrainType m_magicTerrain;  // +0x53c0
     bool OnAntiMagicGarrison;  // +0x53c4
     bool IsSurrounded;  // +0x53c5
-    // GetBackgroundName selects CmBkDeck.pcx while this byte is set.
-    // Name remains ordinal until its writer is reconstructed.
+    // Ships use the deck background.
     bool OnBoats;  // +0x53c6
     bool OnBeach;
-    // The defending town. DetermineCombatTerrain calls its
-    // GetNativeTerrain method; RaiseDoor and IsInMoat independently
-    // read the faction byte at town+4.
+    // The defending town determines the fortifications.
     town* combatTown;  // +0x53c8
-    // The two combat heroes, indexed by side: can_cast_spells indexes
-    // heroes[side] for the spellbook test and then walks both slots for
-    // the Orb of Inhibition, and army::get_controller (0x442690) /
-    // army::get_owner (0x4426d0) do the same lookup off
-    // gpCombatManager, with and without the hypnotize flip.
     hero* Heroes[NUM_SIDES];  // +0x53cc
     int iSideSpellPower[NUM_SIDES];  // +0x53d4
-    // The hero reactions, per side. PlayDoh asks the side's hero for its
-    // defeat pose (chs_defeat) and PlayYeah for its victory pose
-    // (chs_victory); drawing's hero cycle plays each once a round while a
-    // local human controls the acting stack. ProcessDeath raises
-    // PlayDoh for the owner of a dying stack (60%), else PlayYeah for the
-    // enemy; PlayDoh also follows friendly fire: a berserk stack hitting
-    // its own side (GoBerserk, berserk_attack) and Chain Lightning
-    // reaching it. InitNonVisualVars (0x463c60) clears the four pairs in
-    // the order (0x53e0, 0x53e1), (0x53e2, 0x53e3), (0x53dc, 0x53dd),
-    // (0x53de, 0x53df) - each pair written HIGH slot first, which is the
-    // `x[0] = x[1] = 0` chained form.
+    // Queue the heroes' defeat and victory reactions. Each can play
+    // once per round for each side.
     unsigned char PlayDoh[NUM_SIDES];  // +0x53dc
     unsigned char PlayYeah[NUM_SIDES];  // +0x53de
     unsigned char DohPlayedThisRound[NUM_SIDES];  // +0x53e0
     unsigned char YeahPlayedThisRound[NUM_SIDES];  // +0x53e2
-    // The two combat heroes' battlefield animation, indexed by side, in the
-    // original Dreamcast spellings (cmbtHero... at +0x53f4 there; retail
-    // shifts the run by -0x10). LoadIcons loads cmbtHero from the hero's
-    // sCmbtHero row and cmbtHeroFlag from CmFlagL/CmFlagR.def and
-    // clears the frame pair; DrawFrame and ComputeMaxExtent pass each
-    // sprite, frame type and frame index to DrawCombatHero, and
-    // CycleCombatScreen advances them. ResetCycleTimers stamps both
-    // cmbtHeroLastFidgetTime entries from one GameTime::Get (the x86 stores
-    // at 0x479f43/0x479f49). cmbtHeroDataSet is unread in retail.
+    // Hero and flag animation. ResetCycleTimers stamps both heroes
+    // with a single clock reading.
     int cmbtHeroFrameType[NUM_SIDES];  // +0x53e4
     int cmbtHeroFrameIndex[NUM_SIDES];  // +0x53ec
     int cmbtHeroDataSet[NUM_SIDES];  // +0x53f4
@@ -730,212 +501,83 @@ public:
     int cmbtHeroFlagFrame[NUM_SIDES];  // +0x5414
     SLimitData sCmbtHeroLimitData[NUM_SIDES];  // +0x541c
     SLimitData sCmbtHeroFlagLimitData[NUM_SIDES];  // +0x543c
-    // Per-side spells observed during combat and eligible for Eagle Eye.
-    // LearnSpellFromEagleEye proves two adjacent 16-byte Dinkumware sets:
-    // `(side + 0x546) << 4` addresses the selected set at +0x5460.
+    // Spells observed by each side for Eagle Eye.
     std::set<SpellID> EagleEyeSpellLearned[NUM_SIDES];  // +0x545c; set roots at +0x5460
-    // Per-stack "this stack has already been affected" marks, indexed
-    // [combatSide][army slot]. THREE independent readings agree on the
-    // shape:
-    //   * ClearEffects (0x5a66b0) wipes it as ten dwords - a `rep stosd`
-    //     with ecx=10 over [this+0x547c] - which bounds the extent.
-    //   * SetMassSpellInfluence (0x5a66d0) writes a 1 per stack that took
-    //     the spell, walking a row pointer that advances 0x14 per SIDE and
-    //     is indexed by the army slot - which gives the [2][20].
-    //   * ai_tactical's get_chain_lightning_value (0x437190) raises
-    //     [this + bitIndex + 20*combatSide + 0x547c] before asking
-    //     GetNextChainLightningTarget for the next hop - same indexing.
-    // Named generally rather than for chain lightning: the mass-spell
-    // writer and the chain-lightning writer both use it.
-    // Every source caller of ShowMassSpell supplies this member, whose
-    // stores are 0 or 1.
-    // Dreamcast name.
+    // Mark affected stacks for mass spells and Chain Lightning.
     bool ArmyEffected[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x547c
-    // Per-side "this side is played by a human" latches, the original
-    // Dreamcast IsHuman/IsLocalHuman. SetupCombat stamps them with
-    // game::IsHuman and game::IsLocalHuman of the side's player, and with 0
-    // for a side without one. On the easiest difficulty the combat AI skips
-    // part of its lookahead, except while it fights for a human side.
+    // SetupCombat records human and local control separately.
     unsigned char IsHuman[NUM_SIDES];  // +0x54a4
     unsigned char IsLocalHuman[NUM_SIDES];  // +0x54a6
-    // The adventure-map player ids behind the two combat sides. LowerDoor's
-    // inlined IsQuickCombat indexes the 360-byte gpGame->players row with
-    // each value and reads that player's +0xe4 quickCombat preference;
-    // UpdateArmyGroup applies its creatureId bit-22 exclusion only while
-    // the selected id is not -1.
+    // A side without an adventure-map player uses -1.
     int iPlayer[NUM_SIDES];  // +0x54a8
-    // Per-side latch for the start-of-combat artifact casts: SetupCombat
-    // raises it for both sides, and SetNextArmy casts the Angelic
-    // Alliance's Prayer and the Armor of the Damned's four curses at the
-    // side's first turn and then clears it.
+    // Resolve Angelic Alliance and Armor of the Damned once per side.
     unsigned char m_artifactCastPending[NUM_SIDES];  // +0x54b0
-    // Passed as the final, byte-wide SetMorale input for every stack
-    // controlled by the indexed side. Its meaning and public name are
-    // not attested by the available symbols. SetupCombat (0x4639f0)
-    // sets it from hasGivenArtifact(0x81), Angelic Alliance; this
-    // role-derived name records the exact artifact test.
+    // SetupCombat checks for Angelic Alliance before calculating morale.
     bool m_hasAngelicAlliance[NUM_SIDES];  // +0x54b2
-    // Per-side "this side's hero has already cast this round" latch:
-    // DoCommand (0x476bd0) refuses to open the spell book, and shows
-    // genrltxt entry 129 instead, while the acting side's word is set
-    // and DebugNoSpellLimit is clear. Name role-derived - no roster
-    // or string reaches the pair.
+    // A hero can cast once per round unless DebugNoSpellLimit is set.
     int bSpellsCast[NUM_SIDES];  // +0x54b4
-    // Live stack count per side; every ai_tactical walk of armies[side]
-    // bounds itself with it (type_AI_spellcaster ctor 0x4369c0,
-    // set_melee_enemies 0x43bf20).
     int numArmies[NUM_SIDES];  // +0x54bc
-    // The two persistent army groups combat was initialized from.
-    // RaiseUndead indexes this pair by side and tries to merge the
-    // post-combat raised stack into the selected group.
+    // The adventure-map armies receive the surviving troops.
     armyGroup* ArmyGroups[NUM_SIDES];  // +0x54c4
-    army Armies[NUM_SIDES][21];  // +0x54cc
-    // C1XX numbers member handles from the declarator count, so slicing a
-    // pad declarator into several, or adding a member declarator, changes
-    // command.obj's GetCommand; retyping a pad in place does not.
-    // The per-side pair InitNonVisualVars' closing walk raises when a
-    // side owns at least one stack with army::OnNativeTerrain set.
-    // Byte-wide and indexed by side.
-    // Dreamcast OnNativeTerrain (+0x12970): retail
-    // InitNonVisualVars scans each side for an army on native terrain;
-    // quicksand and landmine creation use it to set enemy visibility.
+    army Armies[NUM_SIDES][MAX_COMBAT_ARMIES + 1];  // +0x54cc
+    // A native stack lets its side see concealed traps on this terrain.
     unsigned char OnNativeTerrain[NUM_SIDES];  // +0x1329c
-    // Per-side dword SetupCombat initialises to 30000 (0x7530) for both
-    // sides, in the same loop as playerIds and m_artifactCastPending - retail
-    // reaches it as `[&playerIds[side] + 0xddf8]`, which is what proves
-    // the stride and the pair.
+    // ResetRound increments the counter. Enchanters on this side
+    // can cast again after three rounds.
     int m_turnSinceLastEnchanter[NUM_SIDES];  // +0x132a0
-    // Two dwords InitNonVisualVars sets to -1.
-    // A PER-SIDE PAIR, by combatManager:: SummonElemental (0x5a7080), which
-    // stamps the summoned creature's
-    // type through `[this + 4*currentSide + 0x132a8]` - so the two
-    // dwords are one row indexed by SIDE, exactly like the six other
-    // per-side pairs this class already carries, and not two unrelated
-    // ordinals. Dreamcast supplies the matching array name below.
-    // Dreamcast SummonedElemental (+0x12974): retail
-    // SummonElemental (0x5a7080) writes the creature type, and the
-    // spell eligibility check rejects a different elemental type.
+    // The first elemental summoned locks this side to the same type.
     TCreatureType SummonedElemental[NUM_SIDES];  // +0x132a8 .. +0x132af
-    // Two per-side "this side has already lost / fled" latches, byte
-    // proven by CombatIsOver (0x465830) and IsWinner (0x4658b0): both
-    // index them by SIDE as bytes (`byte [this + side + 0x132b2]`,
-    // `byte [this + side + 0x132b0]`) and answer "combat over" / "this
-    // side won" the moment either reads non-zero. Retail tests the
-    // 0x132b2 pair FIRST in both functions. HandleCombatPlayerDrop writes
-    // SideRetreated[1] when the remote combat player disappears. The retreat
-    // and surrender writers distinguish the pair names below.
-    // Dreamcast SideRetreated (+0x1297c): retail
-    // DoCommand sets this pair in the retreat action, also used on peer drop.
+    // A dropped player also counts as having retreated.
     unsigned char SideRetreated[NUM_SIDES];  // +0x132b0
-    // Dreamcast SideSurrendered (+0x1297e): retail
-    // DoCommand sets this pair in the surrender action before transferring gold.
     unsigned char SideSurrendered[NUM_SIDES];  // +0x132b2
-    // Read as a full dword by is_computer_action (0x474bf0) and paired
-    // there with the gbGoSolo byte: when that byte is set and
-    // this slot is non-zero the acting stack is computer-driven no
-    // matter whose side it is on, whatever the per-machine options say.
-    // Dreamcast gbThisNetHasControl (+0x12980): retail
-    // command dispatch derives this dword from local/network control and
-    // gates locally issued actions on it.
+    // The local machine can issue commands for this battle.
     int gbThisNetHasControl;  // +0x132b4
-    // The stack whose turn it is, as a (side, slot) pair into armies:
-    // should_attack_now (0x436c60) forms armies[actingSide][actingSlot]
-    // with the flattened index actingSide*21 + actingSlot and then
-    // excludes that stack from both of its censuses.
+    // Owner and slot of the acting stack.
     int currArmyGroup;  // +0x132b8
     int currArmyIndex;  // +0x132bc
-    // The side CONTROLLING the acting stack: SetNextArmy stores the
-    // stack's get_controlling_side(), which Hypnotize flips, while
-    // currArmyGroup keeps the owner. get_hex_attack_value (0x436180)
-    // rejects a neighbour whose army::group equals it.
+    // Hypnotize changes control without changing the owner.
     int currControl;  // +0x132c0
-    // The automation-preference gate. is_computer_action (0x474bf0)
-    // reads this dword before every one of the four preference fields it
-    // consults in gConfig (combatCatapult for the catapult,
-    // combatBallista for the ballista and the arrow tower,
-    // combatFirstAidTent for the tent, combatAutoCreatures for every
-    // other stack) and only honours the preference while it is non-zero.
+    // Enable the automatic combat and war-machine preferences.
     int autoCombatOn;  // +0x132c4
-    // The stack wearing the selector, the outline army::DrawToBuffer draws
-    // in colour 0x60 and CycleCombatScreen marks. CheckChangeSelector puts it on the
-    // current stack, TurnOffSelector takes it off, and army::simple_move
-    // (0x445950) lifts it while a stack moves and puts it back on the
-    // mover on every exit. Dreamcast holds the same state as selectorOn
-    // and selectorIndex at +0x12994/+0x12998, the eight bytes between
-    // autoCombatOn and highlighterOn; Complete keeps one army* there.
+    // The selected stack wears an outline except while moving.
+    //
+    // Windows uses an army pointer where Dreamcast stored selectorOn
+    // and selectorIndex.
     army* m_selectorArmy;  // +0x132c8
-    // Dreamcast TurnOffHighlighter (dc 0x6ed18) uses highlighterOn /
-    // highlighterIndex at +0x1299c/+0x129a0; retail 0x477e10 uses this
-    // byte/int pair at +0x132cc/+0x132d0. The earlier reference mapping
-    // called them selectorOn/selectorIndex and shifted the following names.
+    // TurnOffHighlighter at 0x477e10 clears this separate highlight.
     bool highlighterOn;  // +0x132cc
     int highlighterIndex;  // +0x132d0
-    // Command-loop consumers prove the hovered cell, chosen attack hex,
-    // last displayed command and current command respectively. Dreamcast
-    // names the same four consecutive ints at +0x129a4..+0x129b0.
     int lastCellIndex;  // +0x132d4
     int lastMoveToIndex;  // +0x132d8
     int lastCommand;  // +0x132dc
     int combatCommand;  // +0x132e0
-    // InitNonVisualVars clears Dreamcast CastleAttackDone at +0x129b4
-    // (dc 0x5e6c2, cmbtmgr.cpp:1358) and retail +0x132e4 (0x463c91)
-    // at the corresponding reset. Both stores and the DC member are bytes.
     unsigned char CastleAttackDone;  // +0x132e4
-    // InitNonVisualVars clears the preceding slot as a byte at +0x132e4.
-    // LoadSpellEffect (0x5a92f0) disposes/refills the sprite and caches
-    // the effect ID; PowEffect (0x468990) queries its frame count and
-    // advances the frame index, proving this three-member sequence.
+    // LoadSpellEffect caches the sprite. PowEffect advances the frame.
     CSprite* gCurLoadedSpellIcon;  // +0x132e8
     int gCurLoadedSpellEffect;  // +0x132ec
     int gCurSpellEffectFrame;  // +0x132f0
-    // HexIsBlocked and door routing use the same tier that selects the
-    // defending town's wall targets.
     TFortificationLevel fortificationLevel;  // +0x132f4
-    // Cleared by InitNonVisualVars at full width.
     int bBattleOver;  // +0x132f8
     TCombatWindow* mainWindow;  // +0x132fc
     int bCombatShowIt;  // +0x13300
-    // Dreamcast combatManager type 0x66c7
-    // names iconWidgetWL/textWidgetWL, each an array of 25 widget pointers.
-    // NH3API confirms PC offsets +0x13304/+0x13368; retail mainWindow /
-    // combatDirections accesses bound the same 200-byte interval.
     iconWidget* iconWidgetWL[25];  // +0x13304
     textWidget* textWidgetWL[25];  // +0x13368
-    // SetCombatDirections fills twelve cursor/hex pairs here (Dreamcast
-    // attack_cursor and attack_hex, +0x12a9c/+0x12acc there).
-    type_combat_cursor attack_cursor[12];  // +0x133cc
-    long attack_hex[12];  // +0x133fc
-    // CheckSetMouseDirection caches the current combat cursor frame here and
-    // only calls mouseManager::SetPointer when the selected direction maps
-    // to a different frame.
+    // SetCombatDirections records a cursor frame and a target hex
+    // for each approach angle.
+    type_combat_cursor attack_cursor[COMBAT_ATTACK_ANGLE_COUNT];  // +0x133cc
+    long attack_hex[COMBAT_ATTACK_ANGLE_COUNT];  // +0x133fc
+    // Update the pointer only when its frame changes.
     type_combat_cursor last_attack_cursor;  // +0x1342c
-    // Dreamcast originals iTtlCombatDirections
-    // and iBackgroundFrame are int; NH3API confirms +0x13430/+0x13434.
-    // Retail lastAttackCursor and bCreatureVanish bound this eight-byte span.
     int iTtlCombatDirections;  // +0x13430
     int iBackgroundFrame;  // +0x13434
-    // Per-army "this dead stack leaves no body" latch, twenty bytes per
-    // side. army's death path raises it, with bSomeCreaturesVanish, only
-    // when LeavesNoBody(); otherwise the stack becomes a corpse in its hex.
-    // Both of MakeCreaturesVanish's walks test it - the first to raise the
-    // matching +0x14000 effect byte (or an arrow-tower latch), the second
-    // to clear the stack's hexcell occupancy. Twenty per side against
-    // armies[2][21] is retail's own asymmetry, not a mis-slice: the walk
-    // steps the byte arrays by 20 and the army index by 21 in the same
-    // loop, and ResetLimitCreature memsets exactly 2x20 at +0x14000.
-    // PowEffect, ResetRound, Armageddon and ShowMassSpell clear both before
-    // their death sweep and run MakeCreaturesVanish when bSomeCreaturesVanish
-    // is set.
+    // A dead stack that leaves no corpse disappears in two passes.
+    // MakeCreaturesVanish first marks the effect and then clears the hex.
+    // Each side has twenty flag slots despite the spare entry in Armies.
     unsigned char bCreatureVanish[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x13438
     bool bSomeCreaturesVanish;  // +0x13460
-    // The battlefield background image name. SetupCombat caches
-    // GetBackgroundName()'s answer here as its very last act; the pointer
-    // is into the .rdata name tables that method selects from, so it is
-    // never owned or freed.
+    // Borrowed from the background-name tables.
     const char* cBkgName;  // +0x13464
-    // Adjacency table [cell][direction] of int16 cell indexes (-1 =
-    // off-grid); path.cpp's whole direction system reads it. Slots
-    // 6/7 are resolved to real directions by facing first.
+    // Six neighbors per cell. A missing neighbor has index -1.
     struct adjacency_array {
         short adjacent[COMBAT_DIRECTION_COUNT];
     };
@@ -943,107 +585,61 @@ public:
     bool SaveBiggestExtent;        // +0x13d2c
     int LimitToExtent;  // +0x13d30
     int ComputeExtentOnly;  // +0x13d34
-    // Public in DC combatManager records.
-    // The inclusive drawing extent is also replaced with the fixed bounds
-    // at 0x694f30 before a drawbridge animation.
     SLimitData Extent;  // +0x13d38
-    // Set to 3 by InitNonVisualVars, out of the same register as
-    // field_5418.
+    // InitNonVisualVars sets 3 before CheckWin resolves the outcome.
     int winner;  // +0x13d48
-    // Pending post-combat raised stack. RaiseUndead first attempts
-    // this pair unchanged, then promotes the creature and converts the
-    // count at a two-for-three ratio if the destination group is full.
+    // If the raised troops cannot join, retry with their upgraded type
+    // at two thirds of the count, rounded up.
     int SkeletonsCreated;  // +0x13d4c
     TCreatureType skeleton_type;  // +0x13d50
-    // CmNumWin.pcx, the box army::DrawToBuffer draws a stack's troop
-    // count in. Original Dreamcast NumberWindow.
+    // CmNumWin.pcx frames the troop count.
     Bitmap816* NumberWindow;  // +0x13d54
-    // The placed-obstacle array, as the raw first/last pair retail
-    // tests: RemoveObstacle (0x466b30) null-checks the FIRST pointer,
-    // then divides last-first by sizeof(TObstacle) for the bound. The
-    // DC roster's std::vector<combatManager::TObstacle> COMDATs say
-    // this really is a vector; only its first two members are proven.
-    // Complete uses Dinkumware: allocator at +0,
-    // pointers at +4/+8/+0xc; TObstacle remains a 0x18-byte value.
+    // Each hex covered by an obstacle stores its index in this list.
     TObstacleVector Obstacles;  // +0x13d58
-    // Placement-phase latch: FindPath/ValidPath forward it into
-    // FindCombatPath's in_placement_phase and lift the speed limit
-    // to 99 while it is set. Main sets it, and the value is forwarded
-    // directly to the bool SeedCombatPosition/FindCombatPath flags.
+    // During placement the movement search uses a speed limit of 99.
     bool InPlacementPhase;  // +0x13d68
-    // Cleared by Open just before the acting pair is stamped.
     long turn_number;  // +0x13d6c
-    // The attacker's Tactics level minus the defender's (Open). Its sign
-    // picks the side that places its stacks (Open, NextArmy); command.obj's
-    // is_outside_placement_boundry reads it at +0x13d70 and forms the
-    // two side limits as 2*n+1 and 2*n+15 respectively.
+    // Attacker's Tactics level minus defender's. The sign determines
+    // which side places its stacks.
     int BattleTacticsAdvantage;  // +0x13d70
-    // Second half of DoCommand's spell-book gate: the dialog only fires
-    // while bSpellsCast[currentSide] is set AND this byte is clear, so it
-    // reads as a "casting restriction lifted" latch.
     bool DebugNoSpellLimit;  // +0x13d74
-    // Its two neighbours, cleared with it in one run by
-    // InitNonVisualVars.
     bool DebugShowHiddenObjects;  // +0x13d75
     bool DebugShowBlockedHexes;  // +0x13d76
 
 private:
     TArcher Archers[kNumArchers];  // +0x13d78; armySlot at +0x20
-    // The three debug bytes end at +0x13d77; the retail archer records start
-    // at +0x13d78.
 
     static const TArcherTraits ArcherTraits[];
 
-    // The round's wait phase. NextArmy raises it once every stack that
-    // did not wait has acted, clearing each creatureWaiting flag; Open
-    // and ResetRound lower it. While it is set moves_first orders by
-    // ascending speed (find_move_order's AI prediction negates the speed
-    // for the same reason), new_turn and bad morale are skipped, and
-    // SetNextArmy skips the Wraith drain. Byte width is proven by the
-    // `mov al, [ecx + 0x13de4] / test al, al` pair.
+    // Waiting stacks act in the second phase, slowest first. They have
+    // already started their turn and checked morale.
     bool in_second_phase;  // +0x13de4
 
-    // The DEFENDING hero's combat snapshot, taken by InitNonVisualVars
-    // before the town's own bonuses are applied: stats[0] and stats[1]
-    // clamped to [0, 99], stats[2] clamped to [1, 99] - spell power is
-    // never zero - and the mana word widened. All four are zeroed when
-    // there is no defending hero.
+    // Defending hero's skills and mana before applying town bonuses.
     int OriginalAttackSkill;  // +0x13de8
     int OriginalDefenseSkill;  // +0x13dec
     int OriginalPowerSkill;  // +0x13df0
     int original_mana;  // +0x13df4
-    // Original private wallImages / wallLevel / wall_frame arrays (DC
-    // combatManager type 0x1ed7). Complete preserves their 18-row extents
-    // at +0x13df8 / +0x13f60 / +0x13fa8. SetupAndLoadObstacles fills the
-    // whole level array; the last three rows are the arrow towers/keep.
-    // DrawWall indexes the image table by wall_frame; DamageWall switches
-    // that frame between the standing and destroyed art.
+    // DamageWall changes the selected image as each section takes damage.
     Bitmap816* wallImages[kNumWallSections][MAX_WALL_LEVELS];  // +0x13df8
     int wallLevel[kNumWallSections];            // +0x13f60
     int wall_frame[kNumWallSections];            // +0x13fa8
 
-    // The battle's packed adventure-map coordinate. GetBackgroundName
-    // passes it by value to advManager::MoreTreesNear.
+    // GetBackgroundName checks nearby trees at this map coordinate.
     type_point map_point;  // +0x13ff0
 
-    // ccellgrd.pcx and ccellshd.pcx, the hex grid outline and the cell
-    // shade LoadIcons loads with NumberWindow. Original Dreamcast
-    // CombatCellGrid/CombatCellShaded.
+    // The hex outline and fill images, ccellgrd.pcx and ccellshd.pcx.
     Bitmap816* CombatCellGrid;  // +0x13ff4
     Bitmap816* CombatCellShaded;  // +0x13ff8
     int ObstacleAnimationFrame;  // +0x13ffc
-    // Original private bCreatureEffect/bHeroEffect/bFlagEffect/bArcherEffect.
-    // Marked drawables contribute to the next limited repaint extent;
-    // ResetLimitCreature clears these flags before that set is rebuilt.
+    // Marked objects contribute to the next partial repaint.
     unsigned char bCreatureEffect[NUM_SIDES][MAX_COMBAT_ARMIES];  // +0x14000
     unsigned char bHeroEffect[NUM_SIDES];  // +0x14028
     unsigned char bFlagEffect[NUM_SIDES];  // +0x1402a
-    unsigned char bArcherEffect[3];  // +0x1402c
+    unsigned char bArcherEffect[kNumArchers];  // +0x1402c
 
-    // Original Dreamcast auto_retreat_on (+0x136f7). Retail SetupCombat
-    // enables this byte at +0x1402f; command processing asks whether to
-    // retreat and records the answer here. Earlier any_action_taken
-    // correspondence was shifted by one byte.
+    // SetupCombat enables automatic retreat. Command processing can
+    // disable it during the battle.
     bool auto_retreat_on;  // +0x1402f
     bool any_action_taken;  // +0x14030
 
@@ -1059,15 +655,12 @@ public:
     int ValidAttackHex(int hex);
     void HighlightHex(int hex);
     void HighlightHex(int x, int y);
-    // DC LF_MFUNCTION records have no this type: these are static helpers.
     static TWallTargetId GetTargetWallIndex(int grid_index);
     void DamageWall(TWallTargetId target_wall, int damage);
     int GetGridIndex(int x, int y) const;
     static bool InCastle(int index);
     static bool LeftOfMoat(int index);
-    // The SGTWDEF explosion frame army::attack_wall (0x445fd0) lets
-    // play before it lands the DamageWall - the wall visibly breaks
-    // mid-animation, not on the last frame.
+    // A wall hit takes effect partway through the explosion.
     enum { WALL_EXPLOSION_HIT_FRAME = 0x5 };
     bool enemy_is_adjacent(const army* current_army, int grid_index,
                          const army* excluded) const;
@@ -1075,16 +668,13 @@ public:
     void ViewArmy(army* thisArmy, int isQuickView);
     void RemoveArmyFromGrid(const army& a);
     void PlaceArmyInGrid(const army& a, int hex);
-    // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
-    // routine with the caster selector passed by command.cpp.
+    // Windows adds the caster kind to Dreamcast's InitiateSpell.
     void InitiateSpell(SpellID spellToCast, TSpellCasterType creatureSpell);
     bool place_obstacle(int obstacle_id);
 
 protected:
-    // Clears the per-move obstacle-visited mask and seeds the moving
-    // stack's footprint. army::simple_move calls it, so the protected
-    // member needs the army friendship below (the access is the jump
-    // table's; see the definition).
+    // army::simple_move seeds the set of visited obstacles with the
+    // stack's current footprint. The SoD jump supports protected access.
     void init_move(army* stack);  // 0x46a520
     friend class army;
 
@@ -1113,15 +703,11 @@ private:
     void FreeArmies();
 
 public:
-    // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
-    // projectile and line-of-sight declarations together. Preserve the
-    // current Complete signatures and the canonical effect-marking body.
     void SpellEffect(int effect, int hex, int iDelay,
                      bool leave_last_frame);          // 0x496a10
     void SpellEffect(int effect, army* target_army, int iDelay,
                      bool bDoWince);
-    // Dreamcast declares MassSpellEffect here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     void MassSpellEffect(int, army*, int, bool);
     void MarkCreatureEffect(int group, int index);
     void RaiseDoor();
@@ -1132,7 +718,6 @@ public:
     void ShootAnimatedMissile(int startX, int startY, int destX, int destY,
                               int nsprites, const float* angles,
                               const char* const* file_names);
-    // The three missile animators.
     void ShootBallisticMissile(int startX, int startY, int destX, int destY,
                                const CSprite* missile);
     bool ShotIsNotOptimal(const army* attacker,
@@ -1145,8 +730,7 @@ public:
                                           int* start_y, int* army_dir,
                                           int* missile_frame);
     bool HexIsBlocked(int index) const;
-    // Dreamcast declares is_affected here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     bool is_affected(const army*) const;
     bool IsInMoat(int hex, int* index);
 
@@ -1156,9 +740,7 @@ private:
     bool DoorCanBeLowered() const;
 
 private:
-    // Complete-only moat damage worker; its sole caller passes the entered
-    // hex, the moving stack and its isWalking: a walking stack's walk
-    // sample stops for the hit, as in check_fire_wall and check_landmine.
+    // Walking stacks stop the footstep sound when the moat hits them.
     bool check_moat_damage(long hex, army* stack, bool isWalking);
 
 public:
@@ -1190,25 +772,18 @@ public:
     void DrawBackground();
     void UpdateCombatArea();  // 0x493780
     bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
-    // Both automation tests are public const members: SoD 3.1's jumps for
-    // 0x4cdab0 and 0x4cdb50 fit only QBE (buckets 5944, 3961), and the
-    // no-argument test calls the const get_current_army (0x4cdb00).
+    // SoD 0x4cdab0 and 0x4cdb50 support public const overloads.
     bool is_computer_action() const;
 
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          bool forceUpdate);
     void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
-    // The console's area presenters and scroller (Dreamcast drawing.cpp:513,
-    // 520 and 598). No Windows image has a body for these: the SoD 3.1
-    // debug build's missile animators, army::Fly and the creature window
-    // call heroWindowManager::UpdateScreen themselves.
+    // Evidence: Dreamcast scrolls the visible area. The Windows callers use the
+    // window manager's UpdateScreen.
     void UpdateCombatArea(const SLimitData& area);
     void UpdateCombatArea(int x, int y, int width, int height);
     bool ScrollTo(SLimitData extent, bool draw,
                   bool doscroll_x, bool doscroll_y);
-    // Dreamcast's LF_FIELDLIST fixes this complete renderer band (entries
-    // 197..212). Keep even the helpers which Complete inlines away: their
-    // declaration order and source boundaries are compiler-state evidence.
     void DrawFrame(bool update,
                    bool bLimitCreatureEffect,
                    bool bLimitDraw, int iDelay,
@@ -1219,8 +794,6 @@ public:
                    bool isFlipped, bool colorRow);
 
     static bool ValidHex(int iHex);
-    // command.cpp:224 (0x474040) paces the frame loop and hands each frame
-    // to drawing.cpp's CycleCombatScreen (0x4960d0).
     void do_animations();
     void CycleCombatScreen();
     int DrawCreature(const CSprite* sprite, int sequence, int frame,
@@ -1261,8 +834,6 @@ public:
         SPELL_WALL_FIRST_ROW = 1,
         SPELL_WALL_SECOND_ROW = 2
     };
-    // Dreamcast's spells.cpp helper is expanded into the parity checks
-    // in CastSpell, ValidSpellTarget and mark_wall_area_effect.
     int GetSpellWallHex(int base_index, int row_offset, int side);
     void CheckChangeSelector();  // 0x477ac0
     void CheckChangeHighlighter(int current_index);  // 0x478040
@@ -1270,23 +841,14 @@ public:
     void TurnOffHighlighter(bool draw_it);  // 0x477e10
     void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
                        bool draw_it_now);  // 0x479fc0
-    // Complete adds the arrow-tower early return in army::range_attack
-    // (0x440160), which calls KeepAttack (0x465ad0) directly. Dreamcast lacks
-    // that arm and records KeepAttack private; SoD makes it public.
-    // Dreamcast KeepAttack takes TArcherID. Complete instead receives the
-    // victim's army slot: retail scales its argument by sizeof(army), while
-    // the current army's grid index selects the actual archer.
+    // The current tower fires at this slot in the attacking army.
     //
-    // Evidence: the SoD jump fits the public spelling.
+    // Dreamcast's private KeepAttack takes TArcherID. The public SoD
+    // jump and the argument's use as an army index in Windows 0x465ad0
+    // distinguish the later interface.
     void KeepAttack(int iTowerPos);  // 0x465ad0
     void chooseArrowTowerAction();  // 0x465f20
-    // The arrow tower's target selector, at the HEAD of ai.obj rather
-    // than in cmbtmgr.obj: 0x41e190 is the first ai.cpp body after that
-    // compiland's ten terrain.h bitset initializers, and the DC roster,
-    // the NH3API IDB (0x41e310 in the HD pressing, a constant +0x180
-    // ahead of retail through this region) and the body's own
-    // find_AI_targets / get_loss_combat_value calls all name it
-    // ChooseBallistaTarget with these three parameters.
+    // Both the arrow towers and the ballista use this target selector.
     int ChooseBallistaTarget(int target_group, int attack_skill,
                              int average_damage);
     void kill_side(int side);  // 0x4693a0
@@ -1342,7 +904,6 @@ private:
     long get_area_effect(long side, const army* our_army,
                          long marked_enemies,
                          const type_AI_combat_parameters& estimate) const;  // 0x41f920
-    // Recorded const-reference interface; get_simple_attack_effect is const.
     void mark_enemy_attacks(const army* our_army, long* enemy_attacks,
                             long& dangerous_enemies,
                             const type_AI_combat_parameters& estimate) const;  // 0x420260
@@ -1353,11 +914,8 @@ private:
                                 long* enemy_attacks, long limit_value,
                                 searchArray* search_array,
                                 const type_AI_combat_parameters& estimate) const;  // 0x41fd60
-    // 0x420f00, the RETAIL-ONLY third spell chooser: same shape as the
-    // two above and the third arm of choose_spell_action's switch, the
-    // one creatureType 0x86 (Faerie Dragon) takes. The address is fixed
-    // independently by that switch; the HD/cross-build symbol can then
-    // supply the otherwise unattested private bool/reference declarator.
+    // The Faerie Dragon chooses a spell in addition to the earlier
+    // creature casting paths. The HD symbol supplies the interface.
     bool choose_dragon_spell(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate);  // 0x420f00
@@ -1367,16 +925,7 @@ public:
     long choose_melee_action(const army* current_army, bool teleport,
                              bool simulated, long side);  // 0x421f80
     bool failed_siege();  // 0x41e440
-    // 0x422b20 (632 B). The DC roster puts combatManager::find_AI_targets in
-    // ai.obj (ai.cpp:2608, dc 0x27888) with exactly these five parameters,
-    // and the DC xref graph lists it as a callee of choose_shooter_action,
-    // which is where 0x422b20 is called from on the retail side too - along
-    // with choose_cyclops_action, choose_melee_action and two ai_tactical
-    // bodies, every one of which the DC graph also records as a
-    // find_AI_targets caller.
-    // CodeView ai.cpp:2608 (dc 0x27888) declares a const parameters
-    // receiver. Its calculations are const too; the old non-const claim
-    // came from our reconstructed declaration, not the retail bytes.
+    // Dreamcast 0x27888 takes the combat estimate by const reference.
     void find_AI_targets(long our_group, const army* current_army,
                          bool melee_only,
                          const type_AI_combat_parameters& data,
@@ -1385,23 +934,15 @@ public:
     void simulate_combat(long our_group, bool checking_surrender);  // 0x422a40
     bool valid_wall_target(TWallTargetId wall);  // 0x476440
     void DoCompAI(int whichGroup);  // 0x4221f0
-    // command.cpp calls this ai.obj leaf from CheckGetAIMove.
     bool DoSpellAI();  // 0x422da0
-    // command.cpp:3038. The retail call at 0x477f3d occupies the exact
-    // AICheckRetreat statement slot in Dreamcast CheckGetAIMove, and the
-    // helper's other retail caller sits in ai.obj.
     bool AICheckRetreat();  // 0x41e570
     void ClearEffects();  // 0x5a66b0
     void CheckGetAIMove();
     bool AbleToSummonElemental(SpellID spell, long side);
     int GetNextChainLightningTarget(const army* lastTargetArmy,
                                     int bUseSRandom);  // 0x5a61f0
-    // Dreamcast declares EffectSpellCreateCreature here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     int EffectSpellCreateCreature(int, int);
-    // command.obj's leaf (0x4763f0, claimed in src/Game/command.cpp); ai.cpp
-    // and findpath.cpp are both located callers and both reach it
-    // through gpCombatManager with (army::group, hex).
     bool is_outside_placement_boundry(int group, int index);
 
 private:
@@ -1434,26 +975,17 @@ private:
 
 public:
     bool is_computer_action(const army* currentArmy) const;
-    // DC publishes void(int,int,int); Complete's x86 body changes the result
-    // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
-    // fixes the three arguments as mouse x, mouse y and combat hex.
+    // Return true if the pointer changed.
+    //
+    // Evidence: The Dreamcast method returns void.
     bool CheckSetMouseDirection(int x, int y, int hex);
-    // 0x476490 / 0x476bd0, the command.obj pair: GetCommand answers
-    // "what would clicking this hex do", DoCommand performs it.
+    // A hover identifies the command that a click would execute.
     int GetCommand(int newIndex);
     void DoCommand(int command);
     int RightClick(int newIndex);  // 0x4769c0
-    // 0x59e900, spells.obj, located from DoCommand's spell-book case, which
-    // calls it with `this` only, compares the
-    // result against -1 and forwards it straight into InitiateSpell.
-    // The DC spells.obj roster puts combatManager::ViewSpells
-    // (spells.cpp:97, 680 SH4 B, ONE parameter) immediately before
-    // InitiateSpell (spells.cpp:176), and retail's 847-byte row at
-    // 0x59e900 ends exactly where the already-claimed InitiateSpell
-    // begins at 0x59ec50 - the same order with no gap.
+    // The spell book returns eSpellNone on cancellation.
     SpellID ViewSpells() const;
-    // 0x47a100. Claims the first free (or expendable) slot on a side,
-    // initialises the stack there and optionally fizzles it in.
+    // Claim a free or expendable slot on one side.
     army* AddArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
                   int iSetAttributes, int bFizzleItIn);
     void ViewCastleBallista(int bIsQuickInfo);
@@ -1465,24 +997,14 @@ public:
                              int casting_side,
                              bool first_target,
                              TSpellCasterType creature_spell);  // 0x5a40d0
-    // 0x5a39c0 and its 0x5a40d0 driver. HasValidSpellTarget sweeps the
-    // 187-cell grid and answers whether ANY cell passes ValidSpellTarget;
-    // the two share every parameter but the cell index, which is what
-    // fixes the parameter ORDER of the callee from the caller's push
-    // sequence. Both parameter lists are the DC roster's
-    // (spells.cpp:2645 / 3078); DC spells mastery as TSkillMastery.
-    // Hero getSpellLevel already returns this enum; callers forward it
-    // directly, including eMasteryExpert for the artifact casts.
+    // HasValidSpellTarget tries ValidSpellTarget on each hex.
     bool ValidSpellTarget(SpellID spellId, TSkillMastery mastery,
                           int targetIndex, int casting_side,
                           bool first_target,
                           TSpellCasterType creature_spell);  // 0x5a39c0
-    // Retained resurrection body 0x5a7560, also called by Archangels.
     void Resurrect(army* target_army, long hit_points_resurrected,
                    bool temporary);
-    // Dreamcast spells.cpp:4984. Complete has no separate retail body:
-    // VC6 expands this source helper into CastSpell's shared
-    // Resurrection/Animate Dead arm.
+    // The spell overload serves both Resurrection and Animate Dead.
     void Resurrect(SpellID spell, int target_hex, int power,
                    TSkillMastery mastery, const hero* casting_hero);
     int ComputeSpellDamage(SpellID id, int power, int spell_level,
@@ -1496,62 +1018,33 @@ public:
                           bool print_result) const;
     int ModifySpellDamageForSpells(int damage, int iSpellType,
                                    const army* targetArmy) const;  // 0x5a7bb0
-    // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
-    // there already; declared here because AddArmy calls it.
     void ComputeMaxExtent();
 
 private:
     long get_surrender_cost();  // 0x477a00
 
 public:
-    // 0x5a66d0, the mass-spell applier ClearEffects (0x5a66b0) clears
-    // `effected` for. It rolls SpellCastWorkChance separately per stack
-    // on both sides and records which ones took the spell.
+    // Each stack rolls separately. ArmyEffected records the successes.
     void SetMassSpellInfluence(const hero* casting_hero, SpellID spell,
                                TSkillMastery level, int power,
                                int casting_side,
                                TSpellCasterType creature_spell);  // 0x5a66d0
-    // 0x5a4970, the spells.obj body every AREA damage spell runs
-    // through: play the spell's own sprite effect over the centre hex,
-    // collect the stacks the area covers, roll each one separately and
-    // damage the ones that take it. The DC prototype (spells.cpp:3324)
-    // supplies the four parameter names.
     void AreaEffect(int targetCell, SpellID iSpellType, TSkillMastery mastery,
                     int power);  // 0x5a4970
-    // 0x5a4bc0, the field-wide burn. The DC prototype (spells.cpp:3389)
-    // supplies both parameter names; `level` is what indexes the spell's
-    // mastery_bonus row, i.e. it is the mastery the cast landed at.
     void Armageddon(int level, int power);  // 0x5a4bc0
-    // 0x5a6360, the bouncing bolt. The DC prototype (spells.cpp:4255)
-    // supplies all three parameter names; `level` indexes both the
-    // spell's mastery_bonus row and the per-mastery bounce table.
     void ChainLightning(int index, int level, int power);  // 0x5a6360
-    // Dreamcast declares these HoMM II spell helpers here and never calls
-    // them; no native image has a body.
+    // Dreamcast declarations with no retained callers.
     void EffectSpellCure(int*, int, int, int);
     void EffectSpellResurrect(int*, int, int);
     void TurnToStone(army*, int, int);
     void BloodLustEffect(army*, int);
     void Earthquake(int level);
-    // Dreamcast declares these three here and never calls them; no native
-    // image has a body.
+    // Dreamcast declarations with no retained callers.
     void VaporizeCreature(int, int);
     void RippleCreature(int, int, int);
     void CastMassSpell(int, int);
     void MirrorImage(int targetIndex, int level);  // 0x5a6c70
-    // The last three spells.obj bodies this header had no declarator for.
-    // Every parameter name is the DC prototype's (spells.cpp:4424 / 4705
-    // / 5164); the three types the DC roster leaves open are read off the
-    // retail bodies:
-    //   * ShowMassSpell's first slot is the `effected` row itself - a
-    //     [2][20] byte array indexed `[side][slot]` with a 0x14 stride,
-    //     which is why it is spelled as a pointer to the row rather than
-    //     the DC's bare `[]*`.
-    //   * SummonElemental's iMonType goes straight into a 116-byte
-    //     akCreatureTypeTraits copy and into AddArmy, so it is the
-    //     creature domain.
-    //   * Earthquake's `level` indexes akSpellTraits' mastery_bonus row
-    //     for the number of wall sections to bring down.
+    // The effect mask uses the same side and slot order as ArmyEffected.
     void ShowMassSpell(bool (&bEffected)[NUM_SIDES][MAX_COMBAT_ARMIES], int spellEffect,
                        bool bShowWince);  // 0x5a67c0
     void SummonElemental(SpellID spell, TCreatureType iMonType,
@@ -1563,9 +1056,7 @@ public:
                  int iEndThickness, int iColor, int iAngleDistortMin,
                  int iAngleDistortMax, int iSegmentLength,
                  int bDistortAlways);
-    // 0x59fde0 (68 B), the Enchanter's shot resolution army::
-    // animate_missile hands its volley to instead of a missile flight
-    // (three stack arguments: the launch point and the target stack).
+    // The Enchanter fires a magical bolt.
     void shoot_magic_arrow(int x, int y, const army* target);
 
     void mark_area_effect(long target_hex, long radius,
@@ -1592,22 +1083,16 @@ public:
     void mark_berserk_area_effect(long target_hex, TSkillMastery mastery,
                                   std::vector<long>& result);  // 0x5a4430
     static long get_distance(tagPOINT start, tagPOINT stop);
-    // The integer-hex overload belongs to cmbtmgr.cpp (retail 0x469670).
     static long get_distance(long start, long stop);
-    // CodeView declares the axial helpers static and defines them in
-    // spells.cpp:3103/3121/3138 using the Win32 POINT record.
+    // The axial coordinate conversions use Win32 points.
     static tagPOINT hex_to_point(long hex);
     static long point_to_hex(tagPOINT point);
-    // DC spells.cpp:3214; expanded into HandleCastWallSpell, no retail
-    // body of its own.
     void mark_wall_area_effect(long target_hex, TSkillMastery mastery,
                                std::vector<long>& result);
     bool ValidSpellTargetArmy(SpellID spellId, int casting_side,
                               const army* targetArmy,
                               bool first_target,
                               TSpellCasterType creature_spell) const;  // 0x5a3c80
-    // DC CastSpell declares monster_skill as TSkillMastery. Creature and
-    // artifact callers supply the same mastery domain as hero spell levels.
     void CastSpell(SpellID spellId, int targetIndex,
                    TSpellCasterType bIsMonsterSpell, int secondaryIndex,
                    TSkillMastery monster_skill, long monster_power);
@@ -1625,12 +1110,8 @@ public:
     army* find_animate_dead_target(int iArmyGroup, int targetIndex);
 
 private:
-    // 0x5a3950, the selector in front of the two rows above: it bounds the
-    // hex against the 187-cell grid, routes Resurrection and the gated
-    // Sacrifice arm to find_resurrection_target and Animate Dead to
-    // find_animate_dead_target, and otherwise answers cells[hex].get_army().
-    // Declared beside the leaves it calls rather than at the end of the
-    // class because this run of spells.obj leaves is already unconditional.
+    // Resurrection, Animate Dead and the first Sacrifice target can
+    // select a fallen stack.
     army* find_spell_target(SpellID spell, long side, long hex,
                           bool first_target,
                           TSpellCasterType creature_spell);  // 0x5a3950
@@ -1643,8 +1124,6 @@ public:
     const army* get_current_army() const;
 
     long get_wall_strength(TWallTargetId target) const;
-    // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
-    // The enum uses the same int-wide retail argument slot.
     void PowEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
     void ShowSpellMessage(TSpellCasterType bIsMonsterSpell, int spellId,
                           army* targetArmy);  // 0x5a8950
@@ -1653,9 +1132,6 @@ public:
                                    TSpellCasterType creature_spell);
 
     army* find_demonic_resurrection_target(int iArmyGroup, int targetIndex);
-    // Dreamcast spells.cpp:5041 emits this helper separately.
-    // Complete VC6 expands its only surviving call into CastSpell's
-    // failure path at +0x2159.
     void ShowSpellCastFailure(army* targetArmy, int spellId);
 
     static int GetHexIndex(int x, int y);
@@ -1695,10 +1171,7 @@ public:
 private:
     void CombineGroups(armyGroup* src, armyGroup* dest);
 
-    // Dreamcast's is_surrounded is bool.
-    //
-    // Evidence: the SoD jump fits the bool parameter; InitNonVisualVars
-    // stays exact with it.
+    // Dreamcast and the SoD jump agree on bool for is_surrounded.
     void LoadArmies(bool is_surrounded);
     void CheckNativeTerrain();
 
@@ -1708,42 +1181,26 @@ public:
     virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     int ProcessNextAction(message& msg, bool automaticTurn);
-    // Dreamcast declares ValidHexToStandOn here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     int ValidHexToStandOn(int) const;
     void SetCombatDirections(int hex);
-    // DC command.cpp:2800. Complete likewise expands its sole call, while
-    // retaining the helper's source-level surrender-dialog boundary.
     int DoSurrender();
     int CheckWin(message* msg);
-    // Dreamcast declares DoLoseWindow here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     void DoLoseWindow();
     void end_placement();
     void ResetRound();
-    // Dreamcast declares these two here and never calls them; no native image has
-    // a body.
+    // Dreamcast declarations with no retained callers.
     void ClearWinLoseBottom(heroWindow*);
     void ShowWinLoseArtifact(heroWindow*, int);
-    // The named command rearm helper. SetNextArmy calls it immediately
-    // after clearing lastMovedArmy, re-arming the command bar for the new
-    // stack.
-    //
-    // 0x4782d0 (1461 B, command.obj) is Dreamcast's named GetControl method.
-
+    // Enable commands for the new active stack.
     void GetControl();
-    // DC command.cpp:907. Complete has no standalone copy: ProcessCombatMsg
-    // carries this two-compare helper expanded at its sole retail site.
     int GetPointer(int inCombatCommand, int iHexIndex);
     void ResetMouse();
-    // Dreamcast declares NoShowCombatLog here and never calls it; no native image has
-    // a body.
+    // Dreamcast declaration. No retained caller.
     void NoShowCombatLog(char*);
     void ResetCycleTimers();
     void ResetCyclingCreatures();
-    // drawing.cpp:326. Dreamcast retains the source member and Complete
-    // retains its out-of-line body; this is class structure, not a
-    // command-TU declaration view.
     void CombatMessage(int command);
 
 private:
@@ -1761,8 +1218,6 @@ private:
 };
 SIZE(combatManager::TWallTraits, 0x24);
 
-// DC header inline (cmbtmgr.h:1460). Inlined twice in place_shooter,
-// on the loop index and on the adjacent hex.
 DC_ADDRESS(0x027ec8, 0x12)
 DC_LOC(1460, 2)
 inline bool combatManager::ValidHex(int iHex)
@@ -1770,10 +1225,8 @@ inline bool combatManager::ValidHex(int iHex)
     return iHex >= 0 && iHex < COMBAT_GRID_CELLS;
 }
 
-// DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
-// Complete's three-argument leaf takes the caster type, and so does this
-// forwarder: the SoD 3.1 /Od body (0x475200) passes its caster argument on
-// unconverted, where Dreamcast's took a byte.
+// SoD 0x475200 passes the caster kind through unchanged. Dreamcast
+// used a Boolean before artifacts could cast spells.
 DC_ADDRESS(0x042a3c, 0x38)
 DC_LOC(1466, 3)
 inline army* combatManager::find_resurrection_target(SpellID spell, long group, long hex,
@@ -1784,8 +1237,6 @@ inline army* combatManager::find_resurrection_target(SpellID spell, long group, 
     return find_resurrection_target(group, hex, creature_spell);
 }
 
-// DC header inline (cmbtmgr.h:1473); SH4 proves the typed target ->
-// wallTargets[target].wall -> wallStrength chain. Inlined in its callers.
 DC_ADDRESS(0x027edc, 0x20)
 DC_LOC(1473, 2)
 inline long combatManager::get_wall_strength(TWallTargetId target) const
@@ -1793,8 +1244,6 @@ inline long combatManager::get_wall_strength(TWallTargetId target) const
     return wallLevel[wallTargets[target].wall];
 }
 
-// DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among
-// DoCompAI's callees. Inlined.
 DC_ADDRESS(0x027efc, 0x2c)
 DC_LOC(1478, 2)
 inline army* combatManager::get_current_army()
@@ -1809,14 +1258,12 @@ inline const army* combatManager::get_current_army() const
     return &Armies[currArmyGroup][currArmyIndex];
 }
 
-// Dreamcast proves the single-expression
-// helper and its four ordered bounds. Complete widens the window to the
-// 800x556 combat area; ProcessCombatMsg's call is inlined.
+// The combat controls occupy the strip below this area.
 DC_ADDRESS(0x070a2c, 0x2a)
 DC_LOC(1488, 2)
 inline bool combatManager::InCombatArea(int x, int y)
 {
-    return x >= 0 && x < 800 && y >= 0 && y < 556;
+    return x >= 0 && x < 800 && y >= 0 && y < COMBAT_AREA_HEIGHT;
 }
 
 DC_ADDRESS(0x027f28, 0xc)
@@ -1826,7 +1273,6 @@ inline bool combatManager::is_in_second_phase() const
     return in_second_phase;
 }
 
-// Dreamcast CodeView lines fix this inline band's definition order (1500, 1506, 1519, 1525, 1537, 1542).
 DC_ADDRESS(0x063a44, 0xa)
 DC_LOC(1500, 2)
 inline int combatManager::GetHexIndex(int x, int y)
@@ -1841,7 +1287,6 @@ inline bool combatManager::RowIsOdd(int y) const
     return (y & 1) != 0;
 }
 
-// LF_MFUNCTION has no this type: this is a static header helper.
 DC_ADDRESS(0x027f34, 0x18)
 DC_LOC(1513, 2)
 inline int combatManager::GridY(int index)
@@ -1856,8 +1301,7 @@ inline int combatManager::GridX(int index)
     return index % COMBAT_GRID_ROW_STRIDE;
 }
 
-// DC header inline (cmbtmgr.h:1525); inlined in mark_teleport. The
-// invisible edge columns are 0 and 16 of each 17-cell row.
+// Exclude the two margin columns of a valid row.
 DC_ADDRESS(0x027f64, 0x3c)
 DC_LOC(1525, 7)
 inline bool combatManager::InInvisibleColumn(int index)
@@ -1875,13 +1319,10 @@ inline hexcell& combatManager::GetCell(int x, int y)
     return cell[GetHexIndex(x, y)];
 }
 
-// DC header inline (CmbtMgr.h:1542): the obstacle on a combat hex. Its
-// parameter is the hex; the cell supplies the obstacle index.
+// The argument identifies a hex. Its cell supplies the obstacle index.
 //
-// Evidence: Dreamcast 0x027fa0 and SoD 3.1 /Od 0x44d0c0 read the hex's
-// cell before indexing the obstacle vector. SoD calls it from
-// mark_firewalls, army::WalkTo, check_landmine and check_fire_wall; the
-// drawing, path and message code index the vector directly.
+// Dreamcast 0x27fa0 and SoD 0x44d0c0 both take this path. The path,
+// message and drawing code also index the obstacle vector directly.
 DC_ADDRESS(0x027fa0, 0x34)
 DC_LOC(1542, 5)
 inline combatManager::TObstacle& combatManager::GetObstacle(int index)
@@ -1899,64 +1340,33 @@ inline void combatManager::MarkCreatureEffect(int group, int index)
         bCreatureEffect[group][index] = 1;
 }
 
-// Retail .bss 0x6993d0.
 extern combatManager* gpCombatManager;
 
-// Two single-byte .bss flags that are always read as a PAIR, in this
-// order, and always to suppress something: CalculateGainedExperience
-// (0x46a350) docks 500 experience when either is set, and two more
-// cmbtmgr bodies (0x463fc9, 0x46a077) test the same pair. They are
-// gbRetreatWin and gbSurrenderWin (Dreamcast has bRetreatWin), defined in
-// global.cpp and declared in hero.h; CheckWin raises them from
-// SideRetreated and SideSurrendered.
-// Open also takes two GameTime stamps on its way in, both shared with other
-// compilands - 0x698998 with advmgr.obj's own Open/Main/ProcessKeyPress
-// and command.obj's animation frame pacer, 0x6989b8 with Main and
-// CycleCombatScreen.
-// CheckGetAIMove caches the displayed surrender price here. No surviving
-// retail or Dreamcast symbol supplies a public spelling.
+// The AI and combat dialog use the same offered surrender price.
 extern long g_surrenderCost;
-// Set while the combat action pump is active; process_move_then_attack clears
-// it on a win before the ResetMouse path. Definition belongs to drawing.cpp.
+// Set while the combat action runs. A win clears it before ResetMouse.
 DATA(0x006989ec) extern int gbProcessingCombatAction;
 
-// The combat random seed, .data 0x66d840. SetupCombat parks its iSeed
-// parameter here and NOTHING in the image ever reads it back - the reloc
-// sweep over the whole image finds exactly one reference to the address,
-// that store. The name states what its only writer calls the value.
-// Adding this one file-scope `extern int` to a header this widely
-// included changed command.obj's GetCommand by itself.
+// SetupCombat saves the incoming random seed.
 extern int g_combatSeed;
 
-// The leading two words of each 20-byte obstacle-catalogue row. They
-// are separate declarations because the delinked target relocates each
-// referenced address independently; indexing by ten shorts preserves
-// the common 20-byte stride.
-// The placement nibble (flags & 0xf) of a spell-effect row: where
-// army::DrawToBuffer (0x43e140) anchors the pow sprite against the
-// target's hex. BOOTSTRAP INVENTION - the four modes are named from
-// that one decoded switch and nothing else attests spellings.
-// BOTTOM stands the sprite on the stack's feet (BottomY, or the hex's
-// lower edge in the hex overload); ABOVE puts it over the head (TopY).
+// The low nibble of each spell effect's flags selects its anchor.
+// army::DrawToBuffer at 0x43e140 places the sprite relative to the
+// stack's feet, center, head or flank.
 enum TSpellEffectPlacement {
     SPELL_EFFECT_PLACE_BOTTOM = 0x0,
     SPELL_EFFECT_PLACE_CENTERED = 0x1,
     SPELL_EFFECT_PLACE_ABOVE = 0x2,
     SPELL_EFFECT_PLACE_FLANK = 0x3,
-    // The hex-target SpellEffect overload anchors this mode at the combat
-    // cell's +0x04/+0x06 corner instead of at an army sprite; both
-    // Dreamcast 0x8703c and retail 0x496a10 select it with value 4.
+    // A hex target uses the cell corner in both Dreamcast 0x8703c
+    // and Windows 0x496a10.
     SPELL_EFFECT_PLACE_HEX = 0x4
 };
 
-// The moat's per-town base damage, at .rdata 0x63bd18 and indexed by
-// town type: SetupAndLoadObstacles folds [0x63bd20] for the Tower,
-// which is 0x63bd18 + 4*eTownTower. searchArray::set_moat (0x4b3290)
-// and mark_firewalls (0x4215e0) read the same table with a live index;
-// FindCombatPath (0x4b3400) uses the row twice - at x4 as the "this stack
-// is weak enough to be pushed into the moat" floor and at x40 as the
-// ceiling above which the pressure is dropped again. Name is a BOOTSTRAP
-// INVENTION - no roster attests it.
+// Base damage per town type. The path search also uses this damage to
+// decide whether forcing a stack into the moat is worthwhile.
+//
+// SetupAndLoadObstacles reads the Tower entry at 0x63bd20.
 extern const int g_moatDamage[];
 
 extern const char* g_moatAttackMessages[kNumTownTypes];

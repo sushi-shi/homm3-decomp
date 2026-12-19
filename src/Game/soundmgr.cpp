@@ -1,6 +1,7 @@
 #include "prefs.h"
 #include "va.h"
 
+#include <process.h>
 #include <stdio.h>
 #include <string.h>
 #include "platform.h"
@@ -17,73 +18,65 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
-// The 12-byte packet launch_sample heap-allocates (`new`, push 0xc) and
-// hands to its wait thread: a SAMPLE2 followed by the wait time, laid
-// out at +0/+4/+8 exactly as retail stores them. Name unattested.
+// launch_sample hands the sample and timeout to a worker that waits
+// for playback to finish, releases the resource and deletes this packet.
 struct LaunchedSample {
     SAMPLE2 m_sample2;
     int m_maxTime;
 };
 
-// The PC resume cache stores the stream name and playback position.
-// ThreadStopMP3 at 0x59b080 walks 0x108-byte records. The trailing
-// dword receives the result of AIL_stream_position.
+// A stopped track keeps its playback position under its file name.
 struct MP3ResumePosition {
     char m_name[260];
     int m_position;
 };
 
-// Dreamcast names the SCS row SampleChannelStruct at 0x1cfb00.
-// The same four triples occupy 0x684ab8..0x684ae7 in Complete.
-// MemorySample takes the next free slot or advances the steal cursor.
+// MemorySample scans each channel's slots for a free handle. When all
+// are busy, m_next chooses the handle to interrupt.
+//
+// Evidence: DC names SampleChannelStruct and SCS at 0x1cfb00. Windows
+// has the same four triples at 0x684ab8.
 struct SampleChannelStruct {
     int m_first;
     int m_end;   // one past the last slot
     int m_next;  // the round-robin steal cursor
 };
 
-// SoD 3.1 (replaced in Complete): the first format is 22050 Hz mono;
+// SoD 3.1 (replaced in Complete): try 22050 Hz mono first.
 // Complete starts at 44100 Hz stereo.
 DATA(0x00684aa8) int g_soundSampleRate = 22050;
 DATA(0x00684aac) int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
 DATA(0x00684ab0) int g_soundOutputChannels = 1;
-// Mac 21873c..2187dc builds groups {0}, {1..4}, {5..12}; this Windows
-// table has an extra singleton group. The four/eight-channel groups are
-// therefore categories 1/2 on Mac and 2/3 here (e.g. spell launch_sample).
-// Open updates the final group's m_end at 0x684ae0 after allocating handles.
+// With all twelve handles allocated, the channels divide them like this.
+//
+//    channel     0   1     2           3
+//    slots      [0] [1] [2..5] [6........11]
+//
+// AllocateSampleHandles replaces the last end index with the number of
+// handles obtained, so the last channel can shrink.
+//
+// Evidence: Mac 0x21873c has only one single-slot group. Windows has two.
 DATA(0x00684ab8) SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
     { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
 };
-// Retail initial data; dimensions follow the typed table consumers.
-// DC ambientFile contains the same nine terrain music names in order.
+// SwitchAmbientMusic indexes these tracks by terrain music ID minus two.
 DATA(0x00684ae8) char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
-// Shared Miles state. All handles and playback flags begin cleared.
-// Dreamcast ModifySample stores a dword per slot at iLastVolume (0x14b3fc).
-// Complete stores a short at 0x599fef and restores it in AdjustSoundVolumes.
+// Remember the original volume of each sample before applying the
+// player's sound setting.
+//
+// Evidence: DC ModifySample stores 32 bits at 0x14b3fc.
+// Windows stores 16 bits at 0x599fef.
 DATA(0x0069fea0) short iLastVolume[14];
 DATA(0x0069fe78) HSTREAM MP3stream;
-// ResumeStream and ProcessStopAndPlayMP3.
 DATA(0x0069fe90) int currentLoop;
-// StartMP3 publishes the requested loop count.
 DATA(0x0069fe9c) int waitingLoop;
-// The 50 saved MP3 positions ResumeStream looks a stream up in, and the
-// PCM format openSound hands the Miles digital driver. Names fit retail's
-// .bss order; no native spelling.
 DATA(0x0069fec0) MP3ResumePosition g_savedMp3ResumePositions[50];
 DATA(0x0069fe80) PCMWAVEFORMAT g_driverFormat;
 
-// g_sampleWorkerCount .. g_mp3ResumePositionCount are defined with zeros,
-// in this order: retail lays them out behind soundmgr's walk-ordered .bss
-// (docs/vc6/data-layout.md); Dreamcast's soundmgr.cpp keeps currentStream
-// and waitingStream in its .data.
-// Number of live asynchronous sample waiters. WaitEndSampleThread increments
-// and decrements this counter; Close gives them up to one second to drain.
-// The role and storage are retail-byte-proven; no surviving name covers it.
+// Close gives the sample workers up to one second to finish.
 DATA(0x006a3254) int g_sampleWorkerCount = 0;
 DATA(0x006a3258) int g_sampleWasPlaying[14] = {0};
-// ResumeStream copies it into waitingStream.
 DATA(0x006a3290) char currentStream[260] = {0};
-// StartMP3 publishes the requested filename.
 DATA(0x006a3394) char waitingStream[260] = {0};
 DATA(0x006a3498) int g_mp3ResumePositionCount = 0;
 
@@ -124,13 +117,11 @@ void soundManager::SetMusicVolume()
     LeaveCriticalSection(&section_MP3_change);
 }
 
-// Evidence: SoD 3.1 /Od 0x692040 reads gConfig's music and sound settings
-// in place. Dreamcast's line table and scopes show every single-statement
-// if body braced (soundmgr.cpp:128-133, 140-145, 146-149, 151-154: the
-// brace lines unrecorded, two scopes per body). The braces bring the body
-// to 178 IL tuples, past the auto-inline save limit of 175, so the game
-// calls it out of line from SetMusicVolume, ModifySample, MemorySample and
-// ProcessStopAndPlayMP3.
+// Inside the active range, the first setting plays at two tenths of the
+// input volume. Clamp the scaled result to the Miles range.
+//
+// Evidence: DC scopes support braced tests throughout. The SoD 3.1 /Od
+// body at 0x692040 reads both settings in place. Windows retains the call.
 VA(0x005996c0, 0x97)
 DC_ADDRESS(0x14b170, 0x7c)
 MAC_ADDRESS(0x218434, 0xdc)
@@ -181,8 +172,10 @@ soundManager::soundManager()
     InitializeCriticalSection(&section_MP3_name_change);
 }
 
-// SoD 3.1 calls this file-local helper at 0x692360 from Open. Complete
-// expands it, including both attempts to switch to waveOut.
+// Prefer DirectSound. If the driver fails or reports emulation, switch
+// to waveOut. Further failures halve the requested sample rate.
+//
+// Evidence: SoD 3.1 calls this file-local helper from Open at 0x692360.
 static HDIGDRIVER openSound()
 {
     HDIGDRIVER driver;
@@ -218,7 +211,7 @@ static HDIGDRIVER openSound()
                 && strstr(description, DATA_COMPGEN(
                     0x00684b1c, emulatedDeviceMarker, "Emulated"))) {
                 AIL_waveOutClose(driver);
-                // Both PC builds set this here and again on the fallback path.
+            // The fallback sets this preference a second time.
                 AIL_set_preference(DIG_USE_WAVEOUT, 1);
                 goto waveFallback;
             }
@@ -244,9 +237,7 @@ static HDIGDRIVER openSound()
     return NULL;
 }
 
-// The DC body is much smaller because it uses ds_engine; Complete performs
-// the PC waveOut preference fallback, Smacker/Bink binding and twelve-handle
-// allocation here.
+// Bind both movie decoders to the same Miles device as the game sounds.
 VA(0x005997d0, 0x2BF)
 DC_ADDRESS(0x14b240, 0x30)
 MAC_ADDRESS(0x218578, 0x160)  // vtable slot + Device: string
@@ -351,7 +342,6 @@ void soundManager::Close()
     gbNoSound = 1;
 }
 
-// Shares the zero-return body.
 DC_ADDRESS(0x14b2a4, 0x4)
 MAC_ADDRESS(0x2188e8, 0x8)
 DC_LOC(464, 2)  // DC stub
@@ -360,8 +350,8 @@ int soundManager::Main(message& msg)
     return 0;
 }
 
-// Complete's desktop activation pair: AppWndProc's WM_ACTIVATEAPP calls
-// PauseSamples on deactivation and ResumeSamples on reactivation.
+// Switching away from the game saves which samples were playing. When
+// the game regains focus, restart only those still stopped.
 VA(0x00599b90, 0xAB)
 OD_ADDRESS(0x692800, 0xcf)
 void soundManager::ResumeSamples()
@@ -452,6 +442,8 @@ void soundManager::WaitSample(HSAMPLE sample, int time)
     }
 }
 
+// Retail bug: the switch runs once per allocated slot, always on the same
+// sample. The handle comparison controls only which volume is remembered.
 VA(0x00599f40, 0xE1)
 DC_ADDRESS(0x14b37c, 0xb0)
 MAC_ADDRESS(0x218a48, 0x100)
@@ -487,11 +479,8 @@ void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
     LeaveCriticalSection(&section_sound_call);
 }
 
-// PC-only query used by the remote chat sample path.  Operation 1 returns
-// the Miles volume and operation 4 reduces the status to the playing bit;
-// every other operation retains the initialized zero result.
-// The three early guards stay separate, with the zero-result
-// initialization after them.
+// Return the current volume or whether the sample is playing. Unknown
+// requests and invalid handles return zero.
 VA(0x0059a030, 0x87)
 MAC_ADDRESS(0x218b48, 0xac)
 OD_ADDRESS(0x692d30, 0x9b)
@@ -594,6 +583,8 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     if (!m_samplesEnabled || !memSample->memVolume)
         return NULL;
 
+    // Retail bug: the no-steal check below uses the index one past the
+    // channel table, after that index has already selected a range.
     range = &SCS[memSample->memCindex];
     EnterCriticalSection(&section_sound_call);
     for (slot = range->m_first; slot < range->m_end; slot++) {
@@ -605,6 +596,8 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
             LeaveCriticalSection(&section_sound_call);
             return NULL;
         }
+        // Retail bug: wrapping resets both slot and m_next. For example,
+        // a full 2..5 group steals slots 2, 3, 4, 2, 2, 3, 4, ...
         slot = range->m_next++;
         if (range->m_next >= range->m_end)
             slot = range->m_next = range->m_first;
@@ -695,8 +688,7 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
     ClearMemSample(sample2);
 }
 
-// The thread entry launch_sample hands to _beginthread (retail 0x59a6b0,
-// reached by the address-take at 0x59a68e); the name is provisional.
+// Worker entry point for launch_sample.
 static void __cdecl waitEndSampleThread(void* arglist);
 
 VA(0x0059a590, 0x112)
@@ -733,14 +725,11 @@ void launch_sample(const char* sample_name, int max_time, int channel)
         _beginthread(waitEndSampleThread, 0, launched);
 }
 
-// E:\gamedcs\soundmgr.cpp:911
-// Retail initializes the timer before the sample guard. Keeping shutdown
-// first in the while condition reproduces the inlined query's split cleanup
-// entry and register reuse: all 275 bytes match. The earlier separate entry
-// guard/body-end break scored 91.95%; moving timer initialization inside the
-// eligibility guard in a counted for-loop scored 87.32%.
-// It is file-local: SoD 3.1 links this /Od body (0x693540) without an
-// incremental-link jump.
+// Check for shutdown before querying the device, then wait in tenths of
+// a second. Even a failed playback request needs its resource released.
+//
+// Evidence: SoD 3.1 /Od 0x693540 has no incremental-link jump. Windows
+// initializes the elapsed time before checking the sample handle.
 VA(0x0059a6b0, 0x113)  // address-taken + packet layout, retail-only
 OD_ADDRESS(0x693540, 0xac)
 static void __cdecl waitEndSampleThread(void* arglist)
@@ -762,12 +751,10 @@ static void __cdecl waitEndSampleThread(void* arglist)
     _endthread();
 }
 
-// Windows Miles service operation. The WinCE counterpart service_sounds is
-// a four-byte no-op attributed to SoundMgr.h:140 (dc 0xe6ef4); its records
-// do not establish this nonempty definition's inline spelling or owner.
-// Inlined in MemorySample and launch_sample; external consumers call the
-// out-of-line body. Its Windows ownership is a platform inference; the CE
-// header attribution remains recorded in dc_only.tsv.
+// Service the Miles driver and, during normal playback, the music stream.
+//
+// Evidence: Windows callers outside this module retain the call. The DC
+// header has a stub at 0xe6ef4.
 VA(0x0059a7d0, 0x51)
 MAC_ADDRESS(0x219268, 0x20)
 OD_ADDRESS(0x693620, 0x75)
@@ -816,16 +803,12 @@ void GetMP3Position()
     LeaveCriticalSection(&gpSoundManager->section_MP3_change);
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x6937e0, confirmed in Complete):
-// nothing calls it, so the linker drops its body.
-// Reopen the current stream and raise the volume in tenths, up to 9/10.
-// ResumeStream now queues ProcessStopAndPlayMP3 instead.
+// Dead in retail (never called; SoD 3.1 /Od 0x6937e0, confirmed in
+// Complete): reopen the current stream and fade up to nine tenths of
+// its volume. ResumeStream queues ProcessStopAndPlayMP3 instead.
 //
-// The Chinese SoD body opens and starts a stream without setting a loop
-// count. Its position between GetMP3Position and ProcessStopAndPlayMP3
-// explains the Miles import order in Complete (docs/vc6/external-order.md).
-// The name is inferred from Dreamcast's ResumeStream and ThreadStopMP3.
-// ThreadResumeStream(void*) fits the only Chinese jump bucket, 3879.
+// Evidence: this position accounts for the Miles import order in Complete.
+// ThreadResumeStream(void*) fits the Chinese jump bucket 3879.
 OD_ADDRESS(0x6937e0, 0x1b2)
 void __cdecl ThreadResumeStream(void* nothing)
 {
@@ -863,6 +846,12 @@ void __cdecl ThreadResumeStream(void* nothing)
     _endthread();
 }
 
+// A request can change while the previous track fades. Recheck the
+// pending name before taking it. A loop count of zero means play forever.
+//
+//   StartMP3  ---+                 +--> restore position, fade in (zero)
+//                +--> waiting ---> current
+//   ResumeStream-+                 +--> play at full volume (fixed count)
 VA(0x0059a840, 0x3BB)
 DC_ADDRESS(0x14b7f4, 0xf4)
 OD_ADDRESS(0x693a00, 0x33a)
@@ -942,9 +931,9 @@ void __cdecl ProcessStopAndPlayMP3(void* nothing)
     _endthread();
 }
 
-// Mac ResumeStream and StartMP3 call ConvertVolume; Windows queues playback
-// here and its playback thread converts the volume in
-// ProcessStopAndPlayMP3.
+// Queue the same track with its original loop count.
+//
+// Evidence: Mac converts the volume here. Windows does so on the worker.
 VA(0x0059ac00, 0xA9)
 DC_ADDRESS(0x14b8e8, 0x3c)
 MAC_ADDRESS(0x219288, 0xf0)
@@ -980,8 +969,7 @@ void SaveMP3Position()
             break;
         }
     }
-    // Retail bug: no bound check; a 51st distinct stream overruns the
-    // 50-entry table.
+    // Retail bug: the 51st distinct track overruns the saved positions.
     if (slot == g_mp3ResumePositionCount) {
         strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
         g_savedMp3ResumePositions[slot].m_position =

@@ -7,6 +7,7 @@
 #include "border.h"
 #include "button.h"
 #include "creaturetype.h"
+#include "iconwdgt.h"
 #include "kb.h"
 #include "message.h"
 #include "misc.h"
@@ -17,16 +18,12 @@
 #include "soundmgr.h"
 #include "spellbookwindow.h"
 #include "textresource.h"
+#include "textwdgt.h"
 #include "viewarmywindow.h"
 #include "winmgr.h"
 
-// DC update_offering is a (static) procedure of this file; the window's
-// mode switches call it before its body.
-static void update_offering(iconWidget* artifact_widget,
-                           textWidget* value_widget,
-                           const type_artifact_offering& offering);
-
-// DC records const type_artifact& and TArtifactSlot.
+// Experience depends on the artifact class and the hero's bonus.
+// Special artifacts have no matching case and contribute zero.
 VA(0x0055fc30, 0xab)
 DC_ADDRESS(0x123e8c, 0x7c)
 MAC_ADDRESS(0x1552ec, 0xe0)
@@ -42,7 +39,6 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     source = slot;
     value = 0;
 
-    // These are the shared ARTRAITS.TXT masks, read directly from m_class.
     switch (artifactClass) {
     case ArtifactClassTreasure:
         value = 1000;
@@ -56,29 +52,22 @@ void type_artifact_offering::set(const type_artifact& arg, TArtifactSlot slot,
     case ArtifactClassRelic:
         value = 6000;
     }
-    // DC 151 reloads m_value after the factor call and multiplies in single
-    // precision, as the compound form does.
     value *= this_hero->GetExperienceBonusFactor();
 }
 
-// DC field list 0x2712: a type_icon_definition base and slot at +0x14.
 struct type_doll_slot_definition : public type_icon_definition {
     TArtifactSlot slot;
 };
 SIZE(type_doll_slot_definition, 0x18);
 
-// Dreamcast places the five implicit widget destructors in this file
-// at lines 172, 206, 237, 266 and 1894, each between the constructor
-// and handle_click. Only these two dialogs construct the widgets.
+// The doll passes the original equipment slot back to the altar.
 //
-// iconWidget ends at +0x48 in retail. Each vtable's added slot 13 reads the
-// derived state there before forwarding to its parent sacrifice window.
-
-// The equipped-artifact doll slots. Retail 0x55fce0 reads the single dword at
-// +0x48 and forwards it with right_click, so the class adds exactly that.
+// Evidence: Dreamcast gives type_doll_slot_definition::slot and the
+// artifact_click parameter the same TArtifactSlot type. The Windows
+// widget copies the field to +0x48 and forwards it without conversion.
 class type_doll_slot_widget : public iconWidget {
 public:
-    long m_slot;
+    TArtifactSlot m_slot;
 
     type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
 
@@ -86,13 +75,10 @@ public:
 };
 SIZE(type_doll_slot_widget, 0x4c);
 
-// Inlined in the artifact widget builder. Each slot widget's constructor
-// is an ordinary definition ahead of its handle_click, at its Dreamcast line
-// (doll 170/178, backpack 204/213, offering 235/243, army 263/272): VC6
-// emits each class's vtable with the constructor's own body (which /OPT:REF
-// drops), which gives retail's .rdata order doll, backpack, offering, army,
-// sacrifice window (0x641540..0x641620). As inline bodies grouped ahead of
-// the clicks the three artifact vtables came behind the window's.
+// Evidence: Dreamcast defines each slot constructor before its click
+// handler. The Windows vtables at 0x641540..0x641620 follow that order.
+// Grouping the constructors as inline definitions moves three vtables
+// past the window's. Mac emits a separate destructor for each widget.
 DC_ADDRESS(0x123f08, 0x80)
 MAC_ADDRESS(0x1553cc, 0x80)
 DC_LOC(170, 3)
@@ -104,25 +90,18 @@ type_doll_slot_widget::type_doll_slot_widget(
     m_slot = def.slot;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d604, 0x60, IMPLICIT_DTOR, type_doll_slot_widget)
 
-// The doll-slot twin of the two below, in the Dreamcast roster's own order
-// (doll, backpack, offering, army), forwarding to artifact_click - the
-// equipped-slot handler.
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fce0, 0x26)
 DC_ADDRESS(0x123f88, 0x28)
-MAC_ADDRESS(0x15544c, 0x40)  // linkorder + iconWidget parent/+0x48 read
+MAC_ADDRESS(0x15544c, 0x40)
 DC_LOC(178, 7)
 bool type_doll_slot_widget::handle_click(
     bool down_click, bool right_click)
 {
     if (down_click) {
         type_sacrifice_window* window = static_cast<type_sacrifice_window*>(parentWindow);
-        window->artifact_click(TArtifactSlot(m_slot), right_click);
+        window->artifact_click(m_slot, right_click);
         return true;
     }
     return false;
@@ -139,7 +118,6 @@ public:
 };
 SIZE(type_backpack_slot_widget, 0x4c);
 
-// Inlined in the artifact widget builder.
 DC_ADDRESS(0x123fb0, 0x78)
 MAC_ADDRESS(0x15548c, 0x80)
 DC_LOC(204, 3)
@@ -151,12 +129,8 @@ type_backpack_slot_widget::type_backpack_slot_widget(
     m_slot = _slot;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d5a4, 0x60, IMPLICIT_DTOR, type_backpack_slot_widget)
 
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fd10, 0x26)
 DC_ADDRESS(0x124028, 0x28)
 MAC_ADDRESS(0x15550c, 0x40)
@@ -184,7 +158,6 @@ public:
 };
 SIZE(type_artifact_offering_widget, 0x4c);
 
-// Inlined in the artifact widget builder.
 DC_ADDRESS(0x124050, 0x74)
 MAC_ADDRESS(0x15554c, 0x6c)
 DC_LOC(235, 3)
@@ -197,12 +170,8 @@ type_artifact_offering_widget::type_artifact_offering_widget(
     m_itemNumber = new_item_number;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d544, 0x60, IMPLICIT_DTOR, type_artifact_offering_widget)
 
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fd40, 0x26)
 DC_ADDRESS(0x1240c4, 0x28)
 MAC_ADDRESS(0x1555b8, 0x40)
@@ -218,10 +187,9 @@ bool type_artifact_offering_widget::handle_click(
     return false;
 }
 
-// The army slots on both panes. Retail 0x55fda0 reads a dword at +0x48 AND a
-// byte at +0x4c and forwards both around right_click, which is exactly
-// creature_click's (slot, right_click, left_pane) argument list and exactly
-// the pair the Dreamcast constructor takes (new_slot, _left_pane).
+// The left pane allows a creature preview while troops would
+// remain in the army. The right pane allows it while any are
+// offered to the altar.
 class type_army_slot_widget : public iconWidget {
 public:
     long m_slot;
@@ -235,12 +203,9 @@ public:
 };
 SIZE(type_army_slot_widget, 0x50);
 
-// Inlined at both calls in create_creature_icons.
-// Dreamcast types _left_pane bool (..._N), as it does create_creature_icons'
-// and creature_click's left_pane.
-//
-// Evidence: the SoD jumps fit the bool parameter here, in
-// create_creature_icons and in creature_click.
+// Evidence: the Dreamcast signatures and Chinese jumps agree on
+// bool for the pane flag here, in create_creature_icons and in
+// creature_click.
 DC_ADDRESS(0x1240ec, 0x80)
 MAC_ADDRESS(0x1555f8, 0x7c)
 DC_LOC(263, 4)
@@ -254,14 +219,9 @@ type_army_slot_widget::type_army_slot_widget(
     m_leftPane = _left_pane;
 }
 
-// The army-slot member of the same family; it forwards a THIRD value, the
-// byte at +0x4c alongside the dword at +0x48: creature_click's (slot,
-// right_click, left_pane), matching the Dreamcast constructor's (new_slot,
-// _left_pane).
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x0055fda0, 0x2a)
 DC_ADDRESS(0x12416c, 0x30)
-MAC_ADDRESS(0x155674, 0x44)  // linkorder + the +0x48/+0x4c pair
+MAC_ADDRESS(0x155674, 0x44)
 OD_ADDRESS(0x64b880, 0x4a)
 DC_LOC(272, 7)
 bool type_army_slot_widget::handle_click(
@@ -275,17 +235,21 @@ bool type_army_slot_widget::handle_click(
     return false;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x15d4e4, 0x60, IMPLICIT_DTOR, type_army_slot_widget)
 
+// Good heroes can offer artifacts and evil heroes can offer creatures.
+// Neutral heroes can offer either and start with artifacts.
+//
+// Evidence: Chinese SoD 0x64b8e0 keeps two pointers to the exit
+// button. It sets the hotkey through the button pointer, then uses
+// the widget pointer for help and insertion. The final loop calls
+// AddWidget and MemError directly.
 VA(0x0055fdd0, 0x574)
 DC_ADDRESS(0x12419c, 0x51c)
 MAC_ADDRESS(0x1556b8, 0x820)
 DC_LOC(287, 66)
 type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     current_hero = new_hero;
     x = 100;
@@ -341,7 +305,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
         font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(rollover_widget);
 
-    int townType = akHeroClassTraits[current_hero->hero_class].m_townType;
+    TTownType townType = akHeroClassTraits[current_hero->hero_class].m_townType;
     can_sacrifice_artifacts =
         !(townType > eTownTower && townType < eTownStronghold);
     can_sacrifice_creatures = townType > eTownTower;
@@ -355,18 +319,26 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     }
 }
 
-// These labels use the public text subscript (DC names operator[] in both
-// widget builders).
+// The altar holds 22 offerings. Each icon is 44 pixels square with
+// its experience label below it. Coordinates are relative to the window.
+//
+//   y (px)           offering index           first x (px)
+//      50        [ 0] [ 1] [ 2] [ 3] [ 4]        314
+//     120        [ 5] [ 6] [ 7] [ 8] [ 9]        314
+//     190        [10] [11] [12] [13] [14]        314
+//     260        [15] [16] [17] [18] [19]        314
+//     330               [20] [21]                395
+//
+// Adjacent icons in a row start 54 pixels apart.
 VA(0x00560380, 0xD67)
 DC_ADDRESS(0x1246b8, 0x7a8)
-MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
+MAC_ADDRESS(0x155fc0, 0x1468)
 DC_LOC(360, 170)
 void type_sacrifice_window::create_artifact_widgets(
     long& widget_id, int cur_player)
 {
-    // Dreamcast's local statics slot_definitions, row_start and row_size.
-    // Complete adds the nineteenth SoD equipment slot to DC's 18-pair table.
-    DATA(0x00641228) static const POINT slot_definitions[kNumArtifactSlots + 1] = {
+    // Shadow of Death adds the last miscellaneous slot.
+    DATA(0x00641228) static const POINT slot_definitions[kNumArtifactSlots] = {
         {143, 18}, {202, 230}, {143, 68}, {17, 57}, {196, 172},
         {143, 119}, {65, 57}, {244, 172}, {149, 283}, {17, 131},
         {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
@@ -393,7 +365,7 @@ void type_sacrifice_window::create_artifact_widgets(
     def.m_height = 44;
     def.m_image = "artifact.def";
     long count = gpGame->iGameType >= GAME_TYPE_SOD
-        ? kNumArtifactSlots + 1 : kNumArtifactSlots;
+        ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (i = 0; i < count; ++i) {
         def.m_x = slot_definitions[i].x;
         def.m_y = slot_definitions[i].y;
@@ -442,11 +414,8 @@ void type_sacrifice_window::create_artifact_widgets(
     long rowCount;
     long item_count = 0;
     textWidget* text_widget;
-    // DC line 446 invokes the generated
-    // default constructor, whose base call supplies TArtifact(-1). Line 444
-    // initializes item_count before that constructor, and DC line 455 stores
-    // -1 to the offering's id once more after construction. j is a
-    // function-scope local in DC's CodeView.
+    // Evidence: Dreamcast sets the type to -1 again after the base
+    // constructor has already supplied that default.
     type_artifact_offering artifact_offering;
     artifact_offering.type = eArtifactNone;
     for (j = 0; j < 5; ++j) {
@@ -493,12 +462,9 @@ void type_sacrifice_window::create_artifact_widgets(
     Widgets.push_back(current_artifact_widget);
     artifact_widgets.push_back(current_artifact_widget);
 
-    // CodeWarrior accepts the overloaded handler name only in an initializer,
-    // so a Mac compile needs a typed local here; both Windows builds cast it
-    // in place (the Chinese /Od body has no slot for it).
     empty_backpack_button = new type_func_button(
         146, 520, 64, 32, widget_id++, "AltEmBk.def",
-        static_cast<type_func_button::handler_type>(empty_backpack), 0, 1);
+        empty_backpack, 0, 1);
     empty_backpack_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].Rollover, NULL, true);
     Widgets.push_back(empty_backpack_button);
@@ -538,6 +504,17 @@ void type_sacrifice_window::create_artifact_widgets(
     artifact_widgets.push_back(text_widget);
 }
 
+// The two panes and the skeleton transformer use the same positions.
+// Slot numbers count across each row. Coordinates are in window pixels.
+//
+//         hero's army        offering             y
+//     x    45 128 211      334 417 500
+//         [0] [1] [2]      [0] [1] [2]          109
+//         [3] [4] [5]      [3] [4] [5]          207
+//             [6]              [6]              305
+//
+// The altar adds a pair of portraits below the grid at y=421.
+// Both refer to the current stack, using -1 and -2 as slot numbers.
 VA(0x005610f0, 0xE73)
 DC_ADDRESS(0x124e60, 0x76a)
 MAC_ADDRESS(0x157428, 0x14c8)
@@ -765,7 +742,6 @@ long type_sacrifice_window::create_creature_icons(
     return count;
 }
 
-// The deleting wrapper for the destructor below.
 VA_COMPGEN(0x00560350, 0x21, SCALAR_DELETING_DTOR,
            type_sacrifice_window)
 
@@ -779,8 +755,6 @@ type_sacrifice_window::~type_sacrifice_window()
     delete_widgets();
 }
 
-// Dreamcast emits convert_with_commas, update_artifact_widget and
-// sacrifice_value as S_LPROC32 file-static helpers of this compiland.
 VA(0x00562660, 0x1d5)
 DC_ADDRESS(0x1258ac, 0xec)
 MAC_ADDRESS(0x158ea4, 0xf4)
@@ -840,8 +814,6 @@ static void update_artifact_widget(iconWidget* slot_widget, type_artifact artifa
     }
 }
 
-// DC update_offering (static, line 821) takes const type_artifact_offering&
-// and passes it straight to update_artifact_widget at line 822.
 VA(0x00562c70, 0x124)
 DC_ADDRESS(0x125aac, 0x90)
 MAC_ADDRESS(0x159150, 0xf8)
@@ -905,7 +877,8 @@ DC_LOC(865, 8)
 void type_sacrifice_window::update_all_slots()
 {
     long slot;
-    long slotCount = gpGame->iGameType >= GAME_TYPE_SOD ? 19 : 18;
+    long slotCount = gpGame->iGameType >= GAME_TYPE_SOD
+        ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (slot = 0; slot < slotCount; ++slot) {
         update_slot(TArtifactSlot(slot));
     }
@@ -941,6 +914,8 @@ void type_sacrifice_window::set_artifact_mode()
     sacrifice_button->set_help_text(
         gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].Rollover,
         NULL, true);
+    // Retail bug: get_equipped_artifacts(true) always returns zero.
+    // An empty backpack disables All Artifacts even with gear equipped.
     all_artifacts_button->enable(
         current_hero->get_number_in_backpack(true) > 0
         || current_hero->get_equipped_artifacts(true) > 0);
@@ -948,8 +923,8 @@ void type_sacrifice_window::set_artifact_mode()
     update_experience();
 }
 
-// Inlined at both callers: the AI value at +0x40, divided by forty, times
-// five.
+// Each full 40 points of AI value earns five experience points
+// before the hero's bonus.
 DC_ADDRESS(0x125de0, 0x28)
 MAC_ADDRESS(0x1595e0, 0x34)
 DC_LOC(914, 2)
@@ -958,13 +933,11 @@ static long sacrifice_value(TCreatureType creature)
     return akCreatureTypeTraits[creature].AI_value / 40 * 5;
 }
 
-// The two general-text indices are rows 0x7b and 0x1e2 of gpGeneralText's
-// pointer table. DC's parameter record names type_creature_offering&
-// creature. Complete's three return paths are source returns, and the
-// rollover-help arm is a straight-line tail.
+// The grid shows the entire stack on the left. The slider shows
+// just the selected amount there and has no frames to highlight.
 VA(0x00562da0, 0x3a2)
 DC_ADDRESS(0x125e08, 0x25a)
-MAC_ADDRESS(0x159614, 0x3a8)  // dc order/name/signature + retail field graph
+MAC_ADDRESS(0x159614, 0x3a8)
 DC_LOC(924, 60)
 void type_sacrifice_window::update_creature_offering(
     type_creature_offering& creature)
@@ -1023,7 +996,7 @@ void type_sacrifice_window::update_creature_offering(
     std::string help_text;
     help_text = format_string(
         (*GameText)[GENERAL_TEXT_SACRIFICE_SELECT_FORMAT],
-        GetArmyName(creatureType, 2));
+        GetArmyName(creatureType));
     creature.m_sourceSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
     creature.m_offeringSelectionFrame->set_help_text(help_text.c_str(), NULL, true);
 }
@@ -1065,8 +1038,8 @@ void type_sacrifice_window::set_creature_mode()
     update_experience();
 }
 
-// Inlined at the click sites; the DC line map fixes the source order and
-// argument ABI.
+// Picking up an item from the hero adds it to the offering immediately.
+// Moving an item from the altar to the cursor leaves the total alone.
 DC_ADDRESS(0x1261e4, 0x70)
 MAC_ADDRESS(0x159bb0, 0xc4)
 DC_LOC(1036, 12)
@@ -1086,9 +1059,8 @@ void type_sacrifice_window::pick_up_artifact(
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// The Dreamcast line table and xref graph prove this helper boundary at each
-// artifact-drop site; Complete folds the false change-experience arm into
-// sacrifice.
+// Returning an item to the hero subtracts its value. Dropping it
+// on the altar keeps its value in the total.
 DC_ADDRESS(0x126254, 0x90)
 MAC_ADDRESS(0x159c74, 0xa4)
 DC_LOC(1053, 12)
@@ -1151,7 +1123,7 @@ void type_sacrifice_window::artifact_click(
                 holding_artifact.type, slot)) {
             if (old_artifact.type != eArtifactNone)
                 current_hero->remove_artifact(slot);
-            current_hero->equip_artifact(holding_artifact, TArtifactSlot(slot));
+            current_hero->equip_artifact(holding_artifact, slot);
             update_slot(slot);
             put_down_artifact(true);
             if (old_artifact.type != eArtifactNone)
@@ -1160,8 +1132,6 @@ void type_sacrifice_window::artifact_click(
     }
 }
 
-// Inlined in set_artifact_mode and both halves of backpack_click; Dreamcast
-// names update_backpack on source line 895.
 DC_ADDRESS(0x126420, 0xba)
 MAC_ADDRESS(0x159eec, 0xb8)
 DC_LOC(1127, 17)
@@ -1179,11 +1149,9 @@ void type_sacrifice_window::update_backpack()
     right_backpack_button->enable(scrollBackpack);
 }
 
-// Picking up an artifact removes its backpack record. Putting one down inserts
-// it or displays the backpack error.
 VA(0x005636c0, 0x31a)
 DC_ADDRESS(0x1264dc, 0xdc)
-MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
+MAC_ADDRESS(0x159fa4, 0x13c)
 DC_LOC(1150, 32)
 void type_sacrifice_window::backpack_click(
     long slot, bool right_click)
@@ -1200,8 +1168,7 @@ void type_sacrifice_window::backpack_click(
         }
         current_hero->remove_backpack_artifact(slot);
         update_backpack();
-        pick_up_artifact(old_artifact,
-                         TArtifactSlot(kNumArtifactSlots + 1), true);
+        pick_up_artifact(old_artifact, kNumArtifactSlots, true);
     } else if (!right_click) {
         if (!current_hero->add_to_backpack(holding_artifact, slot)) {
             NormalDialog(
@@ -1248,14 +1215,13 @@ void type_sacrifice_window::offering_click(
         }
         artifact_offerings[slot].type = eArtifactNone;
         update_artifact_offering(slot);
-        pick_up_artifact(
-            old_artifact, TArtifactSlot(old_artifact.source), false);
+        pick_up_artifact(old_artifact, old_artifact.source, false);
     } else if (!right_click) {
         artifact_offerings[slot] = holding_artifact;
         update_artifact_offering(slot);
         put_down_artifact(false);
         if (old_artifact.type != eArtifactNone)
-            pick_up_artifact(old_artifact, TArtifactSlot(old_artifact.source), false);
+            pick_up_artifact(old_artifact, old_artifact.source, false);
     }
 }
 
@@ -1313,16 +1279,14 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
     return 0;
 }
 
-// Inlined in both artifact-batch callbacks. It fills the first empty
-// offering, adds that record's scaled value, and refreshes the corresponding
-// pair of offering widgets.
+// Fill the first free offering slot. The caller removes the artifact
+// from the hero only after this succeeds.
 DC_ADDRESS(0x12681c, 0x88)
 MAC_ADDRESS(0x15a3e0, 0xd4)
 DC_LOC(1289, 14)
 bool type_sacrifice_window::add_artifact(
     type_artifact artifact, TArtifactSlot source)
 {
-    // DC 0x12681c records the offering index as signed long.
     long i;
     for (i = 0; i < artifact_offerings.size(); ++i)
         if (artifact_offerings[i].type == eArtifactNone)
@@ -1336,9 +1300,8 @@ bool type_sacrifice_window::add_artifact(
     return true;
 }
 
-// Inlined at each callback (Mac
-// retains it): scan the fixed 64-record backpack for its next occupied slot
-// and stop if the offering pane fills.
+// Removing an item can change the backpack order. Start at the
+// beginning each time and stop when the altar fills.
 DC_ADDRESS(0x1268a4, 0xa0)
 MAC_ADDRESS(0x15a4b4, 0x158)
 DC_LOC(1310, 22)
@@ -1352,7 +1315,7 @@ void type_sacrifice_window::empty_backpack()
             if (artifact.type != eArtifactNone)
                 break;
         }
-        if (!add_artifact(artifact, TArtifactSlot(kNumArtifactSlots + 1)))
+        if (!add_artifact(artifact, kNumArtifactSlots))
             break;
         current_hero->remove_backpack_artifact(i);
     }
@@ -1385,17 +1348,17 @@ int type_sacrifice_window::empty_backpack(message& msg)
     return 0;
 }
 
-// The all-artifacts callback first offers each of the sixteen admissible doll
-// slots, then expands empty_backpack to fill whatever offering slots remain.
+// Retail bug: All Artifacts checks slots 0 through 15, then the
+// backpack. It skips the fifth miscellaneous slot added in Shadow
+// of Death along with the catapult and spellbook.
 //
-// Evidence: Dreamcast records scopes around the update_slot and
-// update_artifact_widget calls in the two refresh loops. The last case in
-// type_artifact_offering::set flows into the common multiplier (SoD 3.1
-// 0x64b2d8, Dreamcast 0x123ee6). With both loops braced, a final break
-// there changes VC6's expansion of update_backpack in this callback.
+// Evidence: Complete 0x5644f4 stops at 16. The last case in
+// type_artifact_offering::set flows into the multiplier in SoD
+// 0x64b2d8 and Dreamcast 0x123ee6. A final break there changes
+// whether VC6 inlines update_backpack here.
 VA(0x00564340, 0x35f)
 DC_ADDRESS(0x1269ac, 0xc4)
-MAC_ADDRESS(0x15a6e0, 0x154)  // callback address-take + dc name/signature/order
+MAC_ADDRESS(0x15a6e0, 0x154)
 OD_ADDRESS(0x650900, 0x120)
 DC_LOC(1365, 34)
 int type_sacrifice_window::all_artifacts(message& msg)
@@ -1431,6 +1394,8 @@ int type_sacrifice_window::all_artifacts(message& msg)
     return 0;
 }
 
+// Both modes use the same right-click explanation in HELP.TXT.
+// The rollover text differs between artifacts and creatures.
 VA(0x005646a0, 0x269)
 DC_ADDRESS(0x126a70, 0x1ec)
 MAC_ADDRESS(0x15a834, 0x2a8)
@@ -1522,18 +1487,17 @@ int type_sacrifice_window::sacrifice_creatures(message& msg)
     return 0;
 }
 
-// The Dreamcast line map places this one-purpose helper at source line 1499.
-// Inlined into clear. ExitDialog repeats the same order: original equipped
-// slot, any legal equipped slot, backpack, then a final arbitrary
-// equipped-slot fallback.
+// Try to put equipment back before using backpack space. An item
+// from the backpack goes there first. Both paths try any legal
+// equipment slot if the backpack is full.
 DC_ADDRESS(0x126cc4, 0x5a)
 MAC_ADDRESS(0x15abb0, 0x94)
 DC_LOC(1499, 16)
 void type_sacrifice_window::return_artifact(
     const type_artifact_offering& artifact)
 {
-    if (artifact.source < kNumArtifactSlots + 1) {
-        if (current_hero->equip_artifact(artifact, TArtifactSlot(artifact.source)))
+    if (artifact.source < kNumArtifactSlots) {
+        if (current_hero->equip_artifact(artifact, artifact.source))
             return;
         if (current_hero->equip_artifact(artifact, eArtifactSlotAny))
             return;
@@ -1543,8 +1507,6 @@ void type_sacrifice_window::return_artifact(
     current_hero->equip_artifact(artifact, eArtifactSlotAny);
 }
 
-// The Dreamcast line map places clear at source line 1521; inlined into
-// sacrifice_artifacts.
 DC_ADDRESS(0x126d20, 0x78)
 MAC_ADDRESS(0x15ac44, 0xb0)
 DC_LOC(1521, 18)
@@ -1603,6 +1565,8 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
 
     TCreatureType type = current_hero->heroArmy.armies[slot];
     long old_value = sacrifice_value(type);
+    // Round each stack's old and new awards down separately, so
+    // changing the amount in small steps gives the same total.
     long oldExperience = static_cast<long>(
         (creature_offerings[slot].m_amount * old_value)
         * current_hero->GetExperienceBonusFactor());
@@ -1618,8 +1582,7 @@ void type_sacrifice_window::set_creature_sacrifice(long slot, long new_amount)
     }
 }
 
-// Inlined at both callers (Mac retains it). The scan preserves one troop
-// only when every other army slot has already been offered to its limit.
+// Keep one troop if every other stack is already fully offered.
 DC_ADDRESS(0x126ed8, 0x54)
 MAC_ADDRESS(0x15aecc, 0x114)
 DC_LOC(1599, 20)
@@ -1660,17 +1623,24 @@ int type_sacrifice_window::all_creatures(message& msg)
 
     if (msg.codeX == widget::WIDGET_DESELECT
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        // Dead in retail (never read; SoD 3.1 /Od 0x6512f0, unconfirmed in
-        // Complete): a flag cleared here that nothing reads (name not
-        // recovered).
+        // Dead in retail (never read; SoD 3.1 /Od 0x6512f0, unconfirmed in Complete):
+        // This local flag is cleared but never tested.
         bool unused = false;
         type_sacrifice_window* window =
             static_cast<type_sacrifice_window*>(msg.window);
+        // Work backwards so the lowest occupied slot keeps one troop
+        // when starting with an empty altar.
         slot = armyGroup::ARMY_GROUP_SLOT_COUNT;
         while (slot--) {
             amount = window->get_max_amount(slot);
             window->set_creature_sacrifice(slot, amount);
         }
+        // Retail bug: All keeps the slider limit from the last click.
+        // Select the first of two full stacks, then choose All. Max
+        // can still offer the last troop that All left behind.
+        //
+        // Evidence: 0x56522f sets the range when selecting a stack.
+        // All and Max read the same old limit at 0x564da3 and 0x564e2a.
         amount = window->creature_slider->get_maximum();
         window->creature_slider->SetState(amount);
         window->update_experience();
@@ -1784,7 +1754,7 @@ void type_sacrifice_window::creature_click(
             std::string buffer;
             buffer = format_string(
                 (*GameText)[GENERAL_TEXT_SACRIFICE_CREATURE_FORMAT],
-                GetArmyName(current_hero->heroArmy.armies[slot], 2));
+                GetArmyName(current_hero->heroArmy.armies[slot]));
             creature_name_widget->SetText(buffer.c_str());
             creature_name_widget->set_visible(true);
             creature_offerings[slot].m_offeringSelectionFrame->set_visible(true);
@@ -1845,9 +1815,8 @@ void type_sacrifice_window::handle_widget_hover(widget* current_widget)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// DC source line 1846.
-// The retail slot is the skeleton window's identical override; both source
-// methods stay, with one RVA claim.
+// Evidence: the altar, transformer and university share the same
+// WindowHandler address in Windows. Dreamcast emits all three bodies.
 DC_ADDRESS(0x127484, 0x36)
 MAC_ADDRESS(0x15b76c, 0x5c)
 DC_LOC(1846, 8)
@@ -1861,13 +1830,15 @@ int type_sacrifice_window::WindowHandler(message& msg)
     return 0;
 }
 
-// Complete returns any held artifact to its original equipped slot where
-// possible, then tries an arbitrary equipped slot, the backpack, and finally
-// the arbitrary equipped path once more before closing the modal dialog.
-// DC line 1866 calls return_artifact (inlined).
+// Retail bug: a turn timeout or a network abort returns only the
+// artifact on the cursor. The other items already on the altar
+// are lost. The normal exit button calls clear() to return them all.
+//
+// Evidence: CAdvPopup calls slot 14 at 0x41b1e8 and 0x41b234.
+// The altar's override at 0x565430 visits only holding_artifact.
 VA(0x00565430, 0x80)
 DC_ADDRESS(0x1274bc, 0x38)
-MAC_ADDRESS(0x15b7c8, 0x70)  // anchor-vtable slot 14
+MAC_ADDRESS(0x15b7c8, 0x70)
 DC_LOC(1859, 13)
 int type_sacrifice_window::ExitDialog(message& msg)
 {
@@ -1883,10 +1854,7 @@ int type_sacrifice_window::ExitDialog(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// The transformer dialog's creature slots. Retail 0x5654c0 forwards TWO
-// dwords, +0x48 then +0x4c, ahead of right_click - creature_click's
-// (side, slot, right_click) - and the Dreamcast constructor takes exactly
-// that pair as (new_group, new_slot).
+// Each transformer slot remembers its pane and its position in that army.
 class type_transformer_slot : public iconWidget {
 public:
     long m_group;
@@ -1900,7 +1868,6 @@ public:
 };
 SIZE(type_transformer_slot, 0x50);
 
-// Inlined at both calls in the transformer icon grid.
 DC_ADDRESS(0x1274f4, 0xa4)
 MAC_ADDRESS(0x15b838, 0x80)
 DC_LOC(1891, 4)
@@ -1917,13 +1884,12 @@ type_transformer_slot::type_transformer_slot(
 // The slot widgets share this deleting destructor.
 VA_COMPGEN(0x0055fd70, 0x21, SCALAR_DELETING_DTOR, type_transformer_slot)
 
-VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)  // dc 0x128764
+VA_COMPGEN(0x005654b0, 0x5, IMPLICIT_DTOR, type_transformer_slot)
 MAC_COMPGEN_ADDRESS(0x15d484, 0x60, IMPLICIT_DTOR, type_transformer_slot)
 
-// The public UAA_N_N0 signature preserves native Boolean click values.
 VA(0x005654c0, 0x2a)
 DC_ADDRESS(0x127598, 0x26)
-MAC_ADDRESS(0x15b8b8, 0x48)  // linkorder + the +0x48/+0x4c pair
+MAC_ADDRESS(0x15b8b8, 0x48)
 OD_ADDRESS(0x651e40, 0x4a)
 DC_LOC(1900, 8)
 bool type_transformer_slot::handle_click(
@@ -1937,11 +1903,12 @@ bool type_transformer_slot::handle_click(
     return false;
 }
 
-// Skeleton transformer targets, indexed by creature type; retail .rdata
-// 0x6412fc directly after create_artifact_widgets' row_size (read by
-// update, creature_click, all_creatures and sacrifice). Defined with the
-// transformer code: at the top of the file VC6 would place it ahead of
-// that function's local statics.
+// Green, Gold, Red, Black, Azure, Crystal, Faerie and Rust Dragons
+// and both Hydras become Bone Dragons. The rest become
+// Skeletons. A Bone Dragon can therefore be transformed again.
+//
+// Evidence: Complete 0x6412fc follows the altar's local row_size
+// array. Moving the table ahead of the altar code reverses them.
 DATA(0x006412fc) static const TCreatureType
     g_skeletonTransformerTargets[kNumCreatureTypes] = {
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
@@ -1975,11 +1942,14 @@ DATA(0x006412fc) static const TCreatureType
     eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
 };
 
-// The transformer dialog's own deleting-destructor/destructor pair.
 VA_COMPGEN(0x00565f30, 0x21, SCALAR_DELETING_DTOR, type_skeleton_window)
 
-// Chinese SoD calls push_back nine times. Passing whole rows to the
-// two six-icon grids keeps the final push's nested size() inline.
+// Each army has two rows of three slots and one centered slot.
+// See the altar's create_creature_widgets for the shared layout.
+//
+// Evidence: Chinese SoD 0x651ea0 calls push_back nine times. Passing
+// each six-icon grid its whole array row preserves the final inlined
+// size() call in Windows.
 VA(0x005654f0, 0xA3C)
 DC_ADDRESS(0x1275c0, 0x448)
 MAC_ADDRESS(0x15b900, 0x99c)
@@ -2074,16 +2044,16 @@ type_skeleton_window::~type_skeleton_window()
 {
     for (unsigned int i = 0; i < death_samples.size(); i++) {
         gpSoundManager->StopSample(death_samples[i]->memSample.memHSample);
-        // The preceding dereference and Complete release are unguarded.
         ResourceManager::Dispose(static_cast<resource*>(death_samples[i]));
     }
     delete_widgets();
 }
 
-// Source line 2144
-// CreatureClick also hides a border but interleaves update/hover
-// operations; no call here.
+// Dead in retail (never called; SoD 3.1 /Od 0x652900, unconfirmed in Complete):
+// creature_click refreshes both slots and clears the hover state
+// between hiding the border and clearing the selection.
 DC_ADDRESS(0x127a8c, 0x3e)
+OD_ADDRESS(0x652900, 0x55)
 DC_LOC(2144, 8)
 void type_skeleton_window::unselect()
 {
@@ -2094,8 +2064,7 @@ void type_skeleton_window::unselect()
     selected_index = -1;
 }
 
-// All Complete callers inline this ordinary source helper (Mac retains it):
-// the transformed-army scan and the two terminal button states.
+// Transformation is available if any stack on the right would change.
 DC_ADDRESS(0x127acc, 0x9c)
 MAC_ADDRESS(0x15c3f8, 0x178)
 DC_LOC(2157, 10)
@@ -2223,10 +2192,9 @@ void type_skeleton_window::creature_click(
     }
 }
 
-// Slot 9, after creature_click in the Dreamcast roster's order.
 VA(0x005666f0, 0x2e)
 DC_ADDRESS(0x128048, 0x36)
-MAC_ADDRESS(0x15cbe8, 0x5c)  // anchor-callee (CAdvPopup slot 9) + linkorder
+MAC_ADDRESS(0x15cbe8, 0x5c)
 DC_LOC(2281, 8)
 int type_skeleton_window::WindowHandler(message& msg)
 {
@@ -2238,9 +2206,12 @@ int type_skeleton_window::WindowHandler(message& msg)
     return 0;
 }
 
-// Source line 2293
-// The retail slot is the identical body claimed by
-// type_university_window::ExitDialog; both classes own this override.
+// Retail bug: a turn timeout or network abort bypasses exit_click,
+// so stacks in the transformer never move back to the caller's army.
+//
+// Evidence: the transformer and university share ExitDialog at
+// 0x5f1180. The transformer destructor releases sounds and widgets
+// but never calls move_all_armies.
 DC_ADDRESS(0x128080, 0x16)
 MAC_ADDRESS(0x15cc44, 0x2c)
 DC_LOC(2293, 4)
@@ -2317,9 +2288,8 @@ void type_skeleton_window::create_creature_icons(
     }
 }
 
-// DC records move_all_armies as file-static and both transformer callbacks
-// as callers; inlined in both. Occupied source slots move into the same
-// destination slot when free, otherwise armyGroup::Add chooses a slot.
+// Keep a stack in the same slot if possible. Otherwise let Add
+// choose a destination.
 DC_ADDRESS(0x1282b0, 0x5e)
 MAC_ADDRESS(0x15d028, 0x84)
 DC_LOC(2385, 15)

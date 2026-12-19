@@ -1,7 +1,8 @@
 #include "va.h"
 #include "game.h"
 
-#include <crt_stdio.h>
+#include <stdio.h>
+#include <string.h>
 #include <strstream>
 
 #include "bottomviewsubwindow.h"
@@ -20,23 +21,8 @@
 #include "widget.h"
 #include "window.h"
 
-// Dreamcast bottomviewsubwindow.cpp:123/662 names GameTime::ElapsedSince;
-// :676-681 names widget::set_visible; the NewTurn, Kingdom, and EnemyTurn
-// constructors name TTextResource::operator[].
-
-// THE LOCAL NAMES BELOW ARE DREAMCAST CODEVIEW, NOT INVENTION. The DC
-// build's S_REGREL32 records for this compiland identify examples and
-// give their types: TBottomViewKingdom's `town_count` (LF_ARRAY of
-// T_INT4, length 16 - so `int[4]`, which also confirms the array's
-// width) and `text` (std::string); TBottomViewTown's `town_size_name`
-// (std::string); TBottomViewResourceMessage's parameter `res` and its
-// `char str[20]`; TBottomViewHero's record also names the std::string
-// `quantity_text` in the army loop. Other optimized locals can be absent.
-
-// Dreamcast bottomviewsubwindow.cpp:39 precedes the destructor at line 47.
-// The base constructor, inlined in all seven derived constructors and
-// otherwise unreferenced: TSubWindow's default constructor, then this
-// class's vptr, then the one body statement.
+// The adventure screen reuses this rectangle below the hero and town
+// lists. Each panel owns the widgets it adds to the parent window.
 DC_ADDRESS(0x0550b8, 0x5c)
 MAC_ADDRESS(0x05f188, 0x68)
 DC_LOC(39, 3)
@@ -64,48 +50,14 @@ type_bottom_view_window::~type_bottom_view_window()
     }
 }
 
-// The seven derived classes declare no destructor - none owns storage that
-// needs releasing - so each compiler-generated one is the base destructor
-// inlined (its widget-removal loop and its ??1TSubWindow call).
-
-// Each pair follows its class's constructor in source order (the Dreamcast
-// line order 77, 146, 197, 222, 352, 515, 599); each derived table's only
-// reference is in its constructor, whose caller is the matching
-// advManager::UpdBottomViewXxx.
-
-// Slot 1 corroborates the two classes DC gives an animate override to:
-// 0x63bb0c and 0x63bb44 point at their own bodies (0x4511a0, 0x4536f0)
-// while the other five share the base's 0x5bc690.
-
-// 0x4521f0 is TBottomViewTown's constructor, not type_bottom_view_window's.
-
-// The empty base hook is shared (folded) with five presentation-only
-// subclasses.
+// Only the new-turn and enemy-turn panels animate.
 DC_ADDRESS(0x055188, 0x4)
 DC_LOC(64, 2)  // DC stub
 void type_bottom_view_window::animate()
 {
 }
 
-// The new-turn banner, and the first of the seven big derived
-// constructors. Every literal is read off the body:
-
-//   * the base is the same type_bottom_view_window(parent) inline as
-//     TBottomViewMessage's - TSubWindow's default ctor, the 0x63bb04 vptr,
-//     initialize(614, 400, 176, 166, parent) - followed here by this
-//     class's own 0x63bb0c store;
-//   * the backdrop is 'AdStatOt.pcx' at the full 176x166 with style 0x800,
-//     exactly as in TBottomViewMessage, and there is NO reserve() ahead of
-//     the three push_backs;
-//   * the calendar branch reads gpGame's three date words. THEN is taken
-//     when the day is 1 and the (week, month) pair is not (1, 1) - i.e.
-//     a week rolled over and it is not the game's opening week - and it
-//     announces the week: NewWeekN.def from the four-slot table and the
-//     calendar week caption. Otherwise it announces the day with the
-//     calendar day caption and plays newday.wav for 30 s on channel 3;
-//   * the icon is 175x166 (one pixel narrower than the backdrop), the text
-//     is 'medfont.fnt' in font::WHITE at 10,10,148,146, frameDelay is 100
-//     and lastStepTime is stamped at the very end.
+// Day one announces a new week except on the game's opening turn.
 VA(0x00450dd0, 0x319)
 DC_ADDRESS(0x05518c, 0x2bc)
 MAC_ADDRESS(0x05f2c0, 0x400)
@@ -122,7 +74,6 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     m_frame = 0;
 
     std::string text;
-    // DC names: local static char*[4] (type 0x581a, 16 bytes).
     DATA(0x00660ba0)
     static char* names[4] = {
         "NewWeek1.def", "NewWeek2.def", "NewWeek3.def", "NewWeek4.def"
@@ -186,29 +137,8 @@ void TBottomViewNewTurn::animate()
     m_lastStepTime = GameTime::Get();
 }
 
-// E:\gamedcs\bottomviewsubwindow.cpp:146
-// The resource-award banner: TBottomViewMessage's text panel plus, when
-// a resource is named, its icon and the awarded quantity centred under
-// it. Read off the body:
-
-//   * the same 'AdStatOt.pcx' backdrop and the same 'smalfont.fnt'
-//     message widget as TBottomViewMessage, at 156x146 rather than
-//     148x146, behind a reserve(5);
-//   * a NEGATIVE resource means "no award": the whole icon-and-quantity
-//     block, ostrstream included, sits inside that one guard;
-//   * 'resour82.def' is fetched through ResourceManager::GetSprite and
-//     the sprite's own Width/Height size the widget - the icon is
-//     centred with `(width - Width) / 2` (retail's cdq/sar signed
-//     halving) at y=50, and the quantity line sits at Height + 55;
-//   * the quantity is measured before it is drawn: LineWidth of the
-//     streamed text gives the widget's width and the font's `height`
-//     byte its height, both read through the same global font pointer
-//     in two separate loads. str() is therefore called TWICE, and both
-//     expansions carry their own freeze(true);
-//   * the sprite is released through ResourceManager::Dispose; its
-//     inline wrapper owns the virtual CSprite::Dispose call.
-// DC also records `char str[20]` inside the resource guard; it has no
-// corresponding live storage in this optimized Complete body.
+// A negative resource leaves just the message. Otherwise center the icon
+// at y=50 and place the measured quantity five pixels below its bottom.
 VA(0x00451220, 0x393)
 DC_ADDRESS(0x0554ac, 0x2bc)
 MAC_ADDRESS(0x05f7a4, 0x41c)  // anchor-vtable 0x63bb1c + advManager::UpdBottomViewResMsg
@@ -247,7 +177,6 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
             BOTTOM_VIEW_RESOURCE_QUANTITY_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         quantityText.freeze(false);
-        // DC bottomviewsubwindow.cpp:176 names the canonical Dispose wrapper.
         ResourceManager::Dispose(sprite);
     }
 
@@ -263,9 +192,6 @@ VA_COMPGEN(0x00454450, 0x284, OSTREAM_INSERT_CSTR, char)
 
 VA_COMPGEN(0x00454150, 0xA4, STREAMBUF_XSPUTN, char)
 
-// The default ostrstream retains these consecutive Dinkumware bodies in
-// bottomviewsubwindow.obj. The object symbols, retail calls and vtable
-// slots identify the constructors and destructor variants.
 VA_COMPGEN(0x004515c0, 0x10, CLASS_CTOR, ios_base)
 
 VA_COMPGEN(0x004515d0, 0x21, SCALAR_DELETING_DTOR, ios_base)
@@ -317,19 +243,16 @@ VA_COMPGEN(0x00451a00, 0x21, SCALAR_DELETING_DTOR, TBottomViewMessage)
 VA_COMPGEN(0x00451a30, 0x78, IMPLICIT_DTOR, TBottomViewMessage)
 MAC_COMPGEN_ADDRESS(0x0627d8, 0x60, IMPLICIT_DTOR, TBottomViewMessage)
 
-// The hero banner: the acting player's current hero with portrait, name,
-// the four primary skills, spell points, morale, luck and army stacks.
+// The hero keeps empty army slots in place. The town packs its stacks
+// into the same seven positions, skipping empty slots.
 //
-// Evidence: Dreamcast line 229 calls game::GetCurrHero. The stat row and
-// the army block number their widgets from a running `id`: line 241 loads
-// 0x7d3 ahead of the line-245 loop, line 252 increments it after the push
-// and line 290 reloads it with 0x7db for the army loop (Mac keeps the same
-// counter beside `i`). The mana, morale and luck ids are constants, out of
-// code order. Lines 273..278 count the occupied slots in place, with no
-// armyGroup::GetNumArmies call (Mac 0x60448..0x604c8 has none either), where
-// TBottomViewTown calls it. Each quantity arm builds and destroys its own
-// format_string temporary (frame slots -0x40 and -0x50). The locals follow
-// the SoD 3.1 /Od body (0x498ac0).
+//   Army slots    A . B . C D .
+//   Hero panel                  Town panel
+//       A   .   B                  A   B   C
+//     .   C   D   .              D   .   .   .
+//
+// Evidence: DC counts occupied slots inline here, but the town calls
+// GetNumArmies. Mac 0x60448..0x604c8 confirms the separate count.
 VA(0x00451ab0, 0x68A)
 DC_ADDRESS(0x0558a8, 0x54c)
 MAC_ADDRESS(0x05fdd4, 0x9b4)  // anchor-vtable 0x63bb2c + advManager::UpdBottomViewHero
@@ -338,11 +261,7 @@ DC_LOC(222, 118)
 TBottomViewHero::TBottomViewHero(heroWindow* parent)
     : type_bottom_view_window(parent)
 {
-    // The four primary-skill number boxes, one row across the portrait's
-    // right; the loop walks this table with an 8-byte step and tests its
-    // own cursor against &[2] for the "power and knowledge floor at 1"
-    // arm, which is what proves the row is a table and not four literals.
-    // Dreamcast names this local static primary_loc (POINT[4]).
+    // Primary skills run across the right side of the portrait.
     DATA(0x00660bb0)
     static POINT primary_loc[kNumPrimarySkills] = {
         { 65, 51 }, { 92, 51 }, { 120, 51 }, { 148, 51 }
@@ -442,28 +361,11 @@ VA_COMPGEN(0x00452140, 0x21, SCALAR_DELETING_DTOR, TBottomViewHero)
 VA_COMPGEN(0x00452170, 0x78, IMPLICIT_DTOR, TBottomViewHero)
 MAC_COMPGEN_ADDRESS(0x062778, 0x60, IMPLICIT_DTOR, TBottomViewHero)
 
-// The town banner: the acting player's current town with portrait, name,
-// hall and fort levels, garrison-hero marker, silo resources, gold income
-// and garrison stacks. The widget ids are the values of Dreamcast's
-// TQuickTownWindow::EWidgetIDs (2001..2009), and the silo sweep and the
-// quantity text are those of that window's town constructor.
+// The town panel shares the portrait, hall, fort and income widget IDs
+// with TQuickTownWindow.
 //
-// Evidence: Dreamcast records two locals. std::string town_size_name is
-// constructed from gTownSizeNames[level] and never read again. EGameResource
-// resource[3] holds the silo sweep's own counter in its first element: lines
-// 406..413 keep the counter at the array's address and store it through
-// resource[count], and the icons read resource[1] and resource[2]. Lines
-// 369/371/373, 382/384/386 and 402 call town::HasBuilding for the hall
-// ladder, the fort ladder and the silo gate (line 373 passes 13 itself, not
-// IsCapitol), every arm unbraced. Line 443 computes the army count on its own
-// row ahead of the line-447 test. Dreamcast and Mac call the mutable
-// town::get_army every time (Mac 0x61174, 0x611a0, 0x6127c, 0x61294 and
-// 0x612b4 call 0x1b6fdc, not the const 0x1b7020). The locals follow the
-// SoD 3.1 /Od body (0x4994c0).
-//
-// Which operand the hall and fort tests overwrite depends on town.h's sized
-// `bitNumber[64]` declaration ("Which AND operand a HasBuilding chain
-// overwrites" in docs/vc6/regalloc.md).
+// Evidence: DC keeps the silo cursor in resource[0]. Mac calls the
+// mutable town::get_army throughout, starting at 0x61174.
 VA(0x004521f0, 0x8D4)
 DC_ADDRESS(0x055df4, 0x5c4)
 MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomViewTown
@@ -478,10 +380,6 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         { 18, 121 }, { 54, 121 }, { 90, 121 }, { 126, 121 }
     };
 
-    // Locals as the /Od SoD 3.1 body has them (0x4994c0): i at function
-    // scope ahead of which; one level variable for the hall frame and then
-    // the fort frame; the silo icons through a typed local in each arm;
-    // displaySlot ahead of id.
     int i;
 
     Widgets.reserve(25);
@@ -505,6 +403,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     else if (which->HasBuilding(HALL_CAPITOL_ID, false))
         level = 3;
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x4994c0, confirmed in Complete):
+    // The panel constructs the hall name but only displays the icon.
     std::string town_size_name = gTownSizeNames[level];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
@@ -560,8 +460,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     int numArmies = which->get_army().GetNumArmies();
     if (numArmies > 0) {
-        // DC lines 452/457/476 distinguish army slots from packed display
-        // positions. Keep the two-dimensional army_pos table's row boundary.
+        // Only nonempty stacks advance the display position.
         int displaySlot = 0;
         int id = 0x7d9;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -604,14 +503,8 @@ VA_COMPGEN(0x00452ad0, 0x21, SCALAR_DELETING_DTOR, TBottomViewTown)
 VA_COMPGEN(0x00452b00, 0x78, IMPLICIT_DTOR, TBottomViewTown)
 MAC_COMPGEN_ADDRESS(0x062718, 0x60, IMPLICIT_DTOR, TBottomViewTown)
 
-// E:\gamedcs\bottomviewsubwindow.cpp:515
-// The kingdom-overview banner: a hall-level census of the acting player's
-// towns above a two-row flag strip splitting the living players into
-// allies (the watching player's own flag included) and enemies.
-// The hall census calls town::HasBuilding three times (dc lines
-// 531/533/535), the check_included arm reading `active`.
-
-// DC line 524 calls _memset on the int[4] town_count local.
+// Count towns by their best hall. The two flag rows show living players,
+// with the viewer's own flag among the allies.
 VA(0x00452b80, 0x620)
 DC_ADDRESS(0x0563b8, 0x4c8)
 MAC_ADDRESS(0x061434, 0x8a4)  // anchor-vtable 0x63bb3c + advManager::UpdBottomViewKingdom
@@ -691,17 +584,8 @@ VA_COMPGEN(0x004531a0, 0x21, SCALAR_DELETING_DTOR, TBottomViewKingdom)
 VA_COMPGEN(0x004531d0, 0x78, IMPLICIT_DTOR, TBottomViewKingdom)
 MAC_COMPGEN_ADDRESS(0x0626b8, 0x60, IMPLICIT_DTOR, TBottomViewKingdom)
 
-// The enemy-turn banner. Read off the body:
-//
-//   * the backdrop is 'AdStatNx.pcx' - the Nx twin of the Ot bitmap the
-//     other six use - at the full 176x166 with style 0x800;
-//   * 'crest58.def' at (20,51,58,64) with the acting player's position
-//     as its FRAME, then the two hourglass halves at the same
-//     (98,51,58,64): 'HourSand.def' (frame reset to 0) and
-//     'HourGlas.def';
-//   * the two captions only exist when the acting player is human -
-//     the current-player caption at y=20 and the player's own name at y=123, both
-//     'medfont.fnt' in font::PRIMARY, centred, with id -1.
+// The active player's crest sits beside two superimposed sprites.
+// HourSand loops, while HourGlas tracks how much movement has been used.
 VA(0x00453250, 0x3EE)
 DC_ADDRESS(0x056880, 0x33c)
 MAC_ADDRESS(0x061cd8, 0x5fc)
@@ -768,7 +652,7 @@ VA_COMPGEN(0x00455820, 0x10B, CLASS_CTOR, numpunct)
 VA_COMPGEN(0x00453670, 0x78, IMPLICIT_DTOR, TBottomViewEnemyTurn)
 MAC_COMPGEN_ADDRESS(0x062658, 0x60, IMPLICIT_DTOR, TBottomViewEnemyTurn)
 
-// `player` is a local, not a repeated `gpGame->players[player_id]`.
+// The initial movement budget includes an extra 1000 points per player.
 DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
 DC_LOC(646, 12)
@@ -784,8 +668,8 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
     return total;
 }
 
-// SoD 3.1 /Od 0x49b270 declares every local at the top, clears the mobility
-// total before the hero walk and clamps against the stored row itself.
+// Every tick can advance the glass by one frame toward its target.
+// Gaining movement points during a turn never turns the glass back.
 VA(0x004536f0, 0x271)
 DC_ADDRESS(0x056c14, 0x1e4)
 MAC_ADDRESS(0x06236c, 0x2ec)
@@ -871,7 +755,7 @@ VA_COMPGEN(0x00453f50, 0xA9, CLASS_CTOR, basic_streambuf)
 // COMDAT pairing: num_put::0?$num_put.
 VA_COMPGEN(0x004546e0, 0x5C, CLASS_CTOR, num_put)
 
-// COMDAT pairing: sentry::1sentry, mnemonic agreement 0.911.
+// COMDAT pairing: sentry::1sentry.
 VA_COMPGEN(0x00454320, 0x63, IMPLICIT_DTOR, sentry)
 
 // COMDAT pairing: fpos::0?$fpos.
@@ -919,10 +803,6 @@ VA_COMPGEN(0x00454d60, 0x1B2, NUM_PUT_DO_PUT, char)
 // COMDAT pairing: bad_cast::_Doraise.
 VA_COMPGEN(0x00453c80, 0x1D, EXCEPTION_DORAISE, bad_cast)
 
-// The three destructor pairs this compiland's <iostream> surface leaves,
-// each identified by the vtable its body stores: bad_cast's (tail-jumping
-// ??1exception), basic_ios<char>'s (tail-jumping ??1ios_base), and the
-// wrappers over ??1basic_streambuf and ??1numpunct<char>.
 VA_COMPGEN(0x00453c70, 0xB, IMPLICIT_DTOR, bad_cast)
 
 VA_COMPGEN(0x00453ca0, 0x21, SCALAR_DELETING_DTOR, bad_cast)

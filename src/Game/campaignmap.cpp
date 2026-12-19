@@ -6,11 +6,12 @@
 
 #include "campaignmap.h"
 
-#include "ownership.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
-// Dreamcast places both tables in this anonymous namespace.
+// Evidence: Dreamcast places both tables in this anonymous namespace.
 namespace {
 
 // Region rows follow scenario order, which can differ from filename order.
@@ -550,9 +551,9 @@ TCampaignMapTraits::TRegionTraits g_spRegionTraits[4] = {
     }
 };
 
-// The empty row has no name in camptext.txt.
+// Row zero has no entry in camptext.txt.
 DATA(0x00663538)
-TCampaignMapTraits aCampaignMapTraitsImp[21] = {
+TCampaignMapTraits aCampaignMapTraitsImp[kNumShadowOfDeathCampaigns] = {
     { NULL, NULL, 0, NULL },
     { NULL, "G1_bg.pcx", 3, aGood1RegionTraits },
     { NULL, "G2_bg.pcx", 4, aGood2RegionTraits },
@@ -578,9 +579,9 @@ TCampaignMapTraits aCampaignMapTraitsImp[21] = {
 
 } // namespace
 
-// Dreamcast has eight entries including the empty row.
+// Evidence: Dreamcast has eight entries including the empty row.
 DATA(0x00663688)
-const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
+const TCampaignMapTraits (&akCampaignMapTraits)[kNumShadowOfDeathCampaigns] = aCampaignMapTraitsImp;
 
 VA(0x0045dee0, 0x310)
 DC_ADDRESS(0x05af64, 0x22c)
@@ -595,10 +596,10 @@ bool InitializeCampaignMapTraitsTable()
     DATA(0x00694e00)
     static TAutoArrayPtr<char> pAutoTextBuf;
 
-    // The exported map rows point to const regions. Keep the writable
-    // pointers in map order for loading region names.
+    // Callers see read-only regions. Use the writable arrays in map
+    // order to fill in their names.
     DATA(0x0063bc50)
-    static TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
+    static TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[kNumShadowOfDeathCampaigns] = {
         NULL,
         aGood1RegionTraits,
         aGood2RegionTraits,
@@ -633,14 +634,14 @@ bool InitializeCampaignMapTraitsTable()
     unsigned strSize = 0;
     int textLine = 1;
     unsigned campaign;
-    for (campaign = 0; campaign < 21; ++campaign) {
+    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
         strSize += strlen(pTextResource->GetText(textLine)) + 1;
         ++textLine;
     }
 
-    for (campaign = 0; campaign < 21; ++campaign) {
+    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
         while (strlen(pTextResource->GetText(textLine)) == 0)
@@ -658,11 +659,11 @@ bool InitializeCampaignMapTraitsTable()
     if (!pAutoTextBuf.get())
         return false;
 
-    // Dreamcast names pSrc. Separate lengths in the two copy loops
+    // Evidence: Dreamcast names pSrc. Separate lengths in the two copy loops
     // reproduce the stack slots in Chinese SoD at 0x4ab640.
     char* destination = pAutoTextBuf.get();
     textLine = 1;
-    for (campaign = 0; campaign < 21; ++campaign) {
+    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
         const char* pSrc = pTextResource->GetText(textLine);
@@ -673,7 +674,7 @@ bool InitializeCampaignMapTraitsTable()
         ++textLine;
     }
 
-    for (campaign = 0; campaign < 21; ++campaign) {
+    for (campaign = 0; campaign < kNumShadowOfDeathCampaigns; ++campaign) {
         if (akCampaignMapTraits[campaign].m_numRegions <= 0)
             continue;
         while (strlen(pTextResource->GetText(textLine)) == 0)

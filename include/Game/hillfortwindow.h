@@ -10,38 +10,18 @@ struct message;
 
 extern const float hill_fort_discount[7];
 
-// Retail vtable 0x63eb68 has heroWindow's nine-slot shape; the constructor
-// invokes heroWindow directly and installs that derived vptr.
-
-// PROVEN layout. The Dreamcast fieldlist 0x5209 gives the tail as slot[560 B]
-// @68, totalCost @628, UpgradeAllButtonState @656,
-// RolloverWidget @660, size 664 - i.e. base + 7*80 + 7*4 + 4 + 4 over a
-// 68-byte STLport heroWindow. Retail's heroWindow is 0x4c (the Dinkumware
-// vector is four bytes wider), and every offset then falls out of the
-// retail bytes:
-//   * UpgradeSlot 0x4e8500 scales `which` by 0x50 (`lea eax,[edi+edi*4]`
-//     / `shl eax,4`) and reads [this + which*0x50 + 0x8c/0x90/0x98], so
-//     the stride is 0x50 and the array base is 0x4c;
-//   * the handler 0x4e8850 reads UpgradeAllButtonState at [this + 0x298],
-//     which is 0x4c + 7*0x50 + 7*4 exactly - the DC 656 with the four-byte
-//     base shift, closing the arithmetic from the other end;
-//   * Recalculate 0x4e7eb0 walks the slot row with `lea ebx,[this+0x90]` /
-//     `add ebx,0x50` and touches every member below through it, and clears
-//     totalCost with `lea edi,[this+0x27c]` / `mov ecx,7` / `rep stosd`.
 static void UpdateHillFort(bool bFirstUpdate);
-// DC HillFortWindowHandler is (static) too; the class befriends it. Retail
-// /Gr passes the message by reference in ECX, matching DoDialog.
 static int HillFortWindowHandler(message& msg);
 
 class THillFortWindow : public heroWindow {
-    // Recovered UpdateHillFort calls this window's private Recalculate.
     friend void UpdateHillFort(bool bFirstUpdate);
+    friend int HillFortWindowHandler(message& msg);
+
 public:
-    // Dreamcast THillFortWindow::EWidgetIDs (fieldlist 0x5200), verbatim.
-    // Retail corroborates the anchors: the constructor builds 0xc8/0xc9/
-    // 0xca/0xcb, HandleClick brackets 0xcb..0xda and normalizes the
-    // CREATURE_NUM row onto the CREATURE_PORTRAIT row with `add esi,-7`,
-    // and the handler maps 0x105..0x10b onto the seven slots.
+    THillFortWindow();
+    virtual ~THillFortWindow();
+    void DoModal();
+
     enum EWidgetIDs {
         BACKGROUND_ID = 200,
         ROLLOVER_ID = 201,
@@ -113,69 +93,40 @@ public:
         UPGRADE_BUTTON_7_ID = 267
     };
 
-    // Dreamcast fieldlist 0x5204 (THillFortWindow::__unnamed); retail
-    // corroborates it as the constructor's Widgets.reserve argument
-    // (`cmp edx,0x3c` / `push 0xf0`).
-    enum { NWIDGETS = 60 };
-
-    // One upgrade row. Retail proves every member and the 0x50 stride:
-    // the three text caches are cleared byte-wise at +0x00/+0x0a/+0x14
-    // and sprintf'd into at exactly those offsets; cost[] is the seven
-    // dwords `rep stosd` clears at +0x20 and get_upgrade_cost fills;
-    // resourceIndex is the -1-seeded dword at +0x3c that the
-    // non-gold accumulation loop writes; and the four trailing dwords
-    // are the creature type, its count, its dwelling level and the
-    // tri-state the two icon tables index.
+    // Each row holds the creature count and the two costs as display text.
     struct TUpgradeSlot {
-        char m_countText[10];         // +0x00
-        char m_goldCost[10];      // +0x0a
-        char m_resourceCost[12];  // +0x14
-        long m_cost[NUM_RESOURCES];             // +0x20
-        int m_resourceIndex;        // +0x3c
-        TCreatureType m_type;                 // +0x40 (TCreatureType domain)
-        int m_count;                // +0x44
-        int m_level;                // +0x48
-        int m_state;                // +0x4c
+        char m_countText[10];             // +0x00
+        char m_goldCost[10];              // +0x0a
+        char m_resourceCost[12];          // +0x14
+        long m_cost[NUM_RESOURCES];       // +0x20
+        int m_resourceIndex;              // +0x3c
+        TCreatureType m_type;             // +0x40
+        int m_count;                      // +0x44
+        int m_level;                      // +0x48
+        int m_state;                      // +0x4c
     };
 
-    // slot[].state and UpgradeAllButtonState share this domain: it is
-    // the index into the two .rdata icon tables (0x63eb34 / 0x63eb40),
-    // whose entries are aphlf1y/aphlf1g/aphlf1r and aphlf4y/4g/4r.
+    // Both upgrade buttons use the same three icon colors.
     enum EUpgradeState {
         UPGRADE_STATE_NONE = 0,
         UPGRADE_STATE_AFFORDABLE = 1,
         UPGRADE_STATE_TOO_EXPENSIVE = 2
     };
 
-    THillFortWindow();
-    virtual ~THillFortWindow();
-    void DoModal();
-
 private:
-    TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];   // +0x4c
-    // The summed upgrade cost of every upgradable slot: a resource row
-    // (GOLD-indexed, checked by CanAfford against the player's resources).
-    long totalCost[NUM_RESOURCES];                         // +0x27c
-    int UpgradeAllButtonState;                             // +0x298
-    const widget* RolloverWidget;                                // +0x29c
+    TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x4c
+    long totalCost[NUM_RESOURCES];                      // +0x27c
+    int UpgradeAllButtonState;                          // +0x298
+    enum { NWIDGETS = 60 };
 
-public:
-    // DC free HillFortWindowHandler (0xd7458) calls these private methods;
-    // retail 0x4e8850 retains the same callback relationship.
-    friend int HillFortWindowHandler(message& msg);
+    const widget* RolloverWidget;                       // +0x29c
 
-private:
     int convertID2HelpID(int id) const;
     void HandleClick(message& msg);
     void Recalculate(bool DrawDimmedButtons);
     void UpgradeSlot(int which, bool show_message);
-private:
-    // DC fieldlist 0x5209 marks these helpers private; the callback calls them.
-    friend int HillFortWindowHandler(message& msg);
-    // hillfortwindow.cpp:500.
     void UpgradeAll();
 
-    // const receiver proven.
     DC_ADDRESS(0x0d7764, 0x10)
     DC_LOC(170, 1)
     TCreatureType GetCreatureType(int slotnum) const { return slot[slotnum].m_type; }

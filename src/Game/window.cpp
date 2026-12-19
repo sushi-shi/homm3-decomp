@@ -18,12 +18,12 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Complete's 37-row window-text routing table.  Its initialized bytes occupy
-// 0x68c710..0x68c837; the immediately following jktext.txt literal at
-// 0x68c838 bounds the array independently.  SetWinText's +0/+2/+4 loads and
-// 8-byte stride prove the layout, and the values below are the pinned retail
-// initializer rather than an inferred enumeration. Dreamcast original:
-// gWinSetup, an external global of window.obj.
+// Match the seven sections of jktext.txt to their window and widget IDs.
+// InitializeWinSetupText fills the last column after loading the file.
+//
+//     window ID     6      9         12        14        22     24    25
+//     section      Hero Overview Shipyard Thieves Guild Tavern Gate Smith
+//     labels         9      1          2        20         2      2     1
 DATA(0x0068c710)
 SWinSetup gWinSetup[37] = {
     { 0x06, 0x0067, NULL }, { 0x06, 0x0068, NULL },
@@ -81,7 +81,18 @@ heroWindow::~heroWindow()
         delete background;
 }
 
-// update is forwarded as is to DrawWindow.
+// Save the background before darkening the shadow. A second pass over
+// a smaller rectangle leaves a lighter rim on each strip.
+//
+//     +----------------+  .  top of window
+//     |                |  .  8 pixels
+//     |                |##|
+//     |     window     |##|  right strip
+//     |                |##|
+//     +----------------+##|
+//        |################|  bottom strip
+//        +----------------+
+//     <8>
 VA(0x005feae0, 0x17A)
 DC_ADDRESS(0x19721c, 0xc4)
 MAC_ADDRESS(0x20af50, 0x208)
@@ -140,8 +151,6 @@ void heroWindow::Close(bool update)
     status = NO_STATUS;
 }
 
-// Shares the return-zero body. Mac retains this body;
-// CSingleSelPopup::handle_message calls it.
 DC_ADDRESS(0x19731c, 0x4)
 MAC_ADDRESS(0x20b1d0, 0x8)
 DC_LOC(194, 2)  // DC stub
@@ -150,13 +159,14 @@ int heroWindow::handle_message(message& msg)
     return 0;
 }
 
-// Shares the empty one-argument body.
 DC_ADDRESS(0x197320, 0x4)
 DC_LOC(202, 2)  // DC stub
 void heroWindow::handle_widget_hover(widget* current)
 {
 }
 
+// Draw from the head forward. Dispatch input from the tail backward.
+// Equal priorities keep insertion order. Priority -1 appends at the top.
 VA(0x005fecb0, 0xA5)
 DC_ADDRESS(0x197324, 0x8e)
 MAC_ADDRESS(0x20b1dc, 0x124)
@@ -176,6 +186,8 @@ void heroWindow::AddWidget(widget* newWidget, int newPriority)
     while (current && current->priority > newPriority)
         current = current->prevWidget;
     if (!current) {
+        // Retail bug: inserting before the head leaves the old head's
+        // previous link unchanged. A backward walk misses the new widget.
         newWidget->nextWidget = headWidget;
         newWidget->prevWidget = NULL;
         headWidget = newWidget;
@@ -217,6 +229,8 @@ void heroWindow::RemoveWidget(widget* killWidget)
         killWidget->prevWidget->nextWidget = killWidget->nextWidget;
         killWidget->nextWidget->prevWidget = killWidget->prevWidget;
     }
+    // Retail bug: this second unlink clears both ends when removing
+    // the head, even if the list still contains other widgets.
     widget* prev = killWidget->prevWidget;
     if (!prev) {
         tailWidget = NULL;
@@ -228,8 +242,8 @@ void heroWindow::RemoveWidget(widget* killWidget)
     }
 }
 
-// The recorded release body only unlinks matching widgets; the source-line
-// gap after RemoveWidget does not establish a missing delete statement.
+// Despite the name, this only removes the widgets from the message list.
+// Their owner remains responsible for deleting them.
 DC_ADDRESS(0x19742c, 0x54)
 DC_LOC(346, 23)
 void heroWindow::RemoveAndDeleteWidget(int inID)
@@ -243,11 +257,8 @@ void heroWindow::RemoveAndDeleteWidget(int inID)
     }
 }
 
-// DC's message& parameter and GetWidget(focusId) call at 391 are
-// canonical; GetWidget's tailWidget/prevWidget walk is inlined. DC413's
-// combat-over handling is absent from Complete: the focused widget's result
-// goes directly to the ordinary widget traversal. Also inlined in the 4-int
-// overload and both WidgetSet/ClearStatus.
+// The focused widget gets first refusal. If it returns zero, start over
+// at the tail. The focused widget may receive the message twice.
 VA(0x005fede0, 0x5E)
 DC_ADDRESS(0x197480, 0xb0)
 MAC_ADDRESS(0x20b3e8, 0xc4)  // linkorder bracket; widget Main-slot calls byte-proven
@@ -330,9 +341,11 @@ widget* heroWindow::GetWidget(int id)
     return NULL;
 }
 
-// Chinese SoD 3.1 (0x729500) runs the redraw between
-// gpMouseManager->Disable() (after the message) and Enable() (after the
-// screen update); English SoD 3.0, 3.1, 3.2 and Complete do not.
+// Chinese SoD calls Disable and Enable around the redraw. Both just
+// return the mouse manager's counter.
+//
+// Evidence: SoD 3.1 Chinese 0x729500 includes both calls. English SoD
+// 3.0, 3.1, 3.2 and Complete omit the pair.
 VA(0x005ff020, 0xDE)
 DC_ADDRESS(0x1975d8, 0xb8)
 MAC_ADDRESS(0x20b58c, 0x144)
@@ -377,17 +390,11 @@ int heroWindow::SaveBackground()
     return 0;
 }
 
-// Both guards are unbraced. Dreamcast records two scopes for each
-// (window.cpp:682/683 at dc 0x1977ee/0x1977f0, and 687/688 at dc
-// 0x197810/0x197814): the selection statement and its substatement. A braced
-// substatement would add a third, coincident scope
-// (docs/matching/dc-line-tables.md, "Scope model").
+// Restore the whole saved bitmap, including any shadow, then discard it.
 //
-// Evidence for the guard's spelling: heroWindow::Close (0x5fec60) calls this
-// body where VC6 would expand a cheaper one, and the explicit null compare
-// is the plain spelling that leaves it out of line (`!background` is one
-// tuple under C1's limit for saving a body). The /Od SoD 3.1 body (0x7297e0)
-// is the same for both spellings.
+// Evidence: DC 0x1977ee and 0x197810 show unbraced guards. The explicit
+// null comparison preserves the call from Close. SoD 3.1 /Od 0x7297e0
+// does not distinguish it from !background.
 VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
@@ -406,10 +413,7 @@ void heroWindow::RestoreBackground(bool update)
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x7298f0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// This relative-motion API uses the same saved-background operations as
-// Complete's CenterWindow, with desktop 800x600 clipping. No standalone
-// MoveWindow address is claimed.
+// Complete): move by a relative offset, keeping the window on screen.
 DC_ADDRESS(0x197874, 0x106)
 OD_ADDRESS(0x7298f0, 0x1ac)
 DC_LOC(707, 61)
@@ -427,10 +431,10 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > WINDOW_SCREEN_WIDTH)
-        newX = WINDOW_SCREEN_WIDTH - width;
-    if (newY + height > WINDOW_SCREEN_HEIGHT)
-        newY = WINDOW_SCREEN_HEIGHT - height;
+    if (newX + width > SCREEN_WIDTH)
+        newX = SCREEN_WIDTH - width;
+    if (newY + height > SCREEN_HEIGHT)
+        newY = SCREEN_HEIGHT - height;
     background->Draw(0, 0, background->GetWidth(), background->GetHeight(),
                        gpWindowManager->screenBitmap, x, y, false);
     x = newX;
@@ -446,15 +450,11 @@ void heroWindow::MoveWindow(int deltaX, int deltaY)
     gpWindowManager->UpdateScreen(startX, startY, startW, startH);
 }
 
-// DC 825 calls GetWidth/GetHeight and the bitmap-pointer Draw overload;
-// 836 calls the bitmap-pointer Grab overload. The null-background arm stores
-// X then Y at 814/815, and the drawing arm is an else scope ending at 852.
-// DC 798/799 copy the defaulted centerX/centerY into fresh registers before
-// the 803..809 clamps, so the clamps and stores work on newX/newY (as
-// MoveWindow names its targets). Retail's lone `mov edi, eax` copy of the
-// defaulted Y is that second local; restoring the pair closes the former
-// whole-body EBX/EDI role swap (92.88 -> 100). Clamping the parameters in
-// place, with any default/clamp/store order or brace shape, stays at 92.88.
+// A coordinate of -1 centers that axis. With a saved background, erase
+// the old window, save the new location and refresh the rectangle that
+// covers both positions.
+//
+// Evidence: DC 0x19797c copies both coordinates before clamping them.
 VA(0x005ff240, 0x162)
 DC_ADDRESS(0x19797c, 0x152)
 MAC_ADDRESS(0x20b870, 0x1b0)  // anchor-global
@@ -469,19 +469,19 @@ void heroWindow::CenterWindow(int centerX, int centerY)
     int startW = width;
     int startH = height;
     if (centerX == -1)
-        centerX = (WINDOW_SCREEN_WIDTH - width) / 2;
+        centerX = (SCREEN_WIDTH - width) / 2;
     if (centerY == -1)
-        centerY = (WINDOW_SCREEN_HEIGHT - height) / 2;
+        centerY = (SCREEN_HEIGHT - height) / 2;
     newX = centerX;
     newY = centerY;
     if (newX < 0)
         newX = 0;
     if (newY < 0)
         newY = 0;
-    if (newX + width > WINDOW_SCREEN_WIDTH)
-        newX = WINDOW_SCREEN_WIDTH - width;
-    if (newY + height > WINDOW_SCREEN_HEIGHT)
-        newY = WINDOW_SCREEN_HEIGHT - height;
+    if (newX + width > SCREEN_WIDTH)
+        newX = SCREEN_WIDTH - width;
+    if (newY + height > SCREEN_HEIGHT)
+        newY = SCREEN_HEIGHT - height;
     if (!background) {
         x = newX;
         y = newY;
@@ -515,6 +515,8 @@ int heroWindow::findWidget(int mx, int my) const
     return -1;
 }
 
+// Hit testing uses the widget vector in reverse insertion order, which
+// may differ from the priority order used for messages.
 VA(0x005ff3e0, 0x7D)
 DC_ADDRESS(0x197aec, 0xf0)
 MAC_ADDRESS(0x20ba54, 0xd8)
@@ -582,9 +584,7 @@ void heroWindow::SetFocus(int id)
     }
 }
 
-// doModal passes its address to the window manager. The STATIC member DC's
-// fieldlist marks it as: it dispatches message::window's vtable slot 3
-// (handle_message).
+// DoModal uses this callback to reach the window stored in the message.
 VA(0x005ff500, 0xC)
 DC_ADDRESS(0x197c74, 0x18)
 MAC_ADDRESS(0x20bc1c, 0x34)
@@ -713,9 +713,8 @@ bool CHeroWindowEx::ProcessRightSelect(int id)
     return true;
 }
 
-// vtable slot 9. The three arms dispatch
-// through slots 11/10/12 in that order, and the no-match arm returns 0
-// without re-testing the exit flag.
+// Right clicks show help. Moving the mouse updates rollover text. A
+// released widget can ask to close the dialog through bExitFlag.
 VA(0x005ff820, 0xA5)
 DC_ADDRESS(0x197eb4, 0x92)
 MAC_ADDRESS(0x20c094, 0x104)  // anchor-vtable (slot 9 of 0x243ce8)
@@ -724,8 +723,7 @@ DC_LOC(1036, 77)
 int CHeroWindowEx::WindowHandler(message& msg)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x72a560, unconfirmed in
-    // Complete): OnWidgetDeselect's result kept in a zeroed local nothing
-    // reads (name ours).
+    // Complete): rv saves the return value from OnWidgetDeselect.
     int rv = 0;
     bool bExitFlag = false;
 
@@ -733,10 +731,10 @@ int CHeroWindowEx::WindowHandler(message& msg)
         && (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT)) {
         if (ProcessRightSelect(msg.codeY))
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
         if (ProcessHover(msg.mouseX, msg.mouseY))
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
@@ -748,14 +746,11 @@ int CHeroWindowEx::WindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        return 2;
+        return MESSAGE_DISPATCH_FORWARD;
     }
     return 0;
 }
 
-// E:\gamedcs\window.cpp:1122/1123. Ordinary source-owned body, not a
-// header inline; it shares t_stdio_file_adapter::write's body, which owns
-// the claim.
 DC_ADDRESS(0x197f48, 0x4)
 MAC_ADDRESS(0x20c198, 0x8)
 DC_LOC(1122, 2)  // DC stub

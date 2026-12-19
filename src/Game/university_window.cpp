@@ -20,10 +20,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// InitializeHelpText fills four gUniversityWindowHelp rows. Buttons consume
-// rows 0/1; the skill description uses row 2's right-click format.
-
-// The two-store latch setter, inlined at its one call site in skill_click.
 DC_ADDRESS(0x18fad8, 0xa)
 DC_LOC(50, 3)
 inline void type_university_skill_button::set_skill(
@@ -33,9 +29,6 @@ inline void type_university_skill_button::set_skill(
     m_click = new_click;
 }
 
-// Inlined at both allocations in the
-// window constructor: iconWidget base construction, derived vtable, then
-// skill/click stores.
 DC_ADDRESS(0x18e6ac, 0x7c)
 MAC_ADDRESS(0x1fa678, 0x70)
 DC_LOC(65, 4)
@@ -51,7 +44,7 @@ type_university_skill_button::type_university_skill_button(
 
 VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
-MAC_ADDRESS(0x1fa6e8, 0xb4)  // vtable slot 13 + skill_click call
+MAC_ADDRESS(0x1fa6e8, 0xb4)
 DC_LOC(75, 18)
 bool type_university_skill_button::handle_click(
     bool down_click, bool right_click)
@@ -76,25 +69,17 @@ bool type_university_skill_button::handle_click(
     return false;
 }
 
-// DC 124/133/236 use TTextResource::operator[] for all four text lookups.
-// DC records widget* new_widget; the
-// typed background, resource-icon and button locals below are inferred, not recovered
-// local names (one button local serves OK and Cancel, as SoD 3.1 /Od
-// 0x715350 shows). DC 147 rereads university->skills for the skill-button
-// constructor. DC 199..201 keeps the second background in new_widget and
-// calls push_back twice; unlike 187/188, 247/248 and 255/256, there is no
-// back() call at this site. Complete adds the townUniversity image arm.
+// Both pages share the rollover line. The other widgets belong to the
+// skill selection page or the purchase page.
 VA(0x005ef500, 0x1252)
 DC_ADDRESS(0x18e790, 0xb68)
-MAC_ADDRESS(0x1fa79c, 0x1e68)  // Univers1.pcx + two call-site modes
+MAC_ADDRESS(0x1fa79c, 0x1e68)
 DC_LOC(102, 176)
 type_university_window::type_university_window(
     hero* new_hero, const type_university* university,
     bool townUniversity)
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    // Dreamcast's two local POINT[4] statics; the four-skill loop below
-    // reads both.
     DATA(0x00643b60) static const POINT top_bar_positions[4] = {
         {26, 212}, {130, 212}, {234, 212}, {338, 212}
     };
@@ -229,7 +214,7 @@ type_university_window::type_university_window(
     resourceIcon = new iconWidget(
         216, 208, 32, 32, widgetId++, "resource.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    resourceIcon->SetIconFrame(6);
+    resourceIcon->SetIconFrame(GOLD);
     resourceIcon->set_help_text(
         (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], (*GameText)[GENERAL_TEXT_RESOURCES_HELP], true);
     Widgets.push_back(resourceIcon);
@@ -316,8 +301,6 @@ void type_university_window::update_skill_button(type_university_skill& skill)
     skill.m_button->set_help_text(help_text.c_str(), NULL, true);
 }
 
-// Dreamcast preserves this helper as a separate source function; inlined
-// into DoModal and cancel_click.
 DC_ADDRESS(0x18f428, 0xe0)
 MAC_ADDRESS(0x1fc830, 0xe4)
 DC_LOC(327, 12)
@@ -351,6 +334,8 @@ MAC_ADDRESS(0x1fc958, 0x39c)
 DC_LOC(354, 44)
 void type_university_window::skill_click(TSecondarySkill skill)
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x717030, confirmed in Complete):
+    // The purchase button takes its help text from new_text below.
     std::string help_text;
     unsigned int i;
 
@@ -393,10 +378,6 @@ void type_university_window::skill_click(TSecondarySkill skill)
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// DC 405/407/408/411 proves the base-handler result guard followed by
-// ConvertToHover for mouse movement. It shares
-// type_skeleton_window::WindowHandler's body; inheriting CAdvPopup's handler
-// would lose this derived hover step.
 DC_ADDRESS(0x18f7e4, 0x84)
 MAC_ADDRESS(0x1fccf4, 0x5c)
 DC_LOC(404, 8)
@@ -410,8 +391,6 @@ int type_university_window::WindowHandler(message& msg)
     return 0;
 }
 
-// heroWindow slot 4: reads widget::RollOver and sets it on the rollover
-// text widget before a whole-window redraw.
 VA(0x005f0dc0, 0x38)
 DC_ADDRESS(0x18f868, 0x48)
 MAC_ADDRESS(0x1fcd50, 0x8c)
@@ -419,7 +398,6 @@ OD_ADDRESS(0x717510, 0x6a)
 DC_LOC(419, 9)
 void type_university_window::handle_widget_hover(widget* current_widget)
 {
-    // DC 420 obtains the help pointer once before the 422..425 arms.
     const char* helpText = current_widget->get_help_text();
     if (!helpText)
         rollover_widget->SetText("");
@@ -476,22 +454,14 @@ int type_university_window::exit_click(message& msg)
     return 0;
 }
 
-// The purchase button's handler: right-select formats the selected skill's
-// Basic description and opens the canonical skill dialog; a plain deselect
-// pays the tuition, teaches one level, restores the two widget
-// groups, refreshes all four offer rows and clears the selection.
-
-// Dreamcast CodeView records the branch-local `result` string and the shared
-// set_selection_mode helper.
 VA(0x005f0f60, 0x21D)
 DC_ADDRESS(0x18f97c, 0x128)
-MAC_ADDRESS(0x1fcf5c, 0x164)  // constructor callback xref + selected-skill tail
+MAC_ADDRESS(0x1fcf5c, 0x164)
 OD_ADDRESS(0x717720, 0x194)
 DC_LOC(479, 29)
 int type_university_window::purchase_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        // DC 482 constructs result before the window/skill reads at 484/486.
         std::string result;
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
@@ -522,7 +492,7 @@ int type_university_window::purchase_click(message& msg)
 
 VA(0x005f1180, 0x2D)
 DC_ADDRESS(0x18faa4, 0x34)
-MAC_ADDRESS(0x1fd0c0, 0x2c)  // link order + vtable slot 14
+MAC_ADDRESS(0x1fd0c0, 0x2c)
 DC_LOC(515, 4)
 int type_university_window::ExitDialog(message& msg)
 {

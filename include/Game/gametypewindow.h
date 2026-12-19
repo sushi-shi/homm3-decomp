@@ -5,8 +5,7 @@
 
 struct message;
 
-// Each game-type button has a fixed origin and extent. Complete reads
-// four consecutive signed shorts from each eight-byte rectangle.
+// Screen coordinates and dimensions in pixels.
 struct TGameTypeButtonRect {
     short m_x;
     short m_y;
@@ -15,9 +14,6 @@ struct TGameTypeButtonRect {
 };
 SIZE(TGameTypeButtonRect, 0x8);
 
-// Dreamcast places RolloverWidget at +68 after the heroWindow base.
-// The VC6 vector is eight bytes larger, moving the field to +0x4c.
-// The Windows constructor and handler leave this field unused.
 class TGameTypeWindow : public heroWindow {
 public:
     enum EWidgetIDs {
@@ -36,13 +32,18 @@ public:
     void DoModal();
 
 private:
-    void Update(unsigned char loadGameMode);
-    widget* RolloverWidget;  // +0x4c retail (+68 DC widget* RolloverWidget)
+    // Dreamcast gives Update and the bool constructor the same function
+    // type (0x4703). Only the constructor has a decorated name.
+    void Update(bool loadGameMode);
+
+    // Unused by the Windows menu. The larger heroWindow base moves
+    // the field from +0x44 on Dreamcast to +0x4c on Windows.
+    widget* RolloverWidget;
 };
 SIZE(TGameTypeWindow, 0x50);
 
-// Cross-TU menu-mode latch; oldmain owns the setup and both front-end menus
-// consume it.
+// SetupCDRom sets this flag when the disc is unavailable. The game
+// type menu then offers only Multiplayer and Back.
 extern int gbNoCDRom;
 
 #endif  /* HOMM3_GAMETYPEWINDOW_H */

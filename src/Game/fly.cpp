@@ -1,6 +1,3 @@
-// Seven DC procedures: five retained Complete bodies and two canonical
-// find_flyer_attack_cell overloads expanded in ValidFlight. Retail ValidFlight
-// starts at 0x4b46c0; the old 0x4b4420 correlation is a bitset initializer.
 #include "va.h"
 
 #include <math.h>
@@ -18,30 +15,8 @@
 #include "terrain.h"
 #include "winmgr.h"
 
-// GameTime, glTimers and gCombatAreaLimits all reach this TU through their
-// owners' headers (the DC roster files GameTime::NextFrameTime at
-// struct.h:438, and CmbtMgr.h already drags struct.h in); this tree parks
-// the class in kbwin.h.
-
-// E:\gamedcs\fly.cpp:35
-// Both private find_flyer_attack_cell overloads are called only by
-// ValidFlight in the Dreamcast graph, and are inlined there: four copies of
-// the same six-step adjacency scan.
-// E:\gamedcs\fly.cpp:58
-// E:\gamedcs\fly.cpp:76
-
-// WHAT THE FOUR COPIES VARY. The pair (start, target) walks
-// (this hex, enemy hex), (this second hex, enemy hex),
-// (this hex, enemy second hex), (this second hex, enemy second hex), each
-// guarded by the wide-stack bit of the stack it belongs to. The two hexes
-// are locals, not re-read members.
-
-// side/slot (+0x10/+0x14) are read here as the CHOSEN ATTACK TARGET's
-// (side, slot), not as this stack's own identity: they index
-// gpCombatManager->armies, the cells adjacent to the resulting stack are
-// scanned, and the -1 pair is the "no target selected" case that falls
-// through to the literal reachability test.
-
+// Try each hex next to the target. For a wide flyer attacking with
+// its second half, translate the landing hex back to the main hex.
 DC_ADDRESS(0x0a1360, 0x88)
 MAC_ADDRESS(0x0c7f1c, 0xcc)
 DC_LOC(35, 17)
@@ -114,33 +89,18 @@ int army::FlyTo(int destIndex, bool restore_facing)
     Fly(destIndex);
     add_aura();
     if (facing != oldFacing && restore_facing)
-        this->Turn(true);
+        Turn(true);
     PlayAnimation(cs_wait, 1, 0);
     check_obstacle_attacks(false);
     gpCombatManager->TestRaiseDoor();
     return 0;
 }
 
-// The animation is a two-level loop: `steps` straight-line hops of
-// iFlightPixelSpan pixels each, and inside every hop one pass over the walk
-// sequence's frames. The pixel geometry is the combat grid's own -
-// cells[hex].refX/refY are the hex's screen x/y, and the flight
-// distance is the plain euclidean one through `sqrt`.
-
-// THE PACING PAIR is GameTime::DelayTil followed by the struct.h inline
-// GameTime::NextFrameTime in kbwin.h, with its elapsed-time clamp.
-
-// The typed SaveScreenPostGrid bitmap restores the previous draw bounds.
-// Keep the by-value frame extent and the canonical renderer calls.
-// 2026-12-11 (lane OT2): the locals follow the /Od SoD 3.1 body (0x531370):
-// iLoop declared with the grid columns, the destination's pixel origin read
-// before the source's, the rounded distance kept apart from the hop count,
-// and the frame extent copied after the x/y steps. SoD presents the
-// accumulated extent through heroWindowManager::UpdateScreen (0x5317e9) with
-// no ScrollTo before it, and Complete's body is the same either way.
-// SoD 0x53154e loads the two integers separately for each division.
-// Parenthesizing both float casts preserves that load and the two
-// divisions at Dreamcast lines 201 and 202.
+// Each flap cycle covers one step along the flight path. Erase the
+// previous frame and present the union of the old and new bounds.
+//
+// Evidence: SoD 3.1 /Od 0x53154e converts both operands for each step.
+// At 0x5317e9 Windows calls UpdateScreen directly.
 VA(0x004b4a40, 0x44E)
 DC_ADDRESS(0x0a1590, 0x40e)
 MAC_ADDRESS(0x0c82a0, 0x5dc)
@@ -171,7 +131,7 @@ int army::Fly(int destIndex)
 
     SetupAnimation();
     if (turn)
-        this->Turn(true);
+        Turn(true);
 
     int endX = gpCombatManager->cell[destIndex].refX;
     int endY = gpCombatManager->cell[destIndex].refY;
@@ -188,8 +148,8 @@ int army::Fly(int destIndex)
     else
         iTtlLoops = 1;
 
-    float stepX = (static_cast<float>(spanX)) / (static_cast<float>(iTtlLoops));
-    float stepY = (static_cast<float>(spanY)) / (static_cast<float>(iTtlLoops));
+    float stepX = static_cast<float>(spanX) / static_cast<float>(iTtlLoops);
+    float stepY = static_cast<float>(spanY) / static_cast<float>(iTtlLoops);
 
     if (!gpCombatManager->IsQuickCombat()) {
         IsMoving = true;
@@ -227,8 +187,10 @@ int army::Fly(int destIndex)
                 DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
                 TtlExtent.Include(gpCombatManager->Extent);
-                GameTime::DelayTil(glTimers[0]);
-                glTimers[0] = GameTime::NextFrameTime(glTimers[0], FLY_PERIOD);
+                GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+                    = GameTime::NextFrameTime(
+                        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
             }
         }
@@ -245,7 +207,7 @@ int army::Fly(int destIndex)
         IsMoving = false;
     }
 
-    CancelSpellType(0);
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_MOVE);
     return 1;
 }
 
@@ -264,7 +226,7 @@ int army::TeleportTo(int destIndex, bool restore_facing)
     Teleport(destIndex);
     add_aura();
     if (facing != oldFacing && restore_facing)
-        this->Turn(true);
+        Turn(true);
     PlayAnimation(cs_wait, 1, 0);
     check_obstacle_attacks(false);
     gpCombatManager->TestRaiseDoor();
@@ -294,7 +256,7 @@ int army::Teleport(int destIndex)
 
     SetupAnimation();
     if (turn)
-        this->Turn(true);
+        Turn(true);
 
     if (!gpCombatManager->IsQuickCombat()) {
         play_sample(PRE_WALK_SAMPLE);
@@ -313,6 +275,6 @@ int army::Teleport(int destIndex)
     if (!gpCombatManager->IsQuickCombat())
         PlayAnimation(cs_wait, 1, 0);
 
-    CancelSpellType(0);
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_MOVE);
     return 1;
 }

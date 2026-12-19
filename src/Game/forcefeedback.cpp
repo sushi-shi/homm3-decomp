@@ -1,16 +1,8 @@
-// forcefeedback.cpp - the Immersion iFeel integration, retail-only.
-
-// COMPILAND PROVEN BY RTTI, not by link order: the two throw records in
-// this block name their own source file. 0x64cc18's type descriptor
-// (0x6778c0) reads `.?AVt_initialize_failure@t_initializer@?%C:\Dev\
-// Heroes 3 Exp 2\Game\ForceFeedback.cpp210603558@@` and 0x64cde8's
-// (0x65f2b0) reads `.?AVt_create_failure@t_enclosure@force_feedback@@`.
-// That is the whole span between font.obj's tail and game.obj's
-// InitializeRandomTavernText - the `font..game` admission bracket - and
-// every import it uses comes from IFC20.dll (IAT 0x63a03c..0x63a0a0).
-
-// The Chinese jump table separates the public handle from the
-// implementation that manages the SDK enclosure. See od-structure.md.
+// Immersion iFeel mouse support.
+//
+// Evidence: The initialization exception's RTTI identifies ForceFeedback.cpp.
+// SoD 3.1 separates t_enclosure from the private implementation that owns
+// the SDK object.
 
 #include "va.h"
 
@@ -32,10 +24,14 @@ SIZE(CImmEffect, 0xb8);
 SIZE(CImmEnclosure, 0xf4);
 SIZE(CImmProject, 0x124);
 
-// The enclosures and the client origin share screen coordinates.
+// The SDK and this map use screen coordinates. Callers use coordinates
+// relative to the game window.
 //
-// The map constructor is at 0x4b61b0. Window moves and enclosure insertion
-// both use its head pointer at 0x696d64, four bytes into the map.
+//   desktop (0,0)
+//       +---- client origin (ox,oy)
+//       |      +---- enclosure (x+ox,y+oy)
+//       |      |                    |
+//       |      +--------------------+
 namespace {
 DATA(0x00696d60) std::map<CImmEnclosure*, RECT> g_enclosureRects;
 VA_COMPGEN(0x004b61f0, 0x6e, IMPLICIT_DTOR, map)
@@ -44,21 +40,14 @@ DATA(0x00696d70) POINT g_immWindowOrigin;
 // The initializer borrows the game window and owns the device and project.
 // The project creates and destroys each current effect.
 //
-// Chinese SoD 3.1 puts the local at 0x823e69, three bytes before the
-// four initially null pointers. None fits inside the object. Class
-// statics are inferred from the lifetime and the guard order across
-// Windows builds. See docs/reference/header-boundaries.md for the
-// equally matching compiler numbers from a forced prefix.
+// Evidence: The SoD 3.1 static initializer object at 0x823e69 precedes
+// the four pointers. The pointers cannot be instance members.
 class t_initializer {
 public:
-    // `.?AVt_initialize_failure@t_initializer@...@@` (0x6778c0), a 28-byte
-    // runtime_error with no members of its own - the same shape as
-    // t_enclosure::t_create_failure, and thrown the same way, with a
-    // DEFAULT-constructed string handed to the base.
-    // SoD 0x534750 emits the deleting destructor before the implicit
-    // destructor at 0x5347a0. With precompiled standard headers, the
-    // first runtime_error references from that destructor keep its
-    // wrapper at 0x4b66d0 separate from t_create_failure's at 0x41bed0.
+    // Evidence: SoD 3.1 emits the deleting destructor at 0x534750
+    // before the implicit destructor at 0x5347a0. Precompiling the
+    // standard headers keeps the two exception types' wrappers separate
+    // at 0x4b66d0 and 0x41bed0 in Complete.
     class t_initialize_failure : public std::runtime_error {
     public:
         t_initialize_failure() : std::runtime_error(std::string()) {}
@@ -80,16 +69,14 @@ DATA(0x00696d88) CImmCompoundEffect* t_initializer::s_currentEffect = NULL;
 
 } // unnamed namespace
 
-// COMDAT pairing: `??_Gt_create_failure`, the scalar deleting destructor of
-// the thrown failure type.
 VA_COMPGEN(0x0041bed0, 0x21, SCALAR_DELETING_DTOR, t_create_failure)
 
-// The initializer and its nested failure type belong to the unnamed namespace.
-// All three project lookups share the name in read-only storage immediately
-// before the failure vtable (0x63e600, 0x63e60c). VC6 puts a pooled literal
-// next to the writable directory prefix instead. Chinese SoD 3.1 /Od
-// likewise uses a single address (0x7c2a98) at 0x534257, 0x5343cc and
-// 0x5343fe. The shared address alone does not distinguish the two forms.
+// Try the project in the data directory first. If the file cannot be
+// opened, read the same name from the bitmap archive. Transfer ownership
+// only after the project has loaded.
+//
+// Evidence: Three SoD 3.1 lookups use one name at 0x7c2a98. Complete
+// stores it with the read-only data at 0x63e600.
 VA(0x004b6260, 0x462)
 t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
 {
@@ -130,9 +117,6 @@ t_initializer::t_initializer(HINSTANCE instance, HWND hwnd)
     s_project = immProject.release();
 }
 
-// COMDAT pairings the constructor above forces out: the throw type's own
-// scalar deleting destructor and the copy constructor `throw` needs, and
-// the client-side `??_G` for the dllimported CImmMouse.
 VA_COMPGEN(0x004b66d0, 0x21, SCALAR_DELETING_DTOR, t_initialize_failure)
 
 VA_COMPGEN(0x004b6700, 0x22, SCALAR_DELETING_DTOR, CImmMouse)
@@ -140,8 +124,6 @@ VA_COMPGEN(0x004b6700, 0x22, SCALAR_DELETING_DTOR, CImmMouse)
 VA_COMPGEN(0x004b6730, 0x157, IMPLICIT_COPY_CTOR, t_initialize_failure)
 
 // The local static in initialize registers this cleanup on first use.
-// Complete expands it in the exit thunk at 0x4b6910. SoD emits it
-// directly behind the initializer constructor at 0x534860.
 t_initializer::~t_initializer()
 {
     s_project->Close();
@@ -149,8 +131,7 @@ t_initializer::~t_initializer()
     delete s_device;
 }
 
-// WinMain calls this after creating the game window. Report failure if
-// the once-only initialization throws.
+// WinMain calls this after creating the game window.
 VA(0x004b6890, 0x7D)
 bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
 {
@@ -164,12 +145,9 @@ bool force_feedback::initialize(HINSTANCE instance, HWND hwnd)
     return true;
 }
 
-// The compiler inlines ~t_initializer in the registered teardown.
 VA_COMPGEN(0x004b6910, 0x3A, STATIC_DTOR, initializer)
 
-// force_feedback::on_window_moved: re-derives the client origin via ClientToScreen and
-// offsets every tracked effect rect in the map by the delta; AppWndProc's
-// WM_MOVE callee.
+// WM_MOVE shifts every enclosure by the change in client origin.
 VA(0x004b6950, 0x9A)
 void force_feedback::on_window_moved()
 {
@@ -208,10 +186,6 @@ bool force_feedback::start_effect(const char* effectName, int count)
 
 namespace force_feedback {
 
-// The map records the boundary of each live enclosure in screen coordinates.
-//
-// Evidence: the constructor at 0x4b6a50 sets auto_ptr's ownership bit
-// and pointer. The destructor at 0x4b7020 reads the same two fields.
 class t_enclosure::t_impl {
 public:
     t_impl(const RECT& rect, long wallStiffness, unsigned long wallWidth,
@@ -231,14 +205,8 @@ private:
 
 }  // namespace force_feedback
 
-// One tracked enclosure. `new CImmEnclosure` lands in the auto_ptr member
-// straight from the new-expression; the rectangle is copied into a local
-// and offset by the window origin BEFORE Initialize sees it, and the same
-// offset copy is what goes into the map. The three wall properties apply to
-// both wall pairs (top/bottom, left/right); the two flags select the inner
-// and outer walls of the stiffness mask. Parameter names follow the IFC
-// CImmEnclosure::Initialize(LPCRECT, ...) formals they feed, the same
-// rectangle overload in both SDKs.
+// The horizontal and vertical walls share the same stiffness, width and
+// saturation. The mask selects which side of each wall resists the mouse.
 VA(0x004b6a50, 0x185)
 force_feedback::t_enclosure::t_impl::t_impl(const RECT& rect, long wallStiffness,
                                             unsigned long wallWidth,
@@ -264,19 +232,14 @@ VA_COMPGEN(0x004b6c30, 0x22, SCALAR_DELETING_DTOR, CImmEnclosure)
 
 VA_COMPGEN(0x004b6c60, 0x157, IMPLICIT_COPY_CTOR, t_create_failure)
 
-// SoD 0x534fa0 erases the registry entry before the auto_ptr member
-// destroys the enclosure. Complete expands this in the outer destructor.
+// Remove the entry before the owning pointer destroys the enclosure.
 force_feedback::t_enclosure::t_impl::~t_impl()
 {
     g_enclosureRects.erase(m_enclosure.get());
 }
 
-// The enclosure's rectangle in window coordinates: the map keeps it offset
-// by the window origin, as the constructor stored it. No retail body: nothing
-// calls it, so `/OPT:REF` drops it. The Simplified Chinese SoD 3.1 game, an
-// unoptimized link that keeps every body (versions/sod-chs-2000, 0x535020),
-// has it right behind the destructor: a const_iterator from map::find, the
-// rectangle copied out and offset back.
+// Dead in retail (never called; SoD 3.1 /Od 0x535020, unconfirmed in Complete):
+// Convert the stored rectangle back to client coordinates.
 RECT force_feedback::t_enclosure::t_impl::get_boundary() const
 {
     std::map<CImmEnclosure*, RECT>::const_iterator it =
@@ -286,9 +249,8 @@ RECT force_feedback::t_enclosure::t_impl::get_boundary() const
     return rect;
 }
 
-// Moves the enclosure: the new rectangle is offset by the window origin,
-// handed to CImmEnclosure::SetRect, and on success stored over the map's
-// entry. No retail body (unreferenced); the /Od SoD 3.1 build's 0x5350e0.
+// Dead in retail (never called; SoD 3.1 /Od 0x5350e0, unconfirmed in Complete):
+// Update the saved boundary only if the device accepts the new one.
 bool force_feedback::t_enclosure::t_impl::move(const RECT& rect)
 {
     RECT bounds = rect;
@@ -302,14 +264,10 @@ bool force_feedback::t_enclosure::t_impl::move(const RECT& rect)
     return false;
 }
 
-// The constructor's parameters again, through CImmEnclosure::ChangeParameters
-// (its clipping mask, inside effect and angle left IMM_EFFECT_DONT_CHANGE).
-// No retail body: nothing calls it and `/OPT:REF` drops it, but its object
-// still names `?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@JJKKKKKKPAVCImmEffect@@J@Z`,
-// the IFC20 import Complete's table keeps with no caller, first named behind
-// `??_GCImmEnclosure` (docs/reference/link-layout.md, "The four that were
-// left"). The /Od SoD 3.1 build's 0x5351c0, reached only from the holder's
-// unreferenced 0x535570.
+// Dead in retail (never called; SoD 3.1 /Od 0x5351c0, unconfirmed in Complete):
+// The clipping mask, inner effect and angle retain their current settings.
+//
+// Evidence: The Complete import table still names ChangeParameters.
 bool force_feedback::t_enclosure::t_impl::change_parameters(const RECT& rect,
                                                             long wallStiffness,
                                                             unsigned long wallWidth,
@@ -333,9 +291,7 @@ bool force_feedback::t_enclosure::t_impl::change_parameters(const RECT& rect,
     return false;
 }
 
-// The enclosure's own virtuals, `?Start@CImmEnclosure@@UAEHK@Z` and
-// `?Stop@CImmEnclosure@@UAEHXZ`. Inline: the /Od SoD 3.1 build emits each
-// right behind its first caller, force_feedback::t_enclosure::start and ::stop.
+// Evidence: SoD 3.1 emits start and stop after their respective callers.
 inline bool force_feedback::t_enclosure::t_impl::start()
 {
     return m_enclosure->Start(0) != 0;
@@ -346,8 +302,6 @@ inline void force_feedback::t_enclosure::t_impl::stop()
     m_enclosure->Stop();
 }
 
-// The holder TAdventureMapWindow owns at +0x9c; the EH frame is the
-// enclosure new-expression's.
 VA(0x004b6dc0, 0x74)
 force_feedback::t_enclosure::t_enclosure(const RECT& rect, long wallStiffness,
                                          unsigned long wallWidth,
@@ -364,10 +318,8 @@ force_feedback::t_enclosure::~t_enclosure()
 {
 }
 
-// The holder's forwarders to its enclosure. get_boundary, move and
-// change_parameters have no retail body (nothing calls them; `/OPT:REF`
-// drops them); the /Od SoD 3.1 build keeps them at 0x5353f0, 0x535530 and
-// 0x535570, in this order around start and stop.
+// Dead in retail (never called; SoD 3.1 /Od 0x5353f0, unconfirmed in Complete):
+// The game creates and activates enclosures without querying the bounds.
 RECT force_feedback::t_enclosure::get_boundary() const
 {
     return m_impl->get_boundary();
@@ -385,11 +337,15 @@ void force_feedback::t_enclosure::stop()
     m_impl->stop();
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x535530, unconfirmed in Complete):
+// Move this enclosure independently of the game window.
 bool force_feedback::t_enclosure::move(const RECT& rect)
 {
     return m_impl->move(rect);
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x535570, unconfirmed in Complete):
+// Change an existing enclosure's boundary and wall settings.
 bool force_feedback::t_enclosure::change_parameters(const RECT& rect, long wallStiffness,
                                                     unsigned long wallWidth,
                                                     unsigned long wallSaturation,
@@ -399,21 +355,14 @@ bool force_feedback::t_enclosure::change_parameters(const RECT& rect, long wallS
                                     wallSaturation, innerWalls, outerWalls);
 }
 
-// Dinkumware red-black-tree members the insert above and the holder
-// teardown reach, claimed below in this same compiland.
 VA_COMPGEN(0x004b6f60, 0xBE, CLASS_CTOR, map)
 
 VA_COMPGEN(0x004b7020, 0x13, IMPLICIT_DTOR, CImmEnclosure_auto_ptr)
 
-// ...then the project buffer's TAutoArrayPtr<char> destructor (no element
-// destructor) and the CImmProject auto_ptr one, which calls the dllimported
-// `??1CImmProject` before freeing.
 VA_COMPGEN(0x004b7040, 0x10, IMPLICIT_DTOR, TAutoArrayPtr)
 
 VA_COMPGEN(0x004b7050, 0x21, IMPLICIT_DTOR, CImmProject_auto_ptr)
 
-// COMDAT pairing: basic_filebuf<char>::close, the one <fstream> member of
-// this TU. It closes the initializer's H3Shad.ifr file buffer.
 VA_COMPGEN(0x004b7400, 0x9C, FILEBUF_CLOSE, char)
 
 VA_COMPGEN(0x004b70e0, 0x115, TREE_INSERT, CImmEnclosure)

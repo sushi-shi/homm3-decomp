@@ -19,22 +19,26 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Nothing reads this: retail's object holds one initialized dword, 1, between
-// multiplayerwindow's last literal and objecttype's first type descriptor,
-// and Dreamcast's newgame.obj has the same unnamed dword 1 as its whole
-// .data (3:0x15a94). No native build names it; the name is ours.
+// Dead in retail (never used; confirmed in Complete): this flag stays set.
+//
+// Evidence: Dreamcast has the same unnamed 1 at 0x1cda94. It accounts
+// for all the initialized data in newgame.obj. Its purpose is unknown.
 DATA(0x00681718) static int g_newGameUnreadFlag = 1;
 
-// Five more unread cells: retail's .bss holds them between the terrain
-// masks (behind Rock, Snow, Swamp, Water and Grass), the /Od SoD 3.1 game
-// leaves the same five gaps among its mask cells, and Dreamcast's newgame
-// .bss is the masks and five dwords. Names chosen for their .bss bucket; no
-// native spelling.
+// Dead in retail (never used; confirmed in Complete): the purpose of
+// these five variables is unknown.
+//
+// Evidence: Their suffixes reproduce positions between the terrain masks.
+// Dreamcast leaves the same five dwords untouched in newgame.obj at
+// 0x1e9154, 0x1e9160, 0x1e916c, 0x1e9178 and 0x1e9180. Chinese
+// Armageddon's Blade and SoD 3.1 have the same gaps. In the Chinese
+// Restoration of Erathia build the five dwords precede the masks.
 DATA(0x0069ca84) static int g_newGameUnreadStatus;
 DATA(0x0069ca90) static int g_newGameUnreadType;
 DATA(0x0069ca9c) static int g_newGameUnreadIndex;
 DATA(0x0069caa8) static int g_newGameUnreadMode;
 DATA(0x0069cab0) static int g_newGameUnreadTimer;
+
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
@@ -50,8 +54,6 @@ long get_alignment_count(int legal_alignments)
     return count;
 }
 
-// Original pick_alignment has a bool getFirstAvail parameter (_N).
-// Complete widens the original byte mask to cover all nine town types.
 VA(0x005132d0, 0x50)
 DC_ADDRESS(0x1034b4, 0x48)
 MAC_ADDRESS(0x13221c, 0x184)
@@ -79,10 +81,11 @@ TTownType pick_alignment(int legal_alignments, bool getFirstAvail)
 // sentinel for a slot the computer takes.
 const int g_setupPlayerPosComputer = 10;
 
-// initialize_new_game accepts game.h's three EMapFormatVersion values and tests
-// them in the order Shadow of Death, Restoration of Erathia, Armageddon's
-// Blade. The optional header and stream pointers match the Chinese
-// initialize_new_game jump at 0x5c5200 (bucket 805).
+// Use a supplied header first, then an open stream, then the file
+// selected in the setup dialog.
+//
+// The four arguments fit the Chinese SoD jump for initialize_new_game
+// at 0x5c5200. Dreamcast's InitNewGame takes only the header.
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)
 MAC_ADDRESS(0x1323a0, 0x3bc)
@@ -91,12 +94,9 @@ DC_LOC(224, 111)
 void game::initialize_new_game(int difficulty, int campaignMap,
                                NewSMapHeader* psMapHeaderDefault, TAbstractFile* infile)
 {
-    // The /Od SoD 3.1 body (0x5c5200) zeroes four counters here; Dreamcast
-    // names iCurColor and iCurComputer (the other two names are ours).
-    // Dead in retail (never read; SoD 3.1 /Od 0x5c5200, unconfirmed in
-    // Complete): the second counter, never touched again, and iCurComputer,
-    // counted in the computer-only arm and never read; Dreamcast's
-    // iCurComputer local confirms that one.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5c5200, unconfirmed
+    // in Complete): the second counter stays zero. iCurComputer counts
+    // computer-only slots, then goes out of scope without a reader.
     int iCurColor = 0;
     int unusedCounter = 0;
     int humanCount = 0;
@@ -179,8 +179,8 @@ void game::initialize_new_game(int difficulty, int campaignMap,
 // Dead in retail (never called; SoD 3.1 /Od 0x5c56a0, unconfirmed in
 // Complete): the selection window already supplies the player names.
 //
-// Evidence: both versions leave this member empty between initialize_new_game
-// and ShowScenInfo. Its Dreamcast spelling matches the SoD jump table.
+// Dreamcast has the same empty member. Its name fits the Chinese
+// SoD jump between initialize_new_game and ShowScenInfo.
 DC_ADDRESS(0x1037f4, 0x4)
 OD_ADDRESS(0x5c56a0, 0x13)
 DC_LOC(337, 7)  // DC stub
@@ -188,6 +188,8 @@ void game::SetupNetPlayerNames()
 {
 }
 
+// The briefing returns its own restart button ID. The main loop
+// expects the menu command for restart.
 VA(0x00513740, 0xBC)
 DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)
@@ -214,7 +216,7 @@ void game::GetLossConditionText(char* rText)
 {
     // Dreamcast lines 646, 655 and 662 retain TTextResource::operator[]
     // for the hero, time-limit and standard-loss text lookups.
-    if (sMapHeader.m_lossCondition.Type != -1) {
+    if (sMapHeader.m_lossCondition.Type != eLCNone) {
         switch (sMapHeader.m_lossCondition.Type) {
         case eLCLoseTown: {
             town* targetTown = GetTown(GetTownId(
@@ -244,16 +246,19 @@ void game::GetLossConditionText(char* rText)
     }
 }
 
-// DC newgame.cpp:721-725 records the separate anytown_loc/town_loc points
-// (town_loc is declared before anytown_loc). Lines 764/766 call GetArmyName
-// with count 2, and its text lookups name TTextResource::operator[].
+// A monster objective uses the plural creature name in both the
+// surface and underground descriptions.
+//
+// Evidence: Dreamcast keeps both points for the Grail, plus another
+// town_loc for artifact delivery. It asks for two creatures to get
+// the plural name.
 VA(0x005139e0, 0x64C)
 DC_ADDRESS(0x103a08, 0x5ac)
 MAC_ADDRESS(0x132a68, 0x820)
 DC_LOC(668, 156)
 void game::GetVictoryConditionText(char* rText)
 {
-    if (sMapHeader.m_victoryCondition.Type != -1) {
+    if (sMapHeader.m_victoryCondition.Type != eVCNone) {
         switch (sMapHeader.m_victoryCondition.Type) {
         case eVCCaptureTown: {
             town* targetTown = GetTown(GetTownId(
@@ -307,40 +312,38 @@ void game::GetVictoryConditionText(char* rText)
             int monsterY = sMapHeader.m_victoryCondition.MonsterY;
             int monsterZ = sMapHeader.m_victoryCondition.MonsterZ;
             int size = sMapHeader.Size;
-            // Retail bug: the north (0) and south (4) tests repeat the x
-            // conditions already taken above instead of testing y, so they
-            // are unreachable and a monster in the top or bottom middle
-            // third is described as being in the centre (8).
-            if (static_cast<double>(monsterX) < static_cast<double>(size) * 0.33
-                && static_cast<double>(monsterY) < static_cast<double>(size) * 0.33)
-                direction = 7;
-            else if (static_cast<double>(monsterX) < static_cast<double>(size) * 0.33
-                     && static_cast<double>(monsterY) > static_cast<double>(size) * 0.66)
-                direction = 5;
-            else if (static_cast<double>(monsterX) < static_cast<double>(size) * 0.33)
-                direction = 6;
-            else if (static_cast<double>(monsterX) > static_cast<double>(size) * 0.66
-                     && static_cast<double>(monsterY) < static_cast<double>(size) * 0.33)
-                direction = 1;
-            else if (static_cast<double>(monsterX) > static_cast<double>(size) * 0.66
-                     && static_cast<double>(monsterY) > static_cast<double>(size) * 0.66)
-                direction = 3;
-            else if (static_cast<double>(monsterX) > static_cast<double>(size) * 0.66)
-                direction = 2;
-            else if (static_cast<double>(monsterX) < static_cast<double>(size) * 0.33)
-                direction = 0;
-            else if (static_cast<double>(monsterX) > static_cast<double>(size) * 0.66)
-                direction = 4;
+            // Retail bug: The north and south tests repeat earlier
+            // tests of x. The whole middle column is called central.
+            //
+            //     NW   C   NE     x grows to the right
+            //      W   C    E     y grows downward
+            //     SW   C   SE
+            if (monsterX < size * 0.33 && monsterY < size * 0.33)
+                direction = MAP_DIRECTION_NORTHWEST;
+            else if (monsterX < size * 0.33 && monsterY > size * 0.66)
+                direction = MAP_DIRECTION_SOUTHWEST;
+            else if (monsterX < size * 0.33)
+                direction = MAP_DIRECTION_WEST;
+            else if (monsterX > size * 0.66 && monsterY < size * 0.33)
+                direction = MAP_DIRECTION_NORTHEAST;
+            else if (monsterX > size * 0.66 && monsterY > size * 0.66)
+                direction = MAP_DIRECTION_SOUTHEAST;
+            else if (monsterX > size * 0.66)
+                direction = MAP_DIRECTION_EAST;
+            else if (monsterX < size * 0.33)
+                direction = MAP_DIRECTION_NORTH;
+            else if (monsterX > size * 0.66)
+                direction = MAP_DIRECTION_SOUTH;
             else
-                direction = 8;
+                direction = 8; // "central" follows the compass points in cDirections.
 
             if (!monsterZ) {
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_FORMAT],
-                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType, 2),
+                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType),
                         cDirections[direction]);
             } else {
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT],
-                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType, 2),
+                        GetArmyName(sMapHeader.m_victoryCondition.CreatureType),
                         cDirections[direction]);
             }
             break;
@@ -356,6 +359,9 @@ void game::GetVictoryConditionText(char* rText)
             strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
             break;
         case eVCTransportArtifact: {
+            // Dead in retail (never read; SoD 3.1 /Od 0x5c5fa6,
+            // unconfirmed in Complete): the lookup uses the original
+            // coordinates directly after constructing this point.
             type_point town_loc(sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ);
             town* targetTown = GetTown(GetTownId(
                 sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
@@ -373,13 +379,11 @@ void game::GetVictoryConditionText(char* rText)
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5c6250, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Names one alliance, the setup slots iStartPos..iEndPos, from the local
-// player's point of view ("You and your allies Red, Blue and Tan", "the
-// enemy alliance of ...") and returns whether the local player is in it.
-// Dreamcast newgame.cpp:826 (dc 0x103fb4) names it and its three locals; the
-// SoD 3.1 game keeps it unreferenced (/Od 0x5c6250), and in Complete it is
-// linked out: GENRLTXT 236, 237 and 239-241 have no other reader.
+// Complete): describe one alliance and return whether it includes the
+// local player. The setup range includes both endpoints.
+//
+// Dreamcast names this routine and its locals. No other Complete code
+// reads GENRLTXT entries 236, 237 or 239 through 241.
 DC_ADDRESS(0x103fb4, 0x244)
 OD_ADDRESS(0x5c6250, 0x2e5)
 DC_LOC(826, 65)

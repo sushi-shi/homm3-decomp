@@ -34,7 +34,6 @@
 #include "philai.h"
 #include "recruit.h"
 #include "remote.h"
-#include "remotedlg.h"
 #include "resourcemanager.h"
 #include "sacrifice_window.h"
 #include "seerhut.h"
@@ -46,20 +45,13 @@
 #include "university_window.h"
 #include "winmgr.h"
 
-// The three adventure text resources events.obj loads at startup, in
-// retail .bss order. Names are the Dreamcast's own loader names carried
-// onto the cells each loader stores into; PROVISIONAL as spellings, but
-// the identity is byte-proven - 0x49e0e0 stores the ResourceManager
-// return for "advevent.txt" (0x677710) into 0x696a18 and every one of
-// the 194 references to that cell is inside events.obj's link bracket.
-// Dreamcast publishes all five as external globals of events.obj:
-// AdventureEventText, RandomSignText, gArtifactEvent, ArtifactEventText and
-// cRandomSignText.
+// The artifact and sign rows point into the corresponding text resources.
 DATA(0x00696a18) const TTextResource* AdventureEventText;
 DATA(0x00696a1c) const TTextResource* RandomSignText;
 DATA(0x00696a2c) const char* gArtifactEvent[kNumArtifacts];
 DATA(0x00696c70) const TTextResource* ArtifactEventText;
-DATA(0x00696c74) const char* cRandomSignText[25];
+const int g_randomSignCount = 25;
+DATA(0x00696c74) const char* cRandomSignText[g_randomSignCount];
 
 VA(0x0049e0e0, 0x15)
 DC_ADDRESS(0x09028c, 0x24)
@@ -102,12 +94,11 @@ bool InitializeRandomSignText()
         DATA_COMPGEN(0x00677730, randomSignTextName, "randsign.txt"));
     if (!RandomSignText)
         return false;
-    for (int i = 0; i < 25; i++)
+    for (int i = 0; i < g_randomSignCount; i++)
         cRandomSignText[i] = RandomSignText->GetText(i);
     return true;
 }
 
-// FizzleCenter is inlined here, as in HeroLoses.
 VA(0x0049e170, 0x16E)
 DC_ADDRESS(0x090348, 0x6a)
 MAC_ADDRESS(0x0a94f0, 0x90)
@@ -130,11 +121,7 @@ void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
     ColorCyclingEnabled = OldCyclingValue;
 }
 
-// DC 320 reads the signed shipyard owner byte directly, and 330 reads
-// the unsigned boat-coordinate bytes for type_point's constructor.
-// Mac 0xa95b8..0xa95c0 and 0xa961c..0xa9648 retain those field accesses.
-// The only DC local is boat_point; the ShipyardInfo fields are read directly.
-// CreateBoat takes its level from the point parameter.
+// The shipyard stores the berth coordinates. The boat stays on the same level.
 VA(0x0049e2e0, 0x38B)
 DC_ADDRESS(0x0903b4, 0x2a4)
 MAC_ADDRESS(0x0a9580, 0x400)  // dc-bracket forced, ret 0xc=p4
@@ -239,14 +226,7 @@ void advManager::EventSound(NewmapCell* cell)
     EventSound(cell->type, cell->extraInfo);
 }
 
-// The visit lane is the cell's, not a hero flag word: hero::VisitedArena
-// (0x4e53c0) and SetVisitedArena (0x4e53e0) index a per-hero dword by the
-// cell's own extra-info dword, which is the idiom the six "once per hero,
-// keep the reward" handlers borrow.
-// advevent.txt row 0 is the prompt and row 1 the already-fought line -
-// the first two rows in the file, because "arena" is the first adventure
-// object alphabetically. That is the strongest single check on the
-// ordering the ADV_EVENT_TEXT enum rests on.
+// Each hero can train once at each arena.
 VA(0x0049e7d0, 0x118)
 DC_ADDRESS(0x0906d8, 0x13c)
 MAC_ADDRESS(0x0a9ab0, 0x1cc)
@@ -263,7 +243,7 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    int whichStat = 0;
+    TPrimarySkill skill = ePriSkillAttack;
     if (human_player) {
         OverrideBottomView(BVTYPE_NONE, -1);
         UpdBottomView(false, true, true);
@@ -273,24 +253,21 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
                      -1, 0, -1, 0);
         switch (gpWindowManager->dialogReturn) {
         case DIALOG_RETURN_CHOICE_1:
-            whichStat = 0;
+            skill = ePriSkillAttack;
             break;
         case DIALOG_RETURN_CHOICE_2:
-            whichStat = 1;
+            skill = ePriSkillDefense;
             break;
         }
     } else if (current_hero->GetPrimarySkill(ePriSkillAttack)
                > current_hero->GetPrimarySkill(ePriSkillDefense)) {
-        whichStat = 1;
+        skill = ePriSkillDefense;
     }
 
-    current_hero->AdjustPrimarySkill(whichStat, 2);
+    current_hero->AdjustPrimarySkill(skill, 2);
     current_hero->SetVisitedArena(cell);
 }
 
-// It takes the POINT, not the cell, and re-fetches through GetCell -
-// which is what its `push point / call GetCell` opening says and what
-// makes it usable from an arm that has already lost the cell pointer.
 VA(0x0049e8f0, 0x146)
 DC_ADDRESS(0x090814, 0x64)
 MAC_ADDRESS(0x0a9c7c, 0xac)
@@ -311,10 +288,8 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
     current_hero->CheckLevel();
 }
 
-// Dreamcast proves this private helper, its
-// short `artifact` local and statement order: line 501 loads the artifact
-// inside the human-player block. Mac DoEventArtifact calls it; inlined into
-// the free arm.
+// Dreamcast loads the artifact inside the human branch. The Mac keeps this
+// helper in both the free and skill-restricted pickup paths.
 DC_ADDRESS(0x090878, 0x62)
 MAC_ADDRESS(0x0a9d28, 0xa4)
 DC_LOC(498, 11)
@@ -332,9 +307,7 @@ void advManager::DoEventFreeArtifact(hero* current_hero,
     GiveArtifact(current_hero, point, human_player);
 }
 
-// DC events.cpp:518 reads the artifact guard-count bitfield into int amount;
-// Complete uses the canonical MapArtifactInfo 14-bit lane at 17..30 (DC's
-// older record has a 15-bit lane).
+// Complete uses fourteen bits for the guard count. Dreamcast used fifteen.
 VA(0x0049ea40, 0x304)
 DC_ADDRESS(0x0908dc, 0x1fc)
 MAC_ADDRESS(0x0a9dcc, 0x290)
@@ -352,8 +325,8 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
         UpdBottomView(false, true, true);
         sprintf(gText, (*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::GetArmySizeName(amount, 2),
-                GetArmyName(monster_type, 2),
-                GetArmyName(monster_type, 2));
+                GetArmyName(monster_type),
+                GetArmyName(monster_type));
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
@@ -430,11 +403,7 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// Dreamcast events.cpp:629-641 emits DoArtifactSkillRequirement as a
-// separate helper; Mac DoEventArtifact calls it twice; inlined at both
-// retail call sites.
-// Its success arm calls DoEventFreeArtifact and its refusal names a short
-// artifact; retail's skill-success dialogs read gArtifactEvent.
+// Mac retains both skill checks as calls. Complete inlines them.
 DC_ADDRESS(0x090c58, 0xb8)
 MAC_ADDRESS(0x0aa2bc, 0xb0)
 DC_LOC(629, 13)
@@ -462,13 +431,7 @@ TreasureData* advManager::get_treasure_data(NewmapCell* cell) const
     return &map->CustomTreasureList[cell->get_custom_index()];
 }
 
-// The customised artifact: the editor record
-// may put a message OR a composed guardian roster in front of the pickup.
-// The Dreamcast publishes the locals - treasure, the short artifact id, the
-// four message strings (first_guard_amount / guards / first_guard / msg,
-// declared up front and assigned after) and the guard_list armyGroup. Both
-// exits inline advManager::GiveArtifact and end on one CheckLevel. DC
-// places treasure on line 657 and artifactId on line 659.
+// A custom message takes the place of the guardian list in the prompt.
 VA(0x0049f070, 0x765)
 DC_ADDRESS(0x090d34, 0x3ce)
 MAC_ADDRESS(0x0aa38c, 0x590)  // dc-bracket forced, ret 0x10=p5
@@ -494,7 +457,8 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                 std::string msg;
                 armyGroup guard_list;
                 guard_list.Initialize();
-                for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
+                int i;
+                for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
                     if (treasure->Guardians.armies[i] != eCreatureNone)
                         guard_list.Add(treasure->Guardians.armies[i],
                                        treasure->Guardians.numTroops[i], -1);
@@ -502,7 +466,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                 long num_armies = guard_list.GetNumArmies();
                 first_guard_amount =
                     armyGroup::GetArmySizeName(guard_list.numTroops[0], 2);
-                guards = GetArmyName(guard_list.armies[0], 2);
+                guards = GetArmyName(guard_list.armies[0]);
                 first_guard = guards;
                 if (num_armies > 1) {
                     first_guard = (*GameText)[GENERAL_TEXT_GENERIC_CREATURE_PLURAL];
@@ -514,7 +478,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                         guards += armyGroup::GetArmySizeName(
                             guard_list.numTroops[i], 2);
                         guards += " ";
-                        guards += GetArmyName(guard_list.armies[i], 2);
+                        guards += GetArmyName(guard_list.armies[i]);
                     }
                 }
                 msg = format_string((*GameText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
@@ -557,11 +521,6 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
     GiveArtifact(current_hero, point, human_player);
 }
 
-// The Dreamcast signature and helper roster
-// identify the source surface. This is the ordinary artifact event
-// dispatcher. DoEventFreeArtifact loads its artifact inside the
-// human-player block (DC events.cpp:501). GiveArtifact is inlined in the
-// free arm and called in the skill arms.
 VA(0x0049f7e0, 0x2A4)
 DC_ADDRESS(0x091104, 0x1b8)
 MAC_ADDRESS(0x0aa91c, 0x260)  // anchor-callee DoCustomArtifact+FightForArtifact, ret 0x10=p5
@@ -623,12 +582,8 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
 
 void do_monster_join_dialog(hero* inHero, armyGroup& monsters, bool leaveGuards);
 
-// DC and Mac
-// place show_rewards before add_reward and GiveBlackBoxReward. Restoring
-// that ordinary body order is byte-flat. The threshold compares through the
-// implicit unsigned conversion (DC cmp/hs, Mac cmplw); the former explicit
-// static_cast was a stub-era spelling that made this body one cb heavier
-// and kept GiveBlackBoxReward's sixth add_reward from expanding it.
+// Evidence: Dreamcast and Mac compare the vector size and threshold as unsigned.
+// An explicit cast prevents expansion at the sixth add_reward call.
 VA(0x004a0b00, 0x112)
 DC_ADDRESS(0x0912bc, 0x4a)
 MAC_ADDRESS(0x0aab7c, 0x7c)
@@ -645,11 +600,7 @@ static void show_rewards(std::string& text,
     }
 }
 
-// DC events.cpp:838-846: ordinary static add_reward owns
-// push_back, the empty-text assignment, and show_rewards(..., 8).
-// Retail expands this helper and push_back while retaining insert calls.
-// Moving the flush into callers loses the nested inlining context.
-// `!text.length()` is byte-flat.
+// Flush a full page here so the next reward can supply its own caption.
 DC_ADDRESS(0x091308, 0x84)
 MAC_ADDRESS(0x0aabf8, 0x88)
 DC_LOC(838, 10)
@@ -663,7 +614,7 @@ static void add_reward(std::string& text, const std::string& alternate,
     rewards.push_back(reward);
     if (text.length() == 0)
         text = alternate;
-    show_rewards(text, rewards, 8);
+    show_rewards(text, rewards, TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT);
 }
 
 // A single box can grant skills, spells, equipment and creatures as
@@ -671,18 +622,10 @@ static void add_reward(std::string& text, const std::string& alternate,
 // to the range 0..999 for the resulting balance. Creatures the army
 // cannot accept go to the join dialog for human players.
 //
-// Evidence: Dreamcast assigns amount separately in the mana branches
-// (events.cpp:923..935) and braces the join dialog (1098). Mac
-// 0xaaed8, 0xaaeec and 0xaaf38 give the same three amounts. Chinese
-// SoD 3.1 at 0x517f30 reads ManaBonus in both tests and the final arm.
-// The secondary skill and creature loops share one index at ebp-0x24
-// in Complete. Dreamcast reads skill levels directly at 889, 896 and
-// 1041. The raw byte returns after cleanup support bool reward_given.
-//
-// With the EGameResource member from Dreamcast 0x1d3b, explicit zero
-// comparisons on the skill, mana, morale, luck and resource tests
-// expand vector::erase after the spell rewards (99.52%). The direct
-// tests retain the call. The exact test spelling is inferred.
+// Dreamcast and Mac keep three separate assignments to amount. SoD 3.1
+// at 0x517f30 repeats the ManaBonus reads. The skill and creature loops
+// share one signed index in Complete. Explicit comparisons with zero
+// inline vector::erase after the spell rewards.
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
@@ -723,7 +666,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         TSecondarySkill skill = BlackBox->SecondarySkills[i].type;
         TSkillMastery level = BlackBox->SecondarySkills[i].level;
         bool skillGiven = false;
-        // hero::get_secondary_skill for these level reads measures 97.48.
+        // Dreamcast reads SSLevel directly here and in the spell check below.
         if (!current_hero->SSLevel[skill]
             && current_hero->numSSs < kNumSecSkillsPerHero) {
             current_hero->GiveSS(skill, level);
@@ -810,7 +753,8 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     add_reward(msg, format_string(
                         (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LOSE_TREASURE_FORMAT],
                         current_hero->name), rewards, EGameResource(i),
-                               BlackBox->ResQty[i] - 100000);
+                               BlackBox->ResQty[i]
+                                   - type_dialog_resource::RESOURCE_LOSS_OFFSET);
             }
             current_hero->GiveResource(i, BlackBox->ResQty[i]);
             reward_given = true;
@@ -841,10 +785,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
                     <= current_hero->SSLevel[eSecSkillWisdom] + 2
                 && !current_hero->is_in_spellbook(BlackBox->Spells[i])) {
                 if (human_player) {
-                    // Mac 0xab3c8..0xab3e8 assigns the returned string
-                    // directly. A named copy adds a CodeWarrior copy ctor
-                    // and destructor absent from native; preserve this
-                    // lifetime despite Windows 96.35 -> 95.28%.
+                    // Mac 0xab3c8 assigns the returned string without a named copy.
                     if (rewards.size() > 0) {
                         msg = format_string(
                             (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELLS_FORMAT],
@@ -864,13 +805,9 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
 
     bool join_dialog_needed = false;
     armyGroup new_creatures = BlackBox->Creatures;
-    // The retail loop-back uses signed jl; an unsigned index emits jb.
-    // DC events.cpp:1062 (0x91a02..0x91a08) stores the creature quantity
-    // into the procedure-local long amount used for mana; the SoD 3.1 /Od
-    // body (0x517f30) gives it its own slot after type, as here.
+    // SoD 3.1 at 0x517f30 gives the creature quantity its own slot.
+    // Dreamcast reused the mana amount. Complete uses a signed loop test.
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        // Read the native creature enum view and pass it directly to the
-        // typed AI boundary; legacy Add/GetArmyName accept its int value.
         TCreatureType type = new_creatures.armies[i];
         long quantity = new_creatures.numTroops[i];
         if (type == eCreatureNone)
@@ -883,7 +820,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
             else
                 alternate = format_string(
                     (*AdventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT],
-                    GetArmyName(type, 2), current_hero->name);
+                    GetArmyName(type), current_hero->name);
             add_reward(msg, alternate, rewards, RES_MONSTER,
                        MAKELONG(type, quantity));
         }
@@ -926,9 +863,6 @@ BlackBoxData* advManager::get_black_box(const ExtraInfoUnion* cell) const
     return &map->BlackBoxList[cell->black_box_info.index];
 }
 
-// The BlackBox pointer is HOMED on the frame because the guardians test
-// walks a working copy of it forward to the armyGroup at +0x14 and the
-// reward call needs the original back.
 VA(0x004a0c50, 0x277)
 DC_ADDRESS(0x091c18, 0x1a0)
 MAC_ADDRESS(0x0ab74c, 0x268)
@@ -981,7 +915,7 @@ DC_LOC(1170, 44)
 void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
-    BlackBoxData* BlackBox = &map->BlackBoxList[cell->extraInfo & 0x3ff];
+    BlackBoxData* BlackBox = &map->BlackBoxList[cell->event_info.index];
     const char* text = BlackBox->Message.c_str();
 
     if (BlackBox->HasCustomGuardians && BlackBox->Guardians.GetNumArmies()) {
@@ -1016,12 +950,8 @@ void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
         CheckEndGame(0);
 }
 
-// The movement rewrite is skipped for a hero under the unlimited-movement
-// cheat (HERO_FLAG_CHEAT_MOVEMENT); otherwise it PRESERVES THE FRACTION:
-// the new allowance is GetMobility(1) and the remainder is scaled by the
-// old ratio with a signed `imul`/`cdq`/`idiv`. Without the Admiral's Hat
-// (artifact 0x88) the remainder is simply zeroed - boarding costs the rest
-// of the turn.
+// Boarding costs the rest of the turn unless movement is unlimited or
+// the hero wears the Admiral's Hat. The hat preserves the fraction left.
 VA(0x004a1010, 0x10D)
 DC_ADDRESS(0x091f44, 0xa6)
 MAC_ADDRESS(0x0abba4, 0x148)
@@ -1062,8 +992,6 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
     }
 }
 
-// Dreamcast keeps these object visitors as named source boundaries; Mac
-// retains their bodies, and retail inlines them in DispatchEvent.
 DC_ADDRESS(0x091fec, 0xf4)
 MAC_ADDRESS(0x0abcec, 0x138)
 DC_LOC(1266, 16)
@@ -1086,8 +1014,7 @@ void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
     }
 }
 
-// Mac's separate border-gate visitor, called by DispatchEvent; this body
-// does not use point. The earlier Dreamcast build has no named body.
+// The gate checks the same key as the guard but stays in place.
 MAC_ADDRESS(0x0abe24, 0x9c)
 void advManager::DoEventBorderGate(type_point, NewmapCell* cell,
                                    bool humanPlayer)
@@ -1170,11 +1097,7 @@ void advManager::DoEventCloverField(hero* current_hero,
     }
 }
 
-// EraseAndFizzle is inlined here, as in monsters_fight, and FizzleCenter
-// inside it.
-
-// DC 1361 gives the dialog one unbraced if-body; only the closing
-// SetEnvironmentOrigin is braced (DC 1369).
+// Dreamcast scopes include only the final call in a separate block.
 VA(0x004a1120, 0x1C4)
 DC_ADDRESS(0x0922e8, 0xc6)
 MAC_ADDRESS(0x0ac3dc, 0x124)
@@ -1184,7 +1107,7 @@ void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     int qty = cell->GetCampfireSize();
-    int resource = cell->GetCampfireResource();
+    EGameResource resource = cell->GetCampfireResource();
 
     if (human_player)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE],
@@ -1296,7 +1219,9 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
     } else {
-        short choice = 0;
+        // Dead in retail (never read; SoD 3.1 /Od 0x51a450, unconfirmed in Complete):
+        // a short cleared before evaluating the encounter.
+        short unused = 0;
         if (AI_value_of_event(current_hero, point) <= 0)
             return;
     }
@@ -1305,17 +1230,8 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
                       human_player);
 }
 
-// The creature dwelling (jump-table arms
-// 0x11 and 0x14): fight the guards if an enemy owns it, claim it, then
-// either sweep the free growth (GeneratorEvent's own loop, with a line
-// per outcome) or fall through to the recruit window when a leveled
-// dwelling is present. The Dreamcast publishes the locals - the two
-// rollover-name tables pick generator_name, the guarded prompt is a
-// block-scoped string destroyed before the combat, and the AI tail hands
-// an owned-or-unowned dwelling to AI_PurchaseCreatures.
-// DC 1558 re-tests the owner after the hostile-owner block, at function
-// scope: the friendly branch of 1523 jumps straight to it, so the claim
-// test runs on both paths.
+// Recheck ownership after the fight. Free creatures can join immediately.
+// The recruit window handles the higher-level creatures.
 VA(0x004a18b0, 0x79A)
 DC_ADDRESS(0x092814, 0x52a)
 MAC_ADDRESS(0x0acbec, 0x7c8)  // dc-bracket forced, ret 0x10=p5
@@ -1357,7 +1273,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 prompt = format_string(
                     (*GameText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generator_name,
                     armyGroup::GetArmySizeName(guard_qty, 2),
-                    GetArmyName(guard_type, 2));
+                    GetArmyName(guard_type));
                 NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
@@ -1379,15 +1295,15 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
         case CREATURE_GENERATOR_1:
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_ONE_FORMAT],
                     generator_name,
-                    GetArmyName(currentGenerator->type[0], 2));
+                    GetArmyName(currentGenerator->type[0]));
             break;
         case CREATURE_GENERATOR_4:
             sprintf(gText, (*AdventureEventText)[ADV_EVENT_TEXT_DWELLING_RECRUIT_MULTIPLE_FORMAT],
                     generator_name,
-                    GetArmyName(currentGenerator->type[0], 2),
-                    GetArmyName(currentGenerator->type[1], 2),
-                    GetArmyName(currentGenerator->type[2], 2),
-                    GetArmyName(currentGenerator->type[3], 2));
+                    GetArmyName(currentGenerator->type[0]),
+                    GetArmyName(currentGenerator->type[1]),
+                    GetArmyName(currentGenerator->type[2]),
+                    GetArmyName(currentGenerator->type[3]));
             break;
         }
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -1446,8 +1362,6 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// DC1653/1661 call TTextResource::operator[], as do Garden (1858/1866),
-// MercenaryCamp (2303/2311) and PowerSchool (2492/2500).
 VA(0x004a2050, 0xE4)
 DC_ADDRESS(0x092d40, 0xac)
 MAC_ADDRESS(0x0ad3b4, 0x224)
@@ -1473,8 +1387,6 @@ void advManager::DoEventDefenseTower(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// DC events.cpp:1677 isolates the creature-bank empty bit; the canonical
-// bank record reads it.
 VA(0x004a2140, 0xE8)
 DC_ADDRESS(0x092dec, 0x11a)
 MAC_ADDRESS(0x0ad5d8, 0x18c)
@@ -1678,56 +1590,31 @@ void advManager::DoEventGarden(hero* current_hero, NewmapCell* cell,
     }
 }
 
-VA(0x004b0000, 0x8A)  // retained comparator
-DC_ADDRESS(0x09cdc0, 0x48)
-OD_ADDRESS(0x52b750, 0xa5)
-DC_LOC(1883, 7)
-inline bool spell_level_order::operator()(SpellID first,
-                                          SpellID second) const
-{
-    if (akSpellTraits[first].m_level == akSpellTraits[second].m_level)
-        return strcmp(akSpellTraits[first].m_name,
-                      akSpellTraits[second].m_name) < 0;
-    return akSpellTraits[first].m_level > akSpellTraits[second].m_level;
-}
+// Order spells by descending level, then by name.
+class spell_level_order {
+public:
+    VA(0x004b0000, 0x8A)
+    DC_ADDRESS(0x09cdc0, 0x48)
+    OD_ADDRESS(0x52b750, 0xa5)
+    DC_LOC(1883, 7)
+    bool operator()(SpellID first, SpellID second) const
+    {
+        if (akSpellTraits[first].m_level == akSpellTraits[second].m_level)
+            return strcmp(akSpellTraits[first].m_name,
+                          akSpellTraits[second].m_name) < 0;
+        return akSpellTraits[first].m_level > akSpellTraits[second].m_level;
+    }
+};
 
-// The two events.obj/philai.obj helpers this handler needs. 0x4a2940 is
-// exchange_spells (dc 0x93464), the ONE events.obj row the Dreamcast
-// xref graph gives do_event_hero as a bsr call, and retail reaches it as
-// a /Gr fastcall with the two heroes in ecx and edx. 0x525dc0 is
-// AI_friendly_hero_meeting (philai.obj, dc 0x10e678) - do_event_hero's
-// only philai callee, taking the same pair in the same registers, and it
-// is the AI's alternative to the human's HeroSwap on the very same
-// branch.
-static void exchange_spells(hero* first_hero, hero* second_hero);
 void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero);
 
-// game::GetHero is inlined at the top - its `-1` arm gives the null hero
-// the cell can carry - and so is game::OnSameTeam.
-
-// Allied heroes exchange every spell the other
-// can learn through Scholar. Dreamcast supplies the original helper, local
-// inventory and scope order; retail proves the Complete limits, dialog rows
-// and asymmetric seven-icon packing policy. Both builds put the two transfer
-// directions under an exclusive spell-ownership if/else and reload the first
-// hero's Scholar level for the dialog icon after swapping heroes.
-// The Chinese SoD 3.1 game appends the "from <hero>" fragment ahead of the
-// learned spells' names, as its sentence order needs; English SoD 3.0, 3.1,
-// 3.2 and Complete append it after the list (see the version notes).
+// The better Scholar goes first. The recipient's Wisdom also limits the
+// spell level each hero can learn.
 //
-// Evidence: the SoD 3.1 /Od body (0x51b9e0) reads SSLevel directly, calls
-// the by-value max for the Scholar level and keeps every local in this
-// declaration order: the stored-but-folded `maxIcons` constant, the two icon
-// counts initialised after the sorts and one `i` for both loops. With the
-// Chinese fragment order it is exact at /Od. DC calls min at lines
-// 1913/1915, appends spells with push_back and builds the message with
-// operator+= (1979-2019); its local records keep enum SpellID vectors and
-// loop variable, and their comparator and sort instantiations take that
-// enum. Exact with hero's bool spell tables: retail repeats the first hero's
-// ownership test in the else arm (0x4a2a8c) and loads the second hero's
-// flag separately in each arm; over byte tables compared `!= 0` VC6 folds
-// that test and hoists the load (99.24%). Both builds destroy
-// format_string's temporary at expression end; do not extend its lifetime.
+// SoD 3.1 at 0x51b9e0 reads SSLevel directly, sorts both SpellID vectors
+// before setting the icon limits and shares i between loops. Complete
+// repeats the ownership check at 0x4a2a8c. Testing byte tables against
+// zero folds that check and hoists the second read.
 VA(0x004a2940, 0x85C)
 DC_ADDRESS(0x093464, 0x556)
 MAC_ADDRESS(0x0ae320, 0x6dc)  // anchor-callee from do_event_hero + full retail semantics
@@ -1793,7 +1680,13 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     std::sort(spells_taught.begin(), spells_taught.end(),
               spell_level_order());
 
-    const int maxIcons = 7;
+    // A full dialog, from the better Scholar's point of view. A shorter
+    // list gives the other list its spare slots. The text names every spell.
+    //
+    //     S L L L    S = Scholar
+    //     L T T T    L = learned, T = taught
+
+    const int maxIcons = TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT - 1;
     int learnedIconCount = 4;
     int taughtIconCount = 3;
     int i;
@@ -1802,8 +1695,8 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     taughtIconCount = max(taughtIconCount, maxIcons - spells_learned.size());
 
     if (spells_learned.size() > 0) {
-        // Chinese: "from <hero>" leads the learned spells; Complete and the
-        // English builds append it after the list.
+        // The Chinese translation names the teacher before the learned spells.
+        // The English message names the teacher after the list.
         msg += format_string((*GameText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
         msg += (*GameText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (i = 0; i < spells_learned.size(); i++) {
@@ -1849,8 +1742,6 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
     extended_dialog(msg.c_str(), spells_exchanged, -1, -1, 0);
 }
 
-// The town test passes the point's three coordinates separately to
-// GetTownId.
 VA(0x004a2800, 0x13F)
 DC_ADDRESS(0x0939bc, 0x15a)
 MAC_ADDRESS(0x0aeab8, 0x1c0)
@@ -2214,9 +2105,6 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
     gpGame->ClaimMine(cell->extraInfo, giCurPlayer, const_normal_action);
 }
 
-// The SoD reward dialog reads the cell's object type at +0x1e.
-// Dreamcast and the SoD jump order agree on NewmapCell* even for
-// the neighboring events that only read its packed base.
 VA(0x004a3bc0, 0xDC)
 DC_ADDRESS(0x0944d4, 0xc8)
 MAC_ADDRESS(0x0b0298, 0x168)
@@ -2225,8 +2113,9 @@ DC_LOC(2423, 29)
 void advManager::DoEventMysticalGarden(hero* current_hero, NewmapCell* cell,
                                        bool human_player)
 {
-    // Retail records the visit before the empty-garden branch; Dreamcast's
-    // GetItemId call follows GiveResource on the reward path instead.
+    // Even an empty garden counts as visited.
+    //
+    // Evidence: Dreamcast waited for a reward before marking the garden.
     EGameResource resource = cell->GetGardenResource();
     gpCurPlayer->MysticalGardenFlags |= 1 << cell->GetItemId();
 
@@ -2346,14 +2235,12 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     UpdateScreen(0, 0);
     EraseObj(cell, point, true);
 
-    // The hero pool is indexed directly, with no getHero sentinel guard.
     hero* prisoner = &gpGame->heroPool[heroID];
     gpGame->record_show_hero(prisoner, current_hero->playerOwner, point, false);
     prisoner->playerOwner = current_hero->playerOwner;
     gpGame->heroAllocInfo[heroID] = current_hero->playerOwner;
     gpGame->m_heroPoolMap[heroID][current_hero->playerOwner] = true;
-    gpCurPlayer->heroes[gpCurPlayer->numHeroes] =
-        static_cast<THeroID>(heroID);
+    gpCurPlayer->heroes[gpCurPlayer->numHeroes] = heroID;
     ++gpCurPlayer->numHeroes;
     prisoner->mapX = point.x;
     prisoner->mapY = point.y;
@@ -2370,13 +2257,11 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = OldAnimCtrPaused;
     ColorCyclingEnabled = OldColorCycling;
 
-    SendMapChange(&CMCRecruitHero(static_cast<THeroID>(heroID), point, giCurPlayer));
+    SendMapChange(&CMCRecruitHero(heroID, point, giCurPlayer));
     advWindow->UpdateHeroLocators(-1, true, true);
 }
 
-// The spell is written back BEFORE the hero is asked whether he can carry
-// it: set_pyramid clears the guarded bit and re-stamps the same spell in
-// one masked read-modify-write, and every later arm reads the local copy.
+// Victory clears the guards even if the hero cannot learn the spell.
 VA(0x004a4230, 0x28A)
 DC_ADDRESS(0x0949e0, 0x2ac)
 MAC_ADDRESS(0x0b0bb8, 0x368)
@@ -2423,7 +2308,7 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
     sprintf(cText, DATA_COMPGEN(0x00677750, quotedNameFormat, "%s'%s'."),
             (*AdventureEventText)[ADV_EVENT_TEXT_PYRAMID_SPELL_PREFIX],
             akSpellTraits[spell].m_name);
-    cell->set_pyramid(false, SpellID(spell));
+    cell->set_pyramid(false, spell);
 
     if (!current_hero->IsWieldingArtifact(eArtifactSpellbook)) {
         if (human_player) {
@@ -2448,7 +2333,6 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// The visit bit is one named mask expression, reused for the write-back.
 VA(0x004a44c0, 0x136)
 DC_ADDRESS(0x094c8c, 0xf6)
 MAC_ADDRESS(0x0b0f20, 0x280)
@@ -2504,7 +2388,7 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
                 gQuickViewText[cell->type],
-                GetArmyName(cell->objectIndex, 2));
+                GetArmyName(cell->objectIndex));
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -2525,7 +2409,7 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
 {
     TreasureData* treasure = get_treasure_data(cell);
     int type = cell->objectIndex;
-    int amount = cell->extraInfo & 0x7ffff;
+    int amount = cell->custom_resource_info.qty;
     if (type == GOLD)
         amount = amount * 100;
 
@@ -2577,8 +2461,6 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// EraseAndFizzle is inlined here exactly as in the campfire, and runs
-// whether or not anyone was watching.
 VA(0x004a4be0, 0x1D9)
 DC_ADDRESS(0x09512c, 0xc6)
 MAC_ADDRESS(0x0b1634, 0x128)
@@ -2613,10 +2495,8 @@ void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// ONE text row serves all three arms; only the picture pair differs. The
-// secondary-skill arm's picture EXTRA is an icon index computed from the
-// skill and the level it just reached, which is why the mastery byte is
-// read back after GiveSS rather than before it.
+// Show the icon for the mastery reached after GiveSS. If the hero cannot
+// learn the skill or spell, the scholar teaches a primary skill instead.
 VA(0x004a4dc0, 0x263)
 DC_ADDRESS(0x0951f4, 0x1d8)
 MAC_ADDRESS(0x0b175c, 0x238)
@@ -2642,7 +2522,7 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
         }
     }
     if (award == const_scholar_secondary_skill) {
-        int skill = cell->GetScholarSecondarySkill();
+        TSecondarySkill skill = cell->GetScholarSecondarySkill();
         if (!current_hero->GiveSS(skill, 1)) {
             award = const_scholar_primary_skill;
         } else {
@@ -2655,7 +2535,7 @@ void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
     }
 
     if (award == const_scholar_primary_skill) {
-        int primary = cell->GetScholarPrimarySkill();
+        TPrimarySkill primary = cell->GetScholarPrimarySkill();
         if (human_player)
             NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_SCHOLAR],
                          NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -2749,10 +2629,7 @@ void advManager::DoEventSurvivor(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
-// The gold arm formats a general-text row with the pooled "%s." while the
-// artifact arm joins an advevent.txt fragment to the artifact name with
-// "%s %s" - two different resources in one body, which is what makes the
-// two text pointers different globals.
+// A hero with a full backpack receives gold instead of the artifact.
 VA(0x004a5480, 0x187)
 DC_ADDRESS(0x095650, 0x1ac)
 MAC_ADDRESS(0x0b1d30, 0x244)
@@ -2895,8 +2772,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                                      type_point point, bool human_player)
 {
     TreasureData* treasure = get_treasure_data(cell);
-    SpellID spell = SpellID(cell->extraInfo & 0xff);
-    // DC events.cpp:3136-3137 calls type_artifact(SpellID) for this scroll.
+    SpellID spell = SpellID(cell->custom_spell_scroll_info.spell);
     type_artifact artifact(spell);
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
@@ -2971,7 +2847,6 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
     }
 
     SpellID spell = SpellID(cell->extraInfo);
-    // DC events.cpp calls the same scroll constructor in the ordinary arm.
     type_artifact scroll(spell);
     if (human_player) {
         sprintf(gText,
@@ -2988,8 +2863,7 @@ void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x51fb10, unconfirmed in Complete):
-// the two grant constants' own storage. The or-assigned movement grant and the
-// dialog switch under `if (human_player)` are /Od's form.
+// The two stored constants represent the movement and upgrade rewards.
 VA(0x004a60a0, 0x160)
 DC_ADDRESS(0x095f18, 0x194)
 MAC_ADDRESS(0x0b29b4, 0x23c)
@@ -3010,7 +2884,6 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
             advWindow->UpdateHeroLocators(-1, true, true);
         granted |= movementGranted;
     }
-    // The reward dialogs below show the Champion as their picture.
     if (current_hero->CreatureTypeCount(eCreatureCavalier)) {
         current_hero->UpgradeCreatures(eCreatureCavalier, eCreatureChampion);
         granted |= upgradeGranted;
@@ -3099,19 +2972,14 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
                      RES_EXPERIENCE, amount, -1, 0, -1, 0, -1, 0);
     current_hero->GiveExperience(amount, 0, true);
     current_hero->TrainingGroundFlags |= 1 << cell->extraInfo;
-    // The `game* g` spelling, as in do_event_watering_hole.
     gpGame->SetInfoFlag(TrainingGroundsInfo, giCurPlayer);
     current_hero->CheckLevel();
 }
 
-// The AI arm of DoTreasureDialog reaches this philai helper before the
-// declaration accompanying its later tree-of-knowledge callers.
 bool AI_choose_resource_or_experience(const hero* current_hero,
                                       EGameResource resource,
                                       int amount, int experience);
 
-// The treasure chest's gold-or-experience offer: both callers are
-// DoEventTreasure's (the campfire pays directly).
 VA(0x004a6440, 0xD8)
 DC_ADDRESS(0x0962dc, 0xfc)
 MAC_ADDRESS(0x0b30e4, 0x174)  // dc-bracket forced, ret 0xc=p4
@@ -3144,9 +3012,8 @@ void advManager::DoTreasureDialog(hero* current_hero, int amount,
         current_hero->GiveExperience(experience, 0, true);
 }
 
-// The chest is the only object in this file that ends with CheckLevel -
-// DoTreasureDialog can pay experience instead of gold, so the hero may
-// have levelled by the time the fizzle is over.
+// Opening a chest can give enough experience for a level. Finish the
+// pickup animation before offering the level choices.
 VA(0x004a6520, 0x1ED)
 DC_ADDRESS(0x0963d8, 0xea)
 MAC_ADDRESS(0x0b3258, 0x164)
@@ -3180,8 +3047,7 @@ void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
     current_hero->CheckLevel();
 }
 
-// The visit mask `1 << GetItemId()` is one named local, read back for the
-// write-back after the award.
+// Each hero remembers the trees that have already given a level.
 VA(0x004a6710, 0x29D)
 DC_ADDRESS(0x0964c4, 0x2be)
 MAC_ADDRESS(0x0b33bc, 0x480)
@@ -3342,10 +3208,6 @@ void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// EraseAndFizzle is inlined here, and FizzleCenter inside it in turn: the
-// save/force/restore bracket and the 224x224 kill fade appear in this
-// function, with the fizzle's gCompleteDrawEnabled gate as an `if` around
-// the block.
 VA(0x004a6c60, 0x188)
 DC_ADDRESS(0x096b14, 0x104)
 MAC_ADDRESS(0x0b3c18, 0x10c)
@@ -3357,13 +3219,13 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     TCreatureType type;
     type = TCreatureType(cell->objectIndex);
     int amount = cell->monster_info.qty;
-    int survived = CombatMonsterEvent(current_hero, type, &amount,
-                                      cell, point,
-                                      eCreatureNone, 0, 0,
-                                      eCreatureNone, 0, 0);
+    int winner = CombatMonsterEvent(current_hero, type, &amount,
+                                    cell, point,
+                                    eCreatureNone, 0, 0,
+                                    eCreatureNone, 0, 0);
     cell->monster_info.qty = amount;
 
-    if (!survived) {
+    if (winner == COMBAT_WINNER_LEFT) {
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
@@ -3381,12 +3243,7 @@ bool AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
                        long gold_cost);
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
-// EraseAndFizzle is inlined here exactly as in monsters_fight.
-
-// The two monsters_fight calls are separate sites: the human arm forwards
-// `human_player` and the AI arm the literal false.
-// SoD 3.1 /Od 0x520de0 form: the AI arm passes human_player, which retail
-// folds to false.
+// Letting a stack flee counts as defeating it for the map objective.
 VA(0x004a6df0, 0x20B)
 DC_ADDRESS(0x096c18, 0x13c)
 MAC_ADDRESS(0x0b3d24, 0x18c)
@@ -3401,7 +3258,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_FLEE_FORMAT],
-                GetArmyName(type, 2));
+                GetArmyName(type));
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -3420,11 +3277,8 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
         CheckEndGame(0);
 }
 
-// Joining is the same three steps in both surviving-army handlers: tell
-// the map's object records the tile changed hands, put the creatures in
-// the hero's army, and report the overflow when they do not fit - the
-// human through townmgr's dialog, the AI through its own appraisal.
-// monsters_give_reward then runs whatever happened to the army.
+// Once the hero accepts, resolve any lack of army space before giving
+// the reward. Even a stack that does not fit leaves the map.
 VA(0x004a7000, 0x248)
 DC_ADDRESS(0x096d54, 0x198)
 MAC_ADDRESS(0x0b3eb0, 0x1fc)
@@ -3441,7 +3295,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_MONSTERS_JOIN_FORMAT],
-                GetArmyName(iMonType, 2));
+                GetArmyName(iMonType));
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -3469,17 +3323,10 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
     return true;
 }
 
-// The prompt is split by count, and the plural form is built in two
-// pieces: the lead-in is copied whole into gText and the (count, name,
-// gold) tail is formatted into a 300-byte local and appended. Both forms
-// carry the price as an iResType1 GOLD picture on the dialog.
-// The insult test repeats human_player, as the /Od SoD 3.1 body (0x521160)
-// does (byte-flat here). Its stack homes are a TU handle-state window
-// (99.95 outside it: exact at +3..+63 handles before akCreatureTypeTraits).
-// 2026-12-12 (lane OW): the SoD 3.1 initializers without `focusable` (border,
-// textWidget, iconWidget: three handles fewer) put it at 99.95; SoD's third
-// CNetPlayerInfo constructor argument (struct.h) and Dreamcast's
-// widget::EQualifiers bring it back.
+// The plural prompt consists of two text rows. Only the second takes
+// the number of creatures, their name and the total price.
+//
+// SoD 3.1 at 0x521160 repeats the human_player test on refusal.
 VA(0x004a7250, 0x36F)
 DC_ADDRESS(0x096eec, 0x258)
 MAC_ADDRESS(0x0b40ac, 0x330)
@@ -3544,9 +3391,10 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
     return true;
 }
 
-// The Armageddon's Blade content switch is shared with get_creature_alignment. The
-// upgrade path below still tests base elementals separately because the four
-// base elementals have no upgrade in the older game version.
+// Before Armageddon's Blade, the four basic elementals had no upgrades.
+//
+// Retail bug: When meeting Ice, Energy or Magma Elementals, their base
+// forms do not count as kin. See get_dwelling_number.
 VA(0x004a75c0, 0xFD)
 DC_ADDRESS(0x097144, 0xe4)
 MAC_ADDRESS(0x0b43dc, 0x154)
@@ -3602,9 +3450,7 @@ int advManager::get_force_modifier(float strength_ratio)
     return -3;
 }
 
-// The Easy-difficulty bonus is the reason `setup.difficulty` is read at
-// all: on difficulty 0 a HUMAN player's diplomacy counts one grade
-// higher, capped at expert.
+// On Easy a human hero gets one extra level of Diplomacy, up to Expert.
 VA(0x004a7740, 0x27E)
 DC_ADDRESS(0x097364, 0x23c)
 MAC_ADDRESS(0x0b45a0, 0x2e4)
@@ -3618,7 +3464,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = TCreatureType(cell->objectIndex);
     int iNumTroops = cell->monster_info.qty;
     float strengthRatio;
-    int disposition = cell->monster_info.disposition;
+    int creature_join_value = cell->monster_info.disposition;
     long heroStrength;
     long monsterStrength;
     short like_modifier;
@@ -3644,15 +3490,25 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
 
     // DC 0x97466 retains min(int,int).
     if (!gpGame->sSetup.difficulty && human_player)
-        diplomacy = min(diplomacy + 1, 3);
+        diplomacy = min(diplomacy + 1, eMasteryExpert);
 
-    if (disposition > forceModifier + diplomacy + like_modifier) {
+    // Let d = creature_join_value - like_modifier - diplomacy.
+    //
+    //     d > forceModifier       -> fight
+    //     otherwise
+    //          d <= 1             -> offer to join free
+    //      1 < d <= 1 + diplomacy -> offer to join for gold
+    //          d >  1 + diplomacy -> no offer
+    //
+    // Without a deal, a tie with forceModifier or never_flee means combat.
+
+    if (creature_join_value > forceModifier + diplomacy + like_modifier) {
         monsters_fight(current_hero, cell, point, human_player);
         return;
     }
 
-    wantToFight = disposition == forceModifier + diplomacy + like_modifier;
-    if (disposition <= diplomacy + like_modifier + 1) {
+    wantToFight = creature_join_value == forceModifier + diplomacy + like_modifier;
+    if (creature_join_value <= diplomacy + like_modifier + 1) {
         if (monsters_join(current_hero, cell, point, wantToFight,
                           human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3660,7 +3516,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                 CheckEndGame(0);
             return;
         }
-    } else if (disposition <= diplomacy * 2 + like_modifier + 1) {
+    } else if (creature_join_value <= diplomacy * 2 + like_modifier + 1) {
         if (monsters_sell_out(current_hero, cell, point, wantToFight,
                               human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
@@ -3694,12 +3550,8 @@ void advManager::DoEventWanderingMonster(NewmapCell* cell, hero* current_hero,
     monAttackSpriteIndex = -1;
 }
 
-// A human picks from a two-picture dialog (iMBType 10, the primary-skill
-// pictures 0x1f and 0x20 with +1 each) and the reply is SWITCHED over
-// three values with the decrement idiom; a cancel leaves the school
-// untouched and unpaid. The AI instead asks whether 1000 gold is worth
-// one level's experience increment, and then trains whichever of its two
-// clamped skills is lower - ties go to Attack.
+// The AI values the lesson against one level's experience and trains
+// the weaker skill, choosing Attack in a tie. Canceling costs nothing.
 VA(0x004a7a40, 0x1EA)
 DC_ADDRESS(0x097628, 0x224)
 MAC_ADDRESS(0x0b4954, 0x39c)
@@ -3758,11 +3610,7 @@ void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell,
     gpCurPlayer->resources[GOLD] -= 1000;
 }
 
-// The two guards on the AI arm are what the prompt replaces: it declines
-// tombs its own team has already opened (the inlined PlayerKnowsCell over
-// the eight-bit visited lane) and tombs it could not carry the artifact
-// out of (a full 64-slot backpack). The human arm asks instead, and reads
-// the answer back out of heroWindowManager::dialogReturn.
+// The AI skips a tomb its team has opened or a reward it cannot carry.
 VA(0x004a7c30, 0x1A1)
 DC_ADDRESS(0x09784c, 0x250)
 MAC_ADDRESS(0x0b4cf0, 0x274)
@@ -3837,9 +3685,6 @@ void advManager::do_event_water_wheel(hero* current_hero, NewmapCell* cell,
     }
 }
 
-// The eight-iteration teamInfo scan in the middle is game::SetInfoFlag
-// (Game.h:917) inlined; flag index 27 is WateringHoleInfo
-// (globalInfoFlags[27]).
 VA(0x004a7ea0, 0x111)
 DC_ADDRESS(0x097b7c, 0x130)
 MAC_ADDRESS(0x0b508c, 0x24c)
@@ -3904,13 +3749,11 @@ DC_LOC(4170, 31)
 void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                                  bool human_player)
 {
-    // Guard clauses keep all four dialogs, with getSecondarySkill and getText
-    // retained.
-    int skill = cell->get_witch_skill();
+    TSecondarySkill skill = cell->get_witch_skill();
 
     cell->SetCellVisited(current_hero->playerOwner);
     gpGame->SetInfoFlag(WitchHutInfo, giCurPlayer);
-    if (skill == -1) {
+    if (skill == eSecSkillNone) {
         if (human_player)
             NormalDialog(
                 (*AdventureEventText)[ADV_EVENT_TEXT_WITCH_HUT_NO_SKILL],
@@ -3944,8 +3787,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 (*AdventureEventText)[
                     ADV_EVENT_TEXT_WITCH_HUT_LEARN_FORMAT],
                 akSSkillTraits[skill].m_name);
-        // The picture extra is the icon slot: three mastery frames per
-        // skill, the basic one being 3*skill + 3.
+        // Skip the first three frames. The basic icon comes first for each skill.
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);
     }
@@ -4030,34 +3872,21 @@ void advManager::do_event_whirlpool(hero* current_hero,
     gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
 }
 
-// The adventure map's object dispatcher: a
-// 94-arm jump-table switch over cell->type, biased by 2 and indexed
-// through a 214-entry byte table.  Fifty-six arms are a single call to a
-// handler this file already carries; the rest are the handlers the retail
-// branch folded into the dispatcher itself.  Case order IS layout order - the 0xd4/0xd5/
-// 0xd7 retail additions sit between DRAGON_CITY and EYE_OF_MAGI, and the
-// whirlpool between the two monolith arms - and the five EH states run
-// 0..4 in exactly that order: sacrifice window, hill fort window, thieves
-// guild new, university window, war factory new.
-// The thirteen Dreamcast event-handler and game-accessor calls,
-// NewfullMap::cell in the eye sweep and the AI-first university statement
-// order are source facts: the handlers above and the Game.h views
-// keep those boundaries while VC6 folds them into this row. SetInfoFlag keeps
-// its attested GetTeam call; GetTeam keeps only its attested inline
-// declaration (forcing it inline changes its own exact COMDAT). The
-// whirlpool arm names gpAdvManager as its receiver, and the obelisk arm makes
-// the dossier's single direct update.
-// Retail calls the five ordinary handlers with retained bodies (Campfire,
-// DefenseTower, Garden, MercenaryCamp, PowerSchool) because C1XX does not save
-// their bodies for /Ob2: the save cliff lies between cost 174 (saved) and 176
-// (flags 0x2a, never a candidate). The Dreamcast scopes give the four
-// primary-skill visitors an else branch and a braced else-dialog (two
-// coincident scopes; 176). Campfire braces only its closing call (DC 1369);
-// ExtraInfoUnion::GetCampfireResource's DC EGameResource return supplies the
-// rest.
+// Complete indexes a 214-entry jump table by object type minus two.
+// Its five unwind states cover the sacrifice, hill fort, thieves' guild,
+// university and war factory windows in that order.
+//
+// Dreamcast retains the event helpers, the cell lookup in the Eye of the
+// Magi scan, the AI-first university branch and the GetTeam call inside
+// SetInfoFlag. Forcing GetTeam inline also changes its own body.
+//
+// VC6 saves bodies of cost 174 for inlining but skips those at 176.
+// Dreamcast gives the four primary-skill handlers a braced else clause.
+// Campfire braces only the last call and returns an EGameResource from
+// GetCampfireResource. These forms leave all five handlers out of line.
 VA(0x004a84f0, 0x2542)
 DC_ADDRESS(0x09824c, 0x1870)
-MAC_ADDRESS(0x0b5b24, 0x1f6c)  // anchor-callee cell->type jump table + ret 0x10=p5 (note above)
+MAC_ADDRESS(0x0b5b24, 0x1f6c)
 DC_LOC(4302, 839)
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
@@ -4070,7 +3899,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case ALTAR_OF_SACRIFICE:
         if (!human_player)
             break;
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         {
             type_sacrifice_window sacrifice_window(
@@ -4124,27 +3953,27 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             & giCurPlayerBit) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_CARTOGRAPHER_VISITED],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else if (gpCurPlayer->resources[GOLD] < 1000) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             switch (cell->objectIndex) {
             case CARTOGRAPHER_WATER:
                 NormalDialog((*AdventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_WATER],
-                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case CARTOGRAPHER_LAND:
                 NormalDialog((*AdventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_LAND],
-                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case CARTOGRAPHER_UNDERGROUND:
                 NormalDialog((*AdventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_UNDERGROUND],
-                             2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -4209,7 +4038,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         NormalDialog((*AdventureEventText)[
                          ADV_EVENT_TEXT_EYE_OF_MAGI],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case FAERIE_RING:
         DoEventFaerieRing(current_hero, cell, human_player);
@@ -4227,7 +4056,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventGarden(current_hero, cell, human_player);
         break;
     case GARRISON: {
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         garrison* thisGarrison = gpGame->GetGarrison(cell->extraInfo);
         armyGroup* ag = &thisGarrison->garrisonArmy;
@@ -4255,7 +4084,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player) {
             AI_visit_hill_fort(current_hero);
         } else {
-            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             gpMouseManager->ShowPointer(true);
             THillFortWindow hill_fort_window;
             hill_fort_window.CenterWindow(-1, -1);
@@ -4270,7 +4099,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (human_player)
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_HUT_OF_MAGI],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn && pDPlay
             && giCurPlayer == gpGame->GetLocalPlayerGamePos()) {
             CNetMsgHandler* handler = pDPlay->GetNetMsgHandler();
@@ -4288,8 +4117,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->SetVisibility(x, y, zEye, giCurPlayer,
                                               10, false);
                         if (human_player) {
-                            map_origin.x = x - 9;
-                            map_origin.y = y - 8;
+                            map_origin.x = x - HERO_VIEW_TILE_X;
+                            map_origin.y = y - HERO_VIEW_TILE_Y;
                             map_origin.z = zEye;
                             CompleteDraw(false);
                             UpdateRadar(true, true, false, false, false);
@@ -4327,7 +4156,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         NormalDialog((*AdventureEventText)[
                          ADV_EVENT_TEXT_LITH_ONEWAY_EXIT_BLOCKED],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case LITH_TWOWAY:
         do_event_lith_two_way(current_hero, cell, human_player);
@@ -4370,7 +4199,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             if (human_player) {
                 NormalDialog((*AdventureEventText)[
                                  ADV_EVENT_TEXT_OBELISK],
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 ViewPuzzle();
             } else {
                 ComputeUALoc(current_hero->playerOwner);
@@ -4378,14 +4208,14 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         } else if (human_player) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_OBELISK_VISITED],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
     case OBSERVATORY:
         if (human_player)
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_OBSERVATORY],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer, 20);
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
@@ -4401,7 +4231,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (human_player)
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_PILLAR_OF_FIRE],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg msg(point, giCurPlayer, 20);
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
@@ -4419,10 +4249,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (cell->extraInfo != -1) {
             if (gpGame->signPool[cell->extraInfo].hasText) {
                 NormalDialog(gpGame->signPool[cell->extraInfo].signText.c_str(),
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
-                NormalDialog(cRandomSignText[point.x % 25],
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(cRandomSignText[point.x % g_randomSignCount],
+                             NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
             EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         }
@@ -4450,7 +4282,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         NormalDialog((*AdventureEventText)[
                          ADV_EVENT_TEXT_SANCTUARY],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case SCHOLAR:
         DoEventScholar(current_hero, cell, point, human_player);
@@ -4487,7 +4319,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventSurvivor(current_hero, cell, point, human_player);
         break;
     case SHIPYARD:
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         DoEventShipyard(cell, point, human_player);
         break;
@@ -4512,10 +4344,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (cell->extraInfo != -1) {
             if (gpGame->signPool[cell->extraInfo].hasText) {
                 NormalDialog(gpGame->signPool[cell->extraInfo].signText.c_str(),
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
-                NormalDialog(cRandomSignText[point.x % 25],
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(cRandomSignText[point.x % g_randomSignCount],
+                             NORMAL_DIALOG_DEFAULT,
+                             -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
         break;
@@ -4533,7 +4367,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         if (current_hero->get_location() == point)
             break;
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         DoMapTavern(point);
         advWindow->UpdateHeroLocators(-1, true, true);
@@ -4544,11 +4378,11 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case THIEVES_DEN: {
         if (!human_player)
             break;
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         NormalDialog((*AdventureEventText)[
                          ADV_EVENT_TEXT_THIEVES_DEN],
-                     1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         TThievesGuildWindow* guildWindow =
             new TThievesGuildWindow(99);
         if (!guildWindow)
@@ -4559,7 +4393,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case TOWN:
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         TownEvent(cell, point, human_player);
         break;
@@ -4583,7 +4417,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (exit_point.x == NO_MAP_COORDINATE) {
             NormalDialog((*AdventureEventText)[
                              ADV_EVENT_TEXT_SUBTERRANEAN_BLOCKED],
-                         1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         }
         NewmapCell* exitCell = gpGame->get_cell(exit_point);
@@ -4608,7 +4442,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                 cell->get_university());
             break;
         }
-        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
         {
             type_university_window university_window(
@@ -4628,7 +4462,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         NormalDialog((*AdventureEventText)[
                          ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
-                     2, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             short num = 4000;
             recruitUnit* unitRecruiter = new recruitUnit(
@@ -4695,16 +4529,9 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
         CheckEndGame(0);
 }
 
-// The double loop walks the object's bounding box from its anchor
-// BACKWARDS (the anchor is the bottom-right cell), and every cell that
-// falls off the map is skipped rather than clamped. Inside, the cell's
-// own four-byte object list is searched for this object's index and the
-// hit is spliced out with vector::erase.
-
-// The 0x18-byte CMCEraseObject goes out through SendMapChange, and the
-// final SetEnvironmentOrigin re-centres on the radar origin offset by the
-// adventure viewport's own (9, 8) - advManager::HERO_VIEW_TILE_X/Y, the
-// pair type_cell_adjuster::get_trigger_cell tests its view cell against.
+// The anchor is the bottom-right tile. Walk left and up from it, skipping
+// the part of the footprint outside the map. A tile may still contain
+// other objects after this one is removed.
 VA(0x004aabb0, 0x239)
 DC_ADDRESS(0x099bac, 0x1ea)
 MAC_ADDRESS(0x0b7cbc, 0x230)
@@ -4833,7 +4660,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         winner = DoCombat(point, currentHero, &currentHero->heroArmy,
                           thisTown->playerOwner, thisTown, defender, enemy_army,
                           -1, true, false);
-        if (winner == 0) {
+        if (winner == COMBAT_WINNER_LEFT) {
             thisTown->garrisonHero = eHeroNone;
             gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
             thisTown->destroy_extra_capitol();
@@ -4881,8 +4708,6 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     CheckEndGame(0);
 }
 
-// DC events.cpp:5397 retains game::GetMine; its result is named in the mine
-// arm.
 VA(0x004ab410, 0x632)
 DC_ADDRESS(0x09a288, 0x2a0)
 MAC_ADDRESS(0x0b85a8, 0x36c)
@@ -5030,11 +4855,10 @@ void advManager::EventSound(int eventID, int extraInfo)
     }
 
     if (!sample_name.empty())
-        // Mac uses channel 2 here; Windows retail passes 3.
+        // Evidence: Mac uses channel 2 here. Windows uses 3.
         launch_sample(sample_name.c_str(), -1, 3);
 }
 
-// Inlined into Complete's refugee-camp handler.
 DC_ADDRESS(0x09a528, 0x86)
 MAC_ADDRESS(0x0b8914, 0xa8)
 DC_LOC(5568, 13)
@@ -5114,23 +4938,14 @@ void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point poi
     delete manager;
 }
 
-// DC proves the original cText parameter is char*, even though this version
-// never reads it. All three active source callers supply an empty literal.
-// Native reward-list review: Mac 0xb906c..0xb90b0 retains two separate
-// character append sites, supporting the existing if/else operators below.
-// Retail expands the comma arm's append (_Xlen/_Grow/_Eos chain). A
-// four-state family of resource declaration order and independent
-// artifact/list counters reproduced two distinct objects without score
-// movement; keep this form.
-// The gold-after-artifacts test uses size() > 0 (retail keeps the sar; != 0
-// folds to a mask test, 98.71 -> 98.81). DC 5737/5742 store the resource
-// count into resource.m_qualifier and format that member, as retail's
-// [ebp-0x20] reload does. Alone it starves the ", " append expansion
-// (89.69%: one budget unit short); reading the guard slot directly in the
-// leader scan, without the unevidenced `type` copy, restores it (100%).
+// Dreamcast keeps the unused char* argument and stores each resource
+// count in resource.m_qualifier before formatting it. Reading the guard
+// slot directly lets VC6 expand the separator append. Mac 0xb906c keeps
+// the two append sites distinct. Testing size() > 0 preserves the shift
+// after the artifacts where != 0 produces a mask test.
 VA(0x004abdc0, 0x6D0)
 DC_ADDRESS(0x09a898, 0x532)
-MAC_ADDRESS(0x0b8ca8, 0x618)  // anchor-callee ExtraInfoUnion::get_creature_bank, ret 0x14=p6
+MAC_ADDRESS(0x0b8ca8, 0x618)
 DC_LOC(5661, 132)
 int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, bool human_player)
 {
@@ -5161,7 +4976,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                       seed, true, true);
     MobilizeCurrHero(0, false, true);
-    if (winner)
+    if (winner != COMBAT_WINNER_LEFT)
         return 0;
 
     if (human_player) {
@@ -5216,11 +5031,8 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             result += reward_strings[i];
         }
 
-        // Retail FuncInfo 0x64c8e0 has eight states: reward_text (ebp-0x64,
-        // state 6) is alive before the formatted temporary (ebp-0x74, state
-        // 7, nested in 6) that is assigned into it, so the line is default
-        // constructed and then assigned (85.35 -> 89.48%). The initializer
-        // form yields seven states.
+        // Complete's unwind table at 0x64c8e0 keeps reward_text alive
+        // while it constructs the temporary on the right.
         std::string reward_text;
         reward_text = format_string(
             (*AdventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_REWARD_FORMAT],
@@ -5250,7 +5062,6 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     for (i = 0; i <= GOLD; i++)
         who->GiveResource(i, bank.resources[i]);
 
-    // Windows and Mac retail both store the bit in place; no setter call.
     cell->creature_bank_info.empty = 1;
     who->CheckLevel();
     return 1;
@@ -5289,16 +5100,13 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                       human_player);
 }
 
-// Evidence: the SoD 3.1 /Od body (0x526fd0) declares every scalar C-style at
-// the top in this order (the roll and the loop counters share `i`), keeps the
-// weighted army value in its own long, divides with `fidiv` (no helper),
-// indexes the thresholds by numGroups - 2 and places the groups through one
-// running slot base. Dreamcast records a double ratio and Mac 0xb95e8
-// divides directly. Parenthesizing the dividend gives Complete's x87
-// load before the divisor conversion (99.30% without the parentheses).
+// SoD 3.1 at 0x526fd0 reuses i for the roll and loops, keeps the
+// weighted army value in a separate long and divides directly as on
+// Mac at 0xb95e8. Dreamcast records a double ratio. Grouping the
+// dividend puts the x87 load before the divisor conversion in Complete.
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
-MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
+MAC_ADDRESS(0x0b9480, 0xb98)
 DC_LOC(5851, 153)
 int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMons,
                                    NewmapCell* eventCell, type_point point,
@@ -5390,14 +5198,14 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     if (monType3 != eCreatureNone)
         combatValue += numMons3 * akCreatureTypeTraits[monType3].AI_value;
 
-    // Dead in retail (never read; SoD 3.1 /Od 0x5270c9, unconfirmed in
-    // Complete): the hero's army value weighted by primary skills; the game
+    // Dead in retail (never read; SoD 3.1 /Od 0x5270c9, unconfirmed in Complete):
+    // the hero's army value weighted by primary skills; the game
     // still calls both getters.
     heroValue = who->heroArmy.get_AI_value()
         * (who->get_primary_skill_total() + 40) / 40;
     ratio = (static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
 
-    for (numGroups = 7; numGroups > 2; numGroups--) {
+    for (numGroups = armyGroup::ARMY_GROUP_SLOT_COUNT; numGroups > 2; numGroups--) {
         if (ratio < threshold[numGroups - 2])
             break;
     }
@@ -5425,10 +5233,8 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
                                               + (*numMons % numGroups > i);
     }
 
-    // Mac 0xb9990 and DC events.cpp:5923 call SRandom. Windows folds
-    // Random/SRandom at 0x50b230, so its relocation label cannot choose
-    // between them. Both creature helpers retain their version-aware
-    // game wrappers, which contain the DC-named global helper calls.
+    // Dreamcast and Mac 0xb9990 call SRandom. Windows folds both
+    // random functions at 0x50b230.
     if (gpGame->is_base_creature_type(monType)
         && numGroups > 1
         && monType2 == eCreatureNone
@@ -5456,7 +5262,14 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     }
 
     if (monType2 != eCreatureNone || monType3 != eCreatureNone) {
-        // DC names both arrays; Mac copies their slots without memcpy calls.
+        // Each output slot picks an input slot. For a pyramid fight with
+        // three stacks of Gold Golems and two stacks of Diamond Golems,
+        // reorder_map[3][0] spreads the defenders across seven slots.
+        //
+        //     slot      0   1   2   3   4   5   6
+        //     before   G14 G13 G13 D10 D10  .   .
+        //     pick      3   0   4   1   5   2   6
+        //     after    D10 G14 D10 G13  .  G13  .
         TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         int tempNumTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -5478,9 +5291,7 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     return result;
 }
 
-// The owner byte is read into a local before Deallocate runs and only spent
-// afterwards, because the hero record does not survive the call.
-// The whole fizzle is FizzleCenter inlined at its only call site.
+// Save the owner before Deallocate releases the hero.
 VA(0x004ac930, 0x163)
 DC_ADDRESS(0x09b3b4, 0x94)
 MAC_ADDRESS(0x0ba018, 0xd8)
@@ -5565,7 +5376,7 @@ void advManager::FizzleCenter(int whichSound)
     default:
         return;
     }
-    // Mac uses channel 2 here; Windows retail passes 3.
+    // Evidence: Mac uses channel 2 here. Windows uses 3.
     launch_sample(gText, -1, 3);
     gpMouseManager->HidePointer();
     gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
@@ -5667,7 +5478,7 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
 //
 // The two serializers occupy slots 0 and 1 of vtable 0x63e508.
 VA(0x004ad1f0, 0x148)
-MAC_ADDRESS(0x0ba8b4, 0x290)  // anchor-vtable 0x63e508 slot 0; anchor-callee town::load + hero::load, retail-only
+MAC_ADDRESS(0x0ba8b4, 0x290)
 OD_ADDRESS(0x528090, 0x181)
 bool CCombatInitMsg::read(TAbstractFile* infile)
 {
@@ -5692,14 +5503,11 @@ bool CCombatInitMsg::read(TAbstractFile* infile)
     return true;
 }
 
-// The mirror.
-//
-// Evidence: the SoD 3.1 /Od body (0x528280) calls each sub-object's save()
-// on the message itself; the incremental jump table's buckets give it and
-// both singleselectionwindow overrides the non-const name (2579, 3896, 6733;
-// the const names miss), so the family's virtual write is not const.
+// SoD 3.1 at 0x528280 saves each part directly to the message.
+// The jump table positions 2579, 3896 and 6733 support non-const
+// write methods here and in the two selection-window overrides.
 VA(0x004ad340, 0x126)
-MAC_ADDRESS(0x0bab44, 0x228)  // anchor-vtable 0x63e508 slot 1; anchor-callee town::save + hero::save, retail-only
+MAC_ADDRESS(0x0bab44, 0x228)
 bool CCombatInitMsg::write(TAbstractFile* outfile)
 {
     outfile->write(&m_point, sizeof(m_point));
@@ -5723,126 +5531,55 @@ bool CCombatInitMsg::write(TAbstractFile* outfile)
     return true;
 }
 
-// E:\gamedcs\events.cpp:6248/6261 - the RAII pause DoCombat holds across a
-// whole battle; the class shape lives in events.h. Inlined at DoCombat's
-// entry and at each of its two returns: Pause() plus the solo-seat marking
-// on the way in; Resume() plus the seat clearing - gated on this machine
-// still being the solo seat - on the way out.
-DC_ADDRESS(0x09ce40, 0x70)
-DC_LOC(6248, 11)
-inline CTurnDurationPause::CTurnDurationPause()
-{
-    g_turnDuration.Pause();
-    if (gbGoSolo) {
-        gpGame->player[giSoloPos].isLocal = true;
-        gpGame->player[giSoloPos].isHuman = true;
+// Pause the clock during combat. Solo play temporarily gives the local
+// player control of the battle.
+class CTurnDurationPause {
+public:
+    DC_ADDRESS(0x09ce40, 0x70)
+    DC_LOC(6248, 11)
+    CTurnDurationPause()
+    {
+        g_turnDuration.Pause();
+        if (gbGoSolo) {
+            gpGame->player[giSoloPos].isLocal = true;
+            gpGame->player[giSoloPos].isHuman = true;
+        }
     }
-}
 
-// This is a written destructor.
-VA(0x004ae9b0, 0x50)
-DC_ADDRESS(0x09ceb0, 0x74)
-MAC_ADDRESS(0x0bc600, 0xc0)
-OD_ADDRESS(0x5295a0, 0x69)
-DC_LOC(6261, 9)
-inline CTurnDurationPause::~CTurnDurationPause()
-{
-    g_turnDuration.Resume();
-    if (gbGoSolo && giCurPlayer == giSoloPos) {
-        gpGame->player[giSoloPos].isLocal = false;
-        gpGame->player[giSoloPos].isHuman = false;
+    VA(0x004ae9b0, 0x50)
+    DC_ADDRESS(0x09ceb0, 0x74)
+    MAC_ADDRESS(0x0bc600, 0xc0)
+    OD_ADDRESS(0x5295a0, 0x69)
+    DC_LOC(6261, 9)
+    ~CTurnDurationPause()
+    {
+        g_turnDuration.Resume();
+        if (gbGoSolo && giCurPlayer == giSoloPos) {
+            gpGame->player[giSoloPos].isLocal = false;
+            gpGame->player[giSoloPos].isHuman = false;
+        }
     }
-}
+};
 
-// cText/alternate_layout ride to SetupCombat; bFinishHeroes gates the
-// level-pick wait.  All callees are already declared (cmbtmgr.h,
-// remotedlg.h, exec.h, game.h).
-// Spell-array consolidation: removing army's duplicate spellInfluence
-// overlay makes its copy constructor exact, but moves this body's current
-// score 98.5379 -> 98.1758 without changing its source. Disposable Gruntz
-// forest search (seed 20260906, baseline + 16 variants per placement):
-// before this function all variants retain 98.1758; before TU includes,
-// two islands appear and 10 variants recover 98.5379. No probe declarations
-// are retained. The later retail-proven TPalette16 consolidation recovers
-// 98.5379 in production without noise; preserve both canonical types.
-// Goto audit: DC line 6482 destroys CWaitForRemoteBattleDlg before branching
-// to the common aftermath (dc 0x9bd66 -> 0x9c012). A bool/byte remote-battle
-// result guarding local setup scores 92.5247%; a breakable for scope scores
-// 92.5181%, and do/while with break scores 71.2640%, versus 98.5379%.
-// The direct forward exit to combatFinished preserves the dialog's destruction
-// before the common aftermath. With canonical finish helpers it is byte-flat
-// against the former do/while(0)+continue model (95.6234), without an artificial
-// one-iteration loop or an outer scope around the aftermath.
-// DC 6654..6670 restores HeroLoses calls and left/right/neither case order,
-// replacing three pasted helper expansions and all four inline-depth pins.
-// This recovers retail's three retained FizzleCenter calls followed by three
-// retained HeroLoses calls. GetArmyName(1/2), Game::get_cell and text operator[]
-// raise that unpinned model from 93.9236 to 95.6386; DC's sText[256] and SRandom
-// give 95.6234. The old pinned implementation was 97.9862, not an unpinned peak.
-// Remaining calls: town cleanup uses _Tidy instead of delete; CNetMsg's ctor
-// remains out of line; the final CTurnDurationPause destructor also remains
-// a call. CCombatInitMsg's destructor now correctly stays out of line.
-// DC uses DestroyMsg for its pointer payload; Complete's independently proven
-// CWaitForRemoteBattleDlg owns the payload by value, so no DestroyMsg is added.
-// Mac 0xbb1a0 passes the embedded payload at dialog+0x78. After setting the
-// winner, 0xbbcb8..0xbbd08 destroys the pause handler, payload members and
-// dialog base on both received/not-received exits, matching its implicit dtor.
-// Logical bool/byte replay spellings are byte-flat. A direct stats argument
-// does not compile: the DC member records independently prove stats private.
-// Pause-guard source tests (header declaration versus CPP-owned in-class or
-// ordinary out-of-class bodies) are flat at 95.6234 and keep its dtor exact.
-// DC netmsg.h:488..494 confirms CHeroLevelUpdateMsg's two memcpy calls, not
-// counted loops; Mac's numSSs store ahead of its first BlockMoveData puts
-// both scalar stores before the copies (netmsg.h), as retail schedules them.
-// Quick combat keeps DC 6326..6356's if/else winner and its winner == 0 /
-// winner == 1 selection (loser first, as DC and Mac 0xbafc0 store it); VC6
-// threads the known winner, which puts retail's winner = 1 arm after the
-// epilogue. Windows retail has no draw arm there (Mac 0xbaf6c's draw check
-// is not folded: 90.81%).
-// Retail calls SRandom for the default seed. The replay flag is cleared and
-// then set under both solo conditions (retail `xor al,al` ahead of the
-// tests), not selected by a ternary: 95.53 -> 96.99%. DC 6255/6256 write the
-// pause's solo-seat marking as two statements in events.cpp, isLocal first,
-// and retail re-indexes the player row for the second byte store; that
-// costs the constructor 69 inline units, which leaves the final pause
-// destructor 68 of its 72 (96.22%, against 96.99% for a shared-row helper).
-// Single-statement bodies are unbraced, as DC's consecutive line records
-// show (6308/6309, 6326..6329, 6538..6541, 6683/6684, against 6696/6697's
-// own brace line). With the threaded quick-combat selection that keeps the
-// final CTurnDurationPause destructor and the HeroLoses expansions as retail
-// (97.82 -> 97.85%); DC's gbInCombat-before-saves order and loser-first
-// combatFinished arms give 97.88%. Braced bodies push the fourth HeroLoses
-// site over its budget (93.38%).
-// MAKELONG packs the necromancy dialog's count/type qualifier (97.88 ->
-// 97.90%).
-// Retail expands the town delete's string _Tidy and keeps both hero
-// deletes' calls; see the draw-arm note below for the budget that does it.
-// The default seed is Random, not SRandom: DC line 6309 and Mac's bl to
-// random (0x130cf4) agree; the pickup sample keeps SRandom (DC 6628).
-// DC 6336..6362 and Mac 0xbaf6c also keep a draw arm in the quick-combat
-// path (both CheckForHeroDefeatWin calls, then the winner/loser arm), with
-// its own loser/winning_player pair (DC sp+0x5c/0x58, against the
-// aftermath's sp+0x54/0x50). DC 6535 compares both heroes' tactics bytes
-// directly; this DC body keeps every header inline out of line and has no
-// hero.h residue, so no getSecondarySkill call. VC6 folds the draw arm, but
-// its front-end size gives the town delete's nested _Tidy the budget retail
-// spends on it while the fourth HeroLoses site still stays a call
-// (98.27 -> 99.62%). Alone, the draw arm expands that fourth site (94.66%).
-// SoD 3.1 /Od (0x528470, 3312 bytes) uses TTextResource::operator[] at
-// all six lookups. rightHuman and leftHuman precede turnDurationPause
-// and receive their values after its construction. Quick combat declares
-// result, target, loser and winning_player in that order, then copies
-// result to iWinner. The remote dialog follows bSaveShowIt, iSavePlayer,
-// signed char iWinner and iFromWho. Dreamcast 0x9bc32 passes this byte
-// at sp+0x3b to ReceiveHeroTownData. The notification declares target
-// before sText. The final loser and winning_player precede the integer
-// iWinner at combatFinished. Only the remote scope retains a CodeView name
-// for its winner. With the window globals and AI declarations in
-// events.h, VC6 can sink the iRightPlayer reload into both winner arms.
-// See the adventure manager section in docs/reference/od-structure.md.
+// Quick combat resolves locally. In a network battle the other player
+// may send back the result. Close the waiting dialog before joining the
+// normal victory and defeat handling at combatFinished.
+//
+// Evidence: Dreamcast 0x9bd66 branches to the common exit after destroying the
+// dialog. Dreamcast frees a separate message. Mac 0xbb1a0 and Complete
+// store the payload in the dialog itself. Both exits destroy its members.
+//
+// Evidence: Dreamcast and Mac use Random for the default seed and SRandom for
+// the pickup sample. Dreamcast reads both Tactics levels directly.
+// SoD 3.1 at 0x528470 keeps the remote result in a signed byte and
+// uses operator[] for all six text lookups.
+//
+// Evidence: The quick draw test, separate solo-seat stores and unbraced single
+// statements affect which HeroLoses and town cleanup calls VC6 expands.
+// See docs/reference/od-structure.md for the surviving local scopes.
 VA(0x004ad470, 0x1531)
 DC_ADDRESS(0x09b970, 0x9ec)
-MAC_ADDRESS(0x0bad6c, 0x1770)  // anchor-callee CTurnDuration::Pause, ret 0x28=p11 (unique)
+MAC_ADDRESS(0x0bad6c, 0x1770)
 OD_ADDRESS(0x528470, 0xcf0)
 DC_LOC(6283, 427)
 int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
@@ -5870,21 +5607,23 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         target = gpGame->get_cell(point);
         if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
                             target))
-            result = 0;
+            result = COMBAT_WINNER_LEFT;
         else
-            result = 1;
+            result = COMBAT_WINNER_RIGHT;
         int iWinner = result;
-        if (iWinner == -1) {
+        // Dead in retail (never reached; SoD 3.1 /Od 0x528614, unconfirmed in Complete):
+        // AI_quick_combat gives one side the victory, so this path cannot draw.
+        if (iWinner == COMBAT_WINNER_NONE) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                     iLeftPlayer, rightHero)
                 || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                        iRightPlayer, leftHero))
                 CheckEndGame(0);
         } else {
-            if (iWinner == 0) {
+            if (iWinner == COMBAT_WINNER_LEFT) {
                 loser = rightHero;
                 winning_player = iLeftPlayer;
-            } else if (iWinner == 1) {
+            } else if (iWinner == COMBAT_WINNER_RIGHT) {
                 loser = leftHero;
                 winning_player = iRightPlayer;
             }
@@ -5952,7 +5691,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                     }
                     gpCombatManager->winner = iWinner;
                 } else {
-                    gpCombatManager->winner = 0;
+                    gpCombatManager->winner = COMBAT_WINNER_LEFT;
                 }
                 goto combatFinished;
             }
@@ -5960,7 +5699,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             bShowIt = 1;
             gpGame->TurnOffAIMusic();
             const char* target;
-            char sText[256];  // DC sText[256]
+            char sText[256];
             if (rightTown)
                 target = (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];
             else if (rightHero)
@@ -5979,7 +5718,6 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
         AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
-    // hero::get_secondary_skill for the two Tactics reads measures 94.92.
     if (!rightHuman && rightHero
         && rightHero->SSLevel[eSecSkillBattleTactics]
                > leftHero->SSLevel[eSecSkillBattleTactics])
@@ -6015,27 +5753,27 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
 
 combatFinished:
     hero* loser;
-    int winning_player;  // DC winning_player
+    int winning_player;
     int iWinner = gpCombatManager->winner;
-    if (iWinner != 0)
+    if (iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
-    if (iWinner != 1) {
+    if (iWinner != COMBAT_WINNER_RIGHT) {
         if (rightHero)
             gpGame->worldMap.hero_defeated(rightHero->id, iLeftPlayer);
         else
             gpGame->worldMap.monster_defeated(point, iLeftPlayer);
     }
-    if (iWinner == -1) {
+    if (iWinner == COMBAT_WINNER_NONE) {
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                 iLeftPlayer, rightHero)
             || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                    iRightPlayer, leftHero))
             CheckEndGame(0);
     } else {
-        if (iWinner == 0) {
+        if (iWinner == COMBAT_WINNER_LEFT) {
             loser = rightHero;
             winning_player = iLeftPlayer;
-        } else if (iWinner == 1) {
+        } else if (iWinner == COMBAT_WINNER_RIGHT) {
             loser = leftHero;
             winning_player = iRightPlayer;
         }
@@ -6043,7 +5781,7 @@ combatFinished:
             winning_player, loser);
     }
 
-    if (gpCombatManager->SkeletonsCreated > 0 && iWinner == 0
+    if (gpCombatManager->SkeletonsCreated > 0 && iWinner == COMBAT_WINNER_LEFT
         && gpGame->IsLocalHuman(iLeftPlayer)) {
         sprintf(gText, "pickup%02d.82M", SRandom(1, 7));
         SAMPLE2 sample = LoadPlaySample(gText);
@@ -6053,7 +5791,7 @@ combatFinished:
         } else {
             sprintf(gText, (*GameText)[GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT],
                     gpCombatManager->SkeletonsCreated,
-                    GetArmyName(gpCombatManager->skeleton_type, 2));
+                    GetArmyName(gpCombatManager->skeleton_type));
         }
         NormalDialog(
             gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
@@ -6071,18 +5809,18 @@ combatFinished:
                 && rightTown->garrisonHero == rightHero->id)
                 HeroLoses(rightHero, -1);
             else
-                HeroLoses(rightHero, 0);
+                HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_RIGHT:
-            HeroLoses(leftHero, 0);
+            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_NONE:
-            HeroLoses(leftHero, 0);
+            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
                 HeroLoses(rightHero, -1);
             else
-                HeroLoses(rightHero, 0);
+                HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         }
     }
@@ -6116,9 +5854,9 @@ void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* l
 {
     int result;
     CCombatInitMsg msg;
-    // Dead in retail (never read; SoD 3.1 /Od 0x529a76, unconfirmed in
-    // Complete): a counter cleared after the message is built and never used.
-    int status = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x529a76, unconfirmed in Complete):
+    // a word cleared after constructing the message.
+    int unused = 0;
 
     msg.m_point = point;
     msg.m_leftHero = leftHero != NULL;
@@ -6177,6 +5915,8 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     *bRetreatWin = pCombatInitMsg->m_retreatWin;
     *bCombatSurrender = pCombatInitMsg->m_combatSurrender;
 
+    // Retail bug: Both tests skip player zero, even when the sender
+    // included that player's gold in the combat message.
     int leftOwner = pCombatInitMsg->m_leftOwner;
     if (leftOwner > 0)
         gpGame->player[leftOwner].resources[GOLD] = pCombatInitMsg->m_leftGold;
@@ -6208,44 +5948,31 @@ void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromW
     }
 }
 
-// CWaitForRemoteBattleDlg has no user-declared destructor (the inherited
-// CAnimatedDlg virtual destructor keeps it virtual).
 
-// COMDAT pairing: std::_Sort<SpellID, spell_level_order>.
 VA_COMPGEN(0x004b00b0, 0x294, STD_SORT, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Sort_0<SpellID, spell_level_order>.
 VA_COMPGEN(0x004afcb0, 0x350, STD_SORT_0, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Unguarded_partition<SpellID, spell_level_order>.
 VA_COMPGEN(0x004b0400, 0x123, STD_UNGUARDED_PARTITION, SpellID_spell_level_order)
 
-// COMDAT pairing: std::_Unguarded_insert<SpellID, spell_level_order>.
 VA_COMPGEN(0x004b0350, 0xAB, STD_UNGUARDED_INSERT, SpellID_spell_level_order)
 
-// COMDAT pairing: ccombatinitmsg::1CCombatInitMsg.
 VA_COMPGEN(0x004ad130, 0xB4, IMPLICIT_DTOR, ccombatinitmsg)
 MAC_COMPGEN_ADDRESS(0x0ba7cc, 0x90, IMPLICIT_DTOR, ccombatinitmsg)
 
-// COMDAT pairing: clevelpickwaitdlg::1CLevelPickWaitDlg.
 VA_COMPGEN(0x004aeb00, 0x4B, IMPLICIT_DTOR, clevelpickwaitdlg)
 MAC_COMPGEN_ADDRESS(0x0bc4dc, 0x6c, IMPLICIT_DTOR, clevelpickwaitdlg)
 
-// COMDAT pairing: vector<std::string>::insert(pos, n, val); its
-// single-element sibling and cleanup/copy/fill chain are claimed in seerhut.
 VA_COMPGEN(0x004af550, 0x2A5, VECTOR_INSERT, string)
 
-// COMDAT pairing: std::_Construct<std::string>.
 VA_COMPGEN(0x004afb40, 0x167, STD_CONSTRUCT, string)
 
-// COMDAT pairing: vector<std::string>::~vector.
 VA_COMPGEN(0x004af2c0, 0x6B, VECTOR_DTOR, string)
 
 VA_COMPGEN(0x004af330, 0x13, VECTOR_SIZE, type_dialog_resource)
 
 VA_COMPGEN(0x0054cba0, 0x1C5, VECTOR_INSERT, type_dialog_resource)
 
-// COMDAT pairing: town's implicit destructor.
 VA_COMPGEN(0x004ad0e0, 0x4A, IMPLICIT_DTOR, town)
 MAC_COMPGEN_ADDRESS(0x0ba85c, 0x58, IMPLICIT_DTOR, town)
 

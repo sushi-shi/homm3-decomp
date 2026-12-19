@@ -25,15 +25,8 @@
 #include "widget.h"
 #include "winmgr.h"
 
-
-// Both are source-private in the DC levelupwindow compiland. Retail's ctor
-// stores its object through the first, and this handler is the only consumer
-// of the second.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x00699634) static TLevelUpWindow* g_levelUpDlg;
 
-// Text tables the constructor reads. The shared four-entry primary-skill
-// table is declared with the other game-wide data in game.h.
 VA(0x004f8880, 0xE7E)
 DC_ADDRESS(0x0e8344, 0x8e8)
 MAC_ADDRESS(0x119b74, 0x1280)
@@ -66,8 +59,6 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    // Dreamcast lines 71, 86 and 117 retain TTextResource::operator[] for
-    // these three formatted labels.
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->get_class_name());
     Widgets.push_back(new textWidget(
@@ -149,7 +140,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     }
 
     button* accept = new button(
-        296, 413, 64, 30, ACCEPT_ID, "iokay.def",
+        296, 413, 64, 30, DIALOG_RETURN_OK, "iokay.def",
         0, 1, false, 0, 2);
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
@@ -182,11 +173,12 @@ TLevelUpWindow::~TLevelUpWindow()
 
 VA(0x004f9780, 0x440)
 DC_ADDRESS(0x0e8c64, 0x3f4)
-MAC_ADDRESS(0x11ae5c, 0x57c)  // vtable slot 9+linkorder
+MAC_ADDRESS(0x11ae5c, 0x57c)
 DC_LOC(170, 154)
 int TLevelUpWindow::WindowHandler(message& msg)
 {
-    // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
+    // Dead in retail (never read; confirmed in Complete): Mouse movement
+    // updates a separate lastIMHoverID.
     DATA(0x0067fa30) static int lastIMHoverID = -1;
 
     if (!giDialogTimeout) {
@@ -217,7 +209,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 if (g_levelUpDlg->right_skill != -1)
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(false);
                 g_levelUpDlg->Selected = SKILLICON_1_ID;
-                g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
+                g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
                 g_levelUpDlg->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -229,7 +221,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                 g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                 g_levelUpDlg->Selected = SKILLICON_2_ID;
-                g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
+                g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
                 g_levelUpDlg->DrawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 return MESSAGE_DISPATCH_CONSUME;
@@ -267,7 +259,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             if (!(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
                 switch (msg.codeY) {
-                case ACCEPT_ID:
+                case DIALOG_RETURN_OK:
                     msg.id = MESSAGE_WIDGET;
                     gpWindowManager->dialogReturn = g_levelUpDlg->Selected;
                     msg.codeY = widget::WIDGET_END_DIALOG;
@@ -282,7 +274,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                     if (rightBorder)
                         rightBorder->set_visible(false);
                     g_levelUpDlg->Selected = SKILLICON_1_ID;
-                    g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
                     g_levelUpDlg->DrawWindow(true,
                         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     return MESSAGE_DISPATCH_CONSUME;
@@ -293,7 +285,7 @@ int TLevelUpWindow::WindowHandler(message& msg)
                     g_levelUpDlg->GetWidget(SKILLBORDER_1_ID)->set_visible(false);
                     g_levelUpDlg->GetWidget(SKILLBORDER_2_ID)->set_visible(true);
                     g_levelUpDlg->Selected = SKILLICON_2_ID;
-                    g_levelUpDlg->GetWidget(ACCEPT_ID)->enable(true);
+                    g_levelUpDlg->GetWidget(DIALOG_RETURN_OK)->enable(true);
                     g_levelUpDlg->DrawWindow(true,
                         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     return MESSAGE_DISPATCH_CONSUME;

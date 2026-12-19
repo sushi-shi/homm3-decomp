@@ -18,6 +18,7 @@
 #include "campaign.h"
 #include "campaignbrief.h"
 #include "campaignmap.h"
+#include "campaignmusic.h"
 #include "campaignwindow.h"
 #include "castle.h"
 #include "cmbtmgr.h"
@@ -28,6 +29,7 @@
 #include "customcampaign.h"
 #include "customcampaignwindow.h"
 #include "dialogbox.h"
+#include "events.h"
 #include "exec.h"
 #include "findpath.h"
 #include "font.h"
@@ -125,11 +127,10 @@ int giShowIntro;
 DATA(0x006993cc) highScoreManager* gpHighScoreManager;
 // Command-line initialization and hotseat handoff.
 DATA(0x006993dc) int gbBlackoutPlayer;
-// Android exports gMapName with a size of 255 at 0x37e88c. With one
-// byte of alignment this fits the Windows space before gpInputManager.
-// The Windows addresses alone allow 253 to 256 bytes. Dreamcast uses 260.
+// Evidence: Android gMapName has 255 bytes at 0x37e88c, Dreamcast 260.
+// The space before gpInputManager in Windows allows 253 to 256 bytes.
 DATA(0x006993e0) char gMapName[255];
-// DoNewGame / DoLoadGame.
+// Both new and saved games start with the same connection type.
 DATA(0x006994e4) int iMPBaseType;
 DATA(0x0069950c) int iWhichPlayerFoundGrail;
 // CheckEndGame records which ending the main loop should show.
@@ -141,9 +142,9 @@ DATA(0x00699510) int giEndSequence;
 
 // The game selection screen has its own backdrop alongside mainBack.
 //
-// Both pointers have external linkage. Making g_gameSelectBack private
-// reverses the address operands in oldmain's first playerData copy in
-// Complete and English SoD 3.1. See docs/vc6/regalloc.md.
+// Evidence: Making g_gameSelectBack private reverses the address
+// operands in oldmain's first playerData copy in Complete and English
+// SoD 3.1. See docs/vc6/regalloc.md.
 DATA(0x00699514)
 Bitmap16Bit* mainBack = NULL;
 DATA(0x00699518)
@@ -165,7 +166,7 @@ int giTestBlit = 0;
 DATA(0x00699534) int gbSkipIntro = 0;
 // The map, radar and locator drawing paths all check gbAllBlack.
 DATA(0x00699538) int gbAllBlack = 0;
-// DoNewGame / DoLoadGame.
+// Both setup paths clear the direct connection flag.
 DATA(0x0069953c)
 int gbDirectConnect = 0;
 DATA(0x00699540) int gbInCombat = 0;
@@ -186,8 +187,9 @@ DATA(0x0069955c) int gbShowHighScore = 0;
 // ProcessDeselect drops/restores environment sounds around overview.
 DATA(0x00699560) int gbLowMemory = 0;
 // Dead in retail (never used; confirmed in Complete): the low-memory
-// page and its acquisition flag survive between gbLowMemory and loadBar.
-// Dreamcast names both at 0x1cb7c4 and 0x1cb7c8.
+// page pointer and its acquisition flag stay clear.
+//
+// Evidence: Dreamcast names both at 0x1cb7c4 and 0x1cb7c8.
 DATA(0x00699564) void* gLowPage = NULL;
 DATA(0x00699568) int gbLowPageGrabbed = 0;
 // The loading screen draws up to twenty segments over loadbar.pcx.
@@ -308,8 +310,10 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// The colour-cycle type that takes the fast delay beside combat's (1);
-// nothing in Complete stores it.
+// Color cycling uses the shorter interval for types 1 and 3.
+//
+// Evidence: Combat sets type 1. No assignment to type 3 survives
+// in Complete.
 static const int kFastCycleType = 3;
 
 // Dead in retail (never read; SoD 3.1 /Od 0x58b167, unconfirmed in Complete):
@@ -366,10 +370,7 @@ void PollSound()
 bool initialize_creature_bank_traits();
 static int InterpretCommandLine();
 static void InitMainClasses();
-bool InitializeAdventureEventText();
 bool InitializeCreatureAnimationTraitsTable();
-bool InitializeArtifactEventText();
-bool InitializeRandomSignText();
 
 static bool LoadGameData();
 static void InitVars();
@@ -712,9 +713,11 @@ void ShowCredits()
                    gpWindowManager->screenBitmap, 460, 0, false);
 }
 
-// Windows passes the frame name as well as the movie ID. The two
-// arguments fit Chinese SoD 3.1 at 0x58c390. Android 0x1780d0 names
-// ShowBorderedMovie with only the ID.
+// Draw the named frame around the movie.
+//
+// Evidence: Windows passes the frame name as well as the movie ID.
+// The two arguments fit Chinese SoD 3.1 at 0x58c390. Android 0x1780d0
+// names ShowBorderedMovie with only the ID.
 VA(0x004ee1b0, 0xF6)
 MAC_ADDRESS(0x10f960, 0x19c)
 OD_ADDRESS(0x58c390, 0x146)
@@ -811,8 +814,8 @@ char gcWinText[300];
 // Ordinary defeat and victory set giEndSequence to 0 and 1.
 const int g_gameResultCampaignMapScored = 2;
 
-// The campaign path waits for the remote players through remote.cpp
-// and saves the completed scenario through advmgr.cpp.
+// A network game waits until the other players are ready.
+// A campaign victory saves the scenario before its closing movie.
 void WaitForReadyToPlayMsg();
 bool SaveGame(bool bCampaignWinMode);
 static void ShowCongrats(int hsType);
@@ -860,11 +863,9 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // the players and restores their choices after resetting the game.
 // A previously scored campaign map goes directly to the ending sequence.
 //
-// Dreamcast and Chinese SoD 3.1 preserve the menu helpers. Complete
-// expands DoNewGame and DoLoadGame but retains the selection windows.
-// The restart arm precedes high scores and credits in the source.
-// See docs/vc6/regalloc.md for the effects of the switch and backdrop
-// linkage on the generated code.
+// Evidence: Dreamcast and Chinese SoD 3.1 preserve the menu helpers.
+// Complete expands DoNewGame and DoLoadGame. The restart arm precedes
+// high scores and credits. See docs/vc6/regalloc.md.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
@@ -916,7 +917,7 @@ int oldmain()
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
-        VideoPlay(27, 0, 0, 800, 600);
+        VideoPlay(VIDEO_ID_BINK_TEST, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // The /Od SoD 3.1 build keeps one numerator local for the three
         // ratios and the frame-time limit in another.
@@ -944,16 +945,17 @@ int oldmain()
             WritePrefs();
     }
 
-    gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->screenBitmap->FillRect(
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     gpWindowManager->UpdateScreen();
 
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
-            // SoD 3.1 (replaced in Complete): no framed intro 30
-            // (introrim.pcx) after the two videos.
-            if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0, 800, 600))
-                VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0, 800, 600);
+            // SoD 3.1 (replaced in Complete): playback stops after the
+            // two logos. Complete also plays H3Intro in introrim.pcx.
+            if (VideoPlay(VIDEO_ID_3DO_LOGO, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+                VideoPlay(VIDEO_ID_NWC_LOGO, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
         }
 
         if (gbFirstTimeThrough) {
@@ -1245,7 +1247,7 @@ int oldmain()
                             && campaign.campaign_won())) {
                         if (campaign.getCurrentCampaign() == CAMPAIGN_GOOD3)
                             ShowBorderedMovie(
-                                32,
+                                VIDEO_ID_ENDGAME,
                                 DATA_COMPGEN(0x0067f6d8,
                                              oldMainCampaignIntroFrame,
                                              "IntroRim.pcx"));
@@ -1533,8 +1535,8 @@ DC_LOC(1988, 45)
 static int DoSinglePlayerWindow()
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x58ec30, confirmed in
-    // Complete): setting done on Cancel preserves that arm in the
-    // generated switch, even though no code tests the flag.
+    // Complete): both Cancel and a successful selection set done.
+    // Neither path reads it.
     bool done = false;
     gpGame->is_tutorial = false;
     {
@@ -1706,7 +1708,8 @@ static int PickLoadGame()
 
 // Dead in retail (never called; SoD 3.1 /Od 0x58f2c0, unconfirmed in
 // Complete): copy one command-line token into the TCP host address.
-// No surviving caller identifies the switch or the helper's name.
+//
+// Evidence: No surviving caller identifies the switch or the helper's name.
 OD_ADDRESS(0x58f2c0, 0x58)
 void ReadTCPAddressArgument(const char* argument)
 {
@@ -1882,7 +1885,7 @@ int ExitNormalDialog(message& msg)
 // EventWindowHandler expects an absolute deadline. A dialog can expire
 // immediately even when part of its fifteen seconds remains.
 //
-// Complete stores start + 15000 - now at 0x4f0931 and 0x4f09c2.
+// Evidence: Complete stores start + 15000 - now at 0x4f0931 and 0x4f09c2.
 // EventWindowHandler subtracts that value from now at 0x4f0fd4.
 VA(0x004f08d0, 0x20C)
 DC_ADDRESS(0x0e1ccc, 0x118)
@@ -2807,13 +2810,15 @@ int GetEnemyCount()
 // Town and hero losses apply to the losing player's entire team.
 // Only the local machine sends the initial loss notification.
 //
-// Dreamcast records separate loss and team tests. Chinese SoD 3.1
+// Evidence: Dreamcast records separate loss and team tests. Chinese SoD 3.1
 // tests the two flags, the player's name and the result integers
 // against zero.
 //
 // Dead in retail (never read; SoD 3.1 /Od 0x592210, unconfirmed in Complete):
-// CodeView names bShowedEndMessage. SoD initializes the byte and sets it
-// in each of the three dialog paths.
+// Each of the three dialogs sets bShowedEndMessage.
+//
+// Evidence: CodeView names bShowedEndMessage. SoD clears the byte
+// first and sets it in each dialog path.
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
@@ -3157,7 +3162,6 @@ void ShutDown(const char* cInExitMessage)
     exit(0);
 }
 
-// DeleteMainClasses instantiates both manager destructors.
 VA_COMPGEN(0x004f3940, 0xA9, IMPLICIT_DTOR, combatManager)
 
 VA_COMPGEN(0x004f39f0, 0x6D, IMPLICIT_DTOR, advManager)
@@ -3184,7 +3188,9 @@ DC_LOC(3970, 102)
 void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x593c79, unconfirmed in
-    // Complete): Dreamcast's smk and a second zeroed local (name ours).
+    // Complete): Both the null movie handle and the zero beside it go unused.
+    //
+    // Evidence: Dreamcast names smk. The second local has no known name.
     Smack* smk = NULL;
     int x = 0;
     int i;
@@ -3539,7 +3545,7 @@ static bool LoadGameData()
     return true;
 }
 
-// Chinese SoD 3.1 sets the game's cheat flag directly and calls
+// Evidence: Chinese SoD 3.1 sets the game's cheat flag directly and calls
 // set_cheated for the campaign. The resource and spell loops share
 // one counter.
 VA(0x004f4350, 0x7F2)
@@ -3549,7 +3555,7 @@ DC_LOC(4477, 280)
 int HandleAppSpecificMenuCommands(int idItem)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x594cf0, unconfirmed in
-    // Complete): a local cleared here that nothing reads (name ours).
+    // Complete): The switch returns 0 or 1 directly, ignoring handled.
     int handled = 0;
     int i;
     hero* currentHero = NULL;
@@ -3702,9 +3708,9 @@ int HandleAppSpecificMenuCommands(int idItem)
             if (currentHero) {
                 currentHero->SetSS(
                     (idItem - APP_MENU_SECONDARY_FIRST)
-                        / kNumMasteries,
+                        / (kNumMasteries + 1),
                     (idItem - APP_MENU_SECONDARY_FIRST)
-                        % kNumMasteries);
+                        % (kNumMasteries + 1));
             }
         }
 
@@ -3944,10 +3950,10 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
                 m_qualifier);
         else if (m_qualifier == 0)
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
-        else if (m_qualifier < -100000)
+        else if (m_qualifier < -type_dialog_resource::RESOURCE_LOSS_OFFSET)
             m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
-                m_qualifier + 100000);
+                m_qualifier + type_dialog_resource::RESOURCE_LOSS_OFFSET);
         else
             m_text = format_string((*GameText)[GENERAL_TEXT_PER_DAY_FORMAT], -m_qualifier);
         m_spriteName = DATA_COMPGEN(
@@ -3962,10 +3968,10 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
                 m_qualifier);
         else if (m_qualifier == 0)
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
-        else if (m_qualifier < -100000)
+        else if (m_qualifier < -type_dialog_resource::RESOURCE_LOSS_OFFSET)
             m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
-                m_qualifier + 100000);
+                m_qualifier + type_dialog_resource::RESOURCE_LOSS_OFFSET);
         else
             m_text = format_string((*GameText)[GENERAL_TEXT_PER_DAY_FORMAT], -m_qualifier);
         m_spriteName = DATA_COMPGEN(
@@ -4022,7 +4028,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
                 DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
                 count, GetArmyName(LOWORD(m_qualifier), count));
         } else {
-            m_text = GetArmyName(LOWORD(m_qualifier), 2);
+            m_text = GetArmyName(LOWORD(m_qualifier));
         }
         m_spriteName = DATA_COMPGEN(
             0x006601e0, dialogCreatureSprite, "twcrport.def");
@@ -4193,8 +4199,8 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
         }
     }
 
-    // Chinese: the box keeps NormalDialog's 612-pixel start width here;
-    // Complete and the English builds restart from 40.
+    // Chinese SoD 3.1 keeps the incoming width. NormalDialog supplies 612
+    // pixels. Complete and the English builds restart at 40.
     if (numIcons > 0) {
         icons_per_line = (numIcons + iconRows - 1) / iconRows;
         // Mac retail reloads the initialized width for this maximum.
@@ -4205,12 +4211,12 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     }
 
     font* currentFont = medFont;
-    // Chinese: no 60-pixel frame allowance (Complete and English: 60).
+    // Chinese SoD 3.1 omits the 60 pixels reserved for the frame.
     int boxHeight = 0;
     int lines;
     dialog_info.m_useTextScroller = false;
-    // Chinese: the text column and the box are at least 612 pixels wide
-    // (Complete and English: 256).
+    // Start wrapping at 612 pixels in Chinese SoD 3.1 or 256 in English.
+    // The final text width depends on the box size.
     dialog_info.text_widget_width = max(
         612, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
     int maximum_width =
@@ -4265,20 +4271,27 @@ void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info)
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
     dialog_info.height = (boxHeight + 63) & ~63;
-    // Chinese: at least 356 pixels high (Complete and English: 128).
+    // The minimum height is 356 pixels in Chinese SoD 3.1 and 128 in English.
     dialog_info.height = max(dialog_info.height, 356);
     dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
-    // Quirk: the off-screen tests use the last pixel, so a box that ends
-    // one pixel short of the edge is re-centred too.
+    // Even a box one pixel short of the edge is centered again.
     if (dialog_info.x == -1
-        || dialog_info.width + dialog_info.x >= WINDOW_SCREEN_WIDTH - 1)
-        dialog_info.x = (WINDOW_SCREEN_WIDTH - dialog_info.width) / 2;
+        || dialog_info.width + dialog_info.x >= SCREEN_WIDTH - 1)
+        dialog_info.x = (SCREEN_WIDTH - dialog_info.width) / 2;
     if (dialog_info.y == -1
-        || dialog_info.height + dialog_info.y >= WINDOW_SCREEN_HEIGHT - 1)
-        dialog_info.y = (WINDOW_SCREEN_HEIGHT - dialog_info.height) / 2;
+        || dialog_info.height + dialog_info.y >= SCREEN_HEIGHT - 1)
+        dialog_info.y = (SCREEN_HEIGHT - dialog_info.height) / 2;
     if (numIcons == 0)
         return;
 
+    // A row holds up to four icons. With two rows the odd icon goes
+    // above. Each caption is centered below its own sprite.
+    //
+    //    [0] [1] [2] [3]   seven icons
+    //      [4] [5] [6]
+    //
+    // Measure the lower margin with the first row's caption height.
+    // Leave another 50 pixels for buttons unless this is a popup.
     int iconY = dialog_info.height - 30 - label_height[0];
     if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
@@ -4364,7 +4377,6 @@ void get_quickview_size(const char* text, int* width, int* height)
 }
 
 // Active dialog, saved and restored when a nested dialog opens.
-// Its explicit zero follows the three __inside__ flags.
 DATA(0x00699590)
 static TDialogBox* g_normalDialogWindow = NULL;
 
@@ -4414,7 +4426,8 @@ void NormalDialog(const char* cText, int iMBType, int x, int y,
     dialog_info.dialog_text = cText;
     dialog_info.x = x;
     dialog_info.y = y;
-    // Chinese: Complete and the English builds start from 256 by 128.
+    // The Chinese edition starts dialogs at 612 by 356 pixels.
+    // English editions start them at 256 by 128.
     dialog_info.width = 612;
     dialog_info.height = 356;
     dialog_info.text_widget_x = 20;
@@ -4475,14 +4488,14 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 
     // The Chinese SoD 3.1 executable fits the dialog and text separately;
     // Complete and the English builds pass the incoming bounds through.
-    if (dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH || dialog_info.x < 0) {
+    if (dialog_info.x + dialog_info.width >= SCREEN_WIDTH || dialog_info.x < 0) {
         dialog_info.x = 16;
-        dialog_info.width = WINDOW_SCREEN_WIDTH - 32;
+        dialog_info.width = SCREEN_WIDTH - 32;
     }
-    if (dialog_info.text_widget_x + dialog_info.text_widget_width >= WINDOW_SCREEN_WIDTH
+    if (dialog_info.text_widget_x + dialog_info.text_widget_width >= SCREEN_WIDTH
             || dialog_info.text_widget_x < 0) {
         dialog_info.text_widget_x = 16;
-        dialog_info.text_widget_width = WINDOW_SCREEN_WIDTH - 32;
+        dialog_info.text_widget_width = SCREEN_WIDTH - 32;
     }
 
     g_normalDialogWindow = new TDialogBox(
@@ -4732,8 +4745,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             || dialog_info.iMBType == NORMAL_DIALOG_WAIT_OK) {
         gpWindowManager->DoDialog(g_normalDialogWindow, WaitHandler, 0);
     } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
-        // Chinese: the popup is centred horizontally before quick view.
-        g_normalDialogWindow->x = (WINDOW_SCREEN_WIDTH - g_normalDialogWindow->width) / 2;
+        // Chinese SoD 3.1 centers the popup again before quick view.
+        g_normalDialogWindow->x = (SCREEN_WIDTH - g_normalDialogWindow->width) / 2;
         gpWindowManager->DoQuickView(g_normalDialogWindow);
     } else {
         gpWindowManager->DoDialog(
@@ -4776,7 +4789,8 @@ void extended_dialog(const char* text,
         dialog_info.timeout = timeout;
         dialog_info.x = x;
         dialog_info.y = y;
-        // Chinese: Complete and the English builds start from 256 by 128.
+        // The Chinese edition starts dialogs at 612 by 356 pixels.
+        // English editions start them at 256 by 128.
         dialog_info.width = 612;
         dialog_info.height = 356;
         dialog_info.text_widget_x = 25;

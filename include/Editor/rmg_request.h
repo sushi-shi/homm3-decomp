@@ -3,8 +3,6 @@
 #define HOMM3_RMG_REQUEST_H
 
 #include "va.h"
-#include "homm3_bool.h"
-#include "homm3_int.h"
 #include "playercount.h"
 #include "town_type.h"
 class TAbstractFile;
@@ -16,11 +14,6 @@ enum type_map_generator_error {
     RANDOM_MAP_OPEN_FAILED = 1,
     RANDOM_MAP_WRITE_FAILED = 2,
     RANDOM_MAP_GENERATION_FAILED = 3
-};
-
-// Player colours (red, blue, tan, green, orange, purple, teal, pink).
-enum ERmgPlayerLimits {
-    RMG_PLAYER_COUNT = kNumPlayers
 };
 
 // The player a neutral town belongs to: the town placers' player argument
@@ -51,28 +44,28 @@ enum type_release_version {
 class type_map_generator {
 public:
     // Lobby human seats are 1; computer seats remain zero.
-    b8 m_isHumanSeat[RMG_PLAYER_COUNT];  // +0x00
+    unsigned char m_isHumanSeat[kNumPlayers];  // +0x00
     // eTownNeutral (-1) selects a random town.
-    TTownType m_townChoices[RMG_PLAYER_COUNT]; // +0x08
+    TTownType m_townChoices[kNumPlayers]; // +0x08
     // Map size in tiles; the lobby passes its map dimension for both.
-    s32 m_width;                         // +0x28
-    s32 m_height;                        // +0x2c
+    int m_width;                         // +0x28
+    int m_height;                        // +0x2c
     // Map levels; the second is underground.
-    s32 m_levels;                        // +0x30
+    int m_levels;                        // +0x30
     // A team count of 0 gives each player its own team.
-    s32 m_humanPlayerCount;              // +0x34
-    s32 m_humanTeamCount;                // +0x38
-    s32 m_computerPlayerCount;           // +0x3c
-    s32 m_computerTeamCount;             // +0x40
+    int m_humanPlayerCount;              // +0x34
+    int m_humanTeamCount;                // +0x38
+    int m_computerPlayerCount;           // +0x3c
+    int m_computerTeamCount;             // +0x40
     // RMG_WATER_RANDOM by default.
     type_map_water m_waterContent;       // +0x44
     // 0 is normal. The generator receives it plus RMG_ZONE_MONSTERS_AVERAGE
     // (3), clamped to [1, 5].
-    s32 m_monsterStrength;               // +0x48
+    int m_monsterStrength;               // +0x48
     // Map format 0/1/2, using the EGameVersion ordinals.
     type_release_version m_mapVersion;   // +0x4c
 
-    type_map_generator(s32 width, s32 height, s32 levels);
+    type_map_generator(int width, int height, int levels);
     // Chinese SoD at 0x67ce70 and 0x67ced0 writes the two count pairs.
     // The setter names are inferred from the order of the linker jumps.
     void set_computer_positions(int players, int teams)

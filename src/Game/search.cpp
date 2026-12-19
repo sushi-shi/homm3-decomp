@@ -15,16 +15,13 @@
 #include "seerhut.h"
 #include "terrain.h"
 
-// DC struct.h proves the const-reference comparison operators; their
-// canonical definitions live in struct.h.
-
-// The point-mismatch and unvisited paths clear independently, agreeing with
-// DC's separate 71/79 source groups. Flying is Boolean state passed to the
-// Boolean getCell parameter. DC lines 32/36 construct both points with
-// type_point(short,short,short) from the hero's coordinates, not through
-// get_location/get_target, and lines 42/96 call vector::clear directly
-// (search.cpp rows, not FindPath.h's ClearPath). flying is initialized
-// before the previous-cost local.
+// Follow predecessors from the target back to the hero. A route may
+// pass over a tile where it cannot end, so last_can_stop selects
+// which copy to follow.
+//
+// Dreamcast 0x12b2e0 reads both sets of hero coordinates directly
+// and clears result separately on a mismatched point and an unvisited
+// cell.
 VA(0x0056a0d0, 0x282)
 DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
@@ -80,19 +77,11 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
 #undef min
 #endif
 
-// A monster guarding the cell being entered: the pathCell's `monster`
-// slot remembers the one already charged for, so a second sighting of the
-// same stack costs nothing. The enemy-only search treats any adjacent
-// monster as impassable (it returns true at once).
-// Mac stores the found monster before loading the barrier value, as retail
-// does. Reversing the addition operands and hoisting `value` to function scope
-// were byte-flat in VC6 (93.26%, before the GetMapExtra overload below);
-// int/long and const variants also emit the same body. Retain the direct
-// source order.
-// DC calls the three-coordinate GetMapExtra here; using that overload
-// restores the full nine-block retail shape without a point-wrapper copy.
-// DC search.cpp:113 proves the pathCell reference; retail uses the
-// same cell address and the body requires its referent.
+// Remember the guarding stack already charged to this route.
+// An enemy search treats any new guard as impassable.
+//
+// Dreamcast 0x12b3f0 calls the three-coordinate GetMapExtra.
+// Mac 0x1618b4 stores the monster before adding its barrier value.
 VA(0x0056a360, 0x9E)
 DC_ADDRESS(0x12b3f0, 0xb6)
 MAC_ADDRESS(0x1618b4, 0xe4)  // exhaustive search.obj order-map
@@ -123,15 +112,10 @@ bool check_adjacent_monster(const hero* current_hero,
     return false;
 }
 
-// Every exit of a lith family (or whirlpool) is seeded from the entry
-// cell. The AI first prices the worst monster guarding any exit into the
-// shared barrier, then pushes one exit cell per list entry: an enemy hero
-// standing on an exit is a target, a friendly one is skipped, and the
-// exit must be a live trigger of the entry's own type that is not the
-// entry itself. Every exit gets the same extra cost, (count - 1) * 16 for
-// whirlpools and * 100 for liths; a whirlpool also lowers the shared
-// barrier by 500 per pushed exit, so the penalty grows exit by exit. DC records list and entry_point as references.
-// There is no separate count guard outside the for-loop test.
+// For one-way monoliths and whirlpools the AI prices the worst guard
+// at any exit. A friendly hero blocks an exit, an enemy is a target.
+// Each whirlpool exit considered for insertion adds another 500 to
+// the shared penalty.
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
 MAC_ADDRESS(0x161998, 0x3e4)  // exhaustive search.obj order-map
@@ -206,7 +190,6 @@ void searchArray::enter_lith(const hero* current_hero,
     }
 }
 
-// DC search.cpp:244 proves the pathCell reference.
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
 MAC_ADDRESS(0x161d7c, 0x1b8)
@@ -219,7 +202,6 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
         return;
 
     pathCell exit_cell = cell;
-    // DC search.cpp:251 names game::get_cell; inlined.
     NewmapCell* exitMapCell = gpGame->get_cell(exit_point);
     exit_cell.x = exit_point.x;
     exit_cell.y = exit_point.y;
@@ -229,7 +211,6 @@ void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
               exitMapCell->type == HERO);
 }
 
-// Inlined in enter_trigger's boat arm.
 DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
 DC_LOC(264, 12)
@@ -245,13 +226,10 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
     get_cell(cell, !cell.can_stop)->in_boat = 1;
 }
 
-// Castle Gate travel between the player's Inferno towns. The AI search
-// counts how many gates the treasury can still afford (capped at two:
-// one here, one at the far end) and charges each unbuilt gate's cost
-// into the barrier; the normal search only routes through built gates.
-// A town with a visiting hero cannot receive. DC records const pathCell&.
-// DC lines 352-354 copy the destination town's x/y/z into the new cell's
-// point field by field rather than through town::get_location.
+// Castle Gates connect Inferno towns. The AI can budget for one
+// unbuilt gate at each end. A visiting hero blocks the destination.
+//
+// Dreamcast 0x12b988 copies the three town coordinates separately.
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
 MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -266,7 +244,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         return;
     long barrier_value = 0;
     int gates = 0;
-    int* cost = our_town->get_build_cost_array(EXTRA_1_ID);
+    int* cost = our_town->get_build_cost_array(CASTLE_GATE_ID);
     int i;
     int affordable;
     playerData* player = current_hero->get_player();
@@ -282,8 +260,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             }
         }
     }
-    if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
-        if (!our_town->can_build(EXTRA_1_ID))
+    if (!our_town->HasBuilding(CASTLE_GATE_ID, true)) {
+        if (!our_town->can_build(CASTLE_GATE_ID))
             return;
         if (!gates)
             return;
@@ -300,8 +278,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             || our_town->occupyingHero >= 0)
             continue;
         new_cell = path_cell;
-        if (!our_town->HasBuilding(EXTRA_1_ID, true)) {
-            if (!our_town->can_build(EXTRA_1_ID) || !gates)
+        if (!our_town->HasBuilding(CASTLE_GATE_ID, true)) {
+            if (!our_town->can_build(CASTLE_GATE_ID) || !gates)
                 continue;
             new_cell.barrier_value -= AI_resource_cost(player, cost);
         }
@@ -337,25 +315,10 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
     return true;
 }
 
-// E:\gamedcs\search.cpp:393
-// THE TRIGGER-CELL DISPATCH: what the search does on landing on an
-// object cell, keyed on the object type (retail lowers it as one
-// 208-entry jump table over types 8..215, so the arm order below is the
-// source's). Returns whether the search keeps expanding past the cell:
-// the normal search passes only an own garrison and a border gate whose
-// tent was visited and stops at every other trigger; the AI searches price
-// and seed the rest (liths, gates and whirlpools return false after
-// seeding their exits).
-
-// The border-guard/gate pair shares one arm (the guard first insists on
-// the full AI search), the garrison falls into the monster's
-// `search_type >= const_AI_search` answer, and the hero arm's identical
-// answer is cross-jumped onto it.
-// Keep the canonical helper calls: a direct border-mask return and a direct
-// GetAIValue call were tried while the body still differed (99.97%) and
-// left MAX unchanged.
-// DC search.cpp:393 proves the pathCell reference; retail uses the
-// same cell address and the body requires its referent.
+// Returning true lets the route continue beyond this tile. Ordinary
+// routing can pass a friendly garrison or a border gate with the key.
+// Monoliths, whirlpools and underground gates seed their exits and
+// end the search at the entrance.
 VA(0x0056ab40, 0x50C)
 DC_ADDRESS(0x12bc3c, 0x29e)
 MAC_ADDRESS(0x16248c, 0x560)  // exhaustive search.obj order-map
@@ -365,7 +328,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
                                 type_search_type search_type)
 {
     NewmapCell* mapCell = gpAdvManager->GetCell(cell);
-    int type = mapCell->type;
+    TAdventureObjectType type = mapCell->type;
     if (search_type == const_normal_search && type != GARRISON
         && type != BORDER_GATE)
         return false;
@@ -464,8 +427,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
     return akAdvObjectTypeTraits[type].m_stopOnTrigger == 0;
 }
 
-// Dreamcast retains this file-static helper as a separate procedure and
-// SeedPosition calls it; inlined at the only call site.
+// Skip Summon Boat if a boat is already next to the hero.
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
 DC_LOC(494, 20)
@@ -475,8 +437,6 @@ static bool check_summon_boat(const hero* current_hero)
         return false;
 
     type_point point = current_hero->get_location();
-    // The /Od SoD 3.1 build declares the counter ahead of new_point. DC has
-    // no breakpoint row for source line 502 before the loop (503).
     int i;
     type_point new_point;
     for (i = 0; i < MAP_DIRECTION_COUNT; ++i) {
@@ -491,8 +451,8 @@ static bool check_summon_boat(const hero* current_hero)
     return true;
 }
 
-// DC search.cpp:535 proves the pathCell reference. GetManaCost/get_player/
-// get_spell_level have recovered const contracts.
+// Advanced Town Portal can reach any unoccupied town. At lower
+// mastery the nearest town on this level must itself be free.
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
@@ -560,9 +520,9 @@ void searchArray::check_town_portal(const hero* current_hero,
     }
 }
 
-// Mac retains this helper between check_town_portal and SeedPosition, which
-// calls it; inlined in the start-town-negative arm. The older Dreamcast
-// build does not give this Complete helper a name.
+// Consider using the monolith or gate beneath the hero as a first step.
+//
+// Mac 0x163074 and SoD 0x65b3a0 retain this helper. The name is inferred.
 MAC_ADDRESS(0x163074, 0x12c)
 void searchArray::enterStartTrigger(const hero* currentHero,
                                     const pathCell* startCell,
@@ -601,8 +561,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     TSkillMastery iPathfinding =
         current_hero->get_secondary_skill(eSecSkillPathfinding);
     this_turns_movement = iCurTempMobility;
-    // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
-    // The native bool accessor returns its bool field without normalization.
+    // Uncover the starting tile while testing its exits.
     was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
 
@@ -685,8 +644,6 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     }
 
     gpAdvManager->seedingValid = 1;
-    // The /Od SoD 3.1 build passes 255 for all three; the four-bit Z field
-    // keeps -1 of it.
     type_point monster(NO_MAP_COORDINATE, NO_MAP_COORDINATE, NO_MAP_COORDINATE);
     pathCell cell;
 
@@ -697,10 +654,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.in_boat = is_boat;
         cell.cost = 0;
         cell.danger_value = 0;
-        // Dreamcast's older order is flying, move_left, transition flags,
-        // then water_walking (lines 727..733); the /Od SoD 3.1 build stores
-        // the two mode bits first, then the four transition flags in this
-        // order. Retail's single 0xfffffc0f mask comes from either.
+        // SoD 0x65b470 writes both movement modes before the four
+        // travel flags. The older Dreamcast record lacks the last bit.
         cell.flying = flying;
         cell.water_walking = waterWalking;
         cell.dimension_door = 0;
@@ -710,13 +665,9 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.move_left = iCurTempMobility;
         cell.can_stop = 1;
 
-        // Complete adds terrain-aware stopping here. Use the canonical
-        // Hero.h helpers (check_terrain=1), which own the private can_land call.
         if (current_hero->IsFlying(true) || current_hero->CanWalkOnWater(true))
             cell.can_stop = 0;
 
-        // Complete inserts the can-land rule before materializing this value;
-        // retail keeps the constructor stores on the far side of both calls.
         cell.last_point = type_point(-1, -1, -1);
         cell.adjusted_cost = 0;
 
@@ -757,8 +708,6 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.m_startAtTrigger = 0;
         turnMobility = iCurTempMobility - cell.cost;
 
-        // DC 776/777 and 782/783: each guard is one `if` (row at depth 3)
-        // whose `continue` sits one level deeper (unbraced); byte-flat.
         if (cell.bIsTrigger
             && !enter_trigger(current_hero, cell, maxMobility, search_type))
             continue;
@@ -768,7 +717,6 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             && gpAdvManager->GetCell(cell)->GroundSet != eTerrainWater)
             continue;
 
-        // DC also calls the three-coordinate GetMapExtra at this site.
         if (!cell.flying && !cell.dimension_door
             && search_type < const_AI_search
             && (GetMapExtra(cell.x,
@@ -784,12 +732,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                maxMobility, adjacentMonster, monster,
                                iPathfinding, search_type, native_terrain);
 
-        // Retail keeps searchType in EDI and currentHero in ESI through this
-        // loop, so this exit and the exhausted queue keep separate
-        // obscure_cell calls. That register state follows from the queue
-        // test above comparing x, y, z and can_stop field by field, as DC
-        // line 767 and the /Od SoD 3.1 build do; type_point::operator==
-        // there gave 96.34%.
+        // The target may be reached before the map is fully seeded.
         if (target.is_valid() && get_cell(target, false)->visited) {
             if (was_on_map)
                 current_hero->obscure_cell();

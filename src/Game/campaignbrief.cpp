@@ -11,6 +11,13 @@
 #include "resourcemanager.h"
 #include "kb.h"
 #include "victorylossconditions.h"
+// FLAGGED FOR CLEANUP (accepted for 100%): nothing here uses
+// campaignmusic.h. Its declarations are read before customcampaign.h
+// to keep the constructor's register choices.
+//
+// Evidence: homm3 vc6 states 0x4590c0 --knob handles. See
+// docs/cleanup/levers.md, "Campaign briefing include".
+#include "campaignmusic.h"
 #include "customcampaign.h"
 #include "game.h"
 #include "campaignbrief.h"
@@ -36,7 +43,7 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// Vector insertion and cleanup in the briefing window identify the two
+// Evidence: Vector insertion and cleanup in the briefing window identify the two
 // records and the availability byte at +0x4d0.
 struct TCampaignBrief::t_scenario_info : public NewSMapHeader {
     SGameSetupOptions m_gameSetup;
@@ -52,7 +59,7 @@ DATA(0x00694de0) bool bSetupFlash;
 // Selection changes the live setup only when starting a campaign.
 // With no bonus choice to make, the scenario is ready to start.
 //
-// DC scopes all updates under the availability test. Chinese SoD
+// Evidence: DC scopes all updates under the availability test. Chinese SoD
 // 0x4a1f00 reads the flag from the preview and calls get_bonus_count
 // through the selected scenario.
 VA(0x00457990, 0x319)
@@ -108,7 +115,7 @@ void TCampaignBrief::Select(int which)
     }
 }
 
-// Both callback names fit the Chinese SoD incremental jumps.
+// Evidence: Both callback names fit the Chinese SoD incremental jumps.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
 OD_ADDRESS(0x4a25f0, 0x74)
@@ -148,8 +155,10 @@ MAC_COMPGEN_ADDRESS(0x064044, 0x228, IMPLICIT_COPY_ASSIGN, CMapHeaderData)
 
 VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, THeroID)
 
-// Windows sends the name to the text widget and replaces the text
-// in the description scroller. DC used two widget messages.
+// Send the name to the title widget and replace the text in the
+// description scroller.
+//
+// Evidence: Dreamcast sent two widget messages.
 DC_ADDRESS(0x058938, 0x6a)
 MAC_ADDRESS(0x06439c, 0xb0)
 DC_LOC(437, 13)
@@ -197,14 +206,16 @@ void TCampaignBrief::SetupCurrentTerritory()
     }
 }
 
-// The local player's slot in the selected scenario. Android exports it.
+// The local player's slot in the selected scenario.
+//
+// Evidence: Android exports it.
 DATA(0x00694dcc)
 int playerSlot;
 
 // Pack the occupied positions into separate rows of ally and enemy
 // flags. Each row starts hidden.
 //
-// Chinese SoD 0x4a29d0 calls GetWidget twice per visible flag. Mac
+// Evidence: Chinese SoD 0x4a29d0 calls GetWidget twice per visible flag. Mac
 // reuses the computed ID at 0x6468c and 0x646c8.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
@@ -239,7 +250,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
 
 // In-game, display the difficulty without the two adjustment arrows.
 //
-// Chinese SoD 0x4a2c10 takes the two snapshots after the title, shares
+// Evidence: Chinese SoD 0x4a2c10 takes the two snapshots after the title, shares
 // the loop counter and uses the address of a help row. The const
 // qualifications on the snapshots are inferred.
 VA(0x00458120, 0xC1C)
@@ -345,11 +356,18 @@ void TCampaignBrief::AddBonusIcons()
     }
 }
 
-// Centre a pair of bonus choices and hide any unused slots. Each
-// choice uses either a bitmap or a sprite with the same help text.
+// Center a pair of bonus choices between the usual three positions.
+// Hide any unused choices. The bitmap and sprite for a choice share
+// one help message.
 //
-// DC looks up three fixed widgets, using bmapNames and help_id.
-// Windows keeps both widget arrays and reads the scenario's own count.
+//   Left edge of each 60-pixel border at y = 454, in pixels
+//
+//   Three choices      [475]        [543]        [611]
+//   Two choices               [509]        [577]
+//
+// Evidence: Dreamcast looks up three fixed widgets, using bmapNames
+// and help_id. Windows keeps both widget arrays and reads the
+// scenario's own count.
 VA(0x00458d40, 0x297)
 DC_ADDRESS(0x058c00, 0x1ac)
 MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
@@ -448,13 +466,13 @@ void TCampaignBrief::update_difficulty()
 // Opening the briefing during play saves the current headers and uses
 // the same game state for every preview.
 //
-// Chinese SoD 0x4a3fd0 keeps one loop index except for the bonus
+// Evidence: Chinese SoD 0x4a3fd0 keeps one loop index except for the bonus
 // buttons. DC records a shared widget* w for the flag pair. The later
 // pointer names are inferred. Mac computes the name width as 281 less
 // the optional video button. Windows has 32 flag slots and omits the
 // DC sprite cache sweep and unused numPreReqs.
 //
-// DC attributes header code to terrain.h, widget.h, game.h and
+// Evidence: DC attributes header code to terrain.h, widget.h, game.h and
 // SingleSelectionPopups.h in that order. Windows 0x45bac0 and 0x45bad0
 // place the loss condition constructor before the scenario text helper.
 // The exact include paths are inferred.
@@ -464,7 +482,7 @@ MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
 OD_ADDRESS(0x4a3fd0, 0x1812)
 DC_LOC(764, 244)
 TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     int i;
 
@@ -544,7 +562,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     int regionMap = m_campaign->getRegionMap();
     const TCampaignMapTraits& mapTraits = akCampaignMapTraits[regionMap];
     Widgets.push_back(new bitmapBorder16(
-                    0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
+                    0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
                     mapTraits.m_imageName, 0x800));
 
     for (i = 0; i < mapTraits.m_numRegions; ++i) {
@@ -769,7 +787,7 @@ MAC_COMPGEN_ADDRESS(0x0670cc, 0x60, IMPLICIT_DTOR, map)
 
 VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, t_hero_identity)
 
-// The map copy path constructs with the comparator and allocator.
+// Evidence: The map copy path constructs with the comparator and allocator.
 VA_COMPGEN(0x0045bf70, 0xBE, CLASS_CTOR, map)
 
 VA_COMPGEN(0x0045c740, 0x165, TREE_COPY, t_hero_customization)
@@ -792,11 +810,11 @@ VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
            t_hero_identity)
 
 // Retail bug: if the in-game briefing cannot open the campaign,
-// saveHeader is already set but oldVolume is still uninitialized.
+// saveHeader is set but oldVolume is still uninitialized. This
+// destructor checks only saveHeader before restoring the volume.
 //
-// Windows 0x4590c0 stores saveHeader before open and writes +0x50
-// only after building the widgets. The destructor tests saveHeader
-// alone before restoring the volume.
+// Evidence: Windows 0x4590c0 stores saveHeader before open and
+// writes +0x50 only after building the widgets.
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
 MAC_ADDRESS(0x0677d4, 0x164)
@@ -859,7 +877,7 @@ void TCampaignBrief::DoModal()
 // Flash available regions for six frames before accepting input. Right-click
 // uses the pixel map for regions and the widget's help for bonuses.
 //
-// DC and Android have a free CampaignBriefHandler. The private static
+// Evidence: DC and Android have a free CampaignBriefHandler. The private static
 // member fits the Chinese SoD jump and both Windows local-static layouts.
 // Chinese 0x4a6a80 writes either ID difference straight into choice.
 // A conditional initializer introduces an extra temporary.
@@ -870,14 +888,18 @@ OD_ADDRESS(0x4a6a80, 0x825)
 DC_LOC(1076, 316)
 int TCampaignBrief::message_handler(message& msg)
 {
-    // Dead in retail (never read; confirmed in Complete): these two
-    // hover IDs survive immediately before the arrow sprite name.
+    // Dead in retail (never read; confirmed in Complete): the two
+    // hover IDs are initialized but the handler never consults them.
+    //
+    // Evidence: they precede the arrow sprite name.
     DATA(0x00660e14) static int lastIzHoverID = -1;
     DATA(0x00660e18) static int lastIMHoverID = -1;
     DATA(0x00694dec) static int flashLeft = 0;
     DATA(0x00694db0) static unsigned long flashTime;
-    // Dead in retail (never used; confirmed in Complete): DC records
-    // both variables alongside flashTime. Windows retains the two cells.
+    // Dead in retail (never used; confirmed in Complete): x and q.
+    //
+    // Evidence: Dreamcast records both alongside flashTime.
+    // Windows retains the two cells.
     DATA(0x00694dd0) static int q;
     DATA(0x00694dc0) static int x;
     bool exitFlag = false;
@@ -939,7 +961,7 @@ int TCampaignBrief::message_handler(message& msg)
                 int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
                     if (helpID < 100) {
-                        // Windows EH and Mac 0x67ccc..0x67d5c retain the
+                        // Evidence: Windows EH and Mac 0x67ccc..0x67d5c retain the
                         // separate construction and assignment.
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
@@ -1143,7 +1165,7 @@ VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, t_hero_customization)
 
 VA_COMPGEN(0x0045d590, 0x16E, STD_CONSTRUCT, t_hero_customization_pair)
 
-// The emitted _Refcnt reads the reference-count byte preceding the characters.
+// Evidence: The emitted _Refcnt reads the reference-count byte preceding the characters.
 VA_COMPGEN(0x0045c1d0, 0xB, BASIC_STRING_REFCNT, char)
 
 VA_COMPGEN(0x0045c1e0, 0x13, ALLOCATOR_DEALLOCATE, char)

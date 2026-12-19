@@ -3,7 +3,6 @@
 #define HOMM3_CUSTOMCAMPAIGN_H
 
 #include "savegame.h"
-#include "campaignmusic.h"
 
 // A scenario may specify a movie, narration track and subtitles for
 // its prologue and another set for its epilogue.
@@ -228,8 +227,8 @@ public:
 };
 SIZE(t_crossover_options, 0x14);
 
-// The file stores a signed byte and word. The choice holds two
-// full-width fields. A hero ID of eHeroNone requests a random hero.
+// Each choice stores a one-byte player number and a two-byte hero
+// ID in the file. A hero ID of eHeroNone requests a random hero.
 //
 // The 25 SoD vector and allocator jumps fit the struct name.
 // get_start_hero returns THeroID at 0x4ef570.
@@ -238,7 +237,7 @@ struct t_start_hero_option {
     THeroID m_hero;
 };
 
-// t_scenario::read calls the implicit constructor at 0x4883d0.
+// Evidence: t_scenario::read calls the implicit constructor at 0x4883d0.
 // Mac 0x96734..0x96760 expands both vptr stores and constructs the vector.
 class t_start_hero_options : public t_scenario_start_options {
 public:
@@ -267,8 +266,10 @@ public:
     int m_offset;
 
 private:
-    // Compressed map size. Mac 0x97310 adds it to the stream offset
-    // before opening the next inflater. Windows tests it as a signed int.
+    // The compressed map size gives the offset to the next map.
+    //
+    // Evidence: Mac 0x97310 adds the size to the stream offset
+    // before opening the next inflater. Windows treats it as signed.
     int m_mapDataSize;
 
 public:
@@ -335,13 +336,14 @@ public:
     void get_reserved_heroes(bool* wanted) const;
     bool has_carryover(int player) const;
     int get_size() const { return m_mapDataSize; }
-    // SoD 0x4a5ec0 admits plain char and excludes signed char as the
+    // Evidence: SoD 0x4a5ec0 admits plain char and excludes signed char as the
     // difficulty result. The file reader supplies read_char for both.
     signed char get_color() const { return m_regionColor; }
     char get_difficulty() const { return m_difficulty; }
-    // The nullary overload returns the region description. Windows
-    // folds it with the quest completion text getter at the same +0x28
-    // string offset. Mac 0x68228 and SoD 0x4a7520 retain distinct copies.
+    // Without a bonus number, return the region description.
+    //
+    // Evidence: Windows folds this getter with the quest completion
+    // text getter at +0x28. Mac 0x68228 and SoD 0x4a7520 keep both.
     VA(0x0045bad0, 0x134)
     MAC_ADDRESS(0x068228, 0x24)
     std::string get_right_click_text() const { return m_regionDesc; }
@@ -385,7 +387,7 @@ public:
     bool can_change_difficulty() const { return m_variableDifficulty; }
     bool open();
     bool get_map_header(int which, NewSMapHeader& mapHeader);
-    // SoD 0x4a5f10 loads the full error word. The region index follows
+    // Evidence: SoD 0x4a5f10 loads the full error word. The region index follows
     // at 0x4a5f30. Its original getter name is unknown.
     int get_error() const { return m_fileError; }
     int getRegionMap() const { return m_regionMap; }
@@ -443,9 +445,10 @@ inline bool t_scenario::has_carryover(int player) const
         || m_crossoverHeroCounts[player] > 0;
 }
 
-// The briefing forwards each query to the option record. An extra
-// getter for m_options changes register use in Select and
-// UpdateAllyEnemyFlags.
+// The briefing asks the option record which image to show.
+//
+// Evidence: an extra getter for m_options changes register use in
+// Select and UpdateAllyEnemyFlags.
 inline bool t_scenario::bonus_is_bitmap(int which) const
 {
     return m_options->bonus_is_bitmap(which);
@@ -466,9 +469,6 @@ inline int t_scenario::get_starting_position(int choice) const
 {
     return m_options->get_start_position(choice);
 }
-
-// The town and the remapped building ID select a bitmap.
-extern const char* g_campaignBuildingIconNames[][MAX_BUILDING_TYPE];
 
 // The old save format predates version 28. Only the campaign reader
 // constructs these records. The SoD 3.1 constructor jumps at 0x4f6670
@@ -534,7 +534,7 @@ struct t_old_hero : public type_obscuring_object {
     unsigned char IsSleeping;                       // +0x11c
     long bounty;                                    // +0x11d
     std::bitset<48> TownSpecialGrantedMask;         // +0x121
-    type_artifact equipped[kNumArtifactSlots];      // +0x129
+    type_artifact equipped[kNumRoEArtifactSlots];   // +0x129
     type_artifact backpack[HERO_BACKPACK_CAPACITY]; // +0x1b9
     signed char backpack_count;                     // +0x3b9
     unsigned char in_spellbook[kNumSpells];         // +0x3ba
@@ -572,7 +572,9 @@ static void convertLegacyCampaignHero(hero& newHero,
     memcpy(newHero.SSOrder, oldHero.SSOrder, sizeof(newHero.SSOrder));
     newHero.numSSs = oldHero.numSSs;
 
-    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots + 1; ++equippedSlot) {
+    // Retail bug: the last iteration reads the first backpack item as
+    // equipment for the fifth misc slot. Old heroes had only 18 slots.
+    for (int equippedSlot = 0; equippedSlot < kNumArtifactSlots; ++equippedSlot) {
         type_artifact artifact = oldHero.equipped[equippedSlot];
         if (artifact.type != eArtifactNone)
             newHero.equip_artifact(artifact, TArtifactSlot(equippedSlot));
@@ -599,8 +601,9 @@ enum TCarryOverPoolNumber {
     e_pool_both = 3
 };
 
-// Packed saved counterpart of Dreamcast TArtifactRequirement. These old
-// data records are read wholesale; no current runtime constructor is implied.
+// The reader copies all five bytes straight from an old save.
+//
+// Evidence: packed version of the Dreamcast TArtifactRequirement.
 struct LegacyCampaignArtifactRequirement {
     TArtifact artifact;
     signed char guard_bit;
@@ -640,7 +643,7 @@ struct t_old_campaign {
     char CampaignFilename[61];                              // +0x0009
     unsigned char bScenarioChoosable[8];                    // +0x0046
     unsigned char bMapChoosable[32];                        // +0x004e
-    // The direct bool copy lacks the test/setne a byte source would add.
+    // Evidence: The direct bool copy lacks the test/setne a byte source would add.
     bool bMapWon[8][32];                                    // +0x006e
     short iCurDays[8][32];                                  // +0x016e
     short score[8][32];                                     // +0x036e

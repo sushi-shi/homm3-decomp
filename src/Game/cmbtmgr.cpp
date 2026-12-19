@@ -1,21 +1,3 @@
-// LOCATE SWEEP 2026-08-08 (span 0x62760..0x6a45c, 72 carve rows). Each
-// bracket between two already-proven claims was order-mapped onto the
-// DC roster and every pairing checked against `ret N` (thiscall, so
-// ret N == 4*(params-1) against the DC `params` column, which counts
-// `this`), the callee graph and the string pool. The high-confidence
-// anchors are the ones that carry their own filename: 0x62990 reads
-// walls.txt through ResourceManager::GetSpreadsheet
-// (LoadWallTraitsTable), 0x63370 loads CCELLGRD.PCX (LoadIcons),
-// 0x646d0 builds CMBKBOAT.PCX (GetBackgroundName), 0x64920 plays
-// GOODMRLE.WAV and 0x64b40 BADMRLE.WAV (the two CheckApply*Morale
-// bodies, both `ret 8` for their three parameters), 0x65330 plays
-// MANADRAI.WAV (SetNextArmy). 0x639f0 is settled outright by arity:
-// `ret 0x2c` is eleven stack words plus this, and SetupCombat is the
-// compiland's only 12-parameter function.
-
-// Some DC helpers expand in the retained Complete callers; their canonical
-// ordinary definitions and source calls are kept below without duplicate RVAs.
-
 #include "va.h"
 #include "DC_precompiledheaders.h"
 
@@ -47,7 +29,6 @@
 #include "mousemgr.h"
 #include "prefs.h"
 #include "remote.h"
-#include "remotedlg.h"
 #include "resourcemanager.h"
 #include "sample.h"
 #include "soundmgr.h"
@@ -59,28 +40,17 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-// The two eleven-entry moat hex tables searchArray::set_moat (findpath.cpp)
-// stamps. Both are read element by element in one 0..10 loop and then
-// indexed by the literal 5 (the gate hex) after it, which is why retail addresses
-// gMoatHexes[5] and gInnerMoatHexes[5] as folded absolute slots.
-// The rows are the two concentric arcs of a Fortress-style moat: the
-// second table is the first shifted one hex left on every row.
-// Dreamcast's public static members combatManager::moatCell/moat2Cell.
-// cmbtmgr.obj's .rdata opens with them (0x63bce8, 0x63bcf4), before the
-// wall-column table.
+// One hex per grid row. The Fortress moat extends one more hex toward
+// the attackers, to the left of the usual moat.
 DATA(0x0063bce8) const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
     11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
 };
 DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
     10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
 };
-// Initial contents recovered from the pinned Complete image, in retail order.
 DATA(0x0063bd00) const unsigned char combatManager::wallCell[COMBAT_GRID_ROW_COUNT] = { 12, 29, 45, 62, 78, 96, 112, 130, 147, 165, 182 };
-// Retail follows the wall-column table with the eleven column-1 hexes (one
-// per grid row, stride 17) at 0x63bd0c. No retail instruction or datum
-// references it (external linkage keeps it emitted, as in retail); the name
-// is descriptive, not recovered.
-// DC combatManager::leftCell contains the same eleven left-edge hex indices.
+// Dead in retail (never read; confirmed in Complete):
+// First visible hex of each row.
 DATA(0x0063bd0c) const unsigned char combatManager::leftCell[COMBAT_GRID_ROW_COUNT] = { 1, 18, 35, 52, 69, 86, 103, 120, 137, 154, 171 };
 DATA(0x0063bd18) const int g_moatDamage[kNumTownTypes] = { 70, 70, 150, 90, 70, 90, 70, 90, 70 };
 DATA(0x0063bd40) const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTownTypes][2] = {
@@ -95,24 +65,24 @@ DATA(0x0063bd40) const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTow
     { { "CH16.DEF", 99, 58, 5 }, { "CH17.DEF", 95, 52, 5 } }
 };
 DATA(0x0063be60) const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
-    { 255, -1, 586, 48, eWallSectionUpperTower },
+    { combatManager::UPPER_TOWER_GRIDINDEX, -1, 586, 48, eWallSectionUpperTower },
     { 29, 1, 564, 128, eWallSectionUpperWall },
     { 62, 4, 520, 212, eWallSectionMidUpperWall },
-    { 96, 5, 498, 296, eWallSectionGate },
+    { combatManager::DOOR_GRIDINDEX, combatManager::DRAWBRIDGE_HEX_Y, 498, 296, eWallSectionGate },
     { 130, 7, 520, 380, eWallSectionMidLowerWall },
     { 182, 10, 586, 506, eWallSectionLowerWall },
     { 183, -1, 630, 506, eWallSectionLowerTower },
-    { 254, -1, 762, 212, eWallSectionMainBuilding }
+    { combatManager::MAIN_BUILDING_GRIDINDEX, -1, 762, 212, eWallSectionMainBuilding }
 };
-// Defined ahead of the obstacle and overlay tables below: VC6 emits a
-// unit's initialized data from its last definition backwards, each table's
-// literals as it goes, and retail's .data has those tables' names
-// (C07spF61.def .. ObDtL04.pcx, 0x66d1f8..0x66d840) ahead of this
-// object's own .data (g_combatSeed 0x66d840) and the wall-traits names
-// behind it, followed by sCmbtHero's (CH17.DEF, 0x66fde8).
+// Dead in retail (never read; SoD 3.1 /Od 0x4b3ec0, confirmed in Complete):
+// SetupCombat saves the incoming seed but seeds the obstacle generator
+// from the map coordinates.
+//
+// Evidence: In Complete the seed separates the obstacle names from
+// the wall names in .data.
 DATA(0x0066d840) int g_combatSeed = 1;
-// LoadIcons computes 0x66d848 + town * 648; LoadWallTraitsTable writes
-// name/hitpoints at row + 0x1c/+0x20. Each 36-byte record starts with x/y.
+// The art and its screen coordinates are fixed. walls.txt supplies the
+// section names and hit points.
 DATA(0x0066d848) combatManager::TWallTraits combatManager::akWallTraits[kNumTownTypes][combatManager::kNumWallSections] = {
     { // Castle
         { 400, 276, -1, { "SgCsDrw3.pcx", "SgCsDrw2.pcx", "SgCsDrw1.pcx", NULL, NULL }, NULL, 0 },
@@ -438,7 +408,7 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::WallObstacleI
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
-DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
+DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.63f, 0.4f };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
     { eCreatureLightCrossbowman, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
@@ -451,32 +421,37 @@ DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[
     { eCreatureStormElemental, 783, 225, 636, 575, 595, 105, "cprgtix.def" }
 };
 
-// Original const class statics CombatAreaLimits/GridAreaLimits/DrawbridgeLimits
-// (DC cmbtmgr.cpp:80/83/86). Retail startup 0x462610/0x462640/0x462670
-// and the paired clipping/door callers identify each four-word aggregate.
-// Complete's grid starts at x=58; the older Dreamcast grid starts at x=53.
-DATA(0x00694f18) const SLimitData combatManager::CombatAreaLimits(0, 0, 799, 555);
+// These clipping rectangles include their right and bottom edges.
+//
+// Evidence: Dreamcast 0x5d28c sets the grid to x=53..735. The hero
+// and main building boxes are independent. At 0x5d310 and 0x5d344
+// their right edges use SCREEN_WIDTH - 1 and the left edges subtract
+// 59 and 58 from SCREEN_WIDTH.
+DATA(0x00694f18) const SLimitData combatManager::CombatAreaLimits(
+    0, 0, SCREEN_WIDTH - 1, COMBAT_AREA_HEIGHT - 1);
 DATA(0x00694ec8) const SLimitData combatManager::GridAreaLimits(
-    COMBAT_GRID_LEFT, COMBAT_GRID_TOP, 740, COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
+    COMBAT_GRID_LEFT, COMBAT_GRID_TOP,
+    COMBAT_GRID_LEFT + COMBAT_GRID_VISIBLE_WIDTH - 1,
+    COMBAT_GRID_TOP + COMBAT_GRID_HEIGHT - 1);
 DATA(0x00694f30) const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
-// Retail's initializer table (0x462610..0x462730) runs these in the class's
-// declaration order: the hero limits before the building and tower ones.
 DATA(0x00694f08) const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
-DATA(0x00694ef0) const SLimitData combatManager::RightHeroLimits(741, 16, 799, 127);
-DATA(0x00694ea8) const SLimitData combatManager::MainBuildingLimits(742, 160, 799, 337);
+DATA(0x00694ef0) const SLimitData combatManager::RightHeroLimits(
+    SCREEN_WIDTH - 59, 16, SCREEN_WIDTH - 1, 127);
+DATA(0x00694ea8) const SLimitData combatManager::MainBuildingLimits(
+    SCREEN_WIDTH - 58, 160, SCREEN_WIDTH - 1, 337);
 DATA(0x00694ed8) const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
-// Nothing reads this cell: retail and Dreamcast both keep one unreferenced
-// dword between the Grass and Sand masks of cmbtmgr's .bss. Name chosen for
-// its .bss bucket; no native spelling.
+// Dead in retail (never read; confirmed in Complete):
+// One word between the grass and sand masks.
+//
+// Evidence: Dreamcast has the same gap. The name is fitted to the
+// observed .bss order. See docs/reference/link-layout.md.
 DATA(0x00694f44) static int g_combatUnreadTime;
-// One more, behind the walk: retail's cmbtmgr .bss ends with an
-// unreferenced dword after the Sand mask (0x694f4c), ahead of the
-// set<SpellID> tree's _Nil; Dreamcast's has no such cell. Defined with a
-// zero; no native spelling.
+// Dead in retail (never read; confirmed in Complete):
+// An additional zero word follows the sand mask.
+//
+// Evidence: The matching Dreamcast section has no corresponding word.
 DATA(0x00694f4c) static int g_combatUnreadZero = 0;
-
-
 
 VA(0x00462760, 0x127)
 DC_ADDRESS(0x05d3e0, 0x158)
@@ -494,7 +469,7 @@ combatManager::combatManager()
     m_selectorArmy = NULL;
     highlighterIndex = -1;
     highlighterOn = false;
-    combatCommand = 0;
+    combatCommand = SELECT_NULL;
     fortificationLevel = eFortificationNone;
     bCombatShowIt = 0;
     netMsgHandlerPause = NULL;
@@ -504,10 +479,8 @@ VA_COMPGEN(0x00462890, 0x15, DEFAULT_CTOR_CLOSURE, set)
 
 VA_COMPGEN(0x004628b0, 0x6E, IMPLICIT_DTOR, set)
 
-// The manager constructor takes these callbacks for three 0x24-byte
-// TArcher rows; the two canonical resource handles generate both bodies.
-// CodeView's older TArcher uses raw Sprite/Missile pointers and has no
-// written constructor.
+// The archer owns two sprite handles. Their constructors and destructors
+// run for all three positions.
 VA_COMPGEN(0x00462920, 0x0B, CLASS_CTOR, TArcher)
 MAC_COMPGEN_ADDRESS(0x06e02c, 0x10, CLASS_CTOR, TArcher)
 
@@ -524,6 +497,11 @@ bool combatManager::LoadWallTraitsTable()
         DATA_COMPGEN(0x0066fec0, wallsSpreadsheetName, "walls.txt"));
     if (!sheet)
         return false;
+    // Retail bug: The last cover uses row 180. A sheet with only 179
+    // or 180 rows passes this check and the final town reads past it.
+    //
+    // Evidence: The supplied walls.txt has 181 rows. Complete 0x4629ba
+    // and SoD 3.1 /Od 0x4b246e accept 179.
     if (sheet->GetNumberOfRows() < 179) {
         ResourceManager::Dispose(sheet);
         return false;
@@ -545,11 +523,8 @@ bool combatManager::LoadWallTraitsTable()
     return true;
 }
 
-// Two asymmetries in the bytes that are real and not transcription
-// slips: showCombatMouseHex is saved and cleared UNCONDITIONALLY at the
-// top but restored only inside the last !IsQuickCombat() block, and
-// gpMouseManager->field_38 is raised unconditionally and lowered only
-// there too. A quick combat therefore leaves both changed.
+// Quick combat skips the visible setup, including the code that restores
+// the mouse hex setting and releases the lock on pointer changes.
 VA(0x00462a20, 0x83F)
 DC_ADDRESS(0x05d60c, 0x662)
 MAC_ADDRESS(0x06e220, 0x5c4)
@@ -573,9 +548,10 @@ int combatManager::Open(int newPriority)
         gpWindowManager->FadeScreen(1, 4, true);
     }
 
-    SaveScreenPreGrid = new Bitmap16Bit(683, 472);
-    SaveScreenPostGrid = new Bitmap16Bit(800, 600);
-    combatMouseBackground = new Bitmap16Bit(855, 52);
+    SaveScreenPreGrid = new Bitmap16Bit(COMBAT_GRID_VISIBLE_WIDTH, COMBAT_GRID_HEIGHT);
+    SaveScreenPostGrid = new Bitmap16Bit(SCREEN_WIDTH, SCREEN_HEIGHT);
+    combatMouseBackground = new Bitmap16Bit(
+        COMBAT_MOUSE_HEX_COUNT * (COMBAT_HEX_WIDTH + 1), COMBAT_HEX_HEIGHT);
 
     LoadIcons();
     InitializeArchers();
@@ -588,14 +564,13 @@ int combatManager::Open(int newPriority)
     bBackgroundDrawn = 0;
     giCycleType = iCombatCycleType;
     gCurLoadedSpellIcon = NULL;
-    gCurLoadedSpellEffect = -1;
+    gCurLoadedSpellEffect = eSpellEffectNone;
 
-    // SoD 3.1 /Od 0x4b282c and 0x4b2863 read the skill byte itself;
-    // neither Dreamcast nor Mac calls get_secondary_skill here.
+    // Evidence: SoD 3.1 /Od 0x4b282c and 0x4b2863 read SSLevel directly.
     int leftTactics = Heroes[0]
-        ? Heroes[0]->SSLevel[eSecSkillBattleTactics] : 0;
+        ? Heroes[0]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     int rightTactics = Heroes[1]
-        ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : 0;
+        ? Heroes[1]->SSLevel[eSecSkillBattleTactics] : eMasteryNone;
     int tacticsSide = rightTactics > leftTactics;
     BattleTacticsAdvantage = leftTactics - rightTactics;
     InPlacementPhase = BattleTacticsAdvantage != 0 && !IsSurrounded;
@@ -662,7 +637,7 @@ int combatManager::Open(int newPriority)
     gpInputManager->Flush();
     ResetMouse();
 
-    combatCommand = 0;
+    combatCommand = SELECT_NULL;
     id = 0x200;
     priority = newPriority;
     status = STATUS_ACTIVE;
@@ -728,13 +703,13 @@ void combatManager::LoadIcons()
     NumberWindow = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x0066ff10, numberWindowName, "CmNumWin.pcx"));
 
-    if (fortificationLevel > 0) {
+    if (fortificationLevel > eFortificationNone) {
         TWallTraits* traits = akWallTraits[combatTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < MAX_WALL_LEVELS; icon++) {
-                if ((gpGame->iGameType >= 2
+                if ((gpGame->iGameType >= GAME_TYPE_SOD
                         || combatTown->townType != eTownStronghold
-                        || wall != WALL_TRAITS_ROW_MOAT)
+                        || wall != eWallSectionMoat)
                         && traits[wall].filenames[icon] != NULL)
                     wallImages[wall][icon] = ResourceManager::GetBitmap816(
                         traits[wall].filenames[icon]);
@@ -794,53 +769,45 @@ void combatManager::FreeIcons()
             ResourceManager::Dispose(cmbtHeroFlag[group]);
     }
 
-    LoadSpellEffect(-1);
+    LoadSpellEffect(eSpellEffectNone);
     ResourceManager::Dispose(NumberWindow);
     ResourceManager::Dispose(CombatCellGrid);
     ResourceManager::Dispose(CombatCellShaded);
 }
 
-// E:\gamedcs\cmbtmgr.cpp:1004
-// Deployment: which side may have each war machine, and the hex it lands
-// on.
-//   * the catapult is gated on `fortification > 0 && side == 0` and goes
-//     into armies[0];
-//   * the ballista is refused to a DEFENDER of a fortified town
-//     (`!fortification || side != 1`), the siege rule;
-//   * the three artifact machines' hexes are `side ? A : B` ternaries;
-//   * the arrow towers are gated on `side == 1` and address armies[1]. A
-//     Citadel installs the keep alone, a Castle adds the two towers with
-//     (n+1)/2 shots each.
-
-// `group` is a local for GetNumArmies and Init's two arguments, yet the
-// loop's empty-slot test re-reads `armyGroups[side]` from the member; the
-// hex lookup is hoisted into a separate `ordinal` after the tight/loose
-// arms rejoin.
-
-// NB11 places procedure-scope `side` before the outer loop, then records
-// const unsigned-char `grouped` and const-int `layout` in the side scope;
-// the occupied-slot scope records `hex` followed by an `army& thisArmy`.
+// Only the attackers bring a catapult. A fortified town uses its own
+// defenses in place of a ballista. A Citadel adds the keep and a Castle
+// adds two towers with half as many archers each, rounded up.
 //
-// Evidence: SoD 3.1 /Od 0x4b3730 reuses one counter for the clearing and
-// the slot walks, declares thisArmy ahead of hex inside a positive slot
-// test, picks the ordinal with a conditional expression and places the
-// catapult and the arrow towers through Armies[side].
+// Evidence: SoD 3.1 /Od 0x4b3730 reuses the clearing index for deployment.
+// Dreamcast names the four local tables below.
 VA(0x00463600, 0x3D8)
 DC_ADDRESS(0x05e09c, 0x33a)
 MAC_ADDRESS(0x06ec6c, 0x420)  // anchor-callee
 DC_LOC(1004, 138)
 void combatManager::LoadArmies(bool is_surrounded)
 {
-    // Dreamcast's four local deployment tables, used as a two-stage lookup:
-    // the row tables are indexed [numArmies-1][nth stack placed] and yield a
-    // position ordinal, which indexes initial_positions [side][ordinal]; the
-    // surrounded table gives the hex directly. Which row table applies turns
-    // on each side's own hero: its formation bit, for a human side only.
-    DATA(0x0063d0a8) static const int initial_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    // A formation maps the occupied slots to starting rows.
+    // A surrounded army uses fixed hexes instead. With seven stacks,
+    // the attackers A start inside the defenders D.
+    //
+    //          row   normal      surrounded (15 visible columns)
+    //           0    A0  D0       .D.....D......D
+    //           1                ...............
+    //           2    A1  D1       ...............
+    //           3                .....A...A.....
+    //           4    A2  D2       ...............
+    //           5    A3  D3      .D..A..A..A...D
+    //           6    A4  D4       ...............
+    //           7                .....A...A.....
+    //           8    A5  D5       ...............
+    //           9                ...............
+    //          10    A6  D6       .D............D
+    DATA(0x0063d0a8) static const int initial_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 1, 35, 69, 86, 103, 137, 171 },
         { 15, 49, 83, 100, 117, 151, 185 }
     };
-    DATA(0x0063d0e0) static const int surrounded_positions[2][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
+    DATA(0x0063d0e0) static const int surrounded_positions[NUM_SIDES][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         { 57, 61, 90, 93, 96, 125, 129 },
         { 15, 185, 172, 2, 100, 87, 8 }
     };
@@ -895,14 +862,14 @@ void combatManager::LoadArmies(bool is_surrounded)
             }
         }
         if (combatHero && !is_surrounded) {
-            if (fortificationLevel > 0 && side == 0) {
+            if (fortificationLevel > eFortificationNone && side == 0) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
                 Armies[side][placed].LoadResources();
                 placed++;
             }
             if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
-                if (!fortificationLevel || side != 1) {
+                if (fortificationLevel == eFortificationNone || side != 1) {
                     Armies[side][placed].Init(eCreatureBallista, 1,
                                               combatHero, side, placed,
                                               side ? RIGHT_BALLISTA_GRIDINDEX
@@ -958,10 +925,8 @@ void combatManager::LoadArmies(bool is_surrounded)
     }
 }
 
-// DC1152 stops samples, then DC1154..1157 frees each army's raw resource
-// pointers; Complete keeps only the audio operation, since its army members
-// are reference-counted handles. DoVictory retains this call and Close expands
-// it.
+// The army's handles release their own resources. Only the sound needs
+// to be stopped here.
 VA(0x004639e0, 0x0E)
 DC_ADDRESS(0x05e3d8, 0x8c)
 MAC_ADDRESS(0x06f08c, 0x2c)
@@ -973,7 +938,7 @@ void combatManager::FreeArmies()
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4b3ec0, unconfirmed in Complete):
-// the unread per-side sideHero read.
+// The loop saves the hero of each side in sideHero and never uses it.
 VA(0x004639f0, 0x270)
 DC_ADDRESS(0x05e464, 0x22a)
 MAC_ADDRESS(0x06f0b8, 0x330)
@@ -995,7 +960,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     ArmyGroups[0] = leftArmyGroup;
     Heroes[1] = rightHero;
     ArmyGroups[1] = rightArmyGroup;
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < NUM_SIDES; i++) {
         hero* sideHero = Heroes[i];
         if (iPlayer[i] >= 0) {
             IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
@@ -1020,13 +985,13 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
             fortificationLevel = eFortificationCitadel;
             bMoatOn = rightTown->townType != eTownTower
                          && (rightTown->townType != eTownStronghold
-                             || gpGame->iGameType >= 2);
+                             || gpGame->iGameType >= GAME_TYPE_SOD);
             moatIsWide = rightTown->townType == eTownFortress;
         } else if (rightTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
             fortificationLevel = eFortificationCastle;
             bMoatOn = rightTown->townType != eTownTower
                          && (rightTown->townType != eTownStronghold
-                             || gpGame->iGameType >= 2);
+                             || gpGame->iGameType >= GAME_TYPE_SOD);
             moatIsWide = rightTown->townType == eTownFortress;
         } else {
             fortificationLevel = eFortificationNone;
@@ -1046,27 +1011,11 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     cBkgName = GetBackgroundName();
 }
 
-// E:\gamedcs\cmbtmgr.cpp:1348
-// Everything about the combat that is NOT a screen object: the two
-// heroes' cached combat statistics, the town's own siege bonuses, the
-// per-side latches, the grid, the armies.
-
-// The three-argument __cdecl call in the middle, f(&ret, *root, root), is
-// the eagle-eye sets' clear(): the hidden return slot, `_Left(_Head)` and
-// `_Head` are what VC6's `void clear() { erase(begin(), end()); }` pushes.
-// The DC roster names the member (std::set<SpellID>::clear, dc 0x63b98).
-
-// The town arm is a real six-entry JUMP TABLE on `combatTown->type`,
-// not a compare chain, and slot 2 (Necropolis) points at the default -
-// VC6 built a dense 2..7 table over five live cases.
-
-// Dreamcast names the four clamp sites as hero::GetPrimarySkill and every
-// town statistic award as hero::AdjustPrimarySkill. Their Hero.h bodies
-// retain the byte load and high-bound-first clamp / byte add that retail
-// expands; a generic int clamp instead widens too early and loses three
-// conditional branches.
-// CheckNativeTerrain advances a pointer across each side's contiguous army
-// array; the cursor form preserves that address order when it is expanded here.
+// Save the defender's original stats before applying the town bonuses.
+//
+// Evidence: Dreamcast names both Eagle Eye clear calls, GetPrimarySkill
+// and AdjustPrimarySkill. A generic int clamp widens the byte too early
+// and loses three branches in Complete.
 VA(0x00463c60, 0x43C)
 DC_ADDRESS(0x05e690, 0x2b8)
 MAC_ADDRESS(0x06f3e8, 0x484)  // anchor-callee
@@ -1139,13 +1088,12 @@ void combatManager::InitNonVisualVars()
     EagleEyeSpellLearned[0].clear();
     EagleEyeSpellLearned[1].clear();
 
-    giNextAction = 0;
+    giNextAction = COMBAT_ACTION_NONE;
     SummonedElemental[0] = eCreatureNone;
     SummonedElemental[1] = eCreatureNone;
     lastCellIndex = INVALID_HEX_INDEX;
-    // Dead in retail (redundant; SoD 3.1 /Od 0x4b473b, unconfirmed in
-    // Complete): cleared again below; Dreamcast line 1466 resets its
-    // selectorIndex here.
+    // Dead in retail (redundant; SoD 3.1 /Od 0x4b473b, unconfirmed in Complete):
+    // The selector is cleared again below.
     m_selectorArmy = NULL;
     lastCommand = -99;
     currControl = 1;
@@ -1168,8 +1116,7 @@ void combatManager::InitNonVisualVars()
     CheckNativeTerrain();
 }
 
-// Inlined in InitNonVisualVars after LoadArmies. Each side's summary flag is set
-// by the first native-terrain army in that group.
+// One native stack gives its side the terrain flag.
 DC_ADDRESS(0x05e948, 0x64)
 MAC_ADDRESS(0x06f86c, 0x6c)
 DC_LOC(1498, 14)
@@ -1186,6 +1133,14 @@ void combatManager::CheckNativeTerrain()
     }
 }
 
+// Neighbor offsets from hex H. Rows run down the screen, 17 cells
+// per row. Even rows start half a hex farther right.
+//
+//      H on an even row       H on an odd row
+//        -17    -16             -18    -17
+//     -1     H      +1       -1     H      +1
+//        +17    +18             +16    +17
+//
 // Evidence: SoD 3.1 /Od 0x4b4a50 declares the neighbour inside the
 // direction loop, picks the odd-row neighbours with if/else and refuses
 // an invalid or invisible-column neighbour in one test.
@@ -1202,9 +1157,8 @@ void combatManager::SetupAdjacencyArray()
         for (int direction = 0; direction < COMBAT_DIRECTION_COUNT;
                 direction++) {
             int adjacent;
-            // DC cmbtmgr.cpp:1541 names InInvisibleColumn here.
             if (InInvisibleColumn(hex)) {
-                gAdjacentIndex[hex].adjacent[direction] = -1;
+                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
                 if (iCol == 0) {
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
                         continue;
@@ -1216,38 +1170,38 @@ void combatManager::SetupAdjacencyArray()
             switch (direction) {
             case COMBAT_DIRECTION_NORTHEAST:
                 if (RowIsOdd(row))
-                    adjacent = hex - 17;
+                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
                 else
-                    adjacent = hex - 16;
+                    adjacent = hex - COMBAT_GRID_ROW_STRIDE + 1;
                 break;
             case COMBAT_DIRECTION_EAST:
                 adjacent = hex + 1;
                 break;
             case COMBAT_DIRECTION_SOUTHEAST:
                 if (RowIsOdd(row))
-                    adjacent = hex + 17;
+                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
                 else
-                    adjacent = hex + 18;
+                    adjacent = hex + COMBAT_GRID_ROW_STRIDE + 1;
                 break;
             case COMBAT_DIRECTION_SOUTHWEST:
                 if (RowIsOdd(row))
-                    adjacent = hex + 16;
+                    adjacent = hex + COMBAT_GRID_ROW_STRIDE - 1;
                 else
-                    adjacent = hex + 17;
+                    adjacent = hex + COMBAT_GRID_ROW_STRIDE;
                 break;
             case COMBAT_DIRECTION_WEST:
                 adjacent = hex - 1;
                 break;
             case COMBAT_DIRECTION_NORTHWEST:
                 if (RowIsOdd(row))
-                    adjacent = hex - 18;
+                    adjacent = hex - COMBAT_GRID_ROW_STRIDE - 1;
                 else
-                    adjacent = hex - 17;
+                    adjacent = hex - COMBAT_GRID_ROW_STRIDE;
                 break;
             }
 
             if (!ValidHex(adjacent) || InInvisibleColumn(adjacent))
-                gAdjacentIndex[hex].adjacent[direction] = -1;
+                gAdjacentIndex[hex].adjacent[direction] = INVALID_HEX_INDEX;
             else
                 gAdjacentIndex[hex].adjacent[direction] = adjacent;
         }
@@ -1397,19 +1351,17 @@ MAC_ADDRESS(0x06ffc8, 0x110)
 DC_LOC(1786, 96)
 const char* combatManager::GetBackgroundName()
 {
-    // Dreamcast's local statics SiegeBkgNames and CombatBkgNames; Complete
-    // adds the magic-terrain row between them (slot zero is null).
-    // Ten slots: retail's dword after the nine town rows (0x63d2c4) is zero and
-    // the magic-terrain table starts right behind it, while a pointer array
-    // sits on 4, so the zero is this table's.
+    // Siege backgrounds take precedence over magic terrain. The coast
+    // has its own beach image, so its slot in the magic table is empty.
+    //
+    // Evidence: An extra null pointer follows the nine siege names
+    // before magicTerrainBkgNames at 0x63d2c8.
     DATA(0x0063d2a0) static const char* const SiegeBkgNames[10] = { "SgCsBack.pcx", "SgRmBack.pcx", "SgTwBack.pcx", "SgInBack.pcx", "SgNcBack.pcx", "SgDnBack.pcx", "SgStBack.pcx", "SgFrBack.pcx", "SgElBack.pcx", NULL };
     DATA(0x0063d2c8) static const char* const magicTerrainBkgNames[10] = {
         NULL, "CmBkMag.pcx", "CmBkCur.pcx", "CmBkHG.pcx", "CmBkEF.pcx", "CmBkCF.pcx", "CmBkLP.pcx", "CmBkFF.pcx",
         "CmBkRK.pcx", "CmBkMC.pcx"
     };
-    // GetBackgroundName indexes the rows with the hero's terrain type, so there
-    // is one row per terrain (eTerrainDirt..eTerrainRock, ten): retail's twelve
-    // zero bytes after the water row are the rock row.
+    // Water uses separate boat and deck images. Rock has no background.
     DATA(0x0063d2f0) static const char* const CombatBkgNames[kNumTerrainTypes][3] = {
         { "CmBkDrDd.pcx", "CmBkDrMt.pcx", "CmBkDrTr.pcx" },
         { "CmBkDes.pcx", "CmBkDes.pcx", "CmBkDes.pcx" },
@@ -1423,9 +1375,10 @@ const char* combatManager::GetBackgroundName()
         { NULL, NULL, NULL }
     };
     const char* background;
-    if (fortificationLevel > 0) {
+    if (fortificationLevel > eFortificationNone) {
         background = SiegeBkgNames[combatTown->townType];
-    } else if (m_magicTerrain != -1 && m_magicTerrain != 0) {
+    } else if (m_magicTerrain != MAGIC_TERRAIN_INVALID
+               && m_magicTerrain != MAGIC_TERRAIN_COAST) {
         background = magicTerrainBkgNames[m_magicTerrain];
     } else if (Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
                && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
@@ -1434,7 +1387,7 @@ const char* combatManager::GetBackgroundName()
     } else if (OnBoats) {
         background = DATA_COMPGEN(
             0x0066ff4c, deckCombatBackground, "CmBkDeck.pcx");
-    } else if (m_magicTerrain == 0) {
+    } else if (m_magicTerrain == MAGIC_TERRAIN_COAST) {
         background = DATA_COMPGEN(
             0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
     } else {
@@ -1454,13 +1407,13 @@ DC_LOC(1891, 71)
 int combatManager::GetGridIndex(int x, int y) const
 {
     if (combatManager::LeftHeroLimits.Contains(x, y))
-        return 252;
+        return LEFT_GENERAL_GRIDINDEX;
     if (combatManager::RightHeroLimits.Contains(x, y))
-        return 253;
+        return RIGHT_GENERAL_GRIDINDEX;
     if (combatManager::MainBuildingLimits.Contains(x, y))
-        return 254;
+        return MAIN_BUILDING_GRIDINDEX;
     if (combatManager::UpperTowerLimits.Contains(x, y))
-        return 255;
+        return UPPER_TOWER_GRIDINDEX;
 
     int py = y - COMBAT_GRID_TOP;
     int px = x - (COMBAT_GRID_LEFT - COMBAT_HEX_WIDTH);
@@ -1472,6 +1425,14 @@ int combatManager::GetGridIndex(int x, int y) const
         && py >= 0 && py < COMBAT_GRID_HEIGHT) {
         int depth = py % COMBAT_HEX_ROW_STEP;
         if (depth < COMBAT_HEX_OVERLAP) {
+            // The top corners belong to the previous row.
+            // Across and depth are in pixels.
+            //
+            //      0         22        44
+            //    0 +----------+----------+
+            //      | above   / \   above |
+            //      |    /           \    |
+            //   10 +/     this hex      \+
             int across = px % COMBAT_HEX_WIDTH;
             int slope = abs(across - COMBAT_HEX_WIDTH / 2) / 2;
             if (depth < slope) {
@@ -1491,8 +1452,7 @@ int combatManager::GetGridIndex(int x, int y) const
     return INVALID_HEX_INDEX;
 }
 
-// First merge matching creature stacks, then move the remaining stacks into
-// free destination slots. No retained Complete RVA is assigned to this member.
+// First merge matching stacks, then fill open slots with the remaining troops.
 DC_ADDRESS(0x05f1d0, 0xde)
 DC_LOC(1971, 29)
 void combatManager::CombineGroups(armyGroup* src, armyGroup* dest)
@@ -1544,7 +1504,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
     if (!IsQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
-        SpellEffect(20, stack, 100, false);
+        SpellEffect(eSpellEffectMirth, stack, 100, false);
         sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
@@ -1565,6 +1525,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
     army* stack = &Armies[group][index];
     if (SRandom(1, 12) > -stack->GetMorale(true))
         return 0;
+    // Computer players escape one in four bad morale rolls.
     if (!IsHuman[group] && SRandom(1, 4) == 1)
         return 0;
     stack->sMonInfo.attributes |= creatureDone;
@@ -1575,7 +1536,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
             (*GameText)[GENERAL_TEXT_BAD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
-        SpellEffect(30, stack, 100, true);
+        SpellEffect(eSpellEffectSorrow, stack, 100, true);
         WaitEndSample(sample, -1);
     }
     return 1;
@@ -1614,13 +1575,16 @@ bool combatManager::check_fear(army* selected)
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
-        SpellEffect(15, selected, 100, true);
+        SpellEffect(eSpellEffectFear, selected, 100, true);
         WaitEndSample(sample, -1);
     }
     return true;
 }
 
-// Evidence: moves_first and its bool result fit the SoD 3.1 jump table.
+// Extra morale turns, towers and catapults have priority. Waiting
+// reverses speed order. Equal speeds alternate sides when possible.
+//
+// Evidence: moves_first with a bool result fits the SoD 3.1 jump table.
 VA(0x00464f50, 0x123)
 MAC_ADDRESS(0x0709b8, 0x1bc)
 OD_ADDRESS(0x4b61b0, 0x163)
@@ -1648,14 +1612,11 @@ bool combatManager::moves_first(
     return incumbent->index < candidate->index;
 }
 
-// DC cmbtmgr.cpp:2349 calls CheckCastleAttack after this selection loop;
-// Complete does not. The morale check and SetNextArmy take the chosen
-// army's side field directly (DC 4071 has no GetOwningSide call).
+// Choose a stack from the first phase before releasing those that waited.
+// Fear and bad morale can cost a stack its turn only in the first phase.
 //
-// Evidence: SoD 3.1 /Od 0x4b6370 declares best, stack and the two
-// counters ahead of the phase loop, reuses stack for the catapult test,
-// reuses both counters to clear the waiting flags and repeats the
-// selection while a stack was found (0x4b6654).
+// Evidence: SoD 3.1 /Od 0x4b6370 reuses both loop counters. Dreamcast's
+// CheckCastleAttack call after selection is absent on Windows.
 VA(0x00465080, 0x2A2)
 DC_ADDRESS(0x05f518, 0x41c)
 MAC_ADDRESS(0x070b74, 0x328)
@@ -1719,7 +1680,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
         if (phase == 1) {
             in_second_phase = true;
             checking_for_bad_morale = false;
-            for (group = 0; group < 2; group++) {
+            for (group = 0; group < NUM_SIDES; group++) {
                 for (i = 0; i < numArmies[group]; i++)
                     Armies[group][i].sMonInfo.attributes &= ~creatureWaiting;
             }
@@ -1728,36 +1689,11 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
     return false;
 }
 
-// E:\gamedcs\cmbtmgr.cpp:2364
-// The body is a start-of-turn hook in two halves. The first is the
-// combination-artifact auto-cast: while the acting side's m_artifactCastPending
-// latch is up and that side HAS a hero, five spells are offered, each
-// gated on the spells.obj leaf at 0x5a40d0 and cast through CastSpell
-// with a delay. Artifact 0x81 offers one spell and 0x84 offers four,
-// and the two spell SETS are what identify both artifacts and both
-// ids - Prayer alone is the Angelic Alliance, Slow/Curse/Weakness/
-// Misfortune is the Armor of the Damned. The latch is then cleared,
-// so the whole block fires once per combat and not once per turn.
-
-// The second half is a three-way compare chain on creatureType, and
-// the three ids are the creatures with a start-of-turn ability:
-// 0x3d drains two mana off the OTHER side's hero (ManaDrai.wav, the
-// wraith), 0x86 rolls the weighted random spell at army 0x447510 (the
-// faerie dragon) and 0x88 fires a mass cast gated on a three-round
-// counter (the enchanter). Every id is argued on the enumerator in
-// army.h rather than here.
-
-// The controlling side is computed twice through Dreamcast's Army.h
-// `army::get_controlling_side` boundary, once into the member and once
-// inside the wraith arm; the wraith arm's exits are `break`s landing on the
-// shared two-statement tail.
-
-// Raw NB11 records `result` as the sole local inside the mana-drain sample
-// scope; its xrefs prove two Army.h get_controlling_side calls, two Army.h
-// GetName calls and the named GetControl tail.
-
-// DC lines 2399 and 2403 each put format_string, basic_string::operator=
-// and the returned temporary's destructor on one statement row.
+// Combination artifacts cast once per side, after placement.
+// Creature abilities use the active stack and its controlling hero.
+//
+// Evidence: Dreamcast records both get_controlling_side calls, the
+// string result in the drain block and the GetControl tail.
 VA(0x00465330, 0x4F6)
 DC_ADDRESS(0x05f934, 0x1de)
 MAC_ADDRESS(0x070e9c, 0x508)  // anchor-global
@@ -1819,7 +1755,7 @@ void combatManager::SetNextArmy(int group, int index)
                         if (mainWindow)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
-                        SpellEffect(77, stack, 100, false);
+                        SpellEffect(eSpellEffectMagicDrain, stack, 100, false);
                         WaitEndSample(sample, -1);
                     }
                 }
@@ -1936,20 +1872,20 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
             iDoorStatus = DOOR_BROKEN;
             break;
         case eTargetUpperTower:
-            wallLevel[17] = 0;
-            wall_frame[17] = 0;
+            wallLevel[eWallSectionUpperTowerCover] = 0;
+            wall_frame[eWallSectionUpperTowerCover] = 0;
             Armies[1][Archers[eArcherUpperTower].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
         case eTargetLowerTower:
-            wallLevel[16] = 0;
-            wall_frame[16] = 0;
+            wallLevel[eWallSectionLowerTowerCover] = 0;
+            wall_frame[eWallSectionLowerTowerCover] = 0;
             Armies[1][Archers[eArcherLowerTower].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
         case eTargetMainBuilding:
-            wallLevel[15] = 0;
-            wall_frame[15] = 0;
+            wallLevel[eWallSectionMainBuildingCover] = 0;
+            wall_frame[eWallSectionMainBuildingCover] = 0;
             Armies[1][Archers[eArcherMainBuilding].m_armySlot]
                 .sMonInfo.attributes |= creatureDead;
             break;
@@ -1964,28 +1900,12 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         wall_frame[wallId] = 1;
 }
 
-// E:\gamedcs\cmbtmgr.cpp:2603
-// One arrow-tower shot.
-
-// The parameter is NOT combatManager::TArcherID. It is scaled by 169 and
-// added to +0x54cc, i.e. `&armies[0][0] + p * sizeof(army)`, with no
-// side term at all - retail hardcodes group 0 because an arrow tower is
-// always the defender and only ever shoots side 0. The single caller
-// (army::range_attack, 0x4401c3) pushes `this->slot`, so the domain is
-// 0..20 and the value names the VICTIM, not the tower. The acting tower
-// is read separately, from the (actingSide, actingSlot) pair.
-
-// The three-way gridIndex switch has NO default arm - retail leaves the
-// archer index uninitialised for any other hex - and its 0xfe -> 0 /
-// 0xfb -> 1 / 0xff -> 2 mapping is what proves Archers is an array.
-
-// DC records const numFrames. SoD 3.1 /Od 0x4b73e0 sets the archer's
-// facing from the comparison, keeps the missile start inside the drawing
-// block and counts the shots up to a copy of numTroops (Complete's /O2
-// turns that into its down-counted loop).
-
-// Platform difference: Mac divides tower damage by the reduction, Windows
-// multiplies (Complete only; see below).
+// iTowerPos is the target's slot in the attacker's army. The firing
+// tower is the active stack. Its grid index selects the archer sprite.
+//
+// Evidence: army::range_attack passes the target index at 0x4401c3.
+// SoD 3.1 /Od 0x4b73e0 uses a copy of numTroops for the shot count.
+// Dreamcast names the parameter but uses the earlier TArcherID type.
 VA(0x00465ad0, 0x443)
 DC_ADDRESS(0x05feac, 0x370)
 MAC_ADDRESS(0x071988, 0x408)  // anchor-callee
@@ -2050,20 +1970,19 @@ void combatManager::KeepAttack(int iTowerPos)
     }
 
     int damage = 0;
-    // Dead in retail (never read; SoD 3.1 /Od 0x4b762e, unconfirmed in
-    // Complete): the tower's attack skill no longer feeds the damage.
+    // Dead in retail (never read; SoD 3.1 /Od 0x4b762e, unconfirmed in Complete):
+    // The tower's attack skill no longer affects damage.
     int iSkill;
     int iNumArchers = tower->numTroops;
     iSkill = tower->sMonInfo.attackSkill;
     for (int shot = 0; shot < iNumArchers; shot++)
         damage += SRandom(2, 4);
-    // SoD 3.1 (replaced in Complete): every SoD build divides the summed
-    // damage by the target's reduction factor, so a shield or Stone raised
-    // the tower's damage; Complete multiplies.
-    // Complete names the converted damage, so it is loaded ahead of the
-    // reduction call as SoD's left operand was; without the local this
-    // compile calls first (98.28%). Platform difference in this caller:
-    // Mac divides by that multiplier, Windows multiplies it.
+    // SoD 3.1 (replaced in Complete): SoD and Mac divide by the defense
+    // multiplier. Air Shield and Stone Gaze therefore increase the damage
+    // from a tower. Complete multiplies and the protection works normally.
+    //
+    // Evidence: SoD 3.1 /Od 0x4b767a divides. Complete 0x465d63 multiplies
+    // after converting the damage before the reduction call.
     damage = static_cast<int>(damage
         / target->ComputeDefenderDamageReduction(true));
     if (damage <= 0)
@@ -2113,8 +2032,8 @@ void combatManager::chooseArrowTowerAction()
     }
 }
 
-// Dreamcast cmbtmgr.cpp:2738..2752; inlined into CalculateGainedExperience.
-// army::Is calls (line 2745), and the defeated-hero bonus (2749/2750).
+// Count hit points lost by the defeated army. Defeating a hero earns
+// another 500 experience points.
 DC_ADDRESS(0x060220, 0xf8)
 MAC_ADDRESS(0x071e50, 0xd8)
 DC_LOC(2738, 15)
@@ -2146,7 +2065,6 @@ void combatManager::ResetHitByCreature()
     }
 }
 
-// DC cmbtmgr.cpp:2797 records two GridX calls on the combined rejection row.
 VA(0x00466010, 0x243)
 DC_ADDRESS(0x060354, 0x1e2)
 MAC_ADDRESS(0x071fb0, 0x294)
@@ -2181,7 +2099,7 @@ bool combatManager::place_obstacle(int obstacle_id)
         if (bOverlap)
             continue;
 
-        if (gpGame->iGameType < 2
+        if (gpGame->iGameType < GAME_TYPE_SOD
                 && fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownStronghold) {
             int wallColumn = wallCell[GridY(hex)];
@@ -2209,29 +2127,17 @@ bool combatManager::place_obstacle(int obstacle_id)
 
 VA_COMPGEN(0x00466260, 0x26, IMPLICIT_DTOR, TPickANumber)  // dc 0x63a18
 
-// E:\gamedcs\cmbtmgr.cpp:2859
-// Everything the battlefield carries before the armies land: the wall
-// hitpoint tables, the castle wall's blocked column, a Tower's mined
-// moat, the two-boat naval blockade, and the random scatter of ordinary
-// obstacles. Called only from Open.
-
-// The naval branch has its own `return`; both obstacle-budget arms assign a
-// single local that feeds one Random call; the landmine placement passes
-// size()-1 directly (Dreamcast records no slot local); the large-obstacle
-// guard is the De Morgan form
-// `(fort < 2 || type != STRONGHOLD) && Random(1, 100) <= 40`; the placement
-// loop is `while (placed < budget)` with `placed` pre-set to 0.
-// SoD 3.1 /Od 0x4b7eb0 shares one counter among the three wall loops, names
-// the land mine shape and the large obstacle's blocked count, and leaves the
-// fortified branch through one combined test.
+// A surrounded army gets no obstacles. In sieges before Shadow of Death,
+// a Stronghold with at least a Citadel also gets random obstacles.
+//
+// Evidence: SoD 3.1 /Od 0x4b7eb0 shares one index across the wall loops
+// and leaves the siege setup through the combined condition.
 VA(0x00466290, 0x607)
 DC_ADDRESS(0x060538, 0x3e2)
 MAC_ADDRESS(0x0722b8, 0x818)  // anchor-callee
 DC_LOC(2859, 196)
 void combatManager::SetupAndLoadObstacles()
 {
-    // Dreamcast's local static, walked as a pointer to its end (0x63d3e8);
-    // SoD 3.1 /Od 0x4b8295 indexes it against its element count (unsigned).
     DATA(0x0063d368) static const int blocked_hexes[32] = { 6, 7, 8, 9, 24, 25, 26, 58, 59, 60, 75, 76, 77, 92, 93, 94, 109, 110, 111, 126, 127, 128, 159, 160, 161, 162, 163, 176, 177, 178, 179, 180 };
     ObstacleAnimationFrame = 0;
     iElevationOverlay = -1;
@@ -2242,25 +2148,24 @@ void combatManager::SetupAndLoadObstacles()
         int i;
         for (i = 0; i < kNumWallSections; i++)
             wallLevel[i] = akWallTraits[combatTown->townType][i].hitpoints;
-        wallLevel[17] = 1;
-        wallLevel[16] = 1;
-        wallLevel[15] = 1;
+        wallLevel[eWallSectionUpperTowerCover] = 1;
+        wallLevel[eWallSectionLowerTowerCover] = 1;
+        wallLevel[eWallSectionMainBuildingCover] = 1;
         MEMCPY(wall_frame, wallLevel, sizeof(wall_frame), i);
 
         if (fortificationLevel == eFortificationCastle) {
-            wallLevel[6]++;
-            wallLevel[8]++;
-            wallLevel[10]++;
-            wallLevel[12]++;
+            wallLevel[eWallSectionUpperWall]++;
+            wallLevel[eWallSectionMidUpperWall]++;
+            wallLevel[eWallSectionMidLowerWall]++;
+            wallLevel[eWallSectionLowerWall]++;
         }
 
         for (i = 0; i < COMBAT_GRID_ROW_COUNT; i++)
             cell[wallCell[i]].attributes |= hexcell::IS_BLOCKED;
 
-        // A Tower's moat is a minefield. Row 5 is the gate hex and is
-        // skipped; every other row gets one obstacle whose damage is the
-        // greater of the town's own moat figure and what the defending
-        // hero's Land Mine would do.
+        // Tower uses land mines instead of a moat. Leave the gate clear.
+        // Shadow of Death sets a minimum damage even when there is no
+        // defending hero. Earlier rules use spell power three in that case.
         if (fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == eTownTower) {
             for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
@@ -2269,7 +2174,7 @@ void combatManager::SetupAndLoadObstacles()
                 int hex = moatCell[row];
 
                 long damage;
-                if (gpGame->iGameType >= 2) {
+                if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     damage = g_moatDamage[eTownTower];
                     if (Heroes[1]) {
                         long cast = ComputeSpellDamage(
@@ -2287,7 +2192,7 @@ void combatManager::SetupAndLoadObstacles()
                                                    m_magicTerrain),
                         NULL, NULL, NULL, false);
                 } else {
-                    damage = ComputeSpellDamage(eSpellLandMine, 3, 0,
+                    damage = ComputeSpellDamage(eSpellLandMine, 3, eMasteryNone,
                                                 NULL, NULL, NULL, false);
                 }
 
@@ -2308,14 +2213,26 @@ void combatManager::SetupAndLoadObstacles()
             }
         }
 
-        if (gpGame->iGameType >= 2
+        if (gpGame->iGameType >= GAME_TYPE_SOD
                 || combatTown->townType != eTownStronghold
                 || fortificationLevel < eFortificationCitadel)
             return;
     }
 
-    // Two boats meeting at sea: the hulls block thirty-two hexes and
-    // nothing else is placed at all.
+    // Two ships leave only two crossings between the hulls.
+    // The 15 playable columns run left to right. # blocks movement.
+    //
+    //    0    .....####......
+    //    1   ......###......
+    //    2    ...............
+    //    3   ......###......
+    //    4    ......###......
+    //    5   ......###......
+    //    6    ......###......
+    //    7   ......###......
+    //    8    ...............
+    //    9   .....#####.....
+    //   10    .....#####.....
     if (combatTerrain == eTerrainWater
             && Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
             && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
@@ -2402,6 +2319,14 @@ MAC_ADDRESS(0x072ca0, 0xb8)
 DC_LOC(3105, 29)
 void combatManager::PlaceObstacle(const combatManager::TObstacle& obstacle, int id, int hex, unsigned attributes)
 {
+    // Offsets assume an even anchor row. An odd anchor shifts each
+    // covered hex on an even row one column left.
+    //
+    //                      even anchor     odd anchor
+    //    row above            -16              -17
+    //    anchor row         [0]  +1          [0]  +1
+    //
+    // Each number is added to the anchor's grid index.
     const TObstacleInfo* const info = obstacle.info;
     bool oddRow = RowIsOdd(GridY(hex));
     for (int i = 0; i < info->numSquares; i++) {
@@ -2522,19 +2447,11 @@ void combatManager::InitializeArchers()
     }
 }
 
-// E:\gamedcs\cmbtmgr.cpp:3299
-// Two walks over the same +0x13438 latch: the first raises each marked stack's
-// drawing-effect byte (or, for an arrow
-// tower, the one of three keep/tower latches its grid index selects),
-// the second clears the stack's hexcell occupancy. Only the drawing half
-// is quick-combat gated - the occupancy clear runs either way.
-
-// Dreamcast explicitly calls MarkCreatureEffect at cmbtmgr.cpp:3312;
-// Complete's inline helper adds the arrow-tower switch.
-
-// The 20-per-side byte arrays against armies[2][21] are retail's own
-// asymmetry, not a mis-slice: one loop steps the byte arrays by 20 and
-// the army index by 21, and ResetLimitCreature memsets exactly 2x20.
+// Quick combat skips the animation but still vacates the hexes.
+//
+// Evidence: The effect flags have 20 entries per side, the armies 21.
+// ResetLimitCreature clears 40 bytes. MarkCreatureEffect also handles
+// the three tower sprites in Complete.
 VA(0x00466e00, 0x323)
 DC_ADDRESS(0x060ce0, 0x1fe)
 MAC_ADDRESS(0x0730bc, 0x26c)  // anchor-global
@@ -2630,8 +2547,6 @@ void combatManager::LowerDoor()
     WaitEndSample(sample, -1);
 }
 
-// The drawbridge animation alone,
-// as in Dreamcast and Mac; inlined into its sole caller below.
 DC_ADDRESS(0x061034, 0xac)
 MAC_ADDRESS(0x0734ac, 0xd0)
 DC_LOC(3400, 18)
@@ -2651,8 +2566,8 @@ void combatManager::RaiseDoor()
     WaitEndSample(sample, -1);
 }
 
-// The occupancy guards, then the animation;
-// WalkTo, FlyTo, TeleportTo and ProcessNextAction all call it.
+// Living stacks and bodies both hold the bridge down. A Fortress
+// also needs the outer moat hex clear.
 VA(0x004672e0, 0x177)
 DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)
@@ -2675,7 +2590,6 @@ void combatManager::TestRaiseDoor()
     RaiseDoor();
 }
 
-// SoD 3.1 /Od 0x4b94e0 form: the row local.
 VA(0x00467460, 0x22)
 DC_ADDRESS(0x061160, 0x20)
 MAC_ADDRESS(0x073610, 0x34)
@@ -2687,7 +2601,6 @@ bool combatManager::InCastle(int index)
     return index >= wallCell[row];
 }
 
-// SoD 3.1 /Od 0x4b9520 form: the row local.
 VA(0x00467490, 0x22)
 DC_ADDRESS(0x061180, 0x20)
 MAC_ADDRESS(0x073644, 0x38)
@@ -2714,7 +2627,7 @@ bool combatManager::is_adjacent(int first, int second) const
     return false;
 }
 
-// Complete clears AL at 0x004675f3; callers 0x0043bac3 and 0x00443c79 test AL.
+// Evidence: The two Windows callers at 0x43bac3 and 0x443c79 test AL.
 // The older Dreamcast interface returns int.
 VA(0x00467510, 0xEA)
 DC_ADDRESS(0x061224, 0x5e)
@@ -2740,8 +2653,11 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
     return InLineOfSight(sourceIndex, destIndex) == 0;
 }
 
+// A double-wide target is in range if either hex is close enough.
+// A double-wide shooter measures from its second hex.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x4b9730, unconfirmed in Complete):
-// the maxShotRange constant's own storage; its uses fold.
+// The range checks use the ten-hex limit directly.
 VA(0x00467600, 0x23A)
 DC_ADDRESS(0x061284, 0x92)
 MAC_ADDRESS(0x07388c, 0x134)
@@ -2778,7 +2694,7 @@ MAC_ADDRESS(0x0739c0, 0x284)
 DC_LOC(3566, 65)
 bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
 {
-    if (!fortificationLevel)
+    if (fortificationLevel == eFortificationNone)
         return true;
 
     int sourceX = GridX(sourceIndex);
@@ -2826,40 +2742,12 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
     return true;
 }
 
-// THE THREE MISSILE ANIMATORS. All three retain the shared bitmap, sprite
-// and rectangle helpers; their dirty extents start from
-// heroWindowManager::NullLimits and are clipped to
-// combatManager::CombatAreaLimits before the window manager presents them.
-// The ballistic path computes a parabola, restores its saved bitmap inside
-// the loop, and uses a 100ms speed factor; the other two use 33ms, and only
-// the animated variant owns its sprite and cycles its frames. Each names
-// the pixels a frame covers (ARROW_TRAVEL_DIST: 20, 31 and 40). DC 0x61926,
-// 0x61d5c and 0x6223a also scroll to the missile, passing inclusive
-// right/bottom endpoints to ScrollTo's width/height parameters; the SoD 3.1
-// debug bodies (0x4b9b70, 0x4b9fb0, 0x4ba5a0) have no scroll.
-
-// E:\gamedcs\cmbtmgr.cpp:3640
-// The parabolic member of the trio. DC local names again (ARROW_TRAVEL_DIST,
-// MISSILE_PERIOD, nframes, flatness,
-// saved, deltaX, deltaY, next_frame_time, update_area). DC has NO
-// `flipped` row for this one and retail pushes a literal 0 for hflip,
-// which agrees: a ballistic missile is never mirrored, and it needs no
-// angle search or DrawFrame at all - the trajectory is arithmetic.
-
-// DC records ARROW_TRAVEL_DIST, the 20 pixels a frame covers, first and
-// shares its slot with nframes.
-
-// DC 3697 multiplies deltaX by step; 3698 computes nframes - step.
-
-// DC cmbtmgr.cpp:3717/3721 scrolls to the missile and presents through
-// UpdateCombatArea(SLimitData); the game calls the window manager directly.
-// DC 3703/3707/3725 name the bitmap Grab/Draw and const sprite Draw
-// forwarding overloads.
+// The ballistic shot follows a parabola. Each update covers both the
+// last position and the new one. Restore the background between frames.
 //
-// Evidence: SoD 3.1 /Od 0x4b9b70 stores the 20-pixel step first (EBP -
-// 0x14), keeps the straight-line distance in its own local, divides the
-// arc by the integer frame count (`fidiv`), copies NullLimits into the
-// extent and calls heroWindowManager::UpdateScreen (0x4b9e41).
+// Evidence: SoD 3.1 /Od 0x4b9b70 uses a local distance, an integer frame
+// count and UpdateScreen. All three Windows missile routines omit the
+// Dreamcast scroll step.
 VA(0x00467a00, 0x3AF)
 DC_ADDRESS(0x0614f0, 0x4b8)
 MAC_ADDRESS(0x073c44, 0x488)  // anchor-global
@@ -2876,9 +2764,8 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
     const int distance = static_cast<int>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
     const int nframes = (distance + ARROW_TRAVEL_DIST / 2) / ARROW_TRAVEL_DIST;
-    // The arc: half the horizontal span, spread over the flight. The
-    // trajectory below subtracts flatness*(nframes - step) from deltaY,
-    // so the peak deviation is nframes/4 * flatness = abs(deltaX)/2.
+    // At halfway the sprite is half the horizontal span above the
+    // straight line from the launch point to the target.
     const double flatness = 2.0 * abs(deltaX) / nframes;
 
     int width = missile->GetWidth();
@@ -2919,14 +2806,10 @@ void combatManager::ShootBallisticMissile(int startX, int startY, int destX,
     }
 }
 
-// DC cmbtmgr.cpp:3846 adds the current x/y to width/height and subtracts one
-// before constructing the old bounds. DC 3794/3796 separate the count guard
-// from the inner angle break; unordered angles continue that loop.
+// Select one sprite by angle and cycle its frames during the flight.
 //
-// Evidence: SoD 3.1 /Od 0x4b9fb0 stores the 31-pixel step after the
-// distance, selects the vertical sprite and the angle with conditional
-// expressions over a float multiplier local and presents through
-// heroWindowManager::UpdateScreen (0x4ba3b5).
+// Evidence: SoD 3.1 /Od 0x4b9fb0 uses a 31-pixel step and a float angle
+// multiplier. The previous frame's rectangle includes its last pixel.
 VA(0x00467db0, 0x46A)
 DC_ADDRESS(0x0619a8, 0x4b8)
 MAC_ADDRESS(0x0740cc, 0x588)  // MAC_ABSTRACTION_FROM(tokens1:4dc9747a4bbe,49.0113): Windows recovery of the SLimitData/CombatAreaLimits identities and the DC sprite-angle loop; CW reallocates the body (masked 160 -> 109 of 354).
@@ -2941,7 +2824,6 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
 
     const int deltaX = destX - startX;
     int deltaY = destY - startY;
-    // DC records flipped as a lowered byte; it is CSprite's bool parameter.
     bool flipped = deltaX < 0;
     const int distance = static_cast<int>(sqrt(static_cast<double>(
         deltaX * deltaX + deltaY * deltaY)));
@@ -3019,26 +2901,10 @@ void combatManager::ShootAnimatedMissile(int startX, int startY, int destX,
     ResourceManager::Dispose(missile);
 }
 
-// E:\gamedcs\cmbtmgr.cpp:3902
-// Local names are DC's own (NB11 local records): deltaX/deltaY, addX/addY,
-// nframes, flipped, saved, frame, next_frame_time, ARROW_DELAY, and
-// update_area for the four running limits, one four-int aggregate.
-
-// The multiplier is a float constant (0x63b8f0), the FLOAT rounding of
-// 180/PI (57.2957763671875), not the 57.29577951308232
-// GetMissileStartingPosition multiplies by further down this TU.
-
-// DC cmbtmgr.cpp:3990/4004/4008/4030 retains the bitmap Draw/Grab and const
-// CSprite bitmap Draw overloads. DC 3953/3957 separates the frame-count loop
-// from the inner angle break (exit when the average angle is below angle,
-// including unordered input). ARROW_DELAY follows DrawFrame (DC
-// 3974/3978/3980). DC 4016 scrolls to the missile and 4022/4033 present
-// through UpdateCombatArea; the game calls the window manager directly.
+// The angle selects a single frame of this sprite for the whole flight.
 //
-// Evidence: SoD 3.1 /Od 0x4ba5a0 stores the 40-pixel step and the float
-// multiplier in locals, selects the angle and the vertical frame with
-// conditional expressions and calls heroWindowManager::UpdateScreen
-// (0x47c450, 0x4ba9fa) with no scroll.
+// Evidence: SoD 3.1 /Od 0x4ba5a0 uses a 40-pixel step and a float
+// multiplier. GetMissileStartingPosition uses a different double constant.
 VA(0x00468220, 0x48F)
 DC_ADDRESS(0x061e60, 0x45c)
 MAC_ADDRESS(0x074654, 0x5c4)  // anchor-global; MAC_ABSTRACTION_FROM(tokens1:b764eb463ab5,65.8784): Windows recovery of the SLimitData/CombatAreaLimits identities and DC 4016's scrollTo extent; CW reallocates the body (masked 214 -> 149 of 369).
@@ -3051,7 +2917,6 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
 
     const int deltaX = destX - startX;
     int deltaY = destY - startY;
-    // DC records flipped as a lowered byte; it is CSprite's bool parameter.
     bool flipped = deltaX < 0;
     int distance = static_cast<int>(sqrt(static_cast<double>(
                        deltaX * deltaX + deltaY * deltaY)));
@@ -3108,7 +2973,6 @@ void combatManager::ShootMissile(int startX, int startY, int destX, int destY,
             y += addY;
         }
         saved.Grab(gpWindowManager->screenBitmap, x, y);
-        // DC cmbtmgr.cpp:4008 calls the const bitmap-forwarding overload.
         missile->Draw(0, frame, 0, 0, width, height,
                       gpWindowManager->screenBitmap, x, y, flipped, true);
         update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
@@ -3154,7 +3018,6 @@ void combatManager::RemoveArmyFromGrid(const army& a)
     }
 }
 
-// DC 4071 reads the side field without a GetOwningSide call.
 VA(0x004687c0, 0x99)
 DC_ADDRESS(0x0623cc, 0xac)
 MAC_ADDRESS(0x074d10, 0xbc)
@@ -3173,12 +3036,11 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
     }
 }
 
-// DC's older tail draws and updates the combat area after DoModal; Complete
-// instead tests the dialog result, casts the Faerie Dragon spell and adjusts
-// nextAction.
-// Dead in retail (never read; SoD 3.1 /Od 0x4bae00, unconfirmed in Complete):
-// the unread window width and height. The early return, separate clamps and
-// guarded delete are /Od's form.
+// The combat popup still uses a height of 281 pixels for positioning.
+// Its 311-pixel window can cover the top 30 pixels of the controls.
+//
+// Evidence: SoD 3.1 /Od 0x4bae2c initializes both dimensions. VC6 folds
+// their halves and the limits of 502 and 275 even without optimization.
 VA(0x00468860, 0x124)
 DC_ADDRESS(0x062478, 0xe8)
 MAC_ADDRESS(0x074dcc, 0x120)
@@ -3188,23 +3050,23 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
 {
     if (!thisArmy)
         return;
-    int width = 298;
-    int height = 281;
+    const int width = 298;
+    const int height = 281;
     int x = cell[thisArmy->gridIndex].refX;
     int y = cell[thisArmy->gridIndex].refY;
-    x -= 149;
-    y -= 140;
+    x -= width / 2;
+    y -= height / 2;
     if (x < 0)
         x = 0;
-    if (x > 502)
-        x = 502;
+    if (x > SCREEN_WIDTH - width)
+        x = SCREEN_WIDTH - width;
     if (y < 0)
         y = 0;
-    if (y > 275)
-        y = 275;
+    if (y > COMBAT_AREA_HEIGHT - height)
+        y = COMBAT_AREA_HEIGHT - height;
 
     TViewArmyWindow* view = new TViewArmyWindow(
-        thisArmy, x, y, static_cast<unsigned char>(!isQuickView));
+        thisArmy, x, y, !isQuickView);
     if (isQuickView) {
         view->QuickView();
     } else {
@@ -3219,23 +3081,11 @@ void combatManager::ViewArmy(army* thisArmy, int isQuickView)
         delete view;
 }
 
-// TSpellEffectID is a source-proven enum;
-// the walks select, advance and finish animations for armies[2][21].
-// DC4234/4236 put the nested effect-loading guard after effect selection;
-// DC4277 keeps the first two max calls together; DC4292/4293 retain the
-// marking condition and MarkCreatureEffect helper (Complete adds the
-// arrow-tower case inside it); DC4321/4337 enclose advancement in the
-// positive next-frame/readiness guards; DC4389 presents through
-// UpdateCombatArea, where the game calls the window manager directly;
-// DC4410/4411 finish with a while loop whose progress flag is set in each
-// advancing branch (DC4425/4433).
+// Plan the attack and reaction frames together. Quick combat still
+// resolves queued spells, deaths and disappearing stacks.
 //
-// Evidence: SoD 0x4bb01c stores one after the slot, side and stack locals
-// and before the quick-combat test. Dreamcast names the function-scope
-// const int wince_start_offset. The duration and the start of the wince
-// both subtract one (DC 0x62846 and 0x629ae, Mac 0x752f0 and 0x753e4).
-// VC6 folds both uses even at /Od. The first and marking walks keep their
-// own stack, and the effect search has its own side counter.
+// Evidence: Dreamcast names wince_start_offset. SoD 3.1 /Od 0x4bb01c
+// initializes it before testing quick combat. Both uses fold even at /Od.
 VA(0x00468990, 0xA08)
 DC_ADDRESS(0x062560, 0x856)
 MAC_ADDRESS(0x074eec, 0xb30)  // anchor-global
@@ -3245,7 +3095,6 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
     int slot;
     int side;
     army* stack;
-    // The defender starts to wince on the final attack frame.
     const int wince_start_offset = 1;
 
     if (!IsQuickCombat()) {
@@ -3516,6 +3365,8 @@ void combatManager::checkRebirth()
             stack->numTroops = 0;
             stack->residualDamage = 0;
             rolls = stack->origNumTroops;
+            // One certain rebirth per five original phoenixes. Each
+            // leftover phoenix gets an independent one-in-five chance.
             resurrected = rolls / 5;
             rolls %= 5;
             while (rolls--) {
@@ -3563,10 +3414,16 @@ long combatManager::get_distance(long start, long stop)
     int sy = GridY(start);
     int tx = GridX(stop);
     int ty = GridY(stop);
+    // The staggered rows become two diagonal axes. An east or west
+    // step changes both coordinates at once. Each pair is a step.
+    //
+    //            ( 0,-1)   (+1, 0)
+    //        (-1,-1)   (0,0)   (+1,+1)
+    //            (-1, 0)   ( 0,+1)
     long a = (tx - (ty + 1) / 2) - (sx - (sy + 1) / 2);
     long b = (tx + ty / 2) - (sx + sy / 2);
     if ((a < 0) == (b < 0))
-        return max(abs(a), abs(b));  // DC 0x62ed8: includes.h wrapper.
+        return max(abs(a), abs(b));
     return abs(a) + abs(b);
 }
 
@@ -3592,10 +3449,11 @@ void combatManager::UpdateArmyLuckAndMorale()
     }
 }
 
-// DC cmbtmgr.cpp:4584 names const SMonFrameInfo& sMonFrameInfo.
-// SoD 3.1 /Od 0x4bc490 form: the degrees factor in a double local (retail
-// folds it back to the .rdata constant) and the frame search as a for loop
-// with a break, its two angles summed in SoD's order.
+// Aim from the horizontal launch point, then adjust the origin for the
+// selected firing animation.
+//
+// Evidence: SoD 3.1 /Od 0x4bc490 keeps the degrees factor as a double.
+// Dreamcast names the sMonFrameInfo reference.
 VA(0x00469880, 0x190)
 DC_ADDRESS(0x062fe4, 0x282)
 MAC_ADDRESS(0x075f18, 0x214)
@@ -3614,13 +3472,24 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         *start_x = x + sMonFrameInfo.iMissileOffset[1][0];
     *start_y = y + sMonFrameInfo.iMissileOffset[1][1];
 
+    // The angle selects a launch offset. Screen y increases downward.
+    // Facing left mirrors the x coordinates.
+    //
+    //                         /  up       angle > 25
+    //            origin  o---+   level    -25 < angle <= 25
+    //                         \  down     angle <= -25
     int deltaX = dest_x - *start_x;
     int deltaY = dest_y - *start_y;
     float angle;
-    // Retail's double is 180/3.1415926535, not 180/PI.
+    // Evidence: The factor at 0x63d408 equals 180 / 3.1415926535.
     double radiansToDegrees =
         DATA_COMPGEN(0x0063d408, radiansToDegrees, 57.29577951471995);
     if (!deltaX) {
+        // Retail bug: For a vertical shot, a target below the shooter
+        // selects the upward animation and a target above selects downward.
+        //
+        // Evidence: Complete 0x4698ef and SoD 3.1 /Od 0x4bc51c use +90
+        // for increasing screen y. The angled path negates deltaY.
         angle = deltaY > 0 ? 90.0 : -90.0;
     } else {
         angle = atan(-static_cast<double>(deltaY) / fabs(deltaX))
@@ -3659,8 +3528,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
     *start_y = y + sMonFrameInfo.iMissileOffset[offset][1];
 }
 
-// DC's const-this record and lines 4675/4680/4686 prove the side check and
-// both canonical HasArmy calls; inlined in HexIsBlocked.
+// Only the defender can lower the bridge. Both moat hexes must be clear.
 DC_ADDRESS(0x063268, 0x5a)
 MAC_ADDRESS(0x07612c, 0x60)
 DC_LOC(4669, 20)
@@ -3684,7 +3552,7 @@ OD_ADDRESS(0x4bc780, 0x6d)
 DC_LOC(4701, 22)
 bool combatManager::HexIsBlocked(int index) const
 {
-    if (fortificationLevel > 0
+    if (fortificationLevel > eFortificationNone
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
         if (iDoorStatus == DOOR_UP && !DoorCanBeLowered())
             return true;
@@ -3771,14 +3639,13 @@ bool combatManager::IsInMoat(int hex, int* index)
     return false;
 }
 
-// Evidence: check_moat_damage, private with a long hex, fits the SoD 3.1 jump
-// table.
+// Evidence: SoD 3.1 supports a private check_moat_damage with a long hex.
 VA(0x00469e50, 0xC1)
 MAC_ADDRESS(0x076598, 0x144)
 bool combatManager::check_moat_damage(
     long hex, army* stack, bool isWalking)
 {
-    if (gpGame->iGameType < 2)
+    if (gpGame->iGameType < GAME_TYPE_SOD)
         return false;
     if (!stack->numTroops || !IsInMoat(hex, NULL))
         return false;
@@ -3798,8 +3665,11 @@ bool combatManager::check_moat_damage(
     return true;
 }
 
-// Evidence: Dreamcast spells it RaiseSkeletons; RaiseUndead fits the SoD 3.1
-// jump table.
+// If the original type will not fit, try its upgrade at two thirds of
+// the number, rounded up.
+//
+// Evidence: Dreamcast calls this RaiseSkeletons. RaiseUndead fits the
+// SoD 3.1 jump table and the expanded choice of creatures.
 VA(0x00469f20, 0xBA)
 DC_ADDRESS(0x06359c, 0xac)
 MAC_ADDRESS(0x0766dc, 0x114)
@@ -3837,9 +3707,8 @@ void combatManager::LearnSpellFromEagleEye(int side)
     }
 }
 
-// DC owns both artifact loops and their local artifact copies. Lines
-// 4900/4922 call hero::get_artifact/get_backpack; lines 4914/4936 call
-// vector::push_back.
+// Transfer equipped artifacts first. Walk the backpack backwards because
+// removing an item shifts the remaining entries down.
 VA(0x0046a070, 0x2D3)
 DC_ADDRESS(0x063704, 0x188)
 MAC_ADDRESS(0x0768f0, 0x1a4)
@@ -3851,9 +3720,8 @@ void combatManager::LootDeadHero(int side,
         return;
     hero* winningHero = Heroes[side];
     hero* dead = Heroes[1 - side];
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
-        // Complete walks 19 equipped ordinals; getArtifact retains DC's TArtifactSlot argument (Hero.h:18 positions).
-        type_artifact artifact = dead->get_artifact(static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
+        type_artifact artifact = dead->get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone
             && artifact.type != eArtifactHolyGrail
             && artifact.type != eArtifactSpellbook
@@ -3919,8 +3787,8 @@ void combatManager::markTowerForEffect(const army* tower)
     }
 }
 
-// DC4970/4973 return the tutorial/local policy before the two player
-// references at 4976, with explicit true/false returns.
+// The tutorial always shows the battle. Two human players in a remote
+// game must both choose quick combat.
 VA(0x0046a4a0, 0x71)
 DC_ADDRESS(0x063900, 0xc4)
 MAC_ADDRESS(0x076bc8, 0xac)
@@ -3940,9 +3808,10 @@ bool combatManager::IsQuickCombat() const
     return false;
 }
 
-// Evidence: init_move fits the SoD 3.1 jump table as protected, one of eight
-// protected retry fits (about one such fit is expected by chance); public,
-// it does not fit.
+// A stack starts the move already occupying one or two hexes. Do not
+// trigger their obstacles again if it returns.
+//
+// Evidence: init_move fits the SoD 3.1 jump table with protected access.
 VA(0x0046a520, 0x44)
 MAC_ADDRESS(0x076c74, 0x7c)
 void combatManager::init_move(army* stack)
@@ -3956,8 +3825,8 @@ void combatManager::init_move(army* stack)
     m_obstacleAttackVisited[hex] = 1;
 }
 
-// Complete manager interface is inferred: the original bool army wrapper
-// forwards its result unchanged in retail, and this body returns only 0/1.
+// Fire walls and land mines trigger per newly entered hex. A wide stack
+// takes moat damage only once when both hexes enter together.
 VA(0x0046a570, 0xE0)
 MAC_ADDRESS(0x076cf0, 0x15c)
 bool combatManager::check_obstacle_attacks(army* thisArmy, bool isWalking)
@@ -4002,10 +3871,8 @@ VA_COMPGEN(0x0046b1e0, 0x31, VECTOR_UFILL, TObstacle)
 
 VA_COMPGEN(0x0046A680, 0xBE, CLASS_CTOR, set)
 
-// erase(iterator, iterator) - the range form.
 VA_COMPGEN(0x0046a740, 0x121, TREE_ERASE_RANGE, SpellID_set)
 
-// erase(iterator) - the single-iterator form.
 VA_COMPGEN(0x0046a870, 0x50F, TREE_ERASE_ITERATOR, SpellID_set)
 
 VA_COMPGEN(0x0046ad80, 0x7E, TREE_ERASE, SpellID_set)

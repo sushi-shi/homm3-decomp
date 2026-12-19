@@ -1,14 +1,6 @@
-// objnames.cpp - the Complete-only compiland between advmgr and advspells
-// that owns the adventure-object trait rows, their five .rdata override
-// tables and the objnames.txt name buffer.
-
-// The whole span 0x41b250..0x41c2f0 is this compiland: besides the loader
-// below it holds the Dinkumware string COMDATs retail calls from it
-// (append at 0x41b340, runtime_error's string constructor at 0x41ba90)
-// and the two TRuntimeError copy constructors at 0x41b7b0/0x41b920 whose
-// `[src+0x1d]` byte copy exceptions.h already cites.
 #include "va.h"
 
+#include <assert.h>
 #include <string.h>
 #include <string>
 
@@ -27,21 +19,16 @@ DATA(0x00691698)
 TAdvObjectTypeTraits aAdvObjectTypeTraitsImp[ADVENTURE_OBJECT_TRAIT_COUNT];
 } // namespace
 
-// Initial contents recovered from the pinned Complete image.
-// Retail pointer cell used by the readers; the loader owns the rows.
+// The loader fills the rows. Readers see a shared read-only table.
 DATA(0x00660428) const TAdvObjectTypeTraits* akAdvObjectTypeTraits =
     aAdvObjectTypeTraitsImp;
 
 
-// The five .rdata override tables the loader replays over the zeroed
-// rows, in the order it walks them. Each is a list of adventure-object
-// ids; only the first carries a second column, the base object type the
-// variant id maps to (TAdvObjectTypeTraits::m_baseType): the ids and base
-// types alternate in one flat int array, which the loader walks two at a
-// time. It is not an array of a two-int struct: VC6 places an array of an
-// 8-byte class on 8 (docs/vc6/data-layout.md), and retail's table opens the
-// object's .rdata at 0x63a6e4, 4 modulo 8, directly behind advmgr's
-// CAdvPopup vtable; the SoD 3.1 /Od loader (0x4441bb) steps its index by 2.
+// The first list pairs each variant with its base object type. Each
+// remaining list identifies the objects that get one particular flag.
+//
+// Evidence: SoD 3.1 at 0x4441bb increments the first index by two.
+// The flat array at 0x63a6e4 is aligned on a four-byte boundary.
 DATA(0x0063a6e4)
 static const int g_adventureObjectBaseTypes[] = {
     165, 114, 166, 115, 167, 116, 168, 117, 169, 118, 170, 119,
@@ -87,20 +74,17 @@ static const int g_approachFromAnyDirectionIds[] = {
     86, 93, 101, 111, 212, 214, 215, 219
 };
 
-// Start each object with empty flags and its own ID as m_baseType.
-// Apply the five override tables, then copy the first 232 objnames.txt
-// strings into one buffer. Each name stays indexed by the original ID.
+// Every object starts with empty flags and itself as the base type.
+// Variants can share a template but still have separate names. Copy
+// all names into one buffer before releasing the text resource.
 //
-// Loki 0x813601d retains the assertion on pTextResource. Its MAX_EVENT_TYPE
-// counts 165 RoE types. Complete loads 232 names at 0x41b500.
-
-// Its throw uses the shared derived-exception initialization, whose body
-// lives in exceptions.h so both this TU and gzinflatebuf see it.
+// Evidence: Loki at 0x8136022 asserts that the text resource contains
+// MAX_EVENT_TYPE names. Its original roster had 165 rows. Complete
+// loads 232 at 0x41b500.
 VA(0x0041b500, 0x28B)
 MAC_ADDRESS(0x21d350, 0x6dc)
 void InitializeAdvObjectTypeTraitsTable()
 {
-    // The function-local static's destructor is registered with _atexit.
     DATA_COMPGEN_GUARD(0x00691690, nameBufferGuard, pAutoNameBuf)
 
     VA_COMPGEN(0x0041b790, 0x16, STATIC_DTOR, pAutoNameBuf)
@@ -147,6 +131,7 @@ void InitializeAdvObjectTypeTraitsTable()
     if (!pTextResource.get())
         throw TRuntimeError();
 
+    assert(pTextResource->GetNumberOfStrings() >= ADVENTURE_OBJECT_TRAIT_COUNT);
     unsigned int total = 0;
     unsigned int line;
     for (line = 0; line < ADVENTURE_OBJECT_TRAIT_COUNT; ++line)

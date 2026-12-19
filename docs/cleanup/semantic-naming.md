@@ -1141,7 +1141,8 @@ restored directly ("proven original spelling wins"):
 | `g_artMerchantDialog`/`g_buyWindow`, `g_tradeBackpackScroll` | The sell-artifact and buy-artifact dialogs; the backpack start. | Low confidence. |
 | `castleOpen`, `MAP_ID`, `MAGNIFY_FULL_ID`, `SINGLE/DOUBLE_RESOURCE_BONUS`, `selectTown`, `m_click`, `GENERAL_TEXT_RECRUIT_TITLE`, `CAMPAIGN_ROW_AB_SEALED`, the music cue `m_track` | Each has a clearer name. | Low confidence. |
 | The VW `heroCellX/Y` copies | Row and column swapped, as in the native `HeroCellX/Y`. | It needs a note or the native capitalised spelling. |
-| `get_disease_value`-style retail-bug candidates: `CAdvancedOption::Draw` indexes `AGRText[4]`; the sacrifice "all artifacts" bound skips misc slot 5; `RS_PLAYER_ACTIVE` names the local player | Possible retail bugs. | Byte checks are needed. |
+| Scenario Info and All Artifacts | An unset option can still select AGRText[4] (0x5696e7). The altar loop stops at 16 (0x5644f4) and skips the fifth miscellaneous slot. | Verified in Complete. See the comments beside each read. |
+| RS_PLAYER_ACTIVE | May name the local player. | Check the message handler and the receiving player. |
 
 ### Handover (ON2, editors round)
 

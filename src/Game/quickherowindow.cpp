@@ -20,31 +20,16 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// DC includes.h:134 supplies the shared limit wrapper called at both
-// morale/luck sites; homm3_limit.h owns the integer reference selector.
-
-// Dreamcast locates the disguise scans in this constructor at
-// lines 94..129 and proves the separate primary-skill widget id, limit/t_limit
-// calls, and widget push_back operations. Complete replaces quantity_text's
-// 100-byte sprintf buffer with an owning ostrstream; the per-arm textWidget
-// constructions and freeze(false) follow retail's EH lifetimes.
-// Mac also uses a stack buffer: decimal formatting at 0x14b1c8/0x14b1e8,
-// suffix append at 0x14b1f4 and size-name copy at 0x14b2e4. Complete's
-// retained stream insertions at 0x52f1db/0x52f1ff/0x52f205/0x52f295
-// establish the different Windows implementation.
-
-// The expert owner belongs inside the scan (Mac 0x14b010). The primary-stat
-// loop's floor test rides the coordinate cursor through
-// hero::GetPrimarySkill's branch-form floor.
+// Windows formats each army count with a stream. The text widget takes
+// a copy before the stream buffer is released.
 VA(0x0052ead0, 0x8C8)
 DC_ADDRESS(0x1170bc, 0x6f8)
-MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
+MAC_ADDRESS(0x14a820, 0xc04)
 DC_LOC(37, 173)
 TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  SAVEBACK | DROP_SHADOW)
 {
-    // Dreamcast's local statics skill_loc (const POINT[4]) and army_pos (int[7][2]).
     DATA(0x00640688) static const POINT skill_loc[kNumPrimarySkills] = {
         {74, 62}, {101, 62}, {129, 62}, {157, 62}
     };
@@ -56,7 +41,6 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "heroqvbk.pcx", 0x800);
-    // Mac retains a call in each branch at 0:0x14a8d4 and 0:0x14a8ec.
     if (thisHero->playerOwner >= 0)
         backgroundBorder->SetPlayerPaletteColors(thisHero->playerOwner);
     else
@@ -109,8 +93,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 thisHero->disguiseLevel <= eMasteryAdvanced) {
                 for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
                     TCreatureType creature = thisHero->heroArmy.armies[slot];
-                    // Retail compares the slot ordinal, not the creature loaded just
-                    // above.  Preserve that byte-proven source-level wart.
+                    // Retail bug: Testing the slot instead of the creature lets
+                    // empty slots read akCreatureTypeTraits[-1].
                     if (slot != eCreatureNone &&
                         (disguiseCreature == eCreatureNone ||
                          akCreatureTypeTraits[creature].AI_value >
@@ -119,7 +103,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 }
             } else if (thisHero->disguiseLevel == eMasteryExpert) {
                 int creature;
-                if (gpGame->iGameType == 0)
+                if (gpGame->iGameType == GAME_TYPE_ROE)
                     creature = kNumRoECreatureTypes;
                 else
                     creature = kNumCreatureTypes;
@@ -133,9 +117,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 }
             }
 
-            // DC lines 144/159/163 index the army and its packed army_pos
-            // display separately. Do not recover armies by indexing backwards
-            // out of the neighboring numTroops member.
+            // Pack the icons together, skipping empty army slots.
             int displaySlot = 0;
             int widgetId = ARMY_1_SPRITE_ID;
             for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -200,8 +182,6 @@ TQuickHeroWindow::~TQuickHeroWindow()
 
 VA_COMPGEN(0x0052f440, 0x47, BASIC_IOS_INIT, char)
 
-// Identical quick-window wrappers share one body. Mac retains this
-// ordinary wrapper; hero and townmgr call it.
 DC_ADDRESS(0x117818, 0x30)
 MAC_ADDRESS(0x14b4d0, 0x2c)
 DC_LOC(221, 3)
@@ -209,5 +189,3 @@ void TQuickHeroWindow::QuickWindowWait()
 {
     gpWindowManager->DoQuickView(this);
 }
-
-// E:\gamedcs\quickherowindow.cpp:209

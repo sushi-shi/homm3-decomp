@@ -1,4 +1,3 @@
-// Dreamcast roster supplies names and source-level signatures.
 #include "va.h"
 
 #include "slider.h"
@@ -16,8 +15,7 @@
 #include "window.h"
 #include "winmgr.h"
 
-// Dreamcast names slider.obj's private left/right modifier latch. Retail's
-// Select stores the message mask here and Deselect consumes and clears it.
+// Save the mouse modifiers on press and restore them on release.
 DATA(0x0069fdd4)
 static int iLeftRightSave;
 
@@ -35,6 +33,13 @@ slider::slider() : widget(0, 0, 0, 0, 0, 0)
     lastFocus = -1;
 }
 
+// The two buttons and the knob each take one sprite width (or height).
+// knobPos measures the leading edge. Its travel excludes all three.
+//
+//     knob_start             last knob position
+//          |                         |
+//   [  <  ][knob ]-------------------[     ][  >  ]
+//          |<------ knobRange ------>|
 VA(0x00596050, 0x7D)
 DC_ADDRESS(0x149a48, 0xa0)
 MAC_ADDRESS(0x1892ac, 0xb4)
@@ -124,8 +129,7 @@ void slider::SetState(int state)
         knobPos = knobRange * currentState / (numStates - 1) + knob_start;
 }
 
-// Retail vtable 0x641d50 slot 16 is the shared empty return at 0x5bc690.
-// The scenario text slider overrides this optional change notification.
+// The scenario text slider overrides this change notification.
 void slider::on_state_change()
 {
 }
@@ -170,17 +174,17 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     }
 
     switch (key) {
-    case KEYCODE_KP_9:
+    case KEYCODE_PAGE_UP:
         SetState(currentState - pageSize);
         break;
-    case KEYCODE_KP_3:
+    case KEYCODE_PAGE_DOWN:
         SetState(currentState + pageSize);
         break;
-    case KEYCODE_KP_8:
+    case KEYCODE_UP:
         --currentState;
         knobPos = knobRange * currentState / (numStates - 1) + knob_start;
         break;
-    case KEYCODE_KP_2:
+    case KEYCODE_DOWN:
         ++currentState;
         knobPos = knobRange * currentState / (numStates - 1) + knob_start;
         break;
@@ -203,13 +207,11 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     }
 }
 
-// The left-button-up arm leaves the switch with a goto to the label behind
-// it, where the other arms break (label name ours), and the key arm repeats
-// the active test.
+// Dragging tolerates movement just outside the track, up to 39 pixels
+// perpendicular to the scrolling direction.
 //
-// Evidence: SoD 3.1 /Od 0x68d6b0. The arm ends in a jump to a stub placed
-// behind the function's return (0x68dd9b -> 0x68ddab -> 0x68dd9d), VC6's
-// code for a forward goto, and the frame holds one named local (isDisabled).
+// Evidence: SoD 3.1 repeats the active check for keys and uses a forward
+// goto on button release at 0x68dd9b via 0x68ddab.
 VA(0x005964E0, 0x4A0)
 DC_ADDRESS(0x149f04, 0x47a)
 MAC_ADDRESS(0x189904, 0x620)
@@ -236,13 +238,13 @@ int slider::Main(message& msg)
         case WIDGET_SET_SLIDER_RESOLUTION:
             if (msg.codeY == id) {
                 SetResolution(msg.extra);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_SLIDER_STATE:
             if (msg.codeY == id) {
                 SetState(msg.extra);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
         }
         break;
@@ -258,21 +260,21 @@ int slider::Main(message& msg)
             break;
         if (hotKeys) {
             switch (msg.codeX) {
-            case KEYCODE_KP_9:
-                KeyAccel(1, 2, 0, 4, KEYCODE_KP_9);
+            case KEYCODE_PAGE_UP:
+                KeyAccel(1, 2, 0, 4, KEYCODE_PAGE_UP);
                 break;
-            case KEYCODE_KP_3:
-                KeyAccel(0, 3, 0, 4, KEYCODE_KP_3);
+            case KEYCODE_PAGE_DOWN:
+                KeyAccel(0, 3, 0, 4, KEYCODE_PAGE_DOWN);
                 break;
-            case KEYCODE_KP_4:
-            case KEYCODE_KP_8:
+            case KEYCODE_LEFT:
+            case KEYCODE_UP:
                 if (currentState > 0)
-                    KeyAccel(1, 2, 0, 4, KEYCODE_KP_8);
+                    KeyAccel(1, 2, 0, 4, KEYCODE_UP);
                 break;
-            case KEYCODE_KP_6:
-            case KEYCODE_KP_2:
+            case KEYCODE_RIGHT:
+            case KEYCODE_DOWN:
                 if (currentState < numStates - 1)
-                    KeyAccel(0, 3, 0, 4, KEYCODE_KP_2);
+                    KeyAccel(0, 3, 0, 4, KEYCODE_DOWN);
                 break;
             }
         }
@@ -289,7 +291,7 @@ int slider::Main(message& msg)
             msg.codeX = WIDGET_RIGHT_SELECT;
             msg.codeY = id;
             msg.qualifier = MESSAGE_MODIFIER_RIGHT;
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         return 0;
 
@@ -337,9 +339,9 @@ int slider::Main(message& msg)
             }
             if (status & WIDGET_SELECTED) {
                 Deselect(msg);
-                return 2;
+                return MESSAGE_DISPATCH_FORWARD;
             }
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
         }
         return 0;
 
@@ -411,7 +413,7 @@ int slider::Select(message& msg, bool dragging)
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }
-    return 2;
+    return MESSAGE_DISPATCH_FORWARD;
 }
 
 VA(0x00596AF0, 0x143)
@@ -464,10 +466,9 @@ int slider::Deselect(message& msg)
         if (sliderFunction)
             sliderFunction(currentState, parentWindow);
     }
-    return 2;
+    return MESSAGE_DISPATCH_FORWARD;
 }
 
-// These accessors share iconWidget's bodies.
 DC_ADDRESS(0x14a67c, 0x16)
 MAC_ADDRESS(0x18a3e8, 0xc)
 DC_LOC(602, 2)
@@ -478,8 +479,6 @@ MAC_ADDRESS(0x18a3f4, 0xc)
 DC_LOC(606, 2)
 int slider::GetRealHeight() const { return sliderSprite->GetHeight(); }
 
-// CodeView's formal type proves this two-argument const hook; it shares the
-// empty two-argument body.
 DC_ADDRESS(0x14a6ac, 0x4)
 MAC_ADDRESS(0x18a400, 0x4)
 DC_LOC(610, 2)  // DC stub
@@ -569,6 +568,7 @@ void slider::Draw() const
     }
 }
 
+// Center the knob under the pointer and snap to the nearest state.
 VA(0x00597020, 0x84)
 DC_ADDRESS(0x14aaa0, 0xaa)
 MAC_ADDRESS(0x18a9e4, 0xc4)

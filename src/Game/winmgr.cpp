@@ -19,16 +19,13 @@
 #include "window.h"
 #include "wingraph.h"
 
-// DC gbInDialog and gbSendMouseMoveMessages; the nest counter is retail-only.
-// Defined with a zero: retail lays it out behind winmgr's walk-ordered
-// .bss (docs/vc6/data-layout.md).
+// The outermost dialog disables the menus until the last dialog closes.
 DATA(0x006aad20) int g_dialogNestCount = 0;
 
-
-// Original ScreenLimits/NullLimits, DC winmgr.cpp:54/56. Retail startup
-// 0x602110/0x602140 constructs these immediately before the manager ctor.
-// NullLimits is the empty accumulator copied by combat drawing callers.
-DATA(0x006aad00) const SLimitData heroWindowManager::ScreenLimits(0, 0, 799, 599);
+// ScreenLimits includes the last pixel. NullLimits starts empty so the
+// combat renderer can expand it to cover just the changed pixels.
+DATA(0x006aad00) const SLimitData heroWindowManager::ScreenLimits(
+    0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
 DATA(0x006aace8) const SLimitData heroWindowManager::NullLimits(799, 599, 0, 0);
 
 VA(0x00602170, 0x38)
@@ -64,16 +61,16 @@ int heroWindowManager::Open(int newPriority)
     if (screenBitmap == NULL)
         MemError();
 
-    // DC winmgr.cpp:112 calls these four InitWin accessors.
+    // Draw directly into the locked back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
                             InitWin.GetPitch(), InitWin.GetMap(0, 0));
-    screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
+    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
     RECT tempRect;
     tempRect.left = 0;
     tempRect.top = 0;
-    tempRect.right = WINDOW_SCREEN_WIDTH;
-    tempRect.bottom = WINDOW_SCREEN_HEIGHT;
+    tempRect.right = SCREEN_WIDTH;
+    tempRect.bottom = SCREEN_HEIGHT;
     RobAppBlit(&tempRect);
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -159,7 +156,8 @@ int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
     return Main(msg);
 }
 
-// update is forwarded directly to the virtual window opener.
+// The first window must open at priority zero. Backdrops use zero and
+// ordinary dialogs request the next priority above the current top.
 VA(0x006023b0, 0xE7)
 DC_ADDRESS(0x19aa64, 0x1b0)
 MAC_ADDRESS(0x20d468, 0x154)
@@ -239,9 +237,14 @@ void heroWindowManager::RemoveWindow(heroWindow* killWindow)
         lastActive = activeWindow;
 }
 
-// FOUR try levels, each re-running one cleanup and rethrowing. Innermost
-// first they are: RemoveWindow, the Sleep(0) walk, gbInDialog =
-// 0, and the nest-count decrement.
+// Each nested try restores one part of the dialog state on failure.
+// Cleanup runs in reverse order, just as on a normal return.
+//
+//     enter                      leave
+//     disable menus     <---->   restore menus at depth zero
+//       set dialog flag <---->   clear flag
+//         sleep windows <---->   wake windows
+//           add dialog  <---->   remove dialog
 VA(0x00602520, 0x280)
 DC_ADDRESS(0x19ad18, 0x1dc)
 MAC_ADDRESS(0x20d6c0, 0x308)  // anchor-global
@@ -322,11 +325,9 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
     return 0;
 }
 
-// DoDialog's sibling, with the same four try levels. Four deliberate
-// divergences from DoDialog: the draw callback runs once before the fade;
-// the window's CONSUME verdict does NOT short-circuit the handler; the
-// level-2 body flushes the input queue after RemoveWindow; and the
-// handler's verdict is a two-case SWITCH, not an if/else chain.
+// Draw once before the optional fade, then redraw when the handler asks.
+// Here the handler also sees messages consumed by a widget. Flush pending
+// input again when the dialog closes normally.
 VA(0x006027a0, 0x29A)
 DC_ADDRESS(0x19aef4, 0x208)
 MAC_ADDRESS(0x20d9c8, 0x340)  // anchor-global
@@ -416,6 +417,8 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
     return 0;
 }
 
+// A right-button release or either left-button action dismisses a quick
+// view. Keep the network active while waiting so it can also close the view.
 VA(0x00602a40, 0x188)
 DC_ADDRESS(0x19b0fc, 0xf2)
 MAC_ADDRESS(0x20dd08, 0x224)
@@ -476,24 +479,22 @@ void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
 {
     if (isWaitingForFadeIn)
         return;
-    gpMouseManager->Disable();  // DC 0x19b280; no mutation in release.
+    gpMouseManager->Disable();
     PollSound();
     if (x < 0)
         x = 0;
     if (y < 0)
         y = 0;
-    if (x + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - x;
-    if (y + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - y;
+    if (x + width > SCREEN_WIDTH)
+        width = SCREEN_WIDTH - x;
+    if (y + height > SCREEN_HEIGHT)
+        height = SCREEN_HEIGHT - y;
     BlitToScreenWithPointer(x, y, width, height);
-    gpMouseManager->Enable();  // DC winmgr.cpp:899.
+    gpMouseManager->Enable();
     PollSound();
 }
 
-// Inlined in UpdateScreen, FadeToBlack and FadeIn, which call RobAppBlit.
-// The older DC DDAppBlit(const RECT&) null/global-mdr1 wrapper is
-// console-only.
+// DirectDraw rectangles exclude the right and bottom edges.
 DC_ADDRESS(0x19b3c4, 0x2a)
 MAC_ADDRESS(0x20dfc8, 0x74)
 DC_LOC(964, 10)
@@ -530,15 +531,11 @@ void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
     }
 }
 
-// DC release retains only the counter/name and input flush; it emits no image
-// export call. Preserve that observed operation without inventing an exporter
-// or assigning an unproven Complete address to the counter.
+// Generate the next file name and flush input. No image is written.
 DC_ADDRESS(0x19b490, 0x2c)
 DC_LOC(1051, 21)
 void heroWindowManager::ScreenShot()
 {
-    // 1 in Dreamcast's .data (3:0x1fc74) and in retail's (0x68d25c, ahead of
-    // the object's first literal).
     DATA(0x0068d25c) static int currScreenShot = 1;
     char name[16];
     sprintf(name, "SHOT%04d.PCX", currScreenShot);
@@ -546,9 +543,10 @@ void heroWindowManager::ScreenShot()
     gpInputManager->Flush();
 }
 
-// SoD 3.1 has one save/forward pair. All nine callers of 0x730c00
-// use the eight-frame fade at 0x730db0. The SaveFizzleSourceX spelling
-// follows its paired Dreamcast method and the retained Windows callers.
+// Save the visible part of the old image before drawing the new one.
+//
+// Evidence: all nine SoD callers of 0x730c00 pair it with the eight-frame
+// fade at 0x730db0.
 VA(0x00602cc0, 0xF2)
 DC_ADDRESS(0x19b5c0, 0xaa)
 MAC_ADDRESS(0x20e0f0, 0x110) // MAC_ABSTRACTION_FROM(tokens1:bede0a020786,56.9853): restore the DC-proven bitmap Grab overload; Mac 0x20e1e8 expands its map/width/height/pitch forwarding.
@@ -566,10 +564,10 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
         height += startY;
         startY = 0;
     }
-    if (startX + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - startX;
-    if (startY + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - startY;
+    if (startX + width > SCREEN_WIDTH)
+        width = SCREEN_WIDTH - startX;
+    if (startY + height > SCREEN_HEIGHT)
+        height = SCREEN_HEIGHT - startY;
 
     if (width <= 0 || height <= 0)
         return;
@@ -579,23 +577,16 @@ void heroWindowManager::SaveFizzleSourceX(int startX, int startY, int width,
     bmpFizzleSource->Grab(gpWindowManager->screenBitmap, startX, startY);
 }
 
-// E:\gamedcs\winmgr.cpp:1314. Cross-fade the saved fizzle source forward
-// into the live screen over eight frames, then blit the destination in whole.
-
-// Each frame interpolates the three 16-bit colour channels separately with a
-// 16.16 fraction: `alpha = (frame << 16) / 8`, and per channel
-// `((b & M) - (a & M)) * alpha >> 16) + (a & M)` re-masked with M. The three
-// results are OR'd red | green | blue - retail evaluates the operands
-// right-to-left (the blue channel's arithmetic comes first) and combines them
-// left-associatively, which is what that spelling produces.
-
-// The row pointers step by byte pitch. The manager disables colour cycling
-// for the whole fade and restores it with the saved source.
-
-// Mac retains BlitToScreenWithPointer at both update sites; inlined here.
+// Pause color cycling while blending each color component independently.
+// The saved source holds the old pixels. Capture the new pixels from the
+// screen before the first frame overwrites them.
 //
-// SoD 3.1 /Od 0x730db0 form: frame declared second, the early returns and
-// the 16.16 fraction's shift as a named constant in the frame loop.
+//    frame         0   1   2   3   4   5   6   7   final copy
+//    old eighths   8   7   6   5   4   3   2   1       0
+//    new eighths   0   1   2   3   4   5   6   7       8
+//
+// Evidence: Mac keeps BlitToScreenWithPointer at both updates. SoD 3.1
+// /Od 0x730db0 records the shift as a local constant.
 VA(0x00602dc0, 0x2F7)
 DC_ADDRESS(0x19b8fc, 0x2aa)
 MAC_ADDRESS(0x20e200, 0x3e0)  // anchor-import + exhaustive tail order
@@ -604,11 +595,6 @@ DC_LOC(1314, 122)
 void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                                        int height, int iFadeTime)
 {
-    // DC locals: DEFAULT_FADE_TIME and factor are const int; src/odst
-    // are read-only row pointers. Target, screen, then source are
-    // initialized in that order. DC 1389..1394 reads the old/new red,
-    // green, then blue channels; 1396..1402 interpolates and combines them
-    // in that order.
     const int DEFAULT_FADE_TIME = 33;
     int frame;
     if (!bShowIt)
@@ -621,10 +607,10 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
         height += startY;
         startY = 0;
     }
-    if (startX + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - startX;
-    if (startY + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - startY;
+    if (startX + width > SCREEN_WIDTH)
+        width = SCREEN_WIDTH - startX;
+    if (startY + height > SCREEN_HEIGHT)
+        height = SCREEN_HEIGHT - startY;
 
     if (width <= 0 || height <= 0)
         return;
@@ -650,7 +636,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
             const unsigned short* s = src;
             const unsigned short* od = odst;
             for (int x = 0; x < width; x++) {
-                // Original: or (a C++ alternative token).
+                // Original: or (DC name, reserved in standard C++).
                 const int oldRed = *od & Bitmap16Bit::red_mask;
                 int toRed = *s & Bitmap16Bit::red_mask;
                 const int og = *od & Bitmap16Bit::green_mask;
@@ -671,7 +657,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                 s++;
                 od++;
             }
-            // Canonical DC GetPitch boundaries (lines 1407/1409).
+        // Each bitmap has its own pitch in bytes.
             dst = reinterpret_cast<unsigned short*>(
                 reinterpret_cast<unsigned char*>(dst) + screenBitmap->GetPitch());
             src = reinterpret_cast<const unsigned short*>(
@@ -690,7 +676,6 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
     BlitToScreenWithPointer(startX, startY, width, height);
 
     colorCyclingOn = iColorCyclingSave;
-    // DC line 1434 calls the ordinary helper; inlined.
     ReleaseFizzleSource();
 }
 
@@ -718,10 +703,8 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x731330, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// The default fade time is the unoptimized SoD 3.1 game's 100 (/Od
-// 0x731330, unreferenced there and linked out of Complete); Dreamcast's
-// body has 10.
+// Complete): alternate the two images three times, ending on the saved
+// source. The default interval is 100 milliseconds.
 DC_ADDRESS(0x19bc54, 0x1d2)
 OD_ADDRESS(0x731330, 0x28f)
 DC_LOC(1463, 71)
@@ -739,10 +722,10 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
         height += startY;
         startY = 0;
     }
-    if (startX + width > WINDOW_SCREEN_WIDTH)
-        width = WINDOW_SCREEN_WIDTH - startX;
-    if (startY + height > WINDOW_SCREEN_HEIGHT)
-        height = WINDOW_SCREEN_HEIGHT - startY;
+    if (startX + width > SCREEN_WIDTH)
+        width = SCREEN_WIDTH - startX;
+    if (startY + height > SCREEN_HEIGHT)
+        height = SCREEN_HEIGHT - startY;
     if (width <= 0 || height <= 0)
         return;
     int iColorCyclingSave = colorCyclingOn;
@@ -767,17 +750,11 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x731670, unconfirmed in
-// Complete): nothing calls this cross-fade, so the linker drops its body.
-// It clips the source rectangle to the screen, keeps a copy of the
-// destination and blends each frame's palette colour into it, component by
-// component, skipping index 0 when tblit asks for a transparent blit.
+// Complete): blend an indexed bitmap into a saved copy of the destination.
+// For transparent blits, skip pixels with palette index zero.
 //
-// Evidence: the SoD body fixes the per-pixel component and result locals,
-// the row pointers declared destination first, the const shift and the
-// negated clip adjustments; Dreamcast's older body blends inline.
-// Red is read and stored with red_mask and blue with blue_mask: the SoD body
-// loads 0x8217e4, 0x8217dc, 0x8217e0 in that order, as FizzleForwardX's
-// (0x730f73) does for its red, green and blue.
+// Evidence: SoD reads the masks in red, green, blue order at 0x8217e4,
+// 0x8217dc and 0x8217e0, as in FizzleForwardX.
 DC_ADDRESS(0x19be28, 0x394)
 OD_ADDRESS(0x731670, 0x5b7)
 DC_LOC(1545, 154)
@@ -798,7 +775,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
     if (dx + sw > screenBitmap->GetWidth())
         sw = screenBitmap->GetWidth() - dx;
     if (dy + sh > screenBitmap->GetHeight())
-        // DC line 1582 really calls GetWidth here, despite testing Height.
+        // Retail bug: bottom clipping uses the screen width for the height.
         sh = screenBitmap->GetWidth() - dy;
     if (sw <= 0 || sh <= 0)
         return;
@@ -881,25 +858,18 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\winmgr.cpp:1707 - the fade-out, FadeScreen's first call.
-
-// The three colour masks are widened into both halves of a dword so one
-// pass handles two 16-bit pixels; the fade itself is three passes that
-// shift every component right by the pass index and re-mask it into its
-// own field, so pass 0 is a plain copy. `speed` is dropped on the floor -
-// the pacing is the fixed 50 ms per pass below - but the parameter is real:
-// FadeScreen forwards it.
+// Both fades use fixed 50 ms steps regardless of speed. If a frame takes
+// longer, skip to the final image. The masks cover two pixels at a time.
+// Mask again after the shift to prevent color bits crossing into a neighbor.
 //
-// Mac checks its display mode to choose gamma or bitmap fade paths; those
-// are platform paths, not missing helpers in the Windows fade. DC names
-// const unsigned pixel masks, a read-only pixel source and the fade period,
-// and the source row owner stays const across pitch advances (DC FadeFrom
-// 19c450/19c468/19c502). DC locals: bmpFadeSource, red_mask_2,
-// green_mask_2, blue_mask_2, next_fade_time and time1.
+//                  shift 0   shift 1    shift 2
+//    fade out        full ---> half ---> quarter ---> black
+//    fade in         full <--- half <--- quarter <--- black
+//                     ^
+//             final copy on fade-in
 //
-// SoD 3.1 /Od 0x731e00 form: FADE_PERIOD and the pass count declared first,
-// each mask spelled plain | shifted, and the second time read into its own
-// local. /Od reads *pixelSrc for each channel; DC's const r is kept.
+// When a fade-in follows, put the original image back in the drawing
+// buffer while the display stays black.
 VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
@@ -911,11 +881,9 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
     const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
-    // DC winmgr.cpp:1793 calls mouseManager::Disable after Grab; its result
-    // is unused.
     gpMouseManager->Disable();
 
     for (int shift = 0; shift < FADE_STEPS; shift++) {
@@ -925,10 +893,10 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
             screenBitmap->GetMap(0, 0));
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
             bmpFadeSource.GetMap(0, 0));
-        for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
+        for (int y = 0; y < SCREEN_HEIGHT; y++) {
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;
-            for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
+            for (int x = 0; x < SCREEN_WIDTH / 2; x++) {
                 const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
                 const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
                 const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
@@ -942,43 +910,28 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
             src = reinterpret_cast<const unsigned int*>(
                 reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
-                                WINDOW_SCREEN_HEIGHT);
+        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+                                SCREEN_HEIGHT);
         unsigned long time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
     }
 
-    screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
-    BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
-                            WINDOW_SCREEN_HEIGHT);
+    screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
+    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+                            SCREEN_HEIGHT);
     if (expect_fadein) {
-        bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+        bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                            screenBitmap, 0, 0, false);
     }
 }
 
-// E:\gamedcs\winmgr.cpp:1866 - the fade-in, FadeScreen's second call. The
-// mirror of FadeToBlack: the same three-pass shift walked
-// DOWNWARDS from 2 and stopping before 0, so the last pass is the
-// half-brightness frame and the full-brightness image is restored by
-// the Draw below rather than by a pass of its own.
-
-// Dreamcast rows 1957/1958 (FadeToBlack 1804/1805) take the screen map for
-// dst before the fade copy's map for src, store with `*dst = ...` and
-// `dst++` on separate rows (1973/1974), and advance dst's row before src's
-// on row 1977 (1824). DC's function-scope dst/src are those row pointers
-// (unsigned int* / const unsigned int*, advanced by the byte pitch). The
-// row's pixel walkers are register locals, src's loaded first (1962/1965).
-// Unrecorded row 1975 is the source increment: `*pixelSrc` is read and
-// incremented after the store.
+// Restore quarter and half brightness in turn, then copy the undimmed
+// image back to the display.
 //
-// Dead in retail (never read; SoD 3.1 /Od 0x732140, unconfirmed in
-// Complete): the pass count FadeToBlack loops to, declared here too.
-// SoD 3.1 /Od 0x732140 form: FADE_PERIOD first, the masks spelled plain |
-// shifted and the second time's own local; DC's next_fade_time and time1
-// name the first two.
+// Evidence: DC records separate row and pixel pointers with the source
+// read-only. SoD 3.1 /Od 0x732140 has two distinct clock reads.
 VA(0x006032e0, 0x1E5)
 DC_ADDRESS(0x19c3b8, 0x230)
 MAC_ADDRESS(0x20ea78, 0x26c)  // anchor-caller
@@ -990,7 +943,7 @@ void heroWindowManager::FadeFromBlack(int speed)
     const unsigned int red_mask_2 = Bitmap16Bit::red_mask | (Bitmap16Bit::red_mask << 16);
     const unsigned int green_mask_2 = Bitmap16Bit::green_mask | (Bitmap16Bit::green_mask << 16);
     const unsigned int blue_mask_2 = Bitmap16Bit::blue_mask | (Bitmap16Bit::blue_mask << 16);
-    Bitmap16Bit bmpFadeSource(WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+    Bitmap16Bit bmpFadeSource(SCREEN_WIDTH, SCREEN_HEIGHT);
     bmpFadeSource.Grab(screenBitmap, 0, 0);
 
     for (int shift = FADE_STEPS - 1; shift > 0; shift--) {
@@ -1000,10 +953,10 @@ void heroWindowManager::FadeFromBlack(int speed)
             screenBitmap->GetMap(0, 0));
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
             bmpFadeSource.GetMap(0, 0));
-        for (int y = 0; y < WINDOW_SCREEN_HEIGHT; y++) {
+        for (int y = 0; y < SCREEN_HEIGHT; y++) {
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;
-            for (int x = 0; x < WINDOW_SCREEN_WIDTH / 2; x++) {
+            for (int x = 0; x < SCREEN_WIDTH / 2; x++) {
                 const unsigned int r = (*pixelSrc & red_mask_2) >> shift;
                 const unsigned int g = (*pixelSrc & green_mask_2) >> shift;
                 const unsigned int b = (*pixelSrc & blue_mask_2) >> shift;
@@ -1017,25 +970,24 @@ void heroWindowManager::FadeFromBlack(int speed)
             src = reinterpret_cast<const unsigned int*>(
                 reinterpret_cast<const unsigned char*>(src) + bmpFadeSource.GetPitch());
         }
-        BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
-                                WINDOW_SCREEN_HEIGHT);
+        BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+                                SCREEN_HEIGHT);
         unsigned long time2 = GameTime::Get();
         if (time2 - time1 > FADE_PERIOD)
             break;
         GameTime::DelayTil(next_fade_time);
     }
 
-    bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    bmpFadeSource.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
                   screenBitmap, 0, 0, false);
-    BlitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
-                            WINDOW_SCREEN_HEIGHT);
+    BlitToScreenWithPointer(0, 0, SCREEN_WIDTH,
+                            SCREEN_HEIGHT);
 }
 
-// Mac retains this shared window-state helper; DoDialog, DoDialogDraw and
-// DoQuickView call it for the initial sleep and both normal and exception
-// cleanup paths, and Windows inlines it there.
+// Put the top window to sleep first and wake it last.
 //
-// Evidence: SleepAllWindows, private, fits the SoD 3.1 jump table.
+// Evidence: Mac retains the calls on entry, normal exit and exceptional
+// exit. The private method fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x20ece4, 0x70)
 void heroWindowManager::SleepAllWindows(bool sleep)
 {

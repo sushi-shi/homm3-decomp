@@ -1,5 +1,3 @@
-// The quest log is the one reader of the map's two quest pools
-// (NewfullMap's SeerHutList / QuestGuardList vectors).
 #include "va.h"
 
 #include <string.h>
@@ -9,10 +7,10 @@
 #include "border.h"
 #include "button.h"
 #include "game.h"
+#include "inputmgr.h"
 #include "kb.h"
 #include "message.h"
 #include "mousemgr.h"
-#include "quest.h"
 #include "seerhut.h"
 #include "slider.h"
 #include "terrain.h"
@@ -20,13 +18,12 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Name fits retail's .bss order; no native spelling.
+// Evidence: the file-static pointer name is inferred from its role
+// and is consistent with the Windows uninitialized data layout.
 DATA(0x0069cd20) static TQuestLogWindow* g_questLogWnd;
 
-// Dreamcast (0x1165dc) and Mac (0x148fe4) place the slider callback ahead
-// of the constructor. VC6 defers the file-static body until the
-// constructor takes its address, so retail links it between that
-// constructor and ??_G (0x52e170).
+// Evidence: Dreamcast and Mac put this callback before the constructor.
+// VC6 emits it after the constructor takes its address.
 VA(0x0052e170, 0x3A)
 DC_ADDRESS(0x1165dc, 0x28)
 MAC_ADDRESS(0x148fe4, 0x54)
@@ -107,7 +104,7 @@ TQuestLogWindow::TQuestLogWindow()
         slider::BROWN, QUEST_LOG_VISIBLE_ROWS, false));
     Widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
-        0, 1, true, 28, 2));
+        0, 1, true, KEYCODE_ENTER, 2));
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
@@ -131,10 +128,8 @@ TQuestLogWindow::~TQuestLogWindow()
         delete *it;
 }
 
-// It refreshes ONE row of the log. The row index is
-// `firstVisibleQuest + i`, so firstVisibleQuest is the slider's scroll
-// offset - the one thing the constructor zeroed and neither of the
-// other two bodies touched.
+// The slider gives the top entry in the filtered list. Decode the
+// map object at that position plus the visible row number.
 VA(0x0052e270, 0x19F)
 DC_ADDRESS(0x116bd8, 0xa0)
 MAC_ADDRESS(0x14a0c0, 0x134)
@@ -164,9 +159,8 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
     }
 }
 
-// Dreamcast preserves this helper as a 12-row loop (questlogwindow.cpp:
-// 105..107); Complete inlines it into DoQuestLog and QuestSliderCallback
-// after increasing the visible list to 16 rows.
+// Evidence: Dreamcast updates twelve rows. Both Windows callers
+// refresh sixteen.
 DC_ADDRESS(0x116c78, 0x2a)
 MAC_ADDRESS(0x14a1f4, 0x4c)
 DC_LOC(105, 3)
@@ -178,7 +172,7 @@ void TQuestLogWindow::UpdateQuestLocators()
 
 VA(0x0052e410, 0x1d)
 DC_ADDRESS(0x116ca4, 0x26)
-MAC_ADDRESS(0x14a240, 0x40)  // source-order map + both retail call edges
+MAC_ADDRESS(0x14a240, 0x40)
 OD_ADDRESS(0x5f2f30, 0x3b)
 DC_LOC(111, 4)
 int TQuestLogWindow::WindowHandler(message& msg)
@@ -189,9 +183,17 @@ int TQuestLogWindow::WindowHandler(message& msg)
     return TrueFalseDialogHandler(msg);
 }
 
+// Collect the player's visible quests in map order, huts before guards.
+// For a map with three huts and two guards the entry numbers are
+//
+//       hut 0    hut 1    hut 2    guard 0    guard 1
+//         0        1        2         3          4
+//
+// A player who knows only hut 2 and guard 0 sees entries 2 and 3.
+// The slider clamps a nonpositive resolution to a single position.
 VA(0x0052e430, 0x27E)
 DC_ADDRESS(0x116ccc, 0x15c)
-MAC_ADDRESS(0x14a280, 0x3e0)  // ; Complete adds QuestGuardList
+MAC_ADDRESS(0x14a280, 0x3e0)
 OD_ADDRESS(0x5f2f80, 0x220)
 DC_LOC(142, 24)
 void DoQuestLog(int player)
