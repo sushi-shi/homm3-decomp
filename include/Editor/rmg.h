@@ -2364,37 +2364,6 @@ protected:
     void write_header(TAbstractFile* outfile);
 };
 
-inline int type_random_map_generator::get_castle_count(TTownType town) const
-{
-    return m_primaryTownZoneCountsByAlignment[town];
-}
-
-inline int type_random_map_generator::get_border_tent_index() const
-{
-    return m_nextKeyTentColor;
-}
-
-// SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
-inline int type_random_map_generator::getNextObjectId()
-{
-    return m_nextObjectId++;
-}
-
-inline int type_random_map_generator::get_seer_hut_index() const
-{
-    return m_nextSeerHutPrototypeIndex;
-}
-
-inline bool type_random_map_generator::isQuestArtifactPoolLow() const
-{
-    return m_questArtifactPoolLow;
-}
-
-inline void type_random_map_generator::set_hero_available(THeroID hero)
-{
-    m_disabledHeroes[hero] = false;
-}
-
 SIZE(type_3d_point, 0x0c);
 SIZE(TTilePoint, 0x08);
 SIZE(TRmgGroundTile, 0x04);
