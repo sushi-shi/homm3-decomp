@@ -164,6 +164,25 @@ function(homm3_units target)
   endwhile()
 endfunction()
 
+# homm3_source_includes(<target> <source> <directory>...)
+#
+# Directories one unit searches ahead of the project's, relative to the
+# calling file. Retail kept a copy of the source in each project's folder,
+# beside that project's own header of a shared name (each editor's Army.cpp
+# beside its RawStream.h), where a quoted include finds it first; the tree
+# shares the source and keeps the header in the project's include folder.
+function(homm3_source_includes target source)
+  set(directories "")
+  foreach(directory IN LISTS ARGN)
+    get_filename_component(directory "${directory}" ABSOLUTE
+                           BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+    list(APPEND directories "${directory}")
+  endforeach()
+  # A source's own directories stand ahead of its target's on the command line.
+  set_property(SOURCE "${source}" TARGET_DIRECTORY ${target}
+               PROPERTY INCLUDE_DIRECTORIES "${directories}")
+endfunction()
+
 # homm3_link(<target> [LIBRARIES <file>...] [DEPENDS <target>...]
 #            [OPTIONS <option>...] [LIBPATHS <directory>...])
 #

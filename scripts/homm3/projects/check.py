@@ -100,6 +100,20 @@ def configured(image: str) -> dict[str, tuple[str, list[str]]]:
     return ninja_compiles(graph)
 
 
+def staged(image: str) -> dict[str, list[str]]:
+    """{unit: [tree header]} of the headers the matching build stages beside
+    each unit's presented source for its compile, as homm3.build.configure
+    passes them to cc_wrap (`--beside`, header-paths.tsv)."""
+    from homm3.build import configure
+    from homm3.core import retail_source
+    with model.selected(image):
+        _build, _profiles, units = configure.load_manifest()
+    presented = retail_source.presentations(ROOT, units, image)
+    return {unit["unit"]: [header for _name, header in retail_source.headers_beside(
+                ROOT, presented[unit["unit"]].source, image)]
+            for unit in units}
+
+
 def read(root: Path = ROOT) -> tuple[str, dict[str, tuple[str, dsp.ReadProject]],
                                       dict[str, list[str]]]:
     """(workspace path, {project: (its tree directory, the project as read)},
@@ -324,6 +338,21 @@ def cmake_compiles(root: Path) -> dict[str, dict[str, list[str]]]:
     return found
 
 
+def cmake_source_includes(root: Path) -> dict[str, dict[str, list[str]]]:
+    """{target: {tree source: [tree directory]}} of the `homm3_source_includes`
+    calls of the CMakeLists.txt files under `root/src`: the directories a
+    unit searches ahead of its project's."""
+    found: dict[str, dict[str, list[str]]] = {}
+    for path in sorted((root / "src").rglob("CMakeLists.txt")):
+        directory = path.parent.relative_to(root).as_posix()
+        text = re.sub(r"#[^\n]*", "", path.read_text())
+        for body in re.findall(r"homm3_source_includes\(([^)]*)\)", text):
+            target, source, *directories = body.split()
+            found.setdefault(target, {})[posixpath.normpath(posixpath.join(directory, source))] = \
+                [posixpath.normpath(posixpath.join(directory, d)) for d in directories]
+    return found
+
+
 def vcxproj_sources(root: Path) -> dict[str, set[str]]:
     """{CMake target: tree paths of its ClCompile items} of the converted
     Visual Studio projects under `root/src`, read back from the XML."""
@@ -350,13 +379,17 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
     line in both, the include directories (less the build's staged
     overlays), each program's link line (its libraries, then the archives of
     the projects it depends on, against retail's line), options and resource
-    script; and each converted Visual Studio project's sources against the
-    CMake target's."""
+    script; the headers a CMake unit reaches with the directories it
+    searches first against those the matching compile reaches with the
+    headers retail kept beside its source (model.reached, over the
+    checkout's sources and headers); and each converted Visual Studio
+    project's sources against the CMake target's."""
     from homm3.build import link
     from homm3.core.project import Project as Pins
     from homm3.projects import cmake
     projects, depends = _read_tree(root)
     built = cmake_compiles(root)
+    ahead = cmake_source_includes(root)
     converted = vcxproj_sources(root)
     names = model.conventions()
     outputs = {project.output.lower(): name for name, (_d, project) in projects.items()}
@@ -367,7 +400,7 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
             problems.append(f"{image}: the clean workspace has no project {name}")
             continue
         directory, project = projects[name]
-        edges = configured(image)
+        edges, beside = configured(image), staged(image)
         with model.selected(image):
             objects, libraries = link.game_objects()
             line = link.retail_line(image)
@@ -402,6 +435,15 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
                 elif ours[source] != flags:
                     problems.append(f"{image} {project_name}: CMake compiles {unit} with "
                                     f"{' '.join(ours[source])}; the build runs {' '.join(flags)}")
+                first = ahead.get(cmake.target(project_name), {}).get(source, [])
+                kept = beside.get(unit, [])
+                if (first or kept) and (
+                        model.reached(source, includes, ahead=first)
+                        != model.reached(source, includes, beside=kept)):
+                    problems.append(f"{image} {project_name}: CMake's {unit} searches "
+                                    f"{first or 'no directory'} first and reaches other "
+                                    f"headers than the build, which stages "
+                                    f"{kept or 'none'} beside it")
         # Windows file names: a project `Victor` builds `victor.lib`.
         ours = project.libraries + [projects[other][1].output for other in depends[name]]
         if [n.lower() for n in ours] != [n.lower() for n in line.libraries]:

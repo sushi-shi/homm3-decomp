@@ -55,6 +55,20 @@ class CMakeTextTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             cmake.project_text(project)
 
+    def test_a_units_own_include_directories(self):
+        project = self.project()
+        project.units[0] = Unit("Army", "src/Editor/Army.cpp", GAME, "plain",
+                                ("include/Editor",))
+        text = cmake.project_text(project)
+        self.assertIn("homm3_source_includes(MapEditor Army.cpp ../../include/Editor)\n", text)
+        self.assertNotIn("lodfile.cpp ../", text)
+        with tempfile.TemporaryDirectory() as scratch:
+            path = Path(scratch) / "src/Editor/CMakeLists.txt"
+            path.parent.mkdir(parents=True)
+            path.write_text(text)
+            self.assertEqual(check.cmake_source_includes(Path(scratch)), {"MapEditor": {
+                "src/Editor/Army.cpp": ["include/Editor"]}})
+
 
 class DspResourceFilesTest(unittest.TestCase):
     def test_pictures_beside_the_script_and_no_include_directory(self):
@@ -91,6 +105,19 @@ class StandaloneWorkspaceTest(unittest.TestCase):
         self.assertEqual(self.workspace.project("ResourceManager").dependencies, ["zlib"])
         self.assertEqual(self.workspace.project("Victor").compiler, "msvc5.0")
         self.assertEqual(self.workspace.project("zlib").compiler, "msvc6-rtm")
+
+    def test_units_beside_a_header_of_their_project_search_its_directory_first(self):
+        # Retail compiled each editor's Army.cpp beside its own RawStream.h
+        # and the map editor's ObjectType.cpp beside the map editor's.
+        found = {(project.name, unit.name): unit.includes
+                 for project in self.workspace.projects for unit in project.units
+                 if unit.includes}
+        self.assertEqual(found, {("Map Editor", "Army"): ("include/Editor",),
+                                 ("Map Editor", "objecttype"): ("include/Editor",),
+                                 ("Campaign Editor", "Army"): ("include/CampaignEditor",)})
+        editor = self.workspace.project("Campaign Editor")
+        self.assertIn("include/CampaignEditor/RawStream.h", editor.headers)
+        self.assertNotIn("include/Game/RawStream.h", editor.headers)
 
     def test_nothing_names_the_build_directory(self):
         for project in self.workspace.projects:
