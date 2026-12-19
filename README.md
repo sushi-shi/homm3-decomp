@@ -128,12 +128,12 @@ The code inventory records separate checks for library and compiler-generated co
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
-- The current build matches **1,609 / 1,610 tracked functions**. The module score above excludes 1 tracked body counted separately in the code inventory.
+- The current build matches **1,610 / 1,610 tracked functions**. The module score above excludes 1 tracked body counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 75 breaks in code order; 10 uninitialized statics at the wrong address; 20 differing padding bytes; section sizes 48 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,608 exact (100.00%), HIST 1,609 exact (100.00%).
+Weighted by size over 265,949 bytes of code. CUR 1,609 exact (100.00%), HIST 1,609 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
