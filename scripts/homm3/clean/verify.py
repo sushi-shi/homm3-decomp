@@ -20,10 +20,11 @@ shape and Wine prefix are the same. Each object pair is then compared:
 
 Both sides are compiled as the matching build compiles each unit (its
 source and include directories under their fixed spellings, its clock
-frozen), so a difference is the generator's. Units compiled from vendor/
-are copied verbatim into the generated tree and are not compiled. Both
-sides are compiled fresh, so a stale matching object cannot hide or invent
-a difference.
+frozen, an automatic precompiled header written by the unit that writes it
+in project order), so a difference is the generator's. Units compiled from
+vendor/ are copied verbatim into the generated tree and are not compiled.
+Both sides are compiled fresh, so a stale matching object cannot hide or
+invent a difference.
 """
 from __future__ import annotations
 
@@ -312,6 +313,10 @@ class Job:
     spelling: str = ""
     compiled: int = 0
     beside: tuple = ()
+    # The unit that writes the automatic precompiled header this one reads
+    # (`/YX<header>`, homm3.build.configure.automatic_headers): the matching
+    # build's project-order rule. None for a private or no precompiled header.
+    automatic: str | None = None
 
 
 def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Job]:
@@ -331,6 +336,8 @@ def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Jo
             presented = retail_source.presentations(repo, data.get("unit", []), image.key)
         except ValueError as error:
             raise CleanError(str(error)) from error
+        from homm3.build.configure import automatic_headers
+        creators = automatic_headers(data["flags"], data.get("unit", []), presented)
         for unit in data.get("unit", []):
             if verbatim(unit["source"]):
                 continue
@@ -344,7 +351,8 @@ def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Jo
                 raise CleanError(str(error)) from error
             jobs.append(Job(image.key, unit["unit"], unit["source"],
                             list(data["flags"][unit["flags"]]), includes,
-                            spelling.source, spelling.compiled, tuple(beside)))
+                            spelling.source, spelling.compiled, tuple(beside),
+                            creators.get(unit["unit"])))
     if wanted is not None:
         found = {(j.image, j.unit) for j in jobs} | {(None, j.unit) for j in jobs}
         missing = sorted(f"{i + ':' if i else ''}{u}" for i, u in wanted - found)
@@ -388,12 +396,16 @@ def _compile(repo: Path, tree: Path, job: Job, out: Path) -> tuple[bool, str]:
         env.update(retail_source.frozen_clock(job.compiled))
     except RuntimeError as error:
         raise CleanError(str(error)) from error
+    if job.automatic:
+        # As cc_wrap: a reader's clock differs from its writer's, and CL
+        # discards a .pch whose headers' times it sees differ.
+        env["NO_FAKE_STAT"] = "1"
     deps = cc_wrap._deps_with_beside(source, [d for _n, d in spelled], beside)
     spelling, _run = cc_wrap.retail_compile(source, job.spelling, None, deps, prefix, spelled,
                                             root=tree, beside=beside)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
-    flags, pch, _writes = cc_wrap.precompiled_header(job.flags, out)
+    flags, pch, _writes = cc_wrap.precompiled_header(job.flags, out, automatic=job.automatic)
     if pch is not None:
         pch.unlink(missing_ok=True)
     command = ["wine", str(cl), *flags, f"/Fo{cc_wrap.winepath_w(out)}", spelling]
@@ -443,17 +455,27 @@ def _precompiled(job: Job, kind: str) -> str | None:
 
 def with_header_writers(selected: list[Job], everything: list[Job]) -> list[Job]:
     """`selected` and, for each /Yu job among them, the /Yc job of the same
-    image that writes its precompiled header, so `--unit` can name one
-    source of a precompiled project."""
+    image that writes its precompiled header (for an automatic header's
+    reader, the job that writes that), so `--unit` can name one source of a
+    precompiled project."""
     writers = {(job.image, _precompiled(job, "/YC").lower()): job
                for job in everything if _precompiled(job, "/YC")}
+    creators = {(job.image, job.unit): job for job in everything if job.automatic == job.unit}
     result = list(selected)
     for job in selected:
         header = _precompiled(job, "/YU")
         writer = writers.get((job.image, header.lower())) if header else None
+        if job.automatic:
+            writer = creators.get((job.image, job.automatic))
         if writer is not None and writer not in result:
             result.append(writer)
     return result
+
+
+def writes_header(job: Job) -> bool:
+    """Whether the job writes a precompiled header other jobs read."""
+    return (any(f.upper().startswith("/YC") for f in job.flags)
+            or job.automatic == job.unit)
 
 
 def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = None,
@@ -493,7 +515,7 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
         done = 0
         # A /Yc object writes the precompiled header its project's /Yu
         # objects read (cc_wrap.shared_pch): the writers compile first.
-        writers = [t for t in tasks if any(f.upper().startswith("/YC") for f in t[0].flags)]
+        writers = [t for t in tasks if writes_header(t[0])]
         for batch in (writers, [t for t in tasks if t not in writers]):
             with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
                 futures = {pool.submit(_compile, repo, stage, job, out): (job, out)
