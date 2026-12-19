@@ -188,6 +188,14 @@ the width to 40, uses 256 for both minimums, starts from 60 and keeps at
 least 128, as English SoD 3.0 (0x4f5ff0), 3.1 (0x4f6830) and 3.2
 (0x4f6410) do.
 
+For a quick view with no icons, the Chinese caller at 0x597640 leaves
+the width unset. Its constructor at 0x597760 initializes only the
+string and the eight icons. The calculation skips the icon pass at
+0x596df5 and reads the incoming width at 0x596f82. Prior stack contents
+can therefore influence the returned width. Complete initializes the
+width to 40 at 0x4f5e8d, as do English SoD 3.0 at 0x4f60fd, 3.1 at
+0x4f693d and 3.2 at 0x4f651d.
+
 **[Chinese] Widget drawing guards.** Two widget painters gained checks
 that the English builds lack. The Chinese `textWidget::Draw` at 0x6cd570
 narrows the width it passes to `DrawBoundedString` (0x6cd5f9–0x6cd633):

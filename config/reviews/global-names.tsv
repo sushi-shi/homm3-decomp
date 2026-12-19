@@ -527,14 +527,14 @@ aSecSkillTable	no-compatible-dc-ref		Complete 0x698cf0 (TSSkillTraits[28]) is re
 g_hillFortView	no-compatible-dc-ref		Windows 0x699194 (0x4e7633, 0x4e7e36, 0x4e87a9, 0x4e88ac). The hill-fort constructor publishes this. HandleClick and HillFortWindowHandler read it before the destructor clears it. Dreamcast 0x1e6198 has no data name (0xd6466, 0xd73fa).
 g_highScoreDialog	no-compatible-dc-ref		Windows 0x6991c0 (0x4e98e8, 0x4ea264). The constructor publishes this to HighScoreWindowHandler. The scoreboard window is distinct from the separate Dreamcast gpHighScoreManager. Dreamcast 0x1e61c4 has no data name (0xd8990).
 g_gameContextFeatures	no-compatible-dc-ref		The initializer at 0x4ecd00 constructs four bitsets at 0x699240 with masks 1, 3, 5 and 15. The lobby intersects them for connected players. The map editor constructs the table at 0x4e3ba0. The Dreamcast counterpart lacks this four-edition mask table.
-g_normalDialogReturnValue	no-compatible-dc-ref		Complete 0x6993d4 (int) is referenced by 0x4f0fc0 EventWindowHandler, 0x4f6990 DoNormalDialog. The normal-dialog handler records choice 1 or 2 here. Nested NormalDialog calls save and restore the selection. No matching named data reference in EventWindowHandler (DC 0xe206c).
+g_normalDialogReturnValue	counterpart-unnamed		Windows 0x6993d4 pairs with unnamed DC 0x1e63c8. EventWindowHandler stores the selected choice at DC 0xe21f4 and reads it at 0xe221e. DoNormalDialog saves and restores SaveNormalDialogSelection at 0xe61fa and 0xe6c6e.
 g_gameSelectBack	no-native-counterpart		Windows oldMainMenu loads GamSelBk.pcx into 0x699518 beside mainBack at 0x699514 (mainmenu.pcx). DC has only mainBack.
-g_cdRomErr	no-compatible-dc-ref		Complete 0x69957c (int) is referenced by 0x4ed650 EarlySetup, 0x4ee3e0 oldmain. The Windows CD check records the installed/discovered game-disc result for the later dispatch. No matching named data reference in MainMenuHandler (DC 0xea618).
-g_runStartEventsOnEntry	no-compatible-dc-ref		Complete 0x699584 (int) is referenced by 0x4ee3e0 oldmain. The main game loop sets this flag to request starting events on its next entry and clears it after processing. No matching named data reference in oldmain (DC 0xe0158).
+g_cdRomErr	counterpart-unnamed		Windows 0x69957c pairs with unnamed DC 0x1cb7e0. EarlySetup stores the drive check result at DC 0xdf9f2. SetupCDRom reads it at 0xdf862, 0xdf8aa, 0xdf8d0 and 0xdf8f0. Complete also reads it from mainmenu.cpp.
+g_runStartEventsOnEntry	counterpart-unnamed		Windows 0x699584 pairs with unnamed DC 0x1cb7e8. oldmain sets this flag for the lobby path at 0xe08f8, clears it on a load at 0xe0b12, tests it at 0xe0eb8 and clears it before starting events at 0xe0f3e.
 g_installedGameContext	no-compatible-dc-ref		Complete 0x69923c is the reference bound at 0x4eccf0. It selects feature and archive tables and supplies the network player version. h3maped 0x473db5 tests the Complete edition for Conflux. No name survives for the multi-edition reference.
 g_inCheckEndGame	proven	__inside__
 g_inMemError	proven	__inside__
-g_normalDialogWindow	no-compatible-dc-ref		Windows 0x699590 (0x4f103d, 0x4f6a81). DoNormalDialog saves the previous TDialogBox and installs the new one. EventWindowHandler reads the active box. Dreamcast 0x1e63c8 has no data name (0xe21f4, 0xe221e).
+g_normalDialogWindow	counterpart-unnamed		Windows 0x699590 pairs with unnamed DC 0x1cb81c. GetCurrentNormalDialog at DC 0xe5f60 loads the pointer through the literal at 0xe60d8. DoNormalDialog uses the same slot at 0xe61de and 0xe6286.
 g_instance	proven	?hInstApp@@3PAXA
 g_inMessageLoop	proven	?insideProcessMessage@@3_NA
 g_currMenu	proven	?hmnuCurrent@@3PAXA
