@@ -22,10 +22,13 @@ static int MainMenuHandler(message& msg);
 
 // The HD build names this pointer MainMenu. Dreamcast's mainMenu
 // belongs to kb.cpp.
-DATA(0x00699660) static TMainMenu* MainMenu;
+//
+// Evidence: the HD Android port exports MainMenu (0x37ed0c) and
+// bShowedMessage (0x37ed15) as globals, so neither is static.
+DATA(0x00699660) TMainMenu* MainMenu;
 // Show the missing-CD notice only once, even if the player reopens
 // the menu. The disk space check has its own flag.
-DATA(0x00699674) static bool bShowedMessage = false;
+DATA(0x00699674) bool bShowedMessage = false;
 // A lobby launch starts a new game after ten seconds on this menu.
 DATA(0x00699678) static unsigned long g_lobbyLaunchTime = 0;
 
