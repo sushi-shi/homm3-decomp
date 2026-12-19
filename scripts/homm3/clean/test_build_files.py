@@ -124,6 +124,8 @@ class StandaloneWorkspaceTest(unittest.TestCase):
                 (root / path).write_bytes(data)
             for script in resources.SCRIPTS.values():   # cleaned, the same statements
                 (root / script).write_bytes((ROOT / script).read_bytes())
+            # The converted Visual Studio projects are checked too.
+            written = build_files.upgrade(root, self.workspace.path)
             problems, summary = check.evaluate_tree(root)
             self.assertEqual(problems, [])
             self.assertEqual(len(summary), 3)
@@ -146,7 +148,6 @@ class StandaloneWorkspaceTest(unittest.TestCase):
             ):
                 pos = game.index(middle)
                 self.assertEqual(game[pos - 1:pos + 2], [left, middle, right])
-            written = build_files.upgrade(root, self.workspace.path)
             self.assertIn("src/Heroes3.sln", written)
             self.assertIn("src/Game/Heroes3.vcxproj", written)
 

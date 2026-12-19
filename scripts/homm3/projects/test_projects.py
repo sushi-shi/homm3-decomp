@@ -257,6 +257,19 @@ class CheckHelpersTest(unittest.TestCase):
         self.assertEqual(check.ninja_compiles(graph),
                          {"a": ("src/a b.cpp", ["/nologo", "/c", "/O2"])})
 
+    def test_vcxproj_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "src/Editor").mkdir(parents=True)
+            (root / "src/Editor/Map Editor.vcxproj").write_text(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'
+                '<ItemGroup><ClCompile Include="Army.cpp" />'
+                '<ClCompile Include="..\\..\\vendor\\zlib\\gzio.c" />'
+                '<ClInclude Include="Army.h" /></ItemGroup></Project>\n')
+            self.assertEqual(check.vcxproj_sources(root),
+                             {"MapEditor": {"src/Editor/Army.cpp", "vendor/zlib/gzio.c"}})
+
     def test_displaced(self):
         retail = ["advmgr", "objnames", "advspells", "ai", "seerhuttext", "seerhut"]
         self.assertEqual(check.displaced(retail, lambda unit: unit),
