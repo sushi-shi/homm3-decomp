@@ -2260,7 +2260,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     m_townHeadingId = STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-        m_townHeadingId = SSW_AB_STARTING_TOWN_HEADER;
+        m_townHeadingId = STARTING_TOWN_HEADER_W_CONFLUX_ID;
 
     if (gameMode == SINGLE_SELECTION_LOAD_GAME) {
         loadGameMode = true;
@@ -2471,7 +2471,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(new button(
         58, 92, 32, 28, SORT_SIZE_ID, "scbutt2.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        91, 92, 32, 28, SSW_SORT_VERSION, "ScButCp.def", 0, 1, false, 0, 2));
+        91, 92, 32, 28, k_sort_version, "ScButCp.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
         124, 92, 184, 33, SORT_ALPHA_ID, "scbutt3.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
@@ -2830,52 +2830,52 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     // Dead in retail (debug build only; SoD 3.1 /Od 0x671440, unconfirmed
     // in Complete): a button that generates a map from the options at once
-    // (OnWidgetDeselect's SSW_GENERATE_RANDOM_MAP arm). No English SoD or
+    // (OnWidgetDeselect's const_create_map arm). No English SoD or
     // Complete image has its adopb2b.def; the Chinese build labels it
     // "\xc9\xfa\xb3\xc9" ("generate").
 #ifdef _DEBUG
     Widgets.push_back(new textButton(
-        58, 46, 50, 24, SSW_GENERATE_RANDOM_MAP, "adopb2b.def", "Generate",
+        58, 46, 50, 24, const_create_map, "adopb2b.def", "Generate",
         "tiny.fnt", 0, 1, false, 0, 2, font::WHITE));
 #endif
     Widgets.push_back(new textWidget(
         58, 82, 99, 31, (*GameText)[GENERAL_TEXT_MAP_SIZE], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_SIZE_LABEL,
+        font::PRIMARY, const_map_size_label,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(
-        161, 81, 44, 33, SSW_RANDOM_MAP_SIZE_SMALL, "RanSizS.def", 0, 1, false, 0, 2));
+        161, 81, 44, 33, const_small_map, "RanSizS.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        208, 81, 44, 33, SSW_RANDOM_MAP_SIZE_MEDIUM, "RanSizM.def", 0, 1, false, 0, 2));
+        208, 81, 44, 33, const_medium_map, "RanSizM.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        255, 81, 44, 33, SSW_RANDOM_MAP_SIZE_LARGE, "RanSizL.def", 0, 1, false, 0, 2));
+        255, 81, 44, 33, const_large_map, "RanSizL.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        302, 81, 44, 33, SSW_RANDOM_MAP_SIZE_XLARGE, "RanSizX.def", 0, 1, false, 0, 2));
+        302, 81, 44, 33, const_huge_map, "RanSizX.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        349, 81, 44, 33, SSW_RANDOM_MAP_UNDERGROUND, "RanUndr.def", 0, 1, false, 0, 2));
+        349, 81, 44, 33, const_map_levels, "RanUndr.def", 0, 1, false, 0, 2));
 
     Widgets.push_back(new textWidget(
         71, 133, 250, 16, (*GameText)[GENERAL_TEXT_HUMAN_OR_COMPUTER_PLAYERS], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_HUMANS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_human_positions_label, font::LEFT_JUSTIFIED, 0, 8));
     m_humanPlayerButtons[0] = new button(
-        70, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_FIRST, "RanNum1.def", 0, 1, false, 0, 2);
+        70, 153, 30, 32, const_1_human, "RanNum1.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[1] = new button(
-        102, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_2, "RanNum2.def", 0, 1, false, 0, 2);
+        102, 153, 30, 32, const_2_humans, "RanNum2.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[2] = new button(
-        134, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_3, "RanNum3.def", 0, 1, false, 0, 2);
+        134, 153, 30, 32, const_3_humans, "RanNum3.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[3] = new button(
-        166, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_4, "RanNum4.def", 0, 1, false, 0, 2);
+        166, 153, 30, 32, const_4_humans, "RanNum4.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[4] = new button(
-        198, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_5, "RanNum5.def", 0, 1, false, 0, 2);
+        198, 153, 30, 32, const_5_humans, "RanNum5.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[5] = new button(
-        230, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_6, "RanNum6.def", 0, 1, false, 0, 2);
+        230, 153, 30, 32, const_6_humans, "RanNum6.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[6] = new button(
-        262, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_7, "RanNum7.def", 0, 1, false, 0, 2);
+        262, 153, 30, 32, const_7_humans, "RanNum7.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[7] = new button(
-        294, 153, 30, 32, SSW_RANDOM_MAP_HUMANS_LAST, "RanNum8.def", 0, 1, false, 0, 2);
+        294, 153, 30, 32, const_8_humans, "RanNum8.def", 0, 1, false, 0, 2);
     m_humanPlayerButtons[8] = new button(
-        326, 153, 55, 32, SSW_RANDOM_MAP_HUMANS_ANY, "RanRand.def", 0, 1, false, 0, 2);
+        326, 153, 55, 32, const_random_humans, "RanRand.def", 0, 1, false, 0, 2);
     int i;
-    for (i = 0; i < SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1; ++i) {
+    for (i = 0; i < const_random_humans - const_1_human + 1; ++i) {
         m_humanPlayerButtons[i]->set_highlighted_frame(2);
         m_humanPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanPlayerButtons[i]);
@@ -2883,26 +2883,26 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 199, 250, 16, (*GameText)[GENERAL_TEXT_HUMAN_OR_COMPUTER_TEAMS], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_HUMAN_TEAMS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_human_teams_label, font::LEFT_JUSTIFIED, 0, 8));
     m_humanTeamButtons[0] = new button(
-        70, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 219, 30, 32, const_no_human_teams, "RanNum0.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[1] = new button(
-        102, 219, 30, 24, SSW_RANDOM_MAP_HUMAN_TEAMS_1, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 219, 30, 24, const_1_human_team, "RanNum1.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[2] = new button(
-        134, 219, 30, 24, SSW_RANDOM_MAP_HUMAN_TEAMS_2, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 219, 30, 24, const_2_human_teams, "RanNum2.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[3] = new button(
-        166, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_3, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 219, 30, 32, const_3_human_teams, "RanNum3.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[4] = new button(
-        198, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_4, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 219, 30, 32, const_4_human_teams, "RanNum4.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[5] = new button(
-        230, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_5, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 219, 30, 32, const_5_human_teams, "RanNum5.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[6] = new button(
-        262, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_6, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 219, 30, 32, const_6_human_teams, "RanNum6.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[7] = new button(
-        294, 219, 30, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
+        294, 219, 30, 32, const_7_human_teams, "RanNum7.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[8] = new button(
-        326, 219, 55, 32, SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1; ++i) {
+        326, 219, 55, 32, const_random_human_teams, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < const_random_human_teams - const_no_human_teams + 1; ++i) {
         m_humanTeamButtons[i]->set_highlighted_frame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanTeamButtons[i]);
@@ -2910,26 +2910,26 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 265, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_PLAYERS], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_COMPUTERS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_computer_positions_label, font::LEFT_JUSTIFIED, 0, 8));
     m_computerPlayerButtons[0] = new button(
-        70, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_FIRST, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 285, 30, 32, const_no_computers, "RanNum0.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[1] = new button(
-        102, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_1, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 285, 30, 32, const_1_computer, "RanNum1.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[2] = new button(
-        134, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_2, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 285, 30, 32, const_2_computers, "RanNum2.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[3] = new button(
-        166, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_3, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 285, 30, 32, const_3_computers, "RanNum3.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[4] = new button(
-        198, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_4, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 285, 30, 32, const_4_computers, "RanNum4.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[5] = new button(
-        230, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_5, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 285, 30, 32, const_5_computers, "RanNum5.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[6] = new button(
-        262, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_6, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 285, 30, 32, const_6_computers, "RanNum6.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[7] = new button(
-        294, 285, 30, 32, SSW_RANDOM_MAP_COMPUTERS_LAST, "RanNum7.def", 0, 1, false, 0, 2);
+        294, 285, 30, 32, const_7_computers, "RanNum7.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[8] = new button(
-        326, 285, 55, 32, SSW_RANDOM_MAP_COMPUTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1; ++i) {
+        326, 285, 55, 32, const_random_computers, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < const_random_computers - const_no_computers + 1; ++i) {
         m_computerPlayerButtons[i]->set_highlighted_frame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerPlayerButtons[i]);
@@ -2937,24 +2937,24 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 331, 250, 16, (*GameText)[GENERAL_TEXT_COMPUTER_ONLY_TEAMS], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_COMPUTER_TEAMS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_computer_teams_label, font::LEFT_JUSTIFIED, 0, 8));
     m_computerTeamButtons[0] = new button(
-        70, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST, "RanNum0.def", 0, 1, false, 0, 2);
+        70, 351, 30, 32, const_no_computer_teams, "RanNum0.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[1] = new button(
-        102, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_1, "RanNum1.def", 0, 1, false, 0, 2);
+        102, 351, 30, 32, const_1_computer_team, "RanNum1.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[2] = new button(
-        134, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_2, "RanNum2.def", 0, 1, false, 0, 2);
+        134, 351, 30, 32, const_2_computer_teams, "RanNum2.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[3] = new button(
-        166, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_3, "RanNum3.def", 0, 1, false, 0, 2);
+        166, 351, 30, 32, const_3_computer_teams, "RanNum3.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[4] = new button(
-        198, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_4, "RanNum4.def", 0, 1, false, 0, 2);
+        198, 351, 30, 32, const_4_computer_teams, "RanNum4.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[5] = new button(
-        230, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_5, "RanNum5.def", 0, 1, false, 0, 2);
+        230, 351, 30, 32, const_5_computer_teams, "RanNum5.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[6] = new button(
-        262, 351, 30, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST, "RanNum6.def", 0, 1, false, 0, 2);
+        262, 351, 30, 32, const_6_computer_teams, "RanNum6.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[7] = new button(
-        326, 351, 55, 32, SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1; ++i) {
+        326, 351, 55, 32, const_random_computer_teams, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < const_random_computer_teams - const_no_computer_teams + 1; ++i) {
         m_computerTeamButtons[i]->set_highlighted_frame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerTeamButtons[i]);
@@ -2962,16 +2962,16 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 398, 105, 16, (*GameText)[GENERAL_TEXT_WATER_CONTENT], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_WATER_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_water_label, font::LEFT_JUSTIFIED, 0, 8));
     m_waterContentButtons[0] = new button(
-        70, 419, 83, 32, SSW_RANDOM_MAP_WATER_NONE, "RanNone.def", 0, 1, false, 0, 2);
+        70, 419, 83, 32, const_no_water, "RanNone.def", 0, 1, false, 0, 2);
     m_waterContentButtons[1] = new button(
-        155, 419, 83, 32, SSW_RANDOM_MAP_WATER_NORMAL, "RanNorm.def", 0, 1, false, 0, 2);
+        155, 419, 83, 32, const_normal_water, "RanNorm.def", 0, 1, false, 0, 2);
     m_waterContentButtons[2] = new button(
-        240, 419, 83, 32, SSW_RANDOM_MAP_WATER_ISLANDS, "RanIsld.def", 0, 1, false, 0, 2);
+        240, 419, 83, 32, const_islands, "RanIsld.def", 0, 1, false, 0, 2);
     m_waterContentButtons[3] = new button(
-        326, 419, 55, 32, SSW_RANDOM_MAP_WATER_RANDOM, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_WATER_RANDOM - SSW_RANDOM_MAP_WATER_NONE + 1; ++i) {
+        326, 419, 55, 32, const_random_water, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < const_random_water - const_no_water + 1; ++i) {
         m_waterContentButtons[i]->set_highlighted_frame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
@@ -2979,23 +2979,23 @@ void TSingleSelectionWindow::create_random_map_widgets()
 
     Widgets.push_back(new textWidget(
         71, 465, 105, 16, (*GameText)[GENERAL_TEXT_MONSTER_STRENGTH], "smalfont.fnt",
-        font::PRIMARY, SSW_RANDOM_MAP_MONSTERS_LABEL, font::LEFT_JUSTIFIED, 0, 8));
+        font::PRIMARY, const_monster_strength_label, font::LEFT_JUSTIFIED, 0, 8));
     m_monsterStrengthButtons[0] = new button(
-        70, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_WEAK, "RanWeak.def", 0, 1, false, 0, 2);
+        70, 485, 83, 32, const_weak_monsters, "RanWeak.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[1] = new button(
-        155, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_NORMAL, "RanNorm.def", 0, 1, false, 0, 2);
+        155, 485, 83, 32, const_normal_monsters, "RanNorm.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[2] = new button(
-        240, 485, 83, 32, SSW_RANDOM_MAP_MONSTERS_STRONG, "RanStrg.def", 0, 1, false, 0, 2);
+        240, 485, 83, 32, const_strong_monsters, "RanStrg.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[3] = new button(
-        326, 485, 55, 32, SSW_RANDOM_MAP_MONSTERS_ANY, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_WEAK + 1; ++i) {
+        326, 485, 55, 32, const_random_monsters, "RanRand.def", 0, 1, false, 0, 2);
+    for (i = 0; i < const_random_monsters - const_weak_monsters + 1; ++i) {
         m_monsterStrengthButtons[i]->set_highlighted_frame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);
     }
 
     Widgets.push_back(new button(
-        57, 535, 337, 40, SSW_SHOW_RANDOM_MAPS, "RanShow.def", 0, 1, false, 0, 2));
+        57, 535, 337, 40, const_show_saved_random_maps, "RanShow.def", 0, 1, false, 0, 2));
 }
 
 VA(0x0057ef70, 0x3B9)
@@ -3005,27 +3005,27 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
     if (!m_inRandomMapOptions)
         return;
     int i;
-    for (i = SSW_RANDOM_MAP_SIZE_SMALL; i <= SSW_RANDOM_MAP_SIZE_XLARGE; ++i)
+    for (i = const_small_map; i <= const_huge_map; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     switch (m_mapSize) {
     case MAP_DIMENSION_SMALL:
-        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_SMALL, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_small_map, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_MEDIUM:
-        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_MEDIUM, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_medium_map, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_LARGE:
-        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_LARGE, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_large_map, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_EXTRA_LARGE:
-        WidgetSetStatus(SSW_RANDOM_MAP_SIZE_XLARGE, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_huge_map, widget::WIDGET_HIGHLIGHTED);
         break;
     }
     if (m_mapLevels == 1)
-        WidgetClearStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(const_map_levels, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(SSW_RANDOM_MAP_UNDERGROUND, widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_HUMANS_FIRST; i <= SSW_RANDOM_MAP_HUMANS_ANY; ++i)
+        WidgetSetStatus(const_map_levels, widget::WIDGET_HIGHLIGHTED);
+    for (i = const_1_human; i <= const_random_humans; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     int minHumanPlayerCount = m_humanPlayerCount;
     int maxHumanPlayerCount = m_humanPlayerCount;
@@ -3034,67 +3034,67 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         maxHumanPlayerCount = kNumPlayers;
     }
     if (m_humanPlayerCount == -1)
-        WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_ANY, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_humans, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(SSW_RANDOM_MAP_HUMANS_FIRST + m_humanPlayerCount - 1,
+        WidgetSetStatus(const_1_human + m_humanPlayerCount - 1,
                         widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_ANY; ++i)
+    for (i = const_no_human_teams; i <= const_random_human_teams; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_HUMAN_TEAMS_1;
-         i < maxHumanPlayerCount + SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; ++i)
+    for (i = const_1_human_team;
+         i < maxHumanPlayerCount + const_no_human_teams; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_LAST; ++i)
+    for (; i <= const_7_human_teams; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     if (m_humanTeamCount == -1)
-        WidgetSetStatus(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_human_teams, widget::WIDGET_HIGHLIGHTED);
     else {
         int humanTeams = min(maxHumanPlayerCount, m_humanTeamCount);
-        WidgetSetStatus(humanTeams + SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST,
+        WidgetSetStatus(humanTeams + const_no_human_teams,
                         widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = SSW_RANDOM_MAP_COMPUTERS_FIRST; i <= SSW_RANDOM_MAP_COMPUTERS_ANY; ++i)
+    for (i = const_no_computers; i <= const_random_computers; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_COMPUTERS_1;
-         i <= SSW_RANDOM_MAP_COMPUTERS_ANY - minHumanPlayerCount; ++i)
+    for (i = const_1_computer;
+         i <= const_random_computers - minHumanPlayerCount; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= SSW_RANDOM_MAP_COMPUTERS_LAST; ++i)
+    for (; i <= const_7_computers; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int maxComputerPlayerCount = min(kNumPlayers - minHumanPlayerCount,
                                      m_computerPlayerCount);
     if (m_computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
-        WidgetSetStatus(SSW_RANDOM_MAP_COMPUTERS_ANY, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_computers, widget::WIDGET_HIGHLIGHTED);
     } else {
-        WidgetSetStatus(maxComputerPlayerCount + SSW_RANDOM_MAP_COMPUTERS_FIRST,
+        WidgetSetStatus(maxComputerPlayerCount + const_no_computers,
                         widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY; ++i)
+    for (i = const_no_computer_teams; i <= const_random_computer_teams; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_COMPUTER_TEAMS_1;
-         i < maxComputerPlayerCount + SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; ++i)
+    for (i = const_1_computer_team;
+         i < maxComputerPlayerCount + const_no_computer_teams; ++i)
         WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
-    for (; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST; ++i)
+    for (; i <= const_6_computer_teams; ++i)
         WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     if (m_computerTeamCount == -1)
-        WidgetSetStatus(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_computer_teams, widget::WIDGET_HIGHLIGHTED);
     else {
         int computerTeams = min(maxComputerPlayerCount, m_computerTeamCount);
-        WidgetSetStatus(computerTeams + SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST,
+        WidgetSetStatus(computerTeams + const_no_computer_teams,
                         widget::WIDGET_HIGHLIGHTED);
     }
-    for (i = SSW_RANDOM_MAP_WATER_NONE; i <= SSW_RANDOM_MAP_WATER_RANDOM; ++i)
+    for (i = const_no_water; i <= const_random_water; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_waterContent == RMG_WATER_RANDOM)
-        WidgetSetStatus(SSW_RANDOM_MAP_WATER_RANDOM, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_water, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_waterContent + SSW_RANDOM_MAP_WATER_NONE,
+        WidgetSetStatus(m_waterContent + const_no_water,
                         widget::WIDGET_HIGHLIGHTED);
-    for (i = SSW_RANDOM_MAP_MONSTERS_WEAK; i <= SSW_RANDOM_MAP_MONSTERS_ANY; ++i)
+    for (i = const_weak_monsters; i <= const_random_monsters; ++i)
         WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_monsterStrength == -1)
-        WidgetSetStatus(SSW_RANDOM_MAP_MONSTERS_ANY, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(const_random_monsters, widget::WIDGET_HIGHLIGHTED);
     else
-        WidgetSetStatus(m_monsterStrength + SSW_RANDOM_MAP_MONSTERS_WEAK,
+        WidgetSetStatus(m_monsterStrength + const_weak_monsters,
                         widget::WIDGET_HIGHLIGHTED);
 }
 
@@ -3279,64 +3279,64 @@ void TSingleSelectionWindow::setup_random_map()
     // Dead in retail (debug build only; SoD 3.1 /Od 0x674e40, unconfirmed
     // in Complete): the generate button create_random_map_widgets makes.
 #ifdef _DEBUG
-    GetWidget(SSW_GENERATE_RANDOM_MAP)->show();
+    GetWidget(const_create_map)->show();
 #endif
-    GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->show();
-    GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->show();
-    GetWidget(SSW_RANDOM_MAP_SIZE_LARGE)->show();
-    GetWidget(SSW_RANDOM_MAP_SIZE_XLARGE)->show();
-    GetWidget(SSW_RANDOM_MAP_UNDERGROUND)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_FIRST)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_2)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_3)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_4)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_5)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_6)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_7)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_LAST)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_ANY)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_1)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_2)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_3)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_4)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_5)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_6)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LAST)->show();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_FIRST)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_1)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_2)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_3)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_4)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_5)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_6)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LAST)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_ANY)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_1)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_2)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_3)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_4)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_5)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->show();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_NONE)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_NORMAL)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_ISLANDS)->show();
-    GetWidget(SSW_RANDOM_MAP_WATER_RANDOM)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_LABEL)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_WEAK)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_NORMAL)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_STRONG)->show();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->show();
-    GetWidget(SSW_SHOW_RANDOM_MAPS)->show();
+    GetWidget(const_map_size_label)->show();
+    GetWidget(const_small_map)->show();
+    GetWidget(const_medium_map)->show();
+    GetWidget(const_large_map)->show();
+    GetWidget(const_huge_map)->show();
+    GetWidget(const_map_levels)->show();
+    GetWidget(const_human_positions_label)->show();
+    GetWidget(const_1_human)->show();
+    GetWidget(const_2_humans)->show();
+    GetWidget(const_3_humans)->show();
+    GetWidget(const_4_humans)->show();
+    GetWidget(const_5_humans)->show();
+    GetWidget(const_6_humans)->show();
+    GetWidget(const_7_humans)->show();
+    GetWidget(const_8_humans)->show();
+    GetWidget(const_random_humans)->show();
+    GetWidget(const_human_teams_label)->show();
+    GetWidget(const_no_human_teams)->show();
+    GetWidget(const_1_human_team)->show();
+    GetWidget(const_2_human_teams)->show();
+    GetWidget(const_3_human_teams)->show();
+    GetWidget(const_4_human_teams)->show();
+    GetWidget(const_5_human_teams)->show();
+    GetWidget(const_6_human_teams)->show();
+    GetWidget(const_7_human_teams)->show();
+    GetWidget(const_random_human_teams)->show();
+    GetWidget(const_computer_positions_label)->show();
+    GetWidget(const_no_computers)->show();
+    GetWidget(const_1_computer)->show();
+    GetWidget(const_2_computers)->show();
+    GetWidget(const_3_computers)->show();
+    GetWidget(const_4_computers)->show();
+    GetWidget(const_5_computers)->show();
+    GetWidget(const_6_computers)->show();
+    GetWidget(const_7_computers)->show();
+    GetWidget(const_random_computers)->show();
+    GetWidget(const_computer_teams_label)->show();
+    GetWidget(const_no_computer_teams)->show();
+    GetWidget(const_1_computer_team)->show();
+    GetWidget(const_2_computer_teams)->show();
+    GetWidget(const_3_computer_teams)->show();
+    GetWidget(const_4_computer_teams)->show();
+    GetWidget(const_5_computer_teams)->show();
+    GetWidget(const_6_computer_teams)->show();
+    GetWidget(const_random_computer_teams)->show();
+    GetWidget(const_water_label)->show();
+    GetWidget(const_no_water)->show();
+    GetWidget(const_normal_water)->show();
+    GetWidget(const_islands)->show();
+    GetWidget(const_random_water)->show();
+    GetWidget(const_monster_strength_label)->show();
+    GetWidget(const_weak_monsters)->show();
+    GetWidget(const_normal_monsters)->show();
+    GetWidget(const_strong_monsters)->show();
+    GetWidget(const_random_monsters)->show();
+    GetWidget(const_show_saved_random_maps)->show();
 
     UpdateGameVars();
     m_inRandomMapOptions = true;
@@ -3485,7 +3485,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     ShowWidget(ALL_FILTER_ID);
     ShowWidget(SORT_NUMBER_ID);
     ShowWidget(SORT_SIZE_ID);
-    ShowWidget(SSW_SORT_VERSION);
+    ShowWidget(k_sort_version);
     ShowWidget(SORT_ALPHA_ID);
     ShowWidget(SORT_VICTORY_ID);
     ShowWidget(SORT_LOSS_ID);
@@ -3720,7 +3720,7 @@ void TSingleSelectionWindow::TurnOffScenarioOptions()
     GetWidget(ALL_FILTER_ID)->hide();
     GetWidget(SORT_NUMBER_ID)->hide();
     GetWidget(SORT_SIZE_ID)->hide();
-    GetWidget(SSW_SORT_VERSION)->hide();
+    GetWidget(k_sort_version)->hide();
     GetWidget(SORT_ALPHA_ID)->hide();
     GetWidget(SORT_VICTORY_ID)->hide();
     GetWidget(SORT_LOSS_ID)->hide();
@@ -3777,64 +3777,64 @@ void TSingleSelectionWindow::turn_off_random_map()
     // Dead in retail (debug build only; SoD 3.1 /Od 0x676e20, unconfirmed
     // in Complete): the generate button.
 #ifdef _DEBUG
-    GetWidget(SSW_GENERATE_RANDOM_MAP)->hide();
+    GetWidget(const_create_map)->hide();
 #endif
-    GetWidget(SSW_RANDOM_MAP_SIZE_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_SIZE_SMALL)->hide();
-    GetWidget(SSW_RANDOM_MAP_SIZE_MEDIUM)->hide();
-    GetWidget(SSW_RANDOM_MAP_SIZE_LARGE)->hide();
-    GetWidget(SSW_RANDOM_MAP_SIZE_XLARGE)->hide();
-    GetWidget(SSW_RANDOM_MAP_UNDERGROUND)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_FIRST)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_2)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_3)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_4)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_5)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_6)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_7)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_LAST)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMANS_ANY)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_1)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_2)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_3)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_4)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_5)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_6)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_LAST)->hide();
-    GetWidget(SSW_RANDOM_MAP_HUMAN_TEAMS_ANY)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_FIRST)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_1)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_2)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_3)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_4)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_5)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_6)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_LAST)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTERS_ANY)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_1)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_2)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_3)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_4)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_5)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST)->hide();
-    GetWidget(SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_NONE)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_NORMAL)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_ISLANDS)->hide();
-    GetWidget(SSW_RANDOM_MAP_WATER_RANDOM)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_LABEL)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_WEAK)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_NORMAL)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_STRONG)->hide();
-    GetWidget(SSW_RANDOM_MAP_MONSTERS_ANY)->hide();
-    GetWidget(SSW_SHOW_RANDOM_MAPS)->hide();
+    GetWidget(const_map_size_label)->hide();
+    GetWidget(const_small_map)->hide();
+    GetWidget(const_medium_map)->hide();
+    GetWidget(const_large_map)->hide();
+    GetWidget(const_huge_map)->hide();
+    GetWidget(const_map_levels)->hide();
+    GetWidget(const_human_positions_label)->hide();
+    GetWidget(const_1_human)->hide();
+    GetWidget(const_2_humans)->hide();
+    GetWidget(const_3_humans)->hide();
+    GetWidget(const_4_humans)->hide();
+    GetWidget(const_5_humans)->hide();
+    GetWidget(const_6_humans)->hide();
+    GetWidget(const_7_humans)->hide();
+    GetWidget(const_8_humans)->hide();
+    GetWidget(const_random_humans)->hide();
+    GetWidget(const_human_teams_label)->hide();
+    GetWidget(const_no_human_teams)->hide();
+    GetWidget(const_1_human_team)->hide();
+    GetWidget(const_2_human_teams)->hide();
+    GetWidget(const_3_human_teams)->hide();
+    GetWidget(const_4_human_teams)->hide();
+    GetWidget(const_5_human_teams)->hide();
+    GetWidget(const_6_human_teams)->hide();
+    GetWidget(const_7_human_teams)->hide();
+    GetWidget(const_random_human_teams)->hide();
+    GetWidget(const_computer_positions_label)->hide();
+    GetWidget(const_no_computers)->hide();
+    GetWidget(const_1_computer)->hide();
+    GetWidget(const_2_computers)->hide();
+    GetWidget(const_3_computers)->hide();
+    GetWidget(const_4_computers)->hide();
+    GetWidget(const_5_computers)->hide();
+    GetWidget(const_6_computers)->hide();
+    GetWidget(const_7_computers)->hide();
+    GetWidget(const_random_computers)->hide();
+    GetWidget(const_computer_teams_label)->hide();
+    GetWidget(const_no_computer_teams)->hide();
+    GetWidget(const_1_computer_team)->hide();
+    GetWidget(const_2_computer_teams)->hide();
+    GetWidget(const_3_computer_teams)->hide();
+    GetWidget(const_4_computer_teams)->hide();
+    GetWidget(const_5_computer_teams)->hide();
+    GetWidget(const_6_computer_teams)->hide();
+    GetWidget(const_random_computer_teams)->hide();
+    GetWidget(const_water_label)->hide();
+    GetWidget(const_no_water)->hide();
+    GetWidget(const_normal_water)->hide();
+    GetWidget(const_islands)->hide();
+    GetWidget(const_random_water)->hide();
+    GetWidget(const_monster_strength_label)->hide();
+    GetWidget(const_weak_monsters)->hide();
+    GetWidget(const_normal_monsters)->hide();
+    GetWidget(const_strong_monsters)->hide();
+    GetWidget(const_random_monsters)->hide();
+    GetWidget(const_show_saved_random_maps)->hide();
     m_inRandomMapOptions = false;
 }
 
@@ -5499,52 +5499,52 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         case HANDICAP6_ID:
         case HANDICAP7_ID:
         case HANDICAP8_ID:
-        case SSW_RANDOM_MAP_HUMANS_FIRST:
-        case SSW_RANDOM_MAP_HUMANS_2:
-        case SSW_RANDOM_MAP_HUMANS_3:
-        case SSW_RANDOM_MAP_HUMANS_4:
-        case SSW_RANDOM_MAP_HUMANS_5:
-        case SSW_RANDOM_MAP_HUMANS_6:
-        case SSW_RANDOM_MAP_HUMANS_7:
-        case SSW_RANDOM_MAP_HUMANS_LAST:
-        case SSW_RANDOM_MAP_HUMANS_ANY:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_1:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_2:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_3:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_4:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_5:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_6:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
-        case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
+        case const_1_human:
+        case const_2_humans:
+        case const_3_humans:
+        case const_4_humans:
+        case const_5_humans:
+        case const_6_humans:
+        case const_7_humans:
+        case const_8_humans:
+        case const_random_humans:
+        case const_no_human_teams:
+        case const_1_human_team:
+        case const_2_human_teams:
+        case const_3_human_teams:
+        case const_4_human_teams:
+        case const_5_human_teams:
+        case const_6_human_teams:
+        case const_7_human_teams:
+        case const_random_human_teams:
         // Both native dispatchers also broadcast the computer-row label (306).
-        case SSW_RANDOM_MAP_COMPUTERS_LABEL:
-        case SSW_RANDOM_MAP_COMPUTERS_FIRST:
-        case SSW_RANDOM_MAP_COMPUTERS_1:
-        case SSW_RANDOM_MAP_COMPUTERS_2:
-        case SSW_RANDOM_MAP_COMPUTERS_3:
-        case SSW_RANDOM_MAP_COMPUTERS_4:
-        case SSW_RANDOM_MAP_COMPUTERS_5:
-        case SSW_RANDOM_MAP_COMPUTERS_6:
-        case SSW_RANDOM_MAP_COMPUTERS_LAST:
-        case SSW_RANDOM_MAP_COMPUTERS_ANY:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_1:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_2:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_3:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_4:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_5:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
-        case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
-        case SSW_RANDOM_MAP_WATER_NONE:
-        case SSW_RANDOM_MAP_WATER_NORMAL:
-        case SSW_RANDOM_MAP_WATER_ISLANDS:
-        case SSW_RANDOM_MAP_WATER_RANDOM:
-        case SSW_RANDOM_MAP_MONSTERS_WEAK:
-        case SSW_RANDOM_MAP_MONSTERS_NORMAL:
-        case SSW_RANDOM_MAP_MONSTERS_STRONG:
-        case SSW_RANDOM_MAP_MONSTERS_ANY:
-        case SSW_SHOW_RANDOM_MAPS: {
+        case const_computer_positions_label:
+        case const_no_computers:
+        case const_1_computer:
+        case const_2_computers:
+        case const_3_computers:
+        case const_4_computers:
+        case const_5_computers:
+        case const_6_computers:
+        case const_7_computers:
+        case const_random_computers:
+        case const_no_computer_teams:
+        case const_1_computer_team:
+        case const_2_computer_teams:
+        case const_3_computer_teams:
+        case const_4_computer_teams:
+        case const_5_computer_teams:
+        case const_6_computer_teams:
+        case const_random_computer_teams:
+        case const_no_water:
+        case const_normal_water:
+        case const_islands:
+        case const_random_water:
+        case const_weak_monsters:
+        case const_normal_monsters:
+        case const_strong_monsters:
+        case const_random_monsters:
+        case const_show_saved_random_maps: {
             CClickMsg netMsg(msg.codeY);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             break;
@@ -5705,7 +5705,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         this->Update();
         break;
 
-    case SSW_GENERATE_RANDOM_MAP: {
+    case const_create_map: {
         if (make_random_map(getRandomMapName().c_str()))
             NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -5713,109 +5713,109 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         break;
     }
 
-    case SSW_RANDOM_MAP_SIZE_SMALL:
+    case const_small_map:
         m_mapSize = MAP_DIMENSION_SMALL;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_SIZE_MEDIUM:
+    case const_medium_map:
         m_mapSize = MAP_DIMENSION_MEDIUM;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_SIZE_LARGE:
+    case const_large_map:
         m_mapSize = MAP_DIMENSION_LARGE;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_SIZE_XLARGE:
+    case const_huge_map:
         m_mapSize = MAP_DIMENSION_EXTRA_LARGE;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_UNDERGROUND:
+    case const_map_levels:
         m_mapLevels = 3 - m_mapLevels;  // 1 <-> 2
         update_random_map();
         break;
 
-    case SSW_RANDOM_MAP_HUMANS_FIRST:
-    case SSW_RANDOM_MAP_HUMANS_2:
-    case SSW_RANDOM_MAP_HUMANS_3:
-    case SSW_RANDOM_MAP_HUMANS_4:
-    case SSW_RANDOM_MAP_HUMANS_5:
-    case SSW_RANDOM_MAP_HUMANS_6:
-    case SSW_RANDOM_MAP_HUMANS_7:
-    case SSW_RANDOM_MAP_HUMANS_LAST:
-        m_humanPlayerCount = msg.codeY - SSW_RANDOM_MAP_HUMANS_FIRST + 1;
+    case const_1_human:
+    case const_2_humans:
+    case const_3_humans:
+    case const_4_humans:
+    case const_5_humans:
+    case const_6_humans:
+    case const_7_humans:
+    case const_8_humans:
+        m_humanPlayerCount = msg.codeY - const_1_human + 1;
         update_random_map();
         set_random_header();
         break;
-    case SSW_RANDOM_MAP_HUMANS_ANY:
+    case const_random_humans:
         m_humanPlayerCount = -1;
         update_random_map();
         set_random_header();
         break;
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_1:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_2:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_3:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_4:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_5:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_6:
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_LAST:
-        m_humanTeamCount = msg.codeY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST;
+    case const_no_human_teams:
+    case const_1_human_team:
+    case const_2_human_teams:
+    case const_3_human_teams:
+    case const_4_human_teams:
+    case const_5_human_teams:
+    case const_6_human_teams:
+    case const_7_human_teams:
+        m_humanTeamCount = msg.codeY - const_no_human_teams;
         update_random_map();
         set_random_header();
         break;
-    case SSW_RANDOM_MAP_HUMAN_TEAMS_ANY:
+    case const_random_human_teams:
         m_humanTeamCount = -1;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_COMPUTERS_FIRST:
-    case SSW_RANDOM_MAP_COMPUTERS_1:
-    case SSW_RANDOM_MAP_COMPUTERS_2:
-    case SSW_RANDOM_MAP_COMPUTERS_3:
-    case SSW_RANDOM_MAP_COMPUTERS_4:
-    case SSW_RANDOM_MAP_COMPUTERS_5:
-    case SSW_RANDOM_MAP_COMPUTERS_6:
-    case SSW_RANDOM_MAP_COMPUTERS_LAST:
-        m_computerPlayerCount = msg.codeY - SSW_RANDOM_MAP_COMPUTERS_FIRST;
+    case const_no_computers:
+    case const_1_computer:
+    case const_2_computers:
+    case const_3_computers:
+    case const_4_computers:
+    case const_5_computers:
+    case const_6_computers:
+    case const_7_computers:
+        m_computerPlayerCount = msg.codeY - const_no_computers;
         update_random_map();
         set_random_header();
         break;
-    case SSW_RANDOM_MAP_COMPUTERS_ANY:
+    case const_random_computers:
         m_computerPlayerCount = -1;
         update_random_map();
         set_random_header();
         break;
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_1:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_2:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_3:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_4:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_5:
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST:
-        m_computerTeamCount = msg.codeY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST;
+    case const_no_computer_teams:
+    case const_1_computer_team:
+    case const_2_computer_teams:
+    case const_3_computer_teams:
+    case const_4_computer_teams:
+    case const_5_computer_teams:
+    case const_6_computer_teams:
+        m_computerTeamCount = msg.codeY - const_no_computer_teams;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY:
+    case const_random_computer_teams:
         m_computerTeamCount = -1;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_WATER_NONE:
-    case SSW_RANDOM_MAP_WATER_NORMAL:
-    case SSW_RANDOM_MAP_WATER_ISLANDS:
-    case SSW_RANDOM_MAP_WATER_RANDOM:
-        m_waterContent = msg.codeY - SSW_RANDOM_MAP_WATER_NONE;
+    case const_no_water:
+    case const_normal_water:
+    case const_islands:
+    case const_random_water:
+        m_waterContent = msg.codeY - const_no_water;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_MONSTERS_WEAK:
-    case SSW_RANDOM_MAP_MONSTERS_NORMAL:
-    case SSW_RANDOM_MAP_MONSTERS_STRONG:
-        m_monsterStrength = msg.codeY - SSW_RANDOM_MAP_MONSTERS_WEAK;
+    case const_weak_monsters:
+    case const_normal_monsters:
+    case const_strong_monsters:
+        m_monsterStrength = msg.codeY - const_weak_monsters;
         update_random_map();
         break;
-    case SSW_RANDOM_MAP_MONSTERS_ANY:
+    case const_random_monsters:
         m_monsterStrength = -1;
         update_random_map();
         break;
-    case SSW_SHOW_RANDOM_MAPS:
+    case const_show_saved_random_maps:
         show_saved_random_maps();
         break;
 
@@ -5887,7 +5887,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case SORT_NUMBER_ID:
         OnSortMaps(SORT_MAPS_BY_PLAYERS);
         break;
-    case SSW_SORT_VERSION:
+    case k_sort_version:
         OnSortMaps(SORT_MAPS_BY_VERSION);
         break;
     case SORT_SIZE_ID:

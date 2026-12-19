@@ -221,7 +221,8 @@ public:
     // construction and message dispatch. The random map pane and version
     // sort move later IDs by 2 to 62 (EASY_ID 105 to 107, FACE_ID_1 300
     // to 362). HERO_SETTING_1_ID and FLAG_RCLICK_ID follow the final +62
-    // shift. SSW_* names are inferred from the Windows controls.
+    // shift. Help.txt names controls 192, 279..335 and 342. The SSW_*
+    // names come from the roles of the Windows widgets.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         HELP_START = BACKGROUND_ID,
@@ -295,7 +296,7 @@ public:
         // Retail OnWidgetDeselect sends request 3 for 190 and request 1 for 191.
         SORT_NUMBER_ID = 190,
         SORT_SIZE_ID = 191,
-        SSW_SORT_VERSION = 192,
+        k_sort_version = 192,
         SORT_ALPHA_ID = 193,
         SORT_VICTORY_ID = 194,
         SORT_LOSS_ID = 195,
@@ -371,74 +372,72 @@ public:
         HERO_POSITION_6_ID = 268,
         HERO_POSITION_7_ID = 269,
         HERO_POSITION_8_ID = 270,
-        SSW_GENERATE_RANDOM_MAP = 279,
-        // The random-map pane (create_random_map_widgets): map size,
-        // underground, then the human/human-team/computer/computer-team counts
-        // (each with a trailing random button), water, monster strength and the
-        // generated-map list button. The 306 label is the computer row's caption.
-        SSW_RANDOM_MAP_SIZE_LABEL = 280,
-        SSW_RANDOM_MAP_SIZE_SMALL = 281,
-        SSW_RANDOM_MAP_SIZE_MEDIUM = 282,
-        SSW_RANDOM_MAP_SIZE_LARGE = 283,
-        SSW_RANDOM_MAP_SIZE_XLARGE = 284,
-        SSW_RANDOM_MAP_UNDERGROUND = 285,
-        SSW_RANDOM_MAP_HUMANS_LABEL = 286,
-        SSW_RANDOM_MAP_HUMANS_FIRST = 287,
-        SSW_RANDOM_MAP_HUMANS_2 = 288,
-        SSW_RANDOM_MAP_HUMANS_3 = 289,
-        SSW_RANDOM_MAP_HUMANS_4 = 290,
-        SSW_RANDOM_MAP_HUMANS_5 = 291,
-        SSW_RANDOM_MAP_HUMANS_6 = 292,
-        SSW_RANDOM_MAP_HUMANS_7 = 293,
-        SSW_RANDOM_MAP_HUMANS_LAST = 294,
-        SSW_RANDOM_MAP_HUMANS_ANY = 295,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_LABEL = 296,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST = 297,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_1 = 298,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_2 = 299,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_3 = 300,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_4 = 301,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_5 = 302,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_6 = 303,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_LAST = 304,
-        SSW_RANDOM_MAP_HUMAN_TEAMS_ANY = 305,
-        SSW_RANDOM_MAP_COMPUTERS_LABEL = 306,
-        SSW_RANDOM_MAP_COMPUTERS_FIRST = 307,
-        SSW_RANDOM_MAP_COMPUTERS_1 = 308,
-        SSW_RANDOM_MAP_COMPUTERS_2 = 309,
-        SSW_RANDOM_MAP_COMPUTERS_3 = 310,
-        SSW_RANDOM_MAP_COMPUTERS_4 = 311,
-        SSW_RANDOM_MAP_COMPUTERS_5 = 312,
-        SSW_RANDOM_MAP_COMPUTERS_6 = 313,
-        SSW_RANDOM_MAP_COMPUTERS_LAST = 314,
-        SSW_RANDOM_MAP_COMPUTERS_ANY = 315,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_LABEL = 316,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST = 317,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_1 = 318,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_2 = 319,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_3 = 320,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_4 = 321,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_5 = 322,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_LAST = 323,
-        SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY = 324,
-        SSW_RANDOM_MAP_WATER_LABEL = 325,
-        SSW_RANDOM_MAP_WATER_NONE = 326,
-        SSW_RANDOM_MAP_WATER_NORMAL = 327,
-        SSW_RANDOM_MAP_WATER_ISLANDS = 328,
-        SSW_RANDOM_MAP_WATER_RANDOM = 329,
-        SSW_RANDOM_MAP_MONSTERS_LABEL = 330,
-        SSW_RANDOM_MAP_MONSTERS_WEAK = 331,
-        SSW_RANDOM_MAP_MONSTERS_NORMAL = 332,
-        SSW_RANDOM_MAP_MONSTERS_STRONG = 333,
-        SSW_RANDOM_MAP_MONSTERS_ANY = 334,
-        SSW_SHOW_RANDOM_MAPS = 335,
+
+        // Help.txt retains the Windows names for the map controls.
+        const_create_map = 279,
+        const_map_size_label = 280,
+        const_small_map = 281,
+        const_medium_map = 282,
+        const_large_map = 283,
+        const_huge_map = 284,
+        const_map_levels = 285,
+        const_human_positions_label = 286,
+        const_1_human = 287,
+        const_2_humans = 288,
+        const_3_humans = 289,
+        const_4_humans = 290,
+        const_5_humans = 291,
+        const_6_humans = 292,
+        const_7_humans = 293,
+        const_8_humans = 294,
+        const_random_humans = 295,
+        const_human_teams_label = 296,
+        const_no_human_teams = 297,
+        const_1_human_team = 298,
+        const_2_human_teams = 299,
+        const_3_human_teams = 300,
+        const_4_human_teams = 301,
+        const_5_human_teams = 302,
+        const_6_human_teams = 303,
+        const_7_human_teams = 304,
+        const_random_human_teams = 305,
+        const_computer_positions_label = 306,
+        const_no_computers = 307,
+        const_1_computer = 308,
+        const_2_computers = 309,
+        const_3_computers = 310,
+        const_4_computers = 311,
+        const_5_computers = 312,
+        const_6_computers = 313,
+        const_7_computers = 314,
+        const_random_computers = 315,
+        const_computer_teams_label = 316,
+        const_no_computer_teams = 317,
+        const_1_computer_team = 318,
+        const_2_computer_teams = 319,
+        const_3_computer_teams = 320,
+        const_4_computer_teams = 321,
+        const_5_computer_teams = 322,
+        const_6_computer_teams = 323,
+        const_random_computer_teams = 324,
+        const_water_label = 325,
+        const_no_water = 326,
+        const_normal_water = 327,
+        const_islands = 328,
+        const_random_water = 329,
+        const_monster_strength_label = 330,
+        const_weak_monsters = 331,
+        const_normal_monsters = 332,
+        const_strong_monsters = 333,
+        const_random_monsters = 334,
+        const_show_saved_random_maps = 335,
         SLIDER_CHATWINDOW_ID = 336,
         SLIDER_FILEMENU_ID = 337,
         SLIDER_DURATION_ID = 338,
         PLAYER_HANDICAP_HEADER_ID = 339,
         TURN_DURATION_HEADER_ID = 340,
         STARTING_TOWN_HEADER_ID = 341,
-        SSW_AB_STARTING_TOWN_HEADER = 342,
+        STARTING_TOWN_HEADER_W_CONFLUX_ID = 342,
         STARTING_HERO_HEADER_ID = 343,
         STARTING_BONUS_HEADER_ID = 344,
         HELP_END = STARTING_BONUS_HEADER_ID,
@@ -626,12 +625,12 @@ public:
 
     // create_random_map_widgets registers the buttons in row order. The
     // counts include a random setting at the end of each row.
-    button* m_humanPlayerButtons[SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1];  // 0x18c0, ids 0x11f..0x127
-    button* m_humanTeamButtons[SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1];  // 0x18e4, ids 0x129..0x131
-    button* m_computerPlayerButtons[SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1];  // 0x1908, ids 0x133..0x13b
-    button* m_computerTeamButtons[SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1];  // 0x192c, ids 0x13d..0x144
-    button* m_waterContentButtons[SSW_RANDOM_MAP_WATER_RANDOM - SSW_RANDOM_MAP_WATER_NONE + 1];  // 0x194c, ids 0x146..0x149
-    button* m_monsterStrengthButtons[SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_WEAK + 1];  // 0x195c, ids 0x14b..0x14e
+    button* m_humanPlayerButtons[const_random_humans - const_1_human + 1];  // 0x18c0, ids 0x11f..0x127
+    button* m_humanTeamButtons[const_random_human_teams - const_no_human_teams + 1];  // 0x18e4, ids 0x129..0x131
+    button* m_computerPlayerButtons[const_random_computers - const_no_computers + 1];  // 0x1908, ids 0x133..0x13b
+    button* m_computerTeamButtons[const_random_computer_teams - const_no_computer_teams + 1];  // 0x192c, ids 0x13d..0x144
+    button* m_waterContentButtons[const_random_water - const_no_water + 1];  // 0x194c, ids 0x146..0x149
+    button* m_monsterStrengthButtons[const_random_monsters - const_weak_monsters + 1];  // 0x195c, ids 0x14b..0x14e
 
     // Chat replaces the selected map description. The constructor inserts
     // this scroller through a converted widget pointer at +0xb3c.
