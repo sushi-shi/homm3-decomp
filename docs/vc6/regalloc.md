@@ -2954,16 +2954,24 @@ source shapes measured on that function give one rule:
   a later byte flag that is only spilled, and the address of a local
   declared before the temporaries.
 
-So C2 never puts the last-created stack-memory symbol of a function into an
-earlier bin, and the symbols before it share when their arms exclude each
-other. Read a retail frame that is one aggregate smaller than the candidate's
-as "a later address-taken local is missing from the source model", and look
-for an output argument, a reference parameter of an inline helper or a small
-aggregate near the end of the function. In `MainMenuHandler` neither
-Dreamcast nor Mac shows which local that was, so the exact form is kept off
-the main branch. `match_puzzle` (0x52cf10, frame 0x80 against 0x84) does not
-respond to the same probe; its unshared pair is an inlined `max` argument
-copy and a later bitfield scratch.
+The last stack symbol stayed separate in all these examples. An output
+argument, an inline helper with a reference parameter or a small aggregate
+after the two arms can change the allocation. The stack layout alone
+does not establish which construct the authors used.
+
+Chinese SoD 3.1 stores the return value of `findWidget` at 0x5a14fb
+and compares it directly at 0x5a1501. English SoD 3.0, 3.1 and 3.2 have
+Complete's smaller frame. The Complete reconstruction still uses the
+flagged `hoverRef` binding to reproduce it. A direct comparison gives
+the same two-slot object with a const hover ID, a widget declared in the
+condition, const CD string pointers or a postfix increment. The three
+other game prefix profiles (`/YX`, forced library headers, or both)
+also produced the same handler. The Mac generic warning has no second
+formatted string, so the Mac frame cannot settle the Windows allocation.
+
+The same probe leaves `match_puzzle` (0x52cf10, frame 0x80 against 0x84)
+unchanged. Its unshared pair consists of an inlined `max` argument copy
+and a later bitfield scratch.
 
 ### x87 rounding temporaries: retail's rare shared bin
 

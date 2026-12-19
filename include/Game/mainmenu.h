@@ -13,9 +13,8 @@ struct TMainMenuButtonRect {
 };
 SIZE(TMainMenuButtonRect, 0x8);
 
-// DC gives bShowCDMessage@68 and RolloverWidget@72. Retail's 8-byte-larger
-// heroWindow moves them to +0x4c/+0x50; the constructor stores +0x4c and
-// oldmain's two stack instances independently prove the 0x54 total size.
+// The Windows heroWindow base is eight bytes larger than Dreamcast's.
+// The CD flag and rollover pointer move to +0x4c and +0x50.
 class TMainMenu : public heroWindow {
 public:
     enum EGameCommandIDs {
@@ -51,10 +50,8 @@ private:
 };
 SIZE(TMainMenu, 0x54);
 
-// SetupCDDrive's result (ECDRomSetupResult). Dreamcast kb.cpp's static
-// SetupCDRom and retail oldmain both dispatch on this value before the
-// front-end is opened. No Heroes III symbol names it; Heroes II's debug
-// symbols call the same startup global iCDRomErr.
+// EarlySetup records the CD check result for oldmain and the menu.
+// Dreamcast stores it at 0x1cb7e0. The name follows HoMM2's iCDRomErr.
 extern int g_cdRomErr;
 
 #endif  /* HOMM3_MAINMENU_H */

@@ -2110,9 +2110,11 @@ Dreamcast declares `button::remove_hotkey(int)`. Its inferred indexed
 erase accounts for the order of `begin`, `end` and `_Destroy` in SoD 3.1.
 Checking the index also puts `vector<int>::size` at 0x421190 between
 the insertion and destruction helpers. An unchecked erase puts it at
-0x421d80. Searching for a key by subscript fits the same SoD order
-but changes Complete's `CEnterNameEdit::OnKeyPress`. The uncalled
-method's exact behavior remains uncertain.
+0x421d80. Searching by key also fits the Chinese order. An earlier reconstruction
+of `CEnterNameEdit::OnKeyPress` changed with that version. With the
+recovered town declarations both implementations give the same retail
+`OnKeyPress` and `OnKillFocus`. Neither result establishes what the
+unused method did.
 
 The other owners matter too. Reading the terrain masks before the local
 headers in creature_bank, event_record and overview puts the range check
