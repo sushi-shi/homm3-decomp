@@ -959,10 +959,19 @@ Open, with what is known:
   In Chinese SoD the next literal `c07spA0.def` is at 0x7ccf74, 388 bytes
   from the start of the contribution at 0x7ccdf0. The VC6 incremental
   link adds a fifth of the size and aligns to four. With 272 bytes before
-  the curve, this requires 49–52 samples. The shared definition takes
-  51 by reflecting the seven leading zeroes around the central peak.
-  That bound is inferred. The link still starts this contribution eight
-  bytes early, but the distance to the next literal is now correct.
+  the curve, this requires 49–52 samples.
+
+  Loki 1.3.1a preserves a separate effect between Earthquake and
+  SpellCastWorkChance. The function at 0x81a7928 moves a wave from
+  left to right in steps of four columns. At 0x81a7a28 it compares
+  each column's previous offset with one unsigned byte from 0x838db80,
+  the same curve as in Complete. At 0x81a7a53 it scales that byte to
+  skip rows in the source bitmap, then copies 16-bit pixels. The loop
+  at 0x81a7b15 includes index 50, establishing 51 used entries centered
+  on index 25. Loki 1.2 has the same operation at 0x81a1bf8.
+  Complete 0x5a7d4e compares the pointer with the end of `iOff` without
+  loading the curve. `g_waveColumnOffsets` describes the Loki behavior.
+  The original spelling and any intended spell are unknown.
 - `.data` 0x681718: a dword 1 (and 4 bytes to the next 8-aligned type
   descriptor) between multiplayerwindow's literals and objecttype's RTTI,
   unreferenced: `netmsg` or `newgame` .data (Dreamcast has neither).
