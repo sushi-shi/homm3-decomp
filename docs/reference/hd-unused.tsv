@@ -22,27 +22,27 @@ hd:leather	data	platform	DotEmu's or Loki's Linux layer under the port (SDL vide
 hd:leatherBorder	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:marbleSprite	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:advManager::bIsInMapView	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:findfilecb	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:FindH3CD	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:InetHostToString	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:InetStringToHost	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:LoadFileInResource	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:find_and_replace	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:strlower	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:hMemError	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:consumeMessage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:createMessage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:CheckForNetworkDialog	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:CleanUpGraphics	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:DrawLeatherBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:DrawMainMenuBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:DrawMarbleBorders	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:DrawSword	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:VideoDrawPercentage	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:combatManager::initBitmaps	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:combatManager::UpdateDirectionsGrid	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:soundManager::FileSample	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:soundManager::FreeFileSample	procedure	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:findfilecb	procedure	platform	At 0x1d054c the dirent callback uses strstr with fileSpec. Windows GetHeaders passes fileSpec[GetFileSpecNbr()] to _findfirst.
+hd:FindH3CD	procedure	platform	The entire Android body at 0x18288c returns 1. It gives no evidence for a Windows disc search.
+hd:InetHostToString	procedure	platform	The Android sockaddr_in to string stub at 0x19d7c4 returns immediately without writing the result.
+hd:InetStringToHost	procedure	platform	The Android string to sockaddr_in stub at 0x19d7c0 returns immediately without writing the result.
+hd:LoadFileInResource	procedure	platform	Android 0x1159a0 builds a path with SDL_AndroidGetExternalStoragePath and reads a file with fopen, ftell and fread.
+hd:find_and_replace	procedure	platform	Android 0x117904 edits std::string using two string references. No direct caller in the exported code or matching Windows use has been identified.
+hd:strlower	procedure	platform	CheckConfigFile and SetGameDefaults call the Android byte loop at 0x1b31ac, which reads _tolower_tab_. Windows loads the settings from the registry.
+hd:hMemError	procedure	conflict	The Android allocation handler at 0x17a860 uses gText and cerr. Dreamcast kb.obj 0xe44f0 names MemError. Complete 0x4f42c0 guards reentry and calls ShutDown.
+hd:consumeMessage	procedure	platform	MultiTouchMessageHandler and check_long_press use this SDL mutex-protected consumer at 0x175b90.
+hd:createMessage	procedure	platform	TouchMessageHandler uses the allocator at 0x175b70 for the port’s touch messages.
+hd:CheckForNetworkDialog	procedure	platform	Android 0x1b9c70 clears a pending flag and opens NormalDialog with GameText[456]. Windows OnModemJoin and OnDirectJoin display that message directly on a failed join.
+hd:CleanUpGraphics	procedure	platform	ShutDown calls 0x1cac94 to release Dotemu_Texture objects and SDL surfaces.
+hd:DrawLeatherBorders	procedure	platform	At 0x1777b0 the port measures the logical screen width and draws the leather surround. SaveGame and ViewPuzzle both call it.
+hd:DrawMainMenuBorders	procedure	platform	At 0x177644 oldmain’s border helper reads dotemu_getLogicScreenWidth and draws with Bitmap16Bit::Draw_HD.
+hd:DrawMarbleBorders	procedure	platform	At 0x177a00 the port measures the logical screen width and calls CSprite::DrawTile_HD. ShowProgressBar and ShowBorderedMovie both use it.
+hd:DrawSword	procedure	platform	The menu handlers call 0x177750, which uses dotemu_getLogicScreenWidth and Bitmap16Bit::Draw_HD.
+hd:VideoDrawPercentage	procedure	platform	Android SetPercentage calls 0x1e0b78, which invokes the video object through vtable offset 0x20 if present. Windows CGameTransferSmack::SetPercentage at 0x5574b0 selects a Smacker frame and draws it.
+hd:combatManager::initBitmaps	procedure	represented	SDL_main calls 0xdef54 to create three Bitmap16Bit buffers in order, 683x472, 800x600 and 855x52. Windows combatManager::Open at 0x462a20 creates those same buffers directly, as in SoD at 0x4b267a, 0x4b26e3 and 0x4b274c. Close at 0x463260 frees them.
+hd:combatManager::UpdateDirectionsGrid	procedure	platform	ProcessCombatMsg calls the Android renderer at 0x124a24. It reads dotemu_grid and draws through the DotEmu texture shader.
+hd:soundManager::FileSample	procedure	platform	Android 0x1e1aec resolves external storage, loads the WAV with Mix_LoadWAV_RW and plays it on an SDL_mixer channel.
+hd:soundManager::FreeFileSample	procedure	platform	Both FileSample and CampaignWait use 0x1e1aa0 to stop the SDL_mixer channel and free the chunk.
 hd:CDPlayHeroes::CreatePlayer	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
 hd:CDPlayHeroes::DestroyPlayer	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
 hd:CDPlayHeroes::EnumPlayers	procedure	platform	The Linux port's DirectPlay replacement over its skNet layer; Complete implements these on CDPlay (dxplay.cpp) against DirectPlay.
