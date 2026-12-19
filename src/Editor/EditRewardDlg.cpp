@@ -42,11 +42,7 @@ public:
 // No reward: an empty page.
 class TRewardNoneDlg : public TRewardTypeDlg {
 public:
-    virtual BOOL create(CWnd* pParent)
-    {
-        TEmptyDialogTemplate dialogTemplate;
-        return CreateIndirect(&dialogTemplate, pParent);
-    }
+    virtual BOOL create(CWnd* pParent);
     virtual std::auto_ptr<TSeersHut::TReward> getReward() const
     {
         return std::auto_ptr<TSeersHut::TReward>(NULL);
@@ -293,6 +289,14 @@ struct TEditRewardDlg::_TPages {
     TRewardCreatureDlg m_creatureDlg;
     TRewardTypeDlg* m_apDlg[s_kNumRewardTypes];
 };
+
+// Evidence: Folded by /OPT:ICF onto TQuestNoneDlg::create (0x40e6e5), an
+// out-of-line definition.
+BOOL TRewardNoneDlg::create(CWnd* pParent)
+{
+    TEmptyDialogTemplate dialogTemplate;
+    return CreateIndirect(&dialogTemplate, pParent);
+}
 
 VA(0x00412ece, 0x6)
 BEGIN_MESSAGE_MAP(TRewardExperienceDlg, TRewardTypeDlg)

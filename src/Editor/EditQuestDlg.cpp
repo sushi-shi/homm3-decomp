@@ -85,8 +85,7 @@ public:
     TQuestAchievePrimarySkillLevelDlg(TClient* pClient, EGameVersion mapVersion)
         : TQuestTypeDlg(pClient, false), _m_mapVersion(mapVersion), _m_bCreated(false) {}
 
-    // The levels are kept current as the edits change.
-    virtual void OnOK() {}
+    virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const { return _m_mapVersion >= GAME_VERSION_AB; }
     virtual std::auto_ptr<TQuest> getQuest() const;
@@ -124,22 +123,11 @@ public:
     enum { IDD = IDD_QUEST_DEFEAT_HERO };
     TQuestDefeatHeroDlg(TClient* pClient, const TGameMap* pMap) : TQuestTypeDlg(pClient, false), _m_pMap(pMap) {}
 
-    virtual void OnOK()
-    {
-        CDialog::OnOK();
-        _m_heroLinkID = _m_heroCombo.GetItemData(_m_heroCombo.GetCurSel());
-    }
+    virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const;
     virtual std::auto_ptr<TQuest> getQuest() const;
-    void setQuest(const TQuestDefeatHero& quest)
-    {
-        _m_heroLinkID = quest.getHeroLinkID();
-        int index;
-        for (index = 0; _m_heroCombo.GetItemData(index) != _m_heroLinkID; index++)
-            ;
-        _m_heroCombo.SetCurSel(index);
-    }
+    void setQuest(const TQuestDefeatHero& quest);
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -161,19 +149,9 @@ public:
 
     virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
-    virtual bool isAvailable() const
-    {
-        return _m_pMap->getVersion() >= GAME_VERSION_AB && _m_monsterCombo.GetCount() > 0;
-    }
+    virtual bool isAvailable() const;
     virtual std::auto_ptr<TQuest> getQuest() const;
-    void setQuest(const TQuestDefeatMonster& quest)
-    {
-        _m_monsterLinkID = quest.getMonsterLinkID();
-        int index;
-        for (index = 0; _m_monsterCombo.GetItemData(index) != _m_monsterLinkID; index++)
-            ;
-        _m_monsterCombo.SetCurSel(index);
-    }
+    void setQuest(const TQuestDefeatMonster& quest);
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
@@ -269,8 +247,7 @@ public:
     TQuestBringResourcesDlg(TClient* pClient, EGameVersion mapVersion)
         : TQuestTypeDlg(pClient, false), _m_mapVersion(mapVersion), _m_bCreated(false) {}
 
-    // The quantities are kept current as the edits change.
-    virtual void OnOK() {}
+    virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const { return _m_mapVersion >= GAME_VERSION_AB; }
     virtual std::auto_ptr<TQuest> getQuest() const;
@@ -338,11 +315,7 @@ public:
     TQuestBelongToASpecificPlayerDlg(TClient* pClient, EGameVersion mapVersion)
         : TQuestTypeDlg(pClient, true), _m_mapVersion(mapVersion) {}
 
-    virtual void OnOK()
-    {
-        CDialog::OnOK();
-        _m_player = TPlayer(_m_playerCombo.GetItemData(_m_playerCombo.GetCurSel()));
-    }
+    virtual void OnOK();
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const { return _m_mapVersion >= GAME_VERSION_SOD; }
     virtual std::auto_ptr<TQuest> getQuest() const;
@@ -606,6 +579,15 @@ BOOL TQuestAchievePrimarySkillLevelDlg::OnInitDialog()
     return TRUE;
 }
 
+// The levels are kept current as the edits change.
+//
+// Evidence: the one-byte body at 0x40ed06, between this page's
+// OnInitDialog and _onLevelChange, is the copy the game keeps of the
+// out-of-line empty functions (the resource page's OnOK among them).
+void TQuestAchievePrimarySkillLevelDlg::OnOK()
+{
+}
+
 // Keep a skill's level and the count of skills above 0; the quest becomes
 // valid when the count leaves 0 and invalid when it returns to 0.
 VA(0x0040ed07, 0xa5)
@@ -630,6 +612,17 @@ VA(0x0040edac, 0x32)
 bool TQuestDefeatHeroDlg::isAvailable() const
 {
     return _m_pMap->getVersion() >= GAME_VERSION_AB && _m_heroCombo.GetCount() > 0;
+}
+
+// Evidence: Folded by /OPT:ICF onto the specific player page's setQuest
+// (0x410c43), an out-of-line definition, as the defeat-monster page's.
+void TQuestDefeatHeroDlg::setQuest(const TQuestDefeatHero& quest)
+{
+    _m_heroLinkID = quest.getHeroLinkID();
+    int index;
+    for (index = 0; _m_heroCombo.GetItemData(index) != _m_heroLinkID; index++)
+        ;
+    _m_heroCombo.SetCurSel(index);
 }
 
 VA(0x0040edde, 0x9d)
@@ -700,6 +693,32 @@ BOOL TQuestDefeatHeroDlg::OnInitDialog()
         _setValid(true);
     }
     return TRUE;
+}
+
+// Evidence: Folded by /OPT:ICF onto the defeat-monster page's OnOK
+// (0x40f41a), an out-of-line definition, as the specific player page's.
+void TQuestDefeatHeroDlg::OnOK()
+{
+    CDialog::OnOK();
+    _m_heroLinkID = _m_heroCombo.GetItemData(_m_heroCombo.GetCurSel());
+}
+
+// Evidence: Folded by /OPT:ICF onto the defeat-hero page's isAvailable
+// (0x40edac), an out-of-line definition.
+bool TQuestDefeatMonsterDlg::isAvailable() const
+{
+    return _m_pMap->getVersion() >= GAME_VERSION_AB && _m_monsterCombo.GetCount() > 0;
+}
+
+// Evidence: Folded by /OPT:ICF onto the specific player page's setQuest
+// (0x410c43).
+void TQuestDefeatMonsterDlg::setQuest(const TQuestDefeatMonster& quest)
+{
+    _m_monsterLinkID = quest.getMonsterLinkID();
+    int index;
+    for (index = 0; _m_monsterCombo.GetItemData(index) != _m_monsterLinkID; index++)
+        ;
+    _m_monsterCombo.SetCurSel(index);
 }
 
 VA(0x0040f176, 0x9d)
@@ -1267,6 +1286,14 @@ BOOL TQuestBringResourcesDlg::OnInitDialog()
     return TRUE;
 }
 
+// The quantities are kept current as the edits change.
+//
+// Evidence: Folded by /OPT:ICF onto the primary skill page's OnOK
+// (0x40ed06).
+void TQuestBringResourcesDlg::OnOK()
+{
+}
+
 // Keep a resource's quantity and the count of resources above 0, as
 // _onLevelChange does for the skills.
 VA(0x00410703, 0xac)
@@ -1408,6 +1435,14 @@ BOOL TQuestBelongToASpecificPlayerDlg::OnInitDialog()
     _m_playerCombo.SetCurSel(0);
     _m_player = TPlayer(_m_playerCombo.GetItemData(0));
     return TRUE;
+}
+
+// Evidence: Folded by /OPT:ICF onto the defeat-monster page's OnOK
+// (0x40f41a).
+void TQuestBelongToASpecificPlayerDlg::OnOK()
+{
+    CDialog::OnOK();
+    _m_player = TPlayer(_m_playerCombo.GetItemData(_m_playerCombo.GetCurSel()));
 }
 
 VA(0x00410dc9, 0x169)
