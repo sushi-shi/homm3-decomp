@@ -706,7 +706,8 @@ static int getRmgDistance(type_2d_point first, type_2d_point second)
 // The value of one creature reward per creature level, the base of the
 // Pandora's box creature treasures, indexed by the 0-based level i. The
 // steps between entries are 2000, 2000, 3000, 4000, 5000 and 6000: from
-// i = 1 on, entry i is 6000 + 500 * i * (i + 1).
+// i = 1 on, entry i is 6000 + 500 * i * (i + 1). Entry 0 is 1000 below
+// that.
 //
 // Evidence: Seven signed dwords at 0x6824e0, after g_rmgTerrainTownChoices
 // in retail .data (behind 0x682450) and before g_rmgDirectionCosines
