@@ -210,14 +210,129 @@ def initialize(runtime: Path) -> int:
     return 0
 
 
-def expose(spelling: str, original: Path) -> None:
+def expose(spelling: str, original: Path, replaces: Path | None = None) -> None:
+    """Make `spelling` in the prefix's C: drive name `original`. A link
+    there to `replaces` (the same file or folder with other line numbers)
+    is moved over; one to anything else is an error."""
     path = Path(os.environ["WINEPREFIX"], "drive_c", spelling[3:].replace("\\", "/"))
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         path.symlink_to(original)
     except FileExistsError:
-        if path.resolve() != original.resolve():
+        if path.resolve() == original.resolve():
+            return
+        if not (replaces is not None and path.is_symlink()
+                and path.resolve() == replaces.resolve()):
             sys.exit(f"vc6-wine: {spelling} already maps to a different file")
+        swap = path.with_name(path.name + ".vc6wine")
+        swap.unlink(missing_ok=True)
+        swap.symlink_to(original)
+        os.replace(swap, path)
+
+
+# The line numbers of the matching tree (`homm3 clean`'s
+# cmake/line-numbers.tsv). VC6 writes each statement's line into its
+# intermediate code in one byte below line 128 and three from there, and
+# orders some of an object's functions by their offsets in that code; the
+# decomp tree's annotation lines and evidence comments, which this tree
+# does not carry, put some lines past 128. Each row gives a line of a file
+# the number it has there, by a `#line` directive ahead of it.
+LINE_TABLE = "cmake/line-numbers.tsv"
+SEARCHED = ("include/", "vendor/")
+
+
+def read_line_table(path: Path) -> dict[str, tuple[str, list[tuple[int, int]]]]:
+    files: dict[str, tuple[str, list[tuple[int, int]]]] = {}
+    if path.is_file():
+        for raw in path.read_text().splitlines():
+            if raw and not raw.startswith("#"):
+                relative, digest, line, number = raw.split("\t")
+                files.setdefault(relative, (digest, []))[1].append((int(line), int(number)))
+    return files
+
+
+def renumber(data: bytes, rows: list[tuple[int, int]]) -> bytes:
+    """`data` with `#line <number>` ahead of each row's line
+    (homm3.clean.lines.apply)."""
+    lines = data.split(b"\n")
+    for line, number in sorted(rows, reverse=True):
+        lines.insert(line - 1, b"#line %d" % number)
+    return b"\n".join(lines)
+
+
+def renumbered_tree(root: Path) -> tuple[Path, set[str]]:
+    """A mirror of the tree in the build directory: the files of the line
+    table renumbered, every other file and folder a link to the tree's own;
+    and the table's files it renumbered. Compiles run in parallel, so it is
+    made under a lock, and made again only when a named file, a folder that
+    holds one or the table changes. A file edited since `homm3 clean` keeps
+    its own numbers."""
+    import fcntl
+    import hashlib
+    import json
+    base = Path(os.environ["WINEPREFIX"]).parent / "lines"
+    mirror = base / "tree"
+    base.mkdir(parents=True, exist_ok=True)
+    table = read_line_table(root / LINE_TABLE)
+    # The folders CL searches are mirrored whole; a source it is given by
+    # name (src/) needs only its own copy.
+    folders = sorted({str(parent) for relative in table if relative.startswith(SEARCHED)
+                      for parent in Path(relative).parents if str(parent) != "."})
+
+    def stat(path: Path) -> list[int]:
+        info = path.stat()
+        return [info.st_mtime_ns, info.st_size]
+
+    state = {"table": stat(root / LINE_TABLE) if table else [],
+             "files": {relative: stat(root / relative) for relative in table
+                       if (root / relative).is_file()},
+             "folders": {folder: sorted(os.listdir(root / folder)) for folder in folders}}
+    with open(base / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stamp = base / "state.json"
+        if mirror.is_dir() and stamp.is_file() and json.loads(stamp.read_text()) == state:
+            return mirror, set(json.loads((base / "renumbered.json").read_text()))
+        building = base / "tree.new"
+        if building.exists():
+            shutil.rmtree(building)
+        building.mkdir()
+        renumbered = set()
+
+        def copy(relative: str) -> bool:
+            data = (root / relative).read_bytes()
+            digest, rows = table[relative]
+            if hashlib.sha256(data).hexdigest()[:16] != digest:
+                print(f"vc6-wine: {relative} changed since it was generated; "
+                      "it keeps its own line numbers", file=sys.stderr)
+                return False
+            (building / relative).parent.mkdir(parents=True, exist_ok=True)
+            (building / relative).write_bytes(renumber(data, rows))
+            renumbered.add(relative)
+            return True
+
+        for relative in table:
+            if not relative.startswith(SEARCHED) and (root / relative).is_file():
+                copy(relative)
+        for folder in folders:
+            (building / folder).mkdir(parents=True, exist_ok=True)
+            for name in state["folders"][folder]:
+                relative = f"{folder}/{name}"
+                if relative in folders:
+                    continue
+                if not (relative in table and (root / relative).is_file() and copy(relative)):
+                    (building / relative).symlink_to(root / relative)
+        if mirror.exists():
+            old = base / "tree.old"
+            if old.exists():
+                shutil.rmtree(old)
+            os.replace(mirror, old)
+            os.replace(building, mirror)
+            shutil.rmtree(old)
+        else:
+            os.replace(building, mirror)
+        (base / "renumbered.json").write_text(json.dumps(sorted(renumbered)))
+        stamp.write_text(json.dumps(state))
+    return mirror, renumbered
 
 
 def game_compile(arguments: list[str], env: dict[str, str], msvc: Path) -> str:
@@ -225,8 +340,12 @@ def game_compile(arguments: list[str], env: dict[str, str], msvc: Path) -> str:
     source = Path(arguments.pop()).resolve()
     sdk = INCLUDE_DIRS[env["VC6WINE_PROFILE"]]
     expose(sdk, msvc.resolve() / "include")
+    mirror, renumbered = renumbered_tree(root)
     for folder in ("include", "vendor"):
-        expose(PROJECT + "\\" + folder, root / folder)
+        if (mirror / folder).is_dir():
+            expose(PROJECT + "\\" + folder, mirror / folder, replaces=root / folder)
+        else:
+            expose(PROJECT + "\\" + folder, root / folder, replaces=mirror / folder)
     # The SDK comes first. CMake supplies the other directories in project order.
     includes = [sdk]
     flags = []
@@ -247,7 +366,11 @@ def game_compile(arguments: list[str], env: dict[str, str], msvc: Path) -> str:
     if env["VC6WINE_PROFILE"] == "game":
         name = SOURCE_NAMES.get(source.name, source.name)
         spelling = PROJECT + "\\Game\\" + name
-        expose(spelling, source)
+        relative = source.relative_to(root).as_posix()
+        if relative in renumbered:
+            expose(spelling, mirror / relative, replaces=source)
+        else:
+            expose(spelling, source, replaces=mirror / relative)
     else:
         spelling = PROJECT + "\\" + str(source.relative_to(root)).replace("/", "\\")
     arguments[:] = flags + [spelling]

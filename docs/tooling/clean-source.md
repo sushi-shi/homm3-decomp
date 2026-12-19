@@ -343,9 +343,22 @@ in the comparison, but with both sides under one spelling and one frozen
 second it no longer differs; `--control` (the matching tree twice, the
 second copy's files a day newer) reports every object identical.
 
-The sources use no `__FILE__`, `__LINE__`, `__DATE__`, `__TIME__` or
-`__COUNTER__`, so keeping, rewriting or deleting comments, and with them
-line numbers, cannot reach the code.
+Keeping, rewriting or deleting comments changes no token, but it changes
+line numbers, and those reach the objects: Visual C++ 6.0 writes each
+statement's line into its intermediate code in one byte below line 128 and
+in three from there, and orders a precompiled header's bodies against a
+source's functions by their offsets in that code
+([line records](../vc6/line-records.md)). The generated side is therefore
+compiled with the rows of its `cmake/line-numbers.tsv` applied, as the
+reproducible build compiles it ([below](#building-the-tree)). `__LINE__` is
+read only in `wingraph.cpp` and `remote.cpp`, behind their own `#line`
+directives, which both trees carry; `__FILE__`, `__DATE__`, `__TIME__` and
+`__COUNTER__` are not used.
+
+An automatic precompiled header (`/FIstring /YXstring`) is written by the
+unit that writes it in the matching build's project order
+(`homm3.build.configure.automatic_headers`) and read by the units after it,
+on both sides, so a reader's object is the matching build's too.
 
 `homm3 clean --parse` is the complement: it parses every unit from both trees
 with the project's clang options (`homm3.core.compiler_profile`, the VC6
@@ -356,6 +369,30 @@ does (`csprite.cpp`'s temporary bound to a non-const reference); each must
 still fail, or the table is stale.
 
 ### Results
+
+Full run at `025dff776` with the line table and the automatic precompiled
+header in project order (2026-12-19, lane EXPORTEXACT), 449 compiled units
+plus the resource script:
+
+| Verdict | game | h3maped | h3ccmped | total |
+|---|---|---|---|---|
+| identical | 162 + `heroes3.rc` | 144 | 65 | 371 + 1 |
+| equivalent | 6 | 0 | 0 | 6 |
+| section order | 0 | 60 | 12 | 72 |
+| data placement, different, not compiled | 0 | 0 | 0 | 0 |
+
+The game's 6 equivalent units (`customcampaign`, `bottomviewsubwindow`,
+`quickherowindow`, `singleselectionwindow`, `forcefeedback`,
+`gzinflatebuf`) have the matching objects' sections, bytes and relocation
+targets, with their symbol tables in another order; linking them changes no
+byte of the game. Without the table the game has 3 section-order units
+(`rmg`, `objecttype`, `forcefeedback`), the map editor 140 identical and 64
+section-order units, the campaign editor 62 and 15. In the editors the table
+makes 22 units identical and 15 others not: their remaining section-order
+units are RTTI groups and end-of-unit batches, which the front end orders by
+heap address, and a `#line` directive, blank lines, line numbers past 128
+and the annotation calls all move that heap
+([line records](../vc6/line-records.md#what-the-rule-does-not-cover)).
 
 Full run at `d126b03` (2026-12-19), 449 compiled units (167 game, 204 map
 editor, 77 campaign editor; the 14 zlib units per image are verbatim) plus
@@ -375,27 +412,22 @@ destructors a vtable names) in another order, so the vtables' relocations
 use other symbol indices; sections, bytes and targets are equal. Linking
 them changes no byte of the game (below).
 
-**Section order (2 game units, 77 editor units).** `objecttype` emits the
-end-of-unit batches of `std::istrstream` and `std::bitset<48>` in the other
-order (2 of 648 sections); `rmg` those of the two `TAbstractMap` operations,
-`t_abstract_random_generator`, `TObjectTypeTable` and two static
-initializers (16 of 862). In the editors the RTTI groups move as well. The
-front end orders these by the heap address of each class record
-([emission order](../vc6/emission-order.md)), and the annotation macro
-calls, although they expand to nothing, move those addresses: the
-generated tree with every annotation call kept (and `va.h`'s definitions)
-compiles `objecttype`, `forcefeedback`, `campaignbrief` and `onebit`
-identically; with only one family of them kept (the address
-claims, the Dreamcast lines, the Mac claims, the data claims, the claims
-with identifier arguments, or the code macros) `objecttype` still differs,
-and so it does with only `objecttype.h`'s own annotations restored.
-Macro definitions are no substitute: `objecttype` compiled with 0 to 15 KB
-of extra `/D` definitions, or of `#define`s in a forced include, keeps one
-order throughout (the forced include, a header of its own, moves three
-more sections, whatever its size). So no source the generator could write
-reproduces these batches short of the annotations themselves; the order
-in the matching tree follows from them. In the game these two objects are
-the only ones that change the linked image.
+**Section order (2 game units, 77 editor units).** `objecttype` emitted
+`bitset<48>::set` ahead of `istrstream`'s deleting destructor (2 of 648
+sections). `rmg` emitted `terrain.h`'s mask initializers, the two
+`TAbstractMap` destructors and `TRiverOp`'s deleting destructor ahead of
+`place_treasure`, `t_abstract_random_generator`'s deleting destructor,
+`~TObjectTypeTable` and `place_obstacle` (15 of 862). In the editors the
+RTTI groups moved as well. This was put down to the annotation macro
+calls moving the front end's heap. It is the line numbers
+([line records](../vc6/line-records.md), 2026-12-19). The two trees' tokens
+are the same, and the decomp tree with every annotation call and comment
+blanked to spaces, line numbers kept, compiles both units identically. In
+these `/YX` units the precompiled bodies and the source's own functions are
+ordered by their offsets in two streams, and a statement below line 128
+takes two bytes less there. With the line table applied (above) both are
+identical. In the game these two objects were the only ones that changed
+the linked image.
 
 `--control` on `objecttype`, `rmg`, `forcefeedback`, `creaturetype`,
 `campaignbrief`, `onebit`, `h3maped:GUIGameObject` and
@@ -424,6 +456,7 @@ library is listed twice by hand:
 | `CMakeLists.txt`, `cmake/homm3.cmake`, `cmake/vc6-rules.cmake`, `cmake/vc6-wine.cmake`, `cmake/vc6-wine.py` | verbatim, `scripts/homm3/clean/project/` | CMake and Ninja |
 | `flake.nix`, `flake.lock` | verbatim, `scripts/homm3/clean/project/` | the one-step Linux build (Nix) |
 | `tools/retail_inputs.py` | `homm3.build.retail_inputs` with its `IMAGES` table filled in | all three |
+| `cmake/line-numbers.tsv` | `homm3.clean.lines`, from each generated file and its matching copy | the reproducible build |
 
 The standalone workspace is the decomp tree's workspace
 ([vc6-projects.md](../reference/vc6-projects.md)) with what only exists in
@@ -537,6 +570,39 @@ format, and the game links at retail's second, 2000-09-08 00:52:05 UTC,
 in the object order of `config/retail/link-order.tsv`
 (`build_files.game_order`).
 
+These compiles also take the matching tree's line numbers where they
+reach the objects ([line records](../vc6/line-records.md)).
+`cmake/line-numbers.tsv` holds one row per place where a generated file's
+code line would stand on the other side of line 128 than in its matching
+copy: the file, a SHA-256 prefix of it as generated, the line, and the
+number it has in the matching tree (after the files' own `#line`
+directives). At `025dff776` there are 317 rows, one in each of 317 files.
+`vc6-wine.py` builds a mirror of `include/` and `vendor/` in the build
+directory (`vc6-wine/lines/tree`), with those files copied and a `#line
+<number>` put ahead of the line, and every other entry a link. It presents
+`C:\Dev\Heroes 3 Exp 2\include` and `vendor` from the mirror, and a listed
+game source from its copy. The mirror is made under a lock, because the
+compiles run in parallel, and again only when a listed file, a folder that
+holds one or the table changes. A file edited since generation fails its
+digest and compiles with its own numbers. The generator refuses a row after
+a continued line, inside a macro's arguments or inside a conditional
+(where the compiler could skip the directive); none occurs. Spellings, and
+with them `__FILE__` and the anonymous-namespace names, stay as they were,
+and the depfiles name the tree's own files. The ordinary build compiles the
+files as they are. Writing the rows into the sources instead would be one
+`#line` near the top of each of the 317 files; that is not done. Blank
+lines in place of the directives give the same image but other heap-ordered
+output ([line records](../vc6/line-records.md#blank-lines-and-line-are-not-the-same)).
+
+The game's automatic precompiled header follows the matching build's
+project order (`homm3_units`, as `homm3.build.configure.automatic_headers`):
+the first file of a common prefix writes it, a file with its own
+precompiled includes (bare `/YX`) replaces it, and the next file of the
+prefix writes it again, so each of those writers numbers its symbols as a
+writer does. With one writer for the whole project, `campaignbrief`
+(the first common-prefix file after `campaign`) read another file's header,
+and `TCampaignBrief::TCampaignBrief` compiled to other code.
+
 **The one-step Linux build** (`flake.nix`) fetches the toolchains of the
 `toolchain-vc6-sp3` release (Visual C++ 6.0 SP3 with the DirectX 7 SDK,
 the MFC 4.2 SP3 overlay, the 6.0 RTM compiler composed with the SP3
@@ -547,6 +613,32 @@ variables of this section for all of them. `nix run . -- HEROES3.EXE
 Visual C++ 5.0 and zlib with 6.0 RTM, as retail); `nix run .#exact --
 HEROES3.EXE` the reproducible game in `build/exact/`, printing its
 SHA-256; `nix develop` is a shell with the same environment.
+
+### Verified (2026-12-19, `025dff776`, the line table)
+
+From a tree generated by `homm3 clean`, in a fresh copy (`git init`,
+everything added), with the pinned `HEROES3.EXE` and the toolchains from
+the Nix store:
+
+- `nix run .#exact -- HEROES3.EXE` (188 steps, about 1 min 10 s at
+  `CMAKE_BUILD_PARALLEL_LEVEL=4`): `HEROES3.EXE` SHA-256
+  `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`,
+  the matching build's candidate at the same commit (`homm3 link`; `homm3
+  link --post-link` reports the pinned GOG executable). Its 182 objects
+  against the matching build's: 176 identical, 6 equivalent (the game's
+  equivalent units above).
+- With the rows as blank lines instead of `#line`: the same image, 171
+  objects identical and 11 equivalent.
+- Without the table (the writers in project order): `9003dd888be28fda977caa49d48004d54f7041cb68ea51235be6cc9968c7c307`,
+  as the export wrote before the shared prefix: `rmg` (15 sections),
+  `objecttype` (2) and now `forcefeedback` (6, from `std::locale`'s
+  constructor) stand elsewhere, and only the first two reach the image.
+- With the table (as blank lines) but one writer of the automatic header
+  for the whole project:
+  `c83baafd65e9132614a0665ead462f47f542f50a2cf17a4f9adf4ef40f514fed`.
+  `campaignbrief` read another file's precompiled header, and
+  `TCampaignBrief::TCampaignBrief` compiled to other code.
+- `homm3 projects check --tree` passes for all three images.
 
 ### Verified (2026-12-19, the one-step build)
 

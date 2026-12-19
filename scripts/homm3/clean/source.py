@@ -29,6 +29,10 @@ Passes, per file, in order (each counted per construct):
                        (homm3.clean.fallthrough)
 7. patches             PATCHES: file-targeted literal edits, each with its
                        expected hit count (none are needed today)
+8. line numbers        where a code line now stands on the other side of
+                       line 128 than in the matching file, a row of the
+                       tree's cmake/line-numbers.tsv (homm3.clean.lines);
+                       the file itself is not changed
 
 Then the self-checks: residue (no scaffolding macro, resolved switch,
 dropped include or steering pragma survives, and every surviving comment is
@@ -50,6 +54,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
 
+from homm3.clean import lines as line_numbers
 from homm3.core.cpp_tokens import tokens
 
 # How many offending sites a diagnostic lists before summarising the rest.
@@ -1021,6 +1026,9 @@ class Result:
     images: list[Image] = field(default_factory=list)
     policy: CommentPolicy = field(default_factory=CommentPolicy)
     dead_code: list[str] = field(default_factory=list)       # dead-code gate findings
+    # homm3.clean.lines: per generated C/C++ file, where the reproducible
+    # build gives it the matching tree's line numbers.
+    lines: dict[str, list[tuple[int, int]]] = field(default_factory=dict)
 
 
 # --------------------------------------------------------------------------
@@ -1128,6 +1136,13 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
         counts: collections.Counter = collections.Counter()
         cleaned = apply_patches(relative, clean_text(source, relative, counts, policy))
         result.files[relative] = cleaned
+        if relative.endswith(line_numbers.SUFFIXES):
+            try:
+                placed = line_numbers.rows(source, cleaned, relative)
+            except line_numbers.LinesError as error:
+                raise CleanError(str(error)) from error
+            if placed:
+                result.lines[relative] = placed
         result.per_file[relative] = counts
         result.counts.update(counts)
         for number, line in stranded(source, cleaned):
@@ -1205,6 +1220,11 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
         build_files.upgrade(out_root, model.workspace(standalone=True).path)
     except ValueError as error:
         raise CleanError(str(error)) from error
+    # The reproducible build's line numbers (homm3.clean.lines), beside the
+    # driver that applies them.
+    digests = {relative: line_numbers.digest((out_root / relative).read_bytes())
+               for relative in result.lines}
+    (out_root / line_numbers.TABLE).write_text(line_numbers.table(result.lines, digests))
     result.out_root = out_root
 
 

@@ -89,6 +89,12 @@ the original build did: every source under its original path in
 the build directory, and links at the original link time against Visual
 C++ 6.0 SP3's `MSVCRT.DLL` (6.00.8397, in the release), which decides the
 order of the imports. It needs libfaketime and both older compilers.
+It also compiles copies of the files listed in `cmake/line-numbers.tsv`,
+each with a `#line` directive near the top, which numbers the file's lines
+as the decomp branch, with its annotations and notes, numbers them. Visual
+C++ 6.0 stores a line number below 128 in one byte and a larger one in
+three, and the size of those records decides the order of some functions
+in an object.
 
 ```sh
 cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \

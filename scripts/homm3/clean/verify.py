@@ -21,7 +21,9 @@ shape and Wine prefix are the same. Each object pair is then compared:
 Both sides are compiled as the matching build compiles each unit (its
 source and include directories under their fixed spellings, its clock
 frozen, an automatic precompiled header written by the unit that writes it
-in project order), so a difference is the generator's. Units compiled from
+in project order), so a difference is the generator's. The generated side
+is compiled with the line numbers the reproducible build gives it
+(homm3.clean.lines, the tree's cmake/line-numbers.tsv). Units compiled from
 vendor/ are copied verbatim into the generated tree and are not compiled.
 Both sides are compiled fresh, so a stale matching object cannot hide or
 invent a difference.
@@ -38,6 +40,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
+from homm3.clean import lines
 from homm3.clean.source import CleanError, Result, VERBATIM_TREES, verbatim
 
 VERIFY_MARKER = ".homm3-clean-verify"
@@ -507,6 +510,12 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
         stage.mkdir()
         for top in ("src", "include", *VERBATIM_TREES):
             shutil.copytree(tree / top, stage / top)
+        if side == "clean" and not control:
+            # The reproducible build's line numbers (homm3.clean.lines).
+            try:
+                lines.apply_tree(stage, lines.read_table(tree / lines.TABLE))
+            except (OSError, lines.LinesError) as error:
+                raise CleanError(f"{lines.TABLE}: {error}") from error
         for path in stage.rglob("*"):
             os.utime(path, (stamp, stamp), follow_symlinks=False)
         tasks = [(job, root / job.image / side / f"{job.unit}.obj") for job in selected]

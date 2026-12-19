@@ -416,6 +416,14 @@ definition order, template instances behind the last source function, the
 compiler's own members where it first wrote them, and a precompiled
 header's bodies against the unit's.
 
+**Line numbers count (2026-12-19).** Each statement's line record takes one
+byte of the `ex` stream below line 128 and three from there
+([line records](line-records.md)). Within one stream that changes no
+order. Where a precompiled header's bodies and a source's own functions
+meet on the one axis, a file with more statements below line 128 moves
+the precompiled bodies against the source's functions. `homm3 clean`'s
+`rmg` and `objecttype` differed from the decomp tree's in only this.
+
 ## The rule as a checker: `homm3 order` (2026-12-14, lane P14)
 
 `homm3 order check|model|doc` (`scripts/homm3/analysis/emission_order.py`)
