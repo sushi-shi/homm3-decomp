@@ -1,6 +1,7 @@
-// Clamp.h - clamp(lo, value, hi), the editor's range clamp (Loki
-// h3maped). Loki keeps its int and unsigned instantiations as linkonce
-// bodies; the Windows dialogs expand it inline, through references to the
+// clamp(lo, value, hi), the editor's range clamp.
+//
+// Evidence: Loki h3maped keeps its int and unsigned instantiations as
+// linkonce bodies; the dialogs expand it inline, through references to the
 // bounds' temporaries (TOptionsDlg's autosave period). The header name is
 // not proven.
 #ifndef HOMM3_EDITOR_CLAMP_H

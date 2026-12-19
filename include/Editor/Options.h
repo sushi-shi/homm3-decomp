@@ -1,9 +1,10 @@
-// Options.h - the editor's saved settings (Options.cpp, name inferred from
-// its alphabetical slot; GOG only). Each setting is a file-local value
-// exported as a const reference and changed through its setter; load and
-// save keep them in the registry's "Settings" section. The namespace,
-// function and setting names are not recorded: they follow the registry
-// value names.
+// The editor's saved settings. Each setting is a file-local value exported
+// as a const reference and changed through its setter; load and save keep
+// them in the registry's "Settings" section.
+//
+// Evidence: The file name is inferred from its alphabetical slot; GOG only.
+// The namespace, function and setting names are not recorded: they follow
+// the registry value names.
 #ifndef HOMM3_EDITOR_OPTIONS_H
 #define HOMM3_EDITOR_OPTIONS_H
 

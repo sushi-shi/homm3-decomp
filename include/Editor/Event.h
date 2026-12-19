@@ -1,11 +1,11 @@
-// Event.h - a map event: a Pandora's Box that fires for the players it
-// names (C:\Dev\Heroes 3 Exp 2\Editor\Event.cpp, by its RTTI; Loki h3maped
-// object 11).
+// A map event: a Pandora's Box that fires for the players it names, may or
+// may not fire for the computer, and may be cancelled after one visit.
 //
-// RTTI TEvent <- TBlackBox <- TTreasure <- virtual TGameObject. After the
-// box's contents (+0x50): the players it fires for (+0x54), whether the
-// computer may trigger it (+0x58) and whether it cancels after a visit
-// (+0x59).
+// Evidence: C:\Dev\Heroes 3 Exp 2\Editor\Event.cpp, by its RTTI; Loki
+// h3maped object 11. RTTI TEvent <- TBlackBox <- TTreasure <- virtual
+// TGameObject. After the box's contents (+0x50): the players it fires for
+// (+0x54), whether the computer may trigger it (+0x58) and whether it
+// cancels after a visit (+0x59).
 #ifndef HOMM3_EDITOR_EVENT_H
 #define HOMM3_EDITOR_EVENT_H
 

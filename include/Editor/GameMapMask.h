@@ -1,21 +1,27 @@
-// GameMapMask.h - the obstacle tool's painted area (GOG only, h3maped
-// 0x43c133..0x43d0df). Its code is an object of its own (the 28-byte
-// static-init thunk at 0x43c117 that opens every object) between GameMap.obj
-// and GameObject.obj in the alphabetical link order, so its file name sorts
-// between those two: a GameMap* name, not ObstacleArea. "Mask" describes the
-// data; the class and file names are not recorded. Each map level keeps two
-// bits per tile in blocks of 12 x 12 tiles, shared copy on write between the
-// mask's copies; the map edit window tints the tiles of state 1 and 2 blue.
+// The obstacle tool's painted area. Each map level keeps two bits per tile
+// in blocks of 12 x 12 tiles, shared copy-on-write between the mask's
+// copies. The tool paints state 2 where obstacles go and keeps state 1
+// clear around them; the map edit window tints the tiles of both states
+// blue.
 //
-// Three copy-on-write levels, each held by a TRefCountingPtr (the map
-// view's inline assignment 0x486a37 and the releases 0x43cc59, 0x43cd5a and
-// 0x43ce72): the levels and the width in blocks, each level's tile count
-// and blocks, and each block's twelve rows of three bytes, a TArray of
-// TArrays: its constructor (0x43d06f) builds row 0's first quad, places the
-// rest of the row, then places rows 1..11 the same way, and its destructor
-// (0x43d0c1) walks the rows back down. The obstacle tool paints state 2 where
-// obstacles go and keeps state 1 clear around them; the member and state
-// names are not recorded.
+// A block row is three bytes of four tiles each, the first tile in the low
+// bits:
+//
+//     block row y:  [ byte 0      ][ byte 1      ][ byte 2      ]
+//     tile x:        3  2  1  0     7  6  5  4    11 10  9  8
+//     bits:         76 54 32 10    76 54 32 10    76 54 32 10
+//
+// Evidence: GOG only, h3maped 0x43c133..0x43d0df. Its code is an object of
+// its own (the 28-byte static-init thunk at 0x43c117 opens it) between
+// GameMap.obj and GameObject.obj in the alphabetical link order, so its
+// file name sorts between those two; the class, member, state and file
+// names are not recorded. Three copy-on-write levels, each held by a
+// TRefCountingPtr (the map view's inline assignment 0x486a37 and the
+// releases 0x43cc59, 0x43cd5a and 0x43ce72): the levels and the width in
+// blocks, each level's tile count and blocks, and each block's rows. The
+// block constructor (0x43d06f) builds row 0's first quad, places the rest
+// of the row, then rows 1..11, and its destructor (0x43d0c1) walks the rows
+// back down.
 #ifndef HOMM3_EDITOR_GAMEMAPMASK_H
 #define HOMM3_EDITOR_GAMEMAPMASK_H
 
@@ -43,10 +49,12 @@ public:
     int getTileState(unsigned int x, unsigned int y, bool bSecondLayer) const;
 
 private:
-    // Four tiles' states in one byte. The class deliberately has no
-    // destructor: retail expands the nested row arrays in their copy/default
-    // constructors and destructor (43cff8..43d0df), which a user-declared
-    // empty destructor would prevent.
+    // Four tiles' states in one byte.
+    //
+    // Evidence: The class has no destructor: the nested row arrays are
+    // expanded in their copy and default constructors and destructor
+    // (0x43cff8..0x43d0df), which a user-declared empty destructor would
+    // prevent.
     class _TQuad {
     public:
         _TQuad() : m_bits(0) {}

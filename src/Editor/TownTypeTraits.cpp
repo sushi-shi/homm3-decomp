@@ -1,21 +1,20 @@
-// TownTypeTraits.cpp - the town type traits (h3maped 0x4c86ae..0x4cb8a8):
-// each town type's building traits and creature generators, named from
-// towntype.txt, the building spreadsheets and crgenerc.txt. Loki keeps them
-// at the top of Town.cpp; the Windows release moves them to their own
-// object, adds Conflux, and drops the asserts.
+// The town type traits: each town type's building traits and creature
+// generators, named from towntype.txt, the building spreadsheets and
+// crgenerc.txt.
 //
-// No symbol names the generators: retail's .bss order does. The 81 objects
-// of the anonymous namespace (docs/vc6/data-layout.md, the walk) fall into
-// retail's order under k<Town>Generator<N>Traits for every town and Conflux
-// spelled Elemental (kElementalGenerator<N>Traits, aElementalBuildingTraits);
-// under Conflux seven of them, and the building table, do not.
-//
-// No stdafx.h: the map model reads no MFC, and retail compiled this file
-// without the precompiled header in both editors. TIndeterminateGenerator-
-// Traits::initialize's guard is then $S42, which falls where both retail
-// images walk it (between pTypeNames and apTextTable in h3maped, behind the
-// anonymous namespace in h3ccmped); MFC's headers would put 198 more
-// compiler names ahead of it.
+// Evidence: h3maped 0x4c86ae..0x4cb8a8. Loki keeps them at the top of
+// Town.cpp; the Windows release moves them to their own object, adds
+// Conflux and drops the asserts. No symbol names the generators: the .bss
+// order does. The 81 objects of the anonymous namespace
+// (docs/vc6/data-layout.md, the walk) fall into that order under
+// k<Town>Generator<N>Traits for every town, and Conflux spelled Elemental
+// (kElementalGenerator<N>Traits, aElementalBuildingTraits); under Conflux
+// seven of them, and the building table, do not. No stdafx.h: the map
+// model reads no MFC, and both editors compiled this file without the
+// precompiled header. TIndeterminateGeneratorTraits::initialize's guard is
+// then $S42, which falls where both images walk it (between pTypeNames and
+// apTextTable in h3maped, behind the anonymous namespace in h3ccmped);
+// MFC's headers would put 198 more compiler names ahead of it.
 #include "Editor/common.h"
 
 #include <string.h>

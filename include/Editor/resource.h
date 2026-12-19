@@ -1,8 +1,10 @@
-// resource.h - the editor's dialog template, control, bitmap and cursor
-// identifiers, as the image's .rsrc entries and their users' DDX,
-// GetDlgItem and Load* calls spell them. The original resource.h is not
-// recorded: the names follow the AppWizard IDD_/IDB_/IDC_ style from each
-// resource's role.
+// The map editor's dialog template, control, bitmap and cursor
+// identifiers.
+//
+// Evidence: The values are the .rsrc entries' and their users' DDX,
+// GetDlgItem and Load* calls'. The original resource.h is not recorded:
+// the names follow the AppWizard IDD_/IDB_/IDC_ style from each resource's
+// role.
 #ifndef HOMM3_EDITOR_RESOURCE_H
 #define HOMM3_EDITOR_RESOURCE_H
 
@@ -70,7 +72,7 @@ enum {
     IDB_PANNER_HORZ = 217,
     IDB_PANNER_VERT = 218,
     // A customized object's check mark, and its smallest-zoom version
-    // (GUIGameObject.cpp's TCheckMarkBmp, h3maped 0x43f20b).
+    // (GUIGameObject.cpp's TCheckMarkBmp).
     IDB_CHECK_MARK = 242,
     IDB_CHECK_MARK_SMALL = 309
 };
@@ -588,10 +590,12 @@ enum {
     IDC_NO_PROPERTIES_STATIC = 1707
 };
 
-// Menu commands, as the image's menu resources and message maps spell them.
-// The map view's are named after the handlers Loki's MapView declares;
-// GOG's obstacle tool and river and road erasers are named from their
-// handlers' roles.
+// Menu commands.
+//
+// Evidence: The values are the menu resources' and message maps'. The map
+// view's are named after the handlers Loki's MapView declares; GOG's
+// obstacle tool and river and road erasers are named from their handlers'
+// roles.
 enum {
     ID_VIEW_UNDERGROUND = 32775,
     ID_VIEW_PASSABILITY = 32777,

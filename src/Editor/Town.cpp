@@ -1,10 +1,10 @@
-// Town.cpp - the towns on the map (h3maped 0x4c16f0..0x4c36a6; Loki
-// h3maped object 35): the town's timed events and generator bonuses, and
-// the town with its binary form and map text. The Windows town is
-// linkable (from map version 15), may name obligatory spells (Armageddon's
-// Blade on) and keeps Shadow of Death's alignment (map version 28); its
-// type traits moved to TownTypeTraits.cpp. The release drops Loki's
-// asserts.
+// The towns on the map: the town's timed events and generator bonuses,
+// and the town with its binary form and map text. A town is linkable in
+// maps from version 15, may name obligatory spells from Armageddon's Blade
+// on and keeps Shadow of Death's alignment (map version 28).
+//
+// Evidence: h3maped 0x4c16f0..0x4c36a6; Loki h3maped object 35. The type
+// traits moved to TownTypeTraits.cpp. The release drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -14,9 +14,10 @@
 #include <stdio.h>
 #include <algorithm>
 #include <functional>
-// <iostream>'s two header statics (ios_base::Init _Ios_init, _Winit
-// _Wios_init) are constructed at 0x4c18c4 and 0x4c18e4,
-// behind the ten terrain.h masks (0x4c170c..) and directly ahead of this file's first function (0x4c1904).
+// Evidence: <iostream>'s two header statics (ios_base::Init _Ios_init,
+// _Winit _Wios_init) are constructed at 0x4c18c4 and 0x4c18e4, behind the
+// ten terrain.h masks (0x4c170c..) and directly ahead of this file's first
+// function (0x4c1904).
 #include <iostream>
 
 #include "va.h"
@@ -33,8 +34,10 @@
 const unsigned int kNumTownReserved = 3;
 const unsigned int kNumTownEventReserved = 4;
 
-// Each mage guild level's number of spells (Town.h): this object's only
-// plain constant, ahead of its vtables in .rdata.
+// Each mage guild level's number of spells (Town.h).
+//
+// Evidence: This object's only plain constant, ahead of its vtables in
+// .rdata.
 DATA(0x0054404c)
 const int g_spellsPerGuildLevel[5] = { 5, 4, 3, 2, 1 };
 
@@ -135,12 +138,13 @@ TTown::TTown(const TObjectType& objType, TPlayer owner)
     _m_aBuildingState[eBuildingFort].setBBuilt(true);
 }
 
-// The event count comes through readValue<long>, the Complete-era read form
-// of the campaign editor's header reader (h3ccmped GameMapHeader.cpp); Loki
-// reads it into a long local (Loki Town.cpp 785-786). Read by value, its
-// address does not escape into the loop, as in retail.
-// Preserve the custom-state getter calls: with these caller boundaries, VC6
-// retains resize's default event destructor as in retail.
+// A town as the map file has it.
+//
+// Evidence: The event count comes through readValue<long>, the read form of
+// the campaign editor's header reader; Loki reads it into a long local
+// (Loki Town.cpp 785-786). Read by value, its address does not escape into
+// the loop. The custom-state getter calls keep resize's default event
+// destructor a call.
 VA(0x004c1dc5, 0x4fc)
 TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TLinkableObject(objType), TPlayableObject(objType), _m_pVisitingHero(NULL)
@@ -272,7 +276,8 @@ void TTown::setDisabledSpellsMask(const std::bitset<kNumSpells>& newMask)
     _m_disabledSpellsMask = newMask;
 }
 
-// Retail adjusts this by 0xa4 and calls vector<TTimedEvent>::operator=.
+// Evidence: This is adjusted by 0xa4 before vector<TTimedEvent>::operator=
+// is called.
 VA(0x004c241b, 0x12)
 void TTown::setTimedEvents(const std::vector<TTimedEvent>& newTimedEvents)
 {
@@ -386,10 +391,10 @@ bool TTown::isCustomized() const
            || _m_alignment != ePlayerNone;
 }
 
-// Loki Town.cpp:975 writes the event count as a long. The count is held in
-// a local before the cast, as in writeContainer (RawStream.h): retail
-// computes size() whole and stores the cast copy once; casting size() in
-// the statement stores from each of its arms (98.84%).
+// Evidence: Loki Town.cpp:975 writes the event count as a long. The count
+// is held in a local before the cast, as in writeContainer (RawStream.h),
+// so size() is computed whole and the cast copy stored once; casting
+// size() in the statement stores from each of its arms (98.84%).
 VA(0x004c2ad9, 0x252)
 void TTown::write(TRawOStream* pOStream, int version) const
 {

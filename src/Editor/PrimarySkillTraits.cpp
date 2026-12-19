@@ -1,6 +1,7 @@
-// PrimarySkillTraits.cpp - the primary skill names (h3maped
-// 0x494c0b..0x494d73, name inferred), filled from priskill.txt. Loki loads
-// them in THero::initialize.
+// The primary skill names, filled from priskill.txt.
+//
+// Evidence: h3maped 0x494c0b..0x494d73; the file name is inferred. Loki
+// loads them in THero::initialize.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

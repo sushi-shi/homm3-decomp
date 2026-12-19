@@ -1,6 +1,6 @@
-// Scalar output shared by the two editors. Include after the owning
-// edition defines TRawOStream. Both editors copy values into short-lived
-// storage before passing them to the stream's reference-taking operator.
+// Scalar writing shared by both editors. Include it after the editor's own
+// TRawOStream is defined. The value is copied into short-lived storage
+// before it is passed to the stream's reference-taking operator.
 #ifndef HOMM3_EDITOR_RAWSTREAM_WRITE_VALUE_H
 #define HOMM3_EDITOR_RAWSTREAM_WRITE_VALUE_H
 

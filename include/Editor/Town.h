@@ -1,10 +1,14 @@
-// Town.h - a town on the map (Town.cpp; Loki h3maped). The Windows town is
-// a linkable object (+0) and a playable one (+0xc); its members follow at
-// +0x14 in the order its copy constructor (h3maped 0x4c1a90) copies them:
-// Loki's four flags, the name, the garrison, the 41 building states, the
-// obligatory and disabled spell masks (Complete writes the first for
-// Armageddon's Blade maps and later, 0x4c2c10), the timed events, the
-// visiting hero (+0xb4) and Shadow of Death's alignment (+0xb8).
+// A town on the map: a linkable and playable object with its name,
+// garrison, buildings, spells, timed events, visiting hero and, for a
+// random town, its alignment.
+//
+// Evidence: Loki h3maped. The town is a linkable object (+0) and a
+// playable one (+0xc); its members follow at +0x14 in the order its copy
+// constructor (h3maped 0x4c1a90) copies them: Loki's four flags, the name,
+// the garrison, the 41 building states, the obligatory and disabled spell
+// masks (the first written for Armageddon's Blade maps and later,
+// 0x4c2c10), the timed events, the visiting hero (+0xb4) and Shadow of
+// Death's alignment (+0xb8).
 #ifndef HOMM3_EDITOR_TOWN_H
 #define HOMM3_EDITOR_TOWN_H
 
@@ -21,7 +25,9 @@
 class THero;
 
 // The 41 building slots of a town's state, its events and the town pages'
-// trees (Loki's Town.h).
+// trees.
+//
+// Evidence: Loki's Town.h.
 enum TBuilding {
     eBuildingNone = -1,
     eBuildingTownHall = 0,
@@ -68,9 +74,11 @@ enum TBuilding {
     kNumBuildings = 41
 };
 
-// The creatures one of a town type's generators makes. Retail's RTTI
-// (.?AVTTownGeneratorTraits@@ in both editors) proves this Complete class is
-// top-level; Loki 1.0 nests the same interface as TTown::TGeneratorTraits.
+// The creatures one of a town type's generators makes.
+//
+// Evidence: The RTTI (.?AVTTownGeneratorTraits@@ in both editors) makes
+// this class top-level; Loki 1.0 nests the same interface as
+// TTown::TGeneratorTraits.
 class TTownGeneratorTraits {
 public:
     virtual const char* getBaseCreatureName() const = 0;
@@ -81,8 +89,10 @@ class TTown : public TLinkableObject, public TPlayableObject {
 public:
     enum { s_kNumBuildings = kNumBuildings, s_kNumGeneratorTypes = 7 };
     enum { s_kMaxNameLen = 14 };
-    // Loki names this limit in the town setter and the add-event assertion.
-    // Complete compares the event count with 500 at 0x4c7f3c.
+    // The most timed events a town holds.
+    //
+    // Evidence: Loki names this limit in the town setter and the add-event
+    // assertion. The editor compares the event count with 500 at 0x4c7f3c.
     enum { s_kMaxTimedEvents = 500 };
 
     // A town type's creature generator (its enumerators are not recovered).
@@ -109,8 +119,10 @@ public:
         bool _m_bDisabled : 1;
     };
 
-    // A building's names in a town type, and the building it hangs under
-    // in the town pages' trees (Loki's TBuildingTraits).
+    // A building's names in a town type, and the building it hangs under in
+    // the town pages' trees.
+    //
+    // Evidence: Loki's TBuildingTraits.
     struct TBuildingTraits {
         VA(0x004c8b96, 0x13)
         TBuildingTraits(TBuilding building) : m_pName(NULL), m_pDescription(NULL), m_building(building) {}
@@ -122,13 +134,14 @@ public:
         TBuilding m_building;
     };
 
-    // VC6 cannot parse a constructor parameter spelled as a reference to an
-    // array of const pointers, so TTypeTraits takes the generator table by
-    // name.
+    // Evidence: VC6 cannot parse a constructor parameter spelled as a
+    // reference to an array of const pointers, so TTypeTraits takes the
+    // generator table by name.
     typedef const TTownGeneratorTraits* TGeneratorTraitsTable[s_kNumGeneratorTypes];
 
-    // A town type's name, buildings and generators (12 bytes; the player
-    // page reads the name, h3maped 0x47347f).
+    // A town type's name, buildings and generators.
+    //
+    // Evidence: 12 bytes; the player page reads the name (h3maped 0x47347f).
     struct TTypeTraits {
         TTypeTraits(const TBuildingTraits (&akBuildingTraits)[s_kNumBuildings],
                     const TGeneratorTraitsTable& apGeneratorTraits)
@@ -138,19 +151,23 @@ public:
         const TBuildingTraits (&m_akBuildingTraits)[s_kNumBuildings];
         const TTownGeneratorTraits* const (&m_apGeneratorTraits)[s_kNumGeneratorTypes];
 
-        // Whether the town type's mage guild has the 0-based level
-        // (h3maped 0x4cb3c9).
+        // Whether the town type's mage guild has the 0-based level.
+        //
+        // Evidence: h3maped 0x4cb3c9.
         bool hasMageGuildLevel(unsigned int level) const;
     };
 
-    // h3maped 0x5a50d0: points at the rows (one per town type), set from
-    // TownTypeTraits.cpp's table at start-up.
+    // The rows, one per town type, set from TownTypeTraits.cpp's table at
+    // start-up.
+    //
+    // Evidence: h3maped 0x5a50d0.
     static const TTypeTraits* s_akTypeTraits;
 
-    // The creatures a town event adds to each dwelling's available
-    // population when it fires (town.cpp's event reward), up to s_kMax;
-    // weekly growth is not changed. /OPT:ICF
-    // folds get and set onto TResourceQuantities' identical accessors.
+    // The creatures a town event adds to each dwelling's available population
+    // when it fires, up to s_kMax; weekly growth is not changed.
+    //
+    // Evidence: The game's town.cpp event reward. /OPT:ICF folds get and set
+    // onto TResourceQuantities' identical accessors.
     class TGeneratorBonuses {
     public:
         enum { s_kMax = 9999 };
@@ -167,8 +184,10 @@ public:
         TArray<unsigned int, s_kNumGeneratorTypes> _m_bonuses;
     };
 
-    // A town's timed event: the map's, plus the buildings it builds and
-    // the creatures it adds to each generator (0x70 bytes).
+    // A town's timed event: the map's, plus the buildings it builds and the
+    // creatures it adds to each generator.
+    //
+    // Evidence: 0x70 bytes.
     class TTimedEvent : public ::TTimedEvent {
     public:
         TTimedEvent() {}
@@ -181,7 +200,9 @@ public:
             return *this;
         }
 
-        // The map file's record (h3maped 0x4c1938 reads, 0x4c19e0 writes).
+        // The map file's record.
+        //
+        // Evidence: h3maped 0x4c1938 reads, 0x4c19e0 writes.
         void read(TRawIStream* pIStream, int version);
         void write(TRawOStream* pOStream, int version) const;
 
@@ -219,17 +240,19 @@ public:
     virtual bool hasText() const;
     virtual void exportText(std::ostream* pOStream, EGameVersion version) const;
 
-    // The faction: the object type's subtype for a town (0x4c2a24).
+    // The faction: the object type's subtype for a town.
     TTownType getTownType() const;
     const TTypeTraits& getTownTypeTraits() const { return s_akTypeTraits[getTownType()]; }
     bool getBIsBuildingDisabled(TBuilding building) const;
     bool getBCustomName() const { return _m_bCustomName; }
     void setBCustomName(bool bCustomName) { _m_bCustomName = bCustomName; }
     const std::string& getName() const { return _m_name; }
-    // h3maped 0x4c238d.
+    // Evidence: h3maped 0x4c238d.
     void setName(const std::string& newName);
     // A random town's alignment: the player whose town type it takes, or
-    // none for its owner's or a random one (set by 0x4c24e2).
+    // none for its owner's or a random one.
+    //
+    // Evidence: Set by 0x4c24e2.
     TPlayer getAlignment() const { return _m_alignment; }
     void setAlignment(TPlayer newAlignment);
     const TArmy& getGarrison() const { return _m_garrison; }
@@ -249,7 +272,7 @@ public:
     const std::vector<TTimedEvent>& getTimedEvents() const { return _m_events; }
     void setTimedEvents(const std::vector<TTimedEvent>& newTimedEvents);
     THero* getPVisitingHero() { return _m_pVisitingHero; }
-    // Keeps a clone of the hero, or none (0x4c242d).
+    // Keeps a clone of the hero, or none.
     void setVisitingHero(const THero* pNewVisitingHero);
     const THero* getPVisitingHero() const { return _m_pVisitingHero; }
 
@@ -271,15 +294,19 @@ private:
 TRawIStream& operator>>(TRawIStream& stream, TTown::TGeneratorBonuses& bonuses);
 TRawOStream& operator<<(TRawOStream& stream, const TTown::TGeneratorBonuses& bonuses);
 
-// The town type traits (TownTypeTraits.cpp): h3maped 0x592e18 points at
-// the rows, and the loader names them (0x4cb3e7).
+// The town type traits (TownTypeTraits.cpp).
+//
+// Evidence: h3maped 0x592e18 points at the rows, and the loader names them
+// (0x4cb3e7).
 extern const TTown::TTypeTraits* akTownTypeTraits;
 
-// Each mage guild level's number of spells, 5 4 3 2 1 (Town.cpp). The town
-// spells page is its only reader, and the table is Town.cpp's: h3maped holds
-// it at .rdata 0x54404c, in front of TTown's vtables (0x544064) and behind
-// ToolkitWnd.cpp's last (0x544044), 0x61c bytes away from the page's own
-// message map (0x544668).
+// Each mage guild level's number of spells: 5, 4, 3, 2 and 1. The town
+// spells page is its only reader.
+//
+// Evidence: The table is Town.cpp's: h3maped holds it at .rdata 0x54404c,
+// in front of TTown's vtables (0x544064) and behind ToolkitWnd.cpp's last
+// (0x544044), 0x61c bytes away from the page's own message map
+// (0x544668).
 extern const int g_spellsPerGuildLevel[5];
 
 void InitializeTownTypeTraitsTable();

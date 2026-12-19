@@ -1,5 +1,6 @@
-// Colors.cpp - terrain and player colours (h3maped 0x40c9d0..0x40cc2a;
-// Loki h3maped object 8).
+// The terrain and player colours of the mini map and the palettes.
+//
+// Evidence: h3maped 0x40c9d0..0x40cc2a; Loki h3maped object 8.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -16,14 +17,15 @@
 
 // Palette entries: each ground tileset's sprite keeps its mini-map colours
 // of open ground and of obstacles at 8 and 9; game.pal keeps the player
-// colours from 63 on. The four objects are proven, their names are not:
-// Loki's Colors.o ends its .rodata with three one-byte objects 8, 9, 63
-// and the array "game.pal" (image 0x34f91c), which g++ 2.95 -O0 emits for
-// file-scope constants, but constants with internal linkage leave no
-// symbol and no assert names them. The spellings follow Loki's proven
-// k-prefixed constants (kNumPlayers, kNumTerrainTypes) and are ours.
-// VC6 folds the three integers. It keeps the array: retail pushes .rdata
-// 0x531cb8, where a string literal of this unit would sit in .data.
+// colours from 63 on.
+//
+// Evidence: Loki's Colors.o ends its .rodata with three one-byte objects
+// 8, 9, 63 and the array "game.pal" (image 0x34f91c), which g++ 2.95 -O0
+// emits for file-scope constants; constants with internal linkage leave no
+// symbol and no assert names them, so the spellings follow Loki's
+// k-prefixed constants (kNumPlayers, kNumTerrainTypes). VC6 folds the three
+// integers and keeps the array: 0x531cb8 in .rdata is pushed, where a
+// string literal of this unit would sit in .data.
 const unsigned char kGroundColorIndex = 8;
 const unsigned char kObstacleColorIndex = 9;
 const unsigned char kFirstPlayerColorIndex = 63;
@@ -37,7 +39,7 @@ DATA(0x0059a6e0) unsigned short aPlayerColorImp[kNumPlayerColors];
 DATA(0x0057ce94) const TTerrainColors* akTerrainColors = aTerrainColorsImp;
 DATA(0x0057ce98) const unsigned short* akPlayerColor = aPlayerColorImp;
 
-// Loki's port reports a missing game.pal with its name; the Windows
+// Evidence: Loki's port reports a missing game.pal with its name; this
 // release throws the bare runtime error.
 VA(0x0040cba4, 0x86)
 void initColors()

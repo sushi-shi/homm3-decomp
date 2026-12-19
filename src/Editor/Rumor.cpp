@@ -1,7 +1,8 @@
-// Rumor.cpp - a map rumor (h3maped 0x4b4631..0x4b4bae, name inferred; Loki
-// keeps TRumor in GameMap.cpp): its name and text, the map text's entry and
-// the map file's record. A text keeps at most 300 characters. The release
-// drops Loki's asserts.
+// A map rumor: its name and text, the map text's entry and the map file's
+// record. A text keeps at most 300 characters.
+//
+// Evidence: h3maped 0x4b4631..0x4b4bae; the file name is inferred, and
+// Loki keeps TRumor in GameMap.cpp. The release drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

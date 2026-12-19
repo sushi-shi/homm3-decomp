@@ -1,5 +1,11 @@
-// TilePoint.cpp - the neighbour offsets and the map edge test (h3maped
-// 0x4bf365..0x4bf463; Loki h3maped object 33).
+// The neighbour offsets and the map edge test. The directions run
+// clockwise from north; x grows to the east and y to the south.
+//
+//     7  0  1
+//     6  .  2
+//     5  4  3
+//
+// Evidence: h3maped 0x4bf365..0x4bf463; Loki h3maped object 33.
 #include <assert.h>
 #include <algorithm>
 
@@ -18,8 +24,11 @@ const TPoint<int> akAdjOffset[kNumDirs] = {
     TPoint<int>(-1, -1),
 };
 
+// The neighbours a cell has: those that are on the map.
+//
 // Evidence: Loki 0x08184ee0 takes all three element addresses, then stores
-// right to left, so each edge test sets its row with one chained assignment.
+// right to left, so each edge test sets its row with one chained
+// assignment.
 VA(0x004bf3f4, 0x6f)
 void computeAdjacentDirs(unsigned int width, unsigned int height,
                          unsigned int x, unsigned int y, bool (&abDir)[kNumDirs])

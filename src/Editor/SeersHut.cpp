@@ -1,10 +1,10 @@
-// SeersHut.cpp - a Seer's Hut: its quest and the reward it grants (h3maped
-// 0x4b6002..0x4b732f; Loki h3maped object 29). Rewards are written,
-// compared and cloned through their visitors (the writer, the equivalency
-// testers and the cloner, as Quest.cpp does for the quests). The map
-// format writes a reward as its kind (0 for none, then 1..10) and its
-// terms; maps before version 15 kept a single artifact in place of the
-// quest, and edition 0 still writes one.
+// A Seer's Hut: its quest and the reward it grants. Rewards are written,
+// compared and cloned through their visitors, as Quest.cpp does for the
+// quests. The map format writes a reward as its kind (0 for none, then
+// 1..10) and its terms; maps before version 15 kept a single artifact in
+// place of the quest, and edition 0 still writes one.
+//
+// Evidence: h3maped 0x4b6002..0x4b732f; Loki h3maped object 29.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -15,12 +15,14 @@
 #include "Editor/RawStream.h"
 #include "Editor/SeersHut.h"
 
-// The reserved bytes after a hut's reward (Loki's kNumSeersHutReserved).
+// The reserved bytes after a hut's reward.
+//
+// Evidence: Loki's kNumSeersHutReserved.
 const unsigned int kNumSeersHutReserved = 2;
 
-// The RTTI marks every visitor's TVisitor base private (attributes 9); the
-// testers befriend the class that hands them to accept, keeping Loki's
-// dispatcher shape.
+// Evidence: The RTTI marks every visitor's TVisitor base private
+// (attributes 9); the testers befriend the class that hands them to accept,
+// keeping Loki's dispatcher shape.
 namespace {
 
 class TRewardWriter : private TSeersHut::TReward::TVisitor {

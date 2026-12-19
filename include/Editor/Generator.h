@@ -1,13 +1,12 @@
-// Generator.h - the Armageddon's Blade random dwellings (Generator.cpp,
-// name inferred: the unit that installs them).
+// The Armageddon's Blade random dwellings. Each derives from
+// TFlaggableObject first, then from its random parts, and returns its
+// flaggable part to the random parts' pure virtuals. The name tables are
+// Generator.cpp's.
 //
-// Each derives from TFlaggableObject first, then from its random parts;
-// the parts carry vtables, so VC6 places them at the front and the
+// Evidence: The file name is inferred from the unit that installs them.
+// The parts carry vtables, so VC6 places them at the front and the
 // flaggable part, whose vbptr the class shares, after them (RTTI:
 // TFlaggableObject at +16 or +32).
-//
-// Each returns its flaggable part to the random parts' pure virtuals; the
-// name tables are Generator.cpp's.
 #ifndef HOMM3_EDITOR_GENERATOR_H
 #define HOMM3_EDITOR_GENERATOR_H
 

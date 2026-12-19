@@ -1,7 +1,8 @@
-// Quest.cpp - what a Seer's Hut or a Quest Guard asks of a hero (h3maped
-// 0x494d73..0x495ae9; Complete only). Quests are cloned and compared
-// through their visitors: the cloner, and an equivalency tester that
-// dispatches on the left quest and then on the right one.
+// What a Seer's Hut or a Quest Guard asks of a hero. Quests are cloned and
+// compared through their visitors: the cloner, and an equivalency tester
+// that dispatches on the left quest and then on the right one.
+//
+// Evidence: h3maped 0x494d73..0x495ae9; Complete only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -9,9 +10,9 @@
 #include "va.h"
 #include "Editor/Quest.h"
 
-// The RTTI marks every visitor's TVisitor base private (attributes 9); the
-// testers befriend the class that hands them to accept, keeping Loki's
-// dispatcher shape.
+// Evidence: The RTTI marks every visitor's TVisitor base private
+// (attributes 9); the testers befriend the class that hands them to accept,
+// keeping Loki's dispatcher shape.
 namespace {
 
 template<class T>
@@ -161,13 +162,14 @@ TQuestDefeatMonster::TQuestDefeatMonster(unsigned int monsterLinkID) : _m_monste
 {
 }
 
-// Folded by /OPT:ICF onto the victory conditions' accept of the same slot.
+// Evidence: Folded by /OPT:ICF onto the victory conditions' accept of the
+// same slot.
 void TQuestDefeatMonster::accept(TVisitor& visitor) const
 {
     visitor.visit(*this);
 }
 
-// Folded by /OPT:ICF onto TQuestDefeatHero::getLinkID.
+// Evidence: Folded by /OPT:ICF onto TQuestDefeatHero::getLinkID.
 unsigned int TQuestDefeatMonster::getLinkID() const
 {
     return getMonsterLinkID();
@@ -204,7 +206,8 @@ void TQuestBringResources::accept(TVisitor& visitor) const
     visitor.visit(*this);
 }
 
-// Folded by /OPT:ICF onto TQuestAchievePrimarySkillLevel::getLevel.
+// Evidence: Folded by /OPT:ICF onto
+// TQuestAchievePrimarySkillLevel::getLevel.
 int TQuestBringResources::getQuantity(TGameResourceType type) const
 {
     return _m_aQuantity[type];

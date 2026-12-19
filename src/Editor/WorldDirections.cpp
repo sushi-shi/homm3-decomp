@@ -1,5 +1,6 @@
-// WorldDirections.cpp - the compass names and the part of the map a
-// location lies in (h3maped 0x4cd567..0x4cd7ae; GOG only).
+// The compass names and the part of the map a location lies in.
+//
+// Evidence: h3maped 0x4cd567..0x4cd7ae; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -19,6 +20,8 @@ DATA(0x005a6ae0) const char* aWorldDirectionNamesImp[kNumWorldDirections];
 
 DATA(0x00593820) const char** akWorldDirectionNames = aWorldDirectionNamesImp;
 
+// Copies the nine names that follow the cDirections line of ArrayTxt.txt
+// into one buffer.
 VA(0x004cd583, 0x181)
 void InitializeWorldDirectionNamesTable()
 {
@@ -53,6 +56,17 @@ void InitializeWorldDirectionNamesTable()
     }
 }
 
+// The part of the map a location lies in, by thirds across and down. The
+// middle band includes both of its edges.
+//
+//              x < w/3      w/3..2w/3     x > 2w/3
+//            +------------+------------+------------+
+//   y < h/3  | north-west | north      | north-east |
+//            +------------+------------+------------+
+//            | west       | centre     | east       |
+//            +------------+------------+------------+
+//  y > 2h/3  | south-west | south      | south-east |
+//            +------------+------------+------------+
 VA(0x004cd71a, 0x94)
 TWorldDirection getWorldDirection(const TTilePoint& loc, const TTilePoint& worldSize)
 {

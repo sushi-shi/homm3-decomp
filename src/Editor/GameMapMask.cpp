@@ -1,8 +1,9 @@
-// GameMapMask.cpp - the obstacle tool's painted area (h3maped
-// 0x43c117..0x43d0df; GOG only). The mask keeps two bits per tile in
-// blocks of 12 x 12 tiles per map level; the levels, their blocks and the
-// mask itself are copy-on-write handles, so the map view's undo history
-// shares every block a step did not paint.
+// The obstacle tool's painted area. The mask keeps two bits per tile in
+// blocks of 12 x 12 tiles per map level (see GameMapMask.h); the levels,
+// their blocks and the mask itself are copy-on-write handles, so the map
+// view's undo history shares every block a step did not paint.
+//
+// Evidence: h3maped 0x43c117..0x43d0df; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

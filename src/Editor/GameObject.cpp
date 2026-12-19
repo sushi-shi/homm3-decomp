@@ -1,9 +1,11 @@
-// GameObject.cpp - TGameObject's reference-counted interning of object
-// types and its type name (h3maped 0x43d2f1..0x43d420; Loki h3maped
-// object 13). Release drops Loki's range assert.
-// No stdafx.h: the map model's sources read no MFC. The map constructor's
-// default-argument temporary is $S50 here; retail's .bss slot (between
-// kGrassMask and kSandMask) needs $S1..$S96, MFC's headers make it $S248.
+// TGameObject's reference-counted interning of object types and its type
+// name.
+//
+// Evidence: h3maped 0x43d2f1..0x43d420; Loki h3maped object 13. The release
+// drops Loki's range assert. No stdafx.h: the map model's sources read no
+// MFC. The map constructor's default-argument temporary is $S50 here; its
+// .bss slot (between kGrassMask and kSandMask) needs $S1..$S96, and MFC's
+// headers make it $S248.
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -14,7 +16,7 @@
 #include "Editor/GameObject.h"
 
 DATA(0x0059e410) TGameObject::_TObjectTypeMap TGameObject::_s_objectTypeMap;
-// The map's constructor, which its static initializer calls.
+// Evidence: The map's constructor, which its static initializer calls.
 VA_COMPGEN(0x0043d3fd, 0x23, CLASS_CTOR, map)
 
 VA(0x0043d2f1, 0x18)
@@ -38,10 +40,12 @@ TGameObject::~TGameObject()
         _s_objectTypeMap.erase(_m_objectTypeIter);
 }
 
-// Loki 0x08157d8e checks MAX_EVENT_TYPE, the 165-entry RoE count.
-// Complete also looks up expansion objects in the 232-entry table.
-// For example, the hero placeholder dialog (0x44d770) calls slot 4 of
-// the placeholder vtable (0x535b2c) for object type 214.
+// The name of the object's type, from the adventure object traits; the
+// props dialogs' captions show it.
+//
+// Evidence: Loki 0x08157d8e checks MAX_EVENT_TYPE, the 165-entry RoE count;
+// the table now has 232 entries. The hero placeholder dialog (0x44d770)
+// calls slot 4 of the placeholder vtable (0x535b2c) for object type 214.
 VA(0x0043d37b, 0x46)
 std::string TGameObject::getTypeName() const
 {

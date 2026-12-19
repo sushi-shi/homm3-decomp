@@ -1,13 +1,13 @@
-// GameObject.h - the base of every object on the map (GameObject.cpp;
-// Loki h3maped object 13). A game object refers to its interned
-// TObjectType: the class keeps one map entry per distinct type with a
-// reference count, and each object holds an iterator to its entry. The
-// vtable order is Loki's (__vt_11TGameObject): destructor, importText,
-// clone, write, getTypeName, isCustomized, hasText, exportText; the props
-// dialogs' captions call getTypeName through slot 4.
+// The base of every object on the map. A game object refers to its
+// interned TObjectType: the class keeps one map entry per distinct type
+// with a reference count, and each object holds an iterator to its entry.
+// The props dialogs' captions call getTypeName.
 //
-// The iterator follows the vtable pointer: h3maped's constructObjectHeightMap
-// (0x41e84b) reaches the TObjectType at the entry's node + 0xc through +4.
+// Evidence: Loki h3maped object 13. The vtable order is Loki's
+// (__vt_11TGameObject): destructor, importText, clone, write, getTypeName,
+// isCustomized, hasText, exportText; the captions call slot 4. The
+// iterator follows the vtable pointer: constructObjectHeightMap (h3maped
+// 0x41e84b) reaches the TObjectType at the entry's node + 0xc through +4.
 #ifndef HOMM3_EDITOR_GAMEOBJECT_H
 #define HOMM3_EDITOR_GAMEOBJECT_H
 
@@ -35,14 +35,17 @@ public:
     virtual ~TGameObject() = 0;
     TGameObject& operator=(const TGameObject& other);
 
-    // The text import and export pass the map's edition (the map's
-    // importText and exportText hand over _m_version; the empty bodies
-    // share one `ret 8`, 0x4026bc).
+    // The text import and export pass the map's edition.
+    //
+    // Evidence: The map's importText and exportText hand over _m_version; the
+    // empty bodies share one `ret 8`, 0x4026bc.
     virtual void importText(std::istream* pIStream, EGameVersion version) {}
-    // Windows returns the clone in an auto_ptr (h3maped 0x42a75a calls
+    // Evidence: The clone comes back in an auto_ptr (h3maped 0x42a75a calls
     // slot 2 with a result slot and no allocator); Loki passes one.
     virtual std::auto_ptr<TGameObject> clone() const = 0;
-    // The map format version follows the stream (h3maped 0x41f217 passes 2).
+    // The map format version follows the stream.
+    //
+    // Evidence: h3maped 0x41f217 passes 2.
     virtual void write(TRawOStream* pOStream, int version) const = 0;
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const { return false; }
@@ -77,10 +80,10 @@ public:
     bool getBUnderlay() const { return _m_objectTypeIter->first.getBUnderlay() != 0; }
     unsigned int getWidth() const { return _m_objectTypeIter->first.getWidth(); }
     unsigned int getHeight() const { return _m_objectTypeIter->first.getHeight(); }
-    // Loki h3maped TGameObject::getImageName/getImageNum/
-    // getRecommendedTerrainMask/getSlotCategory (0x8158128..0x8158360) forward
-    // to the object type as the getters above do. Nothing calls them in
-    // Loki or here, so retail has no body.
+    // Evidence: Loki TGameObject::getImageName, getImageNum,
+    // getRecommendedTerrainMask and getSlotCategory (0x8158128..0x8158360)
+    // forward to the object type as the getters above do. Nothing calls them in
+    // Loki or here, so the editor has no body.
     const std::string& getImageName() const { return _m_objectTypeIter->first.getImageName(); }
     unsigned int getImageNum() const { return _m_objectTypeIter->first.getImageNum(); }
     const TTerrainMask& getRecommendedTerrainMask() const

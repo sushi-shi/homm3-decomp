@@ -1,13 +1,17 @@
-// TimedEvent.h - a timed map event (TimedEvent.cpp; Loki h3maped). The
-// Windows record is 0x4c bytes: Loki's name, message, resource grant,
-// player mask, computer flag, first day and repeat interval, with
-// Complete's apply-to-human flag before the computer one. The implicit
-// copy (h3maped 0x417060) copies them in that order: the strings at +0
-// and +0x10, the resources at +0x20, the mask at +0x3c, the two flags at
-// +0x40/+0x41 and the days at +0x44/+0x48. Member names other than
-// _m_name are Loki's inferences. The string and flag setters are inline
-// (the event sheets assign the members); the player, day and interval
-// setters and the player test are TimedEvent.cpp's (0x4c0235..0x4c06c7).
+// A timed map event: its name and message, the resources it grants, the
+// players it applies to, whether humans and computers receive it, its
+// first day and its repeat interval.
+//
+// Evidence: Loki h3maped. The record is 0x4c bytes: Loki's name, message,
+// resource grant, player mask, computer flag, first day and repeat
+// interval, with Complete's apply-to-human flag before the computer one.
+// The implicit copy (h3maped 0x417060) copies them in that order: the
+// strings at +0 and +0x10, the resources at +0x20, the mask at +0x3c, the
+// two flags at +0x40/+0x41 and the days at +0x44/+0x48. Member names other
+// than _m_name are Loki's inferences. The string and flag setters are
+// inline (the event sheets assign the members); the player, day and
+// interval setters and the player test are TimedEvent.cpp's
+// (0x4c0235..0x4c06c7).
 #ifndef HOMM3_EDITOR_TIMEDEVENT_H
 #define HOMM3_EDITOR_TIMEDEVENT_H
 
@@ -23,7 +27,9 @@
 class TRawIStream;
 class TRawOStream;
 
-// The calendar (Loki's TimedEvent.h: "newDay < kNumDaysPerYear * 2").
+// The calendar.
+//
+// Evidence: Loki's TimedEvent.h: "newDay < kNumDaysPerYear * 2".
 const unsigned int kNumDaysPerWeek = 7;
 const unsigned int kNumWeeksPerMonth = 4;
 const unsigned int kNumDaysPerMonth = kNumDaysPerWeek * kNumWeeksPerMonth;
@@ -38,10 +44,14 @@ public:
 
     TTimedEvent();
 
-    // The map file's record (TimedEvent.cpp, h3maped 0x4c025c).
+    // The map file's record.
+    //
+    // Evidence: h3maped 0x4c025c.
     void read(TRawIStream* pIStream, int version);
     void write(TRawOStream* pOStream, int version) const;
-    // The map text's event entry (h3maped 0x4c03ac reads, 0x4c07d1 writes).
+    // The map text's event entry.
+    //
+    // Evidence: h3maped 0x4c03ac reads, 0x4c07d1 writes.
     void importText(std::istream* pIStream, EGameVersion version);
     void exportText(std::ostream* pOStream, EGameVersion version) const;
 

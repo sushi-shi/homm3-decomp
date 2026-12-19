@@ -1,11 +1,11 @@
-// GameMap.h - the editor's map model (GameMap.cpp; Loki h3maped object 12).
-// TGameMap and its TLayer are copy-on-write handles: each is a
-// TRefCountingPtr to a private _TImpl defined in GameMap.cpp. A layer is a
-// grid of TCells; a cell packs its terrain, river and road types and tiles
-// and their flip flags into one word, followed by its object and shadow
-// lists (12 bytes: the cell lookup at 0x42a4d0 scales by 12).
+// The editor's map model. TGameMap and its TLayer are copy-on-write
+// handles, each a TRefCountingPtr to a private _TImpl defined in
+// GameMap.cpp. A layer is a grid of TCells; a cell packs its terrain,
+// river and road types and tiles and their flip flags into one word,
+// followed by its object and shadow lists.
 //
-// The declarations keep Loki's spelling.
+// Evidence: Loki h3maped object 12; the declarations keep Loki's spelling.
+// A cell is 12 bytes (the cell lookup at 0x42a4d0 scales by 12).
 #ifndef HOMM3_EDITOR_GAMEMAP_H
 #define HOMM3_EDITOR_GAMEMAP_H
 
@@ -71,8 +71,10 @@ class TWitchHut;
 
 typedef unsigned int TMapLayerObjectID;
 
-// The artifacts a map may disable are TArtifact's kNumArtifacts: the
-// properties' mask is five dwords (h3maped 0x429d07 copies it whole).
+// The artifacts a map may disable are TArtifact's kNumArtifacts.
+//
+// Evidence: The properties' mask is five dwords (h3maped 0x429d07 copies
+// it whole).
 
 
 // A rumor: a name and a text of at most s_kMaxTextLen characters, either
@@ -91,7 +93,9 @@ public:
     const std::string& getName() const { return _m_name; }
     const std::string& getText() const { return _m_text; }
     void setNameAndText(const std::string& newName, const std::string& newText);
-    // The map text's rumor entry (h3maped 0x4b465d reads, 0x4b49bd writes).
+    // The map text's rumor entry.
+    //
+    // Evidence: h3maped 0x4b465d reads, 0x4b49bd writes.
     void importText(std::istream* pIStream, EGameVersion version);
     void exportText(std::ostream* pOStream, EGameVersion version) const;
 
@@ -105,21 +109,27 @@ private:
     std::string _m_text;
 };
 
-// A rumor in the map file: its name and text (h3maped 0x4b4ad0).
+// A rumor in the map file: its name and text.
+//
+// Evidence: h3maped 0x4b4ad0.
 TRawIStream& operator>>(TRawIStream& stream, TRumor& rumor);
 TRawOStream& operator<<(TRawOStream& stream, const TRumor& rumor);
 
-// Who may play a player, how the computer plays it, and its main town
-// (0x18 bytes). Complete adds the town types the player may start with:
-// the map's own default (0x423a2e) unless they are customized. The flags
-// share one byte (the save at 0x423b20 masks bits 0, 1, 2, 3 and 4).
+// Who may play a player, how the computer plays it, and its main town.
+// Complete adds the town types the player may start with: the map's own
+// default unless they are customized.
+//
+// Evidence: 0x18 bytes; the default is 0x423a2e. The flags share one byte
+// (the save at 0x423b20 masks bits 0, 1, 2, 3 and 4).
 class TPlayerInfo {
 public:
     enum TBehaviorType {
         s_kNumBehaviorTypes = 4
     };
 
-    // Nobody plays it (h3maped 0x427ee8).
+    // Nobody plays it.
+    //
+    // Evidence: h3maped 0x427ee8.
     TPlayerInfo()
         : _m_bHumanPlayable(false), _m_bComputerPlayable(false), _m_bGenerateHero(false), _m_bHasMainTown(false),
           _m_bCustomTownTypes(false), _m_behaviorType(TBehaviorType(0)) {}
@@ -129,8 +139,9 @@ public:
     struct TTownTypes {
         TTownTypes() : m_bRandom(false) {}
 
-        // The player page's comparison of its players (h3maped 0x4747b2,
-        // after the page's code).
+        // The player page's comparison of its players.
+        //
+        // Evidence: h3maped 0x4747b2, after the page's code.
         VA(0x004747b2, 0x35)
         friend bool operator==(const TTownTypes& lhs, const TTownTypes& rhs)
         {
@@ -146,10 +157,14 @@ public:
     void setBehaviorType(TBehaviorType newBehaviorType);
     void setBCustomTownTypes(bool bCustomTownTypes) { _m_bCustomTownTypes = bCustomTownTypes; }
     void setTownTypes(const TTownTypes& newTownTypes) { _m_townTypes = newTownTypes; }
-    // The main town, where a hero may be generated (0x4942c6, 0x4942f3).
+    // The main town, where a hero may be generated.
+    //
+    // Evidence: 0x4942c6, 0x4942f3.
     void setMainTown(const TMapObjectRef& mainTownRef);
     void setBGenerateHero(bool bGenerateHero);
-    // No main town, and so no hero generated at it (0x4942db).
+    // No main town, and so no hero generated at it.
+    //
+    // Evidence: 0x4942db.
     void clearMainTown();
 
     bool getBPresent() const { return _m_bHumanPlayable || _m_bComputerPlayable; }
@@ -162,8 +177,9 @@ public:
     const TMapObjectRef& getMainTownRef() const { return _m_mainTownRef; }
     const TTownTypes& getTownTypes() const { return _m_townTypes; }
 
-    // Whether the main town is set is not compared (h3maped 0x47476f, after
-    // the player page's code).
+    // Whether the main town is set is not compared.
+    //
+    // Evidence: h3maped 0x47476f, after the player page's code.
     VA(0x0047476f, 0x43)
     friend bool operator==(const TPlayerInfo& lhs, const TPlayerInfo& rhs)
     {
@@ -184,13 +200,17 @@ private:
     TTownTypes _m_townTypes;
 };
 
-// The alliances: whether the map has teams, how many, and each player's
-// (0x28 bytes; the map's assignment 0x42002a copies them in this order).
+// The alliances: whether the map has teams, how many, and each player's.
+//
+// Evidence: 0x28 bytes; the map's assignment 0x42002a copies them in this
+// order.
 class TTeamInfo {
 public:
     enum { s_kMinTeams = 2, s_kMaxTeams = 7 };
 
-    // No teams, and the minimum of them when enabled (h3maped 0x433635).
+    // No teams, and the minimum of them when enabled.
+    //
+    // Evidence: h3maped 0x433635.
     TTeamInfo() : _m_bHasTeams(false), _m_numTeams(s_kMinTeams), _m_aPlayerTeam(0) {}
 
     friend bool operator==(const TTeamInfo& lhs, const TTeamInfo& rhs)
@@ -213,10 +233,12 @@ private:
     TArray<unsigned int, kNumPlayers> _m_aPlayerTeam;
 };
 
-// Why an object could not be created... The hierarchies are h3maped's
-// RTTI (vtables 0x535234..0x5353b4, each with exception's two slots);
-// the NotSupportedByReleaseVersion pair is Complete's, and Loki's caps on
-// mines, generators and signs are gone.
+// Why an object could not be created.
+//
+// Evidence: The hierarchies are h3maped's RTTI (vtables
+// 0x535234..0x5353b4, each with exception's two slots). Complete adds the
+// NotSupportedByReleaseVersion pair; Loki also capped mines, generators and
+// signs.
 class TCreateObjectFailure : public exception {
 };
 
@@ -265,7 +287,7 @@ public:
 class TCreateObjFailureHolyGrailAlreadyPlaced : public TCreateObjectFailure {
 };
 
-// ...and why it could not be placed.
+// Why an object could not be placed.
 class TPlaceObjectFailure : public exception {
 };
 
@@ -320,29 +342,35 @@ class TPlaceObjFailureHolyGrailTooCloseToEdge : public TPlaceObjFailureInvalidPl
 class TPlaceObjFailureHolyGrailAlreadyPlaced : public TPlaceObjectFailure {
 };
 
-// The map file's format version per edition (14, 21 and 28): the document
+// The map file's format version per edition (14, 21 and 28). The document
 // stores the map's and checks a loaded file's against them; a Restoration
 // of Erathia map's treasure messages keep its length limit.
 DATA(0x00541460) extern const int akMapFileVersion[GAME_VERSION_SOD + 1];
 
 // The map: its specifications, its one or two layers and the bookkeeping
 // of what is placed on them. A handle to a copy-on-write implementation;
-// every member forwards to it (h3maped 0x429a12..0x42a43a, in this order).
+// every member forwards to it.
+//
+// Evidence: h3maped 0x429a12..0x42a43a, in this order.
 class TGameMap {
 public:
-    // The map's client (TMapDoc): one pure virtual, first in its vtable
-    // (h3maped 0x5398a8).
+    // The map's client, the document.
+    //
+    // Evidence: One pure virtual, first in its vtable (h3maped 0x5398a8).
     class TClient {
     public:
         virtual void onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID) = 0;
     };
 
-    // importText's failure (h3maped vtable 0x535378).
+    // importText's failure.
+    //
+    // Evidence: h3maped vtable 0x535378.
     class TImportTextFailure : public exception {
     };
 
-    // The four map sizes; the dimension table (0x535214) reads 36, 72,
-    // 108 and 144 tiles.
+    // The four map sizes: 36, 72, 108 and 144 tiles a side.
+    //
+    // Evidence: The dimension table at 0x535214.
     enum TSize {
         s_kNumSizes = 4
     };
@@ -351,8 +379,9 @@ public:
         s_kNumDifficulties = 5
     };
 
-    // The map implementation checks this limit in setTimedEvents. The
-    // Complete map-event dialog compares with 500 at 0x4786a0.
+    // The most timed events a map holds; setTimedEvents checks it.
+    //
+    // Evidence: The map-event dialog compares with 500 at 0x4786a0.
     enum { s_kMaxTimedEvents = 500 };
 
     class TLayer;
@@ -360,32 +389,38 @@ public:
 
     static const TMapLayerObjectID s_kInvalidObjID;
 
-    // Public here: the layer's implementation reads the map's dimension
-    // table (TGameMap::_TImpl::_s_akDimension), which g++ 2.95 let Loki's
-    // private declaration grant and VC6 does not.
+    // Evidence: Public here: the layer's implementation reads the map's
+    // dimension table (TGameMap::_TImpl::_s_akDimension), which g++ 2.95 let
+    // Loki's private declaration grant and VC6 does not.
     class _TImpl;
 
     TGameMap(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer);
     TGameMap(TClient* pClient, EGameVersion version, std::streambuf* pStreamBuf, int fileVersion);
-    // A copy sharing the map's state until either changes (h3maped
-    // 0x429a03; the map specifications sheet edits one).
+    // A copy sharing the map's state until either changes; the map
+    // specifications sheet edits one.
+    //
+    // Evidence: h3maped 0x429a03.
     TGameMap(const TGameMap& other);
     ~TGameMap();
     TGameMap& operator=(const TGameMap& other);
 
-    // The side in tiles of a map of the given size (0x4299dd).
+    // The side in tiles of a map of the given size.
     static unsigned int getDimension(TSize size);
-    // The factory every map creates its objects with; the editor's
-    // factory installs itself on construction (0x45daef).
+    // The factory every map creates its objects with; the editor's factory
+    // installs itself on construction.
+    //
+    // Evidence: 0x45daef.
     static void setObjectFactory(const TObjectFactory* pObjectFactory);
     static void streamObject(std::streambuf* pStreamBuf, const TGameObject& obj);
 
     void importText(std::istream* pIStream);
-    // Layers are numbered, not named: Loki's asserts spell them
-    // `num < 1 || ( _m_bTwoLayer && num < 2 )` and
-    // `_m_aLayer.size() == ( _m_bTwoLayer ? 2 : 1 )`, callers pass
-    // `bool bSecondLayer`, and Loki's getPLayer(bool) bodies
-    // (getPLayer__8TGameMapb, -O0) branch on the flag to push 1 or 0.
+    // Layers are numbered: 0 is the surface and 1 the underground. Callers
+    // that know which pass bool bSecondLayer.
+    //
+    // Evidence: Loki's asserts spell them `num < 1 || ( _m_bTwoLayer && num <
+    // 2 )` and `_m_aLayer.size() == ( _m_bTwoLayer ? 2 : 1 )`, and Loki's
+    // getPLayer(bool) bodies (getPLayer__8TGameMapb, -O0) branch on the flag
+    // to push 1 or 0.
     TLayer* getPLayer(unsigned int num);
     TLayer* getPLayer(bool bSecondLayer) { return getPLayer(bSecondLayer ? 1U : 0U); }
     void setName(const std::string& newName);
@@ -414,10 +449,11 @@ public:
     void removeFloatingObject(bool bSecondLayer);
     bool onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldTerrainType,
                               TTileExtent* pUpdatedExtent);
-    // The props dialogs' edits that move an object between the books: a
-    // hero placeholder's hero and owner, a hero's id and owner, a town's
-    // visiting hero and owner, a random dwelling's town and a quest
-    // location's quest (its props dialog clears it, 0x4994c6).
+    // The props dialogs' edits that move an object between the books: a hero
+    // placeholder's hero and owner, a hero's id and owner, a town's visiting
+    // hero and owner, a random dwelling's town and a quest location's quest.
+    //
+    // Evidence: The quest location's props dialog clears it (0x4994c6).
     void setPlaceholderHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID);
     void clearPlaceholderHeroID(bool bSecondLayer, unsigned int objID);
     void setPlaceholderOwner(bool bSecondLayer, unsigned int objID, TPlayer newOwner);
@@ -492,10 +528,12 @@ private:
     TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
-// Creates the map's objects (TGameMap::TObjectFactory, RTTI; vtable
-// 0x53934c, all pure but the destructor): for each kind a fresh object and
-// one read from a stream. VC6 lists each overload pair in reverse, so the
-// stream reader takes the first slot of the pair.
+// Creates the map's objects: for each kind a fresh object and one read
+// from a stream.
+//
+// Evidence: RTTI TGameMap::TObjectFactory; vtable 0x53934c, all pure but
+// the destructor. VC6 lists each overload pair in reverse, so the stream
+// reader takes the first slot of the pair.
 class TGameMap::TObjectFactory : private TUncopyable {
 public:
     virtual ~TObjectFactory() {}
@@ -587,9 +625,10 @@ public:
                                                     int version) const = 0;
 };
 
-// Loki's layer accessors: getPLayer for each layer number or bool, const
-// and not, and only a const getLayer; its writers take getPLayer(bool)
-// (TMapDoc::onObjectPropertiesChanged, TMapView::onEditGrabObject).
+// Evidence: Loki's layer accessors: getPLayer for each layer number or
+// bool, const and not, and only a const getLayer. Its writers take
+// getPLayer(bool) (TMapDoc::onObjectPropertiesChanged,
+// TMapView::onEditGrabObject).
 inline const TGameMap::TLayer& TGameMap::getLayer(unsigned int num) const
 {
     return *getPLayer(num);
@@ -605,8 +644,10 @@ inline const TGameMap::TLayer& TGameMap::getLayer(bool bSecondLayer) const
 // layer floats at most one object, taken off its cells while it moves.
 class TGameMap::TLayer {
 public:
-    // One object's footprint record in a cell: the object and the
-    // height of its placed cell there. Loki mangles the constructor
+    // One object's footprint record in a cell: the object and the height of
+    // its placed cell there.
+    //
+    // Evidence: Loki mangles the constructor
     // _TObjectCellInfo(unsigned int, unsigned int).
     struct _TObjectCellInfo {
         _TObjectCellInfo(unsigned int objID, unsigned int height) : m_objID(objID), m_height(height) {}
@@ -617,8 +658,10 @@ public:
 
     class TCell;
 
-    // Walks a layer's placed objects in link order (Loki's iterator; the
-    // map's second-layer removal steps one out of line, h3maped 0x4212bd).
+    // Walks a layer's placed objects in placement order.
+    //
+    // Evidence: Loki's iterator; the map's second-layer removal steps one out
+    // of line (h3maped 0x4212bd).
     class TObjectIDIter {
     public:
         TObjectIDIter& operator++()
@@ -648,8 +691,10 @@ public:
         TMapLayerObjectID _m_objID;
     };
 
-    // The no-object id (h3maped 0x535228): defined after the map's users
-    // of it, which read it from memory.
+    // The no-object id.
+    //
+    // Evidence: h3maped 0x535228, defined after the map's users of it, which
+    // read it from memory.
     static const TMapLayerObjectID s_kInvalidObjID;
 
     TLayer(TSize size);
@@ -694,11 +739,14 @@ private:
     friend class TGameMap::_TImpl;
     friend class TCell;
 
-    // Windows hands the layer its own clone of the object (h3maped
-    // 0x42b793 passes an auto_ptr by value); Loki's port clones a const
-    // reference inside.
+    // The layer takes the object over.
+    //
+    // Evidence: h3maped 0x42b793 passes an auto_ptr by value; Loki's port
+    // clones a const reference inside.
     TMapLayerObjectID _placeObject(std::auto_ptr<TGameObject> pObj, const TTilePoint& loc);
-    // The map reader's own placement (h3maped 0x41fdbe, an out-of-line copy).
+    // The map reader's own placement.
+    //
+    // Evidence: h3maped 0x41fdbe, an out-of-line copy.
     TMapLayerObjectID _placeObject(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y)
     {
         return _placeObject(pObj, TTilePoint(x, y));
@@ -711,18 +759,27 @@ private:
     TRefCountingPtr<_TImpl> _m_pImpl;
 };
 
-// The implicit destructor (h3maped 0x43971d) keeps an EH state around its
-// first member destructor because that destructor may still throw when it
-// is compiled: the shadow ids' ~_TWrapper (0x42b2f3) is emitted among the
+// One cell of a layer. Its types, tile numbers and flips share one word,
+// low bits first; its object and shadow lists follow.
+//
+//     bits   0..3   terrain type       17..20  river tile
+//            4..6   river type         21..25  road tile
+//            7..9   road type          26, 27  terrain flipped h, v
+//           10..16  terrain tile       28, 29  river flipped h, v
+//                                      30, 31  road flipped h, v
+//
+// Evidence: The implicit destructor (h3maped 0x43971d) keeps an EH state
+// around its first member destructor, which may still throw when it is
+// compiled: the shadow ids' ~_TWrapper (0x42b2f3) is emitted among the
 // layer's own functions, right after clear() (0x42b2cc), before any
-// vector<unsigned int> destructor has a body. That placement is an
-// ordinary nested class's (Loki's _TPAObjectID and _TPObjectCellInfoList):
-// as one template's instances the two handles' members went to the batch
-// after the last source function, behind the vector destructor the
-// placement id lists need, and the destructor lost its frame (43.24%).
+// vector<unsigned int> destructor has a body. That is an ordinary nested
+// class's placement (Loki's _TPAObjectID and _TPObjectCellInfoList); as
+// one template's instances the destructor lost its frame (43.24%).
 class TGameMap::TLayer::TCell {
 public:
-    // A new cell is plain water (h3maped 0x4395c8 stores the word 8).
+    // A new cell is plain water.
+    //
+    // Evidence: h3maped 0x4395c8 stores the word 8.
     TCell() : _m_terrainType(eTerrainWater), _m_riverType(0), _m_roadType(0), _m_tileNum(0),
               _m_riverTileNum(0), _m_roadTileNum(0), _m_bHFlipped(false), _m_bVFlipped(false),
               _m_bRiverHFlipped(false), _m_bRiverVFlipped(false), _m_bRoadHFlipped(false),
@@ -758,11 +815,13 @@ private:
     friend class TGameMap::TLayer::_TImpl;
     friend class TGameMap::_TImpl;
 
-    // A cell's lazily created, shared and copy-on-write vectors: its
-    // objects' footprint records and its shadow ids. Loki names the two
-    // classes (_TPObjectCellInfoList 0x0835408c.., _TPAObjectID
-    // 0x08354280..), each with its own _TWrapper, construct, _split and
-    // _fail; h3maped folds their identical bodies (creation 0x42b042).
+    // A cell's lazily created, shared and copy-on-write vectors: its objects'
+    // footprint records and its shadow ids.
+    //
+    // Evidence: Loki names the two classes (_TPObjectCellInfoList
+    // 0x0835408c.., _TPAObjectID 0x08354280..), each with its own _TWrapper,
+    // construct, _split and _fail; h3maped folds their identical bodies
+    // (creation 0x42b042).
     class _TPObjectCellInfoList {
     public:
         _TPObjectCellInfoList() : _m_pWrapper(NULL) {}

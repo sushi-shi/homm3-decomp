@@ -1,17 +1,17 @@
-// Generator.cpp - the creature generators (h3maped 0x43dde6..0x43ee7e;
-// name inferred, Complete only): Loki's TGenerator, moved out of
-// ObjectSpecializations.cpp, and the Armageddon's Blade random dwellings,
-// whose alignment follows a town or a set of town types and whose level is
-// drawn from a range. The name tables are filled at start-up: the
-// generators' from crgen1.txt and crgen4.txt, the random dwellings' from
-// the editor's format strings.
+// The creature generators: the plain dwellings and the Armageddon's Blade
+// random dwellings, whose alignment follows a town or a set of town types
+// and whose level is drawn from a range. The name tables are filled at
+// start-up: the generators' from crgen1.txt and crgen4.txt, the random
+// dwellings' from the editor's format strings. Every Complete generator
+// can be flagged.
 //
-// The Windows release throws the bare runtime error and allocation
-// failure where Loki's port names the file and line, and drops the
-// asserts. Every Complete generator can be flagged.
-// No stdafx.h: the map model's sources read no MFC; retail's guards of
-// the three type-table initializers fit $S71/$S74/$S76, about MFC's 198
-// compiler names below the candidate's with it.
+// Evidence: h3maped 0x43dde6..0x43ee7e; the file name is inferred, Complete
+// only. Loki's TGenerator moved out of ObjectSpecializations.cpp. The
+// release throws the bare runtime error and allocation failure where
+// Loki's port names the file and line, and drops the asserts. No stdafx.h:
+// the map model's sources read no MFC; the guards of the three type-table
+// initializers fit $S71/$S74/$S76, about MFC's 198 compiler names below
+// the candidate's with it.
 #include "Editor/common.h"
 #include "terrain.h"
 

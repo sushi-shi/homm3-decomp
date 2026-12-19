@@ -1,8 +1,9 @@
-// RandomCreatureTraits.cpp - the map editor's random-creature names.
-// Retail InitInstance calls 0x458605 after the ordinary creature table;
-// this body reads crgenerc.txt and fills fourteen {name, creatureType} rows.
-// The source filename and initializer name are inferred; the data retains the
-// signed random-creature IDs -2 through -15 in that order.
+// The map editor's random-creature names: fourteen {name, creatureType}
+// rows from crgenerc.txt, for the random creature ids -2 through -15 in
+// that order.
+//
+// Evidence: InitInstance calls 0x458605 after the ordinary creature table.
+// The source file name and initializer name are inferred.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

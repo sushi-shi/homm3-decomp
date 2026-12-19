@@ -1,12 +1,12 @@
-// Tile.h - the editor's tilesets (Tile.cpp; Loki h3maped object 32).
-// Tile.cpp loads the ground, river and road tileset sprites into the
-// traits tables below.
+// The editor's tilesets: Tile.cpp loads the ground, river and road tileset
+// sprites into the traits tables below and draws tiles at each zoom.
 //
-// TGroundTilesetTraits is Loki's layout, which h3maped proves again:
-// initColors (0x40cba4) walks the table in 16-byte rows and calls the
-// non-const CSprite::GetPalette (?GetPalette@CSprite@@QAEPAGXZ) on the
-// pointer at +0, so the Windows field is a CSprite*, where Loki's is const.
-// The bool's name and the per-tile traits are Loki's inferences.
+// Evidence: Loki h3maped object 32. TGroundTilesetTraits is Loki's layout,
+// which h3maped shows again: initColors (0x40cba4) walks the table in
+// 16-byte rows and calls the non-const CSprite::GetPalette
+// (?GetPalette@CSprite@@QAEPAGXZ) on the pointer at +0, so the field is a
+// CSprite*, where Loki's is const. The bool's name and the per-tile traits
+// are Loki's inferences.
 #ifndef HOMM3_EDITOR_TILE_H
 #define HOMM3_EDITOR_TILE_H
 
@@ -37,8 +37,10 @@ struct TGroundTilesetTraits {
     const TTileTraits* m_pTileTraits;
 };
 
-// A river tileset (8 bytes) and a road tileset (4 bytes); the map edit
-// window's animation reads the river bool at +4.
+// A river tileset and a road tileset; the map edit window's animation
+// reads the river's flag.
+//
+// Evidence: 8 and 4 bytes; the animation reads the river bool at +4.
 struct TRiverTilesetTraits {
     CSprite* m_pSprite;
     bool m_bAnimated;
@@ -53,9 +55,10 @@ DATA(0x00592ae8) extern const TGroundTilesetTraits* akGroundTilesetTraits;
 DATA(0x00592aec) extern const TRiverTilesetTraits* akRiverTilesetTraits;
 DATA(0x00592af0) extern const TRoadTilesetTraits* akRoadTilesetTraits;
 
-// The map views' zoom levels: full size, half and quarter. Only kNumZooms
-// is proven (Loki's ruler asserts); the saved zoom option is reset to the
-// first when it is out of range.
+// The map views' zoom levels: full size, half and quarter. The saved zoom
+// option is reset to the first when it is out of range.
+//
+// Evidence: Only kNumZooms is proven (Loki's ruler asserts).
 enum TZoom {
     eZoom100,
     eZoom50,
@@ -64,9 +67,11 @@ enum TZoom {
 };
 
 // A zoom level's tile size and scale and the functions that draw a tile and
-// an adventure object at it (three 24-byte rows, {32, 1, 0}, {16, 2, 1} and
-// {8, 4, 2}, with Tile.cpp's drawing functions). Loki's layout; the field
-// names are not proven.
+// an adventure object at it: 32 pixels at scale 1, 16 at 2 and 8 at 4.
+//
+// Evidence: Three 24-byte rows, {32, 1, 0}, {16, 2, 1} and {8, 4, 2}, with
+// Tile.cpp's drawing functions. Loki's layout; the field names are not
+// proven.
 struct TZoomTraits {
     typedef void (*TDrawTileFunc)(const CSprite* pSprite, unsigned int frameNum, int x, int y, uword* pBuffer,
                                   unsigned int width, unsigned int height, unsigned int pitch, bool bHFlip,

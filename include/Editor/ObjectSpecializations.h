@@ -1,13 +1,11 @@
-// ObjectSpecializations.h - the map objects that carry properties of
-// their own (ObjectSpecializations.cpp; Loki h3maped object 21). Each
-// derives virtually from TGameObject: its vbptr comes first, then its own
-// members, then a vtordisp dword before the virtual TGameObject (the
-// constructors store it).
+// The map objects that carry properties of their own. Each derives
+// virtually from TGameObject. The stream constructors read by the map
+// file's version and the writers write by the map's edition.
 //
-// The release drops Loki's asserts, so the setters only store. The
-// Windows editors read and write by the map's version and edition: the
-// stream constructors take the map file's version, the writers the
-// edition.
+// Evidence: Loki h3maped object 21. Each object's vbptr comes first, then
+// its own members, then a vtordisp dword before the virtual TGameObject
+// (the constructors store it). The release drops Loki's asserts, so the
+// setters only store.
 #ifndef HOMM3_EDITOR_OBJECTSPECIALIZATIONS_H
 #define HOMM3_EDITOR_OBJECTSPECIALIZATIONS_H
 
@@ -59,7 +57,7 @@ void InitializeCreatureBankTypeTraitsTable();
 void InitializeMonolithTypeTraitsTables();
 void InitializeKeymasterTentTypeTraitsTable();
 
-// Objects that only have a type (RTTI TGenericObject).
+// Objects that only have a type.
 class TGenericObject : public virtual TGameObject {
 public:
     TGenericObject(const TObjectType& objType);
@@ -69,9 +67,10 @@ public:
     virtual std::string getTypeName() const;
 };
 
-// A map object a player can own: the owner follows the vbptr. A garrison
-// before map version 4 and a shipyard before version 10 have no owner on
-// disk.
+// A map object a player can own. A garrison before map version 4 and a
+// shipyard before version 10 have no owner on disk.
+//
+// Evidence: The owner follows the vbptr.
 class TFlaggableObject : public virtual TGameObject {
 public:
     TFlaggableObject(const TObjectType& objType, TPlayer owner);
@@ -86,8 +85,7 @@ private:
     TPlayer _m_owner;
 };
 
-// A mine; its kind is the object type's subtype (RTTI TMine <-
-// TFlaggableObject).
+// A mine; its kind is the object type's subtype.
 class TMine : public TFlaggableObject {
 public:
     // One name per mine kind (the palette's tooltip).
@@ -109,8 +107,8 @@ public:
     virtual std::string getTypeName() const;
 };
 
-// An abandoned mine and the resources it may hold (RTTI TAbandonedMine <-
-// TMine): any but wood by default.
+// An abandoned mine and the resources it may hold: any but wood by
+// default.
 class TAbandonedMine : public TMine {
 public:
     TAbandonedMine(const TObjectType& objType);
@@ -129,16 +127,20 @@ private:
     std::bitset<kNumGameResourceTypes> _m_abPotentialResource;
 };
 
-// A creature generator; its kind is the object type's subtype (RTTI
-// TGenerator <- TFlaggableObject). Generator.cpp, apart from the other
-// objects since Complete.
+// A creature generator; its kind is the object type's subtype. Its code is
+// in Generator.cpp.
+//
+// Evidence: RTTI TGenerator <- TFlaggableObject. A source of its own since
+// Complete.
 class TGenerator : public TFlaggableObject {
 public:
-    // 8-byte rows of the two generator tables ("const struct
+    // A row of the two generator tables: whether a dwelling of the kind can be
+    // flagged (the constructors clear the owner when it cannot; every Complete
+    // kind can) and its name, the palette's tooltip.
+    //
+    // Evidence: 8-byte rows. Loki's function name "const struct
     // TGenerator::TGeneratorTypeTraits & TGenerator::getGeneratorTypeTraits()
-    // const"): whether a dwelling of the kind can be flagged (the
-    // constructors clear the owner when it cannot; every Complete kind can)
-    // and its name (the palette's tooltip).
+    // const".
     struct TGeneratorTypeTraits {
         bool m_bFlaggable;
         const char* m_name;
@@ -170,9 +172,8 @@ public:
     TGenerator4Type getGenerator4Type() const { return TGenerator4Type(getExtra()); }
 };
 
-// A garrison, its army and whether a visiting hero may take the army
-// (RTTI TGarrison <- TFlaggableObject); its kind is the object type's
-// subtype.
+// A garrison, its army and whether a visiting hero may take the army; its
+// kind is the object type's subtype.
 class TGarrison : public TFlaggableObject {
 public:
     // One name per garrison kind (the palette's tooltip).
@@ -195,8 +196,10 @@ public:
     virtual std::string getTypeName() const;
     virtual bool isCustomized() const;
 
-    // The garrison's kind and its row (Loki h3maped TGarrison::getType and
-    // getTypeTraits, 0x8176e34/0x8176e5c; getTypeName reads the row's name).
+    // The garrison's kind and its row.
+    //
+    // Evidence: Loki TGarrison::getType and getTypeTraits (0x8176e34,
+    // 0x8176e5c); getTypeName reads the row's name.
     int getType() const { return getExtra(); }
     const TTypeTraits& getTypeTraits() const { return s_akTypeTraits[getType()]; }
 
@@ -210,8 +213,10 @@ private:
     bool _m_bRemovableUnits;
 };
 
-// A player's object that may own heroes or towns (RTTI TPlayableObject:
-// the vbptr, then the owner; copy constructor 0x44055f).
+// A hero or a town: an object whose owner plays the map with it.
+//
+// Evidence: RTTI TPlayableObject: the vbptr, then the owner; copy
+// constructor 0x44055f.
 class TPlayableObject : public virtual TGameObject {
 public:
     TPlayableObject(const TObjectType& objType, TPlayer owner = ePlayerNone);
@@ -230,11 +235,12 @@ private:
     TPlayer _m_owner;
 };
 
-// An object a quest or another object can refer to by its link id (RTTI
-// TLinkableObject: its vtable, vbptr, then the id; copy constructor
-// 0x440c91). Two virtuals yield the linkable object it holds: none here,
-// the visiting hero for a town (0x4c2a1d); the map follows them to find
-// an id (0x421523).
+// An object a quest or another object can refer to by its link id. Two
+// virtuals yield the linkable object it holds: none here, the visiting hero
+// for a town; the map follows them to find an id.
+//
+// Evidence: RTTI TLinkableObject: its vtable, vbptr, then the id; copy
+// constructor 0x440c91. The town's is 0x4c2a1d, the map's search 0x421523.
 class TLinkableObject : public virtual TGameObject {
 public:
     TLinkableObject(const TObjectType& objType);
@@ -244,8 +250,9 @@ public:
     virtual const TLinkableObject* getPContainedObject() const { return NULL; }
 
     unsigned int getLinkID() const { return _m_linkID; }
-    // A fresh id from the running counter, never the no-link id (h3maped
-    // 0x426ffd).
+    // A fresh id from the running counter, never the no-link id.
+    //
+    // Evidence: h3maped 0x426ffd.
     void assignNewLinkID()
     {
         _m_linkID = s_nextLinkID++;
@@ -267,10 +274,11 @@ private:
     unsigned int _m_linkID;
 };
 
-// A pickable object with an optional message and guardians (RTTI
-// TTreasure: the vbptr, the message, the custom-guardians flag and the
-// guardians). A Restoration of Erathia map keeps 300 characters of the
-// message.
+// A pickable object with an optional message and guardians. A
+// Restoration of Erathia map keeps 300 characters of the message.
+//
+// Evidence: RTTI TTreasure: the vbptr, the message, the custom-guardians
+// flag and the guardians.
 class TTreasure : public virtual TGameObject {
 public:
     enum { s_kMaxMessageLen = 300 };
@@ -348,8 +356,9 @@ private:
     unsigned int _m_quantity;
 };
 
-// A sign or ocean bottle: its message, at most s_kMaxTextLen characters
-// (the sign dialog's OnInitDialog limits its edit control to 150).
+// A sign or ocean bottle: its message, at most s_kMaxTextLen characters.
+//
+// Evidence: The sign dialog's OnInitDialog limits its edit control to 150.
 class TSign : public virtual TGameObject {
 public:
     enum { s_kMaxTextLen = 150 };
@@ -407,8 +416,8 @@ private:
     SpellID _m_spell;
 };
 
-// The Grail's site and its dig radius. It may not lie within nine cells
-// of the map's edge (TGameMap's placements throw
+// The Grail's site and its dig radius. It may not lie within nine cells of
+// the map's edge (TGameMap's placements throw
 // TPlaceObjFailureHolyGrailTooCloseToEdge).
 class THolyGrail : public virtual TGameObject {
 public:
@@ -464,14 +473,16 @@ private:
     std::bitset<kNumSecSkills> _m_abPotentialSkill;
 };
 
-// A random dwelling whose alignment follows a town or a set of town types
-// (RTTI TAbstractRandomlyAlignedGenerator: its vtable, vbptr, the town's
-// link id, then the alignments; 16 bytes before TRandomlyAlignedGenerator's
-// TFlaggableObject). Its two pure virtuals yield the flaggable part (the
-// derived dwellings return their TFlaggableObject, 0x43e774). Removing a
-// random town unlinks the dwellings that named it (h3maped 0x427fbe). A
-// linked dwelling keeps every alignment; maps before version 16 store
-// eight town types.
+// A random dwelling whose alignment follows a town or a set of town types.
+// Two pure virtuals yield the flaggable part. Removing a random town
+// unlinks the dwellings that named it. A linked dwelling keeps every
+// alignment; maps before version 16 store eight town types.
+//
+// Evidence: RTTI TAbstractRandomlyAlignedGenerator: its vtable, vbptr, the
+// town's link id, then the alignments; 16 bytes before
+// TRandomlyAlignedGenerator's TFlaggableObject. The derived dwellings
+// return their TFlaggableObject (0x43e774); the town's removal is h3maped
+// 0x427fbe.
 class TAbstractRandomlyAlignedGenerator : public virtual TGameObject {
 public:
     TAbstractRandomlyAlignedGenerator(const TObjectType& objType);
@@ -493,10 +504,12 @@ private:
     std::bitset<kNumTownTypes> _m_alignments;
 };
 
-// A random dwelling whose level is drawn from a range (RTTI
-// TAbstractRandomlyLeveledGenerator: its vtable, vbptr, then the lowest
-// and highest level; 16 bytes in TRandomGenerator, after the alignment
-// part). The map format stores each level in a byte.
+// A random dwelling whose level is drawn from a range. The map format
+// stores each level in a byte.
+//
+// Evidence: RTTI TAbstractRandomlyLeveledGenerator: its vtable, vbptr, then
+// the lowest and highest level; 16 bytes in TRandomGenerator, after the
+// alignment part.
 class TAbstractRandomlyLeveledGenerator : public virtual TGameObject {
 public:
     enum { s_kNumLevels = 7 };
@@ -512,8 +525,9 @@ public:
 
     int getMinLevel() const { return _m_minLevel; }
     int getMaxLevel() const { return _m_maxLevel; }
-    // Out of line: the random dwelling's level dialog calls them (h3maped
-    // /OPT:ICF folds both onto other one-store setters).
+    // The random dwelling's level dialog calls these.
+    //
+    // Evidence: Out of line; /OPT:ICF folds both onto other one-store setters.
     void setMinLevel(int newMinLevel);
     void setMaxLevel(int newMaxLevel);
 

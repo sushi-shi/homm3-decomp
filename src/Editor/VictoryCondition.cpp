@@ -1,18 +1,18 @@
-// VictoryCondition.cpp - comparing victory and loss conditions through
-// their visitors (h3maped 0x4cbd22..0x4cc5ad; Loki h3maped object 36).
-// Equivalence dispatches on the left kind, then on the right, and
-// compares two conditions of the same kind with their operator==. The
-// Windows release has no cloners here, and its testers keep Loki's
-// dispatchers' members under the names RTTI records.
-// No stdafx.h: retail's object runs no std::ctype<wchar_t>::id guard, and every
-// object that reads stdafx.h runs one (its <string> and <bitset> include
-// <istream>).
+// Comparing victory and loss conditions through their visitors.
+// Equivalence dispatches on the left kind, then on the right, and compares
+// two conditions of the same kind with their operator==.
+//
+// Evidence: h3maped 0x4cbd22..0x4cc5ad; Loki h3maped object 36. The
+// release has no cloners here, and its testers keep Loki's dispatchers'
+// members under the names RTTI records. No stdafx.h: the object runs no
+// std::ctype<wchar_t>::id guard, and every object that reads stdafx.h runs
+// one (its <string> and <bitset> include <istream>).
 #include "va.h"
 #include "Editor/VictoryCondition.h"
 
-// The RTTI marks every visitor's TVisitor base private (attributes 9); the
-// testers befriend the class that hands them to accept, keeping Loki's
-// dispatcher shape.
+// Evidence: The RTTI marks every visitor's TVisitor base private
+// (attributes 9); the testers befriend the class that hands them to accept,
+// keeping Loki's dispatcher shape.
 namespace {
 
 template<class T>

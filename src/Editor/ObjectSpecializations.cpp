@@ -1,13 +1,13 @@
-// ObjectSpecializations.cpp - the specialized map objects (h3maped
-// 0x48d4da..0x48fa1b; Loki h3maped object 21): generic, flaggable, mine,
-// abandoned mine, garrison, playable, treasure, artifact, spell scroll,
-// resource, sign, scholar, grail, shrine and witch hut, and the creature
-// bank, monolith, keymaster's tent, mine and garrison name tables, filled
-// from the game's text resources at start-up.
+// The specialized map objects: generic, flaggable, mine, abandoned mine,
+// garrison, playable, treasure, artifact, spell scroll, resource, sign,
+// scholar, grail, shrine and witch hut, and the creature bank, monolith,
+// keymaster's tent, mine and garrison name tables, filled from the game's
+// text resources at start-up.
 //
-// The Windows release throws the bare runtime error and allocation
-// failure where Loki's port names the file and line, and drops the
-// asserts. The creature generators moved to their own object.
+// Evidence: h3maped 0x48d4da..0x48fa1b; Loki h3maped object 21. The
+// release throws the bare runtime error and allocation failure where
+// Loki's port names the file and line, and drops the asserts. The creature
+// generators moved to their own object.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -471,8 +471,8 @@ void TTreasure::read(TRawIStream* pIStream, int version)
     *pIStream >> aReserved;
 }
 
-// Folded by /OPT:ICF onto TSign::setText (0x48f0c7), which every other
-// unit's call reaches.
+// Evidence: Folded by /OPT:ICF onto TSign::setText (0x48f0c7), which every
+// other unit's call reaches.
 void TTreasure::setMessage(const std::string& newMessage)
 {
     assert(newMessage.size() <= s_kMaxMessageLen);

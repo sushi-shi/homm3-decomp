@@ -1,10 +1,14 @@
-// RawStream.h - the editors' unformatted streams over a streambuf. Loki's
-// h3maped exports TRawIStream(streambuf*) and TRawOStream(streambuf*)
-// (19 bytes each, one member), the member templates operator>> <T> and
-// operator<< <T> for the scalars and char arrays of the map format, and the
-// nested failures TRawIStream::TReadFailure and TRawOStream::TWriteFailure
-// (RTTI .?AVTReadFailure@TRawIStream@@, .?AVTWriteFailure@TRawOStream@@ in
-// both Windows editors).
+// The editors' binary streams over a streambuf: scalars and char arrays of
+// the map format, strings, bit sets and containers. The streams borrow
+// their buffer and throw on a short transfer with the number of bytes
+// moved.
+//
+// Evidence: Loki's h3maped exports TRawIStream(streambuf*) and
+// TRawOStream(streambuf*) (19 bytes each, one member), the member templates
+// operator>> <T> and operator<< <T>, and the nested failures
+// TRawIStream::TReadFailure and TRawOStream::TWriteFailure (RTTI
+// .?AVTReadFailure@TRawIStream@@, .?AVTWriteFailure@TRawOStream@@ in both
+// Windows editors).
 #ifndef HOMM3_EDITOR_RAWSTREAM_H
 #define HOMM3_EDITOR_RAWSTREAM_H
 
@@ -20,10 +24,13 @@
 
 class TRawIStream {
 public:
-    // h3ccmped 0x4011b0: the default runtime error, then the count read.
+    // Evidence: h3ccmped 0x4011b0 constructs the default runtime error, then
+    // stores the count read.
     class TReadFailure : public TRuntimeError {
-        // SoD 0x5ce220 puts the count constructor in the private
-        // jump interval. Only the stream constructs the exception.
+        // Only the stream constructs the exception.
+        //
+        // Evidence: SoD 0x5ce220 puts the count constructor in the private jump
+        // interval.
         friend class TRawIStream;
         explicit TReadFailure(int nRead) : m_nRead(nRead) {}
 
@@ -56,11 +63,16 @@ private:
 
 #include "Editor/RawStreamValue.h"
 
-// A string: its length, then its characters through a 512-byte buffer
-// (h3maped 0x4190cb, cdecl; h3ccmped expands it in the campaign readers).
-// As in the campaign reader, retain the scalar-return helper and save the
-// remaining count before resize. Its returned-value lifetime reproduces the
-// map editor's initial register-held count and all 183 retail bytes.
+// A string occupies four length bytes followed by exactly that many
+// characters. The reader copies at most 512 bytes per pass.
+//
+//     03 00 00 00  61 62 63  ...
+//     |  length |  | a b c |  next field
+//
+// Evidence: h3maped 0x4190cb, cdecl; h3ccmped expands it in the campaign
+// readers. As in the campaign reader, the scalar-return helper and the
+// remaining count saved before resize give the map editor's register-held
+// count and all 183 bytes.
 inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
@@ -80,10 +92,13 @@ inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 
 class TRawOStream {
 public:
-    // h3ccmped 0x401280: the default runtime error, then the count written.
+    // Evidence: h3ccmped 0x401280 constructs the default runtime error, then
+    // stores the count written.
     class TWriteFailure : public TRuntimeError {
-        // SoD 0x5ce380 puts the count constructor in the private
-        // jump interval. Only the stream constructs the exception.
+        // Only the stream constructs the exception.
+        //
+        // Evidence: SoD 0x5ce380 puts the count constructor in the private jump
+        // interval.
         friend class TRawOStream;
         explicit TWriteFailure(int nWritten) : m_nWritten(nWritten) {}
 
@@ -93,9 +108,11 @@ public:
 
     explicit TRawOStream(std::streambuf* pStreamBuf) : m_pStreamBuf(pStreamBuf) {}
 
-    // The long writer (Loki's counts and the map's dwords). /OPT:ICF folds
-    // the int writer (_writeHeroSettings's experience) onto this body, so
-    // retail calls one address for both.
+    // The scalar writer; the long instance writes the counts and the map's
+    // dwords.
+    //
+    // Evidence: /OPT:ICF folds the int writer (_writeHeroSettings's
+    // experience) onto the long instance, so both calls reach one address.
     template <class T>
     // VA instance: TRawOStream::operator<< <long>
     VA(0x0040771d, 0x38)
@@ -119,10 +136,12 @@ private:
     std::streambuf* m_pStreamBuf;
 };
 
-// A string: its length, then its characters (h3maped 0x428afc, cdecl).
-// The length goes through a long local, as in the campaign editor's copy
-// of this header and Loki's writeContainer (a long count); retail's call
-// target is the int/long writer that ICF folds into one body.
+// A string: its length as a long, then its characters.
+//
+// Evidence: h3maped 0x428afc, cdecl. The length goes through a long local,
+// as in the campaign editor's copy of this header and Loki's
+// writeContainer; the call target is the int/long writer that ICF folds
+// into one body.
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
     long size = value.size();
@@ -131,18 +150,23 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
     return stream;
 }
 
-// A bit set as the map format packs it: (N + 7) / 8 bytes, bit 0 of byte 0
-// first (the map's artifact and hero masks, a hero's spells: h3maped
-// 0x433db5, 0x434288). Loki's RoE bodies (RawStream.h, readBitset<9> at
-// 0x0837b920) assign through the subscript proxy and test the const
-// subscript, as the campaign editor's copy does, but Complete's map editor
-// calls the members: its inlined copies in operator>>(TRawIStream&,
-// TObjectType&) (0x490a11) and TTown's stream constructor (0x4c1dc5) are
-// exact with set()/test() and fall to 85.79% and 99.25% with the subscript
-// bodies (as with Loki's bitset pointer formal), although the subscript form
-// raises the map's stream constructor (94.79 -> 95.46).
-// The games use their own stream header (Game/RawStream.h). SoD at
-// 0x5cef10 and 0x5cefb0 assigns through the subscript proxy.
+// A bit set as the map format packs it: (N + 7) / 8 bytes, low bits
+// first, as the map's artifact and hero masks and a hero's spells use it.
+// For a ten-bit set, the first byte holds bits 0..7 and only the bottom two
+// bits of the second byte are used.
+//
+//     bit in byte     7 6 5 4 3 2 1 0
+//     first byte      7 6 5 4 3 2 1 0
+//     second byte     . . . . . . 9 8     . = written as zero
+//
+// Evidence: h3maped 0x433db5, 0x434288. Loki's RoE bodies (readBitset<9>
+// at 0x0837b920) assign through the subscript proxy, as the campaign
+// editor's copy does, but the Complete map editor calls the members: its
+// expanded copies in operator>>(TRawIStream&, TObjectType&) (0x490a11) and
+// TTown's stream constructor (0x4c1dc5) are exact with set() and test() and
+// fall to 85.79% and 99.25% with the subscript bodies. The games use their
+// own stream header (Game/RawStream.h); SoD 0x5cef10 and 0x5cefb0 assign
+// through the subscript proxy.
 template <size_t N>
 void readBitset(TRawIStream* pStream, std::bitset<N>& bits)
 {
@@ -152,9 +176,9 @@ void readBitset(TRawIStream* pStream, std::bitset<N>& bits)
         bits.set(i, (aByte[i / 8] & (1 << (i % 8))) != 0);
 }
 
-// The writer tests the const subscript, as Loki's body and the SoD 3.1 /Od
-// game's copies (0x5cec70, 0x5ced30) do; byte-equal at /Od /ZI, and the
-// editor's inlined copies are unchanged.
+// Evidence: The writer tests the const subscript, as Loki's body and the
+// SoD 3.1 /Od game's copies (0x5cec70, 0x5ced30) do; byte-equal at /Od /ZI,
+// and the editor's expanded copies are unchanged.
 template <size_t N>
 void writeBitset(TRawOStream* pStream, const std::bitset<N>& bits)
 {
@@ -166,10 +190,12 @@ void writeBitset(TRawOStream* pStream, const std::bitset<N>& bits)
     *pStream << aByte;
 }
 
-// Read each item completely before appending it. The back inserter
-// expands to the push_back retained by the rumor reader (0x433f90).
-// Writing push_back directly gives the same reader but changes all
-// three inline decisions noted in the map-file constructor.
+// A count, then that many items, each read completely before it is
+// appended.
+//
+// Evidence: The back inserter expands to the push_back the rumor reader
+// keeps (0x433f90). Writing push_back directly gives the same reader but
+// changes all three inline decisions noted in the map-file constructor.
 template <class T>
 void readContainer(TRawIStream& stream, std::vector<T>& aItem)
 {
@@ -185,8 +211,10 @@ void readContainer(TRawIStream& stream, std::vector<T>& aItem)
     }
 }
 
-// Each item of a range (Loki writeFromIter). The rumors' writer, h3maped
-// 0x434342, caches the range end and advances before each item's write.
+// Each item of a range.
+//
+// Evidence: Loki writeFromIter. The rumors' writer, h3maped 0x434342,
+// caches the range end and advances before each item's write.
 template <class InputIterator>
 inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, InputIterator last)
 {
@@ -195,12 +223,14 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
     return stream;
 }
 
-// Loki RawStream.h writes the cast vector size, then the half-open range.
-// The count is held in a local first: retail computes size() whole into EAX
-// and stores the cast copy once after loading the stream (0x43434a..0x434360);
-// casting size() in the statement, or a long local written directly, stores
-// from each arm of size() (96.12%). The campaign editor's option writers
-// hold their counts the same way (h3ccmped 0x411cc1).
+// A container: its size as a long, then its items.
+//
+// Evidence: Loki RawStream.h writes the cast vector size, then the
+// half-open range. The count is held in a local first: size() is computed
+// whole into EAX and the cast copy stored once after the stream is loaded
+// (0x43434a..0x434360); casting size() in the statement stores from each
+// arm of size() (96.12%). The campaign editor's option writers hold their
+// counts the same way (h3ccmped 0x411cc1).
 template <class T>
 // VA instance: writeContainer<TRumor>
 VA(0x00434342, 0x4a)

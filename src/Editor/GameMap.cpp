@@ -1,6 +1,10 @@
-// GameMap.cpp - the map model (h3maped object from 0x41e5c5; Loki h3maped
-// object 12). TGameMap and TGameMap::TLayer forward to their copy-on-write
-// implementations, which this file defines.
+// The map model. TGameMap and TGameMap::TLayer forward to their
+// copy-on-write implementations, which this file defines: the layers and
+// their cells, the objects placed on them, the map's books on heroes,
+// towns, players and capped object types, the conditions, the map file and
+// the text export.
+//
+// Evidence: h3maped's object from 0x41e5c5; Loki h3maped object 12.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -43,17 +47,20 @@
 #include "retailobjecttype.h"
 
 // The reserved bytes after each object record and after the map's header,
-// and the zeros that end the map file. Loki's GameMap.o keeps three
-// four-byte objects 5, 31, 124 in its .rodata (image 0x357fd8), so the
-// file-scope constants are proven; no symbol or assert names them, and the
-// spellings (after Loki's proven kNum... constants) are ours.
+// and the zeros that end the map file.
+//
+// Evidence: Loki's GameMap.o keeps three four-byte objects 5, 31, 124 in
+// its .rodata (image 0x357fd8). No symbol or assert names them; the
+// spellings follow Loki's kNum... constants.
 const unsigned int kNumObjectReserved = 5;
 const unsigned int kNumMapReserved = 31;
 const unsigned int kNumMapTrailer = 124;
 
 // A cell's flips in the map file's flags byte, and the beach border the
-// file keeps for the game: seven one-byte objects that follow the three
-// counts in Loki's .rodata (names ours, as above).
+// file keeps for the game (see readCell).
+//
+// Evidence: Seven one-byte objects follow the three counts in Loki's
+// .rodata; the names are ours.
 const unsigned char kCellHFlipped = 0x01;
 const unsigned char kCellVFlipped = 0x02;
 const unsigned char kCellRiverHFlipped = 0x04;
@@ -65,10 +72,10 @@ const unsigned char kCellBeachBorder = 0x40;
 namespace {
 
 // The reserved bytes after the map's header, which the reader skips.
-// Retail's 31-byte buffer shares its stack slot with the stream
-// constructor's later TRumor temporary (its lifetime ends at the read), so
-// it is a helper's local, expanded at the constructor's site; the name is
-// ours.
+//
+// Evidence: The 31-byte buffer shares its stack slot with the stream
+// constructor's later TRumor temporary, so it is a helper's local, expanded
+// at the constructor's site; the name is ours.
 void readMapReserved(TRawIStream& stream)
 {
     signed char aReserved[kNumMapReserved];
@@ -82,6 +89,7 @@ struct TMapReserved {
     signed char m_aByte[kNumMapReserved];
 };
 
+// A land cell with water in any of the cells around it.
 VA(0x0041e799, 0x92)
 bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 {
@@ -100,8 +108,20 @@ bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 }
 
 // The height of each placed cell of an object: an underlay lies at 0,
-// anything else rises by one per row from its front, and a passable cell
-// that continues a blocked one to its left takes that cell's height.
+// anything else rises by one per row from its front. A passable cell next
+// to a blocked one in the previous mask column (the cell to its right on
+// the map) takes that cell's height, and a blocked cell behind a passable
+// one starts again at 1.
+//
+// Mask cell (i, j) of an object at (x, y) covers map cell (x - i, y - j):
+// an object's location is its bottom right cell, and its front is row 0.
+//
+//     map x:     x-2     x-1      x
+//             +-------+-------+-------+
+//     y-1     | 2,1   | 1,1   | 0,1   |
+//             +-------+-------+-------+
+//     y       | 2,0   | 1,0   | 0,0   |  <- front row, the location
+//             +-------+-------+-------+     is cell 0,0
 VA(0x0041e84b, 0xca)
 void constructObjectHeightMap(const TGameObject& obj, unsigned int (&heightMap)[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
@@ -152,7 +172,9 @@ private:
     std::vector<TCappedObjectTypeInfo> _m_aInfo;
 };
 
-// Built on first use (h3maped 0x4226d8).
+// Built on first use.
+//
+// Evidence: h3maped 0x4226d8.
 inline const TCappedObjectTypeInfoMap& getCappedObjectTypeInfoMap()
 {
     DATA_COMPGEN_GUARD(0x005aa6b3, cappedObjectTypeInfoMapGuard, s_map)
@@ -216,28 +238,20 @@ static const TCappedObjectTypeGroup<5> akCappedObjectTypeQuintuples[] = {
       144 },
 };
 
-// Loki builds each info through its constructor, a temporary in the
-// insertion (Loki GameMap.cpp 150, one loop over one table of types);
-// Complete adds the type and the types that share a cap, a table per group
-// size and a loop per table. The mine and dwelling tables hold one group
-// each: VC6 drops their one-pass loops but keeps what a loop body has, the
-// ordinal's post-increment copy in the mine push (retail's `mov eax, ebx`
-// ahead of the type) and the stepped info offset of the second half
-// (0x114, then `add esi, 0xc`). That copy is one more value in its block,
-// whose references then count six-fold, not five: the vector's address
-// has priority 165 to this's 159 and is colored first (ESI, this EDI);
-// without it they stand at 157 and 160.
-// The infos are temporaries (retail's one 12-byte slot for all four) whose
-// arguments read the row in place: evaluated right to left, the cap comes
-// first and the row loops' stepped pointers stand at it. Retail resets the
-// ordinal before keying the shared infos and discards every insertion
-// result. The ordinal is a plain int (no native type).
-// Measured on the way: plain mine and dwelling groups pushed without a
-// loop have this and the vector exchanged throughout (85.86); named infos
-// pushed after construction take four slots (96.29); one reused info
-// assigned member by member 92.90; an inline _addInfo(type, ordinal, cap)
-// member 70.91; info constructors taking the row or group stay out of
-// line (73.01).
+// Every capped type keyed to its info; the types that share a cap share
+// one info.
+//
+// Evidence: Loki builds each info through its constructor, a temporary in
+// the insertion (Loki GameMap.cpp 150, one loop over one table of types);
+// Complete adds the types that share a cap, a table per group size and a
+// loop per table. The mine and dwelling tables hold one group each: VC6
+// drops their one-pass loops but keeps the ordinal's post-increment copy in
+// the mine push and the stepped info offset of the second half (0x114, then
+// add esi, 0xc), which decide how the vector and this are colored. The
+// infos are temporaries (one 12-byte slot for all four) whose arguments read
+// the row in place; the ordinal is reset before the shared infos are keyed
+// and every insertion result is discarded. The ordinal is a plain int (no
+// native type).
 VA(0x0041e98d, 0x28d)
 TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
 {
@@ -286,14 +300,12 @@ TCappedObjectTypeInfoMap::TCappedObjectTypeInfoMap()
 // the types from 165 and some subtypes (artifacts from 127, the eighth
 // town, the Conflux dwellings, hero classes and monsters); Shadow of Death
 // the types from 222, the combination artifacts from 129 and the new
-// monoliths. Retail has no setcc: each case returns only its newer edition
-// and breaks to one shared ROE return. Case order decides which copy of each
-// shared return survives: with the one-way monolith case closing the switch
-// VC6 keeps retail's SoD return in the monolith case and the AB one at the
-// top guard (elsewhere it keeps the SoD return at the top guard, and some
-// other orders also move the AB tail). Nested guards, else-if
-// guards, break-first monolith cases, one grouped monolith case and a named
-// result (inlined away) all lose ground.
+// monoliths.
+//
+// Evidence: There is no setcc: each case returns only its newer edition and
+// breaks to one shared Restoration return. With the one-way monolith case
+// closing the switch, VC6 keeps the SoD return in the monolith case and the
+// AB one at the top guard, as the editor has them.
 VA(0x0041ec1f, 0x79)
 EGameVersion getRequiredVersion(const TObjectType& objType)
 {
@@ -337,9 +349,10 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
     return GAME_VERSION_ROE;
 }
 
-// The kinds of object the map's conditions name; the reconstructions pass
-// them to the layers' searches (isTown h3maped 0x41fe17, isHeroOrTown
-// 0x4296c9, isMonster 0x4296a8).
+// The kinds of object the map's conditions name, for the layers' searches.
+//
+// Evidence: The reconstructions pass them: isTown h3maped 0x41fe17,
+// isHeroOrTown 0x4296c9, isMonster 0x4296a8.
 inline bool isTown(const TGameObject& obj)
 {
     return dynamic_cast<const TTown*>(&obj) != NULL;
@@ -362,14 +375,17 @@ inline bool isHeroOrTown(const TGameObject& obj)
 
 }  // namespace
 
-// A layer's cells in the map file (defined with the layer, 0x42b7e8).
+// A layer's cells in the map file, defined with the layer.
 void readCellData(TRawIStream& stream, TGameMap::TLayer* pLayer);
 void writeCellData(TRawOStream& stream, const TGameMap::TLayer& layer);
 
 // The object kinds the map keeps books on, the most derived first. Each
 // link of a dispatch over the list tries one kind with a dynamic_cast and
 // otherwise hands the object on with a null pointer to the rest of the
-// list (h3maped's additions 0x434073..0x439dd4, removals 0x434989..0x439e19).
+// list.
+//
+// Evidence: h3maped's additions 0x434073..0x439dd4, removals
+// 0x434989..0x439e19.
 template <class THead, class TTail>
 struct TObjectTypeList {
 };
@@ -397,8 +413,9 @@ public:
 
     static void streamObject(streambuf* pStreamBuf, const TGameObject& obj);
 
-    // The caps the failures report (h3maped 0x41ec98: 156 heroes; 0x41ecb8:
-    // 48 towns).
+    // The caps the failures report.
+    //
+    // Evidence: h3maped 0x41ec98 reports 156 heroes, 0x41ecb8 48 towns.
     enum { s_kMaxHeroesOnMap = 156, s_kMaxTownsOnMap = 48, s_kMaxHeroesPerPlayer = 8 };
     enum { s_kMaxNameLen = 30, s_kMaxDescLen = 300, s_kMaxRumors = 30 };
 
@@ -628,9 +645,9 @@ public:
     {
         _onLinkableAdded(pLinkable, bSecondLayer, objID);
     }
-    // Retail 0x439dd4 expands this typed reference conversion before the
+    // Evidence: 0x439dd4 expands this typed reference conversion before the
     // shared general-bookkeeping call; converting through a nullable base
-    // pointer duplicates argument setup and misses that retained body.
+    // pointer duplicates the argument setup.
     void _onObjectAdded(const TQuestLocation* pQuestLocation, bool bSecondLayer, unsigned int objID)
     {
         _onGeneralObjectAdded(*pQuestLocation, bSecondLayer, objID);
@@ -672,9 +689,11 @@ public:
     void _onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, unsigned int objID);
     void _onRemovingBasicHero(const TBasicHero* pHero);
     // The THero level of the family: a hero is linkable and a basic hero.
-    // Inferred (no native name; see docs/matching/inferred-helpers.md):
-    // retail calls both members from _onIdentifiedHeroAdded (0x4284e5,
-    // 0x4284fe), which only a refusal one inline level down gives.
+    //
+    // Evidence: Inferred, with no native name
+    // (docs/matching/inferred-helpers.md). _onIdentifiedHeroAdded calls both
+    // members (0x4284e5, 0x4284fe), which only a refusal one inline level down
+    // gives.
     void _onHeroAdded(const THero* pHero, bool bSecondLayer, unsigned int objID)
     {
         _registerLinkable(*pHero, bSecondLayer, objID);
@@ -711,9 +730,10 @@ public:
     void onObjectRemoved();
 
 private:
-    // The map's specifications (0x7c bytes; h3maped 0x43334a constructs
-    // them): each container is a handle of its own, so the dialogs' edits
-    // copy only what they change.
+    // The map's specifications. Each container is a handle of its own, so
+    // the dialogs' edits copy only what they change.
+    //
+    // Evidence: 0x7c bytes; h3maped 0x43334a constructs them.
     struct _TProperties {
         _TProperties();
 
@@ -740,7 +760,9 @@ private:
         TRefCountingPtr<TArray<THeroPrototype, kNumHeroes> > m_aHeroPrototype;
     };
 
-    // The counts behind the caps (0x38 bytes; 0x4338c8).
+    // The counts behind the caps.
+    //
+    // Evidence: 0x38 bytes, constructed at 0x4338c8.
     struct _TBookkeeping {
         _TBookkeeping();
 
@@ -753,7 +775,9 @@ private:
         TRefCountingPtr<map<THeroID, TMapObjectRef> > m_paHeroRef;
     };
 
-    // One player's counts (0x74 bytes; 0x438696).
+    // One player's counts.
+    //
+    // Evidence: 0x74 bytes, constructed at 0x438696.
     struct _TPlayerBookkeeping {
         _TPlayerBookkeeping();
 
@@ -802,8 +826,10 @@ inline TCreateObjFailureTooManyTownsOnMap::TCreateObjFailureTooManyTownsOnMap()
 {
 }
 
-// Fills a map's victory-condition record from a condition (h3maped RTTI
-// _TGetVictoryConditionDataFunc@_TImpl@TGameMap, twelve slots).
+// Fills a map's victory-condition record from a condition.
+//
+// Evidence: RTTI names it _TGetVictoryConditionDataFunc@_TImpl@TGameMap;
+// twelve slots.
 class TGameMap::_TImpl::_TGetVictoryConditionDataFunc : private TVictoryCondition::TVisitor {
 public:
     explicit _TGetVictoryConditionDataFunc(const _TImpl& map) : _m_map(map), _m_pData(NULL) {}
@@ -843,7 +869,9 @@ private:
     TVictoryConditionData* _m_pData;
 };
 
-// ...and its loss-condition record (four slots).
+// Fills a map's loss-condition record from a condition.
+//
+// Evidence: Four slots.
 class TGameMap::_TImpl::_TGetLossConditionDataFunc : private TLossCondition::TVisitor {
 public:
     explicit _TGetLossConditionDataFunc(const _TImpl& map) : _m_map(map), _m_pData(NULL) {}
@@ -969,7 +997,9 @@ void TGameMap::_TImpl::_TGetLossConditionDataFunc::visit(const TLCTimeExpires& l
 }
 
 // Whether a condition still names objects of the right kinds; a missing
-// condition is valid. The two validaters' isValid bodies fold (0x41ef90).
+// condition is valid.
+//
+// Evidence: The two validaters' isValid bodies fold (0x41ef90).
 class TGameMap::_TImpl::_TVictoryConditionValidater : private TVictoryCondition::TVisitor {
 public:
     _TVictoryConditionValidater(const _TImpl& map) : _m_map(map), _m_bValid(false) {}
@@ -1031,10 +1061,10 @@ bool TGameMap::_TImpl::_TLossConditionValidater::isValid(const TLossCondition* p
     return bValid;
 }
 
-// Loki retains these outer validation operations (0x8151c84/0x8151d2c),
-// with reference parameters and local validators. Complete's inner isValid
-// accepts nullable pointers; preserve that path and the short local lifetime.
-// These ordinary wrappers inline in onObjectRemoved while isValid stays a call.
+// Evidence: Loki has these outer validation operations (0x8151c84,
+// 0x8151d2c) with reference parameters and local validators; the inner
+// isValid takes nullable pointers. These ordinary wrappers are expanded in
+// onObjectRemoved while isValid stays a call.
 bool TGameMap::_TImpl::_isValid(const TVictoryCondition* pVC) const
 {
     _TVictoryConditionValidater validater(*this);
@@ -1134,16 +1164,12 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
-// The edition's availability flag is a pointer to member chosen before the
-// loop: retail's hoisted value is the member's offset itself (setge plus
-// 0x38 at 0x41f2dc..0x41f2e8, then `cmp byte [eax+ecx], 0`), and the
-// map-file constructor below keeps the same value. An index into the two
-// flags hoists the index and leaves 0x38 in the address (an
-// edition-indexed m_available[2] 98.37% with an edition enum, 95.08% with
-// a bool; an index written in the loop is re-read per hero, 84.03%), and
-// without either the named flags keep a per-hero branch (a ternary on a
-// hoisted bool 91.54%, a per-hero ternary local 84.93%, a `const bool&`
-// bound to the edition's ternary 85.95%).
+//
+// Evidence: The edition's availability flag is a pointer to member chosen
+// before the loop: the hoisted value is the member's offset itself (setge
+// plus 0x38 at 0x41f2dc..0x41f2e8), as the map-file constructor below has
+// it. An index into the two flags hoists the index instead (98.37% at
+// best), and named flags keep a per-hero branch (91.54% at best).
 VA(0x0041f21d, 0x133)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer)
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
@@ -1164,33 +1190,22 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // cells, the object types and the objects (a town's visiting hero follows
 // it at its location), the timed events, then the players, teams,
 // conditions and the heroes the edition and the map leave available.
-// The object-type and object counts are Loki's long locals read in place
-// (Loki GameMap.cpp 1145-1153): retail tests and counts them in their own
-// stack slots with no copy. The timed-event count comes through
-// readValue<long>, the Complete-era read form of the campaign editor's
-// header reader (h3ccmped GameMapHeader.cpp): retail copies it and counts the
-// copy down, which an in-place local does not give. The condition holders
-// take the reconstructed auto_ptr by implicit conversion (retail addresses
-// the temporary from its slot, not the constructor's return). The hero-mask
-// loops index akHeroTraits at each use (retail steps the record offset and
-// keeps the hero counter in memory, which a traits reference does not give)
-// and read the masks through bitset subscripts, Loki's bitset idiom. The
-// header's reserved bytes go through readMapReserved: retail's buffer
-// shares its slot with the later TRumor temporary, the frame of an
-// expanded helper's local (95.46 -> 95.96). The team loop counter is signed
-// (retail jl). The edition's availability flag is selected once before
-// both hero loops through the new-map constructor's pointer to member:
-// retail keeps the member's offset (setge + 0x38) in the version
-// parameter's slot (96.78 -> 98.29; a hoisted edition bool 96.78, a
-// per-hero version test 96.61, an edition-indexed flag array 97.75).
-// readContainer's output iterator keeps the rumor push_back call and
-// reproduces all three expansions that were missing here (TRumor's
-// first string, team info and the loss holder). The properties own the
-// writable timed-event vector. Returning its pointer through a local
-// gives the address calculation between the two get() calls and keeps
-// both calls before resize's arguments. Returning the expression directly
-// pushes the arguments early. Fetching both handles inside an _TImpl getter
-// gives mov/add instead of lea at +0x34. The original getter name is unknown.
+//
+// Evidence: The object-type and object counts are Loki's long locals read
+// in place (Loki GameMap.cpp 1145-1153), tested and counted in their own
+// stack slots. The timed-event count comes through readValue<long>, the
+// read form of the campaign editor's header reader, and is copied and
+// counted down. The condition holders take the auto_ptr by implicit
+// conversion. The hero-mask loops index akHeroTraits at each use and read
+// the masks through bitset subscripts, Loki's idiom. readMapReserved's
+// buffer shares its slot with the later TRumor temporary (95.46 -> 95.96%).
+// The team loop counter is signed. The edition's availability flag is
+// chosen once before both hero loops through the new-map constructor's
+// pointer to member (96.78 -> 98.29%). readContainer's output iterator
+// keeps the rumor push_back call and the three expansions it brings. The
+// writable timed-event vector comes from the properties through a local,
+// which keeps both get() calls before resize's arguments; the original
+// getter name is unknown.
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -1510,8 +1525,9 @@ void TGameMap::_TImpl::removeFloatingObject(bool bSecondLayer)
 
 // A cell's new terrain removes the objects whose blocking cells (or an
 // underlay's cells) it no longer allows, and a shipyard left without water.
-// Loki retains the point overloads for adjacent-cell object queries. Those
-// helper calls also recover Complete's nested expansions (846 retail bytes).
+//
+// Evidence: Loki has the point overloads for the adjacent-cell object
+// queries; the helper calls also give the nested expansions (846 bytes).
 VA(0x004205b9, 0x34e)
 bool TGameMap::_TImpl::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
                                             TTerrainType oldTerrainType, TTileExtent* pUpdatedExtent)
@@ -1632,10 +1648,12 @@ void TGameMap::_TImpl::setPlaceholderOwner(bool bSecondLayer, unsigned int objID
     _onHeroPlaceholderAdded(pPlaceholder, bSecondLayer, objID);
 }
 
-// The hero may stand on the map or visit a town there. The player-bookkeeping
-// pointer recovers retail's first COW expansion. The on-map flags go through
-// bitset subscript proxies: with direct set calls the general bookkeeping
-// erase expands two get() calls that retail retains (89.92%).
+// The hero may stand on the map or visit a town there.
+//
+// Evidence: The player-bookkeeping pointer gives the first copy-on-write
+// expansion. The on-map flags go through bitset subscript proxies; direct
+// set calls expand two get() calls in the general bookkeeping erase
+// (89.92%).
 VA(0x00420bce, 0x1fc)
 void TGameMap::_TImpl::setHeroID(bool bSecondLayer, unsigned int objID, THeroID newHeroID)
 {
@@ -1756,7 +1774,8 @@ void TGameMap::_TImpl::setQuest(const TMapObjectRef& questLocationRef, auto_ptr<
     pQuestLocation->setQuest(pQuest);
 }
 
-// A linked quest whose target leaves the map goes with it (0x4278a6).
+// A linked quest whose target leaves the map goes with it
+// (_unregisterLinkable).
 VA(0x00421206, 0x53)
 void TGameMap::_TImpl::clearQuest(const TMapObjectRef& questLocationRef)
 {
@@ -1787,12 +1806,14 @@ void TGameMap::_TImpl::addSecondLayer()
     _m_aLayer.push_back(TLayer(_m_size));
 }
 
-// One edition at a time. Armageddon's Blade enables the heroes Restoration
-// lacked, moves Lord Haart (eHeroLordHaart, 4) to his new id 144, whose
-// Complete enumerator is not recovered, and disables the heroes it lacks.
-// Cleanup probes: a heroMoved flag with nested breaks flips the layer-loop
-// branch; putting the flag in its condition scores 89.67%. No native evidence
-// establishes that extra flag, so retain the shared search exit.
+// Raise the map's edition one step at a time. Armageddon's Blade enables
+// the heroes Restoration lacked, moves Lord Haart (eHeroLordHaart, 4) to
+// his new id 144 and disables the heroes it lacks.
+//
+// Evidence: The enumerator for id 144 is not settled (heroid.h names it
+// eHeroSirMullich). A heroMoved flag with nested breaks flips the
+// layer-loop branch (89.67% with the flag in its condition); no native
+// evidence has that flag, so the shared search exit stays.
 VA(0x00421319, 0x1d1)
 void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
 {
@@ -1860,9 +1881,11 @@ const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(int linkID) const
 
 // A fresh object of the type for its owner, if the map's edition has the
 // type and its caps have room: a hero takes a free hero of its class, a
-// prisoner one of any class. Retail EH states 0x0d..0x1a establish the
-// shared factory arm order: garrisons through shrines, then dwellings and
-// quest guards. Keep that source order even though VC6 reorders the blocks.
+// prisoner one of any class.
+//
+// Evidence: EH states 0x0d..0x1a fix the shared factory arm order:
+// garrisons through shrines, then dwellings and quest guards. VC6 reorders
+// the blocks but keeps that source order.
 VA(0x0042158c, 0x1118)
 auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType, TPlayer player) const
 {
@@ -2284,9 +2307,11 @@ unsigned int TGameMap::_TImpl::getNumObelisksOnMap() const
 
 // A player's town types when the map does not choose them: those of its
 // towns, else of its heroes; any type when a town or hero is random or the
-// player has neither. The fixed-hero arm precedes the random fallback;
-// its unsigned <= 0 test preserves retail's JA, and both fixed arms share
-// the false-result tail after the town loop.
+// player has neither.
+//
+// Evidence: The fixed-hero arm precedes the random fallback; its unsigned
+// <= 0 test gives JA, and both fixed arms share the false-result tail after
+// the town loop.
 VA(0x00423a2e, 0xf2)
 TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) const
 {
@@ -2320,28 +2345,24 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // The map file: the header the scenario list reads, the editor's settings,
 // the cells, the numbered object types, the objects (a town's visiting hero
 // right after it), the timed events and the reserved tail.
-// Loki's shared object passes retain object references and named visiting
+//
+// Evidence: Loki's object passes keep object references and named visiting
 // heroes, and Loki writes counts as cast size() calls. Const bitset
-// subscripts and the positive custom-hero inequality guard reproduce
-// Complete's retained test/equality calls. Retail re-reads each player's
-// placeholder set through the bookkeeping handle for begin and every end
-// test, names the main town's layer before the object lookup, and reads the
-// game prototype before the map's. The older edition's artifact copy ends
-// at begin + kNumABArtifacts (TConstBitsetIterator::operator+): retail stores
-// the copied iterator's position 0 at 0x42418a and keeps 0x81 in a scratch
-// register; an end constructed at its position leaves neither (99.04%, with
-// the first iterator named). The timed-event count is held in a local before
-// its cast write, as RawStream.h's writeContainer holds its count: retail
-// computes size() whole and stores it once. The main town's reference is
-// copied for the lookup and read again through the accessor for
-// _getObjectLoc: retail loads the copy's flag word whole (mov ecx,[ebx] at
-// 0x423c59, as getPLinkableObject's copy at 0x421549) and passes the
-// player's own member.
-// Binding the selected town types to a const reference and using getLayer
-// for all three object passes reproduces both type-ID stores (0x4243d9,
-// 0x42441b) and the layer lookup (0x424575). A copy of the town types
-// leaves the last address reversed. Indexing the layer vector directly
-// reverses both stores.
+// subscripts and the positive custom-hero inequality guard keep the test
+// and equality calls. Each player's placeholder set is re-read through the
+// bookkeeping handle for begin and every end test; the main town's layer
+// is named before the object lookup, and the game prototype is read before
+// the map's. The older edition's artifact copy ends at begin +
+// kNumABArtifacts (TConstBitsetIterator::operator+), which keeps the copied
+// iterator in the frame (0x42418a; 99.04% with a constructed end). The
+// timed-event count is held in a local before its cast write, as
+// RawStream.h's writeContainer does. The main town's reference is copied
+// for the lookup and read again through the accessor for _getObjectLoc
+// (0x423c59, as getPLinkableObject's copy at 0x421549). Binding the
+// selected town types to a const reference and using getLayer for all
+// three object passes gives both type-ID stores (0x4243d9, 0x42441b) and
+// the layer lookup (0x424575).
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the reserved bytes are a
 // temporary (2026-12-12). Retail reuses the 31 bytes at ebp-0x7c for the
 // AB artifact mask at ebp-0x74. A writeMapReserved helper like the
@@ -2549,7 +2570,9 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 namespace {
 
 // The timed events' order in the map text: by their first day, ties kept in
-// the map's order (the stable sort's comparison, h3maped 0x439f46).
+// the map's order.
+//
+// Evidence: The stable sort's comparison, h3maped 0x439f46.
 struct TFirstOccurenceLess {
     bool operator()(const TTimedEvent* pLhs, const TTimedEvent* pRhs) const
     {
@@ -2750,10 +2773,10 @@ void TGameMap::_TImpl::importText(istream* pIStream)
 // The map's text for translation: its name, description, rumors, timed
 // events (by their first day), the Shadow of Death heroes' custom names and
 // biographies, and each object that has text, by its place and type. A
-// line break inside a field becomes a tab. The version accessor preserves
-// retail's version load and section-string registers; Loki also retains the
-// indexed getLayer call. All 0x936 native instruction bytes agree after
-// relocation pairing; refreshed retail targets also report the body exact.
+// line break inside a field becomes a tab.
+//
+// Evidence: The version accessor gives the version load and the
+// section-string registers; Loki also has the indexed getLayer call.
 VA(0x00425bbe, 0x936)
 void TGameMap::_TImpl::exportText(ostream* pOStream) const
 {
@@ -2831,8 +2854,11 @@ void TGameMap::_TImpl::exportText(ostream* pOStream) const
 
 // Whether an object fits at (x, y): its trigger cells on the map, its
 // blocking cells on terrain it allows, no trigger under another's blocking
-// cell or blocking cell over another's trigger, and no object both above
-// and below it. The id lists hold unsigned ids, as Loki's
+// cell or blocking cell over another's trigger, and no object both below
+// and above it. Below and above compare the cell heights of
+// constructObjectHeightMap, whose diagram shows the mask coordinates.
+//
+// Evidence: The id lists hold unsigned ids, as Loki's
 // find<unsigned int *, unsigned int> over them shows.
 VA(0x0042650e, 0x3dd)
 bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject& obj, unsigned int x, unsigned int y)
@@ -2918,7 +2944,12 @@ bool TGameMap::_TImpl::_isValidPlacement(const TLayer& layer, const TGameObject&
     return obj.getType() != SHIPYARD || _isValidShipyardPlacement(layer, obj, x, y);
 }
 
-// A shipyard needs water at one of the cells beside its dock.
+// A shipyard needs water in one of the cells around its bottom row.
+//
+//     dx:   -3  -2  -1   0  +1
+//     dy -1  w   w   w   w   w
+//         0  w   .   .   @   w     @ the shipyard's location (x, y)
+//        +1  w   w   w   w   w     w a cell that may hold the water
 VA(0x0042693b, 0x129)
 bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGameObject& shipyard, unsigned int x,
                                                  unsigned int y)
@@ -2942,26 +2973,21 @@ bool TGameMap::_TImpl::_isValidShipyardPlacement(const TLayer& layer, const TGam
 }
 
 // The map's customized heroes (Shadow of Death maps): per hero a flag,
-// then each customized part behind its own flag. The flags, experience and
-// sex come through readValue, the Complete-era read form of the campaign
-// editor's header reader (h3ccmped GameMapHeader.cpp). Every flag goes
-// through the one bool: retail normalizes four of them (setne/test; the
-// four whose guarded statement builds a temporary with a destructor) and
-// tests the other three as bytes, and VC6 makes both forms of the same
-// two statements. It sign-extends the sex before testing -1. The
-// secondary-skills stream temporary preserves its construction/assignment
-// EH states. Retail keeps ~TArtifactContainer out of line: TArray's
-// destructor with its cursor declared ahead of the loop (Array.h) is cheap
-// enough to expand in it, and the veto then reverts the container's.
-// A bool per flag is three declared locals too many (2026-12-12): the
-// prototype is `array data + strength-reduced offset`, the operand sort
-// (docs/vc6/regalloc.md, operand ranks) ties on cost and compares the
-// hashes, and the data's hash is the low three bits of its handle
-// temporary's symbol number, which follows the function's declared locals
-// and temporaries. With four bools the handle is symbol 0x14 and leads
-// (the prototype then shares ESI with it, the stream takes EDI and zero
-// EBX, 91.44); with 0x10..0x13 the offset leads as in retail (prototype
-// EDI, stream EBX, no zero register).
+// then each customized part behind its own flag.
+//
+// Evidence: The flags, experience and sex come through readValue, the read
+// form of the campaign editor's header reader. Every flag goes through the
+// one bool: four of them are normalized (setne/test, the four whose guarded
+// statement builds a temporary with a destructor) and the other three
+// tested as bytes, both forms from the same two statements. The sex is
+// sign-extended before the test against -1. The secondary-skills stream
+// temporary keeps its construction and assignment EH states.
+// ~TArtifactContainer stays out of line: TArray's destructor with its
+// cursor declared ahead of the loop (Array.h) is cheap enough to expand in
+// it, and the veto then reverts the container's. A bool per flag adds three
+// locals, which renumbers the handle temporary's symbol and swaps the
+// prototype's and the stream's registers (91.44%; docs/vc6/regalloc.md,
+// operand ranks).
 VA(0x00426a65, 0x215)
 void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
 {
@@ -3107,8 +3133,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TNonRando
 }
 
 // A prisoner that is taken becomes another of its class, or of any.
-// Loki _placePrison advances the fallback class and throws inside the loop.
-// The same structure reproduces Complete's signed loop and register counter.
+//
+// Evidence: Loki _placePrison advances the fallback class and throws inside
+// the loop; the same structure gives the signed loop and register counter.
 VA(0x00427207, 0xa2)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* pPrison, const TTilePoint& loc,
                                                    TTileExtent* pUpdatedExtent)
@@ -3131,26 +3158,18 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* 
 }
 
 // The town cap, and the visiting hero's: a taken visitor becomes another of
-// its class or leaves. The visitor's link-ID loop is written in place, by
-// proof and not as a bypassed helper:
-// - Retail has the loop expanded at exactly this site (0x42739d..0x4273da,
-//   calling find and assignNewLinkID). Every other use is a call of
-//   _assignUniqueLinkID (0x426fad): the NonRandomHero overload 0x4271ba,
-//   Prison 0x427286, the two in-class overloads' instances 0x439273 and
-//   0x43ab89, and this function's own second site 0x4273e2.
-// - A call of that helper here cannot give that. As written the helper is
-//   cb 132, past the /O1 candidate limit of 128, and both sites stay calls
-//   (77.02%). Under the limit (a map reference local, cb 123) C2 admits it
-//   by budget at both sites (915 and 792) and the /O1 post-substitution
-//   veto reverts both copies, weighted total 30 against the limit 12, as it
-//   does in every sibling. The two sites differ only in nested budget (396
-//   against 669), which refuses no child (find 44, assignNewLinkID 50), so
-//   no cost of the helper expands the first and keeps the second; the
-//   solver finds no fit (5245 replays; nearest: no call at the first site).
-// - The reference-taking _makeLinkIDUnique (0x4290fb) here stays a call
-//   too, and its one-find loop is not this two-find shape.
-// Loki's RoE _placeTown (0x0814ea6c) has no link IDs to compare. The const
-// handle is the form this function already uses for its bookkeeping.
+// its class or leaves.
+//
+// Evidence: The visitor's link-ID loop is written in place. It is expanded
+// at exactly this site (0x42739d..0x4273da, calling find and
+// assignNewLinkID), and every other use calls _assignUniqueLinkID
+// (0x426fad), this function's own second site (0x4273e2) included. A call
+// of that helper here cannot give that: as written it exceeds the /O1
+// candidate limit and both sites stay calls (77.02%), and under the limit
+// the /O1 post-substitution veto reverts both copies, as in every sibling.
+// The reference-taking _makeLinkIDUnique (0x4290fb) stays a call too, and
+// its one-find loop is not this two-find shape. Loki's RoE _placeTown
+// (0x0814ea6c) has no link IDs to compare.
 VA(0x004272a9, 0x16e)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pTown, const TTilePoint& loc,
                                                    TTileExtent* pUpdatedExtent)
@@ -3213,14 +3232,12 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 }
 
 // A defeat quest keeps its target only if the map still has it, as a hero
-// or a monster. One flag for both kinds and one clearQuest behind it: VC6
-// threads the flag away and merges the two casts' tails (retail's shared
-// `test eax, eax`), and the quest location, used once less than with a
-// clearQuest per arm, is colored after the zero (zero EDI, location EBX).
-// A clearQuest in each arm behind `pTarget == NULL || dynamic_cast(..) ==
-// NULL` gives the same instructions with the two registers exchanged
-// (92.85; the state oracle wanted the location's group two units lighter),
-// typed targets cleared on a null lookup 99.17.
+// or a monster.
+//
+// Evidence: One flag for both kinds and one clearQuest behind it: VC6
+// threads the flag away and merges the two casts' tails, and the quest
+// location is colored after the zero. A clearQuest in each arm gives the
+// same instructions with two registers exchanged (92.85%).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
@@ -3370,15 +3387,14 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // A player's last unit makes the player absent: the first remaining
 // computer-playable player becomes human playable if none is, the teams
 // close up, and each hero the player could hire is offered elsewhere.
-// Loki shares the counter between the first two team loops. With the
-// two availability updates in their respective branches, VC6 merges
-// their common tail and retains the properties get() at the team edit.
-// An explicit common update after the search expands that get() and
-// changes the counter order. The editor shares the hero loop's player
-// index across the presence mask and the search for its first set bit.
-// Only the last-team search names its player. Binding a reference in
-// the closing-up loop as well reverses the base and index in both
-// accesses to the player's presence flags (99.94%).
+//
+// Evidence: Loki shares the counter between the first two team loops. With
+// the two availability updates in their branches, VC6 merges their common
+// tail and keeps the properties get() at the team edit. The hero loop's
+// player index serves the presence mask and the search for its first set
+// bit, and only the last-team search names its player; a reference in the
+// closing-up loop as well reverses base and index in both presence
+// accesses (99.94%).
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
@@ -3602,12 +3618,13 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 }
 
 // A specific hero is on the map once, where the map keeps it by its id.
-// Loki's class-traits accessor is preserved, and the on-map flag goes
+//
+// Evidence: Loki's class-traits accessor is kept, and the on-map flag goes
 // through the bitset subscript proxy, Loki's idiom for these masks
-// (m_heroesOnMap.set(heroID, true): 99.00).
-// Retail reads the owner again for the second player statement (0x4285ce).
-// The first two calls are _onHeroAdded's (see its declaration): written in
-// place, _registerLinkable expands here (68.73).
+// (m_heroesOnMap.set(heroID, true): 99.00%). The owner is read again for
+// the second player statement (0x4285ce). The first two calls are
+// _onHeroAdded's; written in place, _registerLinkable expands here
+// (68.73%).
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
@@ -3690,19 +3707,16 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 
 // Each hero the map customizes, member by member where it differs from the
 // game's definition (_readHeroSettings reads it back).
-// The twelve flag bytes go through writeValue
-// (include/Editor/RawStreamWriteValue.h), the editors' by-value scalar
-// writer that this image's quest writer uses for the same job
-// (QuestLocation.cpp). Retail keeps bitset<70>::operator!= out of line
-// (0x428a34): that wrapper (cb 30) is free, and the /O1 veto reverts it only
-// when its nested operator== (cb 75) expands, i.e. budget / sites >= 75
-// there. A writeValue site is free to the root, where each vetoed
-// `*pOStream << flag` keeps its 71 charge and leaves 593 / 10 (99.69%).
-// Measured without it: named spell and primary-skill references for the
-// writes (593 / 8 = 74, 82.83%), named spell references or flags, explicit
-// member syntax, byte-valued flag writes (no change). A heavier root alone
-// is contradicted: past budget 1117 the TArtifactContainer operator!= also
-// expands its operator==, which retail calls.
+//
+// Evidence: The twelve flag bytes go through writeValue
+// (Editor/RawStreamWriteValue.h), the editors' by-value scalar writer that
+// the quest writer uses too. bitset<70>::operator!= stays out of line
+// (0x428a34): that wrapper is free, and the /O1 veto reverts it only when
+// its nested operator== expands, which needs budget / sites >= 75 there. A
+// writeValue site is free to the root, where each `*pOStream << flag`
+// keeps its 71 charge (99.69% without it). Past budget 1117 the
+// TArtifactContainer operator!= also expands its operator==, which is
+// called.
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {
@@ -3761,9 +3775,10 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
 // Whether the game can play the map: someone plays it, enough heroes are
 // enabled to fill the taverns and towns, and some artifact is left for the
 // random ones once the special artifacts and those that quests or the
-// victory condition ask for are set aside. Loki's RoE _isMapPlayable
-// (h3maped 0x8151890), which save calls for the same header flag, only
-// tested the playable slots.
+// victory condition ask for are set aside.
+//
+// Evidence: Loki's RoE _isMapPlayable (0x8151890), which save calls for the
+// same header flag, only tested the playable slots.
 VA(0x00428b34, 0x211)
 bool TGameMap::_TImpl::_isMapPlayable() const
 {
@@ -3802,7 +3817,7 @@ bool TGameMap::_TImpl::_isMapPlayable() const
 }
 
 // Whether any cell the object covers lies on the map; the object's
-// location is its bottom right cell.
+// location is its bottom right cell (see constructObjectHeightMap).
 VA(0x00428d45, 0xa9)
 bool TGameMap::_TImpl::_isOnMap(const TGameObject& obj, unsigned int x, unsigned int y) const
 {
@@ -3830,9 +3845,10 @@ bool TGameMap::_TImpl::_isHeroAvailable(THeroID heroID) const
 }
 
 // A random available hero of the class, a special one only when no other
-// is left; none (-1) when the class has none. Const bitset subscripts and
-// postfix iterator advancement preserve retail's retained tests in the first
-// scan and its expanded hero masks in the fallback scan.
+// is left; none (-1) when the class has none.
+//
+// Evidence: Const bitset subscripts and postfix iterator advancement keep
+// the tests in the first scan and the expanded hero masks in the fallback.
 VA(0x00428e86, 0x1ec)
 THeroID TGameMap::_TImpl::_pickRandomHero(THeroClass heroClass) const
 {
@@ -3919,15 +3935,15 @@ bool TGameMap::_TImpl::_isRandomTownLink(unsigned int linkID) const
     return false;
 }
 
-// Loki h3maped's _write (the map writer's object location) with the
+// Where a condition record keeps the referenced object: the map cell of
+// its trigger and its layer, or all ones for no object.
+//
+// Evidence: Loki's _write (the map writer's object location) with the
 // Windows TMapLoc as its output: Loki's object local and asserts, and its
-// three numeric_limits max() calls for no object (parenthesized against
-// the MFC max macro). Those three inline calls follow the object lookup,
-// so its share of the budget leaves _TObjectLink::getPObject a call and
-// the /O1 size veto keeps TLayer::getPObject out of line, as retail does.
-// Failed probes: -1 literals with or without the object local and asserts
-// (95.88), per-coordinate subtraction through a trigger reference (84.73)
-// or repeated getObjectLoc calls (33.78).
+// three numeric_limits max() calls for no object (parenthesized against the
+// MFC max macro). Their share of the budget leaves
+// _TObjectLink::getPObject a call and the /O1 size veto keeps
+// TLayer::getPObject out of line. -1 literals give 95.88%.
 VA(0x0042921c, 0x70)
 void TGameMap::_TImpl::_getObjectLoc(const TMapObjectRef& objRef, TMapLoc* pLoc) const
 {
@@ -4677,10 +4693,12 @@ public:
 
 private:
     // A slot in the layer's object list: the doubly linked order of placed
-    // objects (slot 0 is the list head), the object's location and its shared,
-    // copy-on-write object. Windows' wrapper owns the object through an
-    // auto_ptr (h3maped 0x4370f4 takes it by value; the object follows the
-    // count at +4, owner flag first).
+    // objects (slot 0 is the list head), the object's location and its
+    // shared, copy-on-write object.
+    //
+    // Evidence: The Windows wrapper owns the object through an auto_ptr
+    // (h3maped 0x4370f4 takes it by value; the object follows the count at
+    // +4, owner flag first).
     class _TObjectLink {
     public:
         _TObjectLink() : _m_pWrapper(NULL) {}
@@ -4709,7 +4727,7 @@ private:
             return *this;
         }
 
-        // Loki's setObject(NULL) is its own function here (0x42abe8).
+        // Evidence: Loki's setObject(NULL) is its own function here (0x42abe8).
         void setObject(auto_ptr<TGameObject> pObj)
         {
             assert(_m_pWrapper == NULL);
@@ -4771,9 +4789,18 @@ private:
         _TWrapper* _m_pWrapper;
     };
 
-    // The layer's cells in shared, copy-on-write segments of
-    // s_kSegmentDim x s_kSegmentDim (six on Windows: the lookup at
-    // 0x42a4d0 divides by 6; Loki's port uses 9).
+    // The layer's cells in shared, copy-on-write segments of six by six
+    // cells, so an edit copies only the segments it touches.
+    //
+    //     cell (x, y) lies in segment (x / 6, y / 6), row-major by segment,
+    //     at (x % 6, y % 6) inside it:
+    //
+    //     +------+------+------+--
+    //     | 0    | 1    | 2    |      segment index
+    //     +------+------+------+--     = (y / 6) * width / 6 + x / 6
+    //     | w/6  | ...  |      |
+    //
+    // Evidence: The lookup at 0x42a4d0 divides by 6; Loki's port uses 9.
     class _TCellGrid {
     public:
         _TCellGrid() : _m_widthInSegments(0) {}
@@ -4968,8 +4995,10 @@ void TGameMap::TLayer::_TImpl::_removeObject(unsigned int objID)
     aObjectLink[objID].clearObject();
 }
 
-// Enters an object into its cells' footprint lists (Loki mangles the
-// object as const TGameObject *).
+// Enters an object into its cells' footprint lists, each kept in height
+// order.
+//
+// Evidence: Loki mangles the object as const TGameObject *.
 VA(0x0042ac12, 0x332)
 void TGameMap::TLayer::_TImpl::_stampObject(const TGameObject* pObj, const TTilePoint& loc, unsigned int objID)
 {
@@ -5157,7 +5186,8 @@ TMapLayerObjectID TGameMap::TLayer::_TImpl::_findObject(const TTilePoint& loc,
     return s_kInvalidObjID;
 }
 
-// Defined after _findObject, its first user, which therefore calls it.
+// Evidence: Defined after _findObject, its first user, which therefore
+// calls it.
 VA(0x0042b53c, 0x17)
 TMapLayerObjectID TGameMap::TLayer::_TImpl::getObjectIDAtCell(const TTilePoint& loc,
                                                                     unsigned int which) const
@@ -5304,10 +5334,12 @@ TMapLayerObjectID TGameMap::TLayer::_placeObject(auto_ptr<TGameObject> pObj, con
     return _m_pImpl->_placeObject(pObj, loc);
 }
 
-// One cell in the map file. Loki exports both beside readCellData and
-// writeCellData (h3maped 0x8157540 readCell__FP11TRawIStreamPQ38TGameMap6TLayer5TCell,
-// 0x81576f8 writeCell__FP11TRawOStreamRCQ38TGameMap6TLayer5TCellb), outside
-// GameMap.cpp's anonymous namespace.
+// One cell in the map file.
+//
+// Evidence: Loki exports both beside readCellData and writeCellData
+// (h3maped 0x8157540 readCell__FP11TRawIStreamPQ38TGameMap6TLayer5TCell,
+// 0x81576f8 writeCell__FP11TRawOStreamRCQ38TGameMap6TLayer5TCellb),
+// outside GameMap.cpp's anonymous namespace.
 void readCell(TRawIStream* pIStream, TGameMap::TLayer::TCell* pCell);
 void writeCell(TRawOStream* pOStream, const TGameMap::TLayer::TCell& cell, bool bBeachBorder);
 
@@ -5328,7 +5360,16 @@ void writeCellData(TRawOStream& stream, const TGameMap::TLayer& layer)
             writeCell(&stream, layer.getCell(x, y), isBeachBorder(layer, TTilePoint(x, y)));
 }
 
-// Seven bytes: the terrain, river and road with their tiles, then the flips.
+// Seven bytes: the terrain, river and road with their tile numbers, then
+// the flags (kCellHFlipped and the rest).
+//
+//     terrain  tile  river  tile  road  tile  flags
+//
+//     flags bit:  7   6        5     4     3      2      1     0
+//                 .   beach    road  road  river  river  tile  tile
+//                     border   v     h     v      h      v     h
+//
+// The beach border is written for the game and ignored when read.
 VA(0x0042b8bd, 0xa0)
 void readCell(TRawIStream* pIStream, TGameMap::TLayer::TCell* pCell)
 {
@@ -5394,8 +5435,10 @@ inline void TGameMap::TLayer::_unfloatObject(const TTilePoint& loc)
     _m_pImpl->_unfloatObject(loc);
 }
 
-// Every hero starts from the game's prototype, and the combination
-// artifacts, the Vial of Dragon Blood and Armageddon's Blade start disabled.
+// A new map's specifications: normal difficulty (1), no hero level cap and
+// no special conditions. Every hero starts from the game's prototype, and
+// the combination artifacts, the Vial of Dragon Blood and Armageddon's
+// Blade start disabled.
 VA(0x0043334a, 0x189)
 inline TGameMap::_TImpl::_TProperties::_TProperties()
     : m_difficulty(TDifficulty(1)), m_maxHeroLevel(0),
@@ -5428,24 +5471,27 @@ inline TGameMap::_TImpl::_TPlayerBookkeeping::_TPlayerBookkeeping()
 {
 }
 
-// The capped-type map's and info vector's template members, emitted here; the
-// vector's fill insert folds with the RMG's type_3d_point copy (0x430b35).
+// Evidence: The capped-type map's and info vector's template members are
+// emitted here; the vector's fill insert folds with the generator's
+// type_3d_point copy (0x430b35).
 VA_COMPGEN(0x0042c28f, 0xa4, VECTOR_RESERVE, TCappedObjectTypeInfo)
 VA_COMPGEN(0x0042db3f, 0xf0, TREE_INSERT, TCappedObjectTypeInfo)
 VA_COMPGEN(0x00430930, 0x89, TREE_INIT, TCappedObjectTypeInfo)
 
-// The hero-ID sets' insert, which setHeroID and the hero bookkeeping call.
+// Evidence: The hero-ID sets' insert, which setHeroID and the hero
+// bookkeeping call.
 VA_COMPGEN(0x0042d20d, 0xf0, TREE_INSERT, THeroID_set)
 
-// The maps' and the object-reference set's implicit destructors, each a tail
-// jump to its tree's destructor that only unwind funclets call: the capped
-// types', the object types' and the secondary skills' maps, in both retail
-// and COFF order (the custom heroes' is GameMapHeader.cpp's, 0x43b6c3).
+// Evidence: The maps' and the object-reference set's implicit destructors,
+// each a tail jump to its tree's destructor that only unwind funclets call:
+// the capped types', the object types' and the secondary skills' maps, in
+// the same order in the image and the object (the custom heroes' is
+// GameMapHeader.cpp's, 0x43b6c3).
 VA_COMPGEN(0x0041ec1a, 0x5, IMPLICIT_DTOR, map)
 VA_COMPGEN(0x00424921, 0x5, IMPLICIT_DTOR, map)
 VA_COMPGEN(0x00426cfb, 0x5, IMPLICIT_DTOR, map)
 VA_COMPGEN(0x0043872a, 0x5, IMPLICIT_DTOR, TMapObjectRef_set)
 
-// Both random-hero scans retain this 45-byte checked bitset<3> read;
-// its sole call is the paired _Xran at 0x412919.
+// Evidence: Both random-hero scans keep this 45-byte checked bitset<3>
+// read; its one call is the paired _Xran at 0x412919.
 VA_COMPGEN(0x0042d1ba, 0x2d, BITSET_TEST, Bitset3)

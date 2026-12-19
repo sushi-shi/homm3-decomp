@@ -1,13 +1,13 @@
-// SeersHut.h - a Seer's Hut: a quest location that grants a reward
-// (C:\Dev\Heroes 3 Exp 2\Editor\SeersHut.cpp, by its RTTI; Loki h3maped
-// object 29).
+// A Seer's Hut: a quest location that grants a reward. Rewards are visited
+// (an empty body per kind); the simple bonus rewards share
+// TSimpleBonusReward<max>.
 //
-// RTTI TSeersHut <- TQuestLocation <- virtual TGameObject: the location's
-// members, then the owned reward (+0x44), the vtordisp and TGameObject.
-// Rewards are visited (TReward::TVisitor: an empty body per kind, no
-// virtual destructor; VC6 lists the overloads in its vtable in reverse).
-// Loki's T*Reward classes are Complete's TReward*; the simple bonus
-// rewards share TSimpleBonusReward<max>.
+// Evidence: C:\Dev\Heroes 3 Exp 2\Editor\SeersHut.cpp, by its RTTI; Loki
+// h3maped object 29. RTTI TSeersHut <- TQuestLocation <- virtual
+// TGameObject: the location's members, then the owned reward (+0x44), the
+// vtordisp and TGameObject. TReward::TVisitor has no virtual destructor;
+// VC6 lists the overloads in its vtable in reverse. Loki's T*Reward
+// classes are Complete's TReward*.
 #ifndef HOMM3_EDITOR_SEERSHUT_H
 #define HOMM3_EDITOR_SEERSHUT_H
 

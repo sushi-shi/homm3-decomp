@@ -1,12 +1,11 @@
-// BlackBox.h - a Pandora's Box and its contents
-// (C:\Dev\Heroes 3 Exp 2\Editor\BlackBox.cpp, by its RTTI; Loki h3maped
-// object 7).
+// A Pandora's Box and its contents: experience, mana, morale and luck
+// bonuses, a resource grant, primary skill bonuses, and lists of secondary
+// skills, artifacts, spells and creature stacks, shared copy-on-write.
 //
-// RTTI TBlackBox <- TTreasure <- virtual TGameObject: the treasure's vbptr
-// comes first. Its contents (+0x50) are a copy-on-write TContents:
-// experience, mana, morale and luck bonuses, a resource grant, primary
-// skill bonuses, and vectors of secondary skills, artifacts, spells and
-// creature stacks (0x7c bytes in the handle's wrapper, after the count).
+// Evidence: C:\Dev\Heroes 3 Exp 2\Editor\BlackBox.cpp, by its RTTI; Loki
+// h3maped object 7. RTTI TBlackBox <- TTreasure <- virtual TGameObject:
+// the treasure's vbptr comes first. The contents (+0x50) are 0x7c bytes in
+// the handle's wrapper, after the count.
 #ifndef HOMM3_EDITOR_BLACKBOX_H
 #define HOMM3_EDITOR_BLACKBOX_H
 

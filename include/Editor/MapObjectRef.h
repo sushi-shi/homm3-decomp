@@ -1,5 +1,6 @@
-// MapObjectRef.h - a reference to a placed object: its layer and its id
-// in that layer (Loki h3maped; eight bytes, the bool first).
+// A reference to a placed object: its layer and its id in that layer.
+//
+// Evidence: Loki h3maped; eight bytes, the bool first.
 #ifndef HOMM3_EDITOR_MAPOBJECTREF_H
 #define HOMM3_EDITOR_MAPOBJECTREF_H
 
@@ -26,9 +27,11 @@ private:
     unsigned int _m_objectID;
 };
 
-// The first layer's objects first, then by id (a player's town refs,
-// h3maped 0x42dd7f). Loki specializes less itself: the comparison is the
-// set's direct key_compare callee, which every retail tree body expands.
+// The first layer's objects first, then by id.
+//
+// Evidence: A player's town refs (h3maped 0x42dd7f). Loki specializes less
+// itself: the comparison is the set's direct key_compare callee, which
+// every tree body expands.
 namespace std {
 
 template<>

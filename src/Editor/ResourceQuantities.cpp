@@ -1,7 +1,9 @@
-// ResourceQuantities.cpp - the resource amounts' accessors and binary form
-// (h3maped 0x4b33d4..0x4b3442; Loki h3maped object 25): seven longs in
-// resource order. Release drops Loki's range asserts. /OPT:ICF folded the
-// accessors onto identical bodies in earlier objects.
+// The resource amounts' accessors and binary form: seven longs in resource
+// order.
+//
+// Evidence: h3maped 0x4b33d4..0x4b3442; Loki h3maped object 25. The release
+// drops Loki's range asserts. /OPT:ICF folded the accessors onto identical
+// bodies in earlier objects.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -11,8 +13,8 @@
 #include "Editor/RawStream.h"
 #include "Editor/ResourceQuantities.h"
 
-// Folded by /OPT:ICF onto THeroPrototype::TArtifactContainer::setSlot
-// (Hero.cpp, 0x44a367).
+// Evidence: Folded by /OPT:ICF onto
+// THeroPrototype::TArtifactContainer::setSlot (Hero.cpp, 0x44a367).
 void TResourceQuantities::set(TGameResourceType resourceType, int newQuantity)
 {
     assert(resourceType >= 0 && resourceType < kNumGameResourceTypes);

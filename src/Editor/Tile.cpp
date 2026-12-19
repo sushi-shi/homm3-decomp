@@ -1,7 +1,9 @@
-// Tile.cpp - the tileset sprites, their traits tables and palette animation,
-// and the per-zoom drawing functions (h3maped 0x4be1b8..0x4be7df; Loki
-// h3maped object 32). Loki's port reports a missing tileset with its name;
-// the Windows release throws the bare runtime error.
+// The tileset sprites, their traits tables and palette animation, and the
+// per-zoom drawing functions.
+//
+// Evidence: h3maped 0x4be1b8..0x4be7df; Loki h3maped object 32. Loki's port
+// reports a missing tileset with its name; this release throws the bare
+// runtime error.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -218,8 +220,9 @@ TRoadTilesetTraits aRoadTilesetTraitsImp[3] = {
 
 }  // namespace
 
-// Defined behind the tileset tables: .rdata holds the tileset names
-// (0x5438b0), the tile traits (0x5438f4..0x543a30) and then this table.
+// Evidence: Defined behind the tileset tables: .rdata holds the tileset
+// names (0x5438b0), the tile traits (0x5438f4..0x543a30) and then this
+// table.
 DATA(0x00543a30)
 const TZoomTraits akZoomTraits[kNumZooms] = {
     { 32, 1, 0, DrawTile, DrawAdvObj, DrawAdvObjShadow },

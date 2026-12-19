@@ -1,9 +1,10 @@
-// BlackBox.cpp - Pandora's box (h3maped 0x4065a0..0x407a25; Loki h3maped
-// object 7): its copy-on-write contents, and the primary skill bonuses and
-// secondary skill records the box and the heroes share. The Windows box
-// reads its treasure part and contents from map version 6 (before it a
-// Pandora's box held one artifact), artifacts as shorts from map version
-// 21, and writes them as shorts from Armageddon's Blade on. The release
+// Pandora's box: its copy-on-write contents, and the primary skill bonuses
+// and secondary skill records the box and the heroes share. The box reads
+// its treasure part and contents from map version 6 (before it a box held
+// one artifact), artifacts as shorts from map version 21, and writes them
+// as shorts from Armageddon's Blade on.
+//
+// Evidence: h3maped 0x4065a0..0x407a25; Loki h3maped object 7. The release
 // drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
@@ -163,11 +164,14 @@ TBlackBox::TBlackBox(const TObjectType& objType) : TGameObject(objType), TTreasu
     assert(objType.getType() == EVENT || objType.getType() == BLACK_BOX);
 }
 
-// Complete constructs creature stacks from the stream without default stores.
-// Use the canonical contents accessor, as in Loki Event loading: together
-// these recover the retained reader and final copy-on-write expansion.
-// Normalize each version-specific wire value into a named TArtifact before
-// vector insertion; a cast temporary at push_back changes the stack homes.
+// A box as the map file has it.
+//
+// Evidence: The creature stacks are constructed from the stream without
+// default stores, and the contents go through their canonical accessor, as
+// in Loki's event loading; together they give the reader call and the final
+// copy-on-write expansion. Each version's artifact value becomes a named
+// TArtifact before the vector insertion; a cast temporary at push_back
+// changes the stack homes.
 VA(0x00406a80, 0x410)
 TBlackBox::TBlackBox(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), TTreasure(objType)

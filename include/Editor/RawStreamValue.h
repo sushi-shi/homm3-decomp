@@ -1,5 +1,5 @@
-// Shared scalar extraction for both editors. Include after the owning
-// edition has defined TRawIStream; the stream class implementations stay separate.
+// Scalar reading shared by both editors. Include it after the editor's own
+// TRawIStream is defined; the stream classes stay separate.
 #ifndef HOMM3_EDITOR_RAWSTREAM_VALUE_H
 #define HOMM3_EDITOR_RAWSTREAM_VALUE_H
 

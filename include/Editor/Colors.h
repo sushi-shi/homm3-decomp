@@ -1,5 +1,6 @@
-// Colors.h - the editor's terrain and player colours (Colors.cpp; Loki
-// h3maped object 8).
+// The editor's terrain and player colours.
+//
+// Evidence: Loki h3maped object 8.
 #ifndef HOMM3_EDITOR_COLORS_H
 #define HOMM3_EDITOR_COLORS_H
 

@@ -1,7 +1,8 @@
-// Options.cpp - the editor's saved settings (h3maped 0x492cba..0x4930c8,
-// name inferred). An out-of-range zoom resets to full size, an autosave
-// period over an hour turns autosave off, and a special tile frequency
-// over 8 returns to its default 4.
+// The editor's saved settings, kept in the registry. An out-of-range zoom
+// resets to full size, an autosave period over an hour turns autosave off,
+// and a special tile frequency over 8 returns to its default 4.
+//
+// Evidence: h3maped 0x492cba..0x4930c8; the file name is inferred.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -11,8 +12,8 @@
 #include "Editor/Tile.h"
 #include "terrainplacement.h"
 
-// This object's copies of terrain.h's ten masks open its code: each
-// initializer (behind its five-byte jump) builds bitset<10>(1) << K.
+// Evidence: This object's copies of terrain.h's ten masks open its code:
+// each initializer (behind its five-byte jump) builds bitset<10>(1) << K.
 VA_COMPGEN(0x00492cdb, 0x27, STATIC_CTOR, kDirtMask)
 VA_COMPGEN(0x00492d07, 0x27, STATIC_CTOR, kSandMask)
 VA_COMPGEN(0x00492d33, 0x27, STATIC_CTOR, kGrassMask)
@@ -24,9 +25,9 @@ VA_COMPGEN(0x00492e0f, 0x27, STATIC_CTOR, kLavaMask)
 VA_COMPGEN(0x00492e3b, 0x27, STATIC_CTOR, kWaterMask)
 VA_COMPGEN(0x00492e67, 0x27, STATIC_CTOR, kRockMask)
 
-// Address metadata for this object's .bss copies of terrain.h's masks. VC6
-// must see only the header's definitions (an extern redeclaration makes it
-// emit a second initializer), so only Clang's label pass reads these.
+// Evidence: Address metadata for this object's .bss copies of terrain.h's
+// masks, read by Clang's label pass. VC6 must see only the header's
+// definitions; an extern redeclaration makes it emit a second initializer.
 #ifdef __clang__
 DATA(0x005a23fc) extern std::bitset<10> kDirtMask;
 DATA(0x005a23f8) extern std::bitset<10> kSandMask;
@@ -40,12 +41,13 @@ DATA(0x005a23dc) extern std::bitset<10> kWaterMask;
 DATA(0x005a23d8) extern std::bitset<10> kRockMask;
 #endif
 
-// The registry names sit in this object's .rdata (0x53fb3c..0x53fb94, in
-// this order and 4-aligned), while the map editor's string literals sit in
+// The registry section and value names, shared by load and save.
+//
+// Evidence: They sit in this object's .rdata (0x53fb3c..0x53fb94, in this
+// order and 4-aligned), while the map editor's string literals sit in
 // .data (/O1 implies /Gf: 933 of the image's 934 placed literals; the last
-// was Colors.cpp's palette name, an array too): they are named constant
-// arrays that load and save share. The names are ours: Loki's Gtk port
-// has no registry code, so nothing spells them.
+// was Colors.cpp's palette name, an array too), so they are named constant
+// arrays. The names are ours: Loki's Gtk port has no registry code.
 namespace {
 DATA(0x0053fb3c) const char kSection[] = "Settings";
 DATA(0x0053fb48) const char kZoomEntry[] = "Zoom";
@@ -56,9 +58,9 @@ DATA(0x0053fb70) const char kCyclingEntry[] = "Cycling";
 DATA(0x0053fb78) const char kAutosaveEntry[] = "Autosave";
 DATA(0x0053fb84) const char kSpecialTileFrequencyEntry[] = "SpecialTileFreq";
 
-// Initialized explicitly: retail's .bss lists these six after the object's
-// other uninitialized data, in definition order, as it does explicit zeros
-// (docs/vc6/data-layout.md).
+// Evidence: Initialized explicitly: the .bss lists these six after the
+// object's other uninitialized data, in definition order, as it does
+// explicit zeros (docs/vc6/data-layout.md).
 DATA(0x005a2400) int zoomImp = 0;
 DATA(0x005a2404) bool bGridImp = false;
 DATA(0x005a2405) bool bPassabilityImp = false;

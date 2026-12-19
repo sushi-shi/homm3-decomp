@@ -1,7 +1,9 @@
-// Event.cpp - the map event (h3maped 0x418c73..0x41948b; Loki h3maped
-// object 11): a Pandora's box that fires for the players it allows and may
-// cancel itself after a visit. Before map version 6 an event carried its own
-// message, resources and one artifact. The release drops Loki's asserts.
+// The map event: a Pandora's box that fires for the players it allows and
+// may cancel itself after a visit. Before map version 6 an event carried its
+// own message, resources and one artifact.
+//
+// Evidence: h3maped 0x418c73..0x41948b; Loki h3maped object 11. The release
+// drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

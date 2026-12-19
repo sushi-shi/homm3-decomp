@@ -1,19 +1,20 @@
-// MapEditorText.h - the editor's text strings (MapEditorText.cpp; Loki h3maped object 18).
-// SText::initialize loads editor.txt once: the general strings, then one
-// group per dialog, page and menu, each after its heading line. Every
-// string is exported as a reference to its loaded pointer: users load the
-// reference, then the pointer. The groups are namespaces (Loki's image
-// names SArmyDlgText::{anonymous}::akStringImp, and __PRETTY_FUNCTION__
-// prints "void SText::initialize()" without "static").
+// The editor's text strings. SText::initialize loads editor.txt once: the
+// general strings, then one group per dialog, page and menu, each after
+// its heading line. Every string is exported as a reference to its loaded
+// pointer: users load the reference, then the pointer. The groups are
+// namespaces, each headed by its editor.txt heading below.
 //
-// Groups, counts and order are GOG's: each reference's dynamic initializer
-// (0x462a63..0x4690fd) stores the address of its group's array element, so
-// the initializers give every group's members in index order, and the
-// image's editor.txt gives each group's heading and texts. GOG's general
-// group no longer starts with the registry key. Names Loki's symbols prove
-// are kept where the text keeps its meaning; the GOG-only strings and
-// groups are named from their texts and headings, as no symbol survives.
-// The counts' type is not recorded.
+// Evidence: Loki h3maped object 18. Loki's image names
+// SArmyDlgText::{anonymous}::akStringImp, and __PRETTY_FUNCTION__ prints
+// "void SText::initialize()" without "static". Groups, counts and order
+// are GOG's: each reference's dynamic initializer (0x462a63..0x4690fd)
+// stores the address of its group's array element, so the initializers
+// give every group's members in index order, and the image's editor.txt
+// gives each group's heading and texts. GOG's general group no longer
+// starts with the registry key. Names Loki's symbols prove are kept where
+// the text keeps its meaning; the GOG-only strings and groups are named
+// from their texts and headings, as no symbol survives. The counts' type is
+// not recorded.
 #ifndef HOMM3_EDITOR_MAPEDITORTEXT_H
 #define HOMM3_EDITOR_MAPEDITORTEXT_H
 
@@ -1194,7 +1195,8 @@ extern const char* const& kPlaceObstaclesStr;
 
 // editor.txt "Tools|Erase Menu" (its second heading of that name): the
 // brushes and erasers of the Tools menu's obstacle mode.
-// Name fits retail's .bss order; no native spelling.
+//
+// Evidence: The name fits the .bss order; no native spelling.
 namespace SToolsObstaclesMenuText {
 enum { kNumStrings = 17 };
 extern const char* const& k1x1SolidBrushStr;

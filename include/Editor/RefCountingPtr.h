@@ -1,22 +1,27 @@
-// RefCountingPtr.h - a copy-on-write handle (Loki h3maped).
-// The handle points at a wrapper that holds the reference count and the
-// owned object. Copies share the wrapper; the non-const accessors split a
-// shared wrapper first, the const ones never do.
+// A copy-on-write handle. The handle points at a wrapper that holds the
+// reference count and the owned object. Copies share the wrapper; the
+// non-const accessors split a shared wrapper first, the const ones never
+// do. A failed allocation throws TAllocationFailure.
 //
-// Windows keeps the object inside the wrapper, after the count: h3maped's
-// TGameMap::TLayer::getCell (0x41e82b) reads the layer's cell grid handle
-// at wrapper + 8 (the implementation's second field) and the grid itself
-// at that handle's wrapper + 4, and the cell lookup (0x42a4d0) reaches each
-// segment at its wrapper + 4. Loki's port holds a pointer there instead.
-// The release throws the bare TAllocationFailure.
+//     handle A --+
+//                +--> [ count 2 | object ]
+//     handle B --+
 //
-// The copy constructor carries an empty exception specification on
-// Windows (Loki's has none): the vectors' fill inserts (h3maped 0x42ed20,
-// 0x43c702, 0x43c97f) expand std::_Construct in line without an EH frame
-// and call the shared out-of-line copy (0x438eff), and the vectors' copy
-// constructor (0x437abd) and _split expand it outright. Without throw() the
-// placement new keeps an EH state, the frameless insert may not take it
-// and every _Construct stays a call.
+//     after a non-const access through B:
+//
+//     handle A ----> [ count 1 | object  ]
+//     handle B ----> [ count 1 | object' ]    a copy of its own
+//
+// Evidence: Loki h3maped. The object lies inside the wrapper, after the
+// count: TGameMap::TLayer::getCell (h3maped 0x41e82b) reads the layer's
+// cell grid handle at wrapper + 8 and the grid itself at that handle's
+// wrapper + 4, and the cell lookup (0x42a4d0) reaches each segment at its
+// wrapper + 4; Loki's port holds a pointer there instead. The copy
+// constructor carries an empty exception specification, which Loki's
+// lacks: the vectors' fill inserts (h3maped 0x42ed20, 0x43c702, 0x43c97f)
+// expand std::_Construct without an EH frame and call the shared copy
+// (0x438eff), and the vectors' copy constructor (0x437abd) and _split
+// expand it. Without throw() every _Construct stays a call.
 #ifndef HOMM3_EDITOR_REFCOUNTINGPTR_H
 #define HOMM3_EDITOR_REFCOUNTINGPTR_H
 
@@ -26,15 +31,16 @@
 
 #include "exceptions.h"
 
-// The count and the object. A namespace-scope template rather than Loki's
-// nested _TWrapper: VC6 completes a nested class with its enclosing
-// template, and the handle is a member of the classes whose implementation
-// it holds, before that implementation is complete. The name is not proven.
-// The destructor is the compiler's: retail emits each instance's behind the
-// deleting destructors of the closing batch (h3ccmped 0x40ed50 and 0x40ee30
-// behind ??_GTScenario, h3maped 0x436c63..0x436d8f in one block), where VC6
-// writes its own members; a declared one is written with the class and came
-// out in the first round. Both instances keep retail's unwind states.
+// The count and the object.
+//
+// Evidence: A namespace-scope template rather than Loki's nested _TWrapper:
+// VC6 completes a nested class with its enclosing template, and the handle
+// is a member of the classes whose implementation it holds, before that
+// implementation is complete. The name is not proven. The destructor is
+// the compiler's, emitted behind the deleting destructors of the closing
+// batch (h3ccmped 0x40ed50 and 0x40ee30 behind ??_GTScenario, h3maped
+// 0x436c63..0x436d8f in one block); a declared one came out in the first
+// round. Both instances keep their unwind states.
 template<class T>
 struct TRefCountingWrapper {
     TRefCountingWrapper() : m_refCnt(1) {}
@@ -85,16 +91,16 @@ private:
     _TWrapper* _m_pWrapper;
 };
 
-// Every member that allocates or releases the wrapper is defined out of the
-// class, in declaration order. VC6 writes such members only once the in-class
-// rounds of the closing batch are done, class by class: the map editor's
-// GameMap object has the constructor, destructor, operator= and _split of
-// each instance in one run (h3maped 0x432b58, 0x432bd1, 0x432bf1, 0x432c27
-// for TGameMap's implementation), and the campaign editor has the destructor
-// directly ahead of _split (h3ccmped 0x40d420/0x40d450 for TCampaign's
-// implementation, 0x40d5f0/0x40d620 for TScenario's) and operator= among the
-// last instances (0x40ff90). Defined in the class they came out among the
-// inline bodies of the first rounds, with the deleting destructors they call.
+// Evidence: Every member that allocates or releases the wrapper is defined
+// out of the class, in declaration order. VC6 writes such members only once
+// the in-class rounds of the closing batch are done, class by class: the
+// map editor's GameMap object has the constructor, destructor, operator=
+// and _split of each instance in one run (h3maped 0x432b58, 0x432bd1,
+// 0x432bf1, 0x432c27 for TGameMap's implementation), and the campaign
+// editor has the destructor directly ahead of _split (h3ccmped 0x40d420,
+// 0x40d450 for TCampaign's implementation, 0x40d5f0, 0x40d620 for
+// TScenario's) and operator= among the last instances (0x40ff90). Defined
+// in the class they came out in the first rounds.
 template <class T>
 TRefCountingPtr<T>::TRefCountingPtr() : _m_pWrapper(new _TWrapper)
 {
@@ -137,11 +143,13 @@ void TRefCountingPtr<T>::_split()
 }
 
 // A shared object owned through an auto_ptr: the count and the auto_ptr
-// (owner flag, then pointer) share one wrapper, built from an auto_ptr
-// passed by value (the map's condition holders, h3maped 0x432ffa and
-// 0x43308b; the wrapper constructor 0x4370f4 is the one the layer's object
-// links fold with). Copies share the wrapper and the object is never
-// split. The name is not proven.
+// share one wrapper, built from an auto_ptr passed by value. Copies share
+// the wrapper and the object is never split.
+//
+// Evidence: The name is not proven. The auto_ptr keeps its owner flag,
+// then the pointer. The map's condition holders use it (h3maped 0x432ffa,
+// 0x43308b); the wrapper constructor 0x4370f4 is the one the layer's object
+// links fold with.
 template<class T>
 class TRefCountingAutoPtr {
 public:
@@ -174,8 +182,8 @@ private:
     _TWrapper* _m_pWrapper;
 };
 
-// Defined out of the class like TRefCountingPtr's: h3ccmped has the
-// constructor and destructor (0x40e990, 0x40ea60) behind the function
+// Evidence: Defined out of the class like TRefCountingPtr's. h3ccmped has
+// the constructor and destructor (0x40e990, 0x40ea60) behind the function
 // template instances of the closing batch and the wrapper's deleting
 // destructor (0x40ece0) among the compiler's members that follow; h3maped
 // has the constructors, destructor and operator= in one run (0x432ffa,

@@ -1,8 +1,9 @@
-// QuestLocation.cpp - a Seer's Hut or a Quest Guard (h3maped
-// 0x496124..0x49717b; Complete only): the quest, its deadline and its
-// proposal, progress and completion messages. The map format writes a
-// quest as its kind (0 for none, then the format's numbers 1..9) and its
-// terms; three messages from map version 19, one before it.
+// A Seer's Hut or a Quest Guard: the quest, its deadline and its proposal,
+// progress and completion messages. The map format writes a quest as its
+// kind (0 for none, then the format's numbers 1..9) and its terms; three
+// messages from map version 19, one before it.
+//
+// Evidence: h3maped 0x496124..0x49717b; Complete only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -130,9 +131,9 @@ void TQuestWriter::visit(const TQuestBringArtifacts& quest)
             writeValue<unsigned char>(*_m_pOStream, *pArtifact);
 }
 
-// Instructions agree; the two unsigned-short stream calls have the same
-// native body as 0x43c037, named unsigned char[2] by another caller. That
-// generated array name is not evidence for changing these scalar values.
+// Evidence: The two unsigned-short stream calls reach the same body as
+// 0x43c037, which another caller's unsigned char[2] names; that name does
+// not decide these scalar types.
 VA(0x0049646e, 0x7c)
 void TQuestWriter::visit(const TQuestBringCreatures& quest)
 {
@@ -233,7 +234,7 @@ TQuest* TQuestReader::readBringArtifacts()
     return new TQuestBringArtifacts(artifacts);
 }
 
-// These unsigned-short reads share retail 0x43bf8f with the identical
+// Evidence: These unsigned-short reads share 0x43bf8f with the identical
 // unsigned char[2] stream body emitted for another caller.
 VA(0x0049680a, 0xb8)
 TQuest* TQuestReader::readBringCreatures()
@@ -314,7 +315,7 @@ void TQuestLocation::clearQuest()
     resetQuestTerms();
 }
 
-// Folded by /OPT:ICF onto TScholar::setSpell.
+// Evidence: Folded by /OPT:ICF onto TScholar::setSpell.
 void TQuestLocation::setDeadline(int newDeadline)
 {
     _m_deadline = newDeadline;

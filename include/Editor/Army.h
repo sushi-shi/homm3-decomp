@@ -1,12 +1,11 @@
-// Army.h - a creature stack and the seven-stack army (Army.cpp; Loki
-// h3maped). TCreatureStack is a creature type and a quantity (none and 0
-// when empty); TArmy is the TArray of seven stacks (a town's garrison copies
-// its eight-byte elements, h3maped 0x4c1b6f).
+// A creature stack and the seven-stack army. A stack is a creature type and
+// a quantity, none and 0 when empty. A stack is read by the map's version:
+// from map version 20 the creature type is a short, before it a byte whose
+// 0xff is no creature. The writers take the edition and write a short from
+// Armageddon's Blade on.
 //
-// The Windows editors read and write a stack by the map's version: from
-// map version 20 the creature type is a short, before it a byte whose 0xff
-// is no creature; the writers take the edition (a short from Armageddon's
-// Blade on).
+// Evidence: Loki h3maped. TArmy is the TArray of seven stacks; a town's
+// garrison copies its eight-byte elements (h3maped 0x4c1b6f).
 #ifndef HOMM3_EDITOR_ARMY_H
 #define HOMM3_EDITOR_ARMY_H
 
@@ -20,16 +19,18 @@ class TCreatureStack {
 public:
     enum { s_kMaxQuantity = 9999 };
 
-    // An empty stack (the army's constructor 0x40234e fills its slots).
+    // An empty stack, as the army's constructor fills its slots.
     TCreatureStack() : _m_creatureType(eCreatureNone), _m_quantity(0) {}
     TCreatureStack(TCreatureType creatureType, unsigned int quantity)
         : _m_creatureType(creatureType), _m_quantity(quantity) {}
-    // A stack as the map stores it (a seer's creature reward reads one
-    // straight into its new reward, h3maped 0x4b66a7).
+    // A stack as the map stores it.
+    //
+    // Evidence: A seer's creature reward reads one straight into its new
+    // reward (h3maped 0x4b66a7).
     TCreatureStack(TRawIStream* pIStream, int version) { read(pIStream, version); }
 
-    // The army editor's stores (h3maped 0x406891, and 0x499e5b where the
-    // quantity setter folds).
+    // Evidence: The army editor's stores (h3maped 0x406891, and 0x499e5b
+    // where the quantity setter folds).
     void setCreatureType(TCreatureType newCreatureType);
     void setQuantity(unsigned int newQuantity);
 
@@ -65,8 +66,10 @@ public:
     void write(TRawOStream* pOStream, int version) const;
 };
 
-// The random creatures a stack may hold (crgenerc.txt, read by an
-// unnamed object at h3maped 0x458605): name and creature type.
+// The random creatures a stack may hold: name and creature type, from
+// crgenerc.txt.
+//
+// Evidence: Read by an unnamed object at h3maped 0x458605.
 struct TRandomCreatureTraits {
     const char* m_name;
     TCreatureType m_creatureType;
@@ -74,10 +77,14 @@ struct TRandomCreatureTraits {
 
 enum { kNumRandomCreatureTypes = 14 };
 
-// h3maped 0x58b170: points at the rows.
+// The rows.
+//
+// Evidence: h3maped 0x58b170.
 extern const TRandomCreatureTraits* akRandomCreatureTraits;
 
-// Loads the rows' names (h3maped 0x458605; the name is inferred).
+// Loads the rows' names.
+//
+// Evidence: h3maped 0x458605; the name is inferred.
 void InitializeRandomCreatureTraitsTable();
 
 #endif  /* HOMM3_EDITOR_ARMY_H */

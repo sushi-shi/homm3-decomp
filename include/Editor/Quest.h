@@ -1,9 +1,9 @@
-// Quest.h - what a Seer's Hut or a Quest Guard asks of a hero
-// (C:\Dev\Heroes 3 Exp 2\Editor\Quest.cpp, by its RTTI). A quest takes a
-// visitor (TQuest::TVisitor: the cloner, the writer, the equivalency
-// testers and the quest dialogs); the defeat-hero and defeat-monster
-// quests name their target by its link id. The kinds follow the map
-// format's quest numbers 1..9.
+// What a Seer's Hut or a Quest Guard asks of a hero. A quest takes a
+// visitor (the cloner, the writer, the equivalency testers and the quest
+// dialogs); the defeat-hero and defeat-monster quests name their target by
+// its link id. The kinds follow the map format's quest numbers 1..9.
+//
+// Evidence: C:\Dev\Heroes 3 Exp 2\Editor\Quest.cpp, by its RTTI.
 #ifndef HOMM3_EDITOR_QUEST_H
 #define HOMM3_EDITOR_QUEST_H
 
@@ -29,13 +29,16 @@ class TQuestBringResources;
 class TQuestBeASpecificHero;
 class TQuestBelongToASpecificPlayer;
 
-// The quest base (RTTI TQuest: its vtable is the scalar deleting
-// destructor, then the pure accept slot).
+// The quest base.
+//
+// Evidence: RTTI TQuest; its vtable is the scalar deleting destructor, then
+// the pure accept slot.
 class TQuest {
 public:
-    // Every visit does nothing unless a visitor overrides it (one shared
-    // empty body, 0x411916, fills TQuest::TVisitor's vtable). VC6 lists
-    // the overloads in its vtable in reverse.
+    // Every visit does nothing unless a visitor overrides it.
+    //
+    // Evidence: One shared empty body, 0x411916, fills TQuest::TVisitor's
+    // vtable. VC6 lists the overloads in its vtable in reverse.
     class TVisitor {
     public:
         virtual void visit(const TQuestAchieveExperienceLevel& quest) {}
@@ -57,8 +60,11 @@ public:
 };
 
 // A quest whose target is a linkable object: its third slot, pure here,
-// yields the target's link id (both defeat quests share 0x4951cb). The map
-// clears such quests when their target leaves (h3maped 0x4278a6).
+// yields the target's link id. The map clears such quests when their
+// target leaves.
+//
+// Evidence: Both defeat quests share 0x4951cb; the map's removal is h3maped
+// 0x4278a6.
 class TLinkedQuest : public TQuest {
 public:
     virtual unsigned int getLinkID() const = 0;
@@ -99,8 +105,10 @@ private:
     TArray<int, kNumPrimarySkills> _m_aLevel;
 };
 
-// Defeat a hero or a monster: the target's link id follows the vtable (the
-// map reads it in place when it places a quest location, 0x42757b).
+// Defeat a hero or a monster, named by its link id.
+//
+// Evidence: The id follows the vtable; the map reads it in place when it
+// places a quest location (0x42757b).
 class TQuestDefeatHero : public TLinkedQuest {
 public:
     TQuestDefeatHero(unsigned int heroLinkID);
@@ -137,8 +145,10 @@ private:
     unsigned int _m_monsterLinkID;
 };
 
-// Bring these artifacts: the vtable, then the artifacts in a tree (the
-// map's playability check walks them, 0x428c73).
+// Bring these artifacts.
+//
+// Evidence: The vtable, then the artifacts in a tree; the map's
+// playability check walks them (0x428c73).
 class TQuestBringArtifacts : public TQuest {
 public:
     TQuestBringArtifacts(const std::multiset<TArtifact>& artifacts);

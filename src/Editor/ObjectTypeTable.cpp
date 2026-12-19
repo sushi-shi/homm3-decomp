@@ -1,7 +1,9 @@
-// The map editor's palette table. The shared ObjectType implementation
-// owns parsing; the editor owns this persistent instance and startup call.
-// Retail 0x4928e5 constructs the table, 0x49291b binds its public reference,
-// and InitInstance calls 0x492926 to load objects.txt into that same object.
+// The map editor's object type table, which the palette lists. The shared
+// ObjectType implementation parses objects.txt; the editor owns this
+// table and loads it at start-up.
+//
+// Evidence: 0x4928e5 constructs the table, 0x49291b binds its public
+// reference, and InitInstance calls 0x492926 to load objects.txt into it.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

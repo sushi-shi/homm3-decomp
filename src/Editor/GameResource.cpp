@@ -1,6 +1,7 @@
-// GameResource.cpp - the game resource type traits table (h3maped
-// 0x43d43c; Loki h3maped object 14), filled from restypes.txt. The
-// Windows release throws the bare runtime error and allocation failure.
+// The resource type traits table, filled from restypes.txt.
+//
+// Evidence: h3maped 0x43d43c; Loki h3maped object 14. This release throws
+// the bare runtime error and allocation failure.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

@@ -1,5 +1,7 @@
-// Player.cpp - the player traits table (h3maped 0x494308..0x494551;
-// Loki h3maped object 24).
+// The player traits table: each player's display name and colour name,
+// from plcolors.txt.
+//
+// Evidence: h3maped 0x494308..0x494551; Loki h3maped object 24.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -20,14 +22,14 @@ DATA(0x005a24f0) TPlayerTraits aPlayerTraitsImp[kNumPlayers];
 
 DATA(0x0058d314) const TPlayerTraits* akPlayerTraits = aPlayerTraitsImp;
 
-// Loki's port reports a missing plcolors.txt with its file name and line;
-// the Windows release throws the bare runtime error.
+// Evidence: Loki's port reports a missing plcolors.txt with its file name
+// and line; this release throws the bare runtime error.
 VA(0x00494324, 0x205)
 bool InitializePlayerTraitsTable()
 {
     assert(kPlayerNameFmtStr != NULL);
-    // One guard byte holds both arrays' bits; each array's teardown runs
-    // ??_M over its eight elements.
+    // Evidence: One guard byte holds both arrays' bits; each array's teardown
+    // runs ??_M over its eight elements.
     DATA_COMPGEN_GUARD(0x005a24e8, playerTraitsNamesGuard, aNames)
 
     VA_COMPGEN(0x0049453d, 0x14, STATIC_DTOR, aNames)

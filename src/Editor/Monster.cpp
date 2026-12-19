@@ -1,9 +1,11 @@
-// Monster.cpp - a wandering monster (h3maped 0x488545..0x488f0e; Loki
-// h3maped object 19): its size, disposition and flags, and the message,
-// resources and artifact it may guard. The Windows monster is linkable;
-// a Restoration of Erathia map keeps 300 characters of its message, and
-// the artifact is a short from map version 21 (written for Armageddon's
-// Blade on). The release drops Loki's asserts.
+// A wandering monster: its size, disposition and flags, and the message,
+// resources and artifact it may guard. The monster is linkable; a
+// Restoration of Erathia map keeps 300 characters of its message, and the
+// artifact is a short from map version 21, written for Armageddon's Blade
+// on.
+//
+// Evidence: h3maped 0x488545..0x488f0e; Loki h3maped object 19. The release
+// drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -139,17 +141,15 @@ unsigned int TMonster::getResourceQuantity(TGameResourceType type) const
     return _m_resourceQuantities[type];
 }
 
-// Loki clears the reserved bytes with fill_n; retail expands that fill to
-// one word store. The artifact goes through the editors' by-value scalar
-// writer (include/Editor/RawStreamWriteValue.h) at its edition-specific
-// width, as the victory and quest writers write theirs: retail stores the
-// short to a parameter home (the dead version slot), the expansion's
-// by-value formal. That also decides the fill: each writeValue site is
-// charged to the root as its own small body, not the stream operator's 71,
-// so fill_n meets its cost 43 (budget 179 at the site; with the two direct
-// operator<< writes it had 37 and stayed a call, 78.46%). The two flag
-// bytes stay one chained statement, as retail chains them (writeValue
-// there measures 92.30%).
+// Evidence: Loki clears the reserved bytes with fill_n, expanded here to one
+// word store. The artifact goes through the editors' by-value scalar
+// writer (Editor/RawStreamWriteValue.h) at its edition's width, as the
+// victory and quest writers write theirs, so the short is stored to a
+// parameter home (the dead version slot). Each writeValue site is charged
+// to the root as its own small body, not the stream operator's 71, so
+// fill_n meets its cost 43 (with two direct operator<< writes it stayed a
+// call, 78.46%). The two flag bytes stay one chained statement (writeValue
+// there gives 92.30%).
 VA(0x00488be8, 0x18d)
 void TMonster::write(TRawOStream* pOStream, int version) const
 {

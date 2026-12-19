@@ -1,8 +1,10 @@
-// TimedEvent.cpp - the timed map event (h3maped 0x4c016c..0x4c097e; Loki
-// h3maped object 34): its constructor, setters, binary form and map text.
-// The Windows record adds the apply-to-human flag (maps from version 28,
-// written from Shadow of Death on); a Restoration of Erathia map keeps 300
-// characters of the message. The release drops Loki's asserts.
+// The timed map event: its constructor, setters, binary form and map
+// text. The record has an apply-to-human flag in maps from version 28,
+// written from Shadow of Death on; a Restoration of Erathia map keeps 300
+// characters of the message.
+//
+// Evidence: h3maped 0x4c016c..0x4c097e; Loki h3maped object 34. The release
+// drops Loki's asserts.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -10,9 +12,10 @@
 #include <ctype.h>
 #include <algorithm>
 #include <functional>
-// <iostream>'s two header statics (ios_base::Init _Ios_init, _Winit
-// _Wios_init) are constructed at 0x4c0188 and 0x4c01a8,
-// behind TileVRuler.cpp's guard (0x4c016c) and directly ahead of this file's first function (0x4c01c8).
+// Evidence: <iostream>'s two header statics (ios_base::Init _Ios_init,
+// _Winit _Wios_init) are constructed at 0x4c0188 and 0x4c01a8, behind
+// TileVRuler.cpp's guard (0x4c016c) and directly ahead of this file's
+// first function (0x4c01c8).
 #include <iostream>
 
 #include "va.h"
@@ -31,8 +34,8 @@ TTimedEvent::TTimedEvent()
 {
 }
 
-// Loki's subscript assignment (Loki TimedEvent.cpp 75-76): the proxy's
-// bitset pointer is what read() hoists out of its loop.
+// Evidence: Loki's subscript assignment (Loki TimedEvent.cpp 75-76): the
+// proxy's bitset pointer is what read() hoists out of its loop.
 VA(0x004c0235, 0x13)
 void TTimedEvent::setBApplyToPlayer(TPlayer player, bool bApply)
 {
@@ -54,22 +57,20 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
     _m_subsequentInterval = newInterval;
 }
 
-// The trailing scalars come through readValue, the Complete-era read form of
-// the campaign editor's header reader (h3ccmped GameMapHeader.cpp); Loki
-// reads them into locals (Loki TimedEvent.cpp 153-158). Retail reuses the
-// byte/short extraction slots, as the value-returning reads do. Keep the
-// player mask as an addressable byte: retail tests its stack slot each
-// iteration. Passing the flag reads without `!= 0` is byte-identical.
-// Loki's reader is the non-member operator>> (0x08186094), which must go
-// through every setter. Retail's is this member, and it writes its own
-// members in place: the resource quantities are read straight into
-// _m_resourceQuantities (0x4c02e6), where Loki reads a local and calls
-// setResourceQuantities. The two unchecked flags are stored the same way
-// (0x4c0340, 0x4c0345, 0x4c035d); the asserted setters stay calls.
-// The inline budget agrees: retail expands the bitset proxy's assignment
-// (cost 43) inside setBApplyToPlayer (48), which leaves it
-// (885 - 48) / remaining - 41 for operator[]: at most 9 depth-1 sites may
-// remain at the loop. Three flag-setter sites behind it make 12 and the
+// The event's record in the map file.
+//
+// Evidence: The trailing scalars come through readValue, the read form of
+// the campaign editor's header reader; Loki reads them into locals (Loki
+// TimedEvent.cpp 153-158), and the byte and short extraction slots are
+// reused as the value-returning reads give. The player mask stays an
+// addressable byte, its stack slot tested each iteration. Loki's reader is
+// the non-member operator>> (0x08186094), which goes through every setter;
+// this member writes its own members in place: the resource quantities
+// straight into _m_resourceQuantities (0x4c02e6) and the two unchecked
+// flags the same way (0x4c0340, 0x4c0345, 0x4c035d), while the asserted
+// setters stay calls. The bitset proxy's assignment (cost 43) is expanded
+// inside setBApplyToPlayer (48), which leaves at most 9 depth-1 sites at
+// the loop for operator[]; three flag-setter sites behind it make 12 and the
 // assignment stays a call (97.66%).
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)

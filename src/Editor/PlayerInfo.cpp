@@ -1,6 +1,8 @@
-// PlayerInfo.cpp - retained player setters (h3maped 0x4942c6..0x494308).
-// The preceding 0x4942aa initializer is the standard library ctype id,
-// as in TeamInfo.cpp. The original Windows file name is not recorded.
+// The player settings' out-of-line setters.
+//
+// Evidence: h3maped 0x4942c6..0x494308. The preceding 0x4942aa
+// initializer is the standard library ctype id, as in TeamInfo.cpp. The
+// original file name is not recorded.
 #include <bitset>
 #include <string>
 
@@ -9,7 +11,8 @@ using namespace std;
 #include "va.h"
 #include "Editor/GameMap.h"
 
-// Retail folds this offset-four scalar store onto type_progress_bar::set_max_value.
+// Evidence: /OPT:ICF folds this offset-four store onto
+// type_progress_bar::set_max_value.
 void TPlayerInfo::setBehaviorType(TBehaviorType newBehaviorType)
 {
     _m_behaviorType = newBehaviorType;

@@ -1,19 +1,24 @@
-// Player.h - the editor's players (Player.cpp; Loki h3maped object 24).
+// The editor's players: the eight player colours, their masks and their
+// names.
+//
+// Evidence: Loki h3maped object 24.
 #ifndef HOMM3_EDITOR_PLAYER_H
 #define HOMM3_EDITOR_PLAYER_H
 
 #include "playercount.h"
 #include <bitset>
 
-// TTimedEvent proves TPlayer is an enum (passed by value, compared signed);
-// GameMap.cpp's Loki asserts spell its "no player" value ePlayerNone. The
-// players' own enumerator names are not yet recovered.
+// Evidence: TTimedEvent shows TPlayer is an enum (passed by value,
+// compared signed); GameMap.cpp's Loki asserts spell its "no player" value
+// ePlayerNone. The players' own enumerator names are not recovered.
 enum TPlayer {
     ePlayerNone = -1
 };
 
-// One bit per player: Loki's TEditTimedEventGeneralPage constructor prints
-// its parameter as "const TPlayerMask &" and mangles bitset<8, unsigned long>.
+// One bit per player.
+//
+// Evidence: Loki's TEditTimedEventGeneralPage constructor prints its
+// parameter as "const TPlayerMask &" and mangles bitset<8, unsigned long>.
 typedef std::bitset<kNumPlayers> TPlayerMask;
 
 // One record per player: the display name (kPlayerNameFmtStr with the

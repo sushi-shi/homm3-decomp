@@ -1,13 +1,14 @@
-// VictoryCondition.h - the map's victory and loss conditions
-// (VictoryCondition.cpp; Loki h3maped object 36). Each condition kind is a
-// class with an accept for its visitor. A victory condition carries whether
-// the normal victory still applies and whether the computer players can win
-// by it, at +4/+5 after the vtable pointer; the kinds' members follow at +8
-// (h3maped's victory-data visitors, 0x41ecd8..0x41ef33, read them there). A
-// loss condition's members follow its vtable pointer directly: the Windows
-// classes have no kind ordinal (Loki's port stores one at +4). The
-// visitors' visits do nothing by default: the equivalency testers' RHS
-// vtables hold the shared empty body in every other slot.
+// The map's victory and loss conditions. Each condition kind is a class
+// with an accept for its visitor. A victory condition carries whether the
+// normal victory still applies and whether the computer players can win by
+// it. The visitors' visits do nothing by default.
+//
+// Evidence: Loki h3maped object 36. The two victory flags lie at +4/+5
+// after the vtable pointer and the kinds' members follow at +8 (h3maped's
+// victory-data visitors, 0x41ecd8..0x41ef33, read them there). A loss
+// condition's members follow its vtable pointer directly: the classes have
+// no kind ordinal (Loki's port stores one at +4). The equivalency testers'
+// right-hand vtables hold the shared empty body in every other slot.
 #ifndef HOMM3_EDITOR_VICTORYCONDITION_H
 #define HOMM3_EDITOR_VICTORYCONDITION_H
 

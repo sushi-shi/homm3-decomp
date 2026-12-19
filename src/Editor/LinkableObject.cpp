@@ -1,7 +1,9 @@
-// LinkableObject.cpp - the map objects that carry a link id (h3maped
-// 0x458f90..0x4592b8, name inferred; Armageddon's Blade on): heroes,
-// towns and monsters. Each new object takes the next id of a running
-// counter, skipping the no-link id; maps from version 15 store it.
+// The map objects that carry a link id: heroes, towns and monsters. Each
+// new object takes the next id of a running counter, skipping the no-link
+// id; maps from version 15 store it.
+//
+// Evidence: h3maped 0x458f90..0x4592b8; the file name is inferred.
+// Armageddon's Blade on.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -11,8 +13,8 @@
 #include "Editor/RawStream.h"
 
 DATA(0x00538a8c) const unsigned int TLinkableObject::s_kNoLinkID = 0;
-// Initialized explicitly: retail's .bss holds it behind the walk, where
-// explicit zeros go (docs/vc6/data-layout.md).
+// Evidence: Initialized explicitly: the .bss holds it behind the walk,
+// where explicit zeros go (docs/vc6/data-layout.md).
 DATA(0x0059fc84) unsigned int TLinkableObject::s_nextLinkID = 0;
 
 VA(0x00459164, 0x71)

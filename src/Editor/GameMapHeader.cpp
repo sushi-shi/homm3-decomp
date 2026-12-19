@@ -1,13 +1,14 @@
-// GameMapHeader.cpp - the map editor's map header reader and writer
-// (h3maped 0x43acf0..0x43c117, between GameMap.cpp and GameMapMask.cpp; the
-// campaign editor has a reader of its own,
-// src/CampaignEditor/GameMapHeader.cpp).
+// The map editor's reader and writer of the map file's header; the campaign
+// editor has a reader of its own (src/CampaignEditor/GameMapHeader.cpp,
+// whose comment has the field layout by format version).
 //
-// A separate object: retail's GameMap.cpp ends with its guards (the four-block
-// function at 0x4390f0) and its deferred template instances (..0x43acf0);
-// these functions follow in source order, then their own template instances
-// (0x43bab6..), and a std::ctype<wchar_t>::id guard of their own closes the
-// object at 0x43c117. The object runs no terrain.h masks.
+// Evidence: h3maped 0x43acf0..0x43c117, between GameMap.cpp and
+// GameMapMask.cpp. A separate object: GameMap.cpp ends with its guards
+// (the four-block function at 0x4390f0) and its deferred template
+// instances (..0x43acf0); these functions follow in source order, then
+// their own template instances (0x43bab6..), and a std::ctype<wchar_t>::id
+// guard of their own closes the object at 0x43c117. The object runs no
+// terrain.h masks.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -24,12 +25,14 @@
 #include "Editor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
 
-// The custom heroes' map's implicit destructor, a tail jump to its tree's
-// destructor that only the reader's unwind funclets call.
+// Evidence: The custom heroes' map's implicit destructor, a tail jump to
+// its tree's destructor that only the reader's unwind funclets call.
 VA_COMPGEN(0x0043b6c3, 0x5, IMPLICIT_DTOR, map)
 
-// A location: three bytes, x 0xff for none (0x43acf0 reads, 0x43b070 writes).
-// Keep this overload visible to the victory writer, before its definition.
+// A location: three bytes, x 0xff for none. The victory writer needs this
+// overload before its definition.
+//
+// Evidence: 0x43acf0 reads, 0x43b070 writes.
 TRawOStream& operator<<(TRawOStream& stream, const TMapLoc& loc);
 
 VA(0x0043acf0, 0x59)
@@ -126,8 +129,8 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     }
 }
 
-// The returned type temporary ends before the switch, so the signed-short
-// day count can reuse its argument-slot storage, as retail does.
+// Evidence: The returned type temporary ends before the switch, so the
+// signed-short day count can reuse its argument slot.
 VA(0x0043aec6, 0x4b)
 void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& stream, int version)
 {
@@ -149,13 +152,15 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
     }
 }
 
-// Each victory format fixes its own scalar widths, written through the
-// editors' writeValue (include/Editor/RawStreamWriteValue.h, as
-// QuestLocation.cpp writes its scalars). Retail gives every scalar of the
-// switch one home, the dead version parameter's ([ebp+0x10] at 0x43af75,
-// 0x43afa0, 0x43afc2, 0x43afde): one home per expansion of a by-value
-// parameter. Scalar locals scoped to each arm put the creature quantity in
-// the data parameter's slot instead (99.97%); casts alone give 98.00%.
+// Each victory kind writes its data in its own widths.
+//
+// Evidence: The scalars go through the editors' writeValue
+// (Editor/RawStreamWriteValue.h), as QuestLocation.cpp writes its scalars.
+// Every scalar of the switch takes one home, the dead version parameter's
+// ([ebp+0x10] at 0x43af75, 0x43afa0, 0x43afc2, 0x43afde): one home per
+// expansion of a by-value parameter. Scalar locals scoped to each arm put
+// the creature quantity in the data parameter's slot instead (99.97%);
+// casts alone give 98.00%.
 VA(0x0043af11, 0x15f)
 void TGameMapHeader::_writeVictoryCondition(const TVictoryConditionData& data, TRawOStream& stream,
                                                    EGameVersion version)
@@ -235,18 +240,15 @@ void TGameMapHeader::_writeLossCondition(const TLossConditionData& data, TRawOSt
 }
 
 // A scalar the file keeps narrower than the header's field: read in the
-// file's width through readValue, stored through a reference to the field,
-// as in the campaign editor's copy of this reader (h3ccmped
-// GameMapHeader.cpp). The reference is what the hero roster shows: retail
-// loads the identity vector's base before each ID read and applies the
-// index after it (mov [edx+ecx], eax at 0x43b42e), then indexes the vector
-// again for the name. The field's address is the call's argument, so its
-// base is evaluated first. Probes without the reference: an assignment
-// from readValue, begin()[i] or *(begin() + i) 98.82 (the base is loaded
-// after the read); one bound identity reference 99.27 (the whole address is
-// formed first); an iterator or &*begin() local indexed after the read
-// 99.96 (the store's base and index exchanged); the name read through the
-// same pointer 80.99. Names inferred.
+// file's width and stored into the field.
+//
+// Evidence: The names are inferred; the campaign editor's copy of this
+// reader has the same helpers. The hero roster shows the reference: the
+// identity vector's base is loaded before each ID read and the index
+// applied after it (0x43b42e), then the vector is indexed again for the
+// name. An assignment from readValue loads the base after the read
+// (98.82%); one bound identity reference forms the whole address first
+// (99.27%).
 inline void readChar(TRawIStream& stream, bool& value)
 {
     value = readValue<signed char>(stream) != 0;
@@ -277,17 +279,19 @@ inline void readLong(TRawIStream& stream, unsigned int& value)
     value = readValue<long>(stream);
 }
 
-// The fields are read through the by-reference readers above and the
-// locals through readValue; the campaign editor's copy also fills a missing
-// availability with ~TPlayerMask() and reads the placeholder and
+// The header as a map file of the format version has it; older formats
+// lack fields, which take their defaults.
+//
+// Evidence: The fields are read through the by-reference readers above and
+// the locals through readValue; the campaign editor's copy also fills a
+// missing availability with ~TPlayerMask() and reads the placeholder and
 // custom-hero IDs into ints. Loki's reads into byte locals (Loki
-// GameMap.cpp 1077-1121) are RoE-era. Retail shares the extraction slots
-// across the reads as the value-returning reads do. Both container counts
-// are read as long before their unsigned size domain (readValue<unsigned
-// int> as in the twin scores lower). The first hero ID is stored, then
-// compared as a byte through its field, as the writer tests it (a byte
-// local compares its stack slot). Complete each custom-hero record before
-// its map insertion (the twin's inline temporary scores lower).
+// GameMap.cpp 1077-1121) are RoE-era. The extraction slots are shared
+// across the reads, as the value-returning reads give. Both container
+// counts are read as long before their unsigned size domain. The first
+// hero ID is stored, then compared as a byte through its field, as the
+// writer tests it. Each custom-hero record is completed before its map
+// insertion.
 VA(0x0043b0ff, 0x5c4)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
@@ -411,23 +415,20 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     }
 }
 
-// Every scalar goes through the editors' writeValue
-// (include/Editor/RawStreamWriteValue.h), as in _writeVictoryCondition, and
-// the two vector counts are held in size_type locals first (RawStream.h
-// writeContainer's form): retail computes each size() whole and stores it
-// once (0x43b8cb, 0x43b9fd). Each writeValue site is free to the root where
-// a vetoed operator<< charges 71, which leaves the budget that expands the
-// custom-hero map's begin() and end() (0x43ba49). Loki's RoE writer casts
-// straight into the stream (Loki GameMap.cpp 2373-2378): that form measures
-// 91.05%, and 90.71% with the advanced ends below.
-// The older editions' narrowing copies end at begin + n
-// (TConstBitsetIterator::operator+, include/Editor/BitsetIterator.h): retail
-// stores the copied iterator's position 0 to the frame beside a pointer word
-// it never writes (0x43b7c7, 0x43b9c9; frame 0x28). Ends constructed at
-// their position give 98.42% (frame 0x2c, no store); naming the first, last
-// or target iterator, capturing the copy's result, a position taken by
-// const reference and an operator+ that returns a constructed iterator all
-// stay at or below that; a named first with first + n gives 97.73%.
+// The header in the edition's format.
+//
+// Evidence: Every scalar goes through the editors' writeValue, as in
+// _writeVictoryCondition, and the two vector counts are held in size_type
+// locals first (RawStream.h writeContainer's form), so each size() is
+// computed whole and stored once (0x43b8cb, 0x43b9fd). Each writeValue site
+// is free to the root where a vetoed operator<< charges 71, which leaves
+// the budget that expands the custom-hero map's begin() and end()
+// (0x43ba49). Loki's RoE writer casts straight into the stream (Loki
+// GameMap.cpp 2373-2378), which gives 91.05%. The older editions'
+// narrowing copies end at begin + n (TConstBitsetIterator::operator+),
+// which stores the copied iterator's position 0 to the frame beside a
+// pointer word it never writes (0x43b7c7, 0x43b9c9; frame 0x28); ends
+// constructed at their position give 98.42%.
 VA(0x0043b6c8, 0x3ee)
 void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
 {

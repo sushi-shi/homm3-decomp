@@ -1,12 +1,14 @@
-// Array.h - a fixed-size array with an STL face (Loki h3maped).
-// The instantiations are linkonce bodies owned by the first object that
-// uses them (TArray<TCreatureStack, 7> in Army.cpp, TArray<int, 7> in
-// BlackBox.cpp, the TCell grids in GameMap.cpp). The
+// A fixed-size array with an STL face: begin, end, size, the subscript and
+// a comparison with an array of another element type.
+//
+// Evidence: Loki h3maped. The instantiations are linkonce bodies owned by
+// the first object that uses them (TArray<TCreatureStack, 7> in Army.cpp,
+// TArray<int, 7> in BlackBox.cpp, the TCell grids in GameMap.cpp). The
 // accessors carry empty exception specifications (`__check_eh_spec` in
 // every begin/end/operator[]/size). The comparison is a member template
 // over the other array's element type (`__eq__H1Zi_Ct6TArray2ZiUi7...`).
-// The header's file name and the element member's name are not proven:
-// no assert in the class survives.
+// The header's file name and the element member's name are not proven: no
+// assert in the class survives.
 #ifndef HOMM3_EDITOR_ARRAY_H
 #define HOMM3_EDITOR_ARRAY_H
 
@@ -25,25 +27,22 @@ public:
     typedef const T& const_reference;
     typedef unsigned int size_type;
 
-    // Windows' array is its first element, a member, followed by storage
-    // for the rest, which the class constructs and destroys itself.
-    // h3maped proves it in every constructor and destructor: the cell
-    // segment's default constructor (0x43900a) constructs element 0 and
-    // only then registers its unwind (~T on this), placement-news elements
-    // 1..N-1 in a null-checked loop (placement delete on unwind), and its
-    // destructor (0x439067) destroys N-1..1 in reverse before the member
-    // element 0; the fill (player bookkeeping 0x438696, the resource
-    // dialog 0x4b34a0) and the copy (TTimedEvent 0x417060) store element 0
-    // first, then loop; a POD array's destructor (0x438787) leaves the
-    // dead `end()` of its emptied loop. Loki's port assigns into a plain
-    // array.
-    // The constructors and the destructor are defined after the class.
-    // VC6 compiles such out-of-class template members in a later batch than
-    // the in-class ones, after basic_string::_Tidy: the quest messages'
-    // default constructor (0x49713e) then sees a nothrow element and drops
-    // its EH frame, as retail's does (GameMap's bitset<8>::_Xran likewise
-    // loses its frame). Defined in the class, they are compiled first and
-    // keep frames retail lacks.
+    // The array is its first element, a member, followed by raw storage for
+    // the rest, which the class constructs and destroys itself.
+    //
+    // Evidence: h3maped shows it in every constructor and destructor: the
+    // cell segment's default constructor (0x43900a) constructs element 0 and
+    // only then registers its unwind, placement-news elements 1..N-1 in a
+    // null-checked loop, and its destructor (0x439067) destroys N-1..1 in
+    // reverse before element 0; the fill (player bookkeeping 0x438696, the
+    // resource dialog 0x4b34a0) and the copy (TTimedEvent 0x417060) store
+    // element 0 first, then loop; a POD array's destructor (0x438787) leaves
+    // the dead end() of its emptied loop. Loki's port assigns into a plain
+    // array. The constructors and the destructor are defined after the class:
+    // VC6 compiles such template members in a later batch, after
+    // basic_string::_Tidy, where the quest messages' default constructor
+    // (0x49713e) sees a nothrow element and drops its EH frame. Defined in the
+    // class, they keep frames the editor lacks.
     TArray();
     explicit TArray(const T& value);
     TArray(const TArray& other);
@@ -99,14 +98,13 @@ TArray<T, N>::TArray(const TArray& other) : _m_first(other._m_first)
         new (p) T(*pSource++);
 }
 
-// The POD arrays' destructors run only from unwind funclets. The cursor is
-// declared ahead of its loop: a for-init declaration costs the inliner
-// five tuples more, and TGameMap::_TImpl::_readHeroSettings (h3maped
-// 0x426a65) keeps ~TArtifactContainer a call only with the cheaper body
-// (its nested ~TArray<TArtifact, 19> then expands and the /O1 veto reverts
-// the container's destructor; 89.64 -> 91.44). Every other function of
-// the 110 map editor and 19 campaign editor units that include this
-// header keeps its bytes with either form (2026-12-06).
+// Evidence: The POD arrays' destructors run only from unwind funclets. The
+// cursor is declared ahead of its loop: a for-init declaration costs the
+// inliner five tuples more, and TGameMap::_TImpl::_readHeroSettings
+// (h3maped 0x426a65) keeps ~TArtifactContainer a call only with the cheaper
+// body (89.64 -> 91.44%). Every other function of the 110 map editor and 19
+// campaign editor units that include this header keeps its bytes with
+// either form.
 template<class T, unsigned int N>
 // VA instance: TArray<int, 15>::~TArray
 VA(0x00406558, 0xa)

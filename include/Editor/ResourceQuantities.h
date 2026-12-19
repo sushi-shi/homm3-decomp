@@ -1,8 +1,10 @@
-// ResourceQuantities.h - an amount of each of the seven resources
-// (ResourceQuantities.cpp; Loki h3maped). A TArray<int, 7> filled with
-// zero (the resource dialog's constructor 0x4b34a0 inlines the fill),
-// copied and compared through TArray. set and get are out of line: the
-// resource dialog calls both. The member's name is not recorded.
+// An amount of each of the seven resources, zero by default, copied and
+// compared as a whole.
+//
+// Evidence: Loki h3maped. A TArray<int, 7> filled with zero (the resource
+// dialog's constructor 0x4b34a0 expands the fill), copied and compared
+// through TArray. set and get are out of line: the resource dialog calls
+// both. The member's name is not recorded.
 #ifndef HOMM3_EDITOR_RESOURCEQUANTITIES_H
 #define HOMM3_EDITOR_RESOURCEQUANTITIES_H
 

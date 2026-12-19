@@ -1,5 +1,6 @@
-// GameResource.h - the editor's resource types (GameResource.cpp; Loki
-// h3maped object 14).
+// The editor's resource types and their names.
+//
+// Evidence: Loki h3maped object 14.
 #ifndef HOMM3_EDITOR_GAMERESOURCE_H
 #define HOMM3_EDITOR_GAMERESOURCE_H
 
@@ -14,12 +15,16 @@ enum TGameResourceType {
     kNumGameResourceTypes = 7
 };
 
-// One row per resource type: its name (Loki's TGameResourceTypeTraits).
+// One row per resource type: its name.
+//
+// Evidence: Loki's TGameResourceTypeTraits.
 struct TGameResourceTypeTraits {
     const char* m_name;
 };
 
-// h3maped 0x584188: points at the rows (one per resource type).
+// The rows, one per resource type.
+//
+// Evidence: h3maped 0x584188.
 extern const TGameResourceTypeTraits* akGameResourceTypeTraits;
 
 void InitializeGameResourceTypeTraitsTable();
