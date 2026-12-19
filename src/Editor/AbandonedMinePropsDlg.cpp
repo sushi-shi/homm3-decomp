@@ -28,8 +28,7 @@ VA(0x004011b8, 0x5d)
 TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pMine)
     : CDialog(TAbandonedMinePropsDlg::IDD, pParent),
       _m_pMine(pMine),
-      _m_bModified(false),
-      _m_abPotentialResource(0)
+      _m_bModified(false)
 {
 }
 
