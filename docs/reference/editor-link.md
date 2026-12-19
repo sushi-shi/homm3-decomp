@@ -1282,3 +1282,94 @@ Two source differences only the link showed:
 
 The run keeps every Wine process of the step in UTC: a wineserver started
 in the host's zone stamps LINK's header an hour off.
+
+## The map editor's forced link (2026-12-19, lane MAPLINK)
+
+The campaign editor's kinds alone move the map editor's forced output
+very little (1,364,692 differing bytes stock, 1,296,756 forced): from
+0x40657e on every body is a byte or more away from retail, because LINK
+does not fold the same bodies retail folds. Which identical bodies fold
+is decided before survivors and order matter, by two things the order
+rows do not change:
+
+- **The COMDAT selection.** LINK folds an out-of-line definition
+  (selection 1) only with out-of-line ones and an inline one (selection 2)
+  only with inline ones. Retail's fold groups therefore say, body by body,
+  whether a definition was inline. The tree had 19 groups where retail
+  folds across the two, each now a source fix (below). `homm3 --image KEY
+  link --forced` lists any such group it meets.
+- **The checksum.** VC6 adds to a section's checksum the new names of what
+  it emits next ([emission order](../vc6/emission-order.md#a-following-symbol-can-keep-two-identical-bodies-apart-2026-12-12)),
+  so the checksums follow the compiler's emission order, which the `text`
+  rows impose on the layout but not on the checksums. The `checksum` kind
+  (homm3.build.forced_link.checksum_rows) gives every member of a fold
+  group that differs from retail's bodies one checksum per retail body; a
+  body a toolchain library member holds keeps that member's. 91 rows in
+  the map editor (vector insertions, stream operators, bitset helpers),
+  none in the campaign editor, whose forced link stays h3ccmped.exe byte
+  for byte with the kind on.
+
+With the groups retail's, their survivors are read from each round's own
+groups as well (`range_survivors`: the member whose object surrounds the
+retail body), since the stock link's survivor table names other groups.
+
+Source fixes, each with every function of both editors and the game
+unchanged in bytes:
+
+| Fix | Evidence |
+| --- | --- |
+| Every quest's `accept` defined in its class | folds with the conditions' and rewards' inline accepts (GameMap 0x42967b..0x429845; Quest 0x4950d8..0x4953bc, each behind its constructor like the inline `??_GTQuest` at 0x4950e7) |
+| Quest and reward pages: the defeat pages' `setQuest`, `isAvailable` and `OnOK`, the specific player page's `OnOK`, the empty pages' `create` and `OnOK` out of line | each folds onto an out-of-line survivor in definition order (0x410c43, 0x40edac, 0x40f41a, 0x40e6e5, the one-byte 0x40ed06 between the primary skill page's `OnInitDialog` and `_onLevelChange`) |
+| The event sheets' `onEnableOK`/`onDisableOK` out of line | fold with the town sheet's out-of-line pair (0x4c6bd7); Loki defines TEditTimedEventSheet's between `_deleteAllPages` and `DoModal` |
+| TLinkableObject's `getPContainedObject` pair out of line | its vtable slots reach LIBCMT's `___init_collate` (0x4f3345) |
+| ClassWizard `DoDataExchange` for the four prototype pages and the about box, TRandomHero's `setStoredHeroID`, the validator's three empty visits out of line | their slots reach the out-of-line `ret 4` at 0x45726f, between the secondary skills page's destructor and message map; Loki has the three visits |
+| `getListedSlots`, `getPatterns`, `getCategoryName` inline | their guards and statics are among the communal statics of inline functions (0x5aa6e0..0x5aa704) |
+| The main frame's registry buffers in `TAutoArrayPtr<BYTE>` | a 15-byte `TAutoArrayPtr<unsigned char>` destructor folds in its range (0x45b3bc); without it LINK took the Libraries' 16-byte /O2 copy |
+| `terrain.h` without `terrain_type.h` | its enumerations moved TTileVRuler's constructor out of retail's handle state |
+
+Comparing every retail vtable slot's target with the selections of the
+functions our vtables name in that slot found the last of these groups;
+all of them now agree.
+
+Bytes that differ from retail `h3maped.exe` (2,134,016 bytes), in the
+order the lane went (each forced line has every kind named before it):
+
+| link | file | headers | `.text` | `.rdata` | `.data` | `.rsrc` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| stock | 1,364,692 | 7 | 1,190,799 | 104,193 | 69,693 | 0 |
+| forced, the campaign editor's kinds | 1,296,756 | 17 | 1,137,427 | 97,188 | 61,698 | 426 |
+| + `checksum` | 1,334,482 | 18 | 1,171,101 | 100,510 | 62,427 | 426 |
+| + the selection fixes | 1,219,367 | 6 | 1,065,323 | 93,348 | 60,690 | 0 |
+| + each round's own survivors, the frame's array pointer | 1,136,886 | 6 | 984,876 | 91,718 | 60,286 | 0 |
+
+The partition is retail's in the last line (no body is folded on one side
+only), `.bss` is placed for all but 5 of 333 contributions, and the code
+is at retail's addresses up to 0x412cf0; every later difference is a
+shift behind a body of another size or place. The `checksum` line alone
+is worse because a group it joins across selections cannot fold, which
+the source fixes then resolve. `config/forced_link.h3maped.tsv` holds the
+result.
+
+What the map editor's forced link still differs in, by cause (round 3 of
+the last run):
+
+- **Duplicate definitions.** LINK keeps the first object's definition of
+  an inline function before it folds anything. Retail keeps
+  `TArray<int,7>`'s destructor from EditQuestDlg (0x412cf0), so no
+  earlier object of retail's defined it; the tree's BlackBox does (a call
+  VC6 did not expand). Likewise GameMap keeps `TArray<int,4>::operator==`,
+  which retail keeps in Quest (0x4959fb). Each is source shape in the
+  earlier object.
+- **Library load order.** LIBCMT's `throw` loads ahead of `ehvecdtr`,
+  `memcmp` and `strlen`, and `_ctype` behind `rand`: the first object
+  (AbandonedMinePropsDlg) lists `__CxxThrowException@8` ahead of
+  `??_M@YGXPAXIHP6EX0@Z@Z` and `_strlen`, and `_isspace` is first named by
+  GameMap. VC6 lists undefined externals in its allocation order, not in
+  the order of first reference (measured: neither direction reproduces
+  the objects' tables), so the order cannot be derived from the emitted
+  code; a forced permutation of those names, tried, moved other members of
+  both editors out of retail's order and is not part of the step.
+- **Data.** A 4-byte zero ahead of GUIGameObject's constant tables
+  (0x535814, unreferenced; `akSpriteNames` follows at 0x535818)
+  is missing, and the 8-aligned message map behind it moves 8 bytes.
+  Nothing names it; its object is not established.
