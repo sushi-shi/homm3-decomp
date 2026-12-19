@@ -3700,6 +3700,15 @@ int army::FrontX() const
         return gpCombatManager->cell[gridIndex].refX + offset;
 }
 
+// A double-wide stack's gridIndex is one hex. Its second hex is the
+// next column in the direction it faces, so Turn moves gridIndex to
+// the other hex. partOfDouble numbers the halves left to right.
+//
+//         facing right                facing left
+//   +-----------+--------+      +--------+-----------+
+//   | gridIndex |   +1   |      |   -1   | gridIndex |
+//   +-----------+--------+      +--------+-----------+
+//      part 0     part 1          part 0     part 1
 VA(0x004466a0, 0x1E)
 DC_ADDRESS(0x04b354, 0x44)
 MAC_ADDRESS(0x052874, 0x38)
