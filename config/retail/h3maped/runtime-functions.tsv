@@ -851,6 +851,7 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf307b	55	_fix_grouping	LIBCMT.LIB	initmon.obj	initmon.obj#6	_fix_grouping	exact
 0xf30b2	78	__free_lc_lconv	LIBCMT.LIB	initmon.obj	initmon.obj#8	__free_lc_lconv	exact
 0xf3100	581	___init_ctype	LIBCMT.LIB	initctyp.obj	initctyp.obj#2	___init_ctype	exact
+0xf3345	3		LIBCMT.LIB	initcoll.obj	initcoll.obj#1	___init_collate	exact
 0xf3348	381	___get_qualified_locale	LIBCMT.LIB	getqloc.obj	getqloc.obj#127	___get_qualified_locale	exact
 0xf34c5	88	_TranslateName	LIBCMT.LIB	getqloc.obj	getqloc.obj#129	_TranslateName	exact
 0xf351d	135	_GetLcidFromLangCountry	LIBCMT.LIB	getqloc.obj	getqloc.obj#130	_GetLcidFromLangCountry	exact
