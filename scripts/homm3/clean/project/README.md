@@ -70,14 +70,15 @@ from the original game.
        +--------+--------+
        |        |        |
        v        v        v
-      ERA*     HotA*    modern port* (Rust RMG)
+      ERA*     HotA*    port*
                          |
-                         v
-                       ERA + HotA*
+                     +---+---+
+                     |       |
+                     v       v
+                    ERA*    HotA*
 ```
 
-\* Planned directions. The [Rust map generator](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg)
-is available separately today.
+\* Planned directions.
 
 <details><summary>Other decompilations</summary>
 
