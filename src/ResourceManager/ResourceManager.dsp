@@ -202,6 +202,10 @@ SOURCE=..\..\include\ResourceManager\resourcemanager_sprite_headers.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\resourceptr.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\ResourceManager\resrce.h
 # End Source File
 # Begin Source File
