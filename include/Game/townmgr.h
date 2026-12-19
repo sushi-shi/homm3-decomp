@@ -26,44 +26,12 @@ class textWidget;
 class town;
 class TResourceDisplay;
 
-// Retail .bss 0x6aacb0 (defined in kb.cpp) is the game's 16-bit SYSTEM
-// PALETTE. CycleOutline walks the band data[128..134] out of it with an
-// induction variable,
-// and the offset VC6 strength-reduces that walk to - 0x11c stepping by
-// 2 to 0x12a, `mov cx,[eax+edx]` with the pointer RELOADED every
-// iteration - is exactly TPalette16's resource head (0x1c) plus 2*i,
-// which places that struct's backColors[31] at data[0..30]. (palette.h
-// declares it.)
-class TPalette16;
-
-// The "Town Outlines" preference cell (retail .bss 0x698784). misc.obj's
-// registry pair binds it to szPrefTownOutlines at 0x63ff9c - the reader
-// at 0x50b2b6 and the writer at 0x50b53c both name it, and two checkbox
-// bindings take its address - which is what fixes both the role and the
-// int width. townObject::Draw is the only consumer outside misc.obj, so
-// the declaration sits HERE rather than beside gbShowSubtitles (0x698780)
-// in prefs.h: townmgr.obj does not include that header, and pulling it in
-// for one dword would widen this compiland by the whole 29-member
-// preference block. Definition and DATA claim stay with misc.obj, whose
-// carved span does not reach 0x698784.
-
-// One drawable object of the town panorama - a building, its outline
-// and its hotspot - forty-four slots of them on the manager at +0x5c.
-// The Dreamcast fieldlist names the members and retail confirms every
-// offset in it, with NO shift (unlike townManager itself): Draw
-// 0x5c2ff0 reads currFrame@4, x@8, y@0xc, visible@0x18, objId@0x1c and
-// objIcon@0x20; CycleOutline 0x5d6910 reads objId and objOutline@0x24;
-// and UnloadTown unhooks objBorder@0x2c from the town window before
-// freeing the object. Forty-eight bytes, no vtable - the destructor the
-// manager runs is inlined, which is why no vptr store exists.
+// A building in the town panorama. Each has a sprite, an outline, a
+// hotspot and a border.
 class townObject {
 public:
-    // Draw's two hard-coded animation bands, both on the Dungeon's
-    // EXTRA_0 sprite: the mage-guild-5 variant cycles frames 10..19 and
-    // the plain one 0..9, so 10 is the lit band's first frame and 20 the
-    // index it wraps at. Retail spells all three as literals and no
-    // roster attests a name - these are role names for the two bounds
-    // that are not 0.
+    // The Mana Vortex uses frames 10..19 with a level 5 Mage Guild
+    // and 0..9 otherwise.
     enum EGuildFrameBand {
         GUILD_LIT_FIRST_FRAME = 10,
         GUILD_LIT_FRAME_END = 20
@@ -82,30 +50,14 @@ public:
     Bitmap816* objOutline;  // +0x24
     Bitmap816* objHotspot;  // +0x28
     border* objBorder;  // +0x2c
-    // The DC roster gives it its own row (dc 0x16a1a4, 128 SH4 bytes)
-    // and retail has NO out-of-line body for it: townmgr.obj's first
-    // carve row is the constructor at 0x5c2ea0 (the `%s.def` sprintf +
-    // GetSprite body), and the only expansion in the image is the one
-    // UnloadTown 0x5c70b0 carries. Declared here, DEFINED in townmgr.cpp
-    // - the four members it tears down need border.h, csprite.h and
-    // bitmap816.h complete, and none of them may enter this header.
     ~townObject();
     void Draw(int incFrame, bool drawHotspots);
-    // Retail 0x5c2ff0 (dc 0x16a2b0), reconstructed in townmgr.cpp.
-    // CycleOutline's two expansions of the town-redraw block are the
-    // arity evidence: thiscall plus two pushed 1s.
     void DrawOutline();
     void DrawHotspot();
 };
 SIZE(townObject, 0x30);
 
-// The command domain townManager::DoCommand 0x5d4c10 dispatches on, and
-// the one place in this compiland that needs names: retail's switch is a
-// DENSE ten-entry jump table at 0x5d5124 whose slot 6 points at the
-// default arm, so the value space is 0..9 with SIX unused. The Dreamcast
-// passes a bare int and declares no enum, so every NAME here is
-// provisional and describes what the arm does; the VALUES are the jump
-// table's own order.
+// DoCommand handles command IDs 0 through 9. Slot 6 is unused.
 enum ETownCommand {
     TOWN_COMMAND_SELECT_SLOT = 0,
     TOWN_COMMAND_VIEW_ARMY = 1,
@@ -118,60 +70,22 @@ enum ETownCommand {
     TOWN_COMMAND_SWAP_HEROES = 9
 };
 
-// The compiland's dialog family. Every one of these classes is fixed by
-// a vtable of its own, each the slot-0 owner of one 33-byte scalar
-// deleting destructor and each stored by the 107-byte destructor that
-// wrapper calls: 0x643764 TThievesGuildWindow, 0x6437a0 THallWindow,
-// 0x6437dc TMageGuildWindow, 0x643818 / 0x643854 / 0x643890 the three
-// garrison windows, 0x6438cc TBlacksmithWindow, 0x643908 TShipWindow,
-// 0x643944 TBuyBuildWindow, 0x643980 TTavernWindow, 0x6439bc
-// TCastleWindow - the order the Dreamcast roster declares them in, with
-// 0x643980 independently anchored by the Open/Close pair below.
-// Only the destructor is declared for each: no constructor is
-// reconstructed yet, so no member below CAdvPopup's 0x60 is attested
-// except where a destructor reads one, and no size is asserted.
-
-// The town screen's own window, and the one member of the family that is
-// NOT a CAdvPopup: its vtable 0x64372c is 9 slots, the plain heroWindow
-// width, and its destructor runs ~heroWindow rather than ~CAdvPopup.
+// The town screen itself derives from heroWindow. Its modal dialogs
+// derive from CAdvPopup.
 class TTownScreenWindow : public heroWindow {
 public:
-    // The exit button's id is DIALOG_RETURN_CLOSE (winmgr.h): townManager
-    // stores that value in dialogReturn to leave the screen and its
-    // handlers switch on it.
     enum {
-        // SetCommandAndText copies an empty rollover string for widget 50.
-        // TCommand.txt row 25 is empty in both US SoD 3.0 and Complete.
-        // No known constructor identifies the control. Dreamcast's
-        // EWidgetIDs start at 100.
+        // Widget 50 clears the rollover line. TCommand.txt row 25
+        // is empty in both US SoD 3.0 and Complete.
         TOWN_WIDGET_50_ID = 0x32,
-        // The failed hotspot remap's sentinel: SetCommandAndText's
-        // switch carries it as a real case (the -1-biased dispatch
-        // table proves it), sharing the default's empty line.
+        // A failed hotspot lookup also clears the rollover line.
         TOWN_HOTSPOT_NONE = -1,
-        // The build-cheat latch's domain (giDebugBuildingToBuild, drained by
-        // Main): 100 = build everything the town may ever build; 0x37
-        // is a value past MAX_BUILDING_TYPE that Main's eligibility
-        // test admits unconditionally - both compares are retail's,
-        // names INVENTED.
+        // Main accepts 100 to build everything and 0x37 even though
+        // it falls outside the normal range of building IDs.
         TOWN_CHEAT_BUILD_ALL = 100,
         TOWN_CHEAT_BUILD_EXTRA = 0x37
     };
-    // The guild-count ladder SetupThievesGuild maps onto category
-    // counts (2/4/6/8/9 rows for 1/2/3/4/5+ guilds), and the player
-    // column bound its skip-disabled scan runs to. Names INVENTED -
-    // the values are the retail compares.
-    enum EThievesGuildCounts {
-        GUILD_COUNT_2 = 2,
-        GUILD_COUNT_3 = 3,
-        GUILD_COUNT_4 = 4,
-        GUILD_COUNT_5 = 5,
-        GUILD_PLAYER_COLUMNS = 8
-    };
-    // The DC field list's nested enum (LF_ENUM 0x71A1, 85 enumerators),
-    // transcribed whole: every id townManager::SetCommandAndText
-    // dispatches on is named here, and the values are the widget ids
-    // the constructor builds (100 crest, 164+i / 172+i bonus row...).
+    // Dreamcast TTownScreenWindow::EWidgetIDs, CodeView 0x71a1.
     enum EWidgetIDs {
         CREST_ID = 100,
         TOWN_GARRISON_0_ID = 101,
@@ -259,36 +173,18 @@ public:
         GARRISON_ID = 183,
         NUM_TOWN_BUTTONS = 2
     };
-    // Dreamcast TTownScreenWindow::topTown at +0x44 shifts to PC
-    // +0x4c. Locator indexing and both scroll buttons corroborate the role.
     int topTown;  // +0x4c  town-list scroll offset (UpdateTownLocators)
-    // +0x50: the panorama's hotspot buffer, one word per pixel, freed
-    // with plain operator delete. DC name and type (zBuffer,
-    // T_32PUSHORT); SetCommandAndText reads the word under the mouse
-    // as the building hotspot id.
+    // One building hotspot ID per panorama pixel.
     unsigned short* zBuffer;
-    // +0x54 and +0x74: the growth-bonus row the constructor builds in one
-    // eight-iteration loop, each widget kept by the window as it is made.
-    // Names are the DC field list's (growth_bonus_icon / growth_bonus_text
-    // at DC offsets 76/108; the old resourceIcons/resourceTexts names were
-    // invented).
     iconWidget* growth_bonus_icon[8];
     textWidget* growth_bonus_text[8];
-    // +0x94: the creature shown in each bonus slot, seeded -1 and written
-    // by set_bonus_display (DC `bonus_creatures`, offset 140). BYTE-PROVEN
-    // by townManager::Open's `push 0xb4` operator-new size (the class ends
-    // at 0x94 without it) and by set_bonus_display's eight-dword -1 fill
-    // at +0x94. Preserve the native TCreatureType[8] declaration from the
-    // owning armygrp.h, with the same 32-byte extent.
+    // A vacant growth bonus slot holds -1.
     TCreatureType bonus_creatures[8];
     TTownScreenWindow();
     virtual ~TTownScreenWindow();
     void UpdateTownLocators();
     void DoTownKnob(bool up);
     void bonus_right_click(long id);
-    // Retail 0x5c5b40 (dc 0x16ad04). The faction-bonus panel of the
-    // page's bottom row. townManager::UpdateTownInfo 0x5c66d0 is its
-    // only caller in the image and hands it the town being shown.
     void set_bonus_display(town* currTown);
 
 private:
@@ -297,16 +193,8 @@ private:
 
 class TThievesGuildWindow : public CAdvPopup {
 public:
-    // The exit button's id is DIALOG_RETURN_CLOSE; the rest of this
-    // dialog's widgets sit in the 40/600/700/800/900 bands and stay
-    // literal.
-    // The best hero's primary-skill cells: SetupThievesGuild prints
-    // GetPrimarySkill(0..3) of each column's best hero in four rows, and
-    // the rollover and right-click arms show gStatNames[row] and
-    // gStatDesc[row]. Each row runs over the eight player columns (the
-    // attack row starts at 1, the others at row*10). All four rows belong
-    // to the same source switch; the compiler selects ranges and jump
-    // tables for its dispatch.
+    // The best hero's skill ratings occupy four rows of eight player
+    // columns. Attack starts at 1 and the other rows at multiples of 10.
     enum {
         BEST_HERO_ATTACK_P0 = 1, BEST_HERO_ATTACK_P1, BEST_HERO_ATTACK_P2, BEST_HERO_ATTACK_P3,
         BEST_HERO_ATTACK_P4, BEST_HERO_ATTACK_P5, BEST_HERO_ATTACK_P6, BEST_HERO_ATTACK_P7,
@@ -316,52 +204,38 @@ public:
         BEST_HERO_POWER_P4, BEST_HERO_POWER_P5, BEST_HERO_POWER_P6, BEST_HERO_POWER_P7,
         BEST_HERO_KNOWLEDGE_P0 = 30, BEST_HERO_KNOWLEDGE_P1, BEST_HERO_KNOWLEDGE_P2, BEST_HERO_KNOWLEDGE_P3,
         BEST_HERO_KNOWLEDGE_P4, BEST_HERO_KNOWLEDGE_P5, BEST_HERO_KNOWLEDGE_P6, BEST_HERO_KNOWLEDGE_P7,
-        // The two portrait rows the right-click opens into a detail view: one
-        // hero and one creature cell per player column.
+        ROLLOVER_BACK_ID = 40, ROLLOVER_TEXT_ID = 41,
         HERO_P0 = 0x2ee, HERO_P1, HERO_P2, HERO_P3,
         HERO_P4, HERO_P5, HERO_P6, HERO_P7,
         CREATURE_P0 = 0x352, CREATURE_P1, CREATURE_P2, CREATURE_P3,
         CREATURE_P4, CREATURE_P5, CREATURE_P6, CREATURE_P7
     };
-    // +0x60: one game-position per player column, filled by SetupThievesGuild.
-    // WindowHandler's right-click arms gate the hero/creature view on
-    // owners[player] == GetLocalPlayerGamePos(), so only the local player's own
-    // column opens the detail view.
-    int m_owners[8];
-    // +0x80: SetupThievesGuild's last act builds it -
-    // `new TResourceDisplay(this, 1)` stored here and Update(0,0)'d -
-    // and the destructor deletes it through slot 0 before the widget
-    // list.
-    // Role-derived name: SetupThievesGuild creates TResourceDisplay
-    // here, and the destructor deletes that same resource-strip object.
+    // Only the local player's column opens a hero or creature detail view.
+    int m_owners[kNumPlayers];
     TResourceDisplay* m_resourceDisplay;
     TThievesGuildWindow(int num_guilds);
     virtual ~TThievesGuildWindow();
 private:
-    // Retail 0x5dda10, the compiland's second largest body and the
-    // constructor's last statement.
+    // Each guild reveals another detail. The fifth adds daily income
+    // to the rankings.
+    enum {
+        GUILDS_FOR_BEST_HERO = 1,
+        GUILDS_FOR_HERO_SKILLS = 2,
+        GUILDS_FOR_PERSONALITY = 3,
+        GUILDS_FOR_BEST_CREATURE = 4,
+        GUILDS_FOR_INCOME = 5
+    };
     void SetupThievesGuild(int iThievesGuilds);
-    // Retail 0x5c9710 (dc 0x16e2f4). The page's rollover line.
     void SetRolloverText(int codeY);
 public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5c9930
 
 };
 
-// The town hall page: one background per town type over a grid of
-// building slots the constructor lays out from two tables it builds on
-// its own stack.
+// The town hall shows building choices in a grid.
 class THallWindow : public CAdvPopup {
 public:
-    // ONE DWORD PAST CAdvPopup, and the allocation size is the whole
-    // proof: townManager::DoHall (0x5d27b0) pushes 0x64 to operator new
-    // for this class where CAdvPopup alone is 0x60. Neither the
-    // constructor (0x5c9be0) nor the destructor (0x5cc910) reads or
-    // writes it - the constructor's only `this`-relative stores stop at
-    // CAdvPopup's own members and the destructor walks the widget list
-    // and chains. The reconstructed castle.obj SetupCastle also supplies
-    // no access to +0x60. An external consumer is not established.
-    // Allocation extent alone does not identify the slot's type or role.
+    // DoHall allocates 0x64 bytes. The last four bytes have no known use.
     int m_field60;  // +0x60
 
     THallWindow(int which);
@@ -369,9 +243,7 @@ public:
     virtual int WindowHandler(message& msg) OVERRIDE;
 };
 
-// The mage guild, one full-screen page of five spell rows: twenty frame
-// icons over twenty scroll icons, both runs numbered by row. Its
-// constructor writes nothing past CAdvPopup's 0x60.
+// The Mage Guild shows twenty scrolls in five rows.
 class TMageGuildWindow : public CAdvPopup {
 public:
     TMageGuildWindow();
@@ -387,52 +259,24 @@ public:
     enum {
         BACKGROUND_ID = 148,
         DIVIDE_BUTTON_ID = 154,
-        // The two seven-slot troop runs and the bottom strip's owner cell
-        // - with the dialog's close id (DIALOG_RETURN_CLOSE) the four
-        // families the page's own SetCommandAndText 0x5d05f0 and
-        // WindowHandler 0x5d0910 dispatch on. Both runs are consecutive
-        // because both bodies index them with `codeY - <base>`, and both
-        // bases are the strip `firstId` townManager::NewStrips 0x5c6e10
-        // hands the two strips (0x64 and 0x7c) plus the strip's own
-        // selector offset. NAMES provisional, VALUES retail's own
-        // jump-table bounds. The accept button is DIALOG_RETURN_OK.
+        // Seven troop slots per strip, plus the lower strip's owner.
         TOP_SLOT_FIRST_ID = 0x73,
         BOTTOM_OWNER_ID = 0x7c,
         BOTTOM_SLOT_FIRST_ID = 0x8c
     };
-    // Dreamcast CodeView's type_garrison_base_window::EWidgetIDs: the
-    // status bar's TStatBar.pcx backing and its text, which ShowText
-    // rewrites and redraws as a pair.
+    // ShowText redraws the status bar's background and text together.
     enum EWidgetIDs {
         ROLLOVER_BACK_ID = 200,
         ROLLOVER_TEXT_ID = 201,
         ICON_ID = 202,
         TITLE_ID = 203
     };
-    // Sixteen bytes of its own past CAdvPopup's 0x60, and nothing in a
-    // reconstructed body reads them. The extent is proven by the three
-    // modal entry points that build a DERIVED window on the stack: each
-    // reserves 0x70 of frame for it (object at [ebp-0x7c] under a
-    // 12-byte EH record), and Widgets lands at the object's +0x34 in
-    // every one, which fixes the base rather than the leaves.
-    // +0x60: the constructor's first parameter, stored straight after
-    // the vptr and read by no reconstructed body.
-    // Dreamcast names thisHero at +0x58; retail constructor 0x5ce830
-    // stores its inHero parameter at the corresponding PC +0x60.
     hero* thisHero;
-    // +0x64 / +0x68, named by the page's own handler 0x5d0910: the hover pair
-    // the whole compiland's dialog family
-    // carries, tested together and refreshed together before the status
-    // line is rewritten - the same shape TTavernWindow's pair has. The
-    // handler reaches them through msg->window, not through `this`.
+    // WindowHandler checks both values before updating the status line.
     int lastHover;  // +0x64
     int lastQualifier;  // +0x68
-    // +0x6c: a byte the base constructor clears and
-    // type_monster_join_window's sets to 1; SetCommandAndText 0x5d05f0
-    // rides it through both troop runs as select_army's third argument
-    // and SetArmyCommand's second.
+    // The join dialog passes this flag to select_army and SetArmyCommand.
     bool is_join_dialog;
-    // Dreamcast is_join_dialog is a byte at +0x64; retail places it at +0x6c.
     type_garrison_base_window(hero* inHero, int garrison_owner,
                               armyGroup& garrison_army);
     virtual ~type_garrison_base_window();
@@ -441,26 +285,14 @@ public:
 
 protected:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d0910
-    // Retail 0x5d05f0 (dc 0x172af0). The dialog's status line, and the
-    // town page's pending command with it.
     void SetCommandAndText(message& msg);
     void ShowText();
 };
 
-// The two derived garrison windows have EMPTY destructors: retail inlines
-// the base body into each and then drops the derived vptr store the
-// inlined base immediately overwrites, which is why both bodies store
-// 0x643818 even though 0x643854 and 0x643890 exist and hold their ??_G.
 class type_monster_join_window : public type_garrison_base_window {
 public:
-    // +0x70..0x7b unattested; the constructor sets the byte at +0x6c,
-    // which is inside the base's own sixteen-byte tail, so it is
-    // declared there rather than here.
 
-    // Three parameters, not the Dreamcast's two: Complete adds the
-    // mine-guard mode. DoEventMine passes 1 when the owner visits his own
-    // mine (the title becomes GENERAL_TEXT_LEAVE_GUARDS); the creature
-    // joins pass 0.
+    // Mine visits use the same dialog with the Leave Guards title.
     type_monster_join_window(hero* inHero, armyGroup& monsters,
                              bool leaveGuards);
 
@@ -476,17 +308,10 @@ public:
     // Implicit destructor; CodeView dc 0x181684 compgenx.
 };
 
-// The blacksmith, which sells one war machine per town type. Its
-// constructor 0x5d1360 writes all three members past CAdvPopup's 0x60.
+// Each town type sells one war machine.
 class TBlacksmithWindow : public CAdvPopup {
 public:
-    // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK:
-    // townManager reads the purchase from dialogReturn.
-    // +0x60, the widget the cursor was last over. Read and written by
-    // WindowHandler 0x5d1c60 and by NOTHING else - the constructor never
-    // initialises it, which is retail's own behaviour and not an
-    // omission here: the first hover simply compares against whatever
-    // the allocation left behind.
+    // Retail bug: the first mouseover reads this before initialization.
     int m_lastHover;  // +0x60
     int m_townType;  // +0x64  selects the machine and its artifact
     int m_field68;  // +0x68  cleared by the constructor
@@ -501,16 +326,9 @@ public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d1c60
 };
 
-// The shipyard dialog. Constructor 0x5d1ef0 writes both members past
-// CAdvPopup's 0x60: +0x60 is the boat animation frame, and +0x64 keeps
-// the boat picture the dialog shows.
 class TShipWindow : public CAdvPopup {
 public:
-    // The two buttons are DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK.
-    // +0x60, the boat animation's current frame. The constructor clears
-    // it and WindowHandler 0x5d25a0 is the only other body that touches
-    // it: it steps the frame when the adventure animation timer has
-    // elapsed and wraps at the boat sequence's own length.
+    // The adventure animation timer advances the boat frame.
     int m_boatFrame;  // +0x60
     iconWidget* m_boatIcon;  // +0x64
 
@@ -523,19 +341,10 @@ public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d25a0
 };
 
-// The "build this?" confirmation popup. Both members past CAdvPopup's
-// 0x60 are written by the constructor 0x5d55c0: the prerequisite text
-// widget (id 5; set_prerequisite_text writes the REQUIRES list or the
-// refusal into it, while the rollover line is StatBar's widget 7) at
-// +0x60, and the building id it is asking about
-// at +0x64 - the latter stored immediately after the vptr, which is the
-// member-initializer-list slot.
+// Building purchase confirmation. Widget 5 lists prerequisites or
+// explains the refusal. Widget 7 shows rollover text.
 class TBuyBuildWindow : public CAdvPopup {
 public:
-    // The two buttons the constructor and the handler share are
-    // DIALOG_RETURN_CANCEL and DIALOG_RETURN_OK (BuyBuild returns
-    // `dialogReturn == DIALOG_RETURN_OK`); the rest of this dialog's
-    // widgets are numbered 1..9 and stay literal.
     textWidget* m_prerequisiteText;  // +0x60
     int m_buildingId;  // +0x64
 
@@ -549,19 +358,11 @@ public:
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d6810
 };
 
-// The tavern chooser. Its vtable 0x643980 is 15 slots wide - the CAdvPopup
-// width - and the two slots reconstructed are the ones retail overrides to
-// bracket the dialog with the tavern's background video.
+// Open and Close start and stop the tavern's background video.
 class TTavernWindow : public CAdvPopup {
 public:
-    // The page's widget ids, all of them proven by the two bodies below:
-    // SetRolloverText 0x5d7920 dispatches on exactly this set and
-    // WindowHandler 0x5d7b30 acts on three of them. The two portraits are
-    // consecutive because both bodies index playerData::recruits with
-    // `id - RECRUIT_0_ID`, and the lit/dim pair the handler broadcasts
-    // (`slot + 8` and `9 - slot`) is the same two-wide family one band up.
-    // NAMES provisional - no roster covers this dialog's ids - VALUES
-    // retail's own. The cancel button is DIALOG_RETURN_CLOSE.
+    // The two portraits index playerData::recruits. Their selection
+    // frames use the next pair of IDs.
     enum {
         RECRUIT_0_ID = 5,
         RECRUIT_1_ID = 6,
@@ -569,18 +370,8 @@ public:
         HIRE_BUTTON_ID = 12,
         RUMOR_PANEL_ID = 15
     };
-    // +0x60, the recruit slot the page has selected - 0 or 1, the index
-    // of the portrait that was clicked. The constructor clears it and
-    // both bodies below read it as the index into playerData::recruits.
-    // Role-derived name: the portrait click stores slot 0 or 1, and
-    // the hire/detail paths index the local player's recruits with this value.
+    // Index into playerData::recruits.
     int m_selectedRecruit;  // +0x60  cleared by the constructor
-    // +0x64 / +0x68, named by WindowHandler 0x5d7b30: the
-    // hover pair the whole compiland's dialog family carries, tested
-    // together and refreshed together before the rollover line is
-    // rewritten. Same shape as TBlacksmithWindow's lastHover, with the
-    // qualifier alongside it because this page's rollover changes on a
-    // right-click as well as on a move.
     int m_lastHover;  // +0x64
     int m_lastQualifier;  // +0x68
     textWidget* m_rolloverText;  // +0x6c
@@ -593,93 +384,42 @@ public:
     virtual int WindowHandler(message& msg) OVERRIDE;    // slot 9, 0x5d7b30
 };
 
-// The fort page: one row per creature dwelling - a separator strip, a
-// faction background, the building picture out of the town's own hall
-// .def, the creature's animation, a name, a growth count and six cost
-// columns - laid out two rows across and four rows down. The fourth
-// row carries two dwellings only when Dungeon's Portal of Summoning
-// has an external dwelling to show, and one centred dwelling
-// otherwise; `use8` is that switch, re-read before every row that has
-// a bottom slot.
+// The fort shows two dwellings per row, each with a portrait, a growth
+// count and six statistics. The last row centers the seventh dwelling
+// unless the Dungeon's Portal of Summoning supplies an eighth.
 class TCastleWindow : public CAdvPopup {
 public:
-    // The page's widget-id families. Every family is EIGHT wide - one id
-    // per dwelling row, the eighth being the summoning portal's - and the
-    // constructor below builds each of them in a run at a fixed y. The
-    // handler dispatches the two CLICKABLE families: the row frame and
-    // the six stat labels. The stat VALUE families (0x29, 0x31, 0x69,
-    // 0x71, 0x79, 0x81) and the name/growth lines (0x19, 0x21) carry no
-    // case of their own.
+    // Every group reserves eight IDs, one per dwelling.
     enum {
-        // `border(x, y, 386, 126, id, 1)` - the whole row's hit box.
         ROW_FRAME_ID = 0x11,
-        // The six stat-column captions, top to bottom (gpGeneralText
-        // 191 / 192 / 200 / ... at x = 300 and 694).
         ROW_ATTACK_LABEL_ID = 0x39,
         ROW_DEFENSE_LABEL_ID = 0x41,
         ROW_DAMAGE_LABEL_ID = 0x49,
         ROW_HEALTH_LABEL_ID = 0x51,
         ROW_SPEED_LABEL_ID = 0x59,
         ROW_GROWTH_LABEL_ID = 0x61,
-        // The eighth member of every family - the summoning portal row,
-        // which recruits through the generic dialog instead of ::Recruit.
+        // The Portal of Summoning opens a separate recruitment dialog.
         ROW_SUMMONING_OFFSET = 7
     };
-    // +0x60. The Dreamcast fieldlist names it `use8` at its own 92,
-    // four bytes below SpriteWidget's 100 and forty-four below
-    // castleType's 132 - exactly this row's 0x60/0x68/0x88.
     bool use8;
-    // +0x64, DC `CastleBank` (its own 96, the same uniform four below
-    // ours). TYPED by ::Recruit, which calls
-    // ?Update@TResourceDisplay@@QAEXEE@Z through it to refresh the fort
-    // page's resource bar after a purchase; the constructor does not
-    // write it, so the window is handed the bar from outside.
+    // Recruit updates the resource bar after a purchase.
     TResourceDisplay* CastleBank;
     TCastleWindow();
     virtual ~TCastleWindow();
     virtual int WindowHandler(message& msg) OVERRIDE;   // slot 9, 0x5dcf80
 
 private:
-    // +0x68..+0x87, DC `SpriteWidget`: the eight dwelling animations.
-    // The constructor fills all eight BEFORE pushing any of them - the
-    // eighth goes into the widget list on its own and a seven-trip
-    // loop pushes the rest.
+    // One animation per dwelling.
     iconWidget* SpriteWidget[8];
-    // +0x88, DC `castleType` - the fort tier whose name the page
-    // header prints.
     type_building_id castleType;
     void SetRolloverText(message& msg);
-    // Retail 0x5dcbf0. NOT virtual: 0x5dcbf0 appears in no vtable and in
-    // no .rdata cell image-wide, and its one caller (the page's own
-    // WindowHandler at 0x5dd2f9) reaches it with a direct call.
     void ShowText();
-    // Retail 0x5dce50, the fort page's buy button for row `i`.
     void Recruit(int i);
 };
 
-class town;
 class strip;
-class townObject;
-class heroWindow;
-class widget;
 class bitmapBorder16;
-class CSprite;
-class TResourceDisplay;
-// SetupWell's argument. Defined above under the window gate; consumers
-// that take the manager alone (recruit.obj, town.obj) only need the name.
-class TCastleWindow;
-// DoHall's net-handler hand-over target. Defined above under the window
-// gate; the manager only ever holds a pointer to it.
 class CTownNetMsgHandler;
-
-// Layout proven store-for-store by townManager::townManager 0x5c3310,
-// which writes every member below, and corroborated by ::UnloadTown
-// 0x5c70b0 (the two arrays and their counts), ::Close 0x5c71b0 (the two
-// owned windows) and ::ResetStrips 0x5d5530 (the two hovered strips -
-// it stores -2 into strip::current at +0x2c through both). The tail is
-// modelled only as far as retail proves it, so no size is asserted; the
-// unattested run at +0x144 stays an opaque pad. The three virtuals are
-// the three slots of vtable 0x643720.
 
 class townManager : public baseManager {
 public:
@@ -688,113 +428,43 @@ public:
     void GetLHWidget(int);
 
     town* currTown;  // +0x38
-    // +0x3c: the panorama background, a bitmapBorder16 -
-    // UpdateTownInfo builds it with `new bitmapBorder16(0, 0, 800,
-    // 374, 147, gText, 0x800)` and Main paces its animation with the
-    // non-virtual Draw2.
-    // Dreamcast panorama at +0x44; retail background construction and
-    // animation corroborate the corresponding PC pointer at +0x3c.
     bitmapBorder16* panorama;  // +0x3c
-    // +0x40. The Dreamcast fieldlist's `MonPix` is an LF_ARRAY of seven
-    // CSprite* at its own 72, which is this offset under the same -8
-    // shift that puts currTown/panorama/objects/numObjects at
-    // +0x38/+0x3c/+0x5c/+0x10c. Retail agrees at
-    // both ends: SetupTown 0x5c6870 fills the seven slots from
-    // GetSprite 0x55c7b0 (one per dwelling row, indexed through
-    // currentDwellingIDOff), and UnloadTown 0x5c70b0 drives each
-    // non-null one through vtable slot 1 - CSprite::Dispose - without
-    // freeing it, which is exactly how a shared resource is released.
+    // SetupTown loads one shared creature sprite per dwelling.
     CSprite* MonPix[7];
-    // +0x5c: the town's building objects, count at +0x10c. UnloadTown
-    // walks exactly this many, unhooks each one's widget at +0x2c from
-    // the town window and frees the object - which is ~townObject
-    // inlined, so the array is townObject* and the count is its own.
     townObject* objects[44];
     int numObjects;  // +0x10c
     int loadedTownType;  // +0x110  ctor -1
 
-    // Ten entries including
-    // the neutral town type -1. Complete retains the table at 0x643694.
+    // Index 0 is the neutral town type (-1).
     static const TTerrainType TownNativeTerrains[];
-    // Dreamcast saveWin/townWindow: heroWindow* and TTownScreenWindow*.
     heroWindow* saveWin;  // +0x114
     TTownScreenWindow* townWindow;  // +0x118
-    // Dreamcast garrisonStrip/heroStrip/currStrip/currIndex/srcStrip/
-    // srcIndex/destStrip/destIndex are the consecutive +0x128..+0x144
-    // slots; retail retains this sequence at +0x11c..+0x138. NewStrips
-    // (0x5c6e10) binds garrison and visiting armies. select_army (0x5c8080)
-    // records the current pair; DoCommand (0x5d4c10) latches the source
-    // and merges/splits/swaps it into the destination pair.
+    // select_army records the clicked stack. DoCommand saves the source
+    // and destination for merges, splits and swaps.
     strip* garrisonStrip;  // +0x11c
     strip* heroStrip;  // +0x120
-    // +0x124 / +0x128, named and typed by select_army
-    // 0x5c8080: it stores the strip that was clicked and the slot
-    // inside it, in that order, before anything else it does.
     strip* currStrip;  // +0x124
     int currIndex;  // +0x128  ctor -1
     strip* srcStrip;  // +0x12c
     int srcIndex;  // +0x130  ctor -1
     strip* destStrip;  // +0x134
     int destIndex;  // +0x138  ctor -1
-    // +0x13c: the town page's resource bar. Typed by recruitUnit::Close
-    // (0x550344), which calls ?Update@TResourceDisplay@@QAEXEE@Z through
-    // it; the manager constructs it, owns it and deletes it in ::Close.
     TResourceDisplay* townBank;  // +0x13c
-    // +0x140, typed by DoHall 0x5d27b0: it deletes whatever
-    // is here through vtable slot 0, puts a fresh
-    // `TResourceDisplay(dialogWindow, 1)` in its place, calls Update on
-    // it and hands it to the net handler - the same bar as +0x13c, but
-    // the one a modal page owns for as long as it is up.
+    // The modal page has its own resource bar.
     TResourceDisplay* townPopupBank;  // +0x140
-    // +0x144: RedrawTownScreen 0x5d5410 hands its
-    // ADDRESS to the page's status widget as a message's extraText, so
-    // the run is a buffer this object owns, not padding. The extent is
-    // still only bounded by the next proven member at +0x194.
+    // RedrawTownScreen sends this buffer to the status widget.
     char townText[0x50];  // +0x144
-    // +0x194 / +0x198, named from the Dreamcast fieldlist
-    // (lastHover@416, lastQualifier@420 - this pair under the same -8
-    // shift, less the four bytes retail dropped with townMenu). The
-    // fort page's WindowHandler 0x5dcf80 is the reader: it refreshes
-    // the rollover line only when the pair actually changes.
-    // Native field list 0x719f proves both cache fields public.
+    // Update the rollover line when either value changes.
     int lastHover;  // +0x194  ctor -1
     int lastQualifier;  // +0x198  ctor -1
-    // Dreamcast command at +0x1a8 maps to PC +0x19c; Main and the
-    // garrison handler pass this action code directly to DoCommand.
     int command;  // +0x19c  ctor -1
-    // +0x1a0/+0x1a8: Dreamcast townManager fields `canBuyMask` and
-    // `canBuildMask`, both T_QUAD. SetupCastle independently proves the
-    // Complete layout: it clears each pair of dwords, ORs affordable
-    // buildings into the first, and stores town::get_buildable_mask in the
-    // second. The -0x10 retail shift is the same one already established by
-    // lastHover/lastQualifier and currentDwellingIDOff.
+    // Affordability and building prerequisites are checked separately.
     __int64 canBuyMask;  // +0x1a0
     __int64 canBuildMask;  // +0x1a8
-    // +0x1b0, named and typed by DoHall 0x5d27b0, which
-    // writes the page's resource bar into +0xc of this object twice -
-    // once on the way in and once on the way out. That is
-    // CTownNetMsgHandler::SetResourceDisplay against the +0xc this
-    // header already proves is that class's bar, so the object is the
-    // town's net handler and Close's delete goes through its slot 0.
-
-    // Naming the type here needs the forward declaration above, and
-    // that is NOT free: ANY forward declaration added to recruit.cpp's
-    // view of this header costs recruitUnit::Update 90.84 -> 88.24 -
-    // measured, and name-independent (a dummy `class HOMM3_PROBE_ZZ;`
-    // moves it by exactly the same amount), which sharpens the standing
-    // note that bare forward declarations are inert for the include-set
-    // wall. They are not, for this canary. The room was bought in
-    // recruit.cpp: button.h and border.h are two type definitions that
-    // TU's own dialog constructor proves it needs, and with them the
-    // handle stream absorbs one declaration here. +0x1bc keeps the base
-    // pointer for the same budget reason - a second declaration would
-    // spend room that buys no bytes, DoHall being byte-exact without it.
     CTownNetMsgHandler* pNetMsgHandler;  // +0x1b0
-    // +0x1b4: the previous CDPlayHeroes message handler, saved by Open
-    // through GetNetMsgHandler (0x5537a0) and restored by Close through
-    // SetNetMsgHandler (0x553770).
+    // Open saves the previous network handler and Close restores it.
     CNetMsgHandler* pNetMsgHandlerSave;
-    // Retail 0x5d8480 (dc 0x17b318). Inferno's Castle Gate.
+    // Inferno's Castle Gate.
     void DoTownGate();
     void UpdateTownInfo();
     void MoveHeroToGarrison();
@@ -803,36 +473,22 @@ public:
     void ArmyCommand(strip* whichStrip, int i, int shift, bool join_dialog);
     void SwapHeroes();
     void create_popup_bank(heroWindow* parent);
+    void handle_mage_guild_click();
     int objToBuild;  // +0x1b8  ctor -1
-    // +0x1bc: the town's current modal page. DoHall 0x5d27b0 stores its
-    // `new THallWindow(townToView->type)` here and handle_mage_guild_click
-    // its TMageGuildWindow, each driving the whole modal run - DrawWindow,
-    // DoModal, delete - through it; THallWindow's handler broadcasts to it.
-    // Original Dreamcast dialogWindow, typed CAdvPopup* there; both pages
-    // derive from CAdvPopup, whose definition this header already includes.
+    // The current modal town page.
     CAdvPopup* dialogWindow;  // +0x1bc
-    // Dreamcast multiWin: heroWindow*.
     heroWindow* multiWin;  // +0x1c0
     int divideStatus;  // +0x1c4  ResetStrips
     int recruitSelected;  // +0x1c8  untouched by the retail bodies
-    // +0x1cc, seven bytes - the dwelling slot each of the fort page's
-    // seven base rows is currently showing. TCastleWindow's
-    // constructor uses each byte as the column of this town's 14-wide
-    // gTownDwellingCreatures row. The DC fieldlist's last member is
-    // `currentDwellingIDOff` at its own 476, which is this offset
-    // under the same 0x10 shift that puts divideStatus/recruitSelected
-    // at +0x1c4/+0x1c8.
+    // Each dwelling selects its base or upgraded creature in the town's
+    // fourteen-entry roster.
     unsigned char currentDwellingIDOff[7];
     void ResetStrips();
     void SetCommandAndText(message& msg);
     void SetArmyCommand(int splitEnabled, bool join_dialog);
-    // Dreamcast's townManager declares DoCommand(int, unsigned char) beside
-    // the three-parameter function (dc 0x176634) and emits no body for it.
-    // Both records read the flag as unsigned char, CodeView's 0x20 for a
-    // lowered bool: the three-parameter decorated name spells it _N.
-    // The DC declaration survives, but no body source location does: the
-    // /Od build's Main passes its two keyboard commands to the
-    // three-parameter function with no garrison window.
+    void SetHeroCommand();
+    // Dreamcast also declares a two-argument overload. Main calls the
+    // three-argument function with a null garrison window for shortcuts.
     // @dc-declaration-only: 0x1baf
     void DoCommand(int inCommand, bool isGarrison);
     void DoCommand(int inCommand, bool isGarrison,
@@ -845,14 +501,9 @@ public:
     void DrawTown(int update, int incFrame, bool drawHotspots);
     void CycleOutline(const int objectIndex, const int x, const int y,
                       const int w, const int h);
-    // Retail 0x5d5f30. Prices `buildingId`, puts up TBuyBuildWindow over
-    // the town page and, if the player confirms, debits the cost.
-    // `bQuickView` shows the panel read-only through DoQuickView instead
-    // of running the dialog, and makes the result unconditionally 0.
+    // Quick view only shows the panel and always returns 0.
     int BuyBuild(int buildingId, int infoOnly, int bQuickView);
-    // Retail 0x5d6a80. Commits a purchase to the town: builds it,
-    // re-syncs every panorama object's visibility, fizzles the new
-    // building in over the saved rectangle and cycles its outline.
+    // Build the object and animate its appearance in the panorama.
     void BuildObj(int buildingId);
     // Dreamcast declares RecruitHero here and never calls it; no native image has
     // a body.
@@ -861,25 +512,21 @@ public:
     // Dreamcast declares Toggle here and never calls it; no native image has
     // a body.
     void Toggle(int);
-    // castle.obj's, retail 0x461190 (dc 0x5c278) - the carve row
-    // directly after castle.cpp's two claimed ones, and DoHall is its
-    // only caller in the image. Declared here, defined over there.
     void SetupCastle(heroWindow* inCasWin, int bIsReset);
-    // Retail 0x5dd390. Fills the fort page: eight dwelling frames, their
-    // names, populations and creature names, and the six creature-stat
-    // columns. Takes the page it is filling, because it broadcasts every
-    // one of those through the window rather than through the manager.
     void SetupWell(TCastleWindow* wellWin);
     void SetupMage(heroWindow* mageWin);
 
     townManager();
+    virtual int Main(message& msg) OVERRIDE;
+    virtual int Open(int newPriority) OVERRIDE;  // slot 0, 0x5c63c0
+    virtual void Close() OVERRIDE;  // slot 1, 0x5c71b0
     void ShowText();
     void ChangeTown(bool fade);
     void UnloadTown();
-    // SetupTown owns the full retail 0x5c6870 body.
     void SetupTown(bool fade);
     void SetupExtraStuff();
     void MoveHero(town* fromTown, town* toTown);
+    void DoTownTavern();
     void DoPortalOfSummoning();
 
     DC_ADDRESS(0x020280, 0x18)
@@ -899,35 +546,17 @@ public:
 private:
     void DoSkeletonTransformer();
     void DoHall();
+    void handle_hall_click();
     void select_army(strip* whichStrip, long i, bool join_dialog);
     void showBuildingInfo(int buildingId, bool rightClick);
 
 public:
-    // Retail 0x5d2da0, retail-only - the Dreamcast townmgr roster runs
-    // straight from GetBuildingInfo to Main with nothing between them.
-    // Conflux's Magic University: the page's hero, then either the
-    // university window over the four elemental schools or the
-    // building's own description when there is no hero to teach.
+    // Conflux's Magic University shows its description if no hero can visit.
     void doUniversity();
-    void handle_mage_guild_click();
-    void SetHeroCommand();
-    virtual int Open(int newPriority) OVERRIDE;  // slot 0, 0x5c63c0
-    virtual void Close() OVERRIDE;  // slot 1, 0x5c71b0
-    virtual int Main(message& msg) OVERRIDE;
-    void DoTownTavern();
-
-private:
-    void handle_hall_click();
 };
 
 extern townManager* gpTownManager;
 
 void DoShipyard(int type);
-
-// --- type_monster_join_window ---
-
-// The shared frame-pacing stamp at .bss 0x698998. cmbtmgr.h owns the
-// DATA claim (advmgr's Open/Main and drawing.cpp share the cell);
-// townManager::Main paces the panorama animation with it.
 
 #endif  /* HOMM3_TOWNMGR_H */

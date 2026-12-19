@@ -52,15 +52,13 @@
 // townManager::Main maps each resource widget to its help-text index.
 // The hall window has a separate copy of the same eight indices.
 DATA(0x00642e70) const int g_resourceHelpIndices[8] = { 19, 20, 21, 22, 23, 24, 18, 25 };
-// The war machine each town's blacksmith sells, as a creature type
-// (146 Ballista, 147 First Aid Tent, 148 Ammo Cart). All seven references
-// to the table land inside townmgr's bracket, so this compiland owns it.
+// The blacksmith in each town sells one type of war machine.
 DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
     eCreatureBallista, eCreatureFirstAidTent, eCreatureAmmoCart,
     eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista,
     eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
 };
-// Retail initial data; dimensions follow the typed table consumers.
+// Buildings are drawn from back to front. Unused slots contain -1.
 DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     26, 23, 7, 8, 9, 0, 1, 2,
@@ -135,54 +133,37 @@ DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BU
     18, 19, -1, -1
 }
 };
-// townmgr's initialized .data tables stood ahead of its .rdata name tables:
-// VC6 emits a unit's data from its last definition backwards, each table's
-// literals as it reaches it, and retail's townmgr .data opens with the
-// .rdata tables' names (StrongHold, necroTown, the TbEl* sprites .. TBCs,
-// 0x688ffc..0x68a2d3) ahead of its own .data (g_playerCrestNames
-// 0x68a2d4), whose names close the object (.. PRRed.pcx, 0x68c1b0).
-// SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
-// PRRose.pcx, read from the image); its other name table, the personality
-// display names playerData::personality indexes, is text.cpp's 0x6a7794.
+// The thieves' guild displays one crest per player color.
+//
+// VC6 emits initialized tables in reverse declaration order. The town
+// sprite names at 0x688ffc..0x68a2d3 precede the crest table, and the
+// last crest filename ends the string pool at 0x68c1b0.
 DATA(0x0068a2d4) const char* g_playerCrestNames[kNumPlayers] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
-// The fort page's creature-slot background per town type, with a
-// NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
-// both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),
-// which is what proves the extra leading element rather than a
-// nine-long table read one short. Ten pointers close exactly on
-// the mage guild backgrounds below. Both references are this compiland's.
+// The fort window uses row zero for neutral creatures. Its two town
+// lookups use type + 1, with the first town background at 0x68a2f8.
 DATA(0x0068a2f4) static const char* g_fortCreatureBackgroundNames[10] = {
     "TPCasNeu.pcx", "TPCasCas.pcx", "TPCasRam.pcx", "TPCasTow.pcx",
     "TPCasInf.pcx", "TPCasNec.pcx", "TPCasDun.pcx", "TPCasStr.pcx",
     "TPCasFor.pcx", "TPCasEle.pcx"
 };
-// The mage guild background for each town type, indexed by town::type.
-// The table's ONE image-wide reference is the load inside
-// TMageGuildWindow's constructor, so this compiland owns it.
+// Each town has its own mage guild background.
 DATA(0x0068a31c) static const char* g_mageGuildBackgroundNames[kNumTownTypes] = {
     "TPMageCs.pcx", "TPMageRm.pcx", "TPMageTw.pcx", "TPMageIn.pcx",
     "TPMageNc.pcx", "TPMageDn.pcx", "TPMageSt.pcx", "TPMageFr.pcx",
     "TPMageEl.pcx"
 };
-// The nine boat pictures the shipyard dialog shows, indexed by town
-// type; the five towns with no boat of their own share the empty
-// rollover string. The table's ONE image-wide reference is the load
-// inside TShipWindow's constructor, so this compiland owns it.
+// Towns without a shipyard use an empty boat sprite name.
 DATA(0x0068a340) static const char* g_shipyardBoatSpriteNames[kNumTownTypes] = {
     "AB02_.def",       "", "",
     "", "AB01_.def",       "",
     "", "AB03_.def",       "AB01_.def"
 };
-// Per-town-type dwelling slots for the two horde-building pairs,
-// [type][id - HORDE_ID] and [type][id - HORDE_2_ID]: Castle's Griffin
-// Bastion is dwelling 2/9, Rampart's dwarves 1/8 and dendroids 4/11, and so
-// on.
+// The two horde buildings can affect different dwellings in each town.
+// Each pair gives the original and upgraded slots. For example, Rampart
+// has one building for dwarves and another for dendroids.
 //
-// Retail .data 0x68a364 / 0x68a378. Values read from the pinned image:
-// {2,9},{1,8},{1,8},{0,7}x6 and {0,0},{4,11},{0,0},{2,9},{0,0}x5.
-// SetCommandAndText's HORDE arms fold the -HORDE_ID bias into the
-// relocation (0x68a352 / 0x68a360). DC publishes hordeDwelling and
-// hordeDwelling2; their original eight rows match exactly.
+// Dreamcast's hordeDwelling and hordeDwelling2 agree on the first eight
+// towns. SetCommandAndText indexes them from HORDE_ID and HORDE_2_ID.
 DATA(0x0068a364) unsigned char hordeDwelling[kNumTownTypes][2] = {
     { 2, 9 },
     { 1, 8 },
@@ -205,15 +186,11 @@ DATA(0x0068a378) unsigned char hordeDwelling2[kNumTownTypes][2] = {
     { 0, 0 },
     { 0, 0 }
 };
-// Initial contents recovered from the pinned Complete image.
-// The two townObject tables, indexed together by town type and building
-// slot. Their EXTENTS chain, which is what fixes the position record's
-// shape: 396 name pointers at 0x68a38c end exactly on 0x68a9bc, and 396
-// six-byte position records from there end exactly on 0x68b304, which is
-// the first byte of the string pool the name table points into. So the
-// record is THREE shorts and the constructor reads the SECOND and THIRD of
-// them - the first is read nowhere in the image (the only two references to
-// either table are the constructor's own). Names are provisional.
+// Each building has a mask name and three position values. The town
+// screen reads the second and third values as x and y.
+//
+// The 396 pointers end at 0x68a9bc. The position table ends at the
+// string pool at 0x68b304, giving six bytes per entry.
 DATA(0x0068a38c) const char* g_townObjectMaskNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     { "TOCsMag1", "TOCsMag2", "TOCsM301", "TOCsM401", "", "TOCsTav1", "TOCsDkNN", "TOCsCas1", "TOCsCas2", "TOCsCas3", "TOCsH101",
       "TOCsH201", "TOCsH301", "TOCsH401", "TOCsMrk1", "TOCsMrk2", "TOCsBlak", "TOCsLt01", "TOCsGr1H", "TOCsGr2H", "TOCsDkNS", "TOCsCavM",
@@ -743,8 +720,7 @@ DATA(0x00643064) const char* const g_townBuildingSprites[kNumTownTypes][MAX_BUIL
     "TbElUp_3", "TbElUp_4", "TbElUp_5", "TbElUp_6"
 }
 };
-// Complete's full table is
-// {-1,2,2,3,7,0,6,5,4,2}; GetNativeTerrain biases town type -1 by one.
+// GetNativeTerrain adds one to the town type so a neutral town uses row zero.
 DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
     eTerrainNone, eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava,
     eTerrainDirt, eTerrainSubterranean, eTerrainRough, eTerrainSwamp,
@@ -752,72 +728,61 @@ DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
 };
 DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
 
-// The reversed declaration run in RoE 1.1 and US AB 2.0 places multiWin
-// beside castleOpen, then the modal windows and guild arrays. See
-// docs/reference/link-layout.md for the two Windows storage orders.
-// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
-// and no code reads or writes it.
-// Dreamcast's townmgr.obj global (beside townManager's own multiWin
-// member); no retail code reads it, and retail keeps an unreferenced cell
-// where its name falls in the .bss walk.
+// RoE 1.1 and US AB 2.0 preserve the declaration order in reverse.
+// The eleven flagged names below fit Complete's .bss order. Their uses
+// identify each object, but the original private spellings are unknown.
+// See docs/reference/link-layout.md for both Windows layouts.
+//
+// Dead in retail (never used; confirmed in Complete): Dreamcast has
+// this global in addition to the townManager member of the same name.
 DATA(0x006aa630) heroWindow* multiWin;
 
 // The fort and tavern pages suppress the hero list while they are open.
 DATA(0x006aa9d8) int castleOpen;
-// Defined with a zero: retail lays it out behind townmgr's walk-ordered .bss
-// (docs/vc6/data-layout.md); Dreamcast's townmgr.cpp keeps it in .data.
+// The explicit zero places townCheat after the uninitialized globals.
+// Dreamcast keeps it in .data.
 DATA(0x006aaa5c) bool townCheat = false;
 
-// The fort page and Portal of Summoning open the recruitment window.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// The fort and Portal of Summoning share the recruitment window.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa54) static recruitUnit* g_buyCreatureWindow;
 
-// The tavern chooser publishes its selected hero to the map and town
-// hiring paths. They set the mode before starting the same dialog.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// The caller sets the hiring mode. The chooser leaves the selected hero
+// for DoMapTavern or DoTownTavern to hire after the dialog closes.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa48) static int g_tavernOnMap;
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa628) static hero* g_tavernRecruit;
 
 // The tavern opens the thieves' guild.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
 
 // DoBlacksmith and DoShipyard each own a modal window.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 
-// Eight player columns shared by the guild builder, rollover and click handler.
-// Retail folds HERO_P0/CREATURE_P0 into biased bases 0x6a9e00/0x6a98ec;
-// rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
-DATA(0x006aa9b8) static int g_guildBestHeroIndex[8];
-// Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
-// runs directly before the table at 0x5c2e20. VC6 emits this unit's
-// dynamic initializers in definition order, so this definition precedes it.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
-DATA(0x006aa660) static armyGroup g_guildBestCreatureStacks[8];
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
-DATA(0x006aa634) static int g_guildBestStackIndices[8];
+// The guild skips eliminated players. Each visible column stores the
+// hero ID for GetHero and HeroView, a copy of the army containing the
+// highest-rated creature and that creature's slot in the copy.
+//
+// Complete folds HERO_P0 and CREATURE_P0 into the bases 0x6a9e00
+// and 0x6a98ec for hero IDs and slots. The army initializer at
+// 0x5c2e00 precedes blacksmithArtifactType's at 0x5c2e20.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
+DATA(0x006aa9b8) static int g_guildBestHeroIndex[kNumPlayers];
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
+DATA(0x006aa660) static armyGroup g_guildBestCreatureStacks[kNumPlayers];
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
+DATA(0x006aa634) static int g_guildBestStackIndices[kNumPlayers];
 
-// The highlighted town in the local player's town list. FindTown
-// supplies the initial index, which the locator and arrow keys change.
-// FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
-// The name fits the .bss bucket. Its original spelling is unknown.
+// FindTown gives the selected town's position in the local player's
+// list. The locator and arrow keys change that position.
+// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa50) static int g_activeTownSlot;
 
 // CycleOutline and SetCommandAndText select the outline for townObject::Draw.
@@ -849,9 +814,10 @@ DATA(0x006aa9e0) static int g_townUnreadY;
 DATA(0x006aaa44) static int g_townUnreadStart;
 DATA(0x006aaa40) static int g_townUnreadEnd;
 
-// Dead in retail (never used; confirmed in Complete): three more unused
-// words follow townCheat. Explicit zeroes follow definition order.
-// The next object starts with tradpost's Lava mask at 0x6aaa6c.
+// Dead in retail (never used; confirmed in Complete): twelve bytes
+// separate townCheat's aligned slot from the Lava mask in tradpost.
+// Three explicit zeroes model the gap in definition order. The original
+// object count and types are unknown.
 DATA(0x006aaa60) static int g_townUnreadZeroFirst = 0;
 DATA(0x006aaa64) static int g_townUnreadZeroSecond = 0;
 DATA(0x006aaa68) static int g_townUnreadZeroThird = 0;
@@ -863,12 +829,8 @@ static char* GetBuildingInfo(const town* this_town, int buildingId,
 // DC DoTavern is (static); DoMapTavern calls it before its body.
 static bool DoTavern();
 
-// The town screen's network dispatch. HandleGiftMsg (0x5c66b0) forwards
-// to the adventure handler's gift path with the same `this` - a direct,
-// non-virtual base call, so the derivation is at offset 0 - and then
-// refreshes the resource bar it was constructed with. That refresh reads
-// the bar through +0xc, which is exactly past CNetMsgHandler's 12-byte
-// base, and the Dreamcast constructor's one parameter is that same bar.
+// The town handler extends the adventure map's network handler so gifts
+// can refresh the resource bar of whichever town dialog is open.
 class CTownNetMsgHandler : public CAdvMgrNetMsgHandler {
 public:
     TResourceDisplay* m_resourceDisplay;  // +0x0c
@@ -890,16 +852,10 @@ public:
     }
 
 protected:
-    // The town page's one network hook: a gift arriving while the player is
-    // inside a town is handled exactly as the adventure map handles it, and
-    // then the town's own resource bar is redrawn so the new stock shows.
-    // The forward is the base gift handler, called directly on this same
-    // object.
+    // Apply the gift first, then refresh the visible resource bar.
     //
-    // Evidence: Dreamcast's lines 1844..1849 lie inside the class, after the
-    // constructor (1830) and SetResourceDisplay (1836); SoD 3.1 /Od emits
-    // the constructor, SetResourceDisplay, this body, the deleting and the
-    // implicit destructor in that order.
+    // Dreamcast places this definition inside the class. SoD 3.1 emits
+    // it after the constructor and setter, before the destructors.
     VA(0x005c66b0, 0x20)
     DC_ADDRESS(0x18146c, 0x2c)
     MAC_ADDRESS(0x1e3208, 0x3c)
@@ -997,18 +953,9 @@ void townObject::DrawHotspot()
             x, y, objId + 1);
 }
 
-// E:\gamedcs\townmgr.cpp:1925 - the panorama's per-object blitter and
-// the compiland's only reader of the "Town Outlines" preference. Three
-// decisions in one body: two faction-specific frame overrides taken off
-// the town's own building masks, the ordinary numFrames > 2 cycle, then
-// the hover outline and the hotspot's z-buffer stamp.
-
-// Both overrides are byte-read: the Dungeon's EXTRA_0 building runs the
-// second ten-frame band of its sprite once mage guild 5 is BUILT
-// (`built & bitNumber[4]`, the check_included == 0 arm of HasBuilding),
-// and a Castle's dock forces frame 1 or 0 off whether the Citadel is
-// ACTIVE (`active & bitNumber[8]`, the check_included == 1 arm) rather
-// than animating at all.
+// A level five mage guild switches the Dungeon's Mana Vortex to its
+// second set of ten frames. The Castle dock uses the Citadel flag to
+// choose between two frames.
 VA(0x005c2ff0, 0x31F)
 DC_ADDRESS(0x16a2b0, 0x2ea)
 MAC_ADDRESS(0x1b9104, 0x580)  // anchor-global 0x698784 ("Town Outlines") + anchor-callee CSprite::Draw/Bitmap816::Draw
@@ -1083,9 +1030,6 @@ void townObject::Draw(int incFrame, bool drawHotspots)
         DrawHotspot();
 }
 
-// The manager constructor, and with it the whole class layout: two arrays
-// cleared (seven creature sprites at +0x40, forty-four town objects at
-// +0x5c), the -1 sentinels, and the two file-scope words.
 VA(0x005c3310, 0xDF)
 DC_ADDRESS(0x16a59c, 0xa8)
 MAC_ADDRESS(0x1b9684, 0x154)
@@ -1125,13 +1069,8 @@ townManager::townManager()
     canBuildMask = 0;
 }
 
-// The town's free buildings, and the compiland's only reader of the
-// flag at 0x6aaa5c. With the flag set, every building the town type is
-// eligible for and has not built yet goes up at once - the loop walks
-// bitNumber straight through all 44 building ids and tests both 64-bit
-// masks; with it clear, only the one faction bonus each of the four
-// towns that has one gets: Castle and Fortress EXTRA_2, Stronghold
-// EXTRA_3, Conflux EXTRA_1, and nothing at all for the other five.
+// The town cheat builds every eligible building the town lacks.
+// Otherwise only the town's free buildings are added.
 VA(0x005c33f0, 0xDC)
 DC_ADDRESS(0x16a644, 0xe8)
 MAC_ADDRESS(0x1b97d8, 0x174)
@@ -1161,7 +1100,6 @@ void townManager::SetupExtraStuff()
     }
 }
 
-// ---------------------------------------------------------------------
 VA(0x005c34d0, 0x23D2)
 DC_ADDRESS(0x16a72c, 0x6c4)
 MAC_ADDRESS(0x1b994c, 0x3a7c)
@@ -1427,7 +1365,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     msg.id = MESSAGE_WIDGET;
 
     playerData* player = gpGame->GetLocalPlayer();
-    msg.codeY = i + 0x9b;
+    msg.codeY = i + TOWN_0_ID;
     if (i >= player->numTowns) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.extra = 0;
@@ -1449,7 +1387,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
 
     if (topTown + i == g_activeTownSlot) {
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.codeY = 0xa3;
+        msg.codeY = SELECTOR_ID;
         msg.extra = widget::WIDGET_DRAWN;
         BroadcastMessage(msg);
 
@@ -1466,28 +1404,27 @@ OD_ADDRESS(0x6da030, 0xf1)
 DC_LOC(2506, 18)
 void TTownScreenWindow::UpdateTownLocators()
 {
-    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0xa3,
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, SELECTOR_ID,
                      widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     for (int i = 0; i < 3; ++i)
         UpdateTownLocator(i);
 
     if (topTown == 0)
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x98,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TOWN_UP_ARROW_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     else
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x98,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TOWN_UP_ARROW_ID,
                          widget::WIDGET_DIMMED_NODRAW);
 
     if (topTown >= gpGame->GetLocalPlayer()->numTowns - 3)
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x99,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TOWN_DOWN_ARROW_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     else
-        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x99,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TOWN_DOWN_ARROW_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-    DrawWindow(false, 0x9b, 0xa3);
+    DrawWindow(false, TOWN_0_ID, SELECTOR_ID);
 }
 
-// Ordinary members proven by the DC declarations and calls; inlined in Main.
 DC_ADDRESS(0x16b030, 0x52)
 MAC_ADDRESS(0x1bd774, 0x90)
 DC_LOC(2526, 16)
@@ -1504,9 +1441,7 @@ void TTownScreenWindow::DoTownKnob(bool up)
     UpdateTownLocators();
 }
 
-// TTownScreenWindow::bonus_right_click (`(long id)`):
-// the growth-bonus popup, keyed by the BONUS INDEX (0..7), which is why
-// both the icon and the text row subtract their own first id.
+// The growth icon and its text share a popup indexed by slot.
 DC_ADDRESS(0x16b084, 0x62)
 MAC_ADDRESS(0x1bd804, 0xcc)
 DC_LOC(2547, 10)
@@ -1523,14 +1458,9 @@ void TTownScreenWindow::bonus_right_click(long id)
         RES_MONSTER, bonus_creatures[id], -1, 0, -1, 0, -1, 0);
 }
 
-// The bonus-display formatter: one growth-bonus slot per built dwelling
-// plus Dungeon's summoning portal, each an icon (creature portrait), a
-// "+N" text, and a right-click breakdown of every growth modifier -
-// castle/citadel, the Legion artifacts, the horde building, the
-// generator bonus and the Grail. DC records the locals
-// help_text/right_text/iOffsetToMon/i/creature. The neighbouring
-// DoTownKnob/bonus_right_click helpers serve townManager::Main.
-// Only positive extra growth enters the breakdown.
+// The growth panel shows one slot per dwelling and another for the
+// Portal of Summoning. The popup lists each positive modifier and
+// attributes the remainder to the Grail when the town has one.
 VA(0x005c5b40, 0x878)
 DC_ADDRESS(0x16b0e8, 0x630)
 MAC_ADDRESS(0x1bd8d0, 0x95c)  // order-map(UpdateTownLocators 0x5c5aa0 .. HandleGiftMsg 0x5c66b0) + body(get_growth_rate/get_castle_growth_bonus/GetBuildingName/format_string) + arity(ret 4, town*)
@@ -1591,32 +1521,29 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 if (legionBonus > 0) {
                     right_text += format_string(
                         DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                        akArtifactTraits[0x85].m_name, legionBonus);
+                        akArtifactTraits[eArtifactStatueOfLegion].m_name, legionBonus);
                     iOffsetToMon -= legionBonus;
                 }
                 legionBonus = currTown->get_legion_bonus(slot);
                 if (legionBonus > 0) {
-                    // Tier n's growth artifact, eArtifactLegsOfLegion
-                    // (0x76) .. eArtifactHeadOfLegion (0x7a) in DC
-                    // enum order. The dispatch domain is the dwelling
-                    // INDEX (tier - 1, town::get_legion_bonus's dwelling%7+1
-                    // read backwards).
+                    // Each piece of the Legion statue boosts a different tier.
+                    // The dwelling index starts at zero.
                     int artifact = -1;
                     switch (i) {
                     case TOWN_DWELLING_TIER_2 - 1:
-                        artifact = 0x76;
+                        artifact = eArtifactLegsOfLegion;
                         break;
                     case TOWN_DWELLING_TIER_3 - 1:
-                        artifact = 0x77;
+                        artifact = eArtifactHipsOfLegion;
                         break;
                     case TOWN_DWELLING_TIER_4 - 1:
-                        artifact = 0x78;
+                        artifact = eArtifactTorsoOfLegion;
                         break;
                     case TOWN_DWELLING_TIER_5 - 1:
-                        artifact = 0x79;
+                        artifact = eArtifactArmsOfLegion;
                         break;
                     case TOWN_DWELLING_TIER_6 - 1:
-                        artifact = 0x7a;
+                        artifact = eArtifactHeadOfLegion;
                         break;
                     }
                     right_text += format_string(
@@ -1776,12 +1703,11 @@ int townManager::Open(int newPriority)
     return 0;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// CodeWarrior emits a deleting destructor for this class at slot zero.
+// The Windows vtable shares its deleting destructor with another class.
 MAC_COMPGEN_ADDRESS(0x1bf520, 0x70, IMPLICIT_DTOR, CTownNetMsgHandler)
 
-// DC 0x16b9f2 first evicts the console sprite cache, as in open/UnloadTown.
+// Dreamcast also clears the console sprite cache at 0x16b9f2.
 DC_ADDRESS(0x16b9e4, 0xac)
 MAC_ADDRESS(0x1be520, 0xac)
 DC_LOC(2833, 20)
@@ -1797,13 +1723,7 @@ void townManager::ChangeTown(bool fade)
     StopMouseThread();
 }
 
-// The town page's bottom info row: the hall icon, the fort icon and the
-// gold line, broadcast one after another through the SAME message
-// record, and then the faction-bonus panel the page's own window owns.
-
-// The status buffer is kb's shared gText, not a frame local: the
-// sprintf writes the absolute .bss address and the broadcast passes the
-// same one.
+// Refresh the hall, fort and income before updating the growth panel.
 VA(0x005c66d0, 0x199)
 DC_ADDRESS(0x16ba90, 0x114)
 MAC_ADDRESS(0x1be5cc, 0x2bc)
@@ -1822,7 +1742,7 @@ void townManager::UpdateTownInfo()
     else if (currTown->HasBuilding(HALL_CAPITOL_ID, false))
         frame = 3;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.codeY = 0x9e;
+    msg.codeY = TTownScreenWindow::HALL_ICON_ID;
     msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
@@ -1833,48 +1753,26 @@ void townManager::UpdateTownInfo()
         frame = 1;
     else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
         frame = 2;
-    msg.codeY = 0x9f;
+    msg.codeY = TTownScreenWindow::CASTLE_ICON_ID;
     msg.extra = frame;
     townWindow->BroadcastMessage(msg);
 
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
             currTown->get_gold_income(true));
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = 0xa0;
+    msg.codeY = TTownScreenWindow::INCOME_TEXT_ID;
     msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     townWindow->set_bonus_display(currTown);
 }
 
-// Putting a town on the screen. The page's five text/icon widgets are
-// refreshed first, and then the body forks on ONE test - whether the
-// faction of the town being shown differs from the faction the page is
-// already built for. A different faction rebuilds the panorama from
-// scratch (old town unloaded, new background border, forty-four object
-// slots walked in the faction's own draw order); the same faction keeps
-// every object and only re-syncs its visibility and frame. Both arms
-// end in the same place, which is why the fade-in block appears twice
-// rather than once after the join.
-
-// The fork is on loadedTownType, the faction the page currently holds,
-// and the -1 in front of UnloadTown is the "nothing loaded yet" sentinel the
-// constructor seeds it with.
-
-// GetLocalPlayer is called for its side effect and its result dropped -
-// retail's own dead call, one statement ahead of the palette broadcast
-// that uses GetLocalPlayerGamePos instead. Transcribed faithfully, the
-// dead-call rule.
-
-// The building masks are tested straight off town.h's bitNumber table: the
-// panorama arm tests `built`, the dwelling sweep `active`.
-
-// The last sweep is the fort page's seven creature pictures. Each row
-// shows the UPGRADED dwelling's creature when the town has that upgrade
-// built, which is what the +7 slot shift is, and the picture itself
-// comes from the creature-traits table's sprite name.
-
-// DC records one function-local `objToLoad`, reused by both building loops.
+// Towns of the same faction share the panorama. Reset each building's
+// frame and visibility when reusing it. Changing faction requires a
+// new set of buildings in the new town's drawing order.
+//
+// Dreamcast lists one objToLoad. SoD 3.1 stores the two loops' indices
+// separately at 0x6dba24 and 0x6dbc05.
 VA(0x005c6870, 0x59F)
 DC_ADDRESS(0x16bba4, 0x540)
 MAC_ADDRESS(0x1be888, 0x738)  // anchor-caller(Open 0x5c63c0 + Main) + anchor-callee(UnloadTown/NewStrips/RedrawTownScreen) + anchor-string %sBack.pcx
@@ -1890,35 +1788,35 @@ void townManager::SetupTown(bool fade)
 
     sprintf(gText, gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = 149;
+    msg.codeY = TTownScreenWindow::TOWN_NAME_ID;
     msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     strcpy(gText, (*GameText)[GENERAL_TEXT_TOWN_SCREEN]);
-    msg.codeY = 151;
+    msg.codeY = TTownScreenWindow::TOWN_TEXT_ID;
     msg.extra = reinterpret_cast<int>(gText);
     townWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.codeY = 150;
+    msg.codeY = TTownScreenWindow::TOWN_PORTRAIT_ID;
     msg.extra = currTown->GetPortraitFrame(false);
     townWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.codeY = 154;
+    msg.codeY = TTownScreenWindow::DIVIDE_ID;
     townWindow->BroadcastMessage(msg);
 
     // Dead in retail (never used; SoD 3.1 /Od 0x6db8bf, unconfirmed in
-    // Complete): the local player, read into a local nothing reads.
+    // Complete): the palette change below uses the player number.
     playerData* thisPlayer = gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.codeY = 148;
+    msg.codeY = TTownScreenWindow::TOWN_BOTTOM_ID;
     msg.extra = gpGame->GetLocalPlayerGamePos();
     townWindow->BroadcastMessage(msg);
 
     if (!fade)
-        townWindow->DrawWindow(false, 148, 150);
+        townWindow->DrawWindow(false, TTownScreenWindow::TOWN_BOTTOM_ID, TTownScreenWindow::TOWN_PORTRAIT_ID);
 
     if (loadedTownType != currTown->townType) {
         if (loadedTownType != -1)
@@ -1926,7 +1824,8 @@ void townManager::SetupTown(bool fade)
 
         townBank->Update(true, false);
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
-        panorama = new bitmapBorder16(0, 0, 800, 374, 147, gText, 0x800);
+        panorama = new bitmapBorder16(0, 0, 800, 374,
+                                     TTownScreenWindow::PANORAMA_ID, gText, 0x800);
         numObjects = 0;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
             int objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
@@ -2009,12 +1908,8 @@ void townManager::SetupTown(bool fade)
     g_turnDuration.Resume();
 }
 
-// The garrison strip's icon set is 0xa1 when nobody is standing in the
-// slot and 0xa2 when somebody is, and the icon FRAME is the town's
-// owner in the first case and the hero's portrait in the second - the
-// two arms differ in exactly those two arguments plus the group they
-// draw. The visiting strip's ids start at 0x7c rather than 0x64, and
-// its empty arm draws no group at all.
+// A town without a garrison hero shows the owner's crest above its
+// troops. An empty visiting slot has neither a portrait nor troops.
 VA(0x005c6e10, 0x29B)
 DC_ADDRESS(0x16c0e4, 0x1f4)
 MAC_ADDRESS(0x1befc0, 0x308)  // MAC_ABSTRACTION_FROM(tokens1:dfa462667662,13.7887): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -2025,19 +1920,19 @@ void townManager::NewStrips()
     if (currTown->garrisonHero != -1) {
         hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
-            241, 387, 0, 0xa2,
+            241, 387, 0, TTownScreenWindow::HERO_ICONS,
             gpGame->GetHero(currTown->garrisonHero)->portrait,
             currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
-            0x64, false, townWindow);
+            TTownScreenWindow::CREST_ID, false, townWindow);
         if (!garrisonStrip)
             MemError();
     } else {
         garrisonStrip = new strip(
-            241, 387, 0, 0xa1,
+            241, 387, 0, TTownScreenWindow::CREST_ICONS,
             currTown->playerOwner, currTown->playerOwner, NULL,
             &currTown->get_army(),
-            0x64, false, townWindow);
+            TTownScreenWindow::CREST_ID, false, townWindow);
         if (!garrisonStrip)
             MemError();
     }
@@ -2045,17 +1940,17 @@ void townManager::NewStrips()
     if (currTown->occupyingHero != -1) {
         hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
-            241, 483, 1, 0xa2,
+            241, 483, 1, TTownScreenWindow::HERO_ICONS,
             visitingHero->portrait, visitingHero->playerOwner,
             visitingHero, &visitingHero->heroArmy,
-            0x7c, false, townWindow);
+            TTownScreenWindow::PORTRAIT_ID, false, townWindow);
         if (!heroStrip)
             MemError();
         if (currTown->HasBuilding(MAGE_GUILD_ID, true))
             currTown->GiveSpells(NULL);
     } else {
         heroStrip = new strip(
-            241, 483, 1, 0xa2, -1,
+            241, 483, 1, TTownScreenWindow::HERO_ICONS, -1,
             gpGame->GetLocalPlayerGamePos(), NULL, NULL, -1, false, townWindow);
         if (!heroStrip)
             MemError();
@@ -2067,10 +1962,7 @@ void townManager::NewStrips()
     srcIndex = -1;
 }
 
-// Each panorama object is unhooked from the town window BEFORE it is
-// freed, and the unhook reads the border straight out of the object, so
-// the window is left holding no dangling widget. The count is re-read
-// from the manager every iteration.
+// Remove each border from the window before its building frees it.
 VA(0x005c70b0, 0xFA)
 DC_ADDRESS(0x16c2d8, 0x110)
 MAC_ADDRESS(0x1bf2c8, 0x13c)
@@ -2103,11 +1995,7 @@ void townManager::UnloadTown()
     }
 }
 
-// The manager's Close, slot 1 of vtable 0x643720 and the second of its
-// three virtuals. UnloadTown 0x5c70b0 drops the town itself; what is
-// left here is the two windows the manager owns, the fade back to the
-// adventure map, and the network arm that hands the dialog pump's
-// helper back before dropping the popup it was driving.
+// Restore the previous network handler before deleting the town's handler.
 VA(0x005c71b0, 0x9C)
 DC_ADDRESS(0x16c3e8, 0x130)
 MAC_ADDRESS(0x1bf404, 0x11c)
@@ -2134,17 +2022,9 @@ void townManager::Close()
     status = 0;
 }
 
-// The status line for a hero-to-hero drag on the town page, and the
-// command that goes with it. The two strips the page is dragging
-// between are srcStrip and destStrip; the town's two hero ids pick
-// the heroes out of the game.
-
-// Four outcomes, and the command number is what distinguishes them:
-// 4 when both ends are the same strip (a click, not a drag), 8 and 7
-// for a drop onto an empty far end - 8 dropping onto the visiting
-// slot, 7 onto the garrison - and 9 for a genuine two-hero exchange.
-// Anything that fails the ownership test takes the refusal line and
-// leaves the command alone.
+// Clicking the source hero opens the hero window. Dropping the hero on
+// the opposite strip moves or exchanges heroes. Failed ownership checks
+// change the status text and leave the command alone.
 VA(0x005c7250, 0x1AB)
 DC_ADDRESS(0x16c518, 0x18e)
 MAC_ADDRESS(0x1bf590, 0x1ec)
@@ -2272,17 +2152,8 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
     command = 3;
 }
 
-// The town page's rollover-and-command line: one arm per thing under
-// the cursor. codeY 0..MAX-1 is a panorama click, remapped through the
-// town screen's zBuffer word under the mouse (hotspot id, minus one)
-// and re-checked against the same band; the remap result feeds the
-// immersion pop and g_outlinedTownObjectId, -1 on either failure.
-// The switch then runs on the merged code - building ids up to the
-// dwelling band, TTownScreenWindow widget ids above it - and every
-// plain arm picks a rollover cell for the shared strcpy; the hero,
-// army, divide and town-locator arms format or dispatch instead
-// (SetHeroCommand / SetArmyCommand / select_army). The tail is the
-// ordinary ShowText helper, inlined here.
+// The panorama stores the building number plus one at each hotspot.
+// Only a valid building gets an outline and a force feedback effect.
 VA(0x005c77a0, 0x8DD)
 DC_ADDRESS(0x16c940, 0x572)
 MAC_ADDRESS(0x1bfbd0, 0x9e0)  // order-map + anchor-callee(SetHeroCommand 0x5c7250) + arity(ret 4, message&)
@@ -2546,18 +2417,8 @@ void townManager::SetCommandAndText(message& msg)
     ShowText();
 }
 
-// Latches which troop slot the page has selected and writes the status
-// line that goes with it. The strip and the slot are remembered on the
-// manager; the line names the creature in that slot, singular or
-// plural by its own count, and the format is picked by which of the
-// two armies the strip is showing and by whether the click was on the
-// owner cell. An empty strip or an empty slot takes the "nothing here"
-// line and parks the command at -2 instead of 0.
-
-// Slot ids past 150 fall back to the empty rollover string, which is
-// the same clamp the creature-traits table's own extent gives.
-
-// DC townmgr.cpp:3802 names GetArmyName.
+// The same army slots serve the town screen and the join dialog.
+// Each dialog has its own status text for each strip.
 VA(0x005c8080, 0x108)
 DC_ADDRESS(0x16d0dc, 0x104)
 MAC_ADDRESS(0x1c05b0, 0x154)
@@ -2592,8 +2453,8 @@ void townManager::select_army(strip* whichStrip, long i,
     command = 0;
 }
 
-// DC townmgr.cpp:3825..3838 proves this ordinary member; inlined in both
-// SetCommandAndText slot arms.
+// When the local player has already selected a stack, this slot becomes
+// its destination.
 DC_ADDRESS(0x16d1e0, 0x5a)
 MAC_ADDRESS(0x1c0704, 0x88)
 DC_LOC(3825, 14)
@@ -2620,10 +2481,11 @@ void townManager::ShowText()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = 0x97;
+    msg.codeY = TTownScreenWindow::TOWN_TEXT_ID;
     msg.extra = reinterpret_cast<int>(townText);
     townWindow->BroadcastMessage(msg);
-    townWindow->DrawWindow(false, 0x97, 0x97);
+    townWindow->DrawWindow(false, TTownScreenWindow::TOWN_TEXT_ID,
+                            TTownScreenWindow::TOWN_TEXT_ID);
     gpWindowManager->UpdateScreen(7, 555, 734, 19);
 }
 
@@ -2736,10 +2598,10 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
                                      font::HEADING, 622,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new bitmapBorder(9, 556, 734, 18, 40,
+    Widgets.push_back(new bitmapBorder(9, 556, 734, 18, ROLLOVER_BACK_ID,
                                        "TStatBar.pcx", 0x800));
     Widgets.push_back(new textWidget(9, 556, 734, 18, NULL, "smalfont.fnt",
-                                     font::PRIMARY, 41,
+                                     font::PRIMARY, ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED, 0, 8));
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
@@ -2813,20 +2675,14 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
         break;
     }
 
-    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x29,
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, ROLLOVER_TEXT_ID,
                      reinterpret_cast<int>(gText));
-    DrawWindow(false, 0x28, 0x29);
+    DrawWindow(false, ROLLOVER_BACK_ID, ROLLOVER_TEXT_ID);
     gpWindowManager->UpdateScreen(x + 8, y + 556, 736, 18);
 }
 
-// The thieves' guild's message handler. Right-clicks (WIDGET_RIGHT_SELECT)
-// on a rank cell open a NormalDialog headed by the matching gStatDesc column;
-// right-clicks on
-// a hero or creature portrait open that unit's detail view, but only for the
-// local player's own column (owners[player] == GetLocalPlayerGamePos()). Mouse
-// moves refresh the rollover line through the window manager's hover latch.
-// The creature row hands game::ViewArmy a whole armyGroup out of the same
-// storage SetRolloverText reads one slot from.
+// Only the local player's portraits open detailed views. Right-clicking
+// a primary skill in any column displays its description.
 VA(0x005c9930, 0x2AC)
 DC_ADDRESS(0x16e43c, 0x28e)
 MAC_ADDRESS(0x1c2d50, 0x300)  // anchor-vtable 0x643764 slot 9 + anchor-callee(SetRolloverText 0x5c9710 + ViewArmy/HeroView/ConvertToHover) + arity(ret 4)
@@ -2935,8 +2791,8 @@ THallWindow::THallWindow(int which)
                 slotX[hallX[which][i]] - 1, slotY[hallY[which][i]] + 71, 150, 17,
                 400 + i, "TPTHBar.def", 0, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
-            // Retail: only Castle's labels sit at slotX; the eight other
-            // towns place them one pixel left, beside the bar.
+            // Castle's labels start one pixel to the right of their bars.
+            // Every other town aligns the labels with the bars.
             Widgets.push_back(new textWidget(
                 slotX[hallX[which][i]], slotY[hallY[which][i]] + 71, 150, 17, NULL,
                 "smalfont.fnt", font::PRIMARY, 600 + i,
@@ -3342,12 +3198,8 @@ TMageGuildWindow::~TMageGuildWindow()
         delete *it;
 }
 
-// The mage guild page's rollover line. The page lays its thirty spell
-// cells out twice - the scroll frames on one widget run and the scrolls
-// themselves on another, which is the split SetupMage fills - so the id
-// arrives on either run and the body folds both onto one 0-based index
-// before dividing it into a guild level and a slot. Only the first
-// twenty-six cells of each run (ids 10..35 and 40..65) are tested.
+// The frame and scroll use separate widget IDs for the same spell.
+// Each guild level has six possible columns, with gaps at higher levels.
 VA(0x005ce1c0, 0x1AB)
 DC_ADDRESS(0x171020, 0xf8)
 MAC_ADDRESS(0x1c8ed0, 0x21c)
@@ -3387,35 +3239,12 @@ void TMageGuildWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(8, 556, 736, 18);
 }
 
-// The mage guild page's handler. The click arm folds the page's TWO
-// widget runs onto one slot number - the frame run 10..35 and the scroll
-// run 40..65 are the same twenty-six spell slots - and then splits that slot into
-// a guild level and a column with one signed division by six, which
-// retail emits BEFORE it decides which of the two answers to give.
-
-// The two answers are the page's whole behaviour: Conflux with the Grail
-// standing shows the Grail building's own line instead of a spell (the
-// faction whose Grail is a spell fountain), and every other slot inside
-// this level's width shows that spell's description with its own
-// picture. A slot past the level's width says nothing at all.
-
-// The hover latch is the WINDOW MANAGER's lastHover, not a member of
-// this dialog - the mage guild has no state of its own past CAdvPopup's
-// 0x60, which is what the constructor already proves.
-
-// The dialog TYPE is the qualifier: NORMAL_DIALOG_POPUP (4) on a
-// right-click, NORMAL_DIALOG_DEFAULT (1) otherwise, and
-// retail computes it with the `neg / sbb / and 3 / inc` chain off the
-// masked qualifier at both sites.
-
-// Both natives put the widget operation before hover; DC 4691 and 4706
-// return immediately for an invalid spell column and unchanged hover (Mac
-// 0x1c937c/0x1c93a4 preserves those early exits). Keep get_building_mask
-// inside HasBuilding and the pre-Grail division/remainder order observed at
-// Mac 0x1c91c4..0x1c91f4. DC 4686 encloses the spell locals in the
-// valid-slot branch; retain that scope.
-// Failed probe (measured before the body matched): repeating the manager
-// town query instead of keeping thisTown loses.
+// The Grail in Conflux makes all spells available. Every slot then
+// displays the Grail message. Otherwise only occupied slots respond.
+//
+// Mac 0x1c91c4..0x1c91f4 computes the level and column before the Grail
+// test. SoD 3.1 at 0x6e6500 saves the town pointer for that test and
+// reads it again for the spell count and spell.
 VA(0x005ce370, 0x1F0)
 DC_ADDRESS(0x171118, 0x1ac)
 MAC_ADDRESS(0x1c90ec, 0x2f0)  // anchor-vtable 0x6437dc slot 9 + anchor-callee(SetRolloverText 0x5ce1c0, whose sole caller this is) + arity(ret 4)
@@ -3490,17 +3319,9 @@ void townManager::create_popup_bank(heroWindow* parent)
     townPopupBank->Update(true, false);
 }
 
-// The town page's mage guild button, and the spellbook toll in front of
-// it. The hero it asks about is the VISITING slot first and the garrison
-// slot second, and everything below the offer is skipped when there is no
-// hero, when the hero already carries a spellbook, or when the acting
-// player is not local.
-
-// The scripted refusal above the offer reuses hero::CheckLevel's
-// campaign/hero pair, and finding the SAME (campaign 14, hero 45) pair
-// in a second, unrelated body is corroboration for that identification
-// rather than a coincidence: this page refuses to sell that hero a book
-// in that campaign at all.
+// Offer a spellbook to the visiting hero first, or to the garrison
+// hero if nobody is visiting. The Yog campaign uses Solmyr's slot
+// for the hero who refuses magic, as in hero::CheckLevel.
 VA(0x005ce560, 0x2CC)
 DC_ADDRESS(0x171320, 0x234)
 MAC_ADDRESS(0x1c9480, 0x380)
@@ -3782,23 +3603,11 @@ type_garrison_base_window::~type_garrison_base_window()
         delete *it;
 }
 
-// The garrison dialog's status line, and the town page's command with
-// it: every arm either writes the manager's own `statusText` buffer or
-// hands the decision to one of the three townManager writers, and every
-// arm converges on the same broadcast/redraw/blit tail over the dialog's
-// 0x217x0x13 status strip.
-
-// The command slot is cleared to -2 on the way IN, before the dispatch,
-// so an arm that sets nothing leaves the page with no command.
-
-// Both seven-slot runs call the DC-proven ArmyCommand member. Complete
-// expands its group/ownership gates and retains SetArmyCommand/select_army.
-// The message code is read once into a local for the dispatch and both
-// slot computations.
-// DC 0x172bfa passes count 2 to GetArmyName in the divide status arm.
-// Mac 0x1cc788 and retail use the plural traits field (+0x18), not the
-// singular field (+0x14).
-// DC declares message&; Complete passes the same one-word address.
+// The garrison window shares the town manager's command and status text.
+// Reset the command before each mouseover so blank slots do nothing.
+//
+// Both rows use ArmyCommand. Dreamcast 0x172bfa passes 2 to GetArmyName
+// for the divide button, selecting the plural at Mac 0x1cc788.
 VA(0x005d05f0, 0x31B)
 DC_ADDRESS(0x172af0, 0x178)
 MAC_ADDRESS(0x1cc620, 0x1ac)  // anchor-caller(the page's WindowHandler 0x5d0910, its only caller) + anchor-callee(SetArmyCommand/select_army) + arity(ret 4)
@@ -3889,22 +3698,9 @@ void type_garrison_base_window::ViewArmy()
     }
 }
 
-// The garrison dialog's handler. It reads its window out of the MESSAGE
-// rather than out of `this` - every member access below goes through
-// `msg.window`, and the only use of the real `this` is the forward to
-// CAdvPopup - which is what puts the hover pair at the message's window
-// and not at the receiver.
-
-// A left click on a troop slot does not act on it here: it re-runs the
-// manager's dispatch on whatever command the last SetCommandAndText
-// left in m_command, then rewrites the line. A RIGHT click is the info
-// panel - the slot is latched into the manager's currStrip/currIndex
-// pair and handed to game::ViewArmy with the strip's own hero.
-
-// The divide button's deselect commits the split: it lights the divide
-// latch and repaints BOTH strips with the creature that is being divided.
-
-// E:\gamedcs\townmgr.cpp
+// A click uses the command selected on hover, then refreshes the text.
+// Releasing Divide highlights matching creatures on both strips.
+// Hover state belongs to the window carried by the message.
 VA(0x005d0910, 0x228)
 DC_ADDRESS(0x172cf4, 0x240)
 MAC_ADDRESS(0x1cc924, 0x25c)  // anchor-vtable 0x643818 slot 9 + anchor-callee(SetCommandAndText 0x5d05f0 + DoCommand) + arity(ret 4)
@@ -4001,14 +3797,11 @@ int type_garrison_base_window::WindowHandler(message& msg)
     return 1;
 }
 
-// DC line 5149 names GetArmyName. With no occupied slot the scan ends at
-// i == 7 and the title reads one slot past both arrays (retail).
-
-// The third parameter is the mine-guard mode (see townmgr.h).
+// Retail bug: with an empty army the title reads one slot past both
+// arrays. The mine guard dialog uses a fixed title and skips the scan.
 //
-// Evidence: the armyGroup reference and the bool mode fit the SoD 3.1 jump
-// table, for this constructor and for do_monster_join_dialog below.
-
+// Dreamcast line 5149 calls GetArmyName. SoD 3.1's jump table supports
+// the armyGroup reference and bool parameter here and in the caller.
 VA(0x005d0b40, 0x21F)
 DC_ADDRESS(0x172f34, 0x184)
 MAC_ADDRESS(0x1ccb80, 0x284)  // anchor-vtable 0x643854 + ??_G call edge + arity
@@ -4077,9 +3870,7 @@ VA_COMPGEN(0x005d1090, 0x21, SCALAR_DELETING_DTOR, TGarrisonWindow)
 VA_COMPGEN(0x005d10c0, 0x6B, IMPLICIT_DTOR, TGarrisonWindow)
 MAC_COMPGEN_ADDRESS(0x1cd0ac, 0x60, IMPLICIT_DTOR, TGarrisonWindow)
 
-// Three modal entry points that build one of the two garrison windows on
-// the stack, run it, and let the local's destructor - the empty derived
-// one two rows up, base inlined - tear it down.
+// An owner of -1 prevents the player from removing troops.
 VA(0x005d1130, 0x96)
 DC_ADDRESS(0x17320c, 0x2c)
 MAC_ADDRESS(0x1cd03c, 0x70)
@@ -4233,10 +4024,6 @@ void TBlacksmithWindow::SetRightClickText(int codeY)
                  -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
-// The status-bar line, the shipyard dialog's rollover to the statement:
-// one text per button, the empty string for everything else, then the
-// same broadcast/redraw/blit tail over the same 0x138x0x11 status strip
-// at the same offset inside the same 329x388 popup.
 VA(0x005d1b60, 0xF6)
 DC_ADDRESS(0x173b00, 0xc8)
 MAC_ADDRESS(0x1ce038, 0x148)
@@ -4262,12 +4049,7 @@ void TBlacksmithWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
 
-// The blacksmith's handler, and the third member of the compiland's
-// WindowHandler family (TBuyBuildWindow's and the fort page's are the
-// other two). Same three jobs in the same order: forward to CAdvPopup,
-// then one rollover line and one right-click line, then the war
-// machine's idle animation on every message that got that far.
-
+// Mouse movement updates the rollover and skips the animation timer.
 VA(0x005d1c60, 0xC2)
 DC_ADDRESS(0x173bc8, 0x116)
 MAC_ADDRESS(0x1ce180, 0x158)  // anchor-vtable 0x6438cc slot 9 + arity + the two text call edges
@@ -4308,24 +4090,11 @@ int TBlacksmithWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// The blacksmith, opened from the town page only: townManager::Main's
-// BLACKSMITH_ID arm, and Stronghold's Ballista Works (type 0). `heroId`
-// is the buyer; -1 means nobody is standing here, and the dialog is a
-// one-line refusal.
-
-// The purchase is settled by the DIALOG RETURN, not by the handler: the
-// window closes, and only then does this function look at the window
-// manager's dialogReturn for the buy button's id. The artifact record
-// goes to the hero whole - the address of the table row is what
-// hero::GiveArtifact takes.
-
-// Retail bug: the price loop walks all seven entries of the machine's
-// cost row but subtracts every one of them from GOLD, never from the
-// matching resource. It is harmless because a war machine costs gold and
-// nothing else, so the other six terms are zero.
+// The player needs a visiting hero to buy a war machine. Stronghold's
+// Ballista Works uses the Castle entry in the blacksmith tables.
 //
-// Dreamcast lines 5364 and 5378 prove a text lookup and game::GetHero call.
-
+// Retail bug: the loop subtracts every cost from gold. The other six
+// prices are zero for all war machines.
 VA(0x005d1d30, 0x1BE)
 DC_ADDRESS(0x173ce0, 0x202)
 MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) + arity
@@ -4361,8 +4130,6 @@ void DoBlacksmith(int heroID, int type)
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 }
-
-// The shipyard dialog, same recipe as TBuyBuildWindow's (below).
 
 VA(0x005d1ef0, 0x60C)
 DC_ADDRESS(0x173ee4, 0x704)
@@ -4428,8 +4195,7 @@ TShipWindow::TShipWindow(int townType)
 
     if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] >= 1000
         && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[0] >= 10)) {
-        // Built inline rather than through heroWindow's Widget*Status
-        // pair; only codeX and extra are re-stored for the second broadcast.
+        // Dim the buy button and stop it receiving clicks.
         message msg;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_STATUS;
@@ -4468,13 +4234,7 @@ DC_LOC(5465, 19)
 void TShipWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
-    // The text-to-button pairing is retail's, traced through the
-    // dispatch rather than assumed: `sub esi,0x7801 / je L1` sends
-    // CANCEL to the block that reads [rows + 0x960] = row 600, and
-    // `dec esi / je L2` sends BUY to [rows + 0x95c] = row 599. The
-    // arms are laid out in the REVERSE of their case values, which
-    // is this sunk-body switch's own convention; the SoD 3.1 /Od body
-    // (0x6ebe10) puts BUY first in source.
+    // SoD 3.1 at 0x6ebe10 handles Buy before Cancel.
     case DIALOG_RETURN_OK:
         strcpy(gText, (*GameText)[GENERAL_TEXT_BUILD_SHIP]);
         break;
@@ -4491,10 +4251,7 @@ void TShipWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 363, 312, 17);
 }
 
-// And the hover cell is the WINDOW MANAGER's lastHover, not a member of
-// its own - the blacksmith keeps its own at +0x60, this dialog uses the
-// global one.
-
+// The shipyard keeps its hover state in the window manager.
 VA(0x005d25a0, 0x17A)
 DC_ADDRESS(0x1746dc, 0x11e)
 MAC_ADDRESS(0x1cf3dc, 0x1c8)  // anchor-vtable 0x643908 slot 9 + arity + boatIcon/boatFrame edges
@@ -4538,9 +4295,8 @@ int TShipWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// The shipyard dialog, opened from the adventure map handler (0x49e2e0)
-// and the town dock command. `type` is the town faction whose dock art
-// the window loads, and it is the one argument the constructor takes.
+// The adventure map and town screen use the same shipyard dialog.
+// The town type selects the boat sprite.
 VA(0x005d2720, 0x84)
 DC_ADDRESS(0x1747fc, 0x4e)
 MAC_ADDRESS(0x1cf5a4, 0x98)
@@ -4587,14 +4343,8 @@ void townManager::DoHall()
     RedrawTownScreen();
 }
 
-// The Portal of Summoning: Dungeon's external dwelling. The generator is
-// rolled lazily - if the town has no summoned creature yet,
-// SetSummoningGenerator picks one of the owner's generators at random -
-// and if there is still none
-// afterwards, the page says so and stops. Otherwise it is exactly the
-// fort page's summoning row: the generic recruit dialog over the town's
-// own garrison, with the portal's creature and its stock as slot one.
-
+// Pick an external dwelling when the portal first needs one.
+// Recruitment draws from the portal's own population.
 VA(0x005d2950, 0xEF)
 DC_ADDRESS(0x174bfc, 0x120)
 MAC_ADDRESS(0x1cf7c4, 0x12c)
@@ -4751,20 +4501,9 @@ void townManager::DoSkeletonTransformer()
     RedrawTownScreen();
 }
 
-// The town hall button, and the Grail offer that stands in front of it.
-// A hero carrying the Holy Grail into a town that has not built it, on a
-// LOCAL HUMAN player's turn, is asked whether to put it down here; every
-// other case falls through to the hall page.
-
-// Accepting the offer does NOT open the hall. The confirm arm consumes
-// the artifact, builds the Grail and returns - the grail-win check
-// tail-calls CheckEndGame(0) and both arms leave through the plain epilogue, so
-// DoHall is unreachable from inside it. Only the refuse arm, the
-// already-built arm and the not-a-grail-carrier arm reach the page.
-
-// The town that cannot legally take the Grail gets a different message
-// and gets it ONCE: gpGame->bGrailAsked is the shown-once latch, read
-// before the dialog and set after it.
+// Accepting the Grail offer builds it immediately and skips the hall.
+// If the town cannot build it, suppress repeated warnings and open
+// the hall as usual.
 VA(0x005d30d0, 0x168)
 DC_ADDRESS(0x174da0, 0x1be)
 MAC_ADDRESS(0x1cfe38, 0x254)
@@ -4800,11 +4539,9 @@ void townManager::handle_hall_click()
     DoHall();
 }
 
-// ExitTownManager (original spelling) is an ordinary
-// free function called by both Main head checks. Retail merges its two
-// expansions into the return-2 block at 0x5d32c7; absence of a retained
-// body does not change the proven external declaration into a static.
-// Mac retains the body at 0:0x1d008c and calls it at both head checks.
+// Both the turn timer and the network check can end the town visit.
+// Mac calls ExitTownManager on each path. Windows shares the exit at
+// 0x5d32c7.
 DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
 DC_LOC(5778, 6)
@@ -4817,26 +4554,11 @@ int ExitTownManager(message& msg)
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// Retail 0x5d3bd0 retains DoSkeletonTransformer (depth-1 site, budget 8377;
-// the helper's callee cost must exceed C1's 175 save limit, see its comment).
-// Locals keep their DC CodeView names (cTemp, thisPlayer, msgReceived,
-// infowin). The resource-border help row resolves as
-// akSpellEffectTraits+0xa4 in retail.
-// The hall- and castle-icon HasBuilding chains take retail's AND forms (the
-// cached mask as destination in hall tests one and two) with town.h's sized
-// `bitNumber[64]` declaration; see "Which AND operand a HasBuilding chain
-// overwrites" in docs/vc6/regalloc.md. No HasBuilding body variant moved
-// them.
-// 2026-12-10: the body is the /Od build's (od 0x6ecf70, byte-equal at /ZI):
-// cTemp, exitFlag, rightClick, i, code and building declared at the top, rightClick
-// set by if/else, the cheat loop on its own counter, the panorama interval
-// subtracted in place and named for max, code shared by the widget and
-// hover arms, the building popups passing code, the quick windows and town
-// knobs built straight from their getters, a dead boatBuilt on a failed
-// CreateBoat, CastleBank deleted without a test, the close arm first in the
-// deselect switch, exitFlag counted up, the garrison command falling through
-// to the end. With DoSkeletonTransformer out of line (its flagged braces
-// above) and the sized bitNumber declaration: 96.51 -> 100.
+// The panorama and the controls below it share the same message loop.
+// A click on a building uses the hotspot under the mouse.
+//
+// SoD 3.1 has eleven jumps to the shared right-click popup at 0x6edf3e.
+// Complete calls DoSkeletonTransformer at 0x5d3bd0.
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
@@ -4871,6 +4593,9 @@ int townManager::Main(message& msg)
         rightClick = 1;
     else
         rightClick = 0;
+    // Retail bug: the building cheat shifts a 32-bit integer before
+    // widening it to the eligibility mask. On x86 IDs 32 through 43
+    // therefore test the bits for IDs 0 through 11.
     if (giDebugBuildingToBuild != -1) {
         int build = giDebugBuildingToBuild;
         giDebugBuildingToBuild = -1;
@@ -4888,14 +4613,9 @@ int townManager::Main(message& msg)
         }
     }
 
-    // DC 5917 calls Get on its own line at function scope; 5918 and 5920
-    // each subtract the timer from it again, so the difference is unnamed.
-    // The /Od build subtracts here (no Elapsed call) and names the
-    // interval it hands max.
+    // The animation timer advances at least 150 ms per frame.
     unsigned long now = GameTime::Get();
     if (static_cast<long>(now - glTimers[0]) >= 0) {
-        // DC townmgr.cpp:5920 calls max; retail 0x5d33c2 selects
-        // the larger interval, keeping panorama updates 150 ms apart.
         long interval = now - glTimers[0];
         glTimers[0] += max(150, interval);
         DrawTown(1, 1, false);
@@ -5042,6 +4762,9 @@ int townManager::Main(message& msg)
                 if (rightClick)
                     goto buildingPopup;
                 else {
+                    // Dead in retail (never read; SoD 3.1 /Od 0x6eda8b,
+                    // unconfirmed in Complete): only a failed CreateBoat
+                    // assigns this flag.
                     int boatBuilt;
                     gpWindowManager->BroadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
@@ -5246,6 +4969,8 @@ buildingPopup:
                     }
                 }
                 break;
+            // Retail bug: the eighth growth bonus has no rollover or
+            // right-click handler. It can show the Portal of Summoning.
             case TTownScreenWindow::BONUS_0_ID:
             case TTownScreenWindow::BONUS_1_ID:
             case TTownScreenWindow::BONUS_2_ID:
@@ -5257,8 +4982,6 @@ buildingPopup:
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
                 break;
-            // Mac 0x1d1034/0x1d104c emits the two bonus arms back to back;
-            // CodeWarrior keeps case arms in source order.
             case TTownScreenWindow::BONUS_0_TEXT_ID:
             case TTownScreenWindow::BONUS_1_TEXT_ID:
             case TTownScreenWindow::BONUS_2_TEXT_ID:
@@ -5444,8 +5167,6 @@ buildingPopup:
             }
             break;
         case widget::WIDGET_DESELECT:
-            // DC line 6454 and Mac 0x1d1840 put the divide arm before the
-            // town arrows, and Mac 0x1d1854 the up arrow before the down.
             switch (msg.codeY) {
             case DIALOG_RETURN_CLOSE:
                 if (rightClick)
@@ -5453,8 +5174,6 @@ buildingPopup:
                 exitFlag++;
                 break;
             case TTownScreenWindow::DIVIDE_ID: {
-                // DC line 6454 and Mac 0x1d1820 set the split mode before
-                // redrawing both strips (retail 0x5d481a).
                 divideStatus = 1;
                 TCreatureType creatureType =
                     srcStrip->m_group->armies[srcIndex];
@@ -5491,7 +5210,6 @@ buildingPopup:
         SetCommandAndText(msg);
         return 1;
     case MESSAGE_KEY_UP:
-        // Mac 0x1d1950..0x1d1a68 emits keypad 8, keypad 2, then space.
         switch (msg.codeX) {
         case KEYCODE_KP_8:
             if (g_activeTownSlot > 0) {
@@ -5528,15 +5246,8 @@ buildingPopup:
     return 1;
 }
 
-// The town page's command dispatch over commands 0..9 (6 unused). Every
-// arm ends in townManager::ResetStrips; the selection arm broadcasts and
-// stops.
-
-// `lastHover` is cleared after the switch on every path that reaches it,
-// including the arms that refuse on IsLocalHuman; the three arms that
-// find no strip at all `return` outright and skip even that.
-
-// MoveHeroToGarrison remains an ordinary townManager member, inlined here.
+// Selection highlights the source slot. Completed actions reset both
+// strips. Missing strips return early and leave the hover state alone.
 VA(0x005d4c10, 0x53C)
 DC_ADDRESS(0x176634, 0x552)
 MAC_ADDRESS(0x1d1aa4, 0x5d8)
@@ -5694,12 +5405,7 @@ void townManager::SwapHeroes()
     NewStrips();
 }
 
-// Moving the town's visiting hero into the garrison. Only the local
-// human runs it at all - a remote or computer player reaches the same
-// state through the network path - and the move can be refused, which
-// is the one message this page puts up. Once the hero has actually
-// moved, both troop strips are invalid, so they are dropped and NewStrips
-// rebuilds them around the new arrangement.
+// Replace the army strips only after the town has accepted the hero.
 VA(0x005d5150, 0xC2)
 DC_ADDRESS(0x176bf0, 0x108)
 MAC_ADDRESS(0x1d20f0, 0x108)
@@ -5713,8 +5419,6 @@ void townManager::MoveHeroToGarrison()
         return;
 
     if (!player->add_garrison_hero(currTown)) {
-        // General text 276 - the refusal this page prints when the
-        // garrison will not take the hero.
         NormalDialog((*GameText)[GENERAL_TEXT_GARRISON_NO_ROOM],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -5727,13 +5431,8 @@ void townManager::MoveHeroToGarrison()
     NewStrips();
 }
 
-// MoveHeroToGarrison's mirror image, and the row DoCommand's
-// TOWN_COMMAND_MOVE_HERO_FROM_GARRISON arm reaches: the garrison hero comes
-// OUT onto the town square. It refuses twice - the acting player is already
-// at the eight-hero cap, or the hero has no troops to leave with (get_army()
-// is the garrison hero's own army, which took in the town's) - and only
-// then calls town::remove_garrison_hero and rebuilds the two
-// strips.
+// Moving out of the garrison requires a free hero slot and at least
+// one stack to accompany the hero.
 VA(0x005d5220, 0x1E7)
 DC_ADDRESS(0x176cf8, 0x1b8)
 MAC_ADDRESS(0x1d21f8, 0x1d4)
@@ -5768,13 +5467,8 @@ void townManager::MoveHeroFromGarrison()
     NewStrips();
 }
 
-// The town page repaint. It clears the window's own 800x600 16-bit
-// buffer, paints the panorama, then walks every town object drawing it
-// with hotspots and polling sound between each - which is what the
-// per-object PollSound is for, the panorama being slow enough to
-// starve the mixer. Then the status line, the two troop strips (with
-// the currently selected creature divided out of whichever strip holds
-// it), the town's info row, and one full-screen flush.
+// Rebuild the panorama and its hotspots before drawing the controls
+// and updating the whole screen.
 VA(0x005d5410, 0x11C)
 DC_ADDRESS(0x176eb0, 0x72)
 MAC_ADDRESS(0x1d23cc, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:09500412f306,25.3012): restore the full-screen updateScreen facade expanded at Mac 0x1d24e4..0x1d24fc; the canonical call changes the PPC frame.
@@ -5787,12 +5481,10 @@ void townManager::RedrawTownScreen()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    msg.codeY = 0x97;
+    msg.codeY = TTownScreenWindow::TOWN_TEXT_ID;
     msg.extra = reinterpret_cast<int>(townText);
     townWindow->BroadcastMessage(msg);
 
-    // The armyGroup integer roster crosses to DrawIcons' CodeView
-    // TCreatureType domain through the same four-byte representation.
     TCreatureType creature = eCreatureNone;
     if (divideStatus)
     {
@@ -5807,7 +5499,7 @@ void townManager::RedrawTownScreen()
     gpWindowManager->UpdateScreen();
 }
 
-// Clear both hovered troop selections; -2 means no slot is selected.
+// A slot index of -2 means no troop or hero is selected.
 VA(0x005d5530, 0x86)
 DC_ADDRESS(0x176f24, 0x120)
 MAC_ADDRESS(0x1d2518, 0xac)
@@ -5831,13 +5523,8 @@ void townManager::ResetStrips()
         widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
 
-// townManager::DrawTown (`(int update, int incFrame,
-// bool drawHotspots)`): the panorama repaint. The DC body clears the
-// zBuffer only when hotspots are drawn, paints the border, then walks
-// the objects; `update` is unused there and flushes the panorama band
-// here - the PC build also polls the mixer between objects.
-// RedrawTownScreen dc 0x176eb0 calls DrawTown(0, 1, 1); Main's pacing tick
-// is (1, 1, 0).
+// Animation ticks repaint only the panorama. A full town redraw
+// refreshes the hotspot buffer and updates the screen later.
 DC_ADDRESS(0x177044, 0x76)
 MAC_ADDRESS(0x1d25c4, 0xb8)
 DC_LOC(6931, 19)
@@ -5936,24 +5623,12 @@ TBuyBuildWindow::~TBuyBuildWindow()
         delete *it;
 }
 
-// The buy-build window's prerequisite-text formatter. It starts from the
-// town's hierarchy mask for this building, drops the special free-Grail
-// slot in the network-owner case, removes the buildings already active,
-// and prunes every requirement transitively included by another set bit
-// (skipping the two roots 18/24). What remains is the set of missing
-// prerequisites: their names are assembled into gText, comma-separated and
-// word-wrapped to the rollover widget's pixel width by rewriting a
-// separator byte into '\n' whenever get_string_width overflows. Building 13
-// (a second capitol) and 6 (a dock with no water) short-circuit to their
-// own refusal lines; a building the town can never build gets the generic
-// refusal; otherwise the assembled list (or GetText(220) when nothing is
-// missing) becomes the rollover text.
-// DC calls a text lookup for both lines; Complete keeps getText. Its
-// is_legal_building check is older game logic: Complete retains a call to
-// can_ever_build, which also checks dock,
-// capitol and hierarchy conditions.
-
-// The line start is reset after the heading, as in Mac.
+// The Castle tutorial waives the blacksmith requirement for the Griffin
+// Tower. Remove existing buildings and requirements implied by other
+// missing buildings, then wrap the names to fit the text widget.
+//
+// Dreamcast line 7281 reads the mask through get_building_mask.
+// Windows calls can_ever_build for the final availability check.
 VA(0x005d5be0, 0x34C)
 DC_ADDRESS(0x179090, 0x324)
 MAC_ADDRESS(0x1d3224, 0x380)  // order-map(~TBuyBuildWindow 0x5d5b70 .. BuyBuild 0x5d5f30) + anchor-callee(get_string_width/GetBuildingName) + arity(ret 8, 2 args)
@@ -6026,86 +5701,14 @@ void TBuyBuildWindow::set_prerequisite_text(const town* current_town, type_build
         m_prerequisiteText->SetText((*GameText)[GENERAL_TEXT_BUILDING_PREREQUISITES_MET]);
 }
 
-// E:\gamedcs\townmgr.cpp:7354
-// The buy-a-building transaction: put up TBuyBuildWindow, price the
-// building, run the dialog and debit the player. The cost is two parallel
-// arrays the town fills - one resource id and one amount per row - and
-// the dialog shows an amount/icon pair per row, laid out from two stack
-// tables giving the pixel x and y of the i-th of n rows. One to four rows
-// sit on a single line (y 340); five, six and seven wrap onto two (303
-// and 377), which is what makes the tables int[7][7].
+// The price includes only resources the building needs. Each entry
+// gets an icon above its amount. Prices with more than four resources
+// use two rows. A quick view hides the buttons and never charges the
+// player.
 //
-// DC locals iThisWidth, resourceIcon and resources name the icon width,
-// cached sprite and resource-type array. Its line 7429 calls the canonical
-// ResourceManager::Dispose wrapper after adding the last icon.
-// Derived widget locals reproduce retail's widget* conversion temporaries
-// for vector insertion, its extra frame slot and nested construction call.
-// Residual at 99.9819%: after the icon loop retail re-enters three live
-// ranges in the order sprite (eax), window (esi), numResources (ebx); the
-// zero-trip branch at 0x5d6279 skips all three. This compile emits window
-// first. Combining GetSprite/GetWidth in one full expression (DC row 7403)
-// is byte-flat; preserve the ordinary helper calls. Also byte-flat: the
-// sprite and width declared at the top, a for-init counter, numResources and
-// window declared at the top, pre-increment, const locals, Dispose through
-// the resource* overload or nested in the CSprite* one, and the sprite and
-// width assigned in the for-init after the counter (before it: 99.66%).
-// `message msg` at the top lowers it to 97.73%.
-
-// Located by arity: `ret 0xc` plus the ecx spill is thiscall with three
-// arguments, matching the Dreamcast roster's four-parameter declarator,
-// where the carve rows around it are `ret 8`/`ret 4`/`ret 4`.
-// Corroborated by the TBuyBuildWindow(0xca, 0x28, buildingId)
-// construction, town::get_build_cost's out-pair, the DoQuickView arm on
-// the third argument and the tail debiting gpCurrentPlayer->resources.
-// The Dreamcast call census (dc-xref-graph 0x1793b4) agrees term for
-// term: MemError x3, BroadcastMessage x7, push_back/AddWidget x2 each,
-// one textWidget, one iconWidget, one get_build_cost, one DoQuickView.
-
-// The width getter and the shared ResourceManager::Dispose expand to a
-// member read and a slot-1 virtual call. The icon width is read once
-// before the loop, as shown by the single
-// `mov ecx,[eax+0x30]` before the counted loop proves - and the row count
-// is an `int`, not the `short` get_build_cost returns: retail sign-
-// extends once (`movsx ebx,ax`) and stores four bytes, which is what
-// took this body from 55.35 to 68.08.
-
-// THE VENDORED <vector> IS RETAIL'S <vector>, and this is the negative
-// control that forecloses the obvious hypothesis (measured 2026-08-20).
-// The three synth labels retail's call multiset names here look like the
-// FREE <memory> templates rather than vector members - 0x574ce0 is a
-// 3-argument copy loop with the placement-new null test hoisted out
-// (`uninitialized_copy`), 0x48d940 the fill twin
-// (`uninitialized_fill_n`), 0x423110 a `(_Last - _First) >> 2` - and all
-// three enter through `push ebp / mov ecx,[ebp+8]`, i.e. every argument
-// on the stack, which is not what a __thiscall member looks like. They
-// ARE the members: `vector<widget*>::_Ucopy` never touches `this`,
-// because the Dinkumware allocator is an empty member at offset 0, so
-// the incoming ecx is simply dead. TTownScreenWindow settles it by
-// COUNT - _Ucopy 36 against 0x574ce0 36, _Ufill 18 against 0x8d940 18,
-// size 37 against 0x423110 37, exact on all three.
-// The experiment that proves it: rewriting the toolchain <vector>'s
-// _Ucopy/_Ufill as one-line forwards to uninitialized_copy /
-// uninitialized_fill_n - the shape those labels suggest - moves BuyBuild
-// 68.08 -> 71.60 and breaks SEVEN townmgr rows that are currently exact
-// (TThievesGuildWindow, TMageGuildWindow, TGarrisonWindow,
-// TBlacksmithWindow, TShipWindow, TBuyBuildWindow, TTavernWindow), takes
-// THallWindow 85.99 -> 83.46, TTownScreenWindow 95.59 -> 84.48 and the
-// whole tree 94.55 -> 93.43. The pinned header is right; the BuyBuild
-// gain under it is only the /Ob2 accounting moving, and confirms the
-// direction below rather than the header.
-
-// Former residual (95.12%, exact now): the multiset matched but the per-site DEPTH
-// alternates - at one insert site retail expands _Ucopy's loop and CALLS
-// _Construct per element (the cmp/je loop around 0x404dc0) where we call
-// _Ucopy whole; at another the roles reverse. That is the /Ob2
-// POSITIONAL class THallWindow documents below - a site boundary no
-// pragma can move - plus the register rotation (retail edi=0 / ebx=rows
-// / esi=window against our ebx=0 / esi=rows / edi=window) downstream of
-// the same decisions. A third dose is NOT titrated; findpath measured
-// both its extra doses losing, so stop unless the boundary moves.
-// 2026-12-06 byte-flat: a separate debit counter, a for-scoped first
-// counter, long counters and a long row count. A short row count, an
-// unsigned counter, a short width and the width read per icon are lower.
+// Dreamcast records both coordinate tables as int[7][7], resources as
+// EGameResource[7] and iThisWidth as int. The sprite width is read once
+// and ResourceManager::Dispose releases the sprite after the loop.
 VA(0x005d5f30, 0x8DA)
 DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor
@@ -6134,10 +5737,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
     // Dead in retail (never read; SoD 3.1 /Od 0x6f10a0, unconfirmed in
-    // Complete): offset and totalWidth.
-    // The /Od SoD 3.1 body (0x6f10a0) zeroes two locals nothing reads: one
-    // ahead of i, one after the cost query and again before the icon is
-    // loaded. Their names are inferred; i and numResources start at 0 too.
+    // Complete): offset and totalWidth. The latter is cleared twice.
     int offset = 0;
     int i = 0;
     int numResources = 0;
@@ -6240,9 +5840,6 @@ void TBuyBuildWindow::SetRolloverText(int codeY)
         break;
     }
 
-    // The recovered broadcast ABI carries the text address in its 32-bit
-    // integer payload (DC 0x179900:7504; retail 0x5d6810). There is no
-    // temporary message in this helper.
     BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 7,
                      reinterpret_cast<int>(gText));
     DrawWindow(true, 6, 7);
@@ -6254,13 +5851,6 @@ DC_LOC(7509, 2)  // DC stub
 void TBuyBuildWindow::SetRightClickText(int)
 {
 }
-
-// The buy-a-building panel's handler. It forwards to CAdvPopup's handler
-// first, then does one job of its own - the hover rollover line, refreshed
-// only when the widget under the cursor actually changes.
-
-// Both rollover helpers are ordinary members, inlined at the hover-change
-// calls.
 
 VA(0x005d6810, 0xFB)
 DC_ADDRESS(0x1799bc, 0xa8)
@@ -6289,12 +5879,8 @@ int TBuyBuildWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// The town screen's selection animation: one object's OUTLINE bitmap
-// has its palette entry 96 driven through the system palette's
-// 128..134 band, the whole page repainted between steps and each step
-// paced to 100 ticks, then the entry is put back and the page painted
-// once more. `objectIndex` picks the object, the rectangle is the
-// region to flush.
+// Animate the building outline by cycling a single palette entry.
+// Restore the original color before the final redraw.
 VA(0x005d6910, 0x16E)
 DC_ADDRESS(0x179a64, 0xc4)
 MAC_ADDRESS(0x1d3cd0, 0x10c)
@@ -6305,10 +5891,8 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
 {
     g_outlinedTownObjectId = objects[objectIndex]->objId;
     TPalette16& pal = objects[objectIndex]->objOutline->GetPalette();
-    // Dead in retail (never read; SoD 3.1 /Od 0x6f1e60, unconfirmed in
-    // Complete): the band's two ends, the outline's palette entry and the
-    // step's delay stored into four locals that nothing reads, named constants
-    // (names ours).
+    // SoD 3.1 at 0x6f1e60 initializes four local constants and uses
+    // their values directly in the animation loop.
     const int kFirstCycleColor = 128;
     const int kEndCycleColor = 135;
     const int kOutlineColor = 96;
@@ -6333,25 +5917,9 @@ void townManager::CycleOutline(const int objectIndex, const int x, const int y,
     gpWindowManager->UpdateScreen(x, y, w, h);
 }
 
-// Commits a purchase to the town. It repaints the page once without
-// hotspots, hands the id to town::BuildBuilding, re-syncs every
-// panorama object's visibility and hotspot-active bit from the town's
-// new `built` mask, and then fizzles the new building in over the
-// rectangle it occupies while `buildtwn.82M` plays.
-
-// Two rectangles, and the split is the point of the body. A Rampart or
-// Necropolis TOWN HALL upgrade lights TWO objects - the hall itself and
-// the faction's own extra that rides on it (EXTRA_3/4/5 for
-// town/city/capitol) - so that arm unions the two objects' boxes with
-// includes.h's min/max wrappers and fizzles with no time cap. Everything else fizzles just its own object's box over 0x42 ms.
-
-// The first DrawTown call draws without hotspots and updates the screen;
-// the later calls draw with hotspots before their respective fizzle runs.
-// The extra building ID is assigned only in the three hall cases.
-// DC 0x179b80 keeps the returned builtId in r12. SP+0x18 holds the
-// objectIndex for CycleOutline. At 0x179cd6 SP+0x20 receives w2, the
-// union width. Its other three coordinates follow that spelling.
-
+// Rampart and Necropolis hall upgrades change two parts of the
+// panorama. Animate both within a single bounding rectangle. Other
+// buildings use only the area covered by their own sprite.
 VA(0x005d6a80, 0x46F)
 DC_ADDRESS(0x179b28, 0x34a)
 MAC_ADDRESS(0x1d3ddc, 0x5e8)  // linkorder(dc row after CycleOutline) + arity(ret 4) + BuildBuilding/CycleOutline edges
@@ -6463,27 +6031,16 @@ void townManager::BuildObj(int buildingId)
     RedrawTownScreen();
 }
 
-// Fills the mage guild page. The dialog carries two parallel widget
-// runs, both laid out five rows of six by TMageGuildWindow's
-// constructor: ids 10..39 are the TPMageS.def frames and ids 40..69 the
-// spellscr.def scrolls, and this pass sorts every slot into one of the
-// three slot states and drives both runs from it.
-
-// A guild level's width comes from town.h's .data table of base counts
-// plus one for Tower's Library; a level the town cannot legally build
-// has no slots at all; and a slot the town has actually rolled a spell
-// into (below mageGuildSpellCounts[level]) is KNOWN. Conflux with the
-// Grail is the one override: every scroll shows frame 70 rather than
-// its own spell.
+// Each slot has a frame and a scroll. Hide both for absent slots
+// and show just the frame for an empty slot. In Conflux the Grail
+// replaces each available spell with the same scroll image.
 VA(0x005d6ef0, 0x1BD)
 DC_ADDRESS(0x179e74, 0x1a8)
 MAC_ADDRESS(0x1d43c4, 0x2bc)  // MAC_ABSTRACTION_FROM(tokens1:4683f38cbe85,16.7143): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 DC_LOC(7693, 103)
 void townManager::SetupMage(heroWindow* mageWin)
 {
-    // The /Od SoD 3.1 body (0x6f2620) opens by storing six shorts that
-    // nothing loads: local constants, the three slot states and the
-    // frame, scroll and Grail ids below. Their names are inferred.
+    // SoD 3.1 at 0x6f2620 initializes six short constants here.
     const short slotStocked = 0;
     const short slotEmpty = 1;
     const short slotAbsent = 999;
@@ -6682,41 +6239,12 @@ void TTavernWindow::SetRolloverText(int codeY)
     DrawWindow(false, 13, 14);
 }
 
-// The tavern's handler. Three jobs, in the compiland's usual order:
-// forward to CAdvPopup, dispatch the widget traffic, and keep the
-// background video alive on every message that reaches the bottom.
-
-// The DESELECT arm is where the dialog ends. Ids 12 (hire) and 0x7800
-// (cancel) SHARE one arm - the id itself is what goes into the window
-// manager's dialogReturn, which is why the two cases can be written
-// together - and the message is rewritten into an END_DIALOG for the
-// caller to see. Id 11 puts the thieves' guild page up modally over the
-// tavern, and the -1 it passes that constructor is the whole-map form
-// of the report.
-
-// SELECT and RIGHT_SELECT also share an arm: choosing a portrait sets
-// the page's selection, lights that portrait's frame and clears the
-// other one (the ids are `slot + 8` and `9 - slot`, a two-entry family
-// written as arithmetic), then writes the recruit's biography line. The
-// artifact count is the sum of the two hero getters and its ONLY use
-// past the sprintf is the singular fixup, which rewrites the last two
-// bytes of the formatted line in place rather than choosing a different
-// format.
-
-// The right-click qualifier on the same arm opens the full hero view
-// over the video, and the video is reopened at the tavern's own rect
-// afterwards whenever it stopped.
-
-// E:\gamedcs\townmgr.cpp
-// Mac 0x1d59e0..0x1d5a58 keeps the recruit id across both broadcasts;
-// retail does likewise. Mac 0x1d5a60..0x1d5a78 and retail retain a saved
-// const hero receiver for the artifact counts (DC current_hero at line 7962).
-// Chinese SoD 0x6f3a60 uses current_hero for both artifact counts.
-// Keeping the selected recruit private to townmgr reproduces the same
-// receiver in Complete.
-// The punctuation references gText-2/-1 at
-// 0x6973d6/0x6973d7; retail labels those same addresses as the adjacent
-// gcBotViewText+0x96/+0x97. Preserve the formatted-buffer indexing.
+// Hiring and closing both end the dialog. The caller uses the button
+// ID to decide whether to hire the selected hero. Right-clicking a
+// portrait also selects it before opening the hero window.
+//
+// Dreamcast names current_hero. Mac 0x1d5a60 and SoD 3.1 at 0x6f3a60
+// use the same hero for both artifact counts.
 VA(0x005d7b30, 0x2E1)
 DC_ADDRESS(0x17aa28, 0x314)
 MAC_ADDRESS(0x1d5870, 0x3a4)  // anchor-vtable 0x643980 slot 9 + anchor-callee(SetRolloverText 0x5d7920 + TThievesGuildWindow ctor) + arity(ret 4)
@@ -6840,14 +6368,8 @@ void TTavernWindow::Close(bool update)
     heroWindow::Close(update);
 }
 
-// The tavern chooser: builds the tavern window over the two recruitable
-// heroes the local player's tavern is currently offering
-// (playerData::recruits), broadcasts their portraits, the gold price and
-// the highlighted hero's name/class/artifact line, dims the recruit widget
-// when the hire cannot happen, then runs the modal. g_tavernRecruit is left
-// pointing at whichever hero the panel is showing so DoMapTavern/DoTownTavern
-// can hire it. Returns whether the player confirmed (dialogReturn == recruit
-// widget 0xc). Human-only text is gated on IsLocalHuman for network play.
+// Leave the chosen hero in g_tavernRecruit. The caller hires that hero
+// at the appropriate location if the player confirms.
 VA(0x005d7ec0, 0x3EA)
 DC_ADDRESS(0x17ad8c, 0x35a)
 MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-callee(TTavernWindow ctor 0x5d70b0 + BroadcastMessage) + arity(bare ret)
@@ -6941,7 +6463,6 @@ static bool DoTavern()
         g_tavernDialog->BroadcastMessage(msg);
     }
 
-    // Both retail builds disable recruitment for nonlocal players.
     if (!gpCurPlayer->IsLocalHuman())
         g_tavernDialog->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(false);
     g_tavernDialog->DoModal(false);
@@ -6964,11 +6485,8 @@ void DoMapTavern(type_point point)
         g_tavernRecruit->hire(giCurPlayer, point);
 }
 
-// The town uses the same chooser in town mode. Hiring makes the new hero
-// the visitor before either lookup of occupyingHero. The first lookup
-// supplies the portrait for the replacement army strip. Both strips redraw
-// without a divided stack, and the 494x64 band fades in while the sample
-// plays. The second lookup supplies the hero for the building effect.
+// Hiring makes the new hero the visitor. Fade in the new army strip
+// before applying the town's special building effect.
 VA(0x005d82b0, 0x1D0)
 DC_ADDRESS(0x17b154, 0x1c4)
 MAC_ADDRESS(0x1d61c8, 0x1f4)
@@ -7002,14 +6520,8 @@ void townManager::DoTownTavern()
     }
 }
 
-// Inferno's Castle Gate: pick another Inferno town of the player's that
-// has the gate built and no visiting hero, and teleport this town's
-// visiting hero there. The window is towngatewindow.obj's, built with
-// `adventure_spell` false because this is the town-screen entry rather
-// than the adventure-map spell.
-
-// Dreamcast calls MoveHero (dc 0x17b428) and ChangeTown (dc 0x16b9e4).
-
+// An Inferno gate can send the visitor to another friendly Inferno
+// with a gate and an empty visiting slot.
 VA(0x005d8480, 0x261)
 DC_ADDRESS(0x17b318, 0x10e)
 MAC_ADDRESS(0x1d63bc, 0x1f8)  // anchor-callee TTownGateWindow ctor/AddTown/DoModal + arity(bare ret)
@@ -7058,47 +6570,19 @@ void townManager::MoveHero(town* fromTown, town* toTown)
     int heroId = fromTown->occupyingHero;
     hero* movingHero = gpGame->GetHero(heroId);
     // Dead in retail (never used; SoD 3.1 /Od 0x6f4860, unconfirmed in
-    // Complete): the owner's record, fetched and never read (Dreamcast
-    // leaves two unrecorded lines here).
+    // Complete): the owner's record is fetched before the teleport.
     playerData* owner = &gpGame->player[movingHero->playerOwner];
     gpAdvManager->TeleportTo(movingHero, toTown->get_location(), NULL, false, false, false);
     toTown->GiveSpells(NULL);
 }
 
-// The compiland's largest body: the fort page, eight dwelling rows of
-// eleven widgets each over a faction background. Six rows are written
-// out unconditionally and the fourth pair sits behind `use8` - two
-// dwellings side by side when Dungeon's Portal of Summoning has an
-// external dwelling to show, one centred dwelling otherwise - which is
-// why every group of eight ends in the same if/else and why the else
-// arm's x is the midpoint of the pair it replaces.
-
-// Retail retains operator[] (with GetText expanded in it) at 0x5cc8d0 for
-// the 54 general-text lookups below.
-// A named base-widget sprite local and unsigned index are byte-flat. A
-// while-form final widget traversal does not recover the insert boundary
-// below. Keep push_back.
-// DC 8276..8281 record the castle-type stores as if / else if / else: one
-// scope for the unbraced first arm, then the else arm's nested if with its
-// own two unbraced arms. Retail likewise stores castleType in each arm; a
-// single value-ternary assignment scores lower (99.90%).
-// DC 8622..8628, Mac retail and Windows retail all register the widgets in
-// place (retail calls vector begin/end, AddWidget and MemError here), not
-// through heroWindow::AddWidgetsToMessageStream. Dreamcast's scopes record
-// every single-statement use8 else arm unbraced (one scope where a braced
-// arm has two) and no separate summoned-type statement before the strcpy
-// (8311..8314); restoring both lowers the root cb from 16062 to 16017, and
-// the in-place loop then keeps retail's calls (99.6416 -> 99.9657).
-// Mac retail keeps vector operator[] (0x2a0c) at all 54 text sites, DC
-// records TTextResource::operator[] there and the /Od SoD 3.1 build calls
-// the operator[] forwarder: `(*GameText)[id]`; the 54 retained calls are to
-// operator[]'s own copy (0x5cc8d0).
-// DC 8256 calls ResourceManager::del_Spr_from_Cache() first (a console
-// operation; Complete's helper is empty). The /Od SoD 3.1 Windows body
-// (0x6f4900) goes from the vtable store straight to Widgets.reserve(156):
-// no such call on Windows, and without it the push_back at the 0x31 text
-// widget expands its insert-nested begin as retail does (root cb 16001,
-// inside retail's 15920..16003 window; 99.97% with the call).
+// The fort window normally centers the seventh dwelling on the last
+// row. When the Portal of Summoning has a creature available, it takes
+// the right half of that row and the seventh dwelling moves left.
+//
+// SoD 3.1 at 0x6f4900 reserves the widgets without clearing the console
+// sprite cache. Dreamcast and Windows use TTextResource::operator[] at
+// all 54 text lookups and register the widgets in the constructor.
 VA(0x005d86f0, 0x445A)
 DC_ADDRESS(0x17b48c, 0x3c68)
 MAC_ADDRESS(0x1d6668, 0xa4e0)
@@ -7589,12 +7073,6 @@ TCastleWindow::~TCastleWindow()
         delete *it;
 }
 
-// ---------------------------------------------------------------------
-
-// After Complete's 0x60-byte CAdvPopup base, use8 is at +0x60, then
-// CastleBank at +0x64 and SpriteWidget at +0x68.
-// ---------------------------------------------------------------------
-
 DC_ADDRESS(0x17f4f8, 0x54)
 MAC_ADDRESS(0x1e0bf8, 0xd0)
 DC_LOC(8762, 12)
@@ -7610,28 +7088,11 @@ void TCastleWindow::ShowText()
     gpWindowManager->UpdateScreen(10, 556, 726, 19);
 }
 
-// E:\gamedcs\townmgr.cpp:8776
-// The fort page's rollover line. `msg->codeY` is the widget under the
-// cursor and each band of codes names a different thing: the six cost
-// columns, the seven dwelling rows (whose creature name only appears
-// once the dwelling is actually built), the two town-screen building
-// bands, and the exit button. Anything else clears the line.
+// The six statistic labels each span eight creature slots. A dwelling
+// shows recruitment text only after it has been built.
 //
-// Mac 0x1e0df8..0x1e0e20 expands the plural GetArmyName guard;
-// DC townmgr.cpp:8788 names that helper and the public text accessor.
-// Keep both calls in the format expression, as in the retained source row.
-
-// Complete expands the ordinary ShowText member at the shared tail.
-
-// DC 8777..8795 tests the two low bands with if / else if; DC 8798 then
-// switches on the code (jump table at dc 0x17f612): the eight resource
-// texts, the seven resource borders, the exit button and a default. VC6
-// turns that switch into retail's compare tree (`cmp 0x3f1 / jge`, then
-// `cmp 0x7800 / je`).
-// DC reads msg's codeY from the message each time (0x17f55c and again at
-// 0x17f5c8 after the HasBuilding call), so there is no local copy of it, and
-// line 8788 spells the dwelling lookup again inside the army-name argument.
-// DC declares message&; Complete passes the same one-word address.
+// Dreamcast line 8788 calls GetArmyName with the current dwelling.
+// Mac 0x1e0df8..0x1e0e20 uses the plural form.
 VA(0x005dcbf0, 0x25A)
 DC_ADDRESS(0x17f54c, 0x19c)
 MAC_ADDRESS(0x1e0cc8, 0x238)  // anchor-bracket + `ret 4` arity + ShowText tail
@@ -7689,12 +7150,8 @@ void TCastleWindow::SetRolloverText(message& msg)
     ShowText();
 }
 
-// One dwelling row's buy button. `i` is the fort page's ROW, and the
-// dwelling it currently shows is the manager's own column byte; the row
-// does nothing at all unless that dwelling is active in the town.
-// The dialog is built on the heap, run modally through the executive and
-// freed with a plain operator delete, and then the page's resource bar and
-// this row's growth count are refreshed.
+// Recruiting from a dwelling updates the resource bar and the
+// remaining population for that row.
 VA(0x005dce50, 0x126)
 DC_ADDRESS(0x17f6e8, 0x130)
 MAC_ADDRESS(0x1e0f00, 0x148)  // anchor-callee(recruitUnit ctor 0x551560) + arity
@@ -7716,9 +7173,6 @@ void TCastleWindow::Recruit(int i)
                          reinterpret_cast<int>(gText));
     }
 }
-
-// The fort page's handler, slot 9 of vtable 0x6439bc. Three jobs: the
-// rollover line, the row clicks, and the dwelling animations.
 
 VA(0x005dcf80, 0x401)
 DC_ADDRESS(0x17f818, 0x4f0)
@@ -7894,28 +7348,11 @@ int TCastleWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// E:\gamedcs\townmgr.cpp:9067
-// The fort page, filled in one pass. Every line of it is broadcast to the
-// page rather than written through the manager, which is why the window
-// arrives as an argument even though the manager owns the town.
-
-// The first loop settles which dwelling each of the seven rows SHOWS -
-// the upgrade when the town has built it, the base otherwise - and parks
-// that id in the manager's own column byte, where ::Recruit and the two
-// loops below all read it again. The second fills each row's three text
-// lines; the third copies the row creature's whole traits record onto the
-// stack and prints the six stat columns out of it. The summoning portal
-// is the eighth row, and it is fixed: its codes are exactly the seven-row
-// ones at i == 7 - except the growth column, which the portal has none of.
-// DC 9118/9170 test the built dwelling through town::HasBuilding and
-// 9127/9140 name each row through GetArmyName(type, 2); retail expands both.
-// The row bases are const shorts (DC names BUILDING_ICON_ID, the first; the
-// other names are ours) and the damage suffix is DC's cTemp.
-// Dead in retail (never read; SoD 3.1 /Od 0x6fd850, unconfirmed in
-// Complete): CREATURE_ID, 0x11, the base nothing here reads.
-// SoD 3.1 /Od 0x6fd850 form: the bases' order and the text sent straight
-// to BroadcastMessage.
-
+// Choose the upgraded dwelling where available. The Portal of
+// Summoning adds an eighth slot with a population and no growth.
+//
+// Dreamcast calls GetArmyName with a count of two for both kinds
+// of slots. SoD 3.1 at 0x6fd850 stores the widget IDs as shorts.
 VA(0x005dd390, 0x67E)
 DC_ADDRESS(0x17fd08, 0x4fa)
 MAC_ADDRESS(0x1e1580, 0x6c4)  // anchor-bracket + arity + townManager thiscall
@@ -7925,6 +7362,8 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 {
     const short BUILDING_ICON_ID = 1;
     const short BUILDING_NAME_ID = 9;
+    // Dead in retail (never read; SoD 3.1 /Od 0x6fd850, unconfirmed in
+    // Complete): this window sets text and icons but leaves the borders alone.
     const short CREATURE_ID = 0x11;
     const short CREATURE_NAME_ID = 0x19;
     const short AVAILABLE_ID = 0x21;
@@ -8049,33 +7488,20 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     }
 }
 
-// Each category ranks the players, grouping tied flags in the same column.
-// Each surviving player then gets a crest and, as more guilds are built,
-// the strongest hero, primary skills, personality and strongest creature.
-// The portrait, skill rows, personality and creature are centered in the
-// column. The flags have their own layout for each possible tie size.
+// Tied players share a column in each ranking. Each surviving player
+// also gets a column for the best hero, skills, personality and best
+// creature. The number of guilds determines how much the player sees.
 //
-// DC 9289..9298 gives the guild-count ladder. DC 9335..9345 and Mac
-// 0x1e1e38..0x1e1ecc advance one shared endpoint for ties. Both the
-// category pass and the player pass use the same signed procedure-scope
-// counters. DC 9389/9427/9500/9520 jumps to the final player increment.
-// DC 9414..9415 loads the portrait before allocating the widget.
-//
-// SoD 0x6fe080 stores the first column center and spacing as local shorts.
-// VC6 folds the centered left edges to constants at /Od (0x6febfd,
-// 0x6fecdd, 0x6ff47e). Hardcoding those edges and the row offsets gives
-// 98.15% in Complete. Subtracting the half widths from each column center
-// preserves the expansions in the two vector inserts without extra checks.
+// Dreamcast lines 9335..9345 and Mac 0x1e1e38..0x1e1ecc advance a
+// shared index through each tie. SoD 3.1 at 0x6fe0a4..0x6fe0f2
+// stores fourteen layout constants, including the first column's
+// center and the spacing between columns.
 VA(0x005dda10, 0x145F)
 DC_ADDRESS(0x180204, 0xeaa)
 MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategoryStats 0x5dee70) + anchor-callee(GetNumThievesGuilds/GetLocalPlayerGamePos) + arity(ret 4)
 DC_LOC(9206, 389)
 void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 {
-    // The /Od SoD 3.1 body (0x6fe080) opens by storing fourteen shorts:
-    // local layout constants, most of them folded into the code below
-    // (DC names SetupWell's like constants in capitals). Their names are
-    // inferred.
     const short FIRST_COLUMN_X = 284;
     const short COLUMN_WIDTH = 66;
     const short FIRST_ROW_Y = 40;
@@ -8097,8 +7523,8 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     int index2;
     long value[kNumPlayers];
     signed char index[kNumPlayers];
-    // DC line 9243 constructs the original `msg` before the player/stat
-    // passes; nothing reads it.
+    // Dead in retail (never used; SoD 3.1 /Od 0x6fe0fe, unconfirmed in
+    // Complete): Dreamcast line 9243 also constructs this message.
     message msg;
     int numStats;
     hero* iBestHero;
@@ -8131,7 +7557,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     // Dead in retail (never read; SoD 3.1 /Od 0x6fe603, unconfirmed in
     // Complete): the rank strips' x positions, as the constructor lays
     // them out.
-    int stripX[TTownScreenWindow::GUILD_PLAYER_COLUMNS - 1] = {
+    int stripX[kNumPlayers - 1] = {
         317, 383, 449, 515, 581, 647, 713
     };
 
@@ -8139,13 +7565,13 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     if (iThievesGuilds == -1)
         iThievesGuilds = gpGame->GetNumThievesGuilds(gamePos);
 
-    if (iThievesGuilds >= TTownScreenWindow::GUILD_COUNT_5)
+    if (iThievesGuilds >= GUILDS_FOR_INCOME)
         numStats = 9;
-    else if (iThievesGuilds == TTownScreenWindow::GUILD_COUNT_4)
+    else if (iThievesGuilds == GUILDS_FOR_BEST_CREATURE)
         numStats = 8;
-    else if (iThievesGuilds == TTownScreenWindow::GUILD_COUNT_3)
+    else if (iThievesGuilds == GUILDS_FOR_PERSONALITY)
         numStats = 6;
-    else if (iThievesGuilds == TTownScreenWindow::GUILD_COUNT_2)
+    else if (iThievesGuilds == GUILDS_FOR_HERO_SKILLS)
         numStats = 4;
     else
         numStats = 2;
@@ -8202,7 +7628,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     for (i = 0; i < kNumPlayers; i++) {
         while (playerIndex < kNumPlayers && gpGame->playerDead[playerIndex])
             playerIndex++;
-        if (playerIndex == TTownScreenWindow::GUILD_PLAYER_COLUMNS)
+        if (playerIndex == kNumPlayers)
             break;
 
         m_owners[i] = playerIndex;
@@ -8210,7 +7636,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                          i + PLAYER_CREST_ID, reinterpret_cast<int>(gText));
 
-        if (iThievesGuilds < 1)
+        if (iThievesGuilds < GUILDS_FOR_BEST_HERO)
             goto nextPlayer;
         iBestHero = NULL;
         iBestHeroValue = 0;
@@ -8235,7 +7661,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 0x800));
             AddWidget(Widgets.back(), -1);
         }
-        if (iThievesGuilds < 2)
+        if (iThievesGuilds < GUILDS_FOR_HERO_SKILLS)
             goto nextPlayer;
         if (iBestHero) {
             thisHero = iBestHero;
@@ -8278,7 +7704,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 font::PRIMARY, i + BEST_HERO_KNOWLEDGE_P0, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
         }
-        if (iThievesGuilds < TTownScreenWindow::GUILD_COUNT_3)
+        if (iThievesGuilds < GUILDS_FOR_PERSONALITY)
             goto nextPlayer;
         strcpy(gText,
                cPersonality[gpGame->player[playerIndex].personality]);
@@ -8289,7 +7715,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                          "smalfont.fnt"),
             font::PRIMARY, -1, 1, 0, 8));
         AddWidget(Widgets.back(), -1);
-        if (iThievesGuilds < TTownScreenWindow::GUILD_COUNT_4)
+        if (iThievesGuilds < GUILDS_FOR_BEST_CREATURE)
             goto nextPlayer;
         iBestMonster = -1;
         iBestMonsterValue = 0;
@@ -8342,8 +7768,6 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     m_resourceDisplay->Update(false, false);
 }
 
-// 0x4baba0 (claimed in src/Game/game.cpp), which has no header declaration of
-// its own; this is the file-local fallback the header discipline allows.
 int GetNumObelisks(int whichPlayer);
 
 VA(0x005dee70, 0x2F0)
@@ -8422,8 +7846,7 @@ void GetCategoryStats(int whichCat, long value[], signed char index[])
     }
 }
 
-// The compiland's last row: an in-place descending selection sort over a
-// value/index pair, the tail of the thieves-guild statistics build.
+// Sort scores in descending order and carry each player's index along.
 VA(0x005df160, 0x9F)
 DC_ADDRESS(0x181350, 0xb4)
 MAC_ADDRESS(0x1e3164, 0xa4)
