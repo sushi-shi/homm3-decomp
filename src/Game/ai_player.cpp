@@ -6012,8 +6012,9 @@ type_AI_initializer::type_AI_initializer()
     };
     int i;
     memset(g_oneUseFlags, 0, sizeof(g_oneUseFlags));
-    for (i = 0; const_one_use_events[i]; ++i)
+    for (i = 0; const_one_use_events[i]; ++i) {
         g_oneUseFlags[i] = 1;
+    }
     memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
     for (i = 0; const_visibility_values[i]; ++i) {
         int event = const_visibility_values[i++];

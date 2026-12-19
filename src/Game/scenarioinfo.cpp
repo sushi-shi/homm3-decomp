@@ -710,8 +710,9 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 {
     message msg;
 
-    for (int i = 107; i <= 111; ++i)
+    for (int i = 107; i <= 111; ++i) {
         GetWidget(i)->enable(false);
+    }
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
