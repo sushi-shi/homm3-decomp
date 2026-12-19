@@ -104,6 +104,22 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(verify.compare(left, other)[0], "different")
 
 
+class HeaderWriterTest(unittest.TestCase):
+    def job(self, unit, *flags, image="h3maped"):
+        return verify.Job(image, unit, f"src/{unit}.cpp", ["/c", *flags], [])
+
+    def test_a_reader_brings_its_writer(self):
+        writer = self.job("StdAfx", '/Yc"StdAfx.h"')
+        reader = self.job("Army", '/Yu"StdAfx.h"')
+        other = self.job("StdAfx", '/Yc"StdAfx.h"', image="h3ccmped")
+        plain = self.job("rmg", "/YX", image="game")
+        everything = [writer, reader, other, plain]
+        self.assertEqual(verify.with_header_writers([reader], everything), [reader, writer])
+        self.assertEqual(verify.with_header_writers([plain], everything), [plain])
+        self.assertEqual(verify.with_header_writers([writer, reader], everything),
+                         [writer, reader])
+
+
 class VerifyDirTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
