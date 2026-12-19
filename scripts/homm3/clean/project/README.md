@@ -163,3 +163,10 @@ from the original game.
 - [Loki 1.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) covers the Linux map editor built with GCC 2.95.2.
 
 </details>
+
+## Thanks
+
+Names come first from the game's own releases with symbols (Dreamcast,
+Linux, Mac). Where those are silent, about 130 names (key codes, creature
+flags, combat actions, magic terrains and dialog types) follow
+[NH3API](https://github.com/void2012/NH3API).
