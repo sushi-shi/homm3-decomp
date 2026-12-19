@@ -81,8 +81,10 @@ def response_file(argument: str, scratch: list[Path]) -> str:
     except OSError:
         return "@" + translate(name)
     tokens = re.findall(r'(?:[^\s"]+|"[^"]*")+', text)
-    copy = Path(tempfile.mkstemp(prefix=".vc6wine-", suffix=".rsp",
-                                 dir=path.parent if path.parent.is_dir() else None)[1])
+    fd, filename = tempfile.mkstemp(prefix=".vc6wine-", suffix=".rsp",
+                                    dir=path.parent if path.parent.is_dir() else None)
+    os.close(fd)
+    copy = Path(filename)
     copy.write_text("\n".join(translate(token) for token in tokens) + "\n",
                     encoding="latin-1")
     scratch.append(copy)
@@ -114,6 +116,49 @@ INCLUDE_DIRS = {
     "msvc5.0": r"C:\Program Files\DevStudio\VC\INCLUDE",
     "msvc6-rtm": r"C:\Program Files\Microsoft Visual Studio RTM\VC98\INCLUDE",
 }
+
+
+def header_deps(source: Path, includes: list[Path]) -> list[Path]:
+    """VC6 predates /showIncludes. Follow project includes on both sides of #if."""
+    include = re.compile(rb'^\s*#\s*include\s*[<"]([^>"]+)[>"]', re.MULTILINE)
+    entries = {}
+
+    def lookup(folder: Path, name: str):
+        # Wine accepts backslashes and mismatched case on Linux.
+        for part in name.replace("\\", "/").split("/"):
+            if part in (".", ".."):
+                folder = folder if part == "." else folder.parent
+                continue
+            if folder not in entries:
+                entries[folder] = ({p.name.lower(): p for p in folder.iterdir()}
+                                   if folder.is_dir() else {})
+            folder = entries[folder].get(part.lower())
+            if folder is None:
+                return None
+        return folder if folder.is_file() else None
+
+    seen = {source}
+    pending = [source]
+    while pending:
+        parent = pending.pop()
+        for item in include.findall(parent.read_bytes()):
+            for folder in (parent.parent, *includes):
+                path = lookup(folder, os.fsdecode(item))
+                if path is not None:
+                    if path not in seen:
+                        seen.add(path)
+                        pending.append(path)
+                    break
+    return sorted(seen - {source})
+
+
+def depfile(obj: Path, args: list[str]) -> None:
+    def escape(path: Path) -> str:
+        return str(path).replace("$", "$$").replace(" ", "\\ ").replace("#", "\\#")
+
+    roots = [Path(arg[2:]).resolve() for arg in args if arg.startswith(("-I", "/I"))]
+    headers = header_deps(Path(args[-1]).resolve(), roots)
+    Path(str(obj) + ".d").write_text(escape(obj) + ": " + " ".join(map(escape, headers)) + "\n")
 
 
 def wine_run(command: list[str], env=None) -> tuple[int, str]:
@@ -232,6 +277,7 @@ def main() -> int:
         directories = [d for d in environment.get(f"VC6WINE_{variable}", "").split(";") if d]
         environment[variable] = ";".join(windows(d) if d.startswith("/") else d
                                          for d in directories)
+    original = list(arguments)
     if tool == "cl" and environment.get("VC6WINE_PROFILE"):
         freeze(environment, game_compile(arguments, environment, msvc))
     if (tool == "link" and environment.get("VC6WINE_FAKETIME")
@@ -261,6 +307,8 @@ def main() -> int:
             print(f"vc6-wine: {TOOLS[tool]} exited 0 without writing "
                   + ", ".join(str(p) for p in expected if not p.is_file()), file=sys.stderr)
             return 1
+        if code == 0 and tool == "cl" and expected:
+            depfile(expected[0], original)
         return code
     finally:
         for path in scratch:
