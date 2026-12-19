@@ -731,6 +731,11 @@ def _layout_diagram(lines: list[str]) -> bool:
     if len(lines) < 2:
         return False
     text = "\n".join(lines)
+    if text.count("|") >= 2 and re.search(r"\+-{2,}\+", text):
+        # Boxed ranges can be widget IDs, inventory slots or map coordinates.
+        text = re.sub(r"\b\d+\.\.\d+\b", " ", text)
+        text = re.sub(r"\+-{2,}\+", " ", text)
+        return evidence(_BYTE_COLUMN.sub(" ", text)) is None
     text, columns = _BYTE_COLUMN.subn(" ", text)
     text, ranges = _BYTE_RANGE.subn(" ", text)
     if ranges < 2 and (columns < 2 or not any(_table_line(line) for line in lines)):

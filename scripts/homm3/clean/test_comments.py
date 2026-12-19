@@ -266,8 +266,10 @@ class MixedTest(unittest.TestCase):
         for diagram in (
             "// player    AI      contents\n// +0x108    +0x18   production\n"
             "// +0x128    +0x38   values\n",
-            "// +0x1f6a0  +----------------------+\n//           | setup options        |\n"
+            "// +0x1f6a0  +----------------------+ 0x1cc\n//           | setup options        |\n"
             "// +0x1f86c  +----------------------+\n",
+            "//       x=23\n//        +-------------------------+\n"
+            "// y=25   | row 0   IDs 200..399    |\n//        +-------------------------+\n",
             "//   0..12    color and hero IDs\n// 126..141   visit flags\n"
             "// 142        placement help\n// 143..144   artifact offers\n",
             "// Byte offsets\n//   +0x18           +0x34\n//   [ skill slots ] | [ towns ]\n"
