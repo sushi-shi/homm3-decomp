@@ -1,4 +1,5 @@
-"""The forced link's moves change only section order, .bss offsets and fold marks."""
+"""The forced link's moves change only section order, .bss offsets, fold marks
+and checksums."""
 import struct
 import tempfile
 import unittest
@@ -125,6 +126,16 @@ class FoldMarkTest(unittest.TestCase):
     def test_only_link_6_00_8447_is_patched(self):
         with self.assertRaises(ValueError):
             icf_order.patch_linker(bytes(0x40000))
+
+
+class ChecksumTest(unittest.TestCase):
+    def test_a_checksum_row_sets_the_section_records_checksum(self):
+        data = coff([(".text", "_f", 16, 0), (".text", "_g", 16, 0)])
+        moved = probe(data, ["unit\tchecksum\t_g\tset\t0x1234abcd"])
+        obj = CoffObject(moved)
+        sums = {s.section: struct.unpack_from("<I", moved, s.offset + 18 + 8)[0]
+                for s in obj.symbols.values() if s.name == ".text"}
+        self.assertEqual(sums, {1: 0, 2: 0x1234ABCD})
 
 
 if __name__ == "__main__":
