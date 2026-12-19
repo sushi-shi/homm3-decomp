@@ -2289,11 +2289,15 @@ def vc6_data_name(mangled: str, candidates, unit: str) -> str | None:
     # every occurrence, the recurrence in the datum's type included, where
     # VC6 back-references the scope (`VTPattern@2@B`).
     clang_anon = re.compile(r"\?A0x[0-9A-Fa-f]+@|\?%[^@]+@")
-    # a namespace-scope const object has internal linkage, and VC6 emits it
-    # under its bare C name (`_castleGenerator2`), whatever its namespace
-    internal = re.fullmatch(r"\?(\w+)@(?:\?A0x[0-9A-Fa-f]+@|\?%[^@]+@)?@3.*B", mangled)
-    if internal and "_" + internal.group(1) in candidates:
-        return "_" + internal.group(1)
+    # VC6 emits internal namespace constants under their C name. A named
+    # namespace can enclose the anonymous one (ResourceManager's const
+    # archive ID arrays). Only accept namespace components before @@3.
+    internal = re.fullmatch(
+        r"\?(\w+)@(?:(?:\?A0x[0-9A-Fa-f]+|\?%([^@]+))@(?:[A-Za-z_$][\w$]*@)*)?@3.*B",
+        mangled)
+    if (internal and (not internal[2] or own_anonymous_scope(internal[2], unit))
+            and "_" + internal[1] in candidates):
+        return "_" + internal[1]
     if not (clang_anon.search(mangled) or msvc_names.LOCAL_STATIC_SCOPE.search(mangled)):
         return None
 
