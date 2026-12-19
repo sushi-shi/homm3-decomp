@@ -670,6 +670,18 @@ public:
     int RiverIndex : 8;
     TRoadType RoadSet : 8;
     int RoadIndex : 8;
+    // cellFlags from bit 0. Bits 0 to 5 hold the map file's flip bits
+    // in the same positions.
+    //
+    //      15    13 12 11 10  9  8  7  6  5  4  3  2  1  0
+    //     +--------+--+--+--+--+--+--+--+--+--+--+--+--+--+
+    //     | unused |tr|sh|--|cs|bl|an|pa|dv|dh|rv|rh|gv|gh|
+    //     +--------+--+--+--+--+--+--+--+--+--+--+--+--+--+
+    //
+    // gh gv, rh rv, dh dv: the ground, river and road image is flipped
+    // horizontally or vertically. pa passable, an animated, bl blocked,
+    // cs coast, sh a boat site the AI can afford during its search,
+    // tr trigger, -- unused.
     union {
         struct {
             unsigned short GroundFlippedHorizontal : 1;
@@ -689,6 +701,17 @@ public:
         unsigned short cellFlags;
     };
     // Each object covering this square contributes one entry.
+    //
+    //     0          2           3          4
+    //     +----------+-----+-----+----------+
+    //     |  object  |  Y  |  X  |  height  |
+    //     +----------+-----+-----+----------+
+    //                 7..4  3..0
+    //
+    // Byte offsets above, bits of byte 2 below. X and Y count cells
+    // left and up from the object's origin, the bottom right cell of
+    // its footprint. StampObject keeps each list sorted by height,
+    // lowest first; underlays have height 0.
     struct TObjectCell {
         unsigned short ObjectIndex;
         char CellX : 4;
