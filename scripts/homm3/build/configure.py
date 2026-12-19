@@ -172,19 +172,57 @@ def precompiled_header_readers(profiles: dict[str, list[str]],
     return readers
 
 
-def automatic_headers(profiles, units, retail):
-    """First source in Developer Studio order for each named /YX prefix.
+def project_order(units, retail):
+    """The game's Developer Studio file order, in which it compiles and links.
 
-    A bare /YX scans the file's own leading includes. It must not replace
-    the shared file, even when both compiles happen to start with <string>.
+    The IDE kept its files sorted by name. Original names the checkout does
+    not use come from retail_source; objects without a unique code position
+    take their reviewed predecessor (config/retail/link-order.tsv).
     """
-    creators = {}
+    from homm3.build.link_order import REVIEWED, insert_after
+    from homm3.core import tsv
+    by_name = {u["unit"]: u for u in units}
+    after = {}
+    if paths.is_game() and REVIEWED.is_file():
+        after = {row["unit"]: row["after"] for row in tsv.read(REVIEWED)[2]
+                 if row["unit"] in by_name}
+    ordered = sorted((n for n in by_name if n not in after),
+                     key=lambda n: retail[n].source.rsplit("\\", 1)[-1].lower())
+    insert_after(ordered, list(after), after)
+    return [by_name[n] for n in ordered]
+
+
+def automatic_headers(profiles, units, retail):
+    """The creator of the automatic precompiled header each unit reads.
+
+    Developer Studio compiles the project's files in order into one .pch.
+    With /YX<header>, a file that starts with that header reuses the file
+    the previous such compile wrote. A file that does not read the header
+    precompiles its own leading includes instead and so replaces it, and
+    the next file of the header creates it again. Each creator gets a file
+    of its own here, so that its readers can compile in parallel. A file
+    without the header keeps a private file (cc_wrap's <obj>.pch).
+    """
+    named = lambda flags: next((f[3:].strip('"') for f in flags
+                                if f.upper().startswith("/YX") and len(f) > 3), None)
+    if not any(named(profiles[u["flags"]]) for u in units):
+        return {}
     owners = {}
-    for unit in sorted(units, key=lambda u: retail[u["unit"]].source.rsplit("\\", 1)[-1].lower()):
+    current = None
+    for unit in project_order(units, retail):
         flags = profiles[unit["flags"]]
-        header = next((f[3:] for f in flags if f.startswith("/YX") and f[3:]), None)
-        if header and not any(f.startswith("/Fp") for f in flags):
-            owners[unit["unit"]] = creators.setdefault(header, unit["unit"])
+        if not any(f.upper().startswith("/YX") for f in flags):
+            continue
+        header = named(flags)
+        forced = [f[3:].strip('"').lower() for f in flags if f.upper().startswith("/FI")]
+        reads = (header is not None and forced and forced[0] == header.lower()
+                 and not any(f.upper().startswith("/FP") for f in flags))
+        if not reads:
+            current = None
+            continue
+        if current is None:
+            current = unit["unit"]
+        owners[unit["unit"]] = current
     return owners
 
 

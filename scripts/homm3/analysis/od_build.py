@@ -1266,8 +1266,16 @@ def od_presentation(unit: str, complete: str, table: dict[str, tuple[str, int | 
 # In /ZI builds a fresh /YX folds the source path to lower case while
 # reusing the prefix preserves it. Both emit the terrain masks in hash
 # order. Explicit /Yu reverses them. See docs/vc6/data-layout.md.
-OD_PCH_UNIT = "adventuremapwindow"
-OD_PCH = "/YXstring"
+def od_pch_owners(root: Path) -> dict[str, str]:
+    """{unit: the unit whose compile wrote the automatic header it reads},
+    in project order as the game's Ninja graph has it (configure)."""
+    from homm3 import manifest
+    from homm3.build import configure
+    from homm3.core import retail_source
+    config = manifest.load(root / "config/units.toml")
+    game = [row for row in config["unit"] if not row.get("library")]
+    return configure.automatic_headers(config["flags"], game,
+                                       retail_source.presentations(root, config["unit"]))
 
 
 def compile_jobs(root: Path, units: list[str] | None = None) -> list[tuple[str, str, list[str], list[str]]]:
@@ -1429,10 +1437,13 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
     from threading import Lock
     writers = {out: Lock(), side: Lock()}
 
+    owners = od_pch_owners(root)
+    creators = set(owners.values())
+
     def cl(folder, unit, source, retail, flags):
         obj = folder / f"{unit}.obj"
-        shared = OD_PCH in flags
-        prefix = ["--auto-pch", OD_PCH_UNIT] if shared else []
+        shared = unit in owners
+        prefix = ["--auto-pch", owners[unit]] if shared else []
         pdb = "Heroes3" if shared else unit
         with writers[folder] if shared else nullcontext():
             r = subprocess.run([sys.executable, "-m", "homm3.core.cc_wrap", "--out", str(obj),
@@ -1452,15 +1463,16 @@ def compile_units(root: Path, out: Path, units: list[str] | None = None, jobs: i
         if ok and cl(side, unit, source, retail, flags):
             (out / f"{unit}.names").write_text("\n".join(object_symbols(side / f"{unit}.obj")) + "\n")
         for path in side.glob(f"{unit}.*"):
-            if path.name != OD_PCH_UNIT + ".pch":
+            if not (unit in creators and path.suffix == ".pch"):
                 path.unlink()
         return unit, ok
 
-    if any(OD_PCH in flags for _, _, _, flags in game):
-        producer, = compile_jobs(root, [OD_PCH_UNIT])
+    # Each automatic header's writer compiles before the files that read it.
+    needed = sorted({owners[job[0]] for job in game if job[0] in owners})
+    for producer in compile_jobs(root, needed):
         if not run(producer)[1]:
-            return [OD_PCH_UNIT]
-        game = [job for job in game if job[0] != OD_PCH_UNIT]
+            return [producer[0]]
+    game = [job for job in game if job[0] not in needed]
     failed = []
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for unit, ok in pool.map(run, game):
