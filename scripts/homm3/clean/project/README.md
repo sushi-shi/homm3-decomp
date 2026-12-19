@@ -11,13 +11,38 @@ campaign editor. The original programs target 32-bit Windows.
 | [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
 | [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
 
+## Build on Linux in one step
+
+With [Nix](https://nixos.org/download) installed, run this in the source
+tree with your own English GOG Complete `HEROES3.EXE`:
+
+```sh
+nix run . -- /path/to/HEROES3.EXE
+```
+
+It downloads Visual C++ 6.0 SP3 with the DirectX 7 SDK from this
+repository's [`toolchain-vc6-sp3` release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3),
+together with Wine, CMake and Ninja, and writes the game to
+`build/src/Game/HEROES3.EXE`. `nix develop` opens a shell with the same
+tools for working on the code. Pass `h3maped.exe` and `h3ccmped.exe` as
+second and third arguments to build the editors too.
+
+## Run the game
+
+Copy the built `HEROES3.EXE` over the one in an installed copy of the
+game. It loads the game's data files from there and four DLLs that ship
+with the game: `binkw32.dll` and `smackw32.dll` for video, `mss32.dll`
+(Miles Sound System, with its codec plug-ins) for sound and music, and
+`IFC20.dll` for force feedback. Everything else it needs is part of
+Windows or Wine: DirectDraw, DirectPlay, WinMM and Winsock.
+
 ## Build with CMake and Ninja
 
-Use Visual C++ 6.0 SP3 with the DirectX 7 SDK, CMake 3.20 or newer,
-Ninja and Python 3. On Linux, install Wine with 32-bit support.
-Supply your own English GOG Complete executables. The build extracts the
-icons, cursors, bitmaps and vendor import libraries it needs.
-The game still needs its installed data files and DLLs.
+Without Nix you need Visual C++ 6.0 SP3 with the DirectX 7 SDK, CMake
+3.20 or newer, Ninja and Python 3. The release above has the compiler
+and the SDK in one archive. On Linux, install Wine with 32-bit support.
+Supply your own English GOG Complete executables: the build extracts the
+icons, cursors, bitmaps and vendor import libraries it needs from them.
 
 ```sh
 cmake -S . -B build -G Ninja \
@@ -26,9 +51,8 @@ cmake -S . -B build -G Ninja \
 cmake --build build --target Heroes3
 ```
 
-The game is written to `build/src/Game/HEROES3.EXE`. On Windows, run from
-a VC6 command prompt with the SDK on `INCLUDE` and `LIB`, and omit
-`HOMM3_MSVC_DIR`.
+On Windows, run from a VC6 command prompt with the SDK on `INCLUDE` and
+`LIB`, and omit `HOMM3_MSVC_DIR`.
 
 To build the editors, set `HOMM3_H3MAPED_EXE` and `HOMM3_H3CCMPED_EXE`
 to your copies of `h3maped.exe` and `h3ccmped.exe` when configuring,
@@ -82,7 +106,9 @@ python3 tools/retail_inputs.py --game HEROES3.EXE --h3maped h3maped.exe --h3ccmp
 ## Contributing
 
 This branch is generated from [the matching source](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0).
-Submit fixes there so they survive the next export. Comments explain the
+Submit fixes there so they survive the next export: a pull request opened
+from this page targets this branch, so choose `decomp-complete-4.0` as
+its base. Comments explain the
 game's rules and data structures. `Retail bug:` marks behavior preserved
 from the original game.
 
