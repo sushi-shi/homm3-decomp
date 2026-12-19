@@ -178,8 +178,10 @@ bool t_random_object_placer::is_inside_obstacle(type_object* object)
     return hasBlockedCell;
 }
 
-// Reuse a byte-identical type. Otherwise copy the editor's type and
-// borrow the last rule with the same base type, terrain and subtype.
+// The generator's link for an editor object's type: a byte-identical
+// prototype's link, or else a link to a copy of the editor's type that
+// borrows the rule of the last prototype with the same base type, terrain
+// and subtype.
 VA(0x004af785, 0x11a)
 type_object_type_link* t_random_object_placer::find_link(const TObjectType* objType)
 {
@@ -188,7 +190,13 @@ type_object_type_link* t_random_object_placer::find_link(const TObjectType* objT
     type = akAdvObjectTypeTraits[objType->getType()].m_baseType;
     unsigned int i;
     int terrain = getPreferredTerrain(*objType);
-    // Retail bug: no matching type, terrain and subtype leaves the rule uninitialized.
+    // Retail bug: with no prototype of the same base type, terrain and
+    // subtype, the new link's rule is whatever the stack held, and the
+    // obstacle scorer reads that pointer when it scores an obstacle next to
+    // or over the object.
+    //
+    // Evidence: h3maped 0x4af7f9 is the only store to the rule's slot
+    // ([ebp-0x24]), inside the matching branch.
     type_obstacle_weight* placementRule;
     for (i = 0; i < m_objectPrototypes[type].size(); i++) {
         type_object_type_link* properties = m_objectPrototypes[type][i];
@@ -221,6 +229,7 @@ static int getPreferredTerrain(const TObjectType& objType)
     return terrain;
 }
 
+// Places a new obstacle in the generator and on the editor's layer.
 VA(0x004af8d5, 0x3b)
 void t_random_object_placer::place_object(type_object* object, type_3d_point position)
 {
@@ -229,6 +238,11 @@ void t_random_object_placer::place_object(type_object* object, type_3d_point pos
     m_editorMap.placeObject(*object->get_link()->m_prototype, loc);
 }
 
+// Fills the brush with scenery (place_obstacles). With replaceObjects the
+// editor objects without a trigger cell whose blocked cells all lie in the
+// brush or its margin (is_inside_obstacle) are removed first, from the map
+// and from the generator's cells.
+//
 // Erase from the back so the remaining indices stay valid. Each object
 // must also leave every generator square that holds a pointer to it.
 VA(0x004af910, 0x189)
