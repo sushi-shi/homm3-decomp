@@ -5,17 +5,11 @@
 
 #include "va.h"
 
-// The SoD generator emits the point and position constructors at
-// 0x5fd6a0 and 0x5fd6c0, then the vector constructors at 0x5fd7f0 and
-// 0x5fd8c0. Their comparison operators follow the class definitions.
-// The inferred names also order their STL specializations in SoD.
-// See docs/reference/header-boundaries.md.
-// The random map generator's signed geometry point. Retail's RMG direction
-// table (cinit at 0x530da0) and the Voronoi code construct it by value,
-// which separates it from the TPoint<int> of the shared placement code
-// (Point.h), whose retained TPoint<unsigned int> constructor (0x5b76b0)
-// takes its coordinates by reference. The absence
-// of an atexit registration proves that destruction is trivial.
+// Generator coordinates are signed. The direction table and the Voronoi
+// code pass coordinates by value, unlike the map painter's TPoint.
+//
+// SoD 3.1 emits the points at 0x5fd6a0 and 0x5fd6c0 and the vectors at
+// 0x5fd7f0 and 0x5fd8c0. See docs/reference/header-boundaries.md.
 struct type_2d_point {
     int m_x;
     int m_y;
@@ -27,18 +21,12 @@ struct type_2d_point {
     bool operator!=(const type_2d_point& other) const;
 };
 
-// The native distance callers pass the position's XY subobject as a type_2d_point
-// value, without constructing another point. This shared base reproduces
-// that conversion; the retained Windows constructor keeps offsets 0/4/8
-// and the same twelve-byte position layout.
+// Distance calculations use the x and y coordinates on one map level.
 struct type_3d_point : type_2d_point {
     int m_z;
 
     type_3d_point() {}
-    // SoD 0x5fd6f0 follows the default constructor in the precompiled
-    // geometry header. It constructs the base and assigns all three
-    // coordinates. Initializing the base with x and y instead changes
-    // Complete's ground connection and seer hut expansions.
+    // SoD 3.1 at 0x5fd6f0 default-constructs the base, then assigns x, y and z.
     VA(0x005355C0, 0x1A)
     OD_ADDRESS(0x5fd6f0, 0x3a)
     type_3d_point(int newX, int newY, int newZ)
@@ -54,9 +42,7 @@ inline bool type_2d_point::operator==(const type_2d_point& other) const
     return m_x == other.m_x && m_y == other.m_y;
 }
 
-// Retail Mac sets the result on the first unequal component
-// (traceZoneBoundary 0x23de2c, 0x23e0e4): an || of two inequalities,
-// not a negated operator==.
+// Mac traceZoneBoundary stops at the first mismatch (0x23de2c and 0x23e0e4).
 inline bool type_2d_point::operator!=(const type_2d_point& other) const
 {
     return m_x != other.m_x || m_y != other.m_y;
@@ -74,14 +60,8 @@ struct type_2d_vector {
     bool operator!=(const type_2d_vector& other) const;
     type_2d_vector operator*(int scale) const;
     type_2d_vector operator/(int divisor) const;
-    // The analogous Graphics Gems vector dot is a tiny header inline. Retail
-    // likewise expands both calls in compute_voronoi_vertices and retains no separate
-    // body; the by-value operand also recovers that caller's register homes.
-    // Mac multiplies the x components first in both circumcenter products
-    // (0x25d048..0x25d074, 0x25d088..0x25d098). Byte-neutral in both Windows
-    // images once the perpendicular is rotate_left's; with the
-    // constructed perpendicular, x first lowered the game's compute_voronoi_vertices
-    // 96.19 -> 90.92.
+    // Mac forms the x product first in both circumcenter calculations
+    // at 0x25d048 and 0x25d088.
     int dot(type_2d_vector other) const
     {
         return m_x * other.m_x + m_y * other.m_y;
@@ -94,22 +74,15 @@ inline bool type_2d_vector::operator!=(const type_2d_vector& other) const
     return m_x != other.m_x || m_y != other.m_y;
 }
 
-// Voronoi's circumcenter arithmetic separates displacement vectors from
-// positions: vector+vector is a member call, point+vector and point-point
-// are free calls. All carry two signed dwords; names remain provisional.
-// Retail rmg.obj expands all five where its callers use them, while their
-// retained bodies sit in the Voronoi object after compute_voronoi_vertices: header
-// inline definitions, emitted by the object that still calls them.
+// Adding displacements is a member operation. Adding a displacement to
+// a point or subtracting two points uses the free operators below.
 VA(0x005FDCB0, 0x1E) // caller 0x5fdc49; thiscall, hidden result + eight-byte operand
 inline type_2d_vector type_2d_vector::operator+(type_2d_vector other) const
 {
     return type_2d_vector(m_x + other.m_x, m_y + other.m_y);
 }
 
-// One expression: Mac stores both products straight into the returned
-// vector (circumcenter 0x25d078..0x25d084); a result local adds
-// a second pair of stores there. Byte-neutral on Windows, the retained
-// body included.
+// Mac stores both products directly in the returned vector at 0x25d078.
 VA(0x005FDCD0, 0x1D) // caller 0x5fdc2f; thiscall, ret 8
 inline type_2d_vector type_2d_vector::operator*(int scale) const
 {
@@ -129,10 +102,8 @@ inline type_2d_vector type_2d_vector::operator/(int divisor) const
     return type_2d_vector(m_x / divisor, m_y / divisor);
 }
 
-// Retail Mac copies the offset before adding it (connectJunctionEntrance
-// 0x247d28..0x247d54, mark_line 0x23dc50): a by-value
-// operand. The /Od SoD 3.1 game's body (0x60b4f0) takes the point as its
-// first argument, not as this: a free operator.
+// SoD 3.1 at 0x60b4f0 takes a point reference followed by a vector
+// value. Mac copies the vector at 0x247d28 and 0x23dc50.
 inline type_2d_point& operator+=(type_2d_point& point, type_2d_vector offset)
 {
     point.m_x += offset.m_x;
@@ -163,30 +134,17 @@ inline type_2d_point operator+(type_2d_point point, type_2d_vector offset)
     return type_2d_point(point.m_x + offset.m_x, point.m_y + offset.m_y);
 }
 
-// The field-built result preserves all 32 retained bytes and improves the
-// carveBranchingPaths expansion without adding a second arithmetic helper.
 VA(0x005FDD40, 0x20)
 inline type_2d_vector operator-(type_2d_point left, type_2d_point right)
 {
     return type_2d_vector(left.m_x - right.m_x, left.m_y - right.m_y);
 }
 
-// The quarter turn (-y, x) of a displacement. Mac copies the whole vector
-// into an eight-byte temporary and builds the turned one from that copy at
-// all five sites: circumcenter 0x25d054..0x25d06c,
-// drawIrregularZoneBoundary 0x23d978..0x23d998, mark_island_edge
-// 0x23e618..0x23e638, carveBranchingPaths 0x2473c0..0x2473e0 and
-// connectJunctionEntrance 0x247c88..0x247ca8: an inline taking its operand
-// by value, like the operators around it. With it CodeWarrior emits
-// circumcenter's 488 bytes word for word and the map editor's
-// body is exact (90.29 -> 100); the three exact path callers stay exact in
-// both images and the game's carveBranchingPaths gains (99.12 -> 99.26).
-// Measured alternatives in the circumcenter: a const-reference operand
-// (editor 55.06, no Mac copy), a const member (editor flat, the game's
-// compute_voronoi_vertices 83.15, no Mac copy), the constructor written in place (the
-// former form: editor 90.29). SoD 3.1 retains the operation at 0x60b580.
+// Turn a displacement a quarter turn in the plane.
 //
-// Evidence: rotate_left, a free function, fits the SoD 3.1 jump table.
+// SoD 3.1 at 0x60b580 and the Mac copies at 0x25d054, 0x23d978,
+// 0x23e618, 0x2473c0 and 0x247c88 support a free function taking
+// its vector by value.
 inline type_2d_vector rotate_left(type_2d_vector vector)
 {
     return type_2d_vector(-vector.m_y, vector.m_x);

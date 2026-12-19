@@ -1,17 +1,8 @@
-// Point.h - two-dimensional points and extents, shared by the game's random
-// map generator and the editor (Loki h3maped's TPoint<T> and TExtent<,>).
-// Loki instantiates TPoint<int> (the neighbour offsets) and TPoint<unsigned
-// int> (map tiles); the game's retained bodies are the same instances:
-// TPoint<int>::operator+= at 0x4fa540, TPoint<unsigned int>'s converting
-// constructor from TPoint<int> at 0x4fa520, its coordinate constructor at
-// 0x5b76b0 and operator< <unsigned int, unsigned int> at 0x5b8ca0. A TExtent
-// is its top-left point and its size: right() is left plus width, bottom()
-// top plus height, bottomRight() the sum of the two points. TTilePoint and
-// TTileExtent are the map's names for the unsigned forms (__PRETTY_FUNCTION__
-// spells them "class TTilePoint"/"class TTileExtent"). The header's file
-// name and the members' names are not recorded; the game mostly reads the
-// coordinates directly, though the RMG map adapters call x() and y() (SoD 3.1
-// /Od 0x5f8580..0x5f9090).
+// A tile extent stores its top-left corner and its size.
+// The right and bottom edges are exclusive.
+//
+// Loki h3maped has signed TPoint offsets and unsigned tile positions.
+// SoD 3.1 at 0x5f8580..0x5f9090 uses x() and y() in the map adapters.
 #ifndef HOMM3_POINT_H
 #define HOMM3_POINT_H
 
@@ -86,8 +77,6 @@ bool operator<(const TPoint<T1>& lhs, const TPoint<T2>& rhs)
 template<class TCoord, class TDim>
 class TExtent {
 public:
-    // The origin and dimensions can have different coordinate types.
-    // The nested type names are provisional.
     typedef TPoint<TCoord> TPosition;
     typedef TPoint<TDim> TSize;
 
@@ -113,7 +102,7 @@ private:
     TSize _m_size;
 };
 
-// Out of the class (Loki: not inline, so g++ keeps `other` in its stack slot).
+// Loki keeps both compound extent operators out of line.
 template<class TCoord, class TDim>
 TExtent<TCoord, TDim>& TExtent<TCoord, TDim>::operator&=(const TExtent& other)
 {
@@ -160,9 +149,6 @@ inline bool intersect(const TExtent<TCoord1, TDim1>& lhs, const TExtent<TCoord2,
 }
 
 // Both the origin and the size of a tile extent are tile points.
-// The dependency and the spelling value_type are provisional. VC6 needs
-// the full point type before the extent in LinePlacement.cpp and before
-// the owning auto_ptr in TerrainPlacement.cpp (see link-layout.md).
 typedef TPoint<unsigned int> TTilePoint;
 typedef TExtent<TTilePoint::value_type, TTilePoint::value_type> TTileExtent;
 
