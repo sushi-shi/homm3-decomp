@@ -49,33 +49,46 @@ class KeepTest(unittest.TestCase):
         self.assertEqual((d.action, d.category), ("rewrite", "retail bug"))
         self.assertEqual(d.text, "Retail bug: sw is passed as the source x.")
 
-    def test_dead_code_heading_survives_without_its_address(self):
-        d = decide("// Dead in retail (SoD 3.1 /Od 0x6512f0, unconfirmed in Complete): a\n"
-                   "// flag cleared here that nothing reads (name not recovered).\nint x;\n")
+    def test_unused_code_keeps_its_reason(self):
+        d = decide("// Dead in retail (never read; SoD 3.1 /Od 0x6512f0, unconfirmed in\n"
+                   "// Complete): a flag cleared here that nothing reads (name not recovered).\n"
+                   "int x;\n")
         self.assertEqual((d.action, d.category), ("rewrite", "dead in retail"))
-        self.assertEqual(d.text, "Dead in retail (SoD 3.1, unconfirmed in Complete): a flag "
-                                 "cleared here that nothing reads.")
+        self.assertEqual(d.text, "Never read. A flag cleared here that nothing reads.")
 
     def test_dead_code_heading_outlives_a_dense_paragraph(self):
         d = decide("// Dreamcast reads it at 0x19c5f0. Dead in retail (SoD 3.1 /Od 0x495750):\n"
                    "// the unread palette pointer. The early return is /Od's form.\nint x;\n")
-        self.assertEqual(d.text, "Dead in retail (SoD 3.1): the unread palette pointer.")
+        self.assertEqual(d.text, "Unused. The unread palette pointer.")
 
-    def test_sod_history_heading_keeps_the_contrast(self):
-        d = decide("// SoD 3.1 (replaced in Complete): /Od 0x63a070 tests the result and\n"
-                   "// returns false; Complete calls it and goes on.\nint x;\n")
-        self.assertEqual((d.action, d.category), ("rewrite", "sod 3.1 history"))
-        self.assertEqual(" ".join(d.text.split()),
-                         "SoD 3.1 (replaced in Complete): it tests the result and "
-                         "returns false; Complete calls it and goes on.")
+    def test_history_stays_in_the_annotated_source(self):
+        text = ("// Combat can resume after the warning.\n"
+                "// SoD 3.1 (replaced in Complete): /Od 0x63a070 tests the result\n"
+                "// and returns false. The window stays open.\n"
+                "//\n"
+                "// Retail bug: A tie leaves the text unchanged.\nint x;\n")
+        self.assertEqual(cleaned(text), "// Combat can resume after the warning.\n//\n"
+                         "// Retail bug: A tie leaves the text unchanged.\nint x;\n")
+        self.assertEqual(cleaned("// SoD 3.1 (replaced in Complete): a test.\nint x;\n"),
+                         "int x;\n")
 
-    def test_heading_starts_its_line_and_is_never_wrapped(self):
-        text = ("// These cheats mark the game through the free helper, as both chat\n"
-                "// handlers do (DC 0x1234).\n"
-                "// SoD 3.1 (replaced in Complete): /Od 0x594cf0 writes the flags in place.\n"
-                "int x;\n")
-        out = cleaned(text)
-        self.assertIn("\n// SoD 3.1 (replaced in Complete): it writes the flags in place.\n", out)
+    def test_drawings_keep_their_spacing_and_game_percentages(self):
+        diagram = ("// Compare z first. A 25% chance applies on this level.\n"
+                   "//\n"
+                   "//     A --+      #  #  .\n"
+                   "//         |      .  @  .\n"
+                   "//         v      .  .  #\n")
+        self.assertEqual(cleaned(diagram + "//\n// Evidence: SoD 3.1 0x412000.\nint x;\n"),
+                         diagram + "int x;\n")
+
+    def test_match_scores_in_game_prose(self):
+        for evidence in ("This form drops the load 100 -> 96.47%.",
+                         "Both readings move the format (97.7%).",
+                         "The other choice gives 98.87/98.96."):
+            with self.subTest(evidence=evidence):
+                self.assertEqual(cleaned("// The hero has a 12.5% chance to flee. "
+                                         + evidence + "\nint x;\n"),
+                                 "// The hero has a 12.5% chance to flee.\nint x;\n")
 
     def test_lever_paragraph_is_dropped_from_its_marker(self):
         d = decide("// The bit is read through the shared byte. FLAGGED FOR CLEANUP\n"
@@ -96,10 +109,10 @@ class KeepTest(unittest.TestCase):
         self.assertEqual(" ".join(d.text.split()),
                          "Id 1 is unused. The basic blend shapes as their main rules find them.")
 
-    def test_bare_original_note_is_kept(self):
+    def test_original_spelling_evidence_is_dropped(self):
         d = decide("// Original: TAdvMenu::SetAdvWinButtonPalette. Mac receives id and\n"
                    "// player and loads the window through gpAdvManager.\nint x;\n")
-        self.assertEqual(d.text, "Original: TAdvMenu::SetAdvWinButtonPalette.")
+        self.assertEqual(d.action, "drop")
 
     def test_match_outcomes_are_process(self):
         for text in ("Exact in both images.", "A by-value getBounds() is flat.",

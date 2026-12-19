@@ -139,7 +139,7 @@ _I = re.I
 # scanned in order and the first hit names the reason for a drop.
 EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     # Where the bytes live: code and data addresses, layout offsets.
-    ("address", r"\b0x0*[0-9a-fA-F]{5,}\b|\b0x00[0-9a-fA-F]{6}\b", 0),
+    ("address", r"0x0*[0-9a-fA-F]{5,}\b|\b0x00[0-9a-fA-F]{6}\b", 0),
     ("offset", r"(?<![\w)\]])[+@-]\s?0x[0-9a-fA-F]+\b|\bsp\s*\+|\boffset\s+\+?0x|\bat 0x[0-9a-fA-F]+\b"
                r"|(?<![\w)\]])@\d+\b", 0),
     # Dreamcast source paths, line numbers and line ranges.
@@ -154,18 +154,17 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     ("mac", r"\b(?:lwz|lwbrx|stwu?|rlwinm|slwi|srwi|subfic|subf|addi|mflr|mtctr|bctrl|blr)\b", 0),
     ("loki", r"\bLoki\b|\bh3maped\b|\bh3ccmped\b|\bg\+\+|\bHD\b", 0),
     ("retail", r"\bretail(?:'s)?\b|\bpinned\b", _I),
-    ("build-variant", r"\bComplete-only\b|\bRetail-only\b|\bhd-crossbuild\b|\bGOG only\b"
-                      r"|\bComplete (?:adds|keeps|widens|moves|inserts|uses|replaces|delegates"
-                      r"|inlines|expands|retains|preserves|also|owns|has|calls|passes|stores"
-                      r"|writes|reads)\b"
-                      r"|\bComplete's (?:body|bodies|callers?|handler|version|build|image|count"
-                      r"|copy|form|order|layout)\b", 0),
     # Compiler, linker and object code.
     ("compiler", r"\bVC[456]\b|\bMSVC\b|\bVisual C\+\+|\bclang\b|(?<!\w)/(?:O[12bgityxs]\w*"
                  r"|Od\b|Z[7i]|Gr|Gz|Gd|GX|OPT\b)|\bod:0x", 0),
     ("compiler", r"\bcode ?gen(?:eration)?\b|\bobject code\b|\bcompiler(?:-generated)?\b"
                  r"|\bcomp(?:iler)?gen\b|\boptimi[sz](?:er|ation|ed)\b|\bscheduling\b|\bspill",
      _I),
+    ("build-variant", r"\b(?:Android|unoptimized|unoptimised|GOG)\b"
+                      r"|\bSoD\b(?! (?:maps?|saves?|campaigns?|combination|format|expansion)\b)"
+                      r"|\bComplete\b(?! (?:maps?|saves?|campaigns?|installation|format|edition)\b)"
+                      r"|\b(?:AV|P)T[A-Z]\w*@@", 0),
+    ("build-variant", r"\b(?:Retail-only|hd-crossbuild)\b", 0),
     ("linker", r"\bICF\b|\bCOMDAT\b|\bCRT\b|\bRTTI\b|\bVA instance\b|\b\w+\.obj\b", 0),
     ("linker", r"\bfunclets?\b|\bunwind|\bthunks?\b|\blinker\b|\blink[- ]?order\b"
                r"|\brelocations?\b|\brelocs?\b|\bfold(?:ed|s|ing)?\b|\.(?:rdata|data|bss|text)\b"
@@ -185,14 +184,19 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                  r"|\bABI\b|\bstack footprint\b"
                  r"|\b(?:in|into|from) (?:a|the) register\b", _I),
     # Scores and the matching process.
-    ("score", r"\b\d+\.\d{2,}%?|\b\d{2,3}%|\bMAX\b|\bCUR\b|\bHIST\b", 0),
+    # Leave percentages for morale, spell chances, damage and bonuses alone.
+    # Matching notes often record a pair of results or a score in parentheses.
+    ("score", r"\b(?:MAX|CUR|HIST)\b|\b\d+(?:\.\d+)?%?\s*->\s*\d+(?:\.\d+)?%?"
+              r"|\b\d+\.\d+%?/\d+\.\d+%?|\([+-]?\d{2}\.\d+%\)"
+              r"|\b(?:scores?|falls to|drops to|[A-Za-z]+[A-Z]\w*) \d{2}\.\d+%", 0),
     ("score", r"\bscor(?:e|es|ed|ing) (?:\d|of \d|at \d|drops?|rises?|moves?|falls?|flat|neutral)"
               r"|\b\d+(?:\.\d+)?%? scores?\b|\bscores? (?:it|them|this|that) (?:at|as)\b"
               r"|\bresidual\b|\b(?:two|one|single|three)[- ](?:statement|expression) (?:form|body)\b"
               r"|\bbyte[- ](?:exact|flat|identical|proven|read)\b"
               r"|\bexact(?:ly)? (?:match|body)|\bmatch(?:es|ed|ing)? (?:retail|exactly)\b"
               r"|\bmatching (?:tree|build|source)\b|\bsimilarity\b|\bscore-neutral\b", _I),
-    ("process", r"\bFLAGGED\b|\bPROVEN\b|\bTODO\b|\bFIXME\b|\bXXX\b", 0),
+    ("process", r"\bFLAGGED\b|\bPROVEN\b|\bTODO\b|\bFIXME\b|\bXXX\b"
+                r"|\bunnamed-domain-compare\b|\bgenab run\b|\bod-structure\.md\b", 0),
     # A match outcome: "Exact in both images", "keeps it exact", "is flat",
     # "lowers six functions", "reproduces all 83 bytes", a docs/ path.
     ("process", r"\bExact (?:in|with|for|as|on|at)\b|\bexact (?:in (?:both|the)|game|editor"
@@ -238,7 +242,7 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
                 r"|\b(?:\d+|[a-z]+)-byte (?:body|bodies|function|helper|thunk|stub|_\w+)\b"
                 r"|\b(?:coordinate|final|scratch|callee-saved|saved) registers?\b", _I),
     # Native names: original spellings, mangled and decorated names.
-    ("native-name", r"\bOriginal\b(?! (?:eight|towns?|game|campaign|maps?|heroes))", 0),
+    ("native-name", r"\bOriginal(?::| \?| (?:[A-Z]\w+::|nested \w+|publics?\b))", 0),
     ("native-name", r"\boriginal(?:'s)? (?:\w+ )?(?:names?|spellings?|sources?|DC|declarations?"
                     r"|headers?|files?|signatures?|types?)\b|\bnames? (?:is|are) not known\b"
                     r"|\boriginal (?:\w+ )?[A-Za-z]\w*(?:_|::)\w*"
@@ -257,9 +261,6 @@ EVIDENCE: tuple[tuple[str, re.Pattern], ...] = tuple(
 NEUTRAL: tuple[tuple[str, re.Pattern], ...] = (
     # The keep heading for a reproduced original defect.
     ("retail-bug heading", _rx(r"\bRetail (?:bug|quirk)\b:?")),
-    # The keep headings for dead code and replaced SoD 3.1 behaviour.
-    ("dead-code heading", _rx(r"\bDead in retail \([^()]*\):")),
-    ("sod-history heading", _rx(r"\bSoD 3\.1 \(replaced in Complete\):")),
     # An MFC/GDI device context, in the editors' drawing code.
     ("device context", _rx(
         r"\b(?:memory|client|window|screen|compatible|device|paint|printer|back-buffer)\s+DCs?\b"
@@ -277,7 +278,9 @@ PRONOUN = _rx(r"(?i)^(?:It|Its|It's|This|That|These|Those|They|Their|Them|Each|A
               r"|Only|Where|Above|Below|There)\b")
 PRONOUN_WORDS = 6
 INSTRUCTION = _rx(r"(?i)^(?:Keep|Do not|Don't|Preserve|Restore|Retain|Leave|See|Compare|Try"
-                  r"|Avoid|Match|Prefer|Recover|Treat)\b")
+                  r"|Avoid|Match|Prefer|Recover|Treat)\b.*\b(?:candidate|canonical|matching"
+                  r"|source|helper|recovered|inliner|optimizer|compiler|builds?|version"
+                  r"|original|assembler|codegen|retail|body|\.obj)\b")
 
 # Whole-unit keep rules.
 LICENCE = _rx(r"\bcopyright\b|\blicen[cs]e[ds]?\b|\(c\)\s*\d{4}|\ball rights reserved\b", re.I)
@@ -286,43 +289,55 @@ NAMESPACE_CLOSER = _rx(r"^(?:end(?: of)? )?(?:anonymous |unnamed )?namespace(?: 
 FALL_THROUGH = _rx(r"^(?:intentional(?:ly)?|deliberate(?:ly)?)?\s*(?:fall(?:s|ing)?[- ]?"
                    r"thr(?:ough|u)|no break|FALLTHROUGH)\b[\s:,.-]*", re.I)
 RETAIL_BUG = _rx(r"\bRetail bug\b")
-# A bare original-spelling note (`Original: TAdvMenu::SetAdvWinButtonPalette.`)
-# names the original developers' identifier: kept on its own.
-ORIGINAL_NOTE = _rx(r"Original: [A-Za-z_~][\w:~<>*& ,]*\.?")
 # A lever note runs from its marker to the end of its paragraph.
 LEVER = _rx(r"\bFLAGGED FOR CLEANUP\b")
 EVIDENCE_PARAGRAPH = _rx(r"Evidence:")
-# Reader-facing headings for the two kinds of dead code (docs/research/
-# dead-code.md): code Complete's source still had that retail never runs,
-# kept as code, and SoD 3.1 behaviour Complete replaced, kept as history.
-# Their sentence is always kept, like a Retail bug's.
-DEAD_IN_RETAIL = _rx(r"\bDead in retail \([^()]*\):")
+# The decompilation records the build and address supporting each dead
+# code note. The standalone tree describes only the code a reader sees.
+DEAD_IN_RETAIL = _rx(r"\bDead in retail \(([^()]*)\):")
+_DEAD_LEAD = _rx(DEAD_IN_RETAIL.pattern + r"(\s*)(\S*)")
 SOD_REPLACED = _rx(r"\bSoD 3\.1 \(replaced in Complete\):")
-KEEP_HEADING = _rx(r"\bRetail bug\b|\bDead in retail \([^()]*\):"
-                   r"|\bSoD 3\.1 \(replaced in Complete\):")
-# A heading's /Od address is matching evidence: `Dead in retail (SoD 3.1
-# /Od 0x6512f0, ...)` keeps `(SoD 3.1, ...)`, and a sentence led by `/Od
-# 0x481520` names the build instead.
-_OD_AFTER_SOD = _rx(r"\bSoD 3\.1\s+(?:/Od|od:)(?:\s*0x[0-9a-fA-F]+)?\b")
-_OD_ADDRESS = _rx(r"(?:(?<!\w)/Od\s+|\bod:)0x[0-9a-fA-F]+\b")
-_OD_LEADS_HISTORY = _rx(r"(\bSoD 3\.1 \(replaced in Complete\):\s+)"
-                        r"(?:(?<!\w)/Od\s+|\bod:)0x[0-9a-fA-F]+\b")
-# A heading is never broken across lines, so one grep finds every note.
-HEADING_TEXT = _rx(r"\bRetail (?:bug|quirk)\b:?|\bDead in retail \([^()]*\):"
-                   r"|\bSoD 3\.1 \(replaced in Complete\):")
+KEEP_HEADING = _rx(r"\bRetail bug\b|\bDead in retail \([^()]*\):")
+HEADING_TEXT = _rx(r"\bRetail (?:bug|quirk)\b:?|\bDead in retail \([^()]*\):")
 _NO_BREAK = "\x04"
 
 
 def normalize_headings(lines: list[str]) -> list[str]:
-    """A dead-code or SoD-history unit without its /Od addresses."""
-    joined = "\n".join(lines)
-    if not (DEAD_IN_RETAIL.search(_OD_AFTER_SOD.sub("SoD 3.1", joined))
-            or SOD_REPLACED.search(joined)):
-        return lines
-    joined = _OD_AFTER_SOD.sub("SoD 3.1", joined)
-    joined = _OD_LEADS_HISTORY.sub(r"\1it", joined)
-    joined = _OD_ADDRESS.sub("SoD 3.1", joined)
-    return joined.split("\n")
+    """Remove superseded version notes and leave the reason for unused code."""
+    result = []
+    history = False
+    for line in lines:
+        if not line.strip() or KEEP_HEADING.search(line):
+            history = False
+        start = SOD_REPLACED.search(line)
+        if start:
+            if line[:start.start()].strip():
+                result.append(line[:start.start()].rstrip())
+            history = True
+        elif not history:
+            result.append(line)
+
+    def brief(match: re.Match) -> str:
+        reason = re.split("[;,]", match[1], maxsplit=1)[0].strip().lower()
+        if reason not in ("never called", "never read", "never used", "never reached",
+                          "redundant", "debug build only"):
+            reason = "unused"
+        return {"never read": "Never read.", "never called": "Never called.",
+                "never reached": "Unreachable.", "redundant": "Redundant.",
+                "debug build only": "Debug only."}.get(reason, "Unused.")
+
+    joined = "\n".join(result)
+    if not DEAD_IN_RETAIL.search(joined):
+        return result
+
+    def replace(match: re.Match) -> str:
+        # Keep the indentation in the prose and any diagrams below it.
+        label = brief(match)
+        return label + match[2] + _capitalize(match[3])
+
+    return _DEAD_LEAD.sub(replace, joined).split("\n")
+
+
 GUARD_CLOSER = _rx(r"^!?\s*(?:defined\s*\(?\s*)?[A-Za-z_]\w*\s*\)?$")
 DIRECTIVE_CLOSER = _rx(r"^\s*#\s*(?:endif|else|elif)\b")
 SEPARATOR = _rx(r"^[-=*/#~_+]{4,}$")
@@ -583,13 +598,12 @@ def _sentence_results(text: str, pieces: list[Piece], state: dict,
             body = pruned.strip()
             if not body:
                 continue
-            rule = evidence(body)
-            if ORIGINAL_NOTE.fullmatch(body.strip()):
-                rule = None
+            # A parenthesized match score qualifies the whole observation.
+            # Keeping its claim after pruning the score loses that context.
+            rule = ("score" if any(reason == "score" for _, reason in removed)
+                    else evidence(body))
             if force_bug and KEEP_HEADING.search(body):
                 rule = None
-            if force_bug and rule == "build-variant" and KEEP_HEADING.search(sentence):
-                rule = None                          # "...; Complete calls it instead"
             if rule is None and INSTRUCTION.match(body):
                 rule = "instruction"
             if rule is None and first_dropped:
@@ -716,6 +730,8 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
     normalized = lines != unit.lines
     text = " ".join(line.strip() for line in lines if line.strip())
     if not text:
+        if SOD_REPLACED.search(unit.text):
+            return Decision("drop", "superseded version")
         return Decision("drop", "empty")
     if unit.kind == "trailing" and ANNOTATION_LINE.match(unit.before):
         return Decision("drop", "annotation trailer", pieces=[Piece(text, False, "annotation")])
@@ -898,10 +914,8 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
         return Decision("drop", "evidence: " + rule, pieces=pieces)
     if retail_bug:
         category = "retail bug"
-    elif DEAD_IN_RETAIL.search(text):
+    elif DEAD_IN_RETAIL.search(unit.text):
         category = "dead in retail"
-    elif SOD_REPLACED.search(text):
-        category = "sod 3.1 history"
     elif dropped:
         # An orphan: a scrap left over from a comment that was all evidence.
         kept_words = sum(len(re.findall(r"\w+", p.text)) for p in kept_pieces)
