@@ -381,14 +381,18 @@ order (2 of 648 sections); `rmg` those of the two `TAbstractMap` operations,
 `t_abstract_random_generator`, `TObjectTypeTable` and two static
 initializers (16 of 862). In the editors the RTTI groups move as well. The
 front end orders these by the heap address of each class record
-([emission order](../vc6/emission-order.md)), and the annotation macros,
-although they expand to nothing, allocate in that heap where they are
-invoked: the generated tree with every annotation call kept (and `va.h`'s
-definitions) compiles `objecttype`, `forcefeedback`, `campaignbrief` and
-`onebit` identically; with only one family of them kept (the address
+([emission order](../vc6/emission-order.md)), and the annotation macro
+calls, although they expand to nothing, move those addresses: the
+generated tree with every annotation call kept (and `va.h`'s definitions)
+compiles `objecttype`, `forcefeedback`, `campaignbrief` and `onebit`
+identically; with only one family of them kept (the address
 claims, the Dreamcast lines, the Mac claims, the data claims, the claims
 with identifier arguments, or the code macros) `objecttype` still differs,
-and so it does with only `objecttype.h`'s own annotations restored. So no source the generator could write
+and so it does with only `objecttype.h`'s own annotations restored.
+Macro definitions are no substitute: `objecttype` compiled with 0 to 15 KB
+of extra `/D` definitions, or of `#define`s in a forced include, keeps one
+order throughout (the forced include, a header of its own, moves three
+more sections, whatever its size). So no source the generator could write
 reproduces these batches short of the annotations themselves; the order
 in the matching tree follows from them. In the game these two objects are
 the only ones that change the linked image.
