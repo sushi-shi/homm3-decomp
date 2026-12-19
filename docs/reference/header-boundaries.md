@@ -486,6 +486,15 @@ other jumps. A single position can admit unrelated strings.
 | Obstacle placer at 0x62deb0 and `place_random_objects` at 0x62ebc0 | Both take `t_random_object_map&`, a progress pointer and the same release enum. The entry point also takes a replacement flag. |
 | Request at 0x622ab0 and 0x622d60 | Both `make_map` overloads return `type_map_generator_error`. The filename overload takes `const char*` and passes its open stream to the `TAbstractFile*` overload. |
 
+The two position setters have a different kind of evidence. At 0x67ce70
+the game writes the computer player count to +0x3c and its team count
+to +0x40. At 0x67ced0 the corresponding human values go to +0x34 and
++0x38. Both functions take two integers. The parallel names
+`set_computer_positions` and `set_human_positions` put their jumps in
+buckets 4977 and 3189, inside 4976..4977 and 3189..3190 for both candidate
+table sizes. Neither previous name fits. The matching pair and the other
+five setters support these spellings, although no literal name survives.
+
 The monster level spelling has the least independent support. Only
 the long constructor names it. The setter at 0x67cf00 takes an integer
 modifier. The file overload adds the average level and clamps the
