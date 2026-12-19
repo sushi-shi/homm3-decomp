@@ -2365,3 +2365,33 @@ bodies at 0x4a63f0 and 0x4a7de0. These callers support both definitions
 and their relative order. The later builds use a different STL
 implementation, so the two lengths above do not transfer to Complete.
 Both Complete sections have length 112 and nine relocations.
+
+### Discarded bodies retained in other Windows releases
+
+The [Simplified Chinese Armageddon's Blade disc](retail-versions.md#chinese-discs-and-chronicles)
+keeps four ordinary helper bodies that the Complete linker discards.
+English SoD 3.1 keeps a fifth. In each case all bytes outside the COFF
+relocation fields agree with the Complete object, including the final
+alignment bytes. The call sites below are addresses of the call instructions
+in the indicated release.
+
+| Release | Body | Helper | Size, relocations | Calls from |
+| --- | --- | --- | --- | --- |
+| Chinese AB 2.0 | 0x423cf0 | `type_monster_data::cast_resurrection` | 64, 1 | 0x425f29 |
+| Chinese AB 2.0 | 0x4ae940 | `searchArray::mark_enemy` | 96, 1 | 0x4aeca7, 0x4aed79 |
+| Chinese AB 2.0 | 0x4fa9f0 | `NewfullMap::placeObjects` | 64, 1 | 0x4f286d |
+| Chinese AB 2.0 | 0x59f880 | `swapManager::update_artifact_widget` | 112, 2 | 0x5a01d2, 0x5a01e7, 0x5a01f6, 0x5a0396, 0x5a03a4, 0x5a19a1 |
+| English SoD 3.1 | 0x521700 | `TOverviewWindow::ClearButtons` | 96, 3 | 0x5226f2, 0x5228e9, 0x522ace |
+
+The resurrection call goes to `get_resurrection_value` at 0x423c10.
+The combat manager pointer is at 0x67e898. The map loop calls the
+preceding `PlaceObject` at 0x4fa7f0. That callee has three different
+field displacements, all shifted by 0x1170. The overview helper calls
+the four-argument broadcast at 0x5ffa90 three times.
+
+In the 8,901-entry Complete capture at ccd57fc9e, changing entry 6609 from two
+relocations to one would resolve the campaign fold. The Chinese AB body
+has 108 bytes of instructions and four alignment bytes. Both calls,
+at +0x46 and +0x60, target `heroWindow::BroadcastMessage` at 0x5eef40.
+The first sets an artifact's icon frame. The second shows or hides
+the widget. The two calls explain both relocations.
