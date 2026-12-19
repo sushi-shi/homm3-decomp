@@ -1810,8 +1810,8 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
                     _DPCOMPORTADDRESS* comportInfo)
 {
     if (!CreateDPlayObject()) {
-        DPSD(pDPlay->GetLastError(), DATA_COMPGEN(0x00682bb8, remoteSourceFile,
-             __FILE__), __LINE__);
+        DPSD(pDPlay->GetLastError(),
+             DATA_COMPGEN(0x00682bb8, remoteSourceFile, __FILE__), __LINE__);
         return false;
     }
 
@@ -1841,8 +1841,8 @@ bool InitConnection(char* IpAddressOrPhoneNbr,
             break;
     }
     if (!connection) {
-        DPSD(pDPlay->GetLastError(), DATA_COMPGEN(0x00682bb8, remoteSourceFile,
-             __FILE__), __LINE__);
+        DPSD(pDPlay->GetLastError(),
+             DATA_COMPGEN(0x00682bb8, remoteSourceFile, __FILE__), __LINE__);
         return false;
     }
 

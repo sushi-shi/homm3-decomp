@@ -146,8 +146,8 @@ static void DDCreatePrimary()
     if (g_ddClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         g_ddClipper->Release();
         g_ddClipper = NULL;
     }
@@ -165,18 +165,18 @@ static void DDSetupClipper()
         // blits cannot draw over other applications.
         result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
         result = g_ddClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     }
 }
 
@@ -191,24 +191,24 @@ static void DDInitGraphics()
 
     result = DirectDrawCreate(NULL, &lpDD, NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     if (gConfig.wc.bFullScreen) {
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     } else {
         result = lpDD->SetCooperativeLevel(hwndApp,
                                            DDSCL_NORMAL);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     }
 
     DDCreatePrimary();
@@ -263,8 +263,8 @@ void RobAppBlit(tagRECT* comb_rect)
 
     result = lpBackBuffer->Unlock(NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
     rcDest = *comb_rect;
     window_origin.x = 0;
@@ -296,8 +296,8 @@ void RobAppBlit(tagRECT* comb_rect)
 #line 278
                 result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
                 if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
@@ -307,8 +307,8 @@ void RobAppBlit(tagRECT* comb_rect)
                     ddsd.dwHeight, ddsd.lPitch, false, true);
                 result = lpBackBuffer->Unlock(NULL);
                 if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
         }
 
@@ -327,8 +327,8 @@ void RobAppBlit(tagRECT* comb_rect)
 #line 315
     result = lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
     if (gpWindowManager->screenBitmap) {
         gpWindowManager->screenBitmap->reference(
@@ -339,8 +339,8 @@ void RobAppBlit(tagRECT* comb_rect)
         ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
         static_cast<unsigned short*>(ddsd.lpSurface));
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 }
 
 // The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
@@ -370,16 +370,16 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         result = lpFrontBuffer->Restore();
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         return;
     }
 
@@ -387,8 +387,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 
     result = lpFrontBuffer->SetClipper(NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     lpFrontBuffer->Release();
     lpFrontBuffer = NULL;
 
@@ -409,12 +409,12 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         result = lpDD->SetCooperativeLevel(hwndApp,
             DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     }
 
     lpFrontBuffer = DDCreateSurface(800, 600, 1);
@@ -423,8 +423,8 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
     if (!gConfig.wc.bFullScreen) {
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     } else {
         WritePrefs();
     }
@@ -467,15 +467,15 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
 #endif
                     DDRestoreFrontBuffer(dst_rect);
                 } else if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
 
             if (src_surface->IsLost() == DDERR_SURFACELOST) {
                 result = DDRestoreSurfaces();
                 if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
@@ -484,8 +484,8 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
             return;
         } else if (hr != DD_OK)
 #line 455
-            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(hr,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -529,15 +529,15 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
 #endif
                     DDRestoreFrontBuffer(srcRect);
                 } else if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
 
             if (dstSurface->IsLost() == DDERR_SURFACELOST) {
                 result = DDRestoreSurfaces();
                 if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
@@ -546,8 +546,8 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
             return;
         } else if (hr != DD_OK)
 #line 514
-            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(hr,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -604,8 +604,8 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
 #line 560
             result = DDRestoreSurfaces();
             if (result != DD_OK)
-                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                         __FILE__), __LINE__);
+                DDSD(result,
+                         DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         } else if (hr == DDERR_SURFACEBUSY) {
 #ifdef _DEBUG
             OutputDebugString("DDBlit: DDERR_SURFACEBUSY\n");
@@ -613,8 +613,8 @@ void DDBlit(IDirectDrawSurface* dst_surface, const tagRECT& udst_rect,
             return;
         } else if (hr != DD_OK)
 #line 575
-            DDSD(hr, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(hr,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     } while (hr != DD_OK);
 }
 
@@ -648,17 +648,17 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
 
     result = lpDD->CreateSurface(&ddsd, &psurf, NULL);
     if (result != DD_OK)
-        DDSD(result,
-             DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                          __FILE__),
-             __LINE__);
+        DDSD(
+            result,
+            DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__),
+            __LINE__);
 
     if (!bPrimary) {
         // Lock it once: both 16-bit bitmaps draw straight into its memory.
         result = psurf->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
         if (gpWindowManager->screenBitmap) {
             gpWindowManager->screenBitmap->reference(
@@ -696,8 +696,8 @@ static void DDCreateMouseSurfaces()
     ddsd.dwWidth = 64;
     result = lpDD->CreateSurface(&ddsd, &MouseSurface, NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
     DDCOLORKEY color_key;
     color_key.dwColorSpaceLowValue = RGBto16(0, 255, 255);
@@ -713,8 +713,8 @@ static void DDCreateMouseSurfaces()
     ddsd.dwWidth = 64;
     result = lpDD->CreateSurface(&ddsd, &SaveMouseSurface, NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
     // The surface the pointer is composited in, twice the image size
     // each way.
@@ -727,8 +727,8 @@ static void DDCreateMouseSurfaces()
     ddsd.dwWidth = 128;
     result = lpDD->CreateSurface(&ddsd, &MouseWorkSurface, NULL);
     if (result != DD_OK)
-        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                 __FILE__), __LINE__);
+        DDSD(result,
+                 DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x72efb0, unconfirmed in
@@ -1332,8 +1332,8 @@ static void DDCleanUpWinGraphics()
                 result = lpFrontBuffer->SetClipper(NULL);
                 if (result != DD_OK
                     && result != DDERR_NOCLIPPERATTACHED)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                             __FILE__), __LINE__);
+                    DDSD(result,
+                             DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
             }
             result = g_ddClipper->Release();
             g_ddClipper = NULL;
@@ -1352,8 +1352,8 @@ static void DDCleanUpWinGraphics()
 #line 915
         result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
-            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                     __FILE__), __LINE__);
+            DDSD(result,
+                     DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
         result = lpDD->Release();
         lpDD = NULL;
     }
