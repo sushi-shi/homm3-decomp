@@ -159,9 +159,9 @@ dreamcast:ResourceManager::SaturateGraphics::count	data	not restored	See Resourc
 dreamcast:TResourceDisplay::Clear::slot_order	data	represented	Clear's unread copy is present at SoD 0x7c966c. With both local arrays in the source VC6 keeps just Update's at 0x641008 in Complete.
 dreamcast:NewfullMap::readShipyardData::legal_cells	data	represented	Complete moved the boat-cell search out of readShipyardData; NewfullMap::update_shipyards (0x500de0) owns legal_cells (0x67faa8).
 dreamcast:combatManager::CastSpell::bolt_files	data	represented	Complete's combatManager::animateMagicArrow (0x59fde0, Mac 0x1904c8) owns bolt_files (0x6421ec) and angles (0x642200).
-dreamcast:TArtifactAllowedInSlotPred	class	not restored	A binary_function<TArtifact, TArtifactSlot, bool> wrapper of artifactAllowedInSlot. No image instantiates it (no Dreamcast operator() body, no Loki or retail binder2nd); restoring it would add <functional> to artifact.h's units.
-dreamcast:CSprite::DrawRiver	method	not restored	Declared in Dreamcast's CSprite.h with no body in any image; advManager::DrawRiver draws through CSprite::DrawTile.
-dreamcast:CSprite::DrawRoad	method	not restored	See CSprite::DrawRiver; advManager::DrawRoad draws through CSprite::DrawTile.
+dreamcast:TArtifactAllowedInSlotPred	class	not restored	Dreamcast field list 0x352f records a private std::binary_function<TArtifact, TArtifactSlot, bool> base and a public const operator() (0x3530). No body or instantiation survives. Delegation to artifactAllowedInSlot and placement in artifact.h are inferences.
+dreamcast:CSprite::DrawRiver	method	not restored	Dreamcast declares the same Bitmap16Bit and raw pixel overloads as the short DrawTile (0x17f6 and 0x17f7). Android 1.1.6 at 0xf6d30 retains the raw signature but only prints a diagnostic. In Windows, advManager::DrawRiver calls DrawTile.
+dreamcast:CSprite::DrawRoad	method	not restored	Same Dreamcast overloads as CSprite::DrawRiver. The Android raw overload at 0xf6d68 only prints a diagnostic. In Windows, advManager::DrawRoad calls DrawTile.
 dreamcast:Bitmap16Bit::ddsd	member	platform	WinCE DirectDraw surface descriptor of the Dreamcast bitmap (beside Bitmap16Bit::ddsurf).
 dreamcast:CSpriteFrame::ddsd	member	platform	WinCE DirectDraw surface descriptor of the Dreamcast sprite frame (beside CSpriteFrame::ddsurf).
 dreamcast:CSprite::SpecialCacheFlag	member	not restored	Dreamcast sprite-cache flag; Complete's CSprite drops it and Sp_loaded and hoists s ahead of p (include/ResourceManager/csprite.h).
