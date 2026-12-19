@@ -228,9 +228,6 @@ DATA(0x00693718)
 unsigned char g_oneUseFlags[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
 long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
-// Nothing reads the dword retail keeps between this table and AI_player.
-// Name chosen for its .bss bucket; no native spelling.
-DATA(0x0069294c) static int g_aiPlayerUnreadValue;
 
 VA(0x00428410, 0x160)
 DC_ADDRESS(0x02dc00, 0x140)
