@@ -1,7 +1,7 @@
 // The artifacts page of the hero property sheets: a customize check over a
 // TArtifactsDlg child holding the hero's worn and carried artifacts.
 //
-// Evidence: Loki h3maped object 15. The check's state is at 0x8c, then the
+// Evidence: Loki h3maped object 86. The check's state is at 0x8c, then the
 // original and edited heroes, the map's version, the modified flag, the
 // default and the edited artifacts and the artifacts dialog (0x160 bytes,
 // the size the sheets allocate).

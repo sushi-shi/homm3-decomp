@@ -215,11 +215,11 @@ typedef TDCAttributeSelector<int, &CDC::SetBkMode> TBkModeSelector;
 // in the clipboard format's name is the object format version, so only an
 // editor of the same version pastes the objects.
 VA(0x004695f2, 0x373)
-TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
+TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
                          const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                          bool bShowPassability)
     : _m_pController(pController),
-      _m_id(id),
+      _m_fileVersion(fileVersion),
       _m_pMap(pMap),
       _m_pObstacleMask(pObstacleMask),
       _m_bSecondLayer(bSecondLayer),
@@ -255,13 +255,16 @@ TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController
     assert(!_m_bSecondLayer || _m_pMap->isTwoLayer());
     if (objectClipboardFormat == 0) {
         CString formatName;
-        formatName.Format("Heroes of Might and Magic III Map Editor Object Clipboard Format %d", _m_id);
+        formatName.Format("Heroes of Might and Magic III Map Editor Object Clipboard Format %d", _m_fileVersion);
         objectClipboardFormat = ::RegisterClipboardFormat(formatName);
         if (objectClipboardFormat == 0)
             throw TRuntimeError();
     }
     if (hPointingHandCursor == NULL) {
         assert(hClosedHandCursor == NULL);
+        // Never holds: this editor loads the arrow cursor at startup (its
+        // initializer above), while Loki loads it here, after this check.
+        // The release editor compiles asserts out.
         assert(khArrowCursor == NULL);
         hPointingHandCursor = AfxGetApp()->LoadCursor(IDC_POINTING_HAND);
         hClosedHandCursor = AfxGetApp()->LoadCursor(IDC_CLOSED_HAND);
@@ -2304,7 +2307,7 @@ void TMapEditWnd::OnEditPaste()
                 file.SetHandle(hData, FALSE);
                 {
                     TMFCFileBuf buf(&file);
-                    std::auto_ptr<TGameObject> pObject = _m_pMap->reconstructObject(&buf, _m_id);
+                    std::auto_ptr<TGameObject> pObject = _m_pMap->reconstructObject(&buf, _m_fileVersion);
                     if (pObject.get() == NULL)
                         throw TAllocationFailure();
                     CRect clientRect;

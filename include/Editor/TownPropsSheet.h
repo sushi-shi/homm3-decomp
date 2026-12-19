@@ -3,7 +3,7 @@
 // back when a page changed it. The general page holds OK off while the
 // custom name is blank.
 //
-// Evidence: Loki h3maped object 90. The layout from the image: the property
+// Evidence: Loki h3maped object 94. The layout from the image: the property
 // sheet, the general page's sheet interface at 0x88, the map, its copy and
 // the five pages (0xc0 bytes).
 #ifndef HOMM3_EDITOR_TOWNPROPSSHEET_H

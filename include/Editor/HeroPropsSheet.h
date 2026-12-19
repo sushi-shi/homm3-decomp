@@ -7,7 +7,7 @@
 // a newly picked hero's defaults. Pages that find their entries invalid
 // hold OK off until each lets it go.
 //
-// Evidence: Loki h3maped object 87. The creatures page's sheet interface
+// Evidence: Loki h3maped object 83. The creatures page's sheet interface
 // is at 0x88, then the map, the reference, the heroes and the map copy,
 // the five pages' auto_ptrs from 0xa4, the pages-added flag and the count
 // of pages holding OK off (0xd4 bytes). The random hero sheet adds the map,

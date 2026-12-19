@@ -3,7 +3,7 @@
 // controller, so it passes every edit window event on as its own and keeps
 // the rulers' start tiles, zoom and highlight in step.
 //
-// Evidence: MapFrameWnd.cpp; Loki h3maped object 56. The constructor gives
+// Evidence: MapFrameWnd.cpp; Loki h3maped object 54. The constructor gives
 // the layout (0x50 bytes): the controller interface at +0x3c, then Loki's
 // members.
 #ifndef HOMM3_EDITOR_MAPFRAMEWND_H
@@ -21,7 +21,7 @@ class TTileVRuler;
 
 class TMapFrameWnd : public TMapEditingWnd, private TMapEditingWnd::TController {
 public:
-    TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
+    TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
                  const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                  bool bShowPassability);
     virtual ~TMapFrameWnd();

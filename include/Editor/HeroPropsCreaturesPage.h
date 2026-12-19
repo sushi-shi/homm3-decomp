@@ -3,7 +3,7 @@
 // customized army needs a creature: the page holds the sheet's OK off
 // while it has none.
 //
-// Evidence: Loki h3maped object 17. The client interface is at 0x8c, the
+// Evidence: Loki h3maped object 85. The client interface is at 0x8c, the
 // check at 0x90, the formation radio index at 0xcc, then the sheet, the
 // original and edited heroes, the modified flag and the army dialog (0xe4
 // bytes, the size the sheets allocate).

@@ -2,7 +2,7 @@
 // the frame control's place; unchecking customize disables it. The
 // formation radios are spread (0) and grouped (1).
 //
-// Evidence: h3maped 0x44f06d..0x44f548; Loki h3maped object 17.
+// Evidence: h3maped 0x44f06d..0x44f548; Loki h3maped object 85.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

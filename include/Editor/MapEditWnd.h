@@ -39,7 +39,7 @@ public:
         _eModeFill
     };
 
-    TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
+    TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
                 const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                 bool bShowPassability);
     virtual ~TMapEditWnd();
@@ -145,7 +145,7 @@ private:
     // The object format version the map view passes (28, the Shadow of
     // Death map version): it names the clipboard format and reads pasted
     // objects back.
-    int _m_id;
+    int _m_fileVersion;
     const TGameMap* _m_pMap;
     const TGameMapMask* _m_pObstacleMask;
     bool _m_bSecondLayer;

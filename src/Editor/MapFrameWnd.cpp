@@ -14,7 +14,7 @@
 //     +-----+--------------------------------+
 //     vertical ruler
 //
-// Evidence: h3maped 0x46f4ce..0x46fd3c; Loki h3maped object 56. The
+// Evidence: h3maped 0x46f4ce..0x46fd3c; Loki h3maped object 54. The
 // view-rectangle move forwarder is ICF's twin of another window's
 // (0x4c164c) and so carries no claim.
 #include "Editor/stdafx.h"
@@ -33,7 +33,7 @@
 // for each map column and row, both starting at tile 0. The edit window
 // takes the focus when the frame has it.
 VA(0x0046f6a2, 0x25e)
-TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
+TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int fileVersion, const TGameMap* pMap,
                            const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
                            bool bShowPassability)
     : _m_pController(pController),
@@ -50,7 +50,7 @@ TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pControll
         className = AfxRegisterWndClass(CS_DBLCLKS, ::LoadCursor(NULL, IDC_ARROW), (HBRUSH)(COLOR_BTNFACE + 1));
     if (!Create(className, NULL, WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), pParent, 0))
         throw TRuntimeError();
-    _m_pEditWnd = new TMapEditWnd(this, this, id, pMap, pObstacleMask, bSecondLayer, zoom, bShowGrid,
+    _m_pEditWnd = new TMapEditWnd(this, this, fileVersion, pMap, pObstacleMask, bSecondLayer, zoom, bShowGrid,
                                   bShowPassability);
     if (_m_pEditWnd == NULL)
         throw TAllocationFailure();

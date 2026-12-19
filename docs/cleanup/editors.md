@@ -414,10 +414,18 @@ Findings not applied (retail behaviour or Loki text; file, reason):
   TContents::setArtifacts `size() < s_kMaxArtifacts`, MapEditWnd's
   `khArrowCursor == NULL`, duplicated asserts in MapEditWnd::OnMouseMove
   and ArmyDlg::OnEnable, TownPropsTimedEventsPage's GTK list names.
+  2026-12-19: ArmyDlg::OnEnable's two copies stood before the loop and read
+  `stackNum` unset; they are now Loki's four quantity asserts inside the
+  loops. The `khArrowCursor == NULL` assert carries a note (this editor
+  loads the cursor at startup).
 - MapSpecsSpellsPage, EditRewardDlg, TShrine and Town now read the native
   `TSpellTraits::m_school` field. The 0x2000 flag remains a separate item.
 - Header Loki object numbers collide: 56 (MapFrameWnd, MiniMapWnd), 90
   (SelectHeroClassDlg, TownPropsSheet); no Loki object list in the tree.
+  Corrected 2026-12-19: the numbers count the editor's objects in Loki's
+  link order (.text), so MapFrameWnd is 54, TownPropsSheet 94, RoadToolkit
+  64 and RiverToolkit 65 (swapped before), HeroPropsSheet 83 and its
+  creatures, artifacts and secondary-skill pages 85, 86 and 87.
 - HeroPropsSheet's derived sheets redeclare the base's map, layer and
   object members (layout); no evidence for distinct names.
 
@@ -475,7 +483,7 @@ Findings not applied:
   2026-12-06 that is the enum every other editor spell field uses (Loki
   `setSpell(SpellID)`); the game's `typedef int SpellID` is gone.
 - Loki object 15 is claimed by both Hero.h and HeroPropsArtifactsPage.h (a
-  third collision, with 56 and 90).
+  third collision, with 56 and 90). Corrected 2026-12-19 (86, see above).
 - resource.h: ids shared across dialogs, as resource editors assign them
   (for example `IDC_ADD_HERO_BUTTON`/`IDC_MASTERY_COMBO4` 1142,
   `IDC_EXPERT_RADIO` = `IDC_DIFFICULTY_EXPERT_RADIO` 1058,

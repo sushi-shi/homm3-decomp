@@ -2,7 +2,7 @@
 // takes the frame control's place and size and shows the custom
 // artifacts, or the hero's default ones disabled.
 //
-// Evidence: h3maped 0x44e2cf..0x44e89b; Loki h3maped object 15, whose page
+// Evidence: h3maped 0x44e2cf..0x44e89b; Loki h3maped object 86, whose page
 // keeps its own list.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"

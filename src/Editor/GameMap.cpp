@@ -1807,13 +1807,16 @@ void TGameMap::_TImpl::addSecondLayer()
 }
 
 // Raise the map's edition one step at a time. Armageddon's Blade enables
-// the heroes Restoration lacked, moves Lord Haart (eHeroLordHaart, 4) to
-// his new id 144 and disables the heroes it lacks.
+// the heroes Restoration lacked, replaces Lord Haart, the Knight the
+// expansions retire, with the Knight Sir Mullich, and disables the heroes
+// it lacks.
 //
-// Evidence: The enumerator for id 144 is not settled (heroid.h names it
-// eHeroSirMullich). A heroMoved flag with nested breaks flips the
-// layer-loop branch (89.67% with the flag in its condition); no native
-// evidence has that flag, so the shared search exit stays.
+// Evidence: Complete's hotraits.txt names hero 4 Lord Haart and hero 144
+// Sir Mullich, a different hero (Speed specialty, portrait HPL130Kn);
+// akHeroTraits marks 4 unavailable and 144 available in the expansion. A
+// heroMoved flag with nested breaks flips the layer-loop branch (89.67%
+// with the flag in its condition); no native evidence has that flag, so
+// the shared search exit stays.
 VA(0x00421319, 0x1d1)
 void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
 {
@@ -1842,7 +1845,7 @@ void TGameMap::_TImpl::setVersion(EGameVersion newVersion)
                         pHero = dynamic_cast<TIdentifiedHero*>(pTown->getPVisitingHero());
                 }
                 if (pHero != NULL && pHero->getHeroID() == eHeroLordHaart) {
-                    setHeroID(layerNum != 0, *iter, THeroID(144));
+                    setHeroID(layerNum != 0, *iter, eHeroSirMullich);
                     goto heroMoved;
                 }
             }

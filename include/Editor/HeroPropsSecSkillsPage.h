@@ -2,7 +2,7 @@
 // over a TSecondarySkillsDlg child that shows the custom skills, or the
 // hero's default ones while uncustomized.
 //
-// Evidence: Loki h3maped object 19. The check is at 0x8c, then the original
+// Evidence: Loki h3maped object 87. The check is at 0x8c, then the original
 // and edited heroes, the modified flag, the default skills, the custom
 // flag, the custom skills and the dialog (0x100 bytes, the size the sheets
 // allocate).

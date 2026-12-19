@@ -1,7 +1,7 @@
 // The road toolkit: the road type tool bar under its label. It keeps the
 // label, the minimum size it lays itself out to and the tool bar.
 //
-// Evidence: RoadToolkit.cpp; Loki h3maped object 65. A modeless dialog
+// Evidence: RoadToolkit.cpp; Loki h3maped object 64. A modeless dialog
 // page of 0xa4 bytes, the label at +0x5c.
 #ifndef HOMM3_EDITOR_ROADTOOLKIT_H
 #define HOMM3_EDITOR_ROADTOOLKIT_H

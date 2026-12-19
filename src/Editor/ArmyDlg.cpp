@@ -263,6 +263,9 @@ void TArmyDlg::OnOK()
 // Enabling shows the slots' stacks again. Disabling reads the quantities,
 // then shows every slot as empty and disables it; the stacks themselves are
 // kept for OnOK.
+//
+// Evidence: Loki's OnEnable asserts each slot's quantity inside both loops
+// (positive for a creature, zero for an empty slot).
 VA(0x00402f93, 0x16d)
 void TArmyDlg::OnEnable(BOOL bEnable)
 {
@@ -275,25 +278,29 @@ void TArmyDlg::OnEnable(BOOL bEnable)
             typeCombo.EnableWindow(TRUE);
             typeCombo.SetCurSel(findCreatureIndex(typeCombo, stack.m_creatureType));
             if (stack.m_creatureType != eCreatureNone) {
+                assert(_m_aStackData[stackNum].m_quantity > 0);
                 CString text;
                 text.Format("%d", stack.m_quantity);
                 stack.m_quantityEdit.SetWindowText(text);
                 stack.m_quantityEdit.EnableWindow(TRUE);
                 stack.m_quantitySpin.EnableWindow(TRUE);
+            } else {
+                assert(_m_aStackData[stackNum].m_quantity == 0);
             }
         }
     } else {
-        assert(_m_aStackData[stackNum].m_quantity == 0);
-        assert(_m_aStackData[stackNum].m_quantity == 0);
         _retrieveStackQuantities();
         for (stackNum = 0; stackNum < _s_kNumCreatureStacks; stackNum++) {
             _TStackData& stack = _m_aStackData[stackNum];
             CComboBox& typeCombo = stack.m_typeCombo;
             if (stack.m_creatureType != eCreatureNone) {
+                assert(_m_aStackData[stackNum].m_quantity > 0);
                 typeCombo.SetCurSel(findCreatureIndex(typeCombo, eCreatureNone));
                 stack.m_quantitySpin.EnableWindow(FALSE);
                 stack.m_quantityEdit.SetWindowText("");
                 stack.m_quantityEdit.EnableWindow(FALSE);
+            } else {
+                assert(_m_aStackData[stackNum].m_quantity == 0);
             }
             typeCombo.EnableWindow(FALSE);
         }

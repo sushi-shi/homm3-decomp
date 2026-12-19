@@ -2,7 +2,7 @@
 // the road type tool bar a margin of 3 dialog units below its label, and
 // its own size to fit.
 //
-// Evidence: h3maped 0x4b43a8..0x4b4615; Loki h3maped object 65.
+// Evidence: h3maped 0x4b43a8..0x4b4615; Loki h3maped object 64.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

@@ -1188,14 +1188,12 @@ Comments fixed:
 Native (Loki) spellings to restore. These are member functions with
 claims, so the owning unit must be delinked and the review and Loki
 tables updated:
-- **`TMapSpecsRumorsPage`:** `OnSelChangeRumorsList`/`OnSelCancelRumorsList`/
-  `OnDblClkRumorsList` become Loki's
-  `OnSelChangeRumorListbox`/`OnSelCancelRumorListbox`/`OnDblclkRumorListbox`.
-- **`TEditTimedEventGeneralPage::OnChangeNameEdit`:** becomes Loki's
-  `OnChangeEventNameEdit`.
-- **`TTownPropsGeneralPage`:** `OnAdd/Edit/RemoveHeroButton` become Loki's
-  `OnVisitingAdd/Edit/RemoveButton`. Also fix loki-unused.tsv rows
-  464-466.
+- Applied 2026-12-19 (lane FIXUPS): `TMapSpecsRumorsPage`'s
+  `OnSelChangeRumorListbox`/`OnSelCancelRumorListbox`/`OnDblclkRumorListbox`,
+  `TEditTimedEventGeneralPage::OnChangeEventNameEdit`,
+  `TTownPropsGeneralPage::OnVisitingAdd/Edit/RemoveButton` and
+  `TTownPropsTimedEventsPage`'s `OnSelChangeEventList`/`OnSelCancelEventList`/
+  `OnDblClkEventList`; loki-unused.tsv no longer lists them.
 - **`THeroPropsArtifactsPage::_m_bCustomize`:** becomes Loki's `_m_bCustom`
   (from the assert in `OnAddArtifactButton`). The strings list is in
   `/tmp/.../ON2/e2-loki-members.txt`; regenerate it with
@@ -1210,7 +1208,8 @@ Contradicted names:
   prerequisite, its tree parent. Rename to `m_requiredBuilding`.
 - **`TMapEditWnd::_m_id` and its constructor `id`:** this is the map file
   format version (MapView passes 28, and it is
-  `reconstructObject`'s read version). Rename to `_m_fileVersion`.
+  `reconstructObject`'s read version). Rename to `_m_fileVersion`. Applied
+  2026-12-19 (Loki's MapView passes 14, the RoE version).
 - **The editor's `write(..., int version)`:** it receives an
   `EGameVersion` (0..2), while the readers take the file version
   (14/21/28). Rename to `gameVersion` and fix the GameObject.h comment
@@ -1250,7 +1249,8 @@ Contradicted names:
   - `TSecondarySkillRecord`'s mastery asserts use Loki's three-mastery
     `kNumMasteries`.
   - TownPropsSheet's "Loki object 90" (probably 94), and the other
-    duplicated Loki object numbers (19, 15, 56).
+    duplicated Loki object numbers (19, 15, 56). Corrected 2026-12-19
+    (docs/cleanup/editors.md).
   - `kToughDifficultyStr` ("Hard").
   - `SAddStartingBonusDlgText`: the same group serves editing too.
   - The crossover `kNumOldArtifacts` comment.

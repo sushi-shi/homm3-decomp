@@ -1,7 +1,7 @@
 // The hero property sheets. Each sheet's caption names its object type,
 // and none has an Apply button.
 //
-// Evidence: h3maped 0x453840..0x454c95; Loki h3maped object 87. The prison
+// Evidence: h3maped 0x453840..0x454c95; Loki h3maped object 83. The prison
 // sheet's members other than its constructor and destructor fold with the
 // specific hero sheet's, so they have no address of their own.
 #include "Editor/stdafx.h"

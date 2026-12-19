@@ -1,7 +1,7 @@
 // The secondary skills page of the hero property sheets. The skills dialog
 // takes the frame control's place and size.
 //
-// Evidence: h3maped 0x4531d0..0x45381f; Loki h3maped object 19. The object
+// Evidence: h3maped 0x4531d0..0x45381f; Loki h3maped object 87. The object
 // opens with the ten terrain.h masks (0x4531d0..0x453388), behind
 // HeroPropsPriSkillsPage.cpp's guard (0x4531b4) and ahead of the
 // constructor.
