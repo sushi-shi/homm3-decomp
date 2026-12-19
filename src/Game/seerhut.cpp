@@ -2483,7 +2483,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 
     CompletedByPlayer = 0;
     m_reward.RewardType =
-        H3_ENUM_DECODE(TSeerRewardType, read_uchar(infile));
+        static_cast<TSeerRewardType>(read_uchar(infile));
 
     switch (m_reward.RewardType) {
     case eRewardExperience:
@@ -2504,45 +2504,45 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 
     case eRewardResource:
         m_reward.ResourceReward.resType =
-            H3_ENUM_DECODE(EGameResource, read_char(infile));
+            static_cast<EGameResource>(read_char(infile));
         m_reward.ResourceReward.resQty = read_long(infile);
         break;
 
     case eRewardPrimarySkill:
         m_reward.PrimarySkillReward.skillType =
-            H3_ENUM_DECODE(TPrimarySkill, read_char(infile));
+            static_cast<TPrimarySkill>(read_char(infile));
         m_reward.PrimarySkillReward.bonus = read_char(infile);
         break;
 
     case eRewardSecondarySkill:
         m_reward.SecondarySkillReward.type =
-            H3_ENUM_DECODE(TSecondarySkill, read_char(infile));
+            static_cast<TSecondarySkill>(read_char(infile));
         m_reward.SecondarySkillReward.level =
-            H3_ENUM_DECODE(TSkillMastery, read_char(infile));
+            static_cast<TSkillMastery>(read_char(infile));
         break;
 
     case eRewardArtifact:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.ArtifactReward =
-                H3_ENUM_DECODE(TArtifact, read_uchar(infile));
+                static_cast<TArtifact>(read_uchar(infile));
         } else {
             m_reward.ArtifactReward =
-                H3_ENUM_DECODE(TArtifact, read_short(infile));
+                static_cast<TArtifact>(read_short(infile));
         }
         break;
 
     case eRewardSpell:
         m_reward.SpellReward =
-            H3_ENUM_DECODE(SpellID, read_uchar(infile));
+            static_cast<SpellID>(read_uchar(infile));
         break;
 
     case eRewardCreature:
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             m_reward.CreatureReward.Creature =
-                H3_ENUM_DECODE(TCreatureType, read_uchar(infile));
+                static_cast<TCreatureType>(read_uchar(infile));
         } else {
             m_reward.CreatureReward.Creature =
-                H3_ENUM_DECODE(TCreatureType, read_short(infile));
+                static_cast<TCreatureType>(read_short(infile));
         }
         m_reward.CreatureReward.numTroops = read_ushort(infile);
         break;

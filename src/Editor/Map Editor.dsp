@@ -880,6 +880,10 @@ SOURCE=..\..\include\Editor\BlackBoxPropsSheet.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\byteorder.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\Clamp.h
 # End Source File
 # Begin Source File
@@ -953,10 +957,6 @@ SOURCE=..\..\include\Editor\DIBSection.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\Digits.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\domains.h
 # End Source File
 # Begin Source File
 
@@ -1472,6 +1472,10 @@ SOURCE=..\..\include\Editor\RawStream.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\RawStream.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\RawStreamValue.h
 # End Source File
 # Begin Source File
@@ -1549,10 +1553,6 @@ SOURCE=..\..\include\Editor\RoadToolkit.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\sample.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\savegame.h
 # End Source File
 # Begin Source File
 

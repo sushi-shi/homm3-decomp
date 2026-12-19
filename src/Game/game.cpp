@@ -1185,7 +1185,7 @@ MAC_ADDRESS(0x0cc788, 0x78)
 OD_ADDRESS(0x53bd00, 0x5b)
 THeroID read_hero_id(TAbstractFile* infile, int mapVersion)
 {
-    THeroID heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
+    THeroID heroId = static_cast<THeroID>(read_uchar(infile));
     if (heroId == g_savedHeroNone)
         return eHeroNone;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -1202,7 +1202,7 @@ MAC_ADDRESS(0x0cc800, 0x78)
 OD_ADDRESS(0x53bd80, 0x5b)
 THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
 {
-    THeroID heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
+    THeroID heroId = static_cast<THeroID>(read_uchar(infile));
     if (heroId == g_savedHeroNone)
         return eHeroNone;
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
@@ -1223,7 +1223,7 @@ THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
 MAC_ADDRESS(0x0cc878, 0x74)
 THeroID load_hero_short_id(TAbstractFile* infile, int saveVersion)
 {
-    THeroID heroId = H3_ENUM_DECODE(THeroID, read_short(infile));
+    THeroID heroId = static_cast<THeroID>(read_short(infile));
     if (saveVersion < g_saveVersionCompleteHeroRoster) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
@@ -6045,7 +6045,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         count = read_ulong(infile);
         while (count--) {
             THeroID placeholder =
-                H3_ENUM_DECODE(THeroID, read_uchar(infile));
+                static_cast<THeroID>(read_uchar(infile));
             m_placeholders.push_back(placeholder);
         }
     }

@@ -304,6 +304,7 @@ SOURCE=.\global.cpp
 # Begin Source File
 
 SOURCE=.\gzfile.cpp
+# ADD CPP /YX
 # End Source File
 # Begin Source File
 
@@ -796,6 +797,10 @@ SOURCE=..\..\include\Game\button.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\byteorder.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\campaign.h
 # End Source File
 # Begin Source File
@@ -937,10 +942,6 @@ SOURCE=..\..\include\Game\diff.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\dimensiondoorwindow.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\domains.h
 # End Source File
 # Begin Source File
 

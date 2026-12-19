@@ -86,8 +86,6 @@ class ConditionalTest(unittest.TestCase):
             self.resolve("#if defined(FOO) && defined(__clang__)\na;\n#endif\nb;\n"), "b;\n")
         self.assertEqual(
             self.resolve("#if defined(FOO) || !defined(__clang__)\na;\n#endif\n"), "a;\n")
-        self.assertEqual(self.resolve("#if H3_STRICT_ENUMS\nstrict;\n#else\nplain;\n#endif\n"),
-                         "plain;\n")
 
     def test_undecidable_mix_fails_closed(self):
         with self.assertRaisesRegex(CleanError, "test.cpp:1"):
@@ -162,15 +160,6 @@ class RuleTest(unittest.TestCase):
             clean("    MEMSET_LOCAL(f, 0, num * sizeof(f[0]), num, i);\n"),
             "    for (int i = 0; i < num; ++i) {\n        f[i] = 0;\n    }\n")
 
-    def test_enum_helpers_production_arm(self):
-        self.assertEqual(clean("x = H3_ENUM_DECODE(TArtifact, narrow);\n"), "x = (TArtifact)narrow;\n")
-        self.assertEqual(clean("x = H3_ENUM_DECODE(ESpellId, spell + 1);\n"),
-                         "x = (ESpellId)(spell + 1);\n")
-        self.assertEqual(clean("y = H3_AT(table, kind);\nz = H3_IDX(kind);\n"),
-                         "y = table[kind];\nz = kind;\n")
-        self.assertEqual(clean("H3_ENUM_BEGIN(E)\nA,\nH3_ENUM_END(E)\n"), "enum E {\nA,\n};\n")
-        self.assertEqual(clean("H3_ENUM_STORAGE(E, char) m_e;\n"), "char m_e;\n")
-
     def test_native_key_code(self):
         self.assertEqual(clean("case H3_NATIVE_KEY_CODE(VK_UP, 0x7e):\n"), "case VK_UP:\n")
 
@@ -193,7 +182,7 @@ class RuleTest(unittest.TestCase):
                          'const char* s = "VA(0x1, 0x2) OVERRIDE";\n')
 
     def test_rule_table_covers_the_annotation_headers(self):
-        for header in ("include/Game/va.h", "include/Game/domains.h"):
+        for header in ("include/Game/va.h",):
             text = source.strip_comments((REPO / header).read_text())[0]
             for name in re.findall(r"^\s*#\s*define\s+(\w+)", text, re.M):
                 if name.endswith("_H") or name in source.RESOLVED_SWITCHES:
@@ -216,9 +205,9 @@ class DirectiveTest(unittest.TestCase):
 
     def test_dropped_includes(self):
         counts = collections.Counter()
-        text = '#include "va.h"\n#include <domains.h>\n#include "codewarrior_prefix.h"\n#include "a.h"\n'
+        text = '#include "va.h"\n#include "codewarrior_prefix.h"\n#include "a.h"\n'
         self.assertEqual(clean(text, counts), '#include "a.h"\n')
-        self.assertEqual(counts["#include of a dropped header"], 3)
+        self.assertEqual(counts["#include of a dropped header"], 2)
 
     def test_rule_macro_definition_is_dropped(self):
         self.assertEqual(clean("#define H3_NATIVE_KEY_CODE(w, m) (w)\nint x;\n"), "int x;\n")

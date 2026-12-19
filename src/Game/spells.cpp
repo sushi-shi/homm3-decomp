@@ -4614,7 +4614,7 @@ void combatManager::Earthquake(int level)
                     destY - blast->GetHeight() / 2 + blast->GetHeight() - 1);
                 Extent.Clip(combatManager::CombatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
-                    DamageWall(H3_ENUM_DECODE(TWallTargetId, i), damage[i]);
+                    DamageWall(static_cast<TWallTargetId>(i), damage[i]);
                 }
                 blast->Draw(0, frame, 0, 0,
                             Extent.Width(), Extent.Height(),
@@ -4632,7 +4632,7 @@ void combatManager::Earthquake(int level)
         DrawFrame(true, false, false, 0, true, false);
     } else {
         for (i = 0; i < kNumWallTargets; i++) {
-            DamageWall(H3_ENUM_DECODE(TWallTargetId, i), damage[i]);
+            DamageWall(static_cast<TWallTargetId>(i), damage[i]);
         }
     }
     gpMouseManager->ShowPointer(false);

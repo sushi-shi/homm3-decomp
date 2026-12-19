@@ -15,11 +15,6 @@
 #include "objectmask.h"
 #include "terrain_type.h"
 
-// Loki h3maped's setTerrainMask and setRecommendedTerrainMask assertions
-// name TTerrainMask. Their symbols at 0x081a5f20 and 0x081a5f88 encode
-// bitset<10, unsigned long>.
-typedef std::bitset<kNumTerrainTypes> TTerrainMask;
-
 // objects.txt begins with the number of object-template rows.
 enum EObjectTypeTextIndex {
     OBJECT_TYPE_TEXT_COUNT = 0

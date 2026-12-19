@@ -241,10 +241,6 @@ SOURCE=..\Editor\TownTypeTraits.cpp
 # PROP Default_Filter "h;hpp;hxx;hm;inl"
 # Begin Source File
 
-SOURCE=..\..\include\Game\abstractfile.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\adventureobjecttype.h
 # End Source File
 # Begin Source File
@@ -526,6 +522,10 @@ SOURCE=..\..\include\CampaignEditor\RawStream.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\RawStream.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\RawStream.h
 # End Source File
 # Begin Source File
 

@@ -6,9 +6,7 @@
  * library difference, grouped below; game declarations, bodies and Windows
  * API declarations never belong here.
  *
- * For VC6 the file is empty. platform.h still includes it: dropping that
- * include changes VC6's include set, which renumbers its inline-assembly
- * labels and reorders extern symbols in ten objects.
+ * Only the Mac build includes this header.
  */
 #ifndef HOMM3_CODEWARRIOR_PREFIX_H
 #define HOMM3_CODEWARRIOR_PREFIX_H

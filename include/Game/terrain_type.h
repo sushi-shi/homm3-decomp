@@ -1,10 +1,8 @@
-// terrain_type.h - shared adventure-map terrain domain.
 #ifndef HOMM3_TERRAIN_TYPE_H
 #define HOMM3_TERRAIN_TYPE_H
 
-// The ten-mask analysis recovers the complete ordering
-// {Dirt=0, Sand=1, Grass=2, Snow=3, Swamp=4, Rough=5,
-// Subterranean=6, Lava=7, Water=8, Rock=9}.
+// A terrain mask uses one bit per base terrain. The extra terrain
+// values at the end cannot be used to index the ten-entry tables.
 enum TTerrainType {
     eTerrainNone = -1,
     eTerrainDirt = 0,
@@ -17,24 +15,14 @@ enum TTerrainType {
     eTerrainLava = 7,
     eTerrainWater = 8,
     eTerrainRock = 9,
-    // Dreamcast TTerrainType::kNumTerrainTypes: the length of the
-    // per-terrain tables and masks.
     kNumTerrainTypes = 10,
-    // Dreamcast TTerrainType's three special grounds after the table.
     eTerrainBeach = 12,
     eTerrainMagicPlains = 13,
     eTerrainCursedGround = 14
 };
 
-// A map cell's river and road kinds, 0 for none: Dreamcast's CodeView enums
-// TRiverType and TRoadType, member for member. The map editor paints them
-// and the random map generator (rmg.cpp) lays them. Loki h3maped mangles them as
-// enums (TCell::setRiverType(TRiverType), TMapView::_setRiverType(TRiverType),
-// TMapDoc::startRiverPlacementOp(bool, TRiverType, unsigned int, unsigned
-// int) and the road twins), and TCell's setters assert "newRiverType <
-// kNumRiverTypes" and "newRoadType < kNumRoadTypes".
-// The kinds follow the river and road tilesets (clrrvr, icyrvr, mudrvr,
-// lavrvr; dirtrd, gravrd, cobbrd) and the map view's tool commands.
+// Zero clears a line on the map. The remaining values index the river
+// and road tilesets, in the same order as the editor tools.
 enum TRiverType {
     eRiverNone,
     eRiverClear,
@@ -51,6 +39,5 @@ enum TRoadType {
     eRoadCobblestone,
     kNumRoadTypes
 };
-
 
 #endif  // HOMM3_TERRAIN_TYPE_H

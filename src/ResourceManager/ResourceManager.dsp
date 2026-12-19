@@ -138,6 +138,10 @@ SOURCE=..\..\include\ResourceManager\bitmap816.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\byteorder.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\codewarrior_prefix.h
 # End Source File
 # Begin Source File

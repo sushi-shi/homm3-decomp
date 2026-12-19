@@ -170,13 +170,12 @@ Open after the batch, in the order they pay:
   `g_aiSpell*` masks are bits of `TSpellTraits::m_flags`, the field
   armygrp.h's `ESpellTraitFlags` owns; ai_combat.cpp does not reach
   ai_spellvalue.h, so the merge belongs at armygrp.h.
-- Known hole in the cleanliness board: `H3_ENUM_DECODE(E, value)` expands
-  to `(E)(value)` under VC6 and is used at 51 sites (mapcell.cpp 16,
-  ai_player 13, rmg 7, mapcell.h 5, philai 4, spells 2, and one each in
-  ai_combat, findpath, game and singleselectionwindow). The board's "casts
-  to enum types" ratchet counts `static_cast<E>` only, so its 31
-  understates the casts into enum types by those 51. The board is not
-  changed in this lane.
+- The old enum conversion macro hid casts from the board. The Complete
+  review found 63 calls, removed three redundant conversions and made
+  the remaining 60 ordinary C++ casts. They occur at file and bit-field
+  boundaries, typed function arguments and arithmetic on enum indices.
+  The reviewed expressions and reasons are in
+  [debt.tsv](../../config/reviews/debt.tsv).
 - The remaining file constants of `enum_const_copies.tsv`
   (`g_lossCampaign*`, `g_campaignOrdinal18`, `g_productionArtifact*`,
   `g_artifactWizardsWellId`, the general-text rows in game.cpp).

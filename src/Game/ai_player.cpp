@@ -1361,15 +1361,15 @@ static __int64 get_requirements(const town* current_town,
     __int64 requirements = 0;
     while (building < MAX_BUILDING_TYPE) {
         if (prerequisites & bitNumber[building]) {
-            if (!current_town->is_legal_building(H3_ENUM_DECODE(type_building_id, building)))
+            if (!current_town->is_legal_building(building))
                 return 0;
             requirements |= bitNumber[building];
             prerequisites |= gHierarchyMask[current_town->townType][building];
             prerequisites &= ~current_town->get_building_mask();
             prerequisites &= ~requirements;
-            building = H3_ENUM_DECODE(type_building_id, 0);
+            building = MAGE_GUILD_ID;
         } else {
-            building = H3_ENUM_DECODE(type_building_id, building + 1);
+            building = static_cast<type_building_id>(building + 1);
         }
     }
     return requirements;
@@ -1384,7 +1384,7 @@ static void get_full_cost(const town* current_town, int* result,
 {
     for (type_building_id building = MAGE_GUILD_ID;
          building < MAX_BUILDING_TYPE;
-         building = H3_ENUM_DECODE(type_building_id, building + 1)) {
+         building = static_cast<type_building_id>(building + 1)) {
         if (requirements & bitNumber[building]) {
             int* costs = current_town->get_build_cost_array(building);
             for (int i = 0; i < NUM_RESOURCES; ++i)
@@ -1432,7 +1432,7 @@ static void mark_values(long* full_value, long total_value,
 {
     for (type_building_id building = MAGE_GUILD_ID;
          building < MAX_BUILDING_TYPE;
-         building = H3_ENUM_DECODE(type_building_id, building + 1)) {
+         building = static_cast<type_building_id>(building + 1)) {
         if (requirements & bitNumber[building])
             full_value[building] += total_value;
     }
@@ -1670,8 +1670,8 @@ void type_AI_player::do_resource_trade(int* supply)
         for (dest = 0; dest < NUM_RESOURCES; ++dest) {
             if (supply[dest] >= 0)
                 continue;
-            trade_ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
-                                          H3_ENUM_DECODE(EGameResource, dest),
+            trade_ratio = get_trade_ratio(static_cast<EGameResource>(source),
+                                          static_cast<EGameResource>(dest),
                                           efficiency);
             traded = static_cast<long>(-supply[dest] * trade_ratio + 0.99999);
             limit = static_cast<long>(
@@ -1746,13 +1746,13 @@ bool type_AI_player::purchase_building(
         if (!gpGame->TownAlreadyBuiltOn(currentTown->id)) {
             memset(extra_costs, 0, sizeof(extra_costs));
             for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
-                if (!currentTown->is_legal_building(H3_ENUM_DECODE(type_building_id, building))
+                if (!currentTown->is_legal_building(static_cast<type_building_id>(building))
                     || currentTown->HasBuilding(building, true)
                     || building == HOLY_GRAIL_ID) {
                     basic_value[building] = -1;
                 } else {
                     basic_value[building] = value_of_building(
-                        currentTown, H3_ENUM_DECODE(type_building_id, building),
+                        currentTown, static_cast<type_building_id>(building),
                         prohibited_creatures, extra_costs[building]);
                 }
             }
@@ -1762,7 +1762,7 @@ bool type_AI_player::purchase_building(
                 if (basic_value[building] <= 0)
                     continue;
                 requirements = get_requirements(
-                    currentTown, H3_ENUM_DECODE(type_building_id, building));
+                    currentTown, static_cast<type_building_id>(building));
                 if (requirements == 0)
                     continue;
                 get_full_cost(currentTown, extra_costs[building],
@@ -1788,7 +1788,7 @@ bool type_AI_player::purchase_building(
     if (!bestTown)
         return false;
 
-    bestTown->get_build_cost(H3_ENUM_DECODE(type_building_id, bestBuilding), cost);
+    bestTown->get_build_cost(static_cast<type_building_id>(bestBuilding), cost);
     trade_resources(cost, 1);
     if (gpGame->TownAlreadyBuiltOn(bestTown->id))
         return false;
@@ -1802,7 +1802,7 @@ bool type_AI_player::purchase_building(
                 return false;
         }
     }
-    if (!bestTown->buy_building(H3_ENUM_DECODE(type_building_id, bestBuilding)))
+    if (!bestTown->buy_building(static_cast<type_building_id>(bestBuilding)))
         return false;
     calculate_demand();
     return true;
@@ -5571,12 +5571,11 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, bool eq
     value = 0;
     switch (artifact.type) {
     case eArtifactSpellScroll: {
-        if (owner->is_in_spellbook(SpellID(artifact.spell)))
+        if (owner->is_in_spellbook(artifact.spell))
             return 0;
         if (!equipped && owner->SpellIsAvailable(artifact.spell))
             return 0;
-        return AI_get_spell_value(
-            owner, H3_ENUM_DECODE(SpellID, artifact.spell));
+        return AI_get_spell_value(owner, artifact.spell);
     }
 
     case eArtifactHolyGrail:
