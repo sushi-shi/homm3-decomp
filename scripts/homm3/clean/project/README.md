@@ -34,6 +34,36 @@ To build the editors, set `HOMM3_H3MAPED_EXE` and `HOMM3_H3CCMPED_EXE`
 to your copies of `h3maped.exe` and `h3ccmped.exe` when configuring,
 then run `cmake --build build`. Both require MFC 4.2 SP3.
 
+The original build compiled the Victor image library with Visual C++ 5.0
+SP3 and zlib with Visual C++ 6.0 RTM. Point `HOMM3_MSVC5_DIR` and
+`HOMM3_MSVC6_RTM_DIR` at those compilers' `VC` or `VC98` directories to
+use them (Linux only); otherwise Visual C++ 6.0 SP3 builds both.
+
+### The original game, byte for byte
+
+On Linux, `HOMM3_REPRODUCIBLE=ON` compiles the game, Victor and zlib as
+the original build did: every source under its original path in
+`C:\Dev\Heroes 3 Exp 2` at a fixed time, in a private Wine prefix inside
+the build directory, and links at the original link time against Visual
+C++ 6.0 SP3's `MSVCRT.DLL` (6.00.8397), which decides the order of the
+imports. It needs libfaketime and both older compilers.
+
+```sh
+cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \
+  -DHOMM3_MSVC_DIR=/path/to/VC98 \
+  -DHOMM3_MSVC5_DIR=/path/to/VC5/VC \
+  -DHOMM3_MSVC6_RTM_DIR=/path/to/VC6-RTM/VC98 \
+  -DHOMM3_MSVCRT=/path/to/MSVCRT.DLL \
+  -DHOMM3_FAKETIME_LIB=/path/to/libfaketime.so.1 \
+  -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE
+cmake --build build --target Heroes3
+```
+
+The target is the image the original linker wrote. The GOG executable
+differs from it in 461 bytes changed after linking: the copy-protection
+header, the CD check, the import table and a few header fields. The decomp
+branch records [how far the build reproduces it](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
+
 ## Visual Studio
 
 Prepare the resource files once before opening a project. Omit the
