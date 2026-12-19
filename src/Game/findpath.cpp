@@ -177,6 +177,14 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
             // Dreamcast 0x9f034 calls the by-value min at 0x2da4.
             cost = min(cost, magic_costs[flying]);
     }
+    // Odd directions are diagonal. T is the terrain's table cost at
+    // this Pathfinding level, ignoring roads, native terrain and spells.
+    // A diagonal step costs 1.4142135 times as much, except when the
+    // points left reach T but not T * 1.4142135:
+    //
+    //   points left   0             T            T * 1.4142135
+    //                 +-------------+------------+------------->
+    //   cost            * 1.4142135    unchanged   * 1.4142135
     if (dir & 1) {
         if (points_left < terrain_cost[terrain][iPathfinding]
                 || static_cast<float>(points_left)

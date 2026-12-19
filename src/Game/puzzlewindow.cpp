@@ -366,6 +366,15 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     const int puzzleWidth = 608;
     const int puzzleHeight = 544;
     const int tileMask = 31;
+    // Sample from the first tile center at or right of the piece's left
+    // edge, then every 32 pixels; rows work the same way. A piece at
+    // x = 8 tests its columns 8, 40 and 72:
+    //
+    //   x       0   16  32  48  64  80
+    //   tiles   |---*---|---*---|---*---|   * tile center
+    //   piece     +----------------------
+    //   tested      ^       ^       ^
+    //   column      8       40      72
     int offsetX = (puzzleWidth + 16 - dest_x) & tileMask;
     int offsetY = (puzzleHeight + 16 - dest_y) & tileMask;
     int width = Width - offsetX;

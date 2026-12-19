@@ -5198,6 +5198,16 @@ NewmapCell* advManager::GetCell(type_point point)
 // The radar fits every map into 144 pixels. On a large map, three
 // tiles span four pixels. The extra pixel goes to the first column
 // of each group and the last row.
+//
+//   map size          36   72   108   144
+//   pixels per tile    4    2   4/3     1
+//
+//   On a large map, tiles a..i of a 3 x 3 group fill 4 x 4 pixels:
+//
+//     a a b c
+//     d d e f
+//     g g h i
+//     g g h i
 VA(0x00412c40, 0xB41)
 DC_ADDRESS(0x014bec, 0x1390)
 MAC_ADDRESS(0x01382c, 0xd74)  // linkorder
@@ -8488,6 +8498,17 @@ void advManager::EnableButtons()
                                widget::WIDGET_ACTIVE);
 }
 
+// A monster stack on the point or one of its eight neighbors guards
+// it, unless one of the two lies on water and the other on land. The
+// search runs down each column, left to right, and skips the stack at
+// excluded. An entrance that cannot be entered from the row above is
+// not guarded from that row. SetupAdjacentMons marks every guarded
+// square with MAP_EXTRA_MONSTER.
+//
+//   search order       entrance closed from above
+//     1  4  7            .  .  .
+//     2 [5] 8            1 [3] 5
+//     3  6  9            2  4  6        [ ] the point
 VA(0x0041a460, 0x1FB)
 DC_ADDRESS(0x01dc24, 0x1be)
 MAC_ADDRESS(0x01aed0, 0x300)
