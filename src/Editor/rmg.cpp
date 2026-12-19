@@ -25,7 +25,8 @@
 #include "advmgr.h"
 #endif
 
-// Complete emits four terrain masks before place_treasure (0x535970)
+// Evidence: The include order follows the order of Complete's header
+// bodies. Complete emits four terrain masks before place_treasure (0x535970)
 // and six after it. The header groups that give this order are inferred.
 // Both generator support units use the allocation failure header.
 // Reading it with the town and TGzFile declarations puts the terrain map
@@ -390,11 +391,15 @@ enum ERmgQuestArtifactPool {
     RMG_LOW_QUEST_ARTIFACT_COUNT = 20
 };
 
-// Retail constructor defaults and overrides; 0x546257 compares map counts,
-// while 0x546270 compares per-zone counts. Names are role-derived and
-// chosen for their .bss buckets: the game walks the map table between the
-// Snow and Rough masks and the zone table between Swamp and Subterranean;
-// no native spelling.
+// How many objects of each type the generator may place on the whole map
+// and in one zone. The generator's constructor sets every limit to 32000,
+// then applies the two override lists below; createTreasureObject skips a
+// treasure whose type has reached either limit.
+//
+// Evidence: 0x546257 compares the map counts, 0x546270 the zone counts.
+// Names are role-derived and chosen for their .bss buckets: the game walks
+// the map table between the Snow and Rough masks and the zone table between
+// Swamp and Subterranean; no native spelling.
 DATA(0x0069CE4C)
 int g_rmgMapCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x0069D1F4)
@@ -462,12 +467,14 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x5f6590, unconfirmed in
 // Complete): the release build compiles the trace and its calls out.
-// The generator's own debugger trace: DebugOut's body (game.cpp), under
-// the debug build only. The unoptimized SoD 3.1 game keeps it as this
-// object's first code (0x5f6590), called from openConnectionPath and
-// make_map; Complete and every map editor lack its format strings, and
-// h3maped's import table has no dropped OutputDebugStringA a release body
-// would leave, so the body is compiled out with its calls. Name ours.
+// The generator's own debugger trace, DebugOut's body (game.cpp): it
+// reports each zone's site and an unconnected cell.
+//
+// Evidence: The unoptimized SoD 3.1 game keeps it as this object's first
+// code (0x5f6590), called from openConnectionPath and make_map. Complete and
+// every map editor lack its format strings, and h3maped's import table has
+// no dropped OutputDebugStringA a release body would leave, so the body is
+// compiled out with its calls. The name is ours.
 #ifdef _DEBUG
 namespace {
 void rmgTrace(const char* format, ...)
@@ -488,10 +495,13 @@ void rmgTrace(const char* format, ...)
 
 namespace {
 
-// Defined ahead of the progress bar: retail's initializer (0x530da0) is the
-// object's first code, before type_progress_bar's constructor at 0x530e20.
-// The cinit at 0x530da0 writes these eight clockwise neighbours.  The river
-// search advances by two entries, selecting only the four cardinal offsets.
+// The eight steps to a cell's neighbours, clockwise from east, indexed by
+// ERmgDirection. The river search advances by two entries and so takes
+// only the four cardinal steps.
+//
+// Evidence: Defined ahead of the progress bar: retail's initializer
+// (0x530da0), which writes these eight entries, is the object's first code,
+// before type_progress_bar's constructor at 0x530e20.
 // The /Od SoD 3.1 game shows the table's element type: markRiverCoastTarget
 // copies an entry into a step built by type_2d_vector's default constructor
 // (0x5fd7f0, not type_2d_point's 0x5fd6a0), and place_monster and object_fits pass
@@ -532,8 +542,11 @@ type_progress_bar::~type_progress_bar()
 {
 }
 
-// Vtable 0x6409c0 slot 1 stores the new total at +4. The derived progress
-// dialog overrides the same interface while the base Advance slot stays pure.
+// Changes the number of steps the bar counts to.
+//
+// Evidence: Vtable 0x6409c0 slot 1 stores the new total at +4. The derived
+// progress dialog overrides the same interface while the base increment
+// slot stays pure.
 VA(0x00530E80, 0x0D)
 MAC_ADDRESS(0x22cfd4, 0x8)  // Complete-only RMG progress base
 void type_progress_bar::set_max_value(int totalSteps)
@@ -542,40 +555,72 @@ void type_progress_bar::set_max_value(int totalSteps)
 }
 
 namespace {
-// Four six-entry tables drive Complete's guarded-zone connection strength.
-// Six dwords per row in the pinned Complete image; original names unknown.
+// How strongly a connection, mine or treasure group is guarded, per guard
+// strength (getRmgGuardValue). Above the low threshold the guard gains
+// low scale / 4 per point of value; above the high threshold it gains
+// high scale / 4 more. Connections use the map's strength (1 to 5, the
+// lobby's setting around average); treasures and mines add their zone's
+// shift (get_guard_value), and a zone without monsters stays at 0, which
+// never guards.
+//
+//   strength      low  scale   high  scale
+//   0           50000    0    50000    0
+//   1            2500    2     7500    2
+//   2            1500    3     7500    3
+//   3            1000    4     7500    4
+//   4             500    6     5000    4
+//   5               0    6     5000    6
+//
+//   guard
+//     |                        /
+//     |                      /   gains (low + high scale) / 4
+//     |                    /
+//     |              ___ /       gains low scale / 4
+//     |        ___---
+//     +-------+--------+-------- value
+//            low      high
+//
+// Evidence: Six dwords per row in the pinned Complete image; the original
+// names are unknown.
 DATA(0x006823F0) int g_rmgGuardThresholdLow[RMG_GUARD_STRENGTH_COUNT] = {50000, 2500, 1500, 1000, 500, 0};
 DATA(0x00682408) int g_rmgGuardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] = {50000, 7500, 7500, 7500, 5000, 5000};
 DATA(0x00682420) int g_rmgGuardScaleLow[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 6, 6};
 DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 4, 6};
-// Terrain-indexed town preferences consumed by initialization 0x53bf85.
-// Nine four-entry rows read from the SHA-256-pinned retail image; a row ends
-// at eTownNeutral and the rest is zero fill. The unusual sentinel/version
-// scan is retained in the caller as retail code: it draws from all four
-// entries, so the terminator and the fill (Castle's value) are candidates too.
+// The town types whose creatures suit a neutral zone of each terrain
+// (type_map_zone::choose_dwelling_type). A row ends at eTownNeutral and the
+// rest is zero fill; the draw takes any of the four entries (see there).
+//
+// Evidence: Nine four-entry rows from the SHA-256-pinned retail image,
+// read by the expanded selection at 0x53bf85.
 DATA(0x00682450)
 TTownType g_rmgTerrainTownChoices[eTerrainWater + 1][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
     {eTownCastle, eTownRampart, eTownNecropolis, eTownNeutral},   // dirt
-    {eTownStronghold, eTownNeutral}      ,                        // sand
-    {eTownCastle, eTownRampart, eTownNeutral}   ,                 // grass
-    {eTownTower, eTownNeutral}      ,                             // snow
-    {eTownFortress, eTownNecropolis, eTownNeutral}   ,            // swamp
-    {eTownStronghold, eTownConflux, eTownNeutral}   ,             // rough
+    {eTownStronghold, eTownNeutral},                              // sand
+    {eTownCastle, eTownRampart, eTownNeutral},                    // grass
+    {eTownTower, eTownNeutral},                                   // snow
+    {eTownFortress, eTownNecropolis, eTownNeutral},               // swamp
+    {eTownStronghold, eTownConflux, eTownNeutral},                // rough
     {eTownDungeon, eTownInferno, eTownNecropolis, eTownNeutral},  // subterranean
-    {eTownInferno, eTownNeutral}      ,                           // lava
+    {eTownInferno, eTownNeutral},                                 // lava
     {eTownNeutral}                                                // water
 };
-// Town-alignment preference used by choose_terrain 0x532ace..0x532ad5.
-// Nine dwords from the SHA-256-pinned Complete image; this is a distinct
-// RMG table, not armygrp's native-terrain table at 0x643698. Role-derived
-// name: no Dreamcast RMG compiland or original global spelling exists.
+// Each town type's terrain, given to a zone whose template asks for its
+// town's native terrain (type_map_zone::choose_terrain). Dungeon zones on
+// the surface are dirt; the underground turns every zone but lava into
+// subterranean anyway.
+//
+// Evidence: choose_terrain 0x532ace..0x532ad5 reads these nine dwords; it
+// is a table of the generator's own, not armygrp's native-terrain table at
+// 0x643698. The name is role-derived: no Dreamcast RMG compiland or
+// original global spelling exists.
 DATA(0x006408C8)
 static const TTerrainType g_rmgTownNativeTerrains[kNumTownTypes] = {
     eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava, eTerrainDirt,
     eTerrainDirt, eTerrainRough, eTerrainSwamp, eTerrainGrass
 };
-// Obstacle candidates exclude holes, rivers and roads. The six types
-// after the reef are expansion scenery.
+// The scenery families place_obstacle draws from: every terrain obstacle
+// but holes, rivers and roads. The six types after the reef are expansion
+// scenery.
 DATA(0x006408EC)
 static const TAdventureObjectType g_rmgDecorationTypes[45] = {
     TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
@@ -592,15 +637,22 @@ static const TAdventureObjectType g_rmgDecorationTypes[45] = {
     TERRAIN_DIRT_HILLS, TERRAIN_GRASS_HILLS, TERRAIN_ROUGH_HILLS,
     TERRAIN_SUBTERRANEAN_ROCKS, TERRAIN_SWAMP_FOLIAGE
 };
+// The river delta a river mouth uses, by the side the river arrives from
+// (east, south, west, north): the index among the delta prototypes allowed
+// on the mouth's terrain. A river from snow uses the second table.
 DATA(0x006409A0)
 static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0, 3, 1};
 DATA(0x006409B0)
 static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
 }  // namespace
 
-// The final threshold is an early return: Mac 0x22ced8 returns twice, and the
-// game's expansion in assembleTreasureGroup branches (cmp/jl, then the caller's
-// test) where a conditional expression would select with setl/dec/and.
+// The guard value for an amount of value at a guard strength (see the
+// tables above); below RMG_MINIMUM_GUARD_VALUE nothing is guarded.
+//
+// Evidence: The final threshold is an early return: Mac 0x22ced8 returns
+// twice, and the game's expansion in assembleTreasureGroup branches (cmp/jl,
+// then the caller's test) where a conditional expression would select with
+// setl/dec/and.
 VA(0x00545E00, 0x5B)
 MAC_ADDRESS(0x22ce7c, 0x74)
 OD_ADDRESS(0x612ff0, 0x92)
@@ -620,8 +672,11 @@ static int getRmgGuardValue(int value, int strength)
     return guardValue;
 }
 
-// Mac 0x22cef0 retains the shared two-point integer distance calculation.
-// Its by-value point arguments are spilled as two adjacent coordinate pairs.
+// The straight-line distance between two points, rounded down.
+//
+// Evidence: Mac 0x22cef0 retains the shared two-point integer distance
+// calculation; its by-value point arguments are spilled as two adjacent
+// coordinate pairs. Windows expands it.
 MAC_ADDRESS(0x22cef0, 0x84)
 static int getRmgDistance(type_2d_point first, type_2d_point second)
 {
@@ -630,10 +685,13 @@ static int getRmgDistance(type_2d_point first, type_2d_point second)
         + (first.m_y - second.m_y) * (first.m_y - second.m_y))));
 }
 
-// After g_rmgTerrainTownChoices in retail .data (0x6824e0 behind 0x682450)
-// and before g_rmgDirectionCosines (0x682500), so the anonymous namespace
-// closes around it: it is the one external table of the run (rmg.h).
-// Complete-only creature reward values: seven signed dwords at 0x6824e0.
+// The value of one creature reward per creature level, the base of the
+// Pandora's box creature treasures.
+//
+// Evidence: Seven signed dwords at 0x6824e0, after g_rmgTerrainTownChoices
+// in retail .data (behind 0x682450) and before g_rmgDirectionCosines
+// (0x682500), so the anonymous namespace closes around it: it is the one
+// external table of the run (rmg.h).
 DATA(0x006824E0)
 int g_rmgCreatureValueByLevel[7] = {5000, 7000, 9000, 12000, 16000, 21000, 27000};
 
@@ -661,6 +719,7 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951
 };
 
+// The words write_header puts into the generated map's description.
 DATA(0x00682700)
 static const char* g_rmgWaterNames[3] = {
     DATA_COMPGEN(0x006827EC, rmgWaterNone, "None"),
@@ -702,9 +761,10 @@ static void assignRmgTeams(
     const unsigned char* players,
     char* teams);
 
-// Vtable 0x6409cc slot 0 and the 0x18-byte concrete map layout identify this
-// scalar deleting wrapper. Its non-deleting half destroys the owned array of
-// 0x30-byte type_map_square elements before restoring the abstract map vtable.
+// Evidence: Vtable 0x6409cc slot 0 and the 0x18-byte concrete map layout
+// identify this scalar deleting wrapper. Its non-deleting half destroys the
+// owned array of 0x30-byte type_map_square elements before restoring the
+// abstract map vtable.
 VA_COMPGEN(0x00530F80, 0x21, SCALAR_DELETING_DTOR, type_random_map)
 
 VA(0x00530E90, 0x4A)
@@ -715,7 +775,7 @@ type_map_square::type_map_square()
     clear();
 }
 
-// The destructor is written out: retail has it directly behind the
+// Evidence: The destructor is written out: retail has it directly behind the
 // constructor (0x530e90, 0x530ee0) and ahead of clear (0x530f10), where an
 // implicit one, emitted behind its first caller, cannot be (that caller, the
 // vector deleting destructor 0x531050, follows type_random_map's
@@ -727,17 +787,21 @@ type_map_square::~type_map_square()
 {
 }
 
-// create_zones unwinds its local template through the connection
+// Evidence: create_zones unwinds its local template through the connection
 // vector at +0xc4; the trivial vector destructor folds with the byte vector.
 VA_COMPGEN_AT(h3maped, 0x0049b3b6, 0xb, IMPLICIT_DTOR, type_zone_def)
 
-// The array constructor at 0x530e90 calls this initializer after constructing
-// m_objects, and type_random_map::clear calls it for every allocated cell.
-// Dreamcast has no RMG compiland, so the original method spelling is unknown;
-// `clear` describes the retail operation while preserving its real boundary.
-// SoD 0x5f6910 resets the packed fields individually. Finish each layer's
-// frame and flips before the next layer. The connection flag is cleared
-// between the terrain paint flag and the river targets.
+// Resets a cell to the state generation starts from: water with no
+// objects, outside every zone, passable, with a reserved path, no road or
+// river, and every cost and distance at RMG_CLEARED_CELL_COST.
+//
+// Evidence: The array constructor at 0x530e90 calls this initializer after
+// constructing m_objects, and type_random_map::clear calls it for every
+// allocated cell. Dreamcast has no RMG compiland, so the original method
+// spelling is unknown. SoD 0x5f6910 resets the packed fields individually.
+// Each layer's frame and flips are finished before the next layer. The
+// connection flag is cleared between the terrain paint flag and the river
+// targets.
 VA(0x00530F10, 0x6F)
 MAC_ADDRESS(0x22d110, 0x15c)
 OD_ADDRESS(0x5f6910, 0x250)
@@ -777,11 +841,20 @@ void type_map_square::clear()
     m_blockedDirections = 0;
 }
 
-// Mac and SoD 3.1 put both methods between clear and the map constructor.
-// The editor retains this one at 0x499ee8. SoD 3.1 0x5f6c00 calls size
-// (0x622f30) after erase and sets passability before clearing the entrance.
-// Retail bug: find returns end() for a missing object. That iterator can
-// be non-null, so testing it as a pointer can pass end() to erase.
+// Takes an object off the cell. When the last one goes, the cell is
+// passable again and no longer an entrance. The distance to the nearest
+// object resets either way.
+//
+// Retail bug: the search result is tested as a pointer, not against end().
+// When the cell does not hold the object, find returns end(), which is not
+// null, and erase(end()) shifts the elements from one past the end until it
+// meets the end again, writing through memory beyond the vector.
+//
+// Evidence: Complete expands this in remove_object; its test is `test edx,
+// edx` at 0x54be6d. Mac and SoD 3.1 put both methods between clear and the
+// map constructor. The editor retains this one at 0x499ee8. SoD 3.1 0x5f6c00
+// calls size (0x622f30) after erase and sets passability before clearing the
+// entrance.
 MAC_ADDRESS(0x22d26c, 0x9c)
 void type_map_square::remove(type_object* object)
 {
@@ -801,12 +874,14 @@ void type_map_square::remove(type_object* object)
     }
 }
 
-// The type of the cell's first object. Mac keeps it out of line after
-// remove_object. SoD 3.1 retains it too (0x5f6cb0). Mac floodConnectionCosts (0x22dc10,
-// 0x22dd58) and mark_road_distances (0x24be20, 0x24c2a0) call it at their
-// entrance tests. Windows expands it.
+// The type of the cell's first object, which on an entrance cell is the
+// object whose entrance it is.
 //
-// Evidence: the SoD jump fits get_trigger_type returning the object type.
+// Evidence: Mac keeps it out of line after remove_object; SoD 3.1 retains it
+// too (0x5f6cb0). Mac floodConnectionCosts (0x22dc10, 0x22dd58) and
+// mark_road_distances (0x24be20, 0x24c2a0) call it at their entrance tests.
+// Windows expands it. The SoD jump fits get_trigger_type returning the
+// object type.
 MAC_ADDRESS(0x22d308, 0x18)
 TAdventureObjectType type_map_square::get_trigger_type() const
 {
@@ -814,8 +889,11 @@ TAdventureObjectType type_map_square::get_trigger_type() const
     return TAdventureObjectType(prototype->getType());
 }
 
-// The one-level view constructor is written out, ahead of the allocating
-// one: retail emits the class's deleting destructor (0x530f80) BEFORE the
+// A view of one level of the generator's map, for the passes that paint a
+// single plane: zone terrain, islands, rock, roads and rivers.
+//
+// Evidence: The one-level view constructor is written out, ahead of the
+// allocating one: retail emits the class's deleting destructor (0x530f80) BEFORE the
 // three-argument constructor (0x530fb0) and behind type_map_square::clear
 // (0x530f10), so a body in between was the first to need the vtable, and Mac
 // keeps this constructor's body in exactly that place (0x22d320, between
@@ -833,7 +911,7 @@ type_random_map::type_random_map(type_map_square* items, int width, int height, 
     m_ownsMapItems = false;
 }
 
-// The allocation uses the initialized dimensions. Both forms emit the exact
+// Evidence: The allocation uses the initialized dimensions. Both forms emit the exact
 // retained map constructor, but using its parameters instead over-inlines
 // this body into t_abstract_random_generator::t_abstract_random_generator (0x536070).
 // Member dimensions preserve that caller's retail constructor call and its
@@ -850,8 +928,8 @@ type_random_map::type_random_map(int width, int height, int levels)
     m_mapItems = new type_map_square[m_mapWidth * m_mapHeight * m_numberLevels];
 }
 
-// The array-delete helper for type_map_square uses the recovered 0x30-byte stride
-// and delegates every element to the implicit destructor above.
+// Evidence: The array-delete helper for type_map_square uses the recovered
+// 0x30-byte stride and delegates every element to the destructor above.
 VA_COMPGEN(0x00531050, 0x58, VECTOR_DELETING_DTOR, type_map_square)
 
 VA(0x005310B0, 0x83)
@@ -875,6 +953,22 @@ void type_random_map::clear()
     }
 }
 
+// Whether an object at position leaves the ground around it in one piece.
+// The walk goes once round the object's outline (see update_perimeter),
+// back to its first cell. A cell is open if it is on the map, passable, not
+// an entrance, in the zone and of the zone's kind (land or water), and, when
+// asked, on a reserved path. The object fits if the open cells form exactly
+// one run: no open cell means it is walled in, two runs mean it would cut
+// the open ground in two. An entrance on the outline fails at once unless
+// entrances are allowed.
+//
+//   one run: fits      two runs: does not fit
+//     . . . x x          x . . x x
+//     . # # # x          x # # # x
+//     . # # # x          x # # # .
+//     . . . x x          x x . . .
+//
+//   # footprint, . open outline cell, x closed outline cell
 VA(0x00531170, 0x19C)
 MAC_ADDRESS(0x22d534, 0x244)
 OD_ADDRESS(0x5f70e0, 0x218)
@@ -918,7 +1012,7 @@ bool type_random_map::hasConnectedOutline(
     return true;
 }
 
-// The clipped 3x3 and 5x5 scans below write their four limits in place
+// Evidence: The clipped 3x3 and 5x5 scans below write their four limits in place
 // through min/max; the order differs by author: X minimum first in the map's
 // own scans (Mac 0x22e2d8), Y first in the generator's (0x241f44). The map
 // and its river adapter clip against the extent members; the generator's
@@ -930,6 +1024,8 @@ bool type_random_map::hasConnectedOutline(
 // repairWaterZoneBorders' limits onto the min/max argument slots in both
 // Windows images (frame 0x7c against retail's 0x84).
 
+// Marks the coast: every cell of land other than rock next to water
+// (diagonals included) is flagged coastal, a flag the map file keeps.
 VA(0x00531310, 0x14B)
 MAC_ADDRESS(0x22d778, 0x234)
 void type_random_map::mark_beach()
@@ -962,31 +1058,36 @@ void type_random_map::mark_beach()
     }
 }
 
-// Retail 0x5407dd/0x5408a2 pass the map, a by-value position and a water byte.
-// Complete-only cost flood; its original source name is unavailable.
-// The 0x58 frame and cost-first sorted insertion agree with retail.
-// Each neighbour is the shared by-value translation of the popped position;
-// Mac 0x22dc38..0x22dc8c copies both operands (copy plus operator+= kept the
-// neighbour in memory).
-// Call-argument audit: +0x3c6 uses costs at [ebp-0x64], stride 4;
-// +0x3de uses positions at [ebp-0x54], stride 12. Both retain count-insert.
-// This is not ICF name confusion. All eight sorted insertions in the other
-// five position-worklist callers are position-first: mark_road_distances
-// +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances +0x252,
-// place_object +0x2b9, createRiverToJoin +0x323, routeRiverBedTowardExit +0x457.
-// Their position-insert argument addresses and 12-byte strides establish
-// the order independently of labels. A global helper reorder contradicts
-// those calls. Withdraw only this flood's contradicted helper attribution:
-// its local cost-first routine consumes the neighbor itself, whereas the
-// supported road/river expansions consume another by-value coordinate copy.
-// The canonical position-first helper and all its real callers stay intact.
-// A proposed common index-search helper retains new calls in the other
-// floods, which retail expands. Vector/array/range and result-reference
-// variants do not resolve that contradiction; none is used. Reusing
-// queuedCost and scalar lookup overloads do not help; keep the existing
-// position-lookup interface. The neighbour bounds read through
-// get_width()/get_height(), whose /Ob2 site after the cost pop_back leaves
-// erase out of line as retail calls it.
+// Measures how far each cell is from a start cell, for the connection
+// paths of the start's zone. Inside the zone a step costs 1, or 10 onto
+// water; reserved path cells joined to the start cost nothing, so the
+// distances count from the zone's path network. A step into a neighbouring
+// zone costs 10 and the flood then stays in that zone; its cells record
+// the cost and the step back as their distance to this zone's border. An
+// entrance whose object blocks the way is not entered.
+//
+// The search keeps its open cells in a vector sorted by falling cost and
+// takes the cheapest from the back.
+//
+// An entrance that must be approached from below joins only its own row
+// and the row under it:
+//
+//     x x x     x: no step between E and these cells
+//     . E .
+//     . . .
+//
+// Evidence: Retail 0x5407dd/0x5408a2 pass the map, a by-value position and
+// a water byte; the original name is unavailable. The 0x58 frame and the
+// sorted insertion agree with retail: it inserts the cost before the
+// position (+0x3c6 into costs at [ebp-0x64], stride 4; +0x3de into
+// positions at [ebp-0x54], stride 12), while all eight insertions of the
+// other five position worklists insert the position first
+// (mark_road_distances +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances
+// +0x252, place_object +0x2b9, createRiverToJoin +0x323,
+// routeRiverBedTowardExit +0x457), so this flood keeps its own insertion
+// and the shared position-first helper keeps its callers. Each neighbour is
+// the by-value translation of the popped position; Mac 0x22dc38..0x22dc8c
+// copies both operands.
 VA(0x00531460, 0x441)
 MAC_ADDRESS(0x22d9ac, 0x5cc)
 VA_AT(h3maped, 0x0049a318, 0x3e1)
@@ -1084,7 +1185,27 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
     }
 }
 
-// Retail checks trigger and blocked-mask cells separately, even when both
+// Whether an object's footprint cannot stand at position. The position is
+// the footprint's bottom-right cell; mask cell (x, y) lies x columns left
+// of it and y rows above it:
+//
+//     x: 7 6 5 4 3 2 1 0
+//   y 5  . . . . . . . .
+//     4  . . . . . . . .
+//     3  . . . . . . . .
+//     2  . . . . . # # .
+//     1  . . . . # # # .
+//     0  . . . . # # E P     P = position, mask cell (0, 0)
+//
+// The footprint must lie on the map. Its entrance cells (E) and its
+// impassable cells (#) need free passable ground of the zone that is not
+// already an entrance; an entrance cell also must not be marked for
+// obstacle fill when rejectObstacleFill is set. A generic object that can
+// stand on water must have its impassable cells on water; every other
+// object must keep them off it. Passable cells of the mask may lie on
+// anything.
+//
+// Evidence: Retail checks trigger and blocked-mask cells separately, even when both
 // select the same tile. Only the trigger arm observes rejectObstacleFill. The
 // category-zero water rule belongs to the blocked-mask arm, not the whole
 // footprint. Bounds are signed; the two mask loops use unsigned indices.
@@ -1139,11 +1260,13 @@ bool type_random_map::isPlacementBlocked(
     return false;
 }
 
-// Mac 0x22e284 advances a three-coordinate loop position at -0x24..-0x1c,
-// storing the level once, and copies all three coordinates into each
-// lookup: the by-value get_square(position), as in the obstacle patch. The
-// position restores the editor's 0x1c-byte frame; both Windows bodies are
-// exact.
+// Reserves a path through a cell: the cell and its eight neighbours stay
+// clear of obstacles.
+//
+// Evidence: Mac 0x22e284 advances a three-coordinate loop position at
+// -0x24..-0x1c, storing the level once, and copies all three coordinates
+// into each lookup: the by-value get_square(position), as in the obstacle
+// patch. The position restores the editor's 0x1c-byte frame.
 VA(0x00531AD0, 0x100)
 MAC_ADDRESS(0x22e284, 0x1d0)
 VA_AT(h3maped, 0x0049a85d, 0xd5)
@@ -1166,9 +1289,13 @@ void type_random_map::clear_point(int x, int y, int level)
     }
 }
 
-// Mac keeps the neighbouring cell as a three-coordinate loop position and
-// copies it into get_square. Recovering that lifetime also matches the
-// editor's 0x24-byte frame while preserving the exact game body.
+// Asks for an obstacle on a cell, and withdraws the path reservation from
+// it and from its eight neighbours, unless they are entrances, impassable
+// or water.
+//
+// Evidence: Mac keeps the neighbouring cell as a three-coordinate loop
+// position and copies it into get_square; that lifetime also gives the
+// editor's 0x24-byte frame.
 VA(0x00531BD0, 0x11F)
 MAC_ADDRESS(0x22e454, 0x254) // anchor-callee 0x544343; Complete-only, ret 0xc
 VA_AT(h3maped, 0x0049a962, 0x101)
@@ -1193,7 +1320,18 @@ void type_random_map::mark_obstacle(type_3d_point position)
     }
 }
 
-// The footprint/outline helper calls are retained, followed by an expanded
+// Whether an object can stand at position in the zone: its footprint is
+// free (isPlacementBlocked), it leaves the ground around it in one piece
+// (hasConnectedOutline; an entrance may touch its outline only if the
+// object is removed on visit and open from every side), and a visitor can
+// reach its entrance from the cell below:
+//
+//     # # #
+//     # # E      E entrance, A the approach cell: on the map, passable,
+//         A      in the zone, of the zone's kind (land or water), and no
+//                entrance unless its object is removed on visit
+//
+// Evidence: The footprint/outline helper calls are retained, followed by an expanded
 // entrance lookup one row below the trigger. Retail checks a negative zone
 // separately from a different zone, then compares water membership as ints.
 // The water-membership test is one more early failure return: the map
@@ -1256,14 +1394,18 @@ bool type_random_map::canPlaceObject(
     return true;
 }
 
-// SoD 3.1 (0x5f83b0) calls get_link, set_location and the cell's
+// Puts an object on the map at position (its bottom-right cell). Entrance
+// cells become entrances on a reserved path, impassable cells become
+// impassable; both list the object. Passable cells of the mask are left
+// alone, and cells off the map are skipped.
+//
+// Evidence: SoD 3.1 (0x5f83b0) calls get_link, set_location and the cell's
 // setters. Both paths pass the object pointer to the cell's add_object
 // (0x5ff250), which takes the address of its argument for push_back.
 // In Complete the expanded call accounts for the pointer at [ebp-4].
 // Mac 0x22e96c keeps one position local: its level set once, its row and
 // column recomputed from the anchor in each loop before the bounds tests,
-// then passed by value to the lookup. Exact in both the game and the map
-// editor.
+// then passed by value to the lookup.
 VA(0x00531EA0, 0x2E6)
 MAC_ADDRESS(0x22e918, 0x1c4) // anchor-callee 0x5465d9/0x535400; thiscall, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:c64c4bee3e27,33.1731): unchanged body; CodeWarrior collateral of the vptr-first type_object layout proven by Mac constructor 0x2303ec
 OD_ADDRESS(0x5f83b0, 0x169)
@@ -1298,10 +1440,13 @@ void type_random_map::place_object(type_object* object, type_3d_point position)
     }
 }
 
-// SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes point.x()
-// and point.y() to get_square. The terrain getter passes four arguments
-// to the tile constructor. The line getters default-construct their own
-// tiles and fill each field separately.
+// The terrain painter's view of the map (TTerrainPlacementOp::TAbstractMap):
+// it reads and writes each cell's terrain, frame and flips.
+//
+// Evidence: SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes
+// point.x() and point.y() to get_square. The terrain getter passes four
+// arguments to the tile constructor. The line getters default-construct
+// their own tiles and fill each field separately.
 VA(0x00532190, 0x6D)
 MAC_ADDRESS(0x22eadc, 0x70)
 OD_ADDRESS(0x5f8580, 0x55)
@@ -1311,7 +1456,7 @@ void type_random_map::setTileInfo(const TTilePoint& point, const TTileInfo& tile
     item->set_terrain(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
-// Slot 2 updates only the packed eight-bit terrain frame.
+// Changes only the terrain frame.
 VA(0x00532200, 0x3C)
 MAC_ADDRESS(0x22eb4c, 0x38)
 OD_ADDRESS(0x5f85f0, 0x3a)
@@ -1320,8 +1465,8 @@ void type_random_map::setTileNum(const TTilePoint& point, unsigned int value)
     get_square(point.x(), point.y())->set_tile(value);
 }
 
-// SoD 3.1 0x5f8640 constructs the point and copies it into the hidden
-// result. Its callers pass unconstructed space for that result.
+// Evidence: SoD 3.1 0x5f8640 constructs the point and copies it into the
+// hidden result. Its callers pass unconstructed space for that result.
 VA(0x00532240, 0x15)
 MAC_ADDRESS(0x22eb84, 0x14)
 TTilePoint type_random_map::getDimensions() const
@@ -1329,8 +1474,7 @@ TTilePoint type_random_map::getDimensions() const
     return TTilePoint(m_mapWidth, m_mapHeight);
 }
 
-// Slot 4 expands the packed terrain fields into the adapter's three-dword
-// value, including the two independent flip bytes.
+// The cell's terrain, frame and both flips.
 VA(0x00532260, 0x60)
 MAC_ADDRESS(0x22eb98, 0x80)
 OD_ADDRESS(0x5f86a0, 0x74)
@@ -1341,9 +1485,9 @@ TTerrainPlacementOp::TAbstractMap::TTileInfo type_random_map::getTileInfo(const 
                            item->is_flipped_horizontal(), item->is_flipped_vertical());
 }
 
-// Vtable 0x6409cc slots 5 and 6 index the 0x30-byte cell array with the
-// supplied x/y point. The two signed extracts select the six-bit land kind
-// and its adjacent eight-bit terrain frame from TRmgGroundTile.
+// Evidence: Vtable 0x6409cc slots 5 and 6 index the 0x30-byte cell array
+// with the supplied x/y point. The two signed extracts select the six-bit
+// land kind and its adjacent eight-bit terrain frame from TRmgGroundTile.
 VA(0x005322C0, 0x2A)
 MAC_ADDRESS(0x22ec18, 0x34)
 OD_ADDRESS(0x5f8740, 0x3a)
@@ -1361,14 +1505,17 @@ unsigned int type_random_map::getTileNum(const TTilePoint& point) const
     return get_square(point.x(), point.y())->get_tile_number();
 }
 
-// The road map's implicit destructor: its body is the inline base
+// The road painter's view of the map (TRoadOp::TAbstractMap): each cell's
+// road kind, frame and flips, and the terrain under it.
+//
+// Evidence: The road map's implicit destructor: its body is the inline base
 // destructor (lineplacement.h), and the deleting wrapper calls it.
 VA_COMPGEN(0x00532350, 0x07, IMPLICIT_DTOR, type_road_map)
 MAC_COMPGEN_ADDRESS(0x24c680, 0x54, IMPLICIT_DTOR, type_road_map)
 
 VA_COMPGEN(0x00537940, 0x23, SCALAR_DELETING_DTOR, TRoadOp__TAbstractMap)
 
-// Written out, ahead of the adapter's members: retail emits the class's
+// Evidence: Written out, ahead of the adapter's members: retail emits the class's
 // deleting destructor (0x532320) and destructor (0x532350) here, behind
 // type_random_map::getTileNum and ahead of setTileRoadInfo, so a constructor body in
 // this place was the first to need the vtable. VC6 expands it at its caller
@@ -1397,7 +1544,7 @@ void type_road_map::setTileRoadType(const TTilePoint& point, TRoadType value)
     item->set_road_type(value);
 }
 
-// Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
+// Evidence: Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
 // and getTileRoadInfo, in the same order as the river adapter.
 // The two concrete adapter vtables share retail 0x532790. Keep both source
 // methods; the river method below owns their joint ICF representative.
@@ -1420,7 +1567,7 @@ TRoadOp::TAbstractMap::TTileInfo type_road_map::getTileRoadInfo(const TTilePoint
     return tile;
 }
 
-// The four line-type and terrain reads name the cell first, as the setters
+// Evidence: The four line-type and terrain reads name the cell first, as the setters
 // do: the /Od SoD 3.1 game keeps a local for it in each (0x5f8a90, 0x5f8ae0,
 // 0x5f9040, 0x5f9090) and calls the cell's reader through it.
 VA(0x00532480, 0x2D)
@@ -1439,21 +1586,23 @@ TTerrainType type_road_map::getTileTerrainType(const TTilePoint& point) const
     return item->get_terrain();
 }
 
-// The real road-painting stack construction at 0x548120 retains the
+// Evidence: The real road-painting stack construction at 0x548120 retains the
 // concrete adapter vtable and this ordinary deleting wrapper naturally.
 VA_COMPGEN(0x00532320, 0x21, SCALAR_DELETING_DTOR, type_road_map)
 
+// The river painter's view of the map (TRiverOp::TAbstractMap), as the
+// road painter's, with the river marks that later rivers read.
 VA_COMPGEN(0x00532510, 0x07, IMPLICIT_DTOR, type_river_map)
 MAC_COMPGEN_ADDRESS(0x24ce34, 0x54, IMPLICIT_DTOR, type_river_map)
 
 VA_COMPGEN(0x00537910, 0x23, SCALAR_DELETING_DTOR, TRiverOp__TAbstractMap)
 
-// Vtable 0x640a3c slot 0 and the 0x08 concrete adapter layout identify this
+// Evidence: Vtable 0x640a3c slot 0 and the 0x08 concrete adapter layout identify this
 // scalar deleting wrapper. The retained body delegates to the adapter-interface
 // destructor at 0x532510 before conditionally releasing the object.
 VA_COMPGEN(0x005324E0, 0x21, SCALAR_DELETING_DTOR, type_river_map)
 
-// Written out like the road adapter's: retail emits the class's deleting
+// Evidence: Written out like the road adapter's: retail emits the class's deleting
 // destructor (0x5324e0) and destructor (0x532510) here, behind
 // type_road_map::getTileTerrainType and ahead of setTileRiverInfo. The /Od SoD 3.1 game
 // (0x5f8b30) stores the vptr before the map pointer: assigned in the body.
@@ -1463,7 +1612,18 @@ type_river_map::type_river_map(type_random_map* newMap)
     m_map = newMap;
 }
 
-// Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
+// Draws a river tile. A cell with a river becomes a place later rivers may
+// join; its eight neighbours are marked as near a river, and no cell
+// within two steps that has no river of its own may be a river mouth any
+// more:
+//
+//     m m m m m     R the river cell
+//     m n n n m     n near a river, and no mouth here
+//     m n R n m     m no mouth here
+//     m n n n m
+//     m m m m m
+//
+// Evidence: Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
 // rectangles and copies it as the by-value get_square argument; scanning
 // that point (rather than separate x/y counters) also gives the editor's
 // first row counter its retail stack home. SoD 3.1 reuses one map-item
@@ -1504,6 +1664,7 @@ void type_river_map::setTileRiverInfo(const TTilePoint& point, const TTileInfo& 
     }
 }
 
+// Changes the river kind; a cell with a river is a place to join.
 VA(0x00532730, 0x57)
 MAC_ADDRESS(0x22f290, 0x54) // anchor-vtable + packed-field evidence; Complete-only
 OD_ADDRESS(0x5f8ee0, 0x53)
@@ -1514,7 +1675,8 @@ void type_river_map::setTileRiverType(const TTilePoint& point, TRiverType value)
     item->set_water_source(value != 0);
 }
 
-// Both concrete adapter vtables share this exact size forwarding body.
+// Evidence: Both concrete adapter vtables share this exact size forwarding
+// body.
 VA(0x00532790, 0x27)
 MAC_ADDRESS(0x22f2e4, 0x3c) // vtable 0x640a3c slot 3, ICF with road slot 3
 TTilePoint type_river_map::getDimensions() const
@@ -1535,8 +1697,9 @@ TRiverOp::TAbstractMap::TTileInfo type_river_map::getTileRiverInfo(const TTilePo
     return tile;
 }
 
-// Concrete river-adapter vtable 0x640a3c slots 5 and 6 read the packed river
-// kind and underlying land kind from the wrapped map's 0x30-byte cell array.
+// Evidence: Concrete river-adapter vtable 0x640a3c slots 5 and 6 read the
+// packed river kind and underlying land kind from the wrapped map's
+// 0x30-byte cell array.
 VA(0x00532830, 0x2D)
 MAC_ADDRESS(0x22f3c4, 0x38)
 TRiverType type_river_map::getTileRiverType(const TTilePoint& point) const
@@ -1553,8 +1716,15 @@ TTerrainType type_river_map::getTileTerrainType(const TTilePoint& point) const
     return item->get_terrain();
 }
 
-// SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through scalar writers and
-// keeps one local, the flag byte.
+// Writes the cell as the map file stores it, seven bytes:
+//
+//   terrain  frame  river  frame  road  frame  flags
+//
+//   flags: bit 0, 1 terrain flipped X, Y   bit 4, 5 road flipped X, Y
+//          bit 2, 3 river flipped X, Y     bit 6    coastal
+//
+// Evidence: SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through scalar
+// writers and keeps one local, the flag byte.
 VA(0x00532890, 0x104)
 MAC_ADDRESS(0x22f434, 0x1d4)
 OD_ADDRESS(0x5f90e0, 0x16e)
@@ -1591,10 +1761,12 @@ void type_map_square::save(TAbstractFile* outfile)
     write_char(outfile, flags);
 }
 
-// SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two bodies
-// between the tile writer and choose_town. Only m_connections
-// needs construction or destruction. The editor keeps find_connection
-// immediately after choose_town at 0x49b3fb.
+// A zone of a template, as rmg.txt describes it.
+//
+// Evidence: SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two
+// bodies between the tile writer and choose_town. Only m_connections needs
+// construction or destruction. The editor keeps find_connection immediately
+// after choose_town at 0x49b3fb.
 MAC_ADDRESS(0x22f608, 0x50)
 type_zone_def::type_zone_def()
 {
@@ -1607,11 +1779,12 @@ type_zone_def::~type_zone_def()
 {
 }
 
-// Native 0x22f6c8 counts enabled town types and uniformly selects one.
-// It returns -1 for an empty set. Both the zone constructor (0x22f834)
-// and additional-town placement (0x248878) retain this shared selection.
-// Windows keeps the constructor exact; additional-town placement shares the
-// helper and its random-number consumption.
+// Draws one of the zone's allowed town types, each equally likely; with
+// none allowed, the zone is neutral and nothing is drawn.
+//
+// Evidence: Mac 0x22f6c8. Both the zone constructor (0x22f834) and
+// additional-town placement (0x248878) call it there; Windows expands it in
+// both.
 MAC_ADDRESS(0x22f6c8, 0xb4)
 TTownType type_zone_def::choose_town()
 {
@@ -1645,9 +1818,10 @@ const type_zone_connection* type_zone_def::find_connection(int destinationZone) 
     return NULL;
 }
 
-// The inlined search at 0x53fe7a returns an element pointer and its caller
-// then tests that pointer, even on the found arm. Preserve that ordinary
-// helper boundary rather than reducing the search to a boolean.
+// The zone's connection to another template zone, or null.
+//
+// Evidence: The inlined search at 0x53fe7a returns an element pointer and
+// its caller then tests that pointer, even on the found arm.
 MAC_ADDRESS(0x22f77c, 0x48)
 type_zone_connection* type_zone_def::find_connection(int destinationZone)
 {
@@ -1658,6 +1832,14 @@ type_zone_connection* type_zone_def::find_connection(int destinationZone)
     return NULL;
 }
 
+// A zone of the map being generated, made from a template zone. Its town
+// type is drawn at once from the template's allowed towns; its size starts
+// at the template's and its bounds are empty until calculateZoneBounds.
+//
+// Every call draws a random number when any town is allowed, so the two
+// zones create_zones makes itself (a test slot and added water zones),
+// whose town flags it never sets, draw or not depending on leftover memory
+// (docs/reference/rmg-undefined-behavior.md).
 VA(0x005329E0, 0xCF)
 MAC_ADDRESS(0x22f7c4, 0xc0) // anchor-callee 0x53e149/0x53e45c; thiscall, ret 4
 OD_ADDRESS(0x5f9510, 0x100)
@@ -1674,8 +1856,19 @@ type_map_zone::type_map_zone(type_zone_def* newSlot)
     memset(m_objectCountByType, 0, sizeof(m_objectCountByType));
 }
 
-// Native 0x22f9d8 retains this selection; place_zones calls it at
-// 0x23d1b4. SoD and Complete both scan all four entries.
+// Chooses whose creatures the zone's dwellings and creature rewards offer:
+// the zone's own town type, or for a neutral zone one of the town types
+// that suit its terrain (g_rmgTerrainTownChoices).
+//
+// Retail bug: the scan was meant to stop at the row's eTownNeutral end (and
+// at Conflux without the expansion), but its test asks for an entry that is
+// both, which none is. Every row counts four entries, and a neutral zone on
+// sand, grass, snow, swamp, rough or lava may draw the neutral end or the
+// row's zero fill, Castle, as its creature town.
+//
+// Evidence: Mac 0x22f9d8 retains this selection; place_zones calls it at
+// 0x23d1b4. SoD 3.1 0x5f9650 and Complete 0x53bf8c..0x53bf98 both compare an
+// entry with -1 and then 8, and count all four entries.
 MAC_ADDRESS(0x22f9d8, 0xcc)
 void type_map_zone::choose_dwelling_type(bool expanded)
 {
@@ -1684,7 +1877,7 @@ void type_map_zone::choose_dwelling_type(bool expanded)
     } else {
         int count;
         for (count = 0; count < RMG_TERRAIN_TOWN_CHOICE_COUNT; ++count) {
-            // Retail bug: no entry can be both neutral and Conflux.
+            // No entry can be both neutral and Conflux (see above).
             if (g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral && !expanded
                 && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
                 break;
@@ -1696,6 +1889,11 @@ void type_map_zone::choose_dwelling_type(bool expanded)
     }
 }
 
+// Chooses the zone's terrain: its town's native terrain when the template
+// asks for it and the zone has a town type, otherwise one of the template's
+// allowed land terrains at random (subterranean only underground), and
+// dirt when none is allowed. Underground, everything but lava becomes
+// subterranean.
 VA(0x00532AB0, 0x96)
 MAC_ADDRESS(0x22faa4, 0x130)
 void type_map_zone::choose_terrain()
@@ -1728,18 +1926,13 @@ void type_map_zone::choose_terrain()
         m_terrain = eTerrainSubterranean;
 }
 
-// The destructor releases the three member vectors in reverse
+// Evidence: The destructor releases the three member vectors in reverse
 // declaration order: entrances (+0x404), boundary (+0x3f4), then distances
-// (+0x3e4). Retail 0x532b62/0x532b85/0x532ba6 frees each backing allocation
-// and clears its three pointers. No vptr, owned pointee or user cleanup is
-// present. Keep the ordinary empty definition here: VC6 must see its cleanup
-// before the derived generator destructor at 0x537df0. Implicit ownership
-// emits the same retained bytes later but leaves five extra unwind actions
-// and a state store in that caller. Both ownership forms preserve
-// create_zones' exact expansion; the declaration-only control emits
-// no body. Ordinary ownership restores all three exact bodies and matches
-// the earlier recovered definition; original explicitness remains a retail
-// inference because RMG is absent from Dreamcast.
+// (+0x3e4); retail 0x532b62/0x532b85/0x532ba6 frees each backing allocation
+// and clears its three pointers. The definition is written out here: VC6
+// must see its cleanup before the generator destructor at 0x537df0. An
+// implicit destructor emits the same bytes later but leaves five extra
+// unwind actions and a state store in that caller.
 VA(0x00532B50, 0x76)
 MAC_ADDRESS(0x22fbd4, 0xa0)
 OD_ADDRESS(0x5f98b0, 0x6e)
@@ -1747,12 +1940,13 @@ type_map_zone::~type_map_zone()
 {
 }
 
-// One zone's row of the distance table: every original zone at the unreached
-// sentinel, its own column zero. Mac 0x22fc74 and h3maped 0x49b61b (thiscall,
-// ret 4) keep it out of line, called from joinExtraZones' zone loop; the game
-// expands it.
+// Starts the zone's row of the zone distance table: every template zone
+// unreached, the zone itself at zero. Added zones (index past the template
+// zones) have no column of their own.
 //
-// Evidence: the SoD jump fits this spelling.
+// Evidence: Mac 0x22fc74 and h3maped 0x49b61b (thiscall, ret 4) keep it out
+// of line, called from joinExtraZones' zone loop; the game expands it. The
+// SoD jump fits this spelling.
 VA_AT(h3maped, 0x0049b61b, 0x52)
 MAC_ADDRESS(0x22fc74, 0x90)
 void type_map_zone::init_zone_distances(int originalZones)
@@ -1765,11 +1959,12 @@ void type_map_zone::init_zone_distances(int originalZones)
     m_zoneDistances[m_templateZone->m_zoneIndex] = 0;
 }
 
-// Grows the zone's bounding rectangle over one map cell. Mac 0x22fd04 and
-// h3maped 0x49b66d (thiscall, the position by value, ret 0xc) keep it out of
-// line for calculateZoneBounds, its only caller; the game expands it.
+// Grows the zone's bounding rectangle over one map cell; the maximum
+// edges are exclusive.
 //
-// Evidence: the SoD jump fits this spelling.
+// Evidence: Mac 0x22fd04 and h3maped 0x49b66d (thiscall, the position by
+// value, ret 0xc) keep it out of line for calculateZoneBounds, its only
+// caller; the game expands it. The SoD jump fits this spelling.
 VA_AT(h3maped, 0x0049b66d, 0x75)
 MAC_ADDRESS(0x22fd04, 0xbc)
 void type_map_zone::update_extent(type_3d_point position)
@@ -1780,13 +1975,22 @@ void type_map_zone::update_extent(type_3d_point position)
     m_bounds.m_maximumY = max(m_bounds.m_maximumY, position.m_y + 1);
 }
 
-// FilterZonePositions calls this predicate at 0x53b4b7 and 0x53b5ae.
-// The two center coordinates, template sizes and map-level comparison prove
-// its role. Return value is in al.
-// Mac 0x22fdec calls the shared two-point distance helper, accumulates this
-// zone's size before the other's and keeps both values live across the level
-// test. Separate size snapshots change VC6's allocation; use the canonical
-// accessors and retain the native signed minimum/division.
+// Whether two zone sites lie close enough for the zones to touch, while
+// the zones are laid out. With sizes a and b and the sites d apart:
+//
+//   same level:        d <= 1.1 * (a + b)
+//   different levels:  d <= a + b, and the overlap a + b - d is more
+//                      than half the smaller size
+//
+//      A-------- a --------|
+//                   |-------- b --------B
+//                   |<---->| overlap = a + b - d
+//
+// Evidence: filterZonePositions calls this predicate at 0x53b4b7 and
+// 0x53b5ae; the two centre coordinates, template sizes and level comparison
+// show its role. Mac 0x22fdec calls the shared two-point distance helper,
+// adds this zone's size before the other's and keeps both values live
+// across the level test; separate size snapshots change VC6's allocation.
 VA(0x00532BD0, 0xA8)
 MAC_ADDRESS(0x22fdc0, 0xc8) // anchor-callee 0x53b4b7/0x53b5ae; thiscall, ret 4
 OD_ADDRESS(0x5f9a90, 0xcc)
@@ -1805,6 +2009,14 @@ bool type_map_zone::is_adjacent(const type_map_zone& other) const
     return 11 * combinedSize >= 10 * distance;
 }
 
+// Builds, once per prototype, the ring of cells around the object's
+// footprint (its impassable and entrance cells), as offsets from its
+// bottom-right cell. The walk starts under the rightmost footprint cell of
+// the bottom row and goes round clockwise with the footprint on its right,
+// stepping only east, south, west or north, so the corners belong to the
+// ring, and it follows the footprint's edge into any notch of the mask. An
+// object whose bottom row has no footprint cell gets no ring.
+//
 // A full 3x2 footprint gets this ring, walked clockwise from the start S.
 // North is up; # is the footprint, P its bottom-right cell, o the outline.
 //   o o o o o
@@ -1848,6 +2060,19 @@ void type_object_type_link::update_perimeter()
     } while (start != position);
 }
 
+// Builds, once per prototype, a depth for every drawn cell of the object's
+// picture, which the obstacle filler compares where two pictures overlap
+// (obstacle_weight). Each column is walked from the bottom row up: the
+// bottom row is 1, each row up adds one, an impassable cell standing on a
+// passable one starts again at 1, and a passable cell beside an impassable
+// cell to its right takes that cell's depth. Flat objects (underlays) are 0
+// everywhere.
+//
+//   one column, bottom row first:
+//     y 3   .  3    passable: one more than below
+//     y 2   #  2    impassable on impassable: one more
+//     y 1   #  1    impassable on passable: back to 1
+//     y 0   .  1    the bottom row
 VA(0x00532E40, 0x19E)
 MAC_ADDRESS(0x230090, 0x16c)
 OD_ADDRESS(0x5f9e70, 0x178)
@@ -1881,17 +2106,20 @@ void type_object_type_link::buildOverlapPriorities()
     }
 }
 
-// Retail Mac calls this constructor out of line from the rmg.txt
-// coordinator (0x2373bc) and keeps it beside the destructor; it constructs
-// only the name and zone vector. Windows expands it at the `new` site.
+// A template of rmg.txt: its name, the map sizes it suits, its zones and,
+// through them, its connections. The template owns its zones.
+//
+// Evidence: Mac calls this constructor out of line from the rmg.txt reader
+// (0x2373bc) and keeps it beside the destructor; it constructs only the name
+// and zone vector. Windows expands it at the `new` site.
 MAC_ADDRESS(0x2301fc, 0x58)
 type_map_def::type_map_def()
 {
 }
 
-// The generator destructor calls this body at 0x537e84, then frees the
-// template. It deletes every owned slot, destroys zones, and finally name;
-// the member offsets agree with the rmg.txt coordinator and zone reader.
+// Evidence: The generator destructor calls this body at 0x537e84, then frees
+// the template. It deletes every owned zone, then destroys the zone vector
+// and the name; the member offsets agree with the rmg.txt reader.
 VA(0x00532FE0, 0xB4)
 MAC_ADDRESS(0x230254, 0xb0)
 OD_ADDRESS(0x5fa0d0, 0xb1)
@@ -1901,8 +2129,10 @@ type_map_def::~type_map_def()
         delete m_zones[zone];
 }
 
-// The rmg.txt connection reader calls this for both endpoint identifiers.
-// It searches the template's pointer vector and compares each slot's first
+// The template's zone with an rmg.txt zone number, or null.
+//
+// Evidence: The rmg.txt connection reader calls this for both endpoints. It
+// searches the template's pointer vector and compares each slot's first
 // field; ret 4 fixes the member's one integer argument.
 VA(0x005330A0, 0x3E)
 MAC_ADDRESS(0x230304, 0x48)
@@ -1917,8 +2147,11 @@ type_zone_def* type_map_def::find_zone(int zoneIndex)
 }
 
 #if !defined(HOMM3_RMG_HOTFIX)
-// Mac keeps this body after find_zone (0x23034c); Windows loadTemplates, its
-// one caller, expands it. Human slots, then every player slot.
+// Whether the template seats the players: enough human zones for the
+// humans, then enough human and computer zones for everyone.
+//
+// Evidence: Mac keeps this body after find_zone (0x23034c); Windows
+// loadTemplates, its one caller, expands it.
 MAC_ADDRESS(0x23034c, 0xa0)
 bool type_map_def::hasPlayerSlots(int humanPlayers, int computerPlayers)
 {
@@ -1947,6 +2180,9 @@ type_3d_point type_object::getEntrance() const
 }
 #endif
 
+// An object the generator places. It counts as a use of its prototype, so
+// save writes the prototype into the map's table, until the object is
+// destroyed.
 VA(0x005330E0, 0x39)
 MAC_ADDRESS(0x2303ec, 0x5c)
 OD_ADDRESS(0x5fa370, 0x70)
@@ -1960,16 +2196,17 @@ type_object::type_object(type_object_type_link* newProperties)
     clearPlacementMarks();
 }
 
-// Base-object vtable 0x640a74 slot 0 retains the generated deleting wrapper;
-// its non-deleting half is the shared refcount release at 0x5338d0.
+// Evidence: Base-object vtable 0x640a74 slot 0 retains the generated
+// deleting wrapper; its non-deleting half is the shared refcount release at
+// 0x5338d0.
 VA_COMPGEN(0x00533120, 0x2D, SCALAR_DELETING_DTOR, type_object)
 
-// Vptr restoration and the property reference release at 0x5338d0.
-// Keep the body visible to the ownable destructor so the base cleanup can
-// expand there. A separate TU leaves a five-byte derived tail-call thunk;
-// an explicit empty derived destructor adds its own vptr store as well.
-// With the body visible, base and ownable destructors have identical 13-byte
-// bodies and the same base-vtable relocation, proving their ICF identity.
+// Evidence: Vptr restoration and the property reference release at
+// 0x5338d0. The body is visible to the derived destructors so the base
+// cleanup expands there: base and flaggable destructors then have identical
+// 13-byte bodies and the same base-vtable relocation, their ICF identity. A
+// separate TU leaves a five-byte derived tail-call thunk; an explicit empty
+// derived destructor adds its own vptr store as well.
 VA_AT(h3maped, 0x0049bad6, 0xd) // type_black_box unwind; base vtable and reference release
 VA(0x005338D0, 0x0D)
 MAC_ADDRESS(0x230448, 0x58)
@@ -1979,6 +2216,8 @@ type_object::~type_object()
     --m_properties->m_refCount;
 }
 
+// Forgets how the object relates to the obstacle candidate the filler is
+// scoring (see obstacle_weight).
 VA(0x00533150, 0x12)
 MAC_ADDRESS(0x2304a0, 0x1c)
 OD_ADDRESS(0x5fa490, 0x36)
@@ -1991,11 +2230,20 @@ void type_object::clearPlacementMarks()
     m_blockedByCandidate = false;
 }
 
-// Vtable 0x640a74 slots 1 and 2 share 0x5bc690 and 0x484620.
+// What an object does when generation drops it (destroy) and once its
+// treasure group is placed (finalize). Most objects do nothing; prisons,
+// keymaster's tents and quest artifacts override them.
+//
+// Evidence: Vtable 0x640a74 slots 1 and 2 share 0x5bc690 and 0x484620.
 // SoD 3.1 keeps both behind clearPlacementMarks (0x5fa4e0, 0x5fa500).
 void type_object::destroy() {}
 bool type_object::finalize() { return true; }
 
+// Writes the object record every object of the map file starts with:
+//
+//   x  y  level  prototype index (4 bytes)  5 zero bytes
+//
+// The subclasses follow it with their own fields.
 VA(0x00533170, 0x79)
 MAC_ADDRESS(0x2304c8, 0xfc)
 OD_ADDRESS(0x5fa520, 0x85)
@@ -2010,7 +2258,9 @@ void type_object::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Retail Mac keeps the guard constructor out of line before its writer
+// A guard: a stack of one creature type.
+//
+// Evidence: Mac keeps the guard constructor out of line before its writer
 // (0x2305c4); make_monster (0x243470) passes the count, disposition 3 and
 // the post-incremented object id in r5..r7, stored in that order. Both
 // Windows images expand it.
@@ -2024,6 +2274,8 @@ type_monster::type_monster(type_object_type_link* properties, int count,
     m_objectId = objectId;
 }
 
+// The guard's record: from AB on its object id, then the count (2 bytes),
+// the disposition, no message, may flee, grows, and two zero bytes.
 VA(0x005331F0, 0xFD)
 MAC_ADDRESS(0x23062c, 0x144) // anchor-vtable 0x640a84+0x0c; thiscall, ret 8; MAC_ABSTRACTION_FROM(tokens1:a32690c943d9,86.4198): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_monster::write(TAbstractFile* outfile, type_release_version version)
@@ -2040,12 +2292,15 @@ void type_monster::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2515d0, 0x60, IMPLICIT_DTOR, type_monster)
 
-// Retail Mac keeps the town constructor out of line before its writer
+// A town, owned by a player or neutral (-1), with or without a fort.
+//
+// Evidence: Mac keeps the town constructor out of line before its writer
 // (0x230770); both town placements (0x248cb8, 0x24903c) pass the player,
 // fort byte and post-incremented object id in r5..r7, stored in that
 // order. Both Windows images expand it.
@@ -2059,8 +2314,14 @@ type_town::type_town(type_object_type_link* properties, int player,
     m_objectId = objectId;
 }
 
-// SoD 3.1 /Od 0x5fa860 writes the object id and the SoD byte through the
-// scalar writers; its only locals are the two zero-filled arrays.
+// The town's record: from AB on its object id, the owner, four zero bytes
+// (no name, garrison or custom buildings), the fort, the spell masks (two
+// from AB on, one before), no events, from SoD on the alignment byte -1,
+// and three zero bytes.
+//
+// Evidence: SoD 3.1 /Od 0x5fa860 writes the object id and the SoD byte
+// through the scalar writers; its only locals are the two zero-filled
+// arrays.
 VA(0x005332F0, 0x16A)
 MAC_ADDRESS(0x2307d8, 0x20c)
 void type_town::write(TAbstractFile* outfile, type_release_version version)
@@ -2087,12 +2348,16 @@ void type_town::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251570, 0x60, IMPLICIT_DTOR, type_town)
 
-// Retail Mac keeps this constructor out of line just before the writer
+// An object a player can flag: a mine, dwelling, lighthouse or shipyard.
+// The generator leaves all of them unowned.
+//
+// Evidence: Mac keeps this constructor out of line just before the writer
 // (0x2309e4), called by the flaggable generator, the shipyard and mine
 // placement; both Windows images expand it.
 MAC_ADDRESS(0x2309e4, 0x38)
@@ -2101,6 +2366,7 @@ type_flaggable::type_flaggable(type_object_type_link* properties)
 {
 }
 
+// The record: owner -1 (nobody) and three zero bytes.
 VA(0x00533460, 0xA0)
 MAC_ADDRESS(0x230a1c, 0x78) // base serialization plus unowned player and reserved bytes
 OD_ADDRESS(0x5faa80, 0x54)
@@ -2113,15 +2379,19 @@ void type_flaggable::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Artifact vtable 0x640ab4 is the only change from the base constructor.
-// Its factory at 0x5341f0 expands this ordinary constructor and the canonical
-// base body. Mac retains the constructor called by its factory at 0x231dac.
+// An artifact or a random artifact lying on the map.
+//
+// Evidence: Artifact vtable 0x640ab4 is the only change from the base
+// constructor. Its factory at 0x5341f0 expands this ordinary constructor
+// and the base body. Mac retains the constructor called by its factory at
+// 0x231dac.
 MAC_ADDRESS(0x230a94, 0x38)
 type_random_artifact::type_random_artifact(type_object_type_link* properties)
     : type_object(properties)
 {
 }
 
+// The record: one zero byte, no message and no guard.
 VA(0x00533500, 0x8A)
 MAC_ADDRESS(0x230acc, 0x50)
 OD_ADDRESS(0x5fabb0, 0x33)
@@ -2131,17 +2401,18 @@ void type_random_artifact::write(TAbstractFile* outfile, type_release_version ve
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x230b54, 0x60, IMPLICIT_DTOR, type_random_artifact)
 
-// The base-sized default-payload classes retain separate serialization
-// vtables. Their ordinary constructors expand the same canonical base call.
-// These Complete generator classes have no Dreamcast RMG compiland or
-// class/procedure counterparts. The factories 0x534870/0x534970/0x534a00/
-// 0x534a90 allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
-// 0x640b34/0x640b54 respectively; writer slot 3 proves each payload role.
+// A resource pile; the map file leaves its amount to the game (zero).
+//
+// Evidence: The base-sized default-payload classes retain separate
+// serialization vtables. The factories 0x534870/0x534970/0x534a00/0x534a90
+// allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
+// 0x640b34/0x640b54 respectively; writer slot 3 shows each payload role.
 MAC_ADDRESS(0x230b1c, 0x38)
 type_resource_lump::type_resource_lump(type_object_type_link* properties)
     : type_random_artifact(properties)
@@ -2151,31 +2422,35 @@ type_resource_lump::type_resource_lump(type_object_type_link* properties)
 VA_COMPGEN(0x00533590, 0x21, SCALAR_DELETING_DTOR, type_flaggable)
 MAC_COMPGEN_ADDRESS(0x249c2c, 0x60, SCALAR_DELETING_DTOR, type_flaggable)
 
+// The record: the artifact's byte, an amount of zero and four zero bytes.
 VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8
 OD_ADDRESS(0x5facb0, 0x41)
 void type_resource_lump::write(TAbstractFile* outfile, type_release_version version)
 {
-    // Mac calls the base type_random_artifact::write (0x230acc) here.
+    // Evidence: Mac calls the base type_random_artifact::write (0x230acc)
+    // here.
     type_random_artifact::write(outfile, version);
     write_long(outfile, 0);
     write_long(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251504, 0x6c, IMPLICIT_DTOR, type_resource_lump)
 
-// The editor emits this constructor at 0x49bdfc, before both destructors
-// and write. The game retains the same order for the two destructors.
-// The three simple reward factories expand this same constructor. The
-// vector's automatic construction precedes these scalar/default writes.
-// Complete's generation classes have no Dreamcast RMG compiland, class or
-// procedure counterparts. DC's BlackBoxData and NewfullMap::readBlackBox
-// are the gameplay payload and reader, not these generator definitions.
-// Retail 0x534380/0x534410/0x534490 allocate 0x54 bytes, install 0x640ad4,
-// clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
+// A Pandora's box holding one reward: creatures, experience, gold or
+// spells.
+//
+// Evidence: The editor emits this constructor at 0x49bdfc, before both
+// destructors and write; the game retains the same order for the two
+// destructors. The reward factories expand it: retail 0x534380/0x534410/
+// 0x534490 allocate 0x54 bytes, install 0x640ad4, clear vector words
+// +0x48/+0x4c/+0x50, and set the defaults below. Dreamcast's BlackBoxData
+// and NewfullMap::readBlackBox are the game's payload and reader, not these
+// generator classes.
 VA_AT(h3maped, 0x0049bdfc, 0x45)
 MAC_ADDRESS(0x230c2c, 0x80)
 type_black_box::type_black_box(type_object_type_link* properties)
@@ -2192,7 +2467,21 @@ VA_COMPGEN(0x00533680, 0x21, SCALAR_DELETING_DTOR, type_black_box)
 VA_COMPGEN(0x005336B0, 0x36, IMPLICIT_DTOR, type_black_box)
 MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 
-// SoD 3.1 /Od 0x5fae90 writes every field through the scalar writers.
+// The box's record:
+//
+//   no message           0                1 byte
+//   experience                            4
+//   spell points, morale, luck  0, 0, 0   4, 1, 1
+//   resources            seven amounts    28
+//   primary skills       0                4
+//   secondary skills, artifacts  none     1, 1
+//   spells               count, then one byte each
+//   creatures            0, or 1 and the stack (type 2 bytes from AB on,
+//                        1 before; count 2 bytes)
+//   eight zero bytes
+//
+// Evidence: SoD 3.1 /Od 0x5fae90 writes every field through the scalar
+// writers.
 VA(0x005336F0, 0x1E0)
 MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through scalar writers with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
 OD_ADDRESS(0x5fae90, 0x18e)
@@ -2225,6 +2514,7 @@ void type_black_box::write(TAbstractFile* outfile, type_release_version version)
     write_long(outfile, 0);
 }
 
+// A keymaster's tent. Its value sets the treasure its border guard keeps.
 MAC_ADDRESS(0x230fd8, 0x58)
 type_key_tent::type_key_tent(type_object_type_link* properties,
     type_random_map_generator* generator, int value)
@@ -2232,6 +2522,19 @@ type_key_tent::type_key_tent(type_object_type_link* properties,
 {
 }
 
+// Once the tent stands, a border guard of its colour is placed in front of
+// a treasure group worth up to one and a half times the tent's value, in a
+// zone chosen as for a seer hut (placeKeyTentGuard). If that fails, a
+// treasure of the tent's value replaces the tent.
+//
+// Retail bug: the replaced tent is never deleted. Its prototype keeps the
+// tent's use, so the map file's prototype table may list a tent that no
+// object of the map uses.
+//
+// Evidence: 0x5338e0 calls placeKeyTentGuard (0x54b8c0), then
+// remove_object (0x54bc50), createTreasureObject (0x546190) and the
+// placement, and returns without a delete; save writes every prototype
+// whose use count is positive.
 VA(0x005338E0, 0xD4)
 MAC_ADDRESS(0x231030, 0x68)
 OD_ADDRESS(0x5fb160, 0x56)
@@ -2247,11 +2550,14 @@ bool type_key_tent::finalize()
     return false;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251428, 0x60, IMPLICIT_DTOR, type_key_tent)
 
+// An artifact a seer hut asks for. It carries the hut (and the hut its
+// reward) until create_quest finds a place for the hut.
 MAC_ADDRESS(0x231098, 0x68)
 t_quest_artifact::t_quest_artifact(type_object_type_link* properties,
     type_random_map_generator* generator, type_seer_hut* seerHut,
@@ -2261,8 +2567,9 @@ t_quest_artifact::t_quest_artifact(type_object_type_link* properties,
 {
 }
 
-// Vtable 0x640af4 owns a pending polymorphic seer-hut object. The retained
-// destructor deletes it before the ordinary artifact/base property release.
+// Evidence: Vtable 0x640af4 owns a pending polymorphic seer-hut object. The
+// retained destructor deletes it before the ordinary artifact/base property
+// release.
 VA_COMPGEN(0x005339C0, 0x21, SCALAR_DELETING_DTOR, t_quest_artifact)
 
 VA(0x005339F0, 0x58)
@@ -2274,8 +2581,16 @@ t_quest_artifact::~t_quest_artifact()
         delete m_seerHut;
 }
 
-// The generator places the seer hut on success and takes ownership. On
-// failure the wrapper destroys its pending hut. Both paths clear ownership.
+// Once the artifact lies on the map, the generator looks for a place for
+// its seer hut and takes the hut over. Without one the hut is deleted and
+// a treasure of the artifact's value replaces the artifact.
+//
+// Retail bug: the replaced artifact is never deleted, so its prototype stays
+// in use for the map file's prototype table, as with the keymaster's tent.
+//
+// Evidence: 0x533a50 calls create_quest (0x54b490), whose failure path
+// removes the artifact through replaceObjectWithTreasure, then deletes only
+// the hut through its virtual destructor.
 VA(0x00533A50, 0x33)
 MAC_ADDRESS(0x2311fc, 0x78) // vtable 0x640af4 slot 2 + retained callee 0x54b490
 OD_ADDRESS(0x5fb330, 0x72)
@@ -2296,7 +2611,11 @@ bool t_quest_artifact::finalize()
     return false;
 }
 
-// The editor retains this constructor at 0x49c0d3 immediately before write.
+// A seer hut asking for one artifact, with one reward: experience,
+// creatures or resources.
+//
+// Evidence: The editor retains this constructor at 0x49c0d3 immediately
+// before write.
 VA_AT(h3maped, 0x0049c0d3, 0x32)
 MAC_ADDRESS(0x231274, 0x5c)
 type_seer_hut::type_seer_hut(type_object_type_link* properties)
@@ -2310,11 +2629,23 @@ type_seer_hut::type_seer_hut(type_object_type_link* properties)
     m_creatureCount = 0;
 }
 
-// Vtable 0x640b04 serializes the artifact quest followed by exactly one
-// reward: experience, creatures, or resources, in that precedence order.
-// AB adds the quest kind, artifact count, deadline and three empty strings.
-// SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact and creature bytes through
-// the scalar writers as well.
+// The hut's record. From AB on the quest is spelled out; RoE seer huts only
+// ever ask for one artifact:
+//
+//   AB and later                         RoE
+//   quest 5 (bring artifacts)  1 byte    artifact  1 byte
+//   count 1                    1
+//   artifact                   2
+//   deadline -1 (none)         4
+//   three empty texts          3 x 4
+//
+// Then the reward: experience if any (1, then 4 bytes), else creatures if
+// any (10, the type in 2 bytes from AB on and 1 before, the count in 2),
+// else resources (5, the resource, 4 bytes of amount); and two zero bytes.
+// The numbers are type_quest_type's and TSeerRewardType's values.
+//
+// Evidence: Vtable 0x640b04. SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact
+// and creature bytes through the scalar writers as well.
 VA(0x00533A90, 0x1E0)
 MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
@@ -2350,14 +2681,17 @@ void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x23119c, 0x60, IMPLICIT_DTOR, type_seer_hut)
 
-// The hero-object factory marks the selected index in disabledHeroes before
-// construction. Vtable 0x640b14 slot 1 clears that byte when the reservation
-// is released.
+// A hero in a prison. The prison's factory reserves the hero; destroy
+// gives the hero back when generation drops the prison.
+//
+// Evidence: The factory marks the selected index in disabledHeroes before
+// construction. Vtable 0x640b14 slot 1 clears that byte.
 MAC_ADDRESS(0x2315ec, 0x58)
 type_hero::type_hero(type_object_type_link* properties,
     type_random_map_generator* generator, THeroID heroIndex, int experience,
@@ -2378,13 +2712,21 @@ void type_hero::destroy()
     m_generator->set_hero_available(m_heroIndex);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
-// SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell through
-// the scalar writers, with no staging locals.
+// The prisoner's record: from AB on its object id; no owner (-1), the hero,
+// no name; the experience (from SoD on after a flag saying whether there is
+// any); no portrait, secondary skills, army, formation 0 and no artifacts;
+// no patrol (-1); from AB on no biography and the default sex (-1), then in
+// SoD no spells and no primary skills, in AB the spell byte -2; and sixteen
+// zero bytes.
+//
+// Evidence: SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell
+// through the scalar writers, with no staging locals.
 VA(0x00533C80, 0x1E4)
 MAC_ADDRESS(0x23165c, 0x318) // anchor-vtable + ordered versioned H3M writes; ret 8
 void type_hero::write(TAbstractFile* outfile, type_release_version version)
@@ -2423,12 +2765,15 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
+// A scholar, shrine, spell scroll or witch hut. Their records leave the
+// choice of skill or spell to the game, except the scroll's spell.
 MAC_ADDRESS(0x231974, 0x38)
 type_scholar::type_scholar(type_object_type_link* properties)
     : type_object(properties)
 {
 }
 
+// The record: a random bonus (-1), bonus 0 and six zero bytes.
 VA(0x00533E70, 0xC3)
 MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_scholar::write(TAbstractFile* outfile, type_release_version version)
@@ -2440,9 +2785,10 @@ void type_scholar::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251368, 0x60, IMPLICIT_DTOR, type_scholar)
 
 MAC_ADDRESS(0x231a68, 0x38)
@@ -2451,6 +2797,7 @@ type_shrine::type_shrine(type_object_type_link* properties)
 {
 }
 
+// The record: the spell as four bytes, 0xff 0 0 0, a random spell.
 VA(0x00533F40, 0xAF)
 MAC_ADDRESS(0x231aa0, 0x9c) // anchor-vtable + ordered write sizes; ret 8
 void type_shrine::write(TAbstractFile* outfile, type_release_version version)
@@ -2461,14 +2808,16 @@ void type_shrine::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251308, 0x60, IMPLICIT_DTOR, type_shrine)
 
-// Assigned in the body: the map editor's expansion in
-// type_spell_scroll_def::create_object stores the vtable before the spell, which
-// a member initializer would precede (the game's /O2 copy is the same either way).
+// Evidence: Assigned in the body: the map editor's expansion in
+// type_spell_scroll_def::create_object stores the vtable before the spell,
+// which a member initializer would precede (the game's /O2 copy is the same
+// either way).
 MAC_ADDRESS(0x231b3c, 0x48)
 type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID spell)
     : type_object(properties)
@@ -2476,6 +2825,7 @@ type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID 
     m_spell = spell;
 }
 
+// The record: no message, then the spell as four bytes.
 VA(0x00533FF0, 0xC2)
 MAC_ADDRESS(0x231b84, 0xc8)
 void type_spell_scroll::write(TAbstractFile* outfile, type_release_version version)
@@ -2487,9 +2837,10 @@ void type_spell_scroll::write(TAbstractFile* outfile, type_release_version versi
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2512a8, 0x60, IMPLICIT_DTOR, type_spell_scroll)
 
 MAC_ADDRESS(0x231c4c, 0x38)
@@ -2498,7 +2849,11 @@ type_witch_hut::type_witch_hut(type_object_type_link* properties)
 {
 }
 
-// SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar writer.
+// The record: from AB on, the skills the hut may teach (4 bytes); RoE
+// witch huts have none.
+//
+// Evidence: SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar
+// writer.
 VA(0x005340C0, 0x93)
 MAC_ADDRESS(0x231c84, 0x68) // anchor-vtable + version guard and mask 0xefdf; ret 8
 OD_ADDRESS(0x5fbe40, 0x3c)
@@ -2509,14 +2864,45 @@ void type_witch_hut::write(TAbstractFile* outfile, type_release_version version)
         write_ulong(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251248, 0x60, IMPLICIT_DTOR, type_witch_hut)
 
-// Complete-only helper called by InitializeObjectGenerators at 0x538b10.
-// The four argument loads, five stores, vtable relocation, and `ret 0x10`
-// independently prove this constructor and the shared 0x14-byte prefix.
+// A treasure definition: one kind of treasure the generator may draw for a
+// zone (initializeObjectGenerators builds the list). It names the object
+// type and subtype, a value and a weight for the draw. The subclasses
+// override:
+//
+//   get_value      what the treasure is worth in this zone now, or
+//                  RMG_TREASURE_NOT_OFFERED
+//   create_object  the object to put on the map
+//   is_linked      whether the object needs a second placement elsewhere
+//                  (seer hut quests and keymaster's tents)
+//
+// The definitions, their value and their weight in the draw:
+//
+//   artifact            ARTIFACT, RANDOM_ART...  given          150
+//   creature box        BLACK_BOX   from its creatures            3
+//   experience box      BLACK_BOX   experience * 12 / 10         20
+//   gold box            BLACK_BOX   gold                          5
+//   spells box          BLACK_BOX   given                         2
+//   dwelling            CREATURE_GENERATOR_1  from its creatures 40
+//   resource pile       given       given                     given
+//   prison              PRISON      given                        30
+//   scholar             SCHOLAR     1500                        100
+//   shrine              given       given                       100
+//   witch hut           WITCH_HUT   1500                         80
+//   seer, creatures     SEER        (box value - 2000) * 2 / 3    3
+//   seer, experience    SEER        (amount - 2000) * 2 / 3      10
+//     or gold
+//   spell scroll        SPELL_SCROLL  given                      30
+//   keymaster's tent    BORDER_TENT   given                      10
+//
+// Evidence: Called by initializeObjectGenerators at 0x538b10. The four
+// argument loads, five stores, vtable relocation and `ret 0x10` show this
+// constructor and the shared 0x14-byte prefix.
 VA(0x00534160, 0x27)
 MAC_ADDRESS(0x231cec, 0x1c)
 OD_ADDRESS(0x5fbe90, 0x45)
@@ -2529,10 +2915,10 @@ type_treasure_def::type_treasure_def(
     m_weight = newWeight;
 }
 
-// Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The quest
-// and key tent definitions override it with the true body at 0x484620.
-// SoD 3.1 keeps the base ahead of get_value (0x5fbef0), each override
-// behind it (0x5fcf10, 0x5fd130, 0x5fd340 and 0x5fd7d0).
+// Evidence: Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The
+// quest and key tent definitions override it with the true body at
+// 0x484620. SoD 3.1 keeps the base ahead of get_value (0x5fbef0), each
+// override behind it (0x5fcf10, 0x5fd130, 0x5fd340 and 0x5fd7d0).
 bool type_treasure_def::is_linked() const { return false; }
 
 VA(0x00534190, 0x06)
@@ -2565,6 +2951,9 @@ type_object* type_artifact_def::create_object(type_object_type_link* properties,
     return new type_random_artifact(properties);
 }
 
+// A Pandora's box of creatures of one type: as many as the creature level's
+// value buys at the creature's AI value, rounded to a round number (to tens
+// above 50, to fives above 12, to twos above 5).
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
 OD_ADDRESS(0x5fc0d0, 0xdd)
@@ -2583,9 +2972,15 @@ type_black_box_creature_def::type_black_box_creature_def(TCreatureType newCreatu
         m_creatureCount = ((m_creatureCount + 1) / 2) * 2;
 }
 
-// Creature-definition vtable 0x640b7c slot 1. The zone test reads +8
-// (townType2), and the alignment weighting uses the generator's active-zone
-// counts. These offsets distinguish both arguments from the old placeholders.
+// Offered only in zones whose creatures are the creature's town's (see
+// choose_dwelling_type). The creatures' AI value grows with the share of
+// main towns of their town type on the map:
+//
+//   value = AI value * count * (1 + towns of the type / all main towns)
+//
+// Evidence: Creature-definition vtable 0x640b7c slot 1. The zone test reads
+// +8 (the zone's creature town), and the weighting uses the generator's
+// main-town counts.
 VA(0x00534310, 0x64)
 MAC_ADDRESS(0x231f04, 0x6c)
 OD_ADDRESS(0x5fc1f0, 0xa2)
@@ -2617,10 +3012,12 @@ type_object* type_black_box_creature_def::create_object(type_object_type_link* p
     return object;
 }
 
-// Mac 0x231fdc and its four callers prove a one-argument constructor: the
-// value is experience * 12 / 10 (mulli 12, then /10). The gold box, prison,
-// and seer-hut experience/gold constructors below follow their Mac bodies and
-// argument registers the same way.
+// The experience, gold and spells boxes.
+//
+// Evidence: Mac 0x231fdc and its four callers show a one-argument
+// constructor: the value is experience * 12 / 10 (mulli 12, then /10). The
+// gold box, prison, and seer-hut experience/gold constructors below follow
+// their Mac bodies and argument registers the same way.
 MAC_ADDRESS(0x231fdc, 0x70)
 type_black_box_experience_def::type_black_box_experience_def(int experience)
     : type_treasure_def(BLACK_BOX, 0, experience * 12 / 10, 20)
@@ -2666,7 +3063,10 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
     this->m_schoolMask = schoolMask;
 }
 
-// SoD 3.1 at 0x5fc600 saves the current spell's traits and checks
+// The box holds every spell of its levels and schools that maps do not
+// disable by default, highest level first.
+//
+// Evidence: SoD 3.1 at 0x5fc600 saves the current spell's traits and checks
 // the exclusion flag, level and school separately before add_spell.
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
@@ -2691,15 +3091,19 @@ type_object* type_black_box_spells_def::create_object(type_object_type_link* pro
     return object;
 }
 
-// Mac 0x2322ac forwards r4..r7 to the treasure constructor untouched; its
-// only caller 0x232334 (the dwelling constructor) loads 17, subtype, -1, 40.
+// A flaggable treasure; the creature dwellings are the only kind.
+//
+// Evidence: Mac 0x2322ac forwards r4..r7 to the treasure constructor
+// untouched; its only caller 0x232334 (the dwelling constructor) loads 17,
+// subtype, -1, 40.
 MAC_ADDRESS(0x2322ac, 0x38)
 type_flaggable_def::type_flaggable_def(TAdventureObjectType objectType, int subtype, int value, int weight)
     : type_treasure_def(objectType, subtype, value, weight)
 {
 }
 
-// Both dwelling-definition tables share this ownable-object factory.
+// Evidence: Both dwelling-definition tables share this flaggable-object
+// factory.
 VA(0x00534790, 0x53)
 MAC_ADDRESS(0x2322e4, 0x50)
 type_object* type_flaggable_def::create_object(type_object_type_link* properties,
@@ -2714,8 +3118,16 @@ type_map_dwelling_def::type_map_dwelling_def(int subtype)
 {
 }
 
-// SoD 3.1 (0x5fc8c1, 0x5fc8f8, 0x5fc903) reads the zone and
-// both counts through the same methods as the creature valuation.
+// A creature dwelling is offered, like a creature box, only in zones of
+// its creatures' town. Its value is a week's growth at the creatures' AI
+// value, raised like the box's by the share of main towns of the type, plus
+// half the AI value for each such town:
+//
+//   value = AI value * growth * (1 + towns of the type / all main towns)
+//           + AI value * towns of the type / 2
+//
+// Evidence: SoD 3.1 (0x5fc8c1, 0x5fc8f8, 0x5fc903) reads the zone and both
+// counts through the same methods as the creature valuation.
 VA(0x005347F0, 0x79)
 MAC_ADDRESS(0x23237c, 0x88)
 OD_ADDRESS(0x5fc880, 0xc7)
@@ -2746,9 +3158,8 @@ type_resource_lump_def::type_resource_lump_def(TAdventureObjectType objectType, 
 {
 }
 
-// Resource-definition table 0x640bc4 constructs the base-sized resource
-// object and replaces its vptr with 0x640ac4 after the canonical base call.
-// This and the scholar/shrine/witch-hut factories reproduce all 83 bytes.
+// Evidence: Resource-definition table 0x640bc4 constructs the base-sized
+// resource object and replaces its vptr with 0x640ac4 after the base call.
 VA(0x00534870, 0x53)
 MAC_ADDRESS(0x23243c, 0x50) // anchor-definition table + allocated-object vptr; ret 0xc
 type_object* type_resource_lump_def::create_object(type_object_type_link* properties,
@@ -2764,11 +3175,14 @@ type_prison_def::type_prison_def(int experience, int value)
     this->m_experience = experience;
 }
 
-// Prison-definition table 0x640bd0 selects this factory. Retail reserves
-// a hero, returns null on exhaustion, and expands the 0x2c-byte object's
-// constructor with the definition's experience and the next generator id.
-// SoD 3.1 passes the result of getNextObjectId() by value as the last
-// argument. The constructor at 0x5fb6b0 stores it after experience.
+// A prison reserves a hero the map does not use yet (pick_hero); with none
+// left there is no prison.
+//
+// Evidence: Prison-definition table 0x640bd0 selects this factory, which
+// expands the 0x2c-byte object's constructor with the definition's
+// experience and the next generator id. SoD 3.1 passes the result of
+// getNextObjectId() by value as the last argument; the constructor at
+// 0x5fb6b0 stores it after experience.
 VA(0x005348D0, 0x93)
 MAC_ADDRESS(0x2324e4, 0x84) // anchor-definition/object vtables + pick_hero
 OD_ADDRESS(0x5fcac0, 0xa3)
@@ -2788,7 +3202,8 @@ type_scholar_def::type_scholar_def()
 {
 }
 
-// Scholar-definition table 0x640bdc selects object vtable 0x640b24.
+// Evidence: Scholar-definition table 0x640bdc selects object vtable
+// 0x640b24.
 VA(0x00534970, 0x53)
 MAC_ADDRESS(0x2325b0, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_scholar_def::create_object(type_object_type_link* properties,
@@ -2805,7 +3220,8 @@ type_shrine_def::type_shrine_def(TAdventureObjectType newObjectType, int newValu
 {
 }
 
-// Shrine-definition table 0x640be8 selects object vtable 0x640b34.
+// Evidence: Shrine-definition table 0x640be8 selects object vtable
+// 0x640b34.
 VA(0x00534A00, 0x53)
 MAC_ADDRESS(0x232644, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_shrine_def::create_object(type_object_type_link* properties,
@@ -2822,7 +3238,7 @@ type_witch_hut_def::type_witch_hut_def()
 {
 }
 
-// Witch-hut definition 0x640bf4 selects object vtable 0x640b54.
+// Evidence: Witch-hut definition 0x640bf4 selects object vtable 0x640b54.
 VA(0x00534A90, 0x53)
 MAC_ADDRESS(0x2326dc, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_witch_hut_def::create_object(type_object_type_link* properties,
@@ -2831,6 +3247,12 @@ type_object* type_witch_hut_def::create_object(type_object_type_link* properties
     return new type_witch_hut(properties);
 }
 
+// The seer hut treasures: the hut stands for its reward of creatures,
+// experience or gold, and the treasure drawn is the artifact it asks for
+// (a random artifact carrying the hut). Each is tied to one seer hut
+// prototype (questIndex) and offered only while that prototype is the
+// generator's current one and enough quest artifacts are left. The value is
+// the reward's less 2000, times two thirds.
 MAC_ADDRESS(0x23272c, 0x50)
 type_quest_creature_def::type_quest_creature_def(TCreatureType creatureType, int questIndex)
     : type_black_box_creature_def(creatureType)
@@ -2854,13 +3276,12 @@ int type_quest_creature_def::get_value(type_map_zone* zone, type_random_map_gene
 
 bool type_quest_creature_def::is_linked() const { return true; }
 
-// The hut's creature reward goes through its setter, as the /Od SoD 3.1
-// game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
-// count local and two field stores.
-// The last two loads also depend on the declarations visible in
-// this unit. The noise records are private to the subdivision below.
-// Declaring those records and its helper in rmg.h exchanges ECX and
-// EDX at +0xcb in Complete. SoD emits the same factory either way.
+// Evidence: The hut's creature reward goes through its setter, as the /Od
+// SoD 3.1 game has it (0x5fcf30 calls 0x602710), in place of a count local
+// and two field stores. The last two loads also depend on the declarations
+// visible in this unit: declaring the noise records and their helper (see
+// subdivideRmgNoiseRegion) in rmg.h exchanges ECX and EDX at +0xcb in
+// Complete. SoD emits the same factory either way.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 OD_ADDRESS(0x5fcf30, 0xf4)
@@ -2881,9 +3302,10 @@ type_quest_experience_def::type_quest_experience_def(int experience, int questIn
     this->m_experience = experience;
 }
 
-// Seer-hut definition tables 0x640c0c and 0x640c18 share this ICF body.
-// Both classes exist independently and use the same availability checks:
-// current prototype at +0xf58, then the exhausted-artifact flag at +0x10b4.
+// Evidence: Seer-hut definition tables 0x640c0c and 0x640c18 share this
+// ICF body. Both classes exist independently and use the same availability
+// checks: current prototype at +0xf58, then the low-artifact flag at
+// +0x10b4.
 VA(0x00534C80, 0x34)
 MAC_ADDRESS(0x232900, 0x34)
 int type_quest_experience_def::get_value(type_map_zone*, type_random_map_generator& generator) const
@@ -2942,6 +3364,9 @@ type_object* type_quest_gold_def::create_object(type_object_type_link* propertie
     return object;
 }
 
+// A spell scroll of one level. create_object draws one of the level's
+// spells that has a school and that maps do not disable by default; a level
+// without such a spell would divide by zero.
 VA(0x00534EA0, 0x30)
 MAC_ADDRESS(0x232b28, 0x58)
 OD_ADDRESS(0x5fd490, 0x3c)
@@ -2985,6 +3410,8 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     return new type_spell_scroll(properties, static_cast<SpellID>(spell));
 }
 
+// A keymaster's tent of one colour, offered only while that colour is the
+// generator's next free one.
 MAC_ADDRESS(0x232c88, 0x4c)
 type_key_tent_def::type_key_tent_def(int subtype, int value)
     : type_treasure_def(BORDER_TENT, subtype, value, 10)
@@ -3003,9 +3430,9 @@ int type_key_tent_def::get_value(type_map_zone*, type_random_map_generator& gene
 
 bool type_key_tent_def::is_linked() const { return true; }
 
-// Definition vtable 0x640c30 slot 0 constructs the concrete 0x24-byte tent.
-// The generator is the second factory argument; +0x20 receives m_value,
-// not the definition subtype/color (that is already in its properties).
+// Evidence: Definition vtable 0x640c30 slot 0 constructs the concrete
+// 0x24-byte tent. The generator is the second factory argument; +0x20
+// receives m_value, not the colour (that is already in its properties).
 VA(0x00534FD0, 0x64)
 MAC_ADDRESS(0x232cfc, 0x70)
 OD_ADDRESS(0x5fd810, 0x81)
