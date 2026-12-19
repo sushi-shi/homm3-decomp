@@ -2754,6 +2754,18 @@ int TThievesGuildWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// Each hall slot sits at one column and row of the grid below. A slot
+// has a 150 x 70 picture, a 17-pixel name bar 71 pixels below its top
+// and a 16 x 16 check mark at (+135, +54). Columns are 97 pixels apart,
+// so the pictures of one row use only the even or only the odd columns.
+// Every town puts its seven dwellings in the bottom two rows. Castle:
+//
+//   x     34      131     228     325     422     519     616
+//   y 37  hall            fort            tavern          smith
+//     141         market          guild           dock
+//     245                 extra 0         horde
+//     349 dwell 0         dwell 1         dwell 2         dwell 3
+//     453         dwell 4         dwell 5         dwell 6
 VA(0x005c9be0, 0x2CF0)
 DC_ADDRESS(0x16e6cc, 0x19f4)
 MAC_ADDRESS(0x1c3050, 0x351c)

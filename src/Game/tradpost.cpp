@@ -1291,6 +1291,22 @@ DATA(0x0068c490) static unsigned short g_artifactMarketValues[8] = {
 // The resource and creature rows end with the Y coordinate of the
 // bottom label. The update loops use only the first seven positions.
 //
+// The left panel keeps the seven resources in rows of three, three and
+// one, 74 x 70 cells 83 pixels apart across and 79 down. The right
+// panel repeats it 288 pixels farther right. The creature rows follow
+// the same pattern, with labels at y 191, 289 and 387.
+//
+//   x    37        120       203
+//        +-------+ +-------+ +-------+   y 180
+//        | wood  | |mercury| |  ore  |   value at y 230
+//        +-------+ +-------+ +-------+
+//        +-------+ +-------+ +-------+   y 259
+//        | sulfur| |crystal| | gems  |   value at y 309
+//        +-------+ +-------+ +-------+
+//                  +-------+             y 338
+//                  | gold  |             value at y 388
+//                  +-------+
+//
 // Mac section 1 + 0x583e0 and 0x58400 retain both eight-word tables.
 DATA(0x0068c4a0) static int g_resourceValueWidgetY[8] = {
     230, 230, 230, 309, 309, 309, 388, 497
