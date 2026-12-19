@@ -1,24 +1,12 @@
-// rmg_river.cpp - the random-map generator's river placement operation,
-// and the map editor's river erase operation (h3maped RiverPlacement.cpp,
-// 0x4b3b8e..0x4b3dcf), which the game links unreferenced.
-//
-// Retail keeps the river pattern table's initializer and cleanup and the
-// river operation together at 0x55ed70..0x55eef1, after resourcemanager's
-// code: one object of its own in the original link order. The original file
-// name is unknown. The pattern table's shared constructor and destructor stay
-// out of line in rmg_support.cpp, so the cleanup keeps its destructor call.
+// River tiles and the operations that paint and erase them.
 #include "va.h"
 
 #include "lineplacement.h"
+#include <assert.h>
 #include "homm3_int.h"
 #include "terrain.h"
 #include "terrain_type.h"
 
-// Complete-only pattern globals: retail cinit 0x55ed70/0x55f2f0 passes the
-// array and count to the shared support constructor, then registers cleanup
-// at 0x55ed90/0x55f310. Both cleanups retain the support destructor. Defining
-// these beside that destructor instead expands delete into the callbacks;
-// keep the ordinary library boundary, with no inline controls or new helpers.
 DATA(0x00641140)
 static const TLineShape g_rmgRiverPatterns[13] = {
     LINE_SE, LINE_SE, LINE_SE, LINE_SE,
@@ -26,9 +14,7 @@ static const TLineShape g_rmgRiverPatterns[13] = {
     LINE_NES, LINE_NS, LINE_NS, LINE_EW,
     LINE_EW
 };
-// Name chosen for its .bss bucket (the game's walk puts it between the
-// Snow and Rough masks); no native spelling (Loki keeps the
-// object private).
+// Name fitted to .bss order. Loki keeps this table private.
 DATA(0x0069E5D0)
 TLineTilesetTraits g_rmgRiverLineTileTraits(13, g_rmgRiverPatterns);
 
@@ -41,10 +27,6 @@ TRiverOp::TRiverOp(TAbstractMap* newAdapter)
 {
 }
 
-// The base constructor emits the first table (0x641174), the painter
-// the second (0x641190).
-// ~TRiverPlacementOp behind the constructor has the same seven bytes; the
-// game keeps this copy, the map editor that one (0x4b3ccb).
 VA(0x0055eda0, 0x07)
 TRiverOp::~TRiverOp()
 {
@@ -52,16 +34,17 @@ TRiverOp::~TRiverOp()
 
 // All river types use the same pattern table, so the argument is ignored.
 VA(0x0055edb0, 0x08)
-MAC_ADDRESS(0x253ad8, 0x8)  // vtables 0x641174/0x641190; Complete-only
+MAC_ADDRESS(0x253ad8, 0x8)
 const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
 {
     return g_rmgRiverLineTileTraits;
 }
 
 VA(0x0055edc0, 0x36)
-MAC_ADDRESS(0x253ae0, 0x54) // anchor-vtable 0x641174/0x641190/0x6411f0/0x64120c +4
+MAC_ADDRESS(0x253ae0, 0x54)
 void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCellInfo& cellInfo)
 {
+    assert(cellInfo.m_type >= 0 && cellInfo.m_type < kNumRiverTypes);
     m_adapter->setTileRiverInfo(point, TAbstractMap::TTileInfo(
         static_cast<TRiverType>(cellInfo.m_type), cellInfo.m_frame, cellInfo.m_flipX, cellInfo.m_flipY));
 }
@@ -69,12 +52,13 @@ void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCell
 MAC_ADDRESS(0x253b34, 0x30)
 void TRiverOp::_setCellType(const TTilePoint& point, u32 type)
 {
+    assert(type >= 0 && type < kNumRiverTypes);
     m_adapter->setTileRiverType(point, static_cast<TRiverType>(type));
 }
 
 // Roads and rivers cannot be painted over water or rock terrain.
 VA(0x0055ee00, 0x28)
-MAC_ADDRESS(0x253b64, 0x44)  // vtables 0x641174/0x641190/0x6411f0/0x64120c
+MAC_ADDRESS(0x253b64, 0x44)
 bool TRiverOp::_isCellBlocked(const TTilePoint& point) const
 {
     TTerrainType terrain = m_adapter->getTileTerrainType(point);
@@ -84,6 +68,7 @@ bool TRiverOp::_isCellBlocked(const TTilePoint& point) const
 MAC_ADDRESS(0x253ba8, 0x88)
 void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* pCellInfo) const
 {
+    assert(pCellInfo != NULL);
     TAbstractMap::TTileInfo snapshot = m_adapter->getTileRiverInfo(point);
     pCellInfo->m_type = snapshot.m_type;
     pCellInfo->m_frame = snapshot.m_frame;
@@ -120,7 +105,7 @@ void TRiverEraseOp::onTerrainTypeChanged(TRiverOp::TAbstractMap* map, const TTil
 {
     TRiverType riverType = map->getTileRiverType(point);
     TTerrainType terrain = map->getTileTerrainType(point);
-    if (riverType != 0 && (terrain == eTerrainWater || terrain == eTerrainRock)) {
+    if (riverType != eRiverNone && (terrain == eTerrainWater || terrain == eTerrainRock)) {
         TRiverEraseOp eraseOp(map);
         eraseOp(point.x(), point.y(), 1, 1);
     }
