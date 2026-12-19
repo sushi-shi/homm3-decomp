@@ -806,6 +806,16 @@ TRandomHero::TRandomHero(const TObjectType& objType, TRawIStream* pIStream, int 
     read(pIStream, version);
 }
 
+// A random hero has no stored id to take.
+//
+// Evidence: Folded by /OPT:ICF onto the out-of-line `ret 4` at 0x45726f
+// (THeroPrototypePropsSecSkillsPage's DoDataExchange), which the random
+// heroes' vtable slots reach; LINK folds an inline definition with inline
+// ones only.
+void TRandomHero::setStoredHeroID(unsigned char heroID)
+{
+}
+
 VA(0x0044bf12, 0x3)
 unsigned char TRandomHero::getStoredHeroID() const
 {

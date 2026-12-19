@@ -32,6 +32,13 @@ THeroPrototypePropsPriSkillsPage::~THeroPrototypePropsPriSkillsPage()
 {
 }
 
+// Evidence: Folded by /OPT:ICF onto the secondary skills page's
+// (0x45726f), which this page's vtable slot reaches.
+void THeroPrototypePropsPriSkillsPage::DoDataExchange(CDataExchange* pDX)
+{
+    CPropertyPage::DoDataExchange(pDX);
+}
+
 VA(0x00456e46, 0x6)
 BEGIN_MESSAGE_MAP(THeroPrototypePropsPriSkillsPage, CPropertyPage)
 END_MESSAGE_MAP()

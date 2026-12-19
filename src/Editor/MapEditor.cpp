@@ -430,10 +430,19 @@ public:
     enum { IDD = IDD_ABOUTBOX };
 
 protected:
+    virtual void DoDataExchange(CDataExchange* pDX);
     virtual BOOL OnInitDialog();
     afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
     DECLARE_MESSAGE_MAP()
 };
+
+// Evidence: AppWizard's empty data exchange: CAboutDlg's vtable slot
+// reaches the out-of-line `ret 4` kept at 0x45726f, not the inline CWnd
+// default's copy (0x411916).
+void CAboutDlg::DoDataExchange(CDataExchange* pDX)
+{
+    CDialog::DoDataExchange(pDX);
+}
 
 VA(0x0045ce43, 0x6)
 BEGIN_MESSAGE_MAP(CAboutDlg, CDialog)

@@ -35,6 +35,13 @@ THeroPrototypePropsArtifactsPage::~THeroPrototypePropsArtifactsPage()
 {
 }
 
+// Evidence: Folded by /OPT:ICF onto the secondary skills page's
+// (0x45726f), which this page's vtable slot reaches.
+void THeroPrototypePropsArtifactsPage::DoDataExchange(CDataExchange* pDX)
+{
+    CPropertyPage::DoDataExchange(pDX);
+}
+
 VA(0x0045552d, 0x6)
 BEGIN_MESSAGE_MAP(THeroPrototypePropsArtifactsPage, CPropertyPage)
 END_MESSAGE_MAP()

@@ -373,7 +373,7 @@ public:
     TRandomHero(const TObjectType& objType, TPlayer owner);
     TRandomHero(const TObjectType& objType, TRawIStream* pIStream, int version);
 
-    virtual void setStoredHeroID(unsigned char heroID) {}
+    virtual void setStoredHeroID(unsigned char heroID);
     virtual unsigned char getStoredHeroID() const;
 };
 

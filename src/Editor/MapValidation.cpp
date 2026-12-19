@@ -659,6 +659,13 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
     }
 }
 
+// Nothing to check.
+//
+// Evidence: Loki h3maped 0x081e2bd0, ten bytes, in this place.
+void TMapValidationFunc::visit(const TVCAccumulateResource& vc)
+{
+}
+
 // The town to upgrade must not have both buildings already, and neither
 // may be disabled.
 VA(0x0047e6d1, 0x25e)
@@ -775,6 +782,13 @@ void TMapValidationFunc::visit(const TVCCaptureTown& vc)
             _addNote(note);
         }
     }
+}
+
+// Nothing to check.
+//
+// Evidence: Loki h3maped 0x081e3d90, ten bytes, in this place.
+void TMapValidationFunc::visit(const TVCDefeatMonster& vc)
+{
 }
 
 // There must be dwellings, and no player or team the condition applies to
@@ -1040,4 +1054,11 @@ void TMapValidationFunc::visit(const TLCLoseHero& lc)
             }
         }
     }
+}
+
+// Nothing to check.
+//
+// Evidence: Loki h3maped 0x081e6064, ten bytes, in this place.
+void TMapValidationFunc::visit(const TLCTimeExpires& lc)
+{
 }

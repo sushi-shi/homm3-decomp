@@ -32,6 +32,15 @@ THeroPrototypePropsSecSkillsPage::~THeroPrototypePropsSecSkillsPage()
 {
 }
 
+// Evidence: ClassWizard's empty data exchange, at 0x45726f between the
+// destructor and the message map: the copy the game keeps of the
+// out-of-line `ret 4` bodies, which the four prototype pages' vtable slots
+// reach; the inline empty defaults (CObject::Serialize) share 0x411916.
+void THeroPrototypePropsSecSkillsPage::DoDataExchange(CDataExchange* pDX)
+{
+    CPropertyPage::DoDataExchange(pDX);
+}
+
 VA(0x00457272, 0x6)
 BEGIN_MESSAGE_MAP(THeroPrototypePropsSecSkillsPage, CPropertyPage)
 END_MESSAGE_MAP()

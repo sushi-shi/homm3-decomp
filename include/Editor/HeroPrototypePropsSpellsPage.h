@@ -27,6 +27,7 @@ public:
     virtual void OnOK();
 
 protected:
+    virtual void DoDataExchange(CDataExchange* pDX);
     DECLARE_MESSAGE_MAP()
 
 private:
