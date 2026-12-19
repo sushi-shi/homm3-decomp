@@ -11,9 +11,10 @@
 //     . T .   ->   . T .
 //     . . .        . . .
 //
-//   for terrains whose groups must touch (no separated neighbours), a
-//   ring of eight round a cell with two or more runs of the terrain: the
-//   smallest gaps are painted, a side weighing two and a corner one
+//   for a terrain whose groups must touch (water and rock, the two
+//   without separated neighbours), a ring of eight round a cell with two
+//   or more runs of the terrain: the smallest gaps are painted, a side
+//   weighing two and a corner one
 //
 //     T . T        T T T
 //     . T .   ->   . T .
@@ -376,6 +377,8 @@ TTerrainTypeTraits::~TTerrainTypeTraits()
 {
 }
 
+// Indexes the frames: each run of frames with the same shape and
+// decoration becomes one range of m_ranges, its first frame and count.
 VA(0x005b3780, 0xb3)
 MAC_ADDRESS(0x254be0, 0xf4)
 TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
@@ -478,6 +481,7 @@ unsigned int TNormalTerrainTypeTraits::pickTransitionTile(
     return frame;
 }
 
+// Indexes the rock frames the same way, by shape and both reflections.
 VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
@@ -512,6 +516,7 @@ TRockTraits::TRockTraits()
 
 VA_COMPGEN(0x005b3a50, 0x21, SCALAR_DELETING_DTOR, TRockTraits)
 
+// Rock has no decorated frames.
 MAC_ADDRESS(0x259d44, 0x8)
 bool TRockTraits::isTileSpecial(unsigned int tileNum) const
 {
@@ -527,6 +532,7 @@ TGroundShape TRockTraits::getTileGroundShape(unsigned int tileNum) const
     return _s_akTileProps[tileNum].m_groundShape;
 }
 
+// Keep a full rock frame if possible, else draw one of the eight.
 VA(0x005b3aa0, 0x31)
 MAC_ADDRESS(0x254f84, 0x94)
 unsigned int TRockTraits::pickFullTile(unsigned int, unsigned int requestedTileNum) const
@@ -546,6 +552,8 @@ unsigned int TRockTraits::pickFullTile(unsigned int, unsigned int requestedTileN
     return tileNum;
 }
 
+// A rock frame is drawn for the requested reflection and shown unflipped,
+// because its artwork holds the reflection.
 VA(0x005b3ae0, 0x74)
 MAC_ADDRESS(0x255018, 0xd8)
 unsigned int TRockTraits::pickTransitionTile(
@@ -606,6 +614,9 @@ const TRmgTerrainTransitionEntry TRockTraits::_s_akTileProps[RMG_FIXED_TRANSITIO
     {SHAPE_SE_DIAG_HARD, true, true}, {SHAPE_SE_DIAG_HARD, true, true},
 };
 
+// Each tileset's frames in order: the shape a frame draws and whether it is
+// a special (decorated) full tile. The six land terrains other than dirt
+// and sand share the first table.
 DATA(0x00642628)
 static const TNormalTerrainTypeTraits::TTileProps g_rmgLandPatternEntries[79] = {
     {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false},
@@ -678,8 +689,25 @@ static const TNormalTerrainTypeTraits::TTileProps g_rmgWaterPatternEntries[33] =
     {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
 };
 
-// One rule object per terrain. The names follow their common order in
-// the game and editor (docs/vc6/data-layout.md).
+// One rule object per terrain: whether it blends into its neighbours (see
+// getTransType), whether its groups may stand apart, the chance of a
+// decorated full tile at full brush strength, and its frames.
+//
+//                 blends  separated  special  frames
+//   dirt          yes     yes        50 %     46, its own
+//   sand          no      yes        70 %     24, its own (full tiles only)
+//   grass         yes     yes        50 %     79, the land table
+//   snow          yes     yes        80 %     79
+//   swamp         yes     yes        80 %     79
+//   rough         yes     yes        80 %     79
+//   subterranean  yes     yes        60 %     79
+//   lava          yes     yes        80 %     79
+//   water         no      no          0 %     33, its own
+//   rock          no      no          -       the fixed rock frames
+//                                             (TRockTraits)
+//
+// Evidence: The names follow their common order in the game and editor
+// (docs/vc6/data-layout.md).
 namespace {
 
 DATA(0x006a48d0)
@@ -858,9 +886,19 @@ unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(unsigned in
 }
 
 namespace {
-// Check both terrain types before reading the rule table.
+// The kind of edge a cell draws towards a neighbour of another terrain:
 //
-// Evidence: Loki TerrainPlacement.cpp lines 900 and 901 retain these checks.
+//   cell \ neighbour   same   sand, water, rock   other land
+//   sand               -      -                   -
+//   dirt               -      hard                -
+//   other land         -      hard                blend
+//   water, rock        -      hard                hard
+//
+// A dirt cell draws no edge towards land that blends: that land draws the
+// blend over the dirt.
+//
+// Evidence: Loki TerrainPlacement.cpp lines 900 and 901 check both terrain
+// types before the rule table is read.
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
 TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
@@ -1228,6 +1266,10 @@ void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
         _validTilePlaced(point);
 }
 
+// A painted cell that needs no repair queues cells of other terrains round
+// it for a check: the cell above, or else the one below; the cell to the
+// left, or else the one to the right; and each diagonal cell of a terrain
+// whose groups must touch (water or rock).
 VA(0x005b50f0, 0x34e)
 MAC_ADDRESS(0x2565ac, 0x638)
 void TTerrainPlacementOp::_TImpl::_validTilePlaced(const TTilePoint& point)
@@ -1535,6 +1577,10 @@ void TTerrainPlacementOp::_TImpl::finish()
     _processTransitions();
 }
 
+// Whether a cell of the terrain here would be a one-cell gap along the
+// row: neither cell beside it on the row has that terrain.
+//
+//     o T o        T the cell, o other terrain
 VA(0x005b6320, 0x107)
 MAC_ADDRESS(0x25803c, 0x160)
 bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidHoriz(
@@ -1545,6 +1591,7 @@ bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidHoriz(
         && _getTileTerrainType(TTilePoint(point.x() + 1, point.y())) != terrain;
 }
 
+// The same along the column.
 VA(0x005b6430, 0x106)
 MAC_ADDRESS(0x25819c, 0x160)
 bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidVert(
@@ -1645,6 +1692,9 @@ inline void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
     ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
 }
 
+// The edge a cell draws towards each of its eight neighbours
+// (getTransType). Past the map's edge the row or column is clamped, so the
+// cell itself or its neighbour along the edge stands in.
 VA(0x005b68a0, 0x2ff)
 MAC_ADDRESS(0x258aa0, 0x478)
 void TTerrainPlacementOp::_TImpl::_getTransitions(
