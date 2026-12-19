@@ -6,6 +6,10 @@ reading, the actual meaning, the evidence (every writer and reader, strings,
 native evidence) and what changed in the source. Retail behaviour that looks
 like a bug stays as it is, and the source says so in a comment.
 
+[Coverage of the names we chose](#coverage-of-the-names-we-chose-lane-naming-2026-12-19)
+at the end says how to list every name without a native spelling, with
+its decision and what would settle an open one.
+
 Only names without a proven native spelling are in scope. A Dreamcast, Mac,
 Loki or retail-symbol spelling is kept even where its meaning is narrower or
 different, and the source gets a comment instead. Anchors are function and
@@ -1252,3 +1256,195 @@ Contradicted names:
   - The crossover `kNumOldArtifacts` comment.
   - Possible retail bug, to check: an RoE campaign saved as file
     version 3 writes the 145-creature plane but reads 138.
+
+## Coverage of the names we chose (lane NAMING, 2026-12-19)
+
+Every declaration in the game manifest either has an independent native
+spelling or a row in the [review decisions](../../config/reviews/name-review.tsv).
+`homm3 name-review` writes the coverage list to
+`build/name-review/inferred.tsv`: each spelling no native record supplies,
+with its decision, the evidence and rationale, and for an open name the
+`Settled by:` condition that would close it. [name-review.md](name-review.md)
+describes the columns and how to list one class.
+
+| Decision | Meaning | Names |
+| --- | --- | ---: |
+| `keep` | Our spelling, from what the declaration stores or does and its neighbours | 18,977 |
+| `nh3api` | The NH3API headers' spelling; no native record has one | 131 |
+| `unresolved` | Open; the rationale ends with `Settled by:` | 101 |
+| `rename` | A proposed change still to apply | 0 |
+
+The other 1,938 reviewed rows are `native`: a native spelling the
+automatic join missed. 30,851 further spellings are attested
+automatically. The two evidence gaps are the Loki game binary, which is
+not staged on the reviewing machine, and the CodeWarrior prefix header,
+which no Windows profile parses.
+
+### Refresh after the cleanup
+
+The comment and constant cleanup (`d1084458e`) left 4,036 decisions with
+stale fingerprints and 401 whose declarations had moved or gone. Each
+stale row was compared with the code at the ledger's previous refresh
+(`875a8c565`). For 3,315 the statements that use the name were unchanged
+or changed only away from the name, 369 changed only their own type
+spelling or array bound, and 320 gained uses where a number became the
+name. The remaining 32, whose uses moved or disappeared, were read one by
+one. Every game function was byte-identical across the cleanup, so no
+role changed and those decisions stand. 133 re-keyed declarations (a new
+parameter type, a moved header) carry their decisions, and 268 removed
+declarations left the ledger. The 137 new names received decisions.
+
+### The Codex review groups
+
+Codex's naming pass (19 December) left 25 paired patch groups for
+Complete and SoD, with 19 renames and 5 removals among them. All 25 are
+in the tree: the cleanup commit applied them, adapting a few hunks to
+the code it had already changed. Each hunk was checked against the
+current sources:
+
+| Group | State |
+| --- | --- |
+| newgame, tradpost, overview, kb, army-defaults, unused, spellbook-filter, town-events, screen, screen-calls, movies, combat-music, export-headers, export-game, export-ui | Applied as proposed. |
+| ai | Applied. `g_oneUseFlags` and `g_aiArtifactEffectDefinitions` stay external symbols: the stock link depends on them. |
+| combat | Applied: `CCombatChatEdit` is defined in `combatwindow.cpp`, where Dreamcast has it, and its forwarding header is gone. |
+| creature, spellbook, spells | Applied. `g_creatureTypeTraitsStorage`, `g_spellTraitsImp` and the three bolt colour tables stay external symbols for the same link reason. |
+| events | Applied, except that six AI prototypes stay beside their callers in `events.cpp`: moving them into `philai.h` changed register and stack choices in `advManager::DoCombat`, `AI_enter_town` and `CEnterNameEdit::OnKillFocus`. |
+| paths, spellcontext | Applied. |
+| geometry | Applied through the later screen group: `SCREEN_WIDTH` and `SCREEN_HEIGHT` (Dreamcast's own globals) replace the proposed `WINDOW_SCREEN_*`. |
+| screen-owner | Applied: `EWindowMetrics` lives in `screen.h`. |
+
+The 19 renames (`OVERVIEW_END_DIALOG_ID`, `g_waveColumnOffsets` and 17
+unread locals now called `unused...`) and the 5 removed padding members
+are all present. The unread locals stay `unresolved`: an unused store
+gives a type and an initial value, not a purpose.
+
+### Names whose only source is NH3API
+
+NH3API is a modding header library, not a native build. Where its
+spelling is all we have, the decision is `nh3api`, so the class can be
+listed and shrinks as native evidence turns up. After this pass it holds
+131 names:
+
+| Family | Names | Note |
+| --- | ---: | --- |
+| `EKeyCodes` and its `KEYCODE_` names | 59 | The type, the prefix and the 58 names NH3API's `key_codes.hpp` also has. Our own additions (`KEYCODE_HOME`, `KEYCODE_NUMBER_ROW_2`, ...) are `keep`. |
+| `creatureFlags` | 31 | The words of NH3API's `CF_` constants in our spelling. `creatureDead` (NH3API's `CF_IMMOBILIZED`) is ours and `creatureUnused` is open. |
+| `ECombatAction` and `COMBAT_ACTION_` | 14 | |
+| `MAGIC_TERRAIN_` | 11 | The type `TSpecialTerrainType` fits the SoD jumps. |
+| `NORMAL_DIALOG_` | 5 | `DEFAULT`, `YESNO`, `POPUP`, `CHOOSE`, `CHOOSE_OPTIONAL`; the other three modes are ours. |
+| `DIALOG_RETURN_` | 4 | `CANCEL`, `OK`, `ACCEPT`, `DECLINE`, with NH3API's values. |
+| hero specialty | 4 | `eHeroAbilityCreatureUniversal` and the three `m_creature...Bonus` fields. |
+| sound manager | 3 | `m_sampleNum`, `m_currentTerrainMusic`, `m_playSounds`. |
+
+This pass replaced NH3API spellings where native evidence decides:
+
+- **`chs_stand` .. `chs_cast` are native.** Dreamcast's sequence-name
+  table (`CSprite::GetSequenceName` 0x73880) spells every `cs_` and `hs_`
+  enumerator exactly as its CodeView records do and holds the five
+  `chs_` names in order.
+- **`Bitmap24Bit`'s fields are `DataSize`, `ImageSize`, `Width`,
+  `Height` and `map`.** Dreamcast's `Bitmap8Bit`, `Bitmap16Bit` and
+  `Bitmap816` have the first four at the same offsets (+0x1c to +0x28)
+  and keep the pixels in `map`, which their `GetMap` returns as this
+  class's does. The project's `m_dataSize` and
+  NH3API's `data` stood for them.
+- **`MemorySampleStructure`'s buffer is `memData` and `memSize`.** The
+  struct's four Dreamcast members are `memHSample`, `memCindex`,
+  `memVolume` and `memLooping`; the Windows build inserted the buffer
+  after the first.
+- **`eClassPlaneswalker`.** The display label is one word, and
+  Dreamcast spells the one-word label as one word (`eClassBeastmaster`);
+  the capital W was NH3API's.
+
+The five header notes that said a family "follows NH3API" now say which
+names are NH3API's. Hero, artifact, creature and spell enumerators share
+only the game's display names with NH3API and are not in the class.
+
+### Other renames
+
+- **`kNumRandomSigns`** (was `g_randomSignCount`): the file-scope count
+  of `randsign.txt` rows. It bounds `cRandomSignText` beside
+  `gArtifactEvent[kNumArtifacts]`, and native counts use `kNum`.
+
+### What stays open
+
+101 names are `unresolved`. Each rationale ends with what would
+settle it:
+
+| Kind | Names | Settled by |
+| --- | ---: | --- |
+| Unread locals | 39 | A native local name for the slot, or a reader in another build. |
+| Unread globals and data gaps | 24 | A reader in any build, or a data symbol at the paired address. Their suffixes were chosen for the `.bss` name walk. |
+| Padding and unread fields | 13 | An access to the offset, or a native type record. |
+| Function and record names the SoD jumps reject | 11 | A spelling whose decorated name falls in the recorded jump interval (two rows are the empty treasure-block member, which has a jump but no name). |
+| Others | 14 | Named in each row: a caller, a menu caption, a creature row with the bit set. |
+
+The map generator and object type sources are being reviewed separately;
+their open rows (`type_monster::m_unknown28`, `type_map_def::m_opaque0020`,
+`type_random_map_generator::m_opaque0f04`, `type_treasure_block::unusedMember`,
+`write_header::unusedPlayerFlags`, `remove_block::cell` and
+`is_inside_obstacle::blocked`) are in the same list.
+
+### Records that mix native and project member styles
+
+A mechanical check found where our member names clash with their
+neighbours: records whose native members (two or more, attested or
+`native`) use the original style while members we named carry the
+project's `m_` prefix. Most of these members are Complete additions that
+Dreamcast's older layout lacks. `MemorySampleStructure` was the clear
+case and is renamed above. For the rest the project rule (an unproven
+member takes `m_`) and the wish for names an original developer would
+write disagree; the owner decides. They are listed here, generated from
+`build/name-review/names.tsv` on 19 December:
+
+| Record | Native members, e.g. | Ours with `m_` |
+| --- | --- | --- |
+| `CAdvPopup` | `exitId`, `exitCodeX`, `exitCommand` | 1: `m_wasInPopup` |
+| `CChatManager` | `msgArray`, `currMsg`, `msgCount` | 1: `m_chatMemSample` |
+| `CMapHeaderData` | `iVersion`, `IsPlayable`, `iDifficulty` | 5: `m_maxHeroLevel`, `m_placeholders`, `m_victoryCondition` ... |
+| `CMapHeaderData::TPlayerSlotAttributes` | `CanBeHuman`, `CanBeComputer`, `AIStrategy` | 4: `m_hasMainTown`, `m_mainTownType`, `m_numPlaceholders` ... |
+| `CNetPlayerInfo` | `dpid`, `sName` | 1: `m_installLevel` |
+| `CObjectType` | `ImageName`, `Width`, `Height` | 2: `m_recommendedTerrainMask`, `m_mapTypeId` |
+| `HeroExtra` | `Owner`, `id`, `bCustomName` | 9: `m_mapIdentifier`, `m_customExperience`, `m_hasCustomBiography` ... |
+| `MonsterInfo` | `qty`, `disposition`, `never_flee` | 1: `m_growthRemainder` |
+| `NewSMapHeader` | `Name`, `Description` | 1: `m_availableHeroes` |
+| `NewfullMap` | `ObjectTypes`, `Objects`, `Sprites` | 5: `m_questGuardList`, `m_heroPlaceholders`, `m_quests` ... |
+| `SGameSetupOptions` | `color`, `handicap`, `alignment` | 1: `m_path` |
+| `TAdventureMapWindow` | `RadarWidget`, `MapWidget`, `ChatTextWidget` | 3: `m_heroPortraits`, `m_heroLocators`, `m_immersion` |
+| `TCampaignBrief` | `zBuffer`, `oldVolume`, `RolloverWidget` | 10: `m_scenarios`, `m_campaign`, `m_selectedScenario` ... |
+| `TCampaignWindow` | `lastActive`, `currentCampVideo`, `saveVideoFile` | 2: `m_campaignAvailable`, `m_firstCampaign` |
+| `TGzDeflateBuf` | `_m_zstream`, `_m_pInBuf` | 1: `m_crc` |
+| `TGzInflateBuf` | `_m_pSrcBuf`, `_m_zstream`, `_m_pInBuf` | 4: `m_crc`, `m_isGzip`, `m_sourceEof` ... |
+| `TLinePlacementOp` | `_m_pMapFilter`, `_m_lineType` | 1: `m_position` |
+| `TLineTilesetTraits` | `_m_numTiles`, `_m_aLineShapeProps` | 1: `m_framePatterns` |
+| `TNormalDialogInfo` | `dialog_text`, `x`, `y` | 1: `m_useTextScroller` |
+| `TNormalTerrainTypeTraits` | `_m_specialPercent`, `_m_numTiles`, `_m_akTileProps` | 1: `m_ranges` |
+| `TSeerHut` | `NameIndex`, `CompletedByPlayer` | 1: `m_reward` |
+| `TSingleSelectionWindow` | `clickTime`, `loadGameMode`, `saveGameMode` | 25: `m_randomMapMode`, `m_versionIcon`, `m_inRandomMapOptions` ... |
+| `TSpellbookWindow` | `AllowedContext`, `Hero`, `EnemyGroup` | 1: `m_magicTerrain` |
+| `TSpreadsheetResource` | `Spreadsheet`, `Data` | 1: `m_dataSize` |
+| `TTerrainPlacementOp::_TImpl` | `_m_terrainType`, `_m_invalidSet` | 5: `m_adapter`, `m_transitionStrength`, `m_size` ... |
+| `TTimedEvent` | `Message`, `ResQty`, `PlayerFlags` | 1: `m_applyToHuman` |
+| `TViewWorldWindow` | `RolloverWidget`, `origin`, `viewable_width` | 2: `m_surfaceButton`, `m_undergroundButton` |
+| `TownExtra` | `playerOwner`, `bCustomBuildings`, `BuildingBuiltMask` | 2: `m_mapIdentifier`, `m_fixedSpells` |
+| `VictoryConditionStruct` | `Type`, `AllowNormalVictory`, `AppliesToComputer` | 1: `m_numDays` |
+| `army` | `bShowAttackFrames`, `bShowRangeFrames`, `iShowAttackFrameType` | 1: `m_faerieDragonSpell` |
+| `button` | `buttonIcon`, `normalFrame`, `selectedFrame` | 1: `m_highlightedFrame` |
+| `combatManager` | `netMsgHandlerPause`, `giNextAction`, `giNextActionExtra` | 6: `m_magicTerrain`, `m_artifactCastPending`, `m_hasAngelicAlliance` ... |
+| `combatManager::SElevationOverlay` | `terrainMask`, `x`, `y` | 1: `m_specialTerrainMask` |
+| `combatManager::TArcher` | `type`, `Sprite`, `Missile` | 1: `m_armySlot` |
+| `combatManager::TObstacleInfo` | `height`, `width`, `numSquares` | 2: `m_terrainMask`, `m_specialTerrainMask` |
+| `font` | `fs`, `Palette`, `Data` | 1: `m_dataSize` |
+| `game` | `newGameWin`, `spellAllocInfo`, `bGrailAsked` | 4: `m_spellDisabledInfo`, `m_heroPoolMap`, `m_ssDisabled` ... |
+| `garrison` | `playerOwner`, `garrisonArmy`, `mapX` | 1: `m_removableTroops` |
+| `hero` | `mana`, `id`, `playerOwner` | 5: `m_mapIdentifier`, `m_lockedSlotCounts`, `m_sex` ... |
+| `heroWindow` | `priority`, `nextWindow`, `prevWindow` | 1: `m_sleepCount` |
+| `mine` | `playerOwner`, `type`, `is_abandoned` | 1: `m_guards` |
+| `pathCell` | `visited`, `bIsTrigger`, `in_boat` | 1: `m_startAtTrigger` |
+| `playerData` | `color`, `numHeroes`, `currHero` | 1: `m_offeredCombinations` |
+| `soundManager` | `ds`, `bChangeSounds`, `MP3Playing` | 6: `m_mssHandle`, `m_samplesEnabled`, `m_sampleHandles` ... |
+| `t_campaign_state` | `bIsCheater`, `bSecretActive`, `iCurMap` | 2: `m_crossoverArrayIndex`, `m_mapScores` |
+| `t_save_game_header` | `id`, `version` | 11: `m_gameType`, `m_mapHeader`, `m_mapSetup` ... |
+| `type_AI_combat_data` | `creatures`, `mana`, `can_cast_spells` | 1: `m_magicTerrain` |
+| `type_AI_creature_swapper` | `army`, `adjacent_army`, `morale` | 1: `m_hasAngelicAlliance` |
+| `widget` | `parentWindow`, `prevWidget`, `nextWidget` | 1: `m_sleepCount` |
