@@ -84,8 +84,8 @@ one class recovers both its time and the case VC6 emitted.
 The VC6 driver passes `-FC` to C1XX with `/ZI`. Compiling an absolute
 path from scratch or creating an automatic precompiled header (`/YX`)
 folds the path to lower case for `__FILE__` and anonymous namespaces.
-Reading a shared precompiled header (`/Yu`) preserves the command-line
-case in both. The seed **always uses the original argument** in these
+Reading a shared precompiled header with either `/YX` or `/Yu` preserves
+the command-line case in both. The seed **always uses the original argument** in these
 compiles. For example, `ObjectType.cpp` at 05:48:45 UTC gives 666525781.
 The jumps for the three slot traits agree on
 `?%d:\source_code\game\objecttype.cpp666525781@`, even though the seed
@@ -97,23 +97,25 @@ agree with the split inferred independently from header emission order.
 | Compiler input | Evidence in Chinese SoD |
 | --- | --- |
 | Shared header | The three sets of `TAutoStrPtr` methods in CreatureType, HeroDefs and SpellDefs, the campaign stream adapter, the text scroller's slider, the ForceFeedback descriptor at 0x807a78 and the file names at 0x7c9208 and 0x7d23d8 all preserve case. |
-| Automatic header | The terrain and object traits, the four line helpers, the random object placer's three destructor names and the two resource file adapters use lower case after seeding. |
+| Fresh automatic header | The terrain and object traits, the four line helpers, the random object placer's three destructor names and the two resource file adapters use lower case after seeding. |
 
-The first game object in the SoD response file builds the shared
-header with `/Ycstring`. The consumers use `/Yustring` and the same
-compiler database. We infer the stream boundary from the campaign
-object. VC6 emits `std::_Fputc` at 0x4f8880 before
-`char_traits<char>::not_eof` at 0x4f88c0. With only `<new>`
-precompiled, the pair reverses. Precompiling through `<string>`
-and reading `<fstream>` before the game headers restores both
-positions. Automatic precompilation with the same boundary folds
-the case of all five `TStreamBufFile` names.
+AdventureMapWindow comes first in the response file and builds the
+shared file with `/YXstring`. The consumers use the same setting and
+compiler database. Explicit `/Yustring` preserves the case too, but
+[changes the order of the terrain masks](data-layout.md#automatic-header-reuse-in-chinese-sod-31).
 
-The creator and exact prefix remain inferred. In both images only
-`gzfile` and `tiles` lack the stream guard, so those two sources keep
-the forced `<new>` without sharing the stream prefix. This reproduces
-all three literal path spellings while keeping the 64 extra bytes in
-the debug frames and the eleven line variables in WINGRAPH.CPP.
+The campaign object constrains the contents of the prefix. VC6 emits
+`std::_Fputc` at 0x4f8880 before `char_traits<char>::not_eof` at
+0x4f88c0. With only `<new>` precompiled the pair reverses. Precompiling
+through `<string>` and reading `<fstream>` before the game headers restores
+both positions. Reusing the file also preserves the spelling in all
+five `TStreamBufFile` names. Creating it here would fold them to lower case.
+
+The creator and exact prefix remain inferred. In both games only
+`gzfile` and `tiles` lack the stream guard. These files precompile
+their own leading includes. The three literal path spellings survive
+alongside the 64 extra bytes in the debug frames and the eleven line
+variables in WINGRAPH.CPP.
 Ordinary `/Zi` loses both. The times are specific to this build, so
 Complete uses its own paths and clock.
 

@@ -172,6 +172,22 @@ def precompiled_header_readers(profiles: dict[str, list[str]],
     return readers
 
 
+def automatic_headers(profiles, units, retail):
+    """First source in Developer Studio order for each named /YX prefix.
+
+    A bare /YX scans the file's own leading includes. It must not replace
+    the shared file, even when both compiles happen to start with <string>.
+    """
+    creators = {}
+    owners = {}
+    for unit in sorted(units, key=lambda u: retail[u["unit"]].source.rsplit("\\", 1)[-1].lower()):
+        flags = profiles[unit["flags"]]
+        header = next((f[3:] for f in flags if f.startswith("/YX") and f[3:]), None)
+        if header and not any(f.startswith("/Fp") for f in flags):
+            owners[unit["unit"]] = creators.setdefault(header, unit["unit"])
+    return owners
+
+
 def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
     game = paths.is_game()
     # Another image's commands select it explicitly: Ninja does not pass the
@@ -237,6 +253,7 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
 
         objects = []
         readers = precompiled_header_readers(profiles, units)
+        automatic = automatic_headers(profiles, units, retail)
         for unit in units:
             obj = _image_path("build/objdiff/base/%s.obj") % unit["unit"]
             variables = {
@@ -264,11 +281,21 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
                 implicit.append(header)
             if unit["unit"] in readers:
                 implicit.append(_image_path("build/objdiff/base/%s.obj") % readers[unit["unit"]])
+            outputs = []
+            creator = automatic.get(unit["unit"])
+            if creator:
+                variables["retail"] += " --auto-pch " + shlex.quote(creator)
+                pch = _image_path("build/objdiff/base/%s.pch") % creator
+                if unit["unit"] == creator:
+                    outputs.append(pch)
+                else:
+                    implicit.append(pch)
             writer.build(
                 obj,
                 "cl",
                 inputs=unit["source"],
                 implicit=implicit,
+                implicit_outputs=outputs,
                 variables=variables,
             )
             objects.append(obj)

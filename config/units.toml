@@ -57,16 +57,14 @@ victor_o2_ml_gd_windows = [
 # (spelldefs InitializeSpellTraits' seven at their exact lines,
 # ResourceManager::AddToCache, TextResource.h's three accessors, the traits
 # initializers) - while retail has no _assert and no assertion text.
-# /FInew: the game needs <new>'s nothrow `operator delete(void*)
-# _THROW0()`. CSpriteFrame.cpp, Bitmap16.cpp, Bitmap24.cpp and Bitmap816.cpp
-# include no standard-library header, yet the game's destructors 0x47c430,
-# 0x44e100, 0x44eec0 and 0x44f9d0 keep no unwind state around their delete
-# (~Bitmap816 has two states, not three). The editors' Libraries copies of the same
-# four files do (h3maped ~CSpriteFrame/~Bitmap816, h3ccmped ~Bitmap16Bit/
-# ~Bitmap24Bit/~Bitmap816), so the <new> came from the game's build, not
-# from the files. Control: 133 of the 140 game objects already reach <new>
-# through STL headers, and the other seven (basemgr, winfile, binkmanager,
-# palette, csequence, gzfile, log) compile byte-identically with it.
+# Almost every game file has the stream initializer. The first object
+# in project order builds the common prefix. VC6 automatic reuse keeps
+# the saved path spelling and the observed order of uninitialized data.
+# Explicit /Yu changes that order. <string> also supplies <new> for the
+# nonthrowing delete used by the game bitmap destructors.
+#
+# The common header's original name and full contents are unknown.
+# See docs/reference/header-boundaries.md and docs/vc6/data-layout.md.
 game_o2_mt_gr_windows = [
   "/nologo",
   "/c",
@@ -79,10 +77,14 @@ game_o2_mt_gr_windows = [
   "/GX",
   "/DNDEBUG",
   "/D_WINDOWS",
-  "/FInew",
+  "/FIstring",
+  "/YXstring",
 ]
 
-game_o2_mt_gr_windows_yx = [
+# The sprite and hero tables need ten additional static declarations
+# in the game. The classic ios class supplies them. The choice of header
+# remains provisional. Neither editor needs the extra declarations.
+game_o2_mt_gr_windows_io = [
   "/nologo",
   "/c",
   "/O2",
@@ -94,14 +96,34 @@ game_o2_mt_gr_windows_yx = [
   "/GX",
   "/DNDEBUG",
   "/D_WINDOWS",
-  "/FInew",
+  "/FIstring",
+  "/FIiostream.h",
+  "/YXstring",
+]
+
+# In the sprite decoder, SoD puts numeric_limits<unsigned char>::max
+# after the constructors. This prefix continues through <limits>.
+game_o2_mt_gr_windows_io_local = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Ob2",
+  "/Oy-",
+  "/Op",
+  "/MT",
+  "/Gr",
+  "/GX",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/FIstring",
+  "/FIiostream.h",
   "/YX",
 ]
 
-# The river, road and line walker read LinePlacement.h before the STL.
-# Forcing <new> first moves the filter constructor behind the eraser.
-# See docs/reference/header-boundaries.md.
-game_o2_mt_gr_windows_line = [
+# The generator, object types and some library sources precompile their
+# own leading includes. Only gzfile and tiles lack the stream initializer.
+# The road, river and line walkers see LinePlacement.h before the STL.
+game_o2_mt_gr_windows_local = [
   "/nologo",
   "/c",
   "/O2",
@@ -113,62 +135,6 @@ game_o2_mt_gr_windows_line = [
   "/GX",
   "/DNDEBUG",
   "/D_WINDOWS",
-  "/YX",
-]
-
-# Bitmap16.cpp, Bitmap24.cpp and Bitmap816.cpp include no standard-library
-# header, yet each game object ends with the <string> guard
-# (std::ctype<wchar_t>::id; 0x44ed00, 0x44f790, 0x44fec0), as it shows
-# <new>. /FIstring stands for the header the game's build forced into them
-# (its precompiled header: docs/vc6/runtime-link.md). The editors compile
-# the same files without it. Not project-wide: forcing it into every unit
-# moves no MAX but shifts current scores in philai and cspriteframe.
-# font, csprite, palette, sample, resource and csequence take it too
-# (2026-12-03): the editors link those six from the Libraries archive and
-# neither retail editor runs a <string> guard for them, while the game's six
-# objects do, so the sources reach no <istream> themselves
-# (docs/vc6/runtime-link.md, "Static initializers name each unit's headers").
-# genericresource takes it as a ResourceManager source of the same kind
-# (2026-12-05): its game object's guard 0x4d5b80 is its only contribution.
-# The sprite and hero tables independently need ten more declarations
-# in the game than these shared sources with <string> provide. VC6's
-# <iostream.h> supplies them through ios. This part of the common prefix
-# is provisional (docs/vc6/runtime-link.md). Neither editor forces it.
-game_o2_mt_gr_windows_string = [
-  "/nologo",
-  "/c",
-  "/O2",
-  "/Ob2",
-  "/Oy-",
-  "/Op",
-  "/MT",
-  "/Gr",
-  "/GX",
-  "/DNDEBUG",
-  "/D_WINDOWS",
-  "/FInew",
-  "/FIstring",
-  "/FIiostream.h",
-]
-
-# The same game prefix with automatic precompilation. In SoD the two
-# GUID operators and numeric_limits<unsigned char>::max appear long
-# after their first uses. See docs/reference/od-structure.md.
-game_o2_mt_gr_windows_string_yx = [
-  "/nologo",
-  "/c",
-  "/O2",
-  "/Ob2",
-  "/Oy-",
-  "/Op",
-  "/MT",
-  "/Gr",
-  "/GX",
-  "/DNDEBUG",
-  "/D_WINDOWS",
-  "/FInew",
-  "/FIstring",
-  "/FIiostream.h",
   "/YX",
 ]
 
@@ -306,7 +272,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "resource"
 source = "src/ResourceManager/resource.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "border"
@@ -346,12 +312,12 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "sample"
 source = "src/ResourceManager/sample.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "font"
 source = "src/ResourceManager/font.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "exec"
@@ -421,7 +387,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "resourcemanager"
 source = "src/ResourceManager/resourcemanager.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "spells"
@@ -461,7 +427,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "genericresource"
 source = "src/ResourceManager/genericresource.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 compare = false
 
 [[unit]]
@@ -544,12 +510,12 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "bitmap16"
 source = "src/ResourceManager/bitmap16.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "bitmap24"
 source = "src/ResourceManager/bitmap24.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "mainmenu"
@@ -611,7 +577,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "csprite"
 source = "src/ResourceManager/csprite.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "text"
@@ -621,7 +587,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "palette"
 source = "src/ResourceManager/palette.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "army"
@@ -642,7 +608,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "cspriteframe"
 module = "codec"
 source = "src/ResourceManager/cspriteframe.cpp"
-flags = "game_o2_mt_gr_windows_string_yx"
+flags = "game_o2_mt_gr_windows_io_local"
 
 [[unit]]
 unit = "events"
@@ -847,7 +813,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "csequence"
 source = "src/ResourceManager/csequence.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "cursor"
@@ -872,7 +838,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "bitmap816"
 source = "src/ResourceManager/bitmap816.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "search"
@@ -882,7 +848,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "herodefs"
 source = "src/Game/herodefs.cpp"
-flags = "game_o2_mt_gr_windows_string"
+flags = "game_o2_mt_gr_windows_io"
 
 [[unit]]
 unit = "overview"
@@ -903,7 +869,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "dxplay"
 module = "network"
 source = "src/Game/dxplay.cpp"
-flags = "game_o2_mt_gr_windows_string_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "error"
@@ -934,7 +900,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "rmg"
 module = "rmg"
 source = "src/Editor/rmg.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 # SoD 3.1 emits this object's ten masks behind its functions and inside
 # its template tail (0x62f800, between allocator<t_editor_object>::destroy and
@@ -944,38 +910,38 @@ flags = "game_o2_mt_gr_windows_yx"
 [[unit]]
 unit = "random_object_placer"
 source = "src/Editor/random_object_placer.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 compare = false
 
 [[unit]]
 unit = "rmg_river"
 module = "rmg"
 source = "src/Editor/rmg_river.cpp"
-flags = "game_o2_mt_gr_windows_line"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "rmg_road"
 module = "rmg"
 source = "src/Editor/rmg_road.cpp"
-flags = "game_o2_mt_gr_windows_line"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "rmg_voronoi"
 module = "rmg"
 source = "src/Editor/rmg_voronoi.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "rmg_support"
 module = "rmg"
 source = "src/Editor/rmg_support.cpp"
-flags = "game_o2_mt_gr_windows_line"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "rmg_terrain"
 module = "rmg"
 source = "src/Editor/rmg_terrain.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 # Retail emits the loader's generated functions (buffer teardown and
 # the two throw copy constructors) before the header inlines, as /YX
@@ -985,7 +951,7 @@ flags = "game_o2_mt_gr_windows_yx"
 [[unit]]
 unit = "objnames"
 source = "src/Game/objnames.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 # The precompiled standard headers keep the two exception wrappers
 # distinct. Four static handles in t_initializer give the local guard
@@ -994,12 +960,12 @@ flags = "game_o2_mt_gr_windows_yx"
 [[unit]]
 unit = "forcefeedback"
 source = "src/Game/forcefeedback.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows"
 
 [[unit]]
 unit = "objecttype"
 source = "src/Editor/objecttype.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 # The constructor cleanup targets ~TAbstractFile after TGzFile::write
@@ -1008,7 +974,7 @@ flags = "game_o2_mt_gr_windows_yx"
 unit = "gzfile"
 module = "codec"
 source = "src/Game/gzfile.cpp"
-flags = "game_o2_mt_gr_windows_yx"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "gzinflatebuf"
@@ -1035,7 +1001,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "tiles"
 source = "src/Game/tiles.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_local"
 
 [[unit]]
 unit = "viccore"

@@ -72,7 +72,7 @@ def ninja_compiles(graph: str) -> dict[str, tuple[str, list[str]]]:
     lines = graph.replace("$\n", "").split("\n")
     edges = {}
     for index, line in enumerate(lines):
-        match = re.match(r"build \S+: cl +((?:\$.|[^ $|])+)", line)
+        match = re.match(r"build \S+(?: +\| +\S+)?: cl +((?:\$.|[^ $|])+)", line)
         if not match:
             continue
         variables = {}

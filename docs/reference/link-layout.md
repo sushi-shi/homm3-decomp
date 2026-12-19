@@ -162,19 +162,27 @@ not split objects. `objecttype`'s precompiled part also held `<iostream>`
 after `terrain.h`. Where the masks land is arithmetic over the bytes of
 function bodies ahead of `terrain.h` in the precompiled part; the table of
 what each of the six objects requires is in runtime-link, "The back end
-merges two streams by offset". All six compile that way; `rmg_voronoi`'s
-precompiled part is not retail's yet (see the table).
+merges two streams by offset". All six compile that way.
+Chinese SoD also preserves the seventh case, `random_object_placer`.
 
-### The game's project setting (2026-12-03)
+### The game's project setting
 
-The other 139 game objects compile without a precompiled header, and that
-fits retail object by object. Measured on a fresh whole-image link
-(`s8/placed.py`), all 145 units (initializers more than two named functions
-away from where `link-diff` pairs retail's; claimed functions exact):
+All 145 game sources now use VC6 automatic precompilation. The
+[header survey](header-boundaries.md#the-game-project) separates
+the 131 files sharing the common prefix from the 14 that precompile
+local includes. The extra declaration numbers in two of these files
+remain provisional.
+
+The original experiment on 2026-12-03 measured a different question.
+It let VC6 precompile every leading include in every source, or
+forced the same boundary everywhere. The table uses the smaller
+function inventory of that revision. Across 145 objects, the experiment
+counted an initializer as misplaced if it landed more than two named
+functions from its retail position.
 
 | model | misplaced initializers | exact functions |
 | --- | --- | --- |
-| tree: none, the six above on `/YX` | 11 (`rmg_voronoi`'s open masks) | 4,597 of 4,676 |
+| Original trial with `/YX` on six files | 11 (`rmg_voronoi`'s open masks) | 4,597 of 4,676 |
 | `/YX` on every source's whole leading block | 805 (masks deferred in all 80 mask objects) | 4,594 |
 | `/YX`, one `.pch` in retail (alphabetical) build order | 805 | 4,493 of 137 that compile |
 | `platform.h` and C headers precompiled, `hdrstop` behind them | 88 (the six lose their deferral) | 4,528 of 141 (`bitmap16`, `bitmap24`, `palette`, `cspriteframe` fail on `windows.h`'s `min`/`max`) |
@@ -188,7 +196,7 @@ away from where `link-diff` pairs retail's; claimed functions exact):
   masks (0x52be10), where Dreamcast's `precompiledheaders` sorts.
 - `terrain.h` opens with `<bitset>`, about 41 KB of `<string>` and
   `<istream>` bodies, so a precompiled `terrain.h` puts its masks behind
-  every function of a source whose headers are all precompiled. The 84
+  every function of a source whose headers are all precompiled. The 83
   objects that run their masks first did not precompile it.
 - `/YX"header"` on a source that does not include the header precompiles
   its whole leading block, as `/YX` does; a reused `.pch` that is not a
@@ -198,13 +206,11 @@ away from where `link-diff` pairs retail's; claimed functions exact):
   `/YX`. The counter travels in the `.pch`. The [sprite and hero
   headers](../vc6/runtime-link.md) now account for the game guard at
   `$S38` without identifying the precompiled portion of the prefix.
-- What retail cannot distinguish from the tree: a project-wide `/YX`
-  with `#pragma hdrstop` behind a common prefix that has no function
-  bodies and no `windows.h` in the other 139 sources, and no `hdrstop` in
-  the six. That form is consistent with retail and its objects are
-  byte-identical to the tree's, so nothing distinguishes it and nothing is
-  applied. A project uses its precompiled-header setting everywhere, so
-  the game may well have had one for every source, invisibly.
+- Complete alone cannot identify a common prefix when it changes no
+  emitted body. The Chinese compiler's path case, the campaign stream
+  functions and the terrain masks distinguish automatic header reuse
+  from an explicit `/Yu` compilation. The original filenames and the
+  full prefix remain open.
 
 ### Inferred choices in those include blocks
 

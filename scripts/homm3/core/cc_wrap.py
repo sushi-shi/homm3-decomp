@@ -367,11 +367,14 @@ def shared_pch(header, out):
     stem = re.sub(r"[\\/]+", "_", str(Path(header).with_suffix("")))
     return Path(out).parent / f"{stem}.pch"
 
-def precompiled_header(flags, out):
+def precompiled_header(flags, out, *, automatic=None):
     """The precompiled-header file of a compile: (flags with its /Fp added,
-    the file to delete before compiling, the file a /Yc compile writes).
+    the file to delete before compiling, the file this compile must write).
 
-    - /YX (and a bare /Yc or /Yu) gets a file of its own per object,
+    - The first /YX<header> source in the project builds a common prefix.
+      With --auto-pch all its readers use this same file. Standalone probes
+      without the project graph still compile independently.
+    - Other /YX compiles (and a bare /Yc or /Yu) get a file per object,
       `<obj>.pch`, deleted before compiling, so /YX never reuses a stale
       header: every object of an image compiles in one directory, where the
       default vc60.pch would be shared between unrelated units.
@@ -385,6 +388,10 @@ def precompiled_header(flags, out):
         return flags, None, None
     if any(f.upper().startswith("/FP") for f in flags):
         return flags, None, None
+    if automatic:
+        pch = Path(out).with_name(automatic + ".pch")
+        writes = pch if Path(out).stem == automatic else None
+        return [*flags, f"/Fp{winepath_w(pch)}"], writes, writes
     named = [(f.upper()[:3], _named_header(f)) for f in flags
              if _named_header(f) is not None]
     if named:
@@ -472,6 +479,8 @@ def default_compiler(root=HOMM3_DIR):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True); ap.add_argument("--src", required=True)
+    ap.add_argument("--auto-pch", metavar="UNIT",
+                    help="first object sharing this named automatic header")
     ap.add_argument("--retail-source",
                     help="the fixed path CL is given for this source: retail's, "
                          "or the checkout's under retail's project root")
@@ -501,7 +510,11 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
     prefix = anchor_wine_prefix()
-    flags, pch, writes_pch = precompiled_header(flags, out)
+    flags, pch, writes_pch = precompiled_header(flags, out, automatic=a.auto_pch)
+    if a.auto_pch:
+        # The source clocks can differ while the actual header files stay
+        # unchanged. VC6 discards the PCH if it sees a different mtime.
+        os.environ["NO_FAKE_STAT"] = "1"
     from homm3.core.project import Project
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
@@ -536,11 +549,13 @@ def main():
     # inputs only changed mtime - a fresh worktree seeded by `homm3 worktree
     # new`, a branch switch and back - keep the verified object. Touch it so
     # Ninja sees an output newer than its inputs, as after a real compile.
-    # A /Yc object whose header file is gone (a seeded worktree adopts
-    # objects, not .pch files) compiles again: its /Yu readers need the file.
+    # A seeded worktree can adopt objects without their precompiled headers.
+    # Compile a producer again if its readers still need the file.
     if (compile_receipt.matches(out, inputs, flags, retail)
             and (writes_pch is None or writes_pch.is_file())):
         os.utime(out)
+        if writes_pch and a.auto_pch:
+            os.utime(writes_pch)
         _write_depfile(out, a.out, src, project_includes, beside)
         sys.exit(0)
     ensure_wineserver()
@@ -562,6 +577,8 @@ def main():
         sys.stderr.write(f"[cc_wrap] full diagnostics: {diagnostic_log}\n")
         sys.stderr.write(f"[cc_wrap] FAILED {src.name} -> {out}\n" + "\n".join(output.strip().splitlines()[-15:]) + "\n")
         sys.exit(rc or 1)
+    if writes_pch is not None and not writes_pch.is_file():
+        die(f"{src.name} produced no precompiled header at {writes_pch}")
     try:
         compile_receipt.publish(out, inputs, flags, retail)
     except (OSError, ValueError) as error:

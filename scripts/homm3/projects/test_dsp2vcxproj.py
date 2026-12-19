@@ -2093,7 +2093,7 @@ class TreeWorkspaceTest(unittest.TestCase):
              "OmitFramePointers": "false", "FloatingPointModel": "Strict",
              "CallingConvention": "FastCall", "RuntimeLibrary": "MultiThreaded",
              "ExceptionHandling": "Sync", "RuntimeTypeInfo": "false",
-             "PrecompiledHeader": "NotUsing", "ForcedIncludeFiles": "new;%(ForcedIncludeFiles)",
+             "PrecompiledHeader": "NotUsing", "ForcedIncludeFiles": "string;%(ForcedIncludeFiles)",
              "PreprocessorDefinitions": "NDEBUG;_WINDOWS;%(PreprocessorDefinitions)"})
         self.assertTrue(compiler["AdditionalIncludeDirectories"].startswith("..\\..\\include\\Game;"))
         linker = xml.definition("Release", "Link")
@@ -2103,22 +2103,22 @@ class TreeWorkspaceTest(unittest.TestCase):
                           "MachineX86"))
         libraries = linker["AdditionalDependencies"].split(";")
         self.assertEqual((libraries[0], libraries[-1]), ("version.lib", "zlib.lib"))
-        # The shared sources' profile forces <string> and VC6's <iostream.h>
-        # (config/units.toml, game_o2_mt_gr_windows_string).
-        self.assertEqual(xml.metadata("ClCompile", "..\\ResourceManager\\bitmap16.cpp"),
-                         {"ForcedIncludeFiles": "%(ForcedIncludeFiles);string;iostream.h"})
+        # VC6 can share the automatic /YXstring file. Modern MSBuild
+        # keeps the actual includes and has no automatic PCH switch.
+        self.assertEqual(xml.metadata("ClCompile", "..\\ResourceManager\\bitmap16.cpp"), {})
         self.assertEqual(xml.metadata("ClCompile", "advmgr.cpp"), {})
-        # /YX has no equivalent: its units are reported, not changed.
-        self.assertEqual(xml.metadata("ClCompile", "..\\Editor\\rmg.cpp"), {})
+        for item in ("..\\ResourceManager\\cspriteframe.cpp", "herodefs.cpp"):
+            self.assertEqual(xml.metadata("ClCompile", item),
+                             {"ForcedIncludeFiles": "%(ForcedIncludeFiles);iostream.h"})
+        self.assertEqual(xml.metadata("ClCompile", "..\\Editor\\rmg.cpp"),
+                         {"ForcedIncludeFiles": ""})
         automatic = [note.file for note in self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)
                      if note.subject == "/YX"]
-        # A unit's own line may add forced includes ahead of the switch.
-        self.assertEqual(len(automatic), sum(
-            1 for line in self.dsp["Heroes3"].splitlines()
-            if line.startswith("# ADD CPP ") and line.split()[-1] == "/YX"))
+        count = len(re.findall(r"^# ADD CPP .*?/YX\s*$", self.dsp["Heroes3"], re.M))
+        self.assertEqual(len(automatic), count)
         self.assertEqual({note.subject for note in
                           self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)},
-                         {"/GX", "/Op", "/YX"})
+                         {"/GX", "/Op", "/YX", '/YX"string"'})
         self.assertEqual(self.conversion.report.of("Heroes3", upgrade.VERBATIM), [])
 
     def test_editors(self):
