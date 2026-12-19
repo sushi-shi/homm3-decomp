@@ -21,9 +21,9 @@ sample::sample(const char* newName, char* src, int len,
     memSample.memVolume = volume;
     memSample.memLooping = loop;
     int sampleSize = len;
-    memSample.m_data = new char[sampleSize];
-    memSample.m_size = sampleSize;
-    memcpy(memSample.m_data, src, sampleSize);
+    memSample.memData = new char[sampleSize];
+    memSample.memSize = sampleSize;
+    memcpy(memSample.memData, src, sampleSize);
     memSample.memHSample = NULL;
 }
 
@@ -36,9 +36,9 @@ OD_ADDRESS(0x655890, 0x57)
 DC_LOC(84, 6)
 sample::~sample()
 {
-    delete[] memSample.m_data;
-    memSample.m_data = NULL;
-    memSample.m_size = 0;
+    delete[] memSample.memData;
+    memSample.memData = NULL;
+    memSample.memSize = 0;
     memSample.memVolume = 0;
 }
 
@@ -47,5 +47,5 @@ MAC_ADDRESS(0x15dbf4, 0xc)
 OD_ADDRESS(0x655900, 0x1c)
 int sample::get_memory_usage() const
 {
-    return sizeof(sample) + memSample.m_size;
+    return sizeof(sample) + memSample.memSize;
 }

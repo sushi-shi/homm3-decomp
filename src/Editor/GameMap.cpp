@@ -319,7 +319,7 @@ EGameVersion getRequiredVersion(const TObjectType& objType)
             return GAME_VERSION_AB;
         break;
     case HERO:
-        if (objType.getExtra() >= eClassPlanesWalker)
+        if (objType.getExtra() >= eClassPlaneswalker)
             return GAME_VERSION_AB;
         break;
     case LITH_TWOWAY:

@@ -607,7 +607,7 @@ HSAMPLE soundManager::MemorySample(sample* sPtr)
     handle = m_sampleHandles[slot];
     iLastVolume[slot] = static_cast<short>(memSample->memVolume);
     AIL_init_sample(handle);
-    AIL_set_sample_file(handle, memSample->m_data, 0);
+    AIL_set_sample_file(handle, memSample->memData, 0);
     AIL_set_sample_loop_count(handle, memSample->memLooping);
     if (gConfig.soundOn)
         AIL_set_sample_volume(handle, ConvertVolume(memSample->memVolume, VOLUME_TYPE_SOUND));

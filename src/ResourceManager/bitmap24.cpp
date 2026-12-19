@@ -34,7 +34,7 @@ DC_ADDRESS(0x052618, 0x54)
 DC_LOC(55, 4)
 Bitmap24Bit::Bitmap24Bit()
     : resource(NULL, RType_null),
-      m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
 }
 
@@ -46,12 +46,12 @@ DC_LOC(64, 11)
 Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
                          const unsigned char* data, int size)
     : resource(name, RType_bitmap24),
-      m_imageSize(w * h * 3), m_width(w), m_height(h)
+      ImageSize(w * h * 3), Width(w), Height(h)
 {
-    m_dataSize = size ? size : m_imageSize;
-    m_data = new unsigned char[m_dataSize];
-    if (m_data)
-        memcpy(m_data, data, m_dataSize);
+    DataSize = size ? size : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
 }
 
 VA(0x0044ee00, 0xC0)
@@ -60,7 +60,7 @@ OD_ADDRESS(0x493320, 0xc6)
 DC_LOC(80, 9)
 Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
-      m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
     char fileName[261];
     strcpy(fileName, path);
@@ -75,8 +75,8 @@ OD_ADDRESS(0x493420, 0x42)
 DC_LOC(94, 4)
 Bitmap24Bit::~Bitmap24Bit()
 {
-    if (m_data)
-        delete[] m_data;
+    if (map)
+        delete[] map;
 }
 
 DC_ADDRESS(0x052794, 0x5a)
@@ -84,26 +84,26 @@ DC_LOC(101, 17)
 void Bitmap24Bit::import(int w, int h, const unsigned char* data, int size)
 {
     clear();
-    m_width = w;
-    m_height = h;
-    m_imageSize = w * h * 3;
-    m_dataSize = size ? size : m_imageSize;
-    m_data = new unsigned char[m_dataSize];
-    if (m_data)
-        memcpy(m_data, data, m_dataSize);
+    Width = w;
+    Height = h;
+    ImageSize = w * h * 3;
+    DataSize = size ? size : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
 }
 
 DC_ADDRESS(0x0527f0, 0x2a)
 DC_LOC(123, 13)
 void Bitmap24Bit::clear()
 {
-    m_width = 0;
-    m_height = 0;
-    m_dataSize = 0;
-    m_imageSize = 0;
-    if (m_data) {
-        delete[] m_data;
-        m_data = NULL;
+    Width = 0;
+    Height = 0;
+    DataSize = 0;
+    ImageSize = 0;
+    if (map) {
+        delete[] map;
+        map = NULL;
     }
 }
 
@@ -121,12 +121,12 @@ int Bitmap24Bit::importPCXFile(const char* filename)
     if (result)
         return 1;
 
-    m_width = pdat.width;
-    m_height = pdat.length;
-    m_imageSize = m_width * m_height * 3;
-    m_dataSize = m_imageSize;
-    m_data = new unsigned char[m_dataSize];
-    if (!m_data)
+    Width = pdat.width;
+    Height = pdat.length;
+    ImageSize = Width * Height * 3;
+    DataSize = ImageSize;
+    map = new unsigned char[DataSize];
+    if (!map)
         return 2;
 
     result = allocimage(&pcxfile, pdat.width, pdat.length,
@@ -134,10 +134,10 @@ int Bitmap24Bit::importPCXFile(const char* filename)
     result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
 
-    for (int y = 0; y < m_height; ++y) {
+    for (int y = 0; y < Height; ++y) {
         unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
-        unsigned char* dst = m_data + y * m_width * 3;
-        memcpy(dst, src, m_width * 3);
+        unsigned char* dst = map + y * Width * 3;
+        memcpy(dst, src, Width * 3);
     }
 
     freeimage(&pcxfile);
@@ -186,7 +186,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     if (sw <= 0 || sh <= 0)
         return;
 
-    const unsigned char* src = m_data + sy * GetPitch() + sx * 3;
+    const unsigned char* src = map + sy * GetPitch() + sx * 3;
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
@@ -220,7 +220,7 @@ MAC_ADDRESS(0x05d21c, 0xc)
 OD_ADDRESS(0x493a80, 0x1c)
 int Bitmap24Bit::get_memory_usage() const
 {
-    return m_dataSize + sizeof(Bitmap24Bit);
+    return DataSize + sizeof(Bitmap24Bit);
 }
 
 VA(0x0044f190, 0x5F8)
@@ -239,7 +239,7 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
     const unsigned int blue_norm =
         std::numeric_limits<int>::max() / 255;
 
-    unsigned char* src = m_data + y * GetPitch() + x * 3;
+    unsigned char* src = map + y * GetPitch() + x * 3;
     for (int row = 0; row < h; ++row) {
         unsigned char* pixel = src;
         for (int column = 0; column < w; ++column) {

@@ -9,8 +9,8 @@ struct _SAMPLE;  // Miles sample handle
 // handle when it starts playback.
 struct MemorySampleStructure {
     _SAMPLE* memHSample;
-    void* m_data;
-    unsigned int m_size;
+    void* memData;
+    unsigned int memSize;
     // Sound-channel range, volume, and AIL loop count for playback.
     long memCindex;
     long memVolume;
