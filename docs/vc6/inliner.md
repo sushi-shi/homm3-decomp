@@ -523,9 +523,29 @@ Where the original may have had such statements:
     reads: retail retains TDataError at the first and expands it at the
     second. That budget diagnosis identified missing source context; it did
     not justify selecting assertion subsets or adding padding.
-    Explicit /Ob2 for the campaign profile was byte-flat. Reusing zlibBytes
-    for both constructor casts with the assertions measured campaign 89.25%;
-    that alternative is not adopted. Dreamcast has no GzBuf compiland.
+    Reusing zlibBytes for both constructor casts with the assertions
+    measured campaign 89.25%. Dreamcast has no GzBuf compiland.
+
+    The earlier observation that adding `/Ob2` made no difference applied
+    to the source at the time. The shared gzip reader now distinguishes
+    the two settings. In the campaign editor the default `/O2` inlining
+    level (`/Ob1`) reproduces the following bodies with relocations
+    masked. Section lengths in the last column include compiler padding.
+
+    | Campaign editor body | Native bytes | Relocations | With `/Ob2` |
+    | --- | ---: | ---: | --- |
+    | `~TGzDeflateBuf` at 0x425250 | 291 | 14 | 688 bytes, 14 relocations |
+    | `TGzInflateBuf` constructor at 0x425700 | 1447 | 111 | 1424 bytes, 95 relocations |
+    | `underflow` at 0x426040 | 602 | 29 | unchanged body |
+    | `_mustGetC` at 0x4262a0 | 41 | 4 | 144 bytes, 3 relocations |
+
+    SoD 0x5696d0, Loki 0x081d4070 and the map editor 0x449c1e all put
+    `_mustGetLong` behind `underflow`. An ordinary definition there
+    preserves the map editor bodies and adds a discarded function to
+    Complete. With `/Ob1` it shrinks the campaign editor's `underflow`
+    to a 448-byte section with 11 relocations and removes the separate
+    `_mustGetC`. With `/Ob2` it restores `underflow` but leaves all
+    three other differences above. Keep the two inline readers.
   - GetArmyName (CreatureType.h; DC 296..307 leaves 297..298
     unrecorded): its assert costs CombatMessage (0x492840) 100 -> 98.07.
 * Ported since, all byte-neutral: CSpriteFrame.cpp's 71 (the renderers'
