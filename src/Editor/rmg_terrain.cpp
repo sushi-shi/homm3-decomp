@@ -142,7 +142,6 @@ public:
         u16 m_frame : 7;
         u16 m_flipX : 1;
         u16 m_flipY : 1;
-        u16 m_unknown14 : 2;
 
         _TTileCache() : m_initialized(0) {}
     };
