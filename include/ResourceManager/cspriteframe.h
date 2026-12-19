@@ -7,20 +7,7 @@
 
 class TPalette16;
 
-// Retail layout is byte-proven by both constructors at 0x47c2b0/0x47c360
-// and the destructor at 0x47c430.  The Dreamcast field roster agrees
-// through map@0x44; retail omits that build's DirectDraw tail, leaving a
-// 0x48-byte resource.  Retail vtable 0x63d6bc has the ordinary resource
-// trio: scalar deleting destructor, Dispose, and the memory-size query.
-// The blend masks live at retail .bss 0x6968a4 and 0x6968aa. Dreamcast
-// CodeView proves their public static-member ownership, names, and older
-// unsigned-short view. Complete preserves word writes and a word div4mask,
-// while selected div2mask expressions use wider loads whose high bits
-// are discarded. The next byte, 0x6968a6, is the separate RLE run code.
-
-// Dreamcast CodeView enum 0x1772. Retail GetSprite passes the on-disk value
-// through both CSpriteFrame constructor overloads, proving the same 32-bit
-// domain on x86.
+// Frame encoding stored in the DEF header.
 enum TEncodingMethod {
     eEncodeRaw = 0,
     eEncodeGeneralRLE = 1,
@@ -29,17 +16,12 @@ enum TEncodingMethod {
     kNumEncodingMethods = 4
 };
 
-// General-RLE control values consumed by the specialized frame renderers.
-// Their effects vary with the renderer and whether an outline color is live,
-// so the names preserve the encoded domain rather than inventing one effect.
+// A control run repeats one index. Its effect depends on which part
+// of the sprite is being drawn and whether an outline color is set.
 enum TRleControlCode {
     eRleControlShadow75 = 1,
-    // Codes 2 and 3 are proven by DrawTileShadow's jump table alone: its
-    // dispatch is `dec eax / cmp eax,3 / ja default / jmp [table+eax*4]`
-    // over four entries at 0x47ef20, and the table pairs 1 with 2 onto the
-    // three-quarter blend and 3 with 4 onto the half blend. Named for the
-    // domain, not for an effect, like the outline codes below - no other
-    // renderer in this compiland dispatches on either value.
+    // Tile shadows retain 3/4 of the background for codes 1 and 2,
+    // and 1/2 for codes 3 and 4.
     eRleControlShadow2 = 2,
     eRleControlShadow3 = 3,
     eRleControlShadow50 = 4,
@@ -48,10 +30,16 @@ enum TRleControlCode {
     eRleControlOutline7 = 7
 };
 
-// The packed tile/adventure RLE stores a three-bit tag and a five-bit
-// run length. Tag 7 introduces literal palette bytes; general RLE uses 255.
-// DC CodeView keeps function-local kOpaqueRunCode/kMaxRunLength statics in
-// each packed encoder and decoder (constant .data); they take these values.
+// A run of n pixels stores n - 1. Only a literal run carries pixel bytes.
+//
+//     General RLE    [ code  ][ n - 1 ]    up to 256 pixels
+//     Packed RLE     [ccc|nnnnn]           up to 32 pixels
+//
+// In hex, the same five pixels (01 01 20 24 30) encode as
+//
+//     General        01 01   ff 02 20 24 30
+//     Tile or object 21      e2    20 24 30
+//                    repeat  literal
 enum TPackedRleControlCode {
     ePackedRleLiteral = 7,
     ePackedRleMaxRunLength = 32
@@ -72,25 +60,17 @@ enum TRawRowUnrollEntry {
 
 class CSpriteFrame : public resource {
 public:
-    // Native nested pixel type and enum (DC fieldlist 0x1787).
     typedef unsigned char TPixel;
     enum { PixelSize = 1 };
 
 private:
-    // Evidence: only the private ??0CSpriteFrame@@AAE@XZ fits the SoD 3.1
-    // /Od incremental jump of the default constructor's body 0x4d9f80
-    // (bucket 6555 in 6553..6557; public hashes to 5557, protected to 6573).
-    // Dreamcast's older class record has it public.
+    // Evidence: The SoD jump to 0x4d9f80 requires private access.
     CSpriteFrame();
 
 public:
     CSpriteFrame(const char* name, bool cropped);
-    // The default arguments in this class are the ones Loki h3maped's
-    // __PRETTY_FUNCTION__ strings print (GCC 2.95 keeps them): this
-    // constructor's `TEncodingMethod = eEncodeRaw`, Draw's `bool = false,
-    // bool = true`, DrawAdvObjWithFlagAlpha's `bool = false` and the two
-    // `bool = false` flips of DrawTile, DrawTileShadow, DrawSpellEffect,
-    // DrawTileScaled50 and DrawTileScaled25.
+    // Evidence: Loki h3maped assertion strings retain the defaults here
+    // and on the draw routines below.
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
                  int csize, TEncodingMethod encoding = eEncodeRaw);
     CSpriteFrame(const char* name, int w, int h, TPixel* data,
@@ -182,25 +162,18 @@ public:
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
         TPalette16& pal, bool hFlipped = false, bool vFlipped = false) const;
 
-    // DC field list 0x1787 declares these public accessors. Loki retains
-    // their header bodies at 0x81a4668..0x81a4773; only the cropped
-    // accessors keep DC source lines (CSpriteFrame.h:87-90), so the others
-    // sit beside them without a claimed source order.
+    // Evidence: Loki h3maped retains these accessors at 0x81a4668..0x81a4773.
     // @dc-declaration-only: 0x1799
     int GetDataSize() const { return DataSize; }
     // @dc-declaration-only: 0x1799
     int GetImageSize() const { return ImageSize; }
     // @dc-declaration-only: 0x179a
     TEncodingMethod GetEncodingMethod() const { return EncodingMethod; }
-    // Width loads in retail CSprite::DrawPointer identify this field.
     // @dc-declaration-only: 0x1799
     int GetWidth() const { return Width; }
-    // Height loads in retail CSprite::DrawPointer identify this field.
     // @dc-declaration-only: 0x1799
     int GetHeight() const { return Height; }
 
-    // CSpriteFrame.h:87-90. DC emits standalone copies; inlined in the
-    // consumers.
     DC_ADDRESS(0x04cb90, 0x4)
     DC_LOC(87, 1)  // DC stub
     int GetCroppedWidth() const { return CroppedWidth; }
@@ -268,11 +241,8 @@ private:
 };
 SIZE(CSpriteFrame, 0x48);
 
-// The Draw facades are defined behind the class, in Dreamcast's line order.
-//
-// Evidence: Dreamcast's line table puts their bodies at CSpriteFrame.h
-// 147..200, behind the in-class accessors of lines 87..90, while the class
-// record declares every Draw member ahead of those accessors.
+// Creature and hero drawing share these entry points for their normal
+// and translucent variants.
 DC_ADDRESS(0x074068, 0x68)
 DC_LOC(147, 3)
 inline void CSpriteFrame::DrawCreature(int sx, int sy, int sw, int sh,
@@ -298,7 +268,6 @@ inline void CSpriteFrame::DrawCreatureAlpha(int sx, int sy, int sw, int sh,
                      pal, hflip, outcolor, true);
 }
 
-// Inlined in CSprite's draw members, which call the private impls.
 DC_ADDRESS(0x074138, 0x60)
 DC_LOC(157, 3)
 inline void CSpriteFrame::DrawAdvObj(int sx, int sy, int sw, int sh,
@@ -351,7 +320,6 @@ inline void CSpriteFrame::DrawHeroShadow(int sx, int sy, int sw, int sh,
     DrawAdvObjShadowImpl(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip);
 }
 
-// Inlined in CSprite::DrawPointer.
 DC_ADDRESS(0x074314, 0x68)
 DC_LOC(182, 3)
 inline void CSpriteFrame::DrawPointer(unsigned short* dst, int dx, int dy,
@@ -372,7 +340,7 @@ inline void CSpriteFrame::DrawInterface(int sx, int sy, int sw, int sh,
     Draw(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, true);
 }
 
-// The original public ends in _N2: both flip parameters are bool.
+// Draw the shroud in two passes, with identical flips.
 DC_ADDRESS(0x0743dc, 0xa8)
 DC_LOC(192, 4)
 inline void CSpriteFrame::DrawShroudTile(int sx, int sy, int sw, int sh,
@@ -386,7 +354,6 @@ inline void CSpriteFrame::DrawShroudTile(int sx, int sy, int sw, int sh,
                    pal, hFlipped, vFlipped);
 }
 
-// The zero-flag wrapper DrawSpellEffect calls (Dreamcast line 3792).
 DC_ADDRESS(0x074484, 0x60)
 DC_LOC(198, 3)
 inline void CSpriteFrame::DrawHeroAlpha(int sx, int sy, int sw, int sh,
@@ -398,13 +365,7 @@ inline void CSpriteFrame::DrawHeroAlpha(int sx, int sy, int sw, int sh,
                             pal, 0, hflip);
 }
 
-// DrawCreature with outcolor 0, a header wrapper like the three above.
-// Nothing calls it: CSprite::DrawCombatHero calls DrawCreature itself.
-//
-// Evidence: Loki h3maped keeps it at 0x081a4c0c among the header
-// wrappers DrawHeroAlpha precedes; Dreamcast's class record declares it
-// (type 0x1794) between DrawHeroAlpha and DrawSpellEffect and emits no
-// body, and neither does SoD 3.1 /Od.
+// Evidence: Loki h3maped 0x081a4c0c calls DrawCreature with no outline.
 // @dc-declaration-only: 0x1794
 inline void CSpriteFrame::DrawCombatHero(int sx, int sy, int sw, int sh,
                                          unsigned short* dst, int dx, int dy,

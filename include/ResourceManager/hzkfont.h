@@ -1,8 +1,8 @@
 #ifndef HOMM3_HZKFONT_H
 #define HOMM3_HZKFONT_H
 
-// Simplified Chinese SoD stores 94 glyphs per row of character codes.
-// The second byte selects the column. Each bitmap row uses whole bytes.
+// Each lead byte selects a row of 94 glyphs. The second byte selects
+// the column. Both code ranges begin at 0xa1.
 class CHZFont {
 public:
     CHZFont(char* filename, unsigned width, unsigned height);

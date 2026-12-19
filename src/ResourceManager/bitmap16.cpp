@@ -11,13 +11,12 @@
 #include "hsv.h"
 #include "pcx.h"
 
-// SetPixelFormat's 16-bit channel masks: bitmap16.obj's own .bss in retail's
-// three images (the game's 0x694d60.., walk order green, blue, red).
+// SetPixelFormat supplies these masks for the current display mode.
 DATA(0x00694d60) unsigned int Bitmap16Bit::green_mask;
 DATA(0x00694d64) unsigned int Bitmap16Bit::blue_mask;
 DATA(0x00694d68) unsigned int Bitmap16Bit::red_mask;
 
-// Convert using the low word of the biased double representation.
+// The bias puts the rounded integer in the low 32 bits of the double.
 DC_ADDRESS(0x050a9c, 0x62)
 DC_LOC(59, 5)
 static long ftol(double d)
@@ -29,9 +28,7 @@ static long ftol(double d)
 
 VA_COMPGEN(0x0044e020, 0x21, SCALAR_DELETING_DTOR, Bitmap16Bit)
 
-// DC allocation uses BMCreateSurface then virtual Lock (slot +0x64),
-// falling back to the same heap allocation below. Complete's class has no
-// surface descriptor/owner and keeps only that heap path.
+// Windows owns a heap buffer. Dreamcast first tries BMCreateSurface and Lock.
 VA(0x0044df70, 0xA3)
 DC_ADDRESS(0x050b00, 0x104)
 MAC_ADDRESS(0x05be20, 0xc4)
@@ -71,8 +68,6 @@ Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h)
         map = NULL;
 }
 
-// Complete's 0x38-byte bitmap keeps the heap-buffer arm of DC's allocation
-// path; DDSURFACEDESC, BMCreateSurface and the locked-surface owner are absent.
 DC_ADDRESS(0x050d08, 0xfa)
 DC_LOC(152, 30)
 Bitmap16Bit::Bitmap16Bit(const char* name, int w, int h,
@@ -111,13 +106,15 @@ Bitmap16Bit::~Bitmap16Bit()
         delete[] map;
 }
 
-// E:\gamedcs\bitmap16.cpp:224/234/243/253. The four pixel-format converters
-// the compiland's own Remap runs the surface through, all four inlined at
-// Remap's two arms. Each builds its result channel by channel in one local.
+// Remap expands each channel into the high bits of a byte and fills the
+// low bits with zeros. The two 16-bit formats share the same blue bits.
 //
-// Evidence: SoD 3.1 /Od 0x490600, 0x490690, 0x490700 and 0x490780 store the
-// first channel in the local and OR the others into it; Remap at 0x4907e0
-// keeps the 8888 value in a local between the two calls.
+//   1555    A RRRRR GGGGG BBBBB
+//   0565    RRRRR GGGGGG BBBBB
+//   8888    A0000000 RRRRR000 GGGGG000 BBBBB000   (from 1555)
+//
+// Evidence: SoD 3.1 /Od 0x490600..0x490780 builds each result by channel.
+// Remap at 0x4907e0 stores the expanded color between calls.
 DC_ADDRESS(0x050f34, 0x2c)
 DC_LOC(224, 6)
 unsigned long color1555to8888(unsigned short color)
@@ -229,11 +226,9 @@ void Bitmap16Bit::reference(int w, int h, int pitch, unsigned short* data)
     referenced = true;
 }
 
-// DC bitmap16.cpp:358 supplies the ordinary clear helper called by
-// reference; inlined. The DC-only surface-release arm (unlock/release
-// instead of deleting a heap buffer) has no corresponding field in Complete,
-// which keeps only the heap/borrowed-buffer branch with its null-pointer
-// guard.
+// A borrowed buffer stays with its owner.
+//
+// Evidence: Mac 0x5c094 has the heap path. Dreamcast also releases surfaces.
 DC_ADDRESS(0x051198, 0x90)
 MAC_ADDRESS(0x05c094, 0x64)
 DC_LOC(358, 25)
@@ -277,9 +272,10 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     result = loadpcx(filename, &pcxfile);
     result = flipimage(&pcxfile, &pcxfile);
     for (int y = 0; y < Height; ++y) {
-        // DC 0x51310..0x5132a advances this destination by Width bytes,
-        // although the copied row contains Width words. Preserve that old
-        // importer's addressing; neither retained PCX importer calls it.
+        // Retail bug: Advance by Width bytes while copying Width words.
+        // Adjacent rows overlap by half a scanline.
+        //
+        // Evidence: Dreamcast 0x51310..0x5132a.
         unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
         unsigned char* dst = reinterpret_cast<unsigned char*>(map) + y * Width;
         memcpy(dst, src, Width * sizeof(unsigned short));
@@ -288,8 +284,8 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     return 0;
 }
 
-// SoD 3.1 /Od 0x490cc0 form: the clip arithmetic and operand order, the
-// early return, out before in, and the row step through Pitch.
+// Clip against the destination. At the left and top edges, skip the
+// corresponding source pixels.
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
@@ -321,8 +317,7 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
         reinterpret_cast<unsigned char*>(dst) + dy * dpitch
         + dx * sizeof(unsigned short));
 
-    // Dreamcast alpha: the color-keyed blit that skips source pixels
-    // equal to the key 1 (the flag's own value).
+    // With alpha enabled, pixel value 1 leaves the destination intact.
     if (alpha) {
         for (int row = 0; row < sh; ++row) {
             unsigned short* out = dst;
@@ -349,8 +344,7 @@ void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
     }
 }
 
-// SoD 3.1 /Od 0x490ee0 form: Width/Height/Pitch read directly and the
-// clip arithmetic.
+// A negative source origin leaves the leading destination pixels alone.
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
@@ -392,14 +386,8 @@ void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
     }
 }
 
-// FrameRect's sibling, and the same clipped
-// rectangle walk with the interior filled instead of outlined. DC
-// bitmap16.cpp:699 advances the row cursor unconditionally, so a
-// bottom-edge rectangle with x > 0 leaves an unused out-of-range row
-// pointer: for an owned 4x4 bitmap, fillRect(1,3,1,1) ends at pixel offset
-// 17, beyond one-past 16.
-// SoD 3.1 /Od 0x491060 form: Width/Height/Pitch read directly, the early
-// return and a per-row pixel pointer, as in FrameRect.
+// The rectangle operations clip the right and bottom edges only.
+// The final row advance can leave an unused pointer beyond the bitmap.
 VA(0x0044e4c0, 0x7D)
 DC_ADDRESS(0x05150c, 0x70)
 MAC_ADDRESS(0x05c348, 0xec)  // anchor-caller(textWidget::Draw, FadeToBlack) + order-map(DC bitmap16.obj)
@@ -424,12 +412,7 @@ void Bitmap16Bit::FillRect(int x, int y, int w, int h, unsigned short color)
     }
 }
 
-// The Dreamcast record proves the clipped
-// width/height, one GetMap call, row loop, full top/bottom rows, and two
-// endpoint stores on interior rows; Pitch is a byte stride. The row step
-// also runs after the last row, forming end+x at the bottom edge.
-// SoD 3.1 /Od 0x491160 form: Width/Height/Pitch read directly, the early
-// return and a per-row pixel pointer.
+// Only the first and last pixels of an interior row belong to the frame.
 VA(0x0044e540, 0xA3)
 DC_ADDRESS(0x05157c, 0x98)
 MAC_ADDRESS(0x05c434, 0x11c)
@@ -460,12 +443,8 @@ void Bitmap16Bit::FrameRect(int x, int y, int w, int h,
     }
 }
 
-// Dreamcast proves the clipped rectangle, one
-// GetMap expression, RGB shift-mask construction, and nested row/pixel
-// loops; Pitch is a byte stride. The row pointer advances after every row,
-// including the last.
-// SoD 3.1 /Od 0x4912a0 form: fields read directly, the early return and
-// `mask & (mask >> 1)`.
+// Halve the three channels together. Clear the high bit of each channel
+// so a shifted bit cannot spill into it from its neighbor.
 VA(0x0044E5F0, 0xA4)
 DC_ADDRESS(0x051614, 0x94)
 MAC_ADDRESS(0x05c550, 0x1a8)
@@ -500,14 +479,8 @@ void Bitmap16Bit::Darken(int x, int y, int w, int h)
     }
 }
 
-// The masked Darken overload: the same halve-
-// and-mask pass as the plain one, applied only where the 8-bit companion
-// bitmap has a non-zero byte. The mask row stride is its WIDTH, not its
-// Pitch, while the starting row is still taken through Pitch. Dreamcast line
-// 808 advances the mask and bitmap row pointers after the inner pixel loop;
-// DC GetMap/GetPitch keep their different pitch meanings.
-// SoD 3.1 /Od 0x4913f0 form: fields read directly, the early return and
-// `mask & (mask >> 1)`.
+// Darken where the mask is nonzero. Its first row uses the stored pitch,
+// but Bitmap816::GetPitch advances subsequent rows by the image width.
 VA(0x0044e6a0, 0xE0)
 DC_ADDRESS(0x0516a8, 0xd4)
 MAC_ADDRESS(0x05c6f8, 0x10c)  // MAC_ABSTRACTION_FROM(tokens1:ad3fb507f76d,31.1644): canonical dimension/pitch getters replace the expanded field reads; Windows remains exact.
@@ -577,6 +550,8 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     if (min > blueLevel)
         min = blueLevel;
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x4916fe, unconfirmed in Complete):
+    // Only the hue and saturation carry over to the image.
     value = max;
     saturation = max != 0.0 ? (max - min) / max : 0.0f;
 
@@ -598,13 +573,8 @@ void Bitmap16Bit::Colorize(int x, int y, int width, int height,
     Colorize(x, y, width, height, hue, saturation);
 }
 
-// The float Colorize, tail-called by the
-// 16-bit-colour overload above. Each pixel's three channels are prescaled to
-// a full 31-bit range by INT_MAX/mask, their maximum becomes the HSV value,
-// and the hue's sextant selects which of v/p/q/t each channel takes back.
-// The integer and float overloads use the same class-owned RGB masks. The
-// row walk advances past the last row. The helper's by-value parameter owns
-// the double scratch storage.
+// Keep each pixel's brightness while replacing its hue and saturation.
+// Scale the packed channels to a common range before taking their maximum.
 VA(0x0044e940, 0x3B8)
 DC_ADDRESS(0x0519c4, 0x47c)
 MAC_ADDRESS(0x05c9b4, 0x328)  // anchor-caller(the 16-bit Colorize tail call) + order-map(DC bitmap16.obj)
@@ -725,9 +695,18 @@ void Bitmap16Bit::Gray(int x, int y, int w, int h)
     }
 }
 
-// The recorded 1017..1103 interior path explicitly sums the four neighboring
-// pixels on each axis, excluding the center; 1109..1241 checks those same
-// sixteen samples individually at the image edges and divides by their count.
+// Average the four neighbors in each direction, skipping the center and
+// any samples beyond the source edges.
+//
+//     #
+//     #
+//     #
+//     #
+// ####.####   . = center, # = sample
+//     #
+//     #
+//     #
+//     #
 DC_ADDRESS(0x051f88, 0x5e4)
 DC_LOC(979, 274)
 void Bitmap16Bit::GrabAndBlur(const Bitmap16Bit* src, int sx, int sy)

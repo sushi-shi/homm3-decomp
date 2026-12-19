@@ -5,9 +5,11 @@
 
 #include "hzkfont.h"
 
-// The name is inferred from the HZK files and the object's position
-// between hiscore and iconwdgt. SoD 0x5863b0 installs a one-slot vtable
-// at 0x7c5478. Its deleting destructor calls 0x586510.
+// Load the whole glyph file for one Chinese font size.
+//
+// Evidence: The CHZFont constructor and destructor both fit the Chinese
+// linker jump table. SoD 0x5863b0 installs a one-slot vtable at 0x7c5478.
+// Its deleting destructor calls 0x586510.
 CHZFont::CHZFont(char* filename, unsigned width, unsigned height)
 {
     m_data = NULL;

@@ -6,8 +6,6 @@
 #include "hsv.h"
 #include "resource.h"
 
-// Dreamcast CodeView type 0x184c; retail's TPalette24 constructor consumes
-// this exact four-byte stride and copies the first three channels.
 struct tagRGBQUAD;
 
 struct TRGBA {
@@ -18,9 +16,11 @@ struct TRGBA {
 };
 SIZE(TRGBA, 4);
 
-// Retail constructors at 0x522e80 and 0x522f00 copy 0x300 palette bytes
-// to/from +0x1c; vtable slot 2 at 0x522f70 returns the resulting 0x31c
-// total extent. Bitmap816 embeds the complete resource beside TPalette16.
+// Store 256 consecutive RGB triples, dropping alpha or the reserved byte.
+//
+//     TRGBA      R G B A   R G B A
+//     RGBQUAD    B G R .   B G R .
+//     Palette    R G B     R G B
 class TPalette24 : public resource {
 public:
     enum { Size = 768 };
@@ -29,15 +29,11 @@ public:
     TPalette24(const unsigned char* data);
     TPalette24(const TRGBA* rgba);
     TPalette24(const tagRGBQUAD* quad);
-    // DC LF_MEMBER Palette at +0x1c, type 0x1a26: unsigned char[768].
-    // Retail copies the same 0x300-byte payload; preserve the native array.
     unsigned char Palette[Size];
     TPalette24(const TPalette24& copy);
     TPalette24& operator=(const TPalette24& from);
-    // NO exception specification: Bitmap816::~Bitmap816's retail unwind map
-    // keeps a {p16, resource} cleanup chain across the ~TPalette24 call,
-    // which VC6 only emits when that call is allowed to throw. A throw()
-    // here erases that chain (the map collapses to one entry).
+    // Evidence: Bitmap816's unwind map still covers both earlier
+    // subobjects while this destructor runs. A throw() would remove it.
     virtual ~TPalette24();
     virtual int get_memory_usage() const;
     void Cycle(int begin, int end, int step);
@@ -70,8 +66,6 @@ public:
                int rbits, int rshift, int gbits, int gshift,
                int bbits, int bshift);
 
-    // DC Palette.h:137-140. No receiver; three mask stores. Inlined in
-    // ResourceManager::SetPixelFormat.
     DC_ADDRESS(0x122b08, 0x1c)
     DC_LOC(137, 4)
     static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
@@ -84,9 +78,7 @@ public:
     unsigned short Palette[Size / sizeof(unsigned short)];
 
 private:
-    // Dreamcast CodeView names these three class statics directly. Retail's
-    // SetPixelFormat stores its red/green/blue arguments at the corresponding
-    // three addresses, and every 16-bit palette transform reads them back.
+    // Display masks shared by all 16-bit palettes.
     static unsigned int red_mask;
     static unsigned int green_mask;
     static unsigned int blue_mask;
@@ -94,9 +86,6 @@ private:
 public:
     TPalette16(const TPalette16& copy);
 
-    // Retail 0x522940 reinstalls the TPalette16 vptr and tail-calls the
-    // resource destructor. Keeping this out-of-line declaration is also
-    // codegen-significant for owners of embedded palettes (font::~font).
     virtual ~TPalette16();
 
     virtual int get_memory_usage() const;
@@ -115,20 +104,14 @@ private:
     void Convert24to16(const unsigned char* p24, int rbits, int rshift,
                        int gbits, int gshift, int bbits, int bshift);
 
-    // DC palette.cpp:210 (dc 0x10a910). Retail keeps NO out-of-line copy -
-    // /Ob2 expanded it into each of its constructor call sites - but the
-    // boundary is the DC roster's own, not an invention.
     void ConvertRGBAto16(const TRGBA* rgba, int rbits, int rshift,
                          int gbits, int gshift, int bbits, int bshift);
     void ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits, int rshift,
                             int gbits, int gshift, int bbits, int bshift);
 };
 
-// The game's 16-bit system palette (retail .bss 0x6aacb0), declared beside
-// its type; kb.cpp owns the definition. army::DrawToBuffer reads the
-// highlight color out of it; the game uses indices 31 and 36 for normal and
-// selected recruit borders, 45 for level-up selection and 64 onwards for
-// players; townmgr.h records the band CycleOutline walks.
+// System palette used by the interface. Recruit borders use 31 and 36,
+// level-up selections use 45 and the player colors start at 64.
 extern TPalette16* gGamePalette;
 
 #endif  /* HOMM3_PALETTE_H */

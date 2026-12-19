@@ -1,4 +1,3 @@
-// 18 functions in link order.
 #include "va.h"
 
 #include <assert.h>
@@ -19,6 +18,7 @@ static unsigned char* g_cachedData;
 static font::TFontSpec* g_cachedSpec;
 static int g_hzkLoaded;
 
+// Chinese SoD leaves the payload count unset in both constructors.
 DC_ADDRESS(0x0a1ba8, 0x5c)
 DC_LOC(33, 3)
 font::font() : resource("", RType_font), Data(NULL)
@@ -27,17 +27,16 @@ font::font() : resource("", RType_font), Data(NULL)
 
 VA_COMPGEN(0x004b5040, 0x21, SCALAR_DELETING_DTOR, font)
 
-// The resource type is 0x50; the neighbouring proven values are
-// text 2, bitmap24 0x11 and sfx 0x20.
 VA(0x004b5070, 0x9B)
 DC_ADDRESS(0x0a1c04, 0x90)
-MAC_ADDRESS(0x0c8cdc, 0xb8)  // anchor-global
+MAC_ADDRESS(0x0c8cdc, 0xb8)
 OD_ADDRESS(0x531d60, 0x2b8)
 DC_LOC(41, 7)
 font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
            unsigned char* d)
     : resource(name, RType_font), fs(fontspec)
 {
+    // Both smaller slots use the 12-pixel file.
     if (!g_hzkLoaded) {
         g_hzk12 = new CHZFont("HZK12", 12, 12);
         g_hzk16 = new CHZFont("HZK12", 12, 12);
@@ -59,7 +58,7 @@ font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
         dsize = g_cachedDataSize;
     }
     // Retail bug: get_memory_usage reads m_dataSize, but this constructor
-    // leaves it uninitialized. Complete sets it to dsize.
+    // leaves it uninitialized.
     Data = new unsigned char[dsize];
     if (Data)
         memcpy(Data, d, dsize);
@@ -81,9 +80,8 @@ font::~font()
         delete[] Data;
 }
 
-// The decorated DC member signature uses TColor and bool (_N). Both string
-// renderers call this ordinary member (inlined); the shared return and
-// nested highlight stay.
+// Built-in colors start at palette index 10. A custom color carries
+// its palette index in the low byte.
 DC_ADDRESS(0x0a1ce4, 0x30)
 MAC_ADDRESS(0x0c8e10, 0x3c)
 DC_LOC(56, 21)
@@ -104,16 +102,19 @@ int font::GetColor(font::TColor color_scheme, bool highlighted)
 
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
-MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
+MAC_ADDRESS(0x0c8e4c, 0x24)
 OD_ADDRESS(0x532200, 0x27)
 DC_LOC(81, 3)
 void font::SetPalette(const TPalette16& new_palette)
 {
-    // DC82 calls the reference copy assignment; Complete calls the pointer
-    // assignment, which copies palette data through that canonical overload.
     Palette = new_palette;
 }
 
+// Single-byte text uses the font's own glyphs. The Chinese renderer
+// switches to square HZK bitmaps for lead bytes of 0xa0 and above.
+//
+// Retail bug: The glyph table starts at 0xa1. For example, 0xa0 0xa1
+// selects the row before the start of the table.
 VA(0x004b51a0, 0xA9)
 DC_ADDRESS(0x0a1d58, 0xd6)
 MAC_ADDRESS(0x0c8e70, 0xd0)
@@ -136,8 +137,8 @@ void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
             height = width = 12;
         else
             height = width = 24;
-        // SoD 0x532306 reads the offset again here, then uses the HZK
-        // bitmap instead of the single-byte glyph.
+        // Dead in retail (never read; SoD 3.1 /Od 0x532306, unconfirmed in Complete):
+        // The HZK bitmap supplies the pixels for this branch.
         unsigned char* src = Data + fs.Offset[c];
         dst += 2;
         const unsigned char* glyph;
@@ -152,6 +153,12 @@ void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
             glyph = g_hzk24->glyph(text);
             break;
         }
+        // Bits run down a column, high bit first. For a 12-pixel glyph
+        // each column takes two bytes. The last four bits are padding.
+        //
+        //             column 0    column 1
+        //   rows 0-7   byte 0      byte 2
+        //   rows 8-11  byte 1      byte 3
         for (int row = 0; row < height; row++) {
             unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));
             for (int col = 0; col < width; col++) {
@@ -180,9 +187,7 @@ void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
     }
 }
 
-// DC proves the ordinary nine-argument member and the underscore draw;
-// clip arguments are unused. Inlined at the string-rendering call sites.
-// The decorated bool (_N) remains the highlight interface.
+// The cursor is an underscore. The clip arguments are unused.
 DC_ADDRESS(0x0a1e30, 0x2c)
 MAC_ADDRESS(0x0c8f40, 0x44)
 OD_ADDRESS(0x532650, 0x3f)
@@ -203,7 +208,11 @@ int font::get_memory_usage() const
     return m_dataSize + sizeof(font);
 }
 
-// Evidence: the unsigned-char text fits the SoD 3.1 jump table.
+// Braces switch highlighting on and off without drawing a glyph.
+// The cursor position counts the braces along with the visible text.
+//
+// Evidence: Chinese SoD 0x532927 and 0x532982 retain both arms of the
+// color switch. The linker jump table supports unsigned char text.
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
@@ -269,15 +278,13 @@ void font::DrawStringExecute(const unsigned char* text, int count,
             case WHITE:
             case HEADING:
             case WHITE_PLAYER:
-                DrawCharacter(reinterpret_cast<const unsigned char*>(text),
-                              bitmap, x, y, color + highlighted);
+                DrawCharacter(text, bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
                                clipWidth, clipHeight, false);
                 break;
             default:
-                DrawCharacter(reinterpret_cast<const unsigned char*>(text),
-                              bitmap, x, y, color + highlighted);
+                DrawCharacter(text, bitmap, x, y, color + highlighted);
                 if (cursorPos == currPos)
                     DrawCursor(bitmap, x, y, color, clipX, clipY,
                                clipWidth, clipHeight, false);
@@ -310,21 +317,15 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
-// The layout pass: split `str` into lines that fit boxWidth, place the
-// block vertically per the justification bits, and hand each line to
-// DrawStringExecute. Locals carry the Dreamcast names (limit,
-// lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
-// in-string colour markers and are weightless everywhere.
-// The Chinese layout pass can wrap between characters. It skips the
-// trailing byte of a double-byte glyph in both directions.
-// Retail bug: the bearing adjustments index the table through a signed
-// char for bytes below 0xa0, so 0x80..0x9f read before the table.
+// The Chinese layout pass may break a line between two glyphs.
+// A byte above 0xa0 consumes a pair in the forward and backward scans.
+// Consecutive newlines are consumed together.
 //
-// Evidence: the declarations and the loop head are the SoD 3.1 /Od body's
-// (0x532bc0), whose Chinese text handling is the only difference.
+// Retail bug: A signed index in the bearing adjustments makes bytes
+// 0x80 through 0x9f read before the table.
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
-MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
+MAC_ADDRESS(0x0c9238, 0x3c8)
 OD_ADDRESS(0x532bc0, 0x4aa)
 DC_LOC(254, 156)
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
@@ -382,11 +383,14 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                 ++pos;
             ++pos;
         }
+        // Retail bug: A leading newline puts k before the start of str.
         int k = pos - 1;
         if (static_cast<unsigned char>(str[k]) > 0xa0)
             --k;
         if ((str[pos] == 0 || str[pos] == '\n') && width <= boxWidth) {
             // The whole line fits.
+            //
+            // Evidence: SoD 3.1 /Od 0x532e7f jumps over the backtrack.
         } else {
             pos = k;
             width -= GetCharacterWidth(str[k]);
@@ -451,8 +455,8 @@ long font::get_string_width(const char* arg) const
     const unsigned char* p = reinterpret_cast<const unsigned char*>(arg);
     long width = 0;
     while (*p) {
-        // Chinese SoD at 0x53321b includes 0xa0 here. The wrapped
-        // line routines skip a second byte only above 0xa0.
+        // The Chinese width pass includes 0xa0. The line-counting
+        // pass skips a second byte only above 0xa0.
         if (*p >= 0xa0) {
             width += GetCharacterWidth(*p++);
             p++;
@@ -463,10 +467,11 @@ long font::get_string_width(const char* arg) const
     return width;
 }
 
-// Chinese SoD at 0x5332b0 steps over double-byte characters in both
-// directions and adds two to the result. OnKeyPress subtracts both.
-// Retail bug: the backward scan reads str[pos] before checking the
-// start of the line, and the final scan tests the byte after advancing.
+// Chinese SoD adds two lines here. The edit control subtracts both
+// in OnKeyPress, but vertical text placement uses the larger count.
+//
+// Retail bug: The backward scan reads str[pos] before checking the
+// start of the line. The final scan can read beyond the terminator.
 VA(0x004b5820, 0xF2)
 DC_ADDRESS(0x0a246c, 0xe6)
 MAC_ADDRESS(0x0c9690, 0x14c)
@@ -515,8 +520,8 @@ int font::LineLength(const char* str, int boxWidth) const
     return count + 2;
 }
 
-// Retail bug: nothing steps over a newline (LongestLineWidth below has
-// the increment), so a text that contains one never leaves the outer loop.
+// Retail bug: A newline stops the inner loop without advancing idx,
+// so the outer loop repeats forever.
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
@@ -561,6 +566,7 @@ int font::LongestLineWidth(const char* str) const
         }
         if (lineWidth > best)
             best = lineWidth;
+        // Retail bug: The next test can read past the terminator.
         pos++;
         if (static_cast<unsigned char>(str[pos]) > 0xa0)
             pos++;
@@ -568,8 +574,7 @@ int font::LongestLineWidth(const char* str) const
     return best;
 }
 
-// Chinese SoD at 0x5337b3 returns a fixed dialog width. The original
-// word scan survives immediately after the jump to the epilogue.
+// Chinese SoD uses a fixed dialog width regardless of the text.
 VA(0x004b5a10, 0x6F)
 DC_ADDRESS(0x0a2650, 0x84)
 MAC_ADDRESS(0x0c994c, 0xd4)
@@ -580,7 +585,8 @@ int font::longest_word_length(const char* str) const
     int best = 0;
     return 300;
 
-    // SoD 0x5337bd retains the scan below even though the game skips it.
+    // Dead in retail (never reached; SoD 3.1 /Od 0x5337bd, unconfirmed in Complete):
+    // The Chinese build bypasses the rest of the word scan.
     while (*str != 0) {
         int wordWidth = 0;
         while (*str == ' ' || *str == '\n')
@@ -640,6 +646,7 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
         }
         if (width > maxWidth)
             maxWidth = width;
+        // Retail bug: The next test can read past the terminator.
         pos++;
         if (static_cast<unsigned char>(str[pos]) > 0xa0)
             pos++;
@@ -647,17 +654,12 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
     return maxWidth;
 }
 
-// E:\gamedcs\font.cpp - font.obj's tail, and the only member that
-// produces text rather than measuring it: it word-wraps `str` into
-// `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
-// corroborates the parameter shape. Line width is added
-// before word width is subtracted, and pending spaces count down. The
-// declarations follow the SoD 3.1 /Od frame (0x533b60): the blank and the
-// characters of a long word share one width local.
+// Hold spaces until the following glyph fits. A newline forces a break.
 //
-// Evidence: wrap_text fits the SoD 3.1 jump table.
+// Evidence: SoD 3.1 /Od 0x533b60 shares charWidth between spaces and
+// individual glyphs. The jump table supports the name wrap_text.
 VA(0x004b5b90, 0x3A5)
-MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
+MAC_ADDRESS(0x0c9b78, 0x270)
 OD_ADDRESS(0x533b60, 0x2b9)
 void font::wrap_text(const char* str, int boxWidth,
                      std::vector<std::string>& result)
@@ -692,8 +694,8 @@ void font::wrap_text(const char* str, int boxWidth,
         }
         wordWidth = 0;
         wordEnd = p;
-        // Chinese SoD at 0x533c5a measures one glyph before checking
-        // the available width. A line can break without a space.
+        // The Chinese build measures one glyph at a time, so a line
+        // can break without a space.
         if (*wordEnd != 0 && *wordEnd != ' ' && *wordEnd != '\n') {
             wordWidth += GetCharacterWidth(*wordEnd);
             if (static_cast<unsigned char>(*wordEnd) >= 0xa0)
@@ -708,8 +710,8 @@ void font::wrap_text(const char* str, int boxWidth,
             }
             spaceCount = 0;
             spaceWidth = 0;
-            // Retail bug: a character wider than boxWidth makes no progress
-            // here; the loop appends empty lines without end.
+            // Retail bug: If a single character is wider than the box,
+            // this loop keeps appending empty lines.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);
@@ -738,5 +740,5 @@ void font::wrap_text(const char* str, int boxWidth,
         result.push_back(line);
 }
 
-// The vector<string> range erase `result.clear()` reaches.
+// result.clear() erases the entire range of strings.
 VA_COMPGEN(0x004B6010, 0x175, VECTOR_ERASE, string)

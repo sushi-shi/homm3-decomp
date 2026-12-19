@@ -8,14 +8,10 @@
 
 #include "resource.h"
 
-// Named indices into genrltxt.txt. Every value is retail-byte-proven by the
-// corresponding TTextResource::Text[index] consumer; names describe those
-// consumers until the original source roster supplies stronger wording.
-// FORMAT means the row itself contains printf conversions; PREFIX, SUFFIX,
-// and FRAGMENT identify rows that callers compose with other text.
-// Complete's H3bitmap.lod supplies GENRLTXT.TXT, including the expansion
-// rows through 764. Row zero is a heading. Split on CRLF because a quoted
-// cell can contain bare line feeds.
+// GENRLTXT.TXT rows start at zero for the heading. A bare LF can occur
+// inside a quoted row. The CR in CRLF marks the end of the row.
+// FORMAT rows take printf arguments. PREFIX, SUFFIX and FRAGMENT rows
+// combine with text supplied by the caller.
 enum EGeneralTextIndex {
     GENERAL_TEXT_ADD_MANAGER_ERROR = 1,
     GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT = 2,
@@ -26,13 +22,9 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT = 7,
     GENERAL_TEXT_PLAYER_BANISHED_FORMAT = 8,
     GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT = 9,
-    // game::SaveGame's report when the save file cannot be opened,
-    // formatted with the file's name.
     GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT = 10,
     GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT = 11,
     GENERAL_TEXT_NEW_GAME_SAVE_NAME = 12,
-    // The dismiss-this-stack confirmation TViewArmyWindow::WindowHandler
-    // raises from the DISMISS button (a folded [Text._First + 0x34]).
     GENERAL_TEXT_DISMISS_ARMY_PROMPT = 13,
     GENERAL_TEXT_PLAYER_TURN_FORMAT = 14,
     GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT = 15,
@@ -54,10 +46,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT = 31,
     GENERAL_TEXT_NONE = 32,
     GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT = 33,
-    // The two combat morale lines, both "%s" formats over the affected
-    // stack's name: combatManager::CheckApplyGoodMorale (0x464920) folds
-    // [Text._First + 0x88] and CheckApplyBadMorale (0x464b40)
-    // [Text._First + 0x8c].
     GENERAL_TEXT_GOOD_MORALE_FORMAT = 34,
     GENERAL_TEXT_BAD_MORALE_FORMAT = 35,
     GENERAL_TEXT_JOIN_MAKE_ROOM_FORMAT = 36,
@@ -67,20 +55,11 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_ACTIVE_PLAYER_FORMAT = 40,
     GENERAL_TEXT_SESSION_NAME = 41,
     GENERAL_TEXT_USER_NAME = 42,
-    // The singular partner of GENERAL_TEXT_GENERIC_CREATURE_PLURAL below,
-    // and the consumer that proves the pair is a pair: combatManager::
-    // damage_message (0x469a90) picks between the folded
-    // [Text._First + 0xac] and [Text._First + 0xb0] on `deaths == 1`
-    // when the dying stack has no army record to name itself from.
+    // Fallback when the defeated stack has no army record to supply its name.
     GENERAL_TEXT_GENERIC_CREATURE_SINGULAR = 43,
     GENERAL_TEXT_GENERIC_CREATURE_PLURAL = 44,
     GENERAL_TEXT_GOOD_LUCK_FORMAT = 46,
-    // DoEventSkeleton (0x4a5480) shows this row - and nothing else in the
-    // image does. The index is the folded `[Text._First + 0xbc]` load at
-    // 0x4a5540, and a scan of every such load reachable from a
-    // gpGeneralText reference finds exactly ONE, so the row has a single
-    // consumer: it is the "Treasure" caption on the 1000 gold a Corpse
-    // pays a hero whose sixty-four backpack slots are all full.
+    // Caption for the gold paid when a hero visits a Corpse with a full pack.
     GENERAL_TEXT_TREASURE_CAPTION = 47,
     GENERAL_TEXT_TOWN_UNDER_ATTACK_FORMAT = 48,
     GENERAL_TEXT_ATTACK_TARGET_TOWN = 49,
@@ -101,26 +80,14 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_CALENDAR_MONTH = 63,
     GENERAL_TEXT_CALENDAR_WEEK = 64,
     GENERAL_TEXT_CALENDAR_DAY = 65,
-    // The Visions arm of advManager::CastSpell posts this line after
-    // raising the caster's own visions level ([Text._First + 0x108]).
     GENERAL_TEXT_VISIONS_CAST = 66,
-    // CDPlayHeroes::HandleLowLevelMsg's RS_PING_RESPONSE arm (0x552f9b) is the
-    // only consumer of the folded [Text._First + 0x10c]: it sprintf()s the
-    // round trip GameTime::ElapsedSince measured against the echoed ping
-    // stamp into a 256-byte buffer and hands the line to ReceiveChat.
     GENERAL_TEXT_CHAT_PING_RESULT_FORMAT = 67,
     GENERAL_TEXT_RESTART_GAME_PROMPT = 68,
     GENERAL_TEXT_LOAD_GAME_PROMPT = 69,
     GENERAL_TEXT_QUIT_PROMPT = 70,
-    // advspells.obj's DimensionDoor (0x41d090) posts this when the
-    // targeted square disagrees with the caster's boat bit - a folded
-    // [Text._First + 0x11c]. The INDEX is byte-proven; the NAME is
-    // role-based and PROVISIONAL, like its three neighbours below.
+    // The target ground must match whether the hero is at sea.
     GENERAL_TEXT_DIMENSION_DOOR_BLOCKED = 71,
     GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS = 72,
-    // SendChat's command/status rows. The indices are the folded retail
-    // TTextResource loads; their roles are fixed by the surrounding ping
-    // and recipient-control flow.
     GENERAL_TEXT_CHAT_PING_COMMAND = 73,
     GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT = 74,
     GENERAL_TEXT_CHAT_PING_ALL = 75,
@@ -172,25 +139,12 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_DEATH_STARE_MANY_FORMAT = 120,
     GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT = 121,
     GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT = 122,
-    // The altar of sacrifice's experience label (TSacrificeWindow).
     GENERAL_TEXT_SACRIFICE_EXPERIENCE_FORMAT = 123,
-    // advManager::TownGate's three refusals, all folded [Text._First + N]
-    // loads in one body: 0x1f0 when the chosen town already has a visiting
-    // hero, 0x1f4 when the caster's team owns no town at all, and 0x220
-    // when the caster is aboard a boat (hero flags & 0x40000). Indexes are
-    // retail-byte-proven; the names describe those three consumers.
     GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED = 124,
     GENERAL_TEXT_TOWN_PORTAL_NO_TOWN = 125,
-    // DimensionDoor's movement gate refuses here when the caster has no
-    // movement points left ([Text._First + 0x1f8]). Name provisional.
     GENERAL_TEXT_SPELL_NEEDS_MOVEMENT = 126,
     GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY = 127,
     GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL = 128,
-    // combatManager::DoCommand (0x476bd0) shows this entry instead of
-    // opening the spell book while the acting side's bSpellsCast latch
-    // is set - i.e. the hero has already cast this round. The NAME
-    // describes that consumer, which is this enum's stated convention;
-    // the index is retail-byte-proven (a folded [Text._First + 0x204]).
     GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST = 129,
     GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT = 130,
     GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR = 131,
@@ -204,8 +158,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_HERO_NAME_LEVEL_CLASS_FORMAT = 139,
     GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT = 140,
     GENERAL_TEXT_LEARNS_FRAGMENT = 141,
-    // town.obj's " and " event-reward list separator, folded at
-    // [Text._First + 0x238] in both show_* helpers.
+    // Separator between the final two rewards from a town event.
     GENERAL_TEXT_LIST_AND = 142,
     GENERAL_TEXT_FROM_HERO_FORMAT = 143,
     GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT = 146,
@@ -217,9 +170,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_BALLISTA_OPTION = 152,
     GENERAL_TEXT_BACKPACK_FULL = 153,
     GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT = 154,
-    // get_tower_string's two folded vector loads at Text._First + 0x26c and
-    // +0x270. The first takes the wall name; the second takes that name,
-    // skill and the double/triple archer counts.
     GENERAL_TEXT_COMBAT_TOWER_DESTROYED_FORMAT = 155,
     GENERAL_TEXT_COMBAT_TOWER_STATUS_FORMAT = 156,
     GENERAL_TEXT_VIEW_ARROW_TOWER_INFO = 157,
@@ -258,19 +208,12 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT = 190,
     GENERAL_TEXT_TOWN_ATTACK_LABEL = 191,
     GENERAL_TEXT_TOWN_DEFENSE_LABEL = 192,
-    // The Fly arm refuses here when the caster is aboard a boat
-    // ([Text._First + 0x304]). Both indexes retail-byte-proven; names
-    // describe the consumers.
     GENERAL_TEXT_FLIGHT_BLOCKED_ON_BOAT = 193,
     GENERAL_TEXT_VIEW_ARMY_SPEED = 194,
     GENERAL_TEXT_TOWN_GROWTH_LABEL = 195,
     GENERAL_TEXT_HERO_CASTS_SPELL_ON_TARGET_FORMAT = 196,
     GENERAL_TEXT_HERO_CASTS_SPELL_FORMAT = 197,
     GENERAL_TEXT_PLAYER_FORMAT = 198,
-    // The two rows above HEALTH_REMAINING in the popup, both folded
-    // [Text._First + N] loads: 0x31c in
-    // TViewArmyWindow::create_shots_widget (0x5f5b30) and 0x320 in
-    // create_damage_widget (0x5f5860).
     GENERAL_TEXT_VIEW_ARMY_SHOTS = 199,
     GENERAL_TEXT_VIEW_ARMY_DAMAGE = 200,
     GENERAL_TEXT_VIEW_ARMY_HEALTH_REMAINING = 201,
@@ -280,14 +223,9 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT = 205,
     GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT = 206,
     GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT = 207,
-    // The upgrade-this-stack confirmation, shown with the gold slot and
-    // the highest non-gold resource the upgrade costs (a folded
-    // [Text._First + 0x340] in TViewArmyWindow::WindowHandler).
+    // The prompt shows gold and at most one other required resource.
     GENERAL_TEXT_UPGRADE_ARMY_PROMPT = 208,
-    // game::SetSpecialRumour's rows: one per thieves'-guild standings
-    // category 6..9 (209..212, the first plus the category's offset,
-    // formatted with the leading player's name), and the grail's
-    // terrain (formatted with the terrain's description).
+    // Rows 209..212 correspond to thieves' guild categories 6..9.
     GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT = 209,
     GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT = 213,
     GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD = 214,
@@ -299,8 +237,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_BUILDING_PREREQUISITES_MET = 220,
     GENERAL_TEXT_COMBAT_ATTACK_FORMAT = 221,
     GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT = 222,
-    // kb's MemError (0x4f42c0) formats this entry into gText and hands
-    // the result to ShutDown: the allocation-failure line.
     GENERAL_TEXT_OUT_OF_MEMORY = 223,
     GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN = 224,
     GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT = 225,
@@ -314,9 +250,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT = 233,
     GENERAL_TEXT_VICTORY_CONDITION_STANDARD_ALLOWED = 234,
     GENERAL_TEXT_VICTORY_CONDITION_STANDARD = 235,
-    // 236-241 name an alliance: game::GetSideDesc, linked out of Complete,
-    // is their only reader ("You and your allies ", "You and your ally ",
-    // " and " (238), "You", "the enemy alliance of ", "the enemy - ").
+    // Alliance descriptions share the separator with army help text.
     GENERAL_TEXT_SIDE_YOU_AND_ALLIES = 236,
     GENERAL_TEXT_SIDE_YOU_AND_ALLY = 237,
     GENERAL_TEXT_ARMY_ENTRY_SEPARATOR = 238,
@@ -345,8 +279,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_CHEATER = 261,
     GENERAL_TEXT_MISCELLANEOUS = 262,
     GENERAL_TEXT_BACKPACK = 263,
-    // game::SetSpecialRumour's grail direction, above ground or below
-    // (ultimateZ), formatted with the compass direction.
     GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT = 264,
     GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT = 265,
     GENERAL_TEXT_CREATURE_BONUSES = 266,
@@ -411,53 +343,25 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES = 325,
     GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT = 326,
     GENERAL_TEXT_RECRUIT_BACKPACK_FULL = 327,
-    // Role-based names: CWaitForReadyPlayersDlg::Wait and the scenario
-    // player-row hero selector. These describe consumers, not text quotes.
     GENERAL_TEXT_WAIT_FOR_READY_PLAYERS = 328,
-    // The single-button dialog CDPlayHeroes::HandleLowLevelMsg (0x552e92)
-    // raises when the RS_DESTROY_PLAYER order names this machine's own DPID:
-    // the folded [Text._First + 0x524], shown after RemoteCleanup and
-    // immediately before ShutDown(0).
     GENERAL_TEXT_CONNECTION_LOST = 329,
     GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD = 330,
     GENERAL_TEXT_QUICK_INFO_DIGGABLE = 331,
     GENERAL_TEXT_CHEAT_DETECTED = 332,
     GENERAL_TEXT_DEBUG_LEVEL_DETECTED = 333,
-    // advManager::SummonBoat's four outcome lines, all folded
-    // [Text._First + N] loads in one body: 0x538 when the caster is already
-    // at sea (sprintf'd with the hero's name), 0x53c when no adjacent water
-    // tile is free, 0x540 when neither a summonable boat nor a new one can
-    // be produced, and 0x544 when the mastery roll fails (also name-fed).
-    // Indexes are retail-byte-proven; the names describe the consumers.
     GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT = 334,
     GENERAL_TEXT_SUMMON_BOAT_NO_WATER = 335,
     GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE = 336,
     GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT = 337,
-    // The one-vararg format advManager::SkuttleBoat (0x41cdf0) sprintf's
-    // the caster's name into when the mastery roll fails
-    // ([Text._First + 0x548]) - the row immediately below DimensionDoor's
-    // own limit format. Name provisional.
     GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT = 338,
-    // A one-vararg format DimensionDoor sprintf's the caster's name into
-    // when dWalkSpellsCast has reached this mastery's cap
-    // ([Text._First + 0x54c]). Name provisional.
     GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT = 339,
     GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT = 341,
     GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT = 342,
-    // The hero screen's "Level %d %s" line (widget 0x8c): a folded
-    // [Text._First + 0x55c] in THeroScreenWindow::SetupHeroView, fed the
-    // hero's level and the class name hero::get_class_name picks. The INDEX is
-    // byte-proven; the NAME describes the two arguments retail feeds it.
     GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT = 343,
     GENERAL_TEXT_SPELL_DAMAGE_DESCRIPTION_FORMAT = 344,
     GENERAL_TEXT_FREE = 345,
     GENERAL_TEXT_UPGRADE_NOT_AVAILABLE = 346,
     GENERAL_TEXT_COST_PER_TROOP = 347,
-    // The seer hut's display line: a folded [Text._First + 0x570] fed the
-    // hut's own name out of seerhut.obj's name list. Three consumers, all
-    // in seerhut.obj - the two TSeerHut text builders (0x5741b0 and
-    // 0x5743e0) and the nullary 0x574070. The INDEX is byte-proven; the
-    // NAME describes the one argument retail feeds it.
     GENERAL_TEXT_SEER_HUT_NAME_FORMAT = 348,
     GENERAL_TEXT_BLACK_MARKET = 350,
     GENERAL_TEXT_GAME_SAVED_FORMAT = 351,
@@ -482,32 +386,12 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT = 370,
     GENERAL_TEXT_REGENERATION_ONE_FORMAT = 371,
     GENERAL_TEXT_REGENERATION_MANY_FORMAT = 372,
-    // The tactics-phase help dialog combatManager::Open (0x462a20)
-    // raises once per player, behind that player's own
-    // placement_help_enabled flag which it then clears - a folded
-    // [Text._First + 0x5d4] and the only load of that row in the image.
-    // The index is byte-proven; the name describes the one consumer,
-    // since the TXT resources are not in this tree.
+    // Clear the player's help flag after showing this tactics reminder.
     GENERAL_TEXT_COMBAT_PLACEMENT_HELP = 373,
-    // The wraith's mana-drain line, in its two counts. Both are folded
-    // [Text._First + N] loads in combatManager::SetNextArmy (0x465330)
-    // - 0x5d8 on `numTroops == 1` and 0x5dc otherwise - and both are
-    // fed (the draining stack's name, the drained hero's name).
     GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT = 374,
     GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT = 375,
-    // The attacker NAME combatManager::KeepAttack (0x465ad0) hands to
-    // damage_message for an arrow tower's shot - a folded
-    // [Text._First + 0x5e0], and the only load of that row in the image.
-    // It is passed with a count of 1, so it is a singular noun rather
-    // than a format. The index is byte-proven; the name describes the
-    // one consumer, since the TXT resources are not in the image.
     GENERAL_TEXT_COMBAT_ARROW_TOWER_ATTACKER = 376,
-    // The four rows combatManager::damage_message (0x469a90) builds its
-    // line out of, every index a folded [Text._First + N] load in that
-    // one body: 0x5e4/0x5e8 are the damage clause, selected on
-    // `attacker_qty == 1` and both fed (attacker name, damage); 0x5ec is
-    // the one-death clause, fed the dying stack's name alone, and 0x5f0
-    // the many-death clause, fed (deaths, name).
+    // Choose the damage clause by attacker count, the loss clause by deaths.
     GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT = 377,
     GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT = 378,
     GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT = 379,
@@ -544,14 +428,10 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_DEFENDER = 410,
     GENERAL_TEXT_VICTORIOUS = 411,
     GENERAL_TEXT_DEFEATED = 412,
-    // ResetRound posts this line after every non-placement, non-quick round;
-    // retail folds Text._First + 0x674, i.e. row 413.
     GENERAL_TEXT_COMBAT_ROUND = 413,
     GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT = 414,
     GENERAL_TEXT_FIRST_AID_HEAL_FORMAT = 415,
-    // HandleCombatPlayerDrop's two 15-second notices: "The current player
-    // left the game!" when the attacker dropped, "Other player left the
-    // game!  You won!" when the defender did.
+    // The notice depends on which side disconnected.
     GENERAL_TEXT_COMBAT_CURRENT_PLAYER_LEFT = 416,
     GENERAL_TEXT_COMBAT_OTHER_PLAYER_LEFT = 417,
     GENERAL_TEXT_VIEW_HERO_STATS = 418,
@@ -561,15 +441,8 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT = 422,
     GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT = 423,
     GENERAL_TEXT_CREATURES_JOIN_FORMAT = 424,
-    // do_event_dragon_city (0x4a2140) shows this row - and nothing else in
-    // the image does. The index is the folded `[Text._First + 0x6a4]` load
-    // at 0x4a2183, and a scan of every `mov r32,[r32+0x6a4]` in .text finds
-    // exactly ONE, so the row has a single consumer and the name can only
-    // describe it: the line a hero gets on a Dragon Utopia whose cell
-    // already carries the emptied bit 0x2000000. The generic creature bank
-    // (0x4a15a0) tests the same bit on the same dword but formats
-    // advevent.txt row 33 with the bank's own name instead, so the two are
-    // NOT shared.
+    // An empty Dragon Utopia has its own message. Other creature banks
+    // use their name in a shared format from ADVEVENT.TXT.
     GENERAL_TEXT_DRAGON_CITY_EMPTIED = 425,
     GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT = 426,
     GENERAL_TEXT_ATTACK_TARGET_GARRISON = 430,
@@ -617,8 +490,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE = 473,
     GENERAL_TEXT_CHAT_WHISPER_WIRE_TAG = 474,
     GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG = 475,
-    // The altar of sacrifice's and the skeleton transformer's rows
-    // (sacrifice_window.cpp; formerly its ESacrificeGeneralText).
     GENERAL_TEXT_SACRIFICE_NEXT_LEVEL = 476,
     GENERAL_TEXT_SACRIFICE_TOTAL_EXPERIENCE = 477,
     GENERAL_TEXT_SACRIFICE_ARTIFACTS_TITLE = 478,
@@ -728,9 +599,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT = 584,
     GENERAL_TEXT_HALL_OF_VALHALLA_VISIT = 585,
     GENERAL_TEXT_CAGE_OF_WARLORDS_VISIT = 586,
-    // The two town-event formats give_event_reward's helpers wrap around
-    // the reward list ([Text._First + 0x92c] for buildings and +0x930 for
-    // creatures).
     GENERAL_TEXT_EVENT_BUILDINGS_FORMAT = 587,
     GENERAL_TEXT_EVENT_CREATURES_FORMAT = 588,
     GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT = 589,
@@ -754,12 +622,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_UNIVERSITY_COST_FORMAT = 608,
     GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT = 609,
     GENERAL_TEXT_PURCHASE_FORMAT = 610,
-    // The four spell-influence rollover rows TViewArmyWindow's spell
-    // icons print, all folded [Text._First + N] loads in its
-    // WindowHandler: 0x98c carries the spell name and a turn count,
-    // 0xaa0 the same name with a fixed descriptor instead, and
-    // 0xaa4/0xaa8/0xaac are that descriptor for the three spells whose
-    // effect has no turn count.
+    // For effects without a turn count, use the duration text at 680..683.
     GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT = 611,
     GENERAL_TEXT_VIEW_WORLD = 612,
     GENERAL_TEXT_VIEW_WORLD_TOWN = 613,
@@ -808,8 +671,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_SHOW_SAVED_GAMES = 656,
     GENERAL_TEXT_TEAM_NUMBER_FORMAT = 657,
     GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION = 658,
-    // OnPlayerDropUpdateMsg displays this row while reloading the shared
-    // recovery save. Retail fixes it at [Text._First + 0xa4c].
     GENERAL_TEXT_PLAYER_DROP_RELOAD = 659,
     GENERAL_TEXT_TEAM_VICTORY = 660,
     GENERAL_TEXT_TEAM_DEFEAT = 661,
@@ -819,12 +680,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_SOUND_FILE_ERROR = 665,
     GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT = 666,
     GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT = 667,
-    // damage_message's third death clause, and the only [Text._First +
-    // 0xa70] load in the image. It replaces the one/many pair above
-    // when the defending stack carries creatureId bit 6 - the same bit
-    // SideIsWipedOut (0x465830) and IsWinner (0x4658b0) read as "this
-    // stack is out of the fight" - and it takes the stack's name alone,
-    // with no count.
+    // Siege weapons use a destruction message with no casualty count.
     GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT = 668,
     GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_MONSTER_UNDERGROUND_FORMAT = 669,
     GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT = 671,
@@ -878,8 +734,6 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE = 722,
     GENERAL_TEXT_CAMPAIGN_RARE_RESOURCES = 723,
     GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT = 724,
-    // The campaign-set window's plate help (t_campaign_type_window, right-click):
-    // retail folds them into the load offset (`[ecx + 0xb7c]` = GetText(735)).
     GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP = 725,
     GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP = 726,
     GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP = 727,
@@ -887,9 +741,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_COMBAT_FEAR_FORMAT = 729,
     GENERAL_TEXT_WRONG_CD_EDITION_FORMAT = 730,
     GENERAL_TEXT_RANDOM_MAP_GENERATING = 731,
-    // Both Dimension Door and Scuttle Boat report cancellation here.
-    // DimensionDoor (0x41d090) and SkuttleBoat (0x41cdf0) both fold
-    // [Text._First + 0xb70].
+    // Shared by Dimension Door and Scuttle Boat.
     GENERAL_TEXT_SPELL_CANCELLED = 732,
     GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT = 733,
     GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT = 734,
@@ -925,12 +777,8 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED = 764
 };
 
-// PROVEN layout (retail InitializeCampaignMapTraitsTable 0x45dee0):
-// the text pointer vector begins at +0x1c and its Dinkumware _First
-// member is loaded from +0x20. This is the same retail vector layout as
-// TSpreadsheetResource above. The names are Dreamcast-attested; Data's
-// +0x2c position follows the adjacent vector/data members used by both
-// text-resource variants.
+// Text points into the resource's own copy of the file. The loader
+// terminates each row in place.
 class TTextResource : public resource {
 public:
     typedef std::vector<char*> TTextVector;
@@ -939,10 +787,7 @@ public:
     virtual ~TTextResource();
     virtual int get_memory_usage() const;
 
-    // Loki h3maped TTextResource::GetNumberOfStrings; the map editor's
-    // direction names search ArrayTxt.txt with it.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // Loki h3maped uses this count to search the compass direction names.
     // @dc-declaration-only: 0x19ea
     int GetNumberOfStrings() const { return Text.size(); }
 
@@ -950,11 +795,7 @@ public:
     DC_LOC(66, 2)
     const char* GetText(int r) const { return Text[r]; }
 
-    // The retained copy the castle windows call is this forwarder with
-    // GetText expanded in it (the same bytes as GetText alone): the /Od
-    // SoD 3.1 build (0x41d320, `call GetText`), Dreamcast and Mac all have
-    // their callers go through operator[]; only the Initialize*Text
-    // loaders call GetText itself.
+    // Evidence: SoD 0x41d320 forwards to GetText at 0x41d350.
     VA(0x005cc8d0, 0x10)  // anchor-callee THallWindow ctor + /Gy COMDAT
     DC_ADDRESS(0x002d8c, 0x18)
     DC_LOC(73, 2)
@@ -966,16 +807,8 @@ private:
 };
 SIZE(TTextResource, 48);
 
-// PROVEN layout (retail monframeinfo parser 0x50c810/0x50ca00): the
-// Spreadsheet row vector sits at +0x1c on the resource base - VC6
-// Dinkumware vector, so _First lands at +0x20 and _Last at +0x24
-// (size()'s null-check ternary appears verbatim at 0x50c82c; the
-// Dreamcast build's 12-byte STLport vector has no such check) - and
-// rows index *4, so the elements are heap TStringVector pointers.
-// Dreamcast type 0x1a41 names the members (Spreadsheet@28, Data@40
-// with the STLport layout; Dinkumware puts them at 0x1c/0x2c, sizeof
-// 0x30 vs the DC 44). GetNumberOfRows/GetRow are the TextResource.h
-// header inlines (dc 0x5088c/0x508a4), inlined into callers by /Ob2.
+// Each spreadsheet row owns a vector of pointers into Data. Different
+// rows can have different numbers of tab-separated cells.
 class TSpreadsheetResource : public resource {
 public:
     typedef std::vector<char*> TStringVector;
@@ -997,9 +830,6 @@ public:
         return Spreadsheet[r]->size();
     }
 
-    // DC TextResource.h:120/124 (text.obj) returns const char* and
-    // indexes the row and cell vectors directly. High-score defaults call
-    // this accessor; their char* table entries require the explicit cast.
     DC_ADDRESS(0x162934, 0x28)
     DC_LOC(120, 5)
     const char* GetSpreadsheet(int r, int c) const

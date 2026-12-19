@@ -7,8 +7,8 @@
 #include <vector>
 #include <zlib.h>
 
-// The 32-byte archive-directory row. Retail Find's indexing uses a five-bit
-// shift, while open reads these same five fields from the on-disk table.
+// Directory entries give absolute file offsets. size is the number of
+// bytes after decompression. A zero csize marks uncompressed data.
 struct LODEntry {
     char name[16];
     int offset;
@@ -20,27 +20,17 @@ struct LODEntry {
 };
 SIZE(LODEntry, 0x20);
 
-// Retail's inlined header constructor writes "LOD" at +0, version 500 at
-// +4, and clears the remaining 84 bytes.
+// The directory starts immediately after this header.
 struct LODHeader {
     char LOD_ID[4];
     int version;
     int numEntries;
-    // Original Dreamcast LODHeader::reserved is char[80] at +12,
-    // exactly matching the retail 0x5c-byte header and constructor clear.
-    // This is documented reserved storage, not an unresolved field.
     char reserved[80];
 
-    // No retail row of its own - LODFile's constructor 0x4fa780 carries
-    // it inline, in this order: the "LOD" strcpy into this+0x11c, the
-    // 500 at +4, the zero at +8, then the twenty-dword rep stosd over
-    // reserved.  Defined in lodfile.cpp beside its one call site.
     LODHeader();
 };
 SIZE(LODHeader, 0x5c);
 
-// Canonical retail layout. The constructor and clear/open/read bodies account
-// for every field and DoNewGame's static storage proves the total 0x18c size.
 class LODFile {
 private:
     FILE* fileptr;

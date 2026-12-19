@@ -3,10 +3,9 @@
 #include <assert.h>
 #include <limits>
 #include <string.h>
-// The two RLE initializers use numeric_limits<unsigned char>::max.
-// With the standard headers precompiled, SoD emits max at 0x4deb40
-// between DrawAdvObjWithFlagAlpha and DrawAdvObjShadowImpl. Including
-// the sprite definitions in the prefix delays it until after DrawTile.
+// Evidence: With the standard headers precompiled, SoD emits
+// numeric_limits<unsigned char>::max at 0x4deb40. Adding the sprite
+// declarations to the prefix delays it until after DrawTile.
 #pragma hdrstop
 
 #include "csprite.h"
@@ -17,32 +16,25 @@ DATA(0x006968a4) unsigned short CSpriteFrame::div2mask;
 DATA(0x006968aa) unsigned short CSpriteFrame::div4mask;
 
 
-// The TU initializer at 0x47c260 installs the general-RLE literal-run code.
-// Draw copies it into a function-local static on first use, accounting for
-// the guard and one-byte local-static storage seen in retail.
-// DC kGeneralRLEOpaqueRunCode is a file-static const unsigned char; the TU
-// retains std::_Integer_limits<unsigned char,0,255,-1>::max at 0x79418.
+// General RLE stores two bytes per run. Code 255 introduces literal
+// palette indices. The second byte stores the pixel count minus one.
+//
+// Evidence: Dreamcast 0x79418 retains numeric_limits<unsigned char>::max.
+// The initializers at 0x47c260 and 0x47c270 store 255 and 256.
 DATA(0x006968a6) static const unsigned char kGeneralRLEOpaqueRunCode =
     std::numeric_limits<unsigned char>::max();
 
-// DC: a file-static const unsigned int.
-// DC cspriteframe.cpp:47 calls the same max helper, then adds one;
-// retail CRT 0x47c270 installs 256 in this otherwise unreferenced storage.
 DATA(0x006968b0) static const unsigned int kGeneralRLEMaxRunLength =
     std::numeric_limits<unsigned char>::max() + 1;
 
-// Dreamcast's typedefs for the three RLE encodings' line/cell offset
-// tables: 32-bit for the general encoding, 16-bit for tilesets and
-// adventure objects.
+// Offsets are measured in bytes from the start of the encoded map.
 typedef unsigned int TGeneralRLEOffset;
 typedef unsigned short TTilesetRLEOffset;
 typedef unsigned short TAdvObjRLEOffset;
 
-// The pixel width of an adventure-object cell. Its unsigned type gives the
-// renderers their logical shifts and masks for the cell index and base.
+// Each 32-pixel span in an adventure object row has its own offset.
 //
-// Evidence: Loki h3maped's assert text `CroppedWidth % kCellWidth == 0`
-// (GetPixel, DrawAdvObjImpl).
+// Evidence: Loki GetPixel 0x819c301 checks CroppedWidth % kCellWidth.
 static const unsigned int kCellWidth = 32;
 
 DC_ADDRESS(0x074600, 0x64)
@@ -61,7 +53,7 @@ MAC_ADDRESS(0x08b24c, 0xc8)
 OD_ADDRESS(0x4da090, 0x111)
 DC_LOC(76, 47)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
-                           unsigned char* data, int csize,
+                           TPixel* data, int csize,
                            TEncodingMethod encoding)
     : resource(name, RType_sprite),
       ImageSize(w * h), EncodingMethod(encoding), Width(w), Height(h),
@@ -81,7 +73,7 @@ MAC_ADDRESS(0x08b314, 0xd4)
 OD_ADDRESS(0x4da1f0, 0x10f)
 DC_LOC(130, 51)
 CSpriteFrame::CSpriteFrame(const char* name, int w, int h,
-                           unsigned char* data, int csize,
+                           TPixel* data, int csize,
                            TEncodingMethod encoding,
                            int cw, int ch, int cx, int cy)
     : resource(name, RType_sprite),
@@ -124,8 +116,7 @@ CSpriteFrame::~CSpriteFrame()
         delete[] map;
 }
 
-// Complete removes the DC DirectDraw surface tail. As in its retained
-// destructor, the remaining map is always an owned byte allocation.
+// Windows owns the byte array. Dreamcast may also own a DirectDraw surface.
 DC_ADDRESS(0x0748ac, 0x6a)
 DC_LOC(217, 25)
 void CSpriteFrame::clear()
@@ -146,6 +137,11 @@ void CSpriteFrame::clear()
     }
 }
 
+// After a right shift, clear the bits that crossed a channel boundary.
+//
+//     565     RRRRRGGGGGGBBBBB
+//     div2    0111101111101111
+//     div4    0011100111100111
 VA(0x0047c460, 0xF7)
 DC_ADDRESS(0x074918, 0xfe)
 MAC_ADDRESS(0x08b458, 0x2ac)
@@ -184,9 +180,7 @@ int CSpriteFrame::get_memory_usage() const
     return sizeof(*this) + DataSize;
 }
 
-// The ordinary file importer shares Complete's retained Victor PCX ABI with
-// Bitmap816::importPCXFile. DC's DirectDraw surface descriptor is absent from
-// the Complete frame layout; its owned byte buffer remains.
+// Convert the PCX to tightly packed rows, top row first.
 DC_ADDRESS(0x074a18, 0xdc)
 DC_LOC(283, 80)
 int CSpriteFrame::importPCXFile(const char* filename)
@@ -224,6 +218,14 @@ int CSpriteFrame::importPCXFile(const char* filename)
     return 0;
 }
 
+// Count fully transparent rows and columns from each edge.
+//
+//   ........    topoff = 1
+//   ..##.#..
+//   ...##...    CroppedWidth = 4, CroppedHeight = 2
+//   ........    bottomoff = 1
+//   ^^    ^^
+// leftoff  rightoff
 DC_ADDRESS(0x074af4, 0x26a)
 DC_LOC(368, 170)
 int CSpriteFrame::importCroppedPCXFile(const char* filename)
@@ -310,22 +312,26 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
         return 2;
 
     dst = map;
+    // Retail bug: In an empty frame both offsets stay at -1, so the
+    // first row starts before the buffer.
     src = pcxfile.ibuff + topoff * pcxfile.buffwidth + leftoff;
     for (int y = 0; y < CroppedHeight; ++y) {
         memcpy(dst, src, CroppedWidth);
         dst += CroppedWidth;
         src += pcxfile.buffwidth;
     }
-    // DC retains the original PCX width as Pitch even after packing the crop.
+    // Retail bug: GetPixel uses this stride even after a horizontal crop.
+    // The packed rows above are only CroppedWidth bytes apart.
     Pitch = pdat.width;
     freeimage(&pcxfile);
     return 0;
 }
 
-// Row directories use the same dword/word formats as the retained renderers.
+// Coordinates are relative to the original frame. Return transparent
+// outside the crop, otherwise find the run containing x.
 DC_ADDRESS(0x074d60, 0x16a)
 DC_LOC(542, 97)
-unsigned char CSpriteFrame::GetPixel(int x, int y) const
+CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
 {
     x -= CroppedX;
     if (x < 0 || x >= CroppedWidth)
@@ -334,7 +340,7 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
     if (y < 0 || y >= CroppedHeight)
         return 0;
 
-    unsigned char pixel;
+    TPixel pixel;
     switch (EncodingMethod) {
     case eEncodeRaw:
         pixel = map[y * Pitch + x];
@@ -417,7 +423,7 @@ unsigned char CSpriteFrame::GetPixel(int x, int y) const
     return pixel;
 }
 
-// This editing operation accepts the raw map and retains the full-image stride.
+// Crop a raw frame in memory using the same edge scans as the PCX importer.
 DC_ADDRESS(0x074ecc, 0x1c6)
 DC_LOC(645, 118)
 int CSpriteFrame::Crop()
@@ -486,12 +492,14 @@ int CSpriteFrame::Crop()
     if (!newMap)
         return 2;
     dst = newMap;
+    // Retail bug: An empty frame leaves both offsets at -1.
     src = map + topoff * Width + leftoff;
     for (int y = 0; y < CroppedHeight; ++y) {
         memcpy(dst, src, CroppedWidth);
         dst += CroppedWidth;
         src += Width;
     }
+    // Retail bug: The packed rows may be narrower than this stride.
     Pitch = Width;
     delete[] map;
     map = newMap;
@@ -512,18 +520,18 @@ void CSpriteFrame::Encode(TEncodingMethod method)
     }
 }
 
+// Count the output bytes before allocating the new map, then repeat the
+// scan to write it. Indices 0 through 9 have their own run codes.
+// All higher indices share a literal run of up to 256 pixels.
 DC_ADDRESS(0x0750d8, 0x1b2)
 DC_LOC(791, 101)
 void CSpriteFrame::EncodeGeneral()
 {
     typedef unsigned int TOffset;
 
-    // Both copies are dynamically initialized from the file statics. DC
-    // CodeView places EncodeGeneral's kOpaqueRunCode and kMaxRunLength in
-    // its .bss segment beside Draw's, and Loki's h3maped guards and copies
-    // both at entry. Retail does not link this function, but its statics stay
-    // in the compiland's .bss: they fill retail's unreferenced bytes around
-    // the blend masks and so place div4mask at 2 mod 4, as retail has it.
+    // Evidence: Dreamcast places both local copies beside Draw's statics.
+    // Loki initializes them here on first use. Windows retains the storage
+    // even when the linker discards the encoder.
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
     static const unsigned int kMaxRunLength = kGeneralRLEMaxRunLength;
     unsigned int newDataSize = CroppedHeight * sizeof(TOffset);
@@ -589,6 +597,8 @@ void CSpriteFrame::EncodeGeneral()
     EncodingMethod = eEncodeGeneralRLE;
 }
 
+// Tiles containing only colors stay raw. Indices 0 through 4 require
+// packed runs for transparency or shadows.
 DC_ADDRESS(0x07528c, 0x1b2)
 DC_LOC(894, 116)
 void CSpriteFrame::EncodeTileset()
@@ -669,6 +679,14 @@ void CSpriteFrame::EncodeTileset()
     }
 }
 
+// Pad the crop to cell boundaries with index zero. Even adjacent runs
+// of one color split at the boundary, so each cell can be drawn alone.
+//
+//     x     0           32           64
+//           |------------|------------|
+//     crop      [################)
+//     pad   ....#########|#######.....
+//     row   ^            ^              one offset per cell
 DC_ADDRESS(0x075440, 0x3d0)
 DC_LOC(1012, 250)
 void CSpriteFrame::EncodeAdvObj()
@@ -836,7 +854,7 @@ void CSpriteFrame::EncodeAdvObj()
         source += CroppedWidth;
     } while (--linesToGo > 0);
     assert(curOffset == newDataSize);
-    // Unlike the other two encoders, DC 1256 replaces the map without deleting it.
+    // Retail bug: Replacing the map here leaks the original pixel array.
     map = newMap;
     DataSize = newDataSize;
     EncodingMethod = eEncodeAdvObjRLE;
@@ -844,9 +862,14 @@ void CSpriteFrame::EncodeAdvObj()
     CroppedWidth = newCroppedWidth;
 }
 
-// Loki's GCC 2.95 copies (which keep association order) flip with
-// `width - (x + w)` and form the cropped limits as origin plus extent;
-// VC6 emits the same bytes for either spelling.
+// Mirror the requested rectangle in the full frame. Clip it against the
+// destination, then against the stored crop. Return crop-relative indices.
+//
+//     normal   [A B C D]       flipped   [D C B A]
+//     dx = -1   A|B C D                   D|C B A
+//               sx moves to B            sx stays at A
+//
+// Evidence: Loki preserves the grouping width - (x + w).
 DC_ADDRESS(0x079294, 0x184)
 DC_LOC(1265, 89)
 inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
@@ -913,21 +936,15 @@ inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
     sy -= CroppedY;
 }
 
-// General-RLE lines begin with a dword offset table.  Each line then contains
-// (code,count-minus-one) runs; code 255 denotes a literal byte string, while
-// other codes denote a repeated palette index.  Raw/tile and adventure-object
-// encodings dispatch to their specialized renderers before this path.
-// Dreamcast names the table pointer `aLineOffset` (const) and records each
-// row loop as one enclosing lifetime: lineDst advances directly by dpitch.
-// Loki's packet-reading loop keeps code/count decoding inside the skip loop
-// and exits when the requested source column lies in the current run.
-// Every run holds at least one pixel, and the renderers copy runs with
-// `do ... while (--count > 0)`: retail has no entry test, and a for/while
-// form adds one (2026-11-05: eight renderers fall from 100% to 78-98%).
-// SoD 3.1 /Od 0x4dc8e0 tests the decremented unsigned count with `ja`.
+// Skip complete runs until sx lies inside the current one. A literal
+// run also consumes one palette index per pixel skipped. Mirrored draws
+// still read forward and write backward across the destination.
+//
+// Evidence: SoD 3.1 /Od 0x4dc8e0 tests the decremented unsigned count.
+// Every nonempty run executes the copy loop at least once.
 VA(0x0047c570, 0x465)
 DC_ADDRESS(0x075810, 0x310)
-MAC_ADDRESS(0x08b710, 0x430)  // unique PC/DC renderer identity; retail byte verdict
+MAC_ADDRESS(0x08b710, 0x430)
 OD_ADDRESS(0x4dc8e0, 0x52c)
 DC_LOC(1357, 196)
 void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
@@ -950,7 +967,6 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
     }
 
     assert(EncodingMethod == eEncodeGeneralRLE);
-    // Retail construction guard 0x6968b7; the copied run code at 0x69689c.
     DATA_COMPGEN_GUARD(0x006968b7, drawOpaqueRunCodeGuard, kOpaqueRunCode)
     DATA(0x0069689c)
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
@@ -1079,29 +1095,19 @@ void CSpriteFrame::Draw(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:1878
-// General-RLE creature drawing extends Draw's literal runs with optional
-// half-alpha blending.  Encoded control runs darken the destination to
-// three quarters or to one half, or install the caller's outline color.
-
-// The row loop is Draw's: an early return on an empty extent, the packet
-// read inside the skip loop, `code` and `runLength` declared ahead of
-// `skipped`, and run copies that end on `--count > 0`. The reverse arm
-// starts at the row's pixel pointer plus dx plus sw.
+// Alpha blends literal pixels equally with the destination. The outline
+// color changes how three control codes treat the destination.
 //
-// Evidence: SoD 3.1 /Od 0x4dd2c0 (frame slots -0x20/-0x24/-0x28, the
-// `ja` after each count decrement, two scaled adds for the reverse start);
-// Draw at 0x4dc8e0 and DrawSpellEffect at 0x4e1730 have the same loop.
-// CodeView also proves
-// the function-scope `TOffset`/`TDstPixel` identities and that
-// `aLineOffset` precedes the const `kOpaqueRunCode`. The three-quarter
-// blends' word AND of div4mask follows the unit's .bss order (the note above
-// DrawTileShadow), which needs EncodeGeneral's two statics.
-// The dispatch's second test is an `else if`, as in Draw: it opens the scope
-// that numbers kOpaqueRunCode `?M@`, which both retail .bss layouts need.
+//     code        1      4      5       6       7
+//     no outline  3/4    1/2    skip    1/2     3/4
+//     outline     3/4    1/2    color   color   color
+//
+// Evidence: Dreamcast records TOffset, TDstPixel and aLineOffset.
+// SoD 3.1 /Od 0x4dd2c0 uses the same run loops as Draw. The second
+// dispatch arm shares Draw's else-if scope for kOpaqueRunCode.
 VA(0x0047c9e0, 0x6BC)
 DC_ADDRESS(0x075b20, 0x540)
-MAC_ADDRESS(0x08bb40, 0x6f4)  // unique PC/DC renderer identity; retail byte verdict
+MAC_ADDRESS(0x08bb40, 0x6f4)
 OD_ADDRESS(0x4dd2c0, 0x98f)
 DC_LOC(1878, 353)
 void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
@@ -1130,8 +1136,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeGeneralRLE);
     const TOffset* aLineOffset;
-    const unsigned short* palette;
-    // Retail construction guard 0x6968b4; the copied run code at 0x6968b5.
+    const TDstPixel* palette;
     DATA_COMPGEN_GUARD(0x006968b4, creatureOpaqueRunCodeGuard, kOpaqueRunCode)
     DATA(0x006968b5)
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
@@ -1144,13 +1149,13 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
         static_cast<const TOffset*>(static_cast<const void*>(map));
     palette = pal.Palette;
     if (!hflip) {
-        unsigned short* lineDst =
-            static_cast<unsigned short*>(static_cast<void*>(
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
             + dy * dpitch + dx * 2));
 
         for (int y = sy; y < sy + sh; ++y) {
-            unsigned short* out = lineDst;
+            TDstPixel* out = lineDst;
             const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
@@ -1254,17 +1259,17 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                 runLength = *src++ + 1;
             }
 
-            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     } else {
-        unsigned short* lineDst =
-            static_cast<unsigned short*>(static_cast<void*>(
+        TDstPixel* lineDst =
+            static_cast<TDstPixel*>(static_cast<void*>(
             static_cast<unsigned char*>(static_cast<void*>(dst))
             + dy * dpitch)) + dx + sw;
 
         for (int y = sy; y < sy + sh; ++y) {
-            unsigned short* out = lineDst;
+            TDstPixel* out = lineDst;
             const unsigned char* src = map + aLineOffset[y];
             unsigned char code;
             unsigned int runLength;
@@ -1368,20 +1373,15 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                 runLength = *src++ + 1;
             }
 
-            lineDst = static_cast<unsigned short*>(static_cast<void*>(
+            lineDst = static_cast<TDstPixel*>(static_cast<void*>(
                 static_cast<unsigned char*>(static_cast<void*>(lineDst)) + dpitch));
         }
     }
 }
 
-// Adventure-object rows are divided into
-// 32-pixel cells.  Each cell has a word offset into map and contains packed
-// (three-bit control, five-bit count-minus-one) runs.  Control seven carries
-// literal palette indexes; control five optionally draws the caller's flag
-// colour, and the remaining controls are transparent in this renderer.
-// Dreamcast records only palette, cellsPerLine and aCellOffset and gives each
-// row loop one enclosing lifetime: lineDst advances directly by dpitch in
-// both retail direction arms (not rowBase plus an integer rowOffset).
+// Start at the cell containing sx and scan to the first visible run.
+// Code 7 copies literal colors. Code 5 draws a flag if a color was
+// supplied. The remaining runs leave the background visible.
 VA(0x0047d0a0, 0x44B)
 DC_ADDRESS(0x076060, 0x324)
 MAC_ADDRESS(0x08c234, 0x460) // retail packed-cell decoder + DC source identity
@@ -1402,8 +1402,7 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     const TOffset* aCellOffset;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
-        // Retail bug: sw is passed as the source x (retail 0x47d0e6), as in
-        // DrawTile's delegation to Draw.
+        // Retail bug: The source x argument is sw, as in DrawTile.
         DrawCreature(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip,
                      flagcolor);
         return;
@@ -1562,24 +1561,11 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:3949
-// The alpha adventure-object pass, and DrawAdvObjImpl's packed-cell decoder
-// verbatim: same `sx & ~31` cell entry, same word cell table, same packet
-// walk, same three run arms. Only the writes differ - the literal run and the
-// flag-color run are each blended half-and-half against the destination
-// instead of stored - and the encoding dispatch is gone, because this entry is
-// only ever reached from DrawSpellEffect's own eEncodeAdvObjRLE arm, which has
-// already made that decision.
-
-// The identity comes from its caller, which passes the flag color 0 in slot
-// 12 and hflip in slot 13; DrawAdvObjImpl takes hflip in slot 12 and its
-// flag color last.
-
-// Each row's cell source is computed before the skipped-pixel base
-// `sx & ~31`, and the flag blend evaluates the flag term before the
-// destination term, as in Loki's h3maped. DC records palette and
-// aCellOffset as read-only pointers; lines 2462/2463 load the map table and
-// bind pal+0x1c before either row loop. A single row cursor.
+// Blend both the literal pixels and the flag color halfway into the
+// background. The caller has already selected adventure-object RLE.
+//
+// Evidence: DrawSpellEffect passes a zero flag color before hflip.
+// DrawAdvObjImpl takes those two arguments in reverse order.
 VA(0x0047d4f0, 0x43C)
 DC_ADDRESS(0x076384, 0x302)
 MAC_ADDRESS(0x08c694, 0x450)  // anchor-caller (DrawSpellEffect 0x47efca) + DC source identity
@@ -1757,31 +1743,9 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:2645
-// The adventure-object shadow pass. DrawAdvObjImpl's packed-cell decoder with
-// the palette gone - nothing here reads `pal`, and the literal run that
-// renderer draws is SKIPPED, because an object's opaque pixels are not what
-// casts its shadow. What is drawn instead are the two control runs, darkening
-// what is already on the destination by a quarter or a half.
-
-// Its two callers name it: CSprite::DrawAdvObjShadow (0x47be60) and
-// CSprite::DrawHeroShadow (0x47c0d0) both reach this address through
-// `s[..]->f[framenum]->DrawAdvObjShadowImpl`, and nothing else calls it.
-
-// The dispatch is a COMPARE CHAIN, not the jump table DrawTileShadow gets,
-// because only codes 1 and 4 have arms and they are not adjacent - retail
-// tests `dec eax / je` then `sub eax,3 / je` with both bodies sunk past the
-// default. The arms emerge in reverse of the ascending dispatch order (the
-// half blend first at 0x47db45, the quarter-plus-half second at 0x47db5f),
-// which is what a compare-chain switch does regardless of source order.
-
-// Loki's h3maped (GCC -O0) reads the row's cell source before its
-// skipped-pixel base and evaluates the three-quarter blend's div2mask term
-// first. The blend's word AND of div4mask follows the unit's .bss order, as
-// DrawTileShadow below records. Both half blends read and write the
-// destination in place and the row cursor is single.
-//
-// Evidence: SoD 3.1 /Od 0x4deb60 has no colour local and one row pointer.
+// The adventure object and hero shadow passes darken existing pixels.
+// Code 1 keeps three quarters of each channel, code 4 keeps half.
+// Skip literal colors, which the foreground pass draws separately.
 VA(0x0047d930, 0x40F)
 DC_ADDRESS(0x076688, 0x2fe)
 MAC_ADDRESS(0x08cae4, 0x440)  // anchor-callee (CSprite::DrawAdvObjShadow/DrawHeroShadow) + DC source identity
@@ -1809,6 +1773,7 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
     assert(CroppedWidth % kCellWidth == 0);
     cellsPerLine = CroppedWidth / kCellWidth;
     aCellOffset = static_cast<const TOffset*>(static_cast<const void*>(map));
+    // Dead in retail (never read; SoD 3.1 /Od 0x4debc6, unconfirmed in Complete):
     const TDstPixel* const palette = pal.Palette;
 
     if (!hflip) {
@@ -1964,18 +1929,15 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:2856.  Raw tiles are palette-indexed rows;
-// encoded tiles use a word row-offset table and the same packed packet byte as
-// adventure cells.  Only code seven carries pixels in this renderer.
-
-// Four DC direction arms, the eight-statement Duff loop, raw do/while rows
-// and indexed encoded for-rows. Retail and Dreamcast agree on the
-// general-RLE delegation `Draw(sw, sy, sw, ...)`. Retail bug: sw is
-// passed as the source x. `pal.Palette` is loaded
-// once, right after the line-table pointer and before the flip dispatch (as
-// in Loki). DC attributes both raw-row advances to one line (2938); the
-// destination row advances before the source row. DC's
-// hFlipped/vFlipped/aLineOffset spellings are kept.
+// Read each tile from top left to bottom right. The flips select the
+// starting corner and the direction of writes to the destination.
+//
+//       normal    horizontal    vertical    both
+//        A B          B A          C D       D C
+//        C D          D C          A B       B A
+//
+// Raw rows enter the eight-pixel copy loop at the remainder. Packed rows
+// have one offset each and only literal runs supply colors.
 VA(0x0047dd40, 0xAD8)
 DC_ADDRESS(0x076988, 0x762)
 MAC_ADDRESS(0x08cf24, 0x834) // retail raw/tileset decoder + DC source identity
@@ -1992,6 +1954,7 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
     static const unsigned char kOpaqueRunCode = ePackedRleLiteral;
 
     if (EncodingMethod == eEncodeGeneralRLE) {
+        // Retail bug: The source x argument is sw, as in DrawAdvObjImpl.
         Draw(sw, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, true);
         return;
     }
@@ -2384,43 +2347,12 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:3365
-// The tileset shadow pass: same packed-row walk as DrawTile above, where the
-// palette write becomes a blend of what is already on the destination.
-// Nothing here reads `pal` - the parameter survives because CSprite's two
-// wrappers (0x47bfa0, 0x47bff0) pass it - and nothing reads the raw encoding
-// either, which is why the body opens by returning on eEncodeRaw instead of
-// carrying DrawTile's unrolled raw arm.
-
-// Only two blends exist: codes 1 and 2 take three quarters of the
-// destination (`(p>>2)&div4mask + (p>>1)&div2mask`), 3 and 4 take a half,
-// code 7's opaque run is skipped over rather than drawn, and every other
-// code just advances.
-
-// The three-quarter blend's AND width follows div4mask's place in the unit's
-// .bss: VC6 ANDs a dword when it sits on a multiple of 4 and a word
-// otherwise. The .bss order is a hash of each symbol's decorated name
-// (docs/vc6/data-layout.md), and a local static's guard is named from the
-// unit's one running counter (`$S<n>`), so the layout follows how much the
-// compiler numbered before EncodeGeneral.
-// The local statics' names count too: `?<n>` is the scope the static opens
-// in, numbered through the function. Both retail layouts need
-// DrawCreatureImpl's kOpaqueRunCode in scope 12 (`?M@`), Draw's form of
-// the leading dispatch (`if ... else if`); a plain second `if` gives 11.
-// With scope 12, `homm3 verify bss-order`'s walk reproduces the game's
-// retail .bss (0x69689c..0x6968b7) only with EncodeGeneral's guard at
-// `$S38`, and the editor's (h3maped 0x1a9910..0x1a9927) at `$S15` or
-// `$S21`. The sprite declarations give the editors 15. The game's
-// provisional stream headers add 23 (docs/vc6/runtime-link.md).
-// Dreamcast records Bitmap16Bit, CSprite, CSequence and both palettes
-// in this module and in csprite. Bitmap16Bit supplies the destination
-// pixel type, including the three mask declarations in that count.
-// A single row cursor. The three-quarter blend evaluates its div2mask term
-// first, as Loki's h3maped does; div4mask's placement (and so its AND
-// width) depends on EncodeGeneral's dynamically initialized kMaxRunLength in
-// the .bss. The half blend is written `--out; *out = (*out >> 1) & mask;`,
-// reading the same location after the decrement. DC decoder/helper scopes
-// and pixel arithmetic remain intact, including reverse/raw source walks.
+// Raw tiles have no shadow runs. In packed tiles codes 1 and 2 leave
+// three quarters of the destination intensity, codes 3 and 4 leave half.
+//
+// Evidence: The jump table at 0x47ef20 pairs the four codes. Alignment
+// determines whether VC6 reads div4mask as a word or a dword. The game
+// places the mask at 0x6968aa between the run-code statics.
 VA(0x0047e820, 0x740)
 DC_ADDRESS(0x0770ec, 0x576)
 MAC_ADDRESS(0x08d758, 0x7a0)  // anchor-callee (CSprite::DrawTileShadow/DrawShroudTile) + DC source identity
@@ -2448,6 +2380,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
     const TOffset* aLineOffset =
         static_cast<const TOffset*>(
             static_cast<const void*>(map));
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e09ea, unconfirmed in Complete):
     const TDstPixel* const palette = pal.Palette;
     if (!vFlipped) {
         if (!hFlipped) {
@@ -2752,18 +2685,9 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
     }
 }
 
-// E:\gamedcs\cspriteframe.cpp:3776
-// The general-RLE spell-effect pass. Without alpha it is Draw's transparent
-// blit verbatim (`tblit` true), so the whole body below is the alpha case:
-// literal runs are blended half-and-half against what is already on the
-// destination, and every encoded control run is skipped rather than filled -
-// which is the one place it departs from Draw, whose non-literal arm
-// installs palette[code].
-
-// Both delegations follow Draw: the tileset/raw encodings go to DrawTile
-// with a trailing false, the adventure-object encoding through DrawHeroAlpha
-// to DrawAdvObjWithFlagAlpha. The delegated member is spelled `Draw`, as in
-// DC (name-keyed TU state, docs/vc6/behavior-catalog.md C12).
+// Ordinary effects use a transparent blit. With alpha enabled, general
+// RLE literals blend equally with the destination. Control runs still
+// leave the background visible.
 VA(0x0047ef60, 0x47C)
 DC_ADDRESS(0x077664, 0x338)
 MAC_ADDRESS(0x08def8, 0x44c)  // anchor-callee (CSprite::DrawSpellEffect) + DC source identity
@@ -2795,7 +2719,6 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 
     assert(EncodingMethod == eEncodeGeneralRLE);
     const TOffset* aLineOffset;
-    // Retail construction guard 0x6968a7; the copied run code at 0x6968b6.
     DATA_COMPGEN_GUARD(0x006968a7, spellEffectOpaqueRunCodeGuard, kOpaqueRunCode)
     DATA(0x006968b6)
     static const unsigned char kOpaqueRunCode = kGeneralRLEOpaqueRunCode;
@@ -2806,7 +2729,6 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 
     aLineOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
-    // DC 0x77664 local palette, bound after the line table at line 3811.
     const TDstPixel* const palette = pal.Palette;
     if (!hflip) {
         TDstPixel* lineDst =
@@ -2917,6 +2839,12 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
     }
 }
 
+// Work in half-size pixels while clipping. Round each crop edge up
+// independently, then convert the visible span back to source pixels.
+//
+//     source x     0 1 2 3 4 5 6 7
+//     crop [1,7)     . # . # . #       # = sampled
+//     scaled x     0   1   2   3
 DC_ADDRESS(0x07799c, 0x1d0)
 DC_LOC(3949, 103)
 void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
@@ -2989,9 +2917,11 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
     sy -= CroppedY;
 }
 
-// Loki's row/packet model with DC's typed pixel-row cursor, unsigned cell
-// division, separate packet reads and a byte skip flag; the tail tests are
-// positive (`count > 0`) where Loki writes `count != 0`.
+// Sample every other source pixel. An odd tail sets skip so the next
+// run starts on the same sampling grid.
+//
+//     runs      abc|de|fgh
+//     samples   a.c|.e|.g.
 DC_ADDRESS(0x077b6c, 0x1ea)
 DC_LOC(4054, 129)
 void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
@@ -3077,7 +3007,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
                             *out++ = flagcolor;
                         break;
                     }
-                    // Without a flag colour the run falls through.
+                    // Fall through when the flag has no color.
                 default: {
                     unsigned int count = runLength;
                     if (skip)
@@ -3101,10 +3031,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
-// The same Loki row/packet model with positive tail tests (Loki writes
-// `count != 0`). The three-quarter blends' AND width follows div4mask's
-// place in the unit's .bss (the note above DrawTileShadow): a dword in the
-// map editor, whose storage is four-aligned.
+// Follow the same sampling grid as the flag pass, but write only shadows.
 DC_ADDRESS(0x077d58, 0x240)
 DC_LOC(4187, 140)
 void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
@@ -3126,6 +3053,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e2614, unconfirmed in Complete):
     const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
@@ -3174,14 +3102,14 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
                         count--;
                     while (count > 1) {
                         *out = ((*out >> 1) & div2mask)
-                                               + ((*out >> 2) & div4mask);
+                             + ((*out >> 2) & div4mask);
                         out++;
                         count -= 2;
                     }
                     skip = count > 0;
                     if (skip) {
                         *out = ((*out >> 1) & div2mask)
-                                               + ((*out >> 2) & div4mask);
+                             + ((*out >> 2) & div4mask);
                         out++;
                     }
                     break;
@@ -3225,8 +3153,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
-// Loki's row/RLE cursors and four flip branches, with byte skip flags and
-// positive tail tests (Loki writes `count != 0`).
+// Sample the first pixel of each 2x2 square. Read forward on every row,
+// even when a flip reverses the order of destination pixels.
 DC_ADDRESS(0x077f98, 0x606)
 DC_LOC(4330, 469)
 void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
@@ -3597,6 +3525,7 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
     }
 }
 
+// Clip the quarter-size image before converting back to source units.
 DC_ADDRESS(0x0785a0, 0x1d4)
 DC_LOC(4802, 103)
 void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
@@ -3669,11 +3598,8 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
     sy -= CroppedY;
 }
 
-// Loki CSpriteFrame.cpp's quarter-size renderer supplies the packet/switch
-// model; the tests are the positive `> 0` forms where Loki writes
-// `count != 0` and `(count & 3) ? ...`. DC 5118..5119 record the remainder
-// and its four-complement select on consecutive lines; Loki's single
-// conditional statement is kept.
+// At quarter size, skip can carry up to three pixels into the next
+// run. A whole short run can fall between two samples.
 DC_ADDRESS(0x078774, 0x208)
 DC_LOC(4907, 143)
 void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
@@ -3758,10 +3684,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                         unsigned int count = runLength - skip;
                         while (count > 3) {
                             *out++ = flagcolor;
-                            // Retail bug: this run steps by 2 where every
-                            // other quarter-size loop steps by 4, so a flag
-                            // run is drawn too wide. DC 5012 and both retail
-                            // ports retain the decrement.
+                            // Retail bug: Advancing by two here makes
+                            // long flag runs too wide.
                             count -= 2;
                         }
                         if (count > 0) {
@@ -3773,7 +3697,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
                         }
                         break;
                     }
-                    // Without a flag colour the run falls through.
+                    // Fall through when the flag has no color.
                 default: {
                     unsigned int count = runLength - skip;
                     out += (count + 3) / 4;
@@ -3798,8 +3722,7 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
     }
 }
 
-// Loki's packet traversal with positive count/remainder tests (Loki writes
-// `!= 0`); the div4mask AND width is the half-size shadow pass's.
+// Keep the shadow samples aligned with the quarter-size foreground.
 DC_ADDRESS(0x07897c, 0x262)
 DC_LOC(5054, 144)
 void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
@@ -3821,6 +3744,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
     unsigned int cellsPerLine = CroppedWidth / kCellWidth;
     const TOffset* const aCellOffset =
         static_cast<const TOffset*>(static_cast<const void*>(map));
+    // Dead in retail (never read; SoD 3.1 /Od 0x4e4524, unconfirmed in Complete):
     const TDstPixel* const palette = pal.Palette;
     TDstPixel* lineDst = static_cast<TDstPixel*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
@@ -3870,15 +3794,14 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     unsigned int count = runLength - skip;
                     while (count > 3) {
                         *out = ((*out >> 1) & div2mask)
-                                               + ((*out >> 2) & div4mask);
+                             + ((*out >> 2) & div4mask);
                         out++;
                         count -= 4;
                     }
                     if (count > 0) {
                         *out = ((*out >> 1) & div2mask)
-                                               + ((*out >> 2) & div4mask);
-                        // Retail bug: the partial quarter-size shadow
-                        // run does not advance out (as in DC).
+                             + ((*out >> 2) & div4mask);
+                        // Retail bug: Missing out++ after a partial run.
                         skip = 4 - count;
                     }
                     else {
@@ -3895,8 +3818,7 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
                     }
                     if (count > 0) {
                         *out = (*out >> 1) & div2mask;
-                        // Retail bug: the partial quarter-size shadow
-                        // run does not advance out (as in DC).
+                        // Retail bug: Missing out++ after a partial run.
                         skip = 4 - count;
                     }
                     else {
@@ -3928,8 +3850,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
     }
 }
 
-// Loki's row/packet model with positive count/remainder tests (Loki writes
-// `!= 0`).
+// Sample the first pixel of each 4x4 square. In packed rows, track
+// the distance to the next sample across color and transparent runs.
 DC_ADDRESS(0x078be0, 0x67e)
 DC_LOC(5201, 517)
 void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,

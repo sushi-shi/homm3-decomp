@@ -6,9 +6,8 @@
 
 #include "lodfile.h"
 
-// Retail bug (latent): dataBuffer is freed but not cleared, and open()
-// does not reset it, so the first pointAt() on a reopened archive deletes
-// the same buffer again.
+// Retail bug: clear frees dataBuffer without clearing it. The next
+// successful pointAt after reopening can free the old buffer again.
 VA(0x004fa590, 0x77)
 DC_ADDRESS(0x0e908c, 0x34)
 MAC_ADDRESS(0x11b598, 0x5c)
@@ -24,8 +23,7 @@ void LODFile::clear()
     opened = 0;
 }
 
-// Loki h3maped 0x081965b4 preserves the stdio backend. The Dreamcast
-// implementation uses DCftell and its mapped-file cursor instead.
+// Evidence: Loki 0x81965b4 uses stdio. Dreamcast uses a mapped file.
 DC_ADDRESS(0x0e90c0, 0x3e)
 DC_LOC(53, 13)
 int LODFile::GetFileSize()
@@ -40,10 +38,15 @@ int LODFile::GetFileSize()
     return size;
 }
 
-// Loki h3maped 0x08196628 writes a default header and reserves 10,000
-// directory records. Its body stands between GetFileSize and getDataPtr.
-// Complete's CRT loads ftell and fopen before the comparison routine.
-// Dreamcast's LODFile record declares create (type 0x46a5) and emits no body.
+// New archives reserve space for 10,000 entries. Only the first
+// numEntries records belong to the directory.
+//
+//     byte 0       92                     320092
+//          | header | 10000 x 32-byte rows | item data ... |
+//                         offset --------->^
+//
+// Evidence: The first items in H3bitmap.lod and H3ab_bmp.lod start at
+// byte 320092. Loki 0x8196628 writes the same reservation.
 // @dc-unemitted-body: 0x46a5 loki:0x08196628 create__7LODFilePCc
 int LODFile::create(const char* filename)
 {
@@ -66,10 +69,9 @@ int LODFile::create(const char* filename)
     return 0;
 }
 
-// DC's getDataPtr is an ordinary helper called at pointAt line 431. The PC
-// version seeks the archive stream before returning its handle.
+// Position the archive stream at the start of the named item's data.
 //
-// Evidence: the FILE* return fits the SoD 3.1 jump table.
+// Evidence: The FILE* return type fits the SoD 3.1 linker jump.
 DC_ADDRESS(0x0e9100, 0x54)
 MAC_ADDRESS(0x11b5f4, 0x8c)
 DC_LOC(72, 14)
@@ -101,7 +103,6 @@ LODEntry* LODFile::getItemIndex(const char* item_name)
     return NULL;
 }
 
-// Loki h3maped (exist__7LODFilePCc) returns bool through an explicit pair.
 DC_ADDRESS(0x0e9198, 0x26)
 DC_LOC(112, 6)
 bool LODFile::exist(const char* item_name)
@@ -112,9 +113,8 @@ bool LODFile::exist(const char* item_name)
     return false;
 }
 
-// Mac retains both recursive calls. DC's three calls name stricmp.
-// Retail first pulls the CRT comparison behind fread, at the standalone
-// qsort comparator below. Find's OLDNAMES spelling reaches the same code.
+// Search the sorted range [begin,end). Scan the last four entries or
+// fewer directly. A miss always sets matchindex to -1.
 VA(0x004fa660, 0x113)
 DC_ADDRESS(0x0e91c0, 0xf2)
 MAC_ADDRESS(0x11b6f0, 0x148)
@@ -176,11 +176,11 @@ char* LODFile::getErrorString(int LODErr)
     }
 }
 
-// Loki h3maped 0x08196b34. Complete pulls zlib's compress.obj before
-// uncompr.obj. The archive writer can reuse an existing entry's file
-// extent and stores incompressible data without a compression header.
-// Dreamcast's LODFile record declares addItem (type 0x46ab) and emits no
-// body.
+// Keep compressed data when it is no larger than the original. A
+// replacement can reuse the old space if it fits. Otherwise append the
+// data and update the directory, leaving the old bytes in the file.
+//
+// Evidence: Loki 0x8196b34 retains this writer.
 // @dc-unemitted-body: 0x46ab loki:0x08196b34 addItem__7LODFileR8LODEntryPvib
 int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
 {
@@ -220,7 +220,7 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
                 }
             }
         } else {
-            // The original returns without releasing its temporary on this path.
+            // Retail bug: Rejecting a duplicate leaks the temporary buffer.
             return 4;
         }
         if (reuse) {
@@ -252,15 +252,11 @@ int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compre
     return LOD_NO_ERROR;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x59ee00, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Loki h3maped 0x08196fc4, between addItem and LODEntry's constructor as
-// here. Nothing calls it in any native image. It drops the entry from the
-// directory, rewrites the header and directory, and writes one blank entry
-// over the old last slot; the item's data stays in the file. When the name
-// is absent it skips the search and erases the last match, as Loki does.
-// Dreamcast's LODFile record declares deleteItem (type 0x46a5) and emits no
-// body.
+// Dead in retail (never called; SoD 3.1 /Od 0x59ee00, unconfirmed in Complete):
+// Drop the directory record and clear the last slot. The item's data
+// stays in the archive.
+//
+// Evidence: Loki 0x8196fc4 retains this operation.
 // @dc-unemitted-body: 0x46a5 loki:0x08196fc4 deleteItem__7LODFilePCc
 OD_ADDRESS(0x59ee00, 0x159)
 int LODFile::deleteItem(const char* item_name)
@@ -268,8 +264,8 @@ int LODFile::deleteItem(const char* item_name)
     if (!opened)
         return LOD_NOT_OPEN;
 
-    // The unoptimized SoD 3.1 body (/Od 0x59ee00, unreferenced) zeroes two
-    // locals here that nothing reads; their names are not recovered.
+    // Dead in retail (never read; SoD 3.1 /Od 0x59ee22, unconfirmed in Complete):
+    // Loki 0x8196fe1 also zeroes both locals before the lookup.
     int unused1 = 0;
     int unused2 = 0;
 
@@ -279,6 +275,8 @@ int LODFile::deleteItem(const char* item_name)
             return LOD_ITEM_NOT_FOUND;
     }
 
+    // Retail bug: On a miss, exist leaves matchindex at -1. The erase
+    // then points one entry before the directory.
     subindex.erase(subindex.begin() + matchindex);
     header.numEntries = numEntries = subindex.size();
     fseek(fileptr, 0, SEEK_SET);
@@ -290,8 +288,7 @@ int LODFile::deleteItem(const char* item_name)
     return LOD_NO_ERROR;
 }
 
-// DC's seven source rows prove these five
-// stores; inlined in open's vector-resize temporary.
+// Only the first byte of an empty name is initialized.
 DC_ADDRESS(0x0e92f8, 0x38)
 MAC_ADDRESS(0x11b838, 0x1c)
 DC_LOC(226, 10)
@@ -327,10 +324,8 @@ LODFile::~LODFile()
     clear();
 }
 
-// Inlined into the one call site below in the game. It stands between the
-// destructor and open, as Dreamcast's lines (252, 266, 277), Mac's bodies
-// (0x11b934, 0x11b9b0, 0x11ba00) and the editors' out-of-line copy
-// (h3ccmped 0x44a030) order them.
+// New archives use version 500, as in H3ab_bmp.lod. The reader also
+// accepts older headers such as version 200 in H3bitmap.lod.
 DC_ADDRESS(0x0e93bc, 0x60)
 MAC_ADDRESS(0x11b9b0, 0x50)
 DC_LOC(266, 7)
@@ -371,15 +366,8 @@ int LODFile::open(const char* filename, int flags)
     return 0;
 }
 
-// DC set_filemap (lodfile.cpp:341) owns hFile/hFileMap/pFileMem at
-// +0x188/+0x18c/+0x190 and opens a wide WinCE mapping. Complete's LODFile
-// ends at +0x18c and uses stdio for its archive operations.
-
-// _strcmpi, not Dreamcast's stricmp: the editors load LIBCMT's stricmp.obj
-// right behind 87fmod (h3ccmped __strcmpi 0x453270, after _fmod 0x453230),
-// which only a direct __strcmpi reference from this object does. Find's
-// OLDNAMES spelling reaches stricmp.obj in a later search. Chinese SoD 3.1
-// /Od (0x59f320) calls stricmp; the Complete spelling stays.
+// Evidence: The campaign editor links _strcmpi at 0x453270 directly
+// after _fmod. Dreamcast and Chinese SoD 0x59f320 call stricmp.
 DC_ADDRESS(0x0e9654, 0x12)
 DC_LOC(393, 5)
 int __cdecl compare(const void* arg1, const void* arg2)
@@ -396,16 +384,11 @@ void LODFile::sort()
     qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x59f3b0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Loki h3maped's LODFile::pack (0x08197474, between sort and squishme):
-// copies every item's stored bytes into a new "packed.lod" through a
-// 128 KB buffer, rewrites their offsets, drops the nameless and empty
-// entries and writes the compacted directory, padding the removed slots
-// with empty records. Unreferenced in the SoD 3.1 game (/Od 0x59f3b0) and
-// linked out of every retail image. Both buffers go back through scalar
-// delete, as the /Od body has it. Dreamcast's LODFile record declares pack
-// (type 0x46a7) and emits no body.
+// Dead in retail (never called; SoD 3.1 /Od 0x59f3b0, unconfirmed in Complete):
+// Copy the stored bytes of each item into packed.lod, then remove
+// nameless and empty entries from the new directory.
+//
+// Evidence: Loki 0x8197474 retains this operation.
 // @dc-unemitted-body: 0x46a7 loki:0x08197474 pack__7LODFile
 OD_ADDRESS(0x59f3b0, 0x43d)
 int LODFile::pack()
@@ -424,6 +407,7 @@ int LODFile::pack()
     memset(entries, 0, 10000 * sizeof(LODEntry));
     fwrite(&newHeader, sizeof(newHeader), 1, packedFile);
     fwrite(entries, sizeof(LODEntry), 10000, packedFile);
+    // Retail bug: Both arrays in this function use scalar delete.
     delete entries;
     entries = NULL;
 
@@ -440,6 +424,7 @@ int LODFile::pack()
             fwrite(buffer, 1, chunk, packedFile);
             remaining -= chunk;
         }
+        // Retail bug: The open archive now holds offsets into packed.lod.
         subindex[i].offset = position;
     }
     delete buffer;
@@ -466,9 +451,9 @@ int LODFile::pack()
     return 0;
 }
 
-// Loki h3maped 0x08197930. Retail pulls realloc.obj directly behind
-// lodfile's ftell, fopen, fread and stricmp members, before misc.obj's
-// lseek. No other retained member of the LOD reader calls realloc.
+// Rewrite every entry in place or append it, requesting compression.
+//
+// Evidence: Loki 0x8197930 retains this operation.
 int LODFile::squishme()
 {
     if (!opened)
@@ -484,7 +469,7 @@ int LODFile::squishme()
         read(buffer, entry.size);
         addItem(entry, buffer, 0, true);
     }
-    // The native caller pairs realloc with array deletion.
+    // Retail bug: The buffer came from realloc.
     delete[] buffer;
     return LOD_NO_ERROR;
 }
@@ -510,6 +495,15 @@ bool LODFile::pointAt(const char* itemName)
     }
 }
 
+// A compressed item is unpacked in full on the first read. Later reads
+// use the same buffer until pointAt selects another item.
+//
+//   raw      fileptr -> [ requested bytes ] ...
+//   packed   fileptr -> [ csize bytes ] -> [ size bytes in memory ]
+//                                                ^ dataPos
+//
+// Retail bug: The caller must keep numBytes inside the current item.
+// A longer read can cross the file extent or overrun the unpacked buffer.
 VA(0x004fab20, 0x114)
 DC_ADDRESS(0x0e96e0, 0x188)
 MAC_ADDRESS(0x11bbf4, 0x174)

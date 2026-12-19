@@ -1,9 +1,5 @@
-// Provisional compiland name. Retail has a separate game-context data unit
-// between inputmgr and kb; no Dreamcast source filename survives for it.
-// inputmgr's final body ends at 0x4eccca and its locale-id guard is 0x4eccd0.
-// This unit initializes the context selector at 0x4eccf0 and the feature
-// table at 0x4ecd00, then emits bitset<4>::set at 0x4ecde0 and its own
-// locale-id guard at 0x4ece40. kb's terrain initializers start at 0x4ece60.
+// Evidence: The Windows object follows inputmgr and precedes kb.
+// The source file name is inferred.
 #include "va.h"
 
 #include <windows.h>
@@ -11,25 +7,16 @@
 
 #include "gamecontext.h"
 
-// The context reference is bound once by the retail startup body at 0x4eccf0.
-// Its backing int at 0x67f554 starts at Complete's context ordinal, 3.
-// A named reference emits exactly that eleven-byte store/return in VC6;
-// a pointer initializer is static data, and a literal-bound const reference
-// emits an additional backing-value store. All reviewed consumers load the
-// binding before reading its level; none rebind it. SoD 3.1 (replaced in
-// Complete): it starts at 2 and the Armageddon's Blade file probe
-// (detect_current_install_level below) raises it to 3.
+// The game starts at the SoD level. Finding all the Armageddon's Blade
+// files enables the full set of features.
 DATA(0x0067f554)
 static t_install_level g_defaultGameContext = GAME_CONTEXT_SOD;
 
-// The Armageddon's Blade file names the installed-game probe looks for,
-// stored XOR-scrambled (h3blade.exe, data\h3ab_bmp.lod, data\h3ab_spr.lod,
-// data\h3ab_ahd.snd, data\h3ab_ahd.vid). toggleBladeFileNames applies the
-// same keys again, so each call flips them between scrambled and plain.
-// The names here are descriptive; no native spelling survives.
+// The installation check needs the executable, two LODs, sound and video.
+// The names are readable only during the check.
 //
-// Evidence: Chinese SoD 3.1 data 0x80ece0-0x80ed3a and the toggle at
-// 0x589ff0; English SoD 3.1 toggles its copy at 0x4ed1e0.
+// Evidence: Chinese SoD 3.1 stores these names at 0x80ece0 and toggles
+// them at 0x589ff0. English SoD 3.1 has the same operation at 0x4ed1e0.
 static char g_bladeExecutable[12] = {
     0x3b, 0x6f, 0x3e, 0x61, 0x32, 0x38, 0x39, 0x23,
     0x36, 0x24, 0x39, 0x0d,
@@ -86,12 +73,13 @@ VA_COMPGEN(0x004eccf0, 0xb, STATIC_CTOR, g_installedGameContext)
 DATA(0x0069923c)
 const t_install_level& g_installedGameContext = g_defaultGameContext;
 
-// Four unsigned-long bitsets with successive masks 1, 3, 5 and 15. Game and
-// single-selection readers index this table by the context selector and
-// test individual feature bits. Each entry is a t_install_level_traits built
-// from an explicit bitset temporary, as is artifact's slot table; readers
-// use each entry as the bitset. Only <bitset> is included, not <iostream>.
-// Mac's table is built by a different compiland's initializer.
+// Each row gives the feature bits for one installation.
+//
+//                    RoE   AB   SoD   bit 3
+//     RoE             +    .     .       .
+//     AB              +    +     .       .
+//     SoD             +    .     +       .
+//     Complete        +    +     +       +
 VA_COMPGEN(0x004ecd00, 0xd4, STATIC_CTOR, g_gameContextFeatures)
 DATA(0x00699240)
 const t_install_level_traits g_gameContextFeatures[4] = {
@@ -116,31 +104,12 @@ public:
     ~TBladeFileNames() { toggleBladeFileNames(); }
 };
 
-// The map editor passes its game directory. The game passes the current
-// directory. Complete already enables all four features at startup.
+// Stop at the first missing file. The scoped names are restored on
+// every exit, including an early return.
 //
-// Evidence: the map editor retains a separate ret at 0x4e3ca0 between
-// the feature table initializer and bitset<4>::set. Its only caller,
-// InitInstance (0x45c9d1), pushes the directory and pops it after the call.
-// EarlySetup passes the directory in ECX to the folded ret at 0x5bc690.
-// Mac 0x10f294 calls a blr at 0x221ee0. The name is inferred. Chinese
-// SoD's incremental jump 3677 bounds the original symbol to 2946-2947,
-// and detect_current_install_level(const char*) under cdecl gives 2947.
-//
-// SoD 3.1 (replaced in Complete): the context default starts at 2 and this
-// function detects an installed Armageddon's Blade. A scoped object
-// unscrambles the five file names (stored XOR-scrambled in .data, with a
-// const table of the five pointers) and scrambles them again on exit. For
-// each name it copies the path into a std::string, appends a backslash when
-// the path does not end in one, appends the name and returns at the first
-// GetFileAttributesA failure; when all five exist it stores 3 into the
-// context default. Complete starts the default at 3 and has no names, no
-// table and no toggle. See docs/versions/sod-3.1-chs.md, "Installed-game
-// detection".
-//
-// Evidence: Chinese SoD 3.1 toggle 0x589ff0, probe 0x58a6e0, scope object
-// 0x58a830/0x58a860, table 0x7c69f4, names 0x80ece0, default 0x80ecdc = 2;
-// the SoD hunk compiles all fifteen gamecontext bodies exact at /ZI.
+// Evidence: Chinese SoD 3.1 constructs the guard at 0x58a830 and destroys
+// it at 0x58a860. The inferred function name fits the linker jump to
+// 0x58a6e0.
 MAC_ADDRESS(0x221ee0, 0x4)
 void detect_current_install_level(const char* path)
 {

@@ -1,4 +1,3 @@
-// 15 functions in link order.
 #include "va.h"
 
 #include <limits>
@@ -11,12 +10,10 @@
 #include "hsv.h"
 #include "pcx.h"
 
-// Dreamcast exposes these three source helpers as standalone bitmap24.cpp
-// functions; all are inlined into AdjustHSV. The ftol dossier proves its
-// double parameter and sole named local, const unsigned long magic. DC
-// bitmap24.cpp:40 initializes magic, line 42 updates d, and line 43 reads
-// its low word. Declared inline because the editors' /Ob1 Libraries build
-// still expands it in HSVToRGB.
+// The bias puts the rounded integer in the low 32 bits of the double.
+//
+// Evidence: Dreamcast records d and magic. The editors' /Ob1 build
+// expands this helper in HSVToRGB.
 DC_ADDRESS(0x0525b4, 0x62)
 DC_LOC(39, 5)
 static inline long ftol(double d)
@@ -159,12 +156,11 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
          dst->GetWidth(), dst->GetHeight(), dst->GetPitch());
 }
 
-// Dreamcast proves the clipped rectangle,
-// source pointer, three channel-scale locals, nested row/pixel scopes and the
-// two GetPitch boundaries; Complete converts 24-bit to 16-bit channels.
-// Dreamcast line 342 advances both row pointers after the inner pixel loop.
-// SoD 3.1 /Od 0x4937f0 form: the clip arithmetic, the early return, out
-// before in, and red, green, blue computed and joined in that order.
+// Convert three BGR bytes to one display pixel while drawing.
+//
+//            B       G       R
+// Source  bbbbbbbb gggggggg rrrrrrrr
+// 565     rrrrr gggggg bbbbb          (high bits of each byte)
 VA(0x0044f010, 0x161)
 DC_ADDRESS(0x052968, 0x13e)
 MAC_ADDRESS(0x05d00c, 0x210)  // source-order bracket + RGB mask/data flow
@@ -194,8 +190,7 @@ void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
-    // The later-revision declaration order, with all three DC-named
-    // scale locals.
+    // Each multiplier is the bit immediately above the channel's mask.
     const unsigned int rm1 = (Bitmap16Bit::red_mask << 1) & ~Bitmap16Bit::red_mask;
     const unsigned int gm1 = (Bitmap16Bit::green_mask << 1) & ~Bitmap16Bit::green_mask;
     const unsigned int bm1 = (Bitmap16Bit::blue_mask << 1) & ~Bitmap16Bit::blue_mask;
@@ -257,6 +252,7 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
             float v;
             RGBToHSV(r, g, b, &h, &s, &v);
 
+            // Follow the shorter arc around the color wheel. Hue 1 wraps to 0.
             if (hue_adjust >= 0.0f) {
                 float delta = hue - h;
                 h += hue_adjust * delta;
@@ -307,9 +303,8 @@ DC_LOC(446, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
 {
-    // Retail reads all three hue offsets from adjacent float statics
-    // {0, 1/3, 2/3} of this object's .rdata (h3ccmped 0x491534; the same
-    // three in the game and the map editor), not from shared constants.
+    // Evidence: The game and both editors store three adjacent hue
+    // constants here (campaign editor 0x491534).
     static const float redHue = 0.0f;
     static const float greenHue = 1.0f / 3.0f;
     static const float blueHue = 2.0f / 3.0f;

@@ -1,10 +1,11 @@
-// 2 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
 #include <string.h>
 
 #include "resource.h"
 
+// A null name disables reference counting. Even an empty string counts
+// as a supplied name and starts with zero references.
 VA(0x00558720, 0x4E)
 DC_ADDRESS(0x120934, 0x68)
 MAC_ADDRESS(0x151400, 0x7c)

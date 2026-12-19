@@ -1,33 +1,23 @@
-// resrce.h - original CodeView owner of resource and its inline accessors.
 #ifndef HOMM3_RESRCE_H
 #define HOMM3_RESRCE_H
 
 #include "va.h"
 
-// Dreamcast CodeView EResourceType 0x1774 preserves this order and both
-// names for 0 and 16. SoD routes 74 through 78 to the default case.
+// Several formats share a type code. Both bitmap names mean an
+// indexed eight-bit image.
 enum EResourceType {
     RType_invalid = -1,
     RType_misc = 0,
     RType_null = 0,
-    // Complete's common missing-resource reporter maps switch value 1 to
-    // the literal "data"; NH3API's cross-build enum independently names it.
     RType_data = 1,
-    // Both retail text-resource constructors pass 2 to the base ctor.
     RType_text = 2,
     RType_bitmap = 16,
     RType_bitmap8 = 16,
-    // Bitmap24Bit's retail constructors pass 0x11 to resource::resource.
     RType_bitmap24 = 17,
-    // The remaining bitmap and sprite values are the Dreamcast EResourceType
-    // roster verbatim. Retail's RemapGraphics/SaturateGraphics jump tables
-    // independently prove the values they dispatch (18, 66..71 and 73).
     RType_bitmap16 = 18,
     RType_bitmap565 = 19,
     RType_bitmap555 = 20,
     RType_bitmap1555 = 21,
-    // Byte-proven by sample::sample (0x566da0 pushes 0x20 into the base
-    // ctor).
     RType_sfx = 32,
     RType_midi = 48,
     RType_sprite = 64,
@@ -41,29 +31,17 @@ enum EResourceType {
     RType_spriteframe = 72,
     RType_combat_hero = 73,
     RType_advmask = 79,
-    // Byte-proven by font::font (0x4b5070 pushes 0x50 into the base ctor).
     RType_font = 80,
     RType_palette = 96
 };
 
-// PROVEN layout (retail ctor 0x558720): vptr, Name char[13]@4 (12-char
-// strncpy + forced NUL at +0x10), resType@0x14, ReferenceCount@0x18 -
-// the Dreamcast roster verbatim, size 0x1c. Retail vtable 0x640ffc:
-//   slot 0  0x558770  scalar deleting destructor (uncarved entry)
-//   slot 1  0x55d0f0  Dispose - the base cache-removal body
-//   slot 2  _purecall - the resource-size query; concrete derived bodies
-//                     return their fixed extent plus owned data bytes
-// Complete adds the Dispose/get_memory_usage virtual interface. Pinned DC resource
-// types 0x1037/0x1dc9 (field lists 0x1860/0x1dca) have only destructor
-// virtuals at slot 0, and ordinary AddRef/Release; neither added method is
-// present. DC's full derived-class records also lack these overrides.
-// Bitmap816's zBufferDraw starts at DC slot 1, shifted to retail slot 3,
-// independently confirming the two inserted resource slots. The exact
-// Windows-only filters cite each retained body's retail vtable slot.
+// Resource names fit an 8.3 filename and its terminator. Dispose drops
+// a reference and handles removal from the cache.
+//
+// Evidence: Windows adds virtual Dispose and get_memory_usage after the
+// destructor. Bitmap816's zBufferDraw moves from slot 1 to slot 3.
 class resource {
 public:
-    // Dreamcast resource types 0x1037 and 0x1dc9 give the alias and
-    // Name the same char[13] array record (0x184e).
     typedef char TResourceName[13];
 
     resource(const char* newName, EResourceType newType);
@@ -89,7 +67,6 @@ public:
             --ReferenceCount;
         return ReferenceCount;
     }
-    // Dreamcast declares this accessor without a source location.
     // @dc-declaration-only: 0x185c
     inline int GetReferenceCount() const;
 
@@ -100,7 +77,7 @@ private:
 
 public:
     virtual void Dispose();  // slot 1, base body 0x55d0f0
-    virtual int get_memory_usage() const = 0;  // slot 2, pure at the base
+    virtual int get_memory_usage() const = 0;
 };
 SIZE(resource, 28);
 

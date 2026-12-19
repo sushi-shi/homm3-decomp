@@ -1,14 +1,14 @@
-// 3 functions and a scalar deleting destructor in link order.
 #include "va.h"
 
 #include <string.h>
 
 #include "sample.h"
 
-// Mac embeds a native sound owner that decodes RIFF/WAVE or AIFF/AIFC
-// before playback; Windows Miles receives the copied file bytes directly.
+// Miles plays the copied file bytes. The sample can outlive the loader's
+// temporary buffer.
 //
-// Evidence: the writable char* source fits the SoD 3.1 jump table.
+// Evidence: Mac decodes RIFF/WAVE or AIFF/AIFC in its own sound object.
+// The writable char* source fits the Chinese SoD jump.
 VA(0x00566da0, 0x8E)
 DC_ADDRESS(0x129b3c, 0xe)
 MAC_ADDRESS(0x15da8c, 0x84)
@@ -42,8 +42,6 @@ sample::~sample()
     memSample.memVolume = 0;
 }
 
-// The third sample vtable entry; its constant is the complete 0x34-byte
-// object followed by owned sample data.
 VA(0x00566e90, 0x07)
 MAC_ADDRESS(0x15dbf4, 0xc)
 OD_ADDRESS(0x655900, 0x1c)

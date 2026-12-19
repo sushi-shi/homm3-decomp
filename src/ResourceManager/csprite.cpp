@@ -7,18 +7,14 @@
 #include "cspriteframe.h"
 #include "palette.h"
 
-// DC's const draw/accessor bodies first test *Sp_loaded (object +0x20) and
-// call SpriteDataReload when zero, which reads DEF data, rebuilds
-// sequences/frames and palettes, then sets the loaded flag. Complete
-// instead loads them in ResourceManager::getSprite; its +0x20 field is the
-// owned palette and there is no reload guard. The DC-only alpha and scaled
-// wrappers below keep their frame calls with this ownership model.
+// ResourceManager::GetSprite builds all sequences when it loads a DEF.
+// A sequence holds references to named frames in the resource cache.
+//
+// Evidence: Dreamcast checks Sp_loaded in the accessors and calls
+// SpriteDataReload on demand. Windows stores the palette pointer at +0x20.
 
-// CSprite vtable slot 0.
 VA_COMPGEN(0x0047b8f0, 0x21, SCALAR_DELETING_DTOR, CSprite)
 
-// Complete omits the DC heap-allocated Sp_loaded cache flag. The seven
-// remaining owned fields have the same null/zero initial state.
 DC_ADDRESS(0x07215c, 0x80)
 DC_LOC(82, 5)
 CSprite::CSprite()
@@ -27,9 +23,8 @@ CSprite::CSprite()
 {
 }
 
-// Retail bug (latent): validSeqMask is set only when the type has
-// sequences; for a type GetNumSeqs answers with 0 the destructor tests and
-// frees an uninitialized pointer.
+// Retail bug: If GetNumSeqs returns zero, the destructor tests an
+// uninitialized validSeqMask pointer.
 VA(0x0047b920, 0x118)
 DC_ADDRESS(0x0721dc, 0xa6)
 MAC_ADDRESS(0x08a37c, 0xd4)
@@ -74,9 +69,8 @@ CSprite::~CSprite()
     }
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x4d7870, unconfirmed in
-// Complete): unlike the destructor, clear resets the released pointers
-// so the sprite can be reused.
+// Dead in retail (never called; SoD 3.1 /Od 0x4d7870, unconfirmed in Complete):
+// clear resets the released pointers but leaves numSequences unchanged.
 DC_ADDRESS(0x07234c, 0x8c)
 DC_LOC(147, 30)
 void CSprite::clear()
@@ -159,9 +153,9 @@ void CSprite::SetPalette(const unsigned short* pal)
     p = new TPalette16(pal);
 }
 
-// The stored 24-bit palette reaches TPalette16 through TPalette24's
-// implicit conversion: Dreamcast line 222 holds the whole call, and SoD 3.1
-// /Od (0x4d7ce0) builds no named TPalette24 ahead of the conversion.
+// Rebuild the display palette from the original 24-bit colors.
+//
+// Evidence: SoD 3.1 /Od 0x4d7ce0 converts p24->Palette through a temporary.
 VA(0x0047bc00, 0xb8)
 DC_ADDRESS(0x072538, 0x52)
 MAC_ADDRESS(0x08a684, 0xa8)
@@ -172,9 +166,6 @@ void CSprite::ResetPalette()
     SetPalette(TPalette16(p24->Palette));
 }
 
-// DC 228 returns the unsigned-short table, not the bootstrap palette view.
-// The older SpriteDataReload guard depends on cache fields absent from this
-// class (as in its GetNumFrames and IsValidSeq accessors).
 VA(0x0047bcc0, 0x0e)
 DC_ADDRESS(0x07258c, 0x2c)
 MAC_ADDRESS(0x08a72c, 0x1c)  // vtable-era TU order + p/data layout
@@ -185,8 +176,6 @@ unsigned short* CSprite::GetPalette()
     return p ? p->Palette : NULL;
 }
 
-// As in the retained non-const overload, Complete owns its palette directly;
-// the DC Sp_loaded/SpriteDataReload cache guard has no Complete fields.
 DC_ADDRESS(0x0725b8, 0x70)
 DC_LOC(232, 3)
 const unsigned short* CSprite::GetPalette() const
@@ -217,7 +206,7 @@ void CSprite::Draw(int seqnum, int framenum, int sx, int sy, int sw, int sh,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, tblit);
 }
 
-// SoD 3.1 /Od 0x4d8010 form: the named size.
+// Counts the sprite itself, excluding its sequences, frames and palettes.
 VA(0x0047bd50, 0x06)
 MAC_ADDRESS(0x08a810, 0x8)  // CSprite vtable slot 2 + literal sizeof(CSprite)
 OD_ADDRESS(0x4d8010, 0x1d)
@@ -413,7 +402,7 @@ void CSprite::DrawHeroAlpha(int seqnum, int framenum, int sx, int sy,
         sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip);
 }
 
-// The retained Complete bitmap facade instead uses DrawCreature(..., 0).
+// A combat hero uses the creature renderer with no outline.
 DC_ADDRESS(0x072ea8, 0x8c)
 DC_LOC(396, 5)
 void CSprite::DrawCombatHero(int seqnum, int framenum, int sx, int sy,
@@ -541,8 +530,10 @@ const char* CSprite::GetSpriteTypeName(const int type)
     }
 }
 
-// SoD 0x4d92b1 sends the unused values 74 through 78 to the default
-// arm at 0x4d92a8. The three explicit zero cases go to 0x4d92a4.
+// Return the number of sequence slots, including any absent from the DEF.
+//
+// Evidence: SoD 3.1 /Od 0x4d92b1 sends 74 through 78 to the default
+// branch at 0x4d92a8. The three explicit zero cases go to 0x4d92a4.
 VA(0x0047c1d0, 0x6c)
 DC_ADDRESS(0x07342c, 0x3a)
 MAC_ADDRESS(0x08b03c, 0x50)
@@ -572,7 +563,7 @@ int CSprite::GetNumSeqs(int type)
     }
 }
 
-// The debug strings and switch tables retain the animation-file vocabulary.
+// The animation names are specific to the sprite type.
 DC_ADDRESS(0x073468, 0x416)
 DC_LOC(605, 165)
 int CSprite::GetSequenceID(int type, const char* name)
