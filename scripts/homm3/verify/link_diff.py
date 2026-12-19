@@ -2647,7 +2647,10 @@ def data_layout(linked: list, expected: Pe, candidate: Pe
     return len(breaks), len(spacing), breaks, spacing
 
 
-def measure(candidate_path: Path = CANDIDATE) -> Report:
+def measure(candidate_path: Path = CANDIDATE, objs_dir: Path | None = None) -> Report:
+    """The report of `candidate_path`, linked from the objects in `objs_dir`
+    (the image's compiled objects by default; the forced link's copies)."""
+    objs_dir = objs_dir or ROOT / _image_path("build/objdiff/base")
     retail = common.load_image()[0].data
     edits = read_edits()
     view, findings = link_view(bytes(retail), edits)
@@ -2675,8 +2678,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     details["stale"] = stale_objects(ROOT / _image_path("build/objdiff/base"),
                                      ROOT / _image_path("build/gen/address_identities.tsv"),
                                      ROOT / _image_path("build/delink"))
-    contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
-                             lib_dirs)
+    contribs = contributions(symbols, identities, objs_dir, lib_dirs)
     import_thunks(contribs, symbols, identities, candidate)
     place_candidate(contribs, candidate)
     counts["initializers"], details["initializers"] = pair_initializers(
@@ -3043,6 +3045,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="homm3 verify link-diff",
                                      description=__doc__.splitlines()[0])
     parser.add_argument("--candidate", type=Path, default=CANDIDATE)
+    parser.add_argument("--objects", type=Path, default=None,
+                        help="the objects the candidate was linked from (default: the "
+                             "image's compiled objects; the forced link's copies)")
     parser.add_argument("--update", action="store_true",
                         help="bank the current gated counts as the ceiling")
     parser.add_argument("--detail", action="append", default=[],
@@ -3055,7 +3060,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[link-diff] no candidate at {args.candidate}; run `homm3 link`",
               file=sys.stderr)
         return 1
-    report = measure(args.candidate)
+    report = measure(args.candidate, args.objects)
     stale = report.details.get("stale", [])
     if stale:
         print(f"[link-diff] WARNING {len(stale)} object(s) are newer than "

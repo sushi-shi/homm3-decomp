@@ -6,6 +6,8 @@ retail HEROES3.EXE) under Wine over the compiler's base objects.
 The retail link uses the unmodified linker with the pinned native
 runtime. --stock-icf selects a separate output directory for comparisons.
 --probe-layout tries relative moves on copies of the input objects.
+--forced is the forced link (homm3.build.forced_link): retail's order and
+fold survivors stated on copies of the objects, a separate output.
 The game links with the real CRT and vendor imports. Every link
 requires a successful exit and no unresolved or duplicate symbols. A clean
 link alone does not establish runtime correctness. The `.map`
@@ -420,10 +422,12 @@ def runtime_intact() -> bool:
 
 
 def native_crt_linker(link: Path, *, name: str | None = None,
-                      folder: Path | None = None) -> Path:
+                      folder: Path | None = None, patch=None) -> Path:
     """A byte-for-byte copy of LINK.EXE that loads the pinned native
     MSVCRT.DLL. The Chinese SoD link passes its own name and folder to
-    keep the RTM linker and its companion DLLs together.
+    keep the RTM linker and its companion DLLs together. The forced link
+    passes `patch` (homm3.build.icf_order.patch_linker) and its own name:
+    LINK.EXE's bytes with the fold-survivor tie-break.
 
     MSVCRT is a KnownDLL, so wine loads it from the prefix's 32-bit system
     directory: the native file goes there and a Wine AppDefaults override
@@ -443,7 +447,11 @@ def native_crt_linker(link: Path, *, name: str | None = None,
                 shutil.copyfile(path, copy)
     name = name or NATIVE_CRT_LINKER
     copy = folder / name
-    if not (copy.is_file() and filecmp.cmp(copy, link, shallow=False)):
+    if patch is not None:
+        body = patch(link.read_bytes())
+        if not (copy.is_file() and copy.read_bytes() == body):
+            copy.write_bytes(body)
+    elif not (copy.is_file() and filecmp.cmp(copy, link, shallow=False)):
         shutil.copyfile(link, copy)
     key = rf"HKEY_CURRENT_USER\Software\Wine\AppDefaults\{name}\DllOverrides"
     output, _rc = run_wine(["wine", "reg", "query", key, "/v", "msvcrt"], folder)
@@ -617,6 +625,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--probe-layout", type=Path, metavar="FILE",
                     help="diagnostic only: try .text and .bss order on object copies "
                          "(docs/reference/link-layout.md)")
+    ap.add_argument("--fold-survivors", type=Path, metavar="FILE",
+                    help="forced link only: keep each row's copy of its /OPT:ICF group "
+                         "(homm3.build.icf_order), with the tie-breaking LINK copy")
+    ap.add_argument("--forced", nargs="?", const="text,data,bss,fold", metavar="KINDS",
+                    help="the forced link: retail's order (text, data, bss) and fold "
+                         "survivors (fold) on copies of the objects, into "
+                         "build/<image>/exe/forced (homm3.build.forced_link)")
     ap.add_argument("--study", action="store_true",
                     help="the layout study: name order (or --order/--obj), "
                          "/OPT:NOREF /OPT:NOICF, /NODEFAULTLIB + explicit libraries")
@@ -634,6 +649,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("flags", nargs=argparse.REMAINDER,
                     help="extra link flags after `--`.")
     args = ap.parse_args(argv)
+    if args.forced:
+        from homm3.build.forced_link import run
+        return run(tuple(k for k in args.forced.split(",") if k))
     if args.out is None:
         target = HOMM3_DIR / candidate()
         if args.probe_layout or args.stock_icf:
@@ -654,8 +672,8 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, OSError) as exc:
         die(f"retail link line: {exc}")
     study = bool(args.study or args.order or args.obj or line is None)
-    if study and (args.probe_layout or args.stock_icf):
-        ap.error("--probe-layout and --stock-icf require the retail link line")
+    if study and (args.probe_layout or args.stock_icf or args.fold_survivors):
+        ap.error("--probe-layout, --stock-icf and --fold-survivors require the retail link line")
     if args.base is None:
         from homm3.core import common
         args.base = hex(common.load_image()[0].image_base)
@@ -707,13 +725,14 @@ def main(argv: list[str] | None = None) -> int:
         rsp_lines += ["/NODEFAULTLIB", "/ENTRY:WinMainCRTStartup"]
         rsp_lines += ["/OPT:NOREF", "/OPT:NOICF"] if args.keep_all else ["/OPT:REF"]
     else:
-        objs, archives = retail_inputs(out.parent, link, Path(args.objs_dir), line.merges)
+        objs_dir = Path(args.objs_dir)
         if args.probe_layout:
-            from homm3.build.layout_probe import probe_inputs
+            from homm3.build.layout_probe import probe_folder
             try:
-                objs = probe_inputs(objs, args.probe_layout, out.parent / "probe-objects")
+                objs_dir = probe_folder(objs_dir, args.probe_layout, out.parent / "probe-objects")
             except (ValueError, OSError) as exc:
                 die(f"{args.probe_layout}: {exc}")
+        objs, archives = retail_inputs(out.parent, link, objs_dir, line.merges)
         built = {path.name.lower(): path for path in archives}
         searched = [HOMM3_DIR / folder for folder in line.libpaths] + [msvc / "lib"]
         libraries = list(args.lib)
@@ -724,6 +743,16 @@ def main(argv: list[str] | None = None) -> int:
             if library is None:
                 die(f"missing library {name}")
             libraries.append(str(library))
+        if args.fold_survivors:
+            from homm3.build import icf_order
+            try:
+                objs, libraries, first = icf_order.marked_inputs(
+                    objs, libraries, icf_order.read_table(args.fold_survivors),
+                    out.parent / "icf-marked", searched)
+            except (ValueError, OSError) as exc:
+                die(f"{args.fold_survivors}: {exc}")
+            if first:       # a marked default library: found ahead of the toolchain's
+                searched = [out.parent / "icf-marked", *searched]
         rsp_lines += line.flags + [f'/LIBPATH:"{winepath_w(folder)}"' for folder in searched]
         if line.resources:
             from homm3.build import resources
@@ -741,7 +770,13 @@ def main(argv: list[str] | None = None) -> int:
     rsp = out.parent / (out.stem + ".objs.rsp")
     rsp.write_text("\n".join(rsp_lines) + "\n")
 
-    linker = link if study else native_crt_linker(link)
+    if study:
+        linker = link
+    elif args.fold_survivors:
+        from homm3.build.icf_order import patch_linker
+        linker = native_crt_linker(link, name="link-icf.exe", patch=patch_linker)
+    else:
+        linker = native_crt_linker(link)
     output, rc = run_wine(["wine", str(linker), f"@{winepath_w(rsp)}"],
                           out.parent, env=None if study else retail_clock())
     if not study and not runtime_intact():
@@ -761,7 +796,7 @@ def main(argv: list[str] | None = None) -> int:
     shown = out.relative_to(HOMM3_DIR) if out.is_relative_to(HOMM3_DIR) else out
     mode = "study" if study else "retail line"
     if not study:
-        mode += ", stock ICF"
+        mode += ", stated fold survivors" if args.fold_survivors else ", stock ICF"
     if args.probe_layout:
         mode += ", diagnostic layout"
     print(f"[link] {len(objs)} objs ({mode}) -> {shown} ({out.stat().st_size} B) + {mapf.name}")

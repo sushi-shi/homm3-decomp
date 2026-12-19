@@ -1854,7 +1854,10 @@ survivors remain a diagnostic reference for that search.
   reversed stable sort 74; none is a better runtime.
 
 The following historical experiment forced one member per group. The
-comparator modification and input marking have since been removed.
+stock link no longer uses the comparator modification or the input
+marking; the editors' separate forced link does
+([editor link](editor-link.md#the-forced-link-2026-12-19)), with a mark
+of 0xFFFF instead of 1.
 See the [current link result](#complete-link-result-2026-12-19).
 
 - **LINK.** `link-icf.exe` is the pinned LINK.EXE with its ICF comparator

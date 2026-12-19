@@ -579,23 +579,26 @@ def _map_key(tag: str) -> str:
     return tag.lower()
 
 
-def survivor_table(link: VerboseLink, rsp: Path, candidate: Path):
+def survivor_table(link: VerboseLink, rsp: Path, candidate: Path, placed=None):
     """(rows, notes): retail's survivor of each fold group the verbose link
     prints, as `icf_order.Survivor` rows, and one note per group the rule
-    could not settle or whose members land on several retail bodies."""
+    could not settle or whose members land on several retail bodies.
+    `placed` is link-diff's (retail, candidate, size, nonexact) list of the
+    candidate when the caller has measured it already."""
     from collections import Counter, defaultdict
     from homm3.build.icf_order import Survivor
     from homm3.compare.canonicalize import CoffObject
     from homm3.core.common import load_image
     from homm3.verify import link_diff as ld
 
-    report = ld.measure(candidate)
+    if placed is None:
+        placed = ld.measure(candidate).placed
     base = 0x400000
     retail_pe = ld.Pe.read(bytes(load_image()[0].data))
     retail = _flat(retail_pe)
     text = next((start, start + vsize) for name, start, vsize, _r, _s in retail_pe.sections
                 if name == ".text")
-    to_retail = {cva: rva + base for rva, cva, _size, _ne in report.placed}
+    to_retail = {cva: rva + base for rva, cva, _size, _ne in placed}
     where: dict[tuple[str, str], int] = {}
     for symbol in ld.read_map(candidate.with_suffix(".map")):
         where.setdefault((_map_key(symbol.tag), symbol.name), symbol.va)
