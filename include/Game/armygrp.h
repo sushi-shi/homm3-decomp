@@ -302,6 +302,8 @@ bool SpellTargetsASingleArmy(int spell, int sslevel);
 // Magic terrain can change morale, luck and spell mastery.
 //
 // Evidence: ten SoD 3.1 jump table entries support TSpecialTerrainType.
+// No native record names the values; the MAGIC_TERRAIN_ labels are
+// NH3API's.
 enum TSpecialTerrainType {
     MAGIC_TERRAIN_INVALID = -1,
     MAGIC_TERRAIN_COAST = 0,

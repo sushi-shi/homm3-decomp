@@ -7,7 +7,9 @@
 // Evidence: Dreamcast 0x1d96 supplies the first 128 names. The heroes
 // changed in some slots. For example, Complete assigns slots 0 through
 // 3 to Orrin, Valeska, Edric and Sylvia, and gives Cuthbert slot 10.
-// Catherine moved from 128 to 146. Later names follow NH3API.
+// Catherine moved from 128 to 146. The later names spell the display
+// names from hotraits.txt in the same style. Lich and Drake mark the
+// second Lord Haart and Mutare.
 // The editor takes THeroID keys by reference. Using int keys introduces
 // conversions in the identity and placeholder dialogs and on map saves.
 enum THeroID {

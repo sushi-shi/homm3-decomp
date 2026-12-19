@@ -13,6 +13,9 @@ class Bitmap816;
 class heroWindow;
 
 // Modal dialogs return a button ID or a timeout.
+//
+// Evidence: No native record names the replies. CANCEL, OK, ACCEPT and
+// DECLINE are NH3API's labels for the same values.
 enum EDialogReturnType {
     DIALOG_RETURN_TIMEOUT = 9999,
     // Recruiting temporarily dims this button in windows below the dialog.

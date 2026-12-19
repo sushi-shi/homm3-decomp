@@ -181,7 +181,8 @@ enum ECombatGateHex {
 
 // Pending combat action, also sent in the combat network message.
 //
-// Evidence: ProcessNextAction dispatches 1..12. The labels follow NH3API.
+// Evidence: ProcessNextAction dispatches 1..12. No native record names
+// the actions; the labels are NH3API's.
 // berserk_attack chooses 6 for melee, GoBerserk chooses 7 for ranged
 // attacks and both skip the turn with 12 if there is no target.
 enum ECombatAction {
