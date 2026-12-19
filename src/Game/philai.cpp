@@ -1556,22 +1556,42 @@ void AI_trade_resources(int playerId, const int* costs, int number)
 //
 //     d = 10 * damage per cast / army value
 //
-// and the same table gives two estimates. The game uses the lower.
+// which counts a point of damage as ten points of army value, so d is
+// the enemy value one cast removes, measured in armies. The table gives
+// two estimates of what the spell is worth and the game uses the lower.
 //
-//   m_castCurve, indexed by the casts the hero's mana allows (0..13):
-//       estimate = d * m_castCurve[casts]
-//     The first cast counts 0.83 and each later one about 83% of the
-//     cast before it, so mana beyond a few casts adds little:
+// Both come from one small model of a battle, reconstructed from the
+// numbers (all 56 follow from it to the printed digit):
+//
+//   - a kill made by cast k counts (5/6)^k: each round a sixth less;
+//   - before every cast the hero's troops remove a fifth of the enemy
+//     that is left;
+//   - the enemy is worth two armies plus the spell's own value.
+//
+//     value = sum of (5/6)^k * x[k]          x[k] = kill of cast k
+//     the enemy is gone when
+//             sum of (5/4)^k * x[k] = 2 + value
+//
+//   m_castCurve[n], the hero's mana pays for n casts (0..13):
+//       value = d * m_castCurve[n],  m_castCurve[n] = 5 * (1 - (5/6)^n)
 //
 //       casts   1     2     3     4     5   ...   13
 //       total  0.83  1.53  2.11  2.59  2.99      4.53
 //
-//   m_threshold, m_slope and m_intercept, indexed by the size of d:
-//       estimate = d * m_slope[row] + m_intercept[row]
-//     for the first row whose threshold d reaches. The thirteen lines
-//     join into one curve that rises 4.53 per unit for a weak spell and
-//     is flat at 4.0 from d = 4.8, so no damage spell is worth more
-//     than four times the army:
+//   Row n of the other three columns, mana does not run out: n casts
+//   land in full and cast n+1 finishes the enemy.
+//       g[k]           = (5/4)^k - (5/6)^k     what a kill by cast k
+//                                              takes from the "2"
+//       G[n]           = g[1] + ... + g[n]
+//       m_threshold[n] = 2 / G[n+1]            least d that needs only
+//                                              n+1 casts
+//       m_intercept[n] = 2 / (1.5^(n+1) - 1)   value of cast n+1 alone
+//       m_slope[n]     = m_castCurve[n] - G[n] / (1.5^(n+1) - 1)
+//       value          = d * m_slope[n] + m_intercept[n]
+//
+//     Row 0: one cast kills everything, from d = 4.8, worth 4.0, the
+//     most a damage spell can be worth. Row 13 ends the table: thirteen
+//     full casts and no remainder.
 //
 //       4.0 |                  .-----------------
 //           |            .--'
@@ -1582,15 +1602,18 @@ void AI_trade_resources(int playerId, const int* costs, int number)
 //         0 +-+------+-------+--------+---------> d
 //             0    0.75    1.56      4.8
 //
-// Retail bug: row 9 has the slope 3.353 where the curve needs 3.535.
-// For d from 0.054 up to 0.071 the estimate is up to 4% low.
+// Retail bug: row 9's slope is 3.353 and the formula gives 3.533, two
+// digits exchanged. For d from 0.054 up to 0.071 the estimate is up to
+// 4% low.
 //
 // Evidence: Complete reads all four columns at a 32-byte stride from
-// 0x640398, between the skill tables and legion_artifacts. Adjacent
-// lines agree to 0.0009 at eleven joints and differ by 0.0126 and
-// 0.0097 at the two that touch row 9; with 3.535 both agree to 0.0003.
-// Every build from Restoration of Erathia 1.0 to the 2015 HD edition
-// has 3.353. No native build names the table or its columns.
+// 0x640398, between the skill tables and legion_artifacts. The formulas
+// are fitted, not found: no native build names the table, its columns
+// or the model, and the reading of 5/4 as the troops' share and of "2"
+// as the enemy's size is an interpretation. With 3.353 the lines of
+// rows 8, 9 and 10 miss each other by 0.0126 and 0.0097; every other
+// joint agrees to 0.0009. Every build from Restoration of Erathia 1.0
+// to the 2015 HD edition has 3.353.
 DATA(0x00640398)
 static const struct {
     double m_castCurve;
