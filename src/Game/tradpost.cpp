@@ -1281,6 +1281,9 @@ DATA(0x006aaaa0) static int g_tradeWindowOriginY;
 DATA(0x006aaad8) static int g_marketUnreadFlag;
 
 // A selection of -1 indexes the zero before the seven resource values.
+// Each resource is worth this much gold: 250 for wood and ore, 500 for
+// the four rare resources. The artifact purchase table halves them and
+// keeps gold at 1.
 DATA(0x0068c480) static unsigned short g_marketValues[8] = {
     0, 250, 500, 250, 500, 500, 500, 1
 };

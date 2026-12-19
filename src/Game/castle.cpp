@@ -94,6 +94,7 @@ DATA(0x0066cf98) unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT
         SPECIAL_BUILDING_ID, EXTRA_0_ID
     },
 };
+// The number of buildings in each town's row of g_hallBuildingIds.
 DATA(0x0066d03c) unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
 // Current hall window and the building displayed in each slot.
