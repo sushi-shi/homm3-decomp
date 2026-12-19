@@ -221,24 +221,30 @@ def order(objects: dict[str, Path]) -> tuple[list[str], dict[str, str]]:
                      key=lambda unit: keys[unit][0])
     how = {unit: f"{keys[unit][1]} {keys[unit][0]:#x}" for unit in ordered}
     pending = [unit for unit in objects if unit not in keys]
-    rows = {row["unit"]: row for row in reviewed_rows()}
+    after = {row["unit"]: row["after"] for row in reviewed_rows()}
+    insert_after(ordered, pending, after)
+    how.update((unit, f"reviewed after {after[unit]}") for unit in pending)
+    return ordered, how
+
+
+def insert_after(ordered: list[str], pending: list[str], after: dict[str, str]) -> None:
+    """Complete an order in place. A predecessor may itself still be pending."""
+    pending = list(pending)
     while pending:
         progress = False
         for unit in list(pending):
-            row = rows.get(unit)
-            if row is None:
+            predecessor = after.get(unit)
+            if predecessor is None:
                 raise ValueError(
                     f"{unit}: no retail-placed code and no "
                     f"{REVIEWED.relative_to(ROOT)} row places it")
-            if row["after"] in ordered:
-                ordered.insert(ordered.index(row["after"]) + 1, unit)
-                how[unit] = f"reviewed after {row['after']}"
+            if predecessor in ordered:
+                ordered.insert(ordered.index(predecessor) + 1, unit)
                 pending.remove(unit)
                 progress = True
         if not progress:
             raise ValueError(f"{REVIEWED.relative_to(ROOT)} places "
                              + ", ".join(pending) + " after unplaced units")
-    return ordered, how
 
 
 def main(argv: list[str] | None = None) -> int:

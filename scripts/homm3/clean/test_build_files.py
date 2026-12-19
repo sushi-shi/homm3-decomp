@@ -126,6 +126,25 @@ class StandaloneWorkspaceTest(unittest.TestCase):
             problems, summary = check.evaluate_tree(root)
             self.assertEqual(problems, [])
             self.assertEqual(len(summary), 3)
+            # Seven original or inferred basenames and four known object
+            # positions differ from a sort on the checkout filenames.
+            game = [Path(p).stem for p in check.cmake_compiles(root)["Heroes3"]]
+            self.assertEqual(len(game), 145)
+            for left, middle, right in (
+                ("advmgr", "objnames", "advspells"),
+                ("cursor", "customcampaignwindow", "customcampaign"),
+                ("global", "gzinflatebuf", "gzfile"),
+                ("inputmgr", "gamecontext", "kb"),
+                ("levelupwindow", "rmg_support", "lodfile"),
+                ("quicktownwindow", "rmg", "random_object_placer"),
+                ("search", "seerhuttext", "seerhut"),
+                ("soundmgr", "unnamed_59b2c0", "spellbookwindow"),
+                ("systemoptionswindow", "rmg_terrain", "text"),
+                ("text", "textscroller", "textntry"),
+                ("viewwrld", "rmg_voronoi", "widget"),
+            ):
+                pos = game.index(middle)
+                self.assertEqual(game[pos - 1:pos + 2], [left, middle, right])
             written = build_files.upgrade(root, self.workspace.path)
             self.assertIn("src/Heroes3.sln", written)
             self.assertIn("src/Game/Heroes3.vcxproj", written)

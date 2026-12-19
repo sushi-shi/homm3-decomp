@@ -22,7 +22,7 @@ from __future__ import annotations
 import contextlib
 import io
 import pprint
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 #: The verbatim files of the CMake build, (decomp path, clean tree path).
 CMAKE_FILES = (
@@ -74,6 +74,43 @@ def retail_tool(repo: Path, workspace) -> str:
     return text.replace(_IMAGES_LINE, filled + "\n")
 
 
+def game_order(repo: Path, units, inputs) -> list:
+    """Recover LINK input order without compiled objects in the checkout.
+
+    Developer Studio sorted the original source names. The checkout uses
+    some different names. Apply the same reviewed predecessors as the native
+    link for missing names and objects left without their own code.
+    """
+    from homm3.build.link_order import insert_after
+    from homm3.core import tsv
+    entries = tsv.read(repo / "config/retail/link-order.tsv")[2]
+    after = {row["unit"]: row["after"] for row in entries}
+    by_name = {u.name: u for u in units}
+    missing = after.keys() - by_name.keys()
+    if missing:
+        raise ValueError(f"link-order.tsv names unknown game units: {sorted(missing)}")
+    ordered = sorted((name for name in by_name if name not in after),
+                     key=lambda n: PureWindowsPath(inputs[n].source).name.lower())
+    insert_after(ordered, list(after), after)
+    return [by_name[name] for name in ordered]
+
+
+def game_driver(units, inputs, text: str) -> str:
+    """Include just the exceptional paths and times in the standalone driver."""
+    from homm3.core import retail_source
+    names, times = {}, {}
+    for unit in units:
+        filename = PurePosixPath(unit["source"]).name
+        compile_as = inputs[unit["unit"]]
+        name = PureWindowsPath(compile_as.source).name
+        if name != filename:
+            names[filename] = name
+        if compile_as.compiled != retail_source.FIXED_SECOND:
+            times[filename] = retail_source.format_compiled(compile_as.compiled)[11:19]
+    return (text.replace("SOURCE_NAMES = {}", "SOURCE_NAMES = " + pprint.pformat(names))
+                .replace("BUILD_TIMES = {}", "BUILD_TIMES = " + pprint.pformat(times)))
+
+
 def files(repo: Path, carried=None) -> dict[str, bytes]:
     """{clean tree path: bytes} of every build file but the upgraded
     solution (upgrade() writes it from the written .dsp files). `carried`,
@@ -81,7 +118,9 @@ def files(repo: Path, carried=None) -> dict[str, bytes]:
     to the headers the clean tree holds: the cleaned sources no longer
     include the matching machinery's headers (homm3.clean.source
     DROP_FILES) nor what only another platform's arm did."""
+    from homm3 import manifest
     from homm3.clean.source import verbatim
+    from homm3.core import retail_source
     from homm3.projects import cmake, dsp, model
     workspace = model.workspace(standalone=True)
     if carried is not None:
@@ -92,10 +131,19 @@ def files(repo: Path, carried=None) -> dict[str, bytes]:
     for project in workspace.projects:
         out[project.path] = dsp.project_text(project, dsp.CLEAN_COMMENT).encode("ascii")
     out[workspace.path] = dsp.workspace_text(workspace, dsp.CLEAN_COMMENT).encode("ascii")
+    # A .dsp keeps the IDE's alphabetical view. In CMake the source list
+    # itself is the command-line order, including for a standalone build.
+    units = manifest.load(repo / "config/units.toml")["unit"]
+    inputs = retail_source.presentations(repo, units, "game")
+    game = workspace.project(model.conventions()["project"]["game"])
+    game.units = game_order(repo, game.units, inputs)
     for path, text in cmake.files(workspace, compilers(repo), programs(repo)).items():
         out[path] = text.encode("utf-8")
     for source, target in CMAKE_FILES:
-        out[target] = (repo / source).read_bytes()
+        content = (repo / source).read_bytes()
+        if target == "cmake/vc6-wine.py":
+            content = game_driver(units, inputs, content.decode("utf-8")).encode("utf-8")
+        out[target] = content
     out[RETAIL_TOOL[1]] = retail_tool(repo, workspace).encode("utf-8")
     return out
 

@@ -41,15 +41,31 @@ function(homm3_image key)
   if(NOT HOMM3_CHECK_EXECUTABLES)
     set(check "--no-check")
   endif()
+  set(runtime "")
+  if(HOMM3_REPRODUCIBLE AND key STREQUAL "game")
+    if(NOT HOMM3_VC6WINE_SHIMS)
+      message(FATAL_ERROR "Reproducible builds use the VC6 Wine toolchain.")
+    endif()
+    foreach(toolchain HOMM3_MSVC5_DIR HOMM3_MSVC6_RTM_DIR)
+      if(NOT IS_DIRECTORY "${${toolchain}}/bin")
+        message(FATAL_ERROR "Set ${toolchain} for a reproducible game build.")
+      endif()
+    endforeach()
+    set(runtime "${CMAKE_COMMAND}" -E env "VC6WINE_MSVC_DIR=${HOMM3_MSVC6_RTM_DIR}")
+    list(APPEND check --vc6-lib "${HOMM3_VC6WINE_SHIMS}/lib")
+  endif()
   set(stamp "${HOMM3_RETAIL_DIR}/${key}.stamp")
   add_custom_command(
     OUTPUT "${stamp}"
-    COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
+    COMMAND ${runtime} "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
             "--${key}" "${${variable}}" --out "${HOMM3_RETAIL_DIR}" ${check}
     DEPENDS "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py" "${${variable}}"
     COMMENT "Rebuilding ${arg_PROGRAM}'s resource files from ${${variable}}"
     VERBATIM)
   add_custom_target(retail_${key} DEPENDS "${stamp}")
+  if(HOMM3_REPRODUCIBLE)
+    add_dependencies(retail_${key} prepare_wine)
+  endif()
   set(HOMM3_BUILD_${key} TRUE PARENT_SCOPE)
 endfunction()
 
@@ -71,13 +87,21 @@ function(homm3_project target kind output)
   endif()
   set_target_properties(${target} PROPERTIES OUTPUT_NAME "${name}" SUFFIX "${suffix}"
                         LINKER_LANGUAGE CXX)
+  if(HOMM3_REPRODUCIBLE)
+    add_dependencies(${target} prepare_wine)
+  endif()
+  set(launcher "")
+  if(HOMM3_REPRODUCIBLE AND (arg_COMPILER OR arg_IMAGE STREQUAL "game"))
+    set(launcher "${CMAKE_COMMAND}" -E env "VC6WINE_PROFILE=${arg_COMPILER}${arg_IMAGE}")
+  endif()
   if(arg_COMPILER)
     get_property(variable GLOBAL PROPERTY "HOMM3_COMPILER_${arg_COMPILER}")
     if(${variable} AND HOMM3_VC6WINE_SHIMS)
-      set(launcher "${CMAKE_COMMAND}" -E env "VC6WINE_MSVC_DIR=${${variable}}"
-          "VC6WINE_INCLUDE=${${variable}}/include" "VC6WINE_LIB=${${variable}}/lib")
-      set_target_properties(${target} PROPERTIES C_COMPILER_LAUNCHER "${launcher}"
-                            CXX_COMPILER_LAUNCHER "${launcher}")
+      if(NOT launcher)
+        set(launcher "${CMAKE_COMMAND}" -E env)
+      endif()
+      list(APPEND launcher "VC6WINE_MSVC_DIR=${${variable}}"
+           "VC6WINE_INCLUDE=${${variable}}/include" "VC6WINE_LIB=${${variable}}/lib")
       message(STATUS "${target}: compiled with ${arg_COMPILER} (${${variable}})")
     elseif(${variable})
       message(WARNING "${target}: ${variable} selects another compiler only with the "
@@ -86,6 +110,10 @@ function(homm3_project target kind output)
       message(STATUS "${target}: retail compiled it with ${arg_COMPILER}; set "
                      "${variable} to use it, compiling with the default compiler")
     endif()
+  endif()
+  if(launcher)
+    set_target_properties(${target} PROPERTIES C_COMPILER_LAUNCHER "${launcher}"
+                          CXX_COMPILER_LAUNCHER "${launcher}")
   endif()
 endfunction()
 

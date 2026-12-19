@@ -26,6 +26,7 @@ from __future__ import annotations
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -102,7 +103,116 @@ def outputs(tool: str, arguments: list[str]) -> list[Path]:
     return [Path(name.strip('"')) for name in found if name]
 
 
+# VC6 uses the absolute source name in diagnostic strings. It also uses
+# the name and compilation time when it names an anonymous namespace.
+# The same spellings work from any checkout through the build's Wine prefix.
+PROJECT = r"C:\Dev\Heroes 3 Exp 2"
+SOURCE_NAMES = {}
+BUILD_TIMES = {}
+INCLUDE_DIRS = {
+    "game": r"C:\Program Files\Microsoft Visual Studio\VC98\INCLUDE",
+    "msvc5.0": r"C:\Program Files\DevStudio\VC\INCLUDE",
+    "msvc6-rtm": r"C:\Program Files\Microsoft Visual Studio RTM\VC98\INCLUDE",
+}
+
+
+def wine_run(command: list[str], env=None) -> tuple[int, str]:
+    # The Wine server can outlive the tool and inherit its stdout.
+    # Waiting for the pipe to close would block until the server exits.
+    with tempfile.TemporaryFile() as log:
+        run = subprocess.run(command, env=env, stdin=subprocess.DEVNULL,
+                             stdout=log, stderr=subprocess.STDOUT)
+        log.seek(0)
+        return run.returncode, log.read().decode("latin-1", "replace")
+
+
+def initialize(runtime: Path) -> int:
+    """Set up a new private prefix. Only LINK uses the original Microsoft CRT."""
+    def setup(*command: str) -> None:
+        code, text = wine_run(list(command))
+        if code:
+            sys.exit(f"vc6-wine: {command[0]} failed ({code})\n{text}")
+
+    prefix = Path(os.environ["WINEPREFIX"])
+    marker = prefix / ".heroes3"
+    if prefix.is_symlink() or prefix != Path.cwd() / "vc6-wine" / "prefix":
+        sys.exit("vc6-wine: expected a private build directory")
+    if prefix.exists() and not marker.is_file():
+        sys.exit(f"vc6-wine: refusing to change an existing prefix at {prefix}")
+    if not prefix.exists():
+        prefix.mkdir()
+        marker.touch()
+    if not (prefix / "system.reg").is_file():
+        setup("wineboot", "-i")
+        setup("wineserver", "-w")
+
+    # Wine loads the 32-bit system libraries from SysWOW64 on a 64-bit prefix.
+    system = prefix / "drive_c/windows"
+    target = system / ("syswow64" if (system / "syswow64").is_dir() else "system32")
+    dll = target / "msvcrt.dll"
+    if dll.is_symlink() or dll.stat().st_nlink != 1 or prefix not in dll.resolve().parents:
+        sys.exit(f"vc6-wine: unexpected system library path {dll}")
+    if dll.read_bytes() != runtime.read_bytes():
+        shutil.copyfile(runtime, dll)
+    # Exit 2 means the private server is still running from configure
+    # or the previous build. The registry command starts a client now,
+    # before the first compiler or linker runs under the fixed clock.
+    code, message = wine_run(["wineserver", "-p120"])
+    if code not in (0, 2):
+        sys.exit(f"vc6-wine: wineserver failed ({code})\n{message}")
+    setup("wine", "reg", "add", r"HKCU\Software\Wine\AppDefaults\link.exe\DllOverrides",
+          "/v", "msvcrt", "/d", "native", "/f")
+    return 0
+
+
+def expose(spelling: str, original: Path) -> None:
+    path = Path(os.environ["WINEPREFIX"], "drive_c", spelling[3:].replace("\\", "/"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        path.symlink_to(original)
+    except FileExistsError:
+        if path.resolve() != original.resolve():
+            sys.exit(f"vc6-wine: {spelling} already maps to a different file")
+
+
+def game_compile(arguments: list[str], env: dict[str, str], msvc: Path) -> str:
+    root = Path(__file__).resolve().parents[1]
+    source = Path(arguments.pop()).resolve()
+    sdk = INCLUDE_DIRS[env["VC6WINE_PROFILE"]]
+    expose(sdk, msvc.resolve() / "include")
+    for folder in ("include", "vendor"):
+        expose(PROJECT + "\\" + folder, root / folder)
+    # The SDK comes first. CMake supplies the other directories in project order.
+    includes = [sdk]
+    flags = []
+    for arg in arguments:
+        if arg.startswith(("-I", "/I")):
+            relative = Path(arg[2:]).resolve().relative_to(root)
+            includes.append(PROJECT + "\\" + str(relative).replace("/", "\\"))
+        elif not arg.startswith("/Fd"):
+            if arg.startswith("/Fp"):
+                # This is an automatic /YX header, private to this source file.
+                Path(arg[3:]).unlink(missing_ok=True)
+            flags.append(arg)
+    env["INCLUDE"] = ";".join(includes)
+    if env["VC6WINE_PROFILE"] == "game":
+        name = SOURCE_NAMES.get(source.name, source.name)
+        spelling = PROJECT + "\\Game\\" + name
+        expose(spelling, source)
+    else:
+        spelling = PROJECT + "\\" + str(source.relative_to(root)).replace("/", "\\")
+    arguments[:] = flags + [spelling]
+    return "2000-09-01 " + BUILD_TIMES.get(source.name, "00:00:00")
+
+
+def freeze(env: dict[str, str], time: str) -> None:
+    env.update(TZ="UTC", LD_PRELOAD=env["VC6WINE_FAKETIME"], FAKETIME=time,
+               FAKETIME_DONT_FAKE_MONOTONIC="1")
+
+
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == "init":
+        return initialize(Path(sys.argv[2]))
     if len(sys.argv) < 2 or sys.argv[1] not in TOOLS:
         print(f"usage: {Path(sys.argv[0]).name} {'|'.join(TOOLS)} [arguments...]",
               file=sys.stderr)
@@ -122,6 +232,11 @@ def main() -> int:
         directories = [d for d in environment.get(f"VC6WINE_{variable}", "").split(";") if d]
         environment[variable] = ";".join(windows(d) if d.startswith("/") else d
                                          for d in directories)
+    if tool == "cl" and environment.get("VC6WINE_PROFILE"):
+        freeze(environment, game_compile(arguments, environment, msvc))
+    if (tool == "link" and environment.get("VC6WINE_FAKETIME")
+            and any(p.name.upper() == "HEROES3.EXE" for p in outputs(tool, arguments))):
+        freeze(environment, "2000-09-08 00:52:05")
     scratch: list[Path] = []
     try:
         command = ["wine", str(executable)] + [
@@ -134,21 +249,19 @@ def main() -> int:
             for path in expected:
                 if tool == "cl" and path.is_file():
                     path.unlink()
-            run = subprocess.run(command, env=environment, stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            text = run.stdout.decode("latin-1", "replace")
+            code, text = wine_run(command, environment)
             produced = all(path.is_file() for path in expected)
             silent = not text.strip() or text.lstrip().startswith(("wine:", "err:"))
-            lost = produced is False if run.returncode == 0 else silent
+            lost = produced is False if code == 0 else silent
             if not lost:
                 break
         sys.stdout.write("".join(line for line in text.splitlines(True)
                                  if not _NOISE.match(line)))
-        if run.returncode == 0 and not produced:
+        if code == 0 and not produced:
             print(f"vc6-wine: {TOOLS[tool]} exited 0 without writing "
                   + ", ".join(str(p) for p in expected if not p.is_file()), file=sys.stderr)
             return 1
-        return run.returncode
+        return code
     finally:
         for path in scratch:
             path.unlink(missing_ok=True)
