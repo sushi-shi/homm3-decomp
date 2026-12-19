@@ -208,14 +208,12 @@ struct TRmgGroundTile {
     // Road adapter 0x532360 writes this at bit 26; getter
     // 0x532447..0x532450 sign-extends four bits.
     signed m_roadType : 4;
-    unsigned m_unknown30 : 2;
 };
 
 struct TRmgBorderConnection {
     unsigned m_present : 1;
     // Key colour for a guarded connection; its interpretation needs m_present.
     unsigned m_guardColor : 4;
-    unsigned m_unknown05 : 27;
 };
 
 class type_map_square {
@@ -1804,7 +1802,6 @@ public:
     TRmgZoneBounds m_bounds;           // +0x20
     type_3d_point m_primaryTownEntrance; // +0x30: main town
     bool m_hasPrimaryTown;                     // +0x3c
-    char m_opaque003d[3];              // +0x3d..+0x3f
     // Retail 0x54b180 relaxes graph
     // distances here; 0x54b300 converts them into randomized quest-zone
     // priorities, penalizing immediately adjacent zones. Role-derived name.
