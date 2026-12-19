@@ -59,6 +59,25 @@ VA(0x004187a5, 0x6)
 BEGIN_MESSAGE_MAP(TEditTownEventSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
+// Evidence: The button is fetched into a local first, as the other
+// sheets do (HeroPrototypePropsSheet.cpp, TownPropsSheet.cpp). The linker
+// folds these bodies with TTownPropsSheet's (0x4c6bd7, 0x4c6bee), which
+// push the argument after the GetDlgItem call; the chained call pushes it
+// before. LINK folds an out-of-line definition with out-of-line ones only,
+// and Loki h3maped defines TEditTimedEventSheet's pair between
+// _deleteAllPages and DoModal (0x081e71b8, 0x081e71dc).
+void TEditTownEventSheet::onEnableOK()
+{
+    CWnd* pOKButton = GetDlgItem(IDOK);
+    pOKButton->EnableWindow(TRUE);
+}
+
+void TEditTownEventSheet::onDisableOK()
+{
+    CWnd* pOKButton = GetDlgItem(IDOK);
+    pOKButton->EnableWindow(FALSE);
+}
+
 VA(0x004187ab, 0x1a1)
 int TEditTownEventSheet::DoModal()
 {

@@ -29,22 +29,8 @@ public:
     TTown::TTimedEvent getEvent() const { return _m_event; }
 
     // The general page's name turned blank or not blank.
-    //
-    // Evidence: The button is fetched into a local first, as the other
-    // sheets do (HeroPrototypePropsSheet.cpp, TownPropsSheet.cpp). The
-    // linker folds these bodies with TTownPropsSheet's (0x4c6bd7,
-    // 0x4c6bee), which push the argument after the GetDlgItem call; the
-    // chained call pushes it before.
-    virtual void onEnableOK()
-    {
-        CWnd* pOKButton = GetDlgItem(IDOK);
-        pOKButton->EnableWindow(TRUE);
-    }
-    virtual void onDisableOK()
-    {
-        CWnd* pOKButton = GetDlgItem(IDOK);
-        pOKButton->EnableWindow(FALSE);
-    }
+    virtual void onEnableOK();
+    virtual void onDisableOK();
 
 protected:
     DECLARE_MESSAGE_MAP()
