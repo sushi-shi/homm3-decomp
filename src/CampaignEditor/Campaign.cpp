@@ -20,7 +20,6 @@
 #include "artifact.h"
 #include "CampaignEditor/BitsetIterator.h"
 #include "campaignmap.h"
-#include "campaignmusic.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
 // Evidence: The stream header is read behind the campaign's own. Its
@@ -482,9 +481,18 @@ void TScenarioOptionsStartingHero::removeChoice(int index)
     m_choices.erase(m_choices.begin() + index);
 }
 
+// A new campaign plays GoodTheme, cue 0x22 of the game's music table.
+//
+// Evidence: The model does not read the music table's header
+// (campaignmusic.h, whose CAMPAIGN_MUSIC_DEFAULT_CUE is this value). Read
+// ahead of Campaign.h, it puts 16 more handles ahead of TImportTextFailure's
+// vtable and the label strings: importText then reloads this ahead of the
+// scenario index (99.99%; retail 0x4069f7, 0x4069fb), and
+// TCampaignScenarioMap's RTTI group comes ahead of TMapFileIsInvalid's,
+// where retail has it behind (0x94318, 0x94348).
 VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
-    : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
+    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
 {
     // Evidence: The traits are indexed with the parameter, still in EAX
     // from the m_type store (0x405d54). getNumScenarios() reloads m_type
@@ -525,7 +533,8 @@ TCampaign::_TImpl::_TImpl(int type)
 // loads. GameMapHeader.cpp reads the bit set iterator before its stream
 // header and the crossover page reads CampaignEditorText.h immediately
 // after Campaign.h; with both, leaving the hero traits to the map reader
-// gives the original order (docs/vc6/handle-period.md).
+// and the music table's header unread gives the original order
+// (docs/vc6/handle-period.md).
 VA(0x00405fc0, 0xc10)
 void TCampaign::_TImpl::importText(istream& stream, int version)
 {
