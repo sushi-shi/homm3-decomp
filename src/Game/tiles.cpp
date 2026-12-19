@@ -1,40 +1,24 @@
-// tiles.cpp - the map-grid neighbourhood helper compiland: the eight
-// clockwise direction offsets and the edge mask that says which of them
-// exist for a given cell.
-
-// Loki h3maped 0x08184ee0 records TilePoint.cpp in its assertions.
-// Complete 0x5bc910 and Chinese SoD 0x6cde60 use the same eight directions
-// as the editor. The game object's original filename remains unconfirmed.
-// The initializer at 0x5bc890 writes the eight TPoint<int> pairs.
-
-// Four retail bodies in two other compilands call the mask builder and walk
-// the table straight afterwards: 0x4f9f00 and 0x4fa3c0 (the compiland between
-// levelupwindow.obj and lodfile.obj) and TTerrainPlacementOp::_TImpl's 0x5b4b20 and
-// 0x5b5440. 0x4f9f00 is the proof of the pairing - it calls 0x5bc910 with the
-// mask on its own frame, then loops `edx` from 0x6a80a8 to 0x6a80e8 in steps
-// of eight while indexing that same mask by the loop counter.
+// Loki names the editor source TilePoint.cpp. The game uses the same
+// operation. Its original Windows filename is unknown.
 #include "va.h"
 
 #include <assert.h>
 #include <algorithm>
 
-// Retail's object is the initializer at 0x5bc890 and computeAdjacentDirs
-// only, with no trailing ctype guard (0x5bc870 is textwdgt's): the source
-// reached neither <string> nor rmg.h.
 #include "TilePoint.h"
 
-// Retail .bss 0x6a80a8, sixteen dwords: (0,-1) (1,-1) (1,0) (1,1) (0,1)
-// (-1,1) (-1,0) (-1,-1). TPoint is non-POD, so the values arrive through the
-// compiland's own dynamic initializer rather than from .data - which is why
-// the array is in .bss at all.
+// Clockwise from north. The constructor at 0x5bc890 writes all eight
+// offsets before any map can be generated.
 DATA(0x006a80a8)
 const TPoint<int> akAdjOffset[kNumDirs] = {
     TPoint<int>(0, -1),  TPoint<int>(1, -1),  TPoint<int>(1, 0),   TPoint<int>(1, 1),
     TPoint<int>(0, 1),   TPoint<int>(-1, 1),  TPoint<int>(-1, 0),  TPoint<int>(-1, -1)
 };
 
-// Evidence: Loki 0x08184ee0 takes all three element addresses, then stores
-// right to left, so each edge test sets its row with one chained assignment.
+// Each edge rules out one cardinal direction and its two diagonals.
+// The edge tests assume that both map dimensions exceed one.
+//
+// Loki 0x08184ee0 retains the assertions and the chained assignments.
 VA(0x005BC910, 0x7D)
 MAC_ADDRESS(0x25bcd4, 0xf8)
 OD_ADDRESS(0x6cde60, 0xa4)

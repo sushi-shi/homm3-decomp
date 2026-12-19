@@ -1,8 +1,5 @@
-// timer.h - E:\gamedcs\timer.h
-// Dreamcast CodeView LF_FIELDLIST 0x4e15 proves the complete 16-byte layout:
-// three unsigned dwords at +0/+4/+8, then running/enabled bytes at +12/+13.
-// The method bodies follow timer.h lines 39/49/60 and are kept visible so
-// retail /O2 can eliminate state that a particular timer never observes.
+// stop accumulates completed intervals. While the timer runs, elapsed
+// reports just the interval since start.
 #ifndef HOMM3_TIMER_H
 #define HOMM3_TIMER_H
 
@@ -14,11 +11,9 @@ public:
     void start();
     void stop();
     const int elapsed() const;
-    // IsRunning, disable and display: declared in Dreamcast's CTimer record
-    // (types 0x4e11, 0x4471, 0x4e13) without a body; nothing calls them.
+    // Dreamcast declares IsRunning, disable and display without bodies.
     const bool IsRunning() const;
-    // Dreamcast timer.h:33; used by oldmain's debug-only startup arm
-    // (GlobalTimer+13).
+    // oldmain enables the timer for debug startup.
     DC_ADDRESS(0x0e70a0, 0xc)
     DC_LOC(33, 1)
     void enable()
@@ -69,11 +64,8 @@ inline void CTimer::stop()
     }
 }
 
-// The elapsed milliseconds: the running span, else the last stopped one.
-// Only SaveGame's debug trace reads it (SoD 3.1 /Od 0x542d40, emitted
-// behind SaveGame, its first user). Dreamcast's CTimer record declares
-// elapsed (type 0x4e10, returning const int) and emits no body; the body
-// stands behind the class with start and stop.
+// The save-game debug trace reads this value. Chinese SoD 3.1 emits
+// the helper after SaveGame at 0x542d40.
 // @dc-declaration-only: 0x4e10
 inline const int CTimer::elapsed() const
 {
