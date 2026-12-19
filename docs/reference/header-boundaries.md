@@ -205,14 +205,24 @@ What follows from it, and what was done:
   overload at 0x609d60 still precedes the coordinate setter at
   0x609d80. Placement of members first called later is inferred.
 - **The two zone counts bracket map decoration.** The total at
-  0x603000 is an in-class query. The alignment overload and the next
-  five helpers are used only by `rmg.cpp`. Their inline definitions
-  open the derived generator's implementation. With both overloads
-  in the class, all six helpers preceded `decorateMap`. The stock SoD
-  link now places `decorateMap` at 0x603030, `getNumberLevels` at
-  0x603380 and the six helpers at 0x6033a0..0x6034a0, immediately
-  before the constructor at 0x6034d0. Complete keeps the same bodies
-  and relocation targets. This placement is inferred.
+  0x603000 is an in-class query. Only `rmg.cpp` uses the alignment
+  overload and the next five helpers. SoD puts `place_obstacles` at
+  0x603030, `get_levels` at 0x603380 and those six helpers at
+  0x6033a0..0x6034a0, immediately before the constructor at 0x6034d0.
+  Defining them together in the source at the start of the derived
+  generator's implementation reproduces that order. Defining them
+  after the class in the header emits all six before `place_obstacles`.
+  Complete keeps the same code either way.
+- **Mac expands the six queries in earlier callers.** Eleven calls in
+  eight functions, from `type_hero::destroy` at 0x231644 through
+  `type_key_tent_def::get_value` at 0x232cd4, disappear both with the
+  header definitions and with CodeWarrior's `-inline deferred` on
+  the source definitions. For example, both produce the 104-byte
+  `type_quest_creature_def::get_value` at 0x23277c. The Windows order
+  favors keeping the definitions in the source. The original Mac
+  compiler setting is unknown. The reward calculation at 0x2327b8,
+  0x2328b4 and 0x2329fc subtracts 2,000 before doubling the result.
+  VC6 combines those steps in either spelling.
 
 The stock two-pass SoD link places all 993 generator contributions at
 their original addresses. The Voronoi and random object placer units

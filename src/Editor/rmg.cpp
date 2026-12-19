@@ -4222,6 +4222,41 @@ void t_abstract_random_generator::place_obstacles()
     }
 }
 
+// Only this source uses these six helpers. SoD emits them together
+// at 0x6033a0..0x6034a0, after place_obstacles and before the derived
+// constructor. The total zone count at 0x603000 stays in the class.
+// Definition placement is inferred from this order.
+inline int type_random_map_generator::get_castle_count(TTownType town) const
+{
+    return m_primaryTownZoneCountsByAlignment[town];
+}
+
+inline int type_random_map_generator::get_border_tent_index() const
+{
+    return m_nextKeyTentColor;
+}
+
+// SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
+inline int type_random_map_generator::getNextObjectId()
+{
+    return m_nextObjectId++;
+}
+
+inline int type_random_map_generator::get_seer_hut_index() const
+{
+    return m_nextSeerHutPrototypeIndex;
+}
+
+inline bool type_random_map_generator::isQuestArtifactPoolLow() const
+{
+    return m_questArtifactPoolLow;
+}
+
+inline void type_random_map_generator::set_hero_available(THeroID hero)
+{
+    m_disabledHeroes[hero] = false;
+}
+
 // Retail-only constructor: base and member initialization precede template
 // loading. Hero eligibility uses bytes within the canonical attributes field;
 // 0x537d11/+0x3a excludes special heroes, +0x38/+0x39 selects map-version availability.
