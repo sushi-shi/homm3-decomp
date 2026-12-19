@@ -33,6 +33,14 @@ to the toolchain's `LINK.EXE` (SHA-256
 `9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc`).
 There are no unresolved externals or duplicate symbol warnings.
 
+All 4,830 tracked functions match in the incremental VC6 report,
+including the initializer at 0x559320. Its 12 archive arrays are
+namespace constants. VC6 gives them internal C names even inside
+`ResourceManager`'s anonymous namespace. The source labels now resolve
+those names against the owning object. The final comparison used 182
+objects with current compiler input receipts. Changes to a single
+profile can leave other units pending by manifest timestamp alone.
+
 The [default font constructor](icf-array.md#the-discarded-font-constructor)
 accounts for the final change of order. LINK places the hero customization
 map destructor at 0x45b140. All 211 fold groups have their retail addresses.
@@ -1605,23 +1613,12 @@ the generator at 0x5361a0 and 0x5361b0. Between `get_square` and
 
 ### Complete link result (2026-12-18)
 
-The targeted VC6 builds and retained objects give 4,830 of 4,830
-exact functions in the measured CUR report. This is an incremental
-measurement during the whole-image build hold. Recompiling the 44
-remaining consumers of the changed resource manager and generator
-headers reproduced the same link hash. The status view still marks
-118 units stale. The two comparisons below cover the resulting file.
-
-| Image | Bytes equal | SHA-256 |
-| --- | ---: | --- |
-| `homm3 link` against the reconstructed pre-edit image | 2,732,032 / 2,732,032 | `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27` |
-| `homm3 link --post-link` against pinned GOG Complete | 2,732,032 / 2,732,032 | `057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274` |
-
-The project linker uses the [stated fold survivors](../../config/retail/icf-survivors.tsv).
-The [reviewed post-link edits](../../config/retail/post-link-edits.tsv)
-change 461 bytes. The 306 differences in the raw `.rdata` diagnostic
-are import bytes. The file comparison accounts for the import table
-separately and matches all 8,235 of its bytes.
+The first byte-identical image used an experimental tie-breaker for
+folds and 4,830 matching functions. The [stock link](#complete-link-result-2026-12-19)
+subsequently reproduced both files with the same hashes. The 306
+differences reported in the raw `.rdata` diagnostic were import bytes.
+The file comparison accounts for the import table separately and
+matches all 8,235 of its bytes.
 
 ### Round 6: recovering the function and class order (lanes FZ2, OZ2, 2026-12-12)
 

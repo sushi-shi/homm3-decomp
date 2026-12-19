@@ -1,7 +1,9 @@
 # homm3-decomp
 
-> **Work in progress.** The tracked Complete game functions match. Reproducing
-> the entire executable with the original linker is still in progress.
+> **Complete 4.0 matches byte for byte.** All 4,830 tracked game
+> functions match. Unmodified VC6 LINK reproduces the pre-edit image.
+> Applying the [documented release edits](config/retail/post-link-edits.tsv)
+> gives the exact GOG `HEROES3.EXE`. See the [link commands and hashes](docs/reference/link-layout.md#complete-link-result-2026-12-19).
 
 C++ reconstruction of **Heroes of Might and Magic III Complete**
 (`HEROES3.EXE`, New World Computing, 2000), built with the original Visual C++
@@ -10,6 +12,11 @@ for source structure. Retail bytes are authoritative. Supply your own
 executables.
 
 ## Match status
+
+The tables below show the last repository-wide checkpoint. The newer
+[Complete result](docs/reference/link-layout.md#complete-link-result-2026-12-19)
+comes from targeted builds and a byte comparison of the whole game.
+The editor scores track separate executables.
 
 <!-- match-score:start -->
 
