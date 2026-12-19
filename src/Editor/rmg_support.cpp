@@ -1,25 +1,12 @@
-// rmg_support.cpp - retained Complete random-map helper bodies: the line
-// pattern table and the river/road line walker. Retail keeps them together at
-// 0x4f9be0..0x4fa561, one object in the original link order (Mac also keeps
-// pickRandom between the table destructor and the neighbour-mask helper).
-
-// The cell constructors and accessors are in LinePlacement.h. The walker
-// defines getCell here. SoD emits it first (0x59cb50), then the two cell
-// constructors at 0x59d010 and 0x59d050 after computeLineShape.
-//
-// The source does not read rmg.h: rmg.h reads terrain.h, and this object runs
-// no mask initializers in the game (nothing in the table between
-// levelupwindow's run 0x4f84b0 and mainmenu's 0x4faed0) or in the map editor
-// (none between 0x45804c and 0x458fb1, around its code at 0x4587ed).
+// Road and river tiles share the same line shapes and drawing operations.
 #include "va.h"
 #include "lineplacement.h"
 
 #include <algorithm>
+#include <assert.h>
 #include <math.h>
 #include <stdlib.h>
-// Retail's object ends with the <string> guard (0x4fa570); rmg.h used to
-// bring the header. Written here it stands, as in the other game sources
-// that name it, for the header the game's build gave every source.
+// The string initializer follows the line operations at 0x4fa570.
 #include <string>
 
 #include "exceptions.h"
@@ -27,6 +14,11 @@
 #include "homm3_int.h"
 #include "TilePoint.h"
 
+// Zero means an empty cell in both the road and river layers.
+// Loki LinePlacement.cpp:432 names the shared sentinel.
+const unsigned int kLineTypeNone = 0;
+
+// The frames for each shape occupy one contiguous range.
 VA(0x004f9be0, 0xb7)
 MAC_ADDRESS(0x22210c, 0x1ec)
 TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileLineShape)
@@ -34,8 +26,9 @@ TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileL
 {
     u32 lineShape;
     u32 index;
-    // SoD 3.1 /Od 0x59c8a0 tests the allocation's own result after storing
-    // it in the member, with no named pointer between them.
+    assert(_m_numTiles > 0);
+    assert(akTileLineShape != NULL);
+
     if ((m_framePatterns = new TLineShape[_m_numTiles]) == NULL)
         throw TAllocationFailure();
     std::copy(akTileLineShape, akTileLineShape + _m_numTiles, m_framePatterns);
@@ -43,9 +36,9 @@ TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileL
         _m_aLineShapeProps[lineShape].m_firstFrame = 0;
         _m_aLineShapeProps[lineShape].m_numTiles = 0;
     }
-    // Each pattern occupies one contiguous frame range.
     index = 0;
     lineShape = m_framePatterns[0];
+    assert(lineShape >= 0 && lineShape < kNumLineShapes);
     for (;;) {
         ++_m_aLineShapeProps[lineShape].m_numTiles;
         ++index;
@@ -53,28 +46,21 @@ TLineTilesetTraits::TLineTilesetTraits(u32 frameCount, const TLineShape* akTileL
             break;
         if (m_framePatterns[index] != lineShape) {
             lineShape = m_framePatterns[index];
+            assert(lineShape >= 0 && lineShape < kNumLineShapes);
             _m_aLineShapeProps[lineShape].m_firstFrame = index;
         }
     }
 }
 
-// Both table cleanup thunks tail-call this body. The paired constructor owns
-// only the copied pattern-id array at +4; the nine index/count pairs are plain
-// integers and need no cleanup.
 VA(0x004f9ca0, 0x0b)
-MAC_ADDRESS(0x2222f8, 0x54)  // cinit cleanups 0x55ed90/0x55f310; Complete-only
+MAC_ADDRESS(0x2222f8, 0x54)
 VA_AT(h3maped, 0x004587ed, 0x0a)
 TLineTilesetTraits::~TLineTilesetTraits()
 {
     delete[] m_framePatterns;
 }
 
-// This library-side copy is retained separately from the terrain selector's
-// 0x642c00 table. Retail 0x4f9df0 indexes it with the two bytes from 0x63ff1c.
-// Values and row order are read from the pinned image, not inferred rotations.
-// Neighbour direction order for each (flipX, flipY) reflection; the same
-// values as g_rmgReflectedNeighbours. A canonical pattern's direction d reads
-// neighbour order[d]. North is up; each grid puts order[d] at d.
+// Read a shape's neighbours in the order given by its two mirror flags.
 //   none      flipY     flipX     both
 //   NW N NE   SW S SE   NE N NW   SE S SW
 //   W  .  E   W  .  E   E  .  W   E  .  W
@@ -100,38 +86,31 @@ static const bool g_rmgLineReflections[4][2] = {
     {false, false}, {false, true}, {true, false}, {true, true}
 };
 
-// Mac retains this between the line-pattern table destructor and neighbour
-// mask helper; recalcLineShape calls it at 0x222850. Its Windows expansion
-// is local to this TU, so keep an ordinary source body visible to that caller.
 MAC_ADDRESS(0x22234c, 0x54)
 u32 TLineTilesetTraits::pickRandom(TLineShape lineShape) const
 {
+    assert(lineShape >= 0 && lineShape < kNumLineShapes);
+    assert(_m_aLineShapeProps[lineShape].m_numTiles > 0);
     return _m_aLineShapeProps[lineShape].m_firstFrame
         + rand() % _m_aLineShapeProps[lineShape].m_numTiles;
 }
 
-VA(0x004fa050, 0x22) // anchor-callee 0x4f9f86; thiscall hidden value return
+VA(0x004fa050, 0x22)
 inline TMapLineFilter::TCellRef TMapLineFilter::getCell(const TTilePoint& tilePoint)
 {
+    assert(tilePoint.x() < m_size.x() && tilePoint.y() < m_size.y());
     return TCellRef(this, tilePoint);
 }
 
-// Loki LinePlacement.cpp lines 93 and 94 check tilePoint in this overload
-// at 0x8163134, immediately after the writable one.
 inline TMapLineFilter::TCellConstRef TMapLineFilter::getCell(const TTilePoint& tilePoint) const
 {
+    assert(tilePoint.x() < m_size.x() && tilePoint.y() < m_size.y());
     return TCellConstRef(*this, tilePoint);
 }
 
-// Loki's LinePlacement.cpp defines computeAdjacentLines, computeLineShape,
-// recalcLineShape and eraseLines in its anonymous namespace (h3maped
-// 0x8163308..0x8163904, `..._GLOBAL_.N.__18TLineTilesetTraits...` names). No
-// other translation unit of Complete calls them, so they stay file-private.
+// Loki places the four line helpers in an anonymous namespace (0x8163308).
 namespace {
 
-// Complete retains this four-argument neighbour query in the editor and expands
-// it in the game. Mac 0x2223a0 and Loki computeAdjacentLines identify the whole
-// loop boundary; the former per-neighbour wrapper was only a budget hypothesis.
 VA_AT(h3maped, 0x004587f7, 0x9c)
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
@@ -149,7 +128,6 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
     }
 }
 
-// Loki 0x816341c names the tileset reference and all three output pointers.
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 VA_AT(h3maped, 0x00458893, 0x19c)
@@ -208,6 +186,7 @@ void computeLineShape(
     }
     bool hasEndTiles = traits.getNumTilesOfLineShape(LINE_END_S) > 0;
     if (hasEndTiles) {
+        assert(traits.getNumTilesOfLineShape(eLS_e) > 0);
         if (neighbours[TILE_DIR_WEST] || neighbours[TILE_DIR_EAST]) {
             *pattern = eLS_e;
             *flipX = neighbours[TILE_DIR_WEST];
@@ -230,13 +209,10 @@ void computeLineShape(
     *flipY = false;
 }
 
-// Shared fastcall refresh reached by the rectangle clear and point walker
-// (Loki's recalcLineShape also returns whether the cell changed).
-// Windows and Mac keep the selected pattern separate from the old tile type.
-// Loki 0x816387e calls getLineShape with the frame from TCellInfo, then
-// compares its two flip fields directly.
+// Keep the current frame if the shape and both reflections still fit.
+// Repainting a neighbour need not change the art or consume a random number.
 VA(0x004f9f00, 0x146)
-MAC_ADDRESS(0x22273c, 0x168) // anchor-caller 0x4fa080/0x4fa3c0; fastcall, no stack args
+MAC_ADDRESS(0x22273c, 0x168)
 VA_AT(h3maped, 0x00458a2f, 0xc7)
 void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
 {
@@ -259,19 +235,13 @@ void recalcLineShape(TMapLineFilter* painter, const TTilePoint& point)
     }
 }
 
-// SoD 3.1 constructs the two-point extent at 0x59df30. Its left, top,
-// right and bottom accessors follow at 0x59df80..0x59e020. The walk
-// at 0x59d341 tests the exclusive right edge.
-// Loki's eraseLines, without the client and its dirty-rectangle outputs.
-// The first pass uses the filter factory, as Loki's does. Complete
-// retains the resulting proxy copy in the editor and expands it in the game.
-// Clears the rectangle, then refreshes the line tiles around it. North is up;
-// # is the rectangle, digits the order in which its sides are refreshed.
+// Clear the rectangle and refresh its four sides in the order shown.
+// The right and bottom edges are exclusive.
 //   1 3 3 3 2
 //   1 # # # 2
 //   1 4 4 4 2
 VA(0x004fa080, 0x1fb)
-MAC_ADDRESS(0x2228b8, 0x388) // anchor-callee 0x4fa42c; fastcall, no stack args
+MAC_ADDRESS(0x2228b8, 0x388)
 VA_AT(h3maped, 0x00458af6, 0x241)
 void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
 {
@@ -281,8 +251,8 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
         for (point.x(rectangle.left());
              point.x() < rectangle.right(); point.x(point.x() + 1)) {
             TMapLineFilter::TCellRef tile = pMapFilter->getCell(point);
-            if (tile.getType())
-                tile.setInfo(TMapLineFilter::TCellInfo(0, 0, false, false));
+            if (tile.getType() != kLineTypeNone)
+                tile.setInfo(TMapLineFilter::TCellInfo(kLineTypeNone, 0, false, false));
         }
     }
     if (rectangle.left() > 0) {
@@ -292,21 +262,20 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
             ? rectangle.bottom() + 1
             : rectangle.bottom();
         for (point.y(first); point.y() < end; point.y(point.y() + 1)) {
-            if (pMapFilter->getCell(point).getType())
+            if (pMapFilter->getCell(point).getType() != kLineTypeNone)
                 recalcLineShape(pMapFilter, point);
         }
     }
     if (rectangle.right() < pMapFilter->getWidth()) {
         point.x(rectangle.right());
         u32 first = rectangle.top() > 0 ? rectangle.top() - 1 : 0;
-        // Retail bug: this side tests against the height less one where the left
-        // side tests against the height, so the cell below the right column
-        // is not refreshed when the rectangle ends one row above the bottom.
+        // Retail bug: if one row remains below the rectangle, the right
+        // edge skips the tile in that row. The left edge includes it.
         u32 end = rectangle.bottom() < pMapFilter->getHeight() - 1
             ? rectangle.bottom() + 1
             : rectangle.bottom();
         for (point.y(first); point.y() < end; point.y(point.y() + 1)) {
-            if (pMapFilter->getCell(point).getType())
+            if (pMapFilter->getCell(point).getType() != kLineTypeNone)
                 recalcLineShape(pMapFilter, point);
         }
     }
@@ -314,7 +283,7 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
         point.y(rectangle.top() - 1);
         for (point.x(rectangle.left());
              point.x() < rectangle.right(); point.x(point.x() + 1)) {
-            if (pMapFilter->getCell(point).getType())
+            if (pMapFilter->getCell(point).getType() != kLineTypeNone)
                 recalcLineShape(pMapFilter, point);
         }
     }
@@ -322,7 +291,7 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
         point.y(rectangle.bottom());
         for (point.x(rectangle.left());
              point.x() < rectangle.right(); point.x(point.x() + 1)) {
-            if (pMapFilter->getCell(point).getType())
+            if (pMapFilter->getCell(point).getType() != kLineTypeNone)
                 recalcLineShape(pMapFilter, point);
         }
     }
@@ -331,22 +300,30 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
 } // namespace
 
 VA(0x004fa280, 0x30)
-MAC_ADDRESS(0x222c40, 0x4c) // anchor-caller 0x55ee50/0x55f3b0; thiscall ret 0xc
+MAC_ADDRESS(0x222c40, 0x4c)
 TLinePlacementOp::TLinePlacementOp(
     TMapLineFilter* newPainter,
     u32 newLineType,
     const TTilePoint& start)
     : _m_pMapFilter(newPainter), _m_lineType(newLineType), m_position(start)
 {
+    assert(_m_pMapFilter != NULL);
+    assert(_m_lineType != kLineTypeNone);
+    assert(m_position.x() >= 0 && m_position.x() < _m_pMapFilter->getWidth());
+    assert(m_position.y() >= 0 && m_position.y() < _m_pMapFilter->getHeight());
+
     _placeLine(m_position);
 }
 
-// SoD 3.1 /Od 0x59d900 form: each axis record filled in place through the
-// point's accessors, and the walk counting its major distance down.
+// Walk back to the last painted cell. A step on the short axis paints
+// an extra cell so that consecutive tiles always share an edge.
 VA(0x004fa2b0, 0x110)
-MAC_ADDRESS(0x222c8c, 0x190) // anchor-caller 0x548040 and createRiver; thiscall ret 4
+MAC_ADDRESS(0x222c8c, 0x190)
 void TLinePlacementOp::operator()(const TTilePoint& destination)
 {
+    assert(destination.x() >= 0 && destination.x() < _m_pMapFilter->getWidth());
+    assert(destination.y() >= 0 && destination.y() < _m_pMapFilter->getHeight());
+
     TRmgLineWalkAxis x;
     x.m_position = destination.x();
     if (destination.x() <= m_position.x()) {
@@ -391,14 +368,14 @@ void TLinePlacementOp::operator()(const TTilePoint& destination)
 }
 
 VA(0x004fa3c0, 0x156)
-MAC_ADDRESS(0x222e1c, 0x18c) // anchor-caller 0x4fa280/0x4fa2b0; thiscall, ret 4
+MAC_ADDRESS(0x222e1c, 0x18c)
 void TLinePlacementOp::_placeLine(const TTilePoint& point)
 {
     TMapLineFilter::TCellRef tile = _m_pMapFilter->getCell(point);
     u32 oldType = tile.getType();
     if (oldType == _m_lineType || tile.isBlocked())
         return;
-    if (oldType)
+    if (oldType != kLineTypeNone)
         eraseLines(_m_pMapFilter, TTileExtent(point, TTilePoint(1, 1)));
     tile.setType(_m_lineType);
     recalcLineShape(_m_pMapFilter, point);
@@ -418,17 +395,19 @@ VA_AT(h3maped, 0x00458f52, 0x0b)
 TLineEraseOp::TLineEraseOp(TMapLineFilter* newPainter)
     : _m_pMapFilter(newPainter)
 {
+    assert(_m_pMapFilter != NULL);
 }
 
 VA_AT(h3maped, 0x00458f5d, 0x33)
 void TLineEraseOp::operator()(unsigned int left, unsigned int top, unsigned int width,
                               unsigned int height)
 {
+    assert(left + width <= _m_pMapFilter->getWidth());
+    assert(top + height <= _m_pMapFilter->getHeight());
+
     eraseLines(_m_pMapFilter, TTileExtent(TTilePoint(left, top), TTilePoint(width, height)));
 }
 
-// Loki emits both coordinate overloads after the line eraser, at
-// 0x8164768 and 0x81647b8. Each calls the corresponding point overload.
 inline TMapLineFilter::TCellRef TMapLineFilter::getCell(unsigned int x, unsigned int y)
 {
     return getCell(TTilePoint(x, y));

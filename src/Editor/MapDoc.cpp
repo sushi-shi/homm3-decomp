@@ -174,6 +174,8 @@ class TRiverMap : public TRiverOp::TAbstractMap {
 public:
     TRiverMap(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer)
     {
+        assert(_m_pMap != NULL);
+        assert(!_m_bSecondLayer || _m_pMap->isTwoLayer());
         reset();
     }
 
@@ -201,6 +203,8 @@ class TRoadMap : public TRoadOp::TAbstractMap {
 public:
     TRoadMap(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer)
     {
+        assert(_m_pMap != NULL);
+        assert(!_m_bSecondLayer || _m_pMap->isTwoLayer());
         reset();
     }
 
@@ -234,6 +238,7 @@ VA(0x0045dbe2, 0x41)
 bool TRiverMap::getUpdateExtent(TTileExtent* pExtent) const
 {
     if (_m_bottomRight.x() > _m_topLeft.x()) {
+        assert(_m_bottomRight.y() > _m_topLeft.y());
         *pExtent = TTileExtent(_m_topLeft, _m_bottomRight - _m_topLeft);
         return true;
     }
@@ -315,6 +320,7 @@ TTilePoint TRoadMap::getDimensions() const
 bool TRoadMap::getUpdateExtent(TTileExtent* pExtent) const
 {
     if (_m_bottomRight.x() > _m_topLeft.x()) {
+        assert(_m_bottomRight.y() > _m_topLeft.y());
         *pExtent = TTileExtent(_m_topLeft, _m_bottomRight - _m_topLeft);
         return true;
     }
