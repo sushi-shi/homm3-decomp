@@ -3,6 +3,7 @@ files and CMake files read back to the configured build, and the retail
 inputs tool."""
 import ast
 import hashlib
+import runpy
 import struct
 import tempfile
 import unittest
@@ -148,6 +149,24 @@ class StandaloneWorkspaceTest(unittest.TestCase):
             written = build_files.upgrade(root, self.workspace.path)
             self.assertIn("src/Heroes3.sln", written)
             self.assertIn("src/Game/Heroes3.vcxproj", written)
+
+
+class WineDriverTest(unittest.TestCase):
+    def test_depfile_tracks_nested_headers_and_spaces(self):
+        driver = runpy.run_path(str(ROOT / "scripts/homm3/clean/project/cmake/vc6-wine.py"))
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            source, obj = root / "player.cpp", root / "player.obj"
+            inc = root / "local headers"
+            inc.mkdir()
+            (inc / "game.h").write_text('#include "Player.h"\n')
+            (inc / "player.h").write_text('#include "game.h"\n')
+            source.write_text('#include <string>\n#if MAP\n# include "GAME.H"\n#endif\n')
+            driver["depfile"](obj, ["-I" + str(inc), "/Fo" + str(obj), str(source)])
+            deps = Path(str(obj) + ".d").read_text()
+            folder = str(inc).replace(" ", "\\ ")
+            target = str(obj).replace(" ", "\\ ")
+            self.assertEqual(deps, f"{target}: {folder}/game.h {folder}/player.h\n")
 
 
 class RetailToolTest(unittest.TestCase):
