@@ -1,21 +1,18 @@
-// Town.h - the campaign editor's copy of the map editor's town header
+// The campaign editor's copy of the map editor's town header
 // (Editor/Town.h), cut down to what the campaign editor reads: the building
-// slots and each town type's building names. Retail kept such copies beside
-// the campaign editor's sources (it compiled its own
-// CampaignEditor\TownTypeTraits.cpp; Army.cpp reads its own RawStream.h,
-// config/retail/h3ccmped/source-paths.tsv and header-paths.tsv). The town
-// object itself (its state, garrison, events and stream members) is the map
-// editor's and is not here.
+// slots and each town type's building names.
 //
-// The bonus dialog reads the copy and not the map editor's headers: its
-// precompiled MFC bodies are emitted against its own stream, and with the
-// map editor's town and hero headers (39 KB of bodies) the deleting
+// Evidence: The editor kept such copies beside its sources: it compiled its
+// own CampaignEditor\TownTypeTraits.cpp, and Army.cpp reads its own
+// RawStream.h (config/retail/h3ccmped/source-paths.tsv and header-paths.tsv).
+// The bonus dialog reads the copy and not the map editor's headers. With
+// the map editor's town and hero headers (39 KB of bodies) the deleting
 // destructor of CSpinButtonCtrl followed its initializers and the CButton
 // constructor (h3ccmped 0x421420) came ahead of the dialog's deleting
-// destructor (0x420fe0). With these copies both stand as retail has them within one visit:
-// retail's CButton() sits between the artifact and spell scroll visits,
-// the copies put it one visit later. A copy that also kept the town's
-// building state (TBuildingState) puts it three visits earlier.
+// destructor (0x420fe0). With these copies both land within one visit of
+// where the editor has them: CButton() sits between the artifact and spell
+// scroll visits, the copies put it one visit later. A copy that also kept
+// the town's building state (TBuildingState) puts it three visits earlier.
 #ifndef HOMM3_CAMPAIGN_EDITOR_TOWN_H
 #define HOMM3_CAMPAIGN_EDITOR_TOWN_H
 

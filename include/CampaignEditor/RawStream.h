@@ -1,19 +1,17 @@
-// RawStream.h - the campaign editor's copy of the map editor's stream header
-// (include/Editor/RawStream.h). It keeps that file's include guard, as a
-// copied header does: a campaign editor object includes this copy before any
-// map editor header, and the map editor headers' own include of RawStream.h
-// then adds nothing.
+// The campaign editor's copy of the map editor's binary streams
+// (Editor/RawStream.h). The streams borrow a buffer and throw on a short
+// transfer with the number of bytes moved. The copy keeps the original's
+// include guard, so a map editor header included after it adds nothing.
 //
-// The copy differs in two ways the campaign editor's code shows:
-// - Each scalar read and write goes through a second member template. The
-//   campaign editor calls the per-type body (h3ccmped 0x416dd0 reads a byte,
-//   0x40ffd0 a dword) where the outer operator is expanded, so its readers
-//   call the early reads out of line and expand later ones, and the map
-//   header reader (0x422b70) calls every one. The map editor's operators
-//   hold the body themselves (Loki's __rs__H1ZSc_11TRawIStream).
-// - The bit set helpers index the set (bitset::reference) instead of calling
-//   bitset::set and test: the crossover options (0x407ee0) and the map header
-//   reader (0x422b70) expand them that way.
+// Evidence: The copy differs in two ways the campaign editor's code shows.
+// Each scalar read and write goes through a second member template: the
+// campaign editor calls the per-type body (h3ccmped 0x416dd0 reads a byte,
+// 0x40ffd0 a dword) where the outer operator is expanded, and the map
+// header reader (0x422b70) calls every one. The map editor's operators hold
+// the body themselves (Loki's __rs__H1ZSc_11TRawIStream). The bit set
+// helpers index the set (bitset::reference) instead of calling bitset::set
+// and test, as the crossover options (0x407ee0) and the map header reader
+// expand them.
 #ifndef HOMM3_EDITOR_RAWSTREAM_H
 #define HOMM3_EDITOR_RAWSTREAM_H
 
@@ -26,10 +24,13 @@
 
 class TRawIStream {
 public:
-    // h3ccmped 0x4011b0: the default runtime error, then the count read.
+    // Evidence: h3ccmped 0x4011b0 constructs the default runtime error,
+    // then stores the count read.
     class TReadFailure : public TRuntimeError {
-        // SoD 0x5ce220 puts the count constructor in the private
-        // jump interval. Only the stream constructs the exception.
+        // Only the stream constructs the exception.
+        //
+        // Evidence: SoD 0x5ce220 puts the count constructor in the private
+        // jump interval.
         friend class TRawIStream;
         explicit TReadFailure(int nRead) : m_nRead(nRead) {}
 
@@ -45,15 +46,16 @@ public:
         return _read(value);
     }
 
-    // A run of count items (the string reader's pieces). A member template,
-    // like the scalar readers: retail emits the char instance among the
-    // function template instances of the closing batch, directly ahead of
-    // the string reader's std::copy<char*> (Campaign.obj 0x40d6c0, 0x40d700),
-    // although its first caller is a source function; an ordinary inline
-    // member stands in the run behind that caller (0x4085a0). An ordinary
-    // member that throws would also make the compiler write TReadFailure's
-    // copy constructor where the class is read; Army.obj has it behind the
-    // last template instance (0x401910). docs/vc6/emission-order.md.
+    // A run of count items.
+    //
+    // Evidence: A member template, like the scalar readers. Campaign.obj
+    // emits the char instance among the closing batch's function template
+    // instances, directly ahead of the string reader's std::copy<char*>
+    // (0x40d6c0, 0x40d700); an ordinary inline member would follow its
+    // first caller (0x4085a0). An ordinary member that throws would also
+    // put TReadFailure's copy constructor where the class is read; Army.obj
+    // has it behind the last template instance (0x401910).
+    // docs/vc6/emission-order.md.
     template <class T>
     TRawIStream& read(T* pData, unsigned int count)
     {
@@ -78,9 +80,9 @@ private:
 
 #include "Editor/RawStreamValue.h"
 
-// Loki readToIter<char*> (0x08346820) retains this iterator-pair reader.
-// Complete TScenarioRecord::read 0x412522..0x412533 likewise caches the range
-// end and advances the current iterator before each scalar read.
+// Evidence: Loki readToIter<char*> (0x08346820) retains this reader.
+// TScenarioRecord::read 0x412522..0x412533 likewise caches the range end
+// and advances the iterator before each scalar read.
 template <class Iter>
 TRawIStream& readToIter(TRawIStream& stream, Iter first, Iter last)
 {
@@ -89,13 +91,17 @@ TRawIStream& readToIter(TRawIStream& stream, Iter first, Iter last)
     return stream;
 }
 
-// A string: its length, then its characters through a 512-byte buffer.
-// Loki delegates to readToIter (0x08346820). Counted-template and byte-overload
-// probes retain five calls in GameMapHeader where Complete expands these loops;
-// the corresponding Complete buffered helper boundary remains unproven.
-// Complete evaluates the erase range in different orders in the map-header
-// and prologue readers; leave both iterator calls in the expression. The
-// serialized count is saved before resizing in the map-header reader.
+// A string occupies four length bytes followed by exactly that many
+// characters. The reader copies at most 512 bytes per pass.
+//
+//     03 00 00 00  61 62 63  ...
+//     |  length |  | a b c |  next field
+//
+// Evidence: Loki delegates to readToIter (0x08346820). Counted-template
+// and byte-overload readers leave five calls in GameMapHeader where these
+// loops are expanded. The map header and prologue readers evaluate the
+// erase range in different orders, so both iterator calls stay in the
+// expression.
 inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
@@ -115,10 +121,13 @@ inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 
 class TRawOStream {
 public:
-    // h3ccmped 0x401280: the default runtime error, then the count written.
+    // Evidence: h3ccmped 0x401280 constructs the default runtime error,
+    // then stores the count written.
     class TWriteFailure : public TRuntimeError {
-        // SoD 0x5ce380 puts the count constructor in the private
-        // jump interval. Only the stream constructs the exception.
+        // Only the stream constructs the exception.
+        //
+        // Evidence: SoD 0x5ce380 puts the count constructor in the private
+        // jump interval.
         friend class TRawOStream;
         explicit TWriteFailure(int nWritten) : m_nWritten(nWritten) {}
 
@@ -134,9 +143,11 @@ public:
         return _write(value);
     }
 
-    // A run of count items; a member template as read is (CampaignDoc.obj
-    // has the char instance among its template instances, 0x4167b0, and
-    // Army.obj TWriteFailure's copy constructor last, 0x401d20).
+    // A run of count items.
+    //
+    // Evidence: A member template as read is. CampaignDoc.obj has the char
+    // instance among its template instances (0x4167b0), and Army.obj
+    // TWriteFailure's copy constructor last (0x401d20).
     template <class T>
     TRawOStream& write(const T* pData, unsigned int count)
     {
@@ -159,9 +170,9 @@ private:
     std::streambuf* m_pStreamBuf;
 };
 
-// Loki writeFromIter<const char*> (0x0835fc90) retains this range writer.
-// Complete TScenarioRecord::write 0x412aee..0x412b05 caches the range end
-// and advances the current iterator before each scalar write.
+// Evidence: Loki writeFromIter<const char*> (0x0835fc90) retains this
+// writer. TScenarioRecord::write 0x412aee..0x412b05 caches the range end
+// and advances the iterator before each scalar write.
 template <class Iter>
 TRawOStream& writeFromIter(TRawOStream& stream, Iter first, Iter last)
 {
@@ -170,8 +181,8 @@ TRawOStream& writeFromIter(TRawOStream& stream, Iter first, Iter last)
     return stream;
 }
 
-// Loki writeContainer (0x0835c728) materializes a long length. Complete
-// retains bulk character output rather than the older per-character loop.
+// Evidence: Loki writeContainer (0x0835c728) also writes a long length.
+// The characters go out in one write, not the older per-character loop.
 inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 {
     long size = value.size();
@@ -180,18 +191,21 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
     return stream;
 }
 
-// A bit set as the map format packs it: (N + 7) / 8 bytes, bit 0 of byte 0
-// first.
-// Loki 0x0837b920 retains readBitset<9> with a bitset output pointer.
-// Each bit is the mask test the map editor's copy spells (Editor/RawStream.h):
-// h3ccmped's expansions (0x4238b4, 0x409d17) build 1 << (i % 8), test the
-// byte with it and setne the proxy's bool. Loki's shift/AND (0x0837b986,
-// 0x0837b696) is g++'s single-bit-test folding of that comparison.
-// The index is declared before the loop: the body then costs 86 tuples, not
-// the 89 of a for-scope declaration, and TScenarioCrossover::read
-// (0x407ee0) makes retail's every inline decision only for 84..87 (its
-// 129-to-144 copy expands reference::operator= and calls set<144> at 43 of
-// budget; the 127-to-144 copy keeps its target operator* call).
+// A bit set as the map format packs it: (N + 7) / 8 bytes, low bits
+// first. For a ten-bit set, the first byte holds bits 0..7 and only the
+// bottom two bits of the second byte are used.
+//
+//     bit in byte     7 6 5 4 3 2 1 0
+//     first byte      7 6 5 4 3 2 1 0
+//     second byte     . . . . . . 9 8     . = written as zero
+//
+// Evidence: Loki 0x0837b920 retains readBitset<9> with a bitset output
+// pointer. h3ccmped's expansions (0x4238b4, 0x409d17) build 1 << (i % 8),
+// test the byte with it and setne the proxy's bool; Loki's shift/AND
+// (0x0837b986) is g++'s folding of that test. The index is declared before
+// the loop: the body then costs 86 tuples, not 89, and
+// TScenarioCrossover::read (0x407ee0) makes every inline decision as the
+// editor does only for 84..87.
 template <size_t N>
 inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
 {
@@ -202,8 +216,8 @@ inline void readBitset(TRawIStream& stream, std::bitset<N>* bits)
         (*bits)[i] = (bytes[i / 8] & (1 << (i % 8))) != 0;
 }
 
-// Loki 0x0837b580 clears the full buffer before const-subscript packing.
-// Complete 0x408250 likewise clears each whole buffer before reading bits.
+// Evidence: Loki 0x0837b580 and h3ccmped 0x408250 clear the whole buffer
+// before packing the bits.
 template <size_t N>
 inline void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
 {

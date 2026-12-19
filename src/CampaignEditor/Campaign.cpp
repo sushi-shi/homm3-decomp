@@ -1,5 +1,6 @@
-// Campaign.cpp - the campaign model: scenarios, their starting options and
-// the bonuses those options offer.
+// The campaign model: the copy-on-write campaign and its scenarios, the
+// starting options and bonuses a scenario offers, what crosses over from
+// the previous scenario, and the export and import of the campaign's texts.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -10,35 +11,31 @@
 
 #include "va.h"
 #include "armygrp.h"
-// The artifact header is read ahead of the campaign's own, as the bonus and
-// crossover pages read it: its combination records instantiate
-// bitset<kNumArtifacts> before the crossover's creature plane does, and
-// retail's closing batch has the artifact plane's reference assignment and
-// set ahead of the creature plane's (0x40f4e0 before 0x40f550, 0x40f940
-// before 0x40f9a0). Read behind it, the creature plane's came first.
+// Evidence: The artifact header is read ahead of the campaign's own, as
+// the bonus and crossover pages read it. Its combination records
+// instantiate bitset<kNumArtifacts> before the crossover's creature plane
+// does, and the closing batch has the artifact plane's reference
+// assignment and set ahead of the creature plane's (0x40f4e0 before
+// 0x40f550, 0x40f940 before 0x40f9a0).
 #include "artifact.h"
 #include "CampaignEditor/BitsetIterator.h"
 #include "campaignmap.h"
 #include "campaignmusic.h"
 #include "CampaignEditor/Campaign.h"
 #include "CampaignEditor/CampaignEditorText.h"
-// The stream header is read behind the campaign's own header. Its string
-// reader names the bulk read and std::copy<char*> when it is read, and the
-// function template instances of the closing batch come in the order they
-// were first named, behind the members that TRefCountingPtr defines outside
-// its class for TCampaign and TScenario: retail has the two destructors and
-// _split (0x40d420..0x40d620) ahead of read and copy (0x40d6c0, 0x40d700)
-// and those ahead of the cloners' setClone (0x40d720). Read first, the
-// stream header put read and copy ahead of the four
+// Evidence: The stream header is read behind the campaign's own. Its
+// string reader names the bulk read and std::copy<char*>, and the closing
+// batch has TRefCountingPtr's out-of-class members for TCampaign and
+// TScenario (0x40d420..0x40d620) ahead of read and copy (0x40d6c0,
+// 0x40d700), and those ahead of the cloners' setClone (0x40d720)
 // (docs/vc6/emission-order.md).
 #include "CampaignEditor/RawStream.h"
-// The map header is read behind the campaign's own header: the run behind
-// TCampaignScenarioMap's stream constructor (0x40a1f0) has TPlayerInfo's
-// constructor, TCreateFailure's and map<int, string>'s destructor ahead of
-// TGameMapHeader::TPlayerSlot's destructor (0x40a850), and VC6 emits such a
-// run in the order it read the definitions (docs/vc6/emission-order.md).
-// TGameMapHeader's inline constructor makes the compiler write TPlayerSlot's
-// destructor where the class is read.
+// Evidence: The map header is read behind the campaign's own. The run
+// behind TCampaignScenarioMap's stream constructor (0x40a1f0) has
+// TPlayerInfo's constructor and the TCreateFailure and map<int, string>
+// destructors ahead of TGameMapHeader::TPlayerSlot's destructor
+// (0x40a850), which TGameMapHeader's inline constructor writes where the
+// class is read (docs/vc6/emission-order.md).
 #include "CampaignEditor/GameMapHeader.h"
 // FLAGGED FOR CLEANUP (accepted for 100%): only the scenario map's
 // getHeroName needs the hero traits. Reading them here also reproduces
@@ -71,9 +68,13 @@ public:
     vector<TScenario> m_scenarios;
 };
 
-// The RTTI marks every visitor's TVisitor base private (attributes 9); the
-// testers befriend the class that hands them to accept, as the
-// editor's quest and condition testers do.
+// Two bonuses, or two option sets, are equal when they have the same type
+// and the same fields. The left one's visit picks the type, and a tester of
+// that type then visits the right one.
+//
+// Evidence: The RTTI marks every visitor's TVisitor base private
+// (attributes 9). The testers befriend the class that hands them to
+// accept, as the map editor's quest and condition testers do.
 namespace {
 
 template<class T>
@@ -109,12 +110,13 @@ public:
     virtual void visit(const TScenarioBonusResource& lhs);
 
 private:
-    // Dispatches on the right-hand side for the left one's type, as the map
-    // editor's quest and condition testers' _test does (Loki h3maped). A
-    // member template instantiates the right-hand testers only in the closing
-    // batch: retail emits their visits behind the bit set references'
-    // assignments and TRefCountingAutoPtr's wrapper constructor (h3ccmped
-    // 0x40f7b0..0x40f8c0); built in each visit they came in the first round.
+    // Visit the right-hand side with a tester of the left one's type.
+    //
+    // Evidence: The map editor's quest and condition testers' _test does
+    // the same (Loki). A member template instantiates the right-hand testers
+    // only in the closing batch, where their visits follow the bit set
+    // references' assignments and TRefCountingAutoPtr's wrapper constructor
+    // (h3ccmped 0x40f7b0..0x40f8c0).
     template<class T>
     void setEquivalent(const T& lhs)
     {
@@ -127,12 +129,12 @@ private:
     bool m_bEquivalent;
 };
 
-// The members are defined in the class: retail emits the eight visits, clone
-// and then the implicit destructor (0x4053b0) in one run behind
-// TScenarioStartingBonus::clone, the first function that needs them, and VC6
-// emits the inline bodies of such a run in definition order with the
-// compiler's own members last (docs/vc6/emission-order.md). Defined behind
-// the class, the destructor comes out directly behind the first user instead.
+// Copies a bonus of any type.
+//
+// Evidence: The members are defined in the class. The eight visits, clone
+// and the implicit destructor (0x4053b0) come out in one run behind
+// TScenarioStartingBonus::clone, their first user, in definition order with
+// the compiler's own members last (docs/vc6/emission-order.md).
 class TScenarioStartingBonusCloner : private TScenarioStartingBonus::TVisitor {
 public:
     VA(0x00405300, 0xd)
@@ -210,7 +212,10 @@ private:
     bool m_bEquivalent;
 };
 
-// Defined in the class like TScenarioStartingBonusCloner's members.
+// Copies a starting option set of any type.
+//
+// Evidence: Defined in the class like TScenarioStartingBonusCloner's
+// members.
 class TScenarioStartingOptionsCloner : private TScenarioStartingOptions::TVisitor {
 public:
     VA(0x00405680, 0xd)
@@ -252,14 +257,14 @@ public:
         return *this;
     }
 
-    // The iterator offset bits on: a copy, advanced. TScenarioCrossover::write
-    // (0x408250) ends its old-artifact copy at begin + kNumOldArtifacts: retail
-    // keeps the copy in the frame (pointer and position 0 stored at 0x40836d,
-    // the pointer read back at 0x40837b, the end position folded to 0x81).
-    // The game's bitset_iterator_type has the same operator from Mac
-    // (include/Game/bitset_iterator.h). Its cost is pinned by that function's
-    // budget: 41..44 tuples (this form is 41); the by-value form is 33 and a
-    // member 45 or more.
+    // A copy of the iterator, advanced by offset bits.
+    //
+    // Evidence: TScenarioCrossover::write (0x408250) ends its old-artifact
+    // copy at begin + kNumOldArtifacts and keeps the copy in the frame
+    // (0x40836d, 0x40837b). The game's bitset_iterator_type has the same
+    // operator (Mac, include/Game/bitset_iterator.h). The write's inline
+    // budget allows 41..44 tuples here: this form is 41, the by-value form
+    // 33 and a member 45 or more.
     friend const_bitset_iterator operator+(const const_bitset_iterator& left, size_t offset)
     {
         const_bitset_iterator result = left;
@@ -481,25 +486,46 @@ VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
     : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
 {
-    // Retail indexes the traits with the parameter, still in EAX from the
-    // m_type store (0x405d54: shl eax, 4). getNumScenarios() reloads m_type
-    // from the object after the string members' stores (98.63%).
+    // Evidence: The traits are indexed with the parameter, still in EAX
+    // from the m_type store (0x405d54). getNumScenarios() reloads m_type
+    // after the string members' stores (98.63%).
     unsigned int numScenarios = getNumRegions(akCampaignMapTraits[type]);
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 
-// The campaign's texts as CampaignDoc's export writes them: each field's
-// label line, the text with its line breaks as tabs, an empty line; every
-// scenario with a map under its map and region name. A file that does not
-// follow it fails; texts longer than the editor's limits are cut.
-// Retail compares a signed scenario index with the unsigned scenario count;
-// an unsigned index, as exportText has, measures 99.99%.
-// The loop reloads the scenario index at 0x4069f7 and this at 0x4069fb.
-// After restoring EGameResource, reading herotraits.h with campaignmap.h
-// swaps those two loads. GameMapHeader.cpp reads the bit set iterator
-// before its stream header and the crossover page reads CampaignEditorText.h
-// immediately after Campaign.h. With both, leaving the hero traits to the
-// map reader gives the original order (docs/vc6/handle-period.md).
+// Read the campaign's texts back in the layout exportText writes, for
+// translation. A file that does not follow it fails, and texts longer than
+// the editor's limits are cut. Line breaks inside a text are tabs. Only the
+// scenarios with a map have a block.
+//
+//     <kNameStr>:
+//     campaign name
+//     (empty line)
+//     <kDescriptionStr>:
+//     description
+//     (empty line)
+//                            then for each scenario with a map:
+//     (empty line)
+//     map name - region name
+//     (empty line)
+//     <kRightClickTextStr>:
+//     region text
+//     (empty line)           } only when the scenario
+//     <kPrologueStr>:        } has a prologue
+//     prologue text          }
+//     (empty line)           } only when the scenario
+//     <kEpilogueStr>:        } has an epilogue
+//     epilogue text          }
+//     (empty line)
+//
+// Evidence: The signed scenario index is compared with the unsigned count;
+// an unsigned index, as exportText has, gives 99.99%. The loop reloads the
+// scenario index at 0x4069f7 and this at 0x4069fb. After restoring
+// EGameResource, reading herotraits.h with campaignmap.h swaps those two
+// loads. GameMapHeader.cpp reads the bit set iterator before its stream
+// header and the crossover page reads CampaignEditorText.h immediately
+// after Campaign.h; with both, leaving the hero traits to the map reader
+// gives the original order (docs/vc6/handle-period.md).
 VA(0x00405fc0, 0xc10)
 void TCampaign::_TImpl::importText(istream& stream, int version)
 {
@@ -585,6 +611,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
     }
 }
 
+// Write the campaign's texts in the layout importText reads.
 VA(0x00406c40, 0x540)
 void TCampaign::_TImpl::exportText(ostream& stream, int version) const
 {
@@ -646,8 +673,13 @@ void TCampaign::_TImpl::setScenarioMap(int scenario, auto_ptr<TCampaignScenarioM
     m_scenarios[scenario].setMap(pMap);
 }
 
-// The crossover-choice removal loop is repeated in setBPrerequisite; a
-// file-static helper for the two drops them 100 -> 59.74 and 62.80.
+// Removing a scenario's map also removes the scenario from every
+// prerequisite relation and drops the crossover choices that bring heroes
+// from it.
+//
+// Evidence: The crossover-choice removal loop is repeated in
+// setBPrerequisite; a file-static helper for both drops them to 59.74% and
+// 62.80%.
 VA(0x00407480, 0xe4)
 void TCampaign::_TImpl::removeScenarioMap(int scenario)
 {
@@ -676,6 +708,10 @@ void TCampaign::_TImpl::removeScenarioMap(int scenario)
     }
 }
 
+// Prerequisites stay transitive. Adding one also adds it to every scenario
+// that directly requires this one, and gives this scenario the
+// prerequisite's own prerequisites. Removing one drops the crossover choice
+// that brings heroes from it.
 VA(0x00407570, 0x147)
 void TCampaign::_TImpl::setBPrerequisite(int scenario, int prerequisite, bool bPrerequisite)
 {
@@ -720,6 +756,8 @@ bool TCampaign::_TImpl::getBPrerequisite(int scenario, int prerequisite) const
     return m_scenarios[scenario].getBPrerequisite(prerequisite);
 }
 
+// A prerequisite that no other prerequisite of the scenario already
+// requires. The campaign file stores only these.
 VA(0x00407750, 0x73)
 bool TCampaign::_TImpl::getBDirectPrerequisite(int scenario, int prerequisite) const
 {
@@ -871,16 +909,17 @@ bool TCampaign::getBDirectPrerequisite(int scenario, int prerequisite) const
     return _m_pImpl->getBDirectPrerequisite(scenario, prerequisite);
 }
 
-// Retail expands the experience, secondary-skill and spell bits and calls
-// bitset<5>::set for the primary skills only (0x407ecd). The inline budget
-// decides each site in turn (docs/vc6/inliner.md): after the three bitset
-// constructors 784 of the 1000 remain, and four identical setter sites give
-// expand, call, expand, expand only for a setter of 41..45 tuples; at 784
-// only 43 fits. setBRetained(retained, bool) is 46 (expand, call, expand,
-// call: 84.07%); the same subscript assignment of a constant true is 43.
-// Written at the four sites, m_retained.set(e), set(e, true) and
-// m_retained[e] = true expand every bit (53.21%); the m_retained(0x0f)
-// initializer calls the unsigned long constructor (0%).
+// By default the heroes keep their experience, primary and secondary
+// skills and spells, but not their artifacts.
+//
+// Evidence: The experience, secondary-skill and spell bits are expanded and
+// bitset<5>::set is called for the primary skills only (0x407ecd). The
+// inline budget decides each site in turn (docs/vc6/inliner.md): after the
+// three bitset constructors 784 of 1000 remain, and only a 43-tuple setter
+// gives expand, call, expand, expand. setBRetained(retained, bool) is 46
+// (84.07%); m_retained.set(e), set(e, true) and m_retained[e] = true at the
+// four sites expand every bit (53.21%); an m_retained(0x0f) initializer
+// calls the unsigned long constructor (0%).
 VA(0x00407e90, 0x4c)
 TScenarioCrossover::TScenarioCrossover()
 {
@@ -890,17 +929,23 @@ TScenarioCrossover::TScenarioCrossover()
     setBRetained(eRetainSpells);
 }
 
-// readBitset's mask test is retail's (each expansion tests the byte against
-// 1 << (i % 8) and setne's the proxy's bool). The three legacy copies decide
+// Older campaign files hold shorter planes, which fill the start of the
+// current ones: the creatures before file version 4 (a Restoration of
+// Erathia campaign), and the artifacts before version 6 (Armageddon's
+// Blade's plane). The original artifact plane belongs to file versions
+// before 3, which the document no longer accepts.
+//
+// Evidence: Each readBitset expansion tests the byte against 1 << (i % 8)
+// and setne's the proxy's bool. The three legacy copies are expanded
 // differently although their source is the same: the 138-to-145 and
 // 129-to-144 copies expand reference::operator= and call set (0x40817e is
 // set<144>), the 127-to-144 copy expands the source operator* and calls the
 // target's operator* and operator=. That follows from the budget left at
 // each copy with readBitset at 86 tuples (RawStream.h); at 89 the second
 // copy has 41 where operator= needs 43 (91.29%). The shift/AND reader (87)
-// fits the budget but contradicts retail's expansions, and the map editor's
-// reference-and-set() reader is contradicted too: retail calls
-// bitset<5>::reference::operator= in the first expansion (73.31%).
+// fits the budget but not the expansions, and the map editor's
+// reference-and-set() reader calls bitset<5>::reference::operator= in the
+// first expansion (73.31%).
 VA(0x00407ee0, 0x36b)
 void TScenarioCrossover::read(TRawIStream& stream, int version)
 {
@@ -931,21 +976,26 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
     }
 }
 
-// Whole-buffer fill with const-subscript packing recovers retail's checked
-// bit reads and expanded final array write. Proxy-returning source iterators
-// add calls absent from retail; preserve the checked boolean read.
-// The old-artifact copy ends at begin + kNumOldArtifacts
-// (const_bitset_iterator's operator+): retail keeps the advanced copy in the
-// frame (0x40836d..0x408371, frame 0x60; 0x58 with an end constructed at its
-// position). Inline replay: retail expands test<144>, the target's
-// operator* and operator[] in the copy and calls reference::operator=
-// (0x4083bc), so the copy's children share 188 or 189 and the root has
-// 458..461 left before the copy. The three writeBitset expansions charge
-// 142 each (99 + fill_n 43) and the old mask's _Tidy 72, which leaves 502:
-// the end iterator's operator+ is the charged site between, 41..44 tuples.
-// Measured: no operator+ (constructed end) 95.39%; by-value friend (33,
-// free) 97.69%; member with a local copy (45) 90.60%; the const-reference
-// friend with a local copy (41) 100%.
+// Restoration of Erathia and Armageddon's Blade campaigns store
+// Armageddon's Blade's artifact plane, the first kNumOldArtifacts bits.
+//
+// Retail bug: the creature plane is always written whole, but a
+// Restoration of Erathia campaign's file (version 3) is read back with the
+// 138-creature plane, one byte shorter, so the rest of each scenario record
+// is read one byte early.
+//
+// Evidence: Clearing the whole buffer and packing through the const
+// subscript gives the checked bit reads and the expanded final store;
+// source iterators returning proxies add calls. The old-artifact copy ends
+// at begin + kNumOldArtifacts (const_bitset_iterator's operator+), and the
+// advanced copy stays in the frame (0x40836d..0x408371, frame 0x60).
+// test<144>, the target's operator* and operator[] are expanded in the copy
+// and reference::operator= is called (0x4083bc), which leaves 458..461
+// tuples before the copy. The three writeBitset expansions charge 142 each
+// and the old mask's _Tidy 72, so the end iterator's operator+ must cost
+// 41..44: a constructed end gives 95.39%, a by-value friend (33) 97.69%, a
+// member with a local copy (45) 90.60% and the const-reference friend with
+// a local copy (41) 100%.
 VA(0x00408250, 0x1f0)
 void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
@@ -962,14 +1012,14 @@ void TScenarioCrossover::write(TRawOStream& stream, int version) const
     }
 }
 
-// writeBitset retains these checked reads, with bounds 5 and 145.
-// Their _Xran calls reach the already paired 0x40bc20 and 0x40fc10 bodies.
+// Evidence: writeBitset retains these checked reads, with bounds 5 and
+// 145. Their _Xran calls reach the paired 0x40bc20 and 0x40fc10 bodies.
 VA_COMPGEN(0x0040b2c0, 0x31, BITSET_TEST, bitset5)
 VA_COMPGEN(0x0040fa00, 0x34, BITSET_TEST, bitset145)
 
-// The 129-to-144 copy in read() expands proxy assignment and calls
-// set(index, bool). Its 144 bound and _Xran edge at 0x403170 identify this
-// specialization.
+// Evidence: The 129-to-144 copy in read() expands proxy assignment and
+// calls set(index, bool). Its 144 bound and _Xran edge at 0x403170
+// identify this specialization.
 VA_COMPGEN(0x0040f940, 0x60, BITSET_SET, bitset144)
 
 VA(0x00408440, 0x1c)
@@ -984,14 +1034,13 @@ TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
 {
 }
 
-// Keeping the erase iterator calls together recovers the native string clear.
-// The two bytes are read through readValue and widened at once: each int
-// arrives as an inline's value, so retail pushes the music from EAX before
-// it loads the movie into EAX (98.78 -> 100). Byte locals read with >> give
-// plain rotation (music EDX, movie EAX, both loads hoisted) whether they
-// are char or signed char, grouped, chained or cast; readValue into byte
-// locals, or for one of the two only, is the same 98.78; the string
-// declared after the reads 88.18.
+// A prologue record: the movie byte, the music byte, then the text.
+//
+// Evidence: Keeping the erase iterator calls together gives the string
+// clear. The two bytes are read through readValue and widened at once, so
+// the music is pushed from EAX before the movie is loaded into EAX. Byte
+// locals read with >>, whatever their type or grouping, give 98.78%; the
+// string declared after the reads 88.18%.
 VA(0x004085a0, 0x219)
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
 {
@@ -1012,20 +1061,24 @@ TRawOStream& operator<<(TRawOStream& stream, const TScenarioPrologue& prologue)
     return stream;
 }
 
-// The scenario's implementation is defined with its members, behind the
-// campaign's: its inline bodies first name TRefCountingAutoPtr's constructor
-// and destructor, which retail emits behind operator<<(ostream&, char)
-// (h3ccmped 0x40e990, 0x40ea60), the last function template instance that
-// TCampaign::_TImpl::exportText names. Defined beside TCampaign::_TImpl they
-// came ahead of the cloners' setClone (docs/vc6/emission-order.md).
+// Evidence: The scenario's implementation is defined with its members,
+// behind the campaign's. Its inline bodies first name TRefCountingAutoPtr's
+// constructor and destructor, which come out behind
+// operator<<(ostream&, char) (h3ccmped 0x40e990, 0x40ea60), the last
+// function template instance TCampaign::_TImpl::exportText names. Defined
+// beside TCampaign::_TImpl they came ahead of the cloners' setClone
+// (docs/vc6/emission-order.md).
 class TScenario::_TImpl {
 public:
     explicit _TImpl(int numScenarios);
     _TImpl(const _TImpl& other);
 
     void setMap(auto_ptr<TCampaignScenarioMap> pMap);
-    // The prologue and epilogue resets stay written out: through
-    // removePrologue() and removeEpilogue() this body falls 100 -> 78.72.
+    // Without a map the scenario keeps only its region color; the campaign
+    // clears its prerequisites.
+    //
+    // Evidence: The prologue and epilogue resets stay written out; through
+    // removePrologue() and removeEpilogue() this body falls to 78.72%.
     void removeMap()
     {
         m_pMap = auto_ptr<TCampaignScenarioMap>();
@@ -1089,265 +1142,20 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // and the heroes the player no longer has; crossover choices move to a
 // playable player; starting hero choices drop heroes the map does not offer.
 // Options left without a choice become an empty bonus list.
-// Retail tests each option type before reloading the stored pointer. Its player
-// search uses an unsigned bound, then a signed result check; the choice repair
-// stores both fields of TChoice. Nonconst bitset subscript retains _Xran here.
-// Retail keeps only the building loop's size() out of line: the inline trace
-// gives that loop's count a d1 share of 35 against size()'s cb 42 when it is
-// nested in a count accessor, while the hero loop's direct getBonuses().size()
-// stays at d1 and expands (95.37 -> 96.90, every call now agrees). A helper
-// holding the whole building loop also retains the call, but lowers the root
-// cb so far that the hero test's map end() stays a call too (89.42).
-// Remaining: retail keeps a zero in ESI from the prologue and its frame slots
-// sit 4 bytes higher. Reverse-loop spellings, named old-player views, and
-// calls to the existing setStartingOptions body did not improve the match.
-// Retail homes the `this` copy below the assignment's TRefCountingAutoPtr
-// temporary; a for-loop first-player search, an unsigned first player or a
-// new-map pointer do not swap them (first player declared first: 95.12%).
-// compile-m (2026-12-03): M=2, the current state is the best (96.90%), so
-// the residue is source, not TU state.
-// Retail evaluates the hero test's map once (`add ecx, 0xc`, then end()
-// from [ecx+4]); a TPlayerInfo::hasHero(hero) inline does that but its
-// find/end become depth-2 sites and end() goes out of line (88.54%); a
-// named heroes reference hoists above the generated-hero test (95.72%).
-// Re-reading the player as getPlayer(pBonusOptions->getPlayer()) after
-// setPlayer is byte-identical to getPlayer(firstPlayer).
-// The register residue starts at that re-read: our getPlayer result lands
-// in EAX and is copied to EDX for the join, where retail computes it in
-// EDX; from there to the hero test we are one scratch step ahead (retail
-// loads pPlayer for getBGenerateHeroAtMainTown into EAX, then the find
-// receiver into ECX). One hero local declared before the -3 test (96.47),
-// getHero() in place of the local (96.45) and a local copy of pPlayer
-// (identical) do not move it.
-// Measured 2026-12-07 (lane CC1): a `TChoice& choice` reference in the
-// crossover loop gives retail's `lea ecx,[eax+8*esi]` / `mov [ecx+4],ebp`
-// store but moves firstPlayer to the stack (96.30); assigning it a new
-// TChoice there 96.41; the heroes test split into if/else with the
-// reference in the else 96.47 (end() still folds to [pPlayer+0x10]);
-// `end() == find()` 92.25; a crossover TChoice::setPlayer with
-// TPlayerInfo::canHaveStartingHero() for the starting-hero arm's player
-// test, with or without hasHero, 86.52..87.36; an in-class
-// getFirstHumanPlayer() with the setter 95.09; copy-initialized pOldMap,
-// a for-loop first-player search and a named old-map pointer identical.
-// The ESI/EDI swap and the this/temporary slot swap follow the player
-// pointer's definitions, not the hero test: testing
-// getPlayer(getPlayer()).isHumanPlayable() first and taking pPlayer once
-// after the setPlayer (96.05) gives retail's prologue, registers and slots,
-// but recomputes the pointer after the join where retail computes it in
-// each arm; an old-player reference in place of oldTownType also clears
-// the swap (95.17) but reads the old town type late. An int copy of the
-// bonus player, setting the player after the re-read (96.39) and an
-// explicit TRefCountingAutoPtr temporary for the assignment (93.82) do not,
-// nor does an if/else defining pPlayer in both arms (93.44).
-// A static inline getBonusPlayer(map, options, firstPlayer) returning the
-// player info from both paths (88.00): one more root site sends the hero
-// test's map end() out of line and the two returns merge two branches.
-// Lane CC2 (2026-12-07): in the setPlayer arm both sides form the record's
-// address with the same lea; retail writes it over the dying index (EDX,
-// the join register), ours over the dying base (EAX) and copies it to EDX.
-// Re-pointing through m_aPlayer[firstPlayer] instead of getPlayer and
-// declaring pPlayer ahead of pOldMap are byte-identical; testing the
-// getPlayer(getPlayer()) expression with pPlayer defined from it first
-// 94.81; one map pointer taken for both reads 96.39. The map editor's first-player searches (MapValidation.cpp) and
-// the bonus dialog's town-type test (OnSelChangePlayerCombo, new type read
-// after the -1 check) do not fit retail's order here.
-// `homm3 vc6 color-trace` (2026-12-07, docs/vc6/regalloc.md section 3b):
-// C2 colors pOldMap's wrapper with the building-bonus index (priority 83,
-// ESI) and the hero-bonus index (81, ESI) before the zero/pBonusOptions
-// group (81, EDI). Retail gives that group ESI first: forcing the other two
-// to EDI gives 0.9808 strict similarity. It needs a priority above 83 with
-// the same instructions; `while (i-- > 0)` (81, other loop code) and the
-// forwarded getPlayer() re-read (unchanged) do not supply it.
-// Round 5 (color-trace over variants): copies, dead NULL/-1 inits, a named
-// options pointer, a bonus-options reference, a tested cast bool and a
-// copy-initialized pOldMap are optimized away before coloring (priorities
-// unchanged). Only computing pPlayer before the old town type reorders the
-// groups as retail does (zero/pBonusOptions 92, ESI; pOldMap's wrapper 83,
-// EDI; the re-read lands in EDX), but it emits the new player's address
-// ahead of the old town test: 95.93 (an old-player reference bound first,
-// pPlayer, then the old town type 95.70). Retail tests the old town first.
-// Lane FS (2026-12-07), every form judged by a C2 replay with the
-// pBonusOptions group's priority raised (HOMM3_VC6_PRIO_ADD, state-oracle.md):
-// - the hero test as if/else with the player's heroes bound in the else arm
-//   gives retail's `add ecx, 0xc` / `mov ebp, [ecx + 4]` (the map's address
-//   is one value because its base, pPlayer, lives in the frame); C2 merges
-//   the two removeBonus calls. The `||` form with two getHeroes() calls,
-//   an else-if with two calls, and a contains(map, key) or hasHero() inline
-//   (end() out of line at depth 3) do not.
-// - the crossover choice bound before the test and written through, the
-//   player still read through getChoices()[i]: retail's `lea ecx, [eax +
-//   8*esi]` / `mov [ecx + 4], ebp`. Reading through the reference, an int
-//   player local, a named player reference or a choice pointer load m_pMap
-//   first and move firstPlayer to the frame (98.22 forced); setPlayer()
-//   on m_choices[i], with either read, keeps `lea [.. + 4]`. A more natural
-//   spelling with the same order (read, then m_pMap) is not found yet.
-// With both, the forced replay is byte-identical to retail (100.00); the
-// plain build is 96.73 because the coloring order is still a tie: the
-// pBonusOptions group and the hero loop's index both have priority 87 and
-// the index wins it (larger tie key; the building loop's index has 83).
-// Any single value more in a block that references pBonusOptions before
-// the hero loop (bonus-branch entry +4, setPlayer arm, the size() call
-// block or the hero size test +2), or one fewer in a block it is carried
-// through (+1), closes it. A block's weight counts every symbol it
-// references, constants included (bit masks, -1, the casts' RTTI
-// addresses hoisted to the loops' common dominator or preheader).
-// Not moving the tie (same priorities, same bytes): for-loop and guarded
-// do-while spellings, --i, continue forms, nested ifs or De Morgan for the
-// town test, named old-player/old-map/bonus-vector/bonus-pointer/count/
-// bool locals, getMainTownType as if/return, unsigned or int accessor and
-// town-type types, the hero count through getNumBonuses() (inlines there
-// from a root cost of about 1420; the trace has 1343). Moving it the wrong
-// way or changing code: a named building cast result (pBonusOptions 91,
-// building index 91, tie again), an int player local or direct m_aPlayer[]
-// indexing (player*28 shared, 97.0..97.3 forced), the new town type read in
-// the condition (97.8), the test-first player (natural priority 95 and
-// retail's registers, but the pointer is recomputed after the join, 95.35).
-// Round 2: forcing only the hero loop's index to EDI is also 100.00, so the
-// state is that one decision. TRefCountingAutoPtr::operator-> (as Loki's
-// TRefCountingPtr and TResourcePtr have; through get() or direct) with
-// every m_pMap.get()-> written m_pMap-> gives the same bytes and the same
-// 87/87. Constants: a literal shared between the town test and the hero
-// loop moves its reference from the hero preheader to the town test's
-// block and both tied groups rise together (88/88); only a constant
-// shared with one of the old town type's two arms would land in the
-// bonus-branch entry, and the loops use none of those. Discarded
-// expressions (HOMM3_RELEASE_VERIFY of the repaired player, of the
-// pointer) are gone before the priority pass; one index variable for both
-// bonus loops is split into the same two groups; implicit-bool cast tests,
-// unsigned char bit-fields and a 0xFFFFFFFF literal change nothing. A
-// set-player arm written twice (not present / not playable) is merged
-// back by C2 and gives pBonusOptions 97, but moves the new town type to
-// EDX and the starting-hero zero (98.91): the raise has to come without
-// other blocks changing.
-// Round 3: C2's cost routine (0x245c3, docs/vc6/regalloc.md section 3b)
-// makes ESI dearer for the index only through a neighbour that is a copy
-// partner of a group already in ESI (here only the starting-hero loop's
-// index) or has ESI alone; nothing in the bonus branch can be. Only the
-// order is left. Counted for-loops over `i - 1` split the index (so
-// pBonusOptions is colored first, 79) but keep i and i - 1 in two
-// registers (94.47 both loops, 96.72 building only, 94.71 hero only); an
-// `index = --i` copy is coalesced (identical).
-// Lane OS (2026-12-07): the tie key is a block ordinal (regalloc.md 3b),
-// so only a pBonusOptions definition after the hero loop's decrement
-// could win the tie; none exists. Whole-branch factorings: the hero loop
-// as an inline helper taking the options and the player 86.18 (its
-// find/end and size() move to depth 2), the hero test as a switch on the
-// hero (most powerful / generated / default) 95.87 (default arm laid out
-// first). Same bytes and 87/87: const dynamic_cast targets as the bonus
-// dialog writes them, getNumBonuses() through getBonuses() or returning
-// int, removeBonus(unsigned int). From the priority terms, an extra value
-// in the building loop body ties pBonusOptions with that loop's index
-// (+4 against +8), but one in its removeBonus block (+4/+4), its size()
-// block (+2/+4) or the hero size test (+2) is enough, as is one fewer in the
-// hero latch (index -4, pBonusOptions +2) or the building preheader
-// (+1; it holds one loop-invariant constant).
-// Lane OM (2026-12-07): every campaign editor build (AB 2.0 h3camped, SoD
-// 3.0, German and Russian SoD 2000, Polish 2002, Buka 2003) carries this
-// body unchanged (Polish 2002 and Buka 2003 only move m_pMap off offset 0),
-// so no less optimized copy shows more source. The handle and phase knobs
-// of `vc6 states` leave it at 96.73: the tie is in this function's own IL.
-// A constant counts in a block's factor only as a CSE symbol (used in two
-// or more blocks): `-1` is listed in the bonus-branch entry as the
-// dominator of its three uses (an old town default of -7 moves it to the
-// new player's town test, pBonusOptions 83), a single-use literal nowhere.
-// Same 87/87 and bytes: the element or either count through m_bonuses,
-// setPlayer as a field store, `&*` for get(), unsigned firstPlayer, town
-// types or hero, a `register` pBonusOptions, __assume(pBonusOptions),
-// for(;;)/break loops, a TPlayerInfo reference for the hero tests (bound
-// before the hero loop or before the new town type), and the town test's
-// -1 as 0xFFFFFFFF, -1L, (signed char)-1 or an enum. A named building cast
-// result is 91/91 with the building index, which then wins the tie; `i >= 1`
-// in the hero loop raises its index to 103 (cmp 1); setPlayer after the
-// player pointer 85; an empty() guard on the hero loop 94 for its index.
-// The setPlayer arm written twice by field (m_bPresent, m_bHumanPlayable;
-// merged after allocation) colors pBonusOptions first (97) but sends the
-// new town type to EDX and swaps the starting-hero zero: 98.91.
-// Round 2 (lane OM): our source compiled with the VC6 RTM back end gives the
-// Buka SoD 2000 editor's one difference from Complete (jl for jb at the
-// starting-hero player test) and the same pBonusOptions/index tie, so the
-// missing construct is in the front end's IL. `vc6 il-mutate` (duplicate,
-// delete, swap or unscope each statement of lines from the bonus test to
-// the hero loop) finds no single IL edit that gives retail: duplicated
-// idempotent statements and scope changes are folded before allocation.
-// Round 3: with new IL locals and labels, binding the building cast to a
-// pointer gives the source's 91/91 tie, a second removeBonus arm behind a
-// repeated test of that pointer folds before allocation, and the hero count
-// copied onto the building path drops pBonusOptions to 81 (96.38). The
-// duplicated setPlayer arm (98.91) needs two more coloring decisions, the
-// starting-hero branch's among them (`states --knob color`: 99.48).
-// Round 4: accessor shapes. Same 87/87: getPlayer through pointer
-// arithmetic, getBGenerateHeroAtMainTown as `!= 0`, setPlayer by const int&,
-// getMainTownType as `-1 : type` negated, if/return, if/else into a local or
-// a local initialized from the ternary. Code changes: isHumanPlayable as
-// if/return 90.56 or a ternary 94.45, getHero or getPlayer returning const
-// int& (85/85, 86/87). Only a getMainTownType that sets -1 first and
-// overwrites it (`int townType = -1; if (m_bHasMainTown) townType = ...;`)
-// colors pBonusOptions first (93: the old town type is defined in the
-// bonus-branch entry and its -1 arm block goes away), but then C2 sets -1
-// ahead of the has-town test (`or edx, -1`) where retail branches to it:
-// 97.49, and 98.14 with the new town type written as a ternary; reading the
-// type first and writing -1 over it is the same (94, 97.67). Constants:
-// the branch's shared ones are -1 (entry, both -1 arms, the town test),
-// the has-town mask (entry, new town test), the playable masks (function
-// wide), the shared source RTTI (town test), the building RTTI (its
-// preheader) and the hero loop's RTTI, -3 and -2 (its preheader); none
-// is missing from a block retail's code would show it in.
-// Round 5: C2 emits a definition where the IL puts it, so the old town
-// type defined in the entry block always costs an instruction there: -1
-// first (97.49), the type read first under a ternary or overwritten with -1
-// (90..94, 97.67). With both arms assigning, the entry definition is dead
-// and dropped (87/87); a bool copy of the has-town flag changes code
-// (94.47); a named old-player reference or one player pointer reused for
-// the old and the new player is split back into the same values (87/87).
-// Round 6: the Simplified Chinese SoD 3.1 h3ccmped (2000-07-08, VC6 RTM) is
-// optimized and its setMap is byte-identical to Buka SoD 2000's. Unit flags
-// (17 variants of /O2 /Op /MT /GX /GR: /Op dropped, /Gy, /Gs, /G5 change
-// nothing; /Ob, /Oy-, /Ox, /Gr, /G6, /Oa, /Ow, /Os, /Og-, /Oi- or /GX off
-// break other Campaign functions) leave setMap at 96.73. The duplicated
-// setPlayer arm stays at 98.91 with pBonusOptions lowered back to 91 or 88
-// (HOMM3_VC6_PRIO_ADD), so its residue is not the overshoot.
-// Round 7: a generator over 66 transforms (loop forms, index types, named
-// bindings, accessor shapes, test forms and order, helper extraction,
-// repair before the town types) compiled 2,469 singles, pairs and triples.
-// The named building cast result is the only one that moves the priorities
-// without changing code. Best: that cast with the else arm's find written
-// as `pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end()`
-// (pBonusOptions 93, building index 91, hero index 89: retail's order) at
-// 99.39; without a bound map the heroes address folds into
-// `lea ecx, [eax + 0xc]` where retail adds 0xc to the reloaded player.
-// That form reached MAX 99.39 (80f065f4d): `vc6 states` finds no single
-// coloring, priority or rotation state that completes it, so the rest is
-// the heroes map's address, an IL value the bound reference keeps.
-// Round 8: with the map bound again (a reference in the else arm, at the
-// hero test, before the loop, as a pointer, through a TPlayerInfo
-// reference, as the field, with a named iterator, a contains helper, a
-// switch on the hero, continue forms, a remove flag, the generated test on
-// the field) pBonusOptions and the building index tie at 91 or the code
-// changes; 189 compiled variants (singles, pairs, triples) never pass 99.39.
-// Round 9: with the map bound, 40 building-loop and pre-loop forms (count
-// direction and type, continue, cast name placement, getBonuses().size(), a
-// building helper, removeBonus(int(i)), the bonus-entry and setPlayer-arm
-// forms) and their pairs (306 variants) either keep the 91/91 tie with the
-// building index or change code; best the duplicated setPlayer arm, 98.91.
-// Round 10: in both forms the player pointer is reloaded from the frame for
-// the find (no spill to undo). With the map bound, `states --with prio`
-// gives 100.00 for pBonusOptions +1 or the building index -1; unbound, no
-// coloring, priority or rotation state passes 99.48.
-// Round 11: retail's bytes pin the type test (___RTDynamicCast from the
-// TScenarioStartingOptions to the TScenarioOptionsBonus descriptor, then a
-// reload of m_pStartingOptions); the options classes have no type getter
-// and the other dispatch sites use their visitor. With the map bound, the
-// options pointer through `&*`, a C cast, `this->`, a const pointer, a
-// named options pointer held across the cast, a const or implicit test are
-// all the same bytes and 91/91; a pointer declared in the test changes code.
-// Round 12: re-reading the options pointer into pBonusOptions inside the
-// setPlayer arm gives pBonusOptions a second definition on that path only;
-// C2 folds the load into the entry block's (no instruction), but the arm
-// now defines the group and pBonusOptions is colored before both loop
-// indices: exactly retail (100.00), with the bound map and the unnamed
-// building cast or the named one. A pointer of its own for the arm, the
-// re-read without the assignment, or the assignment after setPlayer (99.78)
-// do not.
+//
+// Evidence: Each option type is tested before the stored pointer is
+// reloaded. The player search uses an unsigned bound, then a signed result
+// check; the choice repair stores both fields of TChoice; the nonconst
+// bitset subscript keeps _Xran. Only the building loop's size() stays out
+// of line, through getNumBonuses(). Without the re-read below, C2 ties
+// pBonusOptions with the hero loop's index (priority 87 each,
+// docs/vc6/regalloc.md section 3b) and colors the index first (96.73%).
+// Every campaign editor build from AB 2.0 to Buka 2003 and the Chinese SoD
+// 3.1 one has this body unchanged, so no less optimized copy shows more
+// source. About 3,000 compiled variants of loop forms, index types, named
+// bindings, accessor shapes, helpers and unit flags did not break the tie
+// otherwise; git history keeps the rounds.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the setPlayer arm re-reads
 // m_pStartingOptions into pBonusOptions, a redundant assignment that only
 // gives the options pointer a second definition for C2's coloring order
@@ -1452,10 +1260,12 @@ void TScenario::_TImpl::setStartingOptions(auto_ptr<TScenarioStartingOptions> pO
 }
 
 // Removing the last crossover choice leaves the scenario an empty bonus list
-// for its first playable player. The search for that player is written here:
-// a TCampaignScenarioMap::getFirstHumanPlayer() shared with setMap and the
-// two option dialogs' getOptions takes the map pointer once and this body
-// falls 100 -> 97.97 (the dialogs stay exact either way).
+// for its first playable player.
+//
+// Evidence: The search for that player is written here. A
+// TCampaignScenarioMap::getFirstHumanPlayer() shared with setMap and the two
+// option dialogs' getOptions takes the map pointer once, and this body
+// falls to 97.97% (the dialogs stay exact either way).
 VA(0x004093f0, 0x189)
 void TScenario::_TImpl::removeStartingOptionsChoice(int index)
 {
@@ -1638,17 +1448,18 @@ void TCampaignScenarioMap::TPlayerInfo::setHeroes(const map<int, string>& newHer
 }
 
 // The map's header as a scenario offers it. A map of a later format than
-// the campaign's game, or of no released one unless any version is allowed,
-// fails, and so does one the stream cannot read.
-// The retained custom-hero map receiver is const; version is a scalar value
-// read before constructing the header. Native/candidate unwind maps agree on
-// all 16 states and the const TReadFailure catch.
-// The player info is filled through its setters, the three retained
-// out-of-line ones (setBPresent, setMainTown, setHeroes) and the inline
-// rest; with direct stores VC6 reverses retail's retained incorrect-version
-// TCreateFailure, custom-hero name copy and heroes-map begin.
-// Construct the borrowed stream wrapper before the protected reads: retail
-// initializes its frame slot before entering try state 4 (states 4..14).
+// the campaign's game fails, and so does one of no released format unless
+// any version is allowed, or one the stream cannot read. Map formats 14, 21
+// and 28 are Restoration of Erathia's, Armageddon's Blade's and The Shadow
+// of Death's.
+//
+// Evidence: The custom-hero map receiver is const, and the version is read
+// before the header is constructed. The unwind maps agree on all 16 states
+// and the const TReadFailure catch. The player info is filled through its
+// setters, the three out-of-line ones (setBPresent, setMainTown, setHeroes)
+// and the inline rest; with direct stores VC6 reverses the incorrect-version
+// TCreateFailure, the custom-hero name copy and the heroes-map begin. The
+// stream wrapper is constructed before try state 4 (states 4..14).
 VA(0x0040a1f0, 0x4f0)
 TCampaignScenarioMap::TCampaignScenarioMap(const string& fileName, streambuf* pStreamBuf, int campaignVersion,
                                            bool bAnyVersion)
@@ -1720,7 +1531,8 @@ string TCampaignScenarioMap::getHeroName(int hero) const
     return akHeroTraits[hero].m_name;
 }
 
-// The header's custom-hero map teardown. This TU emits only this _Tree
-// destructor: all 108 fixed bytes agree, and erase, _Lockit, operator delete,
-// _Nil (0x4c6f1c) and _Nilrefs (0x4c6f20) pair to the same native targets.
+// Evidence: The header's custom-hero map teardown, the only _Tree
+// destructor this object emits. All 108 fixed bytes agree, and erase,
+// _Lockit, operator delete, _Nil (0x4c6f1c) and _Nilrefs (0x4c6f20) pair to
+// the same targets.
 VA_COMPGEN(0x0040b100, 0x6c, IMPLICIT_DTOR, _Tree)

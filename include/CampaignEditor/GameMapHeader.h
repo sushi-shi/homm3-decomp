@@ -1,16 +1,15 @@
-// GameMapHeader.h - the campaign editor's copy of the map editor's map
-// header (Editor/GameMapHeader.h): the header a scenario's map file opens
-// with, which the campaign editor's own reader (GameMapHeader.cpp) fills.
+// The campaign editor's copy of the map editor's map header
+// (Editor/GameMapHeader.h): the header a scenario's map file opens with.
 // It reads what the header's records name (the condition kinds of
 // VictoryCondition.h, the players, the resources) and not the map editor's
-// map, hero and town objects; the player's behaviour is kept as the number
-// the file stores, which the campaign editor never interprets. Retail kept such
-// copies beside the campaign editor's sources (CampaignEditor/Town.h).
+// map, hero and town objects. The player's behaviour is kept as the number
+// the file stores, which the campaign editor never interprets.
 //
-// The reader's object shows it: retail emits vector<THeroIdentity>'s
-// members ahead of bitset<8>'s (h3ccmped 0x4238f0, 0x423e00), the order
-// the two were first instantiated in, TPlayerSlot's hero list ahead of
-// TCustomHero's player mask; the map editor's hero header instantiates
+// Evidence: The editor kept such copies beside its sources
+// (CampaignEditor/Town.h). The reader's object emits vector<THeroIdentity>'s
+// members ahead of bitset<8>'s (h3ccmped 0x4238f0, 0x423e00), the order the
+// two were first instantiated in: TPlayerSlot's hero list ahead of
+// TCustomHero's player mask. The map editor's hero header instantiates
 // TPlayerMask first (THeroPrototype's availability).
 #ifndef HOMM3_CAMPAIGN_EDITOR_GAMEMAPHEADER_H
 #define HOMM3_CAMPAIGN_EDITOR_GAMEMAPHEADER_H
@@ -31,15 +30,21 @@
 #include "CampaignEditor/RawStream.h"
 
 // An object's location as the map's condition records keep it: -1s for
-// no object (h3maped 0x42921c fills it).
+// no object.
+//
+// Evidence: h3maped 0x42921c fills it.
 struct TMapLoc {
     int m_x;
     int m_y;
     int m_layer;
 };
 
-// A victory condition as the map keeps it (h3maped's visitors write the
-// kind's ordinal as a dword, the two flags at +4/+5, the kind's data at +8).
+// A victory condition as the map keeps it: the kind, whether the normal
+// victory still counts and whether computer players can win by it, then
+// the kind's own data.
+//
+// Evidence: h3maped's visitors write the kind's ordinal as a dword, the two
+// flags at +4/+5 and the kind's data at +8.
 struct TVictoryConditionData {
     int m_type;
     bool m_bAllowNormalVictory;
@@ -129,7 +134,8 @@ public:
     // -1), its name and who may hire it.
     struct TCustomHero {
         TCustomHero() : m_portrait(-1) {}
-        // Both editors read availability after the name copy; preserve the reference.
+        // Evidence: Both editors read the availability after the name copy,
+        // through the reference.
         TCustomHero(int portrait, const std::string& name, const TPlayerMask& availability)
             : m_portrait(portrait), m_name(name), m_availability(availability) {}
 
@@ -163,8 +169,10 @@ public:
     std::map<int, TCustomHero> m_customHeroes;
 
 private:
-    // The condition records (out of line after the map's templates, 0x43ad49
-    // and 0x43aec6 read, 0x43af11 and 0x43b0b3 write).
+    // The condition records.
+    //
+    // Evidence: Out of line after the map's templates: 0x43ad49 and 0x43aec6
+    // read, 0x43af11 and 0x43b0b3 write.
     static void _readVictoryCondition(TVictoryConditionData& data, TRawIStream& stream, int version);
     static void _readLossCondition(TLossConditionData& data, TRawIStream& stream, int version);
     static void _writeVictoryCondition(const TVictoryConditionData& data, TRawOStream& stream,

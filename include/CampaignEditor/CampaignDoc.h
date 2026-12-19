@@ -1,7 +1,8 @@
-// CampaignDoc.h - the campaign document (CampaignDoc.cpp): the campaign
-// being edited, the campaign file version it was read with or will be
-// written with, and what File New asked for. RTTI and CRuntimeClass name the
-// document and its load failures.
+// The campaign document: the campaign being edited, the campaign version
+// that decides the file version it is written with, and what File New
+// asked for.
+//
+// Evidence: RTTI and CRuntimeClass name the document and its load failures.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNDOC_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNDOC_H
 
@@ -9,18 +10,22 @@
 
 #include "CampaignEditor/Campaign.h"
 
-// A campaign file that is not one (CRuntimeClass 0x487ee0).
+// A file that is not a campaign file.
+//
+// Evidence: CRuntimeClass 0x487ee0.
 class TCampaignDocLoadFailure : public CException {
     DECLARE_DYNAMIC(TCampaignDocLoadFailure)
 
 public:
-    // loadCampaign calls this retained body: CException(autoDelete), then
-    // the TCampaignDocLoadFailure vtable at 0x488078; returns with ret 4.
+    // Evidence: loadCampaign calls this body: CException(autoDelete), then
+    // the TCampaignDocLoadFailure vtable at 0x488078.
     VA(0x00413fe0, 0x19)
     explicit TCampaignDocLoadFailure(BOOL bAutoDelete = TRUE) : CException(bAutoDelete) {}
 };
 
-// A campaign file of a version the editor does not read (0x487ef8).
+// A campaign file of a version the editor does not read.
+//
+// Evidence: CRuntimeClass 0x487ef8.
 class TCampaignDocInvalidFileVersion : public TCampaignDocLoadFailure {
     DECLARE_DYNAMIC(TCampaignDocInvalidFileVersion)
 

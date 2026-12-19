@@ -1,15 +1,15 @@
-// CampaignDoc.cpp - the campaign document: loading and saving campaign files.
+// The campaign document: loading and saving campaign files, refreshing and
+// exporting the scenarios' maps, and exporting and importing the campaign's
+// texts.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
-// CRT slots 25/26 construct the two <iostream> header statics at
-// 0x4c6f4d/0x4c6f4c and register their matching Init/_Winit destructors.
-// The separate istream/ostream headers do not emit those proven objects.
-// They are this object's: retail runs them behind Campaign.cpp's <string>
-// guard (0x4107e0, the last entry of an object) and ahead of this file's
-// first function (promptTextFileName, 0x410890), in the table and in the
-// code alike, which is where an include at the top of a source puts a
-// header's initializers.
+// Evidence: CRT slots 25/26 construct the two <iostream> header statics at
+// 0x4c6f4d/0x4c6f4c and register their Init/_Winit destructors; the
+// separate istream/ostream headers do not emit them. They run behind
+// Campaign.cpp's <string> guard (0x4107e0) and ahead of this file's first
+// function (promptTextFileName, 0x410890), in the table and in the code
+// alike, where an include at the top of a source puts them.
 #include <iostream>
 #include <strstream>
 
@@ -18,9 +18,9 @@
 #include "Editor/FormattedString.h"
 #include "Editor/MFCFileBuf.h"
 #include "CampaignEditor/Campaign.h"
-// Behind Campaign.h, as in Campaign.cpp: the string writer names the bulk
-// write when the stream header is read, and retail has that instance
-// (0x4167b0) behind ~TArray<unsigned, 4>, an instance of Campaign.h's.
+// Evidence: Behind Campaign.h, as in Campaign.cpp. The string writer names
+// the bulk write when the stream header is read, and that instance
+// (0x4167b0) follows ~TArray<unsigned, 4>, an instance of Campaign.h's.
 #include "CampaignEditor/RawStream.h"
 #include "Editor/RawStreamWriteValue.h"
 #include "CampaignEditor/CampaignDoc.h"
@@ -30,10 +30,9 @@
 VA_COMPGEN(0x00410820, 0xa, STATIC_CTOR, _Ios_init)
 VA_COMPGEN(0x00410860, 0xa, STATIC_CTOR, _Wios_init)
 
-// Address metadata for the objects defined in the pinned <iostream> header.
-// VC6 must see only that definition: even an extern redeclaration makes it
-// emit a second constructor for each object. This is analysis metadata, not
-// a recovered declaration; Clang's label pass reads these DATA annotations.
+// Evidence: Address metadata for the objects the <iostream> header defines,
+// read by Clang's label pass. VC6 must see only the header's definition:
+// even an extern redeclaration makes it emit a second constructor.
 #ifdef __clang__
 namespace std {
 DATA(0x004c6f4d) extern ios_base::Init _Ios_init;
@@ -117,6 +116,17 @@ private:
 // A scenario as a campaign file stores it: the map file name and the
 // length of its deflated data, then what the campaign says about the
 // scenario. Records are read before the maps that follow them in the file.
+//
+//     string  map file name (empty: no map)
+//     long    size of the deflated map
+//     bytes   prerequisites, one bit per region
+//     byte    region color
+//     byte    difficulty
+//     string  region text
+//     byte    has prologue, then the prologue
+//     byte    has epilogue, then the epilogue
+//     crossover: retained properties, creature plane, artifact plane
+//     starting options
 struct TScenarioRecord {
     explicit TScenarioRecord(int numScenarios)
         : m_mapSize(0), m_prerequisites(numScenarios, false), m_regionColor(0),
@@ -199,9 +209,9 @@ TFileContent::TFileContent(int size, auto_ptr<char> pData)
 {
 }
 
-// Retail retains this destructor and expands it in TGzDeflatedScenarioMap.
-// Keep the inline definition in retail body order; an ordinary definition
-// retains the base-destructor call in the derived destructor.
+// Evidence: This destructor has a body of its own and is expanded in
+// TGzDeflatedScenarioMap's. An ordinary definition leaves the base
+// destructor call in the derived destructor.
 VA(0x00410c10, 0x18)
 inline TFileContent::~TFileContent()
 {
@@ -218,8 +228,8 @@ TGzDeflatedScenarioMap::TGzDeflatedScenarioMap(const string& fileName, int size,
 VA(0x00410d70, 0xed)
 auto_ptr<streambuf> TFileContent::createInflateBuf() const
 {
-    // These accessor expansions reproduce retail's size-before-data load
-    // order; direct fields and reordered constructor parameters do not.
+    // Evidence: The accessors load the size before the data; direct fields
+    // and reordered constructor parameters do not.
     auto_ptr<streambuf> pBuf(new TStrGzInflateBuf(getData(), getSize()));
     if (pBuf.get() == NULL)
         throw TAllocationFailure();
@@ -301,23 +311,31 @@ void TScenarioStartingBonusWriter::visit(const TScenarioBonusResource& bonus)
     writeValue<long>(*m_pOStream, bonus.getAmount());
 }
 
-// Its dynamic initializer (the implicit constructor's vtable store) follows
-// the writer's visits in retail, so the object is defined here.
+// Evidence: Its dynamic initializer (the implicit constructor's vtable
+// store) follows the writer's visits, so the object is defined here.
 VA_COMPGEN(0x00411590, 0xb, STATIC_CTOR, bonusWriter)
 DATA(0x004c6f40) TScenarioStartingBonusWriter bonusWriter;
 
-// Retail keeps per-case ownership transfers separate and retains the final
-// auto_ptr cleanup. Named owning values, in the resource arm or the other
-// arms, do not recover that cleanup sharing; keep the canonical temporaries.
-// The retained cleanup is the inline budget running out at the resource
-// arm's temporary: the artifact arm's single conditional read leaves the
-// caller lean enough, where an if/else assignment pair kept it inline.
-// Retail widens each branch of the artifact read to int directly (movsx
-// edi from either read); with uncast branches VC6 gives the conditional a
-// short result (movsx ax, then movsx edi). Casting each branch to int keeps
-// the conditional, whose inline cost (cb 1025) leaves the resource arm's
-// ~auto_ptr and the return copy out of line as retail does; the if/else
-// assignment pair widens correctly but costs cb 1036 and expands them.
+// Read one bonus: its type byte, then the type's fields. Files before
+// version 3 store the artifact in one byte.
+//
+//     spell            type  short hero  byte spell
+//     creature         type  short hero  short creature  short count
+//     building         type  byte building
+//     artifact         type  short hero  short artifact
+//     spell scroll     type  short hero  byte spell
+//     primary skill    type  short hero  four skill bytes
+//     secondary skill  type  short hero  byte skill  byte level
+//     resource         type  byte resource  long amount
+//
+// Evidence: Each arm transfers ownership through its own temporary, and the
+// final auto_ptr cleanup stays out of line because the inline budget runs
+// out at the resource arm's temporary; named owning values do not share the
+// cleanup. Each branch of the artifact read is widened to int directly
+// (movsx edi from either read); uncast branches give the conditional a
+// short result. The cast conditional costs cb 1025 and leaves the resource
+// arm's ~auto_ptr and the return copy out of line; an if/else assignment
+// pair costs cb 1036 and expands them.
 VA(0x004115a0, 0x540)
 auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int version)
 {
@@ -394,12 +412,15 @@ void TScenarioStartingOptionsWriter::write(const TScenarioStartingOptions* pOpti
     }
 }
 
-// All three writers hold the element count in a local before writing its
-// byte: retail computes the whole size_t and stores its low byte once
+// An option set: its type byte, the player (bonus options only), a count
+// byte and the entries. A crossover choice is the player byte and the
+// scenario byte, a starting hero choice the player byte and a short hero.
+//
+// Evidence: All three writers hold the count in a local before writing its
+// byte: the whole size_t is computed and its low byte stored once
 // (0x411cc1..0x411cd8), where passing size() straight to writeValue narrows
-// in both arms of vector::size (82.47%). The same count local is in the
-// string writer (RawStream.h) and Loki's writeContainer (0x0835c728). The
-// option and choice getters stay: they expand to the same loads.
+// in both arms of vector::size (82.47%). The string writer (RawStream.h)
+// and Loki's writeContainer (0x0835c728) have the same count local.
 VA(0x00411b80, 0xf7)
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsBonus& options)
 {
@@ -441,30 +462,27 @@ VA_COMPGEN(0x00411ed0, 0xb, STATIC_CTOR, optionsWriter)
 DATA(0x004c6f30) TScenarioStartingOptionsWriter optionsWriter;
 
 // One crossover choice as a campaign file stores it: the player byte, then
-// the scenario byte. The name is role-derived (no native record).
+// the scenario byte.
+//
+// Evidence: The name is role-derived (no native record).
 inline TScenarioOptionsCrossoverScenario::TChoice readCrossoverChoice(TRawIStream& stream)
 {
     int player = readValue<signed char>(stream);
     return TScenarioOptionsCrossoverScenario::TChoice(readValue<signed char>(stream), player);
 }
 
-// Retail's starting-hero (default) arm calls auto_ptr::operator= and
+// Read a scenario's starting options, or none.
+//
+// Evidence: The starting-hero (default) arm calls auto_ptr::operator= and
 // ~vector out of line, as do the TAllocationFailure constructor and the
-// return copy; the hero temporary's ~auto_ptr expands. VC6 decides that only
-// when the caller is lean (root cb 714) and the crossover arm spends its
-// choice reader (above): the hero arm then reaches its operator= at budget
-// 75 (retail's decisions need 56..101). Each choice is read as its player
-// local and the second value passed straight to the TChoice constructor
-// (retail widens the player first). With the fields stored into a default
-// TChoice (cb 770, operator= at 238) or both arms through a reader (the hero
-// reader is refused at 39) the arm expands or calls the wrong set. A
-// starting-hero reader with the crossover arm written out is equally exact.
-// The TChoice temporaries keep retail's 0x58 frame, each in a slot of its own
-// (a named TChoice shares one slot: 0x40). A shared loop index and `if (type)`
-// with both arms written out reach root cost 721 (99.45%: the
-// TAllocationFailure constructor still expands). Per-type inline readers
-// returning the options (`pOptions = readBonusOptions(iStream, version)`)
-// score 29.25%.
+// return copy, while the hero temporary's ~auto_ptr expands. VC6 decides
+// that only when the caller is lean (root cb 714) and the crossover arm
+// spends its choice reader: the hero arm then reaches its operator= at
+// budget 75 (the editor's decisions need 56..101). Each choice reads its
+// player first and passes the second value straight to the TChoice
+// constructor. The TChoice temporaries keep the 0x58 frame, each in a slot
+// of its own. A starting-hero reader with the crossover arm written out is
+// equally exact; per-type readers returning the options give 29.25%.
 VA(0x00411ee0, 0x518)
 auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int version)
 {
@@ -510,13 +528,17 @@ auto_ptr<TScenarioStartingOptions> readStartingOptions(TRawIStream& iStream, int
     return pOptions;
 }
 
-// Both choice vectors' push_back insert: the two eight-byte TChoice bodies
-// are identical and ICF keeps one, which both loops call (0x41201d,
-// 0x412179).
+// Evidence: Both choice vectors' push_back insert. The two eight-byte
+// TChoice bodies are identical and ICF keeps one, which both loops call
+// (0x41201d, 0x412179).
 VA_COMPGEN(0x00415ff0, 0x1b0, VECTOR_INSERT_SINGLE, TChoice)
 
-// Retail normalizes each decoded presence byte before its branch. The scalar
-// string-length reader and iterator-pair helper preserve its value lifetimes.
+// Files before version 2 hold only the map and the prerequisites, and a
+// record without a map keeps no prerequisites.
+//
+// Evidence: Each presence byte is normalized before its branch. The scalar
+// string-length reader and the iterator-pair helper keep the value
+// lifetimes.
 VA(0x00412400, 0x5e3)
 void TScenarioRecord::read(TRawIStream& iStream, int version)
 {
@@ -633,9 +655,29 @@ VA_COMPGEN(0x00412df0, 0x6, RUNTIME_CLASS_GETTER, TCampaignDocInvalidFileVersion
 
 namespace {
 
-// The name and description go out in one chained expression: written as two
-// statements, the description length shared the name length's stack home and
-// moved the prologue/epilogue auto_ptr temporaries.
+// Write a campaign file: a deflated header and the scenario records, then
+// each scenario's map file as it was read, already deflated.
+//
+//     +-- deflated --------------------------------+
+//     | int     file version (3, 5 or 6)           |
+//     | byte    campaign map                       |
+//     | string  name                               |
+//     | string  description                        |
+//     | byte    difficulty choice                  |
+//     | byte    music                (version 5 on)|
+//     | scenario record, one per region            |
+//     +--------------------------------------------+
+//     map file of the first scenario with a map
+//     map file of the next one, and so on
+//
+// Retail bug: the music byte is written for every version, but a version 3
+// file is read without it, so a Restoration of Erathia campaign saved here
+// does not read back. The crossover's creature plane has the same fault
+// (TScenarioCrossover::write).
+//
+// Evidence: The name and description go out in one chained expression;
+// as two statements the description length shared the name length's stack
+// home and moved the prologue and epilogue auto_ptr temporaries.
 VA(0x00412e00, 0x6f0)
 void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
 {
@@ -691,18 +733,20 @@ void saveCampaign(const TCampaign& campaign, int version, CFile* pFile)
     }
 }
 
-// Retail FuncInfo 0x49a978 has three try ranges (inclusive states):
-// 5..21: header reads, const exception&, after both buffers are constructed;
-// 27..29: map construction, const TCreateFailure&, after allocating/reading pData;
-// 24..31: map-loading and metadata-application loops, const exception&.
-// Chained name/description reads retain the two retail 512-byte buffers.
-// The first field expands the raw four-byte read; operator>> adds a typed
-// wrapper whose nested inline allowance retains _read<int> instead.
-// Retail saves the decoded difficulty bool before setName/setDescription,
-// then reuses the input-byte slot for music. Keep that value lifetime.
-// Advance and continue on a version mismatch; retail keeps that increment
-// beside the comparison. The three map-name empty() calls also preserve the
-// second string reader's retained end() call. Together these recover all bytes.
+// Read a campaign file in the layout saveCampaign writes. An unknown file
+// version, a short file or a map that cannot be a scenario fails the load.
+// The maps may be in any format the campaign's game reads.
+//
+// Evidence: FuncInfo 0x49a978 has three try ranges (inclusive states):
+// 5..21 the header reads, catching const exception&, after both buffers
+// are constructed; 27..29 the map construction, catching const
+// TCreateFailure&; 24..31 the map and record loops, catching const
+// exception&. The chained name and description reads keep the two 512-byte
+// buffers. The first field expands the raw four-byte read, where operator>>
+// keeps _read<int>. The decoded difficulty bool is saved before setName and
+// setDescription, and the music reuses the input byte's slot. The version
+// search increments beside its comparison, and the three map-name empty()
+// calls keep the second string reader's end() call.
 VA(0x00413600, 0x9e0)
 pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
 {
@@ -829,9 +873,9 @@ BOOL TCampaignDoc::OnNewDocument()
     _m_pCampaign = auto_ptr<TCampaign>(new TCampaign(_m_newOptions.m_type));
     if (_m_pCampaign.get() == NULL)
         throw TAllocationFailure();
-    // Retail builds the reset options in registers before storing them (the
-    // version store sinks below): a temporary options value assigned whole, not
-    // two member stores (95.9%) or a snapshot local before them (98.2%).
+    // Evidence: The reset options are built in registers before they are
+    // stored: a temporary assigned whole, not two member stores (95.9%) or a
+    // snapshot local (98.2%).
     _m_version = _m_newOptions.m_version;
     _m_newOptions = TNewCampaignOptions(eCampaignVersionShadowOfDeath, kDefaultNewCampaignType);
     return TRUE;
@@ -849,8 +893,13 @@ void TCampaignDoc::Serialize(CArchive& ar)
     }
 }
 
-// The file-name split is repeated in exportScenarioMap; a file-static
-// getFileName(pathName) for the two drops them 100 -> 96.55 and 90.79.
+// Read a map file for a scenario. A map that cannot be a scenario is
+// reported and gives no map.
+//
+// Evidence: The file-name split is repeated in exportScenarioMap; a
+// file-static getFileName(pathName) for both drops them to 96.55% and
+// 90.79%.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
 // `hourglass` and the split's `index` are fitted, not recovered. The body is
 // the same under any names; the unwind funclet of the cursor, which the body
@@ -903,8 +952,8 @@ auto_ptr<TCampaignScenarioMap> TCampaignDoc::loadScenarioMap(const CString& path
     return pMap;
 }
 
-// The vtable slot at 0x488160 names this separate body after loadScenarioMap's
-// final rethrow and alignment padding.
+// Evidence: The vtable slot at 0x488160 names this separate body after
+// loadScenarioMap's final rethrow and alignment padding.
 VA_COMPGEN(0x00414830, 0x1e, SCALAR_DELETING_DTOR, CFileException)
 
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
@@ -961,10 +1010,13 @@ BOOL TCampaignDoc::OnOpenDocument(LPCTSTR lpszPathName)
     return TRUE;
 }
 
-// TMapDoc::ReportSaveLoadException's shape: the failure's inline version
-// getters and one message box after both prompts (VC6 duplicates it into
-// each arm). Direct field reads load the format second (97.7%); getters
-// with a message box per arm move the later registers (96.1%).
+// Report the campaign file's own load failures; MFC reports the rest.
+//
+// Evidence: TMapDoc::ReportSaveLoadException's shape, with the failure's
+// inline version getters and one message box after both prompts (VC6
+// duplicates it into each arm). Direct field reads load the format second
+// (97.7%); getters with a message box per arm move the later registers
+// (96.1%).
 VA(0x00414b00, 0xda)
 void TCampaignDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL bSaving, UINT nIDPDefault)
 {
@@ -982,8 +1034,12 @@ void TCampaignDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, 
     AfxMessageBox(prompt, MB_ICONEXCLAMATION);
 }
 
-// The current-directory prefix is repeated in OnExportScenarioMaps; a
-// file-static helper returning the string drops them 100 -> 87.74 and 85.20.
+// Read every scenario's map again from its file in the current directory.
+//
+// Evidence: The current-directory prefix is repeated in
+// OnExportScenarioMaps; a file-static helper returning the string drops
+// them to 87.74% and 85.20%.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%), 2026-12-07: the cursor's name
 // `hourglass` and the locals `length` and `last` (here and in
 // OnExportScenarioMaps) are fitted, not recovered; the returned length kept
@@ -1018,6 +1074,8 @@ void TCampaignDoc::OnRefreshScenarioMaps()
     }
 }
 
+// Write every scenario's map file to the current directory, asking before
+// replacing a file.
 VA(0x00414d90, 0x1d9)
 void TCampaignDoc::OnExportScenarioMaps()
 {
@@ -1087,6 +1145,8 @@ void TCampaignDoc::OnExportText()
     }
 }
 
+// Import the texts into a copy of the campaign and keep the copy only when
+// the whole file reads.
 VA(0x00415330, 0x36a)
 void TCampaignDoc::OnImportText()
 {
@@ -1121,10 +1181,10 @@ void TCampaignDoc::OnImportText()
     }
 }
 
-// OnImportText calls this retained default constructor. Retail clears the
+// Evidence: OnImportText calls this default constructor, which clears
 // ios_base::_Stdstr at +0x24, then installs basic_ios<char>'s vtable.
 VA_COMPGEN(0x00415870, 0x10, CLASS_CTOR, basic_ios)
 
-// Retail retains this unreferenced owning-pointer destructor beside the
+// Evidence: This unreferenced owning-pointer destructor stands beside the
 // operator-> that the document's scenario-map refresh calls.
 VA_COMPGEN(0x00415bf0, 0x20, IMPLICIT_DTOR, TCampaign_auto_ptr)

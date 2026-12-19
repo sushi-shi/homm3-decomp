@@ -1,7 +1,9 @@
-// BitsetIterator.h - the campaign editor's copy of the game's bit set
-// iterator (bitset_iterator_type, include/Game/bitset_iterator.h): the
-// scenario and map header readers copy an older edition's shorter mask
-// into the current one through it with std::copy.
+// An iterator over the bits of a bit set. The scenario and map header
+// readers copy an older edition's shorter mask into the current one through
+// it with std::copy.
+//
+// Evidence: The campaign editor's copy of the game's bitset_iterator_type
+// (include/Game/bitset_iterator.h).
 #ifndef HOMM3_CAMPAIGNEDITOR_BITSETITERATOR_H
 #define HOMM3_CAMPAIGNEDITOR_BITSETITERATOR_H
 

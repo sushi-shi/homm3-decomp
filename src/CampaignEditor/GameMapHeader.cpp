@@ -1,9 +1,11 @@
-// GameMapHeader.cpp - the campaign editor's map header reader (h3ccmped
-// 0x422640..0x424e30, between Error.cpp and GameResource.cpp; file name
-// inferred). The scenario map's constructor reads each map's header through
-// it. The map editor has its own copy (src/Editor/GameMapHeader.cpp); this
-// one reads its bit sets through the campaign editor's RawStream.h and its
-// legacy header byte through TRawIStream::read.
+// The campaign editor's reader of a map file's header, through which the
+// scenario map's constructor reads each map. The map editor has its own
+// copy (src/Editor/GameMapHeader.cpp); this one reads its bit sets through
+// the campaign editor's RawStream.h.
+//
+// Evidence: h3ccmped 0x422640..0x424e30, between Error.cpp and
+// GameResource.cpp; the file name is inferred. The legacy header byte is
+// read through TRawIStream::read.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -34,8 +36,13 @@ TRawIStream& operator>>(TRawIStream& stream, TMapLoc& loc)
     return stream;
 }
 
-// Retail reuses each branch's scalar-read slot for its quantity or next town
-// level; value reads preserve those short lifetimes through the common helper.
+// The condition's kind, its two flags and the kind's own data. Files before
+// format 21 store the artifact in one byte, and before format 20 the
+// creature in one byte.
+//
+// Evidence: Each branch's scalar-read slot is reused for its quantity or
+// next town level; value reads through the common helper keep those short
+// lifetimes.
 VA(0x00422750, 0x378)
 void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStream& stream, int version)
 {
@@ -110,8 +117,8 @@ void TGameMapHeader::_readVictoryCondition(TVictoryConditionData& data, TRawIStr
     }
 }
 
-// The type read's temporary ends before the switch; retail reuses its slot
-// for the signed-short day count.
+// Evidence: The type read's temporary ends before the switch, and its slot
+// is reused for the signed-short day count.
 VA(0x00422ad0, 0x98)
 void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& stream, int version)
 {
@@ -134,14 +141,14 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 }
 
 // A scalar the file keeps narrower than the header's field: read in the
-// file's width through readValue, stored through a reference to the field.
-// The reference is what retail's hero roster shows: the identity vector's
-// base is loaded before the ID read and indexed after it (0x423267,
-// 0x42327f), then loaded again for the name (0x423282). The field's address
-// is the call's argument, so its base is evaluated first; an assignment
-// from readValue loads the base after the read, and one bound identity
-// reference serves the name without a second load. The map editor's reader
-// has the same sequence (h3maped 0x43b42e). Names inferred.
+// file's width and stored into the field.
+//
+// Evidence: The names are inferred. The hero roster shows the reference:
+// the identity vector's base is loaded before the ID read and indexed after
+// it (0x423267, 0x42327f), then loaded again for the name (0x423282). An
+// assignment from readValue loads the base after the read, and one bound
+// identity reference serves the name without a second load. The map
+// editor's reader has the same sequence (h3maped 0x43b42e).
 inline void readChar(TRawIStream& stream, bool& value)
 {
     value = readValue<signed char>(stream) != 0;
@@ -172,43 +179,55 @@ inline void readLong(TRawIStream& stream, unsigned int& value)
     value = readValue<long>(stream);
 }
 
-// The header as the map file has it. Retail calls every scalar read out of
-// line and expands the strings, bit sets and containers; which of their
-// members it expands is the inline budget's, and the budget is the body's
-// own cost: 1397..1419 tuples make retail's every decision (inline replay
-// over the traced sites; this body costs 1419). Three decisions bound it.
-// The name's and the description's reads call string::end() (0x422ca2,
-// 0x422d46) where the three later strings expand it; the older editions'
-// town-type readBitset calls the bit set's subscript (0x422fa3) where the
-// four other bit sets expand it; the last of them, the custom heroes'
-// availability (0x423786), still has to. Measured (2026-12-07, lane FG):
-// - The main town's location is read once, after the version branch. C2
-//   copies that call into both arms (0x422f58, 0x42304e) and gives both
-//   copies' argument one scratch register (EDX); a read written in each arm
-//   is two requests, and from the second arm on every scratch register is
-//   one rotation step off.
-// - The first hero's ID is stored, then compared as a byte through its
-//   field (and eax, 0xff; cmp al, -1; mov [edi+0x24], eax at 0x423089), as
-//   the map editor's reader does. A byte local compared directly keeps the
-//   value in a second register.
-// - Every field read goes through the by-reference readers above. Besides
-//   the roster's load order, a call costs 12 or 13 tuples where the
-//   assignment from readValue costs 13 (a number) or 15 (a flag, with its
-//   != 0): the body costs 1429 with the readers and indexed loops.
-// - The two counted loops whose index is not used count their count down
-//   (5 tuples less each than an index compared with it; retail counts down
-//   either way, 0x42351a and 0x423890). `while (count-- > 0)` keeps a copy
-//   of the count (lea edi, [ebx]; mov ecx, eax; dec eax; inc eax).
-// - Single statements go unbraced and the two indices are declared once
-//   ahead of their loops, as readBitset's is (RawStream.h): braces and
-//   for-scope indices cost 41 tuples more with no instruction changed.
-// Refuted: ternary defaults (one merged store where retail stores in each
-// arm, 0x422c60 and 0x422c64); the roster's ID and name in one chained
-// expression through a hero-ID operator>> (other roster code); a
-// two-parameter readValue<T>(stream, field) template (VC6 gives the
-// instances that differ only in T one name and one body); the map editor's
-// `stream >> legacyHeaderByte` (a call: operator>> is free but its _read
-// is not, where read() is charged at the root and expands, 0x423359).
+// The header as the map file has it. Older formats lack fields, which take
+// their defaults; the numbers are the format versions that added them
+// (14 is Restoration of Erathia's, 21 Armageddon's Blade's, 28 The Shadow
+// of Death's).
+//
+//     byte    playable                              10 on
+//     long    dimension
+//     byte    two layers
+//     string  name, description
+//     byte    difficulty
+//     byte    maximum hero level                    20 on
+//     then for each of the eight players:
+//       byte  human playable, computer playable, behaviour
+//       byte  custom town types                     26 on
+//       bits  town types (one byte before 16)        8 on
+//       byte  random town                            8 on
+//       byte  has main town                          9 on
+//         byte  generate hero, town type            17 on  } with a
+//         loc   main town                                  } main town
+//       byte  random hero, hero id                  13 on
+//         byte  portrait, string name                      unless id 0xff
+//       byte  placeholder count                     17 on
+//       long  hero count, then id byte and name     18 on
+//     byte    unused                                before 9
+//     victory condition, loss condition
+//     byte    team count, then a team byte per player when there are teams
+//     bits    available heroes (RoE's before 16)     8 on
+//     long    placeholder count, then hero id bytes 17 on
+//     byte    custom hero count                     25 on
+//       byte  id, byte portrait, string name, then
+//       bits  who may hire it (all before 26)
+//
+// Evidence: Every scalar read is called out of line and the strings, bit
+// sets and containers are expanded; which of their members is expanded is
+// the inline budget's, and 1397..1419 tuples make every decision as the
+// editor does (this body costs 1419). The name's and the description's
+// reads call string::end() (0x422ca2, 0x422d46) where the three later
+// strings expand it, the older editions' town-type readBitset calls the
+// bit set's subscript (0x422fa3), and the custom heroes' availability
+// (0x423786) still expands it. The main town's location is read once,
+// after the version branch; C2 copies that call into both arms (0x422f58,
+// 0x42304e). The first hero's ID is stored, then compared as a byte through
+// its field (0x423089), as the map editor's reader does. Every field read
+// goes through the by-reference readers above, the two counted loops whose
+// index is unused count down (0x42351a, 0x423890), single statements go
+// unbraced and the two indices are declared ahead of their loops, as
+// readBitset's is; braces and for-scope indices cost 41 tuples more.
+// Ternary defaults merge two stores, and the map editor's
+// `stream >> legacyHeaderByte` is a call where read() expands (0x423359).
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
@@ -327,15 +346,15 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     }
 }
 
-// reserve checks this four-byte-element capacity: all 19 retail bytes agree,
-// with no relocation operands. The rest of the emitted COMDAT is NOP padding.
+// Evidence: reserve checks this four-byte-element capacity. All 19 bytes
+// agree, with no relocation operands; the rest of the COMDAT is padding.
 VA_COMPGEN(0x00423e40, 0x13, VECTOR_CAPACITY, THeroID)
 
-// The placeholder-hero push_back retains the single-element insert. Retail
-// returns its THeroID iterator, takes two arguments and calls
+// Evidence: The placeholder-hero push_back keeps the single-element insert,
+// which returns its THeroID iterator, takes two arguments and calls
 // _Construct<THeroID>.
 VA_COMPGEN(0x00423e60, 0x19c, VECTOR_INSERT_SINGLE, THeroID)
 
-// Its fill branch calls this THeroID construction loop: four-byte stride,
-// a placement-new null guard and three stack arguments (ret 12).
+// Evidence: Its fill branch calls this THeroID construction loop, with a
+// four-byte stride, a placement-new null guard and three stack arguments.
 VA_COMPGEN(0x00424580, 0x25, VECTOR_UFILL, THeroID)

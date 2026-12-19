@@ -1,15 +1,16 @@
-// CampaignEditorText.h - the campaign editor's text strings
-// (CampaignEditorText.cpp). The loader reads CmpEditr.txt once: the general
-// strings, then one group per dialog, page and menu, each after its heading
-// line. Every string is exported as a reference to its loaded pointer, as the
-// map editor's text is (MapEditorText.h); each reference's dynamic
-// initializer (0x416f20..0x418180) stores the address of its group's array
-// element, which gives every group's members in index order. The names are
-// read from the texts and headings: no symbol survives. Retail's .bss walk
-// of CampaignEditorText.obj (docs/vc6/data-layout.md) orders them by name
-// hash: the group namespaces, the map editor's spellings (kAboutBoxCaptionStr,
-// kRecentFileStr, the difficulty levels' Tough) and most member names fall
-// in it; the rest were respelled to fit (CampaignEditorText.cpp marks them).
+// The campaign editor's text strings. The loader reads CmpEditr.txt once:
+// the general strings, then one group per dialog, page and menu, each after
+// its heading line. Every string is exported as a reference to its loaded
+// pointer, as the map editor's text is (MapEditorText.h).
+//
+// Evidence: Each reference's dynamic initializer (0x416f20..0x418180)
+// stores the address of its group's array element, which gives every
+// group's members in index order. No symbol survives; the names are read
+// from the texts and headings. The .bss walk of CampaignEditorText.obj
+// (docs/vc6/data-layout.md) orders them by name hash: the group namespaces,
+// the map editor's spellings (kAboutBoxCaptionStr, kRecentFileStr, the
+// difficulty levels' Tough) and most member names fall in it; the rest
+// were respelled to fit (CampaignEditorText.cpp marks them).
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITORTEXT_H
 
