@@ -1,7 +1,6 @@
-# MANUALLY MANAGED - retail's /OPT:ICF survivors, one per fold group: the
-# copy (module, COMDAT symbol, LINK's key) whose body retail keeps at
-# `retail`. The link marks each and LINK keeps it (homm3.build.icf_order;
-# docs/reference/link-layout.md, "Fold survivors as a link step").
+# MANUALLY MANAGED - representative members of retail's /OPT:ICF groups.
+# Each row identifies a group in the map. Several members can give the
+# same linked bytes and position. Used only for offline comparisons.
 # Written by `homm3 verify icf-survivors --relink --write-table FILE` and
 # reviewed; rows the rule cannot settle are stated by hand.
 retail	module	symbol	size	relocs

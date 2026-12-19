@@ -222,9 +222,9 @@ Subcommands
   link [<homm3.build.link args>] [-- <extra link flags>]
         Link the base objects with VC6 on the retail link line (object
         order, victor/zlib libraries, /OPT:REF) into
-        build/exe/HEROES3.candidate.EXE (also `ninja candidate`). Images with
-        a fold table use the modified ICF comparator. `--stock-icf` runs
-        unmodified LINK. `--probe-layout FILE` tries relative order on object
+        build/exe/HEROES3.candidate.EXE (also `ninja candidate`). LINK uses
+        its original fold order. `--stock-icf` selects a separate stock/
+        output directory. `--probe-layout FILE` tries relative order on object
         copies. `--study` keeps the name-ordered layout study. Unresolved or
         duplicate symbols fail the link. A .map and full linker diagnostics
         accompany it.

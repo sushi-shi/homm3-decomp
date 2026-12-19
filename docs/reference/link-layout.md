@@ -8,6 +8,38 @@ object. "Mask run" is the ten `terrain.h` initializers, "guard" the 32-byte
 `std::ctype<wchar_t>::id` initializer that ends an object that reached
 `<string>`.
 
+## Complete link result (2026-12-19)
+
+The game builds with **unmodified VC6 SP3 LINK 6.00.8447**.
+After compiling the game objects, run the two commands below from
+the Complete tree. The first writes the raw image. The second applies
+the [reviewed release edits](../../config/retail/post-link-edits.tsv)
+to 461 bytes in a separate file and compares it with the GOG executable.
+
+```sh
+homm3 link
+homm3 link --post-link
+```
+
+| File in `build/exe/` | Comparison | Equal bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| `HEROES3.candidate.EXE` | Reconstructed pre-edit image | 2,732,032 / 2,732,032 | `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27` |
+| `HEROES3.shipped.EXE` | Pinned GOG Complete 4.0 | 2,732,032 / 2,732,032 | `057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274` |
+
+The link uses the raw VC6 objects under `build/objdiff/base`, the retail
+library order, the original timestamp and the native SP3 runtime.
+The executable that Wine runs as `link-native-crt.exe` is byte-identical
+to the toolchain's `LINK.EXE` (SHA-256
+`9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc`).
+There are no unresolved externals or duplicate symbol warnings.
+
+The [default font constructor](icf-array.md#the-discarded-font-constructor)
+accounts for the final change of order. LINK places the hero customization
+map destructor at 0x45b140. All 211 fold groups have their retail addresses.
+The older [fold table](../../config/retail/icf-survivors.tsv) serves only
+as a diagnostic reference. `--stock-icf` runs the same linker in a separate
+output directory for existing comparison commands.
+
 ## Confidence in link inputs
 
 **Proven** inputs survive in native evidence, such as a path in an RTTI
@@ -1815,8 +1847,9 @@ survivors remain a diagnostic reference for that search.
   180, the later median-of-three variant 80, a stable sort 87 and a
   reversed stable sort 74; none is a better runtime.
 
-So the link states the survivors (`homm3.build.icf_order`, as the user's
-rule allows for this order alone):
+The following historical experiment forced one member per group. The
+comparator modification and input marking have since been removed.
+See the [current link result](#complete-link-result-2026-12-19).
 
 - **LINK.** `link-icf.exe` is the pinned LINK.EXE with its ICF comparator
   (0x4337f0, 144 bytes) rewritten: the same null rules, size key
@@ -2533,8 +2566,8 @@ come from the [hero pool order](#campaign-hero-pools-across-releases).
 The last three put the timer and the two unread cells into the gaps
 between the observed references. With the [existing fold table](../../config/retail/icf-survivors.tsv)
 these moves reproduce every byte of the comparison image. This is a
-sufficiency result. The ordinary build has no layout probe. Recovery of
-the source declarations and the inputs to stock LINK's sort remains open.
+sufficiency result. The ordinary build has no layout probe. The [later reconstruction](#complete-link-result-2026-12-19)
+reproduces the game with the stock sort and the ordinary inputs.
 The [campaign predicate](#campaign-lookup-and-placeholder-predicate)
 below changes the stock counts while preserving the exact probe.
 
@@ -2580,6 +2613,10 @@ symbols and associative section references. `bss4` assumes the ordinary
 file-local name and 15 visible symbols. The last three lines are obsolete
 with the [reconstructed members](#campaign-handler-statics-in-the-incremental-link). No instruction, relocation
 record or initialized data changes. LINK assigns every address.
+
+The commands below refer to that revision. On the current branch both
+link paths use the original comparator, so the first two commands no
+longer run the old marked comparison.
 
 ```sh
 homm3 link --probe-layout build/order.txt -- /VERBOSE
