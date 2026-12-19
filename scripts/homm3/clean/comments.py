@@ -179,7 +179,9 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     ("register", r"`(?:mov|movsx|movzx|lea|cmp|test|jmp|j[a-z]{1,3}|call|push|pop|set[a-z]+"
                  r"|imul|idiv|cdq|sar|shl|shr|sub|add|xor|and|or|inc|dec|ret|fld|fstp|fild"
                  r"|rep|stos|neg|sbb|adc)\b|\bjump[- ]tables?\b|\bCFG\b|\bbasic blocks?\b"
-                 r"|\bepilogue\b|\bprologue\b|\bstack slots?\b|\binstructions?\b|\bopcodes?\b"
+                 r"|\b(?:shared |function |stack |common |copy |frame |constructor |zeroing )"
+                 r"(?:epi|pro)logue\b|\b(?:epi|pro)logue(?:'s)? (?:bytes?|parameter|copies)\b"
+                 r"|\bstack slots?\b|\binstructions?\b|\bopcodes?\b"
                  r"|\bthiscall\b|\bcdecl\b|\bstdcall\b|\bfastcall\b|\bret (?:0x[0-9a-fA-F]+|\d+)\b"
                  r"|\bABI\b|\bstack footprint\b"
                  r"|\b(?:in|into|from) (?:a|the) register\b", _I),
@@ -211,7 +213,9 @@ EVIDENCE_TABLE: tuple[tuple[str, str, int], ...] = (
     ("process", r"\bprob(?:e|es|ed|ing)\b|\bmeasured (?:at|form|alternatives?|variants?|\d)"
                 r"|\bmeasures \d|\bwas measured\b|\bthe candidate\b|\blevers?\b"
                 r"|\bbudget\b|\btuples?\b|\bC1's\b|\blane\b|\bcommit [0-9a-f]{7,}|\bhomm3 |\bobjdiff\b"
-                r"|\bdelink|\bclaim(?:s|ed)?\b|\banchor-[\w-]+|\border-map\b|\bcensus\b"
+                r"|\bdelink|\b(?:source|symbol|address|body|paired|function|macro|another|this) claims?\b"
+                r"|\bclaimed (?:extent|bod(?:y|ies)|functions?|addresses?)\b|\bclaim (?:block|owns|header)\b"
+                r"|\banchor-[\w-]+|\border-map\b|\bcensus\b"
                 r"|\bprov(?:e|es|ed|en|ing)\b|\bproof\b|\bevidenc(?:e|ed)\b|\bcorroborat"
                 r"|\battest|\brecover(?:s|ed|y)?\b|\breconstruct|\bprovisional\b|\binvented\b"
                 r"|\bspellings?\b|\bplaceholder names?\b(?!\s+(?:its|the|a|an|his|her|their)\b)"
@@ -261,6 +265,9 @@ EVIDENCE: tuple[tuple[str, re.Pattern], ...] = tuple(
 NEUTRAL: tuple[tuple[str, re.Pattern], ...] = (
     # The keep heading for a reproduced original defect.
     ("retail-bug heading", _rx(r"\bRetail (?:bug|quirk)\b:?")),
+    # Gameplay uses of words that also describe compiler decisions.
+    ("game budget", _rx(r"(?i)\b(?:resource|movement|treasure|gold|time|point) budget\b"
+                        r"|\b(?:can|must) budget for\b")),
     # An MFC/GDI device context, in the editors' drawing code.
     ("device context", _rx(
         r"\b(?:memory|client|window|screen|compatible|device|paint|printer|back-buffer)\s+DCs?\b"
