@@ -574,12 +574,10 @@ static const TTerrainType g_rmgTownNativeTerrains[kNumTownTypes] = {
     eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava, eTerrainDirt,
     eTerrainDirt, eTerrainRough, eTerrainSwamp, eTerrainGrass
 };
-// Pinned retail 0x6408ec..0x64099f: decoration type ordinals, excluding
-// terrain holes, rivers and roads. The final six are the expansion
-// decorations, which the shared object type enum does not name. Role-derived
-// table name.
+// Obstacle candidates exclude holes, rivers and roads. The six types
+// after the reef are expansion scenery.
 DATA(0x006408EC)
-static const int g_rmgDecorationTypes[45] = {
+static const TAdventureObjectType g_rmgDecorationTypes[45] = {
     TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
     TERRAIN_CRATER, TERRAIN_DEAD_VEGETATION, TERRAIN_FLOWER,
     TERRAIN_FROZEN_LAKE, TERRAIN_HEDGE, TERRAIN_HILL, TERRAIN_KELP,
@@ -4012,62 +4010,16 @@ void t_abstract_random_generator::place_object(type_object* object, type_3d_poin
     m_objects.push_back(object);
 }
 
-// Map-decoration caller 0x537a59 passes a position value and progress share.
-// The body uses base fields and virtual object insertion; ownership provisional.
-// Weighted decoration placement maintains a neighboring-cell worklist.
-// Mac 0x23603c..0x236084 expands the byte-valued land predicate before
-// clearing the obstacle-fill mark. Keep those shared cell operations.
-// Both images destroy the four candidate vectors separately on the
-// no-candidate path, so it is an early continue. Mac 0x235bf0..0x235c18 and
-// both Windows images reread the prototype type for each version test, so
-// the tests are spelled in place; a single-use static type/version
-// predicate given the prototype lowers the game.
-// Both lookups go through the generator's by-value get_terrain_ptr: Mac
-// 0x235a78..0x235ab4 and 0x235fc0..0x235ff8 copy the position twice more
-// (one copy dead) before the map formula, the pattern CodeWarrior gives that
-// nested by-value forwarder. VC6 then keeps the map lookup out of line at
-// depth 2 in both images, as retail does.
-// Mac 0x235b9c..0x235de0 walks the decoration table by an unsigned index
-// (cmplwi 0x2d) into a held type value and indexes m_objectPrototypes[type]
-// directly; retail likewise keeps this+type*16 and folds the vector offset
-// (add, then +0x38). Mac reuses that index register for the weighted
-// selection and writes properties/candidatePosition to the same slots in
-// both phases, so they share one declaration; both Windows frames then
-// shrink by the 0x1c of a second bounds/position pair.
-// The footprint bounds are set bottom first, then top, left and right, the
-// order traceZoneBoundary's bounds use: retail stores the bottom before the
-// right edge (0x537587, 0x53758a) and Mac loads the height before the
-// position's y (0x235c20, 0x235c24), which CodeWarrior does only for that
-// order (compiled; top-first loads y first). Left-first orders leave the
-// game's y and z in each other's registers (99.43).
-// The clipped neighbourhood reads the map extents through get_width() and
-// get_height(). Inline budget (replay): the positions and weights appends
-// keep insert(P, x) as a call, which needs budget / remaining sites below
-// 64 at both (it was 64 at each). The two accessors are two more sites
-// after them (1797 over 30 and 29 sites: 59 and 61); the 128 the unexpanded
-// inserts leave also expands _Destroy in the pending vector's destructor,
-// as retail does. Both images are exact with them; with the fields the
-// game expands both inserts and the editor keeps the positions append a
-// call.
-// A reference to m_objectPrototypes[type], a pointer-walked table, z before
-// the bounds, a hoisted score and reusing item for the neighbour lookup are
-// lower or flat.
-// Candidate anchors put the start cell S under each blocked
-// footprint cell in turn. For a fully blocked 3x2 object they
-// are S and each o; North is up:
-//   S o o
-//   o o o
-// Written as the /Od SoD 3.1 game has it (0x6027d0, byte-equal at /Od):
-// locals in its frame order, the version tests and score test as separate
-// continues, the selection reusing totalWeight, the new object through a
-// named local declared after bounds. Every if body is braced: with the /Od
-// is_passable (cost 44, no longer a free site) retail's expanded bitset
-// test in getBCellPassable needs root cost 1120..1140 against 1109 unbraced
-// (replay); the braced body costs 1129 and both images are exact. Still
-// needed with the cost words folded into the cell (unbraced: game 80.00,
-// editor 97.42); mark_road_distances no longer needs its braces.
-// FLAGGED FOR CLEANUP (accepted for 100%): the braced if bodies, a root-cost
-// device without native proof (2026-12-10; docs/cleanup/levers.md).
+// Try every anchor that puts a blocked part of the footprint on S.
+// For a solid 3 by 2 object, S and the five o's are possible anchors.
+//     S o o
+//     o o o
+// Pick an anchor by weight, then revisit nearby cells that still need
+// an obstacle. Clear each mark when queuing the cell.
+//
+// Evidence: SoD 3.1 at 0x6027d0 reuses the bounds, position and weight
+// across both passes. The unsigned comparisons at +0x159, +0x1a3 and
+// +0x3c5 follow from sizeof and vector::size() even with int counters.
 VA(0x005373A0, 0x53D)
 MAC_ADDRESS(0x2359b4, 0x76c)
 OD_ADDRESS(0x6027d0, 0x634)
@@ -4078,32 +4030,27 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
     while (pending.size() > 0) {
         position = pending.back();
         pending.pop_back();
-        if (m_progress) {
+        if (m_progress)
             m_progress->increment(progressSteps);
-        }
         type_map_square* item = get_terrain_ptr(position);
-        if (!item->is_passable()) {
+        if (!item->is_passable())
             continue;
-        }
-        int terrain = item->get_terrain();
+        TTerrainType terrain = item->get_terrain();
         std::vector<type_object_type_link*> candidates;
         std::vector<type_3d_point> positions;
         std::vector<int> weights;
-        int type;
-        // Retail constructs a fourth vector at frame -0x84 and destroys it
-        // before weights (-0x48), positions (-0x58), candidates (-0x38).
-        // No element use survives. Mac 0x235b84 constructs it with
-        // 0x235154, the object-type vector constructor that
-        // read_weights (0x2348b0) uses for its objectTypes; the
-        // decoration table holds object types. The name is provisional.
+        TAdventureObjectType type;
+        // Dead in retail (never used; SoD 3.1 /Od 0x6028f3, confirmed in Complete):
+        // All four vectors are destroyed even when the candidate list is empty.
+        // Mac 0x235b84 uses the same vector constructor as read_weights.
         std::vector<TAdventureObjectType> objectTypes;
         type_object_type_link* properties;
         TObjectType* prototype;
         type_3d_point candidatePosition;
         int score;
         int totalWeight = 0;
-        unsigned int index;
-        unsigned int slot;
+        int index;
+        int slot;
         TRmgZoneBounds bounds;
         type_object* object;
         for (index = 0;
@@ -4112,16 +4059,13 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
             for (slot = 0; slot < m_objectPrototypes[type].size(); ++slot) {
                 properties = m_objectPrototypes[type][slot];
                 prototype = properties->m_prototype;
-                if (!properties->m_placementRule) {
+                if (!properties->m_placementRule)
                     continue;
-                }
-                if (properties->m_placementRule->m_terrainScores[terrain] <= RMG_PLACEMENT_INVALID) {
+                if (properties->m_placementRule->m_terrainScores[terrain] <= RMG_PLACEMENT_INVALID)
                     continue;
-                }
                 if ((m_mapVersion < RMG_MAP_SHADOW_OF_DEATH && prototype->getType() >= CLOVER_FIELD_2)
-                    || (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE && prototype->getType() >= MAX_EVENT_TYPE)) {
+                    || (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE && prototype->getType() >= MAX_EVENT_TYPE))
                     continue;
-                }
                 bounds.m_minimumY = position.m_y;
                 bounds.m_minimumX = position.m_x;
                 bounds.m_maximumY = position.m_y + prototype->getHeight();
@@ -4132,13 +4076,11 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
                     for (candidatePosition.m_x = bounds.m_minimumX;
                         candidatePosition.m_x < bounds.m_maximumX; ++candidatePosition.m_x) {
                         if (prototype->getBCellPassable(
-                                candidatePosition.m_x - position.m_x, candidatePosition.m_y - position.m_y)) {
+                                candidatePosition.m_x - position.m_x, candidatePosition.m_y - position.m_y))
                             continue;
-                        }
                         score = obstacle_weight(properties, candidatePosition);
-                        if (score <= 0) {
+                        if (score <= 0)
                             continue;
-                        }
                         totalWeight += score;
                         candidates.push_back(properties);
                         positions.push_back(candidatePosition);
@@ -4147,15 +4089,13 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
                 }
             }
         }
-        if (candidates.size() == 0) {
+        if (candidates.size() == 0)
             continue;
-        }
         totalWeight = rand() % totalWeight;
         for (index = 0; index < candidates.size(); ++index) {
             totalWeight -= weights[index];
-            if (totalWeight < 0) {
+            if (totalWeight < 0)
                 break;
-            }
         }
         properties = candidates[index];
         candidatePosition = positions[index];
@@ -4172,9 +4112,8 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
             for (candidatePosition.m_x = bounds.m_minimumX;
                 candidatePosition.m_x < bounds.m_maximumX; ++candidatePosition.m_x) {
                 item = get_terrain_ptr(candidatePosition);
-                if (!item->get_should_be_blocked() || !item->is_passable()) {
+                if (!item->get_should_be_blocked() || !item->is_passable())
                     continue;
-                }
                 item->set_should_be_blocked(false);
                 pending.push_back(candidatePosition);
             }

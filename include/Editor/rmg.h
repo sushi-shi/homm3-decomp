@@ -435,17 +435,9 @@ public:
         return m_terrainFlipY != 0;
     }
 
-    // Native Mac group callers expand this byte-valued predicate. The
-    // ordinary source-defined control retains calls; direct field tests
-    // omit its Boolean result. This class body reproduces that predicate
-    // shape; its seven-unit Windows control loses no exact functions.
-    // Water remains passable here; callers apply their own water policy.
-    // The /Od SoD 3.1 game's body (0x5ffb10) reads the land type field
-    // directly, with no get_terrain() call. The direct m_passable field
-    // and the land type in m_tile give this predicate a cost of 42.
-    // A nested passability flag costs 44 and changes place_mine in the
-    // editor. Moving the land type out of m_tile as well drops the cost
-    // to 40 and changes the game's place_obstacle and creature quest.
+    // Water is passable here. Each caller decides whether it can use water.
+    //
+    // SoD 3.1 at 0x5ffb10 reads the land type directly.
     bool is_passable() const
     {
         return m_passable && m_tile.m_landType != eTerrainRock;

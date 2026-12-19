@@ -536,20 +536,30 @@ value directly to `long` saves those six conversions and restores both
 functions to 100%. The individual appraisal helpers retain their
 Dreamcast return types.
 
-## Braced if bodies in decorateMapCell (lane MR2, 2026-12-10)
+## Resolved — obstacle placement in the game and map editor
 
-Game and map editor `t_abstract_random_generator::decorateMapCell`
-(rmg.cpp). The body is byte-equal to the /Od SoD 3.1 game (0x6027d0).
-With the /Od `isPassable` (cost 44, no longer a free inline site)
-retail's inline decisions need a higher root cost than the unbraced body
-gives: the bitset test inside getBCellPassable expands only for root cost
-1120..1140 (1109 unbraced), by the inline replay. Bracing every if body
-gives 1129 and keeps it exact in both images. No native record shows the
-brace style, so it is a cost-only device. Cleanup target: the root-cost
-source (statements the release build drops, or a helper boundary) that
-the /Od body does not show. buildRoadCostMap carried the same device
-until lane GA (2026-12-11) folded the cell's cost words into TRmgMapItem:
-setMovementCost became a free site and the plain body is exact.
+The two loop counters in `t_abstract_random_generator::place_obstacle`
+are inferred as `int`, like the zone indices in `type_map_def::find_zone`
+and its destructor. Mac 0x235b9c and Chinese SoD 0x6027d0 +0x159,
++0x1a3 and +0x3c5 compare them as unsigned. In all three comparisons
+the right operand is already unsigned (`sizeof` or `vector::size()`).
+The tests therefore leave the declared counter type open.
+
+With unsigned counters, removing ten pairs of braces grew the Complete
+code section from 1,344 to 1,424 bytes. Correcting the object and terrain
+types alone had the same result. With ordinary int counters the unbraced
+loop retains the bitset expansion in `getBCellPassable` and all 862
+sections of the game object agree in payload, symbols and relocations.
+The map editor and Chinese SoD also match. Explicit comparisons of each
+negative Boolean test against false and both pointers against null also
+matched the game, so the exact bytes do not establish the spelling.
+
+The three populated vectors hold each candidate, anchor and weight. A
+fourth vector of object types has no users, but its construction in SoD
+at 0x6028f3 and Mac at 0x235b84 and its cleanup on both exit paths rule
+out deleting it. The generator and the map keep their separate by-value
+lookups (Mac 0x235a78 and 0x235fc0). Height is read before width at
+0x235c20 and Complete stores the bottom before the right edge at 0x537587.
 
 ## Bare flag reads in isObjectEntrance and isConnectionVisited (lane MR3, 2026-12-10)
 
@@ -729,7 +739,8 @@ against Loki's `h3maped` where it exports the body.
     checks stay.
 - **Invisible at /Od** (both spellings give the same /Od bytes):
   `heroWindow::RestoreBackground`'s check, `findLatestCrossoverScenario`'s
-  `long`, `DoSkeletonTransformer`'s and `decorateMapCell`'s braces,
+  `long`, the since-removed braces in `DoSkeletonTransformer` and
+  `place_obstacle`,
   and the now-restored external linkage of `overWin`.
 - **Contradicted by /Od, kept for 100%**: `TRmgMapItem::isObjectEntrance`
   and `isConnectionVisited` (explicit compare), `NewSMapHeader::Save`
