@@ -6,11 +6,9 @@
 #include <string>
 #include <vector>
 
-// Live prototypes (claimed misc.cpp bodies).
 int SafeRandom(int min, int max);   // 0x50b1d0
 int Random(int min, int max);       // 0x50b230
 void SRand(int iSeed);              // 0x50c5f0
-// Original SRandom, defined once in misc.cpp (DC source line 796).
 int SRandom(int iLower, int iUpper);
 void CheckConfigFile();             // 0x50b260
 void SetGameDefaults();             // 0x50b4d0
@@ -23,19 +21,15 @@ unsigned long get_available_disk_space();            // 0x50c7a0
 
 int SetupCDDrive();                 // 0x50c1c0
 
-// SetupCDDrive's result, as the startup code keeps it. No Heroes III symbol
-// names the domain; Heroes II's debug symbols call the same startup global
-// iCDRomErr, and the values 1..4 keep their Heroes II meaning. The original
-// body LINK wrote (0x50c1c0..0x50c599, src/Game/misc.cpp) returns
-//   0 with the disc found,
-//   2 when two rounds of MCI "open %c: type cdaudio" probes find no disc,
-//   3 when _chdir(AppPath) fails,
-//   4 when DATA\H3BITMAP.LOD cannot be opened from that directory;
-// it never returns 1, which SetupCDRom still handles (the CD-ROM
-// unavailable notice). EarlySetup then turns 0 into 5 or 6 when the disc's
-// video archive lacks the Shadow of Death movie: 6 when it holds the
-// Armageddon's Blade movie, 5 otherwise, and the main menu names that
-// edition in its wrong-disc notice. 7: the GOG image's post-link patch.
+// SetupCDDrive checks the disc and the installation directory. The
+// startup code still handles an unavailable drive, although this
+// check never returns 1. EarlySetup distinguishes the two older
+// editions by their movies and sets 5 or 6 for the menu warning.
+// The GOG release skips the disc check and returns 7.
+//
+// Evidence: The original SetupCDDrive at 0x50c1c0 returns 0, 2, 3 or 4.
+// The result names are inferred from the callers and the Heroes II
+// iCDRomErr values.
 enum ECDRomSetupResult {
     CD_ROM_READY = 0,
     CD_ROM_DRIVE_UNAVAILABLE = 1,
@@ -47,9 +41,8 @@ enum ECDRomSetupResult {
     CD_ROM_NOT_REQUIRED = 7
 };
 
-// Registry-path state owned by misc.cpp. AppPath's 351-byte extent is
-// byte-proven by SetGameDefaults' _getcwd bound; registry reads cap both
-// paths at 350 bytes, which also proves CDDrive's extent.
+// The registry stores both paths. The current directory buffer has
+// room for one more byte.
 extern char gcRegAppPath[351];       // .bss 0x6985c4
 extern char gcRegCDRomPath[350];     // .bss 0x698838
 extern int giShowIntro;              // .bss 0x6993c0, kb.cpp's

@@ -4,20 +4,12 @@
 #include "csprite.h"
 #include "widget.h"
 
-// Dreamcast roster shifted by the retail widget base (48): Sprite@0x30,
-// Frame@0x34, seqId@0x38, IsFlipped@0x3c, PostPostWalkSequence@0x40,
-// BackColor@0x44. Vtable 0x63ec48; the dtor Disposes the sprite.
+// Each icon holds a reference to its sprite.
 class iconWidget : public widget {
 public:
-    // The three widget::style values iconWidget::Draw (0x4eab40)
-    // dispatches on, byte-derived from its `sub eax,0x10 / dec / dec`
-    // chain at 0x4eab64 - anything else draws nothing. NAMES ARE A
-    // BOOTSTRAP INVENTION (no DC enum exists) but the roles are
-    // byte-fixed: PLAIN draws at the widget origin; CENTERED first
-    // centres the sprite in the widget rect (horizontally by half the
-    // slack, vertically flush to the bottom less two); CREATURE runs
-    // the clipped portrait path that measures itself off the cs_wait
-    // frame's crop box.
+    // Plain icons start at the widget origin. Centered icons sit two
+    // pixels above the bottom edge. Creature portraits use the crop
+    // rectangle of the waiting pose.
     enum EIconStyle {
         ICON_STYLE_PLAIN = 0x10,
         ICON_STYLE_CENTERED = 0x11,
@@ -28,14 +20,6 @@ public:
     void initialize(int x, int y, int w, int h, int id, const char* image,
                     int frame, int sequence, bool flipped,
                     unsigned int back_color, int style);
-
-    // Draw's two jump tables span resrce.h's EResourceType
-    // RType_sprite..RType_combat_hero (DC
-    // RType_sprite..RType_combat_hero, 64..73), byte-proven contiguous by
-    // those tables' `resType - 64` bound of 9 and by each arm calling the
-    // CSprite entry point its type is named after. SPRITE_DEFINITION (65)
-    // and SPRITE_FRAME (72) fall to the default, which is why both tables
-    // carry a default at index 1 and index 8.
 
     CSprite* Sprite;
     int Frame;

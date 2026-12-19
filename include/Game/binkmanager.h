@@ -11,9 +11,8 @@ struct BINKSUMMARY;
 #include <bink.h>
 #endif
 
-// The active vendor header is patched from its preserved 1.0a source to the
-// complete 0.5a layouts proved by Dreamcast CodeView. Retail independently
-// confirms every BINK/BINKSUMMARY field consumed by the Windows game.
+// Evidence: The Bink 0.5a layouts match Dreamcast CodeView and the
+// fields the Windows decoders use.
 SIZE(BINKIO, 180);
 SIZE(BINKSND, 184);
 SIZE(BINKRECT, 16);
@@ -22,12 +21,9 @@ SIZE(BINKSUMMARY, 112);
 
 extern BINKSUMMARY BinkSummary;
 
-// The sole named type is BinkManagerStruct, the namespace-owned 48-byte
-// state type.
 namespace BinkManager {
-    // DC BinkManagerStruct / playingBINK: members bink, bink2, screen,
-    // pitch, height, x, y, w, h, id, loop, paused. Retail's 48-byte state
-    // at 0x694cb0 has the same offsets; campaign previews copy all 12 words.
+// Campaign previews save and restore both video handles, the target
+// bitmap and the playback state.
     struct BinkManagerStruct {
         HBINK bink;             // +0x00
         HBINK bink2;            // +0x04
@@ -43,19 +39,15 @@ namespace BinkManager {
         int paused;             // +0x2c
     };
     extern BinkManagerStruct playingBINK;
-    // DC SurfaceType, updateScreen, needsUpdate and PlayingBink.
     extern int SurfaceType;
     extern bool updateScreen;
     extern bool needsUpdate;
     extern unsigned char PlayingBink;
 
-    // Raw DC GetBinkFilePtr public uses PAD (char*), matching its typed argument.
     HBINK GetBinkFilePtr(char* filename, int binkOptions);
     void SetPixelFormat(unsigned long redMask,
                         unsigned long greenMask,
                         unsigned long blueMask);
-    // VideoOpen forwards the same Boolean flag, and retail stores its low
-    // byte without normalization.
     void OpenBink(int id, int x, int y, int w, int h, int loop,
                   bool autoDraw);
     void DrawCurrentBinkFrame();

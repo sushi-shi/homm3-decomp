@@ -19,11 +19,11 @@ bool start_effect(const char* effectName, int count);
 // and to both layers of the interface place t_impl inside t_enclosure.
 class t_enclosure {
 public:
-    // `.?AVt_create_failure@t_enclosure@force_feedback@@` (0x65f2b0), a
-    // 28-byte runtime_error with no members of its own: its CatchableType
-    // array 0x64ce08 lists exactly {itself, runtime_error, exception} at
-    // sizes 28/28/12, and the throw at 0x4b6b8c hands the base a
-    // DEFAULT-constructed string.
+    // Report failure with an empty message.
+    //
+    // Evidence: The type table at 0x64ce08 gives the exception and its
+    // runtime_error base the same size. The throw at 0x4b6b8c passes
+    // an empty string.
     class t_create_failure : public std::runtime_error {
     public:
         t_create_failure() : std::runtime_error(std::string()) {}

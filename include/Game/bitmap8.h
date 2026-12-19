@@ -6,15 +6,13 @@
 #include "palette.h"
 #include "resource.h"
 
-// The 24-bit palette's colour count: the PCX exporter and importer copy
-// this many RGB triples between the palette and Victor's image.
+// PCX files store one RGB triple for each possible pixel value.
 enum { bitmap8PaletteColors = 256 };
 
-// Dreamcast bitmap8.obj and Loki h3maped (0x08196074..0x08196514) define the
-// class; Complete keeps no body of it (src/Game/bitmap8.cpp). The layout is
-// Bitmap24Bit's with a 24-bit palette behind it: Dreamcast's import stores the
-// byte count at +0x1c, the image size at +0x20, width and height at +0x24 and
-// +0x28, the pixel pointer at +0x2c, and assigns the palette at +0x30.
+// One byte per pixel indexes the bitmap's own 24-bit palette.
+//
+// Evidence: Dreamcast bitmap8.obj and Loki 0x08196074..0x08196514
+// retain the class. Complete discards it.
 class Bitmap8Bit : public resource {
 public:
     typedef unsigned char TPixel;
@@ -39,9 +37,7 @@ public:
     int exportPCXFile(const char* filename);
     void clear();
 
-    // Loki h3maped 0x0819649c..0x08196514 supplies the seven bodies.
-    // SoD 3.1 has no copies after importPCXFile. As in Bitmap16Bit and
-    // Bitmap24Bit, keep the accessors in the class.
+    // Evidence: Loki h3maped 0x0819649c..0x08196514 retains the accessors.
     // @dc-declaration-only: 0x58bb
     int GetDataSize() const { return DataSize; }
     // @dc-declaration-only: 0x58bb

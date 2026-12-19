@@ -23,26 +23,12 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The shared Help.txt table is owned and filled by text.cpp.
-// Retail reads column 1 (right-click), four bytes after each row base.
-
-// genrltxt.txt rows this dialog labels itself with, each now spelled by
-// its EGeneralTextIndex name (GENERAL_TEXT_SYSTEM_OPTIONS, HERO_SPEED and
-// the rest):
-//   569 window title
-//   570/571/572/21 hero-speed, computer-speed, scroll-speed and video
-//                  quality group headings
-//   395/396 music- and effects-volume headings (shared with the combat
-//           options dialog, which labels its own sliders with them)
-//   573..578 the six checkbox labels (show path, move reminder, quick
-//            combat, video subtitles, town outlines, spell book
-//            animation; 578 is shared with the combat options dialog)
-
-// Text subscripts keep the public operator[] -> getText -> vector[] chain.
-// Native Mac 0x1ab964 onward retains the vector indexer; DC names the
-// outer operator on the corresponding label and confirmation statements.
-// The status loops share one widget-ID counter across the disjoint button
-// groups; each slider computes its x coordinate in the constructor call.
+// The options menu applies changes as the player makes them. DoModal
+// writes the preferences when the window closes and sends any change
+// to Quick Combat to the other players.
+//
+// Evidence: DC retains the text subscripts and Mac 0x1ab964 retains the
+// nested vector lookup.
 VA(0x005b1790, 0x187C)
 DC_ADDRESS(0x15f588, 0x10ac)
 MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
@@ -74,7 +60,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     Widgets.push_back(new button(357, 415, 100, 48,
         DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, KEYCODE_ESCAPE, 2));
 
-    // Retail indexes both slider rows by slot and derives the x coordinate.
+    // Each volume control has ten separate clickable icons.
     for (i = 0; i < 10; i++) {
         Widgets.push_back(new iconWidget(
             29 + i * 19, 359, 18, 36, i + MUSIC_VOLUME_0_ID, "syslb.def",
@@ -181,8 +167,6 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
         font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    // DC121 initializes the pointer iterator from begin, checks end at
-    // each iteration, then DC123..126 register the widget or call MemError.
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, -1);
@@ -190,11 +174,9 @@ TSystemOptionsWindow::TSystemOptionsWindow()
             MemError();
     }
 
-    // The status bits are sent directly, not through widget::set_visible.
+    // Show one icon in each row, at the selected volume.
     //
-    // Evidence: Dreamcast lines 130..136 call send_message; that compiler
-    // never expands set_visible (all 51 Dreamcast uses call dc 0x56df8) and
-    // none comes from this compiland.
+    // Evidence: DC 130..136 calls send_message directly.
     for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
         GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
@@ -285,7 +267,8 @@ TSystemOptionsWindow::~TSystemOptionsWindow()
     }
 }
 
-// Inlined into WindowHandler.
+// The first six Help.txt entries describe the command buttons. Setting
+// IDs 201..242 follow in order, starting at entry 6.
 DC_ADDRESS(0x160698, 0x68)
 MAC_ADDRESS(0x1ac8cc, 0x98)
 DC_LOC(205, 22)
@@ -330,28 +313,21 @@ void TSystemOptionsWindow::DoModal()
     }
 }
 
-// The dc 0x160698 helper owns, in order, the negative-id return, the
-// 201..242 range return, and the six-command switch assigning a local for
-// one final return. UpdateSystemOptions sets bPrefsChanged BEFORE it
-// initializes the otherwise-unused message, and the command tail saves
-// codeY, writes msg->id, then latches the saved command in dialogReturn.
-// The slider arms send WIDGET_CLEAR/SET_STATUS directly, as DC's rows name
-// send_message here (DC never inlines widget::set_visible).
+// The local prefsChanged requests an immediate redraw. bPrefsChanged
+// remembers that something changed during the entire dialog.
 VA(0x005b3140, 0x61E)
 DC_ADDRESS(0x160770, 0x578)
 MAC_ADDRESS(0x1aca30, 0x6a4)  // vtable slot 9 + inlined help switch
 DC_LOC(260, 398)
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    // Dreamcast's local static; neither build reads it. Retail keeps its -1
-    // cell at the head of this unit's .data, ahead of the unit's literals.
+    // Evidence: DC names this unused static. Windows retains its initial -1.
     DATA(0x00688534) static int lastIMHoverID = -1;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
 
     int i;
-    // DC records one procedure-local save, used in both slider arms.
     int save;
     bool exitFlag = false;
     PollSound();
@@ -633,6 +609,8 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     msg.id = MESSAGE_WIDGET;
     if (bFirstUpdate && gbRemoteOn) {
         GetWidget(TMainMenu::RESTART_ID)->enable(false);
+        // The first broadcast still addresses widget zero. This window
+        // has no such widget. The next two broadcasts target Load Game.
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
         BroadcastMessage(msg);

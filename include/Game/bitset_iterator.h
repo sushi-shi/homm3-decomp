@@ -6,9 +6,9 @@
 #include <bitset>
 #include <stddef.h>
 
-// The PC standard library's bitset has no iterator surface.  The game uses
-// this two-word adapter where a run of bits is traversed as a range; its
-// pointer/offset layout is also the layout of bitset<N>::reference.
+// Treat part of a mask as a writable range. The iterator stores a pointer
+// to the mask and a bit index. Dereferencing it gives a bitset reference,
+// so std::fill can change one bit at a time.
 template <size_t N>
 class bitset_iterator_type {
 public:

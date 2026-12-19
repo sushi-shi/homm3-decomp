@@ -1,4 +1,12 @@
-// autoarrayptr.h - canonical CodeView owner of TAutoArrayPtr.
+// One pointer owns the array. Assignment transfers responsibility for
+// delete[] to the destination. The source still sees the same elements.
+//
+//                          before           after   dst = src
+//     src                  owns A            views A
+//     dst                  owns B            owns A
+//     released storage                       B
+//
+// If both already point to A, the assignment keeps A alive.
 #ifndef HOMM3_AUTOARRAYPTR_H
 #define HOMM3_AUTOARRAYPTR_H
 
@@ -15,10 +23,9 @@ public:
     DC_ADDRESS(0x05b1f8, 0xe)
     DC_LOC(37, 3)
     TAutoArrayPtr(T* ptr = NULL) throw() : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
-    // CodeView 0x57b9 declares this ordinary copy constructor, but has no
-    // procedure/source location for its body. Current consumers construct
-    // directly from pointers; retain the declaration without guessing a
-    // transfer implementation from the other ownership operations.
+
+    // Evidence: Dreamcast 0x57b9 declares the copy constructor. No body
+    // or caller has been identified.
     TAutoArrayPtr(const TAutoArrayPtr& rhs);
 
     DC_ADDRESS(0x05b208, 0x20)

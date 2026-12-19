@@ -1,4 +1,3 @@
-// includes.h - shared source helpers recovered from Dreamcast CodeView.
 #ifndef HOMM3_INCLUDES_H
 #define HOMM3_INCLUDES_H
 
@@ -21,24 +20,22 @@ using std::_cpp_max;
 using std::_cpp_min;
 #endif
 
-void DebugOut(char* format, ...);  // game.cpp; no retail body
-// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
-// trace calls compile to nothing in the release build.
-// The debug build's trace lines. The unoptimized SoD 3.1 game (a _DEBUG
-// link: debug CRT, NDEBUG still defined) calls DebugOut from the combat
-// AI, GoBerserk, the save/load and network transfer code and
-// soundManager::Close; Complete has none of their format strings, so the
-// release build compiles the whole call out, arguments included. VC6 has no
-// variadic macros: the argument list is passed in its own parentheses.
-// No native name survives for the macro; DEBUG_TRACE is ours.
+void DebugOut(char* format, ...);
+
+// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): The
+// release build skips both the trace call and evaluation of its arguments.
+// Pass the entire argument list in parentheses for VC6.
+//
+// Evidence: SoD calls DebugOut in the combat AI, save and load routines,
+// network transfers and soundManager::Close. The macro name is inferred.
 #ifdef _DEBUG
 #define DEBUG_TRACE(args) DebugOut args
 #else
 #define DEBUG_TRACE(args)
 #endif
 
-// The wrapper owns argument
-// copies, then dereferences the selector's returned argument address.
+// The selectors return a reference to one of their arguments. Returning
+// by value here lets callers pass temporaries safely.
 DC_ADDRESS(0x01ef28, 0x34)
 DC_LOC(97, 1)
 inline int max(int a, int b)
@@ -46,7 +43,7 @@ inline int max(int a, int b)
     return _cpp_max(a, b);
 }
 
-// The double overload, which army.cpp's poison penalty floor reaches.
+// Poison damage uses the double overload to limit the loss of health.
 //
 // Evidence: the Chinese SoD 3.1 debug build has its body at 0x482f40, both
 // doubles by value, calling the double selector (0x488300), emitted behind
@@ -73,11 +70,11 @@ inline double min(double a, double b)
     return _cpp_min(a, b);
 }
 
-// E:\gamedcs\includes.h:124 CodeView types all three
-// parameters and the return as const references. The retained retail body and
-// ordinary limit expansions use maximum < value for the upper clamp. Retail
-// expands this helper through the by-value limit wrapper in the adventure and
-// small-window TUs.
+// The middle argument is the value being clamped. At either endpoint
+// an equal value keeps its own reference.
+//
+// Evidence: Dreamcast gives all three parameters and the return type
+// as const references. The upper comparison also survives in Windows.
 template <class T>
 DC_ADDRESS(0x020d2c, 0x38)
 DC_LOC(124, 8)
@@ -100,11 +97,17 @@ inline int limit(int min, int value, int max)
     return t_limit(min, value, max);
 }
 
-// The no-repeat random picker; retail's ctor/Pick pair byte-proves its
-// layout. Its vector<bool> declaration selects VC6's generic byte container
-// (allocator byte, _First, _Last, _End) and CodeWarrior's packed-bit
-// specialization (three words). Native Mac pick calls the word-mask
-// proxies at 0x99fb8/0xe73b8; no target-specific declaration is needed.
+// Draw without replacement. Pick chooses a rank among the available
+// numbers and returns Low - 1 when no numbers remain.
+//
+//     number       5   6   7   8   9
+//     Available    +   .   +   .   +      Low = 5, NumbersLeft = 3
+//     rank         0       1       2
+//                          |
+//                 rank 1 picks 7 and clears Available[2]
+//
+// Evidence: VC6 stores a byte per element here. The Mac calls at
+// 0x99fb8 and 0xe73b8 operate on packed bits. Both use vector<bool>.
 class TPickANumber {
 public:
     TPickANumber(int low, int high);
@@ -120,18 +123,13 @@ public:
 
 protected:
     int Low;
-
     int NumbersLeft;
-
     std::vector<bool> Available;
 };
 
-// E:\gamedcs\includes.h:175/178. The written inline constructor
-// passes [0, 15] to the base; Reset is expanded into ProcessOnMapTowns.
-// game.obj emits the Dreamcast copies but does not own their source bodies.
+// Each town type has its own pool of 16 names.
 class TPickRandomTownName : public TPickANumber {
 public:
-    // game.cpp's array initializer takes this constructor's address.
     VA(0x004caa10, 0x10)
     DC_ADDRESS(0x0bc7c8, 0x24)
     DC_LOC(175, 1)

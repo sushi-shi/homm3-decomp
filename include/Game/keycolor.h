@@ -1,4 +1,3 @@
-// keycolor.h - keymaster colours.
 #ifndef HOMM3_KEYCOLOR_H
 #define HOMM3_KEYCOLOR_H
 

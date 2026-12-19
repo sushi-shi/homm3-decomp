@@ -33,9 +33,11 @@ struct type_dialog_icon {
 };
 SIZE(type_dialog_icon, 0x4c);
 
-// DoNormalDialog takes an int. The labels follow NH3API and HoMM2's
-// KB.h. Values 8 and 9 have no buttons or callers. ExitNormalDialog
-// defaults to Cancel for both.
+// Values 8 and 9 have no buttons. ExitNormalDialog returns Cancel
+// for either.
+//
+// Evidence: The labels follow NH3API and HoMM2's KB.h. DoNormalDialog
+// receives an int.
 enum EMBType {
     NORMAL_DIALOG_DEFAULT = 1,
     NORMAL_DIALOG_YESNO = 2,
@@ -87,8 +89,8 @@ public:
 };
 SIZE(type_normal_dialog_frame, 0x40);
 
-// The constants below name literals used by the game. Developer Studio
-// menu IDs were macros. Declaring enums here changes oldmain's code.
+// Evidence: Developer Studio menu IDs were macros. Declaring these
+// as enums changes the code generated for oldmain.
 
 // GetTeamNames uses a separate conjunction for exactly two players.
 #define TEAM_NAMES_PAIR 2
@@ -196,8 +198,8 @@ int EarlySetup();                                        // 0x4ed650
 int oldmain();
 // The tutorial stores its map filename here before loading the header.
 //
-// The declaration precedes gbBlackoutPlayer in advmgr.h. Complete
-// and Dreamcast place gbBlackoutPlayer first in their shared bucket.
+// Evidence: This declaration precedes gbBlackoutPlayer in advmgr.h.
+// Complete and Dreamcast place gbBlackoutPlayer first in their shared bucket.
 extern char gMapName[255];
 // CheckMem sets this alongside giHighMemBuffer.
 extern int giTotalHighMem;

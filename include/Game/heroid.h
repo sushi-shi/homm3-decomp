@@ -1,33 +1,15 @@
 #ifndef HOMM3_HEROID_H
 #define HOMM3_HEROID_H
 
-// The hero-id domain: m_id and m_portrait of a hero, the index of the hero
-// traits table (akHeroTraits) and of the game's and the map's per-hero
-// tables. The game's 0xff in a file is eHeroNone.
+// The file byte 0xff represents eHeroNone. A hero's id and portrait
+// both index akHeroTraits. Names in the dialog come from hotraits.txt.
 //
-// Dreamcast's CodeView enum 0x1d96 is THeroID; Loki h3maped mangles the
-// same name as the enum 7THeroID (TGameMap::isHeroOnMap(THeroID),
-// THero::TClassTraits(const TObjectType&, THeroID, TTownType)). Dreamcast
-// supplies the enumerators eHeroNone and the 128 RoE heroes, with
-// eHeroCatherine = 128, eHeroGeneralKendal = 129, kNumHeroes = 128 and
-// kNumHeroBios = 130 after them. Complete renumbers: it appends its later
-// heroes (below, past Tiva), moves Catherine to 146 and counts all 156.
-//
-// The Dreamcast build's roster is not Complete's at 21 ids. By NH3API's
-// Complete roster, 0..3 are Orrin, Valeska, Edric and Sylvia, 10 Cuthbert
-// (Dreamcast's 3), 11 Adelaide, 15 Caitlin, 25 Uland, 28 Malcom, 34
-// Josephine, 39 Iona, 52 Octavia and 68 Tamika; 18/30 (Jenova, Alagar),
-// 23/26 (Kyrre, Elleshar) and 110/114 (Oris, Wystan) are swapped; 49 is
-// Rashka (Dreamcast's 57) and 57 Xyron (Dreamcast's 52). 6, 35 and 48 differ
-// only in spelling (Christian, Neela, Fiona). An enumerator keeps its
-// Dreamcast name; the hero a Complete id shows is the traits table's row.
-//
-// No Loki container holds hero ids (its sets hold unsigned proto numbers);
-// retail's hero-id sets, map and vectors take THeroID elements, as a
-// THeroID local or member binds their const element references without a
-// converted temporary (an int element set adds one at each insert: hero
-// identity page OnInitDialog 99.88 -> 89.81, placeholder dialog 100 ->
-// 98.71, the map's placeholder bookkeeping and save likewise).
+// Evidence: Dreamcast 0x1d96 supplies the first 128 names. The heroes
+// changed in some slots. For example, Complete assigns slots 0 through
+// 3 to Orrin, Valeska, Edric and Sylvia, and gives Cuthbert slot 10.
+// Catherine moved from 128 to 146. Later names follow NH3API.
+// The editor takes THeroID keys by reference. Using int keys introduces
+// conversions in the identity and placeholder dialogs and on map saves.
 enum THeroID {
     eHeroNone = -1,
     eHeroGier = 0,
@@ -158,11 +140,7 @@ enum THeroID {
     eHeroStyg = 125,
     eHeroAndra = 126,
     eHeroTiva = 127,
-    // Complete's heroes past the Dreamcast roster, which ends at Tiva
-    // (127) and numbers its two campaign heroes 128 and 129. The names are
-    // NH3API's (core/hero_enums.hpp, HERO_PASIS .. HERO_XERON) in the
-    // roster's style; eHeroCatherine is the Dreamcast spelling at Complete's
-    // number. The Conflux heroes:
+    // Conflux heroes.
     eHeroPasis = 128,
     eHeroThunar = 129,
     eHeroIgnissa = 130,

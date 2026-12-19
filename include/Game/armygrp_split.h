@@ -1,4 +1,3 @@
-// armygrp_split.h - source-private split-army dialog reconstruction
 #ifndef HOMM3_ARMYGRP_SPLIT_H
 #define HOMM3_ARMYGRP_SPLIT_H
 
@@ -12,14 +11,11 @@
 
 struct message;
 
-// Widget ids proven by TSplitWindow's constructor and handler. Its buttons
-// and replies are winmgr.h's DIALOG_RETURN_CLOSE/CANCEL/OK.
 enum TSplitWidgetId {
     SPLIT_WIDGET_SOURCE_ENTRY = 4,
     SPLIT_WIDGET_DESTINATION_ENTRY = 5
 };
 
-// Retail allocates 0x80 bytes for this source-private dialog.
 class TSplitWindow : public CAdvPopup {
 public:
     slider* m_splitSlider;                // +0x60, widget id 6

@@ -3,10 +3,10 @@
 
 #include <string>
 
-// The HD symbols name both classes and their out-of-line methods.
-// SoD 0x5ee560 prints accumulated milliseconds, hit count and label.
-// The accessor names are inferred from the calls and jump table;
-// get_time_total fits it.
+// Timers accumulate elapsed milliseconds and hit counts in a named marker.
+//
+// Evidence: The HD build names both classes. SoD 0x5ee560 prints
+// the three fields. The accessor names are inferred.
 class type_profile_marker {
 public:
     type_profile_marker(const char* label);

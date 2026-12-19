@@ -15,12 +15,9 @@ class boat;
 
 bool hasFlag(int objType);
 
-// Dreamcast CodeView names the three pointer members and fixes this helper at
-// 12 bytes. Retail's destructor and get_trigger_cell body independently
-// confirm the same offsets and pointer roles.
+// Temporarily uncover the trigger cell under a hero or boat.
 class type_cell_adjuster {
 public:
-    // Ordinary DC constructor; body stays in advmgr.cpp before its callers.
     type_cell_adjuster();
     ~type_cell_adjuster();
     NewmapCell* get_trigger_cell(NewmapCell* map_cell, int x, int y);
@@ -33,8 +30,6 @@ protected:
 };
 SIZE(type_cell_adjuster, 0xc);
 
-// GARRISON's two object subtypes (GetSoundId's garrison and anti-magic
-// garrison sounds). Project names; no native enumerator survives.
 enum EGarrisonType {
     GARRISON_NORMAL = 0,
     GARRISON_ANTI_MAGIC = 1
@@ -45,11 +40,8 @@ extern TCreatureType gCreatureGenerator4Types[][4];
 
 class CObjectType;
 
-// readObjectType's two success answers. It returns 1 normally and 100 when
-// the object's own .msk resource was missing and default.msk stood in -
-// `neg bl / sbb ebx,ebx / and ebx,0x63 / inc ebx` at its tail, 0x63 + 1.
-// readMapObjects cases on the second value to collect the type indices it
-// then reports against.
+// A missing object mask falls back to default.msk. readMapObjects
+// collects these types so it can report the missing files together.
 enum EReadObjectTypeResult {
     READ_OBJECT_TYPE_OK = 1,
     READ_OBJECT_TYPE_DEFAULT_MASK = 100

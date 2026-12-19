@@ -1,17 +1,8 @@
-// adventureobjecttype.h - the adventure-map object type domain, shared by
-// the game's map cells and the object-type records the map editor also
-// compiles (objecttype.h), which cannot bring mapcell.h into an MFC object.
 #ifndef HOMM3_ADVENTUREOBJECTTYPE_H
 #define HOMM3_ADVENTUREOBJECTTYPE_H
 
-// The adventure-map object domain, the type of NewmapCell::type.
-// Transcribed COMPLETE from the Dreamcast CodeView enum (163
-// enumerators, every value written out explicitly so the four values
-// the DC build leaves unnamed - 1, 18, 19 and 40 - stay visibly
-// unnamed rather than being invented). One retail anchor:
-// find_magus_hut_value (0x429910) compares the dword at
-// NewmapCell+0x1e against 0x1b, and 0x1b is EYE_OF_MAGI - the object
-// a Hut of Magi reveals, which is exactly what that function sums.
+// The game and the editor share these map object IDs. Dreamcast leaves
+// 1, 18, 19 and 40 unnamed. Windows names the two creature generators.
 enum TAdventureObjectType {
     NOTHING                    = 0,
     ALTAR_OF_SACRIFICE         = 2,
@@ -188,17 +179,9 @@ enum TAdventureObjectType {
     RANDOM_MONSTER_7           = 164,
     MAX_EVENT_TYPE             = 165,
 
-    // Complete's types past the Dreamcast roster (MAX_EVENT_TYPE is the
-    // Dreamcast count, and Complete's first new id). They were a second
-    // enum, EAdvmgrRetailObjectType in retailobjecttype.h; the map cell's
-    // type, the object records' type and the type-indexed tables take
-    // both ranges, and 222 and 224..229 already stood above.
-    // Complete's second obstacle set (165..205: the Dreamcast TERRAIN_*
-    // obstacles again, each with _2 as CLOVER_FIELD_2 is spelled) and the
-    // hills and foliage after it (206..211). The map editor's find list
-    // pairs each of the former with its first-set type (h3maped
-    // FindDlg.cpp's general patterns) and lists the latter on their own;
-    // no original name survives.
+    // The second set of terrain obstacles starts at Dreamcast's
+    // MAX_EVENT_TYPE. The editor pairs each with its first-set counterpart
+    // in the Find dialog and lists the hills and foliage separately.
     TERRAIN_BRUSH_2 = 165,
     TERRAIN_BUSH_2 = 166,
     TERRAIN_CACTUS_2 = 167,
@@ -247,8 +230,6 @@ enum TAdventureObjectType {
     TERRAIN_SUBTERRANEAN_ROCKS = 210,
     TERRAIN_SWAMP_FOLIAGE = 211,
     BORDER_GATE = 212,
-    // 213: DispatchEvent's 0xd5 arm gates DoFreelancersGuild(hero*) on
-    // human_player - the map-object entry of tradpost's guild pair.
     FREELANCERS_GUILD = 213,
     HERO_PLACEHOLDER = 214,
     QUEST_GUARD = 215,

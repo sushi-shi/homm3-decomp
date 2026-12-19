@@ -1,9 +1,9 @@
-// exceptions.h - the Complete runtime-error family shared by throw sites.
-// Retail ThrowInfo 0x6486c0/0x6486d0 names TAllocationFailure,
-// TRuntimeError and TDebugBreak through descriptors 0x660430/0x660498/
-// 0x660478. These types have no procedure or class record in pinned DC
-// CodeView. Their shared-header placement is a Windows reconstruction;
-// RTTI proves type identity and layout, not an original filename.
+// The game throws TRuntimeError for invalid data and TAllocationFailure
+// when it runs out of memory.
+//
+// Evidence: Complete ThrowInfo 0x6486c0 and 0x6486d0 identify the three
+// types through descriptors 0x660430, 0x660498 and 0x660478. Their
+// shared header is inferred.
 #ifndef HOMM3_EXCEPTIONS_H
 #define HOMM3_EXCEPTIONS_H
 
@@ -11,34 +11,23 @@
 
 #include <stdexcept>
 
-// The catchable-type entries describe multiple inheritance, not a linear
-// chain: TRuntimeError is 32 bytes, its std::runtime_error base is 28 bytes
-// at +0, and the empty one-byte TDebugBreak base is at +0x1d. Allocation
-// failure adds no fields. Copy constructors 0x41b7b0/0x41b920 corroborate
-// the +0x1d byte before copying the exception and string subobjects.
-// Vtables 0x63aba8/0x63abb4 retain the library's three virtual slots.
+// Both errors can also be caught as TDebugBreak.
+//
+// Evidence: TRuntimeError occupies 32 bytes. Its std::runtime_error base
+// starts at zero and TDebugBreak at +0x1d. Allocation failure adds no
+// fields. See the copy constructors at 0x41b7b0 and 0x41b920.
 class TDebugBreak {
 public:
-    // The default error construction at 0x514dbd calls the three-byte
-    // empty-constructor representative 0x524360 on the base at +0x1d.
-    // That folded address also represents philAI's proven constructor;
-    // it does not independently identify this base's original source file.
-    // TRuntimeError(const char*) at 0x49a0c0 elides this same empty base
-    // initialization. The message-string overload is SoD 3.1's (/Od).
-    // The folded body is already represented by philAI's VA claim; keeping
-    // this declaration-only preserves the retained call at the default-error
-    // sites without inventing an inline source body.
+    // Evidence: Mac 0x2207b8 returns immediately. Complete 0x514dbd
+    // calls 0x524360 for this base, folded with philAI's constructor.
     TDebugBreak();
 };
 
 class TRuntimeError : public TDebugBreak, public std::runtime_error {
 public:
-    // The object-table failure at 0x514dba constructs the empty base,
-    // default-constructs a string at 0x514dcc, passes it to the retained
-    // runtime_error constructor at 0x514dde, then installs 0x63abb4 and
-    // throws with the TRuntimeError descriptor. Keep this initialization
-    // sequence shared with objnames' corresponding default-error path.
-    // Expansion proves visibility there, not an original inline keyword.
+    // Evidence: At 0x514dba the game constructs the empty base, creates
+    // a string and passes it to std::runtime_error. objnames uses the
+    // same default error.
     TRuntimeError() : std::runtime_error(std::string()) {}
     TRuntimeError(const char* text);  // retained at 0x49a0c0
     TRuntimeError(const std::string& text);
@@ -46,12 +35,8 @@ public:
 
 class TAllocationFailure : public TRuntimeError {
 public:
-    // One .rdata copy at 0x63de60 serves the retained constructor and every
-    // expanded throw (objnames, rmg_support, rmg_terrain); it sits in the
-    // .rdata band of the unit that owns TRuntimeError(const char*), so the
-    // message is that unit's const array, not a per-object pooled literal.
-    // Loki h3maped names it: OBJECT _18TAllocationFailure._s_kMessage
-    // (TAllocationFailure::_s_kMessage, 20 bytes at 0x839865d).
+    // Evidence: All throws refer to the same array at 0x63de60.
+    // The Loki editor names this 20-byte object at 0x839865d.
     static const char _s_kMessage[];
 
     VA(0x004d6b80, 0x17)  // anchor-callee 0x49a0c0 + anchor-vtable 0x63aba8, retail-only

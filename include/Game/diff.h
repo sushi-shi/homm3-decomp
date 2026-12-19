@@ -1,4 +1,3 @@
-// diff.h - retail-proven layouts for diff.obj
 #ifndef HOMM3_DIFF_H
 #define HOMM3_DIFF_H
 

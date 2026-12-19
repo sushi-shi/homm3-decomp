@@ -1,4 +1,3 @@
-// resourceptr.h - canonical CodeView owner of TResourcePtr.
 #ifndef HOMM3_RESOURCEPTR_H
 #define HOMM3_RESOURCEPTR_H
 
@@ -12,23 +11,21 @@ class TResourcePtr {
 public:
     typedef T element_type;
 
-    // Loki h3maped calls __check_eh_spec with an empty type list in
-    // this constructor (0x833ff3a), get (0x833ffc3), operator-> (0x834004a)
-    // and release (CSprite at 0x833ec25). The assignment and destructor
-    // may call Dispose and have no corresponding check.
+    // Evidence: Loki h3maped checks the empty exception specification
+    // in the constructor, get, operator-> and release. The assignment
+    // and destructor may call Dispose.
     DC_ADDRESS(0x05b284, 0xe)
     DC_LOC(36, 2)
     TResourcePtr(T* ptr = NULL) throw() : _m_bOwns(ptr != NULL), _m_ptr(ptr) {}
-    // auto_ptr's transfer. The campaign editor expands it in its region
-    // image vector (h3ccmped 0x41b4e0, under /O2 which expands only inline
-    // functions).
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // A copy transfers the duty to dispose of the resource.
+    // The source still points to it.
+    //
+    // Evidence: The campaign editor expands this constructor in the
+    // region image vector at 0x41b4e0.
     // @dc-declaration-only: 0x57a9
     TResourcePtr(const TResourcePtr& rhs) : _m_bOwns(rhs._m_bOwns), _m_ptr(rhs.release()) {}
 
-    // CodeView ResourcePtr.h:44: ownership byte +0, pointer +4.
-    // objnames' state-0 unwind calls this instance.
+    // Evidence: The name table loader calls this during unwinding.
     // VA instance: TResourcePtr<TTextResource>::~TResourcePtr
     VA(0x0041bd90, 0x12)  // anchor-eh 0x627890 for 0x41b500
     DC_ADDRESS(0x05b294, 0x24)
@@ -39,12 +36,10 @@ public:
             ResourceManager::Dispose(_m_ptr);
     }
 
-    // auto_ptr's transfer: the source gives up ownership and the pointer.
-    // The map editor's town sprite cache (GUIGameObject.cpp) and its quest
-    // texts (QuestLocationPropsDlg.cpp) emit it; /OPT:ICF keeps the quest
-    // texts' copy (h3maped 0x499b7e).
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // If both pointers already name the same resource, retain ownership
+    // if either one owned it. Otherwise dispose of the old resource first.
+    //
+    // Evidence: The map editor keeps this body at 0x499b7e.
     // @dc-declaration-only: 0x57b0
     TResourcePtr& operator=(const TResourcePtr& rhs)
     {
@@ -72,10 +67,8 @@ public:
     DC_LOC(71, 1)
     T* operator->() const throw() { return get(); }
 
-    // auto_ptr's release: the pointer leaves with its ownership. Loki's
-    // assignment calls it.
-    // The DC declaration survives, but no body source location does.
-    // Header ownership is provisional; no source order is claimed.
+    // Return the pointer and stop disposing of it on destruction.
+    // The caller can still read the pointer through get().
     // @dc-declaration-only: 0x57b2
     T* release() const throw()
     {

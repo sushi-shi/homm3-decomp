@@ -6,8 +6,7 @@
 #include <string>
 #include "platform.h"
 
-// PROVEN retail layout: both ctor and dtor access only the allocation
-// pointer at +0; callers allocate four bytes for the object.
+// Reads named strings from a Windows file version resource.
 class TFileVersionInfo {
 public:
     TFileVersionInfo(const char* filename);
@@ -24,8 +23,6 @@ public:
     bool GetOriginalFilename(std::string* originalFilename) const;
     bool GetProductName(std::string* productName) const;
 
-    // DC's source-visible wrapper, inlined at the selection window call
-    // site into the ProductVersion GetVersionInfo call.
     DC_ADDRESS(0x147650, 0x2c)
     DC_LOC(149, 3)
     bool GetProductVersion(std::string* product_version) const

@@ -10,15 +10,11 @@ struct t_magic_university : public type_university {
 };
 SIZE(t_magic_university, 0x10);
 
-// Claimed by townmgr.obj and toggled by the adventure-map "nwczion"
-// command; SetupExtraStuff is its reader. This narrow owner interface keeps
-// consumers from importing townmgr.h's UI closure for non-window operations.
+// With the town cheat enabled, opening a town builds every available structure.
 extern bool townCheat;
 
-// The statistics appear in this order in the thieves' guild and in
-// GetCategoryStats. SetSpecialRumour uses the last three categories.
-// The switch fixes the values. The names are inferred because the
-// Dreamcast callers pass plain integers.
+// GetCategoryStats and the Thieves' Guild use this order. The last three
+// categories also supply the special tavern rumors.
 enum EThievesGuildStat {
     TG_STAT_TOWNS = 0,
     TG_STAT_HEROES = 1,

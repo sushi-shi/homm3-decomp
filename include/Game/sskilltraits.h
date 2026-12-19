@@ -1,4 +1,3 @@
-// sskilltraits.h - canonical secondary-skill trait table ABI.
 #ifndef HOMM3_SSKILLTRAITS_H
 #define HOMM3_SSKILLTRAITS_H
 
@@ -6,11 +5,7 @@
 
 #include "secondaryskill.h"
 
-// The 28 secondary-skill rows loaded by herodefs.obj. Rollover text
-// independently proves the 16-byte stride and name at +0; retail's loader
-// fills the three mastery descriptions (SSTRAITS' Basic, Advanced and
-// Expert texts, kept in aDescAutoStrs) at +4/+8/+c; every reader shows one
-// as a dialog body.
+// SSTRAITS lists the Basic, Advanced and Expert descriptions in that order.
 struct TSSkillTraits {
     const char* m_name;
     const char* m_levelDescriptions[3];

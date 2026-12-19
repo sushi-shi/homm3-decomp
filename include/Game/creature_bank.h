@@ -6,9 +6,7 @@
 
 #include "creature_bank_types.h"
 
-// Dreamcast CodeView supplies the names/order; retail's help-text selector
-// bounds the player bit, then indexes this domain through a 400-byte traits
-// record. Only the currently consumed name field is exposed.
+// CRBANKS.TXT lists the banks in this order.
 enum type_creature_bank_type {
     const_cyclops_bank = 0,
     const_dwarf_bank,
@@ -25,27 +23,20 @@ enum type_creature_bank_type {
     const_first_creature_bank = const_cyclops_bank
 };
 
-// The spreadsheet names at most four guard types. The loader adds
-// one eCreatureNone terminator; this count is independent of bank levels
-// and of armyGroup's seven stack slots. The count name is inferred.
+// Up to four creature types plus an eCreatureNone terminator in guard_types.
 enum ECreatureBankGuardTypeCount {
     CREATURE_BANK_GUARD_TYPE_COUNT = 4
 };
 
-// The three guard shapes initialize_creature_bank's splitter knows, named
-// because they are switch labels and the tree cases on enumerators. Retail
-// dispatches on armyGroup::GetNumArmies() and handles exactly these three -
-// one stack becomes five groups, two become 2+3 and three become 2+2 - so
-// the domain is real even though no external source names it. PROVISIONAL.
+// Initial stack counts that need splitting. A bank with all four
+// guards keeps its original stacks.
 enum type_creature_bank_guard_shape {
     CREATURE_BANK_GUARDS_ONE_STACK = 1,
     CREATURE_BANK_GUARDS_TWO_STACKS = 2,
     CREATURE_BANK_GUARDS_THREE_STACKS = 3
 };
 
-// Retail's constructor at 0x47aad0 walks four records at a 0x60 stride and
-// invokes armyGroup::armyGroup at the start of each; the trait loader
-// fills the reward fields after the guards.
+// Guards and rewards for one of the four possible encounters.
 struct type_creature_bank_level {
     armyGroup m_guards;
     int m_resources[NUM_RESOURCES];
@@ -57,14 +48,10 @@ struct type_creature_bank_level {
     signed char m_minorArtifacts;
     signed char m_majorArtifacts;
     signed char m_relicArtifacts;
-    // The trait loader stores relicArtifacts as the last byte at +0x5e.
 };
 SIZE(type_creature_bank_level, 0x60);
 
-// The constructor first initializes the retail 16-byte Dinkumware string
-// consumed by the help-text selector, then the four levels above. This
-// independently closes the 0x190 stride; only the old anonymous tail is
-// retired. The count name is inferred from that fixed array extent.
+// Evidence: The constructor at 0x47aad0 builds four levels, 0x60 bytes apart.
 enum ECreatureBankLevelCount {
     CREATURE_BANK_LEVEL_COUNT = 4
 };

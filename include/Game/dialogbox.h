@@ -7,10 +7,7 @@ struct message;
 class font;
 class textWidget;
 
-// DC gives heroWindow as the sole base, followed by beginID/endID at
-// +68/+72. Retail's VC6 vector widens heroWindow from 0x44 to 0x4c, so the
-// translated fields are +0x4c/+0x50 and the class is 0x54. Retail vtable
-// 0x63db40 has ten slots: heroWindow's nine followed by Setup.
+// The frame owns a consecutive range of widget IDs.
 class TDialogBox : public heroWindow {
 public:
     enum {

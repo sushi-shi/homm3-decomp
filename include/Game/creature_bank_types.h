@@ -1,4 +1,3 @@
-// creature_bank_types.h - shared retail creature-bank record layout.
 #ifndef HOMM3_CREATURE_BANK_TYPES_H
 #define HOMM3_CREATURE_BANK_TYPES_H
 
@@ -9,15 +8,10 @@
 #include "armygrp.h"
 #include "artifact.h"
 
-// Dreamcast CodeView names the reward tail and retail independently fixes all
-// of its boundaries.  The army is 56 bytes; the seven-resource row occupies
-// +0x38..+0x53; RandomizeEvents' implicit local constructor writes the byte at
-// +0x5c and zeroes the three vector pointers at +0x60/+0x64/+0x68.  The PC
-// vector is four bytes wider than Dreamcast STLport's, which accounts exactly
-// for retail's 108-byte stride against the DC record's 104 bytes. Dreamcast's
-// field record identifies resources as T_INT4[7], which also makes the row's
-// proven AI_resource_cost(const int*) call type-correct. The three alignment
-// bytes before artifacts stay implicit so generated copies skip them.
+// Each bank on the adventure map keeps its own guards and prizes.
+//
+// Dreamcast type 0x2fa9 names all five fields. The vector occupies
+// 16 bytes on Windows and 12 on Dreamcast. Both start at +0x5c.
 struct type_creature_bank {
 public:
     armyGroup guards;
@@ -27,9 +21,6 @@ public:
     std::vector<TArtifact> artifacts;
     bool load(TAbstractFile* infile);
     bool save(TAbstractFile* outfile);
-    // Implicit vector cleanup: DC 0xbd58c has only the borrowed game.cpp:5595
-    // line and vector<TArtifact> destruction. Retail 0x4c2420 owns the emitted
-    // destructor; load_object_vector expands the temporary cleanup.
 };
 SIZE(type_creature_bank, 0x6c);
 

@@ -13,7 +13,7 @@ public:
     // Each campaign has its own preview ID. The seven captions and
     // check marks are shared across pages.
     //
-    // Dreamcast names the captions, first seven campaigns and checks.
+    // Evidence: Dreamcast names the captions, first seven campaigns and checks.
     // Windows inserts thirteen more campaigns before FIRST_CHECK_ID.
     // Their names follow the filenames in campaignMapNames.
     enum EOtherWidgetIDs {
@@ -69,7 +69,7 @@ public:
         CAMPAIGN_SET_SOD = 2
     };
 
-    // Dreamcast places these five members at +0x44 through +0x54.
+    // Evidence: Dreamcast places these five members at +0x44 through +0x54.
     // Windows initializes the first two at +0x4c and +0x50. The remaining
     // pointers account for the unused space before the availability flags.
     int lastActive;
@@ -99,7 +99,7 @@ public:
 private:
     static int CampaignWindowHandler(message& msg);
 
-    // Declared on Dreamcast. No implementation has been located.
+    // Evidence: Declared on Dreamcast. No implementation has been located.
     int convertID2HelpID(int id) const;
 };
 

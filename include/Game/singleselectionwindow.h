@@ -24,15 +24,18 @@ void BackupGameHeaders(game* dest, game* src);
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
-// Dreamcast takes gameMode as an int. The two non-default commands
-// enter the load and save setup branches in both Windows builds.
+// New games use the default mode. Load and save use these two commands.
+//
+// Evidence: Dreamcast takes gameMode as an int.
 enum ESingleSelectionGameMode {
     SINGLE_SELECTION_LOAD_GAME = 1,
     SINGLE_SELECTION_SAVE_GAME = 2
 };
 
-// HeaderRequested queues a list selector and a row number. HandleRequests
-// reads the flag at +0 and the row at +4 in each eight-byte request.
+// A request selects a list of headers and a row in that list.
+//
+// Evidence: HandleRequests reads the flag at +0 and the row at +4
+// in each eight-byte request.
 struct t_map_header_request {
 public:
     bool m_randomMapList;
@@ -60,16 +63,17 @@ extern unsigned long difficultyRating[5];
 
 // One cached map or saved-game header in the selection list.
 //
-// WindowHandler indexes rows at a stride of 0xca4. OnGameHeaderInfoInitMsg
+// Evidence: WindowHandler indexes rows at a stride of 0xca4. OnGameHeaderInfoInitMsg
 // (0x58a440) constructs the map, setup and saved-game members at +0,
 // +0x304 and +0x700, then clears both strings and sets the difficulty.
 struct GameSelectionHeadersStruct {
 public:
     NewSMapHeader m_header;  // +0x000
     SGameSetupOptions m_setup;  // +0x304
-    // DC GetHeader (0x138b76) copies g_wasHuman to an eight-int array.
-    // The corresponding band here is inferred from memberwise copies.
-    // Complete restores the live flags from m_saved instead.
+    // The game restores the live player flags from m_saved.
+    //
+    // Evidence: Dreamcast GetHeader (0x138b76) copies g_wasHuman to
+    // an eight-int array. The Windows array is inferred from copies.
     int m_wasHuman[kNumPlayers];  // +0x4d0
     // Copied to the game before assigning the selected map header.
     unsigned char m_heroAvailability[kNumHeroes];  // +0x4f0
@@ -77,7 +81,7 @@ public:
     // m_setup.cFilename, with autosaves first.
     char m_title[61];  // +0x58c
     char m_description[301];  // +0x5c9
-    // The implicit assignment in OnMapFileNameMsg skips two alignment
+    // Evidence: The implicit assignment in OnMapFileNameMsg skips two alignment
     // bytes before FILETIME. Mac serializers 0x16e4d4 and 0x16e5d0 use
     // a fourteen-byte DateTimeRec at +0x6ba and m_saved at +0x6c8.
     FileTime m_fileTime;  // +0x6f8
@@ -96,17 +100,19 @@ public:
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
 
-    // The implicit copy constructor and assignment operator also survive
+    // Evidence: The implicit copy constructor and assignment operator also survive
     // out of line at 0x5904f0 and 0x578440.
 };
 SIZE(GameSelectionHeadersStruct, 0xCA4);
 
-// DeletePlayer walks eight 0x7c-byte records and clears the network ID,
-// hero, town and player position. Network and seat indices are independent.
+// A network player can change seats while keeping the same connection.
+// DeletePlayer clears the network ID, hero, town and seat.
+//
+// Evidence: DeletePlayer walks eight 0x7c-byte records.
 class CNetPlayerHandlerPlayer : public CNetPlayerInfo {
 public:
     int m_heroIndex;  // +0x20
-    // UpdateTown writes this field and GetDisplayTown returns it. Both
+    // Evidence: UpdateTown writes this field and GetDisplayTown returns it. Both
     // use TTownType. The declaration itself is inferred.
     TTownType m_townType;  // +0x24
 
@@ -119,7 +125,7 @@ public:
     // Fixed index in m_humanPlayers. SetNextPlayer changes m_playerPos
     // independently as a network player moves between seats.
     int m_netPos;  // +0x74
-    // The constructor writes a byte and OnUpdatePlayerPosMsg sign-extends it.
+    // Evidence: The constructor writes a byte and OnUpdatePlayerPosMsg sign-extends it.
     signed char m_handicap;  // +0x78
 
     VA(0x0057C790, 0x40)
@@ -198,7 +204,7 @@ public:
 };
 SIZE(CNetPlayerHandler, 0x7d0);
 
-// DC 0x14515a calls the CNetMsgHandler constructor directly. The four
+// Evidence: DC 0x14515a calls the CNetMsgHandler constructor directly. The four
 // slots at 0x641ce8 also rule out CAdvMgrNetMsgHandler as the base.
 class CSingleSelectionNetMsgHandler : public CNetMsgHandler {
 public:
@@ -207,17 +213,22 @@ public:
                                     bool* msgReceived);  // slot 1
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);  // slot 3
 
-    bool m_wasCompressed;  // +0x0c, GetRemoteData output
+    // The GetRemoteData wrapper ignores the output argument. This
+    // flag stays false even when a peek returns a decompressed copy.
+    bool m_wasCompressed;  // +0x0c
 };
 SIZE(CSingleSelectionNetMsgHandler, 0x10);
 
-// SaveGame in advmgr.cpp reserves 0x1970 bytes for this window. It embeds
-// the player handler at +0x1064 and the network handler at +0x1888.
-// Dreamcast ends there. Windows adds the shared installation level,
-// random map controls and description scroller.
+// Hosts can browse scenarios or generate a map. Players choose towns,
+// heroes and bonuses before the host starts the game.
+//
+// Evidence: SaveGame in advmgr.cpp reserves 0x1970 bytes. The player
+// handler is at +0x1064 and the network handler at +0x1888. Dreamcast
+// ends there. Windows adds the shared installation level, random
+// map controls and description scroller.
 class TSingleSelectionWindow : public CAdvPopup {
 public:
-    // Dreamcast EOtherWidgetIDs (0x473a) with the Windows values from
+    // Evidence: Dreamcast EOtherWidgetIDs (0x473a) with the Windows values from
     // construction and message dispatch. The random map pane and version
     // sort move later IDs by 2 to 62 (EASY_ID 105 to 107, FACE_ID_1 300
     // to 362). HERO_SETTING_1_ID and FLAG_RCLICK_ID follow the final +62
@@ -283,7 +294,7 @@ public:
         SCENARIO_NAME_16_ID = 157,
         SCENARIO_NAME_17_ID = 158,
         SCENARIO_NAME_18_ID = 159,
-        // The save-name entry follows the 18 scenario rows in both builds.
+        // The save-name entry follows the 18 scenario rows.
         ENTRY_SCENARIO_NAME_1_ID = 160,
         CHAT_TEXT_ID = 179,
         CHAT_ENTRY_ID = 180,
@@ -487,15 +498,16 @@ public:
         SAVE_GAME_STRIP = 388,
         SSW_CHAT_SLIDER_BACKGROUND = 389
     };
-    // Dreamcast 0x130e78 passes its NWIDGETS (211) to Widgets.reserve.
+    // Evidence: Dreamcast 0x130e78 passes its NWIDGETS (211) to Widgets.reserve.
     // Complete requests 111 in the corresponding constructor.
     enum { NWIDGETS = 111 };
 
-    // Go reads gameVersion directly for the setup message (DC 0x1480cc,
-    // Complete 0x5789f0).
+    // Go reads gameVersion for the setup message.
+    //
+    // Evidence: DC 0x1480cc and Complete 0x5789f0.
     friend class CNewPlayerUpdateProc;
     unsigned long clickTime;  // 0x60
-    // Dreamcast also has a separate loadMode at +0x62. Its constructor
+    // Evidence: Dreamcast also has a separate loadMode at +0x62. Its constructor
     // tests loadGameMode (+0xdc) before SetupLoadGameMode, just as
     // Windows tests +0x64 at 0x57c51b.
     bool loadGameMode;  // 0x64
@@ -520,7 +532,7 @@ public:
     // HeroPix, into randomTownQuestion. The destructor releases that
     // same extra entry through HeroPix.
     //
-    // Dreamcast class 0x246e has 130 portraits, then the two question
+    // Evidence: Dreamcast class 0x246e has 130 portraits, then the two question
     // pointers at +0x344 and +0x348. At 0x13512a it stores hpsrand.pcx
     // through HeroPix[130]. Windows keeps the following four pointers
     // from randomTown to noHero at the Dreamcast offsets +0x10.
@@ -533,11 +545,13 @@ public:
     Bitmap816* randomHeroQuestion;  // 0x358
     Bitmap816* randomTown;  // 0x35c
     Bitmap816* randomHero;  // 0x360
-    // DC places noDice between randomHero and noHero. Windows preserves
-    // this slot between those pointers. No Windows access has been found.
+    // No Windows access has been found.
+    //
+    // Evidence: Dreamcast places noDice between randomHero and noHero.
+    // Windows preserves this slot between those pointers.
     Bitmap816* noDice;  // 0x364
     Bitmap816* noHero;  // 0x368
-    // The direction toggles at 0x587188 and 0x5871c5 use a byte. Chinese
+    // Evidence: The direction toggles at 0x587188 and 0x5871c5 use a byte. Chinese
     // SoD passes it to six bool comparison constructors. DC used an int
     // for qsort.
     bool sortDirection;  // 0x36c
@@ -552,16 +566,20 @@ public:
     // pane. UpdateGameVars uses m_localHeader for a generated map.
     bool m_randomMapSelected;  // 0x37f
     textEntryWidget* saveGameEdit;  // 0x380
-    // DC places a byte between these pointers at +0x374. Both pointers
+    // Evidence: DC places a byte between these pointers at +0x374. Both pointers
     // move by 0x10 on Windows and leave room for this field. No Windows
     // access has been identified.
     unsigned char mode;  // 0x384
     CNewPlayerUpdateMan* pNewPlayerUpdateMan;  // 0x388
     // The window owns the generated map header in place.
     GameSelectionHeadersStruct m_localHeader;  // 0x38c
-    // GetHeaders scans maps or games into m_fileHeaders and random_maps
-    // into m_randomMapHeaders. SortMaps orders the chosen list and copies
-    // rows matching filterSize into SelectionHeaders.
+    // Sorting and the size filter apply to one list at a time.
+    //
+    //     maps or saves     -> m_fileHeaders       -+
+    //                                              +-> SelectionHeaders
+    //     saved random maps -> m_randomMapHeaders -+
+    //
+    // A newly generated map uses m_localHeader instead.
     std::vector<GameSelectionHeadersStruct> m_fileHeaders;  // 0x1030
     std::vector<GameSelectionHeadersStruct> m_randomMapHeaders;  // 0x1040
     std::vector<GameSelectionHeadersStruct> SelectionHeaders;  // 0x1050
@@ -579,61 +597,72 @@ private:
     // UpdateNameLists builds two columns of four names each.
     textWidget* nameList1;  // 0x184c
     textWidget* nameList2;  // 0x1850
-    // The fields from chatWidget through flagBack keep the Dreamcast
+    // Evidence: The fields from chatWidget through flagBack keep the Dreamcast
     // layout. The position of readingMaps is inferred from that sequence.
     bool mapChanged;  // 0x1854
     unsigned char readingMaps;  // 0x1855
 
-    // Windows uses a CSingleSelectionChatEdit through this base pointer.
+    // The selection window supplies its own chat editor.
     CChatEdit* chatEdit;  // 0x1858
     int sortWhich;  // 0x185c
 
 public:
-    // Zero admits all map sizes. DC recorded this field as private.
-    // The Windows t_map_list_update::Finish reads it at 0x578930.
+    // Zero admits all map sizes.
+    //
+    // Evidence: Dreamcast records this field as private. On Windows,
+    // t_map_list_update::Finish reads it at 0x578930.
     int filterSize;  // 0x1860
 
 private:
     // A new host resets this before opening the scenario options.
     bool scenarioOptionsStarted;  // 0x1864
     bool chatShowing;  // 0x1865
-    textButton* chatToggle;  // 0x1868, general text 532/533
-    bool receivingMaps;  // 0x186c, cleared on header-end
+    textButton* chatToggle;  // 0x1868, switches between Show Chat and Hide Chat
+    bool receivingMaps;  // 0x186c, cleared after the last header
 
     CSaveScreen* flagBack;  // 0x1870
     char gameVersion[20];  // 0x1874, product version for OnBadVersionMsg
     CSingleSelectionNetMsgHandler netMsgHandler;  // 0x1888
 
 public:
-    // The local installation sets the initial level. Joining or leaving
-    // players trigger a new intersection of the seated humans' features.
+    // Recalculate the features shared by all seated humans whenever
+    // someone joins or leaves.
     t_install_level m_commonInstallLevel;  // +0x1898
-    // The town column heading uses ID 341 or 342 by game context.
+    // The starting town help lists Conflux in Armageddon's Blade and Complete.
     int m_townHeadingId;  // +0x189c
 
-    // CNewSetupInfoMsg transmits these same eight fields in order.
-    // make_random_map sends the values to the generator. A count or
-    // strength of -1 requests a random setting.
+    // CNewSetupInfoMsg sends these eight settings in order. A zero
+    // team count gives each player a separate team. Random settings
+    // use -1 for counts and monster strength, and 3 for water.
     int m_mapSize;              // +0x18a0, MAP_DIMENSION_*
     int m_mapLevels;            // +0x18a4, 1 or 2
     int m_humanPlayerCount;     // +0x18a8
-    int m_humanTeamCount;       // +0x18ac, capped by the human player count
-    int m_computerPlayerCount;  // +0x18b0, capped by 8 - human players
-    int m_computerTeamCount;    // +0x18b4, see the clamp in make_random_map
-    int m_waterContent;         // +0x18b8, type_map_water, widgets 0x146..0x149
-    int m_monsterStrength;      // +0x18bc, widgets 0x14b..0x14e
+    int m_humanTeamCount;  // +0x18ac
+    int m_computerPlayerCount;  // +0x18b0
+    int m_computerTeamCount;  // +0x18b4
+    int m_waterContent;  // +0x18b8
+    int m_monsterStrength;  // +0x18bc
 
-    // create_random_map_widgets registers the buttons in row order. The
-    // counts include a random setting at the end of each row.
-    button* m_humanPlayerButtons[const_random_humans - const_1_human + 1];  // 0x18c0, ids 0x11f..0x127
-    button* m_humanTeamButtons[const_random_human_teams - const_no_human_teams + 1];  // 0x18e4, ids 0x129..0x131
-    button* m_computerPlayerButtons[const_random_computers - const_no_computers + 1];  // 0x1908, ids 0x133..0x13b
-    button* m_computerTeamButtons[const_random_computer_teams - const_no_computer_teams + 1];  // 0x192c, ids 0x13d..0x144
-    button* m_waterContentButtons[const_random_water - const_no_water + 1];  // 0x194c, ids 0x146..0x149
-    button* m_monsterStrengthButtons[const_random_monsters - const_weak_monsters + 1];  // 0x195c, ids 0x14b..0x14e
+    // Each button row ends in a random choice. Some counts are
+    // disabled when a different row leaves too few players.
+    //
+    //     human players       1  2  3  4  5  6  7  8  ?
+    //     human teams         0  1  2  3  4  5  6  7  ?
+    //     computer players    0  1  2  3  4  5  6  7  ?
+    //     computer teams      0  1  2  3  4  5  6  ?
+    //     water               none    normal   islands   ?
+    //     monsters            weak    normal   strong    ?
+    button* m_humanPlayerButtons[const_random_humans - const_1_human + 1];  // 0x18c0
+    button* m_humanTeamButtons[const_random_human_teams - const_no_human_teams + 1];  // 0x18e4
+    button* m_computerPlayerButtons[const_random_computers - const_no_computers + 1];  // 0x1908
+    button* m_computerTeamButtons[const_random_computer_teams - const_no_computer_teams + 1];  // 0x192c
+    button* m_waterContentButtons[const_random_water - const_no_water + 1];  // 0x194c
+    button* m_monsterStrengthButtons[const_random_monsters - const_weak_monsters + 1];  // 0x195c
 
-    // Chat replaces the selected map description. The constructor inserts
-    // this scroller through a converted widget pointer at +0xb3c.
+    // Chat replaces the selected map description.
+    //
+    // Evidence: the constructor inserts this scroller through a
+    // converted widget pointer at +0xb3c.
     type_text_scroller* m_descriptionWidget;  // 0x196c
 
     TSingleSelectionWindow(int gameMode);

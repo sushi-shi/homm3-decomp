@@ -1,16 +1,12 @@
 #ifndef HOMM3_QUESTTYPE_H
 #define HOMM3_QUESTTYPE_H
 
-// The kind of a seer's hut or quest guard quest: the type byte of the h3m
-// quest record. The map editor writes and reads it (QuestLocation.cpp) and
-// its quest dialog's radios and pages follow this order (EditQuestDlg.cpp);
-// the game's quest factory (0x573240) switches on the same nine values,
-// one derived quest class each, and each class's get_type returns it. The
-// enumerators follow the editor's RTTI-proven TQuest* classes
-// (TQuestAchieveExperienceLevel ...). kNumQuestTypes is the editor's count.
+// The map stores one byte per quest tag. The editor uses the same
+// order for the quest dialog pages and the game uses it to create
+// the matching subclass. Zero means no quest.
 //
-// Evidence: the enum's name fits the SoD 3.1 jump table as get_type's return
-// type in all nine derived quest classes.
+// Evidence: the names follow the editor's TQuest classes. The enum
+// type fits all nine SoD incremental jumps for get_type().
 enum type_quest_type {
     eQuestNone = 0,
     eQuestAchieveExperienceLevel = 1,

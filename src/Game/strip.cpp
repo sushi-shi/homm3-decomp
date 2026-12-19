@@ -1,9 +1,11 @@
-// 5 retail functions in link order (of 8 DC procs).
+// Each army strip has an owner followed by seven troop slots.
+//
+//      m_current      -1       0    1    2    3    4    5    6
+//                    owner    [ ]  [ ]  [ ]  [ ]  [ ]  [ ]  [ ]
+//      DrawSelector    0       1    2    3    4    5    6    7
+//
+// A selection of -2 hides every selector.
 
-// DrawNumber (DC :124) and DrawSelector (DC :253) survive as ordinary
-// helpers on Mac; Windows expands them inside DrawIcons 0x5a9db0
-// (the SET_TEXT pair and three selector expansions at message slots
-// -0x48/-0x68/-0x68). Keep their source bodies and calls below.
 #include "va.h"
 
 #include <stdio.h>
@@ -58,9 +60,11 @@ void strip::Draw(TCreatureType divide_creature)
     gpWindowManager->UpdateScreen(m_x, m_y, 494, 64);
 }
 
-// DC lines 83-84 construct an unused message before DrawOwner and only
-// write its id, separately from DrawNumber's live message; VC6 drops the
-// dead local.
+// Splitting an army highlights other stacks of the same creature and
+// empty destinations. Otherwise highlight the current selection.
+//
+// Evidence: DC lines 83-84 set up a message before DrawOwner. Mac retains
+// the separate DrawNumber and DrawSelector calls.
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
@@ -97,7 +101,6 @@ void strip::DrawIcons(bool update, TCreatureType divide_creature)
         m_win->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// DC125 constructs message, 126 sets its id; inlined in DrawIcons.
 DC_ADDRESS(0x158a00, 0x80)
 MAC_ADDRESS(0x19b19c, 0xa8)
 DC_LOC(124, 13)
@@ -169,8 +172,6 @@ void strip::DrawOwner(int frame)
         msg.extra = widget::WIDGET_DRAWN;
         m_win->BroadcastMessage(msg);
     } else {
-        // SET_IMAGE is written before the portrait loads, with both
-        // broadcasts.
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.extra = reinterpret_cast<int>(akHeroTraits[frame].m_large_portrait_name);
         m_win->BroadcastMessage(msg);
@@ -217,9 +218,6 @@ void strip::DrawMonster(int i, int frame)
     m_win->BroadcastMessage(msg);
 }
 
-// Ordinary helper inlined at all three DrawIcons call sites. DC254
-// constructs message and 255 sets its id. i counts 1..7 for army slots and
-// zero for the owner's selector widget.
 DC_ADDRESS(0x158cbc, 0x78)
 MAC_ADDRESS(0x19b5cc, 0xac)
 DC_LOC(253, 23)

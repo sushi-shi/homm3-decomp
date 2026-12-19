@@ -1,7 +1,7 @@
 // The campaign editor lists these movie titles and shows the selected
 // preview image. The game uses its own playback table.
 //
-// The type and loader names follow the campaign map table by analogy.
+// Evidence: The type and loader names follow the campaign map table by analogy.
 #ifndef HOMM3_CAMPAIGNMOVIE_H
 #define HOMM3_CAMPAIGNMOVIE_H
 

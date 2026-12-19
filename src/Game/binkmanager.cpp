@@ -16,25 +16,14 @@
 #include "wingraph.h"
 #include "winmgr.h"
 
-// Dreamcast publishes this exact name and the old 112-byte SDK type. Retail
-// oldmain addresses the same object at 0x694ce8.
 DATA(0x00694ce8)
 BINKSUMMARY BinkSummary;
 
-// DC namespace globals SurfaceType, updateScreen, needsUpdate and PlayingBink.
-// Raw publics use namespace storage class `3` and `_N` for the three bools.
-// Retail stores the surface format at 0x694ca0, gates dirty-rectangle updates
-// with 0x694ca8, publishes frame changes through 0x694ce0, and gates active
-// playback with 0x694d5c. The latter is distinct from the playingBINK object.
 DATA(0x00694ca0)
 int BinkManager::SurfaceType;
 DATA(0x00694ca8)
 bool BinkManager::updateScreen;
-// DC statics with no retail reference. Their cells follow Dreamcast's .bss
-// order (SurfaceType, gbPlayedThrough, updateScreen, bBinkNum, playingBINK,
-// needsUpdate, bMainDone, BinkSummary), which VC6 derives from the names in
-// the namespace's own table: they are statics of namespace BinkManager. cl
-// keeps the storage of an unreferenced static and emits no symbol for it.
+// Evidence: DC records all three unused statics in BinkManager.
 namespace BinkManager {
 DATA(0x00694ca4)
 static int gbPlayedThrough;
@@ -45,10 +34,7 @@ static signed char bMainDone;
 } // namespace BinkManager
 DATA(0x00694ce0)
 bool BinkManager::needsUpdate;
-// DC file-static bBinkSound; retail OpenBink writes this sound-enable gate.
-// It and PlayingBink are defined with a zero: retail lays them out behind
-// binkmanager's walk-ordered .bss in this order (docs/vc6/data-layout.md),
-// and Dreamcast's binkmanager.cpp keeps both in .data in the same order.
+// Evidence: DC stores bBinkSound and PlayingBink together in .data.
 DATA(0x00694d58)
 static int bBinkSound = 0;
 
@@ -58,18 +44,15 @@ static int bBinkSound = 0;
 DATA(0x00694d5c)
 unsigned char BinkManager::PlayingBink = 0;
 
-// Dreamcast BinkManager::playingBINK, type BinkManagerStruct (48 bytes).
 DATA(0x00694cb0)
 BinkManager::BinkManagerStruct BinkManager::playingBINK;
 
-// BINKFILEHANDLE is Bink's counterpart of smackmgr's
-// SMACKOPEN_FROM_ARCHIVE and makes BinkOpen take the already-open archive
-// HANDLE in place of a file name.
-// Four service_sounds calls; the Windows body is source-local to
-// soundmgr.cpp, whose comment explains that visibility.
+// Search installed clips before the disc. Armageddon's Blade checks the
+// expansion archive first. Complete checks it last. BINKFILEHANDLE opens
+// a clip at the current position in the selected archive.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x48f330, unconfirmed in Complete):
-// each SetFilePointer result kept in an unread filePos. The name comparisons
-// are stricmp (the C symbol SoD calls).
+// Each search saves the seek result in filePos.
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)
 MAC_ADDRESS(0x25d430, 0x27c)
@@ -131,10 +114,8 @@ HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
     return NULL;
 }
 
-// DC SetPixelFormat(ulong, ulong, ulong), binkmanager.cpp:123, is a
-// four-byte no-op with no Windows caller. Windows selects Bink's format with
-// BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
-// dispatch calls only ResourceManager and SmackManager.
+// Windows gets the format from BinkDDSurfaceType when opening a clip or
+// realigning its buffers.
 DC_ADDRESS(0x050a80, 0x4)
 DC_LOC(123, 2)  // DC stub
 void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
@@ -161,8 +142,8 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     playingBINK.paused = 0;
     playingBINK.id = id;
 
-    // Retail bug: compares the stem's address with ""'s, which holds only
-    // because the compiler pools the table's empty literals.
+    // Retail bug: The empty-name test relies on identical string literals
+    // sharing an address.
     if (SmackManager::SmackOptions[id].m_loopStem != "") {
         playingBINK.bink2 = BinkManager::GetBinkFilePtr(
             SmackManager::SmackOptions[id].m_loopStem, BINKNOSKIP);
@@ -197,8 +178,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     PlayingBink = 1;
 }
 
-// smackmgr.cpp's VideoDrawCurrentFrame uses this namespace-qualified call.
-// Each selected-track branch keeps its own call and handle.
+// Decode the first frame if drawing starts before the first tick.
 VA(0x0044d9e0, 0x6E)
 DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
@@ -234,9 +214,12 @@ void BinkManager::RestartBink()
     }
 }
 
-// Like NextSmackerFrame, publish the complete readiness predicate in the
-// real dirty-state byte before testing it. BinkWait precedes the store and
-// paused frames remain dirty.
+// A paused frame can still need repainting. Only unpaused playback advances.
+//
+//   last frame -- no loop --> close both clips
+//       |
+//       +-- loop, both open --> close the main clip and switch to the loop
+//       +-- loop, one open  --> wrap that clip to frame one
 VA(0x0044DAA0, 0x21A)
 DC_ADDRESS(0x050a90, 0x4)
 MAC_ADDRESS(0x25d9a8, 0x278)  // dc-order-map + caller (smackmgr VideoNextFrame)
@@ -291,8 +274,6 @@ void BinkManager::NextBinkFrame()
     }
 }
 
-// SoD 3.1 /Od 0x48fcc0 form: both handles cleared in one chained
-// assignment.
 VA(0x0044dcc0, 0x60)
 DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
@@ -314,17 +295,13 @@ void BinkManager::CloseBink()
     needsUpdate = false;
 }
 
-// Plays one clip to its end or to the player's key or click.
-//
-// Evidence: E:\gamedcs\binkmanager.cpp:376 is a platform stub. The SoD 3.1
-// /Od body (0x48fd70) sets the sound flag, calls a file-local function for the
-// modal loop (0x48fde0, no incremental jump) and clears the paused word and
-// PlayingBink in one chained assignment. Mac keeps the same two bodies
-// (0x25dcbc, 0x25dd0c). The loop's name is ours.
+// Evidence: SoD 3.1 at 0x48fd70 and Mac at 0x25dcbc call a separate
+// file-local function for the modal loop. Its name is inferred.
 namespace BinkManager {
 static unsigned char playBinkCore(int id, int x, int y, int w, int h);
 }
 
+// Play one clip to the end or until the player skips it.
 VA(0x0044DD20, 0x227)
 DC_ADDRESS(0x050a98, 0x4)
 MAC_ADDRESS(0x25dcbc, 0x50)  // dc-order-map + caller (smackmgr VideoPlay)

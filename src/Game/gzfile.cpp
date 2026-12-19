@@ -1,13 +1,3 @@
-// gzfile.cpp - the zlib-backed TAbstractFile every savegame, map and
-// campaign write goes through.
-
-// Complete wraps gz files in TAbstractFile; Dreamcast calls gzopen/gzclose directly.
-
-// The class, its layout and its TOpenFailure tag are modelled in
-// gzfile.h off the retail bytes; this unit only supplies the bodies.
-// Retail's zlib is FASTCALL (`@gzopen@8`, `@gzread@12`), which is what the
-// vendored zlib-1.1.3 header emits under this profile's /Gr - so <zlib.h>
-// resolves here from vendor/zlib-1.1.3, the exact library retail links.
 #include "va.h"
 
 #include <zlib.h>
@@ -51,5 +41,6 @@ MAC_ADDRESS(0x221cfc, 0x24)
 OD_ADDRESS(0x569a40, 0x27)
 unsigned int TGzFile::write(const void* data, unsigned int size)
 {
+    // zlib 1.1.3 takes const voidp, a const pointer to writable data.
     return gzwrite(m_file, const_cast<void*>(data), size);
 }

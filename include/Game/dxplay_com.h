@@ -3,15 +3,11 @@
 
 #include "dxplay.h"
 
-// The DirectPlay COM identifiers the object factory, lobby-connect and
-// compound-address paths reference by address. They are Platform SDK data,
-// not this TU's: retail links GUID_NULL from UUID.LIB (cguid_i_guid0.obj) and
-// the rest from DXGUID.LIB's dxguid.obj COMDATs, in that member's section
-// order (`homm3 verify library-code` compares every byte). The spellings are
-// the SDK's C ABI names; Dreamcast's dxplay.obj references DPAID_INet and
-// DPSPGUID_TCPIP under the same names. The null GUID doubles as the
-// unset-application-guid sentinel HostSession and the base ctor compare
-// against.
+// HostSession and JoinSession compare the application ID to GUID_NULL
+// before copying it into the session description.
+//
+// Windows links GUID_NULL from UUID.LIB and these DirectPlay identifiers
+// from DXGUID.LIB. Dreamcast also uses DPAID_INet and DPSPGUID_TCPIP.
 extern "C" {
 DATA(0x00643d58) extern const GUID GUID_NULL;
 DATA(0x00643d68) extern const GUID DPAID_ComPort;

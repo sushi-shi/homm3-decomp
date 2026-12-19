@@ -1,17 +1,8 @@
-// Every check returns early on a wrong condition type or an absent or dead
-// current player, and returns the stored GameWon/GameLost after setting
-// them, as the SoD 3.1 /Od bodies (0x717d90..0x719c00) do.
-//
-// CheckForTotalCreatures totals town garrisons through the NON-const
-// town::get_army() half of the DC pair (the summoning-portal
-// precedent: never defined, /OPT:ICF folded both bodies onto the const
-// row 0x5c1460).
 #include "va.h"
 
 #include "game.h"
 #include "terrain.h"
 
-// Retail callers at 0x004275e2 and 0x00529bd7 test AL.
 VA(0x005f15a0, 0x63)
 DC_ADDRESS(0x18fdc4, 0x34)
 MAC_ADDRESS(0x1fd30c, 0xc0)
@@ -22,13 +13,18 @@ bool VictoryConditionStruct::applies_to_player(long player_id) const
     return AppliesToComputer || gpGame->IsHumanTeam(gpGame->GetTeam(player_id));
 }
 
-// SoD 3.1 at 0x717e00 reads the campaign and scenario through the
-// campaign state accessors. The component scan stops at the first
-// missing piece or when every piece has been accounted for.
+// Three campaign scenarios let several heroes supply the pieces
+// together. The normal combination check requires one hero to carry
+// every component or the assembled artifact.
 //
-// SoD discards the result of erase (0x717ff3) and reuses the hero
-// index at 0x718177. With the campaign and component checks braced,
-// VC6 expands out_of_range in bitset::test as in Complete.
+//                           Hero 1   Hero 2   Hero 3
+//    Pieces carried           A        B        C
+//    Campaign still needs     BC  ->   C   ->   none
+//    One hero still needs     BC       AC       AB
+//
+// Evidence: Chinese SoD 0x717e00 stores the campaign reference and
+// calls both accessors. The separate condition and player checks
+// affect whether VC6 inlines out_of_range inside bitset::test.
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
@@ -45,8 +41,6 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             return false;
         }
 
-        // These artifact constants are taken by reference; the original type
-        // spelling is unknown.
         std::vector<TArtifact> pieces;
         pieces.reserve(3);
         if (campaign.getCurrentCampaign() == CAMPAIGN_AB) {
@@ -68,6 +62,10 @@ bool VictoryConditionStruct::CheckForArtifactWin()
             for (std::vector<TArtifact>::iterator it = pieces.begin();
                  it != pieces.end();) {
                 if (h->HasArtifact(*it)) {
+                    // Erasing shifts the next piece into the same position.
+                    // VC6 vector iterators are pointers.
+                    //
+                    // Evidence: Chinese SoD 0x717ff3 discards erase's result.
                     pieces.erase(it);
                 } else {
                     ++it;
@@ -124,6 +122,7 @@ bool VictoryConditionStruct::CheckForArtifactWin()
     return false;
 }
 
+// Count the current player's hero armies and town garrisons.
 VA(0x005f1b10, 0x169)
 DC_ADDRESS(0x18fe98, 0xea)
 MAC_ADDRESS(0x1fd818, 0x1e4)
@@ -177,6 +176,8 @@ bool VictoryConditionStruct::CheckForTotalResources()
     return false;
 }
 
+// The town owner wins when both levels are present, including
+// upgrades that satisfy the requested building level.
 VA(0x005f1d40, 0x1A4)
 DC_ADDRESS(0x190038, 0xec)
 MAC_ADDRESS(0x1fdb2c, 0x298)
@@ -225,6 +226,8 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
     return false;
 }
 
+// Any allied town qualifies when all three target coordinates are
+// -1. Otherwise only the town on the specified square can win.
 VA(0x005f1ef0, 0x203)
 DC_ADDRESS(0x190124, 0x120)
 MAC_ADDRESS(0x1fddc4, 0x2d0)
@@ -238,7 +241,6 @@ bool VictoryConditionStruct::CheckForGrailBuildingWin()
     if (!gpCurPlayer || gpGame->playerDead[giCurPlayer])
         return false;
 
-    // DC records the target and wildcard locals at the same outer lifetime.
     int j;
     int player;
     type_point any_town_loc(-1, -1, -1);
@@ -339,6 +341,9 @@ bool VictoryConditionStruct::CheckForTownCaptureWin()
     return false;
 }
 
+// In the all-monsters campaigns the defeated stack may still be on
+// the map. Skip its square and check every other trigger square on
+// each level. The victory dialog needs only GameWon in this case.
 VA(0x005f2390, 0x267)
 DC_ADDRESS(0x19040c, 0x7a)
 MAC_ADDRESS(0x1fe468, 0x3a8)
@@ -424,9 +429,12 @@ bool VictoryConditionStruct::CheckForFlaggedMineWin()
     return false;
 }
 
-// Evidence: check_time_limit fits the SoD 3.1 jump table.
+// A survival objective of N days succeeds at the start of day N+1.
+//
+// Evidence: check_time_limit fits the Chinese SoD jump table at 0x719230.
+// This check uses get_current_turn, whose return type is short.
 VA(0x005f2810, 0x45)
-MAC_ADDRESS(0x1feb34, 0x6c)  // hd-crossbuild
+MAC_ADDRESS(0x1feb34, 0x6c)
 bool VictoryConditionStruct::check_time_limit()
 {
     if (Type != eVCSurviveTime)
@@ -440,7 +448,8 @@ bool VictoryConditionStruct::check_time_limit()
     return false;
 }
 
-// DC lines448..458 retain the positive point-match scope.
+// The visiting hero must bring either the requested artifact or all
+// its pieces to the exact town square.
 VA(0x005f2860, 0x1DE)
 DC_ADDRESS(0x190620, 0xb2)
 MAC_ADDRESS(0x1feba0, 0x2bc)
@@ -485,30 +494,19 @@ bool VictoryConditionStruct::CheckForArtifactTransportWin(
     return false;
 }
 
-// CheckForDefeatedHeroLoss's campaign table: the campaigns with a
-// special hero-death loss rule switch on ECampaignOrdinal; the map
-// ordinals each arm gates on stay value-ordinal; the protected heroes
-// (m_id, and in CAMPAIGN_GOOD3 Catherine's portrait m_portrait) and the
-// artifacts come from the hero-id and artifact domains. The Yog campaign's
-// eHeroSolmyr is its Yog (SetRandomHeroArmies gives id 45 the army of
-// row eHeroYog there); the festival arm's 110 is eHeroWystan by the
-// Dreamcast roster, Complete's row 110 Oris (heroid.h). All values are
-// retail compares at 0x5f2a40, and the switch's case ORDER is the
-// retail jump-table arm layout (3,7,10,12,9,14,15,17,18,19 - source
-// order IS layout order for a jump-table switch).
-
-// Campaign rules protect specific heroes and carried quest artifacts; the
-// ordinary lose-hero condition applies after those rules. DC's older body
-// writes the loss state here; Complete delegates those writes to heroKilled.
-// Keep the const HasArtifact calls.
+// Campaign rules can protect more than one hero and can also make
+// the loss of a carried quest artifact end the scenario. heroKilled
+// records the result after this check.
 //
-// Maps 3 and 4 are compared after the map-2 arm, with the map value kept
-// across the artifact calls. The final explicit ID branch and constant
-// returns are ordinary Boolean control flow, also present in DC lines
-// 488..491; Complete separates checking from recording the loss.
+// The Yog campaign uses the hero slot named eHeroSolmyr. The Festival
+// campaign checks the slot named eHeroWystan, displayed as Oris.
+//
+// Evidence: SetRandomHeroArmies supplies Yog's army for slot 45.
+// HOTRAITS.TXT names slot 110 Oris. Chinese SoD 0x7194a0 and Complete
+// 0x5f2a40 test Catherine's portrait in CAMPAIGN_GOOD3.
 VA(0x005f2a40, 0x3C8)
 DC_ADDRESS(0x1906d4, 0x78)
-MAC_ADDRESS(0x1fee5c, 0x448)  // anchor-global
+MAC_ADDRESS(0x1fee5c, 0x448)
 OD_ADDRESS(0x7194a0, 0x47e)
 DC_LOC(463, 29)
 bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
@@ -643,9 +641,7 @@ bool LossConditionStruct::heroKilled(const hero* loser)
     return false;
 }
 
-// The lost town's position is built from its coordinates, and the loss is
-// stored in place and returned through the member, as Dreamcast 510/511 and
-// the SoD 3.1 /Od body (0x719aa0) do.
+// The town already changed hands. Record its previous owner as the loser.
 VA(0x005f2e40, 0xD9)
 DC_ADDRESS(0x19074c, 0x70)
 MAC_ADDRESS(0x1ff304, 0x140)
@@ -667,6 +663,13 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
     return false;
 }
 
+// The last allowed day still counts as a full day of play.
+//
+//   month 1     week 1   week 2   week 3   week 4   | month 2
+//   day number    1-7     8-14     15-21    22-28   | 29 ...
+//
+// Evidence: Chinese SoD 0x719b60 and Mac 0x1ff444 compute the day
+// directly. Calling get_current_turn would narrow it to a short.
 VA(0x005f2f20, 0x50)
 DC_ADDRESS(0x1907bc, 0xa0)
 MAC_ADDRESS(0x1ff444, 0x78)
@@ -685,6 +688,4 @@ bool LossConditionStruct::CheckForTimeLimitExpired()
     return false;
 }
 
-// COMDAT pairing: basic_string<char>::basic_string(const char*, const
-// allocator&), this object's one string constructor.
 VA_COMPGEN(0x0048b370, 0xC1, CLASS_CTOR, basic_string)

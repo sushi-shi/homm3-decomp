@@ -9,35 +9,13 @@ namespace force_feedback { class t_enclosure; }
 
 class CChatEdit;
 
-// Retail .data 0x691208.
-// DoCombat uses both GoSolo flags to select the replay path.
+// DoCombat tests both GoSolo flags before replaying a battle.
 extern bool gbGoSoloTest;
 
-// The adventure screen's own window. town::Deallocate (0x5be2d0) ends with
-// `mov ecx,[gpAdvManager+0x44]` / push 1 / push 1 / push 0 /
-// `call 0x403420`, so +0x44 holds a pointer to the class that owns
-// 0x403420 and that entry takes THREE stack arguments.
-
-// Arity note: the adventuremapwindow.cpp claim file pairs 0x403420
-// with the DC's `TAdventureMapWindow::UpdateTownLocators()`, which the
-// DC build carries as a FOUR-byte stub taking no arguments. The three
-// pushed arguments refute that spelling; the signature that fits is the
-// DC's `TAdvMenu::UpdateTownLocators(int, unsigned char, unsigned
-// char)` (dc 0x2668, 374 B vs retail's 305 - ratio 0.82, and its four
-// band neighbours ratio 0.81-0.92 against the same TAdvMenu roster).
-// On the DC the menu bar was split out of the adventure window; on this
-// image the bodies still sit in adventuremapwindow.obj's own band, so
-// the CLASS stays TAdventureMapWindow and only the parameter list comes
-// from the DC's TAdvMenu twin.
-// hero::UseSpell independently reaches 0x403560 with the same three-argument
-// shape; that neighbouring row is the hero-locator counterpart.
-
-// executive::CallManager calls heroWindow::Sleep at 0x5ff5b0 on the
-// adventure window pointer at +0x44. SleepAllWidgets is the older loop.
+// Windows keeps the adventure map and locator controls in one window.
+// Dreamcast splits the controls out into TAdvMenu.
 class TAdventureMapWindow : public heroWindow {
 public:
-    // Dreamcast TAdventureMapWindow::EWidgetIDs, complete. Retail uses the
-    // same ids in the window's broadcast-message helpers.
     enum EWidgetIDs {
         MAP_ID = 0,
         RADAR_ID = 1,
@@ -78,18 +56,8 @@ public:
         TOWN_4_ID = 36,
         CHAT_TEXT_ID = 37,
         CHAT_EDIT_ID = 38,
-        // The second hero row, a Complete-era addition the Dreamcast enum
-        // (which stops at CHAT_EDIT_ID) never saw, so the spelling is
-        // PROVISIONAL and the role is what the bytes prove. Three retail
-        // dispatchers agree on the block: advManager::ProcessSelect's
-        // byte-index table sends 15..19 AND 39..43 to one arm that
-        // normalises the id with `id - 15` below 39 and `id - 39` at or
-        // above it and then indexes topHero + slot, and
-        // TAdventureMapWindow::ProcessRightSelect (0x402e70) does exactly
-        // the same - so 39..43 answer for the same five hero slots as the
-        // portrait buttons, and ProcessHover (0x403010) gives them the same
-        // hero rollover. They are the selected-hero highlight frames laid
-        // over the portraits (hpsyyy.pcx, shown only for the current hero).
+        // These highlights overlay the five portraits and respond to
+        // clicks and rollover text for the same heroes.
         HERO_LOCATOR_0_ID = 39,
         HERO_LOCATOR_1_ID = 40,
         HERO_LOCATOR_2_ID = 41,
@@ -105,24 +73,10 @@ public:
 
     enum { NWIDGETS = 39 };
 
-    // The DC roster puts RadarWidget/MapWidget at +0x44/+0x48. Retail's
-    // heroWindow is eight bytes wider, placing them at +0x4c/+0x50;
-    // InMapArea independently proves MapWidget's retail offset and reads
-    // its widget x/y/width/height fields. Dreamcast declares both
-    // `const widget*`; every reader only takes the widget's bounds.
     const widget* RadarWidget;
     const widget* MapWidget;
     textWidget* ChatTextWidget;  // +0x54, CompleteDraw's chat update target
-    // Retail heroWindow is 8 bytes wider than the Dreamcast base (0x4c
-    // versus 0x44). Applying that independently proven shift to the DC
-    // TAdventureMapWindow member roster puts chatEdit@0x50 at retail
-    // +0x58. KeyboardMessageHandler confirms the result directly with
-    // `mov ecx,[advWindow+0x58] / mov al,[ecx+0x6d]`; +0x6d is the
-    // byte-proven textEntryWidget::bHasFocus field. Dreamcast's member roster
-    // supplies the stronger source type CChatEdit*; Complete retains the same
-    // inherited field offset.
     CChatEdit* chatEdit;
-    // UpdateResourceDisplay (0x403f00) calls through this +0x5c field.
     class TResourceDisplay* ResourceDisplay;
 
     // Dreamcast makes this private; advManager::DrawRolloverText reads it
@@ -132,29 +86,17 @@ public:
     int topTown;
 
 private:
-    // DC member name at +0x64; retail's independently proven 8-byte base
-    // shift places it at +0x6c, exactly where animate_bottom_view reads it.
     bool animate_in_background;
 
 public:
-    // Complete keeps the byte at +0x6c before the pointer array at +0x70.
-    // +0x70 and +0x84, proven by UpdateHeroLocator (0x403560) and
-    // HighlightLocators (0x4038c0): the first row takes
-    // bitmapBorder::SetImage with the portrait name out of akHeroTraits
-    // and is indexed `[this + i*4 + 0x70]`, the second takes SetImage
-    // with hpsyyy.pcx plus a send_message/Draw pair and is indexed
-    // `[this + i*4 + 0x84]`. Five entries each is fixed at both ends -
-    // the loops bound on 5 and 0x70 + 2*5*4 lands exactly on bottomView.
     class bitmapBorder* m_heroPortraits[5];
     class bitmapBorder* m_heroLocators[5];
 
 private:
-    // ClearBottomView (0x403ee0) owns and clears the pointer at +0x98.
     class type_bottom_view_window* bottom_view;
 
 public:
-    // Open creates the enclosure, OnSleep suspends or resumes it and
-    // Close deletes it. The field name is provisional.
+    // OnSleep suspends and resumes the force feedback enclosure.
     force_feedback::t_enclosure* m_immersion;
     TAdventureMapWindow();
     ~TAdventureMapWindow();
@@ -179,12 +121,7 @@ public:
     void UpdateSleepButton(const class hero* thisHero);
     void UpdateQuestLogButton(bool update);
     bool SetElevationToggleImage(int level);
-    // Retail 0x403cc0 is `ret 4` over one stack argument, so the
-    // Dreamcast roster's zero-parameter TAdventureMapWindow spelling does
-    // not transfer - the same divergence UpdateSleepButton records just
-    // above. DC's TAdvMenu sibling (adventuremapwindow.cpp:2056, dc
-    // 0x2a74) carries the parameter and names it `image`, and
-    // DoAdvCommand's one call site passes the literal 0.
+    // Dreamcast TAdvMenu::SetSleepImage also takes the image index.
     void SetSleepImage(int image);
     void animate_bottom_view(bool in_background);
     void ClearBottomView();

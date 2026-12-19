@@ -14,7 +14,8 @@
 #include "town.h"
 #include "window.h"
 
-// `IsSmall(is_small)` is a real member initializer.
+// Each icon is part of the background. A transparent border beside the
+// amount receives clicks for that resource. The date follows all seven.
 VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
 MAC_ADDRESS(0x151684, 0x328)  // anchor-global
@@ -112,19 +113,17 @@ TResourceDisplay::~TResourceDisplay()
     }
 }
 
-// Dreamcast has three parameters (draw, update, inMap); Complete takes two,
-// as recruitUnit::Close's two-argument call shows. DC's third parameter
-// guards `hide()` calls for each resource widget and the status widget;
-// Complete deletes both guard and calls. DC156 proves playerData&; DC168/201
-// prove operator[] for the three date labels in Update/Clear.
+// Show the watched player's resources, even when the local player differs.
+//
+// Evidence: Windows passes draw and update. The DC interface also took
+// inMap to hide the resource widgets.
 VA(0x00558f20, 0xF3)
 DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
 DC_LOC(150, 30)
 void TResourceDisplay::Update(bool draw, bool update)
 {
-    // Dreamcast's local static (retail .rdata 0x641008): maps display
-    // slots onto playerData::resources.
+    // Map display positions to the player's resource indices.
     DATA(0x00641008) static const int slot_order[NUM_RESOURCES] = {
         WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
     };
@@ -155,14 +154,12 @@ DC_LOC(183, 23)
 void TResourceDisplay::Clear()
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x7c966c, unconfirmed in Complete):
-    // Clear keeps its own copy of Update's resource order even though
-    // it blanks the fields. Dreamcast also names both local arrays.
+    // Clear blanks all seven amounts without looking up their values.
     static const int slot_order[NUM_RESOURCES] = {
         WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
     };
-    // Dead in retail (never read; SoD 3.1 /Od 0x63ecc0, unconfirmed in
-    // Complete): the watched player's record taken into a local nothing reads
-    // (name ours).
+    // Dead in retail (never read; SoD 3.1 /Od 0x63ecc0, unconfirmed in Complete):
+    // The date and the background color do not need the player's record.
     playerData* player = &gpGame->player[giCurWatchPlayer];
     BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
