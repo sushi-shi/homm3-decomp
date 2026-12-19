@@ -102,6 +102,16 @@ enum EBoltColor {
 
 // Eleven rows of seventeen cells. The first and last columns are
 // outside the playable field.
+//
+//   column       0    1    2  ...   15   16
+//   row  0          0    1    2  ...   15   16
+//   row  1       17   18   19  ...   32   33
+//   row  2         34   35   36  ...   49   50
+//      ...
+//   row 10        170  171  172  ...  185  186
+//
+// A cell's index is row * 17 + column. Even rows sit half a hex to
+// the right.
 enum ECombatGrid {
     COMBAT_GRID_CELLS = 0xbb,
     COMBAT_GRID_ROW_STRIDE = 0x11,
