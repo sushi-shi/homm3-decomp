@@ -1,21 +1,9 @@
-// Reconstructed Victor palette module (Catenary Systems): the stock
-// palettes and the colour tables the reduction code shares. No retail
-// body: only dropped code calls defaultpalette and rainbowpalette, so
-// /OPT:REF drops both (VC5's /O2 implies /Gy), but the tables are this
-// member's .rdata and retail links them (0x644130..0x644450). repfiles98
-// places the tables in the .data of the object between Victorversion and
-// wtaverage, the one that holds these two functions (0x416038..0x416196);
-// the colour-reduction member (colordither, colorscatter, their row
-// kernels) and convert8bitto1bit read them as externals. Retail pulls this
-// member after the bits member, through the colour-reduction member's
-// externals (docs/vc6/victor-library.md, "Period copies of the library").
-// Table names are invented; the functions are reconstructed from
-// repfiles98 (addresses below).
+// Stock palettes and lookup tables for ordered dithering and diffusion.
 #include "va.h"
 
 #include "victor.h"
 
-// Three RGB bits (red = 1, green = 2, blue = 4) -> standard VGA color index.
+// Three channel bits (blue = 1, green = 2, red = 4) -> VGA palette index.
 DATA(0x00644130) const unsigned char g_victorRgbToVgaIndex[8] = {
     0, 12, 10, 14, 9, 13, 11, 15
 };
@@ -87,8 +75,10 @@ DATA(0x00644350) const unsigned char g_victorModulo51[256] = {
 
 enum { victorSystemColors = 20, victorStaticColors = 10 };
 
-// repfiles98 0x416038: the 16 VGA colours of the default system palette
-// (entries 0..7 and 12..19) for an 8-bit image.
+// The 16 VGA colours of the default system palette (entries 0..7 and 12..19)
+// for an 8-bit image.
+//
+// Evidence: repfiles98 0x416038.
 OD_ADDRESS(0x007420a0, 0x78)
 int _export WINAPI defaultpalette(imgdes* srcimg)
 {
@@ -111,9 +101,12 @@ int _export WINAPI defaultpalette(imgdes* srcimg)
     return 16;
 }
 
-// repfiles98 0x4160b4: the first ten system colours, the 6x6x6 cube (red
-// slowest, from 255 down), twenty greys from 16 up and the last ten system
-// colours.
+// Palette indices
+//     0..9        10..225           226..245       246..255
+//    [system] [6x6x6 color cube] [20 gray steps] [system]
+//              white -> black      16 -> 244
+//
+// Blue varies fastest in the cube, red slowest.
 OD_ADDRESS(0x00742120, 0xe1)
 int _export WINAPI rainbowpalette(imgdes* srcimg)
 {

@@ -1,16 +1,9 @@
-// Reconstructed Victor resize module (Catenary Systems). No retail body:
-// only the print member's dropped code and resize itself call these
-// functions, so /OPT:REF drops every function below (VC5's /O2 implies
-// /Gy). The member is pulled by the print member's dropped code
-// (docs/vc6/victor-library.md, "Period copies of the library"). Each body
-// is reconstructed from the 1997 Victor build `repfiles98.dll` (addresses
-// below), where the module stands as one group (0x407630..0x407d98). The
-// archive's member (/Od SoD 3.1 game 0x7416c0..0x741dfc) keeps this order:
-// resize, the three row resamplers, the scale map and the overlap test
-// (external, too large to be saved for expansion). The masks step with
-// `ror`/`adc` in inline assembly; the byte resamplers' column loops are
-// assembly between C statements (unoptimized frames whose locals take the
-// name walk, docs/vc6/victor-library.md). Internal names are ours.
+// Victor image scaling. The printer shares the scale map builder.
+//
+// Evidence: Complete discards this member's functions. Chinese SoD 3.1 keeps
+// all six. The DLL addresses below refer to repfiles98.dll. The indexed and
+// RGB column loops use inline assembly. Their local names are fitted to
+// VC5's stack slots.
 #include "va.h"
 
 #include <stdlib.h>
@@ -36,19 +29,15 @@ static void victorResampleIndexedRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
     VictorScaleMap* columns, VictorScaleMap* rows, int width);
 
-// repfiles98 0x407630: resizes the source area into the destination area.
-// When both areas share one buffer and overlap, it resamples into a
-// temporary image and copies that back.
+// Use a temporary if the image regions overlap and allocation succeeds.
+// Otherwise write to the destination directly.
 //
-// The 1993 resize.c checks both ranges together. It and VIC32__.DLL
-// (0x407688) first form the logical AND of the two extents. VC5 gives
-// this test the short branches at 0x74173e and 0x741742. Separate zero
-// tests put the error return at the end and enlarge the aligned span by 16.
+// Evidence: The 1993 resize.c and VIC32__.DLL 0x407688 test both extents together.
 OD_ADDRESS(0x007416c0, 0x1ec)
 int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
 {
     int status;
-    int allocated = -14;
+    int allocated = BAD_MEM;
     VictorResampleRows resample;
     VictorScaleMap columns, rows;
     imgdes temporary;
@@ -61,21 +50,21 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
         (status = checkrange1_(desimg)) != 0)
         return status;
     if (srcimg->bmh->biBitCount != desimg->bmh->biBitCount)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     sourceWidth = CALC_WIDTH(srcimg);
     sourceHeight = CALC_HEIGHT(srcimg);
     width = CALC_WIDTH(desimg);
     height = CALC_HEIGHT(desimg);
     if ((width && height) == 0)
-        return -1;
+        return BAD_RANGE;
     if (srcimg->bmh->biBitCount == victorIndexedColor)
         resample = victorResampleIndexedRows;
     else if (srcimg->bmh->biBitCount == victorTrueColor)
         resample = victorResampleTrueColorRows;
     else
         resample = victorResampleMonochromeRows;
-    victorBuildScaleMap(&columns, width, sourceWidth);
-    victorBuildScaleMap(&rows, height, sourceHeight);
+    generate_ftable(&columns, width, sourceWidth);
+    generate_ftable(&rows, height, sourceHeight);
     if (columns.m_steps && rows.m_steps) {
         unsigned char* from;
         unsigned char* to;
@@ -92,15 +81,16 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
             + (target->bmh->biBitCount * target->stx >> 3);
         resample(from, to, srcimg, target, &columns, &rows, width);
         if (!allocated) {
-            // Both the DOS scratch copy and VIC32__.DLL (0x407793) test
-            // success here. VC5 already knows the last range check passed.
+            // Evidence: Both the DOS scratch copy and VIC32__.DLL (0x407793)
+            // test success here. VC5 already knows the last range check
+            // passed.
             if (status == 0)
                 status = copyimagebits(&temporary, desimg);
             freeimage(&temporary);
         }
         copyimagepalette(srcimg, desimg);
     } else {
-        status = -14;
+        status = BAD_MEM;
     }
     if (columns.m_steps)
         free(columns.m_steps);
@@ -109,7 +99,10 @@ int _export WINAPI resize(imgdes* srcimg, imgdes* desimg)
     return status;
 }
 
-// repfiles98 0x407c80: 8-bit rows, one byte a pixel. The column loops are assembly between C statements (an unoptimized frame).
+// Resample 8-bit rows, one byte per pixel.
+//
+// Evidence: repfiles98 0x407c80. The column loops use assembly inside an
+// unoptimized C frame.
 OD_ADDRESS(0x007418b0, 0x11e)
 static void victorResampleIndexedRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
@@ -186,7 +179,9 @@ static void victorResampleIndexedRows(unsigned char* source,
     }
 }
 
-// repfiles98 0x407b54: 24-bit rows, three bytes a pixel.
+// 24-bit rows, three bytes a pixel.
+//
+// Evidence: repfiles98 0x407b54.
 OD_ADDRESS(0x007419d0, 0x12d)
 static void victorResampleTrueColorRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
@@ -267,8 +262,10 @@ static void victorResampleTrueColorRows(unsigned char* source,
     }
 }
 
-// repfiles98 0x407950: monochrome rows, bit by bit. Each mask steps with
-// a `ror`/`adc` pair in assembly, which carries into its byte pointer.
+// Resample monochrome rows one bit at a time. When the mask wraps around,
+// advance to the next byte.
+//
+// Evidence: repfiles98 0x407950.
 OD_ADDRESS(0x00741b00, 0x1dc)
 static void victorResampleMonochromeRows(unsigned char* source,
     unsigned char* destination, imgdes* sourceImage, imgdes* destinationImage,
@@ -347,14 +344,17 @@ static void victorResampleMonochromeRows(unsigned char* source,
     }
 }
 
-// repfiles98 0x4078b8: a Bresenham bit map over the longer of the two
-// lengths. Enlarging, a set bit takes the next source pixel and a clear bit
-// repeats the last one; reducing, a set bit keeps the source pixel and a
-// clear bit skips it. VIC32__.DLL 0x4078d4 saves the source length
-// during the swap and sets the two counters before the step pointer.
-// The same order puts the pointer at [ebp+0x10] in the SoD loop.
+// A set bit consumes an input pixel and writes it. A clear bit repeats
+// the previous pixel when enlarging and skips a pixel when reducing.
+//
+//   Steps          1 1 0 1 0
+//   3 -> 5         A B B C C
+//   5 -> 3         A B - D -
+//
+// Evidence: repfiles98 0x4078b8. VIC32__.DLL 0x4078d4 saves the source length
+// during the swap and sets the counters before the step pointer.
 OD_ADDRESS(0x00741ce0, 0x93)
-void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
+void generate_ftable(VictorScaleMap* map, int length, int sourceLength)
 {
     map->m_enlarge = 1;
     map->m_count = length;
@@ -393,11 +393,11 @@ void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength)
     }
 }
 
-// repfiles98 0x40782c: 1 when two image areas in buffers of equal width
-// overlap in memory, else 0.
-// VIC32__.DLL 0x40782f loads both buffer bases after the swap and
-// before computing the four row addresses. SoD returns the initialized
-// result on a stride mismatch at 0x741d96.
+// Check for overlap only when the two buffers have the same row stride.
+//
+// Evidence: repfiles98 0x40782c. VIC32__.DLL 0x40782f loads both buffer
+// bases after the swap and before computing the four row addresses. SoD
+// returns the initialized result on a stride mismatch at 0x741d96.
 OD_ADDRESS(0x00741d80, 0x7c)
 int victorImageAreasOverlap(imgdes* first, imgdes* second)
 {

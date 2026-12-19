@@ -1,10 +1,7 @@
-// Reconstructed Victor palette-conversion module (Catenary Systems). No
-// retail body: only dropped code calls these functions, so /OPT:REF drops
-// every function below (VC5's /O2 implies /Gy). The member is pulled by the
-// allocation member's dropped view functions (docs/vc6/victor-library.md,
-// "Period copies of the library"). Each body is reconstructed from the
-// 1997 Victor build `repfiles98.dll` (addresses below), where the module
-// stands as one group (0x407d98..0x408196). Internal names are ours.
+// Victor conversion between RGB and indexed images.
+//
+// Evidence: Chinese SoD 3.1 keeps all four routines. The DLL addresses refer
+// to repfiles98.dll.
 #include "va.h"
 
 #include <stdarg.h>
@@ -13,15 +10,17 @@
 
 #include "victor.h"
 
-// repfiles98 0x407d98
+// Evidence: repfiles98 0x407d98.
 OD_ADDRESS(0x00740ac0, 0xa6)
 int _export WINAPI convertrgbtopal(int palcolors, imgdes* srcimg, imgdes* desimg)
 {
     return convertrgbtopalex(palcolors, srcimg, desimg, 0);
 }
 
-// repfiles98 0x407db0: a 24-bit image to an 8-bit one with an optimized
-// palette of the given size, matched in one of four modes.
+// A 24-bit image to an 8-bit one with an optimized palette of the given
+// size, matched in one of four modes.
+//
+// Evidence: repfiles98 0x407db0.
 OD_ADDRESS(0x00740b70, 0xbc)
 int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desimg, int mode)
 {
@@ -31,11 +30,11 @@ int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desi
         return status;
     if (srcimg->bmh->biBitCount != victorTrueColor
         || desimg->bmh->biBitCount != victorIndexedColor)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     if (!desimg->palette)
-        return -1;
+        return BAD_RANGE;
     if (palcolors < 2 || palcolors > 256 || mode < 0 || mode > 3)
-        return -5;
+        return BAD_FAC;
     status = SelectPalette_(srcimg, desimg, palcolors);
     if (!status)
         status = matchcolorimageex(srcimg, desimg, mode);
@@ -45,7 +44,7 @@ int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desi
     return status;
 }
 
-// Dead in retail (never called, SoD 3.1 /Od 0x740c30, unconfirmed):
+// Dead in retail (never called; SoD 3.1 /Od 0x740c30, unconfirmed in Complete):
 // Convert one row at a time from palette indices to 24-bit pixels.
 OD_ADDRESS(0x00740c30, 0x1a5)
 int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
@@ -62,14 +61,14 @@ int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
         return status;
     if (srcimg->bmh->biBitCount != victorIndexedColor
         || desimg->bmh->biBitCount != victorTrueColor)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     if (!srcimg->palette)
-        return -1;
+        return BAD_RANGE;
     set_rows_cols_(srcimg, desimg, &rows, &columns);
     rowBytes = columns * 3;
     indices = (unsigned char*)(malloc(columns * 4));
     if (!indices)
-        return -14;
+        return BAD_MEM;
     rgb = indices + columns;
     from = srcimg->ibuff + srcimg->stx
         + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
@@ -94,12 +93,13 @@ int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg)
     return status;
 }
 
-// Dead in retail (never called, SoD 3.1 /Od 0x740de0, unconfirmed):
-// Work in RGB on the selected area, then quantize the whole result.
+// Dead in retail (never called; SoD 3.1 /Od 0x740de0, unconfirmed in Complete):
+// Work in RGB on the selected area, then quantize the whole result. The
+// callback takes the extra arguments first. The table operation passes "sss"
+// for its three byte tables.
 //
-// The callback takes the extra arguments first. The archive tests 's'
-// at 0x740ebc and 0x740f08. The table operation passes "sss" for its
-// three byte tables. The precise pointer type is inferred.
+// Evidence: The archive tests 's' at 0x740ebc and 0x740f08. The precise
+// pointer type is inferred.
 OD_ADDRESS(0x00740de0, 0x26c)
 int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
                                     imgdes* desimg, char* szTypes, ...)

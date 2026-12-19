@@ -1,7 +1,8 @@
-// Reconstructed Victor image-copy module (Catenary Systems).
-// The print and resize code that calls it is discarded in Complete.
-// SoD retains all four functions. The DOS copy.c names both helpers.
-// The repfiles98.dll addresses below refer to the 1997 build.
+// Victor image copying.
+//
+// Evidence: The print and resize code that calls it is discarded in
+// Complete. SoD retains all four functions. The DOS copy.c names both
+// helpers. The repfiles98.dll addresses below refer to the 1997 build.
 #include "va.h"
 
 #include <stdlib.h>
@@ -12,7 +13,9 @@
 static int copy_bits(imgdes* source, imgdes* destination);
 static void copy_palette(imgdes* srcimg, imgdes* desimg);
 
-// repfiles98 0x403d44: the image area, then the palette.
+// Copy the palette only if the image area copied successfully.
+//
+// Evidence: repfiles98 0x403d44.
 OD_ADDRESS(0x00742780, 0x8c)
 int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg)
 {
@@ -22,7 +25,7 @@ int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg)
     return status;
 }
 
-// repfiles98 0x403fa0
+// Evidence: repfiles98 0x403fa0.
 OD_ADDRESS(0x00742810, 0x15)
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg)
 {
@@ -35,8 +38,10 @@ void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg)
     copy_palette(srcimg, desimg);
 }
 
-// Both public copy operations share the palette copy and DDB update.
-// VIC32 4.11 calls this routine at 0x403d32 and 0x403f8c.
+// If the destination has a bitmap, update its colour table after copying the
+// palette.
+//
+// Evidence: VIC32 4.11 calls this routine at 0x403d32 and 0x403f8c.
 static void copy_palette(imgdes* srcimg, imgdes* desimg)
 {
     if (srcimg->palette && desimg->palette
@@ -56,11 +61,12 @@ static void copy_palette(imgdes* srcimg, imgdes* desimg)
     }
 }
 
-// repfiles98 0x403de4: copies the common part of both image areas. The rows
-// run bottom-up when the destination lies below the source in its buffer,
-// so that an overlapping copy within one buffer reads each row before it is
-// overwritten (and each row moves with memmove, a call in the archive);
-// monochrome rows pass through a left-aligned scratch row.
+// Copy only the area both images can hold. If the destination starts lower
+// in the same buffer, work from the bottom up to avoid overwriting unread
+// rows. Use memmove within each row. Monochrome pixels pass through a
+// left-aligned scratch row.
+//
+// Evidence: repfiles98 0x403de4.
 OD_ADDRESS(0x007428b0, 0x1e9)
 static int copy_bits(imgdes* source, imgdes* destination)
 {
@@ -77,7 +83,7 @@ static int copy_bits(imgdes* source, imgdes* destination)
         (status = checkrange1_(destination)) == 0) {
         destinationDepth = destination->bmh->biBitCount;
         if (source->bmh->biBitCount != destinationDepth)
-            return victorUnsupportedBitDepth;
+            return BAD_BPP;
         set_rows_cols_(source, destination, &rows, &columns);
         firstSource = source->bmh->biHeight - source->sty - 1;
         firstDestination = destination->bmh->biHeight - destination->sty - 1;
@@ -106,7 +112,7 @@ static int copy_bits(imgdes* source, imgdes* destination)
         } else {
             scratch = (unsigned char*)(calloc((columns >> 3) + 4, 1));
             if (!scratch)
-                return -14;
+                return BAD_MEM;
             while (rows--) {
                 Align1bppBits_(scratch, from, source->stx, columns);
                 Store1bppBits_(to, scratch, destination->stx, columns);

@@ -1,23 +1,11 @@
-// Reconstructed Victor colour-matching module (Catenary Systems): lock 2
-// of the library's cleanup table (docs/vc6/victor-library.md, "The cleanup
-// table and the lock members"). Retail links only the lock cleanup: nothing
-// in the images matches colours, so /OPT:REF drops every other function
-// below (VC5's /O2 implies /Gy). The member has no .data or .rdata; its
-// state is .bss (not claimed). The bodies are reconstructed from the 1997
-// Victor build `repfiles98.dll` (addresses below), where the module stands
-// as one group (0x402248..0x403018). The definitions follow the archive's
-// member (/Od SoD 3.1 game 0x7344a0..0x735730), which VC5 emits in source
-// order; the octree's pool and node helpers, the palette sort and the
-// widest-axis scan are file statics that every caller expands, so the
-// archive has no body of them. The row matcher, both palette searches and
-// the key sort are hand assembly: framed functions that leave their
-// assembly through a C label, which keeps VC5 from optimizing or expanding
-// them (int3-padded, like the PCX kernels). Such an unoptimized frame takes
-// its locals in the walk of the function's 16-bucket name table (C1's
-// identifier hash, docs/vc6/data-layout.md, `check % 16`, ascending; within
-// a bucket the later declaration first), the first walked nearest EBP; the
-// kernels' local names are ours, chosen to give the archive's slots.
-// Internal names are ours where VICDEFS.H gives none.
+// Victor colour matching.
+//
+// Evidence: Complete needs only the lock cleanup. Chinese SoD 3.1 retains
+// twelve functions, starting at 0x7344a0. The other DLL addresses below
+// refer to repfiles98.dll. The row matcher, both palette searches and the
+// key sort use inline assembly. Their C labels preserve the original stack
+// frames. The local names are fitted to VC5's stack slots. See
+// docs/vc6/victor-library.md.
 #include "va.h"
 
 #include <stdlib.h>
@@ -49,17 +37,16 @@ typedef struct VictorSortedPalette {
 
 #define victorNoChild (VictorColorNode*)(-1)
 
-// VICDEFS.H's HSV palette entry.
+// Evidence: Victor 4.11 VICDEFS.H declares HSVTRIPLE.
 typedef struct tagHSVTRIPLE {
     unsigned char hue;
     unsigned char saturation;
     unsigned char value;
 } HSVTRIPLE;
 
-// The module's lock and its cleanup, entry 6 of g_victorModuleCleanups:
-// the table pulls this member through it (docs/vc6/victor-library.md).
-// Retail places the lock in this member's .bss, behind the uninitialized
-// statics (an explicit zero, see VIC_CRITICAL_SECTION in victor.h).
+// Evidence: Entry 6 of g_victorModuleCleanups keeps the lock in Complete.
+// The explicit zero places it behind the uninitialized statics in .bss. See
+// docs/vc6/victor-library.md.
 DATA(0x006aad98) static VIC_CRITICAL_SECTION g_victorLock2 = { 0 };
 
 // The module's state, shared by one match at a time under the lock: the
@@ -87,22 +74,18 @@ static int victorWidestAxis(const RGBQUAD* palette, int count);
 static void __cdecl victorSortByKey(unsigned short* order, unsigned int count,
                             const unsigned short* keys);
 
-// repfiles98 0x402248
+// Evidence: repfiles98 0x402248.
 OD_ADDRESS(0x007344a0, 0x14)
 int _export WINAPI matchcolorimage(imgdes* srcimg, imgdes* desimg)
 {
     return matchcolorimageex(srcimg, desimg, 1);
 }
 
-// repfiles98 0x40225c: maps each pixel of an 8- or 24-bit image to the
-// nearest colour of the destination's palette, through an octree (modes 0
-// and 1) or the palette sorted along its widest component (modes 2 and 3),
-// with error diffusion in modes 1 and 3. The output runs one row behind
-// the input. Its tests are written as the DOS sources write them (explicit
-// comparisons, the mode flags as if/else): with that front-end mass VC5
-// expands the tree builder with the pool and the root node and keeps the
-// insertion a call, the archive's split (bare truth tests leave a smaller
-// budget, which expands the insertion and calls the node helper instead).
+// Match an indexed or RGB image to the destination palette. Modes 0
+// and 1 use an octree, 2 and 3 a sorted palette. The odd modes dither.
+// Keep one row of lookahead so errors can carry to the next line.
+//
+// Evidence: repfiles98 0x40225c
 OD_ADDRESS(0x007344c0, 0x5c0)
 int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
 {
@@ -127,14 +110,14 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
         return status;
     if (srcimg->bmh->biBitCount == victorMonochrome
         || desimg->bmh->biBitCount != victorIndexedColor)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     if (srcimg->bmh->biBitCount == victorIndexedColor
         && (srcimg->palette == 0 || srcimg->colors == 0))
-        return -1;
+        return BAD_RANGE;
     if (desimg->palette == 0 || desimg->colors == 0)
-        return -1;
+        return BAD_RANGE;
     if (mode < 0 || mode > 3)
-        return -5;
+        return BAD_FAC;
     if (mode == 2 || mode == 3)
         useTree = 0;
     else
@@ -162,7 +145,7 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
         if (useTree == 1) {
             context = victorBuildColorTree(desimg->palette, desimg->colors);
             if (context == 0)
-                status = -14;
+                status = BAD_MEM;
             find = victorFindTreeColor;
         } else {
             sorted.m_palette = desimg->palette;
@@ -190,7 +173,7 @@ int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode)
         else if (sorted.m_order != 0)
             free(sorted.m_order);
     } else {
-        status = -14;
+        status = BAD_MEM;
     }
     if (g_victorMatchCache != 0)
         free(g_victorMatchCache);
@@ -214,9 +197,13 @@ void __cdecl victorDestroyLock2(void)
     }
 }
 
-// repfiles98 0x402600 (assembly): matches the previous row (kept behind the
-// new one) through the cache, diffusing 7/16, 3/16, 5/16 and 1/16 of each
-// error when dithering, then keeps the new row for the next call.
+// Match the previous row through the cache and keep the new one.
+// Dithering spreads the error at X in sixteenths.
+//
+//       X   7
+//   3   5   1
+//
+// Evidence: repfiles98 0x402600
 OD_ADDRESS(0x00734aa0, 0x309)
 static void WINAPI victorMatchRow(unsigned char* destination, unsigned char* rows,
                                   int count, int y, RGBQUAD* palette, void* context,
@@ -570,10 +557,9 @@ keepRow:
     }
 }
 
-// repfiles98 0x402cc8: an octree of depth 5 over the palette. Not static
-// (the archive keeps a body although matchcolorimageex expands it; there
-// the insertion stays a call once the pool and root have taken the nested
-// budget).
+// Build a five-level octree. Each leaf holds a palette index.
+//
+// Evidence: repfiles98 0x402cc8
 OD_ADDRESS(0x00734db0, 0x206)
 VictorColorNode* WINAPI victorBuildColorTree(RGBQUAD* palette, int colors)
 {
@@ -587,7 +573,7 @@ VictorColorNode* WINAPI victorBuildColorTree(RGBQUAD* palette, int colors)
     return root;
 }
 
-// repfiles98 0x4025d8; not static either (a body without callers).
+// Evidence: repfiles98 0x4025d8.
 OD_ADDRESS(0x00734fc0, 0x25)
 void __cdecl victorFreeColorTree(void)
 {
@@ -597,8 +583,10 @@ void __cdecl victorFreeColorTree(void)
         free(g_victorColorNodes);
 }
 
-// repfiles98 0x402d30: inserts each palette colour, creating nodes down to
-// a leaf, which records the colour's index.
+// Inserts each palette colour, creating nodes down to a leaf, which records
+// the colour's index.
+//
+// Evidence: repfiles98 0x402d30.
 OD_ADDRESS(0x00734ff0, 0x121)
 static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* root)
 {
@@ -632,8 +620,10 @@ static void victorAddTreeColors(RGBQUAD* palette, int count, VictorColorNode* ro
     }
 }
 
-// repfiles98 0x402df0: allocates the node pool for a tree of the given
-// depth and creates its root.
+// Allocates the node pool for a tree of the given depth and creates its
+// root.
+//
+// Evidence: repfiles98 0x402df0.
 static VictorColorNode* victorCreateColorTree(unsigned int depth)
 {
     RGBQUAD color;
@@ -649,8 +639,9 @@ static VictorColorNode* victorCreateColorTree(unsigned int depth)
     return root;
 }
 
-// repfiles98 0x402e48: takes the next node from the pool; a node at the
-// last level is a leaf with the colour.
+// Take a node from the pool. Only the leaves store colours.
+//
+// Evidence: repfiles98 0x402e48.
 static VictorColorNode* victorNewColorNode(const RGBQUAD* color, int depth)
 {
     VictorColorNode* node = 0;
@@ -670,9 +661,10 @@ static VictorColorNode* victorNewColorNode(const RGBQUAD* color, int depth)
     return node;
 }
 
-// repfiles98 0x402b8c (assembly): descends the octree as far as the colour
-// leads, then takes the nearest leaf under the last branch (or the leaf's
-// parent).
+// Descends the octree as far as the colour leads, then takes the nearest
+// leaf under the last branch (or the leaf's parent).
+//
+// Evidence: repfiles98 0x402b8c (assembly).
 OD_ADDRESS(0x00735120, 0x134)
 static int WINAPI victorFindTreeColor(int red, int green, int blue, void* context)
 {
@@ -804,9 +796,10 @@ done:
     return palno;
 }
 
-// repfiles98 0x402920 (assembly): searches outward from the sorted position
-// nearest the colour's key component until the key distance alone exceeds
-// the best full distance.
+// Searches outward from the sorted position nearest the colour's key
+// component until the key distance alone exceeds the best full distance.
+//
+// Evidence: repfiles98 0x402920 (assembly).
 OD_ADDRESS(0x00735260, 0x12a)
 static int WINAPI victorFindSortedColor(int red, int green, int blue, void* context)
 {
@@ -935,8 +928,10 @@ L110:
     return palno;
 }
 
-// repfiles98 0x402a4c: sorts the palette along its widest component and
-// fills the 256-entry lookup with the sorted position nearest each value.
+// Sorts the palette along its widest component and fills the 256-entry
+// lookup with the sorted position nearest each value.
+//
+// Evidence: repfiles98 0x402a4c.
 static int victorSortPalette(VictorSortedPalette* sorted)
 {
     unsigned short* keys;
@@ -947,7 +942,7 @@ static int victorSortPalette(VictorSortedPalette* sorted)
     int filled;
     sorted->m_order = (unsigned short*)(calloc(0x300, sizeof(unsigned short)));
     if (!sorted->m_order)
-        return -14;
+        return BAD_MEM;
     sorted->m_lookup = sorted->m_order + 0x100;
     keys = sorted->m_order + 0x200;
     sorted->m_axis = victorWidestAxis(sorted->m_palette, sorted->m_colors);
@@ -977,8 +972,9 @@ static int victorSortPalette(VictorSortedPalette* sorted)
     return 0;
 }
 
-// repfiles98 0x402eb4: the palette's widest component (0 blue, 1 green,
-// 2 red).
+// The palette's widest component (0 blue, 1 green, 2 red).
+//
+// Evidence: repfiles98 0x402eb4.
 static int victorWidestAxis(const RGBQUAD* palette, int count)
 {
     int minBlue = 255, minGreen = 255, minRed = 255;
@@ -1095,10 +1091,12 @@ finished:
     ;
 }
 
-// VICDEFS.H (4.11) declares both exports with HSVTRIPLE palettes; the
-// archive keeps them behind the key sort (/Od game 0x735450, 0x735610), and
-// the DOS COLPROC.C gives their operations. This build rounds each
-// quotient (the hue rescale, the minimum and the interpolations).
+// Round the hue, minimum intensity and intermediate colour values at each
+// division.
+//
+// Evidence: Victor 4.11 VICDEFS.H declares both exports with HSVTRIPLE
+// palettes. Chinese SoD at 0x735450 and 0x735610 puts them after the sort.
+// DOS COLPROC.C has both conversions.
 OD_ADDRESS(0x00735450, 0x1b2)
 void _export WINAPI hsv2rgb(HSVTRIPLE* hsvpal, RGBQUAD* rgbpal, int colors)
 {
@@ -1147,13 +1145,15 @@ void _export WINAPI hsv2rgb(HSVTRIPLE* hsvpal, RGBQUAD* rgbpal, int colors)
     }
 }
 
-// DOS COLPROC.C: the hue of a colour from its two larger components.
+// Compute hue from the two larger components.
+//
+// Evidence: DOS COLPROC.C.
 static int calchue(int angle, int col1, int col2, int min)
 {
     return ((angle << 8) + 120 * 256 * (col1 - min) / (col1 + col2 - (min << 1)) + 180) / 360;
 }
 
-// DOS COLPROC.C: the largest and smallest of three values.
+// Evidence: DOS COLPROC.C.
 static void maxmin(int* max, int* min, int val1, int val2, int val3)
 {
     if (val1 >= val2) {

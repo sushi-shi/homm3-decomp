@@ -1,12 +1,4 @@
-// Reconstructed Victor optimized-palette module (Catenary Systems): a
-// median cut over a 15-bit colour histogram. No retail body: only dropped
-// code calls these functions, so /OPT:REF drops every function below
-// (VC5's /O2 implies /Gy). The member is pulled by the palette-conversion
-// member's dropped code (docs/vc6/victor-library.md, "Period copies of the
-// library"). Each body is reconstructed from the 1997 Victor build
-// `repfiles98.dll` (addresses below), where the module stands as one group
-// (0x403360..0x403920). The histogram and sort kernels are hand assembly there and
-// in the archive. Internal names are ours.
+// Median-cut palette selection from a 15-bit color histogram.
 #include "va.h"
 
 #include <stdlib.h>
@@ -35,12 +27,15 @@ static void __cdecl victorHistogramRow(unsigned short* histogram,
                                        const unsigned char* pixels, int count);
 static void __cdecl victorSortColors(unsigned short* colors, unsigned int count, int axis);
 
-// repfiles98 0x403360: builds a palette of up to `colors` entries for the
-// common area of both images; a short palette is padded with its first
-// entry.
+// Split the most populous box with more than one color, sorting by the
+// widest channel and taking about half the pixels. Repeat until the
+// palette fills or no box can split. Pad with the first color.
+//
+//     sorted colors      A    B    C    D    E
+//     pixel counts       1    4    2    1    2
+//     after split       [   5   ] [     5     ]
 OD_ADDRESS(0x00742210, 0x44a)
-int SelectPalette_(imgdes* srcimg, imgdes* desimg,
-                                unsigned int palcolors)
+int SelectPalette_(imgdes* srcimg, imgdes* desimg, int palcolors)
 {
     int status = 0;
     unsigned int rows, columns;
@@ -56,11 +51,11 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
     set_rows_cols_(srcimg, desimg, &rows, &columns);
     histogram = (unsigned short*)(calloc(victorHistogramColors, sizeof(unsigned short)));
     if (!histogram)
-        return -14;
+        return BAD_MEM;
     victorHistogramImage(histogram, srcimg, rows, columns);
     boxes = (VictorColorBox*)(calloc(palcolors + 2, sizeof(VictorColorBox)));
     if (!boxes) {
-        status = -14;
+        status = BAD_MEM;
         goto freeHistogram;
     }
     used = 0;
@@ -69,7 +64,7 @@ int SelectPalette_(imgdes* srcimg, imgdes* desimg,
             ++used;
     list = (unsigned short*)(calloc(used, sizeof(unsigned short)));
     if (!list) {
-        status = -14;
+        status = BAD_MEM;
         goto freeBoxes;
     }
     total = 0;
@@ -132,8 +127,9 @@ freeHistogram:
     return status;
 }
 
-// repfiles98 0x4035e4: each box's pixel-weighted mean colour, in 5-bit
-// components.
+// Each box's pixel-weighted mean colour, in 5-bit components.
+//
+// Evidence: repfiles98 0x4035e4.
 static void victorAverageBoxes(const unsigned short* histogram,
                                const unsigned short* colors,
                                VictorColorBox* boxes, unsigned int count,
@@ -161,8 +157,9 @@ static void victorAverageBoxes(const unsigned short* histogram,
     }
 }
 
-// repfiles98 0x4036d0: sorts a box's colours along its widest component
-// (0 blue, 1 green, 2 red).
+// Sorts a box's colours along its widest component (0 blue, 1 green, 2 red).
+//
+// Evidence: repfiles98 0x4036d0.
 static void victorSortBox(VictorColorBox* box, unsigned short* colors)
 {
     unsigned short* first = colors + box->m_first;
@@ -204,7 +201,7 @@ static void victorSortBox(VictorColorBox* box, unsigned short* colors)
     victorSortColors(first, count, axis);
 }
 
-// repfiles98 0x4037ac: the histogram of an image area, bottom row first.
+// Start at the top of the selected area in a bottom-up DIB.
 static void victorHistogramImage(unsigned short* histogram, imgdes* image,
                                  unsigned int rows, unsigned int columns)
 {
@@ -216,10 +213,10 @@ static void victorHistogramImage(unsigned short* histogram, imgdes* image,
     }
 }
 
-// repfiles98 0x4037fc (assembly): counts each BGR pixel's 5-5-5 colour,
-// saturating at 0xfffe. Hand assembly in the archive too (the /Od game's
-// 0x742660): its loop leaves the block for the C label, so VC5 keeps the
-// kernel out of line, unoptimized and int3-padded, like the PCX kernels.
+// Count each color in a 5:5:5 histogram, saturating at 0xfffe.
+//
+//     index bits    14..10   9..5   4..0
+//                   RRRRR    GGGGG  BBBBB
 OD_ADDRESS(0x00742660, 0x47)
 static void __cdecl victorHistogramRow(unsigned short* histogram,
                                        const unsigned char* pixels, int count)
@@ -252,11 +249,8 @@ finished:
     ;
 }
 
-// repfiles98 0x403848 (assembly): Shell sort (gaps 1, 4, 13, ...) on one
-// 5-bit component, largest first. Hand assembly in the archive (the /Od
-// game's 0x7426b0), its frame holding the shift, the key, the item and
-// the gap (VC5 lays an __asm function's locals out in descending name
-// order).
+// Shell sort on the selected component, largest first. Start with a
+// gap from the sequence 1, 4, 13, ... and work back down to one.
 OD_ADDRESS(0x007426b0, 0xcf)
 static void __cdecl victorSortColors(unsigned short* colors, unsigned int count, int axis)
 {

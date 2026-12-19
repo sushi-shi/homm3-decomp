@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
-// Image dimensions and palette classification from VICDEFS.H.
+// Image dimensions and palette classification.
+//
+// Evidence: Victor 4.11 VICDEFS.H.
 #define BUFFER_BYTES(bits) ((((bits) + 31) & ~31) >> 3)
 #define CALC_WIDTH(image) ((image)->endx - (image)->stx + 1)
 #define CALC_HEIGHT(image) ((image)->endy - (image)->sty + 1)
@@ -15,20 +17,58 @@ extern "C" {
 #define isPaletteColorImage(image) \
     ((image)->bmh->biBitCount == 8 && ((image)->imgtype & IMGTYPE_GRAYSCALE) == 0)
 
-// 0x6038b0: stdcall validator, ret 4. It checks the descriptor/buffer and
-// bitmap header, normalizes region endpoints, and returns a signed status.
 int _export WINAPI checkrange_(imgdes* image);
 int _export WINAPI updatebitmapcolortable(imgdes* image);
 void _export WINAPI CreateDefaultPalette_(imgdes* image);
-// Provisional identity from the HDC/start/count/RGBQUAD call ABI at
-// 0x603871 and 0x603a93: dynamically supplied DIB color-table setter.
+// Resolve both GDI functions at run time on systems with DIB sections.
 typedef UINT (WINAPI *VictorSetDibColorTable)(HDC, UINT, UINT, const RGBQUAD*);
 extern VictorSetDibColorTable g_victorSetDibColorTable;
 typedef HBITMAP (WINAPI *VictorCreateDibSection)(HDC, const BITMAPINFO*,
                                                UINT, void**, HANDLE, DWORD);
 extern VictorCreateDibSection g_victorCreateDibSection;
-// Provisional semantic name for the validator's -26 status.
-enum { victorUnsupportedBitDepth = -26 };
+// Victor 4.11 status codes used by these modules.
+#define BAD_RANGE    -1
+#define BAD_DSK      -3
+#define BAD_OPN      -4
+#define BAD_FAC      -5
+#define BAD_TIFF     -6
+#define BAD_CMP      -9
+#define BAD_CRT      -10
+#define BAD_DIB      -12
+#define BAD_MEM      -14
+#define BAD_PCX      -16
+#define PRT_ERR      -18
+#define BAD_TGA      -25
+#define BAD_BPP      -26
+#define BAD_BMP      -27
+#define BAD_IBUF     -42
+#define BAD_JPEG     -43
+#define TOO_CPLX     -44
+#define TIFF_NOPAGE  -51
+#define BAD_PTR      -52
+
+#define PRTDEFAULT   0
+#define PRTHALFTONE  1
+#define PRTSCATTER   2
+#define COLORSCATTER16  0
+#define COLORSCATTER256 1
+#define COLORDITHER16   COLORSCATTER16
+#define COLORDITHER256  COLORSCATTER256
+
+// A colour-matching mode is a number from 0 to 3: the octree without and
+// with error diffusion, then the sorted palette without and with it.
+//
+// Evidence: VICDEFS.H names the modes in the enumeration CR_VAR
+// (CR_OCTREENODIFF, CR_OCTREEDIFF, CR_TSDNODIFF, CR_TSDDIFF, bounded by
+// CR_LOW and CR_HIGH). Declaring it here gives every module six more
+// symbols. VC5 then assigns other registers in victorAddTreeColors (SoD
+// 3.1 0x734ff0), whose section shrinks from 304 to 288 bytes and changes
+// which folded copies the stock link keeps. See docs/vc6/victor-library.md.
+
+#define VIEWOPTPAL  0
+#define VIEWDITHER  1
+#define VIEWSCATTER 2
+
 enum VictorPixelDepth {
     victorMonochrome = 1,
     victorFourBitColor = 4,
@@ -38,26 +78,16 @@ enum VictorPixelDepth {
 int _export WINAPI checkrange1_(imgdes* image);
 void __cdecl set_rows_cols_(imgdes* srcimg, imgdes* desimg,
                                       unsigned int* rows, unsigned int* cols);
-int __cdecl victorDecodeRleBytes(unsigned char* destination,
-                                 unsigned char* source, int count);
-void __cdecl victorUnpackFourPlanes(unsigned char* destination,
-                                    const unsigned char* source,
-                                    int planeStride, int pixels);
-void __cdecl victorConvertRgbPlanesToBgr(unsigned char* destination,
-                                       const unsigned char* source, int stride);
 void _export WINAPI Store1bppBits_(unsigned char* des,
                                 unsigned char* sbuff, int stx, int bits2mov);
 void _export WINAPI Align1bppBits_(unsigned char* dbuff,
                                  unsigned char* src, int stx, int bits2mov);
 
-// Functions without a retail body (dropped by /OPT:REF) that other members'
-// dropped code calls; reconstructed from repfiles98.dll (addresses at the
-// definitions). Internal names are ours.
 int calc_DIBcolors_(BITMAPINFOHEADER* bmHdr);
 int _export WINAPI copyimage(imgdes* srcimg, imgdes* desimg);
 int _export WINAPI copyimagebits(imgdes* srcimg, imgdes* desimg);
 void _export WINAPI copyimagepalette(imgdes* srcimg, imgdes* desimg);
-// VICDEFS.H lists this bit-run writer among the local routines.
+// Evidence: VICDEFS.H lists this bit-run writer among the local routines.
 void drawRepBits_(int bitpos, unsigned char* dbuff, int bits2wrt, int bits2unpack);
 void victorClearBits(unsigned char* destination, int offset, int count);
 // A resampling bit map: bit i of m_steps (from the top bit of the first
@@ -68,7 +98,7 @@ typedef struct VictorScaleMap {
     unsigned int m_count;
     int m_enlarge;
 } VictorScaleMap;
-void victorBuildScaleMap(VictorScaleMap* map, int length, int sourceLength);
+void generate_ftable(VictorScaleMap* map, int length, int sourceLength);
 void _export WINAPI zeroimgdes(imgdes* image);
 int _export WINAPI allocDIB(imgdes* image, int iwidth, int ilength, int bppixel);
 void _export WINAPI copyimgdes(imgdes* srcimg, imgdes* desimg);
@@ -78,22 +108,26 @@ int _export WINAPI victowinpal(imgdes* srcimg, HPALETTE* hPal);
 int _export WINAPI convertrgbtopalex(int palcolors, imgdes* srcimg, imgdes* desimg, int mode);
 int _export WINAPI convertpaltorgb(imgdes* srcimg, imgdes* desimg);
 int _export WINAPI matchcolorimageex(imgdes* srcimg, imgdes* desimg, int mode);
-int SelectPalette_(imgdes* srcimg, imgdes* desimg,
-                                unsigned int palcolors);
+int _export WINAPI usetable(const unsigned char* redtab, const unsigned char* grntab,
+                            const unsigned char* blutab, imgdes* srcimg, imgdes* desimg);
+int table_mod_(const unsigned char* redtab, const unsigned char* grntab,
+               const unsigned char* blutab, imgdes* srcimg, imgdes* desimg);
+int SelectPalette_(imgdes* srcimg, imgdes* desimg, int palcolors);
 int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode);
 int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode);
-void ConvertPalToRGB_(unsigned char* buff, int pels2conv, const RGBQUAD* palette);
+void ConvertPalToRGB_(unsigned char* buff, unsigned int pels2conv, RGBQUAD* palette);
 int _export WINAPI defaultpalette(imgdes* srcimg);
 int _export WINAPI rainbowpalette(imgdes* srcimg);
-// The palette member's colour tables (docs/vc6/victor-library.md).
+// Shared palette tables.
 extern const unsigned char g_victorRgbToVgaIndex[8];
 extern const unsigned char g_victorColorCubeIndices[216];
 extern const unsigned char g_victorOrderedDither[64];
 extern const unsigned char g_victorDivide51[256];
 extern const unsigned char g_victorModulo51[256];
-// VICDEFS.H, "Local routines": runs an operation on 24-bit images over a
-// palette image. `ipfct` is called with the extra arguments (one per
-// character of szTypes), then the RGB source and destination.
+// Run a 24-bit operation on an indexed image. Pass ipfct one extra argument
+// per character of szTypes, followed by the RGB source and destination.
+//
+// Evidence: VICDEFS.H lists this function among the local routines.
 int _cdecl processPaletteColorImage(int (WINAPI *ipfct)(), imgdes* srcimg,
                                     imgdes* desimg, char* szTypes, ...);
 void victorSetupDiffusion(int stride, int step);
@@ -102,10 +136,7 @@ void victorDitherRow(unsigned char* destination, const unsigned char* source,
 void victorDiffuseRow(unsigned char* destination, unsigned char* errors,
                       int width, int y);
 
-// The row-combining driver of the two-image operations (addimage,
-// wtaverage, cover and the rest): each row of the two sources, palette
-// rows expanded to RGB, goes through the operation into the destination.
-// VICDEFS.H gives the callback three mutable byte pointers and an int.
+// Two-image operations can use the second input row as their output.
 typedef void (*VictorRowOperation)(unsigned char* first,
                                    unsigned char* second,
                                    unsigned char* destination,
@@ -113,23 +144,9 @@ typedef void (*VictorRowOperation)(unsigned char* first,
 int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
                   VictorRowOperation twofct, BOOL allowOneBitFctn);
 
-// Provisional role name. The allocation worker uses the fifth argument to
-// select a DIB section versus a single global-memory allocation.
 extern unsigned int g_victorDibMode;
 
-// Victor's per-module lock, as VICDEFS.H (4.11 and 4.25) declares it. Each
-// of the eight cleanups at 0x604620..0x604700 runs `if (initialized) {
-// DeleteCriticalSection(&cs); initialized = 0; }` on one record, the flag
-// at +0x18. Modules enter and leave through the two macros, which
-// initialize the section on first use.
-// Each module defines its lock with an initializer: the period DLLs keep
-// every lock in .data (4.11: colour matching 0x41e108, cover 0x41e12c,
-// print 0x41e184, BMP 0x41e258, JPEG 0x41e678, TGA 0x41e70c, TIFF
-// 0x41ea30, wtaverage 0x41f080), and VC5 emits an all-zero initializer
-// into .bss behind the object's uninitialized statics. Retail has each lock
-// there: behind the two weights, cover's two values, the six colour-matching
-// pointers, the print state's 36 bytes and the seven TGA and BMP values,
-// the sizes of those modules' .bss in the 4.11 and 4.25 DLLs.
+// Each module initializes its critical section on first use.
 typedef struct {
     CRITICAL_SECTION cs;
     BOOL initialized;
@@ -145,11 +162,7 @@ SIZE(VIC_CRITICAL_SECTION, 0x1c);
 #define LEAVE_CRITICAL_SECTION(critSect) \
     LeaveCriticalSection(&critSect.cs)
 
-// g_victorModuleCleanups in viccore.c references each lock cleanup.
-// Each module defines the cleanup for its own VIC_CRITICAL_SECTION
-// (locks 0..7: wtavg.c, cover.c, colproc.c,
-// prtimage.c, savejpg.c, savetif.c, savetga.c,
-// savebmp.c). Names are invented.
+// Each module releases its own lock through the cleanup table.
 void __cdecl victorDestroyLock0(void);
 void __cdecl victorDestroyLock1(void);
 void __cdecl victorDestroyLock2(void);

@@ -823,8 +823,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000633a0	0x494	func	_loadpcx@8	savepcx	external	masked body (1172 bytes, 23 relocations) unique at a census start
 0x00063840	0x127	func	_pcxinfo@8	savepcx	external	masked body (295 bytes, 3 relocations) unique at a census start
 0x00063970	0x13c	func	_loadpcxpalette@8	savepcx	external	masked body (316 bytes, 8 relocations) unique at a census start
-0x00063ab0	0x53	func	_victorDecodeRleBytes	savepcx	internal	masked body (83 bytes, 0 relocations) unique at a census start
-0x00063b10	0x63	func	_victorUnpackFourPlanes	savepcx	internal	masked body (99 bytes, 0 relocations) unique at a census start
+0x00063ab0	0x53	func	_unpackpcx_	savepcx	internal	masked body (83 bytes, 0 relocations) unique at a census start
+0x00063b10	0x63	func	_conv4to8_	savepcx	internal	masked body (99 bytes, 0 relocations) unique at a census start
 0x00063b80	0x34	func	_victorConvertRgbPlanesToBgr	savepcx	internal	masked body (52 bytes, 0 relocations) unique at a census start
 0x00063cc0	0x84	func	_Store1bppBits_@16	onebit	external	masked body (132 bytes, 2 relocations) unique at a census start
 0x00063d50	0x73	func	_Align1bppBits_@16	onebit	external	masked body (115 bytes, 1 relocations) unique at a census start

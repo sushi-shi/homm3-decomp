@@ -1,13 +1,6 @@
-// Reconstructed Victor two-image module (Catenary Systems): the row driver
-// of the operations that combine two images (addimage, wtaverage, cover and
-// the rest), `twoimagefcts_` in the DOS library's TWOIMAGE.C. The 4.11 DLL
-// keeps it and its palette helper as an object of their own (0x414b5c, the
-// helper 0x414f40), between the LZW codecs and `usetable` in the DLL's
-// alphabetical module order, and every two-image operation calls it there.
-// The cleanup table pulls in the members containing wtaverage and
-// cover. Both reference this driver. Complete drops it with /OPT:REF,
-// while SoD keeps it at 0x741270. The repfiles98.dll addresses below
-// refer to the 1997 build.
+// Row driver shared by cover, wtaverage and other two-image operations.
+//
+// Evidence: Complete discards it. SoD retains it.
 #include "va.h"
 
 #include <stdlib.h>
@@ -17,9 +10,8 @@
 
 typedef int (__stdcall* VictorValidator)(imgdes* image);
 
-// repfiles98 0x415258: a 24-bit copy of a palette image (rgb), a view of
-// it over the image's area (area) and a view of the image over its whole
-// bitmap (view).
+// Make a 24-bit copy of the entire destination, keeping a descriptor
+// for just the selected area of that copy.
 static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
                                    imgdes* area)
 {
@@ -36,9 +28,13 @@ static int victorPaletteImageAsRgb(imgdes* image, imgdes* view, imgdes* rgb,
     return status;
 }
 
-// repfiles98 0x414e80: runs the operation over the rows the three areas
-// share. Palette images (not grey) are combined in RGB through a 24-bit
-// copy of the destination, reduced back to 256 colours at the end.
+// Process the intersection of the three area sizes. For indexed color,
+// expand each input row and convert the full output back at the end.
+//
+//     srcimg  --> row      --+
+//                            +--> twofct --> otherRow --> target
+//     oprimg  --> otherRow --+
+//     target  =   desimg, or the selected area of the RGB copy
 OD_ADDRESS(0x00741270, 0x44a)
 int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
                   VictorRowOperation twofct, BOOL allowOneBitFctn)
@@ -69,7 +65,7 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
         (status = validate(oprimg)) == 0 && (status = validate(desimg)) == 0) {
         bits = srcimg->bmh->biBitCount;
         if (bits != desimg->bmh->biBitCount || bits != oprimg->bmh->biBitCount)
-            return victorUnsupportedBitDepth;
+            return BAD_BPP;
         set_rows_cols_(srcimg, oprimg, &height, &width);
         set_rows_cols_(srcimg, desimg, &otherHeight, &otherWidth);
         if (height > otherHeight)
@@ -87,7 +83,7 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
             length = copy * 3;
         row = (unsigned char*)(malloc(length * 2));
         if (!row)
-            return -14;
+            return BAD_MEM;
         otherRow = row + length;
         if (palette == TRUE) {
             status = victorPaletteImageAsRgb(desimg, &view, &rgb, &area);
@@ -140,7 +136,6 @@ int twoimagefcts_(imgdes* srcimg, imgdes* oprimg, imgdes* desimg,
             freeimage(&rgb);
         }
     done:
-        // The row allocation is also released if the palette conversion fails.
         free(row);
     }
     return status;

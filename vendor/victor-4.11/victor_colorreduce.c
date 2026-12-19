@@ -1,16 +1,5 @@
-// Reconstructed Victor colour-reduction module (Catenary Systems): ordered
-// dither (`colordither`) and error diffusion (`colorscatter`) to the
-// 16-colour VGA palette or a 6x6x6 colour cube. No retail body: only
-// dropped code calls these functions, so /OPT:REF drops every function
-// below (VC5's /O2 implies /Gy). The allocation member's dropped view code
-// names both entry points (docs/vc6/victor-library.md, "Period copies of
-// the library"). Each body is reconstructed from the 1997 Victor build
-// `repfiles98.dll` (addresses below), where the module stands as one group
-// (0x401a94..0x402248). The archive's member (/Od SoD 3.1 game
-// 0x740370..0x740ab2) keeps the definitions in this order. The row kernels
-// and ConvertPalToRGB_ are hand assembly that leaves through a C label
-// (unoptimized, int3-padded), as in the archive. The tables they read are
-// the palette member's. Internal names are ours.
+// Ordered dithering and error diffusion to the VGA palette or a 6x6x6
+// color cube. The palette tables live in victor_palette.c.
 #include "va.h"
 
 #include <stdlib.h>
@@ -32,8 +21,11 @@ static void victorDitherVgaRow(unsigned char* destination,
 static void victorScatterRow(unsigned char* destination, unsigned char* errors,
                              int count, int y, int mode);
 
-// repfiles98 0x401a94: ordered dither of an 8- or 24-bit image to an 8-bit
-// one, with the VGA colours (mode 0) or the colour cube.
+// Mode zero scales the 8x8 thresholds by five for the VGA palette.
+//
+// Retail bug: Both reduction routines scale the destination x by the
+// input pixel size. For RGB input this advances three bytes per column
+// in the one-byte output.
 OD_ADDRESS(0x00740370, 0x239)
 int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
 {
@@ -50,7 +42,7 @@ int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
     int rowBytes;
     unsigned char* indices;
     unsigned char* rgb;
-    if (colorMode == 0) {
+    if (colorMode == COLORDITHER16) {
         scale = 5;
         ditherRow = victorDitherVgaRow;
         setPalette = defaultpalette;
@@ -70,9 +62,9 @@ int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
     if ((srcimg->bmh->biBitCount != victorIndexedColor
          && srcimg->bmh->biBitCount != victorTrueColor)
         || desimg->bmh->biBitCount != victorIndexedColor)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     if (!desimg->palette)
-        return -1;
+        return BAD_RANGE;
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
     from = srcimg->ibuff + srcimg->stx * bytesPerPixel
         + srcimg->buffwidth * (srcimg->bmh->biHeight - srcimg->sty - 1);
@@ -82,7 +74,7 @@ int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
     rowBytes = bytesPerPixel * columns;
     indices = (unsigned char*)(calloc(columns * 4 + 4, 1));
     if (!indices)
-        return -14;
+        return BAD_MEM;
     rgb = indices + ((columns + 3) & ~3);
     for (y = 0; y < rows; ++y) {
         memcpy(rgb, from, rowBytes);
@@ -101,9 +93,8 @@ int _export WINAPI colordither(imgdes* srcimg, imgdes* desimg, int colorMode)
     return status;
 }
 
-// repfiles98 0x401d64 (assembly): ordered dither of a BGR row to the 6x6x6
-// cube; each component is 51 times a level plus a remainder that the
-// threshold rounds up or down.
+// The remaining pixel count selects a threshold from right to left.
+// Round each channel to one of six levels and index by B + 6*G + 36*R.
 OD_ADDRESS(0x007405b0, 0x92)
 static void victorDitherCubeRow(unsigned char* destination,
                                 const unsigned char* source, int count,
@@ -166,8 +157,9 @@ finished:
     __asm pop ebp
 }
 
-// repfiles98 0x401df8 (assembly): ordered dither of a BGR row to the eight
-// pure VGA colours.
+// Ordered dither of a BGR row to the eight pure VGA colours.
+//
+// Evidence: repfiles98 0x401df8 (assembly).
 OD_ADDRESS(0x00740650, 0x58)
 static void victorDitherVgaRow(unsigned char* destination,
                                const unsigned char* source, int count,
@@ -214,8 +206,10 @@ finished:
     __asm pop ebp
 }
 
-// repfiles98 0x401e54: Floyd-Steinberg error diffusion of an 8- or 24-bit
-// image to an 8-bit one; the output runs one row behind the input.
+// Floyd-Steinberg error diffusion converts 8- or 24-bit pixels to an 8-bit
+// image. The output follows one row behind the input.
+//
+// Evidence: repfiles98 0x401e54.
 OD_ADDRESS(0x007406b0, 0x20d)
 int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
 {
@@ -237,7 +231,7 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
     if ((srcimg->bmh->biBitCount != victorIndexedColor
          && srcimg->bmh->biBitCount != victorTrueColor)
         || desimg->bmh->biBitCount != victorIndexedColor)
-        return victorUnsupportedBitDepth;
+        return BAD_BPP;
     bytesPerPixel = srcimg->bmh->biBitCount >> 3;
     base = srcimg->ibuff;
     from = base + srcimg->stx * bytesPerPixel;
@@ -250,7 +244,7 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
     ++rows;
     indices = (unsigned char*)(malloc((columns * 3 + 8) * 2 + columns));
     if (!indices)
-        return -14;
+        return BAD_MEM;
     errors = indices + ((columns + 6) & ~3);
     for (y = 0; y < rows; ++y) {
         memcpy(errors, from, rowBytes);
@@ -265,7 +259,7 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
         }
     }
     free(indices);
-    if (colorMode == 0)
+    if (colorMode == COLORSCATTER16)
         defaultpalette(desimg);
     else
         rainbowpalette(desimg);
@@ -275,10 +269,12 @@ int _export WINAPI colorscatter(imgdes* srcimg, imgdes* desimg, int colorMode)
     return status;
 }
 
-// repfiles98 0x402090 (assembly): quantizes the previous row (kept behind
-// the new one) component by component, spreads 7/16, 3/16, 5/16 and 1/16
-// of each error to the neighbours, then keeps the new row for the next
-// call. The two counts are C ahead of the assembly.
+// Quantize the previous row and spread each channel's error. The first
+// call just saves a row. Each subsequent call emits the saved row and
+// keeps the new one with the accumulated error.
+//
+//     saved row       .     X    7/16
+//     new row       3/16  5/16   1/16
 OD_ADDRESS(0x007408c0, 0x19d)
 static void victorScatterRow(unsigned char* destination, unsigned char* errors,
                              int count, int y, int mode)
@@ -446,10 +442,13 @@ finished:
     ;
 }
 
-// repfiles98 0x401d0c (assembly): palette indices to BGR triples in place.
-// The indices move to the end of the 3-byte-per-pixel row first.
+// Copy the indices into the last third so the output can grow in place.
+//
+//     before   i0 i1 i2 | .. .. .. | .. .. ..
+//     moved    i0 i1 i2 | .. .. .. | i0 i1 i2
+//     result   B0 G0 R0 | B1 G1 R1 | B2 G2 R2
 OD_ADDRESS(0x00740a60, 0x52)
-void ConvertPalToRGB_(unsigned char* buff, int pels2conv, const RGBQUAD* palette)
+void ConvertPalToRGB_(unsigned char* buff, unsigned int pels2conv, RGBQUAD* palette)
 {
     __asm {
         cld
