@@ -262,6 +262,25 @@ class MixedTest(unittest.TestCase):
         self.assertEqual(" ".join(d.text.split()),
                          "The fort page. Each row is a dwelling, its creature and its growth.")
 
+    def test_layout_diagrams_keep_their_coordinates(self):
+        for diagram in (
+            "// player    AI      contents\n// +0x108    +0x18   production\n"
+            "// +0x128    +0x38   values\n",
+            "// +0x1f6a0  +----------------------+\n//           | setup options        |\n"
+            "// +0x1f86c  +----------------------+\n",
+            "//   0..12    color and hero IDs\n// 126..141   visit flags\n"
+            "// 142        placement help\n// 143..144   artifact offers\n",
+            "// Byte offsets\n//   +0x18           +0x34\n//   [ skill slots ] | [ towns ]\n"
+            "//             ^        ^\n//            -1        0\n",
+        ):
+            with self.subTest(diagram=diagram):
+                source = diagram + "//\n// Evidence: Copy at 0x58f750.\nint x;\n"
+                self.assertEqual(cleaned(source), diagram + "int x;\n")
+
+    def test_address_table_is_still_evidence(self):
+        text = "// +0x18    0x45f880\n// +0x34    0x58f750\nint x;\n"
+        self.assertEqual(cleaned(text), "int x;\n")
+
     def test_hex_dump_rows(self):
         d = decide("// The rows of the base class's table:\n//     0056cbe0 004ec560 00617d9a\n"
                    "//     0056cd00 0056ce50\n")
