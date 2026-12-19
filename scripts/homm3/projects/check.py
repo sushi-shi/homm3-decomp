@@ -324,18 +324,40 @@ def cmake_compiles(root: Path) -> dict[str, dict[str, list[str]]]:
     return found
 
 
+def vcxproj_sources(root: Path) -> dict[str, set[str]]:
+    """{CMake target: tree paths of its ClCompile items} of the converted
+    Visual Studio projects under `root/src`, read back from the XML."""
+    import xml.etree.ElementTree as ElementTree
+    found: dict[str, set[str]] = {}
+    for path in sorted((root / "src").rglob("*.vcxproj")):
+        directory = path.parent.relative_to(root).as_posix()
+        items = ElementTree.parse(path).getroot().iter(
+            "{http://schemas.microsoft.com/developer/msbuild/2003}ClCompile")
+        found[cmake_target(path.stem)] = {
+            posixpath.normpath(posixpath.join(directory, item.get("Include").replace("\\", "/")))
+            for item in items if item.get("Include")}
+    return found
+
+
+def cmake_target(name: str) -> str:
+    from homm3.projects import cmake
+    return cmake.target(name)
+
+
 def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
     """(problems, summary) of the clean tree's .dsp, .dsw and CMakeLists.txt
     files under `root` against the configured build: every unit's compiler
     line in both, the include directories (less the build's staged
     overlays), each program's link line (its libraries, then the archives of
     the projects it depends on, against retail's line), options and resource
-    script."""
+    script; and each converted Visual Studio project's sources against the
+    CMake target's."""
     from homm3.build import link
     from homm3.core.project import Project as Pins
     from homm3.projects import cmake
     projects, depends = _read_tree(root)
     built = cmake_compiles(root)
+    converted = vcxproj_sources(root)
     names = model.conventions()
     outputs = {project.output.lower(): name for name, (_d, project) in projects.items()}
     problems, summary = [], []
@@ -366,6 +388,13 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
                                   edges, includes)
         for project_name, units in checked.items():
             ours = built.get(cmake.target(project_name), {})
+            studio = converted.get(cmake.target(project_name))
+            if studio is None:
+                problems.append(f"{image} {project_name}: no converted .vcxproj")
+            elif studio != set(ours):
+                problems.append(f"{image} {project_name}: the .vcxproj compiles "
+                                f"{sorted(studio - set(ours))[:3]} and not "
+                                f"{sorted(set(ours) - studio)[:3]}, unlike CMake")
             for unit in units:
                 source, flags = edges[unit]
                 if source not in ours:
@@ -399,7 +428,8 @@ def evaluate_tree(root: Path) -> tuple[list[str], list[str]]:
                                 f"names {named}")
         summary.append(f"{image}: {sum(len(u) for u in checked.values())} units of "
                        f"{', '.join(checked)} compile as configured in the .dsp files and "
-                       f"CMake; link line {' '.join(ours)}")
+                       f"CMake, the .vcxproj files list the same sources; "
+                       f"link line {' '.join(ours)}")
     return problems, summary
 
 
