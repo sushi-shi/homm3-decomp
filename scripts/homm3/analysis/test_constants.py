@@ -5,7 +5,7 @@ import unittest
 
 from homm3.analysis.constants import (
     Entry, Index, Literal, evaluate, load_reviewed, parse_int, partition, resolve,
-    scan_literals, scan_source)
+    scan_literals, scan_source, scan_tree)
 
 
 def _entries(source, path="x.h"):
@@ -15,6 +15,19 @@ def _entries(source, path="x.h"):
 
 
 class ParseTests(unittest.TestCase):
+    def test_only_the_reconstructed_vendor_library_is_indexed(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            for path, name in (("src/game.cpp", "sizeGame"),
+                               ("vendor/victor-4.11/savepcx.c", "sizePcx"),
+                               ("vendor/zlib/zutil.h", "sizeZlib"),
+                               ("include/vendor/sdk.h", "sizeSDK")):
+                f = root / path
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text("enum { " + name + " = 1 };\n")
+            self.assertEqual({row.name for row in scan_tree(root)}, {"sizeGame", "sizePcx"})
+            self.assertEqual([row.name for row in scan_tree(root, ("src",))], ["sizeGame"])
+
     def test_integer_literals(self):
         self.assertEqual(parse_int("0x9c"), 156)
         self.assertEqual(parse_int("156u"), 156)
