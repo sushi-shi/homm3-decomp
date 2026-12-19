@@ -96,6 +96,21 @@ class ImageLinkLinesTest(unittest.TestCase):
         self.assertIn("990 / 980 (differs)", detail)
         self.assertIn("| whole file", detail)
 
+    def test_game_distinguishes_the_raw_link_from_the_shipped_executable(self):
+        from homm3.build.link import LinkLine
+        state = self.STATE.replace("order\t3", "order\t0").replace("sizes\t10", "sizes\t0")
+        state = state.replace("same\t900", "same\t1000").replace("vsize\t980", "vsize\t990")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config").mkdir()
+            (root / "config/link_state.tsv").write_text(state.replace("4996", "5096"))
+            with mock.patch("homm3.core.paths.ROOT", root), \
+                 mock.patch("homm3.build.link.retail_line", lambda image=None: LinkLine([], [])):
+                short, detail = status.image_link_lines()
+        self.assertIn("5,096 bytes match the original link", short)
+        self.assertIn("`homm3 link`", detail)
+        self.assertIn("`homm3 link --post-link`", detail)
+
     def test_an_image_with_a_line_but_no_file_figures_is_not_measured(self):
         from homm3.build.link import LinkLine
         with tempfile.TemporaryDirectory() as directory, \

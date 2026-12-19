@@ -95,6 +95,8 @@ class ReadmeScoreTest(ReadmeCase):
 
         self.assertIn("75.00% matched (MAX)**\n\n- Functions exact: 1 / 2", text)
         self.assertIn("CUR 1 exact (75.00%), HIST 1 exact (75.00%).", text)
+        self.assertIn("current build matches **5 / 6 tracked functions**", text)
+        self.assertIn("excludes 4 tracked bodies", text)
         self.assertNotIn("`(unmatched)`", text)
         self.assertRegex(text, r"\|\s*1 / 2 \(50\.0%\) \|\s*75\.00% \|")
         # Banked verdicts count only census rows of their own category; a
