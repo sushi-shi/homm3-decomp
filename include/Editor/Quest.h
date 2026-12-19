@@ -32,7 +32,12 @@ class TQuestBelongToASpecificPlayer;
 // The quest base.
 //
 // Evidence: RTTI TQuest; its vtable is the scalar deleting destructor, then
-// the pure accept slot.
+// the pure accept slot. Each kind's accept is defined in its class: the
+// game folds it with the in-class accept of the victory condition or Seer's
+// Hut reward of the same visitor slot (h3maped 0x42967b..0x429845 in
+// GameMap, 0x4950d8..0x4953bc in Quest), and LINK folds an inline
+// definition with inline ones only. Quest's copies follow each
+// constructor, like the scalar deleting destructor at 0x4950e7.
 class TQuest {
 public:
     // Every visit does nothing unless a visitor overrides it.
@@ -74,7 +79,8 @@ class TQuestAchieveExperienceLevel : public TQuest {
 public:
     TQuestAchieveExperienceLevel(int level);
 
-    virtual void accept(TVisitor& visitor) const;
+    VA(0x004950d8, 0xf)
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     int getLevel() const { return _m_level; }
 
@@ -91,7 +97,8 @@ class TQuestAchievePrimarySkillLevel : public TQuest {
 public:
     TQuestAchievePrimarySkillLevel(const TArray<int, kNumPrimarySkills>& aLevel);
 
-    virtual void accept(TVisitor& visitor) const;
+    VA(0x00495141, 0xf)
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     int getLevel(TPrimarySkill primarySkill) const;
     const TArray<int, kNumPrimarySkills>& getLevels() const { return _m_aLevel; }
@@ -113,7 +120,8 @@ class TQuestDefeatHero : public TLinkedQuest {
 public:
     TQuestDefeatHero(unsigned int heroLinkID);
 
-    virtual void accept(TVisitor& visitor) const;
+    VA(0x00495199, 0xf)
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
     virtual unsigned int getLinkID() const;
 
     unsigned int getHeroLinkID() const { return _m_heroLinkID; }
@@ -131,7 +139,7 @@ class TQuestDefeatMonster : public TLinkedQuest {
 public:
     TQuestDefeatMonster(unsigned int monsterLinkID);
 
-    virtual void accept(TVisitor& visitor) const;
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
     virtual unsigned int getLinkID() const;
 
     unsigned int getMonsterLinkID() const { return _m_monsterLinkID; }
@@ -153,7 +161,7 @@ class TQuestBringArtifacts : public TQuest {
 public:
     TQuestBringArtifacts(const std::multiset<TArtifact>& artifacts);
 
-    virtual void accept(TVisitor& visitor) const;
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     const std::multiset<TArtifact>& getArtifacts() const { return _m_artifacts; }
 
@@ -174,7 +182,7 @@ public:
 
     TQuestBringCreatures(const TCreatures& creatures);
 
-    virtual void accept(TVisitor& visitor) const;
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     const TCreatures& getCreatures() const { return _m_creatures; }
 
@@ -191,7 +199,7 @@ class TQuestBringResources : public TQuest {
 public:
     TQuestBringResources(const TArray<int, kNumGameResourceTypes>& aQuantity);
 
-    virtual void accept(TVisitor& visitor) const;
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     int getQuantity(TGameResourceType type) const;
     const TArray<int, kNumGameResourceTypes>& getQuantities() const { return _m_aQuantity; }
@@ -209,7 +217,7 @@ class TQuestBeASpecificHero : public TQuest {
 public:
     TQuestBeASpecificHero(int heroID);
 
-    virtual void accept(TVisitor& visitor) const;
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     int getHeroID() const { return _m_heroID; }
 
@@ -226,7 +234,8 @@ class TQuestBelongToASpecificPlayer : public TQuest {
 public:
     TQuestBelongToASpecificPlayer(TPlayer player);
 
-    virtual void accept(TVisitor& visitor) const;
+    VA(0x004953bc, 0xe)
+    virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
     TPlayer getPlayer() const { return _m_player; }
 

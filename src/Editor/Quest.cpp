@@ -116,22 +116,10 @@ TQuestAchieveExperienceLevel::TQuestAchieveExperienceLevel(int level) : _m_level
 {
 }
 
-VA(0x004950d8, 0xf)
-void TQuestAchieveExperienceLevel::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
-}
-
 VA(0x00495104, 0x3d)
 TQuestAchievePrimarySkillLevel::TQuestAchievePrimarySkillLevel(const TArray<int, kNumPrimarySkills>& aLevel)
     : _m_aLevel(aLevel)
 {
-}
-
-VA(0x00495141, 0xf)
-void TQuestAchievePrimarySkillLevel::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
 }
 
 VA(0x0049517c, 0xb)
@@ -145,12 +133,6 @@ TQuestDefeatHero::TQuestDefeatHero(unsigned int heroLinkID) : _m_heroLinkID(hero
 {
 }
 
-VA(0x00495199, 0xf)
-void TQuestDefeatHero::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
-}
-
 VA(0x004951cb, 0x4)
 unsigned int TQuestDefeatHero::getLinkID() const
 {
@@ -160,13 +142,6 @@ unsigned int TQuestDefeatHero::getLinkID() const
 VA(0x004951cf, 0x12)
 TQuestDefeatMonster::TQuestDefeatMonster(unsigned int monsterLinkID) : _m_monsterLinkID(monsterLinkID)
 {
-}
-
-// Evidence: Folded by /OPT:ICF onto the victory conditions' accept of the
-// same slot.
-void TQuestDefeatMonster::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
 }
 
 // Evidence: Folded by /OPT:ICF onto TQuestDefeatHero::getLinkID.
@@ -180,30 +155,15 @@ TQuestBringArtifacts::TQuestBringArtifacts(const std::multiset<TArtifact>& artif
 {
 }
 
-void TQuestBringArtifacts::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
-}
-
 VA(0x00495288, 0x5b)
 TQuestBringCreatures::TQuestBringCreatures(const TCreatures& creatures) : _m_creatures(creatures)
 {
-}
-
-void TQuestBringCreatures::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
 }
 
 VA(0x0049532f, 0x3d)
 TQuestBringResources::TQuestBringResources(const TArray<int, kNumGameResourceTypes>& aQuantity)
     : _m_aQuantity(aQuantity)
 {
-}
-
-void TQuestBringResources::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
 }
 
 // Evidence: Folded by /OPT:ICF onto
@@ -218,18 +178,7 @@ TQuestBeASpecificHero::TQuestBeASpecificHero(int heroID) : _m_heroID(heroID)
 {
 }
 
-void TQuestBeASpecificHero::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
-}
-
 VA(0x004953aa, 0x12)
 TQuestBelongToASpecificPlayer::TQuestBelongToASpecificPlayer(TPlayer player) : _m_player(player)
 {
-}
-
-VA(0x004953bc, 0xe)
-void TQuestBelongToASpecificPlayer::accept(TVisitor& visitor) const
-{
-    visitor.visit(*this);
 }
