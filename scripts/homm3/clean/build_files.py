@@ -31,6 +31,10 @@ CMAKE_FILES = (
     ("scripts/homm3/clean/project/cmake/vc6-rules.cmake", "cmake/vc6-rules.cmake"),
     ("scripts/homm3/clean/project/cmake/vc6-wine.cmake", "cmake/vc6-wine.cmake"),
     ("scripts/homm3/clean/project/cmake/vc6-wine.py", "cmake/vc6-wine.py"),
+    # The one-step Linux build: `nix run . -- HEROES3.EXE` fetches the
+    # published toolchain and runs the CMake build above.
+    ("scripts/homm3/clean/project/flake.nix", "flake.nix"),
+    ("scripts/homm3/clean/project/flake.lock", "flake.lock"),
 )
 RETAIL_TOOL = ("scripts/homm3/build/retail_inputs.py", "tools/retail_inputs.py")
 _IMAGES_LINE = "IMAGES: dict[str, dict] = {}\n"
