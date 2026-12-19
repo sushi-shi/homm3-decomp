@@ -1471,15 +1471,18 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
             "tables LINK merges into `.rdata`, and `.data`'s virtual size includes "
             "`.bss`.")
     if paths.is_game(key):
-        note += (" Retail is compared as LINK wrote it: the edits made to the shipped "
-                 "file after linking are reverted. They are listed one by one, with the "
-                 "evidence for LINK's byte, in [config/retail/post-link-edits.tsv]"
-                 "(config/retail/post-link-edits.tsv): header fields, the SafeDisc "
-                 "marker, the no-CD patch of three functions, bytes appended behind "
-                 "`.text` and the version resource, and the import tables' DLL-name "
-                 "spelling, zeroed hints, descriptor timestamps and one orphan name. "
-                 "`homm3 link --post-link` applies them to the candidate to make the "
-                 "shipped file.")
+        note = (f"**Raw link compared with the original build on {date}.** "
+                "The table compares bytes at the same file offsets. LINK merges the "
+                "import tables into `.rdata`. The virtual size of `.data` includes "
+                "`.bss`. The [release edits](config/retail/post-link-edits.tsv) "
+                "record the changes between the original link and the shipped "
+                "executable. Run `homm3 link` to link the current objects, then "
+                "`homm3 link --post-link` to reproduce the released file.")
+        whole = next(row for row in link_diff.file_figures(state) if row["name"] == "file")
+        if (whole["same"] == whole["bytes"] and whole["size"] == whole["candidate"]
+                and whole["bytes"] == whole["size"]):
+            return (f"all {whole['same']:,} bytes match the original link ({date}).",
+                    "\n".join([note, ""] + _md_table(table, "lrrrr")))
     note += " Function-level scores are above."
     return (f"{summary} Last linked {date}; byte figures per section are in the details.",
             "\n".join([note, ""] + _md_table(table, "lrrrr")))
@@ -1646,7 +1649,8 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     category, sizes, tally = universe.summary()
 
     per_module = {}
-    for rva, ((unit, _name), row) in sorted(ledger_bodies(rows).items()):
+    tracked = ledger_bodies(rows)
+    for rva, ((unit, _name), row) in sorted(tracked.items()):
         if category.get(rva) not in ("target", "zlib"):
             continue
         size = sizes[rva]
@@ -1700,8 +1704,18 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     block = [start, "",
              f"**{image_title()}: {exe_pct:.2f}% matched (MAX)**", "",
              f"- Functions exact: {total('exact_max'):,} / {denominator:,} ({pct_max:.1f}%)"
-             + proven_equivalent_note(rows),
-             f"- Linked executable: {link_short}"]
+             + proven_equivalent_note(rows)]
+    extra = len(tracked) - total("fns")
+    if extra:
+        # Keep the existing retail denominator. Some tracked bodies, such as
+        # named startup thunks, are counted separately in the code census.
+        current = sum(row.cur is not None and row.cur >= 100.0 - 1e-6
+                      for _, row in tracked.values())
+        block.append(f"- The current build matches **{current:,} / {len(tracked):,} "
+                     f"tracked functions**. The module score above excludes "
+                     f"{extra:,} tracked {'body' if extra == 1 else 'bodies'} "
+                     "counted separately in the code inventory.")
+    block.append(f"- Linked executable: {link_short}")
     block += ["", "<details><summary>Details</summary>", "",
               f"Weighted by size over {unfiltered_bytes:,} bytes of code. "
               f"CUR {total('exact'):,} exact ({weighted(total('wsum')):.2f}%), "
@@ -1711,8 +1725,9 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
     block += [""]
 
     block += _md_table(table, "lrrr")
-    block += ["", "Library and compiler-generated code (outside the scores; each "
-              "function verified against what produced it):", ""]
+    block += ["", "The code inventory records separate checks for library and "
+              "compiler-generated code. The Verified column shows the last "
+              "recorded checks for each category.", ""]
     block += _md_table(generated_code_table(category, tally), "lrrrll")
     if data_accounting is not None:
         totals = data_accounting['totals']['file']
