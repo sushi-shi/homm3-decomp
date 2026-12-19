@@ -1,6 +1,4 @@
-// 11 functions in the Dreamcast roster; 20 compiler-generated $-thunks
-// omitted. The older-revision carcass is not claimed from roster order
-// alone.
+// Campaign files, scenario bonuses and progress between maps.
 #include "va.h"
 
 #include <fstream>
@@ -22,10 +20,11 @@
 
 namespace {
 
-// The campaign and map editor each wrap a streambuf in a private class.
-// The Chinese SoD jumps for both virtuals and the constructor and destructor
-// all carry CustomCampaign.cpp's anonymous scope. MapDoc.cpp has its own.
-// Size 8 is byte-proven by every stack instance (vftable, streambuf*).
+// The campaign loader and map editor wrap a streambuf independently.
+//
+// The SoD jumps for both virtuals and the constructor and destructor
+// fit CustomCampaign.cpp's anonymous namespace. It precedes the private
+// records in customcampaign.h. MapDoc.cpp has its own adapter.
 class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* newBuffer) : m_buffer(newBuffer) {}
@@ -62,7 +61,7 @@ public:
 #include "town.h"
 #include "winmgr.h"
 
-// Retail initial data; dimensions follow the typed table consumers.
+// The event building index is remapped before this lookup.
 DATA(0x006755b8) const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     "BoCsMag1.pcx", "BoCsMag2.pcx", "BoCsMag3.pcx", "BoCsMag4.pcx", "BoCsMag5.pcx", "BoCsTav1.pcx", "BoCsDock.pcx", "BoCsCas1.pcx",
@@ -137,17 +136,14 @@ DATA(0x006755b8) const char* g_campaignBuildingIconNames[kNumTownTypes][MAX_BUIL
     "BoEup_3.pcx", "BoEup_4.pcx", "BoEup_5.pcx", "BoEup_6.pcx"
 }
 };
-// The two per-video tables t_campaign_movie::play indexes with `m_video`. Each is
-// referenced from exactly one site in the whole image - that body - so
-// customcampaign.obj owns both. Initial contents recovered from the pinned
-// Complete image.
+
+// A campaign movie number selects both a SmackOptions row and a
+// narration file. The video IDs are not sequential.
 DATA(0x0063d734) const int g_campaignVideoIds[CAMPAIGN_MOVIE_COUNT] = { 38, 39, 40, 45, 46, 47, 41, 42, 43, 48, 49, 50, 51, 55, 62, 56, 57, 58, 52, 53, 54, 59, 60, 61, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 102, 103, 104, 105, 106, 107, 113, 114, 115, 116, 117, 97, 98, 99, 100, 101, 108, 109, 110, 111, 112, 118, 119, 120, 121, 122, 136, 137, 138, 139, 140, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135 };
-// DC CampaignVoice contains the RoE campaign narration stems.
 DATA(0x00675be8) char* CampaignVoice[CAMPAIGN_MOVIE_COUNT] = { "g1a", "g1b", "g1c", "e1a", "e1b", "e1c", "n1a", "n1b", "n1c_d", "g2a", "g2b", "g2c", "g2d", "e2a", "e2Ae", "e2b", "e2c", "e2d", "g3a", "g3b", "g3c", "s1a", "s1b", "s1c", "ABvoAB1", "ABvoAB2", "ABvoAB3", "ABvoAB4", "ABvoAB5", "ABvoAB6", "ABvoAB7", "ABvoAB8", "ABvoAB9", "ABvoDB1", "ABvoDB2", "ABvoDB3", "ABvoDB4", "ABvoDB5", "ABvoDS1", "ABvoDS2", "ABvoDS3", "ABvoDS4", "ABvoDS5", "ABvoFL1", "ABvoFL2", "ABvoFL3", "ABvoFL4", "ABvoFL5", "ABvoFW1", "ABvoFW2", "ABvoFW3", "ABvoFW4", "ABvoFW5", "ABvoPF1", "ABvoPF2", "ABvoPF3", "ABvoPF4", "H3x2BBa", "H3x2BBb", "H3x2BBc", "H3x2BBd", "H3x2BBe", "H3x2BBf", "H3x2ELa", "H3x2ELb", "H3x2ELc", "H3x2ELd", "H3x2ELe", "H3x2HSa", "H3x2HSb", "H3x2HSc", "H3x2HSd", "H3x2HSe", "H3x2NBa", "H3x2NBb", "H3x2NBc", "H3x2NBd", "H3x2NBe", "H3x2RNa", "H3x2RNb", "H3x2RNc", "H3x2RNd", "H3x2RNe", "H3x2SPa", "H3x2SPb", "H3x2SPc", "H3x2SPd", "H3x2SPe", "H3x2UAa", "H3x2UAb", "H3x2UAc", "H3x2UAd", "H3x2UAe", "H3x2UAf", "H3x2UAg", "H3x2UAh", "H3x2UAi", "H3x2UAj", "H3x2UAk", "H3x2UAl", "H3x2UAm" };
-// Scenario ordinals used when the fixed legacy matrices are promoted to the
-// current variable-length t_scenario_state vector.
-// Pinned Windows 0x63d8c8 and Mac code 0x2a4698 contain the same
-// seven four-entry rows; these are initialized ordinals, not BSS.
+
+// Pool indices when promoting the original seven campaigns' fixed
+// progress tables. Windows 0x63d8c8 and Mac 0x2a4698 agree.
 DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
     {0, 0, 0, 0},
     {0, 0, 0, 0},
@@ -158,13 +154,7 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4
     {0, 0, 0, 0}
 };
 
-// StartMusic and t_campaign_movie::play read the campaign music cue table
-// through g_campaignMusicTraits, the reference cell campaignmusic.cpp defines
-// at .data 0x66c218.
-
-// The campaign file version at which a scenario's crossover-artifact plane
-// widened from 129 bits to 144; t_scenario::Read still reads and widens
-// the narrow plane below it.
+// Version 6 widens the crossover artifact mask from 129 to 144 bits.
 static const int g_campaignVersionWideArtifacts = 6;
 
 static const int g_crossoverPrimaryArtifactSlots = 16;
@@ -189,8 +179,6 @@ static const int g_campaignVideoLingerMs = 5000;
 
 namespace {
 
-// The campaign stream adapter owns these two virtuals and its local
-// constructor above.
 VA(0x00483f10, 0x17)
 MAC_ADDRESS(0x091bfc, 0x30)
 unsigned int TStreamBufFile::read(void* data, unsigned int size)
@@ -205,10 +193,8 @@ unsigned int TStreamBufFile::write(const void* data, unsigned int size)
     return m_buffer->sputn(static_cast<const char*>(data), size);
 }
 
-// The primary-total plus 28 secondary-skill sum moved with campaign hero
-// sorting into this TU. DC and Android take a pointer. The SoD jump
-// at 0x4ec530 supports a private function taking the same const
-// reference as the sorting predicate.
+// Dreamcast and Android take a hero pointer. The SoD jump at 0x4ec530
+// admits a private function taking the comparator's const reference.
 VA(0x00483f50, 0x26)
 DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
@@ -218,10 +204,8 @@ int hero_power(const hero& this_hero)
 {
     int pri_skill = this_hero.get_primary_skill_total();
     int sec_skill = 0;
-    // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < kNumSecSkills; ++skill)
         sec_skill += this_hero.SSLevel[skill];
-    // DC line 3284 adds sec_skill to pri_skill.
     return pri_skill + sec_skill;
 }
 
@@ -230,9 +214,8 @@ public:
     bool operator()(const hero& lhs, const hero& rhs);
 };
 
-// DC compare_heroes (game.cpp:3288, dc 0xa8c6c) returns a signed qsort
-// difference after score and experience. Complete uses this bool predicate
-// on hero references and adds hero ID as the final tie-break for std::sort.
+// Power ranks first, then experience and finally hero ID. Dreamcast's
+// qsort comparator at 0xa8c6c stops after experience.
 VA(0x00483f80, 0x9B)
 MAC_ADDRESS(0x091d38, 0xbc)  // retained written predicate; score/experience/hero-id ordering
 OD_ADDRESS(0x4ec5a0, 0x8a)
@@ -251,9 +234,8 @@ bool f_compare_heroes::operator()(const hero& lhs, const hero& rhs)
 
 }  // namespace
 
-// --- the eight campaign start bonuses ---
-// Mac emits this destructor after f_compare_heroes. On Windows the
-// base deleting destructor precedes SpellBonus::read at 0x484020.
+// Mac emits this destructor after f_compare_heroes. The Windows deleting
+// wrapper precedes t_start_spell_bonus::read.
 VA(0x00485370, 0x7)
 MAC_ADDRESS(0x091df4, 0x48)
 OD_ADDRESS(0x4ec650, 0x1c)
@@ -263,9 +245,8 @@ t_start_bonus::~t_start_bonus()
 
 VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, t_start_bonus)
 
-// The shared hero picker. numHeroes is re-read from the record on every
-// pass, and hero_power is inlined at both sites of the natural best-first
-// expression.
+// The strongest-hero choice keeps the first hero in a tie. The
+// generated-hero choice uses the first entry in the player's list.
 VA(0x004840d0, 0x155)
 MAC_ADDRESS(0x091e3c, 0x158)
 OD_ADDRESS(0x4ec870, 0x105)
@@ -295,8 +276,7 @@ static hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     return result;
 }
 
-// SoD 3.1 puts the base method at 0x4ec6d0. Its shared ret 4 survives
-// among the starting-hero methods in Complete.
+// The empty update hook folds with the other one-argument no-ops.
 VA(0x00485d80, 0x3)
 MAC_ADDRESS(0x091f94, 0x4)
 void t_start_bonus::update(TTownType)
@@ -312,8 +292,7 @@ void t_start_spell_bonus::read(TAbstractFile* file)
     m_spell = read_uchar(file);
 }
 
-// The concrete false predicates share one folded body; the abstract base's
-// slot is __purecall.
+// The framed bonuses share the false predicate. Only buildings use a bitmap.
 MAC_ADDRESS(0x09201c, 0x8)
 bool t_start_spell_bonus::bonus_is_bitmap() const
 {
@@ -327,14 +306,9 @@ const char* t_start_spell_bonus::get_bonus_image_name() const
     return DATA_COMPGEN(0x00677248, spellBonusDefName, "SpellBon.def");
 }
 
-// The bonus classes' trivial icon frames are out-of-line definitions here,
-// each where SoD 3.1's /Od object and the Mac object emit it (Mac's
-// `lwz r3,8(r3); blr` at 0x09202c between get_bonus_image_name and apply),
-// not in-class: /OPT:ICF folds this one and the artifact's with
-// CNetMsgHandler::GetAbortPopupMsg's out-of-line copy (retail 0x557900),
-// never with the inline vector<widget*>::end body (0x4e64f0) they would
-// join as in-class definitions (LINK compares the COMDAT selection).
-// Docs: link-layout.md, "Fold survivors as a link step".
+// The spell and artifact frame getters have ordinary definitions in SoD
+// and on Mac. Windows folds them at 0x557900 with GetAbortPopupMsg.
+// In-class copies fold at 0x4e64f0 instead.
 MAC_ADDRESS(0x09202c, 0x8)
 int t_start_spell_bonus::get_bonus_frame() const
 {
@@ -351,9 +325,6 @@ void t_start_spell_bonus::give_bonus(int whichPlayer)
     target->AddSpell(m_spell);
 }
 
-// The two spell rows share the general-text pair 708/709: the campaign
-// brief shows one for a learned spell and one for the scroll that
-// carries it.
 VA(0x00484230, 0x46)
 MAC_ADDRESS(0x092074, 0x70)
 OD_ADDRESS(0x4ec9c0, 0x5c)
@@ -377,13 +348,14 @@ void t_start_spell_scroll_bonus::give_bonus(int whichPlayer)
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    // Complete stores this spell as an unsigned byte; the canonical scroll constructor takes DC SpellID.
+    // The file's unsigned spell byte is widened in read. The scroll
+    // constructor takes SpellID directly from the saved field.
     type_artifact scroll(static_cast<SpellID>(m_spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
     target->GiveArtifact(scroll, false, false);
 }
 
-// The two campaign tests read the campaign and the map through their
-// getters; retail branches on the fields here.
+// Two Restoration of Erathia scenarios send the bonus straight to
+// a town of the creature's faction when the player owns one.
 VA(0x00484310, 0x1D5)
 MAC_ADDRESS(0x0921ac, 0x218)
 void t_start_creature_bonus::give_bonus(int whichPlayer)
@@ -453,8 +425,6 @@ int t_start_creature_bonus::get_bonus_frame() const
     return m_creature + 2;
 }
 
-// Singular against plural on a count of exactly one, and an empty name
-// for any creature outside the 0..150 table.
 VA(0x00484570, 0x7A)
 MAC_ADDRESS(0x092498, 0xac)
 std::string t_start_creature_bonus::get_right_click_text() const
@@ -499,7 +469,7 @@ void t_start_building_bonus::give_bonus(int whichPlayer)
         return;
     if (campaign->getCurrentCampaign() == CAMPAIGN_GOOD2
         && campaign->get_scenario_id() == GAME_SCENARIO_3
-        && m_building == 0) {
+        && m_building == MAGE_GUILD_ID) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             target = gpGame->GetTown(player->towns[townIndex]);
             target->BuildBuilding(m_building, false, false);
@@ -519,10 +489,8 @@ void t_start_building_bonus::give_bonus(int whichPlayer)
     target->BuildBuilding(m_building, false, false);
 }
 
-// Out of line, behind apply as in SoD 3.1's /Od object and Mac's
-// `li r3,0; blr` at 0x092788; retail's references land on the out-of-line
-// `xor eax,eax; ret` at 0x5ff8d0, not on the inline showmanyc/sync body
-// at 0x454060.
+// Mac 0x92788 and the SoD object place this after give_bonus.
+// Its ordinary Windows copy folds at 0x5ff8d0.
 MAC_ADDRESS(0x092788, 0x8)
 int t_start_building_bonus::get_bonus_frame() const
 {
@@ -558,7 +526,6 @@ const char* t_start_artifact_bonus::get_bonus_image_name() const
     return DATA_COMPGEN(0x00677258, artifactBonusDefName, "ArtifBon.def");
 }
 
-// Out of line like the spell bonus's (Mac 0x092838, retail 0x557900).
 MAC_ADDRESS(0x092838, 0x8)
 int t_start_artifact_bonus::get_bonus_frame() const
 {
@@ -581,7 +548,8 @@ void t_start_artifact_bonus::give_bonus(int whichPlayer)
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    // Complete stores this bonus as a signed word; the canonical artifact constructor takes DC TArtifact.
+    // SoD 0x4ed3d0 stores the ID separately before constructing the
+    // artifact. The file reader widened it from a signed word.
     TArtifact id = static_cast<TArtifact>(m_artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     type_artifact granted(id);
     target->GiveArtifact(granted, false, false);
@@ -609,9 +577,7 @@ const char* t_start_primary_skill_bonus::get_bonus_image_name() const
     return DATA_COMPGEN(0x00677268, primarySkillBonusDefName, "PSkilBon.def");
 }
 
-// The frame is the strongest of the four deltas, and ties keep the FIRST:
-// the compare is `>` against a running best that starts at zero, so an
-// all-negative row still answers 0.
+// Keep the first largest positive bonus. Use frame zero if there is none.
 VA(0x004848f0, 0x1E)
 MAC_ADDRESS(0x0929a0, 0x6c)
 OD_ADDRESS(0x4ed4d0, 0x60)
@@ -656,10 +622,7 @@ std::string t_start_primary_skill_bonus::get_right_click_text() const
     return list;
 }
 
-// Each delta is added to the CLAMPED current value: anything above 99
-// saturates there, a positive value is taken as it stands, and a
-// non-positive one falls back to the stat's own floor - zero for attack
-// and defence, one for power and knowledge.
+// Add each delta to the hero's clamped skill value.
 VA(0x00484b90, 0x5D)
 MAC_ADDRESS(0x092ba8, 0xf0)  // anchor-vtable (0x63da00+0x14), retail-only
 void t_start_primary_skill_bonus::give_bonus(int whichPlayer)
@@ -711,9 +674,8 @@ std::string t_start_secondary_skill_bonus::get_right_click_text() const
                          akSSkillTraits[m_skill].m_name);
 }
 
-// A skill the hero does not have yet goes through GiveSS, which also
-// takes the free slot; an already-known one is written in place. Either
-// way a hero who is already better keeps what he has.
+// GiveSS claims a slot only when learning a new skill. A higher
+// existing level is kept.
 VA(0x00484ca0, 0x4F)
 MAC_ADDRESS(0x092dbc, 0x6c)
 void t_start_secondary_skill_bonus::give_bonus(int whichPlayer)
@@ -764,9 +726,8 @@ int t_start_resource_bonus::get_bonus_frame() const
     return 8;
 }
 
-// The mixed rows take their own general-text lines; the seven plain ones
-// take the shared resource-name table, and anything else leaves the name
-// null for format_string to print as an empty %s.
+// The two groups have their own labels. Unknown selections pass a
+// null name through to format_string.
 VA(0x00484d90, 0x8E)
 MAC_ADDRESS(0x092f04, 0xd4)
 OD_ADDRESS(0x4edb10, 0xd4)
@@ -835,10 +796,7 @@ void t_start_resource_bonus::read(TAbstractFile* file)
     m_amount = read_long(file);
 }
 
-// --- the scenario's starting-options chooser (see customcampaign.h) ---
-
-// The root's destructor, out of line; nothing calls it (the `??_G` below
-// and both sibling destructors expand the vptr store).
+// The deleting wrapper and derived destructors inline the base vptr store.
 VA(0x00484f40, 0x7)
 MAC_ADDRESS(0x093120, 0x48)
 OD_ADDRESS(0x4ede50, 0x1c)
@@ -846,15 +804,10 @@ t_scenario_start_options::~t_scenario_start_options()
 {
 }
 
-// The root's scalar deleting destructor: the base teardown is one vptr
-// store, so nothing is called.
 VA_COMPGEN(0x00484f50, 0x23, SCALAR_DELETING_DTOR, t_scenario_start_options)
 
-// Slot 5, inherited by the bonus list and the starting-hero option (the
-// crossover option overrides it at 0x4859b0). The answer is the campaign's
-// running crossover slot as soon as the scenario carries anything to carry
-// over - a crossover artifact, a hero placeholder, or a positive status for
-// this option's own player - and -1 otherwise.
+// Bonus and starting-hero choices use the latest pool when the map
+// can carry something over. A crossover choice names its own pool.
 VA(0x00484f80, 0x7F)
 MAC_ADDRESS(0x093168, 0xc4)
 OD_ADDRESS(0x4eded0, 0x4c)
@@ -866,11 +819,8 @@ int t_scenario_start_options::get_hero_pool_id(
     return -1;
 }
 
-// Slot 12, inherited by the bonus list and the starting-hero option (the
-// crossover option overrides it at 0x4859e0): every scenario this one lists
-// as a prerequisite must already be completed, and then one of the option's
-// own choices must answer slot 5 with the value asked about. An option with
-// no choices at all is asked with -1.
+// Only available scenarios reserve heroes. A list without a choice
+// still checks the implicit player using the -1 sentinel.
 VA(0x00485000, 0x8B)
 MAC_ADDRESS(0x09322c, 0xd4)
 OD_ADDRESS(0x4edfc0, 0x94)
@@ -892,7 +842,7 @@ bool t_scenario_start_options::uses_hero_pool(
     return false;
 }
 
-// Slot 7, inherited unchanged by all three concrete options.
+// Only t_start_hero_options overrides the default.
 VA(0x00485090, 0x6)
 MAC_ADDRESS(0x093300, 0x8)
 OD_ADDRESS(0x4ee080, 0x18)
@@ -901,8 +851,6 @@ THeroID t_scenario_start_options::get_start_hero(int which) const
     return eHeroNone;
 }
 
-// The bonus list's own destructor: every element is deleted through
-// t_start_bonus's virtual destructor, then the vector's own teardown.
 VA(0x004850a0, 0x8E)
 MAC_ADDRESS(0x093308, 0xd0)
 OD_ADDRESS(0x4ee0a0, 0xbc)
@@ -965,21 +913,18 @@ void t_bonus_options::read(TAbstractFile* file)
             bonus = new t_start_resource_bonus;
             break;
         }
-        // Quirk: there is no default arm, so an unknown bonus type reads
-        // and stores an uninitialised pointer.
+        // Retail bug: an unknown type leaves bonus uninitialized.
+        // The game still calls its reader and appends the pointer.
         bonus->read(file);
         m_bonuses.push_back(bonus);
     }
 }
 
-// The scalar deleting destructor the seven derived bonus classes share;
-// every derived vftable's slot 0 points here.
+// All eight concrete bonus classes share this deleting wrapper on Windows.
 VA_COMPGEN(0x00485340, 0x21, SCALAR_DELETING_DTOR, t_start_spell_bonus)
 MAC_COMPGEN_ADDRESS(0x093648, 0x60, SCALAR_DELETING_DTOR, t_start_spell_bonus)
 
-// Mac emits a destructor (with the delete flag) for each bonus class's
-// vtable slot 0. Its RTTI spells the classes t_start_<kind>_bonus, for
-// example t_start_spell_bonus. Windows shares the deleting wrapper above.
+// Mac retains a deleting entry for each class.
 MAC_COMPGEN_ADDRESS(0x099c38, 0x60, IMPLICIT_DTOR, t_start_resource_bonus)
 MAC_COMPGEN_ADDRESS(0x099c98, 0x60, IMPLICIT_DTOR, t_start_secondary_skill_bonus)
 MAC_COMPGEN_ADDRESS(0x099cf8, 0x60, IMPLICIT_DTOR, t_start_primary_skill_bonus)
@@ -997,8 +942,6 @@ void t_bonus_options::setup_map(t_scenario& scenario)
         m_bonuses[campaign->get_bonus_choice()]->give_bonus(m_player);
 }
 
-// The town every building bonus is bound to is the map header's own main
-// town type for this option's player.
 VA(0x004853c0, 0x46)
 MAC_ADDRESS(0x093700, 0x8c)
 OD_ADDRESS(0x4eec40, 0x6c)
@@ -1042,17 +985,10 @@ std::string t_bonus_options::get_right_click_text(t_campaign_header& campaign,
     return m_bonuses[which]->get_right_click_text();
 }
 
-// --- the crossover-hero starting option (vftable 0x63dad8) ---
-
-// SoD 3.1 0x4eee20 stores the scenario, the slot returned through
-// get_scenario and the pool in separate locals. The empty case returns
-// first, also visible on Mac at 0x938ac. SoD 0x4ef220 calls the mutable
-// get_scenario on the global campaign. The earlier getCrossoverSlot
-// hypothesis combined these two different calls.
-//
-// The inferred protected helper takes the same reference as its sole
-// caller get_bonus_image_name. That spelling and signature give bucket
-// 4584 in the SoD interval 4583..4585. The public pointer guess gave 6816.
+// SoD 0x4eee20 stores the scenario, slot and pool separately and
+// uses the const scenario lookup. The mutable lookup at 0x4ef220 is
+// a different operation. A protected helper with the caller's campaign
+// reference fits the jump at 4584 in 4583..4585.
 MAC_ADDRESS(0x093878, 0x4c)
 const hero* t_crossover_options::get_first_carryover_hero(
     const t_campaign_state& campaign, int which) const
@@ -1065,8 +1001,8 @@ const hero* t_crossover_options::get_first_carryover_hero(
     return &pool[0];
 }
 
-// SoD 3.1 also places this between the pool lookup and getCount at
-// 0x4eef00. Both slot 1 entries share the starting-hero copy in Complete.
+// SoD 0x4eef00 emits this before the count. Windows shares the
+// starting-hero predicate.
 VA(0x00485a30, 0x5)
 MAC_ADDRESS(0x0938c4, 0x8)
 bool t_crossover_options::bonus_is_bitmap(int which) const
@@ -1093,29 +1029,20 @@ const char* t_crossover_options::get_bonus_image_name(const t_campaign_state& ca
     return akHeroTraits[first->portrait].m_large_portrait_name;
 }
 
-// Out of line, as SoD 3.1's /Od object and Mac's `li r3,0; blr` at
-// 0x09391c place it; retail's references land on the out-of-line
-// `xor eax,eax; ret 4` at 0x4ec560 (inputManager::Main), as do
-// t_start_hero_options' and type_quest::AI_cost's.
+// Mac and SoD emit this out of line. Windows folds the two
+// zero-frame getters at 0x4ec560.
 MAC_ADDRESS(0x09391c, 0x8)
 int t_crossover_options::get_bonus_frame(int which) const
 {
     return 0;
 }
 
-// The help text names the MAP the heroes come from, which is not the choice's
-// own scenario but the last completed scenario sharing its crossover slot;
-// the map name itself is only available after re-opening the campaign file
-// and inflating that scenario's header.
-// Mac 0x93974 calls get_pool_scenario (0x98b7c), then 0x93a58 calls
-// t_campaign_header::get_map_header (0x96c64). Complete expands both
-// and calls t_scenario::get_map_header at 0x4856d4. It obtains the slot
-// through get_scenario and reuses the scenario variable for the result,
-// as in SoD 3.1 at 0x4eefd0.
-// Mac 0x93a64..0x93a8c takes the map name before the text lookup and
-// constructs the formatted string directly in the return slot. Naming a
-// string result adds two copies. A separate slot helper also changes the
-// inlining of CMapHeaderData's destructor.
+// Show the last completed map to supply this pool. It can differ
+// from the one named by the choice.
+//
+// Mac 0x93974 and 0x93a58 retain get_pool_scenario and get_map_header.
+// SoD 0x4eefd0 reuses the scenario index and returns the formatted
+// text directly. A named result adds two string copies.
 VA(0x00485530, 0x260)
 MAC_ADDRESS(0x093924, 0x1cc)  // anchor-callee(t_campaign_header::Load 0x488880), retail-only
 OD_ADDRESS(0x4eefd0, 0xf0)
@@ -1134,8 +1061,7 @@ std::string t_crossover_options::get_right_click_text(t_campaign_header& campaig
         mapHeader.Name.c_str());
 }
 
-// The player position the pool is handed to. Slot 12 asks with -1 when the
-// option carries no choices at all, which reads the first slot instead.
+// A negative selection uses the first player's slot.
 VA(0x00485790, 0x17)
 MAC_ADDRESS(0x093af0, 0x20)
 OD_ADDRESS(0x4ef100, 0x34)
@@ -1161,10 +1087,8 @@ void t_crossover_options::read(TAbstractFile* file)
     }
 }
 
-// Slots 10 and 11 are empty out-of-line bodies, setTown first as in SoD
-// 3.1's /Od object (Mac's two `blr` at 0x093bd0); retail's references land
-// on t_start_bonus::update's `ret 4` (0x485d80), not on the inline imbue
-// body at 0x454270 they would share as in-class definitions.
+// Mac and SoD put update first. Both ordinary definitions fold with
+// t_start_bonus::update at 0x485d80 on Windows.
 MAC_ADDRESS(0x093bd0, 0x4)
 void t_crossover_options::update(NewSMapHeader& header)
 {
@@ -1197,8 +1121,6 @@ bool t_crossover_options::uses_hero_pool(
     return false;
 }
 
-// --- the starting-hero option (vftable 0x63db0c) ---
-
 MAC_ADDRESS(0x093c9c, 0x8)
 bool t_start_hero_options::bonus_is_bitmap(int which) const
 {
@@ -1217,8 +1139,8 @@ MAC_ADDRESS(0x093cac, 0x3c)
 const char* t_start_hero_options::get_bonus_image_name(const t_campaign_state& campaign,
                                                       int which) const
 {
-    int heroId = m_choices[which].m_hero;
-    if (heroId == -1)
+    THeroID heroId = m_choices[which].m_hero;
+    if (heroId == eHeroNone)
         return "CBONN1A3.pcx";
     return akHeroTraits[m_choices[which].m_hero].m_large_portrait_name;
 }
@@ -1233,8 +1155,8 @@ VA(0x00485a90, 0xBA)
 MAC_ADDRESS(0x093cf0, 0xa4)
 std::string t_start_hero_options::get_right_click_text(t_campaign_header& campaign, int which) const
 {
-    int heroId = m_choices[which].m_hero;
-    if (heroId == -1)
+    THeroID heroId = m_choices[which].m_hero;
+    if (heroId == eHeroNone)
         return (*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO];
     return format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT],
                          akHeroTraits[heroId].m_name);
@@ -1248,8 +1170,7 @@ int t_start_hero_options::get_start_position(int which) const
     return m_choices[which].m_player;
 }
 
-// The read loop is `while (count--)`; the index is never used in the body.
-// The reset is the canonical vector::clear.
+// Unlike the crossover choices, this list is cleared before loading.
 VA(0x00485b60, 0x1FB)
 MAC_ADDRESS(0x093da4, 0xe0)  // anchor-vtable (0x63db0c+0x24), retail-only
 OD_ADDRESS(0x4ef4d0, 0x77)
@@ -1261,7 +1182,7 @@ void t_start_hero_options::read(TAbstractFile* file)
     while (count--) {
         t_start_hero_option choice;
         choice.m_player = read_char(file);
-        choice.m_hero = read_short(file);
+        choice.m_hero = THeroID(read_short(file));
         m_choices.push_back(choice);
     }
 }
@@ -1271,11 +1192,10 @@ MAC_ADDRESS(0x093e84, 0x14)
 OD_ADDRESS(0x4ef570, 0x27)
 THeroID t_start_hero_options::get_start_hero(int which) const
 {
-    return THeroID(m_choices[which].m_hero);
+    return m_choices[which].m_hero;
 }
 
-// apply then setTown, as SoD 3.1's /Od object has them (Mac's two `blr`
-// at 0x093e98); out of line like t_crossover_options'.
+// The starting-hero hooks appear in the opposite order on Mac and in SoD.
 MAC_ADDRESS(0x093e98, 0x4)
 void t_start_hero_options::setup_map(t_scenario& scenario)
 {
@@ -1286,15 +1206,9 @@ void t_start_hero_options::update(NewSMapHeader& header)
 {
 }
 
-// Defined ahead of the scenario constructor, as the /Od SoD 3.1 game
-// (0x4ef5e0, then read_string32 0x4ef6b0 and the constructor
-// 0x4ef860) and Mac (0x93ea0, ahead of 0x94030) have it: its out-of-line
-// reference puts retail's read_string32 at 0x485d90, between
-// the shared ret 4 and the constructor. Retail expands every call
-// and keeps no body.
-// Mac 0x93ec8/0x93ee0 gives each byte its own slot (SP+0x3d/0x3c).
-// The value readers end those lifetimes before the subtitle temporary at
-// SP+0x40. Direct stream or reference reads put that string at SP+0x38.
+// SoD 0x4ef5e0 and Mac 0x93ea0 place this before the scenario constructor.
+// Complete expands both calls and retains read_string32 at 0x485d90.
+// Mac reads the two bytes into separate slots before the subtitle string.
 MAC_ADDRESS(0x093ea0, 0xa8)
 void t_campaign_movie::read(TAbstractFile* infile)
 {
@@ -1326,15 +1240,13 @@ t_scenario::~t_scenario()
         delete m_options;
 }
 
-// A campaign hero can displace a hero already placed on the map.
-// Transfer its setup to a replacement, preferring the original class.
-// A negative x retires the old placement in either case.
+// If a campaign hero displaces a map hero, transfer the setup to a
+// replacement of the same class if possible. Retire the old placement
+// even when no replacement is available.
 //
-// Evidence: both callers pass THeroID, from the carried hero's id or the
-// placeholder's m_heroId. The method name is provisional. SoD 3.1 /Od
-// 0x4efb50 reads setup.Owner in the GetNewHeroId call. Mac
-// 0x942cc..0x94484 computes the new setup's address once and uses it for
-// assignment and every later store. The generated copy skips padding.
+// SoD 0x4efb50 reads setup.Owner when requesting the new hero.
+// Mac 0x942cc..0x94484 reuses the destination for the copy and later
+// stores. The generated assignment skips padding. The method name is inferred.
 VA(0x00486110, 0x32F)
 MAC_ADDRESS(0x094248, 0x290)  // anchor-caller(DoPreLoadCustomization +0x117), retail-only
 void game::rehomeCampaignHeroSetup(THeroID heroId)
@@ -1417,8 +1329,8 @@ void t_scenario::initializeCrossoverHero(
     if (currentCampaign->getCurrentCampaign() == CAMPAIGN_SLAYER
         && (currentCampaign->get_scenario_id() == GAME_SCENARIO_0
             || currentCampaign->get_scenario_id() == GAME_SCENARIO_1)
-        && (currentCampaign->get_scenario(0).m_completed
-            || currentCampaign->get_scenario(1).m_completed)) {
+        && (currentCampaign->get_scenario(GAME_SCENARIO_0).m_completed
+            || currentCampaign->get_scenario(GAME_SCENARIO_1).m_completed)) {
         m_crossoverCreatures.reset();
     }
 
@@ -1495,10 +1407,10 @@ void t_scenario::initializeCrossoverHero(
             && sourceHero->id == eHeroMutare) {
             currentHero->portrait = eHeroMutareDrake;
             currentHero->SetPrimarySkill(
-                0, currentHero->GetPrimarySkill(0)
+                ePriSkillAttack, currentHero->GetPrimarySkill(ePriSkillAttack)
                     + g_mutareCrossoverSkillBonus);
             currentHero->SetPrimarySkill(
-                1, currentHero->GetPrimarySkill(1)
+                ePriSkillDefense, currentHero->GetPrimarySkill(ePriSkillDefense)
                     + g_mutareCrossoverSkillBonus);
         }
         if (currentCampaign->getCurrentCampaign() == CAMPAIGN_AB
@@ -1607,12 +1519,8 @@ void t_scenario::initializeCrossoverHero(
     gpGame->sCampaign.use_hero(currentHero->id);
 }
 
-// SoD 3.1 puts the search at 0x4f1020, between the artifact initialization
-// at 0x4f0ff0 and placeStartingHero at 0x4f10d0. Mac retains the artifact
-// offer between the search and placeStartingHero. As in campaign
-// completion and pruning, the member indexes its own vector. SoD
-// 0x4f1054, 0x4f4f1e, 0x4f4f92 and 0x4f544e call operator[] at
-// 0x4f7220 directly. The scenario methods call get_hero_pool.
+// Search the most recent pools first. The campaign state indexes its
+// own vector directly (SoD 0x4f1054). Scenario code uses get_hero_pool.
 MAC_ADDRESS(0x09514c, 0x64)
 hero* t_campaign_state::find_hero(THeroID heroId)
 {
@@ -1626,9 +1534,8 @@ hero* t_campaign_state::find_hero(THeroID heroId)
     return NULL;
 }
 
-// Mac retains this artifact offer; its only caller passes one collected
-// artifact and the selected player. Inlined in Windows; the original helper
-// spelling and linkage are unproved.
+// The first hero who can accept the artifact gets it. Mac and SoD
+// 0x4f1c00 retain the helper. Complete expands it. Name inferred.
 MAC_ADDRESS(0x0951b0, 0xa4)
 static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
                                        int player)
@@ -1642,15 +1549,11 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
     }
 }
 
-// Complete-only, and the sibling of InitializeCrossoverHero above: the map
-// hero placeholders that carry no crossover hero. The record's own hero id
-// picks the path - -1 asks the game for a starting hero of the player's
-// alignment, anything else re-homes the carried setup record first - and
-// the rest is the shared tail: the hero lands on the object's trigger cell,
-// steps one west off a town entrance, and is registered with its player,
-// the availability table, the hero pool map and the fog. That tail is
-// written out in both: as one static helper VC6 calls it from each (81.75
-// there, 39.73 here).
+// Generate a hero of the player's alignment for an unnamed placeholder.
+// Otherwise move the existing setup before placing the specified hero.
+//
+// Mac and SoD keep the registration steps in both placement functions.
+// Extracting a shared tail causes a call at both sites in Complete.
 VA(0x00487020, 0x263)
 MAC_ADDRESS(0x095254, 0x300)  // anchor-caller(0x487290's two placeholder loops), retail-only
 void t_scenario::placeStartingHero(
@@ -1702,13 +1605,11 @@ void t_scenario::placeStartingHero(
                           currentHero->playerOwner, currentHero->GetVisibility(), true);
 }
 
-// The map placeholders are handed the campaign's carried heroes strongest
-// first, so retail sorts them by their power rating before the pass below.
-// The private class names, non-const call operators and const arguments
-// fit both SoD jumps and the sixteen typed sorting helpers.
-// SoD 3.1 emits this predicate at 0x4ff2d0 among the sort helpers,
-// after _Unguarded_insert at 0x4ff230. The hero predicate above has
-// its own ordinary definition at 0x4ec5a0.
+// Assign stronger carried heroes to higher-rated placeholders first.
+//
+// Both private comparator signatures fit their SoD jumps and the 16
+// sorting helpers. SoD emits this inline predicate at 0x4ff2d0 among
+// those helpers, and the ordinary hero predicate at 0x4ec5a0.
 namespace {
 class f_compare_placeholders {
 public:
@@ -1720,25 +1621,12 @@ public:
 };
 }  // namespace
 
-// Complete-only, and game::start_map's second campaign callee (the first is
-// t_campaign_state::DoPreLoadCustomization). The scenario's chosen start option
-// names the crossover slot, that slot's hero pool is copied out of the
-// campaign, and the map's placeholders take from it in power-rating order:
-// a placeholder that names a specific hero id takes that hero (and drops it
-// from the local pool so it cannot be handed out twice), and the remaining
-// unnamed placeholders belonging to the option's own player take whatever is
-// left. Anything the loss condition pins to a specific cell, and the
-// player's first hero if it still has none, falls back to the placeholder
-// path in PlaceStartingHero above.
-
-// Reverse searches use `for (i = size(); i--;)`. FindCrossoverHero keeps the
-// lookup boundary, and cell(lossHero) the existing DC-proven packed-point
-// wrapper; the packed loss point is declared with the function's container
-// locals.
-// SoD 3.1 reads the briefing choice through 0x4a2b70 here and in the
-// artifact handoff (0x4f1464, 0x4f19b4). The unnamed placeholder gets
-// the address of subscript zero at 0x4f1663. Only erase uses begin()
-// at 0x4f1678.
+// Named placeholders take precedence. Hand remaining heroes to the
+// selected player's unnamed placeholders in descending power order.
+// Make sure a hero occupies the loss condition's trigger if required.
+//
+// SoD reads the briefing choice at 0x4f1464, takes the address of
+// element zero at 0x4f1663 and calls begin only for erase at 0x4f1678.
 VA(0x00487290, 0x664)
 MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::start_map +0x7ce), retail-only
 void t_scenario::convert_placeholders()
@@ -1822,14 +1710,13 @@ void t_scenario::convert_placeholders()
         }
     }
 
-    // Quirk: `placeholder` is whichever placeholder the last loop above
-    // visited, not necessarily one of this player's.
+    // Retail bug: the last placeholder visited may belong to a different
+    // player from the one who still has no heroes.
     if (gpGame->player[player].numHeroes == 0)
         placeStartingHero(placeholder);
 }
 
-// Complete-only helper shared by the scenario handoff and campaign pool
-// pruning. One receiver and one artifact temporary span both artifact loops.
+// Handoff and pool pruning collect equipped items before backpack items.
 MAC_ADDRESS(0x095a78, 0xd8)
 static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
                                       const hero& sourceHero)
@@ -1849,18 +1736,11 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
     }
 }
 
-// Complete-only, and game::start_map's third campaign callee. The crossover
-// slot's own artifact pool is copied out of the campaign and every artifact
-// still equipped or carried by a pool hero that has NOT been placed on this
-// map (its availability byte is still the tavern-pool sentinel) is added to
-// it; then every artifact the scenario's crossover plane enables is offered
-// to the option player's heroes in turn until one accepts it. The chosen
-// start option's own Apply runs last, on every path.
-
-// The selected hero pool is snapshotted before allocating the artifact
-// vector, and the recipient player across GiveArtifact calls. The two outer
-// loops reuse one index. The local artifact is built with the TArtifact
-// constructor.
+// Add items held by unplaced heroes to a copy of the artifact pool.
+// Offer eligible items to the player's heroes before applying the bonus.
+//
+// SoD 0x4f1980 takes a reference to the hero pool, copies the artifact
+// pool and reuses the same index for both passes.
 VA(0x00487900, 0x2CD)
 MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::start_map +0x5cb), retail-only
 void t_scenario::setup_map()
@@ -1894,8 +1774,7 @@ void t_scenario::setup_map()
     m_options->setup_map(*this);
 }
 
-// Complete-only. Seeks the campaign stream to this scenario's map data
-// and reads the map header out of a gzip-inflating view of it.
+// The map header starts a new compressed block at the scenario offset.
 VA(0x00487d30, 0x96)
 MAC_ADDRESS(0x095d28, 0x9c)
 OD_ADDRESS(0x4f1d70, 0xb1)
@@ -1923,10 +1802,9 @@ void t_scenario::get_reserved_heroes(bool* wanted) const
         wanted[m_heroPlaceholders[placeholderIndex]] = true;
 }
 
-// Mac places this scenario-owned query after get_reserved_heroes; member
-// ownership and constness follow this read-only query. The accumulated
-// result is initialized before the empty-scenario guard, and the two
-// getCount calls own distinct values.
+// Find the largest quota among the possible starting players.
+//
+// Mac 0x95ea8 retains the two count calls and the zero-choice path.
 MAC_ADDRESS(0x095ea8, 0x108)
 int t_scenario::getMaxCrossoverHeroes() const
 {
@@ -1948,12 +1826,9 @@ int t_scenario::getMaxCrossoverHeroes() const
     return best;
 }
 
-// Mac places this map-header transfer between getMaxCrossoverHeroes and
-// uses_pool, among the scenario's own members, and calls it with
-// the scenario in r3 and the caller's header in r4; Windows inlines it in
-// t_campaign_header::open. The original name is unknown. The SoD 3.1
-// /Od body (0x4f2150) stores the placeholder counts directly; Mac expands
-// the same stores.
+// Mac 0x95fb0 takes the scenario and map header in r3 and r4. SoD
+// 0x4f2150 copies the placeholder counts directly. Complete expands
+// this update in t_campaign_header::open.
 MAC_ADDRESS(0x095fb0, 0xb0)
 void t_scenario::update(NewSMapHeader& mapHeader)
 {
@@ -1964,10 +1839,6 @@ void t_scenario::update(NewSMapHeader& mapHeader)
             mapHeader.PlayerSlotAttributes[slotIndex].m_numPlaceholders;
 }
 
-// It returns the virtual pool query directly, or false from the absent-map
-// arm.
-//
-// Evidence: the SoD jump fits this spelling.
 MAC_ADDRESS(0x096060, 0x50)
 bool t_scenario::uses_pool(int pool) const
 {
@@ -1976,24 +1847,14 @@ bool t_scenario::uses_pool(int pool) const
     return m_options->uses_hero_pool(*this, pool);
 }
 
-// A scenario starts with its map name, embedded size and prerequisite
-// bitmap. Missing movies have a zero presence byte. The five retention
-// bits select what each hero keeps. Creature and artifact bitsets then
-// select which troops and items can cross over. Campaign versions before
-// 6 store only the first 129 artifact bits. The reader unpacks them
-// the same way as game::load_map. The final type byte selects which
-// t_scenario_start_options subclass reads the rest of the record.
+// Each scenario describes a compressed map, prerequisites, movies,
+// carryover rules and starting options. Older files store only 129
+// artifact bits.
 //
-// Evidence: Chinese SoD 3.1 at 0x4f2250 stores each movie pointer before
-// calling its reader. The named prerequisite bool follows the index in
-// the function frame. A loop-local bool lets VC6 reuse the infile slot
-// for the map size and the bonus option pointer. The option switch calls
-// the selected reader through slot 9. Mac 0x96308..0x96370 masks each
-// retention bit in place, in the order written by TScenarioCrossover.
-// Expressing the bit positions as shifts, like the prerequisite test,
-// preserves the option constructor expansions. Literal masks 1 through
-// 16 give 95.58% here. Both forms match the Chinese body. The shared
-// 144-bit destination dereference at 0x48eb40 is in bitset_iterator.h.
+// SoD 0x4f2250 keeps the prerequisite bool alongside the index, stores
+// each movie pointer before reading it and calls the option's virtual
+// reader. Mac 0x96308..0x96370 masks the retention bits in file order.
+// Literal masks in place of bit shifts change option construction in VC6.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(t_campaign_header::Load +0x379), retail-only
 OD_ADDRESS(0x4f2250, 0x547)
@@ -2001,7 +1862,6 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
 {
     m_name = read_string32(infile);
 
-    // Native 0x9611c/0x96154 decode the size and zero-filled bit word.
     m_mapDataSize = read_ulong(infile);
 
     int prerequisiteBits = 0;
@@ -2103,8 +1963,6 @@ void t_scenario::start(
     gpGame->start_map(file, playerHeroFaces, this, GAME_TYPE_DEFAULT);
 }
 
-// Complete's constructor and destructor live before their callers in this
-// TU; inlined in selectCampaign.
 VA(0x004885d0, 0xCB)
 MAC_ADDRESS(0x096934, 0xb0)  // retained body and cross-TU callers
 OD_ADDRESS(0x4f2e00, 0xb9)
@@ -2117,8 +1975,8 @@ t_campaign_header::t_campaign_header(
     m_fileError = CAMPAIGN_FILE_OK;
 }
 
-// Owned here rather than in campaignbrief.cpp, so campaignbrief's callers
-// keep the call.
+// Dreamcast kept the earlier record in campaignbrief.cpp. The Mac
+// and Windows destructors share clear with open.
 VA(0x004886a0, 0x132)
 DC_ADDRESS(0x05ade8, 0x28)
 MAC_ADDRESS(0x096a68, 0x94)  // retained body and cross-TU callers
@@ -2129,8 +1987,6 @@ t_campaign_header::~t_campaign_header()
     clear();
 }
 
-// Mac retains this body between the destructor and close and load calls
-// it (0x96afc); Windows expands it in both callers.
 MAC_ADDRESS(0x096afc, 0x78)
 void t_campaign_header::clear()
 {
@@ -2141,8 +1997,6 @@ void t_campaign_header::clear()
     close();
 }
 
-// Complete-only; also reached from the custom-campaign list scanner. Name
-// provisional.
 VA(0x004887e0, 0x30)
 MAC_ADDRESS(0x096b74, 0x6c)
 OD_ADDRESS(0x4f3080, 0x7b)
@@ -2170,9 +2024,7 @@ bool t_campaign_header::get_map_header(
     return true;
 }
 
-// It clears the caller's wanted array, then visits this header's scenarios.
-// Header ownership and constness are inferred; inlined in trim_hero_pools
-// (Mac retains the call).
+// Mark the heroes still needed by unfinished scenarios.
 MAC_ADDRESS(0x096cd8, 0x8c)
 void t_campaign_header::get_reserved_heroes(
     bool* wanted) const
@@ -2184,8 +2036,6 @@ void t_campaign_header::get_reserved_heroes(
     }
 }
 
-// Complete-only; the custom-campaign list sizes itself with it. Name
-// provisional.
 VA(0x00488850, 0x2F)
 MAC_ADDRESS(0x096d64, 0x8c)
 OD_ADDRESS(0x4f3240, 0x69)
@@ -2200,34 +2050,14 @@ int t_campaign_header::get_valid_scenario_count() const
     return numMaps;
 }
 
-// Complete-only campaign-file loader. Six callees identify it end to end:
-//   * 0x488eb0, t_scenario's scalar deleting destructor, reached by the
-//     `delete scenarios[i]` sweep the destructor above already writes;
-//   * 0x48b4a0, the out-of-line vector<T*>::clear COMDAT (mapcell.cpp's
-//     ~NewfullMap reaches the same one);
-//   * 0x485d90, map_io.h's read_string32 - the /Gr free reader that
-//     returns by value, so the hidden return pointer takes ECX and the
-//     stream is pushed out to EDX;
-//   * 0x485f50 / 0x487e40, t_scenario's constructor and record reader,
-//     both claimed above;
-//   * std::filebuf and std::strstreambuf, proven by `_Fiopen(name, 0x21)`
-//     into `_Init(_F, _Openfl)` + `_Initcvt()` on a 0x54-byte object, and by
-//     `_Init(size, data, 0, 0)` on a 0x50-byte one.
-// The file is looked for in the maps directory first and falls back to the
-// LOD bitmap resources; either way the raw campaign stream is wrapped in a
-// TGzInflateBuf for the header block, and again per scenario for the map
-// header the start-options record then folds into the scenario.
-
-// Complete shares clear with the exact destructor; Mac calls it
-// (0x96afc), VC6 expands it here and there. The body is the /Od SoD 3.1 one
-// (0x4f32d0): the opened file stream first, the scenario records read in
-// place through &streamFile with one index for both passes, the map pass
-// skipping scenarios without a map. Every instruction already matched in
-// the earlier per-record form; its inline decisions (the map header's second
-// string constructor, its destructor's _Tidy, ~CMapHeaderData's _Destroy)
-// came out right only once read_string32's two charged sites
-// were in the budget (map_io.h). The fitted readScenarios/getCampaignRegionCount
-// helpers that stood in for that charge are gone.
+// Look in Maps first, then in the bitmap archives. Inflate the campaign
+// header once, then open each embedded map separately to update its
+// starting options and hero placeholders.
+//
+// Mac 0x96afc retains clear. SoD 0x4f32d0 uses one index for the
+// scenario and map passes. The second pass skips regions with no map.
+// Windows constructs a filebuf for loose files or a strstreambuf over
+// the resource data.
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 OD_ADDRESS(0x4f32d0, 0x602)
@@ -2239,6 +2069,8 @@ bool t_campaign_header::open()
     clear();
 
     std::filebuf* fileBuf = new std::filebuf;
+    // Retail bug: the game records the current directory but always
+    // changes to ".." afterward, even if entering "maps" failed.
     char currentDirectory[200];
     getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
@@ -2304,8 +2136,6 @@ bool t_campaign_header::open()
     return true;
 }
 
-// clear' delete loop retains t_scenario's compiler-generated
-// deleting wrapper; its callers here and in selectCampaign share this copy.
 VA_COMPGEN(0x00488eb0, 0x21, SCALAR_DELETING_DTOR, t_scenario)
 
 VA(0x00488ee0, 0x1D)
@@ -2316,8 +2146,6 @@ void t_campaign_header::startMusic()
     gpSoundManager->StartMP3(name, 0, true);
 }
 
-// Mac retains this prerequisite check. Both the start-option predicate
-// and compute_scenario_flags inline it in Windows. The name is inferred.
 MAC_ADDRESS(0x09758c, 0x90)
 bool t_scenario::available() const
 {
@@ -2346,8 +2174,6 @@ void t_campaign_header::compute_scenario_flags(bool* available)
     }
 }
 
-// Mac retains this selection as a call from the campaign-header playback
-// helper; Complete inlines it.
 MAC_ADDRESS(0x0976c4, 0x3c)
 void t_scenario::show_movie(bool epilogue)
 {
@@ -2361,16 +2187,15 @@ void t_scenario::show_movie(bool epilogue)
     text->play();
 }
 
-// The body is the /Od SoD 3.1 one (0x4f3d50): the subtitle blits call the
-// raw-surface Bitmap16Bit::Draw with the screen bitmap's map, width, height
-// and pitch written out, the input event lands in a message declared with
-// the locals, and the loop is `while (!finished)`.
+// Wait for the movie, narration and subtitles to finish, or skip on
+// a key other than F4 or a mouse click.
+//
+// SoD 0x4f3d50 supplies the screen map, dimensions and pitch explicitly
+// when drawing the subtitle strip.
 VA(0x00488fb0, 0x528)
 MAC_ADDRESS(0x097700, 0x6bc)
 void t_campaign_movie::play()
 {
-    // The subtitle completion flag can also end playback after input.
-    // Each path assigns only the playback endpoint it uses.
     if (m_video < 0)
         return;
 
@@ -2394,10 +2219,10 @@ void t_campaign_movie::play()
     // Scroll one pixel per tick. The strip bitmap is one font line taller
     // than the text so the first line can slide in.
     const int SCROLL_STEP = 1;
-    const int STRIP_WIDTH = 0x260;
-    const int STRIP_HEIGHT = 0x52;
-    const int STRIP_X = 0x60;
-    const int STRIP_Y = 0x1fe;
+    const int STRIP_WIDTH = 608;
+    const int STRIP_HEIGHT = 82;
+    const int STRIP_X = 96;
+    const int STRIP_Y = 510;
     // Dead in retail (never read; SoD 3.1 /Od 0x4f3e2d, unconfirmed in
     // Complete): no known use for this constant after the rectangle.
     const int unusedSixty = 60;
@@ -2428,7 +2253,8 @@ void t_campaign_movie::play()
     if (m_audio != -1)
         music = g_campaignMusicTraits[m_audio].m_name;
 
-    gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
+    gpWindowManager->screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH,
+                                            WINDOW_SCREEN_HEIGHT, 0);
 
     if (m_subtitles.length() > 0 && (gConfig.VideoSubtitles || !speechName)) {
         if (textHeight < STRIP_HEIGHT)
@@ -2459,6 +2285,8 @@ void t_campaign_movie::play()
         textEnd = GameTime::Get();
     }
 
+    // Retail bug: without a speech sample the timeout below reads
+    // speechEnd before it has been set.
     if (!speech) {
         speechDone = true;
     } else {
@@ -2486,6 +2314,8 @@ void t_campaign_movie::play()
                                             - g_campaignSubtitleScrollMargin)
                         scrollY += SCROLL_STEP;
                 }
+                // Retail bug: this clears screen coordinates on the strip
+                // itself. For a short strip the rectangle lies outside it.
                 strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
                     strip->Draw(0, 0, STRIP_WIDTH, STRIP_HEIGHT - scrollDelay,
@@ -2585,7 +2415,6 @@ void t_campaign_movie::play()
     VideoClose();
 }
 
-// Mac retains this helper, which calls show_movie.
 MAC_ADDRESS(0x097dbc, 0x64)
 void t_campaign_header::show_movie(int which, bool epilogue)
 {
@@ -2609,7 +2438,7 @@ t_scenario_state::t_scenario_state()
 {
 }
 
-// Inlined in t_campaign_state's load loop (five ordered reads); Mac retains it.
+// On disk the completion order precedes the pool index.
 MAC_ADDRESS(0x097e70, 0x104)
 void t_scenario_state::read(TAbstractFile* infile)
 {
@@ -2620,7 +2449,6 @@ void t_scenario_state::read(TAbstractFile* infile)
     m_index = read_char(infile);
 }
 
-// Inlined in t_campaign_state's save loop (five ordered writes); Mac retains it.
 MAC_ADDRESS(0x097f74, 0xf0)
 void t_scenario_state::write(TAbstractFile* outfile)
 {
@@ -2631,10 +2459,8 @@ void t_scenario_state::write(TAbstractFile* outfile)
     write_char(outfile, m_index);
 }
 
-// Complete retains this constructor in all three cross-TU callers:
-// TCampaignWindow, t_save_game_header and game. The older DC class used a
-// header constructor that called clear() on its fixed arrays. SoD 3.1
-// (0x4f4b1a) and Mac (0x9811c) set the campaign before the pool index.
+// Dreamcast cleared fixed arrays in a header constructor. SoD 0x4f4b1a
+// and Mac 0x9811c initialize the campaign before the pool index.
 VA(0x00489500, 0x88)
 DC_ADDRESS(0x0bcd90, 0x70)
 MAC_ADDRESS(0x098064, 0xe8)
@@ -2692,19 +2518,13 @@ bool t_campaign_state::campaign_won() const
     return true;
 }
 
-// Mac 0x986e8..0x98798 expands getHero for the player and garrison lists;
-// 0x987c8..0x988a4 performs the same hero lookup with five constant IDs.
-// Keep those canonical accessor calls too; VC6 folds their constant guards.
-// The score counter starts at its loop, as native 0x98584 does.
-// Both empty pool vectors have separate full-expression lifetimes at native
-// 0x98520..0x9857c; retain their push_back calls and temporary destruction.
-// The entry's current-map score lookup at 0x984a0..0x984b0 is the canonical
-// get_scenario operation; keep that accessor as well.
-// One signed index serves the score, excluded-hero, player-hero and town
-// loops. Retain the native heroId/pool acquisition order.
-// Every guarded statement is braced; the unbraced spelling leaves the
-// garrison push_back's insert wrapper and get_score's later size() out of
-// line, unlike retail.
+// Record the win, remove previously placed heroes from their old pools
+// and collect the human player's surviving heroes and garrisons. Some
+// scenarios also carry named heroes from other sides.
+//
+// SoD 0x4f4d20 indexes m_mapScores directly. Mac 0x98520..0x9857c
+// constructs and destroys the two empty vectors separately. The five
+// scripted heroes use GetHero just like the normal rosters.
 VA(0x00489820, 0x600)
 MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), retail-only
 void t_campaign_state::set_won(
@@ -2817,42 +2637,13 @@ void t_campaign_state::set_won(
     trim_hero_pools(header);
 }
 
-// CompleteCurrentMap's tail call flags heroes requested by unfinished
-// scenarios, keeps those heroes plus each pool's strongest permitted ones,
-// gathers the leftovers' artifacts, then replaces the pool with its keep list.
-// Role-based provisional name; no Dreamcast counterpart survives.
-// The header is queried throughout this path; constness follows that use.
-// Mac's 0x5eec storage accessor is shared by const/nonconst library aliases,
-// so its displayed const-begin label does not independently prove cv.
-
-// Retail's reverse loops test the count before decrementing. Pool and
-// option counters are signed; hero selection and artifact counters are
-// unsigned. Unsigned `i--` gives the JE entry / JA backedge also proved by
-// exact DoPreLoadCustomization. `size()-1; i>=0; --i` adds wrong signed
-// exits; `i-- > 0` instead leaves JBE entries. The forward scenario loop
-// ends in signed JL at +0x264, requiring a signed index and comparison.
-// The pool helper's direct return (native 0x96090..0x960a0) restores the
-// three virtual-call register choices at Windows +0x1d0/+0x1df/+0x1ec.
-// Remaining instruction differences: the two artifact-address LEAs at
-// +0x346/+0x37f exchange SIB base/index fields (same scale and registers).
-// SoD 3.1 0x4f56a2 indexes the artifact pools directly before the
-// collector call. The hero artifact getters are inside that collector.
-// With that helper model, naming the discarded-hero reference or sharing
-// one unsigned index between both pool scans leaves all 1104 bytes unchanged.
-// A single const option getter returning the stored mutable pointer is also
-// byte-flat; preserve the existing const/nonconst option-query interface.
-// A separate scenario-element wrapper adds an EAX-to-ECX move at the first
-// membership call. Pointer/reference results, signed/unsigned indices and
-// marker constness do not remove it. Mac 0x98a0c/0x98a14 identifies the vector
-// lookup, but supplies no independent game helper beyond that operation.
-// 2026-12-06: exact once get_bonus_count reads m_options itself
-// (customcampaign.h); the SIB orders above followed that getter level.
-// 2026-12-05 flat: a named pooled[rest] reference or the accessor passed
-// directly in the artifact loop, and the collector's slot declared first or
-// initialized at its declaration; hoisting pooledArtifacts out of the loop
-// 95.16.
-// SoD 3.1 passes index zero to operator[] at 0x4f562e for the push,
-// then calls begin() at 0x4f5645 for the erase.
+// Keep heroes named by unfinished scenarios and enough of the strongest
+// remaining heroes for the largest future quota. Collect items from heroes left behind.
+//
+// Mac 0x98a1c tests validity before uses_pool repeats that check.
+// SoD 0x4f562e uses subscript zero to keep a hero, then 0x4f5645 uses
+// begin for the erase. At 0x4f56a2 the collector receives the indexed
+// artifact pool directly.
 VA(0x00489e20, 0x450)
 MAC_ADDRESS(0x098934, 0x248)  // anchor-caller(set_won +0x5e8), retail-only
 void t_campaign_state::trim_hero_pools(const t_campaign_header& header)
@@ -2941,64 +2732,22 @@ MAC_ADDRESS(0x098c24, 0x8c)
 void t_campaign_state::show_epilog(t_campaign_header& header)
 {
     header.show_movie(iCurMap, true);
-    if (iCurrentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
-        && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
-        header.show_movie(2, false);
+    if (iCurrentCampaign == CAMPAIGN_NEUTRAL1
+        && m_mapScores[GAME_SCENARIO_0].m_completed
+        && m_mapScores[GAME_SCENARIO_1].m_completed
+        && !m_mapScores[GAME_SCENARIO_2].m_completed) {
+        header.show_movie(GAME_SCENARIO_2, false);
     }
 }
 
-// Complete campaign deserialization; no Dreamcast SCampaign counterpart.
-// Retail proves the 0x66a9-byte legacy record, sixteen 0x462-byte heroes,
-// and field-by-field promotion (not a whole-record copy). The modern arm
-// mirrors save(): one pool count resizes both carry-over vectors.
-// Pool references preserve addresses evaluated before reads and constructor
-// calls; the legacy hero-count bound is re-read each turn. The score vector
-// is accessed through its campaign owner, without a cached outer reference.
-// Both leading clear() wrappers must remain: their nested erase calls agree
-// with retail, while spelling erase(begin(), end()) expands those workers.
-
-// Retail's count loads mask to 8/16 bits and keep signed int loop bounds.
-// Artifact fields sign-extend two-byte reads into the shared TArtifact type.
-// The legacy secret flag is reset after assigning the campaign filename.
-
-// Before pool-query recovery, 99.0228%: record readers, score ownership and shared
-// inner counter recover every retail call decision, stack home and the
-// legacy arm. Of 89 blocks, 88 have exact sizes; the modern hero-load loop
-// still forms its receiver differently, followed by artifact-read register
-// differences. Named hero pointer/reference receiver probes are byte-flat.
-// Further indexed-iterator, shared-count and free/member reader models do
-// not improve this. DC has no corresponding load: its campaign pools are
-// fixed arrays and its hero loader predates the versioned stream interface.
-// Mac 0x99510..0x99538 reads the final byte count before resizing the ID list;
-// the same count bounds the short-ID reads at 0x9954c..0x99584. Passing this
-// count from load into the private fixed-count reader restores its retail
-// expansion (96.18% -> 99.00%) in that earlier version.
-// The record boundary and name are inferred; neither build retains a separate
-// reader body. Reading the count inside that helper leaves a Windows call.
-// 2026-12-06: at the hero load retail reloads the bound pool reference,
-// takes its first element in EAX and adds it to a copy of the scaled index
-// (0x48acc3..0x48acd7): mov ecx, edi / mov eax, [edx+4] / add ecx, eax,
-// where this compile loads the first element into ECX and adds the index.
-// One object (99.02): begin() + inner, begin()[inner], inner + begin(), a
-// named hero pointer, reference or iterator, &front(). The accessor written
-// again at the load, get_hero_pool(pool)[inner], scores 99.55 because
-// its extra scratch register lines up the artifact loop behind it, but it
-// re-indexes the outer vector where retail reads the saved reference; not
-// kept. at() 95.82, an iterator loop 96.70, the accessor at any artifact
-// use 96.65..99.12.
-// 2026-12-10 (99.02 -> 100): the /Od SoD 3.1 body (0x4f59d0) has no pool
-// counter: both pool loops reuse i, as here. With it, the legacy arm's
-// first stores in its order, the unsigned short artifact count and the
-// score read without a reference local (all flat). Not kept from it: the
-// assigned-hero loop written in place 96.62, the legacy conversion
-// without its two references 96.79.
-// 2026-12-11: those two and the rest of the /Od body are this source now:
-// the pools indexed directly (0x4f7220, 0x4f73f0, not an accessor), the
-// legacy conversion without references, char reads of the three signed
-// fields, `false` filling the completion flags, one per-pool count for the
-// heroes and the artifacts, and the assigned-hero loop in place (the
-// inferred readAssignedHeroes is gone). It is exact once the
-// CampaignFilename read charges read_string32's cost (map_io.h).
+// Saves before version 28 contain a single fixed-size record. Newer
+// saves count the scenarios, the paired hero and artifact pools, and
+// finally the assigned heroes.
+//
+// SoD 0x4f59d0 uses the same outer index for both pool formats. The
+// modern reader looks up each vector directly and reuses the inner
+// count for heroes and artifacts. Mac 0x99510..0x99584 reads the final
+// list length as a byte and each hero ID as a signed word.
 VA(0x0048a310, 0xB1E)
 MAC_ADDRESS(0x098ec8, 0x6d4)  // t_save_game_header::load caller + member/helper graph
 void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
@@ -3058,6 +2807,8 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= 26) {
         bSecretActive = read_uchar(infile) != 0;
     } else {
+        // Dead in retail (never reached; SoD 3.1 /Od 0x4f5d6b, unconfirmed in Complete):
+        // Saves before version 28 already returned above.
         bSecretActive = false;
     }
     iCurMap = read_uchar(infile);
@@ -3117,13 +2868,8 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
 VA_COMPGEN(0x0048AE30, 0x5D, CLASS_CTOR, t_old_hero)
 MAC_COMPGEN_ADDRESS(0x09959c, 0x70, CLASS_CTOR, t_old_hero)
 
-// Complete campaign serialization; no t_campaign_state::Save counterpart appears
-// in the Dreamcast roster. Retail writes seven leading bytes, the campaign
-// filename length/data, 21 completion flags, then counted score, carry-over,
-// and assigned-carryover runs. Counts are re-read across their back edges.
-// Hero counts are bytes; artifact counts/fields and assigned values use
-// two bytes. The outer hero/artifact vectors share a 16-byte element stride.
-
+// The outer pool count covers both vectors. Hero counts use a byte,
+// artifact counts use a word, and assigned hero IDs use signed words.
 VA(0x0048ae90, 0x370)
 MAC_ADDRESS(0x09960c, 0x3b4)  // link-order successor of t_old_hero's ctor, t_campaign_state::read's mirror
 void t_campaign_state::write(TAbstractFile* outfile)
@@ -3263,14 +3009,13 @@ void t_campaign_state::start_scenario(int option)
 
 VA_COMPGEN(0x0048C500, 0xA3, VECTOR_ERASE, hero_vector)
 
-// The map hero placeholders' own sort, instantiated by t_scenario::PlaceCrossoverHeroes.
+// convert_placeholders and trim_hero_pools instantiate the two sorts.
 VA_COMPGEN(0x0048eec0, 0x3ED, STD_SORT_0, t_hero_placeholder_f_compare_placeholders)
 
 VA_COMPGEN(0x0048f630, 0x1AE, STD_SORT, t_hero_placeholder_f_compare_placeholders)
 
 VA_COMPGEN(0x0048f7e0, 0x159, STD_SORT, hero_f_compare_heroes)
 
-// COMDAT pairing: std::_Sort_0<hero, f_compare_heroes>.
 VA_COMPGEN(0x0048f2b0, 0x333, STD_SORT_0, hero_f_compare_heroes)
 
 VA_COMPGEN(0x0048fa40, 0x1D7, STD_MEDIAN, hero_f_compare_heroes)
@@ -3279,7 +3024,6 @@ VA_COMPGEN(0x0048f940, 0xF4, STD_UNGUARDED_INSERT, hero_f_compare_heroes)
 
 VA_COMPGEN(0x0048fc20, 0x195, STD_UNGUARDED_PARTITION, hero_f_compare_heroes)
 
-// COMDAT pairing: bitset<145>::_Xran and bitset<8>::_Xran.
 VA_COMPGEN(0x0048d9a0, 0xCB, BITSET_XRAN, Bitset145)
 
 VA_COMPGEN(0x0048da70, 0xCB, BITSET_XRAN, Bitset8)
@@ -3288,22 +3032,17 @@ VA_COMPGEN(0x0048d440, 0x3E, VECTOR_UCOPY, hero)
 
 VA_COMPGEN(0x0048d8d0, 0x38, VECTOR_UCOPY, type_artifact_vector)
 
-// COMDAT pairing: hero::copy_backward.
 VA_COMPGEN(0x0048e880, 0x3B, STD_COPY_BACKWARD, hero)
 
-// The adjacent hero fill: hero::operator= once per element.
 VA_COMPGEN(0x0048e850, 0x2A, STD_FILL, hero)
 
-// COMDAT pairing: hero::_Ufill.
 VA_COMPGEN(0x0048d970, 0x2C, VECTOR_UFILL, hero)
 
 // CatchableType's copyFunction selects this overload, not the string ctor.
 VA_COMPGEN(0x00404700, 0x157, IMPLICIT_COPY_CTOR, out_of_range)
 
-// COMDAT pairing: vector<vector<hero>>::_Destroy.
 VA_COMPGEN(0x0048c5b0, 0x53, VECTOR_DESTROY, hero_vector)
 
-// COMDAT pairing: vector<hero>::operator=.
 VA_COMPGEN(0x0045ff30, 0x2C0, VECTOR_COPY_ASSIGN, hero)
 
 VA_COMPGEN(0x00460850, 0x4B1, IMPLICIT_COPY_CTOR, hero)
@@ -3311,7 +3050,6 @@ MAC_COMPGEN_ADDRESS(0x06bd4c, 0x3e4, IMPLICIT_COPY_CTOR, hero)
 
 VA_COMPGEN(0x004603a0, 0x355, STD_CONSTRUCT, hero)
 
-// --- basic_filebuf<char> and the <fstream> COMDAT block --------------------
 VA_COMPGEN(0x0048b4e0, 0x1E1, FILEBUF_OVERFLOW, char)
 
 VA_COMPGEN(0x0048b6d0, 0x1B0, FILEBUF_PBACKFAIL, char)
@@ -3328,32 +3066,22 @@ VA_COMPGEN(0x0048bcc0, 0x32, FILEBUF_SETBUF, char)
 
 VA_COMPGEN(0x0048bd00, 0x1B, FILEBUF_SYNC, char)
 
-// Slot 0 of the same vtable.
 VA_COMPGEN(0x0048bd20, 0x21, SCALAR_DELETING_DTOR, basic_filebuf)
 
-// COMDAT pairing: basic_streambuf<char>::_Init(), the nullary base
-// initializer.
 VA_COMPGEN(0x0048bea0, 0x58, STREAMBUF_INIT, char)
 
-// COMDAT pairing: vector<hero>::capacity and vector<hero>::_Destroy, both
-// reached from the campaign's carry-over hero vector.
 VA_COMPGEN(0x0048ce20, 0x23, VECTOR_CAPACITY, hero)
 
 VA_COMPGEN(0x0048d410, 0x26, VECTOR_DESTROY, hero)
 
 VA_COMPGEN(0x0048ce50, 0x210, VECTOR_INSERT, hero)
 
-// COMDAT pairing: basic_filebuf<char>::_Init(FILE*, _Initfl).
 VA_COMPGEN(0x0048d4b0, 0xE2, FILEBUF_INIT, char)
 
 VA_COMPGEN(0x0048dc10, 0x35, VECTOR_UCOPY, type_artifact)
 
-// COMDAT pairing: locale::locale(const locale&) and locale's default
-// constructor.
 VA_COMPGEN(0x00488e60, 0x4B, CLASS_CTOR, locale)
 
-// t_scenario's deleting wrapper is inlined here; its ordinary destructor
-// is owned by this file.
 VA_COMPGEN(0x0048d800, 0x19, CLASS_CTOR, locale)
 
 VA_COMPGEN(0x0048d860, 0x38, VECTOR_UCOPY, hero_vector)
@@ -3389,13 +3117,8 @@ VA_COMPGEN(0x0048dc50, 0x2C, VECTOR_UFILL, t_start_hero_option)
 
 VA_COMPGEN(0x0048e9e0, 0xB, STD_CONSTRUCT, t_crossover_option)
 
-// t_scenario::read's prerequisite append retains single-element insert
-// in retail: ret 8, returned iterator and byte-sized copies distinguish it
-// from count insert (ret 12). Its element is bool: Mac appends through
-// MSL's packed vector<bool> insert (0x9d354), and VC6's std::vector<bool>
-// is the primary byte template. With that element and the option guard
-// read through getStartOptions(), push_back keeps this insert out of line
-// (nested budget 61 against cost 62) and emits its three children.
+// The prerequisite vector appends one bool at a time. Mac uses MSL's
+// packed insert at 0x9d354. VC6 copies one byte per element.
 VA_COMPGEN(0x0048bf00, 0x1AD, VECTOR_INSERT_SINGLE, bool)
 
 VA_COMPGEN(0x0048db40, 0x24, VECTOR_UCOPY, bool)
@@ -3406,25 +3129,18 @@ VA_COMPGEN(0x0048db70, 0x24, VECTOR_UFILL, bool)
 
 VA_COMPGEN(0x0048e9d0, 0x09, STD_CONSTRUCT, bool)
 
-// --- the <fstream> facet block ---------------------------------------------
-
-// The destructor and the conversion setup, matched against the object's own
-// free COMDATs:
 VA_COMPGEN(0x0048bd50, 0x14F, IMPLICIT_DTOR, basic_filebuf)
 
 VA_COMPGEN(0x0048d5a0, 0x22E, FILEBUF_INITCVT, char)
 
 VA_COMPGEN(0x0048d820, 0x3B, STREAMBUF_GETLOC, char)
 
-// std::copy over hero*, the forward twin of copy_backward; the const and
-// non-const source overloads fold, so one claim names the row.
-// out_of_range's string constructor, not the CatchableType copy constructor.
+// The string constructor is separate from the exception copy at 0x404700.
 VA_COMPGEN(0x00487bd0, 0x160, CLASS_NONCOPY_CTOR, out_of_range)
 
+// Const and mutable sources share this copy.
 VA_COMPGEN(0x0048dc80, 0x3B, STD_COPY, hero)
 
-// std::copy over vector<hero> values (t_campaign_state::selectCampaign and
-// t_campaign_state::operator=).
 VA_COMPGEN(0x0048e220, 0x2C6, STD_COPY, hero_vector)
 
 VA_COMPGEN(0x0048ece0, 0x37, BITSET_TEST, Bitset129)
@@ -3452,5 +3168,4 @@ VA_COMPGEN(0x0048ebe0, 0x6, CODECVT_BASE_DO_ENCODING, char)
 
 VA_COMPGEN(0x0048ebf0, 0x1C, CODECVT_DO_IN, char)
 
-// ...and the facet's scalar deleting destructor, slot 0 of its vftable.
 VA_COMPGEN(0x0048ec30, 0x21, SCALAR_DELETING_DTOR, codecvt)
