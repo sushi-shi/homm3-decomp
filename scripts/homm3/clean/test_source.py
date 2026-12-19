@@ -206,8 +206,20 @@ class DirectiveTest(unittest.TestCase):
     def test_dropped_includes(self):
         counts = collections.Counter()
         text = '#include "va.h"\n#include "codewarrior_prefix.h"\n#include "a.h"\n'
-        self.assertEqual(clean(text, counts), '#include "a.h"\n')
-        self.assertEqual(counts["#include of a dropped header"], 2)
+        self.assertEqual(clean(text, counts), '#include "va.h"\n#include "a.h"\n')
+        self.assertEqual(counts["#include of a dropped header"], 1)
+
+    def test_stand_in_keeps_the_header_handle_and_nothing_else(self):
+        # VC6 numbers each header it opens: the stand-in exists for that,
+        # so it declares nothing and is written with its own text.
+        for relative, text in source.STAND_INS.items():
+            with self.subTest(header=relative):
+                self.assertNotIn(relative, source.DROP_FILES)
+                code = source.strip_comments(text)[0]
+                self.assertEqual(re.findall(r"^\s*#\s*(\w+)", code, re.M),
+                                 ["ifndef", "define", "endif"])
+                self.assertEqual(source.residue_in_text(text).keys() -
+                                 {"comment the classifier would change"}, set())
 
     def test_rule_macro_definition_is_dropped(self):
         self.assertEqual(clean("#define H3_NATIVE_KEY_CODE(w, m) (w)\nint x;\n"), "int x;\n")
@@ -242,11 +254,13 @@ class TidyTest(unittest.TestCase):
 
 class SelfCheckTest(unittest.TestCase):
     def test_residue_finds_scaffolding(self):
-        text = ('// DC 0x1234\n#include "va.h"\nVA(0x1, 0x2)\n#if defined(HOMM3_TARGET_MAC)\n'
+        text = ('// DC 0x1234\n#include "codewarrior_prefix.h"\nVA(0x1, 0x2)\n'
+                '#if defined(HOMM3_TARGET_MAC)\n'
                 "#endif\n#pragma inline_depth(0)\n#if 0\n#endif\nH3EnumIndex(x);\n"
                 "int y OVERRIDE;\n")
         found = source.residue_in_text(text)
-        for name in ("comment the classifier would change", '#include va.h', "VA",
+        for name in ("comment the classifier would change", '#include codewarrior_prefix.h',
+                     "VA",
                      "HOMM3_TARGET_MAC",
                      "#pragma inline_depth", "#if 0", "H3EnumIndex", "OVERRIDE"):
             with self.subTest(name=name):
