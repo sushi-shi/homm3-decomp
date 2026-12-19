@@ -2706,6 +2706,13 @@ long hero::get_last_backpack_index() const
     return -1;
 }
 
+// The hero screen shows backpack entries 0 to 4, and its arrows call
+// these. Scrolling rotates entries 0 through the last filled one by a
+// single place; empty entries in between move too.
+//
+//     backpack        A  B  C  D  E  F  .  .     last filled = 5
+//     rotate left     F  A  B  C  D  E  .  .
+//     rotate right    B  C  D  E  F  A  .  .
 VA(0x004dbdb0, 0x57)
 DC_ADDRESS(0x0ce168, 0x62)
 MAC_ADDRESS(0x0f82c8, 0x94)
@@ -3497,6 +3504,18 @@ int THeroScreenWindow::WindowHandler(message& msg)
 }
 
 // All eight secondary skills fit on the hero screen.
+//
+// The equipment icons use the exchange screen's layout for the left
+// hero (drawn in swapmgr.cpp), 270 pixels farther right and 158 up.
+// The backpack row shows entries 0 to 4:
+//
+//     314  338    384    430    476    522    567
+//     +--+ +----+ +----+ +----+ +----+ +----+ +--+
+//     |< | | 0  | | 1  | | 2  | | 3  | | 4  | |> |  y 357
+//     +--+ +----+ +----+ +----+ +----+ +----+ +--+
+//
+// Icons are 44 x 44. The 22 x 46 arrows start one pixel higher and are
+// active only when something is stored past the fifth entry.
 VA(0x004de710, 0x2C52)
 DC_ADDRESS(0x0d0184, 0x2a64)
 MAC_ADDRESS(0x0fa5f0, 0x78b4)
