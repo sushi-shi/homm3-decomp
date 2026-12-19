@@ -40,6 +40,26 @@ names a different member in 21 groups. These choices give identical
 positions and bytes. The table is useful for identifying groups in
 a map and is no longer an input to the link.
 
+### English SoD 3.2 cross-check
+
+We replayed both versions of `font.obj` with the English SoD 3.2
+[game context and campaign video reconstruction](#recovering-ordinary-functions-from-the-shared-source).
+For 181 game groups we could locate the folded body in that executable
+using its callers, tables and cleanup handlers. With the 96-byte font
+section, nine selections fall outside their observed positions.
+With the 112-byte section, eight of those nine agree and the other
+172 stay consistent.
+
+The recovered groups in **English SoD 3.2** are at 0x43c770, 0x45ae20,
+0x499b40, 0x4d68a0, 0x50f010, 0x5170e0, 0x54c650 and 0x5586b0.
+The call operands at 0x4593db and 0x45adb3 identify 0x45ae20 as the
+campaign destructor group. In both projections the remaining difference
+is a `std::copy` of hero vectors at 0x48ddd0, identified by 0x489196
+and 0x4bda82. The replay picks the const-source overload in `game.obj`
+where the original places the group in `customcampaign.obj`.
+The SoD result is a simulation. The Complete result comes from a full
+byte comparison after linking.
+
 ## Replay
 
 Capture while the objects and archives still match the response file.
