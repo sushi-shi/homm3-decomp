@@ -16,11 +16,9 @@
 #include "textntry.h"
 #include "winmgr.h"
 
-// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
-// and no code reads or writes it.
-// Dreamcast's inputmgr.obj global; no retail code reads it, and retail keeps
-// an unreferenced cell at 0x699224, where its name falls in the .bss walk
-// (between the rough and swamp masks).
+// Dead in retail (never used; confirmed in Complete): Dreamcast names
+// this variable in inputmgr.obj. It sits between the Rough and Swamp
+// terrain masks in the Windows build.
 DATA(0x00699224) int iLastBWOnScreenCheck;
 
 VA(0x004ec0e0, 0x1AB)
@@ -46,7 +44,7 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
         e->codeX = HIWORD(lParam) & 0xff;
         break;
     }
-    if (e->id != 0) {
+    if (e->id != MESSAGE_NONE) {
         e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
         gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
@@ -68,7 +66,7 @@ int KeyboardMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lPa
             }
         }
     }
-    return e->id == 0;
+    return e->id == MESSAGE_NONE;
 }
 
 VA(0x004ec290, 0x1CC)
@@ -76,6 +74,8 @@ DC_ADDRESS(0x0dcaa0, 0x1ac)
 DC_LOC(190, 80)
 int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x588e74, unconfirmed in
+    // Complete): both button-up paths save the result of ReleaseCapture.
     BOOL released;
     message* e;
     int result;
@@ -120,7 +120,7 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         e->mouseX = e->codeX;
         e->mouseY = e->codeY;
     }
-    if (e->id != 0) {
+    if (e->id != MESSAGE_NONE) {
         e->qualifier = gpInputManager->GetCurrQuals();
         gpInputManager->iTail++;
         gpInputManager->iTail %= inputManager::MAX_NUM_MESSAGES;
@@ -130,12 +130,12 @@ int MouseMessageHandler(HWND hwnd, unsigned winMsg, unsigned wParam, long lParam
         }
     }
     gpInputManager->bufferBusy = 0;
-    result = e->id == 0;
+    result = e->id == MESSAGE_NONE;
     return result;
 }
 
-// The message array is built by its canonical default constructor during
-// member construction rather than in this constructor body.
+// Each message constructs itself. Open clears the queue again whenever
+// the manager starts.
 VA(0x004ec460, 0x6F)
 DC_ADDRESS(0x0dd97c, 0x68)
 MAC_ADDRESS(0x10e068, 0x7c)
@@ -149,7 +149,7 @@ inputManager::inputManager()
     mouseInstalled = 0;
     keyCodeType = 1;
     currWidgetID = -1;
-    prevDialog = 0;
+    prevDialog = NULL;
 }
 
 VA(0x004ec4d0, 0x6D)
@@ -217,7 +217,7 @@ message inputManager::GetEvent()
 
     PollSound();
     if (status != STATUS_ACTIVE || iHead == iTail) {
-        localEvent.id = 0;
+        localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
     } else {
         localEvent = iBuffer[iHead];
@@ -229,6 +229,7 @@ message inputManager::GetEvent()
     return localEvent;
 }
 
+// Peek returns a copy without advancing the head.
 VA(0x004ec640, 0xAD)
 DC_ADDRESS(0x0ddc14, 0xf2)
 MAC_ADDRESS(0x10e344, 0x154)
@@ -239,7 +240,7 @@ message inputManager::PeekEvent()
 
     PollSound();
     if (status != STATUS_ACTIVE || iHead == iTail) {
-        localEvent.id = 0;
+        localEvent.id = MESSAGE_NONE;
         localEvent.qualifier = localEvent.codeX = localEvent.codeY = 0;
     } else {
         localEvent = iBuffer[iHead];
@@ -250,10 +251,6 @@ message inputManager::PeekEvent()
     return localEvent;
 }
 
-// DC973..978 and the retained keyboard/mouse bridges use the same three
-// GetKeyState queries in control/alt/shift order; inlined in
-// KeyboardMessageHandler, MouseMessageHandler and ForceMouseMove. The
-// member does not read its receiver.
 DC_ADDRESS(0x0ddd08, 0x42)
 MAC_ADDRESS(0x10e498, 0x80)
 DC_LOC(970, 11)
@@ -269,9 +266,7 @@ int inputManager::GetCurrQuals()
     return quals;
 }
 
-// DC985 stores the mode and calls Flush. Complete retains keyCodeType
-// at +0x950 and tests it in GetEvent/PeekEvent. No retained setter VA or
-// new call site is asserted for this ordinary source API.
+// Discard queued keys before interpreting input in the new mode.
 DC_ADDRESS(0x0ddd4c, 0x12)
 DC_LOC(984, 4)
 void inputManager::SetKeyCodeType(int newType)
@@ -280,8 +275,8 @@ void inputManager::SetKeyCodeType(int newType)
     Flush();
 }
 
-// Mac copies the pretranslated message codeY field to codeX; Complete's
-// Windows body decodes scan codes and shift state instead.
+// Windows translates scan codes here. The Mac already has the translated
+// character in codeY.
 VA(0x004ec6f0, 0x1C6)
 DC_ADDRESS(0x0ddd60, 0x114)
 MAC_ADDRESS(0x10e55c, 0xc)

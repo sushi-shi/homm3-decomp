@@ -1,5 +1,3 @@
-// button.h - the widget/button family (basewin lineage; homm2's
-// widget/button are the templates).
 #ifndef HOMM3_BUTTON_H
 #define HOMM3_BUTTON_H
 
@@ -17,14 +15,8 @@
 
 class sample;
 
-// Layout PROVEN by the retail ctor 0x455ef0 (member stores) and dtor
-// 0x4560f0 (member teardown): buttonIcon@0x30, normalFrame@0x34,
-// selectedFrame@0x38, disabledFrame@0x3c (ctor seeds 2), highlightedFrame
-// @0x40 (ctor seeds 3 - retail-only, absent from the DC roster), endDialog@
-// 0x44, hotKeyCodes@0x48 (VC6 std::vector<int>, 16 B), Text@0x58 (VC6
-// std::string, 16 B; the dtor shows the native refcounted-string
-// teardown, so retail uses VC6's own STL, not DC's STLport). Total 104.
-// No SIZE assert: the clang arm's host STL sizes differ.
+// Windows adds a frame for the highlighted state. The key list and
+// caption follow the dialog flag at +0x48 and +0x58.
 class button : public widget {
 public:
     // Dreamcast's button::TButtonStates. The constructor and initialize
@@ -33,10 +25,7 @@ public:
         eButtonNormal, eButtonSelected, eButtonDisabled, eButtonHighlighted
     };
 
-    // DC textButton::Draw (0x57b98, button.cpp:538) directly passes
-    // button::Text at +84 to string::c_str; its field record is private.
-    // Retail 0x456ca0 does the same at +0x58: this specific derived class
-    // therefore needs friendship, with no intervening text accessor.
+    // textButton assigns and draws the inherited caption directly.
     friend class textButton;
 
 private:
@@ -53,25 +42,17 @@ public:
     button();
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     void SetPalette(const char* palette_name);
-    // Retail .bss 0x694da4 (defined in button.cpp).
     static sample* click_sample;
     button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     int Select(message& msg);
-    // E:\gamedcs\button.cpp:401
     int Deselect(message& msg);
 
     void set_disabled_frame(long frame);
 
-    // Dreamcast homes SetText and set_hotkey in Button.h itself; the
-    // wrapper is inlined at its call sites.
     DC_ADDRESS(0x057da4, 0x18)
     DC_LOC(78, 1)
     void SetText(const char* new_text) { Text = new_text; }
-    // The later private highlight frame has no Dreamcast field; its outside
-    // writer (TSingleSelectionWindow::create_random_map_widgets) takes the same
-    // setter form beside set_disabled_frame.
-    //
-    // Evidence: the SoD jump fits this spelling.
+    // The random map window sets the highlight frame independently.
     void set_highlighted_frame(long frame) { m_highlightedFrame = frame; }
     virtual int Main(message& msg);  // slot 2, retail 0x456190
 
@@ -95,8 +76,6 @@ public:
     void SetPlayerPaletteColors(int whichPlayer);
 };
 
-// Dreamcast button.h:99 (one store); used in the six loops of
-// TSingleSelectionWindow::CreateFilterWidgets.
 DC_ADDRESS(0x0669f4, 0x6)
 DC_LOC(99, 2)
 inline void button::set_disabled_frame(long frame)
@@ -113,11 +92,11 @@ inline void button::set_hotkey(int code)
 }
 
 // Dead in retail (never called; SoD 3.1, unconfirmed in Complete):
-// Dreamcast declares remove_hotkey(int) between set_hotkey and clear_hotkeys.
-// SoD emits begin at 0x41ff20, end at 0x4204f0, _Destroy at 0x4205e0
-// and size at 0x421190. An unchecked erase puts size at 0x421d80.
-// A search by key also fits SoD but changes CEnterNameEdit::OnKeyPress
-// in Complete. The index check is inferred.
+// Dreamcast declares remove_hotkey(int). Whether the argument was an
+// index or a key code is unknown.
+//
+// Both a checked erase and a key search fit the Chinese order of
+// the vector helpers. See docs/reference/link-layout.md.
 // @dc-declaration-only: 0x57ee
 inline void button::remove_hotkey(int index)
 {
@@ -125,8 +104,6 @@ inline void button::remove_hotkey(int index)
         hotKeyCodes.erase(hotKeyCodes.begin() + index);
 }
 
-// Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.
-// TAdvMenu::SetSleepImage retains this call in its source line table.
 DC_ADDRESS(0x002e30, 0x18)
 DC_LOC(120, 3)
 inline void button::clear_hotkeys()
@@ -134,9 +111,6 @@ inline void button::clear_hotkeys()
     hotKeyCodes.clear();
 }
 
-// Dreamcast roster: Font@96, textColor@100 (font::TColor) - retail
-// button is 104, so Font@0x68, textColor@0x6c (the dtor Disposes
-// [this+0x68]). Total 112.
 class textButton : public button {
 public:
     textButton();
@@ -146,8 +120,6 @@ public:
 
     virtual ~textButton();  // retail 0x456bf0
 
-    // DC assigns the inherited Text string directly, distinct from
-    // button::SetText; inlined in TurnChatOn/Off.
     DC_ADDRESS(0x14762c, 0x24)
     DC_LOC(136, 1)
     void SetText(const char* new_text) { Text = new_text; }
@@ -157,9 +129,7 @@ private:
     font::TColor textColor;
 };
 
-// DC gives only a forward ref. The dtor (retail 0x456db0) tears down
-// exactly button's members, so the tail is POD; Main proves handler is
-// a fastcall message handler at 0x68 (call [this+0x68] with ecx=msg).
+// The callback receives the original message with the parent window set.
 struct type_icon_definition;
 
 class type_func_button : public button {

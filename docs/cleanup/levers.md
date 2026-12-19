@@ -201,21 +201,14 @@ following release checks. Resolved entries describe what replaced them.
   may be the original spelling; no native record decides it. The direct
   member read measures 92.62%. Flagged for cleanup.
 
-- `MainMenuHandler` (game 0x4fb710, restored 2026-12-06 by lane FB for
-  100%): `const int& hoverRef = hoverID` is bound before the hover test.
-  It makes hoverID the function's last address-taken local, which lets
-  the two `format_string` temporaries of the CD arms share one slot as
-  retail's do (frame 0x14, no zero cached in ESI). The direct compare
-  measures 93.48%. English SoD 3.0 (0x4fb980), 3.1 (0x4fc1c0) and 3.2
-  (0x4fbda0) already have the handler with frame 0x14 and Complete's 349
-  instructions, while the Chinese SoD 3.1 /Od body of the same source
-  has no such local: the plain source produced the shared slot, and
-  nothing was added in Complete. The helpers the handler expands behind
-  the two temporaries (`TTextResource::operator[]`,
-  `GameTime::ElapsedSince`) take values and have no locals at /Od;
-  `vc6 states --knob bins,handles,inline` finds no state. The lever
-  stands in for an unidentified difference of the build, not for missing
-  source (era review, 2026-12-14). Flagged for cleanup.
+- `MainMenuHandler` in Complete at 0x4fb710 still binds
+  `const int& hoverRef = hoverID`. The two CD message temporaries then
+  share a slot at `[ebp-0x20]` in a 0x14-byte frame. Comparing the ID
+  directly gives a 0x24-byte frame and 93.48%. Chinese SoD 3.1 at
+  0x5a1501 compares the ID directly. English SoD 3.0 at 0x4fb980,
+  3.1 at 0x4fc1c0 and 3.2 at 0x4fbda0 already have Complete's frame
+  and instructions. The binding is a reconstruction aid. The original
+  cause is unknown. See the [stack allocation experiments](../vc6/regalloc.md#the-last-created-memory-local-does-not-join-an-earlier-bin).
 
 - `TThievesGuildWindow::SetupThievesGuild` no longer needs any of its
   eleven checks. Chinese SoD at 0x6fe080 stores 284 and 66 as the first
