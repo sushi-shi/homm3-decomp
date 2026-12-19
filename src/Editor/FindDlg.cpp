@@ -891,7 +891,7 @@ TPatterns::TPatterns()
 // Evidence: The patterns' implicit destructors fold onto one body.
 VA_COMPGEN(0x0041d70c, 0x7, IMPLICIT_DTOR, TTownTypePattern)
 
-static const TPatterns& getPatterns();
+inline const TPatterns& getPatterns();
 
 VA(0x0041d81d, 0x3b)
 int TFindDlg::findType(const TGameObject& object)
@@ -905,11 +905,16 @@ int TFindDlg::findType(const TGameObject& object)
 }
 
 // The find list, built on the first call.
+//
+// Evidence: inline: its guard and list (0x5aa6e0, 0x5aa6f0) lie among the
+// communal statics of the other inline functions (MainFrame's command
+// texts, ArtifactsDlg's listed slots), where a static function's would lie
+// in this object's own .bss.
 VA(0x0041d858, 0x2b)
-static const TPatterns& getPatterns()
+inline const TPatterns& getPatterns()
 {
     DATA_COMPGEN_GUARD(0x005aa6e0, patternsGuard, patterns)
-    VA_COMPGEN(0x0041d883, 0xa, STATIC_DTOR, patterns)
+    VA_COMPGEN(0x0041d883, 0xa, LOCAL_STATIC_DTOR, patterns)
     VA_COMPGEN(0x0041d88d, 0x5, IMPLICIT_DTOR, TPatterns)
     DATA(0x005aa6f0) static const TPatterns patterns;
     return patterns;

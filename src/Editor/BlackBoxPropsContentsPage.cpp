@@ -1793,7 +1793,7 @@ void TBlackBoxPropsContentsPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
-static CString getCategoryName(unsigned int category);
+inline CString getCategoryName(unsigned int category);
 
 // Fill the category combo, move every category's dialog to the frame's
 // top-left corner, after the frame and each other in the tab order, then
@@ -1835,8 +1835,13 @@ BOOL TBlackBoxPropsContentsPage::OnInitDialog()
 }
 
 // A category's name in the combo.
+//
+// Evidence: inline: its guard (0x5aa700) is communal, among the other
+// inline functions' statics, while the constant table stays in this
+// object's .bss (0x59a668), as VC6 lays out an inline function's guard and
+// its const array of pointers.
 VA(0x0040b8c7, 0xa7)
-static CString getCategoryName(unsigned int category)
+inline CString getCategoryName(unsigned int category)
 {
     DATA_COMPGEN_GUARD(0x005aa700, categoryNamesGuard, akCategoryNames)
     DATA(0x0059a668) static const char* const akCategoryNames[TBlackBoxPropsContentsPage::s_kNumCategories] = {

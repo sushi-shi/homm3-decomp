@@ -76,7 +76,7 @@ int CALLBACK compareItems(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
     return result;
 }
 
-const TArtifactsDlg::TSlots& getListedSlots();
+inline const TArtifactsDlg::TSlots& getListedSlots();
 
 }
 
@@ -123,13 +123,17 @@ void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artif
 
 namespace {
 
+// Evidence: inline, as MainFrame's getCommandTexts: the guard and the
+// slots (0x5aa701, 0x5aa704) lie among the communal statics of the other
+// inline functions, and the cleanup folds with the inline empty
+// destructors (0x45f6da), which an out-of-line function's never does.
 VA(0x00404d80, 0x2c)
-const TArtifactsDlg::TSlots& getListedSlots()
+inline const TArtifactsDlg::TSlots& getListedSlots()
 {
     DATA_COMPGEN_GUARD(0x005aa701, listedSlotsGuard, slots)
     // The atexit argument at 0x404d9d is the shared bare-ret body at
     // 0x45f6da; this empty local-static cleanup is folded with destructors.
-    VA_COMPGEN(0x0045f6da, 0x1, STATIC_DTOR, slots)
+    VA_COMPGEN(0x0045f6da, 0x1, LOCAL_STATIC_DTOR, slots)
     DATA(0x005aa704) static const TListedSlots slots;
     return slots;
 }
