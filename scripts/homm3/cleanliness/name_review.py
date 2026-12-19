@@ -731,7 +731,11 @@ class Evidence:
 REVIEW = "config/reviews/name-review.tsv"
 HEADER = ("id", "fingerprint", "locator", "decision", "evidence", "rationale")
 DIRECT = frozenset(("attested", "support", "language", "inactive"))
-DECISIONS = frozenset(("native", "keep", "rename", "unresolved"))
+DECISIONS = frozenset(("native", "keep", "nh3api", "rename", "unresolved"))
+# A reviewed spelling that no native record supplies: our inference from the
+# declaration's role, or the spelling of the NH3API modding headers.
+INFERRED = frozenset(("keep", "nh3api"))
+SETTLE = re.compile(r"Settled by: ([^|]*)")
 
 
 def manifest(root):
@@ -892,6 +896,8 @@ def report(root, inventory, sources, procedures, excluded, reviews):
     prior = prior_reviews(root)
     names = []
     pending = []
+    inferred = []
+    decided = Counter()
     counts = defaultdict(Counter)
     roles = defaultdict(Counter)
     for identifier, d in identities(inventory.decls):
@@ -899,13 +905,23 @@ def report(root, inventory, sources, procedures, excluded, reviews):
         mark = inventory.fingerprint(d)
         decision, reason, rationale = reviews.check(identifier, d, mark, proof)
         if decision:
-            status = "reviewed" if decision in ("native", "keep") else "open"
+            status = "reviewed" if decision == "native" or decision in INFERRED else "open"
         else:
             status = "attested" if proof == "attested" else "excluded" if proof in DIRECT else "open"
         if status == "open":
             pending.append((identifier, mark, d.locator, decision, reason, rationale))
         line = inventory.line(d.path, d.offset)
         column = d.offset - inventory.starts[d.path][line - 1] + 1
+        if status == "open" or decision in INFERRED:
+            # Every spelling no native record supplies, with what would settle
+            # an open one. An undecided row has no decision yet.
+            settle = SETTLE.search(f"{reason} | {rationale}")
+            inferred.append((identifier, d.locator, d.path, line, d.kind, status,
+                             decision or "undecided", settle[1].strip() if settle else "",
+                             reason, rationale))
+            decided[decision or "undecided"] += 1
+            if decision == "unresolved" and not settle:
+                decided["unsettled"] += 1
         pointers = prior.get((d.kind, "" if d.kind == "global" else d.path, d.qualified), ())
         names.append((identifier, mark, d.locator, d.path, line, column, d.kind, d.name, d.scope,
                       d.stage, d.signature, d.enclosing_type, d.slot, d.value, proof, citations, leads,
@@ -917,6 +933,8 @@ def report(root, inventory, sources, procedures, excluded, reviews):
             "signature", "enclosing_type", "slot", "value", "proof", "citations", "leads",
             "previous", "status", *HEADER[3:]), names)
     _write(folder / "open.tsv", HEADER, pending)
+    _write(folder / "inferred.tsv", ("id", "locator", "path", "line", "kind", "status", "decision",
+                                     "settled_by", "evidence", "rationale"), inferred)
     _write(folder / "generated.tsv", ("path", "line", "macro", "label_or_owner"), generated(inventory))
     _write(folder / "inactive.tsv", ("path", "start", "end", "directive"), inactive(inventory))
     _write(folder / "unnamed.tsv", ("path", "kind", "max_per_unit"),
@@ -938,7 +956,9 @@ def report(root, inventory, sources, procedures, excluded, reviews):
     _write(folder / "extensions.tsv", ("path", "line", "extension"), sorted(inventory.extensions))
     invalid = reviews.gaps()
     _write(folder / "gaps.tsv", ("path_or_id", "kind", "detail"), sorted(inventory.errors + invalid))
-    return sum(roles.values(), Counter()), invalid
+    total = sum(roles.values(), Counter())
+    total.update({"inferred-" + k: v for k, v in decided.items()})
+    return total, invalid
 
 
 def main(argv=None):
@@ -961,6 +981,10 @@ def main(argv=None):
     print(f"{counts['reviewed']} manually reviewed, {counts['open']} open, "
           f"{len(inventory.errors)} coverage gaps, {len(invalid)} invalid decisions. "
           "Reports in build/name-review/")
+    inferred = {k: counts["inferred-" + k] for k in ("keep", "nh3api", "unresolved", "rename", "undecided")}
+    print(f"{sum(inferred.values())} spellings without a native source (inferred.tsv): "
+          + ", ".join(f"{v} {k}" for k, v in inferred.items())
+          + f"; {counts['inferred-unsettled']} unresolved without 'Settled by:'")
     if invalid:
         for ident, kind, message in invalid[:10]:
             print(f"{ident} {kind}: {message}", file=sys.stderr)

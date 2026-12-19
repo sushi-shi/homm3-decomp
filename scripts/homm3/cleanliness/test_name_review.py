@@ -235,6 +235,29 @@ void handle() { int result = 0; char x = 0; int id = 0; const bool ok = true; }
                              {"dc-claim", "evidence"})
             self.assertIn("vendor/tool.c", (out / "files.tsv").read_text())
 
+    def test_inferred_report_lists_every_spelling_without_a_native_source(self):
+        inv = scan()
+        ids = {d.name: (i, d) for i, d in nr.identities(inv.decls)}
+        rows = []
+        for name, decision, rationale in (
+                ("width", "nh3api", "NH3API calls the extent width."),
+                ("total", "unresolved", "No reader is known. Settled by: a reader of the count."),
+                ("RED", "native", "Mac names it.")):
+            identifier, d = ids[name]
+            rows.append((identifier, inv.fingerprint(d), d.locator, decision, "evidence", rationale))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "decisions.tsv"
+            nr._write(path, nr.HEADER, rows)
+            counts, invalid = nr.report(root, inv, {"mac": []}, {}, set(), nr.Reviews(path))
+            self.assertEqual(invalid, [])
+            listed = {r["locator"].split()[2]: r for r in nr._read(root / "build/name-review/inferred.tsv")}
+            self.assertEqual(listed["Window::width"]["status"], "reviewed")
+            self.assertEqual(listed["Window::total"]["settled_by"], "a reader of the count.")
+            self.assertNotIn("RED", listed)
+            self.assertEqual(listed["Window::show"]["decision"], "undecided")
+            self.assertEqual((counts["inferred-nh3api"], counts["inferred-unsettled"]), (1, 0))
+
     def test_invalid_reviews_never_close_a_row(self):
         inv = scan()
         identifier, d = next((i, d) for i, d in nr.identities(inv.decls) if d.name == "width")
