@@ -1,14 +1,14 @@
-// HeroPlaceholderPropsDlg.h - the hero placeholder's properties dialog
-// (HeroPlaceholderPropsDlg.cpp; GOG only, Loki's port has no counterpart):
-// the owner, and either any hero of a power rating or a specific hero
-// picked by class. The dialog edits a copy of the map, which DoModal
-// assigns back when OK changed something. Layout from the image: the
-// power, hero and class statics, owner combo, power spin and edit, hero
-// and class combos from 0x5c, the DDX radio index at 0x23c, the map at
-// 0x240, the placeholder's layer and id at 0x244, the old placeholder at
-// 0x24c, the map copy at 0x250, its placeholder at 0x258, the modified
-// flag at 0x25c, the specific hero radio at 0x260 and the heroes each
-// class offers at 0x29c.
+// The hero placeholder's properties dialog: the owner, and either any hero
+// of a power rating or a specific hero picked by class. The dialog edits a
+// copy of the map, which DoModal assigns back when OK changed something.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The power, hero and
+// class statics, owner combo, power spin and edit, hero and class combos
+// are from 0x5c, the DDX radio index at 0x23c, the map at 0x240, the
+// placeholder's layer and id at 0x244, the old placeholder at 0x24c, the
+// map copy at 0x250, its placeholder at 0x258, the modified flag at 0x25c,
+// the specific hero radio at 0x260 and the heroes each class offers at
+// 0x29c.
 #ifndef HOMM3_EDITOR_HEROPLACEHOLDERPROPSDLG_H
 #define HOMM3_EDITOR_HEROPLACEHOLDERPROPSDLG_H
 

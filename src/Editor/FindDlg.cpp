@@ -1,8 +1,10 @@
-// FindDlg.cpp - the Edit > Find dialog (h3maped 0x41a7b8..0x41df9c; GOG
-// only). Its list is a table of patterns built once, in display order:
-// the general object types first, then the artifacts, creature banks,
-// dwellings, garrisons, hero classes, mines, creatures, resources and town
-// types, each matching an object's type and (for the latter) subtype.
+// The Edit > Find dialog. Its list is a table of patterns built once, in
+// display order: the general object types first, then the artifacts,
+// creature banks, dwellings, garrisons, hero classes, mines, creatures,
+// resources and town types, each matching an object's type and (for the
+// latter) subtype.
+//
+// Evidence: h3maped 0x41a7b8..0x41df9c; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -234,13 +236,17 @@ bool TDoubleTypeSingleExtraPattern::matches(const TGameObject& object) const
     return (object.getType() == _m_type1 || object.getType() == _m_type2) && object.getExtra() == _m_extra;
 }
 
-// The patterns take and keep their object types as TAdventureObjectType,
-// the type TGameObject::getType() returns and matches() compares with;
-// subtypes stay int. The general constructors index the traits with the
-// enum, so the C2 root budget runs out three TArtifactPattern sites before
-// the end of that table, as in retail. With int types it runs out three
-// sites later (99.42%); enum general constructors over int bases convert
-// twice per pattern (99.41%), one class alone 99.78%.
+// Build the find list: the types named after themselves, the types that
+// come in two spellings, then one entry per artifact, creature bank,
+// dwelling, garrison, hero class, mine, creature, resource and town type.
+//
+// Evidence: The patterns take and keep their object types as
+// TAdventureObjectType, the type TGameObject::getType() returns and
+// matches() compares with; subtypes stay int. The general constructors
+// index the traits with the enum, so the C2 root budget runs out three
+// TArtifactPattern sites before the end of that table. With int types it
+// runs out three sites later (99.42%); enum general constructors over int
+// bases convert twice per pattern (99.41%), one class alone 99.78%.
 VA(0x0041a858, 0x2c57)
 TPatterns::TPatterns()
 {
@@ -882,7 +888,7 @@ TPatterns::TPatterns()
     _add(akTownTypePatterns);
 }
 
-// The patterns' implicit destructors fold onto one body.
+// Evidence: The patterns' implicit destructors fold onto one body.
 VA_COMPGEN(0x0041d70c, 0x7, IMPLICIT_DTOR, TTownTypePattern)
 
 static const TPatterns& getPatterns();
@@ -898,6 +904,7 @@ int TFindDlg::findType(const TGameObject& object)
     return -1;
 }
 
+// The find list, built on the first call.
 VA(0x0041d858, 0x2b)
 static const TPatterns& getPatterns()
 {
@@ -952,6 +959,9 @@ int TFindDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// List every entry, each row's item data its index, and select the entry
+// the dialog opened with; with none, both find buttons stay disabled until
+// a row is selected.
 VA(0x0041da10, 0x12c)
 BOOL TFindDlg::OnInitDialog()
 {
@@ -983,6 +993,8 @@ void TFindDlg::OnOK()
     _m_findType = _m_findWhatList.GetItemData(_m_findWhatList.GetCurSel());
 }
 
+// Find Next and Find Previous close the dialog with their direction; a
+// double click on an entry finds forwards.
 VA(0x0041db75, 0xf)
 void TFindDlg::OnFindNextButton()
 {
@@ -997,6 +1009,8 @@ void TFindDlg::OnFindPrevButton()
     OnOK();
 }
 
+// Evidence: No address of its own; the linker folds it into an identical
+// body.
 void TFindDlg::OnDblClkFindWhatList()
 {
     OnOK();

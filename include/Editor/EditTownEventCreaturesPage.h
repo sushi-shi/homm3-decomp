@@ -1,10 +1,10 @@
-// EditTownEventCreaturesPage.h - the creatures page of the town event
-// sheet (EditTownEventCreaturesPage.cpp; Loki h3maped object 99): a
-// growth bonus edit and spin for each of the town's seven creature
-// generators, labelled with the generator's creatures. Layout from the
-// image: the event, town type, modified flag and bonuses from 0x8c, then
-// each generator's label, edit and spin from 0xb4 (0x5a0 bytes, the
-// sheet's new).
+// The creatures page of the town event sheet: a growth bonus edit and spin
+// for each of the town's seven creature generators, labelled with the
+// generator's creatures.
+//
+// Evidence: Loki h3maped object 99. The event, town type, modified flag and
+// bonuses are from 0x8c, then each generator's label, edit and spin from
+// 0xb4 (0x5a0 bytes, the size the sheet allocates).
 #ifndef HOMM3_EDITOR_EDITTOWNEVENTCREATURESPAGE_H
 #define HOMM3_EDITOR_EDITTOWNEVENTCREATURESPAGE_H
 

@@ -1,11 +1,12 @@
-// HeroPropsPriSkillsPage.h - the primary skills page of the hero property
-// sheets (GOG HeroPropsPriSkillsPage.cpp, not in Loki): a customize check
+// The primary skills page of the hero property sheets: a customize check
 // over a TPrimarySkillsDlg child that shows the custom skills, or the
 // hero's default ones while uncustomized. Before Shadow of Death a map
-// keeps no custom primary skills. Layout from the image: the check at
-// 0x8c, the original and edited heroes, the map's version, the modified
-// and custom flags, the default and custom skills and the dialog (0x100
-// bytes, the sheets' new).
+// keeps no custom primary skills.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The check is at
+// 0x8c, then the original and edited heroes, the map's version, the
+// modified and custom flags, the default and custom skills and the dialog
+// (0x100 bytes, the size the sheets allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSPRISKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSPRISKILLSPAGE_H
 

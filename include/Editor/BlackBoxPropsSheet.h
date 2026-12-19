@@ -1,8 +1,8 @@
-// BlackBoxPropsSheet.h - the black box property sheet
-// (BlackBoxPropsSheet.cpp; GOG only): the general, guardians and contents
-// pages over the box itself, which DoModal updates from the pages that
-// changed. Layout from the image: the box at 0x88 and the three pages'
-// auto_ptrs (0xa8 bytes).
+// The black box property sheet: the general, guardians and contents pages
+// over the box itself, which DoModal updates from the pages that changed.
+//
+// Evidence: GOG only. The box is at 0x88, then the three pages' auto_ptrs
+// (0xa8 bytes).
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSSHEET_H
 #define HOMM3_EDITOR_BLACKBOXPROPSSHEET_H
 

@@ -1,11 +1,12 @@
-// HeroPropsSpellsPage.h - the spells page of the hero property sheets
-// (GOG HeroPropsSpellsPage.cpp, not in Loki): a customize check over a
+// The spells page of the hero property sheets: a customize check over a
 // TSpellsDlg child that shows the custom spells, or the hero's default
 // ones while uncustomized. Before Armageddon's Blade a map keeps no custom
-// spells. Layout from the image: the check at 0x8c, the original and
-// edited heroes, the map's version, the modified flag, the default and
-// custom spells, the custom flag and the dialog (0xfc bytes, the sheets'
-// new).
+// spells.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The check is at
+// 0x8c, then the original and edited heroes, the map's version, the
+// modified flag, the default and custom spells, the custom flag and the
+// dialog (0xfc bytes, the size the sheets allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSSPELLSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSSPELLSPAGE_H
 

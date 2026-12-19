@@ -1,6 +1,8 @@
-// HeroPrototypePropsArtifactsPage.cpp - the artifacts page of the hero
-// prototype sheet (h3maped 0x45527a..0x4556bd; GOG only). OK stores the
-// list's artifacts when they changed.
+// The artifacts page of the hero prototype sheet. The artifacts dialog
+// takes the frame control's place and size; OK stores its artifacts when
+// they changed.
+//
+// Evidence: h3maped 0x45527a..0x4556bd; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

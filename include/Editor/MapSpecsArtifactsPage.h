@@ -1,9 +1,9 @@
-// MapSpecsArtifactsPage.h - the artifacts page of the map specifications
-// sheet (MapSpecsArtifactsPage.cpp; GOG only): a check list of the
+// The artifacts page of the map specifications sheet: a check list of the
 // artifacts the map allows, of those its version has; at least one stays
-// allowed. Layout from the image: the map before and during the sheet at
-// 0x8c, the modified flag, the disabled artifacts at 0x98 and the list at
-// 0xac.
+// allowed.
+//
+// Evidence: GOG only. The map before and during the sheet is at 0x8c, then
+// the modified flag, the disabled artifacts at 0x98 and the list at 0xac.
 #ifndef HOMM3_EDITOR_MAPSPECSARTIFACTSPAGE_H
 #define HOMM3_EDITOR_MAPSPECSARTIFACTSPAGE_H
 

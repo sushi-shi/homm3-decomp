@@ -1,8 +1,9 @@
-// HeroPrototypePropsGeneralPage.cpp - the general page of the map
-// specifications' hero customization sheet (h3maped 0x455aee..0x456b9c;
-// GOG only). It renders the 163 portraits once and stretches the shown one
-// into a bitmap sized to the portrait control; a player may hire the hero
-// only when on the map.
+// The general page of the map specifications' hero customization sheet.
+// It renders the 163 portraits once and stretches the shown one into a
+// bitmap sized to the portrait control; a player may hire the hero only
+// when on the map.
+//
+// Evidence: h3maped 0x455aee..0x456b9c; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -26,6 +27,7 @@
 
 namespace {
 
+// Each player's "may hire" check.
 DATA(0x00538240)
 const int akPlayerCheckIDs[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
@@ -82,15 +84,18 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
     _onPlayerCheck(TPlayer(7));
 }
 
-// The ten terrain.h masks are constructed HERE in retail's object: their code
-// (0x455b4a..0x455d02) lies between OnPlayer8Check and _isspace, where every
-// other mask-running object of the editor opens with it. VC6 emits a
-// header's dynamic initializers at the include point, so the header that
-// brought the masks was read at this place in the source; which header of
-// the original that was is not known.
+// Evidence: The ten terrain.h masks are constructed here in the object:
+// their code (0x455b4a..0x455d02) lies between OnPlayer8Check and
+// _isspace, where every other mask-running object of the editor opens with
+// it. VC6 emits a header's dynamic initializers at the include point, so
+// the header that brought the masks was read at this place in the source;
+// which header of the original that was is not known.
 #include "terrain.h"
 
-// Retail bug: isspace receives each char sign-extended (Rumor.cpp).
+// Whether the text is empty or only white space.
+//
+// Retail bug: isspace receives each char sign-extended, so a character
+// above 127 reaches it as a negative value (see Rumor.cpp).
 VA(0x00455d02, 0x2a)
 bool _isspace(const CString& text)
 {
@@ -102,6 +107,7 @@ bool _isspace(const CString& text)
     return true;
 }
 
+// Render every hero's large portrait once into a 16-bit DIB section.
 VA(0x00455d2c, 0x2f3)
 THeroPrototypePropsGeneralPage::THeroPrototypePropsGeneralPage(TParentSheet* pParentSheet, THeroID heroID,
                                                                const THeroPrototype& oldPrototype,
@@ -143,6 +149,8 @@ THeroPrototypePropsGeneralPage::~THeroPrototypePropsGeneralPage()
 {
 }
 
+// Stretch the current portrait into the portrait bitmap and show it. The
+// bitmap is taken from the control while it is drawn.
 VA(0x004560f9, 0x18b)
 void THeroPrototypePropsGeneralPage::_setPortrait()
 {
@@ -168,6 +176,8 @@ void THeroPrototypePropsGeneralPage::_setPortrait()
     _m_portraitStatic.SetBitmap(_m_portraitBitmap);
 }
 
+// Keep the count of players who may hire the hero; the sheet's OK is held
+// off while it is 0.
 VA(0x00456284, 0x9d)
 void THeroPrototypePropsGeneralPage::_onPlayerCheck(TPlayer player)
 {
@@ -214,15 +224,28 @@ END_MESSAGE_MAP()
 namespace {
 
 // The experience of each of the first twelve levels, the combo's choices.
-// Defined behind the message map: .rdata holds the check IDs (0x538240), the
-// map and its entries (0x538260..0x538370) and then this table.
+//
+// Evidence: Defined behind the message map: .rdata holds the check IDs
+// (0x538240), the map and its entries (0x538260..0x538370) and then this
+// table.
 DATA(0x00538370)
 const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 
 }
 
-// The rectangles belong to the portrait bitmap setup. Its client DC is
-// released before _setPortrait and the subsequent control updates.
+// Show the prototype: its class's name, name, experience (the first twelve
+// levels' experience offered, digits only), portrait and gender. The
+// portrait control widens to the spin's left edge and bottom, as on the
+// hero's general page, and its bitmap is made at the new client size. Only
+// the players present on the map can be checked.
+//
+// Retail bug: the hire count starts without telling the sheet, so a
+// prototype that no present player may hire opens with OK enabled; OK is
+// held off only when a check is cleared and leaves none.
+//
+// Evidence: The rectangles belong to the portrait bitmap setup, whose
+// client DC is released before _setPortrait and the control updates after
+// it.
 VA(0x004563c4, 0x591)
 BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
 {
@@ -282,7 +305,7 @@ BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
         if (_m_playersPresent[player]) {
             if (_m_availability[player]) {
                 _m_numAvailable++;
-                _m_aPlayerCheck[player].SetCheck(1);
+                _m_aPlayerCheck[player].SetCheck(BST_CHECKED);
             }
         } else
             _m_aPlayerCheck[player].EnableWindow(FALSE);
@@ -326,6 +349,7 @@ void THeroPrototypePropsGeneralPage::OnOK()
     }
 }
 
+// Tell the sheet when the name turns blank or stops being blank.
 VA(0x00456ae9, 0x7f)
 void THeroPrototypePropsGeneralPage::OnChangeNameEdit()
 {
@@ -342,6 +366,7 @@ void THeroPrototypePropsGeneralPage::OnChangeNameEdit()
     }
 }
 
+// Show the portrait the spin moves to; a step out of range is refused.
 VA(0x00456b68, 0x34)
 void THeroPrototypePropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult)
 {

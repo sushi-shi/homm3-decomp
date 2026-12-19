@@ -1,5 +1,8 @@
-// EventPropsSheet.cpp - the event property sheet (h3maped
-// 0x419da1..0x41a5e4; GOG only). The sheet has no help button.
+// The event property sheet. Its caption names the object type; it has
+// neither an Apply nor a Help button. After it closes, DoModal stores what
+// each page's OK changed, the contents page's whole contents at once.
+//
+// Evidence: h3maped 0x419da1..0x41a5e4; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

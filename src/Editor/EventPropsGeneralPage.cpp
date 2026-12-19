@@ -1,7 +1,8 @@
-// EventPropsGeneralPage.cpp - the general page of the event property sheet
-// (h3maped 0x41948b..0x419da1; GOG only). Players not on the map keep
+// The general page of the event property sheet. Players not on the map keep
 // their checks disabled; a Restoration of Erathia map keeps 300 characters
-// of the message.
+// of the message, whose label is the black box page's.
+//
+// Evidence: h3maped 0x41948b..0x419da1; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -12,6 +13,7 @@
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 
+// Each player's check.
 DATA(0x00534ad0)
 static const int g_playerCheckIds[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,

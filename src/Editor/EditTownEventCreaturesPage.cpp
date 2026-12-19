@@ -1,7 +1,8 @@
-// EditTownEventCreaturesPage.cpp - the creatures page of the town event
-// sheet (h3maped 0x417b32..0x4181c2; Loki h3maped object 99): a 0..s_kMax
-// growth bonus for each creature generator. Each label's dialog text is a
-// format for the generator's base and upgraded creature names.
+// The creatures page of the town event sheet: a 0..s_kMax growth bonus for
+// each creature generator. Each label's dialog text is a format for the
+// generator's base and upgraded creature names.
+//
+// Evidence: h3maped 0x417b32..0x4181c2; Loki h3maped object 99.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -14,6 +15,7 @@
 #include "Editor/EditTownEventCreaturesPage.h"
 #include "Editor/MapEditorText.h"
 
+// Each generator's label, bonus edit and bonus spin.
 DATA(0x00534678)
 static const int g_generatorControlIds[TTown::s_kNumGeneratorTypes][3] = {
     { IDC_GENERATOR1_STATIC, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },

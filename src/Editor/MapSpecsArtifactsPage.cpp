@@ -1,8 +1,9 @@
-// MapSpecsArtifactsPage.cpp - the artifacts page of the map
-// specifications sheet (h3maped 0x46fd3c..0x470353; GOG only). Only the
-// artifacts the map's version has are listed, without the special and the
-// disabled ones; before Armageddon's Blade the list is read-only. Clearing
-// the last allowed artifact allows the next one in the list.
+// The artifacts page of the map specifications sheet. Only the artifacts
+// the map's version has are listed, in two columns, without the special
+// and the disabled ones; before Armageddon's Blade the list is read-only.
+// Clearing the last allowed artifact allows the next one in the list.
+//
+// Evidence: h3maped 0x46fd3c..0x470353; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -80,6 +81,8 @@ void TMapSpecsArtifactsPage::OnOK()
     _m_bModified = _m_bModified || _m_newMap.getDisabledArtifacts() != _m_oldMap.getDisabledArtifacts();
 }
 
+// Note the changed check. When no listed kind of artifact is left allowed,
+// the next row after it (wrapping to the first) is checked again.
 VA(0x004701f3, 0x102)
 void TMapSpecsArtifactsPage::OnCheckChangeArtifactsList()
 {
@@ -90,8 +93,9 @@ void TMapSpecsArtifactsPage::OnCheckChangeArtifactsList()
             && !_m_disabledArtifacts[artifact])
             return;
     }
-    // Retail evaluates index + 1 into a temporary before GetCount and selects
-    // the wrapped index as a conditional; WitchHutPropsDlg's if-form CFG differs.
+    // Evidence: index + 1 is evaluated into a temporary before GetCount and
+    // the wrapped index is selected as a conditional; WitchHutPropsDlg's
+    // if-form CFG differs.
     int nextIndex = index + 1 < _m_artifactsList.GetCount() ? index + 1 : 0;
     _m_disabledArtifacts.set(_m_artifactsList.GetItemData(nextIndex), false);
     _m_artifactsList.SetCheck(nextIndex, BST_CHECKED);

@@ -1,10 +1,10 @@
-// HeroPropsArtifactsPage.h - the artifacts page of the hero property sheets
-// (HeroPropsArtifactsPage.cpp; Loki h3maped object 15): a customize check
-// over a TArtifactsDlg child holding the hero's worn and carried
-// artifacts. Layout from the image: the check's state at 0x8c, the
+// The artifacts page of the hero property sheets: a customize check over a
+// TArtifactsDlg child holding the hero's worn and carried artifacts.
+//
+// Evidence: Loki h3maped object 15. The check's state is at 0x8c, then the
 // original and edited heroes, the map's version, the modified flag, the
 // default and the edited artifacts and the artifacts dialog (0x160 bytes,
-// the sheets' new).
+// the size the sheets allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSARTIFACTSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSARTIFACTSPAGE_H
 

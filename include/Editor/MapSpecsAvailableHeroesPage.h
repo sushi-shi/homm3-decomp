@@ -1,10 +1,11 @@
-// MapSpecsAvailableHeroesPage.h - the heroes page of the map
-// specifications sheet (MapSpecsAvailableHeroesPage.cpp; GOG only): a
-// check list of the heroes of the map's version, by class, checked when
-// available; on Shadow of Death maps the properties button edits the
-// selected hero's definition. Layout from the image: the properties
-// button, the map before and during the sheet, the modified flag, an
-// unused hero mask and the check list (0x12c bytes).
+// The heroes page of the map specifications sheet: a check list of the
+// heroes of the map's version, by class, checked when available; on Shadow
+// of Death maps the properties button edits the selected hero's
+// definition.
+//
+// Evidence: GOG only. The properties button is first, then the map before
+// and during the sheet, the modified flag, an unused hero mask and the
+// check list (0x12c bytes).
 #ifndef HOMM3_EDITOR_MAPSPECSAVAILABLEHEROESPAGE_H
 #define HOMM3_EDITOR_MAPSPECSAVAILABLEHEROESPAGE_H
 
@@ -40,8 +41,10 @@ private:
     const TGameMap& _m_oldMap;
     TGameMap& _m_newMap;
     bool _m_bModified;
-    // Never read: the page builds the mask in OnOK. Kept as declared, as the
-    // class layout and constructor follow retail.
+    // Never read: the page builds the mask in OnOK.
+    //
+    // Evidence: Kept as declared; the class layout and constructor have
+    // its slot.
     std::bitset<kNumHeroes> _m_disabledHeroes;
     CCheckListBox _m_heroList;
 };

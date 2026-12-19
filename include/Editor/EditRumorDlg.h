@@ -1,9 +1,10 @@
-// EditRumorDlg.h - the rumor editor of the map specifications' rumors page
-// (EditRumorDlg.cpp; Loki h3maped object 76). The dialog edits a copy of
-// one TRumor through two DDX strings (_m_rumorName and _m_rumorText, Loki's
-// assert spellings); OK stays disabled while either is blank. Layout from
-// the image: the text edit and OK button controls at 0x5c and 0x98, the
-// strings at 0xd4 and 0xd8, the rumor at 0xdc.
+// The rumor editor of the map specifications' rumors page. The dialog
+// edits a copy of one TRumor through two DDX strings, its name and text;
+// OK stays disabled while either is blank.
+//
+// Evidence: Loki h3maped object 76, whose asserts spell _m_rumorName and
+// _m_rumorText. The text edit and OK button controls are at 0x5c and 0x98,
+// the strings at 0xd4 and 0xd8, the rumor at 0xdc.
 #ifndef HOMM3_EDITOR_EDITRUMORDLG_H
 #define HOMM3_EDITOR_EDITRUMORDLG_H
 

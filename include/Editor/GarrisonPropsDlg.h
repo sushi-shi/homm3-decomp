@@ -1,9 +1,10 @@
-// GarrisonPropsDlg.h - the garrison's properties dialog
-// (GarrisonPropsDlg.cpp; GOG only, Loki's port has no counterpart): the
-// owner radios of TFlaggablePropsDlg, the army dialog in place of a frame
-// control, and whether the units are removable (Armageddon's Blade maps
-// and later). Layout from the image: the removable check at 0x5c, the DDX
-// owner index (the owner plus one) at 0x98, the garrison at 0x9c, the map
+// The garrison's properties dialog: the owner radios of
+// TFlaggablePropsDlg (the radio index is the owner plus one), the army
+// dialog in place of a frame control, and whether the units are removable
+// (Armageddon's Blade maps and later).
+//
+// Evidence: GOG only; Loki's port has no counterpart. The removable check
+// is at 0x5c, the DDX owner index at 0x98, the garrison at 0x9c, the map
 // version at 0xa0, the army dialog at 0xa4, the modified flag at 0xa8 and
 // the removable flag at 0xa9.
 #ifndef HOMM3_EDITOR_GARRISONPROPSDLG_H

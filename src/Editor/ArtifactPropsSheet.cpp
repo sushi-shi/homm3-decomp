@@ -1,5 +1,8 @@
-// ArtifactPropsSheet.cpp - the artifact property sheet (h3maped
-// 0x4041ba..0x404739; Loki h3maped object 100).
+// The artifact property sheet. Its caption names the object type and it
+// has no Apply button; after it closes, DoModal stores what each page's OK
+// changed.
+//
+// Evidence: h3maped 0x4041ba..0x404739; Loki h3maped object 100.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

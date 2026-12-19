@@ -1,7 +1,9 @@
-// HeroPlaceholderPropsDlg.cpp - the hero placeholder's properties dialog
-// (h3maped 0x44d108..0x44e2cf; GOG only). A specific hero comes from the
+// The hero placeholder's properties dialog. A specific hero comes from the
 // heroes the map still offers in its class (the placeholder's own hero
-// included); the power rating runs 1..8.
+// included); the power rating runs 1..8. The owner is one of the players
+// the map lets own a hero, or the placeholder's own.
+//
+// Evidence: h3maped 0x44d108..0x44e2cf; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -17,6 +19,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Player.h"
 
+// Copy the map and find the placeholder in the copy.
 VA(0x0044d2dc, 0x218)
 THeroPlaceholderPropsDlg::THeroPlaceholderPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
     : CDialog(THeroPlaceholderPropsDlg::IDD, pParent),
@@ -91,6 +94,10 @@ int THeroPlaceholderPropsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// Fill the owner and class combos and show the placeholder: its hero's
+// class and hero with the power rating disabled, or its power rating with
+// the class and hero disabled. Only classes with heroes left are listed;
+// with none, the specific hero radio is disabled too.
 VA(0x0044d7cc, 0x4a6)
 BOOL THeroPlaceholderPropsDlg::OnInitDialog()
 {
@@ -163,6 +170,8 @@ BOOL THeroPlaceholderPropsDlg::OnInitDialog()
     return TRUE;
 }
 
+// Write the choice into the map copy. A specific hero sets the power rating
+// back to its minimum; a power rating is pulled into 1..8.
 VA(0x0044dc72, 0x232)
 void THeroPlaceholderPropsDlg::OnOK()
 {
@@ -197,6 +206,9 @@ void THeroPlaceholderPropsDlg::OnOK()
     }
 }
 
+// Switching to a specific hero clears the power rating and offers the first
+// class's heroes; switching back empties the hero combo and shows the
+// lowest power rating.
 VA(0x0044dea4, 0x205)
 void THeroPlaceholderPropsDlg::OnHeroRadio()
 {
@@ -234,6 +246,8 @@ void THeroPlaceholderPropsDlg::OnHeroRadio()
     }
 }
 
+// Leaving a power rating out of range writes the nearest one back, 1 for
+// text that is not a number.
 VA(0x0044e0a9, 0xa6)
 void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
 {
@@ -248,6 +262,7 @@ void THeroPlaceholderPropsDlg::OnKillFocusPowerRatingEdit()
     }
 }
 
+// List the chosen class's heroes and select the first.
 VA(0x0044e14f, 0xbf)
 void THeroPlaceholderPropsDlg::OnSelChangeClassCombo()
 {

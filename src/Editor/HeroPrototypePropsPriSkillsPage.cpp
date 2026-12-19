@@ -1,6 +1,8 @@
-// HeroPrototypePropsPriSkillsPage.cpp - the primary skills page of the hero prototype sheet
-// (h3maped 0x456b9c..0x456fc5; GOG only). OK stores the dialog's primary skills
+// The primary skills page of the hero prototype sheet. The primary skills
+// dialog takes the frame control's place and size; OK stores its skills
 // when they changed.
+//
+// Evidence: h3maped 0x456b9c..0x456fc5; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

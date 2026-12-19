@@ -1,6 +1,7 @@
-// HeroPrototypePropsSpellsPage.cpp - the spells page of the hero prototype sheet
-// (h3maped 0x457c1a..0x45802b; GOG only). OK stores the dialog's spells
-// when they changed.
+// The spells page of the hero prototype sheet. The spells dialog takes the
+// frame control's place and size; OK stores its spells when they changed.
+//
+// Evidence: h3maped 0x457c1a..0x45802b; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

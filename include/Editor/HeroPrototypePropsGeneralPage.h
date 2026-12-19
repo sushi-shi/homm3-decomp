@@ -1,15 +1,14 @@
-// HeroPrototypePropsGeneralPage.h - the general page of the hero prototype
-// sheet (HeroPrototypePropsGeneralPage.cpp; GOG only): the hero's name,
+// The general page of the hero prototype sheet: the hero's name,
 // experience, portrait and gender, and the players on the map who may hire
 // the hero. It tells its sheet to hold OK off while the name is blank or
 // no player may hire the hero.
 //
-// Layout from the image: the portrait spin, portrait, name edit and
-// experience combo from 0x8c, the class name and gender radio index, the
-// sheet, the hero, the original and edited prototypes, the players on the
-// map, the modified and blank-name flags, the portrait, the players who
-// may hire the hero and their count, the 163 portraits, the portrait
-// bitmap and the eight players' checks (0x398 bytes).
+// Evidence: GOG only. The portrait spin, portrait, name edit and
+// experience combo are from 0x8c, then the class name and gender radio
+// index, the sheet, the hero, the original and edited prototypes, the
+// players on the map, the modified and blank-name flags, the portrait, the
+// players who may hire the hero and their count, the 163 portraits, the
+// portrait bitmap and the eight players' checks (0x398 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSGENERALPAGE_H
 

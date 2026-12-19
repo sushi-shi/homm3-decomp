@@ -1,5 +1,8 @@
-// EditTownEventSheet.cpp - the town event property sheet (h3maped
-// 0x4181c2..0x418960; Loki h3maped object 97).
+// The town event property sheet. It shares the timed event sheet's caption
+// and has no Apply button; after it closes, DoModal stores what each
+// page's OK changed into its copy of the event.
+//
+// Evidence: h3maped 0x4181c2..0x418960; Loki h3maped object 97.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

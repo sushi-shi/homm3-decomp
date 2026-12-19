@@ -1,8 +1,10 @@
-// EditTimedEventGeneralPage.cpp - the general page of the timed and town
-// event sheets (h3maped 0x415dc1..0x416c06; Loki h3maped object 80). The
-// event must apply to the human or the computer players: clearing one
-// check sets the other. Before Armageddon's Blade the message is limited
-// to 300 characters; before Shadow of Death the human check is disabled.
+// The general page of the timed and town event sheets. The event must
+// apply to the human or the computer players: clearing one check sets the
+// other. Before Armageddon's Blade the message is limited to 300
+// characters; before Shadow of Death the human check is disabled. Only the
+// players present on the map can be checked.
+//
+// Evidence: h3maped 0x415dc1..0x416c06; Loki h3maped object 80.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -91,6 +93,9 @@ BEGIN_MESSAGE_MAP(TEditTimedEventGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_EVENT_HUMAN_CHECK, OnHumanCheck)
 END_MESSAGE_MAP()
 
+// The first day shows one-based, 1 to two years of days; the event stores
+// it zero-based. The repeat combo offers never, every 1 to 7 days, and
+// every 14, 21 or 28 days.
 VA(0x00416147, 0x60c)
 BOOL TEditTimedEventGeneralPage::OnInitDialog()
 {
@@ -165,6 +170,8 @@ BOOL TEditTimedEventGeneralPage::OnInitDialog()
     return TRUE;
 }
 
+// Read the controls back, the first day pulled into range, and note
+// whether anything differs from the event.
 VA(0x00416754, 0x261)
 void TEditTimedEventGeneralPage::OnOK()
 {
@@ -193,6 +200,7 @@ void TEditTimedEventGeneralPage::OnOK()
         _m_bModified = _m_bApplyToPlayer[player] != _m_event.getBApplyToPlayer(TPlayer(player));
 }
 
+// Tell the sheet when the name turns blank or stops being blank.
 VA(0x004169b5, 0x4c)
 void TEditTimedEventGeneralPage::OnChangeNameEdit()
 {
@@ -210,6 +218,8 @@ void TEditTimedEventGeneralPage::OnChangeNameEdit()
     }
 }
 
+// Leaving a day out of range writes the nearest one back, 1 for text that
+// is not a number.
 VA(0x00416a01, 0xa8)
 void TEditTimedEventGeneralPage::OnKillFocusFirstOccurenceEdit()
 {

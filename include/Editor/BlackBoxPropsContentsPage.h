@@ -1,10 +1,11 @@
-// BlackBoxPropsContentsPage.h - the contents page of the black box and
-// event property sheets (BlackBoxPropsContentsPage.cpp; GOG only, Loki's
-// port has no counterpart): a category combo over one child dialog per
-// kind of content - experience, mana, morale, luck, resources, primary
-// skills, secondary skills, artifacts, spells and creatures. Layout from
-// the image: the category combo at 0x8c, the shown category at 0xc8, the
-// dialogs (allocated together) at 0xcc and each category's dialog at 0xd0.
+// The contents page of the black box and event property sheets: a
+// category combo over one child dialog per kind of content - experience,
+// mana, morale, luck, resources, primary skills, secondary skills,
+// artifacts, spells and creatures.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The category combo is
+// at 0x8c, the shown category at 0xc8, the dialogs (allocated together) at
+// 0xcc and each category's dialog at 0xd0.
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSCONTENTSPAGE_H
 #define HOMM3_EDITOR_BLACKBOXPROPSCONTENTSPAGE_H
 

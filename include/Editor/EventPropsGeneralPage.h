@@ -1,11 +1,12 @@
-// EventPropsGeneralPage.h - the general page of the event property sheet
-// (EventPropsGeneralPage.cpp; GOG only): the event's message, the players
-// it fires for and whether the computer triggers it and it cancels after a
-// visit. Layout from the image: the message edit at 0x8c, the DDX computer
-// and cancel flags at 0xc8 and the message at 0xd0, then the event, the
-// players present, the map's version, the modified flag, the allowed
-// players at 0xe4 and the player checks at 0xe8 (0x2c8 bytes, the sheet's
-// new).
+// The general page of the event property sheet: the event's message, the
+// players it fires for and whether the computer triggers it and it cancels
+// after a visit.
+//
+// Evidence: GOG only. The message edit is at 0x8c, the DDX computer and
+// cancel flags at 0xc8 and the message at 0xd0, then the event, the players
+// present, the map's version, the modified flag, the allowed players at
+// 0xe4 and the player checks at 0xe8 (0x2c8 bytes, the size the sheet
+// allocates).
 #ifndef HOMM3_EDITOR_EVENTPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_EVENTPROPSGENERALPAGE_H
 

@@ -1,7 +1,8 @@
-// EventPropsSheet.h - the event property sheet (EventPropsSheet.cpp; GOG
-// only): the general, guardians and contents pages over the event itself,
-// which DoModal updates from the pages that changed. Layout from the
-// image: the event at 0x88 and the three pages' auto_ptrs (0xa8 bytes).
+// The event property sheet: the general, guardians and contents pages over
+// the event itself, which DoModal updates from the pages that changed.
+//
+// Evidence: GOG only. The event is at 0x88, then the three pages'
+// auto_ptrs (0xa8 bytes).
 #ifndef HOMM3_EDITOR_EVENTPROPSSHEET_H
 #define HOMM3_EDITOR_EVENTPROPSSHEET_H
 

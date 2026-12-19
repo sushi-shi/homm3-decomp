@@ -1,5 +1,8 @@
-// EditTimedEventSheet.cpp - the timed event property sheet (h3maped
-// 0x416e02..0x41735d; Loki h3maped object 79).
+// The timed event property sheet. It has no Apply button; after it
+// closes, DoModal stores what each page's OK changed into its copy of the
+// event, which the caller reads with getEvent.
+//
+// Evidence: h3maped 0x416e02..0x41735d; Loki h3maped object 79.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

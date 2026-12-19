@@ -1,8 +1,9 @@
-// HeroPrototypePropsSecSkillsPage.h - the secondary skills page of the hero prototype sheet
-// (HeroPrototypePropsSecSkillsPage.cpp; GOG only): the secondary skills dialog over the page's frame,
-// filled with the edited prototype's secondary skills. Layout from the image:
-// the original and edited prototypes at 0x8c, the modified flag and the
-// dialog (0xa0 bytes).
+// The secondary skills page of the hero prototype sheet: the secondary
+// skills dialog over the page's frame, filled with the edited prototype's
+// secondary skills.
+//
+// Evidence: GOG only. The original and edited prototypes are at 0x8c, then
+// the modified flag and the dialog (0xa0 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSSECSKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSSECSKILLSPAGE_H
 

@@ -1,6 +1,7 @@
-// HolyGrailPropsDlg.cpp - the grail's placement radius dialog (h3maped
-// 0x45802b..0x4585e9; GOG only). DoModal stores the radius on OK; leaving
-// the edit clamps a too large radius.
+// The grail's placement radius dialog. DoModal stores the radius on OK;
+// leaving the edit clamps a too large radius.
+//
+// Evidence: h3maped 0x45802b..0x4585e9; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -76,6 +77,8 @@ BOOL THolyGrailPropsDlg::OnInitDialog()
     return TRUE;
 }
 
+// Read the radius, pulled into range. The value is taken as unsigned, so
+// a negative one becomes the largest radius.
 VA(0x004584ca, 0xa2)
 void THolyGrailPropsDlg::OnOK()
 {

@@ -1,8 +1,10 @@
-// BlackBoxPropsContentsPage.cpp - the contents page of the black box and
-// event property sheets (h3maped 0x40794c..0x40bcf8; GOG only). Each
+// The contents page of the black box and event property sheets. Each
 // category's dialog edits a copy of the box's contents; the list dialogs
 // add, edit and remove entries (Delete removes the selected one) and keep
-// their add buttons enabled while there is room.
+// their add buttons enabled while there is room. A new entry goes before
+// the selected one, or last when none is selected.
+//
+// Evidence: h3maped 0x40794c..0x40bcf8; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -462,6 +464,7 @@ void TManaBonusDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_GIVE_MANA_RADIO, _m_take);
 }
 
+// The give and take radios hold the bonus's sign, the edit its amount.
 VA(0x00407f29, 0x103)
 BOOL TManaBonusDlg::OnInitDialog()
 {
@@ -493,6 +496,8 @@ void TManaBonusDlg::OnOK()
     _m_bModified = _m_bModified || _m_manaBonus != _m_pBlackBox->getContents().getManaBonus();
 }
 
+// The bonus of each radio, in the dialog's order: none, +1 to +3, then -1
+// to -3.
 DATA(0x005309b8)
 const int TMoraleBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
@@ -529,9 +534,12 @@ void TMoraleBonusDlg::OnOK()
     _m_bModified = _m_bModified || _m_moraleBonus != _m_pBlackBox->getContents().getMoraleBonus();
 }
 
+// The bonus of each radio, as for morale.
 DATA(0x005309d4)
 const int TLuckBonusDlg::_s_kaBonus[] = { 0, 1, 2, 3, -1, -2, -3 };
 
+// Evidence: No address of its own; the linker folds it into the morale
+// dialog's identical DoDataExchange (0x4080c2).
 void TLuckBonusDlg::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Radio(pDX, IDC_NONE_RADIO, _m_bonusIndex);
@@ -604,6 +612,8 @@ void TResourcesDlg::OnDestroy()
     CDialog::OnDestroy();
 }
 
+// Move the resource quantities dialog to the frame control's place, behind
+// it in the tab order, and destroy the frame.
 VA(0x00408486, 0x58)
 BOOL TResourcesDlg::OnInitDialog()
 {
@@ -624,6 +634,7 @@ void TResourcesDlg::OnOK()
     _m_pResourceQuantitiesDlg->OnOK();
 }
 
+// Each primary skill's edit and spin.
 DATA(0x00530a40)
 static const int g_rewardSkillControlIds[kNumPrimarySkills][2] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
@@ -706,6 +717,7 @@ TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<
 VA_COMPGEN(0x004088d9, 0x1c, SCALAR_DELETING_DTOR, TEditSecondarySkillDlg)
 VA_COMPGEN(0x004088f5, 0x35, IMPLICIT_DTOR, TEditSecondarySkillDlg)
 
+// An existing skill, which stays available to itself.
 VA(0x0040892a, 0x74)
 TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<kNumSecSkills>& abAvailableSkill,
                                                const TSecondarySkillRecord& record)
@@ -716,6 +728,7 @@ TEditSecondarySkillDlg::TEditSecondarySkillDlg(CWnd* pParent, const std::bitset<
     _m_abAvailableSkill[record.getType()] = true;
 }
 
+// The first available skill at basic mastery. Some skill must be available.
 VA(0x0040899e, 0x4d)
 static TSecondarySkillRecord getFirstAvailableSkill(const std::bitset<kNumSecSkills>& abAvailableSkill)
 {
@@ -741,6 +754,8 @@ int TEditSecondarySkillDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// The type combo lists the available skills; the mastery radios run from
+// basic to expert.
 VA(0x00408a3e, 0x163)
 BOOL TEditSecondarySkillDlg::OnInitDialog()
 {
@@ -785,6 +800,7 @@ BEGIN_MESSAGE_MAP(TSecondarySkillsDlg, CDialog)
     ON_WM_VKEYTOITEM()
 END_MESSAGE_MAP()
 
+// A list row: the skill's name, a tab, then its mastery.
 VA(0x00408bfb, 0x7e)
 static CString getSecondarySkillText(TSecondarySkill skill, TSkillMastery mastery)
 {
@@ -803,6 +819,7 @@ TSecondarySkillsDlg::TSecondarySkillsDlg(const TBlackBox* pBlackBox)
 VA_COMPGEN(0x00408d32, 0x1c, SCALAR_DELETING_DTOR, TSecondarySkillsDlg)
 VA_COMPGEN(0x00408d4e, 0x80, IMPLICIT_DTOR, TSecondarySkillsDlg)
 
+// The skills not in the list yet.
 VA(0x00408dce, 0x6b)
 std::bitset<kNumSecSkills> TSecondarySkillsDlg::_getAvailableSkills() const
 {
@@ -824,6 +841,8 @@ void TSecondarySkillsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SEC_SKILLS_REMOVE_ALL_BUTTON, _m_removeAllButton);
 }
 
+// List the box's skills. Each row's item data holds the skill in its low
+// word and the mastery in its high word.
 VA(0x00408e9d, 0x1b2)
 BOOL TSecondarySkillsDlg::OnInitDialog()
 {
@@ -836,8 +855,10 @@ BOOL TSecondarySkillsDlg::OnInitDialog()
     _m_bModified = false;
     _m_aSecondarySkill = _m_pBlackBox->getContents().getSecondarySkills();
     CDialog::OnInitDialog();
-    // Retail's frame holds a named tab stop; MFC's SetTabStops(171) wrapper
-    // leaves a smaller frame.
+    // The mastery column's tab stop, in dialog units.
+    //
+    // Evidence: The frame holds a named tab stop; MFC's SetTabStops(171)
+    // wrapper leaves a smaller frame.
     int tabStop = 171;
     _m_list.SetTabStops(1, &tabStop);
     for (std::vector<TSecondarySkillRecord>::const_iterator it = _m_aSecondarySkill.begin();
@@ -904,6 +925,8 @@ void TSecondarySkillsDlg::OnEditButton()
     }
 }
 
+// Remove the selected entry and select the one that takes its place, or
+// the new last one. An emptied list leaves only Add enabled, and focused.
 VA(0x00409334, 0xb8)
 void TSecondarySkillsDlg::OnRemoveButton()
 {
@@ -923,6 +946,8 @@ void TSecondarySkillsDlg::OnRemoveButton()
     }
 }
 
+// Remove every entry through OnRemoveButton, from the selected one or the
+// first.
 VA(0x004093ec, 0x55)
 void TSecondarySkillsDlg::OnRemoveAllButton()
 {
@@ -954,6 +979,7 @@ void TSecondarySkillsDlg::OnDblclkList()
         OnEditButton();
 }
 
+// Delete removes the selected entry; -2 tells the list the key is handled.
 VA(0x004094a5, 0x47)
 int TSecondarySkillsDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
@@ -998,6 +1024,8 @@ void TArtifactsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_ARTIFACTS_REMOVE_ALL_BUTTON, _m_removeAllButton);
 }
 
+// List the box's artifacts in two columns, each row's item data its
+// artifact.
 VA(0x004096b1, 0x18b)
 BOOL TArtifactsDlg::OnInitDialog()
 {
@@ -1108,6 +1136,8 @@ void TArtifactsDlg::OnSelChangeList()
     _m_removeButton.EnableWindow(TRUE);
 }
 
+// Evidence: No address of its own; the linker folds it into the creatures
+// dialog's identical OnSelCancelList (0x40b09f).
 void TArtifactsDlg::OnSelCancelList()
 {
     _m_editButton.EnableWindow(FALSE);
@@ -1139,6 +1169,7 @@ BEGIN_MESSAGE_MAP(TSelectSpellDlg, CDialog)
     ON_LBN_DBLCLK(IDC_SPELL_LIST, OnDblclkList)
 END_MESSAGE_MAP()
 
+// The spell being changed, if any, stays available to itself.
 VA(0x00409cc9, 0x8a)
 TSelectSpellDlg::TSelectSpellDlg(CWnd* pParent, const std::bitset<kNumSpells>& abAvailableSpell, SpellID spell)
     : CDialog(TSelectSpellDlg::IDD, pParent),
@@ -1168,6 +1199,8 @@ int TSelectSpellDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// List the available spells, never one disabled by default or one of no
+// school, and select the current spell. With none selected OK is disabled.
 VA(0x00409e06, 0x128)
 BOOL TSelectSpellDlg::OnInitDialog()
 {
@@ -1251,6 +1284,9 @@ void TSpellsDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SPELLS_REMOVE_ALL_BUTTON, _m_removeAllButton);
 }
 
+// List the box's spells in two columns. A spell is available while it is
+// not in the list; one disabled by default or of no school never is, and
+// Add stays enabled while any spell is available.
 VA(0x0040a179, 0x1da)
 BOOL TSpellsDlg::OnInitDialog()
 {
@@ -1409,6 +1445,7 @@ BEGIN_MESSAGE_MAP(TCreaturesDlg, CDialog)
     ON_WM_VKEYTOITEM()
 END_MESSAGE_MAP()
 
+// A list row: the creature's name, a tab, then the quantity.
 VA(0x0040a7fd, 0xa5)
 static CString getCreatureStackText(TCreatureType creature, unsigned int quantity)
 {
@@ -1439,6 +1476,8 @@ void TCreaturesDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CREATURES_REMOVE_ALL_BUTTON, _m_removeAllButton);
 }
 
+// List the box's stacks. Each row's item data holds the creature in its
+// low word and the quantity in its high word.
 VA(0x0040aa61, 0x1b2)
 BOOL TCreaturesDlg::OnInitDialog()
 {
@@ -1451,8 +1490,10 @@ BOOL TCreaturesDlg::OnInitDialog()
     _m_bModified = false;
     _m_aCreatureStack = _m_pBlackBox->getContents().getCreatureStacks();
     CDialog::OnInitDialog();
-    // Retail's frame holds a named tab stop; MFC's SetTabStops(171) wrapper
-    // leaves a smaller frame.
+    // The quantity column's tab stop, in dialog units.
+    //
+    // Evidence: The frame holds a named tab stop; MFC's SetTabStops(171)
+    // wrapper leaves a smaller frame.
     int tabStop = 171;
     _m_list.SetTabStops(1, &tabStop);
     for (std::vector<TCreatureStack>::const_iterator it = _m_aCreatureStack.begin(); it != _m_aCreatureStack.end();
@@ -1482,6 +1523,7 @@ void TCreaturesDlg::OnOK()
     _m_bModified = _m_bModified || _m_aCreatureStack != _m_pBlackBox->getContents().getCreatureStacks();
 }
 
+// Any creature may be added, in any number of stacks up to the limit.
 VA(0x0040acbd, 0x147)
 void TCreaturesDlg::OnAddButton()
 {
@@ -1552,6 +1594,8 @@ void TCreaturesDlg::OnRemoveAllButton()
         OnRemoveButton();
 }
 
+// Evidence: No address of its own; the linker folds it into the artifacts
+// dialog's identical OnSelChangeList (0x409c37).
 void TCreaturesDlg::OnSelChangeList()
 {
     _m_editButton.EnableWindow(TRUE);
@@ -1582,6 +1626,7 @@ int TCreaturesDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
     return CDialog::OnVKeyToItem(nKey, pListBox, nIndex);
 }
 
+// The category dialogs, in the combo's order.
 VA(0x0040b12b, 0x143)
 TBlackBoxPropsContentsPage::TBlackBoxPropsContentsPage(const TBlackBox* pBlackBox, EGameVersion mapVersion,
                                                        UINT nIDHelp)
@@ -1750,6 +1795,18 @@ void TBlackBoxPropsContentsPage::OnDestroy()
 
 static CString getCategoryName(unsigned int category);
 
+// Fill the category combo, move every category's dialog to the frame's
+// top-left corner, after the frame and each other in the tab order, then
+// destroy the frame and show the first category.
+//
+//     +------------------------------------------+
+//     | Category    [Experience           v]     |
+//     | ---------------------------------------- |
+//     | +--------------------------------------+ |
+//     | | IDC_FRAME: the ten category dialogs  | |
+//     | | lie here, one of them shown          | |
+//     | +--------------------------------------+ |
+//     +------------------------------------------+
 VA(0x0040b799, 0x12e)
 BOOL TBlackBoxPropsContentsPage::OnInitDialog()
 {
@@ -1777,6 +1834,7 @@ BOOL TBlackBoxPropsContentsPage::OnInitDialog()
     return TRUE;
 }
 
+// A category's name in the combo.
 VA(0x0040b8c7, 0xa7)
 static CString getCategoryName(unsigned int category)
 {
@@ -1796,6 +1854,7 @@ static CString getCategoryName(unsigned int category)
     return CString(akCategoryNames[category]);
 }
 
+// OK reaches every category's dialog, shown or not.
 VA(0x0040b96e, 0xf0)
 void TBlackBoxPropsContentsPage::OnOK()
 {

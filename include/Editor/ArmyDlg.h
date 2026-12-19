@@ -1,13 +1,15 @@
-// ArmyDlg.h - the seven creature stack editor (ArmyDlg.cpp; Loki h3maped
-// object 88), a child dialog of the props pages that edit an army. Each
-// slot is a creature type combo (none, then the version's creatures and,
-// where allowed, the random ones) and a quantity edit with its spin. The
-// editor works on a copy of the caller's army and reports changes in the
-// number of occupied stacks to its client. Layout from the image: the
-// dialog, the client interface at 0x5c, the client, the caller's army, the
-// map's version, whether random creatures are offered, the modified flag,
-// the number of occupied stacks, the seven slots at 0x74 (0xbc bytes each)
-// and the edited army at 0x598 (0x5d0 bytes).
+// The seven creature stack editor, a child dialog of the property pages
+// that edit an army. Each slot is a creature type combo (none, then the map
+// version's creatures and, where allowed, the random ones) and a quantity
+// edit with its spin. The editor works on a copy of the caller's army and
+// tells its client when the number of occupied stacks changes; a dialog
+// made without a client is its own and ignores it.
+//
+// Evidence: Loki h3maped object 88. The client interface is at 0x5c, then
+// the client, the caller's army, the map's version, whether random
+// creatures are offered, the modified flag and the number of occupied
+// stacks; the seven slots are at 0x74 (0xbc bytes each) and the edited army
+// at 0x598 (0x5d0 bytes).
 #ifndef HOMM3_EDITOR_ARMYDLG_H
 #define HOMM3_EDITOR_ARMYDLG_H
 

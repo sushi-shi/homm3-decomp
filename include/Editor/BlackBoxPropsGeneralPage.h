@@ -1,8 +1,8 @@
-// BlackBoxPropsGeneralPage.h - the general page of the black box property
-// sheet (BlackBoxPropsGeneralPage.cpp; GOG only): the box's message.
-// Layout from the image: the message edit at 0x8c, the DDX message at
-// 0xc8, then the box, the map's version and the modified flag (0xd8 bytes,
-// the sheet's new).
+// The general page of the black box property sheet: the box's message.
+//
+// Evidence: GOG only. The message edit is at 0x8c, the DDX message at 0xc8,
+// then the box, the map's version and the modified flag (0xd8 bytes, the
+// size the sheet allocates).
 #ifndef HOMM3_EDITOR_BLACKBOXPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_BLACKBOXPROPSGENERALPAGE_H
 

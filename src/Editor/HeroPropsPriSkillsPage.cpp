@@ -1,7 +1,7 @@
-// HeroPropsPriSkillsPage.cpp - the primary skills page of the hero
-// property sheets (h3maped 0x452ce9..0x4531b4; GOG only). The skills
-// dialog takes the frame control's place; the data exchange folds with
-// the secondary skills page's.
+// The primary skills page of the hero property sheets. The skills dialog
+// takes the frame control's place and size.
+//
+// Evidence: h3maped 0x452ce9..0x4531b4; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -40,6 +40,8 @@ void THeroPropsPriSkillsPage::setDefaultPrimarySkills(const TArray<int, kNumPrim
         _m_pSkillsDlg->setPrimarySkills(_m_defaultSkills);
 }
 
+// Evidence: No address of its own; the linker folds it into the secondary
+// skills page's identical DoDataExchange (0x45350c).
 void THeroPropsPriSkillsPage::DoDataExchange(CDataExchange* pDX)
 {
     DDX_Control(pDX, IDC_CUSTOMIZE_CHECK, _m_customizeCheck);
@@ -50,11 +52,14 @@ BEGIN_MESSAGE_MAP(THeroPropsPriSkillsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_CUSTOMIZE_CHECK, OnCustomizeCheck)
 END_MESSAGE_MAP()
 
-// Both stored skill sets use the canonical primary-skill value type, like
-// the secondary page's secondary-skill values. Its forwarding assignment
-// expands here while the underlying TArray assignment remains a call.
-// A wrapper only for custom skills, alternate reset loops and named frame
-// geometry do not recover that native boundary.
+// Show the custom skills, or the defaults disabled; the defaults are zero
+// until the sheet sets them. Before Shadow of Death the check is disabled.
+//
+// Evidence: Both stored skill sets use the canonical primary-skill value
+// type, like the secondary page's secondary-skill values; its forwarding
+// assignment expands here while the underlying TArray assignment stays a
+// call. A wrapper only for custom skills, other reset loops and named
+// frame geometry do not give that boundary.
 VA(0x00452ea1, 0x1a3)
 BOOL THeroPropsPriSkillsPage::OnInitDialog()
 {
@@ -95,6 +100,8 @@ void THeroPropsPriSkillsPage::OnOK()
                    || !(_m_pNewHero->getPrimarySkills() == _m_pOldHero->getPrimarySkills());
 }
 
+// Customizing shows the custom skills kept so far; uncustomizing keeps
+// them and shows the defaults again, disabled.
 VA(0x0045310d, 0xa7)
 void THeroPropsPriSkillsPage::OnCustomizeCheck()
 {

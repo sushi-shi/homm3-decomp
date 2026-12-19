@@ -1,5 +1,8 @@
-// EditTimedEventResourcesPage.cpp - the resources page of the timed event
-// sheet (h3maped 0x416c06..0x416e02; Loki h3maped object 81).
+// The resources page of the timed event sheet: the resources the event
+// gives or takes, edited in a resource quantities dialog that sits at the
+// page's frame.
+//
+// Evidence: h3maped 0x416c06..0x416e02; Loki h3maped object 81.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -63,6 +66,8 @@ void TEditTimedEventResourcesPage::OnDestroy()
     CPropertyPage::OnDestroy();
 }
 
+// Move the resource quantities dialog to the frame's top-left corner,
+// after it in the tab order. The frame stays.
 VA(0x00416d96, 0x54)
 BOOL TEditTimedEventResourcesPage::OnInitDialog()
 {

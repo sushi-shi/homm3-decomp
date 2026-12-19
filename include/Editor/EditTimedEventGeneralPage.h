@@ -1,13 +1,14 @@
-// EditTimedEventGeneralPage.h - the general page of the timed and town
-// event sheets (EditTimedEventGeneralPage.cpp; Loki h3maped object 80):
-// the name, message, players, human and computer flags, first day and
-// repeat interval. The sheet implements its parent interface, which the
-// page tells when the name turns blank or not. Layout from the image: the
-// human check, interval combo, day spin and edit and message edit from
-// 0x8c, the DDX name, message and flags at 0x1b8, the parent sheet, event,
-// present players, map version and modified flag at 0x1c8, the player
-// checks at 0x1dc, then the blank-name flag, players, day and interval
-// (0x3cc bytes, the sheets' new).
+// The general page of the timed and town event sheets: the name, message,
+// players, human and computer flags, first day and repeat interval. The
+// sheet implements its parent interface, which the page tells when the
+// name turns blank or not.
+//
+// Evidence: Loki h3maped object 80. The human check, interval combo, day
+// spin and edit and message edit are from 0x8c, the DDX name, message and
+// flags at 0x1b8, the parent sheet, event, present players, map version
+// and modified flag at 0x1c8, the player checks at 0x1dc, then the
+// blank-name flag, players, day and interval (0x3cc bytes, the size the
+// sheets allocate).
 #ifndef HOMM3_EDITOR_EDITTIMEDEVENTGENERALPAGE_H
 #define HOMM3_EDITOR_EDITTIMEDEVENTGENERALPAGE_H
 
@@ -19,6 +20,7 @@
 
 class TTimedEvent;
 
+// The sheet over the page, whose OK needs a name that is not blank.
 class TEditTimedEventGeneralPageParentSheet {
 public:
     virtual void onEnableOK() = 0;

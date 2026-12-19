@@ -1,12 +1,12 @@
-// EditRewardDlg.h - the reward editor a Seer's Hut's properties dialog
-// opens (EditRewardDlg.cpp; GOG only, Loki's port has no counterpart): one
-// radio per reward kind, none first, and the kind's page over the dialog's
-// frame. The pages are created modeless from their own templates; OK
-// follows the shown page. The dialog visits the reward it opens with to
-// fill and show that kind's page.
+// The reward editor a Seer's Hut's properties dialog opens: one radio per
+// reward kind, none first, and the kind's page over the dialog's frame.
+// The pages are created modeless from their own templates; OK follows the
+// shown page. The dialog visits the reward it opens with to fill and show
+// that kind's page.
 //
-// Layout from the image: the visitor base at 0x5c, the checked radio at
-// 0x60, the reward at 0x64 and the pages at 0x6c.
+// Evidence: GOG only; Loki's port has no counterpart. The visitor base is
+// at 0x5c, the checked radio at 0x60, the reward at 0x64 and the pages at
+// 0x6c.
 #ifndef HOMM3_EDITOR_EDITREWARDDLG_H
 #define HOMM3_EDITOR_EDITREWARDDLG_H
 
@@ -16,7 +16,7 @@
 #include "Editor/SeersHut.h"
 #include "Editor/resource.h"
 
-// RTTI: the interface base is private (attributes 9).
+// Evidence: RTTI gives the interface base as private (attributes 9).
 class TEditRewardDlg : public CDialog, private TSeersHut::TReward::TVisitor {
 public:
     enum { s_kNumRewardTypes = kNumRewardTypes };

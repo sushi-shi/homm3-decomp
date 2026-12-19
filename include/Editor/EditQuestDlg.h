@@ -1,15 +1,14 @@
-// EditQuestDlg.h - the quest editor a quest location's properties dialog
-// opens (EditQuestDlg.cpp; GOG only, Loki's port has no counterpart): one
-// radio per quest kind, none first, and the kind's page over the dialog's
-// frame. The pages are TQuestTypeDlg's, created modeless from their own
+// The quest editor a quest location's properties dialog opens: one radio
+// per quest kind, none first, and the kind's page over the dialog's frame.
+// The pages are TQuestTypeDlg's, created modeless from their own
 // templates; each tells the dialog when its quest becomes valid or
 // invalid, and OK follows the shown page. The dialog visits the quest it
 // opens with to fill and show that kind's page.
 //
-// Layout from the image: the visitor and client bases at 0x5c and 0x60,
-// the OK button at 0x64, the checked radio at 0xa0, the quest at 0xa4,
-// the map at 0xac, the pages at 0xb0, the radios at 0xb8 and the
-// destroyed flag at 0x310.
+// Evidence: GOG only; Loki's port has no counterpart. The visitor and
+// client bases are at 0x5c and 0x60, the OK button at 0x64, the checked
+// radio at 0xa0, the quest at 0xa4, the map at 0xac, the pages at 0xb0, the
+// radios at 0xb8 and the destroyed flag at 0x310.
 #ifndef HOMM3_EDITOR_EDITQUESTDLG_H
 #define HOMM3_EDITOR_EDITQUESTDLG_H
 
@@ -48,7 +47,7 @@ private:
     bool _m_bValid;
 };
 
-// RTTI: the interface bases are private (attributes 9).
+// Evidence: RTTI gives the interface bases as private (attributes 9).
 class TEditQuestDlg : public CDialog, private TQuest::TVisitor, private TQuestTypeDlg::TClient {
 public:
     enum { s_kNumQuestTypes = kNumQuestTypes };

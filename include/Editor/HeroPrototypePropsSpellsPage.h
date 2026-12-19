@@ -1,8 +1,8 @@
-// HeroPrototypePropsSpellsPage.h - the spells page of the hero prototype sheet
-// (HeroPrototypePropsSpellsPage.cpp; GOG only): the spells dialog over the page's frame,
-// filled with the edited prototype's spells. Layout from the image:
-// the original and edited prototypes at 0x8c, the map version, the modified flag and the
-// dialog (0xa4 bytes).
+// The spells page of the hero prototype sheet: the spells dialog over the
+// page's frame, filled with the edited prototype's spells.
+//
+// Evidence: GOG only. The original and edited prototypes are at 0x8c, then
+// the map version, the modified flag and the dialog (0xa4 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSSPELLSPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSSPELLSPAGE_H
 

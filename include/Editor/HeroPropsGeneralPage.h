@@ -1,23 +1,23 @@
-// HeroPropsGeneralPage.h - the general pages of the hero property sheets
-// (HeroPropsGeneralPage.cpp; Loki h3maped object 84). Each page edits the
-// hero in a copy of the map, found by its layer and id: a hero object or the
+// The general pages of the hero property sheets. Each page edits the hero
+// in a copy of the map, found by its layer and id: a hero object or the
 // visiting hero of a town. The common page holds the experience and the
 // patrol radius; the random hero's page adds the owner. A specific hero's
-// page (RTTI TIdentifiedHeroPropsGeneralPage) adds the identity, name,
-// portrait and gender and tells its sheet when the identity changes or the
-// custom name turns blank; the specific hero page adds the owner and the
-// class's name, the prison page the class.
+// page adds the identity, name, portrait and gender and tells its sheet
+// when the identity changes or the custom name turns blank; the specific
+// hero page adds the owner and the class's name, the prison page the
+// class.
 //
-// Layouts from the image: the common page's members from 0x8c (one word at
-// 0x9c is never touched), the experience at 0xac and the three controls
-// from 0xb4 (0x168 bytes); the random page from 0x168 (0x1c4 bytes); the
-// specific hero's page from 0x168: the sheet, the maps, the reference, the
-// heroes, the modified flag, the 163 portraits, the portrait bitmap and
-// the controls from 0x198, of which a combo box and a check at 0x3b4 and
-// 0x3f0 are constructed but never exchanged, then the identity, name,
-// portrait, blank-name flag, gender radio index and four unknown bytes
-// (0x444 bytes); the
-// specific hero and prison pages from 0x444 (0x4a4 bytes each).
+// Evidence: Loki h3maped object 84; RTTI names the specific hero's page
+// TIdentifiedHeroPropsGeneralPage. The common page's members are from 0x8c
+// (one word at 0x9c is never touched), the experience at 0xac and the
+// three controls from 0xb4 (0x168 bytes); the random page's from 0x168
+// (0x1c4 bytes). The specific hero's page is from 0x168: the sheet, the
+// maps, the reference, the heroes, the modified flag, the 163 portraits,
+// the portrait bitmap and the controls from 0x198, of which a combo box and
+// a check at 0x3b4 and 0x3f0 are constructed but never exchanged, then the
+// identity, name, portrait, blank-name flag, gender radio index and four
+// unknown bytes (0x444 bytes). The specific hero and prison pages are from
+// 0x444 (0x4a4 bytes each).
 #ifndef HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_HEROPROPSGENERALPAGE_H
 
@@ -42,8 +42,9 @@ public:
     virtual void OnOK();
 
 protected:
-    // The longest experience the combo's edit takes.
-    // Retail OnInitDialog calls the eight-digit helper at 0x40bb37.
+    // The largest experience the combo's edit takes, eight digits.
+    //
+    // Evidence: OnInitDialog calls the eight-digit helper at 0x40bb37.
     enum { s_kMaxExperience = 99999999 };
 
     // Shows the hero's default experience unless the page customizes it.
@@ -61,7 +62,9 @@ private:
     TGameMap& _m_newMap;
     bool _m_bSecondLayer;
     unsigned int _m_objectID;
-    // No code reads or writes it; it holds its slot in the page's layout.
+    // Never read or written.
+    //
+    // Evidence: It holds the word at 0x9c of the page's layout.
     int _m_unused;
     const THero* _m_pOldHero;
     THero* _m_pNewHero;
@@ -176,6 +179,8 @@ public:
     CButton _m_defaultGenderRadio;
     CButton _m_maleRadio;
     CButton _m_femaleRadio;
+    // Constructed but never exchanged; the common page's experience
+    // controls are the ones shown.
     CComboBox _m_experienceCombo;
     CButton _m_customizeExperienceCheck;
 
@@ -185,9 +190,9 @@ private:
     int _m_portrait;
     bool _m_bNameIsSpace;
     int _m_gender;
-    // Retail constructors 0x451783 and 0x451b94 begin derived members at
-    // 0x444; DDX_Radio at 0x450d88 fixes _m_gender at 0x43c. The final
-    // four bytes have no recovered member identity or type yet.
+    // Evidence: The constructors at 0x451783 and 0x451b94 begin the derived
+    // members at 0x444; DDX_Radio at 0x450d88 fixes _m_gender at 0x43c. The
+    // last four bytes have no known member or type yet.
     unsigned char _m_unknown440[4];
 };
 

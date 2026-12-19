@@ -1,8 +1,9 @@
-// FlaggablePropsDlg.h - the owner dialog of flaggable objects
-// (FlaggablePropsDlg.cpp; GOG only, Loki's port has no counterpart): a
-// radio group of "none" and the eight players. Layout from the image: the
-// DDX radio index (the owner plus one) at 0x5c, the object at 0x60 and the
-// modified flag at 0x64.
+// The owner dialog of flaggable objects: a radio group of "none" and the
+// eight players. The radio index is the owner plus one, so "none" is the
+// owner -1.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The DDX radio index
+// is at 0x5c, the object at 0x60 and the modified flag at 0x64.
 #ifndef HOMM3_EDITOR_FLAGGABLEPROPSDLG_H
 #define HOMM3_EDITOR_FLAGGABLEPROPSDLG_H
 

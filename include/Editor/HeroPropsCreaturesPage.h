@@ -1,11 +1,12 @@
-// HeroPropsCreaturesPage.h - the creatures page of the hero property
-// sheets (HeroPropsCreaturesPage.cpp; Loki h3maped object 17): a customize
-// check over a TArmyDlg child, whose client the page is, and the army's
-// formation. A customized army needs a creature: the page holds the
-// sheet's OK off while it has none. Layout from the image: the client
-// interface at 0x8c, the check at 0x90, the formation radio index at
-// 0xcc, then the sheet, the original and edited heroes, the modified flag
-// and the army dialog (0xe4 bytes, the sheets' new).
+// The creatures page of the hero property sheets: a customize check over a
+// TArmyDlg child, whose client the page is, and the army's formation. A
+// customized army needs a creature: the page holds the sheet's OK off
+// while it has none.
+//
+// Evidence: Loki h3maped object 17. The client interface is at 0x8c, the
+// check at 0x90, the formation radio index at 0xcc, then the sheet, the
+// original and edited heroes, the modified flag and the army dialog (0xe4
+// bytes, the size the sheets allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSCREATURESPAGE_H
 #define HOMM3_EDITOR_HEROPROPSCREATURESPAGE_H
 

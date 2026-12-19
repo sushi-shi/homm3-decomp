@@ -1,7 +1,8 @@
-// HeroPropsCreaturesPage.cpp - the creatures page of the hero property
-// sheets (h3maped 0x44f06d..0x44f548; Loki h3maped object 17). The army
-// dialog takes the frame control's place; unchecking customize disables
-// it.
+// The creatures page of the hero property sheets. The army dialog takes
+// the frame control's place; unchecking customize disables it. The
+// formation radios are spread (0) and grouped (1).
+//
+// Evidence: h3maped 0x44f06d..0x44f548; Loki h3maped object 17.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -40,6 +41,8 @@ THeroPropsCreaturesPage::~THeroPropsCreaturesPage()
     delete _m_pArmyDlg;
 }
 
+// While the army is customized, its last stack emptied disables the
+// sheet's OK and its first stack filled enables it again.
 VA(0x0044f21f, 0x42)
 void THeroPropsCreaturesPage::onNumOccupiedStacksChanged(unsigned int newNum, unsigned int oldNum)
 {
@@ -104,6 +107,8 @@ BOOL THeroPropsCreaturesPage::OnInitDialog()
     return TRUE;
 }
 
+// The army dialog's OK comes first, so its stacks are read while it may
+// still be enabled.
 VA(0x0044f3ee, 0xd6)
 void THeroPropsCreaturesPage::OnOK()
 {
@@ -117,6 +122,8 @@ void THeroPropsCreaturesPage::OnOK()
                    || _m_pNewHero->getBGroupedFormation() != _m_pOldHero->getBGroupedFormation();
 }
 
+// Uncustomizing disables the army and releases OK if the army was empty;
+// customizing enables it and holds OK off while it is empty.
 VA(0x0044f4c4, 0x84)
 void THeroPropsCreaturesPage::OnCustomizeCheck()
 {

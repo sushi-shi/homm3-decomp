@@ -1,6 +1,8 @@
-// HeroPropsSpellsPage.cpp - the spells page of the hero property sheets
-// (h3maped 0x454c69..0x45527a; GOG only). The spells dialog takes the
-// frame control's place.
+// The spells page of the hero property sheets. The spells dialog takes the
+// frame control's place and size; an uncustomized hero keeps no spells of
+// its own.
+//
+// Evidence: h3maped 0x454c69..0x45527a; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -74,10 +76,10 @@ BOOL THeroPropsSpellsPage::OnInitDialog()
     return TRUE;
 }
 
-// The empty set is a hero spell set (THeroPrototype::TSpells, as the
-// prototype page's spells are): its inline constructor makes retail take
-// the temporary's frame address after the bitset constructor, which a
-// plain std::bitset temporary (the constructor's returned this) does not.
+// Evidence: The empty set is a hero spell set (THeroPrototype::TSpells, as
+// the prototype page's spells are): its inline constructor takes the
+// temporary's frame address after the bitset constructor, which a plain
+// std::bitset temporary (the constructor's returned this) does not.
 VA(0x00455158, 0xb2)
 void THeroPropsSpellsPage::OnOK()
 {
@@ -93,6 +95,12 @@ void THeroPropsSpellsPage::OnOK()
                    || _m_pNewHero->getSpells() != _m_pOldHero->getSpells();
 }
 
+// Customizing shows the custom spells; uncustomizing shows the defaults,
+// disabled.
+//
+// Retail bug: unlike the other customize checks, uncustomizing does not
+// keep the spells checked so far, so customizing again shows the custom
+// spells the page opened with and the edits are lost.
 VA(0x0045520a, 0x70)
 void THeroPropsSpellsPage::OnCustomizeCheck()
 {

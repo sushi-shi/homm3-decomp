@@ -1,6 +1,8 @@
-// BlackBoxPropsGeneralPage.cpp - the general page of the black box property
-// sheet (h3maped 0x40bcf8..0x40c1d6; GOG only). A Restoration of Erathia
-// map keeps 300 characters of the message.
+// The general page of the black box property sheet. The message's line
+// breaks are "\n" in the box and "\r\n" in the edit; a Restoration of
+// Erathia map keeps 300 characters of the message.
+//
+// Evidence: h3maped 0x40bcf8..0x40c1d6; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

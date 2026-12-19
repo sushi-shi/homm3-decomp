@@ -1,11 +1,11 @@
-// MapSpecsGeneralPage.h - the general page of the map specifications
-// sheet (MapSpecsGeneralPage.cpp; Loki h3maped object 70): the name,
-// description, difficulty, hero level limit, map version and the
-// underground level. Layout from the image: the RoE radio, level spin,
-// level edit, level check and the description and name edits from 0x8c,
-// the DDX difficulty, description, name, two-level flag and version at
-// 0x1f4, the AB radio at 0x208, then the map before and during the sheet,
-// the strength a new underground is painted with and the modified flag.
+// The general page of the map specifications sheet: the name, description,
+// difficulty, hero level limit, map version and the underground level.
+//
+// Evidence: Loki h3maped object 70. The RoE radio, level spin, level edit,
+// level check and the description and name edits are from 0x8c, the DDX
+// difficulty, description, name, two-level flag and version at 0x1f4, the
+// AB radio at 0x208, then the map before and during the sheet, the
+// strength a new underground is painted with and the modified flag.
 #ifndef HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 #define HOMM3_EDITOR_MAPSPECSGENERALPAGE_H
 

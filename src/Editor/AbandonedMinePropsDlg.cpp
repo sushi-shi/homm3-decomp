@@ -1,7 +1,8 @@
-// AbandonedMinePropsDlg.cpp - the abandoned mine's resources dialog
-// (h3maped 0x401000..0x401d08; GOG only). Unchecking the last checked
+// The abandoned mine's resources dialog. Unchecking the last checked
 // resource checks the next one; DoModal stores the resources when OK
 // changed them.
+//
+// Evidence: h3maped 0x401000..0x401d08; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -11,6 +12,7 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/ObjectSpecializations.h"
 
+// The check of each resource type; wood has none.
 DATA(0x0052f760)
 static const int g_resourceCheckIds[kNumGameResourceTypes] = {
     0,
@@ -34,8 +36,12 @@ TAbandonedMinePropsDlg::TAbandonedMinePropsDlg(CWnd* pParent, TAbandonedMine* pM
 VA_COMPGEN(0x00401215, 0x1c, SCALAR_DELETING_DTOR, TAbandonedMinePropsDlg)
 VA_COMPGEN(0x00401231, 0x3f, IMPLICIT_DTOR, TAbandonedMinePropsDlg)
 
-// A replacement selection re-enters this handler with its own next index.
-// VC6 lowers the final self-call to the native loop and parameter transfer.
+// Note a resource check's new state. When the last checked resource is
+// cleared, the next resource after it (wrapping round, wood skipped) is
+// checked and noted in its place.
+//
+// Evidence: VC6 lowers the final self-call to a loop that passes the next
+// index in place.
 VA(0x00401270, 0xc1)
 void TAbandonedMinePropsDlg::_onResourceCheck(unsigned int type)
 {
@@ -183,9 +189,9 @@ void TAbandonedMinePropsDlg::OnRes7Check()
     _onResourceCheck(eResourceGold);
 }
 
-// The first object to instantiate them owns the string's destructor, which
-// only unwind funclets call, and the exception destructor that
-// out_of_range's and invalid_argument's fold into.
+// Evidence: The first object to instantiate them owns the string's
+// destructor, which only unwind funclets call, and the exception destructor
+// that out_of_range's and invalid_argument's fold into.
 VA_COMPGEN(0x0040167a, 0x8, IMPLICIT_DTOR, basic_string)
 
 VA_COMPGEN(0x004018f6, 0x1c, IMPLICIT_DTOR, logic_error)

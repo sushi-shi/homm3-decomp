@@ -1,10 +1,11 @@
-// EditTownEventBuildingsPage.h - the buildings page of the town event
-// sheet (EditTownEventBuildingsPage.cpp; Loki h3maped object 98): a tree
-// of the town type's buildings with a "build" check for the selected one.
-// Each tree item's data packs the building (low word) and its build flag
-// (high word); the buildings to build are bold. Layout from the image: the
-// check at 0x8c, the tree at 0xc8, then the event, town type, modified
-// flag and build mask (0x118 bytes, the sheet's new).
+// The buildings page of the town event sheet: a tree of the town type's
+// buildings with a "build" check for the selected one. Each tree item's
+// data packs the building (low word) and its build flag (high word); the
+// buildings to build are bold.
+//
+// Evidence: Loki h3maped object 98. The check is at 0x8c, the tree at 0xc8,
+// then the event, town type, modified flag and build mask (0x118 bytes, the
+// size the sheet allocates).
 #ifndef HOMM3_EDITOR_EDITTOWNEVENTBUILDINGSPAGE_H
 #define HOMM3_EDITOR_EDITTOWNEVENTBUILDINGSPAGE_H
 

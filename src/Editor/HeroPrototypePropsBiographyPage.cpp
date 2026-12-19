@@ -1,6 +1,7 @@
-// HeroPrototypePropsBiographyPage.cpp - the biography page of the hero
-// prototype sheet (h3maped 0x4556bd..0x455aee; GOG only). The prototype
-// keeps LF line ends, the edit CR LF.
+// The biography page of the hero prototype sheet. The prototype keeps LF
+// line ends, the edit CR LF; OK stores the biography when it changed.
+//
+// Evidence: h3maped 0x4556bd..0x455aee; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

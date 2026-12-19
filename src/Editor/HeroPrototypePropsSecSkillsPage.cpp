@@ -1,6 +1,8 @@
-// HeroPrototypePropsSecSkillsPage.cpp - the secondary skills page of the hero prototype sheet
-// (h3maped 0x456fc5..0x4573f7; GOG only). OK stores the dialog's secondary skills
-// when they changed.
+// The secondary skills page of the hero prototype sheet. The secondary
+// skills dialog takes the frame control's place and size; OK stores its
+// skills when they changed.
+//
+// Evidence: h3maped 0x456fc5..0x4573f7; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

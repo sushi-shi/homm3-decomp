@@ -1,6 +1,9 @@
-// HeroPropsSheet.cpp - the hero property sheets (h3maped 0x453840..0x454c95;
-// Loki h3maped object 87). The prison sheet's members other than its
-// constructor and destructor fold with the specific hero sheet's.
+// The hero property sheets. Each sheet's caption names its object type,
+// and none has an Apply button.
+//
+// Evidence: h3maped 0x453840..0x454c95; Loki h3maped object 87. The prison
+// sheet's members other than its constructor and destructor fold with the
+// specific hero sheet's, so they have no address of their own.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -71,6 +74,7 @@ void THeroPropsSheet::_setNewMap(TGameMap* pNewMap)
         _m_pNewHero = dynamic_cast<TTown*>(pObject)->getPVisitingHero();
 }
 
+// The creatures page offers random creatures to a random hero only.
 VA(0x00453c7b, 0x300)
 void THeroPropsSheet::_addPages(bool bRandomHero)
 {
@@ -110,6 +114,7 @@ bool THeroPropsSheet::wasModified() const
            || _m_pArtifactsPage->wasModified() || _m_pSpellsPage->wasModified();
 }
 
+// A page lets OK go; the last one to do so enables it.
 VA(0x00453fc7, 0x1c)
 void THeroPropsSheet::onEnableOK()
 {
@@ -120,6 +125,7 @@ void THeroPropsSheet::onEnableOK()
     }
 }
 
+// A page holds OK off; the first one to do so disables it.
 VA(0x00453fe3, 0x24)
 void THeroPropsSheet::onDisableOK()
 {
@@ -133,6 +139,9 @@ VA(0x00454007, 0x6)
 BEGIN_MESSAGE_MAP(THeroPropsSheet, CPropertySheet)
 END_MESSAGE_MAP()
 
+// Show every page once, the last first, so all of them exist before the
+// sheet hands them defaults; a derived sheet then shows its own pages the
+// same way, ending on the first.
 VA(0x0045400d, 0x51)
 BOOL THeroPropsSheet::OnInitDialog()
 {
@@ -316,6 +325,8 @@ TPrisonPropsSheet::~TPrisonPropsSheet()
     RemovePage(_m_pGeneralPage.get());
 }
 
+// Give the pages the hero identity's biography, skills, artifacts and
+// spells to show while uncustomized.
 VA(0x00454b61, 0xa5)
 BOOL TNonRandomHeroPropsSheet::OnInitDialog()
 {
@@ -331,6 +342,7 @@ BOOL TNonRandomHeroPropsSheet::OnInitDialog()
     return bResult;
 }
 
+// The general page picked another identity: give the pages its defaults.
 VA(0x00454c06, 0x63)
 void TNonRandomHeroPropsSheet::onSetHeroID(THeroID heroID)
 {
@@ -342,6 +354,9 @@ void TNonRandomHeroPropsSheet::onSetHeroID(THeroID heroID)
     _getPSpellsPage()->setDefaultSpells(prototype.getSpells());
 }
 
+// Evidence: This and the prison sheet's other members below have no
+// address of their own; the linker folds each into the specific hero
+// sheet's identical body.
 void TPrisonPropsSheet::onEnableOK()
 {
     THeroPropsSheet::onEnableOK();

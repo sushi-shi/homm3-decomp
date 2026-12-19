@@ -1,7 +1,9 @@
-// HeroPropsArtifactsPage.cpp - the artifacts page of the hero property
-// sheets (h3maped 0x44e2cf..0x44e89b; Loki h3maped object 15, whose page
-// keeps its own list). The artifacts list takes the frame control's place
-// and shows the custom artifacts, or the hero's default ones disabled.
+// The artifacts page of the hero property sheets. The artifacts dialog
+// takes the frame control's place and size and shows the custom
+// artifacts, or the hero's default ones disabled.
+//
+// Evidence: h3maped 0x44e2cf..0x44e89b; Loki h3maped object 15, whose page
+// keeps its own list.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -87,6 +89,8 @@ void THeroPropsArtifactsPage::OnOK()
                    || _m_pNewHero->getArtifacts() != _m_pOldHero->getArtifacts();
 }
 
+// Customizing shows the custom artifacts kept so far; uncustomizing keeps
+// them and shows the defaults again, disabled.
 VA(0x0044e815, 0x86)
 void THeroPropsArtifactsPage::OnCustomizeCheck()
 {

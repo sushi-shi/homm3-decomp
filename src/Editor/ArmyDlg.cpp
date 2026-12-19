@@ -1,8 +1,9 @@
-// ArmyDlg.cpp - the seven creature stack editor (h3maped 0x4025b1..0x4031a1;
-// Loki h3maped object 88). The type combos list the version's creatures by
-// town, then level, after the "none" row; maps from Armageddon's Blade on
-// may offer the random creatures too. A stack whose quantity is cleared
-// becomes empty.
+// The seven creature stack editor. The type combos list the map version's
+// creatures by town, then level, after the "none" row; maps from
+// Armageddon's Blade on may offer the random creatures too. A stack whose
+// quantity is cleared becomes empty.
+//
+// Evidence: h3maped 0x4025b1..0x4031a1; Loki h3maped object 88.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -17,6 +18,7 @@
 #include "Editor/FormattedString.h"
 #include "Editor/MapEditorText.h"
 
+// Each slot's type combo, quantity edit and quantity spin.
 DATA(0x0052ff18)
 static const int g_stackControlIds[kNumArmyStacks][3] = {
     { IDC_TYPE_COMBO1, IDC_QTY_EDIT1, IDC_QTY_SPIN1 },
@@ -28,9 +30,11 @@ static const int g_stackControlIds[kNumArmyStacks][3] = {
     { IDC_TYPE_COMBO7, IDC_QTY_EDIT7, IDC_QTY_SPIN7 }
 };
 
-// Inserts a creature in the list's order after the "none" row, its item
-// data the creature. Loki names its port, in the file's anonymous
-// namespace, addCreatureTypeToComboBox (0x081f342c).
+// Insert a creature in the list's order after the "none" row, its item
+// data the creature.
+//
+// Evidence: Loki names its port, in the file's anonymous namespace,
+// addCreatureTypeToComboBox (0x081f342c).
 VA(0x004025b1, 0x78)
 static void addCreatureTypeToComboBox(CComboBox& combo, TCreatureType creature)
 {
@@ -45,10 +49,11 @@ static void addCreatureTypeToComboBox(CComboBox& combo, TCreatureType creature)
     combo.SetItemData(index, creature);
 }
 
-// The row whose item data is the creature. Loki's
-// {anonymous}::findCreatureIndex(int*, GtkCombo*, TCreatureType)
-// (0x81f3560), which _retrieveStackQuantities, _onKillFocusQtyEdit and both
-// arms of OnEnable call.
+// The row whose item data is the creature; the creature must be listed.
+//
+// Evidence: Loki's {anonymous}::findCreatureIndex(int*, GtkCombo*,
+// TCreatureType) (0x81f3560), which _retrieveStackQuantities,
+// _onKillFocusQtyEdit and both arms of OnEnable call.
 static int findCreatureIndex(const CComboBox& combo, TCreatureType creatureType)
 {
     int index;
@@ -89,6 +94,8 @@ void TArmyDlg::DoDataExchange(CDataExchange* pDX)
     }
 }
 
+// Read each occupied slot's quantity from its edit. A slot whose quantity
+// reads as zero, or not as a number, becomes empty.
 VA(0x004028a3, 0xd0)
 void TArmyDlg::_retrieveStackQuantities()
 {
@@ -109,6 +116,10 @@ void TArmyDlg::_retrieveStackQuantities()
     }
 }
 
+// A slot's creature changed. Another creature resets the quantity to 1; a
+// slot that becomes occupied also enables its edit and spin, and one that
+// becomes empty clears and disables them. The client hears of either change
+// in the number of occupied stacks.
 VA(0x00402973, 0xce)
 void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
 {
@@ -138,6 +149,8 @@ void TArmyDlg::_onSelChangeTypeCombo(unsigned int stackNum)
     }
 }
 
+// Leaving a quantity that reads as zero, or not as a number, empties the
+// slot.
 VA(0x00402a41, 0xcb)
 void TArmyDlg::_onKillFocusQtyEdit(unsigned int stackNum)
 {
@@ -174,6 +187,10 @@ BEGIN_MESSAGE_MAP(TArmyDlg, CDialog)
     ON_WM_ENABLE()
 END_MESSAGE_MAP()
 
+// Fill each slot's combo and show the army's stacks. A Restoration of
+// Erathia map lists only the creatures before the pixie, the first of
+// Armageddon's Blade's; creatures without a level are never listed. The
+// quantity edits take as many digits as the largest stack has.
 VA(0x00402b12, 0x3d5)
 BOOL TArmyDlg::OnInitDialog()
 {
@@ -228,6 +245,8 @@ BOOL TArmyDlg::OnInitDialog()
     return TRUE;
 }
 
+// Write the slots into the edited army. A disabled dialog read its
+// quantities when it was disabled.
 VA(0x00402f1d, 0x76)
 void TArmyDlg::OnOK()
 {
@@ -241,6 +260,9 @@ void TArmyDlg::OnOK()
     _m_bModified = _m_bModified || !(_m_army == _m_originalArmy);
 }
 
+// Enabling shows the slots' stacks again. Disabling reads the quantities,
+// then shows every slot as empty and disables it; the stacks themselves are
+// kept for OnOK.
 VA(0x00402f93, 0x16d)
 void TArmyDlg::OnEnable(BOOL bEnable)
 {

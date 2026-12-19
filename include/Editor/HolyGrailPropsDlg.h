@@ -1,8 +1,9 @@
-// HolyGrailPropsDlg.h - the grail's placement radius dialog
-// (HolyGrailPropsDlg.cpp; GOG only, Loki's port has no counterpart): an
-// edit and its spin for the radius, 0..THolyGrail::s_kMaxRadius. Layout
-// from the image: the spin at 0x5c, the edit at 0x98, the grail at 0xd4,
-// the radius at 0xd8 and the modified flag at 0xdc.
+// The grail's placement radius dialog: an edit and its spin for the radius,
+// 0..THolyGrail::s_kMaxRadius.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The spin is at 0x5c,
+// the edit at 0x98, the grail at 0xd4, the radius at 0xd8 and the modified
+// flag at 0xdc.
 #ifndef HOMM3_EDITOR_HOLYGRAILPROPSDLG_H
 #define HOMM3_EDITOR_HOLYGRAILPROPSDLG_H
 

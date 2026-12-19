@@ -1,8 +1,8 @@
-// ArtifactPropsSheet.h - the artifact property sheet (ArtifactPropsSheet.cpp;
-// Loki h3maped object 100): the general and guardians pages over the
+// The artifact property sheet: the general and guardians pages over the
 // artifact itself, which DoModal updates from the pages that changed.
-// Layout from the image: the artifact at 0x88 and the two pages' auto_ptrs
-// (0xa0 bytes).
+//
+// Evidence: Loki h3maped object 100. The artifact is at 0x88, then the two
+// pages' auto_ptrs (0xa0 bytes).
 #ifndef HOMM3_EDITOR_ARTIFACTPROPSSHEET_H
 #define HOMM3_EDITOR_ARTIFACTPROPSSHEET_H
 

@@ -1,8 +1,10 @@
-// EditCreatureStackDlg.cpp - the creature stack editor (h3maped
-// 0x40ddd9..0x40e4f5; GOG only). The type combo lists the creatures in the
-// army editor's order: by town (the neutrals last), then level, then id.
-// The implicit destructor is the black box contents page's copy
-// (0x40ae04).
+// The creature stack editor. The type combo lists the creatures in the
+// army editor's order: by town (the neutrals last), then level, then id. A
+// quantity outside 1..TCreatureStack::s_kMaxQuantity is pulled back into
+// that range.
+//
+// Evidence: h3maped 0x40ddd9..0x40e4f5; GOG only. The implicit destructor
+// is the black box contents page's copy (0x40ae04).
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -16,6 +18,8 @@
 #include "Editor/EditCreatureStackDlg.h"
 #include "Editor/MapEditorText.h"
 
+// Whether lhs comes before rhs in the creature combos: by town, the
+// neutrals after the towns, then by level, then by id.
 VA(0x0040ddf5, 0x80)
 bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
 {
@@ -30,6 +34,8 @@ bool compareCreatureType(TCreatureType lhs, TCreatureType rhs)
     return lhs < rhs;
 }
 
+// Insert a creature at its place in the sorted combo, its item data the
+// creature.
 VA(0x0040de75, 0x73)
 static void insertCreatureType(CComboBox& combo, TCreatureType creature)
 {
@@ -128,6 +134,8 @@ void TEditCreatureStackDlg::OnOK()
     _m_stack = TCreatureStack(creature, quantity);
 }
 
+// Leaving a quantity out of range writes the nearest one back, 1 for text
+// that is not a number.
 VA(0x0040e377, 0xa8)
 void TEditCreatureStackDlg::OnKillFocusQuantityEdit()
 {

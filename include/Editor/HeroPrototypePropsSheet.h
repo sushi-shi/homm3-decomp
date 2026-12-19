@@ -1,11 +1,12 @@
-// HeroPrototypePropsSheet.h - the properties sheet of one hero's map
-// definition (HeroPrototypePropsSheet.cpp; GOG only): the general,
+// The properties sheet of one hero's map definition: the general,
 // biography, primary skills, secondary skills, artifacts and spells pages
 // edit a copy of the map's THeroPrototype, which OK stores back when a page
 // changed it. The general page has the sheet disable OK while its name is
-// blank. Layout from the image: the property sheet, the general page's
-// sheet interface at 0x88, the map, the hero, the edited prototype, the
-// count of pages holding OK off and the six pages (0xcc bytes).
+// blank or no player may hire the hero.
+//
+// Evidence: GOG only. The general page's sheet interface is at 0x88, then
+// the map, the hero, the edited prototype, the count of pages holding OK
+// off and the six pages (0xcc bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSSHEET_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSSHEET_H
 
@@ -21,7 +22,7 @@ class THeroPrototypePropsSecSkillsPage;
 class THeroPrototypePropsArtifactsPage;
 class THeroPrototypePropsSpellsPage;
 
-// RTTI: the interface base is private (attributes 9).
+// Evidence: RTTI gives the interface base as private (attributes 9).
 class THeroPrototypePropsSheet : public CPropertySheet, private THeroPrototypePropsGeneralPage::TParentSheet {
 public:
     THeroPrototypePropsSheet(CWnd* pParentWnd, TGameMap& gameMap, THeroID heroID);
@@ -42,7 +43,9 @@ private:
     TGameMap& _m_map;
     THeroID _m_heroID;
     THeroPrototype _m_prototype;
-    // THeroPropsSheet's counter (Loki spells it _m_disableOKCtr).
+    // The number of reasons holding OK off, as in THeroPropsSheet.
+    //
+    // Evidence: Loki spells THeroPropsSheet's counter _m_disableOKCtr.
     int _m_disableOKCtr;
     std::auto_ptr<THeroPrototypePropsGeneralPage> _m_pGeneralPage;
     std::auto_ptr<THeroPrototypePropsBiographyPage> _m_pBiographyPage;

@@ -1,6 +1,8 @@
-// GarrisonPropsDlg.cpp - the garrison's properties dialog (h3maped
-// 0x43d588..0x43dde6; GOG only). DoModal stores the owner, the army and
-// the removable flag when OK changed any of them.
+// The garrison's properties dialog. DoModal stores the owner, the army and
+// the removable flag when OK changed any of them. The army dialog offers
+// no random creatures.
+//
+// Evidence: h3maped 0x43d588..0x43dde6; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -79,6 +81,9 @@ int TGarrisonPropsDlg::DoModal()
     return result;
 }
 
+// Label the controls, check the removable flag (disabled before
+// Armageddon's Blade), and move the army dialog to the frame's top-left
+// corner, after it in the tab order, before destroying the frame.
 VA(0x0043d9f1, 0x381)
 BOOL TGarrisonPropsDlg::OnInitDialog()
 {

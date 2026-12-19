@@ -1,10 +1,10 @@
-// AbandonedMinePropsDlg.h - the abandoned mine's resources dialog
-// (AbandonedMinePropsDlg.cpp; GOG only, Loki's port has no counterpart):
-// one check per resource the mine may yield, wood excepted, at least one
-// of them checked. Layout from the image: the mine at 0x5c, the modified
-// flag at 0x60, the number of checked resources at 0x64, the potential
-// resources at 0x68 and one check per resource type at 0x6c (wood's has no
-// control).
+// The abandoned mine's resources dialog: one check per resource the mine
+// may yield, wood excepted, with at least one of them checked.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The mine is at 0x5c,
+// the modified flag at 0x60, the number of checked resources at 0x64, the
+// potential resources at 0x68 and one check per resource type at 0x6c
+// (wood's has no control).
 #ifndef HOMM3_EDITOR_ABANDONEDMINEPROPSDLG_H
 #define HOMM3_EDITOR_ABANDONEDMINEPROPSDLG_H
 

@@ -1,10 +1,11 @@
-// HeroPropsSecSkillsPage.h - the secondary skills page of the hero
-// property sheets (HeroPropsSecSkillsPage.cpp; Loki h3maped object 19): a
-// customize check over a TSecondarySkillsDlg child that shows the custom
-// skills, or the hero's default ones while uncustomized. Layout from the
-// image: the check at 0x8c, the original and edited heroes, the modified
-// flag, the default skills, the custom flag, the custom skills and the
-// dialog (0x100 bytes, the sheets' new).
+// The secondary skills page of the hero property sheets: a customize check
+// over a TSecondarySkillsDlg child that shows the custom skills, or the
+// hero's default ones while uncustomized.
+//
+// Evidence: Loki h3maped object 19. The check is at 0x8c, then the original
+// and edited heroes, the modified flag, the default skills, the custom
+// flag, the custom skills and the dialog (0x100 bytes, the size the sheets
+// allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROPSSECSKILLSPAGE_H
 

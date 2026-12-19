@@ -1,8 +1,10 @@
-// HeroPropsSecSkillsPage.cpp - the secondary skills page of the hero
-// property sheets (h3maped 0x4531d0..0x45381f; Loki h3maped object 19).
-// The skills dialog takes the frame control's place.
-// The object opens with the ten terrain.h masks (0x4531d0..0x453388), behind
-// HeroPropsPriSkillsPage.cpp's guard (0x4531b4) and ahead of the constructor.
+// The secondary skills page of the hero property sheets. The skills dialog
+// takes the frame control's place and size.
+//
+// Evidence: h3maped 0x4531d0..0x45381f; Loki h3maped object 19. The object
+// opens with the ten terrain.h masks (0x4531d0..0x453388), behind
+// HeroPropsPriSkillsPage.cpp's guard (0x4531b4) and ahead of the
+// constructor.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -85,6 +87,8 @@ BOOL THeroPropsSecSkillsPage::OnInitDialog()
     return TRUE;
 }
 
+// Customizing shows the custom skills kept so far; uncustomizing keeps
+// them and shows the defaults again, disabled.
 VA(0x0045376b, 0xb4)
 void THeroPropsSecSkillsPage::OnCustomizeCheck()
 {

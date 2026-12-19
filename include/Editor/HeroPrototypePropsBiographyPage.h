@@ -1,8 +1,8 @@
-// HeroPrototypePropsBiographyPage.h - the biography page of the hero
-// prototype sheet (HeroPrototypePropsBiographyPage.cpp; GOG only): an edit
-// of the edited prototype's biography, its lines ended by CR LF. Layout
-// from the image: the edit at 0x8c, the original and edited prototypes and
-// the modified flag (0xd4 bytes).
+// The biography page of the hero prototype sheet: an edit of the edited
+// prototype's biography, its lines ended by CR LF.
+//
+// Evidence: GOG only. The edit is at 0x8c, then the original and edited
+// prototypes and the modified flag (0xd4 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSBIOGRAPHYPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSBIOGRAPHYPAGE_H
 

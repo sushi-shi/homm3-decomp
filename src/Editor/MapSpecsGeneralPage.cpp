@@ -1,8 +1,9 @@
-// MapSpecsGeneralPage.cpp - the general page of the map specifications
-// sheet (h3maped 0x470bbd..0x4719b0; Loki h3maped object 70). Applying
-// the sheet without the underground level asks before deleting it. A
-// map's version can only rise, and only to versions the installed game
-// supports. A new underground level is painted rock.
+// The general page of the map specifications sheet. Applying the sheet
+// without the underground level asks before deleting it. A map's version
+// can only rise, and only to versions the installed game supports. A new
+// underground level is painted rock. A hero level limit of 0 means none.
+//
+// Evidence: h3maped 0x470bbd..0x4719b0; Loki h3maped object 70.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -22,8 +23,10 @@
 
 namespace {
 
-// One layer of the map as the terrain placement's map. getDimensions and
-// getTileInfo fold onto the map document's repaint adapter (/OPT:ICF).
+// One layer of the map as the terrain placement's map.
+//
+// Evidence: getDimensions and getTileInfo fold onto the map document's
+// repaint adapter (/OPT:ICF), so they have no address of their own.
 class TTerrainPlacementMapAdapter : public TTerrainPlacementOp::TAbstractMap {
 public:
     TTerrainPlacementMapAdapter(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer) {}
@@ -139,6 +142,9 @@ BEGIN_MESSAGE_MAP(TMapSpecsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_LIMIT_HERO_LEVEL_CHECK, OnLimitHeroLevelCheck)
 END_MESSAGE_MAP()
 
+// Show the map's settings. A version radio below the map's version is
+// disabled, as is the Armageddon's Blade radio when the installed game
+// lacks it; before Armageddon's Blade the hero level cannot be limited.
 VA(0x004711c6, 0x36c)
 BOOL TMapSpecsGeneralPage::OnInitDialog()
 {
@@ -188,6 +194,8 @@ BOOL TMapSpecsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
+// Write the page into the map being edited. A new underground level covers
+// the whole map with rock, its special tiles at the sheet's frequency.
 VA(0x00471532, 0x30c)
 void TMapSpecsGeneralPage::OnOK()
 {
@@ -224,6 +232,8 @@ void TMapSpecsGeneralPage::OnOK()
                    || _m_newMap.isTwoLayer() != _m_oldMap.isTwoLayer();
 }
 
+// Ask before an unchecked underground level is deleted; No keeps the sheet
+// open.
 VA(0x0047185a, 0x44)
 BOOL TMapSpecsGeneralPage::OnApply()
 {
@@ -233,6 +243,8 @@ BOOL TMapSpecsGeneralPage::OnApply()
     return CPropertyPage::OnApply();
 }
 
+// Leaving a level out of range writes the nearest one back, 1 for text
+// that is not a number.
 VA(0x0047189e, 0xa6)
 void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
 {
@@ -247,6 +259,7 @@ void TMapSpecsGeneralPage::OnKillFocusHeroLevelEdit()
     }
 }
 
+// Limiting starts the level at 1; no limit clears and disables the edit.
 VA(0x00471944, 0x6c)
 void TMapSpecsGeneralPage::OnLimitHeroLevelCheck()
 {

@@ -1,5 +1,8 @@
-// BlackBoxPropsSheet.cpp - the black box property sheet (h3maped
-// 0x40c1d6..0x40c9d0; GOG only).
+// The black box property sheet. Its caption names the object type and it
+// has no Apply button; after it closes, DoModal stores what each page's OK
+// changed, the contents page's whole contents at once.
+//
+// Evidence: h3maped 0x40c1d6..0x40c9d0; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

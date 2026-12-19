@@ -1,11 +1,12 @@
-// HeroPropsBiographyPage.h - the biography page of the hero property
-// sheets (GOG HeroPropsBiographyPage.cpp, not in Loki): a customize check
-// over the biography edit, which shows the custom biography, or the
-// hero's default one while uncustomized. Before Armageddon's Blade a map
-// keeps no custom biography. Layout from the image: the check and edit at
-// 0x8c, the original and edited heroes, the map's version, the modified
-// flag, the default and custom biographies and the custom flag (0x120
-// bytes, the sheets' new).
+// The biography page of the hero property sheets: a customize check over
+// the biography edit, which shows the custom biography, or the hero's
+// default one while uncustomized. Before Armageddon's Blade a map keeps no
+// custom biography.
+//
+// Evidence: GOG only; Loki's port has no counterpart. The check and edit
+// are at 0x8c, then the original and edited heroes, the map's version, the
+// modified flag, the default and custom biographies and the custom flag
+// (0x120 bytes, the size the sheets allocate).
 #ifndef HOMM3_EDITOR_HEROPROPSBIOGRAPHYPAGE_H
 #define HOMM3_EDITOR_HEROPROPSBIOGRAPHYPAGE_H
 

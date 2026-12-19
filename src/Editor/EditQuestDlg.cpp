@@ -1,9 +1,11 @@
-// EditQuestDlg.cpp - the quest editor (h3maped 0x40e4f5..0x412cfa; GOG
-// only): a radio per quest kind and the kind's page. A page reports when
-// its quest becomes valid; the editor enables OK with the shown page's
-// validity. The defeat quests list the heroes and monsters on the map,
-// the bring quests their artifacts, creature stacks (one stack per type)
-// and resources, a hero quest the version's heroes of a class.
+// The quest editor: a radio per quest kind and the kind's page. A page
+// reports when its quest becomes valid; the editor enables OK with the
+// shown page's validity. The defeat quests list the heroes and monsters on
+// the map, the bring quests their artifacts, creature stacks (one stack per
+// type) and resources, a hero quest the version's heroes of a class. A
+// radio is disabled when the map's version has no quest of its kind.
+//
+// Evidence: h3maped 0x40e4f5..0x412cfa; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -39,7 +41,7 @@
 
 namespace {
 
-// No quest: an empty page.
+// No quest: an empty page, built from an empty template in memory.
 class TQuestNoneDlg : public TQuestTypeDlg {
 public:
     TQuestNoneDlg(TClient* pClient) : TQuestTypeDlg(pClient, true) {}
@@ -83,6 +85,7 @@ public:
     TQuestAchievePrimarySkillLevelDlg(TClient* pClient, EGameVersion mapVersion)
         : TQuestTypeDlg(pClient, false), _m_mapVersion(mapVersion), _m_bCreated(false) {}
 
+    // The levels are kept current as the edits change.
     virtual void OnOK() {}
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const { return _m_mapVersion >= GAME_VERSION_AB; }
@@ -114,7 +117,8 @@ private:
     bool _m_bCreated;
 };
 
-// Defeat a hero on the map, a placed hero or one visiting a town.
+// Defeat a hero on the map, a placed hero or one visiting a town; there
+// must be one.
 class TQuestDefeatHeroDlg : public TQuestTypeDlg {
 public:
     enum { IDD = IDD_QUEST_DEFEAT_HERO };
@@ -149,7 +153,7 @@ private:
     CComboBox _m_heroCombo;
 };
 
-// Defeat a monster on the map.
+// Defeat a monster on the map; there must be one.
 class TQuestDefeatMonsterDlg : public TQuestTypeDlg {
 public:
     enum { IDD = IDD_QUEST_DEFEAT_MONSTER };
@@ -265,6 +269,7 @@ public:
     TQuestBringResourcesDlg(TClient* pClient, EGameVersion mapVersion)
         : TQuestTypeDlg(pClient, false), _m_mapVersion(mapVersion), _m_bCreated(false) {}
 
+    // The quantities are kept current as the edits change.
     virtual void OnOK() {}
     virtual BOOL create(CWnd* pParent) { return Create(IDD, pParent); }
     virtual bool isAvailable() const { return _m_mapVersion >= GAME_VERSION_AB; }
@@ -299,7 +304,9 @@ private:
     bool _m_bCreated;
 };
 
-// Be a hero: a class, then one of the version's heroes of the class.
+// Be a hero: a class, then one of the version's heroes of the class. The
+// page is offered on Shadow of Death maps only, though its class list
+// would stop before the planeswalker on a map before Armageddon's Blade.
 class TQuestBeASpecificHeroDlg : public TQuestTypeDlg {
 public:
     enum { IDD = IDD_QUEST_BE_A_SPECIFIC_HERO };
@@ -355,6 +362,22 @@ private:
 
 // The editor's pages, allocated together, one per quest kind in radio
 // order.
+//
+//     +----------------------------------------------+
+//     | Select the quest type                        |
+//     | ( ) None                ( ) Bring artifacts  |
+//     | ( ) Experience level    ( ) Bring creatures  |
+//     | ( ) Primary skills      ( ) Bring resources  |
+//     | ( ) Defeat hero         ( ) Be a hero        |
+//     | ( ) Defeat monster      ( ) Belong to player |
+//     | -------------------------------------------- |
+//     | +------------------------------------------+ |
+//     | | IDC_FRAME: every page lies here, the     | |
+//     | | checked kind's page shown                | |
+//     | +------------------------------------------+ |
+//     | -------------------------------------------- |
+//     |          [  OK  ] [Cancel] [ Help ]          |
+//     +----------------------------------------------+
 struct TEditQuestDlg::_TPages {
     _TPages(TQuestTypeDlg::TClient* pClient, const TGameMap* pMap);
 
@@ -371,6 +394,7 @@ struct TEditQuestDlg::_TPages {
     TQuestTypeDlg* m_apDlg[s_kNumQuestTypes];
 };
 
+// Tell the client only when the validity changes.
 VA(0x0040e6c9, 0x1c)
 void TQuestTypeDlg::_setValid(bool bValid)
 {
@@ -440,6 +464,8 @@ void TQuestAchieveExperienceLevelDlg::OnOK()
     _m_level = clamp(1, _m_level, int(s_kMaxLevel));
 }
 
+// The quest is valid while the edit reads a level in range. Notices that
+// come before the edit is attached are ignored.
 VA(0x0040e950, 0x79)
 void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
 {
@@ -452,6 +478,8 @@ void TQuestAchieveExperienceLevelDlg::OnChangeLevelEdit()
     }
 }
 
+// Leaving a level out of range writes the nearest one back, 1 for text
+// that is not a number, and the quest is valid again.
 VA(0x0040e9c9, 0xb0)
 void TQuestAchieveExperienceLevelDlg::OnKillFocusLevelEdit()
 {
@@ -505,6 +533,7 @@ struct TSkillControlIDs {
     int m_spinID;
 };
 
+// Each primary skill's edit and spin.
 DATA(0x005321d0)
 static const TSkillControlIDs g_questSkillControlIds[kNumPrimarySkills] = {
     { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
@@ -536,6 +565,8 @@ std::auto_ptr<TQuest> TQuestAchievePrimarySkillLevelDlg::getQuest() const
     return pQuest;
 }
 
+// The controls are attached from the first exchange on; OnDestroy marks
+// them gone again, so _onLevelChange ignores notices outside that time.
 VA(0x0040ebdf, 0x4d)
 void TQuestAchievePrimarySkillLevelDlg::DoDataExchange(CDataExchange* pDX)
 {
@@ -575,6 +606,8 @@ BOOL TQuestAchievePrimarySkillLevelDlg::OnInitDialog()
     return TRUE;
 }
 
+// Keep a skill's level and the count of skills above 0; the quest becomes
+// valid when the count leaves 0 and invalid when it returns to 0.
 VA(0x0040ed07, 0xa5)
 void TQuestAchievePrimarySkillLevelDlg::_onLevelChange(int skill)
 {
@@ -608,6 +641,9 @@ std::auto_ptr<TQuest> TQuestDefeatHeroDlg::getQuest() const
     return pQuest;
 }
 
+// List a hero by name and class with its cell and layer, its item data the
+// hero's link id. A random hero shows its custom name, if any, with the
+// random hero's type name in place of a class.
 VA(0x0040ee7b, 0x144)
 void TQuestDefeatHeroDlg::_addHero(const THero* pHero, bool bSecondLayer, const TTilePoint& loc)
 {
@@ -635,6 +671,9 @@ void TQuestDefeatHeroDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_HERO_COMBO, _m_heroCombo);
 }
 
+// List the heroes of both layers, each at the cell it is entered from: the
+// object's location less its trigger offset (the town's, for a visiting
+// hero). The quest is valid when there is one.
 VA(0x0040efd4, 0x1a2)
 BOOL TQuestDefeatHeroDlg::OnInitDialog()
 {
@@ -672,6 +711,7 @@ std::auto_ptr<TQuest> TQuestDefeatMonsterDlg::getQuest() const
     return pQuest;
 }
 
+// List a monster by its army name, or as a random monster, at its cell.
 VA(0x0040f213, 0xbf)
 void TQuestDefeatMonsterDlg::_addMonster(const TMonster* pMonster, bool bSecondLayer, const TTilePoint& loc)
 {
@@ -731,6 +771,7 @@ BEGIN_MESSAGE_MAP(TQuestBringArtifactsDlg, TQuestTypeDlg)
     ON_WM_VKEYTOITEM()
 END_MESSAGE_MAP()
 
+// List the quest's artifacts in two columns; the quest is valid with one.
 VA(0x0040f456, 0xf0)
 void TQuestBringArtifactsDlg::setQuest(const TQuestBringArtifacts& quest)
 {
@@ -824,6 +865,8 @@ void TQuestBringArtifactsDlg::OnEditButton()
     }
 }
 
+// Remove the selected artifact and select the one that takes its place,
+// or the new last one; an emptied list makes the quest invalid.
 VA(0x0040f963, 0x97)
 void TQuestBringArtifactsDlg::OnRemoveButton()
 {
@@ -851,14 +894,16 @@ void TQuestBringArtifactsDlg::OnRemoveAllButton()
         OnRemoveButton();
 }
 
-// Folded by /OPT:ICF onto TArtifactsDlg::OnSelChangeList.
+// Evidence: No address of its own; /OPT:ICF folds it into the black box
+// contents page's TArtifactsDlg::OnSelChangeList.
 void TQuestBringArtifactsDlg::OnSelChangeList()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
 }
 
-// Folded by /OPT:ICF onto TCreaturesDlg::OnSelCancelList.
+// Evidence: No address of its own; /OPT:ICF folds it into the black box
+// contents page's TCreaturesDlg::OnSelCancelList.
 void TQuestBringArtifactsDlg::OnSelCancelList()
 {
     _m_editButton.EnableWindow(FALSE);
@@ -872,6 +917,7 @@ void TQuestBringArtifactsDlg::OnDblclkList()
         OnEditButton();
 }
 
+// Delete removes the selected entry; -2 tells the list the key is handled.
 VA(0x0040fa75, 0x47)
 int TQuestBringArtifactsDlg::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
@@ -906,6 +952,13 @@ VA_COMPGEN(0x0040fbda, 0x1c, SCALAR_DELETING_DTOR, TQuestBringCreaturesDlg)
 VA_COMPGEN(0x0040fbf6, 0x5, IMPLICIT_DTOR, map)
 VA_COMPGEN(0x0040fbfb, 0x83, IMPLICIT_DTOR, TQuestBringCreaturesDlg)
 
+// List the quest's stacks as "creature<TAB>quantity", each row's item data
+// the creature in its low word and the quantity in its high word; a listed
+// creature is no longer available.
+//
+// Retail bug: the buttons are not updated, so a quest that opens with
+// stacks leaves Remove All disabled, and Add enabled even with seven
+// stacks, which lets an eighth be added.
 VA(0x0040fc7e, 0x100)
 void TQuestBringCreaturesDlg::setQuest(const TQuestBringCreatures& quest)
 {
@@ -987,6 +1040,8 @@ void TQuestBringCreaturesDlg::OnAddButton()
     }
 }
 
+// A stack edited to another creature frees the old creature and takes the
+// new one.
 VA(0x00410104, 0x152)
 void TQuestBringCreaturesDlg::OnEditButton()
 {
@@ -1129,6 +1184,7 @@ struct TResourceControlIDs {
     int m_spinID;
 };
 
+// Each resource's edit and spin.
 DATA(0x00532490)
 static const TResourceControlIDs g_questResourceControlIds[kNumGameResourceTypes] = {
     { IDC_RESOURCE1_EDIT, IDC_RESOURCE1_SPIN },
@@ -1205,6 +1261,8 @@ BOOL TQuestBringResourcesDlg::OnInitDialog()
     return TRUE;
 }
 
+// Keep a resource's quantity and the count of resources above 0, as
+// _onLevelChange does for the skills.
 VA(0x00410703, 0xac)
 void TQuestBringResourcesDlg::_onQuantityChange(int type)
 {
@@ -1228,6 +1286,8 @@ BEGIN_MESSAGE_MAP(TQuestBeASpecificHeroDlg, TQuestTypeDlg)
     ON_CBN_SELCHANGE(IDC_CLASS_COMBO, OnSelChangeClassCombo)
 END_MESSAGE_MAP()
 
+// Select the hero's class, refilling the hero combo when it changes, then
+// the hero.
 VA(0x004107b5, 0xa6)
 void TQuestBeASpecificHeroDlg::setQuest(const TQuestBeASpecificHero& quest)
 {
@@ -1290,6 +1350,8 @@ void TQuestBeASpecificHeroDlg::OnOK()
     _m_heroID = THeroID(_m_identityCombo.GetItemData(_m_identityCombo.GetCurSel()));
 }
 
+// List the class's heroes that the map's version has and select the
+// first.
 VA(0x00410b1e, 0x125)
 void TQuestBeASpecificHeroDlg::OnSelChangeClassCombo()
 {
@@ -1389,6 +1451,9 @@ VA_COMPGEN(0x0041167b, 0x47, IMPLICIT_DTOR, TQuestBeASpecificHeroDlg)
 VA_COMPGEN(0x00411736, 0x1c, SCALAR_DELETING_DTOR, TQuestBelongToASpecificPlayerDlg)
 VA_COMPGEN(0x00411752, 0x35, IMPLICIT_DTOR, TQuestBelongToASpecificPlayerDlg)
 
+// The dialog edits a copy of the quest. It counts as destroyed until
+// OnInitDialog ends, so the validity the pages set while they are created
+// does not reach the OK button.
 VA(0x00411787, 0x18f)
 TEditQuestDlg::TEditQuestDlg(CWnd* pParent, const TQuest* pQuest, const TGameMap* pMap)
     : CDialog(TEditQuestDlg::IDD, pParent),
@@ -1421,6 +1486,8 @@ std::auto_ptr<TQuest> TEditQuestDlg::getQuest()
     return pQuest;
 }
 
+// Show a quest kind's page, check its radio and enable OK with its
+// validity.
 VA(0x00411a33, 0x5f)
 void TEditQuestDlg::_showPage(int questType)
 {
@@ -1495,6 +1562,7 @@ void TEditQuestDlg::visit(const TQuestBelongToASpecificPlayer& quest)
     _showPage(eQuestBelongToASpecificPlayer);
 }
 
+// Each quest kind's radio.
 DATA(0x00532500)
 static const int g_questTypeRadioIds[TEditQuestDlg::s_kNumQuestTypes] = {
     IDC_NONE_RADIO,
@@ -1556,6 +1624,9 @@ void TEditQuestDlg::OnDestroy()
     _m_bDestroyed = true;
 }
 
+// Move every page to the frame's top-left corner, after the frame and each
+// other in the tab order, destroy the frame, disable the kinds the map's
+// version lacks, and show the page of the quest being edited.
 VA(0x00411ca0, 0x255)
 BOOL TEditQuestDlg::OnInitDialog()
 {
@@ -1596,6 +1667,7 @@ BOOL TEditQuestDlg::OnInitDialog()
     return TRUE;
 }
 
+// Take the shown page's quest; the none page gives no quest.
 VA(0x00411ef5, 0x51)
 void TEditQuestDlg::OnOK()
 {
@@ -1615,6 +1687,8 @@ void TEditQuestDlg::OnQuestTypeRadio()
     _m_okButton.EnableWindow(pDlg->isValid());
 }
 
+// Only the shown page changes once the dialog is up, so the page is not
+// checked.
 VA(0x00411f9f, 0x1a)
 void TEditQuestDlg::onValidityChanged(TQuestTypeDlg* pDlg, bool bValid)
 {

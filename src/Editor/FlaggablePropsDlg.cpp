@@ -1,7 +1,8 @@
-// FlaggablePropsDlg.cpp - the owner dialog of flaggable objects (h3maped
-// 0x41df9c..0x41e57b). DoModal stores the chosen owner on OK; a double
-// click on any owner radio is an OK. The implicit destructor has no body
-// here: /OPT:ICF folded it onto an identical one at 0x418b8c.
+// The owner dialog of flaggable objects. DoModal stores the chosen owner
+// on OK; a double click on any owner radio is an OK.
+//
+// Evidence: h3maped 0x41df9c..0x41e57b. The implicit destructor has no
+// body here: /OPT:ICF folded it onto an identical one at 0x418b8c.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"

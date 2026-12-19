@@ -1,7 +1,7 @@
-// EditTownEventBuildingsPage.cpp - the buildings page of the town event
-// sheet (h3maped 0x41735d..0x417b32; Loki h3maped object 98). Building a
-// building builds the buildings it hangs under; demolishing one demolishes
-// those under it.
+// The buildings page of the town event sheet. Building a building builds
+// the buildings it hangs under; demolishing one demolishes those under it.
+//
+// Evidence: h3maped 0x41735d..0x417b32; Loki h3maped object 98.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -31,9 +31,20 @@ TEditTownEventBuildingsPage::~TEditTownEventBuildingsPage()
 {
 }
 
-// Preserve MFC's text/state/data wrappers. SetItemData, matching Loki's
-// per-node packed row-data operation, recovers all 236 retail bytes; its
-// ordinary expansion gives the native receiver and mask registers.
+// Add the town type's allowed buildings that hang under parentBuilding,
+// each followed by those under it; a building to build is bold. A
+// building hangs under the one it needs, for example:
+//
+//     Town Hall
+//     +-- City Hall
+//         +-- Capitol
+//     Fort
+//     +-- Citadel
+//         +-- Castle
+//
+// Evidence: MFC's text, state and data wrappers are kept. SetItemData,
+// matching Loki's per-node packed row-data operation, gives all 236 bytes;
+// its ordinary expansion gives the receiver and mask registers.
 VA(0x0041764a, 0xec)
 void TEditTownEventBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITEM hParent)
 {
@@ -54,6 +65,8 @@ void TEditTownEventBuildingsPage::_createTree(TBuilding parentBuilding, HTREEITE
     }
 }
 
+// Read the build flags of the items under hParent, all levels down, into
+// the build mask.
 VA(0x00417736, 0x66)
 void TEditTownEventBuildingsPage::_retrieveBuildMask(HTREEITEM hParent)
 {
@@ -66,6 +79,7 @@ void TEditTownEventBuildingsPage::_retrieveBuildMask(HTREEITEM hParent)
     }
 }
 
+// Build an item, and first the items above it that are not built.
 VA(0x0041779c, 0x81)
 void TEditTownEventBuildingsPage::_buildItem(HTREEITEM hItem)
 {
@@ -77,6 +91,7 @@ void TEditTownEventBuildingsPage::_buildItem(HTREEITEM hItem)
     _m_buildingTree.SetItem(hItem, TVIF_STATE, NULL, 0, 0, TVIS_BOLD, TVIS_BOLD, 0);
 }
 
+// Demolish an item, and first the built items under it.
 VA(0x0041781d, 0x94)
 void TEditTownEventBuildingsPage::_demolishItem(HTREEITEM hItem)
 {
@@ -112,7 +127,9 @@ BOOL TEditTownEventBuildingsPage::OnInitDialog()
     _m_buildMask = _m_event.getBuildMask();
     CPropertyPage::OnInitDialog();
     _createTree();
-    // Retail sends TVM_GETNEXTITEM with TVGN_CHILD and a null parent.
+    // Select the first top-level building.
+    //
+    // Evidence: TVM_GETNEXTITEM is sent with TVGN_CHILD and a null parent.
     HTREEITEM hItem = _m_buildingTree.GetChildItem(NULL);
     _m_buildingTree.SelectItem(hItem);
     return TRUE;
@@ -136,6 +153,7 @@ void TEditTownEventBuildingsPage::OnBuildCheck()
         _demolishItem(hItem);
 }
 
+// The check shows the selected building's build flag.
 VA(0x00417a04, 0x2f)
 void TEditTownEventBuildingsPage::OnSelChangedBuildingTree(NMHDR* pNMHDR, LRESULT* pResult)
 {

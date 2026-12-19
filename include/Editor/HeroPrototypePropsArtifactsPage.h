@@ -1,8 +1,8 @@
-// HeroPrototypePropsArtifactsPage.h - the artifacts page of the hero
-// prototype sheet (HeroPrototypePropsArtifactsPage.cpp; GOG only): the
-// artifacts list over the page's frame, filled with the edited prototype's
-// artifacts. Layout from the image: the original and edited prototypes at
-// 0x8c, the map's version, the modified flag and the list (0xa4 bytes).
+// The artifacts page of the hero prototype sheet: the artifacts dialog
+// over the page's frame, filled with the edited prototype's artifacts.
+//
+// Evidence: GOG only. The original and edited prototypes are at 0x8c, then
+// the map's version, the modified flag and the dialog (0xa4 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSARTIFACTSPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSARTIFACTSPAGE_H
 

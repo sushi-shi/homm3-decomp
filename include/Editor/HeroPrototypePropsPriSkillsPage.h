@@ -1,8 +1,9 @@
-// HeroPrototypePropsPriSkillsPage.h - the primary skills page of the hero prototype sheet
-// (HeroPrototypePropsPriSkillsPage.cpp; GOG only): the primary skills dialog over the page's frame,
-// filled with the edited prototype's primary skills. Layout from the image:
-// the original and edited prototypes at 0x8c, the modified flag and the
-// dialog (0xa0 bytes).
+// The primary skills page of the hero prototype sheet: the primary skills
+// dialog over the page's frame, filled with the edited prototype's primary
+// skills.
+//
+// Evidence: GOG only. The original and edited prototypes are at 0x8c, then
+// the modified flag and the dialog (0xa0 bytes).
 #ifndef HOMM3_EDITOR_HEROPROTOTYPEPROPSPRISKILLSPAGE_H
 #define HOMM3_EDITOR_HEROPROTOTYPEPROPSPRISKILLSPAGE_H
 

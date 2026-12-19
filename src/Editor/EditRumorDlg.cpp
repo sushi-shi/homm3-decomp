@@ -1,6 +1,7 @@
-// EditRumorDlg.cpp - the rumor editor (h3maped 0x41576b..0x415dc1; Loki
-// h3maped object 76). The edit control shows the text with Windows line
+// The rumor editor. The edit control shows the text with Windows line
 // breaks; OnOK stores it back with the map's bare newlines.
+//
+// Evidence: h3maped 0x41576b..0x415dc1; Loki h3maped object 76.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -45,6 +46,7 @@ void TEditRumorDlg::OnOK()
     _m_rumor.setNameAndText(string(_m_rumorName), string(_m_rumorText));
 }
 
+// Enable OK only while neither the name nor the text is blank.
 VA(0x00415c41, 0x41)
 void TEditRumorDlg::_checkStrings()
 {
@@ -86,8 +88,10 @@ BOOL TEditRumorDlg::OnInitDialog()
     return TRUE;
 }
 
-// /OPT:ICF folded the two identical change handlers onto one body; the
-// message map's two EN_CHANGE entries both name it.
+// Either edit's change checks both strings.
+//
+// Evidence: /OPT:ICF folded the two identical change handlers onto one
+// body; the message map's two EN_CHANGE entries both name it.
 VA(0x00415dbc, 0x5)
 void TEditRumorDlg::OnChangeRumorNameEdit()
 {

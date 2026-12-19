@@ -1,5 +1,8 @@
-// HeroPropsBiographyPage.cpp - the biography page of the hero property
-// sheets (h3maped 0x44ea53..0x44eeb5; GOG only).
+// The biography page of the hero property sheets. The edit shows line
+// breaks as "\r\n"; the hero keeps them as "\n". An uncustomized hero
+// keeps an empty biography.
+//
+// Evidence: h3maped 0x44ea53..0x44eeb5; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -84,6 +87,8 @@ void THeroPropsBiographyPage::OnOK()
                    || _m_pOldHero->getBiography() != _m_pNewHero->getBiography();
 }
 
+// Customizing shows the custom biography kept so far; uncustomizing keeps
+// the edit's text and shows the default again, disabled.
 VA(0x0044ee2f, 0x86)
 void THeroPropsBiographyPage::OnCustomizeCheck()
 {

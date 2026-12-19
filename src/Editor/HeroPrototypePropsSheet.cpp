@@ -1,6 +1,8 @@
-// HeroPrototypePropsSheet.cpp - the properties sheet of one hero's map
-// definition (h3maped 0x4573f7..0x457c1a; GOG only). The pages edit a copy
-// of the map's prototype; the players on the map may hire the hero.
+// The properties sheet of one hero's map definition. The pages edit a copy
+// of the map's prototype; the players on the map may hire the hero. The
+// sheet has no Apply button.
+//
+// Evidence: h3maped 0x4573f7..0x457c1a; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -82,6 +84,7 @@ bool THeroPrototypePropsSheet::wasModified() const
            || _m_pSecSkillsPage->wasModified() || _m_pArtifactsPage->wasModified() || _m_pSpellsPage->wasModified();
 }
 
+// A reason to hold OK off went away; when none is left, OK is enabled.
 VA(0x00457b9c, 0x1c)
 void THeroPrototypePropsSheet::onEnableOK()
 {
@@ -91,6 +94,7 @@ void THeroPrototypePropsSheet::onEnableOK()
     }
 }
 
+// A reason to hold OK off; the first one disables it.
 VA(0x00457bb8, 0x24)
 void THeroPrototypePropsSheet::onDisableOK()
 {

@@ -1,6 +1,9 @@
-// MapSpecsAvailableHeroesPage.cpp - the heroes page of the map
-// specifications sheet (h3maped 0x470527..0x470bbd; GOG only). A hero
-// placed on the map stays available: unchecking it is undone.
+// The heroes page of the map specifications sheet. The heroes are listed
+// class by class in four columns, each row's item data its hero; before
+// Armageddon's Blade the list is read-only. A hero placed on the map stays
+// available: unchecking it is undone.
+//
+// Evidence: h3maped 0x470527..0x470bbd; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -92,6 +95,7 @@ void TMapSpecsAvailableHeroesPage::OnOK()
     _m_bModified = _m_bModified || _m_newMap.getDisabledHeroes() != _m_oldMap.getDisabledHeroes();
 }
 
+// The properties button follows the selection on Shadow of Death maps.
 VA(0x00470931, 0x22)
 void TMapSpecsAvailableHeroesPage::OnSelChangeHeroList()
 {
@@ -106,14 +110,17 @@ void TMapSpecsAvailableHeroesPage::OnSelCancelHeroList()
         _m_propertiesButton.EnableWindow(FALSE);
 }
 
+// Edit the selected hero's definition in the map being edited. A renamed
+// hero's row is put back under its new name with its check and enabled
+// state.
 VA(0x00470975, 0x187)
 void TMapSpecsAvailableHeroesPage::OnPropertiesButton()
 {
     int index = _m_heroList.GetCurSel();
     THeroID heroID = THeroID(_m_heroList.GetItemData(index));
     THeroPrototypePropsSheet sheet(this, _m_newMap, heroID);
-    // Retail tests DoModal for nonzero, which IDCANCEL is too: only the
-    // sheet's wasModified (set by its pages' OnOK) tells a cancel apart.
+    // DoModal is tested only for nonzero, which a cancel gives too; only the
+    // sheet's wasModified, set by its pages' OnOK, tells a cancel apart.
     if (sheet.DoModal() && sheet.wasModified()) {
         _m_bModified = true;
         const THeroPrototype& prototype = _m_newMap.getHeroPrototype(heroID);

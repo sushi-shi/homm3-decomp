@@ -1,8 +1,11 @@
-// HeroPropsGeneralPage.cpp - the general pages of the hero property sheets
-// (h3maped 0x44f569..0x452b40; Loki h3maped object 84). The specific
-// hero's page renders the 163 portraits once and stretches the shown one
-// into a bitmap sized to the portrait control; a Restoration of Erathia
-// map shows two other portraits in place of 128 and 129.
+// The general pages of the hero property sheets. The specific hero's page
+// renders the 163 portraits once and stretches the shown one into a bitmap
+// sized to the portrait control; a Restoration of Erathia map shows two
+// other portraits in place of 128 and 129. Each derived page keeps its own
+// references to the maps and its own view of the hero, and its modified
+// flag adds to its base's.
+//
+// Evidence: h3maped 0x44f569..0x452b40; Loki h3maped object 84.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -42,8 +45,10 @@ BEGIN_MESSAGE_MAP(THeroPropsGeneralPage, CPropertyPage)
 END_MESSAGE_MAP()
 
 // The experience of each of the first twelve levels, the combo's choices.
-// Defined behind the page's message map: .rdata holds the map and its entries
-// (0x5372a0..0x5372d8), this table, and then the identified hero page's map.
+//
+// Evidence: Defined behind the page's message map: .rdata holds the map
+// and its entries (0x5372a0..0x5372d8), this table, and then the
+// identified hero page's map.
 DATA(0x005372d8)
 static const int g_levelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 
@@ -68,6 +73,7 @@ VA_COMPGEN(0x0044f7fd, 0x1c, SCALAR_DELETING_DTOR, THeroPropsGeneralPage)
 
 VA_COMPGEN(0x0044f819, 0x59, IMPLICIT_DTOR, THeroPropsGeneralPage)
 
+// An uncustomized experience shows the hero identity's default.
 VA(0x0044f872, 0x66)
 void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
 {
@@ -75,6 +81,8 @@ void THeroPropsGeneralPage::_setDefaultExperience(THeroID heroID)
         _m_experienceCombo.SetWindowText(TFormattedString("%d", _m_newMap.getHeroPrototype(heroID).getExperience()));
 }
 
+// The hero object at the page's layer and id, or the hero visiting the
+// town there.
 VA(0x0044f8d8, 0x62)
 const THero* THeroPropsGeneralPage::_getOldHero() const
 {
@@ -105,11 +113,17 @@ void THeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CUSTOMIZE_EXPERIENCE_CHECK, _m_customizeExperienceCheck);
 }
 
+// The experience combo offers the first twelve levels' experience and
+// takes digits only; an uncustomized experience shows the identity's
+// default (0 for a random hero), disabled. The patrol combo selects the
+// hero's radius.
 VA(0x0044f9df, 0x375)
 BOOL THeroPropsGeneralPage::OnInitDialog()
 {
     GetDlgItem(IDC_EXPERIENCE_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kExperienceStaticStr);
     GetDlgItem(IDC_PATROL_STATIC)->SetWindowText(SHeroPropsGeneralPageText::kPatrolStaticStr);
+    // Evidence: kCustomizeGenderCheckStr is the experience check's text;
+    // its name is a flagged spelling (see MapEditorText.cpp).
     GetDlgItem(IDC_CUSTOMIZE_EXPERIENCE_CHECK)->SetWindowText(SHeroPropsGeneralPageText::kCustomizeGenderCheckStr);
     _m_bModified = false;
     _m_bCustomExperience = _m_pNewHero->getBCustomExperience();
@@ -176,6 +190,8 @@ void THeroPropsGeneralPage::OnOK()
                    || _m_pNewHero->getPatrol() != _m_pOldHero->getPatrol();
 }
 
+// Customizing shows the custom experience kept so far; uncustomizing drops
+// it and shows the default, disabled.
 VA(0x0044fe64, 0x11e)
 void THeroPropsGeneralPage::OnCustomizeExperienceCheck()
 {
@@ -208,6 +224,7 @@ TRandomHeroPropsGeneralPage::TRandomHeroPropsGeneralPage(const TGameMap& oldMap,
       _m_pNewHero(_getNewHero()),
       _m_bModified(false)
 {
+    // The random hero's page shares the specific hero page's help topic.
     m_nIDHelp = TNonRandomHeroPropsGeneralPage::IDD;
 }
 
@@ -244,6 +261,8 @@ void TRandomHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_PLAYER_COMBO, _m_ownerCombo);
 }
 
+// The owner combo offers the hero's owner and, when the sheet allows it,
+// every player the map lets own a hero.
 VA(0x0045018f, 0x103)
 BOOL TRandomHeroPropsGeneralPage::OnInitDialog()
 {
@@ -285,6 +304,7 @@ BEGIN_MESSAGE_MAP(TIdentifiedHeroPropsGeneralPage, THeroPropsGeneralPage)
     ON_BN_CLICKED(IDC_CUSTOMIZE_PORTRAIT_CHECK, OnCustomizePortraitCheck)
 END_MESSAGE_MAP()
 
+// Render every hero's large portrait once into a 16-bit DIB section.
 VA(0x0045031d, 0x356)
 TIdentifiedHeroPropsGeneralPage::TIdentifiedHeroPropsGeneralPage(
     UINT nIDTemplate, TIdentifiedHeroPropsGeneralPageParentSheet* pParentSheet, const TGameMap& oldMap,
@@ -323,6 +343,9 @@ TIdentifiedHeroPropsGeneralPage::~TIdentifiedHeroPropsGeneralPage()
 {
 }
 
+// A hero of another class refills the identity combo with that class's
+// available heroes, the edited hero's own identity included when it is of
+// that class.
 VA(0x004507f5, 0x15b)
 void TIdentifiedHeroPropsGeneralPage::setHeroID(THeroID heroID)
 {
@@ -367,6 +390,9 @@ TIdentifiedHero* TIdentifiedHeroPropsGeneralPage::_getNewHero()
     return pHero;
 }
 
+// Show the new identity's defaults where they are not customized: the
+// experience, name and portrait, and the default gender's label. Then
+// tell the sheet, which passes the identity to its other pages.
 VA(0x00450a3a, 0xf3)
 void TIdentifiedHeroPropsGeneralPage::_onSetHeroID()
 {
@@ -389,6 +415,9 @@ inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait)
         portrait = 156;
 }
 
+// Stretch a portrait into the portrait bitmap, or fill the bitmap with the
+// dialog color for no portrait, then show it. The bitmap is taken from the
+// control while it is drawn, and the DCs are gone before it is given back.
 VA(0x00450b2d, 0x232)
 void TIdentifiedHeroPropsGeneralPage::_setPortrait(int portrait)
 {
@@ -438,8 +467,26 @@ void TIdentifiedHeroPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Radio(pDX, IDC_DEFAULT_GENDER_RADIO, _m_gender);
 }
 
-// The rectangles belong to the portrait bitmap setup. Its client DC is
-// released before _setPortrait and the subsequent control updates.
+// Fill the identity combo with the class's available heroes and the
+// hero's own, show the name, portrait and gender, and widen the portrait
+// control from its template size to the spin's left edge and bottom, its
+// bitmap made at the new client size:
+//
+//     template                    after
+//     +---+     +-+               +---------+-+
+//     |   |     |^|               |         |^|
+//     +---+     | |               |         | |
+//               | |               |         | |
+//               |v|               |         |v|
+//               +-+               +---------+-+
+//     portrait  spin              portrait   spin
+//
+// The portrait spin counts the version's portraits one at a time; before
+// Armageddon's Blade only the default gender can be chosen.
+//
+// Evidence: The rectangles belong to the portrait bitmap setup, whose
+// client DC is released before _setPortrait and the control updates after
+// it.
 VA(0x00450e4e, 0x4c7)
 BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
 {
@@ -508,13 +555,18 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// Retail forms the new hero's base first (page + 0x180, then + 0xc),
-// but calls getHeroID on the old hero (+0x17c) first and compares the
-// new result against the saved old one. Reusing the checkbox value for
-// the two independent edits gives that order. Separate bools reverse
-// the calls even with the same comparison (99.52%).
-// The ROE test precedes binding the portrait reference. Moving the test
-// into _adjustPortrait folds away the address retail holds in EAX.
+// Write the page into the hero: a new identity through the map, the custom
+// name or none, the custom portrait (moved for a Restoration of Erathia
+// map) and the gender. The gender radios are default, male and female, the
+// hero's sex plus one.
+//
+// Evidence: The new hero's base is formed first (page + 0x180, then +
+// 0xc), but getHeroID is called on the old hero (+0x17c) first and the new
+// result compared against the saved old one. Reusing the checkbox value for
+// the two independent edits gives that order; separate bools reverse the
+// calls even with the same comparison (99.52%). The ROE test precedes
+// binding the portrait reference; moving the test into _adjustPortrait
+// folds away the address held in EAX.
 VA(0x00451315, 0x247)
 void TIdentifiedHeroPropsGeneralPage::OnOK()
 {
@@ -555,6 +607,8 @@ void TIdentifiedHeroPropsGeneralPage::OnSelChangeIdentityCombo()
     }
 }
 
+// Show the portrait the spin moves to; a step out of the version's range is
+// refused.
 VA(0x004515a1, 0x65)
 void TIdentifiedHeroPropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRESULT* pResult)
 {
@@ -569,6 +623,7 @@ void TIdentifiedHeroPropsGeneralPage::OnDeltaposPortraitSpin(NMHDR* pNMHDR, LRES
         *pResult = 1;
 }
 
+// Tell the sheet when a custom name turns blank or stops being blank.
 VA(0x00451606, 0x60)
 void TIdentifiedHeroPropsGeneralPage::OnChangeNameEdit()
 {
@@ -586,6 +641,8 @@ void TIdentifiedHeroPropsGeneralPage::OnChangeNameEdit()
     }
 }
 
+// Customizing shows the custom name kept so far, and a blank one holds OK
+// off; uncustomizing shows the identity's name and releases OK.
 VA(0x00451666, 0x9e)
 void TIdentifiedHeroPropsGeneralPage::OnCustomizeNameCheck()
 {
@@ -749,6 +806,8 @@ void TPrisonPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CLASS_COMBO, _m_classCombo);
 }
 
+// The class combo offers the classes with heroes still available and the
+// prisoner's own.
 VA(0x00451d37, 0x167)
 BOOL TPrisonPropsGeneralPage::OnInitDialog()
 {
@@ -772,7 +831,8 @@ BOOL TPrisonPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// The hero class set's destructor, called by OnInitDialog's unwind funclet.
+// Evidence: The hero class set's destructor, called by OnInitDialog's
+// unwind funclet.
 VA_COMPGEN(0x00451e9e, 0x5, IMPLICIT_DTOR, THeroClass_set)
 
 VA(0x00451ea3, 0x25)
@@ -782,6 +842,8 @@ void TPrisonPropsGeneralPage::OnOK()
     _m_bModified = TIdentifiedHeroPropsGeneralPage::wasModified() || _m_bModified;
 }
 
+// Another class picks its lowest-numbered available hero, the prisoner's
+// own identity counting when the class is its own.
 VA(0x00451ec8, 0xbf)
 void TPrisonPropsGeneralPage::OnSelChangeClassCombo()
 {

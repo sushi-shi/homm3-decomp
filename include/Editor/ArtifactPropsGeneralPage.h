@@ -1,9 +1,9 @@
-// ArtifactPropsGeneralPage.h - the general page of the artifact property
-// sheet (ArtifactPropsGeneralPage.cpp; Loki h3maped object 101): the
-// artifact's type name and its pickup message. Layout from the image: the
-// message edit at 0x8c, the DDX type name and message at 0xc8, then the
-// artifact, the map's version and the modified flag (0xdc bytes, the
-// sheet's new).
+// The general page of the artifact property sheet: the artifact's type
+// name and its pickup message.
+//
+// Evidence: Loki h3maped object 101. The message edit is at 0x8c, the DDX
+// type name and message at 0xc8, then the artifact, the map's version and
+// the modified flag (0xdc bytes, the size the sheet allocates).
 #ifndef HOMM3_EDITOR_ARTIFACTPROPSGENERALPAGE_H
 #define HOMM3_EDITOR_ARTIFACTPROPSGENERALPAGE_H
 

@@ -1,10 +1,11 @@
-// FindDlg.h - the Edit > Find dialog (FindDlg.cpp): a list of what to
-// find, each entry a pattern matching objects by type (and subtype). The
-// map view searches with the chosen entry's index (Find Next and Find
-// Previous) and seeds the dialog from the selected object. Loki's port
-// keeps a simpler table of names, types and subtypes. Layout from the
-// image: the Find Previous and Find Next buttons and the list from 0x5c,
-// the entry at 0x110 and the direction at 0x114.
+// The Edit > Find dialog: a list of what to find, each entry a pattern
+// matching objects by type (and subtype). The map view searches with the
+// chosen entry's index (Find Next and Find Previous) and seeds the dialog
+// from the selected object.
+//
+// Evidence: Loki's port keeps a simpler table of names, types and
+// subtypes. The Find Previous and Find Next buttons and the list are from
+// 0x5c, the entry at 0x110 and the direction at 0x114.
 #ifndef HOMM3_EDITOR_FINDDLG_H
 #define HOMM3_EDITOR_FINDDLG_H
 
