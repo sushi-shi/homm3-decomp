@@ -1,15 +1,8 @@
-// campaignmovie.cpp - the campaign movie table: one row per prologue and
-// epilogue movie, its preview image and the display name CmpMovie.txt
-// supplies.
-
-// The game links this object between campaignmap.obj and campaignmusic.obj:
-// its header initializer is the lone guard row at 0x45e210 (.CRT$XCU 149) and
-// its table and pooled image names fill .data 0x66b7d0..0x66c090. Nothing in
-// the game reads the table, and /OPT:REF strips the loader and its literal.
-// The campaign editor links the same object (h3ccmped 0x41b690..0x41b850,
-// table 0x4b16b8) and fills the scenario pages' movie lists from it. The
-// compiland name is inferred from the loaded file and the alphabetical
-// bracket in both images.
+// Movie previews for the campaign editor's prologue and epilogue pages.
+//
+// The game keeps the table at 0x66b7d0 and the initializer at 0x45e210.
+// Its position between the map and music objects and the filename
+// CmpMovie.txt suggest the source filename.
 #include "va.h"
 
 #include <string.h>
@@ -129,10 +122,10 @@ DATA(0x0066baf8)
 const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT] =
     g_campaignMovieTraitsImp;
 
-// The table loader's and its buffer's names follow campaignmap's
-// InitializeCampaignMapTraitsTable and pAutoTextBuf; with them the guard and
-// the buffer take retail's .bss order in the game and the campaign editor.
-// No native spelling.
+// Dead in retail (never called; SoD 3.1 /Od 0x4abb90, unconfirmed in Complete):
+// Only the campaign editor calls this loader. Its copy is at 0x41b6c0.
+// The loader and buffer names follow InitializeCampaignMapTraitsTable.
+OD_ADDRESS(0x4abb90, 0x1ba)
 bool InitializeCampaignMovieTraitsTable()
 {
     TResourcePtr<TTextResource> textResource(

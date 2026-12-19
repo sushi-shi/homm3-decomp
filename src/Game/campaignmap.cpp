@@ -1,6 +1,4 @@
-// retains the table initializer and its static-dtor wrapper, both exact. Nine
-// Dreamcast AutoArrayPtr / ResourcePtr roster entries are header emissions and
-// have no distinct retail bodies in this compiland.
+// Campaign backgrounds and region overlays. The names come from camptext.txt.
 #include "va.h"
 
 #include <string.h>
@@ -12,13 +10,11 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-// Dreamcast mangles the region tables and the campaign table in this file's
-// anonymous namespace without `static`.
+// Dreamcast places both tables in this anonymous namespace.
 namespace {
 
-// Region offsets and the eight player-color images for each state are
-// the pinned retail initializers. The 0x6c-byte rows, aligned to eight bytes, run
-// from 0x660eb8 to the campaign table at 0x663538. Names use the asset codes.
+// Region rows follow scenario order, which can differ from filename order.
+// For example, E2D comes before E2C.
 DATA(0x00660eb8)
 TCampaignMapTraits::TRegionTraits aGood1RegionTraits[3] = {
     { NULL, 58, 314,
@@ -554,7 +550,7 @@ TCampaignMapTraits::TRegionTraits g_spRegionTraits[4] = {
     }
 };
 
-// Complete changed the array length.
+// The empty row has no name in camptext.txt.
 DATA(0x00663538)
 TCampaignMapTraits aCampaignMapTraitsImp[21] = {
     { NULL, NULL, 0, NULL },
@@ -582,7 +578,7 @@ TCampaignMapTraits aCampaignMapTraitsImp[21] = {
 
 } // namespace
 
-// Complete changed the array length from Dreamcast's eight.
+// Dreamcast has eight entries including the empty row.
 DATA(0x00663688)
 const TCampaignMapTraits (&akCampaignMapTraits)[21] = aCampaignMapTraitsImp;
 
@@ -593,15 +589,14 @@ OD_ADDRESS(0x4ab640, 0x3e5)
 DC_LOC(161, 96)
 bool InitializeCampaignMapTraitsTable()
 {
-    // Dreamcast's local static of this name (TAutoArrayPtr<char> pAutoTextBuf).
     DATA_COMPGEN_GUARD(0x00694df8, campaignNamesGuard, pAutoTextBuf)
 
     VA_COMPGEN(0x0045e1f0, 0x16, STATIC_DTOR, pAutoTextBuf)
     DATA(0x00694e00)
     static TAutoArrayPtr<char> pAutoTextBuf;
 
-    // The region-name loader writes through this parallel pointer table.
-    // Complete changed the array length.
+    // The exported map rows point to const regions. Keep the writable
+    // pointers in map order for loading region names.
     DATA(0x0063bc50)
     static TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[21] = {
         NULL,
@@ -633,6 +628,8 @@ bool InitializeCampaignMapTraitsTable()
     if (!pTextResource.get())
         return false;
 
+    // Measure the list of map names first. Each map's block of region
+    // names follows a heading and optional blank lines.
     unsigned strSize = 0;
     int textLine = 1;
     unsigned campaign;
@@ -661,9 +658,8 @@ bool InitializeCampaignMapTraitsTable()
     if (!pAutoTextBuf.get())
         return false;
 
-    // Dreamcast names the source pointer pSrc. The two PC copy loops
-    // use separate locals here. Sharing one with strSize changes the frame
-    // size and stack offsets in the SoD loader at 0x4ab640.
+    // Dreamcast names pSrc. Separate lengths in the two copy loops
+    // reproduce the stack slots in Chinese SoD at 0x4ab640.
     char* destination = pAutoTextBuf.get();
     textLine = 1;
     for (campaign = 0; campaign < 21; ++campaign) {

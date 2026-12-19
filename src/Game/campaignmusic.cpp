@@ -1,19 +1,9 @@
-// campaignmusic.cpp - the game's music-cue table: one pass over CmpMusic.txt
-// that copies its forty-nine track names into a single pooled allocation and
-// hangs them off the cue rows at 0x66c090.
-
-// THIS COMPILAND IS ABSENT FROM THE DREAMCAST ROSTER; see campaignmusic.h for
-// why the name is an inference the link order bounds rather than proves. Its
-// whole .text contribution is the one body below plus the compiler-generated
-// static-destructor wrapper at 0x45e3b0, bracketed by static-initializer runs
-// of the shape netmsg.obj and campaign.obj carry (a lone 32-byte guard row at
-// 0x45e230, and 32/89/96/97 plus seven ~95-byte bitset initializers at
-// 0x45e3d0..0x45e7bf). Those are the excluded initializer class.
-
-// The body is campaignmap.obj's InitializeCampaignMapTraitsTable (0x45dee0)
-// down to the register: the same TResourcePtr guard, the same
-// TAutoArrayPtr<char> function-local static with its atexit wrapper eight
-// bytes past its own guard byte, the same measure-then-copy pair of passes.
+// Campaign music cues. The loader measures the track names in CmpMusic.txt
+// and copies them into one buffer.
+//
+// The file name is inferred from the text resource and the link position
+// between campaignmovie and campaignwindow. Dreamcast has no corresponding
+// compiland.
 #include "va.h"
 
 #include <string.h>
@@ -25,7 +15,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-// Retail initial data; dimensions follow the typed table consumers.
+// The eleven numbered cues use the spelling "CampainMusic".
 DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT] = {
     { "CampainMusic01", NULL },
     { "CampainMusic02", NULL },
@@ -80,10 +70,8 @@ DATA(0x0066c090) SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT]
 
 DATA(0x0066c218) const SCampaignMusicCue* g_campaignMusicTraits = g_campaignMusicCues;
 
-// The table loader's and its buffer's names follow campaignmap's
-// InitializeCampaignMapTraitsTable and pAutoTextBuf; with them the guard and
-// the buffer take retail's .bss order in the game and the campaign editor.
-// No native spelling.
+// The loader and buffer names follow InitializeCampaignMapTraitsTable.
+// All three campaign table loaders use a function-local static TAutoArrayPtr<char>.
 VA(0x0045e250, 0x160)
 MAC_ADDRESS(0x21dd80, 0x1c4)
 OD_ADDRESS(0x4abe30, 0x1ba)
