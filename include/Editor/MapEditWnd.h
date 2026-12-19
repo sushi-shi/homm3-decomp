@@ -1,20 +1,24 @@
-// MapEditWnd.h - the map edit window (MapEditWnd.cpp; Loki h3maped object
-// 55), the editing window over one map layer that the map frame embeds. It
-// draws the layer into a 16-bit DIB section back buffer, tracks the
-// selection, the floating (grabbed) object, the terrain brush and the fill
-// rectangle, scrolls through its own scroll bars and the middle-button
-// panner, shows object tool tips and reports every edit to its controller.
-// Copy and paste go through a registered clipboard format.
+// The map edit window: the editing window over one map layer that the map
+// frame embeds. It draws the layer into a 16-bit DIB section back buffer,
+// tracks the selection, the floating (grabbed) object, the terrain brush
+// and the fill rectangle, scrolls through its own scroll bars and the
+// middle-button panner, shows object tool tips and reports every edit to
+// its controller. Copy and paste go through a registered clipboard format.
 //
-// The Windows class (0x128 bytes, the map frame's new) adds the panner's
-// client interface at +0x3c (vtable 0x539d14) and overrides
-// PreTranslateMessage and WindowProc. Layout from the constructor: the
-// controller, the window id, the map, the obstacle area, the layer flag,
-// the panner, the tool tip control, the view position, the back buffer
-// and then Loki's members in Loki's order; the selection and brush frames
-// are drawn with a white XOR pen at +0x11c, and +0x124 keeps the clipboard
-// data handle until the clipboard is destroyed. The _TMode enumerators are
-// Loki's.
+// The window works in one of three modes: selection (pick, grab, copy and
+// paste objects), brush (drag a brush of a fixed size in cells) and fill
+// (drag a rectangle between two cells). The selection and brush frames are
+// drawn with a white XOR pen, and the clipboard data handle is kept until
+// the clipboard is destroyed.
+//
+// Evidence: MapEditWnd.cpp; Loki h3maped object 55. The class (0x128
+// bytes, the map frame's new) adds the panner's client interface at +0x3c
+// (vtable 0x539d14) and overrides PreTranslateMessage and WindowProc. The
+// constructor gives the layout: the controller, the window id, the map,
+// the obstacle area, the layer flag, the panner, the tool tip control, the
+// view position, the back buffer and then Loki's members in Loki's order;
+// the pen is at +0x11c and the clipboard handle at +0x124. The _TMode
+// enumerators are Loki's.
 #ifndef HOMM3_EDITOR_MAPEDITWND_H
 #define HOMM3_EDITOR_MAPEDITWND_H
 
@@ -49,7 +53,9 @@ public:
     void showGrid(bool bShow);
     void showPassability(bool bShow);
     void selectObject(unsigned int objID);
-    // Loki mangles grabObject(const TGUIGameObject &).
+    // Float an object under the cursor until the mouse capture ends.
+    //
+    // Evidence: Loki mangles grabObject(const TGUIGameObject &).
     void grabObject(const TGUIGameObject& obj);
     void onUndo();
     void onObjectRemoved(unsigned int removedObjID);
@@ -136,19 +142,25 @@ private:
     }
 
     TMapEditingWnd::TController* _m_pController;
+    // The object format version the map view passes (28, the Shadow of
+    // Death map version): it names the clipboard format and reads pasted
+    // objects back.
     int _m_id;
     const TGameMap* _m_pMap;
     const TGameMapMask* _m_pObstacleMask;
     bool _m_bSecondLayer;
     TPannerCtrl* _m_pPanner;
     CToolTipCtrl* _m_pToolTip;
+    // The top left cell in view.
     CPoint _m_viewPos;
     T16bppDIBSection _m_backBuffer;
     unsigned int _m_frameNum;
     bool _m_bDragging;
     HCURSOR _m_hCursor;
     bool _m_bMouseInside;
+    // The cell under the cursor; the map's width and height for none.
     CPoint _m_cursorTilePos;
+    // The cells the view moved since the last deferred scroll repaint.
     CPoint _m_scrollDelta;
     bool _m_bAutoScrollOn;
     CPoint _m_autoScrollPoint;
@@ -165,14 +177,20 @@ private:
     bool _m_bShowPassability;
     TMapLayerObjectID _m_selectedObjID;
     TMapLayerObjectID _m_toolTipObjID;
+    // The object following the cursor and its location (bottom right cell).
     const TGUIGameObject* _m_pFloatingObj;
     CPoint _m_floatingObjPos;
+    // A press on an object that turns into a grab (or a copy, with Ctrl)
+    // after the double-click time or once the cursor moves away.
     TMapLayerObjectID _m_potentialGrabID;
     bool _m_bPotentialCopy;
     CPoint _m_potentialGrabPoint;
+    // Whether the brush frame, or in fill mode the fill rectangle, is shown.
     bool _m_bBrushOn;
+    // The brush's top left cell.
     CPoint _m_brushPos;
     CSize _m_brushSize;
+    // Opposite corner cells of the fill rectangle, both inside it.
     CPoint _m_fillRectAnchor;
     CPoint _m_fillRectDragPos;
     CPen _m_pen;

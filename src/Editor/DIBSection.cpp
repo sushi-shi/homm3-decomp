@@ -1,25 +1,32 @@
-// DIBSection.cpp - the editor's DIB section bitmaps (h3maped
-// 0x40d0cd..0x40d6b1, name inferred). The pixels are the section's bits,
+// The editor's DIB section bitmaps. The pixels are the section's bits,
 // top-down (negative height); releasing them deletes the section. The
-// destructor releases them itself before TBitmap's destructor runs with
-// TBitmap's release.
+// destructor releases them itself: by the time TBitmap's destructor runs,
+// the release it calls is TBitmap's own.
+//
+// Evidence: h3maped 0x40d0cd..0x40d6b1, name inferred.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
 #include "va.h"
 #include "Editor/DIBSection.h"
 
-// Campaign bitmap destructors unwind through this base vptr restoration.
-// Its seven bytes and TBitmapBase<unsigned short> vtable identify the body.
+// TBitmapBase's destructor in the campaign editor.
+//
+// Evidence: Campaign bitmap destructors unwind through this base vptr
+// restoration. Its seven bytes and TBitmapBase<unsigned short> vtable
+// identify the body.
 VA_COMPGEN_AT(h3ccmped, 0x0041d480, 0x7, IMPLICIT_DTOR, TBitmapBase)
 
-// The copy constructor: the bases start empty (CObject's own copy is private)
-// and the assignment copies the pixels into a section of this bitmap's own.
-// No caller in either editor, so /OPT:REF leaves no body; it is the first
-// function of the object, so its vtable batch (CBitmap's and CGdiObject's
-// destructors, ??_GT16bppDIBSection, ~T16bppBitmapBase<unsigned long>) comes
-// out ahead of the default constructor, as both editors have it (h3maped
-// 0x40d0e9..0x40d1c2, h3ccmped 0x41cfe0..0x41d060).
+// The copy constructor: the bases start empty (CObject's own copy is
+// private) and the assignment copies the pixels into a section of this
+// bitmap's own.
+//
+// Evidence: No caller in either editor, so /OPT:REF leaves no body; it is
+// the first function of the object, so its vtable batch (CBitmap's and
+// CGdiObject's destructors, ??_GT16bppDIBSection,
+// ~T16bppBitmapBase<unsigned long>) comes out ahead of the default
+// constructor, as both editors have it (h3maped 0x40d0e9..0x40d1c2,
+// h3ccmped 0x41cfe0..0x41d060).
 T16bppDIBSection::T16bppDIBSection(const T16bppDIBSection& other)
 {
     *this = other;
@@ -44,8 +51,10 @@ T16bppDIBSection::~T16bppDIBSection()
     destroy();
 }
 
-// Campaign 0x41d200 returns on self-assignment before the expanded base
-// assignment saves its copy-loop registers; retain the early return here.
+// Copy another DIB section's pixels into a section of this bitmap's own.
+//
+// Evidence: Campaign 0x41d200 returns on self-assignment before the
+// expanded base assignment saves its copy-loop registers.
 VA(0x0040d2b3, 0x18)
 T16bppDIBSection& T16bppDIBSection::operator=(const T16bppDIBSection& other)
 {
@@ -55,6 +64,7 @@ T16bppDIBSection& T16bppDIBSection::operator=(const T16bppDIBSection& other)
     return *this;
 }
 
+// Create a top-down 16-bit (5:5:5) DIB section of the given size.
 VA(0x0040d2cb, 0xb2)
 unsigned short* T16bppDIBSection::allocate(unsigned int width, unsigned int height)
 {

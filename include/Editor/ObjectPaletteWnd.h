@@ -1,16 +1,18 @@
-// ObjectPaletteWnd.h - the object palette (ObjectPaletteWnd.cpp; Loki
-// h3maped object 67). Three columns of object frames for the current
+// The object palette. Three columns of object frames for the current
 // slot's object types in a vertically scrolled child window; each visible
 // frame is a tool of the window's tool tip, which names its object. The
 // client decides which object types can be placed and takes the one the
 // user grabs.
 //
-// Layout from the constructor (0x200 bytes): the client, the tool tip,
-// the visible tool range [first, end) and per-tool enabled flags, the back
-// buffer, the current slot, one _TSlotInfo per slot (its saved scroll
-// position and the object types the constructor collects from
-// kObjectTypeTable) and the player. Names follow Loki's; Windows keeps the
-// scroll position in the window's scroll bar and draws with GDI.
+// The palette keeps the client, the tool tip, the visible tool range
+// [first, end) and per-tool enabled flags, the back buffer, the current
+// slot, one _TSlotInfo per slot (its saved scroll position and the object
+// types the constructor collects from kObjectTypeTable) and the player.
+// The scroll position lives in the window's scroll bar.
+//
+// Evidence: ObjectPaletteWnd.cpp; Loki h3maped object 67. The constructor
+// gives the layout (0x200 bytes). Names follow Loki's; Windows draws with
+// GDI.
 #ifndef HOMM3_EDITOR_OBJECTPALETTEWND_H
 #define HOMM3_EDITOR_OBJECTPALETTEWND_H
 

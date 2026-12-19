@@ -1,14 +1,17 @@
-// PannerCtrl.h - the map window's middle-button panner (PannerCtrl.cpp;
-// GOG only). A middle click shows the panner's bitmap under the cursor;
-// while the button is held, or after a quick click that leaves it
-// sticky, the distance of the cursor from the bitmap scrolls the client
-// at a rate that grows with the square of that distance. RTTI names
-// TPannerCtrl (46 CWnd slots) and its abstract TPannerCtrlClient (three
-// pure slots, implemented by TMapEditWnd from its scroll bars). Layout
-// from the image: the client at 0x3c, the mode, the sticky flag, the
-// window focused before the panner, the bitmap, its size, the click and
-// last tick times, the cursor position and the two axes' rates at 0x6c
-// and 0x78 (0x84 bytes, TMapEditWnd's new).
+// The map window's middle-button panner. A middle click shows the
+// panner's bitmap under the cursor; while the button is held, or after a
+// quick click that leaves it sticky, the distance of the cursor from the
+// bitmap scrolls the client at a rate that grows with the square of that
+// distance. The client says which ways it can scroll and does the
+// scrolling; the map edit window is the client, through its scroll bars.
+// The panner holds its client, its mode, whether the pan is sticky, the
+// window focused before the pan, the bitmap and its size, the click and
+// last tick times, the cursor position and the two axes' rates.
+//
+// Evidence: PannerCtrl.cpp; GOG only. RTTI names TPannerCtrl (46 CWnd
+// slots) and its abstract TPannerCtrlClient (three pure slots, implemented
+// by TMapEditWnd). The image gives the layout: the client at 0x3c and the
+// two rates at 0x6c and 0x78 (0x84 bytes, TMapEditWnd's new).
 #ifndef HOMM3_EDITOR_PANNERCTRL_H
 #define HOMM3_EDITOR_PANNERCTRL_H
 
@@ -39,7 +42,9 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    // The map edit window draws the panner into its own frame (0x46b461).
+    // The map edit window draws the panner into its own frame.
+    //
+    // Evidence: 0x46b461.
     friend class TMapEditWnd;
 
     enum EMode {

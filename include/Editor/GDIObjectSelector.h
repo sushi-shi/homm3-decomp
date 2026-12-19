@@ -1,9 +1,10 @@
-// GDIObjectSelector.h - selects a GDI object into a DC for a scope
-// (RTTI: TGDIObjectSelector<CBitmap>, <CBrush>, <CFont> and <CPen>, each
-// with a nested TError deriving from TGDIObjectSelectorError). The
-// constructor throws its TError when the selection fails; the destructor
-// selects the previous object back. The header and member names are not
-// recorded.
+// Selects a GDI object into a DC for a scope. The constructor throws its
+// TError when the selection fails; the destructor selects the previous
+// object back.
+//
+// Evidence: RTTI names TGDIObjectSelector<CBitmap>, <CBrush>, <CFont> and
+// <CPen>, each with a nested TError deriving from TGDIObjectSelectorError.
+// The header and member names are not recorded.
 #ifndef HOMM3_EDITOR_GDIOBJECTSELECTOR_H
 #define HOMM3_EDITOR_GDIOBJECTSELECTOR_H
 

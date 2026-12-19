@@ -1,16 +1,29 @@
-// T16bppBitmap.h - the editor's bitmap templates (Loki h3maped; the header
-// name is Loki's). RTTI proves TBitmapBase<unsigned short> and
-// TBitmap<unsigned short, unsigned long> (h3maped vtables 0x531e54 and
-// 0x531e6c, five slots each): the base owns a pixel buffer of
+// The editor's bitmap templates. TBitmapBase owns a pixel buffer of
 // width x height rows, pitch bytes apart, and leaves allocation, release
-// and the row pitch to its derived classes (pure slots 2..4); slot 1 is
-// its assignment, which reallocates through them and copies the pixels.
-// TBitmap allocates with operator new and pads rows to four bytes. Every
-// body is a COMDAT that DIBSection.cpp emits first (0x40d38f..0x40d6b1).
-// The member names are not recorded.
+// and the row pitch to its derived classes; its assignment reallocates
+// through them and copies the pixels. TBitmap allocates with operator new
+// and pads rows to four bytes. T16bppBitmapBase adds the 16-bit RGB 5:5:5
+// format and fills and tints rectangles of it.
 //
-// Where the bodies stand is what both editors' DIBSection objects show
-// (h3maped 0x40d38f..0x40d6b1, h3ccmped 0x41d480..0x41d670):
+//     _m_pPixels
+//     |
+//     v
+//     +--------------------------+-----+
+//     | row 0: width pixels      | pad |  pitch bytes
+//     +--------------------------+-----+
+//     | row 1                    | pad |
+//     +--------------------------+-----+
+//     ...                                 height rows
+//
+// Evidence: Loki h3maped; the header name is Loki's. RTTI proves
+// TBitmapBase<unsigned short> and TBitmap<unsigned short, unsigned long>
+// (h3maped vtables 0x531e54 and 0x531e6c, five slots each: slot 1 the
+// assignment, pure slots 2..4 allocation, release and pitch). Every body
+// is a COMDAT that DIBSection.cpp emits first (0x40d38f..0x40d6b1). The
+// member names are not recorded.
+//
+// Evidence: Where the bodies stand is what both editors' DIBSection objects
+// show (h3maped 0x40d38f..0x40d6b1, h3ccmped 0x41d480..0x41d670):
 // ~TBitmapBase, ??_GTBitmapBase, ??_GTBitmap, then operator=, create,
 // destroy, ~TBitmap, allocate, free, computePitch and last copy. VC6 writes
 // the in-class bodies of a round of instances first, then the compiler's
@@ -48,9 +61,11 @@ public:
     unsigned int getHeight() const { return _m_height; }
     unsigned int getPitch() const { return _m_pitch; }
     TPixel* getPixels() { return _m_pPixels; }
-    // The first pixel of row y (Loki's getImgLine over its GdkImage): the
-    // map edit window's tile layers and the tint/fill bodies address rows
-    // through it; its inline argument binding fixes retail's row load order.
+    // The first pixel of row y.
+    //
+    // Evidence: Loki's getImgLine over its GdkImage. The map edit window's
+    // tile layers and the tint/fill bodies address rows through it; its
+    // inline argument binding fixes the row load order.
     TPixel* getLine(int y) { return (TPixel*)((unsigned char*)_m_pPixels + y * _m_pitch); }
 
     void create(unsigned int width, unsigned int height);
@@ -121,18 +136,22 @@ void TBitmapBase<TPixel>::destroy()
     }
 }
 
-// The flags are one byte. C2 offers the parameter homes to spilled values
-// in the order of its stack-symbol list, sorted by size and then by
-// reference count, so a byte parameter's home leads: retail keeps the memcpy
-// byte count and the reversed source pointer in the flags home (+0x24), the
-// memcpy row counter in width's (+0x1c), the reversed row counter in
-// height's and the pixel counter in src's. As `unsigned int`, the flags sat
-// behind width, src and height and every home rotated (99.82%; the `bins`
-// oracle with the flags moved to the list's head gave 100). The fifteen
-// editor builds from RoE 1.0 to Complete all have these homes, and the one
-// caller pushes a zero dword either way. The postdecrement pixel countdown
-// preserves retail's unsigned bottom test in both horizontal-flip arms, as
-// in fillRect below (95.20 -> 99.82%).
+// Copy a width x height block of another bitmap from (srcX, srcY) to
+// (x, y), mirrored top to bottom and left to right as the flags ask.
+// Nothing is clipped. A vertical flip reads the source rows from the
+// block's bottom up; a horizontal one writes each row's pixels in reverse.
+//
+// Evidence: The flags are one byte. C2 offers the parameter homes to
+// spilled values in the order of its stack-symbol list, sorted by size and
+// then by reference count, so a byte parameter's home leads: the memcpy
+// byte count and the reversed source pointer live in the flags home
+// (+0x24), the memcpy row counter in width's (+0x1c), the reversed row
+// counter in height's and the pixel counter in src's. As `unsigned int`,
+// the flags sat behind width, src and height and every home rotated. The
+// fifteen editor builds from RoE 1.0 to Complete all have these homes, and
+// the one caller pushes a zero dword either way. The postdecrement pixel
+// countdown gives the unsigned bottom test in both horizontal-flip arms,
+// as in fillRect below.
 template <class TPixel>
 // VA instance: TBitmapBase<unsigned short>::copy
 VA(0x0040d544, 0x16d)
@@ -231,16 +250,21 @@ unsigned int TBitmap<TPixel, TPaletteIndex>::computePitch(unsigned int width) co
     return _alignedPitch(width);
 }
 
-// The 16-bit RGB 5:5:5 format over TBitmap (Loki's accessors). It adds no
-// virtual of its own: h3maped keeps no vtable for it, and its implicit
-// destructor (0x40d18f) is TBitmap's body.
+// The 16-bit RGB 5:5:5 format over TBitmap:
+//
+//     bit   15   14 .. 10   9 .. 5   4 .. 0
+//           -    red        green    blue
+//
+// Evidence: Loki's accessors. It adds no virtual of its own: h3maped keeps
+// no vtable for it, and its implicit destructor (0x40d18f) is TBitmap's
+// body.
 template <class TPaletteIndex>
 class T16bppBitmapBase : public TBitmap<unsigned short, TPaletteIndex> {
 public:
-    // Declared, as TBitmap's: with the compiler's own constructor here
-    // ??_GTBitmap leads ??_GTBitmapBase in DIBSection's closing batch; both
-    // editors have them the other way round (h3maped 0x40d396, 0x40d3b3;
-    // h3ccmped 0x41d490, 0x41d4b0). Any earlier instance of
+    // Evidence: Declared, as TBitmap's: with the compiler's own constructor
+    // here ??_GTBitmap leads ??_GTBitmapBase in DIBSection's closing batch;
+    // both editors have them the other way round (h3maped 0x40d396,
+    // 0x40d3b3; h3ccmped 0x41d490, 0x41d4b0). Any earlier instance of
     // TBitmapBase<unsigned short> would do the same; none is known.
     T16bppBitmapBase() {}
 
@@ -254,10 +278,22 @@ public:
     static unsigned short greenMask() { return 0x3e0; }
     static unsigned short blueMask() { return 0x1f; }
 
-    // Mixes a colour into a rectangle clipped to the bitmap: half and half,
-    // or one part in four (the map edit window's obstacle and passability
-    // tints). The mask drops the low bit of the red and green channels so
-    // that the sums cannot carry; the names are not proven.
+    // Mix a colour half and half into a rectangle clipped to the bitmap
+    // (the obstacle tiles of the obstacle area, in the map edit window and
+    // the mini map). The mask clears the low bit of red and green, which
+    // leaves room for the carry of the channel below, so halving the sum
+    // averages all three channels at once:
+    //
+    //     pixel & mask   r r r r 0 g g g g 0 b b b b b
+    //     colour & mask  r r r r 0 g g g g 0 b b b b b
+    //     sum            each channel's carry lands in the 0 above it
+    //     sum >> 1       the three averages, each back in place
+    //
+    // Retail bug: x and y are compared with the bitmap's width and height
+    // unsigned, so a rectangle that starts left of or above the bitmap is
+    // skipped whole; the clipping of a negative x or y never runs.
+    //
+    // Evidence: The names of this and tintRect are not proven.
     // VA instance: T16bppBitmapBase<unsigned long>::blendRect
     VA(0x0046f33b, 0xb5)
     void blendRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
@@ -288,7 +324,7 @@ public:
         }
     }
 
-    // Fills a rectangle clipped to the bitmap (the mini map's cells).
+    // Fill a rectangle clipped to the bitmap (the mini map's cells).
     // VA instance: T16bppBitmapBase<unsigned long>::fillRect
     VA(0x00488486, 0xbf)
     void fillRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)
@@ -320,10 +356,18 @@ public:
         }
     }
 
-    // The pixel is masked in place before the blend reads it back: VC6
-    // drops that dead store but keeps the 16-bit AND DX,SI it implies, where
-    // a separately masked local (even through &= or a ushort cast) ANDs
-    // EDX,ESI.
+    // Mix a colour one part in four into a rectangle clipped to the bitmap
+    // (the map edit window's passability tints and the obstacle area's
+    // clear tiles): a pixel becomes the average of itself and its average
+    // with the colour, (3 * pixel + colour) / 4.
+    //
+    // Retail bug: as in blendRect, a rectangle that starts left of or above
+    // the bitmap is skipped whole.
+    //
+    // Evidence: The pixel is masked in place before the blend reads it
+    // back: VC6 drops that dead store but keeps the 16-bit AND DX,SI it
+    // implies, where a separately masked local (even through &= or a ushort
+    // cast) ANDs EDX,ESI.
     // VA instance: T16bppBitmapBase<unsigned long>::tintRect
     VA(0x0046f3f0, 0xde)
     void tintRect(int x, int y, unsigned int width, unsigned int height, unsigned short color)

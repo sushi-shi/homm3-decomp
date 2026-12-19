@@ -1,9 +1,11 @@
-// ToolkitWnd.h - the toolkit window (ToolkitWnd.cpp; Loki h3maped object
-// 61): the terrain, river, road, erase and obstacle toolkits and the object
-// palette, of which it shows one at a time over its whole client area. It
-// passes the palette's questions on to its own client. Layout from the
-// constructor (0x80 bytes): the client, the minimum size (the largest of
-// its panes'), the pane shown and the panes, each owned by an auto_ptr.
+// The toolkit window: the terrain, river, road, erase and obstacle
+// toolkits and the object palette, of which it shows one at a time over its
+// whole client area. It passes the palette's questions on to its own
+// client. It keeps the client, the minimum size (the largest of its
+// panes'), the pane shown and the panes, each owned by an auto_ptr.
+//
+// Evidence: ToolkitWnd.cpp; Loki h3maped object 61. The constructor gives
+// the layout (0x80 bytes).
 #ifndef HOMM3_EDITOR_TOOLKITWND_H
 #define HOMM3_EDITOR_TOOLKITWND_H
 

@@ -1,9 +1,22 @@
-// MapFrameWnd.cpp - the map frame (h3maped 0x46f4ce..0x46fd3c; Loki h3maped
-// object 56): the map edit window with the horizontal ruler above it and
-// the vertical ruler at its left. The frame forwards the map view's calls
-// to the edit window and the edit window's events to its own controller,
-// with itself as the window. The view-rectangle move forwarder is ICF's
-// twin of another window's (0x4c164c) and so carries no claim.
+// The map frame: the map edit window with the horizontal ruler above it
+// and the vertical ruler at its left. The frame forwards the map view's
+// calls to the edit window and the edit window's events to its own
+// controller, with itself as the window, and keeps the rulers in step.
+//
+//     +-----+--------------------------------+
+//     |     |  0   1   2   3   4  ...        |  horizontal ruler
+//     +-----+--------------------------------+
+//     |  0  |                                |
+//     |  1  |                                |
+//     |  2  |        map edit window         |
+//     |  .  |                                |
+//     |  .  |                                |
+//     +-----+--------------------------------+
+//     vertical ruler
+//
+// Evidence: h3maped 0x46f4ce..0x46fd3c; Loki h3maped object 56. The
+// view-rectangle move forwarder is ICF's twin of another window's
+// (0x4c164c) and so carries no claim.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -16,6 +29,9 @@
 #include "Editor/TileHRuler.h"
 #include "Editor/TileVRuler.h"
 
+// Create the frame, the edit window and the two rulers, one tile number
+// for each map column and row, both starting at tile 0. The edit window
+// takes the focus when the frame has it.
 VA(0x0046f6a2, 0x25e)
 TMapFrameWnd::TMapFrameWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
                            const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
@@ -70,6 +86,7 @@ void TMapFrameWnd::clearMap()
     _m_pEditWnd->clearMap();
 }
 
+// Show another map or layer: the rulers take its width and height.
 VA(0x0046f96d, 0x3e)
 void TMapFrameWnd::setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstacleMask, bool bSecondLayer)
 {
@@ -83,6 +100,7 @@ void TMapFrameWnd::setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstac
     _m_pEditWnd->setMapLayer(pMap, pObstacleMask, bSecondLayer);
 }
 
+// Scroll the edit window and both rulers to a tile.
 VA(0x0046f9ab, 0x2b)
 void TMapFrameWnd::moveViewRect(const CPoint& pos)
 {
@@ -216,6 +234,8 @@ void TMapFrameWnd::onSizeMapViewRect(TMapViewingWnd* pWnd, const CSize& size)
     _m_pController->onSizeMapViewRect(this, size);
 }
 
+// Pass the cursor's tile on and highlight its column and row in the
+// rulers.
 VA(0x0046fac8, 0x2f)
 void TMapFrameWnd::onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& pos)
 {
@@ -349,6 +369,21 @@ BOOL TMapFrameWnd::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINF
     return FALSE;
 }
 
+// Put the edit window right of the vertical ruler and below the
+// horizontal one, then line each ruler up with the edit window's client
+// area, inside its border and scroll bars:
+//
+//     +--------+---------------------------------+
+//     |        |     horizontal ruler            |
+//     +--------+---------------------------------+
+//     |        | +-----------------------------+ |
+//     | vert.  | |  edit window's client area  | |  the edit window with
+//     | ruler  | |                             | |  its border and
+//     |        | +-----------------------------+ |  scroll bars
+//     +--------+---------------------------------+
+//
+// The horizontal ruler then starts at the client area's left and is as
+// wide as it; the vertical ruler starts at its top and is as high.
 VA(0x0046fc84, 0xa0)
 void TMapFrameWnd::OnSize(UINT nType, int cx, int cy)
 {
@@ -365,6 +400,7 @@ void TMapFrameWnd::OnSize(UINT nType, int cx, int cy)
     }
 }
 
+// The focus goes on to the edit window.
 VA(0x0046fd24, 0x18)
 void TMapFrameWnd::OnSetFocus(CWnd* pOldWnd)
 {

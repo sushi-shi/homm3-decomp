@@ -1,7 +1,8 @@
-// DialogTemplate.h - an in-memory template for a child dialog with no
-// controls, menu, class or title (h3maped 0x40e70b, first used by
-// EditQuestDlg.cpp): the pages that switch between condition or reward
-// dialogs create their empty one from it.
+// An in-memory template for a child dialog with no controls, menu, class
+// or title: the pages that switch between condition or reward dialogs
+// create their empty one from it.
+//
+// Evidence: h3maped 0x40e70b, first used by EditQuestDlg.cpp.
 #ifndef HOMM3_EDITOR_DIALOGTEMPLATE_H
 #define HOMM3_EDITOR_DIALOGTEMPLATE_H
 

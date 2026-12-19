@@ -1,12 +1,13 @@
-// MemoryDC.h - the editor's memory DC and its GDI helpers (MemoryDC.cpp,
-// name inferred from its alphabetical slot). RTTI names TMemoryDC (a CDC
-// with a 29-slot vtable, built in the Map Editor.cpp span at 0x45c561)
-// and its nested TError, which TMemoryDC throws when it cannot create its
-// DC. The transparent blits treat one colour of a bitmap, by default its
-// top-left pixel, as see-through; the menu helpers skip separators.
+// The editor's memory DC and its GDI helpers. A memory DC is compatible
+// with another DC and throws its TError when it cannot be created. The
+// transparent blits treat one colour of a bitmap, by default its top-left
+// pixel, as see-through; the menu helpers skip separators.
 //
-// The DC is compatible with another; its constructor is an inline
-// emitted in Map Editor.cpp's span (0x45c540) and its destructor is CDC's.
+// Evidence: MemoryDC.cpp, name inferred from its alphabetical slot. RTTI
+// names TMemoryDC (a CDC with a 29-slot vtable, built in the Map
+// Editor.cpp span at 0x45c561) and its nested TError. Its constructor is an
+// inline emitted in Map Editor.cpp's span (0x45c540) and its destructor is
+// CDC's.
 #ifndef HOMM3_EDITOR_MEMORYDC_H
 #define HOMM3_EDITOR_MEMORYDC_H
 

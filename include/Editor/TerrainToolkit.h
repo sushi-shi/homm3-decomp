@@ -1,8 +1,10 @@
-// TerrainToolkit.h - the terrain toolkit (TerrainToolkit.cpp; Loki h3maped
-// object 66): the brush tool bar under its label and the terrain type tool
-// bar under its own. Layout from the constructor (0xe4 bytes): the terrain
-// type label at +0x5c, the brush label at +0x98, the minimum size and the
-// two tool bars.
+// The terrain toolkit: the brush tool bar under its label and the terrain
+// type tool bar under its own. It keeps the two labels, the minimum size it
+// lays itself out to and the two tool bars.
+//
+// Evidence: TerrainToolkit.cpp; Loki h3maped object 66. The constructor
+// gives the layout (0xe4 bytes): the terrain type label at +0x5c, the
+// brush label at +0x98.
 #ifndef HOMM3_EDITOR_TERRAINTOOLKIT_H
 #define HOMM3_EDITOR_TERRAINTOOLKIT_H
 

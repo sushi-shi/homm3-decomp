@@ -1,14 +1,15 @@
-// MapView.cpp - the map view (h3maped 0x47ff04..0x486b74; Loki h3maped
-// object 53). The view creates the map frame, the mini map and the toolkit
+// The map view. It creates the map frame, the mini map and the toolkit
 // window over the document's map, turns their events into document
 // operations, opens the objects' property dialogs and carries the Tools,
-// Players, View and Edit menu handlers. Release drops Loki's asserts.
+// Players, View and Edit menu handlers. It also runs the obstacle tool:
+// the mask of tiles to fill with obstacles, its brushes, and the mask's
+// undo history across the document's revisions.
 //
-// GOG's view adds the obstacle tool (the mask, its brushes and its undo
-// history across the document's revisions), a generic properties dialog
-// for objects without properties, the map validation dialog and the find
-// dialog's patterns. Loki's _animate is gone (animate calls the frames
-// itself); the other per-view setters keep their int results for
+// Evidence: h3maped 0x47ff04..0x486b74; Loki h3maped object 53. Release
+// drops Loki's asserts. Loki's view has no obstacle tool, no generic
+// properties dialog for objects without properties, no map validation
+// dialog and no find patterns. Loki's _animate is gone (animate calls the
+// frames itself); the other per-view setters keep their int results for
 // mem_fun1.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
@@ -62,7 +63,7 @@
 
 namespace {
 
-// Asks nothing of an object without properties: the caption names the
+// The dialog for an object without properties: the caption names the
 // object, the text says it has none.
 class TObjectPropsDlg : public CDialog {
 public:
@@ -78,7 +79,8 @@ private:
     const TGameObject* _m_pObject;
 };
 
-// Shows the validation's notes.
+// Shows the validation's notes in an edit box, their line breaks turned
+// into the CR LF pairs an edit control needs.
 class TMapValidationDlg : public CDialog {
 public:
     TMapValidationDlg(CWnd* pParent, const CString& problems)
@@ -99,7 +101,9 @@ private:
 };
 
 // One layer of the map and the obstacle mask as the random object
-// placer's map.
+// placer's map: the placer reads the layer's objects and terrain and the
+// mask's tile states, and places and erases objects on the layer. New
+// objects have no owner.
 class TObstaclePlacerMap : public t_random_object_map {
 public:
     TObstaclePlacerMap(TGameMap* pMap, const TGameMapMask* pMask, bool bSecondLayer);
@@ -120,15 +124,16 @@ private:
     bool _m_bSecondLayer;
 };
 
+// Every open map view, for the settings and the animation all views share.
 DATA(0x005a1e80) std::set<TMapView*> allMapViews;
 VA_COMPGEN(0x004800e0, 0x23, STATIC_CTOR, allMapViews)
 VA_COMPGEN(0x00480103, 0xa, STATIC_DTOR, allMapViews)
 VA_COMPGEN(0x00485485, 0x23, CLASS_CTOR, set)
 VA_COMPGEN(0x0048010d, 0x5, IMPLICIT_DTOR, TMapView_set)
-// The 17-byte std::_Construct body that the pointer and enum set inserts
-// (set<TMapView*>, set<TMapDoc*>, set<THeroClass>) and GameMap's
-// set<THeroID> call in retail; /OPT:ICF folds the identical scalar copies onto
-// it. Keyed as this unit's own TMapView* copy (resourcemanager.cpp claims a
+// Evidence: the 17-byte std::_Construct body that the pointer and enum set
+// inserts (set<TMapView*>, set<TMapDoc*>, set<THeroClass>) and GameMap's
+// set<THeroID> call; /OPT:ICF folds the identical scalar copies onto it.
+// Keyed as this unit's own TMapView* copy (resourcemanager.cpp claims a
 // second, unfolded one at 0x4de4d0).
 VA_COMPGEN(0x00486b63, 0x11, STD_CONSTRUCT, TMapView_ptr)
 
@@ -178,6 +183,7 @@ void TMapValidationDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_PROBLEMS_EDIT, _m_problemsEdit);
 }
 
+// FALSE: the focus is already on the problems box.
 VA(0x0048023f, 0x6d)
 BOOL TMapValidationDlg::OnInitDialog()
 {
@@ -262,8 +268,10 @@ void TObstaclePlacerMap::eraseObject(unsigned int objID)
     _m_pMap->eraseObject(_m_bSecondLayer, objID);
 }
 
-// A window's screen rectangle. Retail's _layout reuses the rectangle's
-// stack for the size it keeps: the rectangle is a temporary of the call.
+// A window's screen rectangle.
+//
+// Evidence: _layout reuses the rectangle's stack for the size it keeps:
+// the rectangle is a temporary of the call.
 CRect getWindowRect(const CWnd* pWnd)
 {
     CRect rect;
@@ -273,9 +281,13 @@ CRect getWindowRect(const CWnd* pWnd)
 
 }  // namespace
 
-// Initialized explicitly: retail's .bss lists the three after the object's
-// other uninitialized data, in definition order, as it does explicit zeros
-// (docs/vc6/data-layout.md).
+// The settings all views share: the zoom, the grid and the passability
+// overlay. Their setters apply them to every open view and keep them for
+// the views opened later.
+//
+// Evidence: initialized explicitly: the .bss lists the three after the
+// object's other uninitialized data, in definition order, as it does
+// explicit zeros (docs/vc6/data-layout.md).
 DATA(0x005a1eb8) TZoom TMapView::_s_zoom = eZoom100;
 DATA(0x005a1ebc) bool TMapView::_s_bViewGrid = false;
 DATA(0x005a1ebd) bool TMapView::_s_bViewPassability = false;
@@ -460,6 +472,11 @@ BEGIN_MESSAGE_MAP(TMapView, CView)
     ON_UPDATE_COMMAND_UI(ID_TOOLS_ROADS_ERASE, OnUpdateToolsRoadsErase)
 END_MESSAGE_MAP()
 
+// A new view shows the surface with no player chosen. The terrain and
+// erase brushes are 2 x 2, the terrain is dirt, rivers are clear, roads
+// are dirt, the object palette shows dirt and the obstacle brush is the
+// bordered 2 x 2 area. No tool is active until OnInitialUpdate selects
+// the terrain tool.
 VA(0x004804d0, 0x12b)
 TMapView::TMapView()
     : _m_pStatusUI(NULL),
@@ -489,8 +506,8 @@ TMapView::TMapView()
 
 VA_COMPGEN(0x004805fb, 0x1c, SCALAR_DELETING_DTOR, TMapView)
 
-// The obstacle mask histories' map destructor, which the view's destructor
-// unwind funclet calls.
+// Evidence: the obstacle mask histories' map destructor, which the view's
+// destructor unwind funclet calls.
 VA_COMPGEN(0x00480617, 0x5, IMPLICIT_DTOR, map)
 
 VA(0x0048061c, 0x90)
@@ -502,6 +519,8 @@ TMapView::~TMapView()
     allMapViews.erase(this);
 }
 
+// Register the view's window class once: double clicks, the arrow cursor
+// and the button-face background that shows between the panes.
 VA(0x004806ac, 0x77)
 BOOL TMapView::PreCreateWindow(CREATESTRUCT& cs)
 {
@@ -515,6 +534,7 @@ BOOL TMapView::PreCreateWindow(CREATESTRUCT& cs)
     return CView::PreCreateWindow(cs);
 }
 
+// Animate every open view's map to a frame of the animation cycle.
 VA(0x0048072d, 0x3a)
 void TMapView::animate(unsigned int frameNum, bool bForce)
 {
@@ -528,6 +548,8 @@ void TMapView::resetAnimation()
     std::for_each(allMapViews.begin(), allMapViews.end(), std::mem_fun(&TMapView::_resetAnimation));
 }
 
+// The shared settings: each applies to every open view and is kept for
+// the views opened later.
 VA(0x00480796, 0x48)
 void TMapView::setZoom(TZoom zoom)
 {
@@ -566,6 +588,8 @@ TMapDoc* TMapView::getPDocument()
     return static_cast<TMapDoc*>(m_pDocument);
 }
 
+// Whether the object palette may offer a type to the current player.
+// Conflux heroes and towns need Armageddon's Blade installed.
 VA(0x0048087c, 0x5a)
 bool TMapView::onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
@@ -577,6 +601,12 @@ bool TMapView::onToolkitCanCreateObject(TToolkitWnd* pToolkitWnd, const TObjectT
     return getPDocument()->getPMap()->canCreate(objType, _m_currentPlayer);
 }
 
+// Create an object of the type picked in the palette, owned by the current
+// player, and float it under the mouse. When the map refuses to create
+// one, beep and say why: the map's limit for the type, no hero left in
+// the class, no player chosen for a hero, a player who already has eight
+// heroes, a Grail already placed, or a type the map's version does not
+// have.
 VA(0x004808d6, 0x244)
 void TMapView::onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& objType)
 {
@@ -626,6 +656,8 @@ void TMapView::onToolkitGrabObject(TToolkitWnd* pToolkitWnd, const TObjectType& 
     _m_pMapFrameWnd->grabObject(*_m_pFloatingObj);
 }
 
+// The map frame or the mini map moved the visible part of the map: keep
+// its top-left tile and move it in both windows.
 VA(0x00480b1a, 0x32)
 void TMapView::onMoveMapViewRect(TMapViewingWnd* pWnd, const CPoint& pos)
 {
@@ -636,6 +668,8 @@ void TMapView::onMoveMapViewRect(TMapViewingWnd* pWnd, const CPoint& pos)
         _m_pMiniMapWnd->moveViewRect(pos);
 }
 
+// The map frame's visible part changed size: show the new size on the
+// mini map.
 VA(0x00480b4c, 0x13)
 void TMapView::onSizeMapViewRect(TMapViewingWnd* pWnd, const CSize& size)
 {
@@ -643,14 +677,17 @@ void TMapView::onSizeMapViewRect(TMapViewingWnd* pWnd, const CSize& size)
         _m_pMiniMapWnd->sizeViewRect(size);
 }
 
-// /OPT:ICF folds the two fill-rectangle notifications onto this empty body,
-// with the map document's repaint operation's and the map specifications'
-// adapters' empty slots.
+// The view ignores the cursor's moves over the map.
+//
+// Evidence: /OPT:ICF folds the two fill-rectangle notifications onto this
+// empty body, with the map document's repaint operation's and the map
+// specifications' adapters' empty slots.
 VA(0x00480b5f, 0x3)
 void TMapView::onEditCursorTilePosChanged(TMapEditingWnd* pWnd, const CPoint& pos)
 {
 }
 
+// Show the selected object's name in the status bar, or clear it.
 VA(0x00480b62, 0x8d)
 void TMapView::onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID)
 {
@@ -663,6 +700,9 @@ void TMapView::onEditObjectSelected(TMapEditingWnd* pWnd, unsigned int objID)
         _m_pStatusUI->setObjectName("");
 }
 
+// Open an object's properties on a copy of the map. When the dialog
+// changed something, back the map up for undo, commit the copy and tell
+// the document which object changed.
 VA(0x00480bef, 0xbb)
 void TMapView::onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID)
 {
@@ -676,6 +716,7 @@ void TMapView::onEditEditObject(TMapEditingWnd* pWnd, unsigned int objID)
     }
 }
 
+// Delete an object, after a backup for undo.
 VA(0x00480caa, 0x1f)
 void TMapView::onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID)
 {
@@ -683,9 +724,12 @@ void TMapView::onEditDeleteObject(TMapEditingWnd* pWnd, unsigned int objID)
     getPDocument()->removeObject(_m_bViewUnderground, objID);
 }
 
-// Loki takes the layer through getPLayer(bool); retail calls the non-const
-// getPLayer and the const getPObject, so the layer is held const here, as
-// is this editor's floating object.
+// Pick up a placed object to move it: back the map up, remember where it
+// stood so that a failed drop can put it back, and float it.
+//
+// Evidence: Loki takes the layer through getPLayer(bool); the editor calls
+// the non-const getPLayer and the const getPObject, so the layer is held
+// const here, as is the floating object.
 VA(0x00480cc9, 0x8e)
 void TMapView::onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID)
 {
@@ -700,6 +744,8 @@ void TMapView::onEditGrabObject(TMapEditingWnd* pWnd, unsigned int objID)
     _m_pMapFrameWnd->grabObject(*_m_pFloatingObj);
 }
 
+// Float a copy of a placed object; the view owns the copy until it is
+// dropped.
 VA(0x00480d57, 0x9c)
 void TMapView::onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID)
 {
@@ -711,6 +757,12 @@ void TMapView::onEditCopyObject(TMapEditingWnd* pWnd, unsigned int objID)
     _m_pMapFrameWnd->grabObject(*_m_pFloatingObj);
 }
 
+// Drop the floating object with its location, the bottom-right cell, at
+// (x, y). A moved object that does not fit there goes back where it
+// stood; dropped off the map, or when it cannot go back, it is deleted. A
+// new object is placed after a backup for undo and is thrown away when it
+// does not fit. A Grail within nine cells of the edge says so; other bad
+// places beep.
 VA(0x00480df3, 0x1f5)
 void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj, unsigned int x, unsigned int y)
 {
@@ -752,6 +804,8 @@ void TMapView::onEditPlaceObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj
     _m_pFloatingObj = NULL;
 }
 
+// Throw the floating object away: a moved object leaves the map, a new
+// one is deleted.
 VA(0x00480fe8, 0x4a)
 void TMapView::onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& obj)
 {
@@ -763,6 +817,23 @@ void TMapView::onEditDiscardObject(TMapEditingWnd* pWnd, const TGUIGameObject& o
     _m_pFloatingObj = NULL;
 }
 
+// Paste a copy of an object into the visible part of the map (rect, in
+// tiles). The first try puts the copy's top-left cell on the view's
+// top-left tile; the later ones walk the diagonals from there until the
+// copy fits. The search moves the object's location, its bottom-right
+// cell, so that the copy's top-left cell covers the view but for the
+// view's last column and row.
+//
+//     the copy's top-left cell, by try:
+//
+//       1  2  4  7  .
+//       3  5  8  .
+//       6  9  .
+//       .  .
+//
+// The first try reports any failure but a bad place in a message box and
+// stops; the later ones only skip bad places. When no place fits, beep and
+// say so. The map is backed up for undo first in every case.
 VA(0x00481032, 0x164)
 void TMapView::onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, const CRect& rect)
 {
@@ -805,6 +876,11 @@ void TMapView::onEditPasteObject(TMapEditingWnd* pWnd, const TGameObject& obj, c
     MessageBox(kNowhereToPasteStr);
 }
 
+// A brush stroke starts on the brush's footprint (rect, in tiles): open the
+// current tool's document operation and apply it there. Rivers and roads
+// use the footprint's top-left tile (their brush is 1 x 1) and erase when
+// no type is chosen. The obstacle tool backs its mask up once per stroke
+// and paints the mask itself.
 VA(0x00481196, 0x116)
 void TMapView::onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect)
 {
@@ -841,6 +917,8 @@ void TMapView::onEditBrushBeginDrag(TMapEditingWnd* pWnd, const CRect& rect)
     }
 }
 
+// The stroke ends: close the document operation, a terrain stroke under a
+// wait cursor. The obstacle tool has nothing to close.
 VA(0x004812ac, 0x8d)
 void TMapView::onEditBrushEndDrag(TMapEditingWnd* pWnd)
 {
@@ -869,6 +947,8 @@ void TMapView::onEditBrushEndDrag(TMapEditingWnd* pWnd)
     }
 }
 
+// Each further footprint of the stroke. The obstacle brushes paint or
+// erase by kind; their fill shapes never drag.
 VA(0x00481339, 0x129)
 void TMapView::onEditBrushDrag(TMapEditingWnd* pWnd, const CRect& rect)
 {
@@ -919,6 +999,7 @@ void TMapView::onEditBrushDrag(TMapEditingWnd* pWnd, const CRect& rect)
     }
 }
 
+// The fill tool acts only when its rectangle is released.
 void TMapView::onEditFillRectAnchor(TMapEditingWnd* pWnd, const CRect& rect)
 {
 }
@@ -927,6 +1008,9 @@ void TMapView::onEditFillRectDrag(TMapEditingWnd* pWnd, const CRect& rect)
 {
 }
 
+// The fill rectangle is released: the terrain and erase tools run one
+// whole document operation over it; the obstacle tool backs its mask up
+// and paints or erases the rectangle. Rivers and roads have no fill.
 VA(0x00481462, 0x14a)
 void TMapView::onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect)
 {
@@ -967,6 +1051,9 @@ void TMapView::onEditFillRectEndDrag(TMapEditingWnd* pWnd, const CRect& rect)
     }
 }
 
+// The object kinds' properties dialogs. Each works on the map copy or the
+// object it is given and returns whether it changed anything; an object
+// without properties only gets a dialog that says so.
 VA(0x004815ac, 0x53)
 bool TMapView::onEditProperties(TGameObject* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
 {
@@ -1015,6 +1102,7 @@ bool TMapView::onEditProperties(TTown* pObj, TGameMap* pMap, bool bSecondLayer, 
     return sheet.wasModified();
 }
 
+// An event may address only the players present on the map.
 VA(0x004817f5, 0x96)
 bool TMapView::onEditProperties(TEvent* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID)
 {
@@ -1173,6 +1261,7 @@ bool TMapView::onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLay
     return dlg.wasModified();
 }
 
+// Destroy the three panes.
 VA(0x0048207b, 0x3b)
 void TMapView::_deleteAll()
 {
@@ -1184,6 +1273,7 @@ void TMapView::_deleteAll()
     _m_pMapFrameWnd = NULL;
 }
 
+// Place an object on the visible layer and select it.
 VA(0x004820b6, 0x6c)
 void TMapView::_placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x, unsigned int y)
 {
@@ -1191,6 +1281,11 @@ void TMapView::_placeObjectImpl(std::auto_ptr<TGameObject> pObj, unsigned int x,
     _m_pMapFrameWnd->selectObject(objID);
 }
 
+// Place an object and explain, in a message box, the failures that do
+// not depend on the place: the map's limit for the type, no hero left in
+// the class, a player who already has eight heroes, a Grail already
+// placed, or a type the map's version does not have. Bad places are left
+// to the caller.
 VA(0x00482122, 0x165)
 void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> pObj, unsigned int x,
                                                      unsigned int y)
@@ -1219,6 +1314,21 @@ void TMapView::_placeObjectWithExceptionHandlingImpl(std::auto_ptr<TGameObject> 
     }
 }
 
+// Lay out the view's client area: the map frame on the left, the mini map
+// (which keeps its own size) at the top right and the toolkit window
+// under it, with one-pixel gaps of the view's background between them.
+//
+//     0                     cx - pane               cx
+//     +-------------------+ +---------------------+  0
+//     |                   | | mini map            |
+//     |                   | |                     |
+//     |  map frame        | +---------------------+  mini map height
+//     |  (cx - pane - 1   | +---------------------+  + 1
+//     |   wide)           | | toolkit window      |
+//     |                   | |                     |
+//     +-------------------+ +---------------------+  cy
+//
+//     pane = the wider of the mini map and the toolkit's minimum width
 VA(0x00482287, 0x8a)
 void TMapView::_layout(int cx, int cy)
 {
@@ -1230,6 +1340,8 @@ void TMapView::_layout(int cx, int cy)
     _m_pToolkitWnd->MoveWindow(cx - paneWidth, miniMapSize.cy + 1, paneWidth, cy - miniMapSize.cy - 1);
 }
 
+// The shared settings, one view at a time. They return an int for
+// std::mem_fun and mem_fun1.
 VA(0x00482311, 0xb)
 int TMapView::_resetAnimation()
 {
@@ -1262,6 +1374,9 @@ int TMapView::_setViewPassability(bool bViewPassability)
     return 0;
 }
 
+// Show the surface or the underground. The map frame shrinks to nothing
+// while it changes layer, both windows keep the visible part where it was,
+// and the panes are laid out again.
 VA(0x0048234f, 0x99)
 void TMapView::_setViewUnderground(bool bViewUnderground)
 {
@@ -1280,6 +1395,11 @@ void TMapView::_setViewUnderground(bool bViewUnderground)
         _layout(rect.Width(), rect.Height());
 }
 
+// Switch tools. Leaving the object tool hides the object name in the status
+// bar; leaving the obstacle tool throws its mask and undo history away and
+// repaints the map if the visible layer had painted tiles. The new tool
+// shows its toolkit and sets the edit window's brush: rivers and roads
+// draw 1 x 1, the object tool selects.
 VA(0x004823e8, 0x184)
 void TMapView::_setMode(_TMode newMode)
 {
@@ -1346,6 +1466,8 @@ void TMapView::_setCurrentPlayer(TPlayer player)
     _m_pStatusUI->setCurPlayer(_m_currentPlayer);
 }
 
+// Give the edit window the brush's square footprint, or the fill
+// rectangle.
 VA(0x00482594, 0x56)
 void TMapView::_realizeBrush(_TBrush brush)
 {
@@ -1367,6 +1489,7 @@ void TMapView::_realizeBrush(_TBrush brush)
     }
 }
 
+// The obstacle brushes' footprints, by shape.
 VA(0x004825ea, 0x95)
 void TMapView::_realizeObstacleBrush()
 {
@@ -1398,6 +1521,11 @@ void TMapView::_realizeObstacleBrush()
     }
 }
 
+// Save the mask before a stroke: the redo entries from the history
+// position on are dropped and the mask becomes the newest undo entry.
+//
+//     before:  [m0] [m1] [m2] [r0] [r1]    pos = 3
+//     after:   [m0] [m1] [m2] [mask]       pos = 4
 VA(0x0048267f, 0x42)
 void TMapView::_backupObstacleMask()
 {
@@ -1408,6 +1536,8 @@ void TMapView::_backupObstacleMask()
     ++_m_obstacleMaskHistoryPos;
 }
 
+// Mark a rectangle of the visible layer (in tiles, right and bottom
+// exclusive) as obstacle area and repaint it.
 VA(0x004826c1, 0x52)
 void TMapView::_paintObstacleArea(const CRect& rect)
 {
@@ -1420,6 +1550,15 @@ void TMapView::_paintObstacleArea(const CRect& rect)
     }
 }
 
+// Mark a rectangle as obstacle area and the ring of tiles around it, as far
+// as the map goes, as margin where nothing was painted. An obstacle's
+// footprint may reach into the margin, but none is asked for there. The
+// rectangle and two tiles around it are repainted.
+//
+//     . . . . . .     # the rectangle: obstacle area
+//     . # # # # .     . the ring, corners included: margin, unless
+//     . # # # # .       the tile is already obstacle area or margin
+//     . . . . . .
 VA(0x00482713, 0x210)
 void TMapView::_paintBorderedObstacleArea(const CRect& rect)
 {
@@ -1472,6 +1611,7 @@ void TMapView::_paintBorderedObstacleArea(const CRect& rect)
     }
 }
 
+// Unmark a rectangle and repaint it.
 VA(0x00482923, 0x5f)
 void TMapView::_eraseObstacleArea(const CRect& rect)
 {
@@ -1485,6 +1625,18 @@ void TMapView::_eraseObstacleArea(const CRect& rect)
     }
 }
 
+// Unmark a rectangle and turn the obstacle area in the ring around it into
+// margin, so that obstacles placed around the hole may reach into the ring
+// but not into the hole. The rectangle and two tiles around it are
+// repainted.
+//
+//     before          after
+//     # # # # # #     # # # # # #     # obstacle area
+//     # # # # # #     # . . . . #     . margin
+//     # # # # # #     # . _ _ . #     _ nothing painted
+//     # # # # # #     # . _ _ . #
+//     # # # # # #     # . . . . #
+//     # # # # # #     # # # # # #
 VA(0x00482982, 0x214)
 void TMapView::_eraseBorderedObstacleArea(const CRect& rect)
 {
@@ -1537,6 +1689,7 @@ void TMapView::_eraseBorderedObstacleArea(const CRect& rect)
     }
 }
 
+// Commands go to the map frame and its windows first.
 VA(0x00482b96, 0x3f)
 BOOL TMapView::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo)
 {
@@ -1545,6 +1698,12 @@ BOOL TMapView::OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* p
     return CView::OnCmdMsg(nID, nCode, pExtra, pHandlerInfo);
 }
 
+// A new or opened map: show the current player and the map's size in the
+// status bar, start an empty obstacle mask and take the document's
+// revision. The first time, create the map frame (child window 28), the
+// mini map and the toolkit window and select the terrain tool; later the
+// windows only take the new map. The view starts on the surface at the
+// map's top-left corner.
 VA(0x00482bd5, 0x2e5)
 void TMapView::OnInitialUpdate()
 {
@@ -1596,8 +1755,40 @@ void TMapView::OnInitialUpdate()
     CView::OnInitialUpdate();
 }
 
-// Linux OnUpdate names the replacement rectangle before the mini-map update.
-// Retaining that local here recovers retail's 0x40-byte frame and history-pair homes.
+// Follow the document's notifications:
+//
+//   update         repaint a rectangle of the visible layer in the map
+//                  frame and the mini map (no notification: the whole map)
+//   undo, redo     change revision, see below; then leave the underground
+//                  if the map lost it, drop the selection and repaint
+//   backup         change revision; the new one starts with no mask history
+//   discard backup meant to forget a dropped revision's mask history
+//   object removed the map frame forgets the object on the visible layer
+//   clear          empty both windows and drop the mask and its histories
+//
+// In the obstacle tool, a revision change files the mask history under
+// the revision it leaves and takes up the one of the revision it enters.
+// A history holds the masks to undo, oldest first, then the masks to redo;
+// the current mask sits between them:
+//
+//     [m0] [m1] [m2]  mask  [m3] [m4]
+//                    ^ pos
+//
+// Leaving the revision files [m0 m1 m2 mask m3 m4] under it. Coming back
+// by an undo restores m4, the newest, with all the others to undo; coming
+// back by a redo restores m0, the oldest, with all the others to redo. A
+// revision with no history gets an empty mask. Outside the obstacle tool
+// only the revision is kept.
+//
+// Retail bug: a discarded backup looks up the view's own revision, not the
+// dropped one the notification names. The view's revision never has a
+// history filed under it, so nothing is forgotten: the histories of
+// dropped revisions stay in memory until the obstacle tool is left or the
+// map is closed or replaced.
+//
+// Evidence: Loki's OnUpdate names the replacement rectangle before the
+// mini-map update. Keeping that local here gives the 0x40-byte frame and
+// the history pair's homes.
 VA(0x00482eba, 0x335)
 void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
 {
@@ -1681,8 +1872,8 @@ void TMapView::OnUpdate(CView* pSender, LPARAM lHint, CObject* pHint)
     }
 }
 
-// The history map's value_type temporary, destroyed by OnUpdate's unwind
-// funclets.
+// Evidence: the history map's value_type temporary, destroyed by
+// OnUpdate's unwind funclets.
 VA_COMPGEN(0x004831ef, 0x8, IMPLICIT_DTOR, pair)
 
 void TMapView::OnDraw(CDC* pDC)
@@ -1714,9 +1905,12 @@ void TMapView::OnSetFocus(CWnd* pOldWnd)
         CView::OnSetFocus(pOldWnd);
 }
 
-// Loki's four brush-size commands call TMapView::_setBrush(_TBrush)
+// The Tools menu's brush sizes apply to the terrain or the erase tool,
+// whichever is active, and do nothing in the other tools.
+//
+// Evidence: Loki's four brush-size commands call TMapView::_setBrush(_TBrush)
 // (0x81b9cd0); here an in-class _setBrush with this body stays out of line
-// under /O1 (19.33), so each command keeps the selection in place.
+// under /O1, so each command keeps the selection in place.
 VA(0x00483254, 0x2d)
 void TMapView::OnToolsBrush1x1()
 {
@@ -1809,6 +2003,9 @@ void TMapView::OnUpdateToolsBrushFill(CCmdUI* pCmdUI)
                      || (_m_mode == _eModeErase && _m_eraseBrush == _eBrushFill));
 }
 
+// The tool commands. Each selects its tool; a command for a tool's brush,
+// terrain, river or road type, or object palette selects the tool too. The
+// update handlers check the menu item of the active choice.
 VA(0x004833e1, 0x8)
 void TMapView::OnToolsErase()
 {
@@ -1873,6 +2070,10 @@ void TMapView::OnUpdateToolsEraseFill(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_mode == _eModeErase && _m_eraseBrush == _eBrushFill);
 }
 
+// Edit the map's specifications on a copy. When they changed, back the map
+// up for undo, commit the copy, give the obstacle mask a second layer or
+// take it away to match the map, and leave the underground if the map
+// lost it.
 VA(0x00483547, 0x110)
 void TMapView::OnToolsMapSpecifications()
 {
@@ -2404,6 +2605,7 @@ void TMapView::OnUpdateToolsTerrainRock(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_mode == _eModeTerrain && _m_terrainType == eTerrainRock);
 }
 
+// Toggle between the surface and the underground, on a two-level map only.
 VA(0x00483fdc, 0x26)
 void TMapView::OnViewUnderground()
 {
@@ -2422,6 +2624,8 @@ void TMapView::OnUpdateViewUnderground(CCmdUI* pCmdUI)
     }
 }
 
+// The Players menu chooses the owner of new objects: none, or players 1 to
+// 8 (TPlayer 0 to 7).
 VA(0x00484040, 0x8)
 void TMapView::OnPlayersNone()
 {
@@ -2530,6 +2734,9 @@ void TMapView::OnUpdatePlayersPlayer8(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_currentPlayer == TPlayer(7));
 }
 
+// In the obstacle tool, undo and redo step through the mask's strokes
+// first; past them, and in the other tools, the document undoes or redoes
+// its last map change.
 VA(0x0048418c, 0xd0)
 void TMapView::OnEditUndo()
 {
@@ -2578,6 +2785,7 @@ void TMapView::OnUpdateEditRedo(CCmdUI* pCmdUI)
                    || getPDocument()->canRedo());
 }
 
+// Check the map and list the problems found.
 VA(0x004843b9, 0x96)
 void TMapView::OnToolsValidateMap()
 {
@@ -2586,6 +2794,9 @@ void TMapView::OnToolsValidateMap()
     dlg.DoModal();
 }
 
+// Find objects, in the object tool only. The dialog starts with the kind
+// of the selected object, or the last search's without a selection; OK
+// searches forward or backward for that kind.
 VA(0x00484522, 0xc0)
 void TMapView::OnEditFind()
 {
@@ -2615,6 +2826,17 @@ void TMapView::OnUpdateEditFind(CCmdUI* pCmdUI)
     pCmdUI->Enable(_m_mode == _eModeObjects);
 }
 
+// Select the next object of the last search's kind and scroll to it,
+// showing its layer. The search starts after the selection on the visible
+// layer, or at the first object of the first layer with objects. Past a
+// layer's last object it goes on at the first object of the other layer
+// (or the same one, when the other has no objects); back at its start with
+// no match, it says so.
+//
+//     surface:       o o o o ... o --+
+//                                    |
+//     underground:   o o o ... o <---+   and from its end back to the
+//                                         surface's first object
 VA(0x004845fe, 0x1c5)
 void TMapView::OnEditFindNext()
 {
@@ -2668,6 +2890,8 @@ void TMapView::OnUpdateEditFindNext(CCmdUI* pCmdUI)
     pCmdUI->Enable(_m_mode == _eModeObjects && _m_lastFindType != -1);
 }
 
+// The same search backward: before the selection, or from the last object
+// of the last layer with objects.
 VA(0x004847e8, 0x1c5)
 void TMapView::OnEditFindPrev()
 {
@@ -2883,6 +3107,10 @@ void TMapView::OnUpdateToolsObstaclesAreaFill(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_mode == _eModeObstacles && _m_obstacleBrush == _eObstacleBrushAreaFill);
 }
 
+// Fill the painted area with obstacles: back the map up for undo, run the
+// random map generator's decoration pass, at the map's version, over each
+// layer with painted tiles, replacing the objects that lie wholly in the
+// area, then clear the mask and repaint the map.
 VA(0x00484d9f, 0x187)
 void TMapView::OnToolsObstaclesPlace()
 {
@@ -2980,6 +3208,7 @@ void TMapView::OnUpdateToolsObstaclesBorderedEraseFill(CCmdUI* pCmdUI)
     pCmdUI->SetRadio(_m_mode == _eModeObstacles && _m_obstacleBrush == _eObstacleBrushBorderedEraseFill);
 }
 
+// Erasing rivers and roads is the river or road tool with no type.
 VA(0x004850be, 0x13)
 void TMapView::OnToolsRiversErase()
 {

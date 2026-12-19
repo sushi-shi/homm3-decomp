@@ -1,6 +1,8 @@
-// RoadToolkit.cpp - the road toolkit (h3maped 0x4b43a8..0x4b4615; Loki
-// h3maped object 65). The page lays itself out as the erase toolkit
-// does: the road type tool bar a margin of 3 dialog units below its label.
+// The road toolkit. The page lays itself out as the erase toolkit does:
+// the road type tool bar a margin of 3 dialog units below its label, and
+// its own size to fit.
+//
+// Evidence: h3maped 0x4b43a8..0x4b4615; Loki h3maped object 65.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

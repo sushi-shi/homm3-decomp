@@ -1,16 +1,15 @@
-// MemoryDC.cpp - the editor's memory DC errors and GDI helpers (h3maped
-// 0x486f98..0x487715, name inferred). drawTransparentBitmap masks the
-// transparent colour out of the bitmap and the bitmap out of the
+// The editor's memory DC errors and GDI helpers. drawTransparentBitmap
+// masks the transparent colour out of the bitmap and the bitmap out of the
 // background in memory, then copies the combination in one blit.
 //
-// The source reads <string> behind the precompiled header and not the
-// editors' common block: the object runs <string>'s guard (h3ccmped
-// 0x429440), and the campaign editor's object emits CGdiObject's
-// constructor (0x4293e0) behind setMenuItemText, which VC6 does only while
-// that function's offset in this source's compiler stream is below the
-// constructor's in the precompiled header's (0x109eb); <vector> adds 21.7 KB
-// and puts the body behind drawTransparentBitmap
-// (docs/vc6/emission-order.md).
+// Evidence: h3maped 0x486f98..0x487715, name inferred. The source reads
+// <string> behind the precompiled header and not the editors' common
+// block: the object runs <string>'s guard (h3ccmped 0x429440), and the
+// campaign editor's object emits CGdiObject's constructor (0x4293e0)
+// behind setMenuItemText, which VC6 does only while that function's offset
+// in this source's compiler stream is below the constructor's in the
+// precompiled header's (0x109eb); <vector> adds 21.7 KB and puts the body
+// behind drawTransparentBitmap (docs/vc6/emission-order.md).
 #include "Editor/stdafx.h"
 
 #include <string>
@@ -20,6 +19,7 @@
 #include "Editor/GDIObjectSelector.h"
 #include "Editor/MemoryDC.h"
 
+// A bitmap's transparent colour is its top-left pixel's.
 VA(0x00486fb4, 0x6a)
 COLORREF getTransparentColor(CBitmap* pBitmap)
 {
@@ -39,6 +39,18 @@ TGDIObjectSelectorError::TGDIObjectSelectorError()
 {
 }
 
+// Draw a bitmap at (x, y) with its pixels of the transparent colour left
+// out. A monochrome mask is white where the bitmap has that colour; the
+// background keeps the screen there, the foreground keeps the bitmap
+// everywhere else, and the two are combined before one copy to the screen:
+//
+//     bitmap      mask        background         foreground
+//                             screen AND mask    bitmap AND NOT mask
+//     ..##..      ##..##      ss..ss             ..##..
+//     .####.      #....#      s....s     OR      .####.    -> (x, y)
+//     ..##..      ##..##      ss..ss             ..##..
+//
+// Nothing is drawn when a DC or bitmap cannot be made.
 VA(0x00487042, 0x4df)
 void drawTransparentBitmap(CDC* pDC, CBitmap* pBitmap, int x, int y, COLORREF transparentColor)
 {
@@ -110,6 +122,7 @@ bool isTransparentPixel(CBitmap* pBitmap, int x, int y)
     return isPixelColor(pBitmap, x, y, getTransparentColor(pBitmap));
 }
 
+// The index of a menu's first item that is not a separator.
 VA(0x004875d4, 0x3f)
 unsigned int getFirstMenuItem(CMenu* pMenu)
 {
@@ -128,6 +141,8 @@ unsigned int getFirstMenuItem(CMenu* pMenu)
     return index;
 }
 
+// Set the text of the item at index and move index on to the next item
+// that is not a separator; false when there is none.
 VA(0x00487613, 0xbb)
 bool setMenuItemText(CMenu* pMenu, unsigned int& index, CString text)
 {

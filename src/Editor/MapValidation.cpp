@@ -1,16 +1,17 @@
-// MapValidation.cpp - the map validation function, the editor's "Validate
-// map" report (h3maped 0x47c4f5..0x47ff04; Loki h3maped object 77). Every
+// The map validation function, the editor's "Validate map" report. Every
 // problem becomes one line of text; the victory and loss conditions are
-// checked by visiting them. The Windows release formats its notes with
-// CString::Format where Loki's port prints into a 512-byte buffer, and
-// drops the asserts.
+// checked by visiting them. The notes are formatted with CString::Format.
 //
-// Complete's report adds checks Loki's lacks: too few enabled heroes,
+// Besides the older checks, the report warns of too few enabled heroes,
 // keymaster's tents, border guards and gates of one colour without the
 // other, a hut of the magi without an eye or the reverse, a seer's hut or
-// quest guard without a quest, and the artifacts left for the random ones
+// quest guard without a quest, and no artifact left for the random ones
 // (the map's playability test, GameMap.cpp _isMapPlayable). Its quest walk
 // covers every quest location's artifacts, not only a seer's hut's.
+//
+// Evidence: h3maped 0x47c4f5..0x47ff04; Loki h3maped object 77. Loki's
+// port prints into a 512-byte buffer and keeps the asserts. The checks of
+// the second paragraph are Complete's; Loki's report lacks them.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -45,9 +46,29 @@ TMapValidationFunc::TMapValidationFunc(const TGameMap& gameMap) : _m_map(gameMap
 {
 }
 
-// Linux keeps quest processing under a positive object guard. The same
-// lifetime for Complete's generalized quest locations reproduces the retail
-// iterator/RTTI register allocation and all 3,629 bytes of this validator.
+// Collect the notes, in this order: no players or no towns; too few
+// enabled heroes (one for each town and ten for each player); no name or
+// description; a grail without obelisks; unreachable objects; objects
+// owned by absent players; landlocked shipyards; unpaired monoliths,
+// subterranean gates and whirlpools, keymaster's tents without a border
+// guard or gate and the reverse, huts of the magi without an eye and the
+// reverse; quests without a quest or with an artifact that is nowhere on
+// the map; no artifact left for the random ones; a single player without
+// a special victory or with the normal victory allowed; then the victory
+// and loss conditions' own checks. A map without problems gets one note
+// that says so.
+//
+// A town's shipyard needs water at one of the two cells two rows below
+// the town's entrance, one column to each side:
+//
+//     . # # # .
+//     . # E # .     E  the town's entrance
+//     . . . . .
+//     . W . W .     W  one of these must be water on the map
+//
+// Evidence: Linux keeps quest processing under a positive object guard.
+// The same lifetime for Complete's generalized quest locations gives the
+// iterator/RTTI register allocation of this validator.
 VA(0x0047c767, 0xe2d)
 CString TMapValidationFunc::operator()()
 {
@@ -99,8 +120,12 @@ CString TMapValidationFunc::operator()()
             const TTown* pTown = dynamic_cast<const TTown*>(layer.getPObject(*iter));
             if (pTown != NULL && pTown->getBuildingStates()[eBuildingShipyard].getBBuilt()) {
                 TTilePoint loc = layer.getObjectLoc(*iter) - pTown->getTriggerLoc();
-                // Loki keeps these three shoreline coordinates as values.
-                // Complete retains its width query for the vertical bound.
+                // The row is checked against the map's width too; the
+                // editor's maps are square, so it comes out the same.
+                //
+                // Evidence: Loki keeps these three shoreline coordinates as
+                // values. Complete keeps its width query for the vertical
+                // bound.
                 unsigned int shoreY = loc.y() + 2;
                 unsigned int shoreLeftX = loc.x() - 1;
                 unsigned int shoreRightX = loc.x() + 1;
@@ -280,6 +305,7 @@ CString TMapValidationFunc::operator()()
     return _m_notes;
 }
 
+// A town's type and location, as the notes name objects.
 VA(0x0047d594, 0x86)
 CString TMapValidationFunc::_createTownStr(const TTown& town, const TTilePoint& loc, bool bSecondLayer)
 {
@@ -288,6 +314,9 @@ CString TMapValidationFunc::_createTownStr(const TTown& town, const TTilePoint& 
     return result;
 }
 
+// A hero's name and class and its location: a specific hero by its own or
+// its prototype's name, a placeholder by the hero it stands for (or as a
+// placeholder), a random hero by its custom name or as a random hero.
 VA(0x0047d61a, 0x1cd)
 CString TMapValidationFunc::_createHeroStr(const TBasicHero& hero, const TTilePoint& loc, bool bSecondLayer) const
 {
@@ -306,8 +335,9 @@ CString TMapValidationFunc::_createHeroStr(const TBasicHero& hero, const TTilePo
             if (bHasHero) {
                 THeroID heroID = pPlaceholder->getHeroID();
                 const THero::TTraits& traits = THero::s_akTraits[heroID];
-                // Retail computes the class value before saving the traits
-                // pointer; keep both this value and the hero-traits reference.
+                // Evidence: The class value is computed before the traits
+                // pointer is saved, so both the value and the hero-traits
+                // reference are named.
                 THeroClass heroClass = traits.m_class;
                 const THero::TClassTraits& classTraits = THero::s_akClassTraits[heroClass];
                 heroStr.Format(kSpecificHeroAndClassFmtStr, _m_map.getHeroPrototype(heroID).getName().c_str(),
@@ -328,6 +358,7 @@ CString TMapValidationFunc::_createHeroStr(const TBasicHero& hero, const TTilePo
     return result;
 }
 
+// A team's name, numbered from 1.
 VA(0x0047d7e7, 0x62)
 CString TMapValidationFunc::_createTeamStr(unsigned int teamNum)
 {
@@ -337,6 +368,7 @@ CString TMapValidationFunc::_createTeamStr(unsigned int teamNum)
     return result;
 }
 
+// Each note is a line of its own.
 VA(0x0047d849, 0x26)
 void TMapValidationFunc::_addNote(const CString& note)
 {
@@ -345,6 +377,10 @@ void TMapValidationFunc::_addNote(const CString& note)
     ++_m_numNotes;
 }
 
+// Whether the map holds the artifact: on the ground, carried by a hero (a
+// town's visiting hero too), guarded by a monster, in a Pandora's box or as
+// the reward of a seer's hut other than the excluded one. The grail counts
+// when it is placed or there is an obelisk.
 VA(0x0047d86f, 0x1cf)
 bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersHut* pExcludedHut) const
 {
@@ -391,6 +427,8 @@ bool TMapValidationFunc::_isArtifactOnMap(TArtifact whichArtifact, const TSeersH
     return false;
 }
 
+// Whether a human may play the player, or with teams any player of its
+// team.
 VA(0x0047da3e, 0x86)
 bool TMapValidationFunc::_playerMayBeHuman(TPlayer whichPlayer) const
 {
@@ -408,11 +446,25 @@ bool TMapValidationFunc::_playerMayBeHuman(TPlayer whichPlayer) const
     return _m_map.getPlayers()[whichPlayer].getBHumanPlayable();
 }
 
-// Complete passes the map's width as both dimensions to the neighbour
-// test (Loki passes the height second); the editor's maps are square.
-// Cleanup probe: flag-tested breaks at the direction/column/row boundaries
-// change 44 retail blocks to 48 and score 89.96%. Retain the shared exit
-// without native evidence for those additional search tests.
+// Note every object a hero cannot reach. An object is reachable when one
+// of its trigger cells has a neighbour, on the same side of the shore and
+// not rock, where every object is cleared on visit, passable there, or a
+// trigger that does not stop the hero. A neighbour below the trigger does
+// not count when it is the trigger of an object that can only be
+// approached from below. The trigger tries five neighbours, or all eight
+// for an object that can be approached from any direction:
+//
+//     a a a     a  tried only from any direction
+//     # T #     T  the trigger cell
+//     # # #     #  tried for every trigger: east, south-east, south,
+//                  south-west and west
+//
+// The neighbour test takes the map's width as both dimensions; the
+// editor's maps are square.
+//
+// Evidence: Loki passes the height second. Flag-tested breaks at the
+// direction, column and row boundaries instead of the goto change 44
+// blocks to 48.
 VA(0x0047dac4, 0x3fe)
 void TMapValidationFunc::_checkForUnreachableObjects()
 {
@@ -495,6 +547,8 @@ void TMapValidationFunc::_checkForUnreachableObjects()
     }
 }
 
+// The artifact to acquire must be on the map, and no owned hero of a
+// player the condition applies to may carry it already.
 VA(0x0047dec2, 0x306)
 void TMapValidationFunc::visit(const TVCAquireArtifact& vc)
 {
@@ -542,6 +596,9 @@ void TMapValidationFunc::visit(const TVCAquireArtifact& vc)
     }
 }
 
+// No player, or team, the condition applies to may already hold the
+// creatures in its towns' garrisons and visiting heroes, its heroes and
+// its garrisons. Only heroes with a custom army count.
 VA(0x0047e1c8, 0x509)
 void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
 {
@@ -602,6 +659,8 @@ void TMapValidationFunc::visit(const TVCAccumulateCreature& vc)
     }
 }
 
+// The town to upgrade must not have both buildings already, and neither
+// may be disabled.
 VA(0x0047e6d1, 0x25e)
 void TMapValidationFunc::visit(const TVCUpgradeTown& vc)
 {
@@ -635,6 +694,8 @@ void TMapValidationFunc::visit(const TVCUpgradeTown& vc)
     }
 }
 
+// The town named must not have the grail structure already nor have it
+// disabled; with no town named, some town must be able to build it.
 VA(0x0047e92f, 0x281)
 void TMapValidationFunc::visit(const TVCBuildHolyGrailStruct& vc)
 {
@@ -674,6 +735,7 @@ void TMapValidationFunc::visit(const TVCBuildHolyGrailStruct& vc)
     }
 }
 
+// The hero to defeat must not belong to a player a human may play.
 VA(0x0047ebcd, 0x165)
 void TMapValidationFunc::visit(const TVCDefeatHero& vc)
 {
@@ -690,6 +752,8 @@ void TMapValidationFunc::visit(const TVCDefeatHero& vc)
     }
 }
 
+// The town to capture must not be owned already: by anyone when the
+// computer can win too, else by a player a human may play.
 VA(0x0047ed32, 0x1bd)
 void TMapValidationFunc::visit(const TVCCaptureTown& vc)
 {
@@ -713,6 +777,9 @@ void TMapValidationFunc::visit(const TVCCaptureTown& vc)
     }
 }
 
+// There must be dwellings, and no player or team the condition applies to
+// may own them all already. The first owner found decides: if it does not
+// own them all, nobody does.
 VA(0x0047eeef, 0x2ac)
 void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
 {
@@ -771,6 +838,7 @@ void TMapValidationFunc::visit(const TVCFlagAllCreatureGenerators& vc)
     }
 }
 
+// The same for mines, abandoned ones included.
 VA(0x0047f19b, 0x2cd)
 void TMapValidationFunc::visit(const TVCFlagAllMines& vc)
 {
@@ -829,6 +897,7 @@ void TMapValidationFunc::visit(const TVCFlagAllMines& vc)
     }
 }
 
+// The artifact to transport must be on the map.
 VA(0x0047f468, 0x74)
 void TMapValidationFunc::visit(const TVCTransportArtifact& vc)
 {
@@ -839,6 +908,8 @@ void TMapValidationFunc::visit(const TVCTransportArtifact& vc)
     }
 }
 
+// The town to keep must be owned, by a player (or team) a human may play,
+// and only one human player or team may be able to play.
 VA(0x0047f4dc, 0x48c)
 void TMapValidationFunc::visit(const TLCLoseTown& lc)
 {
@@ -904,6 +975,7 @@ void TMapValidationFunc::visit(const TLCLoseTown& lc)
     }
 }
 
+// The same for the hero to keep.
 VA(0x0047f968, 0x52c)
 void TMapValidationFunc::visit(const TLCLoseHero& lc)
 {

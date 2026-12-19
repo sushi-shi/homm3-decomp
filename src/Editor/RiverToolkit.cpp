@@ -1,6 +1,8 @@
-// RiverToolkit.cpp - the river toolkit (h3maped 0x4b3db3..0x4b4020; Loki
-// h3maped object 64). The page lays itself out as the erase toolkit
-// does: the river type tool bar a margin of 3 dialog units below its label.
+// The river toolkit. The page lays itself out as the erase toolkit does:
+// the river type tool bar a margin of 3 dialog units below its label, and
+// its own size to fit.
+//
+// Evidence: h3maped 0x4b3db3..0x4b4020; Loki h3maped object 64.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

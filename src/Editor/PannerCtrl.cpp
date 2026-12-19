@@ -1,7 +1,9 @@
-// PannerCtrl.cpp - the map window's middle-button panner (h3maped
-// 0x49381d..0x4942aa; GOG only). /OPT:ICF folded the three handlers
-// that end a sticky pan onto one body; the message map names it three
-// times.
+// The map window's middle-button panner: a small window shown under the
+// cursor that scrolls its client while the cursor stays outside it.
+//
+// Evidence: h3maped 0x49381d..0x4942aa; GOG only. /OPT:ICF folded the
+// three handlers that end a sticky pan onto one body; the message map
+// names it three times.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -12,14 +14,19 @@
 #include "Editor/PannerCtrl.h"
 #include "Editor/resource.h"
 
-// External linkage: relayEvent's retail code loads both timer settings into
+// The pan timer's id and its tick in milliseconds.
+//
+// Evidence: External linkage: relayEvent loads both timer settings into
 // registers ahead of SetTimer, which VC6 does only for globals outside its
 // file-static analysis; file-static settings are pushed from memory.
 DATA(0x0058d2f0) UINT g_panTimerId = 1;
 DATA(0x0058d2f4) UINT g_panTimerInterval = 50;
 
-// Initialized explicitly: retail's .bss lists the twelve after the walk, in
-// definition order, as it does explicit zeros (docs/vc6/data-layout.md).
+// The panner's cursors, loaded once: one for each mode and one for each of
+// the eight directions it can scroll in.
+//
+// Evidence: Initialized explicitly: .bss lists the twelve after the walk,
+// in definition order, as it does explicit zeros (docs/vc6/data-layout.md).
 DATA(0x005a2439) static bool g_panCursorsLoaded = false;
 DATA(0x005a243c) static HCURSOR g_panBothCursor = NULL;
 DATA(0x005a2440) static HCURSOR g_panHorizontalCursor = NULL;
@@ -53,6 +60,7 @@ static void loadCursors()
     g_panCursorsLoaded = true;
 }
 
+// Register the panner's window class once and create it hidden.
 VA(0x00493942, 0xdc)
 TPannerCtrl::TPannerCtrl(CWnd* pParent, TPannerCtrlClient* pClient)
     : _m_pClient(pClient),
@@ -75,6 +83,11 @@ TPannerCtrl::~TPannerCtrl()
 {
 }
 
+// Start panning on a middle button press without Ctrl or another button,
+// when the client can scroll at least one way. The mode picks the bitmap
+// and cursor; the panner window takes the bitmap's size, centred on the
+// click, takes the focus and the mouse, and starts its timer. A pan that
+// cannot get its bitmap or timer does not start.
 VA(0x00493a8d, 0x1df)
 void TPannerCtrl::relayEvent(const MSG* pMsg)
 {
@@ -131,6 +144,8 @@ void TPannerCtrl::relayEvent(const MSG* pMsg)
     }
 }
 
+// A white circle with a black outline filling the window, and the mode's
+// bitmap over it.
 VA(0x00493c6c, 0xe4)
 void TPannerCtrl::_draw(CDC* pDC)
 {
@@ -146,6 +161,20 @@ void TPannerCtrl::_draw(CDC* pDC)
     drawTransparentBitmap(pDC, &m_panBitmap, 0, 0);
 }
 
+// Turn the cursor's position in the panner window into the offset to
+// scroll by and the cursor showing its direction. Each axis's offset is the
+// cursor's distance past the window's edge, and 0 within it:
+//
+//               x < 0       0 <= x < cx     x >= cx
+//     y < 0      NW              N             NE
+//                    +--------------------+
+//     inside     W   |    panner bitmap   |    E
+//                    +--------------------+
+//     y >= cy    SW              S             SE
+//
+//     offset x = x on the left, x - cx + 1 on the right; y the same.
+//
+// A one-way pan reads only its own axis.
 VA(0x00493d50, 0x18d)
 void TPannerCtrl::_track(const CPoint& point)
 {
@@ -230,6 +259,14 @@ void TPannerCtrl::_track(const CPoint& point)
     }
 }
 
+// Set both axes' offsets and their step intervals:
+//
+//     interval = 1440000 / distance^2 milliseconds, within 30..1200
+//
+// so one pixel out steps every 1.2 s and 216 pixels or more every 30 ms.
+// An axis that starts or turns round is due for its first step at the next
+// tick. Otherwise the time left to its next step moves by the change of
+// interval, and the steps that fall due at once are scrolled now.
 VA(0x00493edd, 0x18e)
 void TPannerCtrl::_setOffset(const CSize& offset)
 {
@@ -299,6 +336,10 @@ void TPannerCtrl::OnMouseMove(UINT nFlags, CPoint point)
     _track(point);
 }
 
+// A release within the double-click time of the press, inside the
+// double-click box around the panner's centre, leaves the pan sticky: it
+// goes on without the button until another button, a key or the wheel is
+// released. Any other release ends the pan.
 VA(0x004940bf, 0x8c)
 void TPannerCtrl::OnMButtonUp(UINT nFlags, CPoint point)
 {
@@ -319,6 +360,9 @@ void TPannerCtrl::OnMButtonUp(UINT nFlags, CPoint point)
     ReleaseCapture();
 }
 
+// On each tick, follow the cursor and scroll each moving axis by the steps
+// that fell due since the last tick. A pan that is not sticky ends when the
+// middle button is up.
 VA(0x0049414b, 0xf7)
 void TPannerCtrl::OnTimer(UINT nIDEvent)
 {
@@ -361,6 +405,7 @@ void TPannerCtrl::OnTimer(UINT nIDEvent)
     _m_pClient->pan(_m_horz.m_offset < 0 ? -dx : dx, _m_vert.m_offset < 0 ? -dy : dy);
 }
 
+// A sticky pan ends on a button, key or wheel.
 VA(0x00494242, 0x15)
 void TPannerCtrl::OnLButtonUp(UINT nFlags, CPoint point)
 {
@@ -388,6 +433,8 @@ BOOL TPannerCtrl::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     return TRUE;
 }
 
+// The pan ends when the panner loses the mouse: give the focus back, hide
+// the window, stop the timer and free the bitmap.
 VA(0x0049426f, 0x3b)
 void TPannerCtrl::OnCaptureChanged(CWnd* pWnd)
 {

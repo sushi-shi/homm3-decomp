@@ -1,13 +1,15 @@
-// TileVRuler.h - the map's vertical tile ruler (TileVRuler.cpp; Loki
-// h3maped object 59): the numbered tile rows left of the map edit window
-// with the cursor's row highlighted. Like the horizontal ruler, but its
-// numbers read upwards: each is drawn into a bitmap of its own and copied
-// into the back buffer turned a quarter left, so the back buffer is a
-// 16-bit DIB section. Layout from the constructor (0x78 bytes, the map
-// frame's new): the width, the first visible tile, the tile count, the
-// highlighted tile and its text, the zoom, the back buffer and the font.
-// Loki's asserts name _m_width, _m_startTileY, _m_range and _m_highlight;
-// its int width and start tile are unsigned here as in the horizontal one.
+// The map's vertical tile ruler: the numbered tile rows left of the map
+// edit window with the cursor's row highlighted. Like the horizontal ruler,
+// but its numbers read upwards: each is drawn into a bitmap of its own and
+// copied into the back buffer turned a quarter left, so the back buffer is
+// a 16-bit DIB section. It holds its width, the first visible tile, the
+// tile count, the highlighted tile (the tile count for none) and its text,
+// the zoom, the back buffer and the font.
+//
+// Evidence: TileVRuler.cpp; Loki h3maped object 59. The constructor gives
+// the layout (0x78 bytes, the map frame's new). Loki's asserts name
+// _m_width, _m_startTileY, _m_range and _m_highlight; its int width and
+// start tile are unsigned here as in the horizontal one.
 #ifndef HOMM3_EDITOR_TILEVRULER_H
 #define HOMM3_EDITOR_TILEVRULER_H
 

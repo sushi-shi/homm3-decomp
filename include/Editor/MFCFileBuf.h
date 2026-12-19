@@ -1,13 +1,15 @@
-// MFCFileBuf.h - a stream buffer over an MFC CFile (MFCFileBuf.cpp; both
-// editors link it: h3ccmped 0x428ae0..0x429081). A 512-byte buffer serves
-// both areas; sync() writes the put area out, underflow() refills the get
-// area, and the seeks resynchronise the file with what the buffers hold.
-// CFile failures are caught and reported as the stream's EOF. Layout from
-// the constructor: the file at +0x38 (after Dinkumware's basic_streambuf),
-// the buffer at +0x3c. Both editors' RTTI hierarchy for .?AVTMFCFileBuf@@
-// lists basic_streambuf<char> and a private (attributes 9) TUncopyable at
-// +0x38; that empty base's inline constructor is the campaign editor's
-// fifth constructor inline site, which leaves basic_streambuf's _Init called.
+// A stream buffer over an MFC CFile. A 512-byte buffer serves both areas;
+// sync() writes the put area out, underflow() refills the get area, and
+// the seeks resynchronise the file with what the buffers hold. CFile
+// failures are caught and reported as the stream's EOF.
+//
+// Evidence: MFCFileBuf.cpp; both editors link it (h3ccmped
+// 0x428ae0..0x429081). The constructor gives the layout: the file at +0x38
+// (after Dinkumware's basic_streambuf), the buffer at +0x3c. Both editors'
+// RTTI hierarchy for .?AVTMFCFileBuf@@ lists basic_streambuf<char> and a
+// private (attributes 9) TUncopyable at +0x38; that empty base's inline
+// constructor is the campaign editor's fifth constructor inline site,
+// which leaves basic_streambuf's _Init called.
 #ifndef HOMM3_EDITOR_MFCFILEBUF_H
 #define HOMM3_EDITOR_MFCFILEBUF_H
 

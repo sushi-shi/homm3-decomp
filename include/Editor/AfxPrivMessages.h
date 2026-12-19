@@ -1,6 +1,6 @@
-// AfxPrivMessages.h - the MFC-private window messages the editor's windows
-// handle, as afxpriv.h numbers them. afxpriv.h itself includes ATL's
-// atlconv.h, which the toolchain does not carry.
+// The MFC-private window messages the editor's windows handle, as
+// afxpriv.h numbers them. afxpriv.h itself includes ATL's atlconv.h, which
+// the toolchain does not carry.
 #ifndef HOMM3_EDITOR_AFXPRIVMESSAGES_H
 #define HOMM3_EDITOR_AFXPRIVMESSAGES_H
 

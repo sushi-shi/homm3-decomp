@@ -1,8 +1,20 @@
-// MiniMapWnd.cpp - the mini map (h3maped 0x487715..0x488543; Loki h3maped
-// object 56). Every cell takes the colour of its terrain, or the mini map
-// colour of the topmost impassable object there (owned objects win), and
-// the obstacle area is tinted over it; the view rectangle is a dotted XOR
-// frame. Dragging inside the window moves the view through the controller.
+// The mini map. Every cell takes the colour of its terrain, or the mini
+// map colour of the last impassable object listed there (ownable objects
+// win), and the obstacle area is tinted over it; the view rectangle is a
+// dotted XOR frame. Dragging inside the window moves the view through the
+// controller.
+//
+// The whole layer is scaled to the fixed 144 by 144 client: tile x covers
+// the pixels from x * 144 / width up to (x + 1) * 144 / width, and the same
+// for y. A small map gives each tile a block of pixels; on a map wider
+// than 144 some tiles get no pixel at all.
+//
+//     36 tiles:    tile   0     1     2      3   ...
+//                  pixel  0-3   4-7   8-11   12-15     four pixels each
+//     252 tiles:   tile   0  1  2  3  4  5  6  7  ...
+//                  pixel  -  0  -  1  -  2  3  -       three in seven: none
+//
+// Evidence: h3maped 0x487715..0x488543; Loki h3maped object 56.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -21,6 +33,8 @@
 #include "Editor/GameMapMask.h"
 #include "Editor/T16bppPalette.h"
 
+// Register the window class once and create the window with a client
+// edge, sized so that its client is 144 by 144 pixels.
 VA(0x004878ee, 0x12e)
 TMiniMapWnd::TMiniMapWnd(CWnd* pParent, TMapViewingWnd::TController* pController, const TGameMap* pMap,
                          const TGameMapMask* pObstacleMask, bool bSecondLayer)
@@ -56,8 +70,10 @@ TMiniMapWnd::~TMiniMapWnd()
 {
 }
 
-// Defined here: its initializer (0x487a9e: 144 into cx and cy) lies between
-// the destructor and clearMap.
+// The client size, whatever the map's size.
+//
+// Evidence: Defined here: its initializer (0x487a9e: 144 into cx and cy)
+// lies between the destructor and clearMap.
 DATA(0x005a1ed0) const CSize TMiniMapWnd::s_kClientSize(144, 144);
 
 VA(0x00487aae, 0x9)
@@ -67,6 +83,8 @@ void TMiniMapWnd::clearMap()
     _m_pObstacleMask = NULL;
 }
 
+// Show another map or layer; the view rectangle is empty until the view
+// sizes it again.
 VA(0x00487ab7, 0x33)
 void TMiniMapWnd::setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstacleMask, bool bSecondLayer)
 {
@@ -80,6 +98,8 @@ void TMiniMapWnd::setMapLayer(const TGameMap* pMap, const TGameMapMask* pObstacl
     Invalidate(FALSE);
 }
 
+// Move the view rectangle to a tile. When the old and new frames overlap,
+// repaint the box around both; otherwise repaint each frame's box.
 VA(0x00487aea, 0x198)
 void TMiniMapWnd::moveViewRect(const CPoint& pos)
 {
@@ -112,6 +132,8 @@ void TMiniMapWnd::moveViewRect(const CPoint& pos)
     UpdateWindow();
 }
 
+// Resize the view rectangle, in tiles, and repaint the box around the old
+// and new frames.
 VA(0x00487c82, 0xdb)
 void TMiniMapWnd::sizeViewRect(const CSize& size)
 {
@@ -131,6 +153,7 @@ void TMiniMapWnd::sizeViewRect(const CSize& size)
     UpdateWindow();
 }
 
+// Repaint the pixels that show a rectangle of tiles.
 VA(0x00487d5d, 0x86)
 void TMiniMapWnd::update(const CRect& rect)
 {
@@ -142,6 +165,8 @@ void TMiniMapWnd::update(const CRect& rect)
     UpdateWindow();
 }
 
+// Centre the view on the tile under a client point, kept inside the map,
+// and ask the controller to move it there.
 VA(0x00487de3, 0xc8)
 void TMiniMapWnd::_processDrag(const CPoint& point)
 {
@@ -176,6 +201,16 @@ void TMiniMapWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
     CWnd::OnWindowPosChanging(lpwndpos);
 }
 
+// Draw the tiles under the clip box into the back buffer, the view frame
+// over them, and copy the clip box to the screen. An obstacle tile of the
+// obstacle area is mixed half and half with blue, a clear one a quarter
+// blue. The view frame runs along the first and last pixels of its tiles:
+//
+//     (view x * 144 / width, view y * 144 / height)
+//     +-------------------------+
+//     |                         |   dotted white pen, XOR
+//     +-------------------------+
+//              ((view x + view width) * 144 / width - 1, ... - 1)
 VA(0x00487ec1, 0x533)
 void TMiniMapWnd::OnPaint()
 {
@@ -239,7 +274,8 @@ void TMiniMapWnd::OnPaint()
             }
         }
     }
-    // Retail also uses cx for the top edge; the fixed client is 144 by 144.
+    // The top edge is scaled by the client's width, not its height; the
+    // client is square, so it comes out the same.
     CRect viewRect(_m_viewPos.x * s_kClientSize.cx / width, _m_viewPos.y * s_kClientSize.cx / height,
                    (_m_viewPos.x + _m_viewSize.cx) * s_kClientSize.cx / width - 1,
                    (_m_viewPos.y + _m_viewSize.cy) * s_kClientSize.cy / height - 1);
@@ -259,6 +295,8 @@ void TMiniMapWnd::OnPaint()
     dc.BitBlt(rect.left, rect.top, rect.Width(), rect.Height(), &memDC, rect.left, rect.top, SRCCOPY);
 }
 
+// A click starts a drag that moves the view with the cursor until the
+// button is released or the mouse is lost.
 VA(0x004883f4, 0x2d)
 void TMiniMapWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {

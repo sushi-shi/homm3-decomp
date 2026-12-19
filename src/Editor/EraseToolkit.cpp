@@ -1,8 +1,16 @@
-// EraseToolkit.cpp - the erase toolkit (h3maped 0x418960..0x418be8; Loki
-// h3maped object 63). The page lays itself out under its label: the brush
+// The erase toolkit. The page lays itself out under its label: the brush
 // tool bar a margin of 3 dialog units below it, and its own size to fit.
-// Its DoDataExchange is ICF's twin of the obstacle toolkit's (0x492c9f),
-// and its implicit base destructor is folded into another dialog's.
+//
+//     left
+//     |
+//     Brush              <- top, where the dialog template puts it
+//     [ ][ ][ ][ ]          the tool bar, one row, a margin below
+//                        <- top again below the tool bar
+//     the page is as wide as the wider of the two plus left on both sides
+//
+// Evidence: h3maped 0x418960..0x418be8; Loki h3maped object 63. Its
+// DoDataExchange is ICF's twin of the obstacle toolkit's (0x492c9f), and
+// its implicit base destructor is folded into another dialog's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 

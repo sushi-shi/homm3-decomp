@@ -1,7 +1,9 @@
-// TileHRuler.cpp - the horizontal tile ruler (h3maped 0x4be7e0..0x4bf365;
-// Loki h3maped object 58). /OPT:ICF folded setStartTile onto the vertical
-// ruler's identical body; the vertical ruler's setZoom and setRange fold
-// onto this ruler's.
+// The horizontal tile ruler: the numbers of the visible tile columns
+// above the map, with the cursor's column highlighted.
+//
+// Evidence: h3maped 0x4be7e0..0x4bf365; Loki h3maped object 58. /OPT:ICF
+// folded setStartTile onto the vertical ruler's identical body; the
+// vertical ruler's setZoom and setRange fold onto this ruler's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -15,12 +17,15 @@
 #include "Editor/MemoryDC.h"
 #include "Editor/TileHRuler.h"
 
-// The font is measured in the stock-font test's success branch: retail's
-// selector shares the creation rectangle's slot (0x70 frame), so it lives
-// in a nested scope. The named sum, external leading first as Loki's ruler
-// adds descent + ascent into textHeight, gives retail's eax result and late
-// store; the direct sum in either order, or named with tmHeight first,
-// keeps 99.63-99.98%.
+// Register the ruler's window class once, create the child window and
+// make it as high as the default GUI font (or the system font) with its
+// external leading.
+//
+// Evidence: The font is measured in the stock-font test's success branch:
+// the selector shares the creation rectangle's slot (0x70 frame), so it
+// lives in a nested scope. The named sum, external leading first as Loki's
+// ruler adds descent + ascent into textHeight, gives the EAX result and
+// late store; the direct sum, or tmHeight first, does not.
 VA(0x004be9b4, 0x17b)
 TTileHRuler::TTileHRuler(CWnd* pParent, unsigned int range, TZoom zoom)
     : _m_startTileX(0),
@@ -85,6 +90,8 @@ void TTileHRuler::setRange(unsigned int range)
     setStartTile(0);
 }
 
+// Move the highlight to a tile (the range for none): repaint the old
+// highlight's box and the new one's.
 VA(0x004bec15, 0x138)
 void TTileHRuler::setHighlight(unsigned int tile)
 {
@@ -110,7 +117,8 @@ void TTileHRuler::setHighlight(unsigned int tile)
     UpdateWindow();
 }
 
-// The highlight is the tile's width, or wider when its number needs more.
+// The highlight is the tile's width, or wider when its number and two
+// pixels on each side need more.
 VA(0x004bed4d, 0x5c)
 unsigned int TTileHRuler::_computeHighlightWidth(CDC* pDC)
 {
@@ -122,7 +130,17 @@ unsigned int TTileHRuler::_computeHighlightWidth(CDC* pDC)
     return max(textWidth, tileWidth);
 }
 
-// The highlight's left edge: centred on its tile (Loki TileHRuler.cpp 130).
+// The highlight's left edge: the box is centred on its tile, so a box
+// wider than the tile overhangs both neighbours by half the excess.
+//
+//            tilePos
+//            |<- tile ->|
+//      +--------------------+
+//      |        1013        |   width
+//      +--------------------+
+//      ^ tilePos - (width - tile) / 2
+//
+// Evidence: Loki TileHRuler.cpp 130.
 int TTileHRuler::_computeHighlightPos(unsigned int width) const
 {
     assert(_m_highlight < _m_range);
@@ -147,10 +165,21 @@ void TTileHRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
     lpwndpos->cy = _m_height;
 }
 
-// Loki retains the tile origin, rectangle extent and centered label offset
-// as CPoint/CSize values. Keeping that complete expression also reproduces
-// retail VC6's label-coordinate scheduling; scalar and final-point-only forms
-// leave the x coordinate in a different register.
+// Draw the visible columns into the back buffer and copy the clip box to
+// the screen. Each column gets a line on its last pixel and its tile number
+// centred and clipped to the rest of the column; the highlighted tile is
+// then drawn over them as a box in inverted colours.
+//
+//      x = 0       tile        2 * tile
+//      |           |           |
+//          12     |    13     |    14     |
+//                 ^ (column + 1) * tile - 1
+//      columns from _m_startTileX, up to the range
+//
+// Evidence: Loki retains the tile origin, rectangle extent and centred
+// label offset as CPoint/CSize values. That complete expression gives the
+// label coordinates' scheduling; scalar and final-point-only forms leave
+// the x coordinate in a different register.
 VA(0x004bedc5, 0x4ce)
 void TTileHRuler::OnPaint()
 {
@@ -214,6 +243,7 @@ void TTileHRuler::OnPaint()
                    clipRect.top, SRCCOPY);
 }
 
+// Make a new back buffer of the window's size.
 VA(0x004bf293, 0x77)
 void TTileHRuler::OnSize(UINT nType, int cx, int cy)
 {

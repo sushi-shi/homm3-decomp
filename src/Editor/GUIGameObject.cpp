@@ -1,15 +1,15 @@
-// GUIGameObject.cpp - the editor's map objects (h3maped 0x43ee7e..0x449358;
-// Loki h3maped object 2). Each game object class gets a GUI counterpart
-// that draws its sprite (and the owner's flag, or the hero's flag),
+// The editor's map objects. Each game object class gets a GUI counterpart
+// that draws its sprite (in its owner's colour, or with the hero's flag),
 // hit-tests it, colours it on the mini map and hands itself to the edit
-// context; TGUIGameObjectFactory creates them. The Windows objects draw
-// into a 16-bit DIB section clipped by the device context's clip box, mark
-// a customized object with a check mark bitmap, and drop Loki's asserts.
+// context; TGUIGameObjectFactory creates them. The objects draw into a
+// 16-bit DIB section clipped by the device context's clip box, and mark a
+// customized object with a check mark bitmap.
 //
-// The classes are the RTTI's (anonymous namespace, "C:\Dev\Heroes 3 Exp
-// 2\Editor\GUIGameObject.cpp"): Complete calls Loki's TGUIHeroBase
-// TGUIBasicHero and adds a hero placeholder, the random generators, the
-// quest guard and the witch hut.
+// Evidence: h3maped 0x43ee7e..0x449358; Loki h3maped object 2. The Windows
+// objects drop Loki's asserts. The classes are the RTTI's (anonymous
+// namespace, "C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp"): Complete
+// calls Loki's TGUIHeroBase TGUIBasicHero and adds a hero placeholder, the
+// random generators, the quest guard and the witch hut.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -50,10 +50,12 @@
 
 namespace {
 
-// The check mark drawn over a customized object's trigger corner: a
-// bitmap resource, the small one at the smallest zoom, and its size. The
-// RTTI hierarchy for TCheckMarkBmp lists CBitmap and a private
-// (attributes 9) TUncopyable at +0x8.
+// The check mark drawn in the top right corner of a customized object's
+// location cell: a bitmap resource, the small one at the smallest zoom,
+// and its size. Each is loaded on first use.
+//
+// Evidence: The RTTI hierarchy for TCheckMarkBmp lists CBitmap and a
+// private (attributes 9) TUncopyable at +0x8.
 class TCheckMarkBmp : public CBitmap, private TUncopyable {
 public:
     TCheckMarkBmp(bool bSmall);
@@ -77,9 +79,11 @@ public:
     CSize m_size;
 };
 
-// Retail +0x4d..+0x59 loads both BITMAP dimensions before storing the pair.
-// A size-value assignment recovers that copy; separate scalar assignments
-// interleave the loads/stores and leave the constructor at 99.20%.
+// Load the bitmap and keep its size.
+//
+// Evidence: The constructor loads both BITMAP dimensions (+0x4d..+0x59)
+// before storing the pair, as a size-value assignment does; separate
+// scalar assignments interleave the loads and stores.
 VA(0x0043f20b, 0x80)
 TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
 {
@@ -89,6 +93,16 @@ TCheckMarkBmp::TCheckMarkBmp(bool bSmall)
     m_size = CSize(bitmap.bmWidth, bitmap.bmHeight);
 }
 
+// Draw a frame of a sprite, scaled to the zoom, with its last pixel at
+// (x, y), into the part of the back buffer the clip rectangle covers. The
+// frame number wraps around the sprite's frame count.
+//
+//     +---------------------+
+//     |                     |   the sprite, its width and height
+//     |       sprite        |   shrunk by the zoom
+//     |                     |
+//     +---------------------@   @ = (x, y), the last pixel of the
+//                                   object's location cell
 VA(0x0043f2f4, 0xa0)
 void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection* pDestBmp, int x, int y,
                 const CRect& destClipRect, TZoom zoom)
@@ -104,6 +118,7 @@ void drawSprite(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection*
                              destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(), 0);
 }
 
+// The same, with the sprite's flag colour in the player's colour.
 VA(0x0043f3b8, 0xa7)
 void drawSprite(const CSprite* pSprite, unsigned int frameNum, TPlayer player, T16bppDIBSection* pDestBmp, int x,
                 int y, const CRect& destClipRect, TZoom zoom)
@@ -120,6 +135,7 @@ void drawSprite(const CSprite* pSprite, unsigned int frameNum, TPlayer player, T
                              akPlayerColor[player + 1]);
 }
 
+// The sprite's shadow, placed as drawSprite places the sprite.
 VA(0x0043f45f, 0x9c)
 void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSection* pDestBmp, int x, int y,
                       const CRect& destClipRect, TZoom zoom)
@@ -141,6 +157,17 @@ void drawSpriteShadow(const CSprite* pSprite, unsigned int frameNum, T16bppDIBSe
                                    destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch());
 }
 
+// Draw one cell of a sprite, counted from its bottom right cell, with the
+// cell's last pixel at (x, y). The map windows draw the objects cell by
+// cell, in each cell's object order.
+//
+//     +--------+--------+--------+
+//     |  2,1   |  1,1   |  0,1   |   cellX, cellY
+//     +--------+--------+--------+
+//     |  2,0   |  1,0   |  0,0   |
+//     +--------+--------+--------@   @ = the last pixel of cell 0,0
+//
+//     cell 1,0 is read from srcX = width - 2 * tile, srcY = height - tile
 VA(0x0043f4fb, 0xb4)
 void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
                     T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
@@ -161,6 +188,7 @@ void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int 
                              destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch(), 0);
 }
 
+// The shadow of one cell, as drawSpriteCell draws the cell.
 VA(0x0043f5af, 0xae)
 void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
                           T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
@@ -186,6 +214,7 @@ void drawSpriteCellShadow(const CSprite* pSprite, unsigned int frameNum, unsigne
                                    destClipRect.Width(), destClipRect.Height(), pDestBmp->getPitch());
 }
 
+// One cell, with the sprite's flag colour in the player's colour.
 VA(0x0043f65d, 0xba)
 void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int cellX, unsigned int cellY,
                     TPlayer player, T16bppDIBSection* pDestBmp, int x, int y, const CRect& destClipRect, TZoom zoom)
@@ -207,6 +236,10 @@ void drawSpriteCell(const CSprite* pSprite, unsigned int frameNum, unsigned int 
                              akPlayerColor[player + 1]);
 }
 
+// Whether the sprite has a pixel of its own x pixels left of and y pixels
+// above its last pixel: a palette index above 4, past the transparent and
+// shadow indices. The point is scaled back to the sprite's full size, and
+// a point outside the frame is transparent.
 VA(0x0043f717, 0x64)
 bool hitTestSprite(const CSprite* pSprite, unsigned int frameNum, int x, int y, TZoom zoom)
 {
@@ -253,6 +286,14 @@ std::auto_ptr<TGameObject> TGUIGenericObject::clone() const
 
 // An object with a game class of its own: drawing goes through the sprite
 // hooks, and a customized object carries a check mark.
+//
+//     location cell
+//     +---------+
+//     |    +---+|   the check mark's right edge on x and its top on
+//     |    | v ||   the cell's top row
+//     |    +---+|
+//     |         |
+//     +---------@   (x, y)
 class TGUISpecializedObject : public TGUIGameObject {
 public:
     TGUISpecializedObject(const TObjectType& objType);
@@ -276,6 +317,8 @@ TGUISpecializedObject::TGUISpecializedObject(const TObjectType& objType) : TGame
 {
 }
 
+// The sprite, then a customized object's check mark; drawCell draws the
+// mark with the location cell.
 VA(0x0043fa93, 0x6e)
 void TGUISpecializedObject::draw(unsigned int frameNum, CDC* pDC, T16bppDIBSection* pDestBmp, int x, int y,
                                  TZoom zoom) const
@@ -300,6 +343,7 @@ void TGUISpecializedObject::drawCell(unsigned int frameNum, unsigned int cellX, 
     }
 }
 
+// The sprite's own pixels, or the check mark's opaque ones.
 VA(0x0043fbef, 0x8b)
 bool TGUISpecializedObject::hitTest(unsigned int frameNum, int x, int y, TZoom zoom) const
 {
@@ -334,7 +378,9 @@ bool TGUISpecializedObject::hitTestSpriteImpl(unsigned int frameNum, int x, int 
     return TGUIGameObject::hitTest(frameNum, x, y, zoom);
 }
 
-// A hero or hero placeholder on the map: its sprite and its owner's flag.
+// A hero or hero placeholder on the map: its sprite and its owner's flag,
+// a second sprite drawn at the same place. The flag belongs to the hit
+// test, and a hero animates when either sprite does.
 class TGUIBasicHero : public TGUISpecializedObject {
 public:
     TGUIBasicHero(const TObjectType& objType);
@@ -591,7 +637,8 @@ std::auto_ptr<TGameObject> TGUIPrison::clone() const
     return std::auto_ptr<TGameObject>(new TGUIPrison(*this));
 }
 
-// A town: its sprite shows the town, the castle or the capitol.
+// A town: its sprite shows the town, the castle or the capitol, in its
+// owner's colour.
 class TGUITown : public TTown, public TGUISpecializedObject {
 public:
     TGUITown(const TObjectType& objType, TPlayer owner);
@@ -719,6 +766,8 @@ void TGUITown::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, uns
                        zoom);
 }
 
+// Retail bug: the town's hit test reads the frame without the object's
+// animation offset, so it can test a different frame from the one drawn.
 VA(0x00441851, 0x27)
 bool TGUITown::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const
 {
@@ -727,6 +776,9 @@ bool TGUITown::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom
     return hitTestSprite(pSprite, frameNum, x, y, zoom);
 }
 
+// The sprite of the town's type: the capitol's once a capitol is built,
+// the walled one once a fort is, else the plain town; the last row is the
+// random town's. Each sprite is loaded on first use and kept.
 VA(0x00441878, 0x199)
 const CSprite* TGUITown::_getPSprite() const
 {
@@ -780,10 +832,12 @@ const CSprite* TGUITown::_getPSprite() const
 }
 
 // An object of game class T with nothing to add but its edit dialog.
-// Both specialized-object templates declare the stream constructor first:
-// retail emits it ahead of the plain one for every instance (TEvent's at
-// 0x443ef2 and 0x443f88, TGenerator's owner pair at 0x443b4c and 0x443be2),
-// and VC6 writes a template's in-class bodies in declaration order.
+//
+// Evidence: Both specialized-object templates declare the stream
+// constructor first: the editor has it ahead of the plain one for every
+// instance (TEvent's at 0x443ef2 and 0x443f88, TGenerator's owner pair at
+// 0x443b4c and 0x443be2), and VC6 writes a template's in-class bodies in
+// declaration order.
 template <class T>
 class TGUIStandardSpecializedObject : public T, public TGUISpecializedObject {
 public:
@@ -855,7 +909,8 @@ protected:
     }
 };
 
-// A creature generator: ownable only when its kind can be flagged.
+// A creature generator: drawn, coloured and edited as an ownable object
+// only when its kind can be flagged, otherwise as a plain object.
 class TGUIGenerator : public TGUIOwnableSpecializedObject<TGenerator> {
 public:
     TGUIGenerator(const TObjectType& objType, TPlayer owner);
@@ -928,7 +983,7 @@ TColor TGUIGenerator::miniMapColor(TTerrainType terrainType) const
     return TGUIGameObject::miniMapColor(terrainType);
 }
 
-// An abandoned mine: neutral on the mini map.
+// An abandoned mine: ownable, but neutral on the mini map.
 class TGUIAbandonedMine : public TGUIStandardSpecializedObject<TAbandonedMine> {
 public:
     TGUIAbandonedMine(const TObjectType& objType);
@@ -965,8 +1020,11 @@ TColor TGUIAbandonedMine::miniMapColor(TTerrainType terrainType) const
 }
 
 // The object types the mini map draws in the terrain's obstacle colour:
-// Loki's list, then the same obstacles of Complete's second set and its
-// hills and foliage (retailobjecttype.h).
+// the obstacles, the same obstacles of the second set, and the hills and
+// foliage.
+//
+// Evidence: Loki's list, then Complete's second set and its hills and
+// foliage (retailobjecttype.h).
 class TMiniMapTypeFlags : public bitset<ADVENTURE_OBJECT_TRAIT_COUNT> {
 public:
     TMiniMapTypeFlags();
@@ -1002,6 +1060,7 @@ TMiniMapTypeFlags::TMiniMapTypeFlags()
 
 }
 
+// Each object, and each copy, starts its animation at a random frame.
 VA(0x0044229f, 0x46)
 TGUIGameObject::TGUIGameObject(const TObjectType& objType) : TGameObject(objType), _m_animOffset(rand())
 {
@@ -1084,6 +1143,8 @@ bool TGUIGameObject::hitTest(unsigned int frameNum, int x, int y, TZoom zoom) co
     return hitTestSprite(pSprite.get(), getAnimOffset() + frameNum, x, y, zoom);
 }
 
+// On the mini map an obstacle shows its terrain's obstacle colour and any
+// other object the terrain's own colour.
 VA(0x0044261f, 0x77)
 TColor TGUIGameObject::miniMapColor(TTerrainType terrainType) const
 {

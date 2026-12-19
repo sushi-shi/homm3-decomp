@@ -1,13 +1,14 @@
-// MapEditor.cpp - the map editor application ("Map Editor.cpp", h3maped
-// 0x45c08d..0x45d627; GOG only). InitInstance finds the editor's directory
+// The map editor application. InitInstance finds the editor's directory
 // (the one holding Data, else the current one, and then the shell file
 // types are not registered), opens the resources, loads the texts and the
-// start-up tables in Loki's init_objects order, refuses to run below
-// 16-bit colour, and starts the watchdog thread once the frame is up. The
-// idle loop autosaves and steps the object and terrain animations; the
-// View and Tools handlers keep the options and the views in step. The
-// document template, the splash window and the about box are the file's
-// own classes.
+// start-up tables, refuses to run below 16-bit colour, and starts the
+// watchdog thread once the frame is up. The idle loop autosaves and steps
+// the object and terrain animations; the View and Tools handlers keep the
+// options and the views in step. The document template, the splash window
+// and the about box are the file's own classes.
+//
+// Evidence: "Map Editor.cpp", h3maped 0x45c08d..0x45d627; GOG only. The
+// start-up tables load in Loki's init_objects order.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -63,6 +64,9 @@ public:
     TProductVersion();
 };
 
+// The ProductVersion string of the executable's version resource, in US
+// English with the Unicode or the Windows Latin code page; empty when
+// there is none.
 VA(0x0045c08d, 0xf2)
 TProductVersion::TProductVersion()
 {
@@ -98,6 +102,8 @@ public:
     ~TResourceManagerSession() { ResourceManager::Close(); }
 };
 
+// Open the resource manager over the Data directory and have it decode
+// images to the editor's 5:5:5 pixels.
 VA(0x0045c17f, 0x66)
 TResourceManagerSession::TResourceManagerSession(const CString& path)
 {
@@ -128,6 +134,8 @@ TMapDocTemplate::TMapDocTemplate()
 {
 }
 
+// The window title, the file filter and the registered file type's name
+// come from editor.txt; the rest from the IDR_MAINFRAME string.
 VA(0x0045c230, 0x43)
 BOOL TMapDocTemplate::GetDocString(CString& rString, enum DocStringIndex index) const
 {
@@ -155,6 +163,9 @@ CDocument* TMapDocTemplate::CreateNewDocument()
     return _m_pDocument;
 }
 
+// A new map asks for its parameters first, except the one the editor
+// starts with, before any document exists. A map that fails to open leaves
+// a new map in its place.
 VA(0x0045c2ea, 0x40)
 CDocument* TMapDocTemplate::OpenDocumentFile(LPCTSTR lpszPathName, BOOL bMakeVisible)
 {
@@ -240,6 +251,7 @@ BEGIN_MESSAGE_MAP(TMapEditorApp, CWinApp)
     ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
 END_MESSAGE_MAP()
 
+// The watchdog thread runs the application's watchdog loop.
 VA(0x0045c756, 0xc)
 UINT TMapEditorApp::_watchdogThreadProc(LPVOID pParam)
 {
@@ -256,6 +268,7 @@ TMapEditorApp::TMapEditorApp()
     _m_watchdogThread.m_bAutoDelete = FALSE;
 }
 
+// Stop the watchdog and wait for its thread to end.
 VA(0x0045c7f1, 0x82)
 TMapEditorApp::~TMapEditorApp()
 {
@@ -271,6 +284,14 @@ VA_COMPGEN(0x0045c873, 0x16, STATIC_CTOR, theApp)
 
 VA_COMPGEN(0x0045c889, 0xa, STATIC_DTOR, theApp)
 
+// Start the editor: find its directory, open the resources and texts,
+// refuse to run below 16-bit colour, show the splash unless the command
+// line says not to, load the tilesets and the start-up tables, read the
+// options, open the map the command line names or a new one, and start the
+// watchdog. A failure is reported as fatal and the editor does not start.
+//
+// The link ids start from one step of the C library's random generator
+// over the time and the tick count.
 VA(0x0045c893, 0x5ab)
 BOOL TMapEditorApp::InitInstance()
 {
@@ -305,12 +326,15 @@ BOOL TMapEditorApp::InitInstance()
             free(const_cast<LPTSTR>(m_pszAppName));
             m_pszAppName = NULL;
         }
-        // _tcsdup here, OLDNAMES' strdup for the registry key and profile name
-        // below: retail links the strdup alias member, and this object is the
-        // only one in the editor that could name it (Rich 12/7291), but LIBCMT's
-        // crt0dat (exit) loads ahead of strdup in both editors, so the object
-        // names __strdup in code before exit only here (an object's undefined
-        // symbols are in the reverse order of their first reference).
+        // The application's name is the editor's title.
+        //
+        // Evidence: _tcsdup here, OLDNAMES' strdup for the registry key and
+        // profile name below: the editor links the strdup alias member, and
+        // this object is the only one in the editor that could name it (Rich
+        // 12/7291), but LIBCMT's crt0dat (exit) loads ahead of strdup in both
+        // editors, so the object names __strdup in code before exit only here
+        // (an object's undefined symbols are in the reverse order of their
+        // first reference).
         m_pszAppName = _tcsdup(kAppTitleStr);
         AfxGetModuleState()->m_lpszCurrentAppName = m_pszAppName;
         {
@@ -448,6 +472,8 @@ void TMapEditorApp::OnAppAbout()
     aboutDlg.DoModal();
 }
 
+// Run the message loop; an error that reaches it is reported as fatal and
+// ends the editor.
 VA(0x0045cfc4, 0x166)
 int TMapEditorApp::Run()
 {
@@ -470,6 +496,8 @@ int TMapEditorApp::Run()
     return result;
 }
 
+// The first new map, before the main window exists, starts in the Maps
+// folder.
 VA(0x0045d12a, 0x3c)
 void TMapEditorApp::OnFileNew()
 {
@@ -478,6 +506,7 @@ void TMapEditorApp::OnFileNew()
     CWinApp::OnFileNew();
 }
 
+// After a map opens, its folder becomes the current directory.
 VA(0x0045d166, 0x7b)
 CDocument* TMapEditorApp::OpenDocumentFile(LPCTSTR lpszFileName)
 {
@@ -500,6 +529,9 @@ int TMapEditorApp::ExitInstance()
     return CWinApp::ExitInstance();
 }
 
+// Every ten seconds until the editor quits, kick the idle loop when it
+// has not run for that long, so that autosave and the animations go on
+// while a modal loop or a long operation holds the message loop.
 VA(0x0045d1f2, 0x4c)
 void TMapEditorApp::_watchdog()
 {
@@ -509,6 +541,9 @@ void TMapEditorApp::_watchdog()
     }
 }
 
+// Autosave, then step the animations by the whole 180 ms frames that have
+// passed. While either animation is on and the window is not minimized,
+// ask for more idle time.
 VA(0x0045d23e, 0xa9)
 BOOL TMapEditorApp::OnIdle(LONG lCount)
 {
@@ -534,12 +569,15 @@ BOOL TMapEditorApp::OnIdle(LONG lCount)
     return FALSE;
 }
 
+// An MFC exception in a window procedure goes on to Run's handlers.
 VA(0x0045d2e7, 0x17)
 LRESULT TMapEditorApp::ProcessWndProcException(CException* e, const MSG* pMsg)
 {
     throw e;
 }
 
+// Turning the object animation off resets the objects to their first
+// frame; turning it on while the terrain is still restarts the clock.
 VA(0x0045d2fe, 0x42)
 void TMapEditorApp::OnViewObjectAnimation()
 {
@@ -600,6 +638,7 @@ void TMapEditorApp::OnUpdateViewPassability(CCmdUI* pCmdUI)
     pCmdUI->SetCheck(SOptions::kPassability);
 }
 
+// Apply the options the dialog changed, and repaint the map when it asks.
 VA(0x0045d41f, 0xab)
 void TMapEditorApp::OnToolsOptions()
 {
@@ -631,8 +670,8 @@ void TMapEditorApp::OnViewZoomIn()
     }
 }
 
-// MFC's inline CWaitCursor destructor, kept out of line for the unwind
-// funclets that call it; this file is the first to instantiate it.
+// Evidence: MFC's inline CWaitCursor destructor, kept out of line for the
+// unwind funclets that call it; this file is the first to instantiate it.
 VA_COMPGEN(0x0045d589, 0xd, IMPLICIT_DTOR, CWaitCursor)
 
 VA(0x0045d596, 0x1b)

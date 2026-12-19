@@ -1,7 +1,8 @@
-// ToolkitBase.cpp - the toolkit and tool bar bases (h3maped
-// 0x4c097e..0x4c0f14; Loki h3maped object 62). The tool bar loads its
-// buttons as MFC's CToolBar::LoadToolBar does and updates them through its
-// own command UI while the application idles.
+// The toolkit and tool bar bases. The tool bar loads its buttons as MFC's
+// CToolBar::LoadToolBar does and updates them through its own command UI
+// while the application idles.
+//
+// Evidence: h3maped 0x4c097e..0x4c0f14; Loki h3maped object 62.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -59,6 +60,7 @@ BOOL TToolkitBase::OnCommand(WPARAM wParam, LPARAM lParam)
     return bResult;
 }
 
+// Tool tip text comes from the top-level frame too.
 VA(0x004c0a15, 0x2e)
 void TToolkitBase::OnToolTipText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
@@ -78,6 +80,7 @@ void TToolBarCmdUI::Enable(BOOL bOn)
     m_bEnableChanged = TRUE;
 }
 
+// 1 checks the button, 2 shows it indeterminate, 0 clears both.
 VA(0x004c0a6b, 0x4b)
 void TToolBarCmdUI::SetCheck(int nCheck)
 {
@@ -98,6 +101,8 @@ void TToolBarCmdUI::SetRadio(BOOL bOn)
 
 }  // namespace
 
+// Create the tool bar, load its buttons and wrap them into the given
+// number of rows, sizing the window to fit.
 VA(0x004c0ad3, 0xca)
 TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int numRows)
     : _m_hInst(NULL),
@@ -116,6 +121,10 @@ TToolkitBaseToolBar::TToolkitBaseToolBar(CWnd* pParent, UINT id, unsigned int nu
 VA_COMPGEN(0x004c0b9d, 0x1c, SCALAR_DELETING_DTOR, TToolkitBaseToolBar)
 VA_COMPGEN(0x004c0bb9, 0x43, IMPLICIT_DTOR, TToolkitBaseToolBar)
 
+// Add a button for each command id of the tool bar resource, each with the
+// next image of the bitmap, and a separator 8 pixels wide for each 0. The
+// buttons are 7 pixels wider and higher than their images. Then load the
+// bitmap of the same id in the system colours and keep where it came from.
 VA(0x004c0bfc, 0x205)
 bool TToolkitBaseToolBar::_loadToolBar(UINT id)
 {
@@ -193,6 +202,7 @@ BEGIN_MESSAGE_MAP(TToolkitBaseToolBar, CToolBarCtrl)
     ON_WM_SYSCOLORCHANGE()
 END_MESSAGE_MAP()
 
+// Bring the buttons' states up to date before painting them.
 VA(0x004c0e07, 0x15)
 void TToolkitBaseToolBar::OnPaint()
 {
@@ -200,6 +210,8 @@ void TToolkitBaseToolBar::OnPaint()
     CToolBarCtrl::OnPaint();
 }
 
+// Ask the top-level frame for the state of every button but the
+// separators.
 VA(0x004c0e1c, 0x84)
 LRESULT TToolkitBaseToolBar::OnIdleUpdateCmdUI(WPARAM wParam, LPARAM lParam)
 {

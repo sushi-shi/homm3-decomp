@@ -1,9 +1,11 @@
-// MiniMapWnd.h - the mini map (MiniMapWnd.cpp; Loki h3maped object 56):
-// the whole map layer scaled to a fixed client size with the main view's
-// rectangle drawn over it. The Windows window draws into a 16-bit DIB
-// section back buffer at +0x60 and tints the obstacle area like the map
-// edit window; the layout follows Loki's with the obstacle area after the
-// map (0x7c bytes).
+// The mini map: the whole map layer scaled to a fixed client size with the
+// main view's rectangle drawn over it. It draws into a 16-bit DIB section
+// back buffer and tints the obstacle area like the map edit window. The
+// view rectangle is kept in tiles.
+//
+// Evidence: MiniMapWnd.cpp; Loki h3maped object 56. The back buffer is at
+// +0x60; the layout follows Loki's with the obstacle area after the map
+// (0x7c bytes).
 #ifndef HOMM3_EDITOR_MINIMAPWND_H
 #define HOMM3_EDITOR_MINIMAPWND_H
 

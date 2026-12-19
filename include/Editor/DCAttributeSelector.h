@@ -1,9 +1,11 @@
-// DCAttributeSelector.h - sets one of a DC's attributes for a scope and
-// restores the previous value when it goes out of scope. The attribute is
-// a template argument: the CDC member that sets it, called through VC6's
-// virtual-call thunks (h3maped 0x4bf381 for SetTextColor, 0x487731 for
-// SetBkColor). The rulers keep the text and background colours with it;
-// the class name and its header are not recorded.
+// Sets one of a DC's attributes for a scope and restores the previous
+// value when it goes out of scope. The attribute is a template argument:
+// the CDC member that sets it. The rulers keep the text and background
+// colours with it.
+//
+// Evidence: The member is called through VC6's virtual-call thunks
+// (h3maped 0x4bf381 for SetTextColor, 0x487731 for SetBkColor). The class
+// name and its header are not recorded.
 #ifndef HOMM3_EDITOR_DCATTRIBUTESELECTOR_H
 #define HOMM3_EDITOR_DCATTRIBUTESELECTOR_H
 

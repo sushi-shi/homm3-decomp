@@ -1,12 +1,13 @@
-// ObjectSprites.cpp - the shared object-type and hero-flag sprite tables
-// behind TObjectSpritePtr and THeroFlagSpritePtr (h3maped
-// 0x48fa1b..0x48fdc9; Loki h3maped object 22). Sprites load on first lock
-// and stay loaded; unlocking only checks the table. The tables are
-// released by a function-local TInitializer that initializeObjectSprites
-// registers for exit.
-// No stdafx.h: the map model's sources read no MFC. Retail's guard of
-// initializeObjectSprites' statics lies where $S63 puts it; MFC's headers
-// would make it $S261.
+// The shared object-type and hero-flag sprite tables behind
+// TObjectSpritePtr and THeroFlagSpritePtr. Sprites load on first lock and
+// stay loaded; unlocking only checks the table. The tables are released by
+// a function-local TInitializer that initializeObjectSprites registers for
+// exit. The map model's sources read no MFC, so this file does without
+// stdafx.h.
+//
+// Evidence: h3maped 0x48fa1b..0x48fdc9; Loki h3maped object 22. The guard
+// of initializeObjectSprites' statics lies where $S63 puts it; MFC's
+// headers would make it $S261.
 #include "Editor/common.h"
 #include "terrain.h"
 
@@ -25,6 +26,7 @@
 
 namespace {
 
+// The object sprites by image number, and the hero flags by player.
 DATA(0x005a2268) vector<const CSprite*> apObjectSprite;
 VA_COMPGEN(0x0048fbef, 0x28, STATIC_ATEXIT, apObjectSprite)
 VA_COMPGEN(0x0048fc17, 0xa, STATIC_DTOR, apObjectSprite)
@@ -37,6 +39,8 @@ public:
     ~TInitializer();
 };
 
+// Release every loaded sprite, then rebuild the object table empty in
+// place so that its storage is freed too.
 VA(0x0048fc51, 0x72)
 TInitializer::~TInitializer()
 {
@@ -52,14 +56,15 @@ TInitializer::~TInitializer()
         if (*ppSprite != NULL)
             ResourceManager::Dispose(const_cast<CSprite*>(*ppSprite));
     }
-    // Loki 0x81771da destroys the vector at 0x8509690, then 0x81771ee
-    // calls placement new on that same address.
+    // Evidence: Loki 0x81771da destroys the vector at 0x8509690, then
+    // 0x81771ee calls placement new on that same address.
     apObjectSprite.~vector<const CSprite*>();
     new (&apObjectSprite) vector<const CSprite*>();
 }
 
 }  // namespace
 
+// Called once at startup, so that the tables are released at exit.
 VA(0x0048fcc3, 0x1c)
 void initializeObjectSprites()
 {
@@ -68,6 +73,8 @@ void initializeObjectSprites()
     DATA(0x005a223c) static TInitializer initializer;
 }
 
+// The object type's sprite, loaded by its image name on first use; the
+// table grows to the largest image number asked for.
 VA(0x0048fce9, 0x93)
 const CSprite* TObjectSpritePtr::_lockSprite(const TObjectType& objType)
 {
@@ -88,6 +95,8 @@ void TObjectSpritePtr::_unlockSprite(const TObjectType& objType)
     assert(apObjectSprite[objType.getImageNum()] != NULL);
 }
 
+// The player's hero flag sprite, af00e.def to af07e.def, loaded on first
+// use.
 VA(0x0048fd7c, 0x4d)
 const CSprite* THeroFlagSpritePtr::_lockSprite(TPlayer player)
 {

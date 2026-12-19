@@ -1,7 +1,8 @@
-// ToolkitWnd.cpp - the toolkit window (h3maped 0x4c0f14..0x4c16f0; Loki
-// h3maped object 61). It creates the five toolkits and the object palette
+// The toolkit window. It creates the five toolkits and the object palette
 // as its children, takes the largest of their minimum sizes as its own and
 // shows one of them at a time, sized to its client area.
+//
+// Evidence: h3maped 0x4c0f14..0x4c16f0; Loki h3maped object 61.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -119,8 +120,10 @@ void TToolkitWnd::setPlayer(TPlayer player)
     _m_pObjectPaletteWnd->setPlayer(player);
 }
 
-// The map frame's view-rect forwarder is this body's /OPT:ICF twin, and
-// onPaletteGrabObject folds into the frame's (0x46fab3).
+// The palette's questions go to the window's own client.
+//
+// Evidence: The map frame's view-rect forwarder is this body's /OPT:ICF
+// twin, and onPaletteGrabObject folds into the frame's (0x46fab3).
 VA(0x004c164c, 0x14)
 bool TToolkitWnd::onPaletteCanCreateObject(TObjectPaletteWnd* pPaletteWnd, const TObjectType& objType)
 {
@@ -136,6 +139,7 @@ void TToolkitWnd::onPaletteGrabObject(TObjectPaletteWnd* pPaletteWnd, const TObj
     _m_pClient->onToolkitGrabObject(this, objType);
 }
 
+// Hide the pane shown and show another over the whole window.
 VA(0x004c1660, 0x5f)
 void TToolkitWnd::_showPane(CWnd* pPane)
 {
@@ -158,6 +162,7 @@ BEGIN_MESSAGE_MAP(TToolkitWnd, CWnd)
     ON_WM_SIZE()
 END_MESSAGE_MAP()
 
+// The pane shown follows the window's size once the panes exist.
 VA(0x004c16c5, 0x2b)
 void TToolkitWnd::OnSize(UINT nType, int cx, int cy)
 {

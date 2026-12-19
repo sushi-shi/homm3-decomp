@@ -1,12 +1,24 @@
-// ObjectPaletteWnd.cpp - the object palette (h3maped 0x48bbbe..0x48d4da;
-// Loki h3maped object 67). Three columns of object frames for the current
+// The object palette. Three columns of object frames for the current
 // slot's object types, scrolled by the window's vertical scroll bar. Each
 // frame shows the object's shadow and sprite (with the player's flag for
-// heroes) drawn into a DIB section and stretched into the frame; frames of
+// heroes) drawn into a DIB section and shrunk into the frame; frames of
 // objects the client cannot place are drawn on the button face. Each
 // visible frame is a tool tip tool that names its object, and the context
-// menu key shows the object's help. Without the Shadow of Death data the
+// menu shows the object's help. Unless the installation is Complete, the
 // palette leaves out the Conflux hero classes and town.
+//
+// The frames are 66 pixels square, three to a row; the scroll position is
+// in pixels:
+//
+//     +------+------+------+   y = -scrollPos
+//     |  0   |  1   |  2   |
+//   --+------+------+------+-- client top
+//     |  3   |  4   |  5   |   object index =
+//     +------+------+------+     (y + scrollPos) / 66 * 3 + x / 66
+//     |  6   |      |      |   frames past the last object are empty
+//     +------+------+------+
+//
+// Evidence: h3maped 0x48bbbe..0x48d4da; Loki h3maped object 67.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -58,8 +70,11 @@ LRESULT TObjectPaletteWndToolTip::OnDisableModal(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
+// The size of an object's frame.
 DATA(0x005a20d8) const CSize TObjectPaletteWnd::s_kObjFrameSize(66, 66);
 
+// Create the window and its tool tip, and collect each slot's object types
+// from the object type table; the hero slot lists the hero classes first.
 VA(0x0048bdb9, 0x23a)
 TObjectPaletteWnd::TObjectPaletteWnd(CWnd* pParent, TObjectPaletteWndClient* pClient)
     : _m_pClient(pClient),
@@ -112,6 +127,7 @@ TObjectPaletteWnd::~TObjectPaletteWnd()
 {
 }
 
+// Show another slot at its saved scroll position, kept within its rows.
 VA(0x0048c0a5, 0xdf)
 void TObjectPaletteWnd::setSlot(TObjectSlot newSlot)
 {
@@ -136,6 +152,8 @@ void TObjectPaletteWnd::setSlot(TObjectSlot newSlot)
     UpdateWindow();
 }
 
+// Heroes carry the player's flag, and the client may allow other objects:
+// ask again for every visible frame and repaint.
 VA(0x0048c1b2, 0x73)
 void TObjectPaletteWnd::setPlayer(TPlayer newPlayer)
 {
@@ -152,6 +170,8 @@ void TObjectPaletteWnd::setPlayer(TPlayer newPlayer)
     UpdateWindow();
 }
 
+// Three frames and the scroll bar wide, one frame high, inside the client
+// edge.
 VA(0x0048c225, 0x3c)
 CSize TObjectPaletteWnd::getMinSize() const
 {
@@ -159,6 +179,17 @@ CSize TObjectPaletteWnd::getMinSize() const
                  s_kObjFrameSize.cy + ::GetSystemMetrics(SM_CYEDGE) * 2);
 }
 
+// Add a tool tip tool for each visible frame, its id the object's index
+// plus one, and ask the client which of them can be placed. The tools are
+// clipped to the client area:
+//
+//     client top    +------+------+------+  first visible row: from the
+//                   |      |      |      |  client top to the row's end
+//                   +------+------+------+
+//                   |      |      |      |  middle rows: whole frames
+//                   +------+------+------+
+//                   |      |      |      |  last visible row: down to the
+//     client bottom +------+------+------+  client bottom
 VA(0x0048c261, 0x226)
 void TObjectPaletteWnd::_setupTools(int height)
 {
@@ -237,6 +268,7 @@ BEGIN_MESSAGE_MAP(TObjectPaletteWnd, CWnd)
     ON_MESSAGE(WM_IDLEUPDATECMDUI, OnIdleUpdateCmdUI)
 END_MESSAGE_MAP()
 
+// A new size needs a new back buffer, scroll range and tools.
 VA(0x0048c4eb, 0xb0)
 void TObjectPaletteWnd::OnSize(UINT nType, int cx, int cy)
 {
@@ -267,6 +299,20 @@ void TObjectPaletteWnd::OnWindowPosChanging(WINDOWPOS* lpwndpos)
     CWnd::OnWindowPosChanging(lpwndpos);
 }
 
+// Draw the frames under the clip box into the back buffer. Each frame is a
+// rectangle on the window colour, or on the button face when the client
+// cannot place the object. The object's shadow, then its sprite (translucent
+// when it cannot be placed), each with the player's flag for a hero, are
+// drawn into a 256 x 192 image, which is shrunk to fit inside the frame's
+// border, keeping its proportions, and centred:
+//
+//     +----------------+   frame, 66 x 66
+//     |+--------------+|   1-pixel border
+//     ||   +------+   ||
+//     ||   |sprite|   ||   at most 64 x 64, never enlarged
+//     ||   +------+   ||
+//     |+--------------+|
+//     +----------------+
 VA(0x0048c5ea, 0x6d3)
 void TObjectPaletteWnd::OnPaint()
 {
@@ -295,8 +341,10 @@ void TObjectPaletteWnd::OnPaint()
     TColor flagColor = akPlayerColor[_m_player + 1];
 
     for (unsigned int row = firstRow; row < lastRow; row++) {
-        // The row start and column bound stay 3: spelled _s_kNumColumns, either
-        // lowers this function to 99.96%.
+        // The row's first object and the column count: three columns.
+        //
+        // Evidence: The row start and column bound stay 3: spelled
+        // _s_kNumColumns, either lowers this function to 99.96%.
         unsigned int tool = row * 3;
         CRect toolRect;
         toolRect.top = row * s_kObjFrameSize.cy - scrollPos;
@@ -375,6 +423,8 @@ void TObjectPaletteWnd::OnPaint()
     dc.BitBlt(rect.left, rect.top, rect.Width(), rect.Height(), &memDC, rect.left, rect.top, SRCCOPY);
 }
 
+// Scroll by a frame for a line and by the client height for a page,
+// within the slot's rows, and set the tools up for the new position.
 VA(0x0048ccbd, 0x141)
 void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
@@ -423,6 +473,7 @@ void TObjectPaletteWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBa
     CWnd::OnVScroll(nSBCode, nPos, pScrollBar);
 }
 
+// A click on an object's frame hands the object to the client.
 VA(0x0048cdfe, 0x75)
 void TObjectPaletteWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
@@ -436,6 +487,7 @@ void TObjectPaletteWnd::OnLButtonDown(UINT nFlags, CPoint point)
     CWnd::OnLButtonDown(nFlags, point);
 }
 
+// The tool tip sees the mouse messages.
 VA(0x0048ce73, 0x53)
 BOOL TObjectPaletteWnd::PreTranslateMessage(MSG* pMsg)
 {
@@ -453,6 +505,9 @@ BOOL TObjectPaletteWnd::PreTranslateMessage(MSG* pMsg)
     return CWnd::PreTranslateMessage(pMsg);
 }
 
+// A tool's text is its object's name: the artifact, hero class, town,
+// creature, mine, bank, dwelling, resource or garrison type's for those,
+// the object type's for the rest.
 VA(0x0048cec6, 0x193)
 BOOL TObjectPaletteWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
@@ -520,6 +575,7 @@ BOOL TObjectPaletteWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResu
     return TRUE;
 }
 
+// The context menu over an object's frame shows the object's help.
 VA(0x0048d059, 0x74)
 void TObjectPaletteWnd::OnContextMenu(CWnd* pWnd, CPoint point)
 {
@@ -554,6 +610,7 @@ LRESULT TObjectPaletteWnd::OnIdleUpdateCmdUI(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
+// The open hand over an object, the arrow elsewhere.
 VA(0x0048d18e, 0x75)
 void TObjectPaletteWnd::OnMouseMove(UINT nFlags, CPoint point)
 {

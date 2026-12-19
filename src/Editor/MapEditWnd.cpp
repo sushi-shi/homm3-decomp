@@ -1,11 +1,26 @@
-// MapEditWnd.cpp - the map edit window (h3maped 0x4690fd..0x46f4ce; Loki
-// h3maped object 55). The Windows window keeps Loki's model: the layer is
-// drawn into an off-screen 16-bit image, here a DIB section selected into a
-// memory DC, and the selection, brush and fill frames are XORed over it
-// with a white pen. Scrolling goes through the window's own scroll bars,
-// with deferred scroll repaints posted as WM_USER, and the middle button
-// hands over to the panner. Objects are copied to the clipboard in a
-// format registered per editor window id.
+// The map edit window. The layer is drawn into an off-screen 16-bit image,
+// a DIB section selected into a memory DC, and the selection, brush and
+// fill frames are XORed over it with a white pen. Scrolling goes through
+// the window's own scroll bars, with the repaint after a scroll deferred
+// to a posted WM_USER, and the middle button hands over to the panner.
+// Objects go to the clipboard in a format the first edit window registers.
+//
+// Cells and client pixels, with tile the zoom's tile size (32, 16 or 8):
+//
+//     pixel = (cell - view position) * tile
+//
+//     view position
+//     +-----+-----+-----+--      an object's location is its bottom
+//     |     |     |     |        right cell; it covers the cells from
+//     +-----+-----+-----+--      location - size + 1 to its location
+//     |     | ### | ### |
+//     +-----+-----+-----+--      it is drawn from that cell's bottom
+//     |     | ### | ##@ |        right pixel:
+//     +-----+-----+-----+--      (location + 1 - view position) * tile - 1
+//                       @ = location
+//
+// Evidence: h3maped 0x4690fd..0x46f4ce; Loki h3maped object 55. The window
+// keeps Loki's model, with a DIB section for the off-screen image.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -31,9 +46,12 @@
 #include "Editor/T16bppPalette.h"
 #include "Editor/resource.h"
 
-// The window's timers: the mouse-leave poll, the brush's tile poll, the
-// grab delay and auto-scrolling (Loki's names for the last two and the
-// auto-scroll period; Windows polls the brush at the same 50 ms).
+// The window's timers and their periods in milliseconds: the mouse-leave
+// poll, the brush's poll (it hides the brush when the cursor leaves), the
+// grab delay and auto-scrolling.
+//
+// Evidence: Loki's names for the last two and the auto-scroll period;
+// Windows polls the brush at the same 50 ms.
 const int kMouseLeaveTimer = 2;
 const int kMouseLeavePeriod = 100;
 const int kBrushTimer = 3;
@@ -44,6 +62,8 @@ const int kAutoScrollPeriod = 50;
 
 namespace {
 
+// The object clipboard format and the cursors over an object and while
+// dragging one; the first edit window sets them up.
 DATA(0x005a1c20) UINT objectClipboardFormat = 0;
 DATA(0x005a1c24) HCURSOR hPointingHandCursor = NULL;
 DATA(0x005a1c28) HCURSOR hClosedHandCursor = NULL;
@@ -54,9 +74,15 @@ VA_COMPGEN(0x004692d1, 0x13, STATIC_CTOR, khArrowCursor)
 DATA(0x005a1bf0) HCURSOR khNoCursor = ::LoadCursor(NULL, IDC_NO);
 VA_COMPGEN(0x004692e4, 0x13, STATIC_CTOR, khNoCursor)
 
-// The mouse wheel's scroll line count: MFC's _AfxGetMouseScrollLines as a
-// function object (Loki keeps the class with an empty operator()). The
-// count is cached once read; a forced read asks again.
+// The mouse wheel's scroll line count, found as MFC's
+// _AfxGetMouseScrollLines finds it, as a function object. The count is
+// cached once read; after refresh (a setting change) the next call asks
+// again. It asks the MSWheel window first, when its message registers
+// (_m_registeredMessage 2; 1 when that failed, 0 before trying), then the
+// registry on Windows before version 4 (NT 3.51), or the system setting on
+// Windows NT 4 and later; otherwise (Windows 95 and 98) it is 3.
+//
+// Evidence: Loki keeps the class with an empty operator().
 class TGetMouseScrollLinesFunc {
 public:
     TGetMouseScrollLinesFunc()
@@ -183,6 +209,11 @@ typedef TDCAttributeSelector<int, &CDC::SetBkMode> TBkModeSelector;
 
 }  // namespace
 
+// Register the object clipboard format, load the hand cursors and register
+// the window class, each once for all edit windows; then create the window
+// with both scroll bars, its panner and its tool tip control. The number
+// in the clipboard format's name is the object format version, so only an
+// editor of the same version pastes the objects.
 VA(0x004695f2, 0x373)
 TMapEditWnd::TMapEditWnd(CWnd* pParent, TMapEditingWnd::TController* pController, int id, const TGameMap* pMap,
                          const TGameMapMask* pObstacleMask, bool bSecondLayer, TZoom zoom, bool bShowGrid,
@@ -262,6 +293,7 @@ TMapEditWnd::~TMapEditWnd()
     delete _m_pPanner;
 }
 
+// Let go of the map: drop the selection and the tool tip.
 VA(0x00469a32, 0x43)
 void TMapEditWnd::clearMap()
 {
@@ -275,6 +307,8 @@ void TMapEditWnd::clearMap()
     _m_pObstacleMask = NULL;
 }
 
+// Show another map or layer: drop the selection and the tool tip, scroll
+// back to the top left cell, forget the cursor's cell and repaint it all.
 VA(0x00469a75, 0xdd)
 void TMapEditWnd::setMapLayer(const TGameMap* pNewMap, const TGameMapMask* pNewObstacleMask, bool bNewSecondLayer)
 {
@@ -301,6 +335,10 @@ void TMapEditWnd::setMapLayer(const TGameMap* pNewMap, const TGameMapMask* pNewO
     update(CRect(origin, size));
 }
 
+// Move the view's top left cell. A pending paint is finished first (with
+// a pending scroll repaint); the cursor's cell is cleared on each axis that
+// moved, the brush or fill frame and the tool tip go, and the move is
+// added to the scroll delta that the posted WM_USER repaints.
 VA(0x00469b52, 0x176)
 void TMapEditWnd::moveViewRect(const CPoint& pos)
 {
@@ -340,6 +378,8 @@ void TMapEditWnd::moveViewRect(const CPoint& pos)
     }
 }
 
+// Repaint a rectangle of cells. It reaches half a tile further down for
+// the roads, which are drawn half a tile below their cells.
 VA(0x00469cc8, 0x8c)
 void TMapEditWnd::update(const CRect& rect)
 {
@@ -354,6 +394,9 @@ void TMapEditWnd::update(const CRect& rect)
         InvalidateRect(&invalidRect, FALSE);
 }
 
+// Change the zoom and keep the view centred where it was: the top left
+// cell moves by half the change in view size, within the map. The scroll
+// bars get the new pages and the controller the new view rectangle.
 VA(0x00469d54, 0x19c)
 void TMapEditWnd::setZoom(TZoom newZoom)
 {
@@ -407,6 +450,8 @@ void TMapEditWnd::showPassability(bool bShow)
     }
 }
 
+// Select an object (s_kInvalidObjID for none) in selection mode: the old
+// frame is XORed off the screen, the new one drawn, and the controller told.
 VA(0x00469f30, 0x8f)
 void TMapEditWnd::selectObject(unsigned int objID)
 {
@@ -421,6 +466,10 @@ void TMapEditWnd::selectObject(unsigned int objID)
     }
 }
 
+// Float an object under the cursor (a grab, a copy or a paste): capture
+// the mouse, centre the object on the cursor and show the closed hand, or
+// the no-entry cursor while the object is in view where it cannot be
+// placed; then paint it.
 VA(0x00469fbf, 0x1c1)
 void TMapEditWnd::grabObject(const TGUIGameObject& obj)
 {
@@ -455,6 +504,7 @@ void TMapEditWnd::grabObject(const TGUIGameObject& obj)
     }
 }
 
+// After an undo: drop the selection and the tool tip and repaint the layer.
 VA(0x0046a180, 0x73)
 void TMapEditWnd::onUndo()
 {
@@ -469,6 +519,7 @@ void TMapEditWnd::onUndo()
     update(rect);
 }
 
+// An object left the layer: forget it as the selection or the tool tip's.
 VA(0x0046a1f3, 0x3d)
 void TMapEditWnd::onObjectRemoved(unsigned int removedObjID)
 {
@@ -482,6 +533,14 @@ void TMapEditWnd::onObjectRemoved(unsigned int removedObjID)
         _clearToolTipObj();
 }
 
+// Advance the animations by frameNum frames and repaint the animated
+// objects in view; bForce also repaints the animated ground and river
+// cells, one run of neighbouring cells of a row at a time. In selection
+// mode the tool tip then follows the object under the cursor, which may
+// have moved.
+//
+//     row   . . # # # . # # . .     # animated ground or river
+//               +---+   +-+         one rectangle for each run
 VA(0x0046a230, 0x382)
 void TMapEditWnd::animate(unsigned int frameNum, bool bForce)
 {
@@ -578,6 +637,7 @@ const TGameMap::TLayer& TMapEditWnd::_getMapLayer() const
     return _m_pMap->getLayer(_m_bSecondLayer);
 }
 
+// Restart every animation at its first frame.
 VA(0x0046a5c6, 0x14)
 void TMapEditWnd::resetAnimation()
 {
@@ -585,6 +645,8 @@ void TMapEditWnd::resetAnimation()
     Invalidate(FALSE);
 }
 
+// Bring an object into view: unless its whole extent is in view already,
+// centre the view on it, within the map.
 VA(0x0046a5da, 0x140)
 void TMapEditWnd::makeVisible(unsigned int objID)
 {
@@ -626,6 +688,7 @@ void TMapEditWnd::fillMode()
     _setMode(_eModeFill);
 }
 
+// Start auto-scrolling for a drag; the timer polls the cursor.
 VA(0x0046a743, 0x52)
 void TMapEditWnd::_turnAutoScrollOn()
 {
@@ -647,6 +710,27 @@ inline void TMapEditWnd::_turnAutoScrollOff()
     _m_bAutoScrollOn = false;
 }
 
+// Set the auto-scroll speeds from the cursor. Within 16 pixels of the
+// client's edge, or outside it (the window has the capture), the view
+// scrolls toward that side. The distance d is 33 on the band's innermost
+// pixel and grows by one with each pixel outward; a step of one cell takes
+// 1440000 / (d * d) ms, at most 1200 (near the inner edge), 625 on the
+// client's edge, and at least 30 farther out.
+//
+//     +----------------------------------+  client
+//     |  16 pixel band                   |
+//     |  +----------------------------+  |
+//     |  |                            |  |
+//     |  |  no auto-scroll            |  |
+//     |  |                            |  |
+//     |  +----------------------------+  |
+//     |                                  |
+//     +----------------------------------+
+//
+// When a direction starts or turns round, the first step comes with the
+// next timer tick. When only the speed changes, the wait for the next step
+// changes by the difference in step time, and steps that thereby fall due
+// are taken at once.
 VA(0x0046a795, 0x247)
 void TMapEditWnd::_handleAutoScroll(const CPoint& point)
 {
@@ -707,6 +791,9 @@ void TMapEditWnd::_handleAutoScroll(const CPoint& point)
     _generateMouseMove();
 }
 
+// Leave the old mode (the selection and the tool tip, or the brush or the
+// fill rectangle go) and enter the new one; the brush shows at once when
+// the cursor is over the window.
 VA(0x0046a9dc, 0x91)
 void TMapEditWnd::_setMode(_TMode newMode)
 {
@@ -740,6 +827,8 @@ void TMapEditWnd::_setMode(_TMode newMode)
     }
 }
 
+// Make an object the tool tip's: its extent in pixels becomes the tool's
+// rectangle, and the cursor the pointing hand.
 VA(0x0046aa6d, 0xaa)
 void TMapEditWnd::_setToolTipObj(unsigned int objID)
 {
@@ -762,6 +851,7 @@ void TMapEditWnd::_clearToolTipObj()
     _m_toolTipObjID = TGameMap::TLayer::s_kInvalidObjID;
 }
 
+// Show the brush and start the poll that hides it when the cursor leaves.
 VA(0x0046ab4c, 0x5b)
 void TMapEditWnd::_turnBrushOn()
 {
@@ -783,6 +873,7 @@ void TMapEditWnd::_turnBrushOff()
     _m_bBrushOn = false;
 }
 
+// Move or resize the brush: its frame is XORed off and drawn again.
 VA(0x0046abfa, 0x81)
 void TMapEditWnd::_setBrushPos(const CPoint& pos)
 {
@@ -810,6 +901,7 @@ void TMapEditWnd::_setBrushSize(const CSize& brushSize)
         _m_brushSize = brushSize;
 }
 
+// The fill rectangle is shown and hidden through the brush's flag.
 VA(0x0046acfc, 0x48)
 void TMapEditWnd::_turnFillRectOff()
 {
@@ -844,6 +936,14 @@ void TMapEditWnd::_setFillRectDragPos(const CPoint& pos)
     _drawBrush(&dc);
 }
 
+// XOR a one-pixel frame over the selected object's outermost pixels;
+// drawing it again removes it.
+//
+//     location - size + 1
+//     +-----------+
+//     |           |
+//     |         @ |    @ = location
+//     +-----------+
 VA(0x0046ae29, 0x127)
 void TMapEditWnd::_drawSelectionFrame(CDC* pDC)
 {
@@ -870,6 +970,8 @@ void TMapEditWnd::_drawSelectionFrame(CDC* pDC)
     pDC->LineTo(frameRect.left, frameRect.top);
 }
 
+// XOR the brush frame (from its top left cell) or the fill rectangle's
+// frame, as the selection frame.
 VA(0x0046af50, 0x1d2)
 void TMapEditWnd::_drawBrush(CDC* pDC)
 {
@@ -911,10 +1013,20 @@ inline void drawCellHatchedRect(CDC* pDC, CPen* pPen, CBrush* pBrush, const CPoi
 
 }  // namespace
 
-// Draws the layer into the back buffer, the floating object and the panner
-// over it, and blits the rectangle to the DC; the back buffer then gets back
-// what lay under the floating object and the panner, and the XOR frames are
-// redrawn into it so that it holds the plain layer with the frames.
+// Paint a client rectangle: draw the layer into the back buffer, put the
+// selection or brush frame, the floating object and the panner over it,
+// and copy the rectangle to the DC. The back buffer then gets back what
+// lay under the panner and the floating object, and the frames are XORed
+// again, which removes them, so that it holds just the layer.
+//
+//     back buffer                      screen
+//     1 the layer
+//     2 the selection or brush frame
+//     3 the floating object (what lies under it saved first)
+//     4 the panner (likewise)
+//                                 -->  5 copy of the rectangle
+//     6 the panner's area restored, the brush XORed off, the floating
+//       object's area restored, the selection frame XORed off
 VA(0x0046b122, 0x549)
 void TMapEditWnd::_paintRect(CDC* pDC, CRect& rect)
 {
@@ -1010,12 +1122,35 @@ inline TViewportOrgOffsetter::~TViewportOrgOffsetter()
 
 }  // namespace
 
-// Each tile layer draws into the back buffer's first dirty row through the
-// bitmap's row accessor (Loki's getImgLine); its inline argument binding
-// fixes retail's rect.top load ahead of the pixel base. Retail keeps the
-// passability cell position in one point whose y is set per row and x per
-// cell. Loki MapEditWnd.cpp:1123 clamps the
-// road pass at the first map row.
+// Draw the cells under a client rectangle into the back buffer, in passes:
+// ground, rivers, roads, the underlay objects, the shadows, the other
+// objects, then the obstacle tool's area, the grid and the passability
+// overlay; whatever lies beyond the map is filled with the window colour.
+// Tiles are drawn from their cell's top left pixel, relative to the
+// rectangle; objects cell by cell from the cell's bottom right pixel, each
+// told which of its cells it is (counted left and up from its location).
+// Roads are drawn half a tile lower than their cells, so their pass starts
+// a row higher:
+//
+//              ground, river     road
+//     row y    [  tile y   ]
+//                                [  tile y   ]
+//     row y+1  [  tile y+1 ]
+//                                [  tile y+1 ]
+//
+// The underlay pass stops at a cell's first other object (a cell lists its
+// underlays first). The obstacle area mixes blue into its tiles, half for
+// an obstacle tile and a quarter for a clear one. The grid draws each
+// cell's first and last pixel column and row in black. The passability
+// overlay tints and frames a cell yellow where it is an object's trigger
+// cell (its entrance), or else red where an object blocks it; the first
+// object at the cell that is either decides.
+//
+// Evidence: Each tile layer draws into the back buffer's first dirty row
+// through the bitmap's row accessor (Loki's getImgLine); its inline
+// argument binding fixes the rect.top load ahead of the pixel base. The
+// passability cell position is one point whose y is set per row and x per
+// cell. Loki MapEditWnd.cpp:1123 clamps the road pass at the first map row.
 VA(0x0046b686, 0xc4b)
 void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
 {
@@ -1127,8 +1262,11 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
                 }
                 if (left + cellWidth > rect.right)
                     cellWidth = rect.right - left;
-                // 2 and 1 are TGameMapMask::eTileObstacle and eTileClear; the
-                // lever-flagged body keeps the numbers.
+                // 2 is an obstacle tile (TGameMapMask::eTileObstacle), 1 a
+                // clear one (eTileClear).
+                //
+                // Evidence: the body is the lever-flagged exact form, which
+                // keeps the numbers.
                 int state = _m_pObstacleMask->getTileState(cell.x, cell.y, _m_bSecondLayer);
                 if (state == 2) {
                     TRGB color = {0, 0, 0xff};
@@ -1223,9 +1361,11 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
 
 namespace {
 
-// A cell's tile rectangle drawn with the pen and brush (the passability
-// overlay's frames; Loki's hatches the cell instead). Loki defines it inline
-// in MapEditWnd.cpp's anonymous namespace (h3maped 0x8380c20,
+// Draw a cell's tile rectangle with the pen and brush (the passability
+// overlay's frames, with the null brush).
+//
+// Evidence: Loki's hatches the cell instead. Loki defines it inline in
+// MapEditWnd.cpp's anonymous namespace (h3maped 0x8380c20,
 // drawCellHatchedRect__31_GLOBAL_.N.MapEditWnd.cpp...).
 VA(0x0046c309, 0x7d)
 inline void drawCellHatchedRect(CDC* pDC, CPen* pPen, CBrush* pBrush, const CPoint& pos, TZoom zoom)
@@ -1238,6 +1378,10 @@ inline void drawCellHatchedRect(CDC* pDC, CPen* pPen, CBrush* pBrush, const CPoi
 
 }  // namespace
 
+// Send the window a WM_MOUSEMOVE at the cursor with the current key and
+// button state, when the cursor is over the client area or the window has
+// the capture, so that the brush, the floating object and the cursor's
+// cell follow a scroll.
 VA(0x0046c386, 0xfe)
 void TMapEditWnd::_generateMouseMove()
 {
@@ -1258,8 +1402,12 @@ void TMapEditWnd::_generateMouseMove()
     }
 }
 
-// Streams the selected object to the clipboard in the editor's format.
-// Retail EH table 0x569b78 catches const runtime_error& before CException*.
+// Stream the selected object to the clipboard in the editor's format and
+// keep its data handle; false when the clipboard cannot be opened or
+// written.
+//
+// Evidence: The EH table 0x569b78 catches const runtime_error& before
+// CException*.
 VA(0x0046c484, 0x16c)
 bool TMapEditWnd::_copySelectedObject()
 {
@@ -1292,6 +1440,10 @@ bool TMapEditWnd::_copySelectedObject()
     return true;
 }
 
+// The object under a client point (s_kInvalidObjID for none): of the
+// objects at the point's cell, the last one whose sprite has a pixel at the
+// point, which is the one drawn on top. The sprite is tested at the
+// point's offset from the object's bottom right pixel.
 VA(0x0046c5f0, 0x12e)
 TMapLayerObjectID TMapEditWnd::_pickObject(const CPoint& point) const
 {
@@ -1313,6 +1465,16 @@ TMapLayerObjectID TMapEditWnd::_pickObject(const CPoint& point) const
     return pickedID;
 }
 
+// The floating object's location (bottom right cell) with the object
+// centred on the cursor.
+//
+//     +---+---+---+
+//     |   |   |   |
+//     +---+---+---+     x  cursor
+//     |   | x |   |     @  location
+//     +---+---+---+
+//     |   |   | @ |
+//     +---+---+---+
 VA(0x0046c71e, 0x63)
 CPoint TMapEditWnd::_computeFloatingObjPos(const CPoint& point) const
 {
@@ -1322,6 +1484,7 @@ CPoint TMapEditWnd::_computeFloatingObjPos(const CPoint& point) const
                   (point.y + ((_m_pFloatingObj->getHeight() - 1) * tileSize >> 1)) / tileSize + _m_viewPos.y);
 }
 
+// The cells the floating object covers at a location.
 VA(0x0046c781, 0x4e)
 CRect TMapEditWnd::_computeFloatingObjRect(const CPoint& tilePos) const
 {
@@ -1330,6 +1493,8 @@ CRect TMapEditWnd::_computeFloatingObjRect(const CPoint& tilePos) const
                  CSize(_m_pFloatingObj->getWidth(), _m_pFloatingObj->getHeight()));
 }
 
+// The view's size in whole cells for a client size: at least one, at most
+// the map's.
 VA(0x0046c7cf, 0x90)
 CSize TMapEditWnd::_computeViewRectSize(int cx, int cy) const
 {
@@ -1339,6 +1504,10 @@ CSize TMapEditWnd::_computeViewRectSize(int cx, int cy) const
                  clamp(1, int(cy / tileSize), int(_m_pMap->getHeight())));
 }
 
+// The brush's top left cell for a client point: the brush is centred on
+// the cursor and kept inside the cells in view (a partly visible last
+// column or row counts), or inside the map when it is not smaller than the
+// view.
 VA(0x0046c85f, 0x1a3)
 CPoint TMapEditWnd::_computeBrushPos(const CPoint& point) const
 {
@@ -1367,6 +1536,8 @@ CPoint TMapEditWnd::_computeBrushPos(const CPoint& point) const
     return pos;
 }
 
+// The fill rectangle: the anchor and drag cells are opposite corners, both
+// inside it.
 VA(0x0046ca02, 0x5a)
 CRect TMapEditWnd::_computeFillRect() const
 {
@@ -1388,6 +1559,7 @@ CRect TMapEditWnd::_computeFillRect() const
     return rect;
 }
 
+// The cell under a client point, kept inside the cells in view.
 VA(0x0046ca5c, 0x105)
 CPoint TMapEditWnd::_computeFillRectDragPos(const CPoint& point) const
 {
@@ -1410,6 +1582,7 @@ CPoint TMapEditWnd::_computeFillRectDragPos(const CPoint& point) const
     return pos;
 }
 
+// The panner can pan along an axis where the view is smaller than the map.
 VA(0x0046cb61, 0x35)
 bool TMapEditWnd::canPanHorizontally()
 {
@@ -1428,6 +1601,7 @@ bool TMapEditWnd::canPanVertically()
            && scrollInfo.nPage <= unsigned(scrollInfo.nMax - scrollInfo.nMin);
 }
 
+// Move the view by a number of cells, within the map.
 VA(0x0046cbcb, 0xd0)
 void TMapEditWnd::pan(int dx, int dy)
 {
@@ -1483,6 +1657,8 @@ BEGIN_MESSAGE_MAP(TMapEditWnd, TMapEditingWnd)
     ON_NOTIFY_EX(TTN_NEEDTEXT, 0, OnToolTipNeedText)
 END_MESSAGE_MAP()
 
+// A new client size: a new back buffer and scroll bar pages, and the view
+// moved back inside the map when the larger view would overhang it.
 VA(0x0046cca1, 0x105)
 void TMapEditWnd::OnSize(UINT nType, int cx, int cy)
 {
@@ -1510,6 +1686,8 @@ void TMapEditWnd::OnSize(UINT nType, int cx, int cy)
     _m_pController->onSizeMapViewRect(this, viewRectSize);
 }
 
+// Scroll by a column, a page or to either end; the controller moves the
+// view. OnVScroll does the same for rows.
 VA(0x0046cda6, 0xb6)
 void TMapEditWnd::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
 {
@@ -1596,7 +1774,7 @@ void TMapEditWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         _m_pController->onMoveMapViewRect(this, CPoint(_m_viewPos.x, newPos));
 }
 
-// Paints the update region's rectangles one by one through the back buffer.
+// Paint the update region's rectangles one by one through the back buffer.
 VA(0x0046cf12, 0x16a)
 void TMapEditWnd::OnPaint()
 {
@@ -1626,6 +1804,17 @@ void TMapEditWnd::OnPaint()
 VA_COMPGEN(0x0046d07c, 0x1c, SCALAR_DELETING_DTOR, CRgn)
 VA_COMPGEN(0x0046d098, 0x29, IMPLICIT_DTOR, CRgn)
 
+// Track the cell under the cursor while it is inside (the mouse-leave
+// timer notices when it leaves), then by mode:
+// - selection: move the floating object with the cursor, or turn a press
+//   on an object into a grab once the cursor leaves the double-click
+//   rectangle around the press;
+// - brush: show the brush around the cursor and, while dragging, report
+//   each new brush position;
+// - fill: while dragging, move the fill rectangle's free corner.
+// The floating object is repainted in one go where its old and new
+// rectangles overlap; otherwise the old place is copied back from the back
+// buffer and the object drawn at the new one.
 VA(0x0046d0c1, 0xacd)
 void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
 {
@@ -1769,7 +1958,9 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
             }
         } else if (_m_potentialGrabID != TGameMap::TLayer::s_kInvalidObjID) {
             bool bGrab = false;
-            // Retail queries 0x24/0x25: the double-click rectangle.
+            // The double-click rectangle, centred on the press.
+            //
+            // Evidence: the calls query metrics 0x24 and 0x25.
             int dragWidth = ::GetSystemMetrics(SM_CXDOUBLECLK);
             int left = _m_potentialGrabPoint.x - dragWidth / 2;
             if (point.x < left || point.x >= left + dragWidth)
@@ -1816,6 +2007,10 @@ void TMapEditWnd::OnMouseMove(UINT nFlags, CPoint point)
     }
 }
 
+// Selection: select the object under the cursor and wait for a grab, for
+// the rest of the double-click time or until the cursor moves away; with
+// Ctrl the grab copies. Brush: start a brush drag. Fill: anchor the fill
+// rectangle at the cursor's cell. Drags capture the mouse and auto-scroll.
 VA(0x0046db8e, 0x1bb)
 void TMapEditWnd::OnLButtonDown(UINT nFlags, CPoint point)
 {
@@ -1859,6 +2054,8 @@ void TMapEditWnd::OnLButtonDown(UINT nFlags, CPoint point)
     }
 }
 
+// Release the capture, which ends a grab wait, a floating object or a drag
+// (OnCaptureChanged does the work).
 VA(0x0046dd49, 0x3a)
 void TMapEditWnd::OnLButtonUp(UINT nFlags, CPoint point)
 {
@@ -1881,6 +2078,8 @@ void TMapEditWnd::OnLButtonDblClk(UINT nFlags, CPoint point)
     OnEditProperties();
 }
 
+// A right click selects the object under the cursor; the context menu
+// follows.
 VA(0x0046dd8b, 0x34)
 void TMapEditWnd::OnRButtonDown(UINT nFlags, CPoint point)
 {
@@ -1888,8 +2087,9 @@ void TMapEditWnd::OnRButtonDown(UINT nFlags, CPoint point)
         selectObject(_pickObject(point));
 }
 
-// The middle button hands over to the panner (PreTranslateMessage): the
-// mouse-leave and brush polls run once now.
+// The middle button hands over to the panner (PreTranslateMessage), which
+// takes the capture: the mouse-leave and brush polls run once now, so the
+// cursor's cell and the brush go.
 VA(0x0046ddbf, 0x29)
 void TMapEditWnd::OnMButtonDown(UINT nFlags, CPoint point)
 {
@@ -1899,6 +2099,9 @@ void TMapEditWnd::OnMButtonDown(UINT nFlags, CPoint point)
         OnTimer(kBrushTimer);
 }
 
+// The wheel scrolls the view (with Shift, sideways) by the scroll line
+// count in cells for each notch, or by a page when that count is page
+// scrolling or a page or more.
 VA(0x0046dde8, 0x8d)
 BOOL TMapEditWnd::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
@@ -1920,6 +2123,14 @@ BOOL TMapEditWnd::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
     return TRUE;
 }
 
+// The timers:
+// - mouse leave: once the cursor is off the client area, or another window
+//   has the capture, the cursor's cell becomes none (the map's size);
+// - brush: the brush goes when the cursor is off the client area, unless
+//   a drag holds it;
+// - grab: the waiting press grabs its object, or copies it with Ctrl
+//   (releasing the capture ends the wait, so the press is read first);
+// - auto-scroll: pan by the steps that fell due since the last tick.
 VA(0x0046de75, 0x27f)
 void TMapEditWnd::OnTimer(UINT nIDEvent)
 {
@@ -2034,6 +2245,8 @@ void TMapEditWnd::OnEditDelete()
         _m_pController->onEditDeleteObject(this, _m_selectedObjID);
 }
 
+// The arrow key commands scroll by one cell; the brush or the floating
+// object follows the cursor.
 VA(0x0046e12e, 0x16)
 void TMapEditWnd::OnLeft()
 {
@@ -2062,6 +2275,7 @@ void TMapEditWnd::OnDown()
     _generateMouseMove();
 }
 
+// Cut: copy the selected object to the clipboard, then delete it.
 VA(0x0046e188, 0x2f)
 void TMapEditWnd::OnEditCut()
 {
@@ -2076,7 +2290,9 @@ void TMapEditWnd::OnEditCopy()
         _copySelectedObject();
 }
 
-// Pastes the clipboard's object into the view (the controller floats it).
+// Paste the clipboard's object into the view: it is read back with the
+// window's object version and handed to the controller with the cells in
+// view, which floats it.
 VA(0x0046e1cb, 0x17c)
 void TMapEditWnd::OnEditPaste()
 {
@@ -2113,6 +2329,7 @@ void TMapEditWnd::OnUpdateEditPaste(CCmdUI* pCmdUI)
     pCmdUI->Enable(::IsClipboardFormatAvailable(objectClipboardFormat));
 }
 
+// The clipboard was emptied: free the object data.
 VA(0x0046e365, 0x1f)
 void TMapEditWnd::OnDestroyClipboard()
 {
@@ -2175,12 +2392,17 @@ BOOL TMapEditWnd::PreTranslateMessage(MSG* pMsg)
     return CWnd::PreTranslateMessage(pMsg);
 }
 
+// The wheel setting may have changed: ask again next time.
 VA(0x0046e62f, 0xa)
 void TMapEditWnd::OnSettingChange(UINT uFlags, LPCTSTR lpszSection)
 {
     getMouseScrollLines.refresh();
 }
 
+// Losing the capture ends what held it: a floating object is placed where
+// it is when it overlaps the view, else discarded; a grab wait ends; a
+// brush drag ends; a fill drag takes the cursor's last cell and reports
+// the final rectangle.
 VA(0x0046e639, 0x264)
 void TMapEditWnd::OnCaptureChanged(CWnd* pWnd)
 {
@@ -2240,9 +2462,18 @@ void TMapEditWnd::OnCaptureChanged(CWnd* pWnd)
     CWnd::OnCaptureChanged(pWnd);
 }
 
-// Repaints after the view moved: what stayed visible is scrolled within the
-// back buffer and only the uncovered region is drawn again, unless the move
-// is a page or more, which invalidates the window.
+// Repaint after the view moved: what stayed visible is scrolled within the
+// back buffer and only the uncovered region is drawn again, then the
+// frames, the floating object and the panner go over it as in _paintRect.
+// A move of the whole visible width or height or more repaints the window.
+// Only the part of the window on the screen counts.
+//
+//     the view moved right and down: the kept part slides up and left
+//     +----------+--+
+//     |   kept   |##|   # uncovered, drawn again
+//     +----------+##|
+//     |#############|
+//     +-------------+
 VA(0x0046e89d, 0x7ae)
 LRESULT TMapEditWnd::OnDeferredScroll(WPARAM wParam, LPARAM lParam)
 {
@@ -2368,8 +2599,9 @@ LRESULT TMapEditWnd::OnDeferredScroll(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// Object tool tips: the window relays its mouse messages to the tool tip
-// control and picks the tool tip's object as the mouse moves.
+// Object tool tips: in selection mode, without a floating object, the
+// tool tip's object follows the object under the mouse, and the window
+// relays its mouse messages to the tool tip control.
 VA(0x0046f04b, 0x116)
 LRESULT TMapEditWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -2408,6 +2640,7 @@ LRESULT TMapEditWnd::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     return CWnd::WindowProc(message, wParam, lParam);
 }
 
+// The tool tip shows the object's type name, at most 199 characters.
 VA(0x0046f161, 0x78)
 BOOL TMapEditWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {
@@ -2424,6 +2657,7 @@ BOOL TMapEditWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
     return TRUE;
 }
 
+// What's This shows the help for the selected object's type.
 VA(0x0046f1d9, 0x2b)
 void TMapEditWnd::OnHelpWhatsThis()
 {
@@ -2434,13 +2668,18 @@ void TMapEditWnd::OnHelpWhatsThis()
     }
 }
 
-// The selection commands' state (one body for each of them in the image).
+// The selection commands (cut, copy, delete, properties and what's this)
+// are enabled while an object is selected.
+//
+// Evidence: one body serves each of them in the image.
 VA(0x0046f204, 0x21)
 void TMapEditWnd::OnUpdateSelectionCommand(CCmdUI* pCmdUI)
 {
     pCmdUI->Enable(_m_selectedObjID != TGameMap::TLayer::s_kInvalidObjID);
 }
 
+// Over the client area the window shows its own cursor: the arrow, a hand
+// or the no-entry sign.
 VA(0x0046f225, 0x25)
 BOOL TMapEditWnd::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {

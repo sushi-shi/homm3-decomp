@@ -1,21 +1,23 @@
-// MapView.h - the map view (MapView.cpp; Loki h3maped object 53): the
-// editor's controller over the document, the map frame, the mini map, the
-// toolkit window and the status bar, and the Tools, Players, View and Edit
-// menu handlers. The Windows view is an MFC CView (DECLARE_DYNCREATE, 0xd4
-// bytes); the interfaces follow at +0x40 (the editing window's controller),
-// +0x44 (the toolkit window's client) and +0x48 (the objects' edit
-// context), as the RTTI's displacements say. The view-wide settings
-// (zoom, grid, passability) are static and walk every view through the
-// file-static allMapViews set.
+// The map view: the editor's controller over the document, the map frame,
+// the mini map, the toolkit window and the status bar, and the Tools,
+// Players, View and Edit menu handlers. It is an MFC view and serves as
+// the editing window's controller, the toolkit window's client and the
+// objects' edit context. The settings all views share (zoom, grid,
+// passability) are static and reach every view through the file-static
+// allMapViews set.
 //
-// GOG adds the obstacle tool: a mask of the tiles to fill with obstacles,
+// The obstacle tool keeps a mask of the tiles to fill with obstacles,
 // painted with sixteen brushes and filled by the random object placer. The
 // view keeps the mask's own undo history, one list of masks per map
 // revision of the document's undo queue, and follows the document's
 // backups, undos and redos to switch between them. Erasing rivers and roads
-// is a river and road type of 0 (the toolkits' erase buttons); the eraser
-// keeps a brush of its own.
+// is the river and road type eRiverNone and eRoadNone (the toolkits' erase
+// buttons); the eraser keeps a brush of its own.
 //
+// Evidence: MapView.cpp; Loki h3maped object 53. DECLARE_DYNCREATE, 0xd4
+// bytes; the interfaces follow at +0x40 (the editing window's controller),
+// +0x44 (the toolkit window's client) and +0x48 (the objects' edit
+// context), as the RTTI's displacements say. Loki has no obstacle tool.
 // The data members follow the constructor's initializers and their users;
 // Loki's assert texts name m_pDocument, _m_pStatusUI, _m_pMapFrameWnd,
 // _m_pMiniMapWnd, _m_pToolkitWnd, _m_bViewUnderground, _m_mode and
@@ -51,7 +53,10 @@ class TMapView : public CView,
     DECLARE_DYNCREATE(TMapView)
 
 public:
-    // The status bar: the main frame implements it (h3maped 0x538ccc).
+    // The status bar, which the main frame implements: the selected
+    // object's name, the current player and the map's size.
+    //
+    // Evidence: h3maped 0x538ccc.
     class TStatusUI {
     public:
         virtual void showObjectName() = 0;
@@ -254,6 +259,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
+    // The tools; startup until the first OnInitialUpdate.
     enum _TMode {
         _eModeStartup,
         _eModeTerrain,
@@ -264,6 +270,8 @@ private:
         _eModeObstacles
     };
 
+    // The terrain and erase brushes: square footprints of one, two or four
+    // tiles, or a rectangle dragged out and filled.
     enum _TBrush {
         _eBrush1x1,
         _eBrush2x2,
@@ -274,7 +282,8 @@ private:
     // The obstacle brushes, each in the four brush shapes (the obstacle
     // brush tool bar's order): obstacles, obstacles with a clear border,
     // erasing, and erasing that leaves the obstacles around it a clear
-    // border.
+    // border. A clear border is a margin that an obstacle's footprint may
+    // reach into but where none is asked for.
     enum _TObstacleBrush {
         _eObstacleBrushArea1x1,
         _eObstacleBrushArea2x2,
@@ -294,7 +303,8 @@ private:
         _eObstacleBrushBorderedEraseFill
     };
 
-    // The obstacle mask's undo history of one map revision.
+    // The obstacle mask's undo history of one map revision, and the
+    // histories of the other revisions by revision.
     typedef std::vector<TGameMapMask> _TObstacleMaskHistory;
     typedef std::map<unsigned int, _TObstacleMaskHistory, std::less<unsigned int> > _TObstacleMaskHistoryMap;
 
@@ -346,6 +356,8 @@ private:
     virtual bool onEditProperties(TQuestGuard* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
     virtual bool onEditProperties(TWitchHut* pObj, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
 
+    // Choose a tool's brush; the edit window takes it only while that tool
+    // is active.
     void _setTerrainBrush(_TBrush brush)
     {
         if (_m_brush != brush) {
@@ -370,9 +382,10 @@ private:
                 _realizeObstacleBrush();
         }
     }
-    // Loki's tool selectors (TMapView::_setTerrainType(TTerrainType),
-    // _setRiverType(TRiverType), _setRoadType(TRoadType)); each command
-    // handler stores its kind through one.
+    // Each command handler stores its kind through one of these.
+    //
+    // Evidence: Loki's tool selectors TMapView::_setTerrainType(TTerrainType),
+    // _setRiverType(TRiverType) and _setRoadType(TRoadType).
     void _setTerrainType(TTerrainType terrainType) { _m_terrainType = terrainType; }
     void _setRiverType(TRiverType riverType) { _m_riverType = riverType; }
     void _setRoadType(TRoadType roadType) { _m_roadType = roadType; }
@@ -409,11 +422,14 @@ private:
     TMapFrameWnd* _m_pMapFrameWnd;
     TMiniMapWnd* _m_pMiniMapWnd;
     TToolkitWnd* _m_pToolkitWnd;
+    // The document revision the obstacle mask history belongs to.
     unsigned int _m_revision;
     std::auto_ptr<TGameMapMask> _m_pObstacleMask;
+    // The masks to undo, before the position, and to redo, from it on.
     _TObstacleMaskHistory _m_obstacleMaskHistory;
     unsigned int _m_obstacleMaskHistoryPos;
     _TObstacleMaskHistoryMap _m_obstacleMaskHistories;
+    // The top-left tile of the visible part of the map.
     CPoint _m_viewPos;
     bool _m_bViewUnderground;
     _TMode _m_mode;
@@ -424,11 +440,16 @@ private:
     TRoadType _m_roadType;
     _TBrush _m_eraseBrush;
     _TObstacleBrush _m_obstacleBrush;
+    // The owner of new objects.
     TPlayer _m_currentPlayer;
+    // The object being dragged over the map, or NULL. A new object (from
+    // the palette or a copy) is owned here; a placed object picked up to
+    // move stays the map's, and the location it came from is kept.
     const TGUIGameObject* _m_pFloatingObj;
     std::auto_ptr<TGameObject> _m_pNewFloatingObj;
     unsigned int _m_floatingObjX;
     unsigned int _m_floatingObjY;
+    // The last search's kind, -1 before the first search.
     int _m_lastFindType;
 };
 

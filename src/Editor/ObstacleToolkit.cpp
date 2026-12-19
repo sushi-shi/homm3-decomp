@@ -1,6 +1,8 @@
-// ObstacleToolkit.cpp - the obstacle toolkit (h3maped 0x492936..0x492cba;
-// GOG only). The page stacks the obstacle tool bar at its label's place,
-// then the brush label and the brush tool bar, 3 dialog units apart.
+// The obstacle toolkit. The page stacks the obstacle tool bar at its
+// label's place, then the brush label and the brush tool bar, 3 dialog
+// units apart.
+//
+// Evidence: h3maped 0x492936..0x492cba; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -9,6 +11,26 @@
 #include "Editor/ObstacleToolkit.h"
 #include "Editor/resource.h"
 
+// Create the page and its two tool bars and lay them out from the brush
+// label's place in the dialog template:
+//
+//     left
+//     |
+//     [ ][ ][ ]               <- top: obstacle tool bar, two rows
+//     [ ][ ][ ]
+//     Brush                      the label moves down here
+//     [ ][ ]                     brush tool bar, six rows
+//     [ ][ ]
+//     ...
+//     [ ][ ]
+//                             <- top again below the last tool bar
+//     each step a margin of 3 dialog units
+//
+// Retail bug: the page's width leaves out the obstacle tool bar. The width
+// starts from the label's and is then compared with the label's again,
+// where the other toolkits compare it with each tool bar, so an obstacle
+// tool bar wider than the label and the brush tool bar would overhang the
+// page.
 VA(0x00492952, 0x2db)
 TObstacleToolkit::TObstacleToolkit(CWnd* pParent) : TToolkitBase(IDD_OBSTACLE_TOOLKIT, pParent)
 {

@@ -1,9 +1,11 @@
-// MapFrameWnd.h - the map frame (MapFrameWnd.cpp; Loki h3maped object 56):
-// the map edit window between its two tile rulers. The frame is itself an
-// editing window to the map view and the edit window's controller, so it
-// passes every edit window event on as its own and keeps the rulers'
-// start tiles, zoom and highlight in step. Layout from the constructor
-// (0x50 bytes): the controller interface at +0x3c, then Loki's members.
+// The map frame: the map edit window between its two tile rulers. The
+// frame is itself an editing window to the map view and the edit window's
+// controller, so it passes every edit window event on as its own and keeps
+// the rulers' start tiles, zoom and highlight in step.
+//
+// Evidence: MapFrameWnd.cpp; Loki h3maped object 56. The constructor gives
+// the layout (0x50 bytes): the controller interface at +0x3c, then Loki's
+// members.
 #ifndef HOMM3_EDITOR_MAPFRAMEWND_H
 #define HOMM3_EDITOR_MAPFRAMEWND_H
 
@@ -33,7 +35,9 @@ public:
     void showGrid(bool bShow);
     void showPassability(bool bShow);
     void selectObject(unsigned int objID);
-    // Loki mangles grabObject(const TGUIGameObject &).
+    // Float an object under the cursor until the mouse capture ends.
+    //
+    // Evidence: Loki mangles grabObject(const TGUIGameObject &).
     void grabObject(const TGUIGameObject& obj);
     void onUndo();
     void onObjectRemoved(unsigned int objID);

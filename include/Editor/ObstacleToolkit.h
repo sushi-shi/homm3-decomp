@@ -1,8 +1,10 @@
-// ObstacleToolkit.h - the obstacle toolkit (ObstacleToolkit.cpp; GOG only,
-// file name inferred from the RTTI name): the obstacle tool bar above the
-// brush label and its tool bar. Layout from the constructor (0xb0 bytes):
-// the label at +0x5c, the minimum size and the two tool bars, owned by
-// auto_ptrs.
+// The obstacle toolkit: the obstacle tool bar above the brush label and
+// its tool bar. It keeps the label, the minimum size it lays itself out to
+// and the two tool bars, owned by auto_ptrs.
+//
+// Evidence: ObstacleToolkit.cpp; GOG only, file name inferred from the
+// RTTI name. The constructor gives the layout (0xb0 bytes), the label at
+// +0x5c.
 #ifndef HOMM3_EDITOR_OBSTACLETOOLKIT_H
 #define HOMM3_EDITOR_OBSTACLETOOLKIT_H
 

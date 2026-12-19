@@ -1,11 +1,12 @@
-// ObjectHelp.cpp - context help for an object type (h3maped
-// 0x48b8ef..0x48bbbe; Loki h3maped object 20). An object type with
-// subtypes (artifacts, creature banks and generators, garrisons, heroes,
-// mines, monsters, resources, towns and the random dwellings) has a block
-// of topics indexed by its subtype; any other type has its own topic. The
+// Context help for an object type. An object type with subtypes
+// (artifacts, creature banks and generators, garrisons, heroes, mines,
+// monsters, resources, towns and the random dwellings) has a block of
+// topics indexed by its subtype; any other type has its own topic. The
 // type is the one whose objnames.txt row names it, so an alternate type
-// shares its original's topics. The topic numbers are the retail
-// immediates; their names are not recorded.
+// shares its original's topics.
+//
+// Evidence: h3maped 0x48b8ef..0x48bbbe; Loki h3maped object 20. The topic
+// numbers are the editor's immediates; their names are not recorded.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -30,6 +31,7 @@ const unsigned int kTownHelpBase = 0x31c00;
 const unsigned int kRandomDwellingLvlHelpBase = 0x31e00;
 const unsigned int kRandomDwellingFactionHelpBase = 0x32000;
 
+// Show the object type's topic as a context pop-up.
 VA(0x0048bac3, 0xfb)
 void displayObjectHelp(const TObjectType& objType)
 {

@@ -1,7 +1,8 @@
-// TerrainToolkit.cpp - the terrain toolkit (h3maped 0x4bdbf1..0x4bdfe4;
-// Loki h3maped object 66). The page stacks the brush tool bar under its
-// label and the terrain type label and tool bar under it, 3 dialog units
-// apart, and sizes itself to fit.
+// The terrain toolkit. The page stacks the brush tool bar under its label
+// and the terrain type label and tool bar under it, 3 dialog units apart,
+// and sizes itself to fit.
+//
+// Evidence: h3maped 0x4bdbf1..0x4bdfe4; Loki h3maped object 66.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 
@@ -10,6 +11,21 @@
 #include "Editor/TerrainToolkit.h"
 #include "Editor/resource.h"
 
+// Create the page and its two tool bars and lay them out below the brush
+// label, which stays where the dialog template puts it:
+//
+//     left
+//     |
+//     Brush                      <- top
+//     [ ][ ][ ][ ]                  brush tool bar, one row
+//     Terrain type
+//     [ ][ ][ ][ ]                  terrain tool bar, four rows
+//     [ ][ ][ ][ ]
+//     [ ][ ][ ][ ]
+//     [ ][ ][ ][ ]
+//                                <- top again below the last tool bar
+//     each step a margin of 3 dialog units; the page is as wide as the
+//     widest of the four plus left on both sides
 VA(0x004bdc0d, 0x301)
 TTerrainToolkit::TTerrainToolkit(CWnd* pParent)
     : TToolkitBase(IDD_TERRAIN_TOOLKIT, pParent),

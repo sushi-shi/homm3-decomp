@@ -1,7 +1,8 @@
-// EraseToolkit.h - the erase toolkit (EraseToolkit.cpp; Loki h3maped
-// object 63): the brush tool bar under its label. The Windows toolkit is a
-// modeless dialog page (0xa4 bytes): the label at +0x5c, the minimum size
-// it lays itself out to and the tool bar.
+// The erase toolkit: the brush tool bar under its label. It keeps the
+// label, the minimum size it lays itself out to and the tool bar.
+//
+// Evidence: EraseToolkit.cpp; Loki h3maped object 63. A modeless dialog
+// page of 0xa4 bytes, the label at +0x5c.
 #ifndef HOMM3_EDITOR_ERASETOOLKIT_H
 #define HOMM3_EDITOR_ERASETOOLKIT_H
 

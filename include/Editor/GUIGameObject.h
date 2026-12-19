@@ -1,21 +1,30 @@
-// GUIGameObject.h - the editor's view of a map object (GUIGameObject.cpp;
-// Loki h3maped). The header declares what the map windows use.
-// TGUIGameObject has TGameObject as a virtual base: h3maped reaches the
-// object type through the virtual base pointer at +4 after the vtable
-// pointer (the map edit window's 0x46c71e), and the windows find it by
-// dynamic_cast from the layer's TGameObject. The virtuals are in Loki's
-// order (__vt_14TGUIGameObject); the map edit window calls draw through
-// slot 1, hitTest through slot 5 and isAnimated through slot 7. The
-// Windows drawing functions take the device context and the 16-bit back
-// buffer where Loki's take a GdkGC and a GdkImage.
+// The editor's side of a map object: how it draws, hit-tests, colours the
+// mini map and opens its properties. TGUIGameObject has TGameObject as a
+// virtual base, and the map windows find it by dynamic_cast from the
+// layer's TGameObject. The drawing functions take the device context, whose
+// clip box limits the drawing, and the 16-bit back buffer.
+//
+// (x, y) is the last pixel of the object's location cell, its bottom right
+// corner; hitTest's x and y count leftward and upward from that pixel.
+// drawCell draws the one cell of the sprite that lies cellX columns left
+// of and cellY rows above the location cell, with (x, y) the last pixel of
+// that cell.
 //
 // TEditContext is the property-editing interface TMapView implements: one
-// pure overload per object class. Loki's order, with the hero placeholder
-// after the plain object and Complete's generators, quest guard and witch
-// hut at the end; VC6 lists the overloads in reverse (h3maped vtable
-// 0x53ecec). Windows edits a copy of the map: edit takes the map, the
-// object's layer and id (h3maped 0x480c60 pushes them apart) and hands the
-// context the map and the object's reference.
+// pure overload per object class. The editor edits a copy of the map: edit
+// takes the map and the object's layer and id and hands them to the
+// context with the object.
+//
+// Evidence: GUIGameObject.cpp; Loki h3maped. h3maped reaches the object
+// type through the virtual base pointer at +4 after the vtable pointer (the
+// map edit window's 0x46c71e). The virtuals are in Loki's order
+// (__vt_14TGUIGameObject); the map edit window calls draw through slot 1,
+// hitTest through slot 5 and isAnimated through slot 7. Loki's drawing
+// functions take a GdkGC and a GdkImage. TEditContext is in Loki's order,
+// with the hero placeholder after the plain object and Complete's
+// generators, quest guard and witch hut at the end; VC6 lists the
+// overloads in reverse (h3maped vtable 0x53ecec). h3maped 0x480c60 pushes
+// the layer and id apart.
 #ifndef HOMM3_EDITOR_GUIGAMEOBJECT_H
 #define HOMM3_EDITOR_GUIGAMEOBJECT_H
 
@@ -87,7 +96,7 @@ public:
     };
 
     TGUIGameObject(const TObjectType& objType);
-    // A copy draws its own animation phase (h3maped 0x442305).
+    // A copy gets its own random animation phase.
     TGUIGameObject(const TGUIGameObject& other);
 
     virtual bool edit(TEditContext* pEditContext, TGameMap* pMap, bool bSecondLayer, unsigned int objID);
@@ -107,13 +116,17 @@ public:
     unsigned int getAnimOffset() const { return _m_animOffset; }
 
 private:
+    // Added to the frame number, so that objects of one type do not all
+    // animate in step.
     ubyte _m_animOffset;
 };
 
 // The map's object factory: each create function makes the matching GUI
-// object (GUIGameObject.cpp's anonymous classes). The document's own
-// factory derives from it (MapDoc.cpp's TTheObjectFactory, whose vtable
-// 0x53942c holds these bodies).
+// object, new or read from a map file of the given version. The document's
+// own factory derives from it.
+//
+// Evidence: The GUI objects are GUIGameObject.cpp's anonymous classes.
+// MapDoc.cpp's TTheObjectFactory's vtable (0x53942c) holds these bodies.
 class TGUIGameObjectFactory : public TGameMap::TObjectFactory {
 public:
     virtual std::auto_ptr<TGenericObject> createGenericObject(const TObjectType& objType) const;

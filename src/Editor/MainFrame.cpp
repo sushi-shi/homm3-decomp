@@ -1,14 +1,15 @@
-// MainFrame.cpp - the editor's main window (h3maped 0x45948c..0x45beb9;
-// GOG only). The frame names its menus from editor.txt (the menu resource
-// carries only placeholders), docks the tool bar and the mode bar, sizes
-// the status bar's object name, player and map size panes, restores its
-// placement and the bars' layout from the registry and saves them when it
-// closes. It refuses to restore or maximize below 16-bit colour and
-// minimizes itself when the display drops below it.
+// The editor's main window. The frame names its menus from editor.txt (the
+// menu resource carries only placeholders), docks the tool bar and the mode
+// bar, sizes the status bar's object name, player and map size panes,
+// restores its placement and the bars' layout from the registry and saves
+// them when it closes. It refuses to restore or maximize below 16-bit
+// colour and minimizes itself when the display drops below it.
 //
 // Every command's status bar prompt and tool tip come from the two columns
 // of its row of "editrcmd.txt"; the player commands share one row whose
 // prompt formats the player's colour.
+//
+// Evidence: h3maped 0x45948c..0x45beb9; GOG only.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -33,6 +34,7 @@
 
 namespace {
 
+// Each menu's items get their texts in order; separators are skipped.
 VA(0x0045948c, 0xc3)
 void setMainMenuTexts(CMenu* pMenu)
 {
@@ -374,6 +376,8 @@ DATA(0x0058b190) TCommandRow aCommandRows[] = {
     { ID_TOOLS_ROADS_ERASE, 113 }
 };
 
+// Read every listed command's row, then give each player command the
+// shared row's tool tip and its prompt with the player's colour.
 VA(0x0045a3be, 0x212)
 TCommandTextMap::TCommandTextMap()
 {
@@ -396,13 +400,15 @@ TCommandTextMap::TCommandTextMap()
     }
 }
 
-// The texts' pair temporaries: make_pair's pair<TFormattedString, CString>,
-// its conversion to the mapped pair<const CString, const CString>, and the
-// value_type; _add's make_pair builds a pair<CString, CString>.
+// Evidence: The texts' pair temporaries: make_pair's pair<TFormattedString,
+// CString>, its conversion to the mapped pair<const CString, const CString>,
+// and the value_type; _add's make_pair builds a pair<CString, CString>.
 VA_COMPGEN(0x0045a5d0, 0x35, IMPLICIT_DTOR, pair)
 VA_COMPGEN(0x0045a605, 0x35, IMPLICIT_DTOR, pair)
 VA_COMPGEN(0x0045a63a, 0x36, IMPLICIT_DTOR, pair)
 
+// A row's first cell is the prompt and its second, when there is one, the
+// tool tip.
 VA(0x0045a670, 0x141)
 void TCommandTextMap::_add(UINT id, const TSpreadsheetResource& spreadsheet, int row)
 {
@@ -444,6 +450,7 @@ DATA(0x0059fcb0) static UINT indicators[] = {
     ID_SEPARATOR
 };
 
+// The command texts load with the first frame.
 VA(0x0045a827, 0x7c)
 TMainFrame::TMainFrame()
     : _m_bFirstActivation(true)
@@ -453,7 +460,10 @@ TMainFrame::TMainFrame()
 
 namespace {
 
-// Retail tests/sets bit 0 at 0x5aa650 around construction of commandTexts.
+// The command texts, loaded on first use.
+//
+// Evidence: The editor tests and sets bit 0 at 0x5aa650 around the
+// construction of commandTexts.
 VA(0x0045a8a3, 0x2b)
 inline const TCommandTextMap& getCommandTexts()
 {
@@ -469,6 +479,7 @@ TMainFrame::~TMainFrame()
 {
 }
 
+// The average character width of the DC's font.
 static int averageCharWidth(CDC& dc)
 {
     TEXTMETRIC metrics;
@@ -476,9 +487,20 @@ static int averageCharWidth(CDC& dc)
     return metrics.tmAveCharWidth;
 }
 
-// Both status panes leave one average character of space after the text.
-// VC6 loads the map extent before the padding when the metrics are local
-// to the helper. Naming both padded widths also preserves the player
+// Name the menus, create and dock the bars and size the status panes. The
+// object name pane starts hidden; the player and map size panes are as
+// wide as their widest text and one average character:
+//
+//     +-------------------------+---------------+--------+-----------+
+//     | prompt                  | object name   | Player | 888x888x8 |
+//     +-------------------------+---------------+--------+-----------+
+//      pane 0, the rest          1: 35 average   2: the   3: the
+//                                characters,     widest   widest digit
+//                                width 0 when    name     in the map
+//                                hidden                   size's form
+//
+// Evidence: VC6 loads the map extent before the padding when the metrics
+// are local to the helper. Naming both padded widths also keeps the player
 // pane's add into EBX, which a sum passed to SetPaneInfo reverses.
 VA(0x0045a962, 0x3e7)
 int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
@@ -547,6 +569,8 @@ int TMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
+// The first time, restore the frame's placement (and its show state, unless
+// the caller asked for another) and the bars' layout from the registry.
 VA(0x0045ad5f, 0x175)
 void TMainFrame::ActivateFrame(int nCmdShow)
 {
@@ -576,6 +600,7 @@ void TMainFrame::ActivateFrame(int nCmdShow)
     CFrameWnd::ActivateFrame(nCmdShow);
 }
 
+// Save the bars' layout and the frame's placement to the registry.
 VA(0x0045aed4, 0x145)
 BOOL TMainFrame::DestroyWindow()
 {
@@ -602,6 +627,7 @@ BOOL TMainFrame::DestroyWindow()
     return CFrameWnd::DestroyWindow();
 }
 
+// The frame's class does not redraw the whole window when it is resized.
 VA(0x0045b019, 0x53)
 BOOL TMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
@@ -614,6 +640,7 @@ BOOL TMainFrame::PreCreateWindow(CREATESTRUCT& cs)
     return TRUE;
 }
 
+// The object name pane gets its width and border back.
 VA(0x0045b06c, 0x15)
 void TMainFrame::showObjectName()
 {
@@ -639,6 +666,7 @@ void TMainFrame::setCurPlayer(TPlayer player)
     _m_statusBar.SetPaneText(2, player != ePlayerNone ? akPlayerTraits[player].m_pName : kPlayerNoneStr);
 }
 
+// Width x height x levels, as 72x72x2.
 VA(0x0045b0e7, 0x3f)
 void TMainFrame::setMapSize(unsigned int width, unsigned int height, bool bTwoLayer)
 {
@@ -647,6 +675,8 @@ void TMainFrame::setMapSize(unsigned int width, unsigned int height, bool bTwoLa
     _m_statusBar.SetPaneText(3, text);
 }
 
+// Create the map view, which reports to the frame's status bar, and drop
+// the frame's client edge.
 VA(0x0045b126, 0x4c)
 BOOL TMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
 {
@@ -660,6 +690,7 @@ BOOL TMainFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
     return TRUE;
 }
 
+// F1 opens the help contents.
 VA(0x0045b172, 0x1b)
 LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
 {
@@ -667,6 +698,7 @@ LRESULT TMainFrame::OnCommandHelp(WPARAM wParam, LPARAM lParam)
     return TRUE;
 }
 
+// Minimize when the display drops below 15 bits a pixel.
 VA(0x0045b18d, 0x31)
 LRESULT TMainFrame::OnDisplayChange(WPARAM wParam, LPARAM lParam)
 {
@@ -688,6 +720,7 @@ void TMainFrame::OnSysCommand(UINT nID, LPARAM lParam)
     CFrameWnd::OnSysCommand(nID, lParam);
 }
 
+// A minimized frame opens only on 15 bits a pixel or more.
 VA(0x0045b244, 0x43)
 BOOL TMainFrame::OnQueryOpen()
 {
@@ -712,6 +745,7 @@ void TMainFrame::GetMessageString(UINT nID, CString& rMessage) const
         rMessage = it->second.first;
 }
 
+// Copy the command's tool tip and bring the tip window to the top.
 VA(0x0045b2c5, 0x58)
 BOOL TMainFrame::OnToolTipText(UINT id, NMHDR* pNMHDR, LRESULT* pResult)
 {

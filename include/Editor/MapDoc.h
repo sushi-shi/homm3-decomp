@@ -1,21 +1,26 @@
-// MapDoc.h - the map document (MapDoc.cpp; Loki h3maped object 57). The
-// Windows document is an MFC CDocument (DECLARE_DYNCREATE, 0x14c bytes) and
-// the map's TGameMap::TClient (vtable 0x5397ec at +0x50). It owns the map
+// The map document, an MFC document and the map's client. It owns the map
 // and its undo queue, runs the terrain, river, road and erase operations
 // through its nested adapters, loads and saves .h3m files (gzip-compressed
 // raw streams with the format version first), imports and exports the
 // text form, generates random maps, and autosaves to the temporary
-// directory while a named mutex says that no other editor owns the file.
+// directory while a named mutex says that no other document owns the
+// autosave file.
 //
 // Views are notified through UpdateAllViews with the address of a
 // TNotification. Each map in the undo queue keeps the revision number it
 // had; views follow the revisions to keep their own per-map state.
 //
-// Layout from the constructors: the map at +0x54, the current revision and
-// the last one handed out, the undo queue (a Dinkumware deque at +0x60),
-// its current and saved indices, the new-map parameters at +0x9c, the
-// operation adapters at +0xb4..+0xc4, the autosave path, mutex, thread and
-// close event at +0xcc..+0x140, and the time of the last save.
+// It holds the map, the current revision and the last one handed out, the
+// undo queue with its current and saved indices, the new-map parameters,
+// the operation adapters, the autosave path, mutex, thread and close
+// event, and the time of the last save.
+//
+// Evidence: MapDoc.cpp; Loki h3maped object 57. A CDocument
+// (DECLARE_DYNCREATE, 0x14c bytes) and TGameMap::TClient (vtable 0x5397ec
+// at +0x50). The constructors give the layout: the map at +0x54, the undo
+// queue (a Dinkumware deque) at +0x60, the new-map parameters at +0x9c,
+// the operation adapters at +0xb4..+0xc4, the autosave members at
+// +0xcc..+0x140.
 #ifndef HOMM3_EDITOR_MAPDOC_H
 #define HOMM3_EDITOR_MAPDOC_H
 
@@ -31,6 +36,7 @@
 
 class TGameObject;
 
+// A map file that cannot be read.
 class TMapDocLoadFailure : public CException {
     DECLARE_DYNAMIC(TMapDocLoadFailure)
 
@@ -73,6 +79,7 @@ public:
         std::auto_ptr<TRandomMapParams> m_pRandomMapParams;
     };
 
+    // The cells that changed, a rectangle of tiles, and their level.
     struct TUpdateParams {
         TUpdateParams(const CRect& rect, bool bSecondLayer) : m_rect(rect), m_bSecondLayer(bSecondLayer) {}
 
@@ -85,6 +92,14 @@ public:
         TMapLayerObjectID m_objID;
     };
 
+    // What a view hears from the document:
+    //
+    //   eUpdate         m_pUpdateParams: cells of one level changed
+    //   eClear          the map is about to be deleted
+    //   eObjectRemoved  m_pObjectRemovedParams: an object was removed
+    //   eBackup         m_revision: the map's new revision after a backup
+    //   eDiscardBackup  m_revision: a map dropped from the undo queue
+    //   eUndo, eRedo    m_revision: the revision of the map now current
     struct TNotification {
         enum TType {
             eUpdate,
@@ -183,6 +198,8 @@ private:
 
     typedef std::pair<unsigned int, TGameMap> _TUndoEntry;
 
+    // The undo queue holds at most 32 maps; the saved index takes this
+    // value when the saved map is in none of them.
     enum { s_kMaxUndoQueueSize = 32 };
 
     static unsigned int _s_autosaveInterval;
@@ -196,8 +213,10 @@ private:
     bool _generateRandomMap();
     void onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y, TTerrainType oldType);
     // The operations' updates reach the views unless the map is being
-    // created (Loki's TTerrainPlacementOpClient and line-operation client
-    // callbacks).
+    // created.
+    //
+    // Evidence: Loki's TTerrainPlacementOpClient and line-operation client
+    // callbacks.
     void onTerrainUpdated(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
                            unsigned int height)
     {

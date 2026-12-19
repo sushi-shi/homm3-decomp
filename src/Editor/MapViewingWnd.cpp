@@ -1,5 +1,6 @@
-// MapViewingWnd.cpp - the map viewing window's message map (h3maped
-// 0x486b74..0x486b96).
+// The map viewing window's empty message map.
+//
+// Evidence: h3maped 0x486b74..0x486b96.
 #include "va.h"
 #include "Editor/MapViewingWnd.h"
 

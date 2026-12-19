@@ -1,14 +1,15 @@
-// TileHRuler.h - the map's horizontal tile ruler (TileHRuler.cpp; Loki
-// h3maped object 58): the numbered tile columns above the map edit window
-// with the cursor's column highlighted. The Windows ruler is a child window
+// The map's horizontal tile ruler: the numbered tile columns above the map
+// edit window with the cursor's column highlighted. It is a child window
 // that paints through a back buffer bitmap in the system colours with the
-// default GUI font. Layout from the constructor (0x64 bytes, the map
-// frame's new): the height, the first visible tile, the tile count, the
-// highlighted tile and its text, the zoom, the back buffer and the font.
-// Loki's asserts name _m_height, _m_startTileX, _m_range and _m_highlight.
-// Loki declares the height and start tile int (setStartTile(int)); the
-// Windows rulers compare and divide them unsigned (int extents drop both
-// OnPaints to 95.95/85.74, an int start tile the vertical one to 98.40).
+// default GUI font. It holds its height, the first visible tile, the tile
+// count, the highlighted tile (the tile count for none) and its text, the
+// zoom, the back buffer and the font.
+//
+// Evidence: TileHRuler.cpp; Loki h3maped object 58. The constructor gives
+// the layout (0x64 bytes, the map frame's new). Loki's asserts name
+// _m_height, _m_startTileX, _m_range and _m_highlight. Loki declares the
+// height and start tile int (setStartTile(int)); the Windows rulers compare
+// and divide them unsigned (int extents drop both OnPaints).
 #ifndef HOMM3_EDITOR_TILEHRULER_H
 #define HOMM3_EDITOR_TILEHRULER_H
 

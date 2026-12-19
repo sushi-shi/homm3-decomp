@@ -1,13 +1,15 @@
-// MapDoc.cpp - the map document (h3maped 0x45d627..0x462881; Loki h3maped
-// object 57). Loki's document asserts its operations' preconditions and
-// saves through POSIX files; the Windows document is an MFC CDocument
-// that serializes through CArchive's file, keeps a revision number with
-// each map in its undo queue, generates random maps and autosaves.
+// The map document: an MFC document that serializes the map through
+// CArchive's file, keeps a revision number with each map in its undo
+// queue, generates random maps and autosaves.
 //
 // The terrain, river and road operations are the random map generator's
-// (terrainplacement.h, lineplacement.h); the document adapts
-// its map to their map interfaces and reports what they change; the Tools
-// menu repaint is editor-only code of the game's terrain source.
+// (terrainplacement.h, lineplacement.h); the document adapts its map to
+// their map interfaces and reports what they change. The Tools menu's
+// repaint runs the terrain operation's editor-only repaint.
+//
+// Evidence: h3maped 0x45d627..0x462881; Loki h3maped object 57. Loki's
+// document asserts its operations' preconditions and saves through POSIX
+// files.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "Editor/MapDoc.h"
@@ -46,9 +48,15 @@ VA_COMPGEN(0x0045d81e, 0xa, STATIC_DTOR, allMapDocs)
 VA_COMPGEN(0x004610a5, 0x23, CLASS_CTOR, set)
 VA_COMPGEN(0x0045d828, 0x5, IMPLICIT_DTOR, TMapDoc_set)
 
-// Asks for a file name with the common file dialog, filtering by the
-// file type the filter text names ("description\n.ext") and by all files.
-// The name offered is the given one with the type's extension.
+// Ask for a file name with the common file dialog, filtering by the file
+// type the filter text names ("description\n.ext") and by all files. The
+// name offered is the given one with the type's extension: an extension of
+// up to three letters is replaced, otherwise the extension is appended.
+//
+//     filter text    "description\n.ext"
+//     dialog filter  "description|*.ext|All Files (*.*)|*.*||"
+//     "Map.h3m"   -> "Map.ext"
+//     "My.Maps"   -> "My.Maps.ext"
 VA(0x0045d82d, 0x231)
 bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
 {
@@ -81,9 +89,10 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
 
 // The maps' object factory: the editor's GUI objects. Its one instance
 // installs itself as the factory every map creates its objects with.
-// The instance is defined ahead of the constructor: its initializer
-// (0x45da96, which calls the constructor) and destructor registration
-// precede the constructor's body (0x45dae4).
+//
+// Evidence: The instance is defined ahead of the constructor: its
+// initializer (0x45da96, which calls the constructor) and destructor
+// registration precede the constructor's body (0x45dae4).
 class TTheObjectFactory : public TGUIGameObjectFactory {
 public:
     TTheObjectFactory();
@@ -100,7 +109,9 @@ TTheObjectFactory::TTheObjectFactory()
 // The terrain of a map layer as the terrain operations' map, for the
 // repaint: it is pointed at a layer for each repaint and changes only the
 // tiles' frames.
-// RTTI: the abstract map is a private base (attributes 9).
+//
+// Evidence: The RTTI lists the abstract map as a private base
+// (attributes 9).
 class TRepaintMapOp : private TTerrainPlacementOp::TAbstractMap {
 public:
     void operator()(TGameMap* pMap, bool bSecondLayer, unsigned int specialTileFrequency)
@@ -123,13 +134,15 @@ private:
     bool _m_bSecondLayer;
 };
 
-// /OPT:ICF folds this empty body onto the map view's.
+// The repaint sets only frames; it never sets a whole tile.
+//
+// Evidence: /OPT:ICF folds this empty body onto the map view's.
 void TRepaintMapOp::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
 }
 
-// This body and getTileTerrainType and getTileNum fold onto the map specifications'
-// page's adapter (/OPT:ICF).
+// Evidence: This body and getTileTerrainType and getTileNum fold onto the
+// map specifications page's adapter (/OPT:ICF).
 void TRepaintMapOp::setTileNum(const TTilePoint& loc, unsigned int frame)
 {
     TGameMap* pMap = _m_pMap;
@@ -137,7 +150,8 @@ void TRepaintMapOp::setTileNum(const TTilePoint& loc, unsigned int frame)
     pLayer->getPCell(loc.x(), loc.y())->setTileNum(frame);
 }
 
-// The river and road maps' identical bodies fold onto this one (/OPT:ICF).
+// Evidence: The river and road maps' identical bodies fold onto this one
+// (/OPT:ICF).
 VA(0x0045db38, 0x26)
 TTilePoint TRepaintMapOp::getDimensions() const
 {
@@ -169,7 +183,20 @@ unsigned int TRepaintMapOp::getTileNum(const TTilePoint& loc) const
 }
 
 // The rivers of a map layer as the river operations' map. It keeps the
-// extent of the cells it changes for the document's update.
+// extent of the cells it changes for the document's update: the box grows
+// over each changed cell, its bottom right corner one past the last cell,
+// and reset empties it.
+//
+//     reset:      top left = (width, height), bottom right = (0, 0)
+//     touch 2,1:  top left = (2, 1),          bottom right = (3, 2)
+//     touch 4,3:  top left = (2, 1),          bottom right = (5, 4)
+//
+//         0 1 2 3 4 5
+//       0 . . . . . .
+//       1 . . # # # .     # the update extent, 3 by 3 at (2, 1)
+//       2 . . # # # .
+//       3 . . # # # .
+//       4 . . . . . .
 class TRiverMap : public TRiverOp::TAbstractMap {
 public:
     TRiverMap(TGameMap* pMap, bool bSecondLayer) : _m_pMap(pMap), _m_bSecondLayer(bSecondLayer)
@@ -227,13 +254,15 @@ protected:
     TTilePoint _m_bottomRight;
 };
 
-// Folds onto the repaint operation's body (/OPT:ICF).
+// Evidence: Folds onto the repaint operation's body (/OPT:ICF).
 TTilePoint TRiverMap::getDimensions() const
 {
     return TTilePoint(_m_pMap->getWidth(), _m_pMap->getHeight());
 }
 
-// The road map's identical body folds onto this one (/OPT:ICF).
+// The cells changed since the last reset, false when none were.
+//
+// Evidence: The road map's identical body folds onto this one (/OPT:ICF).
 VA(0x0045dbe2, 0x41)
 bool TRiverMap::getUpdateExtent(TTileExtent* pExtent) const
 {
@@ -327,7 +356,7 @@ bool TRoadMap::getUpdateExtent(TTileExtent* pExtent) const
     return false;
 }
 
-// The river map's identical body folds onto this one (/OPT:ICF).
+// Evidence: The river map's identical body folds onto this one (/OPT:ICF).
 VA(0x0045ddaf, 0x29)
 void TRoadMap::reset()
 {
@@ -384,7 +413,7 @@ TTerrainType TRoadMap::getTileTerrainType(const TTilePoint& loc) const
     return layer.getCell(loc.x(), loc.y()).getTerrainType();
 }
 
-// The river map's identical body folds onto this one (/OPT:ICF).
+// Evidence: The river map's identical body folds onto this one (/OPT:ICF).
 VA(0x0045df49, 0x33)
 void TRoadMap::_touch(const TTilePoint& loc)
 {
@@ -398,11 +427,12 @@ void TRoadMap::_touch(const TTilePoint& loc)
         _m_bottomRight.y(loc.y() + 1);
 }
 
-// A stream buffer as the random map generator's output file. The game's
-// customcampaign.cpp has the same class and the same two bodies (0x483f10/
-// 0x483f30), but this one stays here: the editor's RTTI names it in
-// MapDoc.cpp's anonymous namespace (TStreamBufFile@?%...MapDoc.cpp, vtable
-// 0x539918).
+// A stream buffer as the random map generator's output file.
+//
+// Evidence: The game's customcampaign.cpp has the same class and the same
+// two bodies (0x483f10/0x483f30), but this one stays here: the editor's
+// RTTI names it in MapDoc.cpp's anonymous namespace
+// (TStreamBufFile@?%...MapDoc.cpp, vtable 0x539918).
 class TStreamBufFile : public TAbstractFile {
 public:
     TStreamBufFile(std::streambuf* pStreamBuf) : _m_pStreamBuf(pStreamBuf) {}
@@ -426,8 +456,10 @@ unsigned int TStreamBufFile::write(const void* data, unsigned int size)
     return _m_pStreamBuf->sputn(static_cast<const char*>(data), size);
 }
 
-// The modeless dialog that shows the random map generator's progress
-// (RTTI names it with the generator's progress sink as its second base).
+// The modeless dialog that shows the random map generator's progress.
+//
+// Evidence: RTTI names it with the generator's progress sink as its second
+// base.
 class TMapGenerationProgressDlg : public CDialog, public type_progress_bar {
 public:
     enum { IDD = IDD_MAP_GENERATION_PROGRESS };
@@ -453,6 +485,8 @@ BEGIN_MESSAGE_MAP(TMapGenerationProgressDlg, CDialog)
     ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
+// Create the dialog, centre it over its parent's client area (or the
+// screen) and show it at once.
 VA(0x0045dfa8, 0x16c)
 TMapGenerationProgressDlg::TMapGenerationProgressDlg(CWnd* pParent)
     : type_progress_bar(1),
@@ -490,6 +524,7 @@ void TMapGenerationProgressDlg::set_max_value(int totalSteps)
         _m_progressCtrl.SetRange32(0, totalSteps);
 }
 
+// Advance the bar, kept between 0 and the step count.
 VA(0x0045e1a6, 0x4c)
 void TMapGenerationProgressDlg::increment(int amount)
 {
@@ -541,8 +576,8 @@ DATA(0x00539280)
 IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
 VA_COMPGEN(0x0045e31a, 0x6, RUNTIME_CLASS_GETTER, TMapDocLoadFailure)
 
-// The newest map file version (Shadow of Death's); a file of another
-// version is rejected with it.
+// The newest map file version (Shadow of Death's): the message for a file
+// of an unknown version names it as the version expected.
 const int kMapFileVersion = 28;
 
 class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
@@ -569,7 +604,9 @@ VA_COMPGEN(0x0045e320, 0x6, RUNTIME_CLASS_GETTER, TMapDocInvalidFileVersion)
 
 // The terrain placement operation on one map layer: the operation paints
 // through the document's map and reports the changed cells in an update.
-// RTTI: the abstract map is a private base (attributes 9).
+//
+// Evidence: The RTTI lists the abstract map as a private base
+// (attributes 9).
 class TMapDoc::_TTerrainPlacementOp : private TTerrainPlacementOp::TAbstractMap {
 public:
     _TTerrainPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TTerrainType terrainType,
@@ -621,7 +658,8 @@ void TMapDoc::_TTerrainPlacementOp::_reset()
     _m_bottomRight = TTilePoint(0, 0);
 }
 
-// The operation paints its last tiles as it is destroyed.
+// Destroying the operation finishes the painting (it repairs the edges of
+// the last terrain), so the views get one last update.
 VA(0x0045e45b, 0x90)
 TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
 {
@@ -634,6 +672,7 @@ TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
     }
 }
 
+// Paint a rectangle and send the views the cells that changed.
 VA(0x0045e4eb, 0x57)
 void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int top,
                                                unsigned int width, unsigned int height)
@@ -647,6 +686,8 @@ void TMapDoc::_TTerrainPlacementOp::operator()(unsigned int left, unsigned int t
     }
 }
 
+// A cell whose terrain type changes is reported to the document, which
+// drops what the new terrain does not allow.
 VA(0x0045e542, 0xa1)
 void TMapDoc::_TTerrainPlacementOp::setTileInfo(const TTilePoint& loc, const TTileInfo& tile)
 {
@@ -716,8 +757,10 @@ unsigned int TMapDoc::_TTerrainPlacementOp::getTileNum(const TTilePoint& loc) co
 }
 
 // A river placement operation on one map layer, drawing from a starting
-// cell to each next one.
-// RTTI: TRiverMap is a private base (attributes 9).
+// cell to each next one. Starting it can already change cells, so the
+// constructor sends an update too.
+//
+// Evidence: The RTTI lists TRiverMap as a private base (attributes 9).
 class TMapDoc::_TRiverPlacementOp : private TRiverMap {
 public:
     _TRiverPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TRiverType riverType, const TTilePoint& start);
@@ -759,7 +802,8 @@ void TMapDoc::_TRiverPlacementOp::operator()(const TTilePoint& loc)
 }
 
 // A river erase operation on one map layer.
-// RTTI: TRiverMap is a private base (attributes 9).
+//
+// Evidence: The RTTI lists TRiverMap as a private base (attributes 9).
 class TMapDoc::_TRiverEraseOp : private TRiverMap {
 public:
     _TRiverEraseOp(TMapDoc* pDoc, bool bSecondLayer);
@@ -794,8 +838,9 @@ void TMapDoc::_TRiverEraseOp::operator()(unsigned int left, unsigned int top, un
     }
 }
 
-// A road placement operation on one map layer.
-// RTTI: TRoadMap is a private base (attributes 9).
+// A road placement operation on one map layer, as the river one.
+//
+// Evidence: The RTTI lists TRoadMap as a private base (attributes 9).
 class TMapDoc::_TRoadPlacementOp : private TRoadMap {
 public:
     _TRoadPlacementOp(TMapDoc* pDoc, bool bSecondLayer, TRoadType roadType, const TTilePoint& start);
@@ -837,7 +882,8 @@ void TMapDoc::_TRoadPlacementOp::operator()(const TTilePoint& loc)
 }
 
 // A road erase operation on one map layer.
-// RTTI: TRoadMap is a private base (attributes 9).
+//
+// Evidence: The RTTI lists TRoadMap as a private base (attributes 9).
 class TMapDoc::_TRoadEraseOp : private TRoadMap {
 public:
     _TRoadEraseOp(TMapDoc* pDoc, bool bSecondLayer);
@@ -872,11 +918,13 @@ void TMapDoc::_TRoadEraseOp::operator()(unsigned int left, unsigned int top, uns
     }
 }
 
+// By default a new map is a Shadow of Death map, medium (72 by 72), with
+// an underground level, and not random.
 DATA(0x0059fe50) const TMapDoc::TNewMapParams TMapDoc::s_kDefaultNewMapParams(
     GAME_VERSION_SOD, TGameMap::TSize(1), true, std::auto_ptr<TMapDoc::TRandomMapParams>());
 VA_COMPGEN(0x0045ed13, 0x22, STATIC_CTOR, TMapDoc::s_kDefaultNewMapParams)
 
-// VC6 guards the const static's destructor registration.
+// Evidence: VC6 guards the const static's destructor registration.
 DATA_COMPGEN_GUARD(0x0059fe48, defaultNewMapParamsGuard, TMapDoc::s_kDefaultNewMapParams)
 VA_COMPGEN(0x0045ed5b, 0x1b, STATIC_DTOR, TMapDoc::s_kDefaultNewMapParams)
 
@@ -892,11 +940,16 @@ BEGIN_MESSAGE_MAP(TMapDoc, CDocument)
     ON_COMMAND(ID_TOOLS_REPAINT_MAP, OnToolsRepaintMap)
 END_MESSAGE_MAP()
 
-// Initialized explicitly: retail's .bss holds it behind the object's other
-// uninitialized data, where explicit zeros go (docs/vc6/data-layout.md).
+// The autosave interval in minutes (0: no autosave), and how often painted
+// terrain uses its special tiles (0 to 8).
+//
+// Evidence: The interval is initialized explicitly: .bss holds it behind
+// the object's other uninitialized data, where explicit zeros go
+// (docs/vc6/data-layout.md).
 DATA(0x0059fea8) unsigned int TMapDoc::_s_autosaveInterval = 0;
 DATA(0x0058b910) unsigned int TMapDoc::_s_specialTileFrequency = 4;
 
+// Let every open document autosave if its time has come.
 VA(0x0045edc7, 0x2f)
 void TMapDoc::autosaveAll()
 {
@@ -919,7 +972,7 @@ void TMapDoc::setSpecialTileFrequency(unsigned int newFrequency)
 namespace {
 
 // The autosave file: "autosave" with the document type's extension, in
-// the temporary directory.
+// the temporary directory (the current directory when there is none).
 VA(0x0045ee0a, 0xf9)
 CString getAutosavePathName(CDocTemplate* pTemplate)
 {
@@ -933,7 +986,8 @@ CString getAutosavePathName(CDocTemplate* pTemplate)
     return systemTempDirectory + CString("autosave") + ext;
 }
 
-// The name of the mutex an editor holds while it owns the autosave file.
+// The name of the mutex an editor holds while it owns the autosave file:
+// the file's path in lower case, with forward slashes, and " mutex".
 VA(0x0045ef03, 0x66)
 CString getAutosaveMutexName(const CString& pathName)
 {
@@ -945,8 +999,10 @@ CString getAutosaveMutexName(const CString& pathName)
 
 }  // namespace
 
-// Waits for the autosave mutex or for the document to close; the
-// document owns the autosave file while the thread holds the mutex.
+// Wait for the autosave mutex or for the document to close; the document
+// owns the autosave file while the thread holds the mutex, which it does
+// until the document closes. Only one document at a time, in any editor,
+// owns the autosave file.
 VA(0x0045ef69, 0x7b)
 UINT TMapDoc::_autosaveThreadProc(LPVOID pParam)
 {
@@ -962,6 +1018,7 @@ UINT TMapDoc::_autosaveThreadProc(LPVOID pParam)
     return 0;
 }
 
+// Only for MFC's dynamic creation.
 VA(0x0045efe4, 0x98)
 TMapDoc::TMapDoc()
 {
@@ -969,6 +1026,8 @@ TMapDoc::TMapDoc()
 
 VA_COMPGEN(0x0045f08a, 0x1c, SCALAR_DELETING_DTOR, TMapDoc)
 
+// Start the autosave thread and list the document for autosaveAll. The
+// document starts with no map and nothing saved in the undo queue.
 VA(0x0045f0a6, 0x176)
 TMapDoc::TMapDoc(CDocTemplate* pTemplate)
     : _m_pMap(NULL),
@@ -999,6 +1058,8 @@ TMapDoc::TMapDoc(CDocTemplate* pTemplate)
     allMapDocs.insert(this);
 }
 
+// Delete the autosave file if this document owns it, then end the
+// autosave thread, which lets the mutex go.
 VA(0x0045f21c, 0x10d)
 TMapDoc::~TMapDoc()
 {
@@ -1020,6 +1081,11 @@ TMapDoc::~TMapDoc()
     WaitForSingleObject(_m_autosaveThread.m_hThread, INFINITE);
 }
 
+// A document offers once, on its first new map, to recover the autosaved
+// map, when it owns the autosave file and one exists. Otherwise the new
+// map is a random map when one was asked for and could be made, else an
+// empty map of all water, with all rock underground. The painting
+// operations' updates are held back while the map is made.
 VA(0x0045f329, 0x204)
 BOOL TMapDoc::OnNewDocument()
 {
@@ -1060,9 +1126,17 @@ BOOL TMapDoc::OnNewDocument()
     return TRUE;
 }
 
-// The new-map parameters' implicit assignment (setNewMapParams).
+// The new-map parameters' implicit assignment, which setNewMapParams uses.
 VA_COMPGEN(0x0045f52d, 0x29, IMPLICIT_COPY_ASSIGN, TNewMapParams)
 
+// A map file is one gzip stream:
+//
+//     long   format version: 14 Restoration of Erathia, 21 Armageddon's
+//            Blade, 28 Shadow of Death (akMapFileVersion)
+//     ...    the map
+//
+// A file that cannot be read throws TMapDocLoadFailure, one of an unknown
+// version TMapDocInvalidFileVersion.
 VA(0x0045f556, 0x168)
 void TMapDoc::Serialize(CArchive& ar)
 {
@@ -1093,6 +1167,7 @@ void TMapDoc::Serialize(CArchive& ar)
     }
 }
 
+// Tell the views the map is going, delete it and empty the undo queue.
 VA(0x0045f6db, 0x7d)
 void TMapDoc::DeleteContents()
 {
@@ -1137,6 +1212,9 @@ BOOL TMapDoc::OnSaveDocument(LPCTSTR lpszPathName)
     return TRUE;
 }
 
+// Swap the map with the newest one undo can restore. The document is
+// unmodified again when the map swapped in is the saved one; when the
+// saved map is swapped out, the saved index records where it went.
 VA(0x0045f79e, 0xc0)
 void TMapDoc::undo()
 {
@@ -1165,6 +1243,7 @@ void TMapDoc::undo()
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
+// Swap the map with the oldest one redo can restore, as undo does.
 VA(0x0045f85e, 0xbf)
 void TMapDoc::redo()
 {
@@ -1192,9 +1271,23 @@ void TMapDoc::redo()
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
-// Keeps a copy of the map, with its revision, where undo finds it. The
-// maps redo could have restored are dropped first, then the oldest map
-// when the queue is full; the views hear of each map dropped.
+// Keep a copy of the map, with its revision, where undo finds it, and give
+// the map a new revision. The maps redo could have restored are dropped
+// first, then the oldest map when the queue is full; the views hear of
+// each map dropped.
+//
+//     the undo queue, oldest first, at most 32 maps
+//
+//        [0]   [1]   [2] | [3]   [4]
+//         undo maps      |  redo maps
+//                        ^ current index 3
+//
+//     backup: drop [3] and [4], append the map as [3], current 4
+//     undo:   current 2, swap the map with [2]
+//     redo:   swap the map with [3], current 4
+//
+// The saved index is where the saved map is in the queue, 32 when it is
+// in none.
 VA(0x0045f91d, 0x14b)
 void TMapDoc::backupMap()
 {
@@ -1238,6 +1331,8 @@ void TMapDoc::backupMap()
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
+// The object operations change the map and send the views the cells the
+// object covers.
 VA(0x0045fa70, 0x75)
 TMapLayerObjectID TMapDoc::placeObject(bool bSecondLayer, std::auto_ptr<TGameObject> pObj, const TTilePoint& loc)
 {
@@ -1290,6 +1385,8 @@ void TMapDoc::onObjectPropertiesChanged(bool bSecondLayer, unsigned int objID)
     _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
+// Each operation backs up the map for undo when it starts. Its brush then
+// calls the operation for each rectangle or cell until it ends.
 VA(0x0045fbda, 0x7f)
 void TMapDoc::startTerrainPlacementOp(bool bSecondLayer, TTerrainType terrainType)
 {
@@ -1378,7 +1475,8 @@ void TMapDoc::placeRoad(unsigned int x, unsigned int y)
     (*_m_pRoadPlacementOp)(TTilePoint(x, y));
 }
 
-// Erasing clears the rivers, the roads and the objects of a rectangle.
+// Erasing clears the rivers, the roads and the objects of a rectangle. If
+// the road operation cannot be made, the river one is dropped again.
 VA(0x0045fe25, 0x103)
 void TMapDoc::startEraseOp(bool bSecondLayer)
 {
@@ -1414,6 +1512,8 @@ void TMapDoc::endEraseOp()
     _m_pRiverEraseOp = NULL;
 }
 
+// Erase the rivers and roads of the rectangle, then every object at one
+// of its cells.
 VA(0x0045ff61, 0xae)
 void TMapDoc::erase(unsigned int left, unsigned int top, unsigned int width, unsigned int height)
 {
@@ -1431,6 +1531,7 @@ void TMapDoc::erase(unsigned int left, unsigned int top, unsigned int width, uns
     }
 }
 
+// The river and road erasers take one cell at a time.
 VA(0x0046000f, 0x76)
 void TMapDoc::startRiverEraseOp(bool bSecondLayer)
 {
@@ -1475,6 +1576,7 @@ void TMapDoc::eraseRoad(unsigned int x, unsigned int y)
     (*_m_pRoadEraseOp)(x, y, 1, 1);
 }
 
+// The map reports each object it removes; the views hear of it.
 VA(0x00460167, 0x33)
 void TMapDoc::onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID)
 {
@@ -1488,9 +1590,14 @@ void TMapDoc::onMapObjectRemoved(bool bSecondLayer, TMapLayerObjectID objID)
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
-// A separate search result preserves retail's distinct match/exhaustion
-// edges. Inferring success from the final version index adds an extra test;
-// checked advances and returns inside the scan do not recover this shape.
+// Read the file's format version, find the game version it belongs to and
+// load the map; a version the editor does not know throws
+// TMapDocInvalidFileVersion.
+//
+// Evidence: A separate search result gives the distinct match and
+// exhaustion edges. Inferring success from the final version index adds a
+// test; checked advances and returns inside the scan do not give this
+// shape.
 VA(0x0046019a, 0x127)
 std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
 {
@@ -1514,14 +1621,20 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
     return pMap;
 }
 
-// Generate a compressed map in memory, then read it back through the
-// normal map loader. In the editor's 0x1e8 frame, the inflater at
-// ebp-0x1d0 reuses storage from the progress dialog at ebp-0x1f4.
+// Generate a random map of the new map's version, size and levels into a
+// gzip stream in memory, with the progress dialog up, then read it back
+// as a map file. The deflater and the dialog close before the data is
+// read. When the generator fails the editor says so and the caller makes
+// an empty map instead.
+//
+// Evidence: In the editor's 0x1e8 frame, the inflater at ebp-0x1d0 reuses
+// storage from the progress dialog at ebp-0x1f4. Pair setters keep each
+// side's counts in registers but store both before reading the next pair;
+// delaying only the human or only the computer count does not match. The
+// original expression boundaries are unknown.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the six settings are staged
-// in the observed load order (2026-12-12). Pair setters keep each side's
-// counts in registers but store both before reading the next pair.
-// Delaying only the human count gives 99.80%, only the computer count
-// 99.83%. The original expression boundaries are unknown.
+// in the observed load order.
 VA(0x004602c1, 0x29c)
 bool TMapDoc::_generateRandomMap()
 {
@@ -1580,7 +1693,7 @@ bool TMapDoc::_generateRandomMap()
 }
 
 // A cell turned to water or rock loses its river and road; the map then
-// reworks the terrain transitions around it.
+// removes the objects the cell's new terrain no longer allows.
 VA(0x00460594, 0x121)
 void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned int y,
                                     TTerrainType oldType)
@@ -1602,6 +1715,8 @@ void TMapDoc::onTerrainTypeChanged(bool bSecondLayer, unsigned int x, unsigned i
         _sendUpdate(bSecondLayer, extent.left(), extent.top(), extent.width(), extent.height());
 }
 
+// Mark the document modified and send the views a rectangle of changed
+// cells.
 VA(0x004606b5, 0x5d)
 void TMapDoc::_sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top, unsigned int width,
                           unsigned int height)
@@ -1617,9 +1732,11 @@ void TMapDoc::_sendUpdate(bool bSecondLayer, unsigned int left, unsigned int top
     UpdateAllViews(NULL, (LPARAM)&notification);
 }
 
-// Saves the document to the autosave file, when no terrain, river or road
-// operation is under way, once the autosave interval (in minutes) has
-// passed, keeping its modified flag.
+// Save the document to the autosave file once the autosave interval (in
+// minutes) has passed and no terrain, river or road operation is under
+// way, keeping its modified flag. The save time moves on by whole
+// intervals, also when another document owns the autosave file; a
+// missing directory is created first.
 VA(0x00460712, 0x11e)
 int TMapDoc::_autosave()
 {
@@ -1657,6 +1774,8 @@ int TMapDoc::_autosave()
     return 0;
 }
 
+// An unknown file version and an unreadable map get the editor's own
+// messages; any other failure MFC's.
 VA(0x00460830, 0xa5)
 void TMapDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL bSaving, UINT nIDPDefault)
 {
@@ -1673,6 +1792,7 @@ void TMapDoc::ReportSaveLoadException(LPCTSTR lpszPathName, CException* e, BOOL 
     AfxMessageBox(message, MB_ICONEXCLAMATION);
 }
 
+// Write the map's text form to a file the user chooses.
 VA(0x004608d5, 0x17f)
 void TMapDoc::OnFileExportText()
 {
@@ -1696,6 +1816,8 @@ void TMapDoc::OnFileExportText()
     }
 }
 
+// Read a text form into a copy of the map, so a failed import leaves the
+// map as it was; a good one is backed up for undo and replaces the map.
 VA(0x00460ab1, 0x2bb)
 void TMapDoc::OnFileImportText()
 {
@@ -1731,6 +1853,7 @@ void TMapDoc::OnFileImportText()
     AfxMessageBox(message);
 }
 
+// Reroll the full tiles of both levels, with undo.
 VA(0x00460d81, 0x8a)
 void TMapDoc::OnToolsRepaintMap()
 {
@@ -1743,8 +1866,9 @@ void TMapDoc::OnToolsRepaintMap()
     UpdateAllViews(NULL);
 }
 
-// A new document asks for the new map's version, size and levels when
-// the application wants it to (File New).
+// After the usual prompt to save, a new document asks for the new map's
+// version, size and levels when the application wants it to (File New);
+// cancelling that cancels the new document.
 VA(0x00460e0b, 0xb1)
 BOOL TMapDoc::SaveModified()
 {
@@ -1764,6 +1888,7 @@ BOOL TMapDoc::SaveModified()
     return TRUE;
 }
 
+// The Batch Convert command does nothing.
 void TMapDoc::OnFileBatchConvert()
 {
 }

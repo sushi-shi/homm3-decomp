@@ -1,7 +1,10 @@
-// TileVRuler.cpp - the vertical tile ruler (h3maped 0x4bf365..0x4c016c,
-// after TilePoint.cpp's neighbour bodies; Loki h3maped object 59).
-// /OPT:ICF folded setZoom and setRange onto the horizontal ruler's
-// identical bodies, and that ruler's setStartTile onto this one's.
+// The vertical tile ruler: the numbers of the visible tile rows left of
+// the map, written upwards, with the cursor's row highlighted.
+//
+// Evidence: h3maped 0x4bf365..0x4c016c, after TilePoint.cpp's neighbour
+// bodies; Loki h3maped object 59. /OPT:ICF folded setZoom and setRange onto
+// the horizontal ruler's identical bodies, and that ruler's setStartTile
+// onto this one's.
 #include "Editor/stdafx.h"
 #include "Editor/common.h"
 #include "terrain.h"
@@ -15,10 +18,14 @@
 #include "Editor/MemoryDC.h"
 #include "Editor/TileVRuler.h"
 
-// The font is measured in the stock-font test's success branch: retail's
-// selector shares the creation rectangle's slot (0x70 frame). Unlike the
-// horizontal ruler, retail stores the direct sum here; the horizontal
-// ruler's named, leading-first textHeight form scores 99.65%.
+// Register the ruler's window class once, create the child window and
+// make it as wide as the default GUI font (or the system font) is high,
+// with its external leading.
+//
+// Evidence: The font is measured in the stock-font test's success branch:
+// the selector shares the creation rectangle's slot (0x70 frame). Unlike
+// the horizontal ruler, the direct sum is stored here; the horizontal
+// ruler's named, leading-first textHeight form does not match.
 VA(0x004bf61b, 0x17d)
 TTileVRuler::TTileVRuler(CWnd* pParent, unsigned int range, TZoom zoom)
     : _m_startTileY(0),
@@ -81,6 +88,8 @@ void TTileVRuler::setRange(unsigned int range)
     setStartTile(0);
 }
 
+// Move the highlight to a tile (the range for none): repaint the old
+// highlight's box and the new one's.
 VA(0x004bf862, 0x138)
 void TTileVRuler::setHighlight(unsigned int tile)
 {
@@ -106,6 +115,8 @@ void TTileVRuler::setHighlight(unsigned int tile)
     UpdateWindow();
 }
 
+// The highlight is the tile's height, or taller when its number and two
+// pixels on each end need more.
 VA(0x004bf99a, 0x5c)
 unsigned int TTileVRuler::_computeHighlightHeight(CDC* pDC)
 {
@@ -118,7 +129,10 @@ unsigned int TTileVRuler::_computeHighlightHeight(CDC* pDC)
     return max(textHeight, tileHeight);
 }
 
-// The highlight's top edge: centred on its tile (Loki TileVRuler.cpp 124).
+// The highlight's top edge: the box is centred on its tile, so a box
+// taller than the tile overhangs both neighbours by half the excess.
+//
+// Evidence: Loki TileVRuler.cpp 124.
 int TTileVRuler::_computeHighlightPos(unsigned int height) const
 {
     assert(_m_highlight < _m_range);
@@ -135,6 +149,7 @@ BEGIN_MESSAGE_MAP(TTileVRuler, CWnd)
     ON_WM_SIZE()
 END_MESSAGE_MAP()
 
+// The ruler keeps its width whatever its parent asks.
 VA(0x004bf9fc, 0x16)
 void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
 {
@@ -142,41 +157,44 @@ void TTileVRuler::OnWindowPosChanging(WINDOWPOS* lpwndpos)
     lpwndpos->cx = _m_width;
 }
 
-// Each number is drawn left to right into a bitmap of its own; its pixels
-// go into the back buffer column by column from the bottom up.
-// Retail clamps the rotated copy's destination as well as its source start.
-// As in the horizontal ruler's Loki geometry, the label's text position and
-// both rotated copies' destinations are CPoint values (the label bitmap spans
-// the ruler, so its destination column is 0): this reproduces retail's frame
-// (textPos.y stays in a register, textPos.x keeps its own slot) and both copy
-// loops' register choice (98.30 -> 99.98%). Addressing both bitmaps' rows
-// through getLine preserves the row multiplies. Retail guards only
-// the column range before the row loop, sets the source start beside the left
-// clamp and opens the highlight's column range before its destination.
-// Adding the label destination's zero column (99.60%), declaring the
-// destination pointer before or between
-// the source pointers, the source end from getLine + right, folding the start
-// into the clamped left, declaring the start after the right clamp or the
-// destination, and scalar text/destination coordinates score lower; a
-// ternary left clamp, `first +=`, index-address forms and non-const source
-// pointers are flat. Earlier, a for-loop pixel advance, a separate inline copy
-// helper (VC6 keeps it out of line even when forced), SIZE instead of CSize,
-// advancing the destination column, a source-point cursor and complete
-// source-rectangle models scored lower.
-// Like TileHRuler, copy-initialize textPos from the centered offset.
-// VC6's rank trace puts the first copy's span 2 * (right - first) at
-// key 0x3ff (hash 0xffc0), ahead of pSrc (0x1f20). Direct construction
-// puts it at 0x400 (hash 0) and also reverses the lea at the loop end.
-// Retail adds the pixel base before the doubled first column. Address
-// the start of each clipped row in bytes, like the pitch step below.
-// Adding first to the word pointer ranks the doubled column (0x3f8,
-// hash 0xfe00) ahead of the base (0x7300). Computing the byte offset
-// outside the row loop also changes the register allocation (99.29%).
-// Loki uses signed row bounds and two asserts (TileVRuler.cpp 298 and 304:
-// `fromY >= 0`, `toY >= fromY`), which drop the loop casts; that and a
-// for-init `int y` are byte-flat. The source rectangle as one CRect built
-// from the four clamps evaluates them right to left (90.60): retail's
-// order is top, left, bottom, right.
+// Draw the visible rows into the back buffer and copy the clip box to the
+// screen. Each row gets a line on its last pixel row. Its number is
+// written left to right into a label bitmap one tile wide and as high as
+// the ruler, and the label's pixels are copied into the row turned a
+// quarter left, so the number reads upwards from the row's bottom:
+//
+//      label bitmap                      back buffer, one tile row
+//      c = 0 ...      tile - 1           x = r
+//    r +--------------------+            +-------+  tile top
+//    | |      123           |    --->    |   3   |
+//    v +--------------------+            |   2   |
+//                                        |   1   |  column c lands on the
+//                                        +-------+  row (tile bottom - 1 - c)
+//                                        ^ the row's line, label column 0
+//
+// Label column 0 would land on the line, so copying starts at column 1 at
+// the earliest; columns that would land below the clip box are skipped.
+// The highlight is a box filled in the text colour with its number in
+// inverted colours, turned the same way and clipped at both ends.
+//
+// Evidence: The rotated copy's destination is clamped as well as its
+// source start. As in the horizontal ruler's Loki geometry, the label's
+// text position and both copies' destinations are CPoint values (the label
+// bitmap spans the ruler, so its destination column is 0): this gives the
+// frame (textPos.y stays in a register, textPos.x keeps its own slot) and
+// both copy loops' registers. Addressing both bitmaps' rows through getLine
+// keeps the row multiplies. Only the column range is guarded before the row
+// loop; the source start is set beside the left clamp and the highlight's
+// column range opened before its destination. textPos is copy-initialized
+// from the centred offset: VC6's rank trace then puts the first copy's span
+// 2 * (right - first) at key 0x3ff (hash 0xffc0), ahead of pSrc (0x1f20),
+// where direct construction puts it at 0x400 and reverses the lea at the
+// loop end. The pixel base is added before the doubled first column, so
+// each clipped row's start is addressed in bytes, like the pitch step;
+// adding first to the word pointer ranks the doubled column (0x3f8) ahead
+// of the base (0x7300). Loki uses signed row bounds and two asserts
+// (TileVRuler.cpp 298 and 304). The four clamps run top, left, bottom,
+// right; one CRect built from them evaluates them right to left.
 VA(0x004bfa12, 0x730)
 void TTileVRuler::OnPaint()
 {
@@ -294,6 +312,7 @@ void TTileVRuler::OnPaint()
                    clipRect.top, SRCCOPY);
 }
 
+// Make a new back buffer of the window's size.
 VA(0x004c0142, 0x2a)
 void TTileVRuler::OnSize(UINT nType, int cx, int cy)
 {
