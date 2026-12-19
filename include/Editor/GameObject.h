@@ -68,7 +68,7 @@ public:
     }
     bool hasTrigger() const { return _m_objectTypeIter->first.hasTrigger() != 0; }
     const TTilePoint& getTriggerLoc() const { return _m_objectTypeIter->first.getTriggerLoc(); }
-    const TTerrainMask& getTerrainMask() const { return _m_objectTypeIter->first._m_terrainMask; }
+    const TTerrainMask& getTerrainMask() const { return _m_objectTypeIter->first.getTerrainMask(); }
     TAdventureObjectType getType() const
     {
         return TAdventureObjectType(_m_objectTypeIter->first.getType());
