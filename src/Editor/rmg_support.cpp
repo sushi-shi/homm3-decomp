@@ -6,14 +6,16 @@
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
-// The string initializer follows the line operations at 0x4fa570.
+// Evidence: The string initializer follows the line operations at
+// 0x4fa570.
 #include <string>
 
 #include "exceptions.h"
 #include "TilePoint.h"
 
 // Zero means an empty cell in both the road and river layers.
-// Loki LinePlacement.cpp:432 names the shared sentinel.
+//
+// Evidence: Loki LinePlacement.cpp:432 names the shared sentinel.
 const unsigned int kLineTypeNone = 0;
 
 // The frames for each shape occupy one contiguous range.
@@ -83,6 +85,7 @@ static const bool g_rmgLineReflections[4][2] = {
     {false, false}, {false, true}, {true, false}, {true, true}
 };
 
+// A random frame of the shape.
 MAC_ADDRESS(0x22234c, 0x54)
 unsigned int TLineTilesetTraits::pickRandom(TLineShape lineShape) const
 {
@@ -105,9 +108,12 @@ inline TMapLineFilter::TCellConstRef TMapLineFilter::getCell(const TTilePoint& t
     return TCellConstRef(*this, tilePoint);
 }
 
-// Loki places the four line helpers in an anonymous namespace (0x8163308).
+// Evidence: Loki places the four line helpers in an anonymous namespace
+// (0x8163308).
 namespace {
 
+// Which of a cell's eight neighbours on the map carry the given kind of
+// line.
 MAC_ADDRESS(0x2223a0, 0xf8)
 void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
                           unsigned int lineType, bool (&abAdjLine)[kNumDirs])
@@ -124,6 +130,12 @@ void computeAdjacentLines(TMapLineFilter* pMapFilter, const TTilePoint& point,
     }
 }
 
+// Chooses a cell's shape and flips from the neighbours that carry its line
+// (see TLineShape), in this order: all four sides a cross; north and south
+// a straight line or a T; east and west likewise; two sides at a corner a
+// bend, the variant when a diagonal beside it also carries the line and
+// the tileset has variant frames; one side an end, or for a tileset
+// without end frames (rivers) a straight section.
 VA(0x004f9cb0, 0x24e)
 MAC_ADDRESS(0x222498, 0x2a4)
 void computeLineShape(
@@ -292,6 +304,7 @@ void eraseLines(TMapLineFilter* pMapFilter, const TTileExtent& rectangle)
 
 } // namespace
 
+// Starts a line at a cell and draws its first tile.
 VA(0x004fa280, 0x30)
 MAC_ADDRESS(0x222c40, 0x4c)
 TLinePlacementOp::TLinePlacementOp(
@@ -360,6 +373,10 @@ void TLinePlacementOp::operator()(const TTilePoint& destination)
     m_position = destination;
 }
 
+// Draws one tile of the line. A cell that already carries it, or that the
+// map blocks, is left alone; another kind of line there is erased first.
+// The cell and every neighbour carrying the line get their shapes worked
+// out again.
 VA(0x004fa3c0, 0x156)
 MAC_ADDRESS(0x222e1c, 0x18c)
 void TLinePlacementOp::_placeLine(const TTilePoint& point)
@@ -384,6 +401,8 @@ void TLinePlacementOp::_placeLine(const TTilePoint& point)
     }
 }
 
+// The map editor's eraser for roads or rivers: clears the lines in a
+// rectangle and mends the ones round it.
 TLineEraseOp::TLineEraseOp(TMapLineFilter* newPainter)
     : _m_pMapFilter(newPainter)
 {

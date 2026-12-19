@@ -1,13 +1,31 @@
-// rmg.cpp - random-map generator support.
-
-// The Dreamcast build has no RMG compiland. Retail's direct caller graph
-// reaches this library from TSingleSelectionWindow::GenerateRandomMap, and
-// its terrain repair sets use the shared TTilePoint comparison.
+// rmg.cpp - the random map generator.
+//
+// The scenario lobby (and the map editor) fills a type_map_generator with
+// a request: size, levels, humans and computers with their teams, water,
+// monster strength, map format, fixed human seats and chosen towns. Its
+// make_map builds a type_random_map_generator, which reads objects.txt,
+// rand_trn.txt and the templates of rmg.txt, generates the map
+// (type_random_map_generator::make_map lists the stages) and writes it as
+// a map file:
+//
+//   request --> templates --> zone layout --> Voronoi zones --> terrain
+//          --> towns --> paths, walls and connections --> mines
+//          --> treasure groups --> rock, coast, obstacles --> roads, rivers
+//          --> map file
+//
+// The map is a grid of type_map_square cells per level. x grows east and
+// y south; an object stands at its footprint's bottom-right cell and its
+// mask cell (x, y) lies x columns west and y rows north of it. Most passes
+// do not draw objects directly but leave requests on the cells: asks for
+// an obstacle (m_obstacleFill) and keep clear as a path (m_pathClearance),
+// which the obstacle filler honours at the end.
+//
+// Evidence: The Dreamcast build has no RMG compiland. Retail's direct caller
+// graph reaches this library from TSingleSelectionWindow::GenerateRandomMap,
+// and its terrain repair sets use the shared TTilePoint comparison.
 // Container end appends/removals use their public helpers; bound clamps use
-// the shared min/max wrappers or reference selectors. These calls are inferred
-// from retail and established project helpers; no RMG source spelling is
-// attested by Dreamcast. Calling internal selectors or expanding container
-// bodies had hidden some remaining nested-inline and lifetime differences.
+// the shared min/max wrappers or reference selectors. These calls are
+// inferred from retail and established project helpers.
 #include "va.h"
 #include <math.h>
 #include <bitset>
@@ -385,11 +403,15 @@ enum ERmgQuestArtifactPool {
     RMG_LOW_QUEST_ARTIFACT_COUNT = 20
 };
 
-// Retail constructor defaults and overrides; 0x546257 compares map counts,
-// while 0x546270 compares per-zone counts. Names are role-derived and
-// chosen for their .bss buckets: the game walks the map table between the
-// Snow and Rough masks and the zone table between Swamp and Subterranean;
-// no native spelling.
+// How many objects of each type the generator may place on the whole map
+// and in one zone. The generator's constructor sets every limit to 32000,
+// then applies the two override lists below; createTreasureObject skips a
+// treasure whose type has reached either limit.
+//
+// Evidence: 0x546257 compares the map counts, 0x546270 the zone counts.
+// Names are role-derived and chosen for their .bss buckets: the game walks
+// the map table between the Snow and Rough masks and the zone table between
+// Swamp and Subterranean; no native spelling.
 DATA(0x0069CE4C)
 int g_rmgMapCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x0069D1F4)
@@ -457,12 +479,14 @@ static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x5f6590, unconfirmed in
 // Complete): the release build compiles the trace and its calls out.
-// The generator's own debugger trace: DebugOut's body (game.cpp), under
-// the debug build only. The unoptimized SoD 3.1 game keeps it as this
-// object's first code (0x5f6590), called from openConnectionPath and
-// make_map; Complete and every map editor lack its format strings, and
-// h3maped's import table has no dropped OutputDebugStringA a release body
-// would leave, so the body is compiled out with its calls. Name ours.
+// The generator's own debugger trace, DebugOut's body (game.cpp): it
+// reports each zone's site and an unconnected cell.
+//
+// Evidence: The unoptimized SoD 3.1 game keeps it as this object's first
+// code (0x5f6590), called from openConnectionPath and make_map. Complete and
+// every map editor lack its format strings, and h3maped's import table has
+// no dropped OutputDebugStringA a release body would leave, so the body is
+// compiled out with its calls. The name is ours.
 #ifdef _DEBUG
 namespace {
 void rmgTrace(const char* format, ...)
@@ -483,10 +507,13 @@ void rmgTrace(const char* format, ...)
 
 namespace {
 
-// Defined ahead of the progress bar: retail's initializer (0x530da0) is the
-// object's first code, before type_progress_bar's constructor at 0x530e20.
-// The cinit at 0x530da0 writes these eight clockwise neighbours.  The river
-// search advances by two entries, selecting only the four cardinal offsets.
+// The eight steps to a cell's neighbours, clockwise from east, indexed by
+// ERmgDirection. The river search advances by two entries and so takes
+// only the four cardinal steps.
+//
+// Evidence: Defined ahead of the progress bar: retail's initializer
+// (0x530da0), which writes these eight entries, is the object's first code,
+// before type_progress_bar's constructor at 0x530e20.
 // The /Od SoD 3.1 game shows the table's element type: markRiverCoastTarget
 // copies an entry into a step built by type_2d_vector's default constructor
 // (0x5fd7f0, not type_2d_point's 0x5fd6a0), and place_monster and object_fits pass
@@ -527,8 +554,11 @@ type_progress_bar::~type_progress_bar()
 {
 }
 
-// Vtable 0x6409c0 slot 1 stores the new total at +4. The derived progress
-// dialog overrides the same interface while the base Advance slot stays pure.
+// Changes the number of steps the bar counts to.
+//
+// Evidence: Vtable 0x6409c0 slot 1 stores the new total at +4. The derived
+// progress dialog overrides the same interface while the base increment
+// slot stays pure.
 VA(0x00530E80, 0x0D)
 MAC_ADDRESS(0x22cfd4, 0x8)  // Complete-only RMG progress base
 void type_progress_bar::set_max_value(int totalSteps)
@@ -537,40 +567,72 @@ void type_progress_bar::set_max_value(int totalSteps)
 }
 
 namespace {
-// Four six-entry tables drive Complete's guarded-zone connection strength.
-// Six dwords per row in the pinned Complete image; original names unknown.
+// How strongly a connection, mine or treasure group is guarded, per guard
+// strength (getRmgGuardValue). Above the low threshold the guard gains
+// low scale / 4 per point of value; above the high threshold it gains
+// high scale / 4 more. Connections use the map's strength (1 to 5, the
+// lobby's setting around average); treasures and mines add their zone's
+// shift (get_guard_value), and a zone without monsters stays at 0, which
+// never guards.
+//
+//   strength      low  scale   high  scale
+//   0           50000    0    50000    0
+//   1            2500    2     7500    2
+//   2            1500    3     7500    3
+//   3            1000    4     7500    4
+//   4             500    6     5000    4
+//   5               0    6     5000    6
+//
+//   guard
+//     |                        /
+//     |                      /   gains (low + high scale) / 4
+//     |                    /
+//     |              ___ /       gains low scale / 4
+//     |        ___---
+//     +-------+--------+-------- value
+//            low      high
+//
+// Evidence: Six dwords per row in the pinned Complete image; the original
+// names are unknown.
 DATA(0x006823F0) int g_rmgGuardThresholdLow[RMG_GUARD_STRENGTH_COUNT] = {50000, 2500, 1500, 1000, 500, 0};
 DATA(0x00682408) int g_rmgGuardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] = {50000, 7500, 7500, 7500, 5000, 5000};
 DATA(0x00682420) int g_rmgGuardScaleLow[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 6, 6};
 DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 4, 6};
-// Terrain-indexed town preferences consumed by initialization 0x53bf85.
-// Nine four-entry rows read from the SHA-256-pinned retail image; a row ends
-// at eTownNeutral and the rest is zero fill. The unusual sentinel/version
-// scan is retained in the caller as retail code: it draws from all four
-// entries, so the terminator and the fill (Castle's value) are candidates too.
+// The town types whose creatures suit a neutral zone of each terrain
+// (type_map_zone::choose_dwelling_type). A row ends at eTownNeutral and the
+// rest is zero fill; the draw takes any of the four entries (see there).
+//
+// Evidence: Nine four-entry rows from the SHA-256-pinned retail image,
+// read by the expanded selection at 0x53bf85.
 DATA(0x00682450)
 TTownType g_rmgTerrainTownChoices[eTerrainWater + 1][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
     {eTownCastle, eTownRampart, eTownNecropolis, eTownNeutral},   // dirt
-    {eTownStronghold, eTownNeutral}      ,                        // sand
-    {eTownCastle, eTownRampart, eTownNeutral}   ,                 // grass
-    {eTownTower, eTownNeutral}      ,                             // snow
-    {eTownFortress, eTownNecropolis, eTownNeutral}   ,            // swamp
-    {eTownStronghold, eTownConflux, eTownNeutral}   ,             // rough
+    {eTownStronghold, eTownNeutral},                              // sand
+    {eTownCastle, eTownRampart, eTownNeutral},                    // grass
+    {eTownTower, eTownNeutral},                                   // snow
+    {eTownFortress, eTownNecropolis, eTownNeutral},               // swamp
+    {eTownStronghold, eTownConflux, eTownNeutral},                // rough
     {eTownDungeon, eTownInferno, eTownNecropolis, eTownNeutral},  // subterranean
-    {eTownInferno, eTownNeutral}      ,                           // lava
+    {eTownInferno, eTownNeutral},                                 // lava
     {eTownNeutral}                                                // water
 };
-// Town-alignment preference used by choose_terrain 0x532ace..0x532ad5.
-// Nine dwords from the SHA-256-pinned Complete image; this is a distinct
-// RMG table, not armygrp's native-terrain table at 0x643698. Role-derived
-// name: no Dreamcast RMG compiland or original global spelling exists.
+// Each town type's terrain, given to a zone whose template asks for its
+// town's native terrain (type_map_zone::choose_terrain). Dungeon zones on
+// the surface are dirt; the underground turns every zone but lava into
+// subterranean anyway.
+//
+// Evidence: choose_terrain 0x532ace..0x532ad5 reads these nine dwords; it
+// is a table of the generator's own, not armygrp's native-terrain table at
+// 0x643698. The name is role-derived: no Dreamcast RMG compiland or
+// original global spelling exists.
 DATA(0x006408C8)
 static const TTerrainType g_rmgTownNativeTerrains[kNumTownTypes] = {
     eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava, eTerrainDirt,
     eTerrainDirt, eTerrainRough, eTerrainSwamp, eTerrainGrass
 };
-// Obstacle candidates exclude holes, rivers and roads. The six types
-// after the reef are expansion scenery.
+// The scenery families place_obstacle draws from: every terrain obstacle
+// but holes, rivers and roads. The six types after the reef are expansion
+// scenery.
 DATA(0x006408EC)
 static const TAdventureObjectType g_rmgDecorationTypes[45] = {
     TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
@@ -587,15 +649,22 @@ static const TAdventureObjectType g_rmgDecorationTypes[45] = {
     TERRAIN_DIRT_HILLS, TERRAIN_GRASS_HILLS, TERRAIN_ROUGH_HILLS,
     TERRAIN_SUBTERRANEAN_ROCKS, TERRAIN_SWAMP_FOLIAGE
 };
+// The river delta a river mouth uses, by the side the river arrives from
+// (east, south, west, north): the index among the delta prototypes allowed
+// on the mouth's terrain. A river from snow uses the second table.
 DATA(0x006409A0)
 static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0, 3, 1};
 DATA(0x006409B0)
 static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
 }  // namespace
 
-// The final threshold is an early return: Mac 0x22ced8 returns twice, and the
-// game's expansion in assembleTreasureGroup branches (cmp/jl, then the caller's
-// test) where a conditional expression would select with setl/dec/and.
+// The guard value for an amount of value at a guard strength (see the
+// tables above); below RMG_MINIMUM_GUARD_VALUE nothing is guarded.
+//
+// Evidence: The final threshold is an early return: Mac 0x22ced8 returns
+// twice, and the game's expansion in assembleTreasureGroup branches (cmp/jl,
+// then the caller's test) where a conditional expression would select with
+// setl/dec/and.
 VA(0x00545E00, 0x5B)
 MAC_ADDRESS(0x22ce7c, 0x74)
 OD_ADDRESS(0x612ff0, 0x92)
@@ -615,8 +684,11 @@ static int getRmgGuardValue(int value, int strength)
     return guardValue;
 }
 
-// Mac 0x22cef0 retains the shared two-point integer distance calculation.
-// Its by-value point arguments are spilled as two adjacent coordinate pairs.
+// The straight-line distance between two points, rounded down.
+//
+// Evidence: Mac 0x22cef0 retains the shared two-point integer distance
+// calculation; its by-value point arguments are spilled as two adjacent
+// coordinate pairs. Windows expands it.
 MAC_ADDRESS(0x22cef0, 0x84)
 static int getRmgDistance(type_2d_point first, type_2d_point second)
 {
@@ -625,10 +697,13 @@ static int getRmgDistance(type_2d_point first, type_2d_point second)
         + (first.m_y - second.m_y) * (first.m_y - second.m_y))));
 }
 
-// After g_rmgTerrainTownChoices in retail .data (0x6824e0 behind 0x682450)
-// and before g_rmgDirectionCosines (0x682500), so the anonymous namespace
-// closes around it: it is the one external table of the run (rmg.h).
-// Complete-only creature reward values: seven signed dwords at 0x6824e0.
+// The value of one creature reward per creature level, the base of the
+// Pandora's box creature treasures.
+//
+// Evidence: Seven signed dwords at 0x6824e0, after g_rmgTerrainTownChoices
+// in retail .data (behind 0x682450) and before g_rmgDirectionCosines
+// (0x682500), so the anonymous namespace closes around it: it is the one
+// external table of the run (rmg.h).
 DATA(0x006824E0)
 int g_rmgCreatureValueByLevel[7] = {5000, 7000, 9000, 12000, 16000, 21000, 27000};
 
@@ -656,6 +731,7 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951
 };
 
+// The words write_header puts into the generated map's description.
 DATA(0x00682700)
 static const char* g_rmgWaterNames[3] = {
     DATA_COMPGEN(0x006827EC, rmgWaterNone, "\xce\xde"),
@@ -697,9 +773,10 @@ static void assignRmgTeams(
     const unsigned char* players,
     char* teams);
 
-// Vtable 0x6409cc slot 0 and the 0x18-byte concrete map layout identify this
-// scalar deleting wrapper. Its non-deleting half destroys the owned array of
-// 0x30-byte type_map_square elements before restoring the abstract map vtable.
+// Evidence: Vtable 0x6409cc slot 0 and the 0x18-byte concrete map layout
+// identify this scalar deleting wrapper. Its non-deleting half destroys the
+// owned array of 0x30-byte type_map_square elements before restoring the
+// abstract map vtable.
 VA_COMPGEN(0x00530F80, 0x21, SCALAR_DELETING_DTOR, type_random_map)
 
 VA(0x00530E90, 0x4A)
@@ -710,7 +787,7 @@ type_map_square::type_map_square()
     clear();
 }
 
-// The destructor is written out: retail has it directly behind the
+// Evidence: The destructor is written out: retail has it directly behind the
 // constructor (0x530e90, 0x530ee0) and ahead of clear (0x530f10), where an
 // implicit one, emitted behind its first caller, cannot be (that caller, the
 // vector deleting destructor 0x531050, follows type_random_map's
@@ -722,16 +799,20 @@ type_map_square::~type_map_square()
 {
 }
 
-// create_zones unwinds its local template through the connection
+// Evidence: create_zones unwinds its local template through the connection
 // vector at +0xc4; the trivial vector destructor folds with the byte vector.
 
-// The array constructor at 0x530e90 calls this initializer after constructing
-// m_objects, and type_random_map::clear calls it for every allocated cell.
-// Dreamcast has no RMG compiland, so the original method spelling is unknown;
-// `clear` describes the retail operation while preserving its real boundary.
-// SoD 0x5f6910 resets the packed fields individually. Finish each layer's
-// frame and flips before the next layer. The connection flag is cleared
-// between the terrain paint flag and the river targets.
+// Resets a cell to the state generation starts from: water with no
+// objects, outside every zone, passable, with a reserved path, no road or
+// river, and every cost and distance at RMG_CLEARED_CELL_COST.
+//
+// Evidence: The array constructor at 0x530e90 calls this initializer after
+// constructing m_objects, and type_random_map::clear calls it for every
+// allocated cell. Dreamcast has no RMG compiland, so the original method
+// spelling is unknown. SoD 0x5f6910 resets the packed fields individually.
+// Each layer's frame and flips are finished before the next layer. The
+// connection flag is cleared between the terrain paint flag and the river
+// targets.
 VA(0x00530F10, 0x6F)
 MAC_ADDRESS(0x22d110, 0x15c)
 OD_ADDRESS(0x5f6910, 0x250)
@@ -771,11 +852,20 @@ void type_map_square::clear()
     m_blockedDirections = 0;
 }
 
-// Mac and SoD 3.1 put both methods between clear and the map constructor.
-// The editor retains this one at 0x499ee8. SoD 3.1 0x5f6c00 calls size
-// (0x622f30) after erase and sets passability before clearing the entrance.
-// Retail bug: find returns end() for a missing object. That iterator can
-// be non-null, so testing it as a pointer can pass end() to erase.
+// Takes an object off the cell. When the last one goes, the cell is
+// passable again and no longer an entrance. The distance to the nearest
+// object resets either way.
+//
+// Retail bug: the search result is tested as a pointer, not against end().
+// When the cell does not hold the object, find returns end(), which is not
+// null, and erase(end()) shifts the elements from one past the end until it
+// meets the end again, writing through memory beyond the vector.
+//
+// Evidence: Complete expands this in remove_object; its test is `test edx,
+// edx` at 0x54be6d. Mac and SoD 3.1 put both methods between clear and the
+// map constructor. The editor retains this one at 0x499ee8. SoD 3.1 0x5f6c00
+// calls size (0x622f30) after erase and sets passability before clearing the
+// entrance.
 MAC_ADDRESS(0x22d26c, 0x9c)
 void type_map_square::remove(type_object* object)
 {
@@ -795,12 +885,14 @@ void type_map_square::remove(type_object* object)
     }
 }
 
-// The type of the cell's first object. Mac keeps it out of line after
-// remove_object. SoD 3.1 retains it too (0x5f6cb0). Mac floodConnectionCosts (0x22dc10,
-// 0x22dd58) and mark_road_distances (0x24be20, 0x24c2a0) call it at their
-// entrance tests. Windows expands it.
+// The type of the cell's first object, which on an entrance cell is the
+// object whose entrance it is.
 //
-// Evidence: the SoD jump fits get_trigger_type returning the object type.
+// Evidence: Mac keeps it out of line after remove_object; SoD 3.1 retains it
+// too (0x5f6cb0). Mac floodConnectionCosts (0x22dc10, 0x22dd58) and
+// mark_road_distances (0x24be20, 0x24c2a0) call it at their entrance tests.
+// Windows expands it. The SoD jump fits get_trigger_type returning the
+// object type.
 MAC_ADDRESS(0x22d308, 0x18)
 TAdventureObjectType type_map_square::get_trigger_type() const
 {
@@ -808,8 +900,11 @@ TAdventureObjectType type_map_square::get_trigger_type() const
     return TAdventureObjectType(prototype->getType());
 }
 
-// The one-level view constructor is written out, ahead of the allocating
-// one: retail emits the class's deleting destructor (0x530f80) BEFORE the
+// A view of one level of the generator's map, for the passes that paint a
+// single plane: zone terrain, islands, rock, roads and rivers.
+//
+// Evidence: The one-level view constructor is written out, ahead of the
+// allocating one: retail emits the class's deleting destructor (0x530f80) BEFORE the
 // three-argument constructor (0x530fb0) and behind type_map_square::clear
 // (0x530f10), so a body in between was the first to need the vtable, and Mac
 // keeps this constructor's body in exactly that place (0x22d320, between
@@ -827,7 +922,7 @@ type_random_map::type_random_map(type_map_square* items, int width, int height, 
     m_ownsMapItems = false;
 }
 
-// The allocation uses the initialized dimensions. Both forms emit the exact
+// Evidence: The allocation uses the initialized dimensions. Both forms emit the exact
 // retained map constructor, but using its parameters instead over-inlines
 // this body into t_abstract_random_generator::t_abstract_random_generator (0x536070).
 // Member dimensions preserve that caller's retail constructor call and its
@@ -844,8 +939,8 @@ type_random_map::type_random_map(int width, int height, int levels)
     m_mapItems = new type_map_square[m_mapWidth * m_mapHeight * m_numberLevels];
 }
 
-// The array-delete helper for type_map_square uses the recovered 0x30-byte stride
-// and delegates every element to the implicit destructor above.
+// Evidence: The array-delete helper for type_map_square uses the recovered
+// 0x30-byte stride and delegates every element to the destructor above.
 VA_COMPGEN(0x00531050, 0x58, VECTOR_DELETING_DTOR, type_map_square)
 
 VA(0x005310B0, 0x83)
@@ -869,6 +964,22 @@ void type_random_map::clear()
     }
 }
 
+// Whether an object at position leaves the ground around it in one piece.
+// The walk goes once round the object's outline (see update_perimeter),
+// back to its first cell. A cell is open if it is on the map, passable, not
+// an entrance, in the zone and of the zone's kind (land or water), and, when
+// asked, on a reserved path. The object fits if the open cells form exactly
+// one run: no open cell means it is walled in, two runs mean it would cut
+// the open ground in two. An entrance on the outline fails at once unless
+// entrances are allowed.
+//
+//   one run: fits      two runs: does not fit
+//     . . . x x          x . . x x
+//     . # # # x          x # # # x
+//     . # # # x          x # # # .
+//     . . . x x          x x . . .
+//
+//   # footprint, . open outline cell, x closed outline cell
 VA(0x00531170, 0x19C)
 MAC_ADDRESS(0x22d534, 0x244)
 OD_ADDRESS(0x5f70e0, 0x218)
@@ -912,7 +1023,7 @@ bool type_random_map::hasConnectedOutline(
     return true;
 }
 
-// The clipped 3x3 and 5x5 scans below write their four limits in place
+// Evidence: The clipped 3x3 and 5x5 scans below write their four limits in place
 // through min/max; the order differs by author: X minimum first in the map's
 // own scans (Mac 0x22e2d8), Y first in the generator's (0x241f44). The map
 // and its river adapter clip against the extent members; the generator's
@@ -924,6 +1035,8 @@ bool type_random_map::hasConnectedOutline(
 // repairWaterZoneBorders' limits onto the min/max argument slots in both
 // Windows images (frame 0x7c against retail's 0x84).
 
+// Marks the coast: every cell of land other than rock next to water
+// (diagonals included) is flagged coastal, a flag the map file keeps.
 VA(0x00531310, 0x14B)
 MAC_ADDRESS(0x22d778, 0x234)
 void type_random_map::mark_beach()
@@ -956,31 +1069,36 @@ void type_random_map::mark_beach()
     }
 }
 
-// Retail 0x5407dd/0x5408a2 pass the map, a by-value position and a water byte.
-// Complete-only cost flood; its original source name is unavailable.
-// The 0x58 frame and cost-first sorted insertion agree with retail.
-// Each neighbour is the shared by-value translation of the popped position;
-// Mac 0x22dc38..0x22dc8c copies both operands (copy plus operator+= kept the
-// neighbour in memory).
-// Call-argument audit: +0x3c6 uses costs at [ebp-0x64], stride 4;
-// +0x3de uses positions at [ebp-0x54], stride 12. Both retain count-insert.
-// This is not ICF name confusion. All eight sorted insertions in the other
-// five position-worklist callers are position-first: mark_road_distances
-// +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances +0x252,
-// place_object +0x2b9, createRiverToJoin +0x323, routeRiverBedTowardExit +0x457.
-// Their position-insert argument addresses and 12-byte strides establish
-// the order independently of labels. A global helper reorder contradicts
-// those calls. Withdraw only this flood's contradicted helper attribution:
-// its local cost-first routine consumes the neighbor itself, whereas the
-// supported road/river expansions consume another by-value coordinate copy.
-// The canonical position-first helper and all its real callers stay intact.
-// A proposed common index-search helper retains new calls in the other
-// floods, which retail expands. Vector/array/range and result-reference
-// variants do not resolve that contradiction; none is used. Reusing
-// queuedCost and scalar lookup overloads do not help; keep the existing
-// position-lookup interface. The neighbour bounds read through
-// get_width()/get_height(), whose /Ob2 site after the cost pop_back leaves
-// erase out of line as retail calls it.
+// Measures how far each cell is from a start cell, for the connection
+// paths of the start's zone. Inside the zone a step costs 1, or 10 onto
+// water; reserved path cells joined to the start cost nothing, so the
+// distances count from the zone's path network. A step into a neighbouring
+// zone costs 10 and the flood then stays in that zone; its cells record
+// the cost and the step back as their distance to this zone's border. An
+// entrance whose object blocks the way is not entered.
+//
+// The search keeps its open cells in a vector sorted by falling cost and
+// takes the cheapest from the back.
+//
+// An entrance that must be approached from below joins only its own row
+// and the row under it:
+//
+//     x x x     x: no step between E and these cells
+//     . E .
+//     . . .
+//
+// Evidence: Retail 0x5407dd/0x5408a2 pass the map, a by-value position and
+// a water byte; the original name is unavailable. The 0x58 frame and the
+// sorted insertion agree with retail: it inserts the cost before the
+// position (+0x3c6 into costs at [ebp-0x64], stride 4; +0x3de into
+// positions at [ebp-0x54], stride 12), while all eight insertions of the
+// other five position worklists insert the position first
+// (mark_road_distances +0x2c9/+0x41a/+0x51c/+0x6f7, floodWaterZoneDistances
+// +0x252, place_object +0x2b9, createRiverToJoin +0x323,
+// routeRiverBedTowardExit +0x457), so this flood keeps its own insertion
+// and the shared position-first helper keeps its callers. Each neighbour is
+// the by-value translation of the popped position; Mac 0x22dc38..0x22dc8c
+// copies both operands.
 VA(0x00531460, 0x441)
 MAC_ADDRESS(0x22d9ac, 0x5cc)
 void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZone)
@@ -1077,7 +1195,27 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
     }
 }
 
-// Retail checks trigger and blocked-mask cells separately, even when both
+// Whether an object's footprint cannot stand at position. The position is
+// the footprint's bottom-right cell; mask cell (x, y) lies x columns left
+// of it and y rows above it:
+//
+//     x: 7 6 5 4 3 2 1 0
+//   y 5  . . . . . . . .
+//     4  . . . . . . . .
+//     3  . . . . . . . .
+//     2  . . . . . # # .
+//     1  . . . . # # # .
+//     0  . . . . # # E P     P = position, mask cell (0, 0)
+//
+// The footprint must lie on the map. Its entrance cells (E) and its
+// impassable cells (#) need free passable ground of the zone that is not
+// already an entrance; an entrance cell also must not be marked for
+// obstacle fill when rejectObstacleFill is set. A generic object that can
+// stand on water must have its impassable cells on water; every other
+// object must keep them off it. Passable cells of the mask may lie on
+// anything.
+//
+// Evidence: Retail checks trigger and blocked-mask cells separately, even when both
 // select the same tile. Only the trigger arm observes rejectObstacleFill. The
 // category-zero water rule belongs to the blocked-mask arm, not the whole
 // footprint. Bounds are signed; the two mask loops use unsigned indices.
@@ -1132,11 +1270,13 @@ bool type_random_map::isPlacementBlocked(
     return false;
 }
 
-// Mac 0x22e284 advances a three-coordinate loop position at -0x24..-0x1c,
-// storing the level once, and copies all three coordinates into each
-// lookup: the by-value get_square(position), as in the obstacle patch. The
-// position restores the editor's 0x1c-byte frame; both Windows bodies are
-// exact.
+// Reserves a path through a cell: the cell and its eight neighbours stay
+// clear of obstacles.
+//
+// Evidence: Mac 0x22e284 advances a three-coordinate loop position at
+// -0x24..-0x1c, storing the level once, and copies all three coordinates
+// into each lookup: the by-value get_square(position), as in the obstacle
+// patch. The position restores the editor's 0x1c-byte frame.
 VA(0x00531AD0, 0x100)
 MAC_ADDRESS(0x22e284, 0x1d0)
 OD_ADDRESS(0x5f7e10, 0xfb)
@@ -1158,9 +1298,13 @@ void type_random_map::clear_point(int x, int y, int level)
     }
 }
 
-// Mac keeps the neighbouring cell as a three-coordinate loop position and
-// copies it into get_square. Recovering that lifetime also matches the
-// editor's 0x24-byte frame while preserving the exact game body.
+// Asks for an obstacle on a cell, and withdraws the path reservation from
+// it and from its eight neighbours, unless they are entrances, impassable
+// or water.
+//
+// Evidence: Mac keeps the neighbouring cell as a three-coordinate loop
+// position and copies it into get_square; that lifetime also gives the
+// editor's 0x24-byte frame.
 VA(0x00531BD0, 0x11F)
 MAC_ADDRESS(0x22e454, 0x254) // anchor-callee 0x544343; Complete-only, ret 0xc
 void type_random_map::mark_obstacle(type_3d_point position)
@@ -1184,7 +1328,18 @@ void type_random_map::mark_obstacle(type_3d_point position)
     }
 }
 
-// The footprint/outline helper calls are retained, followed by an expanded
+// Whether an object can stand at position in the zone: its footprint is
+// free (isPlacementBlocked), it leaves the ground around it in one piece
+// (hasConnectedOutline; an entrance may touch its outline only if the
+// object is removed on visit and open from every side), and a visitor can
+// reach its entrance from the cell below:
+//
+//     # # #
+//     # # E      E entrance, A the approach cell: on the map, passable,
+//         A      in the zone, of the zone's kind (land or water), and no
+//                entrance unless its object is removed on visit
+//
+// Evidence: The footprint/outline helper calls are retained, followed by an expanded
 // entrance lookup one row below the trigger. Retail checks a negative zone
 // separately from a different zone, then compares water membership as ints.
 // The water-membership test is one more early failure return: the map
@@ -1247,14 +1402,18 @@ bool type_random_map::canPlaceObject(
     return true;
 }
 
-// SoD 3.1 (0x5f83b0) calls get_link, set_location and the cell's
+// Puts an object on the map at position (its bottom-right cell). Entrance
+// cells become entrances on a reserved path, impassable cells become
+// impassable; both list the object. Passable cells of the mask are left
+// alone, and cells off the map are skipped.
+//
+// Evidence: SoD 3.1 (0x5f83b0) calls get_link, set_location and the cell's
 // setters. Both paths pass the object pointer to the cell's add_object
 // (0x5ff250), which takes the address of its argument for push_back.
 // In Complete the expanded call accounts for the pointer at [ebp-4].
 // Mac 0x22e96c keeps one position local: its level set once, its row and
 // column recomputed from the anchor in each loop before the bounds tests,
-// then passed by value to the lookup. Exact in both the game and the map
-// editor.
+// then passed by value to the lookup.
 VA(0x00531EA0, 0x2E6)
 MAC_ADDRESS(0x22e918, 0x1c4) // anchor-callee 0x5465d9/0x535400; thiscall, ret 0x10; MAC_ABSTRACTION_FROM(tokens1:c64c4bee3e27,33.1731): unchanged body; CodeWarrior collateral of the vptr-first type_object layout proven by Mac constructor 0x2303ec
 OD_ADDRESS(0x5f83b0, 0x169)
@@ -1289,10 +1448,13 @@ void type_random_map::place_object(type_object* object, type_3d_point position)
     }
 }
 
-// SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes point.x()
-// and point.y() to get_square. The terrain getter passes four arguments
-// to the tile constructor. The line getters default-construct their own
-// tiles and fill each field separately.
+// The terrain painter's view of the map (TTerrainPlacementOp::TAbstractMap):
+// it reads and writes each cell's terrain, frame and flips.
+//
+// Evidence: SoD 3.1 /Od 0x5f8580..0x5f9090: every adapter method passes
+// point.x() and point.y() to get_square. The terrain getter passes four
+// arguments to the tile constructor. The line getters default-construct
+// their own tiles and fill each field separately.
 VA(0x00532190, 0x6D)
 MAC_ADDRESS(0x22eadc, 0x70)
 OD_ADDRESS(0x5f8580, 0x55)
@@ -1302,7 +1464,7 @@ void type_random_map::setTileInfo(const TTilePoint& point, const TTileInfo& tile
     item->set_terrain(tile.m_terrain, tile.m_frame, tile.m_flipX, tile.m_flipY);
 }
 
-// Slot 2 updates only the packed eight-bit terrain frame.
+// Changes only the terrain frame.
 VA(0x00532200, 0x3C)
 MAC_ADDRESS(0x22eb4c, 0x38)
 OD_ADDRESS(0x5f85f0, 0x3a)
@@ -1311,8 +1473,8 @@ void type_random_map::setTileNum(const TTilePoint& point, unsigned int value)
     get_square(point.x(), point.y())->set_tile(value);
 }
 
-// SoD 3.1 0x5f8640 constructs the point and copies it into the hidden
-// result. Its callers pass unconstructed space for that result.
+// Evidence: SoD 3.1 0x5f8640 constructs the point and copies it into the
+// hidden result. Its callers pass unconstructed space for that result.
 VA(0x00532240, 0x15)
 MAC_ADDRESS(0x22eb84, 0x14)
 TTilePoint type_random_map::getDimensions() const
@@ -1320,8 +1482,7 @@ TTilePoint type_random_map::getDimensions() const
     return TTilePoint(m_mapWidth, m_mapHeight);
 }
 
-// Slot 4 expands the packed terrain fields into the adapter's three-dword
-// value, including the two independent flip bytes.
+// The cell's terrain, frame and both flips.
 VA(0x00532260, 0x60)
 MAC_ADDRESS(0x22eb98, 0x80)
 OD_ADDRESS(0x5f86a0, 0x74)
@@ -1332,9 +1493,9 @@ TTerrainPlacementOp::TAbstractMap::TTileInfo type_random_map::getTileInfo(const 
                            item->is_flipped_horizontal(), item->is_flipped_vertical());
 }
 
-// Vtable 0x6409cc slots 5 and 6 index the 0x30-byte cell array with the
-// supplied x/y point. The two signed extracts select the six-bit land kind
-// and its adjacent eight-bit terrain frame from TRmgGroundTile.
+// Evidence: Vtable 0x6409cc slots 5 and 6 index the 0x30-byte cell array
+// with the supplied x/y point. The two signed extracts select the six-bit
+// land kind and its adjacent eight-bit terrain frame from TRmgGroundTile.
 VA(0x005322C0, 0x2A)
 MAC_ADDRESS(0x22ec18, 0x34)
 OD_ADDRESS(0x5f8740, 0x3a)
@@ -1352,14 +1513,17 @@ unsigned int type_random_map::getTileNum(const TTilePoint& point) const
     return get_square(point.x(), point.y())->get_tile_number();
 }
 
-// The road map's implicit destructor: its body is the inline base
+// The road painter's view of the map (TRoadOp::TAbstractMap): each cell's
+// road kind, frame and flips, and the terrain under it.
+//
+// Evidence: The road map's implicit destructor: its body is the inline base
 // destructor (lineplacement.h), and the deleting wrapper calls it.
 VA_COMPGEN(0x00532350, 0x07, IMPLICIT_DTOR, type_road_map)
 MAC_COMPGEN_ADDRESS(0x24c680, 0x54, IMPLICIT_DTOR, type_road_map)
 
 VA_COMPGEN(0x00537940, 0x23, SCALAR_DELETING_DTOR, TRoadOp__TAbstractMap)
 
-// Written out, ahead of the adapter's members: retail emits the class's
+// Evidence: Written out, ahead of the adapter's members: retail emits the class's
 // deleting destructor (0x532320) and destructor (0x532350) here, behind
 // type_random_map::getTileNum and ahead of setTileRoadInfo, so a constructor body in
 // this place was the first to need the vtable. VC6 expands it at its caller
@@ -1388,7 +1552,7 @@ void type_road_map::setTileRoadType(const TTilePoint& point, TRoadType value)
     item->set_road_type(value);
 }
 
-// Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
+// Evidence: Mac 0x22ed88 and SoD 3.1 /Od 0x5f89a0 place this between setLineType
 // and getTileRoadInfo, in the same order as the river adapter.
 // The two concrete adapter vtables share retail 0x532790. Keep both source
 // methods; the river method below owns their joint ICF representative.
@@ -1411,7 +1575,7 @@ TRoadOp::TAbstractMap::TTileInfo type_road_map::getTileRoadInfo(const TTilePoint
     return tile;
 }
 
-// The four line-type and terrain reads name the cell first, as the setters
+// Evidence: The four line-type and terrain reads name the cell first, as the setters
 // do: the /Od SoD 3.1 game keeps a local for it in each (0x5f8a90, 0x5f8ae0,
 // 0x5f9040, 0x5f9090) and calls the cell's reader through it.
 VA(0x00532480, 0x2D)
@@ -1430,21 +1594,23 @@ TTerrainType type_road_map::getTileTerrainType(const TTilePoint& point) const
     return item->get_terrain();
 }
 
-// The real road-painting stack construction at 0x548120 retains the
+// Evidence: The real road-painting stack construction at 0x548120 retains the
 // concrete adapter vtable and this ordinary deleting wrapper naturally.
 VA_COMPGEN(0x00532320, 0x21, SCALAR_DELETING_DTOR, type_road_map)
 
+// The river painter's view of the map (TRiverOp::TAbstractMap), as the
+// road painter's, with the river marks that later rivers read.
 VA_COMPGEN(0x00532510, 0x07, IMPLICIT_DTOR, type_river_map)
 MAC_COMPGEN_ADDRESS(0x24ce34, 0x54, IMPLICIT_DTOR, type_river_map)
 
 VA_COMPGEN(0x00537910, 0x23, SCALAR_DELETING_DTOR, TRiverOp__TAbstractMap)
 
-// Vtable 0x640a3c slot 0 and the 0x08 concrete adapter layout identify this
+// Evidence: Vtable 0x640a3c slot 0 and the 0x08 concrete adapter layout identify this
 // scalar deleting wrapper. The retained body delegates to the adapter-interface
 // destructor at 0x532510 before conditionally releasing the object.
 VA_COMPGEN(0x005324E0, 0x21, SCALAR_DELETING_DTOR, type_river_map)
 
-// Written out like the road adapter's: retail emits the class's deleting
+// Evidence: Written out like the road adapter's: retail emits the class's deleting
 // destructor (0x5324e0) and destructor (0x532510) here, behind
 // type_road_map::getTileTerrainType and ahead of setTileRiverInfo. The /Od SoD 3.1 game
 // (0x5f8b30) stores the vptr before the map pointer: assigned in the body.
@@ -1454,7 +1620,18 @@ type_river_map::type_river_map(type_random_map* newMap)
     m_map = newMap;
 }
 
-// Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
+// Draws a river tile. A cell with a river becomes a place later rivers may
+// join; its eight neighbours are marked as near a river, and no cell
+// within two steps that has no river of its own may be a river mouth any
+// more:
+//
+//     m m m m m     R the river cell
+//     m n n n m     n near a river, and no mouth here
+//     m n R n m     m no mouth here
+//     m n n n m
+//     m m m m m
+//
+// Evidence: Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both
 // rectangles and copies it as the by-value get_square argument; scanning
 // that point (rather than separate x/y counters) also gives the editor's
 // first row counter its retail stack home. SoD 3.1 reuses one map-item
@@ -1495,6 +1672,7 @@ void type_river_map::setTileRiverInfo(const TTilePoint& point, const TTileInfo& 
     }
 }
 
+// Changes the river kind; a cell with a river is a place to join.
 VA(0x00532730, 0x57)
 MAC_ADDRESS(0x22f290, 0x54) // anchor-vtable + packed-field evidence; Complete-only
 OD_ADDRESS(0x5f8ee0, 0x53)
@@ -1505,7 +1683,8 @@ void type_river_map::setTileRiverType(const TTilePoint& point, TRiverType value)
     item->set_water_source(value != 0);
 }
 
-// Both concrete adapter vtables share this exact size forwarding body.
+// Evidence: Both concrete adapter vtables share this exact size forwarding
+// body.
 VA(0x00532790, 0x27)
 MAC_ADDRESS(0x22f2e4, 0x3c) // vtable 0x640a3c slot 3, ICF with road slot 3
 TTilePoint type_river_map::getDimensions() const
@@ -1526,8 +1705,9 @@ TRiverOp::TAbstractMap::TTileInfo type_river_map::getTileRiverInfo(const TTilePo
     return tile;
 }
 
-// Concrete river-adapter vtable 0x640a3c slots 5 and 6 read the packed river
-// kind and underlying land kind from the wrapped map's 0x30-byte cell array.
+// Evidence: Concrete river-adapter vtable 0x640a3c slots 5 and 6 read the
+// packed river kind and underlying land kind from the wrapped map's
+// 0x30-byte cell array.
 VA(0x00532830, 0x2D)
 MAC_ADDRESS(0x22f3c4, 0x38)
 TRiverType type_river_map::getTileRiverType(const TTilePoint& point) const
@@ -1544,8 +1724,15 @@ TTerrainType type_river_map::getTileTerrainType(const TTilePoint& point) const
     return item->get_terrain();
 }
 
-// SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through scalar writers and
-// keeps one local, the flag byte.
+// Writes the cell as the map file stores it, seven bytes:
+//
+//   terrain  frame  river  frame  road  frame  flags
+//
+//   flags: bit 0, 1 terrain flipped X, Y   bit 4, 5 road flipped X, Y
+//          bit 2, 3 river flipped X, Y     bit 6    coastal
+//
+// Evidence: SoD 3.1 /Od 0x5f90e0 writes the six tile bytes through scalar
+// writers and keeps one local, the flag byte.
 VA(0x00532890, 0x104)
 MAC_ADDRESS(0x22f434, 0x1d4)
 OD_ADDRESS(0x5f90e0, 0x16e)
@@ -1582,10 +1769,12 @@ void type_map_square::save(TAbstractFile* outfile)
     write_char(outfile, flags);
 }
 
-// SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two bodies
-// between the tile writer and choose_town. Only m_connections
-// needs construction or destruction. The editor keeps find_connection
-// immediately after choose_town at 0x49b3fb.
+// A zone of a template, as rmg.txt describes it.
+//
+// Evidence: SoD 3.1 (0x5f92b0, 0x5f92f0) and Mac both place these two
+// bodies between the tile writer and choose_town. Only m_connections needs
+// construction or destruction. The editor keeps find_connection immediately
+// after choose_town at 0x49b3fb.
 MAC_ADDRESS(0x22f608, 0x50)
 type_zone_def::type_zone_def()
 {
@@ -1598,11 +1787,12 @@ type_zone_def::~type_zone_def()
 {
 }
 
-// Native 0x22f6c8 counts enabled town types and uniformly selects one.
-// It returns -1 for an empty set. Both the zone constructor (0x22f834)
-// and additional-town placement (0x248878) retain this shared selection.
-// Windows keeps the constructor exact; additional-town placement shares the
-// helper and its random-number consumption.
+// Draws one of the zone's allowed town types, each equally likely; with
+// none allowed, the zone is neutral and nothing is drawn.
+//
+// Evidence: Mac 0x22f6c8. Both the zone constructor (0x22f834) and
+// additional-town placement (0x248878) call it there; Windows expands it in
+// both.
 MAC_ADDRESS(0x22f6c8, 0xb4)
 TTownType type_zone_def::choose_town()
 {
@@ -1636,9 +1826,10 @@ const type_zone_connection* type_zone_def::find_connection(int destinationZone) 
     return NULL;
 }
 
-// The inlined search at 0x53fe7a returns an element pointer and its caller
-// then tests that pointer, even on the found arm. Preserve that ordinary
-// helper boundary rather than reducing the search to a boolean.
+// The zone's connection to another template zone, or null.
+//
+// Evidence: The inlined search at 0x53fe7a returns an element pointer and
+// its caller then tests that pointer, even on the found arm.
 MAC_ADDRESS(0x22f77c, 0x48)
 type_zone_connection* type_zone_def::find_connection(int destinationZone)
 {
@@ -1649,6 +1840,14 @@ type_zone_connection* type_zone_def::find_connection(int destinationZone)
     return NULL;
 }
 
+// A zone of the map being generated, made from a template zone. Its town
+// type is drawn at once from the template's allowed towns; its size starts
+// at the template's and its bounds are empty until calculateZoneBounds.
+//
+// Every call draws a random number when any town is allowed, so the two
+// zones create_zones makes itself (a test slot and added water zones),
+// whose town flags it never sets, draw or not depending on leftover memory
+// (docs/reference/rmg-undefined-behavior.md).
 VA(0x005329E0, 0xCF)
 MAC_ADDRESS(0x22f7c4, 0xc0) // anchor-callee 0x53e149/0x53e45c; thiscall, ret 4
 OD_ADDRESS(0x5f9510, 0x100)
@@ -1665,8 +1864,19 @@ type_map_zone::type_map_zone(type_zone_def* newSlot)
     memset(m_objectCountByType, 0, sizeof(m_objectCountByType));
 }
 
-// Native 0x22f9d8 retains this selection; place_zones calls it at
-// 0x23d1b4. SoD and Complete both scan all four entries.
+// Chooses whose creatures the zone's dwellings and creature rewards offer:
+// the zone's own town type, or for a neutral zone one of the town types
+// that suit its terrain (g_rmgTerrainTownChoices).
+//
+// Retail bug: the scan was meant to stop at the row's eTownNeutral end (and
+// at Conflux without the expansion), but its test asks for an entry that is
+// both, which none is. Every row counts four entries, and a neutral zone on
+// sand, grass, snow, swamp, rough or lava may draw the neutral end or the
+// row's zero fill, Castle, as its creature town.
+//
+// Evidence: Mac 0x22f9d8 retains this selection; place_zones calls it at
+// 0x23d1b4. SoD 3.1 0x5f9650 and Complete 0x53bf8c..0x53bf98 both compare an
+// entry with -1 and then 8, and count all four entries.
 MAC_ADDRESS(0x22f9d8, 0xcc)
 void type_map_zone::choose_dwelling_type(bool expanded)
 {
@@ -1675,7 +1885,7 @@ void type_map_zone::choose_dwelling_type(bool expanded)
     } else {
         int count;
         for (count = 0; count < RMG_TERRAIN_TOWN_CHOICE_COUNT; ++count) {
-            // Retail bug: no entry can be both neutral and Conflux.
+            // No entry can be both neutral and Conflux (see above).
             if (g_rmgTerrainTownChoices[m_terrain][count] == eTownNeutral && !expanded
                 && g_rmgTerrainTownChoices[m_terrain][count] == eTownConflux)
                 break;
@@ -1687,6 +1897,11 @@ void type_map_zone::choose_dwelling_type(bool expanded)
     }
 }
 
+// Chooses the zone's terrain: its town's native terrain when the template
+// asks for it and the zone has a town type, otherwise one of the template's
+// allowed land terrains at random (subterranean only underground), and
+// dirt when none is allowed. Underground, everything but lava becomes
+// subterranean.
 VA(0x00532AB0, 0x96)
 MAC_ADDRESS(0x22faa4, 0x130)
 void type_map_zone::choose_terrain()
@@ -1719,18 +1934,13 @@ void type_map_zone::choose_terrain()
         m_terrain = eTerrainSubterranean;
 }
 
-// The destructor releases the three member vectors in reverse
+// Evidence: The destructor releases the three member vectors in reverse
 // declaration order: entrances (+0x404), boundary (+0x3f4), then distances
-// (+0x3e4). Retail 0x532b62/0x532b85/0x532ba6 frees each backing allocation
-// and clears its three pointers. No vptr, owned pointee or user cleanup is
-// present. Keep the ordinary empty definition here: VC6 must see its cleanup
-// before the derived generator destructor at 0x537df0. Implicit ownership
-// emits the same retained bytes later but leaves five extra unwind actions
-// and a state store in that caller. Both ownership forms preserve
-// create_zones' exact expansion; the declaration-only control emits
-// no body. Ordinary ownership restores all three exact bodies and matches
-// the earlier recovered definition; original explicitness remains a retail
-// inference because RMG is absent from Dreamcast.
+// (+0x3e4); retail 0x532b62/0x532b85/0x532ba6 frees each backing allocation
+// and clears its three pointers. The definition is written out here: VC6
+// must see its cleanup before the generator destructor at 0x537df0. An
+// implicit destructor emits the same bytes later but leaves five extra
+// unwind actions and a state store in that caller.
 VA(0x00532B50, 0x76)
 MAC_ADDRESS(0x22fbd4, 0xa0)
 OD_ADDRESS(0x5f98b0, 0x6e)
@@ -1738,12 +1948,13 @@ type_map_zone::~type_map_zone()
 {
 }
 
-// One zone's row of the distance table: every original zone at the unreached
-// sentinel, its own column zero. Mac 0x22fc74 and h3maped 0x49b61b (thiscall,
-// ret 4) keep it out of line, called from joinExtraZones' zone loop; the game
-// expands it.
+// Starts the zone's row of the zone distance table: every template zone
+// unreached, the zone itself at zero. Added zones (index past the template
+// zones) have no column of their own.
 //
-// Evidence: the SoD jump fits this spelling.
+// Evidence: Mac 0x22fc74 and h3maped 0x49b61b (thiscall, ret 4) keep it out
+// of line, called from joinExtraZones' zone loop; the game expands it. The
+// SoD jump fits this spelling.
 MAC_ADDRESS(0x22fc74, 0x90)
 void type_map_zone::init_zone_distances(int originalZones)
 {
@@ -1755,11 +1966,12 @@ void type_map_zone::init_zone_distances(int originalZones)
     m_zoneDistances[m_templateZone->m_zoneIndex] = 0;
 }
 
-// Grows the zone's bounding rectangle over one map cell. Mac 0x22fd04 and
-// h3maped 0x49b66d (thiscall, the position by value, ret 0xc) keep it out of
-// line for calculateZoneBounds, its only caller; the game expands it.
+// Grows the zone's bounding rectangle over one map cell; the maximum
+// edges are exclusive.
 //
-// Evidence: the SoD jump fits this spelling.
+// Evidence: Mac 0x22fd04 and h3maped 0x49b66d (thiscall, the position by
+// value, ret 0xc) keep it out of line for calculateZoneBounds, its only
+// caller; the game expands it. The SoD jump fits this spelling.
 MAC_ADDRESS(0x22fd04, 0xbc)
 void type_map_zone::update_extent(type_3d_point position)
 {
@@ -1769,13 +1981,22 @@ void type_map_zone::update_extent(type_3d_point position)
     m_bounds.m_maximumY = max(m_bounds.m_maximumY, position.m_y + 1);
 }
 
-// FilterZonePositions calls this predicate at 0x53b4b7 and 0x53b5ae.
-// The two center coordinates, template sizes and map-level comparison prove
-// its role. Return value is in al.
-// Mac 0x22fdec calls the shared two-point distance helper, accumulates this
-// zone's size before the other's and keeps both values live across the level
-// test. Separate size snapshots change VC6's allocation; use the canonical
-// accessors and retain the native signed minimum/division.
+// Whether two zone sites lie close enough for the zones to touch, while
+// the zones are laid out. With sizes a and b and the sites d apart:
+//
+//   same level:        d <= 1.1 * (a + b)
+//   different levels:  d <= a + b, and the overlap a + b - d is more
+//                      than half the smaller size
+//
+//      A-------- a --------|
+//                   |-------- b --------B
+//                   |<---->| overlap = a + b - d
+//
+// Evidence: filterZonePositions calls this predicate at 0x53b4b7 and
+// 0x53b5ae; the two centre coordinates, template sizes and level comparison
+// show its role. Mac 0x22fdec calls the shared two-point distance helper,
+// adds this zone's size before the other's and keeps both values live
+// across the level test; separate size snapshots change VC6's allocation.
 VA(0x00532BD0, 0xA8)
 MAC_ADDRESS(0x22fdc0, 0xc8) // anchor-callee 0x53b4b7/0x53b5ae; thiscall, ret 4
 OD_ADDRESS(0x5f9a90, 0xcc)
@@ -1794,6 +2015,14 @@ bool type_map_zone::is_adjacent(const type_map_zone& other) const
     return 11 * combinedSize >= 10 * distance;
 }
 
+// Builds, once per prototype, the ring of cells around the object's
+// footprint (its impassable and entrance cells), as offsets from its
+// bottom-right cell. The walk starts under the rightmost footprint cell of
+// the bottom row and goes round clockwise with the footprint on its right,
+// stepping only east, south, west or north, so the corners belong to the
+// ring, and it follows the footprint's edge into any notch of the mask. An
+// object whose bottom row has no footprint cell gets no ring.
+//
 // A full 3x2 footprint gets this ring, walked clockwise from the start S.
 // North is up; # is the footprint, P its bottom-right cell, o the outline.
 //   o o o o o
@@ -1837,6 +2066,19 @@ void type_object_type_link::update_perimeter()
     } while (start != position);
 }
 
+// Builds, once per prototype, a depth for every drawn cell of the object's
+// picture, which the obstacle filler compares where two pictures overlap
+// (obstacle_weight). Each column is walked from the bottom row up: the
+// bottom row is 1, each row up adds one, an impassable cell standing on a
+// passable one starts again at 1, and a passable cell beside an impassable
+// cell to its right takes that cell's depth. Flat objects (underlays) are 0
+// everywhere.
+//
+//   one column, bottom row first:
+//     y 3   .  3    passable: one more than below
+//     y 2   #  2    impassable on impassable: one more
+//     y 1   #  1    impassable on passable: back to 1
+//     y 0   .  1    the bottom row
 VA(0x00532E40, 0x19E)
 MAC_ADDRESS(0x230090, 0x16c)
 OD_ADDRESS(0x5f9e70, 0x178)
@@ -1870,17 +2112,20 @@ void type_object_type_link::buildOverlapPriorities()
     }
 }
 
-// Retail Mac calls this constructor out of line from the rmg.txt
-// coordinator (0x2373bc) and keeps it beside the destructor; it constructs
-// only the name and zone vector. Windows expands it at the `new` site.
+// A template of rmg.txt: its name, the map sizes it suits, its zones and,
+// through them, its connections. The template owns its zones.
+//
+// Evidence: Mac calls this constructor out of line from the rmg.txt reader
+// (0x2373bc) and keeps it beside the destructor; it constructs only the name
+// and zone vector. Windows expands it at the `new` site.
 MAC_ADDRESS(0x2301fc, 0x58)
 type_map_def::type_map_def()
 {
 }
 
-// The generator destructor calls this body at 0x537e84, then frees the
-// template. It deletes every owned slot, destroys zones, and finally name;
-// the member offsets agree with the rmg.txt coordinator and zone reader.
+// Evidence: The generator destructor calls this body at 0x537e84, then frees
+// the template. It deletes every owned zone, then destroys the zone vector
+// and the name; the member offsets agree with the rmg.txt reader.
 VA(0x00532FE0, 0xB4)
 MAC_ADDRESS(0x230254, 0xb0)
 OD_ADDRESS(0x5fa0d0, 0xb1)
@@ -1890,8 +2135,10 @@ type_map_def::~type_map_def()
         delete m_zones[zone];
 }
 
-// The rmg.txt connection reader calls this for both endpoint identifiers.
-// It searches the template's pointer vector and compares each slot's first
+// The template's zone with an rmg.txt zone number, or null.
+//
+// Evidence: The rmg.txt connection reader calls this for both endpoints. It
+// searches the template's pointer vector and compares each slot's first
 // field; ret 4 fixes the member's one integer argument.
 VA(0x005330A0, 0x3E)
 MAC_ADDRESS(0x230304, 0x48)
@@ -1906,8 +2153,11 @@ type_zone_def* type_map_def::find_zone(int zoneIndex)
 }
 
 #if !defined(HOMM3_RMG_HOTFIX)
-// Mac keeps this body after find_zone (0x23034c); Windows loadTemplates, its
-// one caller, expands it. Human slots, then every player slot.
+// Whether the template seats the players: enough human zones for the
+// humans, then enough human and computer zones for everyone.
+//
+// Evidence: Mac keeps this body after find_zone (0x23034c); Windows
+// loadTemplates, its one caller, expands it.
 MAC_ADDRESS(0x23034c, 0xa0)
 bool type_map_def::hasPlayerSlots(int humanPlayers, int computerPlayers)
 {
@@ -1936,6 +2186,9 @@ type_3d_point type_object::getEntrance() const
 }
 #endif
 
+// An object the generator places. It counts as a use of its prototype, so
+// save writes the prototype into the map's table, until the object is
+// destroyed.
 VA(0x005330E0, 0x39)
 MAC_ADDRESS(0x2303ec, 0x5c)
 OD_ADDRESS(0x5fa370, 0x70)
@@ -1949,16 +2202,17 @@ type_object::type_object(type_object_type_link* newProperties)
     clearPlacementMarks();
 }
 
-// Base-object vtable 0x640a74 slot 0 retains the generated deleting wrapper;
-// its non-deleting half is the shared refcount release at 0x5338d0.
+// Evidence: Base-object vtable 0x640a74 slot 0 retains the generated
+// deleting wrapper; its non-deleting half is the shared refcount release at
+// 0x5338d0.
 VA_COMPGEN(0x00533120, 0x2D, SCALAR_DELETING_DTOR, type_object)
 
-// Vptr restoration and the property reference release at 0x5338d0.
-// Keep the body visible to the ownable destructor so the base cleanup can
-// expand there. A separate TU leaves a five-byte derived tail-call thunk;
-// an explicit empty derived destructor adds its own vptr store as well.
-// With the body visible, base and ownable destructors have identical 13-byte
-// bodies and the same base-vtable relocation, proving their ICF identity.
+// Evidence: Vptr restoration and the property reference release at
+// 0x5338d0. The body is visible to the derived destructors so the base
+// cleanup expands there: base and flaggable destructors then have identical
+// 13-byte bodies and the same base-vtable relocation, their ICF identity. A
+// separate TU leaves a five-byte derived tail-call thunk; an explicit empty
+// derived destructor adds its own vptr store as well.
 VA(0x005338D0, 0x0D)
 MAC_ADDRESS(0x230448, 0x58)
 OD_ADDRESS(0x5fa450, 0x31)
@@ -1967,6 +2221,8 @@ type_object::~type_object()
     --m_properties->m_refCount;
 }
 
+// Forgets how the object relates to the obstacle candidate the filler is
+// scoring (see obstacle_weight).
 VA(0x00533150, 0x12)
 MAC_ADDRESS(0x2304a0, 0x1c)
 OD_ADDRESS(0x5fa490, 0x36)
@@ -1979,11 +2235,20 @@ void type_object::clearPlacementMarks()
     m_blockedByCandidate = false;
 }
 
-// Vtable 0x640a74 slots 1 and 2 share 0x5bc690 and 0x484620.
+// What an object does when generation drops it (destroy) and once its
+// treasure group is placed (finalize). Most objects do nothing; prisons,
+// keymaster's tents and quest artifacts override them.
+//
+// Evidence: Vtable 0x640a74 slots 1 and 2 share 0x5bc690 and 0x484620.
 // SoD 3.1 keeps both behind clearPlacementMarks (0x5fa4e0, 0x5fa500).
 void type_object::destroy() {}
 bool type_object::finalize() { return true; }
 
+// Writes the object record every object of the map file starts with:
+//
+//   x  y  level  prototype index (4 bytes)  5 zero bytes
+//
+// The subclasses follow it with their own fields.
 VA(0x00533170, 0x79)
 MAC_ADDRESS(0x2304c8, 0xfc)
 OD_ADDRESS(0x5fa520, 0x85)
@@ -1998,7 +2263,9 @@ void type_object::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Retail Mac keeps the guard constructor out of line before its writer
+// A guard: a stack of one creature type.
+//
+// Evidence: Mac keeps the guard constructor out of line before its writer
 // (0x2305c4); make_monster (0x243470) passes the count, disposition 3 and
 // the post-incremented object id in r5..r7, stored in that order. Both
 // Windows images expand it.
@@ -2012,6 +2279,8 @@ type_monster::type_monster(type_object_type_link* properties, int count,
     m_objectId = objectId;
 }
 
+// The guard's record: from AB on its object id, then the count (2 bytes),
+// the disposition, no message, may flee, grows, and two zero bytes.
 VA(0x005331F0, 0xFD)
 MAC_ADDRESS(0x23062c, 0x144) // anchor-vtable 0x640a84+0x0c; thiscall, ret 8; MAC_ABSTRACTION_FROM(tokens1:a32690c943d9,86.4198): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_monster::write(TAbstractFile* outfile, type_release_version version)
@@ -2028,12 +2297,15 @@ void type_monster::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2515d0, 0x60, IMPLICIT_DTOR, type_monster)
 
-// Retail Mac keeps the town constructor out of line before its writer
+// A town, owned by a player or neutral (-1), with or without a fort.
+//
+// Evidence: Mac keeps the town constructor out of line before its writer
 // (0x230770); both town placements (0x248cb8, 0x24903c) pass the player,
 // fort byte and post-incremented object id in r5..r7, stored in that
 // order. Both Windows images expand it.
@@ -2047,8 +2319,14 @@ type_town::type_town(type_object_type_link* properties, int player,
     m_objectId = objectId;
 }
 
-// SoD 3.1 /Od 0x5fa860 writes the object id and the SoD byte through the
-// scalar writers; its only locals are the two zero-filled arrays.
+// The town's record: from AB on its object id, the owner, four zero bytes
+// (no name, garrison or custom buildings), the fort, the spell masks (two
+// from AB on, one before), no events, from SoD on the alignment byte -1,
+// and three zero bytes.
+//
+// Evidence: SoD 3.1 /Od 0x5fa860 writes the object id and the SoD byte
+// through the scalar writers; its only locals are the two zero-filled
+// arrays.
 VA(0x005332F0, 0x16A)
 MAC_ADDRESS(0x2307d8, 0x20c)
 void type_town::write(TAbstractFile* outfile, type_release_version version)
@@ -2075,12 +2353,16 @@ void type_town::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251570, 0x60, IMPLICIT_DTOR, type_town)
 
-// Retail Mac keeps this constructor out of line just before the writer
+// An object a player can flag: a mine, dwelling, lighthouse or shipyard.
+// The generator leaves all of them unowned.
+//
+// Evidence: Mac keeps this constructor out of line just before the writer
 // (0x2309e4), called by the flaggable generator, the shipyard and mine
 // placement; both Windows images expand it.
 MAC_ADDRESS(0x2309e4, 0x38)
@@ -2089,6 +2371,7 @@ type_flaggable::type_flaggable(type_object_type_link* properties)
 {
 }
 
+// The record: owner -1 (nobody) and three zero bytes.
 VA(0x00533460, 0xA0)
 MAC_ADDRESS(0x230a1c, 0x78) // base serialization plus unowned player and reserved bytes
 OD_ADDRESS(0x5faa80, 0x54)
@@ -2101,15 +2384,19 @@ void type_flaggable::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Artifact vtable 0x640ab4 is the only change from the base constructor.
-// Its factory at 0x5341f0 expands this ordinary constructor and the canonical
-// base body. Mac retains the constructor called by its factory at 0x231dac.
+// An artifact or a random artifact lying on the map.
+//
+// Evidence: Artifact vtable 0x640ab4 is the only change from the base
+// constructor. Its factory at 0x5341f0 expands this ordinary constructor
+// and the base body. Mac retains the constructor called by its factory at
+// 0x231dac.
 MAC_ADDRESS(0x230a94, 0x38)
 type_random_artifact::type_random_artifact(type_object_type_link* properties)
     : type_object(properties)
 {
 }
 
+// The record: one zero byte, no message and no guard.
 VA(0x00533500, 0x8A)
 MAC_ADDRESS(0x230acc, 0x50)
 OD_ADDRESS(0x5fabb0, 0x33)
@@ -2119,17 +2406,18 @@ void type_random_artifact::write(TAbstractFile* outfile, type_release_version ve
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x230b54, 0x60, IMPLICIT_DTOR, type_random_artifact)
 
-// The base-sized default-payload classes retain separate serialization
-// vtables. Their ordinary constructors expand the same canonical base call.
-// These Complete generator classes have no Dreamcast RMG compiland or
-// class/procedure counterparts. The factories 0x534870/0x534970/0x534a00/
-// 0x534a90 allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
-// 0x640b34/0x640b54 respectively; writer slot 3 proves each payload role.
+// A resource pile; the map file leaves its amount to the game (zero).
+//
+// Evidence: The base-sized default-payload classes retain separate
+// serialization vtables. The factories 0x534870/0x534970/0x534a00/0x534a90
+// allocate only the base's 0x1c bytes and install 0x640ac4/0x640b24/
+// 0x640b34/0x640b54 respectively; writer slot 3 shows each payload role.
 MAC_ADDRESS(0x230b1c, 0x38)
 type_resource_lump::type_resource_lump(type_object_type_link* properties)
     : type_random_artifact(properties)
@@ -2139,31 +2427,35 @@ type_resource_lump::type_resource_lump(type_object_type_link* properties)
 VA_COMPGEN(0x00533590, 0x21, SCALAR_DELETING_DTOR, type_flaggable)
 MAC_COMPGEN_ADDRESS(0x249c2c, 0x60, SCALAR_DELETING_DTOR, type_flaggable)
 
+// The record: the artifact's byte, an amount of zero and four zero bytes.
 VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8
 OD_ADDRESS(0x5facb0, 0x41)
 void type_resource_lump::write(TAbstractFile* outfile, type_release_version version)
 {
-    // Mac calls the base type_random_artifact::write (0x230acc) here.
+    // Evidence: Mac calls the base type_random_artifact::write (0x230acc)
+    // here.
     type_random_artifact::write(outfile, version);
     write_long(outfile, 0);
     write_long(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251504, 0x6c, IMPLICIT_DTOR, type_resource_lump)
 
-// The editor emits this constructor at 0x49bdfc, before both destructors
-// and write. The game retains the same order for the two destructors.
-// The three simple reward factories expand this same constructor. The
-// vector's automatic construction precedes these scalar/default writes.
-// Complete's generation classes have no Dreamcast RMG compiland, class or
-// procedure counterparts. DC's BlackBoxData and NewfullMap::readBlackBox
-// are the gameplay payload and reader, not these generator definitions.
-// Retail 0x534380/0x534410/0x534490 allocate 0x54 bytes, install 0x640ad4,
-// clear vector words +0x48/+0x4c/+0x50, and set the reward defaults below.
+// A Pandora's box holding one reward: creatures, experience, gold or
+// spells.
+//
+// Evidence: The editor emits this constructor at 0x49bdfc, before both
+// destructors and write; the game retains the same order for the two
+// destructors. The reward factories expand it: retail 0x534380/0x534410/
+// 0x534490 allocate 0x54 bytes, install 0x640ad4, clear vector words
+// +0x48/+0x4c/+0x50, and set the defaults below. Dreamcast's BlackBoxData
+// and NewfullMap::readBlackBox are the game's payload and reader, not these
+// generator classes.
 MAC_ADDRESS(0x230c2c, 0x80)
 type_black_box::type_black_box(type_object_type_link* properties)
     : type_object(properties)
@@ -2179,7 +2471,21 @@ VA_COMPGEN(0x00533680, 0x21, SCALAR_DELETING_DTOR, type_black_box)
 VA_COMPGEN(0x005336B0, 0x36, IMPLICIT_DTOR, type_black_box)
 MAC_COMPGEN_ADDRESS(0x251488, 0x7c, IMPLICIT_DTOR, type_black_box)
 
-// SoD 3.1 /Od 0x5fae90 writes every field through the scalar writers.
+// The box's record:
+//
+//   no message           0                1 byte
+//   experience                            4
+//   spell points, morale, luck  0, 0, 0   4, 1, 1
+//   resources            seven amounts    28
+//   primary skills       0                4
+//   secondary skills, artifacts  none     1, 1
+//   spells               count, then one byte each
+//   creatures            0, or 1 and the stack (type 2 bytes from AB on,
+//                        1 before; count 2 bytes)
+//   eight zero bytes
+//
+// Evidence: SoD 3.1 /Od 0x5fae90 writes every field through the scalar
+// writers.
 VA(0x005336F0, 0x1E0)
 MAC_ADDRESS(0x230cac, 0x32c)  // MAC_ABSTRACTION_FROM(tokens1:79803ada35cf,40.7635): SoD 3.1 /Od 0x5fae90 writes the spells and creature fields through scalar writers with no staging locals; CodeWarrior gives each expanded writer its own slot (37.56).
 OD_ADDRESS(0x5fae90, 0x18e)
@@ -2212,6 +2518,7 @@ void type_black_box::write(TAbstractFile* outfile, type_release_version version)
     write_long(outfile, 0);
 }
 
+// A keymaster's tent. Its value sets the treasure its border guard keeps.
 MAC_ADDRESS(0x230fd8, 0x58)
 type_key_tent::type_key_tent(type_object_type_link* properties,
     type_random_map_generator* generator, int value)
@@ -2219,6 +2526,19 @@ type_key_tent::type_key_tent(type_object_type_link* properties,
 {
 }
 
+// Once the tent stands, a border guard of its colour is placed in front of
+// a treasure group worth up to one and a half times the tent's value, in a
+// zone chosen as for a seer hut (placeKeyTentGuard). If that fails, a
+// treasure of the tent's value replaces the tent.
+//
+// Retail bug: the replaced tent is never deleted. Its prototype keeps the
+// tent's use, so the map file's prototype table may list a tent that no
+// object of the map uses.
+//
+// Evidence: 0x5338e0 calls placeKeyTentGuard (0x54b8c0), then
+// remove_object (0x54bc50), createTreasureObject (0x546190) and the
+// placement, and returns without a delete; save writes every prototype
+// whose use count is positive.
 VA(0x005338E0, 0xD4)
 MAC_ADDRESS(0x231030, 0x68)
 OD_ADDRESS(0x5fb160, 0x56)
@@ -2234,11 +2554,14 @@ bool type_key_tent::finalize()
     return false;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251428, 0x60, IMPLICIT_DTOR, type_key_tent)
 
+// An artifact a seer hut asks for. It carries the hut (and the hut its
+// reward) until create_quest finds a place for the hut.
 MAC_ADDRESS(0x231098, 0x68)
 t_quest_artifact::t_quest_artifact(type_object_type_link* properties,
     type_random_map_generator* generator, type_seer_hut* seerHut,
@@ -2248,8 +2571,9 @@ t_quest_artifact::t_quest_artifact(type_object_type_link* properties,
 {
 }
 
-// Vtable 0x640af4 owns a pending polymorphic seer-hut object. The retained
-// destructor deletes it before the ordinary artifact/base property release.
+// Evidence: Vtable 0x640af4 owns a pending polymorphic seer-hut object. The
+// retained destructor deletes it before the ordinary artifact/base property
+// release.
 VA_COMPGEN(0x005339C0, 0x21, SCALAR_DELETING_DTOR, t_quest_artifact)
 
 VA(0x005339F0, 0x58)
@@ -2261,8 +2585,16 @@ t_quest_artifact::~t_quest_artifact()
         delete m_seerHut;
 }
 
-// The generator places the seer hut on success and takes ownership. On
-// failure the wrapper destroys its pending hut. Both paths clear ownership.
+// Once the artifact lies on the map, the generator looks for a place for
+// its seer hut and takes the hut over. Without one the hut is deleted and
+// a treasure of the artifact's value replaces the artifact.
+//
+// Retail bug: the replaced artifact is never deleted, so its prototype stays
+// in use for the map file's prototype table, as with the keymaster's tent.
+//
+// Evidence: 0x533a50 calls create_quest (0x54b490), whose failure path
+// removes the artifact through replaceObjectWithTreasure, then deletes only
+// the hut through its virtual destructor.
 VA(0x00533A50, 0x33)
 MAC_ADDRESS(0x2311fc, 0x78) // vtable 0x640af4 slot 2 + retained callee 0x54b490
 OD_ADDRESS(0x5fb330, 0x72)
@@ -2283,7 +2615,11 @@ bool t_quest_artifact::finalize()
     return false;
 }
 
-// The editor retains this constructor at 0x49c0d3 immediately before write.
+// A seer hut asking for one artifact, with one reward: experience,
+// creatures or resources.
+//
+// Evidence: The editor retains this constructor at 0x49c0d3 immediately
+// before write.
 MAC_ADDRESS(0x231274, 0x5c)
 type_seer_hut::type_seer_hut(type_object_type_link* properties)
     : type_object(properties)
@@ -2296,11 +2632,23 @@ type_seer_hut::type_seer_hut(type_object_type_link* properties)
     m_creatureCount = 0;
 }
 
-// Vtable 0x640b04 serializes the artifact quest followed by exactly one
-// reward: experience, creatures, or resources, in that precedence order.
-// AB adds the quest kind, artifact count, deadline and three empty strings.
-// SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact and creature bytes through
-// the scalar writers as well.
+// The hut's record. From AB on the quest is spelled out; RoE seer huts only
+// ever ask for one artifact:
+//
+//   AB and later                         RoE
+//   quest 5 (bring artifacts)  1 byte    artifact  1 byte
+//   count 1                    1
+//   artifact                   2
+//   deadline -1 (none)         4
+//   three empty texts          3 x 4
+//
+// Then the reward: experience if any (1, then 4 bytes), else creatures if
+// any (10, the type in 2 bytes from AB on and 1 before, the count in 2),
+// else resources (5, the resource, 4 bytes of amount); and two zero bytes.
+// The numbers are type_quest_type's and TSeerRewardType's values.
+//
+// Evidence: Vtable 0x640b04. SoD 3.1 /Od 0x5fb4d0 writes the RoE artifact
+// and creature bytes through the scalar writers as well.
 VA(0x00533A90, 0x1E0)
 MAC_ADDRESS(0x2312d0, 0x31c)  // MAC_ABSTRACTION_FROM(tokens1:f1626baa7ad9,78.7688): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
@@ -2336,14 +2684,17 @@ void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x23119c, 0x60, IMPLICIT_DTOR, type_seer_hut)
 
-// The hero-object factory marks the selected index in disabledHeroes before
-// construction. Vtable 0x640b14 slot 1 clears that byte when the reservation
-// is released.
+// A hero in a prison. The prison's factory reserves the hero; destroy
+// gives the hero back when generation drops the prison.
+//
+// Evidence: The factory marks the selected index in disabledHeroes before
+// construction. Vtable 0x640b14 slot 1 clears that byte.
 MAC_ADDRESS(0x2315ec, 0x58)
 type_hero::type_hero(type_object_type_link* properties,
     type_random_map_generator* generator, THeroID heroIndex, int experience,
@@ -2364,13 +2715,21 @@ void type_hero::destroy()
     m_generator->set_hero_available(m_heroIndex);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
-// SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell through
-// the scalar writers, with no staging locals.
+// The prisoner's record: from AB on its object id; no owner (-1), the hero,
+// no name; the experience (from SoD on after a flag saying whether there is
+// any); no portrait, secondary skills, army, formation 0 and no artifacts;
+// no patrol (-1); from AB on no biography and the default sex (-1), then in
+// SoD no spells and no primary skills, in AB the spell byte -2; and sixteen
+// zero bytes.
+//
+// Evidence: SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell
+// through the scalar writers, with no staging locals.
 VA(0x00533C80, 0x1E4)
 MAC_ADDRESS(0x23165c, 0x318) // anchor-vtable + ordered versioned H3M writes; ret 8
 void type_hero::write(TAbstractFile* outfile, type_release_version version)
@@ -2409,12 +2768,15 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
     outfile->write(reserved, sizeof(reserved));
 }
 
+// A scholar, shrine, spell scroll or witch hut. Their records leave the
+// choice of skill or spell to the game, except the scroll's spell.
 MAC_ADDRESS(0x231974, 0x38)
 type_scholar::type_scholar(type_object_type_link* properties)
     : type_object(properties)
 {
 }
 
+// The record: a random bonus (-1), bonus 0 and six zero bytes.
 VA(0x00533E70, 0xC3)
 MAC_ADDRESS(0x2319ac, 0xbc) // anchor-vtable + default serialization bytes; ret 8; MAC_ABSTRACTION_FROM(tokens1:ebe164162046,91.4894): the braced staging scalars are the inline scalar writers (Windows byte-identical); CodeWarrior gives the expanded helper's local a different stack slot.
 void type_scholar::write(TAbstractFile* outfile, type_release_version version)
@@ -2426,9 +2788,10 @@ void type_scholar::write(TAbstractFile* outfile, type_release_version version)
     write_short(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251368, 0x60, IMPLICIT_DTOR, type_scholar)
 
 MAC_ADDRESS(0x231a68, 0x38)
@@ -2437,6 +2800,7 @@ type_shrine::type_shrine(type_object_type_link* properties)
 {
 }
 
+// The record: the spell as four bytes, 0xff 0 0 0, a random spell.
 VA(0x00533F40, 0xAF)
 MAC_ADDRESS(0x231aa0, 0x9c) // anchor-vtable + ordered write sizes; ret 8
 void type_shrine::write(TAbstractFile* outfile, type_release_version version)
@@ -2447,14 +2811,16 @@ void type_shrine::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251308, 0x60, IMPLICIT_DTOR, type_shrine)
 
-// Assigned in the body: the map editor's expansion in
-// type_spell_scroll_def::create_object stores the vtable before the spell, which
-// a member initializer would precede (the game's /O2 copy is the same either way).
+// Evidence: Assigned in the body: the map editor's expansion in
+// type_spell_scroll_def::create_object stores the vtable before the spell,
+// which a member initializer would precede (the game's /O2 copy is the same
+// either way).
 MAC_ADDRESS(0x231b3c, 0x48)
 type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID spell)
     : type_object(properties)
@@ -2462,6 +2828,7 @@ type_spell_scroll::type_spell_scroll(type_object_type_link* properties, SpellID 
     m_spell = spell;
 }
 
+// The record: no message, then the spell as four bytes.
 VA(0x00533FF0, 0xC2)
 MAC_ADDRESS(0x231b84, 0xc8)
 void type_spell_scroll::write(TAbstractFile* outfile, type_release_version version)
@@ -2473,9 +2840,10 @@ void type_spell_scroll::write(TAbstractFile* outfile, type_release_version versi
     write_char(outfile, 0);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x2512a8, 0x60, IMPLICIT_DTOR, type_spell_scroll)
 
 MAC_ADDRESS(0x231c4c, 0x38)
@@ -2484,7 +2852,11 @@ type_witch_hut::type_witch_hut(type_object_type_link* properties)
 {
 }
 
-// SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar writer.
+// The record: from AB on, the skills the hut may teach (4 bytes); RoE
+// witch huts have none.
+//
+// Evidence: SoD 3.1 /Od 0x5fbe40 passes the skill mask to the scalar
+// writer.
 VA(0x005340C0, 0x93)
 MAC_ADDRESS(0x231c84, 0x68) // anchor-vtable + version guard and mask 0xefdf; ret 8
 OD_ADDRESS(0x5fbe40, 0x3c)
@@ -2495,14 +2867,45 @@ void type_witch_hut::write(TAbstractFile* outfile, type_release_version version)
         write_ulong(outfile, RMG_WITCH_HUT_ALLOWED_SKILLS);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Evidence: Mac-only body: the implicit destructor CodeWarrior emits, with
+// the delete flag, for slot 0 of this class's RTTI-named Mac vtable.
+// Windows has no separate body: its slot 0 shares another class's deleting
+// wrapper.
 MAC_COMPGEN_ADDRESS(0x251248, 0x60, IMPLICIT_DTOR, type_witch_hut)
 
-// Complete-only helper called by InitializeObjectGenerators at 0x538b10.
-// The four argument loads, five stores, vtable relocation, and `ret 0x10`
-// independently prove this constructor and the shared 0x14-byte prefix.
+// A treasure definition: one kind of treasure the generator may draw for a
+// zone (initializeObjectGenerators builds the list). It names the object
+// type and subtype, a value and a weight for the draw. The subclasses
+// override:
+//
+//   get_value      what the treasure is worth in this zone now, or
+//                  RMG_TREASURE_NOT_OFFERED
+//   create_object  the object to put on the map
+//   is_linked      whether the object needs a second placement elsewhere
+//                  (seer hut quests and keymaster's tents)
+//
+// The definitions, their value and their weight in the draw:
+//
+//   artifact            ARTIFACT, RANDOM_ART...  given          150
+//   creature box        BLACK_BOX   from its creatures            3
+//   experience box      BLACK_BOX   experience * 12 / 10         20
+//   gold box            BLACK_BOX   gold                          5
+//   spells box          BLACK_BOX   given                         2
+//   dwelling            CREATURE_GENERATOR_1  from its creatures 40
+//   resource pile       given       given                     given
+//   prison              PRISON      given                        30
+//   scholar             SCHOLAR     1500                        100
+//   shrine              given       given                       100
+//   witch hut           WITCH_HUT   1500                         80
+//   seer, creatures     SEER        (box value - 2000) * 2 / 3    3
+//   seer, experience    SEER        (amount - 2000) * 2 / 3      10
+//     or gold
+//   spell scroll        SPELL_SCROLL  given                      30
+//   keymaster's tent    BORDER_TENT   given                      10
+//
+// Evidence: Called by initializeObjectGenerators at 0x538b10. The four
+// argument loads, five stores, vtable relocation and `ret 0x10` show this
+// constructor and the shared 0x14-byte prefix.
 VA(0x00534160, 0x27)
 MAC_ADDRESS(0x231cec, 0x1c)
 OD_ADDRESS(0x5fbe90, 0x45)
@@ -2515,10 +2918,10 @@ type_treasure_def::type_treasure_def(
     m_weight = newWeight;
 }
 
-// Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The quest
-// and key tent definitions override it with the true body at 0x484620.
-// SoD 3.1 keeps the base ahead of get_value (0x5fbef0), each override
-// behind it (0x5fcf10, 0x5fd130, 0x5fd340 and 0x5fd7d0).
+// Evidence: Vtable 0x640b64 slot 2 shares the false body at 0x484d50. The
+// quest and key tent definitions override it with the true body at
+// 0x484620. SoD 3.1 keeps the base ahead of get_value (0x5fbef0), each
+// override behind it (0x5fcf10, 0x5fd130, 0x5fd340 and 0x5fd7d0).
 bool type_treasure_def::is_linked() const { return false; }
 
 VA(0x00534190, 0x06)
@@ -2551,6 +2954,9 @@ type_object* type_artifact_def::create_object(type_object_type_link* properties,
     return new type_random_artifact(properties);
 }
 
+// A Pandora's box of creatures of one type: as many as the creature level's
+// value buys at the creature's AI value, rounded to a round number (to tens
+// above 50, to fives above 12, to twos above 5).
 VA(0x00534250, 0xB5)
 MAC_ADDRESS(0x231dfc, 0x108)
 OD_ADDRESS(0x5fc0d0, 0xdd)
@@ -2569,9 +2975,15 @@ type_black_box_creature_def::type_black_box_creature_def(TCreatureType newCreatu
         m_creatureCount = ((m_creatureCount + 1) / 2) * 2;
 }
 
-// Creature-definition vtable 0x640b7c slot 1. The zone test reads +8
-// (townType2), and the alignment weighting uses the generator's active-zone
-// counts. These offsets distinguish both arguments from the old placeholders.
+// Offered only in zones whose creatures are the creature's town's (see
+// choose_dwelling_type). The creatures' AI value grows with the share of
+// main towns of their town type on the map:
+//
+//   value = AI value * count * (1 + towns of the type / all main towns)
+//
+// Evidence: Creature-definition vtable 0x640b7c slot 1. The zone test reads
+// +8 (the zone's creature town), and the weighting uses the generator's
+// main-town counts.
 VA(0x00534310, 0x64)
 MAC_ADDRESS(0x231f04, 0x6c)
 OD_ADDRESS(0x5fc1f0, 0xa2)
@@ -2603,10 +3015,12 @@ type_object* type_black_box_creature_def::create_object(type_object_type_link* p
     return object;
 }
 
-// Mac 0x231fdc and its four callers prove a one-argument constructor: the
-// value is experience * 12 / 10 (mulli 12, then /10). The gold box, prison,
-// and seer-hut experience/gold constructors below follow their Mac bodies and
-// argument registers the same way.
+// The experience, gold and spells boxes.
+//
+// Evidence: Mac 0x231fdc and its four callers show a one-argument
+// constructor: the value is experience * 12 / 10 (mulli 12, then /10). The
+// gold box, prison, and seer-hut experience/gold constructors below follow
+// their Mac bodies and argument registers the same way.
 MAC_ADDRESS(0x231fdc, 0x70)
 type_black_box_experience_def::type_black_box_experience_def(int experience)
     : type_treasure_def(BLACK_BOX, 0, experience * 12 / 10, 20)
@@ -2652,7 +3066,10 @@ type_black_box_spells_def::type_black_box_spells_def(int value, int minimumLevel
     this->m_schoolMask = schoolMask;
 }
 
-// SoD 3.1 at 0x5fc600 saves the current spell's traits and checks
+// The box holds every spell of its levels and schools that maps do not
+// disable by default, highest level first.
+//
+// Evidence: SoD 3.1 at 0x5fc600 saves the current spell's traits and checks
 // the exclusion flag, level and school separately before add_spell.
 VA(0x00534520, 0x267)
 MAC_ADDRESS(0x2321ec, 0xc0) // anchor-vtable 0x640ba0 slot 0; object vptr 0x640ad4; ret 0xc
@@ -2677,15 +3094,19 @@ type_object* type_black_box_spells_def::create_object(type_object_type_link* pro
     return object;
 }
 
-// Mac 0x2322ac forwards r4..r7 to the treasure constructor untouched; its
-// only caller 0x232334 (the dwelling constructor) loads 17, subtype, -1, 40.
+// A flaggable treasure; the creature dwellings are the only kind.
+//
+// Evidence: Mac 0x2322ac forwards r4..r7 to the treasure constructor
+// untouched; its only caller 0x232334 (the dwelling constructor) loads 17,
+// subtype, -1, 40.
 MAC_ADDRESS(0x2322ac, 0x38)
 type_flaggable_def::type_flaggable_def(TAdventureObjectType objectType, int subtype, int value, int weight)
     : type_treasure_def(objectType, subtype, value, weight)
 {
 }
 
-// Both dwelling-definition tables share this ownable-object factory.
+// Evidence: Both dwelling-definition tables share this flaggable-object
+// factory.
 VA(0x00534790, 0x53)
 MAC_ADDRESS(0x2322e4, 0x50)
 type_object* type_flaggable_def::create_object(type_object_type_link* properties,
@@ -2700,8 +3121,16 @@ type_map_dwelling_def::type_map_dwelling_def(int subtype)
 {
 }
 
-// SoD 3.1 (0x5fc8c1, 0x5fc8f8, 0x5fc903) reads the zone and
-// both counts through the same methods as the creature valuation.
+// A creature dwelling is offered, like a creature box, only in zones of
+// its creatures' town. Its value is a week's growth at the creatures' AI
+// value, raised like the box's by the share of main towns of the type, plus
+// half the AI value for each such town:
+//
+//   value = AI value * growth * (1 + towns of the type / all main towns)
+//           + AI value * towns of the type / 2
+//
+// Evidence: SoD 3.1 (0x5fc8c1, 0x5fc8f8, 0x5fc903) reads the zone and both
+// counts through the same methods as the creature valuation.
 VA(0x005347F0, 0x79)
 MAC_ADDRESS(0x23237c, 0x88)
 OD_ADDRESS(0x5fc880, 0xc7)
@@ -2732,9 +3161,8 @@ type_resource_lump_def::type_resource_lump_def(TAdventureObjectType objectType, 
 {
 }
 
-// Resource-definition table 0x640bc4 constructs the base-sized resource
-// object and replaces its vptr with 0x640ac4 after the canonical base call.
-// This and the scholar/shrine/witch-hut factories reproduce all 83 bytes.
+// Evidence: Resource-definition table 0x640bc4 constructs the base-sized
+// resource object and replaces its vptr with 0x640ac4 after the base call.
 VA(0x00534870, 0x53)
 MAC_ADDRESS(0x23243c, 0x50) // anchor-definition table + allocated-object vptr; ret 0xc
 type_object* type_resource_lump_def::create_object(type_object_type_link* properties,
@@ -2750,11 +3178,14 @@ type_prison_def::type_prison_def(int experience, int value)
     this->m_experience = experience;
 }
 
-// Prison-definition table 0x640bd0 selects this factory. Retail reserves
-// a hero, returns null on exhaustion, and expands the 0x2c-byte object's
-// constructor with the definition's experience and the next generator id.
-// SoD 3.1 passes the result of getNextObjectId() by value as the last
-// argument. The constructor at 0x5fb6b0 stores it after experience.
+// A prison reserves a hero the map does not use yet (pick_hero); with none
+// left there is no prison.
+//
+// Evidence: Prison-definition table 0x640bd0 selects this factory, which
+// expands the 0x2c-byte object's constructor with the definition's
+// experience and the next generator id. SoD 3.1 passes the result of
+// getNextObjectId() by value as the last argument; the constructor at
+// 0x5fb6b0 stores it after experience.
 VA(0x005348D0, 0x93)
 MAC_ADDRESS(0x2324e4, 0x84) // anchor-definition/object vtables + pick_hero
 OD_ADDRESS(0x5fcac0, 0xa3)
@@ -2774,7 +3205,8 @@ type_scholar_def::type_scholar_def()
 {
 }
 
-// Scholar-definition table 0x640bdc selects object vtable 0x640b24.
+// Evidence: Scholar-definition table 0x640bdc selects object vtable
+// 0x640b24.
 VA(0x00534970, 0x53)
 MAC_ADDRESS(0x2325b0, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_scholar_def::create_object(type_object_type_link* properties,
@@ -2791,7 +3223,8 @@ type_shrine_def::type_shrine_def(TAdventureObjectType newObjectType, int newValu
 {
 }
 
-// Shrine-definition table 0x640be8 selects object vtable 0x640b34.
+// Evidence: Shrine-definition table 0x640be8 selects object vtable
+// 0x640b34.
 VA(0x00534A00, 0x53)
 MAC_ADDRESS(0x232644, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_shrine_def::create_object(type_object_type_link* properties,
@@ -2808,7 +3241,7 @@ type_witch_hut_def::type_witch_hut_def()
 {
 }
 
-// Witch-hut definition 0x640bf4 selects object vtable 0x640b54.
+// Evidence: Witch-hut definition 0x640bf4 selects object vtable 0x640b54.
 VA(0x00534A90, 0x53)
 MAC_ADDRESS(0x2326dc, 0x50) // anchor-definition and object vtables; ret 0xc
 type_object* type_witch_hut_def::create_object(type_object_type_link* properties,
@@ -2817,6 +3250,12 @@ type_object* type_witch_hut_def::create_object(type_object_type_link* properties
     return new type_witch_hut(properties);
 }
 
+// The seer hut treasures: the hut stands for its reward of creatures,
+// experience or gold, and the treasure drawn is the artifact it asks for
+// (a random artifact carrying the hut). Each is tied to one seer hut
+// prototype (questIndex) and offered only while that prototype is the
+// generator's current one and enough quest artifacts are left. The value is
+// the reward's less 2000, times two thirds.
 MAC_ADDRESS(0x23272c, 0x50)
 type_quest_creature_def::type_quest_creature_def(TCreatureType creatureType, int questIndex)
     : type_black_box_creature_def(creatureType)
@@ -2840,13 +3279,12 @@ int type_quest_creature_def::get_value(type_map_zone* zone, type_random_map_gene
 
 bool type_quest_creature_def::is_linked() const { return true; }
 
-// The hut's creature reward goes through its setter, as the /Od SoD 3.1
-// game has it (0x5fcf30 calls 0x602710; byte-equal at /Od), in place of a
-// count local and two field stores.
-// The last two loads also depend on the declarations visible in
-// this unit. The noise records are private to the subdivision below.
-// Declaring those records and its helper in rmg.h exchanges ECX and
-// EDX at +0xcb in Complete. SoD emits the same factory either way.
+// Evidence: The hut's creature reward goes through its setter, as the /Od
+// SoD 3.1 game has it (0x5fcf30 calls 0x602710), in place of a count local
+// and two field stores. The last two loads also depend on the declarations
+// visible in this unit: declaring the noise records and their helper (see
+// subdivideRmgNoiseRegion) in rmg.h exchanges ECX and EDX at +0xcb in
+// Complete. SoD emits the same factory either way.
 VA(0x00534B90, 0xE7)
 MAC_ADDRESS(0x2327ec, 0xa4) // anchor-vtable + canonical hut/wrapper allocations; ret 0xc
 OD_ADDRESS(0x5fcf30, 0xf4)
@@ -2867,9 +3305,10 @@ type_quest_experience_def::type_quest_experience_def(int experience, int questIn
     this->m_experience = experience;
 }
 
-// Seer-hut definition tables 0x640c0c and 0x640c18 share this ICF body.
-// Both classes exist independently and use the same availability checks:
-// current prototype at +0xf58, then the exhausted-artifact flag at +0x10b4.
+// Evidence: Seer-hut definition tables 0x640c0c and 0x640c18 share this
+// ICF body. Both classes exist independently and use the same availability
+// checks: current prototype at +0xf58, then the low-artifact flag at
+// +0x10b4.
 VA(0x00534C80, 0x34)
 MAC_ADDRESS(0x232900, 0x34)
 int type_quest_experience_def::get_value(type_map_zone*, type_random_map_generator& generator) const
@@ -2928,6 +3367,9 @@ type_object* type_quest_gold_def::create_object(type_object_type_link* propertie
     return object;
 }
 
+// A spell scroll of one level. create_object draws one of the level's
+// spells that has a school and that maps do not disable by default; a level
+// without such a spell would divide by zero.
 VA(0x00534EA0, 0x30)
 MAC_ADDRESS(0x232b28, 0x58)
 OD_ADDRESS(0x5fd490, 0x3c)
@@ -2971,6 +3413,8 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     return new type_spell_scroll(properties, static_cast<SpellID>(spell));
 }
 
+// A keymaster's tent of one colour, offered only while that colour is the
+// generator's next free one.
 MAC_ADDRESS(0x232c88, 0x4c)
 type_key_tent_def::type_key_tent_def(int subtype, int value)
     : type_treasure_def(BORDER_TENT, subtype, value, 10)
@@ -2989,9 +3433,9 @@ int type_key_tent_def::get_value(type_map_zone*, type_random_map_generator& gene
 
 bool type_key_tent_def::is_linked() const { return true; }
 
-// Definition vtable 0x640c30 slot 0 constructs the concrete 0x24-byte tent.
-// The generator is the second factory argument; +0x20 receives m_value,
-// not the definition subtype/color (that is already in its properties).
+// Evidence: Definition vtable 0x640c30 slot 0 constructs the concrete
+// 0x24-byte tent. The generator is the second factory argument; +0x20
+// receives m_value, not the colour (that is already in its properties).
 VA(0x00534FD0, 0x64)
 MAC_ADDRESS(0x232cfc, 0x70)
 OD_ADDRESS(0x5fd810, 0x81)
@@ -3001,11 +3445,26 @@ type_object* type_key_tent_def::create_object(type_object_type_link* properties,
     return new type_key_tent(properties, &generator, m_value);
 }
 
-// Mac 0x232d6c and editor 0x49ce04 are retained out-of-line bodies placed
-// between the key-tent factory and clear, so this is an ordinary source
-// definition there: Mac calls it from every group owner, the editor's /O1
-// callers call its copy, and the game expands it (its unreferenced copy is
-// not linked). It takes only `this` and builds the 16x16 single-level map.
+// A treasure group: a few objects and perhaps their guard, put together on
+// a 16x16 scratch map of dirt before the group is placed on the real map in
+// one piece. The first object goes in by place_object, each further one
+// next to an entrance already there (place_treasure), and the guard last,
+// in front of an entrance (place_monster).
+//
+//       x=0                 15
+//   y=0  +-------------------+
+//        |                   |
+//        |      # # #        |   # footprints, E entrances, G the guard
+//        |    # # E . # E    |
+//        |      G . . . .    |
+//        |                   |
+//   y=15 +-------------------+
+//
+// Evidence: Mac 0x232d6c and editor 0x49ce04 are retained out-of-line bodies
+// placed between the key-tent factory and clear, so this is an ordinary
+// source definition there: Mac calls it from every group owner, the editor's
+// /O1 callers call its copy, and the game expands it (its unreferenced copy
+// is not linked).
 MAC_ADDRESS(0x232d6c, 0x104)
 type_treasure_block::type_treasure_block()
     : m_map(RMG_TREASURE_GROUP_MAP_SIZE, RMG_TREASURE_GROUP_MAP_SIZE, 1)
@@ -3015,10 +3474,10 @@ type_treasure_block::type_treasure_block()
     clear();
 }
 
-// The treasure-group constructor calls clear after its map and vectors
-// are constructed. This clears container entries without deleting objects,
-// clears map-cell state, then sets every surface cell to dirt/frame zero.
-// Complete-only role and ownership proven by 0x547360 and 0x5466e0.
+// Empties the group without deleting its objects: the scratch map is reset
+// and every cell is plain dirt again.
+//
+// Evidence: The role and ownership show in 0x547360 and 0x5466e0.
 // Reading the dimensions through get_width()/get_height() gives two more /Ob2
 // sites that keep both _Destroy calls out of line here; their product
 // without width/height locals costs 130, so destroy still expands this body
@@ -3048,8 +3507,11 @@ void type_treasure_block::clear()
     }
 }
 
-// Mac 0x232f18 follows clear and precedes outline finalization. Its live
-// object loop releases each reservation, reloads the object, then deletes it.
+// Gives up the group: each object undoes its reservation (a prison its
+// hero) and is deleted, and the group is emptied.
+//
+// Evidence: Mac 0x232f18 follows clear and precedes the outline code. Its
+// object loop calls destroy, reloads the object, then deletes it.
 MAC_ADDRESS(0x232f18, 0xac)
 void type_treasure_block::destroy()
 {
@@ -3071,11 +3533,13 @@ void type_treasure_block::unusedMember()
 {
 }
 
-// Native 0x232fc4 marks the group ready and flags every surface-outline cell.
-// Its retained callers are assembleTreasureGroup, create_quest and
-// placeKeyTentGuard; Windows expands the same shared loop in those callers.
-// Keep the map-item result in a named pointer: retail uses that complete
-// address both in this retained editor body and in the game caller expansion.
+// Marks the group ready to place and flags its outline cells on the
+// scratch map.
+//
+// Evidence: Mac 0x232fc4. Its callers are assembleTreasureGroup,
+// create_quest and placeKeyTentGuard; Windows expands the loop in them.
+// The map-item result is a named pointer: retail uses that complete address
+// both in the editor's body and in the game's expansions.
 MAC_ADDRESS(0x232fc4, 0x64)
 void type_treasure_block::mark_perimeter()
 {
@@ -3086,8 +3550,36 @@ void type_treasure_block::mark_perimeter()
     }
 }
 
-// Guard placement around a treasure group. Written as the /Od SoD 3.1 game
-// has it (0x5fdd10, byte-equal at /Od): the locals up front in its frame
+// Puts the guard in front of the group. First every free cell from which
+// an entrance can be entered becomes a request for the guard, and the
+// cells around a request lose their path reservation:
+//
+//   any side         from below only     # footprint, E entrance,
+//     r r r            # # #             r a request for the guard
+//     r E r            # # E r
+//     r r r              r r r
+//
+// The guard then goes on a random cell of the group's outline that is a
+// request and where it fits, and the ground around its entrance is
+// reserved again so that the guard can be reached: its eight neighbours
+// (for a border guard only those that are not requests) and the cells
+// beyond them that are not requests. Each cell shows the direction that
+// opened it; north is up:
+//
+//   5 5 6 7 7
+//   5 5 6 7 7
+//   4 4 G 0 0
+//   3 3 2 1 1
+//   3 3 2 1 1
+//
+// Retail bug: the guard's entrance is found with the trigger offset of the
+// group's last object, not the guard's own. When that object's entrance is
+// not its bottom-right cell, the reserved ground is shifted from the guard
+// by the difference.
+//
+// Evidence: 0x535150 keeps the last object's prototype in ebx and 0x535405,
+// after the guard's place_object, subtracts its trigger at +0x2c/+0x30.
+// Written as the /Od SoD 3.1 game has it (0x5fdd10, byte-equal at /Od): the locals up front in its frame
 // order (index, object, entrance, trigger cell, position, scan point,
 // direction, prototype, one cell pointer, the guard's properties), the
 // entrance and guard point translated by field subtractions, the outline
@@ -3095,17 +3587,9 @@ void type_treasure_block::mark_perimeter()
 // neighbour default-constructed where they are first needed, both point
 // additions as point + direction (operator+(type_2d_point, type_2d_vector): the
 // direction table is a type_2d_vector array), the index reused as the fan
-// count and the guard offset stored field by field. Both images are exact
-// (game 95.96, editor 96.99 before).
-// The game's final direction comparison names the adjacent shipyard table
-// at the same physical address as g_rmgDirections+0x40; retain direction<8.
-// Open the next cell outward too; diagonals fan out to three cells.
-// North is up; G is the guard, and each cell shows the direction index.
-//   5 5 6 7 7
-//   5 5 6 7 7
-//   4 4 G 0 0
-//   3 3 2 1 1
-//   3 3 2 1 1
+// count and the guard offset stored field by field. The game's final
+// direction comparison names the adjacent shipyard table at the same
+// physical address as g_rmgDirections+0x40.
 VA(0x00535110, 0x4AB)
 MAC_ADDRESS(0x233028, 0x6a8) // anchor-callee 0x546843; thiscall, ret 4
 OD_ADDRESS(0x5fdd10, 0x591)
@@ -3120,8 +3604,7 @@ bool type_treasure_block::place_monster(type_object* guard)
     type_3d_point position;
     type_2d_point scanPosition;
     int direction;
-    // Retail 0x535150 saves the existing object's prototype; 0x535405
-    // still reads that last prototype's trigger after inserting the guard.
+    // The last object's prototype, read again for the guard (see above).
     TObjectType* prototype;
     type_map_square* item;
     type_object_type_link* guardProperties;
@@ -3213,13 +3696,18 @@ bool type_treasure_block::place_monster(type_object* guard)
     return true;
 }
 
-// Complete-only group fit predicate. Restricted approach types reject
-// entrances behind them; the other five neighbors reject incompatible
-// entrance objects. Monsters and border guards ignore the border veto but
-// must leave one traversable non-border neighbor. All map lookups use the
-// surface plane; the original position reaches isPlacementBlocked unchanged.
+// Whether an object fits at position on the group's scratch map. Around its
+// entrance E:
 //
-// Mac 0x233700..0x233734 copies the trigger before translating the shared
+//     n n n     n  no other entrance, for an object approached from below
+//     p E p     p  an entrance here must belong to a pickup (removed on
+//     p p p        visit and open from every side)
+//
+// A guard's footprint must be free, and at least one of its eight
+// neighbours must be open ground that is not a request for a guard; any
+// other object's footprint must be free and its entrance not on a request.
+//
+// Evidence: Mac 0x233700..0x233734 copies the trigger before translating the shared
 // origin. Its three point sums and surface queries retain the canonical
 // point/map/accessor path. Scalar origins fall short in the game; the
 // shared translated origin plus the surface overload recovers all 505 bytes.
@@ -3296,12 +3784,18 @@ bool type_treasure_block::object_fits(type_object_type_link* properties,
     return true;
 }
 
-// Collect positions next to existing object entrances. Objects whose land
-// traits permit full approach consider all eight directions; others use
-// the three southern ones. Candidate bounds leave a margin around the group map.
-// A successful random choice transfers the object to the group and stamps
-// its footprint on surface level zero. Names describe Complete-only roles.
-// Mac retains place_object at 0x233cf0 and reuses the candidate position for
+// Adds an object to the group with its entrance next to the entrance of an
+// object already there: any neighbour of an entrance open from every side,
+// the row below for one approached from below. The candidates keep a margin
+// to the scratch map's edges; a cell next to two entrances is listed twice.
+// One is drawn at random.
+//
+//   any side         from below only    o where the new entrance may go
+//     o o o            # # #
+//     o E o            # # E
+//     o o o              o o o
+//
+// Evidence: Mac retains place_object at 0x233cf0 and reuses the candidate position for
 // the final choice. Trigger snapshots at 0x233aa0 and 0x233b20 precede the
 // coordinate conversion/subtraction; use the canonical getTriggerLoc/x/y
 // helpers and retain both ordinary additions at 0x233b70..0x233c18.
@@ -3369,8 +3863,10 @@ bool type_treasure_block::place_treasure(type_object* object)
     return true;
 }
 
-// Native 0x233d18 tests each group's object trait before the caller checks
-// its separate guard flag. The only retained caller is 0x24b22c.
+// Whether every object of the group disappears when visited.
+//
+// Evidence: Mac 0x233d18 tests each object's trait before the caller checks
+// the group's guard flag. The only retained caller is 0x24b22c.
 MAC_ADDRESS(0x233d18, 0x60)
 bool type_treasure_block::objectsAllowEntrances() const
 {
@@ -3385,9 +3881,11 @@ bool type_treasure_block::objectsAllowEntrances() const
     return true;
 }
 
-// Mac keeps this shared group insertion at 0x233d78. Its four callers
-// pass one object and a two-dimensional point; map storage uses level zero.
-// SoD 0x5ff190 passes the temporary position by value.
+// Adds an object to the group at a point of the scratch map.
+//
+// Evidence: Mac keeps this group insertion at 0x233d78. Its four callers
+// pass one object and a two-dimensional point. SoD 0x5ff190 passes the
+// temporary position by value.
 MAC_ADDRESS(0x233d78, 0xd4)
 void type_treasure_block::place_object(type_object* object, type_2d_point point)
 {
@@ -3395,6 +3893,9 @@ void type_treasure_block::place_object(type_object* object, type_2d_point point)
     m_map.place_object(object, type_3d_point(point.m_x, point.m_y, 0));
 }
 
+// The group's extent on its scratch map: every cell that is not open,
+// reserved ground, so footprints, entrances and the ground kept clear of
+// paths around guard requests.
 VA(0x00535DF0, 0xEA)
 MAC_ADDRESS(0x233e4c, 0x16c) // anchor-callee 0x5466c6/0x5355a4; thiscall, ret 0
 OD_ADDRESS(0x5ff280, 0x14a)
@@ -3418,9 +3919,21 @@ void type_treasure_block::update_extents()
     }
 }
 
-// Start just above the first blocked group cell. Test the final column
-// against the width even when the map has zero height. SoD 0x5ff480
-// tries four turns per step, just like update_perimeter at 0x5f9bf0.
+// Builds, once, the group's outline on its scratch map: the ring of open,
+// reserved cells around everything update_extents covers. The walk starts
+// just above the topmost closed cell and goes round clockwise with the
+// closed cells on its right, as type_object_type_link::update_perimeter
+// does round a footprint:
+//
+//     o o o o o o       o outline, # footprint, E entrance,
+//     o # # # # o       x ground withheld from paths
+//     o # # E x o
+//     o o x x x o
+//       o o o o
+//
+// Evidence: The first loop tests the final column against the width even
+// when the map has zero height. SoD 0x5ff480 tries four turns per step,
+// like update_perimeter at 0x5f9bf0.
 VA(0x00535EE0, 0x18F)
 MAC_ADDRESS(0x233fb8, 0x274) // anchor-callee 0x5468ea/0x53511b; thiscall, ret 0
 OD_ADDRESS(0x5ff480, 0x231)
@@ -3465,6 +3978,11 @@ void type_treasure_block::update_perimeter()
     } while (start != position);
 }
 
+// The part of the generator the random map and the map editor's object
+// placer share: the map, the object prototypes and the obstacle filler.
+// The random numbers are seeded from the clock here, so no two maps come
+// out alike; the progress bar's budget grows by the caller's steps and the
+// prototype load's.
 VA(0x00536070, 0xFB)
 MAC_ADDRESS(0x23422c, 0xec)
 OD_ADDRESS(0x5ff920, 0x120)
@@ -3512,10 +4030,17 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
 }
 #endif
 
-// h3maped retains the constructor below this caller (0x49db76 after
-// 0x49da08). Defining it first lets VC6 remove retail's allocation cleanup.
-// The traits remap is an int load, also visible at Mac 0x234524; a scalar
-// memcpy adds a retained call under the editor's compiler profile.
+// Loads objects.txt and files each prototype under its type's base type
+// (so AB's second set of terrain obstacles goes under the first set's
+// types). Objects newer than the map's format are left out: before SoD the
+// SoD types (222 on) and monoliths of subtype 3 and up, before AB every
+// type from 165 on. Monsters are sorted by creature type. Then
+// rand_trn.txt binds the obstacle placement rules.
+//
+// Evidence: h3maped retains the constructor below this caller (0x49db76
+// after 0x49da08). Defining it first lets VC6 remove retail's allocation
+// cleanup. The traits remap is an int load, also visible at Mac 0x234524; a
+// scalar memcpy adds a retained call under the editor's compiler profile.
 VA(0x00536200, 0x1AC)
 MAC_ADDRESS(0x234440, 0x24c)
 void t_abstract_random_generator::loadObjectPrototypes()
@@ -3545,8 +4070,11 @@ void t_abstract_random_generator::loadObjectPrototypes()
     // Without monsters, make_map fails before generation.
     if (m_objectPrototypes[MONSTER].size())
 #endif
-    // Exchange sort of the monsters by subtype. Retail bug: an empty monster
-    // list wraps size() - 1.
+    // Exchange sort of the monsters by subtype; it swaps the prototypes the
+    // links point to, not the links. Retail bug: with no monster prototype,
+    // size() - 1 wraps to the largest unsigned value and the outer loop
+    // makes four billion empty passes (0x53633f decrements the size and
+    // compares unsigned).
     for (index = 0; index < m_objectPrototypes[MONSTER].size() - 1; ++index) {
         for (unsigned int second = index + 1; second < m_objectPrototypes[MONSTER].size(); ++second) {
             if (m_objectPrototypes[MONSTER][index]->m_prototype->getExtra() > m_objectPrototypes[MONSTER][second]->m_prototype->getExtra()) {
@@ -3574,9 +4102,11 @@ t_abstract_random_generator::~t_abstract_random_generator()
 
 namespace {
 
-// ReadRmgTemplateZones repeatedly tests a nullable field for a nonempty,
-// non-space leading character. Keep the shared predicate as an ordinary
-// helper; its original name and declaration are not in the DC corpus.
+// Whether a spreadsheet field holds something: not null, not empty and not
+// starting with a space.
+//
+// Evidence: readRmgTemplateZones tests its fields this way again and again;
+// Mac keeps the predicate out of line. Its original name is unknown.
 MAC_ADDRESS(0x23482c, 0x40)
 static bool isRmgTemplateFieldSet(const char* value)
 {
@@ -3601,7 +4131,20 @@ static int countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 
 #endif
 
-// Mac 0x234998/0x2349a4 use separate object/terrain enum-vector families,
+// Reads the obstacle placement rules of rand_trn.txt and binds each
+// prototype to one. A row up to the first blank one is a rule:
+//
+//   column  3     4        6        7 .. 15        16 .. 16+n-1   16+n ..
+//           type  subtype  terrain  score on each  score beside   score on
+//                                   ground, dirt   an object of   an object of
+//                                   to water       each rule      each rule
+//
+// with n rules. Grounds past water (rock) score RMG_PLACEMENT_INVALID. A
+// prototype's rule is the last row with its base type, its subtype and its
+// preferred terrain, the first of its recommended terrains; a prototype
+// recommended for no terrain up to water gets none.
+//
+// Evidence: Mac 0x234998/0x2349a4 use separate object/terrain enum-vector families,
 // distinct from the subtype integer/POD vector at 0x2348e4. The object list
 // indexes the adventure-object traits/prototypes, establishing its domain.
 // Loki's const getRecommendedTerrainMask accessor preserves the read-only
@@ -3613,11 +4156,9 @@ static int countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 // sheet disposed through ResourceManager::Dispose, the table entry pushed
 // straight from m_placementRules, the prototype locals declared after the
 // tables, a continue for an unrecommended prototype and for a missing
-// subtype, and the subtype found by a plain indexed backward search. This
-// retires the reverse-iterator lookup and the sheet->dispose() spelling
-// that had been fitted to the inline budget: game exact, map editor
-// 99.86 -> 100, and the game's write_header 99.99 dip closes with it.
-
+// subtype, and the subtype found by a plain indexed backward search; the
+// reverse-iterator lookup and the sheet->dispose() spelling it replaced had
+// been fitted to the inline budget.
 VA(0x00536560, 0x5F2)
 MAC_ADDRESS(0x23486c, 0x6a0) // anchor-string rand_trn.txt; thiscall, ret 0; retail-only
 OD_ADDRESS(0x600790, 0x6bf)
@@ -3766,11 +4307,10 @@ void t_abstract_random_generator::read_weights()
 // An obstacle must cover at least one passable tile. Every impassable
 // part of its footprint on the map must fit the terrain and spare paths.
 //
-// The by-value position follows the prototype in the 16 argument bytes, as
-// in obstacle_weight. The lookup at 0x6016a8 takes the cell by value, after
-// checking against the map at +0xc.
-//
-// Evidence: obstacle_fits with a mutable prototype fits the SoD 3.1 jump.
+// Evidence: The by-value position follows the prototype in the 16 argument
+// bytes, as in obstacle_weight. The lookup at 0x6016a8 takes the cell by
+// value, after checking against the map at +0xc. obstacle_fits with a
+// mutable prototype fits the SoD 3.1 jump.
 OD_ADDRESS(0x6015c0, 0x15a)
 bool t_abstract_random_generator::obstacle_fits(
     TObjectType* prototype, type_3d_point position)
@@ -3805,19 +4345,34 @@ bool t_abstract_random_generator::obstacle_fits(
     return coversPassableTile;
 }
 
-// Rank a footprint against terrain and already placed objects. The caller
-// at 0x5375ff keeps only positive scores in its weighted candidate pool.
-// This method temporarily marks affected objects and clears all five marks
-// before returning. Names describe retail roles; there is no DC counterpart.
-// The 8x6 footprint plus a one-cell border; footprint cell (column, row)
-// is marks[column + 1][row + 1].
-// marks[c][r] lies at P + (1 - c, 1 - r): c grows west, r north. North is
-// up; a 3x2 footprint #, its position P (marks[1][1]) and the border o:
+// Scores an obstacle at position from its rand_trn.txt rule; place_obstacle
+// draws among the positive scores. Every impassable cell of the obstacle
+// must lie on ground its prototype allows and off the reserved paths, or
+// the place is RMG_PLACEMENT_INVALID. The score is the sum of the rule's
+// scores for each kind of ground under those cells; below
+// RMG_PLACEMENT_MINIMUM_TERRAIN_SCORE that sum is returned, and without
+// any ground scoring above zero the place gets
+// RMG_PLACEMENT_NO_TERRAIN_PREFERENCE. Then each object already on the map
+// under the obstacle's picture or next to its impassable cells adds the
+// rule's score for that object's rule: its blocked score when the obstacle
+// stands on it, else its adjacent score. A place where the obstacle's
+// picture would be drawn both in front of and behind one object (judged
+// by the overlap depths of buildOverlapPriorities) is invalid, as is
+// standing on an object without a rule. (Because of the retail bug below,
+// no cell keeps its blocked mark, so the blocked scores never apply.)
+//
+// The marks cover the 8x6 mask and a one-cell border; footprint cell
+// (column, row) is marks[column + 1][row + 1], and marks[c][r] lies at
+// P + (1 - c, 1 - r): c grows west, r north. North is up; a 3x2 footprint
+// #, its position P (marks[1][1]) and the border o:
 //   c: 4 3 2 1 0
 //      o o o o o  r = 3
 //      o # # # o  r = 2
 //      o # # P o  r = 1
 //      o o o o o  r = 0
+//
+// Evidence: The caller at 0x5375ff keeps only positive scores. The method
+// marks the objects it touches and clears all five marks before returning.
 // Written as the /Od SoD 3.1 game has it (0x6017e0, byte-equal at /Od /ZI
 // but for get_object's by-value return, see type_map_square, and the marks):
 // every local declared up front in that frame order
@@ -3825,11 +4380,8 @@ bool t_abstract_random_generator::obstacle_fits(
 // marks indexed in place, the terrain test through Loki's const
 // getTerrainMask and the bitset's const subscript, the object count and
 // the five placement marks through accessors, and the touched test written
-// out twice. Both images then exact: game 92.35, map editor 93.48 -> 100.
-// That retires the earlier probes (memset versus aggregate zeroing, bound
-// orders, the pointer-reduced mark loop, the bitset test budget). The /Od
-// frame opens with the three marks as local constants (1, 2, 4 at -0x14..
-// -0x1c).
+// out twice. The /Od frame opens with the three marks as local constants
+// (1, 2, 4 at -0x14..-0x1c).
 // Mac 0x2351c8..0x235208 keeps one cell position in memory for both scans
 // (level stored once, row and column rewritten per iteration) and looks it
 // up through the generator's by-value get_terrain_ptr; Mac 0x2352fc returns
@@ -3890,7 +4442,11 @@ int t_abstract_random_generator::obstacle_weight(
                 return RMG_PLACEMENT_INVALID;
             terrainSeen[item->get_terrain()] = 1;
             // Retail bug: the blocked cell's whole mark is overwritten with
-            // the adjacent bit, dropping its overlap and blocked bits.
+            // the adjacent bit, dropping its overlap and blocked bits
+            // (0x536d34 stores 1). An object under the obstacle's impassable
+            // cells therefore counts only as a neighbour: the blocked
+            // scores, the drawing order test there and the rejection of
+            // objects without a rule never apply.
             marks[column + 1][row + 1] = adjacentMark;
             nearBounds.m_minimumY = position.m_y - min(cell.m_y + 1, m_map.get_height()) + 1;
             nearBounds.m_maximumY = position.m_y - max(cell.m_y - 2, 0) + 1;
@@ -3986,6 +4542,7 @@ int t_abstract_random_generator::obstacle_weight(
     return score;
 }
 
+// Puts an object on the map and into the generator's list, which owns it.
 VA(0x005371C0, 0x1DA)
 MAC_ADDRESS(0x2358fc, 0xb8)
 OD_ADDRESS(0x602770, 0x4c)
@@ -3995,12 +4552,17 @@ void t_abstract_random_generator::place_object(type_object* object, type_3d_poin
     m_objects.push_back(object);
 }
 
-// Try every anchor that puts a blocked part of the footprint on S.
-// For a solid 3 by 2 object, S and the five o's are possible anchors.
+// Fills a cell that asks for an obstacle, and then its neighbourhood. For
+// each scenery prototype with a rule that allows the cell's ground (and
+// that the map's format knows), try every anchor that puts an impassable
+// part of the footprint on the cell S. For a solid 3 by 2 object, S and the
+// five o's are possible anchors:
 //     S o o
 //     o o o
-// Pick an anchor by weight, then revisit nearby cells that still need
-// an obstacle. Clear each mark when queuing the cell.
+// One candidate is drawn with its obstacle_weight score as its weight.
+// Every cell around the new obstacle that still asks for an obstacle is
+// queued, its request cleared, and filled the same way; a cell no scenery
+// fits stays open.
 //
 // Evidence: SoD 3.1 at 0x6027d0 reuses the bounds, position and weight
 // across both passes. The unsigned comparisons at +0x159, +0x1a3 and
@@ -4106,15 +4668,14 @@ void t_abstract_random_generator::place_obstacle(type_3d_point position, int pro
     }
 }
 
-// Retail 0x549c91 calls this base-prefix pass after coastal marking.
-// Keep the canonical tile-field names: bits 26/27 and 25 are observed here,
-// regardless of their additional roles in zone connection and road routing.
-// One shared position value preserves all three scans and avoids an extra
-// position constructor. The ordinary is_passable predicate recovers the
-// progress/placement branch layout and all 409 retail bytes. Member/free and
-// positive/negative predicate controls all reproduce the same exact caller.
-// In-caller field tests, flattened dispatch and a named eligibility value
-// fall short; a shared progress notifier is flat.
+// Fills every cell that asks for an obstacle with scenery (place_obstacle),
+// sharing the progress bar's 276300 steps among them; then every cell left
+// passable is marked open path again.
+//
+// Evidence: Retail 0x549c91 calls this pass after the coast marks. One
+// shared position value serves all three scans. The ordinary is_passable
+// predicate gives the progress/placement branch layout; in-caller field
+// tests, flattened dispatch and a named eligibility value fall short.
 VA(0x00537970, 0x199)
 MAC_ADDRESS(0x236120, 0x2c4)
 void t_abstract_random_generator::place_obstacles()
@@ -4162,10 +4723,14 @@ void t_abstract_random_generator::place_obstacles()
     }
 }
 
-// Only this source uses these six helpers. SoD emits them together
-// at 0x6033a0..0x6034a0, after place_obstacles and before the derived
-// constructor. The total zone count at 0x603000 stays in the class.
-// Definition placement is inferred from this order.
+// The generator's state the treasure definitions read: main towns per
+// town type, the next free keymaster's tent colour and seer hut prototype,
+// object ids, whether quest artifacts run low, and the prison heroes.
+//
+// Evidence: Only this source uses these six helpers. SoD emits them
+// together at 0x6033a0..0x6034a0, after place_obstacles and before the
+// derived constructor; the total zone count at 0x603000 stays in the class.
+// The definition placement is inferred from this order.
 inline int type_random_map_generator::get_castle_count(TTownType town) const
 {
     return m_primaryTownZoneCountsByAlignment[town];
@@ -4176,7 +4741,9 @@ inline int type_random_map_generator::get_border_tent_index() const
     return m_nextKeyTentColor;
 }
 
-// SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
+// The next object id, for a prison, guard or town.
+//
+// Evidence: SoD 3.1 at 0x603400 returns the old id.
 inline int type_random_map_generator::getNextObjectId()
 {
     return m_nextObjectId++;
@@ -4197,20 +4764,26 @@ inline void type_random_map_generator::set_hero_available(THeroID hero)
     m_disabledHeroes[hero] = false;
 }
 
-// Retail-only constructor: base and member initialization precede template
-// loading. Hero eligibility uses bytes within the canonical attributes field;
-// 0x537d11/+0x3a excludes special heroes, +0x38/+0x39 selects map-version availability.
-// The three availability bytes have a typed retail view alongside the
-// canonical Dreamcast unsigned attributes word in THeroTraits.
-// Explicit special/version branches reproduce retail's byte loads and CFG.
-// The two default-limit counted loops also belong to this reconstruction:
-// replacing either one alone with fill_n retains string::_Tidy; replacing
-// both leaves a nested budget of 134 against its cost 152. Ordinary loops
-// recover the natural expansion and all 680 retail bytes. The 60-state
-// policy/range family and three 51-state followups preserve canonical helper
-// boundaries; empty-member/array-fill alternatives alone do not close it.
-// The joint winner preserves all sibling scores. Native policy/limit oracles
-// cover all four attribute bytes, versions, old flags and duplicate overrides.
+// The random map generator for one request. It budgets the progress bar
+// (one step per surface cell and 326900 more), resolves a random water
+// setting, reads the templates that suit the request and, if there are
+// any, builds the treasure definitions, bars the heroes the map's format
+// cannot have in a prison (special heroes, and those of the other edition)
+// and sets the object count limits.
+//
+// Retail bug: the next keymaster's tent colour is never set. type_map_
+// generator::make_map builds the generator on its stack, so the first
+// border guard takes its colour from whatever that memory held, and the
+// same seed can give different colours (docs/reference/
+// rmg-undefined-behavior.md).
+//
+// Evidence: Neither this constructor nor the base writes +0xf5c; the first
+// read is placeBorderGuard's at 0x540d6d. Hero eligibility uses bytes
+// within the attributes field: 0x537d11/+0x3a excludes special heroes,
+// +0x38/+0x39 selects map-version availability. The two default-limit
+// counted loops are ordinary loops: replacing either with fill_n keeps
+// string::_Tidy out of line, replacing both leaves a nested budget of 134
+// against its cost 152.
 VA(0x00537B10, 0x2A8)
 MAC_ADDRESS(0x2363e4, 0x2ec)
 type_random_map_generator::type_random_map_generator(
@@ -4389,12 +4962,18 @@ bool type_map_def::isUsable(int humanPlayers, int computerPlayers) const
 }
 #endif
 
-// Mac counts every fixed-field loop (mines, mine densities, terrain,
-// monsters, treasure) in one register, r20 (0x236db0..0x23702c), as it does
-// the town countdown: one shared index, which also gives the editor retail's
-// operand order in the mine-count load. Exact in both images; separate
-// per-loop counters, a mine/density-only share and reversed index sums leave
-// the editor at 99.98%.
+// Reads a template's zones from its rows of rmg.txt (see
+// ERmgTemplateColumn). A row is a zone if it has a zone number and reaches
+// the last treasure column; a zone whose player limits exclude the request
+// is dropped. The zone's kind is the last kind column filled in, treasure
+// by default. RoE maps allow no Conflux. A zone that allows no terrain may
+// have any; monster strength is n, w, a or s (average otherwise).
+//
+// Evidence: Mac counts every fixed-field loop (mines, mine densities,
+// terrain, monsters, treasure) in one register, r20 (0x236db0..0x23702c), as
+// it does the town countdown: one shared index, which also gives the editor
+// retail's operand order in the mine-count load; separate per-loop counters
+// leave the editor at 99.98%.
 VA(0x00538480, 0x687)
 MAC_ADDRESS(0x236a28, 0x694)
 OD_ADDRESS(0x604070, 0x6f4)
@@ -4412,7 +4991,9 @@ static void readRmgTemplateZones(
 #if defined(HOMM3_RMG_HOTFIX)
         if (values.size() <= RMG_TEMPLATE_COLUMN_ZONE_INDEX
 #else
-        // Retail bug: a row ending before the zone index still reads it.
+        // Retail bug: the test lets a row of exactly three fields through,
+        // and the zone number is then read one past the row's end
+        // (0x5384bf compares the size with 3 and leaves only below it).
         if (values.size() < RMG_TEMPLATE_COLUMN_ZONE_INDEX
 #endif
             || !isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ZONE_INDEX]))
@@ -4503,8 +5084,9 @@ static void readRmgTemplateZones(
         for (index = 0; index < kNumTownTypes + 1; ++index)
             slot->m_allowedMonsters[index] =
                 isRmgTemplateFieldSet(values[RMG_TEMPLATE_COLUMN_ALLOWED_MONSTERS + index]);
-        // Retail bug: monster slots are offset by one (neutral first),
-        // so this disallows Fortress guards, not Conflux.
+        // Retail bug: the monster flags start with neutral, so slot
+        // eTownConflux is Fortress's: RoE maps lose their Fortress guards
+        // instead (0x538889 clears +0x9d, m_allowedMonsters[8]).
         if (mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
             slot->m_allowedMonsters[eTownConflux] = 0;
         for (index = 0; index < RMG_TREASURE_BAND_COUNT; ++index) {
@@ -4519,9 +5101,13 @@ static void readRmgTemplateZones(
     }
 }
 
-// SoD emits the zone reader at 0x604070 and the connection reader
+// Reads a template's connections from the same rows: a row whose two zone
+// columns name zones of the template, and whose player limits admit the
+// request, connects them both ways with its value, its "wide" (unguarded)
+// and border guard flags.
+//
+// Evidence: SoD emits the zone reader at 0x604070 and the connection reader
 // at 0x604980. Mac keeps the same order ahead of loadTemplates.
-// The coordinator snapshots player counts before each pass.
 // One connection record serves every row (Mac keeps it at 0x38(r1)): its
 // address escapes to push_back on an earlier iteration, so each flag store
 // invalidates the field-vector pointer and retail reloads it before every
@@ -4548,7 +5134,8 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
             || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
             continue;
         // Retail bug: the second zone's blank test reads the first zone's
-        // column again.
+        // column again, so a second zone given as spaces is not skipped
+        // here: it reads as zone 0, which find_zone then rarely finds.
         if (!fields[RMG_TEMPLATE_COLUMN_CONNECTION_SECOND_ZONE][0]
             || fields[RMG_TEMPLATE_COLUMN_CONNECTION_FIRST_ZONE][0] == ' ')
             continue;
@@ -4580,15 +5167,28 @@ static void readRmgTemplateConnections(const TSpreadsheetResource* sheet,
     }
 }
 
-// Retail-only rmg.txt coordinator. The normalized map volume uses 36*36
-// cells per size unit; islands halve it with a minimum of one. Rows 76..84
-// describe bidirectional connections after the canonical zone reader.
-// Written as the /Od SoD 3.1 game has it (0x603c80, byte-equal at /Od /ZI):
+// Reads rmg.txt and keeps the templates that suit the request. A template
+// starts at a row with a name and its size range and runs until the next
+// such row:
+//
+//   row   name  min  max  zone ...          connection ...
+//   3     T1    1    4    zone 1  ...       1 2 ...
+//   4                     zone 2  ...       2 3 ...
+//   5                     zone 3  ...
+//   6     T2    ...
+//
+// The map's size counts one for each 36x36 level (a small one-level map is
+// 1, an extra large two-level map 32), halved with islands, but at least 1;
+// a template is kept if the size is within its range, its zones and
+// connections that admit the request are read, and it seats the players.
+// The kept template's zones are then numbered from 0 in their row order.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x603c80, byte-equal at /Od /ZI):
 // the row cursor, first and end rows and the template declared up front,
 // the volume through the map's accessors, and a delete-and-continue at
 // each rejection (size, then player slots), as Mac 0x2372ec also has them.
-// Game 98.93 -> 100; the map editor stays exact. The sheet is released
-// through ResourceManager::Dispose, as every other spreadsheet loader does.
+// The sheet is released through ResourceManager::Dispose, as every other
+// spreadsheet loader does.
 VA(0x00537FF0, 0x482)
 MAC_ADDRESS(0x2372ec, 0x304)
 OD_ADDRESS(0x603c80, 0x321)
@@ -4609,7 +5209,8 @@ void type_random_map_generator::loadTemplates()
         if (values.size() <= RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE)
 #else
         // Retail bug: a row that ends at the minimum size passes this test
-        // and the maximum size is read past it.
+        // and the maximum size is read one past the row's end (0x5380ae
+        // goes on from a size of 2).
         if (values.size() < RMG_TEMPLATE_COLUMN_MAXIMUM_SIZE)
 #endif
         {
@@ -4649,14 +5250,19 @@ void type_random_map_generator::loadTemplates()
     ResourceManager::Dispose(sheet);
 }
 
-// Complete-only object-generator roster. Retail proves construction followed
-// by canonical append through all three stages of VC6's real inline
-// ladder: early sites retain vector::insert(pos, value), middle sites retain
-// vector::insert(pos, 1, value), and late sites retain vector::push_back.
-// Those are compiler expansion choices for one honest source operation, not
-// three manually selected overloads.  The four loops below are likewise the
-// only repeated structures present in retail; every other registration is an
-// unrolled source statement.
+// Builds the list of treasure definitions zones draw from (see
+// type_treasure_def): plain objects with a fixed value and weight, the
+// Pandora's boxes, the keymaster's tents of every colour, the creature
+// dwellings, prisons, random artifacts and resources, the seer huts of every
+// seer prototype, shrines, scrolls and the witch hut. RoE maps get only the
+// RoE creatures and dwellings.
+//
+// Evidence: Retail shows construction followed by an append through all
+// three stages of VC6's inline ladder: early sites retain
+// vector::insert(pos, value), middle sites vector::insert(pos, 1, value),
+// late sites vector::push_back, all from one push_back in the source. The
+// four loops below are the only repeated structures in retail; every other
+// registration is a statement of its own.
 // The retained calls follow C2's budget rule exactly (inline replay): the
 // nested insert(pos, value) expands while budget / remaining sites >= 64,
 // and nothing expands once the running size reaches 35000 (the tail's
@@ -4869,10 +5475,12 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_witch_hut_def());
 }
 
-// Candidate generators and the boundary coordinator call this predicate.
-// Player zones placed underground require an underground town alignment;
-// same-level zones with different template IDs must keep 80% of the sum of
-// their nominal radii. The whole-position copies are retained retail evidence.
+// Whether a zone may take its current site in the layout: a human or
+// computer zone goes underground only with an Inferno, Necropolis or
+// Dungeon town, and on one level every other zone's site stays at least
+// 0.8 times the sum of the two sizes away.
+//
+// Evidence: The candidate generators and create_zones call this predicate.
 // Mac 0x23bf6c retains getRmgDistance on the XY bases of these owned
 // positions. Restoring that shared call reproduces every Windows byte;
 // its source partner type_map_zone::is_adjacent uses the same helper.
@@ -4904,10 +5512,22 @@ bool type_random_map_generator::canPlaceZone(type_map_zone* zone)
     return true;
 }
 
-// Candidate selector 0x53b970 passes an existing center, the zone being
-// placed and its 12-byte position vector. Retail samples offsets around
-// the center and appends positions accepted by canPlaceZone. Provisional
-// role name; Complete-only, no Dreamcast counterpart.
+// Collects sites for a zone next to a placed zone C, sizes a and b: 32
+// sites on a circle of radius a + b round C (one every 11.25 degrees, see
+// g_rmgDirectionCosines), and on a two-level map the site straight above
+// or below C and 32 sites of radius max(a, b) on the other level. Each
+// site canPlaceZone accepts is kept.
+//
+//           . . . . .
+//         .           .
+//        .             .      . candidate sites on this level
+//        .      C ---- .      ---- radius a + b
+//        .             .
+//         .           .
+//           . . . . .
+//
+// Evidence: place_zone (0x53b970) passes an existing centre, the zone being
+// placed and its 12-byte position vector. The name is role-derived.
 // Each probe stores its coordinates straight into the zone: Mac 0x23c09c..
 // 0x23c0a4 and 0x23c1ec..0x23c1f4 write the two converted values and the
 // level to zone+0x10/0x14/0x18 with no constructed position between, as the
@@ -4947,9 +5567,12 @@ void type_random_map_generator::add_locations(const type_map_zone* center,
     }
 }
 
-// Both connection-count passes in filterZonePositions share this ordinary
-// helper. The map editor retains it at 0x4a1967; the game expands both calls.
-// Keep the destination zone pointer through the vector-size comparison:
+// How many of the zone's template connections lead to an already placed
+// zone close enough to touch it (type_map_zone::is_adjacent).
+//
+// Evidence: Both connection-count passes in filterZonePositions share this
+// helper. The map editor retains it at 0x4a1967; the game expands both
+// calls. The destination zone pointer lives through the size comparison:
 // retail loads its index afterward. Snapshotting the index first lets VC6
 // fold away the empty-vector path; this order matches all 134 retail bytes.
 // Mac 0x23c274..0x23c28c likewise reads the vector count before the index.
@@ -4973,9 +5596,13 @@ int type_random_map_generator::countPlacedZoneConnections(const type_map_zone* z
     return result;
 }
 
-// The bounds come back top, left, bottom, right (minimum y, minimum x,
-// maximum y, maximum x), the order of a QuickDraw Rect. The y-first order is
-// the original's: type_2d_point keeps x at +0 and get_square indexes rows by y.
+// The rectangle the laid-out zones cover, each zone a square of its size
+// round its site. It always holds the origin, where the first zone began.
+//
+// Evidence: The bounds come back top, left, bottom, right (minimum y,
+// minimum x, maximum y, maximum x), the order of a QuickDraw Rect. The
+// y-first order is the original's: type_2d_point keeps x at +0 and
+// get_square indexes rows by y.
 VA(0x0053B1F0, 0xFE)
 MAC_ADDRESS(0x23c2e4, 0x170)
 OD_ADDRESS(0x609ea0, 0x12c)
@@ -4999,11 +5626,21 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
     }
 }
 
-// Called by the zone-position selector at 0x53bb38 with a generated zone,
-// its vector of 12-byte candidate coordinates and the requested map size.
-// Prefer unused levels, then maximum connections, then the smallest square
-// enclosing the existing zones plus this candidate. Complete-only code;
-// the role and call ABI are retail-proven; source names remain provisional.
+// Narrows a zone's candidate sites in three steps:
+//
+//   1. On a two-level map with a level still empty, keep only the sites on
+//      the empty level, if there are any.
+//   2. Keep the sites that touch the most connected zones.
+//   3. Keep the sites whose layout, all placed zones and this one, fits
+//      the smallest square; squares below mapSize count as mapSize.
+//
+// Retail bug: step 1 tests the found index with `> 0`, so when the only
+// site on the empty level is the first candidate, every candidate stays
+// and the zone may still go to the occupied level.
+//
+// Evidence: 0x53b3ac tests the index with `test edx, edx; jle`. Called by
+// place_zone at 0x53bb38 with the zone, its vector of 12-byte candidate
+// coordinates and the requested size. The names are role-derived.
 // The ordinary by-value position setter preserves three loads before the
 // stores; direct field assignment interleaves them. Retail retains all four
 // connection-vector size calls. Default construction followed by
@@ -5014,8 +5651,7 @@ void type_random_map_generator::getInitialZoneBounds(int& minimumY, int& minimum
 // the locals up front in that frame order but the bounds-pass position,
 // declared after the best size is reset, the second connection pass
 // storing its count, the bounds pass skipping the zone with a continue and
-// both sizes read through get_definition(). Map editor 98.74 -> 100 (the
-// `begin + offset` residue is gone); the game stays exact.
+// both sizes read through get_definition().
 VA(0x0053B2F0, 0x678)
 MAC_ADDRESS(0x23c454, 0x62c) // anchor-callee 0x53bb38; thiscall, ret 0xc
 OD_ADDRESS(0x60a020, 0x552)
@@ -5051,8 +5687,7 @@ void type_random_map_generator::filterZonePositions(
                 if (!occupiedLevels[candidates[i].m_z])
                     break;
             }
-            // Retail quirk: `> 0`, so a lone unused-level candidate at index
-            // zero leaves every candidate in place.
+            // `> 0`, not `>= 0`: see the retail bug above.
             if (i > 0) {
                 i = candidates.size();
                 while (i--) {
@@ -5119,16 +5754,16 @@ void type_random_map_generator::filterZonePositions(
 struct TRmgZonePlacementFailure {};
 #endif
 
-// Complete-only zone-position selector. The first zone starts at the
-// origin on either eligible level; later zones sample template neighbors,
-// falling back to all placed zones before applying the shared filter.
-// Retail retains the candidate append/filter calls and chooses an unsigned
-// vector index with rand() % size(). Role-derived name, no DC counterpart.
-// Written as the /Od SoD 3.1 game has it (0x60a710): one index for both
-// loops and the random pick, the coordinate setter set_location(x, y,
-// level) for the seeds (0x609d80), the slot through get_definition(), and a
-// continue for a destination not yet placed. Exact in the game.
-
+// Chooses a site for one zone of the layout. The first zone starts at the
+// origin, on either level where it may stand. Each later zone collects
+// sites round the placed zones it connects to (add_locations), or round
+// every placed zone if that gives none, narrows them (filterZonePositions)
+// and takes one at random.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x60a710): one index
+// for both loops and the random pick, the coordinate setter
+// set_location(x, y, level) for the seeds (0x609d80), the slot through
+// get_definition(), and a continue for a destination not yet placed.
 VA(0x0053B970, 0x232)
 MAC_ADDRESS(0x23ca80, 0x20c) // anchor-callee 0x53bde2/0x53be39; thiscall, ret 8
 OD_ADDRESS(0x60a710, 0x20e)
@@ -5168,6 +5803,7 @@ void type_random_map_generator::place_zone(type_map_zone* zone, int mapSize)
     zone->set_location(candidates[index]);
 }
 
+// Measures each zone's bounding rectangle on the map from its cells.
 VA(0x0053BBB0, 0xFD)
 MAC_ADDRESS(0x23cc8c, 0xf8)
 void type_random_map_generator::calculateZoneBounds()
@@ -5184,14 +5820,31 @@ void type_random_map_generator::calculateZoneBounds()
     }
 }
 
-// Complete-only initialization, called by generation coordinator 0x549930.
-// The two placement passes precede normalization to a centered square.
-// The Dreamcast build has no RMG counterpart.
-// Direct table expressions preserve retail's unusual sentinel/version loop;
-// caching one town entry lets VC6 fold it away. Named scaled-width/height
-// locals are flat. The retained choose_dwelling_type call is restored.
-// The centered square's span is the larger of the horizontal and vertical
-// extents, horizontal first. Mac counts the two placement passes from 1 to 3
+// Lays the template's zones out on a plane, then fits the layout to the
+// map. Each zone is a circle of its template size round a site:
+//
+//   1. Zones are placed one by one in template order (place_zone); a
+//      seated player's chosen town type replaces the zone's own draw.
+//   2. Two more passes place every zone again, now among all the others.
+//   3. The layout's bounding square is centred and scaled to the map;
+//      sites and sizes scale with it. Each zone then chooses its terrain
+//      and the creatures of its dwellings.
+//
+//   layout plane                    map
+//     +-----------+                 +-------------+
+//     |  (1)  (2) |    scale to     | 1     2     |
+//     |     (3)   |    -------->    |    3        |
+//     +-----------+                 +-------------+
+//
+// While placing, any layout square smaller than mapSize counts as that
+// size: the smallest zone size times the map's side, divided by 5, 6 or 7
+// for no water, normal water and islands.
+//
+// Evidence: Called by make_map (0x549930). Direct table expressions keep
+// the sentinel loop of choose_dwelling_type; caching one town entry lets
+// VC6 fold it away. Named scaled-width/height locals are flat. The centred
+// square's span is the larger of the horizontal and vertical extents,
+// horizontal first. Mac counts the two placement passes from 1 to 3
 // (0x23cfa4, 0x23cfe4) and keeps one index register (r28) for all four
 // loops: the scaling loop reuses slotIndex, which also gives the editor's
 // placement counters retail's parameter-home slot (exact in both images).
@@ -5263,9 +5916,23 @@ void type_random_map_generator::place_zones(const type_map_def& mapTemplate)
     }
 }
 
-// The long reference selectors reproduce both irregular boundary drawers.
-// By-value wrappers add argument homes; int references omit conversion
-// temporaries. The RMG spelling remains a retail-supported source model.
+// Draws a ragged boundary of a zone from one point to another by midpoint
+// displacement. Each piece is split at its midpoint, moved sideways at
+// random by up to half the roughness (and half the piece's length) either
+// way, and both halves are split again until they are one cell long:
+//
+//              m
+//            /   \          m the displaced midpoint of from-to;
+//          /       \        the pieces from-m and m-to are split
+//    from o         o to    the same way
+//
+// Each cell reached gets the zone, and is marked to take the zone's
+// terrain, except on the surface of an islands map, where only the island
+// inside the zone is land (insetIslandZone).
+//
+// Evidence: The long reference selectors reproduce both irregular boundary
+// drawers. By-value wrappers add argument homes; int references omit
+// conversion temporaries.
 // Mac 0x23d778..0x23d7bc (and mark_island_edge 0x23e424..0x23e468)
 // tests midpoint == from, then == to, and lays the clamp arm out first,
 // as in connectJunctionEntrance; Windows-flat.
@@ -5325,8 +5992,13 @@ void type_random_map_generator::drawIrregularZoneBoundary(
     }
 }
 
-// The map editor calls abs at all three uses of the vertical distance; the
-// game's intrinsic folds them. Both bodies are exact.
+// Draws a straight boundary of a zone, a line walked from its left end to
+// its right with straight and diagonal steps. The cells get the zone and,
+// as for the ragged boundary, the mark to take its terrain; the last cell
+// gets only the zone.
+//
+// Evidence: The map editor calls abs at all three uses of the vertical
+// distance; the game's intrinsic folds them.
 // Mac 0x23dafc..0x23db30 copies both endpoints into the point difference,
 // each step setup stores its own diagonal X (0x23db60, 0x23dbc4), the loop
 // test is the materialized operator!= (0x23dcb8..0x23dce4) and each step
@@ -5386,15 +6058,33 @@ void type_random_map_generator::mark_line(
     get_terrain_ptr(from.m_x, from.m_y, level)->set_zone(zoneIndex);
 }
 
-// All seven SoD calls go straight to 0x60c270 within this file, bypassing
-// the incremental link table (first call at 0x60ba71).
+// Evidence: All seven SoD calls go straight to 0x60c270 within this file,
+// bypassing the incremental link table (first call at 0x60ba71).
 static type_2d_point clipRmgBoundaryPoint(
     type_2d_point point, type_2d_point toward, const TRmgZoneBounds& bounds);
 
-// The zone coordinator at 0x53e050 calls this with its generator receiver
-// and a vertex returned by the Voronoi lookup at 0x5fd6b0. The body clips
-// each edge, marks the owning zone's map cells, and records the polygon at
-// zone+0x3f4. All names are provisional; Dreamcast has no RMG compiland.
+// Draws a zone's boundary on the map: its Voronoi cell, the points nearer
+// to its site than to any other, cut to the map. The walk goes round the
+// cell's edges from the first one that starts on the map. An edge leaving
+// the map is cut where it leaves, and the boundary follows the map's
+// border clockwise, through its corners, to where the next edge comes back
+// in. A boundary shared with another zone is drawn once, by the zone of
+// lower index, ragged when irregular, with the smaller of the two sizes as
+// roughness; edges along the map border are drawn by the zone itself. The
+// corners of the drawn polygon are kept as the zone's vertices. A cell
+// with no edge on the map covers the whole map.
+//
+//     map corner o---------------x . . .      x where an edge leaves or
+//                |     zone       \            comes back onto the map
+//                |                 \           . the rest of the edge,
+//                |      site        *          off the map
+//                |                 /           * Voronoi vertex
+//                x----------------*
+//              .
+//
+// Evidence: create_zones (0x53e050) calls this with a vertex returned by
+// the Voronoi lookup at 0x5fd6b0. The body records the polygon at
+// zone+0x3f4. The names are provisional; Dreamcast has no RMG compiland.
 // The found flag folds away, but its do/while plus post-search fallback
 // recovers retail's backward jne, rectangle fall-through, and later success
 // block; returning from inside the search sinks the rectangle to the end.
@@ -5412,7 +6102,12 @@ static type_2d_point clipRmgBoundaryPoint(
 // compares from's coordinate with the bound (cmpw r4,r7 at 0x23e1c0) and
 // loads from before to in the loop test (0x23e2d0), CodeWarrior's order for
 // fields. getX()/getY() reverse both comparisons.
-// Follow the map border clockwise, one corner at a time.
+// SoD 0x60bd3a calls min(roughness, neighbour->get_size()) directly, with
+// no ownRoughness/neighbourRoughness locals. That form matches all 1,645
+// SoD bytes but leaves an extra _Ufill call and changes _Construct and
+// _Destroy in Complete (97.10); naming the two inputs preserves the vector
+// expansions at 0x53c390.
+// The border is followed clockwise, one corner at a time.
 // North is up:  upperLeft -> upperRight
 //                   ^             v
 //               lowerLeft <- lowerRight
@@ -5525,8 +6220,19 @@ void type_random_map_generator::traceZoneBoundary(
     } while (vertex != first);
 }
 
-// The bounds follow both by-value points: editor EBP+0x1c, and retail Mac
-// 0x23d1dc receives point in r4/r5, toward in r6/r7 and bounds in r8.
+// Cuts a point to the map along the line towards another point: against
+// the left, top, right and bottom edges in turn. A point on the map comes
+// back as it is, and so does one whose line misses the map.
+//
+//        point *
+//               \                the line towards toward
+//          +-----x---------+     x the point returned
+//          |      \        |
+//          |       * toward|
+//          +---------------+
+//
+// Evidence: The bounds follow both by-value points: editor EBP+0x1c, and
+// retail Mac 0x23d1dc receives point in r4/r5, toward in r6/r7 and bounds in r8.
 // The game's fastcall passes the bounds in EDX with either source order.
 // The containment test is written out: retail Mac branches on each of its
 // four comparisons, where an inline predicate's result is materialized as a
@@ -5574,6 +6280,10 @@ static type_2d_point clipRmgBoundaryPoint(
     return clipped;
 }
 
+// Draws an island's coast inside its zone, ragged as drawIrregularZoneBoundary
+// draws, but a midpoint moves by up to half the roughness and a quarter of
+// the piece's length either way. Each cell reached that belongs to the zone
+// is marked as land.
 VA(0x0053CD30, 0x212)
 MAC_ADDRESS(0x23e348, 0x3f0) // anchor-callee 0x53d34e; thiscall, ret 0x1c
 void type_random_map_generator::mark_island_edge(type_2d_point from, type_2d_point to,
@@ -5622,12 +6332,16 @@ void type_random_map_generator::mark_island_edge(type_2d_point from, type_2d_poi
     }
 }
 
-// Mac 0x23e7ec..0x23e844 copies the offset and position as by-value
-// operands of the shared position translation, then 0x23e878 passes a copy
-// of the result to get_square. Written as the /Od SoD 3.1 game has it
-// (0x60ca80): locals up front in that frame order, the bounds through the
-// map's accessors, the cell through get_zone_number() and the paint flag's setter,
-// two continue tests. Exact in both images.
+// Marks the inside of an island's coast as land: a flood from the zone's
+// centre over its cells, east, south, west and north, that stops at the
+// coast already marked.
+//
+// Evidence: Mac 0x23e7ec..0x23e844 copies the offset and position as
+// by-value operands of the shared position translation, then 0x23e878
+// passes a copy of the result to get_square. Written as the /Od SoD 3.1
+// game has it (0x60ca80): locals up front in that frame order, the bounds
+// through the map's accessors, the cell through get_zone_number() and the
+// paint flag's setter, two continue tests.
 VA(0x0053CF50, 0x177)
 MAC_ADDRESS(0x23e738, 0x1f0)
 OD_ADDRESS(0x60ca80, 0x1cf)
@@ -5660,18 +6374,16 @@ void type_random_map_generator::fillIslandInterior(type_map_zone* zone)
     }
 }
 
-// Terrain painting replaces the zone center with the average coordinates
-// of its assigned cells, retaining its level.
-// The three-coordinate total preserves retail's 0x34 frame and scan/output
+// Moves the zone's centre to the mean of its cells on its level.
+//
+// Evidence: The three-coordinate total preserves retail's 0x34 frame and scan/output
 // homes; scalar/type_2d_point totals lose four frame bytes.
 // Mac 0x23e97c..0x23e9c0 gives the total and a scan position the zone's
 // level, zeroes the sums and passes the scan position by value to
 // get_square; the map editor stores that level before the zeros.
 // Declaring the existing position and zoneIndex before the zeroed total
 // preserves their independent lifetimes and reproduces the retail entry.
-// Earlier accessor and counter-reuse probes did not recover this ordering.
-//
-// Evidence: the SoD jump fits this spelling.
+// The SoD jump fits this spelling.
 VA(0x0053D0D0, 0xE3)
 MAC_ADDRESS(0x23e928, 0x184) // anchor-callee 0x53e6e8; thiscall, ret 4
 void type_random_map_generator::compute_center(type_map_zone* zone)
@@ -5704,19 +6416,28 @@ void type_random_map_generator::compute_center(type_map_zone* zone)
     zone->set_location(total);
 }
 
-// Island mode redraws an inset polygon toward the zone's center, with
-// displacement clamped from one quarter to one half of each radius.
-// The recovered interior-fill call restores the complete retail call
-// sequence; the clamp argument order is native. The clamp goes through the
+// On the surface of an islands map, makes the zone an island: each corner
+// of the zone's polygon moves towards the centre by a quarter of its
+// distance (at least 4 cells, at most half the distance), the coast is
+// drawn ragged between them with half the zone's size as roughness, and
+// the inside becomes land. The rest of the zone stays water.
+//
+//     +------------------+       + zone polygon
+//     |   o----------o   |       o moved corners, joined by the coast
+//     |   |  island  |   |
+//     |   |    c     |   |       c the zone's centre
+//     |   o----------o   |
+//     |      water       |
+//     +------------------+
+//
+// Evidence: The clamp argument order is native. The clamp goes through the
 // by-value includes.h max/min wrappers: their argument copies give the
 // selector code, which the long reference selectors lose (editor 92.74).
 // One displacement vector serves the first vertex and the loop, its fields
 // stored x before the y load: Mac keeps both blocks in one 0x8c/0x90 slot
 // with direct field stores (0x23eb08..0x23eb1c, 0x23ec24..0x23ec38), as do
-// both Windows frames. A per-vertex offset vector leaves count in EBX and a
-// second vector slot (game 76.04, editor 96.88), and constructor-built
-// vectors keep the scaled offset's multiply off retail's registers (game
-// 75.89-79.94, editor 93.01-98.54).
+// both Windows frames; a per-vertex offset vector or constructor-built
+// vectors fall well short.
 // SoD calls get_vertex at 0x60cf19 and 0x60cff7 and adds both
 // displacements with the free operator+= at 0x60cfc4 and 0x60d092.
 // The point, previous point, level and displacement span the loop.
@@ -5762,11 +6483,21 @@ void type_random_map_generator::insetIslandZone(type_map_zone* zone)
     fillIslandInterior(zone);
 }
 
-// The zone coordinator passes its zone and a closed Voronoi edge ring.
-// Retail starts at the zone center, or clips it toward the interior ring
-// site with the largest edge clearance. A vector of three-coordinate seeds
-// then drives a scanline fill of cells whose signed zone byte is -1.
-// Mac 0x23ef84..0x23efb8 copies back() and decrements the vector size with
+// Fills a zone's cell inside its drawn boundary: every cell reached with no
+// zone yet gets the zone and, except on the surface of an islands map, the
+// mark to take its terrain. The fill starts at the zone's site; a site off
+// the map is first moved onto the map's edge towards the corner of the
+// zone's polygon that lies furthest inside the map (at least one cell in).
+// It is a scanline fill: a seed runs left to its run's start, fills the run
+// to the right, and queues the start of every open run above and below:
+//
+//     # # # # # # # # #      # boundary, already the zone's
+//     # u . . # u . . #      s seed, = the run it fills
+//     # = = s = = = = #      u, l queued seeds of the runs above and
+//     # l . . . . # l #           below
+//     # # # # # # # # #
+//
+// Evidence: Mac 0x23ef84..0x23efb8 copies back() and decrements the vector size with
 // no erase call, the inline MSL pop_back; keep that call. Map extents come
 // from type_random_map's inline get_width()/get_height() accessors. Under /Ob2
 // they raise the caller cb while each inlined accessor (cb 24) stays below
@@ -5776,14 +6507,6 @@ void type_random_map_generator::insetIslandZone(type_map_zone* zone)
 // nested _Ucopy/_Ufill/size calls (retail's 20-call stream). Assign the
 // initial position from the shared owned-result getter; direct
 // copy-initialization changes the insertion/erasure expansion.
-// Controls: the single-position erase(end() - 1) that pop_back wraps, back(),
-// [size() - 1] and *(end() - 1) tops, size()/empty()/size() > 0 loop tests,
-// accessors only in the scanline tail and seed lifetimes are flat or lower.
-// An isolated erase inline_depth(1) diagnostic is flat and depth zero
-// retains the wrong outer boundary; neither pragma is retained.
-// The compiled scanline body agrees with an independent BFS on all 13,824
-// in-bounds seed/3x3 grid/level/water-mode cases, with address and undefined-
-// behavior sanitizers. That oracle covers filling and flags, not seed clipping.
 // The scan reads the cursor through the point accessors: three free /Ob2
 // sites after the pop_back take erase's body budget under std::copy's cost,
 // which retail calls; every call matches.
@@ -5895,11 +6618,19 @@ void type_random_map_generator::fillZoneArea(type_map_zone* zone, type_edge* fir
     }
 }
 
-// JoinExtraZones initializes the short distance columns to 32000, zeros
-// each original zone's own column, and calls this relaxation after adding
-// graph edges. Parallel vectors keep pending zones sorted by distance;
-// popping from the back takes the smallest distance. The per-zone short
-// table, not the queued priority, supplies the next relaxed distance.
+// Spreads the zone's distances over the connection graph: for every
+// template zone, each zone connected to this one is at most one connection
+// further from it, and so on outward. The open zones are kept sorted by
+// falling distance, the nearest taken from the back; the distance used is
+// the zone's table entry, not the queued one.
+//
+//     template zone  A --- B --- C          distances to A:  A 0, B 1,
+//                          |                                 C 2, D 2
+//                          D
+//
+// Evidence: joinExtraZones initializes the short distance columns to
+// 32000, zeros each original zone's own column, and calls this relaxation
+// after adding graph edges.
 // The sorted insertion is spelled here, not in a helper: both images expand
 // its midpoint search (formed before the last <= first test, as Mac
 // 0x23f41c..0x23f428 also orders it) and then call the count insert from
@@ -5924,10 +6655,8 @@ void type_random_map_generator::fillZoneArea(type_map_zone* zone, type_edge* fir
 // back() at 0x4a35e5; it does not reload that pointer.
 // The loop locals are declared at function scope: the editor then gives
 // the pushed zero a home of its own below the connection index and its
-// scaled offset (0x40 frame, 99.76 -> 100), where block-scoped locals let
-// it share the offset's slot; the game shares it either way and is
-// byte-equal. A named zero in the column loop also gave the editor's frame
-// but took the same extra home in the game (99.78).
+// scaled offset (0x40 frame), where block-scoped locals let it share the
+// offset's slot.
 VA(0x0053D8E0, 0x1EC)
 MAC_ADDRESS(0x23f218, 0x2f0) // anchor-callee 0x53dcd2/0x53e020; Complete-only, ret 4
 void type_random_map_generator::update_zone_distances(type_map_zone* zone)
@@ -5980,68 +6709,50 @@ void type_random_map_generator::update_zone_distances(type_map_zone* zone)
 
 VA_COMPGEN(0x0054C1E0, 0x1E9, VECTOR_RESIZE, Short)
 
-// The editor's 18-byte copy follows its resize<short> (0x4ae18f) unpadded;
+// Evidence: The editor's 18-byte copy follows its resize<short> (0x4ae18f) unpadded;
 // update_zone_distances' entry (0x4a3595) is its only retail caller, since
 // the editor's resize expands both size() calls the game's keeps. Every
 // editor object currently expands that entry call too, so no COFF symbol
 // pairs this claim until the caller's budget decision is recovered.
 VA_COMPGEN(0x0054C3D0, 0x12, VECTOR_SIZE, Short)
 
-// create_zones passes the count from before the radial sites were
-// added and its live Voronoi diagram. Extra-to-extra edges become completed
-// unguarded connections when their shared boundary intersects the map.
-// Extra-to-original edges are admitted only if they do not shorten another
-// original-zone distance, then the changed graph is propagated again.
-// The connection's four input-filter limits are not initialized here in
-// retail; only destination/value and its three policy bytes are assigned.
+// Joins the water zones create_zones added to the zone graph, after the
+// level's cells are filled:
+//
+//   1. Two added zones whose cells touch on the map are joined by an
+//      unguarded connection that counts as already made.
+//   2. The distance table is started (init_zone_distances) and spread
+//      from every template zone (update_zone_distances).
+//   3. An added zone and a template zone whose cells touch are joined by
+//      an unguarded connection still to be made, unless that would bring
+//      the template zone nearer to any other template zone; the new
+//      distances are spread again.
+//
+//     A --- B --- C --- D     template zones and their connections;
+//      \               x      w, an added water zone, touches A and D:
+//       ------ w ------       it is joined to A, not to D, which would
+//                             come nearer to A (three steps down to two)
+//
+// The new connections' player limits are left unset.
+//
+// Evidence: create_zones passes the zone count from before the radial sites
+// were added and its live Voronoi diagram. Retail assigns only the
+// destination, value and the three flag bytes of each record.
 // The final direct single-element insert restores the retained
 // _Construct<type_zone_connection> body; push_back calls instead inline two
-// count-insert bodies and omit that construction symbol. Reusing one
-// connection per function or outer loop is lower. Both retail images reread
-// the destination's template slot after the first extra-to-extra insert
-// (game 0x53dc1d, editor 0x4a3859), so no slot pointer outlives it; with the
-// record declared per destination, both images keep its field stores ahead
-// of that reread (game 93.33 -> 93.86, editor 94.96 -> 99.71). Declaring it
-// before the destination is equal; outer-loop scope and dropping the zone
-// slot locals are lower.
-// Mac 0x23f714 and h3maped 0x4a389b call type_map_zone::init_zone_distances from
-// a zone loop in this body (Mac reuses the index register), with no
-// generator-level wrapper. The direct loop raises this root's cb, and the
-// game then expands later connection inserts that retail calls; passing the
-// returned level position directly to locate_edge restores the base-point
-// conversion and short temporary lifetime, recovering much of that
-// expansion decision. Mac 23f5fc..23f62c and 23f810..23f840 explicitly track
-// search success. Both native records assign destination, connected, value,
-// border policy, then unguarded. Native height-before-width bounds
-// initialization and two-exit ring traversal are recovered; const bounds are
-// byte-flat.
-// Retail tests the clipped point against literal 0 minimums (test/jl) and the
-// stored maximums, and the static templateZoneOf accessor at every template
-// access plus getX()/getY() in that test raise the cb (85.4 -> 89.3). Lower:
-// bounds.contains, const/aggregate bounds, a shared findEdgeToZone helper,
-// do-while edge walk, halfEdge accessors, local template pointers, a copied
-// reverse connection.
-// Residual: the remaining game call difference is inside the fourth
-// connection insertion (its _Destroy and one _Ucopy stay calls). Replay: the
-// last push_back needs 1439..1550 left and has 1230; the charged sites
-// before it are four m_zones.size() (42), six get_center() (48), three
-// inserts (64) and init_zone_distances (112). Retail does make all six
-// by-value position copies (0x53db1e..0x53db33, 0x53db68..0x53db89), so
-// either they are free here or the root is 105..160 larger. With a
-// direct-return getter (cost 32) this body compiles to retail's 504
-// instructions, calls and blocks, leaving only six scalar frame homes
-// permuted (99.91), but place_zone's second append then expands its
-// insert in both images (it needs 76 charged before it, and Mac 0x23cacc..
-// 0x23cb1c stores the coordinates straight into the zone, so no constructor
-// supplies that), as do fillIslandInterior and four later connection
-// functions. One getter cannot cost 48 there and nothing here; no second
-// copy operation is evidenced. The && and field spellings of the clip test
-// are byte-equal apart from that budget (90.71).
-// Both passes share their zone, first edge, inner index, destination, walk
-// edge, found flag, clipped point, slot and column, declared at function
-// scope: the editor then keeps retail's separate index + 1 home and its
-// 0x70 frame (99.71 -> 100; game 93.86 -> 93.94). Hoisting the destination
-// alone gave 99.86, the inner index 99.75. Preserve the canonical helpers.
+// count-insert bodies and omit that construction symbol. Both retail images
+// reread the destination's template slot after the first extra-to-extra
+// insert (game 0x53dc1d, editor 0x4a3859), so no slot pointer outlives it;
+// the record is declared per destination. Mac 0x23f714 and h3maped
+// 0x4a389b call type_map_zone::init_zone_distances from a zone loop in this
+// body, with no generator-level wrapper. Mac 23f5fc..23f62c and
+// 23f810..23f840 explicitly track search success. Both native records
+// assign destination, connected, value, border policy, then unguarded.
+// Retail tests the clipped point against literal 0 minimums (test/jl) and
+// the stored maximums. Both passes share their zone, first edge, inner
+// index, destination, walk edge, found flag, clipped point, slot and
+// column, declared at function scope: the editor then keeps retail's
+// separate index + 1 home and its 0x70 frame.
 VA(0x0053DAD0, 0x57F)
 MAC_ADDRESS(0x23f518, 0x40c) // anchor-callee create_zones; Complete-only, ret 8
 OD_ADDRESS(0x60db40, 0x4e6)
@@ -6146,10 +6857,34 @@ void type_random_map_generator::joinExtraZones(
 
 VA_COMPGEN(0x0054DE90, 0x14, STD_CONSTRUCT, type_zone_connection)
 
-// The map-generation driver calls this once per level with its selected
-// template. Sites for existing zones seed a subdivision; radial sites add
-// water zones on the surface and unowned boundaries underground. Cleanup
-// proves one subdivision lifetime and a nested temporary slot/zone pair.
+// Cuts one level of the map into zones. Every zone site of the level goes
+// into a Delaunay triangulation (type_triangle_map), whose dual is the
+// Voronoi partition: each cell belongs to the nearest site.
+//
+// With water on the surface, or underground, more sites are tried round
+// each zone, eight directions 45 degrees apart at twice the zone's size,
+// where a test zone of that size fits (canPlaceZone) and the site is not
+// too far off the map. On the surface each becomes a new water zone (a
+// junction without monsters, with two small treasure bands); underground
+// it stays a site without a zone, so its cell is left to rock.
+//
+//     . . . . . . . . . . . . .       A, B zone sites
+//     .   w     .     w       .       w added sites: water zones on the
+//     .      A  .  B      w   .         surface, rock underground
+//     . . . . . . . . . . . . .       . cell boundaries
+//     .   w     .     w       .
+//     . . . . . . . . . . . . .
+//
+// Then each zone's boundary is drawn (ragged for template zones, except on
+// the surface of an islands map), each zone's cell is filled, and the
+// added zones are joined to the zone graph (joinExtraZones).
+//
+// The test zone's town flags and an added zone's are never set, though the
+// zone constructor reads them (see type_map_zone::type_map_zone).
+//
+// Evidence: make_map calls this once per level with its selected
+// template. Cleanup shows one triangulation lifetime and a nested
+// temporary slot/zone pair.
 // SoD 0x60e180 reuses one zone pointer and index across all four loops.
 // The radial tests repeat the direction products and the width and height
 // queries. The water assignment at 0x60e765 calls set_terrain (0x60ec00).
@@ -6211,10 +6946,9 @@ void type_random_map_generator::create_zones(
                 testZone.set_location(position);
                 if (canPlaceZone(&testZone)) {
                     if (position.m_z == RMG_SURFACE_LEVEL) {
-                        // Retail leaves m_allowedTowns untouched before the
-                        // zone-constructor call at 0x53e45c reads them.
-                        // Recycled heap contents therefore affect RNG consumption;
-                        // the execution oracle supplies allocation contents explicitly.
+                        // m_allowedTowns stays untouched before the zone
+                        // constructor reads it (0x53e45c), so recycled heap
+                        // contents decide whether it draws a random number.
                         slot = new type_zone_def;
 #if defined(HOMM3_RMG_HOTFIX)
                         memset(slot->m_allowedTowns, false, sizeof(slot->m_allowedTowns));
@@ -6281,13 +7015,20 @@ void type_random_map_generator::create_zones(
     joinExtraZones(originalZones, &diagram);
 }
 
-// Mac 0x24026c..0x240288 copies the returned zone position before taking
-// its level for a distinct working position; 0x2402f4..0x240308 copies that
-// working position into the map lookup. Keep its scan lifetime and helper.
-// Reject water before constructing the level-map and brush. That loop scope
-// recovers retail's terrain reload and coordinate register lifetimes, closing
-// all 823 game bytes and 653 editor bytes. A nested painting scope preserves
-// the frame but caches terrain across construction.
+// Paints the zones' terrain. Each zone's bounds are measured and its centre
+// moved to the middle of its cells; on an islands map each surface zone
+// becomes an island (insetIslandZone). The underground is painted rock and
+// the surface water, then each land zone paints the cells marked as its
+// land with its terrain, one cell at a time through the terrain painter,
+// which also draws the transitions between terrains.
+//
+// Evidence: Mac 0x24026c..0x240288 copies the returned zone position before
+// taking its level for a distinct working position; 0x2402f4..0x240308
+// copies that working position into the map lookup. Water is rejected
+// before the level map and brush are constructed; that loop scope gives
+// retail's terrain reload and coordinate register lifetimes. A nested
+// painting scope preserves the frame but caches terrain across
+// construction.
 VA(0x0053E6A0, 0x337)
 MAC_ADDRESS(0x2400bc, 0x354)
 OD_ADDRESS(0x60ec30, 0x3b2)
@@ -6343,12 +7084,13 @@ void type_random_map_generator::paintZoneTerrain()
     }
 }
 
-// The terrain noise generator 0x53ed00 keeps a vector of nine-dword regions.
-// Its subdivision helper 0x53e9e0 copies each complete region, halves both
-// coordinate intervals, and replaces three corner samples for each quadrant.
-// Offsets +0..0xc are bounds; +0x10/+0x14/+0x18/+0x1c correspond to
+// One square of the island noise still to subdivide: its bounds, the noise
+// values at its four corners and how far the next values may stray.
+//
+// Evidence: generateRmgIslandMask (0x53ed00) keeps a vector of nine-dword
+// regions. Offsets +0..0xc are bounds; +0x10/+0x14/+0x18/+0x1c correspond to
 // (minX,minY)/(minX,maxY)/(maxX,minY)/(maxX,maxY); +0x20 controls the random
-// displacement range. These Complete-only role names have no DC counterpart.
+// displacement range. The names are role-derived.
 struct TRmgNoiseRegion {
     TRmgZoneBounds m_bounds;
     int m_corners[4];
@@ -6356,10 +7098,12 @@ struct TRmgNoiseRegion {
 };
 SIZE(TRmgNoiseRegion, 0x24);
 
-// Passed as a four-dword value immediately after the region. 0x53ed00
-// passes averages of corners 0/2, 0/1, 1/3 and 2/3 in these four slots.
-// Random displacements are drawn in minX/minY/maxX/maxY order before the
-// center displacement; the field order preserves the by-value call ABI.
+// The noise values at the middles of a square's four edges.
+//
+// Evidence: Passed as a four-dword value immediately after the region.
+// 0x53ed00 passes averages of corners 0/2, 0/1, 1/3 and 2/3 in these four
+// slots. Random displacements are drawn in minX/minY/maxX/maxY order before
+// the center displacement; the field order preserves the by-value call ABI.
 struct TRmgNoiseMidpoints {
     int m_minYValue;
     int m_minXValue;
@@ -6368,14 +7112,21 @@ struct TRmgNoiseMidpoints {
 };
 SIZE(TRmgNoiseMidpoints, 0x10);
 
-// The midpoint-noise generator passes its work vector in ECX, center sample
+// Splits a noise square into its four quarters, which take the edge middles
+// and the centre as their new corners; a quarter of no area is dropped.
+// The quarters keep the square's variation (the caller halves it).
+//
+//   a ----- m1 ----- b
+//   |       |        |      a, b, c, d the square's corners
+//   m2 ---- C ------ m3     m1..m4 its edge middles, C its centre:
+//   |       |        |      each quarter has one old corner, two edge
+//   c ----- m4 ----- d      middles and the centre
+//
+// Evidence: generateRmgIslandMask passes its work vector in ECX, the centre
 // in EDX, then the complete nine-dword region and four edge midpoints by
-// value. Center is last in the source signature; putting it before the
-// records preserves this ABI/body but changes the caller's argument setup.
-// Each nondegenerate quadrant preserves the original variation.
-// Retail 0x53ed00 consumes these records as a stack and clamps final samples
-// to bytes; the terrain painter at 0x53efa0 consumes the resulting noise.
-// Exact 798-byte body: a Y/X midpoint array restores all three scalar stack
+// value. The centre is last in the source signature; putting it before the
+// records preserves this body but changes the caller's argument setup.
+// A Y/X midpoint array restores all three scalar stack
 // homes and preserves the Y-before-X evaluation; separate coordinates,
 // type_2d_point and quadrant-lifetime alternatives fall short.
 // Written as the /Od SoD 3.1 game has it (0x60f0d0): the midpoint is a
@@ -6434,9 +7185,9 @@ void subdivideRmgNoiseRegion(std::vector<TRmgNoiseRegion>& pending,
         pending.push_back(part);
 }
 
-// Retained by the subdivision helper's ordinary vector insertion paths.
-// The nine-dword copy stride identifies the specialization independently of
-// all other 36-byte structures. No source-only emission anchor is required.
+// Evidence: Retained by the subdivision helper's ordinary vector insertion
+// paths. The nine-dword copy stride identifies the specialization
+// independently of all other 36-byte structures.
 VA_COMPGEN(0x0054C670, 0x21, VECTOR_SIZE, TRmgNoiseRegion)
 
 VA_COMPGEN(0x0054D5C0, 0x2E4, VECTOR_INSERT_COUNT, TRmgNoiseRegion)
@@ -6445,22 +7196,27 @@ VA_COMPGEN(0x0054D960, 0x3B, VECTOR_UCOPY, TRmgNoiseRegion)
 
 VA_COMPGEN(0x0054D9A0, 0x31, VECTOR_UFILL, TRmgNoiseRegion)
 
-// Complete-only island and distance helpers, called at 0x53f81d and 0x53f603.
-// Retail 0x53f048 passes the byte mask in ECX, width in EDX and height
-// on the stack: the game's /Gr default. This free boundary has no
-// Dreamcast counterpart.
-// Exact 667-byte body. The subdivision's center is the last source argument:
+// Makes the noise for an island in a water zone: a width x height mask of
+// values 0..255 by midpoint subdivision (the diamond-square idea). The
+// whole mask starts with its corners at 0 and its centre at half the
+// variation, a quarter of width plus height. Each square's edge middles
+// are the means of their corners and its centre the mean of all four, each
+// moved by a random amount below the variation; then the variation halves
+// and the quarters are done the same way, down to single cells, whose
+// value is clipped to 0..255. A cell above 0 is land.
+//
+// Evidence: Retail 0x53f048 passes the byte mask in ECX, width in EDX and
+// height on the stack, the game's /Gr default.
+// The subdivision's centre is the last source argument:
 // fastcall still passes it in EDX, but VC6 prepares it before copying the two
 // records and shares the complete argument-pack tail between both calls.
 // Center-before-records loses that shared tail.
 // Initializing the Y edge pair before X restores the last two zero-register
-// choices. Both separate stores and the equivalent assignment chain match.
-// Keep each random displacement's range / 2 expression: naming a shared half
-// changes its register lifetime. The 798-byte subdivision remains exact.
+// choices. Each random displacement keeps its range / 2 expression: naming a
+// shared half changes its register lifetime.
 // Noise bounds use X for raster rows and Y for columns, unlike map XY.
 // Therefore the bounds are height by width and the index is X * width + Y.
 // The editor retains an unsigned size > 0 test (JBE), not a truth test (JE).
-// The explicit comparison closes its 593-byte body and keeps the game exact.
 VA(0x0053ED00, 0x29B)
 MAC_ADDRESS(0x2406bc, 0x484)
 void generateRmgIslandMask(unsigned char* mask, int width, int height)
@@ -6518,13 +7274,16 @@ void generateRmgIslandMask(unsigned char* mask, int width, int height)
     }
 }
 
-// Mac 0x240c54 initializes the shared point level before painting;
-// 0x240d18..0x240d2c copies that complete point into the map query.
-// Keep its lifetime and canonical by-value lookup instead of reconstructing
-// another position through the scalar overload.
-// The terrain value belongs to the painting scope. Keeping it there prevents
-// the editor from reusing its stack slot for the brush and restores the native
-// 0x34-byte frame; the shared game body remains exact.
+// Raises an island in a water zone within the given bounds: a random land
+// terrain, dirt to rough, is painted where the noise mask is land, and every
+// land cell of the bounds then asks for an obstacle, so the island is
+// scenery.
+//
+// Evidence: Mac 0x240c54 initializes the shared point level before
+// painting; 0x240d18..0x240d2c copies that complete point into the map
+// query. The terrain value belongs to the painting scope: there it keeps the
+// editor from reusing its stack slot for the brush and gives the native
+// 0x34-byte frame.
 VA(0x0053EFA0, 0x1F2)
 MAC_ADDRESS(0x240ba8, 0x270)
 void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& bounds, int level)
@@ -6534,8 +7293,8 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     unsigned char* mask = new unsigned char[width * height];
     type_3d_point point;
     type_map_square* item;
-    // Mac 0x240cf0..0x240cfc destroys the painter and its level map
-    // before the following pass changes obstacle flags.
+    // Evidence: Mac 0x240cf0..0x240cfc destroys the painter and its level
+    // map before the following pass changes obstacle flags.
     {
         TTerrainType terrain = static_cast<TTerrainType>(rand() % 6);
         type_random_map map(m_map.get_square(0, 0, level),
@@ -6562,12 +7321,16 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
         m_progress->increment(1000);
 }
 
-// BuildRoadCostMap and CreateRiver both materialize a separate by-value
-// position immediately before this identical descending binary search.  The
-// same expansion recurs in the surrounding retail RMG corpus, with no retained
-// standalone body.  An ordinary internal helper reproduces that boundary and
-// lets VC6 /Ob2 decide the expansions; Dreamcast has no RMG compiland, so the
-// original spelling and linkage remain provisional.
+// Adds a cell to a search's open list, which is kept sorted by falling
+// cost so that the cheapest cell is at the back:
+//
+//   costs      9  7  7  4  2         a cell of cost 5 goes in before the 4;
+//   positions  a  b  c  d  e  <-     the searches pop from the back
+//
+// Evidence: mark_road_distances and the river searches both materialize a
+// separate by-value position immediately before this descending binary
+// search, with no retained standalone body in the game; the original
+// spelling and linkage are provisional.
 // The search uses one top test with two unconditional back edges in retail.
 // VC6 rotates for (;;) and while (first < last) spellings; while (1) keeps
 // this top test and restores that flow in CreateRiver.
@@ -6597,10 +7360,16 @@ static void insertRmgWorkItem(
     costs.insert(costs.begin() + middle, cost);
 }
 
-// Complete's island-spacing flood uses eight neighbours with costs 2/3,
-// propagating only into the supplied zone. It resets connection metadata
-// as each shorter distance is accepted, without testing terrain or objects.
-// Explicit 2/3 cost branches and public pop_back restore the 0x50 frame and
+// Measures, inside a water zone, how far each cell is from a start cell,
+// for spacing the zone's islands: a straight step costs 2 and a diagonal
+// one 3, so 2 is one cell. The distance goes into the cell's border
+// distance; terrain and objects do not matter.
+//
+//     3 2 3
+//     2 . 2      the cost of each step from the centre
+//     3 2 3
+//
+// Evidence: Explicit 2/3 cost branches and public pop_back restore the 0x50 frame and
 // cost-addition order. Changing both costs to int is byte-identical, so
 // retain the original unsigned declarations. Retail reads both direction
 // components before the current-position values: operator+'s by-value
@@ -6613,13 +7382,10 @@ static void insertRmgWorkItem(
 // Written as the /Od SoD 3.1 game has it (0x60f910, byte-equal at /Od):
 // locals at function scope in its frame order, one cell pointer for the
 // seed, the popped cell and the neighbours, the path cost through
-// get_distance_to_border() and the zone through get_zone_number(), the neighbour bounds
-// as field reads. Both images are exact.
-// VC6 gives insertRmgWorkItem's nested calls (budget - 145) / 3.
-// With three get_square calls at 55, keeping the direction in a
-// separate record costs 58 at each set_distance_to_border. That leaves
-// 461, then 105 less size()'s 42, one short of positions.insert's 64
-// (94.24%). Direct bitfields cost 56 at each setter and leave 64.
+// get_distance_to_border() and the zone through get_zone_number(), the
+// neighbour bounds as field reads. VC6 gives insertRmgWorkItem's nested
+// calls (budget - 145) / 3: with the setter's direct bitfields that leaves
+// positions.insert its 64.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 OD_ADDRESS(0x60f910, 0x275)
@@ -6662,9 +7428,20 @@ void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, 
     }
 }
 
-// Retail-only: repeatedly seed islands in water areas at least 20 distance
-// units from the current coast. Rebuild the candidate list after each island.
-// Mac 0x24125c..0x2412b4 snapshots the bounds, reads the zone index, then
+// Scatters islands over a water zone. Each cell's distance from the zone's
+// edge is measured first; then, while some cell at least 3 cells inside the
+// map lies 10 cells or more from the edge and from every island so far,
+// one is drawn at random and an island of radius 3 to 6 (larger where
+// there is more room) is raised round it (createWaterZoneIsland). The
+// island's centre then counts as edge for the next draw.
+//
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       ~ water of the zone
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       c an island's centre, at least 10
+//   ~ ~ ~ c ~ ~ ~ ~ ~ ~ ~ ~         cells from the edge and from any
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ c ~ ~         other centre
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+//
+// Evidence: Mac 0x24125c..0x2412b4 snapshots the bounds, reads the zone index, then
 // copies the whole level position into a temporary and keeps only its z:
 // place_object's level-only get_center read. The editor's retail
 // movsd/z-copy prologue now agrees. Mac's perimeter scan copies the position
@@ -6680,17 +7457,9 @@ void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, 
 // scan multiplies level by height (mov eax,[level]; imul eax,[height], game
 // 0x53f6c4, editor 0x4a4b1a) where the reset and selection lookups multiply
 // height by level, and the editor adds the cell base to the scaled index
-// before the cost read (0x4a4b31), as both retail images do (game 99.94 ->
-// 100, editor 99.13 -> 100). Mac copies the whole position once at each of
-// these lookups (0x2415f0..0x241604), the by-value position overload.
-// Measured before that, with a lookup read in place or a pointer of the
-// scan's own: the three-coordinate overload with bare fields, either operand
-// spelling of its product, the generator's forwarder and a cost accessor on
-// the cell were byte-equal; accessor-read x and y in a three-coordinate
-// call or in a by-value cost helper gave the game's product (game 100,
-// editor 99.20), and a named scan cell on top the editor's add (editor 100,
-// game 95.40). Accessor reads inside the by-value overload's own body turn
-// every caller (fill_junction_zone 75.45, 20 game functions lower).
+// before the cost read (0x4a4b31), as both retail images do. Mac copies the
+// whole position once at each of these lookups (0x2415f0..0x241604), the
+// by-value position overload.
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
 void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
@@ -6754,40 +7523,36 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
     }
 }
 
-// Retail 0x544932 handles dry assigned cells near water or another zone.
-// Connection presence, level and guard policy decide whether to separate it.
-// The three clipped rectangles follow the source pattern independently
-// recovered in repairWaterZoneBorders; Complete has no Dreamcast RMG TU.
+// Walls the zones off from each other. A land cell of a zone next to water
+// outside every zone, or next to another zone, asks for an obstacle unless
+// the two zones share a wide (unguarded) connection on the surface; the
+// cells around it lose their path reservation. Underground every border is
+// walled. The crossings that connectZones cuts later are the way through.
+//
+//     zone A    zone B        # obstacle requests on both sides of the
+//     . . . # | # . . .         border; a wide connection's border on
+//     . . . # | # . . .         the surface stays open
+//     . . . # | # . . .
+//
+// The separation radius is always 1.
+//
+// Evidence: Called from prepareZoneConnections (0x544932). The three
+// clipped rectangles follow the pattern of repairWaterZoneBorders.
 // Mac 0x2419ac keeps a separation radius of 1 (r27), reassigned to 1 when a
 // dry cell of another zone is seen (0x241a54..0x241a68), and derives the
 // cell rectangle (position - radius + 1 .. position + radius) and the
 // clearance rectangle (position - radius .. position + radius + 1) from it.
 // The zone's template is read through get_definition(): the editor passes
 // the neighbour's zone in edx and keeps the second scan's row in ebx only
-// with the accessor (93.51 -> 99.92; the game is byte-equal either way).
-// One cell pointer serves the three scans (repairWaterZoneBorders has the
-// pattern): the editor's third scan then multiplies height by level as
-// retail does at 0x4a4f34 (99.92 -> 100; the game stays exact). With a
-// pointer per scan the generator's forwarder and the map's own lookup were
-// byte-equal at all three scans.
-// Game 100.00 (was 92.63): retail keeps the cell's zone index in ebx and the
-// row width in edi. The radius reset (a constant 1 that VC6 folds) follows the
-// connection guard checks in the other-zone branch; placed before the lookup,
-// the width takes ebx and the index stays on the stack, permuting the
-// rectangle registers through all three scans. The editor copy's raw bytes are
-// unchanged by this placement.
+// with the accessor. One cell pointer serves the three scans: the editor's
+// third scan then multiplies height by level as retail does at 0x4a4f34.
+// Retail keeps the cell's zone index in ebx and the row width in edi; the
+// radius reset (a constant 1 that VC6 folds) follows the connection checks
+// in the other-zone branch, where placed before the lookup it lets the width
+// take ebx and permutes the rectangle registers through all three scans.
 // Mac 0x241874 resets radius (0x241a68) before its connection lookup call
-// (0x241a70); the retail Windows bytes are the authority for this order.
-// Failed game probes against the 92.63 baseline: moving the zone index, the
-// bounds, the radius or the nearby.m_z store (flat); moving found ahead of the
-// zone index or the bounds (91.72, 91.84); a bool flag (flat); the
-// repairWaterZoneBorders-style bounds blocks (92.57); a separate clearance
-// rectangle (92.55); scan-2 operand order (90.32); the guard as an else-if
-// (90.41); the progress null check or call removed (91.80, 90.97); get_terrain_ptr
-// overloads (flat). Native flat-cell tests cover the three scan phases and
-// connection policies.
-// Preserve the two separate connection-policy tests at 0x53fa3f..0x53fa58;
-// the ordinary find_connection helper and progress call remain canonical.
+// (0x241a70); the Windows bytes decide this order. The two connection
+// tests are separate at 0x53fa3f..0x53fa58.
 VA(0x0053F880, 0x429)
 MAC_ADDRESS(0x241874, 0x628)
 void type_random_map_generator::markZoneBoundaryObstacles()
@@ -6875,10 +7640,22 @@ void type_random_map_generator::markZoneBoundaryObstacles()
         m_progress->increment(1600);
 }
 
-// Mac terrain push_back 0x251f80 has only this caller and placement-rule
-// loading. That caller uses a distinct integer/POD vector for subtypes; the
-// terrain vector retains clear 0x252374 with an element-destruction loop.
-// Keep the shared terrain enum domain instead of collapsing it to int.
+// Closes water passages between zones the template does not connect. A
+// water cell of one zone that another zone's connection flood reached
+// (floodConnectionCosts), next to open land, is filled in: the water of its
+// 3x3 is painted with that land's terrain, the 3x3 asks for obstacles and
+// the 5x5 loses its path reservation. Without this a boat could cross from
+// one zone to another unconnected one.
+//
+//     ~ ~ ~ ~ ~        ~ water of zone B reached from zone A
+//     ~ # # # ~        # turned into land asking for an obstacle
+//     ~ # w # .        w the water cell, . open land beside it
+//     ~ # # # .
+//
+// Evidence: Mac terrain push_back 0x251f80 has only this caller and
+// placement-rule loading. That caller uses a distinct integer/POD vector
+// for subtypes; the terrain vector retains clear 0x252374 with an
+// element-destruction loop, so it keeps the terrain enum type.
 // The enum count-insert body matches retail's folded 0x54d120, including
 // both allocation relocations; vector<int>'s separate admitted body is 0x404200.
 // The editor's jbe after the per-level position count proves an unsigned
@@ -6898,16 +7675,9 @@ void type_random_map_generator::markZoneBoundaryObstacles()
 // of terrains.clear() (0x4ae288), which is placed from this caller.
 // One cell pointer serves the three scans, as in markRiverCoastTarget and
 // populateWaterZoneIslands: the game's third scan then multiplies height by
-// level as retail does at +0x3af (99.96 -> 100; the editor stays exact).
-// It was recorded as C2's phase flag (docs/vc6/phase-flag.md: compile-m
-// gives retail's bytes for phase 0 at every declaration offset); the shared
-// pointer reaches the same bytes without it. With a pointer per scan,
-// reading the third rectangle's position through getX()/getY() (either Y
-// read alone) also gave them; with the shared pointer those reads lower
-// the editor (99.95). Flat or lower before that: each setter written out
-// (both scans), the three-coordinate lookup, the level read from the outer
-// position, a repeated lookup, size() == 0, a reference item, resize(0)
-// and clear() outside the test.
+// level as retail does at +0x3af. It was once recorded as C2's phase flag
+// (docs/vc6/phase-flag.md); the shared pointer reaches the same bytes
+// without it.
 // Written as the /Od SoD 3.1 game has it (0x6107c0): every local declared
 // first in that frame order, the find_connection result named, each skip
 // its own continue and the map, cell and count reads through accessors.
@@ -7019,10 +7789,15 @@ void type_random_map_generator::repairWaterZoneBorders()
     }
 }
 
-// Derived generator vtable 0x640c44 slot 1; the existing base interface
-// fixes the object/by-value-position signature (ret 0x10). Retail expands
-// base registration, increments +0x1110's object-type count, and, for a
-// trigger-bearing prototype, floods the low-word score from its entrance.
+// Places an object of the random map: on the map and in the list, counted
+// for the map's and its zone's limits by type, and, if it has an entrance,
+// every cell's distance to the nearest entrance is brought up to date (2
+// per straight step, 3 per diagonal one, as in floodWaterZoneDistances).
+// The treasure, town and mine placements read that distance to keep their
+// objects apart.
+//
+// Evidence: Derived generator vtable 0x640c44 slot 1; the base interface
+// fixes the object/by-value-position signature (ret 0x10).
 // The descending binary search is written in place, not a call of
 // insertRmgWorkItem: Mac 0x242970..0x2429f8 expands it (middle from
 // last + first, exit on last <= first) while the road and river floods call
@@ -7038,8 +7813,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // setter (0x6114a0, 0x6114d0). That last pair gives the map editor's
 // mov edx,[slot]; lea ecx,[slot]; inc edx; mov [ecx],edx (0x4a557f), and the
 // whole shape reaches the game's inline split (costs' pop_back expanded,
-// positions' erase called) with no budget pin: game 94.96 and map editor
-// 90.99 -> exact. Mac's frame order (positions, costs, currentPosition,
+// positions' erase called) with no budget pin. Mac's frame order (positions, costs, currentPosition,
 // nextPosition, then the step cost) agrees. Mac compares the step cost with
 // the cell's distance unsigned (cmplw, 0x242960) as get_distance_to_trigger's
 // unsigned result does, and with costs[middle] signed (0x242998).
@@ -7115,9 +7889,26 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
     }
 }
 
-// Complete-only connection pass. Reset both costs and predecessor state,
-// seed each zone at its first usable gate (or its last empty candidate),
-// then connect every remaining dry gate and extend the reachable cost set.
+// Joins every reserved cell of each zone into one path network. All costs
+// and path predecessors are reset. Each zone starts from its first free
+// cell (in row order, no object, land unless it is a water zone) that is
+// on a reserved path, or else from the last free cell, which is reserved;
+// floodConnectionCosts measures the zone from there. Every reserved land
+// cell the flood did not reach at no cost is then joined to the network by
+// a wide path (openConnectionPath), and the flood goes on from it.
+//
+//     . . . . . . .        S start, R a reserved cell (an entrance's
+//     . S = = = . .          approach), = the network, - the new path
+//     . . . . | . .
+//     . . . . - - R
+//
+// Retail bug: the start is kept only inside the search, so a zone without
+// a free cell starts from the previous zone's start (for the first zone,
+// from whatever the stack held), measuring that zone again.
+//
+// Evidence: The start is stored only at 0x540731..0x54073f; a sampled
+// 3,000-request run found earlier zones' starts reused in 53 maps and no
+// read before the first store (docs/reference/rmg-undefined-behavior.md).
 // The resetPosition lifetime inside the cell loop keeps separate cost
 // writes and three predecessor registers; hoisting it merges the costs.
 // Mac 0x242b28..0x242c78 scans a whole position (level from the zone's
@@ -7207,79 +7998,32 @@ void type_random_map_generator::buildZoneConnectionPaths()
     }
 }
 
-// Complete's ground connection follows predecessor cells with positive
-// movement cost, stopping at the zero-cost seed. It does not change costs:
-// it clears border obstacles and marks the route traversable. Decoration
-// cells select a BORDER_GUARD by key colour and place the ordinary object.
-// Retail retains the first get_square and selectObjectPrototype calls, then
-// expands later map accesses. After virtual place_object it rechecks present.
-// The non-narrow path clears only the obstacle-fill flag in the clipped same-zone 3x3
-// neighbourhood; it must not mark all of those neighbours as route cells.
-// Mac 0x2430cc..0x243130 scans that neighbourhood with one map position
-// (level stored first, then rows and columns) passed whole to get_square;
-// Windows-flat in both images.
-// Retail's one retained get_square call (the first lookup, both images) is
-// a budget refusal inside the generator's by-value forwarder, not a refused
-// direct call: at the floor budget of 1000 the direct lookup (cb 55) always
-// expands, and the forwarder's nested lookup is refused once the root has
-// six more candidate sites behind it. The sites are the cell's get_zone_number(),
-// is_connected() and getGuardColor() and the position accessors of
-// the two maximum bounds; retail accordingly tests the present bit in
-// memory and loads the colour apart from it (game +0x5a..+0x60), reads the
-// map through `this` without a map reference alias (+0x170), and reloads y
-// for the second bound. Mac 0x2431d4 copies the position twice at the last
-// lookup too (the forwarder; byte-neutral on Windows) and once at the
-// first (0x242eac), where Windows needs the forwarder. Game 80.52 -> 99.90,
-// editor 87.55 -> 100.
-// Measured (game / editor), with A the accessor sites ahead of the object
-// constructor and B those behind it: fewer than five sites 81.92 / 87.76
-// (the lookup still expands); five or more with no y accessor 99.30 /
-// 99.93 (the scan multiplies level by height in both); both y bounds
-// through getY() 99.90 / 95.83 (the editor's bound registers); B = 5
-// 95.14 / 95.83 (clearPlacementMarks stays a call). One cell pointer for
-// the scan, function-scope bounds/nearby/previous, other bound orders and
-// the level store ahead of the bounds are flat or lower.
-// Residual (game): after the connection marks are cleared the expanded
-// set_should_be_passable(true) loads the tile data into ecx where retail uses eax
-// (+0xd4). The setters testing is_connected() lower six functions;
-// clearing the two marks through an inline helper or in the other order is
-// flat.
-// 2026-12-07 state oracle: one fewer rotating scratch request before
-// request 5 (the second set_should_be_passable's tile load, +0xd4) gives 100%;
-// colouring and priority probes change nothing. So one value ahead of it
-// takes a rotating request here that retail's source gets without one (an
-// inlined getter's result, regalloc.md 3a-1). set_should_be_passable testing
-// is_connected() is not it (99.90 -> 99.30, commitTreasureGroup 98.07).
-// The shim's request log puts requests 4..6 all in that +0xd4 block: 4 is a
-// late pseudo (key 0x275, an inline expansion's temporary by its number) at
-// cursor EAX, 5 the tile load (key 0x8b) at ECX; retail's tile load takes
-// EAX, as if request 4 were not made. One helper for the three stores this
-// arm shares with placeKeyTentGuard and markBorderObjectArea (clear both
-// marks, set_should_be_passable(true)) leaves set_should_be_passable a depth-2 call here
-// (96.56; the other two unchanged), so it is not that either (2026-12-07).
-// Also leaving this function at 99.90: set_should_be_passable taking an int
-// (commitTreasureGroup 97.46) and clearing the obstacle fill before storing
-// the clearance (89.62); the three requests carry no symbol name, so they
-// are compiler temporaries, not an inlined parameter.
-// A bool parameter alone left it at 99.90 (commitTreasureGroup 98.26).
-// Both the parameters and the two saved marks in commitTreasureGroup
-// are bool in the recovered interface.
-// HOMM3_VC6_ROTATE_DUMP (raw pseudo record and the node the local binding
-// walk is binding): request 5 is the tile load (key 0x8b); request 4's node
-// carries the same kind words (+0x24 = 0x149, +0x28 = 0x10040001) as the
-// prologue's parameter copies (requests 1 and 3), so it is a load-like
-// operation whose register the final code never shows. Its defining
-// expression is still unnamed.
-// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6119a0), game
-// 99.90 -> 100, the editor stays exact. Every local at function scope in
-// its frame order (nearby, previous, bounds, item, two costs, zone); the
-// costs through get_distance_to_center(), the predecessor through get_previous_point(),
-// the guard colour through a named local, both marks cleared by
-// setConnection(false, 0), the bounds from the position fields, one cell
-// pointer for the walk and the scan. The /Od body also reads the cell's
-// cost before and after each step into two locals nothing reads (a check
-// the release build compiles out, presumably): those two get_distance_to_center()
-// calls are the missing value ahead of the second set_should_be_passable.
+// Opens a path from a cell back along its predecessors (floodConnectionCosts)
+// to the zone's network, where the cost is zero: each cell on the way is
+// reserved, a wide path also takes the obstacle requests off the zone's
+// cells next to it, and a cell marked for a border guard gets the guard of
+// its colour. A cell the flood never reached is left alone.
+//
+//     . . . . . . .       = the network (cost 0)
+//     . = = = ^ . .       ^ < the path back from S along the
+//     . . . . ^ < S         predecessors
+//
+// Evidence: Mac 0x2430cc..0x243130 scans the neighbourhood with one map
+// position (level stored first, then rows and columns) passed whole to
+// get_square. Retail's one retained get_square call (the first lookup, both
+// images) is a budget refusal inside the generator's by-value forwarder:
+// the forwarder's nested lookup is refused once the root has six more
+// candidate sites behind it (the cell's get_zone_number(), is_connected()
+// and getGuardColor() and the two maximum bounds' position accessors).
+// Written as the /Od SoD 3.1 game has it (0x6119a0): every local at
+// function scope in its frame order (nearby, previous, bounds, item, two
+// costs, zone); the costs through get_distance_to_center(), the
+// predecessor through get_previous_point(), the guard colour through a
+// named local, both marks cleared by setConnection(false, 0), the bounds
+// from the position fields, one cell pointer for the walk and the scan. The
+// /Od body reads the cell's cost before and after each step into two locals
+// nothing reads; those reads give the second set_should_be_passable's tile
+// load its register.
 // Dead in retail (debug build only; SoD 3.1 /Od 0x611a20, unconfirmed in Complete):
 // RMG_TRACE reports the unconnected cell before the shared early return.
 VA(0x005408E0, 0x23F)
@@ -7313,6 +8057,8 @@ void type_random_map_generator::openConnectionPath(
             place_object(object, position);
         }
         item->set_should_be_passable(true);
+        // Dead in retail (never read; SoD 3.1 /Od 0x6119a0, confirmed in
+        // Complete): the costs before and after each step.
         cost = item->get_distance_to_center();
         previous = item->get_previous_point();
         if (!narrow) {
@@ -7335,24 +8081,36 @@ void type_random_map_generator::openConnectionPath(
     }
 }
 
-// Chinese SoD 0x612288 passes its value and the tile's zone to
-// 0x611e20. Both positions support protected make_monster overloads.
-// The zone signature hashes to 935 in 934..937 and the position
-// signature to 3651 in 3650..3651. The spelling is inferred.
+// Makes a guard worth value for a zone. The creature is drawn among those
+// the zone allows (its own town's when the template matches guards to the
+// zone, else the zone's monster flags), whose average wandering stack
+// costs no more than value and whose 100 creatures would cost at least
+// value. The count is value over the creature's AI value, rounded, moved
+// by a random amount of up to a quarter either way. Without a creature
+// there is no guard.
 //
-// Zone restrictions select a creature, the requested value determines its
-// count, and the result is a newly allocated guarded object (vtbl 0x640a84).
-// Retail fills 145 prototype indices, filters creature traits in reverse,
-// then selects in reverse across all 145 slots (also for RoE). Do not clear
-// slot 117 in the RoE exclusion or require a prototype in the eligibility
-// count: neither extra check occurs in the retail body. The two variation
-// draws are ordered; the first remainder is reduced by the second.
+// Retail bug: on maps before AB the exclusion loop clears the creatures
+// from the Pixie on and the eligibility walk then starts one lower, so the
+// Diamond Golem is never tested: it is not counted, yet stays drawable
+// whatever the value and the zone's flags (0x540bcd clears 27 entries from
+// 144, then 0x540bd2..0x540be3 starts the walk at 116).
+//
+// Retail bug: the count of eligible creatures does not ask for a loaded
+// prototype, the draw does. If some eligible creature has no prototype, a
+// high draw runs past the last one, and creature -1 indexes the prototype
+// table out of bounds.
+//
+// Evidence: Chinese SoD 0x612288 passes its value and the tile's zone to
+// 0x611e20; both positions fit protected make_monster overloads (the zone
+// signature hashes to 935 in 934..937 and the position signature to 3651
+// in 3650..3651). The two variation draws are ordered; the first remainder
+// is reduced by the second.
 // SoD 3.1 (0x611e20) retrieves the object ID through 0x603400. Locals
 // up front in that frame order, the slot through get_definition() and the
 // alignment through get_town() (0x609af0), the filter's average and
 // cost in locals with the rejection first, the drawn rank kept in
 // eligibleCount and found by a continue/break walk, the prototype index in
-// a local. Map editor 99.18 -> 100, the game stays exact.
+// a local.
 VA(0x00540B20, 0x240)
 MAC_ADDRESS(0x243208, 0x290) // anchor-callee 0x54203b; thiscall, ret 8; retail-only
 OD_ADDRESS(0x611e20, 0x333)
@@ -7415,7 +8173,7 @@ type_object* type_random_map_generator::make_monster(int value, type_map_zone* z
     if (creature < 0)
         return 0;
 #else
-    // Retail bug: if the counts disagree, creature can reach -1.
+    // If the counts disagree, creature can reach -1 (see above).
 #endif
     prototypeIndex = prototypeIndices[creature];
     properties = m_objectPrototypes[MONSTER][prototypeIndex];
@@ -7427,10 +8185,11 @@ type_object* type_random_map_generator::make_monster(int value, type_map_zone* z
     return new type_monster(properties, count, RMG_GUARD_DISPOSITION, getNextObjectId());
 }
 
-// Native 0x243498 retains this guard-placement helper at all eight sites:
-// ground twice, shipyard once, gate twice, monolith twice and mine once.
-// The incoming value is r4 and the copied position is r5/r6/r7; preserve
-// that argument order. The corrected signature is Windows byte-flat.
+// Puts a guard worth value on a free cell, for the zone the cell lies in.
+//
+// Evidence: Mac 0x243498 keeps this helper at all eight sites: ground
+// twice, shipyard once, gate twice, monolith twice and mine once. The
+// incoming value is r4 and the copied position is r5/r6/r7.
 MAC_ADDRESS(0x243498, 0xd4)
 void type_random_map_generator::make_monster(int value, type_3d_point position)
 {
@@ -7454,6 +8213,15 @@ void type_random_map_generator::make_monster(int value, type_3d_point position)
     place_object(guard, position);
 }
 
+// Places a border guard of the next free colour: its keymaster's tent
+// somewhere in the zone given (where the player must fetch the key) and
+// count border guards side by side eastward from the position. Returns the
+// colour, which is then used up, or RMG_BORDER_GUARD_NOT_PLACED.
+//
+// Retail bug: without a border guard prototype of the colour it returns 0,
+// itself a colour, having placed nothing; the callers then take the
+// crossing as guarded, mark its cells for colour 0 and leave out the
+// monster guard (0x540e1f clears eax where the other failures return -1).
 VA(0x00540D60, 0x256)
 MAC_ADDRESS(0x24356c, 0x2b8) // anchor-callee createShipyardConnection; thiscall, ret 0x14
 int type_random_map_generator::placeBorderGuard(
@@ -7473,8 +8241,7 @@ int type_random_map_generator::placeBorderGuard(
         if (m_objectPrototypes[BORDER_GUARD][index]->m_prototype->getExtra() == color)
             break;
     }
-    // Retail quirk: a missing guard prototype returns 0, which is also a
-    // colour, so the callers take it for a placed guard.
+    // A missing guard prototype returns 0, also a colour (see above).
     if (index == m_objectPrototypes[BORDER_GUARD].size())
         return 0;
     type_object_type_link* guardProperties = m_objectPrototypes[BORDER_GUARD][index];
@@ -7502,8 +8269,17 @@ int type_random_map_generator::placeBorderGuard(
     return color;
 }
 
-// Mac 0x2438f0..0x243928 scans one position (level from the argument) and
-// passes it by value to get_square; the game body is exact. Mac
+// Fences a border guard in: the free cells round it ask for obstacles and
+// carry the guard's colour, so that a path opened through one of them
+// later (openConnectionPath) gets another guard of the colour. The cell
+// the path came from stays open.
+//
+//     c c c       G the border guard, c fenced cells of its colour,
+//     c G c       p the path's previous cell, left open
+//     c p c
+//
+// Evidence: Mac 0x2438f0..0x243928 scans one position (level from the
+// argument) and passes it by value to get_square. Mac
 // 0x243a2c..0x243a40 then stores the predecessor tile into that same scan
 // position (-0x2c/-0x28/-0x24) and the editor copies it into the scan slot
 // at ebp-0x14, so the scan position is reused for the predecessor.
@@ -7542,62 +8318,41 @@ void type_random_map_generator::markBorderObjectArea(
     item->set_should_be_passable(true);
 }
 
-// Complete-only ground connection pass.  ConnectZones passes the paired
-// boundary item/position vectors.  Retail selects all equally cheap empty
-// crossings, opens their predecessor paths, and records both zone entrances
-// before choosing border objects or a guard.  There is no Dreamcast RMG
-// counterpart; the helper names describe their retained retail bodies.
-// Retail preserves coordinate copies before translation; construct the
-// ordinary addition helper's result before applying its offset. The two
-// size calls preserve retail's count reuse through min. Mac
-// 0x243b88..0x243bb8 returns from each of the three entry guards
-// separately.
-// The guard value is assigned in each arm of an if/else: retail +0x245
-// stores zero straight into its home, where a conditional expression joins
-// both arms in a register first. Each crossing names its map item (retail
-// +0x36a forms the item pointer before reading the direction, and the
-// editor needs it) and adds the direction vector straight from the table.
-// The source zone index comes through get_definition(), as in
-// createSubterraneanGate; the earlier template-slot locals followed Mac's
-// 0x243b24..0x243b38 load order and compile to the same Windows bytes, but
-// cost eight tuples.
-// The early return's vector destructor expands only while the root costs
-// 940..965 tuples (now 964); template-slot locals, braces around the guard
-// value's arms or a named direction point push it past that and retail's
-// out-of-line destructor moves to the wrong return. So does the crossing
-// count spelled (n + RMG_BORDER_CELLS_PER_CROSSING - 1) / that constant
-// (99.03 -> 95.87): the 39 and 40 stay literals.
-// The editor is exact. Game residual (99.03%): both expanded guard
-// placements keep the zone in EDX and load the guard value before pushing
-// either make_monster argument, where retail keeps the zone in ECX and
-// pushes it first (+0x580, +0x5e1); and one reload at the scan loop's
-// latch. Lower controls: a separate scan position copy, caller-side
-// copy/+= for either addition, entrance or guard-input locals, returning
-// the += reference, copy-initializing from a constructed temporary, direct
-// range erase, naming candidateCount before the empty test, a connection
-// direction getter (game 94.84, editor 98.79), the other position formed
-// from the copied position (89.77) and a direction reference (98.46).
-// 2026-12-06: single accessor/field toggles of the template, terrain,
-// level-position, zone and lookup reads here and in make_monster are flat or
-// lower in the game (the editor loses its exact state with most), and one
-// function-scope cell pointer for the scan and the crossings is byte-equal.
-// Keep the canonical helper calls.
-// 2026-12-07: the build's calls equal retail's (all 20); the residual is
-// the registers above. (`vc6 states` reported a destructor difference here
-// from a capture compiled without the unit's .pch; that report does not hold
-// for the real object.)
-// 2026-12-10: written as the /Od SoD 3.1 game has it (0x6128f0, byte-equal
-// at /Od): function-scope candidates, index, item, cost, other, count,
-// selected, position and border colour in its frame order; one index for
-// both loops, one item and one other position for the scan and the
+// Cuts the crossings of a template connection between two land zones of
+// one level. The candidates are the source zone's border cells that the
+// destination's flood reached, free on both sides; only the cheapest are
+// kept. If the zones already touch along open ground (cost 1) and nothing
+// is to be placed, the connection needs no crossing. Otherwise there is
+// one crossing for every 40 border cells (at least one, at most the
+// candidates): a random candidate's paths are opened on both sides of the
+// border (narrow when border guards go there), both ends are recorded as
+// the zones' entrances, and the crossing gets either a border guard with
+// its keymaster's tent on each side, or a guard of the connection's value
+// on one side at random. A wide connection has no guard.
+//
+//     zone A        zone B
+//     . . . . # | # . . . .      # the wall between the zones
+//     . = = = s | o = = = .      s, o the crossing's two cells
+//     . . . . # | # . . . .      = the opened paths
+//
+// Evidence: connectZones (0x543550) passes the paired border item and
+// position vectors. Retail preserves coordinate copies before translation.
+// The two size calls preserve retail's count reuse through min; the 39 and
+// 40 stay literals (the constant spelled out pushed the early return's
+// destructor out of line). Mac 0x243b88..0x243bb8 returns from each of the
+// three entry guards separately. The guard value is assigned in each arm of
+// an if/else: retail +0x245 stores zero straight into its home. Each
+// crossing names its map item (retail +0x36a forms the item pointer before
+// reading the direction). Written as the /Od SoD 3.1 game has it (0x6128f0,
+// byte-equal at /Od): function-scope candidates, index, item, cost, other,
+// count, selected, position and border colour in its frame order; one index
+// for both loops, one item and one other position for the scan and the
 // crossings; the cell reads through get_zone_number(), getConnectionZone(),
-// get_object_count(), get_direction_to_border() and get_distance_to_border(); the
-// destination's template and terrain through their getters; the entrances
-// sliced from the positions. The editor stays exact; the game is 95.91 (from
-// 99.03): retail's early-return destructor expansion needs root cost
-// 886..911 (919 here) or a heavier type_3d_point(x, y, z). The /Od body of
-// that constructor (the base default-constructed, then three stores) makes
-// this function exact.
+// get_object_count(), get_direction_to_border() and get_distance_to_border();
+// the destination's template and terrain through their getters; the
+// entrances sliced from the positions. Retail's early-return destructor
+// expansion needs the /Od body of type_3d_point(x, y, z) (the base
+// default-constructed, then three stores).
 VA(0x00541140, 0x63A)
 MAC_ADDRESS(0x243af8, 0x53c) // anchor-callee ConnectZones 0x543550; retail-only
 OD_ADDRESS(0x6128f0, 0x592)
@@ -7692,10 +8447,12 @@ bool type_random_map_generator::createGroundConnection(
     return true;
 }
 
-// Retail uses a LIFO vector of three-dword positions and cardinal directions
-// 0/2/4/6. Mark admitted neighbours visited, but enqueue only water; gate-marked
-// water cells are traversable. RMG has no Dreamcast counterpart.
-// Exact with push_back, returned-position addition and integer land-kind
+// Marks the water a shipyard reaches: a flood over the reserved water from
+// a start cell, east, south, west and north. The shores it touches are
+// marked too, but the flood goes on only over water.
+//
+// Evidence: Retail uses a LIFO vector of three-dword positions and the
+// cardinal directions 0/2/4/6. It is exact with push_back, returned-position addition and integer land-kind
 // accessors. Pass the seed position to get_square directly: the scalar
 // wrapper retains an extra nested lookup call.
 // Copy then += changes coordinate homes; byte terrain adds sign extensions.
@@ -7734,26 +8491,17 @@ void type_random_map_generator::floodConnectionRegion(type_3d_point position)
     }
 }
 
-// Retail first checks the six land cells at x-2..x, y..y+1, then searches
-// the four signed water offsets for a gate-marked water tile. The opposite
-// side must be in bounds and non-water. Footprint x validity is a caller
-// precondition: retail checks only y+1 here, and only x for the side offsets.
-// Preserve its ordered water/entrance/passability/rock tests and byte queries.
-// Written as the /Od SoD 3.1 game has it (0x6134c0): the offset index, the
-// probe position and the cell pointer declared first, each test its own
-// early return, the water probes added with operator+ (0x5fdc00).
-
 namespace {
 
-// Defined here: retail's initializer (0x541910) sits between
-// floodConnectionRegion (0x541780) and canPlaceShipyard (0x541960).
-// Shipyards are three tiles wide. The connection repair pass probes beside
-// the left and right ends of the bottom footprint row and the row below it
-// before flooding the reachable water region.
-// North is up; digits are offset indices, P is the shipyard position,
-// # the rest of its bottom row and . the row below.
+// The water cells a shipyard may face. Shipyards are three tiles wide; the
+// cells beside the left and right ends of the bottom footprint row and of
+// the row below it are probed. North is up; digits are offset indices, P is
+// the shipyard position, # the rest of its bottom row and . the row below.
 //   0 # # P 1
 //   2 . . . 3
+//
+// Evidence: Defined here: retail's initializer (0x541910) sits between
+// floodConnectionRegion (0x541780) and canPlaceShipyard (0x541960).
 DATA(0x0069CE00)
 type_2d_vector g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
     type_2d_vector(-3, 0),
@@ -7764,6 +8512,16 @@ type_2d_vector g_rmgShipyardWaterOffsets[RMG_SHIPYARD_WATER_OFFSET_COUNT] = {
 
 }  // namespace
 
+// Whether a shipyard fits at position: its bottom row and the row below
+// (x-2..x) are dry, passable and no entrance, one of the four cells of
+// g_rmgShipyardWaterOffsets is reserved water, and the cell on the
+// other side of the shipyard is on the map and dry.
+//
+// Evidence: The footprint's x range is the caller's to ensure: retail
+// checks only y+1 here, and only x for the side offsets. Written as the /Od
+// SoD 3.1 game has it (0x6134c0): the offset index, the probe position and
+// the cell pointer declared first, each test its own early return, the
+// water probes added with operator+ (0x5fdc00).
 VA(0x00541960, 0x16C)
 MAC_ADDRESS(0x244288, 0x2f4) // anchor-callee 0x541c94; thiscall, ret 0x0c
 bool type_random_map_generator::canPlaceShipyard(type_3d_point position)
@@ -7806,13 +8564,15 @@ bool type_random_map_generator::canPlaceShipyard(type_3d_point position)
     return item->get_terrain() != eTerrainWater;
 }
 
-// Native 0x24457c owns the shipyard's water scan and successful flood.
-// Both retained callers pass the generator and the shipyard object. The scan
-// sits in this body and adds the offset directly: Windows expands the
-// position addition two levels below connectZones and createShipyardConnection
-// (retaining only the three-coordinate constructor). A separate find helper
-// or position forwarder pushes that addition a level deeper and keeps it out
-// of line in connectZones and createShipyardConnection.
+// Marks the water a shipyard reaches: from the first water cell of
+// g_rmgShipyardWaterOffsets beside it, floodConnectionRegion.
+//
+// Evidence: Mac 0x24457c owns the shipyard's water scan and the flood;
+// both callers pass the shipyard object. The scan adds the offset directly:
+// Windows expands the position addition two levels below connectZones and
+// createShipyardConnection (retaining only the three-coordinate
+// constructor), where a separate find helper or position forwarder keeps
+// it out of line.
 MAC_ADDRESS(0x24457c, 0x130)
 void type_random_map_generator::mark_shipyard_connection(type_object* shipyard)
 {
@@ -7833,49 +8593,35 @@ void type_random_map_generator::mark_shipyard_connection(type_object* shipyard)
     floodConnectionRegion(waterPosition);
 }
 
-// Complete-only shipyard connection pass. connectZones calls this at
-// 0x54356a and 0x5437f8 after a failed ground connection. Retail selects
-// prototype 87 (SHIPYARD), scans the source zone's eligible coastal cells,
-// places an ownable object, then opens its water route and entrance guard.
-// Names are inferred roles; there is no Dreamcast RMG compiland.
-// Keep one nearby coordinate across scanning and placement: retail reuses
-// EBP-0x30. The scan initializes only z; copying a whole position extends the
-// wrong coordinate lifetimes. Name the prototype index before operator[]
-// so the vector base reloads after rand instead of surviving across it.
-// Mac 0x2449ec..0x244a24 loads the trigger cell once and subtracts its x and
-// y from a copy of the chosen position for the road target; the border guard
-// (0x244b54..0x244b74) and the entrance guard (0x244b9c..0x244bd0) subtract
-// the same trigger x again from position-based coordinates, with no saved
-// entrance column. Mac 0x24488c tests the row below the scanned position.
-// Keep the value copy of the chosen candidate (a reference removes
-// retail's coordinate value homes) and the shared exit on border success.
-// Capture strength before requested value: either input alone leaves the
-// table calculation's registers wrong.
-// The row-below test reads the map height through get_height(): the editor
-// then loads it before copying the scanned position, as retail does
-// (97.80 -> 99.05; the game is exact either way).
-// Editor residual: retail pushes both guard inputs straight from memory.
-// Passing both fields directly, as the other three callers do, closes the
-// editor (100) but lowers the game 100 -> 97.00; the strength local alone
-// gives the same pair, the value local alone 99.52 / 98.52.
-// No form found serves both (2026-12-06, game / editor): a generator
-// wrapper taking the connection 97.61 / 100 or the value 97.74 / 99.52,
-// with a strength local inside 94.62 / 100, the whole unguarded test in a
-// helper 94.62 / 100, accessors for the strength, the value or both 97.00
-// ..97.74 / 99.52..100, const references 97.00 / 100, const locals and
-// function-scope locals 100 / 99.05, the value captured first 98.52 /
-// 99.52. Retail's game copy snapshots the strength in EBX and rereads the
-// value; its editor copy pushes both from memory.
-// The rest is written as the /Od SoD 3.1 game has it (0x613900): locals up
-// front in that frame order, one position for the scan and the pick, the
-// cell's zone and connection zone through accessors, continue tests, the
-// entrance passed as the position itself. Exact in the game; the editor
-// residual above is unchanged. (The /Od build passes both guard inputs as
-// fields, the editor's form.)
-// 2026-12-10: under the /Od type_3d_point(x, y, z) and make_monster the
-// strength and value locals above (a budget fit; the /Od SoD 3.1 body,
-// 0x613900, passes both straight from their fields) drop the game copy to
-// 99.63; the direct call is exact in both images.
+// Connects two zones of one level by sea. If a cell of the source zone
+// that the destination's flood reached already lies on water a shipyard
+// reaches, the connection is made. Otherwise a shipyard of a random
+// prototype goes on the coast of the source zone, where its bottom row
+// covers a land cell reached from the destination and canPlaceObject and
+// canPlaceShipyard hold. Its entrance becomes a road target, the row
+// below it is reserved and recorded as the zone's entrances, and its water
+// is marked. The guard stands below the entrance; with border guards there
+// are three of them, one per cell of that row.
+//
+//     ~ # # E        # E the shipyard and its entrance, ~ water
+//     ~ g G g        the row below: reserved, the zone's entrances;
+//     ~ . . .        G the guard, or g G g three border guards
+//
+// Evidence: connectZones calls this at 0x54356a and 0x5437f8 after a failed
+// ground connection. One nearby coordinate is kept across scanning and
+// placement: retail reuses EBP-0x30, and the scan initializes only z. The
+// prototype index is named before operator[] so the vector base reloads
+// after rand. Mac 0x2449ec..0x244a24 loads the trigger cell once and
+// subtracts its x and y from a copy of the chosen position for the road
+// target; the border guard (0x244b54..0x244b74) and the entrance guard
+// (0x244b9c..0x244bd0) subtract the same trigger x again from
+// position-based coordinates. Mac 0x24488c tests the row below the scanned
+// position; the row-below test reads the map height through get_height().
+// Written as the /Od SoD 3.1 game has it (0x613900): locals up front in
+// that frame order, one position for the scan and the pick, the cell's zone
+// and connection zone through accessors, continue tests, the entrance
+// passed as the position itself, both guard inputs passed straight from
+// their fields.
 VA(0x00541AD0, 0x5B0)
 MAC_ADDRESS(0x2446ac, 0x55c) // anchor-callee connectZones; thiscall, ret 8; retail-only
 OD_ADDRESS(0x613900, 0x574)
@@ -7964,89 +8710,44 @@ bool type_random_map_generator::createShipyardConnection(
     return true;
 }
 
-// Complete-only subterranean connection pass.  The caller walks paired
-// 0x1c-byte zone-connection records and invokes this method only when the two
-// zones are on different levels.  Retail proves the source algorithm through
-// the intersection bounds, the vector of equal-best legal positions, two
-// type_object constructions from objectPrototypes[103], and the mirrored
-// entrance/guard updates.  Dreamcast has no RMG compiland, so the method name
-// is role-based while every field and branch below is Windows-retail evidence.
-// Retail reloads the source level-position after rand(), so keep the
-// returned accessor value at that point rather than reusing the early level
-// comparison. Separate entrance-point
-// temporaries for each zone, updating the intersection in sourceBounds, a
-// short intersection snapshot and coordinates constructed from their used
-// components are recovered. Position accessors versus direct reloaded
-// members, size() versus empty(), placing score after the zone check and
-// returned temporaries for the first level comparison are byte-flat.
-// The independent scan oracle checks ordered queries, live level reads and
-// both later coordinate projections; the ordinary placement helpers remain.
-// The map editor's /O1 copy (0x4a6cf2) clears the guard value in the second
-// border arm too (and [ebp+0xc],0 before the column step) and falls into
-// the shared guard test; only its non-empty cell path, where the cleared
-// value is still known, jumps straight to the return.
-// Mac 244e08..244e24 initializes only the scan level from the returned value.
-// At 244eb8..244ee0 and 245128..24515c, copy the whole position before
-// replacing the destination level; Windows likewise preserves the old Z
-// store before that getter. Keep both separate entrance-point temporaries.
-// Mac 0x245190..0x2452b8 stores both entrances through set_should_be_passable(true)
-// (path mark, then obstacle clear) and 0x245354..0x245398 marks each guard
-// cell with set_should_be_blocked(true), then present, then colour: the canonical
-// helpers in native order, though the guard-cell setters lower the game.
-// The editor loads the source zone index before indexing the destination
-// zone. Mac 0x245100..0x245124 loads the gate's trigger x and y together
-// before subtracting them from the chosen position field by field, as the
-// shipyard connection's trigger copy does; both Windows images also load
-// both fields before either store, so keep the trigger value copy. Mac
-// clears the guard value (li r17,0) before each border column step, as the
-// editor does. The template slots are read in place, without the
-// unevidenced slot locals: those swap the editor's parameter registers
-// (editor 95.97, or 98.40 binding the destination slot first) although
-// the game reaches 98.27 with them.
-// Retail +0x2b..+0x33 forms the source zone index through one register
-// (the get_definition() result; the destination's stays a field read, which
-// the editor needs), and reloads the candidate base after rand() while
-// keeping the count: the named unsigned selection of the town placers.
-// Retail bug: the water test reads the source zone's terrain twice (the
-// second was presumably meant for the destination). Mac 0x244c98..0x244ca4
-// branches on one compare twice (beq to the return, bne past it), and both
-// Windows images load the terrain into a register before the one compare
-// (game +0x78, editor 0x4a6d46), which VC6 does for the two get_terrain()
-// results and not for one read or a repeated bare field (byte-equal to a
-// single test). Editor 99.71 -> 100, game 98.51 -> 98.72.
-// The scan reads the source cell's score before copying the position: Mac
-// 0x244eb4 loads it ahead of the copy at 0x244eb8..0x244ec0, and the game
-// then loads the destination before the old level store as retail does at
-// +0x1d1 (98.72 -> 98.99; the editor is byte-equal either way).
-// Retail keeps clear()'s erase out of line in the game; its nested budget
-// without the closing check is 70 against cb 69, and the solver's only
-// source-level fit is two or three free sites behind the last make_monster.
-// The closing release check supplies two (get_definition() twice): game
-// 98.99 -> 100, the editor stays exact. Not evidence: Mac 0x245600 goes
-// from the second make_monster straight to the vector's destructor. Three
-// free sites (a terrain test added) and a terrain pair fit too; one site
-// does not. Failed probes: a
-// getLevel() wrapper around get_center().m_z at any of the six level
-// reads is byte-flat; a one-case switch, inline water predicates (byte or
-// bool, by member or by value) and separate if statements for the water
-// test compile like the single test; trigger x()/y() keep erase a call but
-// expand the first guard's map lookup (88.05); empty(), direct range erase,
-// a ternary guard value and an unscoped destination bounds copy are flat or
-// lower.
-// Inline replay (2026-11-29): clear()'s erase needs 68..213 less budget at
-// its site; spending that before clear() keeps push_back's insert, both
-// make_monster lookups and the final destructor as retail has them. A static
-// chooseRandomPrototype(vector&) for the gate pick does this (game 99.52%,
-// all 23 calls agree), but the map editor's /O1 veto rejects its body (16/9)
-// and keeps a call its retail image lacks, so it is not adopted. A bounds
-// intersection helper drops the root cb to 1387 and refuses the final
-// destructor (95.21%); by-reference _cpp_max/_cpp_min (Mac's field-address
-// selects) give 96.06%; a by-value getBounds() is flat.
-// Written as the /Od SoD 3.1 game has it: separate level and terrain
-// tests, its locals, getBounds(), get_distance_to_trigger(), get_object_count() and
-// setConnection(). With that shape and the direct-return get_center
-// retail's out-of-line erase holds without the closing release check the
-// notes above needed (it was flagged for cleanup); both images are exact.
+// Connects zones on the two levels by a pair of subterranean gates. Where
+// the two zones' bounding rectangles overlap, every cell that belongs to
+// the source zone on its level and to the destination on the other is
+// scored by its distance to the nearest object entrance on both levels
+// together; a gate goes where it fits on both, among the cells furthest
+// from objects. The two entrances are
+// recorded, the cells below them reserved, and each side gets a border
+// guard (with the cells beside it fenced in its colour) or, failing that,
+// a guard of the connection's value.
+//
+//     surface               underground
+//     . . . . . .           . . . . . .
+//     . . # E . .   <--->   . . # E . .     the same x and y on both
+//     . . g G g .           . . g G g .     levels; G guard below the
+//                                           entrance, g fenced cells
+//
+// One guard value serves both entrances: a border guard on either side
+// leaves both without a monster.
+//
+// Evidence: connectZones calls this only for zones on different levels.
+// Retail reloads the source level position after rand(). The map editor's
+// /O1 copy (0x4a6cf2) clears the guard value in the second border arm too
+// and falls into the shared guard test. Mac 244e08..244e24 initializes
+// only the scan level from the returned value; at 244eb8..244ee0 and
+// 245128..24515c it copies the whole position before replacing the
+// destination level. Mac 0x245190..0x2452b8 stores both entrances through
+// set_should_be_passable(true) and 0x245354..0x245398 marks each guard cell
+// with set_should_be_blocked(true), then present, then colour. Mac
+// 0x245100..0x245124 loads the gate's trigger x and y together before
+// subtracting them field by field; both Windows images load both fields
+// before either store. The template slots are read in place. Retail
+// +0x2b..+0x33 forms the source zone index through one register and reloads
+// the candidate base after rand() while keeping the count. The scan reads
+// the source cell's score before copying the position (Mac 0x244eb4).
+// Written as the /Od SoD 3.1 game has it: separate level and terrain tests,
+// its locals, getBounds(), get_distance_to_trigger(), get_object_count() and
+// setConnection(); with that shape and the direct-return get_center
+// retail's out-of-line erase in clear() holds.
 VA(0x00542080, 0x8AA)
 MAC_ADDRESS(0x244c08, 0xa1c)
 OD_ADDRESS(0x613fe0, 0x88a)
@@ -8184,26 +8885,20 @@ bool type_random_map_generator::createSubterraneanGate(
     return true;
 }
 
-// Called by placeBorderGuard at 0x540e81 with a newly created tent and zone.
-// Scans the zone bounds for matching cells accepted by canPlaceObject, then
-// chooses a candidate through rand and forwards it to virtual place_object.
-// Retail copies the four bounds and the zone's level coordinate, offsets
-// minimum x/y by the prototype footprint minus one, and walks y then x.
-// The chosen candidate is assigned back to that coordinate before the
-// virtual call; keep both the real coordinate copy and the placement helper.
-// A named unsigned random index restores the selected coordinate's duplicate
-// homes and the final success block. All six calls agree.
-// The scan position consumes only the level coordinate of get_center;
-// its x/y fields come from the loop bounds. That level-only read restores the
-// independent minimum-X/maximum-Y reload order at +0x10c/+0x10f.
-// Mac's 0x22dfd8 vector initializer is a two-instruction zero store, not a
-// missing game helper. Its canPlaceObject call is already in this source.
-// Mac 0x245670..0x24568c snapshots the bounds, and 0x2456c0..0x2456d4
-// copies the whole position before consuming its level. Preserve the existing
-// getBounds/get_center path for those aggregate reads.
-// Written as the /Od SoD 3.1 game has it (0x614a90): the scan position
-// declared before the zone index, the properties, template zone and cell
-// zone through their accessors, each rejected cell its own continue.
+// Puts an object somewhere in a zone: at a random cell of the zone where
+// canPlaceObject holds.
+//
+// Evidence: Called by placeBorderGuard at 0x540e81 with a new tent and by
+// the monolith connections. Retail copies the four bounds and the zone's
+// level coordinate, offsets minimum x/y by the prototype footprint minus
+// one, and walks y then x. A named unsigned random index restores the
+// selected coordinate's duplicate homes and the final success block. The
+// scan position consumes only the level coordinate of get_center. Mac
+// 0x245670..0x24568c snapshots the bounds, and 0x2456c0..0x2456d4 copies the
+// whole position before consuming its level. Written as the /Od SoD 3.1
+// game has it (0x614a90): the scan position declared before the zone
+// index, the properties, template zone and cell zone through their
+// accessors, each rejected cell its own continue.
 VA(0x00542930, 0x1C6)
 MAC_ADDRESS(0x245624, 0x24c) // anchor-callee 0x540e81; thiscall, ret 8; retail-only
 bool type_random_map_generator::place_object(type_object* object, type_map_zone* zone)
@@ -8234,21 +8929,24 @@ bool type_random_map_generator::place_object(type_object* object, type_map_zone*
     return true;
 }
 
-// Monolith placement calls this for either endpoint. The five stack offsets
-// cover the entrance's lower and side neighbors. A reachable positive-cost
-// cell uses its path predecessor; a zero-cost cell selects a same-zone open
-// neighbor, falling back to the cell directly below. All names are provisional.
-// Written as the /Od SoD 3.1 game has it (0x614d20, byte-equal at /Od):
-// locals up front in that frame order, one direction counter and one cell
-// pointer for both loops, the cell read through get_zone_number(),
-// get_distance_to_center() (twice), get_previous_point() and the by-value map
-// lookup, separate continue/break tests, the fallback from offsets[0] and
-// the marking through set_should_be_blocked() and setConnection(). Map editor
-// 99.48 -> 100, the game stays exact.
+// Puts a border guard in front of a portal (monolith). The connection
+// paths are rebuilt first. A portal reached at a cost gets the guard on the
+// cell its path comes from; one on the network gets it on the first of
+// the five cells round its entrance that lies in the zone on a reserved
+// path, or else below it. If the guard stands, the five cells are fenced
+// in its colour.
+//
 // North is up; digits are offset indices (probe order) around the
-// portal position P.
+// portal's entrance P.
 //   2 P 1
 //   4 0 3
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x614d20, byte-equal
+// at /Od): locals up front in that frame order, one direction counter and
+// one cell pointer for both loops, the cell read through get_zone_number(),
+// get_distance_to_center() (twice), get_previous_point() and the by-value map
+// lookup, separate continue/break tests, the fallback from offsets[0] and
+// the marking through set_should_be_blocked() and setConnection().
 VA(0x00542B00, 0x1D2)
 MAC_ADDRESS(0x245870, 0x364) // anchor-callers 0x542ec5/0x54304f; Complete-only, ret 0x10
 OD_ADDRESS(0x614d20, 0x2e4)
@@ -8296,51 +8994,31 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     return color >= 0;
 }
 
-// The final fallback in connectZones pairs monolith prototypes by index.
-// Two-way prototypes need one object in each zone. One-way prototypes use
-// the matched exit prototype as well, producing entrance/exit pairs in both
-// zones. Placement failures delete only the failed object and continue.
-// The retained border calls, four base-object allocations, property choices
-// and placement sequence agree. Preserve the ordinary position, guard and
-// value helpers; their bodies are shared with the ground, shipyard and gate
-// connections. The map editor's copy 0x4a7605 clears the guard value after
-// either border guard succeeds and then tests it separately (je over the
-// clear, no else jump); game bytes are unchanged by that spelling. Its
-// second two-way push_back stays a call there, so end insertion in that
-// registry is not used.
-// make_monster looks its cell up through the generator's by-value get_terrain_ptr
+// Connects two land zones by portals, the last resort. The prototype index
+// runs through the two-way monoliths, then the one-way ones: a two-way
+// monolith goes into each zone; a one-way entrance and its exit go into
+// each zone, so both zones can leave and arrive. Each placed portal is
+// recorded as an entrance of its zone and gets a border guard in front, or
+// a guard of the connection's value below it. A portal that finds no place
+// is dropped and the rest go on.
+//
+//   two-way:  A [<->]  ...........  [<->] B
+//   one-way:  A [in] [out]  .....  [in] [out] B     in leads to the
+//                                                    matching out
+//
+// Evidence: The map editor's copy 0x4a7605 clears the guard value after
+// either border guard succeeds and then tests it separately. make_monster
+// looks its cell up through the generator's by-value get_terrain_ptr
 // forwarder (nested one level deeper), which keeps the map-position call
-// out of line and expands the object-count test as retail does (89.3 ->
-// 95.1; also lifts the ground, gate and mine callers).
-// Each registry push is an if/else on the exit prototype: Mac
-// 0x245cf4..0x245dcc expands two push_backs in the first placement.
-// The entrance goes through the zone's by-value add_connection and the
-// position's planar reference. Mac copies the object's x and y into a
-// temporary of its own at each of the four sites (0x245dd4 at 0x78,
-// 0x245ff0 at 0x5c, 0x246198 at 0x40, 0x246280 at 0x38), the copies of an
-// expanded by-value parameter, not one function-scope point. Both Windows
-// images load x and y before storing either (game 0x542e76, editor
-// 0x4a772f), the order of that parameter copy; the game's eight-byte
-// temporary shares [ebp-0x18] with the guard row (frame 0x1c). The two
-// calls are also the inline sites retail's budget counts. In the game the
-// first placement leaves both registry single-element inserts out of line
-// and expands the entrance's, and the second leaves only the two-way
-// registry's out of line; the editor expands the first placement's
-// push_backs around a retained insert and calls the later ones. With the
-// accessor and the helper as two free sites per entrance the root costs
-// 949 against a replayed window of 942..956; both images are exact.
-// Not known: the two names, and whether the accessor belonged to the
-// position or the object. Measured alternatives in the game: a
-// function-scope point filled field by field 97.68 (frame 0x24, editor
-// 95.06), push_back(type_2d_point(x, y)) 94.82 (y loaded first), a by-value
-// type_object accessor into push_back 97.92 or into add_connection 97.43
-// (every call agrees, the connection and the zero swap ebx/edi), a
-// const-reference type_object accessor 98.05 (root 941, one short), this
-// accessor returning by value 98.27 (root 961, five over),
-// add_connection(object->m_position) 88.19 (root 953 over one site fewer).
-// The ground, shipyard and gate entrances pass type_2d_point(x, y) to the same
-// helper byte-identically; the position accessor there lowers the
-// shipyard (game 97.61) and the ground connection (editor 99.80).
+// out of line and expands the object-count test as retail does. Each
+// registry push is an if/else on the exit prototype: Mac 0x245cf4..0x245dcc
+// expands two push_backs in the first placement. The entrance goes through
+// the zone's by-value add_connection and the position's planar reference:
+// Mac copies the object's x and y into a temporary of its own at each of
+// the four sites (0x245dd4, 0x245ff0, 0x246198, 0x246280), the copies of an
+// expanded by-value parameter, and both Windows images load x and y before
+// storing either (game 0x542e76, editor 0x4a772f). The names of the two
+// accessors are not known.
 VA(0x00542CE0, 0x554)
 MAC_ADDRESS(0x245bd4, 0x6e8) // anchor-caller 0x543240; Complete-only, thiscall ret 0xc
 OD_ADDRESS(0x6150c0, 0x634)
@@ -8414,22 +9092,26 @@ void type_random_map_generator::createMonolithConnection(
     }
 }
 
-// Complete's connection coordinator has no Dreamcast counterpart.  Retail
-// proves the three-stage source shape: collect cross-zone boundary squares,
-// try each template connection through the ordinary ground/border/gate
-// helpers, then repair every remaining non-water connection with shipyard
-// reachability and monolith placement.  Helper spellings are role-based until
-// their own bodies are admitted, but the calls and signatures are fixed by
-// this function's ABI and retail CFG. Shared zone/counterpart locals,
-// the connection flags and the returned water coordinate match it.
-// Both zone passes reuse connectionIndex, including the second pass's
-// first-unconnected scan; with separate indices mapItem and the allocator
-// byte exchange stack homes despite identical control flow.
-// See docs/vc6/regalloc.md for the compiler's equal-priority stack-bin sort.
-// The pointer-vector insert keeps retail's int-vector label in strict
-// relocation comparisons; its 436-byte retail span, relocation sites and
-// all five differently named leaf helpers agree with their retail bodies.
-// The shipyard path still floods the successful water coordinate.
+// Makes the template's connections. First the border cells are listed:
+// land cells reached by another zone's flood whose step back leads onto
+// land of another zone. Then every connection not yet made is tried, zone
+// by zone:
+//
+//   ground crossing (createGroundConnection) .... made both ways
+//     | no
+//   shipyard (createShipyardConnection) ......... made from this side
+//     | no, and the other zone is land
+//   gate to the other level (createSubterraneanGate)  made both ways
+//
+// A second round takes what is left: with the water this zone's shipyards
+// reach marked, a shipyard again, or else a pair of portals
+// (createMonolithConnection), made both ways; the portal prototypes are
+// used in turn. Water zones make no connections of their own.
+//
+// Evidence: Both zone passes reuse connectionIndex, including the second
+// pass's first-unconnected scan; with separate indices mapItem and the
+// allocator byte exchange stack homes despite identical control flow (see
+// docs/vc6/regalloc.md for the compiler's equal-priority stack-bin sort).
 // SoD 3.1 at 0x615890 calls find_connection twice and reads and writes
 // m_connected directly (0x615b95, 0x615bfc). The two passes clear the
 // map's visited bit through the same setter the flood uses to mark it.
@@ -8603,17 +9285,18 @@ void type_random_map_generator::connectZones()
         m_progress->increment(6400);
 }
 
-// Underground-only terrain pass retained by generation at 0x549c82.
-// The floor test spells its three cell predicates; one combined helper is
-// lower. One borrowed level-one map and one brush span both scans. The first
-// scan closes unused floor with rock; the second restores each zone's
-// terrain at its occupied or path-reserved rock cells. Both progress updates
+// Turns the underground's unused ground to rock. Every passable cell that
+// is no entrance and lies on no reserved path becomes rock; then each
+// underground zone paints its terrain back on its rock cells that are paths
+// or hold objects, which the rock's transitions may have reached.
+//
+// Evidence: make_map calls this at 0x549c82. The floor test spells its
+// three cell predicates; one combined helper is lower. One borrowed
+// level-one map and one brush span both scans. Both progress updates
 // precede cleanup. Bounds-before-terrain fixes the second scan's registers.
-// Reusing a full coordinate for the plane/first scan/zone position restores
-// the first row's -0x28 home; its level is consumed by the original scalar
-// plane lookup. Passing an explicit type_3d_point to the inner lookup is
-// byte-identical. The first scan's bounds read through the map's dimension
-// accessors; with them both images are exact.
+// Reusing a full coordinate for the plane, the first scan and the zone
+// position restores the first row's -0x28 home. The first scan's bounds
+// read through the map's dimension accessors.
 VA(0x005439E0, 0x283)
 MAC_ADDRESS(0x246a34, 0x31c)
 void type_random_map_generator::mark_rock()
@@ -8668,16 +9351,19 @@ void type_random_map_generator::mark_rock()
         m_progress->increment(1200);
 }
 
-// The queued side branch supplies two points by value and a level. This
-// integer ray continues beyond 'toward' until the map edge or an existing
-// gate-marked tile in the 3x3 neighbourhood; the first two steps ignore
-// those neighbours. Return the last point before the obstruction.
-// Copy the axial step before changing its diagonal component and use one
-// mutable map-position value for the scan; the horizontal axial step stores
-// X before Y (Mac 0x246df4/0x246e0c; the editor's /O1 schedule follows it);
-// the previous point snapshot precedes the error/count updates. A closed-form
-// lattice-ray oracle covers zero/axis/diagonal directions, map edges and
-// several obstacle patterns.
+// Runs a straight line from one point through another and on, until it
+// would leave the map (with a margin of one cell) or, after its first two
+// steps, come next to a reserved path; returns the last point before that.
+// carveBranchingPaths uses it to find where a side branch ends.
+//
+//     from o - - toward - - - - - - x | = = =     x the point returned:
+//                                       path      the next step would
+//                                                 touch the path
+//
+// Evidence: The axial step is copied before its diagonal component changes,
+// with one mutable map-position value for the scan; the horizontal axial
+// step stores X before Y (Mac 0x246df4/0x246e0c; the editor's /O1 schedule
+// follows it); the previous point snapshot precedes the error/count updates.
 VA(0x00543C70, 0x1A2)
 MAC_ADDRESS(0x246d50, 0x30c) // anchor-callee 0x544226; Complete-only, hidden result, ret 0x18
 type_2d_point type_random_map::traceBranchEnd(type_2d_point from, type_2d_point toward, int level)
@@ -8745,26 +9431,41 @@ type_2d_point type_random_map::traceBranchEnd(type_2d_point from, type_2d_point 
     return from;
 }
 
-// The eight-byte values are coordinate pairs: midpoint and perpendicular
-// arithmetic prove type_2d_point, independently of the ICF-shared vector labels.
-// Pending segments use a vector as a LIFO; deferred branches use a plain
-// list as a FIFO: Mac constructs it with no queue copy of a default list
-// and calls its push_back/pop_front bodies directly (0x252608, 0x252590).
-// Mac 0x247098..0x2470f0 and 0x247708..0x247718 store each path mark in the
-// setters' order, so both mark passes call set_should_be_blocked/set_should_be_passable.
-// Written as the /Od SoD 3.1 game has it (0x6168e0, byte-equal at /Od):
-// the cell pointer from get_square(0, 0), the dimensions and level count
-// through the map accessors, the level declared ahead of its loop, the
-// segment locals (end points, length, displacement, midpoint, the
-// perpendicular) per level, the midpoint built field by field, both map
-// bounds tests and the short-length test written out as continues (the
-// opened end point continues too: SoD jumps straight back to the test), the
-// perpendicular taken straight from last - first, the midpoint displaced
-// through the free point += (0x60b4f0), the traced branch's squared
-// length written out, the open-list test as size() == 0. Both images are
-// exact (game 99.98, editor 99.86 in the earlier fitted shape, which used
-// a generator contains() query and getRmgSquaredDistance; neither is
-// called by the /Od body).
+// Carves the branching paths that run through the zones, the open lanes
+// between the obstacles. First every free cell asks for an obstacle. Then,
+// per level, a seed line crosses the whole map (a diagonal, the middle
+// column, the other diagonal or the middle row; see ERmgBranchSeedPattern)
+// and is drawn ragged by midpoint displacement, a reserved 3x3 path at
+// every cell (clear_point). Every displaced midpoint of a piece at least 8
+// long sends a side branch out both ways along the perpendicular; when the
+// pieces are done, each branch is run out to the nearest path or the map's
+// edge (traceBranchEnd) and, if longer than 5, drawn the same way. At the
+// end water and rock are paths, and every cell still asking for an
+// obstacle takes the path reservation off its neighbours (mark_obstacle).
+//
+//     # # # # # # # # # # # # # #      # obstacle requests
+//     # . . # # # # # # # . # # #      . the carved paths: the seed line
+//     # # . . # # # # # . . # # #        from corner to corner and its
+//     # # # . . . . . . . # # # #        side branches
+//     # # # # # # . . # # # # # #
+//     # # # # . . # . . # # # # #
+//     # # # . . # # # . . # # # #
+//
+// Evidence: The eight-byte values are coordinate pairs: midpoint and
+// perpendicular arithmetic show type_2d_point. Pending segments use a vector
+// as a LIFO; deferred branches use a plain list as a FIFO: Mac constructs it
+// with no queue copy of a default list and calls its push_back/pop_front
+// bodies directly (0x252608, 0x252590). Mac 0x247098..0x2470f0 and
+// 0x247708..0x247718 store each path mark in the setters' order. Written as
+// the /Od SoD 3.1 game has it (0x6168e0, byte-equal at /Od): the cell
+// pointer from get_square(0, 0), the dimensions and level count through the
+// map accessors, the level declared ahead of its loop, the segment locals
+// (end points, length, displacement, midpoint, the perpendicular) per
+// level, the midpoint built field by field, both map bounds tests and the
+// short-length test written out as continues, the perpendicular taken
+// straight from last - first, the midpoint displaced through the free point
+// += (0x60b4f0), the traced branch's squared length written out, the
+// open-list test as size() == 0.
 VA(0x00543E20, 0x574)
 MAC_ADDRESS(0x24705c, 0x750) // anchor-callee 0x544920; Complete-only, thiscall, no arguments
 void type_random_map_generator::carveBranchingPaths()
@@ -8882,17 +9583,19 @@ void type_random_map_generator::carveBranchingPaths()
     }
 }
 
-// Mac 0x2478f8..0x247940 tests midpoint == from, then == to, each as a
-// materialized operator== result, and lays the clamp arm out first, so the
-// equality test selects the clamp; Windows-flat in both images.
+// Draws a ragged path through a junction zone between two points, as
+// drawIrregularZoneBoundary draws a boundary with the zone's size as
+// roughness: each cell of the zone it reaches is reserved and the zone's
+// cells round it give up their obstacle requests.
+//
+// Evidence: Mac 0x2478f8..0x247940 tests midpoint == from, then == to, each
+// as a materialized operator== result, and lays the clamp arm out first.
 // Mac 0x247954..0x247b78 clamps a separate cell position in place (x, y and
 // the level stored first) and scans with it; that spelling costs the game
-// two register choices in the clamps (100 -> 98.84) and the editor 1.2%.
-// The zone index is read through get_definition(), as fillZoneArea and the
-// gate and water passes read it: the editor then keeps the prologue's zero
-// in edx and the template pointer in ecx, as retail does (97.37 -> 100);
-// the game is exact either way. Reading the index before the level position
-// is lower (98.17).
+// two register choices in the clamps. The zone index is read through
+// get_definition(), as fillZoneArea and the gate and water passes read it:
+// the editor then keeps the prologue's zero in edx and the template
+// pointer in ecx, as retail does.
 VA(0x005443A0, 0x2F5)
 MAC_ADDRESS(0x247800, 0x59c)
 void type_random_map_generator::connectJunctionEntrance(type_2d_point from, type_2d_point to,
@@ -8958,18 +9661,26 @@ void type_random_map_generator::connectJunctionEntrance(type_2d_point from, type
     }
 }
 
-// Junction zones reset their dry cells, seed the first entrance, then trace
-// each reachable entrance back to a zero-cost cell before carving its path.
-// Retail retains both floodConnectionCosts calls and the separate point-pair
-// helper. Complete-only names describe the roles rather than source symbols.
-// The seed's predecessor is the explicit (-1,-1,-1) sentinel. Mac
-// 0x247fb0..0x248014 copies that value before storing the zero movement cost.
-// Mac 0x247de0..0x247e30 separates the returned level position from the
-// working position, reused for both the cell scan and entrance floods. Its
-// lookup copies retain get_square(position). Copy each entrance before
-// updating that position; keeping a reference changes its live range. Mac
-// 0x247f5c..0x247f7c reads the first entrance once and stores X, Y and the
-// level again, so the repeated Z store is native.
+// Fills a land junction zone with obstacles, leaving only winding paths
+// between its entrances. Every free land cell asks for an obstacle. The
+// costs are measured from the first entrance; each other entrance it
+// reaches is walked back along its predecessors to where the path network
+// begins, and a ragged path is drawn between the two (connectJunctionEntrance);
+// then the costs are measured again.
+//
+//     # # # # # # # #      E entrances of the junction
+//     E . . # # # # #      . the paths drawn between them
+//     # # . . . # # #
+//     # # # # . . . E
+//
+// Evidence: Retail retains both floodConnectionCosts calls and the separate
+// point-pair helper. The seed's predecessor is the explicit (-1,-1,-1)
+// sentinel; Mac 0x247fb0..0x248014 copies that value before storing the
+// zero movement cost. Mac 0x247de0..0x247e30 separates the returned level
+// position from the working position, reused for both the cell scan and
+// entrance floods; each entrance is copied before that position is updated.
+// Mac 0x247f5c..0x247f7c reads the first entrance once and stores X, Y and
+// the level again, so the repeated Z store is native.
 VA(0x005446A0, 0x27E)
 MAC_ADDRESS(0x247d9c, 0x3e0)
 OD_ADDRESS(0x6175a0, 0x355)
@@ -9027,7 +9738,7 @@ void type_random_map_generator::fill_junction_zone(type_map_zone* zone)
 // Dead in retail (never called; SoD 3.1 /Od 0x617a50, unconfirmed in Complete):
 // Counts the cells still marked for obstacle fill and discards the total.
 //
-// The name is provisional. The body sits between type_map_zone::get_connection_count
+// Evidence: The name is provisional. The body sits between type_map_zone::get_connection_count
 // and prepareZoneConnections. It has one incremental jump (external
 // linkage) and no caller.
 OD_ADDRESS(0x617a50, 0xc8)
@@ -9047,10 +9758,17 @@ void type_random_map_generator::countObstacleFill()
     }
 }
 
-// Mac 0x248238..0x248250 and the editor's retained is_passable call both
-// preserve the final water/rock exclusions. Keep the explicit rock check:
-// it is separate from is_passable's own terrain check, even where VC6
-// expands that helper and eliminates the repeated test in the game.
+// Prepares the zones for their connections: carves the branching paths,
+// walls the zones off from each other (markZoneBoundaryObstacles), puts
+// obstacle requests on the free land outside every zone (rock and water
+// excepted), scatters the water zones' islands, measures the path network
+// (buildZoneConnectionPaths), closes unconnected water passages and makes
+// the template's connections (connectZones).
+//
+// Evidence: Mac 0x248238..0x248250 and the editor's retained is_passable call both
+// preserve the final water/rock exclusions. The explicit rock check is
+// separate from is_passable's own terrain check, even where VC6 expands
+// that helper and eliminates the repeated test in the game.
 VA(0x00544920, 0x124)
 MAC_ADDRESS(0x24817c, 0x1ac)
 void type_random_map_generator::prepareZoneConnections()
@@ -9079,6 +9797,10 @@ void type_random_map_generator::prepareZoneConnections()
     connectZones();
 }
 
+// Places a zone's main town, of the zone's town type: the first category
+// the template gives a count is used, in the order player town with a fort,
+// player town without, neutral with, neutral without. A zone without a
+// town type has no main town.
 VA(0x00544A50, 0x90)
 MAC_ADDRESS(0x248328, 0xf0)
 OD_ADDRESS(0x617d70, 0xd7)
@@ -9100,18 +9822,23 @@ void type_random_map_generator::place_first_town(type_map_zone* zone)
         place_first_town(zone, alignment, RMG_NEUTRAL_PLAYER, false);
 }
 
-// Retail generation places its primary town before this pass. The first
-// nonempty fixed-count category therefore skips one placement. Density
-// placement balances four weighted counters until every category fails.
-// Complete-only role names; count/density offsets and call order are retail facts.
-// Written as the /Od SoD 3.1 game has it (0x617e80, byte-equal at /Od):
-// locals up front in that frame order with one counter for every loop, the
-// slot through get_definition() and the alignment through get_town(),
-// the first category's loop from 1, the others as while loops behind the
-// skip test, each clearing skipPrimary, the arrays filled element by
-// element, the selection storing the category before its count and a
-// failed category marked through `selected`. Map editor 98.72 -> 100, the
-// game stays exact.
+// Places a zone's other towns. First the fixed counts of each category,
+// less the main town for the first category that has one. Then by density:
+// the four densities share one spacing, the side of a square of
+// RMG_TOWN_AND_MINE_DENSITY_AREA over their total, and the category whose
+// running tally is lowest places next, its tally growing by the product of
+// the other densities, until every category fails to place:
+//
+//   densities A 2 and B 1 give steps 1 and 2; ties go to the earlier
+//   category, so the towns come A B A A B A A B ...
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x617e80, byte-equal at
+// /Od): locals up front in that frame order with one counter for every
+// loop, the slot through get_definition() and the alignment through
+// get_town(), the first category's loop from 1, the others as while loops
+// behind the skip test, each clearing skipPrimary, the arrays filled element
+// by element, the selection storing the category before its count and a
+// failed category marked through `selected`.
 VA(0x00544AE0, 0x2B0)
 MAC_ADDRESS(0x248418, 0x414)
 OD_ADDRESS(0x617e80, 0x40c)
@@ -9156,7 +9883,7 @@ void type_random_map_generator::place_towns(type_map_zone* zone)
         if (skipPrimary)
             i = 1;
         while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_CASTLE_COUNT]) {
-            place_town(zone, alignment, -1, true, RMG_NO_SPACING);
+            place_town(zone, alignment, RMG_NEUTRAL_PLAYER, true, RMG_NO_SPACING);
             i++;
         }
         skipPrimary = false;
@@ -9166,7 +9893,7 @@ void type_random_map_generator::place_towns(type_map_zone* zone)
         if (skipPrimary)
             i = 1;
         while (i < slot->m_townPlacement[RMG_TOWN_NEUTRAL_BASIC_COUNT]) {
-            place_town(zone, alignment, -1, false, RMG_NO_SPACING);
+            place_town(zone, alignment, RMG_NEUTRAL_PLAYER, false, RMG_NO_SPACING);
             i++;
         }
         skipPrimary = false;
@@ -9221,35 +9948,34 @@ void type_random_map_generator::place_towns(type_map_zone* zone)
                 finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_CASTLE:
-            if (!place_town(zone, alignment, -1, true, spacing))
+            if (!place_town(zone, alignment, RMG_NEUTRAL_PLAYER, true, spacing))
                 finished[selected] = 1;
             break;
         case RMG_TOWN_NEUTRAL_BASIC:
-            if (!place_town(zone, alignment, -1, false, spacing))
+            if (!place_town(zone, alignment, RMG_NEUTRAL_PLAYER, false, spacing))
                 finished[selected] = 1;
             break;
         }
     }
 }
 
-// Additional-town placement picks an allowed alignment when needed, then
-// ranks valid sites by spacing score. The trigger's clipped 3x3 neighbourhood
-// must remain inside the zone. Retail delegates inactive zones to primary
-// placement and retains the normal town constructor and virtual place_object.
-// Written as the /Od SoD 3.1 game has it (0x618390): the slot through
-// get_definition(), the fallback's town count assigned to alignment in
-// an if/else and then reduced by rand() in place (which retires the lane-OD
-// lever note: that is the original spelling), the primary-town test
-// through has_town() (0x618a20), locals up front in that frame order,
-// the bounds through getBounds(), the cells through get_zone_number() and
-// get_distance_to_trigger(), separate continue tests, the trigger through x()
-// and y(). SoD calls getNextObjectId() here too (0x618772). The extra
-// inline site leaves 45 for std::copy in clear(), one short of its cost.
-// Complete currently needs the direct increment at this one site.
-// Mac 0x248924..0x24893c copies only the level of the returned level
-// position into the scan position, scans the trigger's neighbourhood with a
-// whole cell position (level from the entrance, 0x248b4c..0x248b5c) and
-// looks every cell up by position.
+// Places one more town in a zone. Its town type is the zone's, or for a
+// neutral town (unless the template matches neutral towns to the zone) or a
+// zone without one, a draw from the zone's allowed towns, else from every
+// town type the map's format knows. A zone still without a main town gets
+// this one as its main town. Otherwise the town goes where its entrance is
+// furthest from every other object's (but at least spacing away), with the
+// entrance's eight neighbours all in the zone; ties are drawn at random.
+// The entrance becomes a road target and the cell below it a path.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x618390): the slot
+// through get_definition(), the fallback's town count assigned to
+// alignment in an if/else and then reduced by rand() in place, the
+// primary-town test through has_town() (0x618a20), locals up front in that
+// frame order, the bounds through getBounds(), the cells through
+// get_zone_number() and get_distance_to_trigger(), separate continue tests,
+// the trigger through x() and y(). As in place_first_town, the new town
+// takes the next object id from getNextObjectId() (SoD 3.1 at 0x618772).
 VA(0x00544D90, 0x4B7)
 MAC_ADDRESS(0x24882c, 0x5d4)
 bool type_random_map_generator::place_town(type_map_zone* zone,
@@ -9342,15 +10068,14 @@ bool type_random_map_generator::place_town(type_map_zone* zone,
     return true;
 }
 
-// Direct caller 0x544a50 proves four stack arguments and byte success.
-// Retail rejects alignment -1, selects a town prototype, tests placement,
-// constructs a 0x28-byte object and sets the zone's primary town position.
-// Mac 0x2490a4..0x2490c4 subtracts the trigger cell's x and y from the
-// chosen position. SoD reads the trigger once, subtracts x then y,
-// and reuses the chosen position for the entrance and path clearance.
-// Mac 0x248e34..0x248e88 loads the template zone and copies the level
-// position before constructing the candidate vector, then reads the zone
-// index through that template pointer.
+// Places a zone's main town of the given type where it fits nearest to
+// the zone's centre (ties drawn at random), records it as the zone's town,
+// makes its entrance a road target and the cell below it a path.
+//
+// Evidence: The direct caller 0x544a50 shows four stack arguments and a
+// byte result. Mac 0x2490a4..0x2490c4 subtracts the trigger cell's x and y
+// from the chosen position. SoD reads the trigger once, subtracts x then
+// y, and reuses the chosen position for the entrance and path clearance.
 VA(0x00545250, 0x324)
 MAC_ADDRESS(0x248e00, 0x3b4)
 OD_ADDRESS(0x618a40, 0x373)
@@ -9412,16 +10137,17 @@ bool type_random_map_generator::place_first_town(
     return true;
 }
 
-// Mac 0x2491b4 precedes mine placement and is called by group assembly.
-// A monster-free zone has no guard; other zones shift the map's strength.
-// The map editor (/O1, whose inliner applies the post-substitution size
-// veto) keeps both calls to its copy 0x4a960a; with the result named the
-// substituted body weighs 16 against the 15 a three-argument call allows,
-// so both sites stay calls as in retail (assembleTreasureGroup and
-// tryPlaceMine). The game inlines it either way.
-// Written as the /Od SoD 3.1 game has it (0x618ed0): the zone is not const
-// (it calls the non-const get_definition()) and the map's strength is the
-// left operand of the sum (lea [map + zone - 3]).
+// The guard value of a treasure or mine of a zone: the map's strength
+// shifted by the zone's (average leaves it), at most the strongest; a zone
+// without monsters has no guards.
+//
+// Evidence: Mac 0x2491b4 precedes mine placement and is called by group
+// assembly. The map editor (/O1) keeps both calls to its copy 0x4a960a; with
+// the result named the substituted body weighs 16 against the 15 a
+// three-argument call allows. The game inlines it either way. Written as
+// the /Od SoD 3.1 game has it (0x618ed0): the zone is not const (it calls
+// the non-const get_definition()) and the map's strength is the left
+// operand of the sum (lea [map + zone - 3]).
 MAC_ADDRESS(0x2491b4, 0x60)
 int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
 {
@@ -9434,38 +10160,42 @@ int type_random_map_generator::get_guard_value(type_map_zone* zone, int value)
     return getRmgGuardValue(value, strength);
 }
 
-// Site selector called at 0x545aee.
-// clear() restores all three candidate-reset boundaries;
-// canonical town translation, an outline-point snapshot and a named unsigned
-// selection recover their value lifetimes. Y-before-X distance locals and
-// bounds-before-ranking initialization restore the arithmetic and zero store.
-// Preserve the ordered distance, obstacle-fill count and score filters.
-// Mac 0x2492ec..0x249308 copies the zone's level position into a temporary
-// and keeps only its level for the scan cursor: the get_center()
-// level, which also reproduces the editor's retained self-copy of the
-// cursor level before update_perimeter and makes the game copy exact.
-// The trigger reads go through TPoint's x()/y(); with the extra helper
-// expansion that caller mass keeps the editor's third clear() a call.
-// Mac 0x249274..0x249298 copies the zone bounds and then reads the zone's
-// template index; reading it there, through get_definition() as the other
-// zone passes do, gives the editor retail's ebx zero register (93.92 ->
-// 98.35) and keeps the game exact. The direct member chain at that point is
-// 93.62, and the index first 93.08 (game 96.58); distance before the
-// fill count is 97.87 (game 99.99).
-// The starting-mine anchor copies the trigger before translating by it, as
-// the town placers do: the editor then loads the trigger's x before its y
-// (0x4a969d; 98.35 -> 99.19, the game is byte-equal).
-// Written as the /Od SoD 3.1 game has it (0x618f60): locals up front in
-// that frame order, the properties through get_link(), the bounds
-// through getBounds(), the outline cells through the position-plus-offset
-// operator, one distance local for the squared distance and the cell's
-// score, one index for the outline and the pick. Map editor 99.19 -> 100;
-// the game stays exact.
-// Mac's outline loop (0x249438..0x249518) translates through
-// operator+(type_3d_point, type_2d_vector) and looks the cell up by
-// position. With the direct m_passable flag the editor gives the third
-// clear's nested _Destroy 49 instead of 48, retaining the clear call.
-// The three _Destroy calls fold to the retail artifact-vector ret-8 body.
+// Chooses where a mine goes in its zone, among the places it fits:
+//
+//   1. A starting mine stays near the main town: the squared distance of
+//      its anchor from the town's entrance (shifted by the mine's trigger)
+//      must be at least 4 * 4 and at most 200 * 200, and the nearest
+//      places win; within 12 cells they all count as 12.
+//   2. Its entrance must be at least spacing from every other object's.
+//   3. The places with the most obstacle requests on the outline round the
+//      mine (counting its rows and those above, at most 5) win: mines
+//      nestle into the scenery.
+//   4. Then the places furthest from other objects win.
+//
+// One of the winners is drawn at random.
+//
+// Evidence: Called by tryPlaceMine at 0x545aee. clear() restores all three
+// candidate-reset boundaries; the town translation, an outline-point
+// snapshot and a named unsigned selection recover their value lifetimes.
+// Y-before-X distance locals and bounds-before-ranking initialization
+// restore the arithmetic and zero store. Mac 0x2492ec..0x249308 copies the
+// zone's level position into a temporary and keeps only its level for the
+// scan cursor, which also reproduces the editor's retained self-copy of the
+// cursor level before update_perimeter. The trigger reads go through
+// TPoint's x()/y(); with that helper expansion the editor's third clear()
+// stays a call. Mac 0x249274..0x249298 copies the zone bounds and then reads
+// the zone's template index; reading it there, through get_definition(),
+// gives the editor retail's ebx zero register. The starting-mine anchor
+// copies the trigger before translating by it, as the town placers do: the
+// editor then loads the trigger's x before its y (0x4a969d). Written as the
+// /Od SoD 3.1 game has it (0x618f60): locals up front in that frame order,
+// the properties through get_link(), the bounds through getBounds(), the
+// outline cells through the position-plus-offset operator, one distance
+// local for the squared distance and the cell's score, one index for the
+// outline and the pick. Mac's outline loop (0x249438..0x249518) translates
+// through operator+(type_3d_point, type_2d_vector) and looks the cell up by
+// position. The three _Destroy calls fold to the retail artifact-vector
+// ret-8 body.
 VA(0x00545580, 0x401)
 MAC_ADDRESS(0x249214, 0x46c)
 OD_ADDRESS(0x618f60, 0x4a4)
@@ -9560,20 +10290,35 @@ bool type_random_map_generator::place_mine(type_object* object,
     return true;
 }
 
-// Retail bug: the entrance and resource strip use the trigger and width of
-// the last scanned prototype, not the randomly selected mine prototype.
-// Keep the trigger's value snapshot and the separate resourceProperties local.
-// Mac 0x2498f8..0x24993c selects the resource value, then calls the shared
-// zone-strength helper. The path reservation is the canonical set_should_be_passable(true) call.
-// That complete source model retains retail's first single-element vector
-// insertion; duplicating the path stores instead expands count-insertion.
-// Mac's retained vector::reserve call proves push_back in both scans.
-// Mac 0x249a5c..0x249a74 reloads the mine position into the entrance's own
-// slot for the resource strip bounds, and scans the strip with a separate
-// position whose level comes from it (0x249b34..0x249b40).
-// Every retail make_monster expansion (ground x2, monolith x2, gate x2, here)
-// keeps get_square(type_3d_point) out of line; place_obstacle,
-// openConnectionPath and the seer-hut placement also retain one.
+// Places one mine of a resource in a zone: a random mine prototype of that
+// resource allowed on the zone's terrain (or any of the resource), placed
+// by place_mine. The cell below its entrance becomes a path and gets a guard
+// worth 1500 for wood and ore, 7000 for gold and 3500 for the rest, through
+// the zone's strength. Up to three piles of the resource may lie in the row
+// below the mine, each free cell taken with even odds:
+//
+//     # # #           # E the mine and its entrance
+//     # E #           G its guard on the cell below
+//   r r G r r         r cells that may get a pile of the resource
+//
+// Retail bug: the entrance and the pile row use the trigger and width of
+// the last prototype the scan looked at, not of the mine drawn; with mine
+// prototypes of different shapes the guard and path can miss the mine's
+// entrance.
+//
+// Evidence: Retail stores the scanned prototype at 0x5459f5/0x545a5d and
+// reloads it at 0x545b7e/0x545ca9. Mac 0x2498f8..0x24993c selects the
+// resource value, then calls the shared zone-strength helper. The path
+// reservation is the set_should_be_passable(true) call; that source keeps
+// retail's first single-element vector insertion, where duplicating the
+// path stores expands count-insertion. Mac's retained vector::reserve call
+// shows push_back in both scans. Mac 0x249a5c..0x249a74 reloads the mine
+// position into the entrance's own slot for the pile row bounds, and scans
+// the row with a separate position whose level comes from it
+// (0x249b34..0x249b40). Every retail make_monster expansion (ground x2,
+// monolith x2, gate x2, here) keeps get_square(type_3d_point) out of line;
+// place_obstacle, openConnectionPath and the seer-hut placement also retain
+// one.
 VA(0x00545990, 0x466)
 MAC_ADDRESS(0x249680, 0x5ac)
 bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
@@ -9621,6 +10366,7 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     type_3d_point entrance = mine->get_location();
     TTilePoint trigger = prototype->getTriggerLoc();
     entrance.m_x -= trigger.x();
+    // The step to the cell below the entrance: none across, one down.
     entrance.m_x += 0;
     entrance.m_y = entrance.m_y + 1 - trigger.y();
     m_map.get_square(entrance)->set_should_be_passable(true);
@@ -9653,7 +10399,12 @@ bool type_random_map_generator::tryPlaceMine(type_map_zone* zone,
     return true;
 }
 
-// Written as the /Od SoD 3.1 game has it (0x619c30): the locals declared
+// Places a zone's mines by density, as place_towns places its towns: one
+// spacing for all from RMG_TOWN_AND_MINE_DENSITY_AREA over the densities'
+// total, and the resource with the lowest running tally next, starting from
+// its fixed count, until every resource fails to place.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x619c30): the locals declared
 // first in that frame order, each density read in place.
 VA(0x00545E60, 0xFA)
 MAC_ADDRESS(0x249c8c, 0x1c4)
@@ -9704,7 +10455,11 @@ void type_random_map_generator::place_extra_mines(type_map_zone* zone)
     }
 }
 
-// Written as the /Od SoD 3.1 game has it (0x619e60): the locals declared
+// Places every zone's mines: the fixed count of each resource, the first
+// wood mine and the first ore mine of a player zone with a town near that
+// town, then the mines by density.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x619e60): the locals declared
 // first in that frame order.
 VA(0x00545F60, 0xD6)
 MAC_ADDRESS(0x249e50, 0x110)
@@ -9737,20 +10492,20 @@ void type_random_map_generator::place_mines()
         m_progress->increment(3900);
 }
 
-// Retail 0x546040 filters the object-type vector by subtype, admitting slot
-// categories 4/5 on non-water terrain and other categories through the ten-
-// terrain recommended mask. It returns null when no candidate survives,
-// otherwise rand()%size selects a property reference. The original spelling
-// is unavailable: selectObjectPrototype is a Complete-only role name.
-// Keep this ordinary boundary: openConnectionPath calls it with terrain 0
-// (dirt), object type 9 (BORDER_GUARD) and the cell's guard colour at retail
-// 0x540954.
-// The const terrain query expands to native bitset::test (0x24a004).
-// SoD 3.1 calls getRecommendedTerrainMask at 0x61a0ae and the const
-// subscript at 0x61a0b5. The editor's /O1 budget would keep a further
-// isRecommendedTerrain wrapper out of line.
-// Naming the selected pointer is neutral and named random indices/counts
-// are lower: preserve the direct result expression.
+// Draws a prototype of an object type and subtype for a terrain: an
+// artifact or a treasure may lie on any land, anything else needs the
+// terrain among its recommended ones. Null if there is none.
+//
+// Evidence: Retail 0x546040 filters the object-type vector by subtype,
+// admitting slot categories 4/5 on non-water terrain and other categories
+// through the ten-terrain recommended mask; rand()%size selects a property
+// reference. The original spelling is unavailable. openConnectionPath calls
+// it with terrain 0 (dirt), object type 9 (BORDER_GUARD) and the cell's
+// guard colour at retail 0x540954. The const terrain query expands to
+// native bitset::test (0x24a004). SoD 3.1 calls getRecommendedTerrainMask at
+// 0x61a0ae and the const subscript at 0x61a0b5. The editor's /O1 budget would
+// keep a further isRecommendedTerrain wrapper out of line. Naming the
+// selected pointer is neutral and named random indices/counts are lower.
 VA(0x00546040, 0x141)
 MAC_ADDRESS(0x249f60, 0x194) // anchor-callee openConnectionPath; thiscall, ret 0x0c
 type_object_type_link* type_random_map_generator::selectObjectPrototype(
@@ -9777,9 +10532,11 @@ type_object_type_link* type_random_map_generator::selectObjectPrototype(
     return candidates[rand() % candidates.size()];
 }
 
-// Mac 0x24a0f4 immediately precedes createTreasureObject; its only direct
-// caller is that RMG selector. Keep the ordinary source helper and canonical
-// passability/trigger queries; the original helper spelling is unknown.
+// How many cells an object's footprint occupies: its impassable and
+// entrance cells.
+//
+// Evidence: Mac 0x24a0f4 immediately precedes createTreasureObject, its only
+// direct caller; the original helper spelling is unknown.
 MAC_ADDRESS(0x24a0f4, 0x9c)
 static int countRmgOccupiedCells(const TObjectType* prototype)
 {
@@ -9793,28 +10550,35 @@ static int countRmgOccupiedCells(const TObjectType* prototype)
     return occupied;
 }
 
-// Weighted treasure selection returns a newly generated object and writes
-// its value through argument four. Retail tests primary at +0x18, permits
-// is_linked definitions through +0x1c, and enables value-per-cell
-// filtering through +0x20. The final three dwords are an optional position.
-// Complete-only provisional role names; ret 0x28 proves the full argument ABI.
-// Mac 0x24a350 calls the footprint counter, then compares a separate
-// value-per-cell quotient. Keep the shared mask queries inside that helper.
-// One definition variable serves the scan and the final choice: Mac
-// 0x24a238 and 0x24a508 store both into the same stack slot, as both
-// Windows images do at [ebp-0x10].
-// Retail +0x117..+0x128 loads the definition's subtype and type and the
-// zone's terrain before pushing any selectObjectPrototype argument, and
-// +0x1b..+0x2a forms the zone index through one register (eax, eax, ecx):
-// the inline accessor results get_terrain, get_type, getSubtype and
-// get_definition. The definition's subtype accessor name is role-derived.
-// Direct field reads push each argument as it is read and take a third
-// register for the zone index (game 96.17, editor 94.98); the accessors
-// make both images exact.
-// Written as the /Od SoD 3.1 game has it (0x61a1a0): it keeps the template
-// zone in a local, declares every scan local up front, uses one index for
-// both loops, counts the weight down in totalWeight, and reads both counts
-// and the footprint through get_type, get_object_count and a local.
+// Draws one treasure for a zone, worth minimum to maximum, and makes its
+// object; its value goes into *value. A definition takes part when:
+//
+//   - it is not an object that blocks the way, unless this is the group's
+//     first (primary) object;
+//   - it needs no second placement, unless that is allowed;
+//   - the map and the zone hold fewer of its type than their limits
+//     (g_rmgMapCountLimits);
+//   - its value here (get_value) is within the range, and a prototype of it
+//     suits the zone's terrain (and, if a position is given, fits there);
+//   - when compact, its value per occupied cell is within three quarters of
+//     the best so far, a better one dropping the others.
+//
+// One is drawn with its weight (see type_treasure_def).
+//
+// Evidence: ret 0x28 shows the full argument list; the last three dwords
+// are the optional position. Mac 0x24a350 calls the footprint counter, then
+// compares a separate value-per-cell quotient. One definition variable
+// serves the scan and the final choice: Mac 0x24a238 and 0x24a508 store both
+// into the same stack slot, as both Windows images do at [ebp-0x10]. Retail
+// +0x117..+0x128 loads the definition's subtype and type and the zone's
+// terrain before pushing any selectObjectPrototype argument, and +0x1b..+0x2a
+// forms the zone index through one register (eax, eax, ecx): the inline
+// accessor results get_terrain, get_type, getSubtype and get_definition.
+// Direct field reads push each argument as it is read. Written as the /Od
+// SoD 3.1 game has it (0x61a1a0): it keeps the template zone in a local,
+// declares every scan local up front, uses one index for both loops, counts
+// the weight down in totalWeight, and reads both counts and the footprint
+// through get_type, get_object_count and a local.
 VA(0x00546190, 0x385)
 MAC_ADDRESS(0x24a190, 0x3f4) // anchor-callee 0x546572/0x546663; thiscall, ret 0x28
 type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone,
@@ -9887,22 +10651,24 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
     return definition->create_object(properties[index], *this, zone);
 }
 
-// Complete-only group fill. The first object is centered in the temporary
-// map; later objects use the fit helper. Generation and fit have independent
-// three-attempt limits. Failed fits release the object before retrying;
-// accepted values accumulate until the target or a small remainder stops us.
-// Mac 0x24a5bc..0x24a5e4 stores the unspecified (-1, -1, -1) position at the
-// top of every creation attempt, in a slot apart from the centered position
-// (0x60), and 0x24a768 clears the selection after every failed fit, before
-// the attempt count is tested; bounds are updated once after all attempts.
-// One object pointer serves both phases (Mac keeps it in r31 throughout;
-// attempts in r29 and the total, zero from the start and accumulated in both
-// phases, in r30), and the centered anchor is a type_2d_point (no level store).
-// Written as the /Od SoD 3.1 game has it (0x61a740): every attempt passes a
-// constructed type_3d_point(-1, -1, -1) temporary, the anchor is declared
-// once the first object exists, and the map size comes from its accessors.
-// A hoisted position cleared only on the third failed fit measured h3maped
-// 97.84.
+// Fills a treasure group worth value. The first object, worth a quarter of
+// value to value, goes in the middle of the scratch map; further objects,
+// worth a quarter to five quarters of what is still missing, go next to the
+// entrances there (place_treasure), until the total reaches value or what
+// is missing is below RMG_TREASURE_MINIMUM_REMAINDER and half the total.
+// Each object is tried RMG_TREASURE_ATTEMPTS times, and each fit too; an
+// object that does not fit is dropped. Returns the total placed.
+//
+// Evidence: Mac 0x24a5bc..0x24a5e4 stores the unspecified (-1, -1, -1)
+// position at the top of every creation attempt, in a slot apart from the
+// centered position (0x60), and 0x24a768 clears the selection after every
+// failed fit, before the attempt count is tested; bounds are updated once
+// after all attempts. One object pointer serves both phases (Mac keeps it
+// in r31 throughout; attempts in r29 and the total in r30), and the
+// centered anchor is a type_2d_point (no level store). Written as the /Od
+// SoD 3.1 game has it (0x61a740): every attempt passes a constructed
+// type_3d_point(-1, -1, -1) temporary, the anchor is declared once the first
+// object exists, and the map size comes from its accessors.
 VA(0x00546520, 0x1B6)
 MAC_ADDRESS(0x24a584, 0x22c) // anchor-callee 0x54678a; thiscall, ret 0x10
 int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
@@ -9956,15 +10722,15 @@ int type_random_map_generator::fillTreasureGroup(type_map_zone* zone,
     return total;
 }
 
-// Complete-only assembly: reset the reusable group, generate a value in the
-// requested half-open range, then add its scaled guard. A failed guard fit
-// destroys both the group's existing objects and the unaccepted guard.
-// Success traces and marks the outline before the placement caller uses it.
-// Names are provisional retail roles; no Dreamcast RMG counterpart survives.
-// The retained Mac calls identify clear, zone guard scaling and failed-fit
-// destroy as shared operations. Keep all three boundaries in the caller.
-// Written as the /Od SoD 3.1 game has it (0x61aa30): one value slot holds
-// the drawn target and then the filled total; the draw is an if/else.
+// Builds one treasure group of a zone: a value drawn from minimum up to
+// maximum, the group filled to it, and a guard for the total by the zone's
+// strength put in front (place_monster). If the guard finds no place the
+// group is given up. On success the group's outline is marked.
+//
+// Evidence: The retained Mac calls identify clear, zone guard scaling and
+// failed-fit destroy as shared operations. Written as the /Od SoD 3.1 game
+// has it (0x61aa30): one value slot holds the drawn target and then the
+// filled total; the draw is an if/else.
 VA(0x005466E0, 0x253)
 MAC_ADDRESS(0x24a7b0, 0x110) // anchor-callee 0x547594/0x54768c; thiscall, ret 0x14
 bool type_random_map_generator::assembleTreasureGroup(type_map_zone* zone,
@@ -9995,7 +10761,7 @@ bool type_random_map_generator::assembleTreasureGroup(type_map_zone* zone,
 
 VA_COMPGEN(0x00404200, 0x209, VECTOR_INSERT, Int)
 
-// The second overload returns an iterator (int*) rather than void.
+// Evidence: The second overload returns an iterator (int*) rather than void.
 VA_COMPGEN(0x00422F50, 0x1B1, VECTOR_INSERT_SINGLE, Int)
 
 VA_COMPGEN(0x004347A0, 0x32E, VECTOR_INSERT, type_3d_point)
@@ -10014,8 +10780,8 @@ VA_COMPGEN(0x0054D8F0, 0x29, VECTOR_UFILL, type_obstacle_weight)
 
 VA_COMPGEN(0x0054DD80, 0x104, STD_CONSTRUCT, type_obstacle_weight)
 
-// The retained insertion calls these value-assignment loops. Both traverse
-// 0x4c-byte rules with the two owned vectors at +0x2c and +0x3c.
+// Evidence: The retained insertion calls these value-assignment loops. Both
+// traverse 0x4c-byte rules with the two owned vectors at +0x2c and +0x3c.
 VA_COMPGEN(0x0054DA20, 0x19F, STD_FILL, type_obstacle_weight)
 
 VA_COMPGEN(0x0054DBC0, 0x1A0, STD_COPY_BACKWARD, type_obstacle_weight)
@@ -10029,7 +10795,7 @@ VA_COMPGEN(0x00536BA0, 0x18, DEFAULT_CTOR_CLOSURE, vector)
 VA_COMPGEN(0x00536B60, 0x3D, IMPLICIT_DTOR, type_obstacle_weight)
 MAC_COMPGEN_ADDRESS(0x235010, 0x84, IMPLICIT_DTOR, type_obstacle_weight)
 
-// The recovered generator-base constructor's exception cleanup naturally
+// Evidence: The generator-base constructor's exception cleanup naturally
 // retains the value-vector destructor. Its 0x4c-stride loop and calls to
 // type_obstacle_weight::~type_obstacle_weight distinguish it from
 // the separate pointer-vector destructor emitted by the rule loader.
@@ -10039,11 +10805,12 @@ VA_COMPGEN(0x0054C1B0, 0x23, VECTOR_SIZE, type_zone_connection)
 
 VA_COMPGEN(0x0054CD70, 0x3D, VECTOR_ERASE, type_2d_point)
 
-// The neighboring 12-byte position worklist retains the same single-element
-// erase specialization with type_3d_point's three-dword copy loop.
+// Evidence: The neighbouring 12-byte position worklist retains the same
+// single-element erase specialization with type_3d_point's three-dword copy
+// loop.
 VA_COMPGEN(0x0054C610, 0x53, VECTOR_ERASE, type_3d_point)
 
-// The reader's two resize shrink arms retain this int-vector erase.
+// Evidence: The reader's two resize shrink arms retain this int-vector erase.
 // All 51 raw bytes agree; no calls or data relocations remain unresolved.
 VA_COMPGEN(0x0054CDB0, 0x33, VECTOR_ERASE, Int)
 
@@ -10051,11 +10818,11 @@ VA_COMPGEN(0x0054CDF0, 0x1D3, VECTOR_INSERT, bool)
 
 VA_COMPGEN(0x0054CFD0, 0x2F, VECTOR_ERASE, bool)
 
-// FilterZonePositions erases 12-byte positions through this forward copy;
+// Evidence: filterZonePositions erases 12-byte positions through this forward copy;
 // the retained body copies three dwords and returns the end pointer.
 VA_COMPGEN(0x0054D9E0, 0x39, STD_COPY, type_3d_point)
 
-// Canonical int-copy overloads shared with mapcell's BlackBoxData paths.
+// Evidence: The int-copy overloads shared with mapcell's BlackBoxData paths.
 // They expand there but remain naturally emitted by this TU's int vectors.
 // Retail place_object (0x5402a0) calls the mutable form from its costs worklist;
 // BlackBoxData assignment and the RMG helper cluster call the const form.
@@ -10063,28 +10830,36 @@ VA_COMPGEN(0x0054D9E0, 0x39, STD_COPY, type_3d_point)
 // Keep their distinct retained RVAs even though their machine code agrees.
 VA_COMPGEN(0x005093c0, 0x25, STD_COPY, Int)
 
-// bitset<129>::set: the RMG's disabled-artifact copy emits it out of line
+// Evidence: bitset<129>::set: the RMG's disabled-artifact copy emits it out of line
 // and retail keeps it in the RMG's span (customcampaign expands its sets).
 VA_COMPGEN(0x0054ded0, 0x63, BITSET_SET, Bitset129)
 
 VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 
-// Group objects use local XY coordinates; committing replaces their level
-// and applies group reservations to the destination map. Its earlier flags
-// are copied back into the group's scratch map.
-// Mac 0x24ab68..0x24abc4 expands two byte-valued land predicates: keep the
-// canonical predicates rather than their direct field-test approximations.
+// Puts a treasure group on the map with its scratch map's origin at
+// position: every object moves to its local place plus position, on the
+// zone's level, and the ground the group withholds from paths (open cells
+// of the scratch map that are not reserved, round its guard requests) is
+// withheld on the map too, with its obstacle requests; water and the map's
+// entrances and impassable cells are left alone. The scratch map keeps the
+// map's earlier marks in exchange. Last, every object finishes its own
+// placement (a seer hut's quest, a tent's border guard; see finalize).
+//
+//     scratch map            map
+//     O . . . . .            . . . . . . . .
+//     . . x # x .    --->    . . O . . . . .     O the scratch map's origin
+//     . . x E x .            . . . . x # x .     lands on position; x the
+//     . . . . . .            . . . . x E x .     withheld ground
+//
+// Evidence: Mac 0x24ab68..0x24abc4 expands two byte-valued land predicates.
 // Mac 0x24aa6c..0x24aacc copies the full position and local point before
 // translation. Both copy-backs store the saved byte (Mac 0x24ac28, retail
-// +0x225).
-// Written as the /Od SoD 3.1 game has it (0x61ab70, byte-equal at /Od):
-// the locals up front in its frame order, one index and one object pointer
-// for both object loops, the placed position written out (object position
-// plus the offset, the offset's level) into a named position that the
-// cell loop reuses for position + point, the extents through get_width()
-// and get_height(). Both images are exact (game 99.87, editor 99.91 in the
-// earlier shape; 93.50 / 90.77 with this one before the cell's cost words
-// and the offsets' vector type were recovered).
+// +0x225). Written as the /Od SoD 3.1 game has it (0x61ab70, byte-equal at
+// /Od): the locals up front in its frame order, one index and one object
+// pointer for both object loops, the placed position written out (object
+// position plus the offset, the offset's level) into a named position that
+// the cell loop reuses for position + point, the extents through
+// get_width() and get_height().
 VA(0x005469B0, 0x2B4)
 MAC_ADDRESS(0x24a8c0, 0x44c) // anchor-callee 0x547330; thiscall, ret 0x10
 OD_ADDRESS(0x61ab70, 0x2ea)
@@ -10141,19 +10916,32 @@ void type_random_map_generator::commitTreasureGroup(type_treasure_block* group,
     }
 }
 
-// Complete-only fit test: group, three-coordinate offset, owning zone.
-// Returns AL; its cell and object filters are retained independently.
-// Mac 0x24b0c8/0x24b1cc preserves two land-predicate results; native
-// 0x24ae00..0x24ae58 translates the copied position by the guard offset.
-// Written as the /Od SoD 3.1 game has it (0x61af20, byte-equal at /Od):
-// the locals in its frame order (the bounds copy and the scan vector up
-// front, the scan position after the object loop, the trigger cell and the
-// direction range after the guard block), each object's placed position
-// written out, one object pointer reused for the last object, one source
-// and one destination cell pointer, the water and walkable tests as
-// separate continues, the outline's entrance policy passed as the
-// expression itself. Both images are exact (game 99.91, editor 99.84 in
-// the earlier fitted shape).
+// Whether a treasure group fits with its scratch map's origin at position
+// in a zone:
+//
+//   - every object's footprint is free there (isPlacementBlocked, an
+//     entrance not on an obstacle request);
+//   - a guard stands at least one cell inside the map and no monster's
+//     entrance touches it;
+//   - the group's last object (the guard, if any) can be approached: one of
+//     the cells it is entered from is an outline cell of the scratch map,
+//     open and reserved, and on the map open, reserved ground of the zone's
+//     kind;
+//   - the ground round the group stays in one piece (hasConnectedOutline on
+//     reserved paths; the outline may touch entrances only if every object
+//     is a pickup and there is no guard);
+//   - none of the ground the group withholds from paths covers an entrance.
+//
+// Evidence: Mac 0x24b0c8/0x24b1cc preserves two land-predicate results;
+// native 0x24ae00..0x24ae58 translates the copied position by the guard
+// offset. Written as the /Od SoD 3.1 game has it (0x61af20, byte-equal at
+// /Od): the locals in its frame order (the bounds copy and the scan vector
+// up front, the scan position after the object loop, the trigger cell and
+// the direction range after the guard block), each object's placed position
+// written out, one object pointer reused for the last object, one source and
+// one destination cell pointer, the water and walkable tests as separate
+// continues, the outline's entrance policy passed as the expression
+// itself.
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 OD_ADDRESS(0x61af20, 0x617)
@@ -10258,39 +11046,36 @@ bool type_random_map_generator::canPlaceTreasureGroup(type_treasure_block* group
     return true;
 }
 
-// Candidate placement consumes the group and zone plus its spacing limit.
-// Retail returns AL, retaining a candidate-position vector and random choice.
-// Mac 0x24b488..0x24b500 adjusts the maximum X/Y bounds by (extent - 1),
-// then the minimum X/Y, forms the centre as maximum + minimum halves, and
-// only then starts the scan at the minimum Y; retain the vector, position
-// copies, and separate fit/commit helpers. Mac adjusts minimum X (0xa0)
-// before minimum Y (0xa4); Y-first is game-flat and lowers the editor
-// 93.92 -> 90.72.
-// The retained std::copy/_Destroy clear expansion and all nine call sites
-// are recovered with public single-element insert. Native
-// 0x24b514..0x24b590 copies a 3D position and the center point, then
-// queries the translated position: the canonical addition, called directly.
-// Native controls cover ordered lookups, live post-fit score reads, cached
-// bounds/zone identity and random tie order.
-// Retail +0x20..+0x28 forms the zone index through one register, the
-// get_definition() result. After rand() it keeps the count from the empty
-// test but reloads the candidate base (+0x22f): a named unsigned selection,
-// as in the town placers. The translated centre is a named position, which
-// gives the lookup retail's height-times-level operand order (+0xf7); the
-// unnamed temporary multiplies level by height.
-// Written as the /Od SoD 3.1 game has it (0x61b6f0, byte-equal at /Od /ZI
-// but for the centre's type, a type_2d_vector there): locals up front in that
-// frame order (the template zone and the centre position named), the zone
-// bounds through getBounds(), the cell through its accessors and three
-// separate continue tests. Editor 98.58 -> 100; the game stays exact.
-// A candidate position is where the group map's origin O lands, so group cell
-// g goes to position + g. Its occupied bounds (#) must fit the zone bounds,
-// and the object distance under their centre c must reach the spacing.
-// North is up:
+// Places a treasure group in its zone: at an offset that keeps the group's
+// extent inside the zone's bounds, where the cell under the group's centre
+// is in the zone and at least spacing from every other object, and the
+// group fits (canPlaceTreasureGroup). The offsets furthest from other
+// objects win; one is drawn at random and the group committed.
+//
+// A candidate position is where the group map's origin O lands, so group
+// cell g goes to position + g. Its occupied bounds (#) must fit the zone
+// bounds, and the object distance under their centre c must reach the
+// spacing. North is up:
 //   O . . . . .
 //   . . # # # .
 //   . . # c # .
 //   . . # # # .
+//
+// Evidence: Mac 0x24b488..0x24b500 adjusts the maximum X/Y bounds by
+// (extent - 1), then the minimum X/Y, forms the centre as maximum + minimum
+// halves, and only then starts the scan at the minimum Y. Mac adjusts
+// minimum X (0xa0) before minimum Y (0xa4); Y-first lowers the editor.
+// Native 0x24b514..0x24b590 copies a 3D position and the center point, then
+// queries the translated position. Retail +0x20..+0x28 forms the zone index
+// through one register, the get_definition() result. After rand() it keeps
+// the count from the empty test but reloads the candidate base (+0x22f): a
+// named unsigned selection, as in the town placers. The translated centre is
+// a named position, which gives the lookup retail's height-times-level
+// operand order (+0xf7). Written as the /Od SoD 3.1 game has it (0x61b6f0,
+// byte-equal at /Od /ZI but for the centre's type, a type_2d_vector there):
+// locals up front in that frame order (the template zone and the centre
+// position named), the zone bounds through getBounds(), the cell through
+// its accessors and three separate continue tests.
 VA(0x005470D0, 0x286)
 MAC_ADDRESS(0x24b3d8, 0x310) // anchor-callee 0x5475b2/0x5476aa; thiscall, ret 0xc
 OD_ADDRESS(0x61b6f0, 0x2d6)
@@ -10339,10 +11124,19 @@ bool type_random_map_generator::place_block(type_treasure_block& group,
     return true;
 }
 
-// SoD 0x61bb03 and 0x61bc47 test the two band limits directly. The band
-// loops and both placement retries share the index at [ebp-0xa0].
-// get_terrain at 0x61bb9c selects the spacing formula. Mac 0x24b844 clears
-// the counts with memset.
+// Places a zone's treasure groups. Each of the zone's three value bands
+// with a density and a maximum of at least RMG_TREASURE_MINIMUM_VALUE takes
+// part; the spacing is the side of a square of RMG_LAND_TREASURE_DENSITY_AREA
+// (RMG_WATER_TREASURE_DENSITY_AREA in a water zone) over the densities'
+// total, and the bands take turns by density as place_towns' categories do.
+// A turn tries RMG_TREASURE_ATTEMPTS groups of the band, then as many
+// compact ones (dense treasures, see createTreasureObject); a band whose
+// every try fails is done.
+//
+// Evidence: SoD 0x61bb03 and 0x61bc47 test the two band limits directly.
+// The band loops and both placement retries share the index at
+// [ebp-0xa0]. get_terrain at 0x61bb9c selects the spacing formula. Mac
+// 0x24b844 clears the counts with memset.
 VA(0x00547360, 0x460)
 MAC_ADDRESS(0x24b6e8, 0x358)
 OD_ADDRESS(0x61ba80, 0x454)
@@ -10417,11 +11211,12 @@ void type_random_map_generator::place_treasures(type_map_zone* zone)
 VA_COMPGEN(0x005477C0, 0xB3, IMPLICIT_DTOR, type_treasure_block)
 MAC_COMPGEN_ADDRESS(0x24ba40, 0x90, IMPLICIT_DTOR, type_treasure_block)
 
-// Tallies the zones holding a primary town, overall and by alignment, for
-// the treasure and connection passes. Mac 0x24bad0 and h3maped 0x4aadd2
-// retain this body out of line (bzero/memset, then the count loop) as the
-// one call between place_mines and buildZoneConnectionPaths in make_map; the
-// game expands it there. No Dreamcast RMG counterpart.
+// Tallies the zones holding a main town, overall and by town type, for the
+// creature treasures' values.
+//
+// Evidence: Mac 0x24bad0 and h3maped 0x4aadd2 retain this body out of line
+// (bzero/memset, then the count loop) as the one call between place_mines
+// and buildZoneConnectionPaths in make_map; the game expands it there.
 MAC_ADDRESS(0x24bad0, 0x98)
 void type_random_map_generator::count_castles()
 {
@@ -10436,18 +11231,17 @@ void type_random_map_generator::count_castles()
     }
 }
 
-// The river and road callers share the invalid-predecessor constructor,
-// GetMapItem(0, 0), and whole-map cost reset. This ordinary helper preserves
-// those source calls; retail expands both in createRoads but retains them at
-// createRiverToJoin +0x2f/+0x3d. RMG has no Dreamcast counterpart, so the
-// role name and linkage remain inferred from retail callers.
-// Written as the /Od SoD 3.1 game has it (0x61c160, byte-equal at /Od):
-// the count declared first, the product of the three map accessors (Mac
-// 0x24bb78..0x24bb8c multiplies width by height, then by the level count)
-// and each cell reset through set_distance_to_center(32000, position). The
-// earlier width and height locals and the reset helper (cost 118) were
-// fitted to the river callers; this body costs 110 and, with the folded
-// cost words, keeps createRoads and both river searches exact.
+// Forgets every cell's movement cost and predecessor before a road or
+// river search.
+//
+// Evidence: The river and road callers share the invalid-predecessor
+// constructor, get_square(0, 0) and the whole-map cost reset; retail
+// expands both in createRoads but retains them at createRiverToJoin
+// +0x2f/+0x3d. Written as the /Od SoD 3.1 game has it (0x61c160,
+// byte-equal at /Od): the count declared first, the product of the three
+// map accessors (Mac 0x24bb78..0x24bb8c multiplies width by height, then by
+// the level count) and each cell reset through
+// set_distance_to_center(32000, position).
 MAC_ADDRESS(0x24bb68, 0x78)
 void type_random_map_generator::resetMovementCosts()
 {
@@ -10461,23 +11255,33 @@ void type_random_map_generator::resetMovementCosts()
     }
 }
 
-// Complete's road-target pass at 0x548290 invokes this flood once for each
-// prospective source.  Retail proves the source-level worklist shape: two
-// parallel vectors sorted by descending cost, special transitions through
-// one-way/two-way monoliths and underground gates, then eight-neighbour road
-// relaxation.  The Dreamcast build has no RMG compiland.
-// Written as the /Od SoD 3.1 game has it (0x61c230, byte-equal at /Od):
-// every local at function scope in its frame order except the two entrance
-// blocks' type and traits; one cell pointer for the current cell, the
-// monolith destinations and the neighbours; the monolith tests as nested
-// ifs reading the table entry each time; the water and passability tests
-// as separate continues; the off-road cost first; the diagonal factor as
-// `stepCost += stepCost * 2` (lea, where `*= 3` is an imul). Both images
-// are exact. Retail's last insertion expands its count insert: with the
-// cost words as nested records set_distance_to_center cost 41, a charged site,
-// and that needed braced if bodies and more (root cost 1143 against 1122);
-// as bitfields of the cell it costs 39, a free site, and the plain body
-// (1106) fits.
+// Measures the road cost of every cell from one road target, a Dijkstra
+// search over land. A step along an existing road costs
+// RMG_ROAD_ALONG_ROAD_COST, any other RMG_ROAD_OFF_ROAD_COST, and three
+// times that diagonally:
+//
+//      60 20 60        the step costs off road; from road onto road
+//      20  . 20        they are 6 and 2
+//      60 20 60
+//
+// Water and impassable cells are not entered, an entrance that blocks the
+// way neither; an entrance approached from below is entered and left only
+// below and beside it (as in floodConnectionCosts). A monolith leads to
+// every monolith of its kind and subtype for RMG_ROAD_MONOLITH_COST, a
+// subterranean gate to the cell on the other level for RMG_ROAD_GATE_COST.
+// Each cell keeps its cost and the cell it was reached from.
+//
+// Evidence: createRoads (0x548290) runs this flood for each source. Written
+// as the /Od SoD 3.1 game has it (0x61c230, byte-equal at /Od): every local
+// at function scope in its frame order except the two entrance blocks' type
+// and traits; one cell pointer for the current cell, the monolith
+// destinations and the neighbours; the monolith tests as nested ifs reading
+// the table entry each time; the water and passability tests as separate
+// continues; the off-road cost first; the diagonal factor as `stepCost +=
+// stepCost * 2` (lea, where `*= 3` is an imul). Retail's last insertion
+// expands its count insert: with the cost words as bitfields of the cell
+// set_distance_to_center costs 39, a free site, and the plain body (1106)
+// fits.
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
 OD_ADDRESS(0x61c230, 0x73a)
@@ -10591,18 +11395,26 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
     }
 }
 
-// Retail's road-target pass 0x548290 passes a position by value followed
-// by the road kind (0x5483ed..0x548408). This predecessor walk paints only
-// same-level cardinal runs and restarts its map view at a diagonal or level
-// transition. Reaching zero movement cost ends the walk and returns whether
-// any painter was constructed. The source spelling is a Complete-only role.
-// The stack adapter at 0x548120 is the natural construction site for its
-// concrete vtable and deleting wrapper; both cleanup exits restore 0x640a20.
-// The map editor's /O1 copy (exact) shows the source shape: the existing-road
-// walk tests its looked-up cell at the top of a while (1) loop, which VC6
-// does not rotate, and the run test compares previous against position.
-// SoD 0x61cb40 reads movement costs and previous tiles through the item
-// accessors. Both TTilePoints take the coordinates directly.
+// Draws a road from a target back along the predecessors of the last
+// mark_road_distances to its source. Cells that already have this road are
+// passed over; each straight run of new road is one stroke of the road
+// painter, and a diagonal step or a gate to the other level starts a new
+// one. Returns whether any road was drawn.
+//
+//     T . . . . . . .        T the target, S the search's source
+//     = = = = . . . .        = the road drawn back along the
+//     . . . . = = = .          predecessors: three strokes here,
+//     . . . . . . . = S        each diagonal step starts the next
+//
+// Evidence: createRoads passes a position by value followed by the road
+// kind (0x5483ed..0x548408). The stack adapter at 0x548120 is the natural
+// construction site for its concrete vtable and deleting wrapper; both
+// cleanup exits restore 0x640a20. The map editor's /O1 copy (exact) shows
+// the source shape: the existing-road walk tests its looked-up cell at the
+// top of a while (1) loop, which VC6 does not rotate, and the run test
+// compares previous against position. SoD 0x61cb40 reads movement costs and
+// previous tiles through the item accessors. Both TTilePoints take the
+// coordinates directly.
 VA(0x00548040, 0x244)
 MAC_ADDRESS(0x24c3c4, 0x2bc) // anchor-callee 0x548408 + adapter/painter vtables; retail-only
 OD_ADDRESS(0x61cb40, 0x2e3)
@@ -10649,10 +11461,19 @@ bool type_random_map_generator::make_road(type_3d_point position, TRoadType road
     return painted;
 }
 
-// Retail 0x549c98 connects every ordered target pair using one random road
-// style. A successful draw changes traversal costs for subsequent targets.
-// Exact with a copied destination and the shared scalar-volume reset.
-// A destination reference leaves different register homes.
+// Draws the roads. One road kind, drawn at random (dirt, gravel or
+// cobblestone), serves the whole map. The road targets (town and shipyard
+// entrances) are joined in order: from each target the road costs are
+// measured, and a road is drawn to every later target it reaches. After
+// each road drawn the costs are measured again, so later roads follow the
+// new ones.
+//
+// Retail bug: with no road target, size() - 1 wraps to the largest
+// unsigned value and the loop reads targets from the empty list (0x5482dd
+// decrements the size and compares unsigned).
+//
+// Evidence: make_map calls this at 0x549c98. The destination is a copy; a
+// reference leaves different register homes.
 VA(0x00548290, 0x26E)
 MAC_ADDRESS(0x24c6d4, 0x1d8)
 void type_random_map_generator::createRoads()
@@ -10692,25 +11513,32 @@ void type_random_map_generator::createRoads()
     }
 }
 
-// Retail 0x5498de routes from a water-wheel trigger to a river join target,
-// then paints the predecessor chain. Role-derived name; no DC RMG counterpart.
-// This search omits the outlet search's near-river and direction vetoes.
-// Its targets include existing rivers and the natural objects marked as joins.
-// Mac 0x24c99c..0x24c9c8 and 0x24cd84..0x24cda8 copy complete positions
-// into the by-value map query, as do the two intermediate flood queries.
-// At 0x24c9cc..0x24ca28, an invalid position is constructed and then copied
-// to a separate formal before the cost/predecessor writes: set_distance_to_center.
-// Keep all four queries, that seed setter and the canonical helper calls.
-// The open-list test is size() > 0: the map editor's /O1 copies of both
-// river searches branch on it with an unsigned jbe, where empty() emits je
-// (the /O2 game folds both spellings to je).
-// Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
-// as routeRiverBedTowardExit is: the locals up front in its frame order, the
-// cell read through the routing accessors, the bounds and painter points
-// from the position fields, the water/rock and snow tests as separate
-// continues, the painter through its forwarder. Both images are exact
-// (the earlier accessor-read body lost the game copy, 93.09, once the
-// movement word's setter became a free site).
+// Draws a river from a water wheel's entrance to the nearest place a river
+// may join: an existing river, a lake, a mountain or a gem mine
+// (mark_water_sources). The search goes east, south, west and north over
+// land other than rock, staying on snow for an icy river from snow and off
+// it otherwise; each step costs a random 1 to 32, 30 more onto a road, so
+// rivers wander and avoid roads. It stops at the first join target it
+// reaches, and the river is drawn from there back to the wheel.
+//
+// Retail bug: when the search runs out without reaching a join target, the
+// last cell it looked at is tested instead. If that cell is a join target
+// the search never reached, the drawing follows its unset predecessor
+// (-1, -1, -1) off the map, as in routeRiverBedTowardExit.
+//
+// Evidence: make_map's river pass calls this at 0x5498de. Mac
+// 0x24c99c..0x24c9c8 and 0x24cd84..0x24cda8 copy complete positions into the
+// by-value map query, as do the two intermediate flood queries. At
+// 0x24c9cc..0x24ca28 an invalid position is constructed and then copied to
+// a separate formal before the cost/predecessor writes:
+// set_distance_to_center. The open-list test is size() > 0: the map
+// editor's /O1 copies of both river searches branch on it with an unsigned
+// jbe, where empty() emits je. Written as the /Od SoD 3.1 game has it
+// (0x61d1b0, byte-equal at /Od), as routeRiverBedTowardExit is: the locals up
+// front in its frame order, the cell read through the routing accessors,
+// the bounds and painter points from the position fields, the water/rock
+// and snow tests as separate continues, the painter through its
+// forwarder.
 VA(0x00548500, 0x533)
 MAC_ADDRESS(0x24c8ac, 0x588)
 OD_ADDRESS(0x61d1b0, 0x4c5)
@@ -10801,14 +11629,27 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     }
 }
 
-// Retail-only coastal target test: three water cells across the shore,
-// three dry entrance-free cells beside them, then four cells inland.
-// Preserve retail's asymmetric x > width versus y >= height bounds check.
-// The last inland cell gains a river target and an approach-direction bit.
+// Makes a river mouth target on a coast, if the shore suits: for a water
+// cell w and a cardinal direction (east here), w and its two neighbours
+// across must be water, the three cells beside them dry and without an
+// entrance, and the four cells inland too. The fourth inland cell becomes an
+// outlet target for routeRiverBedTowardExit, closed on its coast side, so
+// that a river reaches it from inland and its delta can face the sea.
+//
+//     ~ d
+//     w d . . M        ~ water, d dry, . dry and inland,
+//     ~ d              M the mouth target, closed towards w
+//
+// Retail bug: the x test rejects only x > width (y >= height is right), so
+// a strip ending one past the map's east edge reads the first cell of the
+// next row, or past the map on the last row of the last level.
+//
+// Evidence: Retail compares x with jg (0x548ab4) and y with jge (0x548ac7).
+// The last inland cell gains the outlet mark and an approach-direction bit.
 // SoD uses one counter for all three walks. Its two operator+ calls
 // construct new positions, while each step updates the position in place
-// through the free operator+= at 0x61dc30. Mac 0x24d114..0x24d138
-// reloads the step from the inland direction before the last translation.
+// through the free operator+= at 0x61dc30. Mac 0x24d114..0x24d138 reloads the
+// step from the inland direction before the last translation.
 VA(0x00548A40, 0x222)
 MAC_ADDRESS(0x24ce88, 0x404)
 OD_ADDRESS(0x61d810, 0x344)
@@ -10871,7 +11712,10 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
     item->set_water_sink(true);
 }
 
-// Written as the /Od SoD 3.1 game has it (0x61dcd0): the first cell and the
+// Marks where rivers may end: river mouths on suitable coasts
+// (markRiverCoastTarget) and every cell of the map's edge.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x61dcd0): the first cell and the
 // extents through the map's accessors, a non-water cell skipped by continue.
 VA(0x00548C70, 0x17D)
 MAC_ADDRESS(0x24d28c, 0x264)
@@ -10907,26 +11751,41 @@ void type_random_map_generator::mark_river_sinks()
         m_progress->increment(1000);
 }
 
-// The view-map constructor takes the fourth level-count argument retained by
-// Mac 0x24db6c/0x24dba8 (its single-plane default emits identical bytes).
-// The river delta is placed at a translated outlet: Mac 0x24dd44..0x24ddac
-// copies the outlet and an 8-byte offset entry as operator+'s by-value
-// operands. The offset table is therefore a type_2d_vector array (a class with
-// a constructor and no destructor: VC6 registers the bare-`ret` atexit
-// callback 0x549790).
-// Written as the /Od SoD 3.1 game has it (0x61dfa0, byte-equal at /Od /ZI):
-// the locals declared up front in that frame order, one index for the
-// opposite side and the delta choice, the bounds tested in place, the cell
-// read through type_map_square's routing accessors, the delta prototype through
-// getRecommendedTerrainMask's const subscript, the painter through its
-// forwarder, the step's direction doubled by a shift. Both images are
-// exact: retail calls the position constructor inside both operator+
-// sites, expands type_object's clearPlacementMarks and bitset<10>::test,
-// which takes the /Od constructor (0x5fd6f0, the point default-constructed
-// and the three coordinates assigned in the body; 95.51 alone), the /Od
-// resetMovementCosts and the cost words folded into the cell (2026-12-11).
-// Retail 0x630000 has seven unwind actions in the same destructor order
-// as the reconstructed object.
+// Draws the river bed from beside a water wheel to an outlet: a river
+// mouth on the coast or the map's edge (mark_river_sinks), or a river
+// drawn before. The search starts from three cells (the source, the cell
+// above it and the one above and right) and goes as createRiverToJoin's does, but
+// keeps a cell's width away from other rivers and does not enter a cell
+// from a closed side. At a mouth the river delta of the approach side is
+// placed (g_rmgLandRiverDeltaIndex) and the river runs on into the coast
+// cell; every cell of the new river becomes an outlet for later rivers.
+//
+//     W . . . .          W the water wheel, s the start beside it
+//     s = = . .          = the river bed, M the mouth, D its delta
+//     . . = = = M D ~ ~  ~ the sea
+//
+// Retail bug: when the search runs out without reaching an outlet, the last
+// cell it looked at is tested instead. If that cell is an outlet the search
+// never reached, the drawing follows its unset predecessor (-1, -1, -1) and
+// reads the map out of bounds: sampled maps crashed in
+// type_river_map::getTileRiverType at 0x53284f
+// (docs/reference/rmg-undefined-behavior.md).
+//
+// Evidence: 0x5492a7..0x5492b2 tests the last cell's outlet flag with no
+// separate success state. The view-map constructor takes the fourth
+// level-count argument retained by Mac 0x24db6c/0x24dba8. The river delta is
+// placed at a translated outlet: Mac 0x24dd44..0x24ddac copies the outlet
+// and an 8-byte offset entry as operator+'s by-value operands, so the offset
+// table is a type_2d_vector array (VC6 registers the bare-`ret` atexit
+// callback 0x549790). Written as the /Od SoD 3.1 game has it (0x61dfa0,
+// byte-equal at /Od /ZI): the locals declared up front in that frame order,
+// one index for the opposite side and the delta choice, the bounds tested in
+// place, the cell read through type_map_square's routing accessors, the
+// delta prototype through getRecommendedTerrainMask's const subscript, the
+// painter through its forwarder, the step's direction doubled by a shift.
+// Retail calls the position constructor inside both operator+ sites with
+// the /Od constructor (0x5fd6f0). Retail 0x630000 has seven unwind actions
+// in the same destructor order as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
@@ -11096,6 +11955,8 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     }
 }
 
+// Marks the places rivers may join: every mountain, lake and gem mine, at
+// its entrance or the middle of its footprint.
 VA(0x005497A0, 0xCE)
 MAC_ADDRESS(0x24dff0, 0x18c)
 void type_random_map_generator::mark_water_sources()
@@ -11132,7 +11993,11 @@ void type_random_map_generator::mark_water_sources()
         m_progress->increment(1000);
 }
 
-// Written as the /Od SoD 3.1 game has it (0x61ef20): the locals declared
+// Draws the rivers: after the join and outlet marks, every water wheel
+// gets a river from its entrance to the nearest join, and a river bed from
+// two cells west of its entrance to an outlet.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x61ef20): the locals declared
 // first in that frame order, other objects skipped by continue.
 VA(0x00549870, 0xB1)
 MAC_ADDRESS(0x24e17c, 0x118)  // MAC_ABSTRACTION_FROM(tokens1:f7c5a79a55c8,82.1429): the trigger cell is Loki's TPoint<unsigned int> (queue item 36); CodeWarrior keeps the class copy in registers where retail Mac stores it to the stack (accessor and constructor spellings score the same); Windows stays exact
@@ -11216,22 +12081,52 @@ bool type_random_map_generator::hasPlayerTowns() const
 }
 #endif
 
-// Retail 0x54bf60 calls this Complete-only coordinator. Preserve the player
-// ordering, separate town passes, two connection-cost passes, and final
-// coastal/decorative/road/river order. No Dreamcast counterpart exists.
-// Mac 0x24e37c reloads the selected template through m_templates on each
-// loop test; 0x24e320 consumes that same indexed receiver for the town slot.
-// Keeping those ordinary indexed accesses (rather than a cached template
-// pointer) recovers the selected-index lifetime across string assignment.
-// All 69 Windows CFG blocks and ordered calls now reproduce exactly. Slot
-// initialization, callbacks and canonical container helpers stay intact.
-// The slot arrays are memset calls in h3maped (/O1 has no intrinsic) and
-// bzero on Mac; the index map is a counted loop there (rep stos, Mac's
-// stw loop) whose index is the player counter, as Mac reuses r29. The
-// primary-town tally is its own helper (Mac 0x24bad0, h3maped 0x4aadd2).
-// Written as the /Od SoD 3.1 game has it (0x61f0c0): one index for every
-// loop and one counter for the player list and both slot scans.
-
+// Generates the map. A template that suits the request is drawn at random
+// and the players are seated in its player zones: the fixed human seats
+// first, then the other colours, humans in the human zones in order and
+// everyone else in the player zones still free.
+//
+//   template player number - 1    0     1     2     3
+//   zone kind                     H     H     C     C
+//   request: 1 human (blue fixed), 2 computers
+//   players, fixed humans first   blue  red   tan   green ...
+//   humans to human zones         blue
+//   the rest to the free zones          red   tan
+//
+// Then the stages run in this order:
+//
+//   place_zones            lay the zones out and fit them to the map
+//   create_zones           per level: the Voronoi partition, water zones,
+//                          boundaries, the zone graph
+//   paintZoneTerrain       islands, rock, water and each zone's terrain
+//   place_first_town       each zone's main town,
+//   place_towns            then its other towns
+//   prepareZoneConnections branching paths, zone walls, water islands,
+//                          the path network and the connections with
+//                          their crossings, shipyards, gates, portals and
+//                          guards
+//   fill_junction_zone     land junctions become corridors
+//   place_mines            mines, their guards and piles
+//   count_castles          main towns per town type
+//   buildZoneConnectionPaths  the path network again
+//   place_treasures        each zone's guarded treasure groups, seer huts
+//                          and keymaster's tents
+//   mark_rock, mark_beach  the underground's rock, the coast flags
+//   place_obstacles        scenery wherever an obstacle was asked for
+//   createRoads            roads between the towns and shipyards
+//   createRivers           rivers from the water wheels
+//
+// Evidence: type_map_generator::make_map (0x54bf60) calls this. Mac
+// 0x24e37c reloads the selected template through m_templates on each loop
+// test; 0x24e320 consumes that same indexed receiver for the town slot.
+// Those indexed accesses (rather than a cached template pointer) recover
+// the selected-index lifetime across string assignment. The slot arrays
+// are memset calls in h3maped (/O1 has no intrinsic) and bzero on Mac; the
+// index map is a counted loop there (rep stos, Mac's stw loop) whose index
+// is the player counter, as Mac reuses r29. The primary-town tally is its
+// own helper (Mac 0x24bad0, h3maped 0x4aadd2). Written as the /Od SoD 3.1
+// game has it (0x61f0c0): one index for every loop and one counter for the
+// player list and both slot scans.
 VA(0x00549930, 0x37B)
 MAC_ADDRESS(0x24e294, 0x41c)
 bool type_random_map_generator::make_map()
@@ -11333,55 +12228,68 @@ bool type_random_map_generator::make_map()
     return true;
 }
 
-// Complete's random-map pipeline calls this routine immediately before the
-// generated terrain/object stream is emitted.  The format switch, description
-// fragments, player records, team assignment, and packed availability masks
-// are all read directly from retail's stream-write CFG.  The Dreamcast port
-// has no RMG compiland; the class offsets and serialization order are
-// retail-byte facts.
-// Typed scalar/string writes, shared bit encoding and dimension queries
+// Writes the map file's header:
+//
+//   format number      14, 21 or 28 for RoE, AB and SoD (game.h's
+//                      EMapFormatVersion)
+//   1, the size, whether there is an underground level
+//   name               "Random Map"
+//   description        template, seed, size, levels, players, water and
+//                      monsters, the edition, who is human and their towns
+//   difficulty 1       and from AB a level limit of 0
+//   8 players          who may be human and who may play at all, the town
+//                      types allowed (two bytes from AB), the main town if
+//                      any, and the hero fields left empty
+//   -1, -1             the standard victory and loss conditions
+//   teams              0, or their number and each player's team
+//   heroes             a bit for each hero a map may use (fewer in RoE);
+//                      from AB 4 and from SoD 1 more zero bytes; 31 zero
+//                      bytes
+//   artifacts          from AB the disabled ones: every combination
+//                      artifact and part of one, Armageddon's Blade and the
+//                      Vial of Dragon Blood
+//   SoD                no spells or skills disabled, no hero customized
+//
+// A player may be human if a human zone with a main town is theirs and the
+// request has room: human seats beyond the requested humans become computer
+// seats, from the last colour down, fixed humans excepted. The players are
+// then counted again from what is written; with no team count given each
+// player is a team, and with no computers there are at least two human
+// teams.
+//
+// Evidence: The format switch, description fragments, player records, team
+// assignment, and packed availability masks follow retail's stream-write
+// CFG. Typed scalar/string writes, shared bit encoding and dimension queries
 // restore the pre-c_str width/level loads. The hero-flag inversion is an
-// std::transform in this body, as Mac 0x24f2c8 expands it here; a separate
-// wrapper and the open-coded final zero writes starve the artifact copy's
-// retained test/set boundary.
-// The retained editor writers now match all six mask sizes independently.
-// The name and description are written as a length prefix and payload in
-// line: h3maped's /O1 veto (limit 12 for two arguments) refuses a
-// two-statement string writer, yet retail expands both, as Mac does with
-// its repeated strlen. Mac 0x24eafc and h3maped 0x4acabf clear five arrays
-// in this order; the fourth is never read (Mac r1+0x2e4, editor ebp-0x70),
-// and the game's /O2 drops its intrinsic fill.
+// std::transform in this body, as Mac 0x24f2c8 expands it here. The name and
+// description are written as a length prefix and payload in line: h3maped's
+// /O1 veto (limit 12 for two arguments) refuses a two-statement string
+// writer, yet retail expands both, as Mac does with its repeated strlen.
 // Mac 0x24f588..0x24f5c8 builds a bitset reference temporary for bits 128
-// and 127, as for the loop's assignments, so both are reference
-// assignments rather than direct set calls; Mac 0x24f694..0x24f6a4 forms
-// the legacy copy's end by adding 129 to a fresh zero-offset iterator,
-// which also restores retail's memory-held end owner in the copy loop.
-// The seven multibyte scalar writes use the little-endian writer. Mac
-// 0x24e840 and 0x24edd8 stage the version and alignment with reversed
-// stores. VC6 then expands the artifact proxy's range error and emits
-// retail's five string cleanups, including state 1 at 0x54a81d.
-// SoD 0x61f764..0x61f7ae sets a local format number before the by-value
-// write. The unused player flags precede legalAlignments in the frame.
-// The two arrays are cleared in reverse declaration order.
-// SoD uses iterator addition by const reference for the legacy end
-// (0x62ba60). Keeping the zone skips and team count updates in
-// compound statements lets VC6 expand the range check at 0x54a81d.
-// The empty spell and skill masks are temporaries: h3maped retail homes the
-// 28-bit mask where a named local takes a fresh slot (editor 99.88 ->
-// 99.99%; the game is byte-flat).
-// h3maped retail clears a fifth eight-byte player array at [ebp-0x70]
-// between legalAlignments and mainTowns (memset call) and never reads it;
-// the game's inline memset of it is dead and dropped. Mac 0x24eb04..0x24eb34
-// likewise clears five arrays (five bzero calls). Removing it as dead
-// lowered the editor to 97.10. SoD reuses [ebp-0x21c] for the description,
-// zones, reverse scan and player records (0x61f923, 0x61fb00, 0x61fcb3,
-// 0x61fd63). The editor keeps the index at -0x14 and generatedHumanTowns
-// at -0x24. The artifact loop has its own counter.
+// and 127, as for the loop's assignments; Mac 0x24f694..0x24f6a4 forms the
+// legacy copy's end by adding 129 to a fresh zero-offset iterator, which
+// also restores retail's memory-held end owner in the copy loop. The seven
+// multibyte scalar writes use the little-endian writer. Mac 0x24e840 and
+// 0x24edd8 stage the version and alignment with reversed stores. VC6 then
+// expands the artifact proxy's range error and emits retail's five string
+// cleanups, including state 1 at 0x54a81d. SoD 0x61f764..0x61f7ae sets a
+// local format number before the by-value write. SoD uses iterator addition
+// by const reference for the legacy end (0x62ba60). Keeping the zone skips
+// and team count updates in compound statements lets VC6 expand the range
+// check at 0x54a81d. The empty spell and skill masks are temporaries:
+// h3maped retail homes the 28-bit mask where a named local takes a fresh
+// slot. Mac 0x24eafc..0x24eb34 and h3maped 0x4acabf clear five player
+// arrays in this order (five bzero or memset calls); the game's /O2 drops
+// the dead one's fill. SoD reuses [ebp-0x21c] for the description, zones,
+// reverse scan and player records (0x61f923, 0x61fb00, 0x61fcb3, 0x61fd63).
+// The editor keeps the index at -0x14 and generatedHumanTowns at -0x24. The
+// artifact loop has its own counter.
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::write_header(TAbstractFile* outfile)
 {
-    // Retail bug: other versions leave the format number uninitialized.
+    // Retail bug: a map version other than the three leaves the format
+    // number unset, and the file starts with whatever the stack held.
     int version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
@@ -11410,8 +12318,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_long(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
-    // Retail places description at [ebp-0x324] and mainTowns at
-    // [ebp-0x130]; their 0x1f4-byte separation proves the 500-byte extent.
+    // Evidence: Retail places description at [ebp-0x324] and mainTowns at
+    // [ebp-0x130]; their 0x1f4-byte separation shows the 500-byte extent.
 #if defined(HOMM3_RMG_HOTFIX)
     // With the name capped at 255 characters, a description fits in 1024.
     char description[1024];
@@ -11419,7 +12327,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     if (m_templateName.size() > maxTemplateNameLength)
         m_templateName.resize(maxTemplateNameLength);
 #else
-    // Retail bug: unchecked sprintf/strcat can overflow this buffer.
+    // Retail bug: nothing bounds the description: a long template name, or
+    // eight human seats each with a chosen town, writes past these 500
+    // bytes on the stack (sprintf at 0x549df6, then unbounded appends).
     char description[500];
 #endif
     sprintf(
@@ -11474,7 +12384,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                 DATA_COMPGEN(0x00682820, rmgIsHuman, "\xce\xaa\xc8\xcb\xc0\xe0\xcd\xe6\xbc\xd2"));
         }
 
-        if (m_townChoices[index] != -1) {
+        if (m_townChoices[index] != eTownNeutral) {
             strcat(
                 description,
                 DATA_COMPGEN(0x0066032C, rmgListSeparator, ", "));
@@ -11485,9 +12395,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
                     0x0068280C, rmgTownChoiceIs, "\xb5\xc4\xbb\xf9\xb5\xd8\xce\xaa"));
             strcat(
                 description,
-                // Retail 0x549fba reuses the player-index byte offset for
-                // this lookup, as it does for the preceding color name.
-                // Retail bug: preserve that description bug when another town was chosen.
+                // Retail bug: the town named is the one numbered like the
+                // player (red castle, blue rampart, ...), not the town
+                // chosen; 0x549fba indexes g_rmgTownNames by the player.
                 g_rmgTownNames[index]);
         }
     }
@@ -11502,6 +12412,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
     unsigned char canBeHuman[kNumPlayers];
     unsigned char canBeComputer[kNumPlayers];
+    // Dead in retail (never read; confirmed in Complete): a fifth player
+    // array, cleared by the map editor and Mac and by nothing in the game.
     unsigned char unusedPlayerFlags[kNumPlayers];
     int legalAlignments[kNumPlayers];
     type_3d_point mainTowns[kNumPlayers];
@@ -11691,7 +12603,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         disabledArtifacts[artifactIndex] =
             akArtifactTraits[artifactIndex].m_comboType != -1;
     }
-    // Retail 0x54a78d/0x54a790 sets bit 0 of word 4 and bit 31 of
+    // Evidence: Retail 0x54a78d/0x54a790 sets bit 0 of word 4 and bit 31 of
     // word 3, relative to the bitset base at [ebp-0x64]: IDs 128 and 127.
     disabledArtifacts[eArtifactArmageddonsBlade] = true;
     disabledArtifacts[eArtifactVialOfDragonBlood] = true;
@@ -11719,7 +12631,14 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     }
 }
 
-// Written as the /Od SoD 3.1 game has it (0x620830): one index for the team
+// Shares the players among teamCount teams, numbered from firstTeam, as
+// evenly as possible: the teams' sizes are fixed first (the first teams
+// take the extra players), then each player in colour order joins a random
+// team that still has room.
+//
+//   5 players, 2 teams:   sizes 3 and 2
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x620830): one index for the team
 // sizes and the players, one count for the non-empty teams and the pick.
 VA(0x0054AB40, 0xAD)
 MAC_ADDRESS(0x24e6b0, 0x124)
@@ -11761,6 +12680,12 @@ static void assignRmgTeams(
     }
 }
 
+// Writes one prototype into the map file's table: its picture's name, the
+// passability and entrance masks (6 bytes each), the allowed and
+// recommended terrains (2 bytes each, a bit per terrain), the object type
+// and subtype (4 bytes each), its category, whether it is an underlay, and
+// 16 zero bytes.
+//
 // H3M stores each fixed 8x6 footprint in reverse row/column order, packed
 // least-significant bit first. On the map that is reading order: North is up,
 // numbers are bit indices, byte k holds row k and P is the object's position.
@@ -11768,11 +12693,12 @@ static void assignRmgTeams(
 //    8  9 .. 14 15
 //   ..
 //   40 41 .. 46  P   (bit 47)
-// Both footprint passes restart the bit counter. Written as the /Od SoD 3.1
-// game has it (0x620e40, byte-equal at /Od /ZI): the name's length(), the
-// locals in that frame order, the terrain scans reusing x through Loki's
-// getTerrainMask and the masks' const subscripts. Editor 99.65 -> 100; the
-// game stays exact.
+// Both footprint passes restart the bit counter.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x620e40, byte-equal
+// at /Od /ZI): the name's length(), the locals in that frame order, the
+// terrain scans reusing x through Loki's getTerrainMask and the masks'
+// const subscripts.
 VA(0x0054AE30, 0x2C5)
 MAC_ADDRESS(0x24f980, 0x398) // MAC_ABSTRACTION_FROM(tokens1:faace9822d6e,22.7371): retail Mac 0x24fa14..0x24fa24 maps each cell as subfic 6-y, slwi 3, subf x, addi -1, the (height - y) * width - x - 1 form of Loki's TObjectType::_getBitPos now in objecttype.h; the candidate emits that sequence with permuted bit/x/y registers. Mac comparison scores 20.5128.
 OD_ADDRESS(0x620e40, 0x348)
@@ -11825,29 +12751,27 @@ static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototy
     outfile->write(reserved, sizeof(reserved));
 }
 
-// Retail stream order: header, zero reserved count, every cell, prototype
-// indices and records, then placed objects in two trait-ordered passes.
-// +0x4a8/+0x7f8 are objectPrototypes[71/124]. Their first entries occupy
-// reserved prototype slots 0 and 1; referenced prototypes start at slot 2.
-// All names below are provisional Complete-only roles, proved by offsets.
-// The final four-byte reserved field goes through a separate encoded slot
-// (Mac 0x250028), then the write count is tested before returning a byte.
-// Residual: both prototype scans retain the vector owner (+0x34) rather than
-// retail's first-pointer address (+0x38); the member accesses compensate.
-// All call decisions and branch directions agree. Scalar/coordinate scopes,
-// vector reference/pointer bindings, result forms, shared/function-scoped
-// wire buffers, shared counter scopes, signedness, public begin/subscript
-// access, const vector receivers and property references do not close it;
-// no raw vector layout is used.
-// The native oracle also appends prototypes during serialization and rejects
-// cached loop sizes, so those per-iteration size queries must remain live.
-// Explicit bucket cursors with indexed, countdown or end-pointer bounds do
-// not recover the receiver bias; no vector-layout access is introduced.
-// write_long for the three counts (Mac 0x24fd40/0x24fe5c byte-swap
-// them as typed scalar writes) and a signed bucket index are flat too.
-// Written as the /Od SoD 3.1 game has it (0x620990): the cells walked from
-// get_square(0, 0) through the size accessors, one type and one index for
-// all four loops, the object loops skipping with continue.
+// Writes the generated map:
+//
+//   header             write_header
+//   0                  a zero count
+//   cells              every cell of every level, row by row (type_map_square::save)
+//   prototypes         their number, the random monster and the terrain
+//                      hole in slots 0 and 1, then every prototype an object
+//                      uses, numbered from 2 in the order of the type lists
+//   objects            their number, the decorations first, then the rest
+//   0                  a closing zero count
+//
+// Returns whether the last write succeeded.
+//
+// Evidence: +0x4a8/+0x7f8 are objectPrototypes[71/124]. The final
+// four-byte field goes through a separate encoded slot (Mac 0x250028), then
+// the write count is tested before returning a byte. The per-iteration
+// size queries stay live. write_long for the three counts (Mac
+// 0x24fd40/0x24fe5c byte-swap them as typed scalar writes). Written as the
+// /Od SoD 3.1 game has it (0x620990): the cells walked from get_square(0, 0)
+// through the size accessors, one type and one index for all four loops,
+// the object loops skipping with continue.
 VA(0x0054ABF0, 0x235)
 MAC_ADDRESS(0x24fd18, 0x350) // anchor-callee 0x54c05b + WriteMapHeader and map loops; retail-only
 bool type_random_map_generator::save(TAbstractFile* outfile)
@@ -11897,6 +12821,9 @@ bool type_random_map_generator::save(TAbstractFile* outfile)
     return write_long(outfile, 0);
 }
 
+// Draws a hero for a prison among those the map does not use yet: the
+// first RMG_PRISON_HERO_COUNT heroes from AB on, the RoE heroes before.
+// The hero is then taken; with none left there is no hero.
 VA(0x0054B100, 0x71)
 MAC_ADDRESS(0x250068, 0xd4)
 OD_ADDRESS(0x621260, 0xd3)
@@ -11931,20 +12858,22 @@ THeroID type_random_map_generator::pick_hero()
     return THeroID(hero);
 }
 
-// Quest-group placement calls this one-zone member at 0x54b33a. The
-// template connection vector has 0x1c-byte records; each destination's
-// leading index selects the generated zone. +0x40 is the relaxed distance.
-// The search compares the live relaxed distance and is spelled here, as in
-// update_zone_distances: both images expand it before one single-element
-// insert. The score goes through type_map_zone's accessors: their four candidate
-// sites after the pop leave the seed insert and pop erase as retail's calls
-// in the game (nested budget 907/16 and 801/13 against costs 64 and 70) and
+// Measures how many connections each zone is from origin, over the
+// template's connection graph; unreached zones stay at
+// RMG_QUEST_UNREACHED_DISTANCE.
+//
+// Evidence: placeQuestGroup calls this at 0x54b33a. The template connection
+// vector has 0x1c-byte records; each destination's leading index selects the
+// generated zone. +0x40 is the relaxed distance. The search compares the
+// live relaxed distance and is spelled here, as in update_zone_distances:
+// both images expand it before one single-element insert. The score goes
+// through type_map_zone's accessors: their four candidate sites after the
+// pop leave the seed insert and pop erase as retail's calls in the game and
 // let the editor's seed push_back escape its veto. Mac 0x250284..0x250298
-// keeps the queued zone's score address for its test and store, and its
-// shape now has retail's 132 instructions and ten calls.
-// Written as the /Od SoD 3.1 game has it (0x621370): all locals up front,
-// the connection's destination in its own local, and a continue for a
-// zone already as close.
+// keeps the queued zone's score address for its test and store. Written as
+// the /Od SoD 3.1 game has it (0x621370): all locals up front, the
+// connection's destination in its own local, and a continue for a zone
+// already as close.
 VA(0x0054B180, 0x174)
 MAC_ADDRESS(0x25013c, 0x210) // anchor-callee + zone/template layouts; retail-only
 void type_random_map_generator::calculateQuestZoneDistances(type_map_zone* origin)
@@ -11990,18 +12919,22 @@ void type_random_map_generator::calculateQuestZoneDistances(type_map_zone* origi
     }
 }
 
-// The quest-artifact worker's call at 0x54b6f4 passes its hut group and
-// original zone (ret 8). Distances become randomized ascending priorities;
-// junction/water/origin zones and unreachable scores are excluded. The
-// final loop calls the canonical treasure-group placement with spacing 1.
-// Single-element source insertion expands to retail's retained count-insert
-// call; direct count insertion expands further.
-// Guard scopes and all four signed/unsigned loop-index combinations are
-// flat. Sharing one zone pointer across the three phases recovers the
-// game's bytes. The score accessors shared with the distance relaxation
-// also make the editor copy exact. A 155,520-case oracle preserves stable
-// ties, exclusions, random calls, live bounds and early exit; five
-// corrupted controls fail.
+// Places a quest group (a seer hut, or a border guard and its treasure)
+// away from the zone it belongs to. The zones are ranked by their distance
+// from origin with a random tie-break, and tried from the lowest score up:
+//
+//   connections from origin   2       3       ...   1 (a neighbour)
+//   score                     20..29  30..39  ...   1000..1009
+//
+// so the hut goes two connections away if it can, its neighbours come
+// last, and the origin, junctions, water zones and zones beyond
+// RMG_QUEST_MAXIMUM_SCORE (the unreachable ones) never take it. The group
+// keeps only RMG_QUEST_GROUP_SPACING from other objects.
+//
+// Evidence: create_quest calls this at 0x54b6f4 (ret 8). Single-element
+// source insertion expands to retail's retained count-insert call. Sharing
+// one zone pointer across the three phases recovers the game's bytes; the
+// score accessors shared with the distance relaxation give the editor's.
 // Written as the /Od SoD 3.1 game has it (0x621620): the score is read
 // again for each use (no distance or priority locals), each exclusion is
 // its own test through get_definition()/get_terrain(), and the insertion
@@ -12048,34 +12981,33 @@ bool type_random_map_generator::placeQuestGroup(
     return false;
 }
 
-// Inline-budget note: retail keeps one type_random_map::get_square call inside
-// the expanded replaceObjectWithTreasure fallback. The caller's front-end size
-// (cb 620 here) sets that nested site's budget: cb 625 or more expands it, and
-// the by-value get_location() cell read reaches cb 628 with a cell binding. The
-// success path's ~type_random_map expansion, which retail inlines, needs cb
-// 636..641 plus one more free top-level site after the fallback (replay of the
-// homm3 vc6 predict-inline trace); no natural spelling supplied that site.
-// t_quest_artifact::finalize calls this member with its wrapper.
-// The pending hut, prototype reference counts, artifact traits at 0x660b68,
-// and generator masks fix ownership and selection semantics. Failure
-// substitutes ordinary treasure; success reserves the artifact and advances
-// the seer-hut prototype cursor. Complete-only.
-// Mac 0x2507c4..0x2507dc retains place_object and all three outline operations.
-// On failure, 0x250824 delegates removal and treasure replacement to the
-// same helper used by the key-tent fallback.
+// Gives a quest artifact its seer hut. The artifact the hut asks for is
+// drawn among the treasure-class artifacts not disabled and not yet asked
+// for; below RMG_LOW_QUEST_ARTIFACT_COUNT left, no further seer hut
+// treasures are offered, and with none left the object stays a random
+// artifact and the hut is not placed. The object becomes that artifact,
+// and the hut, alone in a treasure group, goes to another zone
+// (placeQuestGroup). If no zone takes it, a treasure of the hut's value
+// replaces the artifact (see t_quest_artifact::finalize). Otherwise the
+// artifact is used up and the next seer hut prototype takes its turn.
+//
+//   zone of the artifact          zone two connections away
+//     [artifact]   ...........>     [seer hut]  "bring me the artifact"
+//
+// Evidence: Retail keeps one type_random_map::get_square call inside the
+// expanded replaceObjectWithTreasure fallback, a budget decision of the
+// caller's front-end size. Mac 0x2507c4..0x2507dc retains place_object and
+// all three outline operations. On failure, 0x250824 delegates removal and
+// treasure replacement to the same helper used by the key-tent fallback.
 // Mac 0x25067c saves the chosen artifact before reusing the scan index for
 // prototypes; 0x2506f8..0x250730 preserves the get_location/lookup copies.
-// Keep that artifact lifetime: VC6 then reproduces the selection blocks.
-// The origin binds its map cell first, so the zone table loads after the cell
-// address as in retail and the refcount temporary takes ecx.
-// SoD 0x6218f0 counts eligible artifacts, reuses the count for the
-// random selection and saves the artifact before scanning prototypes.
-// The setter at 0x621d70 takes TArtifact. With that type the empty-pool
-// test as !available also retains Complete's final group destruction.
-// Writing available == 0 expands the destructor further (94.77%).
-// Compute x then y separately. With constructor arguments VC6 evaluates
-// the height first. The object supplies its position by reference and
-// the cell supplies the zone used for the lookup and the fallback.
+// The origin binds its map cell first, so the zone table loads after the
+// cell address as in retail and the refcount temporary takes ecx. SoD
+// 0x6218f0 counts eligible artifacts, reuses the count for the random
+// selection and saves the artifact before scanning prototypes. The setter at
+// 0x621d70 takes TArtifact; with that type the empty-pool test as !available
+// also retains Complete's final group destruction. x and y are computed
+// separately: with constructor arguments VC6 evaluates the height first.
 VA(0x0054B490, 0x42E)
 MAC_ADDRESS(0x250588, 0x360) // anchor-caller + artifact/group/generator fields; retail-only
 OD_ADDRESS(0x6218f0, 0x393)
@@ -12084,8 +13016,9 @@ bool type_random_map_generator::create_quest(t_quest_artifact* object)
     int available = 0;
     int index;
     type_seer_hut* seerHut = object->get_seer();
-    // Only treasure-class artifacts (retail tests bit 2 at 0x54b4db and
-    // 0x54b536).
+    // Only treasure-class artifacts.
+    //
+    // Evidence: retail tests bit 2 at 0x54b4db and 0x54b536.
     for (index = 0; index < kNumArtifacts; ++index) {
         if (akArtifactTraits[index].m_disabled)
             continue;
@@ -12136,27 +13069,24 @@ bool type_random_map_generator::create_quest(t_quest_artifact* object)
     return true;
 }
 
-// Complete-only helper called by type_key_tent::finalize at 0x5338e0.
-// Retail reserves the color before filling the group and releases it on failure.
-// Failed placement rolls back each group object's reservation before deletion.
-// The placement result is a local cleared before the fill: Mac 0x250a90
-// zeroes r27 and stores placeQuestGroup's result into it at 0x250b04, and
-// the map editor's copy keeps it in a byte home tested after the guard
-// delete. Keep the call to clear and the automatic group ownership;
-// the standalone color loops remain canonical (a shared color setter, an
-// inference from four repeated retail scans, is not adopted). Mac
-// 0x250910..0x250944 and 0x250a3c..0x250a7c test the loop bound at the
-// bottom and leave on a match: for loops with break, not while (a && b).
-// The origin cell is read through the object's position getter (Mac
+// Places a keymaster's tent's border guard: a border guard of the tent's
+// colour in front of a treasure group worth up to maxValue, placed as a
+// quest group away from the tent's zone (placeQuestGroup). The colour is
+// taken while the group is built and given back if it fails.
+//
+// Evidence: Called by type_key_tent::finalize at 0x5338e0. The placement
+// result is a local cleared before the fill: Mac 0x250a90 zeroes r27 and
+// stores placeQuestGroup's result into it at 0x250b04, and the map editor's
+// copy keeps it in a byte home tested after the guard delete. Mac
+// 0x250910..0x250944 and 0x250a3c..0x250a7c test the colour loops' bound at
+// the bottom and leave on a match: for loops with break, not while (a &&
+// b). The origin cell is read through the object's position getter (Mac
 // 0x250958..0x250998 copies the returned position into both nested by-value
 // lookups). Written as the /Od SoD 3.1 game has it (0x621e40): the index
-// declared before the colour, the properties through get_link(), the
-// cell's zone through get_zone_number() into a named index, and the rejection arm
-// (delete the guard) ahead of the placement arm. Game 97.23 -> 99.98; the
-// map editor stays exact. Residual (game): one label only, retail's call of
-// the group outline's destructor is the ICF-folded ~vector<widget*>, which
-// the normalizer does not name because retail keeps other identical copies.
-// Also byte-flat: m_disabledKeyTents as the Mac's std::vector<bool>.
+// declared before the colour, the properties through get_link(), the cell's
+// zone through get_zone_number() into a named index, and the rejection arm
+// (delete the guard) ahead of the placement arm. m_disabledKeyTents as the
+// Mac's std::vector<bool> compiles the same.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
 OD_ADDRESS(0x621e40, 0x382)
@@ -12203,15 +13133,20 @@ bool type_random_map_generator::placeKeyTentGuard(type_object* object, int maxVa
     return false;
 }
 
-// Callers retain ownership of the object.
-// Retail bug: the generator and the cell both test the iterator against
-// null. A missing object can pass end() to erase (0x54bc95, 0x54be6d).
+// Takes an object off the map: out of the generator's list and the counts,
+// off every cell of its footprint, and, for a border guard, its colour is
+// free again. The object is not deleted; the caller keeps it.
 //
-// SoD 3.1 reads the count at 0x6223e3, subtracts one and calls the
-// same setter as place_object at 0x6223f9. VC6 expands both calls.
-// SoD constructs the vector and two positions before fetching the
-// properties and position at 0x6222da and 0x6222e7. With the full
-// sequence VC6 also expands std::copy in the pointer vector erase.
+// Retail bug: the search in the generator's list is tested against null,
+// as type_map_square::remove's is, so an object the list does not hold
+// sends end() to erase, which writes past the vector (0x54bc95; the cells'
+// test at 0x54be6d).
+//
+// Evidence: SoD 3.1 reads the count at 0x6223e3, subtracts one and calls the
+// same setter as place_object at 0x6223f9; VC6 expands both calls. SoD
+// constructs the vector and two positions before fetching the properties and
+// position at 0x6222da and 0x6222e7. With the full sequence VC6 also expands
+// std::copy in the pointer vector erase.
 VA(0x0054BC50, 0x2AE)
 MAC_ADDRESS(0x250c1c, 0x2ac) // anchor-callee 0x5338e0/0x54b490; retail-only
 OD_ADDRESS(0x6222b0, 0x2db)
@@ -12278,8 +13213,8 @@ void type_random_map_generator::remove_object(type_object* object)
 // Dead in retail (never called; SoD 3.1 /Od 0x622650, unconfirmed in Complete):
 // Undo a placement using the tile flags saved by commitTreasureGroup.
 //
-// The name is provisional. The group has its objects at +0x28 and the
-// placement offset at +0x54. As in remove_object, the first three calls
+// Evidence: The name is provisional. The group has its objects at +0x28 and
+// the placement offset at +0x54. As in remove_object, the first three calls
 // construct a vector and two positions. The vector goes unused here.
 OD_ADDRESS(0x622650, 0x1e1)
 void type_random_map_generator::remove_block(type_treasure_block* group)
@@ -12321,15 +13256,16 @@ void type_random_map_generator::remove_block(type_treasure_block* group)
     group->destroy();
 }
 
-// Mac 0x250ec8 snapshots position before removing the object, then fills
-// its cell with treasure worth between value and 1.5 * value. The retained
-// callers are the key-tent fallback (0x23107c) and quest fallback (0x250824).
-// Both game callers expand it, so keep one visible ordinary source body.
-// The map editor's copy 0x4adef7 is a generator member: the callers pass the
-// generator in ECX, push object and value, and it returns with ret 8.
-// The zone index is read through type_map_square::get_zone_number(): the quest fallback's
-// expansion needs that inline site (see create_quest). The
-// key-tent fallback's expansion is unchanged by it.
+// Replaces an object with a treasure worth value to one and a half times
+// value at the same place (the object itself is only taken off the map).
+//
+// Evidence: Mac 0x250ec8 snapshots position before removing the object. The
+// retained callers are the key-tent fallback (0x23107c) and the quest
+// fallback (0x250824); both game callers expand it. The map editor's copy
+// 0x4adef7 is a generator member: the callers pass the generator in ECX,
+// push object and value, and it returns with ret 8. The zone index is read
+// through type_map_square::get_zone_number(): the quest fallback's
+// expansion needs that inline site (see create_quest).
 MAC_ADDRESS(0x250ec8, 0x118)
 void type_random_map_generator::replaceObjectWithTreasure(type_object* object, int value)
 {
@@ -12345,10 +13281,15 @@ void type_random_map_generator::replaceObjectWithTreasure(type_object* object, i
         place_object(replacement, position);
 }
 
-// Mac 0x251014..0x251054 records computer defaults before human defaults,
-// then an indexed eight-town initialization. Keep the scalar assignments in
-// the body and the town loop: the game lowers it to memset, while the editor
-// uses rep stosd. Both retail constructors are exact with this shared source.
+// A request for a random map of a size: by default two humans, no
+// computers, SoD format, average monsters, random water, no fixed human
+// seats and no town chosen. The scenario lobby and the map editor set the
+// rest before make_map.
+//
+// Evidence: Mac 0x251014..0x251054 records computer defaults before human
+// defaults, then an indexed eight-town initialization: the scalar
+// assignments are in the body with the town loop, which the game lowers to
+// memset while the editor uses rep stosd.
 VA(0x0054BF00, 0x57)
 MAC_ADDRESS(0x250fe0, 0x90) // anchor-callee 0x5862e8; Complete-only, thiscall ret 0xc
 OD_ADDRESS(0x6229d0, 0xb1)
@@ -12513,6 +13454,12 @@ bool type_random_map_generator::hasRequiredPrototypes() const
 }
 #endif
 
+// Generates a map into an open file. The monster strength moves the
+// zones' average to the lobby's setting (clamped to 1..5), fewer than two
+// players become one human and one computer, the generator is built (which
+// draws the water, reads the templates and seeds the random numbers from
+// the clock), the fixed human seats and chosen towns are handed over, and
+// the map is generated and written.
 VA(0x0054BF60, 0x130)
 MAC_ADDRESS(0x251070, 0x140)
 OD_ADDRESS(0x622ab0, 0x1d0)
@@ -12552,8 +13499,10 @@ type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, ty
     return result;
 }
 
-// Written as the /Od SoD 3.1 game has it (0x622d60): the result is a
-// function-scope local returned after the try block.
+// Generates a map into a new gzip file (compression level 6).
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x622d60): the result
+// is a function-scope local returned after the try block.
 VA(0x0054C090, 0x8C)
 MAC_ADDRESS(0x2511b0, 0x98)
 type_map_generator_error type_map_generator::make_map(const char* fileName, type_progress_bar* progress)
@@ -12568,29 +13517,27 @@ type_map_generator_error type_map_generator::make_map(const char* fileName, type
     return result;
 }
 
-// The branch queue naturally emits its destructor with list teardown expanded.
-// Retail carveBranchingPaths unwind thunk 0x62fdb8 passes its branch list
-// at EBP-0x68 to 0x54c6a0: the list destructor itself (77 bytes, delete
-// relocations at +0x23/+0x3a), byte-identical to the one the plain
-// std::list (718a79313, Mac evidence) emits. The former queue<list>
-// destructor claim had the same bytes and no longer has an emitted owner.
-// The list member operations below retain their own native owners.
-// Eight-byte coordinate values and 16-byte linked nodes identify list<type_2d_point>;
-// erase's iterator result is returned through a hidden stack pointer.
+// Evidence: Retail carveBranchingPaths' unwind thunk 0x62fdb8 passes its
+// branch list at EBP-0x68 to 0x54c6a0: the list destructor itself (77
+// bytes, delete relocations at +0x23/+0x3a), as the plain std::list emits
+// it. Eight-byte coordinate values and 16-byte linked nodes identify
+// list<type_2d_point>; erase's iterator result is returned through a hidden
+// stack pointer.
 VA_COMPGEN(0x0054C6A0, 0x4D, LIST_DTOR, type_2d_point)
 
 VA_COMPGEN(0x0054D000, 0x5E, LIST_INSERT_SINGLE, type_2d_point)
 
 VA_COMPGEN(0x0054D060, 0x36, LIST_ERASE_ITERATOR, type_2d_point)
 
-// Natural per-level queue cleanup emits all 69 retail bytes, including delete.
+// Evidence: The per-level branch list cleanup emits all 69 retail bytes,
+// including delete.
 VA_COMPGEN(0x0054D0A0, 0x45, LIST_ERASE_RANGE, type_2d_point)
 
 VA_COMPGEN(0x0054D0F0, 0x2D, LIST_BUYNODE, type_2d_point)
 
-// Mine's non-const terrain query retains the checked ten-bit test.
-// All 52 bytes and the _Xran call agree with retail 0x5166e0.
+// Evidence: Mine's non-const terrain query retains the checked ten-bit
+// test; all 52 bytes and the _Xran call agree with retail 0x5166e0.
 VA_COMPGEN(0x005166E0, 0x34, BITSET_TEST, Bitset10)
 
-// Retail's 129-bit setter is claimed from its identical canonical COMDAT in
+// Evidence: Retail's 129-bit setter is claimed from its identical COMDAT in
 // customcampaign.cpp; this TU expands it after removing the reference pin.

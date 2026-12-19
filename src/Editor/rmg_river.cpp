@@ -6,6 +6,11 @@
 #include "terrain.h"
 #include "terrain_type.h"
 
+// The shape of each of a river tileset's thirteen frames. Rivers have no
+// end or variant frames:
+//
+//   frame   0 1 2 3   4      5 6   7 8   9 10   11 12
+//   shape   SE        CROSS  ESW   NES   NS     EW
 DATA(0x00641140)
 static const TLineShape g_rmgRiverPatterns[13] = {
     LINE_SE, LINE_SE, LINE_SE, LINE_SE,
@@ -13,7 +18,8 @@ static const TLineShape g_rmgRiverPatterns[13] = {
     LINE_NES, LINE_NS, LINE_NS, LINE_EW,
     LINE_EW
 };
-// Name fitted to .bss order. Loki keeps this table private.
+// Evidence: The name is fitted to the .bss order. Loki keeps this table
+// private.
 DATA(0x0069E5D0)
 TLineTilesetTraits g_rmgRiverLineTileTraits(13, g_rmgRiverPatterns);
 
