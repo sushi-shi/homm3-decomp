@@ -62,6 +62,14 @@
 #include "widget.h"
 #include "window.h"
 #include "winmgr.h"
+// FLAGGED FOR CLEANUP (accepted for 100%): nothing here uses
+// campaignmusic.h. Its declarations keep CEnterNameEdit::OnKeyPress's
+// stack slots now that this file reads the game's shared precompiled
+// prefix, which numbers its own symbols one higher.
+//
+// Evidence: homm3 vc6 states 0x57cdc0 --knob handles. See
+// docs/cleanup/levers.md, "Name entry include".
+#include "campaignmusic.h"
 
 // Evidence: The next aligned object leaves 257 to 260 bytes for the map path.
 // The Windows path limit is inferred.

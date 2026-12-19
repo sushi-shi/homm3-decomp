@@ -27,32 +27,127 @@ being the only form that does, **unknown** when no image can show it.
 
 ## The game project
 
-VC6 automatic precompilation is enabled for all **145** C++ sources in
-Complete. The editor projects have their own settings. The evidence
-constrains the prefix of some files more closely than others.
+VC6 automatic precompilation (`/YX`) is on for all **145** C++ sources of
+Complete, as Developer Studio's Win32 application default has it. The
+editor projects have their own settings. The evidence constrains the
+prefix of some files more closely than others.
 
-| Files | Count | Project setting | Boundary |
+| Files | Count | Settings | Boundary |
 | --- | ---: | --- | --- |
-| Ordinary game sources | 130 | `/FIstring /YXstring` | Read through `<string>` |
-| `herodefs` | 1 | Add `/FIiostream.h` | Reuse the same prefix, then read the classic stream declarations |
-| `cspriteframe` | 1 | `/FIstring /FIiostream.h /YX` | Read the local standard headers through `<limits>` and `<string.h>` |
-| Seven generator units, `objecttype`, `objnames`, `dxplay`, `resourcemanager`, `gzfile`, `tiles` | 13 | `/YX` | Read each file's leading includes |
+| Ordinary game sources | 129 | `/FIstring /YXstring` | the common prefix, `<string>` |
+| `herodefs` | 1 | the same, then `/FIiostream.h` | the common prefix, then the classic stream declarations |
+| `cspriteframe` | 1 | `/FIstring /FIiostream.h /YX` | its own standard headers through `<limits>` and `<string.h>` |
+| Seven generator units, `objecttype`, `objnames`, `dxplay`, `resourcemanager`, `campaign`, `gzfile`, `tiles` | 14 | `/YX` | each file's own leading includes |
 
-The first source in project order, `adventuremapwindow`, creates a
-shared automatic header. Another 130 files can read it in parallel.
-The other 14 have separate files so a different include sequence
-cannot replace the shared header during a parallel build. The Chinese
-game adds `hzkfont` to the shared group. The number of PCH files here
-is a build choice. The original filenames and complete contents of
-the prefix remain unknown.
+### One `.pch`, written in project order
 
-Three independent observations narrow the choice.
+Developer Studio compiles a project's files one at a time in its file
+order (the link order: [vc6-projects](vc6-projects.md#game-object-order))
+into one `.pch` file. A file that starts with the common prefix reads the
+file the previous such compile wrote. A file that does not precompiles
+its own leading includes and so replaces it, and the next file of the
+prefix writes it again. The build follows that order
+(`homm3.build.configure.automatic_headers`): thirteen files write the
+common prefix and 117 read it.
+
+| Writes the common prefix | After |
+| --- | --- |
+| `adventuremapwindow` | (first file) |
+| `advspells` | `objnames` |
+| `campaignbrief` | `campaign` |
+| `cursor` | `cspriteframe` |
+| `error` | `dxplay` |
+| `hero` | `gzfile` |
+| `lodfile` | `rmg_support` |
+| `overview` | `objecttype` |
+| `recruit` | `random_object_placer` |
+| `sacrifice_window` | `rmg_road` |
+| `text` | `rmg_terrain` |
+| `town` | `tiles` |
+| `widget` | `rmg_voronoi` |
+
+A reader's own symbols take one handle more than a writer's (the
+[reused `.pch`](../vc6/runtime-link.md#the-back-end-merges-two-streams-by-offset)
+rule); its bytes are otherwise the same. Measured on 2026-12-19, before
+the campaign chooser joined the local files: one writer for all 131
+shared files and the twelve writers of project order change the same two
+functions (below) and move no linked symbol. Apart from the briefing
+(below) nothing in Complete tells the two apart; the project order is
+what Developer Studio did. Chinese SoD agrees: its nine case-preserving
+sources (the readers) all follow a file of the prefix, and its five
+case-folding ones are local files.
+
+### What one project setting gives
+
+With a named header (`/YX<header>`, the IDE's "Through header"), VC6
+precompiles through that header in every file that reads it, and
+precompiles the whole leading block of a file that never reads it, byte
+for byte as bare `/YX` does (scratch sources, 2026-12-19; [runtime
+link](../vc6/runtime-link.md)). So a project whose ordinary sources
+begin with a common header needs one setting for all of them: the 15
+local files are the ones that do not include it. The generator and
+object-type sources come from the map editor, `AdvObjectTypeTraits.cpp`
+and `ResourceManager.cpp` from the editors' libraries, `gzfile` and
+`tiles` run no stream guard at all, `dxplay` and `cspriteframe` order
+their code in SoD as their own prefix does, and `campaign` is inferred
+from the briefing after it (below).
+
+The tree cannot spell it that way. Eleven ResourceManager sources reach
+the prefix in the game and not in the editors, which compile the same
+files, so the prefix is forced (`/FI`) for the game. A forced header
+reaches every file, and the 15 need a setting of their own. Their
+`/YX` without a header name is that setting: with `/YXstring` the
+local files that read `<string>` early (`dxplay`, `objnames`, the
+generator) would stop there.
+
+A header file of the prefix's own was tried (2026-12-19, before the
+two fixes below: `precompiledheaders.h` reading `<string>`, forced and
+named in `/YX`). It is one more file for every reader and writer, which
+counts as one more handle ([behavior catalog
+C15](../vc6/behavior-catalog.md)). Beside the two functions below,
+`combatManager::GetCommand` (0x476490) and
+`t_crossover_options::get_right_click_text` (0x485530) then leave
+their retail code. With `<vector>` in it as well, `OnKeyPress` returns
+and the other three stay changed. Neither variant is applied: no image
+names the header or its contents, and the tree's handle-dependent
+functions fit best without the extra file.
+
+### The two functions the shared prefix moves
+
+Reading a `.pch` another file wrote adds one handle to the reader's own
+symbols. Two functions change with it:
+
+- `TCampaignBrief::TCampaignBrief` (0x4590c0) keeps its retail registers
+  with its flagged `campaignmusic.h` include only when its file writes
+  the prefix file. That is the case when `campaign.cpp`, the file before
+  it, precompiles its own includes, and the tree compiles it so. The
+  chooser's own object is the same either way. This is the one local
+  file inferred from another file's code, and it stays inferred: the
+  source is absent from Dreamcast and its name is not recorded. As a
+  reader the constructor resisted every include tried
+  ([levers](../cleanup/levers.md#campaign-briefing-include-2026-12-19)).
+- `CEnterNameEdit::OnKeyPress` (0x57cdc0) swaps two stack slots as a
+  reader and as a writer. It needs 8 to 42 more handles ahead of
+  `basic_string::_Nullstr`'s static than a reader has; a flagged
+  `campaignmusic.h` include in its file gives 16
+  ([levers](../cleanup/levers.md#name-entry-include-2026-12-19)).
+
+With both, all 4,830 functions are exact and the unmodified link with
+the post-link edits reproduces the GOG `HEROES3.EXE`. Eight objects
+(`customcampaign`, `error`, `forcefeedback`, `gamecontext`,
+`gzinflatebuf`, `quickherowindow`, `quicktownwindow`, `unnamed_59b2c0`)
+emit some `<string>` and `<istream>` class bodies later than without a
+precompiled header, as the merge by offset predicts. LINK keeps another
+object's copy of each, so no linked symbol moves.
+
+### Evidence on the common prefix
 
 - Both original games run the stream guard for 143 of the 145
   common objects. Only `gzfile` and `tiles` lack it. The game and the
-  editors disagree even for shared bitmap sources. A project header
-  explains why the game sees the declarations without changing those
-  sources for the editors. VC6's `<string>` brings in `<new>` too.
+  editors disagree even for shared bitmap sources, and four of those
+  include no standard header. A header of the game project explains why
+  the game sees the declarations without changing those sources for
+  the editors. VC6's `<string>` brings in `<new>` too.
 - Of 90 objects with terrain masks, 83 emit the code first and six
   emit it late in both builds. Chinese SoD shows the seventh late
   group in the stripped random object placer. A short common prefix
@@ -63,8 +158,27 @@ Three independent observations narrow the choice.
   `/Yc` and `/Yu` preserve the case but reverse the mask order and
   move the artifact and hero tables in Complete. See [automatic
   reuse](../vc6/data-layout.md#automatic-header-reuse-in-chinese-sod-31).
-  Several different headers satisfy those constraints. The C++ library
-  header models the boundary without a separate PCH-only translation unit.
+  The Rich header counts no object beyond the 145, so no stub source
+  created the file, as `/YX` needs none.
+- In SoD's campaign object `std::_Fputc` precedes
+  `char_traits<char>::not_eof` only with `<string>` precompiled and
+  `<fstream>` read after it ([anonymous names](../vc6/anonymous-namespace-names.md)),
+  so the prefix holds `<string>` and not `<fstream>`.
+- The Dreamcast port's counterpart, `DC_precompiledheaders.h`, is read
+  through `includes.h` and supplies what Windows headers gave the game:
+  `std::_cpp_max` and `_cpp_min` (VC6's `<xutility>`), and its
+  `DC_precompiledheaders.cpp` implements `ShowCursor`, `GetCursorPos`,
+  `ScreenToClient`, `stricmp`, `strupr`, `_beginthread` and `getcwd`.
+  That fits a Windows prefix with `<windows.h>`, C runtime headers and
+  the C++ library, but the port may have gathered its shims there for
+  its own reasons, and the Windows file's name is not recorded.
+- `herodefs` and `cspriteframe` need ten more compiler numbers in the game
+  than in the editors ([runtime link](../vc6/runtime-link.md)). The classic
+  `<iostream.h>` gives exactly ten. The other readers do not admit them,
+  so they are not part of the common prefix.
+
+The common header's original name and its contents beyond `<string>`
+remain unknown.
 
 ## Files with local prefixes
 
@@ -931,7 +1045,7 @@ part.
 | `border` (Game\border.cpp) | guard | guard | Widget.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `bottomviewsubwindow` (Game\bottomviewsubwindow.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, Widget.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `button` (Game\button.cpp) | guard | guard | Button.h, CSprite.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
-| `campaign` (Game\campaign.cpp) | guard | guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
+| `campaign` (Game\campaign.cpp) | guard | guard | no module | own leading includes (`/YX`) | its object is the same either way; the briefing's constructor needs the next file to write the shared prefix | inferred |
 | `campaignbrief` (Game\campaignbrief.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h, widget.h, game.h, SingleSelectionPopups.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `campaignmap` (Game\campaignmap.cpp) | guard | guard | AutoArrayPtr.h, ResourcePtr.h | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `campaignmovie` (Game\campaignmovie.cpp) | guard | guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
