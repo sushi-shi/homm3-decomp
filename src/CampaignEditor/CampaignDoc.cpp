@@ -670,10 +670,12 @@ namespace {
 //     map file of the first scenario with a map
 //     map file of the next one, and so on
 //
-// Retail bug: the music byte is written for every version, but a version 3
-// file is read without it, so a Restoration of Erathia campaign saved here
-// does not read back. The crossover's creature plane has the same fault
-// (TScenarioCrossover::write).
+// Retail bug: the music byte is written for every version, but loadCampaign
+// reads it only from version 5 on. Opening a Restoration of Erathia
+// campaign (file version 3) and saving it therefore writes a file whose
+// first scenario record the editor reads one byte early, so the campaign
+// does not load back as it was saved (TScenarioCrossover::write adds a
+// byte per record).
 //
 // Evidence: The name and description go out in one chained expression;
 // as two statements the description length shared the name length's stack

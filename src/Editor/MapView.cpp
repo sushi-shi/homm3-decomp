@@ -1781,12 +1781,15 @@ void TMapView::OnInitialUpdate()
 // only the revision is kept.
 //
 // Retail bug: a discarded backup looks up the view's own revision, not the
-// dropped one the notification names. The view's revision never has a
-// history filed under it, so nothing is forgotten: the histories of
-// dropped revisions stay in memory until the obstacle tool is left or the
-// map is closed or replaced.
+// dropped one the notification names, and the view's revision never has a
+// history filed under it. With the obstacle tool open, every backup the
+// document drops (past 32 undo steps, or redo steps cut off by a new edit)
+// leaves its mask history in memory until the tool is left or the map is
+// closed.
 //
-// Evidence: Loki's OnUpdate names the replacement rectangle before the
+// Evidence: The discard branch (0x482f76) passes the member at +0x5c to
+// the history map's find, the revision the backup branch has just stored
+// from the notification. Loki's OnUpdate names the replacement rectangle before the
 // mini-map update. Keeping that local here gives the 0x40-byte frame and
 // the history pair's homes.
 VA(0x00482eba, 0x335)

@@ -979,10 +979,10 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 // Restoration of Erathia and Armageddon's Blade campaigns store
 // Armageddon's Blade's artifact plane, the first kNumOldArtifacts bits.
 //
-// Retail bug: the creature plane is always written whole, but a
-// Restoration of Erathia campaign's file (version 3) is read back with the
-// 138-creature plane, one byte shorter, so the rest of each scenario record
-// is read one byte early.
+// Retail bug: saving a Restoration of Erathia campaign (one opened from a
+// file of version 3) writes the full 145-creature plane, 19 bytes, where
+// read() expects the 138-creature plane of 18, so each scenario record of
+// the saved file is read a further byte out of step (see saveCampaign).
 //
 // Evidence: Clearing the whole buffer and packing through the const
 // subscript gives the checked bit reads and the expanded final store;

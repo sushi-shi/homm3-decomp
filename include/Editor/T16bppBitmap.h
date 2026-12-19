@@ -289,9 +289,11 @@ public:
     //     sum            each channel's carry lands in the 0 above it
     //     sum >> 1       the three averages, each back in place
     //
-    // Retail bug: x and y are compared with the bitmap's width and height
-    // unsigned, so a rectangle that starts left of or above the bitmap is
-    // skipped whole; the clipping of a negative x or y never runs.
+    // x and y are compared with the bitmap's width and height unsigned, so a
+    // rectangle that starts left of or above the bitmap is skipped whole and
+    // the clipping of a negative x or y never runs. No caller passes one:
+    // the map edit window clips its cells to the painted rectangle, and the
+    // mini map's cells start at 0.
     //
     // Evidence: The names of this and tintRect are not proven.
     // VA instance: T16bppBitmapBase<unsigned long>::blendRect
@@ -361,8 +363,8 @@ public:
     // clear tiles): a pixel becomes the average of itself and its average
     // with the colour, (3 * pixel + colour) / 4.
     //
-    // Retail bug: as in blendRect, a rectangle that starts left of or above
-    // the bitmap is skipped whole.
+    // As in blendRect, a rectangle that starts left of or above the bitmap
+    // would be skipped whole; the callers never pass one.
     //
     // Evidence: The pixel is masked in place before the blend reads it
     // back: VC6 drops that dead store but keeps the 16-bit AND DX,SI it

@@ -26,11 +26,13 @@
 //                             <- top again below the last tool bar
 //     each step a margin of 3 dialog units
 //
-// Retail bug: the page's width leaves out the obstacle tool bar. The width
-// starts from the label's and is then compared with the label's again,
-// where the other toolkits compare it with each tool bar, so an obstacle
-// tool bar wider than the label and the brush tool bar would overhang the
-// page.
+// The page's width is the wider of the label and the brush tool bar; the
+// obstacle tool bar, a single button, is never wider.
+//
+// Evidence: Unlike the other toolkits, the width starts as the label's and
+// is compared with the label's again and with the brush tool bar
+// (0x492b6e, 0x492bb0), never with the first tool bar; toolbar 352 holds
+// one button.
 VA(0x00492952, 0x2db)
 TObstacleToolkit::TObstacleToolkit(CWnd* pParent) : TToolkitBase(IDD_OBSTACLE_TOOLKIT, pParent)
 {

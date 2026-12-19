@@ -95,7 +95,12 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 // Whether the text is empty or only white space.
 //
 // Retail bug: isspace receives each char sign-extended, so a character
-// above 127 reaches it as a negative value (see Rumor.cpp).
+// above 127 is looked up before the runtime's character table. A name or
+// rumor made of such characters can then count as blank: with the image's
+// data, for example, ê (0xea) reads as white space.
+//
+// Evidence: 0x455d14 movsx, then the runtime's isspace (0x4e6b87) indexes
+// the table at [0x596584] by the negative value in the one-byte locale.
 VA(0x00455d02, 0x2a)
 bool _isspace(const CString& text)
 {
@@ -239,13 +244,16 @@ const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 1
 // hero's general page, and its bitmap is made at the new client size. Only
 // the players present on the map can be checked.
 //
-// Retail bug: the hire count starts without telling the sheet, so a
-// prototype that no present player may hire opens with OK enabled; OK is
-// held off only when a check is cleared and leaves none.
+// Retail bug: the hire count starts without telling the sheet. A prototype
+// that no present player may hire opens with OK enabled, and checking a
+// player then takes the sheet's disable count below zero, so clearing that
+// check again leaves OK enabled with no player who may hire the hero.
 //
-// Evidence: The rectangles belong to the portrait bitmap setup, whose
-// client DC is released before _setPortrait and the control updates after
-// it.
+// Evidence: The count loop (0x4568df..0x456941) sends BM_SETCHECK and
+// counts without calling the sheet; _onPlayerCheck (0x456284) calls
+// onEnableOK when the count leaves 0 and onDisableOK when it returns to 0.
+// The rectangles belong to the portrait bitmap setup, whose client DC is
+// released before _setPortrait and the control updates after it.
 VA(0x004563c4, 0x591)
 BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
 {

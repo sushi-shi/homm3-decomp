@@ -766,8 +766,13 @@ void TGUITown::drawSpriteCellImpl(unsigned int frameNum, unsigned int cellX, uns
                        zoom);
 }
 
-// Retail bug: the town's hit test reads the frame without the object's
-// animation offset, so it can test a different frame from the one drawn.
+// Retail bug: the town's hit test leaves out the town's random animation
+// offset that every draw adds, so a click is tested against a different
+// frame from the one shown and can hit or miss the parts that animate.
+//
+// Evidence: 0x441851 pushes frameNum unchanged to hitTestSprite, where
+// TGUIGameObject::hitTest (0x4425b1) adds the offset byte at +8. Loki's
+// TGUITown::hitTestSpriteImpl (0x08132628) does the same.
 VA(0x00441851, 0x27)
 bool TGUITown::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom) const
 {

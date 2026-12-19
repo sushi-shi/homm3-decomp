@@ -956,9 +956,15 @@ VA_COMPGEN(0x0040fbfb, 0x83, IMPLICIT_DTOR, TQuestBringCreaturesDlg)
 // the creature in its low word and the quantity in its high word; a listed
 // creature is no longer available.
 //
-// Retail bug: the buttons are not updated, so a quest that opens with
-// stacks leaves Remove All disabled, and Add enabled even with seven
-// stacks, which lets an eighth be added.
+// Retail bug: the buttons are not updated. Opening a bring-creatures quest
+// that already asks for seven stacks leaves Add enabled, so an eighth
+// stack can be added, and Remove All stays disabled until a stack is
+// added.
+//
+// Evidence: This body calls no CWnd::EnableWindow (0x503e69); OnInitDialog
+// disables Edit, Remove and Remove All only, and template 331 leaves Add
+// enabled. OnAddButton enables Add only while the count is below 7
+// (0x4100b3).
 VA(0x0040fc7e, 0x100)
 void TQuestBringCreaturesDlg::setQuest(const TQuestBringCreatures& quest)
 {

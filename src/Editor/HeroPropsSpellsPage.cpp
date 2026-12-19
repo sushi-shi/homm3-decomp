@@ -98,9 +98,10 @@ void THeroPropsSpellsPage::OnOK()
 // Customizing shows the custom spells; uncustomizing shows the defaults,
 // disabled.
 //
-// Retail bug: unlike the other customize checks, uncustomizing does not
-// keep the spells checked so far, so customizing again shows the custom
-// spells the page opened with and the edits are lost.
+// Retail bug: unlike the artifacts page, clearing the check does not keep
+// the spells checked so far. Checking spells, clearing the check and
+// checking it again shows the custom spells the page opened with, and the
+// edits are lost.
 VA(0x0045520a, 0x70)
 void THeroPropsSpellsPage::OnCustomizeCheck()
 {

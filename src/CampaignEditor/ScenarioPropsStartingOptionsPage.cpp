@@ -264,7 +264,14 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
 }
 
 // Retail bug: the range test admits creature 150, one past the last of the
-// 150 rows of akCreatureTypeTraits.
+// 150 rows of akCreatureTypeTraits. A campaign file whose creature bonus
+// names creature 150 (the bonus dialog offers only 0..144) makes the list
+// take the name from the data after the table, which holds no string, and
+// formatting the label reads through it.
+//
+// Evidence: 0x42e4f8 tests cmp eax, 0x96 / jg. The row would be at
+// 0x4b4488 + 150 * 116, whose name and plural fields hold 0x1c and 0x20 in
+// the image's data.
 VA(0x0042e4d0, 0xc4)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonus)
 {
