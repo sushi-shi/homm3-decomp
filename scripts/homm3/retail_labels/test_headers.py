@@ -356,6 +356,20 @@ class DataSpellingTest(unittest.TestCase):
         # A non-const object keeps its decorated spelling.
         self.assertIsNone(vc6_data_name(clang[:-1] + "A", {"_castleGenerator2"}, "TownTypeTraits"))
 
+    def test_const_array_in_an_anonymous_namespace_inside_a_named_one(self):
+        from homm3.retail_labels.source import vc6_data_name
+        scope = "?A0x9fe1a4ee619c54d6"
+        name = f"?g_roeSpriteArchives@{scope}@ResourceManager@@3QBW4t_lod_id@{scope}@1@B"
+        bare = "_g_roeSpriteArchives"
+        unit = "resourcemanager"
+        self.assertEqual(vc6_data_name(name, {bare}, unit), bare)
+        self.assertIsNone(vc6_data_name(name, {"_g_abSpriteArchives"}, unit))
+        self.assertIsNone(vc6_data_name(name[:-1] + "A", {bare}, unit))
+        self.assertIsNone(vc6_data_name(name.replace("@@3", "@@2"), {bare}, unit))
+        spelled = name.replace(scope, r"?%C:\Dev\Game\ResourceManager.cpp244546420")
+        self.assertEqual(vc6_data_name(spelled, {bare}, unit), bare)
+        self.assertIsNone(vc6_data_name(spelled, {bare}, "other"))
+
     def test_a_respelled_own_anonymous_scope_bridges_to_vc6(self):
         from homm3.retail_labels.source import vc6_data_name
         # retail_labels.data.own_anonymous_namespace respells every
