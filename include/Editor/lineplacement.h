@@ -9,14 +9,27 @@
 #include "Uncopyable.h"
 #include "terrain_type.h"
 
-// A flip of either axis supplies the other orientations.
-// North is up and # marks a tile of the same line type.
+// Each picture shows the tile being drawn (@) and its connections (#).
+// North is up. Read the four neighbours first. Diagonals only matter
+// when choosing between two drawings of a corner.
+//
 //   END_S  END_E  NS     EW     SE     NES    ESW    CROSS
 //   . . .  . . .  . # .  . . .  . . .  . # .  . . .  . # .
-//   . # .  . # #  . # .  # # #  . # #  . # #  # # #  # # #
+//   . @ .  . @ #  . @ .  # @ #  . @ #  . @ #  # @ #  # @ #
 //   . # .  . . .  . # .  . . .  . # .  . # .  . # .  . # .
-// SE_VARIANT is SE with the NE or SW diagonal also a line tile.
-// END_S also covers an isolated tile.
+//
+// Flip the pattern and the neighbourhood together. For example, a road
+// bending to the northwest uses the southeast corner flipped both ways.
+//
+//      SE       flip X     flip Y     flip X and Y
+//    . . a      a . .      b # .         . # b
+//    . @ #      # @ .      . @ #         # @ .
+//    b # .      . # b      . . a         a . .
+//
+// A matching road at a or b selects SE_VARIANT. The tile inside the bend has
+// no effect. An isolated road uses END_S flipped to point north.
+// Rivers lack end and variant frames. They use a straight section at
+// an end, NS in isolation, and the same corner for both cases.
 enum TLineShape {
     LINE_END_S = 0,
     eLS_e = 1,
@@ -30,7 +43,17 @@ enum TLineShape {
     kNumLineShapes = 9
 };
 
-// All frames for one shape form a run in the tileset.
+// All frames for one shape form a run in the tileset. A frame tells
+// us its shape directly. The reverse lookup gives a range so each tile
+// can pick a different drawing. Here are the first ten road frames.
+//
+//     frame    0  1    2  3  4  5    6  7    8  9
+//     shape   [ SE ]  [SE_VARIANT]  [ NES ] [ ESW ]
+//     first    0       2             6       8
+//     count    2       4             2       2
+//
+// Keeping a frame when the shape and both flips still agree also keeps
+// the random sequence stable when the next tile is painted.
 struct TRmgLinePatternRange {
     unsigned int m_firstFrame;
     unsigned int m_numTiles;
@@ -56,8 +79,25 @@ public:
 };
 SIZE(TLineTilesetTraits, 0x50);
 
-// Both painters filter a single map layer. Their adapters supply the size
-// as one point. Loki's earlier filter stored the two dimensions separately.
+// One filter sees one layer at a time. A river can cross a road without
+// changing the road on the same tile. Painting a different type in the
+// same layer first erases the old one and updates its neighbours.
+//
+// The stroke starts at the new pointer position and walks back to the
+// previous one. For a move four columns right and two rows down, these
+// are the cells visited in order. P was already painted.
+//
+//     x   0  1  2  3  4
+//     y
+//     0   P  6  .  .  .
+//     1   .  5  4  3  .
+//     2   .  .  .  2  1  <- new pointer
+//
+// At each rise the walker paints two tiles in one column. The stroke
+// stays connected through edges even though the pointer moved diagonally.
+// A blocked tile is skipped. The walk continues past it.
+//
+// Loki's earlier filter stored two separate dimensions for the map size.
 //
 // The editor's RTTI at 0x5582a0 and 0x558400 includes TUncopyable.
 // Each painter adds a pure virtual destructor after the filter's six slots.
