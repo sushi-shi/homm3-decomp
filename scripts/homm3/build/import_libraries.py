@@ -392,7 +392,8 @@ def verify_library(library: Path, dll: str, hints: dict[str, int]) -> None:
 # long format (31 + 11 imports, a descriptor and a null thunk each).
 # homm3.build.retail_inputs writes that format (long_members,
 # write_long_library); the clean tree's tools/retail_inputs.py is the same
-# file and writes every vendor library with it.
+# file. On a reproducible build it also uses the RTM librarian for the
+# two libraries that carry VC6 descriptors.
 
 # -------------------------------------------------------------------- build --
 
