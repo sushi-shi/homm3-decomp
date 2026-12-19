@@ -531,6 +531,17 @@ public:
 // Faster stacks move first until the waiting phase reverses the order.
 // Blind or petrified stacks get lower priority if they will miss the
 // next round as well.
+//
+// The first matching test sets the key, so a done stack in the second
+// phase counts as done. Higher keys move first:
+//
+//   -100000    -10000     speed - 1000   -speed        speed
+//   ---+----------+-------------+-----------+------------+--> first
+//   tent and   blind or   done or        waiting, or   ready
+//   ammo cart  petrified  incapacitated  second phase
+//              2+ rounds
+//
+// For speeds of 1 to 499 the five bands do not overlap.
 DC_ADDRESS(0x024604, 0x90)
 MAC_ADDRESS(0x020ab4, 0xe0)
 DC_LOC(610, 15)
@@ -550,6 +561,15 @@ static long get_move_order(const army* current_army)
     return current_army->GetSpeed();
 }
 
+// Sort the living stacks other than arrow towers by key, highest first,
+// then by slot. Within a run of equal keys, swap stacks so that the
+// sides alternate, starting with the acting stack's side. The rank
+// written back counts down to 1.
+//
+//   A acts, entries are side key/slot
+//   sorted       A 7/0   A 7/1   B 7/2   B 5/0
+//   alternated   A 7/0   B 7/2   A 7/1   B 5/0
+//   rank           4       3       2       1
 VA(0x0041f140, 0x23F)
 DC_ADDRESS(0x024694, 0x21e)
 MAC_ADDRESS(0x020b94, 0x2b4)

@@ -2372,6 +2372,13 @@ bool combatManager::HasValidSpellTarget(SpellID spellId, TSkillMastery mastery,
 
 // Measure positions on the two diagonal axes. The difference between
 // the two coordinates gives the grid row.
+//
+// Steps to the six neighbors of H, as (x, y). get_distance takes the
+// larger of the two when they have the same sign, else their sum.
+//
+//            NW 0,-1      NE +1,0
+//      W -1,-1       H       E +1,+1
+//            SW -1,0      SE 0,+1
 DC_ADDRESS(0x153638, 0x54)
 MAC_ADDRESS(0x194b48, 0x64)
 DC_LOC(3103, 12)

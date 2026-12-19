@@ -42,6 +42,28 @@
 
 // One hex per grid row. The Fortress moat extends one more hex toward
 // the attackers, to the left of the usual moat.
+//
+// Even rows sit half a hex to the right. Each moat hex is the one left
+// of its row's wall hex. In a siege every wall hex starts blocked, and
+// a fallen wall section reopens its W. InCastle counts the wall hex and
+// the hexes right of it, LeftOfMoat the hexes left of m.
+//
+//   row  col    7   8   9  10  11  12  13
+//     0           .   .   .   o   m   #   .
+//     1         .   .   .   o   m   W   .
+//     2           .   .   o   m   #   .   .
+//     3         .   .   o   m   #   .   .
+//     4           .   o   m   W   .   .   .
+//     5         .   .   o   m   G   .   .
+//     6           .   o   m   #   .   .   .
+//     7         .   .   o   m   W   .   .
+//     8           .   .   o   m   #   .   .
+//     9         .   .   .   o   m   #   .
+//    10           .   .   .   o   m   W   .
+//
+//   o moat2Cell (Fortress only)   m moatCell
+//   # wallCell                    W wallCell a wall section reopens
+//   G the gate, hex 96
 DATA(0x0063bce8) const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
     11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
 };
@@ -64,6 +86,20 @@ DATA(0x0063bd40) const combatManager::SCmbtHero combatManager::sCmbtHero[kNumTow
     { { "CH014.DEF", 99, 58, 5 }, { "CH015.DEF", 95, 52, 5 } },
     { { "CH16.DEF", 99, 58, 5 }, { "CH17.DEF", 95, 52, 5 } }
 };
+// Where a shot at each wall target lands on the screen, by table index,
+// at 11 pixels per column. The gate is the point nearest the attackers
+// and the keep stands behind the wall.
+//
+//   y  48          0
+//   y 128        1
+//   y 212    2                     7
+//   y 296  3
+//   y 380    4
+//   y 506          5   6
+//   x      498                     762
+//
+//   0 upper tower  2 mid upper wall  4 mid lower wall  6 lower tower
+//   1 upper wall   3 gate            5 lower wall      7 keep
 DATA(0x0063be60) const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
     { combatManager::UPPER_TOWER_GRIDINDEX, -1, 586, 48, eWallSectionUpperTower },
     { 29, 1, 564, 128, eWallSectionUpperWall },
@@ -1238,6 +1274,17 @@ void combatManager::UpdateArmyGroup(int whichSide)
     }
 }
 
+// Each hex's box in pixels, from its upper left corner. Even rows start
+// half a hex to the right. Stacks are drawn at the reference point @,
+// which is also where the next row begins.
+//
+//                   x +0        +22       +44
+//                     hexULX    refX      hexBRX
+//   y  +0  hexULY     +---------+---------+
+//                     |                   |
+//     +42  hexBRY     +---------@---------+
+//          refY       | overlaps next row |
+//     +52  fullHexBRY +-------------------+
 VA(0x004642d0, 0xDC)
 DC_ADDRESS(0x05eca8, 0xc0)
 MAC_ADDRESS(0x06fbfc, 0x108)

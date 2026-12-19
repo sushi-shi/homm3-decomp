@@ -203,6 +203,15 @@ public:
     // Dreamcast combatManager's anonymous enum (0x432a).
     enum {
         INVALID_HEX_INDEX = -1,
+        // Starting hexes of the war machines. Columns 0 and 16 lie
+        // outside the playable field. Only a besieging attacker gets a
+        // catapult, so the right catapult hex is never used.
+        //
+        //                 left           right       (row, column)
+        //   ammo cart      18  (1, 1)     32  (1, 15)
+        //   ballista       51  (3, 0)     67  (3, 16)
+        //   catapult      119  (7, 0)    135  (7, 16)
+        //   first aid     153  (9, 0)    169  (9, 16)
         LEFT_AMMOCART_GRIDINDEX = 18,
         RIGHT_AMMOCART_GRIDINDEX = 32,
         LEFT_BALLISTA_GRIDINDEX = 51,
