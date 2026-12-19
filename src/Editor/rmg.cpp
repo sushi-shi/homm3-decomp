@@ -3512,17 +3512,17 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
         return false;
     // save serializes a hole in its reserved prototype slot; generation
     // never places it or walks its outline. Shipped holes have no footprint.
-    if (prototype.getObjectType() == TERRAIN_HOLE)
+    if (prototype.getType() == TERRAIN_HOLE)
         return true;
     s32 column = 0;
     while (column < prototype.getWidth()
-        && (prototype.isPassableCell(column, 0) && !prototype.isTriggerCell(column, 0)))
+        && (prototype.getBCellPassable(column, 0) && !prototype.getBCellTrigger(column, 0)))
         ++column;
     if (column == prototype.getWidth())
         return false;
-    s32 mappedType = akAdvObjectTypeTraits[prototype.getObjectType()].m_baseType;
-    return mappedType != MONSTER || (prototype.getSubtype() >= 0
-        && prototype.getSubtype() < kNumCreatureTypes);
+    s32 mappedType = akAdvObjectTypeTraits[prototype.getType()].m_baseType;
+    return mappedType != MONSTER || (prototype.getExtra() >= 0
+        && prototype.getExtra() < kNumCreatureTypes);
 }
 #endif
 
@@ -3604,8 +3604,8 @@ static bool isRmgTemplateFieldSet(const char* value)
 static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 {
     s32 row = RMG_FIRST_DATA_ROW;
-    while (row < sheet->getNumberOfRows()) {
-        const TSpreadsheetResource::TStringVector& values = sheet->getRow(row);
+    while (row < sheet->GetNumberOfRows()) {
+        const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         if (!values.size() || !values[0] || values[0][0] == ' ' || !values[0][0])
             break;
         ++row;
@@ -3700,7 +3700,7 @@ void t_abstract_random_generator::read_weights()
     for (index = 0; index < ruleCount; ++index) {
         type_obstacle_weight& rule = m_placementRules[index];
         const TSpreadsheetResource::TStringVector& values =
-            sheet->getRow(rule.m_index + RMG_FIRST_DATA_ROW);
+            sheet->GetRow(rule.m_index + RMG_FIRST_DATA_ROW);
         rule.m_adjacentScores.resize(tableRows, 0);
         rule.m_blockedScores.resize(tableRows, 0);
         for (s32 column = 0; column < tableRows; ++column) {
@@ -11241,7 +11241,7 @@ bool type_random_map_generator::hasPlayerTowns() const
         type_3d_point primaryTownEntrance = zone->get_town_location();
         for (u32 objectIndex = 0; objectIndex < m_objects.size(); ++objectIndex) {
             const type_object* object = m_objects[objectIndex];
-            if (object->m_properties->m_prototype->getObjectType() != TOWN)
+            if (object->m_properties->m_prototype->getType() != TOWN)
                 continue;
             const type_town* town = static_cast<const type_town*>(object);
             type_3d_point entrance = town->getEntrance();
@@ -12433,7 +12433,7 @@ static s32 getRmgTownTypeCount(s32 mapVersion)
 static bool isRmgSelectablePrototype(const TObjectType& prototype,
     s32 subtype, TTerrainType terrain)
 {
-    if (prototype.getSubtype() != subtype)
+    if (prototype.getExtra() != subtype)
         return false;
     if (prototype.getSlotCategory() == eCategoryArtifact
         || prototype.getSlotCategory() == eCategoryTreasure)
@@ -12446,7 +12446,7 @@ static inline u32 findRmgPrototypeSubtypeIndex(
 {
     u32 index = 0;
     while (index < prototypes.size()
-        && prototypes[index]->m_prototype->getSubtype() != subtype)
+        && prototypes[index]->m_prototype->getExtra() != subtype)
         ++index;
     return index;
 }
@@ -12454,7 +12454,7 @@ static inline u32 findRmgPrototypeSubtypeIndex(
 static bool isRmgQuestArtifactEligible(s32 artifact)
 {
     return !akArtifactTraits[artifact].m_disabled
-        && (akArtifactTraits[artifact].m_artifactClass & 2);
+        && (akArtifactTraits[artifact].m_class & ArtifactClassTreasure);
 }
 
 // The request settings the lobby can produce. The generator relies on them:
@@ -12535,7 +12535,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
         return false;
     for (s32 town = 0; town < getRmgTownTypeCount(m_mapVersion); ++town) {
         const TObjectType* prototype = prototypes[TOWN][town]->m_prototype;
-        if (prototype->getSubtype() != town || !prototype->hasTrigger())
+        if (prototype->getExtra() != town || !prototype->hasTrigger())
             return false;
     }
     // Portals cycle through two-way monoliths, then entrance/exit pairs.
@@ -12543,15 +12543,15 @@ bool type_random_map_generator::hasRequiredPrototypes() const
         || prototypes[LITH_ONEWAY_EXIT].size() < prototypes[LITH_ONEWAY_ENTRANCE].size())
         return false;
     for (u32 portal = 0; portal < prototypes[LITH_ONEWAY_ENTRANCE].size(); ++portal) {
-        if (prototypes[LITH_ONEWAY_ENTRANCE][portal]->m_prototype->getSubtype()
-            != prototypes[LITH_ONEWAY_EXIT][portal]->m_prototype->getSubtype())
+        if (prototypes[LITH_ONEWAY_ENTRANCE][portal]->m_prototype->getExtra()
+            != prototypes[LITH_ONEWAY_EXIT][portal]->m_prototype->getExtra())
             return false;
     }
     // A placed tent's border-connection cells take a guard of its colour,
     // selected on dirt.
     for (u32 tent = 0; tent < prototypes[BORDER_TENT].size(); ++tent) {
         if (!hasRmgSelectablePrototype(prototypes[BORDER_GUARD],
-                prototypes[BORDER_TENT][tent]->m_prototype->getSubtype(), eTerrainDirt))
+                prototypes[BORDER_TENT][tent]->m_prototype->getExtra(), eTerrainDirt))
             return false;
     }
     // Seer huts carry a random artifact, later replaced by the prototype of
