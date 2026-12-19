@@ -1910,7 +1910,7 @@ type_zone_def* type_map_def::find_zone(int zoneIndex)
 // Mac keeps this body after find_zone (0x23034c); Windows loadTemplates, its
 // one caller, expands it. Human slots, then every player slot.
 MAC_ADDRESS(0x23034c, 0xa0)
-bool type_map_def::hasPlayerSlots(s32 humanPlayers, s32 computerPlayers)
+bool type_map_def::hasPlayerSlots(int humanPlayers, int computerPlayers)
 {
     unsigned int slot;
     int playerSlots = 0;
@@ -2836,7 +2836,7 @@ int type_quest_creature_def::get_value(type_map_zone* zone, type_random_map_gene
     if (generator.isQuestArtifactPoolLow())
         return RMG_TREASURE_NOT_OFFERED;
     int value = type_black_box_creature_def::get_value(zone, generator);
-    return (2 * value - 4000) / 3;
+    return (value - 2000) * 2 / 3;
 }
 
 bool type_quest_creature_def::is_linked() const { return true; }
@@ -2863,7 +2863,7 @@ type_object* type_quest_creature_def::create_object(type_object_type_link* prope
 
 MAC_ADDRESS(0x232890, 0x70)
 type_quest_experience_def::type_quest_experience_def(int experience, int questIndex)
-    : type_treasure_def(SEER, questIndex, (2 * experience - 4000) / 3, 10)
+    : type_treasure_def(SEER, questIndex, (experience - 2000) * 2 / 3, 10)
 {
     this->m_experience = experience;
 }
@@ -2899,7 +2899,7 @@ type_object* type_quest_experience_def::create_object(type_object_type_link* pro
 
 MAC_ADDRESS(0x2329d8, 0x70)
 type_quest_gold_def::type_quest_gold_def(int gold, int questIndex)
-    : type_treasure_def(SEER, questIndex, (2 * gold - 4000) / 3, 10)
+    : type_treasure_def(SEER, questIndex, (gold - 2000) * 2 / 3, 10)
 {
     this->m_gold = gold;
 }
@@ -4220,41 +4220,6 @@ void t_abstract_random_generator::place_obstacles()
             }
         }
     }
-}
-
-// Only this source uses these six helpers. SoD emits them together
-// at 0x6033a0..0x6034a0, after place_obstacles and before the derived
-// constructor. The total zone count at 0x603000 stays in the class.
-// Definition placement is inferred from this order.
-inline int type_random_map_generator::get_castle_count(TTownType town) const
-{
-    return m_primaryTownZoneCountsByAlignment[town];
-}
-
-inline int type_random_map_generator::get_border_tent_index() const
-{
-    return m_nextKeyTentColor;
-}
-
-// SoD 3.1 at 0x603400 returns the old id to a prison, guard or town.
-inline int type_random_map_generator::getNextObjectId()
-{
-    return m_nextObjectId++;
-}
-
-inline int type_random_map_generator::get_seer_hut_index() const
-{
-    return m_nextSeerHutPrototypeIndex;
-}
-
-inline bool type_random_map_generator::isQuestArtifactPoolLow() const
-{
-    return m_questArtifactPoolLow;
-}
-
-inline void type_random_map_generator::set_hero_available(THeroID hero)
-{
-    m_disabledHeroes[hero] = false;
 }
 
 // Retail-only constructor: base and member initialization precede template
