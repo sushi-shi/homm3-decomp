@@ -1,5 +1,6 @@
-// CampaignPropsDlg.cpp - the campaign properties dialog (h3ccmped
-// 0x41ba40..0x41c3ec).
+// The campaign properties dialog.
+//
+// Evidence: h3ccmped 0x41ba40..0x41c3ec.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 

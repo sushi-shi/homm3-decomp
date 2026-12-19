@@ -1,10 +1,11 @@
-// ScenarioPropsCrossoverPage.h - the crossover page of the scenario
-// properties sheet (ScenarioPropsCrossoverPage.cpp): what the heroes keep
-// from the previous scenario, and check lists of the creatures and
-// artifacts they keep. Layout from the image: the five retain checks from
-// 0x8c, the scenario before and during the sheet at 0x1b8 and 0x1bc, the
-// campaign version at 0x1c0, the modified and initialized flags at 0x1c4
-// and 0x1c5, and the check lists at 0x1c8 and 0x20c.
+// The crossover page of the scenario properties sheet: what the heroes
+// keep from the previous scenario, and check lists of the creatures and
+// artifacts they keep.
+//
+// Evidence: The five retain checks are from 0x8c, the scenario before and
+// during the sheet at 0x1b8 and 0x1bc, the campaign version at 0x1c0, the
+// modified and initialized flags at 0x1c4 and 0x1c5, and the check lists at
+// 0x1c8 and 0x20c.
 #ifndef HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSCROSSOVERPAGE_H
 #define HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSCROSSOVERPAGE_H
 

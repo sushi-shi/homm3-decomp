@@ -1,8 +1,9 @@
-// EditStartingHeroOptionDlg.h - the dialog that picks one starting hero
-// choice of a scenario's starting options: the hero (among the heroes the
-// caller allows, or a random one when allowed) and the player who starts
-// with it (among the players whose map part can start with a hero). Layout
-// from the image: the player combo at 0x5c, the hero combo at 0x98, the
+// The dialog that picks one starting hero choice of a scenario's starting
+// options: the hero, among the heroes the caller allows or a random one
+// when allowed, and the player who starts with it, among the players whose
+// part of the map can start with a hero.
+//
+// Evidence: The player combo is at 0x5c, the hero combo at 0x98, the
 // scenario at 0xd4, the allowed heroes at 0xd8, the random hero flag at
 // 0xec, the choice at 0xf0 and the players at 0xf8.
 #ifndef HOMM3_CAMPAIGN_EDITOR_EDITSTARTINGHEROOPTIONDLG_H

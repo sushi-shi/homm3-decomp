@@ -1,11 +1,11 @@
-// ScenarioPropsGeneralPage.h - the general page of the scenario properties
-// sheet (ScenarioPropsGeneralPage.cpp): the region, its color and text,
-// the scenario's map file (imported, refreshed, exported or removed through
-// the sheet), its difficulty and its prerequisites. Layout from the image:
-// the controls from 0x8c, the sheet at 0x2e4, the document at 0x2e8, the
-// campaign being edited at 0x2ec, the scenario at 0x2f0, the modified and
-// map-changed flags at 0x2f4 and 0x2f5, and the prerequisite check list at
-// 0x2f8.
+// The general page of the scenario properties sheet: the region, its color
+// and text, the scenario's map file (imported, refreshed, exported or
+// removed through the sheet), its difficulty and its prerequisites.
+//
+// Evidence: The controls are from 0x8c, the sheet at 0x2e4, the document at
+// 0x2e8, the campaign being edited at 0x2ec, the scenario at 0x2f0, the
+// modified and map-changed flags at 0x2f4 and 0x2f5, and the prerequisite
+// check list at 0x2f8.
 #ifndef HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSGENERALPAGE_H
 #define HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSGENERALPAGE_H
 
@@ -56,12 +56,13 @@ protected:
 
 private:
     // The edited scenario, as every handler of the page reads and changes it.
-    // Inferred helpers; no native record. Retail holds the scenario index in
-    // EAX at every getScenario lookup of this page, the mark of a value
-    // returned by an inlined getter (docs/vc6/regalloc.md, 3a-1); a direct
-    // member read takes the next register of VC6's rotation, and lowers
-    // OnInitDialog to 94.25%, OnImportButton to 98.26%, OnRefreshButton to
-    // 99.89% and OnExportButton to 95.54%.
+    //
+    // Evidence: Inferred helpers with no native record. The scenario index
+    // is in EAX at every getScenario lookup of this page, the mark of a
+    // value returned by an inlined getter (docs/vc6/regalloc.md, 3a-1). A
+    // direct member read takes the next register and lowers OnInitDialog to
+    // 94.25%, OnImportButton to 98.26%, OnRefreshButton to 99.89% and
+    // OnExportButton to 95.54%.
     int _getScenarioIndex() const { return _m_scenario; }
     const TScenario& _getScenario() const { return _m_pCampaign->getScenario(_getScenarioIndex()); }
     void _fillPrerequisiteList();

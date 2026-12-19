@@ -1,9 +1,10 @@
-// CampaignView.h - the campaign view (CampaignView.cpp): an MFC CView
-// (DECLARE_DYNCREATE, 0x4c bytes) that holds the campaign map window,
-// names the selected region in the frame's status bar and opens the
-// scenario and campaign property dialogs. The map window's client
-// interface follows at +0x40, as the RTTI's displacement says; the status
-// bar at 0x44 and the map window at 0x48.
+// The campaign view: holds the campaign map window, names the selected
+// region in the frame's status bar and opens the scenario and campaign
+// property dialogs.
+//
+// Evidence: 0x4c bytes. The map window's client interface follows at
+// +0x40, as the RTTI's displacement says; the status bar is at 0x44 and
+// the map window at 0x48.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNVIEW_H
 
@@ -17,7 +18,9 @@ protected:
     DECLARE_DYNCREATE(TCampaignView)
 
 public:
-    // The status bar: the main frame implements it (h3ccmped 0x489d2c).
+    // The status bar, which the main frame implements.
+    //
+    // Evidence: h3ccmped 0x489d2c.
     class TStatusUI {
     public:
         virtual void setScenarioName(const CString& name) = 0;

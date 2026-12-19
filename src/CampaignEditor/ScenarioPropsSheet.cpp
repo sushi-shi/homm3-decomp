@@ -1,6 +1,7 @@
-// ScenarioPropsSheet.cpp - the scenario properties sheet (h3ccmped
-// 0x42d910..0x42e280). A map imported or removed on the general page goes
-// into the campaign copy at once and the other pages follow it.
+// The scenario properties sheet. A map imported or removed on the general
+// page goes into the campaign copy at once and the other pages follow it.
+//
+// Evidence: h3ccmped 0x42d910..0x42e280.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -10,11 +11,10 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/ScenarioPropsSheet.h"
 
-// The document's campaign is named before the old scenario is looked up, and
-// the index goes through _getScenarioIndex(): retail loads the document, then
-// its campaign into ECX, then the index into EAX. The getter alone, without
-// the campaign local, measures 99.53%; the local alone 99.07%. See
-// docs/vc6/regalloc.md, 3a-1.
+// Evidence: The document's campaign is named before the old scenario is
+// looked up, and the index goes through _getScenarioIndex(): the document
+// is loaded, then its campaign into ECX, then the index into EAX. The getter
+// alone gives 99.53%, the local alone 99.07% (docs/vc6/regalloc.md, 3a-1).
 VA(0x0042d940, 0x612)
 TScenarioPropsSheet::TScenarioPropsSheet(CWnd* pParent, TCampaignDoc* pDoc, int scenario)
     : CPropertySheet(kScenarioPropsSheetCaptionStr, pParent),

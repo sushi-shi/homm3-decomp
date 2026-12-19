@@ -1,9 +1,10 @@
-// EditCrossoverScenarioOptionDlg.h - the dialog that picks one crossover
-// choice of a scenario's starting options: the scenario a player's heroes
-// come from (among the scenarios the caller allows) and that player (among
-// the players the caller allows). Layout from the image: the player combo
-// at 0x5c, the scenario combo at 0x98, the campaign at 0xd4, the allowed
-// scenarios at 0xd8, the allowed players at 0xe8 and the choice at 0xec.
+// The dialog that picks one crossover choice of a scenario's starting
+// options: the scenario a player's heroes come from, among the scenarios
+// the caller allows, and that player, among the players the caller allows.
+//
+// Evidence: The player combo is at 0x5c, the scenario combo at 0x98, the
+// campaign at 0xd4, the allowed scenarios at 0xd8, the allowed players at
+// 0xe8 and the choice at 0xec.
 #ifndef HOMM3_CAMPAIGN_EDITOR_EDITCROSSOVERSCENARIOOPTIONDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_EDITCROSSOVERSCENARIOOPTIONDLG_H
 

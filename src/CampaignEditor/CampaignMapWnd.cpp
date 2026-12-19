@@ -1,7 +1,8 @@
-// CampaignMapWnd.cpp - the campaign map window (h3ccmped
-// 0x419440..0x41b690). The map image and the region images come from the
-// campaign map traits; the window scrolls over the map when it is smaller
-// than the map and draws through an off-screen bitmap.
+// The campaign map window. The map image and the region images come from
+// the campaign map traits; the window scrolls over the map when it is
+// smaller than the map and draws through an off-screen bitmap.
+//
+// Evidence: h3ccmped 0x419440..0x41b690.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -48,26 +49,24 @@ TCampaignMapWnd::~TCampaignMapWnd()
 
 VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 
-// The tool count is read through getNumRegions (Campaign.h): its result
-// takes EAX, which keeps the rest of the body in retail's scratch rotation.
-// Each image name is copied to a local just before its GetBitmap816 call:
-// the copy takes EAX without advancing the rotation, so all three name loads
-// and the assignments after them follow retail's registers (with only the
-// selected name copied, the enabled assignment is one register ahead).
-// Inline getters for the names do the same for the registers but add root
-// sites: the first TRuntimeError's basic_string constructor (cb 44) then gets
-// (1107 - 89) / 24 = 42 and goes out of line.
-// Budget window: that constructor needs a root cost of at least 660 and the
-// last colour's TResourcePtr operator= must stay a call (budget there below
-// 131), at most 665. The three copies cost 15; the loop indices declared
-// ahead of the loops (as _getScenario declares its own) and `!image.get()`
-// checks bring the root cost back to 664. Flagged: those two spellings are
-// chosen for cost only (the hoists alone leave 672 and the body
-// re-allocates, 86.59%; the checks alone would leave 670).
-// compile-m (2026-12-03, before the name copies): the old body was the best
-// of its seven assemblies. A release-images or clear helper (82.18/82.74%),
-// a local or reference for the region count (86.45/83.73%) and disposing
-// first (87.97%) lower it; spelling the colour bound kNumPlayers did too.
+// Load the campaign's map image and, for every region, its selected,
+// enabled and conquered image in each player color, then select the first
+// region. A region's tool tip id is its scenario plus one; the region count
+// means no tool.
+//
+// Evidence: The tool count is read through getNumRegions (Campaign.h),
+// whose result takes EAX. Each image name is copied to a local just before
+// its GetBitmap816 call; the copy takes EAX without advancing the rotation,
+// so all three name loads and the assignments after them get the editor's
+// registers. Inline getters for the names add root sites, and the first
+// TRuntimeError's basic_string constructor then goes out of line. That
+// constructor needs a root cost of at least 660 and the last colour's
+// TResourcePtr operator= must stay a call, at most 665: the three copies
+// cost 15, and the loop indices declared ahead of the loops and the
+// `!image.get()` checks bring the root cost back to 664 (the hoists alone
+// leave 672, 86.59%). A release-images or clear helper, a local for the
+// region count and disposing first each lower it.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the loop indices declared ahead
 // of their loops and the `!image.get()` null checks, both chosen for cost.
 VA(0x004198c0, 0x5e0)
@@ -153,6 +152,19 @@ void TCampaignMapWnd::_addTool(unsigned int scenario)
     _m_toolScenario = scenario;
 }
 
+// The region under a client point, or the region count for none. A region's
+// image covers a box on the map; only its pixels of palette index 10 and up
+// belong to the region, the rest let the regions after it be found.
+//
+//     map image, scrolled to (x, y)
+//     +--------------------------------------+
+//     |  region offset                       |
+//     |  +--------+                          |
+//     |  | ..##.. |    # index 10 and up: hit|
+//     |  | .####. |    . below 10: look on   |
+//     |  +--------+                          |
+//     +--------------------------------------+
+//     image pixel = point - region offset + (x, y)
 VA(0x0041a070, 0x13d)
 unsigned int TCampaignMapWnd::_getScenario(const CPoint& point)
 {
@@ -335,9 +347,12 @@ void TCampaignMapWnd::OnVScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
     Invalidate();
 }
 
-// TMemoryDC's CDC::CreateCompatibleDC call reproduces retail's zero-register
-// comparison; all blocks and calls agree. Former residual (exact now): retail's push 0x4821be EH
-// handler had no relocation paired to the compiler's local EH label.
+// Draw the visible part of the map, then each region in its color: the
+// selected image for the selected region, the enabled one for a region
+// with a map and the conquered one for a region without.
+//
+// Evidence: TMemoryDC's CDC::CreateCompatibleDC call gives the zero-register
+// comparison.
 VA(0x0041a630, 0x399)
 void TCampaignMapWnd::OnPaint()
 {

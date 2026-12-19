@@ -1,9 +1,10 @@
-// ScenarioPropsStartingOptionsPage.cpp - the starting options page of the
-// scenario properties sheet (h3ccmped 0x42e280..0x432460). Each option type
-// has a modeless child dialog over the page's frame: a list of up to three
-// bonuses for one player, of up to three crossover choices, or of up to
-// three starting hero choices, each edited in its own modal dialog. The
+// The starting options page of the scenario properties sheet. Each option
+// type has a modeless child dialog over the page's frame: a list of up to
+// three bonuses for one player, of up to three crossover choices, or of up
+// to three starting hero choices, each edited in its own modal dialog. The
 // page writes the shown dialog's options into the scenario when it is left.
+//
+// Evidence: h3ccmped 0x42e280..0x432460.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -154,10 +155,10 @@ private:
     // The players the scenario's map lets a human play.
     TPlayerMask _getPlayers() const;
 
-    // Inferred helper; no native record. _getPlayers and getOptions hold the
-    // scenario index in EAX at their map lookup, as an inlined getter's result
-    // does (docs/vc6/regalloc.md, 3a-1); the general page and the sheet read
-    // theirs the same way.
+    // Evidence: Inferred helper with no native record. _getPlayers and
+    // getOptions hold the scenario index in EAX at their map lookup, as an
+    // inlined getter's result does (docs/vc6/regalloc.md, 3a-1); the general
+    // page and the sheet read theirs the same way.
     int _getScenarioIndex() const { return _m_scenario; }
 
     const TCampaign& _m_campaign;
@@ -262,7 +263,8 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpell& bonus)
                    _getHeroName(bonus));
 }
 
-// The range test admits one id past the 150 rows of akCreatureTypeTraits.
+// Retail bug: the range test admits creature 150, one past the last of the
+// 150 rows of akCreatureTypeTraits.
 VA(0x0042e4d0, 0xc4)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonus)
 {
@@ -300,10 +302,12 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusSpellScroll& b
                    _getHeroName(bonus));
 }
 
-// Retail's first scan (0x42e70a..0x42e714) loads the quantity at the top,
-// leaves on a nonzero one and jumps back unconditionally: an unbounded loop
-// left by a break. VC6 rotates a while-condition scan into a bottom test
-// (87.90%). The remaining scan is bounded by the skill count.
+// The skills the bonus raises, from the first one with a nonzero amount.
+//
+// Evidence: The first scan (0x42e70a..0x42e714) loads the quantity at the
+// top, leaves on a nonzero one and jumps back unconditionally: an unbounded
+// loop left by a break. VC6 rotates a while-condition scan into a bottom
+// test (87.90%).
 VA(0x0042e6d0, 0x127)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusPrimarySkill& bonus)
 {
@@ -560,14 +564,17 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
     }
 }
 
-// Retail checks the old town type before looking up the new one (0x42f7d8)
-// and keeps the getter's -1 arm ahead of that check (or ebp, -1 / cmp ebp,
-// -1): VC6 folds the two only when the assignment and the test are adjacent
-// statements (docs/vc6/behavior-catalog.md D12b). The bonus list bound
-// between them costs no instruction and keeps both. No gain (97.14):
-// early returns, nested ifs, a named new town type, a player-info
-// reference, an if/return or if/else getter; a negated or local-result
-// getter 91.9-92.1.
+// When the new player's main town is of another type, the building bonuses
+// leave the list.
+//
+// Evidence: The old town type is checked before the new one is looked up
+// (0x42f7d8), with the getter's -1 arm ahead of that check. VC6 folds the
+// two only when the assignment and the test are adjacent statements
+// (docs/vc6/behavior-catalog.md D12b); the bonus list bound between them
+// costs no instruction and keeps both. Early returns, nested ifs, a named
+// new town type, a player-info reference and other getter forms give 97.14%
+// or less.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the bonus list's reference,
 // bound between the old town type and its test (2026-12-06).
 VA(0x0042f780, 0x105)
@@ -694,10 +701,10 @@ void TScenarioOptionsCrossoverScenarioDlg::hide()
 
 // No choice: the scenario's first human player's bonus options, without
 // bonuses.
-// The scenario is named before its map is read: retail keeps the map pointer
-// in EAX and steps it in place through the player records, where the chained
-// getScenario(...).getMap() moves it to ECX (99.39%). A player pointer, a
-// while loop, a map reference and a named player record were flat or worse.
+//
+// Evidence: The scenario is named before its map is read, which keeps the
+// map pointer in EAX as it steps through the player records; the chained
+// getScenario(...).getMap() moves it to ECX (99.39%).
 VA(0x0042fdc0, 0x1b8)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsCrossoverScenarioDlg::getOptions() const
 {
@@ -750,8 +757,10 @@ void TScenarioOptionsCrossoverScenarioDlg::_removeChoice(int index)
     _m_choiceList.DeleteString(index);
 }
 
-// The scenario index is read through _getScenarioIndex(): a direct member
-// read takes the next scratch register of VC6's rotation and measures 89.50%
+// The players the scenario's map lets a human play.
+//
+// Evidence: The scenario index is read through _getScenarioIndex(); a
+// direct member read takes the next scratch register and gives 89.50%
 // (docs/vc6/regalloc.md, 3a-1).
 VA(0x004301a0, 0x67)
 TPlayerMask TScenarioOptionsCrossoverScenarioDlg::_getPlayers() const
@@ -839,7 +848,7 @@ void TScenarioOptionsCrossoverScenarioDlg::OnRemoveButton()
     }
 }
 
-// Not in the message map (the page's enable handler folds into it).
+// Not in the message map; the page's enable handler reaches it.
 VA(0x00430660, 0x8)
 void TScenarioOptionsCrossoverScenarioDlg::OnEnable(BOOL bEnable)
 {
@@ -937,12 +946,14 @@ void TScenarioOptionsStartingHeroDlg::hide()
 }
 
 // No choice: the scenario's first human player's bonus options, without
-// bonuses. The else branch names the scenario before reading its map, as
-// the crossover dialog's getOptions does: the body is the same either way,
-// but the named reference is one more local of the branch, and with it the
-// unwind funclets of the two auto_ptr temporaries name retail's frame
-// offsets (0x1c and 0x2c, not 0x18 and 0x28; docs/vc6/eh-cleanup.md, "A
-// funclet's frame offset for an object the body never stores").
+// bonuses.
+//
+// Evidence: The else branch names the scenario before reading its map, as
+// the crossover dialog's getOptions does. The body is the same either way,
+// but with the named reference the unwind funclets of the two auto_ptr
+// temporaries name the frame offsets 0x1c and 0x2c, not 0x18 and 0x28
+// (docs/vc6/eh-cleanup.md, "A funclet's frame offset for an object the body
+// never stores").
 VA(0x00430ab0, 0x1ab)
 std::auto_ptr<TScenarioStartingOptions> TScenarioOptionsStartingHeroDlg::getOptions() const
 {
@@ -977,10 +988,13 @@ bool TScenarioOptionsStartingHeroDlg::isAvailable() const
     return false;
 }
 
-// Preserve the formatted CString then conditional hero-name string cleanup.
-// The proxy assignment's operator[] and reference::operator= are two inline
-// sites where reset() is one: the extra site starves runtime_error's
-// constructor and _Xran's assign(const char*, size_t), as retail calls them.
+// Add a choice to the list as "hero<TAB>player" and mark its hero taken.
+//
+// Evidence: The formatted CString is destroyed before the conditional
+// hero-name string. The proxy assignment's operator[] and
+// reference::operator= are two inline sites where reset() is one; the
+// extra site starves runtime_error's constructor and _Xran's
+// assign(const char*, size_t), which stay calls.
 VA(0x00430cc0, 0x22b)
 void TScenarioOptionsStartingHeroDlg::_insertChoice(int index, const TScenarioOptionsStartingHero::TChoice& choice)
 {

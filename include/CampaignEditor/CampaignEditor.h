@@ -1,8 +1,9 @@
-// CampaignEditor.h - the campaign editor application (CampaignEditor.cpp,
-// the original's "Campaign Editor.cpp"; the unit name has no space). The
-// application keeps the directory it found the game's Data directory in
-// (0xc0): new campaigns start in its Maps directory, and opening a
-// campaign moves the current directory to the campaign's.
+// The campaign editor application. It keeps the directory it found the
+// game's Data directory in: new campaigns start in its Maps directory, and
+// opening a campaign moves the current directory to the campaign's.
+//
+// Evidence: The original source is "Campaign Editor.cpp"; the unit name
+// has no space. The directory is at 0xc0.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNEDITOR_H
 

@@ -1,9 +1,11 @@
-// common.h - what the campaign editor's sources share beyond the precompiled
-// MFC header, read by each of them right behind stdafx.h. An inferred choice:
-// the original name (and whether it was one header) is unknown. The sources'
-// own headers spell the library's names without std:: and use the sized
-// integer names, so nearly every source needs the whole block; it is compiled
-// in each source's own stream, outside the precompiled header (see stdafx.h).
+// What the campaign editor's sources share beyond the precompiled MFC
+// header, read by each of them right behind stdafx.h. The sources' own
+// headers spell the library's names without std:: and use the sized
+// integer names, so nearly every source needs the whole block.
+//
+// Evidence: The original name, and whether it was one header, is unknown.
+// It is compiled in each source's own stream, outside the precompiled
+// header (see stdafx.h).
 #ifndef HOMM3_CAMPAIGN_EDITOR_COMMON_H
 #define HOMM3_CAMPAIGN_EDITOR_COMMON_H
 

@@ -1,8 +1,9 @@
-// NewCampaignDlg.cpp - the new campaign dialog (h3ccmped 0x429470..0x42988c).
-// It reads the precompiled MFC header like every campaign editor source
-// (retail defers CListBox's deleting destructor, 0x429870, behind the
-// dialog's functions, as only a precompiled header does), but not
-// CampaignEditor/common.h or Campaign.h: retail's object runs no
+// The new campaign dialog.
+//
+// Evidence: h3ccmped 0x429470..0x42988c. It reads the precompiled MFC
+// header like every campaign editor source (CListBox's deleting destructor,
+// 0x429870, follows the dialog's functions, as only a precompiled header
+// does), but not CampaignEditor/common.h or Campaign.h: the object runs no
 // std::ctype<wchar_t>::id guard (its last function ends at 0x42988e and
 // Player.cpp's first starts at 0x429890), and both reach <istream> through
 // <string>.

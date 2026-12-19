@@ -1,4 +1,6 @@
-// CampaignView.cpp - the campaign view (h3ccmped 0x41c3f0..0x41ca50).
+// The campaign view.
+//
+// Evidence: h3ccmped 0x41c3f0..0x41ca50.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 

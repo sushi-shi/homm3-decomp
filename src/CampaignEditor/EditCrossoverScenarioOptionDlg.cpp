@@ -1,5 +1,6 @@
-// EditCrossoverScenarioOptionDlg.cpp - one crossover choice of a scenario's
-// starting options (h3ccmped 0x41d640..0x41e210).
+// The dialog for one crossover choice of a scenario's starting options.
+//
+// Evidence: h3ccmped 0x41d640..0x41e210.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -62,14 +63,16 @@ int TEditCrossoverScenarioOptionDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// Retail checks the current map's region count on entry and after each
-// iteration, re-reading the campaign type each time. The entry test loads the
-// count into a register (`mov eax,[eax+4]; cmp eax,ebx`) where the count in
-// the for condition compares memory (`cmp [eax+4],ebx`, 99.26%); the count
-// named in the body and tested before the work gives retail's load (100%,
-// the pre-cleanup form restored by lane HG 2026-12-05). The test written
-// inline in the body (no local) or with its operands swapped (98.91%) does
-// not. The campaign editor has no native record to decide the spelling.
+// List the allowed scenarios as "map - region" and the allowed players, and
+// select the choice's.
+//
+// Evidence: The region count is checked on entry and after each iteration,
+// re-reading the campaign type each time. The entry test loads the count
+// into a register where the count in the for condition compares memory
+// (99.26%); the test written in the body without a local or with its
+// operands swapped gives 98.91%. The campaign editor has no native record
+// to decide the spelling.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the region count named in the loop body and tested by a break.
 VA(0x0041dcb0, 0x2c0)
 BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()

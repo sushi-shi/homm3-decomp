@@ -1,8 +1,9 @@
-// ScenarioPropsGeneralPage.cpp - the general page of the scenario
-// properties sheet (h3ccmped 0x42aa30..0x42c060). A scenario without a map
-// offers only its region color and the import button. Prerequisites are
+// The general page of the scenario properties sheet. A scenario without a
+// map offers only its region color and the import button. Prerequisites are
 // the other scenarios with maps that do not already require this one; an
 // indirect prerequisite shows checked and disabled.
+//
+// Evidence: h3ccmped 0x42aa30..0x42c060.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -20,9 +21,11 @@
 #include "CampaignEditor/ScenarioPropsGeneralPage.h"
 
 // Asks for a map file to open or save: the map filter's text, then its
-// extension after the last line break. Not static: retail emits it first in the
-// object (0x42aa60), ahead of the page's constructor, where a called static
-// function would follow its first caller.
+// extension after the last line break.
+//
+// Evidence: Not static. It comes first in the object (0x42aa60), ahead of
+// the page's constructor, where a called static function would follow its
+// first caller.
 VA(0x0042aa60, 0x262)
 bool promptMapFileName(LPCTSTR name, BOOL bOpenFileDialog, DWORD flags, CString& fileName)
 {
@@ -130,10 +133,10 @@ BEGIN_MESSAGE_MAP(TScenarioPropsGeneralPage, CPropertyPage)
     ON_CLBN_CHKCHANGE(IDC_PREREQUISITE_LIST, OnCheckChangePrerequisiteList)
 END_MESSAGE_MAP()
 
-// _getScenario() reads the scenario index through _getScenarioIndex() (see
-// the header): retail holds that index in EAX at both lookups; a direct
-// member read leaves every later scratch register one rotation step ahead
-// (94.25%).
+// Evidence: _getScenario() reads the scenario index through
+// _getScenarioIndex() (see the header), which holds it in EAX at both
+// lookups; a direct member read leaves every later scratch register one
+// rotation step ahead (94.25%).
 VA(0x0042b320, 0x49e)
 BOOL TScenarioPropsGeneralPage::OnInitDialog()
 {
@@ -194,23 +197,23 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// Each setter acquires its own mutable scenario in retail. The colour and
-// difficulty setters read _m_scenario directly: retail loads the index into
-// EDX and the campaign into ECX before pushing the setter's argument
+// Write the region color, difficulty and region text into the campaign
+// being edited, and note whether anything now differs from the document's
+// campaign. Map changes already went through the sheet.
+//
+// Evidence: Each setter acquires its own mutable scenario. The colour and
+// difficulty setters read _m_scenario directly: the index is loaded into EDX
+// and the campaign into ECX before the setter's argument is pushed
 // (0x42b824), where the inlined _getScenarioIndex() takes ECX and is pushed
 // first (87.91%). The description setter's index is in EAX, the getter's
-// register. The old scenario's lookup reads the member too: a getter there
-// is one more inline site after the string temporary and leaves its _Tidy
-// 141 of budget where retail's expansion needs 152 (91.07%).
-// Before 0x42b98e retail has the document in ECX and the index in EAX, the
-// registers of a getter or of a local snapshot taken before the document is
-// read; the direct member read has them in EAX and EDX (99.92%). With the
-// getter retail's _Tidy expansion needs a root cost of 544 against 513
-// (91.07%; one pointer check adds 7). The index copied to a local before the
-// document is read gives retail's registers and nothing else moves (100%,
-// lane HG 2026-12-05). The campaign editor has no native record to decide
-// it, and the prerequisite loop still reads the member (the local used there
-// too measures 97.82%), so the copy is a spelling, not a recovered fact.
+// register. The old scenario's lookup reads the member too; a getter there
+// leaves its _Tidy 141 of budget where the expansion needs 152 (91.07%).
+// Before 0x42b98e the document is in ECX and the index in EAX, the registers
+// of a local snapshot taken before the document is read; the direct member
+// read has them in EAX and EDX (99.92%). The campaign editor has no native
+// record to decide it, and the prerequisite loop still reads the member
+// (the local used there too gives 97.82%).
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the scenario index copied to a local before the old campaign is read.
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
@@ -250,9 +253,10 @@ void TScenarioPropsGeneralPage::OnOK()
     }
 }
 
-// Exact with the _getScenarioIndex() read in _getScenario(). The former
-// scratch-register rotation was that missing getter, not compiler state:
-// `homm3 vc6 compile-m` gives this function one assembly over 64 offsets.
+// Evidence: Exact with the _getScenarioIndex() read in _getScenario(). The
+// former scratch-register rotation was that missing getter, not compiler
+// state: `homm3 vc6 compile-m` gives this function one assembly over 64
+// offsets.
 VA(0x0042bb10, 0x1d5)
 void TScenarioPropsGeneralPage::OnImportButton()
 {

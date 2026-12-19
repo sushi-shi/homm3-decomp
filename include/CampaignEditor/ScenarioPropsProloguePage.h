@@ -1,11 +1,11 @@
-// ScenarioPropsProloguePage.h - the prologue and epilogue pages of the
-// scenario properties sheet (ScenarioPropsProloguePage.cpp): whether the
-// scenario has one, its movie (with a preview), its music and its text.
-// One dialog template serves both; each page reads and writes its own part
-// of the scenario. Layout from the image: the controls from 0x8c, the
-// scenario before and during the sheet at 0x26c and 0x270, the campaign
-// version at 0x274, the modified and initialized flags at 0x278 and 0x279
-// and the preview bitmap at 0x27c.
+// The prologue and epilogue pages of the scenario properties sheet:
+// whether the scenario has one, its movie (with a preview), its music and
+// its text. One dialog template serves both; each page reads and writes its
+// own part of the scenario.
+//
+// Evidence: The controls are from 0x8c, the scenario before and during the
+// sheet at 0x26c and 0x270, the campaign version at 0x274, the modified and
+// initialized flags at 0x278 and 0x279 and the preview bitmap at 0x27c.
 #ifndef HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSPROLOGUEPAGE_H
 #define HOMM3_CAMPAIGN_EDITOR_SCENARIOPROPSPROLOGUEPAGE_H
 

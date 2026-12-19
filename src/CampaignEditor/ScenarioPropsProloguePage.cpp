@@ -1,6 +1,7 @@
-// ScenarioPropsProloguePage.cpp - the prologue and epilogue pages of the
-// scenario properties sheet (h3ccmped 0x42c060..0x42d910). The movie
-// previews are drawn once from their images and kept.
+// The prologue and epilogue pages of the scenario properties sheet. The
+// movie previews are drawn once from their images and kept.
+//
+// Evidence: h3ccmped 0x42c060..0x42d910.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -18,9 +19,10 @@
 #include "CampaignEditor/CampaignEditorText.h"
 #include "CampaignEditor/ScenarioPropsProloguePage.h"
 
-// The included bitmap-selector error constructor is retained at 0x429420.
-// Its 18-byte body calls TGDIObjectSelectorError (0x429190) and installs
-// the CBitmap specialization vtable (0x487940); both relocations agree.
+// Evidence: The bitmap selector's error constructor has a body at
+// 0x429420. Its 18 bytes call TGDIObjectSelectorError (0x429190) and
+// install the CBitmap specialization vtable (0x487940); both relocations
+// agree.
 VA_COMPGEN(0x00429420, 0x12, CLASS_NONCOPY_CTOR, TError)
 
 VA(0x0042c090, 0x16a)
@@ -191,10 +193,10 @@ BOOL TScenarioPropsProloguePageBase::OnInitDialog()
     return TRUE;
 }
 
-// Both value comparisons go through TScenarioPrologue's inequality; the
-// extra inline level leaves the first site's string compare(pos, n, s,
-// count) out of line, as retail calls it, while the second expands it. The
-// retained call takes the scenario's prologue as `this`.
+// Evidence: Both value comparisons go through TScenarioPrologue's
+// inequality. The extra inline level leaves the first site's string
+// compare(pos, n, s, count) a call, taking the scenario's prologue as
+// `this`, while the second expands it.
 VA(0x0042cd00, 0x24f)
 void TScenarioPropsProloguePageBase::OnOK()
 {
@@ -226,8 +228,11 @@ void TScenarioPropsProloguePageBase::OnHasPrologueCheck()
     }
 }
 
-// Retail recomputes the owning cache slot for assignment and keeps the
-// pointer-member address for later reads; direct cache indexing preserves it.
+// Show the chosen movie's preview, drawing it the first time.
+//
+// Evidence: The owning cache slot is recomputed for the assignment and the
+// pointer-member address kept for later reads, as direct cache indexing
+// gives.
 VA(0x0042d000, 0x465)
 void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
 {
@@ -266,8 +271,8 @@ void TScenarioPropsProloguePageBase::OnSelChangeMovieCombo()
     _m_previewStatic.SetBitmap(_m_previewBitmap);
 }
 
-// The implicit caption conversion keeps the stack temporary address after
-// CString construction, as retail does in both page constructors.
+// Evidence: The implicit caption conversion keeps the stack temporary's
+// address after the CString construction, as in both page constructors.
 VA(0x0042d490, 0x80)
 TScenarioPropsProloguePage::TScenarioPropsProloguePage(const TScenario& oldScenario, TScenario& newScenario,
                                                        int campaignVersion)
@@ -332,6 +337,6 @@ void TScenarioPropsEpiloguePage::removePrologue(TScenario& scenario) const
     scenario.removeEpilogue();
 }
 
-// OnOK's first prologue comparison (0x42cdb4) is the only retail caller of
-// this retained compare(pos, n, s, count).
+// Evidence: OnOK's first prologue comparison (0x42cdb4) is the only caller
+// of this compare(pos, n, s, count).
 VA_COMPGEN(0x0042d8a0, 0x69, BASIC_STRING_COMPARE_SUBSTR, char)

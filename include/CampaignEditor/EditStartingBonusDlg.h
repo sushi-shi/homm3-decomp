@@ -1,11 +1,11 @@
-// EditStartingBonusDlg.h - the dialog that edits one bonus of a scenario's
-// bonus starting option (EditStartingBonusDlg.cpp). A radio per bonus type
-// selects which of the eight type dialogs (one per TScenarioBonusType; the
-// classes are the .cpp's own) shows in the frame; OK takes that dialog's
-// bonus. The dialog visits the bonus it starts with to select its type.
-// Layout from the image: the OK button at 0x64, the type at 0xa0, the bonus
-// at 0xa4, the type dialogs at 0xac, the type radios at 0xb4 and the
-// inactive flag at 0x294.
+// The dialog that edits one bonus of a scenario's bonus starting option. A
+// radio per bonus type selects which of the eight type dialogs, one per
+// TScenarioBonusType, shows in the frame; OK takes that dialog's bonus. The
+// dialog visits the bonus it starts with to select its type.
+//
+// Evidence: The OK button is at 0x64, the type at 0xa0, the bonus at 0xa4,
+// the type dialogs at 0xac, the type radios at 0xb4 and the inactive flag at
+// 0x294.
 #ifndef HOMM3_CAMPAIGN_EDITOR_EDITSTARTINGBONUSDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_EDITSTARTINGBONUSDLG_H
 

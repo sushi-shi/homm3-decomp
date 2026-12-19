@@ -1,13 +1,14 @@
-// CampaignMapWnd.h - the campaign map window (CampaignMapWnd.cpp): the
-// campaign's map image with each scenario's region drawn over it in the
-// region's color, selected, with a map or without one. A click selects a
-// region, a double click or the context menu's command edits its
-// scenario, and a tool tip names the region under the cursor. The window
-// asks its client (the view) for the campaign and tells it what was
-// selected or is to be edited. Layout from the image: the client at 0x3c,
-// the selected scenario at 0x40, the tool tip at 0x44, the scenario whose
-// tool is registered at 0x4c, the off-screen bitmap at 0x50, the map image
-// at 0x6c and the region images from 0x74.
+// The campaign map window: the campaign's map image with each scenario's
+// region drawn over it in the region's color, selected, with a map or
+// without one. A click selects a region, a double click or the context
+// menu's command edits its scenario, and a tool tip names the region under
+// the cursor. The window asks its client, the view, for the campaign and
+// tells it what was selected or is to be edited.
+//
+// Evidence: The client is at 0x3c, the selected scenario at 0x40, the tool
+// tip at 0x44, the scenario whose tool is registered at 0x4c, the
+// off-screen bitmap at 0x50, the map image at 0x6c and the region images
+// from 0x74.
 #ifndef HOMM3_CAMPAIGN_EDITOR_CAMPAIGNMAPWND_H
 #define HOMM3_CAMPAIGN_EDITOR_CAMPAIGNMAPWND_H
 

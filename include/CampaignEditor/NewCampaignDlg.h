@@ -1,8 +1,9 @@
-// NewCampaignDlg.h - the new campaign dialog (NewCampaignDlg.cpp): the
-// campaign's version and the campaign map it is built on. The version radios
-// choose which maps the list offers; the list keeps each map's index in the
-// campaign map table as its item data. Layout from the image: the list at
-// 0x5c, the radio index at 0x98, the version and map at 0x9c and 0xa0.
+// The new campaign dialog: the campaign's version and the campaign map it
+// is built on. The version radios choose which maps the list offers; the
+// list keeps each map's index in the campaign map table as its item data.
+//
+// Evidence: The list is at 0x5c, the radio index at 0x98, the version and
+// map at 0x9c and 0xa0.
 #ifndef HOMM3_CAMPAIGN_EDITOR_NEWCAMPAIGNDLG_H
 #define HOMM3_CAMPAIGN_EDITOR_NEWCAMPAIGNDLG_H
 

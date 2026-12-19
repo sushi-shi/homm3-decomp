@@ -1,5 +1,6 @@
-// EditStartingHeroOptionDlg.cpp - one starting hero choice of a scenario's
-// starting options (h3ccmped 0x421bc0..0x4224f0).
+// The dialog for one starting hero choice of a scenario's starting options.
+//
+// Evidence: h3ccmped 0x421bc0..0x4224f0.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 

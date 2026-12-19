@@ -1,6 +1,7 @@
-// ScenarioPropsCrossoverPage.cpp - the crossover page of the scenario
-// properties sheet (h3ccmped 0x429e30..0x42aa30). The page shows nothing
-// to edit while the scenario has no map.
+// The crossover page of the scenario properties sheet. The page shows
+// nothing to edit while the scenario has no map.
+//
+// Evidence: h3ccmped 0x429e30..0x42aa30.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -152,13 +153,12 @@ BOOL TScenarioPropsCrossoverPage::OnInitDialog()
     return TRUE;
 }
 
-// Both equality sites expand all three bitset comparisons. Exact with the
-// two-argument TScenarioCrossover operator== and the freshly read crossover
-// on the left of the first comparison. Measured over operator form (member,
-// two-argument, each with and without operator!=) and both operand orders at
-// both sites: member forms 84.13..89.74%; two-argument with the scenario's
-// crossover on the left 98.80%; the second site swapped 99.98%. An
-// operator!= over the same operator== is byte-identical.
+// Evidence: Both equality sites expand all three bitset comparisons. Exact
+// with the two-argument TScenarioCrossover operator== and the freshly read
+// crossover on the left of the first comparison: member forms give
+// 84.13..89.74%, the scenario's crossover on the left 98.80% and the second
+// site swapped 99.98%. An operator!= over the same operator== is
+// byte-identical.
 VA(0x0042a810, 0x140)
 void TScenarioPropsCrossoverPage::OnOK()
 {

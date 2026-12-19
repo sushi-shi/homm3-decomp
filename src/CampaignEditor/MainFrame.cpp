@@ -1,6 +1,8 @@
-// MainFrame.cpp - the campaign editor's main frame (h3ccmped
-// 0x426920..0x428ab0). CmpEdCmd.txt gives each command its status bar
-// prompt (column 0) and its tool tip (column 1), one row per command.
+// The campaign editor's main frame. CmpEdCmd.txt gives each command its
+// status bar prompt (column 0) and its tool tip (column 1), one row per
+// command.
+//
+// Evidence: h3ccmped 0x426920..0x428ab0.
 #include "CampaignEditor/stdafx.h"
 #include "CampaignEditor/common.h"
 
@@ -18,7 +20,7 @@
 #include "CampaignEditor/MainFrame.h"
 #include "CampaignEditor/resource.h"
 
-// The four menu text helpers open the object in retail (0x426950..0x426bf6),
+// Evidence: The four menu text helpers open the object (0x426950..0x426bf6)
 // in definition order, so none is static: VC6 emits a called static function
 // behind its first caller (docs/reference/editor-link.md).
 VA(0x00426950, 0x78)
@@ -137,14 +139,17 @@ void TCommandTexts::_add(UINT id, const TSpreadsheetResource* pSpreadsheet, int 
     insert(value_type(id, std::make_pair(prompt, toolTip)));
 }
 
-// Inline with external linkage: retail places commandTexts and its ??_B
-// guard among the COMMON symbols behind every contribution (0x4ce284,
+// The command texts, read on first use.
+//
+// Evidence: Inline with external linkage. commandTexts and its ??_B guard
+// lie among the COMMON symbols behind every contribution (0x4ce284,
 // 0x4ce290), where VC6 puts the statics of such a function; a static
 // function's statics would stay in MainFrame.obj's own .bss.
 inline const TCommandTexts& getCommandTexts()
 {
     DATA_COMPGEN_GUARD(0x004ce284, commandTextsGuard, commandTexts)
-    // Retail loads this static object's address, then tail-calls its destructor.
+    // Evidence: The cleanup loads this static object's address, then
+    // tail-calls its destructor.
     VA_COMPGEN(0x004270e0, 0xa, LOCAL_STATIC_DTOR, commandTexts)
     DATA(0x004ce290) static TCommandTexts commandTexts;
     return commandTexts;
@@ -176,8 +181,9 @@ TMainFrame::TMainFrame()
     getCommandTexts();
 }
 
-// The static cleanup and constructor unwind share this 108-byte body with
-// the base map destructor; all fixed bytes and nine relocation targets agree.
+// Evidence: The static cleanup and constructor unwind share this 108-byte
+// body with the base map destructor; all fixed bytes and nine relocation
+// targets agree.
 VA_COMPGEN(0x004270f0, 0x6c, IMPLICIT_DTOR, TCommandTexts)
 
 VA_COMPGEN(0x00427160, 0x1e, SCALAR_DELETING_DTOR, TMainFrame)
@@ -201,20 +207,19 @@ CSize TMainFrame::_getMaxSize()
     return size;
 }
 
-// Retail reads tmAveCharWidth after the pane query (0x42750d), straight into
-// ESI, and keeps it for both pane updates. Reading the member through a const
-// reference to the structure bound after GetTextMetrics is exact; it may be
-// the original spelling, but no native record decides it. A pointer bound
-// before or after the query gives the same bytes, a pointer that is also
-// GetTextMetrics' argument does not (92.62%). A direct snapshot of
-// textMetric's member taken there loads into ECX, copies to ESI and parks
-// zero in EBX for the rest of the function (92.62%, whatever its type,
-// declaration place or a split declaration); a snapshot before the query has
-// retail's registers but loads before the call (99.18%); member or
-// member-reference reads reload after SetPaneInfo (97.54%). Computing both
-// pane widths before the calls changes the multiply or register order; a
-// pane-sizing helper taking the metric by reference retains a call or changes
-// the load at 0x42750d. See behavior-catalog D12b.
+// Give the frame its title and menu texts, create the tool bar and the
+// status bar, and cut the window to the largest size the map allows. The
+// panes are measured in the status bar font's average characters: at most
+// 35 for the prompt and 30 for the region name.
+//
+// Evidence: tmAveCharWidth is read after the pane query (0x42750d),
+// straight into ESI, and kept for both pane updates. Reading the member
+// through a const reference to the structure bound after GetTextMetrics is
+// exact; it may be the original spelling, but no native record decides it.
+// A direct snapshot of the member gives 92.62% whatever its type or place,
+// a snapshot before the query 99.18%, and member reads 97.54%. See
+// behavior-catalog D12b.
+//
 // FLAGGED FOR CLEANUP (accepted for 100%): the const TEXTMETRIC& view the
 // average width is read through, restored for the exact match.
 VA(0x00427290, 0x30d)
