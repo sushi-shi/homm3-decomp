@@ -16,16 +16,13 @@ class type_text_scroller;
 
 class t_campaign_header;
 
-// Retail Complete diverges from the Dreamcast class after heroWindow, but
-// fixes every field used by the campaign constructor and destructor.
+// Windows keeps one preview per region and independent controls for
+// the three bonus choices and the five difficulty levels.
 class TCampaignBrief : public heroWindow {
 public:
-    // Dreamcast's EOtherWidgetIDs still identifies the widgets through
-    // CHOICE_3_HIGHLIGHT_ID (231). Complete uses 229..231 for the sprite
-    // versions of the three bonus pictures. AddBonusIcons assigns 232..234
-    // to their selection frames and 235 to the first difficulty button.
-    // These replace BONUS_TEXT_ID, ROLLOVER_ID, CAMPAIGN_DESCRIPTION_BUTTON_ID
-    // and SCENARIO_DESCRIPTION_ID from the older layout.
+    // The Windows IDs follow Dreamcast through CHOICE_3_HIGHLIGHT_ID.
+    // These last three controls now hold sprites. The border frames
+    // and difficulty controls occupy the following IDs.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         CAMPAIGN_NAME_ID,
@@ -163,8 +160,7 @@ public:
         FIRST_BONUS_BORDER_ID,
         SECOND_BONUS_BORDER_ID,
         LAST_BONUS_BORDER_ID,
-        // SoD and Complete follow the three choices with a difficulty
-        // control. These names are inferred from AddBonusIcons.
+        // Inferred from the buttons created in AddBonusIcons.
         DIFFICULTY_EASY_ID,
         DIFFICULTY_NORMAL_ID,
         DIFFICULTY_HARD_ID,
@@ -184,13 +180,10 @@ public:
     std::vector<t_scenario_info> m_scenarios;
     t_campaign_header* m_campaign;
 private:
-    // Dead in retail (never used; confirmed in Complete): the rollover
-    // widget from the old briefing screen.
-    //
-    // Dreamcast declares a private widget* RolloverWidget after oldVolume.
-    // Complete inserts the scenario vector and campaign pointer there.
-    // The remaining word at +0x68 before the selection is the inferred
-    // counterpart, as in the retained tail of TCampaignWindow.
+    // Dead in retail (never used; confirmed in Complete): the old
+    // rollover widget. DC declares it after oldVolume. Windows puts
+    // the scenario vector and campaign pointer there. The unused
+    // word at +0x68 is its inferred counterpart.
     widget* RolloverWidget;
 
 public:

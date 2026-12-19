@@ -19,13 +19,17 @@
 #include "border.h"
 #include "button.h"
 #include "campaignmap.h"
+#include "font.h"
 #include "iconwdgt.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "palette.h"
+#include "playercount.h"
 #include "singleselectionpopups.h"
 #include "singleselectionwindow.h"
+#include "slider.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "textscroller.h"
@@ -40,23 +44,17 @@ struct TCampaignBrief::t_scenario_info : public NewSMapHeader {
 };
 SIZE(TCampaignBrief::t_scenario_info, 0x4d4);
 
-// The constructor saves its mode separately from bSetupFlash. The handler
-// consumes the latter to start its flash timer on the first update.
-// Dreamcast publishes bSetupFlash as a global (?bSetupFlash@@3_NA).
+// The view mode persists for the dialog. The first update consumes
+// bSetupFlash to start the region animation.
 DATA(0x00694de8) static bool g_campaignBriefViewFromGame = false;
 DATA(0x00694de0) bool bSetupFlash;
 
-// Complete adds the game-setup / map-header copy into gpGame (skipped in
-// the in-game view), the WHICHMAP frame chosen by the map's Size, the OK
-// button enable when the scenario's options record has no choice to
-// make, and the difficulty-button refresh. Both native builds store the
-// WHICHMAP target before its SET_ICON_FRAME action. DC keeps the whole
-// available-scenario path inside its 0x587e8..0x5892a lexical scope; the
-// positive guard is byte-flat to the former early return in VC6.
+// Selection changes the live setup only when starting a campaign.
+// With no bonus choice to make, the scenario is ready to start.
 //
-// Evidence: the body equals the /Od SoD 3.1 one (0x4a1f00): the direct
-// m_available read at the guard and getScenario(which)->
-// get_bonus_count() for the OK button.
+// DC scopes all updates under the availability test. Chinese SoD
+// 0x4a1f00 reads the flag from the preview and calls get_bonus_count
+// through the selected scenario.
 VA(0x00457990, 0x319)
 DC_ADDRESS(0x0587c4, 0x174)
 MAC_ADDRESS(0x063db4, 0x290)  // anchor-caller(TCampaignBrief ctor)
@@ -106,12 +104,11 @@ void TCampaignBrief::Select(int which)
         UpdateBonusIcons();
         update_difficulty();
         UpdateAllyEnemyFlags();
-        DrawWindow(true, 0xffff0001, 0xffff);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
 
-// The private member names hash to 2170 and 6678, within the SoD
-// jump table intervals for the two difficulty arrows.
+// Both callback names fit the Chinese SoD incremental jumps.
 VA(0x00457f70, 0x49)
 MAC_ADDRESS(0x064274, 0x94)
 OD_ADDRESS(0x4a25f0, 0x74)
@@ -151,11 +148,8 @@ MAC_COMPGEN_ADDRESS(0x064044, 0x228, IMPLICIT_COPY_ASSIGN, CMapHeaderData)
 
 VA_COMPGEN(0x0054DEB0, 0x13, VECTOR_CAPACITY, THeroID)
 
-// Both native Mac body order and DC lines 392/437/452 put these helpers
-// after Select; both inlined.
-// The Dreamcast broadcasts the map
-// description as a second widget message; Complete hands it to the
-// scroller (type_text_scroller::SetText) instead.
+// Windows sends the name to the text widget and replaces the text
+// in the description scroller. DC used two widget messages.
 DC_ADDRESS(0x058938, 0x6a)
 MAC_ADDRESS(0x06439c, 0xb0)
 DC_LOC(437, 13)
@@ -170,8 +164,6 @@ void TCampaignBrief::ResetMapAndDescription(int which)
     m_scroller->set_text(m_scenarios[which].Description.c_str());
 }
 
-// Inlined in Select, as is
-// ResetMapAndDescription.
 DC_ADDRESS(0x0589a4, 0x84)
 MAC_ADDRESS(0x06444c, 0x88)
 DC_LOC(452, 6)
@@ -183,10 +175,8 @@ void TCampaignBrief::ClearSelected()
     }
 }
 
-// Complete moves currentTerritory into the window and availability/setup into
-// t_scenario_info. The constructor still inlines this ordinary
-// helper between the campaign description and selected-map controls (DC
-// line 913).
+// In-game, show the current territory. During setup, start on the
+// first available region and copy its player settings.
 DC_ADDRESS(0x058a28, 0x74)
 MAC_ADDRESS(0x0644d4, 0xb0)
 DC_LOC(462, 14)
@@ -207,26 +197,15 @@ void TCampaignBrief::SetupCurrentTerritory()
     }
 }
 
-// The local player's slot in the selected scenario, retail .bss 0x694dcc.
-// External linkage gives the retained Mac indirect TOC access while VC6
-// still writes the same retail storage.
+// The local player's slot in the selected scenario. Android exports it.
 DATA(0x00694dcc)
 int playerSlot;
 
-// E:\gamedcs\campaignbrief.cpp:481. Complete retains the same source helper
-// immediately after Select; message_handler calls it at retail +0x4f9.
-
-// Lay the eight player flags out as allies (ALLY_FLAG1_ID..) and enemies
-// (ENEMY_FLAG1_ID..) of the local player's slot, hiding every flag first and skipping
-// the positions the scenario leaves empty.
-
-// Evidence: the body equals the /Od SoD 3.1 one (0x4a29d0): the player
-// slot through the header's forwarding get_starting_position with the choice
-// from get_bonus_choice, an empty position skipped with `continue`, and
-// each flag id computed at both GetWidget calls (no id local; Mac's single
-// r25 at 0x6468c/0x646c8 is CodeWarrior's common subexpression). The Mac
-// loop keeps separate zero-based enemy and ally counters in that
-// declaration order.
+// Pack the occupied positions into separate rows of ally and enemy
+// flags. Each row starts hidden.
+//
+// Chinese SoD 0x4a29d0 calls GetWidget twice per visible flag. Mac
+// reuses the computed ID at 0x6468c and 0x646c8.
 VA(0x00458010, 0x10F)
 DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
@@ -239,8 +218,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
             gpGame->sCampaign.get_bonus_choice());
     int enemyFlag = 0;
     int allyFlag = 0;
-    int i = 0;
-    for (; i < kNumPlayers; i++) {
+    for (int i = 0; i < kNumPlayers; i++) {
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] < 0)
@@ -259,13 +237,11 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     }
 }
 
-// The in-game view has no difficulty arrows. In setup, both arrows
-// follow the difficulty label in the widget list.
+// In-game, display the difficulty without the two adjustment arrows.
 //
-// Evidence: SoD 3.1 /Od 0x4a2c10 stores the two snapshots after the
-// title, shares the loop counter and reads a help row through its address.
-// The read-only locals and the two view branches also reproduce Complete's
-// last push_back expansion. The const qualifiers are inferred.
+// Chinese SoD 0x4a2c10 takes the two snapshots after the title, shares
+// the loop counter and uses the address of a help row. The const
+// qualifications on the snapshots are inferred.
 VA(0x00458120, 0xC1C)
 DC_ADDRESS(0x058dac, 0x554)
 MAC_ADDRESS(0x064720, 0x984)  // anchor-caller(TCampaignBrief ctor)
@@ -279,8 +255,7 @@ void TCampaignBrief::AddBonusIcons()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     // Dead in retail (never used; SoD 3.1 /Od 0x4a2c10, unconfirmed in
-    // Complete): the current campaign and the selected scenario, read
-    // into locals nothing reads.
+    // Complete): neither snapshot has a reader.
     const int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     const int selectedScenario = m_selectedScenario;
 
@@ -370,17 +345,11 @@ void TCampaignBrief::AddBonusIcons()
     }
 }
 
-// E:\gamedcs\campaignbrief.cpp:520. Complete widens the Dreamcast's
-// three fixed slots into the options record's own count: a two-choice
-// scenario centres its frames, every shown frame carries either the
-// bitmap or the sprite form of the bonus with its help text, and the
-// frames past the count are hidden.
-
-// Dreamcast's named `bmapNames` and `help_id` locals serve its fixed
-// three-slot GetWidget path; Complete directly owns the widened widget
-// arrays instead. The selected scenario index is snapshotted before the
-// vector lookup, the border receivers are branch-local, and the live
-// campaign pointer is snapshotted at the following virtual call.
+// Centre a pair of bonus choices and hide any unused slots. Each
+// choice uses either a bitmap or a sprite with the same help text.
+//
+// DC looks up three fixed widgets, using bmapNames and help_id.
+// Windows keeps both widget arrays and reads the scenario's own count.
 VA(0x00458d40, 0x297)
 DC_ADDRESS(0x058c00, 0x1ac)
 MAC_ADDRESS(0x0650a4, 0x2f0)  // Select callee, dc-order-map after AddBonusIcons
@@ -389,8 +358,7 @@ DC_LOC(520, 62)
 void TCampaignBrief::UpdateBonusIcons()
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x4a3940, unconfirmed in
-    // Complete): the /Od body reads the current campaign into its first
-    // local and never uses it.
+    // Complete): the current campaign index.
     int currentCampaign = gpGame->sCampaign.getCurrentCampaign();
     int selectedScenario = m_selectedScenario;
     t_scenario* scenario = m_campaign->get_scenario(selectedScenario);
@@ -447,8 +415,8 @@ std::string t_scenario::get_right_click_text(
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4a3e30, unconfirmed in Complete):
-// the selected scenario's index and getScenario result, both unread. The early
-// returns and the can_change_difficulty getter are /Od's form.
+// Neither the selected scenario index nor the fetched scenario is
+// used by the difficulty buttons.
 VA(0x00459010, 0xB0)
 MAC_ADDRESS(0x0653d0, 0x148)
 OD_ADDRESS(0x4a3e30, 0x128)
@@ -476,32 +444,20 @@ void TCampaignBrief::update_difficulty()
         m_difficultyIncrButton->hide();
 }
 
-// Dreamcast supplies the original helper, local, scope and statement order;
-// Complete has its own campaign preview layout, widget constructors and
-// campaign-header interface. Dreamcast's unused numPreReqs local is gone by
-// SoD 3.1. The availability mask is 32 bytes, one per MAP_*_1_ID..
-// MAP_*_32_ID region (Dreamcast's RoE record has 8).
+// Starting a campaign builds a setup preview for every playable map.
+// Opening the briefing during play saves the current headers and uses
+// the same game state for every preview.
 //
-// Evidence: the body is the /Od SoD 3.1 one (0x4a3fd0), which it equals:
-// one function-scope i for every index loop but the bonus buttons, the
-// campaign read through get_scenario_id/set_bonus_choice/get_bonus_choice/
-// get_scenario and the load error through get_error, a dead current-map
-// read after the load, the region map in a local, the availability flags
-// read and stored directly, bitMask declared at its fill, the briefing
-// choice read into a local inside the border test, and a widget* w in each
-// of the bonus-border and scenario loops. Dreamcast records widget* w at
-// sp+0x3c in the earlier player loop, 0x59df6..0x59ed2. Both flag icons
-// pass through that slot before hide and push_back. The later names are
-// inferred. Mac computes the map-name width as 281 - (bViewFromGame ? 64 : 0)
-// (subfic 0x119). Dreamcast attributes header code to terrain.h, widget.h
-// and game.h in that order, followed by SingleSelectionPopups.h.
+// Chinese SoD 0x4a3fd0 keeps one loop index except for the bonus
+// buttons. DC records a shared widget* w for the flag pair. The later
+// pointer names are inferred. Mac computes the name width as 281 less
+// the optional video button. Windows has 32 flag slots and omits the
+// DC sprite cache sweep and unused numPreReqs.
 //
-// Dreamcast 765 calls ResourceManager::del_Spr_from_Cache. The Windows
-// constructor omits the sweep. Reading the resource declarations and
-// kb.h (gText) with the widget declarations restores the reload of this
-// at the region-loop head. The loss condition constructor at 0x45bac0
-// precedes the scenario text helper at 0x45bad0, placing its header
-// before customcampaign.h. The exact include paths are inferred.
+// DC attributes header code to terrain.h, widget.h, game.h and
+// SingleSelectionPopups.h in that order. Windows 0x45bac0 and 0x45bad0
+// place the loss condition constructor before the scenario text helper.
+// The exact include paths are inferred.
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
@@ -532,9 +488,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         gpGame->sCampaign.get_file_name().c_str();
     m_campaign = new t_campaign_header(campaignFilename);
     if (!m_campaign->open()) {
-        // Retail's dec/je/dec/jne dispatch proves a sparse switch rather
-        // than an if-chain; VC6 sinks these two arms ahead of the shared
-        // campaign teardown in reverse case order.
         switch (m_campaign->get_error()) {
         case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
@@ -554,21 +507,19 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         return;
     }
 
-    // The /Od SoD 3.1 body (0x4a3fd0) reads the current map here and never
-    // uses it.
+    // Dead in retail (never read; SoD 3.1 /Od 0x4a3fd0, unconfirmed in
+    // Complete): this snapshot of the current scenario.
     int currentMap = gpGame->sCampaign.get_scenario_id();
     if (bViewFromGame) {
         t_scenario_info preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
         preview.m_gameSetup = gpGame->sSetup;
-        for (i = 0;
-             i < m_campaign->get_region_count(); ++i) {
+        for (i = 0; i < m_campaign->get_region_count(); ++i) {
             m_scenarios.push_back(preview);
         }
     } else {
         NewSMapHeader mapHeader;
-        for (i = 0;
-             i < m_campaign->get_region_count(); ++i) {
+        for (i = 0; i < m_campaign->get_region_count(); ++i) {
             t_scenario_info preview;
             t_scenario* scenario = m_campaign->get_scenario(i);
             gpGame->sSetup.bThisFileInitialized = 0;
@@ -596,8 +547,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                     mapTraits.m_imageName, 0x800));
 
-    for (i = 0;
-         i < mapTraits.m_numRegions; ++i) {
+    for (i = 0; i < mapTraits.m_numRegions; ++i) {
         const TCampaignMapTraits::TRegionTraits& region =
             mapTraits.m_akRegionTraits[i];
         int mx = region.m_offsetX;
@@ -639,7 +589,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         476, 536, 146, 40, RESTART_ID,
                         DATA_COMPGEN(0x00660e9c, campaignBriefRestartButton,
                                      "CBRESTB.DEF"),
-                        0, 1, false, 19, 2));
+                        0, 1, false, KEYCODE_R, 2));
         Widgets.push_back(new button(
                         705, 214, 64, 30, VIDEO_ID,
                         DATA_COMPGEN(0x00660e90, campaignBriefVideoButton,
@@ -732,7 +682,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         w->hide();
-        // Dreamcast proves the canonical widget-vector append here.
         Widgets.push_back(w);
 
         w = new iconWidget(
@@ -742,7 +691,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                          "itgflags.def"),
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         w->hide();
-        // The second DC append has the same source operation.
         Widgets.push_back(w);
     }
 
@@ -764,7 +712,6 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     if (bViewFromGame) {
         for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
             widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
-            // DC 970 calls widget::set_visible here.
             if (w) {
                 int choice = gpGame->sCampaign.get_bonus_choice();
                 w->set_visible(buttonIndex == choice);
@@ -773,24 +720,20 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     widget* w;
-    for (i = 0;
-         i < m_campaign->get_region_count();
-         ++i) {
+    for (i = 0; i < m_campaign->get_region_count(); ++i) {
         if (m_campaign->get_scenario(i)->valid()) {
             if (gpGame->sCampaign.get_scenario(i).m_completed) {
                 w = GetWidget(MAP_CONQUERED_1_ID + i);
                 w->width = w->GetRealWidth();
                 w->height = w->GetRealHeight();
-                w->zBufferDraw(zBuffer,
-                               MAP_CONQUERED_1_ID + i);
+                w->zBufferDraw(zBuffer, MAP_CONQUERED_1_ID + i);
             }
             if (m_scenarios[i].m_available) {
                 w = GetWidget(MAP_SELECTED_1_ID + i);
                 w->width = w->GetRealWidth();
                 w->height = w->GetRealHeight();
-                // DC line 970 names set_visible in the older UI. Complete
-                // sends CLEAR_STATUS with ACTIVE|DRAWN here (6, 6);
-                // set_visible(0) sends DRAWN alone (4, 6).
+                // Clear both active and drawn flags. set_visible(false)
+                // would leave the selected overlay active.
                 w->hide();
 
                 w = GetWidget(MAP_ENABLED_1_ID + i);
@@ -806,21 +749,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     bSetupFlash = true;
 }
 
-// Complete retains t_campaign_state::get_file_name (customcampaign.h) and
-// the campaign header's get_name and get_description (customcampaign.h)
-// out of line here, adjacent to the campaign constructor.
-
-// Canonical body and VA: include/Game/game.h.
 VA_COMPGEN(0x0045a990, 0x119, CLASS_CTOR, CMapHeaderData)
 
 VA_COMPGEN(0x0045aab0, 0xCC, IMPLICIT_DTOR, CMapHeaderData)
 MAC_COMPGEN_ADDRESS(0x0672e4, 0xa0, IMPLICIT_DTOR, CMapHeaderData)
 
-// Default construction, destruction, copy construction and copy assignment
-// each have their own claim.
 VA_COMPGEN(0x0045ab80, 0x9B, IMPLICIT_DTOR, TPlayerSlotAttributes)
 
-// Canonical body and VA: include/Game/game.h.
 VA_COMPGEN(0x0045ad00, 0x13E, IMPLICIT_DTOR, NewSMapHeader)
 MAC_COMPGEN_ADDRESS(0x067384, 0xac, IMPLICIT_DTOR, NewSMapHeader)
 
@@ -832,23 +767,15 @@ MAC_COMPGEN_ADDRESS(0x067598, 0xb0, IMPLICIT_DTOR, t_scenario_info)
 VA_COMPGEN(0x0045b140, 0x6E, IMPLICIT_DTOR, map)
 MAC_COMPGEN_ADDRESS(0x0670cc, 0x60, IMPLICIT_DTOR, map)
 
-// Canonical body and VA: include/Game/victorylossconditions.h.
-
-// COMDAT pairing: vector<t_hero_identity>'s copy assignment.
 VA_COMPGEN(0x0045bcd0, 0x295, VECTOR_COPY_ASSIGN, t_hero_identity)
 
-// The same map's two-argument constructor - `map(const key_compare&, const
-// allocator_type&)`, the form the copy path builds through.
+// The map copy path constructs with the comparator and allocator.
 VA_COMPGEN(0x0045bf70, 0xBE, CLASS_CTOR, map)
 
 VA_COMPGEN(0x0045c740, 0x165, TREE_COPY, t_hero_customization)
 
-// The scenario vector's own teardown, and the sole caller of the preview
-// destructor claimed above.
 VA_COMPGEN(0x0045c030, 0x3B, VECTOR_DTOR, t_scenario_info)
 
-// push_back on the layout-proven 0x4d4-byte preview retains Dinkumware's
-// three-argument vector::insert specialization in campaignbrief.obj.
 VA_COMPGEN(0x0045c960, 0x3AD, VECTOR_INSERT, t_scenario_info)
 
 VA_COMPGEN(0x0045cf70, 0x2BE, IMPLICIT_COPY_ASSIGN, TPlayerSlotAttributes)
@@ -859,15 +786,17 @@ VA_COMPGEN(0x0045d270, 0xFF, TREE_COPY_NODE, t_hero_customization)
 
 VA_COMPGEN(0x0045D370, 0xA3, TREE_CONST_ITERATOR_INC, t_hero_customization)
 
-// t_hero_identity's implicit copy-assign, the element operation the
-// map's node copy drives.
 VA_COMPGEN(0x0045d8e0, 0x157, IMPLICIT_COPY_ASSIGN, t_hero_identity)
 
-// The vector copy-assignment above and both TPlayerSlotAttributes
-// assignment loops invoke this wrapper on hero-identity elements.
 VA_COMPGEN(0x0045DA40, 0x21, SCALAR_DELETING_DTOR,
            t_hero_identity)
 
+// Retail bug: if the in-game briefing cannot open the campaign,
+// saveHeader is already set but oldVolume is still uninitialized.
+//
+// Windows 0x4590c0 stores saveHeader before open and writes +0x50
+// only after building the widgets. The destructor tests saveHeader
+// alone before restoring the volume.
 VA(0x0045afb0, 0x18F)
 DC_ADDRESS(0x05a11c, 0x198)
 MAC_ADDRESS(0x0677d4, 0x164)
@@ -896,8 +825,7 @@ TCampaignBrief::~TCampaignBrief()
     }
 }
 
-// Dreamcast proves this ordinary private helper and its four source-level
-// id groups; inlined in message_handler.
+// All three region overlays share one help index per map.
 DC_ADDRESS(0x05a2b4, 0x54)
 MAC_ADDRESS(0x067938, 0x68)
 DC_LOC(1054, 12)
@@ -928,25 +856,13 @@ void TCampaignBrief::DoModal()
     gpWindowManager->DoDialog(this, message_handler, 0);
 }
 
-// Dreamcast has a file-local CampaignBriefHandler. SoD puts this callback
-// in bucket 3451 or 3452. The private static method gives 3451 and puts
-// the timer and both unused statics in the observed gaps in both games.
-// Dreamcast supplies the original statement groups, helper boundaries and
-// six-frame flash loop. Complete's retail body removes the old hero-popup
-// arm and replaces the launch sequence with its streamed campaign format.
-// 2026-12-11 (lane OT2): written as the /Od SoD 3.1 body (0x4a6a80) has it,
-// which it now equals: a bool exit flag declared first, the right-click ids
-// tested on msg.codeY, the zBuffer index as width * mouseY, every branch
-// falling to the one exit test, a switch on codeX holding the switch on
-// codeY, the OK arm first, the briefing choice and current map read and set
-// through t_campaign_state's accessors, the selected-map arm before the enabled-map
-// arm, and the start-bonus frames indexed directly (the fitted
-// getStartBonusBorder accessor is gone). Retail 100% as it stands. With
-// GameTime::NextFrameTime's /Od forms see struct.h.
-// Probe (PR #285, 2026-12-14): the choice as a conditional initializer
-// gives Complete 100 but SoD 94.23. The /Od body stores each difference
-// straight into choice, with no conditional temporary, so the if/else
-// stays.
+// Flash available regions for six frames before accepting input. Right-click
+// uses the pixel map for regions and the widget's help for bonuses.
+//
+// DC and Android have a free CampaignBriefHandler. The private static
+// member fits the Chinese SoD jump and both Windows local-static layouts.
+// Chinese 0x4a6a80 writes either ID difference straight into choice.
+// A conditional initializer introduces an extra temporary.
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
@@ -954,19 +870,14 @@ OD_ADDRESS(0x4a6a80, 0x825)
 DC_LOC(1076, 316)
 int TCampaignBrief::message_handler(message& msg)
 {
-    // Dreamcast's local statics, in its order. No Windows code reads the
-    // two hover ids (-1 in both builds); retail keeps them directly before
-    // this TU's difficulty-arrow sprite name (0x660e1c). flashLeft and
-    // flashTime drive the six-frame region flash; Dreamcast proves the same
-    // six/125 sequence and the GameTime helper boundary independently.
+    // Dead in retail (never read; confirmed in Complete): these two
+    // hover IDs survive immediately before the arrow sprite name.
     DATA(0x00660e14) static int lastIzHoverID = -1;
     DATA(0x00660e18) static int lastIMHoverID = -1;
     DATA(0x00694dec) static int flashLeft = 0;
     DATA(0x00694db0) static unsigned long flashTime;
-    // Dead in retail (never used; confirmed in Complete): Dreamcast's
-    // handler declares two more statics (bss 0x2976c, 0x2977c beside
-    // flashTime) that no Dreamcast or retail instruction reads; retail's
-    // campaignbrief .bss keeps two unreferenced cells (0x694dc0, 0x694dd0).
+    // Dead in retail (never used; confirmed in Complete): DC records
+    // both variables alongside flashTime. Windows retains the two cells.
     DATA(0x00694dd0) static int q;
     DATA(0x00694dc0) static int x;
     bool exitFlag = false;
@@ -1028,9 +939,8 @@ int TCampaignBrief::message_handler(message& msg)
                 int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
                     if (helpID < 100) {
-                        // Retail FuncInfo 0x64a5e0 and Mac 0x67ccc..0x67d5c
-                        // prove default text construction, assignment from the
-                        // returned region-description temporary, then its dtor.
+                        // Windows EH and Mac 0x67ccc..0x67d5c retain the
+                        // separate construction and assignment.
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
                                 ->get_right_click_text();
@@ -1225,15 +1135,12 @@ std::string get_campaign_name()
     return header->get_name();
 }
 
-// COMDAT pairing: std::_Construct<t_hero_identity>.
 VA_COMPGEN(0x0045d420, 0x170, STD_CONSTRUCT, t_hero_identity)
 
 VA_COMPGEN(0x0045d700, 0x1D6, STD_CONSTRUCT, t_scenario_info)
 
-// COMDAT pairing: _Tree<THeroID, t_hero_customization>::erase(first, last).
 VA_COMPGEN(0x0045c070, 0x12B, TREE_ERASE_RANGE, t_hero_customization)
 
-// COMDAT pairing: std::_Construct<pair<const THeroID, t_hero_customization>>.
 VA_COMPGEN(0x0045d590, 0x16E, STD_CONSTRUCT, t_hero_customization_pair)
 
 // The emitted _Refcnt reads the reference-count byte preceding the characters.
@@ -1247,12 +1154,8 @@ VA_COMPGEN(0x0045da70, 0x21B, IMPLICIT_COPY_CTOR, TPlayerSlotAttributes)
 
 VA_COMPGEN(0x0045dc90, 0xF, CHAR_TRAITS_ASSIGN, char)
 
-// COMDAT pairing: map<THeroID, t_hero_customization>'s COPY constructor (it calls
-// _Tree::_Copy and _Construct).
 VA_COMPGEN(0x0045dcb0, 0x1E5, CLASS_CTOR, map)
 
-// COMDAT pairing: _Tree<THeroID, t_hero_customization>::_Buynode.
 VA_COMPGEN(0x0045dea0, 0x1D, TREE_BUYNODE, t_hero_customization)
 
-// COMDAT pairing: vector<t_hero_identity>::_Ucopy.
 VA_COMPGEN(0x0045d230, 0x38, VECTOR_UCOPY, t_hero_identity)
