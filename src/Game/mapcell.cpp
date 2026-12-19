@@ -1452,14 +1452,16 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     int count;
     char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     shrineObject->shrine_info.spell = char_buffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
+    if (count < sizeof(padding)) {
         return -1;
+    }
     return 0;
 }
 
@@ -1478,8 +1480,9 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
     count = NewSMapHeader::readString(infile, treasure->Message);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     treasure->HasCustomGuardians = char_buffer != 0;
 
     if (treasure->HasCustomGuardians) {
@@ -1494,15 +1497,17 @@ int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
             }
 
             count = infile->read(&short_buffer, sizeof(short_buffer));
-            if (count < sizeof(short_buffer))
+            if (count < sizeof(short_buffer)) {
                 return -1;
+            }
             treasure->Guardians.numTroops[x] = short_buffer;
         }
     }
 
     count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
+    if (count < sizeof(padding)) {
         return -1;
+    }
     return 0;
 }
 
@@ -1584,11 +1589,13 @@ int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
 
     count = game::loadString(infile, thisTreasure.Message);
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     thisTreasure.HasCustomGuardians = char_buffer != 0;
-    if (thisTreasure.HasCustomGuardians)
+    if (thisTreasure.HasCustomGuardians) {
         thisTreasure.Guardians.load(infile);
+    }
     return 0;
 }
 
@@ -2479,16 +2486,18 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
     int count;
     char char_buffer;
     count = infile->read(&char_buffer, sizeof(char_buffer));
-    if (count < sizeof(char_buffer))
+    if (count < sizeof(char_buffer)) {
         return -1;
+    }
     shipyardObject->shipyard_info.owner = char_buffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
-    if (count < sizeof(padding))
+    if (count < sizeof(padding)) {
         return -1;
-    shipyardObject->shipyard_info.boatX = 0xff;
-    shipyardObject->shipyard_info.boatY = 0xff;
+    }
+    shipyardObject->shipyard_info.boatX = ShipyardInfo::NO_BOAT;
+    shipyardObject->shipyard_info.boatY = ShipyardInfo::NO_BOAT;
     return 0;
 }
 
@@ -2827,8 +2836,9 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 
     for (x = 0; x < NUM_RESOURCES; ++x) {
         count = infile->read(&int_buffer, sizeof(int_buffer));
-        if (count < sizeof(int_buffer))
+        if (count < sizeof(int_buffer)) {
             return -1;
+        }
         thisMonster.ResQty[x] = int_buffer;
     }
 
