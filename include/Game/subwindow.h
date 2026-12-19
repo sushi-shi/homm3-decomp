@@ -9,12 +9,7 @@ class Bitmap16Bit;
 class heroWindow;
 class widget;
 
-// PROVEN retail layout (size 0x34). Both constructors at 0x5aa340 and
-// 0x5aa3c0 store x/y/width/height at +4..+0x10, construct VC6's
-// 16-byte vector at +0x14 (allocator byte + three pointers), then
-// store parentWindow/lowId/highId/background at +0x24..+0x30.
-// The sole vtable entry at 0x64234c is the scalar deleting destructor
-// 0x5aa390, so only the destructor is virtual.
+// A subwindow manages a group of widgets in its parent's coordinate space.
 class TSubWindow {
 public:
     TSubWindow();
@@ -28,7 +23,6 @@ public:
     void SaveBackground();
     void RestoreBackground();
 
-    // DC field-list order: the data follows the methods.
 public:
     int X;
     int Y;
@@ -41,8 +35,6 @@ protected:
     heroWindow* ParentWindow;
 
 private:
-    // DC TSubWindow 0x1ec6 / field list 0x6efa explicitly records private
-    // FirstWidgetID, LastWidgetID and Background, in this order.
     int FirstWidgetID;
     int LastWidgetID;
     Bitmap16Bit* Background;

@@ -3,12 +3,19 @@
 
 #include <bitset>
 
-// Retail 0x44d063..0x44d0bf compares both owner and offset with an end
-// iterator, searches through bitset::test, copies the found offset, then
-// checks the end again. This is a const traversal twin of
-// bitset_iterator_type. The combination pass is Complete-only.
+// A combination artifact lists its parts as bits. Searching for the next
+// set bit returns the artifact number in the iterator's position.
 //
-// Evidence: the SoD jumps fit this spelling.
+//   position    0 1 2 3 4 5   6
+//   mask        . # . . # .   |
+//               ^ ^     ^     ^
+//             begin     |    end
+//                 first next
+//
+// Two iterators compare equal only within the same mask.
+//
+// Evidence: Complete 0x44d063..0x44d0bf checks both words, reads with
+// bitset::test and copies the found offset. SoD emits the same traversal.
 template<size_t N>
 class bitset_const_iterator_type {
 public:
@@ -21,9 +28,10 @@ public:
         return *this;
     }
     size_t position() const { return m_position; }
-    // The iterator n bits on: a copy, advanced. No native name survives.
-    // The map editor's copy of this class (include/Editor/BitsetIterator.h)
-    // has the evidence for its form.
+
+    // Addition advances a copy and leaves the search position alone.
+    //
+    // Evidence: The map editor has the same operation in BitsetIterator.h.
     friend bitset_const_iterator_type operator+(const bitset_const_iterator_type& left, size_t n)
     {
         bitset_const_iterator_type result = left;
@@ -79,8 +87,10 @@ inline bitset_const_iterator_type<N> end(const std::bitset<N>& bits)
     return bitset_const_iterator_type<N>(bits, N);
 }
 
-// Identity predicate for the set-bit search. Retail tests the returned bool
-// at 0x44d077; std::find(..., true) instead emits cmp al,1 / je.
+// A set bit marks a required part.
+//
+// Evidence: Complete 0x44d077 tests the returned bool. std::find(..., true)
+// would compare it with 1.
 struct TBitIsSet {
     bool operator()(bool value) const { return value; }
 };

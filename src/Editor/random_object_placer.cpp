@@ -1,14 +1,10 @@
-// random_object_placer.cpp - the random object placer (h3maped
-// 0x4af28f..0x4afb27; GOG only, no Loki counterpart). The obstacle tool
-// runs the random map generator's decoration pass over the editor's map:
-// t_random_object_placer copies the map's terrain, clear tiles and
-// obstacle area into the generator's cells and adds the map's objects as
-// generator objects; with replaceObjects it first removes the objects that
-// lie wholly in the obstacle area, then decorates. SoD's jump table identifies
-// t_editor_object at namespace scope. Most names here are inferred.
-// The generator's headers clash with MFC's CObject, so this object does
-// without stdafx.h. The map geometry and request precede the terrain masks
-// in the precompiled header.
+// The obstacle brush imports one map layer, then runs the same decoration
+// pass as a random map. The original objects already belong to the editor.
+// Only the new ones go back through the virtual place_object.
+//
+// Evidence: Chinese SoD keeps this unit although its code is discarded
+// in Complete. The editor links it at 0x4af28f..0x4afb27. Its headers
+// precede terrain.h and avoid the MFC definition of CObject.
 #include <algorithm>
 #include <stdarg.h>
 #include <stdio.h>
@@ -25,15 +21,10 @@
 #include "rmg.h"
 #include "Editor/random_object_placer.h"
 
-// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
-// release build compiles the trace out, and nothing here calls it.
-// The placer's own copy of the debugger trace (DebugOut's body), which
-// nothing here calls: the unoptimized SoD 3.1 game keeps it ahead of the
-// placer's constructor (0x62de40). Debug build only, as rmg.cpp's (no
-// retail image, game or editor, keeps a trace of it).
+// Dead in retail (debug build only; SoD 3.1 /Od 0x62de40, unconfirmed in Complete):
+// Send a formatted line to the debugger. This file has no callers.
 //
-// Evidence: debug_out fits the SoD 3.1 jump table (the placer spelling the
-// fit review confirms).
+// Evidence: The Chinese SoD jump table supports debug_out here.
 #ifdef _DEBUG
 namespace {
 void debug_out(const char* format, ...)
@@ -78,18 +69,22 @@ private:
     std::vector<t_editor_object> m_mapObjects;
 };
 
-// The dimension and TPoint accessor calls recover the native instruction
-// sequence. The second half is the /Od SoD 3.1 game's (0x62deb0, after the
-// trace): the object walk's locals are declared together ahead of
-// getFirstObject (its frame has them in this order, and the point and the
-// position are constructed before the test), the returned point is assigned
-// to its own point, m_z is set inside the loop, and the list entry is a
-// plain structure filled member by member (no constructor call there). The
-// named entry does not share the dead tile cursor's home (-0x18), which the
-// returned point then takes, as retail has it; a pair temporary took it
-// (99.98%). That body's map queries take the TTilePoint by value and get_square
-// takes two coordinates. Inlining the properties lookup into new (95.02) or reading
-// the location before the type (93.68) reorders the calls.
+// The bordered brush adds a one-tile margin. "Clear" means that the
+// generator may use the tile. Only the centre asks for an obstacle.
+//
+//      .......     .  outside the brush, keep passable
+//      .+++++.     +  margin, a footprint may extend here
+//      .+###+.     #  fill with obstacles
+//      .+++++.
+//      .......
+//
+// The base constructor adds 15,300 steps for loading object types.
+// The editor supplies the other 261,000 steps here.
+//
+// Evidence: TMapView::_paintBorderedObstacleArea sets the margin at
+// 0x482713. Chinese SoD 0x62deb0 constructs both positions before the
+// object walk, reads type before location and fills a named entry.
+// A pair temporary reuses the tile cursor's slot too early.
 VA(0x004af463, 0x1df)
 t_random_object_placer::t_random_object_placer(t_random_object_map& editorMap, type_progress_bar* progress,
                                                type_release_version version)
@@ -139,13 +134,17 @@ t_random_object_placer::~t_random_object_placer()
         delete m_ownedTypes[i];
 }
 
-// Whether every blocked cell of the object inside the map lies outside the
-// paths the generator keeps clear, and there is one.
+// Check the blocked footprint, starting at the bottom right. Ignore
+// passable cells and any part outside the map. One blocked cell must
+// be on the map and every such cell must be inside the brush or margin.
 //
-// The inferred protected pointer methods follow the generator's other
-// obstacle operations. Their names fit the Chinese SoD jumps at 0x62e3c0
-// and 0x62e560. The constructor already holds a const TObjectType* for
-// the link lookup.
+//        col  2 1 0            map x   x-2 x-1 x
+//   row   1   . # .              y-1     .   #  .
+//         0   # # @                y     #   #  @
+//                                   @ = object location
+//
+// Evidence: The Chinese SoD jumps to 0x62e3c0 and 0x62e560 support
+// the two protected pointer methods and their names.
 VA(0x004af6db, 0xaa)
 bool t_random_object_placer::is_inside_obstacle(type_object* object)
 {
@@ -179,9 +178,8 @@ bool t_random_object_placer::is_inside_obstacle(type_object* object)
     return hasBlockedCell;
 }
 
-// The generator's properties for an object type: an existing prototype of
-// the same base type, terrain and subtype with identical bytes, or a copy
-// of the type added with the placement rule of the last such prototype.
+// Reuse a byte-identical type. Otherwise copy the editor's type and
+// borrow the last rule with the same base type, terrain and subtype.
 VA(0x004af785, 0x11a)
 type_object_type_link* t_random_object_placer::find_link(const TObjectType* objType)
 {
@@ -209,9 +207,9 @@ type_object_type_link* t_random_object_placer::find_link(const TObjectType* objT
     return m_objectPrototypes[type].back();
 }
 
-// The first terrain the object type recommends; eTerrainRock when none.
-// File-local: the /Od SoD 3.1 game calls its body (0x62e790) directly, with
-// no incremental-link jump.
+// Prefer the first recommended terrain. An empty mask gives rock.
+//
+// Evidence: Chinese SoD calls 0x62e790 directly with no linker jump.
 VA(0x004af89f, 0x36)
 static int getPreferredTerrain(const TObjectType& objType)
 {
@@ -231,6 +229,8 @@ void t_random_object_placer::place_object(type_object* object, type_3d_point pos
     m_editorMap.placeObject(*object->get_link()->m_prototype, loc);
 }
 
+// Erase from the back so the remaining indices stay valid. Each object
+// must also leave every generator square that holds a pointer to it.
 VA(0x004af910, 0x189)
 void t_random_object_placer::place_objects(bool replaceObjects)
 {

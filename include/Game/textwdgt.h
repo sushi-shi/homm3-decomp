@@ -10,10 +10,7 @@
 #include "slider.h"
 #include "widget.h"
 
-// Dreamcast roster with the STLport->VC6 string shift: Text@0x30
-// (16 B), Font@0x40, Color@0x44, BackColor@0x48, Justify@0x4c - total
-// 0x50. Vtable 0x642db0; the dtor Disposes the font, the string
-// teardown is implicit.
+// A text widget owns its string and holds a reference to its font.
 class textWidget : public widget {
 public:
     textWidget();
@@ -34,7 +31,7 @@ public:
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;
-    // Dreamcast textwdgt.cpp:257: empty Dim overrides widget dimming.
+    // Draw chooses a dimmed font color, so there is no second dimming pass.
     virtual void Dim() const;
 
     void SetColor(font::TColor new_color);
@@ -53,9 +50,6 @@ public:
     // never calls it; no native image has a body.
     void SetJustification(unsigned int justify);
 
-    // class-inline; DC emits this header helper
-    // out of line, while Complete inlines the c_str() access into its
-    // callers.
     DC_ADDRESS(0x0d8d14, 0x18)
     DC_LOC(67, 1)
     const char* GetText() { return Text.c_str(); }
@@ -69,9 +63,7 @@ inline void textWidget::SetColor(font::TColor new_color)
 }
 
 class CSprite;
-// DC's sprite-backed label. Its Background and BackgroundFrame members are
-// borrowed drawing inputs; the generated destructor tears down textWidget.
-// No standalone Complete address or vtable is asserted for this class.
+// Draw the requested sprite frame behind the text.
 class iconBackedTextWidget : public textWidget {
 public:
     iconBackedTextWidget();
@@ -93,9 +85,8 @@ private:
 class Bitmap816;
 class Bitmap16Bit;
 
-// Retail dtor 0x5bc6d0 is the empty derived dtor: the inlined
-// ~textWidget body under this class's vtable store, then ~widget.
-// It does NOT free the backing bitmap - that resource is borrowed.
+// Retail bug: GetBitmap816 acquires a reference, but this class has
+// no destructor to release it. The base releases only the font.
 class bitmapBackedTextWidget : public textWidget {
 public:
     bitmapBackedTextWidget();
@@ -103,14 +94,10 @@ public:
                            const char* font, const char* back,
                            font::TColor color, int id, unsigned justify,
                            int style);
-    // Implicit destructor; CodeView dc 0x1653b0 compgenx.
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void Draw() const;  // slot 4, retail 0x5bc7f0
 
 private:
-    // +0x50: the 11-argument constructor 0x5bc760 stores GetBitmap816's
-    // result here, and Draw 0x5bc7f0 blits out of it after clamping the
-    // widget extent against its +0x24/+0x28 Width/Height.
     Bitmap816* Background;
 };
 

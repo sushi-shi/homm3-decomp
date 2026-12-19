@@ -1,4 +1,3 @@
-// 3 functions in link order.
 #include "va.h"
 
 #include "hexcell.h"
@@ -28,7 +27,6 @@ MAC_ADDRESS(0x1081f8, 0x40)
 DC_LOC(38, 2)
 army* hexcell::get_army() const
 {
-    // Dreamcast hexcell.cpp:39 calls the canonical HexCell.h helper.
     return HasArmy() ? &gpCombatManager->Armies[armyGroup][armyIndex] : NULL;
 }
 

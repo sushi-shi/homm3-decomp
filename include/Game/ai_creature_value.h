@@ -1,4 +1,3 @@
-// CodeView ai_creature_value.h owns this value type and its comparisons.
 #ifndef HOMM3_AI_CREATURE_VALUE_H
 #define HOMM3_AI_CREATURE_VALUE_H
 
@@ -6,8 +5,10 @@
 
 #include "armygrp.h"
 
-// Dreamcast records this exact 12-byte sort key; retail calculate_reserve
-// copies it three dwords at a time and compares the value at +4.
+// calculate_reserve sorts these stacks by value.
+//
+// Evidence: Dreamcast records the 12-byte layout and both comparisons
+// in ai_creature_value.h.
 struct type_creature_value {
 public:
     TCreatureType type;

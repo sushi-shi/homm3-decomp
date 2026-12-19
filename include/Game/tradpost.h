@@ -5,9 +5,7 @@
 #include "artifact.h"
 #include "town.h"
 
-// The g_tradePane selector DoMarket dispatches on: the five dialog panes in
-// the order the classes are declared. Byte-proven by DoMarket's jump table and
-// the per-case `new <size>` immediates (0x68/0x8c/0x64/0x64/0x68).
+// DoMarket opens the dialog selected by g_tradePane.
 enum EMarketWindow {
     MARKET_WINDOW_TRADE = 0,
     MARKET_WINDOW_GIVE = 1,
@@ -16,9 +14,8 @@ enum EMarketWindow {
     MARKET_WINDOW_SELL_CREATURE = 4
 };
 
-// The g_marketSource pricing/mode selector the entry points seed (marketplace,
-// trading post, black market, freelancer's guild). The Update methods branch
-// label visibility and the title text on it.
+// A town uses its owner's market count. The adventure map buildings
+// use the price of five markets and have different tabs and titles.
 enum EMarketSource {
     MARKET_SOURCE_MARKETPLACE = 0,
     MARKET_SOURCE_TRADING_POST = 1,
@@ -27,14 +24,11 @@ enum EMarketSource {
 };
 
 enum EMarketWidgetId {
-    // The two command buttons every pane shares: TPMrkB.def makes the deal,
-    // TPMrkBu6.def moves the slider to the maximum.
+    // The maximum button moves the slider as far as the offer allows.
     MARKET_DEAL_ID = 5,
     MARKET_MAX_ID = 7,
 
-    // The pane tabs. Each window carries the tabs of the other panes it can
-    // switch to; its handler returns id - MARKET_TAB_TRADE_ID, the
-    // EMarketWindow DoMarket opens next.
+    // Subtract MARKET_TAB_TRADE_ID to get the next EMarketWindow.
     MARKET_TAB_TRADE_ID = 16,
     MARKET_TAB_GIVE_ID = 17,
     MARKET_TAB_BUY_ARTIFACT_ID = 18,
@@ -59,15 +53,12 @@ enum EMarketWidgetId {
     MARKET_BUY_GEMS_ID = 0x44,
     MARKET_BUY_GOLD_ID = 0x45,
 
-    // The shared exit/command widget (the same 0x7802 combatwindow names
-    // COMBAT_END_PLACEMENT_ID).
+    // Close the dialog.
     MARKET_COMMAND_ID = 0x7802
 };
 
-// The buy-artifact right column: one widget id per artifact-for-sale slot
-// (0x3f..0x45). The same numeric range other windows use for the buy-side
-// resource buttons here selects an artifact out of gpMarketArtifacts, so it
-// needs its own named cases.
+// On the Buy Artifacts pane the seven right-hand buttons select
+// entries in g_availableGoods.
 enum EMarketBuyArtifactSlotId {
     BUY_ARTIFACT_SLOT_0_ID = 0x3f,
     BUY_ARTIFACT_SLOT_1_ID, BUY_ARTIFACT_SLOT_2_ID,
@@ -75,10 +66,7 @@ enum EMarketBuyArtifactSlotId {
     BUY_ARTIFACT_SLOT_5_ID, BUY_ARTIFACT_SLOT_6_ID   // 0x45
 };
 
-// The sell-artifact left column: one widget id per selectable artifact slot,
-// starting at 0x6b (update_sell_artifact_widget stamps id = slot + 0x6b).
-// Equipped slots 0..17 then the visible backpack rows; the SetRolloverText
-// switch needs each as a named case rather than a magic label.
+// Equipment slots, followed by the five visible backpack slots.
 enum EMarketArtifactSlotId {
     MARKET_ARTIFACT_SLOT_00_ID = 0x6b,
     MARKET_ARTIFACT_SLOT_01_ID, MARKET_ARTIFACT_SLOT_02_ID,
@@ -94,15 +82,13 @@ enum EMarketArtifactSlotId {
     MARKET_ARTIFACT_SLOT_21_ID, MARKET_ARTIFACT_SLOT_22_ID   // 0x81
 };
 
-// The two backpack scroll arrows on the sell-artifact panel; its WindowHandler
-// pages g_tradeBackpackScroll on these and re-blits the five visible backpack-icon
-// widgets (ids 0x66..0x6a). Provisional names.
+// Scroll the five backpack icons on the Sell Artifacts pane.
 enum EMarketArtifactArrowId {
     MARKET_ARTIFACT_LEFT_ARROW_ID = 0x82,
     MARKET_ARTIFACT_RIGHT_ARROW_ID = 0x83
 };
 
-// The sell-creature left column: one widget id per army slot (0x8b..0x91).
+// The left column has one button per army slot for selling creatures.
 enum EMarketCreatureSlotId {
     MARKET_CREATURE_SLOT_0_ID = 0x8b,
     MARKET_CREATURE_SLOT_1_ID, MARKET_CREATURE_SLOT_2_ID,
@@ -110,10 +96,7 @@ enum EMarketCreatureSlotId {
     MARKET_CREATURE_SLOT_5_ID, MARKET_CREATURE_SLOT_6_ID   // 0x91
 };
 
-// The give-resource recipient column: one widget id per selectable player
-// slot (0x46..0x4c). TGiveResourceWindow::SetRolloverText formats each with
-// the player-colour name of the slot's stored colour id, so the seven ids
-// need named cases rather than a magic-label range. Provisional names.
+// Up to seven other players can receive a gift.
 enum EGiveRecipientId {
     GIVE_RECIPIENT_SLOT_0_ID = 0x46,
     GIVE_RECIPIENT_SLOT_1_ID, GIVE_RECIPIENT_SLOT_2_ID,
@@ -121,48 +104,20 @@ enum EGiveRecipientId {
     GIVE_RECIPIENT_SLOT_5_ID, GIVE_RECIPIENT_SLOT_6_ID   // 0x4c
 };
 
-// --- the five marketplace dialogs -------------------------------------
-// Retail lays the compiland out in source order as five (constructor,
-// scalar-deleting-destructor, destructor) triples, and each constructor
-// names its own background PCX, which is what fixes the identities:
-
-//   TPMRKRES.PCX  ctor 0x5df5f0  ??_G 0x5e1620  ~dtor 0x5e1650  vtbl 0x6439f8
-//   TPMRKPTS.PCX  ctor 0x5e16c0  ??_G 0x5e3690  ~dtor 0x5e36c0  vtbl 0x643a34
-//   TPMRKABS.PCX  ctor 0x5e3730  ??_G 0x5e5690  ~dtor 0x5e56c0  vtbl 0x643a70
-//   TPMRKASS.PCX  ctor 0x5e5730  ??_G 0x5e7be0  ~dtor 0x5e7c10  vtbl 0x643aac
-//   TPMRKCRS.PCX  ctor 0x5e7c80  ??_G 0x5e9c80  ~dtor 0x5e9cb0  vtbl 0x643ae8
-
-// The order is corroborated twice over. Only constructors 1, 2 and 5 build
-// a `slider`, which is exactly the set the Dreamcast roster gives slider
-// callbacks for (TradeResourceSlider, GiveResourceSlider,
-// SellCreatureSlider); and only constructor 4 touches vector<int>, the
-// backpack list only TSellArtifactWindow has (UpdateMarketBackpack /
-// increment_backpack_start / decrement_backpack_start). Each vtable is
-// referenced exactly twice image-wide - by its own constructor and its own
-// destructor - so none of these rows is an /OPT:ICF fold.
-
-// Each of the five constructors is CAdvPopup(x2, y2, 601, 593, 0x12),
-// Widgets.reserve(144) (Give: 151), a
-// fixed widget list, the slider member store where one exists, and the
-// AddWidget/MemError sweep. The slider callbacks live in the three
-// after-the-ctor gaps (0x5e1600/0x5e3670/0x5e9c60).
-// The three dialogs that build a `slider` (TradeResourceSlider,
-// GiveResourceSlider, SellCreatureSlider) hold its widget pointer as a member;
-// forward-declared here for the pointer, defined where the ctor `new`s it.
 class slider;
 
-// Object sizes are byte-proven by DoMarket's `new` immediates
-// (0x68/0x8c/0x64/0x64/0x68) and each ctor's `push <size>`. Members past the
-// CAdvPopup base (0x60) are named where a reconstructed body attests the store
-// and left as field_NN placeholders where only the size is proven so far.
+// Retail bug: All five windows compare m_lastHoverId on the first
+// mouse move without initializing it in their constructors.
+//
+// Complete 0x5ed31e, 0x5ed7b9, 0x5edd4d, 0x5ee594 and 0x5eeb2f.
+// Chinese SoD 0x713033 has the same comparison on the gift pane.
 class TTradeResourceWindow : public CAdvPopup {
     void SetWidgetOn(short id);
     void SetWidgetOff(short id);
     void SetWidgetDisabled(short id);
     void SetupNewTrade();
-    slider* m_resourceSlider;   // +0x60, set by the ctor (TradeResourceSlider)
-    int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
-    // Dreamcast tradpost.cpp:2181, original ComputeTradeRatios (private).
+    slider* m_resourceSlider;   // +0x60
+    int m_lastHoverId;          // +0x64
     void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
@@ -187,19 +142,17 @@ class TGiveResourceWindow : public CAdvPopup {
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
 public:
-    // +0x60. The 0x46..0x4c recipient buttons index gPlayerColorNames by this
-    // per-slot player-colour array; SetRolloverText's byte-proven
-    // `[this + 4*id - 0xb4]` read fixes the array at +0x64, hence the leading
-    // dword. DoMarket fills m_recipientCount and slotPlayerColor;
-    // the ctor stores resourceSlider at +0x84 and WindowHandler's hover uses
-    // lastHoverId at +0x88. +0x80 is proven only by the 0x8c object size.
-    // DoMarket counts eligible other players into slotPlayerColor;
-    // the handler bounds recipient-button selection with this count.
+    // DoMarket fills one color per eligible opponent or ally. The
+    // rollover text uses the same slot number to look up that color.
+    //
+    // Chinese SoD 0x70e3c7..0x70e3fd skips the current player before
+    // indexing +0x64. The slider follows at +0x84. The word at +0x80
+    // could be an unused eighth color.
     int m_recipientCount;
     int m_slotPlayerColor[7];   // +0x64
     int m_field80;             // +0x80
-    slider* m_resourceSlider;   // +0x84, set by the ctor (GiveResourceSlider)
-    int m_lastHoverId;          // +0x88, last widget the hover handler rolled over
+    slider* m_resourceSlider;   // +0x84
+    int m_lastHoverId;          // +0x88
 
     TGiveResourceWindow(int x2, int y2);
     void Update(bool bUpdate);
@@ -219,7 +172,7 @@ class TBuyArtifactWindow : public CAdvPopup {
     void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
-    int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
+    int m_lastHoverId;          // +0x60
 
 public:
     TBuyArtifactWindow(int x2, int y2);
@@ -234,7 +187,7 @@ SIZE(TBuyArtifactWindow, 0x64);
 
 class TSellArtifactWindow : public CAdvPopup {
 private:
-    int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
+    int m_lastHoverId;          // +0x60
     void SetWidgetOn(short id);
     void SetWidgetOff(short id);
     void SetWidgetDisabled(short id);
@@ -267,8 +220,8 @@ private:
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
     void SetupNewTrade();
-    slider* m_creatureSlider;   // +0x60, set by the ctor (SellCreatureSlider)
-    int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
+    slider* m_creatureSlider;   // +0x60
+    int m_lastHoverId;          // +0x64
 
 public:
     TSellCreatureWindow(int x2, int y2);
@@ -290,19 +243,10 @@ void DoFreelancersGuild(hero* inHero);
 void DoFreelancersGuild(const town* currentTown);
 void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 
-// Retail .data 0x678344. The public retail name carries this spelling;
-// calculate_demand indexes entries 1..10 after clamping the number of
-// owned legal Marketplaces. global.cpp owns the admitted definition.
+// Each table has eleven entries. CountMarkets caps its result at ten.
+//
+// Dreamcast 0x1c51dc, 0x1c5208 and 0x1c5234 preserve all three spellings.
 extern float fTradingPostEfficency[];
-
-// The two eleven-float efficiency rows immediately after fTradingPostEfficency
-// (0x678370, 0x67839c), byte-verified from the retail image, both indexed
-// by the owned Marketplace count. The artifact row prices both artifact
-// windows (the sale windows multiply the gold cost by it, and the buy
-// window's ComputeTradeRatios uses it too); the AI's
-// get_artifact_purchase_price divides by it. The creature-sale window
-// multiplies a creature's gold cost by the second. The creature row's name
-// is provisional. global.cpp owns both admitted definitions.
 extern float fArtifactEfficency[];
 extern float fCreatureEfficency[];
 

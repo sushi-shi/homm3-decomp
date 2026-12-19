@@ -1,4 +1,3 @@
-// textscroller.h - scenario-description scroller.
 #ifndef HOMM3_TEXTSCROLLER_H
 #define HOMM3_TEXTSCROLLER_H
 
@@ -10,9 +9,7 @@
 
 class Bitmap16Bit;
 
-// The scenario-description scroller shared by the selection window and the
-// stand-alone scenario-info popup. Retail fixes its original type identity,
-// constructor ABI, member offsets, and complete 0x5c extent.
+// The selection window and scenario information popup share this scroller.
 class type_text_scroller : public widget {
 public:
     type_text_scroller(const char* text, int newX, int newY, int w, int h,

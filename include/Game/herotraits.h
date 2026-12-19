@@ -1,7 +1,3 @@
-// herotraits.h - the static per-hero and per-hero-class traits tables
-// (hero.cpp's records; herodefs.cpp defines the hero storage). Split from
-// hero.h so the map editor's hero code can read them without the game's
-// adventure-object headers.
 #ifndef HOMM3_HEROTRAITS_H
 #define HOMM3_HEROTRAITS_H
 
@@ -14,9 +10,6 @@
 #include "secondaryskill.h"
 #include "town_type.h"
 
-// Dreamcast TSex and TRace (global S_CONSTANT enumerators; THeroTraits types
-// m_sex and m_race with them). The race values order the fourteen hero races
-// alphabetically, as the Dreamcast constants record them.
 enum TSex {
     eSexMale = 0,
     eSexFemale = 1
@@ -39,47 +32,30 @@ enum TRace {
     eRaceVampire = 13
 };
 
-// THeroTraits - the per-hero static-traits record, 92 B stride
-// byte-proven by strip::DrawOwner 0x5aa060/0x5aa230-adjacent bodies:
-// akHeroTraits[frame] is addressed as frame*23 dwords, and the +0x34
-// dword rides a WIDGET_SET_IMAGE message, i.e. an image-name string
-// (Dreamcast and NH3API name it m_large_portrait_name). The recovered
-// members below follow their consumers and reference layouts; the PC-only
-// four-byte slot at +0x3c remains unresolved.
 struct THeroTraits {
 public:
-    TSex m_sex;  // +0x00 (DC TSex m_sex)
-    TRace m_race;  // +0x04 (DC TRace m_race)
-    THeroClass m_class;  // +0x08 (DC m_class)
+    TSex m_sex;  // +0x00
+    TRace m_race;  // +0x04
+    THeroClass m_class;  // +0x08
     TSecondarySkill m_1stSkill;  // +0x0c
     TSkillMastery m_1stSkillLevel;  // +0x10
     TSecondarySkill m_2ndSkill;  // +0x14
     TSkillMastery m_2ndSkillLevel;  // +0x18
     bool m_startsWithSpellbook;  // +0x1c
-    // Dreamcast m_startsWithSpellbook is one byte at +0x1c, followed by
-    // m_startingSpell at +0x20.
     SpellID m_startingSpell;  // +0x20
     TCreatureType m_1stStack;  // +0x24
     TCreatureType m_2ndStack;  // +0x28
     TCreatureType m_3rdStack;  // +0x2c
-    // UpdateHeroLocator sends this pointer to the portrait widget. Dreamcast
-    // independently names the same +0x30 member m_small_portrait_name.
     const char* m_small_portrait_name;  // +0x30 image name for locator portraits
     const char* m_large_portrait_name;  // +0x34 image name for WIDGET_SET_IMAGE
-    // Complete's RMG and map editor read three independent byte flags
-    // (RMG 0x537b10 also reads +0x3a to exclude special heroes).
-    // The older Dreamcast record stores an unsigned attributes word at +0x38.
+    // The editor and random map generator distinguish between base,
+    // expansion and special heroes.
     bool m_availableInOriginal;   // +0x38
     bool m_availableInExpansion;  // +0x39
     bool m_special;               // +0x3a
-    unsigned int m_pad3c;         // +0x3c retail-only field
-    // The hero's default name, Dreamcast m_name (+0x3c there; retail's
-    // four-byte insertion above moves it). hero::get_biography strcmp's the
-    // live hero name against this pointer, and InitializeHeroTraitsTable
-    // fills it from hotraits.txt.
+    unsigned int m_pad3c;  // +0x3c unknown, initially zero
     const char* m_name;  // +0x40
-    // Retail parses columns 1/2, 4/5, and 7/8 into these six dwords;
-    // Dreamcast independently names the same three low/high stack pairs.
+    // Three pairs of low and high stack counts from hotraits.txt.
     int m_1stStackLow;  // +0x44
     int m_1stStackHigh;  // +0x48
     int m_2ndStackLow;  // +0x4c
@@ -89,9 +65,6 @@ public:
 };
 SIZE(THeroTraits, 0x5c);
 
-// Retail's eighteen 64-byte hero-class rows. The class-name getter reaches
-// only the pointer at +4; cursor rendering independently proves the eighteen
-// class extent.
 struct THeroClassTraits {
 public:
     TTownType m_townType;  // +0x00
@@ -102,7 +75,6 @@ public:
     char m_gainPrimarySkillChance10P[kNumPrimarySkills];  // +0x14
     char m_gainSecondarySkillChance[kNumSecSkills];  // +0x18
     char m_foundInTownType[kNumTownTypes];  // +0x34
-    // Complete expands foundInTownType to nine bytes at +0x34.
 };
 SIZE(THeroClassTraits, 0x40);
 
@@ -111,12 +83,7 @@ bool InitializeHeroClassTraitsTable();
 
 extern const THeroClassTraits (&akHeroClassTraits)[kNumHeroClasses];
 
-// Retail .data 0x67dce8 (reloc-evidence datum; read by strip::DrawOwner
-// as pointer+index). The parser loads the first 156 playable heroes at
-// stride 0x5c.
-// Seven additional portrait records follow at 0x67d5e0, ending at 0x67d864
-// before the aligned class table at 0x67d868. The complete array has 163 rows;
-// the reference cell points to 0x679dd0.
+// Seven additional portrait rows follow the playable heroes.
 const unsigned int kNumHeroPortraits = 163;
 extern const THeroTraits (&akHeroTraits)[kNumHeroPortraits];
 

@@ -1,7 +1,9 @@
-// RawStream.h - the game's binary map streams. ObjectType.cpp uses
-// the project's own copy in each build. SoD emits both bulk transfers
-// among the templates and both failure copies at the end of the unit.
-// See docs/reference/od-structure.md for the map editor's variant.
+// Binary map fields use their Windows widths. The stream borrows its buffer.
+// On a short transfer the exception records the number of bytes processed.
+//
+// Evidence: ObjectType.cpp uses separate game and editor stream classes.
+// SoD emits both bulk transfers and the two exception copy constructors.
+// See docs/reference/od-structure.md for the editor variant.
 #ifndef HOMM3_GAME_RAWSTREAM_H
 #define HOMM3_GAME_RAWSTREAM_H
 
@@ -65,7 +67,13 @@ inline FileType* readFrom(TRawIStream* stream, T& size)
     return NULL;
 }
 
-// SoD 3.1 at 0x5cb480 uses the same count for resize and the copy loop.
+// A string occupies four length bytes followed by exactly that many
+// characters. The reader copies at most 512 bytes per pass.
+//
+//     03 00 00 00  61 62 63  ...
+//     |  length |  | a b c |  next field
+//
+// Evidence: SoD 0x5cb480 uses the same count for resize and the copy loop.
 inline TRawIStream& operator>>(TRawIStream& stream, std::string& value)
 {
     value.erase(value.begin(), value.end());
@@ -137,10 +145,17 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
     return stream;
 }
 
-// All four SoD jump intervals fit a pointer to the stream and a
-// reference to the mask (docs/reference/od-structure.md).
-// SoD 0x5cef10 and 0x5cefb0 assign through the bitset proxy. The low
-// bit of the first byte represents bit zero of the mask.
+// Masks run from low to high bits within each byte. For a ten-bit mask,
+// the first byte holds bits 0..7 and only the bottom two bits of the
+// second byte are used.
+//
+//     bit in byte     7 6 5 4 3 2 1 0
+//     first byte      7 6 5 4 3 2 1 0
+//     second byte     . . . . . . 9 8     . = written as zero
+//
+// Evidence: The four SoD jump intervals fit a pointer to the stream
+// and a reference to the mask. SoD 0x5cef10 and 0x5cefb0 assign through
+// the bitset proxy. See docs/reference/od-structure.md.
 template <size_t N>
 void readBitset(TRawIStream* stream, std::bitset<N>& bits)
 {

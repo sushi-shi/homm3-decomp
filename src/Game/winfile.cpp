@@ -1,27 +1,5 @@
-// 14 retail functions in link order (of 35 DC procs).
-
-// Retail span: the window->wingraph gap. window.cpp's text ends with
-// its cinit funclet at 0x5ffb00; winfile.obj's code is exactly
-// 0x5ffb20..0x5ffdc2 - 14 File bodies in DC source order, every start
-// 16-aligned - followed by winfile's own cinit funclet at 0x5ffdd0
-// (byte-identical to window's 0x5ffb00: shared guard byte 0x6abaa0,
-// atexit thunk 0x404df0 = a bare `ret`; a header static included by
-// both TUs, owner unidentified, left unclaimed like the iconwdgt/
-// initialize cinit tails). The next TU starts at 0x5ffdf0 (a
-// Bitmap16Bit static-ctor funclet + the SetPlayerPaletteColors pair,
-// DC wingraph.cpp:72/:79, then the DirectDraw head).
-
-// Retail keeps no body of GetLastError, UpdateError, Rename,
-// SetAttribute, GetAttribute or any of the fourteen CFindFile methods:
-// nothing in the game calls them, and /O2's function-level COMDATs let
-// /OPT:REF drop them (the only FindFirstFileA/FindNextFileA/FindClose call
-// sites in the image are the CRT's _find* trio at 0x618113/0x6181df/
-// 0x618297). The object still names their imports, which is what retail's
-// import pull order shows: GetFileAttributesA (GetAttribute) directly ahead
-// of WriteFile (Write), then FindClose, FindFirstFileA, FindNextFileA
-// (CFindFile's destructor with Close expanded, FindFile, FindNext) closing
-// KERNEL32's first run. VC6 expands the ordinary File::Exists into
-// Delete and Open. File::Init is a header inline (DC 0x198864).
+// File wraps Windows file handles. CTextFile reads and writes lines
+// through the C runtime. CFindFile wraps a directory search.
 
 #include "va.h"
 
@@ -85,9 +63,6 @@ void File::UpdateError(char* sError)
     strcpy(sLastError, sError);
 }
 
-// The body precedes Delete and Open so VC6 can expand it in both.
-// LIBCMT pulls access.obj directly ahead of wincrt0 where this object
-// references _access.
 DC_ADDRESS(0x1984ec, 0x4)
 DC_LOC(70, 4)  // DC stub
 bool File::Exists(const char* sFilename)
@@ -109,19 +84,11 @@ bool File::Delete(const char* sFilename)
     return false;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x72b070, confirmed in Complete):
-// nothing calls it, so the linker drops its body.
-// Dreamcast keeps both existence checks
-// with their messages and emits nothing between the second check and the
-// final `return true` (lines 98-105): the rename itself, which the console
-// build leaves out. Windows renames with the C library's rename, the way
-// Exists asks _access: retail's import slots have one dropped KERNEL32
-// import loaded directly behind thread.obj's ResumeThread and ahead of
-// wincrt0.obj's (`homm3 verify import-slots`), the place of a LIBCMT member
-// this object names behind `_access`, and rename.obj (MoveFileA, no data)
-// is one of the two LIBCMT C objects retail's Rich header counts beyond
-// the retained ones. Unreferenced in SoD 3.1 (/Od 0x72b070), which keeps
-// the rename's result in a local and gives the failure message's text.
+// Dead in retail (never called; SoD 3.1 /Od 0x72b070, confirmed in
+// Complete): refuse to overwrite a file and report why a rename failed.
+//
+// Evidence: DC retains the checks. The SoD body uses rename. The dropped
+// MoveFileA import in Complete fits LIBCMT rename.obj after _access.
 DC_ADDRESS(0x198508, 0x3c)
 OD_ADDRESS(0x72b070, 0x8d)
 DC_LOC(88, 19)
@@ -145,16 +112,11 @@ bool File::Rename(char* sOldName, char* sNewName)
     return false;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x72b120, confirmed in Complete):
-// nothing calls it, so the linker drops its body.
-// Dreamcast's whole body is the failure
-// return. Windows sets the attribute word GetAttribute reads: retail's
-// import slots have a dropped KERNEL32 import among this object's pass-1
-// names (one of the two the game objects add; the other belongs to an
-// object from dxplay to mousemgr), and with it here, ahead of
-// GetAttribute's GetFileAttributesA, the object's list is in retail's
-// order.
-// Unreferenced in SoD 3.1 (/Od 0x72b120), written as there.
+// Dead in retail (never called; SoD 3.1 /Od 0x72b120, confirmed in
+// Complete): set the file attributes.
+//
+// Evidence: SetFileAttributesA accounts for the unused import before
+// GetFileAttributesA. The DC version is a stub.
 DC_ADDRESS(0x198544, 0x4)
 OD_ADDRESS(0x72b120, 0x2d)
 DC_LOC(114, 6)  // DC stub
@@ -165,9 +127,6 @@ bool File::SetAttribute(char* sFilename, FileAttribute fileAttribute)
     return false;
 }
 
-// Dreamcast tests the attribute word
-// against -1 and reports the failure; the Windows object names
-// GetFileAttributesA here (retail's pull order, above).
 DC_ADDRESS(0x198548, 0x1e)
 DC_LOC(123, 9)
 FileAttribute File::GetAttribute(char* sFilename)
@@ -182,6 +141,8 @@ FileAttribute File::GetAttribute(char* sFilename)
     return attribute;
 }
 
+// Reopening an existing file preserves its contents. A missing file
+// can be created only if the caller requested write access.
 VA(0x005ffbc0, 0x84)
 DC_ADDRESS(0x198568, 0x4e)
 OD_ADDRESS(0x72b1b0, 0xb4)
@@ -322,10 +283,8 @@ unsigned long File::GetLength()
     return length;
 }
 
-// CTextFile (winfile.h): the /Od SoD 3.1 game's bodies 0x72b570..0x72b8a2,
-// in this order. Dreamcast's winfile.cpp leaves lines 279..369 between
-// File::GetLength and CFindFile's constructor without a procedure. Retail
-// keeps none of them (/OPT:REF).
+// Evidence: SoD 3.1 /Od 0x72b570..0x72b8a2 retains the text methods
+// between File::GetLength and CFindFile. Complete drops these methods.
 CTextFile::CTextFile()
 {
     m_file = NULL;
@@ -337,8 +296,7 @@ CTextFile::~CTextFile()
         Close();
 }
 
-// The /Od body opens a reading file "r", an existing file for writing "a"
-// and a new one "w", then answers IsOpen through the vtable.
+// Existing text files open for append when writing.
 bool CTextFile::Open(const char* fileName, FileMode mode)
 {
     if (mode == modeRead)
@@ -366,7 +324,7 @@ bool CTextFile::IsOpen()
     return m_file != NULL;
 }
 
-// fgets keeps the line's newline; the /Od body strips it.
+// Remove the trailing newline if fgets included it.
 bool CTextFile::ReadLine(char* buffer, int bufferSize)
 {
     if (!IsOpen())
@@ -378,6 +336,8 @@ bool CTextFile::ReadLine(char* buffer, int bufferSize)
     if (!fgets(buffer, bufferSize, m_file))
         return false;
 
+    // Retail bug: an empty result, for example from a one-byte buffer,
+    // makes the newline check read before the start of the buffer.
     int length = strlen(buffer);
     if (buffer[length - 1] == '\n')
         buffer[length - 1] = '\0';
@@ -385,8 +345,7 @@ bool CTextFile::ReadLine(char* buffer, int bufferSize)
     return true;
 }
 
-// The /Od body copies the two-byte "\n" into a local before the open test
-// and writes the line and the newline as one element each.
+// Success here means the stream was open. Neither write is checked.
 bool CTextFile::WriteLine(char* line)
 {
     char newLine[] = "\n";
@@ -399,8 +358,8 @@ bool CTextFile::WriteLine(char* line)
     return true;
 }
 
-// a FindFirstFileA wrapper the game never
-// uses (see the head of this file).
+// Evidence: the imports FindClose, FindFirstFileA and FindNextFileA
+// occur in this order even though the game never calls these wrappers.
 DC_ADDRESS(0x198748, 0x20)
 DC_LOC(370, 6)
 CFindFile::CFindFile()
@@ -416,8 +375,6 @@ CFindFile::~CFindFile()
     Close();
 }
 
-// Dreamcast emits only `return true` (lines 384-392 leave no code); the
-// Windows object names FindFirstFileA here.
 DC_ADDRESS(0x198778, 0x4)
 DC_LOC(383, 11)  // DC stub
 bool CFindFile::FindFile(const char* sFile)
@@ -457,13 +414,13 @@ unsigned long CFindFile::GetLength()
     if (m_searchHandle == INVALID_HANDLE_VALUE)
         return 0;
 
+    // Retail bug: the result is only 32 bits wide. Multiplying by
+    // MAXDWORD subtracts the high word from the low word.
     return m_findData.nFileSizeHigh * MAXDWORD + m_findData.nFileSizeLow;
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x72ba60, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od 0x72ba60), which refuses a search that
-// found nothing; Dreamcast's body is the bare name.
+// Complete): return the current entry name, or null without a search.
 DC_ADDRESS(0x1987d4, 0x6)
 OD_ADDRESS(0x72ba60, 0x25)
 DC_LOC(421, 9)
@@ -502,10 +459,7 @@ bool CFindFile::IsNormal()
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x72bb30, unconfirmed in
-// Complete): only IsDirectory calls it, and nothing calls IsDirectory.
-// Dreamcast: `return false` behind four lines that emit nothing (458-461).
-// Those lines are the test the unoptimized SoD 3.1 game has (/Od 0x72bb30,
-// unreferenced there and linked out of Complete).
+// Complete): recognize the current and parent directory entries.
 DC_ADDRESS(0x198810, 0x4)
 OD_ADDRESS(0x72bb30, 0x49)
 DC_LOC(457, 6)  // DC stub
@@ -517,8 +471,8 @@ bool CFindFile::IsDots()
     return false;
 }
 
-// Dead in retail (never called; unconfirmed in Complete): nothing calls it, so
-// the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x72bb90, unconfirmed in
+// Complete): count both dot entries as directories.
 DC_ADDRESS(0x198814, 0x1a)
 DC_LOC(466, 3)
 bool CFindFile::IsDirectory()

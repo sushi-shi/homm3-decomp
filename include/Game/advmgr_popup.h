@@ -1,25 +1,17 @@
-// advmgr_popup.h - narrow adventure-dialog base used by split-army UI
 #ifndef HOMM3_ADVMGR_POPUP_H
 #define HOMM3_ADVMGR_POPUP_H
 
 #include "window.h"
 
-// Dreamcast places exitId/exitCodeX/exitCommand at +0x4c/+0x50/+0x54.
-// Retail's CHeroWindowEx ends at +0x50, so the fields move by four bytes,
-// to +0x50/+0x54/+0x58. DC ExitDialog (0x1ec80) and retail 0x41b190
-// independently send the first two through message.id/codeX and the last
-// through windowManager.dialogReturn. Complete adds its saved popup-state
-// byte at +0x5c, followed by alignment to the 0x60-byte object size.
+// ExitDialog sends the message ID and code to the window and returns
+// the command through the window manager.
 class CAdvPopup : public CHeroWindowEx {
 protected:
     int exitId;
     int exitCodeX;
     int exitCommand;
-    // Complete-only: ctor 0x41b040 saves the handler's popup state and
-    // dtor 0x41b120 restores it. This byte does not overlap exitCommand.
+    // Restore the previous popup state when this dialog closes.
     bool m_wasInPopup;
-    // The saved byte ends at +0x5d. The class's four-byte alignment
-    // supplies the trailing three bytes; there is no additional member.
 
 public:
     CAdvPopup(int winX, int winY, int winWidth, int winHeight,

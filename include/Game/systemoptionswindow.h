@@ -3,20 +3,8 @@
 
 #include "advmgr_popup.h"
 
-// Retail's DoModal/handler use a byte at +0x60 and a dword at +0x64 after
-// the byte-proven 0x60 CAdvPopup base. Dreamcast CodeView names both members;
-// retail DoModal independently proves their preference/Quick Combat roles.
-// The dialogReturn command band the window's buttons post (codeY) and
-// advManager::DoSystemOptions dispatches; ProcessKeyPress latches the same
-// values into gGameCommand (0x6976d8) for its N, L and Escape keys. They
-// are Dreamcast CodeView's TMainMenu::EGameCommandIDs (NEW_GAME_ID 101 ..
-// MAIN_MENU_ID 108, mainmenu.h), the main loop's command domain. 106 saves
-// in place; 107 runs the restart confirm (general text 68,
-// GENERAL_TEXT_RESTART_GAME_PROMPT) first. The campaign brief that
-// game::ShowScenInfo shows replies TCampaignBrief::RESTART_ID (111), which
-// ProcessKeyPress and ProcessDeSelect answer with the same confirm.
-
-// Existing declarations follow the recorded class order (DC type 0x1e87).
+// Buttons return the same game commands as the keyboard shortcuts.
+// DoModal tells the other players when Quick Combat changes.
 class TSystemOptionsWindow : public CAdvPopup {
 public:
     TSystemOptionsWindow();
@@ -32,8 +20,6 @@ private:
     int quickCombatSave;           // +0x64
 
 public:
-    // Dreamcast EOtherWidgetIDs, verbatim; retail's handler independently
-    // proves every range and preference mapping.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
         MUSIC_VOLUME_0_ID = 201,
@@ -82,9 +68,8 @@ public:
 
     enum { NWIDGETS = 44 };
 
-    // The configuration's walk-speed ordinals are offsets from these bases:
-    // walk 1 .. jump 4 for heroes and canter 2 .. none 5 for the computer.
-    // The last computer speed disables the display of enemy movement.
+    // Hero speeds run from walk (1) to jump (4). Computer speeds run
+    // from canter (2) to hidden movement (5).
     enum EWalkSpeedSettings {
         HERO_SPEED_BASE_ID = HERO_SPEED_WALK_ID - 1,
         AI_SPEED_BASE_ID = AI_SPEED_CANTER_ID - 2,

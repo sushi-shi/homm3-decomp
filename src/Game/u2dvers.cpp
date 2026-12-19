@@ -1,4 +1,3 @@
-// 3 functions in link order.
 #include "va.h"
 
 #include "u2dvers.h"
@@ -37,9 +36,8 @@ OD_ADDRESS(0x714c20, 0x10f)
 DC_LOC(63, 29)  // DC stub
 bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) const
 {
-    // The PC implementation is absent from DC's stub. Both WinAPI results
-    // are normalized to bool. Both language/code-page prefixes are their
-    // own arrays, not pooled literals.
+    // Look for a US English entry in the Unicode table first and the
+    // Windows 1252 table second.
     DATA(0x00643b24) static const char usEnglishUnicodeBlock[] =
         "\\StringFileInfo\\040904B0\\";
     DATA(0x00643b40) static const char usEnglishAnsiBlock[] =
@@ -47,9 +45,7 @@ bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) con
     bool found = false;
     if (VersionData) {
         unsigned int length;
-        // VerQueryValue hands back a pointer into the version block, so
-        // the SDK types it `LPVOID *`; the queried value is the character
-        // buffer the caller copies out.
+        // The returned pointer is valid only while VersionData exists.
         void* value;
         std::string subBlock;
         subBlock = usEnglishUnicodeBlock;

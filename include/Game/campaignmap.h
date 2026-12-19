@@ -4,10 +4,11 @@
 #include "playercount.h"
 #include "va.h"
 
-// Each region has an image for every combination of state and player color.
+// Each region has 24 images, one per player color in each of the
+// three states (enabled, selected and conquered).
 //
-// Dreamcast names the six region fields and has one image per state.
-// The Windows table at 0x660eb8 has 24 images per 0x6c-byte row.
+// Evidence: Dreamcast has one image per state. The Windows table
+// at 0x660eb8 holds 24 image names per 0x6c-byte row.
 struct TCampaignMapTraits {
     struct TRegionTraits {
         const char* m_name;
@@ -29,7 +30,7 @@ SIZE(TCampaignMapTraits, 16);
 // A scenario's starting options begin with this byte. The game and the
 // campaign editor dispatch on it before reading the options.
 //
-// The names follow the editor's TScenarioOptions* classes. The original
+// Evidence: The names follow the editor's TScenarioOptions* classes. The original
 // enum spelling is unknown.
 enum TScenarioOptionsType {
     eOptionsNone,
@@ -40,7 +41,7 @@ enum TScenarioOptionsType {
 
 // Each starting bonus also begins with a type byte.
 //
-// The reader at 0x485190 and the campaign editor agree on this order.
+// Evidence: The reader at 0x485190 and the campaign editor agree on this order.
 // The names follow the editor's TScenarioBonus* classes.
 enum TScenarioBonusType {
     eBonusSpell,

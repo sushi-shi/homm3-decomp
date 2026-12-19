@@ -1,20 +1,8 @@
-// bitmap8.cpp - E:\gamedcs\bitmap8.cpp
+// Dead in retail (never called; SoD 3.1 /Od 0x494450, unconfirmed in Complete):
+// The game does not use this indexed bitmap class.
 //
-// Retail links this object between bitmap24 and bitmap816. Its one
-// surviving contribution is the <string> guard at 0x44f7b0, behind
-// bitmap24's own guard 0x44f790 and ahead of Bitmap816's deleting
-// destructor 0x44f7d0. Nothing in Complete references Bitmap8Bit, so the
-// linker's /OPT:REF removed every function below and the class's vtable
-// (none lies between Bitmap24Bit's 0x63b9f4 and Bitmap816's 0x63ba14): no
-// function here has a retail body.
-//
-// Dreamcast's bitmap8.obj defines the class: three constructors
-// (bitmap8.cpp lines 32, 40, 55), the destructor (68), import (75), clear
-// (102), exportPCXFile (208) and importPCXFile (248). Loki h3maped compiles
-// Bitmap8.cpp with all of it (0x08196074..0x08196514), the seven accessors
-// included, its PCX bodies emptied for Linux; the bodies below follow
-// Dreamcast. exportPCXFile calls Victor's allocimage, savepcx and freeimage,
-// importPCXFile pcxinfo, allocimage, loadpcx, flipimage and freeimage.
+// Evidence: Bitmap8.cpp remains between the 24-bit and 8-to-16-bit bitmap
+// modules. DC and SoD retain PCX I/O. Loki h3maped stubs it out.
 #include <string>
 
 #include <string.h>
@@ -94,8 +82,10 @@ void Bitmap8Bit::clear()
     }
 }
 
-// Dreamcast stores the second palette byte in rgbBlue and the third in
-// rgbGreen, the reverse of importPCXFile's order; kept as compiled.
+// Retail bug: Export swaps green and blue relative to import.
+//
+// Evidence: SoD 3.1 at 0x4949a0 stores the three channels at offsets
+// 2, 0, 1 in the Victor palette. Import at 0x494b00 reads 2, 1, 0.
 DC_ADDRESS(0x053618, 0xf0)
 DC_LOC(208, 35)
 int Bitmap8Bit::exportPCXFile(const char* filename)

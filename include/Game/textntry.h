@@ -5,36 +5,21 @@
 
 class Bitmap816;
 
-// The snapshot implementation is local to textntry.cpp.
 class CTextEntrySave;
 
-// textEntryWidget derives from textWidget in retail (the dtor calls
-// ~textWidget as its base) - Dreamcast agrees. Vtable 0x642d40, 19
-// slots: 0..12 widget's, 13 textWidget::SetText, and the five this
-// class introduces - SetFocus(14), OnKeyPress(15), IgnoreKey(16),
-// SetAutoDraw(17), SaveBackground(18). The slot->body assignment is
-// forced from both ends: the retail vtable's own contents, and the
-// exhaustive source-line order-map of the ten carve rows 0x5bac50..
-// 0x5bbac0 onto textntry.cpp's DC roster lines 213..666.
-
-// The 0x58..0x6e tail is read out of those ten bodies. Every field is
-// a 16-bit slot except the three trailing flags.
+// The focused field draws a caret. Its insertion point is an index in Text.
 class textEntryWidget : public textWidget {
 public:
-    // A type of 3 enables horizontal scrolling. Draw renders the part
-    // of the string starting at displayOffset that fits in the box.
-    // The other observed path draws the entire string.
+    // Scrolled fields show a substring starting at displayOffset. Other
+    // modes check the line count when inserting characters.
     enum EDisplayType {
         DISPLAY_TYPE_SCROLLED = 3
     };
-    // Both army split-count entries pass 4 for iReadType. This mode
-    // insets each side by textInsetX or textInsetY and sets attributes to 1.
-    // The constructor treats every other value alike.
+    // The two army split counts use an inset text rectangle.
     enum EReadType {
         READ_TYPE_INSET = 4
     };
 
-    // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.
     textEntryWidget();
     textEntryWidget(int textEntryWidgetX, int textEntryWidgetY,
                     int textEntryWidgetWidth, int textEntryWidgetHeight,
@@ -47,36 +32,20 @@ public:
     virtual int Main(message& msg);
     virtual void Draw() const;
     void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
-    Bitmap816* textBack;  // 0x50, ResourceManager::GetBitmap816
-    CTextEntrySave* saveBack;  // 0x54
-    unsigned short cursorIndex;  // 0x58, = Text.size() after every edit
-    unsigned short bufferSize;  // 0x5a, the ctor's textStringSize
-    short textWidth;  // 0x5c, the inset text box
+    Bitmap816* textBack;
+    CTextEntrySave* saveBack;
+    unsigned short cursorIndex; // insertion point in Text
+    unsigned short bufferSize;
+    short textWidth;
     short textHeight;  // 0x5e
     short textX;  // 0x60
     short textY;  // 0x62
-    short textLines;  // 0x64, ctor stores 1. OnKeyPress
-                                 // compares it against
-                                 // Font->LineLength(Text, boxWidth) and
-                                 // rolls the edit back when the typed
-                                 // character pushes the string past it,
-                                 // i.e. a line-count ceiling. 1 is the
-                                 // only value attested and only the
-                                 // ctor writes it.
-    short attributes;  // 0x66, ctor stores the inset flag
-    short type;  // 0x68, compared against 3 by Draw /
-                                 // SetupDisplayString / OnKeyPress. NO
-                                 // retail body anywhere in the image
-                                 // writes it - scanned every 8/16/32-bit
-                                 // store form at this displacement.
-    short displayOffset;  // 0x6a, first shown character
-    signed char cursorFlashOn;  // 0x6c, Dreamcast signed char, the caret blink phase: OnKeyPress
-                                 // forces it to 1 on every keystroke and
-                                 // SetupDisplayString toggles it
-                                 // (`1 - cursorFlashOn`) every 360 ticks off
-                                 // glTimers[0]. Nothing in the image
-                                 // READS it in this class; Dreamcast
-                                 // independently supplies its name.
+    short textLines; // maximum number of lines
+    short attributes;
+    // Retail bug: neither constructor initializes the scrolling mode.
+    short type;
+    short displayOffset; // first character shown
+    signed char cursorFlashOn;
     bool focus;  // 0x6d, stored by SetFocus 0x5bab50
     char GetCharPressed(message& msg);
     virtual void OnSetFocus();
@@ -93,8 +62,5 @@ protected:
     virtual void SaveBackground() const;  // slot 18, retail 0x5bba70
 
 };
-// No SIZE() assert: the class rides std::string, whose extent differs
-// between the VC6 arm (0x10, giving textWidget 0x50 and this 0x70) and
-// the clang editor arm.
 
 #endif  /* HOMM3_TEXTNTRY_H */

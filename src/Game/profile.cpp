@@ -5,9 +5,10 @@
 #include <algorithm>
 #include <vector>
 
-// Complete constructs this vector at 0x52bda0, between philai and
-// puzzlewindow. SoD has the same vector at 0x82b0f8. Its users and the HD
-// symbols identify the element type. The file and global names are inferred.
+// Only markers with at least one completed interval appear in the report.
+//
+// Evidence: The vector survives at 0x69ccd8 in Complete and 0x82b0f8
+// in SoD. The HD release names the element type.
 DATA(0x0069ccd8) static std::vector<type_profile_marker*> g_profileMarkers;
 
 // Dead in retail (never called; SoD 3.1 /Od 0x5ee340, unconfirmed in Complete):
@@ -66,9 +67,7 @@ void type_profile_timer::stop()
     m_marker.update(GameTime::ElapsedSince(m_start));
 }
 
-// Chinese SoD 0x5ef1b0 compares the accumulated times in descending order.
-// The class spelling fits all eight sort-template jump positions, and
-// the non-const call operator fits its own position (1195 in 1194..1202).
+// Report the largest accumulated times first.
 class type_compare_profiles {
 public:
     bool operator()(const type_profile_marker* left, const type_profile_marker* right)
@@ -78,7 +77,7 @@ public:
 };
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x5ee560, unconfirmed in Complete):
-// The HD release returns immediately (Thumb 0x1b34e8).
+// Print each marker's total time, hit count and label.
 OD_ADDRESS(0x5ee560, 0xa4)
 void dump_profile_markers()
 {

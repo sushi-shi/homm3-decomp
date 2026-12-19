@@ -7,8 +7,15 @@
 
 #include "terrain.h"
 
-// E:\gamedcs\diff.cpp:43 CodeView type 0x54d4
-// owns this record's single in-class constructor; only this TU uses it.
+// A diff begins with the reconstructed save size. Each record then
+// describes either an unchanged run or a replacement of old bytes.
+//
+//   [new size] [N, 0, false] [M, K, true] [M literal bytes] ...
+//                |             |
+//                copy N        skip K in the old save,
+//                from old      then copy M from the diff
+//
+// Both counts can differ when a change moves the following data.
 class CDiffHeader
 {
 public:
@@ -87,7 +94,6 @@ CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
 {
 }
 
-// Ordinary helper defined before MakeDiff.
 DC_ADDRESS(0x08238c, 0x4c)
 MAC_ADDRESS(0x0a26b0, 0x5c)
 DC_LOC(115, 15)
@@ -107,6 +113,8 @@ int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
     return count;
 }
 
+// After a mismatch look for 16 matching bytes in the next 64 positions
+// of each file. If none match, advance both search windows together.
 VA(0x00491050, 0xed)
 DC_ADDRESS(0x0823d8, 0xae)
 MAC_ADDRESS(0x0a270c, 0x108)
@@ -144,15 +152,8 @@ bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
     return false;
 }
 
-// DC lines 175 and 185 keep diffOffset as a zero-initialized local and then
-// advance it past the serialized size word.
-// DC lines 204/211, 222/226 and 237 address the whole allocation plus
-// diffOffset. Lines 228, 248 and 252 prove the terminal break and the final
-// diffSize/m_numBytes stores outside the loop's lexical scopes. The changed
-// arm advances newOffset before oldOffset (DC 214/215); the same-data arm uses
-// the opposite order (DC 242/243). SoD 3.1 /Od (0x501ab0) declares sameCount
-// with the offsets, writes into the raw buffer and casts it to the result
-// in a last local.
+// The last record carries all remaining bytes, even when there are none.
+// Apply stops as soon as the output reaches its advertised size.
 VA(0x00491140, 0x1bf)
 DC_ADDRESS(0x082488, 0x130)
 MAC_ADDRESS(0x0a2814, 0x1c0)  // linkorder + calls FindNextSame and emits 12-byte records
@@ -164,6 +165,8 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
     int diffOffset = 0;
     int sameCount;
     diffSize = 0;
+    // Retail bug: Many short alternating runs can require more than the
+    // fixed 5000 extra bytes available for headers.
     unsigned char* diff = new unsigned char[max(m_oldSize, m_newSize) + 5000];
     diffOffset += sizeof(unsigned int);
 
@@ -203,5 +206,3 @@ CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
     diffFile->m_numBytes = m_newSize;
     return diffFile;
 }
-
-// CDiffHeader's canonical source-local body is above at DC line 43.

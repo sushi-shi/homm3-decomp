@@ -1,21 +1,9 @@
-// array.h - E:\gamedcs\array.h, the hand-rolled auto-growing pointer array
-// the DirectPlay layer and the multiplayer window both store their records
-// in. The template surface and layout come from Dreamcast
-// CodeView (field list 0x2967: vfptr@0, step@4, pArray@8, allocSize@0xc,
-// size@0x10, total 0x14) and retail confirms the seven-slot virtual order -
-// ~/scalar-deleting, Add, Get, Put, Delete, Insert, GetCount - in four
-// admitted vtables. The slots hold pointer values as unsigned longs on
-// these 32-bit platforms. The DirectPlay field lists give pArray
-// CodeView type 0x422, also the type of pTemp in CAutoArray<int>::Add.
-
-// One template serves both instantiations that carry claimed rows, and
-// retail arbitrates member by member because they are complementary:
-//   dxplay.obj      CAutoArray<CDPlayAddressElement>  ~ 0x499f00, Destroy
-//                   0x499f60, Get 0x499fc0, Put 0x499fe0, GetCount 0x49a010
-//   multiplayer     CAutoArray<CDPlaySession>         Destroy 0x512570,
-//                   Delete 0x5125d0, Insert 0x512610
-// The two units' Add/Delete/Insert instantiations ICF-fold onto each other
-// in the retail link, so one body has to satisfy both.
+// The network layer keeps records in a table of 32-bit pointer values.
+// Delete removes a slot. Destroy(true) also deletes the remaining objects.
+//
+// Evidence: Dreamcast 0x2967 gives the field order and the unsigned long
+// slots. The four Windows vtables agree on the seven virtual methods.
+// The address and session versions share Add, Delete and Insert.
 #ifndef HOMM3_ARRAY_H
 #define HOMM3_ARRAY_H
 
@@ -40,11 +28,8 @@ public:
         pArray = NULL;
     }
 
-    // Mac retains this CDPlayPlayer instantiation of destroy;
-    // UpdateCurrentPlayers calls it explicitly, and the single-selection
-    // setup modes reach it through their CAutoArray destructor. Delegating to
-    // Destroy keeps Get(i) a virtual call (a destructor would devirtualize
-    // it).
+    // Evidence: The Mac calls Destroy both directly from
+    // UpdateCurrentPlayers and through the player-array destructor.
     DC_ADDRESS(0x08c148, 0x38)
     DC_ADDRESS(0x103084, 0x38)
     DC_ADDRESS(0x11ff64, 0x38)
@@ -81,11 +66,8 @@ public:
     // never calls it; no native image has a body.
     void SetStep(unsigned long newStep);
 
-    // The capacity test compares allocSize against size, allocSize grows
-    // BEFORE the allocation so `new` takes the new capacity, the copy is a
-    // `memcpy` of size*4 BYTES sharing the `if (pArray)` guard with the
-    // delete, and the tail stores through the VIRTUAL Put after the count has
-    // already been bumped.
+    // Grow the table in fixed steps. Put checks the current size, so
+    // count the new slot before filling it.
     DC_ADDRESS(0x08c1e4, 0x68)
     DC_ADDRESS(0x1030bc, 0x68)
     DC_ADDRESS(0x11ff9c, 0x68)
@@ -134,7 +116,7 @@ public:
         return true;
     }
 
-    // The semantic suffix avoids the C++ keyword delete after case normalization.
+    // The caller keeps responsibility for the removed object.
     DC_ADDRESS(0x08c278, 0x3a)
     DC_ADDRESS(0x103150, 0x3a)
     DC_ADDRESS(0x120030, 0x3a)
@@ -151,6 +133,13 @@ public:
         return true;
     }
 
+    // Insert before an existing slot. Save the last pointer until Add
+    // can make room for it, since this table may already be full.
+    //
+    //     Insert(1, X)     A B C D      save D
+    //                      A B B C      shift from the right
+    //                      A X B C      Put(1, X)
+    //                      A X B C D    Add(D)
     DC_ADDRESS(0x08c2b4, 0x6e)
     DC_ADDRESS(0x10318c, 0x6e)
     DC_ADDRESS(0x12006c, 0x6e)

@@ -16,13 +16,14 @@ class type_text_scroller;
 
 class t_campaign_header;
 
-// Windows keeps one preview per region and independent controls for
-// the three bonus choices and the five difficulty levels.
+// Each region has its own preview. The player can choose from up
+// to three starting bonuses and five difficulty levels.
 class TCampaignBrief : public heroWindow {
 public:
-    // The Windows IDs follow Dreamcast through CHOICE_3_HIGHLIGHT_ID.
-    // These last three controls now hold sprites. The border frames
-    // and difficulty controls occupy the following IDs.
+    // CHOICE_1_HIGHLIGHT_ID through CHOICE_3_HIGHLIGHT_ID select
+    // the sprites. The border frames have separate IDs below.
+    //
+    // Evidence: these IDs match Dreamcast through CHOICE_3_HIGHLIGHT_ID.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         CAMPAIGN_NAME_ID,
@@ -169,7 +170,7 @@ public:
         DIFFICULTY_DECREASE_ID,
         DIFFICULTY_INCREASE_ID,
         CHOOSE_BONUS_TEXT_ID,
-        WIDGET_ID_END                   // one past the last widget id
+        WIDGET_ID_END  // One past the last widget ID.
     };
     enum { NWIDGETS = 80 };
 
@@ -180,8 +181,10 @@ public:
     std::vector<t_scenario_info> m_scenarios;
     t_campaign_header* m_campaign;
 private:
-    // Dead in retail (never used; confirmed in Complete): the old
-    // rollover widget. DC declares it after oldVolume. Windows puts
+    // Dead in retail (never used; confirmed in Complete): the
+    // briefing never reads or writes this rollover pointer.
+    //
+    // Evidence: Dreamcast declares it after oldVolume. Windows puts
     // the scenario vector and campaign pointer there. The unused
     // word at +0x68 is its inferred counterpart.
     widget* RolloverWidget;
@@ -214,7 +217,7 @@ private:
     static int increase_difficulty(message& msg);
     void update_difficulty();
 
-    // Dreamcast also declared ShowTerritorySmacker here. Windows uses
+    // Evidence: Dreamcast also declared ShowTerritorySmacker here. Windows uses
     // t_campaign_state::show_prolog and show_epilog instead.
     int convertID2HelpID(int id) const;
 };
