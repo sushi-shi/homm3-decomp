@@ -4633,12 +4633,13 @@ void combatManager::Earthquake(int level)
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x7ccf00, confirmed in Complete):
-// Earthquake uses iOff directly.
+// A wave sweeps across the screen, shifting 51 columns vertically.
+// Each entry gives the row offset before scaling.
 //
-// Dreamcast's spells.obj ends 52 bytes past iOff and SoD's incremental
-// link allows 49..52 samples. The seven zeroes at either end follow the
-// symmetry of the ramp. The bound, name and type are inferred.
-DATA(0x006422fc) extern const unsigned char g_earthquakeShakeAmplitudes[] = {
+// Loki 1.3.1a 0x81a7928 reads bytes 0..50 at 0x838db80. The copy
+// loop multiplies the unsigned offset by the wave height. Complete
+// 0x5a7d4e uses this address only as the end of Earthquake's iOff.
+DATA(0x006422fc) extern const unsigned char g_waveColumnOffsets[51] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 6, 6, 6,
     7, 7, 7, 7, 7,
     6, 6, 6, 5, 4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0
