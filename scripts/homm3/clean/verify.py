@@ -7,16 +7,23 @@ matching build's objects). The two compiles differ only in their source and
 project include roots; MFC overlays, the toolchain, flags, working-directory
 shape and Wine prefix are the same. Each object pair is then compared:
 
-  identical    the files are equal once the COFF header timestamp is masked
-  equivalent   every section's bytes and relocations are equal once
-               compiler-counter symbol names ($SG1234, $L5678, ...) are
-               resolved to the section offsets they name and symbol-table
-               order is ignored; the external symbol sets are equal
-  different    anything else; the differing sections are listed
+  identical      the files are equal once the COFF header timestamp is masked
+  equivalent     every section's bytes and relocations are equal, in the
+                 same order, once compiler-counter symbol names ($SG1234,
+                 $L5678, ...) are resolved to the section offsets they name
+                 and symbol-table order is ignored; the external symbol sets
+                 are equal
+  section order  equivalent but for the order of the sections, which LINK
+                 follows when it lays out the image
+  data placement the code is equal, static data sits in another order
+  different      anything else; the differing sections are listed
 
-Units compiled from vendor/ are copied verbatim into the generated tree and
-are not compiled. Both sides are compiled fresh, so a stale matching object
-cannot hide or invent a difference.
+Both sides are compiled as the matching build compiles each unit (its
+source and include directories under their fixed spellings, its clock
+frozen), so a difference is the generator's. Units compiled from vendor/
+are copied verbatim into the generated tree and are not compiled. Both
+sides are compiled fresh, so a stale matching object cannot hide or invent
+a difference.
 """
 from __future__ import annotations
 
@@ -217,6 +224,7 @@ def canonical(data: bytes, layout: bool = True) -> tuple[dict, frozenset]:
             return ("local", key(symbol.section), symbol.value)
         return ("named", symbol.name, key(symbol.section), symbol.value)
 
+    order = tuple(key(index) for index in range(1, len(sections) + 1))
     described = {}
     for index, section in enumerate(sections, 1):
         k = key(index)
@@ -246,12 +254,12 @@ def canonical(data: bytes, layout: bool = True) -> tuple[dict, frozenset]:
         for symbol in symbols.values()
         if symbol.storage == 2 or (symbol.storage == 3 and not _is_counter(symbol.name)
                                    and not section_symbol(symbol)))
-    return described, names
+    return described, names, order
 
 
 def _differences(left, right) -> list[str]:
-    left_sections, left_names = left
-    right_sections, right_names = right
+    left_sections, left_names, _left_order = left
+    right_sections, right_names, _right_order = right
     problems = []
     for k in sorted(set(left_sections) | set(right_sections), key=repr):
         a, b = left_sections.get(k), right_sections.get(k)
@@ -271,8 +279,15 @@ def compare(matching: bytes, cleaned: bytes) -> tuple[str, str]:
     """(verdict, detail) for one object pair."""
     if matching[:4] + matching[8:] == cleaned[:4] + cleaned[8:]:
         return "identical", ""
-    if not _differences(canonical(matching), canonical(cleaned)):
-        return "equivalent", ""
+    left, right = canonical(matching), canonical(cleaned)
+    if not _differences(left, right):
+        if left[2] == right[2]:
+            return "equivalent", ""
+        at = next((i for i, (a, b) in enumerate(zip(left[2], right[2])) if a != b),
+                  min(len(left[2]), len(right[2])))
+        moved = sum(a != b for a, b in zip(left[2], right[2]))
+        return "section order", (f"{moved} of {len(left[2])} sections elsewhere, from "
+                                 f"#{at} {left[2][at][1]}:{left[2][at][-1]}")
     problems = _differences(canonical(matching, layout=False), canonical(cleaned, layout=False))
     if not problems:
         moved = _differences(canonical(matching), canonical(cleaned))
@@ -291,10 +306,16 @@ class Job:
     source: str
     flags: list[str]
     includes: list[str]
+    # What the matching build tells CL (homm3.core.retail_source): the
+    # spelling of the source, the second the clock is frozen at, and the
+    # headers retail kept beside the source, (spelling, tree header).
+    spelling: str = ""
+    compiled: int = 0
+    beside: tuple = ()
 
 
 def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Job]:
-    from homm3.core import images as pinned
+    from homm3.core import images as pinned, retail_source
     wanted = None
     if selection:
         wanted = set()
@@ -306,14 +327,24 @@ def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Jo
         with (repo / pinned.path("config/units.toml", image.key)).open("rb") as stream:
             data = tomllib.load(stream)
         includes = data["build"].get("includes", ["include"])
+        try:
+            presented = retail_source.presentations(repo, data.get("unit", []), image.key)
+        except ValueError as error:
+            raise CleanError(str(error)) from error
         for unit in data.get("unit", []):
             if verbatim(unit["source"]):
                 continue
             if wanted is not None and (image.key, unit["unit"]) not in wanted \
                     and (None, unit["unit"]) not in wanted:
                 continue
+            spelling = presented[unit["unit"]]
+            try:
+                beside = retail_source.headers_beside(repo, spelling.source, image.key)
+            except ValueError as error:
+                raise CleanError(str(error)) from error
             jobs.append(Job(image.key, unit["unit"], unit["source"],
-                            list(data["flags"][unit["flags"]]), includes))
+                            list(data["flags"][unit["flags"]]), includes,
+                            spelling.source, spelling.compiled, tuple(beside)))
     if wanted is not None:
         found = {(j.image, j.unit) for j in jobs} | {(None, j.unit) for j in jobs}
         missing = sorted(f"{i + ':' if i else ''}{u}" for i, u in wanted - found)
@@ -323,33 +354,60 @@ def jobs_for(repo: Path, result: Result, selection: list[str] | None) -> list[Jo
 
 
 def _compile(repo: Path, tree: Path, job: Job, out: Path) -> tuple[bool, str]:
-    """Compile one unit of `tree` (the repository or the generated root) the
-    way homm3.core.cc_wrap does, with `tree`'s project include roots."""
-    from homm3.core import cc_wrap
+    """Compile one unit of `tree` (the staged matching or generated tree)
+    as homm3.core.cc_wrap compiles it for the matching build: the source,
+    each include directory and each header beside the source presented
+    under its fixed spelling in the Wine prefix, the clock frozen at the
+    unit's second, and a precompiled-header file of the object's own (a /Yc
+    one per header). Only the tree behind the spellings differs between
+    the two sides."""
+    import subprocess
+    from homm3.core import cc_wrap, retail_source
     msvc = cc_wrap.source_msvc_dir(repo / job.source, repo)
     cl = cc_wrap.find_ci(msvc / "bin", "cl.exe")
     if cl is None:
         raise CleanError(f"CL.EXE not under {msvc}/bin; run inside `nix develop .#build`")
-    roots = [msvc / "include"]
+    toolchain = cc_wrap.unit_compiler(repo / job.source, repo) or cc_wrap.default_compiler(repo)
+    table = retail_source.read_include_paths(repo / retail_source.INCLUDE_TABLE)
+    key = f"toolchain:{toolchain}/include"
+    if key not in table:
+        raise CleanError(f"{retail_source.INCLUDE_TABLE} has no row for {key}")
+    spelled = [(table[key], msvc / "include")]
     for include in job.includes:
         base = repo if include.startswith("build/") else tree
         if (base / include).is_dir():
-            roots.append(base / include)
+            spelled.append((table.get(include) or retail_source.tree_spelling(base, base / include),
+                            base / include))
+    source = tree / job.source
+    beside = [(name, tree / header) for name, header in job.beside]
     env = dict(os.environ)
     env.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
-    cc_wrap.anchor_wine_prefix(env, root=repo, require=True)
-    env["INCLUDE"] = ";".join(cc_wrap.winepath_w(p) for p in roots)
+    prefix = cc_wrap.anchor_wine_prefix(env, root=repo, require=True)
+    env["INCLUDE"] = ";".join(name for name, _directory in spelled)
+    try:
+        env.update(retail_source.frozen_clock(job.compiled))
+    except RuntimeError as error:
+        raise CleanError(str(error)) from error
+    deps = cc_wrap._deps_with_beside(source, [d for _n, d in spelled], beside)
+    spelling, _run = cc_wrap.retail_compile(source, job.spelling, None, deps, prefix, spelled,
+                                            root=tree, beside=beside)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)
-    command = ["wine", str(cl), *job.flags, f"/Fo{cc_wrap.winepath_w(out)}",
-               cc_wrap.winepath_w(tree / job.source)]
-    import subprocess
+    flags, pch, _writes = cc_wrap.precompiled_header(job.flags, out)
+    if pch is not None:
+        pch.unlink(missing_ok=True)
+    command = ["wine", str(cl), *flags, f"/Fo{cc_wrap.winepath_w(out)}", spelling]
     completed = subprocess.run(command, cwd=out.parent, env=env, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                timeout=float(os.environ.get("HOMM3_CL_TIMEOUT", "300")))
     log = completed.stdout.decode("latin-1", "replace")
+    moved = [name for name, path in [(job.spelling, source), *spelled, *beside]
+             if not retail_source.names(prefix, name, path)]
+    if moved:
+        log += (f"\n[clean] {moved[0]} stopped naming {tree} during the compile: "
+                "another compile uses this Wine prefix\n")
     out.with_suffix(".log").write_text(log)
-    return completed.returncode == 0 and out.is_file(), log
+    return completed.returncode == 0 and out.is_file() and not moved, log
 
 
 def _verify_dir(repo: Path, requested: Path) -> Path:
@@ -379,9 +437,8 @@ def landing_in_progress(repo: Path) -> bool:
 def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = None,
         jobs: int = 4, allow_during_landing: bool = False, control: bool = False) -> int:
     """Compile and compare. With `control`, the second side is the matching
-    tree again with other file times: whatever differs then (the anonymous-
-    namespace numbers and the data placement that follows them) is not the
-    generator's doing."""
+    tree again, staged with file times a day later: whatever differs then
+    is not the generator's doing (with every clock frozen, nothing should)."""
     repo = repo.resolve()
     selected = jobs_for(repo, result, units)
     if not units and landing_in_progress(repo) and not allow_during_landing:
@@ -411,16 +468,21 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
         print(f"[clean] verify: {side}: {len(tasks)} VC6 compiles from {stage}", flush=True)
         failed = []
         done = 0
-        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            futures = {pool.submit(_compile, repo, stage, job, out): (job, out)
-                       for job, out in tasks}
-            for future in as_completed(futures):
-                done += 1
-                ok, _log = future.result()
-                if not ok:
-                    failed.append(futures[future])
-                if done % 50 == 0:
-                    print(f"[clean] verify: {side}: {done}/{len(tasks)} compiled", flush=True)
+        # A /Yc object writes the precompiled header its project's /Yu
+        # objects read (cc_wrap.shared_pch): the writers compile first.
+        writers = [t for t in tasks if any(f.upper().startswith("/YC") for f in t[0].flags)]
+        for batch in (writers, [t for t in tasks if t not in writers]):
+            with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+                futures = {pool.submit(_compile, repo, stage, job, out): (job, out)
+                           for job, out in batch}
+                for future in as_completed(futures):
+                    done += 1
+                    ok, _log = future.result()
+                    if not ok:
+                        failed.append(futures[future])
+                    if done % 50 == 0:
+                        print(f"[clean] verify: {side}: {done}/{len(tasks)} compiled",
+                              flush=True)
         # VC6 under Wine fails silently under load: retry failures one at a time.
         for job, out in failed:
             ok, _log = _compile(repo, stage, job, out)
@@ -428,8 +490,8 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
                 still.append((job, side, out))
     shutil.rmtree(stage)
     rows = []
-    counts = {"identical": 0, "equivalent": 0, "data placement": 0, "different": 0,
-              "not compiled": 0}
+    counts = {"identical": 0, "equivalent": 0, "section order": 0, "data placement": 0,
+              "different": 0, "not compiled": 0}
     broken = {(job.image, job.unit) for job, _side, _out in still}
     for job in selected:
         if (job.image, job.unit) in broken:
@@ -464,7 +526,9 @@ def run(repo: Path, result: Result, verify_dir: Path, units: list[str] | None = 
     for image, unit, _source, verdict, detail in rows:
         if verdict not in ("identical", "equivalent"):
             print(f"          {image}:{unit}: {verdict} {detail}", file=sys.stderr)
-    return 0 if counts["different"] == 0 and counts["not compiled"] == 0 else 1
+    # Only identical and equivalent objects link to the same image: LINK
+    # lays out sections, and static data inside them, in the object's order.
+    return 0 if counts["identical"] + counts["equivalent"] == len(rows) else 1
 
 
 # --------------------------------------------------------------------------
