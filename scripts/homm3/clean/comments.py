@@ -721,6 +721,23 @@ def _table_line(line: str) -> bool:
     return bool(re.search(r"\S {3,}\S", line.strip()))
 
 
+# Column labels in a memory or save-file diagram describe the data. A
+# single layout tag, absolute address or source citation is still evidence.
+_BYTE_COLUMN = _rx(r"(?<!\S)\+0x[0-9a-fA-F]{1,5}\b")
+_BYTE_RANGE = _rx(r"^\s*\d+\.\.\d+(?=\s{2,})", re.M)
+
+
+def _layout_diagram(lines: list[str]) -> bool:
+    if len(lines) < 2:
+        return False
+    text = "\n".join(lines)
+    text, columns = _BYTE_COLUMN.subn(" ", text)
+    text, ranges = _BYTE_RANGE.subn(" ", text)
+    if ranges < 2 and (columns < 2 or not any(_table_line(line) for line in lines)):
+        return False
+    return evidence(text) is None
+
+
 def _paragraphs(lines: list[str]) -> list[list[str]]:
     paragraphs: list[list[str]] = [[]]
     for line in lines:
@@ -821,6 +838,12 @@ def classify(unit: Unit, keep_offsets: bool = False) -> Decision:
             normalized = True
     paragraphs = [p for p in paragraphs if p]
     for index, paragraph in enumerate(paragraphs):
+        if _layout_diagram(paragraph):
+            start = len(pieces)
+            diagram = "\n".join(paragraph)
+            pieces.append(Piece(diagram, True, "layout diagram"))
+            entries.append((index, diagram, True, start, len(pieces), "row", paragraph))
+            continue
         for kind, item in _items(paragraph):
             joined = " ".join(line.strip() for line in item)
             if kind == "prose":
