@@ -130,6 +130,7 @@ The code inventory records separate checks for library and compiler-generated co
 - Functions exact: 1,609 / 1,609 (100.0%)
 - The current build matches **1,610 / 1,610 tracked functions**. The module score above excludes 1 tracked body counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 75 breaks in code order; 10 uninitialized statics at the wrong address; 20 differing padding bytes; section sizes 48 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
+- Forced link (retail's order imposed on the same objects, `homm3 --image h3ccmped link --forced`): identical to retail.
 
 <details><summary>Details</summary>
 
