@@ -20,6 +20,7 @@
 #include <utility>
 
 #include "va.h"
+#include "autoarrayptr.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
@@ -580,7 +581,7 @@ void TMainFrame::ActivateFrame(int nCmdShow)
         BYTE* pData;
         UINT size;
         if (pApp->GetProfileBinary("Layout", "WindowPlacement", &pData, &size)) {
-            std::auto_ptr<BYTE> apData(pData);
+            TAutoArrayPtr<BYTE> apData(pData);
             WINDOWPLACEMENT* pPlacement = reinterpret_cast<WINDOWPLACEMENT*>(pData);
             if (nCmdShow == SW_SHOWNORMAL)
                 nCmdShow = pPlacement->showCmd;
@@ -588,7 +589,7 @@ void TMainFrame::ActivateFrame(int nCmdShow)
             SetWindowPlacement(pPlacement);
         }
         if (pApp->GetProfileBinary("Layout", "ControlBars", &pData, &size)) {
-            std::auto_ptr<BYTE> apData(pData);
+            TAutoArrayPtr<BYTE> apData(pData);
             CMemFile file(pData, size);
             CArchive archive(&file, CArchive::load);
             CDockState dockState;
