@@ -126,6 +126,6 @@ hd:scrollCommands	data	platform	A vector of the port's queued scroll commands co
 hd:sgheader	data	hd-only	The port's global save header (game::Save, Load, GetSaveGameHeaders); Complete uses a SavedGameHeader local in each (game.cpp).
 hd:combatCurrentIndex	data	platform	Read by the port's DoCommand and ProcessCombatMsg only; no Dreamcast or Complete counterpart was found.
 hd:RatTransColor	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
-hd:gcCurMapName	data	platform	No function of the port addresses it and no Dreamcast or Complete counterpart was found.
+hd:gcCurMapName	data	platform	No HD function addresses the 13 bytes at 0x37c810. Dreamcast game.obj names ?gcCurMapName@@3PADA at section 3 offset 0x2c578. The corresponding Complete and Chinese SoD storage has only a four-byte gap and two separate words before gbGameOver.
 hd:bStopOnTrigger	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_stopOnTrigger, filled from g_stopOnTriggerIds (objnames).
 hd:bApproachFromAnyDirection	data	represented	Complete folds the table into TAdvObjectTypeTraits::m_approachFromAnyDirection, filled from g_approachFromAnyDirectionIds (objnames).
