@@ -26,6 +26,16 @@ LINK did not write from our objects:
   retail body that retail's references reach (homm3.verify.icf_survivors),
   or, for the toolchain libraries' members, the one that lies between
   retail's neighbours of the body (`placed_survivors`).
+* `checksum`: which identical bodies LINK folds at all follows the
+  checksums VC6 wrote, and VC6 adds to a section's checksum the new names
+  of what it emits next, so the checksum follows the compiler's emission
+  order, which the moves above do not recompute. Where LINK's fold groups
+  differ from the bodies retail keeps, every member of the groups involved
+  gets one checksum per retail body (`checksum_rows`); a body retail shares
+  with a toolchain library member takes that member's checksum. A member
+  that retail folds with a copy of another COMDAT selection (an inline and
+  an out-of-line definition, which LINK never folds) cannot be stated and
+  is listed: that is a source difference.
 
 Every other input is read unchanged, and LINK still decides folding,
 layout, padding and relocation. No byte of the output comes from the
@@ -50,7 +60,7 @@ from pathlib import Path
 from homm3.core.cc_wrap import HOMM3_DIR
 from homm3.core.images import path as _image_path
 
-KINDS = ("text", "data", "bss", "fold")
+KINDS = ("text", "data", "bss", "fold", "checksum")
 ROUNDS = 5
 
 
@@ -222,6 +232,69 @@ def bss_rows(slots, originals: Path) -> list[str]:
     return rows
 
 
+def checksum_rows(contribs: dict, originals: Path) -> tuple[list[str], list[str]]:
+    """`checksum` rows: for the code COMDATs whose fold groups in the linked
+    candidate differ from the bodies retail keeps, one checksum per retail
+    body, so that LINK folds exactly the members retail folds.
+
+        candidate bodies   X = {a, b, c}      Y = {d}
+        retail bodies      P = {a, b}         Q = {c, d}
+        rows               a, b: ck(P)        c, d: ck(Q)
+    A retail body that a toolchain library member holds keeps that member's
+    checksum (the library is not ours to change). Returns (rows, notes); a
+    retail body whose members have more than one COMDAT selection is a note."""
+    import struct
+    from homm3.build.layout_probe import LNK_COMDAT, section_symbols
+    from homm3.build.link import game_objects
+    from homm3.compare.canonicalize import SYMBOL_SIZE
+    from homm3.verify.link_diff import COMMON_TAG
+    ours = {name.lower() for name in game_objects()[1]}
+
+    def record(c):
+        """(selection, checksum) of a contribution's section."""
+        for sym in c.obj.symbols.values():
+            if sym.section == c.section.index and sym.storage_class == 3 and sym.aux_count \
+                    and sym.name == c.section.name and sym.value == 0:
+                _l, _r, _n, check, _num, selection = struct.unpack_from(
+                    "<IHHIHB", c.obj.data, sym.offset + SYMBOL_SIZE)
+                return selection, check
+        return None, None
+
+    code = [(key, c) for key, c in contribs.items()
+            if key[0] != COMMON_TAG and c.obj is not None and c.code and not c.uninitialized
+            and c.candidate is not None and c.retail is not None
+            and c.section.characteristics & LNK_COMDAT]
+    by_candidate: dict[int, list] = {}
+    by_retail: dict[int, list] = {}
+    for key, c in code:
+        by_candidate.setdefault(c.candidate, []).append((key, c))
+        by_retail.setdefault(c.retail, []).append((key, c))
+    involved = {c.retail for _k, c in code
+                if len({x.retail for _y, x in by_candidate[c.candidate]}) > 1
+                or len({x.candidate for _y, x in by_retail[c.retail]}) > 1}
+    rows, notes = [], []
+    for address in sorted(involved):
+        members = by_retail[address]
+        records = {key: record(c) for key, c in members}
+        library = [records[key][1] for key, _c in members
+                   if ":" in key[0] and key[0].split(":", 1)[0].lower() not in ours
+                   and records[key][1]]
+        value = library[0] if library else ((address * 2654435761) & 0xFFFFFFFF) | 1
+        if len({records[key][0] for key, _c in members}) > 1:
+            notes.append(f"{address + 0x400000:#x}: retail folds definitions of COMDAT "
+                         f"selections {sorted({records[k][0] for k, _c in members})}: "
+                         + ", ".join(sorted({c.name for _k, c in members}))[:200])
+        for (tag, index), c in members:
+            if not (originals / _member(tag)).is_file():
+                continue
+            label = section_symbols(c.obj, (c.section.name,)).get(index)
+            if label is None:
+                continue
+            unit = _member(tag).removesuffix(".obj")
+            rows.append(f"{unit}\tchecksum\t{label}\tset\t{value:#010x}")
+    return sorted(set(rows)), notes
+
+
 def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
     """(plan rows, fold survivors, notes) from the link that wrote
     `candidate` with /VERBOSE (its .link.log and .objs.rsp beside it);
@@ -236,6 +309,9 @@ def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
     if "bss" in kinds:
         rows += bss_rows(slots, originals)
     table, notes = [], []
+    if "checksum" in kinds:
+        more, notes = checksum_rows(contribs, originals)
+        rows += more
     if "fold" in kinds and survivors:
         placed = sorted({(c.retail, c.candidate, c.size, False) for c in contribs.values()
                          if c.candidate is not None and c.retail is not None
@@ -244,7 +320,48 @@ def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
         table, notes = survivor_table(verbose, rsp, candidate, placed)
         table, more = placed_survivors(verbose, table, contribs)
         notes += more
+        if "checksum" in kinds:
+            table = single_survivors(table, contribs)
     return rows, table, notes
+
+
+def single_survivors(table: list, contribs: dict) -> list:
+    """`table` with one row per retail body. The stock link's groups are
+    the survivor table's, and where `checksum` rows join two of them into
+    the one body retail keeps, both marked copies would tie: the row whose
+    object's placed code surrounds the body stays.
+
+        stock groups  {a1, b1} -> row a1     {c2} -> row c2   (both at R)
+        retail body R lies in a's range      kept: a1"""
+    from homm3.verify.link_diff import COMMON_TAG
+    holders: dict[int, int] = {}
+    for c in contribs.values():
+        if c.code and c.candidate is not None:
+            holders[c.candidate] = holders.get(c.candidate, 0) + 1
+    spans: dict[str, list[int]] = {}     # from the bodies no fold shares
+    for (tag, _index), c in contribs.items():
+        if tag != COMMON_TAG and c.code and c.retail is not None \
+                and holders.get(c.candidate) == 1:
+            span = spans.setdefault(tag.lower(), [c.retail, c.retail])
+            span[0], span[1] = min(span[0], c.retail), max(span[1], c.retail)
+
+    def tag(module: str) -> str:
+        if module.endswith(")") and "(" in module:
+            library, member = module[:-1].split("(", 1)
+            return f"{library.removesuffix('.lib').removesuffix('.LIB')}:{member}".lower()
+        return module.lower()
+
+    by_body: dict[int, list] = {}
+    for row in table:
+        by_body.setdefault(row.retail, []).append(row)
+    out = []
+    for address, rows in by_body.items():
+        if len(rows) > 1:
+            inside = [r for r in rows if (span := spans.get(tag(r.module)))
+                      and span[0] <= address - 0x400000 <= span[1]]
+            rows = inside[:1] or rows[:1]
+        out += rows
+    return out
 
 
 def placed_survivors(link, table: list, contribs: dict) -> tuple[list, list[str]]:
@@ -395,6 +512,7 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         return 1
     _show("round 0 (stock)", differences(exe))
     survivors = None
+    stated: dict[tuple[str, str], str] = {}
     for number in range(1, rounds + 1):
         # The survivors are read once, from the stock link: retail's
         # references to each group's members (homm3.verify.icf_survivors)
@@ -402,6 +520,13 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         # stock link places the most.
         rows, table, notes = plan(exe, kinds, survivors is None)
         survivors = table if survivors is None else survivors
+        # A stated checksum stays: once LINK folds as retail does, the
+        # placement no longer shows why the member needed it.
+        for row in rows:
+            unit, kind, label = row.split("\t")[:3]
+            if kind == "checksum":
+                stated.setdefault((unit, label), row)
+        rows = [row for row in rows if row.split("\t")[1] != "checksum"] + sorted(stated.values())
         if rows == previous:
             break
         previous = rows

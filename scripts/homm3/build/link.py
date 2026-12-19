@@ -649,10 +649,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fold-survivors", type=Path, metavar="FILE",
                     help="forced link only: keep each row's copy of its /OPT:ICF group "
                          "(homm3.build.icf_order), with the tie-breaking LINK copy")
-    ap.add_argument("--forced", nargs="?", const="text,data,bss,fold", metavar="KINDS",
-                    help="the forced link: retail's order (text, data, bss) and fold "
-                         "survivors (fold) on copies of the objects, into "
-                         "build/<image>/exe/forced (homm3.build.forced_link)")
+    ap.add_argument("--forced", nargs="?", const="text,data,bss,fold,checksum", metavar="KINDS",
+                    help="the forced link: retail's order (text, data, bss), fold "
+                         "survivors (fold) and fold groups (checksum) on copies of the "
+                         "objects, into build/<image>/exe/forced (homm3.build.forced_link)")
     ap.add_argument("--study", action="store_true",
                     help="the layout study: name order (or --order/--obj), "
                          "/OPT:NOREF /OPT:NOICF, /NODEFAULTLIB + explicit libraries")
