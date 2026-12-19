@@ -1,6 +1,4 @@
-// objecttype.h - Complete object-template records shared with map loading
-// and the random-map generator. Private registries and filters stay in
-// objecttype.cpp, where their retail tables and function bodies are owned.
+// Object templates shared by map loading, the generator and the editor.
 #ifndef HOMM3_OBJECTTYPE_H
 #define HOMM3_OBJECTTYPE_H
 
@@ -68,13 +66,10 @@ enum TObjectSlot {
     kNumObjectSlots
 };
 
-// Map-editor/RMG object template consumed by the retail-identical
-// CObjectType conversion constructor at 0x506080. The public names are from
-// the HD structural bridge; retail independently fixes the 0x4c stride and
-// every offset read by that constructor. A class: Loki's __PRETTY_FUNCTION__
-// texts print `class TObjectType &` (they print `struct` for structs), and
-// retail's .bss holds TGameObject::_s_objectTypeMap where only the class
-// mangling (V) puts it.
+// CObjectType copies the object template into the game's map format.
+//
+// Complete 0x506080 reads a 0x4c-byte record. Loki's assertions identify
+// TObjectType as a class and name its terrain and image members.
 class TObjectType {
 public:
     // One image's mask file, cached by image number (Loki's
@@ -87,12 +82,8 @@ public:
         std::bitset<OBJECT_MASK_CELLS> _m_placedMask;
         std::bitset<OBJECT_MASK_CELLS> _m_shadowMask;
     };
-    // The default constructor load()'s `objectTypes.resize(count)` builds
-    // its `_Ty()` temporary from, published one store at a time at
-    // 0x514e2a-0x514ea1: every member in declaration order, an ALL-SET
-    // passable mask spelled as a flipped `bitset<48>(0)`, and the {8,6}
-    // no-trigger cell. The image size stays uninitialized there, which is
-    // why it has no initializer here either.
+    // The default object passes every cell and has no trigger. Loading
+    // the image supplies its width and height.
     TObjectType();
 
     // Loki h3maped ObjectType.h befriends its text and map-format streams
@@ -106,18 +97,12 @@ public:
 private:
     static std::vector<_TImageInfo>& _getAImageInfo();
 
-    // The image and mask setters own these values and their invariants.
-    // Loki ObjectType.cpp lines 169 and 269 name _m_imageNum and
-    // _m_terrainMask. Other field spellings follow the accessors and
-    // the stream operators. The random-map generator uses the getters.
-    // The allowed-terrain mask stays public because the inline getter
-    // TGameObject::getTerrainMask reads the field directly.
+    // Loki ObjectType.cpp names _m_imageNum and _m_terrainMask. The
+    // editor reads the latter through getTerrainMask at 0x81582ac.
     unsigned int _m_imageNum;
     std::bitset<OBJECT_MASK_CELLS> _m_passableMask;
     std::bitset<OBJECT_MASK_CELLS> _m_triggerMask;
-public:
     TTerrainMask _m_terrainMask;
-private:
     TTerrainMask _m_recommendedTerrainMask;
     TAdventureObjectType _m_type;
     int _m_extra;
@@ -132,22 +117,15 @@ private:
     std::bitset<OBJECT_MASK_CELLS> _m_shadowMask;
 
 public:
-    // Loki h3maped TObjectType::getImageNum; the object sprite table's
-    // index (h3maped 0x48fcfb reads it inline).
+    // Index into the object sprite table.
     unsigned int getImageNum() const { return _m_imageNum; }
-    // The image-name lookup reads the record's image number. Initializing
-    // the registry or its empty string leaves the record unchanged.
-    // Loki 0x81a5bcc retains the const member signature.
+    // Loki 0x81a5bcc retains the const lookup.
     const std::string& getImageName() const;
-    // Mac CObjectType conversion 0x128c7c..0x128d24 expands these four
-    // coordinate-to-mask queries before assigning the destination cells.
-    // Loki 0x836399c..0x8363a68 names all four getters. They call
-    // _getBitPos (0x8363bd8) for the shared 8-by-6 coordinate mapping.
-    // The map editor can therefore use these records without mapcell.h's
-    // CObject. Mac placement 0x22e090..0x22e17c
-    // expands the same trigger/passability queries; both Windows TUs need
-    // their definitions visible here. Loki's bodies use the const bitset
-    // subscript and its _getBitPos form; both are byte-neutral on Windows.
+    // All four masks have the same bottom-right origin.
+    //
+    // Loki 0x836399c..0x8363a68 calls _getBitPos and the const subscript.
+    // Mac expands these queries during conversion at 0x128c7c and
+    // placement at 0x22e090.
     bool getBCellPlaced(unsigned x, unsigned y) const
     {
         return _m_placedMask[_getBitPos(x, y)];
@@ -176,20 +154,11 @@ public:
     {
         return _m_recommendedTerrainMask;
     }
-    // Mac conversion 0x128d7c..0x128d94 reads this metadata after the
-    // masks. These read-only counterparts of the existing fluent setters
-    // have inferred names and boundaries.
-    //
-    // Evidence: getType's int result and getBUnderlay's bool result fit the
-    // SoD 3.1 jump table, as do setType's int parameter and _getBitPos as a
-    // private static.
+    // SoD 3.1 uses int for the type interface and bool for the underlay.
     int getType() const { return _m_type; }
     int getExtra() const { return _m_extra; }
     bool getBUnderlay() const { return _m_bUnderlay; }
-    // CObjectType's conversion loads each dimension as a dword before
-    // narrowing it to char. Direct field access folds those into byte
-    // loads in VC6; ordinary integer accessors retain the observed boundary.
-    // Loki h3maped gives both accessors an unsigned return, matching the fields.
+    // Loki returns full unsigned dimensions. CObjectType narrows each to a byte.
     unsigned int getWidth() const { return _m_width; }
     unsigned int getHeight() const { return _m_height; }
 
@@ -297,13 +266,9 @@ SIZE(TObjectTypeTable, 0x10);
 // ObjectType.cpp).
 class TObjectSlotTraits {
 public:
-    // Written here: in the game's objecttype object the deleting destructor
-    // (0x516560) stands between the terrain.h masks (0x516190) and
-    // <iostream>'s two initializers (0x516590), the place of this header in
-    // that source's precompiled stream; Loki keeps the body among the
-    // vague-linkage ones (0x837bce0). The body in the header shifts the
-    // declaration count of every reader: see "Count-sensitive functions" in
-    // docs/reference/link-layout.md.
+    // The game emits the deleting destructor between the terrain masks
+    // and the stream initializers at 0x516560. Loki 0x837bce0 also places
+    // this destructor among the inline definitions.
     MAC_ADDRESS(0x224728, 0x48)
     virtual ~TObjectSlotTraits() {}
     virtual bool contains(const TObjectType& objectType) const = 0;
