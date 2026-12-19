@@ -12,7 +12,7 @@ execution, not inferred original source text or a sanitizer result. These are
 known issues, not an exhaustive UB audit.
 
 The default build keeps all of this retail behavior. The opt-in compile-time
-switch `HOMM3_RMG_HOTFIX` (described in `include/Editor/rmg.h`) instead selects
+switch `HOMM3_RMG_HOTFIX` instead selects
 defined, non-crashing alternatives at each site: unreached river targets are
 not drawn, guards are skipped on unzoned cells or when no creature is
 selectable, uninitialized town flags and the first key-tent colour get fixed
@@ -25,7 +25,7 @@ Hotfix maps differ from retail and are not oracle targets; each site is an
 
 ## Initial key-tent color: uninitialized stack integer
 
-- Field: `TRmgGenerator::m_nextKeyTentColor`, offset `+0xf5c`.
+- Field: `type_random_map_generator::m_nextKeyTentColor`, offset `+0xf5c`.
 - The retail constructor and object-generator initialization leave it untouched.
   `type_map_generator::make_map` constructs the generator on the stack.
 - Retail `0x540d6d` uses this integer to select the key-tent subtype.
@@ -37,10 +37,10 @@ Hotfix maps differ from retail and are not oracle targets; each site is an
 
 ## Added water-zone town flags: uninitialized heap bytes
 
-- `buildZoneBoundaries` (`0x53e050`) allocates a `TRmgTemplateZone` for each added
+- `create_zones` (`0x53e050`) allocates a `type_zone_def` for each added
   surface water zone. It initializes several fields, but not `m_allowedTowns`
   (nine bytes at `+0x41`). The slot has no scalar-initializing constructor.
-- Its zone-constructor call at `0x53e45c` reaches `TRmgZone::TRmgZone`
+- Its zone-constructor call at `0x53e45c` reaches `type_map_zone::type_map_zone`
   (`0x5329e0`). The loop at `0x532a47` counts nonzero town flags. If any are set,
   the constructor calls `rand` at `0x532a5b` to select a town.
 - Reused allocation contents therefore decide whether a random draw occurs.
@@ -71,7 +71,7 @@ changing RMG instructions; `null` retains native allocation behavior.
 
 ## Temporary boundary slot: uninitialized stack town flags
 
-`buildZoneBoundaries` also creates a stack `testSlot`, initializes only its zone
+`create_zones` also creates a stack `testSlot`, initializes only its zone
 index, kind, size and connection vector, and passes it to the same zone
 constructor at `0x53e149`. Retail never writes the slot's nine town flags
 (`[ebp-0x123]..[ebp-0x11b]`, `testSlot+0x41`). If any is nonzero, the
@@ -83,10 +83,10 @@ test slot is a junction. Its only observable effect is that one draw.
 call-site thunk that writes no stack storage (see the `RMG_TRACE_SITE` hook in
 `scripts/homm3/rmg/driver.cpp`). With the harness entry stack at `0x22f518`,
 retail's slot is at `0x22de54`, so the flags are bytes `0x22de95..0x22de9d`.
-`buildZoneBoundaries` writes none of them, and its callees run below its frame.
-Both levels therefore see the bytes left before `generate` called it: the last
-writes at that depth by `initializeZones`' zone positioning, where vector
-reallocation under `positionZone` reaches `operator delete` → `free`. Across
+`create_zones` writes none of them, and its callees run below its frame.
+Both levels therefore see the bytes left before `type_random_map_generator::make_map` called it: the last
+writes at that depth by `place_zones`' zone positioning, where vector
+reallocation under `place_zone` reaches `operator delete` → `free`. Across
 3,417 captures from 3,000 requests (2,000 sampled requests and million-v1
 requests 0..999, retail run with heap fill), the flags held:
 
@@ -105,13 +105,13 @@ which heap call last reached that depth, on CRT and host DLL frames, and on
 oracle frames; they are not a function of generation state alone. On Windows,
 the `HeapFree` path would leave different words.
 
-The candidate's slot was 4 bytes higher (`0x22de58`; `buildZoneBoundaries` is not
+The candidate's slot was 4 bytes higher (`0x22de58`; `create_zones` is not
 byte exact), where it read other heap-call residue, also always nonzero. A
-frame change exposed the hazard: splitting `initializeZones`' square origin into
+frame change exposed the hazard: splitting `place_zones`' square origin into
 new locals (`0feba6777`) left all nine bytes zero for million-v1 `m0000076` and
 `m0000135`. The candidate skipped the draw and its maps diverged.
 
-**Current source and Rust model.** The recovered C++ `buildZoneBoundaries`
+**Current source and Rust model.** The recovered C++ `create_zones`
 leaves the retail test-slot town flags uninitialized, restoring the retail read.
 Its `HOMM3_RMG_HOTFIX` branch explicitly clears them, so that probe draws nothing.
 Rust's `BoundaryWorkspace::add_radial_sites` consumes one draw in retail mode
@@ -134,19 +134,19 @@ agreement. A state whose last heap call leaves that dword zero would make
 retail skip the draw; none was observed. The hotfix policy (no towns, so no draw)
 changes generated maps.
 
-**Added water zones.** Their heap `TRmgTemplateZone` flags remain uninitialized
-(oracle `heapByte`). The resulting `TRmgZone::m_alignment` has no consequential
+**Added water zones.** Their heap `type_zone_def` flags remain uninitialized
+(oracle `heapByte`). The resulting `type_map_zone::m_alignment` has no consequential
 reader under the reviewed paths. `canPlaceZone` tests it
-only for human and computer kinds. `placePrimaryTown` and
-`placeAdditionalTowns` see zero town counts and densities. The town-zone
-counts in `generate` and the player alignments in `writeMapHeader` require a primary town or a player.
+only for human and computer kinds. `place_first_town` and
+`place_towns` see zero town counts and densities. The town-zone
+counts in `type_random_map_generator::make_map` and the player alignments in `write_header` require a primary town or a player.
 The zone overload of `make_monster` is reached only through the position overload or
 `assembleTreasureGroup`. Water zones have monster strength none, so
-`getZoneGuardValue` returns 0; their connections are unguarded. These zones
-also never set `m_creatureTownType`, because `chooseCreatureTownType` runs only in
-`initializeZones`, before they exist. `TRmgZone`'s constructor leaves
+`get_guard_value` returns 0; their connections are unguarded. These zones
+also never set `m_creatureTownType`, because `choose_dwelling_type` runs only in
+`place_zones`, before they exist. `type_map_zone`'s constructor leaves
 it as allocation contents. `createTreasureObject` still reads it through
-`getValue` for creature rewards, dwellings and quest creatures. This happens for every candidate definition, before the water-terrain
+`get_value` for creature rewards, dwellings and quest creatures. This happens for every candidate definition, before the water-terrain
 prototype filter. Whether a water prototype makes that read affect output was
 not traced.
 
@@ -158,10 +158,10 @@ or enforces that requirement: no parameter carries it and no constructor
 initializes it. A new caller that does not know the requirement silently
 supplies memory residue, and the operation's side effects follow that residue.
 
-- **Zone constructor.** `TRmgZone::TRmgZone` (`0x5329e0`) assumes its
-  `TRmgTemplateZone` has all nine `m_allowedTowns` flags set deliberately, and
+- **Zone constructor.** `type_map_zone::type_map_zone` (`0x5329e0`) assumes its
+  `type_zone_def` has all nine `m_allowedTowns` flags set deliberately, and
   draws one `rand()` at `0x532a5b` when any is nonzero. Template zones meet
-  that assumption. `buildZoneBoundaries` (`0x53e050`) reuses the constructor
+  that assumption. `create_zones` (`0x53e050`) reuses the constructor
   for two slots it builds itself and leaves the flags unwritten: the
   [appended water zone](#added-water-zone-town-flags-uninitialized-heap-bytes)
   with leftover heap bytes, and the
@@ -206,7 +206,7 @@ The sampled request below crashes reproducibly in both implementations. Retail
 `routeRiverBedTowardExit` follows that predecessor and calls the line walker at `0x5496ef` with
 destination `(0xffffffff, 0xffffffff)`, the unsigned representation of `(-1,-1)`.
 There is no coordinate-validity check in this predecessor loop. The eventual
-fault is the unchecked tile-array read at `TRmgRiverMapAdapter::getLineType`, `0x53284f`.
+fault is the unchecked tile-array read at `type_river_map::getTileRiverType`, `0x53284f`.
 The captured query is `(0xffffffff, 0xffffff35)` (signed `(-1,-203)`) on a 108×108
 map. A snapshot at the accepted-target branch (`0x549315`) captured target
 `(55,0,0)` with cost `32000` and the invalid predecessor. Two further sampled
@@ -216,7 +216,7 @@ searches had no valid predecessor chain, but drawing proceeded anyway.
 
 The captured retail call chain is `routeRiverBedTowardExit` → `TLinePlacementOp::operator()` →
 `_placeLine` → `recalcLineShape` → `TRiverOp::_getCellType` →
-`TRmgRiverMapAdapter::getLineType`. Candidate faults at the corresponding instruction
+`type_river_map::getTileRiverType`. Candidate faults at the corresponding instruction
 with the same coordinates. This is not a candidate-only reconstruction error.
 
 ```json
@@ -270,7 +270,7 @@ These ignored artifacts are session evidence; the requests and retail addresses
 above are the durable reproduction notes.
 
 The later 100,000-case campaign reproduced only these two crash classes: 137
-paired retail/candidate faults in `TRmgRiverMapAdapter::getLineType` during river drawing
+paired retail/candidate faults in `type_river_map::getTileRiverType` during river drawing
 and 23 paired faults in `make_monster(int, type_map_zone*)` after the negative zone lookup. Every fault
 repeated at the same corresponding instruction, and the campaign found no
 candidate-only crash or additional crash signature.
@@ -293,7 +293,7 @@ reproduction was run for this dated review.
 
 ### Object removal: failed search is tested against null
 
-`TRmgGenerator::removeObject` (`0x54bc50`) searches both
+`type_random_map_generator::remove_object` (`0x54bc50`) searches both
 `m_objects` and each occupied tile's `m_objects`. Retail tests the returned
 pointer with `test ecx,ecx` at `0x54bc95` and `test edx,edx` at `0x54be6d`, then
 enters the expanded erase. It does not compare either result with the vector's
@@ -311,7 +311,7 @@ now use `!= end()`; the retail reconstruction retains the null tests.
 
 ### Map description: fixed buffer with unbounded appends
 
-`writeMapHeader` (`0x549cb0`) formats and appends into `char description[500]`.
+`write_header` (`0x549cb0`) formats and appends into `char description[500]`.
 Retail forms the destination at `[ebp-0x324]`, calls `sprintf` at
 `0x549df6`, then uses unbounded NUL scans and copy loops for the version and
 player descriptions. Neither the template name nor the accumulated description
@@ -372,7 +372,7 @@ eligibility while doing source cleanup.
 ### Factory destruction: C++ lifetime risk with direct retail deallocation
 
 `m_objectGenerators` owns derived factory instances through
-`TRmgTreasureDef*`, whose base has virtual factory methods but no virtual
+`type_treasure_def*`, whose base has virtual factory methods but no virtual
 destructor. Deleting these derived objects through that base is undefined by
 C++ lifetime rules. Retail's generator destructor directly calls operator
 `delete` for each factory at `0x537df0 + 0xd0`, without virtual destructor
@@ -386,18 +386,18 @@ direct-deallocation contract or deliberately establish a new ownership model.
 
 ### Failed quest/key-tent replacement: removed wrapper is never destroyed
 
-`removeObject` (`0x54bc50`) removes the object from the generator and tile
+`remove_object` (`0x54bc50`) removes the object from the generator and tile
 pointer vectors, but never destroys or deallocates it. This operation alone is
 not a leak: a caller could retain ownership. The two actual replacement callers,
 however, abandon the removed wrapper:
 
-- `TRmgKeyTentObject::completePlacement` (`0x5338e0`) removes `this` at `+0x4a`,
+- `type_key_tent::finalize` (`0x5338e0`) removes `this` at `+0x4a`,
   attempts to generate a replacement, and returns false without deleting the
   original key tent.
-- `placeSeerHutForArtifact` (`0x54b490`) removes the artifact wrapper at `+0x298`
+- `create_quest` (`0x54b490`) removes the artifact wrapper at `+0x298`
   when `placeQuestGroup` fails. Its remaining cleanup destroys the temporary
   group's containers and map, not the wrapper. On return,
-  `TRmgQuestArtifactObject::completePlacement` (`0x533a50`) deletes the seer hut through
+  `t_quest_artifact::finalize` (`0x533a50`) deletes the seer hut through
   the member at `+0x20` and clears that member, but does not delete itself.
 
 Retail `commitTreasureGroup` calls vtable slot `+8` at `0x546c55` and advances
@@ -412,7 +412,7 @@ history and potentially map bytes.
 
 These are native control-flow and ownership findings, not newly executed leak
 reproductions. They apply when the specified replacement path is taken; an early
-`placeSeerHutForArtifact` failure due to an empty artifact pool does not remove the
+`create_quest` failure due to an empty artifact pool does not remove the
 wrapper and is not this leak. Preserve the existing lifetime behavior.
 
 ## Conditional contracts and unresolved hazards
@@ -433,7 +433,7 @@ once where it enters the generator, so later code can rely on it:
   number 0–8 (1–8 for human/computer zones), its town, mine and treasure
   density products and weighted counts fit in half the `s32` range, and its
   distinct player numbers seat the humans and then all players.
-- **Placement rule** (`readObjectPlacementRules`): a row lacking any score
+- **Placement rule** (`read_weights`): a row lacking any score
   column, with a null field, or with an object type or terrain outside the
   binding tables binds nothing; scores stay indexed by table row.
 - **Prototype** (`loadObjectPrototypes`): a prototype is skipped unless its
@@ -448,44 +448,44 @@ once where it enters the generator, so later code can rely on it:
   random artifact and a prototype for every quest-eligible artifact.
 
 Internally produced values (Voronoi topology, fixed pattern tables, treasure
-group padding, coordinates passed to `getMapItem`) take no input checks; the
+group padding, coordinates passed to `get_square`) take no input checks; the
 entry validation bounds what they are built from.
 
 | Operation | Prerequisite | Under `HOMM3_RMG_HOTFIX` |
 | --- | --- | --- |
-| `type_map_generator::make_map`, map construction and lookup | Supported dimensions and levels, bounded player counts and enum values. Retail only clamps monster strength (after an overflowable `+ 3`) and repairs totals below two. | Request check. Team counts within 0-8 may exceed player counts; `writeMapHeader` clamps them to the players written. |
-| `writeMapHeader` | Versions 0–2 set the format number. Other values leave it uninitialized. | Request check. |
-| `getMapItem`, terrain cache, line and terrain painting | Coordinates in the map; `_processTransitions` needs at least two rows and columns. | Request check (dimensions ≥ 36); coordinates are internal. |
+| `type_map_generator::make_map`, map construction and lookup | Supported dimensions and levels, bounded player counts and enum values. Retail only clamps monster strength (after an overflowable `+ 3`) and repairs totals below two. | Request check. Team counts within 0-8 may exceed player counts; `write_header` clamps them to the players written. |
+| `write_header` | Versions 0–2 set the format number. Other values leave it uninitialized. | Request check. |
+| `get_square`, terrain cache, line and terrain painting | Coordinates in the map; `_processTransitions` needs at least two rows and columns. | Request check (dimensions ≥ 36); coordinates are internal. |
 | `loadTemplates` | The short-row guard compares with the maximum-size column itself, so a row ending at the minimum size reads past it. | Existing short-row fix; template check. |
 | `readRmgTemplateZones` | A row ending before the zone index reads it. | Existing short-row fix. |
-| `readObjectPlacementRules` | Rows have every column and nonnull fields; type and terrain index local tables unchecked. | Placement-rule check. |
+| `read_weights` | Rows have every column and nonnull fields; type and terrain index local tables unchecked. | Placement-rule check. |
 | `loadObjectPrototypes` | Required families exist; an empty monster list wraps `size() - 1`. Trait alias rows map to prototype-table indices. | Family check; the sort is skipped for an empty list, which then fails. Alias rows come from the built-in trait table. |
-| `buildOutline` / `hasConnectedOutline` | A bottom-row footprint cell, so the outline is nonempty before `index % outline.size()`. | Prototype check. |
-| `buildOverlapPriorities` / `scoreObjectPlacement` | Footprint fits 8×6; blocked predecessor cells are drawn; nonnull rule. | Prototype check for 8×6. Blocked but undrawn cells are not rejected (shipped `objects.txt` not verified); the only caller skips rule-less prototypes. |
-| `positionZone` / `paintZoneTerrain` | A candidate survives filtering; zones exist. | Template check ensures zones. Empty placement candidates abort generation cleanly; a pending zone is released during unwinding. |
-| `initializeZones` | Nonzero normalization span. | Template check: positive sizes make each footprint, so the span, at least three cells. |
+| `type_object_type_link::update_perimeter` / `hasConnectedOutline` | A bottom-row footprint cell, so the outline is nonempty before `index % outline.size()`. | Prototype check. |
+| `buildOverlapPriorities` / `obstacle_weight` | Footprint fits 8×6; blocked predecessor cells are drawn; nonnull rule. | Prototype check for 8×6. Blocked but undrawn cells are not rejected (shipped `objects.txt` not verified); the only caller skips rule-less prototypes. |
+| `place_zone` / `paintZoneTerrain` | A candidate survives filtering; zones exist. | Template check ensures zones. Empty placement candidates abort generation cleanly; a pending zone is released during unwinding. |
+| `place_zones` | Nonzero normalization span. | Template check: positive sizes make each footprint, so the span, at least three cells. |
 | `insetIslandZone` | Nonempty boundary before `m_boundary[0]`. | Internal (Voronoi boundary). |
 | `buildZoneConnectionPaths` | A zone without a free same-zone tile reuses the last assigned seed; before any assignment retail reads stack residue. Retail stores `seed` only at `0x540731..0x54073f`; a 3,000-request probe found reused earlier-zone seeds in 53 requests and no read before the first assignment. The current retail reconstruction retains the uninitialized local. Rust reuses the previous seed and reports `SeedReplayRequired` if no earlier seed exists. | A zone without its own seed is skipped; no other zone's seed is borrowed. |
 | `connectZones` and connection graph consumers | Destinations exist, reverse connections exist, monolith families are nonempty. Appended extra-zone connections leave unread player limits uninitialized. | Retail already stores connections only between existing zones, both ways (connections to player-count-filtered zones are dropped, as shipped templates expect); family check. |
 | `createTreasureObject` | A footprint cell to divide by; a positive representable density total. | Prototype check; definition densities are built-in. |
-| `placeAdditionalTowns`, `placeExtraMines`, `placeZoneTreasures` | The enabled densities' product, their total and weighted counts stay representable (seven mine densities of 100 overflow). Disabled categories are not read. | Template check. Nonpositive densities still disable a category. |
+| `place_towns`, `place_extra_mines`, `place_treasures` | The enabled densities' product, their total and weighted counts stay representable (seven mine densities of 100 overflow). Disabled categories are not read. | Template check. Nonpositive densities still disable a category. |
 | Creature/scroll factories | Creature levels fit the value table, nonzero AI value, valid indices, a selectable spell per scroll level. | **Not covered**: the traits are game data loaded outside the generator; the built-in roster satisfies them. |
-| `connectJunctionEntrance`, `drawIrregularZoneBoundary`, `drawIslandBoundary` | A positive displacement limit before `rand() % limit`. | Template check (positive sizes). Roughness is the scaled size, which can still round to 0 (1 on island coasts), so each hotfix branch raises a zero limit to one: one draw, no displacement. |
-| `TRmgTreasureGroup` placement/guard routines | Objects keep the temporary map's padding; `addGuard` reuses the last object's prototype. | Internal. |
+| `connectJunctionEntrance`, `drawIrregularZoneBoundary`, `mark_island_edge` | A positive displacement limit before `rand() % limit`. | Template check (positive sizes). Roughness is the scaled size, which can still round to 0 (1 on island coasts), so each hotfix branch raises a zero limit to one: one draw, no displacement. |
+| `type_treasure_block` placement/guard routines | Objects keep the temporary map's padding; `type_treasure_block::place_monster` reuses the last object's prototype. | Internal. |
 | `canPlaceTreasureGroup` | Callers establish the lower bounds. | Internal. |
 | `createRoads` | At least one road target. | Existing fix. |
-| `generate` player mapping | Slots cover the players, player indices 0–7, at most eight players, valid town-zone alignments. | Request and template checks, followed by a check that mapped players have owned primary towns. A randomly resolved primary town also supplies an unaligned zone's faction. |
-| `assignRmgTeams` | Team and player counts fit the arrays; a positive number of nonempty teams. | `writeMapHeader` makes the human and computer-only masks disjoint, recounts players (≤ 8), and clamps teams to 1..players before calling. |
-| `placeSeerHutForArtifact` | Every eligible artifact has a prototype; nonempty seer family for the modulus. | Family check. Seer quests exist only for seer prototypes, so the modulus runs only when the family is nonempty. |
-| `writeMap` | `RANDOM_MONSTER` and `TERRAIN_HOLE` entry zero. Only the final write result is checked. | Family check. Unlatched short writes are an output issue, not input. |
+| `type_random_map_generator::make_map` player mapping | Slots cover the players, player indices 0–7, at most eight players, valid town-zone alignments. | Request and template checks, followed by a check that mapped players have owned primary towns. A randomly resolved primary town also supplies an unaligned zone's faction. |
+| `assignRmgTeams` | Team and player counts fit the arrays; a positive number of nonempty teams. | `write_header` makes the human and computer-only masks disjoint, recounts players (≤ 8), and clamps teams to 1..players before calling. |
+| `create_quest` | Every eligible artifact has a prototype; nonempty seer family for the modulus. | Family check. Seer quests exist only for seer prototypes, so the modulus runs only when the family is nonempty. |
+| `save` | `RANDOM_MONSTER` and `TERRAIN_HOLE` entry zero. Only the final write result is checked. | Family check. Unlatched short writes are an output issue, not input. |
 | `TLineTilesetTraits` / terrain pattern tables and selectors | Fixed tables are well formed. | Internal fixed tables. |
-| Voronoi geometry / vector operators | 32-bit differences, squares and cross products stay representable; triangles noncollinear. | Internal; sites are scaled map positions. The unscaled layout (`canPlaceZone`, `canConnect`, radial positions) has no upper bound on template sizes: **not covered**. |
+| Voronoi geometry / vector operators | 32-bit differences, squares and cross products stay representable; triangles noncollinear. | Internal; sites are scaled map positions. The unscaled layout (`canPlaceZone`, `type_map_zone::is_adjacent`, radial positions) has no upper bound on template sizes: **not covered**. |
 | `type_triangle_map::delete_edge` | Both half-edges belong to the owner. | Internal topology. |
 | `type_triangle_map::locate_edge` | Sites inside the triangulation; valid rings. See [Voronoi provenance](rmg-voronoi-provenance.md). | Internal topology. |
 
 Other preserved behavior defects, separate from undefined behavior:
 
-- `TRmgZone::chooseCreatureTownType` breaks the scan only if the same
+- `type_map_zone::choose_dwelling_type` breaks the scan only if the same
   entry is both `eTownNeutral` and `eTownConflux` with expansions off.
   This is impossible. All four entries count, including `eTownNeutral`
   and the zero padding (a Castle candidate). SoD 0x5f9650 and Complete
@@ -504,7 +504,7 @@ Other preserved behavior defects, separate from undefined behavior:
   entrance approach and resource area after selecting a random candidate. Retail stores it at
   `0x5459f5`/`0x545a5d` and reloads it at `0x545b7e`/`0x545ca9`. Substituting the
   selected candidate's prototype changes the existing behavior.
-- `scoreObjectPlacement` overwrites each blocked footprint cell's mark with
+- `obstacle_weight` overwrites each blocked footprint cell's mark with
   ADJACENT (retail store at `0x536d34`), discarding its OVERLAP and BLOCKED
   bits. Objects under an obstacle's blocked cells therefore score only as
   neighbours: rand_trn.txt's blocked scores, the draw-order conflict test and
@@ -522,7 +522,7 @@ of exhaustive dynamic coverage or proof that arbitrary custom assets are safe.
 
 Several suspicious-looking expressions are supported by local invariants:
 
-- `scoreObjectPlacement` reads `[column - 1][row - 1]` only under the overlap
+- `obstacle_weight` reads `[column - 1][row - 1]` only under the overlap
   flag written at `[column + 1][row + 1]` for valid draw cells. The padded
   10×8 scratch array matches the 8×6 footprint. Its arithmetic is not an
   unconditional negative-index bug.
@@ -542,12 +542,11 @@ Several suspicious-looking expressions are supported by local invariants:
 - Terrain reflection and diagonal indices derive from selector-produced 0/1
   flips. Bit writers shift by `index % 8`, `bit % 8`, or cardinal direction
   0..3; these shifts have valid counts.
-- `getSize(TRmgGridPoint())` uses the VC6 non-const-reference extension. The
-  returned reference is copied within the same full expression, before the
-  temporary dies; it is not stored as a dangling reference.
-- `memcpy` of the object-traits name-row representation avoids a typed pointer
-  aliasing read. Replacing it with a reinterpreted integer pointer would
-  introduce a separate aliasing/alignment assumption.
+- Two invariants listed here earlier no longer apply, because the source
+  they described is gone: a `getSize(TRmgGridPoint())` temporary bound to a
+  non-const reference (the points are Loki's `TPoint` now) and a `memcpy`
+  of the object traits' name row (`loadObjectPrototypes` and `read_weights`
+  read the traits' `m_baseType` as an int field).
 - Map clear and packed-cache construction intentionally initialize selected
   bitfields only. Map clear preserves `m_connection.m_guardColor`, unnamed
   bitfield remainders and `m_connectionVisited`, and sets only predecessor X to the invalid sentinel;
