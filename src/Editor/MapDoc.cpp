@@ -605,6 +605,8 @@ TMapDoc::_TTerrainPlacementOp::_TTerrainPlacementOp(TMapDoc* pDoc, bool bSecondL
       _m_pMap(pDoc->_m_pMap),
       _m_bSecondLayer(bSecondLayer)
 {
+    assert(_m_pMap != NULL);
+    assert(!_m_bSecondLayer || _m_pMap->isTwoLayer());
     _m_pOp = std::auto_ptr<TTerrainPlacementOp>(
         new TTerrainPlacementOp(this, terrainType, specialTileFrequency));
     if (_m_pOp.get() == NULL)
@@ -624,10 +626,12 @@ VA(0x0045e45b, 0x90)
 TMapDoc::_TTerrainPlacementOp::~_TTerrainPlacementOp()
 {
     delete _m_pOp.release();
-    if (_m_bottomRight.x() > _m_topLeft.x())
+    if (_m_bottomRight.x() > _m_topLeft.x()) {
+        assert(_m_bottomRight.y() > _m_topLeft.y());
         _m_pDoc->onTerrainUpdated(_m_bSecondLayer, _m_topLeft.x(), _m_topLeft.y(),
                                    _m_bottomRight.x() - _m_topLeft.x(),
                                    _m_bottomRight.y() - _m_topLeft.y());
+    }
 }
 
 VA(0x0045e4eb, 0x57)
