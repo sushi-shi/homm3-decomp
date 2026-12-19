@@ -734,15 +734,14 @@ void TViewArmyWindow::create_background_widget(const hero* this_hero)
         0, 0, 298, 311, BACKGROUND_ID,
         DATA_COMPGEN(0x0068c698, viewArmyPlate, "CrStkPU.pcx"),
         0x800);
-    // DC rows 620/622/623 give the two palette-call arms; SH4 merges the
-    // final call. In the battle constructor, the shared ternary-call probe
+    // DC rows 620/622/623 give each palette arm a single block. SH4 merges
+    // the final call. In the battle constructor, the shared ternary-call probe
     // changes the following widget insert/GetName schedules. These original
     // arms recover their retail instructions under VC6.
-    if (this_hero != NULL && this_hero->playerOwner >= 0) {
+    if (this_hero != NULL && this_hero->playerOwner >= 0)
         plate->SetPlayerPaletteColors(this_hero->playerOwner);
-    } else {
+    else
         plate->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
-    }
     Widgets.push_back(plate);
 }
 
