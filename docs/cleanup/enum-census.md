@@ -1,10 +1,9 @@
 # Enum census and reuse ledger
 
 `homm3 enums` (`scripts/homm3/analysis/enum_census.py`) is HoMM3's
-counterpart of `homm2 verify enum-reuse`. It lists every `enum` block of
-`src/` and `include/`, where its members are used, which blocks look like
-copies of one another and which Dreamcast CodeView enum each corresponds
-to. `config/reviews/enum-reuse.tsv` holds one decision per block. Equal
+counterpart of `homm2 verify enum-reuse`. It covers the enumerations in
+`src/`, `include/` and the reconstructed library in `vendor/victor-4.11/`.
+It lists their uses, possible duplicates and Dreamcast CodeView counterparts. `config/reviews/enum-reuse.tsv` holds one decision per block. Equal
 values are leads, never proof: two blocks are one domain only when their
 producers and consumers are the same quantity.
 

@@ -8,19 +8,16 @@
 #include "spell_type.h"
 #include "herospec.h"
 #include "spellschool.h"
-class armyGroup;
 class bitmapBackedTextWidget;
 class bitmapBorder;
 class hero;
 class iconWidget;
 class textWidget;
 
-
-// DC lays this class out over its 0x58-byte CAdvPopup and has six spell
-// entries per page. Retail's constructor and GotoPage prove both divergences:
-// its base is 0x60 bytes, and the loop at 0x59cf54 walks twelve SpellMap
-// entries. The widget-range pointers then occupy +0xac through +0xb4, and
-// the five individual widget pointers occupy +0xb8 through +0xc8.
+// Each side of the open book has room for six spells.
+//
+// Dreamcast has six slots in total after a 0x58-byte base. Complete
+// has a 0x60-byte base and fills twelve slots at 0x59cf54.
 class TSpellbookWindow : public CAdvPopup {
 public:
     enum TSpellContext {
@@ -30,13 +27,6 @@ public:
         eContextNeither = 2
     };
 
-    enum TSpellContextMask {
-        eCombatContextMask = 1,
-        eAdventureContextMask = 2
-    };
-
-    // Dreamcast CodeView's class-local widget domain. Complete doubles the
-    // spell rows per page but retains this complete 200..249 ID layout.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
         SPELL_LEVEL_0_ID = 201,
@@ -90,7 +80,6 @@ public:
         ROLLOVER_ID = 249
     };
 
-    // Dreamcast reserves the same capacity and displays six spells per page.
     enum { NWIDGETS = 51, SPELLS_PER_PAGE = 12 };
 
     class TSpellbookEntry {
@@ -135,9 +124,9 @@ public:
     void SetContext(TSpellContext context)
     {
         if (context == eContextAdventure)
-            ContextMask = eAdventureContextMask;
+            ContextMask = SPELL_FLAG_ADVENTURE;
         else
-            ContextMask = eCombatContextMask;
+            ContextMask = SPELL_FLAG_COMBAT;
         LastContext = context;
     }
 
@@ -170,10 +159,9 @@ private:
     const TSpellContext AllowedContext;       // +0x60
     const hero& Hero;                         // +0x64
     const armyGroup* const EnemyGroup;        // +0x68
-    // The battlefield's magic terrain kind, combatManager::m_magicTerrain,
-    // handed to the mana-cost and spell-level queries. Dreamcast's byte here
-    // was the OnMagicPlains flag; Complete widened it to the terrain kind.
-    TSpecialTerrainType m_magicTerrain;         // +0x6c
+    // Dreamcast stored a const OnMagicPlains flag here. Complete
+    // passes the terrain type to both mastery and mana queries.
+    const TSpecialTerrainType m_magicTerrain;  // +0x6c
     TSpellSchool School;                      // +0x70
     unsigned ContextMask;                     // +0x74
     int Page;                                 // +0x78
@@ -188,9 +176,7 @@ private:
     bitmapBackedTextWidget* RolloverWidget;    // +0xc8
     static TSpellContext LastContext;
     static TSpellSchool LastSchool;
-
     static int LastPage;
-    // The hero of the last spellbook instance.
     static THeroID LastHero;
 
     std::string get_spell_description(SpellID spell,

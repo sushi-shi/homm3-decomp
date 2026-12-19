@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "basemgr.h"
+#include "heroclass.h"
 #include "herospec.h"
 #include "global.h"
 #include "primaryskill.h"
@@ -28,109 +29,47 @@ struct type_university;
 class armyGroup;
 class playerData;
 
-// Complete's post-Dreamcast object ids 214..218 (retailobjecttype.h).
-// Retail SetRolloverText dispatches 215 (QUEST_GUARD) through NewfullMap's
-// five-byte quest-guard pool. The name is corroborated by the admitted retail
-// structure evidence; the Dreamcast adventure-object enum predates this object.
-// The other four are byte-proven by readObject's (0x502e00) jump table - its
-// five highest arms are exactly 214..218, in that order:
-//   214  reads an owner byte and a hero id, widens the 0xff sentinel to -1,
-//        and only then reads a power-rating byte, appending the record to
-//        NewfullMap's +0xa0 pool.  That is a hero PLACEHOLDER, and
-//        PlaceObject's skip list agrees - 214 is skipped beside HERO,
-//        RANDOM_HERO, BOAT and HOLY_GRAIL, the classes something else
-//        places.
-//   216  reads owner, a castle id, and - only when that id is zero - a
-//        faction mask, then a min and a max level.
-//   217  the same record with both levels forced to the object type's own
-//        `extra` field, read as a byte.
-//   218  the same record with the castle id zeroed and the faction mask
-//        set to `1 << extra`, the levels still coming off the stream.
-// All three of the 216..218 arms append to the SAME 16-byte-element pool at
-// NewfullMap+0xc0 that the retail-only resolution pass at 0x502b60 walks.
-
 #include "retailobjecttype.h"
 
-// The terrain names (filled from the terrain-name text resource); QuickInfo's
-// empty-ground arm reads them by GroundSet. The refugee camp names its
-// object through gQuickViewText instead.
+// QuickInfo indexes these names by terrain type on empty ground.
 extern const char* gTerrainNames[];
 extern int giCurWatchPlayer;
 extern int giDebugLevel;
-// Raised by philai around AI_AttemptMove and cleared afterwards; HideRoute
-// is its one reader. The role is byte-proven; no surviving symbol attests
-// a semantic name.
+// Show the computer player's route during AI_AttemptMove.
 extern int giShowComputerRoute;
 
 bool InitializeCreatureGeneratorNames();
 bool InitializeExtraInfoText();
 
-// Written at startup by InitializeExtraInfoText (28 rows of
-// xtrainfo.txt), so the ELEMENT is not const.
+// Populated from xtrainfo.txt at startup.
 extern const char* gExtraInfoText[];
-// Role-derived retail tables used by SetRolloverText. The generator-name
-// semantics are corroborated by the DC public roster; the x86 bases and
-// owner-color consumer role are fixed directly by the retail switch blocks.
 extern const char* gBorderGuardColors[];
-// Both written at startup by InitializeCreatureGeneratorNames (80 rows of
-// crgen1.txt and 2 of crgen4.txt), so the ELEMENT is not const.
 extern const char* gCreatureGenerator1Names[];
 extern const char* gCreatureGenerator4Names[];
-// InitializeMineNames copies the eight lines of minename.txt here. The mine
-// help-text helper indexes 0..6 by mine type and uses row 7 for an abandoned
-// mine, independently fixing both the extent and the table's consumer role.
+// Mine descriptions 0..6 follow resource order. Row 7 is the abandoned mine.
 extern const char* gMineDescriptions[8];
-// The two mine tables advManager::DoEventMine (0x4a39a0) reads, both
-// text.obj/game-side globals declared here because this is where the
-// adventure-object tables of the events TU already live.
-
-// 0x678288 is the per-mine-type daily yield and its CONTENTS are the
-// proof: 2, 1, 2, 1, 1, 1, 1000 - wood, mercury, ore, sulfur, crystal,
-// gems, gold, HoMM3's published mine rates in resource order.
-// 0x6a5e20 is the per-mine-type capture line, indexed by the same type
-// and handed straight to NormalDialog as its text. It has exactly ONE
-// code consumer image-wide. The Dreamcast publishes TWO char** mine
-// tables - `?gMineEventText@@3PAPBDA` and `?gMineDescriptions@@3PAPBDA` -
-// and only the ROLE separates them: this one is an event dialog's text,
-// so it takes the event name. PROVISIONAL on that ground alone.
+// Daily yields and capture messages in resource order.
 extern int gMineCharacteristics[NUM_RESOURCES];
 extern const char* gMineEventText[];
-// Route-arrow frame selector, retail .data 0x6782ac: sixty-four signed
-// bytes read as [outgoing (next) step direction][incoming step direction]
-// (ShowRoute's gbArrow[nextDir][dir]), both
-// in the eight-way order gStepDeltaX/gStepDeltaY use. ShowRoute adds 2 to
-// the result, clearing the two non-directional frames. The orientation is
-// fixed by the matrix itself - the straight-through diagonal runs
-// 8,9,..,15, i.e. 8+dir - and the extent is exact, since 0x6782ec begins
-// unrelated float data.
+// ShowRoute looks up the arrow frame by outgoing then incoming direction.
+// Frames 0 and 1 are reserved, so it adds two to the result.
 extern signed char gbArrow[8][8];
 
-// advManager::advCommand's domain. The Dreamcast prints the member as a
-// plain T_INT4 (classes.csv list[171], offset 84) and no surviving symbol
-// names any of its values, so these are ORDINAL PLACEHOLDERS carrying
-// only the role each value's DoAdvCommand arm proves, corroborated by the
-// ProcessHover/ProcessMapSelect assignments already in this tree. The
-// member itself stays `int` - this enum exists so the dispatch labels and
-// the one `advCommand != WALK_ROUTE` compare are named rather than magic.
+// Pending action for DoAdvCommand.
 enum EAdvCommand {
     ADV_COMMAND_NONE = -1,
-    // Retargets the current hero's path at lastMapHover, then FALLS
-    // THROUGH into WALK_ROUTE - the fallthrough is retail's own, proved
-    // by the jump table's 0x57 entry landing 0x43 bytes above 0x9a.
+    // Retarget the path at the last map hover, then walk it.
     ADV_COMMAND_MOVE_HERO = 1,
     ADV_COMMAND_VIEW_HERO = 2,
     ADV_COMMAND_VIEW_TOWN = 3,
     ADV_COMMAND_SELECT_HERO = 4,
     ADV_COMMAND_SELECT_TOWN = 5,
-    // The hero is standing on the town it obscures; the arm views that
-    // town through type_obscuring_object::get_obscured_town.
+    // View the town under the hero.
     ADV_COMMAND_VIEW_OBSCURED_TOWN = 6,
     ADV_COMMAND_WALK_ROUTE = 7,
     ADV_COMMAND_SHIPYARD = 8
 };
 
-// Shared adventure state. Original names and retail evidence live beside
-// the owning definitions; configuration fields are accessed through gConfig.
 extern _SAMPLE* hWalkSample;
 extern sample* newWalkSample;
 extern int gbHitEvent;
@@ -149,12 +88,6 @@ extern int gbLastCheaterState;
 extern int gbLastDebugState;
 
 extern unsigned long giForceSwitchMusic;
-
-
-// Retail .bss 0x69928c and the manager that lives there. InitMainClasses
-// (0x4edb40) allocates it LAST, immediately after gpSearchArray, and
-// Complete InitMainClasses calls philAI::philAI (0x524360) and stores
-// the result at 0x69928c; Main calls philAI::DoAI (0x525e80).
 class philAI;
 extern philAI* gpPhilAI;
 
@@ -162,35 +95,18 @@ extern philAI* gpPhilAI;
 #define END_GAME_FORCE_DEFEAT 2
 void CheckEndGame(int bForceWin);                        // 0x4f2ce0
 
-// Retail .bss 0x6972b8, game.cpp's game-over latch. Every CheckEndGame
-// caller that then keeps touching the adventure UI reads it right afterwards
-// (36 references, most in kb.obj beside CheckEndGame); advManager::Main
-// tests it twice - once on entry and once after the dispatch - and turns a
-// set latch into the executive's terminate-loop message.
+// Main checks for game over before and after dispatching messages.
 DATA(0x006972b8) extern int gbGameOver;
 
-// giOverviewReturnAction's domain. ONE value is byte-proven - the kingdom-
-// overview arm answers 2 by viewing giOverviewReturnActionExtra's town and suppressing the
-// screen fade - so the label is an ORDINAL PLACEHOLDER carrying only that
-// role. This enum exists so the compare is named rather than magic.
+// A town selection in Kingdom Overview returns the town ID in
+// giOverviewReturnActionExtra and suppresses the screen fade.
 enum EOverviewExit {
     OVERVIEW_EXIT_TOWN = 2
 };
 
-// Retail .data 0x68c6b8, the view-world tile scale, defined in viewwrld.cpp.
-// viewwrld.obj's writers, plus the fsub at 0x5f73b0 and the fdiv at
-// 0x5fc274, prove the slot is a FLOAT and not the int at 0x68c6bc it is
-// paired with. The only
-// three values UpdateRadar tests against are 16.0f, 11.84f and 7.68f -
-// 0x41800000, 0x413d70a4 and 0x40f5c28f exactly. No attested name.
+// Tile size on the world map, in pixels.
 extern float giViewWorldScaleFloat;
 
-// The four square map dimensions MAP_WIDTH/MAP_HEIGHT take, named so
-// UpdateRadar's three `switch (MAP_HEIGHT)` bodies case on a domain rather
-// than on literals. The values are retail's own switch labels, decoded out
-// of the two 109-byte index tables at 0x4135e4 and 0x413714; the names are
-// the published map sizes. TrimLoopingSounds tests the same width
-// before allowing one more sound on maps smaller than Extra Large.
 enum EMapDimension {
     MAP_DIMENSION_SMALL = 36,
     MAP_DIMENSION_MEDIUM = 72,
@@ -198,22 +114,12 @@ enum EMapDimension {
     MAP_DIMENSION_EXTRA_LARGE = 144
 };
 
-// The only three values UpdateRadar tests giViewWorldScaleFloat against. Retail
-// compares the float's BIT PATTERN with integer `cmp` immediates
-// (0x41800000 / 0x413d70a4 / 0x40f5c28f) - VC6 folding an exact float
-// equality against a normal constant - and our CL folds a literal the same
-// way. MACROS, not `const float`: the const-object spelling does NOT fold,
-// VC6 emitting a memory load per compare. A float domain cannot be an enum,
-// so this is the only naming that clears the unnamed-domain-compare floor at
-// zero cost.
+// The three zoom levels shared by the world map and radar.
 #define VIEW_WORLD_TILE_SCALE_FULL 16.0f
 #define VIEW_WORLD_TILE_SCALE_MID 11.84f
 #define VIEW_WORLD_TILE_SCALE_FAR 7.68f
 
-
-// Retail GetSoundId returns this four-byte enum. The complete Dreamcast
-// LF_ENUM (122 enumerators, generator and object aliases included) names
-// every value GetSoundId returns and the looping-sample table size.
+// Several objects use the same looping sound.
 enum e_looping_sound_id {
     invalid_sound = -1,
     minotaur_generator_sound = 0,
@@ -339,9 +245,6 @@ enum e_looping_sound_id {
     max_environment_sounds = 70
 };
 
-// Dreamcast CodeView publishes this complete eight-byte record and both
-// member names. Retail TrimLoopingSounds independently proves the four-entry
-// array, stride, and soundId field.
 struct soundNode {
 public:
     e_looping_sound_id soundId;
@@ -349,8 +252,6 @@ public:
 };
 SIZE(soundNode, 8);
 
-// Dreamcast CodeView publishes this complete cursor-frame domain. Retail's
-// ProcessHover independently corroborates every value it uses directly.
 enum type_adventure_cursor {
     ADV_ARROW_POINTER = 0,
     ADV_WAIT_POINTER = 1,
@@ -378,9 +279,7 @@ enum type_adventure_cursor {
     ADV_SKUTTLE_BOAT_POINTER = 42
 };
 
-// GetMapExtra's ninth bit records a monster occupying the map square. The
-// role is independently described by the cross-build map inventory and is
-// used by retail's normal-cursor decision before inspecting the cell below.
+// The ninth bit of GetMapExtra marks an occupied monster square.
 enum EMapExtraFlag {
     MAP_EXTRA_MONSTER = 0x100
 };
@@ -391,38 +290,21 @@ class NewfullMap;
 class NewmapCell;
 class CSprite;
 
-// Retail .bss 0x69ccbc. GetCloudLookup tests this byte against the low byte
-// of every GetMapExtra result. Its role is proved by those xrefs; no public
-// retail name survives, so the spelling remains provisional.
+// Bit mask for the player whose map we are viewing.
 extern unsigned char giCurWatchPlayerBit;
 
-// Retail .bss 0x6989f4, in global.obj's explicit-zero tail at the place of
-// Dreamcast global.obj's gbDrawingPuzzle (Dreamcast's gbInViewWorld is a
-// viewwrld.obj object). Its xrefs gate CompleteDraw's normal layers,
-// ScanForHeroOrBoat, ViewPuzzle, and the separate view-world renderer.
 extern int gbDrawingPuzzle;
 
-// Retail .bss 0x699538. CompleteDraw forces the source origin to (0, 0)
-// while this is set, and DrawShroud uses it to bypass normal fog bounds and
-// visibility tests. No public retail spelling survives.
+// Force the map origin to (0, 0) and draw a full shroud.
 extern int gbAllBlack;
 
-// Dreamcast names this shared cursor-suppression gate. DrawCursorAlpha's
-// second entry predicate and philai's sole writer prove the retail cell.
 DATA(0x006983f8) extern int bSpecialHideCursor;
 
-// A .data byte advManager::EraseAndFizzle (0x49e170) saves, CLEARS for the
-// duration of the erase, and restores on every one of its three exits -
-// the same save/clear/restore bracket it puts around animCtrPaused. 86 of
-// its 87 image-wide references sit inside events.obj's link bracket.
+// EraseAndFizzle suspends color cycling until the animation finishes.
 extern bool ColorCyclingEnabled;
-// CompleteDraw's retail-only gate beside bShowIt (global.h): the entry
-// predicate at 0x40f3f0 proves its role and width; spelling provisional.
 extern bool gbInReplay;
 
-// Six of these records are filled by ScanForHeroOrBoat. Retail writes the
-// fields at +0/+4/+8/+c with a 0x10 stride; the names and bool type are the
-// surviving CodeView signature/layout evidence.
+// ScanForHeroOrBoat fills six of these per sprite.
 struct TDrawParts {
 public:
     bool IsValid;
@@ -436,10 +318,7 @@ public:
 };
 SIZE(TDrawParts, 0x10);
 
-// The adventure map's visible area on the 800x600 screen: inside the
-// 8-pixel frame of the 608x544 view (advManager::ADVENTURE_SCREEN_*).
-// QuickInfo keeps its popup inside it and the view-world drawing clips
-// to it. Names invented.
+// Map bounds used to clip quick info and world map drawing.
 enum EAdventureViewBounds {
     ADVENTURE_VIEW_LEFT = 8,
     ADVENTURE_VIEW_TOP = 8,
@@ -447,18 +326,13 @@ enum EAdventureViewBounds {
     ADVENTURE_VIEW_BOTTOM = 552
 };
 
-// Derives baseManager (0x38 bytes): executive::CallManager (0x4b0c70)
-// compares it against executive::currentManager and writes
-// baseManager::status (+0x34) as its suspend/resume mode.
 class advManager : public baseManager {
 public:
     // The clip rectangle of the adventure map view.
     static const SLimitData mapLimits;
 
-    // Dreamcast CodeView's advManager::EBottomViewType. OverrideBottomView
-    // proves the 0..8 range: NONE and HOLD set no deadline (HOLD is the
-    // AI's turn), NEW_TURN .. TOWN default to 3 s and RESOURCE_MESSAGE to
-    // 5 s.
+    // NONE and HOLD have no timeout. A resource message stays up for
+    // five seconds, compared with three for most other messages.
     enum EBottomViewType {
         BVTYPE_NONE = 0,
         BVTYPE_NEW_TURN,
@@ -486,16 +360,7 @@ public:
         COMPLETE_DRAW_LAST_X = 19,
         COMPLETE_DRAW_LAST_Y = 17
     };
-    // The view-relative tile the acting hero is always parked on. The
-    // adventure view shows 19 by 17 tiles (608 by 544 pixels); the draw
-    // loops run -1..COMPLETE_DRAW_LAST_X/Y, one margin cell on each side.
-    // Every recentring path derives map_origin as
-    // `mapX - 9 / mapY - 8` (ProcessRadarSelect and the kingdom-overview
-    // arm of ProcessDeSelect both spell it out), so this pair is that
-    // offset read back: ProcessMapSelect compares lastHoverX/lastHoverY
-    // against it to recognise a click on the hero's own square,
-    // type_cell_adjuster::get_trigger_cell its view cell, and get_map_center
-    // adds it to map_origin.
+    // Center of the 19 by 17 tile adventure view.
     enum EHeroViewTile {
         HERO_VIEW_TILE_X = 9,
         HERO_VIEW_TILE_Y = 8
@@ -503,9 +368,7 @@ public:
     enum EHoverBounds {
         HOVER_SCROLL_MARGIN = 16,
         HOVER_SCROLL_RIGHT = 784,
-        HOVER_SCROLL_BOTTOM = 584,
-        HOVER_SCROLL_POINTER_FIRST = 32,
-        HOVER_SCROLL_POINTER_LAST = 39
+        HOVER_SCROLL_BOTTOM = 584
     };
     enum ECloudDrawFrame {
         CLOUD_DRAW_FRAME_1 = 1,
@@ -518,18 +381,10 @@ public:
         ADVENTURE_SCREEN_Y = 8,
         ADVENTURE_SCREEN_WIDTH = 608,
         ADVENTURE_SCREEN_HEIGHT = 544,
-        // Milliseconds between two adventure animation frames: the timer
-        // is set to `GameTime::Get() + 180` and advanced by
-        // `max(180, elapsed)`, so it is the least step, not a ceiling.
+        // Minimum interval between animation frames, in milliseconds.
         ADVENTURE_ANIMATION_INTERVAL = 180
     };
-    // The bottom view's (status window's) widget band: 0x7d0 is
-    // type_bottom_view_window's BOTTOM_VIEW_BACKGROUND_ID and its ids run
-    // up from there. ProcessSelect answers a right-click
-    // (MESSAGE_MODIFIER_RIGHT) on any id in this inclusive range with
-    // GENERAL_TEXT_STATUS_WINDOW_HELP, and ProcessDeSelect cycles the
-    // bottom view on a click in it. Bounds are retail's own `cmp 0x7d0 /
-    // jl` and `cmp 0x898 / jg`; no surviving symbol names the band.
+    // Clicking here cycles views. Right-clicking opens status window help.
     enum EBottomViewIdBand {
         BOTTOM_VIEW_ID_FIRST = 2000,
         BOTTOM_VIEW_ID_LAST = 2200
@@ -537,47 +392,24 @@ public:
     enum EAdventureSoundExtent {
         ADVENTURE_ACTIVE_SOUND_COUNT = 4
     };
-    // Open's load-bar pacing: the two mid-batch IncProgressBar ticks fire
-    // at the halfway index of the cached-graphics and cursor-icon loops.
+    // Advance the load bar halfway through each set of graphics.
     enum EAdventureOpenProgress {
         CACHED_GRAPHIC_TICK = 19,
         CURSOR_ICON_TICK = 9
     };
-    // +0x38, the townManager::netMsgHandler counterpart. Retail proves the
-    // identity across three bodies: the constructor nulls the slot, Open
-    // allocates the handler (its inlined ctor calls ??0CNetMsgHandler@@QAE@XZ
-    // for the base), stores it here and hands it to
-    // CDPlayHeroes::SetNetMsgHandler(CNetMsgHandler*), and Close deletes it
-    // through vtable slot 0 - the same scalar-deleting-destructor slot
-    // townManager::Close uses on its own CTownNetMsgHandler. Dreamcast
-    // supplies the name and types the slot as the BASE pointer, which is
-    // what retail's delete needs: the destructor is CNetMsgHandler's.
     CNetMsgHandler* pNetMsgHandler;
-    bool DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
+    bool DebugShowFPS;  // +0x3c
     bool DebugViewAll;  // +0x3d, bypasses hover ownership checks
-    // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage;
-    // retail retains it at +0x3c/+0x3d.
     int advCommand;  // +0x40, set by map-hover actions
-    TAdventureMapWindow* advWindow;  // +0x44 (the button-status target)
-    unsigned short* pRouteArray;  // +0x48 (GetRouteArrayPtr)
+    TAdventureMapWindow* advWindow;  // +0x44
+    unsigned short* pRouteArray;  // +0x48
     int bShowRoute;  // +0x4c, gates both arrow draw passes
-    // Dreamcast supplies both names. Retail SeedTo independently proves the
-    // pair at +0x50/+0x54: a zero seedingValid starts a fresh search, while a
-    // set fullySeeded suppresses an attempted continuation.
+    // SeedTo starts over on an invalid search and skips a completed one.
     int seedingValid;
     int fullySeeded;
-    // +0x58, a dword read as the index into soundmgr's 9-entry terrain
-    // -> music-id table at 0x678330 (soundManager::SetMusicVolume
-    // 0x5994b0: `mov ecx,[gpAdvManager+0x58]` then
-    // `mov al, byte ptr [ecx + 0x678330]`), so it carries the current
-    // terrain. Name unattested - the role is what the bytes prove.
+    // Used to choose the terrain music.
     int lastTerrain;
-    // +0x5c. Both GetCell overloads dereference this NewfullMap record:
-    // cellData at +0xd0 and Size at +0xd4.
-    // Dreamcast name.
     NewfullMap* map;
-    // Retail tile-set rows. Dreamcast supplies the surviving names and
-    // extents; the retail Draw* passes prove every offset reached here.
     CSprite* groundTileset[kNumTerrainTypes];  // +0x60
     CSprite* riverTileset[kNumRiverTypes];  // +0x88
     CSprite* roadTileset[kNumRoadTypes];  // +0x9c
@@ -587,20 +419,7 @@ public:
     CSprite* starTileset;  // +0xc4
     CSprite* radarIcons;  // +0xc8
     CSprite* cloudIcons;  // +0xcc
-    // +0xd0, sixteen bytes. Close proves the Dinkumware vector shape
-    // directly: it reads _First at +0xd4 and _Last at +0xd8, derives
-    // size() as VC6 spells it (`_First == 0 ? 0 : _Last - _First`, the
-    // `cmp eax,0 / je` guard ahead of the `sub/sar 2`), indexes
-    // `_First[i]` off +0xd4 to Dispose every element, then inlines
-    // erase(begin(), end()) - the provably empty `copy(_L, end(), _F)`
-    // loop, the out-of-line `_Destroy(_S, _Last)` COMDAT and
-    // `_Last = _S`. The four-byte element stride proves a pointer
-    // element and Dispose() proves it is a resource. Dreamcast supplies
-    // the name and the element type - `std::vector<resource*>
-    // CachedGraphics`, its member 191, sitting between cloudIcons and
-    // monAttackSprites exactly as retail does. DC's STL makes the vector
-    // twelve bytes against Dinkumware's sixteen, which is the whole of
-    // the 232->244 versus 0xd0->0xe0 drift.
+    // Close releases each cached resource before clearing the list.
     std::vector<resource*> CachedGraphics;
 
     advManager();
@@ -612,8 +431,6 @@ public:
     TreasureData* get_treasure_data(NewmapCell* cell) const;
     void RedrawAdvScreen(bool bUpdate, bool bForceSaveBorder);
     NewmapCell* DoAdvCommand(type_point& trigger_point);
-    // DoAdvCommand's route walker hands the trigger cell straight to this
-    // dispatcher.
     void DoEvent(NewmapCell* eventCell, type_point point);
     void DoAIEvent(NewmapCell* cell, class hero* current_hero,
                    type_point point);
@@ -625,9 +442,6 @@ public:
                         type_point point);
     void TownEvent(NewmapCell* cell, type_point point,
                    bool human_player);
-    // DC events.cpp:5851 proves the creature enum. The mine caller uses
-    // the army's typed creature view, preserving the retail argument order
-    // without an int facade or an enum-conversion helper in its call.
     int CombatMonsterEvent(class hero* who, TCreatureType monType,
                            int* numMons, NewmapCell* eventCell,
                            type_point point, enum TCreatureType monType2,
@@ -655,106 +469,59 @@ public:
     void HideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
     void Reseed(int targetX, int targetY);
     void CheckDimNextHeroBut();
-    // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
-    // the Dreamcast defines in cursor.cpp. DoEventAnchor passes a local it
-    // never reads back.
     void CheckAdjacentMon(int* bFoughtBattle);
     void SetInitialMapOrigin();
-    // 0x4ad470. `ret 0x28` against the Dreamcast's TEN parameters is the arity
-    // screen, the 5425/2540 size ratio sits in
-    // the SH4->x86 band, and the DC xref graph makes DoCombat exactly the
-    // two-call callee TownEvent has left once every other edge is
-    // matched. Both retail call sites fill the left/right pairs in the
-    // DC's own order.
     int DoCombat(type_point point, class hero* leftHero,
                  armyGroup* leftArmyGroup, long iRightPlayer,
                  class town* rightTown, class hero* rightHero,
                  armyGroup* rightArmyGroup, int iSeed,
                  bool bFinishHeroes,
                  bool alternate_layout);
-    // The wandering-monster attack sprite, avwattak.def, loaded once by
-    // open. While a hero walks into a monster, DoEventWanderingMonster
-    // sets the three monAttack fields below and DrawAdvObj (with its
-    // shadow) draws that monster from this sprite, facing the hero. Original
-    // Dreamcast monAttackSprites.
+    // A wandering monster turns to face the attacking hero.
     CSprite* monAttackSprites;  // +0xe0
-    // +0xe4. The five-argument UpdateRadar overload forwards this packed
-    // point by value as the origin argument of the six-argument overload.
-    // Dreamcast name.
     type_point map_origin;
     type_point last_map_hover;  // +0xe8
     int lastHoverX;  // +0xec
     int lastHoverY;  // +0xf0
-    int scrollX;  // +0xf4, DC advManager::scrollX
-    int scrollY;  // +0xf8, DC advManager::scrollY
-    // The constructor zeros both animation counters. The second drives the
-    // frame-selection modulo.
+    int scrollX;  // +0xf4
+    int scrollY;  // +0xf8
     int animFrame;  // +0xfc
     int animCtr;  // +0x100
-    // +0x104. UpdateScreen skips both the frame increment and timer catch-up
-    // while this byte is set. Dreamcast supplies the surviving member name.
+    // Pause frame updates and timer catch-up together.
     bool animCtrPaused;
-    // Dreamcast animCtrPaused (+0x118) is byte storage; retail retains it at
-    // +0x104.
-    // +0x108, a dword the constructor zeroes right after animFrame.
-    // Role unattested; the width is what the ctor's dword store proves.
     int flagFrame;
-    // Retail DrawHeroPart indexes these pointer rows directly. The extents
-    // close every gap through +0x1ec and agree with the surviving roster.
-    CSprite* cursorIcons[18];  // +0x10c, indexed by hero class
+    CSprite* cursorIcons[kNumHeroClasses];  // +0x10c, indexed by hero class
     CSprite* boatIcons[3];  // +0x154, indexed by boat type
     CSprite* boatFrothIcons[3];  // +0x160, indexed by boat type
     CSprite* flagIcons[kNumPlayers];  // +0x16c, indexed by player owner
     CSprite* boatFlagIcons[3][kNumPlayers];  // +0x18c, [boat type][player owner]
     bool cursorVisible;  // +0x1ec, gates map cursor overlays
-    // Dreamcast cursorVisible (+0x1f8) is byte storage; retail retains it at
-    // +0x1ec.
-    // DC cursorType, a plain int: the adventure object type the moving
-    // cursor stands for, BOAT (8) or HERO (34) of TAdventureObjectType.
-    // SetHeroContext picks between the two by HERO_FLAG_IN_BOAT,
-    // DoEventBoat stores BOAT as a hero boards and DoEventAnchor (0x49e670)
-    // HERO as one steps ashore; SeedTo's in-boat argument is
-    // `cursorType == BOAT`.
+    // The moving cursor represents a HERO on land and a BOAT at sea.
     int cursorType;  // +0x1f0
-    // Cursor animation run. Dreamcast supplies the five consecutive names
-    // at +0x200..+0x210; retail's independently proven cursor-array extent
-    // and TurnTo body place the same run twelve bytes earlier.
     int cursorDirection;  // +0x1f4
     int cursorBaseFrame;  // +0x1f8
     int cursorSequence;  // +0x1fc
     int cursorFrameCount;  // +0x200
     int cursorTurning;  // +0x204
     int cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
-    bool bCurHeroMobile;  // +0x20c, DC name; Mobilize bails when set
-    // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail retains it at
-    // +0x20c.
-    int iShowMode;  // +0x210, DC name
-    int gbForceCompleteDraw;  // +0x214, DC name
-    // The monster turned to face an attacking hero (Dreamcast
-    // monAttackObjIndex/monAttackSpriteIndex/monAttackFlip): the object to
-    // redraw, its sequence in monAttackSprites, and whether the hero
-    // stands to its left. Index and sequence are -1 when no monster is
-    // being attacked.
+    bool bCurHeroMobile;  // +0x20c
+    int iShowMode;  // +0x210
+    int gbForceCompleteDraw;  // +0x214
+    // Object and sequence are -1 when no monster is attacking.
     int monAttackObjIndex;  // +0x218
     int monAttackSpriteIndex;  // +0x21c
     int monAttackFlip;  // +0x220
-    int touchedSounds;  // +0x224, DC name
-    soundNode soundArray[4];  // +0x228, DC name and extent
-    sample* loopedSample[max_environment_sounds];  // +0x248, DC name
-    // horse00..horse10.wav, the hero walking sound per ground set, loaded
-    // by GetCursorSampleSet. Original Dreamcast cursorSamples and extent.
+    int touchedSounds;  // +0x224
+    soundNode soundArray[4];  // +0x228
+    sample* loopedSample[max_environment_sounds];  // +0x248
+    // One walking sample per terrain, horse00.wav through horse10.wav.
     sample* cursorSamples[11];  // +0x360
-    int bHeroLogoShowing;  // +0x38c, DC name
-    // +0x390. SetHeroContext's tail gates the closing
-    // ForceMouseMove/lastHoverX reset on Dreamcast's bHeroMoving byte.
+    int bHeroLogoShowing;  // +0x38c
     bool bHeroMoving;
-    // Dreamcast bHeroMoving (+0x39c) is byte storage; retail retains it at
-    // +0x390.
-    // +0x394: UpdBottomViewEnemyTurn compares this against 5 before
-    // rebuilding the view, then stores 5 before installing the new window.
-
-    // Dreamcast makes this private; CAdvMgrNetMsgHandler::HandleNetMsg's
-    // turn update resets it without the window clear ClearBottomView adds.
+    // A turn update resets the current view without clearing the window.
+    //
+    // Evidence: CAdvMgrNetMsgHandler::HandleNetMsg has direct access.
+    // The corresponding Dreamcast member is private.
     EBottomViewType CurrentBottomView;
 
 private:
@@ -823,29 +590,17 @@ private:
     void DoEventBorderTent(NewmapCell* cell, bool human_player);
     void DoEventBouy(class hero* current_hero, NewmapCell* cell,
                      bool human_player);
-    // The campfire (jump-table arm 0x0c). FOUR arguments and `ret 0x10`:
-    // the map point rides along for EraseAndFizzle, which erases the object
-    // the hero just stepped on.
     void DoEventCampfire(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
     void DoEventCloverField(class hero* current_hero, NewmapCell* cell,
                             bool human_player);
     void DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                 bool human_player);
-    // 0x4abdc0, located by do_event_dragon_city, which is its only
-    // reconstructed caller: retail pushes FIVE arguments in exactly the
-    // Dreamcast's parameter order (hero, cell, text, point, human_player)
-    // with the advManager in ECX, 1744 B against the DC's 1330 is 1.31 in
-    // the SH4->x86 band, and the row sits in the events.obj bracket
-    // [0x4ab410..0x4acbb0] that already carries EventSound before it and
-    // adjust_army after it, in DC roster order.
     int CreatureBankEvent(class hero* who, NewmapCell* cell,
                           char* cText, type_point point,
                           bool human_player);
     void DoEventCreatureBank(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
-    // The creature dwelling (jump-table arms 0x11 and 0x14 share the one
-    // call). Four parameters and `ret 0x10`, the DC's own order (0x4a18b0).
     void DoEventCreatureGenerator(class hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player);
     void DoEventDefenseTower(class hero* current_hero, NewmapCell* cell,
@@ -869,9 +624,6 @@ private:
     void DoEventLibrary(class hero* current_hero, NewmapCell* cell,
                         bool human_player);
     void DoEventLighthouse(NewmapCell* cell, bool human_player);
-    // The School of Magic (jump-table arm 0x2f). FOUR arguments and
-    // `ret 0x10` - the map point rides along because the AI arm appraises
-    // the tile with AI_value_of_event before it will pay.
     void DoEventMagicSchool(class hero* current_hero, NewmapCell* cell,
                             type_point point, bool human_player);
     void DoEventMagicSpring(class hero* current_hero, NewmapCell* cell,
@@ -906,26 +658,16 @@ private:
                          type_point point, bool human_player);
     void DoEventSkeleton(class hero* current_hero, NewmapCell* cell,
                          bool human_player);
-    // The shipwreck survivor (jump-table arm 0x56). FOUR arguments and
-    // `ret 0x10` - the point is EraseAndFizzle's again.
     void DoEventSurvivor(class hero* current_hero, NewmapCell* cell,
                          type_point point, bool human_player);
-    // The three shrine tiers share one handler.  Dreamcast publishes the
-    // complete five-argument signature; retail's `ret 0x14` agrees and its
-    // cell reads include both the packed spell lane and the visit mask.
+    // One handler serves all three shrine levels.
     void DoEventShrine(class hero* current_hero, NewmapCell* cell,
                        const char* prompt, GlobalInfoFlags type,
                        bool human_player);
-    // The Sirens (jump-table arm 0x5c), same three-parameter `ret 0xc`
-    // shape as the stables below and the cell equally unused.
     void DoEventSiren(class hero* current_hero, NewmapCell* cell,
                       bool human_player);
     void DoEventSpellScroll(class hero* current_hero, NewmapCell* cell,
                             type_point point, bool human_player);
-    // The spell scroll (jump-table arm 0x5d) and the customised-cell
-    // handler it delegates to. Both are the Dreamcast's own four-argument
-    // signatures with `ret 0x10`; DoCustomSpellScroll (0x4a5a80) is a
-    // PRIVATE member.
     void DoCustomSpellScroll(class hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player);
     void DoEventStables(class hero* current_hero, NewmapCell* cell,
@@ -934,10 +676,6 @@ private:
                        bool human_player);
     void DoEventTrainingGrounds(class hero* current_hero, NewmapCell* cell,
                                 bool human_player);
-    // The treasure chest (jump-table arm 0x65) and the payout dialog it
-    // hands its two amounts to. Both are the Dreamcast's own signatures -
-    // the chest four arguments and `ret 0x10`, the dialog a PRIVATE
-    // `(hero*, int, bool)` at 0x4a6440.
     void DoTreasureDialog(class hero* current_hero, int amount,
                           bool human_player);
     void DoEventTreasure(class hero* current_hero, NewmapCell* cell,
@@ -995,8 +733,9 @@ public:
                              bool* bRetreatWin,
                              bool* bCombatSurrender);
 
-    // DC's fixed viewport center is (6,5);
-    // Complete's wider view uses (9,8).
+    // The center tile is nine columns from the left and eight rows down.
+    //
+    // Evidence: Dreamcast has a smaller viewport centered at (6,5).
     DC_ADDRESS(0x01f000, 0x84)
     DC_LOC(1245, 4)
     type_point get_map_center() const
@@ -1039,9 +778,6 @@ public:
     // Dreamcast declares MoveOrigin here and never calls it; no native image has a
     // body.
     void MoveOrigin(int, int);
-    // cursor.cpp:52 (dc 0x79a48). Complete has no retained body, but
-    // animate_move contains this ordinary helper's complete expansion.
-    // Keep the source call and let VC6 make that per-build inline decision.
     void StartCursor(int direction);
     void StopCursor(bool standEnd);
     void DrawCursor(int CellX, int CellY);
@@ -1107,11 +843,7 @@ public:
     void SummonBoat(TSkillMastery level);
     void SkuttleBoat(TSkillMastery level);
     void DimensionDoor(TSkillMastery level);
-    // The four handlers RETAIL HAS NO BODY FOR. Dreamcast keeps each one out
-    // of line (advspells.cpp:605 / 629 / 654 / 674, dc 0x228e8 / 0x229c4 /
-    // 0x22a40 / 0x22a9c); every one has exactly one call site - its own arm
-    // of CastSpell's jump table - so /Ob2 expands them all, and their 668 DC
-    // bytes are what makes retail's CastSpell 1028 against the DC's 344.
+    // Evidence: These four spells expand inside CastSpell on Windows.
     void Identify(TSkillMastery level);
     void Flight(TSkillMastery level);
     void Disguise(TSkillMastery level);
@@ -1124,7 +856,7 @@ public:
 
     void GetCursorSampleSet(int walkSpeed);
     void SetEnvironmentOrigin(type_point point, int reset);
-    // HeroView (0x4e1800) calls this on the dismiss path.
+    // Evidence: HeroView (0x4e1800) calls this on the dismiss path.
     void FizzleCenter(int whichSound);
     int ProcessWaitingHover(int mouseX, int mouseY);
     int ProcessHover(int mouseX, int mouseY);
@@ -1163,13 +895,8 @@ public:
 private:
     void ClearBottomView();
 
-    // human_player is spelled bool: the body forwards it dword-wide to a
-    // dozen bool-parameter handlers, and an unsigned char here makes VC6
-    // renormalize (`test dl,dl / setne al`) at every one of those sites.
     void DispatchEvent(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
-    // Three callees of the monolith pair (0x4a2800, 0x4a8230, 0x4a8390);
-    // events.cpp records how each was located.
     void do_event_hero(class hero* current_hero, NewmapCell* cell,
                        type_point point, bool human_player);
     void do_event_lith_one_way(class hero* current_hero, NewmapCell* cell,
@@ -1184,12 +911,6 @@ public:
     int ValidMove(const class hero* currHero, int direction, int bWithEvent,
                   bool normal_move_only);
     int ValidMoveWithEvent(class hero* thisHero, int direction);
-    // cursor.obj's 0x4805e0 (cursor.cpp:570, dc 0x7aa54). `ret 0x1c` =
-    // seven stack arguments over the thiscall `this`, which is the DC
-    // parameter count exactly, and the retail call site pushes them in
-    // that order: the direction is the cell's own high nibble, standEnd
-    // is `i == 0`, and both `int*` slots are read back immediately
-    // after the call as the no-move / fought-battle verdicts.
     NewmapCell* MoveHero(int direction, bool standEnd,
                          type_point& trigger_point, int* bNoMove,
                          bool bComputerMove, int* bFoughtBattle,
@@ -1214,10 +935,6 @@ public:
     unsigned short* GetRouteArrayPtr(int x, int y, int z);
 
 private:
-    // events.obj's 0x49e2e0 (events.cpp:317, dc 0x903b4). `ret 0xc` =
-    // three stack arguments, matching the DC prototype; the shipyard arm
-    // hands it the trigger cell, a second copy of the map point and
-    // playerData::IsLocalHuman's bool result unwidened.
     void DoEventShipyard(NewmapCell* cell, type_point point,
                          bool human_player);
     void DoEventPrison(class hero* current_hero, NewmapCell* cell,
@@ -1227,7 +944,6 @@ private:
                               long iOrigY, bool standEnd,
                               int* bFoughtBattle);
 
-    // Project-inferred repeated hover transitions; native-public fields stay public.
     void garrison_quick_view(int id, int x, int y);
     type_adventure_cursor get_garrison_cursor(NewmapCell* currCell);
     type_adventure_cursor get_normal_cursor(NewmapCell* currCell);
@@ -1250,18 +966,12 @@ inline int GetMapExtra(type_point point)
     return ::GetMapExtra(point.x, point.y, point.z);
 }
 
-// Retail .bss 0x699268.
 DATA(0x00699268)
 extern advManager* gpAdvManager;
 extern int gbThisNetGotAdventureControl;
 
-// Two globals advManager::Close reads (retail .data 0x6aa5f0 and 0x699548).
-// town::View raises 0x6aa5f0 for as long as a town screen is up. 0x699548
-// is a keep-graphics level from the free-memory tier (giHighMemBuffer):
-// town::View and advManager::DoCombat set it to 2 or 1 when memory allows
-// and back to 0 afterwards. Close skips the ambient-music switch for a
-// town, and keeps the shared tile and cursor sprite sets alive while the
-// level is above 0.
+// When entering a town, Close leaves the ambient music alone. A positive
+// disposal level keeps shared terrain and cursor graphics loaded.
 extern int bEnteringTown;
 extern int gAdvDisposeLevel;
 
@@ -1269,9 +979,6 @@ int MapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit);
 void ComputeAdvNetControl();
 int GetFlaggedObjectOwner(NewmapCell* thisCell);
 
-// --- globals ---
-// Retail TrimLoopingSounds fixes the dword at 0x67f570 through its
-// divide-by-100 adjustment.
 extern int giHighMemBuffer;
 
 #endif  /* HOMM3_ADVMGR_H */

@@ -14,21 +14,19 @@
 #include "spells.h"
 #include "terrain.h"
 
-// The AI's luck/morale weights. Retail LOADS all four from .rdata
-// instead of folding them into immediates, which is what pins them as
-// named constants rather than literals; the morale pair is double and
-// the luck pair is float (AI_value_of_luck 0x435960 widens each with
-// fld dword / fstp qword before the call).
+// Evidence: The four weights precede time_ratios in .rdata.
+// AI_value_of_luck at 0x435960 widens two floats before the call,
+// while AI_value_of_morale reads doubles.
 DATA(0x0063b780) const double g_aiGoodMoraleValue = 0.0173;
 DATA(0x0063b788) const double g_aiBadMoraleValue = -0.0833;
 DATA(0x0063b790) const float g_aiGoodLuckValue = 0.0173f;
 DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
 
-// Mac retains this terrain/school test; inlined in all three creature-spell
-// valuers. An ordinary external function: the SoD 3.1 /Od build emits it
-// in source order at 0x46dd80 with an incremental-link jump, which a file
-// static would not get. All three callers pass the combat manager's
-// TSpecialTerrainType. The inferred school test fits SoD bucket 3496.
+// Magic Plains grant expert mastery in all schools. Four other terrains
+// boost just their matching school.
+//
+// Evidence: Mac 0x03ca2c and Chinese SoD 0x46dd80 retain the ordinary
+// external helper. Its inferred signature fits jump position 3496.
 MAC_ADDRESS(0x03ca2c, 0xd8)
 bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
 {
@@ -47,10 +45,12 @@ bool special_terrain_boosts_school(SpellID spell, TSpecialTerrainType terrain)
     return false;
 }
 
-// Retail bug: a gain from a negative value tests change <= value, which a
-// positive change never passes below zero (retail `cmp edx,ecx; jg`). The
-// recovery-only arm is dead, so a gain that stays negative (-2 to -1) is
-// priced as if it crossed zero. The loss half tests -change <= value.
+// Retail bug: A gain from negative luck or morale always uses the
+// crossing-zero formula. For example, a rise from -2 to -1 counts two
+// points of recovery and subtracts a point of positive luck or morale.
+//
+// Evidence: Complete 0x435850 compares the positive change with the
+// negative value itself. The loss branch negates change first.
 VA(0x00435850, 0x102)
 DC_ADDRESS(0x03c29c, 0x2be)
 MAC_ADDRESS(0x03cb04, 0x1a0)
@@ -103,16 +103,12 @@ double AI_value_of_luck(long luck, long change)
                                 g_aiBadLuckValue);
 }
 
-// DC ai_tactical.cpp:2183, dc 0x42aa8, is army's implicit copy constructor:
-// member/array copies, then deque<SpellID> and four vector<army*> copy
-// constructors; Complete also copies resource handles through their
-// refcounting members. Do not add an authored constructor.
+// Evidence: Dreamcast 0x42aa8 copies the deque and four pointer vectors.
+// Complete's implicit copy also retains the resource handles.
 VA_COMPGEN(0x00437a00, 0x6FA, IMPLICIT_COPY_CTOR, army)
 
-// The kills_only argument here is a literal 0, not estimate's own byte, and
-// the ranged argument is 0 in both. DC locals: already_checked and
-// valid_directions; DC also calls the ordinary ValidHex and min(int,int)
-// helpers.
+// Count each extra target once, including a wide stack that touches
+// the attacker in two places. Secondary hits always count partial damage.
 VA(0x00436620, 0x13A)
 DC_ADDRESS(0x03c608, 0xfe)
 MAC_ADDRESS(0x03ccf4, 0x184)
@@ -146,13 +142,17 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
     return value;
 }
 
-// DC calls the same ValidHex and min(int,int) helpers as the multihead twin.
 VA(0x00436760, 0xDF)
 DC_ADDRESS(0x03c708, 0x108)
 MAC_ADDRESS(0x03ce78, 0x160)
 DC_LOC(155, 33)
 static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
+    // Follow the line of attack one hex past contact.
+    //
+    //     attacker --> enemy --> second hit
+    //        A           E           *       friend or foe
+    //        A           E           E       same wide stack, no extra hit
     long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
     long hex = our_army->get_adjacent_hex(our_hex, direction);
     hex = our_army->GetAdjacentCellIndex(hex, direction);
@@ -183,14 +183,11 @@ long AI_get_attack_damage(const army& current_army, long our_hits, const army& e
     return current_army.get_average_damage(enemy, ranged, troops, true, distance);
 }
 
-// Inlined three times in simulate_attack;
-// no retail body of its own.
 DC_ADDRESS(0x03c854, 0x88)
 MAC_ADDRESS(0x03d01c, 0xc0)
 DC_LOC(215, 24)
 void type_AI_combat_parameters::simulate_single_attack(const army& current_army, long& our_hits, const army& enemy, long& enemy_hits, bool ranged, long distance) const
 {
-    // Mac 0x3d054 retains this call; VC6 expands the same source helper.
     long damage = AI_get_attack_damage(current_army, our_hits, enemy, ranged,
                                    distance);
     if (!ranged) {
@@ -291,9 +288,10 @@ long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army
     return value;
 }
 
-// Dreamcast 0x03cbd8 saves enemy_total at SP+0x24. The hit counts passed
-// by reference at SP+0x1c and SP+0x20 are our_hits and enemy_hits, as
-// in get_simple_attack_effect. The name our_total follows that routine.
+// Estimate an attack followed by the surviving enemy's own turn.
+//
+// Evidence: Dreamcast 0x03cbd8 preserves enemy_total separately from
+// the two hit counts passed by reference.
 VA(0x00435dc0, 0xF3)
 DC_ADDRESS(0x03cba0, 0xea)
 MAC_ADDRESS(0x03d5d8, 0x144)
@@ -320,24 +318,20 @@ long type_AI_combat_parameters::get_exchange_effect(const army& current_army, co
     return value;
 }
 
-// The ctor establishes the whole AI's frame of reference for one
-// combat: the WEAKEST attack and defense modifiers on the field (both
-// sides, skipping empty stacks and the arrow tower), the four
-// combat-value totals those two numbers price, whether the AI is far
-// enough behind to start trading kills for kills, and how many turns
-// ahead it is worth planning.
+// Use the lowest attack and defense modifiers among living stacks as
+// the common baseline for both sides. Exclude arrow towers. When badly
+// outmatched, prioritize outright kills.
 VA(0x00435ec0, 0x1F7)
 DC_ADDRESS(0x03cc8c, 0x22c)
 MAC_ADDRESS(0x03d71c, 0x290)
 DC_LOC(393, 79)
 type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat, long side)
 {
-    // The odds ladder: how lopsided the two sides' live combat values have
-    // to be before the AI shortens its planning horizon. The
-    // type_AI_combat_parameters ctor (0x435ec0) walks it with
-    // `fcomp qword ptr [8*odds + 0x63b798]` and stops at the first rung the
-    // high/low ratio reaches, so `odds` lands in 1..7. Dreamcast's local
-    // static.
+    // Compare the stronger side's active value with the weaker side's.
+    // The more uneven the fight, the fewer rounds we plan ahead.
+    //
+    //     stronger / weaker   >=2.60  1.90  1.50  1.31  1.20  1.13  <1.13
+    //     rounds ahead           1      2     3     4     5     6      7
     DATA(0x0063b798) static const double time_ratios[6] = {
         2.6, 1.9, 1.5, 1.31, 1.2, 1.13
     };
@@ -373,8 +367,6 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
             }
         }
     }
-    // Direct group fields: DC's four get_total_combat_value calls have no
-    // get_group/get_enemy_group calls.
     friendly_combat_value = combat->get_total_combat_value(this->our_group, lowest_attack,
                                                lowest_defense, true);
     awake_friendly_value = combat->get_total_combat_value(this->our_group, lowest_attack,
@@ -404,8 +396,6 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     }
 }
 
-// DC ai_tactical.cpp:497 retains AI_get_attack_damage; inlined at this
-// constructor site.
 VA(0x004360c0, 0xBC)
 DC_ADDRESS(0x03ceb8, 0x98)
 MAC_ADDRESS(0x03d9ac, 0xe4)
@@ -477,8 +467,7 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
     return value;
 }
 
-// How many turns this stack needs to reach the hex `cell` describes.
-// Inlined into check_adjacent_hexes.
+// Reaching the moat costs an extra turn.
 DC_ADDRESS(0x03d154, 0x8e)
 MAC_ADDRESS(0x03dc80, 0x6c)
 DC_LOC(575, 16)
@@ -497,26 +486,18 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
     return turns;
 }
 
-// The two seven-parameter statics below are added for the attacker's
-// own multi-head and breath sweeps and SUBTRACTED for the enemy's
-// retaliation, but only while the side is actually being played by the
-// computer or the difficulty is above the lowest rung. The same gate
-// guards the tie-break, where a JOUSTER (creatureType 10 or 11) breaks
-// a tie toward the hex that costs MORE to reach - its charge bonus
-// grows with distance - and everything else toward the cheaper hex.
-
-// A double-wide attacker scores BOTH of its hexes: the second is one
-// step in the direction it faces, its attack value is added, and the
-// enemy threat taken is the SMALLER of the two hexes'.
+// Prefer an earlier strike, then a higher score. A wide attacker can
+// block shooters from either hex and takes the smaller threat score.
+// On Easy, computer sides omit extra hits and retaliation in this
+// comparison. They also prefer a shorter path even for a jouster.
 VA(0x00436300, 0x31C)
 DC_ADDRESS(0x03d1e4, 0x25c)
 MAC_ADDRESS(0x03dcec, 0x384)
 DC_LOC(599, 101)
 void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start_direction, long stop_direction)
 {
-    // DC records enemy_value, direction, checked and attack_time at
-    // procedure scope. Both bonus helpers take the enemy's stored combat
-    // side, not the get_owning_side accessor.
+    // Evidence: Dreamcast keeps the checked mask and attack time in
+    // function scope. Retaliation uses the enemy's stored group.
     long hex;
     long otherHex;
     long direction;
@@ -596,7 +577,6 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
     }
 }
 
-// DC ai_tactical.cpp:717/729/735 names OffsetToFront and two ValidHex calls.
 VA(0x00436840, 0xEA)
 DC_ADDRESS(0x03d440, 0xe2)
 MAC_ADDRESS(0x03e070, 0x1a0)
@@ -609,6 +589,14 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
     if (enemy->Is(creatureDoubleWide))
         check_adjacent_hexes(enemy->get_second_grid_index(), 0,
                            COMBAT_DIRECTION_COUNT);
+    // Right-facing attackers can reach an enemy with their front hex
+    // while standing one step west of an ordinary attack position.
+    //
+    //        5             E   enemy
+    //       4 W E          W   hex west of E
+    //        3             3, 4, 5   extra rear-hex positions around W
+    //
+    // Mirror this search to the east for a left-facing attacker.
     if (attacker->Is(creatureDoubleWide)) {
         long hex = enemy->gridIndex;
         long offset = -attacker->OffsetToFront(-1);
@@ -616,20 +604,20 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
                 && offset == enemy->OffsetToFront(-1))
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[4];
+            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_WEST];
             if (gpCombatManager->ValidHex(hex))
-                check_adjacent_hexes(hex, 3, COMBAT_DIRECTION_COUNT);
+                check_adjacent_hexes(hex, COMBAT_DIRECTION_SOUTHWEST,
+                                     COMBAT_DIRECTION_COUNT);
         } else {
-            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[1];
+            hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_EAST];
             if (gpCombatManager->ValidHex(hex))
-                check_adjacent_hexes(hex, 0, 3);
+                check_adjacent_hexes(hex, COMBAT_DIRECTION_NORTHEAST,
+                                     COMBAT_DIRECTION_SOUTHWEST);
         }
     }
     return combatManager::ValidHex(best_hex);
 }
 
-// Inlined in both type_spell_choice
-// constructors; no retail body.
 DC_ADDRESS(0x03d524, 0x48)
 MAC_ADDRESS(0x03e210, 0x1c)
 DC_LOC(744, 7)
@@ -680,7 +668,6 @@ type_spell_choice::type_spell_choice(SpellID new_spell, TSkillMastery new_master
     cast_now = false;
 }
 
-// Both constructors call this ordinary helper in DC; Complete inlines it.
 DC_ADDRESS(0x03d5dc, 0x28)
 MAC_ADDRESS(0x03e2f4, 0x3c)
 DC_LOC(779, 6)
@@ -693,10 +680,8 @@ void type_AI_spellcaster::initialize(combatManager* combat, long side)
     win_likely = false;
 }
 
-// The public caster's whole setup: both heroes, the combat manager's move
-// order and simulation pass, this side's decided-fight check, both groups'
-// AI targets, the enemy census, and a second caster for the other side that
-// this one owns.
+// Simulate the battle once, set targets for both sides and create an
+// opposing caster to evaluate the other side's spells.
 VA(0x004369c0, 0x22B)
 DC_ADDRESS(0x03d604, 0xec)
 MAC_ADDRESS(0x03e330, 0xec)  // anchor-callee
@@ -717,8 +702,7 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     owns_enemy_caster = true;
 }
 
-// Behind the public constructor, as Dreamcast (line 817 after 793) and Mac
-// (0x3e41c after 0x3e330) have it; the public one expands it in full.
+// The opposing caster borrows its parent and reuses the simulation.
 DC_ADDRESS(0x03d6f0, 0x72)
 MAC_ADDRESS(0x03e41c, 0x84)
 DC_LOC(817, 9)
@@ -748,9 +732,7 @@ type_AI_spellcaster::~type_AI_spellcaster()
         delete enemy_caster;
 }
 
-// DC's ordinary const helper precedes should_attack_now in this TU; its
-// GetCurrentArmy, Is and IsIncapacitated calls remain canonical and it is
-// inlined at its callers. DC reloads numArmies at the loop test.
+// Check whether any other active stack on our side can still act.
 DC_ADDRESS(0x03d7b0, 0x86)
 MAC_ADDRESS(0x03e528, 0xd8)
 DC_LOC(837, 19)
@@ -847,9 +829,6 @@ long type_AI_spellcaster::get_damage_spell_value(const army* enemy, type_enchant
     return get_damage_value(caster.spell, base_damage, enemy_hero, enemy);
 }
 
-// The per-GROUP half of every mass-damage pricer: sum get_damage_value
-// over one side's stacks, walking BACKWARDS; inlined, with no retail body.
-// DC row 973 forms the army address before row 975's damage call.
 DC_ADDRESS(0x03dabc, 0x6e)
 MAC_ADDRESS(0x03ea8c, 0x98)
 DC_LOC(965, 13)
@@ -910,10 +889,7 @@ long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage,
     return get_mass_damage_effect(enemyDamage, friendly_damage);
 }
 
-// The area-effect sweep, inlined into consider_spell. It tries every hex on
-// the field and keeps the best get_area_effect_value, skipping only the two
-// off-field margin columns, and re-tests the 0..187 range in front of that
-// column test. DC1039/1042 name get_mastery_value and InInvisibleColumn.
+// Try every visible column and keep the first hex with the best score.
 DC_ADDRESS(0x03dc50, 0x72)
 MAC_ADDRESS(0x03ece8, 0x100)
 DC_LOC(1035, 18)
@@ -936,11 +912,8 @@ void type_AI_spellcaster::consider_area_effect(type_spell_choice& choice) const
     }
 }
 
-// The hop itself is combatManager's: mark the stack in the
-// `effected` block, ask GetNextChainLightningTarget for the
-// next hex, and stop the moment it answers off-field. DC
-// ai_tactical.cpp:1081 calls ValidHex for that boundary. ClearEffects
-// wipes the marks before the walk starts.
+// Mark each stack already struck so the chain cannot return to it.
+// Halve the damage after each jump. Hits on allies count against us.
 VA(0x00437190, 0x17D)
 DC_ADDRESS(0x03dcc4, 0x124)
 MAC_ADDRESS(0x03ede8, 0x148)
@@ -948,8 +921,8 @@ DC_LOC(1059, 29)
 long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery mastery,
                                                     const army* target) const
 {
-    // Dreamcast's local static: chain lightning bounces by mastery.
-    DATA(0x0063b7c8) static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
+    // Chain lightning hits four targets at basic mastery or below, five above.
+    DATA(0x0063b7c8) static const int max_affected[kNumMasteries + 1] = { 4, 4, 5, 5 };
     long affected = max_affected[mastery];
     long enemyDamage = 0;
     long friendlyDamage = 0;
@@ -976,8 +949,7 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x470810, unconfirmed in Complete):
-// the unread bestValue zero. The early-declared value/target and the continue
-// are /Od's form.
+// bestValue starts at zero. The search keeps its best score in choice.
 VA(0x00437310, 0xD1)
 DC_ADDRESS(0x03dde8, 0xa8)
 MAC_ADDRESS(0x03ef30, 0xe8)
@@ -1007,8 +979,6 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
     }
 }
 
-// DC proves this const/reference helper and both ordered group calls;
-// inlined in its caller.
 DC_ADDRESS(0x03de90, 0x98)
 MAC_ADDRESS(0x03f018, 0xc0)
 DC_LOC(1126, 10)
@@ -1039,8 +1009,6 @@ long type_AI_spellcaster::get_age_value(const army* enemy, type_enchant_data cas
                                          estimate.lowest_defense) / 3;
 }
 
-// DC ai_tactical.cpp:1158/1186. Ordinary const overloads, inlined at their
-// callers.
 DC_ADDRESS(0x03df5c, 0x1c4)
 MAC_ADDRESS(0x03f130, 0x148)
 DC_LOC(1158, 19)
@@ -1055,11 +1023,8 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     }
     if (new_damage <= old_damage)
         return 0;
-    // Chinese build: the combat value stays in a long and the modifier is
-    // folded into the total before the square root. English SoD 3.0, 3.1
-    // and 3.2 and Complete scale sqrt(increase) - 1 by the value and then
-    // by the modifier; written the Chinese way, Complete's valuers that
-    // expand this helper drop to 95-97%.
+    // Chinese SoD 3.1 applies the duration modifier to the combat value
+    // first. English SoD 3.0 through 3.2 and Complete multiply by it last.
     double modifier = get_duration(duration, our_army->Is(creatureDone));
     double total = static_cast<double>(our_army->get_total_combat_value(
         estimate.lowest_attack, estimate.lowest_defense));
@@ -1094,18 +1059,11 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
     return get_attack_boost_value(our_army, enemy, caster.duration, increase);
 }
 
-// Frenzy is the only member of the boost family that simulates: it prices
-// the stack's swing before the exchange, runs one simulate_attack to find
-// how much of the stack survives to swing again, and adds the second swing
-// (halved for a shooter that already strikes twice) to the first. The ratio
-// of the two-swing total to the one-swing total is the factor
-// get_attack_boost_value prices. `caster` reaches the body only through its
-// duration; the mastery bonus never enters the price.
+// Add the damage the surviving attackers could deal in a second strike.
+// Halve that extra hit for shooters that already attack twice.
 //
-// Evidence: Dreamcast CodeView records the locals enemy, our_hits,
-// enemy_hits and increase (a lower bound). SoD 3.1 /Od 0x470d94 uses
-// fidiv on the integer divisor. Parenthesizing the converted sum also
-// gives Complete's x87 load before the divisor conversion (98.98% without).
+// Evidence: Chinese SoD 0x470d94 divides the converted sum by an integer.
+// Moving the conversion changes the load order in Complete.
 VA(0x004375d0, 0x224)
 DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
@@ -1173,8 +1131,7 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4719c0, unconfirmed in Complete):
-// the unread `side` read of army::group. The morale and combatValue
-// locals are /Od's form (retail-neutral).
+// Mirth saves the stack's side without using it.
 VA(0x00438170, 0x142)
 DC_ADDRESS(0x03e50c, 0x14c)
 MAC_ADDRESS(0x03fd1c, 0x14c)
@@ -1197,7 +1154,7 @@ long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_dat
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x471b20, unconfirmed in Complete):
-// the unread `side` read; the morale and combatValue locals are /Od's form.
+// Sorrow saves the enemy's side without using it.
 VA(0x004382c0, 0x1C6)
 DC_ADDRESS(0x03e658, 0x224)
 MAC_ADDRESS(0x03fe68, 0x1e8)
@@ -1231,15 +1188,12 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     return static_cast<long>(combatValue * modifier * increase);
 }
 
-// The doubling is HoMM3's luck rule read backwards. Bad luck halves a
-// strike and good luck doubles it, so the pricer runs the same
-// `(sqrt(factor) - 1) * total * scale` tail twice: once over the HALF
-// damage the stack's standing NEGATIVE luck is costing it, once over
-// the FULL damage its resulting POSITIVE luck would add - each
-// weighted by how many luck points that arm actually moves and
-// divided by 24, which is the per-point chance a lucky strike fires.
+// Fortune values each point below zero as a chance to restore a
+// half-damage strike. Above zero it counts the chance to double a
+// normal strike. Each point has weight 1/24.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x471ce0, unconfirmed in Complete):
-// the unread `side` read; `luck + bonus` is /Od's operand order.
+// Fortune saves the stack's side without using it.
 VA(0x00438490, 0x32B)
 DC_ADDRESS(0x03e87c, 0x15c)
 MAC_ADDRESS(0x040050, 0x1a0)
@@ -1331,10 +1285,11 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
     return get_defense_boost_value(our_army, enemy, duration, increase);
 }
 
-// The SpellCastWorkChance creature-spell flag is a named local, not an
-// inline `creature_spell != 0` argument.
-// Retail bug: the resistance roll asks for Weakness's chance (retail
-// pushes 0x2d), not Disease's.
+// Retail bug: The AI uses the chance of resisting Weakness when
+// evaluating Disease.
+//
+// Evidence: Complete and Chinese SoD 0x4722db pass spell 45. Chinese
+// SoD 0x4722b6 first converts the creature flag into a local caster type.
 VA(0x00438a10, 0xAD)
 DC_ADDRESS(0x03ed34, 0x174)
 MAC_ADDRESS(0x040960, 0x174)
@@ -1361,7 +1316,7 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x472340, unconfirmed in Complete):
-// value's zero before its real assignment.
+// The defense estimate replaces the initial zero.
 VA(0x00438ac0, 0x85)
 DC_ADDRESS(0x03eea8, 0x7c)
 MAC_ADDRESS(0x040ad4, 0xcc)
@@ -1518,7 +1473,7 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x472a80, unconfirmed in Complete):
-// the unread `side` read; the luck and modifier locals are /Od's form.
+// Misfortune saves the enemy's side without using it.
 VA(0x00438f60, 0x199)
 DC_ADDRESS(0x03f5f0, 0x200)
 MAC_ADDRESS(0x041228, 0x1c0)
@@ -1580,7 +1535,7 @@ long type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data c
     return combat_value;
 }
 
-// Inlined in both callers, get_muck_and_mire_value and get_speed_value.
+// Compare the two possible attack orders for the same pair of stacks.
 DC_ADDRESS(0x03f9d0, 0x52)
 MAC_ADDRESS(0x0415c0, 0x8c)
 DC_LOC(1767, 14)
@@ -1594,18 +1549,9 @@ long type_AI_spellcaster::get_move_order_change_value(const army* our_army) cons
     return ourValue - enemyValue;
 }
 
-// Muck and mire is priced as a Slow: it reads the Slow mastery row for the
-// speed it takes away and asks SpellCastWorkChance about eSpellMuckAndMire at the
-// end. The body is get_speed_value's shape run the other way round - the
-// enemy is the one being slowed - and it prices two separate things, summing
-// them into one running value:
-//   - if the enemy is about to strike this turn (attack time 1), the best
-//     move-order change any of our stacks that is targeting it could get
-//     instead;
-//   - if the enemy is a walker, the turns of approach the slow buys us,
-//     priced through the same `(rounds - t + 1) * total / rounds` ladder
-//     get_speed_value closes with. The delay is capped at the spell's
-//     remaining turns and the delayed arrival at one past the rounds left.
+// Slow can let one of our stacks strike first this turn. A walker may
+// also have to spend extra turns approaching. Limit that delay to the
+// remaining spell duration and the rounds we expect the fight to last.
 VA(0x00439270, 0x28B)
 DC_ADDRESS(0x03fa24, 0x1fa)
 MAC_ADDRESS(0x04164c, 0x330)  // anchor-vtable
@@ -1669,7 +1615,6 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
     return combat_value;
 }
 
-// SoD 3.1 /Od 0x473150 form: the result goes back through damage.
 VA(0x00439500, 0x4C)
 DC_ADDRESS(0x03fc20, 0x5e)
 MAC_ADDRESS(0x04197c, 0x8c)
@@ -1742,13 +1687,11 @@ long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_dat
                            caster.duration);
 }
 
-// canShoot's bool result goes straight to get_loss_combat_value's bool
-// parameter.
-// Retail bug: the protection is priced by the damage that still passes,
-// chance * (damage - damage * amount / 100). The four elemental
-// protections pass their reduction percentage as amount, so a 30%
-// protection is valued as if it stopped 70%. Antimagic passes 0 and gets
-// the whole damage, which is right for it.
+// Value the largest loss the spell could prevent. Elemental protection
+// leaves 70 or 50 percent of the incoming damage. Anti-Magic leaves none.
+//
+// Evidence: The four SPTRAITS.TXT rows supply the remaining percentage.
+// The army stores it as a multiplier for ModifySpellDamageForSpells.
 VA(0x004396e0, 0x2BC)
 DC_ADDRESS(0x03fde4, 0x27c)
 MAC_ADDRESS(0x041bd8, 0x2d8)
@@ -1759,11 +1702,11 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
     long i;
     long manaCost;
     long enemy_power;
-    TSkillMastery enemy_mastery;  // DC records enemy_mastery at procedure scope.
+    TSkillMastery enemy_mastery;
     long value;
     long loss;
     long damage;
-    long reduction;
+    long damageAfterProtection;
     bool ranged;
     long total_hits;
     const TSpellTraits* traits;
@@ -1785,7 +1728,7 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         if ((traits->m_flags & SPELL_FLAG_DAMAGE) == 0)
             continue;
-        if ((traits->m_flags & 1) == 0)
+        if ((traits->m_flags & SPELL_FLAG_COMBAT) == 0)
             continue;
         if (traits->m_level > level)
             continue;
@@ -1801,16 +1744,21 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
             continue;
         damage = akSpellTraits[i].m_mastery_bonus[enemy_mastery]
             + akSpellTraits[i].m_power_factor * enemy_power;
+        // Retail bug: The enemy supplies the spell and power, but the
+        // protected side's hero supplies the damage modifiers.
+        //
+        // Evidence: Complete 0x43984c and Chinese SoD 0x473609 pass
+        // current_hero as the caster.
         damage = gpCombatManager->ModifySpellDamage(
             damage, i, current_hero, enemy_hero, our_army, false);
         if (damage == 0)
             continue;
-        reduction = damage * amount / 100;
+        damageAfterProtection = damage * amount / 100;
         if (damage > total_hits)
             damage = total_hits;
-        if (reduction >= damage)
+        if (damageAfterProtection >= damage)
             continue;
-        damage -= reduction;
+        damage -= damageAfterProtection;
         damage = static_cast<long>(damage
             * gpCombatManager->SpellCastWorkChance(SpellID(i), enemy_group, our_army, false, true,
                                                    combatManager::eCasterHero));
@@ -1870,8 +1818,8 @@ long type_AI_spellcaster::get_water_protection_value(const army* our_army, type_
                                 caster.get_mastery_value());
 }
 
-// DC ai_tactical.cpp:2116-2129. Ordinary const helper, inlined in the spell
-// valuations (Mac retains it).
+// Count the fraction of the remaining fight covered by the spell.
+// A stack that already moved misses this turn's benefit.
 DC_ADDRESS(0x040130, 0x118)
 MAC_ADDRESS(0x042038, 0x94)
 DC_LOC(2116, 14)
@@ -1937,7 +1885,6 @@ long type_AI_spellcaster::get_dispel_value(const army* our_army, type_enchant_da
     return get_cancel_value(current_army, false);
 }
 
-// DC ai_tactical.cpp:2199 names the by-value min wrapper.
 VA(0x00439c30, 0x10F)
 DC_ADDRESS(0x0403c0, 0x1b0)
 MAC_ADDRESS(0x042748, 0x61c)
@@ -1985,24 +1932,17 @@ OD_ADDRESS(0x473ea0, 0x9d)
 DC_LOC(2235, 7)
 long type_AI_spellcaster::get_backlash_value(const army* our_army, type_enchant_data caster) const
 {
+    // Dead in retail (never read; SoD 3.1 /Od 0x473ece, confirmed in Complete):
+    // The copy is constructed and destroyed. The estimate uses the original.
     army current_army = *our_army;
     long value = get_protection_value(our_army, eSchoolAll, 5, caster.duration,
                                       100 - caster.get_mastery_value() * 2);
     return value;
 }
 
-// The griffins are the special cases: the Griffin already retaliates twice,
-// so each bought retaliation is worth double (`mult = 2`), while the Royal
-// Griffin retaliates without limit and the spell is worth nothing to it. The
-// census's `count` (how many attackers are queued against this stack)
-// minus what it already retaliates for is the cap on how many of the
-// mastery row's retaliations can actually be used.
-// A melee double-attacker gets one more swing out of the deal than a shooter
-// does.
-//
-// Evidence: DC ai_tactical.cpp:2292/2306 call AI_get_attack_damage and
-// get_attack_boost_value, inlined here. Dreamcast's locals are increase,
-// enemy_hits and limit.
+// Count only retaliations that would otherwise be missed. A Griffin
+// already has two and a Royal Griffin has no limit. Melee stacks with
+// two attacks also get an extra strike in the baseline estimate.
 VA(0x00439e80, 0x290)
 DC_ADDRESS(0x040628, 0x1be)
 MAC_ADDRESS(0x0437bc, 0x20c)
@@ -2027,7 +1967,6 @@ long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enc
         return 0;
     count = melee_enemies[our_army->index].count;
     bonus = akSpellTraits[eSpellCounterstroke].m_mastery_bonus[caster.mastery];
-    // DC 0x40692 retains min.
     bonus = min(count - mult, bonus);
     if (bonus <= 0)
         return 0;
@@ -2051,8 +1990,7 @@ long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enc
     return get_attack_boost_value(our_army, target, caster.duration, increase);
 }
 
-// The Efreet Sultan already carries a fire shield, so its own casting
-// is docked a flat 20 off the mastery row before the `<= 0` bail.
+// An Efreet Sultan already reflects 20 percent of melee damage.
 VA(0x0043a110, 0x222)
 DC_ADDRESS(0x0407e8, 0x140)
 MAC_ADDRESS(0x0439c8, 0x1ac)
@@ -2133,16 +2071,15 @@ long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data
     return total / list.size();
 }
 
-// DC ai_tactical.cpp:2417/2427/2445 names cannot_attack and the by-value
-// min/max wrappers (VC6 selects the int wrapper).
+// Choose the most valuable attack the hypnotized stack can reach
+// before control expires.
 VA(0x0043a500, 0x16E)
 DC_ADDRESS(0x040ac0, 0xf6)
 MAC_ADDRESS(0x043d40, 0x228)
 DC_LOC(2416, 32)
 long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_data caster) const
 {
-    // Hypnotize turns by mastery.
-    DATA(0x00660858) static long durations[kNumMasteries] = { 1, 1, 2, 3 };
+    DATA(0x00660858) static long durations[kNumMasteries + 1] = { 1, 1, 2, 3 };
     long count;
     long total;
     long value;
@@ -2217,15 +2154,8 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
         choice.cast_now = true;
 }
 
-// The per-stack value goes through get_enchantment_function's
-// pointer-to-member, so choice is sliced by value onto the stack exactly as
-// in get_caliph_value: the family's second parameter is a type_enchant_data,
-// and a type_spell_choice derives from it.
-//
-// Evidence: DC ai_tactical.cpp:2532/2533 calls CannotAttack and GetSpellTime.
-// Dead in retail (never read; SoD 3.1 /Od 0x474a40, unconfirmed in Complete):
-// the unread spell flags word. The early declarations and the continue are
-// /Od's form.
+// A single-target spell picks one stack. A mass spell replaces the
+// choice's value with the sum for this side.
 VA(0x0043a910, 0x150)
 DC_ADDRESS(0x040dc8, 0xf6)
 MAC_ADDRESS(0x044234, 0x1dc)
@@ -2240,6 +2170,8 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
     type_enchant_func value_func = get_enchantment_function(choice.spell);
     const army* target;
     long i;
+    // Dead in retail (never read; SoD 3.1 /Od 0x474a40, unconfirmed in Complete):
+    // The mass-spell loop never uses the saved flags.
     unsigned long flags = akSpellTraits[choice.spell].m_flags;
     long value = 0;
     for (i = 0; i < gpCombatManager->numArmies[group]; i++) {
@@ -2259,26 +2191,9 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
     choice.value = value;
 }
 
-// E:\gamedcs\ai_tactical.cpp:2553
-// Teleport is priced by SIMULATION, not by a formula: for each of our
-// walkers that the spell would actually land on, ask
-// choose_melee_action what the stack is worth staying put (melee_only
-// 0) and what it would be worth allowed to relocate (melee_only 1), and
-// take the difference. The two calls leave combatManager's scratch
-// answer behind, which is why the body then reads giNextAction,
-// giNextActionGridIndex and giNextActionExtra rather than anything it
-// computed itself: COMBAT_ACTION_ARMY_MELEE_ATTACK is the order that relocates,
-// giNextActionGridIndex is the hex chosen, and giNextActionExtra is what
-// lands in choice.second_target_hex.
-
-// Those calls also PERTURB the AI target state for both sides, so the
-// body latches a flag the first time it commits to one and re-runs
-// combatManager::find_AI_targets for group 0 and 1 on the way out. The
-// flag is set before the first choose_melee_action, not after the
-// choice is taken - the damage is done by asking, not by accepting.
-
-// DC line 2593 calls get_current_army, IsIncapacitated and is_last_action
-// in one short-circuit expression.
+// Compare the stack's best ordinary attack with the best attack after
+// Teleport. Both trials change the AI targets, so restore both sides'
+// choices even if no teleport was worth taking.
 VA(0x0043aa60, 0x235)
 DC_ADDRESS(0x040ec0, 0x15c)
 MAC_ADDRESS(0x044410, 0x218)  // anchor-callee // MAC_ABSTRACTION_FROM(tokens1:d3c7e499796f,32.4627): IsIncapacitated now reads durations through get_spell_time; native Mac 0x44568 expands spell slots 62/70/74.
@@ -2302,10 +2217,16 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
             continue;
         if (ourArmy->can_shoot(NULL))
             continue;
+        //        teleport           melee
+        //     A  ----------->  H  -------->  E
+        //     |                |             |
+        //   target_hex   second_target_hex   giNextActionGridIndex
         moved = true;
         old_value = gpCombatManager->choose_melee_action(ourArmy, false, false, our_group);
         gain = gpCombatManager->choose_melee_action(ourArmy, true, false, our_group);
         gain -= old_value;
+        // The melee order names the enemy in giNextActionGridIndex.
+        // Its attack position is in giNextActionExtra.
         if (gpCombatManager->giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK
             || gpCombatManager->giNextActionGridIndex == ourArmy->gridIndex)
             continue;
@@ -2325,27 +2246,9 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
     }
 }
 
-// E:\gamedcs\ai_tactical.cpp:2608
-// Resurrection and Animate Dead share one pricer: for each of our own
-// stacks the spell would land on, how many creatures come back and
-// what are they worth. The two lookups are cmbtmgr.h's inlined
-// find_resurrection_target selector; the second exists because a
-// DOUBLE-WIDE stack (creature bit 0) occupies two hexes and the lookup may
-// name the other one.
-
-// Two refusals shaped by the AI's own caution: a stack the spell would
-// more than refill that has lost less than three quarters of its troops
-// is not worth healing unless the fight is already decided, and BASIC
-// Resurrection is refused outright in a decided fight. A won fight (our
-// live value ahead and the odds ladder at its bottom rung) doubles the
-// value.
-
-// The trailing choice.cast_now is consider_teleport's test once more,
-// here with win_likely standing in for its IsIncapacitated call.
-
-// DC lines 2674-2675 call get_current_army and is_last_action in one
-// short-circuit expression. The existing healable count is clamped through
-// min rather than a second healed variable.
+// Look for a stack that can use the healing. A wide stack may be
+// reachable only on its second hex. In a likely win, skip temporary
+// Resurrection and allow more healing to go to waste.
 VA(0x0043aca0, 0x2AE)
 DC_ADDRESS(0x04101c, 0x25c)
 MAC_ADDRESS(0x044628, 0x2e0)  // anchor-callee; MAC_ABSTRACTION_FROM(tokens1:4d0275565ac1,28.9402): the only change since this checkpoint is the DC-proven akSpellTraits table and field spelling (2245b30a8, 72ee10712); CW addresses the restored table declaration differently.
@@ -2411,19 +2314,8 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
     }
 }
 
-// E:\gamedcs\ai_tactical.cpp:2685
-// The three-argument Sacrifice pricer: given ONE stack to heal and the
-// hex it stands on, find the friendly stack that is worth the least to
-// spend on it. The victim's own combat value is subtracted from the
-// resurrection it buys, so a stack only gets sacrificed when the trade
-// is positive.
-
-// The count it resurrects is the spell's mastery row plus the VICTIM's
-// per-creature hit points (akCreatureTypeTraits[..].hitPoints) plus the
-// caster's power, all scaled by how many of the victim there are and
-// divided by the healed stack's own hit points.
-
-// DC lines 2742-2743 call get_current_army and is_last_action.
+// For this recipient, try each living donor. Subtract the donor's full
+// value from the troops that could be brought back.
 VA(0x0043af50, 0x284)
 DC_ADDRESS(0x041278, 0x228)
 MAC_ADDRESS(0x044908, 0x274)  // anchor-callee
@@ -2456,6 +2348,11 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
         resurrected = min(resurrected, missing);
         if (resurrected < 1)
             continue;
+        // Retail bug: The recovered troops are valued with the donor's
+        // ability to shoot.
+        //
+        // Evidence: Complete 0x43b071 and Chinese SoD 0x4753be call
+        // can_shoot on the donor before pricing the recipient.
         value = static_cast<long>(
             healed_army->get_unit_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense,
@@ -2695,14 +2592,13 @@ type_AI_spellcaster::type_enchant_func type_AI_spellcaster::get_enchantment_func
     return &type_AI_spellcaster::unimplemented;
 }
 
-// The value is then "what would our shooters be worth if the wall were
-// not in the way", and it is proportional: `damage / (3 * total)` of
-// each blocked shooter's combat value, where `total` is the whole
-// castle's remaining strength summed over wallTargets and `damage` is
-// what one cast takes off, capped at that total. A shooter with NO
-// target at all counts its FULL value instead, but only while some
-// segment is already at zero strength - which is what the running
-// minimum is for.
+// While every wall target has strength left, give full credit for a
+// stack with no target. A shooter already targeting an enemy through
+// the wall contributes one third of its value times the fraction of
+// total wall strength that Earthquake can remove.
+//
+// Evidence: Complete 0x43ba91 and Chinese SoD 0x476028 skip full credit
+// when the weakest wall has no strength. Both test shooting afterwards.
 VA(0x0043b8f0, 0x224)
 DC_ADDRESS(0x041c30, 0x22c)
 MAC_ADDRESS(0x045674, 0x330) // MAC_ABSTRACTION_FROM(tokens1:ef626e7189f7,20.2206): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45858 expands spell slots 62/70/74.
@@ -2748,8 +2644,6 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     damage = min(damage, total);
     count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        // Death is tested before the three spell influences; the
-        // broader cannot_attack helper covers the remaining cases.
         if (ourArmy->Is(creatureDead) || ourArmy->cannot_attack())
             continue;
         enemy = ourArmy->get_AI_target();
@@ -2771,8 +2665,6 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     choice.cast_now = true;
 }
 
-// DC dispatcher line 3167 retains the call to this helper. Line 3098 calls
-// get_mastery_value; line 3107 writes cast_now after both valuation branches.
 DC_ADDRESS(0x041e5c, 0x78)
 MAC_ADDRESS(0x0459a4, 0xb0)
 DC_LOC(3093, 16)
@@ -2820,6 +2712,12 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
             consider_enchantment(enemy_effect, enemy_group);
             choice.value += enemy_effect.value;
         }
+        // Retail bug: Dispel falls through to the ordinary enchantment
+        // checks below. At expert mastery the mass spell overwrites the
+        // combined score, first with our side's and then the enemy's.
+        //
+        // Evidence: Dispel has flags 0x40041 and zero karma. Complete
+        // 0x43bd49 and Chinese SoD 0x47638d retest the targeting bits.
         break;
     }
     case eSpellEarthquake:
@@ -2855,11 +2753,10 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
     }
 }
 
-// Retail bug: our_army is never advanced, so every stack's melee_enemies
-// entry is filled from the first stack's target, target time and shooting
-// test; only the slot index moves.
+// Retail bug: Only the slot index advances. Every melee list starts
+// with the first stack's target and damage estimate.
 //
-// Evidence: Complete 0x43bf20 and SoD 3.1 /Od 0x4764b0 both keep the pointer.
+// Evidence: Complete 0x43bf20 and Chinese SoD 0x4764b0 keep the pointer.
 VA(0x0043bf20, 0x119)
 DC_ADDRESS(0x0420ac, 0xc4)
 MAC_ADDRESS(0x045c80, 0x190)  // anchor-global // MAC_ABSTRACTION_FROM(tokens1:153aae567bb6,36.0000): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45cc4 expands spell slots 62/70/74.
@@ -2912,16 +2809,9 @@ void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_arm
     enemy_can_attack |= 1 << enemy->index;
 }
 
-// The full two-sided census: set_melee_enemies fills melee_enemies[] with
-// the stack each of ours is already committed to, then this body walks
-// every live enemy against every one of ours and sorts it into the ranged
-// census (ranged_enemies[]) or, if it can reach us on foot and is not the
-// one already recorded, back into melee_enemies[]. worst_enemies[] is then
-// the per-stack maximum of the two.
-//
-// Evidence: Complete inlines add_enemy at both census sites and
-// set_worst_enemies at the tail. DC ai_tactical.cpp:3284 also names
-// CannotAttack and GetSpellTime.
+// Add enemy shooters and reachable melee attackers to each stack's
+// threat estimates. Skip the melee opponent already counted, then
+// keep the single most damaging attack of either kind.
 VA(0x0043c040, 0x2E6)
 DC_ADDRESS(0x04227c, 0x178)
 MAC_ADDRESS(0x045f34, 0x244)  // anchor-global
@@ -2968,7 +2858,6 @@ void type_AI_spellcaster::find_enemy_attacks()
     set_worst_enemies();
 }
 
-// DC ai_tactical.cpp:3312 names GetSpellTime for the Bloodlust guard.
 VA(0x0043c330, 0x16C)
 DC_ADDRESS(0x0423f4, 0xd0)
 MAC_ADDRESS(0x046178, 0xd8)
@@ -3025,9 +2914,10 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
     return total / count;
 }
 
-// Like get_ogre_mage_value and get_caliph_value, this prices the creature's
-// action. The inferred name follows choose_dragon_spell and get_dragon_spell.
-// The two int parameters give SoD 0x476d30 its required bucket 1446.
+// Price the Faerie Dragon's chosen spell at this hex.
+//
+// Evidence: The name follows choose_dragon_spell and get_dragon_spell.
+// With two int arguments it fits Chinese SoD 0x476d30, jump 1446.
 VA(0x0043c620, 0x1DD)
 MAC_ADDRESS(0x046390, 0x198)
 long type_AI_spellcaster::get_dragon_value(
@@ -3075,11 +2965,8 @@ long type_AI_spellcaster::get_dragon_value(
     return 0;
 }
 
-// The scan itself: walk the OTHER side's stacks and answer "the fight
-// is already decided" in win_likely unless some enemy is still standing
-// (creatureDead, bit 21, clear), with troops left, and not a siege
-// weapon (creatureSiegeWeapon, bit 6, clear). The walk is the TU's
-// `count-- > 0` pointer form, as in consider_teleport.
+// Predict a win if the simulation leaves no enemy troops other than
+// siege weapons.
 DC_ADDRESS(0x0425a8, 0x68)
 MAC_ADDRESS(0x046528, 0xb0)
 DC_LOC(3377, 15)
@@ -3098,8 +2985,9 @@ void type_AI_spellcaster::check_simulation()
     win_likely = true;
 }
 
-// DC proves the const helper and early returns; cast_spell calls it at line
-// 3436. Complete also excludes Arrow Towers. Inlined; no retail body.
+// Even in a likely win, consider spells if we expect a casualty.
+//
+// Evidence: Complete adds the arrow tower exception to the Dreamcast test.
 DC_ADDRESS(0x042610, 0xa0)
 MAC_ADDRESS(0x0465d8, 0x8c)
 DC_LOC(3398, 16)
@@ -3120,12 +3008,9 @@ bool type_AI_spellcaster::spells_not_required() const
     return true;
 }
 
-// Four refusals before the pricing. Cursed Ground
-// (MAGIC_TERRAIN_CURSED_GROUND) refuses every spell above traits level 1,
-// its published rule. Either hero wearing Recanter's Cloak refuses every
-// spell above level 2. The other two are the spell's own traits bits: bit 0
-// gates it at all, and SPELL_FLAG_DAMAGE (the damage spells
-// get_protection_value also selects) is all a retreating caster considers.
+// Cursed Ground allows only first-level spells. A Recanter's Cloak on
+// either side rules out spells above level two. A retreating hero
+// considers only damage spells.
 VA(0x0043c800, 0x308)
 DC_ADDRESS(0x0426b0, 0x2e4)
 MAC_ADDRESS(0x046664, 0x350)
@@ -3154,7 +3039,7 @@ bool type_AI_spellcaster::cast_spell(bool retreating)
         estimate.kills_only = true;
     for (spell = 0; spell < kNumSpells; spell++) {
         if (!current_hero->SpellIsAvailable(spell)
-            || (akSpellTraits[spell].m_flags & 1) == 0)
+            || (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT) == 0)
             continue;
         if (retreating) {
             if ((akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE) == 0)

@@ -7,20 +7,20 @@
 
 class textWidget;
 
-// Per-hero artifact subpage selected in the kingdom overview. Retail's
-// SetupDynamicStuff and click handler prove that the first two pages show
-// nine equipped slots each and the third page is the backpack. The tabs
-// that select them are labelled GENERAL_TEXT_EQUIPPED,
-// GENERAL_TEXT_MISCELLANEOUS and GENERAL_TEXT_BACKPACK.
+// Each hero remembers a tab, even when scrolled off screen.
+//
+//   Equipped        slots 0..8    head through feet
+//   Miscellaneous   slots 9..17   first four misc items through spellbook
+//   Backpack        eight items from the current scroll position
+//
+// The fifth miscellaneous slot added in Shadow of Death has no cell here.
 enum EOverviewHeroArtifactPage {
     OVERVIEW_HERO_EQUIPPED_PAGE = 0,
     OVERVIEW_HERO_MISCELLANEOUS_PAGE = 1,
     OVERVIEW_HERO_BACKPACK_PAGE = 2
 };
 
-// Actions consumed by TOverviewWindow::DoFlaggableButtons. The values are
-// fixed by its four-entry retail jump table; names describe the proven
-// effects because neither debug stream preserves the original enum.
+// Scroll the column of owned adventure map objects on the right.
 enum EOverviewFlaggableAction {
     OVERVIEW_FLAGGABLE_HOME = 0,
     OVERVIEW_FLAGGABLE_PREVIOUS = 1,
@@ -28,34 +28,31 @@ enum EOverviewFlaggableAction {
     OVERVIEW_FLAGGABLE_END = 3
 };
 
-// Widget/message ids consumed by game::ProcessIconSelect. Dreamcast proves
-// the source-domain groupings and Complete extends the roster with the level,
-// mana, specialty, summoning-portal, and second help bands. The band bases
-// and unique controls below are byte-proven by the retail switch tables;
-// individual consecutive slots are written as base-plus-offset at use sites.
-// Each *_COUNT_FIRST_ID band holds the quantity labels SetupDynamicStuff
-// puts under the icons of the band named before it.
+// Hero and town rows reuse these offsets. A quantity has the same
+// position within its *_COUNT_FIRST_ID group as its icon has in the
+// preceding group. For example, the seven hero troops in the top row
+// have icon IDs 305..311 and quantity IDs 312..318.
 enum EOverviewIconId {
-    // The four fixed strip-navigation buttons and the unlabelled control
-    // dispatched between them. Their actions are fixed by the retail
-    // WindowHandler switch; the original names do not survive.
+    // Four strip controls and a command that closes the dialog.
+    // No known button sets the close command.
+    //
+    // Evidence: Complete 0x521a72 puts 14 in dialogReturn. The common tail at
+    // 0x52222d forwards WIDGET_END_DIALOG to the window manager.
     OVERVIEW_FLAGGABLE_HOME_ID = 12,
     OVERVIEW_FLAGGABLE_END_ID = 13,
-    OVERVIEW_CONTROL_14_ID = 14,
+    OVERVIEW_END_DIALOG_ID = 14,
     OVERVIEW_FLAGGABLE_PREVIOUS_ID = 15,
     OVERVIEW_FLAGGABLE_NEXT_ID = 16,
     OVERVIEW_TOWN_PORTRAIT_ID = 4,
     OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID = 5,
     OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID = 12,
     OVERVIEW_TOWN_RECRUIT_FIRST_ID = 19,
-    // The border over the daily-income text (id 27); its rollover is
-    // GENERAL_TEXT_DAILY_INCOME.
+    // The daily income appears in widget 27. Its border handles rollover.
     OVERVIEW_DAILY_INCOME_ID = 28,
     OVERVIEW_MINE_FIRST_ID = 29,
     OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID = 33,
     OVERVIEW_FLAGGABLE_FIRST_ID = 40,
-    // The visiting hero's portrait (x 497). 50 is never created in
-    // Complete; it survives only in the click and rollover case lists.
+    // The visiting portrait uses 48. Click and hover also accept 50.
     OVERVIEW_TOWN_VISITING_HERO_ID = 48,
     OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID = 50,
     OVERVIEW_TOWN_GARRISON_HERO_ID = 53,
@@ -80,7 +77,7 @@ enum EOverviewIconId {
     OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID = 182,
     OVERVIEW_HERO_LUCK_ID = 187,
     OVERVIEW_HERO_MORALE_ID = 188,
-    // pskil32.def frame 4, the experience icon (the number is +190).
+    // The icon uses frame 4 of pskil32.def. Its value has row offset 190.
     OVERVIEW_HERO_EXPERIENCE_ID = 189,
     OVERVIEW_HERO_MANA_ID = 191,
     OVERVIEW_HERO_SPECIALTY_ID = 193,
@@ -94,24 +91,17 @@ enum EOverviewIconId {
     OVERVIEW_HELP_SECOND_BAND_FIRST_ID = 1009
 };
 
-// Complete allocates TOverviewWindow as exactly 0x80 bytes. Its destructor
-// proves that the CAdvPopup base is followed by two VC6 vectors: it tears down
-// their allocation pointers at +0x74 and +0x64, in reverse construction
-// order. The earlier vector's element stride is independently eight bytes in
-// the retail helper at 0x51e670. Dreamcast only exposes a forward reference
-// for this class; the member names below describe retail-proven roles.
+// One record per kind of object the local player owns.
 //
-// The inferred type name fits all 21 SoD incremental jumps for the
-// vector and its allocator, including the element construction helpers.
+// Evidence: the inferred record name fits the 21 SoD incremental
+// jumps for this vector and its allocator. The Windows window tears
+// down two vectors with storage pointers at +0x74 and +0x64.
 struct t_generator_info {
-    // The category code: a creature-generator subtype (below 80) or an
-    // ASCII letter ('R' lighthouse, 'P' elemental and 'Q' golem
-    // conflux dwellings, 'S'/'T' garrisons, 'U' abandoned mine, 'W'
-    // shipyard). UpdateFlaggableIcon (0x51e670) uses it as the FlagPort.def
-    // frame and DoRollover branches on it; it is not an object type.
+    // Frame in FlagPort.def. Frames below 80 are dwelling subtypes.
+    // P and Q are the Elemental Conflux and Golem Factory, R is a
+    // lighthouse, S and T are garrisons, U is an abandoned mine and
+    // W is a shipyard.
     int m_itemType;
-    // How many of the player's flagged objects fall in this category,
-    // incremented during construction and formatted as "%i".
     int m_count;
 };
 SIZE(t_generator_info, 8);
@@ -133,14 +123,10 @@ private:
     void UpdateRollover(char* cText);
     void DoRollover(int codeY);
 
-    // The flaggable-object category records, consumed by
-    // UpdateFlaggableIcon and the scrolling controls.
+    // Categories appear in the order the window first encounters them.
     std::vector<t_generator_info> m_flaggableItems;
-    // UpdateFlaggableIcon invokes textWidget's SetText virtual on every
-    // element; retail therefore proves the derived pointer type, not the
-    // earlier widget* placeholder.
-    // The window keeps one count label per category record here;
-    // UpdateFlaggableIcon updates/hides each label.
+    // Seven labels, one per visible slot. Scrolling reuses these
+    // widgets and hides any whose slot has no category.
     std::vector<textWidget*> m_flaggableCountWidgets;
 };
 SIZE(TOverviewWindow, 0x80);

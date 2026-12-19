@@ -30,7 +30,8 @@
 // the precompiled header boundary.
 #pragma hdrstop
 #include "resourcemanager_archive.h"
-#include "ownership.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
 #include "videogamestate.h"
 #include "textresource.h"
 

@@ -7,21 +7,14 @@
 
 class textWidget;
 
-// Dreamcast supplies the sole derived member name and offset (+0x58 on its
-// 0x58-byte CAdvPopup). Retail's proven 0x60 base shifts the pointer to +0x60;
-// advManager::DoAdventureOptions allocates exactly 0x64 bytes on its stack.
 class TAdventureOptionsWindow : public CAdvPopup {
 public:
-    // Dreamcast CodeView's two id sets: EWidgetIDs (the five option
-    // buttons) and EOtherWidgetIDs (background and rollover).
-    // ACCEPT_ID has no Dreamcast member.
     enum EWidgetIDs {
         VIEW_WORLD_ID = 1,
         VIEW_PUZZLE_ID = 2,
         VIEW_SCENARIO_ID = 3,
         DIG_ID = 4,
-        REPLAY_ID = 5,
-        ACCEPT_ID = 0x7802
+        REPLAY_ID = 5
     };
 
     enum EOtherWidgetIDs {

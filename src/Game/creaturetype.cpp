@@ -13,10 +13,12 @@
 
 namespace {
 
-// Original akCreatureTypeTraits references these 150 writable rows. Retail
-// initializers retain sprite/sample names and flags before crtraits.txt loads.
+// The loader fills in the remaining traits from CRTRAITS.TXT.
+//
+// Evidence: Loki exports akCreatureTypeTraits at 0x841a140. Its private rows at
+// 0x8417380 have one code reference in InitializeCreatureTypeTraits.
 DATA(0x006703b8)
-TCreatureTypeTraits g_creatureTypeTraitsStorage[150] = {
+TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes] = {
     { eTownCastle, 0, "pike", "cpkman.def", 0x10, NULL, NULL, NULL, { 0, 0, 0, 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { eTownCastle, 0, "halb", "chalbd.def", 0x10, NULL, NULL, NULL, { 0, 0, 0, 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { eTownCastle, 1, "lcrs", "clcbow.def", 0x14, NULL, NULL, NULL, { 0, 0, 0, 0, 0, 0, 0 }, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -172,54 +174,134 @@ TCreatureTypeTraits g_creatureTypeTraitsStorage[150] = {
 }
 
 DATA(0x006747b0)
-const TCreatureTypeTraits (&akCreatureTypeTraits)[150] = g_creatureTypeTraitsStorage;
+const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
 
-// The creature generators' 80 creature types. Retail places the table first
-// in creaturetype.obj's .rdata, in the game (0x63d570, between command's
-// and cursor's) and in both editors (h3maped 0x531cc4, h3ccmped 0x488a1c,
-// where nothing reads it), which link no game.cpp.
-DATA(0x0063d570) const TCreatureType gCreatureGenerator1Types[80] = { eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder, eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur, eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil, eCreatureSerpentFly, eCreatureDwarf, eCreatureEarthElemental, eCreatureEfreet, eCreatureWoodElf, eCreatureFireElemental, eCreatureStoneGargoyle, eCreatureGenie, eCreatureGoblinWolfRider, eCreatureGnoll, eCreatureGoblin, eCreatureGog, eCreatureCopperGorgon, eCreatureGreenDragon, eCreatureGriffin, eCreatureHarpy, eCreatureHellHound, eCreatureHydra, eCreatureImp, eCreaturePrimitiveLizardman, eCreatureMage, eCreatureManticore, eCreatureMedusa, eCreatureMinotaur, eCreatureMonk, eCreatureNagaSentinel, eCreatureSingleHornedDemon, eCreatureOgre, eCreatureOrc, eCreaturePitFiend, eCreatureRedDragon, eCreatureRoc, eCreatureApprenticeGremlin, eCreatureLesserTitan, eCreatureTreefolk, eCreatureTroglodyte, eCreatureWaterElemental, eCreatureWight, eCreatureWyvern, eCreaturePegasus, eCreatureUnicorn, eCreatureLich, eCreatureVampire, eCreatureSkeleton, eCreatureZombie, eCreaturePikeman, eCreatureLightCrossbowman, eCreatureSwordsman, eCreaturePixie, eCreaturePsychicElemental, eCreatureFirebird, eCreatureAzureDragon, eCreatureCrystalDragon, eCreatureFaerieDragon, eCreatureRustDragon, eCreatureEnchanter, eCreatureSharpshooter, eCreatureUnicorn, eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental, eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar, eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll };
+// Each single-creature dwelling subtype has its own entry. Several
+// subtypes offer the same creature.
+//
+// Evidence: This table opens creaturetype.obj's read-only data in the
+// game and both editors (h3maped 0x531cc4, h3ccmped 0x488a1c).
+DATA(0x0063d570)
+const TCreatureType gCreatureGenerator1Types[80] = {
+    eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder,
+    eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur,
+    eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil,
+    eCreatureSerpentFly, eCreatureDwarf, eCreatureEarthElemental, eCreatureEfreet,
+    eCreatureWoodElf, eCreatureFireElemental, eCreatureStoneGargoyle, eCreatureGenie,
+    eCreatureGoblinWolfRider, eCreatureGnoll, eCreatureGoblin, eCreatureGog,
+    eCreatureCopperGorgon, eCreatureGreenDragon, eCreatureGriffin, eCreatureHarpy,
+    eCreatureHellHound, eCreatureHydra, eCreatureImp, eCreaturePrimitiveLizardman,
+    eCreatureMage, eCreatureManticore, eCreatureMedusa, eCreatureMinotaur,
+    eCreatureMonk, eCreatureNagaSentinel, eCreatureSingleHornedDemon, eCreatureOgre,
+    eCreatureOrc, eCreaturePitFiend, eCreatureRedDragon, eCreatureRoc,
+    eCreatureApprenticeGremlin, eCreatureLesserTitan, eCreatureTreefolk,
+    eCreatureTroglodyte, eCreatureWaterElemental, eCreatureWight, eCreatureWyvern,
+    eCreaturePegasus, eCreatureUnicorn, eCreatureLich, eCreatureVampire,
+    eCreatureSkeleton, eCreatureZombie, eCreaturePikeman, eCreatureLightCrossbowman,
+    eCreatureSwordsman, eCreaturePixie, eCreaturePsychicElemental, eCreatureFirebird,
+    eCreatureAzureDragon, eCreatureCrystalDragon, eCreatureFaerieDragon,
+    eCreatureRustDragon, eCreatureEnchanter, eCreatureSharpshooter, eCreatureUnicorn,
+    eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental,
+    eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar,
+    eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll,
+};
 
-// Retail places this table right behind akCreatureTypeTraits' reference
-// cell in creaturetype.obj's .data, in the game (0x6747b4) and in both
-// editors (h3maped 0x58129c, h3ccmped 0x4b6884), which link no town.cpp;
-// IsBaseCreature, UpgradedCreatureType and get_base_creature read it.
-// Original gDwellingType has fourteen entries per town; Complete adds Conflux.
+// Each town lists its seven base creatures followed by their upgrades
+// in the same order.
+//
+// Evidence: The table immediately follows the akCreatureTypeTraits
+// reference here and in both editors (h3maped 0x58129c, h3ccmped 0x4b6884).
 DATA(0x006747b4) TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS] = {
-    { TCreatureType(0), TCreatureType(2), TCreatureType(4), TCreatureType(6), TCreatureType(8), TCreatureType(10), TCreatureType(12),
-      TCreatureType(1), TCreatureType(3), TCreatureType(5), TCreatureType(7), TCreatureType(9), TCreatureType(11), TCreatureType(13) },
-    { TCreatureType(14), TCreatureType(16), TCreatureType(18), TCreatureType(20), TCreatureType(22), TCreatureType(24), TCreatureType(26),
-      TCreatureType(15), TCreatureType(17), TCreatureType(19), TCreatureType(21), TCreatureType(23), TCreatureType(25), TCreatureType(27) },
-    { TCreatureType(28), TCreatureType(30), TCreatureType(32), TCreatureType(34), TCreatureType(36), TCreatureType(38), TCreatureType(40),
-      TCreatureType(29), TCreatureType(31), TCreatureType(33), TCreatureType(35), TCreatureType(37), TCreatureType(39), TCreatureType(41) },
-    { TCreatureType(42), TCreatureType(44), TCreatureType(46), TCreatureType(48), TCreatureType(50), TCreatureType(52), TCreatureType(54),
-      TCreatureType(43), TCreatureType(45), TCreatureType(47), TCreatureType(49), TCreatureType(51), TCreatureType(53), TCreatureType(55) },
-    { TCreatureType(56), TCreatureType(58), TCreatureType(60), TCreatureType(62), TCreatureType(64), TCreatureType(66), TCreatureType(68),
-      TCreatureType(57), TCreatureType(59), TCreatureType(61), TCreatureType(63), TCreatureType(65), TCreatureType(67), TCreatureType(69) },
-    { TCreatureType(70), TCreatureType(72), TCreatureType(74), TCreatureType(76), TCreatureType(78), TCreatureType(80), TCreatureType(82),
-      TCreatureType(71), TCreatureType(73), TCreatureType(75), TCreatureType(77), TCreatureType(79), TCreatureType(81), TCreatureType(83) },
-    { TCreatureType(84), TCreatureType(86), TCreatureType(88), TCreatureType(90), TCreatureType(92), TCreatureType(94), TCreatureType(96),
-      TCreatureType(85), TCreatureType(87), TCreatureType(89), TCreatureType(91), TCreatureType(93), TCreatureType(95), TCreatureType(97) },
-    { TCreatureType(98), TCreatureType(100), TCreatureType(104), TCreatureType(106), TCreatureType(102), TCreatureType(108), TCreatureType(110),
-      TCreatureType(99), TCreatureType(101), TCreatureType(105), TCreatureType(107), TCreatureType(103), TCreatureType(109), TCreatureType(111) },
-    { TCreatureType(118), TCreatureType(112), TCreatureType(115), TCreatureType(114), TCreatureType(113), TCreatureType(120), TCreatureType(130),
-      TCreatureType(119), TCreatureType(127), TCreatureType(123), TCreatureType(129), TCreatureType(125), TCreatureType(121), TCreatureType(131) }
+    {   // Castle
+        eCreaturePikeman, eCreatureLightCrossbowman, eCreatureGriffin,
+        eCreatureSwordsman, eCreatureMonk, eCreatureCavalier, eCreatureAngel,
+        eCreatureHalberdier, eCreatureHeavyCrossbowman, eCreatureRoyalGriffin,
+        eCreatureCrusader, eCreatureZealot, eCreatureChampion, eCreatureArchangel,
+    },
+    {   // Rampart
+        eCreatureCentaur, eCreatureDwarf, eCreatureWoodElf, eCreaturePegasus,
+        eCreatureTreefolk, eCreatureUnicorn, eCreatureGreenDragon,
+        eCreatureEliteCentaur, eCreatureBattleDwarf, eCreatureGrandElf,
+        eCreatureSilverPegasus, eCreatureBriarTreefolk, eCreatureWarUnicorn,
+        eCreatureGoldDragon,
+    },
+    {   // Tower
+        eCreatureApprenticeGremlin, eCreatureStoneGargoyle, eCreatureStoneGolem,
+        eCreatureMage, eCreatureGenie, eCreatureNagaSentinel, eCreatureLesserTitan,
+        eCreatureMasterGremlin, eCreatureObsidianGargoyle, eCreatureIronGolem,
+        eCreatureArchMage, eCreatureCaliph, eCreatureNagaGuardian,
+        eCreatureGreaterTitan,
+    },
+    {   // Inferno
+        eCreatureImp, eCreatureGog, eCreatureHellHound, eCreatureSingleHornedDemon,
+        eCreaturePitFiend, eCreatureEfreet, eCreatureDevil,
+        eCreatureFamiliar, eCreatureMagog, eCreatureCerberus,
+        eCreatureDualHornedDemon, eCreaturePitFoe, eCreatureEfreetSultan,
+        eCreatureArchDevil,
+    },
+    {   // Necropolis
+        eCreatureSkeleton, eCreatureZombie, eCreatureWight, eCreatureVampire,
+        eCreatureLich, eCreatureBlackKnight, eCreatureBoneDragon,
+        eCreatureSkeletonWarrior, eCreatureZombieLord, eCreatureWraith,
+        eCreatureNosferatu, eCreaturePowerLich, eCreatureBlackLord,
+        eCreatureGhostDragon,
+    },
+    {   // Dungeon
+        eCreatureTroglodyte, eCreatureHarpy, eCreatureBeholder, eCreatureMedusa,
+        eCreatureMinotaur, eCreatureManticore, eCreatureRedDragon,
+        eCreatureInfernalTroglodyte, eCreatureHarpyHag, eCreatureEvilEye,
+        eCreatureMedusaQueen, eCreatureMinotaurKing, eCreatureScorpicore,
+        eCreatureBlackDragon,
+    },
+    {   // Stronghold
+        eCreatureGoblin, eCreatureGoblinWolfRider, eCreatureOrc, eCreatureOgre,
+        eCreatureRoc, eCreatureCyclops, eCreatureYoungBehemoth,
+        eCreatureHobgoblin, eCreatureHobgoblinWolfRider, eCreatureOrcChieftain,
+        eCreatureOgreMage, eCreatureThunderbird, eCreatureCyclopsLord,
+        eCreatureAncientBehemoth,
+    },
+    {   // Fortress
+        eCreatureGnoll, eCreaturePrimitiveLizardman, eCreatureSerpentFly,
+        eCreatureBasilisk, eCreatureCopperGorgon, eCreatureWyvern, eCreatureHydra,
+        eCreatureGnollMarauder, eCreatureAdvancedLizardman, eCreatureDragonFly,
+        eCreatureGreaterBasilisk, eCreatureBronzeGorgon, eCreatureWyvernMonarch,
+        eCreatureChaosHydra,
+    },
+    {   // Conflux
+        eCreaturePixie, eCreatureAirElemental, eCreatureWaterElemental,
+        eCreatureFireElemental, eCreatureEarthElemental, eCreaturePsychicElemental,
+        eCreatureFirebird,
+        eCreatureSprite, eCreatureStormElemental, eCreatureIceElemental,
+        eCreatureEnergyElemental, eCreatureMagmaElemental, eCreatureMagicElemental,
+        eCreaturePhoenix,
+    },
 };
 
 static void InitializeCreatureTypeTraits(int id,
-    const std::vector<char*, std::allocator<char*> >& resource);
+    const TSpreadsheetResource::TStringVector& resource);
 
-// Mac retains this source helper immediately before IsBaseCreature, and
-// all three following queries call it there; inlined on Windows. It has
-// external linkage.
+// A base creature and its upgrade share a zero-based dwelling level.
 //
-// Evidence: the SoD jump fits this spelling.
+//    Conflux level          1       2       3       4
+//    base                   Air     Water   Fire    Earth
+//    upgrade                Storm   Ice     Energy  Magma
+//    upgrade's trait level  1       3       4       2
+//
+// Retail bug: Ice, Energy and Magma Elementals look in the wrong
+// column for their dwelling. They return no base creature, even
+// though their base forms find the correct upgrade.
+//
+// Evidence: Complete 0x47b23e and SoD 3.1 0x4d6130 test only the
+// trait level and level + 7. The mismatch is present in both tables
+// (Complete 0x6703b8/0x6747b4, SoD 3.1 0x801c98/0x806094).
+// On Mac this helper precedes IsBaseCreature and all three queries
+// call it. The SoD jump interval supports the name and external linkage.
 MAC_ADDRESS(0x0888d0, 0x70)
 int get_dwelling_number(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
-    int townType = traits.townType;
-    if (townType == -1)
+    TTownType townType = traits.townType;
+    if (townType == eTownNeutral)
         return -1;
 
     int creatureIndex = traits.level;
@@ -270,7 +352,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
     int creatureIndex = get_dwelling_number(type);
     if (creatureIndex < 0 || creatureIndex >= kNumCreatureTypesPerTown)
         return eCreatureNone;
-    int townType = akCreatureTypeTraits[type].townType;
+    TTownType townType = akCreatureTypeTraits[type].townType;
     return gDwellingType[townType][creatureIndex + kNumCreatureTypesPerTown];
 }
 
@@ -283,7 +365,7 @@ TCreatureType get_base_creature(TCreatureType type)
     int creatureIndex = get_dwelling_number(type);
     if (creatureIndex < kNumCreatureTypesPerTown)
         return eCreatureNone;
-    int townType = akCreatureTypeTraits[type].townType;
+    TTownType townType = akCreatureTypeTraits[type].townType;
     return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
 }
 
@@ -384,7 +466,7 @@ bool InitializeCreatureTypeTraitsTable()
 
 namespace {
 
-// CodeView names the setter parameter pStr. This loader owns a private string class.
+// Keep each string alive after the traits sheet is released.
 class TAutoStrPtr {
 public:
 
@@ -392,7 +474,6 @@ public:
     DC_LOC(399, 3)
     TAutoStrPtr() : m_string(NULL) {}
 
-    // Identical private copies fold to this COMDAT.
     VA(0x0047b7b0, 0xA)
     DC_ADDRESS(0x071ef4, 0x18)
     DC_LOC(402, 1)
@@ -412,26 +493,27 @@ private:
 
 }
 
-// neighbouring column takes a dword.
+// Copy the two creature names and the special ability text. The columns
+// between them give the cost, combat statistics and wandering group size.
 VA(0x0047b480, 0x322)
 DC_ADDRESS(0x071b40, 0x350)
 MAC_ADDRESS(0x088dec, 0x320)
 OD_ADDRESS(0x4d6850, 0x475)
 DC_LOC(416, 54)
 static void InitializeCreatureTypeTraits(int id,
-    const std::vector<char*, std::allocator<char*> >& resource)
+    const TSpreadsheetResource::TStringVector& resource)
 {
-    assert(id >= 0 && id <= g_creatureTypeLast);
+    // Loki CreatureType.cpp:413..414 checks 23 columns. Complete
+    // also reads resource[23] for the special ability.
+    assert(id >= 0 && id < kNumCreatureAndSiegeWeaponTypes);
     assert(resource.size() >= 24);
     TCreatureTypeTraits& traits = g_creatureTypeTraitsStorage[id];
 
-    // The three string owners carry Dreamcast's local-static names
-    // (aNameAutoStrs, aPluralAutoStrs, special_ability_strings).
     DATA_COMPGEN_GUARD(0x00696640, creatureTypeStringsGuard,
                        aNameAutoStrs)
     VA_COMPGEN(0x0047b800, 0x17, STATIC_DTOR, aNameAutoStrs)
     DATA(0x006963e8)
-    static TAutoStrPtr aNameAutoStrs[150];
+    static TAutoStrPtr aNameAutoStrs[kNumCreatureAndSiegeWeaponTypes];
 
     aNameAutoStrs[id].set(new char[strlen(resource[0]) + 1]);
     strcpy(aNameAutoStrs[id].get(), resource[0]);
@@ -439,7 +521,7 @@ static void InitializeCreatureTypeTraits(int id,
 
     VA_COMPGEN(0x0047b7e0, 0x17, STATIC_DTOR, aPluralAutoStrs)
     DATA(0x00696644)
-    static TAutoStrPtr aPluralAutoStrs[150];
+    static TAutoStrPtr aPluralAutoStrs[kNumCreatureAndSiegeWeaponTypes];
 
     aPluralAutoStrs[id].set(new char[strlen(resource[1]) + 1]);
     strcpy(aPluralAutoStrs[id].get(), resource[1]);
@@ -469,7 +551,7 @@ static void InitializeCreatureTypeTraits(int id,
 
     VA_COMPGEN(0x0047b7c0, 0x17, STATIC_DTOR, special_ability_strings)
     DATA(0x00696190)
-    static TAutoStrPtr special_ability_strings[150];
+    static TAutoStrPtr special_ability_strings[kNumCreatureAndSiegeWeaponTypes];
 
     special_ability_strings[id].set(new char[strlen(resource[23]) + 1]);
     strcpy(special_ability_strings[id].get(), resource[23]);

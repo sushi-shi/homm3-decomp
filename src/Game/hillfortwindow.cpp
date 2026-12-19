@@ -25,23 +25,9 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Original file-static UpdateHillFort; definition follows the handler.
-static void UpdateHillFort(bool bFirstUpdate);
-
-// Retail's constructor stores the active dialog here and its destructor
-// clears the same slot before the widget-vector teardown.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x00699194) static THillFortWindow* g_hillFortView;
 
-// Complete adds the base-map elemental exclusions to the IsBaseCreature
-// checks. Snapshot the creature type before reading the map version.
-
-// The three .rdata objects hillfortwindow.obj contributes, in retail's own
-// order: the per-slot upgrade-button icons indexed by TUpgradeSlot::state,
-// the same three colours for the upgrade-all button indexed by
-// UpgradeAllButtonState, and the level multiplier Recalculate scales the
-// gold cost by. The float row is bounded exactly - 0x63eb4c + 7*4 lands on
-// the vftable at 0x63eb68.
+// Slot and group button images are indexed by EUpgradeState.
 DATA(0x0063eb34)
 static const char* const g_upgradeIconNames[3] = {
     "aphlf1y.def", "aphlf1g.def", "aphlf1r.def"
@@ -135,7 +121,7 @@ THillFortWindow::THillFortWindow()
             x - 3, y + 68, 62, 18, gold_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
-            6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
             x - 3, y + 68, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
@@ -144,7 +130,7 @@ THillFortWindow::THillFortWindow()
             x - 3, y + 88, 62, 18, res_icon_id,
             DATA_COMPGEN(0x00660cd4, hillFortResourceSprite,
                          "smalres.def"),
-            6, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new textWidget(
             x - 3, y + 88, 62, 18, "",
             DATA_COMPGEN(0x0065f2f8, hillFortSmallFont, "smalfont.fnt"),
@@ -182,7 +168,7 @@ THillFortWindow::THillFortWindow()
         newButton = new button(
             x, y, width, height, buttonId,
             g_upgradeIconNames[UPGRADE_STATE_TOO_EXPENSIVE], 0, 1, false, 0, 2);
-        newButton->set_hotkey(i + 2);
+        newButton->set_hotkey(i + KEYCODE_1);
         Widgets.push_back(newButton);
         x += xStep;
     }
@@ -217,8 +203,8 @@ THillFortWindow::~THillFortWindow()
         delete *it;
 }
 
-// Complete's handler uses named widget cases directly; this source query
-// retains the DC help-table range, including every background and cost row.
+// Dead in retail (never called; SoD 3.1 /Od 0x5827f0, unconfirmed in Complete):
+// The handler switches on widget IDs directly.
 DC_ADDRESS(0x0d6b94, 0x1a)
 DC_LOC(178, 3)
 int THillFortWindow::convertID2HelpID(int id) const
@@ -239,8 +225,6 @@ void THillFortWindow::DoModal()
     gpWindowManager->DoDialog(this, HillFortWindowHandler, 0);
 }
 
-// SoD emits this between DoModal and Recalculate (0x582880).
-// Complete expands the ordinary helper twice in Recalculate.
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
 DC_LOC(192, 7)
@@ -253,16 +237,9 @@ bool CanAfford(const long cost[], const long playerRes[])
     return true;
 }
 
-// Dreamcast's loop block names six ID locals, in emission order: res_cost_id,
-// res_icon_id, button_id, gold_icon_id, num_id, gold_cost_id; it names no i.
-// The clear order at entry is szGoldCost, szResourceCost, resourceIndex,
-// szCount. The resourceIndex == -1 arm comes first, and the CodeView-named
-// CanAfford is a separate helper. The affordability verdict
-// is two constant stores on the loop's two exits (hence the goto), not a
-// ternary.
 VA(0x004e7eb0, 0x64D)
 DC_ADDRESS(0x0d6bf8, 0x52a)
-MAC_ADDRESS(0x109408, 0x734)  // source/call order + DoModal/handler call sites
+MAC_ADDRESS(0x109408, 0x734)
 DC_LOC(203, 246)
 void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 {
@@ -272,7 +249,6 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
 
     bool upgrade_all_valid = false;
     bool all_upgraded = true;
-    // Mac clears the two seven-resource arrays through bzero.
     ZeroMemory(totalCost, sizeof totalCost);
 
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -283,6 +259,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
+        // Retail bug: an empty slot reads the level from before the traits array.
         s.m_level = akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
@@ -484,8 +461,6 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
     }
 }
 
-// DC504/508 owns the two dialogs; 514..515 loops over seven UpgradeSlot
-// calls. Inlined in the handler.
 DC_ADDRESS(0x0d7258, 0x9c)
 MAC_ADDRESS(0x109d9c, 0x11c)
 DC_LOC(500, 20)
@@ -564,7 +539,7 @@ void THillFortWindow::HandleClick(message& msg)
 
 VA(0x004e8850, 0x369)
 DC_ADDRESS(0x0d7458, 0x294)
-MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
+MAC_ADDRESS(0x10a0c8, 0x32c)
 DC_LOC(612, 143)
 static int HillFortWindowHandler(message& msg)
 {
@@ -684,9 +659,6 @@ static int HillFortWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// DC764 branches on bFirstUpdate: 766..773 builds the initial palette message;
-// 777..778 recalculates and redraws. These are the constructor's final block
-// and the handler's post-upgrade block; it has no retail body.
 DC_ADDRESS(0x0d76ec, 0x78)
 MAC_ADDRESS(0x10a3f4, 0xb4)
 DC_LOC(763, 18)

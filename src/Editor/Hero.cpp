@@ -115,7 +115,7 @@ void THeroPrototype::TArtifactContainer::setSlot(TArtifactSlot slot, TArtifact a
 VA(0x0044a375, 0xb1)
 void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version)
 {
-    int numSlots = kNumArtifactSlots + (version >= 27 ? 1 : 0);
+    int numSlots = kNumRoEArtifactSlots + (version >= 27 ? 1 : 0);
     for (int slot = 0; slot < numSlots; slot++) {
         int artifact;
         if (version >= 21) {
@@ -148,7 +148,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
 VA(0x0044a426, 0xaf)
 void THeroPrototype::TArtifactContainer::write(TRawOStream* pOStream, int version) const
 {
-    int numSlots = kNumArtifactSlots + (version >= GAME_VERSION_SOD ? 1 : 0);
+    int numSlots = kNumRoEArtifactSlots + (version >= GAME_VERSION_SOD ? 1 : 0);
     for (int slot = 0; slot < numSlots; slot++) {
         TArtifact artifact = _m_aSlot[slot];
         if (version >= GAME_VERSION_AB)
@@ -688,7 +688,7 @@ bool THero::getBHasArtifact(TArtifact whichArtifact) const
     if (!_m_bCustomArtifacts)
         return false;
     const THeroPrototype::TArtifactContainer& artifacts = getArtifacts();
-    for (unsigned int slot = 0; slot < kNumArtifactSlots + 1; slot++)
+    for (unsigned int slot = 0; slot < kNumArtifactSlots; slot++)
         if (artifacts.getSlot(TArtifactSlot(slot)) == whichArtifact)
             return true;
     const std::multiset<TArtifact>& backpack = artifacts.getBackpack();

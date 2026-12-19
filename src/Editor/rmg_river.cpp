@@ -3,7 +3,6 @@
 
 #include "lineplacement.h"
 #include <assert.h>
-#include "homm3_int.h"
 #include "terrain.h"
 #include "terrain_type.h"
 
@@ -36,7 +35,7 @@ TRiverOp::~TRiverOp()
 VA(0x0055edb0, 0x08)
 MAC_ADDRESS(0x253ad8, 0x8)
 VA_AT(h3maped, 0x004b3bb5, 0x08)
-const TLineTilesetTraits& TRiverOp::getTilesetTraits(u32) const
+const TLineTilesetTraits& TRiverOp::getTilesetTraits(unsigned int) const
 {
     return g_rmgRiverLineTileTraits;
 }
@@ -51,7 +50,7 @@ void TRiverOp::_setCellInfo(const TTilePoint& point, const TMapLineFilter::TCell
 }
 
 MAC_ADDRESS(0x253b34, 0x30)
-void TRiverOp::_setCellType(const TTilePoint& point, u32 type)
+void TRiverOp::_setCellType(const TTilePoint& point, unsigned int type)
 {
     assert(type >= 0 && type < kNumRiverTypes);
     m_adapter->setTileRiverType(point, static_cast<TRiverType>(type));
@@ -79,7 +78,7 @@ void TRiverOp::_getCellInfo(const TTilePoint& point, TMapLineFilter::TCellInfo* 
 
 VA(0x0055ee30, 0x13)
 MAC_ADDRESS(0x253c30, 0x30)
-u32 TRiverOp::_getCellType(const TTilePoint& point) const
+unsigned int TRiverOp::_getCellType(const TTilePoint& point) const
 {
     return m_adapter->getTileRiverType(point);
 }

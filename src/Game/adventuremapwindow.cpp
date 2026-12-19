@@ -37,42 +37,30 @@
 #include "townmgr_globals.h"
 #include "winmgr.h"
 
-// 0x6a56e4 is gAdventureWindowHelp[0].RightClick, not another array.
-// Dreamcast's gQuickViewText belongs to the distinct object-name table.
-
-// The GoSolo state, adventuremapwindow.obj's in Dreamcast (.data, zeros, in
-// this order) and in retail, behind the walk-ordered .bss. gbGoSoloTest is
-// the GoSolo combat-display gate; StartLocalPlayerTurn and StartMP3 test
-// gbGoSolo; StartLocalPlayerTurn restores giSoloPos's player after GoSolo.
+// GoSolo remembers the local player's position while the computer plays.
 DATA(0x00691208) bool gbGoSoloTest = false;
 DATA(0x00691209) bool gbGoSolo = false;
 DATA(0x0069120c) int giSoloPos = 0;
 
-// Dreamcast Game.h names both substitution alphabets. The encoder reads only
-// the second; the first is the adjacent data it was written beside.
+// Cheat codes use the second alphabet for ROT13.
 DATA(0x0065f220)
 const char* TCheatCode::a = "abcdefghijklmnopqrstuvwxyz";
 DATA(0x0065f224)
 const char* TCheatCode::b = "nopqrstuvwxyzabcdefghijklm";
-
-// Retail's gosolo handler at 0x4022e0 calls Dinkumware's string assignment
-// at 0x404150. The shared <string> body expands here and remains emitted
-// in advmgr, whose retail callers also use it; its enrollment lives there.
 
 VA(0x00401400, 0xC5)
 MAC_ADDRESS(0x00026c, 0x20)
 OD_ADDRESS(0x41acf0, 0xf9)
 int TAdventureMapWindow::Open(int zOrder, bool update)
 {
-    // Mac's override at 0:0x26c only forwards to heroWindow::Open;
-    // the immersion mouse-effect lifetime belongs to Windows.
+    // Windows adds a mouse enclosure for force feedback.
     int result = heroWindow::Open(zOrder, update);
     if (result == 0) {
         RECT area;
         area.left = 0;
         area.top = 0;
-        area.right = WINDOW_SCREEN_WIDTH;
-        area.bottom = WINDOW_SCREEN_HEIGHT;
+        area.right = SCREEN_WIDTH;
+        area.bottom = SCREEN_HEIGHT;
         try {
             m_immersion = new force_feedback::t_enclosure(area, 10000, 16, 10000, true, false);
             m_immersion->start();
@@ -88,19 +76,13 @@ MAC_ADDRESS(0x00028c, 0x20)
 OD_ADDRESS(0x41ae30, 0x5c)
 void TAdventureMapWindow::Close(bool update)
 {
-    // Mac 0:0x28c has only the base close call, without immersion teardown.
     delete m_immersion;
     m_immersion = NULL;
     heroWindow::Close(update);
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x41af00, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// This older loop sleeps or wakes every widget directly. The executive
-// already calls the inherited heroWindow::Sleep with its nesting counter.
-//
-// Evidence: the Dreamcast name also matches the Chinese jump to 0x41af00
-// between Close and the constructor.
+// Dead in retail (never called; SoD 3.1 /Od 0x41af00, unconfirmed in Complete):
+// The executive uses heroWindow::Sleep, which counts nested sleeps.
 DC_ADDRESS(0x000370, 0x3e)
 OD_ADDRESS(0x41af00, 0x4e)
 DC_LOC(52, 5)
@@ -117,8 +99,6 @@ OD_ADDRESS(0x41ca70, 0x6f3)
 DC_LOC(63, 156)
 static void CheckAdvCheatCode(std::string& chatString)
 {
-    // Every cheat code is its own array in source order (the combat copies
-    // of shared codes are separate objects).
     DATA(0x0063a480) static const char trinityCode[] = "ajpgevavgl";
     DATA(0x0063a48c) static const char agentsCode[] = "ajpntragf";
     DATA(0x0063a498) static const char lotsOfGunsCode[] = "ajpybgfbsthaf";
@@ -243,8 +223,6 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 
     if (cheatUsed) {
-        // DC line211 calls TTextResource::operator[] here; the getText path
-        // goes together with the shared cheat marker.
         chatString = (*GameText)[GENERAL_TEXT_CHEATER];
         gpGame->bIsCheater = 1;
         if (gbInCampaign)
@@ -252,13 +230,8 @@ static void CheckAdvCheatCode(std::string& chatString)
     }
 }
 
-// The chat methods are defined in the class.
-//
-// Evidence: in Dreamcast adventuremapwindow.cpp the cheat scanner starts at
-// line 63, these two methods at 257 and 261 (the class's own lines) and the
-// window constructor at 318. SoD 3.1 /Od emits the class's constructor
-// (0x41c570) and SendChat (0x41c910) behind the window constructor
-// (0x41b000), their first user, as Complete does.
+// Evidence: The Chinese build emits both methods after the window
+// constructor that first uses this class.
 class CAdventurMapChatEdit : public CGameChatEdit {
 public:
     DC_ADDRESS(0x003274, 0x98)
@@ -277,17 +250,10 @@ public:
     {
     }
 
-    // The adventure chat handler scans the line for cheats. Complete and the
-    // English builds skip the scan in multiplayer games; the Chinese build
-    // scans every line.
-    // The handler itself checks for "gosolo" and enables unattended play -
-    // auto creatures, auto spells and all three war machines on, combat speed 2,
-    // both walk speeds 4 - and latches the local player position so the adventure
-    // manager knows whose turn is being watched. Outside a network game it also
-    // lifts the map visibility mask.
-
-    // The preference fields are the misc.obj block at 0x698758 whose registry
-    // names prefs.h records; the five combat toggles are its +0x3c..+0x4c run.
+    // "gosolo" enables automatic combat and saves the local player's position.
+    //
+    // Chinese SoD 3.1 scans chat for cheats even in multiplayer. English
+    // SoD 3.1 and Complete skip that step in multiplayer.
     VA(0x004022e0, 0x167)
     DC_ADDRESS(0x00330c, 0x108)
     MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
@@ -325,7 +291,7 @@ MAC_ADDRESS(0x000a34, 0x15e0)
 OD_ADDRESS(0x41b000, 0x10fd)
 DC_LOC(318, 169)
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKDROP),
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)
@@ -421,9 +387,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F354, adventureIam013, "iam013.def"),
         0, 1, false, 0, 2));
 
-    // SoD 0x41b8c6..0x41be46 reuses the geometry and counter across
-    // columns. Hero locators reuse the portrait geometry and index
-    // their own ID range directly. Mac starts each column at row zero.
+    // Portraits and selection markers share the same button positions.
     int buttonWidth;
     int buttonHeight;
     int rowHeight;
@@ -431,6 +395,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     int buttonX;
     int buttonY;
     int widgetId;
+    // Dead in retail (never read; SoD 3.1 /Od 0x41b8bd, confirmed in Complete):
+    // This string lives through widget creation but stays empty.
     std::string unusedText;
 
     buttonX = 617;
@@ -520,7 +486,6 @@ TAdventureMapWindow::TAdventureMapWindow()
         54, 100, 520, 440, NULL,
         DATA_COMPGEN(0x0065F2EC, adventureMediumFont, "medfont.fnt"),
         font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
-    // Dreamcast line 457 proves the canonical widget-vector append.
     Widgets.push_back(ChatTextWidget);
 
     chatEdit = new CAdventurMapChatEdit(
@@ -544,7 +509,6 @@ TAdventureMapWindow::TAdventureMapWindow()
     ResourceDisplay = new TResourceDisplay(this, false);
 }
 
-// Slot 0 of ??_7TAdventureMapWindow@@6B@.
 VA_COMPGEN(0x00402ae0, 0x21, SCALAR_DELETING_DTOR, TAdventureMapWindow)
 
 VA(0x00402b10, 0x77)
@@ -807,7 +771,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         const char* text = gAdventureWindowHelp[helpID].RightClick;
         get_quickview_size(text, &width, &height);
         int dialogX = 608 - width - 16;
-        int dialogY = (WINDOW_SCREEN_HEIGHT - height) / 2 - 10;
+        int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
         NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY,
             -1, 0, -1, 0, -1, 0, -1, 0);
         return true;
@@ -877,7 +841,6 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 
                 if (heroID != -1) {
                     hero* mapHero = gpGame->GetHero(heroID);
-                    // Dreamcast adventuremapwindow.cpp:733 names operator[].
                     sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                         mapHero->name, mapHero->get_class_name());
@@ -927,8 +890,6 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
             }
         }
 
-        // The text pointer goes as the integer payload; BroadcastMessage owns
-        // the actual message object.
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
         DrawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
@@ -1081,7 +1042,6 @@ void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
         gpWindowManager->UpdateScreen();
 }
 
-// The visibility predicate goes directly to set_visible.
 VA(0x00403560, 0x23E)
 DC_ADDRESS(0x0010ec, 0x4)
 MAC_ADDRESS(0x002f50, 0x3a4)
@@ -1307,8 +1267,6 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
     DATA(0x0065f22c)
     static const char* button_sprites[2] = { "iam010.def", "iam003.def" };
 
-    // A function-local cache; the icon pointer goes directly to the
-    // four-int broadcast overload.
     DATA(0x0065f234) static int current_level = -1;
     if (level != current_level) {
         current_level = level;
@@ -1324,11 +1282,7 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
     return false;
 }
 
-// The older TAdvMenu::SetSleepImage at dc 0x2a74 calls clear_hotkeys and
-// set_hotkey on consecutive button.h source lines. Preserve both wrappers.
-// The function-local image cache starts at -1 (Mac initializes it lazily).
-// The icon pointer goes directly to the four-int broadcast overload, whose
-// body owns message construction.
+// The Sleep and Wake buttons share a widget. Swap the hotkey with the image.
 VA(0x00403cc0, 0x215)
 DC_ADDRESS(0x00118c, 0x4)
 MAC_ADDRESS(0x003aa4, 0xf4)  // anchor-global
@@ -1372,8 +1326,7 @@ void TAdventureMapWindow::ClearBottomView()
     }
 }
 
-// Complete has the !draw reset and unconditional two-argument Update only;
-// DC1257's update guard and DC1261's UpdateScreen call are port-specific.
+// Dreamcast updates the screen separately. Windows delegates both steps.
 VA(0x00403f00, 0x1E)
 DC_ADDRESS(0x0011bc, 0x38)
 MAC_ADDRESS(0x003bec, 0x30)  // anchor-global
@@ -1399,10 +1352,8 @@ void TAdventureMapWindow::DrawChatText(bool update)
             ChatTextWidget->width, ChatTextWidget->height);
 }
 
-// Original: TAdvMenu::SetAdvWinButtonPalette.
-// Mac loads the window through gpAdvManager and takes only id and player.
-// SoD's UpdateButtons calls 0x41fab0 directly at all ten sites. The helper
-// has no incremental jump entry. Complete inlines the calls.
+// Original: TAdvMenu::SetAdvWinButtonPalette. In Windows this is a file-local
+// helper. Chinese SoD calls it directly at all ten sites in UpdateButtons.
 DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 DC_LOC(1273, 9)
@@ -1437,20 +1388,10 @@ void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
         DrawWindow(update, KINGDOM_OVERVIEW_ID, END_TURN_ID);
 }
 
-// Platform difference: DC puts a second copy of the adventure controls in
-// TAdvMenu, a modal CAdvPopup (ctor0x1284, handler0x1ab8, dtor0x1a40).
-// Complete constructs the buttons directly in TAdventureMapWindow0x401510
-// and updates them through0x403220..0x403f60; advManager owns dispatch.
-// These additional modal methods are accounted individually in dc_only.tsv.
-// Their operations survive in the persistent window; they are not missing
-// standalone retail claims. SetAdvWinButtonPalette above has its own proven
-// source-identity bridge and is deliberately retained as a canonical helper.
-
 VA(0x004040b0, 0x38)
 MAC_ADDRESS(0x003ddc, 0x20)
 void TAdventureMapWindow::OnSleep(bool goToSleep)
 {
-    // Mac 0:0x3ddc forwards only; the mouse-effect edge is Windows-specific.
     heroWindow::OnSleep(goToSleep);
 
     if (goToSleep) {
@@ -1462,15 +1403,8 @@ void TAdventureMapWindow::OnSleep(bool goToSleep)
     }
 }
 
-// COMDAT pairing: bitset<10>::_Xran, which terrain.h's masks (retail
-// 0x401000, this compiland's opening run) are the first in link order to
-// instantiate; retail keeps the one copy inside this object's range.
 VA_COMPGEN(0x00404410, 0xCB, BITSET_XRAN, Bitset10)
-
-// The exception destructors at 0x404660 and 0x404690 fold here. The
-// underlying logic_error destructor is compared in objecttype.cpp.
 
 VA_COMPGEN(0x00404BD0, 0x108, BASIC_STRING_COPY, char)
 
-// The nine-byte _Construct writes a widget pointer into the window vector.
 VA_COMPGEN(0x00404dc0, 0x9, STD_CONSTRUCT, widget_ptr)

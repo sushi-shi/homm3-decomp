@@ -4,11 +4,12 @@
 #include <fcntl.h>
 #include <io.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "misc.h"
 
-#include "crt_stdio.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -16,15 +17,11 @@
 #include "terrain.h"
 #include "wingraph.h"
 
-// DC ReadPrefsFromRegistry is a (static) procedure of this file; ReadPrefs
-// calls it before its body.
 static void ReadPrefsFromRegistry();
 void SetDefaultSystemOptions();
 
-// Initial contents recovered from the pinned Complete image.
-
-// Use the timer during video playback so the game RNG sequence stays unchanged.
-// GameTime::Get is timeGetTime() on Windows, inlined here.
+// In network games use the clock for local effects such as creature
+// fidgets. That leaves the shared sequence of game rolls unchanged.
 VA(0x0050b1d0, 0x54)
 DC_ADDRESS(0x0fd81c, 0x4c)
 MAC_ADDRESS(0x130c68, 0x8c)
@@ -78,13 +75,8 @@ void GenerateUniqueSystemID()
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
 
-// DC misc.cpp:172..206 preserve the flag order, including the second
-// animateSpellBook mask. The final four are window menu/fullscreen,
-// first-time, then first-install (DC 201/202/204/206). The settings are
-// direct global accesses. DC configStruct's windowConfig subrecord and
-// plain-char bFirstInstall fix the field layout. Mac config storage differs
-// (First Time inside it at +0x54, then windowConfig at +0x58); the shared
-// class is kept pending a reviewed platform-layout model.
+// Mask the switches and restore invalid speed and volume settings to
+// their defaults. Human and computer movement speeds have different ranges.
 VA(0x0050b260, 0x26C)
 DC_ADDRESS(0x0fd958, 0x134)
 MAC_ADDRESS(0x130e60, 0x21c)  // body + sole retail caller
@@ -165,33 +157,10 @@ void CheckConfigFile()
         GenerateUniqueSystemID();
 }
 
-// E:\gamedcs\misc.cpp:403
-// STATIC-HELPER-AFTER-CALLER again: retail emits ReadPrefs first and
-// ReadPrefsFromRegistry after it, the reverse of the DC source order.
-// The rel32 edges settle the whole trio without any rank argument:
-//     0x0050b750 -> call 0x0050b7b0,  jmp 0x0050be10
-//     0x0050b7b0 -> call 0x0050b260,  call 0x0050be10
-//     ?WritePrefs@@YIXXZ (0x50c1b0, claimed) -> jmp 0x0050be10
-// so 0x0050be10 is WritePrefsToRegistry (the one body WritePrefs tail-
-// jumps to), 0x0050b750 is ReadPrefs (zeroes the 0x35-dword prefs block
-// at 0x698758, calls the registry reader, sprintf's the three key
-// strings, then tail-jumps to the writer) and 0x0050b7b0 is
-// ReadPrefsFromRegistry - 1623 B of real registry work against DC's
-// 16-byte stub, which is exactly what a Dreamcast port would leave
-// hollow.
-
-// The prefs block type and the four sibling dwords are declared in
-// include/Game/prefs.h; the dwords are defined in kb.cpp's explicit-zero tail
-// (retail 0x699524..0x699530 lie in kb.obj's .bss).
-
-// The registry key and value-name table. Retail LOADS each of these
-// (`mov ecx, dword ptr [0x63ff80]`) rather than pushing a literal
-// address, so they are pointer OBJECTS in .rdata, not folded literals -
-// the load is what the `const char* const` spelling has to reproduce.
-// They occupy 0x63ff74..0x640010 in the order below; the three reader-only
-// slots are retained alongside the writer's table because retail emitted
-// one contiguous pointer-object run for this TU.
-
+// Registry names shared by the Windows preference reader and writer.
+//
+// Evidence: Complete loads these pointers from a contiguous table at
+// 0x63ff74..0x640010.
 DATA(0x0063ff74)
 static const char* const g_prefRegKey =
     DATA_COMPGEN(0x0067fe28, prefsNameRegKey, "SOFTWARE\\New World Computing\\Heroes of Might and Magic\xae" " III\\1.0");
@@ -351,11 +320,6 @@ void SetGameDefaults()
     }
 }
 
-// No retail body: its one call site expands it and /OPT:REF drops the
-// unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
-// procedure. Mac retains this helper; SetGameDefaults calls it there. Its
-// first store initializes animateSpellBook; SetDefaultCombatOptions repeats
-// that initialization.
 DC_ADDRESS(0x0fdb78, 0x20)
 MAC_ADDRESS(0x131144, 0x3c)
 DC_LOC(352, 10)
@@ -392,8 +356,7 @@ void SetDefaultCombatOptions()
     gConfig.AutoFirstAidTent = 1;
 }
 
-// SoD 3.1 at 0x5bac60 has one direct call from ReadPrefsFromRegistry.
-// Complete expands the query and the write of the missing default.
+// Save the default value when the setting does not exist.
 static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
 {
     DWORD value;
@@ -407,16 +370,13 @@ static DWORD readRegistryDword(HKEY key, const char* name, DWORD defaultValue)
     return value;
 }
 
-// E:\gamedcs\misc.cpp:525
-// Retail's query order is deliberately kept distinct from the writer's
-// order. One shared cbData is reused without being reset after every
-// call; only the three differently-sized values reset it. The first music
-// query is a probe, so it appears once in the guard and again in the normal
-// read run. An unreadable CDDrive value clears the path (LINK's bytes:
-// `test eax,eax; je` over an inline strcpy of the empty literal). The
-// pinned GOG image replaces that test after linking with a four-byte copy
-// of AppPath's first word and a jump over NOP fill
-// (config/retail/post-link-edits.tsv); the target is LINK's bytes.
+// The first music volume query checks whether preferences exist at all.
+// If it fails, install the defaults. Otherwise reread it with the other
+// settings, reusing cbData for values of the same size.
+//
+// Evidence: The linked game clears a missing CDDrive value. GOG replaced
+// that test with a copy of the first four bytes of AppPath after linking
+// (config/retail/post-link-edits.tsv).
 VA(0x0050b7b0, 0x657)  // anchor-callgraph (called by ReadPrefs)
 DC_ADDRESS(0x0fdbc0, 0x10)
 OD_ADDRESS(0x5ba420, 0x691)
@@ -597,8 +557,7 @@ static void ReadPrefsFromRegistry()
     CheckConfigFile();
 }
 
-// Mac reads a native preferences file: its branches call CheckConfigFile
-// twice and SetGameDefaults once. Windows uses the registry helper below.
+// Name the three network transfer files using the local system ID.
 VA(0x0050b750, 0x59)
 DC_ADDRESS(0x0fdbd0, 0x7c)
 MAC_ADDRESS(0x1311bc, 0x10c)
@@ -752,16 +711,10 @@ void WritePrefs()
     WritePrefsToRegistry();
 }
 
-// The drive root GetDriveTypeA classifies: IsCDDrive rewrites its letter.
-// Retail .data 0x67fb90, just ahead of g_randomSeed.
 DATA(0x0067fb90)
 static char g_driveRoot[] = "A:\\";
 
-// DC IsCDDrive (misc.cpp:603, `int IsCDDrive(int drive)`) returns 1 for
-// every drive. The Windows build classifies the drive (0 = A:): both of
-// SetupCDDrive's tests store the letter into the root and compare
-// GetDriveTypeA with DRIVE_CDROM. /Ob2 expands both calls and /OPT:REF
-// drops the unreferenced body, so retail keeps no standalone copy.
+// Drive numbers start at zero for A.
 DC_ADDRESS(0x0fe060, 0x4)
 DC_LOC(603, 9)  // DC stub
 int IsCDDrive(int drive)
@@ -770,23 +723,15 @@ int IsCDDrive(int drive)
     return GetDriveTypeA(g_driveRoot) == DRIVE_CDROM;
 }
 
-// The body LINK wrote (0x50c1c0..0x50c599). The pinned GOG image patches
-// its entry to `mov eax,7; ret` and three bytes inside it after linking
-// (config/retail/post-link-edits.tsv); its target is LINK's bytes. DC keeps
-// only the final return of CD_ROM_NOT_REQUIRED (misc.cpp:758) behind 123
-// unrecorded lines from 634; Mac scans its own volumes for the CD.
-// Find the data files (from the registered AppPath when the current
-// directory lacks them), then the disc: the registered CD drive first, else
-// every CD-ROM drive from C: on, each probed through MCI and tried for the
-// video archive twice, three seconds apart. The drive found is registered.
-// `_chdir` and `_lseek` keep their CRT spellings: retail pulls LIBCMT's
-// lseek.obj and chdir.obj in that order at misc.obj's place in the first
-// library pass (0x6193f8, 0x6194d0); the POSIX names resolve through
-// OLDNAMES and are pulled a pass later. open, close and read are pulled
-// with the other objects' POSIX references.
-// The Chinese SoD 3.1 image has both tests of the registered drive patched
-// out (two `nop` pairs at 0x5bb373 and 0x5bb3cf, config/od_post_link_edits.tsv);
-// its body is otherwise this source.
+// Check the data directory, then try the registered drive. If that fails,
+// scan the CD-ROM drives from C onward twice with a three-second pause
+// between attempts. Save the first drive that opens the video archive.
+//
+// Evidence: GOG replaced the entry at 0x50c1c0 and parts of the search
+// after linking. Chinese SoD 3.1 also patches tests at 0x5bb373 and
+// 0x5bb3cf. See config/retail/post-link-edits.tsv and
+// config/od_post_link_edits.tsv. The original _chdir and _lseek imports
+// come from the first LIBCMT pass.
 VA(0x0050c1c0, 0x3d9)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)
@@ -870,9 +815,7 @@ int SetupCDDrive()
                 gcRegCDRomPath[0] = static_cast<char>(cdDrives[drive] + 'A');
                 gcRegCDRomPath[1] = ':';
                 gcRegCDRomPath[2] = '\0';
-                // The store's result lands in the retry counter
-                // (SoD 3.1 /Od 0x5bb6c8 writes the frame slot the outer
-                // loop counts in).
+                // Evidence: SoD 3.1 at 0x5bb6c8 writes the retry counter.
                 attempt = RegSetValueExA(key, g_prefCdDrive, 0, REG_SZ,
                     static_cast<const BYTE*>(static_cast<const void*>(
                         gcRegCDRomPath)),
@@ -904,11 +847,7 @@ long FileSize(char* filename)
     return size;
 }
 
-// The seed SRand records before handing it to the CRT. Retail .data
-// 0x67fb94, and the store below is its ONLY reference in the whole
-// image (one row in config/retail/reloc-evidence.tsv), so nothing
-// attests an original name or linkage. The descriptive name follows the
-// stored seed; storage stays private to the only TU that touches it.
+// The last seed passed to the C runtime.
 DATA(0x0067fb94)
 static int g_randomSeed = 0x08156a03;
 
@@ -923,9 +862,6 @@ void SRand(int iSeed)
     srand(iSeed);
 }
 
-// CodeView proves both degenerate-range returns, then rand at line 805 and
-// the inclusive remainder at 806. This ordinary source body shares
-// Random's retained code; no second RVA is claimed.
 DC_ADDRESS(0x0fe0d0, 0x3c)
 MAC_ADDRESS(0x1314b4, 0x6c)
 DC_LOC(796, 17)
@@ -947,8 +883,7 @@ OD_ADDRESS(0x5bb960, 0x56)
 DC_LOC(820, 8)
 std::string format_string(const char* format, ...)
 {
-    // Dreamcast CodeView types format_string's function static `buffer` as
-    // char[512].
+    // Retail bug: vsprintf does not check whether the result fits here.
     DATA(0x006996cc)
     static char buffer[512];
     va_list marker;
@@ -958,7 +893,7 @@ std::string format_string(const char* format, ...)
     return std::string(buffer);
 }
 
-// Both native constructors pass high-low+1 directly to vector<bool>.
+// Initially every number in the inclusive range is available.
 VA(0x0050c6e0, 0x55)
 DC_ADDRESS(0x0fe150, 0x3e)
 MAC_ADDRESS(0x131590, 0x60)
@@ -971,6 +906,7 @@ TPickANumber::TPickANumber(int low, int high)
 {
 }
 
+// Choose a rank among the remaining numbers and skip past used entries.
 VA(0x0050c740, 0x52)
 DC_ADDRESS(0x0fe190, 0x78)
 MAC_ADDRESS(0x1315f0, 0xcc)

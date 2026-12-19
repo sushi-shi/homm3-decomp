@@ -3,34 +3,37 @@
 
 #include "armygrp.h"
 #include "basemgr.h"
-#include "bitmap16.h"
-#include "textntry.h"
 #include "window.h"
 
 struct message;
-class textWidget;
 class iconWidget;
 class Bitmap816;
 class highScoreManager : public baseManager {
 public:
-// ResetHighScores 0x4e8fb0 zeroes exactly 22 0x64-byte records, then copies
-// two 41-byte strings and parses the dwords at +0x54/+0x58. AddScoreToHighScore
-// 0x4e91d0 stores difficulty at +0x5c and its one-byte cheat latch at +0x60;
-// the three trailing bytes remain padding.
-// Semantic names below are retail-derived: AddScoreToHighScore 0x4e91d0
-// copies the local player's edited name at +0, land at +0x29, and its
-// score/days/difficulty arguments at +0x54/+0x58/+0x5c. No original record
-// field spellings were recovered in the current DC/NH3API corpora.
-struct HighScoreRec {
-    char m_playerName[41];
-    char m_land[41];
-    int m_score;
-    int m_days;
-    int m_difficultyRating;
-    bool m_cheated;
-};
+    // HiScore.dat contains two lists of eleven 100-byte records.
+    // The eleventh row holds the most recent result outside the top ten
+    // or the last entry displaced by a higher score.
+    //
+    //     offset in bytes    contents
+    //        0..40           player name
+    //       41..81           land or campaign name
+    //       82..83           padding
+    //       84, 88, 92       score, days, difficulty rating (4 bytes each)
+    //       96               cheated
+    //       97..99           padding
+    //
+    // Evidence: ResetHighScores and AddScoreToHighScore establish the
+    // layout. The field names are inferred.
+    struct HighScoreRec {
+        char m_playerName[41];
+        char m_land[41];
+        int m_score;
+        int m_days;
+        int m_difficultyRating;
+        bool m_cheated;
+    };
 
-    HighScoreRec m_highScores[2][11];
+    HighScoreRec m_highScores[2][11];  // 0 campaign, 1 standard
     int m_highScoreType;
 
     highScoreManager();
@@ -48,36 +51,17 @@ struct HighScoreRec {
 SIZE(highScoreManager::HighScoreRec, 0x64);
 SIZE(highScoreManager, 0x8d4);
 
-// Retail oldmain opens this manager and invokes ViewHiScore through the
-// pointer at 0x6993cc; kb.cpp owns the DATA definition.
 extern highScoreManager* gpHighScoreManager;
 DATA(0x0069955c) extern int gbShowHighScore;
 
-// DC names the two eleven-entry icon arrays Creatures and their matching
-// frame slots CreatureFrames.  Retail retains both arrays at +0x4c/+0xa4,
-// but drops DC's intervening m_h_index dword: bIsStandard consequently lands
-// at +0xfc, followed by iCreatureFrame/lLastServe at +0x100/+0x104.
-// Its GetBitmap816 calls store the two captured backgrounds at +0x108/+0x10c;
-// the destructor independently reads those same final two slots.
-// DC retains UpdateCreatures as a free TU helper, preceding the handler.
 static void UpdateCreatures();
-// DC HighScoreWindowHandler is the (static) dialog callback the class
-// befriends.
 static int HighScoreWindowHandler(message& msg);
 class THighScoreWindow : public heroWindow {
-    // DC hiscore.cpp:1014-1031/1034-1184 directly reads/writes private
-    // bIsStandard and lLastServe in these free functions; the class method
-    // record contains no category/clock accessors. Retail 0x4ea1d0 agrees.
+    // Both callbacks access this window's private state directly.
     friend void UpdateCreatures();
     friend int HighScoreWindowHandler(message& msg);
 
 public:
-    // The two family selectors and the reset control the constructor gives
-    // ids 1001/1002/1003, and the three cases HighScoreWindowHandler's
-    // deselect switch dispatches on (0x3e9/0x3ea/0x3eb at 0x4ea241).
-    // The creature icons take eleven consecutive ids per family from the
-    // two bases (Dreamcast STANDARD_CREATURE_1_ID..11_ID and
-    // CAMPAIGN_CREATURE_1_ID..11_ID).
     enum EWidgetIDs {
         TEXT_ID = 1000,
         CAMPAIGN_ID = 1001,
@@ -115,6 +99,10 @@ public:
     virtual ~THighScoreWindow();
     void DoModal();
 
+    // Each list has a separate icon and animation frame per score.
+    //
+    // Evidence: Windows omits Dreamcast's m_h_index after these arrays.
+    // The category flag is at +0xfc and the backgrounds at +0x108.
     iconWidget* Creatures[2][11];
     int CreatureFrames[2][11];
     void Update();

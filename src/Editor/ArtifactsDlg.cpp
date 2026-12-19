@@ -29,7 +29,7 @@ const TArtifactSlot akListedSlots[] = {
     eArtifactSlotHead,      eArtifactSlotShoulders,  eArtifactSlotNeck,        eArtifactSlotRightHand,
     eArtifactSlotLeftHand,  eArtifactSlotTorso,      eArtifactSlotRightRing,   eArtifactSlotLeftRing,
     eArtifactSlotFeet,      eArtifactSlotMisc1,      eArtifactSlotMisc2,       eArtifactSlotMisc3,
-    eArtifactSlotMisc4,     TArtifactSlot(kNumArtifactSlots), eArtifactSlotWarMachine1, eArtifactSlotWarMachine2,
+    eArtifactSlotMisc4,     eArtifactSlotMisc5,     eArtifactSlotWarMachine1, eArtifactSlotWarMachine2,
     eArtifactSlotWarMachine3
 };
 
@@ -97,7 +97,7 @@ VA(0x00404c17, 0x169)
 void TArtifactsDlg::setArtifacts(const THeroPrototype::TArtifactContainer& artifacts)
 {
     OnRemoveAllButton();
-    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots + 1 : kNumArtifactSlots;
+    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (int slot = 0; slot < numSlots; slot++) {
         if (getListedSlots()[slot]) {
             TArtifact artifact = artifacts.getSlot(TArtifactSlot(slot));
@@ -273,7 +273,7 @@ void TArtifactsDlg::_updateUnusedSlots()
 {
     _m_unusedSlots = getListedSlots();
     int i;
-    for (i = 0; i < kNumArtifactSlots + 1; i++) {
+    for (i = 0; i < kNumArtifactSlots; i++) {
         if (_m_artifacts.getSlot(TArtifactSlot(i)) != eArtifactNone)
             _m_unusedSlots.set(i, false);
     }

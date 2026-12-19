@@ -1,9 +1,6 @@
-// secondaryskill.h - shared secondary-skill domain.
 #ifndef HOMM3_SECONDARYSKILL_H
 #define HOMM3_SECONDARYSKILL_H
 
-// Dreamcast TSecondarySkill (0x1ad8) includes the two limits and
-// the alias for its first skill after the skill IDs.
 enum TSecondarySkill {
     eSecSkillNone = -1,
     eSecSkillPathfinding = 0,
@@ -37,6 +34,25 @@ enum TSecondarySkill {
     kNumSecSkills = 28,
     kNumSecSkillsPerHero = 8,
     const_first_secondary_skill = eSecSkillPathfinding
+};
+
+// A learned skill has three levels. A table indexed by mastery also
+// needs slot zero for a hero who has not learned the skill.
+//
+//      level         none    basic   advanced   expert
+//      hero table      0       1         2         3
+//      skilllev.txt    -       0         1         2
+//
+// Evidence: Dreamcast 0x1a78 gives kNumMasteries as 3. Loki uses
+// eMasteryBasic + kNumMasteries as the exclusive upper bound in
+// BlackBox.cpp, Hero.cpp and SeersHut.cpp.
+enum TSkillMastery {
+    eMasteryInvalid = -1,
+    eMasteryNone = 0,
+    eMasteryBasic = 1,
+    eMasteryAdvanced = 2,
+    eMasteryExpert = 3,
+    kNumMasteries = 3
 };
 
 #endif  /* HOMM3_SECONDARYSKILL_H */

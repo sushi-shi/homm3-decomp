@@ -1,6 +1,3 @@
-// Both DC command routines below retain army::GetName as the source boundary,
-// while the original CreatureType.h body supplies its nested GetArmyName
-// expansion.  Omitting that header-inline body loses 16 retail CFG blocks.
 #include "terrain.h"
 #include "va.h"
 
@@ -36,16 +33,10 @@
 #include "textresource.h"
 #include "widget.h"
 
-// Dreamcast CodeView names this private nullary member and its two static
-// TWallTargetId arrays; Complete adds the fourth tower target. The first scan
-// rejects a siege with no live target. Trained Ballistics then aims at the
-// keep when the action is automatic; otherwise a basic catapult chooses a
-// random weakest wall, while the remaining cases prefer surviving towers.
-// Every successful arm writes the catapult order and its target combat hex.
-// Manual positive-skill control is rejected first, then the keep is tested
-// independently through valid_wall_target(eTargetGate); one index is reused
-// across the wall-array scans. DC 179..181 stores the order directly (action,
-// grid index, then extra).
+// Ballistics gives the player manual control. Under automatic control,
+// a trained crew aims at the gate first. An untrained crew picks at
+// random among the weakest surviving walls. A trained crew does the
+// same until a wall falls, then gives the keep and towers priority.
 VA(0x00473c00, 0x29F)
 DC_ADDRESS(0x06af98, 0x194)
 MAC_ADDRESS(0x081d04, 0x3f8)  // anchor-callee: Main's only automate callee w/ Random discriminator + order-map
@@ -104,7 +95,6 @@ bool combatManager::automate_catapult()
                 }
             }
 
-            // Dreamcast and Mac call SRandom here; the draw reuses count.
             count = SRandom(1, count);
             for (index = 0; index < 4; index++) {
                 strength = get_wall_strength(walls[index]);
@@ -142,11 +132,12 @@ bool combatManager::automate_catapult()
     return true;
 }
 
-// Dreamcast defines both in command.obj (its .data holds combatMusicFile
-// directly behind automate_catapult's towers, as retail's 0x670198/0x6701a8
-// do, and combatMusic is command.obj's .bss). Initial contents recovered from
-// the pinned Complete image.
-DATA(0x006701a8) const char* combatMusicFile[6] = { "win battle", "losecombat", "defend castle", "retreat battle", "surrender battle", "losecastle" };
+// Dreamcast places the filenames directly after automate_catapult's towers
+// in command.obj. Its symbol ?combatMusicFile@@3PAPADA uses char* elements.
+DATA(0x006701a8) char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS] = {
+    "win battle", "losecombat", "defend castle",
+    "retreat battle", "surrender battle", "losecastle"
+};
 
 DATA(0x00695014) int combatMusic;
 // CheckGetAIMove caches the displayed surrender price here. Defined with a
@@ -154,10 +145,8 @@ DATA(0x00695014) int combatMusic;
 // (docs/vc6/data-layout.md). No surviving symbol supplies a spelling.
 DATA(0x00695030) long g_surrenderCost = 0;
 
-// The DC signature and sole local identify the
-// current-stack scan. The final two stores follow DC's separate statement
-// groups: store the target grid first, then clear giNextActionExtra. The
-// Complete-only pointer overload of is_computer_action is used here.
+// Heal a wounded stack or defend if there is none. First Aid gives
+// the player the choice of target when there is one.
 VA(0x00473ea0, 0x196)
 DC_ADDRESS(0x06b12c, 0x13c)
 MAC_ADDRESS(0x0820fc, 0x1b8)  // anchor-callee: Main's other automate callee (no-Random sibling) + order-map
@@ -172,9 +161,8 @@ bool combatManager::automate_first_aid_tent()
 
     int bestIndex = -1;
     int bestDamage = 0;
-    // Retail bug: bestType is never updated, so a Wight or Wraith (which
-    // regenerate) is never passed over for a living stack; the tent simply
-    // treats the most damaged stack.
+    // Retail bug: bestType never changes, so the tent gives no preference
+    // to stacks that cannot regenerate. The last tie wins.
     TCreatureType bestType = eCreatureNone;
     for (int i = 0; i < numArmies[side]; ++i) {
         army* target = &Armies[side][i];
@@ -240,9 +228,8 @@ void combatManager::do_animations()
     }
 }
 
-// Mac retains this helper and calls it from main, ProcessCombatMsg and
-// ResetRound; Dreamcast's older source has the equivalent statements at
-// those call sites.
+// Mac and SoD share this helper between Main, ProcessCombatMsg and
+// ResetRound. Dreamcast ends placement inside the callers.
 MAC_ADDRESS(0x082384, 0x78)
 void combatManager::end_placement()
 {
@@ -287,7 +274,7 @@ int combatManager::Main(message& msg)
         }
     }
 
-    if (!InPlacementPhase && giNextAction == 0 && gbThisNetHasControl) {
+    if (!InPlacementPhase && giNextAction == COMBAT_ACTION_NONE && gbThisNetHasControl) {
         automaticTurn = automate_first_aid_tent();
 
         automaticTurn |= CheckCastleAttack();
@@ -355,7 +342,7 @@ int combatManager::Main(message& msg)
     }
 
 process_action:
-    if (giNextAction == 0) {
+    if (giNextAction == COMBAT_ACTION_NONE) {
         if (is_computer_action()) {
             CheckGetAIMove();
         } else {
@@ -363,28 +350,21 @@ process_action:
         }
     }
 
-    if (giNextAction != 0)
+    if (giNextAction != COMBAT_ACTION_NONE)
         result = ProcessNextAction(msg, automaticTurn);
 
     return result;
 }
 
-// Build twelve legal approach records around the target hex. Keep the
-// canonical CanFit, IsMoat, OffsetToFront and swap calls. DC517/539 assign
-// each validity flag from one && expression; DC566..569 choose target_group
-// with if/else; DC573-578 clears one flag before DC580's final writes (Mac
-// 0x82bac..0x82be0 agrees). The turn test is not army::NeedToTurn: DC, Mac and
-// retail all inline (m_facing == 0) == (target_index <= 2) with no direction <
-// 6 guard, while NeedToTurn's own DC body keeps the guard and >= 3/inequality
-// form. DC reuses attack_angle's register and retail its slot for the final
-// nearest-direction loop, so that loop indexes by attack_angle (91.37 -> 100).
-// SoD 3.1 /Od 0x4cd1a0 declares every local at the top (frame -8..-0x40),
-// runs all three loops on attack_angle and keeps the vertical cursor apart
-// from target_group.
+// A double-wide attacker can reach a neighbor with either end of
+// the stack. When both fit, the mouse angle breaks the tie.
+//
+// The turn test here has no upper bound on the direction, unlike
+// army::NeedToTurn. SoD 0x4cd1a0 uses attack_angle for all three loops.
 // Dead in retail (never read; SoD 3.1 /Od 0x4cd1a0, unconfirmed in
-// Complete): the old target's address.
+// Complete): oldTarget saves the previous target's address.
 // Dead in retail (redundant; SoD 3.1 /Od 0x4cd3cb, unconfirmed in
-// Complete): second_is_valid cleared before it is computed.
+// Complete): the next test overwrites the initial false in second_is_valid.
 VA(0x00474690, 0x36B)
 DC_ADDRESS(0x06b66c, 0x410)
 MAC_ADDRESS(0x082810, 0x4a0)  // anchor-callee: CanFit/SeedCombatPosition/GetSpeed + order-map
@@ -423,7 +403,7 @@ void combatManager::SetCombatDirections(int hex)
     for (attack_angle = COMBAT_ATTACK_ANGLE_0;
          attack_angle < COMBAT_ATTACK_ANGLE_COUNT; attack_angle++) {
         attack_cursor[attack_angle] = SELECT_NULL;
-        attack_hex[attack_angle] = -1;
+        attack_hex[attack_angle] = INVALID_HEX_INDEX;
     }
 
     for (attack_angle = COMBAT_ATTACK_ANGLE_0;
@@ -507,6 +487,8 @@ void combatManager::SetCombatDirections(int hex)
         for (j = 0; j < COMBAT_ATTACK_ANGLE_COUNT; j++) {
             if (attack_angle != j) {
                 distance = abs(attack_angle - j);
+                // Retail bug: subtracting from six gives a negative distance
+                // past half a turn, so a farther approach can win.
                 if (distance > 6)
                     distance = 6 - distance;
                 if (attack_cursor[j] != SELECT_NULL && distance < closest) {
@@ -524,32 +506,12 @@ void combatManager::SetCombatDirections(int hex)
 
 VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, SpellID_set)
 
-// The Dreamcast cursor controls between SetCombatDirections and ResetRound
-// include HighlightHex, ValidAttackHex and GetHexXY. SoD and Mac omit
-// those definitions. Complete selects a direction from the mouse position.
+// Pick one of twelve approaches from the mouse position. Even if the
+// pointer stays the same, the stack's destination may change.
 //
-// DC class function types 0x1fd5/0x4c8e declare a void member with three
-// int arguments, without a procedure or inline source row. Complete adds
-// an unsigned-byte "pointer changed" result consumed by ProcessCombatMsg.
-// Its retained body belongs to command.cpp's retail band; no DC header
-// definition or inline qualifier is inferred from that declaration.
-// The standalone retail body is independently fixed by its exact field graph:
-// convert the mouse/hex tuple into one of the twelve SetCombatDirections
-// slots, cache that slot's destination hex, and select its combat cursor frame
-// only when the frame changes.
-// Mac retains the policy wrapper and abs(x), abs(y), in that order.
-// CodeWarrior -O3 preserves three calls in the old abs(y)-guard followed
-// by abs(x)/abs(y) spelling; it does not merge the repeated library call.
-// Mac preserves (GridX - 1)*44 + 58 and the split 86/26 vertical
-// border terms. Parenthesizing both floating casts gives SoD's separate
-// integer loads and Complete's earlier dividend load. Bare casts score
-// 98.59%. Initializing the vertical default before the guard scores 96.07%.
-// Hoisting both conversions above the guard drops Windows to 86.91%
-// and Mac to 87.70%. Double or mixed precision gives Windows 95.31..95.65%.
-// Named float components reproduce the Mac body and stay at 98.59% in VC6.
-// SoD 3.1 /Od 0x4cd7f0 declares the four locals at the top, calls GridY
-// twice (no row local), splits the vertical border into -5 and -21 around
-// the second x subtraction and builds the direction with +=.
+// Dreamcast declares a void member with three int arguments (0x4c8e).
+// ProcessCombatMsg on Windows uses the return value to refresh the
+// pointer. Mac keeps both GridY calls and the split border offsets.
 VA(0x00474a00, 0x198)
 MAC_ADDRESS(0x082cb0, 0x1e8)  // anchor-fields combatDirections/field_132d8 + SetPointer, dc member type 0x4c8e
 bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
@@ -561,14 +523,25 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 
     if (is_computer_action())
         return false;
-    xDifference = x - (GridX(hex) - 1) * 44;
-    xDifference -= 58;
+
+    // Mouse sectors around the target T. Sectors 0 and 1 share the
+    // northeast neighbor, 2 and 3 the east neighbor, and so on.
+    //
+    //           11   0
+    //        10         1
+    //       9            2
+    //              T
+    //       8            3
+    //         7         4
+    //            6   5
+    xDifference = x - (GridX(hex) - 1) * COMBAT_HEX_WIDTH;
+    xDifference -= COMBAT_GRID_LEFT;
     if (!RowIsOdd(GridY(hex)))
-        xDifference -= 22;
-    yDifference = y - 86 - GridY(hex) * 42;
-    yDifference -= 5;
-    xDifference -= 22;
-    yDifference -= 21;
+        xDifference -= COMBAT_HEX_WIDTH / 2;
+    yDifference = y - COMBAT_GRID_TOP - GridY(hex) * COMBAT_HEX_ROW_STEP;
+    yDifference -= COMBAT_HEX_OVERLAP / 2;
+    xDifference -= COMBAT_HEX_WIDTH / 2;
+    yDifference -= COMBAT_HEX_ROW_STEP / 2;
 
     direction = 0;
     if (xDifference < 0) {
@@ -580,10 +553,8 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
         direction += 3;
     }
 
-    // Mac retains abs(x) then abs(y), once each, before the zero guard.
-    // Its coordinate subtraction is retained as separate grid/border terms.
-    // The SoD 3.1 /Od slope (0x4cd8f8) loads both operands before dividing
-    // (fild; fild; fdivp), the checked quotient's form.
+    // Mac takes each absolute value once. SoD 0x4cd8f8 converts both
+    // integers before the division.
     xDifference = abs(xDifference);
     yDifference = abs(yDifference);
     if (yDifference == 0)
@@ -616,10 +587,7 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
     return true;
 }
 
-// The DC line table proves this helper boundary
-// and its two-comparison body. Mac retains the ordinary helper; Complete
-// expands its call into ProcessCombatMsg, where retail tests the adjacent
-// 21..22 pair as a signed range (jl/jg) rather than DC's two equalities.
+// An enemy hero and an arrow tower use the army information pointer.
 DC_ADDRESS(0x06bea4, 0x18)
 MAC_ADDRESS(0x082e98, 0x24)
 DC_LOC(907, 9)
@@ -633,8 +601,7 @@ int combatManager::GetPointer(int inCombatCommand, int iHexIndex)
     return inCombatCommand;
 }
 
-// Mac retains this wrapper at all thirteen command/drawing call sites. The
-// current-army argument is named.
+// Mac retains this shortcut in both command and drawing code.
 VA(0x00474ba0, 0x4A)
 DC_ADDRESS(0x06bebc, 0x1b4)
 MAC_ADDRESS(0x082ebc, 0x64)  // anchor-callee IsQuickCombat + current-army forwarding
@@ -648,38 +615,11 @@ bool combatManager::is_computer_action() const
     return is_computer_action(currentArmy);
 }
 
-// Complete adds this one-argument policy overload. CodeView's full class
-// field lists (method types 0x4354, 0x4ca2 and 0x6700) declare only the
-// nullary method above; that DC body obtains its stack through
-// get_current_army before applying the policy; the retail adapter calls
-// this worker with the explicit army argument.
-
-// THE OPTIONS ARE PREFERENCE FIELDS, NOT STANDALONE GLOBALS. All four
-// dwords this body reads land inside configStruct (retail .bss
-// 0x698758, claimed in misc.cpp): combatCatapult (+0x44),
-// combatBallista (+0x48), combatFirstAidTent (+0x4c) and
-// combatAutoCreatures (+0x3c) - the same five war-machine flags
-// SetDefaultCombatOptions initialises, which is what fixes the DEFAULT
-// arm's field as combatAutoCreatures rather than a catch-all.
-
-// The byte at 0x691209 is advmgr.cpp's gbGoSolo. Nothing here
-// contradicts that TU's reading: the address is a one-byte
-// flag with two independent readers, and both do nothing but test it
-// non-zero (`mov al, byte [0x691209]; test al, al`). The sound guard's
-// `field_84 || gbGoSolo` and this body's `gbGoSolo && field_132b4`
-// are both consistent with a single global "an automated/attract mode is
-// running" latch; neither reader constrains the other, so the name
-// stays soundmgr's.
-
-// CASE ORDER IS THE SOURCE'S, not the case values': ballista/arrow-tower,
-// catapult, first-aid tent, default. Each of the three machine arms repeats
-// the same three guards verbatim.
-
-// Only the artillery arm null-checks the owner. That asymmetry is
-// retail's, not a modelling gap: the catapult and first-aid arms
-// dereference get_owner's result unguarded.
-
-// Use the controlling player, which can change when a stack is hypnotized.
+// Hypnotize can put a stack under the other player's control.
+// Only the artillery check allows a missing hero.
+//
+// Dreamcast has only the no-argument member. SoD 0x4cdb50 and Mac
+// 0x82f20 retain this overload and read the three skill levels directly.
 VA(0x00474bf0, 0x188)
 MAC_ADDRESS(0x082f20, 0x28c)  // anchor-global + retained nullary caller, retail-only overload
 bool combatManager::is_computer_action(const army* currentArmy) const
@@ -734,40 +674,11 @@ bool combatManager::is_computer_action(const army* currentArmy) const
     return iPlayer[side] == -1 || !gpGame->IsHuman(iPlayer[side]);
 }
 
-// The retail identity is closed by the
-// command.obj order slot immediately after is_computer_action, both direct
-// calls from Main, the reference-parameter decorated ABI, and the obstacle
-// diagnostic literal in Dreamcast's line-1348 statement group.
-// The network packet is an unnamed full-expression temporary. DC records
-// only msgTemp as a named local and attributes packet construction and
-// transmission to command.cpp:1176. Both historical compilers accept this
-// address-of-temporary spelling. VC6 then reproduces retail's 0x60 frame:
-// PeekEvent's hidden result at [-0x60,-0x40), msgTemp at [-0x40,-0x20),
-// and the 20-byte placement packet at [-0x20,-0xc). The named packet local
-// control overlays msgTemp with the packet and instead reserves 0x4c.
-// The corrected frame does not establish a missing second use of msgTemp.
-// Moving the identical g_surrenderCost definition from cmbtmgr.cpp into
-// this TU leaves CodeWarrior's external-IL load unchanged; source ownership
-// alone does not recover the native direct-TOC scalar access.
-// Native Mac 0x83920 dispatches the complete 0/1/2 information-mode switch.
-// Keeping the explicit no-info arm gives CodeWarrior the native 1/3 pivot;
-// VC6 improves 94.0588 -> 94.6868% without removing any window helpers.
-// Restore the unchanged -1 sentinel refresh and independently guarded
-// information-window updates (DC 0x6c652..0x6c676, Mac 0x837c8..0x837e4).
-// With the native GetCommand member argument and const-message reference
-// boundary, lane Windows rises 94.6749 -> 94.97%; all 38 available command
-// and combatwindow Mac comparisons hold.
-// Retail's key-down jump table sends scancode 0x48 (keypad 8) to the
-// log-scroll-up arm, not keypad minus.
-// The return/break shape is what C2's constant caching sees (94.97 ->
-// 100%). The right-click branch, the mouse-move and key-down cases, and the
-// spell and retreat buttons return directly; the other widget paths break
-// to the final return. With one shared `return 1` reached from every case,
-// C2 hoists the constant 1 into the entry block and caches it in EDI. With
-// this shape the deselect net-control test no longer keeps 0 in ESI across
-// every button arm: retail loads 0 only in the placement-end arm, and the
-// spell arm's ResetMouse tail cross-jumps into the surrender tail at
-// `test eax,eax`. The inlined GetPointer range test (jl/jg) is retail's form.
+// Dreamcast records msgTemp as the only named local and constructs
+// the placement packet at the send. VC6 gives this temporary, msgTemp
+// and the PeekEvent result separate slots in the 0x60-byte frame.
+// Mac 0x83920 retains all three information settings. A single shared
+// return for every branch makes VC6 save the result across the switch.
 VA(0x00474d80, 0x114D)
 DC_ADDRESS(0x06c070, 0xb08)
 MAC_ADDRESS(0x0831ac, 0xc64)  // exhaustive command order-map + callers + literal/call graph
@@ -778,11 +689,8 @@ int combatManager::ProcessCombatMsg(message& msg)
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
     // Dead in retail (never read; SoD 3.1 /Od 0x4cde51, unconfirmed in
-    // Complete): a result cleared at the top; every path returns 1.
+    // Complete): every path consumes the message without consulting result.
     int result = 0;
-    // Dreamcast places this sole named local in the function frame before
-    // the dispatch switch. Retail's PeekEvent path retains the same
-    // whole-function lifetime even though the default construction folds out.
     message msgTemp;
 
     switch (msg.id) {
@@ -791,7 +699,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             if (msg.codeX == widget::WIDGET_SELECT
                     || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
                 if (msg.codeY == TCombatWindow::COMBAT_FIELD_ID
-                        || msg.codeY == TCombatWindow::COMBAT_LOG_ID)
+                        || msg.codeY == TCombatWindow::COMBAT_CHAT_TEXT_ID)
                     RightClick(lastCellIndex);
                 else
                     mainWindow->ProcessRightSelect(msg);
@@ -806,7 +714,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 
             switch (msg.codeY) {
             case TCombatWindow::COMBAT_FIELD_ID:
-            case TCombatWindow::COMBAT_LOG_ID:
+            case TCombatWindow::COMBAT_CHAT_TEXT_ID:
                 mainWindow->m_heroSubWindows[0]->UnShow();
                 mainWindow->m_heroSubWindows[1]->UnShow();
                 mainWindow->m_creatureSubWindows[0]->UnShow();
@@ -931,10 +839,8 @@ int combatManager::ProcessCombatMsg(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
         }
 
-        // DC 0x6c652..0x6c676 and Mac 0x837c8..0x837e4 distinguish
-        // an unchanged real cell from the unchanged -1 sentinel. The
-        // sentinel still refreshes command state; only information-window
-        // updates require a changed cell.
+        // Refresh the command off the grid even if the pointer was
+        // already off it. A change of hex also hides the old panels.
         if (gridIndex != lastCellIndex || gridIndex == INVALID_HEX_INDEX) {
             if (gridIndex != lastCellIndex) {
                 mainWindow->m_heroSubWindows[0]->UnShow();
@@ -1062,11 +968,11 @@ int combatManager::ProcessCombatMsg(message& msg)
                           !gConfig.iCombatGridLevel, true);
             break;
 
-        case KEYCODE_KP_8:
+        case KEYCODE_UP:
             mainWindow->scroll_rollover(-1);
             break;
 
-        case KEYCODE_KP_2:
+        case KEYCODE_DOWN:
             mainWindow->scroll_rollover(1);
             break;
 
@@ -1106,10 +1012,8 @@ int combatManager::ProcessCombatMsg(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// The DC statement table supplies the
-// round/stack/obstacle loop spine; Complete inserts the placement-phase
-// handoff in front. The DC statement row requires the TurnOffHighlighter
-// call in the placement path.
+// The computer ends placement after an idle pass or when the third
+// pass would begin. end_placement starts the first combat round.
 VA(0x00475ed0, 0x32F)
 DC_ADDRESS(0x06d060, 0x268)
 MAC_ADDRESS(0x083e10, 0x274)  // unique retail body + order-map
@@ -1145,8 +1049,6 @@ void combatManager::ResetRound()
         m_turnSinceLastEnchanter[side]++;
         for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
             army* stack = &Armies[side][slot];
-            // DC 1788 tests creatureType at +0x34; gridIndex is the distinct
-            // field at +0x38.
             if (stack->armyType != eCreatureNone)
                 stack->ResetRound();
         }
@@ -1221,14 +1123,14 @@ int combatManager::CheckWin(message* msg)
         return 0;
 
     bBattleOver = 1;
-    winner = -1;
+    winner = COMBAT_WINNER_NONE;
     if (IsWinner(currControl))
         winner = currControl;
     if (IsWinner(1 - currControl)) {
-        if (winner == -1)
+        if (winner == COMBAT_WINNER_NONE)
             winner = 1 - currControl;
         else
-            winner = -1;
+            winner = COMBAT_WINNER_NONE;
     }
 
     if (SideRetreated[0] || SideRetreated[1])
@@ -1256,9 +1158,7 @@ bool combatManager::is_outside_placement_boundry(int group, int index)
         < BattleTacticsAdvantage * 2 + 15;
 }
 
-// DC command.cpp:1941 selects the two castle-only targets; 1943/1944 checks
-// their fortification level inside that guard, ending in one comparison
-// return.
+// A Citadel adds the keep. Only a Castle has the outer towers.
 VA(0x00476440, 0x50)
 DC_ADDRESS(0x06d548, 0x42)
 MAC_ADDRESS(0x0844b0, 0x84)
@@ -1276,46 +1176,23 @@ bool combatManager::valid_wall_target(TWallTargetId wall)
     return get_wall_strength(wall) > 0;
 }
 
-// E:\gamedcs\command.cpp:1964
-// THE LADDER, in retail's own test order. -1 (no hex) answers 0. A
-// network game in which this side is not under interactive control
-// (gbThisNetHasControl clear) short-circuits the whole thing and answers
-// the bare hover pair SELECT_ARMY_INFO / CBT_ARROW_POINTER. The two hero
-// panels answer SELECT_TENT for the panel that belongs to the side on turn
-// and SELECT_ENEMY_TENT for the other, and SELECT_NULL when that side has
-// no hero at all. Then the two castle structures GetGridIndex
-// answers with pseudo-hexes for, then the real grid.
-
-// VALID_WALL_TARGET IS INLINED THREE TIMES: the fortification guard is
-// hoisted ahead of the pseudo-hex test in the 255 and 254 arms, and in the
-// wall loop both halves of the predicate are kept, which is why the loop
-// body carries the `i == 0 || i == 6` / `i == 7` tier tests verbatim.
-
-// TWO COMPARES look duplicated and are not: `targetSide == currentSide` and
-// `bCreaturePlacement` are each tested twice, as two consecutive ifs on the
-// same condition.
-
-// THE WALL LOOP breaks on the first row whose hex matches, whether or not
-// that row is a legal target.
-
-// SEEDCOMBATPOSITION's `limit` argument is army+0xc4, the speed field of the
-// embedded traits record. Dreamcast line rows 1972/2077 retain
-// hexcell::HasArmy, 2033 retains ValidHex/InInvisibleColumn, and 2080/2181
-// retain army::get_owning_side. One cell receiver serves HasArmy, GetArmy,
-// side/slot and move flags; the wall arm writes slot before side, and
-// newIndex goes into both tower slots. DC command.cpp:2129 passes
-// army::get_controlling_side into the older ShotIsThroughWall signature;
-// Complete's helper takes the army instead.
+// A hover chooses both the pointer and the possible action. The first
+// matching wall section wins the hit test even when already destroyed.
+//
+// Evidence: Dreamcast passes the controlling side to ShotIsThroughWall. Windows
+// passes the stack and seeds movement from its creature speed.
 VA(0x00476490, 0x52A)
 DC_ADDRESS(0x06d58c, 0x3fa)
 MAC_ADDRESS(0x084534, 0x5a4)  // anchor-global
 DC_LOC(1964, 234)
 int combatManager::GetCommand(int newIndex)
 {
-    if (newIndex == -1)
+    if (newIndex == INVALID_HEX_INDEX)
         return SELECT_NULL;
 
     if (gbRemoteOn && gbThisNetHasControl == 0) {
+        // Retail bug: the hero and tower hit codes also reach this test,
+        // even though they lie beyond the cell array.
         hexcell* tcell = &cell[newIndex];
         if (tcell->HasArmy())
             return SELECT_ARMY_INFO;
@@ -1426,8 +1303,6 @@ int combatManager::GetCommand(int newIndex)
             && fortificationLevel > eFortificationNone
             && currControl == 0
             && !InPlacementPhase) {
-        // The counter is TWallTargetId-typed: it is a wall-target id
-        // everywhere it is used.
         for (TWallTargetId wall = eTargetUpperTower; wall < kNumWallTargets;
                 wall = TWallTargetId(wall + 1)) {
             if (newIndex == wallTargets[wall].target_hex) {
@@ -1464,8 +1339,6 @@ int combatManager::GetCommand(int newIndex)
     return SELECT_NULL;
 }
 
-// Wall target 7 and the full-castle targets 0/6 call ViewCastleBallista
-// separately.
 VA(0x004769c0, 0x207)
 DC_ADDRESS(0x06d988, 0x1f0)
 MAC_ADDRESS(0x084ad8, 0x200)
@@ -1518,13 +1391,9 @@ int combatManager::RightClick(int newIndex)
     return 0;
 }
 
-// THE FIVE ORDER CASES all write the same (what, where, how) triple -
-// giNextAction the order code, giNextActionGridIndex the target hex and
-// giNextActionExtra the companion hex - and only the melee case has a real
-// second hex (lastMoveToIndex); the rest park -1 there. The move/fly
-// arm's extra step is the wide-stack shift: when the destination cell's
-// front_move marks it as a tail hex, the anchor moves one column against
-// the stack's facing.
+// A melee order carries two hexes, the target and where to stand.
+// A click on a wide stack's second destination hex moves the anchor
+// one column against the stack's facing.
 VA(0x00476bd0, 0x402)
 DC_ADDRESS(0x06db78, 0x2aa)
 MAC_ADDRESS(0x084cd8, 0x308)
@@ -1639,8 +1508,6 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
         reward.resource = RES_SPELL;
         reward.qualifier = spell;
         if (rewards.size() == 0) {
-            // General text 222 is the "<hero> learns <spell>" opener;
-            // its enum name describes those two arguments.
             msg = format_string((*GameText)[GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT], winningHero->name,
                                 akSpellTraits[spell].m_name);
         } else {
@@ -1676,6 +1543,8 @@ void combatManager::show_looted_artifacts(
     std::vector<type_artifact>& looted_artifacts, int dialog_timeout)
 {
     type_artifact* artifact = looted_artifacts.begin();
+    // Dead in retail (never read; SoD 3.1 /Od 0x4d09b6, confirmed in
+    // Complete): the empty string is constructed and destroyed.
     std::string msg;
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -1702,11 +1571,8 @@ void combatManager::show_looted_artifacts(
     }
 }
 
-// DC command.cpp:2624 assigns min directly to the defender's mana.
-// Complete darkens the screen after FreeArmies; the older port's earlier
-// text drawing and extra results-dialog fade/surface setup are absent.
-// Dreamcast command.cpp:2710 calls mouseManager::Enable after ShowPointer;
-// SoD 3.1 /Od 0x4d108b goes straight on, so the Windows source has no call.
+// Dreamcast restores the mouse with an extra Enable after ShowPointer.
+// SoD 0x4d108b proceeds directly to the rest of the victory sequence.
 VA(0x00477470, 0x58C)
 DC_ADDRESS(0x06e1c8, 0x6d0)
 MAC_ADDRESS(0x0853cc, 0x6e4)
@@ -1745,12 +1611,11 @@ void combatManager::DoVictory(int winningGroup)
             Armies[side][lastAliveSlot].numTroops = 1;
     }
 
-    // Necromancy. The raise is per DEAD STACK, capped at that stack's own
-    // losses, and the hit-point term is the SMALLER of the dead
-    // creature's and the raised creature's - so a necromancer never
-    // profits from killing something tougher than a skeleton.
+    // Raise troops from each stack separately. Count at most the raised
+    // creature's hit points per casualty. If the total rounds down to zero,
+    // any casualties still yield one creature.
     SkeletonsCreated = 0;
-    if (winningGroup != -1 && Heroes[winningGroup]) {
+    if (winningGroup != COMBAT_WINNER_NONE && Heroes[winningGroup]) {
         float necromancyFactor = Heroes[winningGroup]->GetNecromancyFactor(true);
         if (necromancyFactor > 0.0f) {
             skeleton_type =
@@ -1795,10 +1660,9 @@ void combatManager::DoVictory(int winningGroup)
 
     int iExperience = 0;
     std::vector<type_artifact> looted_artifacts;
-    if (winningGroup != -1 && Heroes[winningGroup]) {
+    if (winningGroup != COMBAT_WINNER_NONE && Heroes[winningGroup]) {
         CalculateGainedExperience(winningGroup, &iExperience);
-        // The LOCAL human's experience is awarded later, beside the
-        // results window; a remote or AI winner gets it here.
+        // A local winner gets experience after the results window closes.
         if (!IsLocalHuman[winningGroup])
             Heroes[winningGroup]->GiveExperience(
                 iExperience, !IsLocalHuman[winningGroup], true);
@@ -1806,7 +1670,7 @@ void combatManager::DoVictory(int winningGroup)
         LearnSpellFromEagleEye(winningGroup);
         LootDeadHero(winningGroup, looted_artifacts);
     }
-    if (winningGroup != -1) {
+    if (winningGroup != COMBAT_WINNER_NONE) {
         if (Heroes[winningGroup])
             Heroes[winningGroup]->ApplyBattleWinTemps();
         if (Heroes[iLastAliveSideIndex])
@@ -1825,8 +1689,8 @@ void combatManager::DoVictory(int winningGroup)
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
     gpMouseManager->ShowPointer(false);
     if (!IsQuickCombat()) {
-        gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
-                                                WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->screenBitmap->Darken(0, 0, SCREEN_WIDTH,
+                                                SCREEN_HEIGHT);
         gpWindowManager->UpdateScreen();
     }
 
@@ -1840,7 +1704,7 @@ void combatManager::DoVictory(int winningGroup)
     if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 
-    if (winningGroup != -1 && iPlayer[winningGroup] != -1
+    if (winningGroup != COMBAT_WINNER_NONE && iPlayer[winningGroup] != -1
         && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
         {
             TCombatResultsWindow results_window(
@@ -1868,8 +1732,7 @@ void combatManager::DoVictory(int winningGroup)
     giDialogTimeout = 0;
 }
 
-// currControl is reloaded inside each scan iteration, and the accumulator
-// is divided and multiplied before returning.
+// Drop the odd gold piece before applying the hero's surrender discount.
 VA(0x00477a00, 0xB2)
 DC_ADDRESS(0x06e898, 0xf8)
 MAC_ADDRESS(0x085b14, 0x184)
@@ -1896,9 +1759,8 @@ long combatManager::get_surrender_cost()
     return cost;
 }
 
-// Complete expands DoSurrender in ProcessCombatMsg, its sole caller.
-// Complete also omits the older port's FullUpdate
-// after the modal dialog, as it does in the neighbouring retreat path.
+// Windows omits Dreamcast's FullUpdate after both the surrender and
+// retreat dialogs.
 DC_ADDRESS(0x06e990, 0x80)
 MAC_ADDRESS(0x085c98, 0xd4)
 DC_LOC(2800, 9)
@@ -1912,7 +1774,6 @@ int combatManager::DoSurrender()
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
 
-// SoD 3.1 /Od 0x4d1720 form: one guarding if.
 VA(0x00477ac0, 0x95)
 DC_ADDRESS(0x06ea10, 0x108)
 MAC_ADDRESS(0x085d6c, 0xcc)
@@ -1982,7 +1843,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
             MarkCreatureEffect(cell[highlighterIndex].armyGroup,
                                cell[highlighterIndex].armyIndex);
         highlighterOn = false;
-        highlighterIndex = -1;
+        highlighterIndex = INVALID_HEX_INDEX;
     }
 
     if (currentArmy) {
@@ -2002,7 +1863,6 @@ void combatManager::CheckChangeHighlighter(int current_index)
     DrawFrame(true, true, false, 0, true, false);
 }
 
-// SoD 3.1 /Od 0x4d1b30 form: one guarding if.
 VA(0x00477e10, 0xC2)
 DC_ADDRESS(0x06ed18, 0xa4)
 MAC_ADDRESS(0x086180, 0xfc)
@@ -2018,18 +1878,18 @@ void combatManager::TurnOffHighlighter(bool draw_it)
         }
 
         highlighterOn = false;
-        highlighterIndex = -1;
+        highlighterIndex = INVALID_HEX_INDEX;
         if (draw_it)
             DrawFrame(true, true, false, 0, true, false);
     }
 }
 
-// Complete-only bool is inferred from exclusively 0/1 returns. Mac retains
-// this tower-turn helper. Complete expands it in Main, its only caller.
-// It exits early on a false computer-action policy.
+// A destroyed tower loses its turn. A surviving tower fires
+// automatically unless the player controls it.
 //
-// Evidence: Dreamcast names CheckCastleAttack (command.cpp:2992); the public
-// spelling fits the SoD 3.1 jump table.
+// Dreamcast's void CheckCastleAttack at 0x6edbc fires a whole volley.
+// SoD 0x4d1c10 and Mac retain a Boolean helper for the active tower.
+// Complete expands this newer version in Main.
 MAC_ADDRESS(0x08627c, 0x10c)
 bool combatManager::CheckCastleAttack()
 {
@@ -2040,16 +1900,16 @@ bool combatManager::CheckCastleAttack()
     if (currentArmy->armyType != eCreatureArrowTower)
         return false;
 
-    int wall;
+    TWallSection wall;
     switch (currentArmy->gridIndex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
-        wall = 13;
+        wall = eWallSectionLowerTower;
         break;
     case MAIN_BUILDING_GRIDINDEX:
-        wall = 14;
+        wall = eWallSectionMainBuilding;
         break;
     case UPPER_TOWER_GRIDINDEX:
-        wall = 5;
+        wall = eWallSectionUpperTower;
         break;
     }
 
@@ -2065,10 +1925,7 @@ bool combatManager::CheckCastleAttack()
     return true;
 }
 
-// the Dreamcast roster's CheckGetAIMove slot.
-// get_surrender_cost is inlined here (its standalone copy is retained);
-// IsActive and the canonical surrender helper remain source calls.
-// FullUpdate after each dialog is DC-only.
+// Windows omits Dreamcast's FullUpdate after the surrender dialogs.
 VA(0x00477ee0, 0x3E5)
 DC_ADDRESS(0x06ee60, 0x338)
 MAC_ADDRESS(0x086388, 0x3c4)  // exhaustive command order-map + call graph
@@ -2173,27 +2030,26 @@ void combatManager::GetControl()
     if (mainWindow && mainWindow->m_controlSubWindow) {
         if ((autoCombatOn || gbGoSolo)
                 && is_computer_action()) {
-            static_cast<type_combat_sub_window*>(
-                mainWindow->m_controlSubWindow)->DisableAllButtons();
+            mainWindow->m_controlSubWindow->DisableAllButtons();
             if (autoCombatOn && IsHuman[currControl]) {
                 mainWindow->WidgetClearStatus(
-                    0x7d4, 0x1000);
+                    TCombatWindow::COMBAT_AUTO_COMBAT_ID, widget::WIDGET_DIMMED_NODRAW);
                 mainWindow->WidgetSetStatus(
-                    0x7d4, 0x10);
+                    TCombatWindow::COMBAT_AUTO_COMBAT_ID, widget::WIDGET_HIGHLIGHTED);
             }
         } else if (iPlayer[currControl] >= 0
                 && gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->BroadcastMessage(
-                MESSAGE_WIDGET, 0x0d,
-                0x7d0, iPlayer[currControl]);
+                MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+                TCombatWindow::COMBAT_CONTROL_BACKGROUND_ID, iPlayer[currControl]);
 
             if (!Heroes[1 - currControl] || !Heroes[currControl]
                     || (combatTown && currControl == 1))
                 mainWindow->WidgetSetStatus(
-                    0x7d1, 0x1000);
+                    TCombatWindow::COMBAT_SURRENDER_ID, widget::WIDGET_DIMMED_NODRAW);
             else
                 mainWindow->WidgetClearStatus(
-                    0x7d1, 0x1000);
+                    TCombatWindow::COMBAT_SURRENDER_ID, widget::WIDGET_DIMMED_NODRAW);
 
             if (!Heroes[currControl]
                     || (currControl == 1 && combatTown
@@ -2201,70 +2057,74 @@ void combatManager::GetControl()
                             || !combatTown->HasBuilding(
                                 SPECIAL_BUILDING_ID, true))))
                 mainWindow->WidgetSetStatus(
-                    0x7d2, 0x1000);
+                    TCombatWindow::COMBAT_RETREAT_ID, widget::WIDGET_DIMMED_NODRAW);
             else
                 mainWindow->WidgetClearStatus(
-                    0x7d2, 0x1000);
+                    TCombatWindow::COMBAT_RETREAT_ID, widget::WIDGET_DIMMED_NODRAW);
 
             mainWindow->WidgetClearStatus(
-                0x7d3, 0x1000);
+                TCombatWindow::COMBAT_OPTIONS_ID, widget::WIDGET_DIMMED_NODRAW);
             mainWindow->WidgetClearStatus(
-                0x7d4, 0x10);
+                TCombatWindow::COMBAT_AUTO_COMBAT_ID, widget::WIDGET_HIGHLIGHTED);
 
             if (IsHuman[0] && IsHuman[1])
                 mainWindow->WidgetSetStatus(
-                    0x7d4, 0x1000);
+                    TCombatWindow::COMBAT_AUTO_COMBAT_ID, widget::WIDGET_DIMMED_NODRAW);
             else
                 mainWindow->WidgetClearStatus(
-                    0x7d4, 0x1000);
+                    TCombatWindow::COMBAT_AUTO_COMBAT_ID, widget::WIDGET_DIMMED_NODRAW);
 
             if (InPlacementPhase) {
                 mainWindow->WidgetClearStatus(
-                    0x8fc, 0x1000);
+                    TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, widget::WIDGET_DIMMED_NODRAW);
                 mainWindow->WidgetClearStatus(
-                    0x7802, 0x1000);
+                    TCombatWindow::COMBAT_END_PLACEMENT_ID, widget::WIDGET_DIMMED_NODRAW);
             } else {
                 mainWindow->WidgetClearStatus(
-                    0x7d6, 0x1000);
+                    TCombatWindow::COMBAT_LOG_SCROLL_UP_ID, widget::WIDGET_DIMMED_NODRAW);
                 mainWindow->WidgetClearStatus(
-                    0x7d7, 0x1000);
+                    TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID, widget::WIDGET_DIMMED_NODRAW);
 
                 if ((bSpellsCast[currControl] && !DebugNoSpellLimit)
                         || !Heroes[currControl]
                         || !Heroes[currControl]->IsWieldingArtifact(eArtifactSpellbook)
                         || InPlacementPhase)
                     mainWindow->WidgetSetStatus(
-                        0x7d8, 0x1000);
+                        TCombatWindow::COMBAT_CAST_SPELL_ID, widget::WIDGET_DIMMED_NODRAW);
                 else
                     mainWindow->WidgetClearStatus(
-                        0x7d8, 0x1000);
+                        TCombatWindow::COMBAT_CAST_SPELL_ID, widget::WIDGET_DIMMED_NODRAW);
 
                 if (is_in_second_phase() || InPlacementPhase)
                     mainWindow->WidgetSetStatus(
-                        0x7d9, 0x1000);
+                        TCombatWindow::COMBAT_WAIT_ID, widget::WIDGET_DIMMED_NODRAW);
                 else
                     mainWindow->WidgetClearStatus(
-                        0x7d9, 0x1000);
+                        TCombatWindow::COMBAT_WAIT_ID, widget::WIDGET_DIMMED_NODRAW);
 
+                // During placement, dim Wait again. During a normal turn,
+                // enable Defend.
+                //
+                // Evidence: Both Windows builds use these two different IDs.
                 if (InPlacementPhase)
                     mainWindow->WidgetSetStatus(
-                        0x7d9, 0x1000);
+                        TCombatWindow::COMBAT_WAIT_ID, widget::WIDGET_DIMMED_NODRAW);
                 else
                     mainWindow->WidgetClearStatus(
-                        0x7da, 0x1000);
+                        TCombatWindow::COMBAT_DEFEND_ID, widget::WIDGET_DIMMED_NODRAW);
             }
 
             mainWindow->DrawWindow(
                 false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-            gpWindowManager->UpdateScreen(0, 556, 800, 44);
+            gpWindowManager->UpdateScreen(0, COMBAT_AREA_HEIGHT,
+                SCREEN_WIDTH, SCREEN_HEIGHT - COMBAT_AREA_HEIGHT);
         } else {
-            static_cast<type_combat_sub_window*>(
-                mainWindow->m_controlSubWindow)->DisableAllButtons();
+            mainWindow->m_controlSubWindow->DisableAllButtons();
         }
     }
 
     ResetMouse();
-    giNextAction = 0;
+    giNextAction = COMBAT_ACTION_NONE;
     DoSpellAI();
 }
 
@@ -2290,8 +2150,6 @@ void combatManager::ResetMouse()
     gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 }
 
-// Original process_move_then_attack, DC command.cpp:3365: message& msg,
-// forwarded to CheckWin.
 VA(0x00478900, 0x290)
 DC_ADDRESS(0x06f664, 0x1c0)
 MAC_ADDRESS(0x086dac, 0x1f8)
@@ -2345,7 +2203,6 @@ bool combatManager::process_move_then_attack(message& msg)
     return false;
 }
 
-// Retail +0x61 scales the first-aid factor by the float 25.0 (0x63b76c).
 VA(0x00478b90, 0x1E5)
 DC_ADDRESS(0x06f824, 0x160)
 MAC_ADDRESS(0x086fa4, 0x22c)
@@ -2379,14 +2236,9 @@ void combatManager::process_first_aid(army* current_army)
     }
 }
 
-// The DC statement table fixes the local roles,
-// switch domain and source calls; ResetMouse, ResetCycleTimers and
-// CheckChangeSelector are inlined here. GetName -> GetArmyName,
-// timer/selector calls and the text-resource getters stay; DC3653's max is
-// the by-value int wrapper (?max@@YAHHH@Z). DC3625's extra FullUpdate in
-// the surrender-error arm is absent in Complete, and TestRaiseDoor is
-// called here.
-// SoD 3.1 /Od 0x4d2f10 form: the normal-path result local.
+// SoD 0x4d2f10 keeps the normal return value in a local. Dreamcast
+// uses the two-int max overload and refreshes the screen once more
+// on a failed surrender.
 VA(0x00478d80, 0x1054)
 DC_ADDRESS(0x06f984, 0x82a)
 MAC_ADDRESS(0x0871d0, 0xb3c)  // anchor-callee exhaustive + single-fn gap
@@ -2408,7 +2260,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     if (!IsQuickCombat()) {
         if (giNextAction)
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        UpdateMouseGrid(-1, 1);
+        UpdateMouseGrid(INVALID_HEX_INDEX, 1);
         memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         if (UpdateGrid(0, 0))
             DrawFrame(true, false, false, 0, true, false);
@@ -2602,7 +2454,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
     }
 
-    giNextAction = 0;
+    giNextAction = COMBAT_ACTION_NONE;
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;
         ResetMouse();
@@ -2661,9 +2513,7 @@ void combatManager::ResetCyclingCreatures()
     DrawFrame(true, true, false, 0, true, false);
 }
 
-// Dreamcast command.cpp:3800 is the inner `for` at scope depth 1 (the outer
-// loop has no block), 3802 its first body statement at depth 3 (braced), and
-// 3805 -> 3808 the unbraced fidget test (depth 4 -> 5).
+// Offset each stack's next idle animation from the same clock reading.
 VA(0x00479f30, 0x8B)
 DC_ADDRESS(0x0702bc, 0xda)
 MAC_ADDRESS(0x087e70, 0xa4)
@@ -2688,8 +2538,6 @@ void combatManager::ResetCycleTimers()
         }
 }
 
-// Inlined in ProcessCombatMsg's F5 arm: preference write, frame refresh and
-// WritePrefs.
 DC_ADDRESS(0x070398, 0x28)
 MAC_ADDRESS(0x087f14, 0x44)
 DC_LOC(3819, 5)
@@ -2715,7 +2563,7 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
             && gConfig.iCombatGridLevel == iCombatGridLevel)
         return;
 
-    UpdateMouseGrid(-1, 0);
+    UpdateMouseGrid(INVALID_HEX_INDEX, 0);
     gConfig.bCombatShowEntireGrid = bCombatShowEntireGrid;
     gConfig.bCombatShowMouseHex = bCombatShowMouseHex;
     gConfig.iCombatGridLevel = iCombatGridLevel;
@@ -2729,13 +2577,10 @@ void combatManager::SetCombatGrid(int bCombatShowEntireGrid,
     WritePrefs();
 }
 
-// THE FIZZLE TAIL. ComputeMaxExtent refreshes Extent and
-// AddArmy hands it to the window manager as (left, top,
-// right-left+1, bottom-top+1) - which is what fixes their roles as a
-// left/top/right/bottom rectangle. The save/redraw/fizzle triple around
-// DrawFrame(0,0,0,0,1,0) is what makes a mid-combat summon appear.
-// DC command.cpp:3906/3910 calls WinMgr.h's const-SLimitData-reference
-// overloads.
+// Fade the summoned stack into its updated bounding rectangle.
+//
+// Dreamcast calls the window manager overloads that take an SLimitData
+// by const reference. Its right and bottom edges are inclusive.
 VA(0x0047a100, 0x1CD)
 DC_ADDRESS(0x070474, 0x1dc)
 MAC_ADDRESS(0x088044, 0x2f0)

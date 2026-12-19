@@ -15,7 +15,7 @@
 #include "Editor/Hero.h"
 
 namespace {
-DATA(0x005a30f0) THero::TSkillMasteryTraits aHeroSkillMasteryTraitsImp[kNumMasteries - eMasteryBasic];
+DATA(0x005a30f0) THero::TSkillMasteryTraits aHeroSkillMasteryTraitsImp[kNumMasteries];
 }
 
 DATA(0x0058f1b4) THero::TSkillMasteryTraits* akHeroSkillMasteryTraits = aHeroSkillMasteryTraitsImp;
@@ -31,13 +31,13 @@ void InitializeSkillMasteryTraitsTable()
         throw TRuntimeError();
     int size = 0;
     unsigned int i;
-    for (i = 0; i < kNumMasteries - eMasteryBasic; i++)
+    for (i = 0; i < kNumMasteries; i++)
         size += strlen(pTextResource->GetText(i)) + 1;
     pNames = TAutoArrayPtr<char>(new char[size]);
     if (!pNames.get())
         throw TAllocationFailure();
     char* p = pNames.get();
-    for (i = 0; i < kNumMasteries - eMasteryBasic; i++) {
+    for (i = 0; i < kNumMasteries; i++) {
         const char* text = pTextResource->GetText(i);
         int length = strlen(text) + 1;
         memcpy(p, text, length);

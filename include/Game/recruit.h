@@ -1,16 +1,13 @@
 #ifndef HOMM3_RECRUIT_H
 #define HOMM3_RECRUIT_H
-#include "creaturetype_fwd.h"
 
 #include "va.h"
 
-#include <string.h>
-
+#include "armygrp.h"
+#include "artifact_type.h"
 #include "basemgr.h"
-#include "palette.h"
 #include "window.h"
 
-class armyGroup;
 class button;
 class hero;
 class iconWidget;
@@ -25,10 +22,9 @@ TCreatureType siege_artifact_to_creature(TArtifact engine);
 void QuickViewRecruit(town* newTown, int newDwellingIndex);
 void QuickViewRecruit(enum TCreatureType MonType, short* numMon);
 
-// Recruit-window widget ids, fixed by the constructor's widget ids and by
-// recruitUnit::Main's retail switch tables. The quick-view window reuses
-// the cost, availability and creature-card ids for its own widgets. Names
-// are invented from each widget's role; no native enumerator survives.
+// The full dialog and quick view share IDs for the creature portrait,
+// availability and cost. Four consecutive IDs are reserved for each
+// layer of the creature cards.
 enum ERecruitWidgetId {
     RECRUIT_COST_LABEL_ID = 0x1f4,
     RECRUIT_COST_GOLD_ICON_ID = 0x1f8,
@@ -45,8 +41,6 @@ enum ERecruitWidgetId {
     RECRUIT_TOTAL_GOLD_ID = 0x212,
     RECRUIT_TOTAL_RESOURCE_ID = 0x213,
     RECRUIT_MAXIMUM_ID = 0x214,
-    // Per creature card (slot 0..3): the sprite, the selection frame and
-    // the alignment background beneath them.
     RECRUIT_CREATURE_ICON_0_ID = 0x216,
     RECRUIT_CREATURE_0_ID = 0x21a,
     RECRUIT_CREATURE_1_ID = 0x21b,
@@ -66,37 +60,17 @@ enum ERecruitWidgetId {
     RECRUIT_ACCEPT_ID = 0x7802
 };
 
-// The recruit dialog's own window and its quick-view twin. Both derive
-// DIRECTLY from heroWindow, not from CHeroWindowEx: their retail
-// destructors (0x54fb20 / 0x5516e0) store ONE vptr (0x640c4c /
-// 0x640c7c) and then call heroWindow::~heroWindow (0x5fea80) - an
-// intermediate class with its own vtable would have stored its vptr
-// first. The constructor, add_creature_widgets, Open and Update now close
-// TRecruitWindow's own 0x20-byte tail exactly.
-
-// Three widget handles are byte-proven, by recruitUnit::Update's enable pass
-// (0x550306..0x5503b7): +0x50 is enabled only when
-// numberToBuy != 0 && maxAvail > 0 && !view_only (the confirm
-// control), +0x54 on maxAvail > 0 && !view_only, and +0x58 is the
-// dialog's slider - the same pass drives its SetResolution/SetState
-// slots: m_acceptButton, m_maximumButton and m_quantitySlider (role
-// names; no native spelling). The constructor proves +0x4c is recruit_info and proves
-// +0x50/+0x54 are button pointers: their derived-to-widget conversions
-// materialize the exact temporary consumed by vector<widget*>::push_back.
+// Evidence: both recruit window destructors call heroWindow directly.
+// Open sets m_recruitInfo at 0x54ff28. Update uses the two buttons
+// and slider at +0x50..+0x58, followed by four portrait pointers.
+// The window member names are inferred.
 class TRecruitWindow : public heroWindow {
 public:
     recruitUnit* m_recruitInfo;
-    // Retail ctor 0x54e850 installs RECRUIT_ACCEPT_ID (0x7802) here;
-    // update enables it only for a valid, nonzero purchase quantity.
     button* m_acceptButton;
-    // Same ctor installs RECRUIT_MAXIMUM_ID (0x214) here.
     button* m_maximumButton;
-    // Quantity control: update sets resolution=maxAvail+1 and state=numberToBuy.
-    // These three names are role-derived; no original member names recovered.
+    // One position per quantity from zero through maxAvail.
     slider* m_quantitySlider;
-    // Four creature portraits, byte-proven by
-    // add_creature_widgets' [this + slot*4 + 0x5c] stores. recruitUnit::Open
-    // allocates 0x6c bytes for this class, closing the tail exactly.
     iconWidget* m_creatureWidgets[4];
 
     TRecruitWindow(int x2, int y2, int altResource,
@@ -108,58 +82,30 @@ private:
 };
 SIZE(TRecruitWindow, 0x6c);
 
-// recruit.obj's own .bss 0x69d5f4 - the menu recruitUnit::Open parks
-// before switching to the default one, and the menu ::Close puts back.
-// Spelled through the HMENU handle tag rather than HMENU so this header
-// keeps its promise not to drag <windows.h> into its five consumers.
-extern struct HMENU__* hmnuRecruitSave;
-
 class TRecruitQuickWindow : public heroWindow {
 public:
     TRecruitQuickWindow(int x2, int y2);
     virtual ~TRecruitQuickWindow();
 };
 
-// PROVEN layout. Base is baseManager (0x38): all three retail
-// constructors (0x551350 / 0x551460 / 0x551560) open with
-// `call baseManager::baseManager` (0x44d530) and then store the vptr
-// 0x640c70 at [this], and recruitUnit::Close (0x5502d0) parks
-// baseManager::status at [this+0x34]. Own fields 0x38..0xbb, size
-// 0xbc.
-
-// Every named field below is byte-proven on THIS image; the Dreamcast
-// roster (via the Ghidra struct recovery) supplies only the spellings,
-// and its offsets line up one-for-one:
-//   0x48 type          ctor1/2 store -1, ctor3 stores 0x62, Close
-//                      compares 0x62
-//   0x4c view_only     ctor1/2 store 0 (byte), ctor3 a setne result,
-//                      Update reads it as a byte
-//   0x50 monsterType   ctor arg, indexes the creature-record table
-//   0x54 numAvail      short*; Update stores available[slot] into it
-//   0x58 selectedPos.  ctors zero it, Update reads it as the default
-//                      slot and as a widget-code offset
-//   0x5c-0x68 MonType1..4 / 0x6c-0x78 available[4] - the ctor arg pairs
-//   0x7c thisHero      ctor2 arg; Update passes it to hero::HasArtifact
-//   0x84 goldPerTroop / 0x88 altResource / 0x8c resourcesPerTroop -
-//                      the UpdateCost outputs
-//   0x90 bInTownMainScreen  ctor3 arg, Close reads it
-//   0x98 currArmyGroup / 0x9c bCurrArmyGroupIsTownGarrison - ctor1 args
-//   0xa4 updateNeeded  Close reads it
-//   0xac maxAvail / 0xb0 totalGold / 0xb4 totalResources /
-//   0xb8 numberToBuy   Update computes and displays all four
-// The gaps (0x38, 0x80, 0x94, 0xa0, 0xa8) stay padding: the Dreamcast
-// names them but no retail body reconstructed here touches them.
+// The manager holds up to four creature choices. Each available entry
+// points at the stock to debit for that choice.
+//
+// Evidence: Dreamcast recruitUnit 0x3f7f gives the field names, offsets
+// and access. It declares the default constructor (0x3f88), with no
+// surviving body or known Windows caller. UpdateCost follows maxAvail
+// in the declaration, and Main, Open and Close override inherited slots.
 class recruitUnit : public baseManager {
 public:
-    // Dreamcast's recruitUnit::EWidgetIDs: the creature cards' animation
-    // step in milliseconds.
+    // Milliseconds between creature animation frames.
     enum EWidgetIDs { DELAY = 100 };
 
 private:
-    // Dreamcast array type 0x3dcc: four ints; NH3API agrees at +0x38.
     int CurrentSpriteFrame[4];
 
 public:
+    recruitUnit();
+    recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen);
     recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
         TCreatureType _MonType1, short* _numMon1,
         TCreatureType _MonType2, short* _numMon2,
@@ -171,59 +117,38 @@ public:
         TCreatureType _MonType3, short* _numMon3,
         TCreatureType _MonType4, short* _numMon4);
 
+    // TOWN for a town dwelling, -1 for a hero or an army group.
     int type;
     bool view_only;
     TCreatureType monsterType;
     short* numAvail;
-    int selectedPosition;  // zero-based card index, DC 0x5223 at +0x58
+    int selectedPosition;
     TCreatureType MonType1;
     TCreatureType MonType2;
     TCreatureType MonType3;
     TCreatureType MonType4;
     short* available[4];
     hero* thisHero;
-    // Dreamcast primitive pointer 0x474 and NH3API: int* at +0x80.
     int* availSource;
     long goldPerTroop;
     int altResource;
     int resourcesPerTroop;
     int bInTownMainScreen;
-    // Dreamcast pointer 0x4811 and NH3API: heroWindow* at +0x94.
     heroWindow* errorWin;
     armyGroup* currArmyGroup;
     bool bCurrArmyGroupIsTownGarrison;
-    // Naturally aligned at +0xa0 between the +0x9c flag and +0xa4 updateNeeded.
     int addIndex;
     int updateNeeded;
     int errorExit;
     int maxAvail;
+    void UpdateCost();
     long totalGold;
     int totalResources;
     int numberToBuy;
-    // What opened this recruit. The two dialog flavours above leave -1;
-    // only the town constructor tags itself, and ::Close tests the tag
-    // before it refreshes the town page behind the dialog. The 0x62
-    // spelling is retail's own immediate, stored and compared; the name
-    // is a role name.
-    enum ERecruitSource {
-        RECRUIT_SOURCE_NONE = -1,
-        RECRUIT_SOURCE_TOWN = 0x62
-    };
 
-    recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen);
-
-    // The definition follows GetMonsterCost in recruit.cpp, as Dreamcast's
-    // recruit.cpp line table attests. VC6 auto-inlines this ordinary helper
-    // at the recruitUnit call sites; Mac retains calls to its own body.
-    void UpdateCost();
-    // The three baseManager slots of vtable 0x640c70. Only Close is
-    // reconstructed; the other two are declared so the class is
-    // concrete, which is what `new recruitUnit(...)` at the fort page's
-    // buy button and the refugee camp's frame-built one in events.obj
-    // (0x4a4600) both need.
-    virtual int Open(int newPriority) OVERRIDE;      // slot 0, 0x54fea0
-    virtual void Close() OVERRIDE;                   // slot 1, 0x5502d0
-    virtual int Main(message& msg) OVERRIDE;         // slot 2, 0x550940
+    virtual int Main(message& msg) OVERRIDE;
+    virtual int Open(int newPriority) OVERRIDE;
+    virtual void Close() OVERRIDE;
 
     void Update(bool new_monster, long slot);
     void SetRolloverText(int codeY);

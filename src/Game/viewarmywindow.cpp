@@ -29,57 +29,15 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The two rows of convertID2HelpID's compact 0..15 domain that
-// WindowHandler builds text for instead of reading HELP.TXT.
+// Morale and luck use descriptions built for the current stack.
 const int g_moraleHelpIndex = 9;
 const int g_luckHelpIndex = 10;
 
-// InitializeHelpText fills fifteen rows at 0x6a7458. gMineDescriptions
-// begins immediately afterward at 0x6a74d0. Retail's CAST_SPELL_ID -> 15 mapping
-// below does not prove an additional help row; preserve that dispatch.
-
-// Two ARRAYTXT.TXT runs text.obj's second loader (0x5b9cc0) fills with
-// stride-4 char pointers: 42 rows from 0x6a57bc and 25 from 0x6a532c.
-// Rows 0/1/2 are the positive/neutral/negative descriptor and row 3 is
-// the carrier format both describers hand to format_string; the high
-// row is the "nothing is modifying this" fallback used when the popup's
-// own describer string came back empty. kb.cpp's standalone morale and
-// luck describers (0x4f32a0 / 0x4f3540) read the SAME rows at the same
-// offsets with the same format_string/append shape, which is what fixes
-// both bases and both roles.
-
-// The single-stack popup: one army's whole record laid out over the
-// 298x311 CrStkPU.pcx plate. EH-bearing (`push -1 / push __ehhandler$ /
-// fs:[0]`) with thirteen unwind states, one per live widget allocation
-// plus the two std::string members and the two describer temporaries.
-
-// The mem-init list is what puts retail's vptr store at 0x5f33f0, AFTER
-// both string constructors and the three flag bytes: VC6 lays the list
-// out in DECLARATION order and only then stores the vptr, so
-// ArmyType/ArmySize land ahead of morale_help/luck_help and the three
-// Showing* bytes behind them, exactly as retail has it. morale, luck
-// and Upgrade are NOT in the list - the first two are written from the
-// body just before their icon rows, and Upgrade is never written here
-// at all.
-
-// Remaining nested-inline/lifetime differences are not permission to
-// manufacture compiler work. Earlier bounded controls: mem-init depth 1/2
-// and reserve depth 1/2/3 do not reach the missing nested boundaries;
-// reserve depth 0 instead loses its expansion. Pasting the five widget
-// helpers scores 61.42, an alternate clamp 87.11, and a forwarding vector
-// reserve 88.3837 while also harming the other constructors. Plain vector
-// derivation is byte-flat. Dummy size/capacity expressions and dead calls
-// were rejected, as was extracting an unproven action-slot helper (89.30).
-// Keep the canonical helpers and actual string lifetime boundaries.
-
-// Retail's named call sequence independently fixes controller for the
-// background and damage, owner for morale. The old assignment/pinned
-// operator= discussion was wrong for this battle constructor; the group
-// constructor really does use assignment. No union is needed to work
-// around a de-inlined enum adapter once the owning member is typed.
+// The combat stack includes temporary bonuses. Compare its current
+// values with the base creature traits.
 VA(0x005f3360, 0x7B5)
 DC_ADDRESS(0x190abc, 0x3bc)
-MAC_ADDRESS(0x1ff748, 0x650)  // direct caller + CrStkPU.pcx
+MAC_ADDRESS(0x1ff748, 0x650)
 DC_LOC(55, 70)
 TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
                                  bool show_ok)
@@ -91,26 +49,11 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
       ShowingDismissButton(false),
       ShowingOkButton(show_ok)
 {
-    // The stack's OWN traits row is the copy embedded in army at +0x74
-    // (army.h's sMonInfo slice); the table row is the unmodified one.
     const TCreatureTypeTraits* stackTraits = &this_army->sMonInfo;
     const TCreatureTypeTraits& traits =
         akCreatureTypeTraits[this_army->armyType];
 
-    // At 97.20% (before the 2026-11-29 reorder noted below) every block,
-    // reloc and call agreed, and the sole residual was one stack slot -
-    // retail spills the shooting-attack max to [ebp-0x1c] where we use
-    // [ebp-0x18]. Everything stored before it matched; that offset alone
-    // does not prove another source local.
-    // Unsuccessful isolated probes: hoisting `side`'s declaration (no change -
-    // VC6 slots by first use, not declaration), `int shooting` (96.73,
-    // and the divergence moves earlier), and an added early int (folded
-    // away). DC types the traits local as a reference, which is adopted
-    // above and is byte-neutral.
-    // Complete adds this shooting predicate. Infer bool from canShoot
-    // and the independently proven bool get_adjusted_attack formal, rather
-    // than materializing an unsigned byte and normalizing it again at
-    // the call. VC6 restores the retail call prefix (97.01 -> 97.20).
+    // Show the better of the ranged and melee attacks.
     bool shooting = this_army->can_shoot(NULL);
     int attack = this_army->get_adjusted_attack(NULL, shooting);
     int defense = this_army->get_adjusted_defense(NULL, true);
@@ -122,12 +65,10 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     create_background_widget(this_army->get_controller());
 
-    // DC line 70 calls army::GetName; its canonical inline definition owns
-    // the singular/plural lookup and invalid-type fallback.
     create_name_widget(this_army->GetName());
 
     create_portrait_widget(stackTraits->m_sprite_name,
-                           static_cast<TTownType>(stackTraits->townType), this_army->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                           stackTraits->townType, this_army->numTroops);
     create_attack_widget(traits.attackSkill, attack);
     create_defense_widget(traits.defenseSkill, defense);
     create_shots_widget(*stackTraits, traits.numShots,
@@ -149,17 +90,6 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     bool hasAngelicAlliance = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
         ourTown = gpCombatManager->combatTown;
-    // The owner, both groups, the town and the alignment byte are declared
-    // in this order, and each description takes its value from a local read
-    // of the member.
-    //
-    // Evidence: SoD frame (0x71a1b0) [ebp-0x28] to [ebp-0x48]: side, owner,
-    // enemy hero, group, enemies, town (zeroed at 0x71a422), alignment byte,
-    // then the morale read at 0x71a452 and the luck read at 0x71a4da.
-    // Dreamcast 81..87 lists the town's null row last and reads only the
-    // luck on its own row (102).
-    // DC lines 98/107 append the returned strings, and retail retains the
-    // append calls. Complete reloads ArmyType for each added creature arg.
     int currentMorale = morale;
     morale_help += group->get_morale_description(
         ArmyType, currentMorale, this_hero, ourTown,
@@ -176,15 +106,9 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     if (show_ok)
         create_ok_widget();
 
-    // Complete places the rollover before the Faerie Dragon action slot;
-    // retail calls this builder before the button/blurb branch. The older
-    // DC rows 113/114 instead put its blurb before create_rollover_widget.
-    // WindowHandler retains this widget to retarget its text.
     create_rollover_widget();
 
-    // The bottom-left action slot: the Faerie Dragon's own cast button
-    // when it is this side's turn and the stack still has its spell,
-    // otherwise the creature's special-ability blurb.
+    // The Faerie Dragon's cast button replaces the ability description.
     if (show_ok
             && this_army->get_controlling_side()
                    == gpCombatManager->currControl
@@ -193,7 +117,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
             && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
             74, 236, 48, 34, -1,
-            "Box46x32.pcx",  // pooled with create_upgrade_widget's 0x68c664
+            "Box46x32.pcx",
             0x800));
         Widgets.push_back(new type_func_button(
             75, 237, 48, 36, CAST_SPELL_ID,
@@ -215,27 +139,11 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
 VA_COMPGEN(0x005f3b20, 0x21, SCALAR_DELETING_DTOR, TViewArmyWindow)
 
-// The background's recorded palette-call arms and the morale/luck helpers'
-// owning member stores are positive source facts. DC 229..232's counted
-// influence loop has a braced body (coincident scopes at 231). DC records no
-// widget-vector alias.
-//
-// The garrison/hero-screen popup: one slot of an armyGroup, shown with
-// the owning hero's bonuses folded in and the upgrade/dismiss actions
-// live. Three things separate it from the one-army constructor:
-//  * the traits row is COPIED BY VALUE onto the frame so
-//    hero::applyCreatureStatBonuses can fold the hero's own attack/defense
-//    and artifacts into the copy without touching the table. Every
-//    "modified" column then reads the copy while its "base" column reads
-//    the original traits row through a const reference.
-//  * ShowingUpgradeButton and ShowingDismissButton are NOT in the mem-init
-//    list - each is set to 1 only inside the branch that creates its
-//    button. Only ShowingOkButton is initialised.
-//  * `Upgrade` is written from the BODY, because the !show_ok early
-//    clean-up rewrites its incoming value first.
+// In the army view, apply the hero's bonuses to a local copy of the
+// creature traits.
 VA(0x005f3b50, 0x6B2)
 DC_ADDRESS(0x190e78, 0x614)
-MAC_ADDRESS(0x1ffd98, 0x4f8)  // vtable-store + builder call set + describer pair
+MAC_ADDRESS(0x1ffd98, 0x4f8)
 DC_LOC(140, 120)
 TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
                                  const hero* this_hero, const town* this_town,
@@ -262,8 +170,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
 
     create_background_widget(this_hero);
 
-    // DC line 159 passes the literal 2 to GetArmyName for a plural name.
-    create_name_widget(GetArmyName(ArmyType, 2));
+    create_name_widget(GetArmyName(ArmyType));
 
     create_portrait_widget(traits.m_sprite_name,
                            gpGame->get_creature_alignment(ArmyType),
@@ -309,7 +216,9 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
 
     create_rollover_widget();
 
-    MEMSET_LOCAL(Influence, eSpellNone, sizeof(Influence), 3, i);
+    for (int i = 0; i < NSPELLS; ++i) {
+        Influence[i] = eSpellNone;
+    }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -318,7 +227,6 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
             MemError();
     }
 
-    // The upgrade button greys itself out when the player cannot pay.
     if (upgrade != eCreatureNone) {
         long upgrade_cost[NUM_RESOURCES];
         get_upgrade_cost(ArmyType,
@@ -349,8 +257,6 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
 
     Widgets.reserve(NWIDGETS);
 
-    // No hero owns a bare creature type, so the plate takes the local
-    // player's colours unconditionally.
     create_background_widget(NULL);
     create_name_widget(traits->m_plural_name);
 
@@ -375,8 +281,9 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
 
     create_rollover_widget();
 
-    int i;
-    MEMSET(Influence, eSpellNone, sizeof(Influence), i);
+    for (int i = 0; i < NSPELLS; ++i) {
+        Influence[i] = eSpellNone;
+    }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -451,17 +358,18 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     case HEALTH_REMAINING_ID:
         helpID = 7;
         break;
-    case SPEED_LABEL_ID:  // Retail bug: SPEED_ID's row is 8.
+    // Retail bug: The speed label shows remaining health help.
+    case SPEED_LABEL_ID:
         helpID = 7;
         break;
     case SPEED_ID:
         helpID = 8;
         break;
     case MORALE_ID:
-        helpID = 9;
+        helpID = g_moraleHelpIndex;
         break;
     case LUCK_ID:
-        helpID = 10;
+        helpID = g_luckHelpIndex;
         break;
     case AFFECTING_SPELLS_0_ID:
     case AFFECTING_SPELLS_1_ID:
@@ -474,9 +382,11 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     case UPGRADE_ID:
         helpID = 13;
         break;
-    case ACCEPT_ID:
+    case DIALOG_RETURN_OK:
         helpID = 14;
         break;
+    // Retail bug: Row 15 is past the end of gViewArmyHelp. The two
+    // pointers read by the handler belong to gMineDescriptions.
     case CAST_SPELL_ID:
         return 15;
     default:
@@ -486,7 +396,6 @@ int TViewArmyWindow::convertID2HelpID(int id) const
     return helpID;
 }
 
-// HillFortWindow's right-click path invokes the common quick-view wrapper.
 DC_ADDRESS(0x191764, 0x40)
 MAC_ADDRESS(0x200790, 0x2c)
 DC_LOC(366, 6)
@@ -516,24 +425,9 @@ void TViewArmyWindow::DoModal()
     heroWindow::DoModal(false);
 }
 
-// The popup's whole input surface, in three arms over one message:
-// right-click help, the three action buttons, and the rollover strip -
-// with the creature sprite's animation step as the unconditional tail.
-//
-// The rollover arm's one special case is a spell icon: for the three
-// spells whose effect has no turn count (Bind, Berserk, Disrupting Ray)
-// the strip gets a fixed descriptor instead of Duration.
-//
-// DC lines 412/511-583 prove the shared exit flag.
-// The handler follows the SoD body (0x71b790): the base result declared
-// ahead of the exit flag, basic_string::operator=, a switch on the widget
-// command with the accept case first, the upgrade type passed straight from
-// the member, an index local for the hovered spell slot and the rollover's
-// own offset added before the window's, and TTextResource::operator[] at
-// all nine text lookups.
 VA(0x005f4850, 0x7D7)
 DC_ADDRESS(0x191804, 0x604)
-MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
+MAC_ADDRESS(0x200864, 0x814)
 DC_LOC(404, 205)
 int TViewArmyWindow::WindowHandler(message& msg)
 {
@@ -598,7 +492,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
-            case ACCEPT_ID:
+            case DIALOG_RETURN_OK:
                 bExitFlag = true;
                 break;
             case UPGRADE_ID: {
@@ -607,7 +501,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 get_upgrade_cost(ArmyType, Upgrade,
                                  ArmySize, upgrade_cost);
                 int resource;
-                for (resource = 5; resource >= 0; resource--) {
+                for (resource = GOLD - 1; resource >= WOOD; resource--) {
                     if (upgrade_cost[resource] > 0)
                         break;
                 }
@@ -642,6 +536,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                         && hoverID <= AFFECTING_SPELLS_2_ID
                         && Influence[hoverID - AFFECTING_SPELLS_0_ID] != eSpellNone) {
                         int slot = hoverID - AFFECTING_SPELLS_0_ID;
+                        // These effects have no fixed turn count.
                         if (Influence[slot] == eSpellBind)
                             sprintf(gText,
                                     (*GameText)[GENERAL_TEXT_ARMY_SPELL_UNTIL_FORMAT],
@@ -702,13 +597,8 @@ int TViewArmyWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Complete-only Faerie Dragon cast-button callback, the battle
-// constructor's handler.
-//
-// Evidence: cast_spell, a private static member, fits the SoD 3.1 jump
-// table, as do TViewWorldWindow's two level callbacks.
 VA(0x005f5030, 0x2B)
-MAC_ADDRESS(0x201078, 0x40)  // Complete-only callback: address taken by battle constructor
+MAC_ADDRESS(0x201078, 0x40)
 OD_ADDRESS(0x71c280, 0x4f)
 int TViewArmyWindow::cast_spell(message& msg)
 {
@@ -722,9 +612,6 @@ int TViewArmyWindow::cast_spell(message& msg)
     return 0;
 }
 
-// DC records five separate helpers here at rows 617/635, 809/823 and 917;
-// Mac retains calls to them in this order. All five are inlined in the
-// constructors.
 DC_ADDRESS(0x191e08, 0xc2)
 MAC_ADDRESS(0x2010b8, 0x118)
 DC_LOC(617, 10)
@@ -734,10 +621,6 @@ void TViewArmyWindow::create_background_widget(const hero* this_hero)
         0, 0, 298, 311, BACKGROUND_ID,
         DATA_COMPGEN(0x0068c698, viewArmyPlate, "CrStkPU.pcx"),
         0x800);
-    // DC rows 620/622/623 give each palette arm a single block. SH4 merges
-    // the final call. In the battle constructor, the shared ternary-call probe
-    // changes the following widget insert/GetName schedules. These original
-    // arms recover their retail instructions under VC6.
     if (this_hero != NULL && this_hero->playerOwner >= 0)
         plate->SetPlayerPaletteColors(this_hero->playerOwner);
     else
@@ -756,15 +639,9 @@ void TViewArmyWindow::create_name_widget(const char* name)
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
-// The creature portrait: the town-alignment backdrop, the creature's own
-// animated sprite kept in SpriteWidget, and the stack size printed under
-// them in the popup's one Verd10B row. The count line is suppressed for an
-// empty slot.
-// Keep caller integer domains separate and convert to TTownType at this
-// recovered helper boundary.
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
-MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
+MAC_ADDRESS(0x2012cc, 0x27c)
 OD_ADDRESS(0x71c4e0, 0x1b6)
 DC_LOC(646, 17)
 void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
@@ -792,14 +669,14 @@ void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
 
 VA(0x005f5340, 0x28E)
 DC_ADDRESS(0x192080, 0xde)
-MAC_ADDRESS(0x201548, 0x1f0)  // widget IDs + primary-skill table + format literals
+MAC_ADDRESS(0x201548, 0x1f0)
 OD_ADDRESS(0x71c710, 0x153)
 DC_LOC(671, 10)
 void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
                                            int current_attack_skill)
 {
     Widgets.push_back(new textWidget(
-        154, 48, 122, 17, gStatNames[0], "smalfont.fnt",
+        154, 48, 122, 17, gStatNames[ePriSkillAttack], "smalfont.fnt",
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normal_attack_skill == current_attack_skill)
@@ -815,14 +692,14 @@ void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
 
 VA(0x005f55d0, 0x28E)
 DC_ADDRESS(0x192160, 0x10c)
-MAC_ADDRESS(0x201738, 0x1f0)  // widget IDs + primary-skill table + format literals
+MAC_ADDRESS(0x201738, 0x1f0)
 OD_ADDRESS(0x71c8c0, 0x153)
 DC_LOC(689, 10)
 void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
                                             int current_defense_skill)
 {
     Widgets.push_back(new textWidget(
-        154, 66, 122, 17, gStatNames[1], "smalfont.fnt",
+        154, 66, 122, 17, gStatNames[ePriSkillDefense], "smalfont.fnt",
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normal_defense_skill == current_defense_skill)
@@ -837,19 +714,10 @@ void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
-// The damage row prints a single number when the creature's low and high
-// bounds agree and a "low - high" range otherwise. The one creature whose
-// damage is not the table's is the BALLISTA: its bounds are scaled by the
-// wielding hero's Attack skill, which is why the builder takes a hero at
-// all. Both `+ 1` factors use the hero's Attack skill.
-//
-// DC 707 types traits as const TCreatureTypeTraits&, and row 708 calls
-// TTextResource::operator[]; the shots helper has the same reference/accessor
-// evidence at rows 735/738.
-//
+// The hero's Attack skill multiplies both ends of a Ballista's damage range.
 VA(0x005f5860, 0x2C2)
 DC_ADDRESS(0x19226c, 0x154)
-MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
+MAC_ADDRESS(0x201928, 0x270)
 OD_ADDRESS(0x71ca70, 0x1ae)
 DC_LOC(707, 20)
 void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
@@ -881,12 +749,9 @@ void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
-// The ammunition row exists only for a shooter: a melee stack gets neither
-// the label nor the count. Inside, the base/modified pair is the same
-// presentation the primary skills use, on one shared y.
 VA(0x005f5b30, 0x29D)
 DC_ADDRESS(0x1923c0, 0xf0)
-MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literals
+MAC_ADDRESS(0x201b98, 0x210)
 OD_ADDRESS(0x71cc90, 0x16f)
 DC_LOC(735, 13)
 void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
@@ -913,7 +778,7 @@ void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
 
 VA(0x005f5dd0, 0x297)
 DC_ADDRESS(0x1924b0, 0x122)
-MAC_ADDRESS(0x201da8, 0x204)  // widget IDs + text-record field + format literals
+MAC_ADDRESS(0x201da8, 0x204)
 OD_ADDRESS(0x71ce60, 0x15e)
 DC_LOC(756, 10)
 void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
@@ -938,7 +803,7 @@ void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
 
 VA(0x005f6070, 0x27D)
 DC_ADDRESS(0x1925d4, 0x100)
-MAC_ADDRESS(0x201fac, 0x1e0)  // widget IDs + text-record field + integer format
+MAC_ADDRESS(0x201fac, 0x1e0)
 OD_ADDRESS(0x71d020, 0x140)
 DC_LOC(774, 7)
 void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
@@ -959,7 +824,7 @@ void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
 
 VA(0x005f62f0, 0x2BE)
 DC_ADDRESS(0x1926d4, 0x100)
-MAC_ADDRESS(0x20218c, 0x240)  // widget IDs + text-record field + clamped formats
+MAC_ADDRESS(0x20218c, 0x240)
 OD_ADDRESS(0x71d1b0, 0x186)
 DC_LOC(789, 12)
 void TViewArmyWindow::create_speed_widget(int normal_speed,
@@ -984,9 +849,6 @@ void TViewArmyWindow::create_speed_widget(int normal_speed,
         font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 }
 
-// DC stores the member before allocation and reloads it for limit; the
-// helper owns this store. The group constructor uses the same canonical
-// helper.
 DC_ADDRESS(0x1927d4, 0xb8)
 MAC_ADDRESS(0x2023cc, 0x130)
 DC_LOC(809, 6)
@@ -999,7 +861,6 @@ void TViewArmyWindow::create_morale_widget(int new_morale)
         limit(-3, morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 }
 
-// DC shows the same store-then-reload ownership as create_morale_widget.
 DC_ADDRESS(0x19288c, 0x74)
 MAC_ADDRESS(0x2024fc, 0x130)
 DC_LOC(823, 5)
@@ -1013,11 +874,10 @@ void TViewArmyWindow::create_luck_widget(int new_luck)
         iconWidget::ICON_STYLE_PLAIN));
 }
 
-// DC lines 849--862 prove an xp-controlled three-slot loop, natural deque
-// subscripting and separate advances of the widget id, queue index and x.
+// Show the three most recent spell effects.
 VA(0x005f65b0, 0x2B5)
 DC_ADDRESS(0x192900, 0x128)
-MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids
+MAC_ADDRESS(0x20262c, 0x1b0)
 OD_ADDRESS(0x71d5a0, 0x1a9)
 DC_LOC(837, 26)
 void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
@@ -1028,13 +888,12 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
     int widgetHeight = 36;
     int widgetStep = 52;
     int widgetId = AFFECTING_SPELLS_0_ID;
-    // DC 0x19292e calls includes.h's by-value max.
     unsigned int spell = max(
         0, static_cast<int>(this_army->SpellInfluenceQueue.size()) - NSPELLS);
 
     for (int xp = 0; xp < NSPELLS; ++xp) {
         if (spell < this_army->SpellInfluenceQueue.size()) {
-            Influence[xp] = static_cast<SpellID>(this_army->SpellInfluenceQueue[spell]);
+            Influence[xp] = this_army->SpellInfluenceQueue[spell];
             Duration[xp] = this_army->get_spell_time(Influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, widgetY, widgetWidth, widgetHeight, widgetId,
@@ -1063,7 +922,7 @@ void TViewArmyWindow::create_ok_widget()
         0x800));
 
     button* accept = new button(
-        216, 238, 64, 30, ACCEPT_ID,
+        216, 238, 64, 30, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0068c6ac, viewArmyOkButton, "iOKAY.def"),
         0, 1, false, 0, 2);
     accept->set_hotkey(KEYCODE_ESCAPE);
@@ -1123,12 +982,8 @@ void TViewArmyWindow::create_rollover_widget()
     Widgets.push_back(RolloverWidget);
 }
 
-// COMDAT pairing: basic_string<char>::assign(const basic_string&, size_t,
-// size_t).
 VA_COMPGEN(0x00404860, 0x210, BASIC_STRING_ASSIGN_STR, char)
 
 VA_COMPGEN(0x00404bc0, 0x06, BASIC_STRING_MAX_SIZE, char)
 
-// COMDAT pairing: basic_string<char>::_Split - the reference-count split that
-// assign/_Freeze reach.
 VA_COMPGEN(0x00404ce0, 0xD8, BASIC_STRING_SPLIT, char)

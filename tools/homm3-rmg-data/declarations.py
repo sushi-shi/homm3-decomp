@@ -18,16 +18,16 @@ DOMAIN_TYPES = (
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'type_quest_type', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
-    'TRoadType', 'TRiverType', 'TLineShape', 'THeroID', 'TCreatureType',
+    'TRoadType', 'TRiverType', 'TLineShape', 'EPlayerCount', 'THeroID', 'TCreatureType',
     'TGroundShape', 'TTransType',
 )
 RECORDS = (
     'type_map_generator', 'TRmgTerrainTransitionEntry',
     'TCreatureTypeTraits', 'TSpellTraits', 'THeroTraits',
-    'TCombinationArtifact', 'TArtifactSlotMask',
+    'TArtifactComboTraits', 'TArtifactSlotMask',
 )
-CONSTRUCTED_RECORDS = frozenset(('TCombinationArtifact', 'TArtifactSlotMask'))
-CONSTANTS = ('ADVENTURE_OBJECT_TRAIT_COUNT', 'TOWN_DWELLING_COUNT')
+CONSTRUCTED_RECORDS = frozenset(('TArtifactComboTraits', 'TArtifactSlotMask'))
+CONSTANTS = ('ADVENTURE_OBJECT_TRAIT_COUNT', 'kNumCreatureTypesPerTown')
 DECLARATIONS = frozenset((cx.CursorKind.ENUM_DECL, cx.CursorKind.STRUCT_DECL,
                          cx.CursorKind.CLASS_DECL, cx.CursorKind.TYPEDEF_DECL))
 
@@ -259,6 +259,5 @@ def generate(sources):
     return ('// Generated from ordinary game declarations; do not edit.\n'
             '#ifndef HOMM3_RMG_GENERATED_DECLARATIONS_H\n'
             '#define HOMM3_RMG_GENERATED_DECLARATIONS_H\n'
-            '#include "homm3_int.h"\n'
             '#ifndef HOMM3_RMG_BINDGEN\n#include <bitset>\n#endif\n\n'
             + '\n'.join(declarations.output) + '\n#endif\n')

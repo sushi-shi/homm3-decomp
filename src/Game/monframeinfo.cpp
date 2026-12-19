@@ -1,4 +1,3 @@
-// 2 functions in link order.
 #include "creaturetablerows.h"
 #include "va.h"
 
@@ -14,19 +13,14 @@
 static void InitializeCreatureAnimationTraits(int id,
     const std::vector<char*, std::allocator<char*> >& row);
 
-// The parse target. File-static (the Dreamcast dump publishes only the
-// gMonFrameInfo reference below, never the array); name provisional.
-// Extent proof: bss 0x6998e0 up to mousemgr.cpp's timer latches at
-// 0x69ca18 is exactly 150 * 0x54.
+// CRANIM.TXT fills the 149 entries through the ammo cart. The arrow
+// tower has no animation row.
 DATA(0x006998e0)
-static SMonFrameInfo g_monFrameInfoTable[150];
+static SMonFrameInfo g_monFrameInfoTable[kNumCreatureAndSiegeWeaponTypes];
 
-// The const-reference view the rest of the game reads. Retail keeps it as
-// the .data cell 0x67ff24 -> 0x6998e0, directly before this TU's
-// "cranim.txt" literal (monframeinfo.obj's whole .data contribution).
-// The DC bound is 122 (RoE-era roster); retail's extent proves 150.
+// Readers share a read-only reference to the populated table.
 DATA(0x0067ff24)
-const SMonFrameInfo (&gMonFrameInfo)[150] = g_monFrameInfoTable;
+const SMonFrameInfo (&gMonFrameInfo)[kNumCreatureAndSiegeWeaponTypes] = g_monFrameInfoTable;
 
 VA(0x0050c810, 0x1E9)
 DC_ADDRESS(0x0fe598, 0x1cc)
@@ -38,6 +32,8 @@ bool InitializeCreatureAnimationTraitsTable()
         DATA_COMPGEN(0x0067ff28, cranimSpreadsheetName, "cranim.txt"));
     if (!sheet)
         return false;
+    // Retail bug: The last four rows read are 180..183. This check also
+    // accepts a truncated table with only 179..183 rows.
     if (sheet->GetNumberOfRows() < 179) {
         ResourceManager::Dispose(sheet);
         return false;
@@ -112,7 +108,7 @@ bool InitializeCreatureAnimationTraitsTable()
         ++row;
     }
     row += 3;
-    for (t = 0; t < WAR_MACHINE_ROWS - 1; ++t) {
+    for (t = 0; t < kNumSiegeWeaponTypes; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;

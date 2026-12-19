@@ -144,7 +144,7 @@ pub(super) fn write(
     let heroes = if expansion(version) {
         raw::kNumHeroes as usize
     } else {
-        raw::RMG_ROE_HERO_COUNT as usize
+        raw::kNumRoEHeroes as usize
     };
     out.bits(
         HeroId::all()

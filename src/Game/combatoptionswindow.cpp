@@ -18,13 +18,10 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Source-private in the Dreamcast compiland. Retail's constructor stores the
-// active dialog here and its destructor clears it before widget teardown.
-// Name fits retail's .bss order; no native spelling.
+// The callback uses this pointer only while the dialog is open.
+// Dreamcast has the same file-local pointer at 0x1e18d4 without a name.
 DATA(0x00694f90) static TCombatOptionsWindow* g_combatOptionsScreen;
 
-// The shared Help.txt table is owned and filled by text.cpp; column 1
-// (right-click) is read.
 VA(0x0046e3b0, 0x1320)
 DC_ADDRESS(0x066c48, 0xd64)
 MAC_ADDRESS(0x07b3b0, 0x2068)
@@ -48,11 +45,12 @@ TCombatOptionsWindow::TCombatOptionsWindow()
 
     button* accept = new button(
         357, 359, 100, 48, DIALOG_RETURN_OK, "soretrn.def",
-        1, 0, false, 28, 2);
+        1, 0, false, KEYCODE_ENTER, 2);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
-    for (int i = 0; i < 10; ++i)
+    int i;
+    for (i = 0; i < 10; ++i)
         Widgets.push_back(new iconWidget(
             29 + i * 19, 303, 18, 36,
             i + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
@@ -173,8 +171,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
             MemError();
     }
 
-    // As in systemoptionswindow.cpp, DC calls send_message directly for the
-    // slider highlight (set_visible is always an out-of-line call there).
+    // The volume sliders send status messages directly, as in System Options.
     for (i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
         GetWidget(i)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
@@ -231,7 +228,6 @@ TCombatOptionsWindow::~TCombatOptionsWindow()
         delete *it;
 }
 
-// Inlined into CombatOptionsWindowHandler.
 DC_ADDRESS(0x067a14, 0x2c)
 MAC_ADDRESS(0x07d4cc, 0x40)
 DC_LOC(194, 9)
@@ -262,9 +258,7 @@ void TCombatOptionsWindow::DoModal()
         WritePrefs();
 }
 
-// The four highlight helpers are present out of line on Dreamcast and
-// inlined at every Complete use; they are real source, not open-coded
-// loops.
+// Dreamcast and Mac keep the four helpers below. Complete inlines them.
 DC_ADDRESS(0x067a78, 0x52)
 MAC_ADDRESS(0x07d56c, 0x78)
 DC_LOC(230, 6)
@@ -304,23 +298,15 @@ void TCombatOptionsWindow::HighlightMouseShadow()
         gConfig.bCombatShowMouseHex);
 }
 
-// UpdateCombatOptions (DC 0x68098, combatoptionswindow.cpp:651..654), below
-// the handler. The helper only redraws when bFirstUpdate
-// is zero; preference-member writes belong to the individual handler cases.
-// Its original source position is after the handler.
-// E:\gamedcs\combatoptionswindow.cpp:278
-
-// DC initializes an exit flag, records preference changes within the
-// selected case, and tests both before the redraw/message tails (lines
-// 627-639); the per-arm audio-error exits are retained.
+// Each change updates the controls immediately. DoModal writes preferences
+// once, on closing the dialog.
 VA(0x0046f7b0, 0x72A)
 DC_ADDRESS(0x067b7c, 0x51c)
 MAC_ADDRESS(0x07d680, 0x6f4)  // DoModal address-take + complete message CFG
 DC_LOC(278, 362)
 static int CombatOptionsWindowHandler(message& msg)
 {
-    // Dreamcast's local static; neither build reads it. Retail keeps its -1
-    // cell at the head of this unit's .data, ahead of the unit's literals.
+    // Dead in retail (never read; confirmed in Complete): the last hover ID remains at -1.
     DATA(0x006700ec) static int lastIMHoverID = -1;
     int i;
     bool exitFlag = false;
@@ -335,6 +321,7 @@ static int CombatOptionsWindowHandler(message& msg)
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
+        // Mac 0x7d74c also skips to the common exit for a key press.
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_SELECT: {
@@ -549,7 +536,8 @@ static int CombatOptionsWindowHandler(message& msg)
                             TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
-                        gConfig.iCombatViewArmy = 0;
+                        gConfig.iCombatViewArmy =
+                            TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
                     }
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::CREATURE_INFO_STATS_ID)->send_message(
@@ -569,7 +557,8 @@ static int CombatOptionsWindowHandler(message& msg)
                             TCombatOptionsWindow::CREATURE_INFO_STATS_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
-                        gConfig.iCombatViewArmy = 0;
+                        gConfig.iCombatViewArmy =
+                            TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
                     }
                     g_combatOptionsScreen->GetWidget(
                         TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)->send_message(
@@ -607,7 +596,6 @@ static int CombatOptionsWindowHandler(message& msg)
                 if (prefsChanged)
                     UpdateCombatOptions(0);
             }
-
         }
         break;
         }
@@ -622,7 +610,6 @@ static int CombatOptionsWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// DC combatoptionswindow.cpp:651..654, source-private ordinary helper.
 DC_ADDRESS(0x068098, 0x38)
 MAC_ADDRESS(0x07dd74, 0x4c)
 DC_LOC(651, 4)
@@ -633,5 +620,3 @@ static void UpdateCombatOptions(int bFirstUpdate)
             heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
-
-// E:\gamedcs\combatoptionswindow.cpp:171

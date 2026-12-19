@@ -6,7 +6,6 @@
 
 #include "dialogbox.h"
 #include "kbwin.h"
-#include "includes.h"
 #include "message.h"
 #include "remote.h"
 #include "town_type.h"
@@ -16,11 +15,9 @@
 class CSprite;
 class Bitmap816;
 
-// The shared base of the four single-selection dialogs. Never directly
-// instantiated (no own retail vtable): its ctor, Add and ExitDialog are all
-// inlined into the derived dialogs, and only handle_message (slot 3 of every
-// derived vtable, 0x575430) survives out of line. Adds one byte, gameMode,
-// at +0x54 - the first byte past the 0x54-byte TDialogBox base.
+// Right-click popups for a bonus, hero, town or team list.
+// Releasing the button closes the popup. A network abort can
+// close it first while the player is still holding the button.
 class CSingleSelPopup : public TDialogBox {
 public:
     bool m_gameMode;
@@ -33,8 +30,7 @@ public:
         m_gameMode = newGameMode;
     }
 
-    // Inlined into every CreateWin: push the widget onto the window's vector
-    // and register it with priority -1.
+    // Keep the widget for destruction and register it for display.
     DC_ADDRESS(0x12eef4, 0x34)
     DC_LOC(39, 4)
     void Add(widget* w)
@@ -65,7 +61,7 @@ public:
         return heroWindow::handle_message(msg);
     }
 
-    // Inlined at both handle_message exits with this message rewrite.
+    // Save the original codeY before forwarding the close message.
     DC_ADDRESS(0x12efc0, 0x1c)
     DC_LOC(75, 5)
     int ExitDialog(message& msg)
@@ -74,68 +70,62 @@ public:
         gpWindowManager->dialogReturn = msg.codeY;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        return 2;
+        return MESSAGE_DISPATCH_FORWARD;
     }
-
 };
 
-// A bare rectangular click target. Retail's 0x575220 ctor calls
-// ??0widget@@QAE@XZ (the default base ctor) and writes x/y/width/height/id
-// straight into the widget base (DC's trailing `focus` byte is not a retail
-// parameter: `ret 0x14` is five dwords). Vtable 0x6419a4; zBufferDraw/Draw
-// are folded shared empties (0x404140 / 0x404df0); their canonical
-// source bodies remain here. The deleting dtor tail-jumps to ~widget.
+// A hit target over artwork drawn by the parent window.
+//
+// Evidence: the Dreamcast constructor takes a final focus flag.
+// Windows 0x575220 and Android 0x1ce92c have five arguments.
 class CHotspotWidget : public widget {
 public:
     CHotspotWidget(int xPos, int yPos, int w, int h, int widgetId);
-    virtual int Main(message& msg);  // slot 2
+    virtual int Main(message& msg);
 
     DC_ADDRESS(0x12f010, 0x4)
-    DC_LOC(120, 1)  // DC stub
+    DC_LOC(120, 1)
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const {}
 
     DC_ADDRESS(0x12f014, 0x4)
-    DC_LOC(121, 1)  // DC stub
+    DC_LOC(121, 1)
     virtual void Draw() const {}
 };
 
-// The four dialogs. Each ctor pushes 0x12 through TDialogBox, stores its own
-// vtable and the gameMode byte (the inlined CSingleSelPopup ctor). None adds
-// storage except CTeamAlignmentDlg (its team table below).
-// None of the three declares a destructor: scenarioinfo.obj's
-// ProcessRightSelect destroys all four dialogs with a direct
-// `call ??1TDialogBox` (0x48fe90), which is what the 5-byte IMPLICIT_DTOR
-// representative at 0x576530 inlines to.  An explicit empty body inserts a
-// vptr store and emits an out-of-line ??1C*Dlg the caller would have to call
-// instead - the same rule the CTeamAlignmentDlg claim already records.
+// Evidence: all four dialog destructors reduce to a call to
+// ~TDialogBox in ProcessRightSelect. Explicit empty destructors add
+// a vtable write and separate calls.
 class CBonusDlg : public CSingleSelPopup {
 public:
     CBonusDlg(bool newGameMode);
-    bool CreateWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description);
-    bool CreateWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description);
+    bool CreateWin(const char* title, CSprite* sprite, int frame,
+                   const char* botTitle, const char* description);
+    bool CreateWin(const char* title, Bitmap816* pImage,
+                   const char* botTitle, const char* description);
 };
 
 class CHeroDlg : public CSingleSelPopup {
 public:
     CHeroDlg(bool newGameMode);
-    bool CreateWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc);
+    bool CreateWin(Bitmap816* heroPick, const char* heroName,
+                   CSprite* specialtyIcon, int frame,
+                   const char* specialtyName, const char* desc);
 };
 
 class CTownDlg : public CSingleSelPopup {
 public:
-    CTownDlg(bool newGameMode);        // retail 0x575e10
+    CTownDlg(bool newGameMode);
     bool CreateWin(CSprite* town, int frame, TTownType townType);
 };
 
-// The team-alignment picker adds a team-mask table at +0x58 and a count at
-// +0x78, byte-proven by GetTeams (rep stosd over [+0x58..+0x78], count at
-// [+0x78]).
+// Teams are numbered by the first active player on each team.
+// Each mask uses the original player colors as bit positions.
 class CTeamAlignmentDlg : public CSingleSelPopup {
 public:
     int teams[kNumPlayers];
     int teamCount;
 
-    CTeamAlignmentDlg(bool newGameMode);  // retail 0x5764d0
+    CTeamAlignmentDlg(bool newGameMode);
     bool CreateWin();
 
 protected:

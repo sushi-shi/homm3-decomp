@@ -15,7 +15,8 @@
 
 #include "va.h"
 #include "exceptions.h"
-#include "ownership.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "Editor/MapEditorText.h"

@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Retail army.obj emits GetArmyName immediately before get_controlling_side.
 #include "creaturetype.h"
 #include "army.h"
 
@@ -40,16 +39,13 @@
 #include "townmgr.h"
 #include "winmgr.h"
 
-// Retail scalar state; startup initial values come from the pinned image.
 DATA(0x00660868) int giWalkingFrom = -1;
 DATA(0x0066086c) int giWalkingFrom2 = -1;
 DATA(0x00660870) int giWalkingTo = -1;
 DATA(0x00660874) int giWalkingTo2 = -1;
-// Retail table initializers, in the layouts used by their named consumers.
+// Walk around both halves of a double-wide creature in ring order.
 DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
 DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
-// Defined with a zero: retail lays it out behind army's walk-ordered .bss
-// (docs/vc6/data-layout.md), and Dreamcast's army.cpp keeps it in .data.
 DATA(0x00693858) int giWalkingYMod = 0;
 
 #ifdef min
@@ -93,10 +89,7 @@ army::~army()
 {
 }
 
-// Inlined in Init and ResetRound. DC line 80 increments the Griffin
-// allowance.
-// Mac 0x48e90 reads COUNTERSTRIKE at +0x280; DC set_retaliation_count makes
-// no get_spell_time call (see army.h get_spell_time), so the row is read directly.
+// Royal griffins use a large fixed count for unlimited retaliation.
 DC_ADDRESS(0x0437ac, 0x84)
 MAC_ADDRESS(0x048e5c, 0x68)
 DC_LOC(77, 14)
@@ -139,8 +132,6 @@ void army::stop_sample(army::TSampleID id)
         gpSoundManager->StopSample(armySample[id]->memSample.memHSample);
 }
 
-// SoD 0x478f30 lies between stop_sample and InitClean, before the
-// first call in range_attack. Complete expands this ordinary method.
 DC_ADDRESS(0x0438a8, 0x3e)
 MAC_ADDRESS(0x048f98, 0x70)
 DC_LOC(109, 6)
@@ -152,10 +143,7 @@ void army::WaitSample(army::TSampleID which)
         gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
 }
 
-// Put the stack back to its "loaded but not in a battle" state: drop
-// every sound and the sprite, wipe the standing-spell row and the
-// spell queue, reset the scalars that mean "nothing here", and empty
-// both aura lists.
+// Reset transient combat state before assigning this stack to a battle.
 VA(0x0043d5c0, 0x166)
 DC_ADDRESS(0x0438e8, 0xc8)
 MAC_ADDRESS(0x049008, 0x100)  // anchor-bracket + arity
@@ -186,7 +174,6 @@ void army::InitClean()
     aura_clients.clear();
 }
 
-// SoD 3.1 /Od 0x479120 copies the traits into sMonInfo with no pointer local.
 VA(0x0043d730, 0x17D)
 DC_ADDRESS(0x0439b0, 0x3ea)
 MAC_ADDRESS(0x049108, 0x1d8)
@@ -239,9 +226,10 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     poison_penalty = 1.0f;
 }
 
-// DC records hexcell& back_cell. Both side stores read group
-// directly: DC Init has no get_owning_side call.
-// Complete/Mac add_aura precedes retaliation setup, unlike the older DC order.
+// Register the aura before setting up retaliation.
+//
+// Evidence: Mac follows the Windows sequence.
+// Dreamcast does these in the opposite order.
 VA(0x0043d8b0, 0x135)
 DC_ADDRESS(0x043d9c, 0xe4)
 MAC_ADDRESS(0x0492e0, 0x13c)
@@ -271,8 +259,6 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
     set_retaliation_count();
 }
 
-// SoD 3.1 /Od 0x479540 stores each GetSample/GetSprite result straight into
-// its member; its only named locals are the loop index and missileName.
 VA(0x0043d9f0, 0x525)
 DC_ADDRESS(0x043e80, 0x3ca)
 MAC_ADDRESS(0x04941c, 0x774)
@@ -360,7 +346,7 @@ void army::LoadResources()
         if (armySample[i]) {
             armySample[i]->memSample.memVolume = 64;
             armySample[i]->memSample.memCindex = 3;
-            armySample[i]->memSample.memLooping = i != 0;
+            armySample[i]->memSample.memLooping = i != WALK_SAMPLE;
         }
     }
 
@@ -474,7 +460,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
 {
     int luck = 0;
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
-        // Cursed ground: no luck at all.
+        // Cursed ground cancels luck.
     } else if ((ownerHero && ownerHero->IsWieldingArtifact(
                     eArtifactHourglassOfTheEvilHour))
                || (otherHero && otherHero->IsWieldingArtifact(
@@ -502,10 +488,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
     iLuck = luck;
 }
 
-// Complete extends the DC signature with a seventh, byte-wide alignment gate.
-// SetLuck and SetMorale are the /Od SoD 3.1 bodies (0x479d20, 0x479ee0):
-// each disqualifier is its own empty arm that jumps to the store, and the
-// army group's value is added to the zero start (Dreamcast's add too).
+// Windows passes a separate flag for the Angelic Alliance.
 VA(0x0043e000, 0x139)
 DC_ADDRESS(0x0443b4, 0xf4)
 MAC_ADDRESS(0x049ce0, 0x1f4)
@@ -518,7 +501,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 {
     int morale = 0;
     if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
-        // Cursed ground: no morale at all.
+        // Cursed ground cancels morale.
     } else if (Is(creatureNoMorale)) {
         // Undead, elementals and the like have none either.
     } else {
@@ -567,22 +550,12 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
     iMorale = morale;
 }
 
-// One stack onto the combat buffer: the MirrorImage slide pair joins
-// the caller's point, a mid-step walk displacement (44/42 pixels per
-// full walk cycle, halved on the diagonals, the vertical half
-// published through giWalkingYMod), then - unless only the count box
-// is wanted - the highlight color (hover 0x70, selector 0x60, area
-// effect 0x70, read out of gSystemPalette), one of four palette tints
-// under the /GX frame (creatureRedColoring's rolling AdjustHSV over
-// PaletteEffect, which Bloodlust raises; creatureGreyColoring's
-// AdjustSaturation; the Stone Gray; the clone's fixed 0.67 hue
-// AdjustHSV), DrawCreature, and the palette restore.
-// The count box picks its side off facing and the neighbour hex's
-// occupancy, clips against combatGridBitmap, colorizes 28x9 (a plain
-// 0.75 hue, or the standing-spell AFFINITY hue - signed row sum over
-// absolute row sum of akSpellTraits m_karma, mapped to (x+1)/6), and
-// prints the count in gpTinyFont. The pow overlay places powSprite by
-// the effect row's flags nibble and draws it with bit 8 as the alpha.
+// Interpolate the walking position and tint the creature's palette for
+// the current effects. Draw the count box on the side with room for it.
+// The hue reflects the balance of helpful and harmful spells.
+//
+// Dead in retail (never read; SoD 3.1 /Od 0x47a130, unconfirmed in Complete):
+// the initial value of selected.
 VA(0x0043e140, 0x8C0)
 DC_ADDRESS(0x0444a8, 0x8a6)
 MAC_ADDRESS(0x049ed4, 0x810)  // anchor-global
@@ -590,8 +563,6 @@ OD_ADDRESS(0x47a0e0, 0xbd2)
 DC_LOC(596, 287)
 void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
 {
-    // Placement modes outside 0..3 leave the coordinates unassigned, as in
-    // DC 0x44d0c and Mac 0x4a570.
     if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->IsQuickCombat())
@@ -686,7 +657,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         }
 
         int ulx;
-        if (facing == 0)
+        if (facing == FACING_LEFT)
             ulx = x - (stdIcon->GetWidth() - OFFSET_X);
         else
             ulx = x - OFFSET_X;
@@ -708,7 +679,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         long xoff;
         int yoff;
         int hex_off = 1;
-        if (facing == 0) {
+        if (facing == FACING_LEFT) {
             xoff = COMBAT_HEX_WIDTH / 2 + NUMBOX_WIDTH;
             yoff = -2 * NUMBOX_HEIGHT;
         } else {
@@ -772,7 +743,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                 break;
             case SPELL_EFFECT_PLACE_FLANK:
                 powX = FrontX();
-                if (facing == 0)
+                if (facing == FACING_LEFT)
                     powX -= gpCombatManager->gCurLoadedSpellIcon->GetWidth();
                 powY = MidY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
                 break;
@@ -788,10 +759,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
     }
 }
 
-// Inlined in DrawToBuffer; Complete's spell table grew from DC's 80 entries
-// to 81.
-// Mac 0x4a720 reads row i before the karma table; DC ComputeKarma makes no
-// get_spell_time call (see army.h get_spell_time).
+// Ignore spells with zero karma when normalizing the total.
 DC_ADDRESS(0x044d50, 0xc2)
 MAC_ADDRESS(0x04a6e4, 0xcc)
 DC_LOC(891, 18)
@@ -812,15 +780,7 @@ double army::ComputeKarma() const
     return sum / static_cast<double>(absSum);
 }
 
-// Append `arg` to `array` unless it is already there, answering whether
-// it went in.
-//
-// It has no retail out-of-line copy: every call site expands it and
-// /OPT:REF drops the unreferenced body. Dreamcast records an external
-// (S_GPROC32) army.obj procedure.
-//
-// The membership test is std::find (DC army.obj carries its `army**`
-// instantiation).
+// Each neighbor can appear only once in an aura or binding list.
 DC_ADDRESS(0x044e14, 0xac)
 MAC_ADDRESS(0x04a7b0, 0xdc)
 DC_LOC(917, 5)
@@ -833,7 +793,7 @@ bool add_item(army_array& array, army* arg)
     return false;
 }
 
-// Drop the first occurrence of `arg` from `array`, searching BACKWARDS.
+// Remove the last occurrence.
 VA(0x0043ea00, 0x67)
 DC_ADDRESS(0x044ec0, 0x4a)
 MAC_ADDRESS(0x04a88c, 0x78)
@@ -850,11 +810,7 @@ void erase_item(army_array& array, const army* arg)
     }
 }
 
-// Wire this stack into the unicorn aura in both directions: every
-// adjacent unicorn on its own side gains it as a client, and if this
-// stack IS a unicorn every adjacent ally of its own becomes one.
-// creatureDead (0x200000) is the bit ProcessDeath raises; a corpse
-// neither gives nor takes an aura.
+// For each unicorn, link its controller's allies to it in both directions.
 VA(0x0043ea70, 0x1DD)
 DC_ADDRESS(0x044f0c, 0xf2)
 MAC_ADDRESS(0x04a904, 0x180)
@@ -892,10 +848,7 @@ void army::add_aura()
     }
 }
 
-// Tear this stack out of both halves of the aura relationship: every
-// stack whose aura reaches it, and every stack its own aura reaches.
-// SoD 3.1 /Od 0x47b370 (and 0x47b470 for remove_binding) reuses i for
-// the second list.
+// Each affected stack also keeps a list of the sources of its aura.
 VA(0x0043ec50, 0x1B4)
 DC_ADDRESS(0x045000, 0xbc)
 MAC_ADDRESS(0x04aa84, 0xa8)
@@ -916,10 +869,7 @@ void army::remove_aura()
     aura_clients.clear();
 }
 
-// The same teardown for the BIND relationship, plus the one rule that
-// makes it different: a stack stops being bound the moment the last
-// binder lets go, so each army this one had bound gets its bind row
-// cancelled once its `binders` list comes up empty.
+// A stack remains bound until it loses its last binder.
 VA(0x0043ee10, 0x1C2)
 DC_ADDRESS(0x0450bc, 0xa6)
 MAC_ADDRESS(0x04ab2c, 0xc4)
@@ -942,9 +892,6 @@ void army::remove_binding()
     binders.clear();
 }
 
-// Raise or lower the area-effect latch and re-pose the stack. The
-// answer is "did the latch actually change", which is why the
-// no-op arm returns 0 before touching anything else.
 VA(0x0043efe0, 0xCF)
 DC_ADDRESS(0x045164, 0xa0)
 MAC_ADDRESS(0x04abf0, 0x118)  // DC reads the side directly; Mac 0x4ac24's load is the same field read.
@@ -969,8 +916,6 @@ bool army::set_inside_area_effect(bool arg)
     return true;
 }
 
-// DC EndWalk, called at Walk:1163 and WalkTo:2439.
-// Inlined; no standalone retail body.
 DC_ADDRESS(0x045204, 0x50)
 MAC_ADDRESS(0x04ad08, 0x8c)
 DC_LOC(1062, 15)
@@ -986,9 +931,7 @@ void army::EndWalk()
     PlayAnimation(cs_wait, 1, 0);
 }
 
-// One hex of a walk: turn to face the step if it needs turning, publish
-// the from/to pair the redraw reads, play the walk animation, and move
-// the stack in the grid.
+// Publish both hexes of a wide stack while the step is animated.
 VA(0x0043f0b0, 0x206)
 DC_ADDRESS(0x045254, 0x172)
 MAC_ADDRESS(0x04ad94, 0x20c)
@@ -1036,10 +979,7 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
         this->EndWalk();
 }
 
-// Windows and Mac use (distance + 20)/40 flight
-// frames. The /Od SoD 3.1 body (0x47baa0) stores the 40 in a const local,
-// declares the start point before the target, takes the attack frame count
-// as one conditional expression and runs the flight loop unguarded.
+// Round the distance to the nearest 40 pixels to get the flight time in frames.
 VA(0x0043f2c0, 0x63B)
 DC_ADDRESS(0x0453c8, 0x4d8)
 MAC_ADDRESS(0x04afa0, 0x68c)  // MAC_ABSTRACTION_FROM(tokens1:1b8626a2ce74,31.8986): Windows recovery of the SLimitData/CombatAreaLimits identities and DC's else-if missile chain; CW reallocates the restructured body (masked 255 -> 241 of 419).
@@ -1142,34 +1082,19 @@ void army::animate_missile(army* armyToAttack)
             missileIcon->Draw(0, missileFrame, 0, 0, width, height,
                               gpWindowManager->screenBitmap, x, y,
                               destX < startX, true);
-            // DC army.cpp:1326-1327: Include, then Clip.
             update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
             update_area.Clip(combatManager::CombatAreaLimits);
-            // DC army.cpp:1335-1336 scrolls the console's smaller combat
-            // view first; the Windows view never scrolls, and the SoD 3.1
-            // debug build presents the area directly (0x47baa0).
+            // Only Dreamcast has to scroll the combat view first.
             gpWindowManager->UpdateScreen(update_area);
             GameTime::DelayTil(next_frame_time);
         }
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
-        gpWindowManager->UpdateScreen(x, y, width, height);  // DC army.cpp:1348
+        gpWindowManager->UpdateScreen(x, y, width, height);
     }
 }
 
-// One landed volley: the luck roll (CheckLuck, as in do_attack), then the
-// missile flies (animate_missile), the ammo counts down unless the owner
-// wields the Ammo Cart, and the damage routes three ways: the Magog's
-// fireball and the two Liches' death cloud each play their pseudo-spell's
-// effect sprite over the target hex and splash every stack on the seven
-// hexes (centre + six neighbours, GetAdjacentCellIndexNoArmy), where the
-// cloud spares non-living stacks on the OUTER six; everything else is
-// one DamageEnemy call on the target alone.
-//
-// The splash loops are the /Od SoD 3.1 body's (0x47c4a0): the hex is one
-// conditional expression (its /Od temporary), and each hex is handled
-// inside nested tests rather than behind continues; the shooter's tail
-// waits on its sample unless the combat is quick. The Magog's fireball
-// does not scroll (DC army.cpp centres the view on it first).
+// Hit each stack only once in the seven-hex blast. A lich's death
+// cloud spares non-living stacks outside the target hex.
 VA(0x0043f900, 0x7F9)
 DC_ADDRESS(0x0458a0, 0x5d0)
 MAC_ADDRESS(0x04b62c, 0x6e4)  // dc-bracket forced
@@ -1305,13 +1230,10 @@ void army::range_attack(army* armyToAttack)
     }
 }
 
-// One stack's whole shooting turn: resolve the target it was told to
-// attack, turn to face it, fire between one and three volleys, turn
-// back, and drop the spells an attack cancels.
+// Turn to face the target, fire, then restore the original facing.
 //
-// The /Od SoD 3.1 body (0x47cd30, equal at /Od) saves the facing first and
-// again after reading both stacks' hex coordinates (targetY and ourY are
-// read and never used; retail drops the loads); Mac 0x4bd10 equals it.
+// Dead in retail (never read; SoD 3.1 /Od 0x47cd30, unconfirmed in Complete):
+// the first save of oldFacing and the two vertical coordinates.
 VA(0x00440160, 0x1A6)
 DC_ADDRESS(0x045e70, 0x150)
 MAC_ADDRESS(0x04bd10, 0x1a0)
@@ -1358,12 +1280,12 @@ void army::range_attack()
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
 }
 
-// / 1643; inlined at every Windows use. One hex
-// step around the combat ring: a one-hex stack walks its six neighbours
-// with +-1 modulo 6, a two-hex stack has eight and they are not in ring
-// order, so it goes through the index/order table pair.
-// Evidence: SoD 3.1 /Od 0x47cfa0 and 0x47d020 reassign the direction
-// parameter: the ring index, then the step, then the table read.
+// Directions around the occupied hexes (#). The two extra neighbors
+// lie between the ends of a wide stack, so use the tables to turn.
+//
+//      5   0           5   6   0
+//    4   #   1       4   #   #   1
+//      3   2           3   7   2
 DC_ADDRESS(0x045fc0, 0x46)
 MAC_ADDRESS(0x04beb0, 0x60)
 DC_LOC(1629, 6)
@@ -1390,10 +1312,8 @@ long army::get_counter_clockwise(long direction) const
     return (direction + 5) % COMBAT_DIRECTION_COUNT;
 }
 
-// THE MASK IS A SKIP MASK, not a hit mask: `test attackMask, 1 << i`
-// jumps to the increment when the bit is SET. The two accumulator
-// pointers are read-modify-written, never initialised, so the caller
-// owns them across however many sweeps a turn makes.
+// A set bit skips a direction. The caller collects the damage,
+// kills and fire shield damage across all targets.
 VA(0x00440310, 0x1EB)
 DC_ADDRESS(0x046050, 0x150)
 MAC_ADDRESS(0x04bf70, 0x1fc)
@@ -1440,16 +1360,8 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                                     *damage, first_target, *killed);
 }
 
-// The on-attack debuff roll: does THIS attacker's special land on
-// `target`? The switch is over the ATTACKER's creatureType (source
-// order = layout order for the jump table), each arm rolls its chance,
-// runs SpellCastWorks for the real spells, and parks the landed effect
-// in the target's iPostPowSpellToCast for the post-animation pow to
-// apply. Returns 1 only for the three incapacitators - blind, stone,
-// paralyze - which is what suppresses the retaliation.
-// The dendroid arm is two add_item calls, the first one guarded: an
-// already-bound target returns without re-raising the pending spell or the
-// mirror link.
+// Queue a special attack for the impact animation. Return true for
+// blindness, petrification or paralysis to prevent retaliation.
 VA(0x00440500, 0x4B4)
 DC_ADDRESS(0x0461a0, 0x33e)
 MAC_ADDRESS(0x04c16c, 0x440)
@@ -1537,10 +1449,7 @@ bool army::check_special_attack(army* target)
     return false;
 }
 
-// The retaliation a Fire Shield charges the attacker, and the one body
-// in this TU that repaints the WHOLE field: every stack the shield
-// touched is marked, the effect is played once, and the marks are
-// cleared again.
+// Show all triggered fire shields together and deal the combined damage.
 VA(0x004409c0, 0x1F9)
 DC_ADDRESS(0x0464e0, 0x178)
 MAC_ADDRESS(0x04c5ac, 0x258)
@@ -1552,7 +1461,6 @@ void army::do_fire_shield(long damage)
     int i;
     army* a;
     gpCombatManager->ResetLimitCreature();
-    // Direct side read: DC DoFireShield has no get_owning_side call.
     gpCombatManager->MarkCreatureEffect(group, index);
     for (side = 0; side < combatManager::NUM_SIDES; side++) {
         a = &gpCombatManager->Armies[side][0];
@@ -1579,19 +1487,12 @@ void army::do_fire_shield(long damage)
         WaitEndSample(sample, -1);
 }
 
-// The blow has landed; now the attacker's aftermath, one arm per
-// special: the Vampire Lord drains min(damage, victim life, missing
-// life) back into its own stack and resurrects a Lord per full
-// hit-point block; the Mighty Gorgon death-stares up to
-// (numTroops+9)/10 victims dead at 10% a head; the Thunderbird lands
-// a 20% Lightning Bolt at 10 damage a bird; the Serpent/Dragon Fly
-// dispels (the Dragon Fly adding advanced Weakness); and the Rust
-// Dragon's 20% acid breath burns half a damage roll per head. Every
-// arm reads the bytes' own quick-combat asymmetries faithfully -
-// the Gorgon and Rust Dragon copy UNINITIALIZED SAMPLE2 slots on the
-// quick path (guarded again before WaitEndSample), and the Rust arm
-// constructs a std::string it never uses (its dtor constant-folds
-// away over the known-null _Ptr; only the EH state betrays it).
+// Resolve effects that depend on the result of the attack. Life drain
+// cannot restore more than the victim's remaining life. Death stare
+// kills at most one victim for every ten gorgons, rounded up.
+//
+// Dead in retail (never used; SoD 3.1 /Od 0x47e2aa, confirmed in Complete):
+// the rust dragon's local string.
 VA(0x00440bc0, 0xA41)
 DC_ADDRESS(0x046658, 0x592)
 MAC_ADDRESS(0x04c804, 0xa84)  // anchor-global
@@ -1772,25 +1673,10 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
     }
 }
 
-// One swing, fully resolved: mark who gets hit (the hydra's whole
-// adjacency mask - widened by the Cerberus's two ring neighbours - or
-// the struck stack plus the dragon's-breath cell behind it), roll the
-// luck bonus, deal and apply the damage, pick the attack frame row
-// from the direction, run the on-attack special, print the damage
-// line and hand the kill accounting to do_post_attack. Returns 1 when
-// the blow incapacitated the defender (the special's own answer, or a
-// fresh full blind).
-//
-// The body is the /Od SoD 3.1 build's (0x47e6e0, byte-equal at /ZI): the
-// result is a bool declared first and set by check_special_attack and the
-// fresh-blind test, the dragon's-breath cell is one local reassigned, the
-// frame row is an if / else-if chain with its own hydra and quick-combat
-// arms, and the target and the stack behind it are marked through their
-// group and index fields, the attacker's own mark too. Mac 0x4d3e8 expands
-// the owning-side accessor at each site; the retained pre-/Od helper
-// markForEffect had no native counterpart and is gone.
-// The goodluck.82m literal in CheckLuck controls this function's register
-// allocation. See docs/vc6/handle-offsets.md.
+// Resolve one melee strike. A hydra can hit every neighbor. Cerberus
+// attacks the chosen hex and its two neighbors around the ring. Dragon
+// breath can carry on through the target to a second stack.
+// Return true if the defender cannot retaliate after this strike.
 VA(0x00441610, 0x6A0)
 DC_ADDRESS(0x046bec, 0x3c2)
 MAC_ADDRESS(0x04d288, 0x638)  // corroborates
@@ -1903,9 +1789,8 @@ bool army::do_attack(army* armyToAttack, int direction)
     return special;
 }
 
-// The whole melee exchange in one direction: turn the defender to face
-// the blow, land it, let the defender retaliate, take a second swing if
-// this stack has one, and put both facings back.
+// Turn the defender toward the attacker for the exchange. Retaliation
+// takes place between the attacker's first and second strikes.
 VA(0x00441cb0, 0x2BE)
 DC_ADDRESS(0x046fb0, 0x2c0)
 MAC_ADDRESS(0x04d8c0, 0x36c)
@@ -1973,9 +1858,6 @@ void army::do_attack(int direction)
     groupToAttack = -1;
 }
 
-// The arrow-tower guard in front of the combat manager's landmine /
-// fire-wall worker (0x46a570). Two things worth recording.
-// Complete delegates the older inline operation.
 VA(0x00441f70, 0x26)
 DC_ADDRESS(0x047270, 0x84)
 MAC_ADDRESS(0x04dc2c, 0x44)
@@ -1988,17 +1870,10 @@ bool army::check_obstacle_attacks(bool is_walking)
     return gpCombatManager->check_obstacle_attacks(this, is_walking);
 }
 
-// The whole walk: path to the destination, tear the stack out of the
-// aura and bind graphs, then step the path cell by cell - lowering the
-// drawbridge when the next cell asks for it, stopping dead (result 0)
-// on a moat-slowed cell or a hidden trap it reveals, charging up the
-// Champion's joustBonus with the step count - and re-wire auras and
-// facing at the end.
-// DC names/types: save_facing (int), direction and both next_cell locals
-// (const int). Stopping happens before revealing the obstacle (DC 2459
-// before GetObstacle:2461, likewise 2481/2483).
-// CancelSpellType(AFTER_MOVE) currently cancels nothing; Mac retains the
-// call (0:0x4dfd0).
+// Crossing a moat or quicksand ends the move. Check both halves of a
+// wide stack and reveal quicksand before animating the step.
+//
+// Evidence: Mac 0x4dfd0 keeps the spell cancellation after the walk.
 VA(0x00441fa0, 0x461)
 DC_ADDRESS(0x0472f4, 0x2f8)
 MAC_ADDRESS(0x04dc70, 0x3a4)  // anchor-global
@@ -2088,11 +1963,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
     return succeeded;
 }
 
-// Dreamcast line 2535 tests get_controller and line 2536 is that test's
-// unbraced return. Dreamcast keeps the luck load in r11 across the SRandom
-// call (a local copy in its source); the /Od SoD 3.1 body (0x47f640) reads
-// iLuck twice, once for the test and once for min, with no local, and that
-// is the form Complete inherits (retail inlines it into do_attack either way).
+// The controller must be a hero. Luck above three gives no further bonus.
 DC_ADDRESS(0x0475ec, 0xa4)
 MAC_ADDRESS(0x04e014, 0x160)
 DC_LOC(2528, 41)
@@ -2101,7 +1972,6 @@ void army::CheckLuck()
     iLuckStatus = 0;
     if (!get_controller())
         return;
-    // Mac 0x4e084 calls SRandom; Windows folds its body with random.
     if (iLuck > 0 && SRandom(1, 24) <= min(iLuck, 3)) {
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
@@ -2148,8 +2018,6 @@ long army::get_adjusted_attack(const army* enemy,
     return attack;
 }
 
-// DC2624/2626 separates the adjusted call from the base-skill subtraction.
-// Preserve the call and named result.
 VA(0x00442550, 0x35)
 DC_ADDRESS(0x0477b8, 0x30)
 MAC_ADDRESS(0x04e2d4, 0x48)
@@ -2199,9 +2067,11 @@ long army::get_defense_modifier() const
     return adjusted - akCreatureTypeTraits[armyType].defenseSkill;
 }
 
-// The recovered base modifier returns 1.0 (DC emits it; no surviving
-// caller: ComputeDefenderDamageReduction writes the 1.0 itself in /Od SoD
-// 3.1, DC and Mac).
+// Dead in retail (never called; unconfirmed in Complete): The baseline
+// multiplier leaves damage unchanged.
+//
+// Evidence: Dreamcast emits this helper. ComputeDefenderDamageReduction
+// uses 1.0 directly in SoD and on Mac.
 DC_ADDRESS(0x0478fc, 0x8)
 DC_LOC(2680, 5)
 inline double army::get_defense_damage_modifier(
@@ -2210,7 +2080,7 @@ inline double army::get_defense_damage_modifier(
     return 1.0;
 }
 
-// The controller/owner pair; they differ by exactly the hypnotize flip.
+// Hypnotize changes control while ownership stays with the original side.
 VA(0x00442690, 0x39)
 DC_ADDRESS(0x047904, 0x1e)
 MAC_ADDRESS(0x04e4e8, 0x34)
@@ -2310,10 +2180,7 @@ bool army::is_enemy(const army* arg) const
     return get_controlling_side() != arg->get_owning_side();
 }
 
-// DC line 2797 is a combined predicate; SoD 3.1 (/Od 0x47ff50) already adds
-// the controller artifact exemption before adjacency, reading the hero
-// through Heroes[get_controlling_side()] (Mac retail calls no
-// get_controller here either).
+// The Bow of the Sharpshooter allows shooting next to an enemy.
 VA(0x004428f0, 0xF6)
 DC_ADDRESS(0x047c04, 0x6e)
 MAC_ADDRESS(0x04e840, 0x118)
@@ -2347,11 +2214,7 @@ bool army::enemy_is_adjacent(const army* excluded) const
     return false;
 }
 
-// Dreamcast recovers the source boundaries: attack/defense modifiers,
-// defense-damage adjustment, can_shoot(0), three independent controller
-// reads, get_average_damage, and two get_total_hit_points(0) calls.
-// The side-mass exclusion mask is 0x600040: siege, dead and summoned
-// armies.
+// Summons and siege engines lose value as their side's regular troops die.
 VA(0x00442a50, 0x410)
 DC_ADDRESS(0x047cf4, 0x472)
 MAC_ADDRESS(0x04e9ec, 0x30c)  // anchor-global
@@ -2360,9 +2223,8 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
                                    bool ranged,
                                    const army* excluded) const
 {
-    // The Artillery multipliers the ballista arm indexes by the
-    // controller's skill level (Dreamcast's local static; .rdata 0x63b7f0).
-    DATA(0x0063b7f0) static const double skill_value[4] = { 1.0, 1.5, 1.5, 2.0 };
+    // Artillery multipliers by mastery.
+    DATA(0x0063b7f0) static const double skill_value[kNumMasteries + 1] = { 1.0, 1.5, 1.5, 2.0 };
     long attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
     long defenseDiff = get_defense_modifier() - lowest_defense;
     double attack;
@@ -2407,12 +2269,8 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
     return result;
 }
 
-// The two tails are the same product seen two ways: a stack whose
-// creature bit 23 is set is priced by raw count, everyone else by the
-// EFFECTIVE count `(hitPoints * numTroops - topCreatureDamage) /
-// hitPoints`, which folds the wounded top creature back in as a
-// fraction. Both quotients divide the per-unit value, so the division
-// is written last in both arms.
+// Clones count for a fifth of their strength. For other troops, include
+// the fraction of health left on the wounded creature.
 VA(0x00442e60, 0x169)
 DC_ADDRESS(0x048168, 0x186)
 MAC_ADDRESS(0x04ecf8, 0x12c)
@@ -2540,9 +2398,8 @@ int army::ComputeBaseDamage(bool simulate_only) const
     return damage;
 }
 
-// SoD 3.1 (/Od 0x480960) and Complete separate the numeric damage bonus from
-// the combat message and sound so estimated-damage calculations can reuse
-// it. Dreamcast combines these paths.
+// The damage estimate and the actual attack share this calculation.
+// Only the actual attack announces a bonus against a natural enemy.
 VA(0x00443320, 0x514)
 MAC_ADDRESS(0x04f230, 0x530)
 int army::computeAttackerBonus(int baseDamage, bool isShooting,
@@ -2643,9 +2500,8 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                                        bool simulate_only,
                                        long distance) const
 {
-    // The Artillery double-damage chance per mastery (Dreamcast's local
-    // static; .rdata 0x63b810).
-    DATA(0x0063b810) static const int double_chance[4] = { 0, 50, 75, 100 };
+    // Chance of double damage with a ballista, by Artillery mastery.
+    DATA(0x0063b810) static const int double_chance[kNumMasteries + 1] = { 0, 50, 75, 100 };
     int bonus = computeAttackerBonus(base_damage, is_shooting, defender,
                                         simulate_only == 0, distance);
     switch (armyType) {
@@ -2701,8 +2557,6 @@ int army::ComputeDefenderDamageBonuses(int base_damage) const
     return 0;
 }
 
-// SoD 3.1 /Od 0x481210 form: the clamped attack-vs-defense factor is
-// multiplied into the 1.0 reduction.
 VA(0x00443b90, 0x1FE)
 DC_ADDRESS(0x048c60, 0x364)
 MAC_ADDRESS(0x04fac0, 0x244)
@@ -2739,20 +2593,16 @@ double army::ComputeAttackerDamageReduction(const army* defender,
         reduction *= 0.5;
     if (residualBlindness && residualParalyze)
         reduction = min(blindFactor,
-                        akSpellTraits[eSpellBlind].m_mastery_bonus[2] / 100.0)
+                        akSpellTraits[eSpellBlind].m_mastery_bonus[eMasteryAdvanced] / 100.0)
                     * reduction;
     else if (residualBlindness)
         reduction = blindFactor * reduction;
     else if (residualParalyze)
-        reduction = akSpellTraits[eSpellBlind].m_mastery_bonus[2] / 100.0
+        reduction = akSpellTraits[eSpellBlind].m_mastery_bonus[eMasteryAdvanced] / 100.0
                     * reduction;
     return reduction;
 }
 
-// SoD 3.1 /Od 0x481520 form: the reduction starts at a literal 1.0 (no
-// get_defense_damage_modifier call; DC 3320 stores it inline too, and the
-// Mac body calls only get_controller and GetDefenseFactor). Retail is equal
-// either way.
 VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
@@ -2776,10 +2626,7 @@ double army::ComputeDefenderDamageReduction(bool is_shooting) const
     return reduction;
 }
 
-// Damage estimate used by the two ai_tactical skill-value helpers (SoD 3.1
-// has it too, /Od 0x4815f0). Its original name is unknown; the DC
-// DamageEnemy interface and helper sequence describe a different operation.
-                       // functions) + arity ret 0x10, retail-only slot
+// The tactical AI estimates damage without random bonuses or messages.
 VA(0x00443e30, 0x101)
 MAC_ADDRESS(0x04fd8c, 0xf4)  // anchor-callee (ai_tactical's two skill-value; MAC_ABSTRACTION_FROM(tokens1:c55baa363583,55.5556): DC-backed bool ranged interface and accumulated damage local; masked shape rises from 40 to 48 of 61 retail instructions.
 long army::getEstimatedDamage(const army* target, long amount,
@@ -2875,10 +2722,8 @@ int army::Damage(int damage)
     return killed;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x4819a0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// DC3482 multiplies the current troop count by baseFightValue (traits+46);
-// Complete widens that traits field to int at +64.
+// Dead in retail (never called; SoD 3.1 /Od 0x4819a0, unconfirmed in Complete):
+// the stack's raw fighting strength before bonuses.
 DC_ADDRESS(0x04935c, 0x44)
 OD_ADDRESS(0x4819a0, 0x2f)
 DC_LOC(3481, 2)
@@ -2887,10 +2732,7 @@ unsigned long army::Strength()
     return akCreatureTypeTraits[armyType].baseFightValue * numTroops;
 }
 
-// cell2 and iGI2 (DC pCell2, iGI2) are function-scope locals assigned only
-// in the two-hex arm, and every read is behind a two-hex test; retail
-// leaves them uninitialised on the one-hex path - do not initialise them.
-// `bFadeElementals` is never read: a dead parameter, transcribed faithfully.
+// For a wide stack, save the body in both hexes only when both have room.
 VA(0x00444120, 0x3A6)
 DC_ADDRESS(0x0493a0, 0x2f4)
 MAC_ADDRESS(0x0500f8, 0x338)
@@ -2911,7 +2753,6 @@ void army::ProcessDeath(int bFadeElementals)
             gpCombatManager->PlayYeah[1 - get_owning_side()] = 1;
     }
 
-    // DC 0x49420 calls the canonical member (army.cpp:3512).
     CancelAllSpells();
 
     sMonInfo.attributes |= creatureDead;
@@ -2995,14 +2836,8 @@ void army::CancelSpellType(int iSpellType)
     }
 }
 
-// Inlined in ResetRound and the AGE/POISON spell paths.
-// Mac 0x504ac reads AGE at +0x2c4, as a direct row read and an inline
-// get_spell_time(eSpellAge) both would; DC adjust_hitpoints makes no
-// get_spell_time call (see army.h get_spell_time). Retail agrees: expanded in
-// ResetRound, the AGE load is scheduled above the poison-factor store
-// (+0x4a4). VC6 hoists it across that store only for the constant-offset
-// field read; the inline getter's substituted index keeps the load behind
-// the store.
+// Recalculate health from the original stat so repeated poisoning
+// and aging do not compound rounding errors.
 DC_ADDRESS(0x0496dc, 0x6a)
 MAC_ADDRESS(0x0504ac, 0xd4)
 DC_LOC(3660, 7)
@@ -3017,23 +2852,9 @@ void army::adjust_hitpoints()
     residualDamage = min(residualDamage, sMonInfo.hitPoints - 1);
 }
 
-// Take one standing spell off this stack: clear its round row, undo
-// whatever the spell had folded into the stack's own words, and pull
-// the spell's entry back out of the cast-order queue. Disrupting Ray
-// is the one spell that never comes off.
-//
-// The switch arms are in Dreamcast source order: BIND's binder teardown,
-// HYPNOTIZE's remove_aura/add_aura helper pair, then the seven stat
-// restores.
-//
-// The AGE arm re-reads spellInfluence[eSpellAge] AFTER the entry code
-// zeroed it, so its 0.5f halving arm is dead at runtime - the
-// uninitialized-`level` class of retail quirk: transcribe, do not fix.
-// Its rounding constant is +0.95f (read from the image at 0x63b8c8),
-// not the usual +0.5f.
-//
-// The tail pulls the spell out of SpellInfluenceQueue with std::find and the
-// single-iterator erase (DC 3790..3792 names the iterator si).
+// Clear the duration before undoing the spell. When Age wears off,
+// adjust_hitpoints sees the cleared entry and restores the full value
+// subject to any poison penalty. Disrupting Ray is permanent.
 VA(0x00444510, 0x3DB)
 DC_ADDRESS(0x049748, 0x262)
 MAC_ADDRESS(0x050580, 0x3b4)  // anchor-global
@@ -3095,9 +2916,6 @@ void army::CancelIndividualSpell(int spell)
         SpellInfluenceQueue.erase(si);
 }
 
-// Cancel spells with positive durations. Complete has 81 spell entries;
-// Dreamcast has 80.
-// Mac 0x50c48 reads row i; DC makes no get_spell_time call (see army.h).
 DC_ADDRESS(0x0499ac, 0x3a)
 MAC_ADDRESS(0x050c24, 0x68)
 DC_LOC(3802, 6)
@@ -3109,13 +2927,8 @@ void army::CancelAllSpells()
     }
 }
 
-// Put one spell ON this stack: pick how many rounds it stands (255 for
-// the three that never time out on their own, "until your next turn"
-// for Frenzy, the caster's power for everything else), raise-or-return
-// if the spell is already standing, otherwise record it, fold its
-// per-mastery traits amount into the stack's own words, and append it
-// to the cast-order queue. The exact inverse of CancelIndividualSpell
-// above, arm for arm.
+// Recasting can extend a spell or raise its stored mastery. Apply the
+// stat changes and queue the spell only on the first cast.
 VA(0x004448f0, 0xB99)
 DC_ADDRESS(0x0499e8, 0x900)
 MAC_ADDRESS(0x050c8c, 0x7a8)  // anchor-global
@@ -3310,10 +3123,7 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
     SpellInfluenceQueue.push_back(SpellID(spell));
 }
 
-// Inlined in ResetRound. Complete has 81 spell entries; the older DC loop
-// at line 4133 ends at 80.
-// Mac 0x51458 reads the row once for both tests; DC DecrementSpellRounds
-// makes no get_spell_time call (see army.h get_spell_time).
+// Frenzy expires on the stack's own turn. Other effects count down here.
 DC_ADDRESS(0x04a2e8, 0x5e)
 MAC_ADDRESS(0x051434, 0x98)
 DC_LOC(4129, 20)
@@ -3332,11 +3142,8 @@ void army::DecrementSpellRounds()
         iRoundsLeftBeforeVanish--;
 }
 
-// The legal victims of a berserked stack: every living stack on either
-// side except this one and the arrow towers, kept only while it ties or
-// beats the closest distance seen so far.
-// Dreamcast names the
-// two retained locals `closest` and `target`.
+// Keep all stacks tied for nearest, regardless of side. A shooter uses
+// hex distance. A melee stack needs a path to the target.
 VA(0x00445490, 0x23B)
 DC_ADDRESS(0x04a348, 0x138)
 MAC_ADDRESS(0x0514cc, 0x1d0)  // anchor-global
@@ -3376,9 +3183,6 @@ void army::get_berserk_targets(army_array& armies) const
     }
 }
 
-// A berserked stack picks one of its legal victims at random and does
-// whatever it can to it - shoot if it may shoot, swing otherwise - and
-// if the list came back empty it simply defends.
 VA(0x004456d0, 0x164)
 DC_ADDRESS(0x04a480, 0x118)
 MAC_ADDRESS(0x05169c, 0x118)
@@ -3427,9 +3231,6 @@ long army::get_attack_direction(long our_hex, const army* enemy,
     return -1;
 }
 
-// Android exports both overloads as ordinary functions at 0xc4e21 and
-// 0xc4e85. Dreamcast, Mac and both Windows builds keep them together in
-// this order. The one-argument wrapper is defined in the header.
 VA(0x004458b0, 0x9D)
 DC_ADDRESS(0x04a610, 0x94)
 MAC_ADDRESS(0x051860, 0x108)
@@ -3456,11 +3257,6 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
     return best;
 }
 
-// One stack, one hex, whichever way it travels: a flyer flies, a devil
-// teleports, everything else walks. The attack target is cleared first,
-// then the destination is bounds-checked and CanFit-tested, and only then
-// does the manager clear its last-moved-stack slot, drop the highlighter
-// and begin the obstacle traversal.
 VA(0x00445950, 0x107)
 DC_ADDRESS(0x04a6a4, 0x108)
 MAC_ADDRESS(0x051968, 0x16c)
@@ -3500,10 +3296,6 @@ bool army::simple_move(int hex, bool restore_facing)
     return moved;
 }
 
-// simple_move's sibling: one stack attacking one hex. The attack target
-// is cleared first, the target is resolved and rejected if it is missing
-// or is this stack itself, and then the stack either shoots or turns to a
-// direction that reaches the target.
 VA(0x00445a60, 0x26D)
 DC_ADDRESS(0x04a7ac, 0x10a)
 MAC_ADDRESS(0x051ad4, 0x1b4)
@@ -3557,8 +3349,8 @@ bool army::move_to(int hex, bool restore_facing)
     return simple_move(hex, restore_facing);
 }
 
-// STATIC: no retail out-of-line copy; inlined at its one call site,
-// attack_wall.
+// Choose the nearest surviving target by wall segment number.
+// A tie gives the later segment a one-in-two chance.
 DC_ADDRESS(0x04a8c8, 0xb2)
 MAC_ADDRESS(0x051ca8, 0xac)
 DC_LOC(4436, 29)
@@ -3585,10 +3377,7 @@ static TWallTargetId choose_wall_target(TWallTargetId wall,
     return best;
 }
 
-// One catapult (or cyclops) bombardment: aim once at the segment the
-// grid index falls on, then fire the ballistics row's `shots` at it,
-// re-aiming at the nearest other STANDING segment whenever the one
-// being fired at comes down.
+// If a shot destroys the target, aim the next one at a surviving segment.
 VA(0x00445d30, 0x189)
 DC_ADDRESS(0x04a97c, 0xc0)
 MAC_ADDRESS(0x051d54, 0x13c)
@@ -3596,11 +3385,6 @@ OD_ADDRESS(0x483970, 0x131)
 DC_LOC(4471, 50)
 void army::AttackWall(int iTargetGridIndex)
 {
-    // Every segment, in order, at 0x63b820 (Dreamcast's local static,
-    // handed to choose_wall_target with the count 8 at dc 0x4aa0c): the
-    // run re-aimed over when the segment being fired at falls. The
-    // inlined chooser's loop limit is the one-past address, which is why
-    // it steps `add edi,4 / cmp edi,0x63b840`.
     DATA(0x0063b820) static const TWallTargetId all_targets[kNumWallTargets] = {
         eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
         eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
@@ -3608,8 +3392,7 @@ void army::AttackWall(int iTargetGridIndex)
     gpCombatManager->m_selectorArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
-    // GetTargetWallIndex returns int in Complete and an enum in Dreamcast.
-    wall = TWallTargetId(combatManager::GetTargetWallIndex(iTargetGridIndex));
+    wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
     long level;
     hero* controller = get_controller();
     switch (armyType) {
@@ -3638,11 +3421,7 @@ void army::AttackWall(int iTargetGridIndex)
     gpCombatManager->m_selectorArmy = this;
 }
 
-// One catapult shot: how much of the aimed segment it takes down, and
-// whether it lands on that segment at all.
-// The jump table at 0x445fac maps all eight ids: 0 and 6 (the two
-// tower rows) take the row's +0x1 chance, 7 (the keep) takes +0x0,
-// 3 takes +0x2, and 1/2/4/5 plus everything out of range take +0x3.
+// Roll damage and accuracy separately. A miss can still damage a wall.
 VA(0x00445ec0, 0x10C)
 DC_ADDRESS(0x04aa3c, 0x90)
 MAC_ADDRESS(0x051e90, 0x114)
@@ -3651,9 +3430,6 @@ DC_LOC(4526, 45)
 void army::attack_wall(TWallTargetId wall,
                        const type_ballistics_traits& ballistics)
 {
-    // The four segments a missed catapult shot may be re-aimed at, at
-    // 0x63b840 (Dreamcast's local static, dc 0x4aaac with the count 4).
-    // Read as a pointer run: the loop steps `add edi,4 / cmp edi,0x63b850`.
     DATA(0x0063b840) static const TWallTargetId walls[4] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
     };
@@ -3689,23 +3465,8 @@ void army::attack_wall(TWallTargetId wall,
     attack_wall(wall, levels);
 }
 
-// The landed shot: aim from the catapult's launch point at the
-// segment's own impact point (wallTargets' +0x4/+0x6 pair, sliced by
-// this body), pick the ranged pose from the same +-25-degree atan the
-// cast path uses, play the attack cycle, fly the missile, and run the
-// explosion sprite over the wall - applying the damage on frame FIVE
-// of that explosion, not before. A quick combat skips all of it and
-// just applies the damage.
-//
-// The angle machinery is cast_spell's, statement for statement
-// (missileRadiansToDegrees, the +-25 float pool pair, the
-// `(dy > 0) ? -90 : 90` vertical arm); the first estimate reads the
-// straight pair iMissileOffset[2]/[3], the aimed shot re-reads
-// [2*pose]/[2*pose+1] with the chosen pose.
-//
-// DC names destX/destY/numFrames as const int and startY as int;
-// sample2b, shoot_sample and hit_sample name the resource/sample lifetimes.
-// DC army.cpp:4731 guards the sample; 4732 calls ResourceManager::Dispose.
+// Use the straight shot to estimate elevation, then launch from the
+// chosen pose. Apply damage at impact, or immediately in quick combat.
 VA(0x00445fd0, 0x526)
 DC_ADDRESS(0x04aacc, 0x5a4)
 MAC_ADDRESS(0x051fa4, 0x64c)  // anchor-callee
@@ -3815,7 +3576,7 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
                         gpWindowManager->screenBitmap,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
-        // DC army.cpp:4719/4720 scrolls and presents through
+        // Evidence: DC army.cpp:4719/4720 scrolls and presents through
         // UpdateCombatArea; the game calls the window manager directly.
         gpWindowManager->UpdateScreen(gpCombatManager->Extent);
     }
@@ -3896,7 +3657,7 @@ int army::MidX() const
 {
     int x = gpCombatManager->cell[gridIndex].refX;
     if (Is(creatureDoubleWide))
-        x += facing ? 22 : -22;
+        x += facing ? COMBAT_HEX_WIDTH / 2 : -COMBAT_HEX_WIDTH / 2;
     return x;
 }
 
@@ -3905,7 +3666,7 @@ DC_LOC(4800, 9)
 int army::RightX() const
 {
     int offset;
-    if (facing == 0)
+    if (facing == FACING_LEFT)
         offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0);
     else
         offset = stdIcon->GetCroppedX(cs_wait, 0)
@@ -3918,7 +3679,7 @@ DC_LOC(4812, 9)
 int army::LeftX() const
 {
     int offset;
-    if (facing == 0)
+    if (facing == FACING_LEFT)
         offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0)
                  - stdIcon->GetCroppedWidth(cs_wait, 0);
     else
@@ -3926,7 +3687,6 @@ int army::LeftX() const
     return gpCombatManager->cell[gridIndex].refX + offset;
 }
 
-// Inlined in DrawToBuffer.
 DC_ADDRESS(0x04b2e4, 0x6e)
 MAC_ADDRESS(0x052808, 0x6c)
 DC_LOC(4825, 8)
@@ -3934,7 +3694,7 @@ int army::FrontX() const
 {
     int offset = stdIcon->GetCroppedX(cs_wait, 0)
                  + stdIcon->GetCroppedWidth(cs_wait, 0) - OFFSET_X;
-    if (facing == 0)
+    if (facing == FACING_LEFT)
         return gpCombatManager->cell[gridIndex].refX - offset;
     else
         return gpCombatManager->cell[gridIndex].refX + offset;
@@ -3952,7 +3712,6 @@ int army::get_second_grid_index() const
     return gridIndex + OffsetToFront(-1);
 }
 
-// Original is_adjacent publics QBA_NH and QBA_NABV1 prove bool results.
 VA(0x004466c0, 0x5A)
 DC_ADDRESS(0x04b398, 0x4e)
 MAC_ADDRESS(0x0528ac, 0x8c)
@@ -4019,11 +3778,7 @@ void army::Turn(bool play_animation)
         PlayAnimation(cs_wait, 1, 0);
 }
 
-// Capture the battlefield without this stack on it, once, before an
-// animation starts: widen the draw limits to the whole combat area,
-// draw this stack's cell into the buffer, take one full frame with
-// LetsPretendImNotHere raised, and blit the 800x600 result into the
-// manager's backup bitmap. Quick combat skips the lot.
+// Save a clean background without the moving stack.
 VA(0x00446830, 0x103)
 DC_ADDRESS(0x04b558, 0xca)
 MAC_ADDRESS(0x052aac, 0x15c)
@@ -4044,17 +3799,12 @@ void army::SetupAnimation()
     gpCombatManager->DrawFrame(false, false, false, 0, true, false);
     LetsPretendImNotHere = false;
     gpWindowManager->screenBitmap->Draw(
-        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
         gpCombatManager->SaveScreenPostGrid, 0, 0, false);
     gpCombatManager->bBackgroundDrawn = 0;
 }
 
-// Run one animation sequence to the screen, frame by frame, pacing
-// itself off the adventure timer. Every frame first repaints the clean
-// background SetupAnimation captured over the extent the LAST frame
-// dirtied, then redraws this stack into the buffer with the extent
-// widened by half a hex either side, unions the two rectangles, takes a
-// full frame and blits exactly that union. Quick combat skips the lot.
+// Restore the previous frame, then redraw the union of the old and new bounds.
 VA(0x00446940, 0x2FE)
 DC_ADDRESS(0x04b624, 0x2a0)
 MAC_ADDRESS(0x052c08, 0x420)
@@ -4116,15 +3866,9 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         currFrameIndex--;
 }
 
-// "Can this stack stand on destIndex?" - the placement predicate
-// searchArray::mark_teleport (0x4b2ff0) already calls with (hex, 0, 0).
-// Three copies of the same on-grid test: never a margin column, never a
-// blocked hex, and the cell either empty or already MINE. A one-hex
-// stack is done after the first; a two-hex stack must also fit its
-// trailing hex, and when that fails and shifting is allowed it retries
-// one hex the OTHER way and reports the shifted anchor through
-// iNewDestIndex. SoD 3.1 /Od 0x4852e0 keeps one cell pointer and one
-// neighbour index for all three tests and folds each into one condition.
+// For a wide stack, try the other half of the unit on the opposite
+// side if the usual hex is occupied or blocked. The shifted test
+// accepts the active army, even when called on a different stack.
 VA(0x00446c40, 0x1E1)
 DC_ADDRESS(0x04b8c4, 0x1c4)
 MAC_ADDRESS(0x053028, 0x374)  // DC and Mac 0x5310c/0x5322c load the owning side directly.
@@ -4146,7 +3890,7 @@ int army::CanFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
     if (!Is(creatureDoubleWide))
         return 1;
 
-    int otherIndex = GetAdjacentCellIndex(destIndex, facing ? 1 : 4);
+    int otherIndex = GetAdjacentCellIndex(destIndex, facing ? COMBAT_DIRECTION_EAST : COMBAT_DIRECTION_WEST);
     if (!combatManager::ValidHex(otherIndex)
             || combatManager::InInvisibleColumn(otherIndex))
         return 0;
@@ -4158,7 +3902,7 @@ int army::CanFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
 
     if (!bAllowShifting)
         return 0;
-    otherIndex = GetAdjacentCellIndex(destIndex, facing ? 4 : 1);
+    otherIndex = GetAdjacentCellIndex(destIndex, facing ? COMBAT_DIRECTION_WEST : COMBAT_DIRECTION_EAST);
     if (!combatManager::ValidHex(otherIndex)
             || combatManager::InInvisibleColumn(otherIndex))
         return 0;
@@ -4181,7 +3925,7 @@ OD_ADDRESS(0x485600, 0x2e6)
 DC_LOC(5177, 56)
 void army::new_turn()
 {
-    if (reset_this_round != 0)
+    if (reset_this_round)
         return;
     reset_this_round = true;
     if (Is(creatureDefending)) {
@@ -4191,7 +3935,6 @@ void army::new_turn()
     if (gpCombatManager->InPlacementPhase != 0)
         return;
     if (residualDamage > 0) {
-        // Not getOwner(): DC NewTurn has no get_owner call.
         if (armyType == eCreatureWight
             || armyType == eCreatureWraith
             || armyType == eCreatureTroll
@@ -4231,12 +3974,7 @@ void army::new_turn()
     }
 }
 
-// Everything a stack does between rounds: the round-scoped creature
-// bits cleared, the retaliation allowance rebuilt, every standing spell
-// row decremented, and - if poison is on it - one more slice off its
-// maximum hit points with the sample, the pow effect and the message
-// that go with it. A summoned stack counts down here too, and the round
-// it reaches zero it is sent to ProcessDeath.
+// Poison and summoned stack lifetimes start counting down after placement.
 VA(0x00447120, 0x20A)
 DC_ADDRESS(0x04bc84, 0xfa)
 MAC_ADDRESS(0x05369c, 0x15c)
@@ -4324,9 +4062,7 @@ bool army::can_cast_resurrect(long hex) const
     return get_resurrection_size(target) > 0;
 }
 
-// The Faerie Dragon's lottery: (spell, weight) pairs, -1-terminated,
-// read from the hash-verified image at 0x63b850 (.rdata, so const).
-// The eight direct-damage spells at their proven ids.
+// Faerie Dragon spells and their weights, terminated by -1.
 DATA(0x0063b850)
 static const int g_faerieDragonSpells[] = {
     eSpellIceRay,        22,
@@ -4340,7 +4076,6 @@ static const int g_faerieDragonSpells[] = {
     -1,
 };
 
-// Uses DC's guarded-return get_controlling_side (see army.h).
 VA(0x00447510, 0x1A8)
 MAC_ADDRESS(0x053a3c, 0x18c)
 OD_ADDRESS(0x485d50, 0x17f)
@@ -4430,7 +4165,6 @@ bool army::can_cast_spell(long hex) const
     return false;
 }
 
-// Inlined in CastSpell, as is the demonic variant below.
 DC_ADDRESS(0x04c004, 0x80)
 MAC_ADDRESS(0x053f00, 0xc4)
 DC_LOC(5396, 17)
@@ -4461,8 +4195,6 @@ void army::cast_demonic_resurrect(long hex)
     gpCombatManager->demonic_resurrection(this, target);
 }
 
-// DC5437/5455/5473 all count down with i-- > 0. Inlined in the
-// spell-validity worker.
 DC_ADDRESS(0x04c0f0, 0x64)
 MAC_ADDRESS(0x054034, 0x134)
 DC_LOC(5433, 12)
@@ -4505,9 +4237,7 @@ static bool group_has_dragons(long group)
     return false;
 }
 
-// Complete's shared spell-validity worker is a desktop addition: the
-// older DC is_valid_caliph_spell contains these per-spell tests itself.
-// Both reuse the three ordinary group helpers above.
+// Master Genies and Enchanters share the same usefulness checks.
 VA(0x00447a80, 0x429)
 MAC_ADDRESS(0x0542f0, 0x17c)
 OD_ADDRESS(0x4864d0, 0x19a)
@@ -4549,9 +4279,8 @@ static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
     return true;
 }
 
-// Mac retains this helper; the Enchanter calls it twice. Its name is
-// inferred. Retail bug: `targets` never advances, so the loop tests the
-// side's first stack n times instead of each stack once.
+// Retail bug: targets never advances. Every iteration checks the first
+// stack on the chosen side.
 MAC_ADDRESS(0x05446c, 0xac)
 static bool enchanterSpellHasTarget(int spell)
 {
@@ -4581,7 +4310,6 @@ bool is_valid_caliph_spell(SpellID spell, const army* target)
     return isCreatureSpellUsefulOnTarget(spell, target);
 }
 
-// Inlined in both callers; no standalone retail body.
 DC_ADDRESS(0x04c374, 0x38)
 MAC_ADDRESS(0x05455c, 0x68)
 DC_LOC(5546, 11)
@@ -4617,7 +4345,6 @@ void army::cast_caliph_spell(long hex)
     for (spell = eSpellFirstCombatSpell; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (is_valid_caliph_spell(spell, target)) {
             if (--count == 0) {
-                // This creature cast uses advanced mastery (2).
                 gpCombatManager->CastSpell(spell, hex, combatManager::eCasterCreature, -1, eMasteryAdvanced, 6);
                 return;
             }
@@ -4625,10 +4352,6 @@ void army::cast_caliph_spell(long hex)
     }
 }
 
-// Mac retains this ordinary method after cast_caliph_spell; Windows inlines
-// it in cast_spell.
-//
-// Evidence: cast_dragon_spell, private, fits the SoD 3.1 jump table.
 MAC_ADDRESS(0x05469c, 0x64)
 void army::cast_dragon_spell(long hex)
 {
@@ -4638,10 +4361,7 @@ void army::cast_dragon_spell(long hex)
                                numTroops * 5);
 }
 
-// The Enchanter's per-turn mass-cast roster: (spell, weight) pairs,
-// -1-terminated, read from the hash-verified image at 0x6608b8 (.data,
-// so the source array was NOT const). Every id lands on an enumerator
-// the tree already proves; the weights are the cast's lottery tickets.
+// Mass spells and their weights, terminated by -1.
 DATA(0x006608b8)
 static int g_enchanterSpells[] = {
     eSpellTailWind,      15,
@@ -4655,11 +4375,8 @@ static int g_enchanterSpells[] = {
     -1,
 };
 
-// The Enchanter's turn: weigh every table spell that is still valid on
-// SOME stack of its target side (negative akSpellTraits m_karma means
-// a curse, so the enemy side is scanned), lottery one out by weight,
-// pose every able Enchanter on the controlling side for the cast, and
-// CastSpell it as a monster cast at expert mastery.
+// Weight only the spells that have a target. All available Enchanters
+// on this side play the casting animation together.
 VA(0x00447fe0, 0x27E)
 MAC_ADDRESS(0x054700, 0x1f4)
 OD_ADDRESS(0x486ae0, 0x1d9)
@@ -4725,14 +4442,13 @@ void army::cast_spell(long hex)
         long source_y = MidY();
         bool shouldTurn = false;
         SetupAnimation();
-        if (dest_x > myX && facing == 0)
+        if (dest_x > myX && facing == FACING_LEFT)
             shouldTurn = true;
         if (dest_x < myX && facing == FACING_RIGHT)
             shouldTurn = true;
         if (shouldTurn)
             Turn(true);
         gpCombatManager->ResetLimitCreature();
-        // Direct side read: DC CastSpell has no get_owning_side call.
         gpCombatManager->MarkCreatureEffect(group, index);
         gpCombatManager->ComputeMaxExtent();
         long dx = dest_x - myX;
@@ -4813,7 +4529,6 @@ void army::cast_spell(long hex)
         Turn(true);
 }
 
-// Evidence: get_backlash_chance, returning long, fits the SoD 3.1 jump table.
 VA(0x004487f0, 0x43)
 MAC_ADDRESS(0x054de4, 0x5c)
 long army::get_backlash_chance() const
@@ -4822,7 +4537,7 @@ long army::get_backlash_chance() const
     if (spellInfluence[eSpellBacklash] > 0)
         effect = backlash_chance;
     if (armyType == eCreatureFaerieDragon)
-        effect = max(effect, akSpellTraits[eSpellBacklash].m_mastery_bonus[0]);
+        effect = max(effect, akSpellTraits[eSpellBacklash].m_mastery_bonus[eMasteryNone]);
     return effect;
 }
 
@@ -4909,21 +4624,16 @@ int army::GetSpeed() const
     return speed;
 }
 
-// army.obj's retained t_resource_ptr<sample> default-constructor COMDAT.
 VA_COMPGEN(0x00448d20, 0x9, CLASS_CTOR, t_resource_ptr)
 
 VA_COMPGEN(0x004490b0, 0x73, DEQUE_FREEFRONT, SpellID)
 
 VA_COMPGEN(0x00449130, 0x8E, DEQUE_FREEBACK, SpellID)
 
-// COMDAT pairing: deque<SpellID>::erase(first, last).
 VA_COMPGEN(0x00448db0, 0x2FE, DEQUE_ERASE, SpellID)
 
-// COMDAT pairing: vector<army*>::clear.
 VA_COMPGEN(0x00448d70, 0x3D, VECTOR_CLEAR, army)
 
-// COMDAT pairing: deque<SpellID>::iterator::operator++ (0x449230, +4) and
-// ::operator-- (0x449270, -4).
 VA_COMPGEN(0x00449230, 0x33, DEQUE_ITERATOR_INC, SpellID)
 
 VA_COMPGEN(0x00449270, 0x33, DEQUE_ITERATOR_DEC, SpellID)

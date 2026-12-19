@@ -15,8 +15,6 @@
 #include <assert.h>
 
 #include "exceptions.h"
-#include "homm3_bool.h"
-#include "homm3_int.h"
 #include "terrain_type.h"
 #include "TilePoint.h"
 
@@ -26,7 +24,7 @@ namespace {
 
 // Mirroring these shapes covers all four corners. Id 1 is unused.
 // N_W marks two sides and SE marks just the diagonal. DIAG follows
-// a 45-degree edge. More examples are in docs/reference/rmg-terrain-shapes.md.
+// a 45-degree edge.
 // North is up. C is the centre tile, e an edge, . no edge, ? either.
 //   N_W    W      N      SE
 //   ? e ?  ? . .  ? e ?  . . ?
@@ -101,9 +99,9 @@ inline const T& clamp(const T& minimum, const T& value, const T& maximum)
 
 // Up to four disjoint gaps can surround a tile in an eight-cell ring.
 struct TRmgTerrainGap {
-    u32 m_weight;
-    u32 m_start;
-    u32 m_length;
+    unsigned int m_weight;
+    unsigned int m_start;
+    unsigned int m_length;
 };
 
 // SoD 3.1 constructs the TUncopyable base at 0x6bcb44. The two work
@@ -113,11 +111,11 @@ public:
     // A cache entry has no tile data until the first read.
     // Only the low fourteen bits are used.
     struct _TTileCache {
-        u16 m_initialized : 1;
-        u16 m_terrain : 4;
-        u16 m_frame : 7;
-        u16 m_flipX : 1;
-        u16 m_flipY : 1;
+        unsigned short m_initialized : 1;
+        unsigned short m_terrain : 4;
+        unsigned short m_frame : 7;
+        unsigned short m_flipX : 1;
+        unsigned short m_flipY : 1;
 
         _TTileCache() : m_initialized(0) {}
     };
@@ -126,7 +124,7 @@ public:
 private:
     TTerrainPlacementOp::TAbstractMap* m_adapter; // +0x00
     TTerrainType _m_terrainType; // +0x04
-    u32 m_transitionStrength; // +0x08
+    unsigned int m_transitionStrength; // +0x08
     TTilePoint m_size; // +0x0c
     // Cells of the painted terrain that may need gap repair.
     std::set<TTilePoint> _m_invalidSet; // +0x14
@@ -139,24 +137,24 @@ public:
     _TImpl(
         TTerrainPlacementOp::TAbstractMap* newAdapter,
         TTerrainType terrain,
-        u32 strength);
+        unsigned int strength);
     ~_TImpl();
 
     void finish();
-    void reset(TTerrainType terrain, u32 strength);
+    void reset(TTerrainType terrain, unsigned int strength);
     void operator()(
-        u32 left, u32 top,
-        u32 rectangleWidth, u32 rectangleHeight);
+        unsigned int left, unsigned int top,
+        unsigned int rectangleWidth, unsigned int rectangleHeight);
 
 private:
-    void _loadTileCache(const TTilePoint& point, u32 index) const;
+    void _loadTileCache(const TTilePoint& point, unsigned int index) const;
     const _TTileCache& _getTileCache(const TTilePoint& point) const;
     TTerrainType _getTileTerrainType(const TTilePoint& point) const;
-    u32 _getTileNum(const TTilePoint& point) const;
+    unsigned int _getTileNum(const TTilePoint& point) const;
     void _processTransitions();
     TAbstractMap::TTileInfo _getTileInfo(const TTilePoint& point) const;
-    u32 _pickFullTile(const TTilePoint& point, TTerrainType terrain) const;
-    u32 _pickFullTile(const TTilePoint& point, TTerrainType terrain, u32 oldFrame) const;
+    unsigned int _pickFullTile(const TTilePoint& point, TTerrainType terrain) const;
+    unsigned int _pickFullTile(const TTilePoint& point, TTerrainType terrain, unsigned int oldFrame) const;
     void _setTileInfo(const TTilePoint& point, const TAbstractMap::TTileInfo& tile);
 
     void _placeTile(const TTilePoint& point);
@@ -187,13 +185,13 @@ private:
         const TTilePoint& point, const TFlippedState& flip) const;
     bool _isInsideDiag(
         const TTilePoint& point, const TFlippedState& flip) const;
-    u32 _computeEffectiveFrequency(const TTilePoint& point, TTerrainType terrainType) const;
+    unsigned int _computeEffectiveFrequency(const TTilePoint& point, TTerrainType terrainType) const;
 
 public:
-    static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency);
+    static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, unsigned int specialTileFrequency);
 
 private:
-    static u32 _computeEffectiveFrequency(u32 specialTileFrequency,
+    static unsigned int _computeEffectiveFrequency(unsigned int specialTileFrequency,
         const TTerrainPlacementOp::TAbstractMap& mapLayer, const TTilePoint& point, TTerrainType terrainType);
 };
 
@@ -226,15 +224,15 @@ public:
     }
     virtual ~TTerrainTypeTraits() = 0;
     virtual bool hasSpecialTiles() const = 0;
-    virtual bool isTileSpecial(u32 tileNum) const = 0;
-    virtual TGroundShape getTileGroundShape(u32 tileNum) const = 0;
-    virtual u32 pickFullTile(
-        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const = 0;
-    virtual u32 pickTransitionTile(
+    virtual bool isTileSpecial(unsigned int tileNum) const = 0;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const = 0;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const = 0;
+    virtual unsigned int pickTransitionTile(
         TGroundShape groundShape,
         TFlippedState requestedFlip,
         TFlippedState* pActualFlippedState,
-        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const = 0;
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const = 0;
 };
 
 // Each shape has separate runs of ordinary and special frames.
@@ -246,8 +244,8 @@ public:
     };
 
     TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
-        bool allowsSeparatedNeighbours, u32 specialFrameChance,
-        u32 entryCount, const TTileProps* entries);
+        bool allowsSeparatedNeighbours, unsigned int specialFrameChance,
+        unsigned int entryCount, const TTileProps* entries);
     // Both derived destructors store their own vtable before calling the
     // base in SoD 3.1 (0x6ba8f0 and 0x6badd0).
     virtual ~TNormalTerrainTypeTraits() {}
@@ -259,33 +257,33 @@ public:
         return 0 < m_ranges[eGS_full][1].m_numTiles;
     }
 
-    virtual bool isTileSpecial(u32 tileNum) const;
-    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
-    virtual u32 pickFullTile(
-        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
-    virtual u32 pickTransitionTile(
+    virtual bool isTileSpecial(unsigned int tileNum) const;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+    virtual unsigned int pickTransitionTile(
         TGroundShape groundShape,
         TFlippedState requestedFlip,
         TFlippedState* pActualFlippedState,
-        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
 
 private:
     // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
     // frame count of one shape's plain or special run of _m_akTileProps.
     struct _TGroundShapeProps {
-        u32 m_firstFrame;
-        u32 m_numTiles;
+        unsigned int m_firstFrame;
+        unsigned int m_numTiles;
 
         // The constructor clears each range before the body's scan.
         _TGroundShapeProps() : m_firstFrame(0), m_numTiles(0) {}
     };
 
-    u32 _m_specialPercent;                 // +0x08: percentage at full strength
-    u32 _m_numTiles;                         // +0x0c
+    unsigned int _m_specialPercent;                 // +0x08: percentage at full strength
+    unsigned int _m_numTiles;                         // +0x0c
     const TTileProps* _m_akTileProps; // +0x10
     _TGroundShapeProps m_ranges[kNumGroundShapes][2]; // +0x14, [shape][special]
 
-    TGroundShape _getGroundShape(u32 tileNum) const
+    TGroundShape _getGroundShape(unsigned int tileNum) const
     {
         assert(tileNum < _m_numTiles);
         return _m_akTileProps[tileNum].m_groundShape;
@@ -299,8 +297,8 @@ public:
     // The first frame and frame count of one shape/flip subset of
     // _s_akTileProps.
     struct _TTileSubsetProps {
-        u32 m_firstFrame;
-        u32 m_numTiles;
+        unsigned int m_firstFrame;
+        unsigned int m_numTiles;
 
         _TTileSubsetProps() : m_firstFrame(0), m_numTiles(0) {}
     };
@@ -322,15 +320,15 @@ public:
     VA(0x005b3a40, 0x03)
     MAC_ADDRESS(0x254f6c, 0x8)
     virtual bool hasSpecialTiles() const { return false; }
-    virtual bool isTileSpecial(u32 tileNum) const;
-    virtual TGroundShape getTileGroundShape(u32 tileNum) const;
-    virtual u32 pickFullTile(
-        u32 specialFrequency, u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
-    virtual u32 pickTransitionTile(
+    virtual bool isTileSpecial(unsigned int tileNum) const;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+    virtual unsigned int pickTransitionTile(
         TGroundShape groundShape,
         TFlippedState requestedFlip,
         TFlippedState* pActualFlippedState,
-        u32 requestedTileNum = (std::numeric_limits<u32>::max)()) const;
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
 
     // VC6 needs public access from the nested _TGroundShapeMap constructor.
     static const TRmgTerrainTransitionEntry _s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT];
@@ -356,7 +354,7 @@ VA(0x005b3780, 0xb3)
 MAC_ADDRESS(0x254be0, 0xf4)
 TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
     bool blendsWithOtherTerrain, bool allowsSeparatedNeighbours,
-    u32 specialFrameChance, u32 entryCount, const TTileProps* entries)
+    unsigned int specialFrameChance, unsigned int entryCount, const TTileProps* entries)
     : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
       _m_specialPercent(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
 {
@@ -364,7 +362,7 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
     assert(_m_numTiles > 0);
     assert(_m_akTileProps != NULL);
 
-    u32 index = 0;
+    unsigned int index = 0;
     TGroundShape groundShape = _m_akTileProps[0].m_groundShape;
     bool special = _m_akTileProps[0].m_special;
     for (;;) {
@@ -382,7 +380,7 @@ TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
 
 VA(0x005b3860, 0x11)
 MAC_ADDRESS(0x254ce4, 0x14)
-bool TNormalTerrainTypeTraits::isTileSpecial(u32 tileNum) const
+bool TNormalTerrainTypeTraits::isTileSpecial(unsigned int tileNum) const
 {
     assert(tileNum < _m_numTiles);
     return _m_akTileProps[tileNum].m_special;
@@ -390,7 +388,7 @@ bool TNormalTerrainTypeTraits::isTileSpecial(u32 tileNum) const
 
 VA(0x005b3880, 0x10)
 MAC_ADDRESS(0x254cf8, 0x10)
-TGroundShape TNormalTerrainTypeTraits::getTileGroundShape(u32 tileNum) const
+TGroundShape TNormalTerrainTypeTraits::getTileGroundShape(unsigned int tileNum) const
 {
     assert(tileNum < _m_numTiles);
     return _m_akTileProps[tileNum].m_groundShape;
@@ -400,20 +398,20 @@ TGroundShape TNormalTerrainTypeTraits::getTileGroundShape(u32 tileNum) const
 // the chance of drawing a frame from the special range.
 VA(0x005b3890, 0x58)
 MAC_ADDRESS(0x254d08, 0xc8)
-u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTileNum) const
+unsigned int TNormalTerrainTypeTraits::pickFullTile(unsigned int specialFrequency, unsigned int requestedTileNum) const
 {
     assert(specialFrequency <= TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
-    assert(requestedTileNum == (std::numeric_limits<u32>::max)()
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || requestedTileNum < _m_numTiles);
 
-    u32 tileNum;
-    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || _getGroundShape(requestedTileNum) != eGS_full) {
         const _TGroundShapeProps* pShapeProps;
         if (m_ranges[eGS_full][1].m_numTiles > 0) {
-            u32 chance = _m_specialPercent * specialFrequency
+            unsigned int chance = _m_specialPercent * specialFrequency
                        / TTerrainPlacementOp::s_kMaxSpecialTileFrequency;
-            if (static_cast<u32>(rand() % 100) < chance)
+            if (static_cast<unsigned int>(rand() % 100) < chance)
                 pShapeProps = &m_ranges[eGS_full][1];
             else
                 pShapeProps = &m_ranges[eGS_full][0];
@@ -430,20 +428,20 @@ u32 TNormalTerrainTypeTraits::pickFullTile(u32 specialFrequency, u32 requestedTi
 // A change of reflection alone can reuse the same transition frame.
 VA(0x005b38f0, 0x41)
 MAC_ADDRESS(0x254dd0, 0x88)
-u32 TNormalTerrainTypeTraits::pickTransitionTile(
+unsigned int TNormalTerrainTypeTraits::pickTransitionTile(
     TGroundShape groundShape,
     TFlippedState requestedFlip,
     TFlippedState* pActualFlippedState,
-    u32 requestedTileNum) const
+    unsigned int requestedTileNum) const
 {
     assert(groundShape >= 0 && groundShape < kNumGroundShapes);
     assert(groundShape != eGS_full);
     assert(pActualFlippedState != NULL);
-    assert(requestedTileNum == (std::numeric_limits<u32>::max)()
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || requestedTileNum < _m_numTiles);
 
-    u32 frame;
-    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+    unsigned int frame;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || _getGroundShape(requestedTileNum) != groundShape) {
         const _TGroundShapeProps& shapeProps = m_ranges[groundShape][0];
         assert(shapeProps.m_numTiles != 0);
@@ -458,7 +456,7 @@ VA(0x005b3940, 0xc5)
 MAC_ADDRESS(0x254e58, 0xe4)
 TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
 {
-    u32 index = 0;
+    unsigned int index = 0;
     TGroundShape groundShape = _s_akTileProps[0].m_groundShape;
     bool flipX = _s_akTileProps[0].m_flipX;
     bool flipY = _s_akTileProps[0].m_flipY;
@@ -489,7 +487,7 @@ TRockTraits::TRockTraits()
 VA_COMPGEN(0x005b3a50, 0x21, SCALAR_DELETING_DTOR, TRockTraits)
 
 MAC_ADDRESS(0x259d44, 0x8)
-bool TRockTraits::isTileSpecial(u32 tileNum) const
+bool TRockTraits::isTileSpecial(unsigned int tileNum) const
 {
     assert(tileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
     return false;
@@ -497,7 +495,7 @@ bool TRockTraits::isTileSpecial(u32 tileNum) const
 
 VA(0x005b3a80, 0x11)
 MAC_ADDRESS(0x254f74, 0x10)
-TGroundShape TRockTraits::getTileGroundShape(u32 tileNum) const
+TGroundShape TRockTraits::getTileGroundShape(unsigned int tileNum) const
 {
     assert(tileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
     return _s_akTileProps[tileNum].m_groundShape;
@@ -505,13 +503,13 @@ TGroundShape TRockTraits::getTileGroundShape(u32 tileNum) const
 
 VA(0x005b3aa0, 0x31)
 MAC_ADDRESS(0x254f84, 0x94)
-u32 TRockTraits::pickFullTile(u32, u32 requestedTileNum) const
+unsigned int TRockTraits::pickFullTile(unsigned int, unsigned int requestedTileNum) const
 {
-    assert(requestedTileNum == (std::numeric_limits<u32>::max)()
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || requestedTileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
 
-    u32 tileNum;
-    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || _s_akTileProps[requestedTileNum].m_groundShape != eGS_full) {
         const _TTileSubsetProps& subsetProps =
             _s_kGroundShapeMap.getSubsetProps(eGS_full, TFlippedState(false, false));
@@ -524,18 +522,18 @@ u32 TRockTraits::pickFullTile(u32, u32 requestedTileNum) const
 
 VA(0x005b3ae0, 0x74)
 MAC_ADDRESS(0x255018, 0xd8)
-u32 TRockTraits::pickTransitionTile(
+unsigned int TRockTraits::pickTransitionTile(
     TGroundShape groundShape, TFlippedState requestedFlip,
-    TFlippedState* pActualFlippedState, u32 requestedTileNum) const
+    TFlippedState* pActualFlippedState, unsigned int requestedTileNum) const
 {
     assert(groundShape >= 0 && groundShape < kNumGroundShapes);
     assert(groundShape != eGS_full);
     assert(pActualFlippedState != NULL);
-    assert(requestedTileNum == (std::numeric_limits<u32>::max)()
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || requestedTileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
 
-    u32 tileNum;
-    if (requestedTileNum == (std::numeric_limits<u32>::max)()
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
         || _s_akTileProps[requestedTileNum].m_groundShape != groundShape
         || _s_akTileProps[requestedTileNum].m_flipX != requestedFlip.m_flipX
         || _s_akTileProps[requestedTileNum].m_flipY != requestedFlip.m_flipY) {
@@ -768,7 +766,7 @@ void TTerrainPlacementOp::_TImpl::_setTileInfo(
 VA(0x005b3dd0, 0x6f)
 MAC_ADDRESS(0x2551b4, 0xd0)
 void TTerrainPlacementOp::_TImpl::_loadTileCache(
-    const TTilePoint& point, u32 index) const
+    const TTilePoint& point, unsigned int index) const
 {
     TAbstractMap::TTileInfo tile = m_adapter->getTileInfo(point);
     _TTileCache& packed = m_packedCells[index];
@@ -781,19 +779,19 @@ void TTerrainPlacementOp::_TImpl::_loadTileCache(
 
 // The map editor can reroll full tiles without disturbing any edges.
 VA_AT(h3maped, 0x004bae0d, 0xe4)
-void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* map, u32 specialTileFrequency)
+void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* map, unsigned int specialTileFrequency)
 {
     assert(map != NULL);
 
     TTilePoint size = map->getDimensions();
-    for (u32 y = 0; y < size.y(); ++y)
-        for (u32 x = 0; x < size.x(); ++x) {
+    for (unsigned int y = 0; y < size.y(); ++y)
+        for (unsigned int x = 0; x < size.x(); ++x) {
             TTerrainType terrain = map->getTileTerrainType(TTilePoint(x, y));
             TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
             if (rule->hasSpecialTiles() && rule->getTileGroundShape(map->getTileNum(TTilePoint(x, y))) == eGS_full) {
-                u32 frequency = _computeEffectiveFrequency(
+                unsigned int frequency = _computeEffectiveFrequency(
                     specialTileFrequency, *map, TTilePoint(x, y), terrain);
-                u32 frame = rule->pickFullTile(frequency);
+                unsigned int frame = rule->pickFullTile(frequency);
                 map->setTileNum(TTilePoint(x, y), frame);
             }
         }
@@ -801,7 +799,7 @@ void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* 
 
 // Halve the frequency for each special neighbour of the same terrain.
 VA_AT(h3maped, 0x004baef1, 0x148)
-u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(u32 specialTileFrequency,
+unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(unsigned int specialTileFrequency,
     const TTerrainPlacementOp::TAbstractMap& mapLayer, const TTilePoint& point, TTerrainType terrainType)
 {
     TTilePoint size = mapLayer.getDimensions();
@@ -869,7 +867,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
         TFlippedState(false, false), TFlippedState(false, true),
         TFlippedState(true, false), TFlippedState(true, true)
     };
-    u32 i;
+    unsigned int i;
     for (i = 0; i < 4; ++i) {
         const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
         if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
@@ -1056,7 +1054,7 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
 VA(0x005b45f0, 0x26d)
 MAC_ADDRESS(0x255c68, 0xbc)
 TTerrainPlacementOp::_TImpl::_TImpl(
-    TTerrainPlacementOp::TAbstractMap* newAdapter, TTerrainType terrain, u32 strength)
+    TTerrainPlacementOp::TAbstractMap* newAdapter, TTerrainType terrain, unsigned int strength)
     : m_adapter(newAdapter), _m_terrainType(terrain), m_transitionStrength(strength)
 {
     assert(m_adapter != NULL);
@@ -1076,7 +1074,7 @@ VA(0x005b48d0, 0x8d)
 inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TImpl::_getTileCache(
     const TTilePoint& point) const
 {
-    u32 index = point.y() * m_size.x() + point.x();
+    unsigned int index = point.y() * m_size.x() + point.x();
     if (!m_packedCells[index].m_initialized)
         _loadTileCache(point, index);
     return m_packedCells[index];
@@ -1088,7 +1086,7 @@ inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TIm
 // Repeating those checks on reset is inferred. Omitting the map check
 // makes VC6 expand _Distance in reset at 0x5b7520.
 MAC_ADDRESS(0x255ea4, 0x4c)
-void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, u32 strength)
+void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength)
 {
     assert(m_adapter != NULL);
     assert(terrain >= 0 && terrain < kNumTerrainTypes);
@@ -1103,14 +1101,14 @@ void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, u32 strength)
 VA(0x005b4960, 0x1b2)
 MAC_ADDRESS(0x255ef0, 0x11c)
 void TTerrainPlacementOp::_TImpl::operator()(
-    u32 left, u32 top,
-    u32 rectangleWidth, u32 rectangleHeight)
+    unsigned int left, unsigned int top,
+    unsigned int rectangleWidth, unsigned int rectangleHeight)
 {
     assert(left < m_size.x());
     assert(top < m_size.y());
 
-    u32 right = left + rectangleWidth;
-    u32 bottom = top + rectangleHeight;
+    unsigned int right = left + rectangleWidth;
+    unsigned int bottom = top + rectangleHeight;
     assert(right <= m_size.x());
     assert(bottom <= m_size.y());
     TTilePoint point;
@@ -1183,7 +1181,7 @@ void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
     } else {
         bool neighbourExists[kNumDirs];
         _computeAdjacentDirs(point, neighbourExists);
-        for (u32 direction = 0; direction < kNumDirs; ++direction) {
+        for (unsigned int direction = 0; direction < kNumDirs; ++direction) {
             if (!neighbourExists[direction])
                 continue;
             TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
@@ -1292,21 +1290,21 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
         bool matches[kNumDirs];
         _computeAdjacentSimilar(point, matches);
         TRmgTerrainGap aAdjDifferentSpan[kNumDirs / 2];
-        u32 numAdjDifferentSpans = 0;
-        u32 startDir = 0;
+        unsigned int numAdjDifferentSpans = 0;
+        unsigned int startDir = 0;
         while (!matches[startDir]) {
             ++startDir;
             assert(startDir < kNumDirs);
         }
 
-        u32 direction = startDir;
+        unsigned int direction = startDir;
         for (;;) {
             do {
                 direction = (direction + 1) & 7;
                 if (direction == startDir)
                     goto gapsBuilt;
             } while (matches[direction]);
-            u32 currentGap = numAdjDifferentSpans++;
+            unsigned int currentGap = numAdjDifferentSpans++;
             aAdjDifferentSpan[currentGap].m_weight = 0;
             aAdjDifferentSpan[currentGap].m_start = direction;
             aAdjDifferentSpan[currentGap].m_length = 0;
@@ -1325,9 +1323,9 @@ void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
         bool neighbourExists[kNumDirs];
         _computeAdjacentDirs(point, neighbourExists);
         do {
-            u32 smallest = 0;
-            u32 smallestWeight = aAdjDifferentSpan[0].m_weight;
-            u32 gap;
+            unsigned int smallest = 0;
+            unsigned int smallestWeight = aAdjDifferentSpan[0].m_weight;
+            unsigned int gap;
             for (gap = 1; gap < numAdjDifferentSpans; ++gap) {
                 if (aAdjDifferentSpan[gap].m_weight < smallestWeight) {
                     smallest = gap;
@@ -1361,7 +1359,7 @@ VA(0x005b5a70, 0x8a7)
 MAC_ADDRESS(0x257214, 0xd54)
 void TTerrainPlacementOp::_TImpl::_processTransitions()
 {
-    std::vector<b8> edgeCounts(m_size.x() * m_size.y());
+    std::vector<unsigned char> edgeCounts(m_size.x() * m_size.y());
     TTerrainType terrain;
     TTilePoint point;
 
@@ -1447,7 +1445,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
 
                 TAbstractMap::TTileInfo tile = _getTileInfo(point);
 
-                u32 newFrame;
+                unsigned int newFrame;
                 if (groundShape) {
                     newFrame = g_rmgTerrainRules[tile.m_terrain]
                         ->pickTransitionTile(
@@ -1466,7 +1464,7 @@ void TTerrainPlacementOp::_TImpl::_processTransitions()
             } else {
                 TAbstractMap::TTileInfo tile = _getTileInfo(point);
 
-                u32 newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
+                unsigned int newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
                 if (tile.m_frame != newFrame || tile.m_flipX || tile.m_flipY) {
                     tile.m_frame = newFrame;
                     tile.m_flipX = false;
@@ -1542,10 +1540,10 @@ void TTerrainPlacementOp::_TImpl::_computeAdjacentSimilar(
     assert(point.y() < m_size.y());
 
     TTerrainType terrain = _getTileTerrainType(point);
-    u32 north = point.y() > 0 ? point.y() - 1 : point.y();
-    u32 south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
-    u32 west = point.x() > 0 ? point.x() - 1 : point.x();
-    u32 east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
+    unsigned int north = point.y() > 0 ? point.y() - 1 : point.y();
+    unsigned int south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    unsigned int west = point.x() > 0 ? point.x() - 1 : point.x();
+    unsigned int east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
     matches[TILE_DIR_NORTH] = _getTileTerrainType(TTilePoint(point.x(), north)) == terrain;
     matches[TILE_DIR_SOUTH] = _getTileTerrainType(TTilePoint(point.x(), south)) == terrain;
     matches[TILE_DIR_WEST] = _getTileTerrainType(TTilePoint(west, point.y())) == terrain;
@@ -1576,8 +1574,8 @@ bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& 
 {
     bool matches[kNumDirs];
     _computeAdjacentSimilar(point, matches);
-    u32 first = 0;
-    u32 direction;
+    unsigned int first = 0;
+    unsigned int direction;
     while (matches[first]) {
         first = (first + 1) & 7;
         if (first == 0)
@@ -1627,10 +1625,10 @@ void TTerrainPlacementOp::_TImpl::_getTransitions(
     const TTilePoint& point, TTransType (&neighbours)[kNumDirs]) const
 {
     TTerrainType terrain = _getTileTerrainType(point);
-    u32 north = point.y() > 0 ? point.y() - 1 : point.y();
-    u32 south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
-    u32 west = point.x() > 0 ? point.x() - 1 : point.x();
-    u32 east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
+    unsigned int north = point.y() > 0 ? point.y() - 1 : point.y();
+    unsigned int south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    unsigned int west = point.x() > 0 ? point.x() - 1 : point.x();
+    unsigned int east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
 
     neighbours[TILE_DIR_NORTH] = getTransType(
         terrain, _getTileTerrainType(TTilePoint(point.x(), north)));
@@ -1678,19 +1676,19 @@ bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
         { TPoint<int>(1, -1), TPoint<int>(-1, 1) }
     };
     TTerrainType terrain = _getTileTerrainType(point);
-    s32 index = (flip.m_flipY << 1) | flip.m_flipX;
+    int index = (flip.m_flipY << 1) | flip.m_flipX;
     const TPoint<int>* pair = aakDiagOffset[index];
     TTilePoint nearby(
         clamp(
-            0, static_cast<s32>(point.x()) + pair[0].x(), static_cast<s32>(m_size.x()) - 1),
+            0, static_cast<int>(point.x()) + pair[0].x(), static_cast<int>(m_size.x()) - 1),
         clamp(
-            0, static_cast<s32>(point.y()) + pair[0].y(), static_cast<s32>(m_size.y()) - 1));
+            0, static_cast<int>(point.y()) + pair[0].y(), static_cast<int>(m_size.y()) - 1));
     if (_getTileTerrainType(nearby) == terrain)
         return true;
     nearby.x(clamp(
-        0, static_cast<s32>(point.x()) + pair[1].x(), static_cast<s32>(m_size.x()) - 1));
+        0, static_cast<int>(point.x()) + pair[1].x(), static_cast<int>(m_size.x()) - 1));
     nearby.y(clamp(
-        0, static_cast<s32>(point.y()) + pair[1].y(), static_cast<s32>(m_size.y()) - 1));
+        0, static_cast<int>(point.y()) + pair[1].y(), static_cast<int>(m_size.y()) - 1));
     return _getTileTerrainType(nearby) == terrain;
 }
 
@@ -1717,14 +1715,14 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
         TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
     };
     TTerrainType terrain = _getTileTerrainType(point);
-    s32 index = (flip.m_flipY << 1) | flip.m_flipX;
+    int index = (flip.m_flipY << 1) | flip.m_flipX;
     const TPoint<int>& offset = akDiagOffset[index];
     TTilePoint nearby(
-        clamp(0, static_cast<s32>(point.x()) + offset.x(), static_cast<s32>(m_size.x()) - 1), point.y());
+        clamp(0, static_cast<int>(point.x()) + offset.x(), static_cast<int>(m_size.x()) - 1), point.y());
     if (_getTileTerrainType(nearby) != terrain)
         return true;
     nearby.x(point.x());
-    nearby.y(clamp(0, static_cast<s32>(point.y()) + offset.y(), static_cast<s32>(m_size.y()) - 1));
+    nearby.y(clamp(0, static_cast<int>(point.y()) + offset.y(), static_cast<int>(m_size.y()) - 1));
     return _getTileTerrainType(nearby) != terrain;
 }
 
@@ -1733,14 +1731,14 @@ bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
 VA(0x005b6fd0, 0x271)
 MAC_ADDRESS(0x259500, 0x444)
 VA_AT(h3maped, 0x004bce6d, 0x156)
-u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
+unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
     const TTilePoint& point, TTerrainType terrainType) const
 {
     assert(terrainType >= 0 && terrainType < kNumTerrainTypes);
     assert(point.x() < m_size.x());
     assert(point.y() < m_size.y());
 
-    u32 strength = m_transitionStrength;
+    unsigned int strength = m_transitionStrength;
     TTerrainTypeTraits* rule = g_rmgTerrainRules[terrainType];
     if (point.x() > 0) {
         TTilePoint nearby(point.x() - 1, point.y());
@@ -1769,7 +1767,7 @@ u32 TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
     return strength;
 }
 
-inline u32 TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
+inline unsigned int TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
 {
     return _getTileCache(point).m_frame;
 }
@@ -1777,22 +1775,22 @@ inline u32 TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) con
 // Painting requests a new frame. Transition updates can reuse one.
 MAC_ADDRESS(0x259944, 0x54)
 VA_AT(h3maped, 0x004bcfc3, 0x22)
-u32 TTerrainPlacementOp::_TImpl::_pickFullTile(const TTilePoint& point, TTerrainType terrain) const
+unsigned int TTerrainPlacementOp::_TImpl::_pickFullTile(const TTilePoint& point, TTerrainType terrain) const
 {
-    u32 strength = _computeEffectiveFrequency(point, terrain);
+    unsigned int strength = _computeEffectiveFrequency(point, terrain);
     return g_rmgTerrainRules[terrain]->pickFullTile(strength);
 }
 
 MAC_ADDRESS(0x259998, 0x60)
-u32 TTerrainPlacementOp::_TImpl::_pickFullTile(
-    const TTilePoint& point, TTerrainType terrain, u32 oldFrame) const
+unsigned int TTerrainPlacementOp::_TImpl::_pickFullTile(
+    const TTilePoint& point, TTerrainType terrain, unsigned int oldFrame) const
 {
-    u32 strength = _computeEffectiveFrequency(point, terrain);
+    unsigned int strength = _computeEffectiveFrequency(point, terrain);
     return g_rmgTerrainRules[terrain]->pickFullTile(strength, oldFrame);
 }
 
 VA_AT(h3maped, 0x004bcfe5, 0x10)
-void TTerrainPlacementOp::repaintMap(TAbstractMap* pMap, u32 specialTileFrequency)
+void TTerrainPlacementOp::repaintMap(TAbstractMap* pMap, unsigned int specialTileFrequency)
 {
     assert(pMap != NULL);
     assert(specialTileFrequency <= s_kMaxSpecialTileFrequency);
@@ -1811,7 +1809,7 @@ VA(0x005b7250, 0x9a)
 MAC_ADDRESS(0x2599f8, 0xac)
 OD_ADDRESS(0x6c0cb0, 0xc2)
 TTerrainPlacementOp::TTerrainPlacementOp(
-    TTerrainPlacementOp::TAbstractMap* pMap, TTerrainType terrainType, u32 specialTileFrequency)
+    TTerrainPlacementOp::TAbstractMap* pMap, TTerrainType terrainType, unsigned int specialTileFrequency)
     : m_painter(new _TImpl(pMap, terrainType, specialTileFrequency))
 {
     SIZE(_TImpl, 0x44);
@@ -1828,7 +1826,7 @@ TTerrainPlacementOp::~TTerrainPlacementOp()
 VA(0x005b7520, 0x16a)
 MAC_ADDRESS(0x259c9c, 0x24)
 OD_ADDRESS(0x6c0de0, 0x2c)
-void TTerrainPlacementOp::reset(TTerrainType terrain, u32 strength)
+void TTerrainPlacementOp::reset(TTerrainType terrain, unsigned int strength)
 {
     m_painter->reset(terrain, strength);
 }
@@ -1836,8 +1834,8 @@ void TTerrainPlacementOp::reset(TTerrainType terrain, u32 strength)
 VA(0x005b7690, 0x1f)
 MAC_ADDRESS(0x259cc0, 0x24)
 void TTerrainPlacementOp::operator()(
-    u32 left, u32 top,
-    u32 rectangleWidth, u32 rectangleHeight)
+    unsigned int left, unsigned int top,
+    unsigned int rectangleWidth, unsigned int rectangleHeight)
 {
     (*m_painter)(left, top, rectangleWidth, rectangleHeight);
 }

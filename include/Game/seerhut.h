@@ -1,4 +1,3 @@
-// seerhut.h - canonical retail quest-guard and seer-hut layouts.
 #ifndef HOMM3_SEERHUT_H
 #define HOMM3_SEERHUT_H
 
@@ -14,9 +13,11 @@
 #include "quest.h"
 #include "seerrewardtype.h"
 
-// Seer huts and quest guards construct the same nine quest kinds.
-// Each extends the 0x40-byte base by its own payload. SoD emits their
-// constructors in seerhut.cpp and game.cpp calls only the base interface.
+// Seer huts and quest guards use the same nine quest kinds. The
+// map keeps their quests together for updates and defeat reports.
+//
+// Evidence: the first field of each derived class follows the 64-byte
+// type_quest at +0x40. SoD emits all nine constructors in seerhut.cpp.
 class type_experience_quest : public type_quest {
 public:
     int m_requiredLevel;  // +0x40
@@ -35,10 +36,8 @@ public:
     virtual void update();
 };
 
-// Quest type 2. The payload is four bytes read as one block by both
-// deserializers - the four primary skills, in the h3m order. They are
-// SIGNED: slot 2 widens each one with `movsx`, exactly as hero::stats is
-// read everywhere else.
+// The four signed bytes are attack, defense, power and knowledge,
+// in that order. Zero means no requirement for that skill.
 class type_skill_quest : public type_quest {
 public:
     char m_requiredSkills[kNumPrimarySkills];  // +0x40
@@ -46,8 +45,8 @@ public:
     type_skill_quest(bool seerHut);
 
 protected:
-    // Both protected signatures fit the Chinese jumps with the same
-    // const char array (QBD). See SoD 0x65e080 and 0x65e4e0.
+    // Evidence: both protected signatures fit the Chinese SoD jumps
+    // with the same const char array (QBD) at 0x65e080 and 0x65e4e0.
     std::string get_skill_string(const char skills[kNumPrimarySkills]) const;
     void do_dialog(const char* text, const char skills[kNumPrimarySkills]);
 
@@ -107,11 +106,7 @@ public:
     virtual void update();
 };
 
-// Quest type 5: the artifacts the hero must hand over. The vector at +0x40
-// is a real VC6 Dinkumware std::vector - the `_First == 0 ? 0 : _Last -
-// _First` guard its own size() carries is visible in every body that walks
-// it, and _First/_Last sit at +0x44/+0x48, which puts the 16-byte container
-// exactly at the +0x40 payload slot every other leaf uses.
+// The hero must hand in all the listed artifacts together.
 class type_artifact_quest : public type_quest {
 public:
     std::vector<TArtifact> m_artifacts;  // +0x40
@@ -136,7 +131,7 @@ protected:
     void do_dialog(const char* text, const std::vector<TArtifact>& artifacts);
 };
 
-// Quest type 6: parallel creature-type and creature-count vectors.
+// m_counts[i] and m_types[i] describe one requested stack.
 class type_creature_quest : public type_quest {
 public:
     std::vector<int> m_counts;             // +0x40
@@ -159,7 +154,7 @@ public:
     virtual void read_definition(TAbstractFile* file);
 };
 
-// Quest type 7: seven resource amounts, read as one 0x1c-byte block.
+// All seven resource amounts come from the player's treasury.
 class type_resource_quest : public type_quest {
 public:
     int m_resources[NUM_RESOURCES];  // +0x40
@@ -182,7 +177,7 @@ public:
 
 class type_be_hero_quest : public type_quest {
 public:
-    int m_requiredHero;  // +0x40
+    THeroID m_requiredHero;  // +0x40
 
     type_be_hero_quest(bool seerHut);
 
@@ -216,19 +211,17 @@ public:
     virtual void update();
 };
 
-// E:\gamedcs\seerhut.cpp:50.
 bool InitializeSeerHutText();
 
-class hero;
-
-// Complete's seer-hut name table replaced Dreamcast's const-char pointer
-// array with Dinkumware strings; TSeerHut::GetName keeps the shared header
-// accessor boundary over the revised storage.
+// GetName indexes this list by the name assigned at map load.
 extern const std::vector<std::string>& g_seerHutNameList;
 
-// Dreamcast 0x7184, 0x7186 and 0x7189 give the three eight-byte reward
-// records. Both Windows readers load a signed byte for the primary
-// skill bonus and store the troop count in the low sixteen bits.
+// The last four bytes of each record hold a quantity, skill bonus
+// or troop count. The latter two occupy only part of that word.
+//
+// Evidence: Dreamcast 0x7184, 0x7186 and 0x7189 give the three
+// eight-byte records. The Windows map reader stores the skill bonus
+// in the low byte and the troop count in the low sixteen bits.
 struct TSeerResourceReward {
     EGameResource resType;
     int resQty;
@@ -249,33 +242,23 @@ SIZE(TCreatureStack, 8);
 
 #pragma pack(push, 1)
 
-// Retail's constructor family and NewfullMap vector walks prove the packed
-// five-byte guard record: a quest pointer followed by the visited-player mask.
+// NewfullMap owns the quests. A guard marks each player's first
+// visit in playerInfo and clears its pointer on completion.
 //
-// Evidence for the names: SoD 3.1's incremental jump table puts the
-// constructor, load, save, do_event, get_quest, get_log_text,
-// get_rollover_text, get_right_click_text, has_log_text, has_quest and
-// PlayerHasInfo of type_quest_guard each inside its jump's bucket bounds
-// (3372, 1256, 983, 3530, 4856, 3011, 3256, 4279, 638, 3698, 2185), where
-// the TQuestGuard spellings miss all but PlayerHasInfo. Dreamcast's older
-// TSeerHut spells has_quest QuestActiveforPlayer.
-class TAbstractFile;
-
+// Evidence: the map walks guards in five-byte steps. The Chinese
+// SoD jumps for the constructor, readers, writer, event, three text
+// methods and three tests support type_quest_guard. The older
+// Dreamcast name for has_quest is QuestActiveforPlayer.
 class type_quest_guard {
 protected:
     type_quest* m_quest;
 
-    // The seer hut and the guard share the visited-player mask.
     unsigned char playerInfo;
 
 public:
-    // readObject (0x502e00) retains constructor 0x572b50 on its quest-guard
-    // local. This Complete-only class has no DC inline declaration; keep
-    // one ordinary constructor definition in seerhut.cpp.
     type_quest_guard();
-    // SoD 3.1's two map readers test get_quest() and call it again
-    // for push_back (0x5aad85/91, 0x5aae25/31). All four calls reach
-    // 0x5a3f30, also used by the savegame loaders and enter_trigger.
+    // Evidence: the SoD map readers call 0x5a3f30 twice, once to
+    // test for a quest and once to add it to the map's list.
     type_quest* get_quest() const { return m_quest; }
     void do_event(hero* currentHero, bool humanPlayer,
                  NewmapCell* eventCell, type_point point);
@@ -284,18 +267,14 @@ public:
     std::string get_rollover_text(int player) const;
     std::string get_log_text() const;
     void save(TAbstractFile* outfile);
-    // Both loops in UpdateQuestLogButton and DoQuestLog call the same
-    // pair in SoD 3.1. The first (0x41f3c0) tests the log format with
-    // string::empty. The second (0x41f4c0) rechecks the pointer after
-    // PlayerHasInfo (0x41f520), just as the Mac code does at 0x3714.
+    // A quest with a blank log format stays off the quest log.
     bool has_log_text() const
     {
         return m_quest && !m_quest->get_quest_text().m_questLogFormat.empty();
     }
 
-    // Dreamcast's TSeerHut took a byte. All six SoD 3.1 calls to the new
-    // shared guard method (0x41f4c0) pass a full player index. It narrows
-    // the index when calling PlayerHasInfo, before the shift (Mac 0x169558).
+    // Evidence: the old Dreamcast hut takes a byte. All six SoD calls
+    // to 0x41f4c0 pass an int, narrowed only in PlayerHasInfo.
     DC_ADDRESS(0x003250, 0x22)
     DC_LOC(112, 2)
     bool has_quest(const int playerNum) const
@@ -314,10 +293,12 @@ public:
 };
 SIZE(type_quest_guard, 0x5);
 
-// SoD 0x664940 saves the twelve bytes following the quest guard. The
-// object is Dreamcast's TSeerData (0x266a) without its leading QuestArtifact.
-// Quest requirements now belong to type_quest. The ten reward alternatives
-// retain their original types. The morale and luck bit fields overlap.
+// The reward always takes twelve bytes in a saved game, even for
+// no reward. Only the alternative selected by RewardType is valid.
+//
+// Evidence: SoD 0x664940 writes the last twelve bytes of the earlier
+// Dreamcast TSeerData layout (0x266a). The old leading artifact
+// requirement has moved to the quest.
 struct TSeerData {
     TSeerRewardType RewardType;
     union {
@@ -340,44 +321,40 @@ struct TSeerData {
 };
 SIZE(TSeerData, 0xc);
 
-// SoD 0x663b4f and Mac 0x169ad8 construct type_quest_guard at +0 and
-// initialize the reward at +5. The member is inferred. Casting this to
-// Dreamcast's private TSeerData base at +5 adds a null check absent from
-// save and both load paths. Starting at RewardType also fits the transfers,
-// but neither build distinguishes a second base from a member that way.
+// The hut extends a five-byte guard. Windows stores it in 19 bytes.
+// The top row gives byte offsets and the bottom row gives sizes.
+//
+//       0          4         5           17        18         19
+//       | quest *  | visits  | reward    | name    | completed |
+//       |     4    |    1    |    12     |    1    |     1     |
+//       +---- guard base ----+-----------+---------+-----------+
+//
+// In a save, the quest is written by value. The three trailing bytes
+// follow the reward in the order completed, visits, name.
+//
+// Evidence: SoD 0x663b4f and Mac 0x169ad8 construct the guard first
+// and initialize the reward at +5. A member is inferred. Casting to
+// a second base adds an absent null check in save and load. A write
+// starting at RewardType cannot distinguish the two layouts.
 class TSeerHut : public type_quest_guard {
     friend class NewfullMap;  // load and save
 
     TSeerData m_reward;
     char NameIndex;
 
-    // DC save 0x12d8c0 writes the old object in member order. Retail load
-    // 0x574a90's version<28 arm reads artifact + reward, then preserves
-    // this second legacy byte at +0x12 (store 0x574b01). The surrounding
-    // bytes retain QuestCompleted/playerInfo/Type/NameIndex ordering.
-    // Complete retains this byte through save/load even
-    // though completion behavior now belongs to the quest object.
+    // Carried through from old saves. A completed hut now has a
+    // null quest pointer, whatever this byte contains.
     unsigned char CompletedByPlayer;
 
 public:
-    // E:\gamedcs\SeerHut.h:108; the body is out of line in seerhut.cpp.
     TSeerHut();
-    // Dreamcast's older build has this public signature as DoSeerEvent;
-    // retail's Complete-era body replaces the monolith with the virtual
-    // quest family.
-    //
-    // Evidence: the SoD jump fits do_event.
+    // Evidence: the Chinese SoD jump fits do_event. The older
+    // Dreamcast DoSeerEvent handles only the artifact quest.
     void do_event(hero* current_hero, bool human_player);
     int get_AI_value(const hero* currentHero) const;
     void read_definition(TAbstractFile* infile);
-    // The savegame pair, reached from NewfullMap::Load and NewfullMap::Save
-    // like the guard's; the writer returns nothing.
-    //
-    // Evidence: both names fit the Chinese SoD 3.1 debug build's jump table
-    // only as public members, the writer only returning void
-    // (?save@TSeerHut@@QAEXPAVTAbstractFile@@@Z bucket 3851 at 0x664940,
-    // ?load@TSeerHut@@QAEXPAVTAbstractFile@@H@Z 4281 at 0x665470); its body
-    // ends on the last scalar write.
+    // Evidence: the Chinese SoD jumps at 0x664940 and 0x665470
+    // support public void methods for both save and load.
     void load(TAbstractFile* infile, int saveVersion);
     void save(TAbstractFile* outfile);
 
@@ -385,8 +362,6 @@ public:
     std::string get_right_click_text(int player) const;
     std::string get_log_text() const;
 
-    // The signed NameIndex load, 16-byte vector
-    // stride and c_str() fallback.
     DC_ADDRESS(0x020244, 0x1c)
     DC_LOC(121, 1)
     const char* GetName() const
@@ -394,11 +369,9 @@ public:
         return g_seerHutNameList[NameIndex].c_str();
     }
 
-    // DC GetQuestArtifactName (SeerHut.h:123, 0x20260) looked up the one
-    // artifact ID at this+0. Complete stores type_quest* there instead:
-    // artifact quests own a vector and getRequirementText (0x56f5f0)
-    // joins all required artifact names. This old single-artifact API was
-    // replaced by the virtual quest description used by 0x5741b0/0x5743e0.
+    // Evidence: the old Dreamcast GetQuestArtifactName at 0x20260
+    // read a single ID at offset zero. The quest's get_goal_text
+    // now lists all required artifacts at 0x56f5f0.
 };
 SIZE(TSeerHut, 0x13);
 

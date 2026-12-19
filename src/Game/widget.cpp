@@ -1,4 +1,3 @@
-// 13 functions in link order.
 #include "va.h"
 
 #include <string.h>
@@ -12,7 +11,7 @@
 #include "winmgr.h"
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x727850, unconfirmed in
-// Complete): the headers of the off-screen reports (constructor, initialize).
+// Complete): headers used to report widgets outside the screen.
 #ifdef _DEBUG
 #include <strstream>
 
@@ -20,11 +19,7 @@
 #endif
 
 // Dead in retail (debug build only; SoD 3.1 /Od 0x727850, unconfirmed in
-// Complete): the off-screen report. The /Od build (debug CRT) has it between
-// the rectangle and the id stores; DC, a release build, leaves exactly there
-// a 22-line gap (56..77) in an otherwise contiguous body, and no release
-// build (SoD 3.1 English, SoD 3.2, Complete) has its strings. The stores
-// follow the /Od order, which retail's scheduled body does not contradict.
+// Complete): report a widget that extends beyond the 800x600 screen.
 VA(0x005fe340, 0x62)
 DC_ADDRESS(0x196b4c, 0x88)
 MAC_ADDRESS(0x20a504, 0x54)
@@ -113,7 +108,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
     priority = -1;
     style = _style;
     // Dead in retail (debug build only; SoD 3.1 /Od 0x727c70, unconfirmed
-    // in Complete): the constructor's off-screen report, after the stores.
+    // in Complete): check the bounds again when initializing a widget.
 #ifdef _DEBUG
     if (x < 0 || y < 0 || x + width > 800 || y + height > 600) {
         std::ostrstream message;
@@ -140,7 +135,6 @@ int widget::Open(int newPriority, heroWindow* parent)
     return 0;
 }
 
-// heroWindow::RemoveWidget calls it; it shares the empty no-argument body.
 DC_ADDRESS(0x196ccc, 0x4)
 MAC_ADDRESS(0x20a680, 0x4)
 DC_LOC(235, 2)  // DC stub
@@ -148,6 +142,9 @@ void widget::Close()
 {
 }
 
+// Drawing is a broadcast. Other widget commands carry a target ID in
+// codeY. For mouse movement over an active widget, replace the mouse Y
+// coordinate with that widget's ID before forwarding the event.
 VA(0x005fe4f0, 0x2C8)
 DC_ADDRESS(0x196cd0, 0x2b8)
 MAC_ADDRESS(0x20a684, 0x388)
@@ -171,11 +168,11 @@ int widget::Main(message& msg)
             if (msg.codeY == id) {
                 if (msg.extra == WIDGET_DIMMED_NODRAW) {
                     status |= WIDGET_DIMMED;
-                    return 1;
+                    return MESSAGE_DISPATCH_CONSUME;
                 }
                 status |= msg.extra & 0xffff;
                 if (msg.extra == WIDGET_DISABLED)
-                    return 1;
+                    return MESSAGE_DISPATCH_CONSUME;
                 if (status & WIDGET_DIMMED) {
                     Draw();
                     Dim();
@@ -185,7 +182,7 @@ int widget::Main(message& msg)
                         parentWindow->x + x, parentWindow->y + y, width, height);
                     status &= ~WIDGET_UPDATE;
                 }
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_CLEAR_STATUS:
@@ -194,7 +191,7 @@ int widget::Main(message& msg)
                 if (msg.extra == WIDGET_DIMMED_NODRAW) {
                     flags = WIDGET_DIMMED;
                     status &= ~flags;
-                    return 1;
+                    return MESSAGE_DISPATCH_CONSUME;
                 }
                 status &= ~flags;
                 if (flags & WIDGET_DIMMED)
@@ -202,25 +199,25 @@ int widget::Main(message& msg)
                 if (flags & WIDGET_UPDATE)
                     gpWindowManager->UpdateScreen(
                         parentWindow->x + x, parentWindow->y + y, width, height);
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_X:
             if (msg.codeY == id) {
                 x = msg.extra;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_Y:
             if (msg.codeY == id) {
                 y = msg.extra;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         case WIDGET_SET_WIDTH:
             if (msg.codeY == id) {
                 width = msg.extra;
-                return 1;
+                return MESSAGE_DISPATCH_CONSUME;
             }
             break;
         }
@@ -237,7 +234,7 @@ int widget::Main(message& msg)
                 last_hover_widget = this;
                 process_hover();
             }
-            return 2;
+            return MESSAGE_DISPATCH_FORWARD;
         }
         break;
     }
@@ -272,6 +269,8 @@ void widget::Dim() const
         parentWindow->x + x, parentWindow->y + y, width, height);
 }
 
+// The two help strings share one ownership flag. Either copy both or
+// keep pointers to text that the caller owns.
 VA(0x005fe840, 0xE9)
 DC_ADDRESS(0x196ffc, 0xaa)
 MAC_ADDRESS(0x20aad4, 0x110)
@@ -331,18 +330,13 @@ void widget::enable(bool arg)
         send_message(WIDGET_SET_STATUS, WIDGET_DISABLED);
 }
 
-// widget::`scalar deleting destructor' (dc 0x197104) is claimed in
-// retail link order above, at 0x5fe3b0.
-
 DATA(0x006aac68)
 widget* widget::last_hover_widget;
 
-// Sleep/wake hook, absent from Dreamcast: widget's vtable slot 12, shared
-// with the empty one-argument body. The body stays out of the header:
-// button::on_sleep keeps its qualified base call.
-// The flag is one byte: the /Od SoD 3.1 button override (0x4a09a0) loads it
-// `mov al, [ebp+8]` before forwarding it (retail's /O2 forwards the whole
-// slot either way).
+// Derived controls can respond to the first sleep and final wake.
+//
+// Evidence: SoD 3.1 /Od 0x4a09a0 forwards a byte from the button override
+// to the base hook. Mac retains the empty base implementation.
 MAC_ADDRESS(0x20ac58, 0x4)
 void widget::on_sleep(bool goToSleep)
 {

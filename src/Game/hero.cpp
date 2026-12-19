@@ -5,7 +5,6 @@
 #include "va.h"
 #include "objnames.h"
 #include "includes.h"
-#include "homm3_limit.h"
 #include "bitset_iterator.h"
 #include "map_io.h"
 
@@ -55,166 +54,146 @@
 DATA(0x00698a88) type_artifact holding_artifact;
 DATA(0x00698a94) int stables_bonus;
 
-// Retail scalar state; startup initial values come from the pinned image.
-// The hero on screen has internal linkage: every retail reference to
-// 0x698b20 lies in hero.obj, Dreamcast's hero-screen bodies reach it
-// without an external name (their other state, holding_artifact,
-// giHeroScreenSrcIndex and divideStatus, is named), and only a static lets
-// VC6 keep the inlined rotate_backpack / disassembly `this` copy apart from
-// the pointer load, as retail does (THeroScreenWindow::WindowHandler
-// 98.32 -> 99.9x%). HeroView also uses direct PC-relative addresses
-// for this pointer and its roster index on Android (0x16e650, 0x16e6ae).
-// Defined with a zero: retail lays it out behind hero's walk-ordered .bss
-// (docs/vc6/data-layout.md).
+// The displayed hero can change while the dialog is open.
 DATA(0x00698b20) static hero* g_currentHero = NULL;
-// The player's roster slot, distinct from iOrigHeroViewID. HeroView
-// stores FindHero's result here before SetupHeroView draws the locators.
-// The name fits the .bss order. No native spelling survives.
+// The player's roster index, distinct from the original hero ID.
 DATA(0x00698a84) static int g_selectedHeroIndex;
 DATA(0x00698a90) int gbNoDismiss;
 DATA(0x00698a50) int iOrigHeroViewID;
 DATA(0x00698a78) THeroScreenWindow* heroWin;
 DATA(0x00698a44) int divideStatus;
 
-// Runtime tables loaded by initialize_ballistics_table and its inlined
-// initialize_move_constants tail. The relocation at 0x679c84 makes the
-// public const view an array reference to the four writable 8-byte rows.
-// Original move_constants; the loader and consumers share these fields.
 DATA(0x00698a98) type_movement_constants move_constants;
 
-// Name fits retail's .bss order; no native spelling.
-DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraitsTable[4];
-// The specialty table itself and the const reference every reader goes
-// through, the campaignmap.obj pattern: retail's writable array is at
-// 0x678420 and the reference cell immediately after it at 0x679c80, which is
-// what fixes the 156-row extent (0x679c80 - 0x678420 = 156 * 40).
+DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraitsTable[kNumMasteries + 1];
+// HeroSpec.txt supplies the three descriptions for each specialty.
 DATA(0x00678420)
 static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
-    { eHeroAbilityCreature, { 2 } },
+    { eHeroAbilityCreature, { eCreatureLightCrossbowman } },
     { eHeroAbilityCreature, { eCreatureGriffin } },
     { eHeroAbilitySecondarySkill, { eSecSkillNavigation } },
     { eHeroAbilitySecondarySkill, { eSecSkillEstates } },
-    { eHeroAbilityCreature, { 6 } },
+    { eHeroAbilityCreature, { eCreatureSwordsman } },
     { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureCavalier } },
     { eHeroAbilitySecondarySkill, { eSecSkillFirstAid } },
-    { eHeroAbilitySpell, { 41 } },
-    { eHeroAbilitySpell, { 45 } },
-    { eHeroAbilitySpell, { 20 } },
-    { eHeroAbilityCreature, { 8 } },
+    { eHeroAbilitySpell, { eSpellBless } },
+    { eHeroAbilitySpell, { eSpellWeakness } },
+    { eHeroAbilitySpell, { eSpellFrostRing } },
+    { eHeroAbilityCreature, { eCreatureMonk } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilitySpell, { 48 } },
-    { eHeroAbilityResource, { 6 } },
+    { eHeroAbilitySpell, { eSpellPrayer } },
+    { eHeroAbilityResource, { GOLD } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { eCreatureDwarf } },
-    { eHeroAbilityResource, { 6 } },
+    { eHeroAbilityResource, { GOLD } },
     { eHeroAbilityCreature, { eCreatureTreefolk } },
     { eHeroAbilitySecondarySkill, { eSecSkillMagicResistance } },
     { eHeroAbilityCreature, { eCreatureWoodElf } },
-    { eHeroAbilityCreature, { 24 } },
+    { eHeroAbilityCreature, { eCreatureUnicorn } },
     { eHeroAbilitySecondarySkill, { eSecSkillLogistics } },
-    { eHeroAbilitySpell, { 55 } },
-    { eHeroAbilitySpell, { 37 } },
+    { eHeroAbilitySpell, { eSpellSlayer } },
+    { eHeroAbilitySpell, { eSpellCure } },
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
     { eHeroAbilitySecondarySkill, { eSecSkillFirstAid } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilitySpell, { 51 } },
-    { eHeroAbilitySpell, { 16 } },
+    { eHeroAbilitySpell, { eSpellFortune } },
+    { eHeroAbilitySpell, { eSpellIceRay } },
     { eHeroAbilityCreature, { eCreaturePegasus } },
     { eHeroAbilityCreature, { eCreatureStoneGargoyle } },
-    { eHeroAbilityCreature, { 36 } },
+    { eHeroAbilityCreature, { eCreatureGenie } },
     { eHeroAbilityCreature, { eCreatureStoneGolem } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
     { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureNagaSentinel } },
-    { eHeroAbilityResource, { 1 } },
-    { eHeroAbilityCreature, { 36 } },
-    { eHeroAbilitySpell, { 60 } },
+    { eHeroAbilityResource, { MERCURY } },
+    { eHeroAbilityCreature, { eCreatureGenie } },
+    { eHeroAbilitySpell, { eSpellHypnotize } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilitySpell, { 51 } },
+    { eHeroAbilitySpell, { eSpellFortune } },
     { eHeroAbilityCreature, { eCreatureMage } },
-    { eHeroAbilitySpell, { 19 } },
-    { eHeroAbilitySpell, { 53 } },
-    { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { 46 } },
-    { eHeroAbilityCreature, { 52 } },
-    { eHeroAbilityCreature, { 48 } },
+    { eHeroAbilitySpell, { eSpellChainLightning } },
+    { eHeroAbilitySpell, { eSpellTailWind } },
+    { eHeroAbilityResource, { GOLD } },
+    { eHeroAbilityCreature, { eCreatureHellHound } },
+    { eHeroAbilityCreature, { eCreatureEfreet } },
+    { eHeroAbilityCreature, { eCreatureSingleHornedDemon } },
     { eHeroAbilityCreature, { eCreatureImp } },
-    { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { 44 } },
+    { eHeroAbilityResource, { GOLD } },
+    { eHeroAbilityCreature, { eCreatureGog } },
     { eHeroAbilityCreature, { eCreatureBallista } },
-    { eHeroAbilityCreature, { 50 } },
+    { eHeroAbilityCreature, { eCreaturePitFiend } },
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
-    { eHeroAbilitySpell, { 22 } },
+    { eHeroAbilitySpell, { eSpellFireblast } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
-    { eHeroAbilitySpell, { 45 } },
-    { eHeroAbilityResource, { 3 } },
-    { eHeroAbilitySpell, { 43 } },
+    { eHeroAbilitySpell, { eSpellWeakness } },
+    { eHeroAbilityResource, { SULFUR } },
+    { eHeroAbilitySpell, { eSpellBloodLust } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
-    { eHeroAbilitySpell, { 21 } },
+    { eHeroAbilitySpell, { eSpellSpontaneousCombustion } },
     { eHeroAbilityCreature, { eCreatureZombie } },
     { eHeroAbilityCreature, { eCreatureVampire } },
     { eHeroAbilityCreature, { eCreatureLich } },
     { eHeroAbilityCreature, { eCreatureWight } },
     { eHeroAbilityCreature, { eCreatureBlackKnight } },
     { eHeroAbilitySecondarySkill, { eSecSkillNecromancy } },
-    { eHeroAbilityResource, { 6 } },
+    { eHeroAbilityResource, { GOLD } },
     { eHeroAbilityCreature, { eCreatureSkeleton } },
-    { eHeroAbilitySpell, { 24 } },
-    { eHeroAbilitySpell, { 23 } },
+    { eHeroAbilitySpell, { eSpellDeathRipple } },
+    { eHeroAbilitySpell, { eSpellMeteorShower } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilitySpell, { 39 } },
-    { eHeroAbilitySpell, { 46 } },
+    { eHeroAbilitySpell, { eSpellAnimateDead } },
+    { eHeroAbilitySpell, { eSpellToughSkin } },
     { eHeroAbilitySecondarySkill, { eSecSkillNecromancy } },
-    { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityCreature, { 72 } },
+    { eHeroAbilityResource, { GOLD } },
+    { eHeroAbilityCreature, { eCreatureHarpy } },
     { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureMinotaur } },
-    { eHeroAbilityCreature, { 74 } },
-    { eHeroAbilityResource, { 6 } },
+    { eHeroAbilityCreature, { eCreatureBeholder } },
+    { eHeroAbilityResource, { GOLD } },
     { eHeroAbilitySecondarySkill, { eSecSkillLogistics } },
-    { eHeroAbilityCreature, { 80 } },
+    { eHeroAbilityCreature, { eCreatureManticore } },
     { eHeroAbilityCreature, { eCreatureTroglodyte } },
-    { eHeroAbilitySpell, { 38 } },
+    { eHeroAbilitySpell, { eSpellResurrection } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
-    { eHeroAbilitySpell, { 38 } },
+    { eHeroAbilitySpell, { eSpellResurrection } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilitySpell, { 23 } },
-    { eHeroAbilityResource, { 4 } },
-    { eHeroAbilitySpell, { 46 } },
+    { eHeroAbilitySpell, { eSpellMeteorShower } },
+    { eHeroAbilityResource, { CRYSTAL } },
+    { eHeroAbilitySpell, { eSpellToughSkin } },
     { eHeroAbilityCreature, { eCreatureCyclops } },
     { eHeroAbilityCreature, { eCreatureBallista } },
-    { eHeroAbilityCreature, { 88 } },
-    { eHeroAbilityCreature, { 92 } },
-    { eHeroAbilityCreature, { 84 } },
-    { eHeroAbilityCreature, { 90 } },
+    { eHeroAbilityCreature, { eCreatureOrc } },
+    { eHeroAbilityCreature, { eCreatureRoc } },
+    { eHeroAbilityCreature, { eCreatureGoblin } },
+    { eHeroAbilityCreature, { eCreatureOgre } },
     { eHeroAbilitySecondarySkill, { eSecSkillOffense } },
-    { eHeroAbilityCreature, { 86 } },
+    { eHeroAbilityCreature, { eCreatureGoblinWolfRider } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
-    { eHeroAbilityCreature, { 90 } },
+    { eHeroAbilityCreature, { eCreatureOgre } },
     { eHeroAbilitySecondarySkill, { eSecSkillLogistics } },
-    { eHeroAbilitySpell, { 53 } },
-    { eHeroAbilitySpell, { 44 } },
+    { eHeroAbilitySpell, { eSpellTailWind } },
+    { eHeroAbilitySpell, { eSpellPrecision } },
     { eHeroAbilitySecondarySkill, { eSecSkillOffense } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
-    { eHeroAbilityResource, { 5 } },
+    { eHeroAbilityResource, { GEMS } },
     { eHeroAbilityCreature, { eCreatureBasilisk } },
-    { eHeroAbilityCreature, { 98 } },
-    { eHeroAbilityCreature, { 100 } },
+    { eHeroAbilityCreature, { eCreatureGnoll } },
+    { eHeroAbilityCreature, { eCreaturePrimitiveLizardman } },
     { eHeroAbilitySecondarySkill, { eSecSkillDefense } },
-    { eHeroAbilityCreature, { 102 } },
-    { eHeroAbilityCreature, { 104 } },
+    { eHeroAbilityCreature, { eCreatureCopperGorgon } },
+    { eHeroAbilityCreature, { eCreatureSerpentFly } },
     { eHeroAbilityCreature, { eCreatureBallista } },
     { eHeroAbilityCreature, { eCreatureWyvern } },
-    { eHeroAbilitySpell, { 45 } },
+    { eHeroAbilitySpell, { eSpellWeakness } },
     { eHeroAbilitySecondarySkill, { eSecSkillMysticism } },
     { eHeroAbilitySecondarySkill, { eSecSkillNavigation } },
     { eHeroAbilitySecondarySkill, { eSecSkillFirstAid } },
-    { eHeroAbilitySpell, { 46 } },
+    { eHeroAbilitySpell, { eSpellToughSkin } },
     { eHeroAbilitySecondarySkill, { eSecSkillSorcery } },
     { eHeroAbilitySecondarySkill, { eSecSkillIntelligence } },
     { eHeroAbilitySecondarySkill, { eSecSkillEagleEye } },
@@ -226,63 +205,46 @@ static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilityCreatureUniversal, { eCreatureEarthElemental }, 2, 1, 5 },
     { eHeroAbilityCreatureUniversal, { eCreatureFireElemental }, 1, 2, 2 },
     { eHeroAbilityCreatureUniversal, { eCreatureWaterElemental }, 2, 0, 0 },
-    { eHeroAbilitySpell, { 13 } },
-    { eHeroAbilitySpell, { 53 } },
-    { eHeroAbilitySpell, { 15 } },
-    { eHeroAbilitySpell, { 46 } },
-    { eHeroAbilitySpell, { 43 } },
-    { eHeroAbilitySpell, { 47 } },
-    { eHeroAbilityResource, { 6 } },
-    { eHeroAbilityResource, { 6 } },
+    { eHeroAbilitySpell, { eSpellFireWall } },
+    { eHeroAbilitySpell, { eSpellTailWind } },
+    { eHeroAbilitySpell, { eSpellMagicBolt } },
+    { eHeroAbilitySpell, { eSpellToughSkin } },
+    { eHeroAbilitySpell, { eSpellBloodLust } },
+    { eHeroAbilitySpell, { eSpellDisruptiveRay } },
+    { eHeroAbilityResource, { GOLD } },
+    { eHeroAbilityResource, { GOLD } },
     { eHeroAbilitySpeed, { 2 } },
     { -1, { 0 } },
-    { eHeroAbilityCreature, { 6 } },
-    { eHeroAbilityCreatureUpgrade, { 8 }, 0, 0, 0, eCreatureMage, eCreatureEnchanter },
-    { eHeroAbilityCreatureUpgrade, { 2 }, 0, 0, 0, eCreatureWoodElf, eCreatureSharpshooter },
-    { eHeroAbilityCreatureUniversal, { 96 }, 5, 5, 10 },
+    { eHeroAbilityCreature, { eCreatureSwordsman } },
+    { eHeroAbilityCreatureUpgrade, { eCreatureMonk }, 0, 0, 0, eCreatureMage, eCreatureEnchanter },
+    { eHeroAbilityCreatureUpgrade, { eCreatureLightCrossbowman }, 0, 0, 0, eCreatureWoodElf, eCreatureSharpshooter },
+    { eHeroAbilityCreatureUniversal, { eCreatureYoungBehemoth }, 5, 5, 10 },
     { eHeroAbilityCreatureUniversal, { eCreatureBlackKnight }, 5, 5, 10 },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
-    { eHeroAbilityCreature, { 7 } },
+    { eHeroAbilityCreature, { eCreatureCrusader } },
     { eHeroAbilityDragons, { 0 }, 5, 5, 0 },
-    { eHeroAbilityCreature, { 90 } },
+    { eHeroAbilityCreature, { eCreatureOgre } },
     { eHeroAbilityCreatureUniversal, { eCreatureDevil }, 4, 2, 0 }
 };
-// Dreamcast names this reference akHeroSpecificAbilities (RoE: (&)[128]); Complete extends the table to 156 heroes.
 DATA(0x00679c80)
 const THeroSpecificAbility (&akHeroSpecificAbilities)[kNumHeroes] =
     g_heroSpecificAbilitiesImp;
 DATA(0x00679c84)
-const type_ballistics_traits (&const_ballistics_traits)[4] =
+const type_ballistics_traits (&const_ballistics_traits)[kNumMasteries + 1] =
     g_ballisticsTraitsTable;
-// Experience needed to REACH each level, levels 1..12. Retail keeps it
-// in .DATA at 0x679c88 (not .rdata - hence no `const`), immediately
-// after the two reference cells at 0x679c80 / 0x679c84, and addresses
-// it as `&table[-1]` (base 0x679c86) because the index is the 1-based
-// level. Values read from the pinned image; they are HoMM3's own
-// ladder, and the 1.2 extrapolation past level 12 reproduces the
-// published level-13 threshold of 24320 exactly.
+// Experience required to reach levels 1 through 12.
 DATA(0x00679c88)
 static short g_experienceForLevel[12] = {
     0, 1000, 2000, 3200, 4600, 6200,
     8000, 10000, 12200, 14700, 17500, 20600
 };
-// The Yog campaign's disabled secondary skills, one byte per
-// TSecondarySkill: exactly the magic skills (Wisdom, Mysticism, Eagle Eye,
-// Necromancy, the four schools, Scholar, Intelligence, Sorcery). Used only
-// when isLevelUpCampaignOverride holds (CAMPAIGN_YOG, eHeroSolmyr).
-// Retail .DATA at 0x679ca0, directly after g_experienceForLevel's 24 bytes
-// - hence NOT const, the same reason that table is not. Read only through
-// get_skill_award's campaign arm, where it REPLACES the scenario's own
-// gpGame->m_ssDisabled row. Values read from the pinned image.
+// In Yog's campaign this list replaces the scenario's disabled skills.
 DATA(0x00679ca0) static bool g_campaignDisabledSkills[kNumSecSkills] = {
-    0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
-    1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
+    false, false, false, false, false, false, false, true, true, false, false, true, true, false,
+    true, true, true, true, true, false, false, false, false, false, true, true, false, false
 };
 
-// Initial contents recovered from the pinned Complete image. One row per
-// artifact: the combination walks below read rows 0..143, and retail bounds
-// that pointer walk at 0x63e998, exactly kNumArtifacts rows past the start.
-// hero.obj's .rdata opens with it (0x63e758), and hero.cpp is its only reader.
+// Changes to attack, defense, spell power and knowledge by artifact.
 DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
@@ -430,25 +392,9 @@ DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][
     { 0, 0, 0, 0 }
 };
 
-// The per-mastery skill rows (luck_bonus .. firstaid_factor) and the two
-// spell-specialty ladders are function-local statics of their getters, as
-// Dreamcast declares them. VC6 emits these local statics in function order
-// behind the file-scope tables above, and retail's band
-// 0x63e998..0x63eae0 is exactly that run (luck_bonus first, right after
-// g_artifactPrimarySkillBonuses; slayer_bonus last). Dreamcast names the
-// logistics and sorcery rows logistics_factor and sorcery_factor too (its
-// GetLogisticsFactor/GetSorceryFactor do not read them); at file scope VC6
-// would place them ahead of luck_bonus.
-// markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
-// 5; no shared name carries the level.
 static const int g_spellbindersHatSpellLevel = 5;
 // SetWinText selects the hero screen widgets by their gWinSetup window ID.
 static const int g_heroScreenWindowId = 6;
-// hero::applyCreatureStatBonuses's source-private values. The Vial of
-// Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
-// NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
-// specialty also grants +1 speed - NH3API names him Xeron, and only that
-// spelling is borrowed.
 static const int g_vialOfDragonBloodBonus = 5;
 
 VA(0x004d71a0, 0x71)
@@ -480,13 +426,8 @@ bool InitializeHeroSpecificAbilitiesTable()
     return true;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x569fa0, unconfirmed in
-// Complete): the hero screen reads akHeroSpecificAbilities itself.
-//
-// Evidence: SoD 3.1 /Od keeps this body with no caller, an ordinary member,
-// while its hero-screen handler (0x5726d0) reads the table directly.
-// Dreamcast's line 3718 and Mac's hero-screen handler expand it, from an
-// older source.
+// Dead in retail (never called; SoD 3.1 /Od 0x569fa0, unconfirmed in Complete):
+// the hero screen reads the long description directly.
 DC_ADDRESS(0x0ca7c0, 0x12)
 DC_LOC(254, 2)
 const char* hero::GetSpecificAbilityText()
@@ -504,8 +445,6 @@ const char* hero::GetSpecificAbilityTextShort()
     return akHeroSpecificAbilities[id].m_shortText;
 }
 
-// Source-private in the Dreamcast roster and called only as the successful
-// tail of initialize_ballistics_table; inlined there.
 DC_ADDRESS(0x0ca7e8, 0x19c)
 MAC_ADDRESS(0x0f1db4, 0x294)
 DC_LOC(267, 53)
@@ -531,7 +470,7 @@ static bool initialize_move_constants()
     }
 
     row = 2;
-    for (i = 0; i < kNumMasteries; i++) {
+    for (i = 0; i < kNumMasteries + 1; i++) {
         values = &resource->GetRow(row);
         move_constants.m_sea[i] = atoi((*values)[3]);
         row++;
@@ -555,8 +494,6 @@ static bool initialize_move_constants()
     return true;
 }
 
-// DC's public is bool (_N); the source-private initialize_move_constants
-// returns bool too, so the forwarded result needs no normalization.
 VA(0x004d7240, 0x223)
 DC_ADDRESS(0x0ca984, 0x11c)
 MAC_ADDRESS(0x0f2048, 0x1cc)
@@ -578,7 +515,7 @@ bool initialize_ballistics_table()
     int row = 0;
     int column;
     row += 2;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < kNumMasteries + 1; i++) {
         const TSpreadsheetResource::TStringVector& values =
             resource->GetRow(row);
         column = 2;
@@ -607,8 +544,8 @@ type_obscuring_object::type_obscuring_object()
     initialize();
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x56a5b0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x56a5b0, unconfirmed in Complete):
+// return the mine hidden by the hero at its entrance.
 DC_ADDRESS(0x0caac8, 0x3a)
 OD_ADDRESS(0x56a5b0, 0x50)
 DC_LOC(380, 4)
@@ -647,8 +584,6 @@ void type_obscuring_object::initialize()
     extra_info = 0;
 }
 
-// Chinese SoD 0x56a6f0 and 0x56aa30 admit the TAbstractFile* overloads
-// of load and save. Dreamcast and Android retain the older void* interface.
 VA(0x004d74f0, 0xD6)
 DC_ADDRESS(0x0cab54, 0x102)
 MAC_ADDRESS(0x0f22e0, 0x194)
@@ -679,14 +614,8 @@ bool type_obscuring_object::load(TAbstractFile* infile)
     return true;
 }
 
-// Dreamcast hero.cpp:449 calls get_location and game::get_cell. 444/445 are
-// the unbraced `if (valid) return;` guard (scope depth 1 -> 2, both closed
-// before 449, whose statements sit at depth 0), and 459 -> 464/465 a braced
-// town update (depth 1 -> 3) with GetTown's row on 464 and the store's on 465.
-// That is one statement written over two lines: a line table attributes each
-// instruction to its token's line, and Dreamcast records no local for this
-// function. Mac 28.76% with it (27.93% with a named town local); Windows is
-// unchanged.
+// Remember the underlying map object so it can be restored when the
+// hero moves. Only the entrance of a town changes its occupant.
 VA(0x004d75d0, 0x10A)
 DC_ADDRESS(0x0cac58, 0xa4)
 MAC_ADDRESS(0x0f2474, 0x170)
@@ -712,7 +641,6 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
     }
 }
 
-// Dreamcast hero.cpp:475 calls game::get_cell.
 VA(0x004d76e0, 0xD0)
 DC_ADDRESS(0x0cacfc, 0x82)
 MAC_ADDRESS(0x0f25e4, 0x104)
@@ -783,7 +711,6 @@ void hero::hire(int iPlayer, type_point point)
     gpGame->replace_recruit(iPlayer, recruitSlot);
 }
 
-// Dreamcast hero.cpp:569 calls Hero.h's obscure_cell wrapper.
 VA(0x004d7900, 0x11B)
 DC_ADDRESS(0x0caedc, 0xbc)
 MAC_ADDRESS(0x0f2928, 0x18c)
@@ -814,14 +741,9 @@ void hero::PlaceInMap(int iPlayer, type_point point, bool reset_flags)
     SendMapChange(&CMCRecruitHero(id, point, giCurPlayer));
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x56adf0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od, between PlaceInMap and load) and linked
-// out of Complete: an older reader with no save-version gate. It reads the
-// members in declaration order (skipping m_mapIdentifier, m_lockedSlotCounts
-// and the biography), ignores type_obscuring_object::load's result and returns
-// nothing. No Dreamcast or Mac body; name ours. The enum members are read
-// as longs and cast. The /Od game has no enum-specific reader.
+// Dead in retail (never called; SoD 3.1 /Od 0x56adf0, unconfirmed in Complete):
+// this older reader follows member order and skips the map identifier,
+// biography and locked slot counts. It ignores read failures.
 OD_ADDRESS(0x56adf0, 0x54a)
 void hero::loadUnversioned(TAbstractFile* infile)
 {
@@ -893,19 +815,12 @@ void hero::loadUnversioned(TAbstractFile* infile)
     value_of_well = read_long(infile);
 }
 
-// save's twin, field for field and in the same order. Three SAVE-VERSION
-// gates are the only asymmetry, and each is a real format migration:
-//   >= 25  the sex byte, the custom-name flag and the name itself;
-//   <= 30  only EIGHTEEN equipped slots on the wire, after which the
-//          nineteenth - the one Shadow of Death added, and the one
-//          hero::can_equip_artifact refuses in a pre-SoD game - is cleared here
-//          by hand. Independent corroboration of that slot's identity;
-//   >= 32  the per-class artifact counts.
-// Only type_obscuring_object::load's result is checked; every scalar Read
-// is unchecked.
+// Version 25 added sex and a custom biography. Versions through 30
+// stored only eighteen equipped artifacts. Version 32 added the counts
+// of slots reserved for combination artifacts.
 VA(0x004d7a20, 0x69F)
 DC_ADDRESS(0x0caf98, 0x700)
-MAC_ADDRESS(0x0f2ab4, 0xa04)  // linkorder
+MAC_ADDRESS(0x0f2ab4, 0xa04)
 DC_LOC(577, 332)
 int hero::load(TAbstractFile* infile, int saveVersion)
 {
@@ -982,7 +897,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
 
     if (saveVersion <= 30) {
         infile->read(equipped, 18 * sizeof(type_artifact));
-        equipped[EQUIPPED_SLOT_SOD_MISC] = type_artifact();
+        equipped[eArtifactSlotMisc5] = type_artifact();
     } else {
         infile->read(equipped, sizeof(equipped));
     }
@@ -996,15 +911,8 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// E:\gamedcs\hero.cpp:914
-// The record serialiser. Typed scratch locals carry every scalar into the
-// stream, so the write widths are independent of the member widths (the
-// byte writes of `sex`, `id`, `heroClass`, `disguiseLevel`, `flightLevel`,
-// `waterWalkLevel` and `identifyLevel` truncate four-byte members).
-
-// Only the leading type_obscuring_object::save is checked; every
-// hero-level Write ignores its result and the body always returns 0.
-// The custom name goes out as its length followed by c_str()'s bytes.
+// Use a single byte for the hero ID, class, sex and spell mastery levels.
+// Only the common map-object record reports a write failure.
 VA(0x004d80c0, 0x526)
 DC_ADDRESS(0x0cb698, 0x720)
 MAC_ADDRESS(0x0f34b8, 0x974)
@@ -1086,16 +994,9 @@ int hero::save(TAbstractFile* outfile)
     return 0;
 }
 
-// E:\gamedcs\hero.cpp:1208
-// The base and the four constructed members run in declaration order; the
-// body then re-clears the identity band and also writes the two hero-SCREEN
-// globals (the window pointer HeroView news up and the selected army slot).
-
-// Identity fields are assigned before coordinates; the artifact fills pass
-// eArtifactNone to std::fill_n.
 VA(0x004d85f0, 0x12E)
 DC_ADDRESS(0x0cbdb8, 0xc8)
-MAC_ADDRESS(0x0f3e2c, 0x1b8)  // anchor-bracket
+MAC_ADDRESS(0x0f3e2c, 0x1b8)
 OD_ADDRESS(0x56c230, 0x16a)
 DC_LOC(1208, 19)
 hero::hero()
@@ -1118,41 +1019,18 @@ hero::hero()
     IsSleeping = 0;
 }
 
-// E:\gamedcs\hero.cpp:1233
-// Slot pinned by the two flanking claims (hero::hero 0x4d85f0 above,
-// get_equipped_artifacts 0x4d9070 below) and by the body: `movsx edx,
-// word [ebp+8]` takes the SHORT index DC's prototype declares, and the
-// initialiser writes exactly the modelled layout - -1 into the three
-// packed coordinate words, 19 stride-8 equipped slots from +0x12d, 64
-// stride-8 backpack slots from +0x1d4, and the two 28-byte
-// secondary-skill bands at +0xc9 / +0xe5.
-
-// DC hero.cpp:1260-1262 calls SetPrimarySkill from a signed-short loop.
-// Mac keeps counted std::fill_n loops, including per-element construction
-// from eArtifactNone for the two artifact arrays. A preconstructed artifact
-// changes that lifetime and VC6's stores.
-// Mac 0xf40ac/0xf4114/0xf413c loads integer zero values for the byte fills;
-// byte-typed fill values instead compile to lbz and omit the signed conversion.
-// DC hero.cpp:1237/1238 clear both spell tables here, in initialize's own
-// rows with no header inline residue; Mac expands the same two byte-valued
-// fill loops. The clear_spellbook helper is not evidenced for this
-// caller, so the fills are direct.
-// SoD 3.1 /Od 0x56c44d and 0x56c469 both call fill_n<bool*, unsigned int,
-// bool>. Passing the first element's address to each fill also reproduces
-// Complete's primary-skill loop. With bare arrays the loop counter stays
-// in ECX and the method measures 95.88%.
-//
-// Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
-// The second traits reference is initialized from the first. Later skill
-// and aggression lookups read the class from the hero again.
+// Evidence: SoD 3.1 /Od 0x56c44d and 0x56c469 call fill_n with bool
+// values. Passing the bare spell arrays changes the primary skill loop.
 VA(0x004d8720, 0x410)
 DC_ADDRESS(0x0cbe80, 0x23a)
-MAC_ADDRESS(0x0f3fe4, 0x568)  // anchor-bracket + layout
+MAC_ADDRESS(0x0f3fe4, 0x568)
 DC_LOC(1233, 65)
 void hero::initialize(short index)
 {
     short i;
     const THeroTraits& traits = akHeroTraits[index];
+    // Dead in retail (never read; SoD 3.1 /Od 0x56c400, unconfirmed in Complete):
+    // Later lookups use the class stored on the hero.
     const THeroClassTraits& classTraits = akHeroClassTraits[traits.m_class];
 
     type_obscuring_object::initialize();
@@ -1237,24 +1115,10 @@ void hero::initialize(short index)
     luckBonus = 0;
 }
 
-// Three Complete-only hero members sit between initialize and
-// belongs_to_human; the Dreamcast build cannot name them, so the names below
-// are ordinal placeholders.
-
-// Copies one map/scenario setup record into the hero; its single caller
-// walks the 156 records.
-
-// Complete moved map-hero setup from the game.cpp free function
-// initialize_hero into this hero member. The expanded HeroExtra adds primary
-// skills, spells, custom name and sex; fixed DC campaign-trait carryover is
-// handled by Complete's campaign owner. DC records one function-scope long
-// i. The start-level campaign test reads the campaign and the map through
-// their getters (SoD 3.1 /Od 0x56c9e0 calls both).
-//
-// Evidence: the member's name initialize fits the SoD 3.1 jump table.
+// Apply the scenario's overrides to an initialized hero.
 VA(0x004d8b30, 0x434)
 DC_ADDRESS(0x0b6c84, 0x57e)
-MAC_ADDRESS(0x0f454c, 0x528)  // Complete member interface, ret 4
+MAC_ADDRESS(0x0f454c, 0x528)
 DC_LOC(9912, 143)  // game.cpp
 void hero::initialize(const HeroExtra* setup)
 {
@@ -1264,7 +1128,7 @@ void hero::initialize(const HeroExtra* setup)
     mapY = setup->location.y;
     mapZ = setup->location.z;
     playerOwner = setup->Owner;
-    id = static_cast<THeroID>(setup->id);
+    id = setup->id;
     hero_class = akHeroTraits[setup->id].m_class;
 
     patrolRadius = setup->PatrolRadius;
@@ -1316,11 +1180,12 @@ void hero::initialize(const HeroExtra* setup)
     }
 
     if (setup->bCustomArtifacts) {
-        for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+        int slot;
+        for (slot = 0; slot < kNumArtifactSlots; slot++) {
             if (equipped[slot].type != eArtifactNone)
                 remove_artifact(TArtifactSlot(slot));
         }
-        for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+        for (slot = 0; slot < kNumArtifactSlots; slot++) {
             if (setup->artifacts[slot].type != eArtifactNone)
                 equip_artifact(setup->artifacts[slot], TArtifactSlot(slot));
         }
@@ -1358,10 +1223,7 @@ void hero::initialize(const HeroExtra* setup)
     maxMobility = currMobility = GetMobility();
 }
 
-// Returns the campaign override (hero id 0x1b under scenario 0xf) or
-// akHeroClassTraits[hero_class].m_name.
-//
-// Evidence: get_class_name, const, fits the SoD 3.1 jump table.
+// Gem appears as a sorceress in her campaign.
 VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 OD_ADDRESS(0x56d010, 0x63)
@@ -1373,14 +1235,8 @@ const char* hero::get_class_name() const
     return akHeroClassTraits[hero_class].m_name;
 }
 
-// A custom biography takes precedence. The built-in campaigns give
-// General Kendal his own biography by portrait. Other heroes keep
-// their usual biography until renamed, then show the new name.
-//
-// Mac 0xf4b70/0xf4ba4 rematerializes `addi r3,r31,0x23` for the return, so
-// strcmp and the return read name directly with no name/default locals;
-// this body stays exact and WindowHandler's expansion then keeps retail's
-// separate strcmp cursor copy (97.85 -> 98.32%).
+// A custom biography takes precedence. Built-in campaigns recognize
+// General Kendal by portrait. A renamed hero displays the new name.
 VA(0x004d8fb0, 0xA0)
 MAC_ADDRESS(0x0f4af8, 0xc8)
 const char* hero::get_biography() const
@@ -1412,6 +1268,9 @@ bool hero::belongs_to_human() const
     return gpGame->IsHuman(playerOwner) != 0;
 }
 
+// Retail bug: countWarMachines skips every equipped slot when true.
+// The Thieves' Guild and the altar's All Artifacts button therefore
+// count only the contents of the backpack.
 VA(0x004d9070, 0x45)
 DC_ADDRESS(0x0cc0e4, 0x52)
 MAC_ADDRESS(0x0f4c1c, 0x68)
@@ -1420,7 +1279,7 @@ DC_LOC(1314, 20)
 long hero::get_equipped_artifacts(bool countWarMachines) const
 {
     long count = 0;
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         int artifactId = equipped[slot].type;
         if (artifactId != -1 && artifactId != eArtifactSpellbook && !countWarMachines &&
             artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
@@ -1504,9 +1363,8 @@ hero_seqid boat::GetStandSequence()
     return hs_stand_e;
 }
 
-// Complete returns in AL at 0x004d91e1 and 0x004d91e8; caller 0x0040254e tests AL.
-// The older Dreamcast interface uses int for both types. The SoD jump
-// to 0x56d440 fits the bool result and TArtifact argument together.
+// Evidence: SoD 3.1 /Od 0x56d440 and 0x56d4e0 support TArtifact
+// arguments and bool returns for both queries. Dreamcast used int.
 VA(0x004d91b0, 0x3F)
 DC_ADDRESS(0x0cc220, 0x4a)
 MAC_ADDRESS(0x0f4d94, 0x68)
@@ -1514,7 +1372,7 @@ OD_ADDRESS(0x56d440, 0x77)
 DC_LOC(1422, 20)
 bool hero::HasArtifact(TArtifact whichArtifact) const
 {
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type == whichArtifact)
             return true;
     }
@@ -1525,13 +1383,10 @@ bool hero::HasArtifact(TArtifact whichArtifact) const
     return false;
 }
 
-// Complete returns in AL at 0x004d9252; the recursive call tests AL at 0x004d9244.
-// The older Dreamcast interface uses int for both types. The SoD jump
-// to 0x56d4e0 fits the bool result and TArtifact argument together.
-// Dreamcast braces the slot loop's return (hero.cpp:1455-1458: the brace
-// lines unrecorded, two scopes on the return). The body then costs 150 IL
-// tuples, so GetLuck's town test and get_morale_description's string
-// expansions keep the game's inline decisions (148 without the braces).
+// A combination grants the effects of each of its components.
+//
+// Evidence: Dreamcast records two nested scopes for the early return.
+// Removing the inner braces changes expansion in GetLuck.
 VA(0x004d91f0, 0x70)
 DC_ADDRESS(0x0cc26c, 0x3c)
 MAC_ADDRESS(0x0f4dfc, 0xc4)
@@ -1541,21 +1396,21 @@ bool hero::IsWieldingArtifact(TArtifact whichArtifact) const
     if (whichArtifact == eArtifactSpellbook) {
         return equipped[eArtifactSlotSpellbook].type == whichArtifact;
     } else {
-        for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+        for (int slot = 0; slot < kNumArtifactSlots; slot++) {
             if (equipped[slot].type == whichArtifact) {
                 return true;
             }
         }
     }
     return akArtifactTraits[whichArtifact].m_targetCombo != -1
-        && IsWieldingArtifact(TArtifact(g_combinationArtifacts[
-               akArtifactTraits[whichArtifact].m_targetCombo].m_artifactId));
+        && IsWieldingArtifact(g_combinationArtifacts[
+               akArtifactTraits[whichArtifact].m_targetCombo].m_artifactId);
 }
 
-// DC's switch and the Mac body leave artifact unset in the default arm.
+// The caller must pass a siege weapon. Catapults cannot be destroyed.
 VA(0x004d9260, 0x68)
 DC_ADDRESS(0x0cc2a8, 0x56)
-MAC_ADDRESS(0x0f4ec0, 0x8c)  // dc-bracket forced
+MAC_ADDRESS(0x0f4ec0, 0x8c)
 OD_ADDRESS(0x56d5d0, 0x9c)
 DC_LOC(1466, 32)
 void hero::DestroySiegeWeaponArtifact(int creature_type)
@@ -1576,8 +1431,7 @@ void hero::DestroySiegeWeaponArtifact(int creature_type)
     default:
         break;
     }
-    // Nineteen equipped slots, one more than the DC build's eighteen.
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type == artifact) {
             remove_artifact(TArtifactSlot(slot));
             return;
@@ -1609,9 +1463,6 @@ void hero::AddSpell(int whichSpell)
     available_spells[whichSpell] = true;
 }
 
-// DC mark_spells is the ordinary global school helper called by the Tome
-// arms of UpdateSpellList; Complete collects each school's grants in a
-// returned bitset.
 DC_ADDRESS(0x0cc360, 0x2c)
 MAC_ADDRESS(0x0f5008, 0xb4)
 DC_LOC(1527, 9)
@@ -1625,14 +1476,10 @@ std::bitset<kNumSpells> mark_spells(TSpellSchool school)
     return granted;
 }
 
-// Eight real cases; every other id in 0x56..0x87 falls to the bare epilogue.
-
-// The four Tome arms build a separate bitset and copy-assign it into the
-// result; the level arm and the four literal arms write the result in
-// place. All four Tome arms are written identically.
-
+// Only Titan's Thunder grants its own bolt, even if a tome or the
+// Spellbinder's Hat would otherwise include it.
 VA(0x004d9350, 0x272)
-MAC_ADDRESS(0x0f50bc, 0x214)  // retail artifact-id dispatch + bitset return, retail-only
+MAC_ADDRESS(0x0f50bc, 0x214)
 OD_ADDRESS(0x56d800, 0x20d)
 std::bitset<kNumSpells> markArtifactSpells(int artifactId)
 {
@@ -1681,7 +1528,7 @@ void hero::update_spell_list()
 {
     std::copy(in_spellbook, in_spellbook + kNumSpells, available_spells);
 
-    for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
+    for (int slot = 0; slot < kNumArtifactSlots; ++slot) {
         type_artifact current = equipped[slot];
         if (current.type == eArtifactNone)
             continue;
@@ -1723,7 +1570,6 @@ void THeroScreenWindow::HeroMessageUpdate(char* cText)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
-    // Complete adds one equipped-artifact widget; the status ids move by one.
     msg.codeY = STATUS_BAR_ID;
     msg.extra = reinterpret_cast<int>(cText);
     BroadcastMessage(msg);
@@ -1735,8 +1581,8 @@ MAC_ADDRESS(0x0f561c, 0x9c)
 DC_LOC(1606, 24)
 void hero::HeroScreenUpdate()
 {
-    // DC1607 constructs this message before UpdateArmies at1609, although
-    // the following sends use the integer-payload overload.
+    // Dead in retail (never read; SoD 3.1 /Od 0x56dd70, unconfirmed in Complete):
+    // the status changes below use the overload taking separate arguments.
     message msg;
     msg.id = MESSAGE_WIDGET;
     UpdateArmies();
@@ -1755,17 +1601,10 @@ void hero::HeroScreenUpdate()
                                   heroWindow::MAX_WIDGET_ID);
 }
 
-// E:\gamedcs\hero.cpp:1632
-// Dreamcast's UpdateArmies source shape: one message local, a seven-army-slot
-// loop, and the same empty/populated/selected widget branches. Seven army
-// slots, widget ids 0x44..0x4a, each with an icon at id-14, a count text at
-// id-7 and the slot itself.
-
-// The selected-widget ID is named, and DC's codeX/codeY/extra assignment
-// order is kept.
+// Each army slot has a portrait, a count and a selection highlight.
 VA(0x004d97f0, 0x1A0)
 DC_ADDRESS(0x0cc540, 0x1c8)
-MAC_ADDRESS(0x0f56b8, 0x240)  // source-shape + retail body
+MAC_ADDRESS(0x0f56b8, 0x240)
 DC_LOC(1632, 74)
 void hero::UpdateArmies()
 {
@@ -1823,12 +1662,9 @@ void hero::UpdateArmies()
     }
 }
 
-// Reads both arguments and passes gStatDesc plus the quick/normal dialog
-// type to NormalDialog, as DC does; the /Od build reads the skill inside
-// the argument list (no local).
 VA(0x004d9990, 0x65)
 DC_ADDRESS(0x0cc708, 0x54)
-MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
+MAC_ADDRESS(0x0f58f8, 0xd0)
 OD_ADDRESS(0x56e0b0, 0x64)
 DC_LOC(1709, 5)
 void hero::ViewStat(int whichStat, int isQuickView)
@@ -1843,7 +1679,6 @@ void hero::ViewStat(int whichStat, int isQuickView)
                  -1, 0, -1, 0, -1, 0);
 }
 
-// The same dialog-type pair as ViewStat: a popup for a right-click.
 VA(0x004d9a00, 0x128)
 DC_ADDRESS(0x0cc75c, 0xa2)
 MAC_ADDRESS(0x0f59c8, 0x124)
@@ -1866,12 +1701,11 @@ void hero::ViewArtifact(const type_artifact& artifact, int isQuickView)
 }
 
 VA(0x004d9b30, 0x18D)
-MAC_ADDRESS(0x0f5aec, 0x104)  // combination-artifact caller + settled retail ABI
-int hero::showDisassembleArtifactDialog(int artifact)
+MAC_ADDRESS(0x0f5aec, 0x104)
+int hero::showDisassembleArtifactDialog(TArtifact artifact)
 {
-    // Complete's combination prompt receives an integer id; its record constructor retains the older DC TArtifact API.
     std::string text =
-        type_artifact(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
+        type_artifact(artifact)
             .get_description();
     text += "\n\n";
     text += (*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT];
@@ -1880,23 +1714,18 @@ int hero::showDisassembleArtifactDialog(int artifact)
     return gpWindowManager->dialogReturn;
 }
 
-// Complete-only: the ASSEMBLE partner of showDisassembleArtifactDialog. It
-// reads the component's targetCombo, describes the COMPONENT, and asks
-// general text 733 - the same prompt
-// hero::offerCombinationArtifactAssembly uses - with the assembled
-// artifact's name formatted in and its icon shown beside the question. The
-// record describes the COMPONENT, not the assembled artifact.
+// Describe the selected component, but show the assembled artifact's
+// name and icon in the question.
 VA(0x004d9cc0, 0x200)
-MAC_ADDRESS(0x0f5bf0, 0x14c)  // retail body + settled arity
+MAC_ADDRESS(0x0f5bf0, 0x14c)
 OD_ADDRESS(0x56e360, 0x116)
-int hero::showAssembleArtifactDialog(int artifact)
+int hero::showAssembleArtifactDialog(TArtifact artifact)
 {
-    int assembled =
+    TArtifact assembled =
         g_combinationArtifacts[akArtifactTraits[artifact].m_targetCombo]
             .m_artifactId;
-    // Complete's prompt ID crosses the canonical DC-typed record boundary.
     std::string text =
-        type_artifact(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
+        type_artifact(artifact)
             .get_description();
     text += "\n\n";
     text += format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
@@ -1906,9 +1735,7 @@ int hero::showAssembleArtifactDialog(int artifact)
     return gpWindowManager->dialogReturn;
 }
 
-// Dreamcast hero.cpp:1737 constructs CMCDeadHero with get_location.
-// Complete releases the visited town slot before broadcasting death; the
-// older Dreamcast source does those operations in reverse order.
+// Release the town's garrison before broadcasting a hero's death.
 VA(0x004d9ec0, 0x4D3)
 DC_ADDRESS(0x0cc800, 0x380)
 MAC_ADDRESS(0x0f5d3c, 0x554)
@@ -2039,9 +1866,8 @@ int hero::GetExperienceIncrement(int level)
     return GetExperience(level + 1) - GetExperience(level);
 }
 
-// No retail row: inlined in hero::GiveExperience. Same table and 1.2
-// extrapolation as GetExperience above, walked forwards instead of indexed;
-// Classic Mac and Dreamcast retain a callable GetLevel body.
+// Past level twelve, each experience increment grows by a fifth.
+// Round down after each step, as in GetExperience.
 DC_ADDRESS(0x0ccc8c, 0x110)
 MAC_ADDRESS(0x0f6390, 0xd0)
 DC_LOC(1862, 20)
@@ -2130,20 +1956,12 @@ void hero::ApplyBattleLossTemps()
     ApplyBattleWinTemps();
 }
 
-// get_skill_award is defined further down (0x4dad00): retail emits this
-// caller FIRST, so the helper needs a declaration here. Being only
-// declared is also what keeps /Ob2 from expanding it - retail calls it
-// four times. File-local, as Dreamcast's hero.obj records it and as SoD
-// 3.1 /Od 0x56fb90 shows (no incremental jump).
 static TSecondarySkill get_skill_award(const hero* current_hero,
                                 TSkillMastery min_level,
                                 TSkillMastery max_level,
                                 TSecondarySkill excluded);
 
-// Mac retains this predicate and calls it from both level-up selection
-// paths; its original source spelling is unknown. SoD 3.1 /Od 0x56fb30 is
-// a file-local function taking the hero (cdecl, no incremental jump),
-// emitted behind CheckLevel.
+// The campaign uses Solmyr's hero slot for Yog.
 MAC_ADDRESS(0x0f66a0, 0x50)
 static bool isLevelUpCampaignOverride(const hero* currentHero)
 {
@@ -2154,19 +1972,11 @@ static bool isLevelUpCampaignOverride(const hero* currentHero)
     return currentHero->id == eHeroSolmyr;
 }
 
-// The level-up loop. Three TLevelUpWindow locals live in three mutually
-// exclusive arms; getLevel is inlined at the top and get_skill_award stays a
-// call. The magic-school test on iSSSkillChoice[0] really is made twice - once
-// before iSSSkillChoice[1] is drawn and again inside the two-entry loop. The inner
-// braces in the third arm matter: that window's destructor runs before the
-// dialogReturn chain, where the second arm's GiveSS runs inside its window's
-// lifetime. The primary-skill roll reseeds from the level and iLevelSeed.
-// Dead in retail (never read; SoD 3.1 /Od 0x56f190, unconfirmed in Complete):
-// the unread levelsGained. The early return, `Level++` and the seed's operand
-// order are /Od's form; SoD calls isLevelUpCampaignOverride as a free function.
+// Seed each level separately. The first magic school offer resets the
+// interval before the second skill is selected.
 VA(0x004da720, 0x5DD)
 DC_ADDRESS(0x0cd17c, 0x510)
-MAC_ADDRESS(0x0f6ac0, 0x664)  // anchor-callgraph + arity
+MAC_ADDRESS(0x0f6ac0, 0x664)
 DC_LOC(2147, 188)
 void hero::CheckLevel()
 {
@@ -2174,6 +1984,8 @@ void hero::CheckLevel()
     int new_level = GetLevel(experience);
     if (new_level == Level)
         return;
+    // Dead in retail (never read; SoD 3.1 /Od 0x56f1ec, unconfirmed in Complete):
+    // the loop uses the new level directly.
     int levelsGained = new_level - Level;
     int i;
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
@@ -2185,7 +1997,6 @@ void hero::CheckLevel()
         SRand(iLevelSeed * 156823 + static_cast<unsigned>(Level) * 214013
               + 154079);
 
-        // DC names SRandom here.
         int roll = SRandom(1, 100);
         int stat = 0;
         const char* chances;
@@ -2242,6 +2053,8 @@ void hero::CheckLevel()
         if (!gbInNewGameSetup && playerOwner >= 0 &&
             gpGame->IsLocalHuman(playerOwner)) {
             launch_sample("nwherolv.82m", -1, 3);
+            // Dead in retail (never read; SoD 3.1 /Od 0x56f55c, unconfirmed in Complete):
+            // only the checks setting giDialogTimeout affect the dialog.
             int timeout = 0;
             if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
                 timeout = 15000;
@@ -2304,35 +2117,15 @@ void hero::CheckLevel()
     Level = new_level;
 }
 
-// E:\gamedcs\hero.cpp:2014
-// Reads the hero-class record (akHeroClassTraits) for the per-class skill
-// probabilities plus a campaign-specific override; its only caller is
-// CheckLevel.
-
-// Three weighted draws in one body: the guaranteed-Wisdom window
-// (lastWisdom + 3 or 6 <= level), the guaranteed-magic-school window
-// (last_magic_school_level + 3 or 4 <= level) drawn out of the four-school
-// table, then the general 28-skill draw. The per-scenario disabled-skill
-// row is gpGame->m_ssDisabled, swapped for a private campaign row under
-// the SAME campaign/hero gate hero::CheckLevel uses - which is what pins
-// CAMPAIGN_YOG / eHeroSolmyr as a shared pair rather
-// than two coincidences. `minLevel` is assigned in the body, so it stays
-// a by-value parameter.
-
-// The general draw returns its loop counter as a TSecondarySkill through a
-// union overlay rather than a cast into the enum domain.
-
-// The campaign gate is the file's isLevelUpCampaignOverride predicate
-// (Mac retains it); DC does not name this predicate.
+// Offer Wisdom or a school of magic when due. For the general draw,
+// an existing skill can still improve even if the scenario forbids
+// learning it.
 VA(0x004dad00, 0x283)
 DC_ADDRESS(0x0ccf78, 0x204)
-MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
+MAC_ADDRESS(0x0f66f0, 0x3d0)
 DC_LOC(2014, 126)
 static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
-    // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
-    // the loops below read it with a live `mov eax,[esi]` each iteration,
-    // which a const array would let VC6 fold away.
     DATA(0x00679cbc) static TSecondarySkill schools[kNumSpellSchools] = {
         eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
         eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
@@ -2351,7 +2144,6 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         return eSecSkillNone;
 
     int wisdomGap = 3;
-    // Dreamcast local: long levels_between_schools.
     long levels_between_schools = 3;
     if (current_hero->hero_class == eClassCleric ||
         current_hero->hero_class == eClassDruid ||
@@ -2368,8 +2160,6 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
         levels_between_schools = 4;
     }
 
-    // Dreamcast hero.cpp:2051 calls the typed Hero.h get_secondary_skill
-    // accessor here.
     if (current_hero->lastWisdom + wisdomGap <= current_hero->Level &&
         current_hero->get_secondary_skill(eSecSkillWisdom) < max_level &&
         current_hero->get_secondary_skill(eSecSkillWisdom) >= min_level &&
@@ -2449,9 +2239,6 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
     return eSecSkillNone;
 }
 
-// Ordinary update_artifact_slot(long, TArtifact)
-// helper, inlined at its four update_slot calls. The message constructor owns
-// zero initialization; lines 2349/2358 set WIDGET_DRAWN inside each arm.
 DC_ADDRESS(0x0cd68c, 0x5c)
 MAC_ADDRESS(0x0f7124, 0xc8)
 DC_LOC(2340, 23)
@@ -2479,12 +2266,12 @@ MAC_ADDRESS(0x0f71ec, 0x124)
 DC_LOC(2365, 16)
 void THeroScreenWindow::update_slot(TArtifactSlot slot)
 {
-    TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
+    TArtifact artifact = g_currentHero->get_artifact(slot).type;
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
         unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
-            const std::bitset<kNumArtifactSlots + 1>& slots =
+            const std::bitset<kNumArtifactSlots>& slots =
                 aArtifactSlotMasks[slotType];
             int i = ARTIFACT_SLOT_COUNT;
             for (;;) {
@@ -2513,13 +2300,6 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     }
 }
 
-// NOT PINNED, and the attempt is recorded so it is not repeated: retail
-// CALLS this three times from WindowHandler's artifact and backpack arms
-// while our CL expands it (23 bytes of loop is under any budget), but
-// `#pragma auto_inline(off)` here is too blunt - it also stops the
-// expansion in SetupHeroView, which retail DOES inline, and the ratchet
-// caught the cost (WindowHandler 71.10 -> 72.89 but SetupHeroView 99.53
-// -> 98.69). A per-call-site lever would be needed; VC6 has none.
 VA(0x004db1d0, 0x17)
 DC_ADDRESS(0x0cd740, 0x2a)
 MAC_ADDRESS(0x0f7310, 0x50)
@@ -2532,14 +2312,13 @@ void THeroScreenWindow::update_all_slots()
         update_slot(TArtifactSlot(slot));
 }
 
-// No retail row: inlined into UpdateBackpack, its one call site.
 DC_ADDRESS(0x0cd76c, 0x22)
 MAC_ADDRESS(0x0f7360, 0x38)
 DC_LOC(2393, 4)
 void UpdateBackpackItem(int i)
 {
     update_artifact_slot(i + THeroScreenWindow::BACKPACK_SLOT_0_ID,
-                       TArtifact(g_currentHero->get_backpack(i).type));
+                       g_currentHero->get_backpack(i).type);
 }
 
 VA(0x004db1f0, 0x160)
@@ -2590,17 +2369,10 @@ void type_artifact::get_rollover_text(char* buffer) const
                 akArtifactTraits[type].m_name);
 }
 
-// Everything but a SPELL SCROLL returns the traits description straight
-// into the return slot. A scroll's description carries a `[...]`
-// placeholder, and the body walks it by hand: copy up to the '[', splice
-// in akSpellTraits[spell].name, skip to the ']' and append whatever
-// follows. The 136-byte spell stride and the +0x10 name are the ones
-// armygrp.h already models, indexed by the record's second dword.
-// DC hero.cpp:2458 reads and advances the same cursor in the prefix loop;
-// :2467 appends the suffix after the optional bracket arm.
+// Scroll descriptions use brackets to mark where the spell name goes.
 VA(0x004db3e0, 0x277)
 DC_ADDRESS(0x0cd8b8, 0x10a)
-MAC_ADDRESS(0x0f7550, 0x15c)  // anchor-bracket
+MAC_ADDRESS(0x0f7550, 0x15c)
 OD_ADDRESS(0x570590, 0x15a)
 DC_LOC(2450, 19)
 std::string type_artifact::get_description() const
@@ -2736,17 +2508,15 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
             if (divideStatus)
                 sprintf(gText, cHeroScreen[20],
                         GetArmyName(g_currentHero->heroArmy.armies[
-                                        giHeroScreenSrcIndex],
-                                    2));
+                                        giHeroScreenSrcIndex]));
             else
                 sprintf(gText, cHeroScreen[12],
                         GetArmyName(g_currentHero->heroArmy.armies[
-                                        giHeroScreenSrcIndex],
-                                    2));
+                                        giHeroScreenSrcIndex]));
         } else if (g_currentHero->heroArmy.armies[slot]
                    == g_currentHero->heroArmy.armies[giHeroScreenSrcIndex]) {
             sprintf(gText, cHeroScreen[19],
-                    GetArmyName(g_currentHero->heroArmy.armies[slot], 2));
+                    GetArmyName(g_currentHero->heroArmy.armies[slot]));
         } else {
             sprintf(gText, cHeroScreen[13],
                     GetArmyName(g_currentHero->heroArmy.armies[
@@ -2820,33 +2590,20 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
     HeroMessageUpdate(gText);
 }
 
-// DC hero.cpp:2726 handle_artifact_click; Complete adds combination arms.
-// Both combination refreshes use the canonical update_all_slots loop. Together
-// with removing the three old call-site pins: WindowHandler 74.3672 ->
-// 77.2022%. Helper recovery alone: 77.5329%; unpin alone: 76.4950%.
-// Restoring DC 2730..2765's inspection-before-drag branch order raises the
-// caller to 80.3952%; nesting the occupied-slot guard is byte-identical.
-// DC 2767..2786's empty-slot-first order further gives 80.8337%. Inspection
-// else-chain and positive combined/nested drag guards are score-flat; the
-// combined guard follows both tests attributed to DC 2765.
+// Right-click inspects the equipped item. Left-click picks it up,
+// swaps it or opens the spellbook.
 DC_ADDRESS(0x0cdf30, 0x20e)
 MAC_ADDRESS(0x0f7e64, 0x42c)
 DC_LOC(2726, 65)
 static void handle_artifact_click(long code, unsigned char right_mouse)
 {
-    // DC locals: old_artifact, spell_book_window.
-    // Mac f7e6c decodes the widget id here; its caller passes codeY unchanged.
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_mouse) {
-                if (gpGame->iGameType >= 2) {
-                    // Retail +0x95d..+0x963 loads both indices before the test.
-                    // Mac f7ee4..f7f0c independently indexes both trait fields;
-                    // retaining those reads instead of a cached traits reference
-                    // raises WindowHandler 85.54032 -> 85.96526% under VC6.
+                if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -2862,8 +2619,6 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                                 true, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
                         }
-                    // Mac 0xf7f80 retains this call to the canonical
-                    // combination predicate; VC6 expands it here.
                     } else if (targetCombo != -1
                                && g_currentHero->hasCombinationArtifactComponents(targetCombo)) {
                         if (g_currentHero->showAssembleArtifactDialog(
@@ -2910,7 +2665,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= 2)
+            if (gpGame->iGameType >= GAME_TYPE_SOD)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact.type = eArtifactNone;
@@ -2923,7 +2678,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= 2)
+            if (gpGame->iGameType >= GAME_TYPE_SOD)
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact = old_artifact;
@@ -2985,14 +2740,7 @@ void hero::rotate_backpack_right()
     backpack[last] = temp;
 }
 
-// Complete's shared combination predicate: proxy assignment keeps this retained
-// body exact while recovering set/any boundaries in its expanded callers.
-// Mac 0:0xf83ec calls bitset<144> set and none through a two-word proxy.
-// Explicit success/failure returns make GiveArtifact exact but lower this
-// retained body from 100% to 87.19%; keep the direct none() conversion.
-// An explicit nonzero result and an empty-slot continue guard are byte-flat.
-// SoD 3.1 /Od 0x571260 and Mac both read equipped[slot].type twice, the
-// sentinel test and the bit index, with no accessor call and no local.
+// The pieces must be equipped. Backpack items do not count.
 VA(0x004dbe80, 0xA4)
 MAC_ADDRESS(0x0f83ec, 0xc8)
 OD_ADDRESS(0x571260, 0x84)
@@ -3000,7 +2748,7 @@ bool hero::hasCombinationArtifactComponents(int combination)
 {
     std::bitset<kNumArtifacts> missingComponents =
         g_combinationArtifacts[combination].m_components;
-    for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type != eArtifactNone)
             missingComponents[equipped[slot].type] = false;
     }
@@ -3018,7 +2766,7 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
         remove_artifact(TArtifactSlot(slot));
     }
 
-    int i = kNumArtifactSlots + 1;
+    int i = kNumArtifactSlots;
     while (components.any()) {
         i--;
         if (equipped[i].type != eArtifactNone
@@ -3029,8 +2777,7 @@ bool hero::assembleCombinationArtifact(int combination, long slot)
     }
 
     return equip_artifact(
-        // The Complete combination table stores the added artifact ordinal; equip_artifact receives the canonical DC-typed record.
-        static_cast<TArtifact>(g_combinationArtifacts[combination].m_artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
+        g_combinationArtifacts[combination].m_artifactId,
         eArtifactSlotAny);
 }
 
@@ -3047,19 +2794,15 @@ void hero::disassembleCombinationArtifact(long slot)
         g_combinationArtifacts[combination].m_components;
     for (int artifactId = 0; artifactId < kNumArtifacts; artifactId++) {
         if (components[artifactId]) {
-            // Complete enumerates all 144 component bits, beyond DC's 128 artifact ids; each set bit becomes a typed artifact record.
             type_artifact artifact(static_cast<TArtifact>(artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             equip_artifact(artifact, eArtifactSlotAny);
         }
     }
 }
 
-// `b[i]` and `b[i] = true` are used rather than test()/set() at all three
-// sites.
-
-// Complete-only combination prompt; it calls the canonical predicate.
+// Offer a given combination only once per player.
 VA(0x004dc100, 0x217)
-MAC_ADDRESS(0x0f86ec, 0x1e0)  // retail-only, hero member, ret 4
+MAC_ADDRESS(0x0f86ec, 0x1e0)
 OD_ADDRESS(0x571560, 0x1be)
 void hero::offerCombinationArtifactAssembly(long slot)
 {
@@ -3074,7 +2817,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
             && hasCombinationArtifactComponents(combo)) {
             player.m_offeredCombinations[combo] = true;
 
-            int assembled = g_combinationArtifacts[combo].m_artifactId;
+            TArtifact assembled = g_combinationArtifacts[combo].m_artifactId;
             std::string prompt = format_string((*GameText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                                                akArtifactTraits[assembled].m_name);
             NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
@@ -3085,19 +2828,11 @@ void hero::offerCombinationArtifactAssembly(long slot)
     }
 }
 
-// E:\gamedcs\hero.cpp:2849
-// Called from armyGroup::get_morale_description and the hero-screen status
-// path.
-
-// The description twin of hero::GetMorale (0x4e39b0): the same modifier
-// ladder, but each rung appends its ARRAYTXT line and accumulates what
-// it described, and the tail prints GetMorale's own answer MINUS that
-// sum as the "other modifiers" line. The opening flag arm assigns rather
-// than appends. DC hero.cpp:2989 names town::HasBuilding at the Grail guard,
-// which credits eTownCastle.
+// Account for known sources of morale and show the remaining difference
+// as other modifiers.
 VA(0x004dc320, 0x793)
 DC_ADDRESS(0x0ce260, 0x3e8)
-MAC_ADDRESS(0x0f88cc, 0x5dc)  // anchor-caller (armyGroup::get_morale_description)
+MAC_ADDRESS(0x0f88cc, 0x5dc)
 OD_ADDRESS(0x571790, 0x586)
 DC_LOC(2849, 165)
 std::string hero::get_morale_description() const
@@ -3107,7 +2842,6 @@ std::string hero::get_morale_description() const
 
     if (flags & HERO_FLAG_CHEAT_MORALE) {
         result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
-        // Dreamcast hero.cpp:2857 adds the override to the tracked bonus.
         tracked_bonus += 500;
     }
 
@@ -3181,8 +2915,6 @@ std::string hero::get_morale_description() const
         tracked_bonus -= 3;
     }
 
-    // DC hero.cpp:2962/2968/2974 reload the leadership byte directly (no
-    // Hero.h GetSecondarySkill row).
     if (SSLevel[eSecSkillLeadership] == eMasteryBasic) {
         result += cMoraleInfo[20];
         tracked_bonus++;
@@ -3197,16 +2929,13 @@ std::string hero::get_morale_description() const
     }
 
     if (playerOwner >= 0) {
-        // Direct row: DC get_morale_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         town* ownedTown;
         for (int i = 0; i < player.numTowns; i++) {
             ownedTown = gpGame->GetTown(player.towns[i]);
-            // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == eTownCastle) {
-                // An explicit LF preserves Mac retail's 0a byte; CodeWarrior
-                // interprets an ordinary \n escape as Mac CR here.
+                // Use a line feed here even on classic Mac OS.
                 result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(eTownCastle, HOLY_GRAIL_ID));
@@ -3225,19 +2954,9 @@ std::string hero::get_morale_description() const
     return result;
 }
 
-// E:\gamedcs\hero.cpp:3021
-// Called from armyGroup::get_luck_description and the hero-screen status
-// path.
-
-// hero::GetLuck's describer, the exact shape of the morale twin. FOUR of
-// the flag rungs carry a SIGN as a format argument instead of their own
-// line: they share ONE carrier format, cLuckInfo[10], and pass the literals
-// "-1"/"+1"/"+2"/"+3". The Grail arm credits eTownRampart.
-
-// DC hero.cpp:3028 and :3149 name the text and town helpers.
 VA(0x004dcac0, 0x7E0)
 DC_ADDRESS(0x0ce648, 0x3f2)
-MAC_ADDRESS(0x0f8ea8, 0x5d4)  // anchor-caller (armyGroup::get_luck_description)
+MAC_ADDRESS(0x0f8ea8, 0x5d4)
 DC_LOC(3021, 152)
 std::string hero::get_luck_description() const
 {
@@ -3245,9 +2964,7 @@ std::string hero::get_luck_description() const
     std::string result;
 
     if (flags & HERO_FLAG_CHEAT_LUCK) {
-        // Dreamcast hero.cpp:3028 names TTextResource::operator[].
         result = (*GameText)[GENERAL_TEXT_CHEAT_MAXIMUM];
-        // Dreamcast hero.cpp:3029 adds the override to tracked_bonus.
         tracked_bonus += 500;
     }
 
@@ -3313,8 +3030,6 @@ std::string hero::get_luck_description() const
         tracked_bonus++;
     }
 
-    // DC reads the luck byte directly (no Hero.h row), as in
-    // get_morale_description.
     if (SSLevel[eSecSkillLuck] == eMasteryBasic) {
         result += cLuckInfo[15];
         tracked_bonus++;
@@ -3329,15 +3044,12 @@ std::string hero::get_luck_description() const
     }
 
     if (playerOwner >= 0) {
-        // Direct row: DC get_luck_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         town* ownedTown;
         for (int i = 0; i < player.numTowns; i++) {
             ownedTown = gpGame->GetTown(player.towns[i]);
-            // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == eTownRampart) {
-                // An explicit LF, as in the shared Mac Grail format.
                 result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(eTownRampart, HOLY_GRAIL_ID));
@@ -3356,17 +3068,11 @@ std::string hero::get_luck_description() const
     return result;
 }
 
-// DC hero.cpp:3181..3226: inspection precedes dragging, both refreshes
-// call update_all_slots, and get_backpack_error initializes std::string msg.
-// Together these recover WindowHandler 80.8337 -> 88.6383%; order alone
-// gives 87.9454%, helpers + order without the named msg gives 88.5720%.
 DC_ADDRESS(0x0cea3c, 0x1a4)
 MAC_ADDRESS(0x0f947c, 0x208)
 DC_LOC(3181, 46)
 static void handle_backpack_click(long code, unsigned char right_mouse)
 {
-    // DC locals: old_artifact and msg.
-    // Mac f94a0 decodes the widget id inside this retained helper.
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_backpack(index);
 
@@ -3408,234 +3114,30 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
     }
 }
 
-// Reached only through slot 14 of THeroScreenWindow's vtable; returns 2
-// after filling the message with {MESSAGE_WIDGET, 10, 10}.
 VA(0x004dd2a0, 0x2C)
 DC_ADDRESS(0x0cebe0, 0x3c)
-MAC_ADDRESS(0x0f9684, 0x2c)  // anchor-vtable (slot 14 of 0x63eae8)
+MAC_ADDRESS(0x0f9684, 0x2c)
 OD_ADDRESS(0x572670, 0x43)
 DC_LOC(3229, 5)
 int THeroScreenWindow::ExitDialog(message& msg)
 {
     gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
     msg.id = MESSAGE_WIDGET;
-    msg.codeY = 10;
-    msg.codeX = 10;
+    msg.codeY = widget::WIDGET_END_DIALOG;
+    msg.codeX = widget::WIDGET_END_DIALOG;
     return MESSAGE_DISPATCH_FORWARD;
 }
 
-// E:\gamedcs\hero.cpp:3486. Retail has 5182 bytes; the DC caller has
-// 3128 and retains calls to the two click handlers and its widget-update
-// show_skills member. Preserve helper identities without conflating that
-// widget update with the Complete skill-description popup.
-// Both byte-indexed widget switches already have the retail case-to-arm
-// assignments and source arm order. The id triplets group by statistic:
-// {0x6b,0x76,0x8b} specialty, {0x6c,0x70,0x77} experience, and
-// {0x6d,0x71,0x78} mana; SetupHeroView independently corroborates them.
-
-// MAX 78.6458%: DC's exitFlag is NOT the base-handler result. It is zeroed
-// before that call (dc 0xcf566), set by the accepted name dialog (line 3594),
-// and tested after the switch (3949..3953) to forward the changed message.
-// Restoring that flag alone leaves the shared consume return too late.
-// The unchanged-hover EARLY RETURN (DC 3507..3508), together with the flag,
-// places the consume return at retail's exact +0x79. Both sides now retain
-// all fifteen NormalDialog calls; the old end-of-function return merged
-// help-dialog tails. The explicit rightMouse 1/0 assignments follow DC
-// 3499..3502 and are byte-identical to the normalized expression here.
-
-// Controls in the current TU: reread-status ternaries plus exitFlag give
-// 69.0893 raw-probe similarity; adding the hover early return gives 76.6445
-// (76.6464 in the normalized build). Explicit status call arms give 78.0658
-// normalized; the left-click refresh guard raises that to 78.6458. A logical
-// AND/OR spelling of the view-army test changes its lowering but gives
-// 77.9125 normalized before the refresh guard; with the guard it remains
-// below the retained ternary's raw-probe score (77.9857 vs 78.6439).
-
-// Historical residual at 78.6458%: retail's frame is 0x14c, ours 0x144;
-// retail homes rightMouse in
-// the dead message parameter slot while ours uses [ebp-0x20]. Artifact-click
-// paths still merge one update_all_slots/SetPointer pair retail keeps separate.
-// These cross-TU SetPointer calls cannot be an inliner decision. The apparent
-// QuickTown/QuickHero wait difference is an ICF-folded body, not a class error.
-// Full sema CFG views still truncate this row at embedded jump-table data;
-// use complete sema disassembly or an arm range, not the reported block total.
-
-// The following controls describe their recorded older source baselines.
-// Their epilogue/call censuses do not describe the recovered helper model.
-// THE FRONT END IS NOW RULED OUT TOO (2026-09-06). `genab run --gen rtm-fe`
-// swaps C1XX 12.00.8168 in beside the RTM back end and sweeps all 146
-// units: this function's bytes are IDENTICAL on both sides (it is absent
-// from build/vc6/fe-generation-verdicts.tsv, which lists every function
-// that differs at all), and hero.obj's five functions that DO differ
-// (hero::can_equip_artifact, equip_artifact, remove_artifact,
-// THeroScreenWindow::update_slot, update_spell_list) are all back-end-only
-// jb/jl loop-guard twins that move AWAY from retail. The captured IL is
-// byte-identical between the two front ends apart from its own two-byte
-// version word (rtm-generation.md §6), so there is no front-end lever
-// here. The merge-set flip is a model gap, not a vintage.
-
-// Retail's three army refresh arms also do NOT pass the status code as the
-// constant the arm already knows: each emits
-// `mov [gHeroScreenArmySlot],edi / call UpdateArmies / mov
-// eax,[gHeroScreenArmySlot] / cmp eax,-1 / jne push 6 / push 5` in front
-// of heroWindowManager::BroadcastMessage(0x200, .., 0x7f, 0x4008), at
-// fn+0x6c5, fn+0x7e0 and fn+0x8bb - i.e. it RE-READS the global after
-// the call and
-// selects WIDGET_CLEAR_STATUS(6) / WIDGET_SET_STATUS(5) at run time. The
-// values our three compiled arms pass as constants agree with what that select
-// produces, so this is a spelling and not a polarity error. Writing it as
-// the ternary in both arms costs 74.4733 -> 74.2419, so the select alone
-// does not pay: the rest of those two blocks has to converge with it.
-// why-branch's current `right_mouse`-as-int suggestion is also rejected:
-// it costs 75.4051 -> 71.9404, and retail homes the normalized flag as a
-// byte, agreeing with the unsigned-char source and the DC helper arities.
-// Consolidating the three duplicated army-refresh tails into a tiny inline
-// helper is a second six-statement shrink control (2026-08-21). Passing the
-// status as an argument is byte-flat at 75.4051 with 129 branches and 87
-// calls; selecting it inside the helper from gHeroScreenArmySlot regresses
-// to 74.13 with 128 branches. The shared-tail helper therefore cannot move
-// the whole-function cross-jump phase either, and is not retained.
-// Conventional release VERIFY is bounded as well (2026-08-21): evaluating
-// the header-inline `gpGame->GetCurrHero() == g_currentHero` invariant at
-// doses 1, 3 and 5 is byte-flat at 75.4051%. The release evaluation is a real
-// accessor candidate rather than an elided TRACE/ASSERT arm, but it does not
-// move this whole-function cross-jump phase.
-// The DC local census is exhausted too (2026-08-21): its only named locals
-// are `exitFlag` and `infowin`. The earlier interpretation of exitFlag as
-// the base-handler result was disproved by the source-order evidence below.
-// Type 0x4D89 proves `infowin` is the block-scoped
-// TQuickHeroWindow already constructed in the hero-locator right-click arm.
-// Retail likewise constructs and destroys that object in this arm, so neither
-// local exposes missing source structure; their identifier spelling cannot
-// affect code generation.
-// Lead for the next lane (2026-09-04, polish lane 2): the DC dossier's
-// `exitFlag` is NOT the base-handler result - it is initialised to 0 in
-// the CAdvPopup::WindowHandler call's delay slot, written once (`= 1`)
-// in the DISMISS_ID arm when dialogReturn == DIALOG_RETURN_ACCEPT (dc
-// line 3594), and tested once after the switch (line 3949: `if
-// (exitFlag) { dialogReturn = codeY; codeY = codeX = 10; return 2; }
-// return 1;`). Retail's shape agrees: one return-1 epilogue at fn+0x79
-// with 64 arms jumping back to it and the return-2 block inline after
-// the DISMISS_ID arm. Spelled that way here (townManager::Main closed
-// 23 points on the identical device) VC6 does produce the single shared
-// epilogue, but places it after the source-last SELECT arm
-// (show_hero_skills) instead of retail's MOUSE_MOVE `return 1`, and the
-// score falls 75.41 -> 69.34; the current inline `return 2` keeps the
-// epilogue at the end and scores higher only because more arms then
-// align. What decides where VC6 lands the threaded return-1 block is
-// the open question (Main lands it after the TOWN_x arm where retail
-// has the selector arm); solve that and this device is worth ~15 pts.
-// CENSUS 2026-09-05 (the sema CFG/call/reloc views are UNUSABLE on this row -
-// the block builder gives up at the first inline jump table and reports
-// "target 24 blocks / 8 calls"; the RAW `sema disasm` of both sides is
-// complete, 1431 rows, and is the only usable oracle here).
-// Retail emits 15 `NormalDialog` CALLS; this compile emits SIX out of the
-// eleven source sites, because our C2 cross-jumps every right-click help arm
-// (`test bl,bl / je <exit> / 12 pushes / mov ecx,<help text> / mov edx,4 /
-// JMP <shared call>`) while retail ends each arm with its own `call
-// NormalDialog / jmp <exit>` - behaviour-catalog D7, cross-jumping we perform
-// and retail does not, and the same class as the shared `je` in
-// game::ValidateVictoryLossConditions.  Retail also expands
-// hero::ViewStat's two dialog sites inline (0x4de1da..0x4de320:
-// `add eax,-0x32 / mov cl,[eax+ecx+0x476]`, the 99-clamp, `setge cl`, the
-// `or ecx,0x10000` pack and `mov ecx,[4*eax+0x6a7540]`).
-// Two independent frame facts at that baseline: retail reserves 0x14c and
-// this compile 0x144 - eight bytes short, with no proven missing locals -
-// and retail homes `right_mouse` in the DEAD `msg` PARAMETER SLOT [ebp+8]
-// with `this` at [ebp-0x18] and localPlayer at [ebp-0x10], where we use
-// [ebp-0x20] / [ebp-0x24] / [ebp-0x18].  Retail's shared `return 1` epilogue
-// sits at fn+0x7e, immediately after the MOUSE_MOVE arm's `mov eax,1`
-// fall-through; ours is threaded to fn+0x128a at the very end.
-// ARM ORDER IS NOT THE PROBLEM - MEASURED AND REFUTED 2026-09-05.  A
-// standing brief said "the jump-table arm ORDER differs"; it does not.
-// Both jump tables were decoded on both sides and they agree exactly.
-// The two BYTE index tables are byte-identical (00 01 08 08 ... 08 04 05
-// 06 07 and 00 00 00 11 ... 10 10 11 05), so the case-to-arm assignment
-// is already right; and sorting each table's targets by address gives the
-// SAME arm sequence on both sides - DESELECT 8,7,0,1,5,2,3,4,6 and SELECT
-// 3,2,8,9,5,7,6,4,0,1,16,14,15,10,11,12,13,17.  Reordering the `case`
-// labels can only make this worse.  Do not spend a round on it.
-
-// AND THE 15-vs-6 NormalDialog CENSUS IS NOT AN INDEPENDENT DEFECT: it is
-// the epilogue placement wearing a second face.  Retail's merged `return
-// 1` block sits at fn+0x79, as the FALL-THROUGH successor of the
-// MOUSE_MOVE arm, and all 64 other exits `jmp` back to it; ours sits at
-// fn+0x128a, as the fall-through successor of the SOURCE-LAST arm
-// (show_hero_skills).  Because our epilogue is the last block, the last
-// arm's `call NormalDialog` + fall-through is a two-instruction tail that
-// the six right-click help arms share, so C2's cross-jumper merges all six
-// into it (`mov edx,4 / jmp 0x1285`).  Retail's arms end `call
-// NormalDialog / jmp 0x5fd9` - the SAME two-instruction tail, six times,
-// UNMERGED - purely because their shared successor is far away.  So there
-// is exactly ONE decision left in this function, not two: which member of
-// the epilogue merge-set C2 emits in place.  Retail keeps the FIRST
-// (source-order) `return 1`; we keep the LAST.  Every documented attempt
-// (the exitFlag device, caller shrink at four doses, the shared-tail
-// helper, the status-code select, `right_mouse` as int, RTM-vs-SP3) moved
-// something else and left that decision untouched - the exitFlag device in
-// particular DOES produce the single shared epilogue and still places it
-// after show_hero_skills (75.41 -> 69.34), which is what proves the
-// placement is a separate knob from the merge.
-// Two facts that any candidate explanation has to carry: retail's frame is
-// 0x14c against our 0x144 (the size alone cannot prove missing locals), and retail
-// homes `right_mouse` in the DEAD `msg` parameter slot [ebp+8] while we
-// spend a numbered local on it - both consistent with the frame being
-// allocated after a different set of blocks survived.
-// A third fact that BOUNDS the search: both sides emit exactly TWO `ret 4`
-// sites, and the SECOND one (the HERO_NAME arm's `return 2`) is at the same
-// place on both - base fn+0x198 against retail fn+0x19b.  So the merge-set
-// question is only about which copy of `return 1` survives in place, and
-// everything downstream of fn+0x19b is already aligned.
-// MEASURED AND REJECTED 2026-09-05: wrapping everything after the MOUSE_MOVE
-// arm in an `else` (dropping that arm's own `return 1` so the arm falls into
-// a single trailing one - the shape retail's layout literally has, if/body,
-// join, else-body) scores 70.97 against 74.22, and the epilogue does NOT
-// move: it is still the last block, at fn+0x1291.  So the `else` is not the
-// construct that puts retail's join early, and no source bracketing tried so
-// far reaches C2's choice of surviving copy.
-// The Complete skill popup reads skillLevel directly at both sites, as DC
-// does (89.9156%). Fresh C2 tracing admits handle_artifact_click
-// but rejects its nested combination predicate at budget 17 versus cb 120;
-// update_all_slots/update_slot also has a reciprocal nested frontier. These are
-// additional residuals, not evidence of missing locals or a new inline pin.
-// The army-slot view test is two guarded disjuncts, not a ternary: retail
-// branches on rightMouse into each comparison and duplicates the slot-pick
-// tail, where the ternary materialised a setne/sete value (91.27 -> 97.32%).
-// rightMouse is a bool: retail pushes its dword home to ViewArmy's bool
-// parameter unconverted. DC 3775 passes the dismiss test inline as
-// ViewArmy's argument (3772 clears divideStatus, 3773..3774 are empty); that
-// gives retail's 1/0 arms and its `this`/localPlayer frame homes. Alone it
-// reshuffled the expanded artifact-click registers (97.33 -> 95.92%);
-// together with the skill popup reading msg.codeY directly, as
-// UpdateHeroScreenStatusBar does, instead of an unevidenced `code` copy, it
-// scores 97.85%. DC 3930 tests the mastery range positively and then
-// breaks. get_biography's direct name reads (Mac) give 98.32%. With
-// g_currentHero a file static the inlined backpack rotations, disassembly
-// and backpack removal keep their `this` copy in a second register, and
-// ViewStat's arguments and the get_biography gpGame load follow. Residual:
-// one SIB operand order ([ecx+eax+0x476] for retail's [eax+ecx+0x476]).
-// Byte-flat (measured before the static): int slot, exitFlag after the base call,
-// a nested `skillIndex < numSSs` block, DC-shaped rotate bodies (if-block,
-// `temp`, loop on `last`), ViewStat without its statValue local, a positive
-// DC 3661 guard around ViewStat, and `!strcmp`; inlining comboType into its
-// test costs 97.75%, and indexing disassembly's components per iteration
-// drops that body to 78.62%.
-// 2026-12-07: all calls now equal retail's (`vc6 states`: no budget
-// difference at root cost 2422); the nested frontiers above are history and
-// the SIB order is the one instruction difference left.
-// 2026-12-10: exact in the /Od build's shape (od 0x5726d0): its frame
-// declares exitFlag, slot, slotCreature (a dead read), rightMouse and skillIndex
-// ahead of result; the shift keys are a two-case switch under each key
-// test, the widget dispatch sits under `if (msg.id == MESSAGE_WIDGET)`,
-// the deselect switch under `if (!rightMouse)`, each guarded arm positive
-// on holding_artifact, the experience arm keeps level and its threshold in
-// locals and the source-slot test recomputes codeY - ARMY_SLOT_0_ID.
-// /Od differs only in the specialty arm (a direct akHeroSpecificAbilities
-// read; Dreamcast expands the accessor) and the skill-range chain, whose
-// failed third test jumps straight past the popup there.
+// Shift changes the available army actions, so both press and release
+// force a new hover message. Only a confirmed dismissal exits here.
+//
+// Evidence: SoD 3.1 /Od 0x5726d0 keeps exitFlag separate from the base
+// handler's result and reads the specialty table directly. The early
+// return for an unchanged hover keeps the help dialogs separate. A
+// ternary for the army view test changes the short-circuit branches.
 VA(0x004dd2d0, 0x143E)
 DC_ADDRESS(0x0cf54c, 0xc38)
-MAC_ADDRESS(0x0f96b0, 0xf40)  // anchor-bracket + absent-callees
+MAC_ADDRESS(0x0f96b0, 0xf40)
 DC_LOC(3486, 473)
 int THeroScreenWindow::WindowHandler(message& msg)
 {
@@ -3688,7 +3190,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
             if (!rightMouse) {
                 switch (msg.codeY) {
                 case DISMISS_ID:
-                    NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
+                    NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                         exitFlag = 1;
@@ -3696,32 +3198,32 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 case BACKPACK_SCROLL_LEFT_ID:
                     g_currentHero->rotate_backpack_left();
                     UpdateBackpack();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case BACKPACK_SCROLL_RIGHT_ID:
                     g_currentHero->rotate_backpack_right();
                     UpdateBackpack();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case SPLIT_ID:
                     divideStatus = 1;
                     g_currentHero->UpdateArmies();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case FORMATION_LOOSE_ID:
                     g_currentHero->formation &= ~hero::GroupedFormation;
                     SetupHeroView();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case FORMATION_TIGHT_ID:
                     g_currentHero->formation |= hero::GroupedFormation;
                     SetupHeroView();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case TACTICS_ID:
                     g_currentHero->formation ^= hero::PlacementFormation;
                     SetupHeroView();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                     break;
                 case QUEST_LOG_ID:
                     DoQuestLog(g_currentHero->playerOwner);
@@ -3835,13 +3337,15 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     SetupHeroView();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                 } else if (!rightMouse && castleOpen) {
                     if (g_currentHero->heroArmy.armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->HeroScreenUpdate();
                     }
                 } else if (!rightMouse) {
+                    // Dead in retail (never read; SoD 3.1 /Od 0x572e64, unconfirmed in Complete):
+                    // both tests below fetch the creature type again.
                     slotCreature = g_currentHero->heroArmy.armies[slot];
                     if ((divideStatus
                          || (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS))
@@ -3898,7 +3402,6 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case HERO_LOCATOR_4_ID: case HERO_LOCATOR_5_ID:
             case HERO_LOCATOR_6_ID: case HERO_LOCATOR_7_ID:
                 if (rightMouse) {
-                    // DC local: infowin.
                     TQuickHeroWindow infowin(
                         gpGame->GetHero(localPlayer->heroes[
                             m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID]),
@@ -3913,45 +3416,42 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     g_currentHero =
                         gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
                     SetupHeroView();
-                    DrawWindow(true, 0xffff0001, 0xffff);
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                 }
                 break;
 
             case QUEST_LOG_ID:
                 if (rightMouse)
-                    NormalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
+                    NormalDialog(gAdventureWindowHelp[4].RightClick, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case DISMISS_ID:
                 if (rightMouse)
-                    NormalDialog(cHeroScreen[28], 4, -1, -1, -1, 0,
+                    NormalDialog(cHeroScreen[28], NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case FORMATION_LOOSE_ID:
                 if (rightMouse)
-                    NormalDialog(cHeroScreen[29], 4, -1, -1, -1, 0,
+                    NormalDialog(cHeroScreen[29], NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case FORMATION_TIGHT_ID:
                 if (rightMouse)
-                    NormalDialog(cHeroScreen[30], 4, -1, -1, -1, 0,
+                    NormalDialog(cHeroScreen[30], NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case TACTICS_ID:
                 if (rightMouse)
-                    NormalDialog(cHeroScreen[31], 4, -1, -1, -1, 0,
+                    NormalDialog(cHeroScreen[31], NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case SPLIT_ID:
                 if (rightMouse)
-                    NormalDialog(cHeroScreen[32], 4, -1, -1, -1, 0,
+                    NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
 
             default:
-                // Retail 0x4de4fc..0x4de5d4 handles the skill-popup range here.
-                // DC show_skills instead calls GetWidget/show; it cannot own
-                // this widget-id/rightMouse popup or justify a new wrapper.
                 if (holding_artifact.type == eArtifactNone) {
                     if (msg.codeY >= THeroScreenWindow::SKILL_ICON_FIRST_ID
                         && msg.codeY <= THeroScreenWindow::SKILL_ICON_LAST_ID) {
@@ -3969,9 +3469,6 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     showSkill:
                         if (skillIndex < g_currentHero->numSSs) {
                             int skill = g_currentHero->GetNthSS(skillIndex);
-                            // DC 0xd00de/0xd010c index skillLevel directly, although hero.obj
-                            // keeps jsr calls to get_secondary_skill in IsMobile and
-                            // get_skill_award; Mac 0xfa524/0xfa58c's byte load cannot tell.
                             strcpy(gText,
                                    akSSkillTraits[skill]
                                        .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
@@ -3992,17 +3489,14 @@ int THeroScreenWindow::WindowHandler(message& msg)
 
     if (exitFlag) {
         gpWindowManager->dialogReturn = msg.codeY;
-        msg.codeY = 10;
-        msg.codeX = 10;
+        msg.codeY = widget::WIDGET_END_DIALOG;
+        msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// Complete builds one 672x586 page with id0 as its sole background and id1
-// as the hero's name, and eight skill icon/name/mastery triples in four
-// rows; Dreamcast's ShowWidgets page switch and show_skills scroll arrows
-// are gone.
+// All eight secondary skills fit on the hero screen.
 VA(0x004de710, 0x2C52)
 DC_ADDRESS(0x0d0184, 0x2a64)
 MAC_ADDRESS(0x0fa5f0, 0x78b4)
@@ -4014,6 +3508,7 @@ THeroScreenWindow::THeroScreenWindow()
 {
     m_topHeroIndex = 0;
     Widgets.reserve(121);
+    // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
     m_field64 = Widgets.back();
 
     const char* backgroundName =
@@ -4400,30 +3895,30 @@ THeroScreenWindow::THeroScreenWindow()
         0, 0x1, false, 0, 0x2));
     Widgets.push_back(new button(
         315, 430, 52, 36, QUEST_LOG_ID, "hsbtns4.def",
-        0, 0x1, false, 0x10, 0x2));
+        0, 0x1, false, KEYCODE_Q, 0x2));
     Widgets.push_back(new button(
         454, 430, 52, 36, DISMISS_ID, "hsbtns2.def",
-        0, 0x1, false, 0x20, 0x2));
+        0, 0x1, false, KEYCODE_D, 0x2));
     button* exitButton = new button(
         610, 516, 52, 36, EXIT_ID, "hsbtns.def",
-        0, 0x1, true, 0x1c, 0x2);
+        0, 0x1, true, KEYCODE_ENTER, 0x2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
     Widgets.push_back(new button(
         314, 356, 22, 46, BACKPACK_SCROLL_LEFT_ID, "hsbtns3.def",
-        0, 0x1, false, 0x4b, 0x2));
+        0, 0x1, false, KEYCODE_LEFT, 0x2));
     Widgets.push_back(new button(
         567, 356, 22, 46, BACKPACK_SCROLL_RIGHT_ID, "hsbtns5.def",
-        0, 0x1, false, 0x4d, 0x2));
+        0, 0x1, false, KEYCODE_RIGHT, 0x2));
     Widgets.push_back(new button(
         481, 483, 54, 32, FORMATION_LOOSE_ID, "hsbtns6.def",
-        0, 0x1, false, 0x26, 0x2));
+        0, 0x1, false, KEYCODE_L, 0x2));
     Widgets.push_back(new button(
         481, 519, 54, 32, FORMATION_TIGHT_ID, "hsbtns7.def",
-        0, 0x1, false, 0x14, 0x2));
+        0, 0x1, false, KEYCODE_T, 0x2));
     Widgets.push_back(new button(
         539, 483, 54, 32, TACTICS_ID, "hsbtns8.def",
-        0, 0x1, false, 0x30, 0x2));
+        0, 0x1, false, KEYCODE_B, 0x2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -4822,7 +4317,7 @@ DC_LOC(4627, 23)
 int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
 {
     assert(iWhichSS >= 0
-        && iWhichSS < sizeof(m_skillLevel) / sizeof(m_skillLevel[0]));
+        && iWhichSS < sizeof(SSLevel) / sizeof(SSLevel[0]));
     int oldLevel = SSLevel[iWhichSS];
     if (SSLevel[iWhichSS] > 0) {
         SSLevel[iWhichSS] += iNumLevelsToGive;
@@ -4855,7 +4350,7 @@ int hero::CreatureTypeCount(int creatureType)
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x57af50, unconfirmed in Complete):
-// the unread zero ahead of the loop.
+// A second integer is cleared before the loop.
 VA(0x004e2370, 0x26)
 DC_ADDRESS(0x0d3874, 0x3a)
 MAC_ADDRESS(0x102fa8, 0x38)
@@ -4864,7 +4359,7 @@ DC_LOC(4667, 7)
 void hero::UpgradeCreatures(int sourceCreatureType, int destCreatureType)
 {
     int slot;
-    int upgraded = 0;
+    int unused = 0;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
         if (heroArmy.armies[slot] == sourceCreatureType)
             heroArmy.armies[slot] = static_cast<TCreatureType>(destCreatureType);
@@ -4885,7 +4380,6 @@ int hero::GetNthSS(int iWhich)
     return -1;
 }
 
-// The DC formal type is non-const, and its source body tests skillOrder.
 DC_ADDRESS(0x0d38d8, 0x12)
 MAC_ADDRESS(0x103018, 0x20)
 DC_LOC(4689, 2)
@@ -4904,7 +4398,7 @@ void hero::TransferArtifacts(hero* src)
         return;
     int slot;
     type_artifact artifact;
-    for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
         artifact = src->equipped[slot];
         if (artifact.type != eArtifactNone &&
             artifact.type != eArtifactHolyGrail &&
@@ -4934,33 +4428,22 @@ void hero::TransferArtifacts(hero* src)
     }
 }
 
-// Can `artifact` be worn in `slot` (or, with slot -1, in ANY of the 19)?
-// NOT EH-bearing: retail leaves all four bitset::_Xran sites out of line,
-// so no throw is expanded and no /GX frame is needed.
-
-// Each block tests the class capacity twice: once against the locked count
-// alone, then against what the occupied slots leave. `locked` is unsigned,
-// as bitset::count()'s size_t bound is. The component scan reuses the slot
-// class and locked count; a false result moves on to the next slot.
-//
-// Evidence: SoD 3.1 /Od 0x57b200 is this body (the counters and bitsets in
-// this declaration order, the slot advance in the do/while condition), less
-// English SoD 3.2's version guard. Complete's retail bytes match it too.
-// can_equip_artifact, const with the artifact and slot enums, fits the SoD 3.1
-// jump table.
+// Test a specific slot, or all slots for eArtifactSlotAny. For a combination,
+// reserve one position for each component except the first one that shares
+// the assembled artifact's slot class.
 VA(0x004e2550, 0x2EC)
-MAC_ADDRESS(0x1031d0, 0x308)  // retail-only, hero member, ret 8
+MAC_ADDRESS(0x1031d0, 0x308)
 bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
 {
-    // SoD 3.1 (replaced in Complete): no version test; the nineteenth slot
-    // was open in any game (English SoD 3.2 added the guard).
-    if (gpGame->iGameType < GAME_TYPE_SOD && slot == EQUIPPED_SLOT_SOD_MISC)
+    // SoD 3.1 (replaced in Complete): All game types could use the nineteenth
+    // slot. English SoD 3.2 introduced the version check.
+    if (gpGame->iGameType < GAME_TYPE_SOD && slot == eArtifactSlotMisc5)
         return false;
 
     unsigned long remaining = 1;
     if (slot == eArtifactSlotAny) {
         slot = const_first_artifact_slot;
-        remaining = kNumArtifactSlots + 1;
+        remaining = kNumArtifactSlots;
     }
 
     do {
@@ -4969,12 +4452,12 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {
-                std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
+                std::bitset<kNumArtifactSlots> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
                 if (locked >= capacity)
                     continue;
                 int occupied = 0;
-                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                for (int i = 0; i < kNumArtifactSlots; i++) {
                     if (classSlots[i] && equipped[i].type != eArtifactNone)
                         occupied++;
                 }
@@ -4986,6 +4469,13 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             if (combination == -1)
                 return true;
 
+            // Try the locks on a copy. Each lock uses one place in its
+            // class, regardless of which physical slot held the component.
+            //
+            //   Misc slots     9 10 11 12 18
+            //   Equipped       X  .  .  X  .     2 in use
+            //   Locks                            2 reserved
+            //   Room left                        5 - 2 - 2 = 1
             int counts[15];
             std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
             bool slotFits = true;
@@ -5002,7 +4492,7 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
                     continue;
                 }
                 locked = counts[slotClass];
-                std::bitset<kNumArtifactSlots + 1> classSlots = aArtifactSlotMasks[slotClass];
+                std::bitset<kNumArtifactSlots> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
                 if (locked >= capacity) {
                     slotFits = false;
@@ -5010,7 +4500,7 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
                 }
                 int occupied =
                     akArtifactTraits[artifact].m_allowableSlotMask == slotClass;
-                for (int i = 0; i < kNumArtifactSlots + 1; i++) {
+                for (int i = 0; i < kNumArtifactSlots; i++) {
                     if (classSlots[i] && equipped[i].type != eArtifactNone)
                         occupied++;
                 }
@@ -5027,17 +4517,10 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
     return false;
 }
 
-// The wrapper: it validates the physical slot against the artifact's
-// allowable-slot class, then hands the real work to hero::can_equip_artifact -
-// but when the slot is already occupied it SAVES the displaced record,
-// removes it, runs the attempt, and puts the displaced artifact back
-// whatever the answer was. The restore runs on BOTH paths: the image's EH
-// metadata proves a catch-all `try` around the second attempt, whose
-// handler restores and rethrows; the normal-path restore is repeated below.
-// SoD 3.1 /Od 0x57b630 reads equipped[slot] directly at both uses and has
-// no reference local.
+// Temporarily free an occupied slot for the test. Restore its artifact
+// even if the test throws.
 VA(0x004e2840, 0x1B5)
-MAC_ADDRESS(0x1034d8, 0x124)  // retail-only, hero member, ret 8
+MAC_ADDRESS(0x1034d8, 0x124)
 OD_ADDRESS(0x57b630, 0xf5)
 bool hero::canReplaceArtifactInSlot(long artifact, long slot)
 {
@@ -5060,7 +4543,7 @@ bool hero::canReplaceArtifactInSlot(long artifact, long slot)
     return accepted;
 }
 
-// Dreamcast uses a long slot. The Windows signature with TArtifactSlot
+// Evidence: Dreamcast uses a long slot. The Windows signature with TArtifactSlot
 // fits the only bucket available at SoD 0x57b770.
 VA(0x004e2a00, 0x1C7)
 DC_ADDRESS(0x0d39d8, 0xf6)
@@ -5071,7 +4554,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     if (slot == eArtifactSlotAny) {
         for (slot = const_first_artifact_slot; true;
              slot = TArtifactSlot(slot + 1)) {
-            if (slot >= kNumArtifactSlots + 1)
+            if (slot >= kNumArtifactSlots)
                 return false;
             if (can_equip_artifact(artifact.type, slot))
                 break;
@@ -5123,18 +4606,11 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     return true;
 }
 
-// E:\gamedcs\hero.cpp:4919
-// Dismantling a combination artifact removes every component's four primary
-// skill bonuses, maintains the per-slot counts (preserving the one component
-// that occupies the assembled artifact's slot), then removes the assembled
-// artifact's own bonuses. The spell list is rebuilt if either the assembled
-// artifact or any component affects it.
-
-// Retail uses the DC-named AdjustPrimarySkill call and resets the whole
-// record through type_artifact(eArtifactNone).
+// Removing a combination also cancels its components' bonuses and
+// releases the slots they locked.
 VA(0x004e2bd0, 0x174)
 DC_ADDRESS(0x0d3ad0, 0xa2)
-MAC_ADDRESS(0x103854, 0x200)  // anchor-bracket
+MAC_ADDRESS(0x103854, 0x200)
 DC_LOC(4919, 19)
 void hero::remove_artifact(TArtifactSlot slot)
 {
@@ -5197,7 +4673,7 @@ void hero::remove_backpack_artifact(short slot)
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x57bdc0, unconfirmed in Complete):
-// slot's zero before the loop's own.
+// The loop immediately overwrites the initial value of slot.
 VA(0x004e2dd0, 0xFC)
 DC_ADDRESS(0x0d3bec, 0x78)
 MAC_ADDRESS(0x103b04, 0xd4)
@@ -5216,7 +4692,7 @@ bool hero::remove_artifact(TArtifact artifact)
             return true;
         }
     }
-    for (slot = 0; slot < kNumArtifactSlots + 1; slot++) {
+    for (slot = 0; slot < kNumArtifactSlots; slot++) {
         if (equipped[slot].type == artifact) {
             remove_artifact(TArtifactSlot(slot));
             return true;
@@ -5239,8 +4715,6 @@ std::string hero::get_backpack_error(TArtifact artifact) const
                          akArtifactTraits[artifact].m_name);
 }
 
-// Retail copies the complete record after the capacity, war-machine and
-// occupied-slot checks.
 VA(0x004e2f90, 0xD1)
 DC_ADDRESS(0x0d3cfc, 0xe8)
 MAC_ADDRESS(0x103c74, 0x134)
@@ -5273,81 +4747,11 @@ bool hero::add_to_backpack(const type_artifact& artifact, long slot)
     return true;
 }
 
-// E:\gamedcs\hero.cpp:5044
-// The `else if` shape is exact - the owner-is-not-the-local-player
-// branch and the still-holding-the-combination branch BOTH fall into the
-// `!player.isHuman` arm, and a zero `bAnnounce` skips both arms while
-// still reaching the assembledCombinations store. `player` is
-// materialised BEFORE the `bAnnounce` test (retail leas it first); the
-// second half re-derives the same address inline, so it is spelled out
-// rather than reusing the reference. `owner >= 0 && owner < 8` is
-// written twice because retail tests it twice, 8-bit both times.
-// `prompt` must be a NAMED local: its _Tidy runs AFTER the dialogReturn
-// block, not at the end of the NormalDialog full-expression.
-
-// Mac GiveArtifact calls the retained hasCombinationArtifactComponents body at 0xf83ec. Its
-// four Mac callers and complete copy/clear/none body establish the existing
-// canonical helper boundary. VC6 expands the source call here, as retail
-// does: Windows similarity rises from 79.8138% to 83.25%, and the first
-// bitset<12>::_Xran now agrees. The helper's own Windows body stays exact.
-// A temporary inline_depth(0) at this call site was not retained; it made
-// bitset<144>::any a call but lowered Windows 79.8138% to 76.3360% and
-// expanded more string/EH paths. The remaining bounds/string call decisions
-// require a natural source or compiler-state explanation.
-// Earlier direct-scan residual (MAX 76.3360%, rechecked 2026-09-07): retail
-// keeps the first bitset<12>::_Xran out of line and expands two later bounds
-// failures. The candidate expanded the first throw, adding an EH state and
-// growing the frame from 0x64 to 0x78. The retained bitset<144> set/any pins
-// reproduced those two retail calls; removing both expanded them (64.9514%).
-// Controls on the current TU: reading through a const bitset<12> subscript,
-// either a cast or a named reference, is byte-identical at 76.3360%; direct
-// test() is 72.2875%. Removing both pins with the const read gives 64.5870%.
-// Neither constness nor removing the pins restores the first _Xran boundary.
-// The first write uses the bitset proxy assignment (old control 75.1012 ->
-// 76.3360); the later write stays set(). Earlier site pins on the read also
-// de-inlined its parent accessor and GetLocalPlayerGamePos, losing ground.
-// Earlier discarded release-elided call carriers changed several exception
-// expansions together and supplied no proof of a missing source invariant.
-// DC's older GiveArtifact has no combination-assembly path; it proves only
-// the equipment/backpack and end-check helper boundaries here. The remaining
-// per-site inlining decision needs positive Complete/VC6 evidence.
-// The shared helper's `none()` and proxy-clear spellings preserve its exact
-// Windows body and make VC6 retain `bitset<144>::any` in this expanded caller.
-// Mac's placed-result join and repeated trait lookup after owner checks then
-// yield a 752-byte candidate (retail 752) with all 17 named calls aligned.
-// Moving player acquisition before the scan falls to 85.0445%. A header
-// isHuman body removes its retained game body and expands
-// town::buy_building's retained call.
-// Prompt copy and destructor order agree on Mac; retain their lifetime.
-// Original public ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z proves
-// the artifact reference independently of the older return/flag contracts.
-// Complete and Mac unconditionally forward that record to EquipArtifact
-// before reading its id; no caller supplies a null artifact. Complete adds
-// a placement result and uses its two Boolean flags for combination assembly
-// and victory checking. DC instead names int bCheckEnd and bool equip_it;
-// retain the desktop result and flag behavior while restoring the reference.
-// Retail and Mac index gpGame->m_players[playerOwner] without get_player's guard
-// and test the human byte in place: Mac 0x103f74 is `lbz; cmplwi; bne`, not
-// its retained playerData::IsHuman body (0xcdbf0, which normalizes), and
-// neither compiler can expand that out-of-line function across units, so
-// both builds read the field here.
-// DC 5049..5052 is one braced `if (CheckForArtifactWin())` with no
-// bCheckEnd test (scope depth 1 at the if, 3 inside its braces, against
-// 1 -> 2 for line 5046's unbraced arm); Complete's flag joins that guard.
-// Mac 0x104010..0x104034 reloads the artifact's combination type after the
-// owner tests, so the store repeats the trait read instead of naming it.
-// The component test joins the owner condition. With the guard-free row
-// the replay needs caller cb 515..518 for the first bitset<12>::_Xran's
-// out_of_range constructor to expand as retail does; this form measures 517
-// (531 with the component test nested and both guards braced separately).
-// After the component call, Mac 0x103e44 reloads the owner and computes
-// its row without the negative-owner branch in hero::get_player. The human
-// test at 0x103f74 reads that row's byte directly. Windows too omits a call;
-// playerData::IsHuman has its retained out-of-line body in game.cpp.
-// The body is SoD 3.1 /Od 0x57c0c0's, `placed = false` included, plus
-// Complete's version guard; that guard reads iGameType directly, as
-// the rest of this file does (the accessor call costs the caller the
-// tuples that move the first bitset<12>::_Xran out of its inline budget).
+// Mark the combination as offered even when assembly is disabled.
+// A computer player assembles it without a prompt when assembly is allowed.
+//
+// Evidence: Mac 0x103e44 and 0x103f74 index the player array and read isHuman
+// directly. SoD 3.1 /Od 0x57c0c0 keeps the prompt alive through the reply.
 VA(0x004e3070, 0x339)
 DC_ADDRESS(0x0d3de4, 0x5c)
 MAC_ADDRESS(0x103da8, 0x2f0)
@@ -5358,9 +4762,9 @@ bool hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, eArtifactSlotAny)) {
         placed = true;
-        // SoD 3.1 (replaced in Complete): no version test; any game looked
-        // for a combination here (English SoD 3.2 added the guard).
-        if (gpGame->iGameType >= 2) {
+        // SoD 3.1 (replaced in Complete): All game types checked for a
+        // combination here. English SoD 3.2 introduced the version check.
+        if (gpGame->iGameType >= GAME_TYPE_SOD) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
@@ -5404,8 +4808,8 @@ bool hero::GiveArtifact(const type_artifact& artifact,
     return true;
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x57c430, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x57c430, unconfirmed in Complete):
+// Award 1,000 gold if no artifact in the first three classes remains.
 DC_ADDRESS(0x0d3e40, 0x46)
 OD_ADDRESS(0x57c430, 0x57)
 DC_LOC(5064, 12)
@@ -5421,7 +4825,6 @@ int hero::GiveRandomArtifact()
     return artifact.type;
 }
 
-// Both experience helpers are inlined here.
 VA(0x004e33b0, 0x24A)
 DC_ADDRESS(0x0d3e88, 0x130)
 MAC_ADDRESS(0x104098, 0x18c)
@@ -5441,7 +4844,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
             }
             if (experience > cap)
                 experience = cap;
-            if (static_cast<unsigned char>(show_cap_window)
+            if (show_cap_window
                 && gpGame->IsLocalHuman(playerOwner)) {
                 std::string message =
                     format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
@@ -5459,10 +4862,8 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
     return newLevel - origLev;
 }
 
-// Dreamcast hero.cpp:5148 is an `if` on IsHuman whose braced body emits
-// nothing: its row sits at scope depth 1 and three zero-length scopes
-// (statement, substatement, block) close with the function. The body's
-// content is not recorded.
+// Dreamcast records an empty scope after the final IsHuman test.
+// SoD 3.1 /Od 0x57c785 calls IsHuman immediately before the epilogue.
 VA(0x004e3600, 0xB2)
 DC_ADDRESS(0x0d3fb8, 0xb8)
 MAC_ADDRESS(0x104224, 0x128)
@@ -5484,16 +4885,6 @@ void hero::GiveResource(int whichRes, int howMuch)
     }
 }
 
-// The mastery-scaled getters below (getLuck through GetFirstAidFactor, and
-// GetHeroSpellBonus) test the hero's specialty row by indexing the table
-// afresh for each field: Mac reloads id and the table reference for the
-// type and the subject reads, and DC records no row reference, so no
-// `ability` alias. Their mastery reads index SSLevel directly, as the SoD
-// 3.1 /Od bodies do; the six the /Od build does not pair (GetVisibility,
-// GetOffense/Defense/LogisticsFactor, GetEstatesBonus, GetFirstAidFactor)
-// keep Hero.h's get_secondary_skill. VC6 folds both.
-// Original DC GetLuck/GetMorale publics end QBAHPBV1@_N1@Z: both flags
-// are bool; the debug byte primitives are their lowered representation.
 VA(0x004e36c0, 0x2E8)
 DC_ADDRESS(0x0d4070, 0x18c)
 MAC_ADDRESS(0x10434c, 0x300)
@@ -5502,7 +4893,7 @@ DC_LOC(5165, 77)
 int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const
 {
-    DATA(0x0063e998) static const int luck_bonus[kNumMasteries] = { 0, 1, 2, 3 };
+    DATA(0x0063e998) static const int luck_bonus[kNumMasteries + 1] = { 0, 1, 2, 3 };
     if (!(flags & HERO_FLAG_CHEAT_LUCK)) {
         if (on_cursed_ground)
             return 0;
@@ -5532,7 +4923,6 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
         luck++;
 
     if (playerOwner >= 0) {
-        // Direct row, not getPlayer(): DC GetLuck has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->GetTown(player.towns[i]);
@@ -5558,7 +4948,7 @@ DC_LOC(5254, 69)
 int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
                     bool apply_limits) const
 {
-    DATA(0x0063e9a8) static const int leadership_bonus[kNumMasteries] = { 0, 1, 2, 3 };
+    DATA(0x0063e9a8) static const int leadership_bonus[kNumMasteries + 1] = { 0, 1, 2, 3 };
     int morale;
 
     if (on_cursed_ground)
@@ -5615,14 +5005,13 @@ TCreatureType hero::getNecromancyCreature()
     return eCreatureSkeleton;
 }
 
-// Dreamcast hero.cpp:5364 calls town::HasBuilding for the Necropolis bonus.
 VA(0x004e3cd0, 0x268)
 DC_ADDRESS(0x0d4390, 0x112)
 MAC_ADDRESS(0x104988, 0x280)
 DC_LOC(5332, 46)
 float hero::GetNecromancyFactor(bool apply_limit) const
 {
-    DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
+    DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = SSNecromancyFactor[SSLevel[eSecSkillNecromancy]];
     if (SSLevel[eSecSkillNecromancy] > 0) {
@@ -5666,7 +5055,7 @@ OD_ADDRESS(0x57d060, 0xe6)
 DC_LOC(5387, 28)
 int hero::GetMysticismBonus() const
 {
-    DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries] = { 1, 2, 3, 4 };
+    DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries + 1] = { 1, 2, 3, 4 };
     int bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
     if (SSLevel[eSecSkillMysticism] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5690,7 +5079,7 @@ MAC_ADDRESS(0x104d40, 0x11c)
 DC_LOC(5424, 22)
 int hero::GetVisibility() const
 {
-    DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries] = { 5, 6, 7, 8 };
+    DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
     int visibility = SSScoutingRange[SSLevel[eSecSkillScouting]];
     if (SSLevel[eSecSkillScouting] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5711,7 +5100,7 @@ OD_ADDRESS(0x57d280, 0xe3)
 DC_LOC(5455, 25)
 float hero::GetArcheryFactor() const
 {
-    DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries] =
+    DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.25f, 0.5f };
     float factor = SSArcheryMod[SSLevel[eSecSkillArchery]];
     if (SSLevel[eSecSkillArchery] > 0) {
@@ -5735,7 +5124,7 @@ MAC_ADDRESS(0x104f70, 0x90)
 DC_LOC(5489, 16)
 float hero::GetOffenseFactor() const
 {
-    DATA(0x0063e9f8) static const float offense_factor[kNumMasteries] =
+    DATA(0x0063e9f8) static const float offense_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = offense_factor[SSLevel[eSecSkillOffense]];
     if (SSLevel[eSecSkillOffense] > 0) {
@@ -5752,7 +5141,7 @@ MAC_ADDRESS(0x105000, 0xa8)
 DC_LOC(5514, 19)
 float hero::GetDefenseFactor() const
 {
-    DATA(0x0063ea08) static const float defense_factor[kNumMasteries] =
+    DATA(0x0063ea08) static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[SSLevel[eSecSkillDefense]];
     if (SSLevel[eSecSkillDefense] > 0) {
@@ -5771,7 +5160,7 @@ MAC_ADDRESS(0x1050a8, 0xf8)
 DC_LOC(5542, 19)
 int hero::GetEstatesBonus() const
 {
-    DATA(0x0063ea18) static const int estates_bonus[kNumMasteries] = { 0, 125, 250, 500 };
+    DATA(0x0063ea18) static const int estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
     int bonus = estates_bonus[SSLevel[eSecSkillEstates]];
     if (SSLevel[eSecSkillEstates] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5792,7 +5181,7 @@ OD_ADDRESS(0x57d610, 0xfa)
 DC_LOC(5570, 28)
 float hero::GetEagleEyeChance() const
 {
-    DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries] =
+    DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries + 1] =
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
     if (SSLevel[eSecSkillEagleEye] > 0) {
@@ -5818,7 +5207,7 @@ OD_ADDRESS(0x57d750, 0xfc)
 DC_LOC(5607, 32)
 float hero::GetSurrenderCostFactor() const
 {
-    DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries] =
+    DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
     float factor = SSDiplomacyFactor[SSLevel[eSecSkillDiplomacy]];
     if (SSLevel[eSecSkillDiplomacy] > 0) {
@@ -5844,7 +5233,7 @@ OD_ADDRESS(0x57d890, 0xfc)
 DC_LOC(5647, 28)
 float hero::GetMagicResistanceFactor() const
 {
-    DATA(0x0063ea48) static const float resistance_factor[kNumMasteries] =
+    DATA(0x0063ea48) static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
     float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
     if (SSLevel[eSecSkillMagicResistance] > 0) {
@@ -5870,7 +5259,7 @@ OD_ADDRESS(0x57d9d0, 0x88)
 DC_LOC(5684, 16)
 float hero::GetExperienceBonusFactor() const
 {
-    DATA(0x0063ea58) static const float learning_factor[kNumMasteries] =
+    DATA(0x0063ea58) static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = learning_factor[SSLevel[eSecSkillLearning]];
     if (SSLevel[eSecSkillLearning] > 0) {
@@ -5886,7 +5275,7 @@ MAC_ADDRESS(0x1055ac, 0x98)
 DC_LOC(5709, 16)
 float hero::GetLogisticsFactor() const
 {
-    DATA(0x0063ea68) static const float logistics_factor[kNumMasteries] =
+    DATA(0x0063ea68) static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = logistics_factor[SSLevel[eSecSkillLogistics]];
     if (SSLevel[eSecSkillLogistics] > 0) {
@@ -5918,7 +5307,7 @@ MAC_ADDRESS(0x1056d0, 0x98)
 DC_LOC(5758, 16)
 float hero::GetSorceryFactor() const
 {
-    DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries] =
+    DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
     if (SSLevel[eSecSkillSorcery] > 0) {
@@ -5936,7 +5325,7 @@ OD_ADDRESS(0x57dc90, 0x88)
 DC_LOC(5783, 16)
 float hero::GetIntelligenceFactor() const
 {
-    DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries] =
+    DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
     float factor = intelligence_factor[SSLevel[eSecSkillIntelligence]];
     if (SSLevel[eSecSkillIntelligence] > 0) {
@@ -5953,7 +5342,7 @@ MAC_ADDRESS(0x105800, 0x98)
 DC_LOC(5808, 16)
 float hero::GetFirstAidFactor() const
 {
-    DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries] =
+    DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries + 1] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
     float factor = firstaid_factor[SSLevel[eSecSkillFirstAid]];
     if (SSLevel[eSecSkillFirstAid] > 0) {
@@ -5979,14 +5368,15 @@ int hero::GetMobility(bool sea_movement) const
 
         if (playerOwner != -1)
             mobility += move_constants.m_lighthouseBonus *
-                        gpGame->MineTypesOwned(playerOwner, 100);
+                        gpGame->MineTypesOwned(playerOwner, mine::MINE_TYPE_LIGHTHOUSE);
 
         if (IsWieldingArtifact(eArtifactSeaCaptainsHat))
             mobility += move_constants.m_lighthouseBonus;
 
+        // Retail bug: Castle lighthouses grant the bonus even to enemy heroes.
         for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
             if (gpGame->townPool[t].townType == eTownCastle &&
-                gpGame->townPool[t].HasBuilding(SPECIAL_BUILDING_ID, false))
+                gpGame->townPool[t].HasBuilding(LIGHTHOUSE_ID, false))
                 mobility += move_constants.m_lighthouseBonus;
         }
 
@@ -6022,21 +5412,16 @@ int hero::GetMobility(bool sea_movement) const
             mobility += stables_bonus;
     }
 
-    // Retail bug (likely; behaviour kept): the bound is 6, not
-    // kNumPlayers, so computer players 6 and 7 never get the hard-difficulty
-    // movement bonus.
+    // Retail bug: computer players 6 and 7 never get the bonus above Hard.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->IsHuman(playerOwner) &&
         gpGame->sSetup.difficulty > 2) {
         mobility += 75;
-        // Not getPlayer(): DC GetMobility has no get_player call, and there
-        // is no owner guard after isHuman.
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
     return mobility;
 }
 
-// DC 5933 tests the boat flag inline.
 VA(0x004e4d90, 0x12)
 DC_ADDRESS(0x0d4d60, 0x50)
 MAC_ADDRESS(0x105be0, 0x38)
@@ -6066,8 +5451,6 @@ int hero::GetSpellDurationBonus() const
     return bonus;
 }
 
-// Evidence: get_special_terrain, const, fits the SoD 3.1 jump table; the
-// Dreamcast body of that name (hero.cpp:5962) is this one.
 VA(0x004e4ec0, 0xD6)
 DC_ADDRESS(0x0d4df0, 0x5a)
 MAC_ADDRESS(0x105cac, 0x1b0)
@@ -6083,13 +5466,8 @@ TAdventureObjectType hero::get_special_terrain() const
     return cell->get_special_terrain();
 }
 
-// This query returns the cell's magic terrain. The preceding query returns
-// its adventure object type. The second method's name remains inferred.
-//
-// The two methods are consecutive on Mac (0x105cac, 0x105e5c), in SoD
-// (0x57e2b0, 0x57e330) and in Complete. Seven other game units call this
-// body without seeing its definition. The header declares an ordinary
-// member. Making the definition inline changed only COMDAT selection.
+// Return the terrain's magical effect. get_special_terrain returns the
+// adventure object type.
 VA(0x004e4fa0, 0xD7)
 MAC_ADDRESS(0x105e5c, 0x1b0)
 OD_ADDRESS(0x57e330, 0x63)
@@ -6169,7 +5547,7 @@ TSkillMastery hero::GetSpellSchoolLevel(TSpellSchool school_mask,
 
 VA(0x004e51c0, 0x73)
 DC_ADDRESS(0x0d4ed0, 0x94)
-MAC_ADDRESS(0x106188, 0x94)  // anchor-global
+MAC_ADDRESS(0x106188, 0x94)
 OD_ADDRESS(0x57e5c0, 0xd3)
 DC_LOC(6025, 37)
 TSpellSchool hero::GetHighestSchool(TSpellSchool school_mask) const
@@ -6199,7 +5577,6 @@ TSpellSchool hero::GetHighestSchool(TSpellSchool school_mask) const
     return bestSchool;
 }
 
-// Complete adds the Armageddon's Blade mastery override before indexing the mana row.
 VA(0x004e5240, 0xEF)
 DC_ADDRESS(0x0d4f64, 0x7a)
 MAC_ADDRESS(0x10621c, 0xec)
@@ -6283,7 +5660,6 @@ void hero::SetVisitedArena(const NewmapCell* cell)
     ArenaFlags |= 1 << cell->extraInfo;
 }
 
-// Dreamcast hero.cpp:6173 calls GetPrimarySkill for attack and defense.
 VA(0x004e5400, 0x93)
 DC_ADDRESS(0x0d50a0, 0xfa)
 MAC_ADDRESS(0x10641c, 0xec)
@@ -6356,7 +5732,6 @@ playerData* hero::get_player() const
     return &gpGame->player[playerOwner];
 }
 
-// DC names distance.
 VA(0x004e56e0, 0x7C)
 DC_ADDRESS(0x0d52d0, 0xd0)
 MAC_ADDRESS(0x10671c, 0xd0)
@@ -6419,7 +5794,6 @@ OD_ADDRESS(0x57ef10, 0x34)
 DC_LOC(6310, 4)
 void hero::Fly(int level)
 {
-    // The original setter takes int; the stored field has the mastery domain.
     flightLevel = static_cast<TSkillMastery>(level);
     UseSpell(GetManaCost(eSpellFlight));
 }
@@ -6443,7 +5817,6 @@ long hero::get_combat_speed_bonus() const
     return bonus;
 }
 
-// Evidence: the TCreatureType parameter fits the SoD 3.1 jump table.
 VA(0x004e5b80, 0x15C)
 DC_ADDRESS(0x0d5508, 0x40)
 MAC_ADDRESS(0x106abc, 0xdc)
@@ -6463,7 +5836,6 @@ long hero::get_hit_point_bonus(TCreatureType creatureType) const
     return bonus;
 }
 
-// DC hero.cpp:6356 names get_location and game::get_cell.
 VA(0x004e5ce0, 0xE7)
 DC_ADDRESS(0x0d5548, 0x70)
 MAC_ADDRESS(0x106b98, 0x140)
@@ -6490,13 +5862,9 @@ OD_ADDRESS(0x57f200, 0x21)
 DC_LOC(6376, 2)
 void hero::WalkOnWater(int level)
 {
-    // The original setter takes int; the stored field has the mastery domain.
     waterWalkLevel = static_cast<TSkillMastery>(level);
 }
 
-// Complete adds the Rogue-aware identify-level getter.
-//
-// Evidence: the SoD jump for 0x57f230 fits this spelling.
 VA(0x004e5de0, 0x2D)
 MAC_ADDRESS(0x106ce0, 0x54)
 OD_ADDRESS(0x57f230, 0x46)
@@ -6509,8 +5877,7 @@ TSkillMastery hero::get_identify_level() const
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x57f290, unconfirmed in Complete):
-// the minRange constant's own storage. The operand order and the hero point as
-// a temporary are /Od's form.
+// storage for minRange.
 VA(0x004e5e10, 0x11C)
 DC_ADDRESS(0x0d55c0, 0x82)
 MAC_ADDRESS(0x106d34, 0x138)
@@ -6526,16 +5893,12 @@ bool hero::IsInIdentifyRange(const type_point& location) const
         range = minRange;
 
     if (mapZ == location.z) {
-        // Dreamcast hero.cpp:6395 passes location as the DistanceSquared
-        // receiver and the constructed hero point as its argument.
         if (location.DistanceSquared(type_point(mapX, mapY, mapZ)) < range * range)
             return true;
     }
     return false;
 }
 
-// Dreamcast hero.cpp:6407/6414/6418 calls get_location and the typed
-// get_secondary_skill accessor.
 VA(0x004e5f30, 0xBF)
 DC_ADDRESS(0x0d5644, 0xca)
 MAC_ADDRESS(0x106e6c, 0x12c)
@@ -6565,12 +5928,12 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 {
     DATA(0x0063eaa8) static const int spell_bonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
     DATA(0x0063eac4) static const int slayer_bonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
-    assert(m_id >= 0);
-    assert(m_id < sizeof(akHeroSpecificAbilities)
+    assert(id >= 0);
+    assert(id < sizeof(akHeroSpecificAbilities)
         / sizeof(akHeroSpecificAbilities[0]));
     int bonus = 0;
     if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySpell
-        && static_cast<int>(akHeroSpecificAbilities[id].m_skill) == spell_id) {
+        && akHeroSpecificAbilities[id].m_subject == spell_id) {
         switch (spell_id) {
         case eSpellBloodLust:
         case eSpellPrecision:
@@ -6604,7 +5967,6 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
     return bonus;
 }
 
-// E:\gamedcs\hero.cpp:6493
 VA(0x004e6120, 0x39E)
 MAC_ADDRESS(0x1070a0, 0x3b0)
 void hero::applyCreatureStatBonuses(int creatureType,
@@ -6665,8 +6027,8 @@ void hero::applyCreatureStatBonuses(int creatureType,
     traits->hitPoints += get_hit_point_bonus(TCreatureType(creatureType));
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x57f980, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x57f980, unconfirmed in Complete):
+// Clear all artifacts except the spellbook and catapult.
 DC_ADDRESS(0x0d5800, 0xcc)
 OD_ADDRESS(0x57f980, 0xb6)
 DC_LOC(6493, 30)
@@ -6674,8 +6036,6 @@ void hero::reset_artifacts()
 {
     int slot;
     type_artifact artifact;
-    // Complete adds the nineteenth equipped slot; use the owning array's
-    // extent while preserving DC's spellbook/catapult exceptions.
     for (slot = 0;
          slot < static_cast<int>(sizeof(equipped) / sizeof(equipped[0]));
          ++slot) {
@@ -6696,36 +6056,23 @@ void hero::reset_artifacts()
 
 VA_COMPGEN(0x004e64c0, 0x1B, BITSET_ANY, Bitset144)
 
-// THeroScreenWindow's constructor calls the widget vector's begin/end;
-// retail relocation sites are 0x4e1317/0x4e1321. The native COMDATs and bodies are
-// respectively 8b4104c3 / 8b4108c3 (mov eax,[ecx+4/8]; ret).
 VA_COMPGEN(0x004e64e0, 0x4, VECTOR_BEGIN, widget)
 
 VA_COMPGEN(0x004e64f0, 0x4, VECTOR_END, widget)
 
-// std::vector<T*>::push_back(T* const&) - 434 B, `ret 4`: one ICF-folded
-// body for every pointer-element vector. hero.obj emits it for the hero
-// screen's widget list, so that instantiation owns the claim.
 VA_COMPGEN(0x004e6500, 0x1B2, VECTOR_PUSH_BACK, widget)
 
 VA_COMPGEN(0x004e66f0, 0x60, BITSET_SET, Bitset70)
 
-// hero.obj retains the int t_limit out of line. CodeWarrior rejects an
-// explicit instantiation of an inline template its unit has already
-// instantiated ("t_limit<int> redefined"), so this one is VC6's alone.
+// CodeWarrior rejects this explicit instantiation after the inline uses above.
 #ifndef __MWERKS__
 template
-VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
+VA(0x004e6750, 0x21)
 const int& t_limit(const int& minimum, const int& value, const int& maximum);
 #endif
 
-// COMDAT pairing: bitset<144>::test.
 VA_COMPGEN(0x0044d4d0, 0x37, BITSET_TEST, Bitset144)
 
-// The bitset<70> cleanup shared by load_map, markArtifactSpells and
-// readTownData.
 VA_COMPGEN(0x004cfa10, 0x25, BITSET_TIDY, Bitset70)
 
-// bitset<70>::reference::operator=, called by markArtifactSpells and
-// game::load_map.
 VA_COMPGEN(0x004cefa0, 0x67, BITSET_REFERENCE_ASSIGN, Bitset70)

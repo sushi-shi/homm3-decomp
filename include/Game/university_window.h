@@ -11,14 +11,6 @@ class hero;
 struct type_university;
 class type_university_window;
 
-// The university purchase callback reads the Basic entry of
-// gSecondarySkillLevels (text.h), the three-entry Basic/Advanced/Expert
-// display-name row, when composing its skill dialog.
-
-// Retail's two inlined constructor sites prove the iconWidget base followed
-// by the byte click latch and dword skill at +0x48/+0x4c. Dreamcast preserves
-// both the class identity and the source-level constructor/handle_click
-// boundaries even though Complete inlines the constructor into this TU.
 class type_university_skill_button : public iconWidget {
 public:
     bool m_click;                // +0x48
@@ -33,10 +25,6 @@ public:
 };
 SIZE(type_university_skill_button, 0x50);
 
-// The retail constructor and update path prove this complete 0x14-byte
-// record: the button, two coloured bars and label occupy the first four
-// dwords, followed by the TSecondarySkill. Dreamcast proves the record's
-// identity and the containing window's four-plus-one arrangement.
 struct type_university_skill {
     type_university_skill_button* m_button;
     iconWidget* m_topBar;
@@ -46,19 +34,27 @@ struct type_university_skill {
 };
 SIZE(type_university_skill, 0x14);
 
-// Retail's +0x70 rollover pointer and +0x74 skill-array accesses translate
-// DC's +0x68/+0x6c fields by exactly the eight-byte CAdvPopup widening already
-// proven in advmgr_popup.h. The constructor and callbacks below complete the
-// translated tail through the two VC6 vectors at +0xd8 and +0xe8.
 class type_university_window : public CAdvPopup {
 public:
     enum { TUITION = 2000 };
 
-    // Dreamcast names this member sequence at +0x58..+0xdc. Retail shifts it
-    // by the byte-proven eight-byte CAdvPopup widening; the constructor and
-    // modal/callback bodies independently corroborate every used offset.
+    // The town university uses a Conflux building image.
+    type_university_window(hero* new_hero, const type_university* university,
+                           bool townUniversity);
+    virtual void DoModal(bool bFade);  // slot 6
+    void skill_click(TSecondarySkill skill);
+    virtual int ExitDialog(message& msg);  // slot 14
 
 protected:
+    virtual void handle_widget_hover(widget* current_widget);  // slot 4
+    void set_selection_mode();
+    void update_skill_button(type_university_skill& skill);
+    virtual int WindowHandler(message& msg);
+
+    static int cancel_click(message& msg);
+    static int exit_click(message& msg);
+    static int purchase_click(message& msg);
+
     hero* current_hero;                       // +0x60
     class type_func_button* purchase_button; // +0x64
     textWidget* purchase_title_widget;        // +0x68 (unused by Complete)
@@ -68,36 +64,6 @@ protected:
     type_university_skill selected_skill;      // +0xc4 .. +0xd7
     std::vector<widget*> selection_widgets;    // +0xd8
     std::vector<widget*> purchase_widgets;     // +0xe8
-
-public:
-    // Retail 0x5ef500. `bTownUniversity` is the retail-added third
-    // parameter the Dreamcast pair does not have, and both image-wide
-    // call sites name it: the map object's visit (0x4aa526) passes 0,
-    // the town building's page (0x5d2f26) passes 1, and the constructor
-    // gates one extra 0x48-byte widget on it.
-    type_university_window(hero* new_hero, const type_university* university,
-                           bool townUniversity);
-    virtual void DoModal(bool bFade);  // slot 6
-
-    void skill_click(TSecondarySkill skill);
-
-protected:
-    void set_selection_mode();
-    void update_skill_button(type_university_skill& skill);
-
-    // DC message-reference override; retail slot 9 folds at 0x5666f0.
-
-    virtual int WindowHandler(message& msg);
-
-    virtual void handle_widget_hover(widget* current_widget);  // slot 4
-
-public:
-    virtual int ExitDialog(message& msg);  // slot 14
-
-protected:
-    static int cancel_click(message& msg);
-    static int exit_click(message& msg);
-    static int purchase_click(message& msg);
 };
 SIZE(type_university_window, 0xf8);
 

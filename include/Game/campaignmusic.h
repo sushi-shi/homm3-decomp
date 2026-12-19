@@ -5,15 +5,15 @@
 
 #include "va.h"
 
-// The Windows table at 0x66c090 holds a static engine name in each row.
-// The loader fills the second pointer. The type and field names are inferred.
+// The engine name is fixed. The loader reads the display title
+// from CmpMusic.txt.
+//
+// Evidence: the table starts at 0x66c090. The field names are inferred.
 struct SCampaignMusicCue {
     const char* m_name;
     char* m_track;
 };
 SIZE(SCampaignMusicCue, 8);
-
-#include "campaignmovie.h"
 
 enum ECampaignMusicConstants {
     CAMPAIGN_MUSIC_CUE_COUNT = 49,
@@ -22,7 +22,6 @@ enum ECampaignMusicConstants {
     CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22
 };
 
-extern SCampaignMusicCue g_campaignMusicCues[CAMPAIGN_MUSIC_CUE_COUNT];
 extern const SCampaignMusicCue* g_campaignMusicTraits;
 
 bool InitializeCampaignMusicTraitsTable();

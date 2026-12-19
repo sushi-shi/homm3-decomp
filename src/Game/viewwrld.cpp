@@ -1,5 +1,3 @@
-// 26 Dreamcast functions in link order; 20 compiler-generated $-thunks
-// omitted. Complete adds the two retail-only level-button callbacks below.
 #include "va.h"
 #include "objnames.h"
 #include "includes.h"
@@ -29,43 +27,17 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// Dreamcast publishes this source-private renderer state by name. Retail
-// independently fixes each address through the repeated view-world draw
-// family: the scale and sampling table feed every scaled blit, the two center
-// offsets form each destination origin, and the buffer/sprite pair are owned
-// by ViewWorld's setup/teardown path.
-// THE VIEW-WORLD CHECKBOX STATE, hoisted here because VWDrawSymbols gates
-// each of its five arms on one of them. advManager::ViewWorld's Dreamcast
-// body keeps view_mines / view_heroes / view_towns as locals (S_REGREL32
-// rows at dc 0x195b48); Complete's level callbacks below read them from
-// viewwrld.obj's own .bss, with the external linkage proven below. The
-// Dreamcast ALSO publishes all five as globals - iVWMines, iVWResources,
-// iVWArtifacts, iVWTowns, iVWHeroes, every one of them `bool` - and their
-// RELATIVE order survives the port intact: iVWResources sits immediately
-// after iVWTerrains in both images (dc 0x38010/0x38014 against retail
-// 0x6aab78/0x6aab79) and mines < artifacts < towns < heroes ascends the
-// same way in both. That correspondence is what fixes the two addresses
-// this file had no reader for until now.
-// ViewWorld selects the floating
-// tile scale. viewwrld.obj's .data opens with it, beside giViewWorldScale.
-DATA(0x0068c6b8) float giViewWorldScaleFloat = 11.84f;
+DATA(0x0068c6b8) float giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
 DATA(0x0068c6bc) int giViewWorldScale = 11;
 DATA(0x006aab68)
 bool iVWMines;
-// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
-// and no code reads or writes it.
-// Dreamcast's viewwrld.obj public; no retail code reads it, and retail
-// keeps an unreferenced cell where its name falls in the .bss walk.
+// Dead in retail (never used; confirmed in Complete):
+// Object colors come from the individual owners.
 DATA(0x006aab70) int iVWPlayerColor;
 DATA(0x006aab78) bool iVWTerrains;
 DATA(0x006aab79)
 bool iVWResources;
-// The half-extents init derives from the two viewable dimensions and the
-// three view-world readers below consume. Only viewwrld.obj references
-// either address (four dir32 sites each: init writes both, and
-// update_view_world / update_radar / WindowHandler read them), which is
-// the Complete storage used by these readers. Dreamcast init likewise halves
-// the two visible tile counts into iVWCenterOffsetH and iVWCenterOffsetW.
+// Half the number of visible tiles at the current scale.
 DATA(0x006aab7c)
 static int iVWCenterOffsetH;
 DATA(0x006aab80)
@@ -73,36 +45,22 @@ static int iVWCenterOffsetW;
 DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
 bool iVWArtifacts;
-// Dead in retail (never used; confirmed in Complete): retail keeps the cell,
-// and no code reads or writes it.
-// Unreferenced by retail and Dreamcast code; the
-// Dreamcast public sits between iVWArtifacts and iVWTowns at the same offsets
-// as these two retail flags.
+// Dead in retail (never used; confirmed in Complete):
+// ViewWorld uses the spell level passed to it.
 DATA(0x006aac10) TSkillMastery eVWLevel;
 DATA(0x006aac14)
 bool iVWTowns;
-// Complete centers the scaled map in a 608 x 544 viewport. The DC
-// iVWCenterOffsetW/H stores at 0x195e24/0x195e2c halve the visible tile
-// extents; those cells are separate from these pixel margins. Names fit
-// retail's .bss order; no native spelling.
+// Pixel offsets that center the map inside the viewport.
 DATA(0x006aac18) int g_viewWorldMapPosX;
 DATA(0x006aac1c) int g_viewWorldMapPosY;
 DATA(0x006aac20) CSprite* csVWIcons;
 DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
 bool iVWHeroes;
-// ViewWorld owns its set/reset lifetime. An "adventure repaint suppressed"
-// latch: DemobilizeCurrHero's draw gate, ViewPuzzle's closing redraw and
-// UpdateRadar (its in-popup early return and its radar-icon frame select)
-// read it. viewwrld.obj's in Dreamcast (.data, a zero) and in retail, behind
-// the walk-ordered .bss.
+// Suppress adventure map redraws until the world view closes.
 DATA(0x006aac3c) int gbInViewWorld = 0;
 
-// The magic-number float-to-int conversion: the Dreamcast row is `static`,
-// and TViewWorldWindow::init's scale-table loop is its only call site,
-// where it is inlined. Dreamcast names the local `const unsigned long
-// magic`; its 0x59c00000 bits are read as a float and added to the double
-// argument in place (SoD 3.1 /Od 0x724750).
+// Adding 1.5 * 2^52 rounds to an integer in the low word of the double.
 DC_ADDRESS(0x192ee8, 0x62)
 DC_LOC(100, 5)
 static long ftol(double d)
@@ -112,24 +70,10 @@ static long ftol(double d)
     return *reinterpret_cast<long*>(&d);
 }
 
-// E:\gamedcs\viewwrld.cpp:110
-// The view-world symbol blit, shared by all five VWDrawSymbols arms.
-// Retail owns a body at 0x5f73b0 that the Dreamcast roster order maps onto
-// exactly: VWDrawSprite, the two hero-part rows, the two boat-part rows and
-// VWDrawSymbols occupy six consecutive carve rows between two functions this
-// file already claims, and the SH4:x86 size ratios (320:333, 844:1015 twice,
-// 424:481 twice) hold across the whole run.
-
-// The centering offset goes through __ftol from the 32/2 float constants
-// and the tile scale; the clips trim the source rectangle only, and the
-// destination passed to CSprite::Draw is the unclipped origin, recomputed
-// at the call (SoD 3.1 /Od 0x71e100, which also writes each left/top clip
-// as a negated edge plus the margin and returns early on an empty tile).
-// The reviewed Mac body computes adjusted x before y, retains both
-// separately, and updates frame before the draw.
+// Clip the icon's source rectangle while keeping the original draw origin.
 VA(0x005f73b0, 0x14D)
 DC_ADDRESS(0x192f4c, 0x140)
-MAC_ADDRESS(0x202fa4, 0x1ac)  // exhaustive dc-order-map inside the VWDrawAdvObj bracket
+MAC_ADDRESS(0x202fa4, 0x1ac)
 OD_ADDRESS(0x71e100, 0x199)
 DC_LOC(110, 52)
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int y, int z)
@@ -169,25 +113,22 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     if (owner >= 0)
         frame += owner * 19;
     else
-        frame += 8 * 19;
+        frame += kNumPlayers * 19;
 
     srcIcon->Draw(0, frame, tilex, tiley, tilew, tileh,
                   gpWindowManager->screenBitmap, x - offset, y - offset, false,
                   true);
 }
 
-// SoD 3.1 /Od 0x7201c0 keeps every edge sum in one scratch int declared
-// ahead of the pointers and adds the row offset to the GetMap call in one
-// expression.
+// Retail bug: Both loops select the next source row using the current
+// index. At 16 pixels per tile, an unclipped tile samples like this.
 //
-// Evidence: the /Od frame puts the two loop counters after screenY, and
-// Dreamcast leaves one unrecorded line there (189) before the first test,
-// so they are declared together ahead of the loops rather than in each
-// for. That body costs 369 IL tuples (375 with for-scoped counters), which
-// leaves VWDrawRiver and VWDrawRoad the budget to expand
-// VWScaleToScreenBuffer's last GetMap as the game does (97.92 and 97.99
-// with the counters in the for statements).
+//   Destination       0  1  2  3  ...  14 15
+//   Source column     0  2  4  6  ...  28 30
+//   Source row        0  0  2  4  ...  26 28
+VA(0x005f9d90, 0x13C)
 DC_ADDRESS(0x1968d0, 0x148)
+MAC_ADDRESS(0x204d18, 0x188)
 DC_LOC(166, 57)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
 {
@@ -246,13 +187,6 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
     }
 }
 
-// This is the caller-facing half of the same source boundary; inlined into
-// VWDrawAdvObj, including the nested clipped helper above.
-//
-// Evidence: SoD 3.1 /Od 0x720010 frames the loop counters after Swidth,
-// where Dreamcast leaves one unrecorded line (243) before the first
-// GetMap; they are declared there, as in the clipped twin. Swapping the
-// row-offset product's factors is byte-flat in every expansion.
 DC_ADDRESS(0x196a18, 0x100)
 DC_LOC(226, 34)
 inline void VWScaleToScreenBuffer(int destX, int destY)
@@ -292,8 +226,7 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
     }
 }
 
-// DC 0x19310a/0x193120 (and the shadow twin) compute the cell offsets as
-// (3 - column - 1) * 32 and (2 - row - 1) * 32.
+// Hero and boat sprites span three columns and two rows.
 VA(0x005f7500, 0x3F7)
 DC_ADDRESS(0x19308c, 0x34c)
 MAC_ADDRESS(0x203150, 0x530)
@@ -532,13 +465,11 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
-// Dreamcast supplies the original helper boundaries, locals, scope nesting
-// and statement order. Complete's retail body independently corroborates the
-// same six-layer object walk, separate hero/boat part scopes, flagged-object
-// path, cursor cases, and final scaled-buffer helper expansion.
+// Draw an object's cells in height order. Hero and boat parts share
+// these layers so scenery can cover part of the sprite.
 VA(0x005f82e0, 0x8F1)
 DC_ADDRESS(0x193c74, 0x778)
-MAC_ADDRESS(0x20435c, 0x9bc)  // link order + signature/callee/CFG corroboration
+MAC_ADDRESS(0x20435c, 0x9bc)
 OD_ADDRESS(0x71f300, 0xa70)
 DC_LOC(578, 235)
 void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
@@ -552,13 +483,6 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    // Retail, Dreamcast and Mac all keep the raw mask (no 0/1 normalization).
-    // The masked bits are a second local: Dreamcast lines 586 and 588 leave
-    // 1 << pos in r13, which dies at once, and the masked value in r8, which
-    // every later test reads; retail likewise keeps the bit in edi and
-    // stores `and eax, edi` to a separate home. Its name is not recorded
-    // (register locals are absent from CodeView); `explored` is the
-    // project's. One reassigned playerBit measured 96.50%.
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
     baseX = destX * giViewWorldScale + g_viewWorldMapPosX;
@@ -586,18 +510,14 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                  ++numObj) {
                 NewmapCell::TObjectCell* objCell =
                     &thisCell->ObjectCellList[numObj];
-                // DC 614 opens the layer test's arm and 667 closes eleven
-                // scopes: the object body nests under the matching-layer
-                // test (a layer `continue` scores 98.62%).
                 if (objCell->Height == row) {
                     CObjectType* objType =
                         &map->ObjectTypes[
                             map->Objects[objCell->ObjectIndex].TypeID];
                     CSprite* SprPtr = map->Sprites[
                         map->Objects[objCell->ObjectIndex].TypeID];
-                    // Dreamcast line 620 performs this third CObject lookup as a
-                    // standalone source statement. Its value is optimized out of
-                    // Complete, but the statement is part of the original shape.
+                    // Dead in retail (never read; SoD 3.1 /Od 0x71f300, unconfirmed in Complete):
+                    // The sprite and type lookups already use this index.
                     int objectTypeIndex =
                         map->Objects[objCell->ObjectIndex].TypeID;
 
@@ -688,8 +608,6 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 }
             }
 
-            // DC 723..746 and Mac 0x204974..0x204a4c test both cursor rows
-            // and each column independently, not as else-if chains.
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0
                 && this->cursorVisible && !::gbDrawingPuzzle) {
@@ -759,32 +677,10 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// The scaled shadow layer. It is VWDrawAdvObj without the six-row draw-layer
-// split: one flat pass over the cell's objects behind the same two filters,
-// then the cursor shadows, then the hero and boat part shadows. advmgr.cpp's
-// DrawAdvObjShadow supplies the cursor block verbatim with `playerBit` where
-// the full-size renderer tests gbInViewWorld, and retail corroborates the
-// whole shape - the two TDrawParts arrays cleared six entries at a time, the
-// two ScanForHeroOrBoat calls, the drawCells/suppressDraw pair, and the
-// `part <= 5` bound on both part loops.
-// Like the full-size twins it keeps the tilex/tiley/tilew/tileh window (fixed
-// at the scratch tile here) and names each part loop's partLow/partHigh bounds
-// (advmgr.cpp DrawAdvObj; Dreamcast 899..904 and 916..921 leave six unrecorded
-// lines before each loop). Those constant locals are what VC6's inline budget
-// sees: they raise this body's cb from 949 to 993, enough for the third GetMap
-// in the nested VWClipScaleToScreenBuffer expansion (needs 990), and with
-// them srcY is no longer held across the prologue. SoD 3.1 /Od 0x720400
-// gives the rest: the scaled origin declared ahead of the guard, the two
-// found flags cleared before the scans, and the object filter as one
-// condition (Dreamcast line 859, five branches).
-// Mac 0x204f54/0x204f6c calls GetLocalPlayerGamePos before GetMapExtra, so
-// the mask uses VWDrawAdvObj's two-statement form; Dreamcast keeps 1 << pos
-// in playerBit's home and the masked value in r9, retail holds the bit in edi.
-// Mac 0x205020 clears the scratch buffer through bzero; Windows uses
-// ZeroMemory as in VWDrawShroud.
+// Draw all the shadows in one pass before drawing any of the objects.
 VA(0x005f8be0, 0x636)
 DC_ADDRESS(0x1943ec, 0x462)
-MAC_ADDRESS(0x204ea0, 0x5e4)  // exhaustive dc-order-map + VWCompleteDraw call order (5th layer)
+MAC_ADDRESS(0x204ea0, 0x5e4)
 OD_ADDRESS(0x720400, 0x5fe)
 DC_LOC(822, 114)
 void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int destY)
@@ -845,8 +741,6 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         }
     }
 
-    // DC 874..895 and Mac 0x2051d4..0x205298 test both cursor rows and each
-    // column independently, not as else-if chains.
     if (destY == CURSOR_DEST_Y0 && cursorVisible && explored) {
         if (destX == CURSOR_DEST_X0)
             DrawCursorShadow(0, 0);
@@ -893,16 +787,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// The scaled river layer. Dreamcast supplies the statement order, the two
-// guards and the single tile blit: the four bounds, the
-// GetMapExtra/iVWTerrains disjunction, the RiverSet test through the
-// bitfield unit, the scaled origin pair, the clear of the scratch buffer
-// and the DrawTile through riverTileset. advmgr.cpp's full-size DrawRiver is
-// the unscaled twin. The native flip fields (DC 0x3e18..0x3e1b) feed
-// DrawTile directly.
 VA(0x005f9220, 0x38A)
 DC_ADDRESS(0x194850, 0x17c)
-MAC_ADDRESS(0x205484, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (2nd layer)
+MAC_ADDRESS(0x205484, 0x2cc)
 OD_ADDRESS(0x720b80, 0x1ac)
 DC_LOC(946, 31)
 void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
@@ -941,16 +828,9 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// The scaled road layer - the river layer's twin, differing only in the
-// tested bitfield (RoadSet, byte-aligned at the head of its own allocation
-// unit), the tileset array and the two flip bits (4 and 5 instead of 2 and
-// 3). Retail's identical instruction stream either side of those four
-// differences is what pairs the two.
-// SoD 3.1 /Od 0x720da0 reads the scale global for each coordinate, as
-// VWDrawRiver does.
 VA(0x005f95b0, 0x38B)
 DC_ADDRESS(0x1949cc, 0x17c)
-MAC_ADDRESS(0x205750, 0x2cc)  // exhaustive dc-order-map + VWCompleteDraw call order (3rd layer)
+MAC_ADDRESS(0x205750, 0x2cc)
 DC_LOC(985, 33)
 void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 {
@@ -988,17 +868,9 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// Mac 0x205b88/0x205ba4 assigns lookup in both branches. At 0x205bc4 and
-// 0x205d98 it clears the scratch bitmap with bzero. Windows uses ZeroMemory.
-// SoD 3.1 /Od 0x720fc0 gives the statement order: one joined guard, the
-// shroud test with its drawing arm first, the tile rectangle in locals and
-// the star frame computed before the clear. The terrain and final draw
-// tests nest as Dreamcast's scopes do (lines 1040/1041, 1091..1099); /Od
-// emits the same code for the nested and joined forms, and Complete's
-// inline budget needs the nested ones.
 VA(0x005f9940, 0x44A)
 DC_ADDRESS(0x194b48, 0x284)
-MAC_ADDRESS(0x205a1c, 0x4dc)  // exhaustive dc-order-map + VWCompleteDraw call order (the iVWTerrains-gated layer)
+MAC_ADDRESS(0x205a1c, 0x4dc)
 OD_ADDRESS(0x720fc0, 0x300)
 DC_LOC(1026, 79)
 void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
@@ -1011,6 +883,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
     }
 
+    // Dead in retail (never read; SoD 3.1 /Od 0x720fc0, unconfirmed in Complete):
+    // The visibility tests only use the coordinates.
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
@@ -1079,10 +953,6 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
-VA(0x005f9d90, 0x13C)
-MAC_ADDRESS(0x204d18, 0x188)
-void VWClipScaleToScreenBuffer(int destX, int destY);
-
 VA(0x005f9ed0, 0x310)
 DC_ADDRESS(0x194dcc, 0x1e2)
 MAC_ADDRESS(0x205ef8, 0x370)
@@ -1143,14 +1013,6 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
-// The border arm's frame assignments and the fallback frame are braced
-// bodies: Dreamcast records a coincident scope pair at each of lines 1201,
-// 1205, 1209, 1216, 1220, 1224, 1231, 1238 and 1244, on alternate lines
-// between their tests (1199, 1203, 1207, ...). The nine pairs are 18 IL
-// tuples: the root costs 663, inside the 650..706 retail's budget needs for
-// the last GetMap in the first VWScaleToScreenBuffer expansion (43 against
-// 45 without them, 96.78%). The two guard returns (1176, 1186) have one
-// scope each and stay unbraced.
 VA(0x005fa1e0, 0x41F)
 DC_ADDRESS(0x194fb0, 0x308)
 MAC_ADDRESS(0x206268, 0x574)
@@ -1178,9 +1040,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     int tilew = 32;
     int tileh = 32;
 
-    // Original quirk: the guard above already returned for every cell
-    // outside the map, so this border arm never runs (and its last test
-    // bounds srcX by MAP_HEIGHT).
+    // Dead in retail (never reached; SoD 3.1 /Od 0x7216d0, confirmed in Complete):
+    // The entry guard rejects off-map cells before the border is drawn.
     if (srcX < 0 || srcY < 0 || srcX >= MAP_WIDTH
         || srcY >= MAP_HEIGHT) {
         int frame = -1;
@@ -1205,6 +1066,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
                 frame = 20 + ((srcX + 16) & 3);
             }
         } else if (srcY == MAP_HEIGHT) {
+            // Retail bug: The bottom border uses the map height for the x bound.
             if (srcX >= 0 && srcX < MAP_HEIGHT) {
                 frame = 28 + ((srcX + 16) & 3);
             }
@@ -1236,24 +1098,18 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
     }
 }
 
-// The shared source shape is Dreamcast's 41-line constructor dossier: popup
-// base, explicit window bounds, vector reserve, ordered widget construction,
-// AddWidget/MemError sweep, and the final MESSAGE_WIDGET broadcast. Complete
-// expands the five icon rows to nineteen, the five text rows to fourteen,
-// and adds the two address-taken surface/underground controls;
-// sizeof(*this) is 0x78.
 VA(0x005fa600, 0x1726)
 DC_ADDRESS(0x1952b8, 0x80c)
-MAC_ADDRESS(0x2067dc, 0x2594)  // caller stack extent + vtable 0x643c54
+MAC_ADDRESS(0x2067dc, 0x2594)
 OD_ADDRESS(0x721b10, 0x1a68)
 DC_LOC(1307, 86)
 TViewWorldWindow::TViewWorldWindow()
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     x = 0;
     y = 0;
-    width = WINDOW_SCREEN_WIDTH;
-    height = WINDOW_SCREEN_HEIGHT;
+    width = SCREEN_WIDTH;
+    height = SCREEN_HEIGHT;
 
     Widgets.reserve(NWIDGETS);
 
@@ -1374,16 +1230,14 @@ TViewWorldWindow::TViewWorldWindow()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new button(
-        608, 218, 60, 32, MAGNIFY_FAR_ID, "VWMag1.def", 0, 1, false, 2, 2));
+        608, 218, 60, 32, MAGNIFY_FAR_ID, "VWMag1.def", 0, 1, false, KEYCODE_1, 2));
     Widgets.push_back(new button(
-        671, 218, 60, 32, MAGNIFY_MID_ID, "VWMag2.def", 0, 1, false, 3, 2));
+        671, 218, 60, 32, MAGNIFY_MID_ID, "VWMag2.def", 0, 1, false, KEYCODE_2, 2));
     Widgets.push_back(new button(
-        735, 218, 60, 32, MAGNIFY_FULL_ID, "VWMag4.def", 0, 1, false, 5, 2));
+        735, 218, 60, 32, MAGNIFY_FULL_ID, "VWMag4.def", 0, 1, false, KEYCODE_4, 2));
 
     Widgets.push_back(new bitmapBorder(
         611, 537, 68, 34, -1, "box66x32.pcx", 0x800));
-    // Dreamcast 0x1952b8 proves the ordered widget append family; Complete
-    // adds this puzzle row.
     Widgets.push_back(new button(
         612, 538, 66, 32, PUZZLE_ID, "VWPuz.def", 0, 1, false, KEYCODE_P, 2));
 
@@ -1393,13 +1247,9 @@ TViewWorldWindow::TViewWorldWindow()
     m_surfaceButton = new type_func_button(
         686, 538, 32, 32, -1, "iam003.def",
         show_surface, 0, 1);
-    // The level controls are Complete-only; Dreamcast 0x1952b8 proves the
-    // surrounding append family uses push_back, with the two widget::hide
-    // header-helper calls below.
     Widgets.push_back(m_undergroundButton);
     Widgets.push_back(m_surfaceButton);
 
-    // DC lines 1370 and 1373 prove these are push_back calls too.
     Widgets.push_back(new bitmapBorder(
         725, 537, 68, 34, -1, "box66x32.pcx", 0x800));
     button* ok = new button(
@@ -1429,6 +1279,7 @@ TViewWorldWindow::TViewWorldWindow()
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->GetLocalPlayerGamePos());
 
+    // Retail bug: The constructor reads origin.z before init sets it.
     if (origin.z == 1 || gpGame->worldMap.GetNumLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)
@@ -1451,12 +1302,6 @@ TViewWorldWindow::~TViewWorldWindow()
         delete *it;
 }
 
-// Complete-only address-taken callback for the iAm003 surface button; the
-// body clears origin.z and redraws the map.
-// Both level callbacks answer a left click (WIDGET_DESELECT without the
-// RIGHT modifier) only, as TViewArmyWindow's cast-spell callback does: swap which of the two level buttons is pressed, redraw
-// the released one, repaint the world and the radar, and flip the
-// whole screen.
 VA(0x005fbdf0, 0xC6)
 MAC_ADDRESS(0x208e58, 0xe4)
 OD_ADDRESS(0x723d90, 0xc6)
@@ -1478,8 +1323,6 @@ int TViewWorldWindow::show_surface(message& msg)
     return 0;
 }
 
-// Complete-only address-taken callback for the iAm010 underground button;
-// the body sets origin.z and redraws the map.
 VA(0x005fbec0, 0xD0)
 MAC_ADDRESS(0x208f3c, 0xe4)
 OD_ADDRESS(0x723e90, 0xc9)
@@ -1565,21 +1408,17 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     gpWindowManager->colorCyclingOn = 1;
 }
 
-// Recentres the view-world map on new_center and repaints the radar.
-// Every division by two is written `>> 1`. The scale table is the one call
-// site of the file's `ftol`, and the two clamped extents are compared
-// against MAP_WIDTH/MAP_HEIGHT for EQUALITY: a map that exactly fills the
-// view keeps the origin at (0, 0, new_center.z) with no clamping at all.
-// iSkipLevel is declared BELOW the two extent assignments.
+// Keep the full map centered when it fits. On larger maps clamp the
+// origin to the last complete screen of tiles.
 VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
-MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
+MAC_ADDRESS(0x20929c, 0x514)
 OD_ADDRESS(0x724320, 0x358)
 DC_LOC(1496, 51)
 void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
-    viewable_width = 608 / giViewWorldScale;
-    viewable_height = 544 / giViewWorldScale;
+    viewable_width = advManager::ADVENTURE_SCREEN_WIDTH / giViewWorldScale;
+    viewable_height = advManager::ADVENTURE_SCREEN_HEIGHT / giViewWorldScale;
     float iSkipLevel = 32.0f / giViewWorldScaleFloat;
     for (int i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * iSkipLevel);
@@ -1609,8 +1448,14 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
             origin.y = MAP_HEIGHT - viewable_height;
     }
 
-    g_viewWorldMapPosX = (608 - viewable_width * giViewWorldScale) >> 1;
-    g_viewWorldMapPosY = (544 - viewable_height * giViewWorldScale) >> 1;
+    // Center the map across all 608 pixels. Drawing clips to [8,600).
+    // For a small map at the middle zoom, all 36 columns fit.
+    //
+    //   0     8       106                 502       600   608
+    //   |     |        +-------------------+         |     |
+    //   |     | margin | 36 * 11 = 396 px  | margin  |     |
+    g_viewWorldMapPosX = (advManager::ADVENTURE_SCREEN_WIDTH - viewable_width * giViewWorldScale) >> 1;
+    g_viewWorldMapPosY = (advManager::ADVENTURE_SCREEN_HEIGHT - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
                               iVWTowns);
@@ -1625,10 +1470,6 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     }
 }
 
-// This ordinary method's only source
-// operation is the five-argument adventure repaint; the Mac build retains
-// six calls across the level callbacks, ViewWorld, update_view_world,
-// UpdateRadar and the puzzle path in the window handler.
 DC_ADDRESS(0x195ffc, 0x42)
 MAC_ADDRESS(0x2097b0, 0x58)
 DC_LOC(1549, 4)
@@ -1730,8 +1571,8 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     int rw = gpAdvManager->advWindow->RadarWidget->width;
     int rh = gpAdvManager->advWindow->RadarWidget->height;
 
-    // Original quirk: the upper clamps use two radar pixels per tile, the
-    // radar's scale only for a 72x72 map; the origin clamps below absorb it.
+    // Retail bug: The upper limits assume two radar pixels per tile.
+    // Only a 72 by 72 map uses that scale.
     if (mrx < rx)
         mrx = rx;
     if (mrx >= rx + rw)
@@ -1756,14 +1597,11 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     gpWindowManager->UpdateScreen(8, 8, 592, 544);
 }
 
-// The message-id test is an if-chain; the two codeX tests, the widget-id
-// test and the map-dimension divisor are switches. The accept arm and the
-// key arm share their last two statements.
-// The radar drag is a pump: hold the button, keep the LAST mouse-move
-// seen, and re-centre once per outer pass until the button comes up.
+// While dragging the radar, use the last mouse position received on
+// each pass through the input queue.
 VA(0x005fcb10, 0x37F)
 DC_ADDRESS(0x1964dc, 0x3f4)
-MAC_ADDRESS(0x209ee0, 0x464)  // vtable slot 9 + anchor-callee update_view_world/update_radar
+MAC_ADDRESS(0x209ee0, 0x464)
 OD_ADDRESS(0x725060, 0x428)
 DC_LOC(1710, 116)
 int TViewWorldWindow::WindowHandler(message& msg)
@@ -1861,7 +1699,7 @@ int TViewWorldWindow::WindowHandler(message& msg)
                 draw_window();
                 gpWindowManager->UpdateScreen();
                 break;
-            case ACCEPT_ID:
+            case DIALOG_RETURN_OK:
                 gpWindowManager->dialogReturn = msg.codeY;
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;

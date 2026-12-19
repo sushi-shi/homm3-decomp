@@ -40,8 +40,8 @@ RSC=rc.exe
 # PROP Output_Dir "Release"
 # PROP Intermediate_Dir "Release"
 # PROP Target_Dir ""
-# ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"new" /c
-# ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"new" /c
+# ADD BASE CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
+# ADD CPP /nologo /Gr /MT /GX /O2 /Ob2 /Oy- /Op /I "..\..\include\Game" /I "..\..\include\ResourceManager" /I "..\..\include\Editor" /I "..\..\include" /I "..\..\vendor\victor-4.11" /I "..\..\vendor\bink-0.5a\include" /I "..\..\vendor\ifc-2.0.3\include" /I "..\..\vendor\miles-5.0e\include" /I "..\..\vendor\smacker-3.2h\include" /I "..\..\vendor\zlib-1.1.3" /D "NDEBUG" /D "_WINDOWS" /FI"string" /YX"string" /c
 LINK32=link.exe
 # ADD BASE LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib victor.lib zlib.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\build\exe" /libpath:"..\..\build\exe\imports" /opt:ref
 # ADD LINK32 version.lib winmm.lib mss32.lib smackw32.lib ddraw.lib wsock32.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib binkw32.lib ifc20.lib dxguid.lib victor.lib zlib.lib /nologo /subsystem:windows /machine:I386 /nodefaultlib:"LIBC" /libpath:"..\..\build\exe" /libpath:"..\..\build\exe\imports" /opt:ref
@@ -106,12 +106,10 @@ SOURCE=.\binkmanager.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap16.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap24.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -120,7 +118,6 @@ SOURCE=.\bitmap8.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\bitmap816.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -197,17 +194,15 @@ SOURCE=.\creaturetype.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\csequence.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\csprite.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=..\ResourceManager\cspriteframe.cpp
-# ADD CPP /FI"string" /FI"iostream.h" /YX
+# ADD CPP /FI"iostream.h" /YX
 # End Source File
 # Begin Source File
 
@@ -244,7 +239,8 @@ SOURCE=.\drawing.cpp
 # Begin Source File
 
 SOURCE=.\dxplay.cpp
-# ADD CPP /FI"string" /FI"iostream.h" /YX
+# ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -273,12 +269,10 @@ SOURCE=.\fly.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\font.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
 SOURCE=.\forcefeedback.cpp
-# ADD CPP /YX
 # End Source File
 # Begin Source File
 
@@ -295,7 +289,6 @@ SOURCE=.\gametypewindow.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\genericresource.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -305,6 +298,7 @@ SOURCE=.\global.cpp
 
 SOURCE=.\gzfile.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -317,7 +311,7 @@ SOURCE=.\hero.cpp
 # Begin Source File
 
 SOURCE=.\herodefs.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
+# ADD CPP /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -399,11 +393,13 @@ SOURCE=.\newgame.cpp
 
 SOURCE=..\Editor\objecttype.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=.\objnames.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -412,7 +408,6 @@ SOURCE=.\overview.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\palette.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -450,6 +445,7 @@ SOURCE=.\quicktownwindow.cpp
 
 SOURCE=..\Editor\random_object_placer.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -462,7 +458,6 @@ SOURCE=.\remote.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\resource.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -472,39 +467,43 @@ SOURCE=.\resourcedisplay.cpp
 
 SOURCE=..\ResourceManager\resourcemanager.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_river.cpp
 # ADD CPP /YX
-# SUBTRACT CPP /FI"new"
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_road.cpp
 # ADD CPP /YX
-# SUBTRACT CPP /FI"new"
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_support.cpp
 # ADD CPP /YX
-# SUBTRACT CPP /FI"new"
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_terrain.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
 SOURCE=..\Editor\rmg_voronoi.cpp
 # ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -513,7 +512,6 @@ SOURCE=.\sacrifice_window.cpp
 # Begin Source File
 
 SOURCE=..\ResourceManager\sample.cpp
-# ADD CPP /FI"string" /FI"iostream.h"
 # End Source File
 # Begin Source File
 
@@ -602,6 +600,8 @@ SOURCE=.\textwdgt.cpp
 # Begin Source File
 
 SOURCE=.\tiles.cpp
+# ADD CPP /YX
+# SUBTRACT CPP /FI"string"
 # End Source File
 # Begin Source File
 
@@ -702,10 +702,6 @@ SOURCE=..\..\include\Game\advmgr_popup.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\advspells.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\ai.h
 # End Source File
 # Begin Source File
 
@@ -853,10 +849,6 @@ SOURCE=..\..\include\Game\combatwindow.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\combatwindowchatedit.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\Game\command.h
 # End Source File
 # Begin Source File
@@ -897,14 +889,6 @@ SOURCE=..\..\include\Game\creaturetype_fwd.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\crt_process.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\crt_stdio.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\csequence.h
 # End Source File
 # Begin Source File
@@ -942,10 +926,6 @@ SOURCE=..\..\include\Game\diff.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\dimensiondoorwindow.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\dplaycaps.h
 # End Source File
 # Begin Source File
 
@@ -1057,22 +1037,6 @@ SOURCE=..\..\include\Game\hiscore.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\homm3_bool.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\homm3_int.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\homm3_limit.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\hotseat.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\hsv.h
 # End Source File
 # Begin Source File
@@ -1114,10 +1078,6 @@ SOURCE=..\..\include\Editor\lineplacement.h
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\lodfile.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\magicterrain.h
 # End Source File
 # Begin Source File
 
@@ -1182,10 +1142,6 @@ SOURCE=..\..\include\Game\objnames.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\overview.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\ownership.h
 # End Source File
 # Begin Source File
 
@@ -1277,10 +1233,6 @@ SOURCE=..\..\include\Game\remote.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\remotedlg.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\resource.h
 # End Source File
 # Begin Source File
@@ -1342,6 +1294,10 @@ SOURCE=..\..\include\Game\savegame.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\scenarioinfo.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\screen.h
 # End Source File
 # Begin Source File
 
@@ -1490,10 +1446,6 @@ SOURCE=..\..\include\Game\townmgr_globals.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\tradpost.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\turn_update_msg.h
 # End Source File
 # Begin Source File
 

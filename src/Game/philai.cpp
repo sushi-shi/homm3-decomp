@@ -31,41 +31,19 @@
 #include "townmgr_globals.h"
 #include "tradpost.h"
 
-// The current player: philai.obj's in Dreamcast and in retail's .bss.
 DATA(0x0069cca8) int giCurPlayer;
 DATA(0x0069ccb0) playerData* gpCurPlayer;
 DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
 DATA(0x0069ccc4) unsigned char giCurPlayerBit;
-// Defined with a zero: philai.obj's in Dreamcast (.data) and in retail,
-// behind the walk-ordered .bss.
+// Evidence: Dreamcast places giShowComputerRoute in initialized data.
 DATA(0x0069ccd4) int giShowComputerRoute = 0;
 
-static void move_hero(hero* current_hero, unsigned char is_last_hero,
-                     bool& explore_mode);
-static void MoveHero(hero* current_hero, long* danger_zones,
-                     unsigned char is_last_hero, bool& explore_mode);
-static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero);
-static long get_artifact_purchase_price(TArtifact artifact, long market_count,
-                                 EGameResource& best_resource);
-
-// DC local-procedure records prove this appraisal chain belongs to philai.cpp.
-// All callers are in this TU; keep ordinary static helpers in native order.
 static long get_skill_value(const hero* our_hero, TSecondarySkill skill,
                           bool complex_choice);
 static bool wants_skill(const hero* our_hero, TSecondarySkill first,
                          bool complex_choice);
-static long get_school_value(const hero* our_hero, TSecondarySkill skill);
-
-static void buy_artifacts(hero* current_hero, town* current_town);
 static void buy_siege_engine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
-
-static long value_of_reinforcing(const hero* current_hero, town* current_town,
-                                 short move_cost);
-static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
-
-// The locale guard at 0x52bd30 and the sort helper at 0x52bd50 end
-// this file. The next vector belongs to the profiler (see profile.cpp).
 
 #ifdef min
 #undef min
@@ -84,14 +62,14 @@ static int OnMySide(int iWhichPlayer)
     return gpGame->OnSameTeam(iWhichPlayer, giCurPlayer);
 }
 
+// Poll input and sound when more than 15 ms have passed or the adventure
+// animation is due. bForceMouseCheck has no effect.
 VA(0x005242d0, 0x82)
 DC_ADDRESS(0x10d47c, 0x92)
 MAC_ADDRESS(0x13d5b8, 0xc8)
 DC_LOC(67, 33)
 void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
 {
-    // Dreamcast's local static; its dynamic initializer is the guard bit
-    // test at entry.
     DATA_COMPGEN_GUARD(0x0069cca4, iLastFrameRateTimerGuard, iLastFrameRateTimer)
     DATA(0x0069ccac) static unsigned long iLastFrameRateTimer = GameTime::Get();
 
@@ -101,6 +79,9 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
         PollSound();
         if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
             if (!bMouseOnly) {
+                // Dead in retail (redundant; SoD 3.1 /Od 0x5e3a71, unconfirmed in Complete):
+                // No drawing occurs before these visibility settings are
+                // restored. Only the final cursor reset takes effect.
                 int saveShowIt = bShowIt;
                 if (!bShowIt)
                     bSpecialHideCursor = 1;
@@ -118,8 +99,7 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
     }
 }
 
-// The Mac body is also a single return, called by philAI::DoAI; inlined at
-// its sole call site.
+// Evidence: The Mac call from DoAI reaches an empty body.
 DC_ADDRESS(0x10d510, 0x4)
 MAC_ADDRESS(0x13d680, 0x4)
 DC_LOC(102, 2)  // DC stub
@@ -136,10 +116,13 @@ philAI::philAI()
 {
 }
 
-static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
-                          long market_count);
-
-// Inlined at both known calls; DC marks IncrementHourGlass static.
+// Advance through the nine phases faster when the player has fewer heroes.
+//
+// Heroes    Phases after successive calls
+//    1      3   6   9
+//    2      1   3   5   7   9
+//    3      1   2   4   5   7   8   9
+//   4+      1   2   3   4   5   6   7   8   9
 DC_ADDRESS(0x10d518, 0x62)
 MAC_ADDRESS(0x13d688, 0x9c)
 DC_LOC(123, 21)
@@ -162,8 +145,6 @@ static void IncrementHourGlass()
         iCurHourGlassPhase = philAI::LAST_HOURGLASS_PHASE;
 }
 
-// DC retains this ordinary static helper; inlined at MoveHero's sole call
-// site.
 DC_ADDRESS(0x10d57c, 0x38)
 MAC_ADDRESS(0x13d724, 0x64)
 DC_LOC(150, 10)
@@ -177,8 +158,6 @@ static void RestoreMouse(bool mouse_was_visible)
     }
 }
 
-// DC retains this ordinary static helper; the 170/171 negative-ID return
-// closes before GetTown/AI_enter_town. Inlined.
 DC_ADDRESS(0x10d5b4, 0x8c)
 MAC_ADDRESS(0x13d788, 0x7c)
 DC_LOC(165, 12)
@@ -212,12 +191,10 @@ void AI_enter_garrison(hero* current_hero, garrison* our_garrison)
                     hasAngelicAlliance);
 }
 
-// Inlined into AI_enter_town. Dreamcast proves
-// the helper boundary and its five named locals; Complete widens the two
-// cost rows from short to int.
-// The body is the /Od SoD 3.1 one (od 0x5e5610, byte-equal at /ZI): nine
-// locals declared at the top, the slot's creature named, one index for the
-// affordability and the debit loop.
+// Check the full upgrade price before spending any of the resources.
+//
+// Evidence: Dreamcast records two short cost rows. SoD 3.1 /Od 0x5e5610
+// uses int rows and reuses the same index to check and debit them.
 DC_ADDRESS(0x10d684, 0x132)
 MAC_ADDRESS(0x13d8d8, 0x1d0)
 DC_LOC(207, 47)
@@ -245,9 +222,6 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
             if (type != gDwellingType[current_town->townType][dwelling])
                 continue;
 
-            // DC :232/:236 retains base_cost and upgrade_cost as pointers
-            // into akCreatureTypeTraits.cost. Complete widens cost entries
-            // from short to int; retail proves +0x20 in a 116-byte record.
             base_cost = akCreatureTypeTraits[type].cost;
             upgrade_cost = akCreatureTypeTraits[upgrade].cost;
             amount = current_hero->heroArmy.numTroops[slot];
@@ -270,7 +244,6 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
     }
 }
 
-// The gold price is one reused local.
 VA(0x00524550, 0xD2)
 DC_ADDRESS(0x10d7b8, 0x164)
 MAC_ADDRESS(0x13daa8, 0x140)
@@ -307,7 +280,6 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
     return bestPrice;
 }
 
-// CodeView records internal linkage.
 VA(0x00529750, 0x78)
 DC_ADDRESS(0x10d91c, 0x114)
 MAC_ADDRESS(0x13dbe8, 0xfc)
@@ -332,10 +304,8 @@ static long get_artifact_purchase_value(
     return value;
 }
 
-// DC line 355 prices the tray entry; line 358 reloads it and attributes the
-// converting type_artifact constructor and GiveArtifact to the same line.
-// DC 334 checks capacity at each iteration's entry; 361 repeats the
-// selected artifact test at the tail, then 362 equips on exit.
+// Reprice the remaining offers after each purchase. A full backpack
+// ends shopping before the final equipment pass.
 VA(0x00524400, 0x149)
 DC_ADDRESS(0x10da30, 0xb8)
 MAC_ADDRESS(0x13dce4, 0x108)  // anchor-global
@@ -343,7 +313,6 @@ DC_LOC(326, 38)
 static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
                           long market_count)
 {
-    // DC records the resource output at function scope.
     long i;
     long value;
     long bestSlot;
@@ -381,16 +350,11 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
     AI_equip_artifacts(current_hero);
 }
 
-// Dreamcast gives this six-statement helper
-// and Complete expands it into AI_value_of_event's BLACK_MARKET arm: reject
-// a full backpack, select the cell's seven-artifact market record, and sum
-// the five-marketplace purchase value of every slot.
-// Mac AI_value_of_event retains this helper and the Campfire, Defense Tower,
-// Flotsam, Garden and Skeleton helpers. Their definitions restore the
-// candidate call boundaries; VC6 still expands them in the Windows dispatcher.
-// Dreamcast emits this and the other AI_value_of_event appraisals below
-// (value_of_garrison ... ValueOfShrine) as S_LPROC32 file-static procedures,
-// so they are declared only by their philai.cpp bodies.
+// Appraise the seven offers at the exchange rate for five marketplaces.
+//
+// Evidence: Dreamcast records the event appraisals as local procedures.
+// Mac retains this call and those for campfires, defense towers, flotsam,
+// gardens and skeletons. VC6 expands them in AI_value_of_event.
 DC_ADDRESS(0x10dae8, 0x7c)
 MAC_ADDRESS(0x13ddec, 0xac)
 DC_LOC(370, 13)
@@ -487,7 +451,7 @@ static long valueOfUniversity(const hero* currentHero,
         skill = university->skills[i];
         if (!traits->m_gainSecondarySkillChance[skill])
             continue;
-        if (currentHero->SSLevel[skill] > 0)
+        if (currentHero->SSLevel[skill] > eMasteryNone)
             continue;
         if (!wants_skill(currentHero, TSecondarySkill(skill), true))
             continue;
@@ -496,9 +460,7 @@ static long valueOfUniversity(const hero* currentHero,
     return total;
 }
 
-// Mac retains this event adapter immediately after valueOfUniversity at
-// code0+0x13ebfc. It calls ExtraInfoUnion::get_university and then the
-// three-argument appraisal with mustPay=1; VC6 expands it in the event arm.
+// Evidence: Mac calls get_university, then valueOfUniversity with mustPay.
 DC_ADDRESS(0x113c1c, 0xa0)
 MAC_ADDRESS(0x13ebfc, 0x40)
 DC_LOC(3708, 30)
@@ -507,8 +469,6 @@ static long value_of_university(const hero* current_hero, NewmapCell* cell)
     return valueOfUniversity(current_hero, cell->get_university(), true);
 }
 
-// Inlined into AI_enter_town; Dreamcast records the helper call immediately
-// before buy_artifacts at lines 778/779.
 DC_ADDRESS(0x10dcc4, 0x1e2)
 MAC_ADDRESS(0x13ed50, 0x324)
 DC_LOC(445, 68)
@@ -572,17 +532,10 @@ static void buy_special_building(const hero* current_hero, town* current_town)
     }
 }
 
-static long value_of_war_factory(const hero* current_hero,
-                                 TArtifact engine, long move_cost);
-
 // What one war machine is worth to this hero, less its price once the trip
 // costs more than 500 movement points.
 //
-// Evidence: Dreamcast 521/522 refuses before the rest, 525/526 forms the
-// creature cost row ahead of the accumulator at 530, 541/542 refuses excess
-// cost. SoD 3.1 /Od 0x5e4e20 walks the cost row through a pointer. Complete
-// keeps the function out of line in all three expansions of
-// visit_war_factory.
+// Evidence: SoD 3.1 /Od 0x5e4e20 walks the cost row through a pointer.
 VA(0x00525120, 0xE0)
 DC_ADDRESS(0x10dea8, 0x17e)
 MAC_ADDRESS(0x13f074, 0x160)
@@ -685,10 +638,8 @@ static bool should_garrison_town(const hero* current_hero,
     return true;
 }
 
-// Inlined into MoveHero. The loops and `cost` local are fixed by the
-// Dreamcast line/scope table. DC: the resource return (839/840), absent dock
-// (851/852), and absent boat (882/883) all end before the following work;
-// DC 887/888 separate the boat-cell call and flag write.
+// Mark the boat sites this hero can afford for the duration of the search.
+// Towns without a dock have to cover its cost as well.
 DC_ADDRESS(0x10e6e8, 0x1aa)
 MAC_ADDRESS(0x13fd54, 0x2ec)
 DC_LOC(833, 57)
@@ -742,9 +693,6 @@ static void mark_shipyards(playerData* player)
     }
 }
 
-// Inlined into MoveHero immediately after the second set_danger_zones
-// statement. DC: the 920/921 absent-boat continue closes before the 925/926
-// cell update.
 DC_ADDRESS(0x10e894, 0x114)
 MAC_ADDRESS(0x140040, 0x198)
 DC_LOC(896, 32)
@@ -778,17 +726,8 @@ static void clear_shipyards(playerData* player)
     }
 }
 
-// Source-order declarations for helpers whose retained Complete bodies live
-// later in retail RVA order.
-static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
-    int gold_cost, int resource_cost, EGameResource resource_type);
-static long value_of_custom_item(const hero* current_hero, NewmapCell* cell,
-    long item_value);
 static long value_of_learning(const hero* current_hero, SpellID spell);
-static long value_of_enemy_town(const hero* current_hero, const town* enemy_town,
-                         short move_cost, NewmapCell* cell);
 
-// DC records both helpers as file-static with explore_mode by reference.
 VA(0x005267b0, 0x2da)
 DC_ADDRESS(0x10e9a8, 0x2b0)
 MAC_ADDRESS(0x1401d8, 0x3a4)
@@ -800,11 +739,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     int rv;
     HeroDestination destination;
     long raw_value;
-    // Dead in retail (never read; SoD 3.1 /Od 0x5e6e40, unconfirmed in
-    // Complete): a flag cleared here and again ahead of IncrementHourGlass,
-    // the old target's distance copied beside old_target, and the town GetTown
-    // returns below; nothing reads any of the three (names ours). Retail keeps
-    // the GetTown call, and old_target, which is as dead, is Dreamcast's.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5e6e40, unconfirmed in Complete):
+    // The movement flag, old target and distance go unused.
     bool heroMoved = false;
     type_point old_target = current_hero->get_target();
     int oldDistance = current_hero->target_distance;
@@ -868,6 +804,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                current_hero->mapZ);
     if (townId != -1) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x5e6e40, unconfirmed in Complete):
+        // The game still calls GetTown and discards its result.
         town* currentTown = gpGame->GetTown(townId);
         if (rv < 75
             && gpGame->day == DAY_OF_WEEK_SUNDAY) {
@@ -891,11 +829,9 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     }
 }
 
-// DC records this helper as file-static with explore_mode by reference.
-// Mac (0x14057c) and Dreamcast (line 1056) define it between move_hero and
-// the selector; retail emits it behind DoAI, then move_hero, then the
-// selector (0x5261f0, 0x5267b0, 0x526a90), the order the three file-static
-// bodies are needed in when this one is defined ahead of the selector.
+// Evidence: Mac and Dreamcast both place MoveHero after move_hero
+// and before DetermineHeroToMove. The two movement helpers share
+// explore_mode by reference.
 VA(0x005261f0, 0x5ba)
 DC_ADDRESS(0x10ec58, 0x258)
 MAC_ADDRESS(0x14057c, 0x374)  // anchor-callee
@@ -974,10 +910,9 @@ static void MoveHero(hero* current_hero, long* danger_zones,
     RestoreMouse(mouse_was_visible);
 }
 
-// The file-static selector precedes move_all_heroes in the DC TU. DC
-// records current_hero and skill_sum at procedure scope; town ID row 1210
-// precedes GetTown. The movable-hero scan indexes m_heroes directly; only
-// the garrison scan goes through getHero.
+// Move heroes free to travel before those on patrol. Within each group,
+// send the weakest first. Once all are done, try to bring out a garrison
+// hero if the player has a free hero slot.
 VA(0x00526a90, 0x1d4)
 DC_ADDRESS(0x10eeb0, 0x220)
 MAC_ADDRESS(0x1408f0, 0x270)
@@ -1013,9 +948,6 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
                     && skill_sum >= lowest_sum)
                     continue;
             }
-            // DC assigns lowest_sum at 1190 before selected_hero at 1193;
-            // Complete's retained selector and its DoAI expansion both
-            // store selectedHero first.
             selectedHero = current_hero;
             lowest_sum = skill_sum;
         }
@@ -1046,8 +978,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     return selectedHero;
 }
 
-// Each phase owns its own exploration/last-hero flags. Inlined twice in
-// DoAI.
+// Start each pass with a fresh exploration flag.
 DC_ADDRESS(0x10f0d0, 0x9c)
 MAC_ADDRESS(0x140b60, 0xcc)
 DC_LOC(1239, 17)
@@ -1058,7 +989,6 @@ static void move_all_heroes(long player_id, long* danger_zones)
     bool explore_mode = true;
     if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
         explore_mode = false;
-    // SoD 3.1 /Od 0x5e63f0 tests the assignment in the loop condition.
     while ((currentHero = DetermineHeroToMove(player_id, &is_last_hero)) != NULL) {
         MoveHero(currentHero, danger_zones, is_last_hero, explore_mode);
         if (gbGameOver)
@@ -1067,36 +997,34 @@ static void move_all_heroes(long player_id, long* danger_zones)
     gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
-// Evidence: get_value_of_skill with the skill and mastery enums fits the SoD
-// 3.1 jump table.
+// Evidence: Both enum arguments fit the SoD 3.1 jump table.
 VA(0x00524630, 0x60)
 MAC_ADDRESS(0x13ea7c, 0x9c)
 long hero::get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const
 {
     if (SSLevel[skill] >= level)
         return 0;
-    if (SSLevel[skill] == 0) {
+    if (SSLevel[skill] == eMasteryNone) {
         if (numSSs >= kNumSecSkillsPerHero)
             return 0;
         if (!wants_skill(this, skill, true))
             return 0;
     }
-    return get_skill_value(
-        this, skill, true);
+    return get_skill_value(this, skill, true);
 }
 
-// Map factors AI_examine_map fills and get_skill_value reads: per Pathfinding
-// level, the share of passable land whose terrain still costs more than
-// 100 at that level, and the water share of the passable cells.
+// Both fractions count all passable non-rock cells in the denominator.
+// Each Pathfinding entry counts land still costing over 100 movement
+// points at that skill level. Water contributes only to the water share.
 DATA(0x00681860)
 static double g_aiPathfindingMapFactor[eMasteryExpert] = {1.0, 1.0, 1.0};
 DATA(0x00681878)
 static double g_aiWaterMapFraction = 1.0;
 
-// DC philai.cpp:3444 precedes get_skill_value at 3469; Mac retains the same
-// get_school_value/get_skill_value order. Keep the ordinary helper body visible
-// to its caller in that source order.
-// VC6 retains all four get_skill_value calls to this canonical helper.
+// Estimate a new school at expert mastery and an existing one at the
+// next level. Restore the hero's actual level after rescoring the spells.
+//
+// Evidence: Dreamcast and Mac place get_school_value before get_skill_value.
 VA(0x00524d20, 0xa3)
 DC_ADDRESS(0x11350c, 0xa0)
 MAC_ADDRESS(0x13e09c, 0xbc)
@@ -1109,7 +1037,7 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
     long baseValue = caster.get_best_spell_value(SPELL_FLAG_AI_CLASS_MASK);
 
     int oldLevel = testHero->SSLevel[skill];
-    if (oldLevel == 0)
+    if (oldLevel == eMasteryNone)
         testHero->SSLevel[skill] = eMasteryExpert;
     else
         testHero->SSLevel[skill]++;
@@ -1122,15 +1050,9 @@ static long get_school_value(const hero* our_hero, TSecondarySkill skill)
 
 // What one more level of a secondary skill is worth to this hero.
 //
-// Evidence: Dreamcast philai.cpp:3469 has one case per skill in id order,
-// each with its own return (3510 Archery, 3516 Scouting, 3539 Luck, 3552
-// Necromancy, 3609 Learning, 3615 Defense), and `return 0` after the switch
-// (3637), not a default label. Dreamcast philai.obj never calls
-// get_secondary_skill here: it indexes the skill levels directly
-// (dc 0x1135c6, 0x11382c..0x1139ac). The SoD 3.1 /Od body (0x5e4050) is this
-// one: no level local, the army loop's locals declared ahead of the loop,
-// the traits as a pointer, Estates multiplying the gold value by the table
-// entry. Mac shares the 28-entry jump table.
+// Evidence: The Dreamcast switch reads SSLevel directly and returns zero
+// after the last case. SoD 3.1 /Od 0x5e4050 keeps the army locals outside
+// the loop. Mac retains all 28 entries.
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
@@ -1297,7 +1219,7 @@ static bool wants_skill(const hero* our_hero, TSecondarySkill first,
     int k;
 
     for (i = 0; i < kNumSecSkills; i++) {
-        if (our_hero->SSLevel[i] > 0
+        if (our_hero->SSLevel[i] > eMasteryNone
             || (!akHeroClassTraits[our_hero->hero_class]
                      .m_gainSecondarySkillChance[i]
                 && first != i))
@@ -1353,7 +1275,7 @@ void AI_visit_university(hero* current_hero, type_university* university)
             skill = university->skills[i];
             if (!traits.m_gainSecondarySkillChance[skill])
                 continue;
-            if (current_hero->SSLevel[skill] > 0)
+            if (current_hero->SSLevel[skill] > eMasteryNone)
                 continue;
             if (!wants_skill(current_hero, TSecondarySkill(skill), true))
                 continue;
@@ -1419,13 +1341,11 @@ void consider_garrisoning(hero* current_hero, town* current_town)
     current_town->get_army().Initialize();
 }
 
-// DC philai.cpp:803 records game::GetHero followed by
-// town::ApplySpecialBuildingEffect inside a nested scope; DC line 767 puts
-// the spellbook resource check at function scope. The Conflux building
-// check is nested. DC lines 240/241 and 250 keep upgrade_creatures'
-// affordability and debit as separate loops; the /Od body gives them one
-// index. The visiting hero is passed straight to
-// ApplySpecialBuildingEffect, as the /Od body (od 0x5e5260) has it.
+// Visiting heroes can buy a spell book and learn guild spells even in
+// allied towns. Only the owner can recruit and upgrade troops here.
+//
+// Evidence: SoD 3.1 /Od 0x5e5260 passes the visiting hero directly
+// to ApplySpecialBuildingEffect.
 VA(0x005253d0, 0x60c)
 DC_ADDRESS(0x10e3f8, 0x280)
 MAC_ADDRESS(0x13f8dc, 0x368)  // MAC_ABSTRACTION_FROM(tokens1:46b741d4bc9b,95.5275): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
@@ -1571,9 +1491,8 @@ void AI_friendly_hero_meeting(hero* current_hero, hero* second_hero)
     AI_swap_artifacts(second_hero, current_hero);
 }
 
-// Keep the two movement phases, nested player guards, and canonical helper
-// chain. DC proves both move_hero helpers are file-static, take explore_mode
-// by reference, and precede the selector.
+// Give the heroes another chance to move after the player's end-of-turn
+// decisions. Both passes share the same danger map.
 VA(0x00525e80, 0x362)
 DC_ADDRESS(0x10f16c, 0xc0)
 MAC_ADDRESS(0x140c2c, 0x114)  // anchor-callee
@@ -1618,14 +1537,12 @@ DC_ADDRESS(0x10f2f8, 0x84)
 MAC_ADDRESS(0x140db8, 0x38)  // paired native overload; claim owns the definition
 OD_ADDRESS(0x5e75f0, 0x33)
 DC_LOC(1330, 2)
-int AI_resource_cost(long player_id, const int* resources)
+int AI_resource_cost(long player_id, const int resources[])
 {
     return AI_resource_cost(&gpGame->player[player_id], resources);
 }
 
-// Complete's computer-owner purchase wrapper; its declaration belongs to
-// philai.h with this definition. Retail buy_building calls it, then tests
-// builtThisTurn; DC buy_building has no computer-owner trading path.
+// Towns can trade for missing resources before paying for construction.
 VA(0x00526d20, 0x1e)
 MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + sole caller town::buy_building 0x5bf3c0
 OD_ADDRESS(0x5e7630, 0x2c)
@@ -1634,20 +1551,12 @@ void AI_trade_resources(int playerId, const int* costs, int number)
     AI_player[playerId].trade_resources(costs, number);
 }
 
-// The curve is defined here, with the class that reads it: retail's .rdata
-// holds it (0x640398) behind get_skill_value's two local tables (0x640380,
-// 0x64038c) and ahead of legion_artifacts (0x640558), so its definition
-// follows get_skill_value (0x524690) in the source.
-// The AI's spell-appraisal curve, one 32-byte row per "times castable"
-// step.  Retail reaches all four columns off the same 32-byte stride
-// (`row << 5` plus 0x640398 / +8 / +0x10 / +0x18), so it is ONE array of
-// four-double rows, not four arrays: get_damage_spell_value walks column
-// `threshold` to pick a row and then evaluates `slope * ratio +
-// intercept` out of that same row, while both it and the summoning arm
-// of get_raw_spell_value index column `cast_curve` by the (clamped)
-// cast count.  Rows 1..12 of the slope/intercept pair are continuous at
-// their own thresholds, which is what makes this a piecewise-linear
-// curve rather than four unrelated tables.
+// The same table prices damage two ways. The first column depends on how
+// often the hero can cast. The other three approximate the return from
+// more damage per cast. Use the lower of the two estimates.
+//
+// Evidence: Complete reads all four columns at a 32-byte stride from
+// 0x640398, between the skill tables and legion_artifacts.
 DATA(0x00640398)
 static const struct {
     double m_castCurve;
@@ -1678,10 +1587,8 @@ DC_LOC(1339, 18)
 type_spellvalue::type_spellvalue(const hero* new_hero)
 {
     our_hero = new_hero;
-    if (!our_hero->IsWieldingArtifact(
-            eArtifactSpellbook)
-        || our_hero->IsWieldingArtifact(
-            eArtifactOrbOfInhibition)) {
+    if (!our_hero->IsWieldingArtifact(eArtifactSpellbook)
+        || our_hero->IsWieldingArtifact(eArtifactOrbOfInhibition)) {
         power = 0;
         duration = 0;
         mana = 0;
@@ -1691,7 +1598,7 @@ type_spellvalue::type_spellvalue(const hero* new_hero)
         power = our_hero->GetPrimarySkill(ePriSkillPower);
         duration = power
             + our_hero->GetSpellDurationBonus();
-        mana = const_cast<hero*>(our_hero)->GetMaxMana();
+        mana = our_hero->GetMaxMana();
         fill_creature_value_list();
     }
 }
@@ -1711,11 +1618,18 @@ long type_spellvalue::get_damage_spell_value(SpellID spell, TSkillMastery master
     damage = akSpellTraits[spell].m_AI_value[mastery]
         * (power + mastery);
     if (spell == eSpellTitansLightningBolt)
-        damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[0];
-    damage = const_cast<hero*>(our_hero)->modify_spell_damage(spell, damage, NULL);
+        damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[eMasteryNone];
+    damage = our_hero->modify_spell_damage(spell, damage, NULL);
 
     damage_ratio = static_cast<double>(damage * 10);
     damage_ratio /= static_cast<double>(combat_value);
+
+    // Read the same curve twice. For mass damage, combat value counts
+    // only the part of the army expected to resist the spell.
+    //
+    // ratio --+-- row by damage threshold --> power limit --+
+    //         |                                             +--> use the lower
+    //         +-- row by number of casts ---> mana limit ---+
     if (times_castable >= 14)
         times_castable = 13;
 
@@ -1802,8 +1716,6 @@ long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery
     return total / 700;
 }
 
-// Both builds cap the damage ratio, then the cast-count curve contribution.
-// Inlined in get_raw_spell_value's summoning arm.
 DC_ADDRESS(0x10f94c, 0x136)
 MAC_ADDRESS(0x1413ac, 0xb0)
 DC_LOC(1529, 26)
@@ -1828,7 +1740,7 @@ DC_LOC(1561, 43)
 long type_spellvalue::get_raw_spell_value(SpellID spell) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
-    int mastery = our_hero->get_spell_level(spell);
+    TSkillMastery mastery = our_hero->get_spell_level(spell);
     long timesCastable;
     int cost = our_hero->GetManaCost(spell, NULL, MAGIC_TERRAIN_INVALID);
     if (cost > mana)
@@ -1837,17 +1749,13 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     timesCastable = cost > 0 ? mana / cost : 1000;
     switch (traits->m_flags & SPELL_FLAG_AI_CLASS_MASK) {
     case SPELL_FLAG_AI_DAMAGE:
-        return get_damage_spell_value(spell, TSkillMastery(mastery), timesCastable,
-                                      stack_value);
+        return get_damage_spell_value(spell, mastery, timesCastable, stack_value);
     case SPELL_FLAG_AI_DAMAGE_ONCE:
-        return get_damage_spell_value(spell, TSkillMastery(mastery), 1,
-                                   stack_value);
+        return get_damage_spell_value(spell, mastery, 1, stack_value);
     case SPELL_FLAG_AI_MASS_DAMAGE:
-        return get_mass_damage_spell_value(spell, TSkillMastery(mastery),
-                                       timesCastable);
+        return get_mass_damage_spell_value(spell, mastery, timesCastable);
     case SPELL_FLAG_AI_ENCHANTMENT:
-        return get_enchantment_value(spell, TSkillMastery(mastery),
-                                   timesCastable);
+        return get_enchantment_value(spell, mastery, timesCastable);
     case SPELL_FLAG_AI_SUMMONING:
         return get_summoning_value(
             (power + mastery) * traits->m_AI_value[mastery], timesCastable);
@@ -1858,9 +1766,6 @@ long type_spellvalue::get_raw_spell_value(SpellID spell) const
     return 1;
 }
 
-// Dreamcast preserves this helper boundary,
-// its one type_creature_value local, the seven-slot scan, push_back and the
-// descending sort; inlined into the constructor.
 DC_ADDRESS(0x10fc6c, 0x84)
 MAC_ADDRESS(0x141658, 0xd0)
 DC_LOC(1610, 17)
@@ -1933,10 +1838,8 @@ long AI_get_spell_value(const hero* our_hero, SpellID spell)
     return raw - best;
 }
 
-// The what-if probe AI_set_hero_bonuses runs
-// six times: bump the valuer's power/duration/mana, re-ask the best spell
-// value, restore, and report the delta against the caller's baseline.
-// Defined here as the DC build does; every site is inlined.
+// Change one or more attributes temporarily and score the improvement
+// over the best spell the hero could cast before the change.
 DC_ADDRESS(0x10fe64, 0x52)
 MAC_ADDRESS(0x141900, 0x90)
 DC_LOC(1699, 11)
@@ -2003,14 +1906,11 @@ void AI_set_hero_bonuses(hero* our_hero)
             baseValue, 0, 0, 2 * initialMana - our_hero->mana));
 }
 
-// The average artifact value is the sum over every enabled artifact past the
-// war machines, divided by their count; Complete's table has 144 entries.
+// Average the enabled artifacts after the war machines.
 //
-// Evidence: Dreamcast philai.cpp:1770 has the same hero sweep and divides by
-// the literal 120.0 (line 1796). SoD 3.1 /Od 0x5e86c0 divides with
-// `fild total; fidiv count`. Mac 0x141ce8..0x141d18 converts both operands
-// plainly. Parenthesizing the dividend also gives Complete's x87
-// load before the divisor conversion (97.87% without the parentheses).
+// Evidence: Dreamcast divides by 120. SoD 3.1 /Od 0x5e86c0 and Mac
+// 0x141ce8 divide by the number counted. Converting the dividend first
+// preserves the load order in Complete.
 VA(0x00527960, 0x140)
 DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
@@ -2020,10 +1920,9 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iCurHourGlassPhase = 0;
     iSandAnim = 0;
 
-    // Dead in retail (never read; SoD 3.1 /Od 0x5e86c0, unconfirmed in
-    // Complete): a second local, zeroed with the two artifact sums and never
-    // read (name not recovered).
     int heroIndex;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5e86c0, unconfirmed in Complete):
+    // Cleared with the two artifact totals.
     int unused;
     hero* currentHero;
     int artifactId;
@@ -2043,8 +1942,6 @@ void philAI::GetTurnAIVars(int whichPlayer)
         if (akArtifactTraits[artifactId].m_disabled)
             continue;
         ++artifactCount;
-        // The loop walks ordinal storage; type_artifact consumes the
-        // artifact enum at this revision boundary.
         type_artifact artifact(static_cast<TArtifact>(artifactId));
         totalArtifactValue +=
             AI_get_value_of_artifact(artifact, whichPlayer);
@@ -2061,9 +1958,8 @@ void philAI::GetTurnAIVars(int whichPlayer)
     }
 }
 
-// Mac retains this member wrapper's call to value_of_learning.
-//
-// Evidence: get_value_of_spell, returning long, fits the SoD 3.1 jump table.
+// Evidence: Mac calls value_of_learning. The long return fits the SoD 3.1
+// jump table.
 VA(0x00527aa0, 0x56)
 MAC_ADDRESS(0x1422a4, 0x20)
 OD_ADDRESS(0x5e88c0, 0x25)
@@ -2090,8 +1986,7 @@ static int NetValueOfArtifact(const hero* current_hero, int artifact_value,
             * player->ai.resource_value[resource_type]);
 }
 
-// Inlined into ValueOfStables with the Cavalier/Champion pair; an existing
-// destination stack scales the award by 1.2.
+// An existing stack of the upgraded creature adds a 20 percent premium.
 DC_ADDRESS(0x1102e4, 0xac)
 MAC_ADDRESS(0x141e50, 0xc4)
 DC_LOC(1833, 15)
@@ -2107,14 +2002,10 @@ static int ComputeUpgradeValue(hero* current_hero, int iSourceType, int iDestTyp
     return value;
 }
 
-// DC records the Arena, MapArtifact, BlackBox and Bank appraisals as static
-// philai.cpp procedures. Mac retains their bodies in that order at code0+
-// 0x141f14, 0x142010, 0x1422c4 and 0x14259c, called by its event dispatcher.
-// Dreamcast preserves this source-real helper
-// boundary and its two calls; Complete keeps the same four-block body but
-// expands it into AI_value_of_event's ARENA arm. The retail arm calls
-// VisitedArena, returns zero on the visited edge, then doubles the level
-// increment before applying turnExperienceToRVRatio.
+// Price the two skill points as two levels of experience.
+//
+// Evidence: Mac retains the arena, map artifact, black box and bank
+// appraisals in this order at 0x141f14, 0x142010, 0x1422c4 and 0x14259c.
 DC_ADDRESS(0x110390, 0x34)
 MAC_ADDRESS(0x141f14, 0x7c)
 DC_LOC(1854, 6)
@@ -2143,13 +2034,8 @@ static long value_of_custom_item(const hero* current_hero, NewmapCell* cell, lon
     return item_value;
 }
 
-// Dreamcast preserves the complete helper:
-// backpack capacity, artifact appraisal and minimum-value clamp, customized
-// and defended early returns, then the six MapArtifactInfo price cases.
-// Complete expands this helper into AI_value_of_event's ARTIFACT arm and
-// retains the same statement/branch shape, using its later artifact-player
-// valuation entry point. Dreamcast's AI_value_of_event calls it out of
-// line, as it calls every appraisal helper, so it was not declared inline.
+// Price custom and guarded artifacts separately. An ordinary artifact
+// may be free, require a skill or cost resources.
 DC_ADDRESS(0x110408, 0x16a)
 MAC_ADDRESS(0x142010, 0x1d8)
 DC_LOC(1883, 56)
@@ -2181,11 +2067,11 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     case const_free_artifact:
         return value;
     case const_artifact_requires_wisdom:
-        if (current_hero->SSLevel[eSecSkillWisdom] > 0)
+        if (current_hero->SSLevel[eSecSkillWisdom] > eMasteryNone)
             return value;
         return 0;
     case const_artifact_requires_leadership:
-        if (current_hero->SSLevel[eSecSkillLeadership] > 0)
+        if (current_hero->SSLevel[eSecSkillLeadership] > eMasteryNone)
             return value;
         return 0;
     case const_artifact_costs_2000:
@@ -2200,9 +2086,7 @@ static int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     return 0;
 }
 
-// DC ValueOfSpell is file-static at philai.cpp:1945; Complete inlines its
-// only PHILAI call into the learning gate. The hero member above is a
-// distinct Complete entry point with the wisdom check included.
+// The caller checks Wisdom before asking what the spell is worth.
 DC_ADDRESS(0x110574, 0x36)
 MAC_ADDRESS(0x1421e8, 0x6c)
 DC_LOC(1945, 6)
@@ -2227,18 +2111,13 @@ static long value_of_learning(const hero* current_hero, SpellID spell)
     return ValueOfSpell(current_hero, spell);
 }
 
-// The Dreamcast line table recovers this
-// appraisal in source order: guardians, experience/resources, primary and
-// secondary skills, artifacts, spells, then joinable creatures. Line 2006
-// holds both skill-vector reads, 2012..2017 the if / else / nested-if bodies,
-// and 2028 passes the spell element directly. Not inline: Dreamcast's
-// AI_value_of_event calls it out of line.
+// Evidence: Dreamcast prices guardians first, then experience and
+// resources, primary and secondary skills, artifacts, spells and troops.
 DC_ADDRESS(0x1105d8, 0x230)
 MAC_ADDRESS(0x1422c4, 0x2d8)
 DC_LOC(1972, 76)
 static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 {
-    // Both native builds initialize value before the retained data accessor.
     int i;
     int value = 0;
     BlackBoxData* blackBox = cell->get_black_box();
@@ -2275,7 +2154,7 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
-        else if (current_hero->SSLevel[skill] > 0
+        else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
             value += (level - current_hero->SSLevel[skill])
                 * primarySkillValue;
@@ -2291,8 +2170,6 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         }
     }
 
-    // DC 2038..2039 skip an empty slot with its own if (dc 0x1107be) before
-    // the braced CanJoin arm; the guardian arm above is braced (dc 0x1105fe).
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         creature = blackBox->Creatures.armies[i];
         if (creature == eCreatureNone)
@@ -2305,10 +2182,8 @@ static int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// The ordinary static body is still VC6 byte-exact at 0x529920; Mac retains
-// three calls to its body from the event dispatcher. Defined here, not at its
-// Dreamcast line: the /Od SoD 3.1 game has it between NetValueOfArtifact and
-// ValueOfGenerator (0x5ea7c0), and retail emits it in that place.
+// Evidence: Mac's event dispatcher calls this helper at three sites.
+// SoD 3.1 /Od 0x5ea7c0 places it between NetValueOfArtifact and ValueOfGenerator.
 VA(0x00529920, 0x10d)
 DC_ADDRESS(0x110808, 0xd8)
 MAC_ADDRESS(0x14259c, 0x12c)
@@ -2334,12 +2209,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// Dreamcast gives one size statement and
-// one value statement, with the size reused in the gold and special-resource
-// terms. Complete expands the two cell accessors and this helper into
-// AI_value_of_event's CAMPFIRE arm; retail proves the 100-gold unit and the
-// same left-to-right double expression. The size keeps the accessor's
-// short type.
+// Campfire size determines both the gold and the other resources.
 DC_ADDRESS(0x1108e0, 0xd6)
 MAC_ADDRESS(0x1426c8, 0x6c)
 DC_LOC(2115, 5)
@@ -2422,10 +2292,6 @@ void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
                           hasAngelicAlliance);
 }
 
-// The recovered helper rejects a Defense
-// Tower already visited by this hero, then prices one experience increment
-// through the hero's turn ratio. Complete expands the helper and the no-arg
-// experience accessor into the DEFENSE_TOWER arm.
 DC_ADDRESS(0x110c58, 0x36)
 MAC_ADDRESS(0x142b14, 0x84)
 DC_LOC(2194, 7)
@@ -2457,11 +2323,6 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
         gpCurPlayer->resources, hasAngelicAlliance);
 }
 
-// Dreamcast recovers the GetGarrison helper,
-// the local creature swapper, the same-owner and same-team arms, and the
-// combat fallback. Complete adds the removable-troops and early-campaign
-// gates plus the Angelic Alliance input used by its widened swapper method.
-//
 // SoD 3.1 (replaced in Complete): the owner's own garrison first returns 0
 // in an early campaign, then returns 0 when its troops are not removable.
 // English SoD 3.2 and Complete test the removable troops with the owner, so
@@ -2498,15 +2359,12 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
         current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
 }
 
-// The day tests sit in a `move_cost <= currMobility` block that the guard
-// above makes always true; its else path, morale plus half the luck value,
-// never runs.
+// Retail bug: The idol's luck and morale bonuses are fractions of army
+// value. Converting the fractions directly to long gives zero even on
+// Sunday, when both bonuses apply.
 //
-// Evidence: Dreamcast 2257..2267 (coincident scopes at dc 0x110df4, unbraced
-// day returns) and Mac 0x142e28 keep the else path (DC divides by the literal
-// 2.0 at dc 0x1110fc, Mac multiplies by 0.5 at 0x142f34). Windows 0x528b3c/
-// 0x528b93 and Mac 0x142e38/0x142e94 select the non-Sunday benefit from the
-// day's low bit.
+// Evidence: Complete 0x528b7e and SoD 3.1 /Od 0x5eaf13 add the fractions
+// immediately before conversion. Mac 0x142f34 halves luck in the fallback.
 DC_ADDRESS(0x110db4, 0x1d4)
 MAC_ADDRESS(0x142dd8, 0x184)
 DC_LOC(2250, 18)
@@ -2532,15 +2390,14 @@ static long value_of_idol(const hero* current_hero, long move_cost)
         return static_cast<long>(AI_value_of_morale(
             current_hero->GetMorale(NULL, false, true), 1));
     }
+    // Dead in retail (never reached; SoD 3.1 /Od 0x5eaf76, unconfirmed in Complete):
+    // The first movement check already ruled out longer trips.
     return static_cast<long>(
         AI_value_of_morale(current_hero->GetMorale(NULL, false, true), 1)
         + AI_value_of_luck(current_hero->GetLuck(NULL, false, true), 1) / 2);
 }
 
-// Dreamcast recovers this as one expression
-// with two resource-value products and one sum. Complete expands it into the
-// FLOTSAM arm; retail's literal pool fixes the expected haul at 175 gold and
-// five wood.
+// Expected haul from flotsam is 175 gold and five wood.
 DC_ADDRESS(0x110f88, 0x7c)
 MAC_ADDRESS(0x142f5c, 0x28)
 DC_LOC(2274, 3)
@@ -2551,9 +2408,6 @@ static int ValueOfFlotsam(playerData* player)
         + 5.0 * player->ai.resource_value[WOOD]);
 }
 
-// A visited Garden of Revelation is worth
-// nothing; otherwise its one knowledge point is worth the hero's cached
-// knowledge value. Complete expands both the helper and accessor.
 DC_ADDRESS(0x111004, 0x24)
 MAC_ADDRESS(0x142f84, 0x28)
 DC_LOC(2283, 3)
@@ -2564,10 +2418,6 @@ static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
     return current_hero->get_value_of_knowledge();
 }
 
-// The recovered helper tests the item's
-// visit bit in the player's Lean-To flags and prices an unvisited cache as
-// three average resource units. Complete expands the helper and GetItemId
-// into the event arm without changing that shape.
 DC_ADDRESS(0x111028, 0x32)
 MAC_ADDRESS(0x142fac, 0x34)
 DC_LOC(2294, 3)
@@ -2623,8 +2473,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         population = enemy_town->population[dwelling];
         if (include_growth)
-            population += const_cast<town*>(enemy_town)->get_growth_rate(
-                dwelling);
+            population += enemy_town->get_growth_rate(dwelling);
 
         if (population > 0) {
             creature = gDwellingType[enemy_town->townType][dwelling];
@@ -2653,12 +2502,8 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     return townValue;
 }
 
-// Dreamcast recovers the complete meeting
-// helper, including its two locals and the split between enemy and friendly
-// heroes. Complete expands it into AI_value_of_event and adds the Angelic
-// Alliance input to both creature-swap appraisals. Retail also confirms the
-// enemy hero's bounty term, the stranded-player combat floor, and the same
-// movement-cost guard around the friendly-army increase check.
+// A player with no towns will take greater risks to capture one.
+// Visits to the player's own heroes are worth a possible troop exchange.
 DC_ADDRESS(0x111328, 0x1cc)
 MAC_ADDRESS(0x1432e8, 0x2e8)
 DC_LOC(2392, 65)
@@ -2725,12 +2570,8 @@ static long value_of_hero_event(const hero* current_hero,
     return 0;
 }
 
-// Dreamcast proves the two seven-resource
-// locals, the seven army-slot walk, upgrade lookup/cost calls, affordability
-// test, provisional-funds debit, and final movement/army-strength gate.
-// Complete expands the helper into AI_value_of_event and routes the upgrade
-// lookup through game::UpgradedCreatureType, whose real inline body carries
-// Complete's elemental-upgrade restriction.
+// Spend a copy of the player's resources so two upgrades cannot claim
+// the same funds. Visiting the fort repeats the checks with real funds.
 DC_ADDRESS(0x1114f4, 0x13a)
 MAC_ADDRESS(0x1435d0, 0x298)
 DC_LOC(2465, 41)
@@ -2820,11 +2661,7 @@ void AI_visit_hill_fort(hero* current_hero)
     }
 }
 
-// Dreamcast recovers both early returns and
-// the exact value ingredients. Complete expands the helper and its two hero
-// value accessors into the event arm: a qualifying unvisited hero receives
-// two power values, two knowledge values, and one tenth of the army value,
-// summed army first with no locals as the SoD 3.1 /Od body has it.
+// Price two points each of power and knowledge plus a tenth of army value.
 DC_ADDRESS(0x11173c, 0x94)
 MAC_ADDRESS(0x143aa4, 0xb0)
 DC_LOC(2550, 11)
@@ -2841,10 +2678,6 @@ static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
         + current_hero->get_value_of_knowledge() * 2;
 }
 
-// The source helper indexes the lighthouse's
-// mine record, tests its owner through OnSameTeam, and returns 1,000 only
-// for an enemy lighthouse. Complete expands the vector access but retains
-// the same OnSameTeam boundary.
 DC_ADDRESS(0x1117d0, 0x36)
 MAC_ADDRESS(0x143b54, 0x80)
 DC_LOC(2567, 4)
@@ -2882,17 +2715,13 @@ static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
     if (player->resources[GOLD] < 1000)
         return 0;
 
-    // DC 2602 acquires power, 2605 knowledge, then 2608 calls max.
     long powerValue = current_hero->get_value_of_power();
     long knowledgeValue = current_hero->get_value_of_knowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
         - 1000.0 * player->ai.resource_value[GOLD]);
 }
 
-// An already visited Mercenary Camp is
-// worthless; otherwise it grants one level increment, converted through the
-// hero's current experience-to-resource ratio. Complete expands the helper
-// and retains the static experience accessor call.
+// The AI values the attack point like one level of experience.
 DC_ADDRESS(0x1118f8, 0x78)
 MAC_ADDRESS(0x143cb8, 0x84)
 DC_LOC(2615, 5)
@@ -2963,10 +2792,8 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     return value;
 }
 
-// DC MoraleIncreaseValue(const hero*, int), philai.cpp:2692, becomes this
-// hero member.
-//
-// Evidence: get_value_of_morale, returning long, fits the SoD 3.1 jump table.
+// Evidence: Dreamcast's MoraleIncreaseValue becomes a hero member.
+// The long return fits the SoD 3.1 jump table.
 VA(0x00527cf0, 0x89)
 DC_ADDRESS(0x111b7c, 0xc6)
 MAC_ADDRESS(0x143fc8, 0xd8)
@@ -2982,10 +2809,8 @@ long hero::get_value_of_morale(int value) const
     return static_cast<long>(value_added);
 }
 
-// Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
-// VC6 keeps the same Windows dispatcher bytes with its natural call decisions.
-// Defined between value_of_monsters and value_of_obelisk, as the /Od SoD 3.1
-// game (0x5ebec0) and retail (0x52a1e0) have it.
+// Deduct the movement bonus from the trip cost. A net gain in movement
+// makes the stop worth 10,000 points before any further bonuses.
 VA(0x0052a1e0, 0xc3)
 DC_ADDRESS(0x111c44, 0x34)
 MAC_ADDRESS(0x1440a0, 0x64)
@@ -3004,10 +2829,12 @@ static int value_of_move_source(const hero* current_hero, long flag,
     return current_hero->get_value_of_morale(1);
 }
 
-// DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
-// member.
+// Retail bug: If a bonus would exceed +3, the AI replaces the hero's
+// current luck with the room left under the cap. A hero already at +3
+// gets credit for a gain from zero.
 //
-// Evidence: get_value_of_luck, returning long, fits the SoD 3.1 jump table.
+// Evidence: Complete 0x527da4 and SoD 3.1 /Od 0x5e8d5d subtract luck
+// from three and pass that result as the first argument.
 VA(0x00527d80, 0x90)
 DC_ADDRESS(0x111c78, 0xf0)
 MAC_ADDRESS(0x144104, 0xdc)
@@ -3052,9 +2879,6 @@ static int value_of_obelisk(NewmapCell* cell, long player_id)
     return value / gpGame->numObelisks;
 }
 
-// Dreamcast preserves this one-statement
-// helper and the tiny type_AI_player accessor beneath it. Complete expands
-// both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
 DC_ADDRESS(0x111e18, 0x1c)
 MAC_ADDRESS(0x1442e4, 0x14)
 DC_LOC(2775, 2)
@@ -3137,7 +2961,6 @@ static long get_value_of_well(const hero* current_hero, unsigned short move_cost
     if (current_hero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL)
         return 0;
 
-    // DC records one target local; use the returned point directly.
     type_point target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
         NewmapCell* cell = gpGame->get_cell(target);
@@ -3147,6 +2970,11 @@ static long get_value_of_well(const hero* current_hero, unsigned short move_cost
     return current_hero->get_value_of_well();
 }
 
+// Retail bug: Only the movement appraisal includes army value. The extra
+// luck and morale fractions are too small to raise the integer score.
+//
+// Evidence: Complete 0x52a6eb and SoD 3.1 /Od 0x5ec47b convert the sum
+// directly to an integer.
 VA(0x0052a5f0, 0x108)
 DC_ADDRESS(0x1120e8, 0xd0)
 MAC_ADDRESS(0x144644, 0xd4)
@@ -3209,7 +3037,7 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
         amount = cell->extraInfo;
     } else {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
-        amount = cell->extraInfo & 0x7ffff;
+        amount = cell->custom_resource_info.qty;
         if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies())
             combatValue = AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
@@ -3235,11 +3063,8 @@ static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
     return static_cast<int>(1200.0 * player->ai.resource_value[GOLD]);
 }
 
-// Dreamcast recovers the item-id visit bit,
-// owner-player lookup, backpack-capacity branch, and the two value sources.
-// Complete expands the helper into AI_value_of_event's DEAD_GUY arm; retail
-// fixes the later constants as one fifth of an average artifact, or 200 gold
-// when the backpack is full.
+// A full backpack changes the estimate from a one-in-five chance of
+// an artifact to the value of 200 gold.
 DC_ADDRESS(0x112488, 0x88)
 MAC_ADDRESS(0x1449a0, 0xb4)
 DC_LOC(2948, 12)
@@ -3271,7 +3096,7 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     int value = 10;
     if (cell->IsCustomized()) {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
-        spell = SpellID(cell->extraInfo & 0xff);
+        spell = SpellID(cell->custom_spell_scroll_info.spell);
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.GetNumArmies() != 0)
             value += AI_value_of_combat(current_hero, NULL,
@@ -3285,9 +3110,6 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     return value;
 }
 
-// The helper reads the shrine spell through
-// its named packed-cell accessor and prices learning it. Complete expands
-// the helper/accessor but retains value_of_learning as a real call.
 DC_ADDRESS(0x1125ec, 0x1e)
 MAC_ADDRESS(0x144b3c, 0x2c)
 DC_LOC(2997, 4)
@@ -3320,7 +3142,7 @@ int AI_VisitSirens(const hero* current_hero, armyGroup& army)
         }
     }
     total = static_cast<long>(total
-        * const_cast<hero*>(current_hero)->GetExperienceBonusFactor());
+        * current_hero->GetExperienceBonusFactor());
     return total;
 }
 
@@ -3409,15 +3231,12 @@ static long value_of_reinforcing(const hero* current_hero, town* current_town, s
     return swapValue / 2 + purchaseValue;
 }
 
-// Complete keeps this separate building appraisal; value_of_town calls it
-// for allied and owned towns (DC's value_of_town owns the special-building
-// arms itself at source 3235..3263).
-// The new helper also prices the Conflux university and unlearned guild
-// spells, then checks the per-hero town bonus mask before the stat arms.
-// Its role name is provisional; keep the retained body in this module.
-// File-static: retail emits it lazily behind value_of_reinforcing, as it
-// emits the other static event helpers (0x52b1e0); an external definition
-// came out at its place ahead of AI_value_of_event.
+// An allied town can teach spells and skills too. Each hero can collect
+// the town's permanent attribute bonus only once.
+//
+// Evidence: Dreamcast includes the building checks in value_of_town.
+// Complete emits this separate local procedure after value_of_reinforcing.
+// An external definition placed it before AI_value_of_event.
 VA(0x0052b1e0, 0x2f4)
 MAC_ADDRESS(0x145000, 0x390)  // anchor-callee {t_magic_university ctor, value_of_university, AI_get_spell_value, bitset _Xran}, 2 sites in value_of_town, retail-only
 OD_ADDRESS(0x5ed370, 0x2ad)
@@ -3431,8 +3250,7 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
     }
 
     if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
-        if (!currentHero->IsWieldingArtifact(
-                eArtifactSpellbook)) {
+        if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             if (gpCurPlayer->resources[GOLD] >= 500)
                 value += 1000;
         } else {
@@ -3443,9 +3261,9 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                 for (int slot = 0;
                      slot < currentTown->maxTownSpellAvailable[level];
                      slot++) {
-                    int spell = currentTown->townSpells[level][slot];
-                    if (!currentHero->is_in_spellbook(SpellID(spell)))
-                        value += AI_get_spell_value(currentHero, SpellID(spell));
+                    SpellID spell = currentTown->townSpells[level][slot];
+                    if (!currentHero->is_in_spellbook(spell))
+                        value += AI_get_spell_value(currentHero, spell);
                 }
             }
         }
@@ -3496,9 +3314,8 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     town* currentTown = gpGame->GetTown(town_id);
     if (currentTown->playerOwner != current_hero->playerOwner) {
-        // Dead in retail (never read; SoD 3.1 /Od 0x5ecbe0, unconfirmed in
-        // Complete): the garrison fight's value kept in a local that nothing
-        // reads (name ours). Retail keeps the AI_value_of_combat call.
+        // Dead in retail (never read; SoD 3.1 /Od 0x5ecbe0, unconfirmed in Complete):
+        // The game appraises combat with the visiting hero and discards the score.
         long combatValue = 0;
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
@@ -3514,8 +3331,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
                                    cell);
     }
 
-    long value = value_of_reinforcing(
-        const_cast<hero*>(current_hero), currentTown, move_cost);
+    long value = value_of_reinforcing(current_hero, currentTown, move_cost);
     value += valueOfTownVisitBonuses(current_hero, currentTown);
 
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
@@ -3560,15 +3376,14 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         garrisonHero = gpGame->GetHero(currentTown->garrisonHero);
 
     if (garrisonHero) {
-        // DC 0x112b9a..0x112bda owns the five Legion artifact IDs.
+        // A garrison hero can use Legion artifacts to increase recruitment.
         DATA(0x00640558) static const TArtifact legion_artifacts[5] = {
             eArtifactLegsOfLegion, eArtifactHipsOfLegion,
             eArtifactTorsoOfLegion, eArtifactArmsOfLegion,
             eArtifactHeadOfLegion
         };
         for (int i = 0; i < 5; ++i) {
-            if (current_hero->HasArtifact(
-                    legion_artifacts[i])) {
+            if (current_hero->HasArtifact(legion_artifacts[i])) {
                 value += AI_get_equip_value(
                     type_artifact(legion_artifacts[i]), garrisonHero, true);
             }
@@ -3578,8 +3393,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     if (gpCurPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->get_primary_skill_total() * 5 / 4
-                   < current_hero
-                         ->get_primary_skill_total())
+               < current_hero->get_primary_skill_total())
         && should_garrison_town(current_hero, currentTown)) {
         if (victory.Type == eVCCaptureTown
             && victory.TownX == currentTown->mapX
@@ -3591,7 +3405,6 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         }
     }
 
-    // The by-value includes.h wrapper, not the bare selector.
     value = min(value, 5000000);
     return value;
 }
@@ -3665,12 +3478,9 @@ static int ValueOfTreasure(const hero* current_hero)
     return value;
 }
 
-// A Tree of Knowledge: one level's worth of
-// experience, once per hero per tree, less the tree's price - free, 2,000
-// gold or 10 gems when this player has already learned which, or the
-// three-way expected price (capped at two thirds of the level's worth)
-// when he has not. DC marks ValueOfTree static; DC philai.cpp:3341
-// explicitly calls GetItemId.
+// An unknown tree has three possible prices, including a free visit.
+// Cap the expected fee at two thirds of the value of a level. Once
+// the price is known, check whether the player can actually pay it.
 VA(0x0052b5a0, 0x161)
 DC_ADDRESS(0x1130cc, 0x258)
 MAC_ADDRESS(0x145b40, 0x20c)
@@ -3752,7 +3562,6 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
     if (!cell->MagicSpringIsFull())
         return 0;
 
-    // DC records one value-type target local, not a path-to-target copy.
     type_point target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
         NewmapCell* destination = gpGame->get_cell(target);
@@ -3776,7 +3585,7 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
         int skill = cell->get_witch_skill();
         if (skill == -1)
             return 0;
-        if (current_hero->SSLevel[skill])
+        if (current_hero->SSLevel[skill] != eMasteryNone)
             return 0;
         if (!wants_skill(current_hero, TSecondarySkill(skill), true))
             return 0;
@@ -3788,22 +3597,13 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
         * current_hero->turnExperienceToRVRatio);
 }
 
-// The value of visiting one map object: a dispatch on the cell's object
-// type, one appraisal helper per kind.
+// Estimate a visit to a map object. Some stops also adjust the movement
+// cost passed back to the route search.
 //
-// Evidence: Dreamcast philai.cpp:3834 fixes the player/cell setup, the arm
-// order and every named helper, and places the function after
-// value_of_witch_hut and before AI_examine_map; its switch has no case-level
-// scopes. The body is the SoD 3.1 /Od one (od 0x5e90e0): cell declared ahead
-// of player, the switch under `if (cell->is_trigger)`, a named seer hut, its
-// own SHIPWRECK_SURVIVOR arm and the `knows || full` tomb test. Complete
-// passes the hero in ECX at the get_value_of_morale/get_value_of_luck sites
-// (Dreamcast's free functions became hero members).
-//
-// The reference overload returns long in Dreamcast CodeView. Its SoD
-// 3.1 jump at 0x5e90e0 also fits the long return (bucket 1137 in
-// 1135..1137, versus 1386 for int). Converting the floating values
-// directly to long keeps the separate ValueOfPowerSchool call.
+// Evidence: SoD 3.1 /Od 0x5e90e0 has the trigger guard, separate survivor
+// case and tomb test. Complete calls the morale and luck hero members.
+// The reference overload returns long in Dreamcast. Its SoD 3.1 jump
+// fits long (1137 in 1135..1137), while int gives 1386.
 VA(0x00528040, 0x1648)
 DC_ADDRESS(0x113e24, 0x986)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
@@ -3881,6 +3681,8 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
+            // Retail bug: The luck change is a fraction of army value.
+            // Converting it directly to long makes the fountain worth zero.
             if (cell->PlayerKnowsCell(current_hero->playerOwner))
                 return static_cast<long>(AI_value_of_luck(
                     current_hero->GetLuck(NULL, false, true),
@@ -3927,8 +3729,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return
-                current_hero->get_value_of_luck(1);
+            return current_hero->get_value_of_luck(1);
         case MINE:
             return ValueOfMine(current_hero, cell);
         case MONSTER:
@@ -3947,12 +3748,9 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 current_hero, hero::HERO_FLAG_VISITED_OASIS, 400, move_cost);
         case OBELISK:
             return value_of_obelisk(cell, current_hero->playerOwner);
-        // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
-        // data1+0x4b7dc table also shares their AI_value_of_observatory call.
         case OBSERVATORY:
         case PILLAR_OF_FIRE:
-            return
-                AI_value_of_observatory(point, current_hero->playerOwner, 20);
+            return AI_value_of_observatory(point, current_hero->playerOwner, 20);
         case POWER_SCHOOL:
             return ValueOfPowerSchool(current_hero, cell);
         case PRISON:
@@ -3981,8 +3779,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         case SHIPWRECK:
             return value_of_bank(current_hero, cell);
         case SHIPWRECK_SURVIVOR:
-            if (current_hero
-                    ->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
+            if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY)
                 return static_cast<long>(gpCurPlayer->ai.turnValueOfAvgArtifact);
             return 0;
         case SHIPYARD:
@@ -4007,8 +3804,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                 return 0;
             if (move_cost > current_hero->currMobility)
                 return 0;
-            return
-                current_hero->get_value_of_morale(2);
+            return current_hero->get_value_of_morale(2);
         case TOWN:
             return value_of_town(
                 current_hero, point.x, point.y, point.z,
@@ -4110,8 +3906,8 @@ TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
     TSecondarySkill first, TSecondarySkill second,
     bool complex_choice)
 {
-    if ((our_hero->SSLevel[first] > 0)
-            == (our_hero->SSLevel[second] > 0)) {
+    if ((our_hero->SSLevel[first] > eMasteryNone)
+            == (our_hero->SSLevel[second] > eMasteryNone)) {
         if (get_skill_value(our_hero, first, complex_choice)
                 >= get_skill_value(our_hero, second, complex_choice))
             return first;

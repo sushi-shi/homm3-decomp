@@ -1,24 +1,7 @@
-// customcampaignwindow.cpp - SoD and Complete share this window.
-// HAND-OWNED. Retail's two static-initializer runs bracket it: cinit0275..
-// 0285 at 0x4823c0 open the object right after cursor.obj's SendMapChange
-// (0x482390), and cinit0287..0296 at 0x483b40 open customcampaign.obj.
-// Everything between - the "Select a Campaign" window constructor
-// (0x4827b0, "CamCust.pcx"), its Maps\*.h3c scanner, the campaign-name
-// sort predicate, the list refresh and the std::sort COMDATs the scanner
-// instantiates - is this unit. Its calls into t_campaign_header's
-// members are cross-TU, which is why retail keeps every one of them out of
-// line where a single-TU spelling let /Ob2 expand them. The compiland's
-// real name is unknown (alphabetically it sits between cursor and
-// customcampaign); the unit name is provisional.
-// Closure: the verified 0x4827b0..0x483b40 bracket contains fourteen
-// game/template bodies, all exact, plus the excluded guard/atexit initializer
-// at 0x483920. The class has no Dreamcast procedure roster.
-// Cursor's SendMapChange ends at 0x4823b1; the left guard at 0x4823c0 and
-// ten terrain-bitset initializers end at 0x4827af. The right ten-bitset run
-// spans 0x483b40..0x483f0f, immediately before customcampaign's streambuf
-// adapters at 0x483f10/0x483f30 and crossover-hero functions. The generated
-// DC-anchor map brackets this whole Complete addition between cursor and
-// customcampaign; the body/vtable/callback evidence above resolves it.
+// The custom campaign chooser reads the headers of *.h3c files in Maps.
+//
+// Evidence: the initializer addresses 0x4823c0 and 0x483b40 place
+// this unit between cursor and customcampaign. Its filename is inferred.
 #include "va.h"
 
 #include <algorithm>
@@ -33,6 +16,7 @@
 #include "border.h"
 #include "customcampaign.h"
 #include "game.h"
+#include "inputmgr.h"
 #include "kbwin.h"
 #include "misc.h"
 #include "slider.h"
@@ -41,24 +25,32 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// The window's widget ids run from 200 for the frame,
-// title, two buttons and selected-name text (the slider takes the next
-// one), while the eighteen list rows use the fixed 100.. / 118.. ranges
-// OnWidgetDeselect decodes.
+// Clicking either column selects the same visible row. The slider
+// moves the first header shown and keeps the selected row in place.
+//
+//                 Widget IDs              Index in m_campaignHeaders
+//              +------+-------+
+//              | Maps | Name  |
+//      row  0  | 118  | 100   | ------->  m_firstVisible
+//      row  1  | 119  | 101   | ------->  m_firstVisible + 1
+//              |  ..  |  ..   |
+//      row 17  | 135  | 117   | ------->  m_firstVisible + 17
+//              +------+-------+
 VA(0x004827b0, 0x727)
 MAC_ADDRESS(0x21ed2c, 0x82c)
+OD_ADDRESS(0x4e9db0, 0x66c)
 t_custom_campaign_window::t_custom_campaign_window()
-    : CHeroWindowEx(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CHeroWindowEx(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     int widgetId = 200;
 
     bitmapBorder* border = new bitmapBorder(
-        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, widgetId++,
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, widgetId++,
         DATA_COMPGEN(0x00675594, customCampaignBackground, "CamCust.pcx"),
         0x800);
     Widgets.push_back(border);
-    border->borderBitmap->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                          gpWindowManager->screenBitmap, 0, 0, false);
+    border->borderBitmap->Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+                               gpWindowManager->screenBitmap, 0, 0, false);
 
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
@@ -118,6 +110,7 @@ VA_COMPGEN(0x00482ee0, 0x21, SCALAR_DELETING_DTOR, t_custom_campaign_window)
 
 VA(0x00482f10, 0xB1)
 MAC_ADDRESS(0x21f5dc, 0xd4)
+OD_ADDRESS(0x4ea610, 0xcb)
 t_custom_campaign_window::~t_custom_campaign_window()
 {
     for (unsigned i = 0; i < m_campaignHeaders.size(); i++)
@@ -125,10 +118,25 @@ t_custom_campaign_window::~t_custom_campaign_window()
     delete_widgets();
 }
 
-// Evidence: read_headers and update_list fit the SoD 3.1 jump table as
-// protected members, and OnWidgetDeselect as a protected virtual.
+// Sort by the displayed campaign name.
+//
+// Evidence: Mac expands the predicate in the sort at 0x21fd44. VC6 emits the
+// inline member after its first caller, read_headers in Complete and
+// _Unguarded_insert at 0x4ebc80 in SoD. The predicate name is inferred.
+class CampaignHeaderPointerLess {
+public:
+    VA(0x00483240, 0xEA)
+    OD_ADDRESS(0x4ebcf0, 0x9d)
+    bool operator()(t_campaign_header* left, t_campaign_header* right) const
+    {
+        return left->get_name().compare(right->get_name()) < 0;
+    }
+};
+
+// Keep only readable files with at least one playable scenario.
 VA(0x00482fd0, 0x264)
 MAC_ADDRESS(0x21f6b0, 0x1d4)
+OD_ADDRESS(0x4ea710, 0x2be)
 void t_custom_campaign_window::read_headers()
 {
     _finddata_t fileInfo;
@@ -136,10 +144,11 @@ void t_custom_campaign_window::read_headers()
     long findHandle;
     t_campaign_header* header;
 
-    // _getcwd, not the OLDNAMES alias getcwd: retail's LIBCMT pulls
-    // getcwd.obj directly behind findfile.obj, where this object names it;
-    // an alias resolves only at the end of the library search. chdir keeps
-    // the old name (retail loads chdir.obj late).
+    // Retail bug: If entering Maps fails, the search runs in the current
+    // directory and the subsequent chdir("..") still climbs one level.
+    //
+    // Evidence: LIBCMT loads getcwd.obj just after findfile.obj. The
+    // OLDNAMES alias would load it late, as happens with chdir.obj.
     _getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006755ac, mapsDirectory, "Maps"));
     _getcwd(currentDirectory, sizeof(currentDirectory));
@@ -177,26 +186,10 @@ void t_custom_campaign_window::read_headers()
     update_list();
 }
 
-// An inline member: VC6 emits an inline body behind the first function that
-// calls it out of line. Complete (/O2) expands the sort into
-// read_headers, which calls the predicate, so its copy follows
-// read_headers (0x483240); SoD 3.1 (/Od) expands nothing and first calls
-// it from std::_Unguarded_insert (0x4ebcf0 behind 0x4ebc80). An ordinary
-// member fitted Complete only.
-VA(0x00483240, 0xEA)
-inline bool CampaignHeaderPointerLess::operator()(
-    t_campaign_header* left,
-    t_campaign_header* right) const
-{
-    return left->get_name().compare(right->get_name()) < 0;
-}
-
-// Refreshes the eighteen visible rows from the scroll
-// origin, highlights the selected one, hides the rows past the end of
-// the list, and mirrors the selection into the name text and the
-// description scroller.
+// The slider stops at the last full page. Only a list shorter than
+// one page needs the loop that hides unused rows.
 VA(0x00483330, 0x281)
-MAC_ADDRESS(0x21f884, 0x21c)  // read_headers's tail callee, retail-only
+MAC_ADDRESS(0x21f884, 0x21c)
 OD_ADDRESS(0x4eaa80, 0x2d7)
 void t_custom_campaign_window::update_list()
 {
@@ -215,7 +208,7 @@ void t_custom_campaign_window::update_list()
             m_nameWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
             m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
         } else {
-            // Both arms give the map count the highlight colour.
+            // The map count stays highlighted even on unselected rows.
             m_nameWidgets[i]->SetColor(font::WHITE);
             m_countWidgets[i]->SetColor(font::WHITE_HIGHLIGHT);
         }
@@ -238,6 +231,8 @@ void t_custom_campaign_window::update_list()
     }
 }
 
+// Retail bug: Only the time interval counts. Two different rows can
+// trigger a double click, as can a single click within 400 ms of opening.
 VA(0x004835c0, 0xA4)
 MAC_ADDRESS(0x21faa0, 0xe8)
 OD_ADDRESS(0x4eae40, 0xcc)
@@ -266,8 +261,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
     return 0;
 }
 
-// The protected overload fits the SoD jump at 0x4eaf40. Both
-// the list handler and the Begin button call it.
+// Both the list and the Begin button try to start the selected campaign.
 VA(0x00483670, 0xCE)
 MAC_ADDRESS(0x21fb88, 0x80)
 OD_ADDRESS(0x4eaf40, 0xb8)
@@ -281,6 +275,9 @@ bool t_custom_campaign_window::start_campaign()
     return true;
 }
 
+// Evidence: The only caller immediately precedes this copy in Mac and both
+// Windows builds. A header definition produces the same copy here but
+// changes a register reload in the Complete briefing constructor.
 VA(0x00483740, 0x134)
 MAC_ADDRESS(0x21fc08, 0x24)
 OD_ADDRESS(0x4eb030, 0x37)
@@ -289,8 +286,7 @@ std::string t_campaign_header::get_file_name() const
     return m_fileName;
 }
 
-// The Begin button accepts the selection and closes the
-// modal loop with codeY 1; the Back button closes it with codeY 0.
+// Begin ends the dialog with code 1. Back uses code 0.
 VA(0x00483880, 0x3C)
 MAC_ADDRESS(0x21fc2c, 0x7c)
 OD_ADDRESS(0x4eb080, 0x6d)
@@ -338,10 +334,7 @@ void t_custom_campaign_window::slider_change(int state, heroWindow* window)
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Dinkumware's _Insertion_sort_1 for the custom-campaign list
-// sort: pointer elements, a by-value empty predicate.
 VA_COMPGEN(0x00483AA0, 0xA0, INSERTION_SORT_1,
            t_campaign_header_ptr_CampaignHeaderPointerLess)
 
-// COMDAT pairing: std::_Sort<t_campaign_header*, CampaignHeaderPointerLess>.
 VA_COMPGEN(0x00483940, 0x151, STD_SORT, t_campaign_header_ptr_CampaignHeaderPointerLess)

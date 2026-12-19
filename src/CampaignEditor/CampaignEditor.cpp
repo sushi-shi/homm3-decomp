@@ -12,6 +12,7 @@
 #include "va.h"
 #include "autoarrayptr.h"
 #include "campaignmap.h"
+#include "campaignmovie.h"
 #include "campaignmusic.h"
 #include "herodefs.h"
 #include "spelldefs.h"

@@ -25,8 +25,6 @@
 #include "winmgr.h"
 
 DATA(0x00681880) const char* g_puzzleFilePrefixes[kNumTownTypes] = { "cas", "ram", "tow", "inf", "nec", "dun", "str", "for", "Ele" };
-// Retail coordinates occupy nine 192-byte rows: 48 X words then 48 Y
-// words; the old g_puzzlePieceY symbol was a +0x60 view of the same array.
 DATA(0x006818a4) short g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
     { { 8, 8, 8, 8, 8, 8, 17, 23, 71, 73, 102, 107, 107, 115, 127, 129, 153, 155, 158, 167, 186, 213, 215, 218, 236, 246, 267, 289, 299, 322, 347, 355, 356, 376, 383, 409, 409, 422, 423, 427, 437, 459, 487, 488, 518, 521, 525, 526 },
       { 8, 30, 102, 156, 202, 320, 8, 406, 301, 194, 332, 8, 31, 60, 329, 191, 347, 239, 429, 470, 127, 335, 191, 226, 147, 77, 384, 288, 8, 177, 67, 459, 397, 162, 255, 32, 111, 147, 466, 8, 238, 336, 8, 144, 145, 68, 234, 327 } },
@@ -47,7 +45,6 @@ DATA(0x006818a4) short g_puzzleCoordinates[kNumTownTypes][2][TPuzzleWindow::PUZZ
     { { 8, 8, 8, 8, 16, 46, 49, 87, 94, 100, 102, 105, 108, 125, 135, 182, 183, 190, 193, 193, 202, 204, 229, 236, 243, 276, 279, 291, 292, 309, 311, 313, 318, 324, 328, 331, 350, 350, 408, 422, 429, 468, 482, 490, 505, 505, 508, 543 },
       { 8, 54, 227, 426, 48, 375, 249, 500, 55, 245, 354, 175, 14, 296, 8, 466, 200, 381, 40, 364, 124, 330, 293, 39, 335, 488, 202, 80, 115, 225, 158, 24, 8, 443, 253, 36, 330, 426, 191, 430, 246, 90, 13, 346, 113, 190, 8, 436 } }
 };
-// Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00681f64) short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_PIECE_COUNT] = {
     { 2, 7, 47, 39, 4, 19, 45, 11,
       10, 38, 46, 13, 5, 14, 36, 9,
@@ -121,18 +118,18 @@ MAC_ADDRESS(0x14727c, 0x548)
 OD_ADDRESS(0x5ef890, 0x3d0)
 DC_LOC(115, 45)
 TPuzzleWindow::TPuzzleWindow(int puzzlenum)
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     x = 0;
     y = 0;
-    width = WINDOW_SCREEN_WIDTH;
-    height = WINDOW_SCREEN_HEIGHT;
+    width = SCREEN_WIDTH;
+    height = SCREEN_HEIGHT;
     puzWhich = puzzlenum;
 
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder =
-        new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
+        new bitmapBorder(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
@@ -149,7 +146,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     Widgets.push_back(new bitmapBorder(669, 537, 68, 34, -1,
                                        "box66x32.pcx", 0x800));
 
-    button* accept = new button(670, 538, 66, 32, ACCEPT_ID,
+    button* accept = new button(670, 538, 66, 32, DIALOG_RETURN_OK,
                                 "iOkay32.def", 0, 1, false, KEYCODE_ENTER, 2);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
@@ -192,10 +189,8 @@ TPuzzleWindow::~TPuzzleWindow()
     }
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x5eff60, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// The old help-index query remains separate from Complete's window handler,
-// whose hover handling now delegates to CAdvPopup.
+// Dead in retail (never called; SoD 3.1 /Od 0x5eff60, unconfirmed in Complete):
+// CAdvPopup handles the mouse-over help.
 DC_ADDRESS(0x11530c, 0x1a)
 OD_ADDRESS(0x5eff60, 0x44)
 DC_LOC(179, 14)
@@ -205,7 +200,7 @@ int TPuzzleWindow::convertID2HelpID(int id) const
         return -1;
     int helpID;
     switch (id) {
-    case ACCEPT_ID: helpID = ACCEPT_HELP_ID; break;
+    case DIALOG_RETURN_OK: helpID = ACCEPT_HELP_ID; break;
     default: helpID = -1; break;
     }
     return helpID;
@@ -213,12 +208,12 @@ int TPuzzleWindow::convertID2HelpID(int id) const
 
 VA(0x0052c640, 0x78)
 DC_ADDRESS(0x115328, 0x7e)
-MAC_ADDRESS(0x1478d0, 0xfc)  // vtable slot 9 + CAdvPopup delegation
+MAC_ADDRESS(0x1478d0, 0xfc)
 DC_LOC(203, 43)
 int TPuzzleWindow::WindowHandler(message& msg)
 {
-    // Dreamcast's local static (-1 in both builds). No Windows code reads
-    // it; retail keeps it between the tables.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5effc0, confirmed in Complete):
+    // The old mouse-over handler kept the last widget ID here.
     DATA(0x006822c4) static int lastIMHoverID = -1;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
@@ -231,12 +226,12 @@ int TPuzzleWindow::WindowHandler(message& msg)
         case KEYCODE_ESCAPE:
         case KEYCODE_ENTER:
             exitFlag = true;
-            msg.codeY = ACCEPT_ID;
+            msg.codeY = DIALOG_RETURN_OK;
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
-            if (msg.codeY == ACCEPT_ID)
+            if (msg.codeY == DIALOG_RETURN_OK)
                 exitFlag = true;
         }
     }
@@ -277,13 +272,6 @@ int TPuzzleWindow::UpdatePuzzle(int full)
     return piecesNotFound;
 }
 
-// Retail preserves the Dreamcast record's four packed allocation units:
-// a 10-bit object type, two signed four-bit object offsets, three terrain
-// descriptors, and the diggable/grail/visible flag trio. DC type0x3fbd
-// records the offset and flag fields as plain char bitfields and gives
-// terrain, river and road the base types of NewmapCell's GroundSet, RiverSet
-// and RoadSet (mapcell.h). Alignment padding is implicit; naming padding
-// arrays emits extra copy helpers.
 struct type_AI_puzzle_tile {
     int object_type : 10;
     char object_x : 4;
@@ -301,10 +289,6 @@ struct type_AI_puzzle_tile {
 };
 SIZE(type_AI_puzzle_tile, 0x10);
 
-// Inlined in AI_attempt_puzzle_guess's array loop.
-// DC line281 clears visibility
-// immediately after object type. Mac retains this ordinary TU constructor
-// in match_puzzle's first-tile local.
 DC_ADDRESS(0x1154c4, 0x74)
 MAC_ADDRESS(0x147ab8, 0x70)
 DC_LOC(279, 10)
@@ -352,10 +336,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     }
 }
 
-// Inlined in its one caller, check_match
-// below. The comparison masks each packed group: object_type, the two
-// four-bit offsets together, terrain, river and road together, and
-// diggable. has_grail and visible are deliberately NOT compared.
+// Compare only features the player can see on the map.
 DC_ADDRESS(0x1156bc, 0xc0)
 MAC_ADDRESS(0x147d08, 0x178)
 DC_LOC(319, 8)
@@ -371,15 +352,14 @@ bool type_AI_puzzle_tile::operator==(
         && diggable == arg.diggable;
 }
 
-// DC puzzlewindow.cpp:390/391/393 advance sample/row cursors
-// unconditionally, an original defect: a 33x33 bitmap at dest(16,16) forms
-// a final source row at byte offset 2112 beyond its 1089-byte allocation,
-// and a clipped bottom puzzle row can form visible+324 beyond
-// visible[17*19]. These final cursors are not dereferenced, but their
-// formation is not valid portable C++.
+// Test the pixel at the center of each tile. An opaque pixel means the
+// puzzle piece still hides that tile.
+//
+// Retail bug: The final pointer advances can go beyond the ends of the
+// bitmap and visibility array. Neither pointer is read again.
 VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
-MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
+MAC_ADDRESS(0x147e80, 0xf0)
 DC_LOC(334, 63)
 void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
 {
@@ -425,9 +405,6 @@ void Bitmap816::mark_puzzle(bool* visible, long dest_x, long dest_y)
     }
 }
 
-// Evidence: the /Od SoD 3.1 body (0x5f0f20) calls game::get_alignment and
-// keeps the two destinations in locals declared ahead of the piece and its
-// bitmap.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
 DC_LOC(403, 32)
@@ -437,8 +414,8 @@ static bool mark_AI_puzzle(long player, bool* visible)
     int i;
     long x;
     long y;
-    if (puzzle == -1)
-        puzzle = 0;
+    if (puzzle == eTownNeutral)
+        puzzle = eTownCastle;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
         return false;
     if (!gpGame->SetupPuzzlePieces(player, 0))
@@ -457,8 +434,6 @@ static bool mark_AI_puzzle(long player, bool* visible)
     return true;
 }
 
-// DC proves the array reference and point local.
-// Complete's tile dimensions are 19x17.
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
 DC_LOC(445, 18)
@@ -469,8 +444,8 @@ static void create_AI_puzzle_map(long player, bool* visible,
     int col;
     int row;
     type_point point;
-    // Dead in retail (never read; SoD 3.1 /Od 0x5f10c0, unconfirmed in
-    // Complete): the player's bit, as match_puzzle also computes it.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f10c0, unconfirmed in Complete):
+    // The player's bit is computed again in check_match.
     long playerMask = 1 << player;
     point.z = gpGame->ultimateZ;
 
@@ -486,12 +461,8 @@ static void create_AI_puzzle_map(long player, bool* visible,
     }
 }
 
-// Inlined into match_puzzle below - its
-// only call site; the Dreamcast build kept a body. `origin` arrives BY
-// VALUE and is rebased in place, and both index parameters are reused as
-// the scan's own counters: `first_y` keeps the caller's value as its lower
-// bound while `first_x` restarts at zero. A single mismatched tile answers
-// zero immediately.
+// Count explored tiles matching the visible part of the puzzle. A single
+// mismatch rules out this location.
 DC_ADDRESS(0x115a70, 0x176)
 MAC_ADDRESS(0x148248, 0x240)
 DC_LOC(472, 39)
@@ -499,10 +470,6 @@ static long check_match(long player, long first_x, long first_y,
                         type_point origin,
                         type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
-    // As the /Od SoD 3.1 body has it (0x5f17f0): the counters, the point,
-    // the mask, the cell and the tally declared at the top; origin moved
-    // by compound assignment; y set before its loop sets it again; the
-    // three-coordinate GetMapExtra; the cell held in its local.
     long x;
     long y;
     type_point point;
@@ -513,6 +480,8 @@ static long check_match(long player, long first_x, long first_y,
     origin.x -= first_x;
     origin.y -= first_y;
     point.z = origin.z;
+    // Dead in retail (redundant; SoD 3.1 /Od 0x5f17f0, unconfirmed in Complete):
+    // The loop sets y again.
     y = first_y;
     for (y = first_y; y < 17; ++y) {
         point.y = origin.y + y;
@@ -525,8 +494,6 @@ static long check_match(long player, long first_x, long first_y,
             if (!(GetMapExtra(point.x, point.y, point.z) & playerMask))
                 continue;
             cell = gpGame->get_cell(point);
-            // DC check_match and Mac call operator== on the constructed tile
-            // with the board tile as its argument.
             if (type_AI_puzzle_tile(cell, point) == puzzle_map[x][y]) {
                 ++matches;
                 continue;
@@ -537,23 +504,11 @@ static long check_match(long player, long first_x, long first_y,
     return matches;
 }
 
-// E:\gamedcs\puzzlewindow.cpp:520. DC proves a file-static helper and a
-// reference to the whole puzzle board, also used by check_match. Complete
-// increases that board to 19x17. The declaration and caller share this TU.
-
-// DC puzzlewindow.cpp:523-579 names first, result, point, and the two RECT
-// locals extents/rect. Lines 547-550 update left/right/top/bottom in that
-// order; lines 560-577 clamp each rect member through min/max. Native Mac
-// selectors take references to the census counters and RECT members.
-// Complete scans 19x17 cells instead of DC's 13x12. Retail and DC both use
-// map width in the Y window's first upper bound; preserve that asymmetry.
-//
-// Evidence: the /Od SoD 3.1 body (0x5f1240) has the two scan counters and the
-// first tile's position declared ahead of the tile, count ahead of ties and
-// best, and one `count == 0 || count < best` test in front of the tie rules.
+// Use the first uncovered tile as the anchor. Limit the search to
+// placements where the entire visible part fits on the map.
 VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
-MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
+MAC_ADDRESS(0x148488, 0x574)
 DC_LOC(520, 87)
 static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19][17])
 {
@@ -561,6 +516,8 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     long y;
     int firstX;
     int firstY;
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f1240, unconfirmed in Complete):
+    // Only the coordinates of the first tile are needed.
     type_AI_puzzle_tile first;
     bool found = false;
     type_point result(-1, -1, -1);
@@ -591,8 +548,8 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
         return result;
 
     type_point point;
-    // The /Od SoD 3.1 body (0x5f1240) computes the player's bit here and
-    // never reads it.
+    // Dead in retail (never read; SoD 3.1 /Od 0x5f1240, unconfirmed in Complete):
+    // check_match computes its own player mask.
     long playerMask = 1 << player;
     RECT rect;
     int count;
@@ -610,6 +567,8 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     rect.top = max(rect.top, firstY - extents.top);
     rect.top = max(rect.top, 0);
     rect.bottom = firstY + MAP_HEIGHT - 8;
+    // Retail bug: This vertical bound uses the map width. The game's
+    // square maps make the two dimensions equal.
     rect.bottom = min(rect.bottom,
                       firstY - extents.bottom + MAP_WIDTH);
     rect.bottom = min(rect.bottom, MAP_HEIGHT);
@@ -620,6 +579,8 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
                 count = check_match(player, firstX, firstY, point, puzzle_map);
                 if (count == 0 || count < best)
                     continue;
+                // Dead in retail (redundant; SoD 3.1 /Od 0x5f1240, confirmed in Complete):
+                // The preceding test already requires count >= best.
                 if (count * 2 < best)
                     continue;
                 ++ties;
@@ -640,16 +601,15 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzle_map)[19
     return result;
 }
 
-// Dreamcast 0x11608a stores the fixed center_mark. The search tests guess
-// at 0x1161f4 and converts it to puzzle_point at 0x116250.
+// Check the five-by-five square around the estimated center. If the Grail
+// is still hidden, try the nearest covered tile that can be dug.
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
-MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
+MAC_ADDRESS(0x1489fc, 0x428)
 DC_LOC(614, 61)
 type_point AI_attempt_puzzle_guess(long player)
 {
-    // Dreamcast's local static: the uncovered fraction the AI needs before
-    // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
+    // At the easiest difficulty, even a complete puzzle falls short.
     DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
     bool visible[17 * 19];
     int found = gpGame->SetupPuzzlePieces(player, 1);
@@ -697,5 +657,4 @@ type_point AI_attempt_puzzle_guess(long player)
     return result;
 }
 
-// COMDAT pairing: bitset<48>::test.
 VA_COMPGEN(0x005067e0, 0x34, BITSET_TEST, Bitset48)

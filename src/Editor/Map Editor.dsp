@@ -1192,14 +1192,6 @@ SOURCE=..\..\include\Editor\HolyGrailPropsDlg.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\homm3_bool.h
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\include\Game\homm3_int.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\hsv.h
 # End Source File
 # Begin Source File
@@ -1396,10 +1388,6 @@ SOURCE=..\..\include\Editor\OptionsDlg.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\ownership.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\palette.h
 # End Source File
 # Begin Source File
@@ -1557,6 +1545,10 @@ SOURCE=..\..\include\ResourceManager\sample.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\ScholarPropsDlg.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\screen.h
 # End Source File
 # Begin Source File
 

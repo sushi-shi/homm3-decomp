@@ -29,34 +29,42 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The scenario dialog owns one row per player. Each row owns its portrait.
+// Each active player gets one row. The three 48 by 32 pixel icons
+// have separate right-click targets. Positions are in window pixels.
 //
-// Mac RTTI (vtable data+0x4d698) names CAdvancedOption. The SoD 3.1
-// constructor and setter at 0x658230 and 0x658310 precede Draw, Main,
-// zBufferDraw and the destructor pair in this order. The class is local
-// to this dialog. Its layout follows 0x5680fd..0x56822c and 0x5693a0.
+//    x    11      59                 173       249       325
+//        +----+------------------+  +------+  +------+  +------+
+//  y     |flag|   player name    |  | town |  | hero |  |bonus |
+//  y+21  |    | type  | handicap |  |      |  |      |  |      |
+//        +----+------------------+  +------+  +------+  +------+
+//  y+32                               name      name     label
+//
+// The first flag starts at y=124. Row spacing is 50 pixels.
+// The handicap appears only in multiplayer.
+//
+// Evidence: Mac RTTI names CAdvancedOption. Chinese SoD 0x658230
+// through 0x658a60 preserves its methods. The member names are
+// inferred from the constructor and Draw.
 class CAdvancedOption : public widget {
 public:
-    Bitmap816* m_panel;                 // +0x30
-    Bitmap816* m_flag;                  // +0x34
-    CSprite* m_townSprite;              // +0x38
-    int m_townType;                     // +0x3c
-    const char* m_playerName;           // +0x40
-    const char* m_handicapText;         // +0x44
-    const char* m_playerTypeText;       // +0x48
-    int m_rowIndex;                     // +0x4c display row (Draw: y = row * 50)
-    int m_startingBonus;                // +0x50
-    CSprite* m_bonusSprite;             // +0x54
-    Bitmap816* m_heroPortrait;          // +0x58, owned
-    hero* m_startingHero;               // +0x5c
+    enum { FIRST_ID = 390 };
 
-    // Retail's inlined constructor ends with `mov word ptr [edi+0x10], dx`
-    // (0x568160) - the widget id, `390 + i` (the player index), which is exactly
-    // the row ProcessRightSelect fetches back with GetWidget to reach
-    // heroPortrait.  The store sits INSIDE the new-expression's
-    // allocation-succeeded arm, so it is the constructor's, not the caller's.
-    // Retail stores the vtable before town (+0x38), so town is a body
-    // assignment; a mem-initializer stores it ahead of the vptr.
+    Bitmap816* m_panel;
+    Bitmap816* m_flag;
+    CSprite* m_townSprite;
+    int m_townType;
+    const char* m_playerName;
+    const char* m_handicapText;
+    const char* m_playerTypeText;
+    int m_rowIndex;
+    int m_startingBonus;
+    CSprite* m_bonusSprite;
+    Bitmap816* m_heroPortrait;
+    hero* m_startingHero;
+
+    // Evidence: 0x568160 writes the ID inside the allocation success
+    // path. The town sprite follows the vtable store, which excludes
+    // a member initializer for this pointer.
     CAdvancedOption(CSprite* town, int widgetId)
     {
         m_townSprite = town;
@@ -69,20 +77,15 @@ public:
         m_rowIndex = 0;
         m_bonusSprite = NULL;
         m_heroPortrait = NULL;
-        m_startingBonus = 4;
+        m_startingBonus = NEW_MAP_BONUS_NONE;
         m_startingHero = NULL;
         id = widgetId;
     }
 
-    // Windows 0x568168..0x568221 and Mac 0x15fa04..0x15fa84 capture all
-    // arguments before storing position/name/handicap/type/panel/flag/town/
-    // bonus/sprite/hero. The following portrait branch reads the stored hero.
-    // This inferred setter restores the Windows 0xa78 frame and argument
-    // homes; direct caller assignments miss that capture boundary. Parameter
-    // spellings are unknown; Complete inlines it, SoD 3.1 keeps it
-    // (0x658310), taking the hero before the bonus.
-    //
-    // Evidence: Setup fits the SoD 3.1 jump table.
+    // Evidence: Chinese SoD keeps this setter at 0x658310. Setup
+    // with an int town and a hero pointer before the bonus fits its
+    // jump. Windows 0x568168 and Mac 0x15fa04 capture all arguments
+    // before copying them into the row.
     void Setup(int rowIndex, const char* playerName,
                const char* handicapText, const char* playerTypeText,
                Bitmap816* panel, Bitmap816* flag, int townType,
@@ -105,7 +108,6 @@ public:
             m_heroPortrait = ResourceManager::GetBitmap816("hpsrand6.pcx");
     }
 
-    // The player name uses smallFont and every later label tinyFont.
     VA(0x005693a0, 0x394)
     MAC_ADDRESS(0x160de8, 0x4cc)
     OD_ADDRESS(0x6583f0, 0x49d)
@@ -179,7 +181,7 @@ public:
             break;
         case NEW_MAP_BONUS_RESOURCE:
             if (m_townType == eTownConflux)
-                bonusFrame = 3;
+                bonusFrame = eTownInferno;
             else
                 bonusFrame = m_townType;
             break;
@@ -196,6 +198,13 @@ public:
                           windowX + 325, windowY + m_rowIndex * 50 + 124,
                           false, true);
 
+        // Retail bug: if a row reaches Draw with NEW_MAP_BONUS_NONE,
+        // it reads AGRText[4] from a table with only three entries.
+        // Setup normally replaces this constructor default.
+        //
+        // Evidence: 0x56969a handles only the random bonus separately.
+        // The lookup at 0x5696e7 uses the original index. Android gives
+        // AGRText a size of 12 bytes.
         if (m_startingBonus == NEW_MAP_BONUS_RANDOM) {
             tinyFont->DrawBoundedString(
                 (*GameText)[GENERAL_TEXT_SETUP_RANDOM], gpWindowManager->screenBitmap,
@@ -225,22 +234,22 @@ public:
 };
 SIZE(CAdvancedOption, 0x60);
 
-// Slot 0 of the Complete-only vtable.
 VA_COMPGEN(0x00569740, 0x21, SCALAR_DELETING_DTOR,
            CAdvancedOption)
 
-// SoD 3.1 0x655d40 keeps the color letters and heading color with
-// tempName, then creates the condition text buffers at first use.
-// The victory and loss icons share a single pointer.
+// Reuse the scenario selection artwork, widget IDs and help. The
+// backdrop shifts three pixels left and six up within this window.
+//
+// Evidence: Mac 0x15f4f8 binds Escape to Back. Chinese SoD 0x655d40
+// keeps the color letters with tempName, creates the condition text
+// buffers at first use and reuses a single pointer for the icons.
 VA(0x00567290, 0x2109)
 DC_ADDRESS(0x129db4, 0xcbc)
-MAC_ADDRESS(0x15ddc0, 0x2640)  // anchor CAdvPopup ctor + GSelPop1.pcx + DC source shape
+MAC_ADDRESS(0x15ddc0, 0x2640)
 DC_LOC(258, 216)
 CScenarioInfoDlg::CScenarioInfoDlg()
-    // DC 258 centers against SCREEN_WIDTH/HEIGHT; retail +0x2f/+0x31
-    // pushes y=7 then x=18 for the fixed 800x600 screen.
-    : CAdvPopup((WINDOW_SCREEN_WIDTH - 763) / 2,
-                (WINDOW_SCREEN_HEIGHT - 585) / 2, 763, 585,
+    : CAdvPopup((SCREEN_WIDTH - 763) / 2,
+                (SCREEN_HEIGHT - 585) / 2, 763, 585,
                 SAVEBACK)
 {
     int i;
@@ -251,31 +260,33 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.reserve(100);
 
     Widgets.push_back(new bitmapBorder(
-        393, 0, 370, 585, 100, "GSelPop1.pcx", 0x800));
+        393, 0, 370, 585, TSingleSelectionWindow::BACKGROUND_ID,
+        "GSelPop1.pcx", 0x800));
     Widgets.push_back(new bitmapBorder(
-        0, 0, 557, 585, 102, "AdvOptBk.pcx", 0x800));
+        0, 0, 557, 585, TSingleSelectionWindow::ADVANCED_BACKGROUND_ID,
+        "AdvOptBk.pcx", 0x800));
 
-    // Dreamcast scenarioinfo.cpp:275 calls TTextResource::operator[].
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_SCENARIO_PLAYER_DIFFICULTY]);
     Widgets.push_back(new textWidget(
         411, 429, 334, 19, gText, "smalfont.fnt",
-        headerColor, 132,
+        headerColor, TSingleSelectionWindow::MAP_DIFFICULTY_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_RATING]);
     Widgets.push_back(new textWidget(
         662, 429, 84, 19, gText, "smalfont.fnt",
-        headerColor, 133,
+        headerColor, TSingleSelectionWindow::RATING_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         411, 429, 90, 19, (*GameText)[GENERAL_TEXT_SCENARIO_MAP_DIFFICULTY_LABEL], "smalfont.fnt",
-        headerColor, 134,
+        headerColor, TSingleSelectionWindow::MAP_SIZE_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 21, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_NAME_LABEL], "smalfont.fnt",
         headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 131, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_DESCRIPTION_LABEL], "smalfont.fnt",
-        headerColor, 105, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        headerColor, TSingleSelectionWindow::SCENARIO_DESC_ID,
+        font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         419, 282, 278, 18, (*GameText)[GENERAL_TEXT_SCENARIO_VICTORY_CONDITION_LABEL], "smalfont.fnt",
         headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -284,7 +295,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         headerColor, 100, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     iconWidget* mapSizeIcon = new iconWidget(
-        711, 22, 29, 23, 189, "scnrmpsz.def", 0, 0, false, 0,
+        711, 22, 29, 23, TSingleSelectionWindow::WHICHMAP_ID,
+        "scnrmpsz.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     Widgets.push_back(mapSizeIcon);
 
@@ -294,15 +306,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(
-        576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE, 386,
+        576, 397, 58, 23, gText, "smalfont.fnt", font::WHITE,
+        TSingleSelectionWindow::ENEMY_TEXT_ID,
         font::VERT_CENTER_JUSTIFIED | font::RIGHT_JUSTIFIED, 0, 8));
 
     NewSMapHeader& mapHeader = gpGame->sMapHeader;
-    // DC locals and lines 299..300 prove pointers, with initialization
-    // before the map-name widget. Retail keeps both addresses until icons.
-    // Initialize from the game fields independently of the map-header alias:
-    // retail +0x5b8..+0x5c9 materializes both addresses here. Deriving them
-    // from mapHeader postpones that work and drops 98.2671% to 98.0916%.
+    // Evidence: Dreamcast records vc and lc as pointers before the
+    // map name. Complete 0x56785c computes both addresses from gpGame.
+    // Using mapHeader instead delays those calculations.
     VictoryConditionStruct* vc = &gpGame->sMapHeader.m_victoryCondition;
     LossConditionStruct* lc = &gpGame->sMapHeader.m_lossCondition;
 
@@ -314,8 +325,6 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
 
-    // Retail +0x6c0/+0x743 passes justify=5 for the difficulty labels;
-    // +0x7c3/+0x822 passes justify=4 for the victory/loss descriptions.
     Widgets.push_back(new textWidget(
         411, 448, 89, 48,
         cDifficulty[mapHeader.iDifficulty], "smalfont.fnt",
@@ -341,42 +350,45 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     for (i = 0; i < kNumPlayers; ++i) {
         Widgets.push_back(new iconWidget(
-            457 + i * 15, 399, 15, 20, SCENARIO_INFO_ALLY_FIRST_ID + i, "itgflags.def",
+            457 + i * 15, 399, 15, 20,
+            TSingleSelectionWindow::ALLY_FLAG1_ID + i, "itgflags.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         Widgets.push_back(new iconWidget(
-            637 + i * 15, 399, 15, 20, SCENARIO_INFO_ENEMY_FIRST_ID + i, "itgflags.def",
+            637 + i * 15, 399, 15, 20,
+            TSingleSelectionWindow::ENEMY_FLAG1_ID + i, "itgflags.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    Widgets.push_back(new CHotspotWidget(453, 396, 310, 25, SCENARIO_INFO_TEAM_ID));
+    Widgets.push_back(new CHotspotWidget(
+        453, 396, 310, 25, TSingleSelectionWindow::FLAG_RCLICK_ID));
     Widgets.push_back(new textWidget(
         55, 84, 104, 36, (*GameText)[GENERAL_TEXT_PLAYER_NAME_HANDICAP_HEADER], "smalfont.fnt",
-        headerColor, 339,
+        headerColor, TSingleSelectionWindow::PLAYER_HANDICAP_HEADER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    int townHeadingId = 341;
+    int townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_ID;
     if (g_installedGameContext == GAME_CONTEXT_AB
             || g_installedGameContext == GAME_CONTEXT_COMPLETE)
-        townHeadingId = 342;
+        townHeadingId = TSingleSelectionWindow::STARTING_TOWN_HEADER_W_CONFLUX_ID;
     Widgets.push_back(new textWidget(
         160, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_TOWN_HEADER], "smalfont.fnt",
         headerColor, townHeadingId,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         236, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_HERO_HEADER], "smalfont.fnt",
-        headerColor, 343,
+        headerColor, TSingleSelectionWindow::STARTING_HERO_HEADER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         312, 84, 75, 36, (*GameText)[GENERAL_TEXT_STARTING_BONUS_HEADER], "smalfont.fnt",
-        headerColor, 344,
+        headerColor, TSingleSelectionWindow::STARTING_BONUS_HEADER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         55, 528, 334, 20, (*GameText)[GENERAL_TEXT_PLAYER_TURN_DURATION_HEADER], "smalfont.fnt",
-        headerColor, 340,
+        headerColor, TSingleSelectionWindow::TURN_DURATION_HEADER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(
-        581, 529, 166, 40, SCENARIO_INFO_ACCEPT_ID, "scnrback.def",
-        0, 1, false, 1, 2));
+        581, 529, 166, 40, TSingleSelectionWindow::BACK_ID, "scnrback.def",
+        0, 1, false, KEYCODE_ESCAPE, 2));
 
     VictoryIcon = ResourceManager::GetSprite("scnrvict.def");
     LossIcon = ResourceManager::GetSprite("scnrloss.def");
@@ -391,7 +403,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     }
 
     slider* durationSlider = new slider(
-        55, 551, 194, 16, 338, 11, NULL, slider::BLUE, 0, false);
+        55, 551, 194, 16, TSingleSelectionWindow::SLIDER_DURATION_ID,
+        11, NULL, slider::BLUE, 0, false);
     durationSlider->SetState(gpGame->sSetup.turnDuration);
     Widgets.push_back(durationSlider);
 
@@ -404,22 +417,18 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         "smalfont.fnt", font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    // The player rows are absent from DC's body in the 366..412 gap,
-    // that gap does not recover their source or explain their omission.
-    // Retail +0x1436..+0x1457 increments the display index and y only after
-    // adding an active row; +0x1457 advances the player index even on skip.
-    // Widget IDs retain i so ProcessRightSelect can find the owning player.
-    // Retail +0xf86 reads hero traits +0x30 (small portrait), not +0x34.
+    // Skip inactive slots without leaving gaps. The display row sets
+    // the vertical position. The ID keeps the player index so that
+    // right-clicking a hero can find the matching portrait.
     int rowPosition = 0;
     for (i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         int playerType;
-        // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
-        // SoD 0x6571ee assigns 2 or skips the slot. The single-statement
-        // arms follow the human choices. Braces on those last two
-        // arms also inline vector::size in the third difficulty button.
+        // Evidence: Chinese SoD 0x6571ee sets the computer label or
+        // skips the slot. Extra braces on these two arms change
+        // inlining in the third difficulty button.
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman) {
             if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
                 playerType = 0;
@@ -430,9 +439,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         else
             continue;
 
-        // Mac 0x15f96c initializes null before the outer -1 guard; 0x15f980
-        // still contains getHero's inner check. CodeWarrior -O3 reproduces
-        // that pair for this guarded call, unlike a plain call or ternary.
+        // Evidence: Mac 0x15f96c initializes the pointer before the
+        // outer check and retains GetHero's own test at 0x15f980.
         CAdvancedOption* row;
         THeroID startingHeroId = gpGame->sSetup.startingHero[i];
         hero* startingHero = NULL;
@@ -442,7 +450,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         if (startingHeroId != eHeroNone)
             startingHero = gpGame->GetHero(startingHeroId);
         row = new CAdvancedOption(
-            TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
+            TownPix, i + CAdvancedOption::FIRST_ID);
         row->Setup(rowPosition, gpGame->player[i].cName,
             HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
@@ -450,11 +458,14 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         Widgets.push_back(row);
 
         Widgets.push_back(new CHotspotWidget(
-            173, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_TOWN_FIRST_ID + i));
+            173, 124 + rowPosition * 50, 48, 32,
+            TSingleSelectionWindow::TOWN_ID_1 + i));
         Widgets.push_back(new CHotspotWidget(
-            249, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_HERO_FIRST_ID + i));
+            249, 124 + rowPosition * 50, 48, 32,
+            TSingleSelectionWindow::FACE_ID_1 + i));
         Widgets.push_back(new CHotspotWidget(
-            325, 124 + rowPosition * 50, 48, 32, SCENARIO_INFO_BONUS_FIRST_ID + i));
+            325, 124 + rowPosition * 50, 48, 32,
+            TSingleSelectionWindow::BONUS_ID_1 + i));
         ++rowPosition;
     }
 
@@ -464,7 +475,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     if (vc->Type >= 0)
         conditionIcon->SetIconFrame(vc->Type);
     else
-        conditionIcon->SetIconFrame(11);
+        conditionIcon->SetIconFrame(kNumVictoryConditionTypes);
     Widgets.push_back(conditionIcon);
 
     conditionIcon = new iconWidget(
@@ -473,19 +484,24 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     if (lc->Type >= 0)
         conditionIcon->SetIconFrame(lc->Type);
     else
-        conditionIcon->SetIconFrame(3);
+        conditionIcon->SetIconFrame(kNumLossConditionTypes);
     Widgets.push_back(conditionIcon);
 
     Widgets.push_back(new button(
-        503, 450, 30, 46, 107, "gspbut3.def", 0, 1, false, 0, 2));
+        503, 450, 30, 46, TSingleSelectionWindow::EASY_ID,
+        "gspbut3.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        535, 450, 30, 46, 108, "gspbut4.def", 0, 1, false, 0, 2));
+        535, 450, 30, 46, TSingleSelectionWindow::NORMAL_ID,
+        "gspbut4.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        567, 450, 30, 46, 109, "gspbut5.def", 0, 1, false, 0, 2));
+        567, 450, 30, 46, TSingleSelectionWindow::HARD_ID,
+        "gspbut5.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        599, 450, 30, 46, 110, "gspbut6.def", 0, 1, false, 0, 2));
+        599, 450, 30, 46, TSingleSelectionWindow::EXPERT_ID,
+        "gspbut6.def", 0, 1, false, 0, 2));
     Widgets.push_back(new button(
-        631, 450, 30, 46, 111, "gspbut7.def", 0, 1, false, 0, 2));
+        631, 450, 30, 46, TSingleSelectionWindow::IMPOSSIBLE_ID,
+        "gspbut7.def", 0, 1, false, 0, 2));
 
     AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();
@@ -500,13 +516,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     }
     mapSizeIcon->SetIconFrame(mapSizeFrame);
 
-    // SOURCE-SHAPE RATCHET: Dreamcast scenarioinfo.cpp:661 retains this
-    // ordinary member boundary; retail expands its five-widget/message body
-    // here. Keep the declaration non-inline and let VC6 choose this caller.
     SetDifficultyHiLite();
-    SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
-    // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
-    // reloads that same object for Enable(false), after SetHelpText.
+    SetHelpText(gSingleSelectionHelp + 4,
+                TSingleSelectionWindow::HELP_START + 4,
+                TSingleSelectionWindow::HELP_END + 1, false);
+    // The scenario screen displays the turn limit but cannot change it.
     durationSlider->enable(false);
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
 }
@@ -540,7 +554,7 @@ DC_LOC(493, 11)
 int CScenarioInfoDlg::OnWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
-    case SCENARIO_INFO_ACCEPT_ID:
+    case TSingleSelectionWindow::BACK_ID:
         bExitFlag = true;
         break;
     }
@@ -559,27 +573,30 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
     int localPlayer = gpGame->GetLocalPlayerGamePos();
 
     for (int i = 0; i < kNumPlayers; ++i) {
-        GetWidget(i + SCENARIO_INFO_ENEMY_FIRST_ID)->hide();
-        GetWidget(i + SCENARIO_INFO_ALLY_FIRST_ID)->hide();
+        GetWidget(i + TSingleSelectionWindow::ENEMY_FLAG1_ID)->hide();
+        GetWidget(i + TSingleSelectionWindow::ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
         if (gpGame->OnSameTeam(i, localPlayer)) {
-            GetWidget(nextAlly + SCENARIO_INFO_ALLY_FIRST_ID)->show();
-            GetWidget(nextAlly + SCENARIO_INFO_ALLY_FIRST_ID)->send_message(
+            GetWidget(nextAlly + TSingleSelectionWindow::ALLY_FLAG1_ID)->show();
+            GetWidget(nextAlly + TSingleSelectionWindow::ALLY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++nextAlly;
         } else {
-            GetWidget(nextEnemy + SCENARIO_INFO_ENEMY_FIRST_ID)->show();
-            GetWidget(nextEnemy + SCENARIO_INFO_ENEMY_FIRST_ID)->send_message(
+            GetWidget(nextEnemy + TSingleSelectionWindow::ENEMY_FLAG1_ID)->show();
+            GetWidget(nextEnemy + TSingleSelectionWindow::ENEMY_FLAG1_ID)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++nextEnemy;
         }
     }
 }
 
-// SoD 3.1 /Od 0x658e20 form: each dialog closes its block before the case's
-// return, the town case names its player position, Conflux's frame is an
-// if/else and the gold texts are set title first.
+// Open the same popups as the selection screen, using the current
+// game's settings. The team hotspot covers both groups of flags.
+//
+// Evidence: SoD 0x658e20 destroys each dialog before the case
+// returns. The test at 0x658eed branches to the town dialog for
+// a known alignment and otherwise jumps over the entire block.
 VA(0x005699C0, 0x320)
 DC_ADDRESS(0x12ac28, 0x368)
 MAC_ADDRESS(0x1606a0, 0x390)
@@ -587,49 +604,47 @@ DC_LOC(538, 120)
 bool CScenarioInfoDlg::ProcessRightSelect(int id)
 {
     switch (id) {
-    case SCENARIO_INFO_TEAM_ID: {
+    case TSingleSelectionWindow::FLAG_RCLICK_ID: {
         CTeamAlignmentDlg dlg(false);
         dlg.CreateWin();
         dlg.DoModal(false);
     }
         return true;
 
-    case SCENARIO_INFO_TOWN_FIRST_ID:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 1:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 2:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 3:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 4:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 5:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 6:
-    case SCENARIO_INFO_TOWN_FIRST_ID + 7: {
-        int playerPosition = id - SCENARIO_INFO_TOWN_FIRST_ID;
-        int townType = gpGame->sSetup.alignment[playerPosition];
-        if (townType == -1) {
-            // A random town has nothing to show.
+    case TSingleSelectionWindow::TOWN_ID_1:
+    case TSingleSelectionWindow::TOWN_ID_2:
+    case TSingleSelectionWindow::TOWN_ID_3:
+    case TSingleSelectionWindow::TOWN_ID_4:
+    case TSingleSelectionWindow::TOWN_ID_5:
+    case TSingleSelectionWindow::TOWN_ID_6:
+    case TSingleSelectionWindow::TOWN_ID_7:
+    case TSingleSelectionWindow::TOWN_ID_8: {
+        int playerPosition = id - TSingleSelectionWindow::TOWN_ID_1;
+        TTownType townType = gpGame->sSetup.alignment[playerPosition];
+        if (townType == eTownNeutral) {
+            // A random town has no details to display.
         } else {
             CTownDlg dlg(false);
-            dlg.CreateWin(
-                TownPix, townType * 2 + 2,
-                static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            dlg.CreateWin(TownPix, townType * 2 + 2, townType);
             dlg.DoModal(false);
         }
     }
         return true;
 
-    case SCENARIO_INFO_HERO_FIRST_ID:
-    case SCENARIO_INFO_HERO_FIRST_ID + 1:
-    case SCENARIO_INFO_HERO_FIRST_ID + 2:
-    case SCENARIO_INFO_HERO_FIRST_ID + 3:
-    case SCENARIO_INFO_HERO_FIRST_ID + 4:
-    case SCENARIO_INFO_HERO_FIRST_ID + 5:
-    case SCENARIO_INFO_HERO_FIRST_ID + 6:
-    case SCENARIO_INFO_HERO_FIRST_ID + 7: {
-        int playerPosition = id - SCENARIO_INFO_HERO_FIRST_ID;
-        int heroId = gpGame->sSetup.startingHero[playerPosition];
-        if (heroId != -1) {
+    case TSingleSelectionWindow::FACE_ID_1:
+    case TSingleSelectionWindow::FACE_ID_2:
+    case TSingleSelectionWindow::FACE_ID_3:
+    case TSingleSelectionWindow::FACE_ID_4:
+    case TSingleSelectionWindow::FACE_ID_5:
+    case TSingleSelectionWindow::FACE_ID_6:
+    case TSingleSelectionWindow::FACE_ID_7:
+    case TSingleSelectionWindow::FACE_ID_8: {
+        int playerPosition = id - TSingleSelectionWindow::FACE_ID_1;
+        THeroID heroId = gpGame->sSetup.startingHero[playerPosition];
+        if (heroId != eHeroNone) {
             CAdvancedOption* row =
                 static_cast<CAdvancedOption*>(GetWidget(
-                    playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
+                    playerPosition + CAdvancedOption::FIRST_ID));
             hero* startingHero = gpGame->GetHero(heroId);
             CHeroDlg dlg(false);
             dlg.CreateWin(row->m_heroPortrait, startingHero->name,
@@ -641,16 +656,16 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     }
         return true;
 
-    case SCENARIO_INFO_BONUS_FIRST_ID:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 1:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 2:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 3:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 4:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 5:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 6:
-    case SCENARIO_INFO_BONUS_FIRST_ID + 7: {
+    case TSingleSelectionWindow::BONUS_ID_1:
+    case TSingleSelectionWindow::BONUS_ID_2:
+    case TSingleSelectionWindow::BONUS_ID_3:
+    case TSingleSelectionWindow::BONUS_ID_4:
+    case TSingleSelectionWindow::BONUS_ID_5:
+    case TSingleSelectionWindow::BONUS_ID_6:
+    case TSingleSelectionWindow::BONUS_ID_7:
+    case TSingleSelectionWindow::BONUS_ID_8: {
         CBonusDlg dlg(false);
-        int playerPosition = id - SCENARIO_INFO_BONUS_FIRST_ID;
+        int playerPosition = id - TSingleSelectionWindow::BONUS_ID_1;
         int frame = 9;
         const char* title =
             DATA_COMPGEN(0x00691210, adventureRolloverEmptyText, "");
@@ -672,8 +687,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
             description = (*GameText)[GENERAL_TEXT_STARTING_GOLD_DESCRIPTION];
             break;
         case NEW_MAP_BONUS_RESOURCE:
-            // Conflux shares Inferno's icon frame exactly as it shares
-            // Inferno's text row in GetResourceBonusCaption.
+            // Conflux shares Inferno's resource icon and text.
             if (gpGame->sSetup.alignment[playerPosition] == eTownConflux)
                 frame = eTownInferno;
             else
@@ -700,9 +714,7 @@ bool CScenarioInfoDlg::ProcessRightSelect(int id)
     return CHeroWindowEx::ProcessRightSelect(id);
 }
 
-// E:\\gamedcs\\scenarioinfo.cpp:661
-// Dreamcast keeps this as an ordinary out-of-line member; inlined in
-// Complete's constructor (the five-widget/message sequence).
+// The five buttons show the chosen difficulty but ignore clicks.
 DC_ADDRESS(0x12af90, 0x74)
 MAC_ADDRESS(0x160be0, 0xc4)
 DC_LOC(661, 16)
@@ -710,13 +722,14 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
 {
     message msg;
 
-    for (int i = 107; i <= 111; ++i) {
+    for (int i = TSingleSelectionWindow::EASY_ID;
+         i <= TSingleSelectionWindow::IMPOSSIBLE_ID; ++i) {
         GetWidget(i)->enable(false);
     }
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.codeY = gpGame->sSetup.difficulty + 107;
+    msg.codeY = gpGame->sSetup.difficulty + TSingleSelectionWindow::EASY_ID;
     msg.extra = widget::WIDGET_HIGHLIGHTED;
     BroadcastMessage(msg);
 }

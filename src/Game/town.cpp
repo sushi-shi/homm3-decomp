@@ -11,7 +11,6 @@
 #include "castle.h"
 #include "creaturetype.h"
 #include "cursor.h"
-#include "events.h"
 #include "exec.h"
 #include "game.h"
 #include "netmsg.h"
@@ -37,6 +36,8 @@ DATA(0x006887a0) type_horde_effect town::const_horde_effects[kNumTownTypes][TOWN
     { { eCreatureGnoll, 6, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } },
     { { eCreaturePixie, 10, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 }, { eCreatureNone, 0, 0 } }
 };
+// Translate each editor building slot to the town's building ID.
+// MAX_BUILDING_TYPE (44) marks slots unused by that town.
 DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS] = {
     {
     11, 12, 13, 7, 8, 9, 5, 16,
@@ -112,57 +113,24 @@ DATA(0x006888c0) int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS
 }
 };
 
-// Each pair gives a horde building and its upgrade. Its position
-// selects the column of town::const_horde_effects.
-//
-// Evidence: Complete 0x642e20 and Dreamcast 0x1b3fd8. All readers
-// are in this file. The original table name is unknown.
+// Base building and upgrade pairs follow the columns of const_horde_effects.
 DATA(0x00642e20)
 const type_building_id g_hordeBuildings[] = {
     HORDE_ID, HORDE_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID
 };
 
-// Defined with a zero: retail lays it out behind town's walk-ordered .bss
-// (docs/vc6/data-layout.md), and Dreamcast's town.cpp keeps it in .data.
 DATA(0x006aa5f0) int bEnteringTown = 0;
 
-// Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818. Ownership: the DC
-// data segment brackets it with town's other statics
-// (NeutralBuildingCosts 0003:35990 / DwellingCosts 0003:36e54), and
-// the retail .bss walk places it between smackmgr's tail (0x69fe5c)
-// and widget's 0x6aac68 - the band this TU's text (0x5bde80) links in.
-// Filled by initialize.cpp's create_included_masks; read by the
-// can_build/can_ever_build family (0x5c0d20..0x5c0f20).
 DATA(0x006a8bb8)
 __int64 town::included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
-// The saved-game town name became a length-prefixed string at save
-// version 25; before it, thirteen fixed bytes.
+// Saves before version 25 use a fixed-size town name.
 const int g_saveVersionTownNameString = 25;
 const int g_townNameFixedLength = 13;
 
-// E:\gamedcs\town.cpp:458, promoted from the carcass. Complete widens the
-// Dreamcast signature with the save version - retail is `ret 8` where save
-// below is `ret 4` - because only the reader has to cope with the old
-// fixed-width name. Its two callers are game::Load's town pool and
-// CCombatInitMsg::read, which deserializes the by-value town it carries.
-
-// Every offset the body touches is already in town.h: the ten leading
-// bytes, the garrison at +0xe0, the two hero ids through game.h's
-// LoadHeroId, the name into kb's shared gText buffer, then population,
-// generatorBonus, mageGuildSpellCounts, the three building masks, the
-// mage-guild spell grid, a 70-BYTE buffer unpacked one BIT at a time into
-// the bitset<70>, and a packed byte that splits three ways.
-// DC rows put each checked read call and its compare on separate lines, like
-// game::Save's DC-named `count = gzwrite(...)` idiom, so every checked read
-// stores its byte count before the test. The modern name length comes from
-// the little-endian value reader; Mac 0x1b1f70..0x1b2010 shows the scalar
-// read/byte swap, payload read/NUL and ordinary string assignment in each
-// version arm.
-// DC locals: char_buffer, uchar_buffer, and inBuf[70].
 VA(0x005bcd60, 0x586)
 DC_ADDRESS(0x165628, 0x360)
-MAC_ADDRESS(0x1b1c9c, 0x5f4)  // carcass promotion; anchor-callee armyGroup::load + LoadHeroId; callers game::Load and CCombatInitMsg::read
+MAC_ADDRESS(0x1b1c9c, 0x5f4)
 DC_LOC(458, 152)
 int town::load(TAbstractFile* infile, int saveVersion)
 {
@@ -284,13 +252,11 @@ int town::load(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// the mirror of load above. It always writes the
-// modern length-prefixed name, packs pond_resource/pond_amount/
-// ManaVortexFull back into one byte, and re-packs the bitset<70> into 70
-// bytes of which only the first nine carry bits.
+// The spell mask occupies 70 bytes in a save, although only the first
+// nine bytes contain spell bits.
 VA(0x005bd2f0, 0x402)
 DC_ADDRESS(0x165988, 0x3d4)
-MAC_ADDRESS(0x1b2290, 0x5e8)  // carcass promotion; anchor-callee armyGroup::save; caller game::Save's town pool
+MAC_ADDRESS(0x1b2290, 0x5e8)
 OD_ADDRESS(0x6ce930, 0x516)
 DC_LOC(616, 140)
 int town::save(TAbstractFile* outfile)
@@ -411,7 +377,6 @@ int town::save(TAbstractFile* outfile)
     return 0;
 }
 
-// Dreamcast town.cpp:764 calls the Town.h HasBuilding accessor.
 VA(0x005bd700, 0x47)
 DC_ADDRESS(0x165d5c, 0x46)
 MAC_ADDRESS(0x1b2878, 0x74)
@@ -423,7 +388,7 @@ int town::GetPortraitFrame(bool is_small) const
     if (HasBuilding(CASTLE_FORT_ID, true))
         frame = townType * 2;
     else
-        frame = townType * 2 + 18;
+        frame = townType * 2 + kNumTownTypes * 2;
 
     if (builtThisTurn)
         frame++;
@@ -474,7 +439,6 @@ void town::SetSummoningGenerator()
     summoningPopulation = akCreatureTypeTraits[summoningType].growthRate;
 }
 
-// The bitset proxy is compared with zero rather than negated.
 VA(0x005bd8e0, 0x551)
 DC_ADDRESS(0x165ea0, 0x568)
 MAC_ADDRESS(0x1b2b88, 0x700)
@@ -483,7 +447,7 @@ DC_LOC(798, 95)
 void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == eTownDungeon && ManaVortexFull
-        && HasBuilding(EXTRA_0_ID, false)) {
+        && HasBuilding(const_mana_vortex, false)) {
         int maxMana = townHero->GetMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->IsLocalHuman(playerOwner))
@@ -495,7 +459,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         }
     }
 
-    if (townType == eTownCastle && HasBuilding(EXTRA_0_ID, false)
+    if (townType == eTownCastle && HasBuilding(STABLES_ID, false)
         && !(townHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         townHero->flags |= hero::HERO_FLAG_VISITED_STABLES;
         townHero->maxMobility += stables_bonus;
@@ -506,7 +470,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                          -1, 0);
     }
 
-    if (townType == eTownTower && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownTower && HasBuilding(WALL_OF_GLYPHIC_KNOWLEDGE_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillKnowledge, 1);
@@ -517,7 +481,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == eTownInferno && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownInferno && HasBuilding(ORDER_OF_PAIN_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->AdjustPrimarySkill(ePriSkillPower, 1);
@@ -528,7 +492,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == eTownDungeon && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownDungeon && HasBuilding(const_academy_of_battle_scholars, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         int experience = static_cast<int>(
             townHero->GetExperienceBonusFactor() * 1000.0f);
@@ -541,7 +505,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->GiveExperience(experience, 1, true);
     }
 
-    if (townType == eTownStronghold && HasBuilding(EXTRA_2_ID, false)
+    if (townType == eTownStronghold && HasBuilding(const_hall_of_valhalla, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
@@ -552,7 +516,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->AdjustPrimarySkill(ePriSkillAttack, 1);
     }
 
-    if (townType == eTownFortress && HasBuilding(SPECIAL_BUILDING_ID, false)
+    if (townType == eTownFortress && HasBuilding(DEFENSE_CAGE_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog(
@@ -571,7 +535,7 @@ OD_ADDRESS(0x6cf9b0, 0x142)
 DC_LOC(895, 29)
 town::town()
 {
-    townType = 0;
+    townType = eTownCastle;
     pond_amount = 0;
     pond_resource = const_no_resource;
     id = 0;
@@ -584,8 +548,9 @@ town::town()
     mageLevel = 0;
     playerOwner = -1;
     garrisonHero = eHeroNone;
-    int slot;
-    MEMSET(town_army.armies, eCreatureNone, sizeof(town_army.armies), slot);
+    for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
+        town_army.armies[slot] = eCreatureNone;
+    }
     builtThisTurn = 0;
     ManaVortexFull = true;
     summoningType = eCreatureNone;
@@ -623,8 +588,6 @@ void town::initialize_hordes()
     }
 }
 
-// Dreamcast town.cpp:968 retains the short-circuit get_army / HasCreatures
-// expression. Original HasGarrison QAAHXZ proves an int result.
 VA(0x005bdfe0, 0x4E)
 DC_ADDRESS(0x16654c, 0x54)
 MAC_ADDRESS(0x1b3414, 0x4c)
@@ -659,10 +622,8 @@ void town::GiveSpells(hero* forceHero) const
         if (!HasBuilding(MAGE_GUILD_ID, true))
             continue;
         if (townType == eTownConflux && HasBuilding(HOLY_GRAIL_ID, true)) {
-            // SoD 3.1 (replaced in Complete): the Conflux grail taught every
-            // enabled spell. English 3.2 and Complete add the wisdom level
-            // bound and the Titan's Lightning Bolt exclusion: the two tests
-            // behind the disabled-mask one. The rest is the SoD body.
+            // SoD 3.1 (replaced in Complete): The Grail taught every enabled
+            // spell. Version 3.2 applies Wisdom and excludes Titan's Lightning Bolt.
             for (int spell = 0; spell < kNumSpells; ++spell) {
                 if (SpellDisabledMask[spell])
                     continue;
@@ -692,16 +653,16 @@ DC_LOC(1020, 30)
 void town::View(int bAlreadyFaded)
 {
     bEnteringTown = 1;
-    if (giHighMemBuffer + 0x514 > 0xb54)
+    if (giHighMemBuffer + 1300 > 2900)
         gAdvDisposeLevel = 2;
-    else if (giHighMemBuffer + 0x514 > 0x320)
+    else if (giHighMemBuffer + 1300 > 800)
         gAdvDisposeLevel = 1;
 
     gpTownManager->SetTown(this);
     gpExec->CallManager(gpTownManager);
 
     int heroId = gpTownManager->currTown->occupyingHero;
-    if (heroId != -1) {
+    if (heroId != eHeroNone) {
         hero* visitingHero = gpGame->GetHero(heroId);
         if (visitingHero->playerOwner == giCurWatchPlayer)
             gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
@@ -734,8 +695,6 @@ void town::Deallocate()
     playerOwner = -1;
 }
 
-// Dreamcast town.cpp:1106 calls town::PlaceInMap after moving the garrison
-// hero to the visiting slot.
 VA(0x005be390, 0xB7)
 DC_ADDRESS(0x16682c, 0x38)
 MAC_ADDRESS(0x1b389c, 0x74)
@@ -750,16 +709,11 @@ void town::remove_garrison_hero()
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
-// Exchanges the two resident heroes, removes the departing visitor from the
-// acting player's roster and map cell, broadcasts the hide change, then
-// places the departing garrison hero on the town tile. The two
-// adventure-view latches are cleared only when the hidden hero was both
-// current and locally owned. Dreamcast splits the exchange over lines
-// 1115-1117 (std::swap here); DC 1124 constructs the hide message and sends
-// it on one line with no recorded local.
+// Hide the visitor in the garrison and move the former garrison hero
+// onto the map.
 VA(0x005be450, 0x1AC)
 DC_ADDRESS(0x166864, 0xea)
-MAC_ADDRESS(0x1b3910, 0x1ac)  // anchor-global
+MAC_ADDRESS(0x1b3910, 0x1ac)
 DC_LOC(1111, 34)
 void town::SwapHeroes()
 {
@@ -788,14 +742,11 @@ void town::SwapHeroes()
         }
     }
 
-    // Dreamcast town.cpp:1143 retains the ordinary town::PlaceInMap call.
     PlaceInMap(pGarrisonHero->id, playerOwner, false);
 }
 
-// SoD 0x6d0440 puts the four scalar locals before the prohibited mask.
-// The same SpellID indexes the traits and goes into the town's spell
-// array. With an int and casts at the two stores, Complete retains a
-// bitset::_Tidy call that it expands with the SpellID loop.
+// Assign fixed spells first, then draw from the remaining spells by
+// weight. Reserve one extra spell at each level for the Tower library.
 VA(0x005be600, 0x32A)
 DC_ADDRESS(0x166950, 0x214)
 MAC_ADDRESS(0x1b3abc, 0x298)
@@ -808,12 +759,10 @@ void town::initialize_spells(const TownExtra* townSetup)
     SpellID spell;
     std::bitset<kNumSpells> prohibited;
     for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
-        // Complete builds this mask one bit at a time with set(position,bool).
         prohibited[spell] =
             SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
     }
 
-    // DC town.cpp:1192 names reference::operator= at the tail.
     for (level = 1; level <= 5; ++level) {
         for (slot = 0; slot < gSpellLimits[level - 1] + 1; ++slot) {
             totalWeight = 0;
@@ -860,9 +809,6 @@ void town::initialize_spells(const TownExtra* townSetup)
     set_spells_available();
 }
 
-// SoD puts count at -8 and initializes level at -12 after clearing
-// the array (0x6d0811). Only the loop uses level. Declaring both at
-// function scope makes Complete expand another HasBuilding in BuildBuilding.
 DC_ADDRESS(0x166b64, 0xa4)
 MAC_ADDRESS(0x1b3d54, 0xe8)
 DC_LOC(1206, 14)
@@ -872,7 +818,7 @@ void town::set_spells_available()
     memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
     for (int level = 1; level <= mageLevel; level++) {
         count = gSpellLimits[level - 1];
-        if (townType == eTownTower && HasBuilding(EXTRA_1_ID, true))
+        if (townType == eTownTower && HasBuilding(LIBRARY_ID, true))
             count++;
         while (count > 0
                && townSpells[level - 1][count - 1] == eSpellNone)
@@ -881,17 +827,15 @@ void town::set_spells_available()
     }
 }
 
-// Keep the requested building separate from the installed result: upgrading
-// a horde changes the result, while population and later building checks
-// still use the request.
+// A horde building may be upgraded automatically. Population changes
+// still depend on the requested building.
 VA(0x005be930, 0x330)
 DC_ADDRESS(0x166c08, 0x2ce)
-MAC_ADDRESS(0x1b3e3c, 0x3a0)  // body (built-mask OR) + order-map
+MAC_ADDRESS(0x1b3e3c, 0x3a0)
 DC_LOC(1226, 81)
 type_building_id town::create_building(type_building_id building)
 {
     int slot;
-    // Dreamcast CodeView names this short local `dwelling`.
     short dwelling;
     type_building_id built = building;
     populationMask |= bitNumber[building];
@@ -975,19 +919,9 @@ void town::destroy_extra_capitol()
     }
 }
 
-// Dreamcast town.cpp:2087 copies the mask before the building loop.
-// Dreamcast's scopes and rows give the statement shapes below: unbraced
-// arms at lines 1353/1355, 1367 and 1385 (one scope each), a braced body at
-// 1378 (a coincident pair), and the cell fetched on line 1372 before
-// ConvertObject on 1373. The locals are the unoptimized SoD 3.1 game's
-// (versions/sod-chs-2000, 0x6d0fb0: one /Od frame slot per local, in
-// declaration order): hadFort, hadCapitol, then built from create_building,
-// and ONE hero pointer, declared behind the cell block, that both
-// special-effect arms assign. That declaration order takes this body from
-// 99.58% to exact.
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
-MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global
+MAC_ADDRESS(0x1b43ac, 0x420)
 OD_ADDRESS(0x6d0fb0, 0x2a5)
 DC_LOC(1340, 70)
 type_building_id town::BuildBuilding(int buildingId,
@@ -1012,7 +946,7 @@ type_building_id town::BuildBuilding(int buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == eTownTower && buildingId == EXTRA_1_ID)
+    if (townType == eTownTower && buildingId == LIBRARY_ID)
         set_spells_available();
     GiveSpells(NULL);
 
@@ -1027,7 +961,7 @@ type_building_id town::BuildBuilding(int buildingId,
     }
 
     if (townType == eTownTower) {
-        if (buildingId == EXTRA_0_ID)
+        if (buildingId == WATCHTOWER_ID)
             gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, false);
         if (buildingId == HOLY_GRAIL_ID) {
             gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
@@ -1112,10 +1046,8 @@ bool town::CanBuildDock() const
     return boatX != TOWN_DOCK_SITE_NONE;
 }
 
-// Dreamcast town.cpp:1491 calls is_legal_building and HasBuilding.
 // Dead in retail (never read; SoD 3.1 /Od 0x6d15f0, unconfirmed in Complete):
-// 10 stored into a first local ahead of the assignment and never read, a named
-// constant (name ours); Dreamcast leaves lines 1474..1477 unrecorded there.
+// The compiler substitutes 10 directly for the local constant.
 VA(0x005bf4f0, 0x7A)
 DC_ADDRESS(0x167388, 0x52)
 MAC_ADDRESS(0x1b4b80, 0xa0)
@@ -1134,8 +1066,6 @@ void town::CalcNumLevelArchers(int* numArchers, int* archerLevel)
     *numArchers = archerCount;
 }
 
-// DC 1503/1504 preserve castle, citadel, then zero, as a conditional
-// result.
 VA(0x005bf570, 0x86)
 DC_ADDRESS(0x1673dc, 0x7c)
 MAC_ADDRESS(0x1b4c20, 0x8c)
@@ -1149,8 +1079,6 @@ long town::get_castle_growth_bonus(TCreatureType creature) const
     return 0;
 }
 
-// Dreamcast town.cpp:1517 names HasBuilding for the first hall check;
-// all five source checks use the same built/active Town.h accessor.
 VA(0x005bf600, 0xC6)
 DC_ADDRESS(0x167458, 0x7c)
 MAC_ADDRESS(0x1b4cac, 0x130)
@@ -1174,8 +1102,6 @@ short town::get_gold_income(bool include_silo) const
     return income;
 }
 
-// Dreamcast town.cpp:1539 calls HasBuilding for the dwelling and matching
-// horde building.
 VA(0x005bf6d0, 0x97)
 DC_ADDRESS(0x1674d4, 0x70)
 MAC_ADDRESS(0x1b4ddc, 0x14c)
@@ -1194,8 +1120,6 @@ type_building_id town::get_horde(long dwelling) const
     return MAX_BUILDING_TYPE;
 }
 
-// Dreamcast town.cpp:1560 calls HasBuilding for the horde-bonus gate;
-// both active-mask checks use that same header boundary.
 VA(0x005bf770, 0x9E)
 DC_ADDRESS(0x167544, 0x8e)
 MAC_ADDRESS(0x1b4f28, 0x138)
@@ -1215,9 +1139,6 @@ long town::get_horde_bonus(long dwelling) const
     return bonus;
 }
 
-// Mac get_statue_of_legion_bonus calls get_castle_growth_bonus; inlined here.
-//
-// Evidence: get_statue_of_legion_bonus fits the SoD 3.1 jump table.
 VA(0x005bf810, 0xE2)
 MAC_ADDRESS(0x1b5060, 0xc0)
 long town::get_statue_of_legion_bonus(long dwelling) const
@@ -1233,9 +1154,8 @@ long town::get_statue_of_legion_bonus(long dwelling) const
     return bonus;
 }
 
-// Dreamcast town.cpp:1593 calls Town.h get_location and game::get_cell.
-// Complete checks wielded Legion artifacts in the tier cases, while the
-// older Dreamcast calls hero::HasArtifact.
+// Only equipped Legion pieces count. A visiting hero may already be
+// on the town's map cell before occupyingHero is set.
 VA(0x005bf900, 0x258)
 DC_ADDRESS(0x1675d4, 0x172)
 MAC_ADDRESS(0x1b5120, 0x2f4)
@@ -1293,26 +1213,8 @@ long town::get_legion_bonus(long dwelling) const
     return bonus;
 }
 
-// Complete applies castle growth before Legion bonuses (retail +0x69,
-// Mac 0x1b54dc..0x1b5508); DC's older 1663/1669 order is different.
-// Keep the canonical castle, assembled-Legion and individual-Legion calls.
-// The assembled getter's const qualifier is inferred from this const caller;
-// both retained bonus helpers remain exact with that connected interface.
-//
-// The generator-bonus term reads the member directly:
-// - Retail loads it as a 16-bit word (`mov ax, word ptr [esi+4*eax+0x144]`),
-//   which VC6 emits for a member operand narrowed at its use. The inlined
-//   by-value long accessor Dreamcast proves (?get_generator_bonus@town@@QBAJJ@Z,
-//   Town.h:305) always gives a dword load here, also through a short local
-//   (97.89%); only a `const long&` return, which that name rules out, narrows.
-// - The term is Complete-only: Dreamcast's body (town.cpp:1639..1674) has no
-//   generator bonus, so no native body shows the accessor called at this site.
-// - In the Dreamcast corpus the accessor is referenced from townmgr.obj only;
-//   town.obj's own members (and ai_player.obj, philai.obj) never call it.
-// - Mac 0x1b55cc loads the full word and adds it at 0x1b55dc before narrowing
-//   in either spelling, so it does not separate them.
-// The accessor stays the header helper its outside callers use
-// (set_bonus_display).
+// Compute growth for the highest dwelling built at this tier. The
+// Grail's bonus includes all other growth bonuses.
 VA(0x005bfb60, 0x266)
 DC_ADDRESS(0x167748, 0xfe)
 MAC_ADDRESS(0x1b5414, 0x1fc)
@@ -1337,7 +1239,6 @@ short town::get_growth_rate(short dwelling) const
     }
 
     for (slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        // Retail retains this HasBuilding call; DC also names the helper.
         if (HasBuilding(g_hordeBuildings[slot], true)
             && const_horde_effects[townType][slot].dwelling == dwelling) {
             growth += const_horde_effects[townType][slot].bonus;
@@ -1393,7 +1294,6 @@ void town::change_generator_bonus(TCreatureType creature, long change)
         generator_bonus[slot + kNumCreatureTypesPerTown] += change;
 }
 
-// DC retains vector-reference parameters; both native caller ABIs agree.
 static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards);
 static void show_creature_rewards(const town* this_town,
@@ -1426,15 +1326,11 @@ static void show_building_rewards(const town* this_town,
     rewards.clear();
 }
 
-// The first count belongs to the outer sentence; only subsequent rewards
-// append a count after their separator. One shared count local.
-// The qualifier is the MAKELONG(creature, count) pair GiveBlackBoxReward and
-// give_event_reward pack; HIWORD/LOWORD give retail's `shr 16` and word read
-// from the signed long member Dreamcast records (a plain `>> 16` on it is an
-// arithmetic shift, 99.45%).
+// The message format supplies the first count. Include the others
+// immediately before the corresponding creature names.
 VA(0x005c0400, 0x26F)
 DC_ADDRESS(0x167a8c, 0x1b0)
-MAC_ADDRESS(0x1b5970, 0x220)  // anchor-caller (give_event_reward)
+MAC_ADDRESS(0x1b5970, 0x220)
 DC_LOC(1760, 27)
 static void show_creature_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
@@ -1464,14 +1360,11 @@ static void show_creature_rewards(const town* this_town,
     rewards.clear();
 }
 
-// Population is updated before writing each reward, and the eight-row
-// dialog flush is checked after every dwelling iteration, including a
-// zero-bonus one. Complete translates all 44 building IDs despite the legacy
-// event-ID table's 41-entry row stride. DC names exclude_mask and
-// reward_mask and proves a const event reference.
+// Retail bug: The event loop tests 44 bits, but each row of building
+// IDs has only 41 entries. Bits 41 through 43 index past the row.
 VA(0x005bfeb0, 0x369)
 DC_ADDRESS(0x167c3c, 0x32c)
-MAC_ADDRESS(0x1b5b90, 0x3f4)  // anchor-callgraph + arity (ret 4)
+MAC_ADDRESS(0x1b5b90, 0x3f4)
 DC_LOC(1793, 88)
 void town::give_event_reward(const TTownEvent& thisEvent)
 {
@@ -1534,15 +1427,8 @@ void town::give_event_reward(const TTownEvent& thisEvent)
         show_creature_rewards(this, rewards);
 }
 
-// Dreamcast (line 1889, ahead of initialize_buildings at 1914) and Mac
-// (0x1b5f84 before 0x1b604c) define it here. VC6 emits a file-static body
-// only behind the first function that uses it, so SoD 3.1 (0x6d3140) and
-// Complete (0x5c0c90) link it after initialize_buildings.
-// Written as the /Od SoD 3.1 body (0x6d3140) has it: one bounds test, then
-// an early return per condition, each flag read through its own NewmapCell
-// bitfield. Retail folds the two flag tests into one load of the +0xc word.
 // Dead in retail (never read; SoD 3.1 /Od 0x6d3140, unconfirmed in Complete):
-// the terrain copied into a local nothing reads (name ours).
+// The water test reads GroundSet again after copying it to terrain.
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
@@ -1566,7 +1452,6 @@ static bool check_shipyard_square(town* current_town, long x, long y)
     return true;
 }
 
-// DC locals: disabled_buildings and built_mask.
 VA(0x005c08c0, 0x3CE)
 DC_ADDRESS(0x167ff4, 0x33c)
 MAC_ADDRESS(0x1b604c, 0x440)
@@ -1585,8 +1470,8 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         && !gpGame->sMapHeader.m_victoryCondition.IsGrailTarget(current_town))
         disabled_buildings |= bitNumber[HOLY_GRAIL_ID];
 
-    current_town->boatX = -1;
-    current_town->boatY = -1;
+    current_town->boatX = town::TOWN_DOCK_SITE_NONE;
+    current_town->boatY = town::TOWN_DOCK_SITE_NONE;
     if (!(gTownEligibleBuildMask[current_town->townType] & bitNumber[DOCK_ID])
         || (!check_shipyard_square(current_town, current_town->mapX - 1,
                                    current_town->mapY + 2)
@@ -1595,7 +1480,7 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
         disabled_buildings |= bitNumber[DOCK_ID];
 
     if (town_setup->bCustomBuildings) {
-        // Editor masks have 41 columns; canonical building masks have 44.
+        // Convert the editor's 41 building slots to the game's 44 IDs.
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (town_setup->BuildingDisabledMask & bitNumber[i]) {
                 j = g_eventBuildingIds[current_town->townType][i];
@@ -1613,6 +1498,8 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
             if (town_setup->BuildingBuiltMask & bitNumber[i]) {
                 j = g_eventBuildingIds[current_town->townType][i];
                 built_mask |= bitNumber[j];
+                // Retail bug: An unused slot maps to MAX_BUILDING_TYPE,
+                // one entry past the end of the inclusion table's row.
                 built_mask |= town::included_buildings[current_town->townType][j];
             }
         }
@@ -1644,12 +1531,8 @@ static void initialize_buildings(town* current_town, const TownExtra* town_setup
     }
 }
 
-// Inlined into town::initialize. Its custom army path additionally resolves
-// the map format's negative random-tier IDs; DC's older body copied those
-// creature IDs directly. DC initialize_army names the mutable get_army body
-// at every site, including the troop-count read at town.cpp:2025. DC proves
-// both initializers are file-static, in the source order
-// initialize_buildings, initialize_army, town::initialize.
+// A custom army can specify a random creature tier. Negative IDs encode
+// the tier and whether to use its upgrade.
 DC_ADDRESS(0x168330, 0xfc)
 MAC_ADDRESS(0x1b648c, 0x1ac)
 DC_LOC(2017, 40)
@@ -1730,12 +1613,7 @@ void town::initialize(const TownExtra* town_setup)
     initialize_spells(town_setup);
 }
 
-// DC records three scopes here and no more: the for statement and the if
-// statement, coincident at line 2089, and the if's arm at line 2090. A
-// braced body adds a block that coincides with its statement's scope
-// (docs/matching/dc-line-tables.md), so neither body is braced. Lines
-// 2087, 2089 and 2090 are the copy, the test and the update; VC6's bytes
-// are the same with or without the braces in all three expansions.
+// Include the lower buildings replaced by upgrades.
 DC_ADDRESS(0x168494, 0x6e)
 MAC_ADDRESS(0x1b66f4, 0x104)
 DC_LOC(2084, 8)
@@ -1747,12 +1625,9 @@ void town::update_full_building_mask()
             full_building_mask |= included_buildings[townType][i];
 }
 
-// DC names the short parameter building_id and the 64-bit local
-// building_mask. Its source rows retain TownAlreadyBuiltOn,
-// is_legal_building, CanBuildDock and get_building_mask.
 VA(0x005c0d20, 0x13D)
 DC_ADDRESS(0x168504, 0x158)
-MAC_ADDRESS(0x1b67f8, 0x19c)  // anchor-global
+MAC_ADDRESS(0x1b67f8, 0x19c)
 DC_LOC(2097, 34)
 bool town::can_build(short building_id) const
 {
@@ -1776,11 +1651,8 @@ bool town::can_build(short building_id) const
     return false;
 }
 
-// Dreamcast town.cpp:2141/2147 calls is_legal_building and CanBuildDock.
-// Complete reads the full dword parameter and its exact symbol encodes int;
-// Dreamcast's older interface records short building_id.
-//
-// Evidence: the type_building_id parameter fits the SoD 3.1 jump table.
+// Check whether the town can meet the prerequisites eventually, counting
+// both the buildings it has and those it may build.
 VA(0x005c0e60, 0xC0)
 DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
@@ -1802,8 +1674,6 @@ bool town::can_ever_build(type_building_id building_id) const
     return false;
 }
 
-// Dreamcast town.cpp:2188 calls CanBuildDock (Mac retains the call); town
-// type and the tutorial flag are read in the loop.
 VA(0x005c0f20, 0x156)
 DC_ADDRESS(0x168714, 0x18a)
 MAC_ADDRESS(0x1b6a8c, 0x180)
@@ -1845,8 +1715,6 @@ int* town::get_build_cost_array(type_building_id building) const
     return DwellingCosts[townType][building - DWELLING_0_ID];
 }
 
-// Evidence: the array parameters of both get_build_cost overloads fit the SoD
-// 3.1 jump table.
 VA(0x005c10f0, 0x8A)
 DC_ADDRESS(0x1688f0, 0x1e)
 MAC_ADDRESS(0x1b6c74, 0x40)
@@ -1924,6 +1792,8 @@ void town::set_legal_buildings(__int64 disabled_buildings)
     legal_buildings = gTownEligibleBuildMask[townType] & ~disabled_buildings;
 }
 
+// Dead in retail (never called; SoD 3.1 /Od 0x6d3d90, unconfirmed in Complete):
+// Tests whether the map disables a building normally available here.
 DC_ADDRESS(0x168a50, 0x48)
 DC_LOC(2300, 3)
 bool town::is_disabled(type_building_id building) const
@@ -1933,9 +1803,6 @@ bool town::is_disabled(type_building_id building) const
     return (gTownEligibleBuildMask[townType] & bitNumber[building]) != 0;
 }
 
-// Dreamcast town.cpp:2328 calls town::PlaceInMap. Complete's recruit
-// alignment differs from the older Dreamcast get_alignment call at line
-// 2338.
 VA(0x005c12e0, 0xC9)
 DC_ADDRESS(0x168a98, 0xbc)
 MAC_ADDRESS(0x1b6e58, 0xc4)
@@ -1957,7 +1824,6 @@ void town::hire(hero* new_hero, long player_id)
     gpGame->replace_recruit(player_id, recruitSlot);
 }
 
-// Dreamcast town.cpp:2346 calls Town.h get_location while placing the hero.
 VA(0x005c13b0, 0x83)
 DC_ADDRESS(0x168b54, 0x4c)
 MAC_ADDRESS(0x1b6f1c, 0x88)
@@ -1987,8 +1853,6 @@ const char* town::GetTypeName() const
     return townManager::GetTownTypeName(townType);
 }
 
-// This ordinary non-const twin returns the same selected army address as the
-// const overload; both fold to one retail body (Mac keeps them separate).
 DC_ADDRESS(0x168bd0, 0x28)
 MAC_ADDRESS(0x1b6fdc, 0x44)
 DC_LOC(2375, 3)
@@ -2028,10 +1892,6 @@ type_building_id town::UpgradedDwellingID(type_building_id id)
 static void InitializeBuildingCosts(int* costs,
                                     const std::vector<char*>& resource);
 
-// The three build-cost tables town.h declares, defined here because this
-// is the compiland that fills them. Their .bss extents chain exactly
-// (0x6a80f8 + 17*7*4 = 0x6a82dc, + 9*9*7*4 = 0x6a8bb8 = included_buildings,
-// + 9*44*8 = 0x6a9818, + 9*14*7*4 = 0x6aa5e0).
 DATA(0x006a80f8)
 int town::NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 DATA(0x006a82dc)
@@ -2083,8 +1943,6 @@ bool town::InitializeBuildingCostsTables()
     return true;
 }
 
-// Dreamcast keeps the static helper after the table loader. VC6 expands
-// all three calls in the loader even with this definition order.
 DC_ADDRESS(0x168d50, 0xac)
 MAC_ADDRESS(0x1b71e4, 0xa4)
 DC_LOC(2476, 11)
@@ -2100,5 +1958,4 @@ static void InitializeBuildingCosts(int* costs,
     costs[6] = atoi(resource[6]);
 }
 
-// COMDAT pairing: bitset<48>::set(pos, bool).
 VA_COMPGEN(0x00506780, 0x60, BITSET_SET, Bitset48)

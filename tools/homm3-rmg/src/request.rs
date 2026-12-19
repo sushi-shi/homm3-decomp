@@ -12,7 +12,7 @@ use std::{
 };
 
 /// Number of player colours, obtained from the shared C++ declaration.
-pub const PLAYER_COUNT: usize = raw::RMG_PLAYER_COUNT as usize;
+pub const PLAYER_COUNT: usize = raw::kNumPlayers as usize;
 
 /// A playable colour, distinct from a template's player slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

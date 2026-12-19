@@ -128,7 +128,7 @@ callee's parameter or the written field fixes.
 | `EMBType` | Reuse | `NormalDialog` takes an integer `iMBType`. No callers or button cases support names for values 8 and 9. |
 | `EDialogReturnType` | Reuse | `DIALOG_RETURN_OK/CANCEL` for button ids 0x7802/0x7801 (the handlers already test those names) and `DIALOG_RETURN_TIMEOUT` for the 9999 dialog return. |
 | `EWindowDrawIds` | Reuse | `0xffff0001, 0xffff` (and `-0xffff, 0xffff`) draw ranges. Not used for `TSubWindow`'s inverted `m_lowId(0xffff)`/`m_highId(0xffff0001)` empty-range initializer. |
-| `EWindowMetrics` | Reuse | The 800x600 desktop extent and the 1600-byte pitch (`WINDOW_SCREEN_WIDTH * 2`) in `bitmapBorder::zBufferDraw`. Not applied to unrelated 800/600 values. |
+| `EWindowMetrics` | Reuse | `SCREEN_WIDTH` and `SCREEN_HEIGHT` name the 800 by 600 game surface. The 16-bit pixel pitch in `bitmapBorder::zBufferDraw` is `SCREEN_WIDTH * 2`. |
 | `creature_seqid` | Reuse | `army::PlayAnimation(sequence, ...)` and `m_currFrameType` in `fly.cpp`. |
 | `ECombatDirection`, `EFacing` | Reuse | `path.cpp`'s literal direction and facing values; `(direction + 3) % COMBAT_DIRECTION_COUNT`. The `8`-direction count for two-hex creatures has no name and stays. |
 | `SpellID` (then `ESpellId`) for `get_spell_time` | Reuse | `get_spell_time` indexes `m_spellInfluence` by spell id; `72` = `SPELL_BIND` in `path.cpp`. 23 other literal call sites (ai, findpath) are not reviewed. |

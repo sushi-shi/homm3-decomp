@@ -161,6 +161,8 @@ enum EGeneralTextIndex {
     // Separator between the final two rewards from a town event.
     GENERAL_TEXT_LIST_AND = 142,
     GENERAL_TEXT_FROM_HERO_FORMAT = 143,
+    GENERAL_TEXT_RESIST_MANY = 144,
+    GENERAL_TEXT_RESIST_ONE = 145,
     GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT = 146,
     GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT = 147,
     GENERAL_TEXT_TEACHES_FRAGMENT = 148,
@@ -570,7 +572,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_DISEASE_MANY_FORMAT = 555,
     GENERAL_TEXT_DISPEL_BENEFICIAL_SPELLS_FORMAT = 556,
     GENERAL_TEXT_BLIND_FORMAT = 557,
-    GENERAL_TEXT_MISFORTUNE_FORMAT = 558,
+    GENERAL_TEXT_CREATURE_CURSE_FORMAT = 558,
     GENERAL_TEXT_PETRIFY_ONE_FORMAT = 559,
     GENERAL_TEXT_PETRIFY_MANY_FORMAT = 560,
     GENERAL_TEXT_BIND_FORMAT = 561,
@@ -781,11 +783,12 @@ enum EGeneralTextIndex {
 // terminates each row in place.
 class TTextResource : public resource {
 public:
-    typedef std::vector<char*> TTextVector;
     TTextResource();
     TTextResource(const char* name, int size, const char* data);
     virtual ~TTextResource();
     virtual int get_memory_usage() const;
+
+    typedef std::vector<char*> TTextVector;
 
     // Loki h3maped uses this count to search the compass direction names.
     // @dc-declaration-only: 0x19ea
@@ -811,12 +814,13 @@ SIZE(TTextResource, 48);
 // rows can have different numbers of tab-separated cells.
 class TSpreadsheetResource : public resource {
 public:
-    typedef std::vector<char*> TStringVector;
-    typedef std::vector<TStringVector*> TArray;
     TSpreadsheetResource();
     TSpreadsheetResource(const char* name, int size, const char* data);
     virtual ~TSpreadsheetResource();
     virtual int get_memory_usage() const;
+
+    typedef std::vector<char*> TStringVector;
+    typedef std::vector<TStringVector*> TArray;
 
     DC_ADDRESS(0x05088c, 0x18)
     DC_LOC(108, 2)

@@ -11,8 +11,11 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-// Retail initial spell traits retain sample names, effects and flags before
-// sptraits.txt supplies localized text, costs and probabilities.
+// The sound, effect and flags precede the text, costs and probabilities
+// loaded from SPTRAITS.TXT.
+//
+// Evidence: Loki exports akSpellTraits at 0x84206a0. Only InitializeSpellTraits
+// at 0x817c57a and the public reference use the private array at 0x841dd60.
 DATA(0x00685450)
 TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
     { 0, "SummBoat.wav", eSpellEffectNone, 0x100002, NULL, NULL, 0, const_invalid_school, { 0, 0, 0, 0 }, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { NULL, NULL, NULL, NULL } },
@@ -100,19 +103,12 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
 
 DATA(0x00687f58) const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;
 
-// One row per spell effect (spelldefs.h): its .def sprite, its
-// Immersion effect and its overlay placement word (83 rows of 12 bytes).
-// The table is spelldefs.obj's, not spells.obj's: it is the object's only
-// .rdata (game 0x641e08, between spellbookwindow's and spells' data;
-// campaign editor 0x48b130; map editor 0x542890), and its strings open
-// the object's .data right before g_spellTraitsImp in all three images
-// (game 0x684c00..0x685450, campaign editor 0x4bd771..0x4bdfc8, map
-// editor up to 0x58fa18). Neither editor links spells.cpp or reads the
-// table; LINK keeps it with the object. It is defined behind the spell
-// traits: VC6 creates an object's sections in reverse definition order,
-// so only there do its .rdata and its string literals come ahead of
-// g_spellTraitsImp's .data; defined ahead of the traits, its strings
-// follow the traits' strings instead.
+// The combat code reads these sprites, Immersion effects and placement flags.
+//
+// Both editors retain this table even though they omit spells.cpp.
+// Placing it after the spell traits gives the observed string order in
+// all three images. The table starts at 0x641e08 in the game, 0x48b130
+// in the campaign editor and 0x542890 in the map editor.
 DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
     { "C10spW.def", "Prayer", 256 },
     { "C11spA0.def", "Lightning_Bolt", 2 },
@@ -200,7 +196,7 @@ DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] 
 };
 
 static void InitializeSpellTraits(
-    int id, const std::vector<char*, std::allocator<char*> >& resource);
+    int id, const TSpreadsheetResource::TStringVector& resource);
 
 VA(0x0059e060, 0x30)
 DC_ADDRESS(0x14e278, 0x50)
@@ -236,19 +232,19 @@ bool InitializeSpellTraitsTable()
     int row = 0;
     int spell = 0;
     row += 5;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < kNumAdventureSpells; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
         spell++;
         row++;
     }
     row += 3;
-    for (i = 0; i < 60; i++) {
+    for (i = 0; i < kNumCombatSpells; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
         spell++;
         row++;
     }
     row += 3;
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < kNumCreatureEffects; i++) {
         InitializeSpellTraits(spell, resource->GetRow(row));
         spell++;
         row++;
@@ -260,7 +256,6 @@ bool InitializeSpellTraitsTable()
 
 namespace {
 
-// CodeView names the setter parameter pStr. This loader owns a private string class.
 class TAutoStrPtr {
 public:
 
@@ -291,14 +286,14 @@ DC_ADDRESS(0x14e39c, 0x362)
 MAC_ADDRESS(0x18e8f4, 0x3a4)
 DC_LOC(335, 90)
 static void InitializeSpellTraits(
-    int id, const std::vector<char*, std::allocator<char*> >& resource)
+    int id, const TSpreadsheetResource::TStringVector& resource)
 {
+    // Loki SpellDefs.cpp:336..417 checks 32 columns and starts AI values
+    // at 24 and descriptions at 28. Conflux adds one town column.
     assert(id >= 0 && id < kNumSpellsAndCreatureEffects);
     assert(resource.size() >= 33);
     TSpellTraits& traits = g_spellTraitsImp[id];
 
-    // The three string owners carry Dreamcast's local-static names
-    // (aNameAutoStrs, aAbbNameAutoStrs, aDescAutoStrs in InitializeSpellTraits).
     DATA_COMPGEN_GUARD(0x006a3650, spellStringsGuard, aNameAutoStrs)
     DATA(0x006a350c)
     static TAutoStrPtr aNameAutoStrs[kNumSpellsAndCreatureEffects];
@@ -326,42 +321,42 @@ static void InitializeSpellTraits(
         traits.m_school = static_cast<TSpellSchool>(traits.m_school | eSchoolAir);
 
     int i;
-    int column = 7;
-    for (i = 0; i <= 3; ++i) {
-        traits.m_manaCost[i] = atoi(resource[column]);
-        ++column;
+    int col = 7;
+    for (i = 0; i <= eMasteryExpert; ++i) {
+        traits.m_manaCost[i] = atoi(resource[col]);
+        ++col;
     }
 
-    assert(column == SPELL_TRAITS_COLUMN_POWER_FACTOR);
-    traits.m_power_factor = atoi(resource[column++]);
+    assert(col == 11);
+    traits.m_power_factor = atoi(resource[col++]);
 
-    assert(column == SPELL_TRAITS_COLUMN_MASTERY_BONUS);
-    for (i = 0; i <= 3; ++i) {
-        traits.m_mastery_bonus[i] = atoi(resource[column]);
-        ++column;
+    assert(col == 12);
+    for (i = 0; i <= eMasteryExpert; ++i) {
+        traits.m_mastery_bonus[i] = atoi(resource[col]);
+        ++col;
     }
 
-    assert(column == SPELL_TRAITS_COLUMN_TOWN_CHANCE);
-    for (i = 0; i < 9; ++i) {
-        traits.m_townGetsItChance[i] = atoi(resource[column]);
-        ++column;
+    assert(col == 16);
+    for (i = 0; i < kNumTownTypes; ++i) {
+        traits.m_townGetsItChance[i] = atoi(resource[col]);
+        ++col;
     }
 
-    assert(column == SPELL_TRAITS_COLUMN_AI_VALUE);
-    for (i = 0; i <= 3; ++i) {
-        traits.m_AI_value[i] = atoi(resource[column]);
-        ++column;
+    assert(col == 25);
+    for (i = 0; i <= eMasteryExpert; ++i) {
+        traits.m_AI_value[i] = atoi(resource[col]);
+        ++col;
     }
 
     DATA(0x006a3798)
-    static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][4];
-    assert(column == SPELL_TRAITS_COLUMN_DESCRIPTION);
-    for (i = 0; i <= 3; ++i) {
+    static TAutoStrPtr aDescAutoStrs[kNumSpellsAndCreatureEffects][kNumMasteries + 1];
+    assert(col == 29);
+    for (i = 0; i <= eMasteryExpert; ++i) {
         aDescAutoStrs[id][i].set(
-            new char[strlen(resource[column]) + 1]);
-        strcpy(aDescAutoStrs[id][i].get(), resource[column]);
+            new char[strlen(resource[col]) + 1]);
+        strcpy(aDescAutoStrs[id][i].get(), resource[col]);
         traits.m_description[i] = aDescAutoStrs[id][i].get();
-        ++column;
+        ++col;
     }
 }
 

@@ -6,6 +6,9 @@
 #include "hexcell.h"
 #include "terrain.h"
 
+// Dead in retail (never used; SoD 3.1 /Od 0x5e2580, confirmed in Complete):
+// maxMoves and bLiteralTarget are ignored. The stack's speed normally
+// limits movement and Bind prevents it altogether.
 VA(0x005239d0, 0x96)
 DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
@@ -16,7 +19,6 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, bool bMoveUnlimited, boo
         return 0;
     int moves = (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
         ? GetSpeed() : 99;
-    // Dreamcast path.cpp:36/40 names these two army header helpers.
     if (get_spell_time(eSpellBind))
         moves = 0;
     int found = gpSearchArray->FindCombatPath(this, get_controlling_side(),
@@ -48,7 +50,8 @@ unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetInde
     unsigned retMask = Is(creatureDoubleWide) ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int wDummy;
-    int dirs = Is(creatureDoubleWide) ? 8 : 6;
+    int dirs = Is(creatureDoubleWide)
+        ? COMBAT_DIRECTION_WIDE_LOWER + 1 : COMBAT_DIRECTION_COUNT;
     unsigned bit = 1;
     for (int i = 0; i < dirs; i++) {
         if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &wDummy))
@@ -66,6 +69,12 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
 {
     if (!combatManager::ValidHex(currIndex))
         return 0;
+    // Attack directions around a double-wide stack. A is currIndex.
+    //
+    //       facing left          facing right
+    //         5  6  0              5  6  0
+    //       4  [<][A] 1          4  [A][>] 1
+    //         3  7  2              3  7  2
     int other = currIndex;
     if (sMonInfo.attributes & creatureDoubleWide) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
@@ -87,7 +96,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
                                                      COMBAT_DIRECTION_EAST);
                     break;
             }
-            if (other == -1)
+            if (other == combatManager::INVALID_HEX_INDEX)
                 return 0;
             *testCellIndex = GetAdjacentCellIndex(other, direction);
         }
@@ -96,7 +105,8 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
     }
     if (!combatManager::ValidHex(*testCellIndex))
         return 0;
-    if (iLiteralIndex != -1 && *testCellIndex != iLiteralIndex)
+    if (iLiteralIndex != combatManager::INVALID_HEX_INDEX
+            && *testCellIndex != iLiteralIndex)
         return 0;
     hexcell* hc = &gpCombatManager->cell[*testCellIndex];
     switch (criteria) {
@@ -124,7 +134,7 @@ DC_LOC(238, 14)
 int army::GetAdjacentCellIndex(int currIndex, int direction) const
 {
     if (!combatManager::ValidHex(currIndex))
-        return -1;
+        return combatManager::INVALID_HEX_INDEX;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         direction = (facing == FACING_RIGHT)
             ? COMBAT_DIRECTION_NORTHWEST : COMBAT_DIRECTION_NORTHEAST;
@@ -141,8 +151,6 @@ OD_ADDRESS(0x5e2ae0, 0x7f)
 DC_LOC(259, 16)
 long army::get_adjacent_hex(long hex, long direction) const
 {
-    // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
-    // adjustment.
     if (Is(creatureDoubleWide)) {
         if (facing == FACING_LEFT) {
             if (direction >= COMBAT_DIRECTION_SOUTHWEST)
@@ -164,7 +172,7 @@ DC_LOC(278, 14)
 int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 {
     if (!combatManager::ValidHex(currIndex))
-        return -1;
+        return combatManager::INVALID_HEX_INDEX;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         direction = COMBAT_DIRECTION_NORTHWEST;
     else if (direction == COMBAT_DIRECTION_WIDE_LOWER)
@@ -185,11 +193,11 @@ int OppositeDirection(int direction)
     return COMBAT_DIRECTION_WIDE_UPPER;
 }
 
-// The blocked-direction mask is searched in a source-proven priority order:
-// vertical targets distinguish odd/even staggered rows, then diagonal and
-// horizontal targets prefer the nearest heading. No retained Complete RVA or
-// fabricated caller is assigned to this ordinary legacy member.
+// Dead in retail (never called; SoD 3.1 /Od 0x5e2c50, unconfirmed in Complete):
+// Try unblocked directions toward the destination first. The row
+// parity breaks vertical ties.
 DC_ADDRESS(0x10cd50, 0x4a8)
+OD_ADDRESS(0x5e2c50, 0x79F)
 DC_LOC(480, 239)
 int army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {

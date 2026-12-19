@@ -564,8 +564,8 @@ pub fn select_transition(
             return true;
         }
         let entry = raw::ROCK_FRAMES[usize::from(tile.frame)];
-        (entry.m_flipX != 0) == transition.reflection.flip_x
-            && (entry.m_flipY != 0) == transition.reflection.flip_y
+        entry.m_flipX == transition.reflection.flip_x
+            && entry.m_flipY == transition.reflection.flip_y
     });
     let key = transition.shape as usize * 4
         + if fixed {
@@ -847,8 +847,8 @@ mod tests {
             let tile = select_transition(Terrain::Rock, transition, None, &mut rng).unwrap();
             let entry = raw::ROCK_FRAMES[usize::from(tile.frame())];
             assert_eq!(entry.m_groundShape, raw::SHAPE_N_W_HARD);
-            assert_eq!(entry.m_flipX != 0, flip_x);
-            assert_eq!(entry.m_flipY != 0, flip_y);
+            assert_eq!(entry.m_flipX, flip_x);
+            assert_eq!(entry.m_flipY, flip_y);
             assert_eq!(tile.reflection(), Reflection::default());
             let checkpoint = rng.checkpoint();
             assert_eq!(

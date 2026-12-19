@@ -28,14 +28,13 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
-// The file-name pointer and the threshold/creature pairs are both
-// hiscore.obj-owned retail data. The pair table is defined in full below
-// (118 rows of two shorts) and GetMonType reads it.
 DATA(0x0067f1f0)
-static const char* HISCORE_FILENAME =
+char* HISCORE_FILENAME =
     DATA_COMPGEN(0x0067f4d0, highScoreFileName, "HiScore.dat");
-DATA(0x0067f1f4) static int iLastSpot[2] = { -1, -1 };
-// Initial contents recovered from the pinned Complete image.
+DATA(0x0067f1f4) int iLastSpot[2] = { -1, -1 };
+
+// Each row gives the highest score still shown as that creature.
+// Campaign scores are divided by five before this lookup.
 DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 4, 42 },
     { 8, 28 },
@@ -156,11 +155,13 @@ DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 397, 83 },
     { 32767, 13 }
 };
-// Retail keeps a second threshold/creature table directly after the first:
-// 62 descending score thresholds and a {-1, -1} terminator (0x67f3d4 up to
-// the "HiScore.dat" literal at 0x67f4d0). No retail instruction or datum
-// references it; the name is descriptive, not recovered.
-DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
+
+// Dead in retail (never read; confirmed in Complete): The second
+// table runs in descending score order. No caller identifies its mode.
+//
+// Evidence: Its 62 rows end immediately before lastIMHoverID in
+// Dreamcast hiscore.obj. The entire region matches Windows.
+DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[62][2] = {
     { 9999, 1 },
     { 5800, 15 },
     { 5600, 29 },
@@ -222,21 +223,18 @@ DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
     { 440, 114 },
     { 420, 115 },
     { 400, 116 },
-    { 0, 117 },
-    { -1, -1 }
+    { 0, 117 }
 };
 
-// Name fits retail's .bss order; no native spelling.
+// Evidence: The active window pointer has a layout-constrained, inferred name.
 DATA(0x006991c0) static THighScoreWindow* g_highScoreDialog;
 
-// Dreamcast attributes the implicit class-end destructors to hiscore.cpp
-// at lines 256 and 382. Both dialogs are used only by this manager.
+// The name-entry dialog uses a single edit field.
 class CHighScoreEdit : public textEntryWidget {
 public:
     CHighScoreEdit* m_nextEdit;
     CHighScoreEdit* m_prevEdit;
 
-    // DC takes a writable text pointer, an int colour and font::EJustify.
     VA(0x004e96a0, 0x62)
     DC_ADDRESS(0x0d8d2c, 0xa0)
     DC_LOC(179, 4)
@@ -267,7 +265,7 @@ public:
 
         short shiftState = GetKeyState(VK_SHIFT);
         // Dead in retail (never read; SoD 3.1 /Od 0x584cc0, unconfirmed in Complete):
-        // this edit still checks Shift like CMPEdit, but has no Tab handler.
+        // This edit checks Shift like CMPEdit but does not handle Tab.
         bool shift = false;
         if (HIWORD(shiftState))
             shift = true;
@@ -276,7 +274,6 @@ public:
         return result;
     }
 
-    // Shares CMPEdit's two edit-link bodies, which have the same offsets.
     DC_ADDRESS(0x0d8e08, 0x28)
     MAC_ADDRESS(0x10c110, 0x40)
     DC_LOC(225, 12)
@@ -299,7 +296,6 @@ public:
             parentWindow->SetFocus(m_prevEdit->id);
     }
 
-    // Shares CMPEdit's forwarding body.
     DC_ADDRESS(0x0d8e58, 0x18)
     MAC_ADDRESS(0x10afb0, 0x20)
     DC_LOC(252, 5)
@@ -322,50 +318,51 @@ public:
         LAST_WIDGET = 503
     };
 
-    // First text-entry field; the wider PC base places it at +0x50.
     CHighScoreEdit* field1;
     textWidget* header1;
     textWidget* rollover;
 
-    // DC names the three CHeroWindowEx-tail pointers at +0x4c/+0x50/+0x54;
-    // Complete's CHeroWindowEx is four bytes wider, putting them at
-    // +0x50/+0x54/+0x58.
+    // Type the player's name directly into the score dialog.
+    //
+    // Evidence: The Dreamcast dialog handles a virtual keyboard
+    // through a separate WindowHandler.
     DC_ADDRESS(0x0d8ebc, 0x290)
     DC_LOC(293, 34)
     CHSInputDlg(int maxChars1)
-        : CHeroWindowEx(284, 194, 232, 212,
+        : CHeroWindowEx((SCREEN_WIDTH - 232) / 2,
+                        (SCREEN_HEIGHT - 212) / 2, 232, 212,
                         SAVEBACK | DROP_SHADOW)
     {
-        // Dead in retail (never read; SoD 3.1 /Od 0x584871, unconfirmed in
-        // Complete): one zeroed int ahead of the widget list. Name inferred.
+        // Dead in retail (never read; SoD 3.1 /Od 0x584871, unconfirmed in Complete):
+        // A zero-initialized local precedes the widget list.
         int unused = 0;
         Widgets.reserve(3);
         Widgets.push_back(new bitmapBorder(
             0, 0, width, height, BACKGROUND_ID,
             DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
-            0x800));
+            widget::BITMAP_BORDER));
 
         field1 = new CHighScoreEdit(
             18, 105, 199, 23, maxChars1,
             DATA_COMPGEN(0x00691210, highScoreInputEmptyText, ""),
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
             font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
-            0x100, 0, 7, 5);
+            widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
         header1 = new textWidget(
             13, 13, 205, 100, (*GameText)[GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT],
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-            font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
+            font::WHITE, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(field1);
         Widgets.push_back(header1);
         Widgets.push_back(new button(
             84, 143, 64, 32, OKAY_ID,
             DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
-            0, 1, false, KEYCODE_ENTER, 2));
+            0, 1, false, KEYCODE_ENTER, widget::BUTTON));
 
         rollover = new textWidget(
             8, 186, 216, 18, NULL,
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-            font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
+            font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
         Widgets.push_back(rollover);
 
         AddWidgetsToMessageStream();
@@ -374,9 +371,6 @@ public:
         field1->SetAutoDraw(true);
     }
 
-    // DC CHSInputDlg::WindowHandler (hiscore.cpp:371) creates VRKeyboard,
-    // copies its result to the edit, then synthesizes dialog close. Complete
-    // uses native text entry through the inherited CHeroWindowEx::WindowHandler.
     VA(0x004e9740, 0x4E)
     DC_ADDRESS(0x0d914c, 0x44)
     MAC_ADDRESS(0x10af38, 0x78)
@@ -405,10 +399,7 @@ public:
         return 0;
     }
 
-    // DC360/362 rejects an active empty field, then DC366 returns success.
-    // OnWidgetDeselect names this ordinary helper at DC338; inlined. Its DC
-    // public is QAA_NXZ (bool); SH4 debug types expose the underlying byte as
-    // unsigned char.
+    // An active name field must contain at least one character.
     DC_ADDRESS(0x0d91cc, 0x38)
     DC_LOC(357, 10)
     bool OnOK()
@@ -476,6 +467,8 @@ highScoreManager::~highScoreManager()
 {
 }
 
+// CampHigh.txt supplies the defaults before this read. A short
+// HiScore.dat overwrites only the bytes the read returns.
 VA(0x004e90a0, 0x66)
 DC_ADDRESS(0x0d7b28, 0x5e)
 MAC_ADDRESS(0x10a7d4, 0xa4)
@@ -496,7 +489,6 @@ int highScoreManager::Open(int newPriority)
     return 0;
 }
 
-// Shares the empty close body.
 DC_ADDRESS(0x0d7b88, 0x44)
 MAC_ADDRESS(0x10a878, 0x4)
 DC_LOC(711, 2)
@@ -504,7 +496,6 @@ void highScoreManager::Close()
 {
 }
 
-// Shares the zero-return body.
 DC_ADDRESS(0x0d7bcc, 0x4)
 MAC_ADDRESS(0x10a87c, 0x8)
 DC_LOC(721, 2)  // DC stub
@@ -520,17 +511,11 @@ OD_ADDRESS(0x584390, 0x64)
 DC_LOC(732, 4)
 void highScoreManager::ViewHiScore()
 {
-    // DC733/734 retains this modal call.
     THighScoreWindow high_score_window;
     high_score_window.DoModal();
 }
 
-// Inlined into AddScoreToHighScore, its sole use.
-
-// Dreamcast hiscore.cpp:738 names WriteHighScores and preserves its
-// 351-byte cBuf local even in the VMU port; Complete writes the PC file
-// path with its flags, error handler and full score table. Inlined in both
-// callers.
+// Save both lists after adding a result or restoring the defaults.
 DC_ADDRESS(0x0d7bf4, 0x46)
 MAC_ADDRESS(0x10a8bc, 0xc4)
 DC_LOC(738, 28)
@@ -552,6 +537,13 @@ void WriteHighScores()
     }
 }
 
+// Higher scores move ahead of lower scores. Ties stay behind the
+// existing entries. Cheating puts a result straight into row 11.
+//
+//     insert at rank 3 (example)
+//     rank      1   2   3   4    ...   10   11
+//     before    A   B   C   D    ...    J    K
+//     after     A   B  new  C    ...    I    J
 VA(0x004e91d0, 0x4CC)
 DC_ADDRESS(0x0d7c3c, 0x1d0)
 MAC_ADDRESS(0x10a980, 0x5b8)
@@ -611,7 +603,8 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
 VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
 
-// Evidence: the TCreatureType return fits the SoD 3.1 jump table.
+// Evidence: Chinese SoD's jump table fits the TCreatureType return.
+// Dreamcast's earlier declaration returns int.
 VA(0x004e9830, 0x48)
 DC_ADDRESS(0x0d7e0c, 0x2e)
 MAC_ADDRESS(0x10afd0, 0x54)
@@ -630,27 +623,26 @@ TCreatureType highScoreManager::GetMonType(int iScore, int iScoreType)
     return monsterType;
 }
 
-// Mac retains this source-local wrapper between GetMonType and
-// THighScoreWindow's constructor. The constructor and the score-reset
-// handler call it for both icon families. It loads the score, resolves the
-// monster type, and returns the selected object's image name.
+// Both the initial display and the reset action obtain each creature
+// image through the map's object types.
+//
+// Evidence: Mac 0x10b024 and Chinese SoD 0x585710 retain this helper.
 MAC_ADDRESS(0x10b024, 0x60)
 static const char* highScoreCreatureImageName(int index, int scoreType)
 {
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
-    int monsterType = highScoreManager::GetMonType(score, scoreType);
+    TCreatureType monsterType = highScoreManager::GetMonType(score, scoreType);
     CObjectType* type = gpGame->worldMap.get_type(MONSTER, monsterType);
     return type->ImageName.c_str();
 }
 
-// Four controls precede two 11-icon score families, each calling the
-// source-local image-name helper (inlined).
+// Build both lists up front. Only the selected list starts visible.
 VA(0x004e9880, 0x506)
 DC_ADDRESS(0x0d7e3c, 0x5c4)
 MAC_ADDRESS(0x10b084, 0x684)  // vtable/global/widget/resource xrefs
 DC_LOC(858, 72)
 THighScoreWindow::THighScoreWindow()
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     button* okay;
     int i;
@@ -665,27 +657,26 @@ THighScoreWindow::THighScoreWindow()
     okay = new button(
         726, 346, 41, 199, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0067f538, highScoreExitButton, "HiScExt.def"),
-        0, 1, false, KEYCODE_ENTER, 2);
+        0, 1, false, KEYCODE_ENTER, widget::BUTTON);
     okay->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okay);
     Widgets.push_back(new button(
         726, 114, 41, 199, RESET_ID,
         DATA_COMPGEN(0x0067f52c, highScoreResetButton, "HiScRes.def"),
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         31, 114, 41, 199, CAMPAIGN_ID,
         DATA_COMPGEN(0x0067f520, highScoreCampaignButton, "HiScCam.def"),
-        0, 1, false, KEYCODE_C, 2));
+        0, 1, false, KEYCODE_C, widget::BUTTON));
     Widgets.push_back(new button(
         31, 346, 41, 199, STANDARD_ID,
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
-        0, 1, false, KEYCODE_S, 2));
+        0, 1, false, KEYCODE_S, widget::BUTTON));
 
     memset(CreatureFrames, 0, sizeof(CreatureFrames));
     for (i = 0; i < 11; ++i) {
         // Dead in retail (never read; SoD 3.1 /Od 0x58535b, unconfirmed in
-        // Complete): the row's record, which the image-name helper reads
-        // again itself.
+        // Complete): highScoreCreatureImageName looks up the row again.
         highScoreManager::HighScoreRec& rec =
             gpHighScoreManager->m_highScores[1][i];
         Creatures[1][i] = new iconWidget(
@@ -698,7 +689,7 @@ THighScoreWindow::THighScoreWindow()
     }
     for (i = 0; i < 11; ++i) {
         // Dead in retail (never read; SoD 3.1 /Od 0x58543e, unconfirmed in Complete):
-        // the record reference is bound for each row and not used.
+        // The helper looks up each campaign row again too.
         highScoreManager::HighScoreRec& rec =
             gpHighScoreManager->m_highScores[0][i];
         Creatures[0][i] = new iconWidget(
@@ -728,8 +719,6 @@ THighScoreWindow::THighScoreWindow()
     }
 }
 
-// DC941/943 owns this update/dialog pair. ViewHiScore calls the ordinary
-// helper at DC734; inlined.
 DC_ADDRESS(0x0d8400, 0x22)
 MAC_ADDRESS(0x10b708, 0x44)
 DC_LOC(940, 5)
@@ -739,7 +728,6 @@ void THighScoreWindow::DoModal()
     gpWindowManager->DoDialog(this, HighScoreWindowHandler, 0);
 }
 
-// DC 0xd92c8 proves destructor -> conditional operator-delete.
 VA_COMPGEN(0x004e9d90, 0x21, SCALAR_DELETING_DTOR, THighScoreWindow)
 
 VA(0x004e9dc0, 0x81)
@@ -755,9 +743,12 @@ THighScoreWindow::~THighScoreWindow()
     }
 }
 
-// The two numeric columns are asymmetric: a STANDARD sheet shows m_days
-// at x=0x213 in a 0x34-wide box and m_score again at 0x259, while a
-// campaign sheet shows the score alone at 0x213 in a 0x7a-wide box.
+// The two lists share a header row and a 50-pixel row spacing.
+// Campaign scores fill the space used for two numbers on a single map.
+//
+//      x (pixels)   88    163       303         531       601
+//      standard    Rank   Player    Land        Days      Score
+//      campaign    Rank   Player    Campaign    [    Score    ]
 VA(0x004e9e50, 0x372)
 DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)
@@ -809,7 +800,7 @@ void THighScoreWindow::Update()
     }
 
     for (int i = 0; i < 11; ++i) {
-        int color = iLastSpot[bIsStandard] == i
+        font::TColor color = iLastSpot[bIsStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
         highScoreManager::HighScoreRec& currentRec =
@@ -819,22 +810,22 @@ void THighScoreWindow::Update()
                 i + 1);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
-            0x58, 0x35 + i * 0x32, 0x3a, 0x1a, font::TColor(color),
+            0x58, 0x35 + i * 0x32, 0x3a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_playerName, gpWindowManager->screenBitmap,
-            0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, font::TColor(color),
+            0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         medFont->DrawBoundedString(
             currentRec.m_land, gpWindowManager->screenBitmap,
-            0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, font::TColor(color),
+            0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                 bIsStandard ? currentRec.m_days : currentRec.m_score);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
-            0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
+            0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, color,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         if (bIsStandard) {
@@ -843,15 +834,16 @@ void THighScoreWindow::Update()
                     currentRec.m_score);
             medFont->DrawBoundedString(
                 gText, gpWindowManager->screenBitmap,
-                0x259, 0x35 + i * 0x32, 0x34, 0x1a, font::TColor(color),
+                0x259, 0x35 + i * 0x32, 0x34, 0x1a, color,
                 font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
     }
 }
 
-// Dreamcast hiscore.cpp:1014-1031 names UpdateCreatures and owns its
-// update/draw tail. Complete interleaves hide/hide/show for each of eleven
-// rows, replacing the Dreamcast port's separate hide and five-row show loops.
+// Switch all eleven rows before redrawing the selected list.
+//
+// Evidence: Dreamcast shows five rows at a time. Windows hides both
+// icons in each row, then shows the one for the selected list.
 DC_ADDRESS(0x0d8848, 0x126)
 MAC_ADDRESS(0x10bc94, 0xe8)
 DC_LOC(1014, 18)
@@ -876,6 +868,10 @@ MAC_ADDRESS(0x10bd7c, 0x300)
 DC_LOC(1034, 151)
 static int HighScoreWindowHandler(message& msg)
 {
+    // Dead in retail (never read; confirmed in Complete): The hover
+    // ID starts at -1 and is never updated.
+    DATA(0x0067f4cc) static int lastIMHoverID = -1;
+
     bool endDialog = false;
     PollSound();
 
@@ -887,9 +883,7 @@ static int HighScoreWindowHandler(message& msg)
             msg.codeY = DIALOG_RETURN_OK;
             break;
         }
-
-    }
-    else if (msg.id == MESSAGE_WIDGET) {
+    } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
@@ -902,6 +896,8 @@ static int HighScoreWindowHandler(message& msg)
 
                     WriteHighScores();
 
+                    // Reset replaces the images but keeps the last highlighted
+                    // row and the per-row animation counters.
                     for (int row = 0; row < 11; ++row) {
                         g_highScoreDialog->Creatures[1][row]->SetSprite(
                             highScoreCreatureImageName(row, 1));
@@ -927,8 +923,7 @@ static int HighScoreWindowHandler(message& msg)
                 UpdateCreatures();
             }
         }
-    }
-    else {
+    } else {
         unsigned long now = GameTime::Get();
         if (GameTime::Elapsed(now, g_highScoreDialog->lLastServe) > 200) {
             g_highScoreDialog->lLastServe = now;
@@ -959,5 +954,4 @@ static int HighScoreWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// COMDAT pairing: vector<widget*>::reserve.
 VA_COMPGEN(0x004ea630, 0x9F, VECTOR_RESERVE, widget)

@@ -1,4 +1,3 @@
-// 21 functions in link order.
 #include "va.h"
 
 #include <string.h>
@@ -16,22 +15,16 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The background snapshot textEntryWidget hangs off saveBack@0x54.
-// Retail keeps NO out-of-line body for any of it - every method is
-// inlined into its single textntry.cpp call site (SetAutoDraw 0x5bbac0
-// opens with `push 0x3c` and closes with the vtable store + the
-// `[+0x38]=0` flag; SaveBackground 0x5bba70 carries Save's `[+0x38]=1`
-// and Grab verbatim; Draw 0x5bb400 reads the flag inline). Extent
-// PROVEN 0x3c by that allocation size against Bitmap16Bit's 0x38;
-// vtable 0x642d8c = {0x557310, 0x55d0f0, 0x44e240}, its own scalar
-// deleting destructor over Bitmap16Bit's two inherited slots.
-
+// When no background image is supplied, the first draw saves the pixels
+// under the field. Later draws restore them before writing the new text.
+//
+// Evidence: SetAutoDraw at 0x5bbac0 allocates 0x3c bytes. The flag after
+// the Bitmap16Bit base is set by Save and tested by Draw.
 class CTextEntrySave : public Bitmap16Bit {
 private:
     bool m_saved;  // +0x38
 
 public:
-    // ()
     DC_ADDRESS(0x16370c, 0x44)
     DC_LOC(38, 4)
     CTextEntrySave(int w, int h) : Bitmap16Bit(w, h) { m_saved = false; }
@@ -57,7 +50,7 @@ textEntryWidget::textEntryWidget() : textWidget()
     bufferSize = 0;
     textBack = NULL;
     displayOffset = 0;
-    style = 0x100;
+    style = TEXT_ENTRY_WIDGET;
     focus = false;
     autoDraw = false;
     // DC lines 63 and 69 both initialize textBack; the intervening stores
@@ -81,7 +74,7 @@ textEntryWidget::textEntryWidget(
     : textWidget(textEntryWidgetX, textEntryWidgetY,
                  textEntryWidgetWidth, textEntryWidgetHeight,
                  textString, textFontName, static_cast<font::TColor>(color),
-                 textEntryWidgetId, justification, 0, 0x100)
+                 textEntryWidgetId, justification, 0, TEXT_ENTRY_WIDGET)
 {
     cursorIndex = 0;
     autoDraw = false;
@@ -127,8 +120,7 @@ textEntryWidget::~textEntryWidget()
         delete saveBack;
 }
 
-// DC SetFocus publics encode bool for this base and both
-// CMPEdit/CHighScoreEdit overrides; focus keeps its separate byte.
+// Evidence: the DC base method and both derived edits take bool.
 VA(0x005bab50, 0x49)
 DC_ADDRESS(0x162b50, 0x6c)
 MAC_ADDRESS(0x1afa24, 0x7c)
@@ -144,6 +136,8 @@ void textEntryWidget::SetFocus(bool state)
     }
 }
 
+// Keypad digits arrive in the high byte after conversion. Reject braces
+// in ordinary text because the font uses them to change colors.
 VA(0x005baba0, 0xA4)
 DC_ADDRESS(0x162bbc, 0x6e)
 MAC_ADDRESS(0x1afaa0, 0xa4)
@@ -195,37 +189,11 @@ char textEntryWidget::GetCharPressed(message& msg)
     return pressed;
 }
 
-// ORDER-MAP 2026-08-14, exhaustive over the seam. The ten carve rows
-// 0x5bac50..0x5bbac0 that sit between GetCharPressed and textresource's
-// first row take textntry.cpp's remaining DC roster in source-line
-// order with no leftovers on either side, and the retail vtable
-// 0x642d40 independently pins nine of the ten to a slot:
-
-//   0x5bac50 1277  line 213  OnKeyPress          slot 15
-//   0x5bb150  678  line 335  Main                slot  2
-//   0x5bb400  596  line 477  Draw                slot  4
-//   0x5bb660  743  line 568  SetupDisplayString  (non-virtual)
-//   0x5bb950  208  line 628  SetText             slot 13
-//   0x5bba20   34  line 635  IgnoreKey           slot 16
-//   0x5bba50    8  line 648  OnSetFocus          slot 10
-//   0x5bba60    8  line 653  OnKillFocus         slot 11
-//   0x5bba70   68  line 658  SaveBackground      slot 18
-//   0x5bbac0  130  line 666  SetAutoDraw         slot 17
-
-// The flanks are attributed: 0x5ba8d0 and 0x5bbb50 are both cinit rows
-// (guard 0x6abaa0 + atexit), the excluded class. The five CTextEntrySave
-// rows and the DC default constructor have no retail row at all - the
-// first four are inlined at their single call sites (see the class
-// above), the sdd is the far COMDAT 0x557310, and nothing in the image
-// constructs a default textEntryWidget.
-
-// One derived class exists: thirteen byte-identical vtables (0x63a578,
-// 0x63d4bc, 0x63ebf4, 0x640054, ...) reproduce 0x642d40 slot for slot
-// except 0 / 15 / 16 and run past slot 18, i.e. a header-defined
-// subclass that overrides OnKeyPress and IgnoreKey. That is also the
-// uniqueness proof for the two bodies below that it does NOT override:
-// slot 15's 0x5bac50 is referenced exactly once image-wide.
-
+// Edit a working copy, then update the text and visible range together.
+// The parent receives a selection message for each accepted keystroke.
+//
+// Evidence: the methods from OnKeyPress through SetAutoDraw follow DC
+// source order. The Windows vtable at 0x642d40 identifies the overrides.
 VA(0x005bac50, 0x4FD)
 DC_ADDRESS(0x162c2c, 0x2fe)
 MAC_ADDRESS(0x1afb44, 0x38c)
@@ -250,22 +218,22 @@ int textEntryWidget::OnKeyPress(message& msg)
         cursorIndex = static_cast<unsigned short>(strlen(cCore));
 
     switch (msg.codeX) {
-        case KEYCODE_KP_1:
+        case KEYCODE_END:
             cursorIndex = static_cast<unsigned short>(strlen(cCore));
             break;
 
-        case KEYCODE_KP_7:
+        case KEYCODE_HOME:
             cursorIndex = 0;
             break;
 
-        case KEYCODE_KP_DECIMAL:
+        case KEYCODE_DELETE:
             if (cursorIndex < strlen(cCore)) {
                 strcpy(cTemp, &cCore[cursorIndex + 1]);
                 strcpy(&cCore[cursorIndex], cTemp);
             }
             break;
 
-        case KEYCODE_KP_4:
+        case KEYCODE_LEFT:
             if (cursorIndex > 0) {
                 cursorIndex--;
                 if (cursorIndex < displayOffset)
@@ -273,7 +241,7 @@ int textEntryWidget::OnKeyPress(message& msg)
             }
             break;
 
-        case KEYCODE_KP_6:
+        case KEYCODE_RIGHT:
             if (cursorIndex < strlen(cCore))
                 cursorIndex++;
             break;
@@ -300,8 +268,12 @@ int textEntryWidget::OnKeyPress(message& msg)
                     strcpy(cCore, cTemp);
                     cursorIndex++;
                     if (type != DISPLAY_TYPE_SCROLLED) {
-                        // Chinese SoD cancels the two extra lines returned
-                        // by its font. English SoD and Complete use the count directly.
+                        // Retail bug: this measures Text before the insertion.
+                        // A character that overflows the box can get through.
+                        //
+                        // Chinese SoD subtracts the two extra lines returned
+                        // by its font. English SoD and Complete use the count
+                        // directly.
                         int lines = Font->LineLength(Text.c_str(), textWidth);
                         if (lines > textLines) {
                             strcpy(cCore, cCoreSave);
@@ -405,8 +377,7 @@ int textEntryWidget::Main(message& msg)
             if (hitX >= x && hitY >= y && hitX < x + width
                 && hitY < y + height) {
                 if (!focus) {
-                    // DC textntry.cpp:448 proves the unused local
-                    // `message setFocus` and its default construction.
+                // Evidence: DC records the unused message setFocus here.
                     message setFocus;
                     if (parentWindow)
                         parentWindow->SetFocus(id);
@@ -455,6 +426,8 @@ void textEntryWidget::Draw() const
         int len = strlen(cDisplay);
         while (Font->LineWidth(cDisplay) > textWidth)
             cDisplay[--len] = 0;
+        // Retail bug: the caret still uses its index in the full string,
+        // even though the displayed substring starts at displayOffset.
         if (focus)
             Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
                 parentWindow->x + textX, parentWindow->y + textY,
@@ -478,6 +451,13 @@ void textEntryWidget::Draw() const
     }
 }
 
+// In scrolling mode, shift the left edge until the text through the
+// character at the insertion point fits.
+//
+//            displayOffset    cursorIndex
+//                  |           |
+//    Text     abcde[fghijklmnopqrs]tuv
+//                  <--- visible -->
 VA(0x005bb660, 0x2E7)
 DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)

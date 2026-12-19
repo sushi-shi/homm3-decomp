@@ -195,7 +195,6 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | `bitmap816.cpp:293` | `800, 600, 1600` screen extent and pitch | shared library unit without `window.h`; adding the include is an include-set change |
 | `hero.cpp:3707` | `m_field64 = m_widgets.back()` on the still-empty vector reads before its storage | retail behaviour (the header already documents the read) |
 | `textresource.cpp` | `TTextResource::getSize` adds the string count, not bytes; the quote-unescape `memcpy` overlaps | retail behaviour |
-| `scenarioinfo.cpp` | widget ids 338..387 and hotspot ids stay numeric | they belong to `TSingleSelectionWindow`'s DC id enum, not yet mapped |
 
 ### Coverage after batch 2
 

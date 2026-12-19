@@ -1,6 +1,6 @@
 // DoCampaignWindow opens this chooser before selecting a campaign page.
 //
-// The unit is absent from Dreamcast. Its name is inferred from its role
+// Evidence: The unit is absent from Dreamcast. Its name is inferred from its role
 // and its position between button and campaignbrief in the Windows image.
 #include "va.h"
 
@@ -20,10 +20,10 @@
 DATA(0x00660dc8)
 static int g_campaignSetHoverId = -1;
 
-// The first two plates use immediate coordinates. The other three use
-// the same four-short layout as the main and game-type menus.
+// Only the Restoration of Erathia, custom campaign and exit buttons
+// have stored rectangles. The constructor places the others directly.
 //
-// Complete loads the fields with movsx at 0x456ec0. In SoD the first
+// Evidence: Complete loads the fields with movsx at 0x456ec0. In SoD the first
 // rectangle starts on an eight-byte boundary at 0x7b1240 after the
 // type_func_button vtable. VC6 gives a record this alignment and a
 // short array only four. The type and field names are inferred.
@@ -38,10 +38,10 @@ DATA(0x0063bbf0) static const TCampaignSetButtonRect g_campaignSetRoeRect = { 49
 DATA(0x0063bbf8) static const TCampaignSetButtonRect g_campaignSetCusRect = { 554, 358, 169, 110 };
 DATA(0x0063bc00) static const TCampaignSetButtonRect g_campaignSetExitRect = { 576, 464, 126, 108 };
 
-// The four reserved slots cover a partial installation. Complete adds
-// the Armageddon's Blade plate and grows the vector.
+// Reserve room for four buttons. A full installation adds a fifth
+// for Armageddon's Blade.
 //
-// Mac 0x21e104 stores each plate in the same frame slot. In Chinese SoD
+// Evidence: Mac 0x21e104 stores each plate in the same frame slot. In Chinese SoD
 // the widget pointer conversion precedes the allocation temporaries.
 // A separate assignment reverses their order and changes the Windows
 // frame. The final plate still copies and increments the widget ID.
@@ -49,7 +49,7 @@ VA(0x00456ec0, 0x337)
 MAC_ADDRESS(0x21e104, 0x4cc)
 OD_ADDRESS(0x4a10c0, 0x378)
 t_campaign_type_window::t_campaign_type_window()
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     Widgets.reserve(4);
 

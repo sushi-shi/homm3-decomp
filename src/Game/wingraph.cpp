@@ -4,8 +4,8 @@
 #include "platform.h"
 #include <ddraw.h>
 #include <string.h>
-// Dead in retail (debug build only; SoD 3.1, unconfirmed in Complete): the
-// header of AppPaint's trace.
+// Dead in retail (debug build only; SoD 3.1 /Od 0x72ecf0, unconfirmed in
+// Complete): format AppPaint's trace of the invalid rectangle.
 #ifdef _DEBUG
 #include <stdio.h>
 #endif
@@ -19,69 +19,51 @@
 #include "mousemgr.h"
 #include "palette.h"
 #include "resourcemanager.h"
+#include "screen.h"
 #include "smackmgr.h"
 #include "soundmgr.h"
 #include "winmgr.h"
 
-// DC's PixelFormat, one complete SDK object. GetPixelFormat writes all
-// 32 bytes; its masks are members, not separate mousemgr-owned globals.
+// DirectDraw supplies all three color masks when it creates the display.
 DATA(0x0068c850) DDPIXELFORMAT PixelFormat = {
     sizeof(DDPIXELFORMAT), DDPF_RGB
 };
-// Private desktop metrics, written as one consecutive triple by
-// GetDesktopInfo's three GetDeviceCaps calls (BITSPIXEL, HORZRES, VERTRES)
-// and read back by the two six-byte accessors below. Descriptive names from
-// those API queries; the original storage names are not recovered.
+// GetDesktopInfo replaces these defaults with the desktop settings.
 DATA(0x0068c870)
 static int g_desktopBitsPerPixel = 16;
 DATA(0x0068c874)
-static int g_desktopWidth = 800;
+static int g_desktopWidth = SCREEN_WIDTH;
 DATA(0x0068c878)
-static int g_desktopHeight = 600;
+static int g_desktopHeight = SCREEN_HEIGHT;
 
-// DirectDraw's lifecycle cells. The primary/back surfaces are public because
-// the blitters consume them; the DirectDraw and clipper interfaces remain
-// private to this compiland.
-// Defined with zeros, in this order: retail lays them out behind
-// wingraph's walk-ordered .bss in definition order (docs/vc6/data-layout.md),
-// and Dreamcast's wingraph.cpp keeps lpDD .. MouseWorkSurface in its .data
-// in the same order.
+// Drawing and video playback share the front and back buffers.
 DATA(0x006aacb4) static int g_switchingDisplayMode = 0;
 DATA(0x006aacb8) static IDirectDraw* lpDD = NULL;
 DATA(0x006aacbc) IDirectDrawSurface* lpFrontBuffer = NULL;
 DATA(0x006aacc0) IDirectDrawSurface* lpBackBuffer = NULL;
-// mousemgr's LoadFrame targets, wingraph.obj's in Dreamcast and in retail.
-// DC's MouseSurface family uses Surface4/DDSURFACEDESC2. Complete instead
-// creates all three through IDirectDraw::CreateSurface in DDInitGraphics
-// (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
-// surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
-// was an incorrect cross-platform type bridge, not an SDK size exception.
+// Evidence: DDInitGraphics creates these through IDirectDraw v1.
+// LoadFrame uses the 108-byte DDSURFACEDESC. DC uses Surface4 instead.
 DATA(0x006aacc4) IDirectDrawSurface* MouseSurface = NULL;
 DATA(0x006aacc8) IDirectDrawSurface* SaveMouseSurface = NULL;
 DATA(0x006aaccc) IDirectDrawSurface* MouseWorkSurface = NULL;
 DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper = NULL;
 
-// Dreamcast winmgr.cpp:112. This shared bitmap references
-// the locked DirectDraw back surface. heroWindowManager::Open reads its
-// Width/Height/Pitch/map at +0x24/+0x28/+0x2c/+0x30; those interior addresses
-// are not independent globals. DirectDraw surface creation/recovery updates
-// the same object's reference.
+// InitWin and the window manager's screen bitmap both refer to the
+// locked back buffer. Refresh both addresses whenever it is locked again.
 DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
 
-// Players.pal and game.pal results stored by oldmain, before any dialogs:
-// wingraph.obj's in Dreamcast and in retail's .bss.
+// The player and game palettes are loaded before the first dialog.
 DATA(0x006aaca8) TPalette16* gPlayerPalette;
 DATA(0x006aacac) TPalette24* gPlayerPalette24;
 DATA(0x006aacb0) TPalette16* gGamePalette;
 
-// The two player-colour painters, the first rows of wingraph.obj. Both copy
-// the LAST 32 palette entries - the player-colour range - out of the
-// Players.pal resource oldmain loaded, indexed by player: 32 RGB555 words
-// for the 16-bit target, 32 RGB triples for the 24-bit one. The +0x1c
-// source bias is the resource head both TPalette16 and TPalette24 carry,
-// and the destination offsets (0x1c0 and 0x2bc) fix entry 224 as the
-// range's first colour in each layout. DC proves unsigned short* and
-// TPalette24& parameters.
+// Players.pal holds one block of 32 colors for each player. Both
+// overloads replace the last 32 entries in the destination palette.
+//
+//      0                         224        255
+//      +-------------------------+------------+
+//      |      unchanged          |   player   |
+//      +-------------------------+------------+
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
@@ -104,22 +86,10 @@ void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
            32 * 3);
 }
 
-// DC DDSD and DDCleanUpWinGraphics are (static) procedures of this file.
-// SoD 3.1 /Od calls DDCreateSurface (0x72cbb0) and DDInitGraphics
-// (0x72e6f0) without incremental-link jumps, so they are file-local as
-// well. mousemgr.h declares the static DDSetFullScreenStatus its
-// mouseManager friendship names.
-//
-// Every DDSD call passes __FILE__ and __LINE__, so each function that
-// makes one starts with a #line giving the line of its opening brace in
-// the original WINGRAPH.CPP. Evidence: SoD 3.1's /ZI build passes
-// __LINE__ as a per-function line variable (0x8181a4..0x8181cc, holding
-// the brace's line) plus an offset, and Complete's literals are the same
-// sums, so both builds had the same line numbers. They also give the
-// source order Dreamcast's line table shows: DDCreatePrimary 100,
-// DDSetupClipper 120, DDInitGraphics 145, RobAppBlit 204,
-// DDRestoreFrontBuffer 336, DDBlitFromFront 466, DDBlit 526,
-// DDCreateSurface 585, DDCreateMouseSurfaces 635, DDCleanUpWinGraphics 874.
+// Evidence: DC and the SoD 3.1 /Od call sites identify these file-local
+// helpers. The #line directives preserve the source lines that DirectDraw
+// error messages report. The Chinese per-function line values at
+// 0x8181a4..0x8181cc plus their offsets agree with Complete.
 static void DDSD(int iDDErr, char* cFile, int iLine);
 static void DDCleanUpWinGraphics();
 static IDirectDrawSurface* DDCreateSurface(unsigned long width,
@@ -128,11 +98,8 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
 static void DDInitGraphics();
 static void DDCreateMouseSurfaces();
 
-// DDCreatePrimary and DDSetupClipper are ordinary source-static helpers.
-// DC DDInitGraphics calls them at 231/247, on opposite sides of the pixel
-// format publication; inlined in DDInitGraphics, with v1 interfaces in place
-// of the port's Surface4 API. The WinCE DDSetupClipper body is empty, while
-// the PC clipper calls are live.
+// Evidence: DC calls DDCreatePrimary and DDSetupClipper on opposite
+// sides of the pixel format setup. Windows expands both calls.
 DC_ADDRESS(0x198b48, 0x1e)
 DC_LOC(109, 18)
 #line 99
@@ -140,9 +107,9 @@ static void DDCreatePrimary()
 {
     HRESULT result;
 
-    lpFrontBuffer = DDCreateSurface(800, 600, 1);
+    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
 
-    // A clipper left over from windowed mode comes off the new primary.
+    // Release the clipper from a previous windowed session.
     if (g_ddClipper) {
         result = lpFrontBuffer->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
@@ -199,7 +166,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -221,24 +188,25 @@ static void DDInitGraphics()
 
     DDSetupClipper();
 
-    lpBackBuffer = DDCreateSurface(800, 600, 0);
+    lpBackBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
     DDCreateMouseSurfaces();
 }
 
-// The screen blit: unlock the back buffer, put the damaged rectangle up on
-// the primary, and lock the back buffer again with both Bitmap16Bit views
-// re-referenced to wherever it landed. When the damaged rectangle overlaps
-// the saved mouse rectangle the pointer has to be composited into the back
-// buffer first and lifted out again afterwards, which is the whole middle of
-// the body; the empty spin on the mouse manager's busy test is the game's.
+// Copy the changed part of the back buffer to the display. If the pointer
+// overlaps it, save the pixels underneath, draw the pointer for the copy,
+// then put the original pixels back.
 //
-// Evidence: SoD 3.1 /Od 0x72bdc0 declares result, the screen rectangle, the
-// origin, the pointer and source rectangles (frame -4..-0x3c) ahead of the
-// two surface descriptions, tests the no-overlap case first, waits on the
-// private mouseManager::isBusy and copies the pointer area with DDBlit and
-// DDBLT_WAIT. The Mac port has its own opaque blit for those two copies
-// (0x20ca9c); Windows calls DDBlit.
+//       comb_rect              SaveMouseSurface
+//     +--------------+          +--------+
+//     |        +-----+--+       |#####   |
+//     |        |#####|  |       |#####   |
+//     +--------+-----+  |       |        |
+//              +--------+       +--------+
+//               LastDraw        # overlap
+//
+// Evidence: SoD 3.1 /Od 0x72bdc0 waits for mouseManager::isBusy, then
+// uses DDBlit for the two copies. Mac 0x20ca9c has its own blit.
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
@@ -343,22 +311,13 @@ void RobAppBlit(tagRECT* comb_rect)
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 }
 
-// The DDERR_WRONGMODE recovery DDBlit's two primary-surface loops call when
-// Restore reports the display mode changed underneath the game. If we were
-// already fullscreen the mode is simply re-asserted and the primary
-// restored; otherwise the primary and its clipper are dropped, the desktop
-// caps re-read, and - unless the desktop is itself 16-bit - the window is
-// pushed into fullscreen (popup style, topmost, no menu) with the blit's own
-// rectangle re-origined against the moved client area, which is why the
-// caller hands its working copy in. The windowed recovery rebuilds the
-// primary and writes preferences when it switches into fullscreen.
+// A display mode change can invalidate the primary surface. In full
+// screen, request the old mode again. In a window, recreate the primary
+// and keep the clipper if the desktop is still 16-bit. Otherwise switch
+// to full screen and move the caller's rectangle into client coordinates.
 //
-// DC DDRestoreFrontBuffer:725/729/733 calls SetCooperativeLevel,
-// SetDisplayMode and primary Restore in that order; :775 creates a primary
-// surface. Complete has the same recovery sequence plus the PC
-// windowed-mode/clipper path WinCE elides. DC's mutable tagRECT& parameter
-// fits the OffsetRect use. GetDesktopInfo is an ordinary same-TU call,
-// inlined.
+// Evidence: DC 0x1990e4 takes a mutable rectangle and keeps the full-screen
+// recovery path.
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
 DC_LOC(719, 74)
@@ -372,7 +331,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -411,15 +370,15 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
     }
 
-    lpFrontBuffer = DDCreateSurface(800, 600, 1);
+    lpFrontBuffer = DDCreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, 1);
 
-    // Still windowed: the clipper goes back on; a switch is saved.
+    // Reattach the clipper in a window or save the new full-screen setting.
     if (!gConfig.wc.bFullScreen) {
         result = lpFrontBuffer->SetClipper(g_ddClipper);
         if (result != DD_OK)
@@ -430,19 +389,18 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
     }
 }
 
-// The copy onto the primary surface. Its rectangle arrives by value
-// because the DDERR_WRONGMODE recovery re-origins it in place, and the
-// primary is re-read at each use. Complete expands it into DDBlit.
+// Copy to the display. Restoring it may move the destination rectangle,
+// so keep a local copy for retries.
 //
-// Evidence: SoD 3.1 /Od 0x72c510, called from DDBlit 0x72c3b1. Complete's
-// DDBlit passes 436 and 443 to DDSD, lines of this function (its line
-// variable 0x8181ac holds 407), not of DDBlit (526).
 // Dead in retail (debug build only; SoD 3.1 /Od 0x72c510, unconfirmed in
-// Complete): OutputDebugString traces of the lost surface and the mode
-// change.
-// Chinese SoD 3.1 (not in Complete or English SoD 3.0/3.1): the loop runs
-// while Blt fails, traces DDERR_SURFACEBUSY and returns, and passes any
-// other error to DDSD; see docs/versions/sod-3.1-chs.md.
+// Complete): trace a lost surface and a changed display mode.
+//
+// Chinese SoD returns on a busy surface and reports other unexpected
+// errors. Complete retries only when the surface is lost and otherwise
+// returns.
+//
+// Evidence: the DDSD calls on lines 436 and 443 identify this helper
+// within DDBlit in Complete. SoD 3.1 /Od calls it at 0x72c3b1.
 #line 405
 static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
                           const tagRECT& src_rect, unsigned long flags)
@@ -481,19 +439,13 @@ static void DDBlitToFront(tagRECT dst_rect, IDirectDrawSurface* src_surface,
     }
 }
 
-// The copy out of the primary surface. DC keeps it as a source-static
-// stub, DDBlitFromFront(IDirectDrawSurface4*, const tagRECT&, tagRECT,
-// unsigned long) at wingraph.cpp:861, called from DDBlit:971 when the
-// source is the primary; WinCE cannot read the front buffer, so its body is
-// empty there. The source rectangle arrives by value because the
-// DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
-// implied source, re-read at each use.
+// Copy from the display. This time the source rectangle may move.
+//
 // Dead in retail (debug build only; SoD 3.1 /Od 0x72ca10, unconfirmed in
-// Complete): OutputDebugString traces of the lost surface and the mode
-// change.
-// Chinese SoD 3.1 (not in Complete or English SoD 3.0/3.1): the loop runs
-// while Blt fails, traces DDERR_SURFACEBUSY and returns, and passes any
-// other error to DDSD; see docs/versions/sod-3.1-chs.md.
+// Complete): trace a lost surface and a changed display mode.
+//
+// Chinese SoD reports unexpected errors as in DDBlitToFront. Complete
+// returns for every result except a lost surface.
 DC_ADDRESS(0x19916c, 0x4)
 DC_LOC(861, 2)  // DC stub
 #line 463
@@ -535,22 +487,17 @@ static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
     }
 }
 
-// Every surface-to-surface copy in the game goes through here: a copy onto
-// or out of the primary goes to its own helper, and any other copy is one
-// retry loop: blit, and while DirectDraw answers DDERR_SURFACELOST, restore
-// the surfaces and blit again. The discarded GameTime::Get() before the
-// loop is the game's.
+// Use a separate helper for each direction when the display is involved.
+// For other surfaces, restore lost buffers and retry the copy.
 //
-// DC's interface is IDirectDrawSurface4; Complete's DirectDrawCreate returns
-// IDirectDraw v1 and every surface comes from its v1 CreateSurface, so
-// DDBlit keeps its source interface and retry scopes with the Windows
-// surface type. DC's signature also proves both rectangles are const
-// references.
 // Dead in retail (debug build only; SoD 3.1 /Od 0x72c360, unconfirmed in
-// Complete): an OutputDebugString trace of a lost surface.
-// Chinese SoD 3.1 (not in Complete or English SoD 3.0/3.1): the loop runs
-// while Blt fails, traces DDERR_SURFACEBUSY and returns, and passes any
-// other error to DDSD; see docs/versions/sod-3.1-chs.md.
+// Complete): trace a lost surface.
+//
+// Chinese SoD also traces a busy surface and returns. Other unexpected
+// errors go to DDSD. Complete returns on all errors except a lost surface.
+//
+// Evidence: DC proves the two const references. Windows uses DirectDraw
+// v1 surfaces throughout.
 VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
@@ -610,7 +557,7 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
     ddsd.dwSize = sizeof(ddsd);
 
     if (bPrimary) {
-        // The primary is the display itself and has no size of its own.
+        // The display mode determines the primary surface size.
         ddsd.dwFlags = DDSD_CAPS;
         ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
     } else {
@@ -630,7 +577,7 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
             __LINE__);
 
     if (!bPrimary) {
-        // Lock it once: both 16-bit bitmaps draw straight into its memory.
+        // Lock the back buffer so both bitmaps can draw into its memory.
         result = psurf->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
             DDSD(result,
@@ -649,10 +596,8 @@ static IDirectDrawSurface* DDCreateSurface(unsigned long width,
     return psurf;
 }
 
-// DC DDInitGraphics:248 and DDCleanUpWinGraphics:1524 retain these ordinary
-// source-static calls; inlined in DDInitGraphics/DDCleanUpWinGraphics.
-// DDSURFACEDESC (108 bytes) is the v1 API replacement for DC's
-// DDSURFACEDESC2. DC:1256 calls RGBto16 separately for both key endpoints.
+// Evidence: DC retains creation and release as separate helpers and calls
+// RGBto16 once for each endpoint of the transparency key.
 DC_ADDRESS(0x199598, 0x134)
 DC_LOC(1238, 49)
 #line 634
@@ -692,8 +637,8 @@ static void DDCreateMouseSurfaces()
         DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
 
-    // The surface the pointer is composited in, twice the image size
-    // each way.
+    // The work surface fits the old and new cursor rectangles together
+    // when they overlap.
     memset(&ddsd, 0, sizeof(ddsd));
     ddsd.dwSize = sizeof(ddsd);
 
@@ -708,7 +653,7 @@ static void DDCreateMouseSurfaces()
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x72efb0, unconfirmed in
-// Complete): each Release result kept in result.
+// Complete): save the return value of each Release.
 DC_ADDRESS(0x1996cc, 0x58)
 DC_LOC(1289, 21)
 static void DDReleaseMouseSurfaces()
@@ -729,24 +674,20 @@ static void DDReleaseMouseSurfaces()
     }
 }
 
-// The Dreamcast line table groups the re-entry test, RestoreDisplayMode,
-// error-name switch, formatter and shutdown into the same source
-// statements: a 200-byte cTemp, every HRESULT case, one MessageBeep, the
-// low-word error code passed to wsprintfA, and the final guard reset. The
-// shared HoMM2 DDSD body supplies the source lineage.
-// Dead in retail (never read; SoD 3.1 /Od 0x72cd20, unconfirmed in
-// Complete): RestoreDisplayMode's result kept in a local, and a zero after
-// it; its meaning is unknown.
+// Restore the desktop before reporting a fatal DirectDraw error. Ignore
+// any further errors raised during shutdown.
+//
+// Dead in retail (never read; SoD 3.1 /Od 0x72cd20, unconfirmed in Complete):
+// Save the result of RestoreDisplayMode and clear a second local.
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
 DC_LOC(1313, 160)
 static void DDSD(int iDDErr, char* cFile, int iLine)
 {
-    // The re-entry latch: Dreamcast's local static.
     DATA(0x006aacd4) static bool __inside__ = false;
     char cTemp[200];
     HRESULT ddrval;
-    int iUnused;
+    int unused;
 
     if (__inside__)
         return;
@@ -754,7 +695,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
     __inside__ = true;
     if (lpDD)
         ddrval = lpDD->RestoreDisplayMode();
-    iUnused = 0;
+    unused = 0;
 
     switch (iDDErr) {
     case DD_OK:
@@ -1391,22 +1332,18 @@ long DDRestoreSurfaces()
     return 0;
 }
 
-// The decorated DC signature is void(int, int), and DDSetFullScreenStatus
-// line 1791 passes the saved window coordinates. The WinCE body is empty;
-// Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs
-// sequence into DDSetFullScreenStatus and the linker drops this body.
-// Its place is Dreamcast's, behind DDRestoreSurfaces (0x19a114) and ahead
-// of DDSetFullScreenStatus (0x19a234) and GetDesktopInfo (0x19a418): retail
-// pulled USER32's MoveWindow and AdjustWindowRectEx ahead of EndPaint,
-// GetClientRect and BeginPaint (the order of the names in the import table),
-// so the object listed this body's externals ahead of AppPaint's (0x601820);
-// see docs/vc6/external-order.md.
+// Size the window around an 800x600 client area with a menu. Keep the
+// position saved in the preferences.
+//
+// Evidence: DC records the two coordinates and the placement between
+// DDRestoreSurfaces and DDSetFullScreenStatus. The Windows import order
+// also places MoveWindow and AdjustWindowRectEx before AppPaint.
 DC_ADDRESS(0x19a20c, 0x28)
 DC_LOC(1691, 17)
 void ResizeWindow(int windowX, int windowY)
 {
     if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, 800, 600};
+        RECT windowRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
         MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
@@ -1415,23 +1352,17 @@ void ResizeWindow(int windowX, int windowY)
     }
 }
 
-// the mode change itself, one linear
-// sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
-// re-query the desktop, restyle the window, bring DirectDraw back up, remap
-// and blit the scratch back, then reset the pointer and re-place the window
-// (ResizeWindow acts only in windowed mode).
-//
-// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
-// colour-mask triple is saved BEFORE the teardown and compared AFTER the
-// rebuild, so the remap only runs when DirectDraw came back in a different
-// pixel format. GetDesktopInfo's result is a named local.
+// Pause playback and preserve the screen across the mode change. A
+// desktop other than 16-bit forces full screen. Even at 16 bits the
+// RGB masks can change, so convert the saved pixels and cached artwork
+// if the new masks differ.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
 OD_ADDRESS(0x72f0f0, 0x2af)
 DC_LOC(1712, 97)
 static bool DDSetFullScreenStatus(int iNewStatus)
 {
-    Bitmap16Bit saved_bitmap(800, 600);
+    Bitmap16Bit saved_bitmap(SCREEN_WIDTH, SCREEN_HEIGHT);
 
     if (gConfig.wc.bFullScreen == iNewStatus)
         return true;
@@ -1479,13 +1410,14 @@ static bool DDSetFullScreenStatus(int iNewStatus)
     if (!gbClosingApp) {
         if (savedRed != Bitmap16Bit::red_mask || savedGreen != Bitmap16Bit::green_mask
             || savedBlue != Bitmap16Bit::blue_mask) {
-            // Bitmap16Bit::Remap tests the same RGB 565 mask in its assertions.
+            // Six green bits distinguish RGB565 from RGB555.
             saved_bitmap.Remap(savedGreen == 0x7e0
                                   ? BITMAP_GREEN_BITS_565
                                   : BITMAP_GREEN_BITS_1555);
             ResourceManager::RemapGraphics();
         }
-        saved_bitmap.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
+        saved_bitmap.Draw(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+                          gpWindowManager->screenBitmap, 0, 0, false);
     }
 
     gpMouseManager->Reset();

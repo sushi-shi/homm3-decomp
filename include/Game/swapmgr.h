@@ -3,84 +3,73 @@
 
 #include "basemgr.h"
 #include "hero.h"
-#include "netmsg.h"
-#include "remote.h"
 #include "window.h"
 
 class Bitmap816;
 class bitmapBorder;
 class button;
+class CNetMsg;
+class CNetMsgHandler;
+class CSwapManagerChatEdit;
 struct message;
 
-class CSwapManagerChatEdit;
-
-// Dreamcast proves the direct heroWindow base and contributes no additional
-// virtuals. Retail's destructor walks the inherited Widgets vector verbatim.
 class TSwapWindow : public heroWindow {
 public:
-    // Role-derived names: ctor 0x5aaa80 creates the transcript/edit controls,
-    // trarrowl/trarrowr bitmaps, and kSwapReceiveFromAlly button. UpdateArrows
-    // 0x5ae430 switches the arrows; the manager feeds chatText to CChatManager.
-    textWidget* m_chatText;  // +0x4c  chat transcript consumed by CChatManager
-    CSwapManagerChatEdit* m_chatEdit;  // +0x50, rollover suppressed while focused
-    // The trade-direction overlays (trarrowl/trarrowr.pcx); UpdateArrows
-    // shows the one pointing from the giver to the receiver.
-    bitmapBorder* m_leftArrow;  // +0x54
-    bitmapBorder* m_rightArrow;  // +0x58
-    // The "trrecb.def" receive-from-ally button UpdateArrows enables and
-    // disables.
-    button* m_receiveButton;        // +0x5c
-    int m_field60;       // +0x60  Complete-only tail (allocation extent proof)
+    textWidget* m_chatText;
+    CSwapManagerChatEdit* m_chatEdit;
+
+    // The trade arrow points from the giver to the receiver.
+    bitmapBorder* m_leftArrow;
+    bitmapBorder* m_rightArrow;
+    button* m_receiveButton;
+    int m_field60;  // The last four bytes are unused. Their type is unknown.
 
     TSwapWindow(hero* heroes[]);
     virtual ~TSwapWindow();
     void UpdateArrows();
-
 };
 SIZE(TSwapWindow, 0x64);
 
-// Canonical partial retail layout. IsLeftHero and its sole retail caller
-// prove the two hero pointers at +0x40/+0x44; the swapManager ctor (0x5ae500)
-// proves the rest of the ctor-touched prefix store-for-store.
 enum ESwapSelectSide {
     kSwapSelectLeft = 0,
     kSwapSelectRight = 1,
 };
 
-// swapManager::m_armySelectionPending's two states: -1 while the source
-// stack is awaited (constructor, Reset), 0 once HandleMonster has taken it.
-// DrawSelector frames the source stack only in the second. Names ours.
+// HandleMonster waits for a source stack, then a destination.
 enum ESwapArmySelection {
     kSwapArmyAwaitingSource = -1,
     kSwapArmySourceSelected = 0,
 };
 
-// Complete moved the four backpack controls two widget ids above the
-// Dreamcast build. kSwapSplitLeft/Right are the two tsbtns.def split buttons
-// (OnWidgetDeselect enters split mode). kSwapLeftArtifactUnderlay0 starts
-// the icons created beneath the paper-doll slots: while a dragged artifact
-// fits a slot, update_slot shows the slot's artifact there and the highlight
-// frame in the slot itself; the right hero's band follows 19 ids later. The
-// two network ids retain their protocol values across both revisions.
+// Equipment slots have a second icon underneath the clickable one.
+// UpdateSlot uses both layers to highlight a legal drop target.
 enum ESwapWidgetId {
+    kSwapLeftExperience = 0x51,
+    kSwapRightExperience,
+    kSwapLeftSpellPoints,
+    kSwapRightSpellPoints,
     kSwapLeftQuestLog = 0x55,
     kSwapRightQuestLog = 0x56,
+    kSwapLeftHeroName,
+    kSwapRightHeroName,
     kSwapLeftBackpackLeft = 0x63,
     kSwapRightBackpackLeft = 0x64,
     kSwapLeftBackpackRight = 0x65,
     kSwapRightBackpackRight = 0x66,
     kSwapSplitLeft = 0x67,
     kSwapSplitRight = 0x68,
+    kSwapStatusBar = 0x7a,
+    kSwapStatusText = 0x7b,
     kSwapLeftArtifactUnderlay0 = 0x96,
+    kSwapRightArtifactUnderlay0 = kSwapLeftArtifactUnderlay0 + kNumArtifactSlots,
     kSwapChatEdit = 0x12c,
+    kSwapChatText,
     kSwapReceiveFromAlly = 0x12e,
     kSwapTradeRequestDone = 0x7800,
 };
 
-// SetRolloverText and Main also handle these controls. They share the
-// quest and split buttons above. The primary-skill icons sit between
-// the two heroes. The selector at 0x5b08b0 sends 145 to the default
-// case and the constructor creates no widget with that id.
+// The four primary skill icons sit between the two columns of values.
+// Both columns of army icons also have a separate row of troop counts.
 enum ESwapRolloverWidgetId {
     kSwapRolloverHeroLeft = 1,
     kSwapRolloverHeroRight,
@@ -200,51 +189,38 @@ enum ESwapRolloverWidgetId {
     kSwapRolloverRightSkill7,
 };
 
-// Complete's campaign-only guard in handle_artifact_click: in the
-// Armageddon's Blade campaign (CAMPAIGN_AB) only Gelu (eHeroGelu) may take
-// the blade off in this map, the campaign's eighth (retail fixes 7).
+// The eighth scenario of the Armageddon's Blade campaign.
 enum EArmageddonsBladeCampaignGuard {
     ARMAGEDDONS_BLADE_MAP = 7
 };
 
 class swapManager : public baseManager {
 public:
-    TSwapWindow* m_parent;     // +0x38
-    Bitmap816* m_border;       // +0x3c
+    TSwapWindow* m_parent;
+    Bitmap816* m_border;
+    hero* m_heroes[2];
 
-    hero* m_heroes[2];         // +0x40 / +0x44
+    // Reset clears all four indices to -1.
+    int m_sourceHeroIndex;
+    int m_destinationHeroIndex;
+    int m_sourceArmySlot;
+    int m_destinationArmySlot;
+    int m_armySelectionPending;
 
-public:
-    // Two-stage army selection. SwapMons 0x5b0da0 indexes the source and
-    // destination heroes and their respective army slots with these four
-    // words, then combines or swaps the stacks. Role-derived names.
-    int m_sourceHeroIndex;            // +0x48  selection state (all -1 at construction)
-    int m_destinationHeroIndex;            // +0x4c
-    int m_sourceArmySlot;            // +0x50
-    int m_destinationArmySlot;            // +0x54
-    // Ctor 0x5ae530 and reset 0x5ae5c6 store -1 (awaiting source stack).
-    // HandleMonster tests it at 0x5af2fc, clears it at 0x5af3af when the
-    // source is selected, and then accepts the destination at 0x5af40b.
-    // DrawSelector paints the selected stack only when this word is zero.
-    int m_armySelectionPending;            // +0x58
-    // 0x5ae500 sets this for a network trade between distinct human owners;
-    // SendHeroUpdate and CanModHero use it for the two-player handshake.
-    bool m_humanPlayerTrade;  // +0x5c  two-human cross-owner network trade
-    // Role-derived name: receive-from-ally clears this, GiveMeStuff sets it. UpdateArrows points away from our
-    // hero while set; CanModHero prevents editing during the receiving phase.
-    bool m_givingToAlly;  // +0x5d  default 1; giver/receiver phase in a human trade
-    // +0x5e, +0x5f pad
-    // Open saves the installed handler before allocating CSwapMgrNetMsgHandler;
-    // Close restores it and deletes the owned handler below.
-    CNetMsgHandler* m_previousNetMsgHandler;  // +0x60
+    // In a network trade between two humans, the giver sends updates.
+    // The left hero gives first. Requesting items reverses the roles.
+    bool m_humanPlayerTrade;
+    bool m_givingToAlly;
+
+    // Restore the previous handler when the trade window closes.
+    CNetMsgHandler* m_previousNetMsgHandler;
     CNetMsgHandler* m_netMsgHandler;
 
     swapManager(hero* leftHero, hero* rightHero);
-public:
     void Reset();
-    virtual int Open(int newPriority);  // baseManager vtable slot 0
-    virtual void Close();               // slot 1
-    virtual int Main(message& msg);     // slot 2
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
     int DrawSwapWin();
     bool IsLeftHero();
     bool IsRightHero();
@@ -253,7 +229,6 @@ public:
     void DrawSelector();
     void SendHeroUpdate();
     int ExitSwapManager(message& msg);
-    void swap_side();
     void OnChatUpdate();
 private:
     void update_artifact_widget(long id, TArtifact artifact);
@@ -261,7 +236,6 @@ private:
     void update_all_slots();
     void UpdateBackpackItem(int iHero, int i);
     void UpdateBackpack(int iHero);
-    // Original AAAXHHH_N / AAAXJJ_N publics prove private Boolean flags.
     void HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
     void handle_artifact_click(long side, long id, bool right_click);
     void handle_backpack_click(long side, long id, bool right_click);

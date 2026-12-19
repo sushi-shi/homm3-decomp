@@ -20,17 +20,13 @@
 #include "prefs.h"
 #include "textresource.h"
 
-// Set while recorded events replay. event_record.obj's in Dreamcast (.data,
-// a zero) and in retail, behind the walk-ordered .bss.
+// Suppress recording of newly uncovered tiles during replay.
 DATA(0x00696a04) bool gbInReplay = false;
 
 // Save revision 0x1c omits the occupancy and hero IDs from the boat record.
 const int g_saveVersionBoatFieldsAbsent = 0x1c;
 
-// Inlined at every construction site: the
-// vptr store, then the acting seat truncated into the signed byte at +4.
-// Mac retains this source constructor, called from 17 derived construction
-// sites.
+// Mac 0xbef5c preserves the base constructor at derived construction sites.
 DC_ADDRESS(0x08c624, 0x34)
 MAC_ADDRESS(0x0bef5c, 0x1c)
 DC_LOC(36, 3)
@@ -39,9 +35,7 @@ type_event_record::type_event_record()
     m_playerId = giCurPlayer;
 }
 
-// The base definition follows its constructor in Dreamcast, Mac and SoD.
-// LINK drops this copy. The derived destructors share the same seven
-// bytes at the claim-town destructor.
+// Evidence: The base and trivial derived destructors share the code at 0x49abe0.
 VA(0x0049abe0, 0x7)
 DC_ADDRESS(0x08c658, 0x20)
 MAC_ADDRESS(0x0bef78, 0x48)
@@ -53,8 +47,11 @@ type_event_record::~type_event_record()
 
 VA_COMPGEN(0x0049a5b0, 0x23, SCALAR_DELETING_DTOR, type_event_record)
 
-// The derived load/save bodies call these base bodies (this+4, one byte):
-// loads keep the base failure check; saves discard its result.
+// Each record begins with the acting player's ID. The derived loaders
+// read it directly through the stream.
+//
+// SoD 0x51010d and 0x5109ed call the stream's read slot. The matching
+// save calls at 0x510209 and 0x510a9d ignore the first write result.
 VA(0x0049a5e0, 0x1D)
 DC_ADDRESS(0x08c678, 0x1e)
 MAC_ADDRESS(0x0befc0, 0x48)
@@ -75,9 +72,7 @@ bool type_event_record::save(TAbstractFile* outfile)
     return outfile->write(&m_playerId, 1) == 1;
 }
 
-// Ordinary static helper, inlined into the
-// four replay bodies and play_recorded_events. The char parameter narrows the
-// saved seat at the latter call; each replay passes m_playerId.
+// Release the current town and hero before switching the acting player.
 DC_ADDRESS(0x08c6b8, 0x50)
 MAC_ADDRESS(0x0bf050, 0xa8)
 DC_LOC(65, 11)
@@ -92,7 +87,6 @@ static void set_player(char new_player)
     giCurPlayerBit = 1 << new_player;
 }
 
-// The retail base slot is the shared empty `ret 4` body.
 DC_ADDRESS(0x08c708, 0x4)
 MAC_ADDRESS(0x0bf0f8, 0x4)
 DC_LOC(81, 2)  // DC stub
@@ -100,7 +94,6 @@ void type_event_record::replay(bool draw)
 {
 }
 
-// The retail base slot is the shared empty body.
 DC_ADDRESS(0x08c70c, 0x4)
 MAC_ADDRESS(0x0bf0fc, 0x4)
 DC_LOC(88, 2)  // DC stub
@@ -108,9 +101,7 @@ void type_event_record::undo()
 {
 }
 
-// Inlined at record_move and record_teleport; Mac retains it. Dreamcast
-// gives seven ordered source rows and proves that line 100 obtains source
-// through type_obscuring_object::get_location.
+// Dreamcast 0x8c710 obtains the source through get_location.
 DC_ADDRESS(0x08c710, 0xae)
 MAC_ADDRESS(0x0bf100, 0xa8)
 DC_LOC(96, 7)
@@ -125,9 +116,8 @@ type_record_move_hero::type_record_move_hero(hero* _hero,
     m_destination = _destination;
 }
 
-// Slot 0 of TEN derived vtables at once: every one of those classes has a
-// trivial implicit destructor, so the ten wrappers fold onto one body; the
-// claim names the first of the ten in link order.
+// Evidence: Ten record types share this deleting destructor. The shroud record
+// has a vector to destroy and uses a separate one.
 VA_COMPGEN(0x0049a620, 0x21, SCALAR_DELETING_DTOR, type_record_move_hero)
 MAC_COMPGEN_ADDRESS(0x0bf660, 0x60, SCALAR_DELETING_DTOR, type_record_move_hero)
 
@@ -149,6 +139,8 @@ type_event_record_type type_record_move_hero::get_type() const
     return const_record_move_hero;
 }
 
+// Retail bug: no saved field supplies m_previousFacing. Undo reads it
+// after loading even though the factory constructor leaves it unset.
 VA(0x0049a690, 0xB1)
 DC_ADDRESS(0x08c7ec, 0xce)
 MAC_ADDRESS(0x0bf1f8, 0x148)
@@ -214,9 +206,7 @@ void type_record_move_hero::replay(bool draw)
                                m_destination.y - m_source.y);
 }
 
-// Slot 5 of type_record_move_hero's vtable, shared with
-// type_record_teleport. The hero's `valid` byte is sampled BEFORE
-// restore_cell clears it.
+// restore_cell clears the flag that says the hero is on the map.
 VA(0x0049a910, 0x65)
 DC_ADDRESS(0x08c9ec, 0x66)
 MAC_ADDRESS(0x0bf580, 0x9c)  // anchor-vtable
@@ -234,9 +224,7 @@ void type_record_move_hero::undo()
         m_currentHero->obscure_cell();
 }
 
-// Inlined into record_teleport (Mac retains it). Dreamcast line 204 proves
-// this is a derived-to-base delegation rather than a flattened duplicate of
-// type_record_move_hero's assignments.
+// A teleport retains the hero's facing in place of a step direction.
 DC_ADDRESS(0x08ca54, 0x70)
 MAC_ADDRESS(0x0bf61c, 0x44)
 DC_LOC(204, 2)
@@ -255,9 +243,6 @@ type_event_record* type_record_teleport::create()
     return new type_record_teleport();
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c347c, 0x6c, IMPLICIT_DTOR, type_record_teleport)
 
 VA(0x0049a9b0, 0x6)
@@ -281,9 +266,6 @@ void type_record_teleport::replay(bool draw)
     gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
 }
 
-// Inlined into record_claim_mine (Mac retains it); record_claim_town instead
-// invokes the distinct default constructor at dc:0x8eda0. Dreamcast
-// preserves this definition site and the field order.
 DC_ADDRESS(0x08cb2c, 0x5c)
 MAC_ADDRESS(0x0bf778, 0x78)
 DC_LOC(237, 5)
@@ -295,9 +277,6 @@ type_record_claim_mine::type_record_claim_mine(long _id,
     m_oldOwner = gpGame->minePool[m_id].playerOwner;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0bfb54, 0x60, IMPLICIT_DTOR, type_record_claim_mine)
 
 VA(0x0049aa40, 0x27)
@@ -309,7 +288,6 @@ type_event_record* type_record_claim_mine::create()
     return new type_record_claim_mine();
 }
 
-// The retail slot folds to the shared `mov eax,3; ret` body.
 DC_ADDRESS(0x08cbb0, 0x4)
 MAC_ADDRESS(0x0bf838, 0x8)
 DC_LOC(255, 2)  // DC stub
@@ -369,7 +347,6 @@ void type_record_claim_mine::replay(bool draw)
     }
 }
 
-// SoD 3.1 /Od 0x510bf0 form: indexes minePool directly (Dreamcast does too).
 VA(0x0049abc0, 0x19)
 DC_ADDRESS(0x08ccd8, 0x24)
 MAC_ADDRESS(0x0bfaac, 0x24)
@@ -380,10 +357,8 @@ void type_record_claim_mine::undo()
     gpGame->minePool[m_id].playerOwner = m_oldOwner;
 }
 
-// Dreamcast resolves the base boundary specifically to the default header
-// constructor at dc:0x8eda0, not the parameterized constructor at
-// dc:0x8cb2c. The derived body then assigns the three claim fields, with
-// old_owner coming from gpGame->towns.
+// The default base constructor skips the mine lookup. The old owner
+// comes from the town instead.
 DC_ADDRESS(0x08ccfc, 0x60)
 MAC_ADDRESS(0x0bfad0, 0x84)
 DC_LOC(321, 5)
@@ -396,9 +371,6 @@ type_record_claim_town::type_record_claim_town(long _id,
     m_oldOwner = gpGame->townPool[m_id].playerOwner;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c3410, 0x6c, IMPLICIT_DTOR, type_record_claim_town)
 
 VA(0x0049abf0, 0x27)
@@ -410,8 +382,6 @@ type_event_record* type_record_claim_town::create()
     return new type_record_claim_town();
 }
 
-// type_record_claim_town::get_type has no retail body of its own: its slot
-// folds to the shared `mov eax,4; ret` body.
 DC_ADDRESS(0x08cd84, 0x54)
 MAC_ADDRESS(0x0bfc04, 0x8)
 DC_LOC(339, 2)
@@ -448,11 +418,8 @@ void type_record_claim_town::undo()
     gpGame->townPool[m_id].playerOwner = m_oldOwner;
 }
 
-// E:\gamedcs\event_record.cpp:376
-// Dreamcast's older record stores only the boat pointer here; Complete adds
-// the replay state at +0xc/+0x10. DC retains this constructor at 0x8ce74;
-// inlined in both Windows boat callers. m_currentBoat is reloaded before
-// each snapshot.
+// Dreamcast 0x8ce74 takes only the boat pointer. The Windows and Mac
+// records also preserve the old and new occupants.
 MAC_ADDRESS(0x0bfce0, 0x80)
 type_record_hide_boat::type_record_hide_boat(boat* _current_boat,
                                              bool occupied,
@@ -474,9 +441,6 @@ type_event_record* type_record_hide_boat::create()
     return new type_record_hide_boat();
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c01dc, 0x60, IMPLICIT_DTOR, type_record_hide_boat)
 
 VA(0x0049acf0, 0x6)
@@ -549,9 +513,7 @@ void type_record_hide_boat::replay(bool draw)
     }
 }
 
-// boat::obscure_cell, the inline wrapper Dreamcast places at Hero.h:196,
-// zero-extends the byte boat id into its long parameter: the
-// `xor eax,eax / mov al,[boat+0x19]` pair this body emits.
+// The boat wrapper widens its unsigned byte ID for obscure_cell.
 VA(0x0049aed0, 0x23)
 DC_ADDRESS(0x08cf94, 0x12)
 MAC_ADDRESS(0x0c0104, 0x44)
@@ -564,7 +526,6 @@ void type_record_hide_boat::undo()
     m_currentBoat->obscure_cell();
 }
 
-// DC line 450 calls type_obscuring_object::get_location.
 DC_ADDRESS(0x08cfa8, 0x9a)
 MAC_ADDRESS(0x0c0148, 0x94)
 DC_LOC(449, 4)
@@ -577,9 +538,6 @@ type_record_show_boat::type_record_show_boat(boat* _current_boat,
     m_location = _location;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c33a4, 0x6c, IMPLICIT_DTOR, type_record_show_boat)
 
 VA(0x0049af00, 0x27)
@@ -645,8 +603,7 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->mapY = m_location.y;
     m_currentBoat->mapZ = m_location.z;
     m_currentBoat->obscure_cell();
-    // GetMapExtra(m_location), the by-value overload, changes this body and
-    // the erase and show-hero replays.
+    // SoD 0x5117b0 calls the three-coordinate GetMapExtra.
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
@@ -668,7 +625,6 @@ void type_record_show_boat::undo()
     m_currentBoat->mapZ = m_previousLocation.z;
 }
 
-// DC cpp:533 defaults m_location before the line-534 assignment.
 DC_ADDRESS(0x08d220, 0x70)
 MAC_ADDRESS(0x0c0534, 0x74)
 DC_LOC(533, 6)
@@ -692,9 +648,6 @@ type_event_record* type_record_erase::create()
     return new type_record_erase();
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c3344, 0x60, IMPLICIT_DTOR, type_record_erase)
 
 VA(0x0049b180, 0x6)
@@ -773,17 +726,12 @@ void type_record_erase::undo()
     cell->objectIndex = m_objectIndex;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c0f04, 0x60, IMPLICIT_DTOR, type_record_hide_hero)
 
 MAC_ADDRESS(0x0c09ec, 0x70)
 type_record_hide_hero::type_record_hide_hero(hero* _hero, char _owner,
                                              bool townGarrison)
 {
-    // DC preserves this helper boundary; the two retail inline expansions
-    // prove the snapshot is written before the requested replacement owner.
     m_currentHero = _hero;
     m_prevOwner = _hero->playerOwner;
     m_newOwner = _owner;
@@ -799,7 +747,6 @@ type_event_record* type_record_hide_hero::create()
     return new type_record_hide_hero();
 }
 
-// The retail slot folds to the shared `mov eax,8; ret` body.
 DC_ADDRESS(0x08d528, 0x4)
 MAC_ADDRESS(0x0c0aa4, 0x8)
 DC_LOC(646, 2)  // DC stub
@@ -825,6 +772,10 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
         return false;
     if (infile->read(&m_prevOwner, 1) != 1)
         return false;
+    // A negative owner stays negative. Otherwise bit 6 marks a garrison.
+    //
+    //    bit  7  6  5 4 3 2 1 0
+    //         0  G  |  owner  |
     if (m_prevOwner < 0) {
         m_townGarrison = 0;
     } else {
@@ -868,6 +819,8 @@ void type_record_hide_hero::replay(bool draw)
                 gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
             }
         }
+        // Dead in retail (redundant; confirmed in Complete): restore_cell
+        // is called again below. After this call it returns immediately.
         m_currentHero->restore_cell();
     }
     m_currentHero->restore_cell();
@@ -903,15 +856,12 @@ type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
                                              bool _is_boat)
     : type_record_hide_hero(_hero, _owner, false)
 {
-    m_previousBoat = (_hero->flags & 0x40000) != 0;
+    m_previousBoat = (_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
     m_onBoat = _is_boat;
     m_previousLocation = _hero->get_location();
     m_location = _location;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c32d8, 0x6c, IMPLICIT_DTOR, type_record_show_hero)
 
 VA(0x0049b6a0, 0x27)
@@ -924,7 +874,6 @@ type_event_record* type_record_show_hero::create()
     return new type_record_show_hero();
 }
 
-// The retail slot folds to the shared `mov eax,9; ret` body.
 DC_ADDRESS(0x08d7e8, 0x4)
 MAC_ADDRESS(0x0c0fb4, 0x8)
 DC_LOC(744, 2)  // DC stub
@@ -1021,8 +970,11 @@ void type_record_show_hero::undo()
         m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 }
 
-// DC843 stores the requested player at+8, distinct from the base acting-seat byte at+4.
+// Dead in retail (never called; SoD 3.1 /Od 0x512bd0, unconfirmed in Complete):
+// Only the unused game::record_player_death creates this record from
+// a player ID. Loading uses its default constructor.
 DC_ADDRESS(0x08da80, 0x40)
+OD_ADDRESS(0x512bd0, 0x32)
 DC_LOC(842, 3)
 type_record_player_death::type_record_player_death(char _player_id)
 {
@@ -1039,9 +991,6 @@ type_event_record* type_record_player_death::create()
     return new type_record_player_death();
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x0c3278, 0x60, IMPLICIT_DTOR, type_record_player_death)
 
 VA(0x0049ba30, 0x6)
@@ -1097,7 +1046,6 @@ void type_record_player_death::replay(bool draw)
     }
 }
 
-// The player-death undo slot shares the empty base undo body.
 DC_ADDRESS(0x08dc20, 0x4)
 MAC_ADDRESS(0x0c1630, 0x4)
 DC_LOC(905, 2)  // DC stub
@@ -1105,13 +1053,8 @@ void type_record_player_death::undo()
 {
 }
 
-// The constructor is written out, ahead of create(): retail emits the class's
-// deleting destructor (0x49bbd0) and destructor (0x49bc00) BEFORE create
-// (0x49bc30), so a body ahead of create was the first to need the vtable, and
-// Mac keeps a constructor body in exactly that place (0xc1634, between
-// type_record_player_death::undo and create). VC6 expands it at its three
-// callers, and /OPT:REF then drops the unreferenced body, which is why
-// retail has no bytes for it.
+// Evidence: Mac 0xc1634 places the constructor before create. The Windows
+// destructors likewise precede the factory in this class.
 DC_ADDRESS(0x08dc24, 0x8c)
 MAC_ADDRESS(0x0c1634, 0x5c)
 DC_LOC(912, 2)
@@ -1121,13 +1064,9 @@ type_record_shroud::type_record_shroud()
 
 VA_COMPGEN(0x0049bbd0, 0x21, SCALAR_DELETING_DTOR, type_record_shroud)
 
-// DC0x8f398 has only vector/base cleanup, supplied by the implicit
-// destructor: the change vector's _Tidy, then the base's vptr store.
-// Dreamcast writes this destructor in source (event_record.cpp:913, one line
-// behind the constructor); Complete does not. A written empty body makes VC6
-// open with `mov [esi], offset type_record_shroud::vftable`, which retail's
-// 0x49bc00 lacks (93.89% against 100% for the implicit one), and Mac keeps
-// its copy at 0xc26d0, away from the constructor at 0xc1634.
+// Complete 0x49bc00 destroys the vector and restores the base vtable.
+// A written destructor adds a store of the derived vtable. Mac also
+// emits the implicit destructor separately from the constructor.
 VA_COMPGEN(0x0049bc00, 0x2C, IMPLICIT_DTOR, type_record_shroud)
 MAC_COMPGEN_ADDRESS(0x0c26d0, 0x7c, IMPLICIT_DTOR, type_record_shroud)
 
@@ -1176,6 +1115,7 @@ bool type_record_shroud::load(TAbstractFile* infile, int version)
     return true;
 }
 
+// Retail bug: a failed write of shroud changes still reports success.
 VA(0x0049bdf0, 0x66)
 DC_ADDRESS(0x08dd88, 0x62)
 MAC_ADDRESS(0x0c17d4, 0xcc)
@@ -1191,8 +1131,6 @@ bool type_record_shroud::save(TAbstractFile* outfile)
     return true;
 }
 
-// No retail body: Complete inlines this DC-named member into its two
-// callers.
 DC_ADDRESS(0x08ddec, 0x84)
 MAC_ADDRESS(0x0c18a0, 0x60)
 DC_LOC(978, 10)
@@ -1257,6 +1195,8 @@ DC_LOC(1034, 10)
 void game::record_claim_mine(long id, long new_owner)
 {
     mine& currentMine = minePool[id];
+    // Dead in retail (never read; SoD 3.1 /Od 0x513654, unconfirmed in Complete):
+    // Changing mine ownership takes only the ID and new owner.
     type_point location(currentMine.mapX, currentMine.mapY,
                         currentMine.mapZ);
     SendMapChange(&CMCClaimMine(id, new_owner));
@@ -1269,8 +1209,8 @@ MAC_ADDRESS(0x0c1bac, 0x124)
 DC_LOC(1049, 7)
 void game::record_claim_town(long id, long new_owner)
 {
-    // Dead in retail (never read; SoD 3.1 /Od 0x513793, unconfirmed in
-    // Complete): the claimed town, looked up and not used.
+    // Dead in retail (never read; SoD 3.1 /Od 0x513793, unconfirmed in Complete):
+    // The town lookup runs even though only its ID and new owner are needed.
     town* claimedTown = GetTown(id);
     SendMapChange(&CMCClaimTown(id, new_owner));
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
@@ -1289,9 +1229,6 @@ void game::record_erase_object(NewmapCell* cell, type_point point)
                                                  cell->objectIndex));
 }
 
-// Complete takes THREE arguments, not the Dreamcast's one: the replay state
-// goes in the record's +0xc/+0x10 pair while the constructor snapshots the
-// boat's current state into +0xd/+0x14 for undo.
 VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
@@ -1303,9 +1240,12 @@ void game::record_hide_boat(boat* current_boat, bool occupied,
                                                      occupyingHero));
 }
 
-// Most callers pass the departing owner's id. Hero removal passes -1.
-// Dreamcast names the argument old_owner and forwards it to the constructor
-// as the replay owner. The undo owner comes from the hero in both builds.
+// Most callers pass the departing owner's ID for replay. Hero removal
+// passes -1. Undo restores the owner recorded on the hero.
+//
+// Evidence: Dreamcast names the argument old_owner and forwards it to
+// the constructor as the replay owner. Both builds read the undo owner
+// from the hero.
 VA(0x0049c720, 0x1DD)
 DC_ADDRESS(0x08e148, 0x44)
 MAC_ADDRESS(0x0c1e98, 0xdc)
@@ -1350,10 +1290,10 @@ void game::record_move(hero* current_hero, int direction, type_point destination
                                                      destination));
 }
 
-// No retail body: the PC revision does not record player death through an
-// out-of-line recorder here. DC1116 constructs the typed record and calls
-// push_back.
+// Dead in retail (never called; SoD 3.1 /Od 0x513d40, unconfirmed in Complete):
+// Saved replays can still contain a player death.
 DC_ADDRESS(0x08e2bc, 0x3c)
+OD_ADDRESS(0x513d40, 0x8B)
 DC_LOC(1115, 3)
 void game::record_player_death(char player_id)
 {
@@ -1370,9 +1310,7 @@ void game::record_teleport(hero* current_hero, type_point destination)
     recorded_events.push_back(new type_record_teleport(current_hero, destination));
 }
 
-// The DC RECT, distance and teamMask locals; both DC and retail branch
-// around add_change and the map-cell store, so unchanged cells are not
-// rewritten. get_change_count and push_back stay canonical source calls.
+// Only tiles whose visibility changes need a replay entry.
 VA(0x0049d160, 0x268)
 DC_ADDRESS(0x08e33c, 0x210)
 MAC_ADDRESS(0x0c2314, 0x3bc)  // anchor-global (0x63df7c + GetMapExtraPtr)
@@ -1403,6 +1341,16 @@ void game::SetVisibility(const int startX, const int startY, const int z,
     rect.top = max(startY - range, 0);
     rect.bottom = min(startY + range + 1, MAP_HEIGHT);
 
+    // A mine has range 3. It reveals tile centers up to 3.5 tiles away.
+    // The same disk is clipped to the map edges in ResetVisibility.
+    //
+    //    ..###..     # visible tile
+    //    .#####.     M mine
+    //    #######     . outside the disk
+    //    ###M###
+    //    #######
+    //    .#####.
+    //    ..###..
     for (y = rect.top; y < rect.bottom; ++y) {
         for (x = rect.left; x < rect.right; ++x) {
             if (sqrt(static_cast<double>(
@@ -1421,19 +1369,14 @@ void game::SetVisibility(const int startX, const int startY, const int z,
     if (remote_move || record->get_change_count() == 0 || gbInReplay) {
         delete record;
     } else {
-        // Dreamcast line 1178 identifies the canonical source call.
         recorded_events.push_back(record);
     }
 }
 
-// SetVisibility's negative twin, and it is NOT a complement: the surviving
-// mask is `GetTeamMask(whichPlayer) | 0x100` ANDed into every cell, so a
-// named player keeps its own team's bit and everyone else loses theirs -
-// Cover of Darkness's semantics exactly - while -1 clears all eight. It
-// also has no replay guard on the queue, only the empty-record one.
-// DC line 1199's double distance is range+0.5, not the sqrt result; lines
-// 1206..1209 fill tagRECT rect. Unchanged cells are skipped, so line 1224's
-// store belongs inside the inequality; push_back is canonical (line 1232).
+// Keep the team's existing visibility and the monster bit. Passing -1
+// clears every player's view. Cover of Darkness uses the team form.
+//
+// Unlike SetVisibility, this path queues changes during replay too.
 VA(0x0049d3d0, 0x260)
 DC_ADDRESS(0x08e54c, 0x1e4)
 MAC_ADDRESS(0x0c274c, 0x39c)  // anchor-global (0x63df7c + GetMapExtraPtr)
@@ -1444,7 +1387,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
 {
     int x;
     int y;
-    unsigned short enemyMask = 0x100;
+    unsigned short enemyMask = MAP_EXTRA_MONSTER;
     double distance;
     unsigned short* old_value;
     unsigned short newValue;
@@ -1477,7 +1420,6 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
         }
     }
 
-    // The empty arm comes first: the test is spelled == 0, not != 0.
     if (record->get_change_count() == 0) {
         delete record;
     } else {
@@ -1498,6 +1440,7 @@ void game::clear_event_records()
     recorded_events.clear();
 }
 
+// Discard the prefix through that player's first run of events.
 VA(0x0049d6c0, 0xD3)
 DC_ADDRESS(0x08e77c, 0xb2)
 MAC_ADDRESS(0x0c2b78, 0x12c)
@@ -1520,6 +1463,8 @@ void game::clear_event_records(char player_id)
     recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
 }
 
+// A click or key press skips the animation. Replay still applies
+// every event to restore the current map state.
 VA(0x0049d7a0, 0x2C1)
 DC_ADDRESS(0x08e830, 0x258)
 MAC_ADDRESS(0x0c2ca4, 0x2f4)
@@ -1555,7 +1500,6 @@ void game::play_recorded_events()
     gpAdvManager->UpdateScreen(0, 0);
 
     long size = recorded_events.size();
-    // Boolean carrier for the independently proven virtual replay(bool).
     bool draw;
     bool cancelled = false;
     message msg;
@@ -1618,12 +1562,8 @@ OD_ADDRESS(0x514b20, 0xd2)
 DC_LOC(1380, 40)
 bool game::load_recorded_events(TAbstractFile* infile, int version)
 {
-    // The record factory table (Dreamcast's local static), retail .data
-    // 0x6776b0. Eleven slots indexed by the type byte read off the stream,
-    // in type_event_record_type order, plus the unused zero slot; the
-    // retail dispatch is `call dword ptr [ecx*4 + 0x6776b0]` after a 1..11
-    // range check.
-    DATA(0x006776b0) static type_event_record* (*create_funcs[12])() = {
+    // The event type doubles as an index. Slot zero is unused.
+    DATA(0x006776b0) static type_event_record* (*create_funcs[const_record_shroud + 1])() = {
         NULL,
         type_record_move_hero::create,
         type_record_teleport::create,
@@ -1649,9 +1589,10 @@ bool game::load_recorded_events(TAbstractFile* infile, int version)
     while (count--) {
         if (infile->read(&type, 1) != 1)
             return false;
-        if (type <= 0 || type > const_record_shroud)
+        if (type <= const_record_none || type > const_record_shroud)
             return false;
         record = (*create_funcs[type])();
+        // Retail bug: on failure the new record is neither queued nor freed.
         if (!record->load(infile, version))
             return false;
         recorded_events.push_back(record);

@@ -700,7 +700,7 @@ BOOL TRewardSecondarySkillDlg::OnInitDialog()
     for (skill = 0; skill < kNumSecSkills; skill++)
         _m_skillCombo.SetItemData(_m_skillCombo.AddString(THero::s_akSecondarySkillTraits[skill].m_name), skill);
     _m_skillCombo.SetCurSel(0);
-    for (unsigned int mastery = eMasteryBasic; mastery < kNumMasteries; mastery++)
+    for (unsigned int mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++)
         _m_masteryCombo.SetItemData(
             _m_masteryCombo.AddString(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name), mastery);
     int index;

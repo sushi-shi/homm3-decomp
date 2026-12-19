@@ -24,66 +24,17 @@
 #include "seerhuttext.h"
 #include "terrain.h"
 #include "textresource.h"
+#include "townmgr.h"
 #include "winmgr.h"
 
-void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
-
-// DC dialog ownership changed with the quest representation. In the old
-// TSeerHut (dc0x12d238..0x12d4dc), one artifact and text-row byte drive
-// progress/proposal, acceptance/refusal and immediate-reward prompts.
-// Complete doSeerEvent0x573670 loads the quest pointer and invokes its
-// virtual slots 5/4 for proposal/progress. The artifact quest owns its vector
-// of requirements and generated/custom text in0x56f8a0/0x56fbc0. The hut
-// marks visits before checking satisfaction, then uses one completion offer;
-// declining it returns, without the old separate refusal/acceptance dialogs.
-// Thus DoAlreadyHaveProposalDialog and the two acknowledgement helpers
-// belong to the retired single-artifact interaction, not missing wrappers.
+// A quest supplies its tests, dialogs and payment. The map object
+// tracks visits. Only a seer hut also offers a reward.
 //
-// DC SaveSeerList0x12d7e8/LoadSeerList0x12d854 are static methods that
-// always select gpGame's seer pool and check each old record result. Complete
-// NewfullMap::save0x4fdf40/load0x4fdbc0 operate on this map's +0x60 pool.
-// Both retain the two-byte count; load passes saveVersion and registers each
-// new polymorphic quest in this map's +0xb0 object-data pool. Those receiver
-// and ownership changes supersede the old global static list interfaces.
+// Evidence: the Dreamcast hut handled a single artifact and kept
+// its own dialogs. Complete uses nine derived quests. NewfullMap
+// registers the loaded quests and owns both lists of locations.
 
-// --- retail's virtual quest family ------------------------------------
-// The Dreamcast port has no counterpart for any of these: its TSeerHut
-// carries the quest inline and switches on a type word. Retail's ten quest
-// classes each own a 15-slot vtable, and the slots reconstructed below are
-// the ones whose bodies are self-identifying.
-
-// Slot 2 is the "does this hero satisfy the quest" predicate, and the
-// bodies here name their own classes: the experience quest compares the
-// short at hero+0x55 (hero::level), the be-hero quest the dword at hero+0x1a
-// (hero::id), and the belong-to-player quest the signed byte at hero+0x22
-// (hero::owner) - three different widths at three fields hero.h already
-// names, each matching its class. Slot 8 is the type discriminator, a bare
-// constant; all ten leaf bodies read 1..9 in vtable address order, which is
-// the h3m quest-type enumeration (see quest.h).
-
-// Slots 11 and 12 are the two deserializers, and they come as a family: each
-// leaf reads its own payload through TAbstractFile slot 1 and then chains to
-// the base body (0x56cd00 / 0x56ce50). The two differ by encoding width at
-// every class that has both - be-hero reads a short in slot 11 and a byte in
-// slot 12, the experience quest a short and a dword - which is what fixes
-// slot 11 as the savegame reader (it also carries the format version) and
-// slot 12 as the h3m reader.
-
-// Retail-only rows: no Dreamcast roster entry corresponds to any of them.
-
-type_quest* createQuest(int questType, bool seerHut);
-
-// The seven localized resource names come from the ai_player.h declaration.
-// src/Game/text.cpp owns DATA(0x006a5e64) and the spare eighth pointer.
-
-// cDirections holds the nine compass phrases describing a quest monster's
-// map region, in clockwise order: north, north-east, east, south-east,
-// south, south-west, west, north-west, then centre.
-
-// Retail's object opens with this helper (0x56c960), right behind its
-// terrain masks (moved from seerhuttext.cpp).
-// Two `+=` statements in an if/else; the return is the ordinary copy
-// construction of the accumulator.
+// Use the localized conjunction before the last item.
 VA(0x0056c960, 0x216)
 MAC_ADDRESS(0x163f0c, 0xe8)
 OD_ADDRESS(0x65ce30, 0xe1)
@@ -108,7 +59,7 @@ std::string joinTextList(const std::vector<std::string>& items)
 VA_COMPGEN(0x0056cbe0, 0x21, SCALAR_DELETING_DTOR, type_quest)
 
 VA(0x0056cb80, 0x5F)
-MAC_ADDRESS(0x163ff4, 0x98)  // sole callee of all nine factory arms
+MAC_ADDRESS(0x163ff4, 0x98)
 OD_ADDRESS(0x65cf50, 0xa5)
 type_quest::type_quest(bool seerHut)
 {
@@ -117,8 +68,6 @@ type_quest::type_quest(bool seerHut)
     m_limit = -1;
 }
 
-// The common virtual base destructor. Its three std::string members unwind
-// in reverse order.
 VA(0x0056cc10, 0xA0)
 MAC_ADDRESS(0x16408c, 0x78)
 OD_ADDRESS(0x65d070, 0x6e)
@@ -126,17 +75,12 @@ type_quest::~type_quest()
 {
 }
 
-// The base bodies of slots 1, 3, 9 and 10 are out-of-line definitions in
-// SoD 3.1's /Od order (AI_cost between the destructor and
-// deadline_expired, the other three behind it), which Mac's object keeps too:
-// `li r3,0; blr` at 0x164104 and three `blr` at 0x16416c. /OPT:ICF folds
-// each with other out-of-line empty bodies and never with an inline one
-// (LINK compares the COMDAT selection): retail's references land on
-// inputManager::Main's `xor eax,eax; ret 4` (0x4ec560) for slot 1,
-// t_start_bonus::update's `ret 4` (0x485d80, not the inline imbue's
-// 0x454270) for slot 3 and textWidget::zBufferDraw's `ret 8` (0x5bc7e0,
-// not the inline _Destroy's 0x404140) for slots 9 and 10. Docs:
-// link-layout.md, "Fold survivors as a link step".
+// Most quests have no price and ignore one or both defeat reports.
+//
+// Evidence: SoD and Mac keep these four default methods out of line.
+// Windows folds AI_cost with the body at 0x4ec560, complete_quest with
+// 0x485d80 and both defeat methods with 0x5bc7e0. Defining the methods
+// in the class changes which bodies can fold together.
 MAC_ADDRESS(0x164104, 0x8)
 int type_quest::AI_cost(int player) const
 {
@@ -153,18 +97,6 @@ bool type_quest::deadline_expired() const
     return m_limit < gpGame->get_current_turn();
 }
 
-// Slot 11's base body is the savegame counterpart of LoadFromMap: flag,
-// text-table row, deadline, then the same three length-prefixed strings.
-// Both bodies belong to Complete's replacement quest hierarchy; no Dreamcast
-// type_quest procedure supplies a source dossier.
-
-// Retail's EH states are 0 / -1 / 1 / -1 / 2: each returned string dies
-// before the next read. The first two temporaries share [ebp-0x1c] and the
-// third uses [ebp-0x2c]. Binding all three by const reference at function
-// scope raises MAX to 49.7043% / 41.9271%, but keeps three objects alive
-// together and contradicts those cleanups. Those peaks remain history; the
-// expression lifetimes restore the two-slot layout and cleanup ordering.
-
 MAC_ADDRESS(0x16416c, 0x4)
 void type_quest::complete_quest(hero* currentHero)
 {
@@ -180,17 +112,16 @@ void type_quest::monster_defeated(type_point where, int player)
 {
 }
 
-// Retail calls the FIRST temporary's _Tidy and expands the other two, while
-// retaining all three string assign calls. Those are the decisions of the
-// /Od SoD 3.1 bodies (0x65d1d0, 0x65d360) once read_string32 is
-// the inline header function it is (map_io.h): C2 budget-tests and charges its
-// body at each of the three reads and still emits the call, and the charges
-// leave exactly retail's split. The closing release check that had stood in
-// for them (two free accessor sites, flagged 2026-12-05) is gone; the
-// customcampaign and game readers it had kept apart are exact in their SoD
-// forms with the same header body.
+// A save records the kind of location and text variant. A map
+// definition gets both from the constructor. The deadline and the
+// three messages follow in the same order in either format.
+//
+// Evidence: in both readers each returned string dies before the
+// next call. The inline read_string32 definition in map_io.h keeps
+// the first cleanup out of line and expands the other two. Keeping
+// references to all three results changes their lifetimes.
 VA(0x0056cd00, 0x14F)
-MAC_ADDRESS(0x164178, 0x134)  // anchor-vtable 0x64174c slot 11 + the chain from all eight leaf Loads, retail-only
+MAC_ADDRESS(0x164178, 0x134)
 OD_ADDRESS(0x65d1d0, 0x137)
 void type_quest::read(TAbstractFile* file, int version)
 {
@@ -202,64 +133,8 @@ void type_quest::read(TAbstractFile* file, int version)
     m_completionText = read_string32(file);
 }
 
-// Slot 12's base body: the h3m form. Same three strings, but only the
-// deadline ahead of them - the selector and the table row are savegame-only,
-// which is the split quest.h records between the two loaders.
-// The current expression lifetimes match retail's 0x20 frame and EH states
-// 0/-1/1/-1/2; the first two results reuse one slot and the third uses a
-// second. See read above for the inline boundaries and the preserved
-// 41.9271% peak from the rejected longer-lived form.
-// C2 measures cb=147, budget=1000 and six root candidates. The first _Tidy
-// gets 200 units for its 152-unit body; the final three-argument assign gets
-// 348 for its 307-unit body. Both expand, contrary to these retail sites.
-// Making the existing ReadLengthPrefixedString definition visible is byte-
-// and trace-neutral: C1 does not admit that body as an inline candidate.
-// A value-returning forwarding reader retains an extra wrapper call and
-// still expands the final assign (23.1563%). A read-into-string-reference
-// helper and a shared three-string reader remain out of line, contrary to
-// retail's expanded read/assign/cleanup sequence. Neither is retained.
-// Individual proposal/progress/completion const-reference scopes preserve
-// cleanup order but score 8.6146/9.2396/9.6667%, below the 10.50% expression
-// body. A shared assignment helper taking const string& reproduces that
-// expression body byte for byte; taking string by value remains called and
-// removes the caller's EH sequence (33.5625%, 112 bytes versus retail 286).
-// Directly reading the deadline member loses the incoming-slot scratch and
-// scores 2.6771%. None supplies the missing inline boundaries.
-// /Ob1 is byte-identical to the configured /Ob2 body. /Os retains all
-// three _Tidy calls and uses __EH_prolog (30.4375%); retail retains only
-// the first cleanup and emits its prologue inline. Neither policy explains it.
-// 2026-10-08 trace: retail's split needs the first destructor's _Tidy budget
-// below 152 (1000/7: at least two more root candidates after it, or 240
-// units spent before it), the second at or above 152, and the final assign
-// below 307. Three extra root sites costing 79..196 each, one per reader
-// call, satisfy all four; no candidate source for them is known.
-// Replay (2026-10-08): two free (<= 40) root candidates after the third
-// operator= give exactly retail's split, as does one inside the third
-// statement plus one anywhere after the first destructor. One alone, or any
-// placed before the first destructor, does not. The body is below the
-// 1000-unit floor, so caller cost (braces, locals) cannot substitute.
-// 2026-12-04: the "three sites of 79..196, one per reader call" are the
-// reader calls themselves if read_string32's body is saved in
-// this unit: C2 budget-tests and charges a saved string-returning body and
-// still emits the call (as it does for get_deadline_text). Its body costs
-// 193 (182 with a conditional expression; both byte-exact), inside the
-// window. Defined `inline` in hero.h, read and read_definition are both exact
-// and Mac stays exact. Not adopted: an ordinary function is saved only
-// below 175 and only in its own unit, so this needs a header `inline`, and
-// with the body visible everywhere its other callers move: t_campaign_state::read
-// 99.02 -> 90.77 (its tail tolerates a charge of at most 40),
-// game::readMapHeroSetups 100 -> 92.49 (at most 154), NewSMapHeader::Read
-// 100 -> 94.46 (one more site divides its bitset copy's budget),
-// t_scenario::read 95.83 -> 52.84, against t_campaign_header::open
-// 88.80 -> 93.15 and TPlayerSlotAttributes::read 96.59 -> 97.93 (whose call
-// differences close completely at a cost of 60..158 and 41..177). All 19
-// Mac sites call the one shared reader, and Windows passes it the result in
-// ECX and the file in EDX (a free or static function, not a file member).
-// 2026-12-11: adopted. Those callers were fitted to the uncharged reader;
-// in their /Od SoD 3.1 forms all of them are exact with the inline header
-// body (SoD form, 177 tuples), and the closing release checks are removed.
 VA(0x0056ce50, 0x11E)
-MAC_ADDRESS(0x1642ac, 0xe0)  // anchor-vtable 0x64174c slot 12 + the chain from all eight leaf LoadFromMaps, retail-only
+MAC_ADDRESS(0x1642ac, 0xe0)
 OD_ADDRESS(0x65d360, 0x103)
 void type_quest::read_definition(TAbstractFile* file)
 {
@@ -269,14 +144,9 @@ void type_quest::read_definition(TAbstractFile* file)
     m_completionText = read_string32(file);
 }
 
-// Mac retains this base writer; all nine derived quest writers call it after
-// their own payload, including the folded be-hero save.
-// The deadline is written through the by-value writer: retail
-// stages it in the dead file argument home ([ebp+8] at 0x56cfa6), the slot an
-// inlined writer's parameter takes and a function-scope local cannot (a named
-// `int deadline` gets [ebp-8] and a 0x8 frame, 99.22%, and moves the eight
-// derived writers that expand this body). Mac 0x1643f4..0x1643fc encodes the
-// member straight into its output slot with stwbrx.
+// Evidence: all nine Mac writers call this after the requirement.
+// The by-value write_long reuses the file argument slot at 0x56cfa6.
+// A separate deadline local changes the frame and the derived writers.
 VA(0x0056cf70, 0xCD)
 MAC_ADDRESS(0x16438c, 0x180)  // MAC_ABSTRACTION_FROM(tokens1:f18948c66898,25.7812): the staged deadline local is the canonical by-value little-endian writer (Windows 99.22% -> 100%); CodeWarrior homes the expanded helper's parameter in another slot (20.39% -> 17.79% measured on this tree).
 void type_quest::save(TAbstractFile* file)
@@ -289,12 +159,10 @@ void type_quest::save(TAbstractFile* file)
     write_string32(file, m_completionText);
 }
 
-// The base dialog getters append this deadline suffix. Retail reads the
-// row-wide time-limit column (51), without get_type's per-kind offset.
-// This Complete-only caller has no Dreamcast source record; the text is
-// constructed from the separator directly.
+// The deadline is inclusive. Zero days left means the hero can
+// still complete the quest this turn.
 VA(0x0056d040, 0x1F7)
-MAC_ADDRESS(0x16450c, 0x108)  // anchor-caller(both base dialog getters) + the row-column-51 read, retail-only
+MAC_ADDRESS(0x16450c, 0x108)
 std::string type_quest::get_deadline_text() const
 {
     int days = gpGame->get_current_turn();
@@ -340,8 +208,6 @@ std::string type_experience_quest::get_goal_text() const
                          m_requiredLevel);
 }
 
-// All nine description getters use the fourth string in the selected quest
-// text group directly (m_descriptionFormat).
 VA(0x0056d410, 0x72)
 MAC_ADDRESS(0x1647e0, 0x9c)
 OD_ADDRESS(0x65d960, 0x4d)
@@ -351,10 +217,9 @@ std::string type_experience_quest::get_rollover_text() const
                          m_requiredLevel);
 }
 
-// All nine quest types define slot 8 after the description. Mac and the
-// unoptimized SoD build retain that order. On Windows the constants 1,
-// 2, 5, 6 and 7 share code with event_record.cpp's out-of-line get_type
-// methods. Defining any of them in the class separates the two groups.
+// Evidence: SoD and Mac place all nine get_type methods after their
+// descriptions. Windows folds five constants with event_record.cpp.
+// In-class definitions prevent those folds.
 MAC_ADDRESS(0x16487c, 0x8)
 type_quest_type type_experience_quest::get_type() const
 {
@@ -448,9 +313,6 @@ std::string type_skill_quest::get_goal_text() const
     return get_skill_string(m_requiredSkills);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b58c, 0x60, IMPLICIT_DTOR, type_skill_quest)
 
 VA(0x0056d990, 0xD3)
@@ -468,9 +330,8 @@ type_quest_type type_skill_quest::get_type() const
     return eQuestAchievePrimarySkillLevel;
 }
 
-// E:\gamedcs\seerhut.cpp
 VA(0x0056da70, 0x60)
-MAC_ADDRESS(0x164d74, 0xd0)  // anchor-vtable 0x6417c4 slot 2, retail-only
+MAC_ADDRESS(0x164d74, 0xd0)
 bool type_skill_quest::can_complete_quest(const hero* currentHero)
 {
     for (int i = 0; i < kNumPrimarySkills; ++i) {
@@ -480,12 +341,12 @@ bool type_skill_quest::can_complete_quest(const hero* currentHero)
     return true;
 }
 
-// Mac Complete retains this common skill-picture dialog at code0:0x164e44
-// (three callers), taking text and four signed skill values after `this`.
-// Windows Complete expands it in slot 5; preserve one ordinary source body.
-// The picture descriptor lives for the whole body, as in the artifact
-// helper: slot 4's retail frame (sub esp, 0x64) keeps the extra four bytes
-// only this function-scope declaration produces (see slot 4's note).
+// A high word of 1 tells the dialog to show the required value
+// as an absolute minimum. The usual skill icon shows a bonus.
+//
+// Evidence: Mac 0x164e44 keeps one helper for the three calls.
+// Keeping the descriptor outside the loop matches the Windows
+// frame in do_progress_dialog.
 MAC_ADDRESS(0x164e44, 0xc0)
 void type_skill_quest::do_dialog(
     const char* text, const char skills[kNumPrimarySkills])
@@ -495,45 +356,21 @@ void type_skill_quest::do_dialog(
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
             resource.resource = EGameResource(RES_PRIMARY_SKILL_ATTACK + i);
-            resource.qualifier = 0x10000
-                | static_cast<unsigned short>(skills[i]);
+            resource.qualifier = MAKELONG(skills[i], 1);
             dialogResources.push_back(resource);
         }
     }
     extended_dialog(text, dialogResources, -1, -1, 0);
 }
 
-// Slot 4 reports only the primary-skill requirements the visiting hero still
-// lacks. A custom progress line takes the direct path; otherwise retail
-// formats the missing-skill list into the table's progress column and appends
-// the common deadline suffix before showing the same pictures.
-// This Complete class has no Dreamcast counterpart; Mac 0x164f04 is the
-// native reference and this body reproduces it byte for byte:
-// - The comparison reads GetPrimarySkill(i) directly. A named `int have`
-//   costs CodeWarrior a four-byte slot among the inlined callees' locals
-//   (frame 0xa0 with `missing` at 0x94 instead of 0x90; 99.32%).
-// - The default template is the group's second string, read through
-//   get_quest_text() as the description getters read the fourth. A column
-//   accessor with a switch costs CodeWarrior sixteen more frame bytes
-//   (95.61%) and VC6 82 budget units.
-// - Mac 0x164f28..0x164ff4 stores either the required byte or zero in
-//   separate arms.
-// Windows: retail calls the vector allocator constructor in both expanded
-// copies of do_dialog (0x56db88, 0x56dc08) and all four
-// string _Tidy bodies. Those calls need get_skill_string to be an inline
-// candidate: saved by C1 (cost below 175), it is budget-tested and charged
-// at 0x56dc13 although its string return keeps the call, and it counts
-// among the sites that divide the first copy's budget. With that helper at
-// 176 (never saved) this body measured 74.87%; with it saved, 100%, the
-// helper's function-scope descriptor giving retail's 0x64 frame.
-// Rejected spellings, all flat or lower before that fact was known: empty(),
-// trailing or early return, named first-arm text, text.append(), direct-init
-// locals, a textPointer local, size()/!= 0/bool guards, swapped arms
-// (43.23%), a ternary loop (84.58%), the call in the condition, reversed
-// comparison, aggregate descriptor init, reordered qualifier operands, and
-// insert(end(), resource) (94.95%; Mac retains push_back).
+// Show the full minimum for each skill that still falls short.
+// A custom progress message replaces the list but keeps the pictures.
+//
+// Evidence: Mac 0x164f28..0x164ff4 stores either the requirement
+// or zero. A named current level adds a stack slot. The Windows
+// inlining depends on get_skill_string remaining a candidate.
 VA(0x0056dad0, 0x28C)
-MAC_ADDRESS(0x164f04, 0x250)  // anchor-vtable 0x6417c4 slot 4 + exact HD structural twin
+MAC_ADDRESS(0x164f04, 0x250)
 void type_skill_quest::do_progress_dialog(const hero* currentHero)
 {
     int i;
@@ -546,30 +383,23 @@ void type_skill_quest::do_progress_dialog(const hero* currentHero)
     }
 
     if (m_progressText.length() > 0) {
-        // Windows consumes the returned string directly; Mac 0x165014..0x165028
-        // keeps that same temporary alive through the dialog, without a copy.
         do_dialog(get_progress_text().c_str(), missing);
     } else {
         std::string requirement = get_skill_string(missing);
         std::string text = format_string(
             get_quest_text().m_progressFormat.c_str(), requirement.c_str());
+        // Retail bug: this always appends the deadline. A quest
+        // without a time limit shows a negative number of days.
         text += get_deadline_text();
         do_dialog(text.c_str(), missing);
     }
 }
 
-// Slot 5 presents one primary-skill picture for every positive requirement.
-// The picture class advances from 0x1f with the skill index, while the
-// qualifier packs the displayed value below a high-word one.
-// Mac calls the shared skill-picture helper with the progress string as a
-// temporary; this Complete quest has no Dreamcast counterpart.
-// E:\gamedcs\seerhut.cpp
 VA(0x0056dd60, 0xF5)
-MAC_ADDRESS(0x165154, 0x54)  // anchor-vtable 0x6417c4 slot 5 + dialog picture rows, retail-only
+MAC_ADDRESS(0x165154, 0x54)
 void type_skill_quest::do_proposal_dialog()
 {
-    do_dialog(
-        get_proposal_text().c_str(), m_requiredSkills);
+    do_dialog(get_proposal_text().c_str(), m_requiredSkills);
 }
 
 VA(0x0056de60, 0x29)
@@ -600,17 +430,13 @@ void type_skill_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// The single push_back is the unbraced body of its test. The braces cost two
-// IL tuples and nothing else: with them this body measures 176, one over
-// C1's limit for saving an ordinary function's body (cost below 175), and
-// without them 174. Its own bytes are the same either way; its two callers
-// below decide. Retail's update (0x56e0d0) and do_progress_dialog
-// (0x56dad0) both need each call of this function budget-tested and charged
-// (see their notes), which C2 does only for a saved body. This brace state
-// is decided by those callers' retail decisions, not by a native scope
-// record: the class is Complete-only (no Dreamcast scopes) and Mac's exact
-// body is brace-blind. The loop's own braces are not decided by either
-// caller (172 is exact too).
+// A positive element selects the skill. Its displayed value comes
+// from the original requirement.
+//
+// Evidence: adding braces to the one-statement if raises the VC6 cost
+// from 174 to 176. This prevents saving the body for inlining and
+// changes both update and do_progress_dialog. The precise brace style
+// is inferred.
 VA(0x0056dfa0, 0x124)
 MAC_ADDRESS(0x1652cc, 0xc4)
 OD_ADDRESS(0x65e4e0, 0xe9)
@@ -628,22 +454,9 @@ std::string type_skill_quest::get_skill_string(
     return joinTextList(requirements);
 }
 
-// The requirement list is built once and both assignments are plain
-// operator= statements, as in the other quests. Retail keeps both
-// assign(str, pos, n) calls and the first temporary's _Tidy, and expands
-// the last two cleanups. The floor budget of 1000 less get_text's 51
-// leaves 949 / 3 = 316 >= 307 at the second assignment, so that assign
-// expands (49.31%) unless 41..645 units are charged before it. The charge is
-// get_skill_string itself: a saved body (cost 174, see above) is
-// budget-tested and charged at its call although the call stays. Mac
-// 0x165390 retains the same 11 calls as this source.
-// Rejected before that was known: a reference or row local inside
-// get_quest_text (a shared edit: three exact functions fell), a second
-// file-local copy of get_quest_text (a lever, removed), a qualified call through
-// get_goal_text (96.81%, leaves the wrapper out of line and Mac falls
-// to 48.46%), symmetric assign(...) calls and empty() guards (flat).
+// Progress is filled in at the visit, when the hero's skills are known.
 VA(0x0056e0d0, 0x169)
-MAC_ADDRESS(0x165390, 0x144)  // anchor-vtable 0x6417c4 slot 14 + the shared text-table shape, retail-only
+MAC_ADDRESS(0x165390, 0x144)
 OD_ADDRESS(0x65e610, 0x116)
 void type_skill_quest::update()
 {
@@ -663,7 +476,7 @@ type_defeat_hero_quest::type_defeat_hero_quest(bool seerHut)
     : type_quest(seerHut)
 {
     m_mapIdentifier = 0;
-    m_targetHero = -1;
+    m_targetHero = eHeroNone;
     m_satisfiedMask = 0;
 }
 
@@ -675,9 +488,6 @@ std::string type_defeat_hero_quest::get_goal_text() const
     return gpGame->GetHero(m_targetHero)->name;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b52c, 0x60, IMPLICIT_DTOR, type_defeat_hero_quest)
 
 VA(0x0056e340, 0x8B)
@@ -739,6 +549,7 @@ OD_ADDRESS(0x65eb60, 0x6f)
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
     m_targetHero = read_short(file);
+    // Version 30 and versions 36 onward include the player mask.
     if (version < 30 || (version > 30 && version < 36)) {
         m_satisfiedMask = 0;
     } else {
@@ -747,8 +558,8 @@ void type_defeat_hero_quest::read(TAbstractFile* file, int version)
     type_quest::read(file, version);
 }
 
-// The retail slot shares one body with the experience and monster quests:
-// each reads a four-byte payload into its first derived field.
+// The map names an object. A save identifies the hero directly
+// and records which players have defeated that hero.
 MAC_ADDRESS(0x165854, 0x68)
 void type_defeat_hero_quest::read_definition(TAbstractFile* file)
 {
@@ -775,18 +586,18 @@ void type_defeat_hero_quest::update()
     const type_quest_text& texts = get_quest_text();
     hero* targetHero = NULL;
     m_targetHero = kNumHeroes;
-    while (--m_targetHero > -1) {
+    while (--m_targetHero > eHeroNone) {
         targetHero = gpGame->GetHero(m_targetHero);
         if (targetHero->m_mapIdentifier == m_mapIdentifier)
             break;
     }
-    if (m_targetHero != -1 && m_proposalText.length() == 0)
+    if (m_targetHero != eHeroNone && m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_proposalFormat.c_str(),
                               targetHero->name);
-    if (m_targetHero != -1 && m_progressText.length() == 0)
+    if (m_targetHero != eHeroNone && m_progressText.length() == 0)
         m_progressText = format_string(texts.m_progressFormat.c_str(),
                               targetHero->name);
-    if (m_targetHero != -1 && m_completionText.length() == 0)
+    if (m_targetHero != eHeroNone && m_completionText.length() == 0)
         m_completionText = format_string(texts.m_completionFormat.c_str(),
                               targetHero->name);
 }
@@ -797,22 +608,18 @@ type_monster_quest::type_monster_quest(bool seerHut)
 {
     m_defeatedBy = -1;
     m_position.x = -1;
-    m_creatureType = -1;
+    m_creatureType = eCreatureNone;
 }
 
-// Both quest text operations use the canonical GetArmyName with a plural
-// count.
+// Quest descriptions use the plural name even for a single creature.
 VA(0x0056ea30, 0xF9)
 MAC_ADDRESS(0x165b7c, 0x54)
 OD_ADDRESS(0x65eff0, 0x45)
 std::string type_monster_quest::get_goal_text() const
 {
-    return GetArmyName(m_creatureType, 2);
+    return GetArmyName(m_creatureType);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b4cc, 0x60, IMPLICIT_DTOR, type_monster_quest)
 
 VA(0x0056eb30, 0x90)
@@ -822,7 +629,7 @@ std::string type_monster_quest::get_rollover_text() const
 {
     return format_string(
         get_quest_text().m_descriptionFormat.c_str(),
-        GetArmyName(m_creatureType, 2));
+        GetArmyName(m_creatureType));
 }
 
 VA(0x0056ebc0, 0x06)
@@ -886,7 +693,6 @@ void type_monster_quest::read(TAbstractFile* file, int version)
     type_quest::read(file, version);
 }
 
-// The experience, defeat-hero and monster slots share this reader.
 MAC_ADDRESS(0x165f38, 0x68)
 void type_monster_quest::read_definition(TAbstractFile* file)
 {
@@ -906,18 +712,18 @@ void type_monster_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// Slot 14 does more than the other default-text initializers because a map
-// stores this quest's target as an editor object reference. Retail first
-// resolves that reference through game::find_monster, rejects the
-// all-minus-one point, reads the creature type from the referenced map cell,
-// and describes the point by map third (plus an underground suffix). Those
-// two strings are the varargs for each of the three localized text columns.
-// The packed-point lookup and guarded plural-name lookup are the existing
-// game::get_cell and GetArmyName helpers. Every arm of the nine-direction
-// if/else ladder is braced; the standalone guards stay unbraced. No
-// Dreamcast body exists for this Complete code.
+// Locate the map object before composing the directions. The two
+// dividing coordinates on each axis belong to the middle band.
+//
+//     cDirections       x < W/3     middle    x > 2W/3
+//       y < H/3           7 NW       0 N       1 NE
+//       middle            6 W        8 center  2 E
+//       y > 2H/3          5 SW       4 S       3 SE
+//
+// W and H are the map dimensions in tiles. Underground coordinates
+// use the same grid with a localized suffix.
 VA(0x0056ef20, 0x57C)
-MAC_ADDRESS(0x16604c, 0x490)  // anchor-vtable 0x64183c slot 14 + quest-monster pool
+MAC_ADDRESS(0x16604c, 0x490)
 void type_monster_quest::update()
 {
     m_position = gpGame->find_monster(m_mapIdentifier);
@@ -925,7 +731,7 @@ void type_monster_quest::update()
         const type_quest_text& texts = get_quest_text();
         NewmapCell* cell = gpGame->get_cell(m_position);
         m_creatureType = cell->objectIndex;
-        const char* monsterName = GetArmyName(m_creatureType, 2);
+        const char* monsterName = GetArmyName(m_creatureType);
 
         std::string direction;
         if (m_position.x < MAP_WIDTH / 3) {
@@ -973,18 +779,15 @@ void type_monster_quest::update()
 VA_COMPGEN(0x0056e990, 0xA0, IMPLICIT_DTOR, type_experience_quest)
 MAC_COMPGEN_ADDRESS(0x16b5ec, 0x60, IMPLICIT_DTOR, type_experience_quest)
 
-// Ahead of the class's deleting destructor and its other members, where
-// the /Od SoD 3.1 game has it (0x65f8e0, behind the monster quest's
-// update): VC6 emits the vtable with this body (createQuest expands
-// it; /OPT:REF drops the body), which puts the artifact quest's vtable
-// behind the monster quest's in retail's .rdata (0x641878).
+// Evidence: SoD 0x65f8e0 follows the monster quest. VC6 emits the
+// vtable here, behind the monster quest's table, even when the
+// constructor itself expands into the factory.
 MAC_ADDRESS(0x1664dc, 0x5c)
 type_artifact_quest::type_artifact_quest(bool seerHut)
     : type_quest(seerHut)
 {
 }
 
-// The vector-owning artifact leaf has its own wrapper/body pair.
 VA_COMPGEN(0x0056f4a0, 0x21, SCALAR_DELETING_DTOR, type_artifact_quest)
 
 VA_COMPGEN(0x0056f4d0, 0xC2, IMPLICIT_DTOR, type_artifact_quest)
@@ -1005,13 +808,12 @@ int type_artifact_quest::AI_cost(int player) const
     return total;
 }
 
-// Behind AI_cost, as the /Od SoD 3.1 game has it (0x65fad0).
-// Both legacy seer-hut readers capture the artifact argument before base/member
-// construction. Retail 0x574610 and 0x574a90 keep the append, text-row
-// override, disabled-artifact store, and direct SetDefaultText call inside the
-// allocation-success arm. These support a shared single-artifact constructor.
-// Mac 0x1665b8 takes artifact/textVariant in r4/r5 and supplies literal 1
-// to the base constructor; both legacy reader call sites use this overload.
+// Convert a single requirement from an old map or save. Reserve the
+// artifact so a random placement cannot draw it again.
+//
+// Evidence: Mac 0x1665b8 takes the artifact and text variant and
+// passes true to the base. Both Windows readers initialize the
+// quest and its text inside the allocation-success branch.
 MAC_ADDRESS(0x1665b8, 0xb8)
 type_artifact_quest::type_artifact_quest(TArtifact artifact, int textVariant)
     : type_quest(true)
@@ -1069,13 +871,10 @@ void type_artifact_quest::complete_quest(hero* currentHero)
         currentHero->remove_artifact(m_artifacts[i]);
 }
 
-// Slot 4 filters the payload to missing artifacts and keeps both the id and
-// name vectors alive across the text choice. Mac calls the same
-// artifact-picture helper from both branches; it is inlined here, with
-// push_back.
-// E:\gamedcs\seerhut.cpp
+// Show only the artifacts the hero still needs. A custom message
+// changes the text and leaves those same pictures in place.
 VA(0x0056f8a0, 0x313)
-MAC_ADDRESS(0x1668fc, 0x1e8)  // anchor-vtable 0x641878 slot 4 + artifact picture class, retail-only
+MAC_ADDRESS(0x1668fc, 0x1e8)
 void type_artifact_quest::do_progress_dialog(const hero* currentHero)
 {
     std::vector<TArtifact> missingArtifacts;
@@ -1095,17 +894,12 @@ void type_artifact_quest::do_progress_dialog(const hero* currentHero)
             joinTextList(requirements).c_str());
         do_dialog(text.c_str(), missingArtifacts);
     } else {
-        do_dialog(m_progressText.c_str(),
-                                       missingArtifacts);
+        do_dialog(m_progressText.c_str(), missingArtifacts);
     }
 }
 
-// Slot 5 calls that same helper with the full artifact payload; no
-// Dreamcast counterpart exists. The picture kind is assigned inside its
-// loop.
-// E:\gamedcs\seerhut.cpp
 VA(0x0056fbc0, 0xE6)
-MAC_ADDRESS(0x166ae4, 0x54)  // anchor-vtable 0x641878 slot 5 + artifact picture class, retail-only
+MAC_ADDRESS(0x166ae4, 0x54)
 void type_artifact_quest::do_proposal_dialog()
 {
     do_dialog(get_proposal_text().c_str(), m_artifacts);
@@ -1117,7 +911,6 @@ void type_artifact_quest::do_dialog(
 {
     std::vector<type_dialog_resource> dialogResources;
     type_dialog_resource resource;
-    // Both retail loops assign the descriptor kind on each iteration.
     for (unsigned i = 0; i < artifacts.size(); ++i) {
         resource.resource = RES_ARTIFACT;
         resource.qualifier = artifacts[i];
@@ -1184,8 +977,6 @@ void type_artifact_quest::update()
                                        requirement.c_str());
 }
 
-// The two-vector creature leaf has the second distinct implicit
-// wrapper/body pair in the family.
 VA_COMPGEN(0x00570370, 0x21, SCALAR_DELETING_DTOR, type_creature_quest)
 
 VA_COMPGEN(0x005703a0, 0xD7, IMPLICIT_DTOR, type_creature_quest)
@@ -1257,6 +1048,8 @@ MAC_ADDRESS(0x167378, 0xc0)
 OD_ADDRESS(0x660b50, 0x10b)
 void type_creature_quest::complete_quest(hero* currentHero)
 {
+    // Take matching stacks in army order. Dismissing a whole stack
+    // reduces the count still owed. A larger stack keeps the excess.
     for (unsigned i = 0; i < m_types.size(); ++i) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (currentHero->heroArmy.armies[slot] != m_types[i])
@@ -1271,9 +1064,8 @@ void type_creature_quest::complete_quest(hero* currentHero)
     }
 }
 
-// Slot 4 lists only stacks for which the visitor's whole army is below the
-// quest count. The display keeps the full required count (not the deficit),
-// both in the localized text fragment and in the packed creature picture.
+// Show each shortfall using the full requested amount. The count
+// goes in the high word and the creature type in the low word.
 VA(0x00570880, 0x2F8)
 MAC_ADDRESS(0x167438, 0x28c)
 void type_creature_quest::do_progress_dialog(const hero* currentHero)
@@ -1292,10 +1084,7 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier =
-            static_cast<unsigned short>(m_types[i])
-            | (static_cast<unsigned long>(
-                   static_cast<unsigned short>(m_counts[i])) << 16);
+        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -1310,14 +1099,10 @@ void type_creature_quest::do_progress_dialog(const hero* currentHero)
     extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
 }
 
-// Slot 5 shows every requested creature stack. With no custom proposal text,
-// retail appends the deadline suffix to the proposal template before filling
-// in the joined stack list; otherwise it uses the base's dated proposal-text
-// getter. Picture qualifiers use the same unsigned 16|16 packing as slot 4.
-// Both vectors are destroyed before the dialog text.
-// E:\gamedcs\seerhut.cpp
+// Add the deadline before filling the proposal template with the
+// names and counts of all requested stacks.
 VA(0x00570b80, 0x2D5)
-MAC_ADDRESS(0x1676c4, 0x2b8)  // anchor-vtable 0x6418b4 slot 5 + creature picture class, retail-only
+MAC_ADDRESS(0x1676c4, 0x2b8)
 OD_ADDRESS(0x661010, 0x2fc)
 void type_creature_quest::do_proposal_dialog()
 {
@@ -1333,10 +1118,7 @@ void type_creature_quest::do_proposal_dialog()
         requirements.push_back(text);
 
         resource.resource = RES_MONSTER;
-        resource.qualifier =
-            static_cast<unsigned short>(m_types[i])
-            | (static_cast<unsigned long>(
-                   static_cast<unsigned short>(m_counts[i])) << 16);
+        resource.qualifier = MAKELONG(m_types[i], m_counts[i]);
         dialogResources.push_back(resource);
     }
 
@@ -1387,8 +1169,7 @@ void type_creature_quest::read_definition(TAbstractFile* file)
     type_quest::read_definition(file);
 }
 
-// Complete-only: the Dreamcast procedure roster has no creature-quest save
-// body. The count goes through the by-value write_uchar.
+// Maps use two bytes per count. Saves use four.
 VA(0x00571280, 0x137)
 MAC_ADDRESS(0x167be8, 0xe4)
 OD_ADDRESS(0x661530, 0x9a)
@@ -1432,9 +1213,6 @@ int type_resource_quest::AI_cost(int player) const
     return AI_resource_cost(player, m_resources);
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b358, 0x60, IMPLICIT_DTOR, type_resource_quest)
 
 VA(0x00571580, 0x15A)
@@ -1468,10 +1246,9 @@ type_quest_type type_resource_quest::get_type() const
     return eQuestBringResources;
 }
 
-// Vtable 0x6418f0 slot 2. A hero without an owner cannot pay; otherwise
-// every one of the seven treasury balances must cover the quest price.
+// Check the owner's entire treasury before taking any resources.
 VA(0x005717b0, 0x4B)
-MAC_ADDRESS(0x168004, 0xf0)  // anchor-vtable
+MAC_ADDRESS(0x168004, 0xf0)
 bool type_resource_quest::can_complete_quest(const hero* currentHero)
 {
     int owner = currentHero->playerOwner;
@@ -1487,7 +1264,7 @@ bool type_resource_quest::can_complete_quest(const hero* currentHero)
 }
 
 VA(0x00571800, 0x3D)
-MAC_ADDRESS(0x1680f4, 0x94)  // anchor-vtable
+MAC_ADDRESS(0x1680f4, 0x94)
 void type_resource_quest::complete_quest(hero* currentHero)
 {
     int owner = currentHero->playerOwner;
@@ -1533,7 +1310,7 @@ void type_resource_quest::do_progress_dialog(const hero* currentHero)
 }
 
 VA(0x00571ae0, 0x9A)
-MAC_ADDRESS(0x1683bc, 0xb4)  // anchor-vtable
+MAC_ADDRESS(0x1683bc, 0xb4)
 void type_resource_quest::do_proposal_dialog()
 {
     std::vector<type_dialog_resource> dialogResources;
@@ -1548,8 +1325,9 @@ void type_resource_quest::do_proposal_dialog()
     extended_dialog(m_proposalText.c_str(), dialogResources, -1, -1, 0);
 }
 
-// These three serializers differ between retails: Windows transfers the
-// whole 28-byte resource array, Mac seven byte-swapped 4-byte scalars.
+// The seven four-byte amounts are contiguous and little-endian.
+//
+// Evidence: Windows uses one transfer. Mac swaps each word.
 VA(0x00571b80, 0x29)
 MAC_ADDRESS(0x168470, 0x80)
 OD_ADDRESS(0x661f70, 0x39)
@@ -1578,7 +1356,6 @@ void type_resource_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// The canonical get_quest_text -> get_text chain.
 VA(0x00571cc0, 0x23E)
 MAC_ADDRESS(0x1685e0, 0x1e0)
 void type_resource_quest::update()
@@ -1606,7 +1383,7 @@ void type_resource_quest::update()
 
 MAC_ADDRESS(0x1687c0, 0x40)
 type_be_hero_quest::type_be_hero_quest(bool seerHut)
-    : type_quest(seerHut), m_requiredHero(-1)
+    : type_quest(seerHut), m_requiredHero(eHeroNone)
 {
 }
 
@@ -1618,9 +1395,6 @@ bool type_be_hero_quest::can_complete_quest(const hero* currentHero)
     return currentHero->id == m_requiredHero;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b2f8, 0x60, IMPLICIT_DTOR, type_be_hero_quest)
 
 VA(0x00571f20, 0x99)
@@ -1670,7 +1444,7 @@ MAC_ADDRESS(0x168a24, 0x7c)
 OD_ADDRESS(0x662660, 0x3a)
 void type_be_hero_quest::read(TAbstractFile* file, int version)
 {
-    m_requiredHero = read_short(file);
+    m_requiredHero = THeroID(read_short(file));
     type_quest::read(file, version);
 }
 
@@ -1678,13 +1452,12 @@ VA(0x00572230, 0x31)
 MAC_ADDRESS(0x168aa0, 0x64)
 void type_be_hero_quest::read_definition(TAbstractFile* file)
 {
-    m_requiredHero = read_uchar(file);
+    m_requiredHero = THeroID(read_uchar(file));
     type_quest::read_definition(file);
 }
 
-// Mac writes the hero id then calls type_quest::save; the Windows slot folds
-// onto the experience writer (both save a short from the derived field at
-// +0x40 before the base payload).
+// Evidence: Mac writes a short before the common data. On Windows
+// this folds with the level quest's writer.
 MAC_ADDRESS(0x168b04, 0x68)
 void type_be_hero_quest::save(TAbstractFile* file)
 {
@@ -1724,9 +1497,6 @@ bool type_belong_to_player_quest::can_complete_quest(const hero* currentHero)
     return currentHero->playerOwner == m_requiredOwner;
 }
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
 MAC_COMPGEN_ADDRESS(0x16b298, 0x60, IMPLICIT_DTOR, type_belong_to_player_quest)
 
 VA(0x00572510, 0x99)
@@ -1760,8 +1530,8 @@ MAC_ADDRESS(0x168e58, 0xb4)
 OD_ADDRESS(0x662be0, 0xc4)
 std::string type_belong_to_player_quest::get_rollover_text() const
 {
-    // Platform difference: Mac lowercases into a stack buffer; Windows keeps
-    // a string and calls CRT tolower (update likewise).
+    // Evidence: Mac lowercases a stack buffer. Windows transforms
+    // the string in place here and in update.
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
@@ -1785,8 +1555,6 @@ void type_belong_to_player_quest::read(TAbstractFile* file, int version)
     type_quest::read(file, version);
 }
 
-// The retail slot shares the one-byte reader with type_be_hero_quest; Mac
-// emits this body on its own.
 MAC_ADDRESS(0x168f88, 0x64)
 void type_belong_to_player_quest::read_definition(TAbstractFile* file)
 {
@@ -1803,7 +1571,6 @@ void type_belong_to_player_quest::save(TAbstractFile* file)
     type_quest::save(file);
 }
 
-// The canonical get_quest_text -> get_text chain.
 VA(0x00572940, 0x204)
 MAC_ADDRESS(0x169050, 0x168)
 OD_ADDRESS(0x662df0, 0x1ac)
@@ -1833,8 +1600,9 @@ type_quest_guard::type_quest_guard()
     playerInfo = 0;
 }
 
-// Complete-only caller of the deadline_expired expiry test and the row selector;
-// the predicate is used directly.
+// Expiration leaves the guard in place. A first visit can lead
+// straight from the proposal to the offer to pass. Declining keeps
+// the visit recorded and the quest available.
 VA(0x00572b60, 0x1FE)
 MAC_ADDRESS(0x1691c8, 0x250)
 void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
@@ -1874,11 +1642,6 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
     }
 }
 
-// The quest log's line for this guard, one of the two builders that read
-// the quest-log string (TSeerHut::get_log_text is the other): the
-// quest's own requirement line formatted into it. Nullary where the quick-info and rollover
-// pair above take a player, which is what TQuestLogWindow's call site
-// pushes.
 VA(0x00572d60, 0xE0)
 MAC_ADDRESS(0x16943c, 0xc8)
 OD_ADDRESS(0x663300, 0x9f)
@@ -1920,7 +1683,7 @@ std::string type_quest_guard::get_rollover_text(int player) const
 }
 
 VA(0x00573240, 0x23C)
-MAC_ADDRESS(0x169724, 0x194)  // hd-crossbuild + nine vtables + four callers
+MAC_ADDRESS(0x169724, 0x194)
 OD_ADDRESS(0x6635f0, 0x2f4)
 type_quest* createQuest(int questType, bool seerHut)
 {
@@ -1947,15 +1710,14 @@ type_quest* createQuest(int questType, bool seerHut)
     return NULL;
 }
 
-// The savegame reader returns nothing: its one caller, load_quest_guards
-// (0x4fd950), ignores it, as TSeerHut::load's does. Retail reads the quest
-// type into the dword at [ebp+8] and the visited byte into [ebp+0xb], both
-// in the dead infile argument home; two scoped reader temporaries share that
-// home, while a function-scope `visited` local with a returned byte count
-// pushes the first read to [ebp-4] (94.14%). EAX still holds the last read's
-// count at 0x5734cf only because nothing follows the call.
+// A saved guard adds one visited-player mask after its quest.
+// Even an empty guard has that byte.
+//
+// Evidence: the return value of the last read happens to remain in
+// EAX. NewfullMap ignores it. A named visited byte plus an explicit
+// read count changes the Windows frame.
 VA(0x00573480, 0x52)
-MAC_ADDRESS(0x1698b8, 0xb4)  // hd-crossbuild
+MAC_ADDRESS(0x1698b8, 0xb4)
 void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
 {
     int questType = read_uchar(infile);
@@ -1965,11 +1727,6 @@ void type_quest_guard::load(TAbstractFile* infile, int saveVersion)
     playerInfo = read_uchar(infile);
 }
 
-// The guard's h3m reader and its savegame writer, both reached from
-// mapcell/NewfullMap. Each is one byte of quest TYPE through the factory
-// and then the quest's own slot 12 or slot 13 - which is a second,
-// independent witness for slot 13 being the serializer: this body picks
-// it out of the vtable at +0x34 right after writing the type byte.
 VA(0x005734e0, 0x3B)
 MAC_ADDRESS(0x16996c, 0x80)
 void type_quest_guard::read_definition(TAbstractFile* infile)
@@ -1986,7 +1743,7 @@ OD_ADDRESS(0x663ab0, 0x6f)
 void type_quest_guard::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        write_uchar(outfile, 0);
+        write_uchar(outfile, eQuestNone);
     } else {
         write_uchar(outfile, m_quest->get_type());
         m_quest->save(outfile);
@@ -1995,13 +1752,9 @@ void type_quest_guard::save(TAbstractFile* outfile)
     write_uchar(outfile, playerInfo);
 }
 
-// Dreamcast defines this constructor in seerhut.h (line 108). Complete
-// defines it here: Windows links its body at 0x573580 and Mac at 0x169ac4,
-// each directly between type_quest_guard::save (0x573520, Mac 0x1699ec..0x169ac4)
-// and TSeerHut::getValue (0x5735a0, Mac 0x169b0c). Both retail references
-// are calls from mapcell.cpp's readers (0x4fde5d, 0x50315a).
-// SoD 3.1 0x663b4f..0x663b78 and Mac 0x169ad8..0x169af4 write the
-// reward type and clear both inherited fields again after base construction.
+// Evidence: SoD 0x663b4f and Mac 0x169ad8 clear both inherited
+// fields again after base construction. Windows and Mac keep this
+// constructor out of line between guard save and reward valuation.
 VA(0x00573580, 0x13)
 DC_ADDRESS(0x0f4b38, 0x2a)
 MAC_ADDRESS(0x169ac4, 0x48)
@@ -2016,6 +1769,8 @@ TSeerHut::TSeerHut()
     CompletedByPlayer = 0;
 }
 
+// An unexplored hut has some value even if it turns out to be empty.
+// After the first visit only a payable quest can have value.
 VA(0x005735a0, 0xC3)
 MAC_ADDRESS(0x169b0c, 0xf0)
 int TSeerHut::get_AI_value(const hero* currentHero) const
@@ -2032,42 +1787,16 @@ int TSeerHut::get_AI_value(const hero* currentHero) const
     return value - m_quest->AI_cost(currentHero->playerOwner);
 }
 
-// Dreamcast preserves the public `(hero*, bool)` signature, as DoSeerEvent.
-// Retail's much larger Complete-era body independently proves the split
-// quest/reward model: it drives the same quest slots as type_quest_guard::do_event,
-// prices the reward for the AI, and consumes the quest only after payment and
-// reward application. A hut with no quest records the visit and shows one of
-// three randomized empty-hut lines to a human player.
+// Empty and expired huts both record the visit. A human can accept
+// or decline a reward. The AI compares the reward with the price
+// after marking the hut visited, so the exploration bonus is gone.
 //
-// The null-quest and expired-deadline branches both record the visit, then
-// show the empty-hut line to a human; an expired quest must not return
-// before that path. The empty arm comes first (DC seerhut.cpp:151-154).
-//
-// Complete revised the human completion arm: declining returns, while an
-// accepted dialog and a sufficiently valuable AI visit converge on the same
-// payment/reward tail.
-//
-// Dreamcast's DoCompletionDialog (seerhut.cpp line 185) used the hut's
-// own GetRewardType (line 414). Here the dialog reads the separate
-// reward and the AI path joins the payment code after the reply check.
-// SoD 0x663c80 calls the reward getters at 0x6646c0 and 0x664810.
-// Mac 0x169e00 and 0x169e0c pass hut+5 to both. Neither build has
-// a separate completion helper between this event and reward valuation.
-//
-// Dreamcast's private DoEmptyDialog (seerhut.cpp:179, dc 0x12d158) held the
-// empty-hut line with a fixed sprintf buffer. The string version is written
-// in place.
-//
-// Evidence: SoD 3.1 /Od 0x663cc5..0x663d6d constructs the string, draws the
-// index and calls format_string and NormalDialog inside this body, and no
-// separate body exists; Mac 0x169bfc calls rand, format_string and
-// NormalDialog directly (+0x64, +0xc0, +0x120) where CodeWarrior would keep
-// a call to an ordinary member.
-//
-// Evidence: the SoD jump fits do_event.
+// Evidence: SoD 0x663cc5..0x663d6d and Mac 0x169bfc draw the
+// empty-hut text here. Both call the reward methods directly.
+// Dreamcast used separate dialog helpers for the single-artifact hut.
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
-MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
+MAC_ADDRESS(0x169bfc, 0x2d4)
 DC_LOC(148, 29)
 void TSeerHut::do_event(hero* current_hero, bool human_player)
 {
@@ -2107,6 +1836,8 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             } else if (get_AI_value(current_hero) <= 0)
                 return;
 
+            // Payment is final. A full backpack or an unlearnable
+            // spell can prevent the hero from receiving the reward.
             m_quest->complete_quest(current_hero);
             m_reward.GiveReward(current_hero, human_player);
             m_quest = NULL;
@@ -2115,7 +1846,6 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
     }
 }
 
-// Uses the real `AI_get_value_of_artifact(const type_artifact&, long)`.
 VA(0x00573a70, 0x210)
 MAC_ADDRESS(0x169ed0, 0x268)
 int TSeerData::get_AI_value(const hero* currentHero) const
@@ -2178,9 +1908,8 @@ int TSeerData::get_AI_value(const hero* currentHero) const
     return 0;
 }
 
-// DC TSeerHut::GiveReward (seerhut.cpp:266) owns the older equivalent
-// switch; Complete moved it to the separate TSeerData owner (do_event
-// passes this+5).
+// Evidence: the Dreamcast switch belongs to TSeerHut. Complete
+// calls the separate reward object five bytes into the hut.
 VA(0x00573c80, 0x290)
 MAC_ADDRESS(0x16a138, 0x290)
 void TSeerData::GiveReward(hero* current_hero, bool human_player)
@@ -2229,7 +1958,8 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     {
         TSecondarySkill skill = SecondarySkillReward.type;
         TSkillMastery level = SecondarySkillReward.level;
-        // SoD 3.1 /Od 0x664417..0x664489 reads the level bytes directly.
+        // Teach a new skill if a slot is free. For an existing skill,
+        // grant only enough levels to reach the promised mastery.
         if (current_hero->SSLevel[skill] == 0
             && current_hero->numSSs < kNumSecSkillsPerHero)
             current_hero->GiveSS(skill, level);
@@ -2241,7 +1971,6 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
 
     case eRewardArtifact:
         if (current_hero->get_number_in_backpack(true) < HERO_BACKPACK_CAPACITY) {
-            // Mac 0x16a2cc initializes both fields to -1, then replaces the ID.
             type_artifact artifact;
             artifact.type = ArtifactReward;
             current_hero->GiveArtifact(artifact, true, true);
@@ -2275,8 +2004,6 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
     }
 }
 
-// DC TSeerHut::GetRewardExtra (seerhut.cpp:373) queries the same reward
-// domain; the interface moved to TSeerData.
 VA(0x00573f10, 0xBC)
 MAC_ADDRESS(0x16a3c8, 0xfc)
 int TSeerData::GetRewardExtra(const hero* this_hero)
@@ -2303,16 +2030,12 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardSpell:
         return SpellReward;
     case eRewardCreature:
-        return static_cast<unsigned short>(CreatureReward.Creature)
-            | (static_cast<unsigned short>(CreatureReward.numTroops) << 16);
+        return MAKELONG(CreatureReward.Creature, CreatureReward.numTroops);
     default:
         return -1;
     }
 }
 
-// Mac do_event passes hut+5, the same reward receiver used by
-// GetRewardExtra; its position directly after GetRewardExtra supports an
-// ordinary reward-owned source definition.
 MAC_ADDRESS(0x16a4c4, 0xc4)
 EGameResource TSeerData::GetRewardType()
 {
@@ -2361,7 +2084,7 @@ DC_LOC(526, 4)
 void TSeerHut::save(TAbstractFile* outfile)
 {
     if (!m_quest) {
-        write_char(outfile, 0);
+        write_char(outfile, eQuestNone);
     } else {
         write_char(outfile, m_quest->get_type());
         m_quest->save(outfile);
@@ -2374,10 +2097,8 @@ void TSeerHut::save(TAbstractFile* outfile)
     write_uchar(outfile, NameIndex);
 }
 
-// getName (DC SeerHut.h:121) stays the canonical boundary in all three text
-// callers.
 VA(0x00574070, 0x138)
-MAC_ADDRESS(0x16a6c4, 0x108)  // UpdateQuestLocator caller; HD twin 0x574440
+MAC_ADDRESS(0x16a6c4, 0x108)
 OD_ADDRESS(0x664a20, 0xc2)
 std::string TSeerHut::get_log_text() const
 {
@@ -2389,8 +2110,8 @@ std::string TSeerHut::get_log_text() const
         GetName());
 }
 
-// The type_quest_guard pair's TSeerHut twin: this one takes " " and is
-// SetRolloverText's; the next takes "\n\n" and is QuickInfo's.
+// Before the first visit both views show just the type of location.
+// Afterward the name remains visible even if the quest is complete.
 VA(0x005741b0, 0x22C)
 MAC_ADDRESS(0x16a7cc, 0x150)
 std::string TSeerHut::get_rollover_text(int player) const
@@ -2431,10 +2152,9 @@ std::string TSeerHut::get_right_click_text(int player) const
     return text;
 }
 
-// Mac retains this helper immediately before TSeerHut::read_definition.
-// Complete inlines its only call. The Chinese SoD jump to 0x664e60
-// establishes external linkage. The name follows the read_definition
-// family and gives jump bucket 3153 in the observed range 3152..3153.
+// Evidence: Mac keeps this helper immediately before the hut reader.
+// Windows inlines its only call. The Chinese SoD jump to 0x664e60
+// establishes external linkage and supports the inferred name.
 MAC_ADDRESS(0x16aa6c, 0x7c)
 type_quest* read_quest_definition(TAbstractFile* infile, bool seerHut)
 {
@@ -2446,36 +2166,26 @@ type_quest* read_quest_definition(TAbstractFile* infile, bool seerHut)
     return quest;
 }
 
-// readObject's SEER arm reads the quest, reward and seer's name.
-// Restoration of Erathia stores just an artifact ordinal. The reader
-// turns this into a single-artifact quest with a random text variant,
-// then removes the artifact from the map's pool. Later formats store
-// a quest type byte and its definition, as for a quest guard. The hut
-// passes true to the factory where the guard passes false.
+// Restoration of Erathia stores a single artifact requirement.
+// Later maps use the same tagged quests as guards. The reward
+// follows either form and ends with two reserved bytes.
 //
-// The reward type is unsigned. Morale and luck bonuses and the
-// skill and resource selectors use signed bytes. Artifact and creature
-// IDs widen from unsigned bytes to signed shorts after RoE. The
-// creature count is an unsigned short. Two reserved bytes follow.
-//
-// To choose an unused name, start with every entry in g_seerHutNameList
-// available and mark off each index already assigned to a hut on the map.
-// Choose at random from the remaining entries.
+// Artifact and creature reward IDs occupy one unsigned byte in
+// Restoration of Erathia and a signed short in later formats.
 VA(0x00574610, 0x480)
-MAC_ADDRESS(0x16aae8, 0x534)  // anchor-caller readObject SEER arm; bracket seerhut..singleselectionpopups
+MAC_ADDRESS(0x16aae8, 0x534)
 void TSeerHut::read_definition(TAbstractFile* infile)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        // The signed serialized ordinal is promoted before the sentinel guard
-        // and kept for the artifact constructor.
+        // The requirement byte is signed. A value of -1 means no quest.
         int artifact;
         int textVariant = rand() % 3;
         artifact = read_char(infile);
-        if (artifact == -1) {
+        if (artifact == eArtifactNone) {
             m_quest = NULL;
         } else {
             m_quest = new type_artifact_quest(
-                static_cast<TArtifact>(artifact), textVariant); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(artifact), textVariant);
         }
     } else {
         m_quest = read_quest_definition(infile, true);
@@ -2550,10 +2260,12 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 
     read_short(infile);  // reserved bytes
 
-    // Original DC TSeerHut::SetRandomName (seerhut.cpp:139, dc 0x12d084) drew
-    // from one static TPickANumber(0,47). Complete replaces that body with
-    // this dynamic-name-table selection in read_definition (neither
-    // retail nor Mac retains a call for it).
+    // Pick an unused name by its rank among the remaining entries.
+    // The editor and map generator allow 48 huts. The standard
+    // table supplies 48 names. No fallback handles an exhausted list.
+    //
+    // Evidence: 0x574a27 subtracts the number of earlier huts and
+    // divides by the remainder. Dreamcast used a fixed 0..47 picker.
     unsigned int i;
     std::vector<bool> nameAvailable(g_seerHutNameList.size());
     for (i = 0; i < nameAvailable.size(); ++i)
@@ -2573,13 +2285,20 @@ void TSeerHut::read_definition(TAbstractFile* infile)
     NameIndex = i;
 }
 
-// Saves before version 28 retain the older seer record. Its first
-// field becomes a quest only if the hut still needs an artifact.
+// The old save held one artifact and six flags or indices. Convert
+// an unfinished request into an artifact quest. New saves keep three
+// of the trailing bytes and can describe any quest.
 //
-// Dreamcast TSeerData (0x266a) starts with TArtifact QuestArtifact.
-// Its remaining twelve bytes are the reward. The following six fields
-// match TSeerHut (0x2654) through NameIndex. Chinese SoD 0x665470 reads
-// this prefix in two parts, then reads the six bytes individually.
+//   save version   requirement             reward       final bytes
+//   before 28      artifact ID (4 bytes)    12 bytes     C B V G T N
+//   28 onward      tag + optional quest     12 bytes       B V     N
+//
+// C = completed, B = completed by, V = visits, G = given quest,
+// T = text variant, N = name index. Each letter is one byte.
+// Modern quests store their own text variant.
+//
+// Evidence: Dreamcast 0x266a and 0x2654 give the old field order.
+// Chinese SoD 0x665470 reads the artifact separately from the reward.
 VA(0x00574A90, 0x24A)
 DC_ADDRESS(0x12d8e4, 0x40)
 MAC_ADDRESS(0x16b01c, 0x27c)
@@ -2613,19 +2332,12 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
     }
 }
 
-// COMDAT pairing: Hstd on the char instantiation.
 VA_COMPGEN(0x00574d10, 0x120, BASIC_STRING_CONCAT, char)
 
-// COMDAT pairing: basic_string<char>'s scalar deleting destructor, with
-// _Tidy expanded in place ahead of the delete.
 VA_COMPGEN(0x004b7080, 0x56, SCALAR_DELETING_DTOR, basic_string)
 
-// COMDAT pairing: vector<basic_string<char>>::_Ufill.
 VA_COMPGEN(0x004af840, 0x29, VECTOR_UFILL, string)
 
-// The shared single-string insertion and its retained library helpers;
-// CreatureBankEvent and five quest dialogs (artifact/creature/resource
-// proposals, creature progress and resource text) call it.
 VA_COMPGEN(0x004af350, 0x183, VECTOR_INSERT_SINGLE, string)
 
 VA_COMPGEN(0x004af500, 0x4D, VECTOR_DESTROY, string)

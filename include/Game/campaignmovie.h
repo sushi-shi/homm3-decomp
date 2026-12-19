@@ -23,6 +23,5 @@ enum ECampaignMovieConstants {
 bool InitializeCampaignMovieTraitsTable();
 
 extern const TCampaignMovieTraits (&g_campaignMovieTraits)[CAMPAIGN_MOVIE_COUNT];
-extern TCampaignMovieTraits g_campaignMovieTraitsImp[CAMPAIGN_MOVIE_COUNT];
 
 #endif  /* HOMM3_CAMPAIGNMOVIE_H */

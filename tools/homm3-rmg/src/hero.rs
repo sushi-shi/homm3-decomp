@@ -61,9 +61,9 @@ impl HeroPool {
     /// An empty pool consumes no random draw; a singleton still consumes one.
     pub fn select_prison(&mut self, rng: &mut RetailRng) -> Option<HeroId> {
         let limit = match self.version {
-            MapVersion::Restoration => raw::RMG_ROE_HERO_COUNT,
-            MapVersion::ArmageddonsBlade | MapVersion::ShadowOfDeath => raw::RMG_PRISON_HERO_COUNT,
-        } as usize;
+            MapVersion::Restoration => raw::kNumRoEHeroes as usize,
+            MapVersion::ArmageddonsBlade | MapVersion::ShadowOfDeath => raw::RMG_PRISON_HERO_COUNT as usize,
+        };
         let eligible = || {
             self.disabled[..limit]
                 .iter()
@@ -130,9 +130,9 @@ mod tests {
                 u64::try_from(seen.iter().filter(|&&used| used).count()).unwrap()
             );
             let limit = if version == MapVersion::Restoration {
-                raw::RMG_ROE_HERO_COUNT
+                raw::kNumRoEHeroes as usize
             } else {
-                raw::RMG_PRISON_HERO_COUNT
+                raw::RMG_PRISON_HERO_COUNT as usize
             };
             for value in 0..i32::try_from(limit).unwrap() {
                 let hero = HeroId::parse(value).unwrap();

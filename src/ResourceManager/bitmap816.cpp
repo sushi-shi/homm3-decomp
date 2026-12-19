@@ -6,6 +6,7 @@
 
 #include "bitmap16.h"
 #include "pcx.h"
+#include "screen.h"
 
 VA_COMPGEN(0x0044f7d0, 0x21, SCALAR_DELETING_DTOR, Bitmap816)
 
@@ -299,7 +300,8 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
                             unsigned short* zBuffer, int dx, int dy,
                             int id) const
 {
-    zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy, 800, 600, 1600, id);
+    zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy,
+                SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_WIDTH * 2, id);
 }
 
 // Evidence: Dreamcast Bitmap816 (0x105e) lacks this virtual.

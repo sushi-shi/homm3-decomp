@@ -35,40 +35,25 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The names are Dreamcast-attested; every retail address and extent below is
-// independently fixed by SetupNewOverviewType's indexed accesses.
-// Dreamcast publishes fourteen of them as external globals of overview.obj:
-// giOverviewItems, overviewBank, iLastDynamicTop, textWidgetTitle,
-// iOverviewItems, overWin, the five *Dynamic arrays, giOverviewType,
-// giOverviewTop and iLastDynamicType. The rest stay file-static.
+// Index 0 selects heroes and index 1 selects towns. Each list keeps
+// its own count and scroll position when the player switches views.
+//
+// Evidence: Dreamcast overview.obj exports all fourteen non-static
+// globals below. The five mutable file-static names are inferred and
+// their spelling affects the Windows uninitialized data layout.
 DATA(0x0069cbbc) int giOverviewItems[2];
-// Retail UpdateBackpack indexes one byte per local-player hero slot. The
-// eight-byte extent is fixed by playerData::HERO_SLOT_COUNT and by the next
-// overview datum in this packed run.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x0069cbc4) static unsigned char g_overviewBackpackStarts[playerData::HERO_SLOT_COUNT];
-// Dreamcast names the overview screen's resource strip. Complete proves the
-// intervening pointer cell by both recruit-dialog refresh paths below.
 DATA(0x0069cbcc) TResourceDisplay* overviewBank;
 DATA(0x0069cbd0) int iLastDynamicTop;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x0069cbd4) static slider* g_kingdomScrollSlider;
-// One artifact-page byte per local-player hero slot. The original source name
-// is not present in either symbol stream, so this spelling remains provisional.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x0069cc10) static unsigned char g_kingdomOverviewHeroArtifactPages[playerData::HERO_SLOT_COUNT];
-// The hero-id half of the overview roster: UpdateBackpack indexes it with
-// giOverviewTop[giOverviewType] + iSlot, and the retail GetHero expansion
-// proves dword elements. The following four-dword gap is the town roster.
-// Name fits retail's .bss order; no native spelling.
-DATA(0x0069cbec) static int g_overviewHeroesIds[8];
+// The window copies the local player's hero IDs on opening. Town
+// rows read the player's towns directly.
+DATA(0x0069cbec) static THeroID g_overviewHeroesIds[playerData::HERO_SLOT_COUNT];
 DATA(0x0069cc1c) textWidget* textWidgetTitle[3];
-// The retail window is TOverviewWindow, whose derived layout is not needed by
-// this base-interface consumer and is deliberately not fabricated here.
 DATA(0x0069cc34) int iOverviewItems;
-// Defined with zeros, in this order: retail lays them out behind
-// overview's walk-ordered .bss in definition order (docs/vc6/data-layout.md),
-// and Dreamcast's overview.cpp keeps them in its .data in the same order.
+// Evidence: the explicit zero initializers keep this group together
+// in declaration order on both Windows and Dreamcast.
 DATA(0x0069cc3c) TOverviewWindow* overWin = NULL;
 DATA(0x0069cc40) textWidget** textWidgetDynamic = NULL;
 DATA(0x0069cc44) iconWidget** iconWidgetDynamic = NULL;
@@ -79,17 +64,10 @@ DATA(0x0069cc54) int giOverviewType = 0;
 DATA(0x0069cc58) int giOverviewTop[2] = {0};
 DATA(0x0069cbe8) int iLastDynamicType;
 
-// Complete keeps the first visible entry in the constructor-built
-// flaggable-item vector here. Dreamcast has the same top/count/array
-// rollover shape in globals; retail moves the records into TOverviewWindow.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x0069cbe4) static int g_overviewItemTopIndex;
 
-// The compiler emits this eight-dword source table immediately before the
-// TOverviewWindow vtable. Both overview help bands use its first seven rows;
-// the first band alone reaches the eighth.
-// ProcessIconSelect reaches retail 0x640300 through the biased operands
-// 0x63f35c / 0x63f33c; Mac TOC 1+0x29a8 targets code 0+0x2a6364.
+// The first help strip includes the date after the seven resources.
+// The second strip uses only the seven resource entries.
 DATA(0x00640300) static const int g_overviewHelpIds[8] = {
     19, 20, 21, 22, 23, 24, 18, 25
 };
@@ -97,87 +75,24 @@ DATA(0x00640300) static const int g_overviewHelpIds[8] = {
 static long get_last_backpack_index(long hero_number);
 static void UpdateBackpack(int iSlot);
 
-// Source shape from the DC line table and retail:
-// - Retail pushes LEFT_JUSTIFIED for the town name; the backpack's left
-//   button is hsbtns3.def and the right hsbtns5.def.
-// - DC's iCurBitmap (sp+0x44) is the BORDER counter: line 290 zeroes it
-//   with the row, line 409 bumps it after the garrison portrait and the
-//   visiting portrait indexes with it (retail [ebp-0x38]). The icon
-//   counter (DC r12, unnamed) is curIcon; the hero portrait uses it.
-// - DC lines 339-345 / 358-363: both lookup chains take a leading default
-//   and test town -> city -> capitol halls, fort -> citadel -> castle.
-// - iOffsetToMon = 0 precedes the creature-bonus label (DC 577 delay slot,
-//   retail stores it between `push 0x50` and `new`).
-// - iHero (DC 751) is giOverviewTop[0] + row at the hero-branch start;
-//   retail reloads giOverviewTop with a constant index there.
-// - The artifact loops place icons at item * 48 + base (DC 1026 / 1073);
-//   VC6 strength-reduces that and moves the backpack bound onto it. The
-//   backpack curIcon++ follows the clear-status test (DC 1035).
-// - The cleanup loops index the arrays directly; a `slot` local swaps
-//   commutative operand order in most later index computations.
-// - The closing page switch rereads giOverviewTop[0] + row rather than
-//   heroNumber: DC 1139 and Mac 0x135b50 both reload the top, as retail
-//   does (the summoning arm loses its -1 CSE).
-// - The hero tail's buttons and text buttons index row * 3 + a per-row
-//   counter, like curIcon/iCurText. Mac zeroes two more row-start slots
-//   (0x180, 0x17c) and loads them only for the first hsbtns3 button and
-//   first OvButn3 text button; later indices are the propagated 1 and 2
-//   (Mac 0x135738, 0x135a2c, 0x135afc), as for curIcon after its first
-//   ++. DC likewise materializes the counter as 1 at the second widget
-//   (r13 at line 1048, r12 at 1104) and bumps it at 1120. VC6 then keeps
-//   row * 3 unscaled as retail does.
-// - The town locals follow the /Od body's frame (currTown, the hall and
-//   fort lookup, garrisonHero, iOffsetToMon, occupyingHero, the dwelling
-//   lookup, creature); the hero locals too (iHero, currHero, luck, morale,
-//   iOffsetToMon, the skill lookup, the artifact).
-// The details that make the body exact:
-// - The hero name widget id is rowWidgetId + 186 and the hero army row
-//   advances a running iOffsetToMon index (iOffsetToMon * 36 + 28 / + 39),
-//   like the dwelling loops' * 37. The backpack loop's item = 0 precedes
-//   the get_last_backpack_index call (Mac 0x135528 li, call at 0x135530);
-//   the secondary-skill id uses the skill loop's own lookup and the
-//   artifact slot its own local. Measured before the /Od shape:
-//   the slot as an inline expression 98.73, a loop-local lookup in the
-//   skill loop 99.996, a for-init `item = 0` for the backpack loop 99.86
-//   (`for (; ...; item++)` after the same statement is also 100).
-// - 2026-12-11: the body follows the /Od SoD 3.1 one (od 0x5d3b00) in all
-//   that leaves no instruction in retail: row and item declared first, the
-//   five counters after the tables and zeroed in one chained assignment,
-//   one index (item) for the three cleanup loops, the widget tables indexed
-//   as (table + row * 70)[n] except the eight sites the /Od body indexes
-//   flat, separate locals for the garrison and the visiting hero and for
-//   the dwelling lookup and the artifact slot, the running iOffsetToMon
-//   zeroed and bumped in both army loops and under the two column titles,
-//   the dead base growth local, the closing curIcon++ / iCurText++ of the
-//   summoning arm, the backpack-page frame as a conditional, the skill
-//   column computed in place. With those the dwelling loop's building mask
-//   takes retail's allocation without the earlier curButton cleanup
-//   counters (99.01 -> 99.99), under either bitNumber declaration.
-// - 2026-12-14: the rest of the /Od body's shape, exact in both builds:
-//   the backpack count declared third at function scope, no title tables
-//   (SetupNewOverviewType owns them; the copies here were never read), no
-//   `row = 0` initialiser, one hall/fort lookup in the town branch and a
-//   loop-local skill lookup in the hero branch, the skill level read from
-//   SSLevel in place, and each army row's y as monsterY + offset +
-//   row * 116 (the /Od body loads the table before the row product).
-// DC records `iOffsetToSS` at sp+0x54 in the hero-row scope, its pixel
-// offset item * 36 + 433 (DC 0x1061f2); the /Od SoD 3.1 frame has no slot
-// for it, so the offset is computed in the widget's argument.
-// Mac 0x13546c..0x135470 advances both item and its
-// strength-reduced pixel offset even when no skill was found. Neither
-// supports the formerly proposed dense counter incremented only in the
-// skill-found arm (91.5957 / 91.5844 versus the then-baseline 91.7373).
-// `iHero` is heroNumber; `msg` is the artifact-page message local.
-// The four getArmy calls use the mutable overload (Mac 0x1b6fdc).
-// Windows folds it with the const overload at 0x5c1460; the differing
-// relocation names do not justify changing DC's town* local to const.
-// DC lines 577, 591, 1007, 1101, 1104 and 1120 call the general-text
-// indexer; the six calls are restored. Mac candidate and retail each
-// retain 214 calls; these six align at call
-// ordinals 66, 70, 172, 195, 200 and 205, all targeting the retail indexer.
+// The town columns for defenders and visitors use these offsets from
+// each column's origin. Each troop icon is 32 by 32 pixels.
+//
+//   x      0   18   36   54   72   90  108
+//   y = 0  0         1         2         3
+//      37       4         5         6
+//
+// Evidence: SoD 0x5d3b00 shares one cleanup index, then resets five
+// insertion counters per row. The town portraits use iCurBitmap,
+// the hero portrait uses curIcon. Dreamcast keeps the secondary skill
+// column in iOffsetToSS, Windows computes it in the icon arguments.
+// Mac 0x135528 initializes the backpack index before the bound query,
+// and 0x135b50 reloads the top row for the tab highlight. Reusing the
+// earlier hero index or introducing per-widget cleanup locals changes
+// the Windows code.
 VA(0x0051bd50, 0x25DC)
 DC_ADDRESS(0x104458, 0x25a4)
-MAC_ADDRESS(0x133448, 0x290c)  // exhaustive body/caller identity
+MAC_ADDRESS(0x133448, 0x290c)
 DC_LOC(220, 947)
 void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 {
@@ -215,10 +130,12 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
         }
 
-        // Retail bug: the backpack arrows below are stored at
-        // row * 3 + n, but this loop (and game::Overview's teardown) walks
-        // row * 2 + n, so row 3's arrows (slots 9 and 10) are never removed
-        // from the window or deleted.
+        // Retail bug: arrow insertion skips one slot per row. Cleanup
+        // walks consecutive pairs and misses both arrows in row 3.
+        //
+        //   slot        0 1 2 3 4 5 6 7 8 9 10
+        //   owner row   0 0 . 1 1 . 2 2 . 3  3
+        //   cleaned     x x x x x x x x . .  .
         for (item = 0; item < 2; item++) {
             if ((buttonDynamic + row * 2)[item]) {
                 overWin->RemoveWidget((buttonDynamic + row * 2)[item]);
@@ -245,10 +162,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             break;
 
         if (giOverviewType == 1) {
-            // Retail reaches GetLocalPlayer through the global (0x51bf82
-            // loads gpGame into ecx) while the GetTown expansion beside it
-            // still uses `this` from [ebp-0x44]; the two are not the same
-            // receiver in the source.
+            // Evidence: 0x51bf82 uses gpGame for the player lookup.
+            // GetTown uses this.
             town* currTown = GetTown(gpGame->GetLocalPlayer()->towns[
                 giOverviewTop[giOverviewType] + row]);
             int iLookup;
@@ -328,7 +243,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iCurText++;
 
             garrisonHero = NULL;
-            if (currTown->garrisonHero != -1)
+            if (currTown->garrisonHero != eHeroNone)
                 garrisonHero = GetHero(currTown->garrisonHero);
             if (garrisonHero) {
                 (bitmapBorderDynamic + row * 70)[iCurBitmap] = new bitmapBorder(
@@ -344,18 +259,15 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
             iOffsetToMon = 0;
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                if (currTown->get_army()
-                            .armies[item] != eCreatureNone
-                        && currTown->get_army()
-                               .numTroops[item] > 0) {
+                if (currTown->get_army().armies[item] != eCreatureNone
+                        && currTown->get_army().numTroops[item] > 0) {
                     (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                         monsterX[item] + 336,
                         monsterY[item] + 27 + row * 116,
                         32, 32,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID,
                         "cprsmall.def",
-                        currTown->get_army()
-                                .armies[item] + 2,
+                        currTown->get_army().armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!(iconWidgetDynamic + row * 70)[curIcon])
                         MemError();
@@ -364,8 +276,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     curIcon++;
 
                     sprintf(gText, "%d",
-                            currTown->get_army()
-                                .numTroops[item]);
+                            currTown->get_army().numTroops[item]);
                     (textWidgetDynamic + row * 70)[iCurText] = new textWidget(
                         monsterX[item] + 347,
                         monsterY[item] + 48 + row * 116,
@@ -380,7 +291,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             occupyingHero = NULL;
-            if (currTown->occupyingHero != -1)
+            if (currTown->occupyingHero != eHeroNone)
                 occupyingHero = GetHero(currTown->occupyingHero);
             if (occupyingHero) {
                 (bitmapBorderDynamic + row * 70)[iCurBitmap] = new bitmapBorder(
@@ -466,6 +377,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     (iconWidgetDynamic + row * 70)[curIcon], -1);
                 curIcon++;
 
+                // Dead in retail (never read; SoD 3.1 /Od 0x5d5020, unconfirmed in Complete):
+                // The label uses the town's adjusted growth below.
                 int growth = akCreatureTypeTraits[creature].growthRate;
                 sprintf(gText, "+%d",
                         currTown->get_growth_rate(dwellingIndex));
@@ -503,7 +416,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             if (currTown->townType == eTownDungeon
-                    && currTown->HasBuilding(EXTRA_1_ID, true)) {
+                    && currTown->HasBuilding(const_portal_of_summoning, true)) {
                 if (currTown->summoningType == eCreatureNone)
                     currTown->SetSummoningGenerator();
                 if (currTown->summoningType != eCreatureNone) {
@@ -567,6 +480,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             overWin->AddWidget((iconWidgetDynamic + row * 70)[curIcon], -1);
             curIcon++;
 
+            // This label gets offset 186. The click and hover cases for
+            // the hero's name still test 104.
             strcpy(gText, currHero->name);
             (textWidgetDynamic + row * 70)[iCurText] = new textWidget(
                 97, row * 116 + 31, 185, 20, gText, "smalfont.fnt",
@@ -740,8 +655,6 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     == OVERVIEW_HERO_BACKPACK_PAGE) {
                 item = 0;
                 backpackCount = currHero->get_last_backpack_index() + 1;
-                // Mac 0x135634 tests the eight-slot limit before the
-                // backpack extent. Keep the native order.
                 while (item < 8 && item < backpackCount) {
                     artifact = currHero->get_backpack(
                         (g_overviewBackpackStarts[iHero] + item)
@@ -783,10 +696,10 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 overWin->AddWidget((buttonDynamic + row * 3)[curButton], -1);
                 curButton++;
             } else {
-                for (item = 0; item < kNumArtifactSlots / 2; item++) {
+                for (item = 0; item < kNumRoEArtifactSlots / 2; item++) {
                     int artifactSlot = (g_kingdomOverviewHeroArtifactPages[iHero]
-                                * (kNumArtifactSlots / 2) + item)
-                            % kNumArtifactSlots;
+                                * (kNumRoEArtifactSlots / 2) + item)
+                            % kNumRoEArtifactSlots;
                     artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
                     (iconWidgetDynamic + row * 70)[curIcon] = new iconWidget(
                         item * 48 + 292, row * 116 + 90,
@@ -872,9 +785,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 
 }
 
-// The DC name/locals and HoMM2 lineage give
-// the source vocabulary; Complete changes the player fields, slider update,
-// two-message protocol, per-mode title counts, and geometry.
+// A list of N items has N - 3 positions for its four visible rows,
+// with one position even if all the items fit.
 VA(0x0051e330, 0x33A)
 DC_ADDRESS(0x1069fc, 0x31a)
 MAC_ADDRESS(0x135d54, 0x3d4)
@@ -898,7 +810,6 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         g_kingdomScrollSlider->SetResolution(1);
     }
 
-    // Dreamcast constructs this message after the slider branch.
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = 195 + (giOverviewType != 1);
@@ -910,7 +821,6 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
     msg.codeX = widget::WIDGET_SET_STATUS;
     overWin->BroadcastMessage(msg);
 
-    // DC names two-dimensional X/width tables.
     unsigned short titleXOffs[2][3] = {
         {28, 435, 459}, {28, 266, 499}
     };
@@ -956,8 +866,7 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
         overWin->DrawWindow(bUpdate, 100, 999);
 }
 
-// Complete uses the incoming window receiver and its owned flaggable-item
-// array; the Dreamcast free function operates on the global overview window.
+// The column reuses each icon and count label as the list scrolls.
 VA(0x0051e670, 0x14D)
 DC_ADDRESS(0x106d18, 0x7e)
 MAC_ADDRESS(0x136128, 0x188)
@@ -991,13 +900,9 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
     }
 }
 
-// Complete refreshes seven items through this window; Dreamcast refreshes two
-// through the global overview-window pointer.
-// Complete uses the incoming window receiver and its owned flaggable-item
-// array; the Dreamcast free function operates on the global overview window.
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
-MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
+MAC_ADDRESS(0x1362b0, 0x74)
 OD_ADDRESS(0x5d8420, 0x50)
 DC_LOC(1279, 6)
 void TOverviewWindow::UpdateFlaggableIcons()
@@ -1007,8 +912,11 @@ void TOverviewWindow::UpdateFlaggableIcons()
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Complete uses the incoming window receiver and its owned flaggable-item
-// array; the Dreamcast free function operates on the global overview window.
+// Retail bug: size() is unsigned. With fewer than seven categories
+// the limit wraps, so Next can scroll beyond the last object and
+// End can set a negative top index.
+//
+// Evidence: the two unsigned comparisons are at 0x51e83c and 0x51e861.
 VA(0x0051e7f0, 0xE0)
 DC_ADDRESS(0x106dcc, 0xc2)
 MAC_ADDRESS(0x136324, 0xc0)
@@ -1038,20 +946,9 @@ void TOverviewWindow::DoFlaggableButtons(int which)
     gpWindowManager->UpdateScreen(731, 45, 66, 398);
 }
 
-// The five allocations are ten times the size the clear and teardown loops
-// walk, so the source allocates for forty rows and only ever uses four.
-// The four-row 70/2/3 geometry is the same one SetupDynamicStuff walks
-// above.
-
-// codeY 20..26 are the seven mine-count texts (one per resource, filled
-// from the mine pool scan) and codeY 27 is the daily-income text; neither
-// symbol stream names them.
-// Mac and Dreamcast read every mine field through a fresh subscript, as
-// here. Dreamcast's Overview names overWin and overviewBank as externals.
-// The SoD 3.1 /Od body (0x5d85a0) declares row and item first and runs
-// every loop on them (the title clear, the hero ids, the per-hero page and
-// backpack resets, the mine walk, the resource texts and the teardown), and
-// deletes each dynamic widget behind its own null test.
+// Allocate space for forty rows, but initialize and tear down only
+// the four visible rows. Mine counts use IDs 20..26 and daily income
+// uses ID 27.
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
@@ -1103,7 +1000,7 @@ void game::Overview()
     giOverviewItems[1] = gpGame->GetLocalPlayer()->numTowns;
 
     for (item = 0; item < giOverviewItems[0]; item++) {
-        g_kingdomOverviewHeroArtifactPages[item] = 0;
+        g_kingdomOverviewHeroArtifactPages[item] = OVERVIEW_HERO_EQUIPPED_PAGE;
         g_overviewBackpackStarts[item] = 0;
     }
 
@@ -1205,7 +1102,6 @@ void game::Overview()
     textButtonDynamic = NULL;
 }
 
-// Mac and older DC place these retained helpers before backpack scrolling.
 VA(0x00522470, 0x15E)
 DC_ADDRESS(0x107668, 0x180)
 MAC_ADDRESS(0x136cb0, 0x1cc)
@@ -1218,7 +1114,6 @@ static void UpdateBackpack(int iSlot)
     hero* currHero = gpGame->GetHero(g_overviewHeroesIds[heroNumber]);
     int backpackCount = currHero->get_last_backpack_index() + 1;
     type_artifact artifact;
-    // DC 0x1076c4 calls the default message constructor.
     message msg;
 
     msg.id = MESSAGE_WIDGET;
@@ -1249,10 +1144,9 @@ static void UpdateBackpack(int iSlot)
     gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x5dd220, unconfirmed in
-// Complete): the older two-page equipped-artifact refresh. Complete's page
-// buttons rebuild the overview (SetupNewOverviewType) because its third
-// page holds the backpack; SoD's artifact_mode_click still calls it.
+// Dead in retail (never called; SoD 3.1 /Od 0x5dd220, unconfirmed in Complete):
+// Redraw the nine equipped items in one row. The current window
+// rebuilds all rows when either equipment tab is pressed.
 DC_ADDRESS(0x1077e8, 0x100)
 DC_LOC(1562, 30)
 static void UpdateArtifacts(int iSlot)
@@ -1265,12 +1159,12 @@ static void UpdateArtifacts(int iSlot)
     int artifactSlot;
     type_artifact artifact;
     msg.id = MESSAGE_WIDGET;
-    for (i = 0; i < kNumArtifactSlots / 2; ++i) {
+    for (i = 0; i < kNumRoEArtifactSlots / 2; ++i) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + i;
         artifactSlot =
-            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumArtifactSlots / 2)
-                + i) % kNumArtifactSlots;
+            (g_kingdomOverviewHeroArtifactPages[heroNumber] * (kNumRoEArtifactSlots / 2)
+                + i) % kNumRoEArtifactSlots;
         artifact = currHero->get_artifact(TArtifactSlot(artifactSlot));
         msg.extra = artifact.type;
         overWin->BroadcastMessage(msg);
@@ -1285,8 +1179,6 @@ static void UpdateArtifacts(int iSlot)
     gpWindowManager->UpdateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
-// Complete retains this body even though its same-TU callers inline it;
-// Dreamcast labels the older body static.
 VA(0x005225d0, 0x55)
 DC_ADDRESS(0x1078e8, 0x8c)
 MAC_ADDRESS(0x136e7c, 0x90)
@@ -1296,21 +1188,14 @@ static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->GetLocalPlayer()->numHeroes)
         return 0;
-    int heroId = gpGame->GetLocalPlayer()->heroes[hero_number];
+    THeroID heroId = gpGame->GetLocalPlayer()->heroes[hero_number];
     hero* currHero = gpGame->GetHero(heroId);
     return currHero->get_last_backpack_index();
 }
 
-// Dreamcast proves these as two ordinary static source helpers, each with the
-// selected hero index, one backpack-bound query and one conditional refresh.
-// TOverviewWindow::WindowHandler expands them exactly once the /Od SoD 3.1
-// shapes are all in: get_last_backpack_index holds the hero id in a local
-// (0x5da240) and the handler's two page-select arms start with
-// `if (rightMouse) break;` (0x5dd3f0). Either alone scores lower (97.69,
-// 95.77 against 98.29 without both); together the handler is exact.
-// Complete emits no standalone copies: VC6 expands every call below, while
-// independently choosing whether to expand get_last_backpack_index within
-// each expansion.
+// Evidence: SoD 0x5da240 saves the hero ID before looking up the hero,
+// and 0x5dd3f0 checks rightMouse in both view selectors. Together these
+// details recover the Windows expansions of the two arrow handlers.
 DC_ADDRESS(0x107974, 0x42)
 MAC_ADDRESS(0x136f0c, 0x84)
 DC_LOC(1612, 12)
@@ -1325,6 +1210,12 @@ static void increment_backpack_start(long slot)
     }
 }
 
+// Retail bug: the left arrow uses the last index as the item count.
+// With nine items it does nothing. With ten it wraps from 0 to 8,
+// skipping 9 as a starting position.
+//
+// Evidence: SoD 0x5de1ba and Complete 0x52212d compare the index with
+// eight, then use that same index as the divisor.
 DC_ADDRESS(0x1079b8, 0x42)
 MAC_ADDRESS(0x136f90, 0x84)
 DC_LOC(1629, 12)
@@ -1340,11 +1231,6 @@ static void decrement_backpack_start(long slot)
     }
 }
 
-// Dreamcast proves this helper boundary, its
-// const-reference artifact parameter and the block-scoped spellbook window.
-// Complete emits no standalone body: VC6 expands both calls below, preserving
-// the helper while producing the two retail constructor/dialog/destructor
-// sequences. Open-coding either site is the negative source-shape control.
 DC_ADDRESS(0x1079fc, 0x94)
 MAC_ADDRESS(0x137014, 0xe8)
 DC_LOC(1647, 13)
@@ -1366,19 +1252,11 @@ static void show_artifact(hero* currHero,
     }
 }
 
-// Dreamcast proves the signature, sole named
-// local, helper boundaries, case order and nested scopes. Complete proves the
-// widened four-row id bands, the two hero-army presentations, backpack and
-// equipped-artifact rules, the added experience/mana/specialty cases, the
-// split visiting/garrison town cases, and the summoning-portal recruit pair.
-// The SoD 3.1 /Od body (0x5d9210) declares iSlot, the hero, the town and
-// one index shared by the army, skill, stat and recruit arms at the top,
-// recomputes giOverviewTop[giOverviewType] + iSlot where it needs the row
-// (the artifact and backpack arms name it heroNumber), tests the visiting
-// and garrison heroes positively, and lists the second help band first.
+// Decode the visible row first. Army and recruit quantities fall
+// through to the same actions as the icons above them.
 VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
-MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity
+MAC_ADDRESS(0x1370fc, 0xd90)
 DC_LOC(1663, 344)
 int game::ProcessIconSelect(int codeY, bool bRightMouse)
 {
@@ -1389,9 +1267,8 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= 999) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
-        // Quirk: `>` admits the row one past the last item (DoRollover has
-        // the same guard); harmless, as SetupDynamicStuff builds no widget
-        // in that row.
+        // DoRollover also accepts the first empty row. It has a
+        // background but no newly created hero or town controls.
         if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
         codeY -= OVERVIEW_ROW_FIRST_ID;
@@ -1438,7 +1315,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 4:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
-                codeY -= 7;
+                codeY -= armyGroup::ARMY_GROUP_SLOT_COUNT;
             case OVERVIEW_HERO_ARMY_FIRST_ID:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 1:
             case OVERVIEW_HERO_ARMY_FIRST_ID + 2:
@@ -1487,9 +1364,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 int heroNumber = giOverviewTop[giOverviewType] + iSlot;
                 int artifactSlot =
                     (g_kingdomOverviewHeroArtifactPages[heroNumber]
-                         * (kNumArtifactSlots / 2)
+                         * (kNumRoEArtifactSlots / 2)
                      + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
-                    % kNumArtifactSlots;
+                    % kNumRoEArtifactSlots;
                 show_artifact(currHero,
                              currHero->get_artifact(TArtifactSlot(artifactSlot)),
                              bRightMouse);
@@ -1543,7 +1420,6 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_EXPERIENCE_ID: {
                 int level = currHero->Level;
-                // DC overview.cpp:1801 calls the text resource indexer here.
                 sprintf(gText, (*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::GetExperience(level + 1),
                         currHero->experience);
@@ -1591,12 +1467,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_TOWN_VISITING_HERO_ID:
             case OVERVIEW_TOWN_VISITING_HERO_UNUSED_ID:
-                if (currTown->occupyingHero != -1) {
+                if (currTown->occupyingHero != eHeroNone) {
                     giOverviewReturnActionExtra = currTown->occupyingHero;
-                    // Complete passes the occupied-town pointer bits through
-                    // HeroView's full-width no-dismiss slot. Keeping PtrToLong
-                    // inside the argument is load-bearing: VC6 pushes the two
-                    // trailing arguments before expanding GetOccupiedTown.
+                    // The town pointer doubles as the no-dismiss flag.
                     HeroView(
                         giOverviewReturnActionExtra,
                         PtrToLong(gpGame->GetHero(giOverviewReturnActionExtra)
@@ -1610,7 +1483,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 break;
 
             case OVERVIEW_TOWN_GARRISON_HERO_ID:
-                if (currTown->garrisonHero != -1) {
+                if (currTown->garrisonHero != eHeroNone) {
                     giOverviewReturnActionExtra = currTown->garrisonHero;
                     HeroView(
                         giOverviewReturnActionExtra,
@@ -1631,7 +1504,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 4:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
-                codeY -= 7;
+                codeY -= armyGroup::ARMY_GROUP_SLOT_COUNT;
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 1:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 2:
@@ -1639,10 +1512,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 4:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6: {
-                // Mac 0x137a28 and retail compute this before the hero query.
                 hero* garrison = NULL;
                 index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
-                if (currTown->garrisonHero != -1)
+                if (currTown->garrisonHero != eHeroNone)
                     garrison = gpGame->GetHero(currTown->garrisonHero);
                 gpGame->ViewArmy(
                     currTown->get_army(),
@@ -1661,7 +1533,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 4:
             case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID + 6:
-                codeY -= 7;
+                codeY -= armyGroup::ARMY_GROUP_SLOT_COUNT;
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 1:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 2:
@@ -1669,7 +1541,6 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 4:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID + 6:
-                // Mac 0x137acc likewise computes the slot before GetHero.
                 index = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
                 gpGame->ViewArmy(
                     gpGame->GetHero(currTown->occupyingHero)->heroArmy,
@@ -1692,7 +1563,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 11:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID + 13:
-                codeY -= 14;
+                codeY -= TOWN_DWELLING_SLOTS;
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 1:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 2:
@@ -1802,10 +1673,6 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
     return 0;
 }
 
-// Isolated -toc_data off reproduces all 68 native bytes while preserving
-// the static scalar declaration; default on emits its direct TD load.
-// This is not an engine flag: off breaks font::wrap_text (100 ->17%).
-// Scalar storage/profile provenance remains open; no linkage workaround.
 VA(0x0051fa20, 0x1C)
 DC_ADDRESS(0x1084a0, 0x50)
 MAC_ADDRESS(0x137e8c, 0x44)
@@ -1817,36 +1684,25 @@ void OverviewSliderCallback(int state, heroWindow* parent_window)
     gpGame->SetupDynamicStuff(1, 0);
 }
 
-// Dreamcast supplies the original 43-statement constructor shape: reserve the
-// widget vector, construct each fixed widget in source order, add the complete
-// vector to the window, and set the ready byte. Complete corroborates that
-// entire prefix and adds the four ownership/counting passes at the tail. The
-// retail operator-new state sequence, constructor arguments, string relocs,
-// vtable store, exact following destructor and address-taken slider callback
-// jointly fix this identity and extent.
-// The Complete-only flaggable passes index the game vectors directly rather
-// than through record references. Retail proves it in the generator pass:
-// its creature-generator test STORES 0x11 into the record's class byte
-// (`mov byte ptr [eax],0x11` at 0x5208e0), i.e. the original condition is an
-// assignment, always true, and the following genType read reloads
-// gpGame->generators[i] after that store. The else arm is therefore dead in
-// Windows; Mac 0x139bcc keeps it as a two-case genType switch. The repeated
-// indexings and that switch are also the /Ob2 candidates that make retail
-// call insert(P, x) for the two mine appends but expand it later
-// (92.98 -> 99.54%). The count widget pointer is declared with the loop
-// index, and the garrison pass adds items under a positive ownership test.
-// Probes: indexing the shipyard player directly in the loop condition
-// (99.12%) and comparing `localPlayer != owner` in the garrison pass
-// (99.53%) are both worse; the player reference stays.
-// Moving the Windows generator-class assignment before a field test scores
-// 93.19% (extra vector indexing); unconditional assignment/add with Mac-only
-// fallback scores 95.73%, versus 99.56%. Preserve the documented assignment.
+// The four row backgrounds stay in place as their contents change.
+// The object column scrolls independently. Coordinates are in pixels.
+//
+//       x=23                               x=739
+//        +------------------------------+  +---------+
+// y=25   | row 0     widget IDs 200..399|  | 7 icons |
+//   141  | row 1                400..599|  | y=47    |
+//   257  | row 2                600..799|  |    +57  |
+//   373  | row 3                800..999|  | per row |
+//        +------------------------------+  +---------+
+//        | mines and daily income       |  | view    |
+//        | rollover text                |  | buttons |
+//        +------------------------------+  +---------+
 VA(0x0051fa40, 0x1311)
 DC_ADDRESS(0x1084f0, 0xa84)
-MAC_ADDRESS(0x137ed0, 0x1e48)  // exhaustive ctor/callback/dtor identity
+MAC_ADDRESS(0x137ed0, 0x1e48)
 DC_LOC(2017, 67)
 TOverviewWindow::TOverviewWindow()
-    : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     Widgets.reserve(100);
 
@@ -1857,9 +1713,6 @@ TOverviewWindow::TOverviewWindow()
     Widgets.push_back(new iconWidget(
         23, 25, 701, 113, 201, "OVSlot.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    // Complete widens the single Dreamcast overview slot into four stacked
-    // rows; the repeated 116-pixel y stride and 200-id stride are explicit in
-    // the retail constructor's next three operator-new/ctor/insert groups.
     Widgets.push_back(new iconWidget(
         23, 141, 701, 113, 401, "OVSlot.def", 1, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
@@ -1879,8 +1732,6 @@ TOverviewWindow::TOverviewWindow()
             739, i * 57 + 47, 50, 50, i + OVERVIEW_FLAGGABLE_FIRST_ID,
             "FlagPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        // Both appends reuse the allocation result: Mac 1385fc/138670,
-        // retail [-0x24]. The second vector does not read the first back.
         countWidget = new textWidget(
             739, i * 57 + 81, 50, 16, "",
             "smalfont.fnt", font::PRIMARY, -1,
@@ -1889,9 +1740,6 @@ TOverviewWindow::TOverviewWindow()
         Widgets.push_back(countWidget);
     }
 
-    // Seven resource icons, one per resource: retail 0x51fd4f is the
-    // seventh, the gold column at x=500 (frame 6), before the eight count
-    // labels below.
     Widgets.push_back(new iconWidget(
         20, 494, 68, 54, OVERVIEW_MINE_FIRST_ID, "OvMines.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -1996,15 +1844,13 @@ TOverviewWindow::TOverviewWindow()
 
     for (i = 0; i < gpGame->generatorPool.size(); ++i) {
         if (gpGame->generatorPool[i].get_owner() == localPlayer) {
-            // Retail bug: `=` for `==` stores CREATURE_GENERATOR_1 into the
-            // record and always takes the first arm, so the two-case switch
-            // never runs on Windows.
+            // Retail bug: the assignment changes every owned dwelling
+            // to a single-creature generator. The two special cases
+            // below can never run on Windows.
             //
-            // Evidence: retail stores 0x11 (`mov byte ptr [eax],0x11`,
-            // 0x5208e0). The switch has to stay in the source: written as the
-            // store and an unconditional add the constructor drops from 100% to
-            // 96.14% (the dead arm feeds VC6's /Ob2 inline decisions above).
-            // Mac 0x139bac compares the class byte with 0x11.
+            // Evidence: Windows 0x5208e0 stores 0x11. Mac 0x139bac
+            // compares instead. Removing the switch changes which
+            // vector insertions VC6 inlines in the constructor.
 #ifdef HOMM3_TARGET_MAC
             if (gpGame->generatorPool[i].genClass == CREATURE_GENERATOR_1)
 #else
@@ -2045,8 +1891,6 @@ TOverviewWindow::TOverviewWindow()
 
 VA_COMPGEN(0x00520d60, 0x21, SCALAR_DELETING_DTOR, TOverviewWindow)
 
-// The vector's widgets are deleted without clearing it, unlike
-// delete_widgets().
 VA(0x00520d90, 0x9C)
 DC_ADDRESS(0x108f74, 0x68)
 MAC_ADDRESS(0x139e00, 0xe4)
@@ -2059,14 +1903,11 @@ TOverviewWindow::~TOverviewWindow()
     }
 }
 
-// Mac retains this method at code 0:139ee4 and the constructor calls it
-// eight times for mine, generator, garrison and shipyard records. Complete
-// expands the lookup and insertion in the constructor. SoD calls 0x5dc090
-// through the jump at 0x408800. Its position and t_generator_info suggest
-// the private method name add_generator.
-// Mac reuses its initial count (r6) for the new index at 0x139f40. A named
-// saved-count hypothesis removes the second size() call but lowers the
-// constructor from 92.03 to 88.69%; native CSE also explains that reuse.
+// Count this object under its category, preserving first-seen order.
+//
+// Evidence: SoD 0x5dc090 and Mac 0x139ee4 retain the helper. Its
+// private int signature fits SoD jump bucket 3958 within 3957..3958.
+// SoD repeats size() for the new index.
 MAC_ADDRESS(0x139ee4, 0xa0)
 void TOverviewWindow::add_generator(int itemType)
 {
@@ -2082,10 +1923,8 @@ void TOverviewWindow::add_generator(int itemType)
     ++m_flaggableItems[item].m_count;
 }
 
-// Dreamcast proves three independent source statements and the exact
-// private helper boundary. Its literal pool fixes the three highlighted
-// controls at slot+128, slot+129 and slot+138. Complete has no surviving
-// standalone copy; WindowHandler is expected to expand this helper.
+// The older artifact tab handler clears the three highlights before
+// selecting a tab.
 DC_ADDRESS(0x108fdc, 0x50)
 DC_LOC(2096, 5)
 void TOverviewWindow::ClearButtons(int slot)
@@ -2101,10 +1940,6 @@ void TOverviewWindow::ClearButtons(int slot)
                      widget::WIDGET_HIGHLIGHTED);
 }
 
-// Dreamcast proves this private helper, the message local, its constructor,
-// the four assignments and the final BroadcastMessage/DrawWindow pair.
-// Complete retains precisely that sequence at the tail of DoRollover, but
-// VC6 /Ob2 folds the helper body into its only caller.
 DC_ADDRESS(0x10902c, 0x40)
 MAC_ADDRESS(0x139f84, 0x94)
 DC_LOC(2103, 10)
@@ -2120,20 +1955,11 @@ void TOverviewWindow::UpdateRollover(char* cText)
     overWin->DrawWindow(true, 36, 37);
 }
 
-// Dreamcast supplies the original helper boundary, signature, sole named
-// iSlot local, nested switch order, accessor calls and scope tree. Complete
-// independently fixes the four 200-id overview rows, the widened hero and
-// town control bands, the constructor-built flaggable vector, and the two
-// Complete help bands. Retail expands GetHero/GetTown/GetArmyName and the
-// final UpdateRollover helper; those source boundaries remain explicit here.
-// The SoD 3.1 /Od body (0x5dc260) declares iSlot, one index shared by the
-// army, recruit and growth arms and one hero pointer (the town arms reuse it
-// for the visiting and garrison heroes), recomputes the row where the
-// artifact and backpack arms need it, tests heroes positively, keeps a
-// creature local in the flaggable arm and lists the second help band first.
+// Hero and town controls use row-relative IDs. The mines, object
+// column, daily income and resource help use fixed IDs.
 VA(0x00520e30, 0xB2C)
 DC_ADDRESS(0x10906c, 0x90e)
-MAC_ADDRESS(0x13a018, 0xc18)  // vtable/caller/order-map + exhaustive body
+MAC_ADDRESS(0x13a018, 0xc18)
 DC_LOC(2115, 429)
 void TOverviewWindow::DoRollover(int codeY)
 {
@@ -2179,7 +2005,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_COUNT_FIRST_ID + 6:
                 index = codeY - OVERVIEW_HERO_ARMY_COUNT_FIRST_ID;
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currHero->heroArmy.armies[index], 2));
+                        GetArmyName(currHero->heroArmy.armies[index]));
                 break;
 
             case OVERVIEW_HERO_ARMY_FIRST_ID:
@@ -2191,7 +2017,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_HERO_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currHero->heroArmy.armies[index], 2));
+                        GetArmyName(currHero->heroArmy.armies[index]));
                 break;
 
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID:
@@ -2231,8 +2057,6 @@ void TOverviewWindow::DoRollover(int codeY)
                 sprintf(gText, cHeroScreen[22]);
                 break;
 
-            // Retail's compressed table and Mac 0x13a0f8/0x13a14c
-            // admit only IDs 158..165 to the secondary-skill rollover.
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 1:
             case OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID + 2:
@@ -2263,9 +2087,9 @@ void TOverviewWindow::DoRollover(int codeY)
                 int heroNumber = giOverviewTop[giOverviewType] + iSlot;
                 int artifactSlot =
                     (g_kingdomOverviewHeroArtifactPages[heroNumber]
-                         * (kNumArtifactSlots / 2)
+                         * (kNumRoEArtifactSlots / 2)
                      + codeY - OVERVIEW_HERO_ARTIFACT_FIRST_ID)
-                    % kNumArtifactSlots;
+                    % kNumRoEArtifactSlots;
                 currHero->get_artifact(TArtifactSlot(artifactSlot))
                     .get_rollover_text(gText);
                 break;
@@ -2333,7 +2157,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID;
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currTown->get_army().armies[index], 2));
+                        GetArmyName(currTown->get_army().armies[index]));
                 break;
 
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID:
@@ -2345,7 +2169,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
                 index = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
                 sprintf(gText, cHeroScreen[1],
-                        GetArmyName(currTown->get_army().armies[index], 2));
+                        GetArmyName(currTown->get_army().armies[index]));
                 break;
 
             case OVERVIEW_TOWN_VISITING_ARMY_COUNT_FIRST_ID:
@@ -2359,7 +2183,7 @@ void TOverviewWindow::DoRollover(int codeY)
                 if (currTown->occupyingHero >= 0) {
                     currHero = gpGame->GetHero(currTown->occupyingHero);
                     sprintf(gText, cHeroScreen[1],
-                            GetArmyName(currHero->heroArmy.armies[index], 2));
+                            GetArmyName(currHero->heroArmy.armies[index]));
                 }
                 break;
 
@@ -2374,7 +2198,7 @@ void TOverviewWindow::DoRollover(int codeY)
                 if (currTown->occupyingHero >= 0) {
                     currHero = gpGame->GetHero(currTown->occupyingHero);
                     sprintf(gText, cHeroScreen[1],
-                            GetArmyName(currHero->heroArmy.armies[index], 2));
+                            GetArmyName(currHero->heroArmy.armies[index]));
                 }
                 break;
 
@@ -2508,8 +2332,6 @@ void TOverviewWindow::DoRollover(int codeY)
                     strcpy(gText,
                            akCreatureTypeTraits[creature].m_plural_name);
                 } else {
-                    // Mac 0x13ab20 and Windows 0x521614 put lighthouse
-                    // before the two creature-generator label arms.
                     switch (itemType) {
                     case 'R':
                         strcpy(gText, gSpecialBuildingNames[0][0]);
@@ -2583,22 +2405,19 @@ void TOverviewWindow::DoRollover(int codeY)
     UpdateRollover(gText);
 }
 
-// Mac keeps this helper at 0x13ac30 between DoRollover and WindowHandler;
-// WindowHandler calls it for the first two artifact pages in each of four rows.
-// Windows expands those calls into the eight case arms. The Mac callers pass
-// each row's first widget id, but the retained body does not use that argument.
-// CodeWarrior emits the 116-byte helper and all eight calls; its current body
-// still differs in global-load order, so this is a source lead, not a Mac match.
-// The HD Android port keeps the same body as TOverviewWindow::
-// artifact_mode_click(int, int, int): on the kingdom overview it sets the
-// row's page from the button id and tail-calls game::SetupNewOverviewType.
+// The second argument is the row's first widget ID. The older handler
+// needs it to redraw just one row.
+//
+// Evidence: Android retains artifact_mode_click(int, int, int).
+// Mac 0x13ac30 receives all three arguments but uses only two.
 MAC_ADDRESS(0x13ac30, 0x74)
 void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 {
     if (giOverviewType == 0) {
-        // SoD 3.1 (replaced in Complete): both page buttons select the
-        // equipped page and the row is redrawn in place; only the button
-        // highlight follows the one pressed.
+        // SoD 3.1 (replaced in Complete): both equipment buttons select
+        // the first page. When switching from the backpack the window
+        // rebuilds all rows. Otherwise it refreshes just this row and
+        // highlights whichever button was pressed.
         if (pageId == OVERVIEW_HERO_EQUIPPED_PAGE_ID)
             g_kingdomOverviewHeroArtifactPages[giOverviewTop[0] + row] =
                 OVERVIEW_HERO_EQUIPPED_PAGE;
@@ -2609,38 +2428,11 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
     }
 }
 
-// Dreamcast fixes the base-handler protocol, ProcessIconSelect boundary,
-// rollover path, static-helper calls and high-level switch nesting. Complete
-// independently fixes the four 200-id hero rows, three artifact-page buttons
-// and two backpack arrows per row, plus the keyboard paging extension.
-
-// DC lines 2597..2738 group the equipped-page actions across all four rows,
-// followed by every increment arrow (2773..2798), every decrement arrow
-// (2801..2826), and the flaggable actions (2829..2841). Complete's third page
-// stays with the other page actions. This source order raises the retail match
-// from 80.10% to 83.20%; interleaving arrows by row gives 81.04%, and placing
-// the third page after the arrows gives 74.86%.
-//
-// Fresh ordered calls identify a retained DoFlaggableButtons call at +0xe6
-// where retail expands the arm (three calls versus two), and a later nested
-// getHero expansion where retail retains its call (+0x5d4). Jump-table labels
-// paired with WindowHandler itself are aliases, not helper frontiers. Keep
-// the canonical helpers and source calls; raw totals cannot locate inlining.
-// Retail's flaggable jump-table order is HOME/PREVIOUS/NEXT/END/control, its
-// keyboard order is PRIOR/NEXT/HOME/END, and all page arms read overviewTop[0].
-// The mouse cache-hit return precedes the store, rollover, and second return.
-// 2026-12-06: the block order agrees with retail; the residual is scratch
-// registers (the decrement rows' start byte and the page arms' overviewTop
-// load). Byte-flat: a reference to the start byte in either helper, the
-// decrement written `- 1 + bound`, and either linkage for
-// g_overviewBackpackStarts, g_kingdomOverviewHeroArtifactPages, giOverviewType,
-// giOverviewTop and overWin. A named start local is lower.
-// 2026-12-06 (lane OA): an inline start-byte getter in decrement_backpack_start
-// is 95.77 (in both helpers 95.18), and get_last_backpack_index as one return
-// expression stops its retained body (94.54). compile-m: one assembly.
+// Both equipment tabs share a handler for all four rows. The
+// backpack tab rebuilds the view only when the hero was on another page.
 VA(0x00521960, 0xB03)
 DC_ADDRESS(0x10997c, 0x87c)
-MAC_ADDRESS(0x13aca4, 0x690)  // vtable slot 9 + exhaustive call/CFG identity
+MAC_ADDRESS(0x13aca4, 0x690)
 OD_ADDRESS(0x5dd3f0, 0x8e1)
 DC_LOC(2546, 362)
 int TOverviewWindow::WindowHandler(message& msg)
@@ -2656,7 +2448,7 @@ int TOverviewWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_RIGHT_SELECT:
             rightMouse = true;
-            // The source intentionally shares the ordinary-select tail.
+            // Fall through to the usual icon selection.
         case widget::WIDGET_SELECT:
             if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
                 rightMouse = true;
@@ -2823,7 +2615,7 @@ int TOverviewWindow::WindowHandler(message& msg)
             case OVERVIEW_FLAGGABLE_END_ID:
                 DoFlaggableButtons(OVERVIEW_FLAGGABLE_END);
                 break;
-            case OVERVIEW_CONTROL_14_ID:
+            case OVERVIEW_END_DIALOG_ID:
                 gpWindowManager->dialogReturn = msg.codeY;
                 res = 1;
                 break;
@@ -2842,21 +2634,17 @@ int TOverviewWindow::WindowHandler(message& msg)
     }
 
     if (msg.id == MESSAGE_KEY_DOWN) {
-        // Retail 0x522444 dispatches the game's scan codes 0x47/49/4f/51,
-        // not Win32 virtual keys. Mac 0x13b200 uses its native key codes
-        // for the same page-up, page-down, home and end operations.
-        // Retail bug: page-down and end clamp only to count - 4, with no
-        // lower bound (SetupNewOverviewType has one), so with fewer than four
-        // heroes or towns the top row goes negative and SetupDynamicStuff
-        // reads ids before the start of the list.
+        // Retail bug: Page Down and End can set a negative top row when
+        // there are fewer than four heroes or towns. SetupDynamicStuff
+        // then reads IDs before the start of the list.
         switch (msg.codeX) {
-        case KEYCODE_KP_9:
+        case KEYCODE_PAGE_UP:
             giOverviewTop[giOverviewType] -= 4;
             if (giOverviewTop[giOverviewType] < 0)
                 giOverviewTop[giOverviewType] = 0;
             gpGame->SetupDynamicStuff(1, 0);
             break;
-        case KEYCODE_KP_3:
+        case KEYCODE_PAGE_DOWN:
             giOverviewTop[giOverviewType] += 4;
             if (giOverviewTop[giOverviewType]
                     > giOverviewItems[giOverviewType] - 4)
@@ -2864,11 +2652,11 @@ int TOverviewWindow::WindowHandler(message& msg)
                     giOverviewItems[giOverviewType] - 4;
             gpGame->SetupDynamicStuff(1, 0);
             break;
-        case KEYCODE_KP_7:
+        case KEYCODE_HOME:
             giOverviewTop[giOverviewType] = 0;
             gpGame->SetupDynamicStuff(1, 0);
             break;
-        case KEYCODE_KP_1:
+        case KEYCODE_END:
             giOverviewTop[giOverviewType] =
                 giOverviewItems[giOverviewType] - 4;
             gpGame->SetupDynamicStuff(1, 0);

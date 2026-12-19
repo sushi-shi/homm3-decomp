@@ -4,6 +4,18 @@
 #include "playercount.h"
 #include "va.h"
 
+// The table reserves index zero. A campaign file selects a region map
+// by index. The editor offers the maps available in the chosen version.
+//
+//     0       1 ... 7       8 ... 13       14 ... 20
+//   empty       RoE            AB              SoD
+//   |<--- 14 entries through AB --->|
+//   |<----------- 21 entries through SoD ---------->|
+enum {
+    kNumArmageddonsBladeCampaigns = 14,
+    kNumShadowOfDeathCampaigns = 21
+};
+
 // Each region has 24 images, one per player color in each of the
 // three states (enabled, selected and conquered).
 //
@@ -64,7 +76,7 @@ enum { kMostPowerfulHero = -3, kGeneratedHero = -2 };
 // kRareResources gives mercury, sulfur, crystal and gems.
 enum { kWoodAndOre = -3, kRareResources = -2 };
 
-extern const TCampaignMapTraits (&akCampaignMapTraits)[21];
+extern const TCampaignMapTraits (&akCampaignMapTraits)[kNumShadowOfDeathCampaigns];
 
 bool InitializeCampaignMapTraitsTable();
 

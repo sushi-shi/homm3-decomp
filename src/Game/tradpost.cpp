@@ -27,27 +27,21 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The shared body all six market entry points tail into once they have
-// seeded the static market state. The Dreamcast roster has it `static`;
-// retail keeps it out of line because six call sites reach it.
 static void DoMarket();
 
-// Each slider callback stores its selected number of trades before
-// refreshing the corresponding dialog. DoMarket owns the dialog pointers.
-// Name fits retail's .bss order; no native spelling.
+// DoMarket owns the active dialog. Each slider callback records the
+// selected quantity before refreshing that dialog.
+//
+// Evidence: These four names and most uninitialized market statics
+// below were fitted to .bss order. Original spellings are unknown.
+// See docs/reference/link-layout.md.
 DATA(0x006aaab0) static int g_selectedUnits;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaab4) static TTradeResourceWindow* g_resourceMarketDialog;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa8c) static TGiveResourceWindow* g_giveResourcesDialog;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaabc) static TSellCreatureWindow* g_freelancersDialog;
 
-// The three slider callbacks precede the dialogs, as in Dreamcast
-// (0x181a34, 0x181a50, 0x181a6c before the first constructor at 0x181a88)
-// and Mac. VC6 defers each file-static body until its constructor takes
-// its address, so retail links each one between that constructor and
-// the dialog's ??_G (0x5e1600, 0x5e3670, 0x5e9c60).
+// Dreamcast 0x181a34 and Mac 0x1e3560 put all three callbacks first.
+// VC6 emits each after the constructor that takes its address.
 VA(0x005e1600, 0x14)
 DC_ADDRESS(0x181a34, 0x1a)
 MAC_ADDRESS(0x1e3560, 0x30)
@@ -81,14 +75,6 @@ static void SellCreatureSlider(int state, heroWindow* parent_window)
     g_freelancersDialog->Update(true);
 }
 
-// --- the five marketplace dialog (constructor, ??_G, destructor) triples ---
-// Each dialog is emitted as (constructor, ??_G, destructor) in image order;
-// each constructor is identified by the derived vtable it stores, the same
-// one-to-one map tradpost.h derives from the PCX each ctor names.
-
-// Every one of the five destructors is the same body: store the derived
-// vptr, delete each non-null entry of heroWindow::Widgets, then run the
-// CAdvPopup base; they differ only in the vtable and their EH state table.
 VA(0x005df5f0, 0x200c)
 DC_ADDRESS(0x181a88, 0x1338)
 MAC_ADDRESS(0x1e35f0, 0x3378)
@@ -129,19 +115,19 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new button(306, 520, 64, 32, 5,
+    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 521, 64, 32, 17,
+    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 451, 64, 32, 18,
+    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(515, 451, 64, 32, 20,
+    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_SELL_CREATURE_ID,
         DATA_COMPGEN(0x0068c500, marketButton4Sprite, "TPMrkBu4.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(228, 520, 64, 32, 7,
+    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
         0, 1, false, 0, 2));
 
@@ -279,7 +265,7 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, 28, 2);
+        0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -344,16 +330,16 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new button(306, 520, 64, 32, 5,
+    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(515, 451, 64, 32, 16,
+    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 451, 64, 32, 18,
+    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(228, 520, 64, 32, 7,
+    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
         0, 1, false, 0, 2));
 
@@ -496,7 +482,7 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, 28, 2);
+        0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -561,16 +547,16 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new button(268, 520, 64, 32, 5,
+    Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(515, 451, 64, 32, 16,
+    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 521, 64, 32, 17,
+    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 451, 64, 32, 19,
+    Widgets.push_back(new button(18, 451, 64, 32, MARKET_TAB_SELL_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c57c, marketButton3Sprite, "TPMrkBu3.def"),
         0, 1, false, 0, 2));
 
@@ -709,7 +695,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, 28, 2);
+        0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -774,16 +760,16 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new button(268, 520, 64, 32, 5,
+    Widgets.push_back(new button(268, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(515, 471, 64, 32, 16,
+    Widgets.push_back(new button(515, 471, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 521, 64, 32, 17,
+    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 471, 64, 32, 18,
+    Widgets.push_back(new button(18, 471, 64, 32, MARKET_TAB_BUY_ARTIFACT_ID,
         DATA_COMPGEN(0x0068c510, marketButton2Sprite, "TPMrkBu2.def"),
         0, 1, false, 0, 2));
 
@@ -921,11 +907,11 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
     Widgets.push_back(new button(18, 410, 22, 46,
         MARKET_ARTIFACT_LEFT_ARROW_ID,
         DATA_COMPGEN(0x00679d48, heroScreenLeftArrowSprite, "hsbtns3.def"),
-        0, 1, false, 75, 2));
+        0, 1, false, KEYCODE_LEFT, 2));
     Widgets.push_back(new button(271, 410, 22, 46,
         MARKET_ARTIFACT_RIGHT_ARROW_ID,
         DATA_COMPGEN(0x00679d3c, heroScreenRightArrowSprite, "hsbtns5.def"),
-        0, 1, false, 77, 2));
+        0, 1, false, KEYCODE_RIGHT, 2));
 
     Widgets.push_back(new bitmapBorder(146, 74, 48, 48,
         MARKET_ARTIFACT_SLOT_00_ID,
@@ -1005,7 +991,7 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, 28, 2);
+        0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -1071,16 +1057,16 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
         DATA_COMPGEN(0x0065f2f8, recruitSmallFont, "smalfont.fnt"),
         font::PRIMARY, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    Widgets.push_back(new button(306, 520, 64, 32, 5,
+    Widgets.push_back(new button(306, 520, 64, 32, MARKET_DEAL_ID,
         DATA_COMPGEN(0x0068c530, marketDealButtonSprite, "TPMrkB.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(515, 451, 64, 32, 16,
+    Widgets.push_back(new button(515, 451, 64, 32, MARKET_TAB_TRADE_ID,
         DATA_COMPGEN(0x0068c55c, marketButton5Sprite, "TPMrkBu5.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(18, 521, 64, 32, 17,
+    Widgets.push_back(new button(18, 521, 64, 32, MARKET_TAB_GIVE_ID,
         DATA_COMPGEN(0x0068c520, marketButton1Sprite, "TPMrkBu1.def"),
         0, 1, false, 0, 2));
-    Widgets.push_back(new button(228, 520, 64, 32, 7,
+    Widgets.push_back(new button(228, 520, 64, 32, MARKET_MAX_ID,
         DATA_COMPGEN(0x0068c4f0, marketButton6Sprite, "TPMrkBu6.def"),
         0, 1, false, 0, 2));
 
@@ -1236,7 +1222,7 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 
     button* okButton = new button(515, 520, 64, 32, MARKET_COMMAND_ID,
         DATA_COMPGEN(0x0065f470, okWideButtonSprite, "iOk6432.def"),
-        0, 1, true, 28, 2);
+        0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -1261,120 +1247,65 @@ TSellCreatureWindow::~TSellCreatureWindow()
         delete *it;
 }
 
-// --- the market entry points ------------------------------------------
-// Six thin setters seed one block of file-static market state and tail into
-// DoMarket 0x5ea130. Reading them side by side is what identifies them:
-//   0x5e9d20  g_tradePane 2, g_marketSource 0, counts the player's markets
-//   0x5e9e60  g_tradePane 4, g_marketSource 3, one pointer argument
-//   0x5e9ea0  g_tradePane 4, g_marketSource 0, counts the player's markets
-//   0x5e9fe0  g_tradePane 0, g_marketSource 0, counts the player's markets
-//   0x5ea0c0  g_tradePane 0, g_marketSource 1, market count forced to 5
-//   0x5ea100  g_tradePane 2, g_marketSource 2, market count forced to 5
-// The window index runs in the order the five dialog classes are declared -
-// 0 trade resources, 1 give resources, 2 buy artifacts, 3 sell artifacts,
-// 4 sell creatures - so 0x5ea0c0 is DoTradingPost (resource trade with the
-// gift pane, fixed efficiency) and 0x5ea100 is DoBlackMarket (buy
-// artifacts, fixed efficiency, and the only entry taking a hero AND an
-// artifact list, which is exactly DoBlackMarket's Dreamcast signature).
-// Both are also the two rows the Dreamcast source order puts immediately
-// before DoMarket.
-
-// Name fits retail's .bss order; no native spelling.
+// A town uses the player's marketplaces. The adventure map buildings
+// all use the rate for five marketplaces.
 DATA(0x006aaa70) static unsigned char g_tradeBackpackScroll;
 
-// The marketplace artifact list borrows either game::marketArtifacts or a
-// TBlackMarket::artifacts array. DC DoBlackMarket's TArtifact* parameter and
-// Complete's seven dword slots agree with those recovered producer types.
-// Name fits retail's .bss order; no native spelling.
+// Towns share the game's stock. Each Black Market owns its stock.
 DATA(0x006aaa74) static TArtifact* g_availableGoods;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa78) static hero* g_dealHero;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa90) static int g_offeredSelection;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa98) static int g_numMarketplaces;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaaa4) static int g_tradePane;
 DATA(0x006aaac4) static int g_marketSource;
 
-// The remaining two constructed dialog objects (their trade/give/creature
-// siblings and g_selectedUnits are declared ahead of the dialog band above,
-// where the slider callbacks reach them).
-// Defined with a zero: retail lays it out behind tradpost's walk-ordered
-// .bss (docs/vc6/data-layout.md).
+// The explicit NULL puts g_buyWindow after the other market statics
+// at 0x6aaae4 in Complete and 0x83bb58 in Chinese SoD.
 DATA(0x006aaae4) static TBuyArtifactWindow* g_buyWindow = NULL;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaac8) static TSellArtifactWindow* g_artMerchantDialog;
 
-// The left selection gives up a resource, equipped artifact, backpack item
-// or army slot. The right selection chooses the resource, recipient or
-// artifact received. Each successful deal sets the accepted-message flag.
-// Name fits retail's .bss order; no native spelling.
+// The right-hand selection is a resource, recipient or artifact.
 DATA(0x006aaaac) static int g_dealCompleted;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaacc) static int g_wantedSelection;
 
-// ComputeTradeRatios writes the trade ratio, its denomination and the
-// slider limit through iInTradeRatio, bInLeftDenominated and iInMaxUnitsToTrade.
-// Name fits retail's .bss order; no native spelling.
+// The three outputs of ComputeTradeRatios.
 DATA(0x006aaa80) static int g_dealLeftDenom;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa94) static int g_maxDealAmount;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaac0) static int g_priceRatio;
 
-// The window origin DoMarket stamps (0x64, 3) before constructing each dialog
-// and passes as the (x2, y2) constructor arguments.
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaa9c) static int g_tradeWindowOriginX;
-// Name fits retail's .bss order; no native spelling.
 DATA(0x006aaaa0) static int g_tradeWindowOriginY;
 
-// Nothing reads this cell: retail keeps one unreferenced dword between the
-// Water and Grass masks of tradpost's .bss. Name chosen for its .bss
-// bucket; no native spelling.
+// One unused word lies between the Water and Grass masks in .bss.
+// Its type is unknown. The placeholder spelling determines placement.
 DATA(0x006aaad8) static int g_marketUnreadFlag;
 
-// Both retail rows start with the zero sentinel before their seven values.
-// Windows folds the +1 index into +2-byte addresses; Mac keeps the +2 load.
+// A selection of -1 indexes the zero before the seven resource values.
 DATA(0x0068c480) static unsigned short g_marketValues[8] = {
     0, 250, 500, 250, 500, 500, 500, 1
 };
 DATA(0x0068c490) static unsigned short g_artifactMarketValues[8] = {
     0, 125, 250, 125, 250, 250, 250, 1
 };
-// The resource-column row Y coordinates the Trade/Give/Buy Updates stamp on
-// each value widget (WIDGET_SET_Y). Provisional name.
-// Both retail tables contain 230,230,230,309,309,309,388,497; the Mac
-// resource-column loop loads them from section 1+0x583e0. Both images
-// place g_creatureRowY exactly 32 bytes later, and the eighth word, 497, is
-// the Y of the constructors' bottom text widgets (textWidget at y 497).
+
+// The resource and creature rows end with the Y coordinate of the
+// bottom label. The update loops use only the first seven positions.
+//
+// Mac section 1 + 0x583e0 and 0x58400 retain both eight-word tables.
 DATA(0x0068c4a0) static int g_resourceValueWidgetY[8] = {
     230, 230, 230, 309, 309, 309, 388, 497
 };
-// Two single-use tables the sell-creature Update reads: the per-army-row Y
-// coordinates it stamps on each populated creature widget (WIDGET_SET_Y) and
-// the char* caption it copies into the left-column label. Referenced only by
-// TSellCreatureWindow::Update; names provisional, addresses byte-proven.
-// Complete's eight initialized positions agree on both architectures
-// (Windows 0x68c4c0, Mac 1+0x58400): seven army rows, then 518, the Y of
-// this window's bottom text widget (textWidget at y 518 in its constructor).
 DATA(0x0068c4c0) static int g_creatureRowY[8] = {
     191, 191, 191, 289, 289, 289, 387, 518
 };
-// 0x6a54ec aliases gSpecialBuildingNames[6][4], not independent storage.
 
-// The former subtitle cell at 0x6a542c is gSpecialBuildingNames[2][0]:
-// 0x6a53d4 + 22*sizeof(char*). Both retail builds use that table entry;
-// it is not separately allocated market storage.
-
-// Freelancer-guild captions read quick-view entry 213: Windows
-// 0x6a7d40 = 0x6a79ec + 213*sizeof(char*), Mac base +0x354.
-// This table cell is not separately allocated market storage.
-
-// Inlined in the retail entry points: count every owned town whose
-// Marketplace bit is active, then cap the efficiency index at ten. DC row
-// 621 calls GetTown then HasBuilding(14, true).
+// Only active marketplaces count, up to ten. The best creature rate
+// starts at eight markets. Resources and artifacts need nine.
+//
+// Evidence: Dreamcast 0x1883f0 checks for an active Marketplace in each
+// town. The market subtitles use gSpecialBuildingNames[2][0] and [6][4]
+// at 0x6a542c and 0x6a54ec. The guild also uses quick-view entry 213
+// at 0x6a7d40. All three are part of existing text tables.
 DC_ADDRESS(0x1883f0, 0x62)
 MAC_ADDRESS(0x1f4ad4, 0xcc)
 DC_LOC(618, 9)
@@ -1413,8 +1344,10 @@ void DoArtifactMerchants()
     DoMarket();
 }
 
-// The map-object overload. Evidence: its SoD 3.1 incremental jump (slot
-// 5131) lies in buckets 3552..3553 and this spelling hashes to 3553.
+// The adventure map guild takes the visiting hero directly.
+//
+// Evidence: Chinese SoD 0x70de70 jump slot 5131 spans buckets 3552..3553.
+// The hero overload maps to 3553.
 VA(0x005e9e60, 0x38)
 MAC_ADDRESS(0x1f4cd8, 0x50)
 OD_ADDRESS(0x70de70, 0x4b)
@@ -1428,10 +1361,8 @@ void DoFreelancersGuild(hero* inHero)
     DoMarket();
 }
 
-// DC DoFreelancersGuild() reads the displayed town globally. Complete
-// passes that town explicitly; the hero overload above is the map-object path.
-//
-// Evidence: the const town fits the SoD 3.1 jump table.
+// Dreamcast reads the displayed town globally. The const town
+// parameter agrees with Chinese SoD 0x70ded0 and the Complete caller.
 VA(0x005e9ea0, 0x13b)
 DC_ADDRESS(0x188518, 0x126)
 MAC_ADDRESS(0x1f4d28, 0x120)
@@ -1502,18 +1433,12 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
     DoMarket();
 }
 
-// The shared marketplace modal loop every entry point tails into. It builds
-// the dialog g_tradePane selects, seeds the shared trade selection, runs the
-// dialog modally, then follows gpWindowManager->dialogReturn from one pane to
-// the next until a window requests the exit command.
-// Dreamcast rows 738/768/793/818/843 prove the five modal calls and rows
-// 739/769/794/819/844 their five direct deletes. Row 845 stores
-// gpWindowManager->dialogReturn at case depth right after the last delete,
-// and every other case's `break` row sits one line after its delete row:
-// each case assigns the next pane itself and the SH compiler cross-jumped
-// the copies. Retail VC6 keeps two such tails (Give/SellArt and the other
-// three), which the per-case assignments reproduce exactly (94.61 -> 100%);
-// a single assignment after the switch merged them into one.
+// A tab closes the current dialog and passes the next pane in dialogReturn.
+//
+// Dreamcast calls each modal handler and deletes its dialog in the same
+// case. The last case reads dialogReturn immediately after the delete.
+// Moving that assignment outside the switch merges two distinct tails
+// in Complete.
 VA(0x005ea130, 0x49c)
 DC_ADDRESS(0x188708, 0x4cc)
 MAC_ADDRESS(0x1f4f84, 0x5d8)  // anchor-callee (from 6 entry points) + linkorder
@@ -1652,15 +1577,15 @@ DC_LOC(860, 43)
 void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
 {
     type_artifact artifact;
-    if (i < kNumArtifactSlots) {
+    if (i < kNumRoEArtifactSlots) {
         artifact = g_dealHero->get_artifact(TArtifactSlot(i));
     } else {
         long numInBackpack = g_dealHero->get_number_in_backpack(true);
         if (numInBackpack < 6)
-            artifact = g_dealHero->get_backpack(i - 18);
+            artifact = g_dealHero->get_backpack(i - kNumRoEArtifactSlots);
         else
             artifact = g_dealHero->get_backpack(
-                (i + g_tradeBackpackScroll - 18) % numInBackpack);
+                (i + g_tradeBackpackScroll - kNumRoEArtifactSlots) % numInBackpack);
     }
 
     if (artifact.type == eArtifactNone) {
@@ -1685,10 +1610,8 @@ void TSellArtifactWindow::update_sell_artifact_widget(message& msg, long i)
     msg.extra = widget::WIDGET_DRAWN;
 }
 
-// DC SetWidgetOff also clears widget::focusable after GetWidget (e.g.
-// 0x188d00, lines 913-914). Complete removes that field from widget's
-// proved layout; its retained Update bodies only contain the broadcasts.
-// These are ordinary TU helpers even where VC6 expands their calls.
+// Dreamcast SetWidgetOff also clears widget::focusable after GetWidget
+// at 0x188d00. Complete and Mac only send the status command.
 DC_ADDRESS(0x188cc8, 0x38)
 MAC_ADDRESS(0x1f56f0, 0x60)
 DC_LOC(905, 4)
@@ -1839,41 +1762,13 @@ void TSellCreatureWindow::SetWidgetDisabled(short id)
                      widget::WIDGET_DIMMED_NODRAW);
 }
 
-// Refreshes the resource-trade dialog: the exchange-description line (with
-// singular/plural agreement on both sides), the market title, the panel
-// enable-dim state, the Artifact-Merchant and Freelancer's-Guild tab gates, and
-// the two-column loop over the sell and buy resources (icon, stock, exchange
-// ratio, highlight). The final repaint is bUpdate-gated.
-// Mac 0x1f5b80..0x1f5c04 chooses both quantities before the word lookups;
-// 0x1f5c78/0x1f5c9c and 0x1f6100/0x1f6114 retain the two formatting arms.
-// Restoring that complete source model and the signed side counter raises
-// Windows 90.22 -> 98.73%; its 38 branches and 54 named calls agree.
-// Native message phases retain the icon command before the side split,
-// the status command in each resource arm, and the text pointer before its
-// command fields. Restoring them raises Windows98.73 ->99.10 (2026-09-27).
-// Mac 0x1f6148..0x1f6164 and 0x1f6230..0x1f624c assign each resource
-// widget ID before its status mask (99.78% Windows). All 54 named calls agree.
-// DC 1174..1177 and 1223..1226 select each codeX with if/else (score-neutral).
-// DC line 1208 calls the ordinary private ComputeTradeRatios
-// helper (0x18ad48); lines 1210..1213 choose decimal versus inverse text
-// using its outputs. Restore those function-scope Temp locals and the
-// canonical call. The ratio and denomination are read; only the maximum
-// is unused in this caller and disappears when VC6 expands the helper.
-// This removes ratioDone at unchanged 88.5391%, including all five TUs
-// that include tradpost.h. Branch-local output lifetimes are also neutral.
-// Earlier duplicated decimal-format calls scored 86.8941%; a do/while(0)
-// formatting scope scores 86.9674%. Keep the proven helper and its full
-// three-output contract instead of copied arithmetic in this caller.
-// The sell arm's gpCurPlayer->resources[i] address sum (99.78%: retail adds
-// the row pointer to the hoisted offset and indexes by the player, the other
-// association indexed by the row pointer) is settled by the expanded
-// ComputeTradeRatios below, not by this body: its /Od SoD 3.1 body keeps the
-// right resource's market value in a local of its own, and with that local
-// this body is exact. Byte-flat before that: a named amount, const
-// reference, player or funds pointer, *(resources + i), an EGameResource
-// index, inline getters, post-increment and counter types. External linkage
-// for g_priceRatio also gave retail's bytes here (one back-end temporary
-// fewer) but cost TSellCreatureWindow::Update; the ratio is a file static.
+// Each column shows the available amount or the exchange rate. The
+// preview uses the same calculation as a deal, ignoring the maximum.
+//
+// Evidence: Mac 0x1f5b80 selects both quantities before the word lookups and
+// 0x1f6148 and 0x1f6230 set widget IDs before the status masks.
+// Dreamcast 0x188fa4 passes all three outputs to ComputeTradeRatios.
+// Moving g_priceRatio out of file scope changes the creature update.
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
@@ -1881,16 +1776,11 @@ OD_ADDRESS(0x70f020, 0x803)
 DC_LOC(995, 243)
 void TTradeResourceWindow::Update(bool bUpdate)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x70f020): msg, the two
-    // loop counters, an int zeroed here and never read (name inferred), the
-    // three GetTradeRatio results; in the offer arm rightQty, iLeftQty,
-    // wordRight, wordLeft, the two words chosen by if / else.
     message msg;
     int side;
     int i;
-    // Dead in retail (never read; SoD 3.1 /Od 0x70f020, unconfirmed in
-    // Complete): iTradeQty.
-    int iTradeQty = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x70f037, unconfirmed in Complete):
+    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
@@ -1957,16 +1847,16 @@ void TTradeResourceWindow::Update(bool bUpdate)
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1 &&
         g_offeredSelection != g_wantedSelection) {
-        SetWidgetOn(5);
-        SetWidgetOn(7);
+        SetWidgetOn(MARKET_DEAL_ID);
+        SetWidgetOn(MARKET_MAX_ID);
         SetWidgetOn(3);
         SetWidgetOn(4);
         SetWidgetOn(0xb);
         SetWidgetOn(0xc);
         m_resourceSlider->enable(true);
     } else {
-        SetWidgetDisabled(5);
-        SetWidgetDisabled(7);
+        SetWidgetDisabled(MARKET_DEAL_ID);
+        SetWidgetDisabled(MARKET_MAX_ID);
         SetWidgetOff(0xb);
         SetWidgetOff(4);
         SetWidgetOff(3);
@@ -1979,7 +1869,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
         g_marketSource == MARKET_SOURCE_FREELANCER ||
         (gpTownManager->currTown->townType != eTownTower &&
          gpTownManager->currTown->townType != eTownDungeon) ||
-        !gpTownManager->currTown->HasBuilding(SPECIAL_BUILDING_ID, false)) {
+        !gpTownManager->currTown->HasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
         SetWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         SetWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -1988,7 +1878,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_dealHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
         gpTownManager->currTown->townType != eTownStronghold ||
-        !gpTownManager->currTown->HasBuilding(EXTRA_0_ID, false)) {
+        !gpTownManager->currTown->HasBuilding(const_freelancers_guild, false)) {
         SetWidgetOff(MARKET_TAB_SELL_CREATURE_ID);
     } else {
         SetWidgetOn(MARKET_TAB_SELL_CREATURE_ID);
@@ -2033,7 +1923,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
             if (side == 0) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = 0x15 + i;
-                msg.extra = 6;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_SELL_WOOD_ID + i;
                 BroadcastMessage(msg);
@@ -2058,7 +1948,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
             } else {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = 0x2a + i;
-                msg.extra = 6;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_BUY_WOOD_ID + i;
                 BroadcastMessage(msg);
@@ -2095,7 +1985,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     }
 
     if (bUpdate)
-        DrawWindow(true, 0xffff0001, 0xffff);
+        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005eaf50, 0x744)
@@ -2105,19 +1995,16 @@ OD_ADDRESS(0x70fa30, 0x6d9)
 DC_LOC(1240, 224)
 void TGiveResourceWindow::Update(bool bUpdate)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x70fa30), as in
-    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
-    // here and never read, and in the offer arm the two quantities, which
-    // this dialog computes and never prints.
     message msg;
     int side;
     int row;
-    // Dead in retail (never read; SoD 3.1 /Od 0x70fa30, unconfirmed in
-    // Complete): iTradeQty.
-    int iTradeQty = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x70fa44, unconfirmed in Complete):
+    int unusedValue = 0;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x70fa6d, unconfirmed in Complete):
+        // The gift caption names the resource and recipient only.
         int rightQty, iLeftQty;
         if (g_dealLeftDenom) {
             rightQty = 1;
@@ -2236,7 +2123,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
             if (side == 0) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = row + 21;
-                msg.extra = 6;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_SELL_WOOD_ID + row;
                 BroadcastMessage(msg);
@@ -2273,7 +2160,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
-                    msg.extra = 6;
+                    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -2282,12 +2169,12 @@ void TGiveResourceWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_SET_STATUS;
-                    msg.extra = 6;
+                    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                     BroadcastMessage(msg);
                 } else {
                     msg.codeX = widget::WIDGET_CLEAR_STATUS;
                     msg.codeY = row + 77;
-                    msg.extra = 6;
+                    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                     BroadcastMessage(msg);
                     msg.codeY = row + 49;
                     BroadcastMessage(msg);
@@ -2312,36 +2199,27 @@ void TGiveResourceWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Refreshes the buy-artifact dialog: the exchange-rate/idle title, the market
-// subtitle, the panel enable-dim state, and a two-column loop over the paying
-// resources and the artifact-for-sale slots (icon, per-artifact price via the
-// inlined ratio math, selection highlight). The final repaint is bUpdate-gated.
-// The two quantities are chosen first, then one of two singular/plural
-// lookups; the two idle titles are separate sprintf calls; the resource
-// message fields come before formatting its count; the common icon command
-// precedes the column split, and its second-column assignment is repeated.
+// The right column quotes each available artifact in the resource
+// selected on the left.
 VA(0x005eb6a0, 0x7d9)
 DC_ADDRESS(0x189aac, 0x580)
 MAC_ADDRESS(0x1f6b6c, 0x774)  // ordermap clean run + arity ret 4
 DC_LOC(1466, 248)
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x7102c0), as in
-    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
-    // here and never read, the three ComputeTradeRatios results; in the offer
-    // arm the two quantities and the unit word.
     message msg;
     int col;
     int i;
-    // Dead in retail (never read; SoD 3.1 /Od 0x7102c0, unconfirmed in
-    // Complete): iTradeQty.
-    int iTradeQty = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x7102d7, unconfirmed in Complete):
+    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x710322, unconfirmed in Complete):
+        // Only the left quantity appears in the purchase caption.
         int iLeftQty, iRightQty;
         const char* word;
         if (g_dealLeftDenom) {
@@ -2372,7 +2250,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
 
     switch (g_marketSource) {
     case MARKET_SOURCE_MARKETPLACE:
-        strcpy(gText, gSpecialBuildingNames[2][0]);
+        strcpy(gText, gSpecialBuildingNames[eTownTower][0]);
         break;
     case MARKET_SOURCE_BLACK_MARKET:
         sprintf(gText, (*GameText)[GENERAL_TEXT_BLACK_MARKET]);
@@ -2536,22 +2414,19 @@ MAC_ADDRESS(0x1f72e0, 0x684)
 DC_LOC(1716, 202)
 void TSellArtifactWindow::Update(bool bUpdate)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x710b80), as in
-    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
-    // here and never read, the three ComputeTradeRatios results; in the offer
-    // arm the two quantities, the artifact and the unit word.
     message msg;
-    int i2;
+    int side;
     int i;
-    // Dead in retail (never read; SoD 3.1 /Od 0x710b80, unconfirmed in
-    // Complete): iTradeQty.
-    int iTradeQty = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x710b97, unconfirmed in Complete):
+    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
     msg.id = MESSAGE_WIDGET;
 
     if (g_offeredSelection != -1 && g_wantedSelection != -1) {
+        // Dead in retail (never read; SoD 3.1 /Od 0x710bc8, unconfirmed in Complete):
+        // Only the right quantity appears in the sale caption.
         int iLeftQty, iRightQty;
         int art;
         const char* word;
@@ -2562,11 +2437,11 @@ void TSellArtifactWindow::Update(bool bUpdate)
             iLeftQty = g_priceRatio;
             iRightQty = 1;
         }
-        if (g_offeredSelection < kNumArtifactSlots) {
+        if (g_offeredSelection < kNumRoEArtifactSlots) {
             art = g_dealHero->get_artifact(TArtifactSlot(g_offeredSelection)).type;
         } else {
             art = g_dealHero->get_backpack(
-                (g_offeredSelection + g_tradeBackpackScroll - kNumArtifactSlots)
+                (g_offeredSelection + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                 % g_dealHero->get_number_in_backpack(true)).type;
         }
         if (iRightQty > 1)
@@ -2587,7 +2462,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    strcpy(gText, gSpecialBuildingNames[2][0]);
+    strcpy(gText, gSpecialBuildingNames[eTownTower][0]);
     msg.codeY = 1;
     BroadcastMessage(msg);
 
@@ -2620,17 +2495,17 @@ void TSellArtifactWindow::Update(bool bUpdate)
         SetWidgetDisabled(MARKET_ARTIFACT_RIGHT_ARROW_ID);
     }
 
-    for (i2 = 0; i2 < 2; ++i2) {
+    for (side = 0; side < 2; ++side) {
         if (g_offeredSelection != -1 && g_wantedSelection != -1) {
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            if (i2 == 0) {
+            if (side == 0) {
                 msg.codeY = 9;
-                if (g_offeredSelection < kNumArtifactSlots) {
+                if (g_offeredSelection < kNumRoEArtifactSlots) {
                     msg.extra = g_dealHero->get_artifact(TArtifactSlot(
                         g_offeredSelection)).type;
                 } else {
                     msg.extra = g_dealHero->get_backpack(
-                        (g_offeredSelection + g_tradeBackpackScroll - kNumArtifactSlots)
+                        (g_offeredSelection + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                         % g_dealHero->get_number_in_backpack(true)).type;
                 }
                 BroadcastMessage(msg);
@@ -2660,7 +2535,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
         }
 
         for (i = 0; i < NUM_RESOURCES; ++i) {
-            if (i2 == 1) {
+            if (side == 1) {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = i + 0x2a;
                 msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
@@ -2692,7 +2567,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 BroadcastMessage(msg);
             }
         }
-        if (i2 == 0) {
+        if (side == 0) {
             for (i = 0; i < 0x17; ++i) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_ARTIFACT_SLOT_00_ID + i;
@@ -2708,13 +2583,6 @@ void TSellArtifactWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Refreshes every widget of the sell-creature dialog from the current trade
-// selection: the header line, the fixed labels, the enable/dim state of the
-// panels and slider, and, in a two-pane loop, each army slot (creature icon +
-// count) and each buy-resource button (icon, exchange ratio, highlight). The
-// final repaint is gated by bUpdate.
-// The icon message is set before the column split and repeated in the
-// resource column.
 VA(0x005ec550, 0x7ba)
 DC_ADDRESS(0x18a550, 0x63a)
 MAC_ADDRESS(0x1f7964, 0x7e0)  // ordermap clean run + arity ret 4
@@ -2722,16 +2590,11 @@ OD_ADDRESS(0x711340, 0x770)
 DC_LOC(1920, 235)
 void TSellCreatureWindow::Update(bool bUpdate)
 {
-    // Declarations in the /Od SoD 3.1 body's order (0x711340), as in
-    // TTradeResourceWindow::Update: msg, the two loop counters, an int zeroed
-    // here and never read, the three ComputeTradeRatios results; in the offer
-    // arm the two quantities.
     message msg;
     int side;
     int row;
-    // Dead in retail (never read; SoD 3.1 /Od 0x711340, unconfirmed in
-    // Complete): iTradeQty.
-    int iTradeQty = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x711357, unconfirmed in Complete):
+    int unusedValue = 0;
     int iTempTradeRatio;
     int bTempLeftDenominated;
     int iTempMaxUnitsToTrade;
@@ -2770,7 +2633,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
     msg.extra = reinterpret_cast<int>(gText);
     BroadcastMessage(msg);
 
-    strcpy(gText, gSpecialBuildingNames[6][4]);
+    strcpy(gText, gSpecialBuildingNames[eTownStronghold][4]);
     msg.codeY = 1;
     BroadcastMessage(msg);
 
@@ -2804,7 +2667,6 @@ void TSellCreatureWindow::Update(bool bUpdate)
     }
 
     if (g_marketSource == MARKET_SOURCE_FREELANCER) {
-        // These four tabs are cleared with SetWidgetOff (0x1006).
         SetWidgetOff(MARKET_TAB_TRADE_ID);
         SetWidgetOff(MARKET_TAB_GIVE_ID);
         SetWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -2853,14 +2715,12 @@ void TSellCreatureWindow::Update(bool bUpdate)
             BroadcastMessage(msg);
         }
 
-        // Seven rows per pane: the hero's army slots on the creature side
-        // (side 0) and the resources on the other; the bound is the resource
-        // count, equal to armyGroup::ARMY_GROUP_SLOT_COUNT.
+        // The seven army slots line up with the seven resources.
         for (row = 0; row < NUM_RESOURCES; ++row) {
             if (side == 0) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = MARKET_CREATURE_SLOT_0_ID + row;
-                msg.extra = 6;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
 
                 if (g_dealHero->heroArmy.numTroops[row] == 0) {
@@ -2873,7 +2733,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
 
                     msg.codeY = row + 132;
-                    msg.extra = 6;
+                    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                     BroadcastMessage(msg);
 
                     msg.codeY = row + 35;
@@ -2908,7 +2768,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
             } else {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = row + 42;
-                msg.extra = 6;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 BroadcastMessage(msg);
                 msg.codeY = MARKET_BUY_WOOD_ID + row;
                 BroadcastMessage(msg);
@@ -2955,8 +2815,8 @@ void TSellCreatureWindow::Update(bool bUpdate)
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
-// Every DC tradpost.obj caller indexes the ushort table itself; the trade
-// ratio bodies below read g_marketValues directly, as that source did.
+// The ratio functions use the table directly. Chinese SoD 0x711cce
+// and 0x711ce1 and Mac 0x1f816c and 0x1f8174 load the halfwords.
 VA(0x005ecd10, 0x0B)
 DC_ADDRESS(0x18ab8c, 0xe)
 MAC_ADDRESS(0x1f8144, 0x14)
@@ -2983,15 +2843,9 @@ double get_trade_ratio(EGameResource source, EGameResource dest, double efficien
     return result;
 }
 
-// bInLeftDenominated, iInMaxUnitsToTrade. DC 2184..2197 proves both
-// rounded ratios and the resource-limited maximum. Complete expands this
-// ordinary helper in Update; the discarded maximum then disappears.
-// The /Od SoD 3.1 body (0x711d70) stores the right resource's market value
-// to a frame slot between leftValue and ratio (fild, fst, fdiv), so it is a
-// local of its own (name inferred). Optimized code never stores it, but
-// with it TTradeResourceWindow::Update is exact (99.78% -> 100%). The
-// sell-creature helper's /Od body (0x7120e0) has the same local, and the
-// sell-artifact one (0x711fd0) declares its three floats ahead of artifact.
+// Chinese SoD 0x711d70 stores rightValue between leftValue and ratio.
+// Combining it with the division changes the inlined resource update.
+// The creature calculation at 0x7120e0 uses the same intermediate.
 DC_ADDRESS(0x18ad48, 0x140)
 MAC_ADDRESS(0x1f823c, 0xc0)
 DC_LOC(2181, 19)
@@ -3027,7 +2881,6 @@ void TGiveResourceWindow::ComputeTradeRatios(int inLeftResource,
     *iInMaxUnitsToTrade = gpCurPlayer->resources[inLeftResource];
 }
 
-// Both DC and Complete use 0.5.
 DC_ADDRESS(0x18aef4, 0xe0)
 MAC_ADDRESS(0x1f8368, 0xf4)
 DC_LOC(2209, 18)
@@ -3051,11 +2904,8 @@ void TBuyArtifactWindow::ComputeTradeRatios(int inLeftResource,
     }
 }
 
-// DC gives the market value its own row (2240, with the __utos conversion)
-// before the division row 2241. The artifact reads and the clamp have one
-// scope per body (a braced body has two), so they stay unbraced.
-// Dreamcast's inLeftResource names the sold equipment or backpack position
-// here, and inRightResource the resource asked for.
+// Chinese SoD 0x711fd0 puts all three floats before the artifact.
+// Dreamcast converts the market value before the division.
 VA(0x005ecdc0, 0xbb)
 DC_ADDRESS(0x18afd4, 0x140)
 MAC_ADDRESS(0x1f845c, 0x118)
@@ -3067,13 +2917,18 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     float marketValue;
     float result;
     type_artifact artifact;
-    if (inLeftResource < kNumArtifactSlots)
+    if (inLeftResource < kNumRoEArtifactSlots)
         artifact = g_dealHero->get_artifact(TArtifactSlot(inLeftResource));
     else
-        // Retail bug: the backpack index ignores g_tradeBackpackScroll, which
-        // update, WindowHandler's sale and update_sell_artifact_widget apply,
-        // so a scrolled backpack is priced from the unscrolled row.
-        artifact = g_dealHero->get_backpack(inLeftResource - kNumArtifactSlots);
+        // Retail bug: The price ignores the scroll offset, even though
+        // the display and the sale both use the visible backpack slot.
+        //
+        // Six artifacts, scrolled forward one place
+        //
+        //     visible slot   18 19 20 21 22
+        //     shown and sold  B  C  D  E  F
+        //     priced          A  B  C  D  E
+        artifact = g_dealHero->get_backpack(inLeftResource - kNumRoEArtifactSlots);
 
     leftValue =
         static_cast<float>(akArtifactTraits[artifact.type].m_cost)
@@ -3089,12 +2944,8 @@ void TSellArtifactWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
     *iInMaxUnitsToTrade = 1;
 }
 
-// The left column is the hero's army; the exchange is the resource's market
-// value over the creature's gold cost scaled by efficiency. When each creature
-// buys at least one unit of the resource the ratio is left-denominated; below
-// that it inverts to units-per-resource. The tradeable count is the stack size
-// (less one when it is the hero's only army) divided by the ratio.
-// Dreamcast's inLeftResource names the sold army slot here.
+// A trade exchanges several creatures for one resource unit or one
+// creature for several units. Keep one creature in the last stack.
 VA(0x005ece80, 0x157)
 DC_ADDRESS(0x18b114, 0x1d4)
 MAC_ADDRESS(0x1f8574, 0x1e4)  // anchor-callee (TSellCreatureWindow::Update+WindowHandler) + GetNumArmies
@@ -3132,14 +2983,10 @@ void TSellCreatureWindow::ComputeTradeRatios(int inLeftResource, int inRightReso
                     g_dealHero->heroArmy.numTroops[inLeftResource];
         }
     }
-    // DC 2268 and 2274 store bInLeftDenominated in the zero and nonzero
-    // inverted-ratio arms separately.
 }
 
-// The four private helpers below survive only as inlined bodies in the retail
-// x86 WindowHandler. Dreamcast names and xrefs prove their source boundaries;
-// their placement here restores the original source order after both surviving
-// ComputeTradeRatios definitions.
+// Dreamcast and Mac keep all five SetupNewTrade definitions together
+// after the ratio calculations.
 
 DC_ADDRESS(0x18b2e8, 0x40)
 MAC_ADDRESS(0x1f8758, 0x64)
@@ -3197,10 +3044,8 @@ void TSellCreatureWindow::SetupNewTrade()
     g_selectedUnits = 0;
 }
 
-// The shared message constructor owns the zero fields.
-// DC names the local `msg`, tests the loop at 2334 and increments on its own
-// body line 2339: a while loop over a counter that is zero before the
-// backpack count is read (DC 0x18b424, retail 0x5ee17a ahead of the call).
+// Dreamcast 0x18b424 and Complete 0x5ee17a set the counter to zero
+// before reading the backpack count.
 DC_ADDRESS(0x18b414, 0x76)
 MAC_ADDRESS(0x1f892c, 0xf4)
 DC_LOC(2327, 14)
@@ -3246,23 +3091,17 @@ void TSellArtifactWindow::decrement_backpack_start()
     }
 }
 
-// The resource-trade dialog handler. Widget subtype 0xd carries the two trade
-// panels (execute the pending trade, jump the slider to max) and the tab
-// buttons that hand the next pane back to DoMarket; subtype 0xc carries the
-// sell/buy resource buttons, each re-selecting a side and recomputing the
-// exchange ratio through the inlined ComputeTradeRatios. Hover events copy the
-// rollover string.
 VA(0x005ecfe0, 0x3ba)
 DC_ADDRESS(0x18b540, 0x284)
 MAC_ADDRESS(0x1f8ae4, 0x2c8)  // anchor-vtable 0x6439f8 slot 9
 DC_LOC(2368, 133)
 int TTradeResourceWindow::WindowHandler(message& msg)
 {
-    int r = CAdvPopup::WindowHandler(msg);
-    if (r != 0)
-        return r;
+    int result = CAdvPopup::WindowHandler(msg);
+    if (result != 0)
+        return result;
 
-    int exit = 0;
+    int exitFlag = 0;
     int updateFlag = 0;
     int slot;
 
@@ -3328,7 +3167,7 @@ int TTradeResourceWindow::WindowHandler(message& msg)
                 g_offeredSelection = g_wantedSelection = -1;
                 updateFlag = 1;
                 g_dealCompleted = 0;
-                exit = 1;
+                exitFlag = 1;
                 break;
             }
             break;
@@ -3346,7 +3185,7 @@ int TTradeResourceWindow::WindowHandler(message& msg)
 
     if (updateFlag)
         Update(true);
-    if (exit) {
+    if (exitFlag) {
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return 2;
     }
@@ -3386,22 +3225,17 @@ void TTradeResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-// The give-resource dialog handler. Subtype 0xc selects the resource to give
-// (0x1c..0x22) or the recipient player slot (0x46..0x4c), arming a 1:1 transfer;
-// subtype 0xd runs the give/max panels and the tab-command buttons. Executing
-// the gift moves the resource into the recipient's row and, when the recipient
-// is a networked human, transmits the gift message. Hover copies the rollover.
-// The exit/update flags are initialized first, and update is set only in
-// the five successful arms before the common phase.
+// A gift updates the recipient's funds locally. A remote human player
+// also gets a gift message.
 VA(0x005ed550, 0x2f1)
 DC_ADDRESS(0x18b8d4, 0x26c)
 MAC_ADDRESS(0x1f8f50, 0x314)  // anchor-vtable 0x643a34 slot 9
 DC_LOC(2566, 116)
 int TGiveResourceWindow::WindowHandler(message& msg)
 {
-    int r = CAdvPopup::WindowHandler(msg);
-    if (r != 0)
-        return r;
+    int result = CAdvPopup::WindowHandler(msg);
+    if (result != 0)
+        return result;
 
     int exitFlag = 0;
     int updateFlag = 0;
@@ -3536,11 +3370,6 @@ void TGiveResourceWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-// The buy-artifact dialog handler. Subtype 0xc picks the paying resource or an
-// artifact-for-sale slot (each re-selection re-runs the inlined artifact-price
-// ComputeTradeRatios); subtype 0xd commits the purchase (spend resources, give
-// the artifact, empty the slot) or the two tab-command panels; subtype 0xe
-// right-clicks an artifact slot into its info popup. Hover copies the rollover.
 VA(0x005ed9e0, 0x3e2)
 DC_ADDRESS(0x18bc64, 0x284)
 MAC_ADDRESS(0x1f941c, 0x30c)  // anchor-vtable 0x643a70 slot 9
@@ -3694,25 +3523,13 @@ void TBuyArtifactWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-// E:\gamedcs\tradpost.cpp:2932
-// The sell-artifact dialog handler. Subtype 0xc selects the paid-in resource
-// (0x1c..0x22), a sellable artifact slot (equipped/backpack, with the inlined
-// artifact-ratio compute), or refuses the war-machine/spellbook slots; subtype
-// 0xd executes the sale (credit resources, strip the artifact), pages the
-// backpack scroll arrows (re-blitting the visible icons), or posts a tab
-// command; subtype 0xe right-clicks a slot into its info popup. Hover copies
-// the rollover string.
-
-// Mac 0x1f99a4/0x1f99d8 and widget defaults reach the common flag phase;
-// mouse movement returns separately at 0x1f9c98. Arrow arms set update before
-// SetupNewTrade. Two separate ViewArtifact source calls remain separate on Mac;
-// keep its shared call. Widget-local flags lower both compiler comparisons.
-// As in DC 3029..3036, the quick view works inside its slot case (its default
-// reaches the flag phase) and each backpack slot is one expression around
-// get_number_in_backpack (DC 3034 has no slot/count locals). That caller cb (826)
-// leaves the first SetupNewTrade's nested budget below ComputeTradeRatios'
-// cb 162, so retail's resource arm calls it while the artifact arm expands it.
-// DC 2957..2961 and 2985..2990 nest both select arms under the changed test.
+// The spell book and war machines cannot be sold. Right-clicking a
+// war machine still shows its details.
+//
+// Dreamcast 0x18c00c checks for a changed selection in each arm.
+// Mac 0x1f99a4 and 0x1f99d8 join the flag checks, while mouse movement
+// returns separately at 0x1f9c98. Splitting ViewArtifact into two
+// calls duplicates the common call on Mac.
 VA(0x005edf60, 0x75f)
 DC_ADDRESS(0x18c00c, 0x36c)
 MAC_ADDRESS(0x1f98dc, 0x40c)  // anchor-vtable 0x643aac slot 9
@@ -3725,7 +3542,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
 
     int exitFlag = 0;
     int updateFlag = 0;
-    int dest;
+    int slot;
     switch (msg.id) {
     case MESSAGE_WIDGET:
         switch (msg.codeX) {
@@ -3735,9 +3552,9 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
             case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
             case MARKET_BUY_GOLD_ID:
-                dest = msg.codeY - MARKET_BUY_WOOD_ID;
-                if (dest != g_wantedSelection) {
-                    g_wantedSelection = dest;
+                slot = msg.codeY - MARKET_BUY_WOOD_ID;
+                if (slot != g_wantedSelection) {
+                    g_wantedSelection = slot;
                     updateFlag = 1;
                     if (g_offeredSelection != -1)
                         SetupNewTrade();
@@ -3753,9 +3570,9 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_12_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
             case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID:
-                dest = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
-                if (dest != g_offeredSelection) {
-                    g_offeredSelection = dest;
+                slot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                if (slot != g_offeredSelection) {
+                    g_offeredSelection = slot;
                     updateFlag = 1;
                     if (g_wantedSelection != -1)
                         SetupNewTrade();
@@ -3788,13 +3605,13 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_16_ID: case MARKET_ARTIFACT_SLOT_18_ID:
             case MARKET_ARTIFACT_SLOT_19_ID: case MARKET_ARTIFACT_SLOT_20_ID:
             case MARKET_ARTIFACT_SLOT_21_ID: case MARKET_ARTIFACT_SLOT_22_ID: {
-                dest = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
+                slot = msg.codeY - MARKET_ARTIFACT_SLOT_00_ID;
                 type_artifact artifact;
-                if (dest < kNumArtifactSlots)
-                    artifact = g_dealHero->get_artifact(TArtifactSlot(dest));
+                if (slot < kNumRoEArtifactSlots)
+                    artifact = g_dealHero->get_artifact(TArtifactSlot(slot));
                 else
                     artifact = g_dealHero->get_backpack(
-                        (dest + g_tradeBackpackScroll - kNumArtifactSlots)
+                        (slot + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                         % g_dealHero->get_number_in_backpack(true));
                 g_dealHero->ViewArtifact(artifact, 1);
                 break;
@@ -3810,11 +3627,11 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 if (g_dealLeftDenom) {
                     gpCurPlayer->resources[g_wantedSelection] +=
                         g_selectedUnits * g_priceRatio;
-                    if (g_offeredSelection < kNumArtifactSlots)
+                    if (g_offeredSelection < kNumRoEArtifactSlots)
                         g_dealHero->remove_artifact(TArtifactSlot(g_offeredSelection));
                     else
                         g_dealHero->remove_backpack_artifact(
-                            (g_tradeBackpackScroll + g_offeredSelection - kNumArtifactSlots)
+                            (g_tradeBackpackScroll + g_offeredSelection - kNumRoEArtifactSlots)
                             % g_dealHero->get_number_in_backpack(true));
                 }
                 g_dealCompleted = 1;
@@ -3822,6 +3639,11 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 updateFlag = 1;
                 break;
 
+            // Retail bug: Both arrows recompute the price even before
+            // an artifact is selected, so the slot can be -1.
+            //
+            // Chinese SoD 0x713ddd and 0x713df6 reach 0x712430.
+            // Complete 0x5ee206 and 0x5ee343 use the unchecked index.
             case MARKET_ARTIFACT_LEFT_ARROW_ID:
                 decrement_backpack_start();
                 updateFlag = 1;
@@ -3901,11 +3723,11 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     case MARKET_ARTIFACT_SLOT_20_ID: case MARKET_ARTIFACT_SLOT_21_ID:
     case MARKET_ARTIFACT_SLOT_22_ID:
         slot = codeY - MARKET_ARTIFACT_SLOT_00_ID;
-        if (slot < kNumArtifactSlots)
+        if (slot < kNumRoEArtifactSlots)
             artifact = g_dealHero->get_artifact(TArtifactSlot(slot));
         else
             artifact = g_dealHero->get_backpack(
-                (slot + g_tradeBackpackScroll - kNumArtifactSlots)
+                (slot + g_tradeBackpackScroll - kNumRoEArtifactSlots)
                 % g_dealHero->get_number_in_backpack(true));
         strcpy(gText, akArtifactTraits[artifact.type].m_name);
         break;
@@ -3922,10 +3744,6 @@ void TSellArtifactWindow::SetRolloverText(int codeY)
     gpWindowManager->UpdateScreen(x + 8, y + 568, 585, 18);
 }
 
-// The sell-creature dialog handler. Subtype 0xc picks the buy-side resource or
-// an army slot (each re-selection re-runs ComputeTradeRatios); subtype 0xd runs
-// the sell/max panels and the two tab-command buttons; subtype 0xe right-clicks
-// an army slot into ViewArmy. Hover copies the rollover string.
 VA(0x005ee890, 0x33f)
 DC_ADDRESS(0x18c4bc, 0x2f4)
 MAC_ADDRESS(0x1f9ef8, 0x368)  // anchor-vtable 0x643ae8 slot 9
@@ -3936,7 +3754,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
     if (result)
         return result;
 
-    int switchWindow = 0;
+    int exitFlag = 0;
     int updateFlag = 0;
     int slot;
     switch (msg.id) {
@@ -4022,7 +3840,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
                 g_offeredSelection = g_wantedSelection = -1;
                 updateFlag = 1;
                 g_dealCompleted = 0;
-                switchWindow = 1;
+                exitFlag = 1;
                 break;
             }
             break;
@@ -4040,7 +3858,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
 
     if (updateFlag)
         Update(true);
-    if (switchWindow) {
+    if (exitFlag) {
         msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -4065,7 +3883,7 @@ void TSellCreatureWindow::SetRolloverText(int codeY)
     case MARKET_CREATURE_SLOT_4_ID: case MARKET_CREATURE_SLOT_5_ID:
     case MARKET_CREATURE_SLOT_6_ID: {
         int slot = codeY - MARKET_CREATURE_SLOT_0_ID;
-        sprintf(gText, GetArmyName(g_dealHero->heroArmy.armies[slot], 2));
+        sprintf(gText, GetArmyName(g_dealHero->heroArmy.armies[slot]));
         break;
     }
     case MARKET_DEAL_ID:

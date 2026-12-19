@@ -31,7 +31,7 @@ MAC_ADDRESS(0x0a1574, 0x4c)
 OD_ADDRESS(0x500100, 0x3b)
 DC_LOC(41, 2)
 TDialogBox::TDialogBox(unsigned winType)
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, winType)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, winType)
 {
 }
 
@@ -46,6 +46,19 @@ TDialogBox::~TDialogBox()
         delete *it;
 }
 
+// Round the outside dimensions up to 64 pixels. Cover the area with
+// 256-pixel background tiles, trimming the final column and row. Lay the
+// dialgbox.def frames around the edge in 64-pixel steps.
+//
+//   Background tiles        Border frame numbers
+//   +-------+---+            0 6 6 6 6 1
+//   |       |   |            4         5
+//   | full  | R |            4         5
+//   |       |   |            4         5
+//   +-------+---+            4         5
+//   |   B   | C |            2 7 7 7 7 3
+//   +-------+---+
+//   R right strip, B bottom strip, C corner
 VA(0x0048ff00, 0x833)
 DC_ADDRESS(0x08185c, 0x52e)
 MAC_ADDRESS(0x0a166c, 0xa48)
@@ -154,8 +167,8 @@ VA_COMPGEN(0x00490740, 0x21, SCALAR_DELETING_DTOR, CTextDialog)
 VA_COMPGEN(0x00490770, 0x6B, IMPLICIT_DTOR, CTextDialog)
 MAC_COMPGEN_ADDRESS(0x0a23a8, 0x60, IMPLICIT_DTOR, CTextDialog)
 
-// Dead in retail (never called; SoD 3.1 /Od 0x500e40, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
+// Dead in retail (never called; SoD 3.1 /Od 0x500e40, unconfirmed in Complete):
+// Callers construct an empty text dialog and supply its contents later.
 DC_ADDRESS(0x081d8c, 0x74)
 OD_ADDRESS(0x500e40, 0x74)
 DC_LOC(139, 5)
@@ -222,8 +235,8 @@ void CTextDialog::CalcDimensions(const char* cText, font* pFont,
     winWidth = (winWidth + EDGE_SIZE - 1) & ~(EDGE_SIZE - 1);
     winWidth += 40;
     winHeight += 40;
-    winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
-    winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
+    winX = (SCREEN_WIDTH - winWidth) / 2;
+    winY = (SCREEN_HEIGHT - winHeight) / 2;
 }
 
 VA(0x00490b20, 0x2C)

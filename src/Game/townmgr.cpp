@@ -135,13 +135,13 @@ DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BU
 };
 // The thieves' guild displays one crest per player color.
 //
-// VC6 emits initialized tables in reverse declaration order. The town
+// Evidence: VC6 emits initialized tables in reverse declaration order. The town
 // sprite names at 0x688ffc..0x68a2d3 precede the crest table, and the
 // last crest filename ends the string pool at 0x68c1b0.
 DATA(0x0068a2d4) const char* g_playerCrestNames[kNumPlayers] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
-// The fort window uses row zero for neutral creatures. Its two town
-// lookups use type + 1, with the first town background at 0x68a2f8.
-DATA(0x0068a2f4) static const char* g_fortCreatureBackgroundNames[10] = {
+// The fort window uses row zero for neutral creatures.
+// Town backgrounds start at row one.
+DATA(0x0068a2f4) static const char* g_fortCreatureBackgroundNames[kNumTownTypes + 1] = {
     "TPCasNeu.pcx", "TPCasCas.pcx", "TPCasRam.pcx", "TPCasTow.pcx",
     "TPCasInf.pcx", "TPCasNec.pcx", "TPCasDun.pcx", "TPCasStr.pcx",
     "TPCasFor.pcx", "TPCasEle.pcx"
@@ -162,7 +162,7 @@ DATA(0x0068a340) static const char* g_shipyardBoatSpriteNames[kNumTownTypes] = {
 // Each pair gives the original and upgraded slots. For example, Rampart
 // has one building for dwarves and another for dendroids.
 //
-// Dreamcast's hordeDwelling and hordeDwelling2 agree on the first eight
+// Evidence: Dreamcast's hordeDwelling and hordeDwelling2 agree on the first eight
 // towns. SetCommandAndText indexes them from HORDE_ID and HORDE_2_ID.
 DATA(0x0068a364) unsigned char hordeDwelling[kNumTownTypes][2] = {
     { 2, 9 },
@@ -189,7 +189,7 @@ DATA(0x0068a378) unsigned char hordeDwelling2[kNumTownTypes][2] = {
 // Each building has a mask name and three position values. The town
 // screen reads the second and third values as x and y.
 //
-// The 396 pointers end at 0x68a9bc. The position table ends at the
+// Evidence: The 396 pointers end at 0x68a9bc. The position table ends at the
 // string pool at 0x68b304, giving six bytes per entry.
 DATA(0x0068a38c) const char* g_townObjectMaskNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     { "TOCsMag1", "TOCsMag2", "TOCsM301", "TOCsM401", "", "TOCsTav1", "TOCsDkNN", "TOCsCas1", "TOCsCas2", "TOCsCas3", "TOCsH101",
@@ -728,18 +728,18 @@ DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
 };
 DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
 
-// RoE 1.1 and US AB 2.0 preserve the declaration order in reverse.
+// Evidence: RoE 1.1 and US AB 2.0 preserve the declaration order in reverse.
 // The eleven flagged names below fit Complete's .bss order. Their uses
 // identify each object, but the original private spellings are unknown.
 // See docs/reference/link-layout.md for both Windows layouts.
 //
-// Dead in retail (never used; confirmed in Complete): Dreamcast has
-// this global in addition to the townManager member of the same name.
+// Dead in retail (never used; confirmed in Complete):
+// The town manager uses its own multiWin member.
 DATA(0x006aa630) heroWindow* multiWin;
 
 // The fort and tavern pages suppress the hero list while they are open.
 DATA(0x006aa9d8) int castleOpen;
-// The explicit zero places townCheat after the uninitialized globals.
+// Evidence: The explicit zero places townCheat after the uninitialized globals.
 // Dreamcast keeps it in .data.
 DATA(0x006aaa5c) bool townCheat = false;
 
@@ -770,7 +770,7 @@ DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 // hero ID for GetHero and HeroView, a copy of the army containing the
 // highest-rated creature and that creature's slot in the copy.
 //
-// Complete folds HERO_P0 and CREATURE_P0 into the bases 0x6a9e00
+// Evidence: Complete folds HERO_P0 and CREATURE_P0 into the bases 0x6a9e00
 // and 0x6a98ec for hero IDs and slots. The army initializer at
 // 0x5c2e00 precedes blacksmithArtifactType's at 0x5c2e20.
 // FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
@@ -788,12 +788,16 @@ DATA(0x006aaa50) static int g_activeTownSlot;
 // CycleOutline and SetCommandAndText select the outline for townObject::Draw.
 DATA(0x006aa9e8) static int g_outlinedTownObjectId;
 
-// GetBuildingInfo alone uses the shared result buffer. Dreamcast and
-// Android keep it private at 0x1efcd0 and 0x389a6c respectively.
+// The next call to GetBuildingInfo overwrites its previous result.
+//
+// Evidence: Dreamcast and Android keep the buffer private at
+// 0x1efcd0 and 0x389a6c respectively.
 DATA(0x006aa820) static char g_buildingInfoText[400];
 
-// Each town's blacksmith sells one war machine. The AI checks that
-// artifact on entering the town (philai.cpp, 0x525903).
+// The AI checks which war machine the local blacksmith sells on
+// entering a town. The town screen uses its artifact description.
+//
+// Evidence: philai.cpp at 0x525903 reads the table.
 // SetRightClickText copies a complete record and calls get_description.
 // The table has the same element type in Dreamcast. Its Windows initializer
 // at 0x5c2e20 sets the extra field to -1.
@@ -803,10 +807,13 @@ DATA(0x006aa9f8) const type_artifact blacksmithArtifactType[kNumTownTypes] = {
     eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista
 };
 
-// Dead in retail (never used; confirmed in Complete): RoE 1.1 and US AB
-// 2.0 have 16 unread bytes immediately before blacksmithArtifactType.
-// The same space splits into two eight-byte gaps in Complete. The
-// placeholders do not establish coordinates, boundaries or element type.
+// Dead in retail (never used; confirmed in Complete):
+// Four unused words. Their purpose is unknown.
+//
+// Evidence: RoE 1.1 and US AB 2.0 have 16 unread bytes immediately
+// before blacksmithArtifactType. The same space splits into two
+// eight-byte gaps in Complete. The names do not prove coordinates,
+// object boundaries or element types.
 // FLAGGED FOR CLEANUP (accepted for the image's .bss order, 2026-12-14):
 // These four names place the two gaps in their observed .bss buckets.
 DATA(0x006aa9e4) static int g_townUnreadX;
@@ -814,9 +821,11 @@ DATA(0x006aa9e0) static int g_townUnreadY;
 DATA(0x006aaa44) static int g_townUnreadStart;
 DATA(0x006aaa40) static int g_townUnreadEnd;
 
-// Dead in retail (never used; confirmed in Complete): twelve bytes
-// separate townCheat's aligned slot from the Lava mask in tradpost.
-// Three explicit zeroes model the gap in definition order. The original
+// Dead in retail (never used; confirmed in Complete):
+// Three unused zeroes follow townCheat.
+//
+// Evidence: Twelve bytes separate the aligned slot from the Lava mask in
+// tradpost. Three explicit zeroes model that gap in definition order. The
 // object count and types are unknown.
 DATA(0x006aaa60) static int g_townUnreadZeroFirst = 0;
 DATA(0x006aaa64) static int g_townUnreadZeroSecond = 0;
@@ -826,7 +835,7 @@ void StartMouseThread();
 void StopMouseThread();
 static char* GetBuildingInfo(const town* this_town, int buildingId,
                              bool bIncludeTitle, bool extended);
-// DC DoTavern is (static); DoMapTavern calls it before its body.
+// Evidence: DC DoTavern is (static); DoMapTavern calls it before its body.
 static bool DoTavern();
 
 // The town handler extends the adventure map's network handler so gifts
@@ -914,8 +923,8 @@ townObject::townObject(int iTownType, int iObjPos, const char* basename)
     }
 }
 
-// The border is owned outright; the icon, outline and hotspot are shared
-// ResourceManager objects. Inlined in UnloadTown.
+// Each building owns its border and shares its icon, outline and hotspot
+// through the resource manager.
 DC_ADDRESS(0x16a1a4, 0x80)
 MAC_ADDRESS(0x1b8f54, 0xcc)
 DC_LOC(1900, 11)
@@ -1105,7 +1114,7 @@ DC_ADDRESS(0x16a72c, 0x6c4)
 MAC_ADDRESS(0x1b994c, 0x3a7c)
 DC_LOC(2261, 178)
 TTownScreenWindow::TTownScreenWindow()
-    : heroWindow(0, 0, 800, 600, BACKDROP)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, BACKDROP)
 {
     topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
@@ -1317,7 +1326,7 @@ TTownScreenWindow::TTownScreenWindow()
     Widgets.push_back(new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
                                  0, 1, false, 32, 2));
     button* exitButton = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
-                                    "tsbtns.def", 4, 5, true, 28, 2);
+                                    "tsbtns.def", 4, 5, true, KEYCODE_ENTER, 2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
@@ -1703,11 +1712,11 @@ int townManager::Open(int newPriority)
     return 0;
 }
 
-// CodeWarrior emits a deleting destructor for this class at slot zero.
+// Evidence: CodeWarrior emits a deleting destructor for this class at slot zero.
 // The Windows vtable shares its deleting destructor with another class.
 MAC_COMPGEN_ADDRESS(0x1bf520, 0x70, IMPLICIT_DTOR, CTownNetMsgHandler)
 
-// Dreamcast also clears the console sprite cache at 0x16b9f2.
+// Evidence: Dreamcast also clears the console sprite cache at 0x16b9f2.
 DC_ADDRESS(0x16b9e4, 0xac)
 MAC_ADDRESS(0x1be520, 0xac)
 DC_LOC(2833, 20)
@@ -2091,7 +2100,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
         sprintf(townText, cTownCommand[4],
-                GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
+                GetArmyName(srcStrip->m_group->armies[srcIndex]));
         command = 1;
         return;
     }
@@ -2137,7 +2146,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
             return;
         }
         sprintf(townText, cTownCommand[6],
-                GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
+                GetArmyName(srcStrip->m_group->armies[srcIndex]));
         command = 3;
         return;
     }
@@ -2147,8 +2156,8 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
         return;
     }
     sprintf(townText, cTownCommand[7],
-            GetArmyName(srcStrip->m_group->armies[srcIndex], 2),
-            GetArmyName(destStrip->m_group->armies[destIndex], 2));
+            GetArmyName(srcStrip->m_group->armies[srcIndex]),
+            GetArmyName(destStrip->m_group->armies[destIndex]));
     command = 3;
 }
 
@@ -2162,7 +2171,7 @@ void townManager::SetCommandAndText(message& msg)
 {
     int code = msg.codeY;
     if (code >= 0 && code <= DWELLING_6_UPG_ID) {
-        code = townWindow->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+        code = townWindow->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
         if (code >= 0 && code <= DWELLING_6_UPG_ID) {
             g_outlinedTownObjectId = code;
             force_feedback::start_effect(DATA_COMPGEN(0x0068c210, guiPopEffectName, "GuiPop"), 1);
@@ -2293,7 +2302,7 @@ void townManager::SetCommandAndText(message& msg)
             strcpy(townText, cTownCommand[3]);
         else
             sprintf(townText, cTownCommand[0],
-                    GetArmyName(srcStrip->m_group->armies[srcIndex], 2));
+                    GetArmyName(srcStrip->m_group->armies[srcIndex]));
         break;
     case SPECIAL_BUILDING_ID:
     case EXTRA_0_ID:
@@ -2306,12 +2315,12 @@ void townManager::SetCommandAndText(message& msg)
     case HORDE_ID:
     case HORDE_UPG_ID:
         sprintf(townText, cTownCommand[21],
-                GetArmyName(gDwellingType[currTown->townType][hordeDwelling[currTown->townType][code - HORDE_ID]], 2));
+                GetArmyName(gDwellingType[currTown->townType][hordeDwelling[currTown->townType][code - HORDE_ID]]));
         break;
     case HORDE_2_ID:
     case HORDE_2_UPG_ID:
         sprintf(townText, cTownCommand[21],
-                GetArmyName(gDwellingType[currTown->townType][hordeDwelling2[currTown->townType][code - HORDE_2_ID]], 2));
+                GetArmyName(gDwellingType[currTown->townType][hordeDwelling2[currTown->townType][code - HORDE_2_ID]]));
         break;
     case DWELLING_0_ID:
     case DWELLING_1_ID:
@@ -2328,7 +2337,7 @@ void townManager::SetCommandAndText(message& msg)
     case DWELLING_5_UPG_ID:
     case DWELLING_6_UPG_ID:
         sprintf(townText, cTownCommand[21],
-                GetArmyName(gDwellingType[currTown->townType][code - DWELLING_0_ID], 2));
+                GetArmyName(gDwellingType[currTown->townType][code - DWELLING_0_ID]));
         break;
     case TTownScreenWindow::TOWN_0_ID:
     case TTownScreenWindow::TOWN_1_ID:
@@ -2495,7 +2504,7 @@ MAC_ADDRESS(0x1c085c, 0x21f4)
 OD_ADDRESS(0x6de260, 0x1500)
 DC_LOC(3859, 78)
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
-    : CAdvPopup(0, 0, 800, 600, SAVEBACK)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, SAVEBACK)
 {
     Widgets.reserve(30);
 
@@ -2605,7 +2614,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
                                      font::CENTER_JUSTIFIED, 0, 8));
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
-                                    "TPMage1.def", 0, 1, true, 28, 2);
+                                    "TPMage1.def", 0, 1, true, KEYCODE_ENTER, 2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
@@ -2649,7 +2658,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
         strcpy(gText, GetArmyName(
             g_guildBestCreatureStacks[codeY - CREATURE_P0].armies[
-                g_guildBestStackIndices[codeY - CREATURE_P0]], 2));
+                g_guildBestStackIndices[codeY - CREATURE_P0]]));
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
@@ -2751,7 +2760,7 @@ MAC_ADDRESS(0x1c3050, 0x351c)
 OD_ADDRESS(0x6e0430, 0x3236)
 DC_LOC(4302, 160)
 THallWindow::THallWindow(int which)
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     const int slotX[7] = { 34, 131, 228, 325, 422, 519, 616 };
     const int slotY[5] = { 37, 141, 245, 349, 453 };
@@ -2997,7 +3006,7 @@ THallWindow::THallWindow(int which)
                                      0, 8));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
-                                    "TPMage1.def", 0, 1, true, 28, 2);
+                                    "TPMage1.def", 0, 1, true, KEYCODE_ENTER, 2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
@@ -3028,7 +3037,7 @@ MAC_ADDRESS(0x1c661c, 0x2804)
 OD_ADDRESS(0x6e4430, 0x17a6)
 DC_LOC(4476, 128)
 TMageGuildWindow::TMageGuildWindow()
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     Widgets.reserve(77);
 
@@ -3173,7 +3182,7 @@ TMageGuildWindow::TMageGuildWindow()
                                      font::CENTER_JUSTIFIED, 0, 8));
 
     button* exitButton = new button(747, 556, 48, 40, DIALOG_RETURN_CLOSE,
-                                    "TPMage1.def", 0, 1, true, 28, 2);
+                                    "TPMage1.def", 0, 1, true, KEYCODE_ENTER, 2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
@@ -3242,7 +3251,7 @@ void TMageGuildWindow::SetRolloverText(int codeY)
 // The Grail in Conflux makes all spells available. Every slot then
 // displays the Grail message. Otherwise only occupied slots respond.
 //
-// Mac 0x1c91c4..0x1c91f4 computes the level and column before the Grail
+// Evidence: Mac 0x1c91c4..0x1c91f4 computes the level and column before the Grail
 // test. SoD 3.1 at 0x6e6500 saves the town pointer for that test and
 // reads it again for the spell count and spell.
 VA(0x005ce370, 0x1F0)
@@ -3546,7 +3555,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                  "iDv6432.def", 0, 1, false, 32, 2));
 
     button* okButton = new button(399, 314, 64, 30, DIALOG_RETURN_OK,
-                                  "iOK6432.def", 0, 1, true, 28, 2);
+                                  "iOK6432.def", 0, 1, true, KEYCODE_ENTER, 2);
     okButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okButton);
 
@@ -3606,7 +3615,7 @@ type_garrison_base_window::~type_garrison_base_window()
 // The garrison window shares the town manager's command and status text.
 // Reset the command before each mouseover so blank slots do nothing.
 //
-// Both rows use ArmyCommand. Dreamcast 0x172bfa passes 2 to GetArmyName
+// Evidence: Both rows use ArmyCommand. Dreamcast 0x172bfa passes 2 to GetArmyName
 // for the divide button, selecting the plural at Mac 0x1cc788.
 VA(0x005d05f0, 0x31B)
 DC_ADDRESS(0x172af0, 0x178)
@@ -3658,8 +3667,7 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         else
             sprintf(gpTownManager->townText, cTownCommand[0],
                     GetArmyName(gpTownManager->srcStrip->m_group
-                                    ->armies[gpTownManager->srcIndex],
-                                2));
+                                    ->armies[gpTownManager->srcIndex]));
         break;
 
     default:
@@ -3961,9 +3969,9 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
                                      font::PRIMARY, 8,
                                      font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(42, 312, 64, 30, DIALOG_RETURN_OK,
-                                 "iBUY30.def", 0, 1, true, 28, 2));
+                                 "iBUY30.def", 0, 1, true, KEYCODE_ENTER, 2));
     Widgets.push_back(new button(224, 312, 64, 30, DIALOG_RETURN_CANCEL,
-                                 "iCancel.def", 0, 1, true, 1, 2));
+                                 "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -4178,9 +4186,9 @@ TShipWindow::TShipWindow(int townType)
                                      font::PRIMARY, 8,
                                      font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new button(42, 312, 64, 30, DIALOG_RETURN_OK,
-                                 "iBUY30.def", 0, 1, true, 28, 2));
+                                 "iBUY30.def", 0, 1, true, KEYCODE_ENTER, 2));
     Widgets.push_back(new button(224, 312, 64, 30, DIALOG_RETURN_CANCEL,
-                                 "iCancel.def", 0, 1, true, 1, 2));
+                                 "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -4437,7 +4445,7 @@ void townManager::showBuildingInfo(int buildingId, bool rightClick)
                  -1, 0, -1, 0, -1, 0);
 }
 
-// Chinese SoD's jump to 0x6eca20 admits the constructor at bucket 505
+// Evidence: Chinese SoD's jump to 0x6eca20 admits the constructor at bucket 505
 // (504..505). Mac 0x1cfd00 constructs the local passed to the window.
 VA(0x005d2d80, 0x1E)
 MAC_ADDRESS(0x1cfbcc, 0x24)
@@ -4540,7 +4548,8 @@ void townManager::handle_hall_click()
 }
 
 // Both the turn timer and the network check can end the town visit.
-// Mac calls ExitTownManager on each path. Windows shares the exit at
+//
+// Evidence: Mac calls ExitTownManager on each path. Windows shares the exit at
 // 0x5d32c7.
 DC_ADDRESS(0x174f60, 0x18)
 MAC_ADDRESS(0x1d008c, 0x34)
@@ -4628,7 +4637,7 @@ int townManager::Main(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
                 code = townWindow
-                           ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+                           ->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
             else
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
@@ -5200,7 +5209,7 @@ buildingPopup:
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY >= 0 && msg.codeY <= DWELLING_6_UPG_ID)
             code = townWindow
-                       ->zBuffer[msg.mouseY * 800 + msg.mouseX] - 1;
+                       ->zBuffer[msg.mouseY * SCREEN_WIDTH + msg.mouseX] - 1;
         else
             code = msg.codeY;
         if (code == lastHover && msg.qualifier == lastQualifier)
@@ -5211,7 +5220,7 @@ buildingPopup:
         return 1;
     case MESSAGE_KEY_UP:
         switch (msg.codeX) {
-        case KEYCODE_KP_8:
+        case KEYCODE_UP:
             if (g_activeTownSlot > 0) {
                 townWindow->DoTownKnob(true);
                 g_activeTownSlot--;
@@ -5220,7 +5229,7 @@ buildingPopup:
                 ChangeTown(true);
             }
             break;
-        case KEYCODE_KP_2:
+        case KEYCODE_DOWN:
             if (g_activeTownSlot
                 < gpGame->GetLocalPlayer()->numTowns - 1) {
                 townWindow->DoTownKnob(false);
@@ -5388,7 +5397,7 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
     lastHover = -1;
 }
 
-// Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
+// Evidence: Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
 DC_ADDRESS(0x176b88, 0x66)
 MAC_ADDRESS(0x1d207c, 0x74)
 DC_LOC(6778, 12)
@@ -5532,7 +5541,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 {
     if (drawHotspots)
         ZeroMemory(townWindow->zBuffer,
-                   WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
+                   SCREEN_WIDTH * SCREEN_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
     gpMouseManager->Disable();
     panorama->Draw2();
@@ -5590,11 +5599,11 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     Widgets.push_back(new bitmapBorder(44, 445, 66, 32, 8,
                                        "Box64x30.pcx", 0x800));
     Widgets.push_back(new button(45, 446, 64, 30, DIALOG_RETURN_OK,
-                                 "iBUY30.def", 0, 1, true, 28, 2));
+                                 "iBUY30.def", 0, 1, true, KEYCODE_ENTER, 2));
     Widgets.push_back(new bitmapBorder(289, 445, 66, 32, 9,
                                        "Box64x30.pcx", 0x800));
     Widgets.push_back(new button(290, 446, 64, 30, DIALOG_RETURN_CANCEL,
-                                 "iCancel.def", 0, 1, true, 1, 2));
+                                 "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -5627,7 +5636,7 @@ TBuyBuildWindow::~TBuyBuildWindow()
 // Tower. Remove existing buildings and requirements implied by other
 // missing buildings, then wrap the names to fit the text widget.
 //
-// Dreamcast line 7281 reads the mask through get_building_mask.
+// Evidence: Dreamcast line 7281 reads the mask through get_building_mask.
 // Windows calls can_ever_build for the final availability check.
 VA(0x005d5be0, 0x34C)
 DC_ADDRESS(0x179090, 0x324)
@@ -5736,15 +5745,16 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     };
     EGameResource resources[NUM_RESOURCES];
     int amounts[NUM_RESOURCES];
-    // Dead in retail (never read; SoD 3.1 /Od 0x6f10a0, unconfirmed in
-    // Complete): offset and totalWidth. The latter is cleared twice.
-    int offset = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x6f10a0, unconfirmed in Complete):
+    // Two integers are cleared on either side of get_build_cost.
+    // The second is cleared again before loading the resource icons.
+    int unusedFirst = 0;
     int i = 0;
     int numResources = 0;
 
     numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
-    int totalWidth = 0;
+    int unusedSecond = 0;
     int iThisWidth;
 
     TBuyBuildWindow* window = new TBuyBuildWindow(202, 40, buildingId);
@@ -5758,7 +5768,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     window->BroadcastMessage(msg);
 
-    totalWidth = 0;
+    unusedSecond = 0;
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
     iThisWidth = resourceIcon->GetWidth();
     for (i = 0; i < numResources; i++) {
@@ -6151,11 +6161,11 @@ TTavernWindow::TTavernWindow(int x2, int y2)
     Widgets.push_back(new bitmapBorder(162, 299, 58, 64, 6, NULL, 0x800));
     Widgets.push_back(new border(272, 285, 96, 54, 15, 1));
     Widgets.push_back(new button(272, 355, 96, 54, 12, "TPTav01.def",
-                                 0, 1, false, 28, 2));
+                                 0, 1, false, KEYCODE_ENTER, 2));
     Widgets.push_back(new button(22, 428, 64, 30, 11, "TPTav02.def",
                                  0, 1, false, 20, 2));
     Widgets.push_back(new button(310, 428, 64, 30, DIALOG_RETURN_CLOSE,
-                                 "iCancel.def", 0, 1, true, 1, 2));
+                                 "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -6243,7 +6253,7 @@ void TTavernWindow::SetRolloverText(int codeY)
 // ID to decide whether to hire the selected hero. Right-clicking a
 // portrait also selects it before opening the hero window.
 //
-// Dreamcast names current_hero. Mac 0x1d5a60 and SoD 3.1 at 0x6f3a60
+// Evidence: Dreamcast names current_hero. Mac 0x1d5a60 and SoD 3.1 at 0x6f3a60
 // use the same hero for both artifact counts.
 VA(0x005d7b30, 0x2E1)
 DC_ADDRESS(0x17aa28, 0x314)
@@ -6324,7 +6334,7 @@ int TTavernWindow::WindowHandler(message& msg)
                 // Mac additionally calls VideoRestart at 0:0x1d5b74.
                 // Windows 0x5d7dac calls VideoOpen then draws directly.
                 if (!VideoPlaying())
-                    VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
+                    VideoOpen(VIDEO_ID_TAVERN, 272, 104, 0, 0, 1, true, true);
                 DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
             }
@@ -6351,7 +6361,7 @@ OD_ADDRESS(0x6f3d00, 0x51)
 DC_LOC(8037, 8)
 int TTavernWindow::Open(int newPriority, bool update)
 {
-    VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
+    VideoOpen(VIDEO_ID_TAVERN, 272, 104, 0, 0, 1, true, true);
     int result = heroWindow::Open(newPriority, update);
     if (result)
         VideoClose();
@@ -6376,9 +6386,9 @@ MAC_ADDRESS(0x1d5cdc, 0x4a4)  // anchor-caller(DoMapTavern 0x5d7e90) + anchor-ca
 DC_LOC(8055, 99)
 static bool DoTavern()
 {
-    // Dead in retail (never used; SoD 3.1 /Od 0x6f3e11, unconfirmed in
-    // Complete): cleared on entry and never read.
-    int hired = 0;
+    // Dead in retail (never read; SoD 3.1 /Od 0x6f3e11, unconfirmed in Complete):
+    // A local is cleared before opening the tavern.
+    int unused = 0;
     int portrait;
 
     castleOpen = 1;
@@ -6580,7 +6590,7 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // row. When the Portal of Summoning has a creature available, it takes
 // the right half of that row and the seventh dwelling moves left.
 //
-// SoD 3.1 at 0x6f4900 reserves the widgets without clearing the console
+// Evidence: SoD 3.1 at 0x6f4900 reserves the widgets without clearing the console
 // sprite cache. Dreamcast and Windows use TTextResource::operator[] at
 // all 54 text lookups and register the widgets in the constructor.
 VA(0x005d86f0, 0x445A)
@@ -6589,7 +6599,7 @@ MAC_ADDRESS(0x1d6668, 0xa4e0)
 OD_ADDRESS(0x6f4900, 0x68b2)
 DC_LOC(8254, 375)
 TCastleWindow::TCastleWindow()
-    : CAdvPopup(0, 0, 800, 600, 0)
+    : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     // Complete omits DC's console scroll-offset member here.
     Widgets.reserve(156);
@@ -7048,7 +7058,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x8a, 1, 0, 8));
 
     button* exitButton = new button(748, 556, 48, 40, DIALOG_RETURN_CLOSE,
-                                    "TPMage1.def", 0, 1, true, 28, 2);
+                                    "TPMage1.def", 0, 1, true, KEYCODE_ENTER, 2);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
 
@@ -7091,7 +7101,7 @@ void TCastleWindow::ShowText()
 // The six statistic labels each span eight creature slots. A dwelling
 // shows recruitment text only after it has been built.
 //
-// Dreamcast line 8788 calls GetArmyName with the current dwelling.
+// Evidence: Dreamcast line 8788 calls GetArmyName with the current dwelling.
 // Mac 0x1e0df8..0x1e0e20 uses the plural form.
 VA(0x005dcbf0, 0x25A)
 DC_ADDRESS(0x17f54c, 0x19c)
@@ -7108,8 +7118,7 @@ void TCastleWindow::SetRolloverText(message& msg)
                     GetArmyName(
                         gDwellingType[gpTownManager->currTown->townType]
                                       [gpTownManager->currentDwellingIDOff[
-                                           msg.codeY - 0x11]],
-                        2));
+                                           msg.codeY - 0x11]]));
         } else {
             strcpy(gText, "");
         }
@@ -7412,8 +7421,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
         msg.codeY = i + CREATURE_NAME_ID;
         strcpy(gText,
                GetArmyName(gDwellingType[currTown->townType]
-                                         [currentDwellingIDOff[i]],
-                           2));
+                                         [currentDwellingIDOff[i]]));
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
     }
@@ -7427,7 +7435,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 
         msg.codeY = CREATURE_NAME_ID + 7;
         strcpy(gText,
-               GetArmyName(gpTownManager->currTown->summoningType, 2));
+               GetArmyName(gpTownManager->currTown->summoningType));
         msg.extra = reinterpret_cast<int>(gText);
         wellWin->BroadcastMessage(msg);
     }
@@ -7492,7 +7500,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // also gets a column for the best hero, skills, personality and best
 // creature. The number of guilds determines how much the player sees.
 //
-// Dreamcast lines 9335..9345 and Mac 0x1e1e38..0x1e1ecc advance a
+// Evidence: Dreamcast lines 9335..9345 and Mac 0x1e1e38..0x1e1ecc advance a
 // shared index through each tie. SoD 3.1 at 0x6fe0a4..0x6fe0f2
 // stores fourteen layout constants, including the first column's
 // center and the spacing between columns.
@@ -7524,7 +7532,9 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     long value[kNumPlayers];
     signed char index[kNumPlayers];
     // Dead in retail (never used; SoD 3.1 /Od 0x6fe0fe, unconfirmed in
-    // Complete): Dreamcast line 9243 also constructs this message.
+    // Complete): the message is constructed but never sent.
+    //
+    // Evidence: Dreamcast line 9243 also constructs it.
     message msg;
     int numStats;
     hero* iBestHero;
@@ -7534,6 +7544,14 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     int iBestMonsterValue;
     hero* thisHero;
     town* thisTown;
+    // Each tie takes one column. Above four players, stagger the extra
+    // flags four pixels lower and six pixels to the right of a flag above.
+    //
+    //   players     x =  0  6 12 18 24 30 36 42
+    //      3             .  1  .  2  .  3  .  .
+    //
+    //      8             1  .  2  .  3  .  4  .
+    //                    .  5  .  6  .  7  .  8
     int flagPosX[kNumPlayers][kNumPlayers] = {
         { 18, 0, 0, 0, 0, 0, 0, 0 },
         { 12, 24, 0, 0, 0, 0, 0, 0 },

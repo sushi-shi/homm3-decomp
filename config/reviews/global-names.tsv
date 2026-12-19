@@ -11,7 +11,7 @@ g_adventureObjectClearedOnVisitIds	no-native-counterpart		Complete 0x63a9d0 (con
 g_stopOnTriggerIds	no-native-counterpart		Complete 0x63aa58 (const int[42]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Sets the land-blocking trait of each listed object. Its ids below 165 are the set entries of HD Android's bool bStopOnTrigger[165] (the RoE-era table it replaced), whence the name.
 g_approachFromAnyDirectionIds	no-native-counterpart		Complete 0x63ab00 (const int[42]) is referenced by 0x41b500 InitializeAdvObjectTypeTraitsTable. Sets the north-entry trait of each listed object. Its ids below 165 are the set entries of HD Android's bool bApproachFromAnyDirection[165], whence the name.
 g_castleWallGateTargets	no-compatible-dc-ref	
-g_aiArtifactEffectDefinitions	no-compatible-dc-ref		Complete 0x63ac7c (const int[637]) holds the effect definitions read by initialize_artifact_effects at 0x434100. THallWindow::WindowHandler at 0x461ee0 and 0x461ef0 adds 0x3e9 or 0x3f1 times four to the apparent addresses inside this array and reads g_hallHelpIndices at 0x63bcc8. DC 0x35f08 has no named table reference.
+g_aiArtifactEffectDefinitions	no-compatible-dc-ref		Complete 0x63ac7c (const int[637]) holds the effect definitions read by initialize_artifact_effects at 0x434100. THallWindow::WindowHandler at 0x461ee0 and 0x461ef0 adds 0x3e9 or 0x3f1 times four to the apparent addresses inside this array and reads g_hallHelpIndices at 0x63bcc8. Dreamcast initialize_artifact_effects reads the unnamed predecessor at 0x1ae27c via the literal at 0x36120. The only PC consumer is local to ai_player.cpp.
 g_aiGoodMoraleValue	no-compatible-dc-ref		Complete 0x63b780 (const double) is referenced by 0x435830 AI_value_of_morale, 0x438170 type_AI_spellcaster::get_mirth_value. Positive morale lookup passed to value_of_luck_and_morale. No matching named data reference in type_AI_spellcaster::get_mirth_value (DC 0x3e50c).
 g_aiBadMoraleValue	no-compatible-dc-ref		Complete 0x63b788 (const double) is referenced by 0x435830 AI_value_of_morale, 0x438170 type_AI_spellcaster::get_mirth_value. Negative morale lookup passed to value_of_luck_and_morale. No matching named data reference in type_AI_spellcaster::get_mirth_value (DC 0x3e50c).
 g_aiGoodLuckValue	no-compatible-dc-ref		Complete 0x63b790 (const float) is referenced by 0x435960 AI_value_of_luck, 0x438f60 type_AI_spellcaster::get_misfortune_value. Positive luck lookup passed to value_of_luck_and_morale. No matching named data reference in AI_value_of_luck (DC 0x3c580).
@@ -272,7 +272,7 @@ g_walkingTo2	proven	?giWalkingTo2@@3HA
 g_wideDirectionRingIndex	no-compatible-dc-ref		Complete 0x660878 (long[8]) is referenced by 0x441610 army::do_attack, 0x448ab0 army::get_multi_head_directions. Converts a wide-stack direction to a position on the eight-way ring before the rotation. No matching named data reference in army::get_multi_head_directions (DC 0x4c82c).
 g_wideDirectionRingOrder	no-compatible-dc-ref		Complete 0x660898 (long[8]) is referenced by 0x441610 army::do_attack, 0x448ab0 army::get_multi_head_directions. Maps a rotated ring position back to its wide-stack direction. No matching named data reference in army::get_multi_head_directions (DC 0x4c82c).
 g_enchanterSpells	no-native-counterpart		Complete 0x6608b8 (int[17]) is referenced by 0x447fe0 army::castEnchanterSpell. The expansion Enchanter indexes its eligible creature spells here. No paired DC reader identifies this object.
-g_combinationArtifacts	no-compatible-dc-ref		Complete 0x660b6c (const TCombinationArtifact *) is referenced by 0x4336c0 AI_get_value_of_artifact, 0x44cd50 InitializeArtifactTraitsTable. Component and assembled IDs in the Complete combination-artifact definitions. No matching named data reference in hero::IsWieldingArtifact (DC 0xcc26c).
+g_combinationArtifacts	no-compatible-dc-ref		Complete 0x660b6c (const TArtifactComboTraits *) is referenced by 0x4336c0 AI_get_value_of_artifact, 0x44cd50 InitializeArtifactTraitsTable. Component and assembled IDs in the Complete combination-artifact definitions. No matching named data reference in hero::IsWieldingArtifact (DC 0xcc26c).
 g_heroArmyCoords	ambiguous	
 g_townArmyCoords	ambiguous	
 g_campaignSetHoverId	no-native-counterpart		Complete 0x660dc8 (int) is referenced by 0x4574d0 t_campaign_type_window::handle_message. Tracks which widget was highlighted when the campaign-selection cursor last moved. No paired DC reader identifies this object.
@@ -339,7 +339,7 @@ g_hillFortHoverId	no-compatible-dc-ref
 g_highScoreFileName	proven	?HISCORE_FILENAME@@3PADA
 g_highScoreRanks	proven	?iLastSpot@@3PAHA
 g_highScoreCreatureTable	no-compatible-dc-ref		Complete 0x67f1fc (short[118][2]) is referenced by 0x4e9830 highScoreManager::GetMonType, 0x4e9880 THighScoreWindow::THighScoreWindow. Ascending score-threshold/creature pairs read by the high-score display to choose the creature image. No matching named data reference in highScoreManager::GetMonType (DC 0xd7e0c).
-g_highScoreCreatureTableDescending	no-native-counterpart		Complete 0x67f3d4 (short[63][2]) has no direct instruction relocation to the object in the retail inventory. Separate descending threshold/creature rows in the high-score data. The increasing-order display table is a different object. No paired DC reader identifies this object.
+g_highScoreCreatureTableDescending	no-native-counterpart		Complete 0x67f3d4 (short[62][2]) has no direct instruction relocation to the object in the retail inventory. Descending threshold and creature pairs end at 0x67f4cc, where HighScoreWindowHandler::lastIMHoverID begins. The increasing-order display table is a different object. No paired DC reader identifies this object.
 g_defaultGameContext	no-native-counterpart		Complete startup 0x4eccf0 stores the address of this initialized 3 (0x67f554) into the edition reference. h3maped 0x4e3b80 performs the same binding. The Dreamcast game has no four-edition initializer.
 g_mapScoreDifficultyFactor	proven	?diffPercent@@3PAMA
 g_windowClassName	no-compatible-dc-ref		WinMain stores 0x67f820 in WNDCLASSA::lpszClassName at 0x4f7ac6 and passes the same object as CreateWindowExA’s class at 0x4f7b7c. Dreamcast WinMain 0xe7c90 uses a separate wide string for its event and omits the Windows class registration.
@@ -366,7 +366,7 @@ g_rmgGuardThresholdLow	no-native-counterpart		Retail 0x6823f0, 24 bytes. getRmgG
 g_rmgGuardThresholdHigh	no-native-counterpart		Retail 0x682408, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the threshold for adding a second contribution.
 g_rmgGuardScaleLow	no-native-counterpart		Retail 0x682420, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the first excess before division by four.
 g_rmgGuardScaleHigh	no-native-counterpart		Retail 0x682438, 24 bytes. getRmgGuardValue at 0x545e00 indexes six entries by strength to obtain the multiplier on the second excess before division by four.
-g_rmgTerrainTownChoices	no-native-counterpart		Retail 0x682450, 144 bytes. type_map_zone construction at 0x5329e0 counts then randomly selects from the row of four town alignments for a terrain.
+g_rmgTerrainTownChoices	no-native-counterpart		Retail 0x682450, 144 bytes. choose_dwelling_type at Mac 0x22f9d8 draws one of four TTownType entries, including the neutral sentinel and the zero-fill, from the terrain row.
 g_rmgCreatureValueByLevel	no-native-counterpart		Retail 0x6824e0, 28 bytes. The black-box creature definition at 0x534250 indexes seven encounter values with the selected creature traits level.
 g_rmgDirectionCosines	no-native-counterpart		Retail 0x682500, 256 bytes. appendZonePositions at 0x53ae80 scales the 32 double cosines by radius to produce the x displacement.
 g_rmgDirectionSines	no-native-counterpart		Retail 0x682600, 256 bytes. appendZonePositions at 0x53ae80 uses the parallel 32-double sine table for the y displacement.
@@ -404,9 +404,9 @@ g_castTeleportArmyHex	proven	army_hex
 g_castTeleportPreviousHex	proven	previous_hex
 g_teleportDestinationHex	proven	destination_hex
 g_teleportHoverHex	proven	previous_hex
-g_boltGreenSpanColors	no-compatible-dc-ref		Complete 0x68833c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this green span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
-g_boltWhiteSpanColors	no-compatible-dc-ref		Complete 0x68834c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this white span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
-g_boltSpectrumColors	no-compatible-dc-ref		Complete 0x68835c (unsigned char[15][3]) is referenced by 0x5a5440 combatManager::DrawBolt. Full-spectrum color values read by the lightning effect. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
+g_boltGreenSpanColors	no-compatible-dc-ref		Complete 0x68833c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this green span palette. Dreamcast DrawBolt at 0x154680 reads the unnamed palette at 0x1d2fbc. Android addresses 0x296d4c directly. Only spells.cpp reads it.
+g_boltWhiteSpanColors	no-compatible-dc-ref		Complete 0x68834c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this white span palette. Dreamcast DrawBolt at 0x154680 reads the unnamed palette at 0x1d2fcc. Android addresses 0x296d2c directly. Only spells.cpp reads it.
+g_boltSpectrumColors	no-compatible-dc-ref		Complete 0x68835c (unsigned char[15][3]) is referenced by 0x5a5440 combatManager::DrawBolt. Full-spectrum color values read by the lightning effect. Dreamcast DrawBolt at 0x154680 reads the unnamed palette at 0x1d2fdc. Android addresses 0x296d64 directly. Only spells.cpp reads it.
 g_eventBuildingIds	counterpart-unnamed		Windows 0x6888c0 pairs with unnamed DC 0x1d3814. give_event_reward and initialize_buildings translate event slots into building IDs. The 1,312 bytes of the eight shared 41-entry faction rows match.
 g_townInitArmyChance	no-compatible-dc-ref	
 g_townInitArmyLow	no-compatible-dc-ref	
@@ -442,7 +442,15 @@ g_victorCcittModeCodes	no-native-counterpart		Windows 0x68d500. The nine two-dim
 g_victorTiffIfdTemplate	no-native-counterpart		Windows 0x68d518. The TIFF directory has 19 entries, a zero next-directory pointer and the resolution, sample-depth and document-name value area.
 g_victorTiffWriteDefaults	no-native-counterpart		Windows 0x68d628. The writer resets X and Y resolution to 300 and the unit to inches after a successful save. VIC32__.DLL 0x41ea4c has the same three fields directly before the compression table.
 g_victorTiffHeader	no-native-counterpart		Windows 0x68d650. The little-endian II signature, magic 42 and first IFD offset 8 form the eight-byte TIFF header.
-g_victorTiffCodecOptions	no-native-counterpart		Windows 0x68d658. Four sentinel-terminated lists map TIFF compression tags to codec numbers; around them the writer's and reader's buffer rows per codec and the record tiffinfo starts from (repfiles98 0x41eacc..0x41eb98).
+g_victorTiffWriteSlackRows	no-native-counterpart		Windows 0x68d658. SoD 0x73aced reserves space for the next row. VIC32__.DLL 0x41ea74 has one byte per codec.
+g_victorTiffWriteExtraRows	no-native-counterpart		Windows 0x68d668. SoD 0x73ad08 scales the output scratch allocation by this byte. VIC32__.DLL 0x41ea80 has twelve entries.
+g_victorTiffMonoOptions	no-native-counterpart		Windows 0x68d678. SoD 0x73a467 and 0x73bb37 select the one-bit compression list.
+g_victorTiffPackedOptions	no-native-counterpart		Windows 0x68d6a0. SoD 0x73bb4a selects the read-only list for four to six bits.
+g_victorTiffIndexedOptions	no-native-counterpart		Windows 0x68d6b8. SoD 0x73a456 and 0x73bb1d select the eight-bit list.
+g_victorTiffRgbOptions	no-native-counterpart		Windows 0x68d6d8. SoD 0x73a460 and 0x73bb2a select the 24-bit list.
+g_victorTiffReadExtraRows	no-native-counterpart		Windows 0x68d6f0. SoD 0x73bd81 sizes scratch storage for the reader. VIC32__.DLL 0x41eb04 has twelve entries.
+g_victorTiffReadSlackRows	no-native-counterpart		Windows 0x68d700. SoD 0x73c603 sets the refill threshold. VIC32__.DLL 0x41eb10 has twelve entries.
+g_victorTiffDefaultData	no-native-counterpart		Windows 0x68d710. SoD 0x73d221 initializes the image description from 0x8186a0. VIC32__.DLL has this 36-byte record at 0x41eb1c.
 g_victorTgaFooter	no-native-counterpart		Windows 0x68d738. The TGA writer passes the complete 26-byte footer at SoD 0x8186c8. Its two offset fields precede the signature at 0x68d740.
 g_victorSoftwareName	no-native-counterpart		Windows 0x68d754. The pointer references the Victor Image literal immediately after it in the TGA member.
 g_victorBmpRowFactors	no-native-counterpart		Windows 0x68d768. The BMP reader's extra buffer rows per pixel layout (repfiles98 0x41e274, read by the pixel reader 0x408f1c).
@@ -471,7 +479,7 @@ g_oneUseFlags	no-compatible-dc-ref		Complete 0x428078 clears 232 flags at 0x6937
 g_walkingYMod	proven	?giWalkingYMod@@3HA
 g_armySplitWindow	no-compatible-dc-ref		Windows 0x693878 (0x4496c6, 0x449eee). SplitArmy publishes the newly allocated troop-split dialog. SplitSliderCallback reads it to update the transfer. Dreamcast 0x1d9134 has no data name (0x4e1c4, 0x4db8e).
 aArtifactSlotMasks	no-compatible-dc-ref		Complete 0x693898 (const TArtifactSlotMask[15]) is referenced by 0x44cd50 InitializeArtifactTraitsTable, 0x4daf90 THeroScreenWindow::update_slot. Stores equipment-slot masks selected when assigning allowable artifact slots. No matching named data reference in swapManager::UpdateSlot (DC 0x15cd2c).
-kCombinationArtifacts	no-native-counterpart		Complete 0x6938d8 (const TCombinationArtifact[12]) is referenced by 0x44c960. Lookup used by the combination-artifact code for the expansion equipment set. No paired DC reader identifies this object.
+kCombinationArtifacts	no-native-counterpart		Complete 0x6938d8 (const TArtifactComboTraits[12]) is referenced by 0x44c960. Lookup used by the combination-artifact code for the expansion equipment set. No paired DC reader identifies this object.
 aArtifactTraitsImp	no-compatible-dc-ref		Complete 0x6939f8 (TArtifactTraits[144]) is referenced by 0x44cd50 InitializeArtifactTraitsTable. The native akArtifactTraits is a four-byte reference cell. The mutable trait records occupy the separate Complete backing array. No matching named data reference in InitializeArtifactTraitsTable (DC 0x4fec0).
 g_surfaceType	proven	BinkManager::SurfaceType
 g_updateScreen	proven	BinkManager::updateScreen / SmackManager::updateScreen
@@ -493,7 +501,7 @@ g_combatWindow	no-compatible-dc-ref		Windows 0x695000 (0x472223, 0x47262a, 0x472
 g_hallMenuSlots	counterpart-unnamed		Windows 0x694e70 pairs with unnamed DC 0x1e17e4. SetupCastle copies the initial list into this 18-byte array and substitutes built upgrades. THallWindow maps a clicked slot back to this active building ID.
 g_combatResult	proven	?combatMusic@@3HA
 g_surrenderCost	no-compatible-dc-ref		Complete 0x695030 (long) is referenced by 0x474d80 combatManager::ProcessCombatMsg, 0x477ee0 combatManager::CheckGetAIMove. The combat dialog computes the current surrender price and copies it into giNextActionExtra when accepted. No matching named data reference in combatManager::CheckGetAIMove (DC 0x6ee60).
-g_creatureBankTypesImp	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. The Complete loader initializes these mutable bank records directly. No matching named data reference in initialize_creature_bank_traits (DC 0x7112c).
+g_creatureBankTypesImp	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. Dreamcast 0x1bf254 const_creature_bank_traits points to the unnamed backing array at 0x1e195c. Dreamcast 0x7112c fills the table and declares guard_types and reward_types as local statics.
 g_walkSample	proven	?hWalkSample@@3PAVds_memsample@@A
 g_unnamed6968e8	no-compatible-dc-ref		Complete 0x6968e8 (unsigned char) is referenced by 0x480380 advManager::animate_move. animate_move clears the byte together with bHeroMoving. No retail read establishes a further meaning. No matching named data reference in advManager::animate_move (DC 0x7a7f4). Android HD 0xffe44 clears the private byte at 0x2a2f84 after clearing bHeroMoving.
 g_combatGridPosted	proven	?bGridWasShowing@@3HA
@@ -893,7 +901,6 @@ g_completeBitmapArchives	no-native-counterpart		Complete 0x64107c (const int[2])
 g_completeSoundArchives	no-native-counterpart		Complete 0x641084 (const int[2]) is referenced by 0x559320. Archive indices for Complete sound lookup. The resource CRT attaches the list to that game context; its reader uses the sound descriptors. No paired DC reader identifies this object.
 g_completeSpriteArchives	no-native-counterpart		Complete 0x641074 (const int[2]) is referenced by 0x559320. Archive indices for Complete sprite lookup. The resource CRT attaches the list to that game context; its reader uses the LOD slots. No paired DC reader identifies this object.
 g_creatureTypeLast	no-native-counterpart		GetArmyName at 0x440100 accepts values through 150 inclusive. The retail maximum is one past the Arrow Tower, while kNumCreatureTypes counts only the IDs before the siege equipment.
-g_earthquakeImpactFrame	no-native-counterpart		Earthquake applies its wall hit on animation frame 5. This timing is encoded in the loop comparison.
 g_luckHelpIndex	no-native-counterpart		convertID2HelpID row 10 dispatches to the luck-dependent text and icon in the army window; no data object names the switch constant.
 g_moraleHelpIndex	no-native-counterpart		convertID2HelpID row 9 dispatches to the morale-dependent text and icon in the army window; no data object names the switch constant.
 g_playerActiveUpdateInterval	no-native-counterpart		The network heartbeat resends player activity after 600000 milliseconds; its comparison encodes the interval as an immediate.

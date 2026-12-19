@@ -1107,3 +1107,24 @@ constructor under `/O2`. The address byte at 0x57c440 changes from
 `3a` to `17`. All 61 distinct candidate callees in the VC6 expansion
 trace already match the paired Chinese bodies. See the [portrait address
 trace](../vc6/regalloc.md#portrait-address-in-the-scenario-window).
+
+### Campaign briefing include (2026-12-19)
+
+`TCampaignBrief::TCampaignBrief` at 0x4590c0 has two assemblies that
+differ in register choice and three bytes of length. VC6 picks between
+them by the symbol handles of `gText` and of the class vtable modulo 64.
+`homm3 vc6 states 0x4590c0 --knob handles` reports the exact one with
+16, 38 or 58 more handles before `gText`, or 38 more between `gText`
+and the vtable.
+
+`customcampaign.h` used to read `campaignmusic.h`, although only
+`customcampaign.cpp` and `kb.cpp` use the music cues. With the include
+moved to those two sources the constructor took the other assembly.
+Reading the header again in `customcampaign.h` restores it and changes
+`game::TransmitSaveGame` instead. `campaignbrief.cpp` now reads
+`campaignmusic.h` itself, ahead of `customcampaign.h`, which restores
+the constructor and leaves every other function and the object's
+function order as they were. Six fewer enumerators in `TCreatureType`
+or `TArtifact` have the same effect on this function. No standard
+header and no single move of an existing include does.
+

@@ -32,8 +32,8 @@ TEditArtifactDlg::TEditArtifactDlg(CWnd* pParent, const TSlots& unusedSlots,
       _m_mapVersion(mapVersion)
 {
     if (_m_bBackpackFull)
-        _m_slot = TArtifactSlot(std::find_if(TConstBitsetIterator<kNumArtifactSlots + 1>(_m_unusedSlots, 0),
-                                             TConstBitsetIterator<kNumArtifactSlots + 1>(_m_unusedSlots, s_kBackpackSlot),
+        _m_slot = TArtifactSlot(std::find_if(TConstBitsetIterator<kNumArtifactSlots>(_m_unusedSlots, 0),
+                                             TConstBitsetIterator<kNumArtifactSlots>(_m_unusedSlots, s_kBackpackSlot),
                                              std::bind2nd(std::not_equal_to<bool>(), false))
                                     .position());
 }
@@ -167,7 +167,7 @@ BOOL TEditArtifactDlg::OnInitDialog()
     CDialog::OnInitDialog();
     if (!_m_bBackpackFull)
         _m_whereCombo.SetItemData(_m_whereCombo.AddString(kBackpackStr), s_kBackpackSlot);
-    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots + 1 : kNumArtifactSlots;
+    int numSlots = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifactSlots : kNumRoEArtifactSlots;
     for (int slot = 0; slot < numSlots; slot++) {
         if (_m_unusedSlots.test(slot))
             _m_whereCombo.SetItemData(_m_whereCombo.AddString(akArtifactSlotTraits[slot].m_name), slot);

@@ -19,15 +19,16 @@ textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
     Color = font::PRIMARY;
     BackColor = 0;
     Justify = font::CENTER_JUSTIFIED;
-    style = 8;
+    style = TEXT_WIDGET;
 }
 
 VA_COMPGEN(0x005bc250, 0x21, SCALAR_DELETING_DTOR, textWidget)
 
-// SoD 3.1 at 0x6ccfc0, Complete and the HD game at Thumb 0x1fea38
-// take eleven arguments. Dreamcast has a twelfth, focusable, after
-// textWidgetStyle. Both Windows builds pass 8 to the base constructor
-// regardless of the supplied style.
+// All text labels start with the text widget style, regardless of the
+// style passed by the caller.
+//
+// Evidence: SoD 3.1 0x6ccfc0, Complete and HD 0x1fea38 take eleven
+// arguments. DC adds a final focusable argument.
 VA(0x005bc280, 0x12D)
 DC_ADDRESS(0x164c80, 0xa4)
 MAC_ADDRESS(0x1b149c, 0xb4)  // anchor-vtable 0x642db0 + ret 0x2c
@@ -40,11 +41,9 @@ textWidget::textWidget(int textWidgetX, int textWidgetY,
                        unsigned justify, int back_color, int textWidgetStyle)
     : widget(static_cast<short>(textWidgetX), static_cast<short>(textWidgetY),
              static_cast<short>(textWidgetWidth), static_cast<short>(textWidgetHeight),
-             static_cast<short>(textWidgetId), 8)
+             static_cast<short>(textWidgetId), TEXT_WIDGET)
 {
     Font = ResourceManager::GetFont(textFontName);
-    // DC textwdgt.cpp:64..65 records the conditional body's lexical scope;
-    // the braces stay.
     if (textString) {
         Text = textString;
     }
@@ -63,11 +62,8 @@ textWidget::~textWidget()
     ResourceManager::Dispose(Font);
 }
 
-// Complete has no widget::focusable member; the remaining fields and calls
-// are shared with the retained parameterized constructor.
-// The parameter went with the member: the /Od SoD 3.1 body (0x6cd150) is
-// this one with ten arguments (ret 0x28); Dreamcast's older signature ends
-// in `focusable`.
+// Evidence: SoD 3.1 /Od 0x6cd150 takes ten arguments. DC additionally
+// has the focusable field and its initializer argument.
 DC_ADDRESS(0x164d68, 0x6c)
 DC_LOC(102, 14)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
@@ -201,8 +197,9 @@ void textWidget::Draw() const
             drawX, drawY, width, height,
             gGamePalette->Palette[BackColor]);
     }
-    // Chinese: a label reaching the right edge is bounded by the width it
-    // would have centred on the screen. Complete passes the widget's width.
+    // Chinese SoD gives a label reaching the right edge equal side
+    // margins when its left edge is in the left half of the screen.
+    // Complete uses the widget width.
     int colorScheme;
     if (status & WIDGET_DIMMED)
         colorScheme = Color + 2;
@@ -262,9 +259,7 @@ bitmapBackedTextWidget::bitmapBackedTextWidget() : Background(NULL) {}
 
 VA_COMPGEN(0x005bc6a0, 0x21, SCALAR_DELETING_DTOR, bitmapBackedTextWidget)
 
-// E:\gamedcs\textwdgt.cpp:320
-// CodeView dc 0x1653b0: CV_fldattr_t.compgenx marks this destructor as
-// implicit.
+// Evidence: DC 0x1653b0 marks this destructor as implicit.
 VA_COMPGEN(0x005bc6d0, 0x8A, IMPLICIT_DTOR, bitmapBackedTextWidget)
 MAC_COMPGEN_ADDRESS(0x1b1a7c, 0x60, IMPLICIT_DTOR, bitmapBackedTextWidget)
 

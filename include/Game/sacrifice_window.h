@@ -5,23 +5,17 @@
 
 #include "advmgr_popup.h"
 #include "hero.h"
-#include "iconwdgt.h"
-#include "textwdgt.h"
 
-class armyGroup;
+class iconWidget;
 class sample;
 class slider;
 class type_func_button;
 
-// DC field list: a 16-byte type_artifact-derived record, with the wearable
-// source slot at +8 and the displayed sacrifice value at +12.
+// Store the original equipment slot in source. Backpack items use
+// kNumArtifactSlots, one past the last equipment slot.
 struct type_artifact_offering : public type_artifact {
     TArtifactSlot source;
     long value;
-
-    // CodeView marks default construction generated (dc 0x128714).
-    // Its base call passes -1 to type_artifact(TArtifact), so the inherited
-    // default-argument path supplies construction without written wrappers.
 
     void set(const type_artifact& arg, TArtifactSlot slot, const hero* this_hero);
 };
@@ -51,12 +45,8 @@ enum ESacrificeWindowHelp {
     SACRIFICE_HELP_COUNT = 20
 };
 
-// HELP.TXT's second pass at 0x5b9b52 fills exactly twenty stride-8
-// text/right-click pairs from 0x6a6638 through 0x6a66d7.
 extern THelpText gSacrificeWindowHelp[SACRIFICE_HELP_COUNT];
 
-// Dreamcast's public gTransformerWindowHelp supplies the name; Complete
-// references the three text/right-click pairs at 0x6a77d0..e7.
 enum ETransformerWindowHelp {
     TRANSFORMER_HELP_ALL_CREATURES = 0,
     TRANSFORMER_HELP_SACRIFICE = 1,
@@ -75,46 +65,37 @@ struct type_icon_definition {
 };
 SIZE(type_icon_definition, 0x14);
 
-// DC proves a seven-element 224-byte array, hence 32 bytes per record.
-// Retail update_creature_offering independently proves the six widget
-// pointers followed by the group/amount pair at +0x18/+0x1c.
+// One record drives both halves of a stack's row. The slider also
+// uses a record, with no selection frames and m_group = -1 while idle.
+//
+//   hero's army         altar
+//   portrait            portrait if m_amount > 0
+//   stack size          experience for m_amount
+//
+// The slider's left label shows m_amount instead of the stack size.
+//
+// Evidence: the Dreamcast array occupies 224 bytes for seven entries.
+// Windows 0x5610f0 writes six widget pointers and 0x562da0 reads
+// the group and amount at +0x18 and +0x1c. Member names are inferred.
 struct type_creature_offering {
-    // The left (army) pane's creature portrait.
     iconWidget* m_sourceIconWidget;
-    // create_creature_widgets 0x5610f0 assigns the source grid's selection
-    // frames from create_creature_icons' iconWidget** output. Role-derived name.
     iconWidget* m_sourceSelectionFrame;
-    // update_creature_offering 0x562da0 displays the available stack count,
-    // or the selected amount for the current-creature editor record.
     textWidget* m_creatureCountText;
-    // The right (offering) pane's creature portrait, shown while m_amount
-    // is above zero.
     iconWidget* m_offeringIconWidget;
-    // The same builder supplies the offered-creature grid's selection
-    // frame; its producer also proves iconWidget*, not an untyped widget view.
     iconWidget* m_offeringSelectionFrame;
-    // update_creature_offering formats sacrifice_value * amount * the hero's
-    // experience bonus here, using the experience label text. Role-derived name.
     textWidget* m_experienceText;
     long m_group;
     long m_amount;
 };
 SIZE(type_creature_offering, 0x20);
 
-// Retail's constructor at 0x55fdd0 proves the CAdvPopup base, current_hero
-// at +0x60, and eight VC6 vectors whose last storage triplet ends at +0x23c.
-// That is also exactly the Dreamcast 0x214-byte field roster widened by the
-// proven 8-byte CAdvPopup delta and eight 12->16-byte vector deltas. Keep the
-// still-unadmitted tail opaque, but keep its complete, canonical extent here:
-// callback widgets need the real derived type, not a synthetic window view.
+// The altar keeps both sets of controls alive and shows one at a time.
+//
+// Evidence: Dreamcast 0x270c has a 0x214-byte record. Windows adds
+// eight bytes to CAdvPopup and four to each of the eight vectors.
 class type_sacrifice_window : public CAdvPopup {
 public:
     type_sacrifice_window(hero* new_hero, int cur_player);
-
-    // The two mode switches DoModal picks between. Located by an exhaustive
-    // order-map of the Dreamcast roster over the segment between the
-    // destructor and DoModal: set_artifact_mode 0x562a20, set_creature_mode
-    // 0x563150. Bodies still deferred.
     virtual ~type_sacrifice_window();
 
     void artifact_click(TArtifactSlot slot, bool right_click);
@@ -123,10 +104,10 @@ public:
                         bool left_pane);
     void offering_click(long slot, bool right_click);
 
-    virtual void handle_widget_hover(widget* current_widget);  // slot 4
-    virtual void DoModal(bool fadeIn);                        // slot 6
-    virtual int WindowHandler(message& msg);                   // slot 9
-    virtual int ExitDialog(message& msg);                      // slot 14
+    virtual void DoModal(bool fadeIn);
+    virtual int WindowHandler(message& msg);
+    virtual int ExitDialog(message& msg);
+    virtual void handle_widget_hover(widget* current_widget);
 
 private:
     bool add_artifact(type_artifact artifact, TArtifactSlot source);
@@ -138,8 +119,8 @@ private:
         iconWidget** selection_widgets, textWidget** text_widgets,
         bool left_pane);
     void create_creature_widgets(long& widget_id, int cur_player);
-    void empty_backpack();
     static int empty_backpack(message& msg);
+    void empty_backpack();
     long get_max_amount(long slot) const;
     void pick_up_artifact(type_artifact artifact, TArtifactSlot slot,
                           bool new_artifact);
@@ -165,70 +146,57 @@ private:
     static int scroll_backpack_left(message& msg);
     static int scroll_backpack_right(message& msg);
 
-    // Dreamcast field list 0x51fb, unnamed enum 0x51f7.
     enum { const_base_widget_id = 100 };
 
     hero* current_hero;
-    type_artifact_offering holding_artifact;  // +0x64
-    bool sacrificing_artifacts;               // +0x74
-    // +0x75: DoModal 0x5653b0 tests this byte to choose set_artifact_mode
-    // over set_creature_mode. The Dreamcast field roster puts
-    // can_sacrifice_artifacts at DC +0x6d, and the proven 8-byte CAdvPopup
-    // delta lands it exactly here - the same widening that already places
-    // current_hero and the rollover pointer below.
+    type_artifact_offering holding_artifact;
+    bool sacrificing_artifacts;
     bool can_sacrifice_artifacts;
-    bool can_sacrifice_creatures;   // +0x76
+    bool can_sacrifice_creatures;
 
-    long total_experience;                   // +0x78
-    textWidget* experience_widget;           // +0x7c
-    textWidget* experience_total_widget;     // +0x80
-    textWidget* current_artifact_value;       // +0x84
-    textWidget* creature_name_widget;         // +0x88
-    // +0x8c: handle_widget_hover 0x5653f0 reads it and dispatches slot 13
-    // (textWidget::SetText) through it - the same rollover pointer
-    // type_skeleton_window keeps at +0x60 and type_university_window at
-    // +0x70. Offsets either side of it are unchanged.
+    long total_experience;
+    textWidget* experience_widget;
+    textWidget* experience_total_widget;
+    textWidget* current_artifact_value;
+    textWidget* creature_name_widget;
     textWidget* rollover_widget;
-    // DC places the current-artifact/slider/button pointers at +0x88..+0xb0.
-    // Retail's proven 8-byte base delta moves that run to +0x90..+0xb8;
-    // update_experience independently proves sacrifice_button at +0xa4.
-    iconWidget* current_artifact_widget;      // +0x90
-    slider* creature_slider;                  // +0x94
-    type_func_button* left_backpack_button;   // +0x98
-    type_func_button* right_backpack_button;  // +0x9c
-    type_func_button* empty_backpack_button;  // +0xa0
-    type_func_button* sacrifice_button;       // +0xa4
-    type_func_button* all_artifacts_button;   // +0xa8
-    type_func_button* creatures_button;       // +0xac
-    type_func_button* max_creatures_button;   // +0xb0
-    type_func_button* all_creatures_button;   // +0xb4
-    type_func_button* artifacts_button;       // +0xb8
-    std::vector<type_artifact_offering> artifact_offerings; // +0xbc
-    std::vector<textWidget*> artifact_value_widgets;        // +0xcc
-    std::vector<iconWidget*> artifact_offering_widgets;     // +0xdc
-    std::vector<iconWidget*> slot_back_widgets;              // +0xec
-    std::vector<iconWidget*> slot_widgets;                   // +0xfc
-    std::vector<iconWidget*> backpack_widgets;               // +0x10c
-    type_creature_offering creature_offerings[armyGroup::ARMY_GROUP_SLOT_COUNT];          // +0x11c
-    type_creature_offering current_creature;               // +0x1fc
-    std::vector<widget*> artifact_widgets;                   // +0x21c
-    std::vector<widget*> creature_widgets;                   // +0x22c
+    iconWidget* current_artifact_widget;
+    slider* creature_slider;
+    type_func_button* left_backpack_button;
+    type_func_button* right_backpack_button;
+    type_func_button* empty_backpack_button;
+    type_func_button* sacrifice_button;
+    type_func_button* all_artifacts_button;
+    type_func_button* creatures_button;
+    type_func_button* max_creatures_button;
+    type_func_button* all_creatures_button;
+    type_func_button* artifacts_button;
+    std::vector<type_artifact_offering> artifact_offerings;
+    std::vector<textWidget*> artifact_value_widgets;
+    std::vector<iconWidget*> artifact_offering_widgets;
+    std::vector<iconWidget*> slot_back_widgets;
+    std::vector<iconWidget*> slot_widgets;
+    std::vector<iconWidget*> backpack_widgets;
+    type_creature_offering creature_offerings[armyGroup::ARMY_GROUP_SLOT_COUNT];
+    type_creature_offering current_creature;
+    std::vector<widget*> artifact_widgets;
+    std::vector<widget*> creature_widgets;
 };
 SIZE(type_sacrifice_window, 0x23c);
 
-// The skeleton-transformer dialog, over the same 0x60-byte CAdvPopup base
-// its Dreamcast virtual roster attests (WindowHandler / ExitDialog /
-// handle_widget_hover, exactly type_sacrifice_window's set). Retail accesses
-// the derived fields at the offsets recorded below.
+// The left army belongs to the caller. The right army holds the
+// stacks the player has moved into the transformer.
+//
+// Evidence: Dreamcast 0x1c2a names the arrays and the final vector.
+// The Windows vector starts at +0x15c and occupies sixteen bytes.
 class type_skeleton_window : public CAdvPopup {
 public:
     type_skeleton_window(armyGroup* new_army);
-
     virtual ~type_skeleton_window();
     void creature_click(long side, long slot, bool right_click);
-    virtual void handle_widget_hover(widget* current_widget);  // slot 4
-    virtual int WindowHandler(message& msg);                   // slot 9
-    virtual int ExitDialog(message& msg);                      // slot 14
+    virtual int WindowHandler(message& msg);
+    virtual int ExitDialog(message& msg);
+    virtual void handle_widget_hover(widget* current_widget);
 
 private:
     void create_creature_icons(
@@ -239,29 +207,25 @@ private:
     void unselect();
     void update(long group, long index);
     void update_buttons();
-    // The Dreamcast field list 0x1c4b gives handler and the next
-    // three callbacks the same static member type (0x1c3f).
+    // Evidence: Dreamcast declares handler alongside the three button
+    // callbacks. No body or caller survives.
     static int handler(message& msg);
     static int all_creatures(message& msg);
     static int exit_click(message& msg);
     static int sacrifice(message& msg);
-    textWidget* rollover_widget;  // +0x60
-    type_func_button* sacrifice_button;         // +0x64
-    type_func_button* all_creatures_button;     // +0x68
-    long selected_group;                        // +0x6c
-    long selected_index;                        // +0x70
-    armyGroup selected_creatures;               // +0x74
-    armyGroup* armies[2];                        // +0xac
-    iconWidget* army_widget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];               // +0xb4
-    iconWidget* select_border[2][armyGroup::ARMY_GROUP_SLOT_COUNT];             // +0xec
-    textWidget* army_label[2][armyGroup::ARMY_GROUP_SLOT_COUNT];                // +0x124
-    // +0x15c: the destructor 0x565f60 walks this vector by size(), stops and
-    // disposes every sample in it, then lets the member's own _Tidy run
-    // (operator delete on _First at +0x160, then the 0x160/0x164/0x168
-    // triplet zeroed). The Dreamcast roster's last member is
-    // death_samples at DC +0x154, and the proven 8-byte CAdvPopup delta -
-    // the only delta, since nothing before it is a vector - lands it here.
+    textWidget* rollover_widget;
+    type_func_button* sacrifice_button;
+    type_func_button* all_creatures_button;
+    long selected_group;
+    long selected_index;
+    armyGroup selected_creatures;
+    armyGroup* armies[2];
+    iconWidget* army_widget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
+    iconWidget* select_border[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
+    textWidget* army_label[2][armyGroup::ARMY_GROUP_SLOT_COUNT];
+    // Keep each sound alive until the dialog closes.
     std::vector<sample*> death_samples;
 };
+SIZE(type_skeleton_window, 0x16c);
 
 #endif  /* HOMM3_SACRIFICE_WINDOW_H */

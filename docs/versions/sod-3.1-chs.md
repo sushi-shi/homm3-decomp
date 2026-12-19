@@ -265,6 +265,15 @@ at 0x4f8060 opens `.\HEROES3.HLP` with `WinHelpA`, as English SoD 3.0,
 byte of the menu labels as a separate character, as the image has them.
 The Chinese executable's version resource also sets `VS_FF_DEBUG`.
 
+F1 still sends command 0x9c74 from the active game window outside
+chat. The Chinese keyboard handler at 0x588c35 calls `AppCommand`
+through 0x4097b4. It forwards the command at 0x59a719 to
+`HandleAppSpecificMenuCommands`, whose first command is 0x9c7b.
+No manual opens. The menu status table at 0x80eeb8 still includes
+0x9c74. English SoD 3.0, 3.1, 3.2 and Complete send the same command
+at 0x4ebf09, 0x4ec749, 0x4ec329 and 0x4ec249 respectively. In
+Complete it reaches `WinHelpA` at 0x4f80e7.
+
 **[Chinese] Built-in text.** The following strings are compiled into the
 game. The Chinese source uses byte escapes for the GBK text. The English
 columns give the corresponding literals for the same events. Addresses

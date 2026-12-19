@@ -153,7 +153,6 @@ dreamcast:TAdvMenu::SetSleepImage::button_keys	data	represented	See TAdvMenu::Se
 dreamcast:DCfopen::ze	data	platform	Dreamcast h3/DC_precompiledheaders.cpp file shim (dc_only.tsv).
 dreamcast:DCfread::dwBytesRead	data	platform	Dreamcast h3/DC_precompiledheaders.cpp file shim (dc_only.tsv).
 dreamcast:dreamprintf::szDebugStr	data	platform	Dreamcast h3/DC_precompiledheaders.cpp debug-print shim (dc_only.tsv).
-dreamcast:HighScoreWindowHandler::lastIMHoverID	data	not restored	Dreamcast's -1 hover id, unread there. VC6 stores such an initialized static unreferenced (the three other options/results handlers keep theirs), but hiscore's .data runs from HISCORE_FILENAME (0x67f1f0) through the descending table's {-1, -1} terminator straight into the unit's literals at 0x67f4d0: Complete has no cell for it.
 dreamcast:ResourceManager::RemapGraphics::count	data	not restored	Dreamcast's debug counter, incremented per cache entry (resourcemanager.cpp:163). Complete's exact RemapGraphics (0x559e30) has no store, and retail's resourcemanager .bss has no unreferenced cell for it (VC6 keeps the cell of an unreferenced static, docs/vc6/data-layout.md): Complete dropped the declaration.
 dreamcast:ResourceManager::SaturateGraphics::count	data	not restored	See ResourceManager::RemapGraphics::count; Complete's exact SaturateGraphics (0x55a020) has no store.
 dreamcast:TResourceDisplay::Clear::slot_order	data	represented	Clear's unread copy is present at SoD 0x7c966c. With both local arrays in the source VC6 keeps just Update's at 0x641008 in Complete.

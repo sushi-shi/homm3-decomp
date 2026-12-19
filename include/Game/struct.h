@@ -22,10 +22,13 @@
 //   z: dword @ +2, shl 2, movsx ax, sar 12     -> signed  4 bits @ 10..13
 // and can_take_town (0x428410) builds one the other way round, masking
 // the three source bytes with 0x3ff, 0x3ff and 0xf before packing.
-// Mac embeds this four-byte point at playerData+0x39. CodeWarrior
-// needs native type alignment because it ignores packing inside a class.
+// Both Windows and Mac embed the point at playerData +0x39. Windows
+// also puts it at HeroExtra +0x301 and type_obscuring_object +7 while
+// leaving the surrounding fields naturally aligned.
 #if defined(__MWERKS__)
 #pragma options align=packed
+#else
+#pragma pack(push, 1)
 #endif
 struct type_point {
 public:
@@ -80,6 +83,8 @@ public:
 };
 #if defined(__MWERKS__)
 #pragma options align=reset
+#else
+#pragma pack(pop)
 #endif
 
 // A step from one map tile to a neighbour, clockwise from north: the index

@@ -18,6 +18,14 @@
 #include "widget.h"
 #include "winmgr.h"
 
+// Each box gives the CampaignSmacks index of a 200 x 116 preview.
+// The table follows save order. Here are the three pages on screen,
+// with the top edge of each row measured in pixels.
+//
+//    y    Restoration of Erathia   Armageddon's Blade   Shadow of Death
+//   72        [ 0]      [ 4]         [ 7]      [ 8]      [15]      [16]
+//  244       [ 1]  [ 2]  [ 5]       [ 9]  [10]  [12]    [13]  [17]  [14]
+//  414       [ 3]     [ 6]          [11]                [18]     [19]
 DATA(0x0066c498) CampaignSmackStruct CampaignSmacks[20] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", TCampaignWindow::CAMPAIGN1_ID, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", TCampaignWindow::CAMPAIGN2_ID, { NULL } },
@@ -41,12 +49,12 @@ DATA(0x0066c498) CampaignSmackStruct CampaignSmacks[20] = {
     { 26, 404, 414, 368, 532, 270, "campsp1.pcx", TCampaignWindow::CAMPAIGN_SOD_SECRET_ID, { NULL } }
 };
 
-// Dreamcast keeps the active dialog pointer local to this file.
+// Evidence: Dreamcast keeps the active dialog pointer local to this file.
 DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
 
 // Armageddon's Blade has six campaigns, so its seventh caption is absent.
 //
-// Dreamcast hides all seven captions unconditionally. Chinese SoD
+// Evidence: Dreamcast hides all seven captions unconditionally. Chinese SoD
 // 0x4ac490 and the Windows expansions test each lookup first.
 DC_ADDRESS(0x05b53c, 0x34)
 MAC_ADDRESS(0x069d8c, 0x60)
@@ -85,7 +93,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 // Starting a new campaign resets the saved state. Revisiting the chooser
 // after a win keeps the progress used to unlock the next campaigns.
 //
-// Dreamcast calls clear(). Chinese SoD 0x4ac650 constructs a temporary,
+// Evidence: Dreamcast calls clear(). Chinese SoD 0x4ac650 constructs a temporary,
 // assigns it and destroys it before fill_n. All fourteen tests call the
 // completion accessor at 0x4ad0d0.
 VA(0x0045ea40, 0x692)
@@ -94,7 +102,7 @@ MAC_ADDRESS(0x069f7c, 0xb58)
 OD_ADDRESS(0x4ac650, 0x85f)
 DC_LOC(86, 173)
 TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
+    : heroWindow(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;
     lastActive = 0;
@@ -161,14 +169,15 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new bitmapBorder16(0, 0, WINDOW_SCREEN_WIDTH,
-        WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
+    Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
+        SCREEN_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
         0x800));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
         "cmpscan.def", 0, 1, false, 0, 2));
 
-    for (int campaign = 0; campaign < 20; ++campaign) {
+    int campaign;
+    for (campaign = 0; campaign < 20; ++campaign) {
         if (m_campaignAvailable[campaign])
             openPreview(campaign);
     }
@@ -269,7 +278,7 @@ void TCampaignWindow::DoModal()
 // On hover, restore the selected preview and show its caption. Escape
 // and Cancel both leave the chooser without selecting a campaign.
 //
-// Dreamcast and Android have a file-local or free callback. The Windows
+// Evidence: Dreamcast and Android have a file-local or free callback. The Windows
 // private static member fits Chinese SoD jump bucket 3969 and places x
 // and q between the observed terrain masks in both Windows builds.
 VA(0x0045f2f0, 0x26C)
@@ -279,7 +288,7 @@ OD_ADDRESS(0x4ad4e0, 0x2c6)
 DC_LOC(291, 125)
 int TCampaignWindow::CampaignWindowHandler(message& msg)
 {
-    // Dead in retail (never used; confirmed in Complete):
+    // Dead in retail (never used; confirmed in Complete): x and q.
     DATA(0x00694e3c) static int x;
     DATA(0x00694e48) static int q;
     DATA(0x0066cad8) static int lastIMHoverID = -1;
@@ -405,7 +414,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// The first seven filenames match Dreamcast in this order.
+// Evidence: The first seven filenames match Dreamcast in this order.
 DATA(0x0066cadc) char* campaignMapNames[20] = {
     "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
     "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",

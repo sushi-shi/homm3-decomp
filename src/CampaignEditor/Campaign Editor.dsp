@@ -493,10 +493,6 @@ SOURCE=..\..\include\Editor\objecttype.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\ownership.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\palette.h
 # End Source File
 # Begin Source File

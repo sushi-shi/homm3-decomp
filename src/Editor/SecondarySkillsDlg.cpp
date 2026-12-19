@@ -291,7 +291,7 @@ BOOL TSecondarySkillsDlg::OnInitDialog()
             controls.m_skillCombo.SetItemData(index, skill);
         }
         CComboBox& masteryCombo = controls.m_masteryCombo;
-        for (int mastery = eMasteryBasic; mastery < kNumMasteries; mastery++) {
+        for (int mastery = eMasteryBasic; mastery < eMasteryBasic + kNumMasteries; mastery++) {
             index = masteryCombo.AddString(THero::s_akSkillMasteryTraits[mastery - eMasteryBasic].m_name);
             masteryCombo.SetItemData(index, mastery);
         }

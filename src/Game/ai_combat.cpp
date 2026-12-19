@@ -12,18 +12,13 @@
 #include "ai_player.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
+#include "events.h"
 #include "game.h"
 #include "hero.h"
-#include "magicterrain.h"
 #include "misc.h"
 #include "philai.h"
 #include "terrain.h"
 #include "town.h"
-
-// Retail uniquely proves artifact 0x53 (eArtifactRecantersCloak)
-// suppresses level-3+ magic on either side. Familiar's 0x2b identity is
-// shared through TCreatureType: CastSpell and this AI projection
-// independently prove it.
 
 VA(0x00423c80, 0x79)
 DC_ADDRESS(0x029978, 0xb8)
@@ -42,24 +37,17 @@ long type_monster_data::get_enchantment_value(type_spell_choice& choice, const h
     return static_cast<long>(total_value * spellValue * turns * chance / 500.0);
 }
 
-// Reconstructed from its two inlined copies inside cast_enchantment: the
-// pre-image old_hits is taken BEFORE the update, the per-creature delta
-// is a 64-bit division, and combat_value_per_hit is rewritten as the new
-// total over that pre-image.
-// Retail bug: old_hits (the Dreamcast name) should be the stack's hit
-// points, total_value / combat_value_per_hit, which would rescale the
-// per-hit value in proportion. Dreamcast and retail both multiply, so
-// after an enchantment combat_value_per_hit becomes roughly
-// hit_points / value, the inverse of what initialize_creatures stores,
-// and later spell-damage and resurrection estimates use it.
+// Retail bug: old_hits multiplies by combat_value_per_hit. Dividing
+// would recover the hit points. The resulting per-hit value distorts
+// the later estimates of damage and resurrection.
+//
+// Dreamcast names old_hits and the 64-bit change. Complete keeps the
+// wide quotient at 0x4258fa and 0x425a2c when this helper expands.
 DC_ADDRESS(0x029a30, 0x162)
 MAC_ADDRESS(0x025f6c, 0x10c)
 DC_LOC(56, 22)
 void type_monster_data::cast_enchantment(long spell_value, bool increase)
 {
-    // 64-bit local, not a long: retail spills the __alldiv result's
-    // HIGH dword to a slot nothing ever reads (0x4258fa / 0x425a2c)
-    // while consuming the low half straight out of eax.
     __int64 change;
     double old_hits = total_value * combat_value_per_hit;
     change = spell_value;
@@ -91,7 +79,7 @@ long type_monster_data::get_resurrection_value(type_spell_choice& choice, const 
     long hits;
     long resurrected;
     if (casting_hero)
-        hitPoints += const_cast<hero*>(casting_hero)->GetHeroSpellBonus(
+        hitPoints += casting_hero->GetHeroSpellBonus(
             choice.spell, akCreatureTypeTraits[type].level, hitPoints);
     hits = static_cast<long>(hitPoints * combat_value_per_hit);
     resurrected = hits / value;
@@ -99,8 +87,6 @@ long type_monster_data::get_resurrection_value(type_spell_choice& choice, const 
     return resurrected * value;
 }
 
-// Inlined at cast_spell's selected target; the Dreamcast supplies the
-// helper boundary/name.
 DC_ADDRESS(0x029cac, 0x32)
 MAC_ADDRESS(0x0261d4, 0x54)
 DC_LOC(110, 6)
@@ -129,7 +115,7 @@ long type_monster_data::get_spell_damage(SpellID spell, const hero* casting_hero
     damage = modify_spell_damage(damage, spell, type);
     if (damage == 0)
         return 0;
-    damage = const_cast<hero*>(casting_hero)->modify_spell_damage(spell, damage, NULL);
+    damage = casting_hero->modify_spell_damage(spell, damage, NULL);
     if (damage == 0)
         return 0;
     damage *= combat_value_per_hit;
@@ -155,7 +141,7 @@ long type_monster_data::take_damage(long damage)
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x451b20, unconfirmed in Complete):
-// the special terrain's zero before the map cell is asked.
+// specialTerrain is initialized even though only the map cell's value is used.
 VA(0x00423ee0, 0x233)
 DC_ADDRESS(0x029e2c, 0x12c)
 MAC_ADDRESS(0x0263b0, 0x218)
@@ -203,8 +189,8 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
             break;
         case CURSED_GROUND:
             m_magicTerrain = MAGIC_TERRAIN_CURSED_GROUND;
-            // older versions forbid spells on cursed ground
-            if (gpGame->iGameType < 2)
+            // Earlier maps prohibit all spells on cursed ground.
+            if (gpGame->iGameType < GAME_TYPE_SOD)
                 can_cast_spells = false;
             break;
         case GARRISON:
@@ -219,14 +205,15 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
     initialize_creatures(base_modifier, enemy_hero);
 }
 
-// DC places these named locals in the outer scope; the /Od SoD 3.1 frame
-// gives their declaration order. Line 222 copies base_modifier before
-// the tactics stores. The sort takes the vector's begin/end.
-// Evidence: the tactics levels are read from SSLevel directly; neither the
-// /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
+// Tactics determines when melee stacks can join the fight. Each hero's
+// attack and defense cancel the opposing defense and attack before the
+// remaining advantage scales the value of every creature.
+//
+// Evidence: SoD 3.1 at 0x451eb0 agrees with Dreamcast and Mac on direct Tactics
+// reads. The force multiplier is copied before those reads.
 VA(0x00424120, 0x66E)
 DC_ADDRESS(0x029f58, 0x518)
-MAC_ADDRESS(0x02662c, 0x48c)  // dc-callgraph unique
+MAC_ADDRESS(0x02662c, 0x48c)
 OD_ADDRESS(0x451eb0, 0x380)
 DC_LOC(221, 106)
 void type_AI_combat_data::initialize_creatures(double base_modifier, const hero* enemy_hero)
@@ -274,9 +261,8 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
     if (current_hero)
         speed_bonus = current_hero->get_combat_speed_bonus();
 
-    // DC263's nullary hit-point bonus precedes DC264's speed bonus; Complete
-    // calls GetCombatSpeedBonus before this loop and the newer
-    // GetHitPointBonus(int) per creature.
+    // Dreamcast queried one hit point bonus for the whole army.
+    // Complete asks for a bonus per creature type.
     total_combat_value = 0;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         creature = current_army->armies[i];
@@ -323,8 +309,10 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
     std::sort(creatures.begin(), creatures.end());
 }
 
-// Evidence: the skill levels are read from SSLevel directly; neither the
-// SoD 3.1 /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
+// Knowing Earthquake removes both wall penalties. Ballistics reduces
+// only the delay for ground troops.
+//
+// Dreamcast, Mac and SoD 3.1 read the Ballistics mastery directly.
 VA(0x00424790, 0xE5)
 DC_ADDRESS(0x02a470, 0xba)
 MAC_ADDRESS(0x026ab8, 0x138)
@@ -354,17 +342,17 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
             }
             if (wall_speed_limit > 0) {
                 wall_speed_limit -= current_hero->SSLevel[eSecSkillSiegeBallistics];
-                if (wall_speed_limit < 2)
-                    wall_speed_limit = 2;
+                if (wall_speed_limit < const_fast)
+                    wall_speed_limit = const_fast;
             }
         }
-        if (wall_speed_limit > 4)
-            wall_speed_limit = 4;
+        if (wall_speed_limit > const_slow)
+            wall_speed_limit = const_slow;
     }
 }
 
-// DC proves the const receiver and this source position; inlined in
-// initialize_creatures.
+// A shooter can act at range from the start. Tactics shortens the
+// approach for other stacks by two hexes per level of advantage.
 DC_ADDRESS(0x02a52c, 0x5c)
 MAC_ADDRESS(0x026bf0, 0x64)
 DC_LOC(381, 17)
@@ -397,7 +385,7 @@ void type_AI_combat_data::adjust_army(bool dismiss_hero)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->HeroLoses(current_hero, 0);
+            gpAdvManager->HeroLoses(current_hero, FIZZLE_SOUND_KILL_FADE);
         return;
     }
     for (i = static_cast<short>(creatures.size()); i-- > 0; ) {
@@ -457,8 +445,7 @@ long type_AI_combat_data::get_next_chain_lightning_target(long excluded, const t
     return i;
 }
 
-// Reconstructed from its one inlined copy in get_damage_spell_value; the
-// value-side mirror of cast_chain_lightning.
+// Price up to three further strikes, halving damage on every jump.
 DC_ADDRESS(0x02a764, 0x80)
 MAC_ADDRESS(0x026ef8, 0xb4)
 DC_LOC(498, 18)
@@ -485,6 +472,15 @@ DC_LOC(525, 18)
 void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extra_targets) const
 {
     unsigned i;
+    // Area spells test adjacent army slots in order of increasing
+    // creature value. For example, take four stacks A through D.
+    //
+    //     army slot          0  1  2  3  4  5  6
+    //                        A  .  B  C  D  .  .
+    //     sorted position    0  1  2  3
+    //                        D  B  C  A
+    //
+    // Target 2 is C in slot 3. Its neighbors are D and B, in that order.
     long target_index = defender.creatures[choice.target_hex].index;
     for (i = 0; i < defender.creatures.size(); i++) {
         if (abs(target_index - defender.creatures[i].index) == 1) {
@@ -499,10 +495,10 @@ void type_AI_combat_data::get_area_value(type_spell_choice& choice, const type_A
     }
 }
 
-// DC reads both heroes at +32 directly, as do the chain, area and cast
-// siblings below, while DoAftermath in the same module calls get_hero and
-// get_army. Target is stored before value (DC 569/570), with the reverse
-// postdecrement traversal.
+// The selected hex is an index in the sorted list of stacks.
+//
+// Dreamcast stores target before value and reads the two heroes
+// directly in all three damage calculations.
 VA(0x00424d20, 0x290)
 DC_ADDRESS(0x02a868, 0xce)
 MAC_ADDRESS(0x027064, 0x12c)
@@ -516,7 +512,7 @@ void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, cons
         long value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
                                                            defender.current_hero, damage);
         if (value > choice.value) {
-            choice.target_hex = i;  // Target before value, as in DC 569/570.
+            choice.target_hex = i;
             choice.value = value;
         }
     }
@@ -586,7 +582,7 @@ void type_AI_combat_data::cast_area_effect(type_spell_choice& choice, type_AI_co
 
 VA(0x00425260, 0x180)
 DC_ADDRESS(0x02aa7c, 0xbe)
-MAC_ADDRESS(0x02731c, 0x130)  // DC 0x2aaba/0x2aabc reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
+MAC_ADDRESS(0x02731c, 0x130)
 OD_ADDRESS(0x452e50, 0x114)
 DC_LOC(658, 31)
 void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_combat_data& defender) const
@@ -612,8 +608,6 @@ void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_c
     }
 }
 
-// original has_creature
-// Inlined before the one mana update.
 DC_ADDRESS(0x02ab3c, 0x4c)
 MAC_ADDRESS(0x02744c, 0x4c)
 DC_LOC(694, 10)
@@ -643,7 +637,8 @@ long type_AI_combat_data::get_mass_damage_value(type_spell_choice& choice, const
     return value;
 }
 
-// Inlined inside cast_spell; DC proves the const receiver.
+// Reject a spell that would wipe out this army or hurt it at least
+// as much as the enemy.
 DC_ADDRESS(0x02ac18, 0x3e)
 MAC_ADDRESS(0x027538, 0x84)
 DC_LOC(731, 10)
@@ -658,11 +653,8 @@ void type_AI_combat_data::get_mass_damage_value(
     choice.value = defenderDamage - ownDamage;
 }
 
-// One ordinary helper, two cast_spell calls.
-// Line 758 assigns take_damage's return to the running value, which then
-// subtracts that capped value. Separate subscripts across get_spell_damage.
-// Retail bug: `value` is never reset per creature, so each stack takes
-// its own damage plus what the previous stack took.
+// Retail bug: each stack takes its own damage plus the damage actually
+// taken by the previous stack. The first stack starts at zero.
 DC_ADDRESS(0x02ac58, 0x8a)
 MAC_ADDRESS(0x0275bc, 0xbc)
 DC_LOC(747, 14)
@@ -683,8 +675,6 @@ void type_AI_combat_data::cast_mass_damage_spell(
     }
 }
 
-// Reconstructed from its four inlined copies in the two-side overload
-// below; the const signature is DC's.
 DC_ADDRESS(0x02ace4, 0x72)
 MAC_ADDRESS(0x027678, 0xa8)
 DC_LOC(768, 17)
@@ -705,7 +695,7 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, const
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x453350, unconfirmed in Complete):
-// the dispel arm's unread zero. The single-if tail is /Od's form.
+// Dispel initializes a local value that neither pass uses.
 VA(0x00425510, 0x382)
 DC_ADDRESS(0x02ad58, 0x108)
 MAC_ADDRESS(0x027720, 0x160)
@@ -729,8 +719,7 @@ void type_AI_combat_data::get_enchantment_value(type_spell_choice& choice, type_
         get_enchantment_value(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
-        // The whole 0x24-byte record is copied, and the our_choice value is
-        // compared after the second pass.
+        // At Advanced, compare the best enemy target with our own.
         type_spell_choice our_choice = choice;
         defender.get_enchantment_value(choice, current_hero);
         if (choice.mastery == eMasteryAdvanced && our_choice.value < choice.value) {
@@ -765,8 +754,7 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, const hero
 }
 
 // Dead in retail (never read; SoD 3.1 /Od 0x4535e0, unconfirmed in Complete):
-// the dispel arm's unread zero. The early returns are /Od's form (the
-// basic-mastery arm's jump goes to the function's end).
+// Dispel initializes a local value that neither side uses.
 VA(0x00425b10, 0xB4)
 DC_ADDRESS(0x02af04, 0xb2)
 MAC_ADDRESS(0x027958, 0x114)
@@ -796,10 +784,8 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
     }
 }
 
-// The const receiver and reference choice are positive CodeView facts.
-// DC912 dispatches 38/39 to resurrection and 60/66..69 to no-op exits;
-// 924 scans downward, 926 gets the value, 927 compares strictly, and
-// 929/930 store value before target. Inlined in cast_spell.
+// The simulation handles Resurrection and Animate Dead here. It gives
+// no value to Hypnotize or the elemental summoning spells.
 DC_ADDRESS(0x02afb8, 0x7e)
 MAC_ADDRESS(0x027a6c, 0xb8)
 DC_LOC(907, 29)
@@ -825,8 +811,6 @@ void type_AI_combat_data::get_summoning_value(type_spell_choice& choice) const
     }
 }
 
-// DC943 has the same no-op/resurrection dispatch and 955 calls the selected
-// monster's cast_resurrection; inlined.
 DC_ADDRESS(0x02b038, 0x5a)
 MAC_ADDRESS(0x027b24, 0x64)
 DC_LOC(941, 18)
@@ -846,13 +830,14 @@ void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
     }
 }
 
-// The defender's current_army and current_hero fields are read directly
-// (not through getArmy/getHero). Mac retains the same 18 direct game calls
-// in the same order, including both get_damage_spell_value arms and the four
-// cast helpers.
+// The Recanter's Cloak on either side bars spells above level two.
+// A surviving enemy Familiar returns a fifth of the cost to its hero.
+//
+// Mac retains the separate damage evaluations and all four casting
+// helpers. Dreamcast reads current_army and current_hero directly.
 VA(0x00425bd0, 0x593)
 DC_ADDRESS(0x02b094, 0x296)
-MAC_ADDRESS(0x027b88, 0x3c0)  // anchor-global
+MAC_ADDRESS(0x027b88, 0x3c0)
 OD_ADDRESS(0x453820, 0x34f)
 DC_LOC(965, 111)
 void type_AI_combat_data::cast_spell(
@@ -950,8 +935,8 @@ void type_AI_combat_data::cast_spell(
     }
 }
 
-// Reconstructed from its inlined uses; the Dreamcast contributes the
-// helper's name/signature and keeps it out of line.
+// The side with the fastest surviving stack casts first. Ties go to
+// the side that initiated this exchange.
 DC_ADDRESS(0x02b32c, 0x52)
 MAC_ADDRESS(0x027f48, 0xa8)
 DC_LOC(1082, 12)
@@ -969,10 +954,8 @@ void type_AI_combat_data::cast_spells(
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x453ce0, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// The single-category operation is distinct from inflict_melee_damage's
-// proportional distribution over a range, which both DC inflict_damage and
-// Complete use; no separate retail body.
+// Complete): this helper spends damage on one speed band. The simulation
+// distributes damage across a range with inflict_melee_damage.
 DC_ADDRESS(0x02b380, 0x88)
 OD_ADDRESS(0x453ce0, 0x76)
 DC_LOC(1100, 13)
@@ -1042,10 +1025,10 @@ void type_AI_combat_data::inflict_damage(long damage, long blocker_speed)
         kill();
         return;
     }
-    damage = inflict_melee_damage(damage, 1, blocker_speed);
+    damage = inflict_melee_damage(damage, const_very_fast, blocker_speed);
     if (damage == 0)
         return;
-    inflict_melee_damage(damage, 0, 4);
+    inflict_melee_damage(damage, const_ranged, const_slow);
 }
 
 VA(0x00426390, 0xBB)
@@ -1083,8 +1066,7 @@ long type_AI_combat_data::get_final_melee_value() const
     return value;
 }
 
-// Reconstructed from its inlined uses; the Dreamcast contributes the
-// helper's name/signature and keeps it out of line.
+// Both shots use the armies as they stood before either shot landed.
 DC_ADDRESS(0x02b890, 0x3a)
 MAC_ADDRESS(0x0284f4, 0x84)
 DC_LOC(1224, 9)
@@ -1097,7 +1079,6 @@ void type_AI_combat_data::do_ranged_combat(
     defender.inflict_damage(ourAttack, 0);
 }
 
-// Inlined at every use; the Dreamcast body survives out of line.
 DC_ADDRESS(0x02b8cc, 0x3e)
 MAC_ADDRESS(0x028578, 0x8c)
 DC_LOC(1240, 10)
@@ -1111,7 +1092,6 @@ void type_AI_combat_data::do_melee_combat(
     defender.inflict_damage(ourAttack, 0);
 }
 
-// Inlined at every use; the Dreamcast body survives out of line.
 DC_ADDRESS(0x02b90c, 0x3a)
 MAC_ADDRESS(0x028604, 0x84)
 DC_LOC(1255, 10)
@@ -1195,6 +1175,16 @@ bool type_AI_combat_data::choose_melee(
     if (index < 0)
         return false;
 
+    // Try the latest start first, on fresh copies of both armies.
+    // Each numbered round starts with spells.
+    //
+    //     first melee     round 1   round 2   round 3   finish
+    //          4            shoot     shoot     shoot     melee
+    //          3            shoot     shoot     melee     melee
+    //          2            shoot     melee     melee     melee
+    //          1            melee     melee     melee     melee
+    //
+    // Past rounds drop out of the trial. A tie favors waiting.
     for (meleeRound = const_slow;
          meleeRound >= current_round;
          meleeRound--) {
@@ -1239,8 +1229,8 @@ OD_ADDRESS(0x4547b0, 0xf5)
 DC_LOC(1363, 30)
 void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
 {
-    for (long round = 1;
-         round < 4 && total_combat_value > 0 && defender.get_total() > 0;
+    for (long round = const_very_fast;
+         round < const_slow && total_combat_value > 0 && defender.get_total() > 0;
          round++) {
         bool weMelee = choose_melee(
             defender, (type_speed_catagory)round);
@@ -1262,8 +1252,9 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
     do_general_melee(defender);
 }
 
-// Evidence: the skill levels are read from SSLevel directly; neither the
-// SoD 3.1 /Od body, Dreamcast nor Mac keeps a get_secondary_skill call here.
+// Eagle Eye learns the first eligible combat spell available to the loser.
+//
+// Dreamcast, Mac and SoD 3.1 read Eagle Eye and Wisdom directly.
 DC_ADDRESS(0x02bcd8, 0x92)
 MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
@@ -1275,7 +1266,7 @@ static void do_eagle_eye(hero* winner, hero* loser)
             if (loser->SpellIsAvailable(spell)
                 && !winner->SpellIsAvailable(spell)
                 && winner->SSLevel[eSecSkillEagleEye] + 1 >= akSpellTraits[spell].m_level
-                && (akSpellTraits[spell].m_flags & 1)
+                && (akSpellTraits[spell].m_flags & SPELL_FLAG_COMBAT)
                 && akSpellTraits[spell].m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
                 winner->AddSpell(spell);
                 return;
@@ -1284,11 +1275,11 @@ static void do_eagle_eye(hero* winner, hero* loser)
     }
 }
 
-// The DC `short amount` prototype does not survive: the second argument is
-// an armyGroup the body walks slot by slot, i.e. the losing side's stacks.
+// Dreamcast passes a single troop count. Windows and Mac use the losing
+// army and limit each stack's contribution by the raised unit's health.
 VA(0x00426df0, 0xED)
 DC_ADDRESS(0x02bd6c, 0xe8)
-MAC_ADDRESS(0x028ccc, 0x130)  // corroborates (hd-crossbuild + ida)
+MAC_ADDRESS(0x028ccc, 0x130)
 OD_ADDRESS(0x4548f0, 0x101)
 DC_LOC(1424, 10)
 void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyGroup& destination)
@@ -1301,6 +1292,8 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         long total = 0;
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             long count = deadArmy->numTroops[i];
+            // Retail bug: Even an empty slot reads the hit points at index -1
+            // before the zero troop count cancels its contribution.
             long hitPoints = akCreatureTypeTraits[deadArmy->armies[i]].hitPoints;
             if (hitPoints > skeletonHitPoints)
                 hitPoints = skeletonHitPoints;
@@ -1318,7 +1311,7 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
 
 VA(0x00426ee0, 0x1D8)
 DC_ADDRESS(0x02be54, 0x1b0)
-MAC_ADDRESS(0x028dfc, 0x204)  // anchor-global
+MAC_ADDRESS(0x028dfc, 0x204)
 OD_ADDRESS(0x454a40, 0x1e6)
 DC_LOC(1440, 64)
 void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enemy_town)
@@ -1332,7 +1325,6 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     if (current_hero)
         current_hero->mana = static_cast<short>(mana);
     if (defeatedHero)
-        // The mana's low word is read directly here.
         defeatedHero->mana = static_cast<short>(defender.mana);
 
     if (total_combat_value > 0) {
@@ -1366,6 +1358,9 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     defender.adjust_army(true);
 
     if (total_combat_value > 0 && current_hero) {
+        // Retail bug: defeatedArmy still points to the army just adjusted.
+        // If it was wiped out, its seven counts are already zero. A hero
+        // with Necromancy can then raise only the minimum of one.
         create_skeletons(current_hero, defeatedArmy, *current_army);
 
         if (defeatedHero)
@@ -1378,12 +1373,10 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         defeatedHero->ApplyBattleLossTemps();
 }
 
-// The two stack-local type_AI_combat_data objects give the function its EH
-// frame.
-// DoCombat consumes the result as a win/loss predicate.
+// Quick combat applies the outcome and returns whether the attacker won.
 VA(0x004270c0, 0x149)
 DC_ADDRESS(0x02c004, 0x13c)
-MAC_ADDRESS(0x029000, 0x158)  // anchor-global
+MAC_ADDRESS(0x029000, 0x158)
 OD_ADDRESS(0x454e20, 0x14e)
 DC_LOC(1511, 20)
 bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defending_army, town* defending_town, NewmapCell* cell)
@@ -1404,10 +1397,10 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     return false;
 }
 
-// Same EH shape as AI_quick_combat.
+// Auto combat updates troops and mana. Its caller handles the aftermath.
 VA(0x00427210, 0x113)
 DC_ADDRESS(0x02c140, 0x13c)
-MAC_ADDRESS(0x029158, 0x144)  // anchor-global
+MAC_ADDRESS(0x029158, 0x144)
 OD_ADDRESS(0x454fd0, 0x120)
 DC_LOC(1539, 19)
 void AI_auto_combat(hero* attacking_hero, hero* defending_hero, armyGroup& attacking_army, armyGroup& defending_army, const town* defending_town, NewmapCell* cell)
@@ -1435,10 +1428,8 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
                         const armyGroup& defending_army,
                         const town* defending_town, NewmapCell* cell)
 {
-    // Retail .data 0x6604d0: five doubles selected by the game's signed
-    // difficulty byte. AI_value_of_combat uses the row when either combat
-    // side belongs to a human. Dreamcast's local static; retail fixes the
-    // extent and every value before the next datum at +0x28.
+    // When a human is involved, difficulty sets the strength the AI
+    // assumes for the defending side. Otherwise it assumes 125%.
     DATA(0x006604d0) static double defense_estimates[5] = {
         0.5, 0.5, 1.0, 1.25, 1.25
     };
@@ -1479,12 +1470,10 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     attacker.adjust_army(true);
     experience = static_cast<long>(
         gpGame->ExperienceValueOfStack(&defending_army, NULL)
-        * const_cast<hero*>(attacking_hero)->GetExperienceBonusFactor());
+        * attacking_hero->GetExperienceBonusFactor());
     value = static_cast<long>(
         experience * value_of_experience(attacking_hero, local_army));
 
-    // DC1612 first computes get_creature_total for its short-amount helper.
-    // Complete passes the whole defeated army to its species-aware helper.
     create_skeletons(attacking_hero, &defending_army, local_army);
     originalValue = attacking_hero->heroArmy.get_AI_value();
     armyLoss = originalValue - local_army.get_AI_value();
@@ -1517,10 +1506,11 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     return value;
 }
 
-// DC's ordinary convenience overload owns the one-stack group temporary.
-// Complete's retained evaluator has the same five-argument interface; this
-// overload has no independently identified retail body.
+// Dead in retail (never called; SoD 3.1 /Od 0x455700, unconfirmed in Complete):
+// Estimate a fight with one stack. The active callers build the defending
+// army themselves and pass it to the full evaluator.
 DC_ADDRESS(0x02c5e8, 0x2c)
+OD_ADDRESS(0x455700, 0x38)
 DC_LOC(1656, 4)
 long AI_value_of_combat(const hero* attacking_hero, TCreatureType type, long size,
                      NewmapCell* cell)
@@ -1539,10 +1529,9 @@ long AI_approximate_strength(const hero* current_hero)
     return AI_approximate_strength(current_hero, current_hero->heroArmy);
 }
 
-// Same body as DC's, with the group in edx.
 VA(0x00427690, 0x2F)
 DC_ADDRESS(0x02c628, 0x40)
-MAC_ADDRESS(0x029710, 0x80)  // corroborates (hd-crossbuild + ida)
+MAC_ADDRESS(0x029710, 0x80)
 OD_ADDRESS(0x455780, 0x3d)
 DC_LOC(1674, 7)
 long AI_approximate_strength(const hero* current_hero, const armyGroup& current_army)
@@ -1557,15 +1546,8 @@ VA_COMPGEN(0x004276c0, 0x87, VECTOR_COPY_CTOR, type_monster_data)
 
 VA_COMPGEN(0x00427750, 0x21, VECTOR_SIZE, type_monster_data)
 
-// Dreamcast STLport instantiations have no retail counterpart: Complete
-// links Dinkumware. Their exclusions live in config/source/dc_only_generated.tsv.
-
-// push_back on the combat AI's monster table retains Dinkumware's
-// three-argument vector::insert specialization in ai_combat.obj.
 VA_COMPGEN(0x00427780, 0x2E4, VECTOR_INSERT, type_monster_data)
 
-// COMDAT pairing: std::_Sort<type_monster_data>.
 VA_COMPGEN(0x00427a90, 0x19B, STD_SORT, type_monster_data)
 
-// COMDAT pairing: std::_Unguarded_partition<type_monster_data>.
 VA_COMPGEN(0x00427c30, 0x64, STD_UNGUARDED_PARTITION, type_monster_data)

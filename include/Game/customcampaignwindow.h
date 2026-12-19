@@ -1,4 +1,3 @@
-// Complete custom-campaign selection window; the retail source name is provisional.
 #ifndef HOMM3_CUSTOMCAMPAIGNWINDOW_H
 #define HOMM3_CUSTOMCAMPAIGNWINDOW_H
 
@@ -9,16 +8,11 @@ class slider;
 class textWidget;
 class type_text_scroller;
 
-// The "Select a Campaign" list (constructor 0x4827b0,
-// "CamCust.pcx"). Every field is byte-proven by the constructor's stores
-// and the members' reads: the two eighteen-row textWidget arrays at
-// +0x50 / +0x98 (ids 100..117 name, 118..135 count - the deselect
-// override maps that range back to a row), the selected-name text at
-// +0xe0, the description scroller at +0xe4, the slider at +0xe8, the
-// scroll origin at +0xec, the selected visible row at +0xf0, the double-click
-// timestamp at +0xf4 (GameTime::Get) and the header vector at +0xf8.
-// The protected callback names are inferred from the SoD jump table.
-// Mac RTTI names this class t_custom_campaign_window (type_info of vtable data+0x5bd84); formerly TCustomCampaignWindow.
+// Show the campaign name and scenario count for up to 18 entries.
+//
+// Evidence: Mac RTTI at vtable data+0x5bd84 names the class. The
+// constructor and list updates establish the Windows field offsets.
+// Callback spellings and access follow the Chinese SoD jump table.
 class t_custom_campaign_window : public CHeroWindowEx {
 public:
     enum {
@@ -32,9 +26,6 @@ public:
     int m_firstVisible;  // +0xec
     int m_selectedRow;  // +0xf0
     unsigned long m_lastClickTime;  // +0xf4
-    // read_headers binds insert's const T& straight to its
-    // t_campaign_header* local (address-taken, memory-homed), which a
-    // void* element would have copied through a temporary first.
     std::vector<t_campaign_header*> m_campaignHeaders;  // +0xf8
 
     t_custom_campaign_window();
@@ -50,15 +41,5 @@ protected:
     static void slider_change(int state, heroWindow* window);
 };
 SIZE(t_custom_campaign_window, 0x108);
-
-// Complete's custom-campaign list orders its header pointers through this
-// predicate. The predicate body is a separate retail helper; this owner
-// header carries its one authoritative type shape for the retained STL sort
-// specialization in customcampaign.obj.
-class CampaignHeaderPointerLess {
-public:
-    bool operator()(t_campaign_header* left,
-                    t_campaign_header* right) const;
-};
 
 #endif // HOMM3_CUSTOMCAMPAIGNWINDOW_H

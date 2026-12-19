@@ -5,12 +5,13 @@
 
 #include <deque>
 
+#include "bitmap16.h"
+#include "dialogbox.h"
 #include "dxplay.h"
 #include "inputmgr.h"
 #include "playercount.h"
 #include "struct.h"
 #include "textntry.h"
-#include "window.h"
 #include "netmsg.h"
 
 class CNetMsgHandler;
@@ -18,9 +19,8 @@ class textWidget;
 class sample;
 struct _SAMPLE;  // Miles HSAMPLE (Mss.h)
 
-// DC's nested char[21][8] type gives this class its complete 0xac-byte
-// layout. Retail OnOK independently proves the same 21-byte stride and the
-// eight-player bound while inlining the constructor and AddPlayer.
+// The setup window collects up to eight names in hot-seat turn order.
+// Each name has room for twenty characters and a terminator.
 class CHotSeatMan {
 public:
     enum {
@@ -47,8 +47,6 @@ public:
         ++playerCount;
     }
 
-    // The DC build retains this tiny accessor call;
-    // inlined in the hot-seat loop.
     DC_ADDRESS(0x147478, 0x28)
     DC_LOC(207, 6)
     char* GetName(int player)
@@ -62,9 +60,8 @@ SIZE(CHotSeatMan, 0xac);
 
 extern CHotSeatMan* pHotSeatMan;
 
-// DC publishes this exact 351-byte record and the cdecl varargs Log
-// signature.  Retail's global at 0x69d648 and its pushed-this call sites
-// prove the PC identity independently.
+// The release builds remember the log filename but leave both logging
+// hooks empty.
 class CLogFile {
 public:
     DC_ADDRESS(0x11f7b4, 0x1c)
@@ -74,19 +71,16 @@ public:
         strcpy(m_logFileName, sLogFileName);
     }
 
-    // Dreamcast declares SetLogFileName between the constructor and
-    // InitLogFile and never calls it; no native image has a body.
+    // Evidence: Dreamcast declares this setter. No body is known.
     void SetLogFileName(char* sLogFileName);
 
-    // Both release builds keep the logging hooks empty; they share the
-    // no-argument return body.
     DC_ADDRESS(0x0e709c, 0x4)
-    DC_LOC(235, 11)  // DC stub
+    DC_LOC(235, 11)
     void InitLogFile() {}
 
     DC_ADDRESS(0x070ac4, 0x4)
     MAC_ADDRESS(0x082798, 0x1c)
-    DC_LOC(249, 25)  // DC stub
+    DC_LOC(249, 25)
     void Log(char* format, ...) {}
 
 protected:
@@ -96,11 +90,19 @@ SIZE(CLogFile, 351);
 
 extern CLogFile logFile;
 
-// DC proves the CDPlayLobby base and names m_pNetMsgHandler. Retail proves the
-// pointer at +0xf0: its Dinkumware deque widens the derived state by eight
-// bytes relative to DC's +0xe8 layout. The singleton lives at 0x69d808.
+// DirectPlay delivers system events and player messages through the
+// same receive loop. Messages that need game logic wait in msgQueue.
+//
+// Evidence: the Windows deque is eight bytes larger than Dreamcast's.
+// The handler pointer follows the message IDs at +0xf0 in Windows.
 class CDPlayHeroes : public CDPlayLobby {
 public:
+    CDPlayMsg dpMsg;  // +0x60
+    std::deque<CNetMsg*> msgQueue;  // +0x68..+0x97
+    char sLocalIPAddress[80];  // +0x98..+0xe7
+    unsigned long confirmId;  // +0xe8
+    unsigned long currMessageId;  // +0xec
+
     CDPlayHeroes();
     virtual ~CDPlayHeroes();
     void DestroyMsgQueue();
@@ -111,47 +113,31 @@ public:
     virtual bool SysMsgCreatePlayerOrGroup(
         DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
     bool PollRemote();
-    // Reached from the free GetRemoteData wrapper (with a literal 0) and
-    // from CNetMsgHandler::CheckHandleNet (with the literal pair (1, 0)).
+    // A peek leaves the queued packet in place. If it is compressed,
+    // the returned message is a separate allocation.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
     bool TransmitRemoteData(CNetMsg* pMsg, int toWho,
                             bool compressMsg, bool guaranteed);
     bool TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                                 bool compressMsg, bool guaranteed);
-    // DC remote.cpp:578. The free transmit wrappers stamp
-    // their sender fields and optional compression, then call this retrying
-    // DirectPlay sender with the final message buffer.
     bool SendIt(CNetMsg* pMsg, unsigned long dpidTo, bool guaranteed);
     void SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
     CNetMsgHandler* GetNetMsgHandler();
     void HandlePlayerDrop(unsigned long dpid);
 
 protected:
+    CNetMsgHandler* m_pNetMsgHandler;  // +0xf0
+
     void HandleHostXFer();
     void HandleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
 
     void QueueMsg(CNetMsg* pNetMsg);
-    // Dreamcast declares IsValidMsg and IsMessageQueued here and never calls
-    // them; no native image has a body.
+    // Evidence: Dreamcast declares both checks. No bodies are known.
     bool IsValidMsg(CNetMsg* pNetMsg);
     bool IsMessageQueued(CNetMsg* pNetMsg);
     CNetMsg* CompressMsg(CNetMsg* pNetMsg);
     CNetMsg* UncompressMsg(CNetMsg* pNetMsg);
     bool HandleLowLevelMsg(CNetMsg* pNetMsg);
-
-public:
-    friend int TransmitRemoteDataDPID(CNetMsg*, unsigned long,
-                                      bool, bool);
-    friend int TransmitRemoteData(CNetMsg*, int,
-                                  bool, bool);
-    CDPlayMsg dpMsg;  // +0x60
-    std::deque<CNetMsg*> msgQueue;  // +0x68..+0x97
-    char sLocalIPAddress[80];  // +0x98..+0xe7
-    unsigned long confirmId;  // +0xe8
-    unsigned long currMessageId;  // +0xec
-
-protected:
-    CNetMsgHandler* m_pNetMsgHandler;  // +0xf0
 };
 SIZE(CDPlayHeroes, 0xf4);
 
@@ -164,22 +150,15 @@ extern char gcTCPAddress[21];
 
 extern "C" const GUID GUID_Heroes3;
 
-// Retail's chat methods independently prove every offset used here; the
-// Dreamcast CodeView field list supplies the source names and the 0x88-byte
-// nested record extent.
+// Chat history uses a circular array. position counts from the oldest
+// message while currMsg is that message's physical slot.
 class CChatManager {
 public:
-    CChatManager(int maxChatLines);
-    ~CChatManager();
     class CChatStr {
     public:
         char sText[128];
         unsigned long killTime;
         bool isSystem;
-    // Dreamcast ends the 0x88-byte chat record with isSystem at +0x84.
-
-        // Mac's array-construction callback clears bytes +0/+0x84 and
-        // the deadline at +0x80; its descriptor is at data +0x8918.
         DC_ADDRESS(0x11f7d0, 0xe)
         MAC_ADDRESS(0x212118, 0x14)
         DC_LOC(291, 6)
@@ -190,42 +169,17 @@ public:
             isSystem = false;
         }
     };
+
+    CChatManager(int maxChatLines);
+    ~CChatManager();
     void Init();
     void ShutDown();
-    // CodeView defines these as variadic members (remote.cpp:857..990).
-    // On x86 cdecl passes this before format on the stack; retail's caller
-    // cleanup and [ebp+8]/[ebp+0xc]/[ebp+0x10] layout preserve that member ABI.
     void __cdecl AddChat(const char* cChatMsg, ...);
-    void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
-    void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
     void __cdecl SystemMsg(const char* cChatMsg, ...);
+    void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
+    void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
     void __cdecl PlayerEnterMsg(const char* cChatMsg, ...);
-
-protected:
-    CChatStr* msgArray;  // +0x00
-    int currMsg;  // +0x04
-    int msgCount;  // +0x08
-    char* widgetText;  // +0x0c
-    unsigned long pauseTime;  // +0x10
-    bool changed;  // +0x14
-
-    // Dreamcast places changed at +0x14 and lastWidget at +0x18, matching
-    // retail.
-
-    textWidget* lastWidget;  // +0x18
-    int maxLines;  // +0x1c
-    int position;  // +0x20
-    bool chatKilled;  // +0x24
-
-public:
-    // Retail retains chatKilled at +0x24 and adds the sample handle at +0x28.
-    // DC has no such handle.
-    // Retail PC adds the live Miles handle that AddChat/TurnDurationMsg
-    // reuse. The DC record lacks it: isSysMsg moves from +0x25 to
-    // +0x2c, and the five resource pointers move by eight bytes.
-    _SAMPLE* m_chatMemSample;  // +0x28
-
-    // The PC isSysMsg byte moves to +0x2c after the new handle.
+    void PlayChatSound(sample* preferred);
 
     void UpdateWidget(textWidget* widget, bool killOld, int numLines);
     void PauseTimeOuts();
@@ -233,7 +187,6 @@ public:
     bool HasChat();
     void ClearChat();
 
-    // DC remote.h:320-321; inlined in the lobby slider.
     DC_ADDRESS(0x1474a0, 0xc)
     DC_LOC(320, 1)
     int GetCount() { return msgCount; }
@@ -250,6 +203,22 @@ public:
     bool HasOldChat();
 
 protected:
+    CChatStr* msgArray;  // +0x00
+    int currMsg;  // +0x04
+    int msgCount;  // +0x08
+    char* widgetText;  // +0x0c
+    unsigned long pauseTime;  // +0x10
+    bool changed;  // +0x14
+
+    textWidget* lastWidget;  // +0x18
+    int maxLines;  // +0x1c
+    int position;  // +0x20
+    bool chatKilled;  // +0x24
+    // The sample handle prevents two chat sounds playing at once.
+    //
+    // Evidence: Windows and Mac use this extra handle at +0x28.
+    // Dreamcast places isSysMsg directly after chatKilled.
+    _SAMPLE* m_chatMemSample;  // +0x28
     bool isSysMsg;  // +0x2c
 
     sample* g_chatSample;  // +0x30
@@ -257,12 +226,6 @@ protected:
     sample* g_sysMsgSample;  // +0x38
     sample* g_turnDurSample;  // +0x3c
     sample* g_playerEnterSample;  // +0x40
-public:
-    void PlayChatSound(sample* preferred);
-protected:
-    // remote.cpp:1060/1065, DC 0x11c71c/0x11c738; the publics prove
-    // protected access. AddChat calls the first canonical helper, while
-    // KillOldChat calls the second. Retail expands these source calls.
     int GetNextFreeMsgNbr();
     int GetNextMsgNbr(int msgNbr);
     void KillOldChat();
@@ -283,17 +246,14 @@ enum ENetMessageRecipient {
 #if defined(HOMM3_TARGET_MAC)
 static const unsigned long NET_BROADCAST_DPID = 0xffffffffUL;
 #else
-static const unsigned long NET_BROADCAST_DPID = 0;
+static const unsigned long NET_BROADCAST_DPID = DPID_ALLPLAYERS;
 #endif
 
-// Retail vtable 0x640e30. Slots 0..18 are textEntryWidget's exact prefix;
-// Dreamcast supplies the seven introduced method names at slots 19..24 and
-// proves that this class adds no data (its 0x70-byte extent equals retail's
-// textEntryWidget extent). The retail bodies independently confirm the base
-// tail offsets: IsOpen reads cursorIndex at +0x58 and the edit actions use
-// Text at +0x30.
-// Original DC constructor publics use H (int) for colorIndex, while the
-// following justification is W4EJustify. Preserve that connected interface.
+// Enter broadcasts. F1 through F8 send to individual player slots.
+// Subclasses supply the sender and can reject keys before editing.
+//
+// Evidence: the six added virtuals occupy slots 19 through 24.
+// Dreamcast gives int for the color and font::EJustify for alignment.
 class CChatEdit : public textEntryWidget {
 public:
     CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
@@ -301,19 +261,17 @@ public:
               font::EJustify justification,
               char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
               int iReadType, int textInsetX, int textInsetY);
-    virtual int OnKeyPress(message& msg);  // slot 15
-    virtual bool IgnoreKey(message& msg);  // slot 16
     virtual void UpdateScreen();  // slot 19
+    virtual int OnKeyPress(message& msg);  // slot 15
     virtual int OnEnter(message msg);  // slot 20
     virtual int OnEscape(message msg);  // slot 21
     virtual int OnFunctionKey(message msg, int toWho);  // slot 22
     virtual bool IsOpen();  // slot 23
     virtual void SendChat(const char* text, int toWho) = 0;  // slot 24
+    virtual bool IgnoreKey(message& msg);  // slot 16
 };
 
-// Dreamcast remote.h proves this intermediate class. Retail constructors for
-// both surviving derived editors expand its forwarding ctor into a direct
-// CChatEdit call followed by the +0x70 clear.
+// In-game chat takes focus on Tab and releases it on Escape or send.
 class CGameChatEdit : public CChatEdit {
 public:
     DC_ADDRESS(0x003028, 0xa0)
@@ -389,8 +347,8 @@ protected:
     bool activated;
 };
 
-// Retail's complete method family proves five unsigned-long lanes at
-// +0/+4/+8/+c/+10; Dreamcast CodeView supplies their source names.
+// The turn clock keeps times and intervals in milliseconds. A paused
+// clock resumes by moving both the turn start and the last warning.
 class CTurnDuration {
 public:
     CTurnDuration();
@@ -406,29 +364,23 @@ public:
     void Resume();
 
 protected:
-    void AddTime(unsigned long howMuch);
-
-public:
-    friend void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...);
-
-protected:
     unsigned long m_lastWarned;
     unsigned long m_turnStartTime;
     unsigned long m_currDuration;
     unsigned long m_nextWarning;
     unsigned long m_pauseTime;
+
+    void AddTime(unsigned long howMuch);
 };
 SIZE(CTurnDuration, 0x14);
 
 extern CTurnDuration g_turnDuration;
 
-// Raised by advManager::StartLocalPlayerTurn (and set by InitRemote);
-// OnPlayerDropUpdateMsg reads it to choose between NextPlayer and
-// StartLocalPlayerTurn. The game position goes to g_playerTurn.
+// InitRemote clears this flag. If a player drops after the local
+// turn starts, advance to the next player. Otherwise start the
+// local turn.
 extern bool g_weMoved;
 
-// Retail's constructor/destructor pair stores and tests only this byte;
-// Dreamcast supplies the class and member names.
 class CHourGlass {
 public:
     CHourGlass(bool thread);
@@ -443,19 +395,20 @@ SIZE(CHourGlass, 1);
 
 void DestroyMsg(CNetMsg* pNetMsg);
 
-// remote.h:537 in DC. This four-byte owner exists solely to release a
-// dequeued message on every return arm of the owning dispatcher.
-// Its ctor and dtor are header inline in the original and retail expands
-// both into their command/remote callers.
+// A dispatcher owns the dequeued message until it returns or hands the
+// message to another handler. SetMessage(NULL) releases that ownership.
 class CMessageKill {
 public:
+    // Evidence: Dreamcast declares this overload. No known caller uses it.
+    CMessageKill();
+
     DC_ADDRESS(0x070ac8, 0x6)
     DC_LOC(537, 4)
     CMessageKill(CNetMsg* pNetMsg) : m_pNetMsg(pNetMsg) {}
 
     VA(0x00474680, 0xC)
     DC_ADDRESS(0x070ad0, 0x1c)
-    MAC_ADDRESS(0x0827b4, 0x5c)  // exact selected header COMDAT
+    MAC_ADDRESS(0x0827b4, 0x5c)
     DC_LOC(548, 4)
     ~CMessageKill()
     {
@@ -464,7 +417,7 @@ public:
     }
 
     DC_ADDRESS(0x070aec, 0x4)
-    DC_LOC(554, 2)  // DC stub
+    DC_LOC(554, 2)
     void SetMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
 
 protected:
@@ -472,9 +425,8 @@ protected:
 };
 SIZE(CMessageKill, 0x4);
 
-// Retail inlines these accessors in the adventure-popup constructor and proves
-// m_inPopup at +4. Dreamcast supplies the names, the abort pointer at +8, and
-// the polymorphic class identity.
+// A message that needs the adventure map can wait for an open popup
+// to close. Copy carries that pending message across a handler change.
 class CNetMsgHandler {
 public:
     CNetMsgHandler();
@@ -488,7 +440,7 @@ public:
 
     virtual CNetMsg* GetAbortPopupMsg();
 
-    VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
+    VA(0x00555150, 0x1C)
     DC_ADDRESS(0x11f7e0, 0x2c)
     DC_LOC(632, 4)
     void Copy(CNetMsgHandler* pOtherNetMsgHandler)
@@ -503,30 +455,15 @@ public:
     void SetInPopup(bool b) { m_inPopup = b; }
 
 protected:
-    // A pure virtual may still have an out-of-line definition: the vtable
-    // keeps _purecall in slot 3, while two direct base-qualified dispatcher
-    // calls land on that definition.
-
-    // PROTECTED, not private: CAdvMgrNetMsgHandler::HandleNetMsg's defer
-    // arms store the abort message directly at nine sites rather than
-    // through SetAbortPopupMsg.
+    // Derived handlers defer a message by storing its pointer here.
     bool m_inPopup;  // +0x04
     CNetMsg* m_pAbortPopupMsg;  // +0x08
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
 };
 SIZE(CNetMsgHandler, 0x0c);
 
-// CNetMsgHandlerPause - the scoped handler that parks whatever handler the
-// network singleton is carrying, installs itself for the life of a modal
-// dialog (remotedlg.h's three dialogs embed one) or a combat
-// (combatManager::netMsgHandlerPause owns one), and puts the old one back. Sixteen
-// bytes: CNetMsgHandler's twelve plus the saved handler pointer.
-
-// The vtable is CNetMsgHandler's four slots, so the class introduces
-// nothing: the scalar deleting destructor, the CheckHandleNet override, the
-// inherited GetAbortPopupMsg, and the HandleNetMsg override. Both overrides
-// return zero - the pause semantics are to swallow everything - and both are
-// header-origin COMDATs, emitted beside CNetMsgHandler::Copy.
+// While combat or a wait dialog handles messages directly, leave the
+// queue alone. On exit restore the previous handler and its popup state.
 class CNetMsgHandlerPause : public CNetMsgHandler {
 public:
     CNetMsgHandler* m_pNetMsgHandlerSave;  // +0x0c
@@ -536,9 +473,9 @@ public:
     VA(0x00555170, 0x5)
     DC_ADDRESS(0x11f80c, 0x4)
     MAC_ADDRESS(0x215e1c, 0x8)
-    DC_LOC(658, 1)  // DC stub
+    DC_LOC(658, 1)
     virtual CNetMsg* CheckHandleNet(bool inPopup,
-                                                 bool* msgReceived)
+                                    bool* msgReceived)
     {
         return NULL;
     }
@@ -546,7 +483,7 @@ public:
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)
-    DC_LOC(659, 1)  // DC stub
+    DC_LOC(659, 1)
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg)
     {
         return NULL;
@@ -554,9 +491,6 @@ public:
 };
 SIZE(CNetMsgHandlerPause, 0x10);
 
-// Adventure-map network dispatch. Retail's gift handler reads the inherited
-// m_inPopup byte through IsInPopup; the DC roster supplies the class and
-// method names but no additional data members.
 class CAdvMgrNetMsgHandler : public CNetMsgHandler {
 public:
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);
@@ -566,6 +500,130 @@ protected:
     void HandleTradeRequestMsg(CNetMsg* pNetMsg);
 };
 SIZE(CAdvMgrNetMsgHandler, 0x0c);
+
+// The waiting dialogs add animation to the text dialog.
+//
+// Evidence: Dreamcast lists these classes in remote.h. The Windows
+// text dialog widens the base by eight bytes, moving m_lastTick to
+// +0x58. The unusual iHighIDtrue spelling survives at DC 0x11d5dc.
+class CAnimatedDlg : public CTextDialog {
+public:
+    CAnimatedDlg();
+    virtual ~CAnimatedDlg();
+    virtual bool Setup(const char* cText, font* pFont,
+                       const char* sSprite, int seq);  // slot 13
+    virtual void CalcDimensions(const char* cText, font* pFont,
+                                int& winX, int& winY,
+                                int& winWidth, int& winHeight);  // slot 12
+    virtual int handle_message(message& msg);  // slot 3
+    virtual void DrawWindow(bool update, int iLowID,
+                            int iHighIDtrue);  // slot 5
+    void TickAnimation();
+    void DrawSprite();
+
+protected:
+    unsigned long m_lastTick;  // +0x58
+    int m_spriteX;  // +0x5c
+    int m_spriteY;  // +0x60
+    int m_spriteFrame;  // +0x64
+    int m_seq;  // +0x68
+    const char* m_sSprite;  // +0x6c
+    bool m_palUpdated;  // +0x70
+    CSprite* m_pSprite;  // +0x74
+
+    void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
+                              int& maxHeight, int& minY);
+};
+SIZE(CAnimatedDlg, 0x78);
+
+class CLevelPickWaitDlg : public CAnimatedDlg {
+public:
+    int m_fromWho;  // +0x78
+    CNetMsgHandlerPause m_netMsgHandler;  // +0x7c
+    // On a drop, DoCombat resumes the level check locally.
+    bool m_playerDropped;  // +0x8c
+    CLevelPickWaitDlg();
+    void WaitForLevels(int fromWho);
+    virtual int handle_message(message& msg);  // slot 3
+
+protected:
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    void OnHeroLevelUpdate(CNetMsg* pNetMsg);
+};
+SIZE(CLevelPickWaitDlg, 0x90);
+
+class CWaitForRemoteBattleDlg : public CAnimatedDlg {
+public:
+    int m_playerPos;  // +0x78
+    // The desktop game receives the combat data into the dialog itself.
+    //
+    // Evidence: Dreamcast has the pointer alone. The Windows constructor
+    // starts the by-value message at +0x80 and leaves the pointer alone.
+    CCombatInitMsg* m_pCombatInitMsg;
+    CCombatInitMsg m_combatInitMsg;  // +0x80
+    CNetMsgHandlerPause m_netMsgHandler;  // +0xbc0
+    bool m_combatInitMsgReceived;  // +0xbd0
+
+    CWaitForRemoteBattleDlg();
+    void Wait(int playerPos);
+    virtual int handle_message(message& msg);  // slot 3
+
+protected:
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
+};
+SIZE(CWaitForRemoteBattleDlg, 0xbd8);
+
+// The saved rectangle can be restored repeatedly between draws.
+class CSaveScreen : public Bitmap16Bit {
+public:
+    CSaveScreen(int w, int h);
+    void Save(int x, int y);
+    void Restore(bool updateScreen);
+    bool IsSaved();
+
+protected:
+    bool screenSaved;  // +0x38
+    int m_x;  // +0x3c
+    int m_y;  // +0x40
+};
+SIZE(CSaveScreen, 0x44);
+
+// The transfer animation can run over the map or inside the dialog.
+class CGameTransferSmack {
+public:
+    CGameTransferSmack();
+    ~CGameTransferSmack();
+    void Setup(int x, int y, bool sending, bool drawText);
+    void Start();
+    void SetPercentage(float pct);
+    void Stop();
+    void SaveScreen();
+    void RestoreScreen();
+
+protected:
+    int m_x;  // +0x00
+    int m_y;  // +0x04
+    int m_lastFrame;  // +0x08
+    bool m_started;  // +0x0c
+    bool m_sending;  // +0x0d
+    bool m_drawText;  // +0x0e
+    CSaveScreen* m_saveScreen;  // +0x10
+    void DrawCurrentFrame();
+};
+SIZE(CGameTransferSmack, 0x14);
+
+class CGameTransferDlg : public CTextDialog {
+public:
+    CGameTransferSmack smack;  // +0x58
+    CGameTransferDlg(bool sending);
+    virtual void CalcDimensions(const char* cText, font* pFont,
+                                int& winX, int& winY,
+                                int& winWidth, int& winHeight);  // slot 12
+
+protected:
+    bool m_sending;  // +0x6c
+};
+SIZE(CGameTransferDlg, 0x70);
 
 void HandlePlayerDrop(unsigned long dpid);
 void OnPlayerDropUpdateMsg(unsigned long dpid);
@@ -583,18 +641,12 @@ int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
 int calc_crc_long(unsigned char* buffer, int len);
-// DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this
-// cleanup boundary out of line on both fatal in-game receive paths.
-// Retail .bss 0x699510, Dreamcast's giEndSequence, in kb.obj's
-// name-ordered run (kb.cpp owns the definition). The kb.obj adjudicator
-// sets it beside gbGameOver on every terminal path; remote.cpp reads it.
+// The outcome selects the end sequence after a remote win or loss.
 extern int giEndSequence;
 void RemoteCleanup();
 void PollRemote();
 void SendChat(const char* cChat, int toWho);
 bool LobbyLaunchConnect();
-// Dreamcast names this network-launch state directly; retail oldmain tests
-// it only while handling the missing-CD startup result.
 extern int giTCPHostStatus;
 bool TestIfLobbyLaunched();
 

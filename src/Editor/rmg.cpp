@@ -258,7 +258,7 @@ enum ERmgMonolithSubtypeLimits {
 };
 
 // Weighted placement counts reach about (count + 1) times the product of a
-// zone's enabled densities; half the s32 range leaves room for their total.
+// zone's enabled densities; half the int range leaves room for their total.
 enum ERmgDensityLimit {
     RMG_MAXIMUM_DENSITY_PRODUCT = 0x3fffffff
 };
@@ -554,16 +554,16 @@ DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4
 // scan is retained in the caller as retail code: it draws from all four
 // entries, so the terminator and the fill (Castle's value) are candidates too.
 DATA(0x00682450)
-int g_rmgTerrainTownChoices[kNumTownTypes][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
+TTownType g_rmgTerrainTownChoices[eTerrainWater + 1][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
     {eTownCastle, eTownRampart, eTownNecropolis, eTownNeutral},   // dirt
-    {eTownStronghold, eTownNeutral, 0, 0},                        // sand
-    {eTownCastle, eTownRampart, eTownNeutral, 0},                 // grass
-    {eTownTower, eTownNeutral, 0, 0},                             // snow
-    {eTownFortress, eTownNecropolis, eTownNeutral, 0},            // swamp
-    {eTownStronghold, eTownConflux, eTownNeutral, 0},             // rough
+    {eTownStronghold, eTownNeutral}      ,                        // sand
+    {eTownCastle, eTownRampart, eTownNeutral}   ,                 // grass
+    {eTownTower, eTownNeutral}      ,                             // snow
+    {eTownFortress, eTownNecropolis, eTownNeutral}   ,            // swamp
+    {eTownStronghold, eTownConflux, eTownNeutral}   ,             // rough
     {eTownDungeon, eTownInferno, eTownNecropolis, eTownNeutral},  // subterranean
-    {eTownInferno, eTownNeutral, 0, 0},                           // lava
-    {eTownNeutral, 0, 0, 0}                                       // water
+    {eTownInferno, eTownNeutral}      ,                           // lava
+    {eTownNeutral}                                                // water
 };
 // Town-alignment preference used by choose_terrain 0x532ace..0x532ad5.
 // Nine dwords from the SHA-256-pinned Complete image; this is a distinct
@@ -669,7 +669,7 @@ static const char* g_rmgWaterNames[3] = {
 };
 
 DATA(0x0068270C)
-static const char* g_rmgPlayerNames[RMG_PLAYER_COUNT] = {
+static const char* g_rmgPlayerNames[kNumPlayers] = {
     DATA_COMPGEN(0x006827D8, rmgPlayerRed, "red"),
     DATA_COMPGEN(0x006827D0, rmgPlayerBlue, "blue"),
     DATA_COMPGEN(0x006827CC, rmgPlayerTan, "tan"),
@@ -1616,7 +1616,8 @@ MAC_ADDRESS(0x22f6c8, 0xb4)
 TTownType type_zone_def::choose_town()
 {
     int available = 0;
-    for (int town = 0; town < kNumTownTypes; ++town) {
+    int town;
+    for (town = 0; town < kNumTownTypes; ++town) {
         if (m_allowedTowns[town])
             ++available;
     }
@@ -3514,13 +3515,13 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
     // never places it or walks its outline. Shipped holes have no footprint.
     if (prototype.getType() == TERRAIN_HOLE)
         return true;
-    s32 column = 0;
+    int column = 0;
     while (column < prototype.getWidth()
         && (prototype.getBCellPassable(column, 0) && !prototype.getBCellTrigger(column, 0)))
         ++column;
     if (column == prototype.getWidth())
         return false;
-    s32 mappedType = akAdvObjectTypeTraits[prototype.getType()].m_baseType;
+    int mappedType = akAdvObjectTypeTraits[prototype.getType()].m_baseType;
     return mappedType != MONSTER || (prototype.getExtra() >= 0
         && prototype.getExtra() < kNumCreatureTypes);
 }
@@ -3601,9 +3602,9 @@ static bool isRmgTemplateFieldSet(const char* value)
 
 #if defined(HOMM3_RMG_HOTFIX)
 // Table rows up to the first row whose first field is blank.
-static s32 countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
+static int countRmgPlacementRuleRows(const TSpreadsheetResource* sheet)
 {
-    s32 row = RMG_FIRST_DATA_ROW;
+    int row = RMG_FIRST_DATA_ROW;
     while (row < sheet->GetNumberOfRows()) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
         if (!values.size() || !values[0] || values[0][0] == ' ' || !values[0][0])
@@ -3647,7 +3648,7 @@ void t_abstract_random_generator::read_weights()
     TTerrainType terrain;
     int subtype;
 #if defined(HOMM3_RMG_HOTFIX)
-    s32 tableRows = countRmgPlacementRuleRows(sheet);
+    int tableRows = countRmgPlacementRuleRows(sheet);
 #endif
     for (; row < sheet->GetNumberOfRows();) {
         const TSpreadsheetResource::TStringVector& values = sheet->GetRow(row);
@@ -3659,8 +3660,8 @@ void t_abstract_random_generator::read_weights()
             break;
 #endif
 #if defined(HOMM3_RMG_HOTFIX)
-        bool usable = values.size() >= static_cast<u32>(RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES + 2 * tableRows);
-        for (u32 column = 0; usable && column < values.size(); ++column)
+        bool usable = values.size() >= static_cast<unsigned int>(RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES + 2 * tableRows);
+        for (unsigned int column = 0; usable && column < values.size(); ++column)
             usable = values[column] != 0;
         if (!usable) {
             ++row;
@@ -3703,7 +3704,7 @@ void t_abstract_random_generator::read_weights()
             sheet->GetRow(rule.m_index + RMG_FIRST_DATA_ROW);
         rule.m_adjacentScores.resize(tableRows, 0);
         rule.m_blockedScores.resize(tableRows, 0);
-        for (s32 column = 0; column < tableRows; ++column) {
+        for (int column = 0; column < tableRows; ++column) {
             rule.m_adjacentScores[column] = atoi(values[column + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
             rule.m_blockedScores[column] = atoi(values[column + tableRows + RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES]);
         }
@@ -3725,13 +3726,13 @@ void t_abstract_random_generator::read_weights()
 #if defined(HOMM3_TARGET_MAC)
     // CodeWarrior's 32K frame limit: Mac 0x23486c news both tables in one 0xd980 block.
     struct TPlacementTables {
-        std::vector<type_obstacle_weight*> m_rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][10];
-        std::vector<int> m_subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][10];
+        std::vector<type_obstacle_weight*> m_rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
+        std::vector<int> m_subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
     };
     TPlacementTables* tables = new TPlacementTables;
-    std::vector<type_obstacle_weight*> (&rulesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
+    std::vector<type_obstacle_weight*> (&rulesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes] =
         tables->m_rulesByType;
-    std::vector<int> (&subtypesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
+    std::vector<int> (&subtypesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes] =
         tables->m_subtypesByType;
 #else
     std::vector<type_obstacle_weight*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
@@ -4298,11 +4299,11 @@ type_random_map_generator::~type_random_map_generator()
 }
 
 #if defined(HOMM3_RMG_HOTFIX)
-void type_map_def::getPlayerSlots(b8* humanSlots, b8* allSlots) const
+void type_map_def::getPlayerSlots(unsigned char* humanSlots, unsigned char* allSlots) const
 {
-    std::fill(humanSlots, humanSlots + RMG_PLAYER_COUNT, false);
-    std::fill(allSlots, allSlots + RMG_PLAYER_COUNT, false);
-    for (u32 index = 0; index < m_zones.size(); ++index) {
+    std::fill(humanSlots, humanSlots + kNumPlayers, false);
+    std::fill(allSlots, allSlots + kNumPlayers, false);
+    for (unsigned int index = 0; index < m_zones.size(); ++index) {
         const type_zone_def* zone = m_zones[index];
         if (zone->m_kind == RMG_TEMPLATE_HUMAN) {
             allSlots[zone->m_playerIndex] = true;
@@ -4313,21 +4314,21 @@ void type_map_def::getPlayerSlots(b8* humanSlots, b8* allSlots) const
     }
 }
 
-bool type_map_def::hasPlayerSlots(s32 humanPlayers, s32 computerPlayers) const
+bool type_map_def::hasPlayerSlots(int humanPlayers, int computerPlayers) const
 {
-    b8 humanSlots[RMG_PLAYER_COUNT];
-    b8 allSlots[RMG_PLAYER_COUNT];
+    unsigned char humanSlots[kNumPlayers];
+    unsigned char allSlots[kNumPlayers];
     getPlayerSlots(humanSlots, allSlots);
-    s32 humans = 0;
-    s32 players = 0;
-    for (s32 seat = 0; seat < RMG_PLAYER_COUNT; ++seat) {
+    int humans = 0;
+    int players = 0;
+    for (int seat = 0; seat < kNumPlayers; ++seat) {
         humans += humanSlots[seat] != 0;
         players += allSlots[seat] != 0;
     }
     return humans >= humanPlayers && players >= humanPlayers + computerPlayers;
 }
 
-void type_zone_def::getTownCategories(s32* densities, s32* counts) const
+void type_zone_def::getTownCategories(int* densities, int* counts) const
 {
     static const ERmgTownPlacementParameter densitySlots[RMG_TOWN_CATEGORY_COUNT] = {
         RMG_TOWN_PLAYER_CASTLE_DENSITY, RMG_TOWN_PLAYER_BASIC_DENSITY,
@@ -4337,18 +4338,18 @@ void type_zone_def::getTownCategories(s32* densities, s32* counts) const
         RMG_TOWN_PLAYER_CASTLE_COUNT, RMG_TOWN_PLAYER_BASIC_COUNT,
         RMG_TOWN_NEUTRAL_CASTLE_COUNT, RMG_TOWN_NEUTRAL_BASIC_COUNT
     };
-    for (s32 category = 0; category < RMG_TOWN_CATEGORY_COUNT; ++category) {
+    for (int category = 0; category < RMG_TOWN_CATEGORY_COUNT; ++category) {
         densities[category] = m_townPlacement[densitySlots[category]];
         counts[category] = m_townPlacement[countSlots[category]];
     }
 }
 
 // Nonpositive densities disable a category, as in retail.
-static bool hasRepresentableRmgDensities(const s32* densities, const s32* counts,
-    s32 categoryCount)
+static bool hasRepresentableRmgDensities(const int* densities, const int* counts,
+    int categoryCount)
 {
-    s32 product = 1;
-    s32 category;
+    int product = 1;
+    int category;
     for (category = 0; category < categoryCount; ++category) {
         if (densities[category] <= 0)
             continue;
@@ -4356,7 +4357,7 @@ static bool hasRepresentableRmgDensities(const s32* densities, const s32* counts
             return false;
         product *= densities[category];
     }
-    s32 countLimit = RMG_MAXIMUM_DENSITY_PRODUCT / product - 1;
+    int countLimit = RMG_MAXIMUM_DENSITY_PRODUCT / product - 1;
     for (category = 0; category < categoryCount; ++category) {
         if (densities[category] > 0
             && (counts[category] < -countLimit || counts[category] > countLimit))
@@ -4371,32 +4372,32 @@ bool type_zone_def::isUsable() const
 {
     if (m_size <= 0)
         return false;
-    s32 lowestPlayer = m_kind == RMG_TEMPLATE_HUMAN
+    int lowestPlayer = m_kind == RMG_TEMPLATE_HUMAN
         || m_kind == RMG_TEMPLATE_COMPUTER ? 0 : -1;
-    if (m_playerIndex < lowestPlayer || m_playerIndex >= RMG_PLAYER_COUNT)
+    if (m_playerIndex < lowestPlayer || m_playerIndex >= kNumPlayers)
         return false;
-    s32 townDensities[RMG_TOWN_CATEGORY_COUNT];
-    s32 townCounts[RMG_TOWN_CATEGORY_COUNT];
+    int townDensities[RMG_TOWN_CATEGORY_COUNT];
+    int townCounts[RMG_TOWN_CATEGORY_COUNT];
     getTownCategories(townDensities, townCounts);
     if (!hasRepresentableRmgDensities(townDensities, townCounts, RMG_TOWN_CATEGORY_COUNT))
         return false;
     if (!hasRepresentableRmgDensities(m_mineDensities, m_mineCounts, NUM_RESOURCES))
         return false;
     // place_treasures skips bands with a maximum below 100.
-    s32 treasureDensities[RMG_TREASURE_BAND_COUNT];
-    s32 treasureCounts[RMG_TREASURE_BAND_COUNT] = {0};
-    for (s32 band = 0; band < RMG_TREASURE_BAND_COUNT; ++band)
+    int treasureDensities[RMG_TREASURE_BAND_COUNT];
+    int treasureCounts[RMG_TREASURE_BAND_COUNT] = {0};
+    for (int band = 0; band < RMG_TREASURE_BAND_COUNT; ++band)
         treasureDensities[band] = m_treasure[band].isActive() ? m_treasure[band].m_density : 0;
     return hasRepresentableRmgDensities(treasureDensities, treasureCounts, RMG_TREASURE_BAND_COUNT);
 }
 
 // Templates are offered only with usable zones whose distinct player
 // numbers seat the humans, then every player.
-bool type_map_def::isUsable(s32 humanPlayers, s32 computerPlayers) const
+bool type_map_def::isUsable(int humanPlayers, int computerPlayers) const
 {
     if (!m_zones.size())
         return false;
-    for (u32 index = 0; index < m_zones.size(); ++index) {
+    for (unsigned int index = 0; index < m_zones.size(); ++index) {
         if (!m_zones[index]->isUsable())
             return false;
     }
@@ -7181,7 +7182,7 @@ void type_random_map_generator::buildZoneConnectionPaths()
     bool found;
     TRmgZoneBounds bounds;
 #if defined(HOMM3_RMG_HOTFIX)
-    b8 foundSeed;
+    unsigned char foundSeed;
 #endif
 
     i = m_map.get_width() * m_map.get_height() * m_map.get_levels();
@@ -7403,7 +7404,7 @@ type_object* type_random_map_generator::make_monster(int value, type_map_zone* z
 {
     type_zone_def* templateZone;
     int eligibleCount;
-    unsigned char allowed[10];
+    unsigned char allowed[kNumTownTypes + 1];
     int creature;
     int averageCount;
     int cost;
@@ -11221,11 +11222,11 @@ void type_random_map_generator::createRivers()
 // A template seat is not a playable start until a town actually fits there.
 bool type_random_map_generator::hasPlayerTowns() const
 {
-    b8 humanTowns[RMG_PLAYER_COUNT];
-    b8 playerTowns[RMG_PLAYER_COUNT];
+    unsigned char humanTowns[kNumPlayers];
+    unsigned char playerTowns[kNumPlayers];
     memset(humanTowns, 0, sizeof(humanTowns));
     memset(playerTowns, 0, sizeof(playerTowns));
-    for (u32 index = 0; index < m_zones.size(); ++index) {
+    for (unsigned int index = 0; index < m_zones.size(); ++index) {
         const type_map_zone* zone = m_zones[index];
         const type_zone_def* templateZone = zone->m_templateZone;
         if (!zone->m_hasPrimaryTown || templateZone->m_playerIndex < 0)
@@ -11233,13 +11234,13 @@ bool type_random_map_generator::hasPlayerTowns() const
         if (templateZone->m_kind != RMG_TEMPLATE_HUMAN
             && templateZone->m_kind != RMG_TEMPLATE_COMPUTER)
             continue;
-        s32 player = m_playerIndexMap[templateZone->m_playerIndex + 1];
+        int player = m_playerIndexMap[templateZone->m_playerIndex + 1];
         if (player < 0)
             continue;
         // A neutral town must not become the player's serialized main town.
         bool ownsMainTown = false;
         type_3d_point primaryTownEntrance = zone->get_town_location();
-        for (u32 objectIndex = 0; objectIndex < m_objects.size(); ++objectIndex) {
+        for (unsigned int objectIndex = 0; objectIndex < m_objects.size(); ++objectIndex) {
             const type_object* object = m_objects[objectIndex];
             if (object->m_properties->m_prototype->getType() != TOWN)
                 continue;
@@ -11260,9 +11261,9 @@ bool type_random_map_generator::hasPlayerTowns() const
             playerTowns[player] = true;
         }
     }
-    s32 humans = 0;
-    s32 players = 0;
-    for (s32 player = 0; player < RMG_PLAYER_COUNT; ++player) {
+    int humans = 0;
+    int players = 0;
+    for (int player = 0; player < kNumPlayers; ++player) {
         humans += humanTowns[player] != 0;
         players += playerTowns[player] != 0;
     }
@@ -11294,10 +11295,10 @@ bool type_random_map_generator::make_map()
     int i;
     unsigned int selected;
     type_zone_def* slot;
-    unsigned char humanSlots[RMG_PLAYER_COUNT];
-    unsigned char allSlots[RMG_PLAYER_COUNT];
+    unsigned char humanSlots[kNumPlayers];
+    unsigned char allSlots[kNumPlayers];
     int j;
-    int players[RMG_PLAYER_COUNT];
+    int players[kNumPlayers];
     type_map_zone* currentZone;
 
     if (!m_templates.size())
@@ -11318,22 +11319,22 @@ bool type_random_map_generator::make_map()
     }
     j = 0;
     MEMSET(m_playerIndexMap, -1, sizeof(m_playerIndexMap), i);
-    for (i = 0; i < RMG_PLAYER_COUNT; ++i)
+    for (i = 0; i < kNumPlayers; ++i)
         if (m_fixedHumanPlayers[i])
             players[j++] = i;
-    for (i = 0; i < RMG_PLAYER_COUNT; ++i)
+    for (i = 0; i < kNumPlayers; ++i)
         if (!m_fixedHumanPlayers[i])
             players[j++] = i;
     j = 0;
     for (i = 0; i < m_humanPlayerCount; ++i) {
-        while (j < RMG_PLAYER_COUNT && !humanSlots[j])
+        while (j < kNumPlayers && !humanSlots[j])
             ++j;
         allSlots[j] = 0;
         m_playerIndexMap[++j] = players[i];
     }
     j = 0;
     while (i < m_humanPlayerCount + m_computerPlayerCount) {
-        while (j < RMG_PLAYER_COUNT && !allSlots[j])
+        while (j < kNumPlayers && !allSlots[j])
             ++j;
         m_playerIndexMap[++j] = players[i];
         ++i;
@@ -11517,7 +11518,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     }
 
     int index;
-    for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
+    for (index = 0; index < kNumPlayers; ++index) {
         if (m_fixedHumanPlayers[index]) {
             strcat(
                 description,
@@ -11554,11 +11555,11 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         write_char(outfile, 0);
     }
 
-    unsigned char canBeHuman[RMG_PLAYER_COUNT];
-    unsigned char canBeComputer[RMG_PLAYER_COUNT];
-    unsigned char unusedPlayerFlags[RMG_PLAYER_COUNT];
-    int legalAlignments[RMG_PLAYER_COUNT];
-    type_3d_point mainTowns[RMG_PLAYER_COUNT];
+    unsigned char canBeHuman[kNumPlayers];
+    unsigned char canBeComputer[kNumPlayers];
+    unsigned char unusedPlayerFlags[kNumPlayers];
+    int legalAlignments[kNumPlayers];
+    type_3d_point mainTowns[kNumPlayers];
     memset(canBeHuman, 0, sizeof(canBeHuman));
     memset(canBeComputer, 0, sizeof(canBeComputer));
     memset(legalAlignments, 0, sizeof(legalAlignments));
@@ -11598,7 +11599,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         legalAlignments[player] |= 1 << zone->get_town();
     }
 
-    index = RMG_PLAYER_COUNT;
+    index = kNumPlayers;
     generatedHumanTowns -= m_humanPlayerCount;
     while (index--) {
         if (canBeHuman[index]
@@ -11615,13 +11616,13 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 #if defined(HOMM3_RMG_HOTFIX)
     // A player with both kinds of starting zone belongs to the human team
     // pool. The computer-only mask must agree with the counts below.
-    for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
+    for (index = 0; index < kNumPlayers; ++index) {
         if (canBeHuman[index])
             canBeComputer[index] = false;
     }
 #endif
 
-    for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
+    for (index = 0; index < kNumPlayers; ++index) {
         write_char(outfile, canBeHuman[index]);
 
         write_char(outfile, canBeHuman[index] || canBeComputer[index]);
@@ -11688,7 +11689,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         && m_computerTeamCount >= m_computerPlayerCount) {
         write_char(outfile, 0);
     } else {
-        char teams[8];
+        char teams[kNumPlayers];
         memset(teams, 0, sizeof(teams));
 
         m_humanTeamCount = max(m_humanTeamCount, 1);
@@ -11788,14 +11789,14 @@ static void assignRmgTeams(
     int index;
     int team;
     int count;
-    int playersPerTeam[RMG_PLAYER_COUNT];
+    int playersPerTeam[kNumPlayers];
 
     for (index = 0; index < teamCount; ++index) {
         playersPerTeam[index] =
             playerCount / teamCount + (playerCount % teamCount > index);
     }
 
-    for (index = 0; index < RMG_PLAYER_COUNT; ++index) {
+    for (index = 0; index < kNumPlayers; ++index) {
         if (!players[index])
             continue;
 
@@ -12071,8 +12072,9 @@ bool type_random_map_generator::placeQuestGroup(
 {
     std::vector<type_map_zone*> candidates;
     type_map_zone* sharedZone;
+    unsigned int index;
     calculateQuestZoneDistances(origin);
-    for (unsigned int index = 0; index < m_zones.size(); ++index) {
+    for (index = 0; index < m_zones.size(); ++index) {
         sharedZone = m_zones[index];
         if (sharedZone->get_zone_distance() == 1)
             sharedZone->set_zone_distance(RMG_QUEST_ADJACENT_ZONE_SCORE + rand() % RMG_QUEST_DISTANCE_SCALE);
@@ -12413,25 +12415,25 @@ type_map_generator::type_map_generator(int width, int height, int levels)
     : m_width(width), m_height(height), m_levels(levels)
 {
     m_computerPlayerCount = 0;
-    m_computerTeamCount = RMG_PLAYER_COUNT;
+    m_computerTeamCount = kNumPlayers;
     m_humanPlayerCount = 2;
     m_humanTeamCount = 2;
     m_mapVersion = RMG_MAP_SHADOW_OF_DEATH;
     m_monsterStrength = 0;
     m_waterContent = RMG_WATER_RANDOM;
     memset(m_isHumanSeat, 0, sizeof(m_isHumanSeat));
-    for (int player = 0; player < RMG_PLAYER_COUNT; ++player)
+    for (int player = 0; player < kNumPlayers; ++player)
         m_townChoices[player] = eTownNeutral;
 }
 
 #if defined(HOMM3_RMG_HOTFIX)
-static s32 getRmgTownTypeCount(s32 mapVersion)
+static int getRmgTownTypeCount(int mapVersion)
 {
     return mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? kNumTownTypes : eTownConflux;
 }
 
 static bool isRmgSelectablePrototype(const TObjectType& prototype,
-    s32 subtype, TTerrainType terrain)
+    int subtype, TTerrainType terrain)
 {
     if (prototype.getExtra() != subtype)
         return false;
@@ -12441,17 +12443,17 @@ static bool isRmgSelectablePrototype(const TObjectType& prototype,
     return prototype.getRecommendedTerrainMask()[terrain];
 }
 
-static inline u32 findRmgPrototypeSubtypeIndex(
-    const std::vector<type_object_type_link*>& prototypes, s32 subtype)
+static inline unsigned int findRmgPrototypeSubtypeIndex(
+    const std::vector<type_object_type_link*>& prototypes, int subtype)
 {
-    u32 index = 0;
+    unsigned int index = 0;
     while (index < prototypes.size()
         && prototypes[index]->m_prototype->getExtra() != subtype)
         ++index;
     return index;
 }
 
-static bool isRmgQuestArtifactEligible(s32 artifact)
+static bool isRmgQuestArtifactEligible(int artifact)
 {
     return !akArtifactTraits[artifact].m_disabled
         && (akArtifactTraits[artifact].m_class & ArtifactClassTreasure);
@@ -12476,20 +12478,20 @@ bool type_map_generator::isSupported() const
         return false;
     // Totals below two are repaired after this check.
     if (m_humanPlayerCount < 0 || m_computerPlayerCount < 0
-        || m_humanPlayerCount > RMG_PLAYER_COUNT
-        || m_computerPlayerCount > RMG_PLAYER_COUNT - m_humanPlayerCount)
+        || m_humanPlayerCount > kNumPlayers
+        || m_computerPlayerCount > kNumPlayers - m_humanPlayerCount)
         return false;
-    s32 fixedHumans = 0;
-    for (s32 player = 0; player < RMG_PLAYER_COUNT; ++player)
+    int fixedHumans = 0;
+    for (int player = 0; player < kNumPlayers; ++player)
         fixedHumans += m_isHumanSeat[player] != 0;
-    s32 repairedHumans = m_humanPlayerCount + m_computerPlayerCount < 2
+    int repairedHumans = m_humanPlayerCount + m_computerPlayerCount < 2
         ? 1 : m_humanPlayerCount;
     if (fixedHumans > repairedHumans)
         return false;
     // The lobby may pass more teams than players (or 0, one per player);
     // write_header clamps them to the players it writes.
-    if (m_humanTeamCount < 0 || m_humanTeamCount > RMG_PLAYER_COUNT
-        || m_computerTeamCount < 0 || m_computerTeamCount > RMG_PLAYER_COUNT)
+    if (m_humanTeamCount < 0 || m_humanTeamCount > kNumPlayers
+        || m_computerTeamCount < 0 || m_computerTeamCount > kNumPlayers)
         return false;
     if (m_waterContent < RMG_WATER_NONE || m_waterContent > RMG_WATER_RANDOM)
         return false;
@@ -12500,7 +12502,7 @@ bool type_map_generator::isSupported() const
     if (m_mapVersion < RMG_MAP_RESTORATION_OF_ERATHIA
         || m_mapVersion > RMG_MAP_SHADOW_OF_DEATH)
         return false;
-    for (s32 seat = 0; seat < RMG_PLAYER_COUNT; ++seat) {
+    for (int seat = 0; seat < kNumPlayers; ++seat) {
         if (m_townChoices[seat] < eTownNeutral
             || m_townChoices[seat] >= getRmgTownTypeCount(m_mapVersion))
             return false;
@@ -12510,9 +12512,9 @@ bool type_map_generator::isSupported() const
 
 // selectObjectPrototype's filter, without its random draw.
 static bool hasRmgSelectablePrototype(
-    const std::vector<type_object_type_link*>& prototypes, s32 subtype, TTerrainType terrain)
+    const std::vector<type_object_type_link*>& prototypes, int subtype, TTerrainType terrain)
 {
-    for (u32 index = 0; index < prototypes.size(); ++index) {
+    for (unsigned int index = 0; index < prototypes.size(); ++index) {
         const TObjectType* prototype = prototypes[index]->m_prototype;
         if (isRmgSelectablePrototype(*prototype, subtype, terrain))
             return true;
@@ -12533,7 +12535,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
     // Towns are indexed by town type.
     if (prototypes[TOWN].size() < getRmgTownTypeCount(m_mapVersion))
         return false;
-    for (s32 town = 0; town < getRmgTownTypeCount(m_mapVersion); ++town) {
+    for (int town = 0; town < getRmgTownTypeCount(m_mapVersion); ++town) {
         const TObjectType* prototype = prototypes[TOWN][town]->m_prototype;
         if (prototype->getExtra() != town || !prototype->hasTrigger())
             return false;
@@ -12542,14 +12544,14 @@ bool type_random_map_generator::hasRequiredPrototypes() const
     if (!(prototypes[LITH_TWOWAY].size() + prototypes[LITH_ONEWAY_ENTRANCE].size())
         || prototypes[LITH_ONEWAY_EXIT].size() < prototypes[LITH_ONEWAY_ENTRANCE].size())
         return false;
-    for (u32 portal = 0; portal < prototypes[LITH_ONEWAY_ENTRANCE].size(); ++portal) {
+    for (unsigned int portal = 0; portal < prototypes[LITH_ONEWAY_ENTRANCE].size(); ++portal) {
         if (prototypes[LITH_ONEWAY_ENTRANCE][portal]->m_prototype->getExtra()
             != prototypes[LITH_ONEWAY_EXIT][portal]->m_prototype->getExtra())
             return false;
     }
     // A placed tent's border-connection cells take a guard of its colour,
     // selected on dirt.
-    for (u32 tent = 0; tent < prototypes[BORDER_TENT].size(); ++tent) {
+    for (unsigned int tent = 0; tent < prototypes[BORDER_TENT].size(); ++tent) {
         if (!hasRmgSelectablePrototype(prototypes[BORDER_GUARD],
                 prototypes[BORDER_TENT][tent]->m_prototype->getExtra(), eTerrainDirt))
             return false;
@@ -12559,7 +12561,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
     if (prototypes[SEER].size()) {
         if (!hasRmgSelectablePrototype(prototypes[RANDOM_ARTIFACT], 0, eTerrainDirt))
             return false;
-        for (s32 artifact = eArtifactSpellbook; artifact < kNumArtifacts; ++artifact) {
+        for (int artifact = eArtifactSpellbook; artifact < kNumArtifacts; ++artifact) {
             if (isRmgQuestArtifactEligible(artifact)
                 && findRmgPrototypeSubtypeIndex(prototypes[ARTIFACT], artifact)
                     == prototypes[ARTIFACT].size())
@@ -12596,7 +12598,7 @@ type_map_generator_error type_map_generator::make_map(TAbstractFile* outfile, ty
     if (!generator.hasRequiredPrototypes())
         return RANDOM_MAP_GENERATION_FAILED;
 #endif
-    for (int seat = 0; seat < RMG_PLAYER_COUNT; ++seat) {
+    for (int seat = 0; seat < kNumPlayers; ++seat) {
         if (m_isHumanSeat[seat])
             generator.set_human(seat);
         generator.set_town(seat, m_townChoices[seat]);

@@ -1,4 +1,5 @@
-// 10 functions in link order.
+// Each subwindow registers its widgets with the parent and remembers
+// their range of IDs. Before the first addition the range is empty.
 #include "va.h"
 
 #include <string>
@@ -18,7 +19,8 @@ OD_ADDRESS(0x6aa940, 0x7e)
 DC_LOC(43, 2)
 TSubWindow::TSubWindow()
     : X(0), Y(0), Width(0), Height(0), ParentWindow(NULL),
-      FirstWidgetID(0xffff), LastWidgetID(0xffff0001), Background(NULL)
+      FirstWidgetID(heroWindow::MAX_WIDGET_ID), LastWidgetID(heroWindow::MIN_WIDGET_ID),
+      Background(NULL)
 {
 }
 
@@ -31,7 +33,8 @@ OD_ADDRESS(0x6aaa30, 0x7b)
 DC_LOC(51, 2)
 TSubWindow::TSubWindow(int x, int y, int w, int h, heroWindow* parent_window)
     : X(x), Y(y), Width(w), Height(h), ParentWindow(parent_window),
-      FirstWidgetID(0xffff), LastWidgetID(0xffff0001), Background(NULL)
+      FirstWidgetID(heroWindow::MAX_WIDGET_ID), LastWidgetID(heroWindow::MIN_WIDGET_ID),
+      Background(NULL)
 {
 }
 
@@ -96,8 +99,7 @@ void TSubWindow::Draw(bool update, int iLowID, int iHighID)
         iHighID = LastWidgetID;
     ParentWindow->DrawWindow(false, iLowID, iHighID);
     if (update) {
-        // DC selects a full combat refresh for its combat-mode branch;
-        // Complete has only this ordinary parent-relative rectangle path.
+        // Evidence: DC also has a combat-specific full refresh.
         gpWindowManager->UpdateScreen(
             X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
     }
@@ -127,9 +129,9 @@ void TSubWindow::RestoreBackground()
         return;
     int drawX = X + ParentWindow->x;
     int drawY = Y + ParentWindow->y;
-    // The Bitmap16Bit-destination Draw overload.
     Background->Draw(0, 0, Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
+    // Refresh one extra column at the right edge.
     gpWindowManager->UpdateScreen(drawX, drawY, Width + 1, Height);
     delete Background;
     Background = NULL;

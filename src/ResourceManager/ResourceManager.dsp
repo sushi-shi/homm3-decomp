@@ -178,10 +178,6 @@ SOURCE=..\..\include\ResourceManager\lodfile.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\ownership.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\palette.h
 # End Source File
 # Begin Source File
@@ -206,15 +202,15 @@ SOURCE=..\..\include\ResourceManager\resourcemanager_sprite_headers.h
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\include\Game\resourceptr.h
-# End Source File
-# Begin Source File
-
 SOURCE=..\..\include\ResourceManager\resrce.h
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\include\ResourceManager\sample.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\ResourceManager\screen.h
 # End Source File
 # Begin Source File
 

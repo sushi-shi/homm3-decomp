@@ -6,9 +6,6 @@
 class hero;
 struct message;
 
-// Retail's constructor initializes heroWindow directly, installs vtable
-// 0x63d46c, and adds no derived storage. The nine slots reproduce the
-// heroWindow roster, with this class overriding dtor/Open/Close only.
 class TCombatResultsWindow : public heroWindow {
 public:
     TCombatResultsWindow(const hero* attacker, const hero* defender,
@@ -19,17 +16,9 @@ public:
     virtual void Close(bool update);
     void DoModal();
 
-    // Dreamcast TCombatResultsWindow::EOtherWidgetIDs.
-
-    // Retail reaches only 200..207 and confirms BACKGROUND_ID..RESULTS_ID one for one - the
-    // CPResult background, the attacker/defender name texts (201/204), the
-    // TwCrPort portrait pair (202/205), the two status texts (203/206) and
-    // the results text (207) are pushed with exactly those ids. The
-    // fourteen ATTACKER_LOSSES_*/DEFENDER_LOSSES_* rows are NOT: every
-    // per-creature loss icon and count text the loss loop emits carries
-    // BACKGROUND_ID, because Complete builds them from a data-driven
-    // aggregation loop rather than from fourteen fixed slots. The 208..221
-    // half of this roster is Dreamcast-only and does not name a retail widget.
+    // Every loss icon and count shares the background ID.
+    //
+    // Evidence: Dreamcast 0x5676 retains fourteen individual loss IDs.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 200,
         ATTACKER_NAME_ID = 201,
@@ -54,26 +43,23 @@ public:
         DEFENDER_LOSSES_5_ID = 220,
         DEFENDER_LOSSES_6_ID = 221
     };
-    // Dreamcast CodeView 22136 keeps this count separate from the
-    // widget IDs in 22134.
     enum { NWIDGETS = 21 };
 };
 SIZE(TCombatResultsWindow, 0x4c);
 
-// Retail .bss 0x695014, defined in combatresultswindow.cpp: the constructor
-// writes it eight times, always paired with the video id it hands VideoOpen,
-// and the only other site in the image that touches it is command.obj's
-// DoVictory (0x477470), which reads it.
+// The results window chooses the track and DoVictory plays it. The
+// order of the filenames in combatMusicFile differs from the movie order.
+enum ECombatMusic {
+    COMBAT_MUSIC_WIN_BATTLE,
+    COMBAT_MUSIC_LOSE_BATTLE,
+    COMBAT_MUSIC_DEFEND_CASTLE,
+    COMBAT_MUSIC_RETREAT,
+    COMBAT_MUSIC_SURRENDER,
+    COMBAT_MUSIC_LOSE_CASTLE,
+    NUM_COMBAT_MUSIC_TRACKS
+};
+
 extern int combatMusic;
-// Retail .data 0x6701a8, the six MP3 names the index above selects,
-// READ FROM THE IMAGE in order: "win battle", "losecombat",
-// "defend castle", "retreat battle", "surrender battle", "losecastle" -
-// which is exactly the 0..5 domain this file's own body assigns. The
-// only proven reader is command.obj's DoVictory (0x477470), which loads
-// `[4*combatMusic + 0x6701a8]` straight into
-// soundManager::StartMP3; declared here beside its index rather than in
-// command.h because the two are one datum. Defined in
-// combatresultswindow.cpp.
-extern const char* combatMusicFile[6];
+extern char* combatMusicFile[NUM_COMBAT_MUSIC_TRACKS];
 
 #endif  /* HOMM3_COMBATRESULTSWINDOW_H */

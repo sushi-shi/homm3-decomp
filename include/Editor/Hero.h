@@ -83,7 +83,7 @@ public:
         friend bool operator!=(const TArtifactContainer& lhs, const TArtifactContainer& rhs) { return !(lhs == rhs); }
 
     private:
-        TArray<TArtifact, kNumArtifactSlots + 1> _m_aSlot;
+        TArray<TArtifact, kNumArtifactSlots> _m_aSlot;
         std::multiset<TArtifact> _m_backpack;
     };
 

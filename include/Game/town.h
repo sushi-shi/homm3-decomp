@@ -14,37 +14,13 @@
 struct TownExtra;  // canonical definition in Game.h
 
 enum ETownConstants {
-    // The seven base dwellings precede the corresponding upgrades in
-    // gDwellingType, population, generator_bonus and DwellingCosts.
-    //
-    // Loki CreatureType.cpp:202 checks baseCreatureNbr against this
-    // name and rejects values outside 0..6 (0x813a150). Complete keeps
-    // seven base creatures and adds the upgraded half of each row.
+    // Each town has seven base dwellings followed by seven upgrades.
+    // Evidence: Loki CreatureType.cpp uses kNumCreatureTypesPerTown for the first group.
     kNumCreatureTypesPerTown = 7,
     TOWN_DWELLING_SLOTS = 2 * kNumCreatureTypesPerTown
 };
 
-// Building ids. DC LF_ENUM `type_building_id` (T_INT4, 245 enumerators:
-// these 45 canonical slots plus 200 per-town alias spellings such as
-// const_griffin_horde = 18). Transcribed from the Dreamcast CodeView
-// dump; four values are retail-proven on this image and the rest ride
-// on the DC roster (same ratification status as mapcell.h's
-// TAdventureObjectType):
-//   HORDE_ID / HORDE_UPG_ID / HORDE_2_ID / HORDE_2_UPG_ID - the
-//     .rdata quad {18,19,24,25} at 0x642e20 that get_horde_effect
-//     scans, and UpgradedDwellingID's two special cases;
-//   SPECIAL_BUILDING_ID / DWELLING_0_ID - get_build_cost_array's two
-//     band boundaries (cmp 0x11 / cmp 0x1e);
-//   MARKETPLACE_SILO_ID / HALL_TOWN_ID / HALL_CITY_ID /
-//     HALL_CAPITOL_ID / HOLY_GRAIL_ID - the bitNumber slots
-//     get_gold_income tests (0x66ce10 / cdf0 / cdf8 / ce00 / ce68);
-//   CASTLE_FORT_ID / CASTLE_CITADEL_ID / CASTLE_CASTLE_ID - the
-//     0x66cdd0/cdd8/cde0 bits check_wall_archery_penalty and
-//     get_castle_growth_bonus read;
-//   MAX_BUILDING_TYPE = 44 - the row width of every per-town building
-//     table (included_buildings, gHierarchyMask) and the bound of
-//     CalcNumLevelArchers' bitNumber walk (end symbol 0x66cef8 =
-//     bitNumber + 44).
+// Building ids are also bit positions in the town's building masks.
 enum type_building_id {
     MAGE_GUILD_ID = 0,
     MAGE_GUILD2_ID = 1,
@@ -91,8 +67,7 @@ enum type_building_id {
     DWELLING_5_UPG_ID = 42,
     DWELLING_6_UPG_ID = 43,
     MAX_BUILDING_TYPE = 44,
-    // The rest of the Dreamcast LF_ENUM (245 enumerators): generic and
-    // per-town aliases of the slots above.
+    // Common and faction-specific names for the same building slots.
     const_village_hall = 10,
     const_town_hall = 11,
     const_city_hall = 12,
@@ -295,25 +270,23 @@ enum type_building_id {
     const_chaos_hydra_generator = 43
 };
 
-// DC names this shared table townBuildingSpriteNames. Retail extends its
-// RoE eight-town run with Conflux and places the definition in townmgr.obj;
-// kb.obj's dialog-icon switch is the first proven cross-TU consumer.
 extern const char* townBuildingSpriteNames[kNumTownTypes];
 
-// Dreamcast 0x1d3b places EGameResource at offset zero and long at
-// offset four. The make_gift vector advances by eight bytes per entry.
 struct type_dialog_resource {
 public:
+    enum { RESOURCE_LOSS_OFFSET = 100000 };
+
     EGameResource resource;
-    // Dreamcast CodeView: long. show_creature_rewards splits the packed
-    // count|creature dword with HIWORD/LOWORD (retail's `shr 16`).
+    // A creature reward packs the count and creature id into one long.
+    // For wood through gold and RES_SMALL_GOLD, q is the qualifier.
+    //
+    //     qualifier    < -100000  | -100000 .. -1 |   0    | > 0
+    //     display      q + 100000 |    -q/day     |  icon  |  q
+    //                     loss    |    income     |  only  | gain
     long qualifier;
 };
 SIZE(type_dialog_resource, 8);
 
-// DC LF_INTERFACE `type_horde_effect`, size 8, three members at the
-// offsets initialize_hordes writes: creature @0, bonus @4 (16-bit
-// store), dwelling @6 (16-bit store).
 struct type_horde_effect {
 public:
     TCreatureType creature;
@@ -322,183 +295,59 @@ public:
 };
 SIZE(type_horde_effect, 8);
 
-// Head model. sizeof(town) == 360 from BOTH ends: the ai_player town-array
-// stride is 360, and `available` (the last member the TU touches) sits at
-// 0x160..0x167 - exactly 0x168. Field evidence:
-//   +0x00 id     - can_build and Deallocate sign-extend it and index
-//                  gpGame->towns with it (stride 360, i.e. the town
-//                  array's own element size);
-//   +0x01 owner  - sign-extended into the gpGame->players index
-//                  (stride 360) by can_build/can_ever_build/
-//                  get_buildable_mask/Deallocate; Deallocate stores -1;
-//   +0x02 builtThisTurn - a byte can_build reads out of gpGame->towns[id]
-//                  and refuses to build when nonzero;
-//   +0x04 type   - SIGNED char: every town-table index in this TU
-//                  (get_silo_income, get_horde_effect,
-//                  get_build_cost_array, get_gold_income,
-//                  get_buildable_mask) widens it with movsx;
-//   +0x08 boatX, +0x0c/+0x10 the two hero slots, +0xe0 garrison,
-//   +0x150/+0x158/+0x160 the three building masks.
-// For give_event_reward's parameter below.
 class TTownEvent;
 
-// The bound is part of the declaration. With `bitNumber[]` C2 gives the
-// external no extent: the first constant-index element it meets becomes a
-// size-0 address symbol whose dereference is folded only in a later pass,
-// so the element's value symbol is created late (large key) and loses the
-// operand-rank sort to the cached building mask. With the bound every
-// element is folded at once, in source order: the hall tests of
-// TBottomViewTown::TBottomViewTown and townManager::Main then take the mask
-// as the AND's destination, as retail does (regalloc.md, "Which AND operand
-// a HasBuilding chain overwrites").
+// One entry for each bit in a building mask.
 DATA(0x0066cd98)
 extern __int64 bitNumber[64];
 
 class town {
 public:
     enum { TOWN_DOCK_SITE_NONE = 0xff };
-    // Index of this town in gpGame->towns (byte, sign-extended).
-    // Dreamcast types id, playerOwner and townType as signed char.
+    // Index in gpGame->townPool.
     signed char id;
-    // Owning player, -1 when unowned (Deallocate stores -1 here).
+    // -1 for an unowned town.
     signed char playerOwner;
-    // can_build's first gate: nonzero in gpGame->towns[id] refuses
-    // every build. Dreamcast's inline game::TownAlreadyBuiltOn reads it.
     unsigned char builtThisTurn;
-    // DC names the next byte `threatening_heroes`; retail's
-    // type_town_threat_checker::mark_town increments exactly +3.
     unsigned char threatening_heroes;
-    // Faction id (armyGroup::GetLuck gates the Fountain of Fortune on
-    // type == 1, Rampart).
     signed char townType;
-    // +5..+7, the town's map cell. can_take_town (0x428410) widens all
-    // three with movzx from these bytes and packs them into a
-    // type_point (x &0x3ff, y &0x3ff, z &0xf) before asking
-    // game::get_cell for the tile; the DC roster names them
-    // mapX/mapY/mapZ at the same offsets.
     unsigned char mapX;
     unsigned char mapY;
     unsigned char mapZ;
-    // The shipyard's boat square, as a pair of map bytes, in the original
-    // Dreamcast spellings (ShipyardInfo names its pair the same way).
-    // check_shipyard_square (0x5c0c90) writes BOTH on success - `mov
-    // [ecx+8],dl` from the x parameter and `mov [ecx+9],dl` from y - which
-    // is what proves +9 is the partner of +8 and not padding.
-    // TOWN_DOCK_SITE_NONE (0xff) in boatX is the "no dock square" sentinel
-    // the CanBuildDock family tests.
+    // A boatX of 0xff means the shipyard has no dock square.
     unsigned char boatX;
     unsigned char boatY;
-    // SwapHeroes calls std::swap<THeroID> in SoD 3.1 (0x6d02b4 to
-    // 0x6d43a0). Its jump at 0x408c1a admits bucket 4044, while the
-    // int overload already used by armygrp has its own body at 0x48d220.
+    // Evidence: Chinese SoD SwapHeroes at 0x6d02b4 calls std::swap<THeroID>.
     THeroID garrisonHero;
-    // The hero on the town's map tile, -1 for none. HasGarrison
-    // short-circuits to "defended" on this one alone.
+    // A visiting hero can defend the town even without a garrison.
     THeroID occupyingHero;
-    // Mage guild level. SIGNED char:
-    // BuildBuilding re-reads it with movsx at both spell-count loops
-    // and guards them with `cmp cl,1 / jl`.
     signed char mageLevel;
     short population[TOWN_DWELLING_SLOTS];
     signed char bIsGrouped;
-    // bool: the /Od SoD 3.1 town::load (0x6ce2f0) stores `(char_buffer & 1)
-    // != 0` here (neg/sbb/neg; VC6 emits none for a bare `& 1`, whatever the
-    // target), the comparison a bool target is given; Dreamcast's CodeView
-    // unsigned char (0x20) is also what a lowered bool reads as.
     bool ManaVortexFull;
-    // UNSIGNED, byte-proven by game::calculate_production's special-
-    // building arm: retail tests it `mov al,[esi+0x34] / test al,al /
-    // jbe` and widens it `and eax,0xff`. A signed `char` gives `jle` and
-    // `movsx`.
     unsigned char pond_amount;
-    // +0x35..+0x37 alignment padding (retail's ??4town skips it).
     EGameResource pond_resource;
-    // +0x3c. DC `summoningType` at its own
-    // 52, the row straight ahead of summoningPopulation below; the type
-    // is what TCastleWindow::WindowHandler 0x5dcf80 proves, which hands
-    // this member to a `recruitUnit` whose parameter IS a TCreatureType
-    // (and the fort page's constructor already indexes
-    // akCreatureTypeTraits with it).
+    // Portal of Summoning.
     TCreatureType summoningType;
-    // +0x40. DC `summoningPopulation`, a T_SHORT at its own 56 - the row
-    // straight after `summoningType` at 52.
-    // townManager::SetupWell (0x5dd5fa) prints the summoning portal's
-    // stock with `movsx ecx, word ptr [town+0x40]`;
-    // town::SetSummoningGenerator writes it.
     short summoningPopulation;
-    // +0x42..+0x43 alignment padding (retail's ??4town skips it).
-    // +0x44, five mage-guild rows of six spell ids. GiveSpells walks
-    // rows with a 0x18 stride and pairs them with the signed counts at
-    // +0xbc; five rows close exactly at that count band.
-    // DC town records 0x1aa3/0x61b5/0x631f: townSpells is SpellID[5][6]
-    // (arrays 0x3f11/0x1efc, canonical signed enum 0x1b61).
+    // Each level has room for one extra spell from the Tower library.
     SpellID townSpells[5][6];
     signed char maxTownSpellAvailable[5];
-    // +0xc1..+0xc3 alignment padding (retail's ??4town copies the five
-    // count bytes and goes straight to the string assign).
-    // Retail's Dinkumware string: town::town initializes the allocator byte
-    // and three pointers at +0xc4..+0xd3; TQuickTownWindow's c_str() reader
-    // independently proves the text pointer at +0xc8. Dreamcast names the
-    // corresponding fixed-buffer field cName; Complete widened the storage.
     std::string cName;
-    // +0xd4..+0xdf. The spells this town's mage guild may never offer,
-    // copied from the map's TownExtra::SpellDisabledMask; the guild roll
-    // skips these and the game-wide disabled spells. The three-word
-    // default-constructor fill and the 70-position guards in the spell
-    // routines prove std::bitset<70>. Original Dreamcast SpellDisabledMask.
+    // The map can disable individual spells at this town's guild.
     std::bitset<kNumSpells> SpellDisabledMask;
+
+    static __int64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
+
+    int load(TAbstractFile* infile, int saveVersion);
+    int save(TAbstractFile* outfile);
+    town();
 
     void ApplySpecialBuildingEffect(hero* townHero);
     bool CanBuildDock() const;
-
-    // DC Town.h:299 / :305 header inlines, declaration-only here
-    // (?get_building_mask@town@@QBA_JXZ kept out of line by the DC linker in
-    // ai_player.obj, ?get_generator_bonus@town@@QBAJJ@Z in townmgr.obj),
-    // declared with IsCastle/IsCapitol below: four DC-attested members.
-    // DC Town.h:299/300 returns full_building_mask (+0x150 in DC);
-    // Complete's is at +0x158. Inlined in get_buildable_mask.
-    DC_ADDRESS(0x037f50, 0x12)
-    DC_LOC(299, 2)
-    __int64 get_building_mask() const { return full_building_mask; }
-    long get_castle_growth_bonus(TCreatureType creature) const;
-
-    // DC Town.h:305-306 returns generatorBonus[dwelling] by value.
-    // set_bonus_display calls this header helper; inlined. A const long&
-    // return costs set_bonus_display 100 -> 96.47% (its HasBuilding masks
-    // stay cached, retail reloads them).
-    DC_ADDRESS(0x181404, 0x12)
-    DC_LOC(305, 2)
-    long get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
-    short get_gold_income(bool include_silo) const;
-    type_building_id get_horde(long dwelling) const;
-    long get_horde_bonus(long dwelling) const;
-
-protected:
-    // The town's own troops (ctor constructs an armyGroup at +0xe0 and
-    // then fills the seven type slots with -1).
-
-    armyGroup town_army;
-
-    // DC town records generator_bonus as long[14] (at +0x10c there).
-    long generator_bonus[TOWN_DWELLING_SLOTS];
-
-    // DC town records prove these protected __int64 fields, originally
-    // populationMask, full_building_mask and legal_buildings. Retail reads
-    // each as two dwords. They hold installed buildings, installed plus
-    // included buildings, and the town's legal buildings, respectively.
-    __int64 populationMask;
-    __int64 full_building_mask;
-    __int64 legal_buildings;
-
-public:
-    long get_statue_of_legion_bonus(long dwelling) const;
-    town();
-    // Preserve retail parameter ABI: native can_ever_build used an older short.
     bool can_build(short building_id) const;
     bool can_ever_build(type_building_id building_id) const;
-    // 0x5bfe50.
     void change_generator_bonus(TCreatureType creature, long change);
-    // 0x5be930. Installs the requested building and returns the resulting ID.
     type_building_id create_building(type_building_id building);
     bool buy_building(type_building_id building);
     void destroy_extra_capitol();
@@ -507,144 +356,70 @@ public:
                          int amounts[]) const;
     int* get_build_cost_array(type_building_id building) const;
     __int64 get_buildable_mask() const;
-    // 0x5bfb60. Weekly base, castle, artifact, horde, generator, and Grail
-    // growth for one dwelling slot.
+    __int64 get_building_mask() const;
+    long get_castle_growth_bonus(TCreatureType creature) const;
+    long get_generator_bonus(long dwelling) const;
+    short get_gold_income(bool include_silo) const;
     short get_growth_rate(short dwelling) const;
+    type_building_id get_horde(long dwelling) const;
+    long get_horde_bonus(long dwelling) const;
     type_horde_effect* get_horde_effect(type_building_id building) const;
-    // 0x5bf900. Per-tier artifact growth contributed by the two heroes
-    // associated with this town.
     long get_legion_bonus(long dwelling) const;
-
-    // DC Town.h:311, selected in advmgr.obj. Line 312
-    // calls the canonical three-short type_point constructor with mapX/Y/Z
-    // and returns the value through the hidden UDT-result buffer.
-    // The CodeView constructor call stands; can_take_town does not need a
-    // second helper definition.
-    DC_ADDRESS(0x01fdac, 0x68)
-    DC_LOC(311, 3)
-    type_point get_location() const
-    {
-        return type_point(mapX, mapY, mapZ);
-    }
+    long get_statue_of_legion_bonus(long dwelling) const;
+    type_point get_location() const;
+    const class armyGroup& get_army() const;
+    class armyGroup& get_army();
     int* get_silo_income() const;
-    // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
     void give_event_reward(const TTownEvent& thisEvent);
-    // 0x5bfdd0.
+    void hire(hero* new_hero, long player_id);
     void increase_population(TCreatureType bonus_creature,
                              TCreatureType alternate_bonus, long bonus_amount);
     void initialize(const TownExtra* town_setup);
+    void initialize_spells(const TownExtra* townSetup);
     bool is_disabled(type_building_id building) const;
     bool is_legal_building(type_building_id building) const;
     void set_legal_buildings(__int64 disabled_buildings);
-
     void set_mask(__int64 new_mask);
-    // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
-    // in this order. BuildBuilding calls both, and retail inlines both into
-    // that owner.
     void set_spells_available();
     void update_full_building_mask();
-    // 0x5bf210. Keeps the dock-with-boat pseudo-building synchronized
-    // with the object occupying the town's dock square.
+    // Synchronize the shipyard display with the boat on the dock square.
     void update_shipyard();
+
     int HasGarrison();
-    // 0x5bede0. DC signature; buy_building is the only claimed caller
-    // and it pushes exactly these three.
+    void Deallocate();
+    void GiveSpells(hero* forceHero) const;
+    void View(int bAlreadyFaded);
     type_building_id BuildBuilding(int buildingId, bool SetBuiltFlag,
                                    bool apply_special_effect);
     void CalcNumLevelArchers(int* numArchers, int* archerLevel);
-
-    // Evidence: Dreamcast Town.h:324-328 gives the entry, the check_included
-    // test, both returns and the exit on five consecutive lines, so the
-    // first arm has no braces; it reads the masks itself, with no
-    // GetBuildingMask call. SoD 3.1 /Od 0x43c090 is byte-identical to this
-    // body (test, early return, fall-through return; no else, no conditional
-    // expression). In Complete this form lowers type_AI_player::end_turn's
-    // inline decisions (77.00%), recorded in od-structure.md as a state dip.
-    VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
-    DC_ADDRESS(0x01fe14, 0x98)
-    DC_LOC(324, 5)
-    bool HasBuilding(int buildingId, bool check_included) const
-    {
-        if (check_included)
-            return (full_building_mask & bitNumber[buildingId]) != 0;
-        return (populationMask & bitNumber[buildingId]) != 0;
-    }
-
+    void PlaceInMap(THeroID hero_id, long player_id, bool reset_flags);
+    // An upgrade can include the effects of another building.
+    bool HasBuilding(int buildingId, bool check_included) const;
     bool IsCastle() const;
     bool IsCapitol() const;
-    void SetSummoningGenerator();
-    int GetPortraitFrame(bool is_small) const;
-    int load(TAbstractFile* infile, int saveVersion);
-    // 0x5bd2f0. game::Save's town-pool loop is its only consumer: it
-    // calls it on towns[i] with edi striding 0x168 == sizeof(town).
-    // Retail's body writes the class field for field and ends with the
-    // three __int64 masks at +0x150/+0x158/+0x160, i.e. exactly through
-    // sizeof(town), which is what identifies it.
-    int save(TAbstractFile* outfile);
-    // 0x5c12e0. Charges and places one of the player's tavern offers.
-    void hire(hero* new_hero, long player_id);
-    // 0x5be030. CreateTownHeroes (0x4ca040) closes each starting town
-    // with `GiveSpells(NULL)` right after PlaceInMap; hire needs its
-    // direct town-spell handoff, and advManager::TownEvent closes every
-    // successful visit with it.
-    void GiveSpells(hero* forceHero) const;
-    // DoAdvCommand's two town arms call it, one on
-    // gpGame->GetTown(currTownId) and one on the town the current hero
-    // obscures.
-    // 0x5be210. Enters the shared town manager and restores the visiting
-    // hero as the adventure-map context on return.
-    void View(int bAlreadyFaded);
-    // 0x5be450. Exchanges the garrison and visiting heroes.
-    void SwapHeroes();
-    // 0x5be600. Rolls and publishes the five Mage Guild spell rows.
-    void initialize_spells(const TownExtra* townSetup);
-    // Retail .bss 0x6a8bb8, nine 0x160-stride rows of 44 __int64 to 0x6a9818
-    // (the DC build carries eight); filled by initialize.cpp's
-    // create_included_masks. Definition + DATA claim in src/Game/town.cpp.
-    static __int64 included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
-    const class armyGroup& get_army() const;
-    // DC town.cpp:2375 proves the ordinary non-const reference twin. Its
-    // Complete callers share the const twin's retained address 0x5c1460.
-    class armyGroup& get_army();
-    // 0x5be2d0. Removes this town from its owner's roster and marks
-    // both this record and gpGame->towns[id] unowned.
-    void Deallocate();
-    // Dreamcast types heroId THeroID; Complete retains its independently
-    // modeled int heroId.
-    void PlaceInMap(THeroID hero_id, long player_id, bool reset_flags);
     static void initialize_hordes();
     static bool InitializeBuildingCostsTables();
     const char* GetTypeName() const;
     TTerrainType GetNativeTerrain() const;
-    // The garrisoned hero steps out onto the town tile (0x5be390).
     void remove_garrison_hero();
+    void SwapHeroes();
+    void SetSummoningGenerator();
+    int GetPortraitFrame(bool is_small) const;
     static type_building_id UpgradedDwellingID(type_building_id id);
 
 protected:
+    armyGroup town_army;
+    long generator_bonus[TOWN_DWELLING_SLOTS];
+    // Built structures, built plus included structures, and permitted structures.
+    __int64 populationMask;
+    __int64 full_building_mask;
+    __int64 legal_buildings;
+
     // Two horde buildings and their upgrades per faction.
     enum { TOWN_HORDE_SLOTS = 4 };
 
-    // Retail .data
-    // 0x6887a0, nine 4-entry rows of 8 bytes (0x6887a0..0x6888c0);
-    // initialize_hordes walks it with a 0x10 (two-entry) inner step
-    // nine times, which is what pins the row count at 9.
     static type_horde_effect const_horde_effects[kNumTownTypes][TOWN_HORDE_SLOTS];
     static int DwellingCosts[kNumTownTypes][TOWN_DWELLING_SLOTS][NUM_RESOURCES];
-    // The three build-cost tables get_build_cost_array switches
-    // between, all DC-attested town statics whose retail .bss extents
-    // CHAIN EXACTLY, which is what fixes both their bounds and their
-    // ownership:
-    //   NeutralBuildingCosts 0x6a80f8, int[?][7]   (building < 17)
-    //   SpecialBuildingCosts 0x6a82dc, int[9][9][7]  -> +0x8dc =
-    //   included_buildings   0x6a8bb8, __int64[9][44] -> +0xc60 =
-    //   DwellingCosts        0x6a9818, int[9][14][7]
-    // The index arithmetic retail emits is the proof of the strides:
-    // 9*type + (building-17) for the special row, 14*type +
-    // (building-30) for the dwelling row. The three definitions sit in
-    // src/Game/town.cpp beside InitializeBuildingCostsTables (0x5c14c0), whose
-    // three walks end exactly on the next table's address.
-    // NeutralBuildingCosts' leading bound is the only soft number: the
-    // 17 rows the band uses end 8 bytes short of SpecialBuildingCosts.
     static int NeutralBuildingCosts[SPECIAL_BUILDING_ID][NUM_RESOURCES];
 
     // BUILDING.TXT gives each faction nine special cost rows.
@@ -652,6 +427,31 @@ protected:
     static int SpecialBuildingCosts[kNumTownTypes][TOWN_SPECIAL_BUILDING_COST_ROWS][NUM_RESOURCES];
 };
 SIZE(town, 360);
+
+DC_ADDRESS(0x037f50, 0x12)
+DC_LOC(299, 2)
+inline __int64 town::get_building_mask() const { return full_building_mask; }
+
+DC_ADDRESS(0x181404, 0x12)
+DC_LOC(305, 2)
+inline long town::get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
+
+DC_ADDRESS(0x01fdac, 0x68)
+DC_LOC(311, 3)
+inline type_point town::get_location() const
+{
+    return type_point(mapX, mapY, mapZ);
+}
+
+VA(0x004305a0, 0x66)
+DC_ADDRESS(0x01fe14, 0x98)
+DC_LOC(324, 5)
+inline bool town::HasBuilding(int buildingId, bool check_included) const
+{
+    if (check_included)
+        return (full_building_mask & bitNumber[buildingId]) != 0;
+    return (populationMask & bitNumber[buildingId]) != 0;
+}
 
 DC_ADDRESS(0x168dfc, 0x28)
 DC_LOC(331, 4)
@@ -677,38 +477,22 @@ inline bool town::IsCapitol() const
     return HasBuilding(HALL_CAPITOL_ID, false);
 }
 
-// Retail 0x6a6294 is indexed by the four hall levels in TQuickTownWindow.
-// text.cpp owns the definition.
 extern const char* gTownSizeNames[4];
-// The town-name table InitializeTownNameText fills (text.cpp) and
-// GetRandomTownName (game.cpp) reads.
 extern const char* gTownNames[kNumTownTypes][16];
 
-// The retail town-event building tables contain 41 entries per faction.
 enum { TOWN_EVENT_BUILDING_SLOTS = 41 };
 
-// The h3m editor's 41-slot building column order, one row per town
-// type (retail .data 0x6888c0, nine 41-int rows): row content maps the
-// map-format event building index to this faction's engine
-// type_building_id (row 0 opens 11,12,13,7,8,9,5,16,... - town hall,
-// city hall, capitol, fort, citadel, castle, tavern, blacksmith).
-// give_event_reward translates TTownEvent::BuildBuildings through it, and
-// the campaign building bonus remaps its building index through it when
-// the town is set. Name INVENTED (no DC symbol); town.cpp owns it.
+// Convert the map editor's event building numbers to the ids for a faction.
 extern int g_eventBuildingIds[kNumTownTypes][TOWN_EVENT_BUILDING_SLOTS];
 
-// Per-town-type legal-building rollup create_requirement_masks
-// accumulates (retail .bss 0x6976f0, nine qwords), owned by global.cpp.
+// Buildings available to each faction.
 extern __int64 gTownEligibleBuildMask[kNumTownTypes];
 
-// Transitive building-requirement masks, one 44-slot row per town type
-// (retail .bss 0x697798, 0x160-stride rows to 0x6983f8), owned by global.cpp.
+// Each mask includes indirect prerequisites.
 DATA(0x00697798)
 extern __int64 gHierarchyMask[kNumTownTypes][MAX_BUILDING_TYPE];
 
-// One-based dwelling tier used by the retail artifact-growth helper.
-// Tier one has no corresponding growth artifact, so only the switch's
-// populated domain is named here.
+// Each piece of the Statue of Legion affects one of these dwelling tiers.
 enum ETownDwellingTier {
     TOWN_DWELLING_TIER_2 = 2,
     TOWN_DWELLING_TIER_3 = 3,
@@ -717,23 +501,13 @@ enum ETownDwellingTier {
     TOWN_DWELLING_TIER_6 = 6
 };
 
-// Retail .data 0x688eb4: nine 7-int rows (one per town type) that
-// get_silo_income hands out whole and get_gold_income reads the GOLD
-// column of. The bytes are the Resource Silo's weekly yield -
-// wood+ore for Castle/Necropolis/Stronghold/Fortress, mercury for
-// Inferno/Conflux, crystal for Rampart, gems for Tower, sulfur for
-// Dungeon - and the gold column is zero in every row. Name INVENTED
-// (no DC symbol covers this table); town.cpp owns it.
+// Daily income from a Resource Silo.
 extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 
-// Retail has nine towns, with seven base dwelling creatures followed by
-// their seven upgrades in each row.
 DATA(0x006747b4)
 extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 
-// Retail .data 0x6782a4: ordinary spell counts for guild levels one
-// through five. initialize_spells generates one extra candidate per row so
-// Tower's Library can expose it.
+// Normal spell counts for mage guild levels one through five.
 extern signed char gSpellLimits[5];
 
 #endif  /* HOMM3_TOWN_H */

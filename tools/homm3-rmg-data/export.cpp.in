@@ -117,7 +117,7 @@ std::bitset<19> makeArtifactSlotMask(unsigned count, Indices... indices)
 {
     return makeHostMask<19>(count, indices...);
 }
-static const TCombinationArtifact artifactCombinations[@count] =
+static const TArtifactComboTraits artifactCombinations[@count] =
 // @rmg initializer src/Game/artifact.cpp kCombinationArtifacts
 ;
 static const TArtifactSlotMask artifactSlotMasks[@count] =
@@ -227,7 +227,8 @@ void emitTerrainRules()
     emitPatternFrames("WATER_FRAMES", g_rmgWaterPatternEntries);
     std::printf("pub const ROCK_FRAMES: [TRmgTerrainTransitionEntry; %lu] = [", sizeof(rockFrames)/sizeof(rockFrames[0]));
     for (const auto& frame : rockFrames)
-        std::printf("TRmgTerrainTransitionEntry { m_groundShape: %u, m_flipX: %u, m_flipY: %u },", frame.m_groundShape, frame.m_flipX, frame.m_flipY);
+        std::printf("TRmgTerrainTransitionEntry { m_groundShape: %u, m_flipX: %s, m_flipY: %s },",
+            frame.m_groundShape, frame.m_flipX ? "true" : "false", frame.m_flipY ? "true" : "false");
     std::printf("];\n");
     std::printf("#[derive(Clone, Copy, Debug)] pub enum TerrainRuleData { Pattern { blends: bool, separated: bool, chance: u32, entries: &'static [TRmgTerrainPatternEntry] }, Fixed }\n");
     std::printf("pub const TERRAIN_RULES: [TerrainRuleData; %lu] = [", sizeof(terrainRules)/sizeof(terrainRules[0]));

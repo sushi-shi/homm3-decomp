@@ -70,11 +70,10 @@ private:
     TArtifact _m_artifact;
 };
 
-// The name of a number of creatures of a type, as the game spells it
-// (GetArmyName, creaturetype.h): nothing past the last type.
+// The editor uses the same range check as GetArmyName in the game.
 inline const char* GetArmyName(TCreatureType type, int count)
 {
-    if (type < 0 || type > g_creatureTypeLast)
+    if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes)
         return "";
     return count == 1 ? akCreatureTypeTraits[type].m_name : akCreatureTypeTraits[type].m_plural_name;
 }

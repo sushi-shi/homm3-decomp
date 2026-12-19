@@ -3,9 +3,7 @@
 
 #include "platform.h"
 #include <ddraw.h>
-// Evidence for <string>: SoD 3.1's mousemgr object carries the guarded
-// initializer pair of the library's stream headers; ours has it only with a
-// header that includes them (see border.cpp).
+// Evidence: SoD 3.1 retains both stream initializers from the string header.
 #include <string>
 #include <string.h>
 
@@ -14,11 +12,10 @@
 #include "bitmap16.h"
 #include "kbwin.h"
 #include "resourcemanager.h"
+#include "screen.h"
 #include "wingraph.h"
 
-// The pointer-set sprite table SetPointer indexes with field_4c: five
-// .DEF names in EPointerSet order (.data 0x67ff38). Dreamcast original:
-// PointerSetResourceNames, a file-static char*[5] of mousemgr.obj.
+// One sprite per pointer set, indexed by EPointerSet.
 DATA(0x0067ff38) static char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     DATA_COMPGEN(0x0068160c, pointerSpriteDefault, "crdeflt.DEF"),
     DATA_COMPGEN(0x006815fc, pointerSpriteAdventure, "cradvntr.DEF"),
@@ -27,8 +24,7 @@ DATA(0x0067ff38) static char* PointerSetResourceNames[mouseManager::MAX_POINTER_
     DATA_COMPGEN(0x006815d0, pointerSpriteArtifact, "artifact.DEF")
 };
 
-// Five pointer sets, 144 frames per set, one POINT per frame. The extent
-// closes exactly at the first pointer-name string at 0x6815d0.
+// The hot spot within each frame tracks the pointer position.
 DATA(0x0067ff50) POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mouseManager::MAX_POINTERS] = {
     {
         { 0, 0 }, { 0, 0 }, { 10, 12 }
@@ -83,18 +79,13 @@ DATA(0x0067ff50) POINT mouseManager::iHotSpot[mouseManager::MAX_POINTER_SETS][mo
     }
 };
 
-// E:\gamedcs\mousemgr.cpp:291
-// mousemgr.cpp's critical-section RAII guard (DC CodeView TCSLock; the
-// original source owns both in-class bodies here at lines 291/298. Retail
-// expands or calls each retained body per site; the fs:[0] frame in users
-// is the unwind scaffolding).
+// Pointer updates can call other mouse functions while holding the lock.
 class TCSLock {
 public:
 
-    // DC records only frame line 291 and closing line 294; the unrecorded
-    // 292..293 hold the non-null invariant and the member store. The
-    // release-build assert is what keeps this constructor a call inside
-    // CheckUpdate's nested HidePointer expansion; its text is not recovered.
+    // Evidence: The non-null check is inferred. DC leaves lines 292..293
+    // unrecorded. Without the assert, VC6 expands this constructor in
+    // CheckUpdate where Complete calls it.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
     OD_ADDRESS(0x5bca50, 0x2c)
@@ -133,8 +124,6 @@ mouseManager::mouseManager()
     InitializeCriticalSection(&CriticalSection);
 }
 
-// The written ordinary destructor precedes Open; inlined into the scalar
-// deleting destructor.
 DC_ADDRESS(0x0fea50, 0x2e)
 DC_LOC(344, 3)
 mouseManager::~mouseManager()
@@ -142,8 +131,6 @@ mouseManager::~mouseManager()
     DeleteCriticalSection(&CriticalSection);
 }
 
-// Vtable slot 3: own-vptr store, DeleteCriticalSection at +0x78, then the
-// flags&1 operator-delete tail.
 VA_COMPGEN(0x0050cbc0, 0x2C, SCALAR_DELETING_DTOR, mouseManager)
 
 VA(0x0050cbf0, 0x4A)
@@ -199,7 +186,6 @@ void mouseManager::Reset()
     CurrentY = 0;
 }
 
-// Shares inputManager::Main's return-zero body.
 DC_ADDRESS(0x0feb18, 0x4)
 MAC_ADDRESS(0x216fb8, 0x8)
 DC_LOC(431, 2)  // DC stub
@@ -215,8 +201,7 @@ OD_ADDRESS(0x5bc7f0, 0x1db)
 DC_LOC(445, 66)
 void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
-    // The re-entrancy latch tested and set around the whole swap:
-    // Dreamcast's local static.
+    // Ignore a second pointer change while replacing the first sprite.
     DATA(0x0069ca21) static bool __inside__ = false;
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
@@ -254,20 +239,21 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
     __inside__ = false;
 }
 
-// Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
-// Defined with a zero after SetPointer: retail lays it out behind
-// mousemgr's walk-ordered .bss, after SetPointer's latch (definition order,
-// docs/vc6/data-layout.md); Dreamcast's mousemgr.cpp keeps both in .data
-// in that order.
 DATA(0x0069ca22) static bool InUpdate = false;
 
-// E:\gamedcs\mousemgr.cpp:526
-// SaveAndDraw and RestoreUnderlying are ordinary members, inlined with
-// their own argument homes and private RECTs.
-
-// DC mousemgr.cpp:639/700 and 648/708 prove separate branch-local
-// window_origin POINTs and ddsd descriptors; Complete uses the Windows v1
-// descriptor in place of DC's Surface4 one.
+// Separate rectangles let us save and draw the new pointer on the front
+// buffer before restoring the old background. Where the rectangles
+// overlap, erase and redraw in a work surface and post their union once.
+//
+//   separate                         overlapping
+//   +-----+       +-----+            +-----+---+
+//   | old |       | new |            |old  |   |
+//   +-----+       +-----+            |  +--+---+
+//                                    +--+--+new|
+//                                    +--+------+
+//
+// LastDraw stays in client coordinates between updates. The front buffer
+// uses screen coordinates, including when part of the window is offscreen.
 VA(0x0050cd90, 0x770)
 DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
@@ -276,7 +262,6 @@ DC_LOC(526, 236)
 void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
-    // The new rectangle belongs to the outer procedure scope.
     RECT new_rect;
 
     if (InUpdate)
@@ -311,17 +296,16 @@ void mouseManager::Update(bool bForceIt)
 
     new_rect.left = ImageX;
     new_rect.top = ImageY;
-    // DC 587/588 records these CSprite dimension accessors.
     new_rect.right = ImageX + Sprite->GetWidth();
     new_rect.bottom = ImageY + Sprite->GetHeight();
     if (new_rect.left < 0)
         new_rect.left = 0;
     if (new_rect.top < 0)
         new_rect.top = 0;
-    if (new_rect.right > 800)
-        new_rect.right = 800;
-    if (new_rect.bottom > 600)
-        new_rect.bottom = 600;
+    if (new_rect.right > SCREEN_WIDTH)
+        new_rect.right = SCREEN_WIDTH;
+    if (new_rect.bottom > SCREEN_HEIGHT)
+        new_rect.bottom = SCREEN_HEIGHT;
 
     if (new_rect.left >= LastDraw.right
             || new_rect.right <= LastDraw.left
@@ -335,7 +319,6 @@ void mouseManager::Update(bool bForceIt)
         ClientToScreen(hwndApp, &window_origin);
         OffsetRect(&front_rect, window_origin.x, window_origin.y);
 
-        // Complete uses the v1 descriptor.
         DDSURFACEDESC ddsd;
         memset(&ddsd, 0, sizeof(ddsd));
         ddsd.dwSize = sizeof(ddsd);
@@ -385,7 +368,6 @@ void mouseManager::Update(bool bForceIt)
         ClientToScreen(hwndApp, &window_origin);
         OffsetRect(&front_work_rect, window_origin.x, window_origin.y);
 
-        // Complete uses the v1 descriptor.
         DDSURFACEDESC ddsd;
         memset(&ddsd, 0, sizeof(ddsd));
         ddsd.dwSize = sizeof(ddsd);
@@ -463,8 +445,8 @@ void mouseManager::MouseCoords(int& x, int& y)
     y = Point.y;
 }
 
-// The signature proves const RECT&, and lines
-// 805/809 construct save_rect then copy it into src_rect; inlined.
+// Save the exposed background at (0,0). Clipping the pointer at the
+// left or top edge advances the source within its sprite.
 DC_ADDRESS(0x0ff268, 0xbe)
 MAC_ADDRESS(0x2177f4, 0x150)
 DC_LOC(798, 36)
@@ -485,8 +467,6 @@ void mouseManager::SaveAndDraw(
     }
 }
 
-// ordinary helper, const RECT&, one
-// block-local src_rect; inlined at both call sites in Update.
 DC_ADDRESS(0x0ff328, 0x80)
 MAC_ADDRESS(0x217944, 0x9c)
 DC_LOC(844, 9)
@@ -535,8 +515,6 @@ void mouseManager::ShowPointer(bool force)
     }
 }
 
-// DC proves the TCSLock, x/y locals, MouseCoords call and member stores in
-// this order; inlined in Update and ShowPointer.
 DC_ADDRESS(0x0ff448, 0x3a)
 MAC_ADDRESS(0x217abc, 0x44)
 DC_LOC(934, 12)
@@ -557,28 +535,22 @@ DC_LOC(955, 63)
 void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
-    // Dead in retail (never read; SoD 3.1 /Od 0x5bd8e0, unconfirmed in
-    // Complete): 33 and 100 stored into two locals behind the lock and never
-    // read, the two periods as named constants (names ours).
+    // Poll movement every 33 ms and animate spell pointers every 100 ms.
     const int kUpdatePeriod = 33;
     const int kAnimatePeriod = 100;
-    // DC procedure 0xff484 owns update_time and animate_time as unsigned
-    // long function statics (NB11 owner record 5144).
     DATA_COMPGEN_GUARD(0x0069ca20, mouseTimersGuard, update_time)
     DATA(0x0069ca18)
     static unsigned long update_time = GameTime::Get() + kUpdatePeriod;
     DATA(0x0069ca1c)
     static unsigned long animate_time = GameTime::Get() + kAnimatePeriod;
-    // DC 986..999 tests the off-screen case first (ShowSystemCursor(1)) and
-    // keeps the on-screen reset in a separate else block.
     if (IsIconic(hwndApp))
         return;
     if (GameTime::IsPast(update_time) && !isBusy()) {
         update_time = GameTime::NextFrameTime(update_time, kUpdatePeriod);
         Update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
-            if (CurrentX < 0 || CurrentX >= 800
-                || CurrentY < 0 || CurrentY >= 600) {
+            if (CurrentX < 0 || CurrentX >= SCREEN_WIDTH
+                || CurrentY < 0 || CurrentY >= SCREEN_HEIGHT) {
                 if (!SystemPointerIsOn) {
                     ShowSystemCursor(true);
                     SystemPointerIsOn = true;
@@ -600,8 +572,7 @@ void mouseManager::CheckUpdate()
     }
 }
 
-// E:\gamedcs\mousemgr.cpp:298 - TCSLock::~TCSLock's canonical in-class body
-// and VA stay above in CodeView source order.
+// Fill with the transparency key before drawing the new pointer frame.
 VA(0x0050d8b0, 0x16B)
 DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
@@ -633,7 +604,6 @@ void mouseManager::LoadFrame(int new_frame)
     Frame = new_frame;
 }
 
-// DC1123/1124 and 1128/1129 keep the separate helper calls.
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global

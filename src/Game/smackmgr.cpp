@@ -1,9 +1,6 @@
-// 21 functions in link order.
+// Each movie has a main clip and may have a second clip that loops.
+// The two codecs keep separate playback state.
 
-// DC publics identify SmackManager as a namespace. Windows uses two
-// Smacker handles (the first clip and its looping second clip); Bink's
-// parallel state belongs to the binkmanager.cpp namespace.
-// The vendored RAD headers own the Smacker and Bink import interfaces.
 #include "va.h"
 
 #include "platform.h"
@@ -21,209 +18,190 @@
 #include "mousemgr.h"
 #include "prefs.h"
 #include "resourcemanager_archive.h"
+#include "screen.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "wingraph.h"
 #include "winmgr.h"
 
-// The drive letter of the install disc: the install scan in misc.cpp writes
-// each candidate here and opens what get_video_file_name returns. It starts
-// as 'd'.
+// The install scan tries each candidate drive here.
 DATA(0x006839b8) char g_archiveDriveLetter = 'd';
-// Initial contents recovered from the pinned Complete image.
-// SoD 3.1 (replaced in Complete): row 33 (Credits) permits Bink when the
-// player's settings allow it; Complete clears the flag.
-// Rows 43/44 both name NeutralC and row 98 names Evil2C between H3x2_HSa
-// and H3x2_HSc, as the image has them.
+// SoD 3.1 (replaced in Complete): Credits can use Bink with the player's
+// permission. Complete always uses Smacker for this clip.
+// Rows 43 and 44 both name NeutralC. Row 98 names Evil2C between
+// H3x2_HSa and H3x2_HSc.
 //
 // Evidence: the HD Edition names the per-video table VideoOpen and VideoPlay
 // index SmackManager::SmackOptions. Its 53 RoE rows of 36 bytes open with the
 // same stems and flag ("win3", ""; "losecstl", "losecslp").
 DATA(0x006839c0) SVideoDescriptor SmackManager::SmackOptions[141] = {
-    { "Win3", "", 1, 0, 0, 0, { 0 } },
-    { "LoseCstl", "LoseCslp", 1, 0, 0, 0, { 0 } },
-    { "rtstart", "rtloop", 1, 0, 0, 0, { 0 } },
-    { "Surrender", "", 1, 0, 0, 0, { 0 } },
-    { "Defendall", "defendloop", 1, 0, 0, 0, { 0 } },
-    { "lbstart", "lbloop", 1, 0, 0, 0, { 0 } },
-    { "Tavern", "", 1, 0, 0, 0, { 0 } },
-    { "cgood1", "", 1, 0, 0, 1, { 0 } },
-    { "cgood2", "", 1, 0, 0, 1, { 0 } },
-    { "cgood3", "", 1, 0, 0, 1, { 0 } },
-    { "cneutral", "", 1, 0, 0, 1, { 0 } },
-    { "cevil1", "", 1, 0, 0, 1, { 0 } },
-    { "cevil2", "", 1, 0, 0, 1, { 0 } },
-    { "csecret", "", 1, 0, 0, 1, { 0 } },
-    { "C1ab7", "", 1, 0, 0, 1, { 0 } },
-    { "C1db2", "", 1, 0, 0, 1, { 0 } },
-    { "C1ds1", "", 1, 0, 0, 1, { 0 } },
-    { "C1fl3", "", 1, 0, 0, 1, { 0 } },
-    { "C1fw1", "", 1, 0, 0, 1, { 0 } },
-    { "C1pf2", "", 1, 0, 0, 1, { 0 } },
-    { "hack", "", 1, 0, 0, 1, { 0 } },
-    { "birth", "", 1, 0, 0, 1, { 0 } },
-    { "new", "", 1, 0, 0, 1, { 0 } },
-    { "elixir", "", 1, 0, 0, 1, { 0 } },
-    { "rise", "", 1, 0, 0, 1, { 0 } },
-    { "unholy", "", 1, 0, 0, 1, { 0 } },
-    { "spectre", "", 1, 0, 0, 1, { 0 } },
-    { "Testing", "", 1, 0, 0, 0, { 0 } },
-    { "3DOLogo", "", 0, 0, 1, 0, { 0 } },
-    { "NWCLogo", "", 1, 0, 1, 0, { 0 } },
-    { "H3Intro", "", 1, 0, 1, 0, { 0 } },
-    { "H3x1intr", "", 1, 0, 1, 0, { 0 } },
-    { "Endgame", "", 1, 0, 0, 0, { 0 } },
-    { "Credits", "", 0, 0, 0, 0, { 0 } },
-    { "LoseGame", "", 0, 0, 0, 0, { 0 } },
-    { "hsAnim", "hsloop", 0, 0, 0, 0, { 0 } },
-    { "PgTrnLft", "", 0, 0, 0, 0, { 0 } },
-    { "PgTrnRgh", "", 0, 0, 0, 0, { 0 } },
-    { "Good1A", "", 0, 0, 0, 0, { 0 } },
-    { "Good1B", "", 0, 0, 0, 0, { 0 } },
-    { "Good1C", "", 0, 0, 0, 0, { 0 } },
-    { "NeutralA", "", 0, 0, 0, 0, { 0 } },
-    { "NeutralB", "", 0, 0, 0, 0, { 0 } },
-    { "NeutralC", "", 0, 0, 0, 0, { 0 } },
-    { "NeutralC", "", 0, 0, 0, 0, { 0 } },
-    { "Evil1A", "", 0, 0, 0, 0, { 0 } },
-    { "Evil1B", "", 0, 0, 0, 0, { 0 } },
-    { "Evil1C", "", 0, 0, 0, 0, { 0 } },
-    { "Good2A", "", 0, 0, 0, 0, { 0 } },
-    { "Good2B", "", 0, 0, 0, 0, { 0 } },
-    { "Good2C", "", 0, 0, 0, 0, { 0 } },
-    { "Good2D", "", 0, 0, 0, 0, { 0 } },
-    { "Good3A", "", 0, 0, 0, 0, { 0 } },
-    { "Good3B", "", 0, 0, 0, 0, { 0 } },
-    { "Good3C", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2A", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2B", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2C", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2D", "", 0, 0, 0, 0, { 0 } },
-    { "SecretA", "", 0, 0, 0, 0, { 0 } },
-    { "SecretB", "", 0, 0, 0, 0, { 0 } },
-    { "SecretC", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2ap1", "Evil2ap2", 0, 1, 1, 0, { 0 } },
-    { "ProgressBar", "", 0, 0, 0, 1, { 0 } },
-    { "h3abab1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab4", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab5", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab6", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab7", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab8", "", 0, 0, 0, 0, { 0 } },
-    { "h3abab9", "", 0, 0, 0, 0, { 0 } },
-    { "h3abdb1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abdb2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abdb3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abdb4", "h3abdb4b", 0, 0, 0, 0, { 0 } },
-    { "h3abdb5", "", 0, 0, 0, 0, { 0 } },
-    { "h3abds1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abds2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abds3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abds4", "", 0, 0, 0, 0, { 0 } },
-    { "h3abds5", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfl1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfl2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfl3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfl4", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfl5", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfw1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfw2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfw3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfw4", "", 0, 0, 0, 0, { 0 } },
-    { "h3abfw5", "", 0, 0, 0, 0, { 0 } },
-    { "h3abpf1", "", 0, 0, 0, 0, { 0 } },
-    { "h3abpf2", "", 0, 0, 0, 0, { 0 } },
-    { "h3abpf3", "", 0, 0, 0, 0, { 0 } },
-    { "h3abpf4", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_HSa", "", 0, 0, 0, 0, { 0 } },
-    { "Evil2C", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_HSc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_HSd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_HSe", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBe", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_BBf", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_NBa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_NBb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_NBc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_NBd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_NBe", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_ELa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_ELb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_ELc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_ELd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_ELe", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_RNa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_RNb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_RNc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_RNd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_RNe1", "H3x2_RNe2", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAe", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAf", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAg", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAh", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAi", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAj", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAk", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAl", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_UAm", "", 1, 0, 0, 0, { 0 } },
-    { "H3x2_SPa", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_SPb", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_SPc", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_SPd", "", 0, 0, 0, 0, { 0 } },
-    { "H3x2_SPe", "", 0, 0, 0, 0, { 0 } }
+    { "Win3", "", true, false, false, false, { 0 } },
+    { "LoseCstl", "LoseCslp", true, false, false, false, { 0 } },
+    { "rtstart", "rtloop", true, false, false, false, { 0 } },
+    { "Surrender", "", true, false, false, false, { 0 } },
+    { "Defendall", "defendloop", true, false, false, false, { 0 } },
+    { "lbstart", "lbloop", true, false, false, false, { 0 } },
+    { "Tavern", "", true, false, false, false, { 0 } },
+    { "cgood1", "", true, false, false, true, { 0 } },
+    { "cgood2", "", true, false, false, true, { 0 } },
+    { "cgood3", "", true, false, false, true, { 0 } },
+    { "cneutral", "", true, false, false, true, { 0 } },
+    { "cevil1", "", true, false, false, true, { 0 } },
+    { "cevil2", "", true, false, false, true, { 0 } },
+    { "csecret", "", true, false, false, true, { 0 } },
+    { "C1ab7", "", true, false, false, true, { 0 } },
+    { "C1db2", "", true, false, false, true, { 0 } },
+    { "C1ds1", "", true, false, false, true, { 0 } },
+    { "C1fl3", "", true, false, false, true, { 0 } },
+    { "C1fw1", "", true, false, false, true, { 0 } },
+    { "C1pf2", "", true, false, false, true, { 0 } },
+    { "hack", "", true, false, false, true, { 0 } },
+    { "birth", "", true, false, false, true, { 0 } },
+    { "new", "", true, false, false, true, { 0 } },
+    { "elixir", "", true, false, false, true, { 0 } },
+    { "rise", "", true, false, false, true, { 0 } },
+    { "unholy", "", true, false, false, true, { 0 } },
+    { "spectre", "", true, false, false, true, { 0 } },
+    { "Testing", "", true, false, false, false, { 0 } },
+    { "3DOLogo", "", false, false, true, false, { 0 } },
+    { "NWCLogo", "", true, false, true, false, { 0 } },
+    { "H3Intro", "", true, false, true, false, { 0 } },
+    { "H3x1intr", "", true, false, true, false, { 0 } },
+    { "Endgame", "", true, false, false, false, { 0 } },
+    { "Credits", "", false, false, false, false, { 0 } },
+    { "LoseGame", "", false, false, false, false, { 0 } },
+    { "hsAnim", "hsloop", false, false, false, false, { 0 } },
+    { "PgTrnLft", "", false, false, false, false, { 0 } },
+    { "PgTrnRgh", "", false, false, false, false, { 0 } },
+    { "Good1A", "", false, false, false, false, { 0 } },
+    { "Good1B", "", false, false, false, false, { 0 } },
+    { "Good1C", "", false, false, false, false, { 0 } },
+    { "NeutralA", "", false, false, false, false, { 0 } },
+    { "NeutralB", "", false, false, false, false, { 0 } },
+    { "NeutralC", "", false, false, false, false, { 0 } },
+    { "NeutralC", "", false, false, false, false, { 0 } },
+    { "Evil1A", "", false, false, false, false, { 0 } },
+    { "Evil1B", "", false, false, false, false, { 0 } },
+    { "Evil1C", "", false, false, false, false, { 0 } },
+    { "Good2A", "", false, false, false, false, { 0 } },
+    { "Good2B", "", false, false, false, false, { 0 } },
+    { "Good2C", "", false, false, false, false, { 0 } },
+    { "Good2D", "", false, false, false, false, { 0 } },
+    { "Good3A", "", false, false, false, false, { 0 } },
+    { "Good3B", "", false, false, false, false, { 0 } },
+    { "Good3C", "", false, false, false, false, { 0 } },
+    { "Evil2A", "", false, false, false, false, { 0 } },
+    { "Evil2B", "", false, false, false, false, { 0 } },
+    { "Evil2C", "", false, false, false, false, { 0 } },
+    { "Evil2D", "", false, false, false, false, { 0 } },
+    { "SecretA", "", false, false, false, false, { 0 } },
+    { "SecretB", "", false, false, false, false, { 0 } },
+    { "SecretC", "", false, false, false, false, { 0 } },
+    { "Evil2ap1", "Evil2ap2", false, true, true, false, { 0 } },
+    { "ProgressBar", "", false, false, false, true, { 0 } },
+    { "h3abab1", "", false, false, false, false, { 0 } },
+    { "h3abab2", "", false, false, false, false, { 0 } },
+    { "h3abab3", "", false, false, false, false, { 0 } },
+    { "h3abab4", "", false, false, false, false, { 0 } },
+    { "h3abab5", "", false, false, false, false, { 0 } },
+    { "h3abab6", "", false, false, false, false, { 0 } },
+    { "h3abab7", "", false, false, false, false, { 0 } },
+    { "h3abab8", "", false, false, false, false, { 0 } },
+    { "h3abab9", "", false, false, false, false, { 0 } },
+    { "h3abdb1", "", false, false, false, false, { 0 } },
+    { "h3abdb2", "", false, false, false, false, { 0 } },
+    { "h3abdb3", "", false, false, false, false, { 0 } },
+    { "h3abdb4", "h3abdb4b", false, false, false, false, { 0 } },
+    { "h3abdb5", "", false, false, false, false, { 0 } },
+    { "h3abds1", "", false, false, false, false, { 0 } },
+    { "h3abds2", "", false, false, false, false, { 0 } },
+    { "h3abds3", "", false, false, false, false, { 0 } },
+    { "h3abds4", "", false, false, false, false, { 0 } },
+    { "h3abds5", "", false, false, false, false, { 0 } },
+    { "h3abfl1", "", false, false, false, false, { 0 } },
+    { "h3abfl2", "", false, false, false, false, { 0 } },
+    { "h3abfl3", "", false, false, false, false, { 0 } },
+    { "h3abfl4", "", false, false, false, false, { 0 } },
+    { "h3abfl5", "", false, false, false, false, { 0 } },
+    { "h3abfw1", "", false, false, false, false, { 0 } },
+    { "h3abfw2", "", false, false, false, false, { 0 } },
+    { "h3abfw3", "", false, false, false, false, { 0 } },
+    { "h3abfw4", "", false, false, false, false, { 0 } },
+    { "h3abfw5", "", false, false, false, false, { 0 } },
+    { "h3abpf1", "", false, false, false, false, { 0 } },
+    { "h3abpf2", "", false, false, false, false, { 0 } },
+    { "h3abpf3", "", false, false, false, false, { 0 } },
+    { "h3abpf4", "", false, false, false, false, { 0 } },
+    { "H3x2_HSa", "", false, false, false, false, { 0 } },
+    { "Evil2C", "", false, false, false, false, { 0 } },
+    { "H3x2_HSc", "", false, false, false, false, { 0 } },
+    { "H3x2_HSd", "", false, false, false, false, { 0 } },
+    { "H3x2_HSe", "", false, false, false, false, { 0 } },
+    { "H3x2_BBa", "", false, false, false, false, { 0 } },
+    { "H3x2_BBb", "", false, false, false, false, { 0 } },
+    { "H3x2_BBc", "", false, false, false, false, { 0 } },
+    { "H3x2_BBd", "", false, false, false, false, { 0 } },
+    { "H3x2_BBe", "", false, false, false, false, { 0 } },
+    { "H3x2_BBf", "", false, false, false, false, { 0 } },
+    { "H3x2_NBa", "", false, false, false, false, { 0 } },
+    { "H3x2_NBb", "", false, false, false, false, { 0 } },
+    { "H3x2_NBc", "", false, false, false, false, { 0 } },
+    { "H3x2_NBd", "", false, false, false, false, { 0 } },
+    { "H3x2_NBe", "", false, false, false, false, { 0 } },
+    { "H3x2_ELa", "", false, false, false, false, { 0 } },
+    { "H3x2_ELb", "", false, false, false, false, { 0 } },
+    { "H3x2_ELc", "", false, false, false, false, { 0 } },
+    { "H3x2_ELd", "", false, false, false, false, { 0 } },
+    { "H3x2_ELe", "", false, false, false, false, { 0 } },
+    { "H3x2_RNa", "", false, false, false, false, { 0 } },
+    { "H3x2_RNb", "", false, false, false, false, { 0 } },
+    { "H3x2_RNc", "", false, false, false, false, { 0 } },
+    { "H3x2_RNd", "", false, false, false, false, { 0 } },
+    { "H3x2_RNe1", "H3x2_RNe2", false, false, false, false, { 0 } },
+    { "H3x2_UAa", "", false, false, false, false, { 0 } },
+    { "H3x2_UAb", "", false, false, false, false, { 0 } },
+    { "H3x2_UAc", "", false, false, false, false, { 0 } },
+    { "H3x2_UAd", "", false, false, false, false, { 0 } },
+    { "H3x2_UAe", "", false, false, false, false, { 0 } },
+    { "H3x2_UAf", "", false, false, false, false, { 0 } },
+    { "H3x2_UAg", "", false, false, false, false, { 0 } },
+    { "H3x2_UAh", "", false, false, false, false, { 0 } },
+    { "H3x2_UAi", "", false, false, false, false, { 0 } },
+    { "H3x2_UAj", "", false, false, false, false, { 0 } },
+    { "H3x2_UAk", "", false, false, false, false, { 0 } },
+    { "H3x2_UAl", "", false, false, false, false, { 0 } },
+    { "H3x2_UAm", "", true, false, false, false, { 0 } },
+    { "H3x2_SPa", "", false, false, false, false, { 0 } },
+    { "H3x2_SPb", "", false, false, false, false, { 0 } },
+    { "H3x2_SPc", "", false, false, false, false, { 0 } },
+    { "H3x2_SPd", "", false, false, false, false, { 0 } },
+    { "H3x2_SPe", "", false, false, false, false, { 0 } }
 };
 
-// smackmgr.obj .bss cluster 0x69fdf5..0x69fe5c. Raw DC file-static
-// records prove Red/Green/BlueBits/Shift, bSmackSound, insideNextFrame and
-// bSmackNum. The retail bindings follow their mask-counting, audio-gating,
-// reentry and descriptor-index roles; all observed retail references stay
-// inside SmackMgr. bSmackNum is unsigned char in DC and retail consumes only
-// its low byte, though the specific Windows address remains role-correlated.
-// Raw DC namespace globals updateScreen, needsUpdate and PlayingSmacker
-// are bool. Their Windows addresses below are inferred from the matching
-// auto-draw, pending-frame and active-playback roles, parallel to Bink;
-// the CE stubs contain no data accesses that could prove these VA bindings.
+// Evidence: DC names the six channel widths and shifts, bSmackSound,
+// insideNextFrame and bSmackNum. The Windows bindings follow their use
+// in the pixel masks, track selection, reentry guard and table lookup.
+// DC also names the three playback flags. Windows reads PlayingSmacker
+// as a byte.
 DATA(0x0069fdf4) bool SmackManager::updateScreen;     // OpenSmacker requests automatic screen updates
 DATA(0x0069fdf5) bool SmackManager::needsUpdate;        // decoded frame awaits a blit
-// Mac and Windows agree on this eleven-field playback record; see
-// SmackManagerStruct in smackmgr.h. Name fits retail's .bss order; no
-// native spelling.
+// Evidence: Mac and Windows share an eleven-field playback record.
+// Its name is inferred from the Windows data order.
 DATA(0x0069fdf8) SmackManager::SmackManagerStruct SmackManager::g_playingSmackState;
-// bSmackNum, gbPlayedThrough and bMainDone are statics of namespace
-// SmackManager: retail's .bss walks them inside the namespace's own table,
-// between BlueShift and GreenBits (bSmackNum ahead of updateScreen,
-// bMainDone behind the playback record), as Dreamcast's .bss does.
+// Evidence: DC and Windows place these statics in SmackManager.
 namespace SmackManager {
-// DC bSmackNum: the descriptor row OpenSmacker reads for m_noFrameSkip
-// (SMACKPRELOADALL); it is distinct from the video id latched above.
+// Retail bug: this stays zero, so every main clip uses the first row's
+// preload setting. OpenSmacker always preloads the second clip.
 DATA(0x0069fdec) static unsigned char bSmackNum;
-// DC file statics with no retail reference. Their cells follow Dreamcast's
-// .bss order (bSmackNum, gbPlayedThrough, updateScreen, needsUpdate,
-// bMainDone), which VC6 derives from the names; cl stores neither unless
-// a compiled body refers to it, so this source emits no storage for them.
+// Evidence: DC names these two statics. Neither has a Windows reader.
 DATA(0x0069fdf0) static int gbPlayedThrough;
 DATA(0x0069fdf6) static unsigned char bMainDone;
 }
-// The three video directories (installed Video.vid, the expansion's
-// h3ab_ahd.vid, the selected drive's heroes3.vid) and their entry counts.
-// The disc's are Dreamcast's AnimHeader and numAnim: Dreamcast's
-// DeleteAnimHeaders frees AnimHeader before VideoHeader, as this one frees
-// the disc directory before the installed one, and both names hash into the
-// retail .bss intervals of those cells (docs/vc6/data-layout.md).
-// VideoHeader hashes past GreenShift, outside this unit's uninitialized
-// data. numVideo hashes between BlueBits and GreenShift, where Complete
-// has only numAnim. The installed archive count is before BlueBits.
-// The installed and expansion directory names are inferred.
+// Each archive has its own directory of movie names and offsets.
+//
+// Evidence: DC's DeleteAnimHeaders frees AnimHeader before VideoHeader.
+// The first two Windows frees cover disc then installed directories.
+// Only AnimHeader and numAnim fit the Windows data order.
 DATA(0x0069fde0) AnimHeaderStruct* g_installedSmackIndex;
 DATA(0x0069fde4) int g_armageddonSmackEntryCount;
 DATA(0x0069fe28) AnimHeaderStruct* g_armageddonSmackIndex;
@@ -236,19 +214,12 @@ DATA(0x0069fe40) static int GreenShift;
 DATA(0x0069fe30) static int GreenBits;
 DATA(0x0069fde8) static int BlueShift;
 DATA(0x0069fe38) static int BlueBits;
-// videoPauseStack .. PlayingSmacker are defined with a zero, in this order:
-// retail lays them out behind smackmgr's walk-ordered .bss
-// (docs/vc6/data-layout.md), and Dreamcast's smackmgr.cpp keeps
-// videoPauseStack, its two video handles, insideNextFrame, bSmackSound and
-// PlayingSmacker in .data in the same order.
+// Evidence: DC initializes these globals explicitly in this order.
+// Windows adds a third archive handle.
 DATA(0x0069fe44) int videoPauseStack = 0;
-DATA(0x0069fe48) HANDLE g_expansionVideoFile = NULL;   // VideoShutDown's CloseHandle trio
+DATA(0x0069fe48) HANDLE g_expansionVideoFile = NULL;
 DATA(0x0069fe4c) HANDLE g_installedVideoFile = NULL;
-// LoadAnimHeaders opens the selected drive's heroes3.vid, the expansion's
-// h3ab_ahd.vid and the installed Video.vid. Its three count reads and
-// directory allocations bind each of these handles to the matching rows.
-// The disc's handle is Dreamcast's AnimFile, which Dreamcast's .data keeps
-// after VideoFile as this one follows the installed handle.
+// Evidence: LoadAnimHeaders associates AnimFile with the selected disc.
 DATA(0x0069fe50) HANDLE AnimFile = NULL;
 DATA(0x0069fe54) static int insideNextFrame = 0;  // DC insideNextFrame: reentry latch
 // DC bSmackSound. OpenSmacker publishes whether Miles and user sound are live,
@@ -259,8 +230,7 @@ DATA(0x0069fe58) static int bSmackSound = 0;
 // bool normalization, so the Windows flag is an unsigned char.
 DATA(0x0069fe5c) unsigned char SmackManager::PlayingSmacker = 0;   // SmackDoFrame is allowed
 
-// Separate Smacker and Bink service tails, with canonical service_sounds
-// calls. The WinCE counterpart is a four-byte stub.
+// Only service pending sound requests. The on argument has no effect.
 VA(0x005971b0, 0x3B)
 DC_ADDRESS(0x14ac30, 0x4)
 MAC_ADDRESS(0x25e3f8, 0x6c)
@@ -269,9 +239,7 @@ DC_LOC(75, 28)  // DC stub
 void VideoSoundOnOff(int on)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x68f0a0, unconfirmed in
-    // Complete): each arm picks the playing track, video first, into a local
-    // nothing reads (names ours), the handle a per-track volume call would
-    // take.
+    // Complete): each branch saves the first active clip in a local.
     if (SmackManager::g_playingSmackState.m_smack || SmackManager::g_playingSmackState.m_smack2) {
         Smack* smack = NULL;
         if (SmackManager::g_playingSmackState.m_smack)
@@ -331,9 +299,8 @@ int VideoPlay(int id, int x, int y, int w, int h)
     return SmackManager::PlaySmacker(id, x, y, w, h);
 }
 
-// The WinCE stub records no parameter names. These last three names follow
-// the unchanged arguments' loop, screen-update and frame-advance stores in
-// OpenSmacker; Bink consumes the same loop and screen-update policy.
+// autoDraw lets each decoder refresh the screen after decoding. Only
+// Smacker supports disabling automatic frame advance.
 VA(0x00597570, 0x75)
 DC_ADDRESS(0x14ac3c, 0x4)
 MAC_ADDRESS(0x25e5e4, 0x7c)
@@ -487,10 +454,18 @@ bool VideoPlaying()
     return false;
 }
 
-// The Dreamcast definition is a four-byte stub. Mac 0x25ea64 takes a redraw
-// flag and presents individual rectangles from its indexed conversion buffer.
-// Windows updates the origin before comparing the extents. The Bink overlay
-// blits the decoded surface to the 800x600 client area between Unlock and Lock.
+// The NWC logo fills the 800x600 client area. All other movies combine
+// the changed rectangles into a single screen update.
+//
+// Retail bug: both codecs move the origin before computing the old right
+// and bottom edges. A move left or up can lose part of the update.
+//
+//             1  3  5    10
+//     first         [----)
+//     next    [-)
+//     result  [----)       x = 1, width still 5
+//
+// Evidence: Mac 0x25ea64 presents each rectangle separately.
 VA(0x005979d0, 0x294)
 DC_ADDRESS(0x14ac60, 0x4)
 MAC_ADDRESS(0x25ea64, 0x26c)  // anchor-global
@@ -565,8 +540,8 @@ void VideoDrawRects()
             ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
-            dst.right = 800;
-            dst.bottom = 600;
+            dst.right = SCREEN_WIDTH;
+            dst.bottom = SCREEN_HEIGHT;
             OffsetRect(&dst, pt.x, pt.y);
             src.left = 0;
             src.top = 0;
@@ -602,11 +577,8 @@ void VideoShutDown()
     AnimFile = g_installedVideoFile = g_expansionVideoFile = NULL;
 }
 
-// The base archive's path on the drive the misc.obj install scan selected.
-// That scan walks GetLogicalDrives, writes each candidate letter to
-// g_archiveDriveLetter, and open()s what this function returns; smackmgr's
-// own two loaders then open their third archive from it, the sound loader
-// after swapping the extension for .snd.
+// The install scan tries this path on each candidate drive. The sound
+// loader changes the extension from .vid to .snd.
 //
 // Evidence: get_video_file_name fits the SoD 3.1 jump table.
 VA(0x00597d00, 0x50E)
@@ -820,14 +792,15 @@ void DeleteSoundHeaders()
     }
 }
 
+// Armageddon's Blade looks in its own archive first. Complete checks
+// that archive last, after the installed movies and the disc.
 VA(0x00598790, 0x2AB)
 MAC_ADDRESS(0x25f474, 0x270)
 OD_ADDRESS(0x690b60, 0x2a7)
 Smack* GetSmackFilePtr(char* filename, int trackMask, int videoMode)
 {
     // Dead in retail (never read; SoD 3.1 /Od 0x690b60, unconfirmed in
-    // Complete): each SetFilePointer result stored in a local nothing reads
-    // (name ours).
+    // Complete): each seek saves the returned position.
     int i;
     unsigned long position;
     char name[40];
@@ -928,8 +901,7 @@ void SmackManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-// VideoOpen's DC-proven Boolean flags pass unchanged into this Windows
-// opener.
+// Evidence: VideoOpen passes both of its DC Boolean flags unchanged.
 VA(0x00598af0, 0x385)
 MAC_ADDRESS(0x25f6e4, 0x264)
 OD_ADDRESS(0x691020, 0x2dc)
@@ -957,8 +929,8 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     SmackManager::g_playingSmackState.m_id = id;
     SmackManager::g_playingSmackState.m_smack2 = NULL;
 
-    // Retail bug: compares the stem's address with ""'s, which holds only
-    // because the compiler pools the table's empty literals.
+    // Retail bug: testing the address works only while the compiler shares
+    // one empty string among all the video descriptors and this test.
     if (SmackManager::SmackOptions[id].m_loopStem != "") {
         SmackManager::g_playingSmackState.m_smack2 = GetSmackFilePtr(SmackManager::SmackOptions[id].m_loopStem,
             trackMask, SMACKPRELOADALL);
@@ -1005,15 +977,12 @@ void SmackManager::OpenSmacker(int id, int x, int y, int w, int h, int loop,
     SmackManager::PlayingSmacker = 1;
 }
 
-// SmackManager is a namespace in DC's raw publics (YA functions, 3 globals).
-// Retail VideoDrawCurrentFrame (0x597740) and VideoClose (0x5975f0)
-// expand the draw/close helpers; those bytes prove their Windows guard
-// and store order. The CE CloseSmacker body itself is only rts/nop.
+// Evidence: DC names SmackManager as a namespace. Windows expands the
+// draw and close helpers into VideoDrawCurrentFrame and VideoClose.
 namespace SmackManager {
-// Mac retains this call from VideoDrawCurrentFrame and updates the screen
-// from this body; on Windows it only calls SmackDoFrame and VideoDrawRects
-// owns the screen updates. Defined here, ahead of RestartSmack, as Mac
-// (0x25f948) has it: retail emits it directly ahead of NextSmackerFrame.
+// Decode into the buffer. VideoDrawRects handles screen updates.
+//
+// Evidence: on Mac 0x25f948 also updates the screen.
 VA(0x00598e80, 0x25)
 MAC_ADDRESS(0x25f948, 0xc8)
 OD_ADDRESS(0x6913c0, 0x3a)
@@ -1034,6 +1003,8 @@ void RestartSmack()
     }
 }
 
+// At the end of the main clip, either close the movie or keep looping.
+// A looping movie switches to the second clip if it has one.
 VA(0x00598eb0, 0x193)
 DC_ADDRESS(0x14adfc, 0x4)
 MAC_ADDRESS(0x25fa54, 0x224)
@@ -1071,7 +1042,7 @@ void NextSmackerFrame()
             if (SmackManager::SmackOptions[SmackManager::g_playingSmackState.m_id].m_fadeOut)
                 gpWindowManager->FadeScreen(1, 4, false);
             else
-                gpWindowManager->UpdateScreen(0, 0, 800, 600);
+                gpWindowManager->UpdateScreen();
             return;
         }
         if (SmackManager::updateScreen)
@@ -1118,9 +1089,11 @@ void SetSmackFrame(int frame)
         SmackGoto(SmackManager::g_playingSmackState.m_smack, frame);
 }
 
-// Mac 0:0x25fd84 retains this body; Windows expands it through PlaySmacker.
-// SoD 3.1 /Od 0x691800 is the file-local body: it centres and redraws
-// through its own parameters and keeps only the message and abort flag.
+// Center the clip and pump input until playback finishes. On the first
+// run, ignore attempts to skip the movie. F4 never skips a movie.
+//
+// Evidence: Mac 0x25fd84 and SoD 3.1 /Od 0x691800 retain the modal loop
+// separately. Windows expands it through PlaySmacker.
 MAC_ADDRESS(0x25fd84, 0x24c)
 static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
 {
