@@ -1,4 +1,3 @@
-// 1 function in link order.
 #include "va.h"
 
 #include <string.h>

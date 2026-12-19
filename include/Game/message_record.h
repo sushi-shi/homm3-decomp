@@ -1,4 +1,3 @@
-// Canonical shared message declaration and inline constructor.
 #ifndef HOMM3_MESSAGE_RECORD_H
 #define HOMM3_MESSAGE_RECORD_H
 
@@ -6,12 +5,8 @@
 
 class heroWindow;
 
-// Dreamcast roster: id, codeX, codeY, qualifier, mouseX, mouseY,
-// extra, window, oldX@32, oldY@36 (40 B). The retail frames in
-// widget::send_message/enable are 0x20 B - retail dropped oldX/oldY.
-// The Dreamcast xref graph also proves the default constructor at dc 0x2d58.
-// This is one class shape, not a per-TU optimizer view: the constructor is
-// canonical and VC6 may remove fields overwritten before their first read.
+// The Windows record ends with the parent window. Dreamcast adds
+// oldX and oldY after it.
 struct message {
     int id;
     int codeX;
@@ -22,15 +17,10 @@ struct message {
     int extra;  // Dreamcast message record 0x4821, offset 24.
     heroWindow* window;
 
-    // DC type 0x1020 proves this overload's declaration, but no body or
-    // inline source row has been recovered. Keep the declaration alone;
-    // overview's zero-initialization uses the proven default constructor.
+    // Dreamcast declares this overload. No implementation is known.
     message(int id, int codeX, int codeY, int qualifier,
             int mouseX, int mouseY, int extra, heroWindow* window);
 
-    // RS_CLICK constructs this 32-byte local before setting codeY and
-    // passing it to OnWidgetDeselect. The body zeroes offsets +0 through
-    // +0x1c.
     VA(0x00589190, 0x1c)
     DC_ADDRESS(0x002d58, 0x1a)
     MAC_ADDRESS(0x10e0e4, 0x28)  // RS_CLICK constructor + field stores

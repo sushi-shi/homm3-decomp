@@ -27,7 +27,6 @@ executive::executive()
     dialogReturn = 0;
 }
 
-// gpGeneralText is the canonical TTextResource loaded from genrltxt.txt.
 VA(0x004b0910, 0x79)
 DC_ADDRESS(0x09e520, 0x74)
 MAC_ADDRESS(0x0c3928, 0xdc)
@@ -69,6 +68,12 @@ void executive::ShutDownSystem()
     gpInputManager->Close();
 }
 
+// The nested loop borrows the mouse and window managers. Save their
+// links and those of the other managers before assembling its list.
+//
+// Chinese SoD 3.1 adds the dialog to the outer list at 0x52c16a,
+// adds all three managers to localExec, then removes the dialog through
+// the outer executive at 0x52c215.
 VA(0x004b0a10, 0x10B)
 DC_ADDRESS(0x09e66c, 0x10a)
 MAC_ADDRESS(0x0c3af4, 0x2c0)
@@ -108,6 +113,8 @@ int executive::DoDialog(baseManager* newDialog)
     return localExec.dialogReturn;
 }
 
+// A priority of -1 appends the manager. For equal priorities, existing
+// managers receive messages first.
 VA(0x004b0b20, 0xCB)
 DC_ADDRESS(0x09e778, 0xc0)
 MAC_ADDRESS(0x0c3db4, 0x14c)
@@ -184,6 +191,8 @@ void executive::RemoveManager(baseManager* killManager)
     killManager->nextManager = NULL;
 }
 
+// Keep the adventure screen alive during a nested manager call. Other
+// managers close and reopen. Only a normal return redraws the map.
 VA(0x004b0c70, 0x1D0)
 DC_ADDRESS(0x09e898, 0x118)
 MAC_ADDRESS(0x0c3fc8, 0x258)
