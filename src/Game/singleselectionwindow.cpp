@@ -61,10 +61,12 @@
 // The 260-byte declaration is the path-buffer hypothesis, not extent proof.
 DATA(0x00683238) static char g_mapFileName[260] = "Arrogance.h3m";
 
-// Mutable path buffer passed to strcpy, strcat and strtok. Its 260-byte
-// slot leaves a 253..260-byte bound if the next object opens an 8-aligned
-// contribution. The zero tail does not distinguish storage from padding.
-DATA(0x0068333c) static char g_newGameFileName[260] = "NEWGAME.gm1";
+// The save field starts with the last filename, stripped of its extension.
+//
+// Android exports the NEWGAME.gm1 buffer at 0x292c30. OnKeyPress at
+// 0x1de41c compares the edit text against it. Windows leaves 253..260
+// bytes before the following aligned object. The path limit is inferred.
+DATA(0x0068333c) char lastSaveName[260] = "NEWGAME.gm1";
 
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0069fc2c) char saved_game_filename[351];
@@ -338,8 +340,8 @@ bool SaveValid(const char* filename)
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             strcpy(saved_game_filename, tempText);
-            strcpy(g_newGameFileName, tempText);
-            strcat(g_newGameFileName, suffix);
+            strcpy(lastSaveName, tempText);
+            strcat(lastSaveName, suffix);
             exitFlag = true;
         }
     }
@@ -2420,7 +2422,7 @@ public:
     virtual int OnKeyPress(message& msg)
     {
         int ret = textEntryWidget::OnKeyPress(msg);
-        if (stricmp(GetText(), g_newGameFileName) != 0
+        if (stricmp(GetText(), lastSaveName) != 0
                 && g_scenarioSelectionWindow->currentMap != -1)
             g_scenarioSelectionWindow->SetCurrentMap(-1, true);
         return ret;
@@ -2668,11 +2670,11 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (saveGameMode) {
         Widgets.push_back(new bitmapBorder(
             3, 520 - y, 399, 65, SAVE_GAME_STRIP, "gsstrip.pcx", 0x800));
-        strtok(g_newGameFileName,
+        strtok(lastSaveName,
                DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
         saveGameEdit = new CSaveGameEdit(
             35, 542, 342, 21, 61,
-            g_newGameFileName,
+            lastSaveName,
             "smalfont.fnt", font::WHITE, font::VERT_CENTER_JUSTIFIED,
             NULL, 0, ENTRY_SCENARIO_NAME_1_ID, 0x100, 0, 7, 5);
         Widgets.push_back(saveGameEdit);
@@ -3398,7 +3400,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
     if (IsHost()) {
         GetHeaders(m_fileHeaders);
         scenarioOptionsStarted = true;
-        HighlightFile(g_newGameFileName);
+        HighlightFile(lastSaveName);
         SetCurrentMap(currentMap, false);
     }
 
@@ -4381,7 +4383,7 @@ void TSingleSelectionWindow::setMapHeaders(
         b = false;
         if (saveGameMode || loadMode)
             b = HighlightFile(
-                g_newGameFileName);
+                lastSaveName);
         else
             b = HighlightFile(
                 g_mapFileName);
@@ -5367,13 +5369,13 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         else
             m_currentHeader = &SelectionHeaders[currentMap];
         if (saveGameMode) {
-            strcpy(g_newGameFileName,
+            strcpy(lastSaveName,
                    m_currentHeader->m_setup.cFilename);
-            strtok(g_newGameFileName,
+            strtok(lastSaveName,
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             lastDiff = m_currentHeader->m_setup.difficulty;
         } else if (loadMode) {
-            strcpy(g_newGameFileName,
+            strcpy(lastSaveName,
                    m_currentHeader->m_setup.cFilename);
             lastDiff = m_currentHeader->m_setup.difficulty;
             durationIndex = m_currentHeader->m_setup.turnDuration;
@@ -5393,7 +5395,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         SetHumanSlot();
         MakeHeroFilter();
         if (saveGameMode) {
-            saveGameEdit->SetText(g_newGameFileName);
+            saveGameEdit->SetText(lastSaveName);
             saveGameEdit->Draw();
         }
         msg.id = MESSAGE_WIDGET;
