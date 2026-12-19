@@ -46,8 +46,8 @@ enum type_release_version {
 
 // Random-map settings chosen in the lobby and passed to the generator.
 //
-// Evidence: five setter jumps in SoD 3.1 also identify the release and
-// water types used by the generator and object writers.
+// The lobby sets the number of human and computer positions separately.
+// Each count travels with the number of teams in that group.
 class type_map_generator {
 public:
     // Lobby human seats are 1; computer seats remain zero.
@@ -73,15 +73,15 @@ public:
     type_release_version m_mapVersion;   // +0x4c
 
     type_map_generator(s32 width, s32 height, s32 levels);
-    // SoD 3.1 emits these after the lobby's generateRandomMap, from
-    // 0x67ce70 to 0x67cf90. Each player count travels with its team count.
-    void setComputerPlayers(int players, int teams)
+    // Chinese SoD at 0x67ce70 and 0x67ced0 writes the two count pairs.
+    // The setter names are inferred from the order of the linker jumps.
+    void set_computer_positions(int players, int teams)
     {
         m_computerPlayerCount = players;
         m_computerTeamCount = teams;
     }
     void set_release_version(type_release_version version) { m_mapVersion = version; }
-    void setHumanPlayers(int players, int teams)
+    void set_human_positions(int players, int teams)
     {
         m_humanPlayerCount = players;
         m_humanTeamCount = teams;

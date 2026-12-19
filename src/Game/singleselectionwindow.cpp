@@ -5372,8 +5372,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         type_map_generator request(m_mapSize, m_mapSize, m_mapLevels);
         type_map_creation_bar progress(1);
 
-        request.setHumanPlayers(humanPlayerCount, humanTeamCount);
-        request.setComputerPlayers(computerPlayerCount, computerTeamCount);
+        request.set_human_positions(humanPlayerCount, humanTeamCount);
+        request.set_computer_positions(computerPlayerCount, computerTeamCount);
         request.set_water_level(static_cast<type_map_water>(waterContent));
         request.set_monster_level(monsterStrength);
         request.set_release_version(mapVersion);
