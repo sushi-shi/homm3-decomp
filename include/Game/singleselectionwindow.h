@@ -566,8 +566,10 @@ public:
     // DC names the constructor's timeGetTime snapshot clickTime; retail
     // places it at the first derived dword.
     unsigned long clickTime;  // 0x60
-    // DC loadMode; Complete's constructor separates load and save modes.
-    bool loadMode;  // 0x64
+    // Dreamcast also has a separate loadMode at +0x62. Its constructor
+    // tests loadGameMode (+0xdc) before SetupLoadGameMode, just as
+    // Windows tests +0x64 at 0x57c51b.
+    bool loadGameMode;  // 0x64
     bool saveGameMode;  // 0x65
     // Third mode byte of the run: SortMaps (0x585050) sorts and refills
     // from m_randomMapHeaders when it is set, m_fileHeaders otherwise.

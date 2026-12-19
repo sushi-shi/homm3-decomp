@@ -931,7 +931,7 @@ TSingleSelectionWindow	m_heroPix	HeroPix	normalized	renamed	DC CodeView member l
 TSingleSelectionWindow	m_heroSpecificAbility	heroSpecificAbility	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:495	4	1	
 TSingleSelectionWindow	m_inAdvancedOptions	inAdvancedOptions	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:528	9	1	
 TSingleSelectionWindow	m_inScenarioOptions	inScenarioOptions	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:529	12	1	
-TSingleSelectionWindow	m_loadMode	loadMode	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:459	85	1	
+TSingleSelectionWindow	m_loadMode	loadGameMode	offset	renamed	DC CodeView 0x246e has both loadMode (+0x62) and loadGameMode (+0xdc)	include/Game/singleselectionwindow.h:572	85	1	DC 0x1353cc tests +0xdc before SetupLoadGameMode. Complete 0x57c51b and Chinese SoD 3.1 0x66f36c test +0x64 beside saveGameMode.
 TSingleSelectionWindow	m_lossIcon	LossIcon	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:482	14	1	
 TSingleSelectionWindow	m_mapChanged	mapChanged	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:605	6	1	
 TSingleSelectionWindow	m_mode	mode	normalized	renamed	DC CodeView member list of TSingleSelectionWindow	include/Game/singleselectionwindow.h:544	0	0	
