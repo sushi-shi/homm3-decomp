@@ -1,8 +1,5 @@
-// UniqueSet.h - a set that numbers its items in the order they were first
-// added. Loki h3maped's TUniqueSet<T> (UniqueSet.h): add returns the item's
-// number (h3maped 0x43438c for TObjectType, 0x491eed for std::string);
-// numItems and get read the numbering. The items keep their map order; the
-// numbers keep the insertion order.
+// Give each distinct item a number on its first insertion. The map
+// owns the items. The vector keeps them in insertion order by iterator.
 #ifndef HOMM3_UNIQUESET_H
 #define HOMM3_UNIQUESET_H
 

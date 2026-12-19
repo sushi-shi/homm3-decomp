@@ -1,8 +1,4 @@
-// Uncopyable.h - a base that forbids copying (Loki h3maped). Its inline
-// constructor and RTTI node are linkonce bodies; TTerrainPlacementOp and
-// the line filter TMapLineFilter, shared by the game's random-map
-// generator and the editors, derive from it. The header name is not
-// proven.
+// The terrain painter and map line filter inherit this base in Loki.
 #ifndef HOMM3_UNCOPYABLE_H
 #define HOMM3_UNCOPYABLE_H
 

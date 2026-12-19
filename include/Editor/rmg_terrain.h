@@ -1,4 +1,4 @@
-// Complete-only random-map terrain transition support.
+// Terrain transition settings for the random map generator.
 #ifndef HOMM3_RMG_TERRAIN_H
 #define HOMM3_RMG_TERRAIN_H
 
