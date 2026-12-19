@@ -7338,12 +7338,16 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
         m_progress->increment(1000);
 }
 
-// BuildRoadCostMap and CreateRiver both materialize a separate by-value
-// position immediately before this identical descending binary search.  The
-// same expansion recurs in the surrounding retail RMG corpus, with no retained
-// standalone body.  An ordinary internal helper reproduces that boundary and
-// lets VC6 /Ob2 decide the expansions; Dreamcast has no RMG compiland, so the
-// original spelling and linkage remain provisional.
+// Adds a cell to a search's open list, which is kept sorted by falling
+// cost so that the cheapest cell is at the back:
+//
+//   costs      9  7  7  4  2         a cell of cost 5 goes in before the 4;
+//   positions  a  b  c  d  e  <-     the searches pop from the back
+//
+// Evidence: mark_road_distances and the river searches both materialize a
+// separate by-value position immediately before this descending binary
+// search, with no retained standalone body in the game; the original
+// spelling and linkage are provisional.
 // The search uses one top test with two unconditional back edges in retail.
 // VC6 rotates for (;;) and while (first < last) spellings; while (1) keeps
 // this top test and restores that flow in CreateRiver.
@@ -7373,10 +7377,16 @@ static void insertRmgWorkItem(
     costs.insert(costs.begin() + middle, cost);
 }
 
-// Complete's island-spacing flood uses eight neighbours with costs 2/3,
-// propagating only into the supplied zone. It resets connection metadata
-// as each shorter distance is accepted, without testing terrain or objects.
-// Explicit 2/3 cost branches and public pop_back restore the 0x50 frame and
+// Measures, inside a water zone, how far each cell is from a start cell,
+// for spacing the zone's islands: a straight step costs 2 and a diagonal
+// one 3, so 2 is one cell. The distance goes into the cell's border
+// distance; terrain and objects do not matter.
+//
+//     3 2 3
+//     2 . 2      the cost of each step from the centre
+//     3 2 3
+//
+// Evidence: Explicit 2/3 cost branches and public pop_back restore the 0x50 frame and
 // cost-addition order. Changing both costs to int is byte-identical, so
 // retain the original unsigned declarations. Retail reads both direction
 // components before the current-position values: operator+'s by-value
@@ -7389,13 +7399,10 @@ static void insertRmgWorkItem(
 // Written as the /Od SoD 3.1 game has it (0x60f910, byte-equal at /Od):
 // locals at function scope in its frame order, one cell pointer for the
 // seed, the popped cell and the neighbours, the path cost through
-// get_distance_to_border() and the zone through get_zone_number(), the neighbour bounds
-// as field reads. Both images are exact.
-// VC6 gives insertRmgWorkItem's nested calls (budget - 145) / 3.
-// With three get_square calls at 55, keeping the direction in a
-// separate record costs 58 at each set_distance_to_border. That leaves
-// 461, then 105 less size()'s 42, one short of positions.insert's 64
-// (94.24%). Direct bitfields cost 56 at each setter and leave 64.
+// get_distance_to_border() and the zone through get_zone_number(), the
+// neighbour bounds as field reads. VC6 gives insertRmgWorkItem's nested
+// calls (budget - 145) / 3: with the setter's direct bitfields that leaves
+// positions.insert its 64.
 VA(0x0053F1A0, 0x2C6)
 MAC_ADDRESS(0x240ee4, 0x358)
 OD_ADDRESS(0x60f910, 0x275)
@@ -7438,9 +7445,20 @@ void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, 
     }
 }
 
-// Retail-only: repeatedly seed islands in water areas at least 20 distance
-// units from the current coast. Rebuild the candidate list after each island.
-// Mac 0x24125c..0x2412b4 snapshots the bounds, reads the zone index, then
+// Scatters islands over a water zone. Each cell's distance from the zone's
+// edge is measured first; then, while some cell at least 3 cells inside the
+// map lies 10 cells or more from the edge and from every island so far,
+// one is drawn at random and an island of radius 3 to 6 (larger where
+// there is more room) is raised round it (createWaterZoneIsland). The
+// island's centre then counts as edge for the next draw.
+//
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       ~ water of the zone
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       c an island's centre, at least 10
+//   ~ ~ ~ c ~ ~ ~ ~ ~ ~ ~ ~         cells from the edge and from any
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ c ~ ~         other centre
+//   ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~
+//
+// Evidence: Mac 0x24125c..0x2412b4 snapshots the bounds, reads the zone index, then
 // copies the whole level position into a temporary and keeps only its z:
 // place_object's level-only get_center read. The editor's retail
 // movsd/z-copy prologue now agrees. Mac's perimeter scan copies the position
@@ -7456,17 +7474,9 @@ void type_random_map_generator::floodWaterZoneDistances(type_3d_point position, 
 // scan multiplies level by height (mov eax,[level]; imul eax,[height], game
 // 0x53f6c4, editor 0x4a4b1a) where the reset and selection lookups multiply
 // height by level, and the editor adds the cell base to the scaled index
-// before the cost read (0x4a4b31), as both retail images do (game 99.94 ->
-// 100, editor 99.13 -> 100). Mac copies the whole position once at each of
-// these lookups (0x2415f0..0x241604), the by-value position overload.
-// Measured before that, with a lookup read in place or a pointer of the
-// scan's own: the three-coordinate overload with bare fields, either operand
-// spelling of its product, the generator's forwarder and a cost accessor on
-// the cell were byte-equal; accessor-read x and y in a three-coordinate
-// call or in a by-value cost helper gave the game's product (game 100,
-// editor 99.20), and a named scan cell on top the editor's add (editor 100,
-// game 95.40). Accessor reads inside the by-value overload's own body turn
-// every caller (fill_junction_zone 75.45, 20 game functions lower).
+// before the cost read (0x4a4b31), as both retail images do. Mac copies the
+// whole position once at each of these lookups (0x2415f0..0x241604), the
+// by-value position overload.
 VA(0x0053F470, 0x409)
 MAC_ADDRESS(0x24123c, 0x638)
 VA_AT(h3maped, 0x004a4913, 0x37b)
@@ -7531,40 +7541,36 @@ void type_random_map_generator::populateWaterZoneIslands(type_map_zone* zone)
     }
 }
 
-// Retail 0x544932 handles dry assigned cells near water or another zone.
-// Connection presence, level and guard policy decide whether to separate it.
-// The three clipped rectangles follow the source pattern independently
-// recovered in repairWaterZoneBorders; Complete has no Dreamcast RMG TU.
+// Walls the zones off from each other. A land cell of a zone next to water
+// outside every zone, or next to another zone, asks for an obstacle unless
+// the two zones share a wide (unguarded) connection on the surface; the
+// cells around it lose their path reservation. Underground every border is
+// walled. The crossings that connectZones cuts later are the way through.
+//
+//     zone A    zone B        # obstacle requests on both sides of the
+//     . . . # | # . . .         border; a wide connection's border on
+//     . . . # | # . . .         the surface stays open
+//     . . . # | # . . .
+//
+// The separation radius is always 1.
+//
+// Evidence: Called from prepareZoneConnections (0x544932). The three
+// clipped rectangles follow the pattern of repairWaterZoneBorders.
 // Mac 0x2419ac keeps a separation radius of 1 (r27), reassigned to 1 when a
 // dry cell of another zone is seen (0x241a54..0x241a68), and derives the
 // cell rectangle (position - radius + 1 .. position + radius) and the
 // clearance rectangle (position - radius .. position + radius + 1) from it.
 // The zone's template is read through get_definition(): the editor passes
 // the neighbour's zone in edx and keeps the second scan's row in ebx only
-// with the accessor (93.51 -> 99.92; the game is byte-equal either way).
-// One cell pointer serves the three scans (repairWaterZoneBorders has the
-// pattern): the editor's third scan then multiplies height by level as
-// retail does at 0x4a4f34 (99.92 -> 100; the game stays exact). With a
-// pointer per scan the generator's forwarder and the map's own lookup were
-// byte-equal at all three scans.
-// Game 100.00 (was 92.63): retail keeps the cell's zone index in ebx and the
-// row width in edi. The radius reset (a constant 1 that VC6 folds) follows the
-// connection guard checks in the other-zone branch; placed before the lookup,
-// the width takes ebx and the index stays on the stack, permuting the
-// rectangle registers through all three scans. The editor copy's raw bytes are
-// unchanged by this placement.
+// with the accessor. One cell pointer serves the three scans: the editor's
+// third scan then multiplies height by level as retail does at 0x4a4f34.
+// Retail keeps the cell's zone index in ebx and the row width in edi; the
+// radius reset (a constant 1 that VC6 folds) follows the connection checks
+// in the other-zone branch, where placed before the lookup it lets the width
+// take ebx and permutes the rectangle registers through all three scans.
 // Mac 0x241874 resets radius (0x241a68) before its connection lookup call
-// (0x241a70); the retail Windows bytes are the authority for this order.
-// Failed game probes against the 92.63 baseline: moving the zone index, the
-// bounds, the radius or the nearby.m_z store (flat); moving found ahead of the
-// zone index or the bounds (91.72, 91.84); a bool flag (flat); the
-// repairWaterZoneBorders-style bounds blocks (92.57); a separate clearance
-// rectangle (92.55); scan-2 operand order (90.32); the guard as an else-if
-// (90.41); the progress null check or call removed (91.80, 90.97); get_terrain_ptr
-// overloads (flat). Native flat-cell tests cover the three scan phases and
-// connection policies.
-// Preserve the two separate connection-policy tests at 0x53fa3f..0x53fa58;
-// the ordinary find_connection helper and progress call remain canonical.
+// (0x241a70); the Windows bytes decide this order. The two connection
+// tests are separate at 0x53fa3f..0x53fa58.
 VA(0x0053F880, 0x429)
 MAC_ADDRESS(0x241874, 0x628)
 VA_AT(h3maped, 0x004a4c8e, 0x337)
@@ -7653,10 +7659,22 @@ void type_random_map_generator::markZoneBoundaryObstacles()
         m_progress->increment(1600);
 }
 
-// Mac terrain push_back 0x251f80 has only this caller and placement-rule
-// loading. That caller uses a distinct integer/POD vector for subtypes; the
-// terrain vector retains clear 0x252374 with an element-destruction loop.
-// Keep the shared terrain enum domain instead of collapsing it to int.
+// Closes water passages between zones the template does not connect. A
+// water cell of one zone that another zone's connection flood reached
+// (floodConnectionCosts), next to open land, is filled in: the water of its
+// 3x3 is painted with that land's terrain, the 3x3 asks for obstacles and
+// the 5x5 loses its path reservation. Without this a boat could cross from
+// one zone to another unconnected one.
+//
+//     ~ ~ ~ ~ ~        ~ water of zone B reached from zone A
+//     ~ # # # ~        # turned into land asking for an obstacle
+//     ~ # w # .        w the water cell, . open land beside it
+//     ~ # # # .
+//
+// Evidence: Mac terrain push_back 0x251f80 has only this caller and
+// placement-rule loading. That caller uses a distinct integer/POD vector
+// for subtypes; the terrain vector retains clear 0x252374 with an
+// element-destruction loop, so it keeps the terrain enum type.
 // The enum count-insert body matches retail's folded 0x54d120, including
 // both allocation relocations; vector<int>'s separate admitted body is 0x404200.
 // The editor's jbe after the per-level position count proves an unsigned
@@ -7676,16 +7694,9 @@ void type_random_map_generator::markZoneBoundaryObstacles()
 // of terrains.clear() (0x4ae288), which is placed from this caller.
 // One cell pointer serves the three scans, as in markRiverCoastTarget and
 // populateWaterZoneIslands: the game's third scan then multiplies height by
-// level as retail does at +0x3af (99.96 -> 100; the editor stays exact).
-// It was recorded as C2's phase flag (docs/vc6/phase-flag.md: compile-m
-// gives retail's bytes for phase 0 at every declaration offset); the shared
-// pointer reaches the same bytes without it. With a pointer per scan,
-// reading the third rectangle's position through getX()/getY() (either Y
-// read alone) also gave them; with the shared pointer those reads lower
-// the editor (99.95). Flat or lower before that: each setter written out
-// (both scans), the three-coordinate lookup, the level read from the outer
-// position, a repeated lookup, size() == 0, a reference item, resize(0)
-// and clear() outside the test.
+// level as retail does at +0x3af. It was once recorded as C2's phase flag
+// (docs/vc6/phase-flag.md); the shared pointer reaches the same bytes
+// without it.
 // Written as the /Od SoD 3.1 game has it (0x6107c0): every local declared
 // first in that frame order, the find_connection result named, each skip
 // its own continue and the map, cell and count reads through accessors.
@@ -7797,10 +7808,15 @@ void type_random_map_generator::repairWaterZoneBorders()
     }
 }
 
-// Derived generator vtable 0x640c44 slot 1; the existing base interface
-// fixes the object/by-value-position signature (ret 0x10). Retail expands
-// base registration, increments +0x1110's object-type count, and, for a
-// trigger-bearing prototype, floods the low-word score from its entrance.
+// Places an object of the random map: on the map and in the list, counted
+// for the map's and its zone's limits by type, and, if it has an entrance,
+// every cell's distance to the nearest entrance is brought up to date (2
+// per straight step, 3 per diagonal one, as in floodWaterZoneDistances).
+// The treasure, town and mine placements read that distance to keep their
+// objects apart.
+//
+// Evidence: Derived generator vtable 0x640c44 slot 1; the base interface
+// fixes the object/by-value-position signature (ret 0x10).
 // The descending binary search is written in place, not a call of
 // insertRmgWorkItem: Mac 0x242970..0x2429f8 expands it (middle from
 // last + first, exit on last <= first) while the road and river floods call
@@ -7816,8 +7832,7 @@ void type_random_map_generator::repairWaterZoneBorders()
 // setter (0x6114a0, 0x6114d0). That last pair gives the map editor's
 // mov edx,[slot]; lea ecx,[slot]; inc edx; mov [ecx],edx (0x4a557f), and the
 // whole shape reaches the game's inline split (costs' pop_back expanded,
-// positions' erase called) with no budget pin: game 94.96 and map editor
-// 90.99 -> exact. Mac's frame order (positions, costs, currentPosition,
+// positions' erase called) with no budget pin. Mac's frame order (positions, costs, currentPosition,
 // nextPosition, then the step cost) agrees. Mac compares the step cost with
 // the cell's distance unsigned (cmplw, 0x242960) as get_distance_to_trigger's
 // unsigned result does, and with costs[middle] signed (0x242998).
@@ -7893,9 +7908,26 @@ void type_random_map_generator::place_object(type_object* object, type_3d_point 
     }
 }
 
-// Complete-only connection pass. Reset both costs and predecessor state,
-// seed each zone at its first usable gate (or its last empty candidate),
-// then connect every remaining dry gate and extend the reachable cost set.
+// Joins every reserved cell of each zone into one path network. All costs
+// and path predecessors are reset. Each zone starts from its first free
+// cell (in row order, no object, land unless it is a water zone) that is
+// on a reserved path, or else from the last free cell, which is reserved;
+// floodConnectionCosts measures the zone from there. Every reserved land
+// cell the flood did not reach at no cost is then joined to the network by
+// a wide path (openConnectionPath), and the flood goes on from it.
+//
+//     . . . . . . .        S start, R a reserved cell (an entrance's
+//     . S = = = . .          approach), = the network, - the new path
+//     . . . . | . .
+//     . . . . - - R
+//
+// Retail bug: the start is kept only inside the search, so a zone without
+// a free cell starts from the previous zone's start (for the first zone,
+// from whatever the stack held), measuring that zone again.
+//
+// Evidence: The start is stored only at 0x540731..0x54073f; a sampled
+// 3,000-request run found earlier zones' starts reused in 53 maps and no
+// read before the first store (docs/reference/rmg-undefined-behavior.md).
 // The resetPosition lifetime inside the cell loop keeps separate cost
 // writes and three predecessor registers; hoisting it merges the costs.
 // Mac 0x242b28..0x242c78 scans a whole position (level from the zone's
