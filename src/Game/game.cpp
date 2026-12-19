@@ -2005,6 +2005,8 @@ int game::RandomScan(signed char* whichList, int start, int length,
 {
     TPickANumber picker(start, start + length - 1);
     int id;
+    // Retail bug: on exhaustion Pick returns start - 1. The loop
+    // reads that element before checking the lower bound.
     do {
         id = picker.Pick();
     } while (whichList[id] != scanValue && id >= start);

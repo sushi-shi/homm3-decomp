@@ -57,26 +57,33 @@ OD_ADDRESS(0x4d7680, 0x149)
 DC_LOC(116, 27)
 CSprite::~CSprite()
 {
-    for (int i = 0; i < numSequences; ++i)
+    for (int i = 0; i < numSequences; ++i) {
         delete s[i];
-    if (s)
+    }
+    if (s) {
         delete[] s;
-    if (p)
+    }
+    if (p) {
         delete p;
-    if (p24)
+    }
+    if (p24) {
         delete p24;
-    if (validSeqMask)
+    }
+    if (validSeqMask) {
         delete[] validSeqMask;
+    }
 }
 
-// The reusable clear operation nulls each released pointer. Both DC and
-// Complete destructors instead perform their own final teardown.
+// Dead in retail (never called; SoD 3.1 /Od 0x4d7870, unconfirmed in
+// Complete): unlike the destructor, clear resets the released pointers
+// so the sprite can be reused.
 DC_ADDRESS(0x07234c, 0x8c)
 DC_LOC(147, 30)
 void CSprite::clear()
 {
-    for (int i = 0; i < numSequences; ++i)
+    for (int i = 0; i < numSequences; ++i) {
         delete s[i];
+    }
     if (s) {
         delete[] s;
         s = NULL;
