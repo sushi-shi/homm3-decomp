@@ -187,9 +187,25 @@ class EvidenceTest(unittest.TestCase):
                      "The expansion neutrals follow Conflux.",
                      "A placeholder names its hero, or only a power rank.",
                      "Score columns for the high-score table.",
+                     "The scenario prologue stores its own music selection.",
+                     "Campaign victory triggers a save before the epilogue.",
+                     "The claimed town and its old owner are recorded.",
+                     "Both mine and town claims store the old owner.",
+                     "Claim a free or expendable slot on one side.",
+                     "The initial movement budget includes an extra 1000 points.",
+                     "The AI keeps a resource budget for each player.",
                      "Neutral towns keep their garrison."):
             with self.subTest(text=text):
                 self.assertIsNone(comments.evidence(text))
+
+
+    def test_compiler_and_claim_contexts_still_drop(self):
+        for text in ("The function prologue saves the arguments.",
+                     "The shared epilogue pops the result.",
+                     "The claimed extent runs past this return.",
+                     "The inline budget changes with the include order."):
+            with self.subTest(text=text):
+                self.assertEqual(decide(f"// {text}\nint x;\n").action, "drop")
 
 
 class MixedTest(unittest.TestCase):
