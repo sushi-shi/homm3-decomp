@@ -34,9 +34,8 @@ class LinkDiagnosticsTest(unittest.TestCase):
                 return '', 0
             patches = {
                 'homm3.build.link.retail_clock': lambda: {'FAKETIME': 'retail'},
-                'homm3.build.link.native_crt_linker': lambda link, *_: link,
+                'homm3.build.link.native_crt_linker': lambda link: link,
                 'homm3.build.link.runtime_intact': lambda: True,
-                'homm3.build.link.ICF_SURVIVORS': 'config/retail/no-icf-survivors.tsv',
                 'homm3.build.link.shutil.which': lambda _: 'wine',
                 'homm3.build.link.msvc_dir': lambda: root,
                 'homm3.build.link.find_ci': lambda parent, name: parent / name,
@@ -62,6 +61,24 @@ class LinkDiagnosticsTest(unittest.TestCase):
                 self.assertEqual(main(['--out', str(output), *argv]), 0)
             self.assertEqual(output.with_suffix('.unresolved.txt').read_text(), '')
             return output.with_suffix('.objs.rsp').read_text()
+
+    def test_native_runtime_uses_an_unchanged_copy_of_link(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from homm3.build import link
+        with TemporaryDirectory() as directory, \
+                patch.object(link, 'linker_runtime'), \
+                patch.object(link, 'install_linker_runtime'), \
+                patch.object(link, 'utc_wineserver'), \
+                patch.object(link, 'run_wine', return_value=('native', 0)):
+            original = Path(directory) / 'LINK.EXE'
+            original.write_bytes(b'original')
+            folder = Path(directory) / 'native-crt'
+            folder.mkdir()
+            (folder / link.NATIVE_CRT_LINKER).write_bytes(b'modified')
+            staged = link.native_crt_linker(original, folder=folder)
+            self.assertEqual(staged, folder / link.NATIVE_CRT_LINKER)
+            self.assertEqual(staged.read_bytes(), b'original')
 
     def test_study_link_uses_game_libraries_and_real_startup(self):
         response = self._linked_response(['--study'])

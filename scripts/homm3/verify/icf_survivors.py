@@ -118,7 +118,6 @@ class IcfSection:
     assoc: int = 0               # associated section (selection 5)
     symbol: str | None = None    # the COMDAT symbol (None: associative)
     storage: int | None = None
-    lines: int = 0               # NumberOfLinenumbers: the stated survivors' mark
     checksum: int = 0            # section-definition auxiliary record
 
     @property
@@ -159,9 +158,9 @@ def read_module(name: str, data: bytes) -> Module | None:
     for k in range(nsec):
         base = 20 + optsz + 40 * k
         raw_size, = struct.unpack_from("<I", data, base + 16)
-        relocs, lines = struct.unpack_from("<HH", data, base + 32)
+        relocs, = struct.unpack_from("<H", data, base + 32)
         chars, = struct.unpack_from("<I", data, base + 36)
-        sections.append(IcfSection(name, k + 1, raw_size, relocs, chars, lines=lines))
+        sections.append(IcfSection(name, k + 1, raw_size, relocs, chars))
     module = Module(name, [])
     weak_index: dict[str, int] = {}
     names: dict[int, str] = {}
@@ -220,14 +219,11 @@ def icf_array(modules: Iterable[Module]) -> list[IcfSection]:
 
 def sort_array(array: Sequence[IcfSection],
                keys: dict[tuple[str, int], tuple[int, int]] | None = None) -> list[IcfSection]:
-    """The array after ICF's qsort; `keys` overrides (size, relocs) by ident.
-    Equal keys go by the line-number count, larger first: the tie-break of
-    the link's patched comparator (homm3.build.icf_order), which leaves
-    LINK's order when every count is zero."""
+    """Reproduce LINK's sort on size and relocation count alone."""
     keys = keys or {}
 
-    def key(s: IcfSection) -> tuple[int, int, int]:
-        return (*keys.get(s.ident, s.key), -s.lines)
+    def key(s: IcfSection) -> tuple[int, int]:
+        return keys.get(s.ident, s.key)
 
     return vc6_qsort(array, lambda a, b: (key(a) > key(b)) - (key(a) < key(b)))
 
@@ -551,8 +547,8 @@ def apply_edits(array: list[IcfSection], edits: Iterable[str]) -> list[IcfSectio
 # ------------------------------------------------------- the stated table --
 #
 # `--write-table` writes config/retail/icf-survivors.tsv's rows
-# (homm3.build.icf_order): for each fold group of the verbose link, the copy
-# retail keeps. Retail's body of the group is where retail's own references
+# (homm3.build.icf_order). Each row identifies one copy consistent with
+# the retail position. Retail's body of the group is where its own references
 # to its members land: every relocation of a placed section of the objects
 # that names a member is read in retail's bytes at the section's retail
 # address (link-diff's placement), and the address most members agree on is
@@ -723,7 +719,7 @@ def survivor_table(link: VerboseLink, rsp: Path, candidate: Path):
 
 
 def check_table(rows, candidate: Path) -> list[tuple[object, int | None]]:
-    """For each stated survivor of a link that applied the table: how many
+    """For each group in the reference table, count how many
     of the body's two neighbours in the candidate (0, 1 or 2) are the
     contributions retail has directly around the row's address (None: the
     survivor is not in the map). A row whose body sits between other
@@ -842,10 +838,9 @@ def relink(out: Path) -> Path:
 
 
 TABLE_HEADER = """\
-# MANUALLY MANAGED - retail's /OPT:ICF survivors, one per fold group: the
-# copy (module, COMDAT symbol, LINK's key) whose body retail keeps at
-# `retail`. The link marks each and LINK keeps it (homm3.build.icf_order;
-# docs/reference/link-layout.md, "Fold survivors as a link step").
+# MANUALLY MANAGED - representative members of retail's /OPT:ICF groups.
+# Each row identifies a group in the map. Several members can give the
+# same linked bytes and position. Used only for offline comparisons.
 # Written by `homm3 verify icf-survivors --relink --write-table FILE` and
 # reviewed; rows the rule cannot settle are stated by hand."""
 
@@ -865,11 +860,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="check the model's survivors against the ones the retail image places")
     ap.add_argument("--edits", type=Path, help="array edits to try (drop/move lines) with --retail")
     ap.add_argument("--write-table", type=Path, metavar="FILE",
-                    help="write retail's survivor of every fold group (the rows of "
+                    help="write a representative of every fold group (the rows of "
                          "config/retail/icf-survivors.tsv, homm3.build.icf_order)")
     ap.add_argument("--check-table", type=Path, metavar="FILE",
-                    help="for a link that applied FILE: whether each stated survivor's "
-                         "body sits between the contributions retail has around it")
+                    help="check whether each group in FILE has its "
+                         "retail neighbours in the link map")
     ap.add_argument("--compare-table", type=Path, metavar="FILE",
                     help="compare actual selections to FILE by group member, "
                          "including logs from homm3 link --stock-icf -- /VERBOSE")

@@ -45,7 +45,7 @@ def capture(log: Path, reference: Path) -> tuple[list[icf.IcfSection], dict[Iden
     counts = Counter(s.ident for s in array)
     if any(counts[m] != 1 for g in groups for m in g.members):
         raise ValueError("ambiguous fold member")
-    plain = [replace(s, lines=0, module=s.module if counts[s.ident] == 1
+    plain = [replace(s, module=s.module if counts[s.ident] == 1
                      else f"{s.module}[{s.symbol}]") for s in array]
     if len({s.ident for s in plain}) != len(plain):
         raise ValueError("ambiguous section identities")
@@ -74,8 +74,6 @@ def capture(log: Path, reference: Path) -> tuple[list[icf.IcfSection], dict[Iden
     target = labels(reference)
     if original.keys() != target.keys():
         raise ValueError("the maps must place the same ICF contributions")
-    # Keep only the keys seen by the unmodified comparator, even if the
-    # input log came from the diagnostic link with marked sections.
     return plain, target
 
 
