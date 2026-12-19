@@ -36,6 +36,7 @@ THeroPrototypePropsSecSkillsPage::~THeroPrototypePropsSecSkillsPage()
 // destructor and the message map: the copy the game keeps of the
 // out-of-line `ret 4` bodies, which the four prototype pages' vtable slots
 // reach; the inline empty defaults (CObject::Serialize) share 0x411916.
+VA(0x0045726f, 0x3)
 void THeroPrototypePropsSecSkillsPage::DoDataExchange(CDataExchange* pDX)
 {
     CPropertyPage::DoDataExchange(pDX);

@@ -3,7 +3,7 @@
 # census, manifest or shared-source change.
 # generator: homm3.census.placements
 # exe: h3maped.exe sha256=4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37 size=2134016
-# date: 2026-12-19
+# date: 2026-12-20
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
 rva	size	kind	name	unit	linkage	evidence
 0x00001682	0x1c	func	?count@?$bitset@$09@std@@QBEIXZ	objecttype	external	masked body (28 bytes, 1 relocations) unique at a census start
@@ -129,7 +129,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000078f3	0x59	func	??0?$vector@HV?$allocator@H@std@@@std@@QAE@ABV01@@Z	rmg	external	masked body (89 bytes, 1 relocations) unique at a census start
 0x00007968	0x8	func	??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 0
 0x00007970	0x2b	func	??_GTBlackBox@@UAEPAXI@Z	BlackBox	external	referenced by ??_ETBlackBox@@$4PPPPPPPM@A@AEPAXI@Z at +0x4
-0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000469bb at +0x31
+0x0000799b	0x36	func	??1TBlackBox@@UAE@XZ	BlackBox	external	referenced by 0x000463f4 at +0x31
 0x000079d1	0xb	func	?importText@TTreasure@@$4PPPPPPPM@3AEXPAV?$basic_istream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 1
 0x000079dc	0x8	func	?write@TBlackBox@@$4PPPPPPPM@A@BEXPAVTRawOStream@@H@Z	BlackBox	external	vtable of TBlackBox (RTTI) slot 3
 0x000079e4	0x8	func	?isCustomized@TBlackBox@@$4PPPPPPPM@A@BE_NXZ	BlackBox	external	vtable of TBlackBox (RTTI) slot 5
@@ -377,8 +377,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00029641	0xf	func	?accept@TVCAccumulateCreature@@UBEXPAVTVisitor@TVictoryCondition@@@Z	GameMap	external	masked body (15 bytes, 0 relocations) unique at a census start
 0x00029650	0xf	func	?accept@TRewardExperience@TSeersHut@@UBEXPAVTVisitor@TReward@2@@Z	SeersHut	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 1 identical bodies
 0x0002965f	0x1c	func	??_GTVCAccumulateCreature@@UAEPAXI@Z	GameMap	external	vtable of TVCAccumulateCreature (RTTI) slot 0; ICF-folded with 10 identical bodies
-0x0002967b	0xf	func	?accept@TRewardResource@TSeersHut@@UBEXPAVTVisitor@TReward@2@@Z	SeersHut	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 2 identical bodies
-0x0002968a	0xf	func	?accept@TRewardPrimarySkill@TSeersHut@@UBEXPAVTVisitor@TReward@2@@Z	SeersHut	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 2 identical bodies
+0x0002967b	0xf	func	?accept@TQuestDefeatMonster@@UBEXAAVTVisitor@TQuest@@@Z	Quest	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 2 identical bodies
+0x0002968a	0xf	func	?accept@TQuestBringArtifacts@@UBEXAAVTVisitor@TQuest@@@Z	Quest	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 2 identical bodies
 0x00029699	0xf	func	?accept@TLCLoseTown@@UBEXPAVTVisitor@TLossCondition@@@Z	GameMap	external	masked body (15 bytes, 0 relocations) unique at a census start; ICF-folded with 3 identical bodies
 0x000296a8	0x21	func	?isMonster@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@YA_NABVTGameObject@@@Z	GameMap	external	referenced by ?_reconstructVictoryCondition@_TImpl@TGameMap@@QBE?AV?$auto_ptr@VTVictoryCondition@@@std@@ABUTVictoryConditionData@@@Z at +0x1e3
 0x000296c9	0x3f	func	?isHeroOrTown@?%C:\Dev\Heroes 3 Exp 2\Editor\GameMap.cpp17579874@@YA_NABVTGameObject@@@Z	GameMap	external	masked body (63 bytes, 5 relocations) unique at a census start
@@ -1519,7 +1519,6 @@ rva	size	kind	name	unit	linkage	evidence
 0x00054c85	0x8	func	?onEnableOK@TNonRandomHeroPropsSheet@@WEM@AEXXZ	HeroPropsSheet	external	vtable of TNonRandomHeroPropsSheet (RTTI) slot 0; ICF-folded with 1 identical bodies
 0x00054c8d	0x8	func	?onDisableOK@TNonRandomHeroPropsSheet@@WEM@AEXXZ	HeroPropsSheet	external	vtable of TNonRandomHeroPropsSheet (RTTI) slot 1; ICF-folded with 1 identical bodies
 0x00055acb	0x23	func	??8std@@YA_NPBDABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@@Z	HeroPrototypePropsGeneralPage	external	masked body (35 bytes, 2 relocations) unique at a census start
-0x0005726f	0x3	func	?setStoredHeroID@TRandomHero@@UAEXE@Z	Hero	external	vtable ??_7TRandomHero@@6BTLinkableObject@@@ stored by ??0TRandomHero@@QAE@ABVTObjectType@@W4TPlayer@@@Z slot 2; ICF-folded with 5 identical bodies
 0x00058755	0x98	func	??0TLineTilesetTraits@@QAE@IPBW4TLineShape@@@Z	rmg_support	external	masked body (152 bytes, 4 relocations) unique at a census start
 0x00058d37	0x2f	func	??0TLinePlacementOp@@QAE@PAVTMapLineFilter@@IABV?$TPoint@I@@@Z	rmg_support	external	masked body (47 bytes, 1 relocations) unique at a census start
 0x00058d66	0xfb	func	??RTLinePlacementOp@@QAEXABV?$TPoint@I@@@Z	rmg_support	external	masked body (251 bytes, 3 relocations) unique at a census start
@@ -2683,7 +2682,6 @@ rva	size	kind	name	unit	linkage	evidence
 0x000e5b60	0xf	func	??1CSequence@@AAE@XZ	csequence	external	referenced by ??1CSprite@@UAE@XZ at +0x43
 0x000e5b70	0x22	func	?AddFrame@CSequence@@AAEHPAVCSpriteFrame@@@Z	csequence	external	masked body (34 bytes, 0 relocations) unique at a census start
 0x000e5ba0	0x8d	func	@uncompress@16	uncompr	external	masked body (141 bytes, 5 relocations) unique at a census start
-0x000f3345	0x3	func	?getPContainedObject@TLinkableObject@@UAEPAV1@XZ	Hero	external	vtable ??_7THero@@6BTLinkableObject@@@ stored by ??0THero@@QAE@ABVTObjectType@@W4TPlayer@@@Z slot 1; ICF-folded with 1 identical bodies
 0x000f74b9	0x4a	func	?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ	objecttype	external	masked body (74 bytes, 1 relocations) unique at a census start
 0x000f777f	0x24	func	?seekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z	objecttype	external	masked body (36 bytes, 1 relocations) unique at a census start
 0x000f77a3	0x5	func	?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEPAV12@PADH@Z	resourcemanager	external	vtable of ?$basic_streambuf@DU?$char_traits@D@std@@@std (RTTI) slot 10
