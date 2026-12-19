@@ -53,7 +53,7 @@ ArmyDlg	??1_TStackData@TArmyDlg@@QAE@XZ	100.0000	100.0000	100.0000	0x2738	-
 ArmyDlg	??_GTArmyDlg@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x26bf	-
 ArmyDlg	?DoDataExchange@TArmyDlg@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x2857	tokens1:34bebec49532
 ArmyDlg	?GetMessageMap@TArmyDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x2b0c	tokens1:a47971426437
-ArmyDlg	?OnEnable@TArmyDlg@@IAEXH@Z	100.0000	100.0000	100.0000	0x2f93	tokens1:628b296017f9
+ArmyDlg	?OnEnable@TArmyDlg@@IAEXH@Z	100.0000	100.0000	100.0000	0x2f93	tokens1:607b80a9dc4b
 ArmyDlg	?OnInitDialog@TArmyDlg@@UAEHXZ	100.0000	100.0000	100.0000	0x2b12	tokens1:02f6441b1ef1
 ArmyDlg	?OnKillFocusQtyEdit1@TArmyDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x3138	tokens1:d5e130eb5aaf
 ArmyDlg	?OnKillFocusQtyEdit2@TArmyDlg@@IAEXXZ	100.0000	100.0000	100.0000	0x3140	tokens1:e0ce6a51f4a0
@@ -455,7 +455,7 @@ EditQuestDlg	?OnEditButton@TQuestBringCreaturesDlg@?%C:\Dev\Heroes 3 Exp 2\Edito
 EditQuestDlg	?OnInitDialog@TEditQuestDlg@@MAEHXZ	100.0000	100.0000	100.0000	0x11ca0	tokens1:5b5301c4b099
 EditQuestDlg	?OnInitDialog@TQuestAchieveExperienceLevelDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0xe85c	tokens1:30b538cdd69a
 EditQuestDlg	?OnInitDialog@TQuestAchievePrimarySkillLevelDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0xec38	tokens1:2b29fa7ad979
-EditQuestDlg	?OnInitDialog@TQuestBeASpecificHeroDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0x10926	tokens1:4427dbbed22b
+EditQuestDlg	?OnInitDialog@TQuestBeASpecificHeroDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0x10926	tokens1:fc652b751458
 EditQuestDlg	?OnInitDialog@TQuestBelongToASpecificPlayerDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0x10d46	tokens1:183288df2c2c
 EditQuestDlg	?OnInitDialog@TQuestBringArtifactsDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0xf648	tokens1:6a76ead9cb42
 EditQuestDlg	?OnInitDialog@TQuestBringCreaturesDlg@?%C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp2607015843@@MAEHXZ	100.0000	100.0000	100.0000	0xfe83	tokens1:a52715898bfd
@@ -669,8 +669,8 @@ EditTimedEventGeneralPage	??0TEditTimedEventGeneralPage@@QAE@PAVTEditTimedEventG
 EditTimedEventGeneralPage	??1TEditTimedEventGeneralPage@@UAE@XZ	100.0000	100.0000	100.0000	0x15f4a	tokens1:eca56879c3fa
 EditTimedEventGeneralPage	??_GTEditTimedEventGeneralPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x15f2e	-
 EditTimedEventGeneralPage	?DoDataExchange@TEditTimedEventGeneralPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x16031	tokens1:e5f448f3f611
-EditTimedEventGeneralPage	?GetMessageMap@TEditTimedEventGeneralPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x16141	tokens1:bd32e63b1e6b
-EditTimedEventGeneralPage	?OnChangeNameEdit@TEditTimedEventGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0x169b5	tokens1:e7bb992bcc68
+EditTimedEventGeneralPage	?GetMessageMap@TEditTimedEventGeneralPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x16141	tokens1:dfa45d4321e9
+EditTimedEventGeneralPage	?OnChangeEventNameEdit@TEditTimedEventGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0x169b5	tokens1:40b7f2cd22d8
 EditTimedEventGeneralPage	?OnComputerCheck@TEditTimedEventGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0x16aa9	tokens1:ddb43f20a62b
 EditTimedEventGeneralPage	?OnHumanCheck@TEditTimedEventGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0x16adb	tokens1:15ab8a53648c
 EditTimedEventGeneralPage	?OnInitDialog@TEditTimedEventGeneralPage@@UAEHXZ	100.0000	100.0000	100.0000	0x16147	tokens1:8b265882db57
@@ -1948,7 +1948,7 @@ GameMap	?getPVictoryCondition@TGameMap@@QBEPBVTVictoryCondition@@XZ	100.0000	100
 GameMap	?getPlayerTownRefs@TGameMap@@QBEABV?$set@VTMapObjectRef@@U?$less@VTMapObjectRef@@@std@@V?$allocator@VTMapObjectRef@@@3@@std@@W4TPlayer@@@Z	100.0000	100.0000	100.0000	0x2a40e	tokens1:d93dab30ed25
 GameMap	?getPlayers@TGameMap@@QBEABV?$TArray@VTPlayerInfo@@$07@@XZ	100.0000	100.0000	100.0000	0x2a2c1	tokens1:4e5541269741
 GameMap	?getPrevObjectID@TLayer@TGameMap@@QBEII@Z	100.0000	100.0000	100.0000	0x2b6bc	tokens1:1097fb9dab24
-GameMap	?getRequiredVersion@?A0x751a4a4f43e2eccf@@YA?AW4EGameVersion@@ABVTObjectType@@@Z	100.0000	100.0000	100.0000	0x1ec1f	tokens1:7e3f920db079
+GameMap	?getRequiredVersion@?A0x751a4a4f43e2eccf@@YA?AW4EGameVersion@@ABVTObjectType@@@Z	100.0000	100.0000	100.0000	0x1ec1f	tokens1:cb15b320e0f4
 GameMap	?getRumors@TGameMap@@QBEABV?$vector@VTRumor@@V?$allocator@VTRumor@@@std@@@std@@XZ	100.0000	100.0000	100.0000	0x2a2d9	tokens1:765ebe426828
 GameMap	?getShadowIDAtCell@TLayer@TGameMap@@QBEIIII@Z	100.0000	100.0000	100.0000	0x2b74e	tokens1:696740ca8669
 GameMap	?getShadowIDAtCell@_TImpl@TLayer@TGameMap@@QBEIIII@Z	100.0000	100.0000	100.0000	0x2b767	tokens1:d73ab9e96647
@@ -2071,7 +2071,7 @@ GameMap	?setTimedEvents@_TImpl@TGameMap@@QAEXABV?$vector@VTTimedEvent@@V?$alloca
 GameMap	?setTownOwner@TGameMap@@QAEXW4TPlayer@@_NI@Z	100.0000	100.0000	100.0000	0x2a086	tokens1:9377ff5617a2
 GameMap	?setTownOwner@_TImpl@TGameMap@@QAEXW4TPlayer@@_NI@Z	100.0000	100.0000	100.0000	0x20f95	tokens1:a5fa1c897ab6
 GameMap	?setVersion@TGameMap@@QAEXW4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x2a1a3	tokens1:50d98acc5e53
-GameMap	?setVersion@_TImpl@TGameMap@@QAEXW4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x21319	tokens1:bf42812d90de
+GameMap	?setVersion@_TImpl@TGameMap@@QAEXW4EGameVersion@@@Z	100.0000	100.0000	100.0000	0x21319	tokens1:033593be3658
 GameMap	?setVictoryCondition@TGameMap@@QAEXV?$auto_ptr@VTVictoryCondition@@@std@@@Z	100.0000	100.0000	100.0000	0x29c29	tokens1:18e51552ffa5
 GameMap	?setVictoryCondition@_TImpl@TGameMap@@QAEXV?$auto_ptr@VTVictoryCondition@@@std@@@Z	100.0000	100.0000	100.0000	0x200d2	tokens1:854ae52ca309
 GameMap	?setVisitingHero@TGameMap@@QAEXPBVTHero@@_NI@Z	100.0000	100.0000	100.0000	0x2a038	tokens1:a69083c1796d
@@ -2934,7 +2934,7 @@ MapDoc	__h3cg$MapDoc$static_ctor$allMapDocs	100.0000	100.0000	100.0000	0x5d7fb	-
 MapDoc	__h3cg$MapDoc$static_dtor$TMapDoc__s_kDefaultNewMapParams	100.0000	100.0000	100.0000	0x5ed5b	-
 MapDoc	__h3cg$MapDoc$static_dtor$allMapDocs	100.0000	100.0000	100.0000	0x5d81e	-
 MapEditWnd	??0TError@TMemoryDC@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x5c5ff	-
-MapEditWnd	??0TMapEditWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x695f2	tokens1:b506a0294c48
+MapEditWnd	??0TMapEditWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x695f2	tokens1:6f2478f9594f
 MapEditWnd	??1?$TDCAttributeSelector@H$1?SetBkMode@CDC@@QAEHH@Z@@QAE@XZ	100.0000	100.0000	100.0000	0x6f29a	tokens1:a97b8c79bcb6
 MapEditWnd	??1?$TDCAttributeSelector@H$1?SetROP2@CDC@@QAEHH@Z@@QAE@XZ	100.0000	100.0000	100.0000	0x6f28f	tokens1:dc2547c935ad
 MapEditWnd	??1?$TGDIObjectSelector@VCPen@@@@QAE@XZ	100.0000	100.0000	100.0000	0x6f284	tokens1:a499df6024c1
@@ -2961,7 +2961,7 @@ MapEditWnd	?OnDown@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e171	tokens
 MapEditWnd	?OnEditCopy@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e1b7	tokens1:abbf366e05f5
 MapEditWnd	?OnEditCut@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e188	tokens1:55df2169a57e
 MapEditWnd	?OnEditDelete@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e111	tokens1:aaee2b5fc4b3
-MapEditWnd	?OnEditPaste@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e1cb	tokens1:4ae88739a028
+MapEditWnd	?OnEditPaste@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e1cb	tokens1:c18d51ac3017
 MapEditWnd	?OnEditProperties@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6e0f4	tokens1:4c8c00bc9b8c
 MapEditWnd	?OnHScroll@TMapEditWnd@@IAEXIIPAVCScrollBar@@@Z	100.0000	100.0000	100.0000	0x6cda6	tokens1:6a1c926f1835
 MapEditWnd	?OnHelpWhatsThis@TMapEditWnd@@IAEXXZ	100.0000	100.0000	100.0000	0x6f1d9	tokens1:395b11d9530d
@@ -3178,7 +3178,7 @@ MapEditorText	__h3cg$MapEditorText$static_dtor$pAutoTextBuf$77	100.0000	100.0000
 MapEditorText	__h3cg$MapEditorText$static_dtor$pAutoTextBuf$78	100.0000	100.0000	100.0000	0x68a32	-
 MapEditorText	__h3cg$MapEditorText$static_dtor$pAutoTextBuf$8	100.0000	100.0000	100.0000	0x69036	-
 MapEditorText	__h3cg$MapEditorText$static_dtor$pAutoTextBuf$9	100.0000	100.0000	100.0000	0x69020	-
-MapFrameWnd	??0TMapFrameWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x6f6a2	tokens1:216c8420305f
+MapFrameWnd	??0TMapFrameWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x6f6a2	tokens1:d51e4c24734c
 MapFrameWnd	??1TMapFrameWnd@@UAE@XZ	100.0000	100.0000	100.0000	0x6f926	tokens1:35d80d765380
 MapFrameWnd	??_GTMapFrameWnd@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x6f90a	-
 MapFrameWnd	?GetMessageMap@TMapFrameWnd@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x6fc54	tokens1:288963fc70a5
@@ -3338,16 +3338,16 @@ MapSpecsRumorsPage	??1TMapSpecsRumorsPage@@UAE@XZ	100.0000	100.0000	100.0000	0x7
 MapSpecsRumorsPage	??8@YA_NABVTRumor@@0@Z	100.0000	100.0000	100.0000	0x752b3	-
 MapSpecsRumorsPage	??_GTMapSpecsRumorsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x74a8d	-
 MapSpecsRumorsPage	?DoDataExchange@TMapSpecsRumorsPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0x74b35	tokens1:49ec3af6563c
-MapSpecsRumorsPage	?GetMessageMap@TMapSpecsRumorsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x74b9c	tokens1:0f7646720606
+MapSpecsRumorsPage	?GetMessageMap@TMapSpecsRumorsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0x74b9c	tokens1:5f1f863b5bcc
 MapSpecsRumorsPage	?OnAddRumorButton@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x74d83	tokens1:80d18c9705a9
-MapSpecsRumorsPage	?OnDblClkRumorsList@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75173	tokens1:63e6d04f5a3c
+MapSpecsRumorsPage	?OnDblclkRumorListbox@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75173	tokens1:50475fb89eb4
 MapSpecsRumorsPage	?OnEditRumorButton@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x74eb7	tokens1:2349e447fbc2
 MapSpecsRumorsPage	?OnInitDialog@TMapSpecsRumorsPage@@UAEHXZ	100.0000	100.0000	100.0000	0x74bfa	tokens1:52a13b3d05ed
 MapSpecsRumorsPage	?OnOK@TMapSpecsRumorsPage@@UAEXXZ	100.0000	100.0000	100.0000	0x74ba2	tokens1:3054160dbe3c
 MapSpecsRumorsPage	?OnRemoveAllRumorButton@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x750e2	tokens1:aa8d68c95521
 MapSpecsRumorsPage	?OnRemoveRumorButton@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x74faf	tokens1:90845233213d
-MapSpecsRumorsPage	?OnSelCancelRumorsList@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75154	tokens1:197318dbd83a
-MapSpecsRumorsPage	?OnSelChangeRumorsList@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75135	tokens1:2c87b57677a7
+MapSpecsRumorsPage	?OnSelCancelRumorListbox@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75154	tokens1:27f301c5fade
+MapSpecsRumorsPage	?OnSelChangeRumorListbox@TMapSpecsRumorsPage@@IAEXXZ	100.0000	100.0000	100.0000	0x75135	tokens1:5f6e9740d998
 MapSpecsRumorsPage	?OnVKeyToItem@TMapSpecsRumorsPage@@IAEHIPAVCListBox@@I@Z	100.0000	100.0000	100.0000	0x75178	tokens1:cb2f5374457a
 MapSpecsRumorsPage	?_Eq@?$vector@VTRumor@@V?$allocator@VTRumor@@@std@@@std@@QBE_NABV12@@Z	100.0000	100.0000	100.0000	0x7522f	-
 MapSpecsRumorsPage	?equal@std@@YA_NPBVTRumor@@00@Z	100.0000	100.0000	100.0000	0x7527d	-
@@ -4026,7 +4026,7 @@ NewMapDlg	__h3cg$NewMapDlg$static_ctor$kCollapsedDialogSize	100.0000	100.0000	10
 NewMapDlg	__h3cg$NewMapDlg$static_ctor$kExpandedDialogSize	100.0000	100.0000	100.0000	0x8a795	-
 ObjectHelp	?displayObjectHelp@@YAXABVTObjectType@@@Z	100.0000	100.0000	100.0000	0x8bac3	tokens1:bc392ba800d1
 ObjectPaletteWnd	??0?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	100.0000	100.0000	100.0000	0x8d41e	-
-ObjectPaletteWnd	??0TObjectPaletteWnd@@QAE@PAVCWnd@@PAVTObjectPaletteWndClient@@@Z	100.0000	100.0000	100.0000	0x8bdb9	tokens1:2a4a6bff85d6
+ObjectPaletteWnd	??0TObjectPaletteWnd@@QAE@PAVCWnd@@PAVTObjectPaletteWndClient@@@Z	100.0000	100.0000	100.0000	0x8bdb9	tokens1:b02d8fc26ef8
 ObjectPaletteWnd	??1?$TArray@U_TSlotInfo@TObjectPaletteWnd@@$0P@@@QAE@XZ	100.0000	100.0000	100.0000	0x8d46e	-
 ObjectPaletteWnd	??1?$TDCAttributeSelector@H$1?SetStretchBltMode@CDC@@QAEHH@Z@@QAE@XZ	100.0000	100.0000	100.0000	0x8d271	tokens1:14da31504d59
 ObjectPaletteWnd	??1TObjectPaletteWnd@@UAE@XZ	100.0000	100.0000	100.0000	0x8c03a	tokens1:f81668e2406e
@@ -4807,7 +4807,7 @@ SelectHeroClassDlg	?DoDataExchange@TSelectHeroClassDlg@@MAEXPAVCDataExchange@@@Z
 SelectHeroClassDlg	?GetMessageMap@TSelectHeroClassDlg@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xb8345	tokens1:71ee96f0a07f
 SelectHeroClassDlg	?OnCreate@TSelectHeroClassDlg@@IAEHPAUtagCREATESTRUCTA@@@Z	100.0000	100.0000	100.0000	0xb834b	tokens1:94b522d94984
 SelectHeroClassDlg	?OnDblClkHeroClassList@TSelectHeroClassDlg@@IAEXXZ	100.0000	100.0000	100.0000	0xb8525	tokens1:351177f41ad1
-SelectHeroClassDlg	?OnInitDialog@TSelectHeroClassDlg@@MAEHXZ	100.0000	100.0000	100.0000	0xb8370	tokens1:77f1fbb6814a
+SelectHeroClassDlg	?OnInitDialog@TSelectHeroClassDlg@@MAEHXZ	100.0000	100.0000	100.0000	0xb8370	tokens1:edf8639f80d6
 SelectHeroClassDlg	?OnOK@TSelectHeroClassDlg@@MAEXXZ	100.0000	100.0000	100.0000	0xb84b6	tokens1:b5e304381ae2
 SelectHeroClassDlg	?OnSelCancelHeroClassList@TSelectHeroClassDlg@@IAEXXZ	100.0000	100.0000	100.0000	0xb851a	tokens1:9af9d1b4a61b
 SelectHeroClassDlg	?OnSelChangeHeroClassList@TSelectHeroClassDlg@@IAEXXZ	100.0000	100.0000	100.0000	0xb84ef	tokens1:c7d3be87a01b
@@ -5067,15 +5067,15 @@ TownPropsGeneralPage	??1?$auto_ptr@VTHero@@@std@@QAE@XZ	100.0000	100.0000	100.00
 TownPropsGeneralPage	??1TTownPropsGeneralPage@@UAE@XZ	100.0000	100.0000	100.0000	0xc5458	tokens1:67542aec4f2d
 TownPropsGeneralPage	??_GTTownPropsGeneralPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xc543c	-
 TownPropsGeneralPage	?DoDataExchange@TTownPropsGeneralPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0xc5728	tokens1:d92d6214489b
-TownPropsGeneralPage	?GetMessageMap@TTownPropsGeneralPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xc580c	tokens1:cae1203e19a2
-TownPropsGeneralPage	?OnAddHeroButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc5e7b	tokens1:4afe513a95f8
+TownPropsGeneralPage	?GetMessageMap@TTownPropsGeneralPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xc580c	tokens1:371e71ab1045
 TownPropsGeneralPage	?OnChangeNameEdit@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc61e5	tokens1:cbfd8992a3e0
 TownPropsGeneralPage	?OnCustomizeCheck@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc623f	tokens1:b1475498c920
-TownPropsGeneralPage	?OnEditHeroButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc5fdf	tokens1:9af617594af9
 TownPropsGeneralPage	?OnInitDialog@TTownPropsGeneralPage@@UAEHXZ	100.0000	100.0000	100.0000	0xc5812	tokens1:9ce6ba456637
 TownPropsGeneralPage	?OnOK@TTownPropsGeneralPage@@UAEXXZ	100.0000	100.0000	100.0000	0xc5d59	tokens1:854c24256871
-TownPropsGeneralPage	?OnRemoveHeroButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc6173	tokens1:c23763db80e2
-TownPropsGeneralPage	?OnSelChangePlayerCombo@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc62d6	tokens1:18ce74d96556
+TownPropsGeneralPage	?OnSelChangePlayerCombo@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc62d6	tokens1:2589d9cfb032
+TownPropsGeneralPage	?OnVisitingAddButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc5e7b	tokens1:3727d3803596
+TownPropsGeneralPage	?OnVisitingEditButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc5fdf	tokens1:ee506bcf43c3
+TownPropsGeneralPage	?OnVisitingRemoveButton@TTownPropsGeneralPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc6173	tokens1:229de2016226
 TownPropsGeneralPage	?_createHero@TTownPropsGeneralPage@@AAEPAVTHero@@XZ	100.0000	100.0000	100.0000	0xc553e	tokens1:919e1b8c6fa4
 TownPropsGeneralPage	?_getNewTown@TTownPropsGeneralPage@@AAEPAVTTown@@XZ	100.0000	100.0000	100.0000	0xc56e6	tokens1:b8b65d30081e
 TownPropsGeneralPage	?_getOldTown@TTownPropsGeneralPage@@ABEPBVTTown@@XZ	100.0000	100.0000	100.0000	0xc56a4	tokens1:6f6dfd5ebeed
@@ -5105,17 +5105,17 @@ TownPropsTimedEventsPage	??1TTownPropsTimedEventsPage@@UAE@XZ	100.0000	100.0000	
 TownPropsTimedEventsPage	??8TTimedEvent@TTown@@QBE_NABV01@@Z	100.0000	100.0000	100.0000	0xc8662	-
 TownPropsTimedEventsPage	??_GTTownPropsTimedEventsPage@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xc7986	-
 TownPropsTimedEventsPage	?DoDataExchange@TTownPropsTimedEventsPage@@MAEXPAVCDataExchange@@@Z	100.0000	100.0000	100.0000	0xc7bc2	tokens1:0bc3dfae286b
-TownPropsTimedEventsPage	?GetMessageMap@TTownPropsTimedEventsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xc7c4d	tokens1:c03f31009e2d
-TownPropsTimedEventsPage	?OnAddEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc7e3a	tokens1:7933dba4339e
-TownPropsTimedEventsPage	?OnDblClkEventsList@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8339	tokens1:267ce02db5a5
-TownPropsTimedEventsPage	?OnEditEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc7f98	tokens1:6f8eaf8cdc90
+TownPropsTimedEventsPage	?GetMessageMap@TTownPropsTimedEventsPage@@MBEPBUAFX_MSGMAP@@XZ	100.0000	100.0000	100.0000	0xc7c4d	tokens1:23594e0f14b9
+TownPropsTimedEventsPage	?OnAddEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc7e3a	tokens1:a09236bbcaed
+TownPropsTimedEventsPage	?OnDblClkEventList@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8339	tokens1:7232f86bd0db
+TownPropsTimedEventsPage	?OnEditEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc7f98	tokens1:1f51c3af5e33
 TownPropsTimedEventsPage	?OnInitDialog@TTownPropsTimedEventsPage@@UAEHXZ	100.0000	100.0000	100.0000	0xc7c53	tokens1:e38c6d659e5e
-TownPropsTimedEventsPage	?OnMoveDownButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc843c	tokens1:5d5a06327960
-TownPropsTimedEventsPage	?OnMoveUpButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8385	tokens1:54e6f8946d4b
+TownPropsTimedEventsPage	?OnMoveDownButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc843c	tokens1:209ea673357b
+TownPropsTimedEventsPage	?OnMoveUpButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8385	tokens1:a6cae7c79f7a
 TownPropsTimedEventsPage	?OnOK@TTownPropsTimedEventsPage@@UAEXXZ	100.0000	100.0000	100.0000	0xc7de6	tokens1:2480cecc2037
 TownPropsTimedEventsPage	?OnRemoveAllEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8203	tokens1:57d074bbc2b7
-TownPropsTimedEventsPage	?OnRemoveEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc80ad	tokens1:1f9a8a60e54c
-TownPropsTimedEventsPage	?OnSelChangeEventsList@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8258	tokens1:dcac4bef669f
+TownPropsTimedEventsPage	?OnRemoveEventButton@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc80ad	tokens1:d0f73d83dddb
+TownPropsTimedEventsPage	?OnSelChangeEventList@TTownPropsTimedEventsPage@@IAEXXZ	100.0000	100.0000	100.0000	0xc8258	tokens1:426f1d24c613
 TownPropsTimedEventsPage	?OnVKeyToItem@TTownPropsTimedEventsPage@@IAEHIPAVCListBox@@I@Z	100.0000	100.0000	100.0000	0xc833e	tokens1:9668b48fd131
 TownPropsTimedEventsPage	?_Eq@?$vector@VTTimedEvent@TTown@@V?$allocator@VTTimedEvent@TTown@@@std@@@std@@QBE_NABV12@@Z	100.0000	100.0000	100.0000	0xc85ce	-
 TownPropsTimedEventsPage	?_addToEventListBox@TTownPropsTimedEventsPage@@AAEHI@Z	100.0000	100.0000	100.0000	0xc7a4c	tokens1:f08605e5c632
