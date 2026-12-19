@@ -547,7 +547,8 @@ rva	size	kind	library	member	section	symbol	evidence	ownership
 0xf307b	55	alias	LIBCMT.LIB	initnum.obj	5	_fix_grouping	pinned native section bytes and all named relocations verify; folded copy, no additional body ownership	-
 0xf30b2	78	code	LIBCMT.LIB	initmon.obj	8	__free_lc_lconv	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0xf3100	581	code	LIBCMT.LIB	initctyp.obj	2	___init_ctype	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
-0xf3345	3	alias	LIBCMT.LIB	matherr.obj	2	__matherr	pinned native section bytes and all named relocations verify; folded copy, no additional body ownership	source
+0xf3345	3	code	LIBCMT.LIB	initcoll.obj	1	___init_collate	complete pinned native section: every byte verifies; it follows initctyp.obj as in the game, and the linkable object's out-of-line contained-object accessors fold onto it	whole-section
+0xf3345	3	alias	LIBCMT.LIB	matherr.obj	2	__matherr	pinned native section bytes and all named relocations verify; folded copy, no additional body ownership	-
 0xf3348	381	code	LIBCMT.LIB	getqloc.obj	127	___get_qualified_locale	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0xf34c5	88	code	LIBCMT.LIB	getqloc.obj	129	_TranslateName	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0xf351d	135	code	LIBCMT.LIB	getqloc.obj	130	_GetLcidFromLangCountry	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section

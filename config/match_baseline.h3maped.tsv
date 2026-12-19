@@ -2337,7 +2337,6 @@ Hero	?getBHasArtifact@THero@@QBE_NW4TArtifact@@@Z	100.0000	100.0000	100.0000	0x4
 Hero	?getHeroID@TBasicHero@@UBE?AW4THeroID@@XZ	100.0000	100.0000	100.0000	0x4ad60	tokens1:74d8989f9384
 Hero	?getHeroID@THeroPlaceholder@@UBE?AW4THeroID@@XZ	100.0000	100.0000	100.0000	0x4aea1	tokens1:4efab9005560
 Hero	?getHeroID@TIdentifiedHero@@UBE?AW4THeroID@@XZ	100.0000	100.0000	100.0000	0x4c03e	tokens1:3c3c36a03d73
-Hero	?getPContainedObject@TLinkableObject@@UAEPAV1@XZ	-	100.0000	100.0000	0xf3345	-
 Hero	?getStoredHeroID@TIdentifiedHero@@UBEEXZ	100.0000	100.0000	100.0000	0x4c053	tokens1:0b1cb5f08724
 Hero	?getStoredHeroID@TRandomHero@@UBEEXZ	100.0000	100.0000	100.0000	0x4bf12	tokens1:f220d1a8b0f7
 Hero	?getTypeName@TNonRandomHero@@$4PPPPPPPM@A@BE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ	100.0000	100.0000	100.0000	0x461bf	-

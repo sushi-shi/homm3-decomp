@@ -80,14 +80,14 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 **GOG Complete map editor `h3maped.exe`: 100.00% matched (MAX)**
 
-- Functions exact: 6,161 / 6,161 (100.0%)
-- The current build matches **6,273 / 6,274 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
+- Functions exact: 6,160 / 6,160 (100.0%)
+- The current build matches **6,273 / 6,273 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 390 breaks in code order; 70 differing bytes in placed code; 4 bytes of data with no retail counterpart; 844 uninitialized statics at the wrong address; 73 differing padding bytes; section sizes 248 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
 - Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): 1,136,886 bytes differ from retail.
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,160 exact (100.00%), HIST 6,161 exact (100.00%).
+Weighted by size over 821,517 bytes of code. CUR 6,160 exact (100.00%), HIST 6,160 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
@@ -103,7 +103,7 @@ Weighted by size over 821,520 bytes of code. CUR 6,160 exact (100.00%), HIST 6,1
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
-| `game`       |   164 | 5544 / 5544 (100.0%) |   100.00% |
+| `game`       |   164 | 5543 / 5543 (100.0%) |   100.00% |
 | `rmg`        |     6 |   481 / 481 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    12 |     56 / 56 (100.0%) |   100.00% |
 | `codec`      |     4 |     54 / 54 (100.0%) |   100.00% |
@@ -113,7 +113,7 @@ The code inventory records separate checks for library and compiler-generated co
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,577 |    2,577 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,578 |    2,577 |  259,416 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     4,394 |      518 |   47,687 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
