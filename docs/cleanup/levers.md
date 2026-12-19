@@ -952,11 +952,14 @@ is gone as well.
   order. Both bodies are exact.
 - **`advManager::CombatMonsterEvent` (events.cpp)**: the checked dividend
   described above now carries its `FLAGGED FOR CLEANUP` note.
-- **townmgr.cpp's .bss names**: eighteen data names (seven unreferenced
-  cells, the tavern, guild and outline state) exist only because they put
-  retail's .bss walk in order; no native spelling survives. Flagged, with a
-  Dead in retail heading on the unreferenced block. They serve the linked
-  image's data layout, not a function's bytes.
+- **Town screen globals in `townmgr.cpp`**. Eleven private names fit
+  Complete's `.bss` order. Calls and data references identify their roles
+  in recruitment, the tavern, the guild, the blacksmith, the shipyard and
+  town selection. Four more fitted names model two eight-byte gaps with
+  no known readers. The three explicit zeroes after `townCheat` occupy
+  another twelve bytes in definition order regardless of spelling. See
+  [the Windows layouts](../reference/link-layout.md#recovering-the-town-screen-declarations-from-two-windows-layouts)
+  for the evidence and the limits on recovering the original spellings.
 - **cspriteframe.h's Draw facades in class** (c9883d58c, two
   order_placements rows): kept in class against Dreamcast's out-of-class
   lines 147..200 because behind the class h3ccmped's
