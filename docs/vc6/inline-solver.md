@@ -312,7 +312,8 @@ Leads worth native evidence:
 
 - `townManager::Main`: `DoSkeletonTransformer` costs 167 and is expanded at
   budget 8377; only a body of 175 or more (never saved) leaves retail's
-  call, i.e. retail's helper is at least 8 tuples heavier.
+  call. The [recovered hero ID type and strip test](../cleanup/levers.md#townmanagerdoskeletontransformer-braces-gamesetupdynamicstuff-lane-fa-2026-12-11)
+  now preserve the call with the original single-statement arms.
 - `oldmain`: about eleven free candidate calls after `ShowProgressBar();`
   (src/Game/kb.cpp:1285) and before the campaign-file string's destructor keep
   the four `DrawProgressCount` calls out of line (cb window 2939..2987);

@@ -4723,64 +4723,8 @@ void townManager::doUniversity()
     }
 }
 
-// The Skeleton Transformer, Necropolis' creature converter. The dialog
-// works on ONE army: the visiting hero's if the town has one, the town
-// garrison's otherwise - and the garrison's regardless when the page's
-// selected strip is the town's own, which is the second, overriding
-// test. The window is a plain stack local.
-
-// Coming back, the page's whole selection is dropped: both remembered
-// strips have their current slot parked at -2, both live strips redraw
-// with nothing divided out, and the four selection members go back to
-// their idle values before the status widget is dimmed.
-// Dreamcast townmgr.cpp:5709..5722 records the structure below: the
-// if/else arms are single unbraced statements (5709 -> 5710 and 5712, scope
-// depth 1 -> 2), the strip test is one braced `if` (5713 -> 5715, depth
-// 1 -> 3) and the window sits in its own block (5719..5722 at depth 1, the
-// destructor on 5722). Dreamcast's PollSound on 5726 is console code.
-// Open: retail keeps this body out of line in Main, whose budget at the site
-// is 8332, so C1 did not save it: Complete's body cost 175 tuples or more.
-// This form costs 167 and Main expands it (99.47 -> 96.51), so Complete's
-// body held at least 8 tuples that Dreamcast's does not and that leave no
-// bytes here or on Mac (exact with this form). Dreamcast-consistent
-// spellings measured: `srcStrip != NULL &&` 169, nested unbraced strip ifs
-// 170, a NULL initialiser 171, the first and third together 173. None is
-// evidenced, none reaches 175, none is adopted.
-// 2026-12-05: release checks of currTown at entry and transformGroup before
-// the window (184) keep the call and give Main 99.47%, not 100%: Main's
-// calls then equal retail's, but its code is four bytes short (every jump
-// table 4 lower) and the HALL_ICON HasBuilding expansions pick the other
-// operand order (retail `mov eax,esi; and eax,[mask]`). Not adopted.
-// 2026-12-06: retail expands the other small bodies with a destructible
-// local at their sites in this unit (showBuildingInfo cb 119 twice in Main,
-// create_popup_bank 158), so the save limit, not exception state, is what
-// keeps this one a call. Dreamcast's rows leave no room for another
-// statement: 5706..5708, 5714, 5716..5718, 5720 and 5723 are the opening
-// brace, the declaration, blank lines and block braces, and its only memory
-// local is skeleton_window. The 167 tuples are 10 for the prologue, 12 + 22
-// + 4 + 16 for the hero/town choice, 21 + 13 + 1 for the strip override,
-// 4 + 25 + 13 + 3 for the window block, 8 + 8 for the two calls and 7 for
-// the exit. By that listing a member read is 4 tuples and a member call 7,
-// so three reads through accessors would reach 176; no native build names
-// a townManager or town accessor used here, and none was tried.
-// 2026-12-06 (lane OA): keeping this body out of line (auto_inline diagnostic)
-// gives Main 99.47: calls agree; jump tables 4 lower and the hall chain's
-// first two HasBuilding tests take regalloc.md's form B in retail.
-// 2026-12-07 (lane FW): the NULL initialiser, `srcStrip != NULL` and braces
-// around the two choice arms cost 177 and keep the call (Main 99.47, the same
-// residue). Not adopted: Dreamcast records those arms unbraced and the
-// spelling does not finish Main.
-// 2026-12-10: the /Od build (od 0x6ecbe0) initialises transformGroup to
-// NULL; with it this body costs 171 (`vc6 states --knob inline`), four
-// short of the 175 that keeps it out of line in Main.
-// 2026-12-11: `long` town hero ids would add 2 here but turn
-// type_AI_player::buy_creatures into 90.87, so the ids stay int.
-// FLAGGED FOR CLEANUP (accepted for 100%): the braces around the two choice
-// arms (2026-12-11). They cost 2 tuples each and bring the body to exactly
-// 175, which keeps it a call in Main; with the sized bitNumber declaration
-// Main is then 100%. Dreamcast records both arms unbraced; the /Od build
-// cannot show braces. Cleanup target: what Complete's body really holds
-// for those four tuples.
+// Use the visiting hero's army unless the player selected the garrison.
+// Close the window before clearing the selection and redrawing the town.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
@@ -4789,13 +4733,12 @@ DC_LOC(5705, 23)
 void townManager::DoSkeletonTransformer()
 {
     armyGroup* transformGroup = NULL;
-    if (currTown->occupyingHero >= 0) {
+    if (currTown->occupyingHero >= 0)
         transformGroup = &gpGame->GetHero(currTown->occupyingHero)->heroArmy;
-    } else {
+    else
         transformGroup = &currTown->get_army();
-    }
 
-    if (srcStrip && srcStrip == garrisonStrip) {
+    if (srcStrip != NULL && srcStrip == garrisonStrip) {
         transformGroup = &currTown->get_army();
     }
 
