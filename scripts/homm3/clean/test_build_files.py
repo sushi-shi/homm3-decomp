@@ -139,7 +139,7 @@ class RetailToolTest(unittest.TestCase):
         imported |= {node.module.split(".")[0] for node in ast.walk(tree)
                      if isinstance(node, ast.ImportFrom) and node.module}
         self.assertFalse(imported - {"__future__", "argparse", "hashlib", "re", "struct",
-                                     "sys", "pathlib"})
+                                     "sys", "pathlib", "tempfile", "subprocess"})
 
     def test_images_are_filled_in(self):
         text = build_files.retail_tool(ROOT, model.workspace(standalone=True))

@@ -19,22 +19,14 @@ build needs of them is rebuilt here from the executables you own:
 
 and into OUT (default: `retail/` at the top of the tree, which Git ignores):
 
-  imports/*.lib   for the game, the import libraries of the vendor DLLs
-                  (Miles mss32, Smacker smackw32, Bink binkw32, IFC20),
-                  whose SDK libraries are not part of the tree: one import
-                  member per name the game's import table holds, in the old
-                  long format, so every name links as the game spells it
-                  (`_AIL_startup@0`, `?Close@CImmProject@@QAEXXZ`);
+  imports/*.lib   import libraries for Miles, Smacker, Bink and IFC20.
+                  With --vc6-lib, Bink and IFC20 use VC6's short format.
   <image>.stamp   the SHA-256 of the executable the files came from.
 
 Each executable must be the pinned build (IMAGES: size and SHA-256 of the
 GOG Complete 4.0 programs); --no-check accepts another. Nothing is read
 from a vendor DLL. Standard library only.
 
-The decomp tree keeps this file as homm3.build.retail_inputs, whose
-builders homm3.build.resources (which stages the files in a temporary
-folder instead) and homm3.build.import_libraries share; `homm3 clean`
-copies it into the clean tree with IMAGES filled in.
 """
 from __future__ import annotations
 
@@ -42,14 +34,13 @@ import argparse
 import hashlib
 import re
 import struct
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 #: image key -> {"program", "size", "sha256", "script" (tree path of its
 #: resource script), "vendor" (the DLLs whose import libraries it needs)}.
-#: Empty in the decomp tree; `homm3 clean` fills it in from
-#: config/project.toml, homm3.build.resources.SCRIPTS and
-#: homm3.build.import_libraries.VENDOR_DLLS.
 IMAGES: dict[str, dict] = {}
 
 RT_CURSOR, RT_BITMAP, RT_ICON = 1, 2, 3
@@ -357,7 +348,10 @@ def write_long_library(path: Path, dll: str, hints: dict[str, int]) -> Path:
     """Write `dll`'s long-format import library: the two linker members
     (LINK reads the second, sorted one), then the members, each named for
     the DLL."""
-    members = long_members(dll, hints)
+    return _write_archive(path, dll, long_members(dll, hints))
+
+
+def _write_archive(path: Path, dll: str, members: list[tuple[bytes, list[str]]]) -> Path:
     if len(f"{dll}/") > 16:
         raise ValueError(f"{dll}: member name needs a long-names member")
     symbols = [(name, index) for index, (_body, names) in enumerate(members) for name in names]
@@ -385,11 +379,51 @@ def write_long_library(path: Path, dll: str, hints: dict[str, int]) -> Path:
     return path
 
 
+def short_library(path: Path, dll: str, hints: dict[str, int], librarian: Path) -> Path:
+    """Let the VC6 librarian generate the three common COFF members of
+    this DLL, then use short import records for the client symbols.
+
+    LIB /DEF alone renumbers the hints starting at zero. They are indices
+    in the vendor's full export table. The game imports only part of it.
+    """
+    base = Path(dll).stem
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        definition = Path(tmp) / "exports.def"
+        names = sorted(hints)
+        definition.write_text(f"LIBRARY {base}\nEXPORTS\n" + "\n".join(names) + "\n",
+                              encoding="ascii")
+        subprocess.run([str(librarian), "/nologo", "/machine:ix86", "/def:exports.def",
+                        f"/name:{dll}", "/out:exports.lib"], cwd=tmp, check=True)
+        archive = (Path(tmp) / "exports.lib").read_bytes()
+    # The archive has two directory members before the descriptor, null
+    # descriptor and null thunk. Retain the librarian's objects verbatim.
+    members = []
+    offset = 8
+    for symbol in (None, None, f"__IMPORT_DESCRIPTOR_{base}",
+                   "__NULL_IMPORT_DESCRIPTOR", f"\x7f{base}_NULL_THUNK_DATA"):
+        size = int(archive[offset + 48:offset + 58])
+        offset += 60
+        body = archive[offset:offset + size]
+        if symbol:
+            if symbol.encode("ascii") + b"\0" not in body:
+                raise ValueError(f"{dll}: missing import library member {symbol}")
+            members.append((body, [symbol]))
+        offset += size + (size & 1)
+    for name in names:
+        # A C++ static data member has a storage-class digit after @@.
+        data = bool(re.match(r"^\?\w+@\w+@@[0-2]", name))
+        strings = f"{name}\0{dll}\0".encode("ascii")
+        header = struct.pack("<HHHHIIHH", 0, 0xffff, 0, 0x14c, 0,
+                             len(strings), hints[name], 4 | data)
+        symbols = ["__imp_" + name] if data else [name, "__imp_" + name]
+        members.append((header + strings, symbols))
+    return _write_archive(path, dll, members)
 
 
-def vendor_libraries(data: bytes, dlls, directory: Path) -> list[Path]:
-    """One long-format import library per DLL of `dlls`, named for the DLL
-    in lower case (`binkw32.lib`), with the image's import names and hints."""
+
+def vendor_libraries(data: bytes, dlls, directory: Path,
+                     librarian: Path | None = None) -> list[Path]:
+    """Build import libraries from the game's import names and hints."""
     table = import_table(data)
     directory.mkdir(parents=True, exist_ok=True)
     out = []
@@ -401,7 +435,17 @@ def vendor_libraries(data: bytes, dlls, directory: Path) -> list[Path]:
         if any(isinstance(name, int) for name, _hint in rows):
             raise ValueError(f"{dll}: imports by ordinal")
         library = directory / f"{Path(dll).stem.lower()}.lib"
-        write_long_library(library, dll, {name: max(hint, 0) for name, hint in rows})
+        hints = {name: max(hint, 0) for name, hint in rows}
+        if dll.lower() == "ifc20.dll":
+            # The compiler emits the enclosure overload even though the
+            # final link discards its caller. The IFC 2.0.3 SDK lists it
+            # at index 124 in the vendor's export table.
+            hints.setdefault("?ChangeParameters@CImmEnclosure@@QAEHPBUtagRECT@@"
+                             "JJKKKKKKPAVCImmEffect@@J@Z", 124)
+        if librarian and dll.lower() in ("binkw32.dll", "ifc20.dll"):
+            short_library(library, dll, hints, librarian)
+        else:
+            write_long_library(library, dll, hints)
         out.append(library)
     return out
 
@@ -414,7 +458,7 @@ def tree_root() -> Path:
 
 
 def extract(key: str, exe: Path, out: Path, check: bool = True,
-            root: Path | None = None) -> list[Path]:
+            root: Path | None = None, librarian: Path | None = None) -> list[Path]:
     """Write what image `key` needs of its executable `exe`: the files its
     resource script names beside the script in the tree at `root` (default:
     this tree), the vendor import libraries and the stamp into `out`."""
@@ -434,7 +478,7 @@ def extract(key: str, exe: Path, out: Path, check: bool = True,
         target.write_bytes(payload)
         written.append(target)
     if spec.get("vendor"):
-        written += vendor_libraries(data, spec["vendor"], out / "imports")
+        written += vendor_libraries(data, spec["vendor"], out / "imports", librarian)
     out.mkdir(parents=True, exist_ok=True)
     stamp = out / f"{key}.stamp"
     stamp.write_text(f"{digest}  {exe.name}\n")
@@ -453,6 +497,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="directory of the import libraries and stamps (default: "
                              "retail/ at the top of the tree); the resource files go "
                              "beside their scripts")
+    parser.add_argument("--vc6-lib", type=Path,
+                        help="VC6 RTM librarian for Bink and IFC20")
     parser.add_argument("--no-check", action="store_true",
                         help="accept executables that are not the pinned builds")
     args = parser.parse_args(argv)
@@ -462,9 +508,10 @@ def main(argv: list[str] | None = None) -> int:
                      + ", ".join(f"--{key}" for key in IMAGES))
     try:
         for key, exe in chosen.items():
-            files = extract(key, exe, args.out, check=not args.no_check)
+            files = extract(key, exe, args.out, check=not args.no_check,
+                            librarian=args.vc6_lib.resolve() if args.vc6_lib else None)
             print(f"[retail_inputs] {key}: {len(files)} files from {exe}")
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"[retail_inputs] ERROR: {error}", file=sys.stderr)
         return 1
     return 0
