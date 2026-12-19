@@ -802,6 +802,23 @@ handler restores the whole briefing object. The header sites remain
 inferred. The combination with the multiplayer connection prototypes
 also recovered the briefing but changed `army::do_attack`.
 
+## The bottom-view quantity stream
+
+The two SoD 3.1 builds constrain different parts of the include order.
+Chinese SoD emits `std::ends` at 0x4984c0, before the `ostrstream`
+constructor at 0x4984f0. Reading `<strstream>` first reverses them.
+English SoD retains the one-element `vector<widget*>::insert` at
+0x454060, between the `fpos` constructor at 0x454020 and `opfx` at
+0x454220. The resource message constructor at 0x450eb0 calls that
+insertion twice, at 0x450fc7 and 0x45102d. Complete folds it with
+other pointer insertions at 0x422f50.
+
+Reading the window declarations before the stream puts the insertion
+ahead of both the stream sentry destructor and `fpos`. Reading
+`game.h` first, then `<strstream>`, then the window headers gives
+both observed orders. The precise include list remains inferred.
+The game header supplies the calendar the window reads from `gpGame`.
+
 ## First users
 
 An external inline or template body lives in the first object of the link
