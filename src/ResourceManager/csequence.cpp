@@ -1,4 +1,3 @@
-// 7 functions in link order.
 #include "va.h"
 
 #include "csequence.h"
@@ -20,9 +19,12 @@ CSequence::CSequence(int num)
     numFrames = 0;
     allocatedFrames = num;
     f = new CSpriteFrame*[num];
-    MEMSET_LOCAL(f, 0, num * sizeof(f[0]), num, i);
+    for (int i = 0; i < num; ++i) {
+        f[i] = 0;
+    }
 }
 
+// The sprite releases the frames. A sequence owns the pointer array.
 VA(0x0047b890, 0x0F)
 DC_ADDRESS(0x071f60, 0x18)
 MAC_ADDRESS(0x08a12c, 0x5c)

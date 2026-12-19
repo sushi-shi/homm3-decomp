@@ -1,4 +1,3 @@
-// 18 functions in link order.
 #include "va.h"
 
 #include <assert.h>
@@ -9,9 +8,11 @@
 #include "bitmap16.h"
 
 // Dead in retail (never called; SoD 3.1 /Od 0x531c70, unconfirmed in Complete):
-// AB 2.1 added payload counts to both font and TSpreadsheetResource.
-// Infer the zero store from the spreadsheet constructor. The Chinese
-// font code omits the count even when loading data. See the version notes.
+// An empty font has no glyph data to count.
+//
+// Evidence: AB 2.1 added payload counts to both font and TSpreadsheetResource.
+// The zero assignment here is inferred from the spreadsheet constructor.
+// Chinese SoD omits the count even when loading data. See the version notes.
 DC_ADDRESS(0x0a1ba8, 0x5c)
 DC_LOC(33, 3)
 font::font() : resource("", RType_font), Data(NULL)
@@ -21,11 +22,9 @@ font::font() : resource("", RType_font), Data(NULL)
 
 VA_COMPGEN(0x004b5040, 0x21, SCALAR_DELETING_DTOR, font)
 
-// The resource type is 0x50; the neighbouring proven values are
-// text 2, bitmap24 0x11 and sfx 0x20.
 VA(0x004b5070, 0x9B)
 DC_ADDRESS(0x0a1c04, 0x90)
-MAC_ADDRESS(0x0c8cdc, 0xb8)  // anchor-global
+MAC_ADDRESS(0x0c8cdc, 0xb8)
 DC_LOC(41, 7)
 font::font(const char* name, const font::TFontSpec& fontspec, int dsize,
            unsigned char* d)
@@ -48,9 +47,8 @@ font::~font()
         delete[] Data;
 }
 
-// The decorated DC member signature uses TColor and bool (_N). Both string
-// renderers call this ordinary member (inlined); the shared return and
-// nested highlight stay.
+// Built-in colors start at palette index 10. A custom color carries
+// its palette index in the low byte.
 DC_ADDRESS(0x0a1ce4, 0x30)
 MAC_ADDRESS(0x0c8e10, 0x3c)
 DC_LOC(56, 21)
@@ -71,16 +69,21 @@ int font::GetColor(font::TColor color_scheme, bool highlighted)
 
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
-MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
+MAC_ADDRESS(0x0c8e4c, 0x24)
 OD_ADDRESS(0x532200, 0x27)
 DC_LOC(81, 3)
 void font::SetPalette(const TPalette16& new_palette)
 {
-    // DC82 calls the reference copy assignment; Complete calls the pointer
-    // assignment, which copies palette data through that canonical overload.
     Palette = new_palette;
 }
 
+// The left bearing shifts the ink relative to the pen. For example,
+// MEDFONT.FNT stores 'j' with bearings -1 and +1 and width 5.
+//
+//      x    -1  0  1  2  3  4  5
+//     row    #  #  #  #  .     |
+//               ^              ^
+//              pen          next pen
 VA(0x004b51a0, 0xA9)
 DC_ADDRESS(0x0a1d58, 0xd6)
 MAC_ADDRESS(0x0c8e70, 0xd0)
@@ -114,9 +117,7 @@ void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
     }
 }
 
-// DC proves the ordinary nine-argument member and the underscore draw;
-// clip arguments are unused. Inlined at the string-rendering call sites.
-// The decorated bool (_N) remains the highlight interface.
+// The cursor is an underscore. The clip arguments are unused.
 DC_ADDRESS(0x0a1e30, 0x2c)
 MAC_ADDRESS(0x0c8f40, 0x44)
 DC_LOC(123, 3)
@@ -135,7 +136,11 @@ int font::get_memory_usage() const
     return m_dataSize + sizeof(font);
 }
 
-// Evidence: the unsigned-char text fits the SoD 3.1 jump table.
+// Braces switch highlighting on and off without drawing a glyph.
+// The cursor position counts the braces along with the visible text.
+//
+// Evidence: Chinese SoD 0x532927 and 0x532982 retain both arms of the
+// color switch. The linker jump table supports unsigned char text.
 VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
@@ -220,21 +225,15 @@ void font::DrawString(const char* text, Bitmap16Bit* bitmap,
                       0, 0, bitmap->GetWidth(), bitmap->GetHeight(), -1);
 }
 
-// The layout pass: split `str` into lines that fit boxWidth, place the
-// block vertically per the justification bits, and hand each line to
-// DrawStringExecute. Locals carry the Dreamcast names (limit,
-// lineStart, iOrigPixelWidth, okWidthIndex); `{` and `}` are the
-// in-string colour markers and are weightless everywhere.
-// Retail bug: two of the three bearing adjustments (the line-start abcA
-// and the backtrack abcC) test fs.abc[] through the zero-extended character
-// but read the value through the plain (signed) char, so a character of
-// 0x80 or above reads before the table.
+// Align the block vertically, then fit and align each line. Braces
+// affect the color but take no space in the line measurement.
 //
-// Evidence: the declarations and the loop head are the SoD 3.1 /Od body's
-// (0x532bc0), whose Chinese text handling is the only difference.
+// Retail bug: The leading abcA and backtracked abcC tests use an unsigned
+// byte, but their adjustments use signed char. A high byte with a negative
+// bearing, such as 0xee in MEDFONT.FNT, reads before the table.
 VA(0x004b5490, 0x308)
 DC_ADDRESS(0x0a2108, 0x316)
-MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
+MAC_ADDRESS(0x0c9238, 0x3c8)
 DC_LOC(254, 156)
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
@@ -286,6 +285,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                 width += GetCharacterWidth(str[pos]);
             ++pos;
         }
+        // Retail bug: A leading newline puts k before the start of str.
         int k = pos - 1;
         while ((str[k] == '{' || str[k] == '}') && k > lineStart)
             --k;
@@ -360,6 +360,10 @@ long font::get_string_width(const char* arg) const
     return width;
 }
 
+// Count wrapped lines. Back up to a space or split an overlong word.
+//
+// Retail bug: The backward scan reads str[pos] before checking the
+// start of the line, as in LongestWrappedLineWidth.
 VA(0x004b5820, 0xF2)
 DC_ADDRESS(0x0a246c, 0xe6)
 MAC_ADDRESS(0x0c9690, 0x14c)
@@ -400,8 +404,8 @@ int font::LineLength(const char* str, int boxWidth) const
     return count;
 }
 
-// Retail bug: nothing steps over a newline (LongestLineWidth below has
-// the increment), so a text that contains one never leaves the outer loop.
+// Retail bug: A newline stops the inner loop without advancing idx,
+// so the outer loop repeats forever.
 VA(0x004b5920, 0x64)
 DC_ADDRESS(0x0a2554, 0x74)
 MAC_ADDRESS(0x0c97dc, 0xac)
@@ -510,17 +514,13 @@ int font::LongestWrappedLineWidth(const char* str, int boxWidth) const
     return maxWidth;
 }
 
-// E:\gamedcs\font.cpp - font.obj's tail, and the only member that
-// produces text rather than measuring it: it word-wraps `str` into
-// `result` at `boxWidth` pixels; the space width is `fs.abc[' ']`. NH3API
-// corroborates the parameter shape. Line width is added
-// before word width is subtracted, and pending spaces count down. The
-// declarations follow the SoD 3.1 /Od frame (0x533b60): the blank and the
-// characters of a long word share one width local.
+// Hold spaces until the following word fits. A newline forces a break.
+// A word wider than the box is split across lines, one character at a time.
 //
-// Evidence: wrap_text fits the SoD 3.1 jump table.
+// Evidence: SoD 3.1 /Od 0x533b60 shares charWidth between spaces and
+// individual glyphs. The jump table supports the name wrap_text.
 VA(0x004b5b90, 0x3A5)
-MAC_ADDRESS(0x0c9b78, 0x270)  // anchor-member (fs.abc[' '] at this+0x1bc), retail-only
+MAC_ADDRESS(0x0c9b78, 0x270)
 OD_ADDRESS(0x533b60, 0x2b9)
 void font::wrap_text(const char* str, int boxWidth,
                      std::vector<std::string>& result)
@@ -567,8 +567,8 @@ void font::wrap_text(const char* str, int boxWidth,
             }
             spaceCount = 0;
             spaceWidth = 0;
-            // Retail bug: a character wider than boxWidth makes no progress
-            // here; the loop appends empty lines without end.
+            // Retail bug: If a single character is wider than the box,
+            // this loop keeps appending empty lines.
             while (wordWidth > boxWidth) {
                 while (*p != 0 && *p != ' ' && *p != '\n') {
                     charWidth = GetCharacterWidth(*p);
@@ -597,5 +597,5 @@ void font::wrap_text(const char* str, int boxWidth,
         result.push_back(line);
 }
 
-// The vector<string> range erase `result.clear()` reaches.
+// result.clear() erases the entire range of strings.
 VA_COMPGEN(0x004B6010, 0x175, VECTOR_ERASE, string)

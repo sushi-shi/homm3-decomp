@@ -1,4 +1,3 @@
-// 39 functions in link order.
 #include "va.h"
 
 #include <limits>
@@ -11,16 +10,15 @@
 #endif
 #include "platform.h"
 
-// The palette converter's channel masks: palette.obj's own .bss in retail's
-// three images (the game's 0x69cc60.., walk order green, red, blue).
+// SetPixelFormat supplies the masks for packing display colors.
 DATA(0x0069cc60) unsigned int TPalette16::green_mask;
 DATA(0x0069cc64) unsigned int TPalette16::red_mask;
 DATA(0x0069cc68) unsigned int TPalette16::blue_mask;
 
-// Dreamcast exposes this original helper boundary and its sole named local,
-// const unsigned long magic; inlined in HSVToRGB. Declared inline with
-// bitmap24.cpp's body because the editors' /Ob1 Libraries build expands it
-// too.
+// The bias puts the rounded integer in the low 32 bits of the double.
+//
+// Evidence: Dreamcast records d and magic. The editors' /Ob1 build
+// expands this helper in HSVToRGB.
 DC_ADDRESS(0x10a244, 0x62)
 DC_LOC(45, 5)
 static inline long ftol(double d)
@@ -30,9 +28,7 @@ static inline long ftol(double d)
     return *static_cast<long*>(static_cast<void*>(&d));
 }
 
-// DC RGBToHSV and HSVToRGB are (static) procedures of this file, as are
-// bitmap24.cpp's own copies; the palette adjusters call them before their
-// bodies.
+// Evidence: Dreamcast gives this file and bitmap24.cpp separate helpers.
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v);
 static void HSVToRGB(float h, float s, float v,
@@ -50,8 +46,6 @@ TPalette16::TPalette16()
 
 VA_COMPGEN(0x00522670, 0x21, SCALAR_DELETING_DTOR, TPalette16)
 
-// The raw 16-bit table overload: 0x80 dwords straight into the payload at
-// +0x1c, the same shape TPalette24's raw-data constructor has.
 VA(0x005226a0, 0x2D)
 DC_ADDRESS(0x10a2f0, 0x48)
 MAC_ADDRESS(0x13b77c, 0x68)
@@ -108,8 +102,13 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24,
                   bbits, bshift);
 }
 
-// SoD 3.1 /Od 0x5df5d0 form: the destination declared first, each scale
-// spelled with a shift, and the source read through p24 at each use.
+// The bit immediately above a channel's mask scales its input byte.
+// Multiplying by that power of two and shifting right by eight places
+// the high bits in the channel.
+//
+//     RGB       rrrrrrrr  gggggggg  bbbbbbbb
+//     565       rrrrrggggggbbbbb
+//     555       0rrrrrgggggbbbbb
 VA(0x00522810, 0xC6)
 DC_ADDRESS(0x10a508, 0xd8)
 MAC_ADDRESS(0x13b8f0, 0x120)
@@ -131,8 +130,6 @@ TPalette16::TPalette16(const TPalette24& p24)
     }
 }
 
-// SoD 3.1 /Od 0x5df720 form: the destination declared first and each scale
-// spelled with a shift.
 DC_ADDRESS(0x10a5e0, 0xc2)
 DC_LOC(116, 20)
 TPalette16::TPalette16(const TRGBA* rgba)
@@ -151,8 +148,6 @@ TPalette16::TPalette16(const TRGBA* rgba)
     }
 }
 
-// SoD 3.1 /Od 0x5df860 form: the destination declared first and each scale
-// spelled with a shift.
 DC_ADDRESS(0x10a6a4, 0xd8)
 DC_LOC(140, 20)
 TPalette16::TPalette16(const tagRGBQUAD* quad)
@@ -171,8 +166,6 @@ TPalette16::TPalette16(const tagRGBQUAD* quad)
     }
 }
 
-// SoD 3.1 /Od 0x5df9a0 form: the destination declared first and each scale
-// spelled with a shift.
 DC_ADDRESS(0x10a77c, 0xd6)
 DC_LOC(165, 20)
 TPalette16::TPalette16(const char* name, const TPalette24& p24)
@@ -191,11 +184,10 @@ TPalette16::TPalette16(const char* name, const TPalette24& p24)
     }
 }
 
-// The copy constructor starts with an unnamed resource. Assignment
-// copies the 512-byte table and preserves the destination's identity.
+// A copy starts as an unnamed resource. Assignment changes just the colors.
 //
-// The original Dreamcast signatures and both Chinese SoD jump-table
-// slots support const references for these two members.
+// Evidence: Dreamcast and both Chinese SoD linker jumps support const
+// references for the two operations.
 VA(0x005228e0, 0x30)
 DC_ADDRESS(0x10a854, 0x4a)
 MAC_ADDRESS(0x13ba10, 0x68)
@@ -228,11 +220,7 @@ TPalette16::~TPalette16()
 {
 }
 
-// DC palette.cpp:210 places the ordinary Convert24to16 body after the
-// destructor and before Cycle; its earlier constructors call this helper
-// (inlined). DC lines 211/224-226/228-229 retain the p16 destination
-// pointer, indexed RGB reads, and three independent truncations before the
-// final OR, here named ushort channels.
+// Keep the high bits of each color and shift them to the requested position.
 DC_ADDRESS(0x10a910, 0x88)
 MAC_ADDRESS(0x13bb20, 0xa0)
 DC_LOC(210, 22)
@@ -289,7 +277,11 @@ void TPalette16::ConvertRGBQUADto16(const tagRGBQUAD* quad, int rbits,
     }
 }
 
-// SoD 3.1 /Od 0x5dfee0 form: each rotation counts its steps down.
+// Rotate an inclusive range. A positive step moves colors toward begin.
+//
+//         [begin,end]
+//     +1  A B C D -> B C D A
+//     -1  A B C D -> D A B C
 VA(0x00522950, 0xBE)
 DC_ADDRESS(0x10aa98, 0xac)
 MAC_ADDRESS(0x13bbc0, 0xe0)
@@ -314,6 +306,8 @@ void TPalette16::Cycle(int begin, int end, int step)
     }
 }
 
+// Color adjustments skip the first ten entries, which the general
+// sprite format reserves for control codes.
 DC_ADDRESS(0x10ab44, 0x416)
 DC_LOC(315, 41)
 void TPalette16::Colorize(float hue, float saturation)
@@ -345,7 +339,7 @@ void TPalette16::Colorize(float hue, float saturation)
     }
 }
 
-// SoD 3.1 /Od 0x5e0470 form: the step written amount * delta.
+// Move along the shorter arc around the color wheel.
 DC_ADDRESS(0x10af5c, 0x28e)
 DC_LOC(360, 48)
 void TPalette16::AdjustHue(float hue, float amount)
@@ -453,9 +447,8 @@ int TPalette16::get_memory_usage() const
     return sizeof(*this);
 }
 
-// Quirk: unlike TPalette24::AdjustHSV and Bitmap24Bit::AdjustHSV, this
-// version adjusts saturation before value and has no arm for bright,
-// nearly unsaturated colours.
+// Adjust saturation before brightness. Negative adjustments leave the
+// corresponding component unchanged.
 VA(0x00522b50, 0x1F5)
 DC_ADDRESS(0x10b484, 0x328)
 MAC_ADDRESS(0x13be08, 0x274)
@@ -521,6 +514,7 @@ void TPalette16::AdjustHSV(float hue, float hue_adjust,
     }
 }
 
+// Use the brightest normalized channel for all three components.
 VA(0x00522d50, 0xD6)
 DC_ADDRESS(0x10b7ac, 0xea)
 MAC_ADDRESS(0x13c07c, 0x170)
@@ -535,13 +529,13 @@ void TPalette16::Gray()
     const unsigned int blue_norm =
         std::numeric_limits<int>::max() / blue_mask;
 
-#define max(a, b) ((a) > (b) ? (a) : (b))
     for (int i = 10; i < 256; ++i) {
         unsigned int red = (Palette[i] & red_mask) * red_norm;
         unsigned int green = (Palette[i] & green_mask) * green_norm;
         unsigned int blue = (Palette[i] & blue_mask) * blue_norm;
 
-        unsigned int gray = max(max(red, green), blue);
+        unsigned int gray = (red > green ? red : green) > blue
+                            ? (red > green ? red : green) : blue;
 
         Palette[i] = static_cast<unsigned short>(
             ((gray / red_norm) & red_mask) |
@@ -549,7 +543,6 @@ void TPalette16::Gray()
             ((gray / blue_norm) & blue_mask));
     }
 }
-#undef max
 
 VA(0x00522e30, 0x16)
 DC_ADDRESS(0x10b898, 0x6c)
@@ -715,6 +708,8 @@ int TPalette24::get_memory_usage() const
     return sizeof(*this);
 }
 
+// Adjust brightness first so the saturation boost can taper off for
+// bright, nearly white colors.
 VA(0x00522f80, 0x20E)
 DC_ADDRESS(0x10bfd4, 0x39c)
 MAC_ADDRESS(0x13c4d0, 0x2c4)
@@ -781,7 +776,11 @@ void TPalette24::AdjustHSV(float hue, float hue_adjust,
     }
 }
 
-// SoD 3.1 /Od 0x5e1ba0 form: the range divided through one float delta.
+// Hue is a fraction of a turn. The strongest component picks the base
+// angle, and the difference between the other two sets the offset.
+//
+//      0       1/6       1/3     1/2     2/3      5/6       1
+//      red -- yellow -- green -- cyan -- blue -- magenta -- red
 VA(0x00523190, 0x160)
 DC_ADDRESS(0x10c370, 0x1f2)
 MAC_ADDRESS(0x13c794, 0x1c8)
@@ -790,9 +789,8 @@ DC_LOC(827, 32)
 static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
                      float* h, float* s, float* v)
 {
-    // Retail reads all three hue offsets from adjacent float statics
-    // {0, 1/3, 2/3} of this object's .rdata (h3ccmped 0x4914e4; the same
-    // three in the game and the map editor), not from shared constants.
+    // Evidence: The game and both editors store three adjacent hue
+    // constants here (campaign editor 0x4914e4).
     static const float redHue = 0.0f;
     static const float greenHue = 1.0f / 3.0f;
     static const float blueHue = 2.0f / 3.0f;

@@ -1,8 +1,7 @@
 #ifndef HOMM3_HSV_H
 #define HOMM3_HSV_H
 
-// The six integer sectors selected by HSVToRGB after scaling hue by 6.
-// Palette and 24-bit bitmap conversion helpers share this exact domain.
+// Multiply hue by six to select a sector of the color wheel.
 enum THueSector {
     HSV_RED_SECTOR,
     HSV_YELLOW_SECTOR,

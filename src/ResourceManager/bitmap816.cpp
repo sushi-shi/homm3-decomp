@@ -1,8 +1,3 @@
-// 17 functions in link order.
-// The game's ~Bitmap816 unwind map proves its compile saw <new>'s
-// `operator delete(void*) _THROW0()` (see the destructor's note below);
-// the editors' copy did not. The game profile force-includes <new>
-// (config/units.toml), so this file includes no <new> itself.
 #include "va.h"
 
 #include <string.h>
@@ -14,9 +9,7 @@
 
 VA_COMPGEN(0x0044f7d0, 0x21, SCALAR_DELETING_DTOR, Bitmap816)
 
-// DC allocates a padded, locked DirectDraw surface when available. Complete
-// removes that per-bitmap surface tail: the constructor owns the byte
-// buffer directly, and the destructor releases it with delete[].
+// Windows allocates a byte per pixel. Dreamcast may lock a padded surface.
 DC_ADDRESS(0x053854, 0x10c)
 DC_LOC(36, 38)
 Bitmap816::Bitmap816(int w, int h)
@@ -73,14 +66,11 @@ Bitmap816::Bitmap816(const char* name, const char* path,
     importPCXFile(fileName, rbits, rshift, gbits, gshift, bbits, bshift);
 }
 
-// DC unlocks/releases the optional surface; Complete's heap buffer needs
-// only delete[]. DC deletes palette pointers, whereas Complete destroys the
-// embedded Palette24/Palette automatically after this body.
-// The game's unwind map has two cleanup states, not three: its compile
-// sees <new>'s non-throwing `operator delete(void*) _THROW0()`, and
-// ~TPalette24 carries no exception specification. The editors' Libraries
-// compile had no <new>, so their copies keep a third state around the
-// delete.
+// Both embedded palettes are destroyed after the pixel buffer.
+//
+// Evidence: The game's <new> declaration makes operator delete nonthrowing,
+// giving this destructor two unwind states. The editors keep a third state
+// around the delete. Dreamcast releases separate palettes and a surface.
 VA(0x0044f9d0, 0x70)
 DC_ADDRESS(0x053ba4, 0xb8)
 MAC_ADDRESS(0x05dbb4, 0x88)
@@ -106,12 +96,8 @@ void Bitmap816::import(int w, int h, unsigned char* data,
     map = new unsigned char[DataSize];
     if (map)
         memcpy(map, data, DataSize);
-    // DC 0x53d34..0x53d48 copies through a separate palette temporary and
-    // destroys it after assignment, through Complete's pointer-taking
-    // payload-copy interfaces (0x5228e0 / 0x522910). The SoD 3.1 /Od body
-    // (0x495330) assigns from the unnamed temporary and allocates the map
-    // unconditionally. This import overload has no proven retained Complete
-    // counterpart.
+    // Evidence: Dreamcast 0x53d34..0x53d48 and SoD 3.1 /Od 0x495330
+    // construct and destroy a temporary palette around the assignment.
     Palette = TPalette16(p16);
 }
 
@@ -178,11 +164,10 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     return 0;
 }
 
-// Dreamcast addresses the source through Bitmap816.h's const GetMap (DC
-// 0x19c5f0); SoD 3.1 writes the address out here, and SoD beats DC.
-// Dead in retail (never read; SoD 3.1 /Od 0x495750, unconfirmed in Complete):
-// the unread palette pointer. The clip arithmetic and the early return are
-// /Od's form too.
+// Write the object id wherever the source index is nonzero.
+//
+// Evidence: Dreamcast calls GetMap. SoD 3.1 /Od 0x495750 computes the
+// source address here.
 VA(0x0044fba0, 0xCB)
 DC_ADDRESS(0x053fe4, 0xc4)
 MAC_ADDRESS(0x05dc3c, 0xf8)
@@ -213,6 +198,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     dst = static_cast<unsigned short*>(static_cast<void*>(
         static_cast<unsigned char*>(static_cast<void*>(dst))
         + dy * dpitch + dx * 2));
+    // Dead in retail (never read; SoD 3.1 /Od 0x495750, unconfirmed in Complete):
     const unsigned short* p16 = Palette.Palette;
     for (int y = 0; y < sh; ++y) {
         unsigned short* out = dst;
@@ -230,8 +216,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     }
 }
 
-// SoD 3.1 /Od 0x495910 form: the clip arithmetic, the early return, the
-// source address written out and a palette pointer local.
+// A transparent blit skips palette index zero. An opaque blit uses all 256.
 VA(0x0044fc70, 0x136)
 DC_ADDRESS(0x0540a8, 0x108)
 MAC_ADDRESS(0x05dd34, 0x21c)
@@ -317,8 +302,7 @@ void Bitmap816::zBufferDraw(int sx, int sy, int sw, int sh,
     zBufferDraw(sx, sy, sw, sh, zBuffer, dx, dy, 800, 600, 1600, id);
 }
 
-// Vtable slot 2. Complete adds this resource virtual; DC Bitmap816 type
-// 0x105e / fields 0x244e has no get_memory_usage member.
+// Evidence: Dreamcast Bitmap816 (0x105e) lacks this virtual.
 VA(0x0044fe30, 0x09)
 MAC_ADDRESS(0x05dfd4, 0xc)
 OD_ADDRESS(0x495c70, 0x1e)

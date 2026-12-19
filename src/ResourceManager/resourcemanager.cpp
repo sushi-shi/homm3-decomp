@@ -25,10 +25,9 @@
 #include "resourcemanager_sprite_headers.h"
 #include "csprite.h"
 
-// SoD puts the palette setter between ReadFromResource and
-// Expunge, and the frame getter and sprite setter on either side of
-// underflow. The archive initializers precede the loaders. These
-// sequences constrain the automatic precompiled header boundary.
+// Evidence: The order of the Chinese SoD palette and sprite accessors
+// relative to ReadFromResource, Expunge and underflow helps locate
+// the precompiled header boundary.
 #pragma hdrstop
 #include "resourcemanager_archive.h"
 #include "ownership.h"
@@ -37,14 +36,12 @@
 
 namespace ResourceManager {
 
-// Complete's resource readers adapt either an ordinary FILE or a selected
-// LODFile to the common three-slot stream ABI. The HD names are admitted only
-// after retail proves both layouts (vptr + one pointer), vtable slots and read
-// behavior at these addresses. These implementation types are used only by
-// this resource-loading module; they have no shared header interface.
-// The map editor's RTTI places both in an anonymous namespace of
-// ResourceManager: its descriptor for the LOD adapter reads
-// `.?AVt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@`.
+// Give the resource readers a common input stream for disk files and
+// entries selected in a LOD archive. Both adapters are read-only.
+//
+// Evidence: The map editor's RTTI places both classes in this anonymous
+// namespace. Chinese SoD keeps the separate read and write slots at
+// 0x7c9964 and 0x7c9974.
 namespace {
 
 class t_stdio_file_adapter : public TAbstractFile {
@@ -67,21 +64,14 @@ public:
     LODFile* m_lodFile;
 };
 
-// The resource cache's key: a resource name of up to twelve characters.
-// Retail 0x55ac20 copies twelve bytes and terminates byte 12; 0x55ebd0
-// compares these keys with _stricmp. Complete's map node has its key at
-// +0xc and resource* at +0x1c. The editor's /Ob1 build expands the
-// constructor at every use (h3maped 0x4db0a4), so it is an inline member,
-// and calls operator< out of line with both keys on the stack and caller
-// cleanup (0x4dafb0 from 0x4de3d9), a __cdecl function. The /Od SoD 3.1 game
-// reads the name through the conversion (0x63f440, `return this`) in
-// operator< (0x63f400, both keys) and in Report.
+// Cache keys use the first twelve characters of the name. The comparison
+// ignores case. Resources of different types share this namespace.
 //
-// Evidence: the class, its constructor, the conversion operator and the free
-// operator< fit the SoD 3.1 jump table (69 jumps, the std::map
-// instantiations over the key among them). Dreamcast resourcemanager.cpp:121/126
-// has the older ResourceManager::TCacheMapKey with a const member operator<
-// (field: name).
+// Evidence: The map editor expands the constructor at 0x4db0a4 and calls
+// the free operator< at 0x4dafb0. Chinese SoD uses the conversion at
+// 0x63f440 in both operator< and Report. The class and free comparison
+// fit all 69 relevant jumps, including the map instantiations.
+// Dreamcast's older TCacheMapKey uses a member comparison.
 class t_resource_name {
 public:
     char name[13];
@@ -133,10 +123,8 @@ unsigned int ResourceManager::t_stdio_file_adapter::read(void* data, unsigned in
     return fread(data, 1, size, m_file);
 }
 
-// SoD 3.1 keeps each adapter's read and write together. The vtable slots
-// at 0x7c9964 lead to 0x63ee60 and 0x63eea0, those at 0x7c9974 to
-// 0x63eec0 and 0x63ef00. Complete shares both writes and
-// CHeroWindowEx::OnWidgetDeselect at 0x559140.
+// Evidence: Chinese SoD keeps each adapter's read and write together.
+// The two writes share one body in Complete.
 VA(0x00559140, 0x5)
 unsigned int ResourceManager::t_stdio_file_adapter::write(const void*, unsigned int)
 {
@@ -150,30 +138,18 @@ unsigned int ResourceManager::t_lod_file_adapter::read(void* data, unsigned int 
     return m_lodFile->read(data, size) ? 0 : size;
 }
 
-// Only this copy can follow the LOD read and precede the initializer
-// (0x559110, 0x559140, 0x559150 in the game and 0x4dac80, 0x4daca0,
-// 0x4dacc0 in the map editor). An in-class definition comes out behind
-// the first function that constructs the adapter, much later at 0x55aa50.
+// Evidence: The write follows the LOD read in both editors and on Mac.
+// An in-class definition would follow the first use of the adapter.
 MAC_ADDRESS(0x151f38, 0x8)  // one Mac vtable names it (1:0x4cc6c), behind the LOD read
 unsigned int ResourceManager::t_lod_file_adapter::write(const void*, unsigned int)
 {
     return 0;
 }
 
-// Definition order from retail's initializer table: the LOD slots (0x559150),
-// the resource path (0x559230), the sound descriptors (0x5592b0), the archive
-// contexts (0x559320) and the cache (0x559400) follow the two adapter reads,
-// with the t_lod_traits constructor (0x5591e0) emitted behind the
-// slot table's initializer. Both
-// editors keep the same order (h3maped 0x4dacc0, 0x4dadb0, 0x4dae40, 0x4daec0,
-// 0x4dafe0).
-// The archive slots, the resource path, the sound descriptors, the archive
-// profiles and the cache live in ResourceManager's anonymous namespace, with
-// the two file adapters: every image walks them inside that namespace's
-// table (the map and campaign editors behind BlueBits, the game, compiled
-// at another second, between RedShift and RedMask). The table names are
-// inferred from their consumers and constrained by this order. Dreamcast
-// supplies LODPath. The Chinese constructors constrain the row types below.
+// Evidence: The game and both editors initialize the LOD slots, path,
+// sound descriptors, archive profiles and cache in that order. The
+// order of the remaining globals places them in the same anonymous
+// namespace as the file adapters. Dreamcast gives the name LODPath.
 namespace ResourceManager {
 namespace {
 enum t_lod_id {
@@ -182,21 +158,16 @@ enum t_lod_id {
     lodCount
 };
 
-// One path and its open archive per slot. The file follows the name
-// pointer at +4, repeated every 0x190 bytes.
+// Each archive keeps its file open between resource requests.
 //
-// Evidence: the Chinese SoD constructor (0x63eff0) and destructor
-// (0x63f090) both admit t_lod_traits here, at buckets 4215 and 6218.
-// The anonymous namespace also contains t_lod_id and the file adapters.
+// Evidence: Chinese SoD 0x63eff0 and 0x63f090 admit t_lod_traits in
+// this namespace alongside t_lod_id and the file adapters.
 struct t_lod_traits {
     const char* m_archiveName;
     LODFile m_file;
 
-    // Defined in the class: retail emits it (0x5591e0) between the slot
-    // table's initializer (0x559150) and that initializer's cleanup stub
-    // (0x559200), where VC6 puts an in-class body behind its first caller;
-    // the implicit destructor (0x559220) follows the stub. Both editors keep
-    // the same order.
+    // Evidence: The in-class constructor appears between the array
+    // initializer and its cleanup in the game and both editors.
     VA(0x005591e0, 0x1A)
     OD_ADDRESS(0x63eff0, 0x2b)
     t_lod_traits(const char* name)
@@ -218,15 +189,13 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
     DATA_COMPGEN(0x00682e88, resourceAbPSpriteArchiveName, "h3abp_sp.lod")
 };
 
-// The archive-array cleanup takes this implicit destructor's address.
 VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, t_lod_traits)
 VA_COMPGEN_AT(h3maped, 0x004dad90, 0x8, IMPLICIT_DTOR, t_lod_traits)
 VA_COMPGEN_AT(h3ccmped, 0x004442a0, 0x8, IMPLICIT_DTOR, t_lod_traits)
 }
 }
 
-// Only this TU uses the path. File-static linkage makes CodeWarrior address
-// the same-TU object directly through TOC 1+0x5494, as at Mac 0:0x15221c.
+// Evidence: Mac 0x15221c accesses this file-static object directly.
 namespace ResourceManager {
 namespace {
 DATA(0x0069e4f0) static std::string LODPath;
@@ -236,31 +205,20 @@ VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, LODPath)
 }
 
 DATA(0x00682e7c) HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
-// The sound archive state is this object's: the game's handles sit in .data
-// just before its LOD-name literals (0x682e88), the header pointers in .bss
-// just before GreenBits (0x69d848..0x69d850) and the counts between BlueBits
-// and SaturatedGraphicsEasterEgg (0x69e5a4..0x69e5ac). Both editors, which
-// link no smackmgr.obj, keep the same neighbours in their Libraries copy.
-// Dreamcast proves the first two file/header pairs and their types in
-// DeleteSoundHeaders (dc 0x14acc8); Complete's loader at 0x5984a0 adds the
-// disc copy of heroes3.snd. smackmgr's teardown proves the sentinel states: file
-// handles live in .data as INVALID_HANDLE_VALUE, header arrays in .bss as
-// null pointers.
+// Evidence: Both editors retain this storage without the sound manager.
+// Dreamcast has the first two pairs. The game adds the disc copy of
+// heroes3.snd in LoadSoundHeaders (0x5984a0).
 DATA(0x00682e80) HANDLE SoundFile = INVALID_HANDLE_VALUE;
 DATA(0x0069d848) SoundHeaderStruct* SoundHeader;
 DATA(0x0069d850) SoundHeaderStruct* SoundHeaderCD;
 DATA(0x00682e84) HANDLE g_discSoundFile = INVALID_HANDLE_VALUE;
 DATA(0x0069d84c) SoundHeaderStruct* g_discSoundHeaders;
-// Loki h3maped's ResourceManager::GetSoundFile spells the two counts it
-// loops SoundHeader and SoundHeaderCD by: numSound and numSoundCD.
-// Defined with zeros, in this order: retail's three images lay them out
-// behind the walk in definition order, and Dreamcast keeps numSound and
-// numSoundCD in .data.
+// Evidence: Loki GetSoundFile gives numSound and numSoundCD. The zero
+// initializers follow Dreamcast and the three Windows data layouts.
 DATA(0x0069e5a4) int numSoundCD = 0;
 DATA(0x0069e5a8) int numSound = 0;
 DATA(0x0069e5ac) int g_discSoundEntryCount = 0;
 
-// Retail CRT 0x5592b0 binds the disc, installed and expansion sound archives in that order.
 namespace ResourceManager {
 namespace {
 
@@ -268,12 +226,11 @@ enum t_sound_file_id {
     soundDisc, soundInstalled, soundExpansion, soundFileCount
 };
 
-// Each entry refers to the variables filled by LoadSoundHeaders. The
-// directories, counts and file handles change after this table is built.
+// LoadSoundHeaders fills these variables after the table is built.
+// Keep references so future lookups see the new directories and handles.
 //
-// Evidence: the Chinese SoD constructor at 0x63f250 takes the addresses
-// of all three variables. The const references with this name give bucket
-// 1652 (1650..1652). The map editor expands it at 0x4dae40.
+// Evidence: Chinese SoD 0x63f250 passes three addresses. The const
+// references fit its jump. The map editor expands it at 0x4dae40.
 struct t_sound_file_traits {
     t_sound_file_traits(SoundHeaderStruct* const& sounds, const int& count,
                         HANDLE const& file)
@@ -294,13 +251,16 @@ t_sound_file_traits g_soundHeaderDescriptors[soundFileCount] = {
     t_sound_file_traits(SoundHeader, numSound, SoundFile),
     t_sound_file_traits(SoundHeaderCD, numSoundCD, SoundFileCD)
 };
-// The Libraries archive's CRT slot jumps over padding to this initializer.
 VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 VA_COMPGEN_AT(h3ccmped, 0x00444350, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)
 
-// Retail CRT 0x559320 supplies these twelve read-only lists and their
-// counts. LOD indices address g_resourceLodArchives; sound indices address
-// g_soundHeaderDescriptors. Context numbers follow g_installedGameContext.
+// Search from left to right and use the first matching name.
+//
+//     Installed game     Sprites and bitmaps       Sound
+//     RoE                Patch > Base              Installed > Disc
+//     AB                 AB patch > AB > Base      AB > Installed > Disc
+//     SoD                Base                      Installed > Disc
+//     Complete           Base > AB                 Installed > Disc
 DATA(0x00641028) const t_lod_id g_roeSpriteArchives[2] = { lodPatchSprite, lodSprite };
 DATA(0x00641030) const t_lod_id g_roeBitmapArchives[2] = { lodPatchBitmap, lodBitmap };
 DATA(0x00641038) const t_sound_file_id g_roeSoundArchives[2] = { soundInstalled, soundDisc };
@@ -314,12 +274,11 @@ DATA(0x00641074) const t_lod_id g_completeSpriteArchives[2] = { lodSprite, lodAb
 DATA(0x0064107c) const t_lod_id g_completeBitmapArchives[2] = { lodBitmap, lodAbBitmap };
 DATA(0x00641084) const t_sound_file_id g_completeSoundArchives[2] = { soundInstalled, soundDisc };
 
-// Each row gives the three search orders for an installed game.
-// Sprite and bitmap lists use LOD IDs. The last list indexes the
-// three sound archives.
+// g_installedGameContext selects the row. The first two lists index
+// the LOD archives. The sound list indexes the sound descriptors.
 //
-// The Chinese constructor at 0x63f3a0 writes the six members in order.
-// The map editor expands it at 0x4daec0 even with /Ob1.
+// Evidence: Chinese SoD 0x63f3a0 writes the six members in order.
+// The map editor expands the constructor at 0x4daec0.
 struct TResourceArchiveContext {
     TResourceArchiveContext(int spriteCount, const t_lod_id* sprites,
                             int bitmapCount, const t_lod_id* bitmaps,
@@ -351,17 +310,14 @@ TResourceArchiveContext g_resourceArchiveProfiles[4] = {
                            2, g_completeSoundArchives)
 };
 
-// The two tables' static initializers (h3maped InitLodFiles 0x4dacc0 and
-// InitLodDescriptors 0x4daec0 build the same tables).
 VA_COMPGEN(0x00559150, 0x84, STATIC_CTOR, g_resourceLodArchives)
 VA_COMPGEN(0x00559200, 0x17, STATIC_DTOR, g_resourceLodArchives)
 VA_COMPGEN(0x00559320, 0xD1, STATIC_CTOR, g_resourceArchiveProfiles)
 }
 }
 
-// Dreamcast defines the comparison behind the key class (line 126); the
-// editors' definition-order build keeps it at h3maped 0x4dafb0, behind
-// the archive tables' initializers and ahead of the cache's (0x4dafe0).
+// Evidence: The map editor keeps this comparison between the archive
+// table initializers and the cache initializer at 0x4dafb0.
 namespace ResourceManager {
 namespace {
 DC_ADDRESS(0x122bf8, 0x1c)
@@ -384,18 +340,11 @@ VA_COMPGEN_AT(h3ccmped, 0x004444f0, 0x17, STATIC_CTOR, g_resourceCacheMap)
 
 VA_COMPGEN(0x00559440, 0x6E, IMPLICIT_DTOR, map)
 
-// A cache hit adds a reference before returning the resource.
-// Mac's cache backend is a hash/resource array; Windows has the typed
-// std::map lookup below.
-// Dreamcast resourcemanager.cpp:2377/2380/2382/2391: one map lookup, end
-// test, resource extraction and AddRef; inlined in the getters. It is
-// defined right ahead of add_to_cache: the editors keep it out of line there
-// (h3ccmped 0x4445a0, h3maped 0x4db090, behind the cache map's destructor),
-// as Mac does (0x152194, add_to_cache 0x1521d0).
+// A cache hit gives the caller another reference to the resource.
 //
-// Evidence: get_from_cache and add_to_cache fit the SoD 3.1 jump table in
-// ResourceManager's anonymous namespace; Dreamcast has the older public
-// GetFromCache and AddToCache.
+// Evidence: Dreamcast has GetFromCache and AddToCache. The private
+// get_from_cache and add_to_cache fit both Chinese SoD jumps.
+// Mac 0x152194 and 0x1521d0 use a hash table.
 namespace ResourceManager {
 namespace {
 DC_ADDRESS(0x122928, 0x5c)
@@ -411,8 +360,8 @@ resource* get_from_cache(const char* name)
     return value;
 }
 
-// The pair's conversion constructs t_resource_name from the name, retaining
-// DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
+// The first reference goes to the caller. Dispose removes the cache
+// entry when the last caller gives up its reference.
 VA(0x005594b0, 0x40)
 DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
@@ -425,19 +374,8 @@ void add_to_cache(resource* r)
     r->AddRef();
 }
 
-// Open one archive for the sprite or bitmap list.
-//
-// Evidence: Mac keeps the opener and both searches between add_to_cache
-// and RemapGraphics (0x152210..0x1523fc). The map editor emits them and
-// report_missing_resource in order at 0x4db160, 0x4db220, 0x4db2a0 and
-// 0x4db320. The campaign editor omits the sprite search and keeps the
-// rest at 0x444670, 0x444730 and 0x4447b0. With static linkage VC6 moved
-// the common reporter behind its first caller. The game inlines all four.
-// The bitmap search references g_installedGameContext before the palette
-// members, placing gamecontext just after lodfile (h3ccmped 0x44a660).
-// Chinese SoD 3.1 calls 0x63f670 from both loops in Open. Its jump at
-// slot 3075 admits buckets 2439..2440. In this namespace open_lod(t_lod_id)
-// lands in 2440, while open_lod(int) lands in 4780.
+// Evidence: Mac and both editors place this helper before the searches.
+// Chinese SoD 0x63f670 accepts t_lod_id at jump 3075 and excludes int.
 MAC_ADDRESS(0x152210, 0x70)
 bool open_lod(t_lod_id archiveIndex)
 {
@@ -447,20 +385,16 @@ bool open_lod(t_lod_id archiveIndex)
     return opened;
 }
 
-// The step every archive walk of this file takes: advance the index and
-// count down, true while archives remain.
+// All search lists contain at least one entry. Step to the next archive
+// if any remain.
 //
-// Evidence: SoD 3.1 /Od has no body for it and expands the same step at all
-// six walks (both searches, Open's two loops, load_sample_data,
-// GetBitmapResourceSize); the macro compiles byte-identically in the game,
-// both editors and SoD.
+// Evidence: Chinese SoD expands this operation in both lookup functions,
+// both Open loops, load_sample_data and GetBitmapResourceSize.
 #define NEXT_ARCHIVE(archive, remaining) (++(archive), --(remaining) > 0)
 
-// Both searches advance through the archives for the current context.
-// The public PointTo* wrappers call these same helpers.
+// The PointTo functions leave the file ready to read the selected entry.
 //
-// Evidence: Chinese SoD 3.1 retains both at 0x63f740 and 0x63f7e0.
-// Their names in this namespace fit the two incremental jumps.
+// Evidence: Chinese SoD 0x63f740 and 0x63f7e0 retain both helpers.
 MAC_ADDRESS(0x1522ec, 0x88)
 LODFile* lookup_sprite_resource(const char* name)
 {
@@ -495,20 +429,15 @@ LODFile* lookup_bitmap_resource(const char* name)
 }
 }
 
-// The ostringstream used by both missing-resource reporters makes VC6 retain
-// this Dinkumware vbase-destructor closure. The base object's ??_D public and
-// both retail calls independently identify it.
 VA_COMPGEN(0x005594f0, 0x14, VBASE_DTOR, basic_ostringstream)
 
-// SetPixelFormat's channel masks and their derived shift/bit counts; Loki
-// h3maped's SetPixelFormat stores its first argument in RedMask
-// (0x850d2d4) and exports all nine as ResourceManager:: objects.
-// Only this unit names the nine, so they are declared by their definitions.
+// SetPixelFormat computes a bit count and shift for each channel.
+//
+// Evidence: Loki's map editor exports all nine names in ResourceManager.
 namespace ResourceManager {
 DATA(0x0069e598) unsigned long RedMask;
-// BlueBits is entered ahead of GreenMask: the two share a bucket of the
-// namespace's table, and retail (with Dreamcast) holds GreenMask first,
-// the later entry.
+// Evidence: BlueBits and GreenMask share a bucket. Both Windows and
+// Dreamcast allocate GreenMask first.
 DATA(0x0069e5a0) int BlueBits;
 DATA(0x0069e59c) unsigned long GreenMask;
 DATA(0x0069d858) unsigned long BlueMask;
@@ -517,20 +446,13 @@ DATA(0x0069d860) int RedBits;
 DATA(0x0069d864) int GreenShift;
 DATA(0x0069d854) int GreenBits;
 DATA(0x0069d85c) int BlueShift;
-// Toggled by the retail adventure-map command that dispatches
-// SaturateGraphics/RemapGraphics; every resource loader consults the byte.
-// Defined with a zero, the last of the object's zero run (retail's three
-// images; Dreamcast keeps it in .data).
+// The adventure map's graphics cheat also applies to newly loaded art.
 DATA(0x0069e5b0) bool SaturatedGraphicsEasterEgg = false;
 }
 
 namespace ResourceManager {
 namespace {
-// The message box both typed reporters and report_missing_sound_resource show.
-//
-// Evidence: SoD 3.1 /Od 0x63f880, which all three call; Complete expands it in
-// each caller. report_missing_resource and its three callers' names, in this
-// anonymous namespace, fit their slots in the SoD jump table.
+// Evidence: All three reporters call this helper at Chinese SoD 0x63f880.
 void report_missing_resource(const char* caller, const char* typeName,
                              const char* resourceName)
 {
@@ -552,12 +474,7 @@ void report_missing_resource(const char* caller, const char* typeName,
         MB_OK);
 }
 
-// Complete's common missing-resource reporter has no Dreamcast identity.
-// The game's callers pass registers (/Gr), the editor's push all three
-// arguments. The dense 0..96 dispatch maps the admitted resource values to
-// names and renders every gap as `0x` plus a hexadecimal value before
-// building the diagnostic shown by the callers. It has ordinary C++ linkage
-// (C linkage suppresses EH cleanup).
+// Report unknown bitmap archive types by their hexadecimal code.
 VA(0x00559510, 0x4C1)  // caller ABI + retail type-name jump table/message graph
 OD_ADDRESS(0x63fa20, 0x29b)
 void report_missing_bitmap_resource(const char* caller,
@@ -616,9 +533,7 @@ void report_missing_bitmap_resource(const char* caller,
     report_missing_resource(caller, typeName.c_str(), resourceName);
 }
 
-// Complete splits sprite-family diagnostics from the common resource
-// reporter above, with the same calling convention; this is the 64..79
-// type-name mapping.
+// Sprite archives have their own set of type names.
 VA(0x005599e0, 0x448)  // anchor-caller + retail type-name jump table
 OD_ADDRESS(0x63fd70, 0x23b)
 void report_missing_sprite_resource(const char* caller,
@@ -680,8 +595,8 @@ void report_missing_sprite_resource(const char* caller,
 }
 }
 
-// SoD 3.1 /Od 0x640040 form: the prefix increment, the 16-bit bitmap named
-// once and the other casts written at each use.
+// When the display format changes, reload 16-bit pictures and palettes.
+// Indexed images already have RGB colors to convert to the new format.
 VA(0x00559e30, 0x1E5)
 DC_ADDRESS(0x1213a0, 0x182)
 MAC_ADDRESS(0x1523fc, 0x1f4)
@@ -739,8 +654,9 @@ void ResourceManager::RemapGraphics()
     }
 }
 
-// SoD 3.1 /Od 0x640330 form: the prefix increment, the 16-bit bitmap named
-// once and the other casts written at each use.
+// Retail bug: The graphics cheat changes the RGB palettes of cached
+// sprites and indexed bitmaps in place. Turning it off calls RemapGraphics,
+// which converts those same colors again. The boost lasts until reload.
 VA(0x0055a020, 0x221)
 DC_ADDRESS(0x121524, 0x216)
 MAC_ADDRESS(0x152700, 0x224)
@@ -800,20 +716,15 @@ void ResourceManager::SaturateGraphics()
     }
 }
 
-// The map editor's reserve expansion at Open+0x57 constructs one
-// four-byte LOD index. Its 17-byte body also fits a plain int.
 VA_COMPGEN_AT(h3maped, 0x004de4d0, 0x11, STD_CONSTRUCT, t_lod_id)
 
 // Retail bug: the inner handler drains a list of opened archives, but
 // neither loop records a successful open. The list always stays empty.
 //
-// Evidence: Dreamcast supplies the two flags and the sprite and bitmap walks.
-// SoD 3.1 /Od 0x640670 calls a vector specialization of its own: its reserve,
-// empty, back and pop_back (0x646270, 0x6462a0, 0x6462d0) are not
-// vector<int>'s. The elements index the LOD table, so the element type is an
-// enum; SoD's jumps for that specialization fit t_lod_id in
-// ResourceManager's anonymous namespace (14 of 20). Both walks call
-// open_lod (SoD 0x63f670, Mac 0:0x152210), which Complete expands.
+// Evidence: Chinese SoD reserves a distinct vector, then calls empty,
+// back and pop_back. The jumps for this specialization support t_lod_id.
+// The game expands both calls to open_lod, retained at 0x63f670 in
+// Chinese SoD and 0x152210 on Mac.
 VA(0x0055a250, 0x2F1)
 DC_ADDRESS(0x12173c, 0x144)
 MAC_ADDRESS(0x152924, 0x210)  // sole retail caller + two flags/error output
@@ -884,7 +795,7 @@ void ResourceManager::Close()
 {
     Expunge();
 
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < lodCount; ++i)
         g_resourceLodArchives[i].m_file.clear();
 }
 
@@ -904,6 +815,11 @@ void ResourceManager::SetPath(const char* path)
 #endif
 }
 
+// A channel starts at the first set bit and spans the rest of the mask.
+//
+//     RGB 565     rrrrrggggggbbbbb
+//     shift          11     5    0
+//     bits            5     6    5
 VA(0x0055a6b0, 0xEF)
 DC_ADDRESS(0x1218c4, 0x168)
 MAC_ADDRESS(0x152c38, 0x16c)
@@ -954,24 +870,15 @@ void ResourceManager::SetPixelFormat(unsigned long red_mask,
     }
 }
 
-// The generic (DATA) resources load as every other type does: a reader
-// over the open stream, a loader that tries the loose file and then the
-// bitmap archives, and the cache wrapper. The unoptimized Simplified Chinese
-// SoD 3.1 build keeps all three (0x640ba0, 0x640ca0, 0x641030), the reader
-// and loader between SetPixelFormat and the file adapters' deleting
-// destructors, which their first constructions bring in; the editors'
-// Libraries objects emit them there too (h3ccmped's adapters at 0x4452e0,
-// behind SetPixelFormat, the three unlinked). Dreamcast and Loki keep one
-// function instead: the item looked up in their one bitmap archive with a
-// DATA type test (Dreamcast's lines below are that function's; Loki
-// h3maped 0x0818e828). Nothing calls GetResource, so /OPT:REF drops the three
-// from every Complete image, but they are the one reference to
-// TGenericResource: the editors' Libraries archive loads genericresource for
-// them.
+// Dead in retail (never called; SoD 3.1 /Od 0x641030, unconfirmed in Complete):
+// Generic data follows the same lookup order as text and pictures.
+// GetResource is the only client of TGenericResource.
 //
-// Evidence: each loader family's reader (load_X, overloads taking the open
-// stream) and loader (find_and_load_X) fit the SoD 3.1 jump table in
-// ResourceManager's anonymous namespace.
+//     Cache miss -> loose file -> bitmap archives -> report failure
+//
+// Evidence: Chinese SoD retains the reader and loader at 0x640ba0
+// and 0x640ca0 before the adapter destructors. Dreamcast and Loki
+// have one function that looks up DATA in the bitmap archive.
 namespace ResourceManager {
 namespace {
 TGenericResource* load_generic_resource(const char* name,
@@ -1039,12 +946,15 @@ VA_COMPGEN(0x0055a7a0, 0x21, SCALAR_DELETING_DTOR,
 VA_COMPGEN(0x0055a7d0, 0x21, SCALAR_DELETING_DTOR,
            t_lod_file_adapter)
 
-// The lookup_bitmap_resource helper serves name and default.pcx (both calls
-// inlined here). Dreamcast names the anonymous bmpHeader local; it is
-// function-scoped, declared after the archive (SoD 3.1 /Od 0x6410b0 holds
-// result, file, lodFile, bmpHeader in that order), and the loaded pixels
-// and palettes are released before the cache insert. Complete's frame
-// (0x590) needs bmpHeader outside their block.
+// An indexed picture in a LOD uses this layout, even with a .pcx name.
+//
+//     3 integers           DataSize bytes       256 triples
+//     size, width, height | palette indices    | R G B R G B ...
+//
+// Cache the fallback picture under the requested name.
+//
+// Evidence: Dreamcast names the anonymous bmpHeader. Chinese SoD places
+// it after lodFile. The pixel buffer and palettes expire before insertion.
 VA(0x0055a800, 0x41F)
 DC_ADDRESS(0x121ac8, 0x194)
 MAC_ADDRESS(0x152df8, 0x1d0)  // bitmapBorder::SetImage loader;
@@ -1077,8 +987,6 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
                          "GetBitmap816"),
             RType_bitmap, name);
 
-        // Each loader owns its fallback name as .rdata array storage
-        // (two separate "default.pal" copies).
         DATA(0x0064108c) static const char fallbackName[] = "default.pcx";
         lodFile = lookup_bitmap_resource(fallbackName);
 
@@ -1127,9 +1035,10 @@ Bitmap816* ResourceManager::GetBitmap816(const char* name)
     return result;
 }
 
-// Loki h3maped 0x0818ed60 places this getter between GetBitmap816 and
-// GetBitmap16. Complete keeps the getter's fallback array between theirs
-// in all three images. Its loose-file path follows the Windows siblings.
+// A 24-bit picture stores three bytes per pixel with no palette.
+//
+// Evidence: Loki 0x0818ed60 places this getter between GetBitmap816
+// and GetBitmap16. The fallback name has the same position in Windows.
 Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 {
     Bitmap24Bit* result = static_cast<Bitmap24Bit*>(get_from_cache(name));
@@ -1150,8 +1059,8 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
             DATA(0x00641098) static const char fallbackName[] = "dfault24.pcx";
             lodFile = lookup_bitmap_resource(fallbackName);
             if (!lodFile) {
-                // As in GetBitmap816 and SoD 3.1 /Od (0x641500); Loki's
-                // second report names the requested resource instead.
+                // Evidence: Chinese SoD reports the missing fallback here.
+                // Loki repeats the original name.
                 report_missing_bitmap_resource("GetBitmap24", RType_bitmap24, fallbackName);
                 return NULL;
             }
@@ -1175,6 +1084,7 @@ Bitmap24Bit* ResourceManager::GetBitmap24(const char* name)
 
 namespace ResourceManager {
 namespace {
+// Convert a 24-bit picture to display colors only after adjusting it.
 VA(0x0055ac40, 0x388)
 MAC_ADDRESS(0x152fc8, 0x1b4)
 OD_ADDRESS(0x6417c0, 0x3e5)
@@ -1242,12 +1152,8 @@ Bitmap16Bit* find_and_load_bitmap16(const char* name)
 }
 }
 
-// This getter family is one retail template: only the load callee and
-// result type differ, and add_to_cache takes the std::pair conversion. One
-// local holds the cached and then the loaded resource, as the /Od SoD 3.1
-// bodies (0x641ca0...) keep a single slot for both.
-// Complete removes ignore_cache: the body always performs the shared cache
-// lookup before loading.
+// Evidence: Chinese SoD keeps one result for the cache lookup and
+// the load. Windows always consults the cache.
 VA(0x0055afd0, 0x8A)
 MAC_ADDRESS(0x153204, 0x54)
 OD_ADDRESS(0x641ca0, 0x4e)
@@ -1263,8 +1169,14 @@ Bitmap16Bit* ResourceManager::GetBitmap16(const char* name)
     return result;
 }
 
-// Mac retains this reader before find_and_load_palette; Complete inlines it
-// in both its loose-file and archive paths.
+// Skip the RIFF palette header. Each entry has four bytes.
+// The conversion uses the first three and drops the flags byte.
+//
+//     byte 0          12           24               1048
+//          RIFF PAL   data header  R G B f ...      extra chunks
+//
+// Evidence: Mac keeps this reader before find_and_load_palette.
+// Game.pal and Players.pal both carry 256 entries and an offl chunk.
 namespace ResourceManager {
 namespace {
 MAC_ADDRESS(0x153258, 0x104)
@@ -1330,8 +1242,7 @@ TPalette16* find_and_load_palette(const char* name)
 }
 }
 
-// Like GetBitmap16, Complete always consults the cache and removes the
-// Dreamcast ignore_cache argument.
+// Evidence: Dreamcast has an extra ignore_cache argument.
 VA(0x0055b3e0, 0x8A)
 DC_ADDRESS(0x121d90, 0x138)
 MAC_ADDRESS(0x1533e0, 0x54)  // dc public GetPalette + retail getter family
@@ -1349,9 +1260,8 @@ TPalette16* ResourceManager::GetPalette(const char* name)
     return result;
 }
 
-// The retained Mac helper owns the header/RGBA buffers, reads both from the
-// common stream, constructs a palette and applies saturation; its first
-// argument is unused.
+// Evidence: Mac 0x153434 reads the header and entries itself.
+// The first parameter is unused.
 namespace ResourceManager {
 namespace {
 MAC_ADDRESS(0x153434, 0xa8)
@@ -1370,11 +1280,11 @@ TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 }
 }
 
-// Mac's archive-only port calls lookup_bitmap_resource for the requested name
-// and default.pal, then load_palette24 through an 8-byte LOD stream
-// adapter; Complete also opens loose FILE resources and reports missing
-// resources. Both helpers are inlined here; load_palette24 owns the
-// header/RGBA locals recorded in Dreamcast's older direct-reader function.
+// Each request for the full RGB palette returns a separate copy.
+// GetPalette can cache the 16-bit version under the same name.
+//
+// Evidence: Mac reads from the archive only. Windows tries a loose
+// file first. Both use load_palette24.
 VA(0x0055b470, 0x2D1)
 DC_ADDRESS(0x121ec8, 0xe4)
 MAC_ADDRESS(0x1534dc, 0x84)  // dc/hd public identity + retail palette-file shape
@@ -1415,16 +1325,13 @@ TPalette24* ResourceManager::GetPalette24(const char* name)
         }
     }
 
-    // Complete routes Dreamcast's two direct LODFile::read calls through the
-    // t_lod_file_adapter::Read receiver.
     t_lod_file_adapter stream(lodFile);
     return load_palette24(name, stream);
 }
 
-// Dreamcast's older GetFont body records a TFontSpec local and calls the
-// reference-taking font::SetPalette; *palette is passed directly. The
-// palette goes through auto_ptr's operator->, which SoD 3.1 /Od calls
-// (0x6465b0, itself calling get at 0x647f70).
+// Evidence: Dreamcast's GetFont has a TFontSpec local and calls
+// font::SetPalette by reference. Chinese SoD accesses the palette
+// through auto_ptr::operator-> at 0x6465b0.
 namespace ResourceManager {
 namespace {
 VA(0x0055b750, 0x17A)
@@ -1441,6 +1348,8 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
 
     std::auto_ptr<font> result(
         new font(name, fs, dataSize, data.get()));
+    // The font copied the glyphs. Free the temporary buffer before
+    // loading the palette.
     data = TAutoArrayPtr<unsigned char>(NULL);
 
     TPalette16* palette = GetPalette("game.pal");
@@ -1458,9 +1367,12 @@ font* load_font(const char* name, TAbstractFile& stream, int fileSize)
     return result.release();
 }
 
-// Mac's archive-only port calls lookup_bitmap_resource for name/default.fnt
-// before getItemIndex(name) and load_font; Complete also opens loose
-// FILE resources. Both lookup_bitmap_resource calls are inlined here.
+// Retail bug: If the requested font is missing and default.fnt exists,
+// the size lookup still uses the missing name and dereferences a null
+// directory entry.
+//
+// Evidence: Mac 0x1538a8 also retains the original name. Neither US
+// Platinum bitmap archive includes default.fnt.
 VA(0x0055b8d0, 0x229)
 MAC_ADDRESS(0x1538a8, 0x9c)
 OD_ADDRESS(0x6426c0, 0x1db)
@@ -1529,8 +1441,6 @@ font* ResourceManager::GetFont(const char* name)
     return result;
 }
 
-// Mac retains this reader before find_and_load_text; Complete inlines it in
-// its file and archive branches.
 namespace ResourceManager {
 namespace {
 MAC_ADDRESS(0x153998, 0xb4)
@@ -1603,7 +1513,6 @@ TTextResource* ResourceManager::GetText(const char* name)
     return result;
 }
 
-// Mac retains the corresponding spreadsheet reader.
 namespace ResourceManager {
 namespace {
 MAC_ADDRESS(0x153b2c, 0xb4)
@@ -1677,13 +1586,12 @@ TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)
 
 namespace ResourceManager {
 namespace {
-// Read a sample from the first matching sound archive.
+// A sound directory stores the name without its extension. Search the
+// active archives in order and take the first match.
 //
-// Evidence: Dreamcast 0x1221fc, Loki h3maped and Android 0x1bfec5
-// retain the public GetSoundFile with four parameters ending in int&. The
-// three-argument Windows helper at Chinese SoD 0x6430b0 has a single
-// caller. Its private name and int& output give bucket 3139 in
-// 3137..3140. The data assignment uses TAutoArrayPtr<char> at 0x6431de.
+// Evidence: Dreamcast, Loki and Android retain a four-argument
+// GetSoundFile. Chinese SoD 0x6430b0 takes three arguments and updates
+// the TAutoArrayPtr at 0x6431de.
 VA(0x0055c130, 0x28F)
 DC_ADDRESS(0x1221fc, 0xe4)
 MAC_ADDRESS(0x153cc0, 0x144)
@@ -1726,10 +1634,9 @@ bool load_sample_data(const char* localName, TAutoArrayPtr<char>& data, int& siz
 
 sample* find_and_load_sample(const char* name);
 
-// Evidence: SoD emits this helper at 0x643630, immediately after its
-// only caller and before the delayed stream manipulators. An ordinary
-// definition after find_and_load_sample came out behind both. Inlining
-// also keeps "GetSample" (0x683078) ahead of "sfx" (0x683084) in Complete.
+// Evidence: Chinese SoD emits this inline helper just after its only
+// caller, ahead of the stream manipulators. An ordinary definition
+// would follow them.
 inline void report_missing_sound_resource(const char* context, const char* name)
 {
     report_missing_resource(
@@ -1800,20 +1707,20 @@ sample* ResourceManager::GetSample(const char* name)
     return result;
 }
 
-// Evidence: Dreamcast proves the cache calls, the archive load and the local
-// name Sdef; its frame decoder is platform-specific. The Linux map editor's
-// loader supplies the 13-byte frame names, the indexed sequence and frame walk
-// and the advancing DEF cursor; Mac 0x153fcc..0x1545e4 has the same DEF
-// decoding and palette helpers (its TempNewHandle/NewHandle buffer is the
-// Mac's own). The SoD 3.1 /Od body (0x643760) declares Sdef ahead of the
-// buffer, takes the DEF cursor before the archive read, keeps AddFrame's
-// result, starts the frame pointer at NULL and has no decode statement: the
-// byte swaps are PowerPC-only source. Its palette setters are CSprite members
-// (0x4d7dc0, 0x645950).
+// Read all the sequence directories first. Each offset is relative
+// to the start of the DEF, but its target depends on the frame layout.
 //
-// DC CSprite::SpriteDataReload (0x73bf4) has the same two frame
-// records, frame payload and two palettes. Its sprite cache is specific
-// to Dreamcast. Windows performs those reads in the loader itself.
+//     Cropped frame   offset -> [size, encoding, w, h][crop w,h,x,y][pixels]
+//     Compact frame   cursor -> [size, encoding, w, h]
+//                     offset -> [pixels]
+//
+// Frames with the same name share a cache entry, even across sequences.
+//
+// Evidence: Dreamcast has the same two frame headers in SpriteDataReload
+// (0x73bf4). Loki's map editor uses the 13-byte names and offset arrays.
+// Chinese SoD declares Sdef ahead of the buffer, sets the cursor before
+// the read, saves the result of AddFrame and calls both palette setters.
+// Only PowerPC swaps byte order.
 VA(0x0055c7b0, 0x743)
 VA_AT(h3maped, 0x004dcd20, 0x5e6)
 DC_ADDRESS(0x122320, 0x112)
@@ -1830,16 +1737,15 @@ CSprite* ResourceManager::GetSprite(const char* name)
 
     if (!lodFile) {
 #ifdef _WIN32
-        // Complete reports failed archive lookups; Mac retries without a reporter.
         report_missing_sprite_resource(
             DATA_COMPGEN(0x00683088, getSpriteErrorContext, "GetSprite"),
             RType_sprite, name);
 #endif
 
         // Dead in retail (never read; SoD 3.1 /Od 0x7c9794, unconfirmed in Complete):
-        // The sprite loader keeps a fallback name after the sound
-        // loader's default.wav but retries the original name.
+        // This was to be the fallback sprite.
         static const char fallbackName[] = "default.def";
+        // Retail bug: The second lookup repeats the original name.
         lodFile = lookup_sprite_resource(name);
 
         if (!lodFile) {
@@ -1860,7 +1766,6 @@ CSprite* ResourceManager::GetSprite(const char* name)
     memcpy(&Sdef, definitionPosition, sizeof(Sdef));
     definitionPosition += sizeof(Sdef);
 #if defined(__POWERPC__)
-    // Mac 154068..154098 decodes the copied DEF scalar header in place.
     Sdef.type = EResourceType(LITTLE_ENDIAN_LONG(Sdef.type));
     Sdef.width = LITTLE_ENDIAN_LONG(Sdef.width);
     Sdef.height = LITTLE_ENDIAN_LONG(Sdef.height);
@@ -1896,8 +1801,6 @@ CSprite* ResourceManager::GetSprite(const char* name)
                sequences[sequenceIndex].numframes * sizeof(int));
         definitionPosition += sequences[sequenceIndex].numframes * sizeof(int);
 #if defined(__POWERPC__)
-        // Mac 154198..1541b8 decodes each acquired frame offset; retail
-        // Windows has no corresponding offset traversal after its copy.
         for (int offsetIndex = 0; offsetIndex < sequences[sequenceIndex].numframes; ++offsetIndex)
             sequences[sequenceIndex].frameOffsets[offsetIndex] =
                 LITTLE_ENDIAN_LONG(sequences[sequenceIndex].frameOffsets[offsetIndex]);
@@ -1907,15 +1810,28 @@ CSprite* ResourceManager::GetSprite(const char* name)
     for (sequenceIndex = 0;
          sequenceIndex < Sdef.numseqs;
          ++sequenceIndex) {
-        // Retail saves this value before allocateSeq and retains it through
-        // frame acquisition; Mac 15421c/154410 likewise owns it in r22.
+        // Directory position and animation number can differ.
         int sequenceNumber = sequences[sequenceIndex].seqnumber;
         sprite->AllocateSeq(sequenceNumber, sequences[sequenceIndex].numframes);
 
         for (int frameIndex = 0; frameIndex < sequences[sequenceIndex].numframes;
              ++frameIndex) {
-            TCompactSpriteFrameHeader sfHdr;
-            TCroppedSpriteFrameHeader CroppedsfHdr;
+            struct {
+                int DataSize;
+                int EncodingMethod;
+                int Width;
+                int Height;
+            } sfHdr;
+            struct {
+                int DataSize;
+                int EncodingMethod;
+                int Width;
+                int Height;
+                int CroppedWidth;
+                int CroppedHeight;
+                int CroppedX;
+                int CroppedY;
+            } CroppedsfHdr;
             unsigned char* framedata;
             int added;
 
@@ -1931,7 +1847,7 @@ CSprite* ResourceManager::GetSprite(const char* name)
                        fileData + sequences[sequenceIndex].frameOffsets[frameIndex], sizeof(CroppedsfHdr));
 #if defined(__POWERPC__)
                 CroppedsfHdr.DataSize = LITTLE_ENDIAN_LONG(CroppedsfHdr.DataSize);
-                CroppedsfHdr.EncodingMethod = TEncodingMethod(LITTLE_ENDIAN_LONG(CroppedsfHdr.EncodingMethod));
+                CroppedsfHdr.EncodingMethod = LITTLE_ENDIAN_LONG(CroppedsfHdr.EncodingMethod);
                 CroppedsfHdr.Width = LITTLE_ENDIAN_LONG(CroppedsfHdr.Width);
                 CroppedsfHdr.Height = LITTLE_ENDIAN_LONG(CroppedsfHdr.Height);
                 CroppedsfHdr.CroppedWidth = LITTLE_ENDIAN_LONG(CroppedsfHdr.CroppedWidth);
@@ -1975,19 +1891,18 @@ CSprite* ResourceManager::GetSprite(const char* name)
                         sequences[sequenceIndex].fname[frameIndex],
                         CroppedsfHdr.Width, CroppedsfHdr.Height,
                         framedata, CroppedsfHdr.DataSize,
-                        CroppedsfHdr.EncodingMethod,
+                        TEncodingMethod(CroppedsfHdr.EncodingMethod),
                         CroppedsfHdr.CroppedWidth,
                         CroppedsfHdr.CroppedHeight,
                         CroppedsfHdr.CroppedX, CroppedsfHdr.CroppedY);
                 } else {
-                    // Retail bug: the compact arm passes the cropped
-                    // header's encoding, which this arm never read (the
-                    // map editor's copy of this function is exact).
+                    // Retail bug: The compact frame uses an uninitialized
+                    // encoding from the cropped header.
                     frame = new CSpriteFrame(
                         sequences[sequenceIndex].fname[frameIndex],
                         sfHdr.Width, sfHdr.Height,
                         framedata, sfHdr.DataSize,
-                        CroppedsfHdr.EncodingMethod);
+                        TEncodingMethod(CroppedsfHdr.EncodingMethod));
                 }
 
                 add_to_cache(frame);
@@ -2043,12 +1958,8 @@ void ResourceManager::GetBackdrop(const char* resName, Bitmap16Bit* destBmap)
     }
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x644370, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// GetBackdrop's 24-bit twin. Unreferenced in SoD 3.1 (/Od 0x644370, right
-// after GetBackdrop) and linked out of every retail image; its error
-// context string spells its name, which Complete's game lacks. It reports
-// the 8-bit type, as GetBackdrop does (the /Od body pushes 16).
+// Dead in retail (never called; SoD 3.1 /Od 0x644370, unconfirmed in Complete):
+// Draw a 24-bit background. The error message calls it an 8-bit bitmap.
 OD_ADDRESS(0x644370, 0x6c)
 void ResourceManager::GetBackdrop24(const char* resName, Bitmap16Bit* destBmap)
 {
@@ -2082,10 +1993,13 @@ LODFile* ResourceManager::PointToBitmapResource(const char* name)
     return lookup_bitmap_resource(name);
 }
 
-// Complete walks the context's bitmap archive indices until it finds the
-// entry. Mac 0x1546a0 loads that index list. The walk counts down without
-// testing the count (SoD 3.1 /Od 0x644460); that discarded countdown is
-// what leaves the unused context-row address in Complete's body (0x55d086).
+// The caller must first locate the file with PointToBitmapResource.
+//
+// Retail bug: This loop ignores the result of NEXT_ARCHIVE. A missing
+// name takes the search past the end of the archive list.
+//
+// Evidence: Chinese SoD counts down without a test. Complete discards
+// the countdown but retains the row address at 0x55d086.
 VA(0x0055d070, 0x5C)
 DC_ADDRESS(0x1224e4, 0x4c)
 MAC_ADDRESS(0x1546a0, 0x88)  // retail archive-list walk + dc/hd name corroboration
@@ -2118,9 +2032,7 @@ int ResourceManager::ReadFromResource(LODFile* resource, void* data,
     return resource->read(data, numBytes);
 }
 
-// Expunge and Report stand behind the bitmap-resource helpers, as Mac has
-// Expunge (0x154748, behind ReadFromResource's 0x154728) and the map
-// editor's Libraries object does (h3maped 0x4dd340, behind 0x4dd320).
+// Shutdown frees every cached entry regardless of its reference count.
 DC_ADDRESS(0x1228ac, 0x7c)
 MAC_ADDRESS(0x154748, 0x7c)
 DC_LOC(2359, 10)
@@ -2134,21 +2046,12 @@ void ResourceManager::Expunge()
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x644620, confirmed in Complete):
-// nothing calls it, so the linker drops its body.
-// Writes the resource cache, one line per entry. Nothing calls it, so retail
-// keeps no body (/OPT:REF), but its literals and C-library calls remain:
-// - the /Od SoD 3.1 game keeps the body (0x644620, behind Expunge): fopen
-//   "w", the cache walk, fprintf with "%13s: %13s 0x%08x %d\n", fclose;
-// - retail's game holds this object's "w" behind GetBackdrop's name
-//   (0x6830a0), the last of its literals: LIBCPMT's fiopen.obj references
-//   the "w" COMDAT, so the first definition stays, and nothing else in the
-//   object names "w";
-// - the campaign editor loads fprintf.obj for it alone (Rich 10/8168; the
-//   game and the map editor load it for zlib's gzio).
-// Dreamcast keeps only `return true` (lines 2405..2420 leave no code: the
-// console build compiles the body out).
-// The unoptimized SoD 3.1 game's body (/Od 0x644620, unreferenced) walks
-// the cache with a const_iterator.
+// Write one line per entry with the key, resource name, type and
+// reference count.
+//
+// Evidence: Chinese SoD keeps the loop and format string. The game's
+// file mode literal at 0x6830a0 and the campaign editor's dependency
+// on fprintf both point to this function. Dreamcast returns true.
 DC_ADDRESS(0x1229f8, 0x68)
 OD_ADDRESS(0x644620, 0xcc)
 DC_LOC(2404, 18)
@@ -2170,8 +2073,9 @@ bool ResourceManager::Report(const char* filename)
 }
 
 // Dead in retail (never called; SoD 3.1 /Od 0x644720, unconfirmed in Complete):
-// Only the unused cache report reads the count. SoD puts this accessor
-// between Report and Dispose. Its source file is inferred.
+// Only the unused cache report reads the count.
+//
+// Evidence: Chinese SoD places the accessor between Report and Dispose.
 OD_ADDRESS(0x644720, 0x19)
 inline int resource::GetReferenceCount() const
 {
@@ -2219,11 +2123,12 @@ void resource::Dispose()
 #endif
 }
 
-// CSprite's retail vtable fixes this Complete-only override as slot 1; DC's
-// CSprite has no Dispose virtual. GetNumSeqs consumes resType, and every
-// live frame is released before the base cache-removal path, through its
-// own virtual: SoD 3.1 /Od (0x644aa0) calls it directly, where DC 0x122652's
-// older free sprite-disposal function goes through the resource facade.
+// A sprite holds a reference for each frame in each sequence. Give
+// them all back before removing the sprite. Release stops at zero, so
+// the base call can still remove the cache entry.
+//
+// Evidence: Dreamcast has a free function for this operation. Windows
+// and Mac have the virtual override.
 VA(0x0055d1a0, 0x118)
 MAC_ADDRESS(0x15483c, 0x118)
 OD_ADDRESS(0x644aa0, 0xca)
@@ -2268,8 +2173,6 @@ VA_COMPGEN(0x0055d630, 0x1AD, STRINGBUF_OVERFLOW, char)
 
 VA_COMPGEN(0x0055db40, 0x7D, IMPLICIT_DTOR, basic_stringbuf)
 
-// The resource cache's own map teardown helper (keyed on t_resource_name), and
-// the two remaining stringbuf members.
 VA_COMPGEN(0x0055e760, 0x7E, TREE_ERASE, t_resource_name)
 
 VA_COMPGEN(0x0055eaf0, 0xDC, STRINGBUF_INIT, char)
@@ -2280,55 +2183,38 @@ VA_COMPGEN(0x0055e740, 0x17, TREE_LOWER_BOUND, t_resource_name)
 
 VA_COMPGEN(0x0055ebd0, 0x5A, TREE_LBOUND, t_resource_name)
 
-// COMDAT pairing: basic_ostringstream::_G?$basic_ostringstream.
 VA_COMPGEN(0x0055dae0, 0x30, SCALAR_DELETING_DTOR, basic_ostringstream)
 
 VA_COMPGEN(0x0055db10, 0x21, SCALAR_DELETING_DTOR, basic_stringbuf)
 
-// COMDAT pairing: basic_stringbuf::0?$basic_stringbuf.
 VA_COMPGEN(0x0055e440, 0xFF, CLASS_CTOR, basic_stringbuf)
 
-// COMDAT pairing: basic_ostringstream::1?$basic_ostringstream.
-// The Libraries archive keeps basic_ostream<char>'s vbase vtable fixup apart.
 VA_COMPGEN(0x0055d530, 0xC2, IMPLICIT_DTOR, basic_ostringstream)
 VA_COMPGEN_AT(h3maped, 0x004dd4c0, 0xf, IMPLICIT_DTOR, basic_ostream)
 VA_COMPGEN_AT(h3ccmped, 0x00445ec0, 0xf, IMPLICIT_DTOR, basic_ostream)
 
-// Campaign stream destructors and EH cleanups call this retained base
-// destructor: streambuf vptr, locale reference release, and _Lockit pair.
 VA_COMPGEN_AT(h3ccmped, 0x00415930, 0x4d, IMPLICIT_DTOR, basic_streambuf)
 
 VA_COMPGEN(0x0055dcf0, 0x50F, TREE_ERASE_ITERATOR, t_resource_name)
 
-// COMDAT pairing: _Tree<t_resource_name, resource*>::erase(first, last).
 VA_COMPGEN(0x0055e200, 0x121, TREE_ERASE_RANGE, t_resource_name)
 
-// COMDAT pairing: str on the char instantiation.
 VA_COMPGEN(0x0055e570, 0x1C5, STRINGBUF_STR, char)
 
-// COMDAT pairing: seekoff on the char instantiation.
 VA_COMPGEN(0x0055d8a0, 0x15B, STRINGBUF_SEEKOFF, char)
 
-// COMDAT pairing: seekpos on the char instantiation.
 VA_COMPGEN(0x0055da00, 0xD8, STRINGBUF_SEEKPOS, char)
 
-// COMDAT pairing: pbackfail on the char instantiation.
 VA_COMPGEN(0x0055d7e0, 0x5D, STRINGBUF_PBACKFAIL, char)
 
-// COMDAT pairing: underflow on the char instantiation.
 VA_COMPGEN(0x0055d840, 0x5A, STRINGBUF_UNDERFLOW, char)
 
 VA_COMPGEN(0x0055ecf0, 0x18, PAIR_CTOR, cstr_resource_pair)
 
-// COMDAT pairing: std::operator+(const string&, const char*), reached from
-// ResourceManager::Open, GetBitmap816, LoadBitmap16 and LoadPalette
-// (seerhut's is the (const&, const&) form).
 VA_COMPGEN(0x004b7ec0, 0x114, BASIC_STRING_CONCAT, char)
 
 VA_COMPGEN(0x0048d7d0, 0x28, LOCALE_FACET_INCREF, char)
 
-// COMDAT pairing: basic_ostringstream<char>::str and
-// basic_streambuf<char>::setg (33 bytes each).
 VA_COMPGEN(0x0055d600, 0x21, OSTRINGSTREAM_STR, char)
 
 VA_COMPGEN(0x0055e540, 0x21, STREAMBUF_SETG, char)

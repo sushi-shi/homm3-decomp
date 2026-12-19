@@ -1,17 +1,8 @@
-// genericresource.cpp - E:\gamedcs\genericresource.cpp
+// A generic resource owns a copy of an archive item.
 //
-// TGenericResource holds a copy of a DATA archive item. Its only caller in
-// Dreamcast (0x121a2c) and Loki h3maped (0x0818e828) is
-// ResourceManager::GetResource, which nothing calls, so /OPT:REF removes
-// both bodies and the vtable in every Complete image.
-//
-// The game links this object between gametypewindow and global: its one
-// surviving contribution is the <string> guard at 0x4d5b80, behind
-// gametypewindow's guard 0x4d5b60 and ahead of global's terrain masks
-// 0x4d5ba0. As for the other ResourceManager sources, that guard comes
-// from the game's build (the forced-header profile), not from the file.
-// The editors archive it in Libraries, where GetResource's reference
-// loads it.
+// Evidence: ResourceManager::GetResource constructs it on Dreamcast
+// (0x121a2c) and in Loki's map editor (0x818e828). The game discards
+// that caller. Only the startup guard at 0x4d5b80 remains.
 
 #include "va.h"
 
@@ -19,9 +10,6 @@
 
 #include "genericresource.h"
 
-// Dreamcast stores Size with the
-// base construction (line 26) and allocates on line 27; Loki copies only
-// when the allocation succeeded.
 DC_ADDRESS(0x0c9788, 0x68)
 DC_LOC(26, 5)
 TGenericResource::TGenericResource(const char* name, int s, const void* d)
@@ -40,7 +28,6 @@ TGenericResource::~TGenericResource()
         delete[] Data;
 }
 
-// SoD 3.1 at 0x567d50 adds the 0x24-byte object to Size at +0x20.
 int TGenericResource::get_memory_usage() const
 {
     return sizeof(*this) + Size;

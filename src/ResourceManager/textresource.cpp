@@ -6,10 +6,8 @@
 
 #include "textresource.h"
 
-// Dead in retail (never called; SoD 3.1 /Od 0x6cb170, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od 0x6cb170) and linked out of Complete; the
-// vector takes a zero count there.
+// Dead in retail (never called; SoD 3.1 /Od 0x6cb170, unconfirmed in Complete):
+// Construct an empty text resource outside the cache.
 DC_ADDRESS(0x163808, 0x50)
 OD_ADDRESS(0x6cb170, 0x7e)
 DC_LOC(33, 2)
@@ -19,6 +17,15 @@ TTextResource::TTextResource() : resource(NULL, RType_null), Text(0), Data(NULL)
 
 VA_COMPGEN(0x005bbb70, 0x21, SCALAR_DELETING_DTOR, TTextResource)
 
+// Each carriage return ends one string. Skip the following line feed,
+// but keep line feeds inside the string. Remove trailing tabs and the
+// outer quotes, then collapse each run of double quotes to one.
+//
+//     File     "A""B" TAB CR LF  C CR LF
+//     Text[0]   A"B
+//     Text[1]                    C
+//
+// Evidence: Loki TextResource.cpp lines 87 and 107 give both assertions.
 VA(0x005bbba0, 0x227)
 DC_ADDRESS(0x163858, 0x14c)
 MAC_ADDRESS(0x1b0b70, 0x21c)
@@ -27,7 +34,7 @@ DC_LOC(38, 98)
 TTextResource::TTextResource(const char* name, int size, const char* data)
     : resource(name, RType_text)
 {
-    char* next;
+    char* dd;
     int numStrings;
     int i;
 
@@ -37,48 +44,49 @@ TTextResource::TTextResource(const char* name, int size, const char* data)
     memcpy(Data, data, size);
 
     numStrings = 0;
-    next = Data;
+    dd = Data;
     for (i = 0; i < size; i++) {
-        if (*next == '\r')
+        if (*dd == '\r')
             ++numStrings;
-        ++next;
+        ++dd;
     }
     Text.resize(numStrings, NULL);
 
-    next = Data;
+    dd = Data;
     for (TTextVector::iterator it = Text.begin(); it != Text.end(); ++it) {
         char* end;
-        if (*next != '"') {
-            *it = next;
-            while (*next != '\r') {
-                ++next;
-                assert(next - Data < size);
+        if (*dd != '"') {
+            *it = dd;
+            while (*dd != '\r') {
+                ++dd;
+                assert(dd - Data < size);
             }
 
-            end = next;
+            end = dd;
             while (end > *it && end[-1] == '\t')
                 --end;
         } else {
-            ++next;
-            *it = next;
-            while (*next != '\r') {
-                ++next;
-                assert(next - Data < size);
+            ++dd;
+            *it = dd;
+            while (*dd != '\r') {
+                ++dd;
+                assert(dd - Data < size);
             }
 
-            end = next;
+            end = dd;
             while (end > *it && end[-1] == '\t')
                 --end;
             --end;
         }
         *end = 0;
-        next += 2;
+        dd += 2;
 
         int length = strlen(*it);
         for (int i = 0; i < length; ++i) {
             if ((*it)[i] == '"') {
                 while ((*it)[i + 1] == '"' && length > i) {
                     --length;
+                    // Retail bug: These ranges can overlap.
                     memcpy((*it) + i + 1, (*it) + i + 2, length - i);
                 }
             }
@@ -93,11 +101,12 @@ OD_ADDRESS(0x6cb5a0, 0x7a)
 DC_LOC(143, 4)
 TTextResource::~TTextResource()
 {
-    // Array delete for the character buffer.
     if (Data)
         delete[] Data;
 }
 
+// Retail bug: Each string contributes just one byte to the estimate,
+// regardless of its length. The pointer storage also goes uncounted.
 VA(0x005bbe20, 0x1B)
 MAC_ADDRESS(0x1b0e18, 0xc)
 OD_ADDRESS(0x6cb640, 0x21)
@@ -106,10 +115,8 @@ int TTextResource::get_memory_usage() const
     return sizeof(*this) + Text.size();
 }
 
-// Dead in retail (never called; SoD 3.1 /Od 0x6cb670, unconfirmed in
-// Complete): nothing calls it, so the linker drops its body.
-// Unreferenced in SoD 3.1 (/Od 0x6cb670) and linked out of Complete; the
-// vector takes a zero count and the size is cleared in the body.
+// Dead in retail (never called; SoD 3.1 /Od 0x6cb670, unconfirmed in Complete):
+// Construct an empty spreadsheet outside the cache.
 DC_ADDRESS(0x1639ec, 0x84)
 OD_ADDRESS(0x6cb670, 0x88)
 DC_LOC(177, 2)
@@ -121,6 +128,12 @@ TSpreadsheetResource::TSpreadsheetResource()
 
 VA_COMPGEN(0x005bbe40, 0x21, SCALAR_DELETING_DTOR, TSpreadsheetResource)
 
+// Each row owns a vector of pointers into Data. Tabs separate cells
+// even inside quotes. Consecutive and trailing tabs produce empty cells.
+//
+//     File       A TAB TAB B TAB CR LF
+//     Row        A  |   |  B  |  ""
+//     Column     0    1    2     3
 VA(0x005bbe70, 0x2E6)
 DC_ADDRESS(0x163a70, 0x1c0)
 MAC_ADDRESS(0x1b0ea8, 0x270)
@@ -184,6 +197,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
                 if ((*cell)[i] == '"') {
                     while ((*cell)[i + 1] == '"' && length > i) {
                         --length;
+                        // Retail bug: These ranges can overlap.
                         memcpy((*cell) + i + 1, (*cell) + i + 2,
                                length - i);
                     }
@@ -194,6 +208,7 @@ TSpreadsheetResource::TSpreadsheetResource(const char* name, int size,
     }
 }
 
+// The estimate includes the file contents and omits the row vectors.
 VA(0x005bc160, 0x7)
 MAC_ADDRESS(0x1b1118, 0xc)
 OD_ADDRESS(0x6cbb80, 0x1c)
@@ -213,11 +228,8 @@ TSpreadsheetResource::~TSpreadsheetResource()
          ++it) {
         delete *it;
     }
-    // Array delete for the character buffer.
     if (Data)
         delete[] Data;
 }
 
-// The spreadsheet constructor shrinks its vector of TStringVector* rows
-// through Dinkumware erase(first, last). DC uses the STLport analogue.
 VA_COMPGEN(0x005bc1f0, 0x33, VECTOR_ERASE, char_ptr_vector_ptr)

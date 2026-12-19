@@ -6,11 +6,8 @@
 #include "cspriteframe.h"
 
 class CSprite;
-class CSpriteFrame;
 
-// DC's complete three-member fieldlist transfers without adjustment, and
-// retail's int constructor writes all three fields at +0/+4/+8. button::Draw
-// independently reads numFrames through CSprite::s[0].
+// Only CSprite manages the sequence and its frame array.
 class CSequence {
 private:
     int numFrames;

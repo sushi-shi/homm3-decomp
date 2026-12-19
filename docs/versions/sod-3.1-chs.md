@@ -91,11 +91,11 @@ one byte at a time. The Chinese code has two distinct byte thresholds.
 | `LineWidth` | 0x533540 skips the next byte for values **above** 0xa0. | 0x4b5920 advances by one. |
 | `LongestLineWidth` | 0x533650 checks for a second byte inside the line and after advancing past its end. | 0x4b5990 advances one byte at each step. |
 | `LineLength`, `LongestWrappedLineWidth` | 0x5332b0 and 0x5338d0 check for bytes above 0xa0 when scanning forward and backing up to a break, and measure the byte they back up over. | 0x4b5820 and 0x4b5a80 walk single bytes in both directions and subtract a space's width. |
-| `fillLinesVector` | 0x533c5a–0x533cb1 measures one glyph before checking the available width. A byte **at least** 0xa0 consumes a pair. This permits a break between characters without a space. | 0x4b5b90 measures a word before deciding whether it fits. |
+| `wrap_text` | 0x533c5a–0x533cb1 measures one glyph before checking the available width. A byte **at least** 0xa0 consumes a pair. This permits a break between characters without a space. | 0x4b5b90 measures a word before deciding whether it fits. |
 
 English SoD 3.1 equals Complete in `get_string_width`, `LineLength`,
 `LineWidth`, `LongestLineWidth`, `longest_word_length`,
-`LongestWrappedLineWidth`, `fillLinesVector`, the constructor and
+`LongestWrappedLineWidth`, `wrap_text`, the constructor and
 `DrawCharacter`.
 
 **[Chinese] Loading fonts.** On the first font construction, the game
@@ -147,7 +147,12 @@ project for this class.
 
 **[Chinese] Drawing.** `DrawCharacter` at 0x532230 takes a pointer.
 For a lead byte at least 0xa0 it reads both bytes, indexes a 94-column
-glyph table at 0x5325e0 and draws a one-bit bitmap. Heights below 24
+glyph table at 0x5325e0 and draws a one-bit bitmap. The lead-byte
+test at 0x5322b6 admits 0xa0 even though the row calculation at
+0x5325f3 subtracts 0xa1. The input pair 0xa0 0xa1 reads before
+the glyph table. The English drawer treats the two bytes separately.
+The Chinese renderer reads pixels down each column, most significant
+bit first (0x5323d2 through 0x532406). Heights below 24
 select the 12-pixel glyphs, including the nominal 16-pixel case.
 `DrawCursor` at 0x532650 passes the address of a local underscore.
 English 3.1 at 0x4b5340 and Complete at 0x4b51a0 agree over 169 bytes

@@ -7,25 +7,16 @@
 
 class Bitmap16Bit;
 
-// Retail's two constructors and destructor prove the resource base and the
-// five-dword tail. The data constructor stores its byte-count at +0x1c,
-// width/height at +0x24/+0x28 and the owned pixel pointer at +0x2c; the
-// destructor releases that pointer. Slot 2 then reports DataSize plus the
-// fixed 0x30-byte object extent, matching the resource-size virtual used by
-// Bitmap16Bit and Bitmap816.
+// Each row holds three bytes per pixel with no extra alignment.
 class Bitmap24Bit : public resource {
-public:
+private:
     unsigned int m_dataSize;
-
-public:
     int m_imageSize;
-
     int m_width;
     int m_height;
-
-public:
     unsigned char* m_data;
 
+public:
     virtual ~Bitmap24Bit();
     virtual int get_memory_usage() const;
 
@@ -37,8 +28,8 @@ public:
     void import(int w, int h, const unsigned char* data, int size);
     void clear();
 
-    // Loki h3maped 0x08195f38 and 0x08195f4c return +0x1c and +0x20.
-    // The int return types follow Bitmap16Bit and Bitmap816.
+    // Evidence: Loki h3maped 0x08195f38 and 0x08195f4c return +0x1c
+    // and +0x20. The return types follow Bitmap16Bit and Bitmap816.
     int GetDataSize() const { return m_dataSize; }
     int GetImageSize() const { return m_imageSize; }
 
