@@ -1352,16 +1352,14 @@ This pass replaced NH3API spellings where native evidence decides:
   Dreamcast spells the one-word label as one word (`eClassBeastmaster`);
   the capital W was NH3API's.
 
-Two member families were spelled after their native neighbours, and
-the linked images, not the naming rule, decide them:
+Two member families were spelled after their native neighbours:
 
 - **`Bitmap24Bit`'s fields stay `DataSize`, `ImageSize`, `Width`,
   `Height` and `map`.** Dreamcast's `Bitmap8Bit`, `Bitmap16Bit` and
   `Bitmap816` keep the first four at the same offsets and their pixels
-  in `map`. The `m_` spelling the rule below asks for changes
-  `resourcemanager.obj` and two bytes of the game's linked header
-  (measured on 44df85e8a); with these names the link equals the pinned
-  executable.
+  in `map`, which their `GetMap` returns as this class's does. Three
+  native classes with the same layout are evidence enough to stand as
+  reconstruction in place of the `m_` form.
 - **`MemorySampleStructure`'s buffer stays `m_data` and `m_size`.**
   Spelled `memData` and `memSize`, after the record's own `memHSample`,
   `memCindex`, `memVolume` and `memLooping`, they reorder the external
@@ -1434,8 +1432,9 @@ project's `m_` prefix. Most of these members are Complete additions that
 Dreamcast's older layout lacks. The rule, decided on 19 December: a
 proven native member keeps its native spelling, and a member we name
 follows the project's `m_` rule, even beside native neighbours. None of
-these members is renamed; `Bitmap24Bit` above is the exception the game's
-link requires. The list records where the two styles meet,
+these members is renamed. `Bitmap24Bit` above is not in the list: it
+has no native members of its own, and its spelling rests on its native
+siblings. The list records where the two styles meet,
 generated from `build/name-review/names.tsv` on 19 December:
 
 | Record | Native members, e.g. | Ours with `m_` |
