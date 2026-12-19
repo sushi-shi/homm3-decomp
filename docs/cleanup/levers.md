@@ -1229,6 +1229,11 @@ but it did not audit every header in the closure.
 ### Town screen names and their buckets
 
 The eleven private names in `townmgr.cpp` fit their `.bss` buckets.
+They are reconstruction, not levers, and no longer carry a flag: no
+release names these cells, each name says what its cell is used for, and
+a natural name that lands in the cell's slot is the best the evidence
+allows. The four unread cells keep their flag, because their names claim
+meanings nothing supports.
 `homm3 verify bss-order --unit townmgr` lists them. Each has to hash
 between fixed neighbours: the ten terrain masks and the native
 `multiWin`, `castleOpen` and `blacksmithArtifactType`.
