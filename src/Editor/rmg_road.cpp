@@ -6,6 +6,10 @@
 #include "terrain.h"
 #include "terrain_type.h"
 
+// The shape of each of a road tileset's seventeen frames:
+//
+//   frame   0 1   2 3 4 5      6 7   8 9   10 11  12 13  14     15     16
+//   shape   SE    SE_VARIANT   NES   ESW   NS     EW     END_S  END_E  CROSS
 DATA(0x006411AC)
 static const TLineShape g_rmgRoadPatterns[17] = {
     LINE_SE, LINE_SE, LINE_SE_VARIANT, LINE_SE_VARIANT,
@@ -14,7 +18,8 @@ static const TLineShape g_rmgRoadPatterns[17] = {
     LINE_EW, LINE_EW, LINE_END_S, eLS_e,
     LINE_CROSS
 };
-// Name fitted to .bss order. Loki keeps this table private.
+// Evidence: The name is fitted to the .bss order. Loki keeps this table
+// private.
 DATA(0x0069E650)
 TLineTilesetTraits g_rmgRoadLineTileTraits(17, g_rmgRoadPatterns);
 

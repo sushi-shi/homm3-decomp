@@ -60,8 +60,10 @@ struct TRmgLinePatternRange {
 };
 SIZE(TRmgLinePatternRange, 0x8);
 
-// The SoD 3.1 jump slots for getTilesetTraits at 0x649a00 and 0x64a500
-// support a const reference to a class (ABVTLineTilesetTraits@@).
+// The frames of a road or river tileset sorted by shape.
+//
+// Evidence: The SoD 3.1 jump slots for getTilesetTraits at 0x649a00 and
+// 0x64a500 support a const reference to a class (ABVTLineTilesetTraits@@).
 class TLineTilesetTraits {
 public:
     unsigned int _m_numTiles;
@@ -97,7 +99,8 @@ SIZE(TLineTilesetTraits, 0x50);
 // stays connected through edges even though the pointer moved diagonally.
 // A blocked tile is skipped. The walk continues past it.
 //
-// Loki's earlier filter stored two separate dimensions for the map size.
+// Evidence: Loki's earlier filter stored two separate dimensions for the map
+// size.
 //
 // The editor's RTTI at 0x5582a0 and 0x558400 includes TUncopyable.
 // Each painter adds a pure virtual destructor after the filter's six slots.
@@ -140,7 +143,8 @@ public:
 // A cell reference remembers the painter and coordinates. Only references
 // obtained from a writable painter can change the cell.
 //
-// Loki 0x8366660 and SoD 3.1 0x59d010 construct the const base first.
+// Evidence: Loki 0x8366660 and SoD 3.1 0x59d010 construct the const base
+// first.
 class TMapLineFilter::TCellConstRef {
 protected:
     const TMapLineFilter* m_painter;
@@ -221,7 +225,7 @@ public:
     // Slot 6 is _purecall at 0x641174 and a deleting destructor at 0x641190.
     virtual ~TRiverOp() = 0;
 
-    // SoD 3.1 jump slots support private overrides for both painters
+    // Evidence: SoD 3.1 jump slots support private overrides for both painters
     // (0x649a00..0x649bb0 and 0x64a500..0x64a6b0).
 private:
     virtual const TLineTilesetTraits& getTilesetTraits(unsigned int type) const;

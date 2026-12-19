@@ -1,4 +1,28 @@
 // Terrain painting shared by the map editor and the random-map generator.
+//
+// A brush paints one terrain. Each painted cell gets a full tile of the
+// terrain at once; the shape of the painted area is then kept drawable,
+// because the tilesets have no tile for some shapes:
+//
+//   a strip one cell wide between two other terrains: one neighbour is
+//   painted too (_validateTile)
+//
+//     . . .        . T .        T the painted terrain
+//     . T .   ->   . T .
+//     . . .        . . .
+//
+//   for terrains whose groups must touch (no separated neighbours), a
+//   ring of eight round a cell with two or more runs of the terrain: the
+//   smallest gaps are painted, a side weighing two and a corner one
+//
+//     T . T        T T T
+//     . T .   ->   . T .
+//     . . .        . . .
+//
+// Cells of other terrains next to the painted area that became such
+// shapes are painted in turn. When the brush is finished (reset or
+// destroyed) the edges between terrains get their transition tiles
+// (_processTransitions; see docs/reference/rmg-terrain-shapes.md).
 
 #include "va.h"
 
@@ -18,7 +42,7 @@
 #include "terrain_type.h"
 #include "TilePoint.h"
 
-// Loki places TGroundShape, TTransType, TFlippedState and the two
+// Evidence: Loki places TGroundShape, TTransType, TFlippedState and the two
 // transition queries in the anonymous namespace of TerrainPlacement.cpp.
 namespace {
 
@@ -90,7 +114,7 @@ struct TFlippedState {
 // The diagonal probes use this clamp. The order of the upper-bound
 // comparison differs from t_limit in both Mac and Windows.
 //
-// SoD 3.1 0x6c4a50 returns one of the three references.
+// Evidence: SoD 3.1 0x6c4a50 returns one of the three references.
 template <class T>
 inline const T& clamp(const T& minimum, const T& value, const T& maximum)
 {
@@ -104,7 +128,7 @@ struct TRmgTerrainGap {
     unsigned int m_length;
 };
 
-// SoD 3.1 constructs the TUncopyable base at 0x6bcb44. The two work
+// Evidence: SoD 3.1 constructs the TUncopyable base at 0x6bcb44. The two work
 // sets precede the tile cache in the 0x44-byte implementation.
 class TTerrainPlacementOp::_TImpl : private TUncopyable {
 public:
@@ -205,8 +229,8 @@ enum ERmgFixedTransitionTableLimits {
 // The normal and rock tilesets implement the same five queries.
 // The default frame number requests a fresh choice.
 //
-// The editor names both classes in TerrainPlacement.cpp. The six-slot
-// base at 0x642c80 starts with the pure virtual destructor.
+// Evidence: The editor names both classes in TerrainPlacement.cpp. The
+// six-slot base at 0x642c80 starts with the pure virtual destructor.
 namespace {
 
 class TTerrainTypeTraits {
@@ -268,8 +292,9 @@ public:
         unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
 
 private:
-    // Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first frame and
-    // frame count of one shape's plain or special run of _m_akTileProps.
+    // Evidence: Loki TNormalTerrainTypeTraits::_TGroundShapeProps: the first
+    // frame and frame count of one shape's plain or special run of
+    // _m_akTileProps.
     struct _TGroundShapeProps {
         unsigned int m_firstFrame;
         unsigned int m_numTiles;
@@ -334,7 +359,8 @@ public:
     static const TRmgTerrainTransitionEntry _s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT];
 
 private:
-    // The editor places this private static between kDirtTraits and kRoughTraits.
+    // Evidence: The editor places this private static between kDirtTraits and
+    // kRoughTraits.
     static const _TGroundShapeMap _s_kGroundShapeMap;
 };
 
@@ -834,7 +860,7 @@ unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(unsigned in
 namespace {
 // Check both terrain types before reading the rule table.
 //
-// Loki TerrainPlacement.cpp lines 900 and 901 retain these checks.
+// Evidence: Loki TerrainPlacement.cpp lines 900 and 901 retain these checks.
 VA(0x005b3e40, 0x38)
 MAC_ADDRESS(0x255284, 0x64)
 TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
@@ -1048,9 +1074,9 @@ TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
     return eGS_full;
 }
 
-// SoD 3.1 0x6bcbb2 and Mac 0x255c68 both query the map directly.
-// The returned size is assigned after the two sets have been constructed.
-// SoD calls TPoint::y at 0x6bcbe2 and TPoint::x at 0x6bcbef on that size.
+// Evidence: SoD 3.1 0x6bcbb2 and Mac 0x255c68 both query the map directly. The
+// returned size is assigned after the two sets have been constructed. SoD
+// calls TPoint::y at 0x6bcbe2 and TPoint::x at 0x6bcbef on that size.
 VA(0x005b45f0, 0x26d)
 MAC_ADDRESS(0x255c68, 0xbc)
 TTerrainPlacementOp::_TImpl::_TImpl(
@@ -1082,8 +1108,8 @@ inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TIm
 
 // Finish the old brush before changing its terrain or frequency.
 //
-// Loki checks the map, terrain and frequency when creating the brush.
-// Repeating those checks on reset is inferred. Omitting the map check
+// Evidence: Loki checks the map, terrain and frequency when creating the
+// brush. Repeating those checks on reset is inferred. Omitting the map check
 // makes VC6 expand _Distance in reset at 0x5b7520.
 MAC_ADDRESS(0x255ea4, 0x4c)
 void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength)
@@ -1487,7 +1513,7 @@ inline TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl:
 
 // Finish the pending repairs before changing the brush or destroying it.
 //
-// Loki checks both sets during destruction at lines 1592 and 1602.
+// Evidence: Loki checks both sets during destruction at lines 1592 and 1602.
 // Mac 0x257f68 shares this operation with reset.
 MAC_ADDRESS(0x257f68, 0xd4)
 void TTerrainPlacementOp::_TImpl::finish()

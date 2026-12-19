@@ -21,6 +21,7 @@
 
 #include "rmg.h"
 
+// The vector's length, rounded down.
 VA(0x005fceb0, 0x39)
 MAC_ADDRESS(0x25c018, 0x64)
 OD_ADDRESS(0x7255f0, 0x46)
@@ -29,6 +30,8 @@ int type_2d_vector::length() const
     return static_cast<int>(sqrt(static_cast<double>(m_x * m_x + m_y * m_y)));
 }
 
+// A new edge between two sites: this half runs from the first site, and
+// its twin, made here, from the second.
 VA(0x005fcef0, 0x6c)
 MAC_ADDRESS(0x25c07c, 0x98)
 OD_ADDRESS(0x725650, 0xbd)
@@ -234,6 +237,7 @@ type_triangle_map::~type_triangle_map()
         delete m_edges[index];
 }
 
+// Makes an edge and keeps both its halves in m_edges, which owns them.
 VA(0x005fd390, 0x21c)
 MAC_ADDRESS(0x25c758, 0x170)
 OD_ADDRESS(0x725e60, 0xb9)

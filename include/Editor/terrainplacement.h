@@ -14,12 +14,13 @@
 // The editor's map document supplies a layer adapter and the generator
 // supplies the map being generated.
 //
-// The editor's RTTI identifies TAbstractMap and _TImpl. Complete
+// Evidence: The editor's RTTI identifies TAbstractMap and _TImpl. Complete
 // 0x5b7250 and 0x5b72f0 construct and destroy the owning auto_ptr.
 class TTerrainPlacementOp : private TUncopyable {
 public:
-    // Loki checks specialFrequency against this member. The editor slider
-    // ends at eight and pickFullTile divides the scaled percentage by eight.
+    // Evidence: Loki checks specialFrequency against this member. The editor
+    // slider ends at eight and pickFullTile divides the scaled percentage by
+    // eight.
     enum { s_kMaxSpecialTileFrequency = 8 };
 
     class TAbstractMap {
