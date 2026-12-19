@@ -15,10 +15,10 @@
 # movement caused by another function, a header, or the delink generation.
 # unit<TAB>fn<TAB>cur_fuzzy<TAB>max_fuzzy<TAB>hist_fuzzy<TAB>rva<TAB>src_hash
 # score_policy=gruntz-data-v1-relocs-all-addends
+Army	??0TReadFailure@TRawIStream@@AAE@H@Z	100.0000	100.0000	100.0000	0x11b0	-
 Army	??0TReadFailure@TRawIStream@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x1910	-
-Army	??0TReadFailure@TRawIStream@@QAE@H@Z	100.0000	100.0000	100.0000	0x11b0	-
+Army	??0TWriteFailure@TRawOStream@@AAE@H@Z	100.0000	100.0000	100.0000	0x1280	-
 Army	??0TWriteFailure@TRawOStream@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x1d20	-
-Army	??0TWriteFailure@TRawOStream@@QAE@H@Z	100.0000	100.0000	100.0000	0x1280	-
 Army	?setCreatureType@TCreatureStack@@QAEXW4TCreatureType@@@Z	100.0000	100.0000	100.0000	0x1000	tokens1:7647b51852fa
 Army	?setQuantity@TCreatureStack@@QAEXI@Z	100.0000	100.0000	100.0000	0x1010	tokens1:205a44641cfb
 Campaign	??0?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@V?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	100.0000	100.0000	100.0000	0xe990	-
@@ -49,7 +49,7 @@ Campaign	??0TScenarioOptionsCrossoverScenario@@QAE@ABV?$vector@UTChoice@TScenari
 Campaign	??0TScenarioOptionsStartingHero@@QAE@ABV?$vector@UTChoice@TScenarioOptionsStartingHero@@V?$allocator@UTChoice@TScenarioOptionsStartingHero@@@std@@@std@@@Z	100.0000	100.0000	100.0000	0x5c00	tokens1:ec9497f23197
 Campaign	??0TScenarioPrologue@@QAE@HHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	100.0000	100.0000	100.0000	0x8460	tokens1:14c33b214c49
 Campaign	??0TScenarioPrologue@@QAE@XZ	100.0000	100.0000	100.0000	0x8440	tokens1:556d4ec15121
-Campaign	??0_TImpl@TCampaign@@QAE@H@Z	100.0000	100.0000	100.0000	0x5ce0	tokens1:039ce4c3351e
+Campaign	??0_TImpl@TCampaign@@QAE@H@Z	100.0000	100.0000	100.0000	0x5ce0	tokens1:978ff2914b54
 Campaign	??0_TImpl@TScenario@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x89c0	tokens1:469fa70bd9b9
 Campaign	??0_TImpl@TScenario@@QAE@H@Z	100.0000	100.0000	100.0000	0x8d00	tokens1:9fa2aafc652c
 Campaign	??0_TWrapper@?$TRefCountingAutoPtr@VTCampaignScenarioMap@@@@QAE@V?$auto_ptr@VTCampaignScenarioMap@@@std@@@Z	100.0000	100.0000	100.0000	0xf790	-
@@ -736,7 +736,7 @@ EditCrossoverScenarioOptionDlg	?OnCreate@TEditCrossoverScenarioOptionDlg@@IAEHPA
 EditCrossoverScenarioOptionDlg	?OnInitDialog@TEditCrossoverScenarioOptionDlg@@MAEHXZ	100.0000	100.0000	100.0000	0x1dcb0	tokens1:e9f150c4734e
 EditCrossoverScenarioOptionDlg	?OnOK@TEditCrossoverScenarioOptionDlg@@MAEXXZ	100.0000	100.0000	100.0000	0x1e0e0	tokens1:802304327dd1
 EditStartingBonusDlg	??0CButton@@QAE@XZ	100.0000	100.0000	100.0000	0x21420	-
-EditStartingBonusDlg	??0TEditStartingBonusDlg@@QAE@PAVCWnd@@PBVTCampaignScenarioMap@@HHPBVTScenarioStartingBonus@@@Z	100.0000	100.0000	100.0000	0x20cf0	tokens1:95b24c9a8597
+EditStartingBonusDlg	??0TEditStartingBonusDlg@@QAE@PAVCWnd@@PBVTCampaignScenarioMap@@HHPBVTScenarioStartingBonus@@@Z	100.0000	100.0000	100.0000	0x20cf0	tokens1:2b4c995dab2b
 EditStartingBonusDlg	??0TStartingBonusArtifactDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@QAE@PAVTClient@TStartingBonusTypeDlg@@PBVTCampaignScenarioMap@@HH@Z	100.0000	100.0000	100.0000	0x1f190	tokens1:00c4d71af686
 EditStartingBonusDlg	??0TStartingBonusBuildingDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@QAE@PAVTClient@TStartingBonusTypeDlg@@PBVTCampaignScenarioMap@@H@Z	100.0000	100.0000	100.0000	0x1ee40	tokens1:f56f73244bcd
 EditStartingBonusDlg	??0TStartingBonusCreatureDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@QAE@PAVTClient@TStartingBonusTypeDlg@@PBVTCampaignScenarioMap@@H@Z	100.0000	100.0000	100.0000	0x1e6e0	tokens1:c85fcc7c9ea7
@@ -800,8 +800,8 @@ EditStartingBonusDlg	?OnInitDialog@TStartingBonusBuildingDlg@?%C:\Dev\Heroes 3 E
 EditStartingBonusDlg	?OnInitDialog@TStartingBonusCreatureDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x1eb90	tokens1:e2f9800fd1b0
 EditStartingBonusDlg	?OnInitDialog@TStartingBonusPrimarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x1ff20	tokens1:e6e6bb8625ff
 EditStartingBonusDlg	?OnInitDialog@TStartingBonusResourceDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x207d0	tokens1:f2861fc88699
-EditStartingBonusDlg	?OnInitDialog@TStartingBonusSecondarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x20360	tokens1:de103f859301
-EditStartingBonusDlg	?OnInitDialog@TStartingBonusSpellScrollDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x1f790	tokens1:1dde37147d5a
+EditStartingBonusDlg	?OnInitDialog@TStartingBonusSecondarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x20360	tokens1:e6945f9985f8
+EditStartingBonusDlg	?OnInitDialog@TStartingBonusSpellScrollDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x1f790	tokens1:4d9d277a1dca
 EditStartingBonusDlg	?OnInitDialog@TStartingHeroBonusDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@MAEHXZ	100.0000	100.0000	100.0000	0x1e3a0	tokens1:3d5c99999532
 EditStartingBonusDlg	?OnKillFocusAmountEdit@TStartingBonusResourceDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@IAEXXZ	100.0000	100.0000	100.0000	0x20ae0	tokens1:3129749afc4e
 EditStartingBonusDlg	?OnKillFocusAttackEdit@TStartingBonusPrimarySkillDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@IAEXXZ	100.0000	100.0000	100.0000	0x1f8b0	tokens1:ba68175d78a8
@@ -840,7 +840,7 @@ EditStartingBonusDlg	?getBonus@TStartingBonusSpellScrollDlg@?%C:\Dev\Heroes 3 Ex
 EditStartingBonusDlg	?isAvailable@TStartingBonusBuildingDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@UBE_NXZ	100.0000	100.0000	100.0000	0x1efa0	tokens1:f2cc4fa32fd3
 EditStartingBonusDlg	?isCreatureBefore@@YA_NW4TCreatureType@@0@Z	100.0000	100.0000	100.0000	0x1e850	tokens1:77afd4ebf588
 EditStartingBonusDlg	?onBValidChange@TEditStartingBonusDlg@@EAEXPAVTStartingBonusTypeDlg@@_N@Z	100.0000	100.0000	100.0000	0x21960	tokens1:8f3fb33e46ca
-EditStartingBonusDlg	?releaseBonus@TEditStartingBonusDlg@@QAE?AV?$auto_ptr@VTScenarioStartingBonus@@@std@@XZ	100.0000	100.0000	100.0000	0x211f0	tokens1:9306065ee51a
+EditStartingBonusDlg	?releaseBonus@TEditStartingBonusDlg@@QAE?AV?$auto_ptr@VTScenarioStartingBonus@@@std@@XZ	100.0000	100.0000	100.0000	0x211f0	tokens1:5b3df563841f
 EditStartingBonusDlg	?setBValid@TStartingBonusTypeDlg@@IAEX_N@Z	100.0000	100.0000	100.0000	0x1e280	tokens1:c81212345a1e
 EditStartingBonusDlg	?setBonus@TStartingBonusArtifactDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@QAEXABVTScenarioBonusArtifact@@@Z	100.0000	100.0000	100.0000	0x1f2b0	tokens1:24ddc69c495a
 EditStartingBonusDlg	?setBonus@TStartingBonusBuildingDlg@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp1740010184@@QAEXABVTScenarioBonusBuilding@@@Z	100.0000	100.0000	100.0000	0x1ef40	tokens1:8c29b316b473
@@ -1031,7 +1031,7 @@ ScenarioPropsProloguePage	?GetMessageMap@TScenarioPropsProloguePageBase@@MBEPBUA
 ScenarioPropsProloguePage	?OnDestroy@TScenarioPropsProloguePageBase@@IAEXXZ	100.0000	100.0000	100.0000	0x2ca60	tokens1:85375503e577
 ScenarioPropsProloguePage	?OnEnable@TScenarioPropsProloguePageBase@@IAEXH@Z	100.0000	100.0000	100.0000	0x2ca70	tokens1:1e14ebe85be8
 ScenarioPropsProloguePage	?OnHasPrologueCheck@TScenarioPropsProloguePageBase@@IAEXXZ	100.0000	100.0000	100.0000	0x2cf50	tokens1:d542edf15f64
-ScenarioPropsProloguePage	?OnInitDialog@TScenarioPropsProloguePageBase@@UAEHXZ	100.0000	100.0000	100.0000	0x2cae0	tokens1:ddddb8315946
+ScenarioPropsProloguePage	?OnInitDialog@TScenarioPropsProloguePageBase@@UAEHXZ	100.0000	100.0000	100.0000	0x2cae0	tokens1:a2992790cb56
 ScenarioPropsProloguePage	?OnOK@TScenarioPropsProloguePageBase@@UAEXXZ	100.0000	100.0000	100.0000	0x2cd00	tokens1:eda3885349c3
 ScenarioPropsProloguePage	?OnSelChangeMovieCombo@TScenarioPropsProloguePageBase@@IAEXXZ	100.0000	100.0000	100.0000	0x2d000	tokens1:8e6b5fbb505f
 ScenarioPropsProloguePage	?_getPrologue@TScenarioPropsProloguePageBase@@AAEXAAV?$auto_ptr@VTScenarioPrologue@@@std@@@Z	100.0000	100.0000	100.0000	0x2c720	tokens1:8c60216a6fa4
@@ -1047,7 +1047,7 @@ ScenarioPropsProloguePage	?setPrologue@TScenarioPropsEpiloguePage@@MBEXAAVTScena
 ScenarioPropsProloguePage	?setPrologue@TScenarioPropsProloguePage@@MBEXAAVTScenario@@V?$auto_ptr@VTScenarioPrologue@@@std@@@Z	100.0000	100.0000	100.0000	0x2d570	tokens1:b1f7b2e3bfb9
 ScenarioPropsProloguePage	?update@TScenarioPropsProloguePageBase@@QAEXXZ	100.0000	100.0000	100.0000	0x2c310	tokens1:047429e14f63
 ScenarioPropsProloguePage	__h3cg$ScenarioPropsProloguePage$static_dtor$apPreviews	100.0000	100.0000	100.0000	0x2d470	-
-ScenarioPropsSheet	??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z	99.9751	100.0000	100.0000	0x2d940	tokens1:d3de15f06d9a
+ScenarioPropsSheet	??0TScenarioPropsSheet@@QAE@PAVCWnd@@PAVTCampaignDoc@@H@Z	100.0000	100.0000	100.0000	0x2d940	tokens1:d3de15f06d9a
 ScenarioPropsSheet	??1TScenarioPropsSheet@@UAE@XZ	100.0000	100.0000	100.0000	0x2df80	tokens1:5d48e173b89a
 ScenarioPropsSheet	??_GTScenarioPropsSheet@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x2df60	-
 ScenarioPropsSheet	?DoModal@TScenarioPropsSheet@@UAEHXZ	100.0000	100.0000	100.0000	0x2e220	tokens1:a6923d3b8437
@@ -1158,7 +1158,7 @@ ScenarioPropsStartingOptionsPage	?visit@TGetScenarioStartingBonusNameFunc@?%C:\D
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsBonus@@@Z	100.0000	100.0000	100.0000	0x31a80	tokens1:37f06c8dadcc
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsCrossoverScenario@@@Z	100.0000	100.0000	100.0000	0x31ab0	tokens1:bb8503b55907
 ScenarioPropsStartingOptionsPage	?visit@TScenarioPropsStartingOptionsPage@@EAEXABVTScenarioOptionsStartingHero@@@Z	100.0000	100.0000	100.0000	0x31ae0	tokens1:0b79fae9342a
-SkillMasteryTraits	?InitializeSkillMasteryTraitsTable@@YAXXZ	100.0000	100.0000	100.0000	0x32490	tokens1:2a4dc4917bc7
+SkillMasteryTraits	?InitializeSkillMasteryTraitsTable@@YAXXZ	100.0000	100.0000	100.0000	0x32490	tokens1:ffd399a39aa2
 SkillMasteryTraits	__h3cg$SkillMasteryTraits$static_dtor$pNames	100.0000	100.0000	100.0000	0x32660	-
 TownTypeTraits	??0TBuildingTraits@TTown@@QAE@W4TBuilding@@@Z	100.0000	100.0000	100.0000	0x331c0	-
 TownTypeTraits	??_F?$vector@PADV?$allocator@PAD@std@@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x36e80	-
@@ -1257,12 +1257,12 @@ TownTypeTraits	__h3cg$TownTypeTraits$static_dtor$pRandomName	100.0000	100.0000	1
 TownTypeTraits	__h3cg$TownTypeTraits$static_dtor$pTypeNames	100.0000	100.0000	100.0000	0x36e60	-
 adler32	@adler32@12	100.0000	100.0000	100.0000	0x402e0	-
 artifact	??1?$TResourcePtr@VTSpreadsheetResource@@@@QAE@XZ	100.0000	100.0000	100.0000	0x2f10	-
-artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x28d0	tokens1:4143a497661f
+artifact	?InitializeArtifactTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x28d0	tokens1:00a18ee8276c
 artifact	?_Tidy@?$bitset@$0BD@@std@@AAEXK@Z	100.0000	100.0000	100.0000	0x2f90	-
 artifact	?_Xran@?$bitset@$0BD@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x3050	-
 artifact	?_Xran@?$bitset@$0JA@@std@@ABEXXZ	100.0000	100.0000	100.0000	0x3170	-
 artifact	?makeArtifactComponentMask@@YA?AV?$bitset@$0JA@@std@@IZZ	100.0000	100.0000	100.0000	0x2360	tokens1:b351d91416b2
-artifact	?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ	100.0000	100.0000	100.0000	0x1ee0	tokens1:f75be2b61d63
+artifact	?makeArtifactSlotMask@@YA?AV?$bitset@$0BD@@std@@IZZ	100.0000	100.0000	100.0000	0x1ee0	tokens1:db4a1de6108a
 artifact	?set@?$bitset@$0BD@@std@@QAEAAV12@I_N@Z	100.0000	100.0000	100.0000	0x2f30	-
 artifact	?test@?$bitset@$0JA@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x3130	-
 artifact	__h3cg$artifact$static_ctor$aArtifactSlotMasks	100.0000	100.0000	100.0000	0x2780	-
@@ -1286,7 +1286,7 @@ bitmap24	?RGBToHSV@@YAXIIIPAM00@Z$RVA4bac0	100.0000	100.0000	100.0000	0x4bac0	to
 bitmap24	?get_memory_usage@Bitmap24Bit@@UBEHXZ	100.0000	100.0000	100.0000	0x4b820	tokens1:6d153d3e0423
 bitmap24	?importPCXFile@Bitmap24Bit@@AAEHPBD@Z	100.0000	100.0000	100.0000	0x4b580	tokens1:4587d6b0f170
 bitmap816	??0Bitmap816@@QAE@PBD0HHHHHH@Z	100.0000	100.0000	100.0000	0x494e0	tokens1:2448430a6e68
-bitmap816	??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z	100.0000	100.0000	100.0000	0x49400	tokens1:ed397694a875
+bitmap816	??0Bitmap816@@QAE@PBDHHPAEABVTPalette16@@H@Z	100.0000	100.0000	100.0000	0x49400	tokens1:6ba89f29083a
 bitmap816	??1Bitmap816@@UAE@XZ	100.0000	100.0000	100.0000	0x49610	tokens1:166c3f05d2d0
 bitmap816	??_GBitmap816@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x493e0	-
 bitmap816	?Draw@Bitmap816@@QBEXHHHHPAGHHHHH_N@Z	100.0000	100.0000	100.0000	0x498e0	tokens1:fd8d1d0491c5
@@ -1294,8 +1294,8 @@ bitmap816	?SetPalette@Bitmap816@@QAEXABVTPalette24@@@Z	100.0000	100.0000	100.000
 bitmap816	?get_memory_usage@Bitmap816@@UBEHXZ	100.0000	100.0000	100.0000	0x49a70	tokens1:1239317a70de
 bitmap816	?importPCXFile@Bitmap816@@AAEHPBDHHHHHH@Z	100.0000	100.0000	100.0000	0x49690	tokens1:21ce4e253a24
 bitmap816	?zBufferDraw@Bitmap816@@QBEXHHHHPAGHHHHHH@Z	100.0000	100.0000	100.0000	0x49800	tokens1:9dee55830b48
-bitmap816	?zBufferDraw@Bitmap816@@UBEXHHHHPAGHHH@Z	100.0000	100.0000	100.0000	0x49a30	tokens1:e08e84456034
-campaignmap	?InitializeCampaignMapTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x19100	tokens1:9abb838d9567
+bitmap816	?zBufferDraw@Bitmap816@@UBEXHHHHPAGHHH@Z	100.0000	100.0000	100.0000	0x49a30	tokens1:e89e622d7c12
+campaignmap	?InitializeCampaignMapTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x19100	tokens1:572a7513ba1f
 campaignmap	__h3cg$campaignmap$static_dtor$pAutoTextBuf	100.0000	100.0000	100.0000	0x19420	-
 campaignmovie	?InitializeCampaignMovieTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x1b6c0	tokens1:ec9d673f9a8b
 campaignmovie	__h3cg$campaignmovie$static_dtor$pAutoTextBuf	100.0000	100.0000	100.0000	0x1b830	-
@@ -1345,14 +1345,14 @@ gamecontext	__h3cg$gamecontext$static_ctor$g_installedGameContext	100.0000	100.0
 gzinflatebuf	??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@ABV?$allocator@D@1@@Z	100.0000	100.0000	100.0000	0x156c0	-
 gzinflatebuf	??0TAllocationFailure@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x4540	-
 gzinflatebuf	??0TAllocationFailure@@QAE@XZ	100.0000	100.0000	100.0000	0x11ae0	-
+gzinflatebuf	??0TDataError@TGzInflateBuf@@AAE@XZ	100.0000	100.0000	100.0000	0x25cb0	tokens1:0413d8f23acd
 gzinflatebuf	??0TDataError@TGzInflateBuf@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x25dc0	-
-gzinflatebuf	??0TDataError@TGzInflateBuf@@QAE@XZ	100.0000	100.0000	100.0000	0x25cb0	tokens1:0413d8f23acd
 gzinflatebuf	??0TGzDeflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@HH@Z	100.0000	100.0000	100.0000	0x25080	-
 gzinflatebuf	??0TGzInflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z	100.0000	100.0000	100.0000	0x25700	-
 gzinflatebuf	??0TRuntimeError@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x1bb0	-
 gzinflatebuf	??0runtime_error@std@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x1020	-
 gzinflatebuf	??1TAllocationFailure@@UAE@XZ	100.0000	100.0000	100.0000	0x25d70	-
-gzinflatebuf	??1TGzDeflateBuf@@UAE@XZ	100.0000	100.0000	100.0000	0x25250	tokens1:d140a8551eba
+gzinflatebuf	??1TGzDeflateBuf@@UAE@XZ	100.0000	100.0000	100.0000	0x25250	tokens1:2b83bb0ae296
 gzinflatebuf	??1TGzInflateBuf@@UAE@XZ	100.0000	100.0000	100.0000	0x25f40	tokens1:eaf63f26f143
 gzinflatebuf	??_GTAllocationFailure@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x2d880	-
 gzinflatebuf	??_GTGzDeflateBuf@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x25230	-
@@ -1360,14 +1360,14 @@ gzinflatebuf	??_GTGzInflateBuf@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x25f20	-
 gzinflatebuf	?_Doraise@runtime_error@std@@MBEXXZ	100.0000	100.0000	100.0000	0x1190	-
 gzinflatebuf	?_Incref@facet@locale@std@@QAEXXZ	100.0000	100.0000	100.0000	0xf1a0	-
 gzinflatebuf	?_Init@?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAEXXZ	100.0000	100.0000	100.0000	0x262d0	-
-gzinflatebuf	?_getC@TGzInflateBuf@@AAEHXZ	100.0000	100.0000	100.0000	0x25670	tokens1:e18028a5720d
+gzinflatebuf	?_getC@TGzInflateBuf@@AAEHXZ	100.0000	100.0000	100.0000	0x25670	tokens1:fb71ec2ca750
 gzinflatebuf	?_mustGetC@TGzInflateBuf@@AAEHXZ	100.0000	100.0000	100.0000	0x262a0	tokens1:74721ad34319
 gzinflatebuf	?_putBackC@TGzInflateBuf@@AAEXD@Z	100.0000	100.0000	100.0000	0x256e0	tokens1:b9f34b9803c6
 gzinflatebuf	?_putLong@TGzDeflateBuf@@AAEXK@Z	100.0000	100.0000	100.0000	0x25380	tokens1:b804954bdf77
 gzinflatebuf	?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z	100.0000	100.0000	100.0000	0x1a90	-
-gzinflatebuf	?overflow@TGzDeflateBuf@@MAEHH@Z	100.0000	100.0000	100.0000	0x255a0	tokens1:a21062211dbb
-gzinflatebuf	?sync@TGzDeflateBuf@@MAEHXZ	100.0000	100.0000	100.0000	0x254b0	tokens1:a3f60d73d546
-gzinflatebuf	?underflow@TGzInflateBuf@@UAEHXZ	100.0000	100.0000	100.0000	0x26040	tokens1:72344c1bdf22
+gzinflatebuf	?overflow@TGzDeflateBuf@@EAEHH@Z	100.0000	100.0000	100.0000	0x255a0	tokens1:47eda70742a5
+gzinflatebuf	?sync@TGzDeflateBuf@@EAEHXZ	100.0000	100.0000	100.0000	0x254b0	tokens1:090c54158b07
+gzinflatebuf	?underflow@TGzInflateBuf@@EAEHXZ	100.0000	100.0000	100.0000	0x26040	tokens1:5f573149ebee
 herodefs	?InitializeHeroClassTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	100.0000	100.0000	100.0000	0x26600	-
 herodefs	?InitializeHeroClassTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x263d0	tokens1:66d35430021b
 herodefs	?InitializeHeroTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	100.0000	100.0000	100.0000	0x264b0	-
@@ -1402,7 +1402,7 @@ lodfile	??0LODHeader@@QAE@XZ	100.0000	100.0000	100.0000	0x4a030	tokens1:84366c5c
 lodfile	??1LODFile@@QAE@XZ	100.0000	100.0000	100.0000	0x49ff0	tokens1:c03f248d9fdf
 lodfile	?Find@LODFile@@AAEXIIPBD@Z	100.0000	100.0000	100.0000	0x49e40	-
 lodfile	?clear@LODFile@@QAEXXZ	100.0000	100.0000	100.0000	0x49d20	tokens1:82cd5752d9a8
-lodfile	?getDataPtr@LODFile@@AAEPAXPBD@Z	100.0000	100.0000	100.0000	0x49d90	tokens1:6e13e3b43c18
+lodfile	?getDataPtr@LODFile@@AAEPAU_iobuf@@PBD@Z	100.0000	100.0000	100.0000	0x49d90	tokens1:697a6f5df1ae
 lodfile	?getItemIndex@LODFile@@QAEPAULODEntry@@PBD@Z	100.0000	100.0000	100.0000	0x49df0	tokens1:f8812124cabf
 lodfile	?insert@?$vector@ULODEntry@@V?$allocator@ULODEntry@@@std@@@std@@QAEXPAULODEntry@@IABU3@@Z	100.0000	100.0000	100.0000	0x4a390	-
 lodfile	?open@LODFile@@QAEHPBDH@Z	100.0000	100.0000	100.0000	0x4a080	tokens1:e44f557f69c5
@@ -1410,8 +1410,8 @@ lodfile	?pointAt@LODFile@@QAE_NPBD@Z	100.0000	100.0000	100.0000	0x4a200	tokens1:
 lodfile	?read@LODFile@@QAEHPAXH@Z	100.0000	100.0000	100.0000	0x4a270	tokens1:1acc35aaf03d
 onebit	_Align1bppBits_@16	100.0000	100.0000	100.0000	0x63d50	tokens1:f3c87d5541fa
 onebit	_Store1bppBits_@16	100.0000	100.0000	100.0000	0x63cc0	tokens1:caff31e13f22
+palette	??0TPalette16@@QAE@ABV0@@Z	100.0000	100.0000	100.0000	0x4aa80	tokens1:d16c445f1cd8
 palette	??0TPalette16@@QAE@ABVTPalette24@@HHHHHH@Z	100.0000	100.0000	100.0000	0x4aa00	tokens1:6c2c7934d8dd
-palette	??0TPalette16@@QAE@PBV0@@Z	100.0000	100.0000	100.0000	0x4aa80	tokens1:4bd900e1df39
 palette	??0TPalette16@@QAE@XZ	100.0000	100.0000	100.0000	0x4a9c0	tokens1:2e0caf685dc1
 palette	??0TPalette24@@QAE@XZ	100.0000	100.0000	100.0000	0x4ab60	tokens1:372bfaefbaca
 palette	??1TPalette16@@UAE@XZ	100.0000	100.0000	100.0000	0x4aab0	tokens1:205ea4ab7535
@@ -1420,7 +1420,7 @@ palette	??4TPalette24@@QAEAAV0@ABV0@@Z	100.0000	100.0000	100.0000	0x4aba0	tokens
 palette	??_GTPalette16@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x4a9e0	-
 palette	??_GTPalette24@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x4ab80	-
 palette	?AdjustHSV@TPalette24@@QAEXMMMM@Z	100.0000	100.0000	100.0000	0x4abe0	tokens1:d4f37aa8a127
-palette	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z	100.0000	100.0000	100.0000	0x4aac0	tokens1:5732e9ed11a8
+palette	?Convert24to16@TPalette16@@AAEXPBEHHHHHH@Z	100.0000	100.0000	100.0000	0x4aac0	tokens1:61a8f485fb6d
 palette	?HSVToRGB@@YAXMMMPAI00@Z$RVA4af80	100.0000	100.0000	100.0000	0x4af80	tokens1:565605beba00
 palette	?RGBToHSV@@YAXIIIPAM00@Z$RVA4ae20	100.0000	100.0000	100.0000	0x4ae20	tokens1:d6060b7a3aa4
 palette	?get_memory_usage@TPalette16@@UBEHXZ	100.0000	100.0000	100.0000	0x4ab50	tokens1:95969505ee9d
@@ -1433,12 +1433,12 @@ resourcemanager	??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_s
 resourcemanager	??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ	100.0000	100.0000	100.0000	0x15880	-
 resourcemanager	??0?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@H@Z	100.0000	100.0000	100.0000	0x47180	-
 resourcemanager	??0?$fpos@H@std@@QAE@J@Z	100.0000	100.0000	100.0000	0x15dd0	-
-resourcemanager	??0?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@std@@QAE@ABU?$less@VTCacheMapKey@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	100.0000	100.0000	100.0000	0x46110	-
+resourcemanager	??0?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@std@@QAE@ABU?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@1@ABV?$allocator@PAVresource@@@1@@Z	100.0000	100.0000	100.0000	0x46110	-
 resourcemanager	??0?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@QAE@I@Z	100.0000	100.0000	100.0000	0x47ad0	-
 resourcemanager	??0?$numpunct@D@std@@QAE@I@Z	100.0000	100.0000	100.0000	0x48d20	-
-resourcemanager	??0TResourceLODSlot@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x44250	tokens1:f54b93161030
 resourcemanager	??0bad_cast@std@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0xf180	-
 resourcemanager	??0ios_base@std@@IAE@XZ	100.0000	100.0000	100.0000	0x152e0	-
+resourcemanager	??0t_lod_traits@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@QAE@PBD@Z	100.0000	100.0000	100.0000	0x44250	tokens1:257493a6664e
 resourcemanager	??1?$TAutoArrayPtr@D@@QAE@XZ	100.0000	100.0000	100.0000	0x15c20	-
 resourcemanager	??1?$auto_ptr@VBitmap16Bit@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xafa0	-
 resourcemanager	??1?$basic_ios@DU?$char_traits@D@std@@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x15860	-
@@ -1449,16 +1449,16 @@ resourcemanager	??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@
 resourcemanager	??1?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@UAE@XZ	100.0000	100.0000	100.0000	0x462d0	-
 resourcemanager	??1?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@UAE@XZ	100.0000	100.0000	100.0000	0xf350	-
 resourcemanager	??1?$numpunct@D@std@@UAE@XZ	100.0000	100.0000	100.0000	0x490f0	-
-resourcemanager	??1TResourceLODSlot@@QAE@XZ	100.0000	100.0000	100.0000	0x442a0	-
 resourcemanager	??1bad_cast@std@@UAE@XZ	100.0000	100.0000	100.0000	0xf130	-
 resourcemanager	??1sentry@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0xe610	-
 resourcemanager	??1t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAE@XZ	100.0000	100.0000	100.0000	0x45300	-
+resourcemanager	??1t_lod_traits@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@QAE@XZ	100.0000	100.0000	100.0000	0x442a0	-
 resourcemanager	??4?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@QAEAAV01@D@Z	100.0000	100.0000	100.0000	0x48ca0	-
 resourcemanager	??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV01@H@Z	100.0000	100.0000	100.0000	0x45ed0	-
 resourcemanager	??6std@@YAAAV?$basic_ostream@DU?$char_traits@D@std@@@0@AAV10@PBD@Z	100.0000	100.0000	100.0000	0xe380	-
 resourcemanager	??Bid@locale@std@@QAEIXZ	100.0000	100.0000	100.0000	0x10500	-
 resourcemanager	??Hstd@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@0@ABV10@PBD@Z	100.0000	100.0000	100.0000	0xe250	-
-resourcemanager	??MTCacheMapKey@ResourceManager@@QBA_NABV01@@Z	100.0000	100.0000	100.0000	0x444c0	tokens1:b1c3651513a5
+resourcemanager	??M?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NABVt_resource_name@01@0@Z	100.0000	100.0000	100.0000	0x444c0	tokens1:b1c3651513a5
 resourcemanager	??_D?$basic_ostringstream@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x449d0	-
 resourcemanager	??_G?$basic_ios@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x15cf0	-
 resourcemanager	??_G?$basic_ostream@DU?$char_traits@D@std@@@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x15cc0	-
@@ -1472,32 +1472,30 @@ resourcemanager	??_Gbad_cast@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xf160	-
 resourcemanager	??_Gfacet@locale@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0xf360	-
 resourcemanager	??_Gios_base@std@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x152f0	-
 resourcemanager	??_Gt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEPAXI@Z	100.0000	100.0000	100.0000	0x452e0	-
-resourcemanager	?AddToCache@ResourceManager@@YAXPAVresource@@@Z	100.0000	100.0000	100.0000	0x44620	tokens1:751d2382c66f
-resourcemanager	?Close@ResourceManager@@YAXXZ	100.0000	100.0000	100.0000	0x450c0	tokens1:bb935bfe2789
+resourcemanager	?Close@ResourceManager@@YAXXZ	100.0000	100.0000	100.0000	0x450c0	tokens1:83b9abd0d175
 resourcemanager	?Dispose@resource@@UAEXXZ	100.0000	100.0000	100.0000	0x45e10	tokens1:81558d69cdb4
 resourcemanager	?Expunge@ResourceManager@@YAXXZ	100.0000	100.0000	100.0000	0x45dc0	tokens1:73993f878db7
-resourcemanager	?GetBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z	100.0000	100.0000	100.0000	0x45900	tokens1:20b522afbd1c
-resourcemanager	?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z	100.0000	100.0000	100.0000	0x45310	tokens1:633e00aca347
-resourcemanager	?GetFromCache@ResourceManager@@YAPAVresource@@PBD@Z	100.0000	100.0000	100.0000	0x445a0	tokens1:4263450909d9
-resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x45d90	tokens1:9be9e97410c9
-resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x45b30	tokens1:3f159946322f
-resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0x44ea0	tokens1:7009a3dbdc03
+resourcemanager	?GetBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z	100.0000	100.0000	100.0000	0x45900	tokens1:719997a0e10e
+resourcemanager	?GetBitmap816@ResourceManager@@YAPAVBitmap816@@PBD@Z	100.0000	100.0000	100.0000	0x45310	tokens1:9fb420d5ae72
+resourcemanager	?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x45d90	tokens1:d582c65757da
+resourcemanager	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x45b30	tokens1:d880d9a4acdb
+resourcemanager	?Open@ResourceManager@@YA_N_N0PAW4t_open_errors@1@@Z	100.0000	100.0000	100.0000	0x44ea0	tokens1:743379541104
 resourcemanager	?SetPath@ResourceManager@@YAXPBD@Z	100.0000	100.0000	100.0000	0x450f0	tokens1:bafbf62ed5d2
 resourcemanager	?SetPixelFormat@ResourceManager@@YAXKKK@Z	100.0000	100.0000	100.0000	0x451e0	tokens1:575cbaa60970
-resourcemanager	?_Construct@std@@YAXPAU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@1@ABU21@@Z	100.0000	100.0000	100.0000	0x47ab0	-
+resourcemanager	?_Construct@std@@YAXPAU?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@1@ABU21@@Z	100.0000	100.0000	100.0000	0x47ab0	-
 resourcemanager	?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z	100.0000	100.0000	100.0000	0x1800	-
-resourcemanager	?_Dec@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x479f0	-
+resourcemanager	?_Dec@const_iterator@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x479f0	-
 resourcemanager	?_Decref@facet@locale@std@@QAEPAV123@XZ	100.0000	100.0000	100.0000	0xf1f0	-
 resourcemanager	?_Doraise@bad_cast@std@@MBEXXZ	100.0000	100.0000	100.0000	0xf140	-
 resourcemanager	?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEXI@Z	100.0000	100.0000	100.0000	0x15e0	-
-resourcemanager	?_Erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0x474f0	-
+resourcemanager	?_Erase@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@IAEXPAU_Node@12@@Z	100.0000	100.0000	100.0000	0x474f0	-
 resourcemanager	?_Fput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPBDII@Z	100.0000	100.0000	100.0000	0x48380	-
 resourcemanager	?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z	100.0000	100.0000	100.0000	0x1600	-
-resourcemanager	?_Inc@const_iterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x470d0	-
+resourcemanager	?_Inc@const_iterator@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@QAEXXZ	100.0000	100.0000	100.0000	0x470d0	-
 resourcemanager	?_Init@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXPBDIH@Z	100.0000	100.0000	100.0000	0x47890	-
-resourcemanager	?_Insert@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0x47580	-
+resourcemanager	?_Insert@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@IAE?AViterator@12@PAU_Node@12@0ABU?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0x47580	-
 resourcemanager	?_Iput@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@DPADI@Z	100.0000	100.0000	100.0000	0x48790	-
-resourcemanager	?_Lbound@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@IBEPAU_Node@12@ABVTCacheMapKey@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x47990	-
+resourcemanager	?_Lbound@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@IBEPAU_Node@12@ABVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@Z	100.0000	100.0000	100.0000	0x47990	-
 resourcemanager	?_Mode@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEHH@Z	100.0000	100.0000	100.0000	0x47970	-
 resourcemanager	?_Rep@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@KA?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@DI@Z	100.0000	100.0000	100.0000	0x48be0	-
 resourcemanager	?_Save@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@@std@@SAPAV?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@2@PAV32@@Z	100.0000	100.0000	100.0000	0x49120	-
@@ -1507,6 +1505,7 @@ resourcemanager	?_Tidy@?$_Tidyfac@V?$num_put@DV?$ostreambuf_iterator@DU?$char_tr
 resourcemanager	?_Tidy@?$_Tidyfac@V?$numpunct@D@std@@@std@@SAXXZ	100.0000	100.0000	100.0000	0x492c0	-
 resourcemanager	?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAEX_N@Z	100.0000	100.0000	100.0000	0x1590	-
 resourcemanager	?_Tidy@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXXZ	100.0000	100.0000	100.0000	0x474a0	-
+resourcemanager	?add_to_cache@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPAVresource@@@Z	100.0000	100.0000	100.0000	0x44620	tokens1:751d2382c66f
 resourcemanager	?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@ABV12@II@Z	100.0000	100.0000	100.0000	0x1390	-
 resourcemanager	?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBDI@Z	100.0000	100.0000	100.0000	0x2fb0	-
 resourcemanager	?do_decimal_point@?$numpunct@D@std@@MBEDXZ	100.0000	100.0000	100.0000	0x48e40	-
@@ -1520,28 +1519,29 @@ resourcemanager	?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@
 resourcemanager	?do_put@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@MBE?AV?$ostreambuf_iterator@DU?$char_traits@D@std@@@2@V32@AAVios_base@2@D_N@Z	100.0000	100.0000	100.0000	0x47b30	-
 resourcemanager	?do_thousands_sep@?$numpunct@D@std@@MBEDXZ	100.0000	100.0000	100.0000	0x48e50	-
 resourcemanager	?do_truename@?$numpunct@D@std@@MBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x49000	-
-resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@0@Z	100.0000	100.0000	100.0000	0x46fa0	-
-resourcemanager	?erase@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AViterator@12@V312@@Z	100.0000	100.0000	100.0000	0x46a80	-
+resourcemanager	?erase@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@12@V312@0@Z	100.0000	100.0000	100.0000	0x46fa0	-
+resourcemanager	?erase@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@QAE?AViterator@12@V312@@Z	100.0000	100.0000	100.0000	0x46a80	-
 resourcemanager	?falsename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x48c60	-
-resourcemanager	?findBitmapResource@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x44730	tokens1:2bc08c79b561
+resourcemanager	?find_and_load_bitmap16@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z	100.0000	100.0000	100.0000	0x45610	tokens1:a8ac72c261ba
+resourcemanager	?find_and_load_spreadsheet@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x45c00	tokens1:396a9215411a
+resourcemanager	?find_and_load_text@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x459d0	tokens1:02167e3f98a3
+resourcemanager	?get_from_cache@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVresource@@PBD@Z	100.0000	100.0000	100.0000	0x445a0	tokens1:4263450909d9
 resourcemanager	?getloc@ios_base@std@@QBE?AVlocale@2@XZ	100.0000	100.0000	100.0000	0xf4a0	-
 resourcemanager	?grouping@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ	100.0000	100.0000	100.0000	0x48d00	-
-resourcemanager	?insert@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@QAE?AU?$pair@Viterator@?$_Tree@VTCacheMapKey@ResourceManager@@U?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@VTCacheMapKey@ResourceManager@@PAVresource@@U?$less@VTCacheMapKey@ResourceManager@@@std@@V?$allocator@PAVresource@@@5@@4@U?$less@VTCacheMapKey@ResourceManager@@@4@V?$allocator@PAVresource@@@4@@std@@_N@2@ABU?$pair@$$CBVTCacheMapKey@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0x46940	-
-resourcemanager	?loadBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z	100.0000	100.0000	100.0000	0x45610	tokens1:a8ac72c261ba
-resourcemanager	?loadSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	100.0000	100.0000	100.0000	0x45c00	tokens1:396a9215411a
-resourcemanager	?loadSpreadsheetData@ResourceManager@@YAPAVTSpreadsheetResource@@PBDPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x45b60	tokens1:cf1b7c493384
-resourcemanager	?loadText@ResourceManager@@YAPAVTTextResource@@PBD@Z	100.0000	100.0000	100.0000	0x459d0	tokens1:02167e3f98a3
-resourcemanager	?loadTextData@ResourceManager@@YAPAVTTextResource@@PBDPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x45930	tokens1:f020f66c998c
+resourcemanager	?insert@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@QAE?AU?$pair@Viterator@?$_Tree@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@U?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@std@@U_Kfn@?$map@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@std@@V?$allocator@PAVresource@@@6@@5@U?$less@Vt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@@5@V?$allocator@PAVresource@@@5@@std@@_N@2@ABU?$pair@$$CBVt_resource_name@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@PAVresource@@@2@@Z	100.0000	100.0000	100.0000	0x46940	-
+resourcemanager	?load_spreadsheet@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVTSpreadsheetResource@@PBDAAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x45b60	tokens1:cf1b7c493384
+resourcemanager	?load_text@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVTTextResource@@PBDAAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x45930	tokens1:f020f66c998c
+resourcemanager	?lookup_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAPAVLODFile@@PBD@Z	100.0000	100.0000	100.0000	0x44730	tokens1:2bc08c79b561
 resourcemanager	?max_size@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEIXZ	100.0000	100.0000	100.0000	0x17f0	-
-resourcemanager	?openArchiveResource@@YA_NH@Z	100.0000	100.0000	100.0000	0x44670	tokens1:4de88d1b066c
+resourcemanager	?open_lod@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YA_NW4t_lod_id@12@@Z	100.0000	100.0000	100.0000	0x44670	tokens1:4de88d1b066c
 resourcemanager	?opfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE_NXZ	100.0000	100.0000	100.0000	0xe680	-
 resourcemanager	?overflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x15980	-
 resourcemanager	?overflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x46350	-
 resourcemanager	?pbackfail@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAEHH@Z	100.0000	100.0000	100.0000	0x46500	-
-resourcemanager	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	100.0000	100.0000	100.0000	0x44190	-
-resourcemanager	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPAXH@Z	100.0000	100.0000	100.0000	0x44170	-
-resourcemanager	?reportMissingResource@@YAXPBD00@Z	100.0000	100.0000	100.0000	0x447b0	tokens1:9f4f2f004409
-resourcemanager	?reportMissingTypedResource@@YAXPBDH0@Z	100.0000	100.0000	100.0000	0x449f0	tokens1:38ede6442015
+resourcemanager	?read@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPAXI@Z	100.0000	100.0000	100.0000	0x44190	-
+resourcemanager	?read@t_stdio_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPAXI@Z	100.0000	100.0000	100.0000	0x44170	-
+resourcemanager	?report_missing_bitmap_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBDW4EResourceType@@0@Z	100.0000	100.0000	100.0000	0x449f0	tokens1:38ede6442015
+resourcemanager	?report_missing_resource@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@YAXPBD00@Z	100.0000	100.0000	100.0000	0x447b0	tokens1:9f4f2f004409
 resourcemanager	?seekoff@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z	100.0000	100.0000	100.0000	0x15b20	-
 resourcemanager	?seekoff@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAE?AV?$fpos@H@2@JW4seekdir@ios_base@2@H@Z	100.0000	100.0000	100.0000	0x465c0	-
 resourcemanager	?seekpos@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE?AV?$fpos@H@2@V32@H@Z	100.0000	100.0000	100.0000	0x15b50	-
@@ -1557,7 +1557,7 @@ resourcemanager	?truename@?$numpunct@D@std@@QBE?AV?$basic_string@DU?$char_traits
 resourcemanager	?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x159b0	-
 resourcemanager	?underflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x159a0	-
 resourcemanager	?underflow@?$basic_stringbuf@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MAEHXZ	100.0000	100.0000	100.0000	0x46560	-
-resourcemanager	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEHPBXH@Z	100.0000	100.0000	100.0000	0x441b0	-
+resourcemanager	?write@t_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@UAEIPBXI@Z	100.0000	100.0000	100.0000	0x441b0	-
 resourcemanager	?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHPADH@Z	100.0000	100.0000	100.0000	0x159e0	-
 resourcemanager	?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAEHPBDH@Z	100.0000	100.0000	100.0000	0x15a80	-
 resourcemanager	__h3cg$resourcemanager$static_ctor$LODPath	100.0000	100.0000	100.0000	0x442c0	-
@@ -1576,12 +1576,12 @@ savepcx	_victorUnpackFourPlanes	100.0000	100.0000	100.0000	0x63b10	tokens1:dc84c
 savetga	_victorDestroyLock6	100.0000	100.0000	100.0000	0x63c80	tokens1:3c9346ee91bb
 savetif	_victorDestroyLock5	100.0000	100.0000	100.0000	0x63c60	tokens1:645f2a1ee488
 spelldefs	?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	100.0000	100.0000	100.0000	0x32760	tokens1:b830513d3258
-spelldefs	?InitializeSpellTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x326b0	tokens1:922b41e48e32
+spelldefs	?InitializeSpellTraitsTable@@YA_NXZ	100.0000	100.0000	100.0000	0x326b0	tokens1:f4bcadd5679f
 spelldefs	__h3cg$spelldefs$static_dtor$aAbbNameAutoStrs	100.0000	100.0000	100.0000	0x32ad0	-
 spelldefs	__h3cg$spelldefs$static_dtor$aDescAutoStrs	100.0000	100.0000	100.0000	0x32ab0	-
 spelldefs	__h3cg$spelldefs$static_dtor$aNameAutoStrs	100.0000	100.0000	100.0000	0x32af0	-
 textresource	??0TSpreadsheetResource@@QAE@PBDH0@Z	100.0000	100.0000	100.0000	0x4c1a0	tokens1:06476baa283a
-textresource	??0TTextResource@@QAE@PBDH0@Z	100.0000	100.0000	100.0000	0x4bf10	tokens1:28e8cd265b5e
+textresource	??0TTextResource@@QAE@PBDH0@Z	100.0000	100.0000	100.0000	0x4bf10	tokens1:bbc999ca7f80
 textresource	??1?$vector@PADV?$allocator@PAD@std@@@std@@QAE@XZ	100.0000	100.0000	100.0000	0x36ea0	-
 textresource	??1TSpreadsheetResource@@UAE@XZ	100.0000	100.0000	100.0000	0x4c480	tokens1:79ceacdde60f
 textresource	??1TTextResource@@UAE@XZ	100.0000	100.0000	100.0000	0x4c110	tokens1:5555b65c2cde

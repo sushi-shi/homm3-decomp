@@ -78,14 +78,15 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 <!-- h3maped-match-score:start -->
 
-**GOG Complete map editor `h3maped.exe`: 99.97% matched (MAX)**
+**GOG Complete map editor `h3maped.exe`: 100.00% matched (MAX)**
 
-- Functions exact: 6,159 / 6,161 (100.0%)
+- Functions exact: 6,161 / 6,161 (100.0%)
+- The current build matches **6,273 / 6,274 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 390 breaks in code order; 70 differing bytes in placed code; 4 bytes of data with no retail counterpart; 844 uninitialized statics at the wrong address; 73 differing padding bytes; section sizes 248 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,159 exact (99.97%), HIST 6,161 exact (100.00%).
+Weighted by size over 821,520 bytes of code. CUR 6,160 exact (100.00%), HIST 6,161 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
@@ -102,12 +103,12 @@ Weighted by size over 821,520 bytes of code. CUR 6,159 exact (99.97%), HIST 6,16
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
 | `game`       |   164 | 5544 / 5544 (100.0%) |   100.00% |
-| `rmg`        |     6 |    479 / 481 (99.6%) |    99.77% |
+| `rmg`        |     6 |   481 / 481 (100.0%) |   100.00% |
 | `zlib-1.1.3` |    12 |     56 / 56 (100.0%) |   100.00% |
 | `codec`      |     4 |     54 / 54 (100.0%) |   100.00% |
 | `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
+The code inventory records separate checks for library and compiler-generated code. The Verified column shows the last recorded checks for each category.
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
@@ -127,11 +128,12 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 100.00% matched (MAX)**
 
 - Functions exact: 1,609 / 1,609 (100.0%)
+- The current build matches **1,609 / 1,610 tracked functions**. The module score above excludes 1 tracked body counted separately in the code inventory.
 - Linked executable: not identical to retail yet. Left to fix: 75 breaks in code order; 10 uninitialized statics at the wrong address; 20 differing padding bytes; section sizes 48 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,607 exact (100.00%), HIST 1,609 exact (100.00%).
+Weighted by size over 265,949 bytes of code. CUR 1,608 exact (100.00%), HIST 1,609 exact (100.00%).
 
 **Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
@@ -152,7 +154,7 @@ Weighted by size over 265,949 bytes of code. CUR 1,607 exact (100.00%), HIST 1,6
 | `codec`      |     3 |     41 / 41 (100.0%) |   100.00% |
 | `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
+The code inventory records separate checks for library and compiler-generated code. The Verified column shows the last recorded checks for each category.
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
