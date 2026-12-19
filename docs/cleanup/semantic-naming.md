@@ -352,18 +352,23 @@ Text resources were read from the Loki release's `h3bitmap.lod`.
   parameter type compile identically in Complete. No class string survives.
 
 ### The random-map option rows
-- **Old reading:** `m_filterCountAButtons`..`m_filterCountDButtons`,
-  `m_filterWaterButtons`, `m_filterStrengthButtons`. The comment called
-  them filter controls with ordinal names.
-- **Actual:** the random-map options. `createRandomMapOptionWidgets`
-  labels the rows with GENRLTXT's Human or Computer Players, Human or
-  Computer Teams, Computer Only Players, Computer Only Teams, Water
-  Content and Monster Strength. The ids are `SSW_RANDOM_MAP_HUMANS_FIRST`
-  and the rest, and the window handler stores each pick into the
-  matching player, team, water or strength field.
-- **Changed:** `m_humanPlayerButtons`, `m_humanTeamButtons`,
-  `m_computerPlayerButtons`, `m_computerTeamButtons`,
-  `m_waterContentButtons`, `m_monsterStrengthButtons`.
+
+`TSingleSelectionWindow::create_random_map_widgets` labels the player, team,
+water and monster rows with GENRLTXT. The button arrays follow those rows
+(`m_humanPlayerButtons`, `m_humanTeamButtons`, `m_computerPlayerButtons`,
+`m_computerTeamButtons`, `m_waterContentButtons` and `m_monsterStrengthButtons`).
+The click handler stores each selection in the corresponding generator field.
+
+English SoD 3.0 and Complete preserve the widget names in the first column
+of Help.txt. `InitializeHelpText` loads 245 rows under Single Scenario Selection.
+`TSingleSelectionWindow` passes `gSingleSelectionHelp + 4` to `SetHelpText`
+at `HELP_START + 4`, so row 92, counting from zero, belongs to widget 192
+(`k_sort_version`). Rows 179 through 235 name widgets 279 through 335
+(`const_create_map` through `const_show_saved_random_maps`). Row 242 names
+widget 342 `STARTING_TOWN_HEADER_W_CONFLUX_ID`, the heading used when
+Armageddon's Blade or Complete is installed. Other rows contain display
+text or shortened labels, so the surviving Dreamcast declarations still
+supply names such as `HERO_POSITION_1_ID`.
 
 ### Miles sample status 2 is "done", not "free"
 - **Old reading:** soundmgr.h's `AIL_SAMPLE_SLOT_FREE` (2) and
