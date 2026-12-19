@@ -7353,9 +7353,12 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Both Mac and SoD 3.1 (0x681980) put this between OnPlayerDroppedMsg
-// and SendPlayerPositions. Complete adds the serialized receiver and
-// emits its destructor at 0x58a300. The receive result is ignored.
+// The game ignores the receive result and resets the setup data.
+//
+// Mac and SoD 3.1 place this between OnPlayerDroppedMsg and SendPlayerPositions.
+// SoD 0x681980 constructs the receiver, calls receive (0x5c4c00) and goes
+// straight to SetupOrigData (0x542d90). Mac does the same at 0x181a84 and
+// 0x181a90. Complete retains the message destructor at 0x58a300.
 DC_ADDRESS(0x140d50, 0x22)
 MAC_ADDRESS(0x181a3c, 0xac)
 DC_LOC(6968, 10)
