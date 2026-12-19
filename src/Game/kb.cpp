@@ -1361,7 +1361,7 @@ static bool DoCampaignWindow()
 
         case t_campaign_type_window::CAMPAIGN_SET_SOD_ID: {
             VideoPause();
-            if (DoCampaignWindow(true, 2))
+            if (DoCampaignWindow(true, TCampaignWindow::CAMPAIGN_SET_SOD))
                 return true;
             openCampaignVideo();
             break;
@@ -1369,7 +1369,7 @@ static bool DoCampaignWindow()
 
         case t_campaign_type_window::CAMPAIGN_SET_AB_ID: {
             VideoPause();
-            if (DoCampaignWindow(true, 1))
+            if (DoCampaignWindow(true, TCampaignWindow::CAMPAIGN_SET_AB))
                 return true;
             openCampaignVideo();
             break;
@@ -1377,7 +1377,7 @@ static bool DoCampaignWindow()
 
         case t_campaign_type_window::CAMPAIGN_SET_ROE_ID: {
             VideoPause();
-            if (DoCampaignWindow(true, 0))
+            if (DoCampaignWindow(true, TCampaignWindow::CAMPAIGN_SET_ROE))
                 return true;
             openCampaignVideo();
             break;
