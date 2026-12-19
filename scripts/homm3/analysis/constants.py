@@ -477,7 +477,12 @@ def resolve(raws: list[_Raw]) -> None:
             break
 
 
-def scan_tree(root: Path, directories=("include", "src")) -> list[Entry]:
+# Victor is rebuilt from the game's objects. All other vendor sources
+# are external inputs and contribute no project constant definitions.
+_RECONSTRUCTED_SOURCES = ("include", "src", "vendor/victor-4.11")
+
+
+def scan_tree(root: Path, directories=_RECONSTRUCTED_SOURCES) -> list[Entry]:
     raws = []
     for path in tree_files(root, directories):
         relative = path.relative_to(root).as_posix()
@@ -487,7 +492,7 @@ def scan_tree(root: Path, directories=("include", "src")) -> list[Entry]:
                   r.scope, " ".join(r.expression), r.block) for r in raws]
 
 
-def tree_files(root: Path, directories=("include", "src")) -> list[Path]:
+def tree_files(root: Path, directories=_RECONSTRUCTED_SOURCES) -> list[Path]:
     files = []
     for directory in directories:
         base = root / directory
@@ -495,7 +500,10 @@ def tree_files(root: Path, directories=("include", "src")) -> list[Path]:
             continue
         for path in sorted(base.rglob("*")):
             if path.suffix.lower() in (".h", ".hpp", ".c", ".cpp", ".inl") and path.is_file():
-                if "vendor" in path.relative_to(root).parts or "zlib" in path.name:
+                parts = path.relative_to(root).parts
+                if "vendor" in parts and parts[:2] != ("vendor", "victor-4.11"):
+                    continue
+                if "zlib" in path.name:
                     continue
                 files.append(path)
     return files
