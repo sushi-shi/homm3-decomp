@@ -1,56 +1,53 @@
 # homm3-decomp
 
-> **Complete 4.0 matches byte for byte.** All 4,830 tracked game
-> functions match. Unmodified VC6 LINK reproduces the pre-edit image.
-> Applying the [documented release edits](config/retail/post-link-edits.tsv)
-> gives the exact GOG `HEROES3.EXE`. See the [link commands and hashes](docs/reference/link-layout.md#complete-link-result-2026-12-19).
+C++ reconstruction of **Heroes of Might and Magic III Complete 4.0**
+(New World Computing, 2000). We use the original Visual C++ 6.0 SP3 toolchain
+under Wine and compare the results with the English GOG release.
 
-C++ reconstruction of **Heroes of Might and Magic III Complete**
-(`HEROES3.EXE`, New World Computing, 2000), built with the original Visual C++
-6.0 SP3 toolchain under Wine. The Dreamcast and Classic Mac ports are references
-for source structure. Retail bytes are authoritative. Supply your own
-executables.
+**[Read or build the C++ source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0)** ·
+[Work on the decompilation](#quickstart) · [Branch map](#branches)
 
 ## Match status
 
-The tables below show the last repository-wide checkpoint. The newer
-[Complete result](docs/reference/link-layout.md#complete-link-result-2026-12-19)
-comes from targeted builds and a byte comparison of the whole game.
-The editor scores track separate executables.
+**The Complete game matches byte for byte.** Unmodified VC6 LINK puts the
+code in the original order with zero swaps. The [release edits](config/retail/post-link-edits.tsv)
+then reproduce the English GOG `HEROES3.EXE`.
+[Build commands and both hashes](docs/reference/link-layout.md#complete-link-result-2026-12-19)
 
 <!-- match-score:start -->
 
-**Windows `HEROES3.EXE`: 99.93% matched (MAX)**
+**Windows `HEROES3.EXE`: 100.00% matched (MAX)**
 
-- Functions exact: 4,766 / 4,785 (99.6%)
-- Linked executable: not identical to retail yet. Left to fix: 7 breaks in code order; 1,266 bytes of retail code not emitted; 1,024 bytes of code with no retail counterpart; 8 bytes of retail data not emitted; 11 uninitialized statics at the wrong address; 2 address fields pointing at unplaced targets; 16 differing padding bytes; section sizes 936 bytes off in total; `.bss` 16 bytes off. Last linked 2026-12-17; byte figures per section are in the details.
+- Functions exact: 4,785 / 4,785 (100.0%)
+- The current build matches **4,830 / 4,830 tracked functions**. The module score above excludes 45 tracked bodies counted separately in the code inventory.
+- Linked executable: all 2,732,032 bytes match the original link (2026-12-19).
 
 <details><summary>Details</summary>
 
-Weighted by size over 2,000,564 bytes of code. CUR 4,764 exact (99.92%), HIST 4,785 exact (100.00%).
+Weighted by size over 2,000,564 bytes of code. CUR 4,785 exact (100.00%), HIST 4,785 exact (100.00%).
 
-**Linked executable vs retail** (the candidate linked 2026-12-17): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Retail is compared as LINK wrote it: the edits made to the shipped file after linking are reverted. They are listed one by one, with the evidence for LINK's byte, in [config/retail/post-link-edits.tsv](config/retail/post-link-edits.tsv): header fields, the SafeDisc marker, the no-CD patch of three functions, bytes appended behind `.text` and the version resource, and the import tables' DLL-name spelling, zeroed hints, descriptor timestamps and one orphan name. `homm3 link --post-link` applies them to the candidate to make the shipped file. Function-level scores are above.
+**Raw link compared with the original build on 2026-12-19.** The table compares bytes at the same file offsets. LINK merges the import tables into `.rdata`. The virtual size of `.data` includes `.bss`. The [release edits](config/retail/post-link-edits.tsv) record the changes between the original link and the shipped executable. Run `homm3 link` to link the current objects, then `homm3 link --post-link` to reproduce the released file.
 
-| Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
-| :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       4,090 / 4,096 |    99.85% |            4,096 / 4,096 |                                 |
-| `.text`    | 248,076 / 2,330,624 |    10.64% |    2,330,624 / 2,330,624 | 2,328,058 / 2,328,986 (differs) |
-| `.rdata`   |    71,483 / 139,221 |    51.34% |        147,456 / 147,456 |     145,692 / 145,684 (differs) |
-| `.data`    |   158,421 / 212,992 |    74.38% |        212,992 / 212,992 |               323,168 / 323,168 |
-| `.rsrc`    |     36,864 / 36,864 |      100% |          36,864 / 36,864 |                 33,784 / 33,784 |
-| `.idata`   |       1,839 / 8,235 |    22.33% |            8,235 / 8,235 |                                 |
-| whole file | 520,773 / 2,732,032 |    19.06% |    2,732,032 / 2,732,032 |                                 |
+| Segment    |       Identical bytes | Identical | Raw size (retail / ours) | Virtual size (retail / ours) |
+| :--------- | --------------------: | --------: | -----------------------: | ---------------------------: |
+| `headers`  |         4,096 / 4,096 |      100% |            4,096 / 4,096 |                              |
+| `.text`    | 2,330,624 / 2,330,624 |      100% |    2,330,624 / 2,330,624 |        2,328,058 / 2,328,058 |
+| `.rdata`   |     139,221 / 139,221 |      100% |        147,456 / 147,456 |            145,692 / 145,692 |
+| `.data`    |     212,992 / 212,992 |      100% |        212,992 / 212,992 |            323,168 / 323,168 |
+| `.rsrc`    |       36,864 / 36,864 |      100% |          36,864 / 36,864 |              33,784 / 33,784 |
+| `.idata`   |         8,235 / 8,235 |      100% |            8,235 / 8,235 |                              |
+| whole file | 2,732,032 / 2,732,032 |      100% |    2,732,032 / 2,732,032 |                              |
 
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |   123 | 3985 / 3997 (99.7%) |    99.94% |
-| `rmg`        |     6 |   363 / 370 (98.1%) |    99.65% |
-| `network`    |     4 |  280 / 280 (100.0%) |   100.00% |
-| `zlib-1.1.3` |    14 |    69 / 69 (100.0%) |   100.00% |
-| `codec`      |     4 |    43 / 43 (100.0%) |   100.00% |
-| `victor`     |    12 |    26 / 26 (100.0%) |   100.00% |
+| Module       | Units |  Functions exact MAX | Fuzzy MAX |
+| :----------- | ----: | -------------------: | --------: |
+| `game`       |   123 | 3997 / 3997 (100.0%) |   100.00% |
+| `rmg`        |     6 |   370 / 370 (100.0%) |   100.00% |
+| `network`    |     4 |   280 / 280 (100.0%) |   100.00% |
+| `zlib-1.1.3` |    14 |     69 / 69 (100.0%) |   100.00% |
+| `codec`      |     4 |     43 / 43 (100.0%) |   100.00% |
+| `victor`     |    12 |     26 / 26 (100.0%) |   100.00% |
 
-Library and compiler-generated code (outside the scores; each function verified against what produced it):
+The code inventory records separate checks for library and compiler-generated code. The Verified column shows the last recorded checks for each category.
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
@@ -59,11 +56,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 | `init/cleanup thunks` |     1,174 |    1,164 |   95,354 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        27 |       26 |      162 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
 
-**Byte accountability:** 1,051 file bytes unclaimed; 0 bytes with conflicting claims; 703 unverified and 0 mismatching game data bytes; 568 bytes of exception records pending their functions' matches; 26,080 bytes of reviewed padding. 12,188 / 12,200 enrolled initializer comparisons exact. 973 source-emitted CRT bodies exact (89,376 bytes). [Data reports](docs/tooling/data-matching.md) separate ownership, raw byte comparisons and verified library ranges.
-
 </details>
 
 <!-- match-score:end -->
+
+<details><summary>Chinese SoD and the two editors</summary>
+
+These are separate programs. Each table shows its last recorded build.
 
 <!-- od-match-score:start -->
 
@@ -168,32 +167,47 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 <!-- h3ccmped-match-score:end -->
 
-Scores satisfy CUR ≤ MAX ≤ HIST. Editing a function resets its MAX to its new
-CUR; HIST above MAX marks a lost peak worth recovering (`homm3 status hist-gap`
-lists them; `homm3 status last-exact NAME --diff` shows what changed since).
+</details>
+
+CUR measures the current build. MAX is the highest score for the current
+source of each function. HIST records its best result across all revisions.
+`homm3 status hist-gap` lists losses. `homm3 status last-exact NAME --diff`
+shows changes since the last exact build.
 
 ## Branches
 
+[Source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
+[**Decomp**](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
+
 ```text
-decomp-complete-4.0 (you are here) ---> decomp-loki-1.0
-    |
-    +-----------------------+-----------------------+
-    |                       |                       |
-    v                       v                       v
-decomp-sod-chs-3.1      source-complete-4.0     rust-hota-rmg
+             decomp ----+---- SoD 3.1 (Chinese)
+                |       +---- Loki 1.0 (Linux editor)
+                v
+             source
+                |
+       +--------+--------+
+       |        |        |
+       v        v        v
+      ERA*     HotA*    modern port* (Rust RMG)
+                         |
+                         v
+                       ERA + HotA*
 ```
 
-- [`decomp-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0#branches) — Complete 4.0 `HEROES3.EXE` (Sep 2000), VC6 SP3
-- [`decomp-loki-1.0`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0#branches) — Loki Linux 1.0 map editor `h3maped`, GCC 2.95.2
-- [`decomp-sod-chs-3.1`](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1#branches) — Simplified Chinese Shadow of Death 3.1 `Heroes3.exe` (July 2000), VC6 `/Od /ZI`, targeting every function and the full incrementally linked executable
-- [`source-complete-4.0`](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0#branches) — the same Complete 4.0 sources (game, map editor, campaign editor) as ordinary C++, generated from `decomp-complete-4.0` by `homm3 clean`
-- [`rust-hota-rmg`](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg#branches) — the random map generator ported to Rust, with HotA's generator changes
+\* Planned directions. The [Rust map generator](https://github.com/sushi-shi/homm3-decomp/tree/rust-hota-rmg)
+is available separately today.
 
-The two Windows branches share fixes where the original behavior agrees. The
-SoD branch keeps older behavior and Chinese localization. The
-[version notes](docs/versions/sod-3.1-chs.md) distinguish those changes
-using the English SoD builds. The SoD scores above measure the source
-on the branch you are reading.
+<details><summary>Other decompilations</summary>
+
+- [Simplified Chinese Shadow of Death 3.1](https://github.com/sushi-shi/homm3-decomp/tree/decomp-sod-chs-3.1) preserves the July 2000 Windows game and its localization.
+- [Loki 1.0](https://github.com/sushi-shi/homm3-decomp/tree/decomp-loki-1.0) covers the Linux map editor built with GCC 2.95.2.
+
+Complete and Chinese SoD share fixes where the games agree.
+The [version notes](docs/versions/sod-3.1-chs.md) track verified differences
+and comparisons with the English SoD builds. The SoD scores above describe
+the source on this branch.
+
+</details>
 
 ## Pinned executables
 
@@ -214,10 +228,9 @@ checks its size (4,521,984 bytes) and SHA-256 before use.
 
 ## Quickstart
 
-With Nix flakes enabled, the three executables and the pinned CodeWarrior
-tools, run from the repository root. `homm3 init` verifies the inputs and both
-compilers and sets up Wine; `homm3 build` compiles and compares every Windows
-module and runs the checks. It does not yet produce a playable game.
+Use Nix with flakes enabled. Supply the Complete, Dreamcast and Mac
+executables and the pinned CodeWarrior tools. From the repository root,
+initialize the toolchains and Wine, then compile a single unit.
 
 ```sh
 nix develop .#build
@@ -227,8 +240,22 @@ HOMM3_DREAMCAST_EXE=/absolute/path/to/H3.EXE \
 HOMM3_MAC_EXE=/absolute/path/to/Heroes_III_raw.pef \
 HOMM3_MAC_TOOLCHAIN=/absolute/path/to/CodeWarrior/tools \
   homm3 init
-homm3 build
+homm3 build --fast philai
 ```
+
+To reproduce the game, compile the objects, link them and apply the release
+edits in that order. The last command checks the resulting executable against
+your GOG copy. To run it, use the data and DLLs from your installation.
+
+```sh
+ninja objects
+homm3 link
+homm3 link --post-link
+```
+
+The raw link is `build/exe/HEROES3.candidate.EXE`. The release step writes a
+separate `build/exe/HEROES3.shipped.EXE`. Run `homm3 link` again after changing
+objects, since the release step uses the existing candidate.
 
 Retail inputs, the toolchain, Wine state and generated reports stay in ignored
 `build/`. The shell also provides clangd and keeps `compile_commands.json` up
@@ -236,9 +263,9 @@ to date for editors.
 
 ## Improve a function
 
-Pick a function whose MAX is below 100%, read the retail assembly and the
-Dreamcast evidence, edit the C++, and rebuild its unit. The example uses
-`0x00524dd0` from `src/Game/philai.cpp`:
+For a source improvement, compare the code with the native evidence, then
+rebuild its unit to check the match. This example uses `0x00524dd0` from
+`src/Game/philai.cpp`.
 
 ```sh
 homm3 status functions
@@ -247,7 +274,6 @@ homm3 dreamcast show 0x00524dd0
 homm3 dreamcast asm 0x00524dd0 --blocks
 homm3 build --fast philai
 homm3 sema diff 0x00524dd0 --summary
-homm3 status update --write-readme   # bank the scores and regenerate this README
 ```
 
 `homm3 mac show`, `mac diff` and `mac calls` show a function's Mac counterpart;
