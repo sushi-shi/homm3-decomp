@@ -10863,22 +10863,30 @@ VA_COMPGEN(0x0054ded0, 0x63, BITSET_SET, Bitset129)
 
 VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
 
-// Group objects use local XY coordinates; committing replaces their level
-// and applies group reservations to the destination map. Its earlier flags
-// are copied back into the group's scratch map.
-// Mac 0x24ab68..0x24abc4 expands two byte-valued land predicates: keep the
-// canonical predicates rather than their direct field-test approximations.
+// Puts a treasure group on the map with its scratch map's origin at
+// position: every object moves to its local place plus position, on the
+// zone's level, and the ground the group withholds from paths (open cells
+// of the scratch map that are not reserved, round its guard requests) is
+// withheld on the map too, with its obstacle requests; water and the map's
+// entrances and impassable cells are left alone. The scratch map keeps the
+// map's earlier marks in exchange. Last, every object finishes its own
+// placement (a seer hut's quest, a tent's border guard; see finalize).
+//
+//     scratch map            map
+//     O . . . . .            . . . . . . . .
+//     . . x # x .    --->    . . O . . . . .     O the scratch map's origin
+//     . . x E x .            . . . . x # x .     lands on position; x the
+//     . . . . . .            . . . . x E x .     withheld ground
+//
+// Evidence: Mac 0x24ab68..0x24abc4 expands two byte-valued land predicates.
 // Mac 0x24aa6c..0x24aacc copies the full position and local point before
 // translation. Both copy-backs store the saved byte (Mac 0x24ac28, retail
-// +0x225).
-// Written as the /Od SoD 3.1 game has it (0x61ab70, byte-equal at /Od):
-// the locals up front in its frame order, one index and one object pointer
-// for both object loops, the placed position written out (object position
-// plus the offset, the offset's level) into a named position that the
-// cell loop reuses for position + point, the extents through get_width()
-// and get_height(). Both images are exact (game 99.87, editor 99.91 in the
-// earlier shape; 93.50 / 90.77 with this one before the cell's cost words
-// and the offsets' vector type were recovered).
+// +0x225). Written as the /Od SoD 3.1 game has it (0x61ab70, byte-equal at
+// /Od): the locals up front in its frame order, one index and one object
+// pointer for both object loops, the placed position written out (object
+// position plus the offset, the offset's level) into a named position that
+// the cell loop reuses for position + point, the extents through
+// get_width() and get_height().
 VA(0x005469B0, 0x2B4)
 MAC_ADDRESS(0x24a8c0, 0x44c) // anchor-callee 0x547330; thiscall, ret 0x10
 VA_AT(h3maped, 0x004aa3e9, 0x21a)
@@ -10936,19 +10944,32 @@ void type_random_map_generator::commitTreasureGroup(type_treasure_block* group,
     }
 }
 
-// Complete-only fit test: group, three-coordinate offset, owning zone.
-// Returns AL; its cell and object filters are retained independently.
-// Mac 0x24b0c8/0x24b1cc preserves two land-predicate results; native
-// 0x24ae00..0x24ae58 translates the copied position by the guard offset.
-// Written as the /Od SoD 3.1 game has it (0x61af20, byte-equal at /Od):
-// the locals in its frame order (the bounds copy and the scan vector up
-// front, the scan position after the object loop, the trigger cell and the
-// direction range after the guard block), each object's placed position
-// written out, one object pointer reused for the last object, one source
-// and one destination cell pointer, the water and walkable tests as
-// separate continues, the outline's entrance policy passed as the
-// expression itself. Both images are exact (game 99.91, editor 99.84 in
-// the earlier fitted shape).
+// Whether a treasure group fits with its scratch map's origin at position
+// in a zone:
+//
+//   - every object's footprint is free there (isPlacementBlocked, an
+//     entrance not on an obstacle request);
+//   - a guard stands at least one cell inside the map and no monster's
+//     entrance touches it;
+//   - the group's last object (the guard, if any) can be approached: one of
+//     the cells it is entered from is an outline cell of the scratch map,
+//     open and reserved, and on the map open, reserved ground of the zone's
+//     kind;
+//   - the ground round the group stays in one piece (hasConnectedOutline on
+//     reserved paths; the outline may touch entrances only if every object
+//     is a pickup and there is no guard);
+//   - none of the ground the group withholds from paths covers an entrance.
+//
+// Evidence: Mac 0x24b0c8/0x24b1cc preserves two land-predicate results;
+// native 0x24ae00..0x24ae58 translates the copied position by the guard
+// offset. Written as the /Od SoD 3.1 game has it (0x61af20, byte-equal at
+// /Od): the locals in its frame order (the bounds copy and the scan vector
+// up front, the scan position after the object loop, the trigger cell and
+// the direction range after the guard block), each object's placed position
+// written out, one object pointer reused for the last object, one source and
+// one destination cell pointer, the water and walkable tests as separate
+// continues, the outline's entrance policy passed as the expression
+// itself.
 VA(0x00546C70, 0x452)
 MAC_ADDRESS(0x24ad0c, 0x6cc) // anchor-callee 0x54721c; thiscall, ret 0x14
 VA_AT(h3maped, 0x004aa603, 0x3b4)
@@ -11054,39 +11075,36 @@ bool type_random_map_generator::canPlaceTreasureGroup(type_treasure_block* group
     return true;
 }
 
-// Candidate placement consumes the group and zone plus its spacing limit.
-// Retail returns AL, retaining a candidate-position vector and random choice.
-// Mac 0x24b488..0x24b500 adjusts the maximum X/Y bounds by (extent - 1),
-// then the minimum X/Y, forms the centre as maximum + minimum halves, and
-// only then starts the scan at the minimum Y; retain the vector, position
-// copies, and separate fit/commit helpers. Mac adjusts minimum X (0xa0)
-// before minimum Y (0xa4); Y-first is game-flat and lowers the editor
-// 93.92 -> 90.72.
-// The retained std::copy/_Destroy clear expansion and all nine call sites
-// are recovered with public single-element insert. Native
-// 0x24b514..0x24b590 copies a 3D position and the center point, then
-// queries the translated position: the canonical addition, called directly.
-// Native controls cover ordered lookups, live post-fit score reads, cached
-// bounds/zone identity and random tie order.
-// Retail +0x20..+0x28 forms the zone index through one register, the
-// get_definition() result. After rand() it keeps the count from the empty
-// test but reloads the candidate base (+0x22f): a named unsigned selection,
-// as in the town placers. The translated centre is a named position, which
-// gives the lookup retail's height-times-level operand order (+0xf7); the
-// unnamed temporary multiplies level by height.
-// Written as the /Od SoD 3.1 game has it (0x61b6f0, byte-equal at /Od /ZI
-// but for the centre's type, a type_2d_vector there): locals up front in that
-// frame order (the template zone and the centre position named), the zone
-// bounds through getBounds(), the cell through its accessors and three
-// separate continue tests. Editor 98.58 -> 100; the game stays exact.
-// A candidate position is where the group map's origin O lands, so group cell
-// g goes to position + g. Its occupied bounds (#) must fit the zone bounds,
-// and the object distance under their centre c must reach the spacing.
-// North is up:
+// Places a treasure group in its zone: at an offset that keeps the group's
+// extent inside the zone's bounds, where the cell under the group's centre
+// is in the zone and at least spacing from every other object, and the
+// group fits (canPlaceTreasureGroup). The offsets furthest from other
+// objects win; one is drawn at random and the group committed.
+//
+// A candidate position is where the group map's origin O lands, so group
+// cell g goes to position + g. Its occupied bounds (#) must fit the zone
+// bounds, and the object distance under their centre c must reach the
+// spacing. North is up:
 //   O . . . . .
 //   . . # # # .
 //   . . # c # .
 //   . . # # # .
+//
+// Evidence: Mac 0x24b488..0x24b500 adjusts the maximum X/Y bounds by
+// (extent - 1), then the minimum X/Y, forms the centre as maximum + minimum
+// halves, and only then starts the scan at the minimum Y. Mac adjusts
+// minimum X (0xa0) before minimum Y (0xa4); Y-first lowers the editor.
+// Native 0x24b514..0x24b590 copies a 3D position and the center point, then
+// queries the translated position. Retail +0x20..+0x28 forms the zone index
+// through one register, the get_definition() result. After rand() it keeps
+// the count from the empty test but reloads the candidate base (+0x22f): a
+// named unsigned selection, as in the town placers. The translated centre is
+// a named position, which gives the lookup retail's height-times-level
+// operand order (+0xf7). Written as the /Od SoD 3.1 game has it (0x61b6f0,
+// byte-equal at /Od /ZI but for the centre's type, a type_2d_vector there):
+// locals up front in that frame order (the template zone and the centre
+// position named), the zone bounds through getBounds(), the cell through
+// its accessors and three separate continue tests.
 VA(0x005470D0, 0x286)
 MAC_ADDRESS(0x24b3d8, 0x310) // anchor-callee 0x5475b2/0x5476aa; thiscall, ret 0xc
 VA_AT(h3maped, 0x004aa9b7, 0x1c7)
@@ -11136,10 +11154,19 @@ bool type_random_map_generator::place_block(type_treasure_block& group,
     return true;
 }
 
-// SoD 0x61bb03 and 0x61bc47 test the two band limits directly. The band
-// loops and both placement retries share the index at [ebp-0xa0].
-// get_terrain at 0x61bb9c selects the spacing formula. Mac 0x24b844 clears
-// the counts with memset.
+// Places a zone's treasure groups. Each of the zone's three value bands
+// with a density and a maximum of at least RMG_TREASURE_MINIMUM_VALUE takes
+// part; the spacing is the side of a square of RMG_LAND_TREASURE_DENSITY_AREA
+// (RMG_WATER_TREASURE_DENSITY_AREA in a water zone) over the densities'
+// total, and the bands take turns by density as place_towns' categories do.
+// A turn tries RMG_TREASURE_ATTEMPTS groups of the band, then as many
+// compact ones (dense treasures, see createTreasureObject); a band whose
+// every try fails is done.
+//
+// Evidence: SoD 0x61bb03 and 0x61bc47 test the two band limits directly.
+// The band loops and both placement retries share the index at
+// [ebp-0xa0]. get_terrain at 0x61bb9c selects the spacing formula. Mac
+// 0x24b844 clears the counts with memset.
 VA(0x00547360, 0x460)
 MAC_ADDRESS(0x24b6e8, 0x358)
 VA_AT(h3maped, 0x004aab7e, 0x210)
@@ -11215,11 +11242,12 @@ void type_random_map_generator::place_treasures(type_map_zone* zone)
 VA_COMPGEN(0x005477C0, 0xB3, IMPLICIT_DTOR, type_treasure_block)
 MAC_COMPGEN_ADDRESS(0x24ba40, 0x90, IMPLICIT_DTOR, type_treasure_block)
 
-// Tallies the zones holding a primary town, overall and by alignment, for
-// the treasure and connection passes. Mac 0x24bad0 and h3maped 0x4aadd2
-// retain this body out of line (bzero/memset, then the count loop) as the
-// one call between place_mines and buildZoneConnectionPaths in make_map; the
-// game expands it there. No Dreamcast RMG counterpart.
+// Tallies the zones holding a main town, overall and by town type, for the
+// creature treasures' values.
+//
+// Evidence: Mac 0x24bad0 and h3maped 0x4aadd2 retain this body out of line
+// (bzero/memset, then the count loop) as the one call between place_mines
+// and buildZoneConnectionPaths in make_map; the game expands it there.
 MAC_ADDRESS(0x24bad0, 0x98)
 VA_AT(h3maped, 0x004aadd2, 0x5d)
 void type_random_map_generator::count_castles()
@@ -11235,18 +11263,17 @@ void type_random_map_generator::count_castles()
     }
 }
 
-// The river and road callers share the invalid-predecessor constructor,
-// GetMapItem(0, 0), and whole-map cost reset. This ordinary helper preserves
-// those source calls; retail expands both in createRoads but retains them at
-// createRiverToJoin +0x2f/+0x3d. RMG has no Dreamcast counterpart, so the
-// role name and linkage remain inferred from retail callers.
-// Written as the /Od SoD 3.1 game has it (0x61c160, byte-equal at /Od):
-// the count declared first, the product of the three map accessors (Mac
-// 0x24bb78..0x24bb8c multiplies width by height, then by the level count)
-// and each cell reset through set_distance_to_center(32000, position). The
-// earlier width and height locals and the reset helper (cost 118) were
-// fitted to the river callers; this body costs 110 and, with the folded
-// cost words, keeps createRoads and both river searches exact.
+// Forgets every cell's movement cost and predecessor before a road or
+// river search.
+//
+// Evidence: The river and road callers share the invalid-predecessor
+// constructor, get_square(0, 0) and the whole-map cost reset; retail
+// expands both in createRoads but retains them at createRiverToJoin
+// +0x2f/+0x3d. Written as the /Od SoD 3.1 game has it (0x61c160,
+// byte-equal at /Od): the count declared first, the product of the three
+// map accessors (Mac 0x24bb78..0x24bb8c multiplies width by height, then by
+// the level count) and each cell reset through
+// set_distance_to_center(32000, position).
 MAC_ADDRESS(0x24bb68, 0x78)
 void type_random_map_generator::resetMovementCosts()
 {
@@ -11260,23 +11287,33 @@ void type_random_map_generator::resetMovementCosts()
     }
 }
 
-// Complete's road-target pass at 0x548290 invokes this flood once for each
-// prospective source.  Retail proves the source-level worklist shape: two
-// parallel vectors sorted by descending cost, special transitions through
-// one-way/two-way monoliths and underground gates, then eight-neighbour road
-// relaxation.  The Dreamcast build has no RMG compiland.
-// Written as the /Od SoD 3.1 game has it (0x61c230, byte-equal at /Od):
-// every local at function scope in its frame order except the two entrance
-// blocks' type and traits; one cell pointer for the current cell, the
-// monolith destinations and the neighbours; the monolith tests as nested
-// ifs reading the table entry each time; the water and passability tests
-// as separate continues; the off-road cost first; the diagonal factor as
-// `stepCost += stepCost * 2` (lea, where `*= 3` is an imul). Both images
-// are exact. Retail's last insertion expands its count insert: with the
-// cost words as nested records set_distance_to_center cost 41, a charged site,
-// and that needed braced if bodies and more (root cost 1143 against 1122);
-// as bitfields of the cell it costs 39, a free site, and the plain body
-// (1106) fits.
+// Measures the road cost of every cell from one road target, a Dijkstra
+// search over land. A step along an existing road costs
+// RMG_ROAD_ALONG_ROAD_COST, any other RMG_ROAD_OFF_ROAD_COST, and three
+// times that diagonally:
+//
+//      60 20 60        the step costs off road; from road onto road
+//      20  . 20        they are 6 and 2
+//      60 20 60
+//
+// Water and impassable cells are not entered, an entrance that blocks the
+// way neither; an entrance approached from below is entered and left only
+// below and beside it (as in floodConnectionCosts). A monolith leads to
+// every monolith of its kind and subtype for RMG_ROAD_MONOLITH_COST, a
+// subterranean gate to the cell on the other level for RMG_ROAD_GATE_COST.
+// Each cell keeps its cost and the cell it was reached from.
+//
+// Evidence: createRoads (0x548290) runs this flood for each source. Written
+// as the /Od SoD 3.1 game has it (0x61c230, byte-equal at /Od): every local
+// at function scope in its frame order except the two entrance blocks' type
+// and traits; one cell pointer for the current cell, the monolith
+// destinations and the neighbours; the monolith tests as nested ifs reading
+// the table entry each time; the water and passability tests as separate
+// continues; the off-road cost first; the diagonal factor as `stepCost +=
+// stepCost * 2` (lea, where `*= 3` is an imul). Retail's last insertion
+// expands its count insert: with the cost words as bitfields of the cell
+// set_distance_to_center costs 39, a free site, and the plain body (1106)
+// fits.
 VA(0x00547880, 0x7B1)
 MAC_ADDRESS(0x24bbe0, 0x7e4)  // roadTargets caller + monolith vectors; retail-only
 OD_ADDRESS(0x61c230, 0x73a)
@@ -11390,18 +11427,26 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
     }
 }
 
-// Retail's road-target pass 0x548290 passes a position by value followed
-// by the road kind (0x5483ed..0x548408). This predecessor walk paints only
-// same-level cardinal runs and restarts its map view at a diagonal or level
-// transition. Reaching zero movement cost ends the walk and returns whether
-// any painter was constructed. The source spelling is a Complete-only role.
-// The stack adapter at 0x548120 is the natural construction site for its
-// concrete vtable and deleting wrapper; both cleanup exits restore 0x640a20.
-// The map editor's /O1 copy (exact) shows the source shape: the existing-road
-// walk tests its looked-up cell at the top of a while (1) loop, which VC6
-// does not rotate, and the run test compares previous against position.
-// SoD 0x61cb40 reads movement costs and previous tiles through the item
-// accessors. Both TTilePoints take the coordinates directly.
+// Draws a road from a target back along the predecessors of the last
+// mark_road_distances to its source. Cells that already have this road are
+// passed over; each straight run of new road is one stroke of the road
+// painter, and a diagonal step or a gate to the other level starts a new
+// one. Returns whether any road was drawn.
+//
+//     T . . . . . . .        T the target, S the search's source
+//     = = = = . . . .        = the road drawn back along the
+//     . . . . = = = .          predecessors: three strokes here,
+//     . . . . . . . = S        each diagonal step starts the next
+//
+// Evidence: createRoads passes a position by value followed by the road
+// kind (0x5483ed..0x548408). The stack adapter at 0x548120 is the natural
+// construction site for its concrete vtable and deleting wrapper; both
+// cleanup exits restore 0x640a20. The map editor's /O1 copy (exact) shows
+// the source shape: the existing-road walk tests its looked-up cell at the
+// top of a while (1) loop, which VC6 does not rotate, and the run test
+// compares previous against position. SoD 0x61cb40 reads movement costs and
+// previous tiles through the item accessors. Both TTilePoints take the
+// coordinates directly.
 VA(0x00548040, 0x244)
 MAC_ADDRESS(0x24c3c4, 0x2bc) // anchor-callee 0x548408 + adapter/painter vtables; retail-only
 OD_ADDRESS(0x61cb40, 0x2e3)
@@ -11448,10 +11493,19 @@ bool type_random_map_generator::make_road(type_3d_point position, TRoadType road
     return painted;
 }
 
-// Retail 0x549c98 connects every ordered target pair using one random road
-// style. A successful draw changes traversal costs for subsequent targets.
-// Exact with a copied destination and the shared scalar-volume reset.
-// A destination reference leaves different register homes.
+// Draws the roads. One road kind, drawn at random (dirt, gravel or
+// cobblestone), serves the whole map. The road targets (town and shipyard
+// entrances) are joined in order: from each target the road costs are
+// measured, and a road is drawn to every later target it reaches. After
+// each road drawn the costs are measured again, so later roads follow the
+// new ones.
+//
+// Retail bug: with no road target, size() - 1 wraps to the largest
+// unsigned value and the loop reads targets from the empty list (0x5482dd
+// decrements the size and compares unsigned).
+//
+// Evidence: make_map calls this at 0x549c98. The destination is a copy; a
+// reference leaves different register homes.
 VA(0x00548290, 0x26E)
 MAC_ADDRESS(0x24c6d4, 0x1d8)
 void type_random_map_generator::createRoads()
@@ -11491,25 +11545,32 @@ void type_random_map_generator::createRoads()
     }
 }
 
-// Retail 0x5498de routes from a water-wheel trigger to a river join target,
-// then paints the predecessor chain. Role-derived name; no DC RMG counterpart.
-// This search omits the outlet search's near-river and direction vetoes.
-// Its targets include existing rivers and the natural objects marked as joins.
-// Mac 0x24c99c..0x24c9c8 and 0x24cd84..0x24cda8 copy complete positions
-// into the by-value map query, as do the two intermediate flood queries.
-// At 0x24c9cc..0x24ca28, an invalid position is constructed and then copied
-// to a separate formal before the cost/predecessor writes: set_distance_to_center.
-// Keep all four queries, that seed setter and the canonical helper calls.
-// The open-list test is size() > 0: the map editor's /O1 copies of both
-// river searches branch on it with an unsigned jbe, where empty() emits je
-// (the /O2 game folds both spellings to je).
-// Written as the /Od SoD 3.1 game has it (0x61d1b0, byte-equal at /Od),
-// as routeRiverBedTowardExit is: the locals up front in its frame order, the
-// cell read through the routing accessors, the bounds and painter points
-// from the position fields, the water/rock and snow tests as separate
-// continues, the painter through its forwarder. Both images are exact
-// (the earlier accessor-read body lost the game copy, 93.09, once the
-// movement word's setter became a free site).
+// Draws a river from a water wheel's entrance to the nearest place a river
+// may join: an existing river, a lake, a mountain or a gem mine
+// (mark_water_sources). The search goes east, south, west and north over
+// land other than rock, staying on snow for an icy river from snow and off
+// it otherwise; each step costs a random 1 to 32, 30 more onto a road, so
+// rivers wander and avoid roads. It stops at the first join target it
+// reaches, and the river is drawn from there back to the wheel.
+//
+// Retail bug: when the search runs out without reaching a join target, the
+// last cell it looked at is tested instead. If that cell is a join target
+// the search never reached, the drawing follows its unset predecessor
+// (-1, -1, -1) off the map, as in routeRiverBedTowardExit.
+//
+// Evidence: make_map's river pass calls this at 0x5498de. Mac
+// 0x24c99c..0x24c9c8 and 0x24cd84..0x24cda8 copy complete positions into the
+// by-value map query, as do the two intermediate flood queries. At
+// 0x24c9cc..0x24ca28 an invalid position is constructed and then copied to
+// a separate formal before the cost/predecessor writes:
+// set_distance_to_center. The open-list test is size() > 0: the map
+// editor's /O1 copies of both river searches branch on it with an unsigned
+// jbe, where empty() emits je. Written as the /Od SoD 3.1 game has it
+// (0x61d1b0, byte-equal at /Od), as routeRiverBedTowardExit is: the locals up
+// front in its frame order, the cell read through the routing accessors,
+// the bounds and painter points from the position fields, the water/rock
+// and snow tests as separate continues, the painter through its
+// forwarder.
 VA(0x00548500, 0x533)
 MAC_ADDRESS(0x24c8ac, 0x588)
 OD_ADDRESS(0x61d1b0, 0x4c5)
@@ -11600,14 +11661,27 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
     }
 }
 
-// Retail-only coastal target test: three water cells across the shore,
-// three dry entrance-free cells beside them, then four cells inland.
-// Preserve retail's asymmetric x > width versus y >= height bounds check.
-// The last inland cell gains a river target and an approach-direction bit.
+// Makes a river mouth target on a coast, if the shore suits: for a water
+// cell w and a cardinal direction (east here), w and its two neighbours
+// across must be water, the three cells beside them dry and without an
+// entrance, and the four cells inland too. The fourth inland cell becomes an
+// outlet target for routeRiverBedTowardExit, closed on its coast side, so
+// that a river reaches it from inland and its delta can face the sea.
+//
+//     ~ d
+//     w d . . M        ~ water, d dry, . dry and inland,
+//     ~ d              M the mouth target, closed towards w
+//
+// Retail bug: the x test rejects only x > width (y >= height is right), so
+// a strip ending one past the map's east edge reads the first cell of the
+// next row, or past the map on the last row of the last level.
+//
+// Evidence: Retail compares x with jg (0x548ab4) and y with jge (0x548ac7).
+// The last inland cell gains the outlet mark and an approach-direction bit.
 // SoD uses one counter for all three walks. Its two operator+ calls
 // construct new positions, while each step updates the position in place
-// through the free operator+= at 0x61dc30. Mac 0x24d114..0x24d138
-// reloads the step from the inland direction before the last translation.
+// through the free operator+= at 0x61dc30. Mac 0x24d114..0x24d138 reloads the
+// step from the inland direction before the last translation.
 VA(0x00548A40, 0x222)
 MAC_ADDRESS(0x24ce88, 0x404)
 OD_ADDRESS(0x61d810, 0x344)
@@ -11670,7 +11744,10 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
     item->set_water_sink(true);
 }
 
-// Written as the /Od SoD 3.1 game has it (0x61dcd0): the first cell and the
+// Marks where rivers may end: river mouths on suitable coasts
+// (markRiverCoastTarget) and every cell of the map's edge.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x61dcd0): the first cell and the
 // extents through the map's accessors, a non-water cell skipped by continue.
 VA(0x00548C70, 0x17D)
 MAC_ADDRESS(0x24d28c, 0x264)
@@ -11706,26 +11783,41 @@ void type_random_map_generator::mark_river_sinks()
         m_progress->increment(1000);
 }
 
-// The view-map constructor takes the fourth level-count argument retained by
-// Mac 0x24db6c/0x24dba8 (its single-plane default emits identical bytes).
-// The river delta is placed at a translated outlet: Mac 0x24dd44..0x24ddac
-// copies the outlet and an 8-byte offset entry as operator+'s by-value
-// operands. The offset table is therefore a type_2d_vector array (a class with
-// a constructor and no destructor: VC6 registers the bare-`ret` atexit
-// callback 0x549790).
-// Written as the /Od SoD 3.1 game has it (0x61dfa0, byte-equal at /Od /ZI):
-// the locals declared up front in that frame order, one index for the
-// opposite side and the delta choice, the bounds tested in place, the cell
-// read through type_map_square's routing accessors, the delta prototype through
-// getRecommendedTerrainMask's const subscript, the painter through its
-// forwarder, the step's direction doubled by a shift. Both images are
-// exact: retail calls the position constructor inside both operator+
-// sites, expands type_object's clearPlacementMarks and bitset<10>::test,
-// which takes the /Od constructor (0x5fd6f0, the point default-constructed
-// and the three coordinates assigned in the body; 95.51 alone), the /Od
-// resetMovementCosts and the cost words folded into the cell (2026-12-11).
-// Retail 0x630000 has seven unwind actions in the same destructor order
-// as the reconstructed object.
+// Draws the river bed from beside a water wheel to an outlet: a river
+// mouth on the coast or the map's edge (mark_river_sinks), or a river
+// drawn before. The search starts from three cells (the source, the cell
+// above it and the one above and right) and goes as createRiverToJoin's does, but
+// keeps a cell's width away from other rivers and does not enter a cell
+// from a closed side. At a mouth the river delta of the approach side is
+// placed (g_rmgLandRiverDeltaIndex) and the river runs on into the coast
+// cell; every cell of the new river becomes an outlet for later rivers.
+//
+//     W . . . .          W the water wheel, s the start beside it
+//     s = = . .          = the river bed, M the mouth, D its delta
+//     . . = = = M D ~ ~  ~ the sea
+//
+// Retail bug: when the search runs out without reaching an outlet, the last
+// cell it looked at is tested instead. If that cell is an outlet the search
+// never reached, the drawing follows its unset predecessor (-1, -1, -1) and
+// reads the map out of bounds: sampled maps crashed in
+// type_river_map::getTileRiverType at 0x53284f
+// (docs/reference/rmg-undefined-behavior.md).
+//
+// Evidence: 0x5492a7..0x5492b2 tests the last cell's outlet flag with no
+// separate success state. The view-map constructor takes the fourth
+// level-count argument retained by Mac 0x24db6c/0x24dba8. The river delta is
+// placed at a translated outlet: Mac 0x24dd44..0x24ddac copies the outlet
+// and an 8-byte offset entry as operator+'s by-value operands, so the offset
+// table is a type_2d_vector array (VC6 registers the bare-`ret` atexit
+// callback 0x549790). Written as the /Od SoD 3.1 game has it (0x61dfa0,
+// byte-equal at /Od /ZI): the locals declared up front in that frame order,
+// one index for the opposite side and the delta choice, the bounds tested in
+// place, the cell read through type_map_square's routing accessors, the
+// delta prototype through getRecommendedTerrainMask's const subscript, the
+// painter through its forwarder, the step's direction doubled by a shift.
+// Retail calls the position constructor inside both operator+ sites with
+// the /Od constructor (0x5fd6f0). Retail 0x630000 has seven unwind actions
+// in the same destructor order as the reconstructed object.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
@@ -11895,6 +11987,8 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
     }
 }
 
+// Marks the places rivers may join: every mountain, lake and gem mine, at
+// its entrance or the middle of its footprint.
 VA(0x005497A0, 0xCE)
 MAC_ADDRESS(0x24dff0, 0x18c)
 void type_random_map_generator::mark_water_sources()
@@ -11931,7 +12025,11 @@ void type_random_map_generator::mark_water_sources()
         m_progress->increment(1000);
 }
 
-// Written as the /Od SoD 3.1 game has it (0x61ef20): the locals declared
+// Draws the rivers: after the join and outlet marks, every water wheel
+// gets a river from its entrance to the nearest join, and a river bed from
+// two cells west of its entrance to an outlet.
+//
+// Evidence: Written as the /Od SoD 3.1 game has it (0x61ef20): the locals declared
 // first in that frame order, other objects skipped by continue.
 VA(0x00549870, 0xB1)
 MAC_ADDRESS(0x24e17c, 0x118)  // MAC_ABSTRACTION_FROM(tokens1:f7c5a79a55c8,82.1429): the trigger cell is Loki's TPoint<unsigned int> (queue item 36); CodeWarrior keeps the class copy in registers where retail Mac stores it to the stack (accessor and constructor spellings score the same); Windows stays exact
@@ -12015,22 +12113,52 @@ bool type_random_map_generator::hasPlayerTowns() const
 }
 #endif
 
-// Retail 0x54bf60 calls this Complete-only coordinator. Preserve the player
-// ordering, separate town passes, two connection-cost passes, and final
-// coastal/decorative/road/river order. No Dreamcast counterpart exists.
-// Mac 0x24e37c reloads the selected template through m_templates on each
-// loop test; 0x24e320 consumes that same indexed receiver for the town slot.
-// Keeping those ordinary indexed accesses (rather than a cached template
-// pointer) recovers the selected-index lifetime across string assignment.
-// All 69 Windows CFG blocks and ordered calls now reproduce exactly. Slot
-// initialization, callbacks and canonical container helpers stay intact.
-// The slot arrays are memset calls in h3maped (/O1 has no intrinsic) and
-// bzero on Mac; the index map is a counted loop there (rep stos, Mac's
-// stw loop) whose index is the player counter, as Mac reuses r29. The
-// primary-town tally is its own helper (Mac 0x24bad0, h3maped 0x4aadd2).
-// Written as the /Od SoD 3.1 game has it (0x61f0c0): one index for every
-// loop and one counter for the player list and both slot scans.
-
+// Generates the map. A template that suits the request is drawn at random
+// and the players are seated in its player zones: the fixed human seats
+// first, then the other colours, humans in the human zones in order and
+// everyone else in the player zones still free.
+//
+//   template player number - 1    0     1     2     3
+//   zone kind                     H     H     C     C
+//   request: 1 human (blue fixed), 2 computers
+//   players, fixed humans first   blue  red   tan   green ...
+//   humans to human zones         blue
+//   the rest to the free zones          red   tan
+//
+// Then the stages run in this order:
+//
+//   place_zones            lay the zones out and fit them to the map
+//   create_zones           per level: the Voronoi partition, water zones,
+//                          boundaries, the zone graph
+//   paintZoneTerrain       islands, rock, water and each zone's terrain
+//   place_first_town       each zone's main town,
+//   place_towns            then its other towns
+//   prepareZoneConnections branching paths, zone walls, water islands,
+//                          the path network and the connections with
+//                          their crossings, shipyards, gates, portals and
+//                          guards
+//   fill_junction_zone     land junctions become corridors
+//   place_mines            mines, their guards and piles
+//   count_castles          main towns per town type
+//   buildZoneConnectionPaths  the path network again
+//   place_treasures        each zone's guarded treasure groups, seer huts
+//                          and keymaster's tents
+//   mark_rock, mark_beach  the underground's rock, the coast flags
+//   place_obstacles        scenery wherever an obstacle was asked for
+//   createRoads            roads between the towns and shipyards
+//   createRivers           rivers from the water wheels
+//
+// Evidence: type_map_generator::make_map (0x54bf60) calls this. Mac
+// 0x24e37c reloads the selected template through m_templates on each loop
+// test; 0x24e320 consumes that same indexed receiver for the town slot.
+// Those indexed accesses (rather than a cached template pointer) recover
+// the selected-index lifetime across string assignment. The slot arrays
+// are memset calls in h3maped (/O1 has no intrinsic) and bzero on Mac; the
+// index map is a counted loop there (rep stos, Mac's stw loop) whose index
+// is the player counter, as Mac reuses r29. The primary-town tally is its
+// own helper (Mac 0x24bad0, h3maped 0x4aadd2). Written as the /Od SoD 3.1
+// game has it (0x61f0c0): one index for every loop and one counter for the
+// player list and both slot scans.
 VA(0x00549930, 0x37B)
 MAC_ADDRESS(0x24e294, 0x41c)
 bool type_random_map_generator::make_map()
