@@ -1,3 +1,4 @@
+#include "prefs.h"
 #include "va.h"
 #include "resourcemanager.h"
 #include "textresource.h"
@@ -18,47 +19,54 @@
 #include "array.h"
 
 #include <algorithm>
-#include "global.h"
 #include <bitset>
 #include <direct.h>
 #include <io.h>
-#include <memory>
+#include <map>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <vector>
 
 #include "advmgr.h"
 #include "armygrp.h"
+#include "autoarrayptr.h"
+#include "bitmap16.h"
 #include "bitmap816.h"
 #include "border.h"
-#include "autoarrayptr.h"
 #include "crt_process.h"
 #include "csprite.h"
 #include "font.h"
 #include "gametypewindow.h"
+#include "global.h"
+#include "herotraits.h"
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
 #include "kbwin.h"
+#include "message.h"
 #include "misc.h"
 #include "mousemgr.h"
 #include "netgame.h"
 #include "newgame.h"
+#include "playercount.h"
 #include "progress_bar.h"
-#include "rmg_request.h"
 #include "remotedlg.h"
-#include "prefs.h"
+#include "rmg_request.h"
 #include "singleselectionpopups.h"
 #include "slider.h"
-#include "townmgr.h"
 #include "soundmgr.h"
 #include "text.h"
 #include "textntry.h"
 #include "textscroller.h"
+#include "townmgr.h"
+#include "widget.h"
+#include "window.h"
 #include "winmgr.h"
 
-// Mutable path buffer passed to strcpy, strcat and strtok. The next
-// buffer starts 260 bytes later; alignment leaves a 257..260-byte bound.
-// The 260-byte declaration is the path-buffer hypothesis, not extent proof.
+// The next aligned object leaves 257 to 260 bytes for the map path.
+// The Windows path limit is inferred.
 DATA(0x00683238) static char g_mapFileName[260] = "Arrogance.h3m";
 
 // The save field starts with the last filename, stripped of its extension.
@@ -68,21 +76,16 @@ DATA(0x00683238) static char g_mapFileName[260] = "Arrogance.h3m";
 // bytes before the following aligned object. The path limit is inferred.
 DATA(0x0068333c) char lastSaveName[260] = "NEWGAME.gm1";
 
-// Initial contents recovered from the pinned Complete image.
 DATA(0x0069fc2c) char saved_game_filename[351];
 
-// The five per-difficulty score ratings DrawBasicMapInfo formats as
-// "%d%%" - .data (non-const in retail), values read from the image.
-// DC publishes difficultyRating as unsigned long elements. All five
-// weights match the array read by scenarioinfo.obj's rating label.
+// DrawBasicMapInfo and scenario information use the same five percentage
+// weights. DC declares unsigned long elements. Windows stores writable data.
 DATA(0x00683440) unsigned long difficultyRating[5] = {
     80, 100, 130, 160, 200
 };
-// Dreamcast names the selected row's difficulty mirror `lastDiff`.
 DATA(0x00683454) int lastDiff = 1;
-// The disk-list pattern table selected by GetFileSpecNbr. The declaration
-// order explains the reverse literal run at 0x683474..0x683494. Dreamcast
-// publishes it as the external global fileSpec (`?fileSpec@@3PAPAGA`).
+// GetFileSpecNbr selects the search pattern. The literal addresses run
+// in reverse order. Dreamcast exports fileSpec.
 DATA(0x00683458) const char* fileSpec[5] = {
     DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
     DATA_COMPGEN(0x0068348c, savedGameFileSpec, "*.gm?"),
@@ -91,16 +94,13 @@ DATA(0x00683458) const char* fileSpec[5] = {
     DATA_COMPGEN(0x00683474, tutorialGameFileSpec, "*.tgm")
 };
 
-// The free game-selection message pump (retail dialogDrawFunction, dc
-// 0x145128), passed by address to DoDialogDraw alongside HeroWindowHandler.
-// message& (not message*) so it binds the int(*)(message&) TDialogHandler.
+// DoDialogDraw uses this message pump alongside HeroWindowHandler.
 static int Update(message& msg);
 
 // Both calls in SoD reach 0x67e7e0 directly, with no incremental jump.
 static std::string getRandomMapName();
 
-// DC keeps GetResourceBonusCaption and GetResourceBonusDescription in this
-// TU at lines 164/187; ProcessRightSelect inlines both.
+// ProcessRightSelect expands both resource bonus helpers.
 VA(0x00576e00, 0x80)
 DC_ADDRESS(0x12f6d4, 0xbc)
 MAC_ADDRESS(0x16d4f4, 0xb0)
@@ -145,45 +145,28 @@ const char* GetResourceBonusDescription(int townType)
     }
 }
 
-// ============================================================================
-// type_map_creation_bar - the modal progress bar around the generator run.
-// ============================================================================
-
-// The modal progress bar retail raises around the generator run.  Vtable
-// 0x641b14 names three of its four bodies outright (0x577090 scalar deleting
-// destructor, 0x577300 SetTotal, 0x577320 increment); the constructor 0x576f00
-// and the repaint 0x577180 reach the rest.  Ordinal name.
-// Mac RTTI names this class type_map_creation_bar (type_info of vtable data+0x4f340); formerly TRandomMapProgress.
+// The random map generator displays this progress dialog while it runs.
+// Mac RTTI at data+0x4f340 identifies the class. Windows vtable 0x641b14
+// includes the deleting destructor, set_max_value and increment.
 class type_map_creation_bar : public type_progress_bar {
 public:
     std::vector<widget*> m_widgets;   // +0x0c
     heroWindow* m_window;             // +0x1c
     CSprite* m_barSprite;             // +0x20
-    // The last permille-ish position Draw painted, cached so a repaint at an
-    // unchanged position costs nothing.  Retail compares the fresh
-    // `done * 256 / total` against it and returns when they agree.
+    // Skip repaints until the position changes by at least 1/256.
     int m_drawnPosition;              // +0x24
 
     type_map_creation_bar(int totalSteps);
     virtual ~type_map_creation_bar();
     virtual void set_max_value(int totalSteps);
-
     virtual void increment(int amount);
-    // The retained progress-bar repaint body.
-    //
-    // Evidence: the SoD jump fits this spelling.
-    void draw();  // retail 0x577180
+    void draw();
 };
-// The known fields fill 0x28 bytes. This extent reproduces the caller's
-// 0xa0 frame and progress receiver at ebp-0x5c (retail 0x5862ef); the
-// former speculative tail word enlarged both by four bytes. All retained
-// methods remain byte-identical without it.
+// make_random_map places the progress object at ebp-0x5c (0x5862ef).
 SIZE(type_map_creation_bar, 0x28);
 
-// Retail (0x576f00..0x577311) and Mac (0x16d654..0x16dba7) place
-// the methods between GetResourceBonusDescription and SavedGameExists.
-// Only GenerateRandomMap constructs this window. Keeping the class here
-// also leaves the popup header independent of the map generator.
+// Complete and Mac place these definitions between the bonus text
+// functions and SavedGameExists.
 VA(0x00576F00, 0x190)
 MAC_ADDRESS(0x16d654, 0x21c)
 OD_ADDRESS(0x668db0, 0x200)
@@ -214,7 +197,6 @@ type_map_creation_bar::type_map_creation_bar(int totalSteps)
     gpWindowManager->UpdateScreen();
 }
 
-// Slot 0 of the progress vtable.
 VA_COMPGEN(0x00577090, 0x21, SCALAR_DELETING_DTOR, type_map_creation_bar)
 
 VA(0x005770C0, 0xBE)
@@ -267,7 +249,6 @@ void type_map_creation_bar::draw()
     gpWindowManager->UpdateScreen(m_window->x + 16, m_window->y + 80, 288, 16);
 }
 
-// The base's SetTotal override.
 VA(0x00577300, 0x12)
 MAC_ADDRESS(0x16db84, 0x24)
 OD_ADDRESS(0x669440, 0x26)
@@ -277,11 +258,8 @@ void type_map_creation_bar::set_max_value(int totalSteps)
     draw();
 }
 
-// The vtable body and GenerateRandomMap's inlined final step share this
-// operation; this Complete-only class has no Dreamcast source-location
-// evidence. Defined behind set_max_value, as Mac (0x16dba8 behind 0x16db84) and
-// retail (0x577320 behind 0x577300) have it; an in-class body came out
-// behind the constructor.
+// Both Mac and Windows keep this vtable method after set_max_value.
+// The generator also expands its final increment.
 VA(0x00577320, 0x31)
 MAC_ADDRESS(0x16dba8, 0x58)
 OD_ADDRESS(0x669470, 0x3c)
@@ -291,10 +269,8 @@ void type_map_creation_bar::increment(int amount)
     draw();
 }
 
-// DC retains the tempText[100] declaration and SaveValid's call at line249,
-// but its platform body returns false at line226. Complete's desktop check,
-// inlined in SaveValid, formats the extension, enters games, opens
-// read-only, restores the parent directory, then closes a found file.
+// DC keeps tempText[100] and the call from SaveValid but returns false.
+// The desktop check opens the file from games and restores the directory.
 DC_ADDRESS(0x12f84c, 0x20)
 MAC_ADDRESS(0x16dc00, 0x84)
 DC_LOC(209, 19)
@@ -348,19 +324,15 @@ bool SaveValid(const char* filename)
     return exitFlag;
 }
 
-// E:\gamedcs\singleselectionwindow.cpp:268
-// Dreamcast publishes this original helper boundary.  Complete retains it
-// at 0x577530 and passes its first two game pointers in ECX/EDX under /Gr.
 DATA(0x0069fb0c) int saveCurPlayer;
-// singleselectionwindow.obj's in Dreamcast and in retail's .bss.
-DATA(0x0069fb24) THeroID playerHeroFaces[8];
+DATA(0x0069fb24) THeroID playerHeroFaces[kNumPlayers];
 DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
-// Dreamcast's global `?tew@@3PAPAVtextEntryWidget@@A`. No Complete
-// instruction reads it, but VC6 keeps an unreferenced global's cell: retail
-// holds 64 unreferenced bytes between VictoryText and the scenario window
-// pointer, where the walk puts `tew`, so Complete's array has 16 entries.
+// DC exports tew. Complete has 64 unreferenced bytes between VictoryText
+// and the scenario window pointer, enough for sixteen pointers.
 DATA(0x0069fba8) textEntryWidget* tew[16];
 
+// The campaign briefing borrows the live game headers. Copying out saves
+// the current player separately and copying back restores it.
 VA(0x00577530, 0x20C)
 DC_ADDRESS(0x12f9c8, 0x3a0)
 MAC_ADDRESS(0x16de10, 0x320)
@@ -394,34 +366,22 @@ void BackupGameHeaders(game* dest, game* src)
               dest->playerDead);
 }
 
-// notifyNoSaved, g_wasHuman, g_scenarioListVisibleRows, hMouseThread and
-// hEndMouseThreadEvent are defined with a zero, in this order: retail lays
-// them out behind singleselectionwindow's walk-ordered .bss (0x69fda0..
-// 0x69fdd3, docs/vc6/data-layout.md), and Dreamcast's
-// singleselectionwindow.cpp keeps notifyNoSaved, hMouseThread and
-// hEndMouseThreadEvent in its .data in the same order.
+// Explicit zero initializers place these globals together at 0x69fda0
+// through 0x69fdd3 in declaration order. DC retains the same order for
+// the shared globals.
 
 // WindowHandler clears this one-shot flag before showing the empty save
 // list notice from general-text row 686.
 DATA(0x0069fda0) bool notifyNoSaved = false;
-// The eight-seat table SetHumanSlot consults in network load mode before
-// the plain unassigned fill.
-// DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
-// game::Load also restores this table from t_save_game_header::m_wasHuman;
-// its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
+// SetHumanSlot checks the saved human seats before assigning open ones.
+// game::Load restores this array from t_save_game_header::m_wasHuman.
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers] = {0};
-// Temporary game snapshot made by the retail campaign-brief constructor;
-// UpdateGameVars hands it back to BackupGameHeaders when the load-game row
-// has no current file. Dreamcast's singleselectionwindow.obj holds
-// saveHeader as a zero in .data between g_wasHuman and hMouseThread, and
-// retail's zero run holds it there too.
+// UpdateGameVars restores this snapshot when the save dialog has no
+// current file. The campaign briefing borrows the same pointer.
 DATA(0x0069fdc4) game* saveHeader = NULL;
-// Descriptive name: list population, scrolling and slider resolution use
-// this row count (18 normally, 16 in the alternate layout).
+// The filename editor reduces the save list from eighteen rows to sixteen.
 DATA(0x0069fdc8) static int g_scenarioListVisibleRows = 0;
 
-// Dreamcast names both globals in this TU. Retail independently fixes their
-// addresses through every CreateEvent/_beginthreadex and stop-path reference.
 DATA(0x0069fdcc) HANDLE hMouseThread = NULL;
 DATA(0x0069fdd0) HANDLE hEndMouseThreadEvent = NULL;
 
@@ -467,7 +427,7 @@ void StartMouseThread()
     }
 }
 
-// Out of line at SetupScenarioOptions, inlined in GenerateRandomMap.
+// Windows calls this from SetupScenarioOptions and expands it in make_random_map.
 VA(0x00577810, 0x61)
 DC_ADDRESS(0x12fdd4, 0x1c)
 MAC_ADDRESS(0x16e358, 0x30)
@@ -487,8 +447,7 @@ void StopMouseThread()
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }
 
-// DC preserves this source helper; Complete inlines it into the selection
-// window constructor.
+// The lobby sends the product version with its initial setup message.
 DC_ADDRESS(0x12fdf0, 0x92)
 MAC_ADDRESS(0x16e388, 0x24)
 DC_LOC(368, 12)
@@ -504,12 +463,8 @@ void GetGameVersion(char* version)
         version[0] = 0;
 }
 
-// Original HasNonRandomHero is DC S_LPROC32. Complete internal linkage
-// follows its same-TU ownership; retail does not independently distinguish it.
-// DC 383..386 names the mp and slotAtt locals; retail ProcessRightSelect's
-// expansion indexes gpGame afresh for each of these helpers. Not inline:
-// Dreamcast's ProcessRightSelect calls both out of line, where its compiler
-// expands inline leaves of this size.
+// DC keeps both hero tests file-local and calls them from ProcessRightSelect.
+// Windows expands both calls and looks up the current slot for each test.
 DC_ADDRESS(0x12fe84, 0x2c)
 MAC_ADDRESS(0x16e3ac, 0x34)
 DC_LOC(382, 6)
@@ -521,7 +476,6 @@ static bool HasNonRandomHero(int gamePos)
     return slotAtt->nonRandomHeroId != eHeroNone;
 }
 
-// Original HasRandomHero is DC S_LPROC32, with the same ownership inference.
 DC_ADDRESS(0x12feb0, 0x90)
 MAC_ADDRESS(0x16e3e0, 0x40)
 DC_LOC(390, 6)
@@ -533,8 +487,7 @@ static bool HasRandomHero(int gamePos)
     return slotAtt->hasRandomHero || slotAtt->GenerateHero;
 }
 
-// Mac retains these row serializers; both CGameHeaderInfoMsg wrappers inline
-// them.
+// Mac retains the row serializers. Windows expands them in the message wrappers.
 MAC_ADDRESS(0x16e420, 0x100)
 bool GameSelectionHeadersStruct::read(TAbstractFile* infile)
 {
@@ -561,11 +514,8 @@ bool GameSelectionHeadersStruct::write(TAbstractFile* outfile)
     return !m_saved.save(outfile);
 }
 
-// E:\gamedcs\singleselectionwindow.cpp:429
-// The host-wait animated dialog. CAnimatedDlg base is 0x78; handle_message
-// proves the two tail fields (the polled message pointer at +0x78, the awaited
-// dpid at +0x7c). Its vtable 0x241cf8 replaces CAnimatedDlg slot 0 (the ??_G)
-// and slot 3 (handle_message).
+// This animated dialog polls for a message from one player. Its vtable
+// overrides the deleting destructor and handle_message.
 class CHostWaitDlg : public CAnimatedDlg {
 public:
 
@@ -577,15 +527,9 @@ public:
         m_waitForDPID = 0;
     }
 
-    // DC Wait (0x1476dc, source line 437) takes only the dpid and reads
-    // general text 534 after randomizing the creature. Complete's two
-    // expansions fetch their text BEFORE storing forWho and calling
-    // GameTime/SRand/SRandom: 731 at 0x588ea1, 534 at 0x588f67. The launch message
-    // therefore widens this shared member with a caller-evaluated text
-    // argument; a fixed DC 534 body would show the wrong launch text.
-    // Setup and DoModal remain virtual through this canonical body.
-    // DC 442/445, Mac and SoD 3.1 /Od (0x680440) call SRandom before and
-    // inside a while loop.
+    // DC uses general text 534. Windows callers choose 731 or 534 before
+    // storing forWho and seeding the creature roll (0x588ea1, 0x588f67).
+    // DC, Mac and Chinese 0x680440 all reroll the two devil creatures.
     void Wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
@@ -598,11 +542,8 @@ public:
         DoModal(false);
     }
 
-    // Defined in the class, as Dreamcast's line table has it (ctor 429, Wait
-    // 437, handle_message 454, the class's end 465): retail emits it
-    // (0x5891b0) behind HandleNetMsg, the first function to need the vtable,
-    // and ahead of the deleting destructor (0x589200); an out-of-line
-    // definition behind HandleNetMsg would follow the destructors.
+    // DC defines this override inside the class. Windows emits it between
+    // the first vtable use in HandleNetMsg and the deleting destructor.
     VA(0x005891b0, 0x45)
     DC_ADDRESS(0x1477b0, 0x78)
     MAC_ADDRESS(0x186528, 0x88)
@@ -621,16 +562,9 @@ public:
     unsigned long m_waitForDPID;  // +0x7c
 };
 
-// Dreamcast places the lobby message constructors together at lines
-// 473 through 758. SoD emits the small constructors with their callers.
-// The end, scroll and filter messages follow t_map_list_update::Finish
-// at 0x66b4c0, 0x66b4f0 and 0x66b540. The first derived field follows
-// the 0x14-byte CNetMsg header.
-
-// E:\gamedcs\singleselectionwindow.cpp:473
-// DC names this source-level launch message and its constructor. Complete
-// expands the base-only constructor at BeginSavedGame: subtype 0x415, size
-// 0x14, and no payload beyond CNetMsg.
+// DC groups the lobby messages together. Chinese SoD emits their small
+// constructors with their callers. Payloads start after the 0x14-byte
+// CNetMsg header. The launch notice has no payload.
 class CLaunchingGameMsg : public CNetMsg {
 public:
 
@@ -642,13 +576,8 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:487
-// DC's original 1024 header-transfer opener. CodeView proves the base
-// CGameHeaderInfoInitMsg(numMaps, loadGameMode, msgSize) boundary and the
-// derived CGameHeaderInfoInitMsgEx(version, numMaps, loadGameMode) boundary;
-// Complete retail expands both into CNewPlayerUpdateProc::Go. The receiver
-// independently proves the resulting count/mode/version layout and 0x30
-// extent. Keep these source boundaries even though VC6 /Ob2 erases them.
+// The header transfer opens with the map count and load flag. Go builds
+// the extended message with a 20-byte version string at +0x1c.
 class CGameHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;   // +0x14
@@ -666,7 +595,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:505
 class CGameHeaderInfoInitMsgEx : public CGameHeaderInfoInitMsg {
 public:
     char m_version[20];        // +0x1c
@@ -683,13 +611,9 @@ public:
     }
 };
 
-// The re-requested-row reply (subtype RS_GAME_HEADER_INFO through the
-// t_complex_net_message subtype ctor 0x512c50): one full list row plus the
-// random-map-list flag and row number. Retail widens DC's (headerNbr, pHeader) ctor
-// with the list-select flag and adds the unique 0x641b20 read/write vtable.
-// HandleRequests expands the construction - base ctor and the header's member
-// assign (the 0x578440 COMDAT) stay calls, while default construction and the
-// flag/number stores inline.
+// Reply to a request for one missing header. Windows adds the list
+// selector to the row number and header, and serializes the payload
+// through the complex message vtable at 0x641b20.
 class CGameHeaderInfoMsg : public t_complex_net_message {
 public:
     bool m_randomMapList;                 // +0x18
@@ -698,10 +622,9 @@ public:
 
     CGameHeaderInfoMsg() {}
 
-    // SoD 3.1 emits this at 0x66ae80 after HandleRequests. Its member
-    // assignment at 0x66b070 follows the destructor. A later
-    // definition delays that assignment past Tick in Complete.
-    VA(0x00579060, 0x251)  // DC header-row constructor + Complete list flag
+    // Chinese SoD emits this constructor after HandleRequests, followed
+    // by the destructor and the header assignment operator (0x66b070).
+    VA(0x00579060, 0x251)
     DC_ADDRESS(0x147940, 0x18c)
     OD_ADDRESS(0x66ae80, 0x87)
     DC_LOC(520, 5)
@@ -757,9 +680,7 @@ public:
     int m_currentMap;    // +0x14
     int m_currentIndex;  // +0x18
 
-    // SetCurrentMap's host-broadcast site expands it (the
-    // CMapHeaderRequestMsg pattern); the higher-offset store lands
-    // first there, as in that ctor.
+    // SetCurrentMap broadcasts both row indices together.
     DC_ADDRESS(0x147bf0, 0x38)
     DC_LOC(557, 5)
     CScrollMsg(int map, int index)
@@ -770,10 +691,8 @@ public:
     }
 };
 
-// Dreamcast's new-map announcement carries one NewSMapHeader. Complete wraps
-// the same payload in t_complex_net_message so the header is serialized via
-// its unique 0x641d30 read/write vtable. The +0x18 member placement is fixed
-// independently by both retail virtual bodies and their construction sites.
+// Windows wraps the selected map header in a complex message. Its read
+// and write methods agree on the payload at +0x18.
 class CNewMapHeaderInfoMsg : public t_complex_net_message {
 public:
     NewSMapHeader m_mapHeader;  // +0x18
@@ -794,21 +713,17 @@ public:
     virtual bool write(TAbstractFile* outfile);
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:587
-// The per-row header broadcast Tick streams (subtype 0x406, 0x84 B);
-// retail's inline expansion fixes every field offset. DC's ctor takes
-// (nbr, fileName, townType, fileTime); retail reads them all from the
-// header row plus the list-select flag. The filename parameter is char*
-// in DC procedure 0x147c78; preserving that mutability is byte-flat in both Ticks.
+// Tick broadcasts the filename, starting towns and timestamp for each
+// row. DC 0x147c78 records the mutable filename parameter. Windows adds
+// the list selector at +0x14.
 class CMapFileNameMsg : public CNetMsg {
 public:
     bool m_randomMapList;         // +0x14
     int m_nbr;                 // +0x18
-    char m_mapFileName[0x40];        // +0x1c
-    TTownType m_townType[8];     // +0x5c; original m_townType is TTownType[8]
+    char m_mapFileName[64];      // +0x1c
+    TTownType m_townType[kNumPlayers];  // +0x5c
     FileTime m_fileTime;          // +0x7c
 
-    // Complete adds the random-map-list flag at +0x14 before the DC payload.
     DC_ADDRESS(0x147c78, 0x74)
     DC_LOC(587, 10)
     CMapFileNameMsg(bool randomMapList, int nbr, char* fileName,
@@ -823,7 +738,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:605
 class CMapHeaderRequestMsg : public CNetMsg {
 public:
     bool m_randomMapList;  // +0x14
@@ -841,7 +755,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:616
 class CReqHeaderConfirmMsg : public CNetMsg {
 public:
 
@@ -853,7 +766,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:626
 class CHeaderConfirmMsg : public CNetMsg {
 public:
 
@@ -865,9 +777,7 @@ public:
     }
 };
 
-// The sort columns SortMaps' jump table dispatches (`how`), in the file
-// list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
-// Players. These values are carried in RS_SORT_MAPS messages.
+// SortMaps dispatches these wire values through the table at 0x5852e0.
 enum ESortMapsColumn {
     SORT_MAPS_BY_NAME = 0,
     SORT_MAPS_BY_SIZE = 1,
@@ -877,13 +787,11 @@ enum ESortMapsColumn {
     SORT_MAPS_BY_LOSS = 5
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:638
 class CSortMapsMsg : public CNetMsg {
 public:
     int m_how;        // +0x14
     int m_direction;  // +0x18
 
-    // Inlined at SortMaps's host-broadcast site.
     DC_ADDRESS(0x147d6c, 0x38)
     DC_LOC(638, 5)
     CSortMapsMsg(int how, int direction)
@@ -898,7 +806,6 @@ class CSetFilterMsg : public CNetMsg {
 public:
     int m_filterSize;  // +0x14
 
-    // SetFilter expands this ctor at its host-broadcast site.
     DC_ADDRESS(0x147da4, 0x30)
     DC_LOC(651, 4)
     CSetFilterMsg(int size)
@@ -908,7 +815,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:663
 class CRequestHeroFaceMsg : public CNetMsg {
 public:
     int m_which;  // +0x14
@@ -922,13 +828,12 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:676
 class CRequestHeroFaceReplyMsg : public CNetMsg {
 public:
     int m_pos;   // +0x14
     int m_heroFace;  // +0x18
 
-    VA(0x0058e6c0, 0x31)  // retained retail body
+    VA(0x0058e6c0, 0x31)
     DC_ADDRESS(0x147e04, 0x38)
     OD_ADDRESS(0x67e6f0, 0x39)
     DC_LOC(676, 5)
@@ -941,7 +846,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:690
 class CSetAGRMsg : public CNetMsg {
 public:
     int m_gamePos;  // +0x14
@@ -957,7 +861,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:703
 class CNewHostMsg : public CNetMsg {
 public:
     unsigned long m_dpidHost;  // +0x14
@@ -971,10 +874,7 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:717
-// The full-roster broadcast (DC ctor takes both player arrays); the
-// receiver reads the human records at +0x14 and the computer block at
-// +0x3f4.
+// The receiver reads the human roster at +0x14 and the computer roster at +0x3f4.
 class CUpdatePlayerPosMsg : public CNetMsg {
 public:
     CNetPlayerHandlerPlayer m_netPlayer[kNumPlayers];   // +0x014
@@ -1006,7 +906,6 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:744
 class CTownUpdateMsg : public CNetMsg {
 public:
     int m_gamePos;  // +0x14
@@ -1022,17 +921,13 @@ public:
     }
 };
 
-// The join announcement: the joining player's full CNetPlayerInfo
-// record plus a version string tail. OnNewPlayerMsg reads the record
-// at +0x14, the name at +0x18 and gates on the version at +0x34; the
-// sender's dpid rides the CNetMsg field_04 slot.
+// OnNewPlayerMsg checks the version following the new player's record.
+// CNetMsg supplies the sender's DirectPlay identifier.
 class CNewPlayerMsg : public CNetMsg {
 public:
     CNetPlayerInfo m_playerInfo;  // +0x14 (dpid/sName/version int)
     char m_version[20];           // +0x34
 
-    // Inlined into SetupNewGameMode;
-    // its CNetPlayerInfo member's default constructor stays out of line.
     DC_ADDRESS(0x147f90, 0xa8)
     DC_LOC(758, 5)
     CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo, char* version)
@@ -1047,9 +942,8 @@ public:
 // header opener also carries the game mode and version.
 //
 // The name is inferred from t_map_list_update and receive_map_list.
-// The Chinese SoD 0x66a9c0 constructor must follow TDebugBreak at the
-// end of bucket 5674. The vector's size_type is unsigned int on VC6.
-// This constructor fits bucket 5676 before the mapcell.obj entry.
+// With vector::size_type it fits the Chinese 0x66a9c0 jump interval
+// between TDebugBreak and the next mapcell function.
 class t_random_map_list_msg : public CNetMsg {
 public:
     unsigned int m_numMaps;  // +0x14
@@ -1062,11 +956,8 @@ public:
     }
 };
 
-// The host's notice that it is generating a random map: a bare 1082 header.
-// The /Od SoD 3.1 game keeps its constructor behind OnBeginGame (0x683e50),
-// the only user.
-//
-// Evidence: the class name fits the SoD 3.1 jump table (its constructor).
+// A host sends only the header when generation begins. The inferred name
+// fits the Chinese constructor at 0x683e50 after OnBeginGame.
 class t_generating_map_message : public CNetMsg {
 public:
     t_generating_map_message()
@@ -1110,60 +1001,39 @@ bool CNewMapHeaderInfoMsg::write(TAbstractFile* outfile)
     return !m_mapHeader.Save(outfile);
 }
 
-// The three game-selection description tables: each caches a fixed-count
-// prefix of a text resource into a flat char*[] the info panels index. The
-// copy loop mirrors events.obj's InitializeArtifactEventText - the induction
-// variable runs the byte offset from 4 and stores through (array - 4), and
-// retail reloads Text._First every iteration because the store could alias
-// it. Array base = store displacement + 4 (the events precedent).
-// Dreamcast publishes the four as external globals VCDescriptions,
-// VictoryText, LCDescriptions and LossText, and the duration resource as
-// TurnDurationText; its pointer is also const there, which
-// InitializeTurnDurationText's store rules out here.
+// The selection and scenario panels cache these fixed prefixes of the
+// victory, loss and duration text resources. DC exports all three pairs.
 DATA(0x0069fc28) TTextResource* VCDescriptions;
 DATA(0x0069fb70) const char* VictoryText[14];
 DATA(0x0069fbf4) TTextResource* LCDescriptions;
 DATA(0x0069fc18) const char* LossText[4];
-// External linkage is retail-proven: scenarioinfo.obj reads the same table
-// while constructing CScenarioInfoDlg.
+// CScenarioInfoDlg also reads TurnDurations.
 DATA(0x0069fb14) const TTextResource* TurnDurationText;
 DATA(0x0069fb44) const char* TurnDurations[11];
-// Player colour letters for the per-slot "adopb2%c.def" buttons and the
-// constructor's panel/flag loaders. Retail keeps these eight bytes without a
-// terminator in .rdata at 0x641ae0 and indexes them from the constructor; the
-// pooled "rbygopts" literal at 0x6831a8 is a separate object read by
-// scenarioinfo.obj.
+// Button and flag filenames use these eight letters without a terminator.
+// Scenario information reads a separate string at 0x6831a8.
 DATA(0x00641ae0) static const char g_playerColorLetters[kNumPlayers] = {
     'r', 'b', 'y', 'g', 'o', 'p', 't', 's'
 };
-// Eleven rows, one per TurnDurations entry: the last, unlimited, is 0
-// minutes. Retail holds that zero at 0x641b10, ending this object's own
-// .rdata ahead of type_map_creation_bar's vtable (0x641b14).
+// The last slider setting, zero minutes, means unlimited time.
 DATA(0x00641ae8) static const unsigned long g_turnDurationMinutes[11] = {
     1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 0
 };
 
-// The live TSingleSelectionWindow (set for the dialog's lifetime; every
-// widget callback and net handler reaches the window through it). All 35
-// retail references sit inside this TU's span, so the cell is file-static.
-// Descriptive name from the constructor and the callbacks; original unknown.
-// Name fits retail's .bss order; no native spelling.
+// Callbacks and network handlers need the current window while the dialog
+// is open. All observed references are local to this file. The name and
+// internal linkage are inferred and consistent with the data order.
 DATA(0x0069fbe8) static TSingleSelectionWindow* g_scenarioSelectionWindow;
 
-// DC's `campaignMode` byte survives as this Complete cell.  The
-// selected campaign row forces the unlimited (10) duration after transfer.
+// A campaign selection forces unlimited turn duration after transfer.
 DATA(0x0069fd90) bool campaignMode;
 
-// E:\gamedcs\singleselectionwindow.cpp:773
 class CBadVersionMsg : public CNetMsg {
 public:
     char m_version[20];   // +0x14
-    // Extent 80 byte-proven by OnGameHeaderInfoInitMsg's reply: the
-    // strncpy bound 0x50 AND the inlined ctor's 0x78 size dword agree.
+    // The 0x50-byte copy and 0x78-byte message size agree on this bound.
     char m_errText[80];   // +0x28, format string
 
-    // Both source builds construct the header, then copy the two bounded
-    // strings (20/80 bytes).
     DC_ADDRESS(0x148038, 0x54)
     DC_LOC(773, 6)
     CBadVersionMsg(const char* version, const char* errText)
@@ -1222,10 +1092,8 @@ bool InitializeTurnDurationText()
     return true;
 }
 
-// Dreamcast puts its qsort comparisons between the description loaders
-// and slider callbacks (lines 890..948). Complete uses six std::sort
-// predicates. SortMaps passes saveGameMode || loadGameMode for the name and
-// version comparisons.
+// Dreamcast used qsort here. Windows passes saveGameMode || loadGameMode
+// to the name and version predicates so they can sort by filename.
 //
 // Each class fits eight Chinese SoD algorithm jumps in the same private
 // namespace. The constructors at 0x67b5a0..0x67b6a0 take bool arguments.
@@ -1280,11 +1148,8 @@ class f_size_compare {
 public:
     f_size_compare(bool dir) { m_direction = dir; }
 
-    // BY_SIZE has NO out-of-line row: retail expands `header.Size` (+0x18) at
-    // every site, including the two inside _Sort_0 BY_SIZE (0x591310).
-    // Retail loads both size operands before selecting direction (0x592f3b).
-    // Named values preserve that source evaluation order and close the three
-    // size-sort algorithms without changing their library bodies.
+    // Windows expands every size comparison, loading both operands before
+    // choosing direction (0x592f3b).
     bool operator()(const GameSelectionHeadersStruct& a,
                     const GameSelectionHeadersStruct& b)
     {
@@ -1316,12 +1181,8 @@ public:
     }
 };
 
-// Give autosaves a leading space so they sort first.
-//
-// The two concatenation targets at 0x5903b0 are [ebp-0x104] for a
-// and [ebp-0x204] for b.
-// VC6 schedules the second member store first in SortMaps (0x5850b4).
-// Assigning byFileName first in the source leaves both loads late.
+// Prefix autosave filenames with a space so they sort first in ascending
+// order. Complete 0x5903b0 uses a separate 256-byte buffer for each name.
 class f_alpha_compare {
 protected:
     bool m_direction;  // +0
@@ -1391,10 +1252,8 @@ public:
 
 }  // namespace
 
-// The three slider callbacks sit here in Dreamcast (lines 985..994, ahead
-// of CNetPlayerHandler) and Mac. VC6 defers each file-static body until
-// the window constructor takes its address, so retail links them behind
-// that constructor's first inline callees (0x57c7d0..0x57c990).
+// DC and Mac place all three callbacks before CNetPlayerHandler. VC6
+// emits them when the selection window constructor takes their addresses.
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
 MAC_ADDRESS(0x16ec50, 0x28)
@@ -1425,9 +1284,8 @@ static void SliderFileMenu(int state, heroWindow* parent_window)
     g_scenarioSelectionWindow->OnFileMenuSlider(state);
 }
 
-// Dreamcast stores the human array index at this+i*120+112. Its
-// DeletePlayer and GetGamePos call that index netPos. SetNextPlayer
-// resumes scanning the human array at the next index.
+// m_netPos is the fixed roster index. SetNextPlayer resumes scanning
+// at the following index even when the seat has changed.
 DC_ADDRESS(0x1303fc, 0xac)
 MAC_ADDRESS(0x16ecc8, 0xd4)
 DC_LOC(1005, 13)
@@ -1443,7 +1301,6 @@ CNetPlayerHandler::CNetPlayerHandler()
     }
 }
 
-// Native SetNextPlayer public: QAA_NH@Z (DC file 0x5edf0f).
 VA(0x00577ae0, 0xd0)
 DC_ADDRESS(0x1304a8, 0x15c)
 MAC_ADDRESS(0x16ee14, 0x120)
@@ -1482,7 +1339,7 @@ bool CNetPlayerHandler::SetNextPlayer(int pos)
             m_assignedPos = m_humanPlayers[i].m_playerPos;
             m_humanPlayers[i].m_playerPos = pos;
             m_humanPlayers[i].m_heroIndex = -1;
-            m_humanPlayers[i].m_townType = -1;
+            m_humanPlayers[i].m_townType = eTownNeutral;
             return true;
         }
     }
@@ -1502,8 +1359,6 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetPlayerInPos(int pos)
     return NULL;
 }
 
-// DC GetCompPlayerInPos; OnUpdatePlayerPosMsg calls it at DC source line
-// 7644.
 DC_ADDRESS(0x130654, 0x1a)
 MAC_ADDRESS(0x16ef6c, 0x14)
 DC_LOC(1089, 3)
@@ -1512,7 +1367,6 @@ CNetPlayerHandlerPlayer* CNetPlayerHandler::GetCompPlayerInPos(int pos)
     return &m_computerPlayers[pos];
 }
 
-// Native AddNewPlayer public: QAA_NPAVCNetPlayerInfo@@@Z (DC file 0x5f1277).
 VA(0x00577be0, 0xaf)
 DC_ADDRESS(0x130670, 0xc8)
 MAC_ADDRESS(0x16ef80, 0xd4)
@@ -1551,8 +1405,6 @@ bool CNetPlayerHandler::DeletePlayer(unsigned long dpid)
     return true;
 }
 
-// DC GetGamePos: the netPos local, an early `return -1` on the not-found
-// arm and the playerPos load as the fall-through.
 DC_ADDRESS(0x130778, 0x3c)
 MAC_ADDRESS(0x16f0b4, 0x48)
 DC_LOC(1138, 8)
@@ -1564,8 +1416,6 @@ int CNetPlayerHandler::GetGamePos(unsigned long dpid)
     return m_humanPlayers[netPos].m_playerPos;
 }
 
-// AddNewPlayer calls this helper at DC1104; inlined in retail.
-// Native PlayerExists public: QAA_NK@Z (DC file 0x5f186b).
 DC_ADDRESS(0x1307b4, 0x26)
 MAC_ADDRESS(0x16f0fc, 0x34)
 DC_LOC(1148, 6)
@@ -1620,8 +1470,6 @@ int CNetPlayerHandler::GetNetPos(unsigned long dpid)
     return -1;
 }
 
-// DC1205 obtains the human in this seat and DC1208 unassigns it.
-// Native SetComputer public: QAA_NH@Z (DC file 0x615eaf).
 DC_ADDRESS(0x1308d8, 0x2c)
 DC_LOC(1204, 8)
 bool CNetPlayerHandler::SetComputer(int pos)
@@ -1644,7 +1492,6 @@ int CNetPlayerHandler::GetUnassignedPlayerPos()
     return -1;
 }
 
-// DC1226..1242 records count/i, IsHuman and the optional assigned-seat test.
 DC_ADDRESS(0x130968, 0x88)
 MAC_ADDRESS(0x16f298, 0x68)
 DC_LOC(1225, 19)
@@ -1668,9 +1515,8 @@ class CNewPlayerUpdateProc {
 public:
     unsigned long m_dpid;           // +0x04
     int m_nextHeader;               // +0x08, next row to send
-    // Complete widens DC's CAutoArray<int> requests to an eight-byte pair.
-    // The vector occupies +0x0c..+0x1b; 0x583ef0 releases and clears its
-    // pointer triple at +0x10/+0x14/+0x18. Preserve the native container.
+    // DC queues integers. Windows stores a flag and row number by value
+    // and releases the vector storage at 0x583ef0.
     std::vector<t_map_header_request> m_requests;
     unsigned long m_lastSendTime;   // +0x1c, Tick's 75-tick throttle
     bool m_finished;                // +0x20, Tick-loop delete gate
@@ -1692,9 +1538,6 @@ public:
     DC_LOC(1341, 3)
     bool IsFinished() { return m_finished; }
 
-    // Dreamcast line 1346 queues an allocated integer. Complete queues
-    // a flag and number by value. SoD emits both header helpers directly
-    // after their manager callers at 0x6809b0 and 0x680b00.
     void HeaderRequested(bool randomMapList, int headerNbr)
     {
         t_map_header_request req;
@@ -1712,6 +1555,8 @@ public:
     }
 
 protected:
+    // Chinese 0x66ac50 passes only the format string. The release logger
+    // ignores its arguments, including the unfilled %d.
     DC_ADDRESS(0x1483a8, 0x50)
     DC_LOC(1369, 4)
     void RequestConfirmation()
@@ -1746,9 +1591,7 @@ protected:
     virtual void Finish();   // slot 2, 0x5795a0
 };
 
-// Complete's derived map-list implementation for the added 1083
-// random-map header protocol. Its separate vtable and constructor are
-// retail-only.
+// The generated map list has its own count message and transfer sequence.
 class t_map_list_update : public CNewPlayerUpdateProc {
 public:
     VA(0x00589240, 0x2F)
@@ -1763,7 +1606,7 @@ public:
 };
 
 VA(0x00577d70, 0x6C)
-MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 slot0; Complete-only 0x43b header-count msg from the +0x1044/+0x1048 pair
+MAC_ADDRESS(0x16f300, 0x68)
 OD_ADDRESS(0x66a960, 0x44)
 void t_map_list_update::Go()
 {
@@ -1772,12 +1615,9 @@ void t_map_list_update::Go()
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
-// Stream up to five header rows per throttle window at the joining
-// player. Complete adds this random-map header override; the Dreamcast base
-// Tick (singleselectionwindow.cpp:1283..1337) supplies the elapsed helper,
-// one initial count guard, bounded loop and request/confirmation boundaries.
+// Send at most five filenames per interval and service any missing rows.
 VA(0x00577DE0, 0x228)
-MAC_ADDRESS(0x16f368, 0x49c)  // anchor-vtable vtbl 0x641d38 slot1 - the slot WindowHandler's inlined Man::Tick dispatches; Complete-only override shaped from the Dreamcast base Tick at 0x148130
+MAC_ADDRESS(0x16f368, 0x49c)
 OD_ADDRESS(0x66aa00, 0x14f)
 void t_map_list_update::Tick()
 {
@@ -1808,10 +1648,10 @@ void t_map_list_update::Tick()
     m_lastSendTime = GameTime::Get();
 }
 
-VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)  // anchor-callee _Destroy 0x58f080 + ~vector 0x58ea70 loop over it per element; EH-framed teardown of the +0x700 t_save_game_header-shaped tail, dc-none (compiler-generated)
+VA_COMPGEN(0x00578290, 0x1AB, IMPLICIT_DTOR, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x00578440, 0x312, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)
-MAC_COMPGEN_ADDRESS(0x16f8b8, 0x2c0, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)  // anchor-callee SortMaps' erase move-loop calls it per element (thiscall, one stack arg); memberwise head copies the version/isPlayable/difficulty/numPlayers run, dc-none (compiler-generated)
+MAC_COMPGEN_ADDRESS(0x16f8b8, 0x2c0, IMPLICIT_COPY_ASSIGN, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x00578760, 0x1CE, IMPLICIT_DTOR, CGameHeaderInfoMsg)
 
@@ -1845,14 +1685,12 @@ void CNewPlayerUpdateProc::Go()
     TransmitRemoteDataDPID(&initMsg, m_dpid, false, true);
 }
 
-// The original 1024 header stream. Dreamcast CodeView proves the i local,
-// the two block-scoped msg locals, ElapsedSince throttle, conditional
-// CGameHeaderInfoMsg/CMapFileNameMsg constructors, request-drain helper and
-// confirmation helper. The header row is bound once, as in the
-// t_map_list_update override.
+// In load mode each message carries a full saved-game header. A new game
+// sends filenames and fills missing rows on request. DC keeps separate
+// message variables in the two branches.
 VA(0x00578A90, 0x370)
 DC_ADDRESS(0x148130, 0x208)
-MAC_ADDRESS(0x16ffc0, 0x68c)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot1
+MAC_ADDRESS(0x16ffc0, 0x68c)
 OD_ADDRESS(0x66b6b0, 0x1e7)
 DC_LOC(1282, 57)
 void CNewPlayerUpdateProc::Tick()
@@ -1895,13 +1733,11 @@ void CNewPlayerUpdateProc::Tick()
 VA_COMPGEN(0x005792C0, 0x2D1, IMPLICIT_COPY_ASSIGN, t_save_game_header)
 MAC_COMPGEN_ADDRESS(0x17064c, 0x2c8, IMPLICIT_COPY_ASSIGN, t_save_game_header)
 
-// DC and Mac show no accessor calls in either body. SendSetupInfo copies
-// the flag and the eight random-map options into the message one field at
-// a time; memcpy (rep movsd) or passing them through the CNewSetupInfoMsg
-// constructor do not match.
+// After the file list, synchronize the current panel, difficulty, seats
+// and portraits. SendSetupInfo copies all eight generator settings.
 VA(0x005795A0, 0x2CA)
 DC_ADDRESS(0x1484c8, 0x1b0)
-MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
+MAC_ADDRESS(0x170950, 0x240)
 OD_ADDRESS(0x66b910, 0x1b4)
 DC_LOC(1393, 34)
 void CNewPlayerUpdateProc::Finish()
@@ -1938,16 +1774,11 @@ void CNewPlayerUpdateProc::Finish()
     g_scenarioSelectionWindow->SendPlayerFaces();
 }
 
-// SoD 3.1 keeps the constructor between SliderFileMenu and CChatSlider
-// (0x670530). The destructor first appears with the selection window
-// destructor at 0x6796d0, immediately ahead of the two procedure
-// destructors. Defining it and Tick outside the class emits the
-// procedure destructor before Finish in Complete.
+// Chinese SoD emits the constructor at its first use in the window
+// (0x670530) and the destructor with the window destructor (0x6796d0).
 class CNewPlayerUpdateMan {
 public:
-    // Dreamcast's destructor calls CNewPlayerUpdateProc's scalar deleting
-    // destructor, fixing the source element type. Complete's retail-only
-    // t_map_list_update still converts to this immediate base.
+    // DC deletes each occupied slot through a CNewPlayerUpdateProc pointer.
     CNewPlayerUpdateProc* m_procs[kNumPlayers];
 
     VA(0x0057C9B0, 0x12)
@@ -1956,8 +1787,8 @@ public:
     DC_LOC(1435, 6)
     CNewPlayerUpdateMan()
     {
-        int i;
-        MEMSET(m_procs, 0, sizeof(m_procs), i);
+        for (int i = 0; i < kNumPlayers; ++i)
+            m_procs[i] = NULL;
     }
 
     DC_ADDRESS(0x1486a8, 0x64)
@@ -1982,10 +1813,8 @@ public:
         m_procs[index]->Go();
     }
 
-    // Complete-only transfer owner, inferred from HandleNetMsg's retained
-    // t_map_list_update ctor and the NewPlayer slot protocol.
-    //
-    // Evidence: send_map_list fits the SoD 3.1 jump table.
+    // The map list uses the same slot ownership as an ordinary transfer.
+    // The method name fits the Chinese 0x6805f0 jump interval.
     void send_map_list(unsigned long dpid)
     {
         int index = GetFirstAvailable();
@@ -2079,13 +1908,8 @@ protected:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:1569
-// The chat slider (only chatSlider is one; the file and duration sliders
-// are plain `slider`s). DC gives it a `slider` base and a
-// SetResolution/SetState override pair (slots 13/14 of the 0x241b8c vtable).
-// Both bodies read the slider base fields retail's slider.obj proves
-// (numStates +0x48, currentState +0x3c, oldState +0x38, knobPos +0x40,
-// knobRange +0x44). CChatSlider introduces no field either body reaches.
+// Only the chat slider overrides SetResolution and SetState. Both methods
+// work directly on the inherited state and knob fields.
 class CChatSlider : public slider {
 public:
 
@@ -2134,18 +1958,14 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:1618
-// The chat text widget. It snapshots the screen region under itself into a
-// CChatSave (Bitmap16Bit + a saved flag at +0x38, the CTextEntrySave shape)
-// so Draw restores the background before repainting. m_save at +0x50; vtable
-// 0x241bdc overrides slot 4 (Draw vs the textWidget base).
+// Save the screen under the chat text on the first draw. Restore it
+// before each subsequent repaint.
 class CChatWidget : public textWidget {
 public:
     class CChatSave : public Bitmap16Bit {
     public:
         bool m_saved;  // +0x38
 
-        // DC1618 constructs the base; DC1621 assigns the flag in the body.
         DC_ADDRESS(0x148bec, 0x64)
         DC_LOC(1618, 5)
         CChatSave(int w, int h) : Bitmap16Bit(w, h)
@@ -2153,8 +1973,6 @@ public:
             m_saved = false;
         }
 
-        // singleselectionwindow.cpp:1625. DC1626 sets the
-        // flag before DC1627 calls Bitmap16Bit's bitmap overload.
         DC_ADDRESS(0x148c50, 0x3c)
         DC_LOC(1625, 4)
         void Save(int x, int y)
@@ -2189,8 +2007,6 @@ public:
         delete m_save;
     }
 
-    // DC1676..1681 calls IsSaved, SaveBackground/RestoreBackground, then
-    // textWidget::Draw.
     VA(0x0057ca90, 0xA9)
     DC_ADDRESS(0x148df4, 0x54)
     MAC_ADDRESS(0x186874, 0xfc)
@@ -2205,8 +2021,6 @@ public:
         textWidget::Draw();
     }
 
-    // singleselectionwindow.cpp:1685. DC1686/1687 is the
-    // null-return guard; DC1689 calls the nested Save with parent offsets.
     DC_ADDRESS(0x148e48, 0x50)
     DC_LOC(1685, 6)
     void SaveBackground() const
@@ -2217,8 +2031,6 @@ public:
                      parentWindow->y + y);
     }
 
-    // singleselectionwindow.cpp:1693. DC1695 calls the bitmap-object Draw
-    // overload.
     DC_ADDRESS(0x148e98, 0x74)
     DC_LOC(1693, 4)
     void RestoreBackground() const
@@ -2232,9 +2044,7 @@ public:
     CChatSave* m_save;  // +0x50
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:1741
-// The lobby chat-entry subtype. Dreamcast proves the class and its IgnoreKey
-// override; retail's constructor call proves it has no additional fields.
+// The lobby chat editor filters keys without adding any data members.
 class CSingleSelectionChatEdit : public CChatEdit {
 public:
 
@@ -2283,16 +2093,11 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:1805
-// The lobby player-name editor (one per name row, widget ids 353..360).
-// vtable 0x241c14 overrides slot 11 (OnKillFocus) and slot 15 (OnKeyPress);
-// both bodies expand the ordinary commit helper OnEnter, which DC keeps
-// out of line (dc 0x149238).
+// Enter and focus loss both commit the player's name through OnEnter.
 class CEnterNameEdit : public textEntryWidget {
 public:
 
-    // DC1805's public proves EJustify here; the base independently takes
-    // unsigned justification. Preserve that ordinary enum conversion.
+    // DC uses EJustify here. The base takes unsigned justification.
     DC_ADDRESS(0x149124, 0xbc)
     DC_LOC(1805, 3)
     CEnterNameEdit(
@@ -2308,9 +2113,6 @@ public:
     {
     }
 
-    // With the player update helpers in their classes, defining the
-    // sort operators separately at the end of the file changes four bytes
-    // here. Keeping the operators in the local functors recovers them.
     VA(0x0057cdc0, 0x11D)
     DC_ADDRESS(0x1491e0, 0x58)
     MAC_ADDRESS(0x1869d0, 0x88)
@@ -2323,11 +2125,7 @@ public:
         return textEntryWidget::OnKeyPress(msg);
     }
 
-    // Both overrides expand this name-commit helper.
-    // The committed name lands in three places: the lobby slot record, the
-    // persisted prefs nickname, and the row's read-only name text widget
-    // (id pos+345). player->sName on the not-found path is address arithmetic
-    // only, exactly as retail compiles it.
+    // The edit ID identifies the seat to update after hiding the field.
     DC_ADDRESS(0x149238, 0x58)
     DC_LOC(1820, 8)
     int OnEnter()
@@ -2338,9 +2136,8 @@ public:
         return 1;
     }
 
-    // Dreamcast reads struct.h, TextWdgt.h, game.h and remote.h before
-    // SingleSelectionWindow.h. Reading the window first swaps the two
-    // reloads here.
+    // DC reads struct.h, TextWdgt.h, game.h and remote.h before the
+    // window header. Including the window first swaps two reloads.
     VA(0x0057cee0, 0xFD)
     DC_ADDRESS(0x149290, 0x28)
     MAC_ADDRESS(0x186a58, 0x64)
@@ -2352,9 +2149,7 @@ public:
     }
 };
 
-// E:\gamedcs\singleselectionwindow.cpp:1887
-// The save-filename editor. vtable 0x241c60 overrides slot 15 (OnKeyPress)
-// and slot 16 (IgnoreKey).
+// Filter save filenames and clear the highlighted save when the name changes.
 class CSaveGameEdit : public textEntryWidget {
 public:
 
@@ -2374,7 +2169,7 @@ public:
     }
 
     // A shifted period falls through to the keys rejected unconditionally.
-    // Dreamcast lines 1901-1913 and SoD 0x6710d0 retain both returns.
+    // DC and Chinese 0x6710d0 retain both returns.
     VA(0x0057cfe0, 0xCF)
     DC_ADDRESS(0x1493c8, 0x14c)
     MAC_ADDRESS(0x186b1c, 0xec)
@@ -2429,37 +2224,23 @@ public:
     }
 };
 
-// DC's allies/enemies and generic flag widget are widget*, not pointers to
-// their allocated subclasses. Retail and DC2055 require a boolean backdrop
-// choice, not Random(0,50). DC2187/2383/2404/2405 and retail pass null
-// initial text to the scenario rows, chat and name lists; DC2201/retail use
-// vertical save-name centering. DC2600/2601 supplies the bonus-before-face
-// loop order; raw NB11 places allies/enemies and the begin/back-button
-// locals in their own phases. DC and retail reuse tempName[100] for the
-// handicap, panel and flag filenames (retail's 0x314 frame). The option rows
-// index their coordinates directly (base 133, explicit subtract 3); that PC
-// expression is inferred, DC uses other coordinates. The chat block follows,
-// not nests in, the options block: retail's options test jumps to the chat
-// test on the save-mode exit and past it only on the threaded load or
-// non-network exit. The panel/flag loaders index g_playerColorLetters
-// (relocations to 0x641ae0), not the pooled "rbygopts" literal.
-// Byte-flat and kept as they are: the DC local spellings w/tempText/t, DC's
-// headerFont local, in- or out-of-class header sound-service definitions.
-// Rejected: DC-ordered function-scope declarations (96.07%).
+// The right panel shows the selected scenario or the network chat. Chat
+// is available independently of the advanced options pane. Save mode
+// shortens the file list to make room for the name field.
 //
-// FLAGGED FOR CLEANUP (accepted for 100%): Complete uses GetText directly
-// for twenty labels. Chinese SoD at 0x66bb80 calls operator[] for all of
-// them. VC6 expands both forms. With the subscripts the portrait load at
-// +0x2ade uses [edi + edx + 0x30] instead of [edx + edi + 0x30]. Only its
-// address byte at +0x2ae0 changes (99.99738%, 2026-12-18).
-// The player Init loop matches in both forms. A separate portrait index
-// also changes the player loop's address byte. Rewriting the traits access
-// with pointer arithmetic or spelling out the signed count in either loop
-// leaves the portrait byte unchanged.
-// See docs/vc6/regalloc.md for the two operand ranks.
+// DC gives allies, enemies and the flag icons the base widget type and
+// scopes the two labels together. The 100-byte tempName serves the
+// handicap buttons, panels and flags. Windows indexes g_playerColorLetters
+// for these filenames. Its row coordinates differ from the DC layout.
+//
+// FLAGGED FOR CLEANUP (accepted for 100%): The twenty direct GetText
+// calls stand in for subscripts seen in Chinese SoD at 0x66bb80. VC6
+// expands both forms. Subscripts reverse the address terms of the hero
+// portrait load at +0x2ade, changing only +0x2ae0 from 3a to 17. A separate
+// index also changes the player loop. See docs/vc6/regalloc.md.
 VA(0x00579960, 0x2d63)
 DC_ADDRESS(0x1309f0, 0x4d6c)
-MAC_ADDRESS(0x170b90, 0x4a20)  // anchor-callee CAdvPopup base ctor + embedded header/player/net-handler construction; tail proven by the retail preload/setup call run at +0x2a56..+0x2d45;
+MAC_ADDRESS(0x170b90, 0x4a20)
 DC_LOC(1953, 680)
 TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     : CAdvPopup(0, 0, 800, 600, 0)
@@ -2518,7 +2299,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     durationIndex = gpGame->sSetup.turnDuration;
 
     flagBack = new CSaveScreen(310, 25);
-    // DC2033: the named heading color precedes GetGameVersion.
     font::TColor headerFont = font::PRIMARY_HIGHLIGHT;
     GetGameVersion(gameVersion);
 
@@ -2537,7 +2317,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.reserve(NWIDGETS);
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
-    // Complete's separate 16-bit backdrop has no recorded DC local name.
     bitmapBorder16* backdrop = new bitmapBorder16(
         0, 0, 800, 600, BACKGROUND_ID, gText, 0x800);
     Widgets.push_back(backdrop);
@@ -2545,12 +2324,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
         backdrop->x + x, backdrop->y + y, false);
 
-    // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
-    // backgrounds. Its stored owner is distinct from the handicap widget w.
+    // The same bitmapBorder pointer is reused for hidden panels.
     bitmapBorder* tempBack = new bitmapBorder(
         396, 6, 370, 585, BACKGROUND_ID, "GSelPop1.pcx", 0x800);
-    // DC2073 names push_back; retain the canonical append rather than the
-    // earlier insert(end(), ...) spelling chosen only for its inline depth.
     Widgets.push_back(tempBack);
     tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
         tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
@@ -2619,7 +2395,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(new iconWidget(
         714, 28, 29, 23, WHICHMAP_ID, "scnrmpsz.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
-    // DC2126..2143: the two team headings share this lexical phase.
     {
         sprintf(gText, "%s:", GameText->GetText(GENERAL_TEXT_ALLIES));
         widget* allies = new textWidget(
@@ -2652,7 +2427,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         Widgets.push_back(w);
     }
 
-    // SoD 3.1 /Od 0x66cd78: the hotspot is the else arm of an empty test.
+    // Chinese SoD 0x66cd78 also puts the hotspot in the else of an empty test.
     if (saveGameMode || (loadGameMode && !IsMultiPlayer())) {
     } else {
         Widgets.push_back(new CHotspotWidget(456, 402, 310, 25, FLAG_RCLICK_ID));
@@ -2704,9 +2479,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(new button(
         342, 92, 32, 28, SORT_LOSS_ID, "scbutt5.def", 0, 1, false, 0, 2));
 
-    // Retail loads 480 unconditionally and overwrites it under saveGameMode
-    // (`mov esi,0x1e0 / test al,al / je / mov esi,0x1ac`); the ternary
-    // spelling folds the pair branchlessly and loses the je.
+    // Save mode leaves room below the slider for the filename editor.
     int sliderHeight = 480;
     if (saveGameMode)
         sliderHeight = 428;
@@ -2890,7 +2663,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(new button(
         634, 456, 30, 46, IMPOSSIBLE_ID, "gspbut7.def", 0, 1, false, 0, 2));
 
-    // DC2445..2490: resource/key selection and both navigation buttons.
     const char* t = "scnrbeg.def";
     int key = 48;
     if (loadGameMode) {
@@ -2907,10 +2679,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         b->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(b);
 
-    // Complete campaign saves may only return from an unfinished scenario.
-    // Retail proves both the GetCurrentScenario boundary and this duplicated
-    // button-construction source family. Keep the header accessor inline:
-    // this large caller naturally retains the call and emits its exact COMDAT.
+    // A completed campaign scenario cannot return to the map. Chinese
+    // SoD keeps distinct Back button constructions on the two paths.
     if (gbInCampaign) {
         if (!gpGame->sCampaign.get_scenario().m_completed) {
             Widgets.push_back(new button(
@@ -2935,6 +2705,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     LossIcon = ResourceManager::GetSprite("scnrloss.def");
     TownPix = ResourceManager::GetSprite("itpa.def");
     heroSpecificAbility = ResourceManager::GetSprite("un44.def");
+    // The original second loop has the same limit as the first. The
+    // random portrait goes in the next slot (see HeroPix).
     const int randomPortrait = kNumHeroPortraits;
     for (i = 0; i < randomPortrait; ++i)
         HeroPix[i] = ResourceManager::GetBitmap816(
@@ -3012,27 +2784,16 @@ VA_COMPGEN(0x0057cb40, 0x21, SCALAR_DELETING_DTOR, CChatSave)
 
 VA_COMPGEN(0x0057cb70, 0x21, SCALAR_DELETING_DTOR, CChatWidget)
 
-// Slot zero of the lobby chat editor's vtable; Dreamcast's wrapper calls the
-// empty derived destructor then operator delete (dc 0x1490d0).
 VA_COMPGEN(0x0057cd90, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionChatEdit)
 MAC_COMPGEN_ADDRESS(0x1865b8, 0x6c, SCALAR_DELETING_DTOR, CSingleSelectionChatEdit)
 
-// Mac-only body: the implicit destructor CodeWarrior emits, with the delete
-// flag, for slot 0 of this class's RTTI-named Mac vtable. Windows has no
-// separate body: its slot 0 shares another class's deleting wrapper.
+// Windows shares the deleting wrapper. Mac emits a distinct destructor.
 MAC_COMPGEN_ADDRESS(0x186abc, 0x60, IMPLICIT_DTOR, CSaveGameEdit)
 
-// Mac retains this helper as guarded returns; retail inlines it in
-// GetHeaders and OnMapFileNameMsg. Defined behind CSaveGameEdit::OnKeyPress,
-// where the /Od SoD 3.1 game has it (0x6713b0): its body, which /OPT:REF
-// drops, emits "random_maps" there, and retail's literal stands between
-// the IsHost trace and the random-map option names (0x6836ac).
-//
-// The adjacent Chinese SoD jumps support the same file_directory stem.
-// At 0x6713b0 the private const getter fits bucket 4166 with either char*
-// or const char*. The returned literals go to chdir and the read-only
-// path argument of GetHeader.
+// Mac and Chinese 0x6713b0 retain this directory selector. Both char*
+// and const char* fit the Chinese jump. The callers read the literals
+// without changing them.
 MAC_ADDRESS(0x175674, 0x48)
 const char* TSingleSelectionWindow::get_file_directory() const
 {
@@ -3043,8 +2804,7 @@ const char* TSingleSelectionWindow::get_file_directory() const
     return DATA_COMPGEN(0x006772d0, mapsDir, "maps");
 }
 
-// Chinese SoD 0x671410 follows the getter. The private mutator fits
-// bucket 2238. Complete expands it in GetHeaders and OnMapFileNameMsg.
+// Chinese 0x671410 keeps this wrapper after the getter.
 void TSingleSelectionWindow::change_to_file_directory()
 {
     chdir(get_file_directory());
@@ -3053,13 +2813,8 @@ void TSingleSelectionWindow::change_to_file_directory()
 VA_COMPGEN(0x0057d100, 0x21, SCALAR_DELETING_DTOR, CEnterNameEdit)
 MAC_COMPGEN_ADDRESS(0x186970, 0x60, SCALAR_DELETING_DTOR, CEnterNameEdit)
 
-// Complete-only random-map option widgets. The one-statement
-// Widgets.push_back(new ...)
-// form is the Dreamcast constructor's own (lines 2087-2105);
-// set_disabled_frame is button's public setter (Dreamcast button record
-// 0x2474 declares every data member private).
-//
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
+// Build the random map controls in display order. Each option row uses
+// the button setters to swap the disabled and highlighted frames.
 VA(0x0057D170, 0x1DF7)
 MAC_ADDRESS(0x1756bc, 0x1c50)
 void TSingleSelectionWindow::create_random_map_widgets()
@@ -3408,7 +3163,6 @@ void TSingleSelectionWindow::SetupLoadGameMode()
         durationSlider->enable(false);
 }
 
-// CNetPlayerInfo owns its retained constructor VA in struct.h.
 VA(0x0057F740, 0x3D5)
 DC_ADDRESS(0x135aa4, 0x304)
 MAC_ADDRESS(0x177c3c, 0x328)
@@ -3494,7 +3248,7 @@ void TSingleSelectionWindow::UpdateMainWindow()
 {
     ShowWidget(SCENARIO_OPTIONS_ID);
     ShowWidget(ADVANCED_OPTIONS_ID);
-    if (g_gameContextFeatures[g_installedGameContext][1])
+    if (g_gameContextFeatures[g_installedGameContext][GAME_CONTEXT_AB])
         ShowWidget(SSW_RANDOM_MAP_OPTIONS);
     ShowWidget(EASY_ID);
     ShowWidget(NORMAL_ID);
@@ -3506,9 +3260,8 @@ void TSingleSelectionWindow::UpdateMainWindow()
         GetWidget(BEGIN_ID)->enable(false);
 }
 
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x0057FEB0, 0x57A)
-MAC_ADDRESS(0x1780e4, 0x5ec)  // Complete-only random-map option control builder
+MAC_ADDRESS(0x1780e4, 0x5ec)
 void TSingleSelectionWindow::setup_random_map()
 {
     if (loadGameMode || saveGameMode)
@@ -3593,15 +3346,11 @@ void TSingleSelectionWindow::setup_random_map()
     }
 }
 
-// Build a temporary map header from the lobby settings and install it
-// as the selected row. Reset every seat's town and hero choices, then
-// redraw and send the new positions to the other machines.
+// Build a temporary header for the current lobby settings, reset the
+// starting towns and heroes, then send the new positions to the players.
 //
-// The private set_random_header spelling fits Chinese SoD 0x6754a0
-// (bucket 199). Both that body and Mac 0x178800..0x178834 assign the
-// three format versions in separate branches. As in BeginNewGame,
-// the unbraced branches with a t_install_level preserve the call to
-// ~vector<THeroID>. Bracing the branches with this type expands it.
+// Chinese 0x6754a0 and Mac 0x178800 select the three formats in separate
+// branches. Bracing the branches changes the vector destructor expansion.
 VA(0x00580430, 0x63B)
 MAC_ADDRESS(0x1786d0, 0x4c4)
 void TSingleSelectionWindow::set_random_header()
@@ -3623,11 +3372,11 @@ void TSingleSelectionWindow::set_random_header()
         header.iVersion = MAP_FORMAT_RESTORATION_OF_ERATHIA;
     header.minNumHumanPlayers = 1;
     if (m_humanPlayerCount == -1)
-        header.maxNumHumanPlayers = 8;
+        header.maxNumHumanPlayers = kNumPlayers;
     else
         header.maxNumHumanPlayers = static_cast<unsigned char>(m_humanPlayerCount);
     if (m_humanPlayerCount == -1 || m_computerPlayerCount == -1)
-        header.numPlayers = 8;
+        header.numPlayers = kNumPlayers;
     else
         header.numPlayers =
             static_cast<unsigned char>(m_humanPlayerCount + m_computerPlayerCount);
@@ -3663,9 +3412,9 @@ void TSingleSelectionWindow::set_random_header()
 
     for (i = 0; i < kNumPlayers; ++i) {
         netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
-        netPlayerHandler.m_humanPlayers[i].m_townType = -1;
+        netPlayerHandler.m_humanPlayers[i].m_townType = eTownNeutral;
         netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
-        netPlayerHandler.m_computerPlayers[i].m_townType = -1;
+        netPlayerHandler.m_computerPlayers[i].m_townType = eTownNeutral;
     }
     SetHumanSlot();
     MakeHeroFilter();
@@ -3689,9 +3438,9 @@ MAC_ADDRESS(0x178b94, 0x33c)
 DC_LOC(2838, 93)
 void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
 {
-    // DC 2839 constructs msg at procedure scope (DC local sp+0x4c) for
-    // Update(msg); Complete's Update takes none, but the unused local stays
-    // in the source (dropping it changes the retail bytes).
+    // Dead in retail (never used; SoD 3.1 /Od 0x6759f0, unconfirmed
+    // in Complete): DC passes msg to Update. Windows still constructs it
+    // before the mode test even though Update takes no argument.
     message msg;
 
     if (inScenarioOptions) {
@@ -3759,11 +3508,8 @@ void TSingleSelectionWindow::SetupScenarioOptions(bool randomMaps)
     inScenarioOptions = true;
 }
 
-// Map and save versions index the installed-game feature table.
-// SoD emits these after SetupAdvancedOptions, between get_game_type
-// (0x676850) and ResetAdvancedOptions (0x6768f0). The two conversions
-// also serve OnBeginGame and add_new_player. Their jumps (buckets
-// 1470 and 755) agree on t_install_level for both return types.
+// Map format and saved-game type use different numbering. Chinese
+// 0x676870 and 0x6768b0 both return the required installation level.
 inline t_install_level get_map_version_install_level(int mapVersion)
 {
     if (mapVersion > MAP_FORMAT_ARMAGEDDONS_BLADE)
@@ -3784,16 +3530,12 @@ inline t_install_level get_game_type_install_level(type_game_type gameType)
         return GAME_CONTEXT_ROE;
 }
 
-// SoD 3.1 /Od (0x675de0) fixes the source shape: one combined early-return
-// test, each version check's class in a named local and its message built
-// inline (a conditional expression for the game name), the widget pointers
-// declared ahead of the loop in its frame order, chained y assignments for
-// the arrows and the type/handicap pair, and strNbr declared before its
-// three-way choice. Dreamcast records only i, nextColor and strNbr; the
-// widget-pointer names follow the constructor's widget roles.
+// Keep only active slots on screen and move all widgets for a player
+// to the same row. DC names i, nextColor and strNbr. Chinese 0x675de0
+// keeps separate widget pointers and chains the row assignments.
 VA(0x00581100, 0x897)
 DC_ADDRESS(0x136388, 0x86c)
-MAC_ADDRESS(0x178ed0, 0x790)  // anchor-callee OnWidgetDeselect 0x5865b0 calls it (site 0x586d43) - the DC edge; size 1.02x
+MAC_ADDRESS(0x178ed0, 0x790)
 DC_LOC(2933, 191)
 void TSingleSelectionWindow::SetupAdvancedOptions()
 {
@@ -3849,6 +3591,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     GetWidget(m_townHeadingId)->show();
     GetWidget(STARTING_HERO_HEADER_ID)->show();
     GetWidget(STARTING_BONUS_HEADER_ID)->show();
+    // Both calls are present at Chinese 0x675de0+0x385 and +0x3a6.
     durationSlider->SetState(durationIndex);
     durationSlider->SetState(durationIndex);
 
@@ -4023,13 +3766,8 @@ void TSingleSelectionWindow::TurnOffAdvancedOptions()
     inAdvancedOptions = false;
 }
 
-// Complete-only random-map pane teardown.
-// SetupAdvancedOptions calls it after TurnOffScenarioOptions, and the
-// constructor calls it too; Dreamcast has no random-map panel state.
-//
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00581D80, 0x550)
-MAC_ADDRESS(0x179aa8, 0x5b4)  // anchor-callee SetupAdvancedOptions + ctor; Complete-only random-map pane
+MAC_ADDRESS(0x179aa8, 0x5b4)
 void TSingleSelectionWindow::turn_off_random_map()
 {
     if (saveGameMode || (loadGameMode && !IsMultiPlayer()))
@@ -4100,22 +3838,16 @@ void TSingleSelectionWindow::turn_off_random_map()
     m_inRandomMapOptions = false;
 }
 
-// DC has no function-scope position: nbr is local to the hero load path
-// (3236), gamePos to the town arm (3316), and the hero-player and bonus paths
-// spell `id - first` at each use. DC 3414..3417 tests sprite == -1 after the
-// bonus switch, which retail's threaded constant-sprite arms confirm.
-// DC 3391/3396/3402/3408 store each bonus arm's sprite before its texts,
-// including the artifact arm's explicit 9 (retail `mov edx,9` there); with
-// the helpers' DC mp/slotAtt locals (retail re-indexes gpGame per helper)
-// and DC's TTownType townType this is byte-exact (95.02 -> 100%).
+// DC keeps nbr local to loading heroes and gamePos local to towns. The
+// town branch uses TTownType. The bonus branch has a separate int of
+// the same name and selects the sprite before looking up its text.
 VA(0x005822d0, 0x868)
 DC_ADDRESS(0x1371fc, 0xb2c)
-MAC_ADDRESS(0x17a05c, 0x844)  // anchor-vtable TSingleSelectionWindow vtbl 0x241cac slot11 (ProcessRightSelect override; cf sibling THeroScreenWindow slot11 ProcessRightSelect@CHeroWindowEx)
+MAC_ADDRESS(0x17a05c, 0x844)
 DC_LOC(3219, 240)
 bool TSingleSelectionWindow::ProcessRightSelect(int id)
 {
-    // File rows consume right clicks without opening a popup. Dreamcast's
-    // first two source rows prove this guard precedes the detail dispatch.
+    // File rows consume right clicks without opening a popup.
     if (id >= SCENARIO_NAME_1_ID && id <= SCENARIO_NAME_18_ID)
         return true;
 
@@ -4275,7 +4007,7 @@ bool TSingleSelectionWindow::ProcessRightSelect(int id)
             break;
         }
 
-        // DC 3414..3417 tests the selected sprite after the bonus switch.
+        // An unknown town can leave the resource sprite unassigned.
         if (sprite == -1) {
             sprite = 0;
         }
@@ -4323,14 +4055,14 @@ int TSingleSelectionWindow::GetFileSpecNbr()
     return (loadGameMode || saveGameMode) + campaignMode;
 }
 
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00582B40, 0x345)
 DC_ADDRESS(0x137da8, 0x916)
-MAC_ADDRESS(0x17a914, 0x204)  // anchor-global dir ternary m_randomMapMode/64/65 over "random_maps"(0x6836ac)/"maps"(0x6772d0)/"games"(0x677d70) + _chdir - the directory-scan opener; order-map GetHeaders..MakeHeroFilter onto 0x582b40..0x583890 (GetFileSpecNbr excluded by arity below), size 0.36x
+MAC_ADDRESS(0x17a914, 0x204)
 DC_LOC(3475, 261)
 void TSingleSelectionWindow::GetHeaders(
     std::vector<GameSelectionHeadersStruct>& headers)
 {
+    // Retail bug: the scan has no bound check before indexing this array.
     _finddata_t* mapNames = new _finddata_t[5000];
     int count = 0;
     long res;
@@ -4382,11 +4114,9 @@ void TSingleSelectionWindow::setMapHeaders(
             SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
         b = false;
         if (saveGameMode || loadGameMode)
-            b = HighlightFile(
-                lastSaveName);
+            b = HighlightFile(lastSaveName);
         else
-            b = HighlightFile(
-                g_mapFileName);
+            b = HighlightFile(g_mapFileName);
         if (saveGameMode && !b) {
             currentMap = -1;
             BackupGameHeaders(gpGame, saveHeader);
@@ -4399,7 +4129,6 @@ void TSingleSelectionWindow::setMapHeaders(
     receivedMaps = true;
 }
 
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 VA(0x00583170, 0x40E)
 DC_ADDRESS(0x1386c0, 0x9d0)
 MAC_ADDRESS(0x17ac88, 0x428)
@@ -4493,9 +4222,7 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
 // UpdateGameVars selects the current row. The same transfer installs
 // the temporary row before and after random map generation.
 //
-// The private reference form fits the Chinese SoD helper at 0x678bd0
-// (bucket 6891). Its caller UpdateGameVars at 0x678d20 takes no arguments.
-// GetHeaders and get_header_list also use references to the selection data.
+// Chinese 0x678bd0 takes a row by reference. UpdateGameVars takes no argument.
 MAC_ADDRESS(0x17b0b0, 0x114)
 void TSingleSelectionWindow::update_game_vars(
     GameSelectionHeadersStruct& header)
@@ -4510,18 +4237,14 @@ void TSingleSelectionWindow::update_game_vars(
     m_descriptionWidget->set_text(header.m_description);
 }
 
-// set_text can run widget code. In load mode, resolve the selected row
-// again afterwards and use it for both saved player tables.
+// Setting the description can run widget code. In load mode, resolve the
+// selected row again before copying both player tables.
 //
-// Complete reloads currentMap and SelectionHeaders at 0x583833 and
-// 0x583839. Mac 0x17b2c8 holds the row in r30 across the first copy.
-// Chinese SoD 0x678d20 calls the saved header getters at 0x678ef0 and
-// 0x678f20. The two calls replace a speculative bounds check that once
-// controlled inlining here. Dreamcast lines 3916 and 3917 place both
-// copies in UpdateGameVars.
+// Complete reloads the selection at 0x583833 and 0x583839. Chinese SoD
+// uses the two saved-header getters at 0x678ef0 and 0x678f20.
 VA(0x00583580, 0x30C)
 DC_ADDRESS(0x139090, 0x408)
-MAC_ADDRESS(0x17b1c4, 0x140)  // anchor-global copies the selected header's planes into gpGame (+0x1f6a0 header band, +0x4df18 setup band) off the SelectionHeaders row - the DC UpdateGameVars body shape; size 0.76x
+MAC_ADDRESS(0x17b1c4, 0x140)
 OD_ADDRESS(0x678d20, 0x16d)
 DC_LOC(3871, 52)
 void TSingleSelectionWindow::UpdateGameVars()
@@ -4529,9 +4252,6 @@ void TSingleSelectionWindow::UpdateGameVars()
     if (SelectionHeaders.size() == 0)
         return;
 
-    // Complete's setup-local header has no Dreamcast counterpart.  Retail
-    // duplicates the complete transfer here and returns before the original
-    // currentMap path rather than sharing a lowered tail.
     if (m_randomMapSelected) {
         update_game_vars(m_localHeader);
         return;
@@ -4546,8 +4266,7 @@ void TSingleSelectionWindow::UpdateGameVars()
         return;
     }
 
-    // Complete's x86 guard is the strict size < index spelling (cmp/jb),
-    // unlike the conventional >= form; DC independently proves the guard.
+    // Retail bug: the strict comparison admits an index equal to the size.
     if (SelectionHeaders.size() < static_cast<unsigned int>(currentMap))
         return;
 
@@ -4557,7 +4276,6 @@ void TSingleSelectionWindow::UpdateGameVars()
         gpGame->sSetup.turnDuration = 10;
 
     if (loadGameMode) {
-        // SetText can run widget code; retail resolves this row afterwards.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
         memcpy(gpGame->playerDead, loaded.m_saved.get_player_dead(),
                sizeof(loaded.m_saved.m_playerDead));
@@ -4653,14 +4371,10 @@ void TSingleSelectionWindow::MakeHeroFilter()
     }
 }
 
-// Dreamcast lines 4013..4071 recover the ownership phases and named helper
-// boundaries. The hero portrait loop visits 129 entries on Dreamcast
-// (0x1397fe) and 164 on Windows, including the final random portrait.
-// Both versions also release randomTown, randomHero and noHero.
-// Dreamcast tests the mode and network flags together on line 4013,
-// then pDPlay on 4015. The widget deletion loop has a braced body on
-// lines 4057..4060. SoD 3.1 at 0x679280 ends after the saveHeader block.
-// Only Dreamcast sweeps the sprite cache afterwards (lines 4069..4070).
+// Windows releases 164 portraits including the random one. Dreamcast
+// loads 130 regular portraits (0x1350d4) but visits only 129 here
+// (0x1397fe). DC also sweeps the sprite cache after releasing saveHeader.
+// Chinese SoD 0x679280 ends after the saveHeader block.
 VA(0x00583b40, 0x37D)
 MAC_ADDRESS(0x17b504, 0x3a8)
 DC_ADDRESS(0x1396d8, 0x348)
@@ -4715,18 +4429,14 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 }
 
-// E:\gamedcs\singleselectionwindow.cpp:1553.
-// CodeView owns both the scalar deleting wrapper (dc 0x1489f0) and the
-// ordinary destructor (dc 0x148a28) in CNewPlayerUpdateProc; the destructor
-// is implicit (it destroys only m_requests and resets no vptr).
+// The implicit destructor releases the request vector. DC retains both
+// the deleting wrapper at 0x1489f0 and the destructor at 0x148a28.
 VA_COMPGEN(0x00583EC0, 0x21, SCALAR_DELETING_DTOR, CNewPlayerUpdateProc)  // dc 0x1489f0
 
-VA_COMPGEN(0x00583ef0, 0x26, IMPLICIT_DTOR, CNewPlayerUpdateProc)  // anchor-callee: 0x583ec6 and PlayerDropped 0x5894a3, dc 0x148a28
+VA_COMPGEN(0x00583ef0, 0x26, IMPLICIT_DTOR, CNewPlayerUpdateProc)
 
-// Dreamcast singleselectionwindow.cpp:4075 -> 4077 is a braced return (scope
-// depth 1 -> 3); 4080 opens a braced load/save block holding the title
-// if/else (4084..4087, depth 4 -> 5), the unnamed test (4089/4090) and its
-// own return (4092, depth 3); the scenario filename return follows on 4095.
+// Saved games display the cached map title. Ordinary scenarios use the
+// filename. GetMapName supplies the complementary text.
 VA(0x00583f20, 0xEF)
 DC_ADDRESS(0x139a20, 0xe6)
 MAC_ADDRESS(0x17b964, 0xe8)
@@ -4774,16 +4484,15 @@ const char* TSingleSelectionWindow::GetMapName(int which)
     return mapName;
 }
 
-// DC4123 copies the description before the conditional second write; DC4127
-// calls operator[] for the "or" word. Inlined in DrawBasicMapInfo. The /Od
-// SoD 3.1 body (0x679a20) reads vc->Type at each use.
+// DC and Chinese 0x679a20 both copy the description before choosing
+// between a combined victory message and a second copy.
 DC_ADDRESS(0x139c14, 0x90)
 MAC_ADDRESS(0x17bb54, 0xd0)
 DC_LOC(4122, 12)
 void GetVCText(VictoryConditionStruct* vc, char* sText)
 {
     strcpy(sText, VictoryText[vc->Type + 1]);
-    if (vc->Type != -1 && vc->AllowNormalVictory)
+    if (vc->Type != eVCNone && vc->AllowNormalVictory)
         sprintf(sText,
                 DATA_COMPGEN(0x006837b4, vcOrFormat, "%s %s %s"),
                 VictoryText[vc->Type + 1],
@@ -4792,7 +4501,6 @@ void GetVCText(VictoryConditionStruct* vc, char* sText)
         strcpy(sText, VictoryText[vc->Type + 1]);
 }
 
-// DC4137 copies the indexed loss description.
 DC_ADDRESS(0x139ca4, 0x28)
 MAC_ADDRESS(0x17bc24, 0x3c)
 DC_LOC(4136, 3)
@@ -4879,7 +4587,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
 
 VA(0x00584550, 0x698)
 DC_ADDRESS(0x13a380, 0xd84)
-MAC_ADDRESS(0x17c0ac, 0x7b4)  // anchor-callee OnGameTransmitInitMsg (0x589b20) calls it no-arg after DrawWindow; owns the '%d/%d' literal; also tailed by SliderDuration 0x57c7f0 + WindowHandler, size 0.49x
+MAC_ADDRESS(0x17c0ac, 0x7b4)
 DC_LOC(4239, 179)
 int TSingleSelectionWindow::Update()
 {
@@ -5056,7 +4764,6 @@ OD_ADDRESS(0x67a980, 0x7e)
 DC_LOC(4420, 24)
 void TSingleSelectionWindow::DoModal(bool fade)
 {
-    // DC4425 calls the ordinary IsMultiPlayer helper.
     if ((loadGameMode == 0 && saveGameMode == 0)
             || (loadGameMode != 0 && IsMultiPlayer()))
         durationSlider->SetState(11);
@@ -5065,10 +4772,6 @@ void TSingleSelectionWindow::DoModal(bool fade)
 }
 
 // Assign the joining player to the first free human seat.
-//
-// Dreamcast looks up the player by DPID and calls GetPlayerInPos before
-// testing CanBeHuman. Chinese SoD 0x67aa20 retains this Boolean method.
-// The separate add_new_player at 0x686cf0 accepts a CNetPlayerInfo pointer.
 DC_ADDRESS(0x13b178, 0xb4)
 MAC_ADDRESS(0x17c8f0, 0xc0)
 DC_LOC(4446, 22)
@@ -5090,37 +4793,15 @@ bool TSingleSelectionWindow::SetNewPlayerSlot(unsigned long dpid)
     return false;
 }
 
-// DC SetHumanSlot: refresh the game vars, clear every seat and the
-// disabled slots' CanBeHuman, then re-seat. Multiplayer fills seats
-// from the unassigned pool (g_wasHuman, the saved
-// game's human-seat table at 0x69fda4, first in load mode); single-player
-// walks the attribute rungs -
-// first human-only slot (converting the rest to computer-only and
-// seeding townIndex from the row's alignment), else first human
-// slot, else the first enabled slot with its CanBeComputer dropped.
-// MATCHING (2026-09-04): 91.0411% with GetThisPlayer in its DC asm shape
-// (early return in the then-arm, pPlayer only on the GetPlayer path - see
-// the helper's own note). The 2026-09-01 if/else-assign reading of that
-// helper scored 76.1644 here and cost UpdateAllyEnemyFlags/ExitDialog their
-// exact rows; it was a misreading of the DC line table, not a source fact.
-// ASSERT/TRACE audit: DC has no leading zero-emission line here, and the tested
-// carrier doses were byte-flat. No release-VERIFY carrier is evidenced.
-// All six orders of the three recorded entry locals emit identical VC6
-// bytes; the residual begins in expanded player-lookup branches.
-// 2026-11-22: the multiplayer fill loops use `break` on a full pool and the
-// multiplayer arm ends in an else-less tail, so retail's loop-exit epilogue
-// copies appear (72 -> 54 differing rows). The first host arm reads the
-// alignment through one `(random ? local : selected).m_setup` ternary (94.44 ->
-// 96.75). 2026-11-24: DC 4547/4575/4592 and Mac 0x17cb6c..0x17cd14 keep each
-// single-player rung's seat body inside its loop, returning from there (no
-// post-loop `x < 8` test; 98.38), and Mac forms the selected header before
-// the playerPos store, as retail does: naming that header pointer first
-// reaches 100%. Flat: guard order, `!= 0`, nested IsHost/size ifs,
-// unconditional inner IsMultiPlayer, function-scope player; worse: per-arm
-// stores, GetThisPlayer reshapes, player-first guard.
+// Multiplayer fills former human seats first when loading. A single
+// player takes the first human-only seat, then any human-capable seat,
+// then any enabled seat.
+//
+// DC and Mac 0x17cb6c..0x17cd14 keep the return inside each seat search.
+// The host chooses the header before writing playerPos.
 VA(0x00584C40, 0x40D)
 DC_ADDRESS(0x13b22c, 0x4d8)
-MAC_ADDRESS(0x17c9b0, 0x384)  // anchor-callee OnNewPlayerMsg 0x589fa0 + SetCurrentMap call it no-arg; head calls UpdateGameVars 0x583580; body is DC SetHumanSlot's seat walk verbatim, size 0.84x
+MAC_ADDRESS(0x17c9b0, 0x384)
 DC_LOC(4470, 148)
 void TSingleSelectionWindow::SetHumanSlot()
 {
@@ -5225,11 +4906,8 @@ void TSingleSelectionWindow::SetHumanSlot()
     }
 }
 
-// Dreamcast preserves this helper; Complete inlines it into the six sort
-// button arms: active header transfers suppress sorting, a repeated column
-// flips direction, and a new column resets it before sorting and reselection.
-// An ordinary member: SoD 3.1 /Od emits it here (0x67b050), right behind
-// SetHumanSlot, with IsSendingHeaders behind it.
+// Ignore sort clicks during a header transfer. Clicking the same column
+// reverses its direction. Chinese SoD keeps this method at 0x67b050.
 DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
 DC_LOC(4621, 23)
@@ -5247,32 +4925,15 @@ void TSingleSelectionWindow::OnSortMaps(int how)
     SetCurrentMap(0, true);
 }
 
-// Sort the source list (m_randomMapHeaders in random-map mode,
-// m_fileHeaders otherwise) by the picked column, refill SelectionHeaders through the
-// size filter, broadcast the pick when hosting, and redraw. The sorts
-// are std::sort over the module-local per-column functors; the
-// refill is the vector erase/insert pair whose element operator= and
-// _Destroy retail keeps out of line.
-// DC 4678 names IsHost; restoring that call together with push_back
-// removes the append pin and raises 91.6682% to 92.68%. push_back alone
-// gives 90.68%: it over-expands clear's _Destroy. The name/version
-// predicate constructor's member-order assignments then put the shared zero
-// in retail's ESI and make this byte-exact (92.73 -> 100%). Resetting the
-// indices before get_header_list (90.24%), erase(begin, end) for clear
-// (86.21%) and one hoisted byFileName flag (73.14%) are worse; a vector
-// reference, mem-initializers and unbraced cases are byte-identical.
-// DC uses qsort and an index array; Complete's vector/functor details
-// therefore require retail evidence.
-// DC's message junk belongs to the older Update(message&) interface;
-// Complete calls the no-argument Update, so no unused message is invented.
-// Mac 0x17cea0 instead sorts a temporary pointer array with the adjacent-swap
-// helper 0x17cde8. Windows 0x5850c5 calls 0x590070 on the record vector;
-// its 16-element threshold and median/partition path prove Dinkumware sort.
-// This source-call difference remains unresolved; the Mac helper is not MSL.
-// Native SortMaps public: QAAXH_N0@Z (DC file 0x5c7ecb).
+// Sort the source list before filtering it into the visible rows.
+//
+// Windows 0x5850c5 calls the vector sort at 0x590070. Its threshold of
+// sixteen and median partition identify the library algorithm. Chinese
+// 0x67b160 uses clear, push_back and IsHost. DC sorts indices with qsort.
+// Mac 0x17cea0 calls the adjacent-swap helper 0x17cde8 on a pointer array.
 VA(0x00585050, 0x2A8)
 DC_ADDRESS(0x13b780, 0x27a)
-MAC_ADDRESS(0x17cea0, 0x338)  // anchor-callee HandleNetMsg's RS_SORT_MAPS arm calls it (how, 1, 1) - the DC 3-arg signature; size 1.07x
+MAC_ADDRESS(0x17cea0, 0x338)
 DC_LOC(4646, 56)
 void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
                                       bool bUpdate)
@@ -5282,20 +4943,18 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
     currentIndex = 0;
     currentMap = 0;
     switch (how) {
-    case SORT_MAPS_BY_NAME: {
+    case SORT_MAPS_BY_NAME:
         std::sort(src.begin(), src.end(),
                   f_alpha_compare(sortDirection, saveGameMode || loadGameMode));
         break;
-    }
     case SORT_MAPS_BY_PLAYERS:
         std::sort(src.begin(), src.end(),
                   f_number_compare(sortDirection));
         break;
-    case SORT_MAPS_BY_VERSION: {
+    case SORT_MAPS_BY_VERSION:
         std::sort(src.begin(), src.end(),
                   f_version_compare(sortDirection, saveGameMode || loadGameMode));
         break;
-    }
     case SORT_MAPS_BY_SIZE:
         std::sort(src.begin(), src.end(),
                   f_size_compare(sortDirection));
@@ -5315,7 +4974,7 @@ void TSingleSelectionWindow::SortMaps(int how, bool sendSortMsg,
             SelectionHeaders.push_back(src[x]);
         }
     }
-    if (gbRemoteOn != 0 && IsHost() && sendSortMsg != 0) {
+    if (gbRemoteOn && IsHost() && sendSortMsg) {
         CSortMapsMsg msg(how, sortDirection);
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
@@ -5347,6 +5006,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
 
     int playerPos = 0;
     CNetPlayerHandlerPlayer* player;
+    // Chinese 0x67b6e0 tests save mode again after restoring the background.
     if (saveGameMode) {
         playerPos = gpGame->GetLocalPlayerGamePos();
     } else {
@@ -5400,28 +5060,25 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         else
             m_currentHeader = &SelectionHeaders[currentMap];
         if (saveGameMode) {
-            strcpy(lastSaveName,
-                   m_currentHeader->m_setup.cFilename);
+            strcpy(lastSaveName, m_currentHeader->m_setup.cFilename);
             strtok(lastSaveName,
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             lastDiff = m_currentHeader->m_setup.difficulty;
         } else if (loadGameMode) {
-            strcpy(lastSaveName,
-                   m_currentHeader->m_setup.cFilename);
+            strcpy(lastSaveName, m_currentHeader->m_setup.cFilename);
             lastDiff = m_currentHeader->m_setup.difficulty;
             durationIndex = m_currentHeader->m_setup.turnDuration;
             if (durationSlider)
                 durationSlider->SetState(durationIndex);
         } else {
-            strcpy(g_mapFileName,
-                   m_currentHeader->m_setup.cFilename);
+            strcpy(g_mapFileName, m_currentHeader->m_setup.cFilename);
         }
         UpdateGameVars();
         for (int i = 0; i < kNumPlayers; ++i) {
             netPlayerHandler.m_humanPlayers[i].m_heroIndex = -1;
-            netPlayerHandler.m_humanPlayers[i].m_townType = -1;
+            netPlayerHandler.m_humanPlayers[i].m_townType = eTownNeutral;
             netPlayerHandler.m_computerPlayers[i].m_heroIndex = -1;
-            netPlayerHandler.m_computerPlayers[i].m_townType = -1;
+            netPlayerHandler.m_computerPlayers[i].m_townType = eTownNeutral;
         }
         SetHumanSlot();
         MakeHeroFilter();
@@ -5515,8 +5172,8 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
             if (temp->status & widget::WIDGET_ACTIVE) {
                 temp->Draw();
                 GetWidget(NEW_LOAD_SAVE_TEXT_ID)->Draw();
-                DrawWindow(false, 137, 141);
-                DrawWindow(false, 190, 195);
+                DrawWindow(false, SMALL_FILTER_ID, ALL_FILTER_ID);
+                DrawWindow(false, SORT_NUMBER_ID, SORT_LOSS_ID);
                 DrawWindow(false, fileSlider->id, fileSlider->id);
             }
             if (saveGameMode) {
@@ -5548,7 +5205,6 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
     }
 }
 
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
 MAC_ADDRESS(0x17db20, 0x1c)
 std::vector<GameSelectionHeadersStruct>& TSingleSelectionWindow::get_header_list()
 {
@@ -5628,7 +5284,6 @@ void TSingleSelectionWindow::SetDifficultyHiLite()
     BroadcastMessage(msg);
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x13c724, 0x78)
 MAC_ADDRESS(0x17de80, 0x60)
 DC_LOC(5085, 12)
@@ -5642,23 +5297,12 @@ bool TSingleSelectionWindow::OnClickMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Generates a map after resolving any random option rungs. Its single
-// const-char* argument and return byte are fixed by both retained callers.
-// Every "random" rung (-1) is rolled here first, clamped against the seat
-// count, and the resolved values plus the eight seats' town picks go into
-// the request record. The mouse thread runs for the duration and the modal
-// progress bar advances one step; the generator's result code selects one of
-// three general-text failure dialogs.
-
-// Retail expands StopMouseThread here while keeping a call in
-// SetupScenarioOptions. Preserve the shared helper and both source calls.
-// Fixed here: the request/progress/path locals live in their OWN BLOCK,
-// which retail proves by destroying them once before StopMouseThread rather
-// than per switch arm - worth 80.8024 -> 91.9718 on the brace alone.
-// Mac 0:0x17df38 and 0:0x17e114 expand isHuman's byte result;
-// its team bounds are independent checks, not else-if arms.
+// Resolve random player and team counts before building the request.
+// The human count cannot fall below the number already seated.
 //
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
+// Chinese 0x67c8a0 destroys the path, progress bar and request before
+// StopMouseThread. Mac 0x17df38 and 0x17e114 test IsHuman and retain
+// the independent team limits.
 VA(0x005860E0, 0x4CC)
 MAC_ADDRESS(0x17dee0, 0x428)
 OD_ADDRESS(0x67c8a0, 0x4a6)
@@ -5677,7 +5321,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
             if (p && p->IsHuman())
                 ++seated;
         }
-        humanPlayerCount = rand() % (9 - seated) + seated;
+        humanPlayerCount = rand() % (kNumPlayers + 1 - seated) + seated;
     }
 
     if (humanTeamCount == -1)
@@ -5692,17 +5336,16 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
         computerTeamCount = 0;
     } else {
         if (computerPlayerCount == -1)
-            computerPlayerCount = rand() % (9 - humanPlayerCount);
+            computerPlayerCount = rand() % (kNumPlayers + 1 - humanPlayerCount);
         if (computerPlayerCount + humanPlayerCount > kNumPlayers)
-            computerPlayerCount = 8 - humanPlayerCount;
+            computerPlayerCount = kNumPlayers - humanPlayerCount;
         if (computerPlayerCount == 0)
             computerTeamCount = 0;
         if (computerTeamCount == -1)
             computerTeamCount = rand() % computerPlayerCount + 1;
         if (computerTeamCount == 0)
             computerTeamCount = computerPlayerCount;
-        // Retail bug: clamps the computer teams to the human count, not
-        // to computerPlayerCount as the human block above does.
+        // Retail bug: the clamp uses the human count for computer teams.
         if (computerTeamCount > computerPlayerCount)
             computerTeamCount = humanPlayerCount;
     }
@@ -5741,7 +5384,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
                 player = netPlayerHandler.GetCompPlayerInPos(i);
             if (player->IsHuman())
                 request.set_human(i);
-            request.set_town(i, static_cast<TTownType>(player->m_townType));
+            request.set_town(i, player->m_townType);
         }
 
         std::string path(DATA_COMPGEN(0x006837d4, randomMapsPrefix,
@@ -5777,9 +5420,7 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     return false;
 }
 
-// Mac retains this three-call helper; Windows inlines it in the random-map option arms.
-//
-// Evidence: the name, access and parameters fit the SoD 3.1 jump table.
+// The random map buttons share this refresh sequence on Mac and Windows.
 MAC_ADDRESS(0x17e308, 0x5c)
 void TSingleSelectionWindow::update_random_map()
 {
@@ -5788,11 +5429,9 @@ void TSingleSelectionWindow::update_random_map()
     this->Update();
 }
 
-// Dreamcast kept these ordinary helpers in newgame.cpp; Windows inlines both
-// in OnWidgetDeselect. Complete uses the nine-town alignment mask for both.
-//
-// Evidence: both fit the SoD 3.1 jump table with an unsigned mask (the
-// previous-alignment jump also fits unsigned char; the pair is taken alike).
+// DC keeps both helpers in newgame.cpp. The Windows alignment mask also
+// includes Conflux. Both Chinese jumps accept unsigned, and the previous
+// town helper also admits unsigned char.
 DC_ADDRESS(0x1037f8, 0x14)
 MAC_ADDRESS(0x17e364, 0x30)
 DC_LOC(355, 8)  // newgame.cpp
@@ -5800,7 +5439,7 @@ TTownType pick_prev_alignment(unsigned legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type - 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-        if (type < -1)
+        if (type < eTownNeutral)
             type = eTownConflux;
     } while (type != eTownNeutral && !((1 << type) & legal_alignments));
     return type;
@@ -5813,15 +5452,13 @@ TTownType pick_next_alignment(unsigned legal_alignments, TTownType type)
 {
     do {
         type = static_cast<TTownType>(type + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-        if (type >= eTownConflux + 1)
-            type = static_cast<TTownType>(-1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        if (type >= kNumTownTypes)
+            type = eTownNeutral;
     } while (type != eTownNeutral && !((1 << type) & legal_alignments));
     return type;
 }
 
-// RanShow.def opens the list of maps saved in random_maps. Complete
-// inlines this callback in the button arm. Its private declaration follows
-// update_random_map and fits the Chinese SoD 0x67d0b0 jump at bucket 5969.
+// RanShow.def opens the list of maps saved in random_maps.
 MAC_ADDRESS(0x17e3c4, 0x60)
 void TSingleSelectionWindow::show_saved_random_maps()
 {
@@ -5830,18 +5467,14 @@ void TSingleSelectionWindow::show_saved_random_maps()
     this->Update();
 }
 
-// The arms are in source order, not numeric selector order (Dreamcast's
-// line table); msg->codeY is read directly because Dreamcast has no
-// cached-id local. SoD 3.1 /Od (0x67d100) declares the clicked row index
-// (Dreamcast's r) ahead of everything else, stores each town arm's pick in
-// the player record and steps the bonus with ++/-- where a value is
-// skipped; the host test alone gates the click arms (IsHost is true off
-// the network).
-
-// The first switch also broadcasts the computer-row label (306).
+// Only the host acts on local clicks. IsHost also covers offline games.
+//
+// Chinese 0x67d100 uses the player record for both town picks and steps
+// the bonus index twice to skip an unavailable choice. DC reads codeY
+// directly in each switch.
 VA(0x005865b0, 0x13EA)
 DC_ADDRESS(0x13c79c, 0x22d4)
-MAC_ADDRESS(0x17e644, 0xd5c)  // anchor-callee WindowHandler's id==0x200/codeX==13 arm calls it (msg, &redraw, 0) - the DC signature exactly; size 0.57x
+MAC_ADDRESS(0x17e644, 0xd5c)
 DC_LOC(5100, 831)
 int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                                               bool& bExitFlag,
@@ -5939,8 +5572,6 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         }
         break;
 
-    // Both town arms read townIndex back from the player record for
-    // UpdateTown.
     case TOWN_LEFT1_ID:
     case TOWN_LEFT2_ID:
     case TOWN_LEFT3_ID:
@@ -5956,16 +5587,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         if (pThisPlayer) {
             pThisPlayer->m_heroIndex = -1;
             TTownType townType = GetDisplayTown(i);
-            unsigned short legal = static_cast<unsigned short>(
-                gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
-            if (!m_commonInstallLevel)
-                legal &= ~0x100;
+            unsigned short legal = gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments;
+            if (m_commonInstallLevel == GAME_CONTEXT_ROE)
+                legal &= ~(1 << eTownConflux);
             pThisPlayer->m_townType = pick_prev_alignment(legal, townType);
-            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
+            CTownUpdateMsg netMsg(i, pThisPlayer->m_townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-            UpdateTown(i,
-                       static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                       false);
+            UpdateTown(i, pThisPlayer->m_townType, false);
         }
         break;
     }
@@ -5984,16 +5612,13 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
         if (pThisPlayer) {
             pThisPlayer->m_heroIndex = -1;
             TTownType townType = GetDisplayTown(i);
-            unsigned short legal = static_cast<unsigned short>(
-                gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments);
-            if (!m_commonInstallLevel)
-                legal &= ~0x100;
+            unsigned short legal = gpGame->sMapHeader.PlayerSlotAttributes[i].legal_alignments;
+            if (m_commonInstallLevel == GAME_CONTEXT_ROE)
+                legal &= ~(1 << eTownConflux);
             pThisPlayer->m_townType = pick_next_alignment(legal, townType);
-            CTownUpdateMsg netMsg(i, static_cast<TTownType>(pThisPlayer->m_townType));
+            CTownUpdateMsg netMsg(i, pThisPlayer->m_townType);
             TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
-            UpdateTown(i,
-                       static_cast<TTownType>(pThisPlayer->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
-                       false);
+            UpdateTown(i, pThisPlayer->m_townType, false);
         }
         break;
     }
@@ -6330,7 +5955,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                 noHero = true;
             --pThisPlayer->m_startBonusIndex;
             if (pThisPlayer->m_startBonusIndex < 0
-                    || (pThisPlayer->m_startBonusIndex == 0 && noHero))
+                    || (pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_ARTIFACT && noHero))
                 pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
@@ -6362,7 +5987,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                 noHero = true;
             pThisPlayer->m_startBonusIndex =
                 (pThisPlayer->m_startBonusIndex + 1) % 4;
-            if (pThisPlayer->m_startBonusIndex == 0 && noHero)
+            if (pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_ARTIFACT && noHero)
                 ++pThisPlayer->m_startBonusIndex;
             if (GetDisplayTown(i) == eTownNeutral
                     && pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_RESOURCE)
@@ -6396,17 +6021,11 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     return 0;
 }
 
-// No Dreamcast procedure is present for this helper. It enumerates
-// random_maps/*.h3m and returns the generated filename: it builds the
-// fifteen canonical slot names, stamps each existing file's write time into
-// the matching slot (absent slots keep their zero), and returns the slot with
-// the smallest stamp - i.e. the free slot if there is one, otherwise the
-// oldest.
+// Choose a free slot among fifteen filenames or reuse the oldest one.
 //
-// Evidence: SoD 3.1 /Od 0x67e7e0 fixes the locals (the count is a const int)
-// and zeroes each time inside the naming loop; VC6 /O2 turns those stores
-// into the rep stosd ahead of the loop that Complete and English SoD 3.1
-// (0x5880e7) both have.
+// Chinese 0x67e7e0 clears each timestamp inside the name loop. VC6
+// coalesces these stores before the loop in both Complete and English
+// SoD 3.1 (0x5880e7).
 VA(0x005879A0, 0x219)
 MAC_ADDRESS(0x17e424, 0x220)
 static std::string getRandomMapName()
@@ -6457,13 +6076,11 @@ static std::string getRandomMapName()
     return names[which];
 }
 
-// On the way out of a network lobby: detach the net-message handler,
-// clear the chat pane, and dump the final seat map into the network
-// log (CLogFile::Log is empty in retail). The tail rewrites the message into
-// the shared end-dialog command exactly as the tradpost handlers do.
+// Detach the network handler when leaving a new game. The load lobby
+// still clears chat and logs the seats. CLogFile::Log is empty in release.
 VA(0x00587bc0, 0x138)
 DC_ADDRESS(0x13ea70, 0x150)
-MAC_ADDRESS(0x17f3a0, 0x130)  // anchor-vtable vtbl 0x241cac slot14 (ExitDialog override; cf sibling THeroScreenWindow slot14 ExitDialog); label "starting_multiplayer_game"
+MAC_ADDRESS(0x17f3a0, 0x130)
 OD_ADDRESS(0x67ea90, 0x142)
 DC_LOC(5933, 41)
 int TSingleSelectionWindow::ExitDialog(message& msg)
@@ -6501,19 +6118,17 @@ int TSingleSelectionWindow::ExitDialog(message& msg)
     return 2;
 }
 
-// The lobby pump: poll the sound engine, pop the one-shot multiplayer
-// notice, run the base handler (the CAdvPopup one in save mode, the
-// CHeroWindowEx one otherwise), tick the header-transfer jobs, drain the
-// network queue, then dispatch the local message - the key arms page the
-// file list, the 0x200 arm forwards widget deselects, and the mouse arm
-// tracks the hero-face hover highlight through lastIMHoverID.
+// Save mode uses the popup handler. In the lobby, service the transfer
+// jobs and poll one network message before processing the local input.
 VA(0x00587d00, 0x624)
 DC_ADDRESS(0x13ebc0, 0xb86)
-MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandler override; cf sibling THeroScreenWindow slot9 WindowHandler) + fingerprint w2.43
+MAC_ADDRESS(0x17f4d0, 0x6a8)
 DC_LOC(5976, 318)
 int TSingleSelectionWindow::WindowHandler(message& msg)
 {
-    // Dreamcast retains this unused outer local and shadows it in the mouse-move arm.
+    // Dead in retail (never read; confirmed in Complete): the mouse arm
+    // shadows this static. DC retains both declarations and Windows
+    // stores them consecutively.
     DATA(0x0068346c) static int lastIMHoverID = -1;
 
     bool bExitFlag = false;
@@ -6674,8 +6289,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
     return 1;
 }
 
-// Like GetThisPlayer above: inlined at every caller. An ordinary member:
-// SoD 3.1 /Od emits it at this definition (0x67f5e0), not behind a caller.
+// Chinese 0x67f5e0 keeps the ordinary definition after WindowHandler.
 DC_ADDRESS(0x13f748, 0x28)
 MAC_ADDRESS(0x17fb78, 0x2c)
 DC_LOC(6296, 3)
@@ -6704,6 +6318,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
             if (!pPlayer)
                 pPlayer = netPlayerHandler.GetCompPlayerInPos(i);
             if (pPlayer && pPlayer->IsHuman()) {
+                // Chinese 0x67f610 calls IsHuman at +0xcc and again at +0xdd.
                 if (pPlayer->IsHuman()) {
                     gpGame->player[i].AssignNetInfo(pPlayer);
                     if (iMPNetProtocol == MP_HOTSEAT) {
@@ -6749,8 +6364,8 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                 gpGame->sSetup.startingBonus[i] =
                     static_cast<signed char>(pPlayer->m_startBonusIndex);
                 gpGame->sSetup.startingHero[i] = eHeroNone;
-                if (pPlayer->m_townType != -1)
-                    gpGame->sSetup.alignment[i] = TTownType(pPlayer->m_townType);
+                if (pPlayer->m_townType != eTownNeutral)
+                    gpGame->sSetup.alignment[i] = pPlayer->m_townType;
                 else if (pPlayer->IsHuman())
                     gpGame->sSetup.alignment[i] =
                         m_currentHeader->m_setup.alignment[i];
@@ -6758,6 +6373,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
                     gpGame->sSetup.alignment[i] = pick_alignment(
                         gpGame->sMapHeader.PlayerSlotAttributes[i]
                             .legal_alignments, false);
+                // Chinese 0x67f610 also rechecks the mode at +0x3ea.
                 if (!loadGameMode)
                     gpGame->sSetup.handicap[i] = pPlayer->m_handicap;
             }
@@ -6966,9 +6582,7 @@ VA_COMPGEN(0x00589200, 0x21, SCALAR_DELETING_DTOR, CHostWaitDlg)  // dc 0x147828
 VA_COMPGEN(0x00589230, 0x5, IMPLICIT_DTOR, CHostWaitDlg)  // dc 0x147860
 MAC_COMPGEN_ADDRESS(0x1807d0, 0x60, IMPLICIT_DTOR, CHostWaitDlg)
 
-// singleselectionwindow.cpp:6649.
-// DC6651 constructs CPingResponseMsg, the distinct response class with the
-// same payload as CPingMsg.
+// The reply echoes the original time in a separate message type.
 VA(0x005894D0, 0x40)
 DC_ADDRESS(0x140414, 0x3c)
 MAC_ADDRESS(0x180844, 0x5c)
@@ -6981,8 +6595,6 @@ void TSingleSelectionWindow::OnPingMsg(CNetMsg* pNetMsg)
         pMsg->m_dpidFrom, false, true);
 }
 
-// singleselectionwindow.cpp:6655. DC's typed pMsg is CPingResponseMsg*, and
-// DC6659 calls TTextResource::operator[].
 VA(0x00589510, 0xA3)
 DC_ADDRESS(0x140450, 0xb8)
 MAC_ADDRESS(0x1808a0, 0x8c)
@@ -6996,7 +6608,6 @@ void TSingleSelectionWindow::OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
     ReceiveChat(pMsg->m_dpidFrom, sTemp, inPopup);
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x140508, 0x46)
 MAC_ADDRESS(0x18092c, 0x84)
 DC_LOC(6664, 11)
@@ -7011,7 +6622,6 @@ bool TSingleSelectionWindow::OnMapHeaderRequestMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x140550, 0x38)
 MAC_ADDRESS(0x1809f0, 0x68)
 DC_LOC(6677, 10)
@@ -7055,7 +6665,6 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
     return missing;
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x14060c, 0x56)
 MAC_ADDRESS(0x180ba4, 0x80)
 DC_LOC(6709, 11)
@@ -7064,46 +6673,21 @@ bool TSingleSelectionWindow::OnReqHeaderConfirmMsg(CNetMsg* pNetMsg)
     if (!CheckMissingHeaders(pNetMsg->m_dpidFrom)) {
         logFile.Log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
                         "No Missing Headers"));
-        // DC 6715 constructs and sends the temporary in one expression.
         TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
                                false, true);
     }
     return true;
 }
 
-// DC's body is a ten-byte return-1 stub (6723, 6769, 6770), so the
-// Windows transfer path is reconstructed from retail, not missing DC text.
-// Windows reuses the request-message slot across both failure arms. The
-// shared transfer body now compiles for Mac using its evidenced fork adapter
-// and fourteen-byte DateTimeRec; Windows keeps its eight-byte FILETIME.
-// The native comparison currently retains SGameSetupOptions assignments
-// that retail expands, and splits the file-adapter destructor over two exits.
-// Those helper/lifetime frontiers remain explicit; no exact Mac claim is made.
-// Two release VERIFYs on the received row index once stood before `sel =
-// temp`; the stub DC body offers no line evidence for them, and their five
-// size() expansions (cb 42 each) starved the root budget so both request
-// constructors and the temp destructor stayed calls (85.86%). Without them
-// the third assignment is still refused (budget 238 < cb 257) and the tail
-// expands as retail does (90.52%). Assigning the selection row directly,
-// like the transfer and header rows, instead of through a `sel` reference
-// gives 91.19%. Guarded returns in get_file_directory raise it to 96.68%,
-// where the call sequence agrees with retail. Retail's early exits share a
-// final epilogue that never saw EBX, while both access arms restore it on
-// their own way out: one `||` guard (Mac 0x180c48..0x180c64 tests both
-// before one `return 1`) plus a single trailing `return 1` after the arms
-// (Mac joins both arms at 0x18125c before its one result) gives that
-// shrink-wrapped save (99.97%). That left one commuted
-// `lea edx, [eax + edi]` in the third byte-copy loop of the m_fileHeaders row
-// assignment; reading the sender through the typed `mapFileNameMsg` at the
-// two request sends, like every other field, instead of through the
-// untyped parameter closes it (100%; either site alone does too).
-// Controls: two guarded returns with the shared tail duplicate
-// the epilogue inline (92.17%); the `||` guard with returns in each arm,
-// a positive wrapping guard with or without arm returns, empty(), `true`
-// returns and hoisting the message cast keep EBX in the prologue (96.6x%).
+// Reuse a local map only when its timestamp matches. Otherwise request
+// the header from the sender.
+//
+// DC always returns success. Mac 0x180c48..0x180c64 joins both guard
+// tests and the two transfer paths meet at 0x18125c. Separate returns
+// change the Windows register saves.
 VA(0x00589710, 0x40F)
 DC_ADDRESS(0x140664, 0xa)
-MAC_ADDRESS(0x180c24, 0x668)  // anchor-callee HandleNetMsg's RS_MAP_FILE_NAME arm forwards the msg
+MAC_ADDRESS(0x180c24, 0x668)
 DC_LOC(6723, 48)
 bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 {
@@ -7111,10 +6695,8 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
 #if defined(HOMM3_TARGET_MAC)
-    // Mac 0:0x180c68..0x180c98 opens through the native fork adapter.
-    // The Mac helper returns an eight-byte directory adapter.
-    // Its shared pathname declaration still needs the native pointer-cell
-    // model. Preserve the pointer value at this platform boundary.
+    // Mac 0x180c68 opens through the fork adapter. The shared directory
+    // getter still represents the native pointer cell as a pathname.
     MacFileAdapter file;
     if (file.open(static_cast<const MacDirectoryAdapter*>(
                       static_cast<const void*>(get_file_directory())),
@@ -7152,9 +6734,7 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Inlined at all three known call sites. An ordinary function: SoD 3.1
-// /Od emits it at this definition (0x681020), between OnMapFileNameMsg and
-// OnGameTransmitInitMsg.
+// Chinese 0x681020 and Mac retain this ordinary helper between handlers.
 DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
 DC_LOC(6773, 3)
@@ -7164,7 +6744,7 @@ void UpdateTurnDuration()
         g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60 * 1000);
 }
 
-// The extra month type is saved and restored before the month type.
+// Preserve the month and week settings across loading the transferred save.
 VA(0x00589b20, 0x13C)
 DC_ADDRESS(0x1406ec, 0x1ac)
 MAC_ADDRESS(0x1812dc, 0x168)
@@ -7194,9 +6774,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     type_week_type iWeekType = giWeekType;
     int iWeekTypeExtra = giWeekTypeExtra;
 
-    // Loads the received RMT%sRC.BIN file named in the preferences, then
-    // saves the original-game snapshot as orig.dat, as
-    // advManager::LoadRemote does.
+    // Save an initial snapshot for later difference transfers.
     gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 1);
     gpGame->SaveGame(
         DATA_COMPGEN(0x00660410, remoteOriginalSaveName, "orig.dat"),
@@ -7278,18 +6856,15 @@ bool TSingleSelectionWindow::IsVersionCompatible(const char* otherVersion)
     return false;
 }
 
-// A player joins the lobby: log the dpid, version-gate them (host
-// side only - a non-host client under video pause skips straight to
-// the roster merge) with a CBadVersionMsg reply on failure, seat the
-// newcomer, keep chat fresh, start their header-transfer job, place
-// them on the advanced pane (first free human-legal seat) or re-seat
-// the main pane, then broadcast the full roster and announce them in
-// chat. The /Od SoD 3.1 body sends the reply as a temporary built inside
-// the TransmitRemoteDataDPID call (its arguments are pushed first); that
-// form costs HandleNetMsg, which expands this, 100 -> 96.57.
+// The host checks versions before adding the player and starting the
+// header transfer. Only the advanced panel assigns a specific free seat.
+//
+// Chinese 0x681490 constructs CBadVersionMsg inside the reply. Mac
+// 0x1818a8 uses the broadcast DPID here. The other calls with a literal zero
+// keep that value on Mac.
 VA(0x00589FA0, 0x2D9)
 DC_ADDRESS(0x140a74, 0x214)
-MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNewPlayerMsg %d' log line, size 1.37x
+MAC_ADDRESS(0x181694, 0x268)
 DC_LOC(6884, 51)
 bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
 {
@@ -7325,19 +6900,18 @@ bool TSingleSelectionWindow::OnNewPlayerMsg(CNetMsg* pNetMsg)
         } else {
             SetHumanSlot();
         }
-        SendPlayerPositions(0);
+        SendPlayerPositions(NET_BROADCAST_DPID);
     }
 #if defined(HOMM3_TARGET_MAC)
     MakeHeroFilter();
 #endif
     chatMan.PlayerEnterMsg((*GameText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
-                   pMsg->m_playerInfo.sName);
+                           pMsg->m_playerInfo.sName);
     DisplayChat();
     return true;
 }
 
-// DC HandleNetMsg calls this ordinary bool helper; its pPlayer local is
-// CNetPlayerInfo*, not the derived handler record. Inlined in HandleNetMsg.
+// DC keeps a CNetPlayerInfo pointer while the player leaves the roster.
 DC_ADDRESS(0x140c88, 0xc6)
 MAC_ADDRESS(0x181910, 0x12c)
 DC_LOC(6937, 29)
@@ -7357,10 +6931,8 @@ bool TSingleSelectionWindow::OnPlayerDroppedMsg(CNetMsg* pNetMsg)
 
 // The game ignores the receive result and resets the setup data.
 //
-// Mac and SoD 3.1 place this between OnPlayerDroppedMsg and SendPlayerPositions.
-// SoD 0x681980 constructs the receiver, calls receive (0x5c4c00) and goes
-// straight to SetupOrigData (0x542d90). Mac does the same at 0x181a84 and
-// 0x181a90. Complete retains the message destructor at 0x58a300.
+// Chinese 0x681980 and Mac 0x181a84 call receive and immediately enter
+// SetupOrigData. Complete retains the message destructor at 0x58a300.
 DC_ADDRESS(0x140d50, 0x22)
 MAC_ADDRESS(0x181a3c, 0xac)
 DC_LOC(6968, 10)
@@ -7372,8 +6944,6 @@ bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
     return true;
 }
 
-// DC keeps these helpers out of line; inlined at the advanced-options call
-// sites.
 DC_ADDRESS(0x140d74, 0x48)
 MAC_ADDRESS(0x181bac, 0xc4)
 DC_LOC(6980, 8)
@@ -7386,8 +6956,7 @@ bool TSingleSelectionWindow::SendPlayerPositions(
     return true;
 }
 
-// DC keeps this source helper out of line; Complete's larger setup message
-// adds the window's mode byte and eight random-map option dwords. Inlined in Finish.
+// Windows adds the selected mode and eight random map options to the setup.
 DC_ADDRESS(0x140ee4, 0x40)
 MAC_ADDRESS(0x181c70, 0x110)
 DC_LOC(7009, 6)
@@ -7412,7 +6981,7 @@ VA_COMPGEN(0x0058A300, 0x13F, IMPLICIT_DTOR, CNewMapHeaderInfoMsg)
 
 // Reject incompatible sender versions before starting the header transfer.
 // The short message form has no version string, so it uses "1.0".
-// Starting a transfer resizes both header lists and clears their received flags.
+// Only the file rows need their received flags cleared before the transfer.
 VA(0x0058A440, 0x33E)
 DC_ADDRESS(0x140f24, 0x1f8)
 MAC_ADDRESS(0x181d80, 0x14c)
@@ -7444,9 +7013,8 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Evidence: receive_map_list fits the SoD 3.1 jump table.
 VA(0x0058A780, 0x2BA)
-MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
+MAC_ADDRESS(0x181ecc, 0x98)
 OD_ADDRESS(0x681f50, 0x14d)
 void TSingleSelectionWindow::receive_map_list(CNetMsg* netMsg)
 {
@@ -7491,7 +7059,6 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x1412fc, 0xc8)
 MAC_ADDRESS(0x1824f4, 0xd0)
 DC_LOC(7094, 22)
@@ -7510,7 +7077,6 @@ bool TSingleSelectionWindow::OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     return true;
 }
 
-// Inlined in HandleNetMsg.
 DC_ADDRESS(0x1413c4, 0x4a)
 MAC_ADDRESS(0x1825c4, 0x68)
 DC_LOC(7118, 11)
@@ -7535,14 +7101,13 @@ bool TSingleSelectionWindow::IsHost()
     return pDPlay->IsHost();
 }
 
-// DC's body only returns; the original callback performs no operation.
+// DC and Chinese 0x682500 preserve this empty callback.
 DC_ADDRESS(0x141448, 0x8)
 DC_LOC(7139, 2)
 void TSingleSelectionWindow::OnNameSlider(int newIndex)
 {
 }
 
-// Complete expands this method in the chat slider callback.
 DC_ADDRESS(0x141450, 0x68)
 MAC_ADDRESS(0x18266c, 0x38)
 DC_LOC(7143, 4)
@@ -7552,7 +7117,6 @@ void TSingleSelectionWindow::OnChatWindowSlider(int newIndex)
     DisplayChat();
 }
 
-// Complete expands this method in the file slider callback.
 DC_ADDRESS(0x1414b8, 0x2a)
 MAC_ADDRESS(0x1826a4, 0x2c)
 DC_LOC(7149, 5)
@@ -7562,8 +7126,6 @@ void TSingleSelectionWindow::OnFileMenuSlider(int newIndex)
     SetCurrentMap(currentMap, true);
 }
 
-// Inlined into SliderDuration: a host setup broadcast followed by the
-// full-window redraw and duration-clock refresh.
 DC_ADDRESS(0x1414e4, 0xc4)
 MAC_ADDRESS(0x1826d0, 0xa0)
 DC_LOC(7156, 20)
@@ -7580,10 +7142,7 @@ void TSingleSelectionWindow::OnDurationSlider(int newIndex)
     Update();
 }
 
-// Dreamcast retains this source helper; inlined into
-// CSingleSelectionChatEdit::SendChat: the setup-ping special case, the local
-// player's formatted chat line, the repaint, and the final guaranteed chat
-// broadcast.
+// A ping bypasses the local echo and guaranteed chat delivery.
 DC_ADDRESS(0x1415a8, 0xf4)
 MAC_ADDRESS(0x182770, 0x138)
 DC_LOC(7178, 32)
@@ -7598,7 +7157,7 @@ void TSingleSelectionWindow::SendChat(
     }
 
     chatMan.AddChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-            gsThisNetPlayerInfo.sName, cChat);
+                    gsThisNetPlayerInfo.sName, cChat);
     DisplayChat();
     CChatMsg msg(cChat);
     TransmitRemoteDataDPID(&msg, dpid, false, true);
@@ -7691,7 +7250,6 @@ DC_LOC(7298, 23)
 void TSingleSelectionWindow::OnRequestHeroFaceMsg(
         CNetMsg* pNetMsg, bool inPopup)
 {
-    // DC 7299/7300, 7306/7307 and 7310/7311 are three early returns.
     if (!IsHost())
         return;
     CRequestHeroFaceMsg* pMsg = static_cast<CRequestHeroFaceMsg*>(pNetMsg);
@@ -7706,12 +7264,9 @@ void TSingleSelectionWindow::OnRequestHeroFaceMsg(
     OnRequestHeroFaceReplyMsg(&msg, inPopup);
 }
 
-// DC line 7324..7333 proves the pPlayer local and the early return on the
-// then-arm (only the GetPlayer path stores pPlayer). The early return is
-// braced: Dreamcast gives it its own lexical scope (7326) inside the test's
-// (7324) and leaves 7325 and 7327 unrecorded. The braces make this body two
-// tuples heavier, so HandleNetMsg calls OnPingMsg as the game does (98.48%
-// with the return unbraced).
+// DC puts the hotseat return in its own scope and stores pPlayer only
+// on the network path. Removing the scope changes the OnPingMsg call
+// in HandleNetMsg.
 DC_ADDRESS(0x141a14, 0x60)
 MAC_ADDRESS(0x182c14, 0x44)
 DC_LOC(7323, 12)
@@ -7754,7 +7309,6 @@ void TSingleSelectionWindow::OnSetAGRMsg(
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(pMsg->m_gamePos);
     if (!pPlayer)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(pMsg->m_gamePos);
-    // DC 7364/7365 returns before the assignment, rather than nesting it.
     if (!pPlayer)
         return;
     pPlayer->m_startBonusIndex = pMsg->m_agr;
@@ -7785,7 +7339,6 @@ bool TSingleSelectionWindow::OnSetAsHostMsg(CNetMsg* pNetMsg)
         if (player->IsHuman() && player->dpid != gsThisNetPlayerInfo.dpid)
             pNewPlayerUpdateMan->NewPlayer(player->dpid);
     }
-    // DC line 7408 names this helper; inlined here.
     UpdateMainWindow();
     DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
@@ -7851,12 +7404,11 @@ void TSingleSelectionWindow::OnNameClick(int pos)
     }
 }
 
-// DC proves the IsHost/IsMultiPlayer split, setup/header/player locals and
-// the helper sequence; the local seat exchange uses the PC setup.playerPos
-// byte array.
+// The host cycles the network roster. A single player swaps positions
+// through the setup array.
 VA(0x0058B790, 0x2A3)
 DC_ADDRESS(0x142028, 0x180)
-MAC_ADDRESS(0x183224, 0x150)  // shared helper sequence + Complete seat data
+MAC_ADDRESS(0x183224, 0x150)
 DC_LOC(7512, 77)
 void TSingleSelectionWindow::OnPlayerPosClick(int pos)
 {
@@ -7879,8 +7431,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
         CNetPlayerHandlerPlayer* player = GetThisPlayer();
         if (mp->PlayerSlotAttributes[pos].CanBeHuman) {
             if (player->m_playerPos == pos) {
-                // Evidence: the arm is empty in SoD 3.1 /Od (0x68336f); its
-                // Dreamcast lines 7545..7567 emit nothing.
+                // Chinese 0x68336f also leaves the same-seat arm empty.
             } else {
                 if (player->m_playerPos != -1) {
                     button* b = static_cast<button*>(
@@ -7893,7 +7444,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
                 setup->playerPos[pos] = pos;
                 player->m_playerPos = pos;
                 player->m_heroIndex = -1;
-                player->m_townType = -1;
+                player->m_townType = eTownNeutral;
                 MakeHeroFilter();
             }
         }
@@ -7901,9 +7452,8 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
     UpdateAllyEnemyFlags(true);
 }
 
-// The host's authoritative roster lands: clear every seat, merge each
-// live human record (creating seats for newcomers), take the computer
-// block wholesale, then retitle the handicap labels and redraw.
+// Merge human seats by network ID, then copy the entire computer roster.
+// Defer redrawing the options until the header transfer is complete.
 VA(0x0058BA40, 0x175)
 DC_ADDRESS(0x1421a8, 0x38c)
 MAC_ADDRESS(0x183374, 0x1c8)
@@ -7954,9 +7504,8 @@ OD_ADDRESS(0x6836d0, 0x88)
 DC_LOC(7665, 15)
 void TSingleSelectionWindow::CheckFaces()
 {
-    // DC 7673 gates the player; 7675 separately tests the occupied face.
     CNetPlayerHandlerPlayer* pPlayer;
-    for (int i = 7; i >= 0; --i) {
+    for (int i = kNumPlayers - 1; i >= 0; --i) {
         pPlayer = netPlayerHandler.GetPlayerInPos(i);
         if (pPlayer && pPlayer->m_heroIndex != -1) {
             if (netPlayerHandler.IsFaceTaken(pPlayer->m_availableHeroes[pPlayer->m_heroIndex], i))
@@ -7983,18 +7532,12 @@ void TSingleSelectionWindow::SendPlayerFaces()
     }
 }
 
-// The begin-button gate. Complete prefixes DC's body with the random-map
-// arm: generate the picked slot, read its header back into the window's own
-// row and push it into gpGame exactly as UpdateGameVars' field_37F arm does.
-// Then the five refusals - map format against the running game context (one
-// test for a save, one comparison for a scenario), the disabled begin
-// button, an empty list, the local seat having no position, and fewer than
-// two seated players in a network game - before the pointer/session/progress
-// preamble hands off to BeginSavedGame or BeginNewGame.
-
+// A generated map enters the same launch checks as a file on disk.
+// Check the common installation and player assignments before closing
+// the network session to new arrivals.
 VA(0x0058BCE0, 0x5AF)
 DC_ADDRESS(0x142674, 0x1fc)
-MAC_ADDRESS(0x183698, 0x51c)  // begin-button caller and DC source shape
+MAC_ADDRESS(0x183698, 0x51c)
 DC_LOC(7698, 55)
 bool TSingleSelectionWindow::OnBeginGame()
 {
@@ -8007,7 +7550,7 @@ bool TSingleSelectionWindow::OnBeginGame()
         if (!make_random_map(name.c_str()))
             return false;
         if (GetHeader(DATA_COMPGEN(0x006836ac, randomMapsDir, "random_maps"),
-                      const_cast<char*>(name.c_str()), &m_localHeader))
+                      name.c_str(), &m_localHeader))
             return false;
         update_game_vars(m_localHeader);
     }
@@ -8130,6 +7673,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
         player->m_playerPos = giCurPlayer;
     }
 
+    // Chinese 0x683e80 repeats the single-player restore at +0xdb and +0x10a.
     if (!IsMultiPlayer()) {
         CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayer(1);
         player->m_playerPos = giCurPlayer;
@@ -8140,7 +7684,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     if (gbRemoteOn) {
         SendPlayerPositions(0);
         g_playerTurn = giCurPlayer;
-        if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
+        if (!gpGame->TransmitSaveGame(NET_MESSAGE_RECIPIENT_ALL, 0, false, true)) {
             return false;
         }
     }
@@ -8149,12 +7693,8 @@ bool TSingleSelectionWindow::BeginSavedGame()
     return true;
 }
 
-// The new-scenario launch arm. Size the world, reseat the duration and the
-// player positions, announce the launch, then hand the picked scenario to
-// game::NewMap with the per-seat hero choices resolved through each seat's
-// own availability list. On a network game the fresh map header, the seat
-// map and the whole save image go out to the other machines before the last
-// progress tick.
+// Resolve player choices through their individual hero lists before
+// generating the world. The host then sends the header, seats and save.
 VA(0x0058C570, 0x3E7)
 DC_ADDRESS(0x1429e8, 0x2b4)
 MAC_ADDRESS(0x183d5c, 0x33c)
@@ -8201,13 +7741,13 @@ bool TSingleSelectionWindow::BeginNewGame()
 
     if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
-        // The player-recipient overload with toWho=0 (Mac uses the DPID
-        // overload).
+        // Chinese 0x6840a0 uses the int recipient overload. Mac 0x183f54
+        // loads the broadcast DPID for its map header.
         int iReturn = mapHeaderMsg.transmit(0, false, true);
         if (!SendPlayerPositions(0))
             return false;
         g_playerTurn = giCurPlayer;
-        if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
+        if (!gpGame->TransmitSaveGame(NET_MESSAGE_RECIPIENT_ALL, 0, false, true)) {
             if (!gbPlayerDrop) {
                 return false;
             }
@@ -8353,8 +7893,7 @@ bool TSingleSelectionWindow::HasMultipleTowns(int gamePos)
         &mp->PlayerSlotAttributes[gamePos];
     if (slotAtt->HasRandomAlignment)
         return false;
-    long alignmentCount = get_alignment_count(
-        static_cast<unsigned short>(slotAtt->legal_alignments));
+    long alignmentCount = get_alignment_count(slotAtt->legal_alignments);
     if (alignmentCount > 1)
         return true;
     return false;
@@ -8373,8 +7912,7 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &mp->PlayerSlotAttributes[gamePos];
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
-    bool isHotSeat =
-        iMPNetProtocol == MP_HOTSEAT;
+    bool isHotSeat = iMPNetProtocol == MP_HOTSEAT;
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
     if (!isHotSeat) {
@@ -8387,8 +7925,6 @@ bool TSingleSelectionWindow::CanChooseTown(int gamePos)
     return slotAtt->HasRandomAlignment || HasMultipleTowns(gamePos);
 }
 
-// The /Od SoD 3.1 body returns the random-hero test without a local
-// (0x684c70); that form is 98.44 here.
 VA(0x0058CFB0, 0x129)
 DC_ADDRESS(0x14332c, 0x116)
 MAC_ADDRESS(0x18479c, 0x154)
@@ -8404,8 +7940,7 @@ bool TSingleSelectionWindow::CanChooseHero(int gamePos)
     CNetPlayerHandlerPlayer* player = netPlayerHandler.GetPlayerInPos(gamePos);
     if (!player)
         player = netPlayerHandler.GetCompPlayerInPos(gamePos);
-    bool isHotSeat =
-        iMPNetProtocol == MP_HOTSEAT;
+    bool isHotSeat = iMPNetProtocol == MP_HOTSEAT;
     if (!isHotSeat && player->IsHuman()
             && player->dpid != gsThisNetPlayerInfo.dpid)
         return false;
@@ -8456,10 +7991,7 @@ THeroID TSingleSelectionWindow::GetDisplayFace(int gamePos)
     return heroId;
 }
 
-// Dreamcast preserves this helper boundary; Complete inlines it in
-// getHeroName. DC's early-return order: generated/random hero first, then
-// the fixed hero and finally the selected available hero (lines
-// 8151..8162).
+// DC and Chinese 0x684f60 keep this helper separate from GetHeroName.
 DC_ADDRESS(0x143548, 0xb0)
 MAC_ADDRESS(0x184a1c, 0xc8)
 DC_LOC(8143, 21)
@@ -8493,16 +8025,13 @@ TTownType TSingleSelectionWindow::GetDisplayTown(int gamePos)
     CMapHeaderData::TPlayerSlotAttributes* slotAtt =
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (slotAtt->HasRandomAlignment || HasMultipleTowns(gamePos))
-        return static_cast<TTownType>(player->m_townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    return pick_alignment(
-        static_cast<unsigned short>(slotAtt->legal_alignments), true);
+        return player->m_townType;
+    return pick_alignment(slotAtt->legal_alignments, true);
 }
 
-// SoD 3.1 /Od (0x685100) searches the setups through a const map: the one
-// _Tree::lower_bound it links (0x688280) builds its result with the plain
-// const_iterator constructor (0x4aa490), where the non-const overload's
-// iterator constructor would call that one. MakeHeroFilter shares the same
-// find. Complete's folded 0x58eb60 is either overload.
+// Chinese 0x685100 and MakeHeroFilter share a const map lookup. The
+// lower_bound at 0x688280 constructs its const_iterator directly.
+// Complete merges the overloads at 0x58eb60.
 VA(0x0058D1F0, 0x1E7)
 DC_ADDRESS(0x1436b4, 0x15c)
 MAC_ADDRESS(0x184b94, 0x200)
@@ -8546,10 +8075,8 @@ const char* TSingleSelectionWindow::GetHeroName(int gamePos)
     return gpGame->heroPool[heroId].name;
 }
 
-// Inlined in both CEnterNameEdit overrides. DC line 8231 overrides gamePos
-// from a platform-specific field and line 8252 reads a stored icon
-// position; Complete keeps the supplied row and passes -1 to
-// DrawHeroAdvancedOption.
+// DC reads the row and icon position from the window. Windows uses the
+// supplied row and asks DrawHeroAdvancedOption to compute its position.
 DC_ADDRESS(0x143810, 0xa8)
 MAC_ADDRESS(0x184d94, 0xbc)
 DC_LOC(8230, 24)
@@ -8567,9 +8094,6 @@ void TSingleSelectionWindow::OnNameChange(int gamePos, const char* newName)
     DrawHeroAdvancedOption(gamePos, true, -1);
 }
 
-// singleselectionwindow.cpp:8256. Update calls it at DC4340.
-// Each row resolves its seated player and name widget, then chooses the
-// computer label or player name.
 DC_ADDRESS(0x1438b8, 0x9a)
 MAC_ADDRESS(0x184e50, 0xb0)
 DC_LOC(8256, 15)
@@ -8610,17 +8134,15 @@ bool TSingleSelectionWindow::HighlightFile(char* filename)
     return false;
 }
 
-// DC 8299/8434 recover CalcPosition/GetDisplayTown; 8504/8511 name
-// HasRandomHero/HasNonRandomHero, and 8603/8631 name
-// IsHost/IsHuman/IsMultiPlayer. Complete's GetDisplayTown keeps -1 for an
-// uncommitted multi-town seat. The resource-bonus arm selects by townType and
-// breaks rather than falling through into the random case. SoD 3.1 /Od
-// (0x685680) names the flag widget, declares sprite before agr, tests the
-// no-hero case once before the face branch and puts the random-hero arm
-// first; Complete's bytes are the same.
+// A generated hero may use the random portrait even when the local
+// player cannot change it. A random town has no fixed resource bonus.
+//
+// DC retains CalcPosition, GetDisplayTown and both hero predicates.
+// Chinese 0x685680 tests for no hero before the face branch, draws the
+// random case first and handles the Conflux resource frame separately.
 VA(0x0058d510, 0xA40)
 DC_ADDRESS(0x143a7c, 0x158a)
-MAC_ADDRESS(0x184ff0, 0xccc)  // anchor-callee both CEnterNameEdit overrides call it (pos, 1, -1) after the name commit, matching DC OnNameChange->DrawHeroAdvancedOption; also called from WindowHandler per DC edge; size 0.48x
+MAC_ADDRESS(0x184ff0, 0xccc)
 DC_LOC(8297, 344)
 void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
                                                     bool update,
@@ -8639,7 +8161,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
     CNetPlayerHandlerPlayer* pPlayer = netPlayerHandler.GetPlayerInPos(playerPos);
     if (pPlayer == NULL)
         pPlayer = netPlayerHandler.GetCompPlayerInPos(playerPos);
-    if (loadGameMode != 0) {
+    if (loadGameMode) {
         int townType = gpGame->sSetup.alignment[playerPos];
         TownPix->Draw(0, townType * 2 + 2, 0, 0, TownPix->GetWidth(),
                         TownPix->GetHeight(), gpWindowManager->screenBitmap,
@@ -8709,7 +8231,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             left->hide();
             rite->hide();
         }
-        if (townType == -1) {
+        if (townType == eTownNeutral) {
             randomTown->Draw(0, 0, randomHero->GetWidth(),
                 randomHero->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
@@ -8745,7 +8267,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         if (heroFace == eHeroNone && !HasRandomHero(playerPos) && !HasNonRandomHero(playerPos))
             bNoHero = true;
         if (heroFace == eHeroNone) {
-            if (canChooseHero || (townType == -1 && !bNoHero)
+            if (canChooseHero || (townType == eTownNeutral && !bNoHero)
                     || HasRandomHero(playerPos)) {
                 randomHero->Draw(0, 0, randomHero->GetWidth(),
                     randomHero->GetHeight(),
@@ -8786,7 +8308,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             if (townType == eTownConflux) {
                 sprite = 3;
                 break;
-            } else if (townType != -1) {
+            } else if (townType != eTownNeutral) {
                 sprite = townType;
                 break;
             } else {
@@ -8811,12 +8333,12 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
             Resource->GetHeight(), gpWindowManager->screenBitmap, 328,
             position * 50 + 130, false, true);
         bool hasTown = true;
-        if (townType == -1)
+        if (townType == eTownNeutral)
             hasTown = false;
         if (GetThisPlayerGamePos() == playerPos
                 || (IsHost()
                     && !pPlayer->IsHuman()
-                    && (CanChooseTown(playerPos) || hasTown != 0))
+                    && (CanChooseTown(playerPos) || hasTown))
                 || iMPNetProtocol == MP_HOTSEAT) {
             left->enable(true);
             rite->enable(true);
@@ -8840,10 +8362,7 @@ void TSingleSelectionWindow::DrawHeroAdvancedOption(int playerPos,
         gpWindowManager->UpdateScreen(13, position * 50 + 127, 382, 54);
 }
 
-// DC keeps this source helper separate (i/nextColor locals and the two
-// ordered eligibility tests); Complete inlines it into OnNameClick. The
-// first byte is setup.playerPos; the second PC-only veto is the game's
-// dead-player flag in load mode (loadGameMode && gpGame->playerDead[i]).
+// Count visible seats before this one. Saved games also skip dead players.
 DC_ADDRESS(0x145008, 0xa0)
 MAC_ADDRESS(0x185cbc, 0x58)
 DC_LOC(8643, 16)
@@ -8911,11 +8430,10 @@ void TSingleSelectionWindow::OnDeleteFile()
     }
 }
 
-// DoModal's update callback: forwards to TSingleSelectionWindow::Update. The
-// DC message& parameter survives in the callback interface but is unused.
+// The modal callback still receives a message. The window Update ignores it.
 VA(0x0058e2d0, 0xB)
 DC_ADDRESS(0x145128, 0x22)
-MAC_ADDRESS(0x186004, 0x24)  // anchor-address-take DoModal + tail target
+MAC_ADDRESS(0x186004, 0x24)
 OD_ADDRESS(0x686940, 0x1b)
 DC_LOC(8749, 3)
 static int Update(message& msg)
@@ -8931,16 +8449,11 @@ CSingleSelectionNetMsgHandler::CSingleSelectionNetMsgHandler()
     m_wasCompressed = false;
 }
 
-// Slot zero of the CSingleSelectionNetMsgHandler vtable: the implicit
-// destructor wrapper. Dreamcast proves the derived class/vtable and base
-// construction (dc 0x14514c).
 VA_COMPGEN(0x0058e2e0, 0x21, SCALAR_DELETING_DTOR,
            CSingleSelectionNetMsgHandler)
 MAC_COMPGEN_ADDRESS(0x1755b0, 0x60, SCALAR_DELETING_DTOR, CSingleSelectionNetMsgHandler)
 
-// COMDAT pairing: CRequestHeroFaceReplyMsg's two-argument constructor
-// (message id 0x40c), the out-of-line copy of the header inline.
-// Canonical inline body and VA are above in this module.
+// Peek before dispatch. The popup handler consumes only the messages it handles.
 VA(0x0058e310, 0x21)
 DC_ADDRESS(0x1451a0, 0x48)
 MAC_ADDRESS(0x186068, 0x58)
@@ -9007,19 +8520,11 @@ CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 
 VA_COMPGEN(0x0057d130, 0x21, SCALAR_DELETING_DTOR, TSingleSelectionWindow)  // dc 0x1495e4
 
-// Register a player before assigning a map seat. OnNewPlayerMsg also
-// calls SetNewPlayerSlot for the host's advanced-options assignment.
-// When a new player lowers the shared game level, the lobby rechecks
-// map compatibility and clears Conflux choices if necessary.
+// Register the player before assigning a map seat. A lower common
+// installation level may make the current map or Conflux unavailable.
 //
-// Evidence: the two operations have separate entry points and signatures.
-// Chinese SoD 0x686cf0 fits add_new_player(CNetPlayerInfo*).
-// The three GetPlayerInPos calls each fall back to the computer bank.
-// GetDisplayTown (Dreamcast 8166, with HasMultipleTowns) and UpdateTown
-// (Dreamcast 7997) are the source's helpers: Complete +0x236 repeats the
-// HasRandomAlignment test across the GetDisplayTown boundary, and the reset
-// at +0x278 is UpdateTown expanded with CheckFaces still called. Mac computes
-// the 2/1/0 version index, then calls bitset<4>::test.
+// Chinese 0x686cf0 retains add_new_player separately from SetNewPlayerSlot.
+// Complete expands GetDisplayTown at +0x236 and UpdateTown at +0x278.
 VA(0x0058e700, 0x2F9)
 MAC_ADDRESS(0x186224, 0x1e8)
 void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
@@ -9052,8 +8557,8 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
                             player = netPlayerHandler.GetCompPlayerInPos(i);
                         if (player && GetDisplayTown(i) == eTownConflux) {
                             player->m_townType = eTownNeutral;
-                            // Mac 0:0x1863d8 passes the stored town, not a literal.
-                            UpdateTown(i, H3_ENUM_DECODE(TTownType, player->m_townType), false);
+                            // Mac 0x1863d8 reloads the field for UpdateTown.
+                            UpdateTown(i, player->m_townType, false);
                         }
                     }
                 }
@@ -9062,7 +8567,7 @@ void TSingleSelectionWindow::add_new_player(CNetPlayerInfo* playerInfo)
     }
 }
 
-// Mac retains this helper; its OnPlayerDroppedMsg calls it.
+// Mac OnPlayerDroppedMsg calls this helper before updating the player lists.
 MAC_ADDRESS(0x18640c, 0x3c)
 void TSingleSelectionWindow::remove_player(unsigned long dpid)
 {
@@ -9090,12 +8595,9 @@ t_install_level TSingleSelectionWindow::calc_max_common_install_level() const
     return static_cast<t_install_level>(level);
 }
 
-// ---------------------------------------------------------------------------
 VA_COMPGEN(0x0058fef0, 0x8D, VECTOR_COPY_CTOR, hero)
 
-// ---------------------------------------------------------------------------
-// The vector<GameSelectionHeadersStruct> machinery behind m_fileHeaders /
-// m_randomMapHeaders / SelectionHeaders.
+// Map list storage and the selection rows copied from it.
 VA_COMPGEN(0x0058ea70, 0x3B, VECTOR_DTOR, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x0058eab0, 0x21, VECTOR_SIZE, GameSelectionHeadersStruct)
@@ -9120,19 +8622,14 @@ VA_COMPGEN(0x0058fe40, 0x3B, VECTOR_UCOPY, t_scenario_state)
 
 VA_COMPGEN(0x00593f50, 0x259, IMPLICIT_COPY_CTOR, t_save_game_header)
 
-// The _Tree copy ctor NewSMapHeader's own copy calls for heroPlayerSetups.
+// Copy m_heroPlayerSetups with the surrounding NewSMapHeader.
 VA_COMPGEN(0x0058ff80, 0x31, TREE_CTOR, t_hero_customization)
 
 VA_COMPGEN(0x0058f750, 0x30A, IMPLICIT_COPY_ASSIGN, playerData)
 
 VA_COMPGEN(0x00591650, 0x318, STD_COPY_BACKWARD, gameselectionheadersstruct)
 
-// ---------------------------------------------------------------------------
-// SortMaps' six std::sort instantiations, one family per SortMaps arm
-// (BY_NAME, BY_PLAYERS, BY_VERSION, BY_SIZE, BY_VICTORY, BY_LOSS): _Sort_0,
-// _Sort, _Median, _Unguarded_partition and _Unguarded_insert, beside the
-// functors' operator()s.
-
+// Each sort column uses a separate comparison object.
 VA_COMPGEN(0x00590070, 0x331, STD_SORT_0,
            gameselectionheadersstruct_f_alpha_compare)  // SortMaps arm 0
 VA_COMPGEN(0x00590ad0, 0x324, STD_SORT_0,
@@ -9198,12 +8695,7 @@ VA_COMPGEN(0x00595b30, 0x2DF, STD_MEDIAN,
 VA_COMPGEN(0x00595e10, 0x204, STD_UNGUARDED_PARTITION,
            gameselectionheadersstruct_f_loss_compare)
 
-//   0x515480  20 B  bitset<4>::operator&=      - ICF-shared with bitset<10>
-//   0x58eae0  14 B  bitset<4>::flip()          - the only 4-bit bitset here
-//   0x58eaf0  21 B  bitset<4>::_Tidy(unsigned long)
-//   0x58eb60  75 B  _Tree<THeroID, t_hero_customization>::find
-//   0x58f0f0  23 B  _Tree<...>::lower_bound
-//   0x58f110  73 B  _Tree<...>::_Lbound
+// The four-bit AND assignment folds with the ten-bit terrain mask operation.
 VA_COMPGEN(0x00515480, 0x14, BITSET_AND_ASSIGN, Bitset4)
 
 VA_COMPGEN(0x0058eae0, 0xE, BITSET_FLIP, Bitset4)
@@ -9238,13 +8730,9 @@ VA_COMPGEN(0x00594220, 0x6C, VECTOR_COPY_CTOR, type_artifact_vector)
 
 VA_COMPGEN(0x0045c1a0, 0x28, BITSET_TIDY, Bitset156)
 
-// Retail TPlayerSlotAttributes::read and add_new_player (0x58e700) share the
-// four-bit feature test at 0x4cf960. The game TU expands it; this consumer
-// retains the native 52-byte body and its call to _Xran at 0x4d1850.
-// The same throw helper is called by SetupAdvancedOptions, OnBeginGame
-// and calc_max_common_install_level. Keep the unreachable post-throw epilogue within
-// the admitted extent.
-// These are the canonical <bitset> bodies, with no forced instantiation.
+// TPlayerSlotAttributes::read expands the four-bit feature test. The
+// copy retained for add_new_player calls _Xran, including the unreachable
+// return path after the throw in the claimed extent.
 VA_COMPGEN(0x004cf960, 0x34, BITSET_TEST, Bitset4)
 
 VA_COMPGEN(0x004d1850, 0xCB, BITSET_XRAN, Bitset4)
