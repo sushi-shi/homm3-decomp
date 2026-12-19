@@ -32,6 +32,19 @@ TLinkableObject::TLinkableObject(const TObjectType& objType, TRawIStream* pIStre
     read(pIStream, version);
 }
 
+// Evidence: Both fold by /OPT:ICF onto LIBCMT's ___init_collate
+// (h3maped 0x4f3345), which TLinkableObject's vtable slots reach; LINK
+// folds a C function only with out-of-line definitions.
+TLinkableObject* TLinkableObject::getPContainedObject()
+{
+    return NULL;
+}
+
+const TLinkableObject* TLinkableObject::getPContainedObject() const
+{
+    return NULL;
+}
+
 VA(0x0045927e, 0x17)
 void TLinkableObject::write(TRawOStream* pOStream, int version) const
 {

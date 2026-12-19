@@ -246,8 +246,8 @@ public:
     TLinkableObject(const TObjectType& objType);
     TLinkableObject(const TObjectType& objType, TRawIStream* pIStream, int version);
 
-    virtual TLinkableObject* getPContainedObject() { return NULL; }
-    virtual const TLinkableObject* getPContainedObject() const { return NULL; }
+    virtual TLinkableObject* getPContainedObject();
+    virtual const TLinkableObject* getPContainedObject() const;
 
     unsigned int getLinkID() const { return _m_linkID; }
     // A fresh id from the running counter, never the no-link id.
