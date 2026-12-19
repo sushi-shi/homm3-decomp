@@ -95,6 +95,10 @@ DATA(0x006782a4) signed char gSpellLimits[5] = { 5, 4, 3, 2, 1 };
 //     arriving    ^     gbArrow[2][0] = 18
 //     north (0)   |     route frame = 18 + 2
 //              previous
+//
+// Every entry is the outgoing direction plus 8 times the kind of turn:
+// 0 for a left turn of 45 to 135 degrees, 1 for straight on (and for a
+// reversal), 2 for a right turn of 45 to 135 degrees.
 DATA(0x006782ac) signed char gbArrow[8][8] = {
     { 8, 0, 0, 0, 8, 16, 16, 16 },
     { 17, 9, 1, 1, 1, 9, 17, 17 },

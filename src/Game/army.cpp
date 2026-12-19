@@ -44,6 +44,9 @@ DATA(0x0066086c) int giWalkingFrom2 = -1;
 DATA(0x00660870) int giWalkingTo = -1;
 DATA(0x00660874) int giWalkingTo2 = -1;
 // Walk around both halves of a double-wide creature in ring order.
+// The order lists the eight directions clockwise from 0, with 7 after
+// 2 and 6 after 5 (see get_clockwise); the index is its inverse, each
+// direction's place on that ring.
 DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
 DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
 DATA(0x00693858) int giWalkingYMod = 0;
