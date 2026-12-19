@@ -83,16 +83,12 @@ class CleanError(SystemExit):
 
 
 # --------------------------------------------------------------------------
-# Whole files. These headers are pure matching machinery: va.h holds the
-# annotation contract, domains.h the dual-build enum switch (its production
-# arm defines only macros, which the rules below resolve at each use), and
-# codewarrior_prefix.h is the CodeWarrior prefix file (empty for VC6). Every
-# `#include` of them is deleted.
+# The annotated source and the Classic Mac comparison have their own
+# headers. Neither is needed by the standalone Windows project.
 # --------------------------------------------------------------------------
 
 DROP_FILES = frozenset((
     "include/Game/va.h",
-    "include/Game/domains.h",
     "include/Game/codewarrior_prefix.h",
 ))
 DROP_INCLUDES = frozenset(Path(name).name for name in DROP_FILES)
@@ -114,8 +110,6 @@ RESOLVED_SWITCHES: dict[str, int | None] = {
     "HOMM3_SOURCE_OWNERSHIP": UNDEFINED,
     # The sanctioned non-retail RMG feature switch; retail leaves it off.
     "HOMM3_RMG_HOTFIX": UNDEFINED,
-    # domains.h's dual-build selector: VC6 takes the integer branch.
-    "H3_STRICT_ENUMS": 0,
 }
 
 # --------------------------------------------------------------------------
@@ -570,12 +564,6 @@ def _argument(index: int):
     return rule
 
 
-def _template(fmt: str):
-    def rule(args: list[str], _indent: str) -> str:
-        return fmt.format(*[_normalize(a) for a in args])
-    return rule
-
-
 def _memset(args: list[str], indent: str) -> str:
     destination, value, count, index = args
     d, i = wrap(destination), _normalize(index)
@@ -598,10 +586,6 @@ def _memset_local(args: list[str], indent: str) -> str:
             f"{indent}}}")
 
 
-def _cast(args: list[str], _indent: str) -> str:
-    return f"({_normalize(args[0])}){wrap(args[1])}"
-
-
 def _verify(args: list[str], _indent: str) -> str:
     return f"static_cast<void>({_normalize(args[0])})"
 
@@ -610,7 +594,7 @@ def _native_key(args: list[str], _indent: str) -> str:
     return wrap(args[0])
 
 
-# Keep in step with include/Game/va.h, include/Game/domains.h and include/Game/platform.h.
+# Keep in step with include/Game/va.h and include/Game/platform.h.
 CALL_RULES: dict[str, Rule] = {
     # va.h: address claims and delinker metadata expand to nothing.
     "VA": Rule("VA(addr, size)", 2, _drop),
@@ -631,23 +615,6 @@ CALL_RULES: dict[str, Rule] = {
     "MEMCPY": Rule("MEMCPY(dest, src, bytes, i)", 4, _memcpy),
     "MEMSET_LOCAL": Rule("MEMSET_LOCAL(dest, value, bytes, count, i)", 5, _memset_local,
                          eat_semicolon=True),
-    # domains.h, production (integer) arm.
-    "H3_AT": Rule("H3_AT(array, index)", 2, _template("{0}[{1}]")),
-    "H3_IDX": Rule("H3_IDX(value)", 1, _argument(0)),
-    "H3_ENUM_DECODE": Rule("H3_ENUM_DECODE(name, value)", 2, _cast),
-    "H3_ENUM_BEGIN": Rule("H3_ENUM_BEGIN(name)", 1, _template("enum {0} {{")),
-    "H3_ENUM_END": Rule("H3_ENUM_END(name)", 1, _template("}};")),
-    "H3_ENUM_BEGIN_SPLIT": Rule("H3_ENUM_BEGIN_SPLIT(name, storage)", 2, _template("enum {0} {{")),
-    "H3_ENUM_END_SPLIT": Rule("H3_ENUM_END_SPLIT(name, storage)", 2, _template("}};")),
-    "H3_ENUM_FORWARD": Rule("H3_ENUM_FORWARD(name)", 1, _template("enum {0}")),
-    "H3_ENUM_FORWARD_SPLIT": Rule("H3_ENUM_FORWARD_SPLIT(name, storage)", 2,
-                                  _template("enum {0}")),
-    "H3_ENUM_STORAGE": Rule("H3_ENUM_STORAGE(name, storage)", 2, _argument(1)),
-    "H3_ENUM_STORAGE_STEPPED": Rule("H3_ENUM_STORAGE_STEPPED(name, storage)", 2, _argument(1)),
-    "H3_ENUM_PARAM": Rule("H3_ENUM_PARAM(name, storage)", 2, _argument(1)),
-    "H3_ENUM_RETURN": Rule("H3_ENUM_RETURN(name, storage)", 2, _argument(1)),
-    "H3_ENUM_BITFIELD": Rule("H3_ENUM_BITFIELD(name, storage)", 2, _argument(1)),
-    "H3_ENUM_STEPPED": Rule("H3_ENUM_STEPPED(name)", 1, _drop),
     # platform.h: the Windows key code.
     "H3_NATIVE_KEY_CODE": Rule("H3_NATIVE_KEY_CODE(windowsCode, macCode)", 2, _native_key),
 }
@@ -657,7 +624,7 @@ WORD_RULES: dict[str, str] = {
     "OVERRIDE": DROPPED,
 }
 
-# Defined by the dropped headers' strict arms; no use may survive.
+# Reject remnants of the retired enum conversion wrappers.
 STRICT_ONLY_NAMES = frozenset((
     "H3EnumStorage", "H3SteppedEnumStorage", "H3EnumIndex", "H3OffsetEnum",
     "H3DecodeEnum",

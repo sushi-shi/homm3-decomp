@@ -3654,9 +3654,9 @@ void t_abstract_random_generator::read_weights()
 #endif
         type_obstacle_weight rule;
         rule.m_index = row - RMG_FIRST_DATA_ROW;
-        objectType = H3_ENUM_DECODE(TAdventureObjectType, atoi(values[RMG_PLACEMENT_COLUMN_OBJECT_TYPE]));
+        objectType = static_cast<TAdventureObjectType>(atoi(values[RMG_PLACEMENT_COLUMN_OBJECT_TYPE]));
         subtype = atoi(values[RMG_PLACEMENT_COLUMN_SUBTYPE]);
-        terrain = H3_ENUM_DECODE(TTerrainType, atoi(values[RMG_PLACEMENT_COLUMN_TERRAIN]));
+        terrain = static_cast<TTerrainType>(atoi(values[RMG_PLACEMENT_COLUMN_TERRAIN]));
 #if defined(HOMM3_RMG_HOTFIX)
         if (objectType < NOTHING || objectType >= ADVENTURE_OBJECT_TRAIT_COUNT
             || terrain < eTerrainDirt || terrain >= kNumTerrainTypes) {
@@ -3668,11 +3668,11 @@ void t_abstract_random_generator::read_weights()
         terrains.push_back(terrain);
         subtypes.push_back(subtype);
         for (terrain = eTerrainDirt; terrain <= eTerrainWater;
-             terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
+             terrain = static_cast<TTerrainType>(terrain + 1))
             rule.m_terrainScores[terrain] = atoi(values[terrain + RMG_PLACEMENT_COLUMN_TERRAIN_SCORES]);
         while (terrain < kNumTerrainTypes) {
             rule.m_terrainScores[terrain] = RMG_PLACEMENT_INVALID;
-            terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1);
+            terrain = static_cast<TTerrainType>(terrain + 1);
         }
         m_placementRules.push_back(rule);
         ++row;
@@ -3730,13 +3730,13 @@ void t_abstract_random_generator::read_weights()
         subtypesByType[objectTypes[index]][terrains[index]].push_back(subtypes[index]);
     }
     for (objectType = NOTHING; objectType < ADVENTURE_OBJECT_TRAIT_COUNT;
-         objectType = H3_ENUM_DECODE(TAdventureObjectType, objectType + 1)) {
+         objectType = static_cast<TAdventureObjectType>(objectType + 1)) {
         for (index = 0; index < m_objectPrototypes[objectType].size(); ++index) {
             properties = m_objectPrototypes[objectType][index];
             prototype = properties->m_prototype;
             properties->m_placementRule = NULL;
             for (terrain = eTerrainDirt; terrain < eTerrainRock;
-                 terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1)) {
+                 terrain = static_cast<TTerrainType>(terrain + 1)) {
                 if (prototype->getRecommendedTerrainMask()[terrain])
                     break;
             }
@@ -6536,7 +6536,7 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
     // Mac 0x240cf0..0x240cfc destroys the painter and its level map
     // before the following pass changes obstacle flags.
     {
-        TTerrainType terrain = H3_ENUM_DECODE(TTerrainType, rand() % 6);
+        TTerrainType terrain = static_cast<TTerrainType>(rand() % 6);
         type_random_map map(m_map.get_square(0, 0, level),
             m_map.get_width(), m_map.get_height(), 1);
         TTerrainPlacementOp brush(&map, terrain, RMG_BRUSH_STRENGTH);
@@ -10661,7 +10661,7 @@ void type_random_map_generator::createRoads()
     type_3d_point source;
     type_3d_point destination;
     type_map_square* item;
-    TRoadType roadType = H3_ENUM_DECODE(TRoadType, rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
+    TRoadType roadType = static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt);
 #if defined(HOMM3_RMG_HOTFIX)
     for (first = 0; first + 1 < m_roadTargets.size(); ++first)
 #else

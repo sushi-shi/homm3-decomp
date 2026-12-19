@@ -1,9 +1,8 @@
 #ifndef HOMM3_PLATFORM_H
 #define HOMM3_PLATFORM_H
 
-#include "codewarrior_prefix.h"
-
 #if defined(HOMM3_TARGET_MAC)
+#include "codewarrior_prefix.h"
 // The Windows reconstruction still mentions Windows SDK types. Import their
 // real declarations for compilation; this does not supply a Mac OS backend or
 // establish that a Windows platform class has the Mac retail layout.
@@ -84,18 +83,6 @@ extern "C" void showMacPlatformMessage(const char* message, const char* title);
 #define H3_NATIVE_KEY_CODE(windowsCode, macCode) (windowsCode)
 #endif
 
-// Game data files are little endian; PowerPC loads them byte-reversed.
-// The in-place forms decode a just-read buffer; on x86 they are no statement.
-#if defined(__POWERPC__)
-#define LITTLE_ENDIAN_LONG(value) __lwbrx(&(value), 0)
-#define LITTLE_ENDIAN_SHORT(value) __lhbrx(&(value), 0)
-#define DECODE_LITTLE_ENDIAN_LONG(value) ((value) = __lwbrx(&(value), 0))
-#define DECODE_LITTLE_ENDIAN_SHORT(value) ((value) = __lhbrx(&(value), 0))
-#else
-#define LITTLE_ENDIAN_LONG(value) (value)
-#define LITTLE_ENDIAN_SHORT(value) (value)
-#define DECODE_LITTLE_ENDIAN_LONG(value)
-#define DECODE_LITTLE_ENDIAN_SHORT(value)
-#endif
+#include "byteorder.h"
 
 #endif

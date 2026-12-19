@@ -293,7 +293,7 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
 
     for (i = WOOD; i < GOLD; i++) {
         amount = price * 2
-            / get_market_value(H3_ENUM_DECODE(EGameResource, i));
+            / get_market_value(static_cast<EGameResource>(i));
         if (amount > gpCurPlayer->resources[i])
             continue;
         value = static_cast<long>(static_cast<double>(amount)
@@ -302,7 +302,7 @@ static long get_artifact_purchase_price(TArtifact artifact, long market_count,
             continue;
         bestPrice = amount;
         bestValue = value;
-        best_resource = H3_ENUM_DECODE(EGameResource, i);
+        best_resource = static_cast<EGameResource>(i);
     }
     return bestPrice;
 }
@@ -2045,7 +2045,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
         ++artifactCount;
         // The loop walks ordinal storage; type_artifact consumes the
         // artifact enum at this revision boundary.
-        type_artifact artifact(H3_ENUM_DECODE(TArtifact, artifactId));
+        type_artifact artifact(static_cast<TArtifact>(artifactId));
         totalArtifactValue +=
             AI_get_value_of_artifact(artifact, whichPlayer);
     }
@@ -3173,7 +3173,7 @@ MAC_ADDRESS(0x144718, 0x2c)
 DC_LOC(2879, 3)
 static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
-    TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
+    TCreatureType creature = static_cast<TCreatureType>(cell->objectIndex);
     short amount = static_cast<short>(cell->extraInfo);
     return value_of_recruiting(current_hero, creature, amount);
 }

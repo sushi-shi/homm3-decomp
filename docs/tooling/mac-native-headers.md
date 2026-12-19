@@ -136,24 +136,18 @@ Another object-data probe confirmed that `#pragma pack(push, 1)` gives a
 `char`/`int` record size of 5 and `#pragma pack(pop)` restores its size to 8.
 These pragmas need no target-specific replacement. No test suites were run.
 
-With compiler spelling compatibility and Microsoft extensions enabled,
-`include/Game/hero.h` now compiles with the native SDK. Its five enum-bitfield
-return errors are resolved with the existing `H3_ENUM_DECODE` convention from
-`codex/name-disguise-creature-bounds` (`693a49b0`). That branch already used
-this macro in `GetArtifactDefender`. Its `include/Game/domains.h` was reused without
-modification; the broader typed-domain migration was not imported.
-
-CodeWarrior presents these bitfield reads as narrow integer values. The shared
-macro converts them to the declared enum return type while preserving member
-types and layout. The five getter returns now use:
+CodeWarrior presents packed enum bit fields as narrow integers. The
+five getters below convert the number to the declared return type while
+keeping the on-disk fields and their alignment. The original native SDK
+probe used a macro. The shared header now spells each conversion directly.
 
 | Getter | Expression |
 | --- | --- |
-| `GetArtifactDefender` | `H3_ENUM_DECODE(TCreatureType, m_artifactInfo.m_guard)` |
-| `GetArtifactPrice` | `H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.m_price)` |
-| `GetGardenResource` | `H3_ENUM_DECODE(EGameResource, mystic_garden_info.resource)` |
-| `GetWagonResource` | `H3_ENUM_DECODE(EGameResource, m_wagonInfo.m_resource)` |
-| `get_windmill_resource` | `H3_ENUM_DECODE(EGameResource, m_windmillInfo.m_resource)` |
+| `GetArtifactDefender` | `static_cast<TCreatureType>(artifact_info.guard)` |
+| `GetArtifactPrice` | `static_cast<ArtifactPrices>(artifact_info.price)` |
+| `GetGardenResource` | `static_cast<EGameResource>(mystic_garden_info.resource)` |
+| `GetWagonResource` | `static_cast<EGameResource>(wagon_info.resource)` |
+| `get_windmill_resource` | `static_cast<EGameResource>(wind_mill_info.resource)` |
 
 This verifies header compilation, not Windows byte matching or successful compilation of
 all admitted hero bodies with their complete include prefix.

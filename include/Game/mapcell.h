@@ -10,7 +10,6 @@
 
 #include "armygrp.h"
 #include "artifact.h"
-#include "domains.h"
 #include "herospec.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
@@ -852,7 +851,7 @@ public:
     // here (Mac 0x128d44..0x128d6c). setObjectType uses it to choose a
     // terrain-appropriate template. Map serialization omits this cache.
     // Original member spelling is unknown.
-    std::bitset<kNumTerrainTypes> m_recommendedTerrainMask;
+    TTerrainMask m_recommendedTerrainMask;
     // loadObjectType stores one full dword at +0x38. A scalar preserves
     // that field and its single generated copy; no alternative view exists.
     TAdventureObjectType Type;
@@ -1407,14 +1406,14 @@ DC_ADDRESS(0x09c780, 0xa)
 DC_LOC(928, 2)
 inline TCreatureType ExtraInfoUnion::GetArtifactDefender() const
 {
-    return H3_ENUM_DECODE(TCreatureType, artifact_info.guard);
+    return static_cast<TCreatureType>(artifact_info.guard);
 }
 
 DC_ADDRESS(0x09c78c, 0xc)
 DC_LOC(933, 2)
 inline ArtifactPrices ExtraInfoUnion::GetArtifactPrice() const
 {
-    return H3_ENUM_DECODE(ArtifactPrices, artifact_info.price);
+    return static_cast<ArtifactPrices>(artifact_info.price);
 }
 
 DC_ADDRESS(0x09c798, 0xa)
@@ -1517,7 +1516,7 @@ DC_ADDRESS(0x09c84c, 0xc)
 DC_LOC(1023, 2)
 inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
 {
-    return H3_ENUM_DECODE(EGameResource, mystic_garden_info.resource);
+    return static_cast<EGameResource>(mystic_garden_info.resource);
 }
 
 // Original SetGarden, MapCell.h:1028..1032.
@@ -1693,7 +1692,7 @@ DC_ADDRESS(0x09c970, 0xc)
 DC_LOC(1161, 2)
 inline enum EGameResource ExtraInfoUnion::GetWagonResource() const
 {
-    return H3_ENUM_DECODE(EGameResource, wagon_info.resource);
+    return static_cast<EGameResource>(wagon_info.resource);
 }
 
 DC_ADDRESS(0x09c97c, 0xa)
@@ -1780,7 +1779,7 @@ DC_ADDRESS(0x09c9e4, 0xc)
 DC_LOC(1235, 2)
 inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
-    return H3_ENUM_DECODE(EGameResource, wind_mill_info.resource);
+    return static_cast<EGameResource>(wind_mill_info.resource);
 }
 
 DC_ADDRESS(0x09c9f0, 0x24)

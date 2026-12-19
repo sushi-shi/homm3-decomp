@@ -382,7 +382,7 @@ type_speed_catagory type_AI_combat_data::get_catagory(
         speed = const_slow;
     if (wall_speed_limit > speed && !(traits->attributes & creatureFlyingArmy))
         speed = wall_speed_limit;
-    return H3_ENUM_DECODE(type_speed_catagory, speed);
+    return static_cast<type_speed_catagory>(speed);
 }
 
 VA(0x00424880, 0xDB)

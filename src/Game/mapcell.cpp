@@ -1856,12 +1856,12 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                 return -1;
             // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
             thisBox.SecondarySkills[x].type =
-                H3_ENUM_DECODE(TSecondarySkill, char_buffer);
+                static_cast<TSecondarySkill>(char_buffer);
             count = infile->read(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
             thisBox.SecondarySkills[x].level =
-                H3_ENUM_DECODE(TSkillMastery, char_buffer);
+                static_cast<TSkillMastery>(char_buffer);
         }
     }
 
@@ -1901,7 +1901,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             count = infile->read(&char_buffer, sizeof(char_buffer));
             if (count < sizeof(char_buffer))
                 return -1;
-            thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, char_buffer);
+            thisBox.Spells[x] = static_cast<SpellID>(char_buffer);
         }
     }
 
@@ -2217,12 +2217,12 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
             return -1;
         // Mac 0x12298c..0x1229d8 stores enum words directly after each read.
         thisBox.SecondarySkills[x].type =
-            H3_ENUM_DECODE(TSecondarySkill, char_buffer);
+            static_cast<TSecondarySkill>(char_buffer);
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
         thisBox.SecondarySkills[x].level =
-            H3_ENUM_DECODE(TSkillMastery, char_buffer);
+            static_cast<TSkillMastery>(char_buffer);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2243,7 +2243,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
-        thisBox.Spells[x] = H3_ENUM_DECODE(SpellID, char_buffer);
+        thisBox.Spells[x] = static_cast<SpellID>(char_buffer);
     }
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -2359,7 +2359,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             std::vector<TSecondarySkill> candidates;
             for (TSecondarySkill skill = eSecSkillPathfinding;
                  skill < kNumSecSkills;
-                 skill = H3_ENUM_DECODE(TSecondarySkill, skill + 1)) {
+                 skill = static_cast<TSecondarySkill>(skill + 1)) {
                 if (!gpGame->m_ssDisabled[skill])
                     candidates.push_back(skill);
             }
@@ -2375,7 +2375,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
             std::vector<SpellID> candidates;
             for (SpellID spell = eSpellSummonBoat;
                  spell < kNumSpells;
-                 spell = H3_ENUM_DECODE(SpellID, spell + 1)) {
+                 spell = static_cast<SpellID>(spell + 1)) {
                 if (akSpellTraits[spell].m_school != const_invalid_school
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
@@ -2706,10 +2706,9 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             monster.Artifact =
-                H3_ENUM_DECODE(TArtifact, read_char(infile));
+                static_cast<TArtifact>(read_char(infile));
         } else {
-            monster.Artifact = H3_ENUM_DECODE(
-                TArtifact, read_short(infile));
+            monster.Artifact = static_cast<TArtifact>(read_short(infile));
         }
 
         if (ListSize < 4000) {
@@ -2842,7 +2841,7 @@ int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
         thisMonster.ResQty[x] = int_buffer;
     }
 
-    thisMonster.Artifact = H3_ENUM_DECODE(TArtifact, read_uchar(infile));
+    thisMonster.Artifact = static_cast<TArtifact>(read_uchar(infile));
     if (thisMonster.Artifact == (eArtifactNone & 0xff))
         thisMonster.Artifact = eArtifactNone;
     return 0;
@@ -3219,10 +3218,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 hero_data->artifacts[x].type =
-                    H3_ENUM_DECODE(TArtifact, read_char(infile));
+                    static_cast<TArtifact>(read_char(infile));
             } else {
-                hero_data->artifacts[x].type = H3_ENUM_DECODE(
-                    TArtifact, read_short(infile));
+                hero_data->artifacts[x].type = static_cast<TArtifact>(read_short(infile));
             }
         }
 
@@ -3231,10 +3229,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 hero_data->backpack[x].type =
-                    H3_ENUM_DECODE(TArtifact, read_char(infile));
+                    static_cast<TArtifact>(read_char(infile));
             } else {
-                hero_data->backpack[x].type = H3_ENUM_DECODE(
-                    TArtifact, read_short(infile));
+                hero_data->backpack[x].type = static_cast<TArtifact>(read_short(infile));
             }
         }
 
@@ -3580,7 +3577,7 @@ void NewfullMap::read_hero_placeholder(TAbstractFile* infile, CObject* tempObjec
     placeholder.m_owner = read_char(infile);
 
     // Mac 0x125e58 and Windows 0x502fe1 widen the serialized ID unsigned.
-    placeholder.m_heroId = H3_ENUM_DECODE(THeroID, read_uchar(infile));
+    placeholder.m_heroId = static_cast<THeroID>(read_uchar(infile));
     if (placeholder.m_heroId
             == t_hero_placeholder::HERO_ID_BY_POWER_RATING) {
         placeholder.m_heroId = eHeroNone;

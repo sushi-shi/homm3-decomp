@@ -170,7 +170,7 @@ casts:static narrowing	*	*	width conversion into a DC-proven byte/short field, a
 casts:static int/long	*	*	floating-to-integer conversions retail calls __ftol for, and int/long/__int64 widening of DC-typed operands; the cast marks the conversion point retail computes (docs/cleanup/casts.md)
 casts:static floating	*	*	integer-to-floating promotion where retail computes in the FPU (fild) or in float precision; the cast fixes float versus double (docs/cleanup/casts.md)
 casts:static unsigned	*	*	signed-to-unsigned conversion retail compiles as an unsigned comparison, shift or division (jb/ja, shr), mostly a stream byte count against sizeof or a pixel coordinate (docs/cleanup/casts.md)
-casts:static class/typedef	*	*	conversions to the project's fixed-width and template typedefs (domains.h Enum/Storage, s32/s64, abstractfile.h T, LPCTSTR/HWND at MFC calls) (docs/cleanup/casts.md)
+casts:static class/typedef	*	*	conversions to the project's fixed-width and template typedefs (s32/s64, abstractfile.h T, LPCTSTR/HWND at MFC calls) (docs/cleanup/casts.md)
 casts:static void	include/Game/va.h	*HOMM3_RELEASE_VERIFY*	the release-elided VERIFY evaluates and discards its expression (docs/cleanup/levers.md)
 casts:dynamic	src/*Editor/*	*	the editors' object model uses RTTI (their /GR profiles); dynamic_cast selects the map object, hero or bonus subclass (docs/cleanup/casts.md)
 casts:const	*	*	a const view passed to an interface the native symbols give non-const (hero/army/town members, char* text tables, C and MFC APIs taking non-const pointers) (docs/cleanup/casts.md)
@@ -411,3 +411,43 @@ gotos:goto	src/Editor/MapValidation.cpp	*goto reachable;*	finding a reachable ad
 casts:static enum	src/Game/philai.cpp	*CalcTerrainCost(cell, 0, 9999, static_cast<TSkillMastery>(skill),	The map appraisal iterates mastery indices and indexes extraMovement with them. The original CalcTerrainCost public at DC 0x9f034 takes TSkillMastery.
 profiles:game_o2_mt_gr_windows_string	config/units.toml	genericresource: game_o2_mt_gr_windows_string (/FIiostream.h /FIstring)	The game's genericresource object runs the <string> guard at 0x4d5b80 that the forced header supplies, as font, sample and resource do, while neither editor's Libraries copy of genericresource runs one (no initializer in either editor's link; lane IM2, docs/reference/link-layout.md) The provisional shared stream prefix is described in docs/vc6/runtime-link.md.
 locals	src/Editor/rmg.cpp	*unusedPlayerFlags*	the original's unread player array: h3maped clears 8 bytes at its frame slot and never reads them, and Mac 0x24eb04..0x24eb34 bzeroes it between legalAlignments and mainTowns (writeMapHeader)
+casts:static enum	include/Game/mapcell.h	*static_cast<TCreatureType>(artifact_info.guard)*	The artifact guard and price occupy packed fields. CodeWarrior reads them as integers.
+casts:static enum	include/Game/mapcell.h	*static_cast<ArtifactPrices>(artifact_info.price)*	The artifact guard and price occupy packed fields. CodeWarrior reads them as integers.
+casts:static enum	include/Game/mapcell.h	*static_cast<EGameResource>(mystic_garden_info.resource)*	The object stores a resource number in a bit field. The getter returns a resource ID.
+casts:static enum	include/Game/mapcell.h	*static_cast<EGameResource>(wagon_info.resource)*	The object stores a resource number in a bit field. The getter returns a resource ID.
+casts:static enum	include/Game/mapcell.h	*static_cast<EGameResource>(wind_mill_info.resource)*	The object stores a resource number in a bit field. The getter returns a resource ID.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TAdventureObjectType>(atoi(values[[]RMG_PLACEMENT_COLUMN_OBJECT_TYPE]))*	The placement table stores numeric IDs as text. Convert the atoi result to the column type.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TTerrainType>(atoi(values[[]RMG_PLACEMENT_COLUMN_TERRAIN]))*	The placement table stores numeric IDs as text. Convert the atoi result to the column type.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TAdventureObjectType>(objectType + 1)*	Increment the enum cursor through the contiguous placement table indices.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TTerrainType>(terrain + 1)*	Increment the enum cursor through the contiguous placement table indices.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TTerrainType>(rand() % 6)*	The generator draws one of the first six terrain types by number.
+casts:static enum	src/Editor/rmg.cpp	*static_cast<TRoadType>(rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt)*	The random offset selects a road type starting at dirt, excluding the empty road value.
+casts:static enum	src/Game/ai_combat.cpp	*static_cast<type_speed_catagory>(speed)*	The speed evaluator bounds the integer category before returning it as an enum.
+casts:static enum	src/Game/ai_player.cpp	*static_cast<type_building_id>(building + 1)*	Continue the sweep through consecutive building IDs. Addition promotes the index to int.
+casts:static enum	src/Game/ai_player.cpp	*static_cast<type_building_id>(bestBuilding)*	The score search stores an integer result, then asks the chosen town for the cost and purchase by building ID.
+casts:static enum	src/Game/ai_player.cpp	*static_cast<EGameResource>(source)*	The trade matrix uses integer counters for rows and columns. get_trade_ratio takes two resource IDs.
+casts:static enum	src/Game/ai_player.cpp	*static_cast<EGameResource>(dest)*	The trade matrix uses integer counters for rows and columns. get_trade_ratio takes two resource IDs.
+casts:static enum	src/Game/game.cpp	*static_cast<THeroID>(read_uchar(infile))*	The file format specifies a one- or two-byte ID. Preserve the width and signedness of the reader at each site.
+casts:static enum	src/Game/game.cpp	*static_cast<THeroID>(read_short(infile))*	The file format specifies a one- or two-byte ID. Preserve the width and signedness of the reader at each site.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TSecondarySkill>(char_buffer)*	The map reader reuses the same byte buffer for the skill, mastery and spell fields of a reward.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TSkillMastery>(char_buffer)*	The map reader reuses the same byte buffer for the skill, mastery and spell fields of a reward.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<SpellID>(char_buffer)*	The map reader reuses the same byte buffer for the skill, mastery and spell fields of a reward.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TSecondarySkill>(skill + 1)*	Advance the skill or spell index during the availability scan.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<SpellID>(spell + 1)*	Advance the skill or spell index during the availability scan.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TArtifact>(read_char(infile))*	The map and save readers decode equipment, backpack or monster reward IDs from fields of different widths.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TArtifact>(read_uchar(infile))*	The map and save readers decode equipment, backpack or monster reward IDs from fields of different widths.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<TArtifact>(read_short(infile))*	The map and save readers decode equipment, backpack or monster reward IDs from fields of different widths.
+casts:static enum	src/Game/mapcell.cpp	*static_cast<THeroID>(read_uchar(infile))*	The placeholder uses a one-byte hero ID.
+casts:static enum	src/Game/philai.cpp	*static_cast<EGameResource>(i)*	Use the resource table index as a market ID and remember the best ID.
+casts:static enum	src/Game/philai.cpp	*static_cast<TArtifact>(artifactId)*	The AI appraises a numbered artifact by constructing a typed artifact from the ID.
+casts:static enum	src/Game/philai.cpp	*static_cast<TCreatureType>(cell->objectIndex)*	On a monster cell the object index identifies the creature.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TSeerRewardType>(read_uchar(infile))*	The seer reward record uses an unsigned byte for this tag or ID in this format.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<SpellID>(read_uchar(infile))*	The seer reward record uses an unsigned byte for this tag or ID in this format.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TArtifact>(read_uchar(infile))*	The seer reward record uses an unsigned byte for this tag or ID in this format.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TCreatureType>(read_uchar(infile))*	The seer reward record uses an unsigned byte for this tag or ID in this format.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<EGameResource>(read_char(infile))*	The reward tag selects the interpretation of a one-byte resource, skill or mastery field.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TPrimarySkill>(read_char(infile))*	The reward tag selects the interpretation of a one-byte resource, skill or mastery field.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TSecondarySkill>(read_char(infile))*	The reward tag selects the interpretation of a one-byte resource, skill or mastery field.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TSkillMastery>(read_char(infile))*	The reward tag selects the interpretation of a one-byte resource, skill or mastery field.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TArtifact>(read_short(infile))*	The expansion format widens this reward ID to a signed 16-bit field.
+casts:static enum	src/Game/seerhut.cpp	*static_cast<TCreatureType>(read_short(infile))*	The expansion format widens this reward ID to a signed 16-bit field.

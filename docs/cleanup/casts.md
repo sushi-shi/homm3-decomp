@@ -65,7 +65,7 @@ statements (bytes change, score holds at its MAX 98.81%).
 | static int/long (446) | Floating-to-integer conversions (`__ftol`) and int/long/`__int64` widening of DC-typed operands. |
 | static floating (333) | Integer-to-floating promotions where retail computes in the FPU or in float precision. |
 | static unsigned (165) | Conversions retail compiles as unsigned comparisons, shifts or divisions (stream byte counts against `sizeof`, pixel coordinates). |
-| static class/typedef (79) | The project's typedef and template conversions (`domains.h` `Enum`/`Storage`, `s32`/`s64`, `abstractfile.h` `T`, `LPCTSTR`/`HWND`). |
+| static class/typedef (79) | The project's typedef and template conversions (`s32`/`s64`, `abstractfile.h` `T`, `LPCTSTR`/`HWND`). |
 | static void (2) | `HOMM3_RELEASE_VERIFY` discarding its expression. |
 | dynamic (223) | The editors' object model uses RTTI under their `/GR` profiles. |
 | const (93) | A const view passed to an interface the native symbols give non-const (hero/army/town members, `char*` text tables, C and MFC APIs). |
