@@ -31,6 +31,7 @@ enum type_map_water {
     RMG_WATER_RANDOM = 3
 };
 
+// The map format the generator writes.
 enum type_release_version {
     RMG_MAP_RESTORATION_OF_ERATHIA = 0,
     RMG_MAP_ARMAGEDDONS_BLADE = 1,
@@ -66,8 +67,12 @@ public:
     type_release_version m_mapVersion;   // +0x4c
 
     type_map_generator(int width, int height, int levels);
-    // Chinese SoD at 0x67ce70 and 0x67ced0 writes the two count pairs.
-    // The setter names are inferred from the order of the linker jumps.
+    // The requested numbers of computer and human players and of their
+    // teams.
+    //
+    // Evidence: Chinese SoD at 0x67ce70 and 0x67ced0 writes the two count
+    // pairs. The setter names are inferred from the order of the linker
+    // jumps (docs/reference/header-boundaries.md).
     void set_computer_positions(int players, int teams)
     {
         m_computerPlayerCount = players;
