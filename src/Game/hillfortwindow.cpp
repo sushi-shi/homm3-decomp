@@ -38,6 +38,9 @@ static const char* const g_upgradeAllIconNames[3] = {
     "aphlf4y.def", "aphlf4g.def", "aphlf4r.def"
 };
 
+// The share of an upgrade's gold cost the Hill Fort charges, by creature
+// level 0 to 6 (levels 1 to 7): level / 4, never above 1. The window and
+// the AI scale only the gold; other resources cost the full amount.
 DATA(0x0063eb4c)
 const float hill_fort_discount[7] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f

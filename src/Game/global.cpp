@@ -123,6 +123,11 @@ DATA(0x006989f0) eNetGameType iMPNetProtocol = MP_SINGLE;
 // Dead in retail (never read; confirmed in Complete): Legacy secondary
 // skill multipliers for no skill, Basic, Advanced and Expert.
 //
+// Logistics and archery are 1 plus the bonuses hero.cpp still uses
+// (0.1, 0.2, 0.3 and 0.1, 0.25, 0.5). The AI archery row is 1 plus 0.4
+// times the archery bonus. Navigation adds thirds, written 1.33 and 1.66;
+// the live sea movement comes from movement.txt instead.
+//
 // Evidence: All four rows match Dreamcast, including the AI archery row.
 DATA(0x006782ec) float gfSSLogisticsMod[kNumMasteries + 1] = { 1.0f, 1.1f, 1.2f, 1.3f };
 DATA(0x006782fc) float gfSSNavigationMod[kNumMasteries + 1] = { 1.0f, 1.33f, 1.66f, 2.0f };
@@ -139,6 +144,13 @@ DATA(0x0067833c) int giDeferObjDrawX = -1;
 DATA(0x00678340) int giDeferObjDrawY = -1;
 
 // Marketplace count selects the row entry for each kind of trade.
+// With n marketplaces, from 1 to 10:
+//
+//   resources    0.05 * (n + 1), at most 0.5
+//   artifacts    0.05 * (n + 3), at most 0.6, the resource rate + 0.1
+//   creatures    0.1 * n + 0.2, plus 0.05 when n is even, at most 1.0
+//
+// The creature rate thus rises by 0.15 and 0.05 in turn.
 DATA(0x00678344) float fTradingPostEfficency[11] = {
     0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f
 };

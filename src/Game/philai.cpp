@@ -1016,6 +1016,8 @@ long hero::get_value_of_skill(TSecondarySkill skill, TSkillMastery level) const
 // Both fractions count all passable non-rock cells in the denominator.
 // Each Pathfinding entry counts land still costing over 100 movement
 // points at that skill level. Water contributes only to the water share.
+// AI_examine_map recomputes all four for each new or loaded game; the
+// initial 1.0 values are only defaults.
 DATA(0x00681860)
 static double g_aiPathfindingMapFactor[eMasteryExpert] = {1.0, 1.0, 1.0};
 DATA(0x00681878)

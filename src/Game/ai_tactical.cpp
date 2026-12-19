@@ -14,6 +14,12 @@
 #include "spells.h"
 #include "terrain.h"
 
+// AI_value_of_morale and AI_value_of_luck weigh one point of morale or
+// luck as these fractions of an army's value. The bad morale weight is
+// -1/12 to four places, the chance per point that a stack loses its
+// turn (CheckApplyBadMorale). The good weights are not the 1/24 chance
+// per point of an extra move or of double damage.
+//
 // Evidence: The four weights precede time_ratios in .rdata.
 // AI_value_of_luck at 0x435960 widens two floats before the call,
 // while AI_value_of_morale reads doubles.

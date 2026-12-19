@@ -5114,6 +5114,16 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
                                    int numGroups2, TCreatureType monType3,
                                    int numMons3, int numGroups3)
 {
+    // The number of monster stacks, before the random step below, from
+    // the hero's army value over the monsters':
+    //
+    //   ratio    < 0.5  < 0.67  < 1  < 1.5  < 2  otherwise
+    //   stacks     7      6      5     4     3      2
+    //
+    // The bound for n stacks is (7 - n) / 2 up to five stacks and
+    // 2 / (n - 3) from five up, so the bounds for n and 10 - n are
+    // reciprocal. The loop stops at three stacks and never reads the
+    // first entry, 3.0.
     DATA(0x006776e0) static double threshold[6] = { 3.0, 2.0, 1.5, 1.0, 0.67, 0.5 };
     DATA(0x0063df94) static const int reorder_map[armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT][armyGroup::ARMY_GROUP_SLOT_COUNT] = {
         {

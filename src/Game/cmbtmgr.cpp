@@ -444,6 +444,9 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::WallObstacleI
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
+// Combat animation delays are multiplied by this, by the speed setting.
+// Each faster setting scales them by about 0.63, the square root of 0.4,
+// so two steps give 0.4.
 DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.63f, 0.4f };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::ArcherTraits[kNumTownTypes] = {
     { eCreatureLightCrossbowman, 780, 238, 648, 566, 596, 80, "plcbowx.def" },

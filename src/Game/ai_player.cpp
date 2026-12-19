@@ -4160,6 +4160,9 @@ MAC_ADDRESS(0x0361f4, 0x240)
 DC_LOC(4670, 50)
 bool type_AI_player::hire_heroes()
 {
+    // By difficulty d, 0 (Easy) to 4: a computer player hires up to
+    // d + 2 heroes, and none beyond its first once the live computer
+    // players hold 8 + 3 * d heroes together.
     DATA(0x00660518) static long hero_limits[5] = { 2, 3, 4, 5, 6 };
     DATA(0x0066052c) static long global_limits[5] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];

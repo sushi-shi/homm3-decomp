@@ -107,6 +107,20 @@ enum ECompleteDrawFps {
 DATA(0x0065f690) static int g_completeDrawFpsFrame = -1;
 
 // Each neighbor contributes one bit to the shroud sprite index.
+//
+// All 256 entries follow three rules:
+//   - a corner bit counts only when both edge bits beside it are set;
+//     otherwise the entry is the one without that corner, which leaves
+//     47 shapes.
+//   - a shape and its left-right mirror name the same frame of
+//     tshre.def; one of the pair adds 100, which DrawShroud draws
+//     flipped. A shape that is its own mirror has one unflipped frame.
+//   - the one exception to the first rule: an L of two edges and the
+//     corner between them, with both corners at the ends of the L also
+//     set, takes the frame two further on (14 and 15 instead of 12 and
+//     13), in all four turns. These are the eight entries 0x76, 0xb3,
+//     0xd9, 0xec, 0xf3, 0xf6, 0xf9 and 0xfc.
+// Entry 0xff, every neighbor unseen, is 0: DrawShroud draws a star tile.
 DATA(0x0065f694) static unsigned char g_cloudType[256] = {
     11, 7, 8, 129, 9, 10, 128, 33,
     108, 29, 30, 32, 28, 133, 34, 22,

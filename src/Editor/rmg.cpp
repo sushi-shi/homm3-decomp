@@ -704,7 +704,9 @@ static int getRmgDistance(type_2d_point first, type_2d_point second)
 }
 
 // The value of one creature reward per creature level, the base of the
-// Pandora's box creature treasures.
+// Pandora's box creature treasures, indexed by the 0-based level i. The
+// steps between entries are 2000, 2000, 3000, 4000, 5000 and 6000: from
+// i = 1 on, entry i is 6000 + 500 * i * (i + 1).
 //
 // Evidence: Seven signed dwords at 0x6824e0, after g_rmgTerrainTownChoices
 // in retail .data (behind 0x682450) and before g_rmgDirectionCosines
@@ -722,6 +724,14 @@ namespace {
 //         24
 //   16     .     0
 //          8
+//
+// Every entry is the cosine or sine rounded to four places, except the
+// four entries of each table that are +-0.9807: cos 11.25 is 0.98079,
+// cut there rather than rounded to 0.9808.
+//
+// Evidence: Every pinned build that has the generator has 0.9807, from
+// Restoration of Erathia 1.4 and Armageddon's Blade 2.0 to the GOG
+// releases and the map editors.
 DATA(0x00682500)
 double g_rmgDirectionCosines[RMG_RADIAL_DIRECTION_COUNT] = {
     1.0, 0.9807, 0.9239, 0.8315, 0.7071, 0.5556, 0.3827, 0.1951,
