@@ -84,14 +84,35 @@ class CleanError(SystemExit):
 
 # --------------------------------------------------------------------------
 # The annotated source and the Classic Mac comparison have their own
-# headers. Neither is needed by the standalone Windows project.
+# headers. The standalone Windows project needs neither's content; the
+# annotation header stays as an empty stand-in (STAND_INS).
 # --------------------------------------------------------------------------
 
 DROP_FILES = frozenset((
-    "include/Game/va.h",
     "include/Game/codewarrior_prefix.h",
 ))
 DROP_INCLUDES = frozenset(Path(name).name for name in DROP_FILES)
+
+# Headers written with this text instead of their own, every `#include` of
+# them kept. VC6 gives each header it opens a symbol handle, and register
+# allocation follows the handles modulo 64 (docs/vc6/handle-period.md): with
+# va.h's handle gone, TCampaignBrief's constructor and Victor's
+# victorClearBits compile to other code, and every later `$SG`/`$L` counter
+# moves. The annotation macros themselves cost no handle, so an empty
+# header keeps the generated tree's handles the matching tree's.
+STAND_INS: dict[str, str] = {
+    "include/Game/va.h": (
+        "// va.h - intentionally empty.\n"
+        "//\n"
+        "// The decomp branch keeps its address annotations here. Visual C++ 6.0\n"
+        "// numbers every header it opens, and the numbers steer its register\n"
+        "// allocation: without this header two functions (TCampaignBrief's\n"
+        "// constructor, Victor's victorClearBits) compile differently from the\n"
+        "// original game, so every file that included it still does.\n"
+        "#ifndef HOMM3_VA_H\n"
+        "#define HOMM3_VA_H\n"
+        "#endif\n"),
+}
 
 # --------------------------------------------------------------------------
 # Conditional switches resolved to the retail Windows build. A value of None
@@ -1096,6 +1117,11 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
             continue
         if relative in DROP_FILES:
             raise CleanError(f"a dropped header is still reached: {relative}")
+        if relative in STAND_INS:
+            result.files[relative] = STAND_INS[relative]
+            result.per_file[relative] = collections.Counter({"stand-in header": 1})
+            result.counts["stand-in header"] += 1
+            continue
         source = (repo / relative).read_text()
         if relative.split("/", 1)[0] in ("src", "include"):
             result.dead_code.extend(dead_code_findings(source, relative))
@@ -1126,6 +1152,9 @@ def build_tree(repo: Path, policy: CommentPolicy | None = None) -> Result:
                 result.unreached.append(relative)
     for relative, text in result.files.items():
         found = residue_in_text(text, policy.keep_offsets)
+        if relative in STAND_INS:
+            # The generator's own text: its comment is written, not classified.
+            found.pop("comment the classifier would change", None)
         if found:
             result.residue[relative] = found
     return result
