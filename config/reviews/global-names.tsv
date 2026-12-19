@@ -381,7 +381,7 @@ g_constCreatureOfferings	no-compatible-dc-ref
 g_questTextA	no-compatible-dc-ref	
 g_questTextB	no-compatible-dc-ref	
 g_mapFileName	no-compatible-dc-ref		Complete 0x683238 (char[260]) is referenced by 0x57f740 TSingleSelectionWindow::SetupNewGameMode, 0x582e90 TSingleSelectionWindow::setMapHeaders. Windows scenario-path buffer initially contains Arrogance.h3m. No matching named data reference in TSingleSelectionWindow::SetupNewGameMode (DC 0x135aa4).
-g_newGameFileName	no-compatible-dc-ref		Complete 0x68333c (char[260]) is referenced by 0x577360 SaveValid, 0x579960 TSingleSelectionWindow::TSingleSelectionWindow. Writable Windows saved-game filename buffer initially contains NEWGAME.gm1. No matching named data reference in CSaveGameEdit::OnKeyPress (DC 0x149514).
+g_newGameFileName	proven	lastSaveName	Android exports lastSaveName at 0x292c30. The NEWGAME.gm1 initializer, SaveValid, the scenario window constructor and CSaveGameEdit::OnKeyPress identify the same buffer at Complete 0x68333c. The Windows path bound is inferred.
 g_difficultyRatingPercent	proven	difficultyRating
 g_fileSpec	no-compatible-dc-ref	
 g_otherImHoverId	proven	lastIMHoverID

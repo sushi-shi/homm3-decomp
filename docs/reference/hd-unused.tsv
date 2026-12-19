@@ -5,20 +5,19 @@
 # owner) or conflict (another native spelling wins). Unrecorded HD names stay `unused` leads.
 qualified	kind	status	reason
 hd:cdrom_path	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:fileDirs	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:fileDirs	data	represented	The two entries at Android 0x292bfc are maps/ and games/. OnMapFileNameMsg (0x1d9c40) and GetHeaders (0x1d9e5e) use them. Windows uses get_file_directory (SoD 0x6713b0), which also handles random_maps.
 hd:rects_queue	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:spritePAK_com	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:spritePAK_loc	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:inMapDraw	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:inMapLoading	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:inSaveGame	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:inMapLoading	data	platform	Android advManager::Open takes the flag pointer at 0x95c7c and sets it. PollSound loads the pointer at 0x177ff4. The Windows sound service has no corresponding map-load check.
+hd:inSaveGame	data	platform	Android SaveGame sets the flag via the pointer at 0x9b2f2. The display update loads the pointer at 0x22ff70. Windows has no matching screen-update guard.
 hd:isNewGame	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:isOldSaveFormat	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:lastSaveName	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:isOldSaveFormat	data	hd-only	Android GetSaveGameHeaders sets this byte for version 18 at 0x14f95e. The town loader reads it at 0x1fef78. Windows passes saveVersion to town::load.
 hd:directionsEnabled	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:displayList	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:hSoundHeader	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
-hd:hLastMemSampChannel	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
+hd:hSoundHeader	data	conflict	The Android loader pairs hSoundHeader with SoundFile and numSound before SoundHeaderCD (0x1e1008). Dreamcast ?SoundHeader@@3PAUSoundHeaderStruct@@A names this first table. Complete keeps SoundHeader at 0x69d848 and adds a separate disc copy.
+hd:hLastMemSampChannel	data	platform	At Android 0x1e27fc MemorySample saves the Mix_GroupAvailable result here. The Windows version searches its Miles sample handles by channel.
 hd:leather	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:leatherBorder	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
 hd:marbleSprite	data	platform	DotEmu's or Loki's Linux layer under the port (SDL video, files and paths, sockets, touch, save-format and widescreen state); Complete's Windows code has no counterpart.
