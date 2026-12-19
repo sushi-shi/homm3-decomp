@@ -20,9 +20,11 @@
 #                               archive (the same ResourceManager anonymous
 #                               scope)
 #   zlib and Victor             the game's prebuilt objects, byte-identical
-#   GzBuf.cpp (gzinflatebuf)    /O2 (default /Ob1): _mustGetC is
-#                               explicitly inline. Adding /Ob2 is
-#                               byte-flat for the current complete unit.
+#   GzBuf.cpp (gzinflatebuf)    /O2 (default /Ob1) with both _mustGetC
+#                               and _mustGetLong inline. /Ob2 changes the
+#                               inflate constructor at 0x425700 from 111
+#                               relocations to 95 and loses the short
+#                               _mustGetC at 0x4262a0 (docs/vc6/inliner.md).
 #   zlib's callers              /Gr, as the game and the map editor build
 #                               the same files: GzBuf.cpp (gzinflatebuf,
 #                               /O2 plus /Gr) and lodfile.cpp (the
