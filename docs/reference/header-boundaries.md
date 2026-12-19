@@ -86,6 +86,35 @@ between masks six and seven. It now follows the tenth. The two
 relocation targets are unchanged after accounting for the new
 `getTransType` signature and the initializer numbers.
 
+### The gzip file destructor
+
+The lack of an initializer in `gzfile` hides the header boundary in
+Complete. The constructor gives us another way to locate the body.
+Follow its exception handler at +6 back eight bytes to the cleanup
+for the base class. The cleanup loads `this` and jumps to a function
+that writes the same vtable address as the constructor at +0x23.
+
+| Release | `TGzFile` constructor | Cleanup | `TGzFile::write` | `TAbstractFile` destructor |
+| --- | --- | --- | --- | --- |
+| English SoD 3.0 | 0x4d6ad0 | 0x62d620 | 0x4d6c20 | 0x4d6c40 |
+| English SoD 3.1 | 0x4d72d0 | 0x62d620 | 0x4d7420 | 0x4d7440 |
+| English SoD 3.2 | 0x4d6eb0 | 0x62cf80 | 0x4d7000 | 0x4d7020 |
+| Buka 2003 | 0x4d6ff0 | 0x62d9f0 | 0x4d7140 | 0x4d7160 |
+
+Among 43 executables with the same constructor instructions, 16 keep
+the destructor in this object. All 16 put it immediately after
+`write`. They include localized copies with the same code. The other
+27 keep a folded copy elsewhere. Complete keeps the copy at 0x487e00
+in `customcampaign`. Chinese SoD 3.1 first emits the base destructor
+at 0x4f1f60, also in `customcampaign`.
+
+Without a precompiled header VC6 emits the base destructor immediately
+after the constructor, before the deleting destructor. With `/YX` it
+comes last, after `write`. Both versions have the same instructions
+and relocations. The original locations establish the order, while
+the compiler option is inferred. The unmodified Complete link keeps
+the same executable.
+
 ### The generator's precompiled part
 
 In `/Od` every inline body that is used is emitted. A body of the
@@ -892,7 +921,7 @@ part.
 | `gametypewindow` (Game\gametypewindow.cpp) | 10 masks, guard (code first) | 10 masks, guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `genericresource` (ResourceManager\genericresource.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | stream reach from the game project (guard in the game, none in the editors) | consistent |
 | `global` (Game\global.cpp) | 10 masks, `GlobalTimer`, ..., guard (code first) | 10 masks, `GlobalTimer`, ..., guard (code first) | terrain.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
-| `gzfile` (Game\gzfile.cpp) | nothing | nothing | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
+| `gzfile` (Game\gzfile.cpp) | nothing | nothing | no module | no `terrain.h` | [English SoD puts the base destructor after `write`](#the-gzip-file-destructor) | consistent with `/YX` |
 | `gzinflatebuf` (Game\gzinflatebuf.cpp) | guard | guard | no module | no `terrain.h` | none visible; a prefix without bodies cannot be seen | unknown |
 | `hero` (Game\hero.cpp) | 10 masks, `holding_artifact`, guard (code first) | 10 masks, `holding_artifact`, guard (code first) | terrain.h, Hero.h, CustomCampaign.h, netmsg.h | `terrain.h` direct | `terrain.h` read outside any precompiled part, ahead of every other initializer | proven |
 | `herodefs` (Game\HeroDefs.cpp) | guard | guard | no header code | forced `<string>`, `<iostream.h>` | ten (or sixteen) compiler numbers from the game project | consistent |
