@@ -2355,8 +2355,12 @@ out of line in these builds.
 
 The +0x122 call is the only direct call to entry 1380 in the
 8,901-entry Complete capture. All fourteen shared calls to entry 1397
-go to the later destructor in both releases. Complete adds one more
-in `OnNewMapHeaderInfo`. Chinese SoD keeps the earlier and later
+go to the later destructor in both releases. VC6 also emits a call to
+the later destructor in the discarded body of `OnNewMapHeaderInfo`.
+The serialized receiver itself is shared. At 0x681980 Chinese SoD calls
+its constructor (0x681a30), `receive` (0x5c4c00), `SetupOrigData`
+(0x542d90) and the message destructor (0x681a70). Mac also ignores the
+result of `receive` at 0x181a84. Chinese SoD keeps the earlier and later
 bodies at 0x4a63f0 and 0x4a7de0. These callers support both definitions
 and their relative order. The later builds use a different STL
 implementation, so the two lengths above do not transfer to Complete.
