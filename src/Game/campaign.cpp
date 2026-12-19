@@ -1,21 +1,7 @@
-// campaign.cpp - the campaign-set chooser with five "CSS"
-// plates (Shadow of Death, Armageddon's Blade, Restoration of Erathia, the
-// custom-campaign chooser and Exit) that kb.cpp's DoCampaignWindow opens
-// before any campaign page.
-
-// THIS COMPILAND IS ABSENT FROM THE DREAMCAST ROSTER, and its NAME is an
-// inference the link order bounds rather than proves (the netmsg.obj
-// precedent). Retail's .text is laid out in strict alphabetical compiland
-// order, so this object's name sorts strictly between `button` and
-// `campaignbrief`: button.obj ends at 0x456e94 and campaignbrief.obj opens
-// at 0x457990. `campaign` is the shortest spelling in that interval and the
-// one the class's role suggests; treat it as provisional.
-
-// The compiland's whole .text contribution is the ten bodies below,
-// bracketed by two static-initializer runs of exactly the shape netmsg.obj
-// carries - a 32-byte guard-byte row at 0x456ea0 opening the object, and
-// 32/89/96/97 plus seven ~95-byte bitset initializers at 0x4575a0..0x45798f
-// closing it. Those are the excluded initializer class and are not claimed.
+// DoCampaignWindow opens this chooser before selecting a campaign page.
+//
+// The unit is absent from Dreamcast. Its name is inferred from its role
+// and its position between button and campaignbrief in the Windows image.
 #include "va.h"
 
 #include "campaign.h"
@@ -30,10 +16,7 @@
 #include "window.h"
 #include "winmgr.h"
 
-// The rollover latch the handler keeps between messages: the widget id the
-// mouse was last over, -1 for none. Retail .data 0x660dc8, the one dword in
-// this compiland's own data band ahead of its string pool, written only by
-// the handler below.
+// Hovered plate ID, or -1 while the pointer is over the background.
 DATA(0x00660dc8)
 static int g_campaignSetHoverId = -1;
 
@@ -55,27 +38,15 @@ DATA(0x0063bbf0) static const TCampaignSetButtonRect g_campaignSetRoeRect = { 49
 DATA(0x0063bbf8) static const TCampaignSetButtonRect g_campaignSetCusRect = { 554, 358, 169, 110 };
 DATA(0x0063bc00) static const TCampaignSetButtonRect g_campaignSetExitRect = { 576, 464, 126, 108 };
 
-// Retail 0x456ec0, the compiland's first real body. Five plates on an
-// 800x600 heroWindow, each a type_func_button carrying its own callback and
-// its own hotkey; the Armageddon's Blade plate exists only in
-// video-game-state 3, so it also shifts every later widget id down by one
-// when it is absent. `Widgets.reserve(4)` is retail's - one short of the
-// five plates, which is why the vector still grows.
-
-// One shared `plate` pointer, assigned inside each push_back argument. Mac
-// stores every plate through the same frame word (0x54) while giving each
-// hotkey temporary its own, which a single variable explains. Assigning it in
-// the argument keeps the allocation's EH temporary live into the widget*
-// conversion temporary, so VC6 alternates its two temporaries between
-// [ebp-0x10] and [ebp-0x14] and spills `this` to [ebp-0x18] in retail's 0xc
-// frame: exact (was 99.9458% with declare-then-push locals, which coalesce
-// both temporaries into one slot and reserve 8). Per-plate locals assigned
-// the same way are also exact; the shared local follows Mac's single slot.
-// Failed controls: 66 pointer type/scope states and 243 container-entry
-// states (implicit conversion, insertion-scoped and enclosing const locals)
-// with the declare-then-push spelling, best 99.9639% with wrong slots.
+// The four reserved slots cover a partial installation. Complete adds
+// the Armageddon's Blade plate and grows the vector.
+//
+// Mac 0x21e104 stores each plate in the same frame slot. In Chinese SoD
+// the widget pointer conversion precedes the allocation temporaries.
+// A separate assignment reverses their order and changes the Windows
+// frame. The final plate still copies and increments the widget ID.
 VA(0x00456ec0, 0x337)
-MAC_ADDRESS(0x21e104, 0x4cc)  // anchor-string CSSsod.def + anchor-vtable 0x63bc08 + DoCampaignWindow's stack object, retail-only
+MAC_ADDRESS(0x21e104, 0x4cc)
 OD_ADDRESS(0x4a10c0, 0x378)
 t_campaign_type_window::t_campaign_type_window()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
@@ -85,12 +56,6 @@ t_campaign_type_window::t_campaign_type_window()
     int widgetId = SOD_PLATE_ID;
 
     type_func_button* plate;
-    // Evidence: each plate is assigned inside its push_back argument. The
-    // SoD 3.1 /Od body (0x4a10c0) gives the widget* conversion temporary its
-    // frame slot ahead of the new-expression's temporaries, which only this
-    // spelling produces; `plate = new ...; Widgets.push_back(plate);` moves
-    // it behind them (and measures 99.95% in retail). The same body copies
-    // widgetId for the Exit plate too, so that one is `widgetId++` as well.
     Widgets.push_back(plate = new type_func_button(
         534, 8, 201, 119, widgetId++,
         DATA_COMPGEN(0x00660dfc, campaignSetSodSprite, "CSSsod.def"),
@@ -139,9 +104,8 @@ t_campaign_type_window::~t_campaign_type_window()
     delete_widgets();
 }
 
-// The five plate callbacks. Each answers a right-click with its own help
-// row and a left-release with the modal result DoCampaignWindow switches
-// on; the Exit plate answers the shared 0x7801 dialog-cancel id.
+// Right-click opens the plate's help. Left release ends the dialog
+// with a campaign set or the common cancel result.
 VA(0x00457280, 0x64)
 MAC_ADDRESS(0x21e638, 0xb8)
 OD_ADDRESS(0x4a15e0, 0x8d)
