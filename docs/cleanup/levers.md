@@ -1130,3 +1130,109 @@ function order as they were. Six fewer enumerators in `TCreatureType`
 or `TArtifact` have the same effect on this function. No standard
 header and no single move of an existing include does.
 
+
+## State probes of the remaining game levers (lane LEVERS, 2026-12-19)
+
+Each lever was taken out, its function measured with `homm3 vc6 states`
+and the flagged form put back. The menu and scenario window levers do not
+stand for compiler state that a declaration count, the phase flag or the
+inline budget reaches. The briefing constructor's state is a handle count.
+
+### Main menu CD dialogs
+
+`MainMenuHandler` (0x4fb710) comparing `hoverID` directly measures
+93.48%. `homm3 odbuild diff MainMenuHandler` shows that form equal to
+Chinese SoD 0x5a1120 apart from the binding's own frame slot.
+`homm3 vc6 states 0x4fb710 --knob bins,handles,phase` on it:
+
+- Handles: one assembly at every shift 0..63, at the top of the unit
+  and before `g_cdRomErr`, `GameText`, `gpWindowManager` and
+  `_Nullstr`'s `_C`.
+- Phase 0 and 1 give the same bytes.
+- Bins: four stack bins for four symbols, the two flags and the two
+  16-byte results. No bin-first or bin-swap probe improves, so the
+  results already interfere when AssignStackBins runs. The generic arm,
+  laid out first, keeps its three `_Tidy` zeroing stores and its own
+  `operator delete`; retail drops the stores and jumps to the other
+  arm's delete.
+
+Outside the oracle, compiled with the same source:
+
+- Twenty single changes to the game profile keep two slots: `/Oa`, `/Ow`,
+  no `/Op`, `/Oy`, `/Gf`, `/GF`, `/Gy`, `/Os`, `/Og`, `/Ob1`, `/G5`, `/G6`,
+  `/GB`, `/Zi`, `/Z7`, no `/GX`, `/Oi`, `/Oi-`, `/Gs`. VC6 RTM's compiler
+  gives an object byte-identical to SP3's.
+- HD Android 1.1.6 exports `MainMenu` (0x37ed0c) and `bShowedMessage`
+  (0x37ed15) as global `.bss` symbols, so that port defined them
+  externally. External definitions of either or both, and of
+  `g_lobbyLaunchTime`, leave the two slots.
+
+The two-slot frame therefore comes from the IL, not from reachable
+compiler state. The handler's statements are the Chinese ones, so a later
+address-taken symbol, which is what the binding supplies, would have to
+come from code that the unoptimized build does not show in this body.
+The binding stays flagged.
+
+### Scenario window subscripts
+
+`TSingleSelectionWindow::TSingleSelectionWindow` (0x579960) with the
+twenty Chinese `(*GameText)[...]` lookups measures 99.99738%. Only the
+byte at 0x57c440 differs. `homm3 vc6 states 0x579960`:
+
+- Handles: one assembly at every shift 0..63, at the top of the unit
+  and before `""`, `GameText`, `g_installedGameContext` and `akHeroTraits`.
+- Phase: 0 gives 99.99, and 1, the captured state, gives the current
+  bytes.
+- Inline: every traced decision is already retail's. Real C2 at root
+  costs 9150..9400, in steps of 10, gives one assembly (the current one,
+  at 9266).
+
+The portrait operands are ordered by C2's record keys, as the
+[portrait address trace](../vc6/regalloc.md#portrait-address-in-the-scenario-window)
+describes. Neither a declaration count nor the inline budget moves those
+keys. The direct calls stay flagged.
+
+### Campaign briefing include, measured
+
+Without the include, `homm3 vc6 states 0x4590c0 --knob handles,phase`
+finds the exact assembly only at +16, +38 and +58 handles (mod 64). These
+are single points, not intervals, and they apply equally at the top of
+the unit and before each cluster up to `gText`. Phase is inert. The
+include adds exactly 16 handles after `gText` (0x2f1b), moving `gpGame`
+from 0x10dee to 0x10dfe and the vtable from 0x11c59 to 0x11c69. A
+uniform +16 shift, which moves `gText` as well, is also exact, so the
+requirement falls on the handles from `game.h`'s declarations on, not on
+`gText`'s own number. In the unit's include order, `game.h` reads
+`DC_precompiledheaders.h`, `platform.h` and `<windows.h>` between `kb.h`
+and its own declarations. A new precompiled-header boundary changes that
+count, so the include needs measuring again after one. This pass found no
+declaration with native evidence that would supply 16, 38 or 58 handles,
+but it did not audit every header in the closure.
+
+### Town screen names and their buckets
+
+The eleven private names in `townmgr.cpp` fit their `.bss` buckets.
+`homm3 verify bss-order --unit townmgr` lists them. Each has to hash
+between fixed neighbours: the ten terrain masks and the native
+`multiWin`, `castleOpen` and `blacksmithArtifactType`.
+
+| Name | Bucket | Interval |
+| --- | ---: | --- |
+| `g_blacksmithBuyWindow` | 1 | before `kLavaMask` (30) |
+| `g_tavernRecruit`, `g_guildDialog` | 101, 137 | `kLavaMask` 30 .. `multiWin` 180 |
+| `g_guildBestStackIndices` | 204 | `multiWin` 180 .. `kRockMask` 206 |
+| `g_guildBestCreatureStacks`, `g_shipyardWnd` | 310, 432 | `kSnowMask` 262 .. `kRoughMask` 467, around `g_buildingInfoText` (343) |
+| `g_guildBestHeroIndex` | 488 | `kRoughMask` 467 .. `castleOpen` 523 |
+| `g_tavernDialog` | 699 | after `g_outlinedTownObjectId` (673) .. `kSubterraneanMask` 794 |
+| `g_tavernOnMap` | 951 | `blacksmithArtifactType` 850 .. `kGrassMask` 952 |
+| `g_activeTownSlot`, `g_buyCreatureWindow` | 976, 989 | `kGrassMask` 952 .. `kSandMask` 991 |
+
+No native spelling exists for any of them. Dreamcast leaves the cells
+unnamed, Android addresses them relative to the program counter without
+dynamic symbols, Mac reaches them through `r2` or the TOC, and the
+Chinese SoD jump table lists only functions. Dreamcast names the file's
+window pointers with `Win`: the global `multiWin` and the parameters
+`mageWin` and `wellWin` of `SetupMage` and `SetupWell`. In this tree, `Wnd`
+appears only in three invented names. `g_shipyardWin` (454) and `g_tavernWin` (778) fit
+their intervals. The `Win` forms of the recruit, guild and blacksmith
+pointers do not.
