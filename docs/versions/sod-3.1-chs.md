@@ -102,10 +102,39 @@ English SoD 3.1 equals Complete in `get_string_width`, `LineLength`,
 loads `HZK12` twice at 12×12 and `HZK24h` once at 24×24. The constructor
 at 0x531d60 also saves the 16-pixel font's header and pixels for later
 20-pixel requests, and gives every character from 0xa0 up a 12- or
-24-pixel cell. It leaves the payload size used by `getSize`
+24-pixel cell. It leaves the payload size used by `get_memory_usage`
 uninitialized. The English 3.1 constructor at 0x4b5210 and Complete's
 at 0x4b5070 agree over 155 bytes after masking addresses. They use the
 requested font and record its data size.
+
+**[Chinese] The font payload count.** The Chinese AB 2.0 loader already
+has a separate implementation. It allocates 0x125c bytes at 0x54e078,
+loads HZK fonts and substitutes the cached 16-pixel font for a 20-pixel
+one at 0x4b01a8–0x4b01f5. Chinese SoD allocates 0x1260 at 0x6424cb,
+but its loading constructor writes the pixel pointer at 0x531f6c and
+leaves the new count at +0x125c untouched. Its default constructor
+at 0x531c70 clears the pointer at 0x531cb8 and skips the count too.
+Consequently `get_memory_usage` at 0x5326af reads an uninitialized
+value. The English loading constructors set it to the supplied byte
+count at 0x4b5279 in SoD 3.1, 0x4b4e39 in SoD 3.2 and 0x4b50d9 in
+Complete.
+
+The two new counts appeared together in the English releases. The
+addresses in the first two columns are allocation sites.
+
+| Release | `font` size | `TSpreadsheetResource` size | Loading constructor stores |
+| --- | --- | --- | --- |
+| US AB 2.0 (unwrapped) | 0x125c at 0x54bd06 | 0x30 at 0x54c235 | Neither field fits |
+| US AB 2.1 | 0x1260 at 0x5595fe | 0x34 at 0x559d60 | 0x4b4f49 and 0x5ba5d2 |
+| Complete | 0x1260 at 0x55b7be | 0x34 at 0x55bf20 | 0x4b50d9 and 0x5bbec2 |
+
+**Inference for an empty Western font.** The spreadsheet default
+constructor survives in Chinese SoD. It clears the data pointer at
+0x6cb6c3, installs the vtable at 0x6cb6cd and clears the count at
+0x6cb6d6. We use the same body assignment in `font::font()`, so an
+empty font accounts for `sizeof(font)`. The Western game discards
+this constructor. Its [effect on LINK's sort](../reference/icf-array.md#the-discarded-font-constructor)
+supports the reconstruction without proving the original statement.
 
 The loader at 0x5863b0 opens the file by name and reads the entire file.
 If opening fails it displays “Init Font Error” and returns with a null

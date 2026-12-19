@@ -8,10 +8,15 @@
 
 #include "bitmap16.h"
 
+// Dead in retail (never called; SoD 3.1 /Od 0x531c70, unconfirmed in Complete):
+// AB 2.1 added payload counts to both font and TSpreadsheetResource.
+// Infer the zero store from the spreadsheet constructor. The Chinese
+// font code omits the count even when loading data. See the version notes.
 DC_ADDRESS(0x0a1ba8, 0x5c)
 DC_LOC(33, 3)
 font::font() : resource("", RType_font), Data(NULL)
 {
+    m_dataSize = 0;
 }
 
 VA_COMPGEN(0x004b5040, 0x21, SCALAR_DELETING_DTOR, font)

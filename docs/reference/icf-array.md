@@ -6,6 +6,40 @@ sort and where those copies land are separate questions. The map of
 the byte-exact diagnostic link gives a target **order**. It often
 allows more than one choice of copy.
 
+## The discarded font constructor
+
+With the two [header boundaries](header-boundaries.md) restored,
+the last misplaced group was the campaign map destructor. The source
+change that resolves it is in [`font::font()`](../../src/ResourceManager/font.cpp).
+The [version evidence](../versions/sod-3.1-chs.md#text-entry-and-layout)
+supports clearing the payload count after construction of the base
+and members. No Western executable examined retains this default
+constructor, so the statement is an inference.
+
+The two unmodified LINK runs used the same inputs except for
+`font.obj`. In the 8,901-element sort input the only key change was
+`??0font@@QAE@XZ` at zero-based index 2,777. VC6 emits a ten-byte
+store to `[esi+0x125c]` after the vtable write. The body grows from
+94 to 104 bytes. The aligned section grows from 96 to 112 bytes
+and keeps eight relocations. LINK sorts the contribution before
+discarding it. MSVCRT's unstable sort changes the order of other
+entries with equal keys.
+
+All 211 fold groups have the same members. Two selections change.
+
+| Group | Before | With the count |
+| --- | --- | --- |
+| `campaignbrief.obj`, hero customizations | `~_Tree` at 0x45bfc0 | `~map` at 0x45b140 |
+| `game.obj`, `save_vector` | `type_point` at 0x4d2ac0 | `long` at 0x4d2ac0 |
+
+Only the campaign group crosses any of the 6,841 fixed bodies. Its
+two copies both have key (112, 9). The new link puts every group at
+its retail address and matches the [entire image](link-layout.md#complete-link-result-2026-12-19).
+The earlier [reference table](../../config/retail/icf-survivors.tsv)
+names a different member in 21 groups. These choices give identical
+positions and bytes. The table is useful for identifying groups in
+a map and is no longer an input to the link.
+
 ## Replay
 
 Capture while the objects and archives still match the response file.
