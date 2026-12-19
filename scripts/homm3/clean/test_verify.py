@@ -8,13 +8,18 @@ from homm3.clean import verify
 from homm3.clean.source import CleanError
 
 
-def coff(code: bytes, symbols, relocations=(), stamp=0, rdata=b"") -> bytes:
-    """A minimal i386 object: .text (with relocations) and .rdata.
+def coff(code: bytes, symbols, relocations=(), stamp=0, rdata=b"", rdata_first=False) -> bytes:
+    """A minimal i386 object: .text (with relocations) and .rdata, in that
+    order unless `rdata_first`.
 
-    `symbols` is [(name, value, section, storage)]; section symbols for both
-    sections are prepended. Relocations are (offset, symbol name, type)."""
+    `symbols` is [(name, value, section, storage)] with section 1 the .text
+    and 2 the .rdata; section symbols for both sections are prepended.
+    Relocations are (offset, symbol name, type)."""
     sections = [(".text", 0x60500020, code), (".rdata", 0x40300040, rdata)]
-    table = [(".text", 0, 1, 3, True), (".rdata", 0, 2, 3, True)] + \
+    if rdata_first:
+        sections.reverse()
+        symbols = [(n, v, {1: 2, 2: 1}.get(s, s), st) for n, v, s, st in symbols]
+    table = [(name, 0, i, 3, True) for i, (name, _c, _d) in enumerate(sections, 1)] + \
         [(n, v, s, st, False) for n, v, s, st in symbols]
     index, position = {}, 0
     for name, _v, _s, _st, aux in table:
@@ -46,7 +51,7 @@ def coff(code: bytes, symbols, relocations=(), stamp=0, rdata=b"") -> bytes:
     header = struct.pack("<HHIIIHH", 0x14C, len(sections), stamp, symbol_offset,
                          position, 0, 0)
     for i, (name, chars, data) in enumerate(sections):
-        relocs = len(relocations) if i == 0 else 0
+        relocs = len(relocations) if name == ".text" else 0
         header += name.encode().ljust(8, b"\0") + struct.pack(
             "<IIIIIIHHI", 0, 0, len(data), offsets[i], reloc_offset if relocs else 0,
             0, relocs, 0, chars)
@@ -56,9 +61,16 @@ def coff(code: bytes, symbols, relocations=(), stamp=0, rdata=b"") -> bytes:
 class CompareTest(unittest.TestCase):
     CODE = b"\xe8\0\0\0\0\xc3"
 
-    def make(self, label="$SG100", code=CODE, stamp=0, extern="_f", rdata=b"hi\0"):
+    def make(self, label="$SG100", code=CODE, stamp=0, extern="_f", rdata=b"hi\0",
+             rdata_first=False):
         return coff(code, [(label, 0, 2, 3), (extern, 0, 1, 2), ("_g", 0, 0, 2)],
-                    [(1, label, 6), (1, "_g", 20)][:1], stamp, rdata)
+                    [(1, label, 6), (1, "_g", 20)][:1], stamp, rdata, rdata_first)
+
+    def test_section_order_is_its_own_verdict(self):
+        # LINK lays out an object's sections in its order.
+        verdict, detail = verify.compare(self.make(), self.make(rdata_first=True))
+        self.assertEqual(verdict, "section order")
+        self.assertIn("2 of 2 sections", detail)
 
     def test_timestamp_only_is_identical(self):
         self.assertEqual(verify.compare(self.make(stamp=1), self.make(stamp=2))[0], "identical")
