@@ -7,7 +7,7 @@ the clean tree's verbatim `cmake/homm3.cmake` (scripts/homm3/clean/project)
 and hold the same facts as the `.dsp` files, read from the same model:
 
 - every unit with its manifest profile, by name (`homm3_profile`,
-  `homm3_units`), in Developer Studio's file order, which is the link order;
+  `homm3_units`), in link order for the game and project order otherwise;
 - the project's include directories, libraries, dependencies, link options
   and library directories, and its resource script;
 - the compilers other than the default that a project's units name

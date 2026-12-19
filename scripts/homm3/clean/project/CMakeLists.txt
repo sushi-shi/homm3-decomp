@@ -18,6 +18,11 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+option(HOMM3_REPRODUCIBLE "Use original game paths, build times and runtime under Wine" OFF)
+if(HOMM3_REPRODUCIBLE AND CMAKE_HOST_WIN32)
+  message(FATAL_ERROR "HOMM3_REPRODUCIBLE requires the Wine toolchain on Linux.")
+endif()
+
 if(NOT CMAKE_TOOLCHAIN_FILE AND NOT CMAKE_HOST_WIN32)
   set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_LIST_DIR}/cmake/vc6-wine.cmake")
 endif()
@@ -38,6 +43,16 @@ set(HOMM3_RETAIL_DIR "${CMAKE_BINARY_DIR}/retail" CACHE PATH
 option(HOMM3_CHECK_EXECUTABLES
        "Require the pinned GOG Complete 4.0 executables (size and SHA-256)" ON)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)
+
+if(HOMM3_REPRODUCIBLE)
+  if(NOT HOMM3_WINE_INIT)
+    message(FATAL_ERROR "Use the bundled VC6 Wine toolchain for a reproducible build.")
+  endif()
+  # Wine needs the current clock at startup, even when the tools inside
+  # it run at fixed times. A previous server may have exited since configure.
+  add_custom_target(prepare_wine COMMAND ${HOMM3_WINE_INIT}
+                    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" VERBATIM)
+endif()
 
 include(cmake/homm3.cmake)
 add_subdirectory(src)

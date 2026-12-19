@@ -1,9 +1,8 @@
-# MANUALLY MANAGED - reviewed object-order placements for game units that
-# retail code cannot place (homm3.build.link_order). Every other unit is
-# ordered by the lowest retail RVA of a function only its object defines.
-# Retail object order is the original source names' alphabetical order
-# (adventuremapwindow 0x401400 .. winmgr 0x602170), so a unit without
-# placed code takes its alphabetical position.
+# MANUALLY MANAGED - predecessor constraints in the Windows game link.
+# The decompilation uses out-of-line code first. Only objects without
+# a unique code position need these rows in homm3.build.link_order.
+# The standalone project also needs positions for the three source names
+# at the end whose original spellings are missing. See vc6-projects.md.
 unit	after	evidence
 campaignmovie	campaignmap	its loader is stripped (/OPT:REF); its .CRT$XCU initializer 0x45e210 sits between campaignmap's (0x45dec0) and campaignmusic's (0x45e230), its table at .data 0x66b7d0 between theirs
 genericresource	gametypewindow	no function survives (/OPT:REF); its guard 0x4d5b80 follows gametypewindow's 0x4d5b60 and precedes global's masks 0x4d5ba0; Dreamcast module order gametypewindow, genericresource, global
@@ -13,3 +12,6 @@ profile	philai	Complete's vector initializer 0x52bda0, cleanup 0x52bdd0 and guar
 dpnetwin	dimensiondoorwindow	no function survives; its guard 0x491f00 follows dimensiondoorwindow's 0x491ee0 and precedes drawing's masks 0x491f20, its GUID (.rdata 0x63dc18) lies between dimensiondoorwindow's and dxplay's vtables; Dreamcast module order dimensiondoorwindow, dpnetwin, drawing
 random_object_placer	rmg	no function survives (/OPT:REF); its masks 0x54df90 and guard 0x54e360 follow rmg's guard 0x54df70 and precede recruit's masks 0x54e380; the map editor's RTTI names the source (Editor\random_object_placer.cpp), which sorts behind the RMG source and ahead of recruit
 unnamed_59b2c0	soundmgr	no function survives; its masks 0x59b2c0 and guard 0x59b690 follow soundmgr's guard 0x59b2a0 and precede spellbookwindow's masks 0x59b6b0; original name unknown (it sorted between soundmgr and spellbookwindow)
+customcampaignwindow	cursor	The campaign window constructor at 0x4827b0 lies between cursor and CustomCampaign.cpp.
+gamecontext	inputmgr	The installation initializers at 0x4eccf0 and 0x4ecd00 follow inputmgr and precede kb.
+rmg_voronoi	viewwrld	The point operations at 0x5fceb0 follow viewwrld and precede widget.

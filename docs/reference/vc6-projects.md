@@ -263,7 +263,21 @@ is the fewest units that have to move; where two neighbours only swap
 that differs. `homm3 projects check --order` prints the current list (it
 needs each image's compiled objects).
 
-Game, 145 objects, 11 out of their slot:
+### Game object order
+
+The game has 145 objects. Eleven land in different positions when sorted
+by the filenames in this tree. The standalone CMake project passes the
+sources to Ninja in link order. It sorts by the compile names from
+[compile-paths.tsv](../../config/retail/compile-paths.tsv) and uses the
+[reviewed predecessors](../../config/retail/link-order.tsv) for stripped
+objects and missing names. The VC6 workspace keeps the IDE file order.
+
+Seven of those eleven positions follow from the known or inferred
+compile names. Four positions rely on their neighbours. A constructor
+places the campaign window, installation initializers place the game
+context, the point operations place the Voronoi unit, and the static
+terrain masks locate the file between sound and the spellbook. These
+positions do not establish the four original filenames.
 
 | Unit | Tree file | Retail neighbours |
 | --- | --- | --- |
