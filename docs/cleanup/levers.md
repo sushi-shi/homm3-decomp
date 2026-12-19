@@ -576,14 +576,17 @@ same register outcome.
 
 ## townManager::DoSkeletonTransformer braces, game::SetupDynamicStuff (lane FA, 2026-12-11)
 
-- **`townManager::DoSkeletonTransformer`** (game `0x5d2f90`,
-  `src/Game/townmgr.cpp`): braces around the two unbraced choice arms, 2
-  tuples each, bring the body from 171 to the 175 C1 no longer saves, so
-  `townManager::Main` keeps the call (96.51 -> 100 together with the sized
-  `bitNumber[64]` declaration, which is source and not a lever). Dreamcast
-  records the arms unbraced. Cleanup target: Complete's real four tuples
-  (`long` town hero ids give two but cost `type_AI_player::buy_creatures`
-  its match).
+- **`townManager::DoSkeletonTransformer`** (game `0x5d2f90`, resolved
+  2026-12-19). Dreamcast lines 5709–5715 support single statements in
+  the two army-selection arms and a braced strip override. Chinese SoD
+  0x6ecbe0 clears the army pointer at +0x24, checks `srcStrip` for null
+  at +0x67 and compares it with `garrisonStrip` at +0x7c. Mac 0x1cfdd0
+  checks the same two conditions. With `town::occupyingHero` now a
+  `THeroID`, the unbraced arms and an explicit `srcStrip != NULL` emit
+  the same Complete object as the former braced source, apart from the
+  COFF timestamp. The implicit truth test instead grows `Main` from
+  6,608 to 6,864 aligned bytes. The pointer test is proven. Its spelling
+  is inferred.
 - **`game::SetupDynamicStuff`** (game `0x51bd50`, `src/Game/overview.cpp`):
   `row = 0` at the declaration and one function-scope `iLookup` for both
   branches. They replace the earlier unflagged levers (the same initialiser
