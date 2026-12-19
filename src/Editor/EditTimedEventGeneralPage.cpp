@@ -87,7 +87,7 @@ void TEditTimedEventGeneralPage::DoDataExchange(CDataExchange* pDX)
 
 VA(0x00416141, 0x6)
 BEGIN_MESSAGE_MAP(TEditTimedEventGeneralPage, CPropertyPage)
-    ON_EN_CHANGE(IDC_EVENT_NAME_EDIT, OnChangeNameEdit)
+    ON_EN_CHANGE(IDC_EVENT_NAME_EDIT, OnChangeEventNameEdit)
     ON_EN_KILLFOCUS(IDC_EVENT_FIRST_OCCURENCE_EDIT, OnKillFocusFirstOccurenceEdit)
     ON_BN_CLICKED(IDC_EVENT_COMPUTER_CHECK, OnComputerCheck)
     ON_BN_CLICKED(IDC_EVENT_HUMAN_CHECK, OnHumanCheck)
@@ -202,7 +202,7 @@ void TEditTimedEventGeneralPage::OnOK()
 
 // Tell the sheet when the name turns blank or stops being blank.
 VA(0x004169b5, 0x4c)
-void TEditTimedEventGeneralPage::OnChangeNameEdit()
+void TEditTimedEventGeneralPage::OnChangeEventNameEdit()
 {
     UpdateData(TRUE);
     if (!_isspace(_m_name)) {

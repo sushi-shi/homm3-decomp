@@ -38,9 +38,9 @@ protected:
     afx_msg void OnEditRumorButton();
     afx_msg void OnRemoveRumorButton();
     afx_msg void OnRemoveAllRumorButton();
-    afx_msg void OnSelChangeRumorsList();
-    afx_msg void OnSelCancelRumorsList();
-    afx_msg void OnDblClkRumorsList();
+    afx_msg void OnSelChangeRumorListbox();
+    afx_msg void OnSelCancelRumorListbox();
+    afx_msg void OnDblclkRumorListbox();
     afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
     DECLARE_MESSAGE_MAP()
 

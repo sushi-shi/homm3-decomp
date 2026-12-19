@@ -52,9 +52,9 @@ public:
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnAddHeroButton();
-    afx_msg void OnEditHeroButton();
-    afx_msg void OnRemoveHeroButton();
+    afx_msg void OnVisitingAddButton();
+    afx_msg void OnVisitingEditButton();
+    afx_msg void OnVisitingRemoveButton();
     afx_msg void OnChangeNameEdit();
     afx_msg void OnCustomizeCheck();
     afx_msg void OnSelChangePlayerCombo();

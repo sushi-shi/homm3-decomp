@@ -46,9 +46,9 @@ BEGIN_MESSAGE_MAP(TMapSpecsRumorsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_RUMORS_EDIT_BUTTON, OnEditRumorButton)
     ON_BN_CLICKED(IDC_RUMORS_REMOVE_BUTTON, OnRemoveRumorButton)
     ON_BN_CLICKED(IDC_RUMORS_REMOVE_ALL_BUTTON, OnRemoveAllRumorButton)
-    ON_LBN_SELCHANGE(IDC_RUMORS_LIST, OnSelChangeRumorsList)
-    ON_LBN_SELCANCEL(IDC_RUMORS_LIST, OnSelCancelRumorsList)
-    ON_LBN_DBLCLK(IDC_RUMORS_LIST, OnDblClkRumorsList)
+    ON_LBN_SELCHANGE(IDC_RUMORS_LIST, OnSelChangeRumorListbox)
+    ON_LBN_SELCANCEL(IDC_RUMORS_LIST, OnSelCancelRumorListbox)
+    ON_LBN_DBLCLK(IDC_RUMORS_LIST, OnDblclkRumorListbox)
     ON_WM_VKEYTOITEM()
 END_MESSAGE_MAP()
 
@@ -156,21 +156,21 @@ void TMapSpecsRumorsPage::OnRemoveAllRumorButton()
 }
 
 VA(0x00475135, 0x1f)
-void TMapSpecsRumorsPage::OnSelChangeRumorsList()
+void TMapSpecsRumorsPage::OnSelChangeRumorListbox()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
 }
 
 VA(0x00475154, 0x1f)
-void TMapSpecsRumorsPage::OnSelCancelRumorsList()
+void TMapSpecsRumorsPage::OnSelCancelRumorListbox()
 {
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
 }
 
 VA(0x00475173, 0x5)
-void TMapSpecsRumorsPage::OnDblClkRumorsList()
+void TMapSpecsRumorsPage::OnDblclkRumorListbox()
 {
     OnEditRumorButton();
 }

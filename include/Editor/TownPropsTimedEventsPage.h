@@ -42,9 +42,9 @@ protected:
     afx_msg void OnEditEventButton();
     afx_msg void OnRemoveEventButton();
     afx_msg void OnRemoveAllEventButton();
-    afx_msg void OnSelChangeEventsList();
-    afx_msg void OnSelCancelEventsList();
-    afx_msg void OnDblClkEventsList();
+    afx_msg void OnSelChangeEventList();
+    afx_msg void OnSelCancelEventList();
+    afx_msg void OnDblClkEventList();
     afx_msg int OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex);
     afx_msg void OnMoveUpButton();
     afx_msg void OnMoveDownButton();

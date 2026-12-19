@@ -96,9 +96,9 @@ BEGIN_MESSAGE_MAP(TTownPropsTimedEventsPage, CPropertyPage)
     ON_BN_CLICKED(IDC_EVENTS_EDIT_BUTTON, OnEditEventButton)
     ON_BN_CLICKED(IDC_EVENTS_REMOVE_BUTTON, OnRemoveEventButton)
     ON_BN_CLICKED(IDC_EVENTS_REMOVE_ALL_BUTTON, OnRemoveAllEventButton)
-    ON_LBN_SELCHANGE(IDC_TOWN_EVENTS_LIST, OnSelChangeEventsList)
-    ON_LBN_SELCANCEL(IDC_TOWN_EVENTS_LIST, OnSelCancelEventsList)
-    ON_LBN_DBLCLK(IDC_TOWN_EVENTS_LIST, OnDblClkEventsList)
+    ON_LBN_SELCHANGE(IDC_TOWN_EVENTS_LIST, OnSelChangeEventList)
+    ON_LBN_SELCANCEL(IDC_TOWN_EVENTS_LIST, OnSelCancelEventList)
+    ON_LBN_DBLCLK(IDC_TOWN_EVENTS_LIST, OnDblClkEventList)
     ON_WM_VKEYTOITEM()
     ON_BN_CLICKED(IDC_EVENTS_MOVE_UP_BUTTON, OnMoveUpButton)
     ON_BN_CLICKED(IDC_EVENTS_MOVE_DOWN_BUTTON, OnMoveDownButton)
@@ -149,7 +149,7 @@ void TTownPropsTimedEventsPage::OnAddEventButton()
         unsigned int newEventNum = _m_events.size();
         _m_events.push_back(sheet.getEvent());
         _m_eventList.SetCurSel(_addToEventListBox(newEventNum));
-        OnSelChangeEventsList();
+        OnSelChangeEventList();
         if (_m_eventList.GetCount() >= TTown::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);
@@ -168,7 +168,7 @@ void TTownPropsTimedEventsPage::OnEditEventButton()
         _m_events[eventNum] = sheet.getEvent();
         _m_eventList.DeleteString(curSel);
         _m_eventList.SetCurSel(_addToEventListBox(eventNum));
-        OnSelChangeEventsList();
+        OnSelChangeEventList();
     }
 }
 
@@ -190,7 +190,7 @@ void TTownPropsTimedEventsPage::OnRemoveEventButton()
                 _m_eventList.SetItemData(i, itemEventNum - 1);
         }
         _m_eventList.SetCurSel(curSel < count ? curSel : count - 1);
-        OnSelChangeEventsList();
+        OnSelChangeEventList();
     } else {
         _m_addButton.EnableWindow(TRUE);
         _m_editButton.EnableWindow(FALSE);
@@ -214,7 +214,7 @@ void TTownPropsTimedEventsPage::OnRemoveAllEventButton()
 }
 
 VA(0x004c8258, 0xe1)
-void TTownPropsTimedEventsPage::OnSelChangeEventsList()
+void TTownPropsTimedEventsPage::OnSelChangeEventList()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
@@ -233,7 +233,7 @@ void TTownPropsTimedEventsPage::OnSelChangeEventsList()
         _m_moveDownButton.EnableWindow(FALSE);
 }
 
-void TTownPropsTimedEventsPage::OnSelCancelEventsList()
+void TTownPropsTimedEventsPage::OnSelCancelEventList()
 {
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
@@ -242,7 +242,7 @@ void TTownPropsTimedEventsPage::OnSelCancelEventsList()
 }
 
 VA(0x004c8339, 0x5)
-void TTownPropsTimedEventsPage::OnDblClkEventsList()
+void TTownPropsTimedEventsPage::OnDblClkEventList()
 {
     OnEditEventButton();
 }
@@ -268,7 +268,7 @@ void TTownPropsTimedEventsPage::OnMoveUpButton()
     _m_eventList.SetItemData(curSel - 1, eventNum);
     _m_eventList.DeleteString(curSel);
     _m_eventList.SetCurSel(_addToEventListBox(prevEventNum));
-    OnSelChangeEventsList();
+    OnSelChangeEventList();
 }
 
 VA(0x004c843c, 0xc6)
@@ -282,5 +282,5 @@ void TTownPropsTimedEventsPage::OnMoveDownButton()
     _m_eventList.SetItemData(curSel + 1, eventNum);
     _m_eventList.DeleteString(curSel);
     _m_eventList.SetCurSel(_addToEventListBox(nextEventNum));
-    OnSelChangeEventsList();
+    OnSelChangeEventList();
 }

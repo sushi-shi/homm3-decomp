@@ -124,9 +124,9 @@ void TTownPropsGeneralPage::DoDataExchange(CDataExchange* pDX)
 
 VA(0x004c580c, 0x6)
 BEGIN_MESSAGE_MAP(TTownPropsGeneralPage, CPropertyPage)
-    ON_BN_CLICKED(IDC_ADD_HERO_BUTTON, OnAddHeroButton)
-    ON_BN_CLICKED(IDC_EDIT_HERO_BUTTON, OnEditHeroButton)
-    ON_BN_CLICKED(IDC_REMOVE_HERO_BUTTON, OnRemoveHeroButton)
+    ON_BN_CLICKED(IDC_ADD_HERO_BUTTON, OnVisitingAddButton)
+    ON_BN_CLICKED(IDC_EDIT_HERO_BUTTON, OnVisitingEditButton)
+    ON_BN_CLICKED(IDC_REMOVE_HERO_BUTTON, OnVisitingRemoveButton)
     ON_EN_CHANGE(IDC_NAME_EDIT, OnChangeNameEdit)
     ON_BN_CLICKED(IDC_CUSTOMIZE_CHECK, OnCustomizeCheck)
     ON_CBN_SELCHANGE(IDC_PLAYER_COMBO, OnSelChangePlayerCombo)
@@ -235,7 +235,7 @@ void TTownPropsGeneralPage::OnOK()
 }
 
 VA(0x004c5e7b, 0x164)
-void TTownPropsGeneralPage::OnAddHeroButton()
+void TTownPropsGeneralPage::OnVisitingAddButton()
 {
     TTown* pNewTown = _getNewTown();
     std::auto_ptr<THero> pHero(_createHero());
@@ -263,7 +263,7 @@ void TTownPropsGeneralPage::OnAddHeroButton()
 
 // Edit the visiting hero in its own property sheet and show its name again.
 VA(0x004c5fdf, 0x194)
-void TTownPropsGeneralPage::OnEditHeroButton()
+void TTownPropsGeneralPage::OnVisitingEditButton()
 {
     const THero* pVisitingHero = _getNewTown()->getPVisitingHero();
     const THero* pHero = dynamic_cast<const TNonRandomHero*>(pVisitingHero);
@@ -292,7 +292,7 @@ void TTownPropsGeneralPage::OnEditHeroButton()
 }
 
 VA(0x004c6173, 0x72)
-void TTownPropsGeneralPage::OnRemoveHeroButton()
+void TTownPropsGeneralPage::OnVisitingRemoveButton()
 {
     _m_bVisitingHeroModified = true;
     _m_newMap.removeVisitingHero(_m_bSecondLayer, _m_objectID);
@@ -364,7 +364,7 @@ void TTownPropsGeneralPage::OnSelChangePlayerCombo()
             _m_playerCombo.SetCurSel(index);
             return;
         }
-        OnRemoveHeroButton();
+        OnVisitingRemoveButton();
     }
     _m_newMap.setTownOwner(newOwner, _m_bSecondLayer, _m_objectID);
     if (newOwner != ePlayerNone && _m_newMap.getAvailableHeroOwnersMask()[newOwner]) {

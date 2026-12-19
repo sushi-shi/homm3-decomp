@@ -58,7 +58,7 @@ public:
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
-    afx_msg void OnChangeNameEdit();
+    afx_msg void OnChangeEventNameEdit();
     afx_msg void OnKillFocusFirstOccurenceEdit();
     afx_msg void OnComputerCheck();
     afx_msg void OnHumanCheck();
