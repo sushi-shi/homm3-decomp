@@ -493,6 +493,30 @@ and a run that Wine loses silently is retried. CMake identifies the
 compiler as MSVC 12.0 and uses its Visual C++ 6 rules (no `/showIncludes`,
 so header changes do not rebuild dependent objects).
 
+**Headers beside a source.** Retail compiled a copy of `Army.cpp` in each
+editor's folder, beside that editor's own `RawStream.h`, and the map
+editor's `ObjectType.cpp` beside the map editor's
+(`config/retail/<image>/header-paths.tsv`); a quoted `#include
+"RawStream.h"` found that copy before any `/I` directory. The matching
+build stages the header beside the presented source (`cc_wrap --beside`).
+The tree has one shared source and keeps the headers in
+`include/<project>/`, and the projects' include lines put `include/Game`
+first, so these units search the header's directory ahead of them:
+`homm3.projects.model.beside_includes` gives a unit those directories
+(`Unit.includes`) when the staged header changes what it reaches, and
+raises if searching the directory would also find another header first;
+the CMake files carry them as `homm3_source_includes` (the source's
+`INCLUDE_DIRECTORIES`, which CMake puts ahead of the target's). Three
+compiles have one: `Army` in both editors, `objecttype` in the map editor.
+The `.dsp` files do not carry them: Developer Studio adds a file's own
+`/I` to the project's directories, and whether it can stand ahead of them
+is not verified here. So Developer Studio and the converted `.vcxproj`
+resolve `RawStream.h` through the project's directories in these units
+(`include/Game` first), as the decomp tree's own `.dsp` files do, and the
+campaign editor's `Army.cpp` does not compile there. `homm3 projects check
+--tree` compares the headers each such CMake unit reaches with those of
+the matching compile.
+
 **The reproducible game** (`-DHOMM3_REPRODUCIBLE=ON`, Linux only) compiles
 and links `HEROES3.EXE` as the matching build does. `cmake/vc6-wine.cmake`
 creates a private Wine prefix in the build directory with the Visual C++

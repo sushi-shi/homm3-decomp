@@ -15,6 +15,9 @@ How a flag is stored:
   expansion, precompiled header) replaces the project's;
 - a file without the project's precompiled header has
   `# SUBTRACT CPP /YX /Yc /Yu`, the IDE's "Not using precompiled headers".
+A unit's own include directories (model.Unit.includes, which the CMake
+files hold) are not written: the IDE adds a file's `/I` to the project's,
+and whether one can stand ahead of them is not verified.
 A manifest difference with no such form raises ValueError: it is a finding
 about the flag model, not something to paper over here.
 """

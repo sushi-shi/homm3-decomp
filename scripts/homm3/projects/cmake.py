@@ -10,6 +10,9 @@ and hold the same facts as the `.dsp` files, read from the same model:
   `homm3_units`), in link order for the game and project order otherwise;
 - the project's include directories, libraries, dependencies, link options
   and library directories, and its resource script;
+- the directories a unit searches ahead of the project's
+  (`homm3_source_includes`, model.Unit.includes), which the `.dsp` files
+  do not hold;
 - the compilers other than the default that a project's units name
   (config/project.toml [toolchain.compilers], whose environment variable
   names the cache variable) and each program's pinned executable.
@@ -90,6 +93,13 @@ def project_text(project: Project) -> str:
     lines += [f"  {_path(unit.source, start):<{width}}  {unit.profile}"
               for unit in project.units]
     lines[-1] += ")"
+    ahead = [unit for unit in project.units if unit.includes]
+    if ahead:
+        lines += ["", "# Sources retail compiled beside a header of this project, which a quoted",
+                  "# #include found ahead of the directories above."]
+        lines += [f"homm3_source_includes({name} {_path(unit.source, start)} "
+                  + " ".join(_path(path, start) for path in unit.includes) + ")"
+                  for unit in ahead]
     link = [("LIBRARIES", project.libraries),
             ("DEPENDS", [target(other) for other in project.dependencies]),
             ("OPTIONS", project.options),

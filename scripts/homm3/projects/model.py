@@ -68,6 +68,10 @@ class Unit:
     source: str                     # tree-relative
     flags: tuple[str, ...]          # the manifest profile's flags
     profile: str = field(default="", compare=False)     # the profile's name
+    #: Tree directories this unit searches ahead of the project's: those of
+    #: the headers retail kept beside its source (beside_includes). Only the
+    #: standalone workspace has them; the matching build stages the headers.
+    includes: tuple[str, ...] = ()
 
 
 @dataclass
@@ -155,11 +159,54 @@ def _package(path: str) -> str | None:
     return "/".join(parts[:2]) if parts[0] == "vendor" and len(parts) > 2 else None
 
 
-def headers(sources: list[str], includes: list[str]) -> list[str]:
+def reached(source: str, includes, ahead=(), beside=()) -> list[str]:
+    """The headers unit `source` reaches (homm3.core.cc_wrap.scan_header_deps)
+    when it searches the tree directories `ahead` before `includes`, with the
+    tree headers `beside` standing beside the source, where the matching
+    build stages them."""
+    import tempfile
+    from homm3.core.cc_wrap import scan_header_deps
+    root = ROOT.resolve()
+    roots = [root / path for path in (*ahead, *includes) if _in_tree(path)]
+    with tempfile.TemporaryDirectory() as scratch:
+        for header in beside:
+            os.symlink(root / header, os.path.join(scratch, posixpath.basename(header)))
+        return scan_header_deps(root / source, *([scratch] if beside else []), *roots)
+
+
+def beside_includes(source: str, headers: list[str], includes: list[str]) -> tuple[str, ...]:
+    """The directories that unit `source` searches ahead of the project's
+    `includes` in the standalone tree for `headers`, the tree headers
+    retail kept beside it (header-paths.tsv): a quoted include of such a
+    name found it there first. Retail had one copy of the source in each
+    project's directory, beside that project's header (each editor's
+    Army.cpp beside its own RawStream.h); the tree shares one source and
+    keeps the headers in include/<project>/. Empty where the unit reaches
+    no header by those names; a directory that would also find another of
+    the unit's headers first raises ValueError, since only the header
+    itself stood beside the source."""
+    if not headers:
+        return ()
+    directories = tuple(dict.fromkeys(posixpath.dirname(header) for header in headers))
+    staged = reached(source, includes, beside=headers)
+    if staged == reached(source, includes):
+        return ()
+    searched = reached(source, includes, ahead=directories)
+    if staged != searched:
+        extra = sorted(set(searched) - set(staged))
+        raise ValueError(f"{source}: searching {', '.join(directories)} first also "
+                         f"finds {', '.join(extra) or 'other headers'}, which retail "
+                         "did not keep beside it")
+    return directories
+
+
+def headers(sources: list[str], includes: list[str],
+            ahead: dict[str, tuple[str, ...]] | None = None) -> list[str]:
     """The tree's headers that `sources` (tree paths) include, directly or
     through another header: the header dependencies the build records for
     each compile (homm3.core.cc_wrap.scan_header_deps, whose depfiles make
-    Ninja recompile), over the include directories in the tree. A
+    Ninja recompile), over the include directories in the tree, a source's
+    own directories of `ahead` (Unit.includes) first. A
     directory under build/ (the MFC overlay, the toolchain) holds no header
     of the project, and no header name of the tree exists in one, so
     leaving it out resolves no include differently. A vendor SDK's or
@@ -172,7 +219,8 @@ def headers(sources: list[str], includes: list[str]) -> list[str]:
     owned = {_package(source) for source in sources} - {None}
     found, cache = set(), {}
     for source in sources:
-        for path in scan_header_deps(root / source, *roots, cache=cache):
+        first = [root / path for path in (ahead or {}).get(source, ())]
+        for path in scan_header_deps(root / source, *first, *roots, cache=cache):
             try:
                 relative = PurePosixPath(path).relative_to(root.as_posix()).as_posix()
             except ValueError:
@@ -212,6 +260,7 @@ def _directory(units: list[Unit]) -> str:
 def _image(image: str) -> dict:
     """One image as the build reads it."""
     from homm3.build import configure, link, resources
+    from homm3.core import retail_source
     from homm3.core.project import Project as Pins
     with selected(image):
         build, profiles, units = configure.load_manifest()
@@ -220,7 +269,12 @@ def _image(image: str) -> dict:
     if line is None:
         raise ValueError(f"{image}: no retail link line (homm3.build.link.retail_line)")
     pin = Pins(ROOT).specification["inputs"][images.input_key(image)]
+    presented = retail_source.presentations(ROOT, units, image)
+    beside = {unit["unit"]: [header for _spelling, header in retail_source.headers_beside(
+                  ROOT, presented[unit["unit"]].source, image)]
+              for unit in units}
     return {"image": image, "build": build, "profiles": profiles, "units": units,
+            "beside": beside,
             "line": line, "archives": str(PurePosixPath(candidate).parent),
             "script": resources.SCRIPTS[image] if line.resources else None,
             "output": PurePosixPath(pin["path"]).name,
@@ -235,9 +289,15 @@ def prebuilt_libraries(read: list[dict]) -> set[str]:
             and unit.get("compiler", image["compiler"]) != image["compiler"]}
 
 
-def _units(image: dict, library: str | None) -> list[Unit]:
+def _units(image: dict, library: str | None, includes: list[str] | None = None
+           ) -> list[Unit]:
+    """The image's units of `library` (None: the program's own). With the
+    standalone workspace's `includes`, each unit carries the directories of
+    the headers retail kept beside it."""
     chosen = [Unit(unit["unit"], unit["source"], tuple(image["profiles"][unit["flags"]]),
-                   unit["flags"])
+                   unit["flags"],
+                   beside_includes(unit["source"], image["beside"][unit["unit"]], includes)
+                   if includes is not None else ())
               for unit in image["units"] if unit.get("library") == library]
     for index, unit in enumerate(chosen):
         # Developer Studio names an object after its source's title and
@@ -295,7 +355,7 @@ def workspace(standalone: bool = False) -> Workspace:
             if library is None or (library in prebuilt and not standalone):
                 continue
             chosen = [unit for unit in image["units"] if unit.get("library") == library]
-            units = _units(image, library)
+            units = _units(image, library, includes(image) if standalone else None)
             profile = base_profile(image["profiles"], chosen)
             merged = image["line"].merges.get(f"{library}.lib", [])
             compilers = {unit["compiler"] for unit in chosen
@@ -324,7 +384,8 @@ def workspace(standalone: bool = False) -> Workspace:
                 dependencies=([project_of(PurePosixPath(other).stem) for other in merged]
                               if standalone else []),
                 compiler=next(iter(compilers)) if len(compilers) == 1 else None,
-                headers=headers([unit.source for unit in units], includes(image)))
+                headers=headers([unit.source for unit in units], includes(image),
+                                {unit.source: unit.includes for unit in units}))
             if len(compilers) > 1:
                 raise ValueError(f"{image['image']}: the archive {library} names the "
                                  f"compilers {', '.join(sorted(compilers))}")
@@ -352,7 +413,7 @@ def workspace(standalone: bool = False) -> Workspace:
         if key not in names.get("project", {}):
             raise ValueError(f"{CONVENTIONS} [project] names no project for {key}")
         line = image["line"]
-        units = _units(image, None)
+        units = _units(image, None, includes(image) if standalone else None)
         profile = base_profile(image["profiles"], [
             unit for unit in image["units"] if not unit.get("library")])
         # A project the image depends on puts its archive behind the
@@ -395,7 +456,7 @@ def workspace(standalone: bool = False) -> Workspace:
             resource=image["script"],
             headers=headers([unit.source for unit in units]
                             + ([image["script"]] if image["script"] else []),
-                            includes(image)),
+                            includes(image), {unit.source: unit.includes for unit in units}),
             pictures=(pictures(image["script"], standalone) if image["script"] else [])))
 
     # Projects that share a directory keep their objects apart, under the
