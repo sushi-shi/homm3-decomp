@@ -400,7 +400,7 @@ public:
     {
         return getLayer(bSecondLayer).getObjectLoc(objID);
     }
-    TMapObjectRef getLinkableObjectRef(int linkID) const { return _m_paLinkableObjectRef->find(linkID)->second; }
+    TMapObjectRef getLinkableObjectRef(int linkID) const;
 
     const string& getName() const { return _m_pProperties->m_name; }
     void setName(const string& newName);
@@ -1687,6 +1687,12 @@ const TGameObject* TGameMap::_TImpl::getPObject(bool bSecondLayer, unsigned int 
     if (!layer.isObjectIDValid(objID))
         return NULL;
     return layer.getPObject(objID);
+}
+
+// Where a linkable object lies.
+inline TMapObjectRef TGameMap::_TImpl::getLinkableObjectRef(int linkID) const
+{
+    return _m_paLinkableObjectRef->find(linkID)->second;
 }
 
 // The object a link id names: the map keeps where each linkable object

@@ -108,8 +108,8 @@ src/Editor/EditRewardDlg.cpp	531a8eebde1df963	127	128
 src/Editor/EditTimedEventGeneralPage.cpp	a56d4b6da43200b4	116	128
 src/Editor/EditTownEventBuildingsPage.cpp	d8ebd29424f8a625	111	128
 src/Editor/FindDlg.cpp	1f17c34b7a9b026b	124	128
-src/Editor/GUIGameObject.cpp	923a86204d2ad8b8	104	128
-src/Editor/GameMap.cpp	6551ab9fb09e46e2	112	128
+src/Editor/GUIGameObject.cpp	0fbdaacd2b600845	104	128
+src/Editor/GameMap.cpp	dc97c4eb87cf5eb9	112	128
 src/Editor/GameMapHeader.cpp	9eb18e0bb56d161a	112	128
 src/Editor/GarrisonPropsDlg.cpp	41b0544f1d7e3417	117	130
 src/Editor/Generator.cpp	7385074b92d2413e	112	129

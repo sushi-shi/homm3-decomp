@@ -708,12 +708,17 @@ bool TGUITown::hitTestSpriteImpl(unsigned int frameNum, int x, int y, TZoom zoom
 // random town's. Each sprite is loaded on first use and kept.
 const CSprite* TGUITown::_getPSprite() const
 {
+    struct TSpriteNames {
+        const char* m_pTown;
+        const char* m_pCastle;
+        const char* m_pCapitol;
+    };
     struct TSprites {
         TResourcePtr<CSprite> m_pTown;
         TResourcePtr<CSprite> m_pCastle;
         TResourcePtr<CSprite> m_pCapitol;
     };
-    static const char* const akSpriteNames[kNumTownTypes + 1][3] = {
+    static const TSpriteNames akSpriteNames[kNumTownTypes + 1] = {
         { "avccast0.def", "avccasx0.def", "avccasz0.def" },
         { "avcramp0.def", "avcramx0.def", "avcramz0.def" },
         { "avctowr0.def", "avctowx0.def", "avctowz0.def" },
@@ -730,7 +735,7 @@ const CSprite* TGUITown::_getPSprite() const
     TTownType townType = getTownType();
     if (_hasCapitol()) {
         if (!aSprites[townType].m_pCapitol.get()) {
-            CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType][2]);
+            CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType].m_pCapitol);
             if (!pSprite)
                 throw TRuntimeError();
             aSprites[townType].m_pCapitol = TResourcePtr<CSprite>(pSprite);
@@ -739,7 +744,7 @@ const CSprite* TGUITown::_getPSprite() const
     }
     if (_hasCastle()) {
         if (!aSprites[townType].m_pCastle.get()) {
-            CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType][1]);
+            CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType].m_pCastle);
             if (!pSprite)
                 throw TRuntimeError();
             aSprites[townType].m_pCastle = TResourcePtr<CSprite>(pSprite);
@@ -747,7 +752,7 @@ const CSprite* TGUITown::_getPSprite() const
         return aSprites[townType].m_pCastle.get();
     }
     if (!aSprites[townType].m_pTown.get()) {
-        CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType][0]);
+        CSprite* pSprite = ResourceManager::GetSprite(akSpriteNames[townType].m_pTown);
         if (!pSprite)
             throw TRuntimeError();
         aSprites[townType].m_pTown = TResourcePtr<CSprite>(pSprite);
