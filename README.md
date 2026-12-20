@@ -132,7 +132,7 @@ cover the matching build and editors.
 
 ## Branches
 
-[**ERA**](https://github.com/sushi-shi/homm3-decomp/tree/era-complete-4.0) tracks the
+[**ERA**](https://github.com/sushi-shi/homm3-decomp/tree/review/era-complete-4.0) tracks the
 [generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0).
 Send changes to the Luau rules, mod interface and launcher to the ERA branch.
 [Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
