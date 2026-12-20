@@ -442,13 +442,13 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
     case UPGRADE_STATE_NONE:
         if (show_message)
             NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         break;
 
     case UPGRADE_STATE_TOO_EXPENSIVE:
         if (show_message)
             NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         break;
 
     case UPGRADE_STATE_AFFORDABLE:
@@ -472,11 +472,11 @@ void THillFortWindow::UpgradeAll()
     switch (UpgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
         NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT);
         break;
     case UPGRADE_STATE_TOO_EXPENSIVE:
         NormalDialog((*GameText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT);
         break;
     case UPGRADE_STATE_AFFORDABLE:
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
@@ -500,11 +500,9 @@ void THillFortWindow::HandleClick(message& msg)
                 (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
                 gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->get_class_name());
         if (rightClick)
-            NormalDialog(gText,
-                NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_POPUP);
         else
-            NormalDialog(gText,
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         break;
 
     case CREATURE_NUM_1_ID:

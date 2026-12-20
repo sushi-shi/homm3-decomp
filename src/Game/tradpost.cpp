@@ -1349,8 +1349,7 @@ void DoArtifactMerchants()
     if (gpTownManager->currTown->occupyingHero == -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[gpTownManager->currTown->townType][0]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         return;
     }
 
@@ -1392,8 +1391,7 @@ void DoFreelancersGuild(const town* currentTown)
     if (currentTown->occupyingHero == -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[currentTown->townType][4]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         return;
     }
 
@@ -3605,9 +3603,8 @@ int TSellArtifactWindow::WindowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_13_ID: case MARKET_ARTIFACT_SLOT_14_ID:
             case MARKET_ARTIFACT_SLOT_15_ID: case MARKET_ARTIFACT_SLOT_16_ID:
             case MARKET_ARTIFACT_SLOT_17_ID:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                             NORMAL_DIALOG_DEFAULT);
                 break;
 
             default:

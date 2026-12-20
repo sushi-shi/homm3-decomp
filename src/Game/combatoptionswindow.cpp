@@ -317,8 +317,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = g_combatOptionsScreen->convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gCombatOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gCombatOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
         // Mac 0x7d74c also skips to the common exit for a key press.
@@ -401,7 +400,7 @@ static int CombatOptionsWindowHandler(message& msg)
                         NormalDialog(
                             (*GameText)[
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.musicOn = msg.codeY - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
@@ -435,7 +434,7 @@ static int CombatOptionsWindowHandler(message& msg)
                         NormalDialog(
                             (*GameText)[
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.soundOn = msg.codeY - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;

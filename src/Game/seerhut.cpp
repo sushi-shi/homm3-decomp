@@ -239,9 +239,8 @@ MAC_ADDRESS(0x1648a0, 0x80)
 OD_ADDRESS(0x65da10, 0x8b)
 void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
-                 m_requiredLevel, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_EXPERIENCE, m_requiredLevel);
 }
 
 VA(0x0056d550, 0x9B)
@@ -249,9 +248,8 @@ MAC_ADDRESS(0x164920, 0x80)
 OD_ADDRESS(0x65dac0, 0x89)
 void type_experience_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
-                 m_requiredLevel, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_EXPERIENCE, m_requiredLevel);
 }
 
 VA(0x0056d5f0, 0x35)
@@ -520,18 +518,14 @@ VA(0x0056e410, 0x99)
 MAC_ADDRESS(0x16567c, 0x74)
 void type_defeat_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x0056e4b0, 0x95)
 MAC_ADDRESS(0x1656f0, 0x74)
 void type_defeat_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x0056e550, 0x26)
@@ -656,9 +650,8 @@ MAC_ADDRESS(0x165cc8, 0x80)
 OD_ADDRESS(0x65f130, 0x8b)
 void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_creatureType, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_MONSTER, m_creatureType);
 }
 
 VA(0x0056eca0, 0x9B)
@@ -666,9 +659,8 @@ MAC_ADDRESS(0x165d48, 0x80)
 OD_ADDRESS(0x65f1e0, 0x89)
 void type_monster_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_creatureType, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_MONSTER, m_creatureType);
 }
 
 VA(0x0056ed40, 0x45)
@@ -1401,18 +1393,14 @@ VA(0x00571f20, 0x99)
 MAC_ADDRESS(0x168818, 0x74)
 void type_be_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x00571fc0, 0x95)
 MAC_ADDRESS(0x16888c, 0x74)
 void type_be_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x00572060, 0xF2)
@@ -1503,18 +1491,14 @@ VA(0x00572510, 0x99)
 MAC_ADDRESS(0x168d4c, 0x74)
 void type_belong_to_player_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x005725b0, 0x95)
 MAC_ADDRESS(0x168dc0, 0x74)
 void type_belong_to_player_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x00572650, 0x20)
@@ -1613,8 +1597,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
 
     if (m_quest->deadline_expired()) {
         if (humanPlayer) {
-            NormalDialog(m_quest->get_text().m_emptyText.c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(m_quest->get_text().m_emptyText.c_str(), NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -1629,8 +1612,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
     playerInfo |= 1 << giCurPlayer;
     if (m_quest->can_complete_quest(currentHero)) {
         if (humanPlayer) {
-            NormalDialog(m_quest->get_completion_text().c_str(),
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(m_quest->get_completion_text().c_str(), NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                 && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
                 return;
@@ -1810,8 +1792,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
-        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                     -1, 0, -1, 0, -1, 0);
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT);
     } else {
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))
@@ -1825,9 +1806,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
                              NORMAL_DIALOG_YESNO, -1, -1,
-                             m_reward.GetRewardType(),
-                             m_reward.GetRewardExtra(current_hero),
-                             -1, 0, -1, 0, -1, 0);
+                             m_reward.GetRewardType(), m_reward.GetRewardExtra(current_hero));
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                     && gpWindowManager->dialogReturn

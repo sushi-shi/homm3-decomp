@@ -511,14 +511,12 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         case t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], campaignFilename).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                0);
+                NORMAL_DIALOG_DEFAULT);
             break;
         case t_campaign_header::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             NormalDialog(
                 format_string((*GameText)[GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT], campaignFilename).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                0);
+                NORMAL_DIALOG_DEFAULT);
             break;
         }
         delete m_campaign;
@@ -954,8 +952,7 @@ int TCampaignBrief::message_handler(message& msg)
                 && msg.codeY <= TCampaignBrief::DIFFICULTY_IMPOSSIBLE_ID)) {
             widget* w = brief->GetWidget(msg.codeY);
             if (w)
-                NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP);
         } else {
             int regionId = brief->zBuffer[brief->width * msg.mouseY + msg.mouseX];
             if (regionId) {
@@ -967,12 +964,10 @@ int TCampaignBrief::message_handler(message& msg)
                         std::string text;
                         text = brief->m_campaign->get_scenario(helpID)
                                 ->get_right_click_text();
-                        NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
-                                     -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP);
                     } else
                         NormalDialog(gCampaignBriefHelp[helpID].RightClick,
-                                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                                     NORMAL_DIALOG_POPUP);
                 }
             }
         }

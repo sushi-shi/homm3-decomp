@@ -1169,8 +1169,7 @@ int advManager::Main(message& msg)
 
     if (g_turnDuration.IsExpired()) {
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
-                            NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
-                            -1, 0, -1, 0, -1, -1, 0);
+                            NORMAL_DIALOG_DEFAULT, 15000);
         g_turnDuration.Clear();
         gpGame->NextPlayer();
         return 0;
@@ -1425,9 +1424,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_N:
         if (!gpGame->IsMultiplayer()) {
-            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 exitFlag = true;
                 gGameCommand = TMainMenu::NEW_GAME_ID;
@@ -1437,9 +1434,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_L:
         if (!gpGame->IsMultiplayer()) {
-            NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_LOAD_GAME_PROMPT], NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 exitFlag = true;
                 gGameCommand = TMainMenu::LOAD_GAME_ID;
@@ -1449,9 +1444,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_ESCAPE:
         VideoPause();
-        NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
         VideoResume();
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             exitFlag = true;
@@ -1467,9 +1460,7 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->ShowScenInfo();
         if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
-            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
             gGameCommand = TMainMenu::RESTART_ID;
@@ -1615,9 +1606,7 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
-        NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP],
-                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP], NORMAL_DIALOG_POPUP);
     }
     return 1;
 }
@@ -1677,9 +1666,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         DoAdventureOptions();
         if (gpWindowManager->dialogReturn == TCampaignBrief::RESTART_ID) {
-            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
             gGameCommand = TMainMenu::RESTART_ID;
@@ -1695,8 +1682,7 @@ int advManager::ProcessDeSelect(const message& msg, bool& exitFlag, type_point& 
         if (!gpGame->is_tutorial && gpCurPlayer->HasMobileHero()
             && gConfig.MoveReminder) {
             NormalDialog((*GameText)[GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT],
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+                         NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                 gpGame->NextPlayer();
         } else {
@@ -1771,9 +1757,7 @@ DC_LOC(2307, 118)
 void advManager::ProcessRadarSelect(const message& msg)
 {
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-        NormalDialog((*GameText)[GENERAL_TEXT_WORLD_MAP_HELP],
-                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_WORLD_MAP_HELP], NORMAL_DIALOG_POPUP);
         return;
     }
 
@@ -3641,8 +3625,7 @@ int advManager::ProcessSearch(int x, int y, int z)
             gpCurPlayer->puzzle_guess = type_point(-1, -1, -1);
         else
             NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NEEDS_FULL_MOVE],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         return 1;
     }
 
@@ -3652,8 +3635,7 @@ int advManager::ProcessSearch(int x, int y, int z)
             gpCurPlayer->puzzle_guess = type_point(-1, -1, -1);
         else
             NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         return 1;
     }
 
@@ -3673,14 +3655,12 @@ int advManager::ProcessSearch(int x, int y, int z)
     }
 
     if (tempCell->GroundSet == eTerrainWater) {
-        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_WATER],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_WATER], NORMAL_DIALOG_DEFAULT);
         return 1;
     }
 
     if (!tempCell->is_diggable()) {
-        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE], NORMAL_DIALOG_DEFAULT);
         return 1;
     }
 
@@ -3697,9 +3677,8 @@ int advManager::ProcessSearch(int x, int y, int z)
         if (curr->get_number_in_backpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
             if (gpCurPlayer->IsHuman())
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_SEARCH_CANNOT_CARRY_GRAIL],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_CANNOT_CARRY_GRAIL],
+                             NORMAL_DIALOG_DEFAULT);
         } else {
             type_artifact artifact;
             artifact.type = eArtifactHolyGrail;
@@ -3716,13 +3695,11 @@ int advManager::ProcessSearch(int x, int y, int z)
                                      processSearchFoundFormat, "%s%s"),
                         (*GameText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
                         akArtifactTraits[eArtifactHolyGrail].m_name);
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
 
                 NormalDialog(type_artifact(eArtifactHolyGrail)
                                  .get_description().c_str(),
-                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT);
                 gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
@@ -3730,8 +3707,7 @@ int advManager::ProcessSearch(int x, int y, int z)
             gpGame->ultimateValid = 0;
         }
     } else if (gpCurPlayer->IsHuman()) {
-        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND], NORMAL_DIALOG_DEFAULT);
     }
 
     if (gpCurPlayer->IsHuman())
@@ -6623,8 +6599,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         y = ADVENTURE_VIEW_BOTTOM - height;
     }
 
-    NormalDialog(gText, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
-                 0);
+    NormalDialog(gText, NORMAL_DIALOG_POPUP, x, y);
 }
 
 DC_ADDRESS(0x018c2c, 0x58)
@@ -7010,8 +6985,7 @@ void advManager::TownQuickView(int townId, int x, int y,
             }
         }
 
-        NormalDialog(msg.c_str(), NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog(msg.c_str(), NORMAL_DIALOG_POPUP);
         return;
     }
 
@@ -7491,8 +7465,7 @@ bool SaveGame(bool bCampaignWinMode)
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             char tempText[100];
             sprintf(tempText, (*GameText)[GENERAL_TEXT_GAME_SAVED_FORMAT], saved_game_filename);
-            NormalDialog(tempText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog(tempText, NORMAL_DIALOG_DEFAULT);
         }
     }
 
@@ -8277,8 +8250,7 @@ void PopupPlayerTurnInfo()
 
         while (true) {
             NormalDialogTimeOut(cText, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
-                                RES_COLOR, gpGame->GetLocalPlayerGamePos(),
-                                -1, 0, -1, -1, 0);
+                                RES_COLOR, gpGame->GetLocalPlayerGamePos());
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_TIMEOUT)
                 break;
             if (IsIconic(hwndApp))
@@ -8311,8 +8283,7 @@ void advManager::StartLocalPlayerTurn()
         if (gbGoSolo) {
             gbGoSolo = false;
             NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
-                                NORMAL_DIALOG_YESNO, 2000, -1, -1,
-                                -1, 0, -1, 0, -1, -1, 0);
+                                NORMAL_DIALOG_YESNO, 2000);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
                 gpGame->player[giSoloPos].isHuman = true;
                 gpGame->player[giSoloPos].isLocal = true;
@@ -8356,14 +8327,12 @@ void advManager::StartLocalPlayerTurn()
         gbLastCheaterState = 1;
         sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 (*GameText)[GENERAL_TEXT_CHEAT_DETECTED]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
     }
     if (giDebugLevel > 0 && !gbLastDebugState) {
         gbLastDebugState = 1;
         sprintf(gText, "%s\n", (*GameText)[GENERAL_TEXT_DEBUG_LEVEL_DETECTED]);
-        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
     }
 }
 
@@ -8762,9 +8731,7 @@ bool advManager::DoSystemOptions()
     switch (gpWindowManager->dialogReturn) {
     case TMainMenu::RESTART_ID:
         returnCommand = gpWindowManager->dialogReturn;
-        NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                     -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
             returnCommand = -1;
             break;

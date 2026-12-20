@@ -675,14 +675,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, spell);
             } else {
                 int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
-                    NormalDialog(gSpellbookHelp[helpId].RightClick,
-                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
-                                 -1, 0, -1, 0);
+                    NormalDialog(gSpellbookHelp[helpId].RightClick, NORMAL_DIALOG_POPUP);
             }
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
@@ -780,14 +777,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                                     -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                 } else {
-                    NormalDialog(
-                        get_spell_description(spell, &Hero, false).c_str(),
-                        NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
-                        -1, 0, -1, 0);
+                    NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell);
                 }
                 break;
             }

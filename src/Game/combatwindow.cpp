@@ -345,8 +345,7 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     get_quickview_size(text, &width, &height);
     int x = (SCREEN_WIDTH - width) / 2;
     int y = (SCREEN_HEIGHT - height) / 2;
-    NormalDialog(text, NORMAL_DIALOG_POPUP, x, y,
-        -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(text, NORMAL_DIALOG_POPUP, x, y);
     return true;
 }
 

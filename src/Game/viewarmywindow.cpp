@@ -485,8 +485,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 break;
             }
             if (text.length() > 0)
-                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
-                             resType, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1, resType, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
@@ -508,15 +507,15 @@ int TViewArmyWindow::WindowHandler(message& msg)
                 if (resource >= 0)
                     amount = upgrade_cost[resource];
                 NormalDialog((*GameText)[GENERAL_TEXT_UPGRADE_ARMY_PROMPT],
-                             NORMAL_DIALOG_YESNO, -1, -1, GOLD, upgrade_cost[GOLD],
-                             resource, amount, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO, -1, -1,
+                             GOLD, upgrade_cost[GOLD], resource, amount);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     bExitFlag = true;
                 break;
             }
             case DISMISS_ID:
                 NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_ARMY_PROMPT],
-                             NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     bExitFlag = true;
                 break;
