@@ -159,11 +159,14 @@ def show_site(s):
 
 
 def show_cross_file(rows, args):
-    selected = [r for r in rows if not args.value or r["value"] in args.value]
+    selected = [r for r in rows
+                if (not args.value or r["value"] in args.value)
+                and (args.min_files is None or r["files"] >= args.min_files)
+                and (not args.mixed or (r["literals"] and r["references"]))]
     if args.json:
         print(json.dumps(selected, indent=1))
         return
-    print(f"{len(selected)} cross-file contexts")
+    print(f"{len(selected)} cross-file context{'s' if len(selected) != 1 else ''}")
     if args.summary:
         return
     for r in selected:

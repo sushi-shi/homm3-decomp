@@ -219,7 +219,8 @@ def show(groups, args):
         print(json.dumps(selected, indent=1))
         return
     inventory = sum(not m["units"] for g in selected for m in g["members"])
-    print(f"{len(selected)} values, {sum(len(g['members']) for g in selected)} declarations "
+    print(f"{len(selected)} value{'s' if len(selected) != 1 else ''}, "
+          f"{sum(len(g['members']) for g in selected)} declarations "
           f"({inventory} inventory-only), "
           f"{sum(g['shared_named_contexts'] for g in selected)} shared named contexts, "
           f"{sum(g['shared_literal_contexts'] for g in selected)} shared literal contexts, "

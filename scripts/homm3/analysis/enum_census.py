@@ -1287,7 +1287,17 @@ def main(argv=None) -> int:
     parser.add_argument("--cross-file", action="store_true",
                         help="rank repeated literals and competing names for the same "
                              "destination by the number of source files involved")
+    parser.add_argument("--min-files", metavar="N", type=int,
+                        help="show destinations in at least N files (implies --cross-file, "
+                             "minimum 2)")
+    parser.add_argument("--mixed", action="store_true",
+                        help="show destinations using both a literal and a name for the "
+                             "same value (implies --cross-file)")
     args = parser.parse_args(argv)
+    if args.min_files is not None and args.min_files < 2:
+        parser.error("--min-files must be at least 2")
+    if args.min_files is not None or args.mixed:
+        args.cross_file = True
     map_values = args.by_value or args.value or args.duplicates or args.cross_file
     if args.cross_file and args.duplicates:
         parser.error("--cross-file ranks uses, --duplicates selects definitions. Choose one.")

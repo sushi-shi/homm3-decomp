@@ -279,10 +279,38 @@ class UseTests(unittest.TestCase):
         self.assertEqual(len(next(iter(mixed["references"].values()))), 1)
         self.assertEqual(len(raw["literals"]), 2)
         self.assertFalse(raw["references"])
-        options = SimpleNamespace(value=[5], json=True, summary=False)
+        options = SimpleNamespace(value=[5], json=True, summary=False, min_files=None,
+                                  mixed=False)
         with redirect_stdout(text := io.StringIO()):
             enum_sites.show_cross_file(rows, options)
         self.assertEqual(json.loads(text.getvalue()), rows)
+
+    def test_prioritize_shared_uses(self):
+        mixed = dict(value=5, files=3, references={"FIVE": ["a", "b"]}, literals=["c"])
+        rows = [dict(mixed, files=4, references={}), mixed, dict(mixed, value=6),
+                dict(mixed, files=2), dict(mixed, references={"X": ["a"], "Y": ["b", "c"]},
+                                           literals=[])]
+
+        def display(root, args):
+            self.assertTrue(args.cross_file)
+            enum_sites.show_cross_file(rows, args)
+            return 0
+
+        def query(*args):
+            with patch.object(enum_values, "run", display), redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(enum_census.main(args), 0)
+            return out.getvalue()
+
+        self.assertEqual(json.loads(query("--min-files", "3", "--mixed", "--value", "5",
+                                         "--json")), [mixed])
+        self.assertEqual(json.loads(query("--mixed", "--json")), rows[1:4])
+        self.assertEqual(query("--min-files", "4", "--summary"), "1 cross-file context\n")
+        self.assertEqual(query("--cross-file", "--summary"), "5 cross-file contexts\n")
+        for args in (["--min-files", "1"], ["--mixed", "--duplicates"]):
+            with self.subTest(args=args), redirect_stderr(io.StringIO()), self.assertRaises(
+                    SystemExit) as error:
+                enum_census.main(args)
+            self.assertEqual(error.exception.code, 2)
 
 
 if __name__ == "__main__":
