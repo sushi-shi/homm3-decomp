@@ -272,7 +272,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "es_nightly_scouting" => (
             "Nightly scouting",
-            "Discover hidden encounters overnight, including ambushes, merchants and rescues. Scouting and scouting artifacts extend the search.",
+            "Find encounters overnight. Scouting extends the search. Shift-click the portrait for Assassin orders, or Ctrl-Shift-click with Commanders enabled.",
         ),
         "es_non_neutrals" => (
             "Neutral allegiances",
@@ -581,6 +581,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_mysticism" => (
             "Mysticism and divination",
             "Regenerate mana and inspect future guild spells or nearby enemies. With Week of Monsters enabled, predict next week’s event.",
+        ),
+        "wog_neutral_town" => (
+            "Neutral Conflux",
+            "Replace the Conflux roster with neutral creatures. Adapt hero specialties, starting armies, map dwellings and Hill Fort upgrades.",
         ),
         "wog_no_cartographers" => (
             "No Cartographers",

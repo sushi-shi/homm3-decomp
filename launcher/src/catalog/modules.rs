@@ -58,6 +58,7 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         "es_buckler"
         | "wog_commanders"
         | "wog_metamorphs"
+        | "wog_neutral_town"
         | "wog_rampart_dragons"
         | "wog_commander_gear"
         | "wog_banner_orders"

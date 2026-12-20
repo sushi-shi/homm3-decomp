@@ -34,16 +34,10 @@ impl Preset {
 
     pub fn description(self) -> &'static str {
         match self {
-            Self::Vanilla => "Play the base game with all scripts off.",
-            Self::WoG => {
-                "Lead commanders and henchmen, earn stack ranks and visit new landmarks. Requires the WoG archive."
-            }
-            Self::Era => {
-                "Expand hero skills and upgrades, earn achievements and manage saves with hotkeys."
-            }
-            Self::AdvancedClasses => {
-                "Use the Advanced Classes rules for hero progression and combat."
-            }
+            Self::Vanilla => "Play Complete with scripts off.",
+            Self::WoG => "Lead commanders and explore new sites. Requires the WoG archive.",
+            Self::Era => "Learn extra skills, earn achievements and save with hotkeys.",
+            Self::AdvancedClasses => "Train heroes with new classes and combat skills.",
         }
     }
 
@@ -330,6 +324,9 @@ impl Catalog {
         }
         if value("wog_bank") == Some(1) && value("es_leprechaun_bank").is_some() {
             tips.push("Leprechaun bank handles loans. WoG bank still handles transfers.".into());
+        }
+        if value("wog_neutral_town").is_some() && value("es_non_neutrals").is_some() {
+            tips.push("Neutral Conflux and Neutral allegiances both assign factions to Boars and Enchanters. The later script decides their faction.".into());
         }
         tips
     }
