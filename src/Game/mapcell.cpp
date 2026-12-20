@@ -231,7 +231,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     }
 
-    if (saveVersion >= 42) {
+    if (saveVersion >= SAVE_FORMAT_TIMED_EVENT_HUMANS) {
         m_applyToHuman = read_char(infile) != 0;
     } else {
         m_applyToHuman = 1;
@@ -829,7 +829,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
     if (count < 0)
         return -1;
 
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         load_quest_guards(infile, saveVersion);
 
     count = loadTimedEventList(infile, saveVersion);
@@ -1069,7 +1069,7 @@ MAC_ADDRESS(0x1203e8, 0x2d8)
 OD_ADDRESS(0x5a4e70, 0x4cc)
 void convert_extra_info(NewmapCell* cell, int saveVersion)
 {
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         return;
 
     switch (cell->type) {
@@ -1648,7 +1648,7 @@ static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 MAC_ADDRESS(0x12180c, 0x6c)
 static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 25)
+    if (saveVersion < SAVE_FORMAT_FIRST_AB)
         return static_cast<TCreatureType>(read_char(infile));
     return static_cast<TCreatureType>(read_short(infile));
 }

@@ -2794,7 +2794,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     m_mapScores.clear();
     carryover_pool.clear();
 
-    if (saveVersion < 28) {
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         t_old_campaign saved;
         infile->read(&saved, sizeof(saved));
 
@@ -2842,7 +2842,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     }
 
     bIsCheater = read_uchar(infile) != 0;
-    if (saveVersion >= 26) {
+    if (saveVersion >= SAVE_FORMAT_SECRET_CAMPAIGN) {
         bSecretActive = read_uchar(infile) != 0;
     } else {
         // Dead in retail (never reached; SoD 3.1 /Od 0x4f5d6b, unconfirmed in Complete):
@@ -2851,7 +2851,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     }
     iCurMap = read_uchar(infile);
     iCurrentCampaign = read_uchar(infile);
-    if (saveVersion < 36
+    if (saveVersion < SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST
             && iCurrentCampaign == PRE36_CUSTOM_CAMPAIGN)
         iCurrentCampaign = CAMPAIGN_CUSTOM;
     NumMapRegions = read_char(infile);
@@ -2859,7 +2859,7 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
     briefing_choice = read_char(infile);
 
     CampaignFilename = read_string32(infile);
-    if (saveVersion >= 36) {
+    if (saveVersion >= SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST) {
         infile->read(bCampaignCompleted, sizeof(bCampaignCompleted));
     } else {
         infile->read(bCampaignCompleted, PRE36_CAMPAIGN_COUNT);

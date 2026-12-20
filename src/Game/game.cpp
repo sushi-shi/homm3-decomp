@@ -38,6 +38,7 @@
 #include "creaturetype.h"
 #include "cursor.h"
 #include "diff.h"
+#include "events.h"
 #include "exec.h"
 #include "findpath.h"
 #include "global.h"
@@ -99,18 +100,6 @@ const int g_savedCreatureNone = 0xff;
 const int g_savedHeroNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
-const int g_saveVersionLossHeroCoordinates = 16;
-const int g_saveVersionCompleteHeroRoster = 25;
-const int g_saveVersionMaxHeroLevel = 27;
-const int g_saveVersionWideAlignments = 28;
-const int g_saveVersionDisabledSecondarySkills = 29;
-const int g_saveVersionCustomHeroSetups = 30;
-const int g_saveVersionCustomHeroAvailability = 31;
-const int g_saveVersionAllMonolithPools = 32;
-const int g_saveVersionFullArtifactTables = 34;
-const int g_saveVersionOfferedCombinations = 37;
-const int g_saveVersionProductField = 40;
-const int g_saveVersionGrailFinder = 41;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
@@ -684,14 +673,14 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
         minePool[x].is_abandoned = char_buffer != 0;
 
         // Older saves store one creature type and count instead of an army.
-        if (saveVersion >= 25) {
+        if (saveVersion >= SAVE_FORMAT_FIRST_AB) {
             minePool[x].m_guards.load(infile);
         } else {
             armyGroup* guards = &minePool[x].m_guards;
             guards->Initialize();
             int typeValue = read_char(infile);
             int amountValue = read_char(infile);
-            if (typeValue != -1 && amountValue > 0)
+            if (typeValue != eCreatureNone && amountValue > 0)
                 guards->Add(typeValue, amountValue, -1);
         }
 
@@ -799,7 +788,7 @@ int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
             return -1;
         garrisonPool[x].mapZ = uchar_buffer;
 
-        if (saveVersion < 28) {
+        if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
             garrisonPool[x].m_removableTroops = !gbInCampaign;
         } else {
             garrisonPool[x].m_removableTroops =
@@ -1174,7 +1163,7 @@ THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
     THeroID heroId = static_cast<THeroID>(read_uchar(infile));
     if (heroId == g_savedHeroNone)
         return eHeroNone;
-    if (saveVersion < g_saveVersionCompleteHeroRoster) {
+    if (saveVersion < SAVE_FORMAT_FIRST_AB) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
@@ -1192,7 +1181,7 @@ MAC_ADDRESS(0x0cc878, 0x74)
 THeroID load_hero_short_id(TAbstractFile* infile, int saveVersion)
 {
     THeroID heroId = static_cast<THeroID>(read_short(infile));
-    if (saveVersion < g_saveVersionCompleteHeroRoster) {
+    if (saveVersion < SAVE_FORMAT_FIRST_AB) {
         if (heroId == g_savedHeroPre25First)
             return eHeroCatherine;
         if (heroId == g_savedHeroPre25Second)
@@ -1312,7 +1301,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     placement_help_enabled = uchar_buffer != 0;
 
-    if (saveVersion >= g_saveVersionOfferedCombinations) {
+    if (saveVersion >= SAVE_FORMAT_OFFERED_COMBINATIONS) {
         m_offeredCombinations = read_bitset<kNumCombinationArtifacts>(infile);
     }
     return 0;
@@ -1521,7 +1510,7 @@ int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
 {
     int x;
     int heroCount = kNumHeroes;
-    if (saveVersion < g_saveVersionCompleteHeroRoster)
+    if (saveVersion < SAVE_FORMAT_FIRST_AB)
         heroCount = kNumRoEHeroes;
     for (x = 0; x < heroCount; ++x) {
         int err = heroPool[x].load(infile, saveVersion);
@@ -1936,7 +1925,7 @@ int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
     thisBoat.mapX = x;
     thisBoat.mapY = y;
     thisBoat.mapZ = z;
-    thisBoat.facing = 2;
+    thisBoat.facing = MAP_DIRECTION_EAST;
     thisBoat.playerOwner = owner;
     thisBoat.occupying_hero = eHeroNone;
     thisBoat.occupied = 0;
@@ -2702,20 +2691,15 @@ int t_save_game_header::load(TAbstractFile* infile)
     if (version > game::SavedGameVersion)
         return -1;
 
-    // Older files encode the product in their version range.
-    // 16..18  Restoration of Erathia
-    // 19..24  unsupported
-    // 25..30  Armageddon's Blade
-    // 31..39  Shadow of Death
-    // 40..42  explicit product field
-    if (version >= g_saveVersionProductField) {
+    if (version >= SAVE_FORMAT_PRODUCT_FIELD) {
         m_gameType = static_cast<type_game_type>(read_long(infile));
     } else {
-        if (version < 25 && (version < 16 || version > 18))
+        if (version < SAVE_FORMAT_FIRST_AB
+            && (version < SAVE_FORMAT_FIRST_ROE || version > SAVE_FORMAT_LAST_ROE))
             return -1;
-        if (version <= 18)
+        if (version <= SAVE_FORMAT_LAST_ROE)
             m_gameType = GAME_TYPE_ROE;
-        else if (version <= 30)
+        else if (version <= SAVE_FORMAT_LAST_AB)
             m_gameType = GAME_TYPE_AB;
         else
             m_gameType = GAME_TYPE_SOD;
@@ -2853,21 +2837,21 @@ int game::Load(TAbstractFile* infile)
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
-    if (saved.get_version() >= g_saveVersionGrailFinder) {
+    if (saved.get_version() >= SAVE_FORMAT_GRAIL_FINDER) {
         iWhichPlayerFoundGrail = read_char(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.get_version() >= g_saveVersionFullArtifactTables) {
+    if (saved.get_version() >= SAVE_FORMAT_FULL_ARTIFACT_TABLES) {
         infile->read(reservedArtifactInfo, sizeof(reservedArtifactInfo));
         infile->read(artifactAllocInfo, sizeof(artifactAllocInfo));
-    } else if (saved.get_version() >= 25) {
+    } else if (saved.get_version() >= SAVE_FORMAT_FIRST_AB) {
         infile->read(reservedArtifactInfo, kNumABArtifacts);
         infile->read(artifactAllocInfo, kNumABArtifacts);
     }
 
-    if (saved.get_version() >= g_saveVersionDisabledSecondarySkills)
+    if (saved.get_version() >= SAVE_FORMAT_DISABLED_SKILLS)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         std::fill_n(m_ssDisabled, sizeof(m_ssDisabled), false);
@@ -2906,7 +2890,7 @@ int game::Load(TAbstractFile* infile)
     if (LoadHeroPool(infile, saved.get_version()) < 0)
         return -1;
 
-    if (saved.get_version() < g_saveVersionCustomHeroAvailability) {
+    if (saved.get_version() < SAVE_FORMAT_FIRST_SOD) {
         // Discard the old global pair of tavern offers. Each player now
         // keeps a separate pair.
         unsigned char legacyTavernHeroes[8];
@@ -2916,7 +2900,7 @@ int game::Load(TAbstractFile* infile)
     }
 
     // Reserve all heroes beyond the roster that existed in this save.
-    if (saved.get_version() >= g_saveVersionCompleteHeroRoster) {
+    if (saved.get_version() >= SAVE_FORMAT_FIRST_AB) {
         if (infile->read(heroAllocInfo, sizeof(heroAllocInfo))
             < sizeof(heroAllocInfo))
             return -1;
@@ -2930,7 +2914,7 @@ int game::Load(TAbstractFile* infile)
                   hero::HERO_AVAILABILITY_RESERVED);
     }
 
-    if (saved.get_version() >= g_saveVersionCustomHeroAvailability) {
+    if (saved.get_version() >= SAVE_FORMAT_FIRST_SOD) {
         for (int i = 0; i < kNumHeroes; ++i)
             m_heroPoolMap[i] = read_bitset<kNumPlayers>(infile);
     }
@@ -2970,7 +2954,7 @@ int game::Load(TAbstractFile* infile)
     count = infile->read(&char_buffer, sizeof(char_buffer));
     if (count < sizeof(char_buffer))
         return -1;
-    if (saved.get_version() < g_saveVersionProductField)
+    if (saved.get_version() < SAVE_FORMAT_PRODUCT_FIELD)
         iGameType = static_cast<type_game_type>(char_buffer);
 
     count = infile->read(&char_buffer, sizeof(char_buffer));
@@ -3024,7 +3008,8 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     int i;
-    int poolCount = saved.get_version() >= g_saveVersionAllMonolithPools ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
+    int poolCount = saved.get_version() >= SAVE_FORMAT_ALL_MONOLITH_POOLS
+        ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3100,7 +3085,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
     difficulty = read_char(infile);
     infile->read(cFilename, sizeof(cFilename));
     infile->read(m_path, sizeof(m_path));
-    if (saveVersion < 28)
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB)
         strcpy(m_path, "maps");
     infile->read(canFlipFromToComputer, sizeof(canFlipFromToComputer));
 
@@ -4724,7 +4709,7 @@ void game::RandomizeEvents()
 
                 case FLOTSAM:
                     {
-                        tempCell->extraInfo = Random(0, 3);
+                        tempCell->extraInfo = Random(FLOTSAM_NOTHING, FLOTSAM_LARGE);
                     }
                     break;
 
@@ -4732,7 +4717,7 @@ void game::RandomizeEvents()
                     {
                         int luck_bonus = Random(0, 3);
                         if (luck_bonus == 0) {
-                            tempCell->fountain_of_fortune_info.luck_bonus = -1;
+                            tempCell->fountain_of_fortune_info.luck_bonus = FOUNTAIN_LUCK_CURSED;
                         }
                         else {
                             tempCell->fountain_of_fortune_info.luck_bonus = luck_bonus;
@@ -5023,7 +5008,8 @@ void game::RandomizeEvents()
 
                 case WINDMILL:
                     {
-                        tempCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                        tempCell->set_windmill(
+                            EGameResource(Random(MERCURY, GEMS)), Random(3, 6));
                         tempCell->clear_visited_bits();
                     }
                     break;
@@ -5688,7 +5674,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
         break;
 
     case eLCLoseHero:
-        if (saveVersion == g_saveVersionLossHeroCoordinates) {
+        if (saveVersion == SAVE_FORMAT_FIRST_ROE) {
             m_lossCondition.HeroX = read_uchar(infile);
             m_lossCondition.HeroY = read_uchar(infile);
             m_lossCondition.HeroZ = read_uchar(infile);
@@ -6228,7 +6214,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     iDifficulty = enum_buffer;
 
-    if (saveVersion >= g_saveVersionMaxHeroLevel) {
+    if (saveVersion >= SAVE_FORMAT_MAX_HERO_LEVEL) {
         m_maxHeroLevel = read_uchar(infile);
     } else {
         m_maxHeroLevel = 0;
@@ -6261,7 +6247,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
             || PlayerSlotAttributes[i].CanBeHuman)
             ++numPlayers;
 
-        if (saveVersion < g_saveVersionWideAlignments) {
+        if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
             PlayerSlotAttributes[i].legal_alignments =
                 read_uchar(infile);
         } else {
@@ -6343,7 +6329,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     }
 
     m_heroPlayerSetups.clear();
-    if (saveVersion >= g_saveVersionCustomHeroSetups) {
+    if (saveVersion >= SAVE_FORMAT_LAST_AB) {
         unsigned int setupCount = read_uchar(infile);
         while (setupCount > 0) {
             THeroID heroKey = static_cast<THeroID>(read_uchar(infile));
@@ -6355,7 +6341,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 
             std::string strTemp = read_string32(infile);
             std::bitset<kNumPlayers> availability =
-                saveVersion >= g_saveVersionCustomHeroAvailability
+                saveVersion >= SAVE_FORMAT_FIRST_SOD
                     ? read_bitset<kNumPlayers>(infile)
                     : ~std::bitset<kNumPlayers>();
 
@@ -7505,14 +7491,15 @@ void game::PerWeek()
                 }
 
                 case WINDMILL: {
-                    map_cell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                    map_cell->set_windmill(
+                        EGameResource(Random(MERCURY, GEMS)), Random(3, 6));
                     break;
                 }
 
                 case FOUNTAIN_OF_FORTUNE: {
                     luck_bonus = Random(0, 3);
                     if (luck_bonus == 0)
-                        map_cell->fountain_of_fortune_info.luck_bonus = -1;
+                        map_cell->fountain_of_fortune_info.luck_bonus = FOUNTAIN_LUCK_CURSED;
                     else
                         map_cell->fountain_of_fortune_info.luck_bonus = luck_bonus;
                     break;
@@ -10037,9 +10024,12 @@ game::game()
     //   Sea              .    X    .    .    .
     //   Surface          .    .    X    .    X
     //   Underground      .    .    .    X    .
-    cartographerMask[0] = 1 << eTerrainWater;
-    cartographerMask[1] = 0xbf;
-    cartographerMask[2] = 1 << eTerrainSubterranean;
+    cartographerMask[CARTOGRAPHER_WATER] = 1 << eTerrainWater;
+    cartographerMask[CARTOGRAPHER_LAND] =
+        (1 << eTerrainDirt) | (1 << eTerrainSand) | (1 << eTerrainGrass)
+        | (1 << eTerrainSnow) | (1 << eTerrainSwamp) | (1 << eTerrainRough)
+        | (1 << eTerrainLava);
+    cartographerMask[CARTOGRAPHER_UNDERGROUND] = 1 << eTerrainSubterranean;
     initialize_game_data();
     std::fill_n(&rumourAllocInfo[0], sizeof(rumourAllocInfo), false);
     is_tutorial = false;

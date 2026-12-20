@@ -23,9 +23,6 @@
 // Suppress recording of newly uncovered tiles during replay.
 DATA(0x00696a04) bool gbInReplay = false;
 
-// Save revision 0x1c omits the occupancy and hero IDs from the boat record.
-const int g_saveVersionBoatFieldsAbsent = 0x1c;
-
 // Mac 0xbef5c preserves the base constructor at derived construction sites.
 DC_ADDRESS(0x08c624, 0x34)
 MAC_ADDRESS(0x0bef5c, 0x1c)
@@ -464,8 +461,12 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
     char id;
     if (infile->read(&id, 1) != 1)
         return false;
-    if (version < 0x12 || version == g_saveVersionBoatFieldsAbsent
-        || (version > 0x1e && version < 0x23)) {
+    // X marks saves that store both occupancy flags and both hero IDs.
+    //
+    //   save       16..17   18   25..27   28   29..30   31..34   35+
+    //   occupants     .      X      X      .      X        .      X
+    if (version < SAVE_FORMAT_LAST_ROE || version == SAVE_FORMAT_EXTENDED_AB
+        || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_BOAT_FIELDS_RESTORED)) {
         m_previousOccupied = 0;
         m_occupied = 1;
         m_previousOccupyingHero = eHeroNone;

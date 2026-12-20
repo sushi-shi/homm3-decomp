@@ -1450,7 +1450,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             switch (codeY) {
             case OVERVIEW_TOWN_PORTRAIT_ID:
-                giOverviewReturnAction = 2;
+                giOverviewReturnAction = OVERVIEW_EXIT_TOWN;
                 giOverviewReturnActionExtra =
                     gpGame->GetLocalPlayer()->towns[
                         giOverviewTop[giOverviewType] + iSlot];

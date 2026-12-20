@@ -168,8 +168,8 @@ DATA(0x0067839c) float fCreatureEfficency[11] = {
 
 // PuzzleDraw sets this for the duration of CompleteDraw.
 DATA(0x006989f4) int gbDrawingPuzzle = 0;
-DATA(0x006783c8) int MAP_WIDTH = 72;
-DATA(0x006783cc) int MAP_HEIGHT = 72;
+DATA(0x006783c8) int MAP_WIDTH = MAP_DIMENSION_MEDIUM;
+DATA(0x006783cc) int MAP_HEIGHT = MAP_DIMENSION_MEDIUM;
 DATA(0x006989f8) unsigned short* mapExtra = NULL;
 DATA(0x006989fc)
 int gbClosingApp = 0;
@@ -192,7 +192,10 @@ DATA(0x006783d8)
 int giScreenScroll = 1;
 DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;
 // Dead in retail (never read; confirmed in Complete): Map widths in tiles, S through XL.
-DATA(0x006783dc) unsigned char giMapSizes[4] = { 36, 72, 108, 144 };
+DATA(0x006783dc) unsigned char giMapSizes[4] = {
+    MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
+    MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
+};
 DATA(0x00698a20) int gbDontTryRedbook = 0;
 DATA(0x00698a24) int gbDontTryMIDI = 0;
 DATA(0x00698a28) int gbDontTryDigital = 0;

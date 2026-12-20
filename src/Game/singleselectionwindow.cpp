@@ -536,7 +536,7 @@ public:
         m_waitForDPID = 0;
     }
 
-    // Choose a creature for the wait animation, excluding both devils.
+    // Pick a creature from the original eight towns. Skip both devils.
     //
     // Evidence: DC uses general text 534. Windows callers choose 731 or 534
     // before setting forWho and seeding the roll (0x588ea1, 0x588f67).
@@ -545,11 +545,11 @@ public:
     {
         m_waitForDPID = forWho;
         SRand(GameTime::Get());
-        int creature = SRandom(0, 111);
+        int creature = SRandom(0, kNumAlignedCreatureTypes - 1);
         while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-            creature = SRandom(0, 111);
+            creature = SRandom(0, kNumAlignedCreatureTypes - 1);
         Setup(text, medFont,
-              akCreatureTypeTraits[creature].m_sprite_name, 0);
+              akCreatureTypeTraits[creature].m_sprite_name, cs_walk);
         DoModal(false);
     }
 
@@ -3501,7 +3501,7 @@ void TSingleSelectionWindow::set_random_header()
     Update();
 
     if (gbRemoteOn && IsHost())
-        SendPlayerPositions(0);
+        SendPlayerPositions(NET_BROADCAST_DPID);
 }
 
 VA(0x00580A70, 0x68B)
@@ -3773,7 +3773,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
     CheckFaces();
 
     if (gbRemoteOn && IsHost()) {
-        SendPlayerPositions(0);
+        SendPlayerPositions(NET_BROADCAST_DPID);
     }
     inAdvancedOptions = true;
 }
@@ -4266,9 +4266,9 @@ int TSingleSelectionWindow::GetHeader(const char* dir, const char* cFilename,
         chdir("..");
 
     if (loadGameMode || saveGameMode) {
-        if (pHeader->m_saved.get_version() < 25
-            && (pHeader->m_saved.get_version() < 16
-                || pHeader->m_saved.get_version() > 18)) {
+        if (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_AB
+            && (pHeader->m_saved.get_version() < SAVE_FORMAT_FIRST_ROE
+                || pHeader->m_saved.get_version() > SAVE_FORMAT_LAST_ROE)) {
             strcpy(pHeader->m_title, (*GameText)[GENERAL_TEXT_OLD_MAP_FORMAT_LABEL]);
             strcpy(pHeader->m_description, (*GameText)[GENERAL_TEXT_MAP_DATA_INVALID]);
         }
@@ -5286,7 +5286,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
         }
     }
     if (gbRemoteOn && IsHost() && mapChanged) {
-        SendPlayerPositions(0);
+        SendPlayerPositions(NET_BROADCAST_DPID);
     }
 }
 
@@ -5770,7 +5770,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
             static_cast<signed char>(msg.codeY - EASY_ID);
         lastDiff = gpGame->sSetup.difficulty;
         SetDifficultyHiLite();
-        SendSetupInfo(0);
+        SendSetupInfo(NET_BROADCAST_DPID);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
         break;
@@ -6041,7 +6041,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
                     && !HasNonRandomHero(i))
                 noHero = true;
             --pThisPlayer->m_startBonusIndex;
-            if (pThisPlayer->m_startBonusIndex < 0
+            if (pThisPlayer->m_startBonusIndex < NEW_MAP_BONUS_ARTIFACT
                     || (pThisPlayer->m_startBonusIndex == NEW_MAP_BONUS_ARTIFACT && noHero))
                 pThisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (GetDisplayTown(i) == eTownNeutral
@@ -7221,7 +7221,7 @@ void TSingleSelectionWindow::OnDurationSlider(int newIndex)
     durationIndex = newIndex;
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     if (gbRemoteOn && IsHost())
-        SendSetupInfo(0);
+        SendSetupInfo(NET_BROADCAST_DPID);
     DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     Update();
 }
@@ -7508,7 +7508,7 @@ void TSingleSelectionWindow::OnPlayerPosClick(int pos)
             netPlayerHandler.SetNextPlayer(pos);
             MakeHeroFilter();
             if (gbRemoteOn) {
-                SendPlayerPositions(0);
+                SendPlayerPositions(NET_BROADCAST_DPID);
                 CheckFaces();
                 SendPlayerFaces();
             }
@@ -7767,7 +7767,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     UpdatePlayerPositions(false);
 
     if (gbRemoteOn) {
-        SendPlayerPositions(0);
+        SendPlayerPositions(NET_BROADCAST_DPID);
         g_playerTurn = giCurPlayer;
         if (!gpGame->TransmitSaveGame(NET_MESSAGE_RECIPIENT_ALL, 0, false, true)) {
             return false;
@@ -7830,7 +7830,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         // Evidence: Chinese 0x6840a0 uses the int recipient overload. Mac 0x183f54
         // loads the broadcast DPID for its map header.
         int iReturn = mapHeaderMsg.transmit(0, false, true);
-        if (!SendPlayerPositions(0))
+        if (!SendPlayerPositions(NET_BROADCAST_DPID))
             return false;
         g_playerTurn = giCurPlayer;
         if (!gpGame->TransmitSaveGame(NET_MESSAGE_RECIPIENT_ALL, 0, false, true)) {

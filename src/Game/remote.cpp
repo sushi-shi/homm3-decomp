@@ -35,7 +35,7 @@
 // Evidence: the explicit zero initializers from GameMode through
 // PollRemote's lastActiveUpdate occupy 0x69d804 through 0x69d81b.
 // The Dreamcast data segment preserves their order.
-DATA(0x0069d804) unsigned char GameMode = 0;
+DATA(0x0069d804) unsigned char GameMode = MP_SINGLE;
 DATA(0x0069d808) CDPlayHeroes* pDPlay = NULL;
 DATA(0x0069d80c) bool g_lobbyLaunched = false;
 DATA(0x0069d80d) bool gbPlayerDrop = false;

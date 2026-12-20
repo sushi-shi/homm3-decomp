@@ -205,7 +205,7 @@ enum ECartographerType {
     CARTOGRAPHER_UNDERGROUND = 2
 };
 
-// Luck granted by the Fountain of Fortune. A zero roll sets no bonus flag.
+// Luck granted by the Fountain of Fortune. The game stores a roll of zero as -1.
 enum EFountainLuck {
     FOUNTAIN_LUCK_CURSED = -1,
     FOUNTAIN_LUCK_NONE = 0,

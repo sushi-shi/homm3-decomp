@@ -30,7 +30,7 @@ DATA(0x0068c850) DDPIXELFORMAT PixelFormat = {
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
 DATA(0x0068c870)
-static int g_desktopBitsPerPixel = 16;
+static int g_desktopBitsPerPixel = DESKTOP_REQUIRED_BITS_PER_PIXEL;
 DATA(0x0068c874)
 static int g_desktopWidth = SCREEN_WIDTH;
 DATA(0x0068c878)

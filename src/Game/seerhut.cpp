@@ -543,8 +543,9 @@ OD_ADDRESS(0x65eb60, 0x6f)
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
     m_targetHero = read_short(file);
-    // Version 30 and versions 36 onward include the player mask.
-    if (version < 30 || (version > 30 && version < 36)) {
+    // The last AB save has the mask. Early SoD saves omit it again.
+    if (version < SAVE_FORMAT_LAST_AB
+        || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_DEFEAT_MASK_RESTORED)) {
         m_satisfiedMask = 0;
     } else {
         m_satisfiedMask = read_uchar(file);
@@ -1619,7 +1620,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
         }
 
         m_quest->complete_quest(currentHero);
-        gpAdvManager->EraseAndFizzle(eventCell, point, 1);
+        gpAdvManager->EraseAndFizzle(eventCell, point, advManager::FIZZLE_SOUND_PICKUP);
         m_quest = NULL;
     }
 }
@@ -2285,7 +2286,7 @@ OD_ADDRESS(0x665470, 0x1d0)
 DC_LOC(535, 4)
 void TSeerHut::load(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 28) {
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         TArtifact questArtifact;
         infile->read(&questArtifact, sizeof(questArtifact));
         infile->read(&m_reward, sizeof(m_reward));

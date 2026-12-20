@@ -10,6 +10,7 @@
 
 #include "misc.h"
 
+#include "combatoptionswindow.h"
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
@@ -107,10 +108,12 @@ void CheckConfigFile()
     gConfig.bFirstInstall &= 1;
 
     switch (gConfig.iCombatViewArmy) {
-    case 0: case 1: case 2:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
+    case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
         break;
     default:
-        gConfig.iCombatViewArmy = 0;
+        gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     }
     switch (gConfig.iCombatSpeed) {
     case 0: case 1: case 2:
@@ -347,7 +350,7 @@ void SetDefaultCombatOptions()
     gConfig.bCombatShowEntireGrid = 0;
     gConfig.bCombatShowMouseHex = 0;
     gConfig.iCombatGridLevel = 0;
-    gConfig.iCombatViewArmy = 0;
+    gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     gConfig.iCombatSpeed = 0;
     gConfig.AutoCreatures = 1;
     gConfig.AutoSpells = 1;

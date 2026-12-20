@@ -3671,7 +3671,7 @@ static int value_of_witch_hut(const hero* current_hero, NewmapCell* cell)
         if (current_hero->numSSs >= kNumSecSkillsPerHero)
             return 0;
         int skill = cell->get_witch_skill();
-        if (skill == -1)
+        if (skill == eSecSkillNone)
             return 0;
         if (current_hero->SSLevel[skill] != eMasteryNone)
             return 0;

@@ -836,7 +836,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     if (!type_obscuring_object::load(infile))
         return -1;
 
-    if (saveVersion >= 25) {
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB) {
         m_sex = TSex(static_cast<signed char>(read_char(infile)));
         m_hasCustomBiography = read_char(infile) != 0;
         m_biography = read_string32(infile);
@@ -904,14 +904,14 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     infile->read(in_spellbook, sizeof(in_spellbook));
     infile->read(available_spells, sizeof(available_spells));
 
-    if (saveVersion <= 30) {
-        infile->read(equipped, 18 * sizeof(type_artifact));
+    if (saveVersion <= SAVE_FORMAT_LAST_AB) {
+        infile->read(equipped, kNumRoEArtifactSlots * sizeof(type_artifact));
         equipped[eArtifactSlotMisc5] = type_artifact();
     } else {
         infile->read(equipped, sizeof(equipped));
     }
     infile->read(backpack, sizeof(backpack));
-    if (saveVersion >= 32)
+    if (saveVersion >= SAVE_FORMAT_LOCKED_SLOTS)
         infile->read(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
     IsSleeping = read_char(infile) != 0;
@@ -1024,7 +1024,7 @@ hero::hero()
     TownSpecialGrantedMask.reset();
 
     heroWin = NULL;
-    giHeroScreenSrcIndex = -1;
+    giHeroScreenSrcIndex = THeroScreenWindow::HERO_SCREEN_NO_ARMY_SLOT;
     IsSleeping = 0;
 }
 
@@ -1290,9 +1290,10 @@ long hero::get_equipped_artifacts(bool countWarMachines) const
     long count = 0;
     for (int slot = 0; slot < kNumArtifactSlots; slot++) {
         int artifactId = equipped[slot].type;
-        if (artifactId != -1 && artifactId != eArtifactSpellbook && !countWarMachines &&
-            artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
-            artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
+        if (artifactId != eArtifactNone && artifactId != eArtifactSpellbook
+            && !countWarMachines && artifactId != eArtifactCatapult
+            && artifactId != eArtifactBallista && artifactId != eArtifactAmmoCart
+            && artifactId != eArtifactFirstAidTent)
             count++;
     }
     return count;
@@ -1311,8 +1312,9 @@ long hero::get_number_in_backpack(bool countWarMachines) const
         return backpack_count;
     for (slot = 0; slot < HERO_BACKPACK_CAPACITY; slot++) {
         int artifactId = backpack[slot].type;
-        if (artifactId != -1 && artifactId != eArtifactCatapult && artifactId != eArtifactBallista &&
-            artifactId != eArtifactAmmoCart && artifactId != eArtifactFirstAidTent)
+        if (artifactId != eArtifactNone && artifactId != eArtifactCatapult
+            && artifactId != eArtifactBallista && artifactId != eArtifactAmmoCart
+            && artifactId != eArtifactFirstAidTent)
             count++;
     }
     return count;
@@ -3962,7 +3964,7 @@ THeroScreenWindow::~THeroScreenWindow()
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 
-    giHeroScreenSrcIndex = -1;
+    giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it)
         delete *it;
 }

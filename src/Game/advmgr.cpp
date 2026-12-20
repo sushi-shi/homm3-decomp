@@ -7187,7 +7187,7 @@ void advManager::MobilizeCurrHero(int bInMove, bool waitingPlayer, bool draw_cha
         THeroID hID = player->NextHero();
         int tID = player->NextTown();
 
-        if (hID != -1)
+        if (hID != eHeroNone)
             SetHeroContext(hID, bInMove, waitingPlayer, draw_changes);
         else if (tID != -1)
             SetTownContext(tID, waitingPlayer, draw_changes);
@@ -7538,7 +7538,8 @@ void advManager::SetEnvironmentOrigin(type_point point, int reset)
                 && (touchedSounds & (1 << soundArray[i].soundId))) {
                 gpSoundManager->ModifySample(
                     loopedSample[soundArray[i].soundId]->memSample.memHSample,
-                    100, g_soundVolumes[soundArray[i].priority]);
+                    SAMPLE_MODIFY_RESTORE_VOLUME,
+                    g_soundVolumes[soundArray[i].priority]);
             }
         }
     }
