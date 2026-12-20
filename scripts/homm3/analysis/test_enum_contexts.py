@@ -60,6 +60,35 @@ def _contexts(data, name):
 
 
 class SourceTests(unittest.TestCase):
+    def test_calls_in_local_initializers_keep_argument_positions(self):
+        data, _ = _scan({"src/a.cpp": """
+            enum Sequence { FIRST = 0, FINAL = 1 };
+            struct Sprite {
+                int frames(int seq);
+                int pair(int first, int last);
+            };
+            #define PAIR(x, y) sprite->pair(x, y)
+            void f(Sprite* sprite) {
+                int count = sprite->frames(0);
+                int next = sprite->frames(FIRST);
+                int both = sprite->pair(2, 3);
+                int viaMacro = PAIR(FIRST, FINAL);
+                int nested = sprite->frames(sprite->pair(FIRST, 4));
+            }
+        """})
+        self.assertFalse(data["errors"], data["first_errors"])
+        self.assertEqual(_contexts(data, "FIRST"), [
+            "arg:Sprite::frames(#0 seq)", "arg:Sprite::pair(#0 first)",
+            "arg:Sprite::pair(#0 first)",
+        ])
+        self.assertEqual(_contexts(data, "FINAL"), ["arg:Sprite::pair(#1 last)"])
+        arguments = [(value, data["displays"][key])
+                     for value, _, _, _, role, key, _ in data["literals"] if role == "arg"]
+        self.assertEqual(arguments, [
+            (0, "Sprite::frames(#0 seq)"), (2, "Sprite::pair(#0 first)"),
+            (3, "Sprite::pair(#1 last)"), (4, "Sprite::pair(#1 last)"),
+        ])
+
     def test_constants_passed_through_wrappers(self):
         # A Windows resource ID passes through a macro defined in an SDK
         # header. All the operands below start at the outer call in the AST.
