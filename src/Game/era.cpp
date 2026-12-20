@@ -234,7 +234,7 @@ void beginScenario(bool loading)
         scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
     }
     emit(scenario, g_rules);
-    classicRules(false);
+    classicRules(false,scenario.campaign,scenario.scenario);
     classTemplates(false);
     configureBalance();
     configureOptions();

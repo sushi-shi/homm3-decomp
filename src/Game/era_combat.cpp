@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_repairs.h"
 #include "era_challenge.h"
 #include "era_difficulty.h"
 #include "era_mastery.h"
@@ -218,6 +219,7 @@ void endKarma(hero* who, bool won, bool escaped)
 int physicalDamage(const army* attacker, const army* defender, int damage,
                    bool ranged, bool simulated, bool* devour, bool indirect)
 {
+    damage=combatClamp(damage);
     if (devour)
         *devour = false;
     if (!simulated && damage > 0 && commanderBlock(defender))

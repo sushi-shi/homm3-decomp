@@ -4532,6 +4532,34 @@ def artifact_work(vm,ref,rng,cases):
             assert r.complete and r.selected[e.slot] and sum(r.selected)==1
 
 
+def gem_repairs(vm,ref,rng,cases):
+    with vm.profile("gem_fixes","gem_hints"):
+        for month in range(4):
+            e=records["DwellingGoal"](campaign=b"good1.H3C",scenario=month)
+            r=vm.send("DwellingGoal",e)
+            assert bool(r.personal)==(month==3)
+            if month==3: assert (r.kind,r.subtype)==(17,25)
+        for faction in range(9):
+            e=records["GuildRestoration"](faction=faction,generated=True)
+            assert vm.send("GuildRestoration",e).level==(4,5,5,5,5,5,3,3,5)[faction]
+            e.generated=False
+            assert not vm.send("GuildRestoration",e).level
+        for flags in (0,64,128,192):
+            e=records["ArtifactDetails"](options=flags,component=True)
+            e.bonuses[:]=[1,-2,0,5]
+            r=vm.send("ArtifactDetails",e)
+            assert bool(r.list)==bool(flags&128)
+            assert r.skills==(b"Attack +1, Defense -2, Knowledge +5" if flags&64 else b"")
+        for _ in range(cases):
+            e=records["TacticalSpell"](spell=rng.choice([21,22,23,24,3]),known=rng.randrange(2),
+                valid=rng.randrange(2),fire=rng.randrange(4),cost=18,mana=rng.randint(10,40),roll=rng.randrange(2))
+            r=vm.send("TacticalSpell",e)
+            assert bool(r.berserk)==bool(e.known and e.valid and e.fire>=2 and e.spell in (21,22,23)
+                                        and e.mana>18 and not e.roll)
+    with vm.profile("gem_fixes","wog_war_machines_3"):
+        assert not vm.send("ClassicRules",records["ClassicRules"]()).warMachinePrice
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4642,6 +4670,7 @@ def main():
         gem_shortcuts(vm,ref,rng,args.cases)
         festivals(vm,ref,rng,args.cases)
         artifact_work(vm,ref,rng,args.cases)
+        gem_repairs(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

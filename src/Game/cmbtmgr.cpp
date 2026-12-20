@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_challenge.h"
 #include "era_relics.h"
@@ -870,7 +871,7 @@ int combatManager::Open(int newPriority)
     strcpy(cMgrName,
            "combatManager");
 
-    if (InPlacementPhase
+    if (InPlacementPhase && !Era::classicNotice()
             && gpGame->IsLocalHuman(iPlayer[currControl])
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
@@ -1468,7 +1469,8 @@ void combatManager::DetermineCombatTerrain()
     int terrain;
     if (combatTown) {
         terrain = combatTown->GetNativeTerrain();
-    } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
+    } else if ((Era::waterBattle() && !Heroes[1] && EventCell->GroundSet==eTerrainWater)
+            || (Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
             || (EventCell->get_map_object() == SHIPWRECK
                 && EventCell->is_trigger)
@@ -1847,6 +1849,7 @@ void combatManager::SetNextArmy(int group, int index)
     currArmyIndex = index;
     currControl = Armies[group][index].get_controlling_side();
     if (!InPlacementPhase) {
+        Era::regainTurn(*stack);
         Era::transform(stack,NULL);
         Era::activeMonster(stack);
         Era::battlemageCast(*this,group);

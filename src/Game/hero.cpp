@@ -2237,7 +2237,7 @@ void type_artifact::get_rollover_text(char* buffer) const
 std::string type_artifact::get_description() const
 {
     if (type != eArtifactSpellScroll)
-        return akArtifactTraits[type].m_description;
+        return Era::artifactDetails(type,akArtifactTraits[type].m_description);
 
     std::string result;
     const char* cursor = akArtifactTraits[type].m_description;

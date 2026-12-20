@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_research.h"
 #include "era_enhancement.h"
 #include "era_career.h"
@@ -967,6 +968,14 @@ type_building_id town::BuildBuilding(int buildingId,
         else
             builtThisTurn = 2;
         Era::construction(*this,buildingId);
+        if (buildingId==HALL_VILLAGE_ID) {
+            // Demolition may have left another faction's guild limit.
+            int limit=Era::restoredGuildLimit(*this);
+            for (int tier=3;tier<limit;++tier)
+                legal_buildings|=bitNumber[MAGE_GUILD_ID+tier];
+            if (limit>3)
+                set_spells_available();
+        }
     }
 
     update_full_building_mask();

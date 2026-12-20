@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_career.h"
 #include "era_field_training.h"
 #include "era_mixed.h"
@@ -809,10 +810,11 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
     }
     if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))
         morale++;
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureBoneDragon)
-            || otherGroup->IsMember(eCreatureGhostDragon)))
-        morale--;
+    morale+=Era::influence(this,Era::MoraleAura);
+    if (otherGroup) {
+        int base=(otherGroup->IsMember(eCreatureBoneDragon) || otherGroup->IsMember(eCreatureGhostDragon)) ? 1 : 0;
+        morale-=max(base,Era::influence(otherGroup,Era::MoralePenalty));
+    }
     if (ownerTown) {
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
@@ -872,10 +874,11 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     int luck = 0;
     if (ownerHero)
         luck += ownerHero->GetLuck(otherHero, on_cursed_ground, false);
-    if (otherGroup
-        && (otherGroup->IsMember(eCreatureDevil)
-            || otherGroup->IsMember(eCreatureArchDevil)))
-        luck--;
+    luck+=Era::influence(this,Era::LuckAura);
+    if (otherGroup) {
+        int base=(otherGroup->IsMember(eCreatureDevil) || otherGroup->IsMember(eCreatureArchDevil)) ? 1 : 0;
+        luck-=max(base,Era::influence(otherGroup,Era::LuckPenalty));
+    }
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
@@ -1156,7 +1159,8 @@ std::string armyGroup::get_morale_description(
                                 GetArmyName(angel_type));
     }
 
-    if (other_group) {
+    Era::describeInfluence(this,Era::MoraleAura,result);
+    if (other_group && !Era::describeInfluence(other_group,Era::MoralePenalty,result)) {
         TCreatureType dragonType = eCreatureNone;
         if (other_group->IsMember(eCreatureBoneDragon))
             dragonType = eCreatureBoneDragon;
@@ -1238,7 +1242,8 @@ std::string armyGroup::get_luck_description(
         }
     }
 
-    if (enemy_group) {
+    Era::describeInfluence(this,Era::LuckAura,result);
+    if (enemy_group && !Era::describeInfluence(enemy_group,Era::LuckPenalty,result)) {
         TCreatureType devilType = eCreatureNone;
         if (enemy_group->IsMember(eCreatureDevil))
             devilType = eCreatureDevil;

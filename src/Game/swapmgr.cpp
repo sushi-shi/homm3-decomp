@@ -1504,6 +1504,10 @@ void swapManager::SendHeroUpdate()
 
 int swapManager::Main(message& msg)
 {
+    if (m_parent && msg.id==MESSAGE_WIDGET && (msg.codeX==widget::WIDGET_SELECT ||
+        msg.codeX==widget::WIDGET_RIGHT_SELECT) && Era::rejectOutside(msg.mouseX,msg.mouseY,
+        m_parent->x,m_parent->y,m_parent->width,m_parent->height))
+        return MESSAGE_DISPATCH_CONSUME;
     if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[0]))
         return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;

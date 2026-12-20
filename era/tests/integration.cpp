@@ -4632,6 +4632,55 @@ static void checkRepairs()
     hero saved=*h;
     h->initialize(eHeroGem);
     h->playerOwner=0;
+    check(Era::expandedEquipment() && Era::longDescription() && Era::combatPrice(eCreatureBallista)==1 &&
+          Era::combatClamp(-1)==INT_MAX && Era::combatClamp(80)==80,"GEM combat and inventory options");
+    std::string info=Era::artifactDetails(eArtifactRingOfLife,"Ring");
+    check(info.find(akArtifactTraits[eArtifactElixirOfLife].m_name)!=std::string::npos &&
+          info.find(akArtifactTraits[eArtifactVialOfLifeblood].m_name)!=std::string::npos,
+          "Artifact details list the target and components of a recipe");
+    Era::store(Era::EnhancementOptions,0,1);
+    check(Era::artifactDetails(eArtifactRingOfLife,"Ring")=="Ring",
+          "Disabling combination hints respects the in-game setting");
+    Era::store(Era::EnhancementOptions,0,0);
+    generator gen;
+    gen.genClass=CREATURE_GENERATOR_1;
+    gen.genType=25;
+    Era::classicRules(false,"Good1.h3c",3);
+    bool personal=false;
+    check(Era::limitGenerators(gen,personal) && personal,"Griffin Cliff checks player-owned Griffin Towers");
+    gen.genType=24;
+    check(!Era::limitGenerators(gen,personal),"Unrelated dwellings do not block Griffin Cliff");
+    Era::classicRules(false,"Good1.h3c",2);
+    check(Era::limitGenerators(gen,personal) && !personal,"Other scenarios retain team victory requirements");
+    if (modFile("WoG","hmm35wog.pac")) {
+        armyGroup party,opponents;
+        party.Initialize();
+        opponents.Initialize();
+        party.Add(eCreatureGhostBehemoth,1,0);
+        party.Add(eCreatureSupremeArchangel,1,1);
+        opponents.Add(eCreatureBloodDragon,1,0);
+        opponents.Add(eCreatureBoneDragon,1,1);
+        opponents.Add(eCreatureDevil,1,2);
+        opponents.Add(eCreatureHellBaron,1,3);
+        check(party.GetLuck(NULL,NULL,NULL,NULL,false,false)==2 &&
+              party.GetLuck(NULL,NULL,NULL,&opponents,false,false)==0,
+              "Hell Barons supersede the Devil penalty and offset Ghost Behemoth luck");
+        int base=party.GetMorale(NULL,NULL,NULL,NULL,false,false,false);
+        check(party.GetMorale(NULL,NULL,NULL,&opponents,false,false,false)==base-2,
+              "Blood Dragon and Bone Dragon morale penalties do not stack");
+    }
+    {
+        TestBattle test;
+        army& a=test.battle->Armies[0][0];
+        a.Init(eCreaturePikeman,3,NULL,0,0,87,1);
+        a.sMonInfo.defenseSkill=10;
+        a.DefendBonus=3;
+        a.sMonInfo.attributes|=creatureDefending;
+        Era::regainTurn(a);
+        Era::regainTurn(a);
+        check(a.sMonInfo.defenseSkill==7 && !a.Is(creatureDefending),
+              "A revived stack can defend again and loses the old defense only once");
+    }
     int level=gpGame->sMapHeader.m_maxHeroLevel;
     gpGame->sMapHeader.m_maxHeroLevel=8;
     h->experience=hero::GetExperience(7);
@@ -4854,7 +4903,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_spell_research\ngem_settings\n",checkResearch);
     if (data) testProfile("gem_town\ngem_scripts\ngem_settings\n",checkTownCommands);
     if (data) testProfile("gem_scripts\n",checkFestival);
-    if (data) testProfile("gem_fixes\n",checkRepairs);
+    if (data) testProfile("gem_fixes\ngem_hints\ngem_settings\n",checkRepairs);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

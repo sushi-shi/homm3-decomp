@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_repairs.h"
 #include "era_festival.h"
 #include "era_town_menu.h"
 #include "era_enhancement.h"
@@ -54,6 +55,8 @@ static void notice(const char* line)
 
 void ready(bool loading)
 {
+    checkSpeed();
+    if (!loading) repairMonsters();
     festivalDay(loading,true);
     s_clicks=0;
     startTrainer(false,false);

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_festival.h"
 #include "era_enhancement.h"
 #include "era_challenge.h"
@@ -1707,7 +1708,7 @@ long combatManager::get_surrender_cost()
                 > currentArmy->numTroopsBattleResurrected) {
             cost += (currentArmy->numTroops
                      - currentArmy->numTroopsBattleResurrected)
-                  * akCreatureTypeTraits[currentArmy->armyType].cost[GOLD];
+                  * Era::combatPrice(currentArmy->armyType);
         }
     }
 
@@ -1890,7 +1891,7 @@ void combatManager::CheckGetAIMove()
                 army* currentArmy = &Armies[currControl][slot];
                 if (currentArmy->IsActive()) {
                     combatValue += currentArmy->numTroops
-                        * akCreatureTypeTraits[currentArmy->armyType].cost[GOLD];
+                        * Era::combatPrice(currentArmy->armyType);
                 }
             }
 
@@ -2245,6 +2246,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
+        giNextActionExtra=Era::tacticalChoice(*this,giNextActionExtra,giNextActionGridIndex);
         Era::festivalCast(true);
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
@@ -2328,12 +2330,18 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCycleTimers();
         break;
 
-    case COMBAT_ACTION_ARMY_MELEE_ATTACK:
+    case COMBAT_ACTION_ARMY_MELEE_ATTACK: {
         any_action_taken = true;
-        if (process_move_then_attack(msg))
+        TCreatureType original=currentArmy->armyType;
+        bool shooting=Era::meleeCommander(*currentArmy);
+        bool finished=process_move_then_attack(msg);
+        if (shooting && currentArmy->armyType==original)
+            currentArmy->sMonInfo.attributes|=creatureShootingArmy;
+        if (finished)
             return 2;
         iReturn = 1;
         break;
+    }
 
     case COMBAT_ACTION_RETREAT:
         if ((Heroes[0] && Heroes[0]->IsWieldingArtifact(eArtifactShacklesOfWar))

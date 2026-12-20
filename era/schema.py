@@ -1441,8 +1441,20 @@ event("ArtifactWork",dict(slot=Range(0,82),items=Array(Range(-1,170),83),
 auraStrength=Array(Range(0,5),197)
 event("ClassicRules",dict(generated=bool),dict(equipment=bool,limit=Range(0,74),oneNotice=bool,
       ownerCheck=bool,clearDefense=bool,shipCombat=bool,largeText=bool,
-      warMachinePrice=Range(0,100),overflow=bool,speed=Range(0,9),solo=Range(0,9),
+      warMachinePrice=Range(0,100),overflow=bool,speed=Range(0,2),solo=Range(0,4),
+      commanderMelee=bool,foreignTown=bool,swapBounds=bool,skipTactics=bool,
+      corruptQuantity=Range(0,4095),minimumQuantity=Range(0,4095),
       morale=auraStrength,enemyMorale=auraStrength,luck=auraStrength,enemyLuck=auraStrength))
+
+
+event("ArtifactDetails",dict(options=gemFlags,bonuses=Array(integer,4),
+      component=bool,assembled=bool),dict(skills=Text(176),list=bool))
+event("TacticalSpell",dict(spell=Range(0,69),fire=Range(0,5),known=bool,valid=bool,
+      mana=integer,cost=integer,roll=Range(0,1)),dict(berserk=bool))
+event("DwellingGoal",dict(campaign=Text(260),scenario=integer),
+      dict(kind=Range(-1,255),subtype=Range(-1,255),personal=bool))
+event("KeymasterHint",dict(visited=bool),dict(text=Text(96)))
+event("GuildRestoration",dict(faction=Range(0,8),generated=bool),dict(level=Range(0,5)))
 
 
 def cpp_type(t):

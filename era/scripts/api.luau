@@ -6142,10 +6142,70 @@ export type ClassicRulesResult = {
     overflow: boolean,
     speed: number,
     solo: number,
+    commanderMelee: boolean,
+    foreignTown: boolean,
+    swapBounds: boolean,
+    skipTactics: boolean,
+    corruptQuantity: number,
+    minimumQuantity: number,
     morale: { [number]: number },
     enemyMorale: { [number]: number },
     luck: { [number]: number },
     enemyLuck: { [number]: number },
+}
+
+export type ArtifactDetails = {
+    read options: number,
+    read bonuses: { read [number]: number },
+    read component: boolean,
+    read assembled: boolean,
+}
+
+export type ArtifactDetailsResult = {
+    skills: string,
+    list: boolean,
+}
+
+export type TacticalSpell = {
+    read spell: number,
+    read fire: number,
+    read known: boolean,
+    read valid: boolean,
+    read mana: number,
+    read cost: number,
+    read roll: number,
+}
+
+export type TacticalSpellResult = {
+    berserk: boolean,
+}
+
+export type DwellingGoal = {
+    read campaign: string,
+    read scenario: number,
+}
+
+export type DwellingGoalResult = {
+    kind: number,
+    subtype: number,
+    personal: boolean,
+}
+
+export type KeymasterHint = {
+    read visited: boolean,
+}
+
+export type KeymasterHintResult = {
+    text: string,
+}
+
+export type GuildRestoration = {
+    read faction: number,
+    read generated: boolean,
+}
+
+export type GuildRestorationResult = {
+    level: number,
 }
 
 export type Handlers = {
@@ -6483,6 +6543,11 @@ export type Handlers = {
     onFestivalAction: ((event: FestivalAction, result: FestivalActionResult, setting: number) -> ())?,
     onArtifactWork: ((event: ArtifactWork, result: ArtifactWorkResult, setting: number) -> ())?,
     onClassicRules: ((event: ClassicRules, result: ClassicRulesResult, setting: number) -> ())?,
+    onArtifactDetails: ((event: ArtifactDetails, result: ArtifactDetailsResult, setting: number) -> ())?,
+    onTacticalSpell: ((event: TacticalSpell, result: TacticalSpellResult, setting: number) -> ())?,
+    onDwellingGoal: ((event: DwellingGoal, result: DwellingGoalResult, setting: number) -> ())?,
+    onKeymasterHint: ((event: KeymasterHint, result: KeymasterHintResult, setting: number) -> ())?,
+    onGuildRestoration: ((event: GuildRestoration, result: GuildRestorationResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

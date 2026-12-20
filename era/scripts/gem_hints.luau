@@ -38,4 +38,16 @@ local function info(e:api.ObjectPreview,r:api.ObjectPreviewResult)
         r.guards=true
     end
 end
-return {onObjectPreview=info}
+local primary={"Attack","Defense","Spell Power","Knowledge"}
+local function details(e:api.ArtifactDetails,r:api.ArtifactDetailsResult)
+    if core.enabled(e.options,core.flag.skills) then
+        local stats={}
+        for i=0,3 do
+            local value=e.bonuses[i]
+            if value~=0 then table.insert(stats,string.format("%s %+d",primary[i+1],value)) end
+        end
+        r.skills=table.concat(stats,", ")
+    end
+    r.list=(e.component or e.assembled) and core.enabled(e.options,core.flag.parts)
+end
+return {onObjectPreview=info,onArtifactDetails=details}

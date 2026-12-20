@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_mixed.h"
@@ -1234,6 +1235,8 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
     switch (msg.codeX) {
     case KEYCODE_SPACE:
         if (currHero && !waitingPlayer) {
+            if (Era::blockVisit(*currHero))
+                break;
             if (!bCurHeroMobile) {
                 HideRoute(1, 0, 1);
                 SetHeroContext(THeroID(player->currHero), 0, waitingPlayer, true);
@@ -2326,6 +2329,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         sprintf(gText, "%s %s",
             gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
+        Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerbit,false);
         break;
     }
     case BORDER_TENT: {
@@ -5458,6 +5462,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 sprintf(gText, "%s %s",
                     gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
+                Era::keymasterHint(gText,sizeof(gText),testCell->objectIndex,playerBit,true);
                 break;
             }
             case BORDER_TENT: {

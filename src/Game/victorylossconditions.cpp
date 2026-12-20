@@ -1,6 +1,7 @@
 #include "va.h"
 
 #include "game.h"
+#include "era_repairs.h"
 #include "terrain.h"
 
 bool VictoryConditionStruct::applies_to_player(long player_id) const
@@ -336,11 +337,18 @@ bool VictoryConditionStruct::CheckForFlaggedGeneratorWin()
         return false;
 
     if (gpGame->IsHumanTeam(gpGame->GetTeam(giCurPlayer)) || AppliesToComputer) {
+        bool personal=false;
+        int required=0;
         for (unsigned int i = 0; i < gpGame->generatorPool.size(); i++) {
-            if (!gpGame->OnSameTeam(gpGame->generatorPool[i].get_owner(),
-                                    giCurPlayer))
+            const generator& site=gpGame->generatorPool[i];
+            if (!Era::limitGenerators(site,personal))
+                continue;
+            ++required;
+            if (personal ? site.get_owner()!=giCurPlayer : !gpGame->OnSameTeam(site.get_owner(),giCurPlayer))
                 return false;
         }
+        if (personal && !required)
+            return false;
         playerWinner = giCurPlayer;
         GameWon = true;
         return GameWon;

@@ -1,5 +1,6 @@
 #include "va.h"
 #include "era_input.h"
+#include "era_repairs.h"
 
 #include <stdio.h>
 
@@ -252,8 +253,8 @@ public:
             gConfig.AutoFirstAidTent = 1;
             gConfig.AutoSpells = 1;
             gConfig.iCombatSpeed = 2;
-            gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
-            gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+            gConfig.walkSpeed[0] = Era::soloSpeed(TSystemOptionsWindow::HERO_SPEED_JUMP);
+            gConfig.walkSpeed[1] = Era::soloSpeed(TSystemOptionsWindow::HERO_SPEED_JUMP);
         }
 
         ::SendChat(chatString.c_str(), toWho);
