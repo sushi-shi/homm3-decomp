@@ -280,7 +280,8 @@ leaving room for a full save name and extension.
   placement attempt per player turn from day two. The hero's square and
   four neighbors are searched first. Each Scouting level, Speculum and
   Spyglass adds four squares. A declined offer disappears. An unaffordable
-  one stays. Shift-click the portrait to control hired Assassins.
+  one stays. Shift-click the portrait to control hired Assassins. With
+  commanders enabled, use Ctrl-Shift-click to reach the Assassins.
 
 ### Reference differences
 

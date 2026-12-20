@@ -3074,6 +3074,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
             case PORTRAIT_ID:
                 if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                    !(msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
                     holding_artifact.type == eArtifactNone && Era::commanderPanel(g_currentHero)) {
                     SetupHeroView();
                     break;
