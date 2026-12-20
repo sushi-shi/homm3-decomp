@@ -72,7 +72,7 @@ bool showEnsemble(hero* h,int index,bool pack)
         const char* name=akArtifactTraits[id].m_name;
         text+=e.worn[id] ? "\n{+} " : "\n- ";
         if (!name || !name[0]) name="?";
-        text.append(name,min(strlen(name),size_t(55)));
+        text.append(name,min(int(strlen(name)),55));
     }
     NormalDialog(text.c_str(),NORMAL_DIALOG_DEFAULT,-1,-1,RES_ARTIFACT,e.item,-1,0,-1,0,-1,0);
     return true;
