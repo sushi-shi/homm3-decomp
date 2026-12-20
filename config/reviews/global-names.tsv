@@ -711,10 +711,10 @@ g_tavernRecruit	counterpart-unnamed		Windows 0x6aa628 pairs with unnamed DC 0x1e
 g_guildDialog	counterpart-unnamed		Windows 0x6aa62c pairs with unnamed DC 0x1efadc. The tavern handler constructs, opens and deletes its TThievesGuildWindow through this pointer, separate from the selected hero and map-tavern flag.
 g_guildBestCreatureStacks	counterpart-unnamed		Windows 0x6aa660 pairs with unnamed DC 0x1efb10. SetupThievesGuild copies the army containing the best creature into each player column. WindowHandler passes that army and its separate army slot to ViewArmy.
 g_buildingInfoText	counterpart-unnamed		Windows 0x6aa820 pairs with unnamed DC 0x1efcd0. GetBuildingInfo returns this buffer after copying the dwelling description or formatting and appending the building title and text.
-g_shipyardWnd	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
+g_shipyardWin	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
 g_guildBestHeroIndex	counterpart-unnamed		Windows 0x6aa9b8 pairs with unnamed DC 0x1efe68. SetupThievesGuild stores each column’s best hero ID, then its handler reads the ID for HeroView.
 g_outlinedTownObjectId	counterpart-unnamed		Windows 0x6aa9e8 pairs with unnamed DC 0x1efe98. SetCommandAndText and CycleOutline set the selected town object. townObject::Draw uses the same cell to decide which outline to render.
-g_tavernDialog	counterpart-unnamed		Windows 0x6aa9ec pairs with unnamed DC 0x1efe9c. The town manager clears the tavern window pointer on opening and DoTavern uses it for the modal chooser.
+g_tavernWin	counterpart-unnamed		Windows 0x6aa9ec pairs with unnamed DC 0x1efe9c. The town manager clears the tavern window pointer on opening and DoTavern uses it for the modal chooser.
 g_blacksmithArtifacts	proven	?blacksmithArtifactType@@3QBUtype_artifact@@B
 g_tavernOnMap	counterpart-unnamed		Windows 0x6aaa48 pairs with unnamed DC 0x1efef0. DoMapTavern enables adventure-map hiring. DoTavern and its window use the flag independently of the hero pointer at 0x1efad8.
 g_activeTownSlot	counterpart-unnamed		Windows 0x6aaa50 pairs with unnamed DC 0x1efef8. UpdateTownLocator indexes the owner’s town list by this row. The town manager initializes it and handles locator clicks.
