@@ -805,11 +805,15 @@ public:
         HERO_LOCATOR_0_ID = 0x82, HERO_LOCATOR_1_ID, HERO_LOCATOR_2_ID,
         HERO_LOCATOR_3_ID, HERO_LOCATOR_4_ID, HERO_LOCATOR_5_ID,
         HERO_LOCATOR_6_ID, HERO_LOCATOR_7_ID,
+        PREVIOUS_SKILLS_ID = 0x90, NEXT_SKILLS_ID = 0x91,
         EXIT_ID = 0x7800
     };
     enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
     // Index of the first hero in the list on the right.
     int m_topHeroIndex;
+    bool m_tavernPreview;
+    int m_skillPage;
+    int m_visibleSkills[kNumSecSkillsPerHero];
     // Retail bug: the constructor reads Widgets.back() before adding a widget.
     widget* m_field64;
     THeroScreenWindow();

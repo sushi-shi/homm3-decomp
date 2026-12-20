@@ -37,7 +37,7 @@ records = {}
 events = {}
 
 
-def record(name, **fields):
+def record(name, /, **fields):
     assert name not in records
     records[name] = fields
     return name
@@ -63,7 +63,8 @@ event("Save", dict(key=Choice("endTurn S F5"), weekday=Range(1, 7), color=color)
 event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
            allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28),
-           raiseOwnDead=bool, chooseVisibility=bool, armorBonusPerLevels=Range(0, 100)))
+           raiseOwnDead=bool, chooseVisibility=bool, armorBonusPerLevels=Range(0, 100),
+           tavernPreview=bool, artifactInfo=bool, singleSlot=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -95,6 +96,13 @@ event("MeleeAction", dict(creature=creatureId, count=integer),
 ally = record("Ally", alive=bool, human=bool, team=integer)
 event("EndTurn", dict(player=Range(0, 7), players=Array(ally, 8)),
       dict(sendResourcesTo=Range(-1, 7)))
+
+
+event("HeroSkills", dict(mastery=Array(mastery, 28), requested=Range(-1, 4)),
+      dict(page=Range(0, 3), pages=Range(1, 4), skills=Array(Range(-1, 27), 8)))
+event("Rename", dict(kind=Choice("hero town"), name=Text(64),
+                     owner=Range(-1, 7), player=Range(0, 7)),
+      dict(title=Text(120), prompt=Text(128), hint=Text(80)))
 
 
 def cpp_type(t):

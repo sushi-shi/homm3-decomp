@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "includes.h"
 
@@ -1159,7 +1160,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = m_heroes[iHero]->getLockedSlotCount(type);
+        unsigned int remaining = Era::singleSlot() ? 0 : m_heroes[iHero]->getLockedSlotCount(type);
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots>& slots = aArtifactSlotMasks[type];

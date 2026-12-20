@@ -255,6 +255,31 @@ def alliances(vm, rng, cases):
             assert result.sendResourcesTo == target
 
 
+def hero_windows(vm, ref, rng, cases):
+    assert "sss_SetUpSSArray" in ref.script("secondary_skills_scrolling")
+    with vm.profile("secondary_skills_scrolling", "wog_rename_town", "wog_rename_hero"):
+        for count in range(max(29, cases)):
+            e = records["HeroSkills"]()
+            learned = sorted(rng.sample(range(28), count % 29))
+            for skill in learned:
+                e.mastery[skill] = rng.randrange(1, 4)
+            pages = max(1, (len(learned) + 7) // 8)
+            e.requested = rng.randint(-1, pages)
+            page = pages - 1 if e.requested < 0 else (0 if e.requested >= pages else e.requested)
+            r = vm.send("HeroSkills", e, pages=1)
+            assert r.page == page and r.pages == pages
+            expected = learned[page * 8:page * 8 + 8]
+            assert list(r.skills) == expected + [-1] * (8 - len(expected))
+        for kind, player, owner in itertools.product(range(2), range(8), range(-1, 8)):
+            e = records["Rename"](kind, b"First", owner, player)
+            r = vm.send("Rename", e)
+            assert bool(r.prompt) == bool(r.title) == (player == owner)
+            assert bool(r.hint) == (kind == 1 and player == owner)
+            if owner == player:
+                subject = b"town" if kind else b"hero"
+                assert subject in r.prompt and b"First" in r.title
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -278,6 +303,7 @@ def main():
         creature_rules(vm, ref, rng, args.cases)
         combat(vm, ref, rng, args.cases)
         alliances(vm, rng, args.cases)
+        hero_windows(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -78,6 +78,15 @@ static void checkTraits()
     healer->remove_artifact(eArtifactSlotTorso);
     check(healer->GetPrimarySkill(ePriSkillAttack) == 0, "remove armor");
 
+    check(healer->equip_artifact(eArtifactCentaursAxe, eArtifactSlotRightHand),
+          "occupy a component slot");
+    check(healer->equip_artifact(eArtifactArmorOfTheDamned, eArtifactSlotTorso),
+          "single-slot combination");
+    healer->disassembleCombinationArtifact(eArtifactSlotTorso);
+    check(healer->get_artifact(eArtifactSlotRightHand).type == eArtifactCentaursAxe &&
+          healer->get_backpack(0).type == eArtifactBlackshardOfTheDeadKnight,
+          "disassembly preserves displaced components");
+
     giCurPlayer = 5;
     gpGame->playerDead[2] = 0;
     gpGame->sMapHeader.teamInfo[5] = gpGame->sMapHeader.teamInfo[2] = 1;
@@ -152,6 +161,13 @@ int __cdecl main()
         h->GiveSS(i, 1);
     check(h->numSSs == 12 && h->GetNthSS(11) == 11 && h->GetNthSS(12) == -1,
           "actual secondary skill acquisition limit");
+
+    int page[8], pages;
+    check(Era::heroSkills(h, -1, page, pages) == 1 && pages == 2 &&
+          page[0] == 8 && page[3] == 11 && page[4] == -1, "scroll to last skill page");
+    check(Era::heroSkills(h, 2, page, pages) == 0 && page[0] == 0 && page[7] == 7 &&
+          h->numSSs == 12 && h->GetNthSS(11) == 11, "wrap without changing learned skills");
+    check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
 
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

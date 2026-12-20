@@ -2054,7 +2054,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = g_currentHero->get_artifact(slot).type;
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->getLockedSlotCount(slotType);
+        unsigned int remaining = Era::singleSlot() ? 0 : g_currentHero->getLockedSlotCount(slotType);
         if (remaining > 0) {
             const std::bitset<kNumArtifactSlots>& slots =
                 aArtifactSlotMasks[slotType];
@@ -2333,8 +2333,8 @@ void THeroScreenWindow::UpdateHeroScreenStatusBar(message& msg)
             && msg.codeY <= SKILL_LEVEL_LAST_ID) {
             skillIndex = msg.codeY - SKILL_LEVEL_FIRST_ID;
         showSkill:
-            if (skillIndex < g_currentHero->numSSs) {
-                int skill = g_currentHero->GetNthSS(skillIndex);
+            if (m_visibleSkills[skillIndex] >= 0) {
+                int skill = m_visibleSkills[skillIndex];
                 sprintf(gText, cHeroScreen[21],
                         gSecondarySkillLevels[
                             g_currentHero->SSLevel[skill] - 1],
@@ -2528,6 +2528,22 @@ void hero::disassembleCombinationArtifact(long slot)
 {
     int combination =
         akArtifactTraits[equipped[slot].type].m_comboType;
+    if (Era::singleSlot()) {
+        // Other items may now occupy the components' slots. Try the entire
+        // change on a copy so a full backpack cannot destroy a component.
+        hero updated = *this;
+        updated.remove_artifact(TArtifactSlot(slot));
+        for (int id = 0; id < kNumArtifacts; ++id) {
+            if (!g_combinationArtifacts[combination].m_components[id])
+                continue;
+            type_artifact part(static_cast<TArtifact>(id));
+            if (!updated.equip_artifact(part, eArtifactSlotAny)
+                && !updated.add_to_backpack(part, -1))
+                return;
+        }
+        *this = updated;
+        return;
+    }
     remove_artifact(TArtifactSlot(slot));
 
     const std::bitset<kNumArtifacts>& components =
@@ -2894,11 +2910,36 @@ int THeroScreenWindow::WindowHandler(message& msg)
 
     if (msg.id == MESSAGE_WIDGET) {
         gpWindowManager->lastHover = -1;
+        if (m_tavernPreview) {
+            int id = msg.codeY;
+            if (id >= ARTIFACT_SLOT_0_ID && id <= ARTIFACT_SLOT_18_ID) {
+                TArtifactSlot slot = TArtifactSlot(id - ARTIFACT_SLOT_0_ID);
+                type_artifact item = g_currentHero->get_artifact(slot);
+                if (rightMouse && item.type != eArtifactNone)
+                    g_currentHero->ViewArtifact(item, true);
+                if (rightMouse || slot != eArtifactSlotSpellbook)
+                    return MESSAGE_DISPATCH_CONSUME;
+            }
+            if (!rightMouse && ((id >= BACKPACK_SLOT_0_ID && id <= BACKPACK_SLOT_4_ID)
+                || (id >= ARMY_SLOT_0_ID && id <= ARMY_SLOT_6_ID)
+                || (id >= HERO_LOCATOR_0_ID && id <= HERO_LOCATOR_7_ID)
+                || id == DISMISS_ID || id == SPLIT_ID || id == TACTICS_ID
+                || id == FORMATION_LOOSE_ID || id == FORMATION_TIGHT_ID
+                || id == BACKPACK_SCROLL_LEFT_ID || id == BACKPACK_SCROLL_RIGHT_ID
+                || id == QUEST_LOG_ID))
+                return MESSAGE_DISPATCH_CONSUME;
+        }
 
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             if (!rightMouse) {
                 switch (msg.codeY) {
+                case PREVIOUS_SKILLS_ID:
+                case NEXT_SKILLS_ID:
+                    m_skillPage += msg.codeY == NEXT_SKILLS_ID ? 1 : -1;
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                    break;
                 case DISMISS_ID:
                     NormalDialog((*GameText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
@@ -2945,6 +2986,16 @@ int THeroScreenWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
             switch (msg.codeY) {
+            case 1: {
+                std::string name;
+                if (!rightMouse && !gpInputManager->GetCurrQuals()
+                    && Era::rename(Era::HeroName, g_currentHero->playerOwner, g_currentHero->name, name)) {
+                    strcpy(g_currentHero->name, name.c_str());
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                }
+                break;
+            }
             case PRIMARY_SKILL_0_ID:
             case PRIMARY_SKILL_1_ID:
             case PRIMARY_SKILL_2_ID:
@@ -3125,6 +3176,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         m_topHeroIndex + msg.codeY - HERO_LOCATOR_0_ID;
                     g_currentHero =
                         gpGame->GetHero(localPlayer->heroes[g_selectedHeroIndex]);
+                    m_skillPage = 0;
                     SetupHeroView();
                     DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
                 }
@@ -3177,8 +3229,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                         && msg.codeY <= THeroScreenWindow::SKILL_LEVEL_LAST_ID) {
                         skillIndex = msg.codeY - THeroScreenWindow::SKILL_LEVEL_FIRST_ID;
                     showSkill:
-                        if (skillIndex < g_currentHero->numSSs) {
-                            int skill = g_currentHero->GetNthSS(skillIndex);
+                        if (m_visibleSkills[skillIndex] >= 0) {
+                            int skill = m_visibleSkills[skillIndex];
                             strcpy(gText,
                                    akSSkillTraits[skill]
                                        .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
@@ -3206,7 +3258,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-// All eight secondary skills fit on the hero screen.
+// The hero screen shows eight secondary skills per page.
 //
 // The equipment icons use the exchange screen's layout for the left
 // hero (drawn in swapmgr.cpp), 270 pixels farther right and 158 up.
@@ -3224,7 +3276,9 @@ THeroScreenWindow::THeroScreenWindow()
                 SAVEBACK | DROP_SHADOW)
 {
     m_topHeroIndex = 0;
-    Widgets.reserve(121);
+    m_tavernPreview = Era::tavernPreview() && g_currentHero->playerOwner < 0;
+    m_skillPage = 0;
+    Widgets.reserve(123);
     // Retail bug: reserve leaves the vector empty, so this reads before the first widget.
     m_field64 = Widgets.back();
 
@@ -3613,6 +3667,14 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new button(
         315, 430, 52, 36, QUEST_LOG_ID, "hsbtns4.def",
         0, 0x1, false, KEYCODE_Q, 0x2));
+    if (Era::pagedSkills()) {
+        Widgets.push_back(new button(
+            380, 425, 22, 46, PREVIOUS_SKILLS_ID, "hsbtns3.def",
+            0, 1, false, KEYCODE_PAGE_UP, 2));
+        Widgets.push_back(new button(
+            418, 425, 22, 46, NEXT_SKILLS_ID, "hsbtns5.def",
+            0, 1, false, KEYCODE_PAGE_DOWN, 2));
+    }
     Widgets.push_back(new button(
         454, 430, 52, 36, DISMISS_ID, "hsbtns2.def",
         0, 0x1, false, KEYCODE_D, 0x2));
@@ -3744,9 +3806,15 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
         gpWindowManager->DoQuickView(heroWin);
     } else {
         heroWin->DoModal(false);
-        gpAdvManager->Reseed(0, 0);
+        if (!heroWin->m_tavernPreview)
+            gpAdvManager->Reseed(0, 0);
     }
+    bool preview = heroWin->m_tavernPreview;
     delete heroWin;
+    if (preview) {
+        g_currentHero = NULL;
+        return 0;
+    }
 
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
         g_currentHero->Deallocate(true, false);
@@ -3890,9 +3958,19 @@ void THeroScreenWindow::SetupHeroView()
 
     g_currentHero->UpdateArmies();
 
+    int pages;
+    m_skillPage = Era::heroSkills(g_currentHero, m_skillPage, m_visibleSkills, pages);
+    if (Era::pagedSkills()) {
+        for (i = PREVIOUS_SKILLS_ID; i <= NEXT_SKILLS_ID; ++i) {
+            if (pages > 1)
+                GetWidget(i)->show();
+            else
+                GetWidget(i)->hide();
+        }
+    }
     for (i = 0; i < kNumSecSkillsPerHero; i++) {
-        if (i < g_currentHero->numSSs) {
-            skill = g_currentHero->GetNthSS(i);
+        skill = m_visibleSkills[i];
+        if (skill >= 0) {
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
@@ -4102,6 +4180,10 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
     do {
         if (equipped[slot].type == eArtifactNone
             && artifactAllowedInSlot(artifact, slot)) {
+            // Keep the underlying counters for saves and for removing the
+            // item. Single-slot combinations ignore them for placement.
+            if (Era::singleSlot())
+                return true;
             int slotClass = akArtifactSlotTraits[slot].m_type;
             unsigned int locked = m_lockedSlotCounts[slotClass];
             if (locked > 0) {

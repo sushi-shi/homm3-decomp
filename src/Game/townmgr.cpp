@@ -1641,7 +1641,7 @@ void townManager::SetupTown(bool fade)
     g_turnDuration.Pause();
     currTown->update_shipyard();
 
-    sprintf(gText, gpGame->GetTownName(currTown->id));
+    strcpy(gText, gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = TTownScreenWindow::TOWN_NAME_ID;
     msg.extra = reinterpret_cast<int>(gText);
@@ -2003,6 +2003,10 @@ void townManager::SetCommandAndText(message& msg)
 
     command = -2;
     switch (code) {
+    case TTownScreenWindow::TOWN_NAME_ID:
+        if (!Era::nameHint(Era::TownName, currTown->playerOwner, currTown->cName.c_str(), townText))
+            townText[0] = 0;
+        break;
     case DIALOG_RETURN_CLOSE:
         strcpy(townText, cTownCommand[8]);
         break;
@@ -4228,6 +4232,17 @@ int townManager::Main(message& msg)
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
+            case TTownScreenWindow::TOWN_NAME_ID: {
+                std::string name;
+                if (msg.codeX == widget::WIDGET_SELECT && !gpInputManager->GetCurrQuals()
+                    && Era::rename(Era::TownName, currTown->playerOwner, currTown->cName.c_str(), name)) {
+                    currTown->cName = name;
+                    townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
+                                                 reinterpret_cast<int>(currTown->cName.c_str()));
+                    DrawTown(1, 1, false);
+                }
+                break;
+            }
             case DWELLING_0_ID:
             case DWELLING_1_ID:
             case DWELLING_2_ID:
@@ -5803,7 +5818,7 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, true);
+                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, !Era::tavernPreview());
                         VideoResume();
                     }
                 }

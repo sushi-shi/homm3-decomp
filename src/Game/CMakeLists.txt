@@ -6,7 +6,7 @@ set(era_gen "${PROJECT_BINARY_DIR}/era")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${era_root}/schema.py")
 execute_process(COMMAND "${Python3_EXECUTABLE}" "${era_root}/schema.py" "${era_gen}"
                 COMMAND_ERROR_IS_FATAL ANY)
-set_property(SOURCE era.cpp era_rules.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
+set_property(SOURCE era.cpp era_rules.cpp era_dialog.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${era_gen}" "${era_root}")
 
 homm3_project(Heroes3 EXECUTABLE H3ERA.EXE IMAGE game)
 
@@ -35,6 +35,7 @@ homm3_profile(Heroes3 era_game /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS
 homm3_units(Heroes3
   era.cpp                                 era_game
   era_rules.cpp                           era_game
+  era_dialog.cpp                          era_game
   adventuremapwindow.cpp                  game_o2_mt_gr_windows
   adventureoptionswindow.cpp              game_o2_mt_gr_windows
   advmgr.cpp                              game_o2_mt_gr_windows

@@ -175,6 +175,9 @@ int armorBonus(int level)
 bool allowTownless() { return g_rules.allowTownless != 0; }
 int maxHeroes() { return g_rules.maxHeroes; }
 int maxSkills() { return g_rules.maxSkills; }
+bool tavernPreview() { return g_rules.tavernPreview != 0; }
+bool artifactInfo() { return g_rules.artifactInfo != 0; }
+bool singleSlot() { return g_rules.singleSlot != 0; }
 
 int learningStone(int level)
 {

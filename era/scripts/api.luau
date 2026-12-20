@@ -53,6 +53,9 @@ export type ScenarioResult = {
     raiseOwnDead: boolean,
     chooseVisibility: boolean,
     armorBonusPerLevels: number,
+    tavernPreview: boolean,
+    artifactInfo: boolean,
+    singleSlot: boolean,
 }
 
 export type LearningStone = {
@@ -190,6 +193,30 @@ export type EndTurnResult = {
     sendResourcesTo: number,
 }
 
+export type HeroSkills = {
+    read mastery: { read [number]: number },
+    read requested: number,
+}
+
+export type HeroSkillsResult = {
+    page: number,
+    pages: number,
+    skills: { [number]: number },
+}
+
+export type Rename = {
+    read kind: "hero" | "town",
+    read name: string,
+    read owner: number,
+    read player: number,
+}
+
+export type RenameResult = {
+    title: string,
+    prompt: string,
+    hint: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -205,6 +232,8 @@ export type Handlers = {
     onFortificationDamage: ((event: FortificationDamage, result: FortificationDamageResult, setting: number) -> ())?,
     onMeleeAction: ((event: MeleeAction, result: MeleeActionResult, setting: number) -> ())?,
     onEndTurn: ((event: EndTurn, result: EndTurnResult, setting: number) -> ())?,
+    onHeroSkills: ((event: HeroSkills, result: HeroSkillsResult, setting: number) -> ())?,
+    onRename: ((event: Rename, result: RenameResult, setting: number) -> ())?,
 }
 
 return {}

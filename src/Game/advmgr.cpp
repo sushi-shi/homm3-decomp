@@ -5253,6 +5253,14 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
+            if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
+                int id = testCell->GetArtifactIndex();
+                if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {
+                    NormalDialog(akArtifactTraits[id].m_description, NORMAL_DIALOG_POPUP,
+                                 -1, -1, RES_ARTIFACT, id, -1, 0, -1, 0, -1, 0);
+                    return;
+                }
+            }
 
             switch (testCell->type) {
             case NOTHING:
