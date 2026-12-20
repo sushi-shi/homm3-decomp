@@ -194,6 +194,15 @@ event("SpendPrimary", dict(credit=integer, primary=Range(0, 3)),
       dict(prompt=Text(140), title=Text(90), amount=Range(0, 99)))
 
 
+event("TerrainCost", dict(surface=Range(0, 12)), dict(cost=Array(Range(0, 1000), 4)))
+event("MapRules", dict(surface=amount, water=amount),
+      dict(land=bool, disableArtifacts=Array(bool, 144), disableSpells=Array(bool, 70),
+           disableSkills=Array(bool, 28), logisticsText=Text(256)))
+event("Navigation", dict(mastery=mastery, specialist=bool),
+      dict(board=Range(-1, 20000), seaPercent=Range(0, 200)))
+event("SailingSkill", dict(known=Array(mastery, 28), university=bool), dict(replace=Range(-1, 27)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

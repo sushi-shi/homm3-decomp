@@ -562,6 +562,35 @@ def training(vm, ref, rng, cases):
             assert vm.send("ManaRecovery", e).rate == expected
 
 
+def movement(vm, ref, rng, cases):
+    patches = sorted((int(slot), int(cost)) for slot, cost in
+                     re.findall(r"!!UN:C(\d+)/\(UNC_INT\)/(\d+);", ref.script("es_pathfinding")))
+    assert len(patches) == 52
+    with vm.profile("es_pathfinding", "es_land_navigation"):
+        for surface in range(13):
+            r = vm.send("TerrainCost", records["TerrainCost"](surface))
+            assert list(r.cost) == [cost for _, cost in patches[4 * surface:4 * surface + 4]]
+        for rank, specialist in itertools.product(range(4), range(2)):
+            r = vm.send("Navigation", records["Navigation"](rank, specialist))
+            assert r.board == 600 - 100 * (rank + specialist) and r.seaPercent == 20
+        for width in [36, 72, 108, 144, 252]:
+            n = width ** 2
+            threshold = (n * 15 + 99) // 100
+            for count in [0, threshold - 1, threshold, threshold + 1, n]:
+                r = vm.send("MapRules", records["MapRules"](n, count))
+                assert r.land == (count < threshold)
+                assert [i for i, mask in enumerate(r.disableSpells) if mask] == ([0, 1, 7] if r.land else [])
+                assert [i for i, mask in enumerate(r.disableArtifacts) if mask] == (
+                    [71, 90, 123, 136] if r.land else [])
+        for i in range(cases):
+            e = records["SailingSkill"]()
+            e.university = i % 2
+            for skill in rng.sample(range(28), 3):
+                e.known[skill] = 1
+            r = vm.send("SailingSkill", e)
+            assert r.replace == next(k for k in (2, 0, 3, 21) if not e.university or not e.known[k])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -591,6 +620,7 @@ def main():
         strikes(vm, ref, rng, args.cases)
         magic(vm, ref, rng, args.cases)
         training(vm, ref, rng, args.cases)
+        movement(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

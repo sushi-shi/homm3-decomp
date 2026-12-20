@@ -109,6 +109,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 void endScenario()
 {
     clearMapState();
+    restoreNavigators();
     restoreTraits();
     if (g_runtime)
         g_close(g_runtime);
@@ -116,6 +117,7 @@ void endScenario()
     if (g_library)
         FreeLibrary(g_library);
     g_library = NULL;
+    configureMovement();
 
     if (g_originalSmall) {
         THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
@@ -169,6 +171,7 @@ void beginScenario(bool loading)
     }
     emit(scenario, g_rules);
     configureTraits();
+    configureMovement();
     if (g_rules.portrait >= 0 && gbInCampaign) {
         if (portraitAvailable(g_rules.portraitSmall) && portraitAvailable(g_rules.portraitLarge)) {
             THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];

@@ -282,6 +282,7 @@ void setupDwelling(generator& site)
 
 void beginMap()
 {
+    replaceNavigators();
     if (handles(onStartingTown))
         for (int i = 0; i < gpGame->townPool.size(); ++i)
             setupTown(gpGame->townPool[i]);

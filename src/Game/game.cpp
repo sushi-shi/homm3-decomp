@@ -2634,6 +2634,7 @@ int game::Load(TAbstractFile* infile)
 
     if (!load_recorded_events(infile, saved.get_version()) || !Era::loadState(infile))
         return -1;
+    Era::mapRules();
 
     gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
@@ -3322,6 +3323,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     // Retail bug: A map read failure does not stop new-game setup.
     load_map(mapFile);
+    Era::mapRules();
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);

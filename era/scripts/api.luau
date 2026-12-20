@@ -581,6 +581,46 @@ export type SpendPrimaryResult = {
     amount: number,
 }
 
+export type TerrainCost = {
+    read surface: number,
+}
+
+export type TerrainCostResult = {
+    cost: { [number]: number },
+}
+
+export type MapRules = {
+    read surface: number,
+    read water: number,
+}
+
+export type MapRulesResult = {
+    land: boolean,
+    disableArtifacts: { [number]: boolean },
+    disableSpells: { [number]: boolean },
+    disableSkills: { [number]: boolean },
+    logisticsText: string,
+}
+
+export type Navigation = {
+    read mastery: number,
+    read specialist: boolean,
+}
+
+export type NavigationResult = {
+    board: number,
+    seaPercent: number,
+}
+
+export type SailingSkill = {
+    read known: { read [number]: number },
+    read university: boolean,
+}
+
+export type SailingSkillResult = {
+    replace: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -623,6 +663,10 @@ export type Handlers = {
     onStudyMovement: ((event: StudyMovement, result: StudyMovementResult, setting: number) -> ())?,
     onLevelUp: ((event: LevelUp, result: LevelUpResult, setting: number) -> ())?,
     onSpendPrimary: ((event: SpendPrimary, result: SpendPrimaryResult, setting: number) -> ())?,
+    onTerrainCost: ((event: TerrainCost, result: TerrainCostResult, setting: number) -> ())?,
+    onMapRules: ((event: MapRules, result: MapRulesResult, setting: number) -> ())?,
+    onNavigation: ((event: Navigation, result: NavigationResult, setting: number) -> ())?,
+    onSailingSkill: ((event: SailingSkill, result: SailingSkillResult, setting: number) -> ())?,
 }
 
 return {}

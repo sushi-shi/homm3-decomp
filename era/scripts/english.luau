@@ -11,6 +11,11 @@ return table.freeze({
     es737 = table.freeze({
         heroScr = "Do you wish to destroy the war machine?",
     }),
+    es739 = table.freeze({
+        desc1 = "{Basic Pathfinding}\n\nReduces the movement penalty for rough terrain:\n\nGrass and Subterranean: by 5 move points\nDirt and Lava: by 10 move points\nRough: by 15 move points\nDesert and Snow: by 20 move points\nSwamp: by 25 move points",
+        desc2 = "{Advanced Pathfinding}\n\nReduces the movement penalty for rough terrain:\n\nGrass and Subterranean: by 10 move points\nDirt and Lava: by 20 move points\nRough: by 30 move points\nDesert and Snow: by 40 move points\nSwamp: by 50 move points",
+        desc3 = "{Expert Pathfinding}\n\nReduces the movement penalty for rough terrain:\n\nGrass and Subterranean: by 15 move points\nDirt and Lava: by 30 move points\nRough: by 45 move points\nDesert and Snow: by 60 move points\nSwamp: by 75 move points",
+    }),
     es740 = table.freeze({
         spec = "{Creature Specialist}\n\nCreatures that the hero specializes on receive the following bonuses:\n\n+1 speed,\n+1 to attack skill for every even level of the hero,\n+1 to defense skill for every odd level of the hero.",
     }),
@@ -61,6 +66,13 @@ return table.freeze({
         desc = " Flesheater.",
         battleLog0 = "@flesheater@ eats the remains of the enemies and restores @hp@ life!",
         battleLog1 = "@flesheater@ eat the remains of the enemies and restore @hp@ life!",
+    }),
+    es773 = table.freeze({
+        desc1 = "{Basic Navigation}\n\n+10% water movement\nReduces the cost of boarding/landing by 100 MP",
+        desc2 = "{Advanced Navigation}\n\n+20% water movement\nReduces the cost of boarding/landing by 200 MP",
+        desc3 = "{Expert Navigation}\n\n+30% water movement\nReduces the cost of boarding/landing by 300 MP",
+        spec = "{Navigation}\n\nIncreases the Navigation skill by 5% per level\nReduces the cost of boarding/landing by another 100 MP",
+        logSpec = "{Logistics}\n\nReceives 5% per level bonus to Logistics skill percentage",
     }),
     es776 = table.freeze({
         name = "{El. Suppression}",

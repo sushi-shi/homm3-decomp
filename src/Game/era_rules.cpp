@@ -54,6 +54,18 @@ void restoreTraits()
     }
 }
 
+static void replaceText(const char*& target, const char* text)
+{
+    TextChange* entry = new TextChange;
+    entry->target = &target;
+    entry->original = target;
+    entry->replacement = new char[strlen(text) + 1];
+    strcpy(entry->replacement, text);
+    entry->previous = g_textChanges;
+    g_textChanges = entry;
+    target = entry->replacement;
+}
+
 static void description(const char*& target, int kind, int id, int rank = 0,
                         int ability = -1, int subject = -1)
 {
@@ -68,14 +80,28 @@ static void description(const char*& target, int kind, int id, int rank = 0,
     // The existing labels have fixed-width callers.
     if (strlen(r.text) > (kind >= 5 || (kind == 2 && rank == 0) ? 39u : 511u))
         return;
-    TextChange* entry = new TextChange;
-    entry->target = &target;
-    entry->original = target;
-    entry->replacement = new char[strlen(r.text) + 1];
-    strcpy(entry->replacement, r.text);
-    entry->previous = g_textChanges;
-    g_textChanges = entry;
-    target = entry->replacement;
+    replaceText(target, r.text);
+}
+
+static bool g_converted[kNumHeroes];
+
+void changeNavigation(int id, const char* text)
+{
+    THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[id];
+    if (a.m_type != eHeroAbilitySecondarySkill || a.m_skill != eSecSkillNavigation)
+        return;
+    g_converted[id] = true;
+    a.m_skill = eSecSkillLogistics;
+    replaceText(a.m_longText, text);
+}
+
+void restoreNavigators()
+{
+    for (int i = 0; i < kNumHeroes; ++i)
+        if (g_converted[i]) {
+            g_heroSpecificAbilitiesImp[i].m_skill = eSecSkillNavigation;
+            g_converted[i] = false;
+        }
 }
 
 static void configureCreature(int id)

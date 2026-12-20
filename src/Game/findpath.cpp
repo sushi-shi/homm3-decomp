@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "objnames.h"
 #include "includes.h"
@@ -123,13 +124,15 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     long cost;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
+    long ground = Era::terrainCost(terrain, iPathfinding, terrain_cost[terrain][iPathfinding]);
     TAdventureObjectType special = cell->get_special_terrain();
     if (road != eRoadNone && end_road != eRoadNone)
-        cost = terrain_cost[road_terrain_map[road]][iPathfinding];
+        cost = Era::terrainCost(road_terrain_map[road], iPathfinding,
+                                terrain_cost[road_terrain_map[road]][iPathfinding]);
     else if (terrain == native_terrain && special != CURSED_GROUND)
         cost = 100;
     else
-        cost = terrain_cost[terrain][iPathfinding];
+        cost = ground;
     // Water Walk and Fly replace the cost after the wind discount.
     if (terrain == eTerrainWater
             && special == FAVORABLE_WINDS)
@@ -149,9 +152,9 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
     //                 +-------------+------------+------------->
     //   cost            * 1.4142135    unchanged   * 1.4142135
     if (dir & 1) {
-        if (points_left < terrain_cost[terrain][iPathfinding]
+        if (points_left < ground
                 || static_cast<float>(points_left)
-                        >= static_cast<float>(terrain_cost[terrain][iPathfinding]) * diagonalCost)
+                        >= static_cast<float>(ground) * diagonalCost)
             cost = static_cast<long>(static_cast<float>(cost) * diagonalCost);
     }
     return cost;

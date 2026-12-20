@@ -38,7 +38,7 @@ Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663
 Mods/ERA Scripts/Data/s/option 735 - advanced artifact market.erm	f880b6346960b5406e051a4fc53ca994c945d49a	ported	es_artifact_market	-
 Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	pending	-	-
 Mods/ERA Scripts/Data/s/option 737 - machines capture.erm	06561b9dd3edf1c156ad3f9d2b493b638dc18f97	ported	es_machine_capture	-
-Mods/ERA Scripts/Data/s/option 739 - pathfinding.erm	873b7019833a29be4bbd39e849fbd52ba97faef0	pending	-	-
+Mods/ERA Scripts/Data/s/option 739 - pathfinding.erm	873b7019833a29be4bbd39e849fbd52ba97faef0	ported	es_pathfinding	-
 Mods/ERA Scripts/Data/s/option 740 - enhanced creature specialists.erm	49f385f1d6802dea71a379f2ea33e8bf536a5b60	ported	es_creature_specialists	-
 Mods/ERA Scripts/Data/s/option 741 - zealots interceptors.erm	bb0022012eb4985cd74c8aee6670bd8a3694dd47	pending	-	-
 Mods/ERA Scripts/Data/s/option 743 - health artefacts.erm	5c8a58ad2089172068ed0d27c9c3089849c497ad	ported	es_health_artifacts	-
@@ -69,7 +69,7 @@ Mods/ERA Scripts/Data/s/option 769 - monsters drop artefacts.erm	3635af8c7a2c378
 Mods/ERA Scripts/Data/s/option 770 - tyrant.erm	a441ed3da2e6ac063748d96780f8c6773c9c51bd	pending	-	-
 Mods/ERA Scripts/Data/s/option 771 - randomizer.erm	758692df061c1b5fad6ca54d2b70c25c1c41fbe3	pending	-	-
 Mods/ERA Scripts/Data/s/option 772 - external upgrades.erm	7cbc522e5fab53894d778907488a488343cd6926	pending	-	-
-Mods/ERA Scripts/Data/s/option 773 - land navigation.erm	e4049c4483a9837699b54be07736a2844d030d18	pending	-	-
+Mods/ERA Scripts/Data/s/option 773 - land navigation.erm	e4049c4483a9837699b54be07736a2844d030d18	ported	es_land_navigation	-
 Mods/ERA Scripts/Data/s/option 774 - experience exchange.erm	89ec7a6f6586704dff6b7e2fc77499ac6eef919e	pending	-	-
 Mods/ERA Scripts/Data/s/option 775 - improvements of neutrals.erm	f9045e4a8266129dbce5892af2524fcc2380ea1e	pending	-	-
 Mods/ERA Scripts/Data/s/option 776 - elemental suppression.erm	e41463cb7dc0a52900d835d60d494113ddc82912	ported	es_elemental_suppression	-

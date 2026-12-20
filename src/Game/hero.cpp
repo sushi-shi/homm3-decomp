@@ -4927,7 +4927,8 @@ float hero::GetLogisticsFactor() const
 
 long hero::GetNavigationFactor() const
 {
-    long movement = move_constants.m_sea[SSLevel[eSecSkillNavigation]];
+    long movement = Era::seaMovement(SSLevel[eSecSkillNavigation],
+        move_constants.m_sea[SSLevel[eSecSkillNavigation]], move_constants.m_sea[0]);
     if (SSLevel[eSecSkillNavigation] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)

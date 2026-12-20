@@ -388,6 +388,34 @@ static void checkTraining()
           "only campaign crossover heroes keep unspent credits");
 }
 
+static void checkMovement()
+{
+    check(Era::terrainCost(0, 0, 100) == 130 && Era::terrainCost(3, 1, 125) == 140 &&
+          Era::terrainCost(10, 3, 75) == 80, "terrain, mastery and road costs");
+    check(Era::seaMovement(2, 3000, 1500) == 1800, "twenty percent of the original sea bonus");
+    hero* sailor = gpGame->GetHero(eHeroCuthbert);
+    sailor->id = eHeroCuthbert;
+    sailor->currMobility = 600;
+    sailor->numSSs = 0;
+    memset(sailor->SSLevel, 0, sizeof(sailor->SSLevel));
+    memset(sailor->SSOrder, 0, sizeof(sailor->SSOrder));
+    sailor->SetSS(eSecSkillNavigation, eMasteryAdvanced);
+    sailor->SetSS(eSecSkillLogistics, eMasteryAdvanced);
+    check(Era::board(sailor) == 300, "specialist boarding discount");
+    gpGame->m_ssDisabled[eSecSkillNavigation] = false;
+    Era::waterRules(1000, 150);
+    check(!gpGame->m_ssDisabled[eSecSkillNavigation], "fifteen percent is a sailing map");
+    Era::waterRules(1000, 149);
+    Era::landSkills(sailor);
+    check(gpGame->m_ssDisabled[eSecSkillNavigation] &&
+          gpGame->artifactAllocInfo[eArtifactSeaCaptainsHat] &&
+          gpGame->m_spellDisabledInfo[eSpellWaterWalk], "dry map generation exclusions");
+    check(sailor->SSLevel[eSecSkillLogistics] == eMasteryExpert &&
+          sailor->SSLevel[eSecSkillNavigation] == 0 && sailor->numSSs == 1 &&
+          akHeroSpecificAbilities[sailor->id].m_skill == eSecSkillLogistics,
+          "merge land skills, order and specialty");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -444,6 +472,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    if (data) checkMovement();
     if (data) checkTraining();
     if (data) checkMagic();
     checkBattleRules(data);
@@ -457,6 +486,9 @@ int __cdecl main()
     if (data)
         check(akCreatureTypeTraits[eCreaturePixie].growthRate == 20 &&
               akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownNeutral, "restore creature traits");
+    check(Era::terrainCost(0, 0, 100) == 100 &&
+          akHeroSpecificAbilities[eHeroCuthbert].m_skill == eSecSkillNavigation,
+          "restore movement and specialties");
     check(Era::maxHeroes() == 8 && Era::maxSkills() == 8 && !Era::allowTownless(),
           "restore defaults");
     startingPlayers();
