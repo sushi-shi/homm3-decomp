@@ -584,9 +584,6 @@ DATA(0x00539280)
 IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
 VA_COMPGEN(0x0045e31a, 0x6, RUNTIME_CLASS_GETTER, TMapDocLoadFailure)
 
-// An unknown version brings up a message naming the latest supported format.
-const int kMapFileVersion = MAP_FORMAT_SHADOW_OF_DEATH;
-
 class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
     DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
 
@@ -1620,8 +1617,9 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
             break;
         }
     }
+    // The error message names the newest supported map format.
     if (!found)
-        throw new TMapDocInvalidFileVersion(fileVersion, kMapFileVersion);
+        throw new TMapDocInvalidFileVersion(fileVersion, MAP_FORMAT_SHADOW_OF_DEATH);
     std::auto_ptr<TGameMap> pMap(new TGameMap(this, EGameVersion(version), pStreamBuf, fileVersion));
     if (pMap.get() == NULL)
         throw TAllocationFailure();
