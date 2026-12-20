@@ -35,6 +35,7 @@ CMAKE_FILES = (
     ("scripts/homm3/clean/project/cmake/vc6-rules.cmake", "cmake/vc6-rules.cmake"),
     ("scripts/homm3/clean/project/cmake/vc6-wine.cmake", "cmake/vc6-wine.cmake"),
     ("scripts/homm3/clean/project/cmake/vc6-wine.py", "cmake/vc6-wine.py"),
+    ("scripts/homm3/clean/project/cmake/vc6_lines.py", "cmake/vc6_lines.py"),
     # The one-step Linux build: `nix run . [-- program or executable...]`
     # fetches the published toolchain and runs the CMake build above.
     ("scripts/homm3/clean/project/flake.nix", "flake.nix"),

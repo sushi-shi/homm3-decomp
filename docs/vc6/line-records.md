@@ -97,13 +97,16 @@ the decomp tree has them at 51, 71, 199, 204 and 207.
 a code line's side of 128 would differ from the decomp tree's
 (`homm3.clean.lines`, `cmake/line-numbers.tsv` in the generated tree: the
 file, the line, and the number it has in the decomp tree, after the files'
-own `#line` directives). The rows stand where that side flips, so a file has
-one row. At `025dff776` there are 317 rows in 317 files. The reproducible
-build compiles staged copies with `#line <number>` ahead of those lines
-(`cmake/vc6-wine.py`), and `homm3 clean --verify` compiles the generated
-tree the same way. The ordinary build compiles the files as they are.
-Writing the same rows into the generated sources would give the same
-objects, with one `#line` near the top of each of the 317 files.
+own `#line` directives). Each row marks a change of side. The export
+at `35bbe1ef5` has 315 rows in 315 files. All of them advance the line
+number by at most 49.
+
+The reproducible build and `homm3 clean --verify` both use
+`cmake/vc6_lines.py` to restore the missing line breaks in temporary copies.
+This keeps the matching tree's record widths without inserting directives
+in the compiled files. An existing `#line` in the source still resets the
+count for the next line. The ordinary build uses the generated files as
+they stand.
 
 ## Blank lines and `#line` are not the same
 
@@ -123,8 +126,27 @@ move. Measured at `025dff776`, each form applied to all 317 files:
 | `h3ccmped:Campaign` | 50 of 1,350 sections | identical | identical |
 
 The game's equivalent objects have the decomp objects' sections and bytes
-with their symbol tables in another order; they link to the same image. The
-reproducible build, which builds only the game, uses `#line`.
+with their symbol tables in another order; they link to the same image.
+At that commit the reproducible build used `#line`.
+
+### A two-byte margin in the map generator
+
+At `35bbe1ef5` the width of the statement records still mattered, and a
+new `#line` could also add an extra record. In the export of `rmg.cpp`,
+`#line 128` before line 103 put the three bytes `4f 01 7f` at the
+start of the source's `ex` stream. Added directives in headers advanced
+the other stream by 27 bytes at the deleting destructor. Two functions
+then traded places in the object, even though their instructions agreed.
+
+| Body in `rmg.obj` | Matching offset | Export with directives | Export with line breaks |
+| --- | ---: | ---: | ---: |
+| `TTerrainPlacementOp::TAbstractMap` deleting destructor | 85,798 | 85,825 | 85,798 |
+| `vector<type_object_type_link *>` default constructor | 85,800 | 85,803 | 85,800 |
+
+This reversed sections 328 and 329. The game link changed from
+`be59a088...` to `30f82da5...`. Restoring the missing line breaks brought
+back both the order and every byte of the matching link. The table, source
+tokens, compiler switches and linker were identical in both export builds.
 
 ## What the rule does not cover
 
