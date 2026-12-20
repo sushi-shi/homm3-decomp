@@ -129,7 +129,7 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
     long hex;
     long value = 0;
     long damage;
-    for (i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
+    for (i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
         if (((1 << i) & valid_directions) == 0)
             continue;
         hex = our_army->get_adjacent_hex(our_hex, i);
@@ -559,7 +559,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
             }
             enemy_value = enemy_attacks[hex];
             if (attacker->Is(creatureDoubleWide)) {
-                otherHex = hex + attacker->OffsetToFront(-1);
+                otherHex = hex + attacker->OffsetToFront();
                 value += get_hex_attack_value(otherHex, checked);
                 enemy_value = min(enemy_attacks[otherHex], enemy_value);
             }
@@ -597,10 +597,11 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
 {
     best_value = 0;
     best_hex = -1;
-    check_adjacent_hexes(enemy->gridIndex, 0, COMBAT_DIRECTION_COUNT);
+    check_adjacent_hexes(enemy->gridIndex, COMBAT_DIRECTION_NORTHEAST,
+                         COMBAT_DIRECTION_COUNT);
     if (enemy->Is(creatureDoubleWide))
-        check_adjacent_hexes(enemy->get_second_grid_index(), 0,
-                           COMBAT_DIRECTION_COUNT);
+        check_adjacent_hexes(enemy->get_second_grid_index(),
+                             COMBAT_DIRECTION_NORTHEAST, COMBAT_DIRECTION_COUNT);
     // Right-facing attackers can reach an enemy with their front hex
     // while standing one step west of an ordinary attack position.
     //
@@ -611,9 +612,9 @@ bool type_AI_attack_hex_chooser::find_attack_hex()
     // Mirror this search to the east for a left-facing attacker.
     if (attacker->Is(creatureDoubleWide)) {
         long hex = enemy->gridIndex;
-        long offset = -attacker->OffsetToFront(-1);
+        long offset = -attacker->OffsetToFront();
         if (enemy->Is(creatureDoubleWide)
-                && offset == enemy->OffsetToFront(-1))
+                && offset == enemy->OffsetToFront())
             hex = enemy->get_second_grid_index();
         if (offset < 0) {
             hex = gpCombatManager->gAdjacentIndex[hex].adjacent[COMBAT_DIRECTION_WEST];

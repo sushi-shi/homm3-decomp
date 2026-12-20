@@ -3608,7 +3608,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
                 if (!source->Is(creatureDoubleWide))
                     continue;
                 iSourceHexIndex =
-                    source->gridIndex + source->OffsetToFront(-1);
+                    source->gridIndex + source->OffsetToFront();
             }
             for (int iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
                  iDirCount++) {
