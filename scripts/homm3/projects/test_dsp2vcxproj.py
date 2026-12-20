@@ -2112,7 +2112,10 @@ class TreeWorkspaceTest(unittest.TestCase):
         self.assertEqual(xml.metadata("ClCompile", "..\\Editor\\rmg.cpp"), {})
         automatic = [note.file for note in self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)
                      if note.subject == "/YX"]
-        self.assertEqual(len(automatic), self.dsp["Heroes3"].count("# ADD CPP /YX"))
+        # A unit's own line may add forced includes ahead of the switch.
+        self.assertEqual(len(automatic), sum(
+            1 for line in self.dsp["Heroes3"].splitlines()
+            if line.startswith("# ADD CPP ") and line.split()[-1] == "/YX"))
         self.assertEqual({note.subject for note in
                           self.conversion.report.of("Heroes3", upgrade.APPROXIMATED)},
                          {"/GX", "/Op", "/YX"})
