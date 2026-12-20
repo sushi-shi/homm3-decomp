@@ -1,5 +1,7 @@
 #include "era.h"
 #include "era_sites.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "terrain.h"
 #include "artifact.h"
 #include "textresource.h"
@@ -2064,7 +2066,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = g_currentHero->get_artifact(slot).type;
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = Era::singleSlot() ? 0 : g_currentHero->getLockedSlotCount(slotType);
+        unsigned int remaining = Era::reservedSlots(g_currentHero, slotType);
         if (remaining > 0) {
             const std::bitset<kNumArtifactSlots>& slots =
                 aArtifactSlotMasks[slotType];
@@ -2365,6 +2367,12 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
 {
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(g_currentHero, slot, false)) {
+        g_currentHero->UpdateStats();
+        heroWin->update_all_slots();
+        heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -2825,6 +2833,12 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
 {
     long index = code - THeroScreenWindow::BACKPACK_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_backpack(index);
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(g_currentHero, index, true)) {
+        g_currentHero->UpdateStats();
+        heroWin->update_all_slots();
+        heroWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone)
@@ -4207,10 +4221,8 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             && artifactAllowedInSlot(artifact, slot)) {
             // Keep the underlying counters for saves and for removing the
             // item. Single-slot combinations ignore them for placement.
-            if (Era::singleSlot())
-                return true;
             int slotClass = akArtifactSlotTraits[slot].m_type;
-            unsigned int locked = m_lockedSlotCounts[slotClass];
+            unsigned int locked = Era::reservedSlots(this, slotClass);
             if (locked > 0) {
                 std::bitset<kNumArtifactSlots> classSlots = aArtifactSlotMasks[slotClass];
                 size_t capacity = classSlots.count();
@@ -4226,7 +4238,7 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             }
 
             int combination = akArtifactTraits[artifact].m_comboType;
-            if (combination == -1)
+            if (combination == -1 || Era::singleSlot())
                 return true;
 
             // Try the locks on a copy. Each lock uses one place in its
@@ -4237,7 +4249,8 @@ bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
             //   Locks                            2 reserved
             //   Room left                        5 - 2 - 2 = 1
             int counts[15];
-            std::copy(m_lockedSlotCounts, m_lockedSlotCounts + 15, counts);
+            for (int group = 0; group < 15; ++group)
+                counts[group] = Era::reservedSlots(this, group);
             bool slotFits = true;
             const std::bitset<kNumArtifactTypes>& components =
                 g_combinationArtifacts[combination].m_components;

@@ -145,7 +145,7 @@ static void configureCreature(int id)
 void configureTraits()
 {
     int i;
-    if (handles(onCreature)) {
+    if (handles(onCreature) || handles(onVaryGrowth)) {
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)

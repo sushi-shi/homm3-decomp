@@ -110,6 +110,16 @@ per week. Darkness Dragons use the same Visions query as Rogues.
 Skeleton guards use the ordinary battle screen and reinforcement calls.
 The transformed sites retain their object index and trigger square.
 
+With Sacrifice enabled, Ctrl-click a worn artifact or backpack slot from
+the hero or exchange screen. A banner adds movement on the following
+mornings. The randomizer uses the 2.306 INI defaults. Set its profile
+number to 0, 1, 2 or 3 to choose the starting skill rule. Other rates are
+at the top of [the module](scripts/es_randomizer.luau). Restrictions use
+the WoG visit table. If an equipment curse needs to displace an artifact,
+the item enters the backpack. The curse skips that lock if the pack is
+full. A displaced artifact stays in the pack when the seal expires.
+Random growth is drawn once, paired by dwelling and saved per creature.
+
 Only gameplay outcomes, thresholds and displayed text are compared in the
 headless checks. UI layout, animations, sounds and the global random draw
 order can differ. The comparison suite does not execute the old ERM engine.

@@ -16,6 +16,7 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_sites.h"
+#include "era_randomizer.h"
 #include "era_factions.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -270,6 +271,7 @@ bool loadState(TAbstractFile* in)
         previous = id;
     }
     g_state.swap(next);
+    restoreGrowth();
     return true;
 }
 
@@ -372,6 +374,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     replaceNavigators();
+    varyMap();
     initMines();
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)

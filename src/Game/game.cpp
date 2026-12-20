@@ -1,6 +1,8 @@
 #include "era.h"
 #include "era_sites.h"
 #include "era_factions.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -6169,6 +6171,8 @@ void game::NextPlayer()
     for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
+        Era::morning(temp);
+        Era::dailyItems(temp);
     }
     for (i = 0; i < 2; ++i) {
         if (player[giCurPlayer].recruits[i] == eHeroNone)
@@ -6181,6 +6185,8 @@ void game::NextPlayer()
         if (current_town->garrisonHero >= 0) {
             hero* current_hero = GetHero(current_town->garrisonHero);
             current_hero->maxMobility = current_hero->currMobility = current_hero->GetMobility();
+            Era::morning(current_hero);
+            Era::dailyItems(current_hero);
             current_hero->IsSleeping = 0;
         }
     }

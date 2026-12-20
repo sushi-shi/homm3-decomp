@@ -1,5 +1,7 @@
 #include "era.h"
 #include "era_sites.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "era_shop.h"
 #include "terrain.h"
 #include "va.h"
@@ -3441,6 +3443,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     // Never read.
     int z = current_hero->mapZ;
     MobilizeCurrHero(1, false, false);
+    if (Era::barred(current_hero, cell, human_player))
+        return;
 
     switch (event) {
     case ALTAR_OF_SACRIFICE:
@@ -5036,6 +5040,10 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     bool rightHuman;
     bool leftHuman;
     CTurnDurationPause turnDurationPause;
+    if (leftHero && rightHero) {
+        Era::useSupplies(leftHero, rightHero);
+        Era::useSupplies(rightHero, leftHero);
+    }
     Era::startSiege(leftHero, rightTown);
     int leftMachines = Era::machines(leftHero);
     int rightMachines = Era::machines(rightHero);

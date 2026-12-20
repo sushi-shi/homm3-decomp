@@ -1,4 +1,6 @@
 #include "era.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "va.h"
 #include "includes.h"
 
@@ -1160,7 +1162,7 @@ void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = Era::singleSlot() ? 0 : m_heroes[iHero]->getLockedSlotCount(type);
+        unsigned int remaining = Era::reservedSlots(m_heroes[iHero], type);
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots>& slots = aArtifactSlotMasks[type];
@@ -1331,6 +1333,10 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, false)) {
+        Reset();
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
@@ -1422,6 +1428,10 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
     hero* our_hero = m_heroes[side];
     type_artifact old_artifact = our_hero->get_backpack(id);
+    if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, true)) {
+        Reset();
+        return;
+    }
 
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type == eArtifactNone || !CanModHero(side))

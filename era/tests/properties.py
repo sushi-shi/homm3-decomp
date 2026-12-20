@@ -946,6 +946,67 @@ def new_factions(vm, ref, rng, cases):
                     assert result.counts[slot] == 0
 
 
+def random_rules(vm, ref, rng, cases):
+    randomizer = "es_randomizer"
+    sacrifice = "es_sacrifice"
+    ini, = ref.sources(randomizer)
+    defaults = {int(k): int(v) for k, v in re.findall(
+        r"^(\d+)=(\d+)", ini.with_suffix(".ini").read_text(encoding="latin1"), re.M)}
+    assert defaults == {100: 1, 1: 300, 2: 300, 3: 300, 4: 300, 5: 300, 6: 400, 7: 1}
+    rates = list(map(int, re.findall(r"VRy11&y11=\d:S(\d+);", ref.script(sacrifice))))
+    assert rates == [80, 100, 130, 160, 200]
+    amounts = {int(k): int(v) for k, v in re.findall(r"VRy2&y4=(\d+):S(\d+);", ref.script(sacrifice))}
+    assert len(amounts) == 4
+    with vm.profile(sacrifice, randomizer):
+        for i in range(cases):
+            e = records["Sacrifice"](phase=i % 3, difficulty=i % 5, playerLevel=i % 25,
+                opponentLevel=rng.randrange(1, 40), mana=rng.randrange(101), capacity=100,
+                learning=i % 4, item=1, spell=19, level=1 + i % 5, passId=i // 3 % 3)
+            r = vm.send("Sacrifice", e)
+            valid = (True, e.passId == 0 and e.mana < 20,
+                     e.playerLevel <= e.opponentLevel + 10 - e.passId * 5 and
+                     e.mana < (40 + 20 * e.passId))[e.phase]
+            factor = rates[e.difficulty] if e.phase else 100
+            assert r.consume == valid and r.mana == (15 * e.level * factor // 100 if valid else 0)
+            e.item, e.spell, e.level = 156, -1, 0
+            r = vm.send("Sacrifice", e)
+            assert r.consume == (e.phase == 0 or (e.phase == 1 and e.passId == 1))
+            if r.consume:
+                assert r.move == factor * 5 and r.days == 3 * factor // 100
+            e.item, e.quality, e.component = 35, 2 << (i % 4), i % 7 == 0
+            r = vm.send("Sacrifice", e)
+            assert r.consume == (e.phase == 0 or (e.phase == 1 and e.passId == 2 and
+                e.playerLevel < 15 and not e.component and e.quality <= 4))
+            if r.consume:
+                xp = amounts[e.quality] * (100 + 5 * e.learning) // 100
+                assert r.experience == xp * factor // 100
+            size = rng.randint(1, 90)
+            roll = rng.randrange(32768)
+            spread = defaults[6]
+            r = vm.send("VaryGrowth", records["VaryGrowth"](0, size, roll), growth=size)
+            offset = int(size * (roll * (2 * spread + 1) // 32768 - spread) / 1000)
+            assert r.paired and r.growth == size + (offset if size * spread >= 1000 else 0)
+            e = records["TownBan"](i % 2, i % 5, i % 9, rng.randrange(1000), i // 9 % 9)
+            r = vm.send("TownBan", e, building=-1)
+            chance = defaults[3] * rates[e.difficulty] // 100 if e.human else defaults[4]
+            assert (r.building >= 0) == (e.roll < chance)
+            if r.building >= 0:
+                assert r.building in (2, 3, 4, 15, 22, *range(37, 44))
+            e = records["MineGuard"](i % 7, rng.randrange(1000), 36 * (1 + i % 4), 1 + i % 2, i % 2)
+            e.draws[:] = [rng.randrange(32768) for _ in range(3)]
+            r = vm.send("MineGuard", e)
+            assert any(r.counts) == (e.resource not in (0, 2) and e.roll < defaults[5])
+            if any(r.counts):
+                small = 2 * (e.width * e.layers // 32)
+                for j, count in enumerate(sorted(r.counts)):
+                    assert small << j <= count <= small << (j + 1)
+        for ability, pick in itertools.product(range(28), range(9)):
+            e = records["StartSkills"](ability=0, subject=ability, faction=4, second=pick)
+            r = vm.send("StartSkills", e)
+            assert r.first == ability and r.second not in (4, 6, 7)
+            assert r.book == (18 in (r.first, r.second))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -984,6 +1045,7 @@ def main():
         stack_actions(vm, ref, rng, args.cases)
         sites(vm, ref, rng, args.cases)
         new_factions(vm, ref, rng, args.cases)
+        random_rules(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

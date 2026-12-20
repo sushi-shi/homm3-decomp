@@ -341,6 +341,30 @@ event("RaiderArmy", dict(weeks=amount, tier=Range(0, 6), base=Array(creatureId, 
       dict(creatures=Array(creatureId, 7), counts=Array(amount, 7)))
 
 
+event("Sacrifice", dict(phase=Choice("manual morning battle"), difficulty=Range(0, 4),
+                        playerLevel=integer, opponentLevel=integer, mana=integer,
+                        capacity=integer, learning=mastery, bonus=amount,
+                        item=Range(0, 170), quality=integer, component=bool,
+                        spell=integer, level=integer, name=Text(96), passId=Range(0, 2)),
+      dict(consume=bool, experience=amount, mana=amount, move=Range(0, 10000),
+           days=Range(0, 50), prompt=Text(256)))
+event("StartSkills", dict(hero=integer, faction=integer, ability=integer, subject=integer,
+                         unit=integer, attack=integer, defense=integer, ranged=bool, schools=integer,
+                         first=Range(0, 8), second=Range(0, 8), branch=Range(0, 2), auxiliary=bool),
+      dict(first=Range(-1, 27), second=Range(-1, 27), book=bool))
+event("Hindrance", dict(human=bool, difficulty=Range(0, 4),
+                          roll=Range(0, 999), effect=Range(22, 60)),
+      dict(duration=Range(0, 9999), unavailable=Array(Range(-1, 255), 5), subtype=integer,
+           lock=bool, mana=stat, gold=amount, movement=amount))
+event("TownBan", dict(human=bool, difficulty=Range(0, 4), town=Range(0, 8),
+                      roll=Range(0, 999), pick=Range(0, 8)), dict(building=Range(-1, 47)))
+event("MineGuard", dict(resource=Range(0, 6), roll=Range(0, 999), width=integer,
+                        layers=Range(1, 2), variant=bool, draws=Array(Range(0, 32767), 3)),
+      dict(units=Array(creatureId, 3), counts=Array(amount, 3)))
+event("VaryGrowth", dict(creature=creatureId, growth=stat, roll=Range(0, 32767)),
+      dict(growth=stat, paired=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

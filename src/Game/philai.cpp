@@ -1,5 +1,6 @@
 #include "era.h"
 #include "era_sites.h"
+#include "era_randomizer.h"
 #include "era_shop.h"
 #include "va.h"
 #include "includes.h"
@@ -3128,6 +3129,8 @@ long AI_value_of_event(const hero* current_hero, type_point point,
     NewmapCell* cell;
     playerData* player = current_hero->get_player();
     cell = gpAdvManager->GetCell(point);
+    if (Era::barred(current_hero, cell, false))
+        return 0;
     if (cell->is_trigger) {
         switch (cell->type) {
         case ARENA:

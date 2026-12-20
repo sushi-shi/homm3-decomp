@@ -12,6 +12,8 @@
 #include "findpath.h"
 #include "era.h"
 #include "era_sites.h"
+#include "era_randomizer.h"
+#include "era_inventory.h"
 #include "era_factions.h"
 #include "csprite.h"
 #include "era_shop.h"
@@ -961,6 +963,79 @@ static void checkFactions()
     gpGame->day = day;
 }
 
+static void checkRandomRules()
+{
+    hero* who = gpGame->GetHero(eHeroCragHack);
+    who->id = eHeroCragHack;
+    who->playerOwner = 0;
+    who->Level = 1;
+    who->mana = 0;
+    who->SetPrimarySkill(ePriSkillKnowledge, 3);
+    who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    check(who->add_to_backpack(type_artifact(eSpellLightningBolt), -1) &&
+          who->add_to_backpack(type_artifact(eSpellMagicBolt), -1) &&
+          who->add_to_backpack(type_artifact(eSpellLightningBolt), -1), "two matching scrolls");
+    check(Era::sacrifice(who, 2, true, false) && who->mana == 30 &&
+          who->get_backpack(0).spell == eSpellLightningBolt && who->get_backpack(1).spell == eSpellMagicBolt &&
+          who->get_backpack(2).type == eArtifactNone, "sacrifice selected scroll in place");
+    check(!Era::sacrifice(who, 2, true, false) && !Era::sacrifice(who, -1, false, false) &&
+          who->mana == 30, "empty and invalid slots cannot pay twice");
+    who->add_to_backpack(eArtifactWarlordsBanner, -1);
+    who->currMobility = 100;
+    check(Era::sacrifice(who, 2, true, false) && who->currMobility == 100, "banner starts tomorrow");
+    for (int d = 2; d <= 5; ++d) {
+        gpGame->day = d;
+        who->currMobility = 100;
+        Era::dailyItems(who);
+        check(who->currMobility == (d < 5 ? 600 : 100), "three banner days");
+    }
+    who->playerOwner = 5;
+    gpGame->sSetup.difficulty = 2;
+    who->mana = 0;
+    Era::dailyItems(who);
+    check(who->mana == 39 && who->get_backpack(0).spell == eSpellMagicBolt, "AI consumes one morning scroll");
+    who->remove_backpack_artifact(0);
+
+    Era::startingSkills(who);
+    check(who->SSLevel[eSecSkillOffense] >= 1 && who->numSSs >= 1 && who->numSSs <= 2,
+          "randomizer preserves specialty in first skill");
+    int key = who->id * 3;
+    NewmapCell* source = gpGame->worldMap.cell(8, 8, 0);
+    source->type = SCHOLAR;
+    Era::store(Era::BannedUntil, key, 5);
+    Era::store(Era::BannedVisit, key * 5, SCHOLAR + 1);
+    Era::store(Era::DrainMana, key, 3);
+    Era::store(Era::DrainMovement, key, 50);
+    Era::store(Era::SealedSlot, key, 1);
+    who->mana = 1;
+    who->currMobility = 55;
+    Era::morning(who);
+    check(Era::barred(who, source, false) && Era::reservedSlots(who, 0) == 1 &&
+          who->mana == 0 && who->currMobility == 5, "curse effects and active seals");
+    gpGame->day = 6;
+    check(!Era::barred(who, source, false) && Era::reservedSlots(who, 0) == 0,
+          "curse expiry");
+    source->type = NOTHING;
+    who->playerOwner = -1;
+    Era::varyMap();
+    int growth = akCreatureTypeTraits[eCreaturePikeman].growthRate;
+    check(growth >= 9 && growth <= 19 && growth == akCreatureTypeTraits[eCreatureHalberdier].growthRate,
+          "town growth stays paired");
+    {
+        TGzFile save("variation.gz", "wb6");
+        check(Era::saveState(&save), "save randomized growth");
+    }
+    Era::store(Era::Variation, eCreaturePikeman, 2);
+    Era::restoreGrowth();
+    check(akCreatureTypeTraits[eCreaturePikeman].growthRate == 1, "temporary replacement growth");
+    {
+        TGzFile save("variation.gz", "rb");
+        check(Era::loadState(&save) && akCreatureTypeTraits[eCreaturePikeman].growthRate == growth,
+              "restore exact growth on reload");
+    }
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1030,6 +1105,7 @@ int __cdecl main()
     if (data) checkSpecialActions();
     checkInteractions(data);
     checkMapRules(data);
+    if (data) checkRandomRules();
     {
         TGzFile save("player-test.gz", "wb6");
         check(gpGame->player[0].save(&save) == 0, "save player");

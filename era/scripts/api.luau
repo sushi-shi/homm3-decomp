@@ -1209,6 +1209,109 @@ export type RaiderArmyResult = {
     counts: { [number]: number },
 }
 
+export type Sacrifice = {
+    read phase: "manual" | "morning" | "battle",
+    read difficulty: number,
+    read playerLevel: number,
+    read opponentLevel: number,
+    read mana: number,
+    read capacity: number,
+    read learning: number,
+    read bonus: number,
+    read item: number,
+    read quality: number,
+    read component: boolean,
+    read spell: number,
+    read level: number,
+    read name: string,
+    read passId: number,
+}
+
+export type SacrificeResult = {
+    consume: boolean,
+    experience: number,
+    mana: number,
+    move: number,
+    days: number,
+    prompt: string,
+}
+
+export type StartSkills = {
+    read hero: number,
+    read faction: number,
+    read ability: number,
+    read subject: number,
+    read unit: number,
+    read attack: number,
+    read defense: number,
+    read ranged: boolean,
+    read schools: number,
+    read first: number,
+    read second: number,
+    read branch: number,
+    read auxiliary: boolean,
+}
+
+export type StartSkillsResult = {
+    first: number,
+    second: number,
+    book: boolean,
+}
+
+export type Hindrance = {
+    read human: boolean,
+    read difficulty: number,
+    read roll: number,
+    read effect: number,
+}
+
+export type HindranceResult = {
+    duration: number,
+    unavailable: { [number]: number },
+    subtype: number,
+    lock: boolean,
+    mana: number,
+    gold: number,
+    movement: number,
+}
+
+export type TownBan = {
+    read human: boolean,
+    read difficulty: number,
+    read town: number,
+    read roll: number,
+    read pick: number,
+}
+
+export type TownBanResult = {
+    building: number,
+}
+
+export type MineGuard = {
+    read resource: number,
+    read roll: number,
+    read width: number,
+    read layers: number,
+    read variant: boolean,
+    read draws: { read [number]: number },
+}
+
+export type MineGuardResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+}
+
+export type VaryGrowth = {
+    read creature: number,
+    read growth: number,
+    read roll: number,
+}
+
+export type VaryGrowthResult = {
+    growth: number,
+    paired: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1294,6 +1397,12 @@ export type Handlers = {
     onTyrant: ((event: Tyrant, result: TyrantResult, setting: number) -> ())?,
     onRaid: ((event: Raid, result: RaidResult, setting: number) -> ())?,
     onRaiderArmy: ((event: RaiderArmy, result: RaiderArmyResult, setting: number) -> ())?,
+    onSacrifice: ((event: Sacrifice, result: SacrificeResult, setting: number) -> ())?,
+    onStartSkills: ((event: StartSkills, result: StartSkillsResult, setting: number) -> ())?,
+    onHindrance: ((event: Hindrance, result: HindranceResult, setting: number) -> ())?,
+    onTownBan: ((event: TownBan, result: TownBanResult, setting: number) -> ())?,
+    onMineGuard: ((event: MineGuard, result: MineGuardResult, setting: number) -> ())?,
+    onVaryGrowth: ((event: VaryGrowth, result: VaryGrowthResult, setting: number) -> ())?,
 }
 
 return {}

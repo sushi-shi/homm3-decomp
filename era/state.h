@@ -9,7 +9,9 @@ namespace Era {
 enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peons, MineDays, Mithril, AITarget,
              MonsterLoot, LootChoice, ScholarPool, CarriedScholar, TavernReturn,
              SiteOwner, ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown,
-             TyrantPlayer, InvaderTeam, LastField };
+             TyrantPlayer, InvaderTeam, BannerExpiry, BannerSpeed, Variation,
+             BannedVisit, BannedSubtype, BannedUntil, DrainMana, DrainGold,
+             DrainMovement, SealedSlot, LastField };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);

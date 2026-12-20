@@ -67,7 +67,7 @@ Mods/ERA Scripts/Data/s/option 767 - misfortune.erm	c31b11a83a1f1281b4febdf031fb
 Mods/ERA Scripts/Data/s/option 768 - monsters drop resources.erm	a0f71ed2a213834a2e0614d4e0b1c5ad3fa5fd11	ported	es_monster_resources	-
 Mods/ERA Scripts/Data/s/option 769 - monsters drop artefacts.erm	3635af8c7a2c378c7650383b279a0fab72be7bb2	ported	es_monster_artifacts	-
 Mods/ERA Scripts/Data/s/option 770 - tyrant.erm	a441ed3da2e6ac063748d96780f8c6773c9c51bd	ported	es_tyrant	-
-Mods/ERA Scripts/Data/s/option 771 - randomizer.erm	758692df061c1b5fad6ca54d2b70c25c1c41fbe3	pending	-	-
+Mods/ERA Scripts/Data/s/option 771 - randomizer.erm	758692df061c1b5fad6ca54d2b70c25c1c41fbe3	ported	es_randomizer	-
 Mods/ERA Scripts/Data/s/option 772 - external upgrades.erm	7cbc522e5fab53894d778907488a488343cd6926	ported	es_external_upgrades	-
 Mods/ERA Scripts/Data/s/option 773 - land navigation.erm	e4049c4483a9837699b54be07736a2844d030d18	ported	es_land_navigation	-
 Mods/ERA Scripts/Data/s/option 774 - experience exchange.erm	89ec7a6f6586704dff6b7e2fc77499ac6eef919e	ported	es_experience_exchange	-
@@ -90,7 +90,7 @@ Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1
 Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	ported	es_economy	-
 Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
 Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	pending	-	-
-Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	pending	-	-
+Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	ported	es_sacrifice	-
 Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	ported	es_additional_upgrades	Extension targets need the WoG archive
 Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	ported	es_non_neutrals	Extension assignments need the WoG archive
 Mods/ERA Scripts/Data/s/option 822 - block snipers and wraiths.erm	551c8cdfb7c659572739c60b7bd722653277fd32	ported	es_ghost_block	-
