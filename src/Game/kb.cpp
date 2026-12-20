@@ -437,10 +437,7 @@ int EarlySetup()
     AI_initialize();
     if (!InterpretCommandLine())
         return 1;
-    g_cdRomErr = SetupCDDrive();
-    if (!LoadAnimHeaders())
-        ShutDown("Unable to initialize resources - possible disk problem.");
-    if (!LoadSoundHeaders())
+    if (!OpenGameMedia(g_cdRomErr))
         ShutDown("Unable to initialize resources - possible disk problem.");
     if (!g_cdRomErr) {
         for (i = 0; 1; i++) {

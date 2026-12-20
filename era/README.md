@@ -79,6 +79,12 @@ directory such as `C:\Games\Profiles\Campaign`. Wine expects a Windows
 drive path too. The game accepts up to 187 bytes in the system code page,
 leaving room for a full save name and extension.
 
+- A digital Complete installation supplies eight archives in `Data`.
+  The game loads `H3bitmap.lod`, `H3sprite.lod`, `H3ab_bmp.lod` and
+  `H3ab_spr.lod` for resources, then reads the video and sound indexes
+  in `Video.vid`, `H3ab_ahd.vid`, `Heroes3.snd` and `H3ab_ahd.snd`.
+  Launcher profiles use this local media directly. Manual starts still
+  look for the original disc.
 - A profile holds `era.cfg`, `era.log`, `HiScore.dat`, `Games\` and
   `random_maps\`. The latter two directories are created on demand. A
   vanilla profile omits `era.cfg`, so an adjacent manual config stays
@@ -427,8 +433,10 @@ extracts reference values and compares runtime results on generated inputs.
 [The integration test](tests/integration.cpp) links the game objects with a
 console entry point and delays media DLL loading. With the optional tables it
 also checks combinations of creature, hero and artifact rules, UI text, allied
-AI transfers and table restoration across scenarios. It exercises the real
-VC6 game types and compressed player serializer. It does not launch a map
+AI transfers and table restoration across scenarios. The [profile
+tests](tests/profiles.h) read synthetic media indexes and restore a
+compressed game world with script state from scenario, campaign,
+tutorial and Luau autosave slots. These checks do not play a movie
 or drive the graphical interface.
 
 To check one profile independently, set `H3ERA_PROFILE` as above and run

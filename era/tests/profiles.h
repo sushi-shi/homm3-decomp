@@ -6,6 +6,8 @@
 #include "hiscore.h"
 #include "advmgr.h"
 #include "misc.h"
+#include "smackmgr.h"
+#include "resourcemanager_archive.h"
 
 extern char suffix[];
 bool SavedGameExists(char* filename);
@@ -31,7 +33,59 @@ static int inspectProfile()
     return 0;
 }
 
-static void checkCampaignFolder(const std::string& root)
+template<class Entry>
+static bool writeMediaFixture(const char* path, const Entry& entry, int count)
+{
+    FILE* file = fopen(path, "wb");
+    if (!file)
+        return false;
+    bool ok = fwrite(&count, sizeof(count), 1, file) == 1
+        && fwrite(&entry, sizeof(entry), 1, file) == 1 && fputc(42, file) != EOF;
+    return fclose(file) == 0 && ok;
+}
+
+// Under the temporary asset directory only. Each index points to one
+// synthetic byte. Opening an index needs neither codecs nor game artwork.
+static void checkInstalledMedia()
+{
+    if (!CreateDirectoryA("Data", NULL)) {
+        check(false, "temporary local media directory");
+        return;
+    }
+    const char* video = "Data\\Video.vid";
+    const char* expansionVideo = "Data\\H3ab_ahd.vid";
+    const char* sound = "Data\\Heroes3.snd";
+    const char* expansionSound = "Data\\H3ab_ahd.snd";
+    AnimHeaderStruct clip = { "sample.smk", sizeof(int) + sizeof(AnimHeaderStruct) };
+    SoundHeaderStruct sample = { "sample", sizeof(int) + sizeof(SoundHeaderStruct), 1 };
+    bool files = writeMediaFixture(video, clip, 1)
+        && writeMediaFixture(expansionVideo, clip, 1)
+        && writeMediaFixture(sound, sample, 1)
+        && writeMediaFixture(expansionSound, sample, 2);
+    int source = CD_ROM_DATA_FILES_MISSING;
+    check(files && !OpenGameMedia(source) && source == CD_ROM_DATA_FILES_MISSING
+          && !g_installedSmackIndex && !SoundHeader,
+          "reject a truncated sound index and release installed media");
+    bool opened = files && writeMediaFixture(expansionSound, sample, 1) && OpenGameMedia(source);
+    check(opened && source == CD_ROM_NOT_REQUIRED && !AnimFile && g_discSoundFile == INVALID_HANDLE_VALUE
+          && g_installedSmackCount == 1 && g_armageddonSmackEntryCount == 1
+          && numSound == 1 && numSoundCD == 1
+          && !strcmp(g_installedSmackIndex[0].filename, clip.filename)
+          && !strcmp(SoundHeaderCD[0].filename, sample.filename),
+          "open Complete from installed video and sound archives");
+    if (opened) {
+        VideoShutDown();
+        DeleteAnimHeaders();
+        DeleteSoundHeaders();
+    }
+    DeleteFileA(video);
+    DeleteFileA(expansionVideo);
+    DeleteFileA(sound);
+    DeleteFileA(expansionSound);
+    check(RemoveDirectoryA("Data") != FALSE, "release installed media");
+}
+
+static void checkAssetFolder(const std::string& root)
 {
     char before[MAX_PATH], current[MAX_PATH];
     GetCurrentDirectoryA(MAX_PATH, before);
@@ -39,6 +93,7 @@ static void checkCampaignFolder(const std::string& root)
         check(false, "temporary game directory");
         return;
     }
+    checkInstalledMedia();
     t_campaign_header missing("profile.h3c");
     bool found = missing.open();
     GetCurrentDirectoryA(MAX_PATH, current);
@@ -217,7 +272,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
           && !Era::savePath(path, ".") && !Era::savePath(path, ""),
           "save leaf stays inside the selected profile");
 
-    checkCampaignFolder(vanilla);
+    checkAssetFolder(vanilla);
 
     // Exercise the file used by the save dialog, including the existence
     // check and an actual compressed header read through load(NULL).

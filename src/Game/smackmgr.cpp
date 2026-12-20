@@ -15,6 +15,8 @@
 #include "inputmgr.h"
 #include "kbwin.h"
 #include "message.h"
+#include "misc.h"
+#include "era_profile.h"
 #include "mousemgr.h"
 #include "prefs.h"
 #include "resourcemanager_archive.h"
@@ -534,19 +536,44 @@ std::string get_video_file_name()
     return path;
 }
 
-bool LoadAnimHeaders()
+// Installed SND and VID files both start with a four-byte count. Check
+// the whole index fits in the file before allocating an array for it.
+template<class Entry>
+static bool readMediaIndex(HANDLE file, Entry*& index, int& count)
 {
-    DWORD nread;
+    DWORD bytes;
+    DWORD size = GetFileSize(file, NULL);
+    int entries;
+    if (size == (DWORD)-1 || size < sizeof(entries)
+        || !ReadFile(file, &entries, sizeof(entries), &bytes, NULL)
+        || bytes != sizeof(entries) || entries <= 0
+        || unsigned(entries) > (size - sizeof(entries)) / sizeof(Entry))
+        return false;
+    Entry* data = new Entry[entries];
+    DWORD length = entries * sizeof(Entry);
+    if (!ReadFile(file, data, length, &bytes, NULL) || bytes != length) {
+        delete[] data;
+        return false;
+    }
+    index = data;
+    count = entries;
+    return true;
+}
 
-    AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
-        FILE_SHARE_READ, NULL, OPEN_EXISTING,
-        FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (AnimFile != INVALID_HANDLE_VALUE) {
-        ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
-        AnimHeader = new AnimHeaderStruct[numAnim + 2];
-        ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
-    } else {
-        AnimFile = NULL;
+static bool LoadAnimHeaders(bool optical)
+{
+    if (optical) {
+        DWORD nread;
+        AnimFile = CreateFileA(get_video_file_name().c_str(), GENERIC_READ,
+            FILE_SHARE_READ, NULL, OPEN_EXISTING,
+            FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
+        if (AnimFile != INVALID_HANDLE_VALUE) {
+            ReadFile(AnimFile, &numAnim, sizeof(numAnim), &nread, NULL);
+            AnimHeader = new AnimHeaderStruct[numAnim + 2];
+            ReadFile(AnimFile, AnimHeader, sizeof(AnimHeaderStruct) * numAnim, &nread, NULL);
+        } else {
+            AnimFile = NULL;
+        }
     }
 
     if (g_installedGameContext == GAME_CONTEXT_AB
@@ -555,26 +582,24 @@ bool LoadAnimHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
+            g_expansionVideoFile = NULL;
             MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
                 (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
             return false;
         }
-        ReadFile(g_expansionVideoFile, &g_armageddonSmackEntryCount, sizeof(g_armageddonSmackEntryCount), &nread, NULL);
-        g_armageddonSmackIndex = new AnimHeaderStruct[g_armageddonSmackEntryCount + 2];
-        ReadFile(g_expansionVideoFile, g_armageddonSmackIndex, sizeof(AnimHeaderStruct) * g_armageddonSmackEntryCount, &nread, NULL);
+        if (!readMediaIndex(g_expansionVideoFile, g_armageddonSmackIndex, g_armageddonSmackEntryCount))
+            return false;
     }
 
     g_installedVideoFile = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
+        g_installedVideoFile = NULL;
         MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
             (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
         return false;
     }
-    ReadFile(g_installedVideoFile, &g_installedSmackCount, sizeof(g_installedSmackCount), &nread, NULL);
-    g_installedSmackIndex = new AnimHeaderStruct[g_installedSmackCount + 2];
-    ReadFile(g_installedVideoFile, g_installedSmackIndex, sizeof(AnimHeaderStruct) * g_installedSmackCount, &nread, NULL);
-    return true;
+    return readMediaIndex(g_installedVideoFile, g_installedSmackIndex, g_installedSmackCount);
 }
 
 void DeleteAnimHeaders()
@@ -593,7 +618,7 @@ void DeleteAnimHeaders()
     }
 }
 
-bool LoadSoundHeaders()
+static bool LoadSoundHeaders(bool optical)
 {
     DWORD nread;
     char path[52];
@@ -605,9 +630,8 @@ bool LoadSoundHeaders()
             (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
         return false;
     }
-    ReadFile(SoundFile, &numSound, sizeof(numSound), &nread, NULL);
-    SoundHeader = new SoundHeaderStruct[numSound + 2];
-    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * numSound, &nread, NULL);
+    if (!readMediaIndex(SoundFile, SoundHeader, numSound))
+        return false;
 
     if (g_installedGameContext == GAME_CONTEXT_AB
         || g_installedGameContext == GAME_CONTEXT_COMPLETE) {
@@ -619,11 +643,12 @@ bool LoadSoundHeaders()
                 (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
             return false;
         }
-        ReadFile(SoundFileCD, &numSoundCD, sizeof(numSoundCD), &nread, NULL);
-        SoundHeaderCD = new SoundHeaderStruct[numSoundCD + 2];
-        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * numSoundCD, &nread, NULL);
+        if (!readMediaIndex(SoundFileCD, SoundHeaderCD, numSoundCD))
+            return false;
     }
 
+    if (!optical)
+        return true;
     strcpy(path, get_video_file_name().c_str());
     strtok(path, ".");
     strcat(path, ".snd");
@@ -635,6 +660,23 @@ bool LoadSoundHeaders()
         ReadFile(g_discSoundFile, g_discSoundHeaders,
             sizeof(SoundHeaderStruct) * g_discSoundEntryCount, &nread, NULL);
     }
+    return true;
+}
+
+// The launcher supplies a Complete installation. Its four LOD archives
+// have already been opened by ResourceManager. Require both the base
+// and expansion sound and video archives before accepting local media.
+bool OpenGameMedia(int& source)
+{
+    bool installed = Era::profileDirectory() && g_installedGameContext == GAME_CONTEXT_COMPLETE;
+    int media = installed ? CD_ROM_NOT_REQUIRED : SetupCDDrive();
+    if (!LoadAnimHeaders(!installed) || !LoadSoundHeaders(!installed)) {
+        VideoShutDown();
+        DeleteAnimHeaders();
+        DeleteSoundHeaders();
+        return false;
+    }
+    source = media;
     return true;
 }
 

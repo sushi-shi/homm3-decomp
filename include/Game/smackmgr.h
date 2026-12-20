@@ -114,9 +114,9 @@ bool VideoNeedsUpdate();
 bool VideoPlaying();
 void VideoDrawRects();
 void VideoShutDown();
-bool LoadSoundHeaders();
+// Select optical or installed media and load both archive directories.
+bool OpenGameMedia(int& source);
 void DeleteSoundHeaders();
-bool LoadAnimHeaders();
 void DeleteAnimHeaders();
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr

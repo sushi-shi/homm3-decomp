@@ -43,17 +43,22 @@ nix run . -- /path/to/HEROES3.EXE /path/to/h3maped.exe /path/to/h3ccmped.exe
 
 ## Run
 
-Copy `H3ERA.EXE` and the [runtime and selected scripts](era/README.md) to
-a separate test installation. Keep `HEROES3.EXE` intact. Start
-`H3ERA.EXE` from that folder (on Linux, `wine H3ERA.EXE`). It uses the
-installation's data files and the DLLs beside them: `binkw32.dll` and
-`smackw32.dll` for video, `mss32.dll` for sound and music, and
-`IFC20.dll` for force feedback.
+For a digital Complete installation, use the [launcher](launcher).
+Select your installation and the folder containing `H3ERA.EXE`,
+`EraLuau.dll` and `era.pack`. Choose a profile and press **Play**.
+The game reads the [installed archives](era/README.md#launcher-profiles)
+without an optical drive. Each profile has its own saves. Keep your
+original `HEROES3.EXE` intact.
 
-The source build retains the original disc check.
-Without one it starts, says so at the main menu, and does not offer new
-single-player games, campaigns, the tutorial, hot seat or hosting. The
-GOG executable has that check removed.
+The installation supplies `binkw32.dll` and `smackw32.dll` for video,
+`mss32.dll` for sound and music, and `IFC20.dll` for force feedback.
+
+To start manually, copy `H3ERA.EXE` and the [runtime and selected
+scripts](era/README.md) to a separate test installation and run
+`H3ERA.EXE` there (on Linux, `wine H3ERA.EXE`). Manual startup retains
+the original disc check. Without the disc, the main menu reports that
+new single-player games, campaigns, the tutorial, hot seat and hosting
+are unavailable.
 
 ## Change the game
 
