@@ -280,7 +280,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     hero* who = gpGame->GetCurrHero();
 
-    Widgets.push_back(new bitmapBorder(3, 2, 58, 64,
+    Widgets.push_back(new bitmapBorder(
+        3, 2, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT,
         TQuickHeroWindow::PORTRAIT_ID,
         akHeroTraits[who->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(66, 2, 107, 17, who->name,
@@ -326,7 +327,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                 continue;
 
             Widgets.push_back(new iconWidget(army_pos[pos][0],
-                army_pos[pos][1], 32, 32, id++, "cprsmall.def",
+                army_pos[pos][1], SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
+                id++, "cprsmall.def",
                 type + CREATURE_PORTRAIT_FIRST_FRAME));
 
             std::string quantity_text;
@@ -383,7 +385,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     town* which = gpGame->GetCurrTown();
 
-    Widgets.push_back(new iconWidget(3, 2, 58, 64,
+    Widgets.push_back(new iconWidget(
+        3, 2, TOWN_PORTRAIT_WIDTH, TOWN_PORTRAIT_HEIGHT,
         TQuickTownWindow::PORTRAIT_ID, "itpt.def",
         which->GetPortraitFrame(false)));
     Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
@@ -463,7 +466,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
             Widgets.push_back(new iconWidget(army_pos[displaySlot][0],
                 army_pos[displaySlot][1],
-                32, 32, id++, "cprsmall.def",
+                SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE, id++, "cprsmall.def",
                 creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
             std::ostrstream quantityText;
@@ -591,7 +594,8 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatNx.pcx", widget::BITMAP_BORDER));
 
-    m_crest = new iconWidget(20, 51, 58, 64, id++, "crest58.def", giCurPlayer);
+    m_crest = new iconWidget(
+        20, 51, PLAYER_CREST_WIDTH, PLAYER_CREST_HEIGHT, id++, "crest58.def", giCurPlayer);
     Widgets.push_back(m_crest);
 
     m_sand = new iconWidget(98, 51, 58, 64, id++, "HourSand.def");

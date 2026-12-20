@@ -161,7 +161,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
             MemError();
     }
 
-    gpSoundManager->StopAllSamples(1);
+    gpSoundManager->StopAllSamples(STOP_MUSIC_TOO);
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         puzzlePieces[i] = get_puzzle_bitmap(puzWhich, i);
@@ -538,7 +538,7 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
     // Only the coordinates of the first tile are needed.
     type_AI_puzzle_tile first;
     bool found = false;
-    type_point result(-1, -1, -1);
+    type_point result(-1, -1, -1);  // No match for the puzzle center yet.
     RECT extents;
     extents.left = ADV_TILE_COLUMNS;
     extents.right = 0;
@@ -621,7 +621,7 @@ static type_point match_puzzle(long player, TPuzzleMap& puzzle_map)
     }
 
     if (ties > 2)
-        return type_point(-1, -1, -1);
+        return NO_MAP_LOCATION;
     return result;
 }
 
@@ -643,7 +643,7 @@ type_point AI_attempt_puzzle_guess(long player)
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (minimum_percentage[gpGame->sSetup.difficulty] > percentage_removed
             || !mark_AI_puzzle(player, visible))
-        return type_point(-1, -1, -1);
+        return NO_MAP_LOCATION;
 
     type_point origin = gpGame->get_puzzle_origin();
     type_point center_mark;
@@ -658,7 +658,7 @@ type_point AI_attempt_puzzle_guess(long player)
     type_point guess;
     int best = 0x7fff;
     int distance;
-    type_point result(-1, -1, -1);
+    type_point result(-1, -1, -1);  // No candidate dig site yet.
     type_point puzzle_point;
     guess.z = center_mark.z;
     for (guess.x = center_mark.x - TPuzzleWindow::GRAIL_OFFSET_LIMIT;

@@ -113,7 +113,7 @@ void soundManager::SetMusicVolume()
             sprintf(tempName, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
                                         "combat%02d"),
                     SRandom(1, 4));
-            gpSoundManager->StartMP3(tempName, 0, true);
+            gpSoundManager->StartMP3(tempName);
         } else {
             SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         }
@@ -168,7 +168,7 @@ DC_LOC(165, 25)
 soundManager::soundManager()
     : MP3Playing(0)
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     memset(iLastVolume, 0, sizeof(iLastVolume));
     memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
@@ -347,7 +347,7 @@ void soundManager::Close()
         LeaveCriticalSection(&section_MP3_change);
     }
 
-    status = 0;
+    status = STATUS_INACTIVE;
     gbNoSound = 1;
 }
 
@@ -564,7 +564,8 @@ void soundManager::SwitchAmbientMusic(int newMusicFileId)
 {
     if (newMusicFileId >= AMBIENT_MUSIC_WATER
             && newMusicFileId <= AMBIENT_MUSIC_UNDERGROUND)
-        StartMP3(ambientFile[newMusicFileId - AMBIENT_MUSIC_WATER], 0, false);
+        StartMP3(ambientFile[newMusicFileId - AMBIENT_MUSIC_WATER],
+                 MILES_LOOP_FOREVER, false);
 }
 
 VA(0x0059a210, 0x1DB)
@@ -1017,7 +1018,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
             LeaveCriticalSection(&section_sound_call);
             if (streamStatus != SMP_PLAYING) {
                 if (bStopSamples)
-                    StopAllSamples(1);
+                    StopAllSamples(STOP_MUSIC_TOO);
                 ResumeStream();
             }
         } else {
@@ -1025,7 +1026,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSampl
             waitingLoop = loopCount;
             LeaveCriticalSection(&section_MP3_name_change);
             if (bStopSamples)
-                StopAllSamples(0);
+                StopAllSamples(KEEP_MUSIC);
             EnterCriticalSection(&section_sound_call);
             AIL_serve();
             Sleep(1);

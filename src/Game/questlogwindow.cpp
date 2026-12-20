@@ -83,7 +83,7 @@ TQuestLogWindow::TQuestLogWindow()
         45, 422, 285, 20, NULL, "smalfont.fnt", font::PRIMARY, 16, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new slider(
-        335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
+        335, 112, SLIDER_FRAME_SIZE, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
         slider::BROWN, QUEST_LOG_VISIBLE_ROWS));
     Widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",

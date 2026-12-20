@@ -170,6 +170,11 @@ extern int castleOpen;
 // Campaign maps ignore custom experience below the starting roll's minimum.
 const int MIN_STARTING_HERO_EXPERIENCE = 40;
 
+// A map event can finish the pickup or mark a visit before the hero
+// chooses a skill. The event then calls CheckLevel itself.
+#define DEFER_LEVEL_CHECK 0
+#define CHECK_LEVEL_NOW 1
+
 // Movement points granted by a visit to the Stables.
 extern int stables_bonus;
 
@@ -457,7 +462,8 @@ public:
     std::string get_backpack_error(TArtifact artifact) const;
     // Try to equip the item first, then use the backpack. The two flags
     // control the combination offer and the victory check.
-    bool GiveArtifact(const type_artifact& artifact, bool allowAssembly, bool bCheckEnd);
+    bool GiveArtifact(const type_artifact& artifact, bool allowAssembly = true,
+                      bool bCheckEnd = true);
     void UseSpell(int cost);
     void hire(int iPlayer, type_point point);
     const char* get_class_name() const;
@@ -483,8 +489,8 @@ public:
     void reset_artifacts();
     int GiveRandomArtifact();
     int GetSpellDurationBonus() const;
-    int GiveExperience(int howMuch, int bCheckLevel,
-                       bool show_cap_window);
+    int GiveExperience(int howMuch, int bCheckLevel = CHECK_LEVEL_NOW,
+                       bool show_cap_window = true);
     void GiveResource(int whichRes, int howMuch);
     int GetVisibility() const;
     float GetMagicResistanceFactor() const;

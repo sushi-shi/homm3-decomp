@@ -142,7 +142,7 @@ MAC_ADDRESS(0x10e068, 0x7c)
 DC_LOC(779, 15)
 inputManager::inputManager()
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     bufferBusy = 0;
     keyboardFilter = 1;
     keyboardInstalled = 0;
@@ -183,7 +183,7 @@ void inputManager::Close()
     iTail = 0;
     iHead = 0;
     keyboardFilter = 0;
-    status = 0;
+    status = STATUS_INACTIVE;
 }
 
 VA(0x004ec560, 0x5)

@@ -9,7 +9,7 @@ class baseManager {
 public:
     // CallManager suspends the adventure manager while another manager
     // runs. The suspended window keeps its place in the list.
-    enum { STATUS_ACTIVE = 1, STATUS_SUSPENDED = 2 };
+    enum { STATUS_INACTIVE = 0, STATUS_ACTIVE = 1, STATUS_SUSPENDED = 2 };
 
     baseManager* nextManager;
     baseManager* prevManager;

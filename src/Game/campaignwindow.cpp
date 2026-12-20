@@ -271,7 +271,7 @@ OD_ADDRESS(0x4ad490, 0x3d)
 DC_LOC(284, 5)
 void TCampaignWindow::DoModal()
 {
-    gpSoundManager->StartMP3("MainMenu", 0, true);
+    gpSoundManager->StartMP3("MainMenu");
     gpWindowManager->DoDialog(this, CampaignWindowHandler);
 }
 

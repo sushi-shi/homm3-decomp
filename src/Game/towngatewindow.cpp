@@ -88,13 +88,13 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     }
 
     Widgets.push_back(new slider(
-        277, 120, 16, 258, SLIDER_ID, 10, TownGateSliderCallback,
+        277, 120, SLIDER_FRAME_SIZE, 258, SLIDER_ID, 10, TownGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES));
     Widgets.push_back(new button(
-        15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
+        15, 402, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK, "iOkay.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
     Widgets.push_back(new button(
-        228, 402, 64, 30,
+        228, 402, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT,
         DIALOG_RETURN_CANCEL, "iCancel.def", button::eButtonNormal, button::eButtonSelected,
         false, KEYCODE_ESCAPE));
 

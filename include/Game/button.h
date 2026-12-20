@@ -15,6 +15,20 @@
 
 class sample;
 
+// Box64x30.pcx and Box64x32.pcx leave one pixel on each side.
+// The widget sets the hit area. A 32-pixel slot can hold a 30-pixel
+// sprite, as it does for both buttons at the university.
+#define DIALOG_BUTTON_WIDTH 64
+#define DIALOG_BUTTON_HEIGHT 30
+#define TALL_BUTTON_HEIGHT 32
+#define BUTTON_BOX_WIDTH (DIALOG_BUTTON_WIDTH + 2)
+#define BUTTON_BOX_HEIGHT (DIALOG_BUTTON_HEIGHT + 2)
+#define TALL_BUTTON_BOX_HEIGHT (TALL_BUTTON_HEIGHT + 2)
+
+// HSBtns3.def and HSBtns5.def scroll the backpack left and right.
+#define BACKPACK_ARROW_WIDTH 22
+#define BACKPACK_ARROW_HEIGHT 46
+
 // Windows adds a frame for the highlighted state. The key list and
 // caption follow the dialog flag at +0x48 and +0x58.
 class button : public widget {

@@ -206,7 +206,7 @@ OD_ADDRESS(0x4a1950, 0x3d)
 void t_campaign_type_window::DoModal()
 {
     gpSoundManager->StartMP3(
-        DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, true);
+        DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"));
     gpWindowManager->DoDialog(this, HeroWindowHandler);
 }
 

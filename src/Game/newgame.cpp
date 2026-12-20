@@ -296,7 +296,7 @@ void game::GetVictoryConditionText(char* rText)
         }
         case eVCBuildHolyGrailStruct: {
             type_point town_loc(sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ);
-            type_point anytown_loc(-1, -1, -1);
+            type_point anytown_loc = NO_MAP_LOCATION;
             if (town_loc != anytown_loc) {
                 town* targetTown = GetTown(GetTownId(
                     sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));

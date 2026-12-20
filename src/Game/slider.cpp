@@ -378,10 +378,11 @@ int slider::Select(message& msg, bool dragging)
         int click = clickX - x;
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
-                // For paging, the horizontal knob is always 16 pixels wide.
+                // Horizontal paging assumes a standard frame. Vertical
+                // paging uses the height read from the sprite.
                 if (click < knobPos)
                     SetState(currentState - pageSize);
-                else if (click < knobPos + 16)
+                else if (click < knobPos + SLIDER_FRAME_SIZE)
                     SetKnob(clickX);
                 else
                     SetState(currentState + pageSize);

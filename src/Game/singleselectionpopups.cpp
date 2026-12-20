@@ -366,7 +366,8 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
     for (slot = 0; slot < 3; ++slot) {
         creature = gDwellingType[townType][slot];
         portrait = new iconWidget(
-            iconX, 159, 32, 32, slot, "cprsmall.def");
+            iconX, 159, SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
+            slot, "cprsmall.def");
         Add(portrait);
         portrait->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
         Add(new textWidget(iconX - 10, 193, 52, 32,
@@ -380,7 +381,8 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
     for (slot = 3; slot < kNumCreatureTypesPerTown; ++slot) {
         creature = gDwellingType[townType][slot];
         portrait = new iconWidget(
-            iconX, 235, 32, 32, slot, "cprsmall.def");
+            iconX, 235, SMALL_STACK_ICON_SIZE, SMALL_STACK_ICON_SIZE,
+            slot, "cprsmall.def");
         Add(portrait);
         portrait->SetIconFrame(creature + CREATURE_PORTRAIT_FIRST_FRAME);
         Add(new textWidget(iconX - 10, 267, 52, 32,

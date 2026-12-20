@@ -670,7 +670,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         if (current_hero->IsFlying(true) || current_hero->CanWalkOnWater(true))
             cell.can_stop = 0;
 
-        cell.last_point = type_point(-1, -1, -1);
+        cell.last_point = NO_MAP_LOCATION;
         cell.adjusted_cost = 0;
 
         // With no incoming step, the starting tile defaults to east.

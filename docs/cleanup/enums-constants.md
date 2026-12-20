@@ -11,8 +11,10 @@ HoMM3 domain or literal has been audited.
 Run `homm3 enums --resolve --by-value --summary` after a source edit.
 Then use `homm3 enums --value 5` to see the names, integer spellings and
 source lines together. `homm3 enums --cross-file --value 5` narrows the
-list to shared destinations in at least two files. See the
-[value map guide](enum-census.md) for the reports and their limits.
+list to shared destinations in at least two files. Start with
+`homm3 enums --min-files 5 --mixed` to see where several files use a
+number and some already have a name for it. The [value map guide](enum-census.md)
+describes the reports and their limits.
 
 Start with a producer and its consumers. `townManager::SetupTown` fills
 `MonPix` and `currentDwellingIDOff` in the same loop over the creature
@@ -43,6 +45,26 @@ same way. Adding both to the enum changed `recruitUnit::Update` at
 `0x5503a0` from 100% to 97.60%. Using `#define` for the two choices
 restored the original bytes. Both builds still read the same header.
 The type stored in the save remains a signed byte.
+
+When an expression constructs an object, keep the construction visible
+to VC6. The two missing points in [`mapcell.h`](../../include/Game/mapcell.h)
+have different coordinates. The path search tests for 255, while a
+missing puzzle guess has negative coordinates. Each name expands to
+the appropriate `type_point` constructor. A function returning a point
+changed inlining in `hero::Fly`. In `SeedPosition` and the puzzle searches,
+copy initialization also changed the generated code. Those locals keep
+direct initialization.
+
+Check the artwork. A [stack icon](../../include/Game/iconwdgt.h) and a
+[hero portrait](../../include/Game/border.h) both occupy 58 by 64 pixels.
+Their compact versions measure 32 by 32 and 48 by 32 respectively.
+
+Even the same picture can have a different index. The [hero screen](../../src/Game/hero.cpp)
+uses frame 5 for Knowledge in `PSkil42.def`. In `PSkil32.def` frame 5 shows
+spell points. The names embedded in the sheets have the same suffixes
+in the same order, but the pictures at positions 3 and 5 trade places.
+The [level-up window](../../src/Game/levelupwindow.cpp) passes the skill
+number through unchanged, so Knowledge gets the spell point picture.
 
 For a run of trailing arguments, put the usual values in the declaration
 when their meaning is clear. [`combatManager::DrawFrame`](../../include/Game/cmbtmgr.h)

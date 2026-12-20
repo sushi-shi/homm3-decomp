@@ -62,6 +62,8 @@ enum EMBType {
 #define NORMAL_DIALOG_NO_SPECIAL (-1)
 #define NORMAL_DIALOG_SHOW_OR_TEXT 1
 
+#define DIALOG_CENTER (-1)
+
 #define DIALOG_TIMEOUT_MS 15000
 #define SOLO_DIALOG_TIMEOUT_MS 2000
 #define PLAYER_DEFEATED_TIMEOUT_MS 5000
@@ -211,19 +213,20 @@ void CleanUpMenus();                                     // 0x4f4b50
 int GetNextHumanPlayer(int start);                       // 0x4f4ba0
 void DoNormalDialog(TNormalDialogInfo dialog_info);      // 0x4f6990
 
-// A coordinate of -1 centers that axis. Each icon takes a resource
+// DIALOG_CENTER works independently on each axis. Each icon takes a resource
 // and a qualifier, such as a creature and its count. The third pair
 // comes after the special text and timeout.
 //
 // Evidence: The trailing defaults are inferred from the callers.
 // Dreamcast records all twelve parameters of each function as given.
-void NormalDialog(const char* cText, int iMBType, int x = -1, int y = -1,
+void NormalDialog(const char* cText, int iMBType,
+    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
     int iResType1 = const_no_resource, int iResExtra1 = 0,
     int iResType2 = const_no_resource, int iResExtra2 = 0,
     int iSpecial = NORMAL_DIALOG_NO_SPECIAL, int iTimeout = 0,
     int iResType3 = const_no_resource, int iResExtra3 = 0);  // 0x4f6570
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
-    int x = -1, int y = -1,
+    int x = DIALOG_CENTER, int y = DIALOG_CENTER,
     int iResType1 = const_no_resource, int iResExtra1 = 0,
     int iResType2 = const_no_resource, int iResExtra2 = 0,
     int iSpecial = NORMAL_DIALOG_NO_SPECIAL,
@@ -231,7 +234,7 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
 
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
-    long x = -1, long y = -1, long timeout = 0);
+    long x = DIALOG_CENTER, long y = DIALOG_CENTER, long timeout = 0);
 void __fastcall get_quickview_size(const char* text, int* width,
                                    int* height);                 // 0x4f62a0
 // WinMain calls EarlySetup to create the managers and load game data.

@@ -64,7 +64,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     Widgets.push_back(turn);
 
     action = new button(
-        203, 313, 64, 32, DIALOG_RETURN_OK,
+        203, 313, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
         "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true);
     action->set_hotkey(KEYCODE_ENTER);
     action->set_hotkey(KEYCODE_ESCAPE);

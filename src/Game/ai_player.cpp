@@ -149,7 +149,7 @@ void type_town_threat_checker::check_towns()
             mobility = enemyHero->GetMobility() + 800;
             enemyHero->bounty = 0;
             gpSearchArray->SeedPosition(
-                enemyHero, enemyHero->get_location(), type_point(-1, -1, -1),
+                enemyHero, enemyHero->get_location(), NO_MAP_LOCATION,
                 mobility, enemyHero->flags & hero::HERO_FLAG_IN_BOAT,
                 const_AI_enemy_search, mobility, false);
             mark_towns(enemyHero, gpSearchArray);
@@ -620,7 +620,7 @@ void type_AI_player::make_gift(long player_id)
             int timeout = 0;
             if (g_turnDuration.IsOn())
                 timeout = DIALOG_TIMEOUT_MS;
-            extended_dialog(msg.c_str(), list, -1, -1, timeout);
+            extended_dialog(msg.c_str(), list, DIALOG_CENTER, DIALOG_CENTER, timeout);
         }
     }
 }
@@ -2720,7 +2720,7 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
     int mobility = enemy_hero->GetMobility() + 300;
     CheckDoMain(0, 0);
     gpSearchArray->SeedPosition(
-        enemy_hero, enemy_hero->get_location(), type_point(-1, -1, -1),
+        enemy_hero, enemy_hero->get_location(), NO_MAP_LOCATION,
         mobility, enemy_hero->flags & hero::HERO_FLAG_IN_BOAT,
         const_AI_enemy_search, mobility, false);
 
@@ -2797,7 +2797,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
         current_hero->get_location());
     gpAdvManager->advWindow->animate_bottom_view(false);
     search_array->SeedPosition(current_hero, current_hero->get_location(),
-                               type_point(-1, -1, -1),
+                               NO_MAP_LOCATION,
                                max_distance,
                                current_hero->flags & hero::HERO_FLAG_IN_BOAT, search_type,
                                movePoints, false);
@@ -2836,7 +2836,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
             map_cell = gpAdvManager->GetCell(point);
             gpAdvManager->advWindow->animate_bottom_view(false);
             friendly_search.SeedPosition(
-                friendly, point, type_point(-1, -1, -1),
+                friendly, point, NO_MAP_LOCATION,
                 friendly->maxMobility,
                 map_cell->GroundSet == eTerrainWater, const_AI_allied_search,
                 friendly->maxMobility, false);
@@ -3091,7 +3091,7 @@ static void mark_strategic_map(
         search_array.set_rectangle(rect);
         gpAdvManager->advWindow->animate_bottom_view(false);
         search_array.SeedPosition(
-            current_hero, point, type_point(-1, -1, -1), 5 * BASE_TERRAIN_COST,
+            current_hero, point, NO_MAP_LOCATION, 5 * BASE_TERRAIN_COST,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, false);
 
@@ -3782,7 +3782,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     if (path[0].m_startAtTrigger) {
-        gpAdvManager->MobilizeCurrHero(0, false, true);
+        gpAdvManager->MobilizeCurrHero();
         NewmapCell* cell = gpGame->get_cell(current_hero->get_location());
         gpAdvManager->DoAIEvent(cell, current_hero,
                                 current_hero->get_location());

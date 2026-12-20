@@ -67,7 +67,7 @@ THillFortWindow::THillFortWindow()
         DATA_COMPGEN(0x00660b24, hillFortBigFont, "bigfont.fnt"),
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new bitmapBorder(
-        30, 60, 58, 64, HERO_PORTRAIT_ID,
+        30, 60, HERO_PORTRAIT_WIDTH, HERO_PORTRAIT_HEIGHT, HERO_PORTRAIT_ID,
         akHeroTraits[currentHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBackedTextWidget(
         7, 0x142, 0x27d, 0x13, NULL,
@@ -78,12 +78,12 @@ THillFortWindow::THillFortWindow()
     RolloverWidget = Widgets.back();
 
     Widgets.push_back(new bitmapBorder(
-        293, 274, 66, 32, BACKGROUND_ID,
+        293, 274, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT, BACKGROUND_ID,
         DATA_COMPGEN(0x0067016c, hillFortOkayBorder, "Box64x30.pcx"),
         widget::BITMAP_BORDER));
 
     button* newButton = new button(
-        294, 275, 64, 30, DIALOG_RETURN_OK,
+        294, 275, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x00670160, hillFortOkayButton, "iOkay.def"));
     newButton->set_hotkey(KEYCODE_ESCAPE);
     newButton->set_hotkey(KEYCODE_ENTER);
@@ -98,8 +98,8 @@ THillFortWindow::THillFortWindow()
 
     x = 0x6b;
     y = 60;
-    width = 58;
-    height = 64;
+    width = STACK_ICON_WIDTH;
+    height = STACK_ICON_HEIGHT;
     xStep = 0x4c;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         int id = CREATURE_PORTRAIT_1_ID + i;
