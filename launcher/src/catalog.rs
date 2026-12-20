@@ -5,6 +5,7 @@ use std::fmt::Write;
 use std::path::Path;
 
 mod descriptions;
+pub mod map_rules;
 mod modules;
 mod pack;
 #[cfg(test)]
@@ -86,6 +87,7 @@ impl Preset {
                 "wog_armorer",
                 "wog_artillery",
                 "wog_first_aid",
+                "wog_skill_text",
             ],
             Self::Era => &[
                 "quick_savings",
@@ -131,6 +133,7 @@ impl Asset {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Setting {
     Toggle,
+    MapRules,
     Range {
         label: &'static str,
         min: i32,
@@ -150,6 +153,7 @@ impl Setting {
     fn accepts(self, value: i32, default: i32) -> bool {
         match self {
             Self::Toggle => value == default,
+            Self::MapRules => value & !map_rules::VALID == 0,
             Self::Range { min, max, .. } => (min..=max).contains(&value),
             Self::Choice { values, .. } => values.iter().any(|&(option, _)| value == option),
             Self::Flags { values, .. } => {
@@ -353,6 +357,19 @@ impl Catalog {
         }
         if value("wog_bank") == Some(1) && value("es_leprechaun_bank").is_some() {
             tips.push("Leprechaun bank handles loans. WoG bank still handles transfers.".into());
+        }
+        if let Some(rules) = value("wog_map_rules") {
+            if rules & map_rules::ELITE_UPGRADE != 0 && !assets.contains(&Asset::Wog) {
+                tips.push(
+                    "Add hmm35wog.pac for the map rule that upgrades elite troops to level eight."
+                        .into(),
+                );
+            }
+            if rules & map_rules::TOWN_BANNERS != 0 && value("es_battle_experience").is_none() {
+                tips.push(
+                    "Enable Stack experience to allow Warlord’s Banners at town gates.".into(),
+                );
+            }
         }
         if value("es_elemental_suppression").is_some() {
             if value("wog_eagle_eye_ii").is_some() {

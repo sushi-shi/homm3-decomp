@@ -1,5 +1,5 @@
 use crate::{
-    catalog::{Asset, Catalog, Script, Selection, Setting},
+    catalog::{Asset, Catalog, Script, Selection, Setting, map_rules},
     theme::*,
 };
 use eframe::egui::{self, Button, ComboBox, RichText, ScrollArea, TextEdit, Ui};
@@ -230,7 +230,7 @@ impl Editor {
             let input = ui.add(
                 TextEdit::singleline(&mut self.query)
                     .desired_width((ui.available_width() - 410.0).clamp(120.0, 470.0))
-                    .hint_text("Search scripts and descriptions   (Ctrl+F)"),
+                    .hint_text("Search scripts and settings   (Ctrl+F)"),
             );
             if ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F)) {
                 input.request_focus();
@@ -418,10 +418,29 @@ impl Editor {
                         [&s.title, &s.group, &s.description]
                             .iter()
                             .any(|v| v.to_lowercase().contains(&term))
+                            || setting_mentions(s.setting, &term)
                     })
             });
         }
         ids
+    }
+}
+
+fn setting_mentions(setting: Setting, term: &str) -> bool {
+    let matches = |label: &str| label.to_lowercase().contains(term);
+    match setting {
+        Setting::Toggle => false,
+        Setting::Range { label, .. } => matches(label),
+        Setting::Choice { label, values } | Setting::Flags { label, values } => {
+            matches(label) || values.iter().any(|(_, text)| matches(text))
+        }
+        Setting::MapRules => {
+            matches(map_rules::ANNOUNCE_LABEL)
+                || map_rules::Mode::OPTIONS
+                    .iter()
+                    .any(|(_, text)| matches(text))
+                || map_rules::RULES.iter().copied().any(matches)
+        }
     }
 }
 
@@ -518,12 +537,76 @@ fn details(
     edit
 }
 
+fn flag(ui: &mut Ui, value: &mut i32, mask: i32, text: &str) {
+    let mut checked = *value & mask == mask;
+    if ui.checkbox(&mut checked, text).changed() {
+        *value ^= mask;
+    }
+}
+
+fn map_rules_setting(ui: &mut Ui, value: &mut i32) {
+    use map_rules::Mode;
+
+    let original = Mode::from_setting(*value);
+    let mut mode = original;
+    ui.horizontal_wrapped(|ui| {
+        for (choice, label) in Mode::OPTIONS {
+            ui.radio_value(&mut mode, choice, label);
+        }
+    });
+    if mode != original {
+        *value = mode.apply(*value);
+    }
+    let count = (*value & map_rules::ALL).count_ones();
+    muted(
+        ui,
+        match mode {
+            Mode::Fixed => "Use the checked rules on each new map.",
+            Mode::Prompt => "Review the checked rules in the game before starting a map.",
+            Mode::RandomPair if count == 0 => {
+                "Draw two from all eligible rules. Check rules below to limit the draw."
+            }
+            Mode::RandomPair if count == 1 => {
+                "Only one rule is in the draw. Check more rules for a random pair."
+            }
+            Mode::RandomPair => "Draw two from the checked rules that are eligible on this map.",
+        },
+    );
+    flag(ui, value, map_rules::ANNOUNCE, map_rules::ANNOUNCE_LABEL);
+    ui.separator();
+    ui.horizontal_wrapped(|ui| {
+        caption(
+            ui,
+            &format!("RULES    /    {count} of {}", map_rules::RULES.len()),
+        );
+        if ui
+            .add_enabled(
+                *value & map_rules::ALL != map_rules::ALL,
+                Button::new("Select all"),
+            )
+            .clicked()
+        {
+            *value |= map_rules::ALL;
+        }
+        if ui
+            .add_enabled(count > 0, Button::new("Clear rules"))
+            .clicked()
+        {
+            *value &= !map_rules::ALL;
+        }
+    });
+    for (bit, title) in map_rules::RULES.iter().enumerate() {
+        flag(ui, value, 1 << bit, title);
+    }
+}
+
 fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
     let mut value = current;
     match script.setting {
         Setting::Toggle => {
             ui.colored_label(ALERT, "Unknown value. Restore the default to play.");
         }
+        Setting::MapRules => map_rules_setting(ui, &mut value),
         Setting::Range { label, min, max } => {
             ui.label(label);
             if max.saturating_sub(min) <= 1000 {
@@ -540,17 +623,16 @@ fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
         }
         Setting::Choice { label, values } => {
             ui.label(label);
-            for &(n, text) in values {
-                ui.radio_value(&mut value, n, text);
-            }
+            ui.horizontal_wrapped(|ui| {
+                for &(n, text) in values {
+                    ui.radio_value(&mut value, n, text);
+                }
+            });
         }
         Setting::Flags { label, values } => {
             ui.label(label);
             for &(mask, text) in values {
-                let mut checked = value & mask == mask;
-                if ui.checkbox(&mut checked, text).changed() {
-                    value ^= mask;
-                }
+                flag(ui, &mut value, mask, text);
             }
         }
     }

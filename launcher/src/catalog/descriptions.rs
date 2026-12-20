@@ -602,6 +602,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Magic Mushrooms",
             "Visit a magic mushroom to gain Expert mastery in its school through the end of the week.",
         ),
+        "wog_map_rules" => (
+            "Map rules",
+            "Choose rules for a new map. Your save remembers the final choices. Open your hero’s quest log to review them.",
+        ),
         "wog_market_of_time" => (
             "Market of Time",
             "Forget a secondary skill for 2,000 gold and 500 movement, freeing a slot for a new skill.",
@@ -725,6 +729,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_seventh_experience" => (
             "Slower elite training",
             "Halve experience gains for tier seven troops and above during battle.",
+        ),
+        "wog_skill_text" => (
+            "Skill and artifact text",
+            "Show WoG skill and artifact bonuses. Compact mode shortens all skill descriptions.",
         ),
         "wog_sorcery" => (
             "Sorcery I",

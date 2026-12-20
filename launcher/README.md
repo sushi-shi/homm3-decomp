@@ -47,8 +47,9 @@ of compatible scripts. Advanced Classes appears as available when the
 installed pack includes `advanced_classes`. **Duplicate** copies script
 settings into a separate profile with fresh saves. Edits save immediately.
 
-On **Scripts**, use Ctrl+F to search names, IDs and descriptions. Select
-a row for the full description and any settings. Enabling a script adds its
+On **Scripts**, use Ctrl+F to search names, IDs, descriptions and settings.
+Select a row to see its settings. Scroll the right pane for longer lists
+such as [Map rules](PLAYING.md#map-rules). Enabling a script adds its
 dependencies first. Removing a dependency asks you to review all affected
 scripts. Choose a group and clear the search to enable or disable the
 whole group. The preview lists skipped conflicts and missing archives.

@@ -114,6 +114,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         "wog_commanders",
         "wog_espionage",
         "wog_garrisons",
+        "wog_skill_text",
         "wog_week_of_monsters",
         "wog_mithril",
         "wog_rebalanced_factions",
@@ -125,6 +126,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         ("es_letting_go", -1, 1000),
         ("wog_espionage", 0, 1),
         ("wog_garrisons", 0, 3),
+        ("wog_skill_text", 0, 1),
         ("wog_mithril", 0, 7),
         ("wog_rebalanced_factions", 0, 7),
         ("wog_week_of_monsters", 0, 31),
@@ -145,6 +147,36 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
             matches!(value, 0 | 1 | 6)
         );
     }
+}
+
+#[test]
+fn map_rules_preserve_legacy_modes_and_reject_unknown_bits() {
+    use map_rules::Mode;
+
+    let c = fixture(&["wog_map_rules", "es_battle_experience"]);
+    let config = |value| c.config(&vec![entry("wog_map_rules", value)], &[]);
+    for bit in 0..32 {
+        assert_eq!(config(1 << bit).is_ok(), bit < 24, "bit {bit}");
+    }
+    let both = (1 << 21) | (1 << 22);
+    assert_eq!(Mode::from_setting(both), Mode::RandomPair);
+    assert_eq!(config(both).unwrap(), format!("wog_map_rules {both}\n"));
+    for flags in [0, 1, 1 << 20, (1 << 21) - 1, 1 << 23, (1 << 23) | 37] {
+        for (mode, expected) in [
+            (Mode::Fixed, 0),
+            (Mode::Prompt, 1 << 21),
+            (Mode::RandomPair, 1 << 22),
+        ] {
+            let value = mode.apply(flags | both);
+            assert_eq!(value, expected | flags);
+            assert_eq!(Mode::from_setting(value), mode);
+        }
+    }
+    let mut profile = vec![entry("wog_map_rules", (1 << 14) | (1 << 20))];
+    assert!(c.check(&profile, &[]).is_empty());
+    assert_eq!(c.advice(&profile, &[]).len(), 2);
+    c.enable(&mut profile, "es_battle_experience").unwrap();
+    assert!(c.advice(&profile, &[Asset::Wog]).is_empty());
 }
 
 #[test]
@@ -372,6 +404,9 @@ fn wog_preset_uses_pack_defaults_and_keeps_zero_valued_options_enabled() {
     let mut profile = c.preset(Preset::WoG).unwrap();
     assert!(profile.contains(&entry("wog_garrisons", 2)));
     assert!(profile.contains(&entry("wog_espionage", 0)));
+    assert!(profile.contains(&entry("wog_skill_text", 0)));
+    assert!(!profile.iter().any(|(id, _)| id == "wog_map_rules"));
+    assert_eq!(c.get("wog_map_rules").unwrap().default, 1 << 22);
     for id in [
         "wog_castle_upgrading",
         "wog_scouting_i",

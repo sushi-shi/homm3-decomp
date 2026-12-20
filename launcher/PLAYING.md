@@ -29,6 +29,21 @@ your Complete folder. Some scripts can also use **ERA Scripts.pac** in
 Project English 2.306 distribution. The ZIP excludes media archives,
 maps and the original media DLLs.
 
+## Map rules
+
+On **Scripts**, press Ctrl+F and search for **Map rules** or a setting
+such as **town gates**. Enable **Map rules** and scroll the right pane
+to see all 21 rules.
+
+- **Random pair** draws two eligible rules when a new map starts. Leave
+  all 21 rules unchecked to draw from the full list, or check rules to
+  limit the draw. Selecting a single rule limits the draw to that one.
+- **Fixed** uses the checked rules on each new map.
+- **Prompt** lets you review and change the selections in the game.
+
+Check **Announce rules at map start** to see the result. The save keeps
+the chosen rules. Open the hero’s quest log to review them later.
+
 ## Profiles and saves
 
 Use **Duplicate** to try new rules with fresh saves. Each profile has

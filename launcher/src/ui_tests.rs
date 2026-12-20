@@ -63,19 +63,21 @@ impl Window {
         })
     }
 
+    fn visible_center(frame: &egui::FullOutput, label: &str) -> Option<Pos2> {
+        frame.shapes.iter().find_map(|s| {
+            let Shape::Text(text) = &s.shape else {
+                return None;
+            };
+            let bounds = Rect::from_min_size(text.pos, text.galley.size());
+            (text.galley.text() == label && s.clip_rect.contains_rect(bounds))
+                .then_some(bounds.center())
+        })
+    }
+
     fn click(&mut self, label: &str) {
         self.frame(vec![]);
         let frame = self.frame(vec![]);
-        let pos = frame
-            .shapes
-            .iter()
-            .find_map(|s| {
-                let Shape::Text(text) = &s.shape else {
-                    return None;
-                };
-                let center = text.pos + text.galley.size() * 0.5;
-                (text.galley.text() == label && s.clip_rect.contains(center)).then_some(center)
-            })
+        let pos = Self::visible_center(&frame, label)
             .unwrap_or_else(|| panic!("Missing visible control {label:?}"));
         for pressed in [true, false] {
             self.frame(vec![
@@ -249,6 +251,102 @@ fn group_edits_preserve_imported_entries_when_a_prerequisite_is_inserted() {
     assert_eq!(repaired, expected);
     assert!(skipped.is_empty());
     assert!(catalog.check(&repaired, &[Asset::Wog]).is_empty());
+}
+
+#[test]
+fn map_rule_edits_preserve_unrelated_bits_and_profile_entries() {
+    let mut window = Window::with_pack(
+        vec2(1104.0, 734.0),
+        &[("wog_map_rules", 1 << 22), ("quick_savings", 1)],
+    );
+    let both = (1 << 21) | (1 << 22);
+    let announce = 1 << 23;
+    let profile = |value| {
+        vec![
+            ("quick_savings".to_owned(), 1),
+            ("wog_map_rules".to_owned(), value),
+        ]
+    };
+    window.app.replace_entries(profile(both | 5)).unwrap();
+    window.click("Scripts");
+    window.click("Map rules");
+    let stored = |w: &Window| w.app.store.load().unwrap().current().entries.clone();
+    assert_eq!(stored(&window), profile(both | 5));
+    for (label, expected) in [
+        ("Announce rules at map start", both | announce | 5),
+        ("Fixed", announce | 5),
+        ("Prompt", (1 << 21) | announce | 5),
+        ("Select all", ((1 << 22) - 1) | announce),
+        ("Clear rules", (1 << 21) | announce),
+        ("Random pair", (1 << 22) | announce),
+    ] {
+        window.click(label);
+        assert_eq!(stored(&window), profile(expected), "{label}");
+    }
+}
+
+#[test]
+fn map_rules_scroll_to_every_option_in_a_small_window() {
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[("wog_map_rules", 1 << 22)]);
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("town gates".into())]);
+    window.click("Enable");
+    let mut unseen = catalog::map_rules::RULES.to_vec();
+    unseen.extend([
+        "Fixed",
+        "Prompt",
+        "Random pair",
+        "Announce rules at map start",
+        "Select all",
+        "Clear rules",
+        "Reset to default",
+    ]);
+    // +---------+---------+
+    // | library | options |
+    // |         |    @    |  Wheel events go to the right pane.
+    // +---------+---------+
+    let pointer = Pos2::new(window.size.x * 0.75, window.size.y * 0.6);
+    for _ in 0..20 {
+        let frame = window.frame(vec![
+            Event::PointerMoved(pointer),
+            Event::MouseWheel {
+                unit: egui::MouseWheelUnit::Point,
+                delta: vec2(0.0, -80.0),
+                modifiers: Modifiers::NONE,
+            },
+        ]);
+        unseen.retain(|label| Window::visible_center(&frame, label).is_none());
+    }
+    assert!(unseen.is_empty(), "Unreachable controls: {unseen:?}");
+    window.click("Warlord’s Banners at town gates");
+    let stored = window.app.store.load().unwrap();
+    assert_eq!(stored.current().entries[0].1, (1 << 22) | (1 << 20));
+    window.click("Reset to default");
+    assert_eq!(
+        window.app.store.load().unwrap().current().entries[0].1,
+        1 << 22
+    );
+}
+
+#[test]
+fn searching_for_a_setting_finds_its_script_and_preserves_zero() {
+    let mut window = Window::with_pack(
+        vec2(830.0, 560.0),
+        &[("wog_skill_text", 0), ("wog_map_rules", 1 << 22)],
+    );
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("normal".into())]);
+    window.click("Enable");
+    for (label, expected) in [("Compact", 1), ("Normal", 0)] {
+        window.click(label);
+        let saved = window.app.store.load().unwrap();
+        assert_eq!(
+            saved.current().entries,
+            [("wog_skill_text".to_owned(), expected)]
+        );
+    }
 }
 
 #[test]

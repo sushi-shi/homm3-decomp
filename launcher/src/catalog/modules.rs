@@ -233,6 +233,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Guard strength",
             values: &[(1, "Normal"), (2, "Double")],
         },
+        "wog_map_rules" => Setting::MapRules,
         "wog_mithril" => Flags {
             label: "Mithril options",
             values: &[
@@ -257,6 +258,10 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 (2, "Hero specialties, blessings and skills"),
                 (4, "Starting armies and tavern recruits"),
             ],
+        },
+        "wog_skill_text" => Choice {
+            label: "Descriptions",
+            values: &[(0, "Normal"), (1, "Compact")],
         },
         "wog_transfer_owner" => Choice {
             label: "Dwellings",
