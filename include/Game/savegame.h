@@ -16,8 +16,8 @@
 // The save version covers the player, hero and campaign records.
 // The embedded map has its own format number.
 //
-//   save version    16..18   19..24   25..30   31..39   40..42
-//   product          RoE      gap       AB       SoD     in file
+//   version    16..18   19..24   25..30       31..39        40..42
+//   product     RoE      gap       AB     Shadow of Death   in file
 //
 // The header reader and the file list both reject versions 19 through 24.
 // Some revisions change several independent records at once.

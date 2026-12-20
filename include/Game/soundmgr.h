@@ -39,8 +39,10 @@ enum ESoundChannel {
 SAMPLE2 LoadPlaySample(const char* cSampleName);
 void ClearMemSample(SAMPLE2 sample2);
 
-// Defaults inferred from callers. A negative timeout gives WaitEndSample
-// and WaitSample four seconds. The launch_sample worker gets ten.
+// With a negative timeout, WaitEndSample and WaitSample wait up to
+// four seconds. The launch_sample worker waits up to ten.
+//
+// Evidence: The default arguments are inferred from callers.
 void WaitEndSample(SAMPLE2 sample2, int iMilliWait = -1);
 void launch_sample(const char* sample_name, int max_time = -1,
                    int channel = SOUND_CHANNEL_EFFECTS);

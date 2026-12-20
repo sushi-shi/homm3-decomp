@@ -3,9 +3,9 @@
 
 // The first four bytes of a decompressed map give its file format.
 //
-//                            RoE   AB   SoD
-//   product (EGameVersion)     0    1     2
-//   map file                  14   21    28
+//                            RoE   AB   Shadow of Death
+//   product (EGameVersion)     0    1          2
+//   map file                  14   21         28
 //
 // The editors also read intermediate layouts. For a victory condition,
 // format 20 already uses two bytes for creature IDs. Artifact IDs widen

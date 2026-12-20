@@ -36,11 +36,11 @@ DATA(0x0067f1f4) int iLastSpot[2] = { -1, -1 };
 // Each row gives the highest score still shown as that creature.
 // Campaign scores are divided by five before this lookup.
 //
-// The original roster is sorted by rising AI value from CRTRAITS.TXT,
-// breaking ties by creature ID. Only the first two are out of order,
-// the Imp (50) ahead of the Gremlin (44). Scores rise by 4 a row up to
-// the Griffin at 184 and by 3 after it, to 397; anything higher shows
-// the Archangel.
+// Creatures go in order of increasing AI value from CRTRAITS.TXT,
+// breaking ties by creature ID. Only the first pair is reversed.
+// The Imp (50) comes before the Gremlin (44).
+// The cutoff rises by 4 per row up to the Griffin at 184, then by 3
+// up to the Black Dragon at 397. Higher scores show the Archangel.
 //
 // Evidence: The order was checked against Complete's CRTRAITS.TXT and
 // SoD 3.0's, which also gives the Gremlin 44. Every readable Windows
