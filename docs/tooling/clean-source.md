@@ -40,9 +40,18 @@ unit's source through the image's include roots after the passes below.
 The three resource scripts (`homm3.build.resources.SCRIPTS`) are cleaned
 like sources. `vendor/` is copied verbatim (its licence notices are
 comments), with the project `LICENSE`, a generated `README.md` and
-`.gitignore`, and the build descriptions of [Building the tree](#building-the-tree).
-Headers no image
-reaches are left out; at `94583a2` that is 12 reference headers
+`.gitignore`, the [reader's guide](../../scripts/homm3/clean/project/docs/README.md)
+and the build descriptions of [Building the tree](#building-the-tree).
+The guide lives under `scripts/homm3/clean/project/docs/`. Its Markdown
+pages appear in `docs/` with their directory layout intact. Links there
+are relative to the generated tree. Keep the dead-code tables in source
+order under their file headings. The exporter links each site to its
+cleaned comment when the table's states match the file's sequence of
+labels. If a sequence changes, that section keeps just the file link
+until the rows agree again. When adding a `Dead in retail` heading,
+update the table and totals, then check the links in `build/clean`.
+
+Headers no image reaches are left out. At `94583a2` that is 12 reference headers
 (`bitmap8.h`, `crt0dat.h`, `ds_engine.h`, `dxplay_records.h`, `fly.h`,
 `genericresource.h`, `global.h`, `keycolor.h`, `onexit.h`, `pegwmain.h`,
 `playvideo.h`, `search.h`) plus the three dropped headers.

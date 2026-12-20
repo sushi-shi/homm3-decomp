@@ -302,6 +302,14 @@ EVIDENCE_PARAGRAPH = _rx(r"Evidence:")
 # The decompilation records the build and address supporting each dead
 # code note. The standalone tree describes only the code a reader sees.
 DEAD_IN_RETAIL = _rx(r"\bDead in retail \(([^()]*)\):")
+DEAD_LABELS = {
+    "never read": "Never read",
+    "never called": "Never called",
+    "never reached": "Unreachable",
+    "never used": "Unused",
+    "redundant": "Redundant",
+    "debug build only": "Debug only",
+}
 _DEAD_LEAD = _rx(DEAD_IN_RETAIL.pattern + r"(\s*)(\S*)")
 SOD_REPLACED = _rx(r"\bSoD 3\.1 \(replaced in Complete\):")
 KEEP_HEADING = _rx(r"\bRetail bug\b|\bDead in retail \([^()]*\):")
@@ -326,12 +334,7 @@ def normalize_headings(lines: list[str]) -> list[str]:
 
     def brief(match: re.Match) -> str:
         reason = re.split("[;,]", match[1], maxsplit=1)[0].strip().lower()
-        if reason not in ("never called", "never read", "never used", "never reached",
-                          "redundant", "debug build only"):
-            reason = "unused"
-        return {"never read": "Never read.", "never called": "Never called.",
-                "never reached": "Unreachable.", "redundant": "Redundant.",
-                "debug build only": "Debug only."}.get(reason, "Unused.")
+        return DEAD_LABELS.get(reason, "Unused") + "."
 
     joined = "\n".join(result)
     if not DEAD_IN_RETAIL.search(joined):

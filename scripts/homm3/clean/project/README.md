@@ -16,6 +16,15 @@ copy of the game.
 | [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
 | [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
 
+## Reading the source
+
+- [Dead code](docs/dead-code/README.md) explains what the unused routines
+  and data do, which paths are unreachable and what still runs.
+- [Shadow of Death and Complete](docs/versions.md) compares the rules
+  and file readers, with separate notes on the Chinese edition.
+- [File formats](docs/formats/README.md) follows the bytes from archives
+  to sprites, maps, campaigns and saved games with 7-bit ASCII diagrams.
+
 ## Build
 
 On Linux with [Nix](https://nixos.org/download), in a clone of this
