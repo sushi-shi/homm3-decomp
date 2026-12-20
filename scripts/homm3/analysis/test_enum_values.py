@@ -85,6 +85,25 @@ class ValueTests(unittest.TestCase):
         self.assertEqual({k.rsplit("::", 1)[1] for k in match["references"]},
                          {"cap", "FLAG", "local"})
 
+    def test_offsets_are_not_values_of_the_enclosing_argument_or_index(self):
+        groups = _groups("""
+            enum Victory { NONE = -1, FIRST = 0, SECOND = 1 };
+            int dialog[3], selected;
+            void pick(int kind);
+            void f() {
+                selected = SECOND;
+                selected += 1;
+                if (selected + 1 == 1) pick(FIRST + 1);
+                pick(SECOND + 1);
+                pick(1);
+                dialog[FIRST + 1] = dialog[SECOND];
+            }
+        """)
+        one = next(g for g in groups if g["value"] == 1)
+        self.assertEqual(one["collisions"], [])
+        self.assertEqual(set(one["members"][0]["contexts"]),
+                         {"game:dialog[]", "game:selected"})
+
     def test_images_and_header_variants_stay_separate(self):
         values = ev.ValueMap()
         for image, value in (("game", 1), ("editor", 2)):
