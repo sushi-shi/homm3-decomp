@@ -2029,6 +2029,7 @@ export type Placement = {
     read available: { read [number]: boolean },
     read traps: boolean,
     read scrolls: boolean,
+    read stones: boolean,
 }
 
 export type PlacementResult = {
@@ -2576,6 +2577,135 @@ export type VeteranTraitResult = {
     healing: number,
 }
 
+export type Commander = {
+    read status: "absent" | "alive" | "dead",
+    read faction: number,
+    read level: number,
+    read experience: number,
+    read skills: { read [number]: number },
+    read abilities: number,
+    read lessons: number,
+    read equipment: { read [number]: number },
+    read battles: { read [number]: number },
+}
+
+export type MutableCommander = {
+    status: "absent" | "alive" | "dead",
+    faction: number,
+    level: number,
+    experience: number,
+    skills: { [number]: number },
+    abilities: number,
+    lessons: number,
+    equipment: { [number]: number },
+    battles: { [number]: number },
+}
+
+export type CommanderRules = {
+    read hero: number,
+    read faction: number,
+}
+
+export type CommanderRulesResult = {
+    starts: boolean,
+    choose: boolean,
+    enhanced: boolean,
+    limit: number,
+}
+
+export type CommanderVisit = {
+    read kind: "create" | "town" | "sanctuary" | "hut" | "stone" | "afterBattle",
+    read npc: Commander,
+    read hero: number,
+    read human: boolean,
+    read faction: number,
+    read town: number,
+    read mage: number,
+    read skill: number,
+    read stone: number,
+    read choice: number,
+    read limit: number,
+    read enhanced: boolean,
+    read select: boolean,
+    read roll: number,
+    read alive: boolean,
+    read funds: { read [number]: number },
+}
+
+export type CommanderVisitResult = {
+    npc: MutableCommander,
+    action: "skip" | "pay" | "choose" | "accept",
+    payment: number,
+    amount: number,
+    prompt: string,
+    notice: string,
+}
+
+export type CommanderLevel = {
+    read npc: Commander,
+    read earned: number,
+    read human: boolean,
+    read limit: number,
+    read archetype: number,
+    read choice: number,
+    read roll: number,
+}
+
+export type CommanderLevelResult = {
+    npc: MutableCommander,
+    remaining: boolean,
+    prompt: string,
+    options: { [number]: string },
+}
+
+export type CommanderStats = {
+    read npc: Commander,
+    read enhanced: boolean,
+    read heroAttack: number,
+    read heroDefense: number,
+    read roll: number,
+}
+
+export type CommanderStatsResult = {
+    attack: number,
+    defense: number,
+    hp: number,
+    low: number,
+    high: number,
+    speed: number,
+    resistance: number,
+    power: number,
+    spell: number,
+    casts: number,
+    additional: number,
+    ranged: boolean,
+    flight: boolean,
+    twice: boolean,
+    freeAttack: boolean,
+    adjacent: boolean,
+    breath: boolean,
+    block: number,
+    charge: boolean,
+    halveDefense: boolean,
+    paralyze: number,
+    deathStare: boolean,
+    shield: boolean,
+    unlimited: boolean,
+    regeneration: boolean,
+    fear: boolean,
+    undead: boolean,
+    title: string,
+    description: string,
+}
+
+export type CommanderHint = {
+    read skill: number,
+}
+
+export type CommanderHintResult = {
+    text: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2738,6 +2868,11 @@ export type Handlers = {
     onScroll: ((event: Scroll, result: ScrollResult, setting: number) -> ())?,
     onLivingScrolls: ((event: LivingScrolls, result: LivingScrollsResult, setting: number) -> ())?,
     onVeteranTrait: ((event: VeteranTrait, result: VeteranTraitResult, setting: number) -> ())?,
+    onCommanderRules: ((event: CommanderRules, result: CommanderRulesResult, setting: number) -> ())?,
+    onCommanderVisit: ((event: CommanderVisit, result: CommanderVisitResult, setting: number) -> ())?,
+    onCommanderLevel: ((event: CommanderLevel, result: CommanderLevelResult, setting: number) -> ())?,
+    onCommanderStats: ((event: CommanderStats, result: CommanderStatsResult, setting: number) -> ())?,
+    onCommanderHint: ((event: CommanderHint, result: CommanderHintResult, setting: number) -> ())?,
 }
 
 return {}

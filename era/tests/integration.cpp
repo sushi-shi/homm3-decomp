@@ -30,6 +30,7 @@
 #include "era_mortality.h"
 #include "herotraits.h"
 #include "era_ranks.h"
+#include "era_commanders.h"
 #include "era_factions.h"
 #include "era_events.h"
 #include "era_night.h"
@@ -2117,6 +2118,10 @@ static void checkActions()
     }
     army& stack = battle->Armies[0][0];
     army& victim = battle->Armies[1][0];
+    for (i = 0; i < combatManager::MAX_COMBAT_ARMIES; ++i) {
+        battle->Armies[0][i].armyType = eCreatureNone;
+        battle->Armies[1][i].armyType = eCreatureNone;
+    }
     stack.Init(eCreatureEarthMessenger,12,NULL,0,0,87,1);
     victim.Init(eCreaturePikeman,3,NULL,1,0,97,4);
     stack.retaliationCount = 4;
@@ -2131,6 +2136,56 @@ static void checkActions()
     Era::restoreForms(*battle);
     check(stack.armyType == eCreatureEarthMessenger && stack.numTroops == 12 &&
           stack.origNumTroops == 12, "recover full stack without rounding drift");
+
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->playerOwner = 0;
+    Era::resetCommander(who->id);
+    Era::Commander c = {0};
+    check(Era::commanderState(who,c) && c.status == 1 && c.faction == 0 &&
+          c.equipment[0] == -1 && c.abilities == 32, "Paladin begins with unlimited retaliation");
+    Era::commanderXP(who,1000,false);
+    check(Era::commanderState(who,c) && c.experience == 1500 && c.level == 1,
+          "Paladin receives one and a half times the hero award");
+    check(Era::commanderVisit(who,Era::WitchLesson,NULL,1,false) &&
+          !Era::commanderVisit(who,Era::WitchLesson,NULL,1,false), "commander learns shooting once");
+    check(Era::commanderVisit(who,Era::PowerStone,NULL,7,false), "opal grants a new ability");
+    Era::commanderState(who,c);
+    c.equipment[0] = 146;
+    Era::saveCommander(who->id,c);
+    Era::carryHero(who->id);
+    Era::resetCommander(who->id);
+    Era::transferHero(who->id);
+    Era::CommanderStatsResult stats;
+    check(Era::commanderStats(who,stats) && stats.attack >= 10 && stats.spell == eSpellCure &&
+          stats.additional == eSpellBless && stats.ranged && stats.unlimited, "campaign retains commander skills and gear");
+    battle->Heroes[0] = who;
+    battle->currControl = 0;
+    battle->currArmyGroup = 0;
+    battle->currArmyIndex = 1;
+    Era::putCommanders(*battle);
+    army& npc = battle->Armies[0][1];
+    check(battle->numArmies[0] == 2 && npc.armyType == eCreatureCommanderAttacker &&
+          npc.Is(creatureSummoned) && npc.Is(creatureShootingArmy) && npc.sMonInfo.hitPoints == stats.hp &&
+          npc.retaliationCount >= 1000 && npc.origPos == -1 && Era::commanderSpell(npc) == eSpellCure,
+          "commander gets a separate combat hex and no map slot");
+    Era::finishCommanders(*battle);
+    check(Era::commanderState(who,c) && c.battles[0] == 1, "surviving commander gains gear experience");
+    Era::putCommanders(*battle);
+    army& dead = battle->Armies[0][2];
+    dead.numTroops = 0;
+    dead.sMonInfo.attributes |= creatureDead;
+    army* recycled = battle->AddArmy(0,eCreaturePikeman,3,121,creatureSummoned,0);
+    check(recycled == &dead && Era::commanderSpell(dead) < 0, "a recycled summoned slot loses commander abilities");
+    Era::finishCommanders(*battle);
+    check(Era::commanderState(who,c) && c.status == 2 && !c.battles[0], "fallen commander loses gear experience");
+    Era::commanderXP(who,5000,false);
+    check(Era::commanderVisit(who,Era::Sanctuary,NULL,0,false) &&
+          Era::commanderState(who,c) && c.status == 1 && c.experience == 1500,
+          "sanctuary revives commander without experience for missed fights");
+    Era::resetCommander(who->id);
+    *who = old;
     delete battle;
     gpCombatManager = saved;
     gConfig.QuickCombat = previous;

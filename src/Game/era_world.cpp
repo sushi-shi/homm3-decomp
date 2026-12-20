@@ -191,7 +191,7 @@ void clearMapState()
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
-            (it->first >> 24) == CarriedReborn)
+            (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander)
             ++it;
         else
             g_state.erase(it++);
@@ -200,6 +200,8 @@ void clearMapState()
 
 void carryHero(int id)
 {
+    for (int i = 0; i < 24; ++i)
+        store(CarriedCommander, id*32+i, read(CommanderState, id*32+i));
     store(CarriedReborn, id, read(Reborn, id));
     store(CarriedCredit, id, read(PrimaryCredit, id));
     store(CarriedScholar, id, read(ScholarPool, id));
@@ -207,6 +209,8 @@ void carryHero(int id)
 
 void transferHero(int id)
 {
+    for (int i = 0; i < 24; ++i)
+        store(CommanderState, id*32+i, read(CarriedCommander, id*32+i));
     store(Reborn, id, read(CarriedReborn, id));
     loadHero(id);
     store(PrimaryCredit, id, read(CarriedCredit, id));

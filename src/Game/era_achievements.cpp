@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_classes.h"
 #include "era_achievements.h"
@@ -255,6 +256,8 @@ void towerHit(army* target)
 
 bool fear(army* stack)
 {
+    if (commanderFear(stack))
+        return true;
     return stack && gpCombatManager->Heroes[stack->group] && stack->Is(creatureAlive) &&
         !stack->Is(creatureDone) && stack->sMonInfo.baseFightValue < 12000 &&
         trigger(gpCombatManager->Heroes[1 - stack->group], Slayer);

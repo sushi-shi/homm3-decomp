@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_calendar.h"
 #include "era_input.h"
 #include "era_ranks.h"
@@ -4394,6 +4395,14 @@ int townManager::Main(message& msg)
                 }
                 break;
             case TAVERN_ID:
+                if (!rightClick && (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS)) {
+                    int visitor = currTown->occupyingHero >= 0 ? currTown->occupyingHero : currTown->garrisonHero;
+                    if (visitor >= 0 && Era::commanderVisit(gpGame->GetHero(visitor), Era::RecruitInTown,
+                                                           currTown, 0, true)) {
+                        RedrawTownScreen();
+                        break;
+                    }
+                }
                 if (rightClick)
                     goto buildingPopup;
                 else {

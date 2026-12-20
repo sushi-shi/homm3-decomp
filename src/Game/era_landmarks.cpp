@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
 #include "army.h"
@@ -233,7 +234,7 @@ static bool fits(NewmapCell* old, const type_point& point, int site)
 
 void placeLandmarks()
 {
-    if (!handles(onPlacement) || (!handles(onLandmark) && !handles(onCoffers)))
+    if (!handles(onPlacement) || (!handles(onLandmark) && !handles(onCoffers) && !handles(onCommanderRules)))
         return;
     Placement e = {0};
     Coffers chests = {0};
@@ -242,7 +243,8 @@ void placeLandmarks()
         e.traps = types.traps;
         e.scrolls = types.scrolls;
     }
-    bool any = e.traps || e.scrolls;
+    e.stones = commanderStones();
+    bool any = e.traps || e.scrolls || e.stones;
     NewfullMap& map = gpGame->worldMap;
     for (int i = 1; i < 100; ++i) {
         if (s_places[i].name[0] && hasTemplate(PYRAMID, i)) {
@@ -264,14 +266,14 @@ void placeLandmarks()
                 NewmapCell* cell = map.cell(x, y, z);
                 if (!cell->is_trigger || cell->type == PYRAMID || cell->IsCustomized())
                     continue;
-                int key = cell->type * 256 + (cell->type == CREATURE_BANK ? cell->objectIndex : 0);
+                int key = cell->type * 256 + (cell->type == CREATURE_BANK || cell->type == RESOURCE ? cell->objectIndex : 0);
                 ++remaining[key];
                 candidates.push_back(type_point(x, y, z));
             }
     for (i = 0; i < candidates.size(); ++i) {
         type_point pos = candidates[i];
         NewmapCell* cell = gpGame->get_cell(pos);
-        int key = cell->type * 256 + (cell->type == CREATURE_BANK ? cell->objectIndex : 0);
+        int key = cell->type * 256 + (cell->type == CREATURE_BANK || cell->type == RESOURCE ? cell->objectIndex : 0);
         if (!cell->is_trigger || --remaining[key] < 1)
             continue;
         e.object = cell->type;
@@ -284,6 +286,11 @@ void placeLandmarks()
             continue;
         if (cell->type == TREASURE_CHEST && !cell->objectIndex &&
             ((r.chest == 1 && e.traps) || (r.chest == 5 && e.scrolls))) {
+            store(Coffer,tile(pos),r.chest);
+        } else if (e.stones && r.chest >= 7 && r.chest <= 10 &&
+                   (cell->type == RESOURCE || cell->type == SPELL_SCROLL) &&
+                   replaceSite(cell,pos,TREASURE_CHEST,0,0)) {
+            cell->treasure_info.gold_amount = 2;
             store(Coffer,tile(pos),r.chest);
         } else if (r.landmark && e.available[r.landmark] && fits(cell, pos, r.landmark))
             replaceSite(cell, pos, PYRAMID, r.landmark, 0);

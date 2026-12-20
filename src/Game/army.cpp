@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "era_skills.h"
@@ -95,7 +96,7 @@ army::~army()
 // Royal griffins use a large fixed count for unlimited retaliation.
 void army::set_retaliation_count()
 {
-    retaliationCount = 1 + Era::extraCounters(*this);
+    retaliationCount = 1 + Era::extraCounters(*this) + Era::commanderRetals(this);
     if (armyType == eCreatureGriffin)
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
@@ -2165,7 +2166,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
 {
     int bonus = 0;
     if ((armyType == eCreatureCavalier
-         || armyType == eCreatureChampion)
+         || armyType == eCreatureChampion || Era::commanderCharge(this))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier)
         bonus += distance * 0.05 * baseDamage;
@@ -3531,8 +3532,9 @@ void army::new_turn()
     if (gpCombatManager->InPlacementPhase != 0)
         return;
     Era::ambush(this);
+    Era::commanderRound(*this);
     if (residualDamage > 0) {
-        int healing = Era::veteranHeal(*this);
+        int healing = Era::veteranHeal(*this) + Era::commanderRegen(this);
         if (healing || armyType == eCreatureWight
             || armyType == eCreatureWraith
             || armyType == eCreatureTroll
@@ -3699,6 +3701,8 @@ void army::set_dragon_spell()
 
 bool army::can_cast_spell(long hex) const
 {
+    if (Era::commanderSpell(*this) >= 0)
+        return Era::commanderCanCast(*this,hex);
     if (sMonInfo.m_numSpells == 0)
         return false;
     if (!gpCombatManager->can_cast_spells(get_controlling_side(), false))
@@ -3967,6 +3971,8 @@ bool army::cast_enchanter_spell()
 
 void army::cast_spell(long hex)
 {
+    if (Era::commanderCast(*this,hex))
+        return;
     long saved_facing = facing;
     if (!gpCombatManager->IsQuickCombat()) {
         long dest_x = gpCombatManager->cell[hex].refX;

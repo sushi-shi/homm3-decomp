@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_commanders.h"
 #include "era_battle.h"
 #include "era_magic.h"
 #include "era_ranks.h"
@@ -105,6 +106,7 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
 
 int armor(const army* who, const army* enemy, int defense, bool ranged)
 {
+    defense = commanderDefense(enemy, defense);
     if (!handles(onDefense) || !enemy || (enemy->armyType != eCreatureLightCrossbowman &&
         enemy->armyType != eCreatureHeavyCrossbowman))
         return defense;
@@ -208,6 +210,8 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
 {
     if (devour)
         *devour = false;
+    if (!simulated && damage > 0 && commanderBlock(defender))
+        return 0;
     damage = bannerDamage(*defender, damage, simulated);
     if (!handles(onDamage))
         return damage;
@@ -261,6 +265,7 @@ bool counter(army* attacker, army* defender, bool ranged)
 
 void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured)
 {
+    commanderHit(attacker,defender);
     if (!handles(onAfterHit))
         return;
     bool active = !gpCombatManager || (gpCombatManager->currArmyGroup == attacker->group

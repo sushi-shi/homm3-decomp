@@ -546,8 +546,8 @@ event("CreatureBank", dict(object=integer, subtype=integer, expanded=bool),
 
 event("Landmark", dict(id=Range(1, 99)), dict(name=Text(84), hint=Text(240)))
 event("Placement", dict(object=integer, subtype=integer, terrain=integer, roll=Range(0, 99),
-                         pick=Range(0, 65535), available=Array(bool, 100), traps=bool, scrolls=bool),
-      dict(landmark=Range(0, 99), chest=Range(0,5)))
+                         pick=Range(0, 65535), available=Array(bool, 100), traps=bool, scrolls=bool, stones=bool),
+      dict(landmark=Range(0, 99), chest=Range(0,10)))
 itemInPack = record("PackItem", id=integer, scroll=integer)
 event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
@@ -680,6 +680,33 @@ event("LivingScrolls", dict(phase=Choice("round action"), seed=integer, x=intege
 
 event("VeteranTrait", dict(unit=creatureId, rank=Range(0,10)),
       dict(resistance=Range(0,100), regenerate=Range(0,100), healing=amount))
+
+
+companion = record("Commander", status=Choice("absent alive dead"), faction=Range(0,8),
+                   level=Range(0,74), experience=stock, skills=Array(Range(0,5),6),
+                   abilities=Range(0,32767), lessons=stock, equipment=Array(Range(-1,155),6),
+                   battles=Array(Range(0,10000),6))
+event("CommanderRules", dict(hero=integer, faction=Range(0,8)),
+      dict(starts=bool, choose=bool, enhanced=bool, limit=Range(4,6)))
+event("CommanderVisit", dict(kind=Choice("create town sanctuary hut stone afterBattle"),
+                             npc=companion, hero=integer, human=bool, faction=Range(0,8),
+                             town=Range(-1,8), mage=Range(0,5), skill=Range(-1,27), stone=integer,
+                             choice=Range(-1,9), limit=Range(4,6), enhanced=bool, select=bool,
+                             roll=Range(0,65535), alive=bool, funds=Array(integer,7)),
+      dict(npc=companion, action=Choice("skip pay choose accept"), payment=Range(0,6),
+           amount=amount, prompt=Text(420), notice=Text(410)))
+event("CommanderLevel", dict(npc=companion, earned=stock, human=bool, limit=Range(4,6),
+                             archetype=Range(0,17), choice=Range(-1,7), roll=Range(0,65535)),
+      dict(npc=companion, remaining=bool, prompt=Text(180), options=Array(Text(66),8)))
+event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=integer, heroDefense=integer,
+                             roll=Range(0,65535)),
+      dict(attack=stat, defense=stat, hp=amount, low=amount, high=amount, speed=Range(0,99),
+           resistance=Range(0,100), power=amount, spell=Range(-1,69), casts=Range(0,20),
+           additional=Range(-1,69), ranged=bool, flight=bool, twice=bool, freeAttack=bool,
+           adjacent=bool, breath=bool, block=Range(0,100), charge=bool, halveDefense=bool,
+           paralyze=Range(0,100), deathStare=bool, shield=bool, unlimited=bool, regeneration=bool,
+           fear=bool, undead=bool, title=Text(48), description=Text(640)))
+event("CommanderHint", dict(skill=Range(0,27)), dict(text=Text(130)))
 
 
 def cpp_type(t):

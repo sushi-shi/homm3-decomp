@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -155,10 +156,17 @@ static bool grant(hero* who, const Chest& e, const ChestResult& r, int selection
 
 bool openChest(hero* who, NewmapCell* cell, const type_point& point, bool human)
 {
-    if (!who || unsigned(who->playerOwner) >= kNumPlayers || !handles(onChest))
+    if (!who || unsigned(who->playerOwner) >= kNumPlayers)
         return false;
     int key = tile(point);
     int kind = read(Coffer,key);
+    int stone = kind ? kind : cell->objectIndex;
+    if (stone >= 7 && stone <= 10) {
+        store(Coffer,key,0);
+        return commanderVisit(who,PowerStone,NULL,stone,human);
+    }
+    if (!handles(onChest))
+        return false;
     if (!kind && (cell->objectIndex == 1 || cell->objectIndex == 5)) {
         seedChest(cell,point);
         kind = read(Coffer,key);

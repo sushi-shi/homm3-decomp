@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_actions.h"
 #include "era_party.h"
 #include "era_calendar.h"
@@ -3375,6 +3376,7 @@ void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
+    Era::commanderVisit(current_hero, Era::WitchLesson, NULL, skill, human_player);
     if (Era::witchHut(current_hero, skill, human_player))
         return;
     if (current_hero->SSLevel[skill]) {
@@ -3885,6 +3887,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventResource(cell, current_hero, point, human_player);
         break;
     case SANCTUARY:
+        Era::commanderVisit(current_hero, Era::Sanctuary, NULL, 0, human_player);
         if (!human_player)
             break;
         NormalDialog((*AdventureEventText)[
@@ -4225,6 +4228,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             CheckEndGame(0);
             return;
         }
+        Era::commanderVisit(currentHero, Era::RecruitInTown, thisTown, 0, human_player);
         if (human_player)
             thisTown->View(0);
         else

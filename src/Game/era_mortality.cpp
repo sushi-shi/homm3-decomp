@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_commanders.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "army.h"
@@ -191,6 +192,7 @@ bool revive(hero* who)
         return false;
 
     clearHistory(id);
+    resetCommander(id);
     who->initialize(short(id));
     who->experience = 0;
     gpGame->SetRandomHeroArmies(id, false, false);

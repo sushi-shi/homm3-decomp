@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
 #include "era_skills.h"
@@ -948,6 +949,13 @@ int combatManager::ProcessCombatMsg(message& msg)
                     && is_computer_action())
                 break;
             army* currentArmy = get_current_army();
+            int spell = Era::commanderSpell(*currentArmy);
+            if (spell >= 0) {
+                InitiateSpell(SpellID(spell),eCasterCreature);
+                if (giNextAction == COMBAT_ACTION_CAST_SPELL)
+                    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
+                break;
+            }
             if (currentArmy->armyType != eCreatureFaerieDragon
                     || !currentArmy->sMonInfo.m_numSpells)
                 break;
@@ -1491,6 +1499,7 @@ void combatManager::show_looted_artifacts(
 void combatManager::DoVictory(int winningGroup)
 {
     Era::restoreForms(*this);
+    Era::finishCommanders(*this);
     int iLastAliveSideIndex = 1 - winningGroup;
     if (iLastAliveSideIndex == LOSING_SIDE_ATTACKER && Heroes[0]) {
         Heroes[0]->remove_artifact(eArtifactHolyGrail);
@@ -2162,7 +2171,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     }
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MOVE ||
         giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK || giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
-        giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() && Era::autoAction(currentArmy)) {
+        giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() &&
+        (Era::commanderAI(currentArmy) || Era::autoAction(currentArmy))) {
         any_action_taken = true;
         giNextAction = COMBAT_ACTION_SKIP_TURN;
     }

@@ -2218,6 +2218,91 @@ def actions(vm,ref,rng,cases):
             assert not vm.send("Scroll",records["Scroll"](i,131072,-1)).target
 
 
+def commanders(vm, ref, rng, cases):
+    modules = ("wog_commanders", "wog_commander_witch_huts", "wog_commander_sanctuary",
+               "wog_commander_class", "wog_enhanced_commanders")
+    code = []
+    for row in re.findall(r"!!VRv6[012]0:C([\d/]+);", ref.script(modules[1]))[:3]:
+        code.extend(map(int, row.split("/")))
+    assert len(code) == 28
+    def blank():
+        c = records["Commander"](status=1)
+        c.equipment[:] = [-1]*6
+        return c
+    def visit(c, kind, **kw):
+        e = records["CommanderVisit"](kind=kind, npc=c, limit=4, **kw)
+        return vm.send("CommanderVisit", e, npc=c)
+
+    with vm.profile(*modules, "wogify"):
+        flags = vm.send("CommanderRules", limit=4)
+        assert flags.enhanced and flags.starts and flags.choose
+        for i,k in enumerate(code):
+            n = blank()
+            r = visit(n, 3, skill=i)
+            assert r.action == 3
+            if 100 <= k <= 105:
+                assert r.npc.skills[k-100] == 1 and r.npc.lessons == 1 << i
+            else:
+                assert r.npc.abilities == k
+            assert not visit(r.npc, 3, skill=i).action
+            assert vm.send("CommanderHint", records["CommanderHint"](i)).text
+        for j in range(9):
+            c = blank()
+            c.status = 0
+            assert visit(c, 1, select=1, human=1, choice=-1, town=j).action == 2
+            r = visit(c, 1, select=1, human=1, choice=j, town=(j+1)%9, enhanced=1)
+            assert (r.action,r.amount,r.payment,r.npc.faction) == (1,1000,6,j)
+            assert r.npc.abilities == 1 << (5,7,4,14,1,3,8,12,0)[j]
+            n = r.npc
+            n.equipment[0] = 146
+            assert visit(n, 5, alive=1).npc.battles[0] == 1
+            fallen = visit(n, 5).npc
+            assert fallen.status == 2 and visit(fallen, 2).npc.status == 1
+            for roll in [0,1]:
+                r = visit(fallen, 2, human=1, roll=roll)
+                assert (r.action,r.payment,r.amount) == (1,4+roll,2)
+            n.equipment[1] = 149
+            assert visit(n, 5).npc.status == 1
+        for x in range(cases):
+            n = blank()
+            n.level, n.faction = rng.randrange(75), rng.randrange(9)
+            n.skills[:] = [rng.randrange(6) for _ in range(6)]
+            e = records["CommanderStats"](npc=n, enhanced=1, roll=x%65536)
+            r = vm.send("CommanderStats", e, spell=-1, additional=-1)
+            expected = [v+v*n.skills[j]//4 for j,v in enumerate(
+                [5+n.level//2, 5+n.level//2, 30+15*n.level, 10+5*n.level])]
+            assert [r.attack,r.defense,r.hp,r.high] == expected
+            assert r.casts == 1+n.skills[4] and r.resistance == 10*n.skills[4]
+            if n.faction == 8:
+                assert r.spell == 66+x%4
+            roll, obj, sub = rng.randrange(100), rng.choice([79,93]), rng.randrange(7)
+            e = records["Placement"](object=obj,subtype=sub,stones=1,roll=roll,pick=x%65536)
+            stone = vm.send("Placement",e).chest
+            expected = (obj==93 and roll<20) or (obj==79 and sub in (1,3,4,5) and roll<10)
+            assert stone == (7+x%4 if expected else 0)
+            if stone:
+                r = visit(blank(),4,stone=stone,roll=x%65536)
+                assert r.action == 3 and (r.npc.abilities.bit_count() if stone==7 else sum(r.npc.skills)) == 1
+        for limit in [4,6]:
+            for hero_class in range(18):
+                c = blank()
+                c.faction = hero_class//2
+                for level in range(1,75):
+                    e = records["CommanderLevel"](npc=c, limit=limit, archetype=hero_class,
+                        earned=2147483647 if level==1 else 0, roll=rng.randrange(65536))
+                    r = vm.send("CommanderLevel", e, npc=c)
+                    assert r.npc.level == level and r.remaining == (level<74)
+                    assert sum(x != 0 for x in r.npc.skills) <= limit
+                    c = r.npc
+                assert sum(c.skills) == 5*limit
+                assert c.abilities.bit_count() == limit*(limit-1)//2
+    with vm.profile(*reversed(modules)):
+        c = blank()
+        c.faction = 2
+        e = records["CommanderStats"](npc=c, enhanced=1)
+        assert vm.send("CommanderStats",e,spell=-1,additional=-1).spell == 48
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2281,6 +2366,7 @@ def main():
         chests(vm,ref,rng,args.cases)
         party(vm,ref,rng,args.cases)
         actions(vm,ref,rng,args.cases)
+        commanders(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

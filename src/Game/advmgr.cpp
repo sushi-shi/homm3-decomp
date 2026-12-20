@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_factions.h"
 #include "era_calendar.h"
 #include "era_magic.h"
@@ -2129,6 +2130,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
                     (*GameText)[GENERAL_TEXT_WITCH_SKILL_FORMAT],
                     akSSkillTraits[skill].m_name);
             strcat(buffer, tempText);
+            Era::commanderHint(buffer, separator_1, skill);
             if (current_hero && current_hero->SSLevel[skill]) {
                 strcat(buffer, separator_2);
                 strcat(buffer, (*GameText)[

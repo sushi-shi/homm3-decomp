@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_actions.h"
 #include "era_skills.h"
 #include "era_input.h"
@@ -3060,6 +3061,11 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             case PORTRAIT_ID:
+                if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
+                    holding_artifact.type == eArtifactNone && Era::commanderPanel(g_currentHero)) {
+                    SetupHeroView();
+                    break;
+                }
                 if (!rightMouse && holding_artifact.type == eArtifactNone && Era::assassinOrders(g_currentHero))
                     break;
                 if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(g_currentHero))
@@ -4616,6 +4622,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
         int cap = GetExperience(gpGame->sMapHeader.m_maxHeroLevel);
         if (experience + howMuch > cap) {
             if (experience < cap) {
+                Era::commanderXP(this, cap-experience, show_cap_window);
                 experience = cap;
                 if (bCheckLevel)
                     CheckLevel();
@@ -4634,6 +4641,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
     }
 
     experience += howMuch;
+    Era::commanderXP(this, howMuch, show_cap_window);
     int newLevel = GetLevel(experience);
     if (bCheckLevel)
         CheckLevel();

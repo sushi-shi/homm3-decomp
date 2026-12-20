@@ -33,6 +33,12 @@ local function replacement(kind: number, sub: number): (number, {number})
 end
 
 local function place(e: api.Placement, r: api.PlacementResult, multiplier: number)
+    if e.stones and (e.object == 93 or e.object == 79 and
+        (e.subtype == 1 or e.subtype >= 3 and e.subtype <= 5)) then
+        local chance = if e.object == 93 then 20 else 10
+        if e.roll < chance * multiplier // 100 then r.chest = 7+e.pick%4 end
+        return
+    end
     if e.object == 101 and e.subtype == 0 then
         if e.roll < 50 * multiplier // 100 then
             if e.traps and (not e.scrolls or e.pick%2 == 0) then r.chest = 1

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_commanders.h"
 #include "era_actions.h"
 #include "era_magic.h"
 #include "va.h"
@@ -4093,7 +4094,7 @@ bool combatManager::SpellCastWorks(SpellID spellId, int casting_side,
                                    TSpellCasterType creature_spell) const
 {
     if (target_army && !redirected && target_army->group != casting_side &&
-        Era::veteranResists(*target_army))
+        (Era::commanderResist(target_army) || Era::veteranResists(*target_army)))
         return false;
     if (target_army && !redirected &&
         (giNextAction == COMBAT_ACTION_CAST_SPELL || giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL) &&

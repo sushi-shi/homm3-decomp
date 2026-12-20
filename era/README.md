@@ -71,6 +71,16 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 ## Playing with the new rules
 
+- `wog_commanders` requires the WoG creature archive. Set 0 to hire a
+  commander for 1,000 gold, 1 to start with one or 6 to also allow six
+  skills. Visit an owned town or Shift-click its tavern to hire or revive.
+  Shift-click the hero portrait to inspect, equip or dismiss. Use F on
+  a commander's turn to cast. Commanders take a separate battlefield
+  hex. They keep levels and equipment in the campaign save. Add
+  `wog_commander_class` for a class picker, `wog_commander_sanctuary`
+  for resurrection and `wog_commander_witch_huts` for lessons.
+  `wog_enhanced_commanders` adds faction abilities, improved spells
+  and power stones. Generated stones use the standard chest graphic.
 - `wog_custom_alliances` offers custom teams before the first turn.
   `wog_transfer_owner` uses Shift and left-click to transfer a town, mine,
   lighthouse, garrison, dwelling or captured mill, wheel or garden. A
