@@ -56,7 +56,7 @@ fn main() {
         .header(wrapper.to_string_lossy())
         .clang_args(["-x", "c++", "-std=c++14", "-fms-extensions", "-DHOMM3_RMG_BINDGEN"])
         .clang_args(include_dirs.iter().map(|dir| format!("-I{}", dir.display())))
-        .allowlist_type("type_map_generator|TRmgTerrain(Pattern|Transition)Entry|TGroundShape|TTransType|TTownType|ETownConstants|TTerrainType|TArtifact|ERmg.*|type_map_generator_error|type_map_water|type_monster_level|type_release_version|EMapDimension|ETileDirection|EGameResource|EGameResourceCount|TAdventureObjectType|EObjectMaskFrame|TSpellSchool|EKeyColor|TSecondarySkill|type_quest_type|TSeerRewardType|EMapFormatVersion|TRoadType|TRiverType|TLineShape|EPlayerCount|THeroID|TCreatureType")
+        .allowlist_type("type_map_generator|TRmgTerrain(Pattern|Transition)Entry|TGroundShape|TTransType|TTownType|ETownConstants|TTerrainType|TArtifact|ERmg.*|type_map_generator_error|type_map_water|type_monster_level|type_release_version|EMapDimension|ETileDirection|EGameResource|EGameResourceCount|TAdventureObjectType|EObjectMaskFrame|TSpellSchool|ESpellTraitFlags|EKeyColor|TSecondarySkill|type_quest_type|TSeerRewardType|EMapFormatVersion|TRoadType|TRiverType|TLineShape|EPlayerCount|THeroID|TCreatureType")
         .allowlist_var("RMG_.*|RANDOM_MAP_.*|TOWN_.*|ARTIFACT_.*|MAP_DIMENSION_.*|NUM_RESOURCES|SHAPE_.*|ADVENTURE_OBJECT_TRAIT_COUNT")
         .ignore_functions()
         .ignore_methods()

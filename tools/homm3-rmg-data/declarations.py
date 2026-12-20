@@ -19,7 +19,7 @@ DOMAIN_TYPES = (
     'type_quest_type', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
     'TRoadType', 'TRiverType', 'TLineShape', 'EPlayerCount', 'THeroID', 'TCreatureType',
-    'TGroundShape', 'TTransType',
+    'TGroundShape', 'TTransType', 'creatureFlags', 'ESpellTraitFlags',
 )
 RECORDS = (
     'type_map_generator', 'TRmgTerrainTransitionEntry',
@@ -168,8 +168,16 @@ class Declarations:
             raise ValueError(f'{node.location}: scoped enum is not a scalar export domain')
         if node.enum_type.kind not in (cx.TypeKind.INT, cx.TypeKind.UINT):
             raise ValueError(f'{node.location}: unsupported enum storage {node.enum_type.spelling}')
-        items = [f'    {item.spelling} = {item.enum_value},'
-                 for item in node.get_children() if item.kind == cx.CursorKind.ENUM_CONSTANT_DECL]
+        items = []
+        for item in node.get_children():
+            if item.kind != cx.CursorKind.ENUM_CONSTANT_DECL:
+                continue
+            value = item.enum_value
+            # MSVC treats creatureDragon as a signed enumerator. Keep the
+            # 32-bit mask when the host's unsigned long is wider.
+            if node.spelling == 'creatureFlags':
+                value &= 0xffffffff
+            items.append(f'    {item.spelling} = {value},')
         if not items:
             raise ValueError(f'{node.location}: empty enum declaration')
         # An anonymous enum's Clang spelling is a diagnostic, not C++ text.
