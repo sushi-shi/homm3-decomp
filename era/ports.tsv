@@ -53,7 +53,7 @@ Mods/ERA Scripts/Data/s/option 752 - halflings.erm	aef423383b50debd54c95d1a54cf5
 Mods/ERA Scripts/Data/s/option 753 - stunning boars.erm	81db186a448e9f4fba46bfc6623f60a26b955e2f	ported	es_stunning_boars	-
 Mods/ERA Scripts/Data/s/option 755 - limited mines.erm	0f65d13bea436fb82f56d26b0a793fa66d1784f2	ported	es_exhaustion	Exhausted entrance uses a text tooltip and a closed cell
 Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507c7744b4d1a3856e	ported	es_siege_mastery	-
-Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	pending	-	-
+Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	ported	es_dragon_towns	-
 Mods/ERA Scripts/Data/s/option 758 - cutthroats.erm	f72b807487c9a8729e5dc08380ca4c0e087d2a81	ported	es_cutthroats	-
 Mods/ERA Scripts/Data/s/option 759 - Devils sacrificing.erm	36532a947b3f0412239e8abee269c7ec2fdff9eb	ported	es_devils_sacrifice	-
 Mods/ERA Scripts/Data/s/option 760 - achievements.erm	0ef11f65ede13170ea883bfa33c0a2a592a658b6	pending	-	-

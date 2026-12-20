@@ -365,6 +365,12 @@ event("VaryGrowth", dict(creature=creatureId, growth=stat, roll=Range(0, 32767))
       dict(growth=stat, paired=bool))
 
 
+event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
+                          stock=Array(integer, 7), used=Range(0, 65535), roll=Range(0, 32767)),
+      dict(build=bool, price=Array(amount, 7), name=Text(32), names=Range(0, 65535),
+           fort=Range(0, 3), guild=Range(0, 5), message=Text(600)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

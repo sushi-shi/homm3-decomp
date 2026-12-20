@@ -1007,6 +1007,36 @@ def random_rules(vm, ref, rng, cases):
             assert r.book == (18 in (r.first, r.second))
 
 
+def dragon_towns(vm, ref, rng, cases):
+    module = "es_dragon_towns"
+    prices = [list(map(int, row.split("/"))) for row in re.findall(
+        r"SN:V\(requiredResourcesList\)/0/([0-9/]+);", ref.script(module))]
+    assert len(prices) == 4
+    with vm.profile(module):
+        used, names = 0, set()
+        for i in range(max(144, cases)):
+            e = records["DragonTown"](i % 9, rng.randrange(48), True, used=used, roll=rng.randrange(32768))
+            cost = prices[[3, 2, 3, 0, 0, 1, 2, 1, 0][e.faction]]
+            e.stock[:] = cost
+            r = vm.send("DragonTown", e)
+            assert r.build and list(r.price) == cost and r.fort == r.guild == 3
+            if len(names) == 16:
+                names.clear()
+                assert used == 65535
+            assert r.name and r.name not in names
+            names.add(r.name)
+            used = r.names
+            assert used.bit_count() == len(names)
+            if i % 3 == 0:
+                e.towns = rng.randint(48, 72)
+            elif i % 3 == 1:
+                e.clear = False
+            else:
+                e.stock[rng.randrange(7)] -= 1
+            r = vm.send("DragonTown", e)
+            assert not r.build and r.message
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1046,6 +1076,7 @@ def main():
         sites(vm, ref, rng, args.cases)
         new_factions(vm, ref, rng, args.cases)
         random_rules(vm, ref, rng, args.cases)
+        dragon_towns(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

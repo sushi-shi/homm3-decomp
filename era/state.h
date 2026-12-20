@@ -11,7 +11,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              SiteOwner, ScholarSeen, CoverWeek, CoverExpiry, CoverVisitors, CoverKnown,
              TyrantPlayer, InvaderTeam, BannerExpiry, BannerSpeed, Variation,
              BannedVisit, BannedSubtype, BannedUntil, DrainMana, DrainGold,
-             DrainMovement, SealedSlot, LastField };
+             DrainMovement, SealedSlot, DragonNames, LastField };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);

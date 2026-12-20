@@ -1312,6 +1312,25 @@ export type VaryGrowthResult = {
     paired: boolean,
 }
 
+export type DragonTown = {
+    read faction: number,
+    read towns: number,
+    read clear: boolean,
+    read stock: { read [number]: number },
+    read used: number,
+    read roll: number,
+}
+
+export type DragonTownResult = {
+    build: boolean,
+    price: { [number]: number },
+    name: string,
+    names: number,
+    fort: number,
+    guild: number,
+    message: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1403,6 +1422,7 @@ export type Handlers = {
     onTownBan: ((event: TownBan, result: TownBanResult, setting: number) -> ())?,
     onMineGuard: ((event: MineGuard, result: MineGuardResult, setting: number) -> ())?,
     onVaryGrowth: ((event: VaryGrowth, result: VaryGrowthResult, setting: number) -> ())?,
+    onDragonTown: ((event: DragonTown, result: DragonTownResult, setting: number) -> ())?,
 }
 
 return {}

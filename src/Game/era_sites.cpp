@@ -107,7 +107,26 @@ bool hasTemplate(int kind, int subtype)
     return templateFor(kind, subtype) != NULL;
 }
 
-// Replace one object in place. Its trigger stays put even when the new
+static void clearFootprint(NewfullMap& map, int id)
+{
+    const CObject& object = map.Objects[id];
+    const CObjectType& old = map.ObjectTypes[object.TypeID];
+    for (int y = 0; y < old.Height && y <= object.y; ++y) {
+        for (int col = 0; col < old.Width && col <= object.x; ++col) {
+            NewmapCell* part = map.cell(object.x - col, object.y - y, object.z);
+            for (NewmapCell::TObjectCell* it = part->ObjectCellList.begin();
+                 it != part->ObjectCellList.end(); ++it) {
+                if (it->ObjectIndex == id) {
+                    part->ObjectCellList.erase(it);
+                    break;
+                }
+            }
+            map.CalculateCellExtra(*part, false);
+        }
+    }
+}
+
+// Replace an object in place using the requested trigger even when the new
 // template has a different lower right corner. The old object ID remains
 // stable for quests, saved site data and other overlapping objects.
 bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtype, int extra)
@@ -130,25 +149,157 @@ bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtyp
     CObject& object = map.Objects[id];
     if (object.TypeID >= map.ObjectTypes.size())
         return false;
-    const CObjectType& old = map.ObjectTypes[object.TypeID];
-    for (y = 0; y < old.Height && y <= object.y; ++y) {
-        for (int col = 0; col < old.Width && col <= object.x; ++col) {
-            NewmapCell* part = map.cell(object.x - col, object.y - y, object.z);
-            for (NewmapCell::TObjectCell* it = part->ObjectCellList.begin();
-                 it != part->ObjectCellList.end(); ++it) {
-                if (it->ObjectIndex == id) {
-                    part->ObjectCellList.erase(it);
-                    break;
-                }
-            }
-            map.CalculateCellExtra(*part, false);
-        }
-    }
+    clearFootprint(map, id);
     object.x = (unsigned char)atX;
     object.y = (unsigned char)atY;
     object.extraInfo = extra;
     map.setObjectType(&object, kind, subtype, -1);
     map.PlaceObject(id, true);
+    return true;
+}
+
+bool dragonTowns()
+{
+    return handles(onDragonTown);
+}
+
+// T is the new entrance, D the Utopia trigger. There must be a way in
+// from the south. Never overlap another interactive object or hero.
+//
+//   .####
+//   .####
+//   ##TD#
+//   .+++.
+static bool castleSpace(const type_point& point, int original, int faction,
+                        std::vector<int>& obstacles)
+{
+    NewfullMap& map = gpGame->worldMap;
+    const CObjectType* shape = templateFor(TOWN, faction);
+    if (!shape || !shape->TriggerMask[CObjectType::_getBitPos(2, 0)] ||
+        point.x < 3 || point.x + 1 >= MAP_WIDTH || point.y + 1 >= MAP_HEIGHT)
+        return false;
+    bool entry = false;
+    for (int dy = -2; dy <= 1; ++dy) {
+        if (point.y + dy < 0)
+            continue;
+        for (int dx = -3; dx <= 1; ++dx) {
+            if (dy == 1) {
+                if (dx == 1 || dx == -3 || entry)
+                    continue;
+            } else if (shape->PassableMask[CObjectType::_getBitPos(1 - dx, -dy)])
+                continue;
+            const NewmapCell* tile = map.cell(point.x + dx, point.y + dy, point.z);
+            if (tile->GroundSet >= eTerrainWater || (tile->is_trigger && tile->object_type_index != original)
+                || tile->type == HERO || tile->type == BOAT || tile->type == EVENT) {
+                if (dy == 1)
+                    continue;
+                return false;
+            }
+            int previous = obstacles.size();
+            bool blocked = false;
+            for (int i = 0; i < tile->ObjectCellList.size(); ++i) {
+                const NewmapCell::TObjectCell& part = tile->ObjectCellList[i];
+                int id = part.ObjectIndex;
+                if (id == original)
+                    continue;
+                if (id >= map.Objects.size() || map.Objects[id].TypeID >= map.ObjectTypes.size())
+                    return false;
+                const CObjectType& other = map.ObjectTypes[map.Objects[id].TypeID];
+                if (other.PassableMask[CObjectType::_getBitPos(part.CellX, part.CellY)])
+                    continue;
+                if (other.TriggerMask.any()) {
+                    blocked = true;
+                    break;
+                }
+                int j = 0;
+                while (j < obstacles.size() && obstacles[j] != id)
+                    ++j;
+                if (j == obstacles.size())
+                    obstacles.push_back(id);
+            }
+            if (blocked || (!tile->Passable && tile->object_type_index != original &&
+                            tile->ObjectCellList.empty())) {
+                if (dy != 1)
+                    return false;
+                obstacles.resize(previous);
+            } else if (dy == 1)
+                entry = true;
+        }
+    }
+    return entry;
+}
+
+bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask)
+{
+    if (!dragonTowns() || !who || who->playerOwner < 0 || !who->belongs_to_human() ||
+        cell->type != DRAGON_CITY || !cell->creature_bank_info.empty || !cell->is_trigger ||
+        cell->object_type_index < 0 || cell->object_type_index >= gpGame->worldMap.Objects.size())
+        return false;
+    int id = gpGame->townPool.size();
+    int faction = who->hero_class / 2;
+    if (faction < 0 || faction >= kNumTownTypes || id > 72)
+        return false;
+    std::vector<int> obstacles;
+    DragonTown e = { faction, id, castleSpace(point, cell->object_type_index, faction, obstacles) };
+    playerData& p = gpGame->player[who->playerOwner];
+    for (int i = 0; i < NUM_RESOURCES; ++i)
+        e.stock[i] = p.resources[i];
+    e.used = read(DragonNames, 0) & 65535;
+    e.roll = Random(0, 32767);
+    DragonTownResult r = {0};
+    if (!emit(e, r))
+        return false;
+    if (ask && r.message[0]) {
+        NormalDialog(r.message, r.build ? NORMAL_DIALOG_YESNO : NORMAL_DIALOG_DEFAULT,
+                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return false;
+    }
+    if (!r.build || !e.clear || id >= 48 || p.numTowns >= sizeof(p.towns) ||
+        !r.name[0] || (ask && !r.message[0]))
+        return false;
+    for (i = 0; i < NUM_RESOURCES; ++i)
+        if (p.resources[i] < r.price[i])
+            return false;
+
+    type_point gate(point.x - 1, point.y, point.z);
+    if (!replaceSite(cell, gate, TOWN, faction, id))
+        return false;
+    for (i = 0; i < obstacles.size(); ++i)
+        clearFootprint(gpGame->worldMap, obstacles[i]);
+    TownExtra setup;
+    setup.m_mapIdentifier = -1;
+    setup.playerOwner = who->playerOwner;
+    setup.bCustomBuildings = setup.bCustomArmies = setup.bCustomName = 1;
+    setup.cName = r.name;
+    setup.townType = faction;
+    setup.BuildingDisabledMask = 0;
+    // TownExtra is indexed by the editor's slot, not the in-game ID.
+    setup.BuildingBuiltMask = 0;
+    for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; ++i) {
+        int building = g_eventBuildingIds[faction][i];
+        if (building == TAVERN_ID ||
+            (building >= MAGE_GUILD_ID && building < MAGE_GUILD_ID + r.guild) ||
+            (building >= CASTLE_FORT_ID && building < CASTLE_FORT_ID + r.fort))
+            setup.BuildingBuiltMask |= bitNumber[i];
+    }
+    setup.HasFort = r.fort != 0;
+    setup.bIsGrouped = 0;
+    setup.townArmy.Initialize();
+
+    gpGame->townPool.resize(id + 1);
+    town& city = gpGame->townPool[id];
+    city.mapX = gate.x;
+    city.mapY = gate.y;
+    city.mapZ = gate.z;
+    city.id = (signed char)id;
+    city.threatening_heroes = 0;
+    city.summoningPopulation = 0;
+    city.cName = setup.cName;
+    city.initialize(&setup);
+    for (i = 0; i < NUM_RESOURCES; ++i)
+        p.resources[i] -= r.price[i];
+    store(DragonNames, 0, r.names);
     return true;
 }
 

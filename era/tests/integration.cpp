@@ -12,6 +12,7 @@
 #include "findpath.h"
 #include "era.h"
 #include "era_sites.h"
+#include "initialize.h"
 #include "era_randomizer.h"
 #include "era_inventory.h"
 #include "era_factions.h"
@@ -1036,6 +1037,80 @@ static void checkRandomRules()
     }
 }
 
+static void checkDragonTowns()
+{
+    NewfullMap& map = gpGame->worldMap;
+    check(Era::hasTemplate(TOWN, eTownCastle) && Era::hasTemplate(DRAGON_CITY, 0), "town templates");
+    if (!Era::hasTemplate(TOWN, eTownCastle) || !Era::hasTemplate(DRAGON_CITY, 0))
+        return;
+    CSprite blank("town", RType_advobj, 160, 96);
+    int base = map.ObjectTypes.size();
+    for (int i = 0; i < base; ++i)
+        map.Sprites.push_back(&blank);
+    for (i = 0; i < 2; ++i) {
+        CObjectType& shape = *map.get_type(i ? TOWN : DRAGON_CITY, 0);
+        shape.Width = 5;
+        shape.Height = 3;
+        shape.PlacementMask.set();
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(CObjectType::_getBitPos(i ? 2 : 1, 0));
+        shape.PassableMask.set();
+        for (int x = 0; x < (i ? 5 : 3); ++x)
+            shape.PassableMask.reset(CObjectType::_getBitPos(x, 0));
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    int id = map.Objects.size();
+    type_point visit(27, 24, 0);
+    map.Objects.push_back(CObject(28, 24, 0, base, 0));
+    map.PlaceObject(id, true);
+    NewmapCell* source = gpGame->get_cell(visit);
+    source->creature_bank_info.empty = true;
+    hero* builder = gpGame->GetHero(eHeroAlagar);
+    builder->playerOwner = 0;
+    builder->hero_class = eClassCleric;
+    playerData& p = gpGame->player[0];
+    long balance[NUM_RESOURCES];
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        balance[i] = p.resources[i];
+        p.resources[i] = 50;
+    }
+    for (i = 24; i <= 28; ++i) {
+        NewmapCell* entrance = map.cell(i, 25, 0);
+        entrance->GroundSet = eTerrainWater;
+        entrance->Passable = true;
+        entrance->type = NOTHING;
+        entrance->is_trigger = false;
+    }
+    p.resources[GOLD] = 30000;
+    check(!Era::buildTown(builder, source, visit, false) && p.resources[GOLD] == 30000 &&
+          source->type == DRAGON_CITY && gpGame->townPool.empty(), "no access below Dragon Utopia");
+    map.cell(26, 25, 0)->GroundSet = eTerrainDirt;
+    --p.resources[GOLD];
+    check(!Era::buildTown(builder, source, visit, false) && p.resources[WOOD] == 50 &&
+          gpGame->townPool.empty(), "no partial cost on construction failure");
+    ++p.resources[GOLD];
+    bool built = Era::buildTown(builder, source, visit, false);
+    check(built && gpGame->townPool.size() == 1 && p.numTowns == 1 &&
+          p.resources[GOLD] == 0 && p.resources[GEMS] == 30, "construct Dragon Town");
+    if (built) {
+        town& city = gpGame->townPool.back();
+        check(city.townType == eTownCastle && city.playerOwner == 0 && city.mageLevel == 3 &&
+              city.HasBuilding(CASTLE_CASTLE_ID, false) && city.HasBuilding(TAVERN_ID, false) &&
+              !city.HasBuilding(DWELLING_0_ID, false) && !city.get_army().HasCreatures(),
+              "castle, third guild and no defenders");
+        check(city.mapX == 26 && city.mapY == 24 && map.cell(26, 24, 0)->type == TOWN &&
+              map.cell(26, 24, 0)->object_type_index == id && map.cell(26, 24, 0)->extraInfo == city.id,
+              "realigned town entrance and ID");
+    }
+    map.Sprites.clear();
+    builder->playerOwner = -1;
+    p.numTowns = 0;
+    gpGame->townPool.clear();
+    memcpy(p.resources, balance, sizeof(balance));
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1057,6 +1132,7 @@ int __cdecl main()
         check(InitializeSpellTraitsTable(), "spells");
         check(initialize_ballistics_table(), "movement table");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
+        initialize_game_data();
     }
     startingPlayers();
     Era::beginScenario(false);
@@ -1096,6 +1172,7 @@ int __cdecl main()
     if (data) checkEconomy();
     if (data) checkSites();
     if (data) checkFactions();
+    if (data) checkDragonTowns();
     if (data) checkMonsters();
     if (data) checkEquipment();
     if (data) checkMovement();

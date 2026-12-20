@@ -3572,6 +3572,12 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case DRAGON_CITY:
         do_event_dragon_city(current_hero, cell, point, human_player);
+        if (human_player && current_hero->playerOwner == giCurPlayer &&
+            cell->creature_bank_info.empty && Era::buildTown(current_hero, cell, point, true)) {
+            gpGame->SetupAdjacentMons();
+            type_point gate(point.x - 1, point.y, point.z);
+            TeleportTo(current_hero, gate, NULL, false, true, false);
+        }
         break;
     case BORDER_GATE:
         DoEventBorderGate(point, cell, human_player);

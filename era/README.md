@@ -120,6 +120,13 @@ the item enters the backpack. The curse skips that lock if the pack is
 full. A displaced artifact stays in the pack when the seal expires.
 Random growth is drawn once, paired by dwelling and saved per creature.
 
+Dragon Towns offers a Castle and third-level Mage Guild to a human hero
+after clearing or revisiting a Dragon Utopia. It checks the castle's
+blocking mask and at least one open approach from the south. The native
+town initializer handles ownership, buildings, spells and garrison.
+The new town uses its faction's normal castle appearance. Decorative
+stump and log placement is omitted.
+
 Only gameplay outcomes, thresholds and displayed text are compared in the
 headless checks. UI layout, animations, sounds and the global random draw
 order can differ. The comparison suite does not execute the old ERM engine.

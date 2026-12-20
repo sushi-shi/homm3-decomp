@@ -19,6 +19,8 @@ bool covered(const hero* who);
 void startSiege(hero* attacker, const town* site);
 void endSiege(hero* attacker, hero* defender);
 int siegePenalty(const hero* who);
+bool dragonTowns();
+bool buildTown(hero* who, NewmapCell* cell, const type_point& point, bool ask);
 bool seedSites();
 void seedSite(NewmapCell* cell, const type_point& point);
 bool harvest(NewmapCell* cell, int visitor, bool visible);
