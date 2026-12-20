@@ -1,5 +1,6 @@
 #include "era_profile.h"
 #include "expansion.h"
+#include "gzfile.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -132,6 +133,35 @@ const char* fileDirectory(const char* directory)
             return g_generated;
     }
     return directory;
+}
+
+PendingSave::PendingSave(const char* destination)
+    : m_destination(destination)
+{
+    // Use the slot's own directory so replacement never crosses volumes.
+    const char* slash = strrchr(destination, '\\');
+    if (!slash || slash == destination || slash - destination >= MAX_PATH - 14)
+        throw TGzFile::TOpenFailure();
+    char directory[MAX_PATH];
+    memcpy(directory, destination, slash - destination);
+    directory[slash - destination] = 0;
+    if (!GetTempFileNameA(directory, "H3S", 0, m_temp))
+        throw TGzFile::TOpenFailure();
+}
+
+PendingSave::~PendingSave()
+{
+    if (m_temp[0])
+        DeleteFileA(m_temp);
+}
+
+bool PendingSave::commit(TGzFile& file)
+{
+    if (!file.close() || !MoveFileExA(m_temp, m_destination,
+                                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        return false;
+    m_temp[0] = 0;
+    return true;
 }
 
 bool savePath(char (&path)[MAX_PATH], const char* filename)

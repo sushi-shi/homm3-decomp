@@ -278,17 +278,65 @@ static bool completeSaveStream(const char* filename)
     try {
         TGzFile file(path, "rb");
         char block[8192];
-        unsigned count;
+        unsigned count = file.read(block, sizeof(block));
+        if (!count)
+            return false;
         do {
-            count = file.read(block, sizeof(block));
             if (count > sizeof(block))
                 return false;
+            count = file.read(block, sizeof(block));
         } while (count != 0);
         // zlib 1.1.3 reports a checksum failure on the next read.
         return file.read(block, 1) == 0;
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
+}
+
+static void checkFailedSave()
+{
+    char path[MAX_PATH], work[MAX_PATH];
+    if (!Era::savePath(path, "Quick.GM1")) {
+        check(false, "resolve the existing save for failed replacements");
+        return;
+    }
+    {
+        Era::PendingSave pending(path);
+        strcpy(work, pending.path());
+        TGzFile file(work, "wb6");
+        file.write("partial", 7);
+        // A serializer failed before it could finish the new game.
+    }
+    check(GetFileAttributesA(work) == (DWORD)-1 && completeSaveStream("Quick.GM1"),
+          "abandoning a partial save removes its file and preserves the old slot");
+
+    {
+        Era::PendingSave pending(path);
+        strcpy(work, pending.path());
+        // Force a write failure without exhausting the player's storage.
+        TGzFile file(work, "rb");
+        check(file.write("partial", 7) == 0 && file.write("more", 4) == 0 && !pending.commit(file),
+              "a failed stream cannot publish a later write or a successful close");
+    }
+    check(GetFileAttributesA(work) == (DWORD)-1 && completeSaveStream("Quick.GM1"),
+          "a failed write leaves a complete slot and no temporary file");
+
+    HANDLE reader = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (reader == INVALID_HANDLE_VALUE) {
+        check(false, "lock an existing slot against replacement");
+        return;
+    }
+    {
+        Era::PendingSave pending(path);
+        strcpy(work, pending.path());
+        TGzFile file(work, "wb6");
+        check(file.write("finished", 8) == 8 && !pending.commit(file),
+              "a locked destination rejects even a complete replacement");
+    }
+    CloseHandle(reader);
+    check(GetFileAttributesA(work) == (DWORD)-1 && completeSaveStream("Quick.GM1"),
+          "a rejected replacement leaves the original slot readable");
 }
 
 static bool inspectArmy(const char* owner, int index, const armyGroup& group)
@@ -455,8 +503,11 @@ static void createProfileSaves(const std::string& longest)
     char slot[] = "Quick";
     gpCurPlayer->resources[GOLD] = 8888;
     check(Era::saveGame(Era::Autosave), "quick_savings handles a day-five autosave");
+    check(gpGame->SaveGame(slot, true, true, false, false) && completeSaveStream("Quick.GM1"),
+          "write a profile game at compression level zero");
     gpCurPlayer->resources[GOLD] = 1234;
-    check(gpGame->SaveGame(slot, true, true, true, false), "write complete profile game");
+    check(gpGame->SaveGame(slot, true, true, true, false), "replace a complete profile game");
+    checkFailedSave();
     gpCurPlayer->resources[GOLD] = 2345;
     gpGame->is_tutorial = true;
     strcpy(suffix, ".TGM");

@@ -2930,6 +2930,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
         strcpy(cBuf2, filename);
     }
 
+    char previousName[sizeof(gpGame->cGameFilename)];
+    memcpy(previousName, gpGame->cGameFilename, sizeof(previousName));
     if (xferFile) {
         if (strlen(".\\DATA\\") + strlen(cBuf2) >= sizeof(cBuf))
             return false;
@@ -2947,25 +2949,18 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     }
 
     DEBUG_TRACE(("Saving file [%s]", cBuf));
-    const char* compression =
-        "wb6+";
-    if (!compressIt)
-        compression = "wb0+";
-
+    bool complete = false;
     try {
-        TGzFile outfile(cBuf, compression);
-        if (Save(&outfile) != 0) {
-            NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
-                                       filename).c_str(), NORMAL_DIALOG_DEFAULT,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-            return false;
-        }
+        Era::PendingSave pending(cBuf);
+        TGzFile outfile(pending.path(), compressIt ? "wb6+" : "wb0+");
+        complete = Save(&outfile) == 0 && pending.commit(outfile);
     } catch (const TGzFile::TOpenFailure&) {
-        NormalDialog(
-            format_string(
-                (*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
-                filename).c_str(),
-            NORMAL_DIALOG_DEFAULT);
+        complete = false;
+    }
+    if (!complete) {
+        memcpy(gpGame->cGameFilename, previousName, sizeof(previousName));
+        NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
+                                   filename).c_str(), NORMAL_DIALOG_DEFAULT);
         return false;
     }
     saveGameTimer.stop();
