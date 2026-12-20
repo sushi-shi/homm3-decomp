@@ -336,7 +336,9 @@ ERA_API void* __cdecl EraOpenV1(unsigned schema, const char* pack, const char* p
 {
     fail(error, "");
     if (schema != schemaId || !pack || !profile || !error) {
-        fail(error, "invalid arguments or game and runtime schema differ");
+        if (error)
+            std::snprintf(error->text, sizeof(error->text),
+                          "invalid arguments or game and runtime schema differ (%s)", schemaMarker);
         return nullptr;
     }
     try {

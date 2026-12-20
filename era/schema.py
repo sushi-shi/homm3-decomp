@@ -953,7 +953,9 @@ def generate():
     sdk.extend(["}", "", "return {}"])
     manifest = "\n".join(header + metadata + sdk).encode()
     version = hashlib.sha256(manifest).hexdigest()[:8]
-    header.extend([f"const unsigned schemaId = 0x{version}u;", "}", "#pragma pack(pop)", "#endif"])
+    # Keep a readable compatibility marker in each binary for offline bundling.
+    header.extend([f"const unsigned schemaId = 0x{version}u;",
+                   f'const char schemaMarker[] = "H3ERA-SCHEMA:{int(version,16)}";', "}", "#pragma pack(pop)", "#endif"])
     return {f: "\n".join(lines) + "\n" for f, lines in
             (("era_events.h", header), ("era_fields.inc", metadata), ("api.luau", sdk))}
 

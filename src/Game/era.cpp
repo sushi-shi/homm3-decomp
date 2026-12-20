@@ -110,8 +110,10 @@ static bool openRuntime()
     }
     Error error;
     g_runtime = open(schemaId, pack, config, report, &error);
-    if (!g_runtime)
+    if (!g_runtime) {
+        report(schemaMarker);
         report(error.text);
+    }
     return g_runtime != NULL;
 }
 
