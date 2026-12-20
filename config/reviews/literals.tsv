@@ -193,8 +193,6 @@ src/Game/ai_player.cpp	bound	6	*GetNumArmies() < 6*	one free slot of the seven a
 src/Game/ai_player.cpp	bound	*	*[[]resource] < *	an adventure-AI trade reserve in resource units (heuristic)
 src/Game/ai_player.cpp	bound	10	*resources[[]WOOD] < 10*	an adventure-AI reserve in resource units before it builds (heuristic)
 src/Game/ai_player.cpp	bound	[98]	*abs(path[[]i].* - start_point.*) > [98]*	the adventure screen's view radius in tiles (heuristic for a visible stop)
-src/Game/cmbtmgr.cpp	bound	25	*i < 25 && *hex != -1*	the capacity of an obstacle's blocked-hex list (TObstacleTraits::m_blockedSquares[25], Dreamcast 25 entries)
-src/Game/cmbtmgr.cpp	bound	0x12	if (hex < 0x12)	obstacle placement skips the first grid row and the next row's edge column (hex 18 is the first legal anchor)
 src/Game/cmbtmgr.cpp	bound	1[45]	*GridX(*) > 15*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
 src/Game/cmbtmgr.cpp	bound	14	*cellColumn >= 14*	obstacle placement keeps clear of the grid's edge columns (the two outer columns of 17 are the armies' start columns)
 src/Game/cmbtmgr.cpp	bound	10	if (depth < 10) {	the slanted band at the top of a 42-pixel hex row: above ten pixels the column decides the hex
