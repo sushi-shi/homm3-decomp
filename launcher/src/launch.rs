@@ -111,10 +111,11 @@ fn folder(path: &Path, label: &str, report: &mut Report) -> Option<Directory> {
 
 enum Image {
     Game,
-    Dll,
+    Runtime,
+    Media,
 }
 
-fn image(path: &Path, kind: Image) -> io::Result<()> {
+fn image(path: &Path, kind: Image) -> io::Result<Option<u32>> {
     let mut file = File::open(path)?;
     let mut header = [0; 64];
     file.read_exact(&mut header)?;
@@ -125,16 +126,19 @@ fn image(path: &Path, kind: Image) -> io::Result<()> {
     if &header[..2] != b"MZ"
         || &pe[..6] != b"PE\0\0\x4c\x01"
         || &pe[24..26] != b"\x0b\x01"
-        || (pe[23] & 0x20 != 0) != matches!(kind, Image::Dll)
+        || (pe[23] & 0x20 != 0) != matches!(kind, Image::Runtime | Image::Media)
     {
         return Err(io::Error::other("expected a 32-bit Windows file"));
     }
+    if matches!(kind, Image::Media) {
+        return Ok(None);
+    }
+    let mut bytes = Vec::new();
+    file.take(32 * 1024 * 1024).read_to_end(&mut bytes)?;
     if matches!(kind, Image::Game) {
         // Old source builds only read era.cfg beside the executable and
         // would silently use the base game's saves. Require the Win32
         // environment key used by the profiled build before starting it.
-        let mut bytes = Vec::new();
-        file.take(32 * 1024 * 1024).read_to_end(&mut bytes)?;
         let key = "H3ERA_PROFILE\0"
             .encode_utf16()
             .flat_map(u16::to_le_bytes)
@@ -143,7 +147,49 @@ fn image(path: &Path, kind: Image) -> io::Result<()> {
             return Err(io::Error::other("update H3ERA.EXE for separate saves"));
         }
     }
-    Ok(())
+    const KEY: &[u8] = b"H3ERA-SCHEMA:";
+    let Some(offset) = bytes.windows(KEY.len()).position(|w| w == KEY) else {
+        return Ok(None);
+    };
+    let value = &bytes[offset + KEY.len()..];
+    let id = value
+        .iter()
+        .take(11)
+        .position(|&b| b == 0)
+        .and_then(|n| std::str::from_utf8(&value[..n]).ok())
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| io::Error::other("invalid script API identifier"))?;
+    Ok(Some(id))
+}
+
+fn inspect_build(dir: &Directory, report: &mut Report) {
+    report.pack = dir.file("era.pack");
+    if !report.pack.is_file() {
+        report
+            .problems
+            .push("Place era.pack beside H3ERA.EXE.".into());
+    }
+    let mut ids = Vec::new();
+    for (name, kind) in [("H3ERA.EXE", Image::Game), ("EraLuau.dll", Image::Runtime)] {
+        match image(&dir.file(name), kind) {
+            Ok(id) => ids.push(id),
+            Err(e) => report.problems.push(format!("Cannot use {name} ({e}).")),
+        }
+    }
+    if let [game, runtime] = ids.as_slice() {
+        let header_matches = |id| {
+            let header = format!("ERA-LUAU-1 {id}\n");
+            let mut bytes = vec![0; header.len()];
+            File::open(&report.pack)
+                .and_then(|mut file| file.read_exact(&mut bytes))
+                .is_ok()
+                && bytes == header.as_bytes()
+        };
+        if game != runtime || (report.pack.is_file() && game.is_some_and(|id| !header_matches(id)))
+        {
+            report.problems.push("Script API versions differ. Use H3ERA.EXE, EraLuau.dll and era.pack from one release.".into());
+        }
+    }
 }
 
 const DATA: [&str; 8] = [
@@ -241,17 +287,7 @@ fn plan(settings: &Settings) -> Result<(Report, Command), Report> {
     let game = folder(&settings.game, "H3ERA", &mut report);
     let assets = folder(&settings.assets, "Complete installation", &mut report);
     if let Some(dir) = &game {
-        report.pack = dir.file("era.pack");
-        if !report.pack.is_file() {
-            report
-                .problems
-                .push("Place era.pack beside H3ERA.EXE.".into());
-        }
-        for (name, kind) in [("H3ERA.EXE", Image::Game), ("EraLuau.dll", Image::Dll)] {
-            if let Err(e) = image(&dir.file(name), kind) {
-                report.problems.push(format!("Cannot use {name} ({e})."));
-            }
-        }
+        inspect_build(dir, &mut report);
     }
     if let Some(dir) = &assets {
         inspect_assets(dir, &mut report);
@@ -265,10 +301,10 @@ fn plan(settings: &Settings) -> Result<(Report, Command), Report> {
         if !file.is_file() {
             file = assets.file(name);
         }
-        match image(&file, Image::Dll) {
+        match image(&file, Image::Media) {
             Err(e) if e.kind() == io::ErrorKind::NotFound => missing.push(name),
             Err(e) => report.problems.push(format!("Cannot use {name} ({e}).")),
-            Ok(()) => (),
+            Ok(_) => (),
         }
     }
     if !missing.is_empty() {

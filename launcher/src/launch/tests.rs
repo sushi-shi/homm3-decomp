@@ -13,6 +13,7 @@ fn pe(dll: bool) -> Vec<u8> {
     if !dll {
         bytes.extend("H3ERA_PROFILE\0".encode_utf16().flat_map(u16::to_le_bytes));
     }
+    bytes.extend(b"H3ERA-SCHEMA:1\0");
     bytes
 }
 
@@ -86,6 +87,21 @@ fn discovery_and_preflight_handle_mixed_case_and_mod_roots() {
         assert_eq!(report.installed, [Asset::Wog, Asset::EraScripts]);
         fs::write(data.join("TarnumWL.pcx"), []).unwrap();
         assert!(inspect(s).installed.contains(&Asset::Chronicles));
+    });
+}
+
+#[test]
+fn mixed_builds_produce_one_diagnostic_before_play() {
+    fixture(|storage, s| {
+        let mut runtime = pe(true);
+        let last = runtime.len() - 2;
+        runtime[last] = b'2';
+        fs::write(s.game.join("EraLuau.dll"), runtime).unwrap();
+        let issues = inspect(s).problems;
+        assert_eq!(issues.len(), 1);
+        assert!(issues[0].contains("Script API versions differ"));
+        assert!(prepare_command(storage, s, "").is_err());
+        assert!(!storage.profile_dir(s.current()).exists());
     });
 }
 
@@ -173,7 +189,7 @@ fn wine_game_preflight() {
     fixture(|storage, s| {
         let build = Path::new(env!("CARGO_MANIFEST_DIR")).join("../build");
         let integration = build.join("integration");
-        image(&build.join("src/Game/H3ERA.EXE"), Image::Game).unwrap();
+        let game_id = image(&build.join("src/Game/H3ERA.EXE"), Image::Game).unwrap();
         fs::copy(
             integration.join("EraIntegration.exe"),
             s.game.join("h3era.Exe"),
@@ -191,13 +207,13 @@ fn wine_game_preflight() {
         }
         let pack = s.game.join("era.pack");
         let catalog = Catalog::read(&pack).unwrap();
+        assert_eq!(game_id, Some(catalog.schema));
         let installed = inspect(s).installed;
         // Closing the child handle is sufficient. Wine's background
         // services can retain inherited pipes long after the child exits.
-        let run = |settings: &Settings, cfg: &str| {
+        let run = |mut command: Command| {
             let path = storage.root().join("probe.txt");
-            let status = prepare_command(storage, settings, cfg)
-                .unwrap()
+            let status = command
                 .arg("--check-profile")
                 .stdout(File::create(&path).unwrap())
                 .stderr(std::process::Stdio::null())
@@ -218,7 +234,7 @@ fn wine_game_preflight() {
                 s.add(preset.title(), entries).unwrap();
                 "modded"
             };
-            let (status, output) = run(s, &cfg);
+            let (status, output) = run(prepare_command(storage, s, &cfg).unwrap());
             assert!(status.success(), "{preset:?}: {status}, {output}");
             let dir = storage.profile_dir(s.current());
             let name = windows_folder(&dir, 187).unwrap();
@@ -244,12 +260,14 @@ fn wine_game_preflight() {
 
         // If a valid pack from another build replaces the original, the
         // Windows preflight must refuse to start with silent rule changes.
+        let cfg = catalog.config(&s.current().entries, &installed).unwrap();
+        let checked = prepare_command(storage, s, &cfg).unwrap();
         let mut bytes = fs::read(&pack).unwrap();
         let digit = b"ERA-LUAU-1 ".len();
         bytes[digit] = if bytes[digit] == b'1' { b'2' } else { b'1' };
         fs::write(pack, bytes).unwrap();
-        let cfg = catalog.config(&s.current().entries, &installed).unwrap();
-        let (status, output) = run(s, &cfg);
+        assert!(prepare_command(storage, s, &cfg).is_err());
+        let (status, output) = run(checked);
         assert_eq!(status.code(), Some(3), "{output}");
         let dir = storage.profile_dir(s.current());
         assert!(!dir.join("playing.lock").exists());
