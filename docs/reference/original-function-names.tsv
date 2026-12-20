@@ -3165,6 +3165,16 @@ THeroPropsSheet	_getPSecSkillsPage	getPSecSkillsPage		renamed	loki	Loki h3maped 
 THeroPropsSheet	_getPArtifactsPage	getPArtifactsPage		renamed	loki	Loki h3maped getPArtifactsPage__15THeroPropsSheet	include/Editor/HeroPropsSheet.h:55
 TMapSpecsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__24TMapSpecsTimedEventsPageUi (body equal apart from GTK)	src/Editor/MapSpecsTimedEventsPage.cpp:48
 TTownPropsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__25TTownPropsTimedEventsPageUi (body equal apart from GTK)	src/Editor/TownPropsTimedEventsPage.cpp:41
+TMapSpecsRumorsPage	OnSelChangeRumorsList	OnSelChangeRumorListbox		renamed	loki	Loki h3maped OnSelChangeRumorListbox__19TMapSpecsRumorsPage (the same handler of the same page)	src/Editor/MapSpecsRumorsPage.cpp:159
+TMapSpecsRumorsPage	OnSelCancelRumorsList	OnSelCancelRumorListbox		renamed	loki	Loki h3maped OnSelCancelRumorListbox__19TMapSpecsRumorsPage (the same handler of the same page)	src/Editor/MapSpecsRumorsPage.cpp:166
+TMapSpecsRumorsPage	OnDblClkRumorsList	OnDblclkRumorListbox		renamed	loki	Loki h3maped OnDblclkRumorListbox__19TMapSpecsRumorsPage (the same handler of the same page)	src/Editor/MapSpecsRumorsPage.cpp:173
+TTownPropsTimedEventsPage	OnSelChangeEventsList	OnSelChangeEventList		renamed	loki	Loki h3maped OnSelChangeEventList__25TTownPropsTimedEventsPage (the same handler of the same page)	src/Editor/TownPropsTimedEventsPage.cpp:217
+TTownPropsTimedEventsPage	OnSelCancelEventsList	OnSelCancelEventList		renamed	loki	Loki h3maped OnSelCancelEventList__25TTownPropsTimedEventsPage (the same handler of the same page)	src/Editor/TownPropsTimedEventsPage.cpp:236
+TTownPropsTimedEventsPage	OnDblClkEventsList	OnDblClkEventList		renamed	loki	Loki h3maped OnDblClkEventList__25TTownPropsTimedEventsPage (the same handler of the same page)	src/Editor/TownPropsTimedEventsPage.cpp:245
+TTownPropsGeneralPage	OnAddHeroButton	OnVisitingAddButton		renamed	loki	Loki h3maped OnVisitingAddButton__21TTownPropsGeneralPage (the same handler of the same page)	src/Editor/TownPropsGeneralPage.cpp:238
+TTownPropsGeneralPage	OnEditHeroButton	OnVisitingEditButton		renamed	loki	Loki h3maped OnVisitingEditButton__21TTownPropsGeneralPage (the same handler of the same page)	src/Editor/TownPropsGeneralPage.cpp:266
+TTownPropsGeneralPage	OnRemoveHeroButton	OnVisitingRemoveButton		renamed	loki	Loki h3maped OnVisitingRemoveButton__21TTownPropsGeneralPage (the same handler of the same page)	src/Editor/TownPropsGeneralPage.cpp:295
+TEditTimedEventGeneralPage	OnChangeNameEdit	OnChangeEventNameEdit		renamed	loki	Loki h3maped OnChangeEventNameEdit__26TEditTimedEventGeneralPage (the same handler of the same page)	src/Editor/EditTimedEventGeneralPage.cpp:205
 army	doHydraAttack	DoHydraAttack	-	renamed	census	DC CodeView method army::DoHydraAttack (no procedure: inline or never emitted)	include/Game/army.h:973
 army	resetPath	ResetPath	-	renamed	census	DC CodeView method army::ResetPath (no procedure: inline or never emitted)	include/Game/army.h:873
 army	validRange	ValidRange	-	renamed	census	DC CodeView method army::ValidRange (no procedure: inline or never emitted)	include/Game/army.h:877
