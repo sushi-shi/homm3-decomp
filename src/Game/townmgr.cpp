@@ -744,26 +744,19 @@ DATA(0x006aa9d8) int castleOpen;
 DATA(0x006aaa5c) bool townCheat = false;
 
 // The fort and Portal of Summoning share the recruitment window.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa54) static recruitUnit* g_buyCreatureWindow;
 
 // The caller sets the hiring mode. The chooser leaves the selected hero
 // for DoMapTavern or DoTownTavern to hire after the dialog closes.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa9ec) static heroWindow* g_tavernDialog;
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa48) static int g_tavernOnMap;
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa628) static hero* g_tavernRecruit;
 
 // The tavern opens the thieves' guild.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa62c) static TThievesGuildWindow* g_guildDialog;
 
 // DoBlacksmith and DoShipyard each own a modal window.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa620) static TBlacksmithWindow* g_blacksmithBuyWindow;
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 
 // The guild skips eliminated players. Each visible column stores the
@@ -773,16 +766,12 @@ DATA(0x006aa9b0) static TShipWindow* g_shipyardWnd;
 // Evidence: Complete folds HERO_P0 and CREATURE_P0 into the bases 0x6a9e00
 // and 0x6a98ec for hero IDs and slots. The army initializer at
 // 0x5c2e00 precedes blacksmithArtifactType's at 0x5c2e20.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa9b8) static int g_guildBestHeroIndex[kNumPlayers];
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa660) static armyGroup g_guildBestCreatureStacks[kNumPlayers];
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aa634) static int g_guildBestStackIndices[kNumPlayers];
 
 // FindTown gives the selected town's position in the local player's
 // list. The locator and arrow keys change that position.
-// FLAGGED FOR CLEANUP (private name inferred from use and .bss order)
 DATA(0x006aaa50) static int g_activeTownSlot;
 
 // CycleOutline and SetCommandAndText select the outline for townObject::Draw.
