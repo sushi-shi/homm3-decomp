@@ -177,7 +177,8 @@ def playing(app, preset, output):
         try:
             launcher = focus("ERA Launcher")
             time.sleep(1)
-            click(PRESETS[preset], 52, launcher)
+            if preset is not None:
+                click(PRESETS[preset], 52, launcher)
             click(113, 590, launcher)
             focus("Heroes of Might and Magic III")
             time.sleep(5)
@@ -231,7 +232,7 @@ def select_entry():
     click(486, 551)  # Begin with the only map or save
 
 
-def first_turn(out):
+def new_scenario(out):
     click(632, 73)   # New Game
     select_entry()
     # The scenario intro has a black inner border and an illuminated OK
@@ -242,6 +243,10 @@ def first_turn(out):
         time.sleep(.25)
     key("Return", 3)
     capture(out / "day-one.png")
+
+
+def first_turn(out):
+    new_scenario(out)
     popup(238, 150, out / "neutral.png")
     popup(637, 485, out / "army.png")
     click(305, 343)  # Set a path to the ore and walk it
@@ -250,6 +255,24 @@ def first_turn(out):
     capture(out / "ore.png")
     key("Return")
     key("Escape")
+
+
+def open_fort_panel(x, y, border_y, name):
+    # The Fort and Recruit Goblins each draw a bright horizontal rule
+    # at a different height. Click only until the expected panel appears.
+    deadline = time.monotonic() + 20
+    retry = 0
+    start = (border_y // 4) * 200
+    while True:
+        pixels = sample()
+        if sum(v > 153 for v in pixels[start + 148 // 4:start + 620 // 4]) > 105:
+            time.sleep(.25)
+            return
+        require(time.monotonic() < deadline, f"{name} did not open")
+        if time.monotonic() >= retry:
+            click(x, y)
+            retry = time.monotonic() + 2
+        time.sleep(.25)
 
 
 def recruit(out, saved_map):
@@ -266,8 +289,8 @@ def recruit(out, saved_map):
     click(766, 226)
     click(766, 226)  # Oslo
     time.sleep(2)
-    click(493, 194)  # Fort
-    click(148, 121)  # Goblin Barracks
+    open_fort_panel(493, 194, 148, "Fort")
+    open_fort_panel(76, 84, 384, "Recruit Goblins")
     click(301, 344)  # Maximum
     capture(out / "purchase.png")
     click(380, 345)
@@ -428,6 +451,67 @@ def play(args, preset):
           flush=True)
 
 
+def play_menus(args):
+    out = args.output / "Menus"
+    out.mkdir()
+    home = Path(os.environ["HOME"]) / out.name
+    home.mkdir()
+    os.environ["H3ERA_HOME"] = str(home)
+    # This profile exercises optional shortcuts that the presets do not enable.
+    entries = [["advanced_classes", 9], ["gem_town", 1], ["trainer_tile_hint", 0],
+               ["trainer", 1], ["quick_savings", 1]]
+    settings = dict(active=0, game=str(args.app), assets=os.environ["H3ERA_ASSETS_DIR"],
+                    wine="wine", wine_display="desktop",
+                    profiles=[dict(id=1, name="Menus", entries=entries)])
+    (home / "launcher.json").write_text(json.dumps(settings))
+    with playing(args.app, None, out):
+        new_scenario(out)
+        profile, = (home / "profiles").iterdir()
+        key("s", 2)
+        adventure = sample()
+        key("alt+F2", 2)
+        capture(out / "roster.png")
+        roster = sample()
+        require(changed(adventure, roster) > .4, "Alt+F2 did not open the Trainer roster")
+        shutil.copyfile(profile / "Games" / "1.GM1", out / "turn-0.GM1")
+        key("8")
+        capture(out / "more.png")
+        more = sample()
+        require(changed(adventure, more) > .4 and changed(roster, more) > .006,
+                "The eighth entry did not open More options")
+        key("Escape")
+        require(changed(adventure, sample()) < .1, "Trainer roster did not close")
+        click(766, 226)
+        click(766, 226)  # Enter Oslo before its visiting hero moves
+        time.sleep(2)
+        key("grave")
+        capture(out / "commands.png")
+        key("3")  # Time Market
+        key("1")  # First known skill
+        capture(out / "market.png")
+        key("1")  # One attempt, regardless of success
+        capture(out / "paid.png")
+        key("Escape")
+        key("Escape")
+        require(changed(adventure, sample()) < .1, "Town did not close after one attempt")
+        end_turn(out, 1)
+    enabled = {name for name, _ in entries}
+    _, changes = coverage(profile, out, "game", enabled)
+    expected = {("trainer", "onScreenInput"), ("trainer", "onEditDialog"),
+                ("gem_town", "onScreenInput"), ("quick_savings", "onSave"),
+                ("advanced_classes", "onTownMenu"), ("advanced_classes", "onTownCommand"),
+                ("advanced_classes", "onTimeMarket")}
+    require(expected <= changes, f"Missing menu actions: {expected - changes}")
+    snapshot(profile, 1, out, 1)
+    before, after = [inspect(args.probe, profile, out, i) for i in (0, 1)]
+    require(before["date"] == after["date"] == "1,1,1", "Unexpected day after town visit")
+    stock = numbers(before, "stock")
+    stock[6] -= 1000
+    require(numbers(after, "stock") == stock, "Time Market charged the wrong amount")
+    coverage(home / "reader", out, "reader", enabled)
+    print("Menus passed with the eighth Trainer entry and one 1,000-gold attempt", flush=True)
+
+
 def creature_fixture(args, root):
     # Exercise the real map conversion and sprite lookup with a known guard.
     # Only the temporary copy has a deterministic wandering monster choice.
@@ -484,6 +568,9 @@ def isolated(args):
     prefs.write_text("REGEDIT4\n\n[HKEY_CURRENT_USER\\Software\\H3ERA]\n" +
                      "".join(f'"{key}"=dword:{value:08x}\n' for key, value in settings.items()))
     command("wine", "regedit", "/S", prefs, timeout=90)
+    if args.menus:
+        play_menus(args)
+        return
     for preset in dict.fromkeys(args.preset or PRESETS):
         print(f"Playing {preset}", flush=True)
         play(args, preset)
@@ -494,10 +581,13 @@ def main():
     for name in ("app", "assets", "resources", "probe", "output"):
         parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
     parser.add_argument("--preset", action="append", choices=PRESETS)
+    parser.add_argument("--menus", action="store_true", help="Test the optional Trainer and town menus")
     parser.add_argument("--week", action="store_true", help="Continue through the first weekly growth")
     parser.add_argument("--test-creature", choices=(173, 196), type=int,
                         help="Use a temporary WoG placement rule to reproduce an expansion popup")
     args = parser.parse_args()
+    if args.menus and (args.week or args.test_creature is not None or args.preset):
+        parser.error("--menus uses its own profile and a single turn")
     if args.test_creature is not None:
         if args.preset and args.preset != ["WoG"]:
             parser.error("--test-creature requires the WoG preset")
