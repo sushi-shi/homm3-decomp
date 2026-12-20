@@ -7,6 +7,54 @@ It lists their uses, possible duplicates and Dreamcast CodeView counterparts. `c
 values are leads, never proof: two blocks are one domain only when their
 producers and consumers are the same quantity.
 
+## Find names and literals by integer value
+
+Refresh the game and both editor profiles once, then query the same facts
+for any integer. The value report supplements the block census. It leaves
+the sources and review ledger alone.
+
+```sh
+homm3 enums --resolve --by-value --summary
+homm3 enums --duplicates --summary
+homm3 enums --value 2 --value -1
+homm3 enums --value 0x800 --json
+```
+
+`--by-value` groups enum members, integral constants (including locals)
+and integer object macros. `--duplicates` selects values named in more
+than one domain. Each enum is a domain. Constants and macros are grouped
+by file, scope and kind. Two aliases inside one enum count once.
+`--value` and `--duplicates` imply `--by-value` and can be combined.
+For a selected integer, the text output shows a first use of each name
+and literal in each matching context. Use `--json` for every site.
+
+The filters affect stdout. Each run writes the full reports under
+`build/gen/enums/`.
+
+- `constant_values.tsv` gives each name's value, declaration, units and
+  use contexts. A header may have different values in different builds.
+  `inventory-only` marks a lexical value without a resolved declaration,
+  for example in inactive code. Such entries contribute no use sites.
+- `enum_value_collisions.tsv` shows where different domains supply the
+  same value to the same declaration in one image (`shared_named`), or
+  where a bare literal meets a name with that value (`shared_literal`).
+  Check the listed references and literals together. The `transport` flag
+  marks a context fed by more than six domains, such as a general dialog
+  argument. A field used with one member of an enum gives no evidence
+  here for any other member.
+- `constant_values.json` contains both views, grouped by value. For
+  example, select the `collisions` of one value in `--value 2 --json` to
+  see the exact sites for each name.
+
+A matching number can still have different meanings. An argument for a
+lower bound may receive a resource ID in one call and a day of the week
+in another. Check the producer and consumer before adopting a name.
+Ordinary arithmetic, unevaluated constants and function-like macros
+are outside this comparison. The map refuses stale or missing unit
+facts. Clang errors mark a partial report and give a nonzero exit status.
+
+## Review enum blocks
+
 The module's docstring is the reference for the scan, the reports under
 ignored `build/gen/enums/` and the ledger check. In short:
 

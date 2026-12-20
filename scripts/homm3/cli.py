@@ -151,11 +151,13 @@ Subcommands
         category with its open count, measured over src/ and include/;
         the checklist in docs/todos/reconstruction_debt.md renders the same rows.
 
-  enums [--summary] [--show TEXT] [--extend-ledger] [--json]
+  enums [--resolve] [--summary] [--show TEXT] [--extend-ledger] [--json]
         Enum census (homm3.analysis.enum_census): every enum block with its
         members, images, use contexts and Dreamcast counterpart; duplicate
         clusters and look-alike reports in build/gen/enums/; then the
         ledger check of config/reviews/enum-reuse.tsv.
+        --by-value groups enumerators, constants and macros. Use --value N
+        or --duplicates to narrow the output after --resolve.
         --rewrite "KEY OLD=NEW ..." [--blocked STATUS.json] [--apply] replaces
         one block's members at the references the census attributes to it.
         --resolve [--jobs N] first parses every unit of the three images with
