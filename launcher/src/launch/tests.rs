@@ -136,17 +136,18 @@ fn existing_install_takes_priority_over_shared_resources() {
         fs::create_dir_all(&local).unwrap();
         fs::write(local.join("hmm35wog.pac"), b"broken").unwrap();
         let report = inspect(storage, s);
-        assert_eq!(report.installed, [Asset::EraScripts]);
+        assert_eq!(report.installed, [Asset::Wog, Asset::EraScripts]);
         assert!(report.warnings[0].contains("hmm35wog.pac"));
         resource_pac(s, &s.assets, "dAta/HMM35WOG.PAC");
-        assert_eq!(
-            inspect(storage, s).installed,
-            [Asset::Wog, Asset::EraScripts]
-        );
+        let primary = inspect(storage, s);
+        assert!(primary.warnings.is_empty());
+        assert_eq!(primary.installed, [Asset::Wog, Asset::EraScripts]);
         s.assets.clear();
         let preview = inspect(storage, s);
         assert!(!preview.problems.is_empty());
         assert_eq!(preview.installed, [Asset::Wog, Asset::EraScripts]);
+        fs::write(root.join("Mods/WoG/Data/hmm35wog.pac"), b"broken").unwrap();
+        assert_eq!(inspect(storage, s).installed, [Asset::EraScripts]);
     });
 }
 
@@ -294,6 +295,12 @@ fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
         );
         assert!(platform::drive_path(&drives, &root.join("foo:bar")).is_err());
         assert!(platform::command(Path::new("../wine"), &s.game).is_err());
+
+        // A missing optional installation is fine. A dangling resource
+        // link means an installed payload has gone offline.
+        assert!(inspect(storage, s).resource_error.is_none());
+        symlink(root.join("offline"), root.join("resources")).unwrap();
+        assert!(inspect(storage, s).resource_error.is_some());
     });
 }
 

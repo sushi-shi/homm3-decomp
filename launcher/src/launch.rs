@@ -257,8 +257,8 @@ fn inspect_complete(root: &Directory, report: &mut Report) -> Option<Directory> 
     Some(data)
 }
 
-// The same precedence as the game. A broken local file still shadows a
-// valid installed mod, so report the damage instead of assuming a fallback.
+// ResourceManager::openModFile tries each archive until one opens. Keep
+// diagnosing damaged local copies even when a shared copy is usable.
 fn inspect_assets(
     complete: Option<&Directory>,
     resources: Option<&Directory>,
@@ -270,20 +270,24 @@ fn inspect_assets(
         (Asset::Wog, "hmm35wog.pac", "WoG"),
         (Asset::EraScripts, "ERA Scripts.pac", "ERA Scripts"),
     ] {
-        let file = data
-            .as_ref()
-            .map(|dir| dir.file(name))
+        let local = data.as_ref().map(|dir| dir.file(name));
+        let packages = mods
+            .iter()
+            .flatten()
+            .filter_map(|dir| Some(dir.child(package)?.child("Data")?.file(name)));
+        for file in local
+            .into_iter()
+            .chain(packages)
             .filter(|file| file.is_file())
-            .or_else(|| {
-                mods.iter().flatten().find_map(|dir| {
-                    let file = dir.child(package)?.child("Data")?.file(name);
-                    file.is_file().then_some(file)
-                })
-            });
-        if let Some(file) = file {
+        {
             match archive(&file) {
-                Ok(()) => report.installed.push(asset),
-                Err(e) => report.warnings.push(format!("Cannot read {name} ({e}).")),
+                Ok(()) => {
+                    report.installed.push(asset);
+                    break;
+                }
+                Err(e) => report
+                    .warnings
+                    .push(format!("Cannot read {} ({e}).", file.display())),
             }
         }
     }
@@ -301,7 +305,7 @@ fn resource_folder(storage: &Storage) -> Result<Option<(Directory, String)>, Str
     let path = storage.resources()?;
     let dir = match Directory::read(&path) {
         Ok(dir) => dir,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(e) if e.kind() == io::ErrorKind::NotFound && !path.is_symlink() => return Ok(None),
         Err(e) => {
             return Err(format!(
                 "Cannot open ERA resources at {} ({e}).",
