@@ -374,6 +374,18 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Skill pages",
             "Browse learned skills across pages without changing the order in which the hero acquired them.",
         ),
+        "trainer" => (
+            "TrainerX editor",
+            "Press F2 to select a hero or Alt+F2 to edit the current hero. F3 toggles the object scanner on the map or opens battle controls in combat. F6 opens map cheats, including coordinates and passability.",
+        ),
+        "trainer_battlefield" => (
+            "Battlefield selector",
+            "On your turn in battle, press F2 to pick one of nine special terrains or choose Random. Terrain changes the battlefield art and bonuses.",
+        ),
+        "trainer_tile_hint" => (
+            "Map tile hints",
+            "Show coordinates and object IDs when pointing at map tiles. Choose whether hints start on or off. With the TrainerX editor, press F6 and select Coordinates to toggle them during play.",
+        ),
         "wog_adventure_cave" => (
             "Adventure Cave",
             "Explore up to four passages, learn from hermits and take goods to buyers on the adventure map. Return on another day for lessons.",
@@ -468,7 +480,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "wog_cheat_menu" => (
             "WoG cheat menu",
-            "In single player, Alt-click a hero or town in the sidebar to edit it. Alt-click the minimap three times to switch the menu on or off.",
+            "Alt-click a hero or town on the map or in the sidebar to edit it. Alt-click the minimap three times to switch the menu on or off. Shift-click the minimap to reveal the map or Ctrl+Alt-click it to hide the map.",
         ),
         "wog_chest" => (
             "Trapped chests",

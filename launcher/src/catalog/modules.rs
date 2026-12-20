@@ -51,6 +51,7 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         | "wog_commander_witch_huts"
         | "wog_enhanced_commanders" => vec!["wog_commanders".into()],
         "difficulty_henchmen" => vec!["enhanced_henchmen".into()],
+        "trainer" => vec!["trainer_tile_hint".into()],
         _ => vec![],
     };
     let conflicts = EXCLUSIVE
@@ -136,13 +137,14 @@ fn family(id: &str) -> (&'static str, &str) {
         ("amer_", "Human AI"),
         ("gem_", "Game Enhancement"),
         ("mixed_", "Mixed Neutrals"),
-        ("trainer_", "Trainer X"),
+        ("trainer_", "TrainerX"),
     ] {
         if let Some(short) = id.strip_prefix(prefix) {
             return (name, short);
         }
     }
     match id {
+        "trainer" => ("TrainerX", id),
         "wogify" => ("WoG Scripts", id),
         "enhanced_henchmen" => ("Enhanced Henchmen", id),
         "chronicles" => ("Chronicles", id),
@@ -197,6 +199,10 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Class skill chance (%)",
             min: 0,
             max: 100,
+        },
+        "trainer_tile_hint" => Choice {
+            label: "Map tile hints at start",
+            values: &[(1, "Start on"), (0, "Start off")],
         },
         ARMY_TRAINING => Choice {
             label: "Training level",

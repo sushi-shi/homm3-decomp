@@ -72,10 +72,31 @@ to try other settings.
   combined awards. Human armies receive 100% of their hero’s experience
   gain. Switching levels keeps your custom values for later.
 
-To use the **WoG cheat menu**, enable it separately. Choose **Active**
-to start with it on, or **Dormant** to activate it later. Alt-click the
-minimap three times and confirm to switch it on or off. With it active,
-Alt-click a hero or town in the sidebar to edit it.
+## Single-player editors
+
+Enable **TrainerX editor** under **Scripts**. It adds **Map tile hints**.
+Choose **Start off** if you prefer to switch the hints on during play.
+The base editor works with Complete alone. For companion editing, enable
+**Henchmen** or **Enhanced henchmen**. To edit commanders, add
+**Commanders** with the WoG archive.
+
+| Key | On the adventure map | In battle on your turn |
+| --- | --- | --- |
+| F2 | Select a hero by name or number | Choose terrain with **Battlefield selector** |
+| Alt+F2 | Edit the current hero | |
+| F3 | Toggle the object scanner | Open battle controls |
+| F6 | Open map cheats, including **Coordinates**, events and passability | |
+
+With the scanner active, right-click a tile to choose a tool. Alt-click
+a tile to use the current tool. Both **Map tile hints** and
+**Battlefield selector** can run independently of the editor.
+
+Enable **WoG cheat menu** separately. Choose **Active** to start with it on,
+or **Dormant** to activate it later. Alt-click the minimap three times
+and confirm to switch it on or off. With the menu active, Shift-click
+the minimap to reveal the map or Ctrl+Alt-click it to hide the map.
+Alt-click a hero or town on the map or in the sidebar to edit it. If the
+TrainerX scanner is on, use the sidebar or switch off the scanner first.
 
 ## Profiles and saves
 

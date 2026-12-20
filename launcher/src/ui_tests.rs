@@ -426,6 +426,35 @@ fn searching_for_a_setting_finds_its_script_and_preserves_zero() {
 }
 
 #[test]
+fn trainer_exposes_tile_settings_and_the_optional_battlefield_editor() {
+    let mut window = Window::with_pack(
+        vec2(830.0, 560.0),
+        &[
+            ("trainer", 1),
+            ("trainer_tile_hint", 1),
+            ("trainer_battlefield", 1),
+        ],
+    );
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("Alt+F2".into())]);
+    window.click("Enable");
+    window.scroll_settings(vec!["Start on", "Start off", "Battlefield selector"]);
+    window.click("Start off");
+    let mut profile = vec![
+        ("trainer_tile_hint".to_owned(), 0),
+        ("trainer".to_owned(), 1),
+    ];
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+    window.click("Battlefield selector");
+    profile.push(("trainer_battlefield".to_owned(), 1));
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+    window.click("Start on");
+    profile[0].1 = 1;
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+}
+
+#[test]
 fn custom_training_rates_can_be_enabled_inline_and_preserved_between_levels() {
     let mut window = Window::with_pack(
         vec2(830.0, 560.0),

@@ -649,6 +649,20 @@ fn related_settings(
     catalog: &Catalog,
     active: &Selection,
 ) -> Option<Edit> {
+    if id == "trainer" {
+        ui.separator();
+        caption(ui, "TRAINERX OPTIONS");
+        muted(
+            ui,
+            "To edit companions, enable Commanders or a Henchmen script. Only commander editing needs the WoG archive.",
+        );
+        let hints = catalog.get("trainer_tile_hint").and_then(|script| {
+            let index = active.iter().position(|(key, _)| key == &script.id)?;
+            setting(ui, script, active[index].1).map(|value| Edit::Setting(index, value))
+        });
+        let battlefield = linked_setting(ui, catalog, active, "trainer_battlefield");
+        return hints.or(battlefield);
+    }
     if id == "wog_world" && catalog.get("wogify").is_some() {
         ui.separator();
         caption(ui, "BUILDING PLACEMENT");
@@ -715,6 +729,7 @@ fn neutral_difficulty(ui: &mut Ui, value: &mut i32) {
 fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
     let mut value = current;
     match script.setting {
+        Setting::Toggle if current == script.default => return None,
         Setting::Toggle => {
             ui.colored_label(ALERT, "Unknown value. Restore the default to play.");
         }

@@ -1,6 +1,5 @@
 use super::*;
 use std::fs;
-use std::io::Write as _;
 use std::process::Command;
 
 const ASSETS: [Asset; 3] = [Asset::Wog, Asset::EraScripts, Asset::Chronicles];
@@ -114,6 +113,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         "wog_commanders",
         "wog_build_twice",
         "wog_cheat_menu",
+        "trainer_tile_hint",
         "wog_espionage",
         "wog_garrisons",
         "wog_skill_text",
@@ -128,6 +128,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         ("es_letting_go", -1, 1000),
         ("wog_build_twice", 0, 1),
         ("wog_cheat_menu", 0, 1),
+        ("trainer_tile_hint", 0, 1),
         ("wog_espionage", 0, 1),
         ("wog_garrisons", 0, 3),
         ("wog_skill_text", 0, 1),
@@ -344,6 +345,52 @@ fn custom_training_adds_its_prerequisites_and_preserves_a_chosen_level() {
     assert!(c.advice(&training, &[]).is_empty());
     c.disable(&mut training, ARMY_TRAINING);
     assert_eq!(training, [ranks]);
+}
+
+#[test]
+fn trainer_uses_tile_hints_without_requiring_optional_companions() {
+    let c = fixture(&[
+        "trainer",
+        "trainer_tile_hint",
+        "trainer_battlefield",
+        "wog_cheat_menu",
+        "wog_henchmen",
+        "wog_commanders",
+    ]);
+    for id in ["trainer", "trainer_tile_hint", "trainer_battlefield"] {
+        assert_eq!(c.get(id).unwrap().group, "TrainerX");
+        assert!(
+            Preset::ALL
+                .into_iter()
+                .all(|preset| !preset.modules().contains(&id))
+        );
+    }
+    let fresh = c.with_enabled(&vec![], "trainer").unwrap();
+    assert_eq!(
+        c.config(&fresh, &[]).unwrap(),
+        "trainer_tile_hint 1\ntrainer 1\n"
+    );
+    let mut hints_off = vec![entry("trainer_tile_hint", 0)];
+    c.enable(&mut hints_off, "trainer").unwrap();
+    c.enable(&mut hints_off, "trainer_battlefield").unwrap();
+    c.enable(&mut hints_off, "wog_cheat_menu").unwrap();
+    assert_eq!(
+        c.config(&hints_off, &[]).unwrap(),
+        "trainer_tile_hint 0\ntrainer 1\ntrainer_battlefield 1\nwog_cheat_menu 1\n"
+    );
+    c.disable(&mut hints_off, "trainer_tile_hint");
+    assert_eq!(
+        hints_off,
+        [entry("trainer_battlefield", 1), entry("wog_cheat_menu", 1)]
+    );
+    assert!(c.config(&hints_off, &[]).is_ok());
+
+    let mut with_companions = fresh;
+    c.enable(&mut with_companions, "wog_henchmen").unwrap();
+    assert!(c.config(&with_companions, &[]).is_ok());
+    c.enable(&mut with_companions, "wog_commanders").unwrap();
+    assert!(c.config(&with_companions, &[]).is_err());
+    assert!(c.config(&with_companions, &[Asset::Wog]).is_ok());
 }
 
 #[test]
@@ -654,15 +701,20 @@ fn runtime_accepts_profiles_from_the_installed_pack() {
         .join("runtime")
         .join(format!("EraSpec{}", std::env::consts::EXE_SUFFIX));
     let c = Catalog::read(&pack).unwrap();
-    let scratch = std::env::current_exe()
-        .unwrap()
-        .with_extension(format!("{}.cfg", std::process::id()));
     let mut profiles = vec![];
     for preset in Preset::ALL {
         if preset == Preset::AdvancedClasses && c.get("advanced_classes").is_none() {
             continue;
         }
         profiles.push(c.preset(preset).unwrap());
+    }
+    // Exercise each independent editor without any optional crew scripts.
+    for id in ["trainer", "trainer_battlefield", "wog_cheat_menu"] {
+        if c.get(id).is_some() {
+            let selected = c.with_enabled(&vec![], id).unwrap();
+            assert!(c.check(&selected, &[]).is_empty());
+            profiles.push(selected);
+        }
     }
     // Prioritize uncovered scripts on each pass through the pack. An
     // incompatible script must load successfully in its own later profile.
@@ -682,23 +734,35 @@ fn runtime_accepts_profiles_from_the_installed_pack() {
         }
         profiles.push(selected);
     }
+    let binary = std::env::current_exe().unwrap();
+    let mut failures = vec![];
     for selected in profiles {
         let text = c.config(&selected, &ASSETS).unwrap();
-        fs::File::create_new(&scratch)
+        let scratch = tempfile::Builder::new()
+            .prefix("eraspec-")
+            .suffix(".cfg")
+            .tempfile_in(binary.parent().unwrap())
             .unwrap()
-            .write_all(text.as_bytes())
-            .unwrap();
+            .into_temp_path();
+        fs::write(&scratch, &text).unwrap();
         let result = Command::new(&spec)
             .arg(&pack)
             .arg(&scratch)
             .arg(if text.is_empty() { "disabled" } else { "load" })
-            .output();
-        fs::remove_file(&scratch).unwrap();
-        let result = result.unwrap();
-        assert!(
-            result.status.success(),
-            "{}",
-            String::from_utf8_lossy(&result.stdout)
-        );
+            .output()
+            .unwrap();
+        if !result.status.success() {
+            // Keep the exact failing load order next to the test executable
+            // so that a runtime developer can replay it directly in EraSpec.
+            let profile = scratch.keep().unwrap();
+            failures.push(format!(
+                "{} enabled scripts in {}\n{}{}",
+                selected.len(),
+                profile.display(),
+                String::from_utf8_lossy(&result.stdout),
+                String::from_utf8_lossy(&result.stderr),
+            ));
+        }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
