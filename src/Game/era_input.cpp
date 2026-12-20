@@ -1,0 +1,177 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "hero.h"
+#include "herospec.h"
+#include "town.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "mapcell.h"
+#include "text.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "misc.h"
+#include "era.h"
+#include "era_creatures.h"
+#include "era_input.h"
+#include "era_options.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "inputmgr.h"
+#include "message.h"
+#include "widget.h"
+#include "advmgr.h"
+#include "bridge.h"
+#include "state.h"
+
+#include <stdio.h>
+#include <limits.h>
+#include <string.h>
+
+namespace Era {
+
+static type_point s_pointer(-1, -1, -1);
+
+static void notice(const char* line)
+{
+    if (line[0])
+        NormalDialog(line, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+}
+
+void ready(bool loading)
+{
+    s_pointer = type_point(-1, -1, -1);
+    if (!handles(onWorldReady))
+        return;
+    WorldReady e = {0};
+    WorldReadyResult r = {0};
+    e.loading = loading;
+    e.generated = generatedMap();
+    e.campaign = gbInCampaign;
+    strncpy(e.name, gpGame->sMapHeader.Name.c_str(), sizeof(e.name) - 1);
+    e.width = e.height = gpGame->sMapHeader.Size;
+    e.levels = gpGame->sMapHeader.HasTwoLayers ? 2 : 1;
+    e.day = gpGame->get_current_turn();
+    e.difficulty = gpGame->sSetup.difficulty;
+    for (int i = 0; i < kNumPlayers; ++i) {
+        e.players[i].occupied = !gpGame->playerDead[i];
+        e.players[i].human = gpGame->player[i].IsHuman();
+        e.players[i].color = i;
+    }
+    if (emit(e, r))
+        notice(r.notice);
+}
+
+void battleSetup(combatManager& battle, const type_point& pos, int city, bool siege)
+{
+    if (!handles(onBattleSetup))
+        return;
+    BattleSetup e = { pos.x, pos.y, pos.z, battle.Heroes[0] ? battle.Heroes[0]->id : -1,
+        battle.Heroes[1] ? battle.Heroes[1]->id : -1, city, !battle.IsQuickCombat(),
+        pos.is_valid() ? gpGame->get_cell(pos)->GroundSet : -1, siege };
+    BattleSetupResult r = {0};
+    if (emit(e, r) && e.visible)
+        notice(r.notice);
+}
+
+bool chat(std::string& line, bool battle, bool repeatClick)
+{
+    if (!handles(onChatCommand) || gpGame->IsMultiplayer() || line.size() >= 256)
+        return false;
+    ChatCommand e = {0};
+    ChatCommandResult r = {0};
+    e.battle = battle;
+    e.repeatClick = repeatClick;
+    strcpy(e.input, line.c_str());
+    e.x = e.y = e.z = e.object = e.subtype = -1;
+    if (!battle && s_pointer.is_valid()) {
+        const NewmapCell* cell = gpGame->get_cell(s_pointer);
+        e.x = s_pointer.x;
+        e.y = s_pointer.y;
+        e.z = s_pointer.z;
+        e.object = cell->type;
+        e.subtype = cell->objectIndex;
+    }
+    hero* who = NULL;
+    if (battle) {
+        if (gpCombatManager && unsigned(gpCombatManager->currControl) < 2)
+            who = gpCombatManager->Heroes[gpCombatManager->currControl];
+    } else if (gpCurPlayer)
+        who = gpGame->GetCurrHero();
+    e.hero = who ? who->id : -1;
+    for (int i = 0; i < 7; ++i) {
+        e.units[i] = who ? who->heroArmy.armies[i] : -1;
+        e.amounts[i] = who ? who->heroArmy.numTroops[i] : 0;
+    }
+    if (who) {
+        strncpy(e.name, who->name, sizeof(who->name));
+        e.level = who->Level;
+        e.experience = who->experience;
+        e.mana = who->mana;
+        e.movement = who->currMobility;
+        for (int j = 0; j < 4; ++j)
+            e.primary[j] = who->GetPrimarySkill(j);
+    }
+    if (!emit(e, r) || !r.action)
+        return false;
+    if (r.action == 1) {
+        notice(r.notice);
+        line.erase();
+        return true;
+    }
+    // Let the game apply the action and mark its normal cheat state.
+    static const char* const codes[] = {
+        "", "", "nwczion", "nwctrinity", "nwclotsofguns", "nwcneo",
+        "nwcnebuchadnezzar", "nwcoracle", "nwcwhatisthematrix",
+        "nwctheconstruct", "nwcthereisnospoon", "nwcagents", "nwcbluepill",
+        "nwcredpill", "nwcfollowthewhiterabbit", "nwcignoranceisbliss",
+        "nwcmorpheus", "gosolo"
+    };
+    if (unsigned(r.action) < sizeof(codes) / sizeof(*codes))
+        line = codes[r.action];
+    return false;
+}
+
+bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer)
+{
+    if (!handles(onScreenInput))
+        return false;
+    ScreenInput e = {0};
+    ScreenInputResult r = {0};
+    if (msg.id == MESSAGE_KEY_DOWN || msg.id == MESSAGE_KEY_UP) {
+        e.down = msg.id == MESSAGE_KEY_DOWN;
+        e.key = MapVirtualKeyA(msg.codeX & 255, 1) & 255;
+        e.widget = -1;
+    } else if (msg.id == MESSAGE_WIDGET && (msg.codeX == widget::WIDGET_SELECT ||
+               msg.codeX == widget::WIDGET_RIGHT_SELECT || msg.codeX == widget::WIDGET_DESELECT)) {
+        e.down = msg.codeX != widget::WIDGET_DESELECT;
+        e.device = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) || msg.codeX == widget::WIDGET_RIGHT_SELECT ? 2 : 1;
+        e.widget = msg.codeY;
+    } else
+        return false;
+    e.screen = screen;
+    e.shift = (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) != 0;
+    e.ctrl = (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
+    e.alt = (msg.qualifier & MESSAGE_MODIFIER_ALT) != 0;
+    e.x = msg.mouseX;
+    e.y = msg.mouseY;
+    e.hero = selected ? selected->id : -1;
+    e.player = giCurPlayer;
+    if (pointer)
+        s_pointer = *pointer;
+    if (!emit(e, r))
+        return false;
+    notice(r.notice);
+    if (screen == AdventureScreen && gpCurPlayer && gpCurPlayer->IsLocalHuman()) {
+        if (r.action == 1 || r.action == 2)
+            return saveGame(r.action == 1 ? ShortcutS : ShortcutF5);
+        if (r.action == 3 && e.device && e.down && pointer && pointer->is_valid()) {
+            std::string line;
+            return chat(line, false, true);
+        }
+    }
+    return r.consume != 0;
+}
+}

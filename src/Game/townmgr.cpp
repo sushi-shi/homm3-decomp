@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_ranks.h"
 #include "era_bank.h"
 #include "prefs.h"
@@ -4178,6 +4179,8 @@ int ExitTownManager(message& msg)
 // A click on a building uses the hotspot under the mouse.
 int townManager::Main(message& msg)
 {
+    if (Era::screenInput(Era::TownScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     char cTemp[400];
     int exitFlag = 0;
     int rightClick;

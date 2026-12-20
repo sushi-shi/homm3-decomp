@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_mortality.h"
@@ -915,6 +916,8 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::battleAuras(*this);
     Era::battleMerits(*this, map_point);
     Era::joinBattle(*this);
+    Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
+                     fortificationLevel > eFortificationNone);
 }
 
 // The army's handles release their own resources. Only the sound needs

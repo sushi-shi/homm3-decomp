@@ -481,6 +481,29 @@ event("Assassins", dict(count=amount, roll=chance),
       dict(strike=bool, attack=stat, defense=stat, hp=stat, low=stat, high=stat, ransom=stock))
 
 
+screen = Choice("adventure battle hero meeting town recruit hall kingdom")
+event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), down=bool,
+                          key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
+                          widget=integer, x=integer, y=integer, hero=integer, player=integer),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand"),
+           notice=Text(400)))
+event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
+                         width=integer, height=integer, levels=Range(1, 2), day=integer,
+                         difficulty=integer, players=Array(seat, 8)),
+      dict(notice=Text(400)))
+event("BattleSetup", dict(x=integer, y=integer, z=integer, attacker=integer, defender=integer,
+                          town=integer, visible=bool, terrain=integer, siege=bool),
+      dict(notice=Text(200)))
+event("ChatCommand", dict(battle=bool, input=Text(256), repeatClick=bool,
+                          hero=integer, name=Text(64), level=integer, experience=integer,
+                          mana=integer, movement=integer, primary=Array(integer,4),
+                          units=Array(creatureId,7), amounts=Array(integer,7),
+                          x=integer, y=integer, z=integer, object=integer, subtype=integer),
+      dict(action=Choice("normal message build angels machines levelup moves puzzle show "
+                         "resources spells knights lose win luck hide morale ai"),
+           notice=Text(640)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

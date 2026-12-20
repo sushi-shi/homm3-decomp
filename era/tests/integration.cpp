@@ -11,6 +11,8 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "message.h"
+#include "era_input.h"
 #include "era_sites.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -1537,6 +1539,27 @@ static void checkNight()
     p.resources[GOLD] = cash;
 }
 
+static void checkInput()
+{
+    std::string alias("  AnGeLs ");
+    check(!Era::chat(alias, false) && alias == "nwctrinity", "single-player cheat alias");
+    alias = "rep";
+    check(!Era::chat(alias, false) && alias == "nwctrinity", "repeat chat command");
+    alias = "angels";
+    check(!Era::chat(alias, true) && alias == "angels", "adventure command excluded in combat");
+    alias = "spells";
+    check(!Era::chat(alias, true) && alias == "nwcthereisnospoon", "combat command translation");
+    alias = "ordinary text";
+    check(!Era::chat(alias, false) && alias == "ordinary text", "regular chat");
+    message msg;
+    msg.id = MESSAGE_KEY_DOWN;
+    msg.codeX = 0x3f;
+    msg.qualifier = MESSAGE_MODIFIER_CONTROL;
+    check(!Era::screenInput(Era::AdventureScreen, msg), "modified quick save key goes to the game");
+    msg.qualifier = 0;
+    check(!Era::screenInput(Era::MeetingScreen, msg), "quick save outside adventure screen");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1599,6 +1622,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkInput();
     if (data) checkReMagic();
     if (data) checkRanks();
     if (data) checkPromotion();

@@ -1,6 +1,7 @@
 #include "era_shop.h"
 #include "text.h"
 #include "va.h"
+#include "era_input.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -640,6 +641,8 @@ int ExitRecruitUnit(message& msg)
 // inspect it. Right-click previews any card without changing the order.
 int recruitUnit::Main(message& msg)
 {
+    if (Era::screenInput(Era::RecruitScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     if (g_turnDuration.IsExpired()) {
         return ExitRecruitUnit(msg);
     }

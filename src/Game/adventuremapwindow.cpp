@@ -1,4 +1,5 @@
 #include "va.h"
+#include "era_input.h"
 
 #include <stdio.h>
 
@@ -235,7 +236,7 @@ public:
     {
         std::string chatString = sChat;
 
-        if (!gpGame->IsMultiplayer())
+        if (!gpGame->IsMultiplayer() && !Era::chat(chatString, false))
             CheckAdvCheatCode(chatString);
 
         if (chatString == "gosolo") {

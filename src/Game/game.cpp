@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_night.h"
 #include "era_sites.h"
 #include "era_factions.h"
@@ -2657,6 +2658,7 @@ int game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    Era::ready(true);
 
     return 0;
 }
@@ -3497,6 +3499,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     gbInNewGameSetup = 0;
     Era::startAI();
+    Era::ready(false);
 }
 
 // The map file stays open throughout start_map.

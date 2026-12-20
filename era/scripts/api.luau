@@ -1759,6 +1759,85 @@ export type AssassinsResult = {
     ransom: number,
 }
 
+export type ScreenInput = {
+    read screen: "adventure" | "battle" | "hero" | "meeting" | "town" | "recruit" | "hall" | "kingdom",
+    read device: "keyboard" | "left" | "right",
+    read down: boolean,
+    read key: number,
+    read shift: boolean,
+    read ctrl: boolean,
+    read alt: boolean,
+    read widget: number,
+    read x: number,
+    read y: number,
+    read hero: number,
+    read player: number,
+}
+
+export type ScreenInputResult = {
+    consume: boolean,
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand",
+    notice: string,
+}
+
+export type WorldReady = {
+    read loading: boolean,
+    read generated: boolean,
+    read campaign: boolean,
+    read name: string,
+    read width: number,
+    read height: number,
+    read levels: number,
+    read day: number,
+    read difficulty: number,
+    read players: { read [number]: Seat },
+}
+
+export type WorldReadyResult = {
+    notice: string,
+}
+
+export type BattleSetup = {
+    read x: number,
+    read y: number,
+    read z: number,
+    read attacker: number,
+    read defender: number,
+    read town: number,
+    read visible: boolean,
+    read terrain: number,
+    read siege: boolean,
+}
+
+export type BattleSetupResult = {
+    notice: string,
+}
+
+export type ChatCommand = {
+    read battle: boolean,
+    read input: string,
+    read repeatClick: boolean,
+    read hero: number,
+    read name: string,
+    read level: number,
+    read experience: number,
+    read mana: number,
+    read movement: number,
+    read primary: { read [number]: number },
+    read units: { read [number]: number },
+    read amounts: { read [number]: number },
+    read x: number,
+    read y: number,
+    read z: number,
+    read object: number,
+    read subtype: number,
+}
+
+export type ChatCommandResult = {
+    action: "normal" | "message" | "build" | "angels" | "machines" | "levelup" | "moves" | "puzzle" | "show" | "resources" | "spells" | "knights" | "lose" | "win" | "luck" | "hide" | "morale" | "ai",
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1873,6 +1952,10 @@ export type Handlers = {
     onNightSeed: ((event: NightSeed, result: NightSeedResult, setting: number) -> ())?,
     onNightEncounter: ((event: NightEncounter, result: NightEncounterResult, setting: number) -> ())?,
     onAssassins: ((event: Assassins, result: AssassinsResult, setting: number) -> ())?,
+    onScreenInput: ((event: ScreenInput, result: ScreenInputResult, setting: number) -> ())?,
+    onWorldReady: ((event: WorldReady, result: WorldReadyResult, setting: number) -> ())?,
+    onBattleSetup: ((event: BattleSetup, result: BattleSetupResult, setting: number) -> ())?,
+    onChatCommand: ((event: ChatCommand, result: ChatCommandResult, setting: number) -> ())?,
 }
 
 return {}

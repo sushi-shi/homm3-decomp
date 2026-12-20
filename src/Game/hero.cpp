@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_classes.h"
@@ -2901,6 +2902,8 @@ int THeroScreenWindow::ExitDialog(message& msg)
 // force a new hover message. Only a confirmed dismissal exits here.
 int THeroScreenWindow::WindowHandler(message& msg)
 {
+    if (Era::screenInput(Era::HeroScreen, msg, g_currentHero))
+        return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;
     long slot;
     TCreatureType slotCreature;

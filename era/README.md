@@ -71,6 +71,15 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 ## Playing with the new rules
 
+- On the adventure map `quick_savings` binds unmodified S to the weekday
+  slot and F5 to Quick. Keyboard focus in chat keeps both keys for typing.
+- In a single-player scenario with `easy_cheats`, open chat and enter
+  `help` for the aliases. `hero`, `army` and `tile` inspect the current
+  selection. `rem` recalls a command, `rep` runs it again and `mouse`
+  toggles repeating inspections on map clicks. The game applies cheats
+  through its usual handler and keeps its normal cheat tracking. There
+  is no command to evaluate arbitrary code or read process memory.
+
 - In combat, move a Grand Elf one hex for a follow-up action. That move
   spends one of its two shots. With a Mighty Gorgon active, Esc toggles
   ranged Death Stare. Hover a target to see predicted damage and kills.
@@ -205,6 +214,13 @@ headless checks. UI layout, animations, sounds and the global random draw
 order can differ. The comparison suite does not execute the old ERM engine.
 
 ## Writing a module
+
+`onWorldReady` runs after starting or loading a map. `onBattleSetup`
+runs with the armies in place. `onScreenInput` reports the screen,
+virtual key (see `keys.luau`), widget, coordinates and current modifiers.
+Set `result.consume` to stop the game handling a message. Snapshots live
+for one call, so a nested dialog has independent input state. Constants
+for game IDs live in `ids.luau` and `game_ids.luau`.
 
 Use a `--!strict` file in [scripts](scripts) that exports named event
 functions. See [First Money](scripts/wog_first_money.luau) and

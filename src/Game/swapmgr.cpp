@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_inventory.h"
@@ -1480,6 +1481,8 @@ void swapManager::SendHeroUpdate()
 
 int swapManager::Main(message& msg)
 {
+    if (Era::screenInput(Era::MeetingScreen, msg, m_heroes[0]))
+        return MESSAGE_DISPATCH_CONSUME;
     int exitFlag = 0;
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)

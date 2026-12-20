@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
@@ -1098,6 +1099,9 @@ int advManager::Main(message& msg)
     type_point trigger_point;
 
     if (msg.id != MESSAGE_NONE) {
+        if (!advWindow->chatEdit->focus && gpCurPlayer &&
+            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover))
+            return MESSAGE_DISPATCH_CONSUME;
         switch (msg.id) {
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
@@ -1183,12 +1187,6 @@ int advManager::ProcessKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     playerData* player = gpGame->GetLocalPlayer();
     bool waitingPlayer = !gpCurPlayer->IsLocalHuman();
-    if (!waitingPlayer && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS |
-            MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))) {
-        if ((msg.codeX == KEYCODE_S && Era::saveGame(Era::ShortcutS)) ||
-            (msg.codeX == KEYCODE_F5 && Era::saveGame(Era::ShortcutF5)))
-            return MESSAGE_DISPATCH_CONSUME;
-    }
     hero* currHero;
     if (player->currHero != -1)
         currHero = gpGame->GetHero(player->currHero);

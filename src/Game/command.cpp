@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
@@ -626,6 +627,8 @@ bool combatManager::is_computer_action(const army* currentArmy) const
 
 int combatManager::ProcessCombatMsg(message& msg)
 {
+    if (Era::screenInput(Era::BattleScreen, msg, unsigned(currControl) < 2 ? Heroes[currControl] : NULL))
+        return MESSAGE_DISPATCH_CONSUME;
     int gridIndex;
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;

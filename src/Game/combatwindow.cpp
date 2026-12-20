@@ -1,5 +1,6 @@
 #include "text.h"
 #include "va.h"
+#include "era_input.h"
 
 #include "combatwindow.h"
 
@@ -103,7 +104,7 @@ public:
     virtual void SendChat(const char* sChat, int toWho)
     {
         std::string chatString(sChat);
-        if (!gpGame->IsMultiplayer()) {
+        if (!gpGame->IsMultiplayer() && !Era::chat(chatString, true)) {
             CheckCombatCheatCode(chatString);
         }
 

@@ -1391,6 +1391,46 @@ def night(vm, ref, rng, cases):
             assert r.strike == (k > 0 and k%100 < 25) and r.ransom == 200*k
 
 
+def input_rules(vm, ref, rng, cases):
+    keys = re.findall(r"DC\(KEY_(\w+)\)\s*=\s*(\d+)", ref.script("keys"))
+    library = (ROOT / "scripts/keys.luau").read_text()
+    assert "KEY_TILDE)" in ref.script("keys") and "= (KEY_OEM_3)" in ref.script("keys")
+    keys.append(("TILDE", dict(keys)["OEM_3"]))
+    assert len(keys) == 171
+    for name, value in keys:
+        field = "digit" + name if name.isdecimal() else name
+        assert f"    {field} = {value}," in library
+    with vm.profile("quick_savings", "easy_cheats"):
+        for i in range(cases):
+            key = rng.choice([83, 116, rng.randrange(256)])
+            device, screen = rng.choice([0, rng.randrange(3)]), rng.choice([0, rng.randrange(8)])
+            modifiers = rng.randrange(8)
+            e = records["ScreenInput"](screen, device, i % 2, key, modifiers & 1,
+                                       modifiers >> 1 & 1, modifiers >> 2, -1)
+            result = vm.send("ScreenInput", e)
+            active = not (modifiers or device or screen) and i % 2
+            assert result.action == ({83: 1, 116: 2}.get(key, 0) if active else 0)
+        lines = [line for line in ref.script("easy_cheats").splitlines()
+                 if "loweredInput" in line and "easy_cheats.cheat." in line
+                 and not re.search(r"cheat\.(?:help|mouse|rem)\)", line)]
+        assert len(lines) == 16
+        for expected, line in enumerate(lines, start=2):
+            for name in re.findall(r"\^([A-Za-z0-9]+)\^", line):
+                for battle in (0, 1):
+                    e = records["ChatCommand"](battle, (" " + name.upper() + " ").encode())
+                    actual = vm.send("ChatCommand", e).action
+                    assert actual == (expected if not battle or expected in (10, 12, 13) else 0), name
+        def command(text):
+            return vm.send("ChatCommand", records["ChatCommand"](input=text))
+        assert command(b"tile").notice.startswith(b"(0, 0, 0)")
+        assert command(b"rem").notice == b"tile"
+        assert command(b"mouse").notice == b"Mouse mode on"
+        click = records["ScreenInput"](screen=0, device=1, widget=37, down=1)
+        assert vm.send("ScreenInput", click).action == 3
+        assert command(b"mouse").notice == b"Mouse mode off"
+        assert vm.send("ScreenInput", click).action == 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1439,6 +1479,7 @@ def main():
         bounties(vm, ref, rng, args.cases)
         achievements(vm, ref, rng, args.cases)
         night(vm, ref, rng, args.cases)
+        input_rules(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

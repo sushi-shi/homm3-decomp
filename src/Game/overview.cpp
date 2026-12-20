@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_input.h"
 #include "va.h"
 
 #include <stdio.h>
@@ -2313,6 +2314,8 @@ void TOverviewWindow::artifact_mode_click(int row, int, int pageId)
 // backpack tab rebuilds the view only when the hero was on another page.
 int TOverviewWindow::WindowHandler(message& msg)
 {
+    if (Era::screenInput(Era::KingdomScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
