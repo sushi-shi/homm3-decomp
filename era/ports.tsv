@@ -135,7 +135,7 @@ Mods/TrainerX/Data/s/lib/1000 trainerx - consts.erm	7a44fd90aa388535a9e8e95e6fd6
 Mods/TrainerX/Data/s/lib/1000 trainerx - stdlib.erm	36a31ac28e364dc6f1f765c0c6d9560b7d42c2c3	pending	-	-
 Mods/TrainerX/Data/s/lib/custom battlefield.erm	44fb05eaaeffd5eeedc8b46918b660490e638f0b	pending	-	-
 Mods/TrainerX/Data/s/lib/trainer.erm	8b0cb8ca8a7b99deea099966e4fe2c8f88a11069	pending	-	-
-Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	pending	-	-
+Mods/WoG Scripts/Data/s/1 wog - cheat menu.erm	5f54b140284c9a2bc43761b8abf7c5a46b4f63e5	ported	wog_cheat_menu	Single-player toggle, hero and town shortcuts and shared editing commands. Native text and choice dialogs. Debug dump exports the typed state in the current profile.
 Mods/WoG Scripts/Data/s/10 wog - new battlefields.erm	f742e9d827d027164a85988a5d75fe1ffa9603fa	ported	wog_battlefields	Selects installed Bk*.pcx files. Absent resources use the normal game background.
 Mods/WoG Scripts/Data/s/11 wog - neutral town.erm	ec2ba9594340c054a729d60b1eedd79de7619c8c	ported	wog_neutral_town	-
 Mods/WoG Scripts/Data/s/12 wog - commander witch huts.erm	c4662198e6d96c47419d60357f1f56816f14d874	ported	wog_commander_witch_huts	-

@@ -1345,6 +1345,12 @@ void hero::AddSpell(int whichSpell)
     SetSpellAccess(SpellID(whichSpell), true, true);
 }
 
+void hero::ForgetSpell(SpellID spell)
+{
+    in_spellbook[spell]=false;
+    update_spell_list();
+}
+
 void hero::SetSpellAccess(SpellID spell, bool learned, bool available)
 {
     in_spellbook[spell] = learned;

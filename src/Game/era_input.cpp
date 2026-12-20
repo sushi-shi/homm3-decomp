@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_input.h"
+#include "era_editor.h"
 #include "era_options.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -32,6 +33,7 @@
 
 namespace Era {
 
+static int s_clicks;
 static type_point s_pointer(-1, -1, -1);
 
 static void notice(const char* line)
@@ -42,6 +44,7 @@ static void notice(const char* line)
 
 void ready(bool loading)
 {
+    s_clicks=0;
     s_pointer = type_point(-1, -1, -1);
     if (!handles(onWorldReady))
         return;
@@ -161,9 +164,20 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.player = giCurPlayer;
     if (pointer)
         s_pointer = *pointer;
+    e.cheatMode=read(CheatMode,0);
+    e.clicks=r.clicks=s_clicks;
     if (!emit(e, r))
         return false;
+    s_clicks=r.clicks;
     notice(r.notice);
+    if ((r.action==4 || r.action==5) && gpCurPlayer && gpCurPlayer->IsLocalHuman() &&
+        !gpGame->IsMultiplayer() && edit(r.action==5,selected,pointer,r.entry,r.selection)) {
+        if (screen==AdventureScreen && gpAdvManager) {
+            gpAdvManager->ForceNewHover();
+            gpAdvManager->RedrawAdvScreen(true,true);
+        }
+        return true;
+    }
     if (screen == AdventureScreen && gpCurPlayer && gpCurPlayer->IsLocalHuman()) {
         if (r.action == 1 || r.action == 2)
             return saveGame(r.action == 1 ? ShortcutS : ShortcutF5);

@@ -37,6 +37,7 @@
 #include "era_options.h"
 #include "era_neutral.h"
 #include "era_conversion.h"
+#include "era_editor.h"
 #include "creature_bank.h"
 #include "era_profile.h"
 #include "herotraits.h"
@@ -3562,6 +3563,65 @@ static void checkConversions()
     *source=saved;
 }
 
+static void checkEditor()
+{
+    hero* h=gpGame->GetHero(eHeroGem);
+    h->initialize(eHeroGem);
+    h->playerOwner=5;
+    h->heroArmy.Initialize();
+    h->heroArmy.Add(eCreaturePikeman,3,0);
+    Era::EditDialogResult r={0};
+    r.command=Era::EditTroops;
+    strcpy(r.target,"pike");
+    r.mode=2;
+    r.value=3;
+    check(!Era::applyEdit(h,NULL,0,r,false) && h->heroArmy.numTroops[0]==3,
+          "keep the last stack on removal");
+    strcpy(r.target,"halberdiers");
+    r.mode=0;
+    r.value=15;
+    check(Era::applyEdit(h,NULL,-1,r,false) && h->heroArmy.get_creature_total(eCreatureHalberdier)==15,
+          "add a stack by plural name");
+    r.command=Era::EditRanks;
+    r.mode=1;
+    r.value=3;
+    int cap;
+    check(Era::applyEdit(h,NULL,0,r,false) && Era::training(h->heroArmy,0,false,cap)==3200 &&
+          Era::training(h->heroArmy,1,false,cap)==0,"set one rank without changing the others");
+    r.command=Era::EditSkills;
+    strcpy(r.target,"Eagle Eye");
+    r.value=2;
+    check(Era::applyEdit(h,NULL,-1,r,false) && h->SSLevel[eSecSkillEagleEye]==2,"teach by exact skill name");
+    r.value=0;
+    check(Era::applyEdit(h,NULL,-1,r,false) && !h->SSLevel[eSecSkillEagleEye],"remove a learned skill");
+    r.command=Era::EditSpells;
+    strcpy(r.target,"Slow");
+    r.mode=0;
+    check(Era::applyEdit(h,NULL,-1,r,false) && h->is_in_spellbook(SpellID(54)),"add a spell");
+    r.mode=2;
+    check(Era::applyEdit(h,NULL,-1,r,false) && !h->is_in_spellbook(SpellID(54)),"remove a spell");
+    r.command=Era::EditResources;
+    r.index=GOLD;
+    r.mode=0;
+    int gold=gpGame->player[5].resources[GOLD];
+    gpGame->player[5].resources[GOLD]=24;
+    r.value=2147483647;
+    check(Era::applyEdit(h,NULL,-1,r,false) && gpGame->player[5].resources[GOLD]==2147483647,
+          "adding resources saturates safely");
+    gpGame->player[5].resources[GOLD]=gold;
+    int previous=gpGame->player[3].numHeroes;
+    int dead=gpGame->playerDead[3];
+    gpGame->playerDead[3]=0;
+    gpGame->player[3].numHeroes=8;
+    r.command=Era::EditOwner;
+    strcpy(r.target,"green");
+    check(!Era::applyEdit(h,NULL,-1,r,false) && h->playerOwner==5,
+          "decline a hero transfer to a full roster");
+    gpGame->player[3].numHeroes=previous;
+    gpGame->playerDead[3]=dead;
+    h->playerOwner=-1;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3739,6 +3799,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_spell_bans 63489\nwog_artifact_bans 33554433\nwog_extended_upgrades\nwog_neutral_towns 1\nwog_build_twice\nwog_buy_all\nwog_hero_bars\nwog_message_settings 2\nwog_hidden_skills\nwog_signs\nwog_quick_combat\n",checkOptions);
     if (data) testProfile("wog_neutral_units\n",checkNeutralGrowth);
     if (data) testProfile("wog_world 127\nwog_ai_experience 2\nes_battle_experience\n",checkConversions);
+    if (data) testProfile("wog_cheat_menu\nes_battle_experience\n",checkEditor);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

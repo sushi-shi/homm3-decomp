@@ -15,6 +15,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_factions.h"
+#include "era_editor.h"
 #include "era_mortality.h"
 #include "spelldefs.h"
 #include "era_creatures.h"
@@ -236,6 +237,56 @@ static void changeLord(THeroID id, int recipient, bool visiting)
     gpGame->SetVisibility(who->mapX,who->mapY,who->mapZ,recipient,who->GetVisibility(),false);
 }
 
+static void activate(int color,int team,const Bonus& grant,int days);
+
+static bool ensurePlayer(int player)
+{
+    if (player<0 || !gpGame->playerDead[player])
+        return true;
+    int team=freeTeam();
+    if (team<0)
+        return false;
+    Bonus empty={0};
+    activate(player,team,empty,7);
+    return true;
+}
+
+bool editOwner(hero* who,town* city,int player)
+{
+    if (player < -1 || player>=kNumPlayers)
+        return false;
+    bool full=player>=0 && gpGame->player[player].numHeroes>=maxHeroes();
+    if (city) {
+        int prior=city->playerOwner;
+        if (prior==player || (city->occupyingHero>=0 &&
+            (full || unsigned(prior)>=8 || gpGame->player[prior].FindHero(city->occupyingHero)<0 ||
+             gpGame->GetHero(city->occupyingHero)->playerOwner!=prior)) ||
+            (city->garrisonHero>=0 && gpGame->GetHero(city->garrisonHero)->playerOwner!=prior))
+            return false;
+        if (!ensurePlayer(player))
+            return false;
+        armyGroup defenders=city->get_army();
+        changeLord(city->occupyingHero,player,true);
+        changeLord(city->garrisonHero,player,false);
+        gpGame->ClaimTown(city->id,player,false,true);
+        city->get_army()=defenders;
+        city->destroy_extra_capitol();
+        return true;
+    }
+    if (!who || full || unsigned(who->playerOwner)>=8 || who->playerOwner==player ||
+        gpGame->player[who->playerOwner].FindHero(who->id)<0)
+        return false;
+    for (int i=0;i<gpGame->townPool.size();++i)
+        if (gpGame->townPool[i].occupyingHero==who->id || gpGame->townPool[i].garrisonHero==who->id)
+            return false;
+    if (!ensurePlayer(player))
+        return false;
+    changeLord(who->id,player,true);
+    if (player==giCurPlayer && player>=0)
+        gpGame->player[player].currHero=who->id;
+    return true;
+}
+
 bool transferOwner(NewmapCell* cell, int player, int recipient)
 {
     Transfer e = {0};
@@ -246,20 +297,8 @@ bool transferOwner(NewmapCell* cell, int player, int recipient)
         return false;
     int id = cell->get_map_extraInfo();
     switch (e.object) {
-    case TOWN: {
-        town& city = *gpGame->GetTown(id);
-        if ((city.occupyingHero >= 0 && (gpGame->player[player].FindHero(city.occupyingHero) < 0 ||
-            gpGame->GetHero(city.occupyingHero)->playerOwner != player)) ||
-            (city.garrisonHero >= 0 && gpGame->GetHero(city.garrisonHero)->playerOwner != player))
-            return false;
-        armyGroup defenders = city.get_army();
-        changeLord(city.occupyingHero,recipient,true);
-        changeLord(city.garrisonHero,recipient,false);
-        gpGame->ClaimTown(id,recipient,false,true);
-        city.get_army() = defenders;
-        city.destroy_extra_capitol();
-        break;
-    }
+    case TOWN:
+        return editOwner(NULL,gpGame->GetTown(id),recipient);
     case MINE: case LIGHTHOUSE: {
         armyGroup& defenders = gpGame->GetMine(id)->m_guards;
         if (recipient == -1 && e.object == MINE && defenders.armies[0] == eCreatureNone)

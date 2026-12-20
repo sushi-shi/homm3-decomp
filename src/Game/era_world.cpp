@@ -16,6 +16,8 @@
 #include "winmgr.h"
 #include "era.h"
 #include "era_conversion.h"
+#include "era_profile.h"
+#include "era_editor.h"
 #include "era_neutral.h"
 #include "era_options.h"
 #include "era_charter.h"
@@ -189,6 +191,22 @@ bool divest(NewmapCell* cell)
 
 typedef std::map<unsigned, int> State;
 static State g_state;
+
+bool exportState()
+{
+    char path[MAX_PATH];
+    const char* dir=profileDirectory();
+    if (dir && strlen(dir)+22>=MAX_PATH)
+        return false;
+    sprintf(path,"%s\\era-state.tsv",dir ? dir : ".");
+    FILE* out=fopen(path,"wt");
+    if (!out)
+        return false;
+    fprintf(out,"field\tindex\tvalue\n");
+    for (State::const_iterator it=g_state.begin();it!=g_state.end();++it)
+        fprintf(out,"%u\t%u\t%d\n",it->first>>24,it->first&0xffffff,it->second);
+    return fclose(out)==0;
+}
 
 void clearState()
 {

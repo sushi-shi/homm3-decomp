@@ -26,6 +26,7 @@
 #include "era_neutral.h"
 #include "era_charter.h"
 #include "era_ranks.h"
+#include "era_editor.h"
 #include "era_creatures.h"
 #include "bridge.h"
 #include "state.h"
@@ -346,6 +347,42 @@ int veteran(armyGroup& group, int slot, int defeated, bool human)
     award(f, f.count, defeated, human);
     save(key, f);
     return f.xp;
+}
+
+bool editTraining(hero* who,int slot,int value,bool ranks,bool assign)
+{
+    if (!g_enabled || !who)
+        return false;
+    bool changed=false;
+    for (int i=0;i<7;++i) {
+        if (slot>=0 && slot!=i)
+            continue;
+        int key=slotKey(who->heroArmy,i);
+        if (key<0)
+            continue;
+        Formation f=formation(key,who->heroArmy.armies[i],who->heroArmy.numTroops[i]);
+        BattleExperienceResult current=award(f,f.count,0,true);
+        if (!current.maximum)
+            continue;
+        if (ranks) {
+            int target=max(0,min(11,value+(assign ? 0 : current.rank)));
+            // A rank is a range. Find the first experience giving that
+            // rank under the active progression table.
+            int low=0,high=current.maximum;
+            while (low<high) {
+                f.xp=(low+high)/2;
+                if (award(f,f.count,0,true).rank>=target)
+                    high=f.xp;
+                else
+                    low=f.xp+1;
+            }
+            f.xp=low;
+        } else
+            f.xp=max(0,min(current.maximum,value+(assign ? 0 : f.xp)));
+        save(key,f);
+        changed=true;
+    }
+    return changed;
 }
 
 int training(armyGroup& group, int slot, bool train, int& maximum)

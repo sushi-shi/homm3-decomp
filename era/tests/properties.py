@@ -3571,6 +3571,61 @@ def world_changes(vm,ref,rng,cases):
         assert found==[8,16]
 
 
+def cheat_controls(vm,ref,rng,cases):
+    script=ref.script("wog_cheat_menu")
+    assert "FU22333" in script and "S161700;" in script and "v9003>=3" in script
+    names=schema.editCommand.names.split()
+    with vm.profile("wog_cheat_menu 0"):
+        trigger=records["ScreenInput"](device=1,down=1,widget=1,alt=1)
+        for i in range(3):
+            r=vm.send("ScreenInput",trigger)
+            assert r.consume and r.clicks==(i+1)%3
+            assert names[r.entry]==("toggle" if i==2 else "close")
+            trigger.clicks=r.clicks
+        trigger.widget=39
+        assert vm.send("ScreenInput",trigger).action==0
+        trigger.cheatMode=1
+        for base,name in ((15,"hero"),(39,"hero"),(32,"town")):
+            for i in range(5):
+                trigger.widget=base+i
+                r=vm.send("ScreenInput",trigger)
+                assert (r.action,names[r.entry],r.selection)==(4,name,i)
+        trigger.screen=2
+        for i in range(7):
+            trigger.widget=68+i
+            r=vm.send("ScreenInput",trigger)
+            assert names[r.entry]=="slot" and r.selection==i
+        def enter(command,text):
+            e=records["EditDialog"](command=names.index(command),slot=-1,index=6 if command=='resources' else -1,choice=-1,
+                    answer=text.encode("ascii"))
+            return vm.send("EditDialog",e)
+        for slot in range(-1,7):
+            e=records["EditDialog"](command=names.index("troops"),slot=slot,choice=-1,answer=b"=12")
+            r=vm.send("EditDialog",e)
+            assert (r.target,r.value)==((b"12",-1) if slot<0 else (b"",12))
+        for source,line,target,mode,value in (
+                ("troops","45 Silver Pegasi","silver pegasi",0,45),
+                ("gear","- Scroll slow","slow",2,0),
+                ("skills","advanced Eagle Eye","eagle eye",0,2),
+                ("skills","- First Aid","first aid",2,0),
+                ("owner","GRAY","gray",0,0)):
+            r=enter(source,line)
+            assert r.action==3 and (bytes(r.target).decode(),r.mode,r.value)==(target,mode,value)
+        for i in range(cases):
+            kind=rng.choice(("training","experience","movement","mana","luck","resources"))
+            value=rng.randrange(200000)
+            mode=rng.randrange(3)
+            r=enter(kind,("+","=","-")[mode]+str(value))
+            if kind=="training" and value>161700: assert r.action==0
+            else: assert (r.action,r.mode,r.value)==(3,mode,value),(kind,value,mode,r.action,r.mode,r.value)
+        for count in range(13):
+            r=enter("training",f"={count} ranks")
+            if count<=10: assert (r.action,names[r.command],r.mode,r.value)==(3,"ranks",1,count)
+            else: assert r.action==0
+        for line in ("+","x","*","-2.5","9e99","2147483648","=1 level","--1","NaN","9"*94):
+            assert not enter("training",line).action
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3659,6 +3714,7 @@ def main():
         map_options(vm, ref, rng, args.cases)
         neutral_units(vm, ref, rng, args.cases)
         world_changes(vm,ref,rng,args.cases)
+        cheat_controls(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

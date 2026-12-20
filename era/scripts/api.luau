@@ -1846,11 +1846,16 @@ export type ScreenInput = {
     read y: number,
     read hero: number,
     read player: number,
+    read cheatMode: number,
+    read clicks: number,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer",
+    entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    selection: number,
+    clicks: number,
     notice: string,
 }
 
@@ -4340,6 +4345,36 @@ export type ExperienceRateResult = {
     value: number,
 }
 
+export type EditDialog = {
+    read trainer: boolean,
+    read command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    read slot: number,
+    read index: number,
+    read hero: number,
+    read level: number,
+    read owner: number,
+    read town: number,
+    read active: boolean,
+    read uses: number,
+    read subject: string,
+    read answer: string,
+    read choice: number,
+}
+
+export type EditDialogResult = {
+    action: "cancel" | "menu" | "text" | "apply",
+    command: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage",
+    index: number,
+    target: string,
+    value: number,
+    mode: "add" | "set" | "remove",
+    title: string,
+    prompt: string,
+    labels: { [number]: string },
+    options: { [number]: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" },
+    ids: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4592,6 +4627,7 @@ export type Handlers = {
     onWorldChange: ((event: WorldChange, result: WorldChangeResult, setting: number) -> ())?,
     onTrainingRates: ((event: TrainingRates, result: TrainingRatesResult, setting: number) -> ())?,
     onExperienceRate: ((event: ExperienceRate, result: ExperienceRateResult, setting: number) -> ())?,
+    onEditDialog: ((event: EditDialog, result: EditDialogResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
