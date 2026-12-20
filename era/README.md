@@ -86,6 +86,11 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_creature_relationships` checks rivalries and training partners in
+  each human army in the morning. `wog_cards_of_prophecy` draws a temporary
+  stat adjustment per battle. `wog_hourglass` lets an attacking player
+  summon Asmodeus when a corresponding campaign hero is unavailable for
+  recruitment. His portrait falls back to Xeron.
 - `wog_chest` and `wog_chest_ii` add two sets of treasure rewards.
   With `wogify` they can replace ordinary chests. Generated replacements
   keep the map's chest graphic and remember their contents in the save.

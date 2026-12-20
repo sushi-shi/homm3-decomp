@@ -2451,6 +2451,69 @@ export type ChestCurseResult = {
     duration: number,
 }
 
+export type CompanyRelations = {
+    read morale: number,
+    read diplomacy: number,
+    read luck: number,
+    read troops: { read [number]: Company },
+    read rolls: { read [number]: number },
+}
+
+export type CompanyRelationsResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+    report: string,
+}
+
+export type Prophecy = {
+    read difficulty: number,
+    read power: { read [number]: number },
+    read pick: number,
+    read shuffle: number,
+}
+
+export type ProphecyResult = {
+    power: { [number]: number },
+    card: number,
+    notice: string,
+}
+
+export type Hourglass = {
+    read spare: { read [number]: boolean },
+    read human: boolean,
+    read equipped: boolean,
+    read summoned: number,
+    read power: number,
+}
+
+export type HourglassResult = {
+    leader: number,
+    name: string,
+    prompt: string,
+    level: number,
+    experience: number,
+    stats: number,
+    mana: number,
+    mastery: { [number]: number },
+    spells: { [number]: boolean },
+}
+
+export type Offering = {
+    read victory: boolean,
+    read stat: number,
+    read power: number,
+    read empty: boolean,
+}
+
+export type OfferingResult = {
+    increase: boolean,
+    cost: number,
+    surrenderItem: boolean,
+    imps: number,
+    devils: number,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2605,6 +2668,10 @@ export type Handlers = {
     onCoffers: ((event: Coffers, result: CoffersResult, setting: number) -> ())?,
     onChest: ((event: Chest, result: ChestResult, setting: number) -> ())?,
     onChestCurse: ((event: ChestCurse, result: ChestCurseResult, setting: number) -> ())?,
+    onCompanyRelations: ((event: CompanyRelations, result: CompanyRelationsResult, setting: number) -> ())?,
+    onProphecy: ((event: Prophecy, result: ProphecyResult, setting: number) -> ())?,
+    onHourglass: ((event: Hourglass, result: HourglassResult, setting: number) -> ())?,
+    onOffering: ((event: Offering, result: OfferingResult, setting: number) -> ())?,
 }
 
 return {}

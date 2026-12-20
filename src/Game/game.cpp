@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_party.h"
 #include "era_calendar.h"
 #include "era_input.h"
 #include "era_night.h"
@@ -6184,6 +6185,7 @@ void game::NextPlayer()
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
         Era::morning(temp);
+        Era::relations(temp,true);
         Era::dailyItems(temp);
     }
     for (i = 0; i < 2; ++i) {
@@ -6198,6 +6200,7 @@ void game::NextPlayer()
             hero* current_hero = GetHero(current_town->garrisonHero);
             current_hero->maxMobility = current_hero->currMobility = current_hero->GetMobility();
             Era::morning(current_hero);
+            Era::relations(current_hero,true);
             Era::dailyItems(current_hero);
             current_hero->IsSleeping = 0;
         }

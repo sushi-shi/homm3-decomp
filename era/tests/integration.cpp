@@ -13,6 +13,7 @@
 #include "era.h"
 #include "message.h"
 #include "era_input.h"
+#include "era_party.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
 #include "era_battle.h"
@@ -2029,6 +2030,63 @@ static void checkCalendar()
     *who = old;
 }
 
+static void checkParty()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->playerOwner = 0;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreatureImp,10,0);
+    who->SetPrimarySkill(ePriSkillAttack,11);
+    who->SetPrimarySkill(ePriSkillDefense,12);
+    who->SetPrimarySkill(ePriSkillPower,8);
+    who->SetPrimarySkill(ePriSkillKnowledge,14);
+    who->mana = 240;
+    check(who->equip_artifact(eArtifactCardsOfProphecy,eArtifactSlotMisc1),
+          "equip Cards of Prophecy");
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        Era::Cards session;
+        session.draw(who,false);
+        who->mana -= 3;
+        session.restore();
+        session.restore();
+        check(who->GetPrimarySkill(0) == 11 && who->GetPrimarySkill(1) == 12 &&
+              who->GetPrimarySkill(2) == 8 && who->GetPrimarySkill(3) == 14 &&
+              who->mana == 240 - 3*(attempt+1), "prophecy restores only borrowed points");
+    }
+    check(who->equip_artifact(eArtifactHourglassOfTheEvilHour,eArtifactSlotMisc2),
+          "equip Hourglass");
+    hero* lord = gpGame->GetHero(eHeroRoland);
+    int owner = lord->playerOwner;
+    lord->playerOwner = -1;
+    int allocation = gpGame->heroAllocInfo[eHeroRoland];
+    gpGame->heroAllocInfo[eHeroRoland] = -1;
+    std::bitset<8> previous = gpGame->m_heroPoolMap[eHeroRoland];
+    gpGame->m_heroPoolMap[eHeroRoland].reset();
+    hero* guest = Era::asmodeus(who,false);
+    check(guest && guest != lord && guest->id == eHeroRoland && guest->numSSs == 10 &&
+          guest->GetPrimarySkill(0) == 13 && guest->mana == 260 &&
+          guest->heroArmy.get_creature_total(eCreatureImp) == 10 && lord->playerOwner == -1,
+          "summon Asmodeus without recruiting another hero");
+    if (guest) {
+        check(!Era::collect(who,guest,true,false) && who->GetPrimarySkill(2)==7 &&
+              Era::read(Era::AsmodeusPower,0)==1, "victory charges spell power and improves the substitute");
+        who->heroArmy.Initialize();
+        who->SetPrimarySkill(ePriSkillPower,1);
+        check(Era::collect(who,guest,false,false)==3 &&
+              !who->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour) &&
+              who->heroArmy.get_creature_total(eCreatureImp)==3,
+              "loss replaces an empty army and surrenders the hourglass");
+        delete guest;
+    }
+    Era::store(Era::AsmodeusPower,0,0);
+    gpGame->m_heroPoolMap[eHeroRoland] = previous;
+    gpGame->heroAllocInfo[eHeroRoland] = char(allocation);
+    lord->playerOwner = char(owner);
+    *who = old;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -2091,6 +2149,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkParty();
     if (data) checkCalendar();
     if (data) checkAdventureMagic();
     if (data) checkLandmarks();

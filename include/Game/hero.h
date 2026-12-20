@@ -482,6 +482,7 @@ public:
     void AdjustPrimarySkill(int skill, int amount);
 
     int GetPrimarySkill(int skill) const;
+    int GetStoredPrimarySkill(int skill) const { return stats[skill]; }
 
     void SetPrimarySkill(int skill, int amount);
 

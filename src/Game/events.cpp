@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_party.h"
 #include "era_calendar.h"
 #include "era_magic.h"
 #include "era_battle.h"
@@ -5088,6 +5089,10 @@ public:
 int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
 {
     hero* guest = NULL;
+    hero* proxy = NULL;
+    int devils = 0;
+    bool borrowed = false;
+    Era::Cards cards[2];
     int iLeftPlayer = leftHero ? leftHero->playerOwner : -1;
     bool rightHuman;
     bool leftHuman;
@@ -5120,7 +5125,11 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         gpCombatManager->SkeletonsCreated = 0;
         goto combatFinished;
     }
-    Era::prepareBlessings(leftHero, rightHero);
+    proxy = Era::asmodeus(leftHero,true);
+    borrowed = proxy != NULL;
+    cards[0].draw(proxy ? proxy : leftHero,true);
+    cards[1].draw(rightHero,true);
+    Era::prepareBlessings(proxy ? proxy : leftHero, rightHero);
     if (!rightHuman && !leftHuman && !replay) {
         int result;
         NewmapCell* target;
@@ -5133,6 +5142,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         else
             result = COMBAT_WINNER_RIGHT;
         Era::finishBlessings();
+        cards[0].restore();
+        cards[1].restore();
         int iWinner = result;
         // Unreachable.
         // AI_quick_combat gives one side the victory, so this path cannot draw.
@@ -5239,8 +5250,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     if (!rightHero && !rightTown && iRightPlayer < 0 && rightArmyGroup)
         guest = Era::neutralLeader(*rightArmyGroup, leftHuman,
                                   point.is_valid() && gpGame->get_cell(point)->type == MONSTER);
-    Era::suppressMagic(leftHero, guest ? guest : rightHero);
-    gpCombatManager->SetupCombat(point, leftHero, leftArmyGroup, iRightPlayer,
+    Era::suppressMagic(proxy ? proxy : leftHero, guest ? guest : rightHero);
+    gpCombatManager->SetupCombat(point, proxy ? proxy : leftHero, leftArmyGroup, iRightPlayer,
                                  rightTown, guest ? guest : rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
@@ -5257,6 +5268,14 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     Era::finishBlessings();
     Era::finishRescue();
     Era::suppressMagic(NULL, NULL);
+    cards[0].restore();
+    cards[1].restore();
+    if (proxy) {
+        gpCombatManager->Heroes[0] = leftHero;
+        devils = Era::collect(leftHero,proxy,gpCombatManager->winner == COMBAT_WINNER_LEFT,true);
+        delete proxy;
+        proxy = NULL;
+    }
     if (guest) {
         gpCombatManager->Heroes[1] = NULL;
         delete guest;
@@ -5294,7 +5313,7 @@ combatFinished:
         Era::repair(leftHero, leftMachines, leftHuman);
     else if (iWinner == COMBAT_WINNER_RIGHT)
         Era::repair(rightHero, rightMachines, rightHuman);
-    if (iWinner != COMBAT_WINNER_LEFT)
+    if (!borrowed && iWinner != COMBAT_WINNER_LEFT)
         gpGame->worldMap.hero_defeated(leftHero->id, iRightPlayer);
     if (iWinner != COMBAT_WINNER_RIGHT) {
         if (rightHero)
@@ -5306,14 +5325,14 @@ combatFinished:
         if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                 iLeftPlayer, rightHero)
             || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
-                   iRightPlayer, leftHero))
+                   iRightPlayer, borrowed ? NULL : leftHero))
             CheckEndGame(0);
     } else {
         if (iWinner == COMBAT_WINNER_LEFT) {
             loser = rightHero;
             winning_player = iLeftPlayer;
         } else if (iWinner == COMBAT_WINNER_RIGHT) {
-            loser = leftHero;
+            loser = borrowed ? NULL : leftHero;
             winning_player = iRightPlayer;
         }
         gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
@@ -5351,10 +5370,12 @@ combatFinished:
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_RIGHT:
-            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
+            if (!borrowed)
+                HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
             break;
         case COMBAT_WINNER_NONE:
-            HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
+            if (!borrowed)
+                HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
                 HeroLoses(rightHero, -1);
@@ -5377,7 +5398,7 @@ combatFinished:
             if (iWinner == COMBAT_WINNER_RIGHT)
                 Era::captureAssassins(rightHero, leftHero, true);
         }
-        if (iWinner != COMBAT_WINNER_LEFT)
+        if (!borrowed && iWinner != COMBAT_WINNER_LEFT)
             Era::fallen(leftHero, gbRetreatWin || gbSurrenderWin);
         if (iWinner != COMBAT_WINNER_RIGHT)
             Era::fallen(rightHero, gbRetreatWin || gbSurrenderWin);
@@ -5401,6 +5422,14 @@ combatFinished:
     gbInCombat = 0;
     gpMouseManager->ShowPointer(true);
     CheckEndGame(0);
+    if (devils && leftHero->playerOwner >= 0) {
+        armyGroup debt;
+        debt.Initialize();
+        debt.Add(eCreatureDevil,devils,0);
+        DoCombat(leftHero->get_location(),leftHero,&leftHero->heroArmy,-1,NULL,NULL,
+                 &debt,-1,true,false);
+        gpCombatManager->winner = iWinner;
+    }
     return gpCombatManager->winner;
 }
 

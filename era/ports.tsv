@@ -171,7 +171,7 @@ Mods/WoG Scripts/Data/s/28 wog - enhanced monsters.erm	c56d2c37a7cb9061966974fca
 Mods/WoG Scripts/Data/s/29 wog - henchmen.erm	36269052f28611330fc738482d2674f5ffdcf52c	pending	-	-
 Mods/WoG Scripts/Data/s/3 wog - secondary skill text.erm	b9d62878bfcb1407d777943d2d2c81b371609782	pending	-	-
 Mods/WoG Scripts/Data/s/30 wog - enhanced secondary skills.erm	3e61864ed291b7806d9c02229a334673c3722a74	pending	-	-
-Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	pending	-	-
+Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	ported	wog_creature_relationships	-
 Mods/WoG Scripts/Data/s/32 wog - berserker flies.erm	43634b171515ea26400c7d6c55ad929a611a9584	ported	wog_berserker_flies	-
 Mods/WoG Scripts/Data/s/33 wog - castle upgrading.erm	af3b396a392a980a712868924d60392b01fedd03	pending	-	-
 Mods/WoG Scripts/Data/s/34 wog - emerald tower.erm	6a3736c0814496bedb6fc8f8039249ddbccf836f	pending	-	-
@@ -185,7 +185,7 @@ Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4
 Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	pending	-	-
 Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	pending	-	-
 Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
-Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	pending	-	-
+Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	ported	wog_cards_of_prophecy	-
 Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	pending	-	-
 Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	pending	-	-
 Mods/WoG Scripts/Data/s/47 wog - treasure chest 2.erm	6c93e22de9cd3699b8f57ebb6045590a53ebb4c5	ported	wog_chest_ii	-
@@ -215,7 +215,7 @@ Mods/WoG Scripts/Data/s/69 wog - market of time.erm	08aa90df998caa33e5e61fa93d18
 Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701a1b3303270518c6	pending	-	-
 Mods/WoG Scripts/Data/s/70 wog - junk merchant.erm	728a880b46c38c632057c22cd4ec03723317f5d1	ported	wog_junk_merchant	-
 Mods/WoG Scripts/Data/s/71 wog - fishing well.erm	9531bfab148efa973ab4a987fd54994299aeefac	pending	-	-
-Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	pending	-	-
+Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	ported	wog_hourglass	-
 Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	ported	wog_bank	-
 Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	ported	wog_arcane_tower	Trade batches of up to 30 points through numeric entry.
 Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	ported	wog_basic_ranks	-

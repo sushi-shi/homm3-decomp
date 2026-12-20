@@ -2104,6 +2104,64 @@ def chests(vm,ref,rng,cases):
                 assert r.gold==(300+v[2]%7*100)*(1+e.wealthy)
 
 
+def party(vm,ref,rng,cases):
+    script = ref.script("wog_creature_relationships")
+    assert "VRv1357:S10-y9" in script and "VRy1:S14" in script
+    deck = ref.script("wog_cards_of_prophecy")
+    permutations = [tuple(["atk","def","pwr","knl"].index(key.strip("()")) for key in text.split("/"))
+                    for text in re.findall(r"variant\)=\d+:F([a-z()/]+);",deck)]
+    assert len(permutations) == 23
+    assert "E600000/31/1 F13/13/13/13" in ref.script("wog_hourglass")
+    with vm.profile("wog_creature_relationships","wog_cards_of_prophecy","wog_hourglass"):
+        for i in range(cases):
+            e = records["CompanyRelations"](rng.randrange(-3,4),rng.randrange(4),rng.randrange(4))
+            e.rolls[:] = [rng.randrange(1,101) for _ in range(16)]
+            for j in range(7):
+                e.troops[j].unit = -1
+            for j,(unit,hp) in enumerate(((12,200),(54,160),(2,10),(18,15))):
+                t = e.troops[j]
+                t.unit,t.hp,t.count = unit,hp,rng.randrange(1,100)
+            r=vm.send("CompanyRelations",e)
+            attack = e.rolls[0] <= (14-2*e.diplomacy)*(1-min(0,e.morale))
+            for j in range(2):
+                attacker, target = e.troops[1-j], e.troops[j]
+                damage = attacker.count*attacker.hp*(10-e.luck)//100 if attack else 0
+                n = max(0,target.count-(damage+target.hp-1)//target.hp)
+                assert (r.counts[j],r.units[j]) == (n,target.unit if n else -1)
+                other,base = e.troops[3-j],e.troops[2+j]
+                threshold = max(1,min(25,other.count*other.hp*5//(base.count*base.hp)))
+                assert r.units[2+j]==base.unit+int(e.rolls[10+j]<=threshold)
+            p=records["Prophecy"](i%5)
+            p.power[:] = [rng.randrange(t,40) for t in (0,0,1,1)]
+            p.pick,p.shuffle=i%30,rng.randrange(65536)
+            r=vm.send("Prophecy",p)
+            card = p.pick%(26 if i%5<2 else 30)
+            expected = list(p.power)
+            if card < 24:
+                expected[card%4] += (card//4 or -1)
+            elif card == 24:
+                expected = [(sum(p.power)+3)//4]*4
+            elif card == 25:
+                allowed = [[p.power[t] for t in order] for order in permutations if p.power[order[2]] and p.power[order[3]]]
+                expected = allowed[p.shuffle%len(allowed)]
+            else:
+                index = card-26
+                low = int(index>=2)
+                total = (p.power[index]+2-low)//3
+                expected = [low if index == n else x+total for n,x in enumerate(p.power)]
+            assert list(r.power)==[max(int(n>=2),min(99,x)) for n,x in enumerate(expected)]
+        for j in range(8):
+            e=records["Hourglass"]()
+            e.human,e.equipped,e.summoned=1,1,j
+            e.spare[:] = [int(bool(j&1<<n)) for n in range(3)]
+            result=records["HourglassResult"](-1)
+            result.level=1
+            r=vm.send("Hourglass",e,result)
+            assert r.leader==([155,149,152][j.bit_length()-1] if j else -1)
+            if j:
+                assert sum(r.mastery)==30 and sum(r.spells)==7 and r.mana==20*(13+j)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2165,6 +2223,7 @@ def main():
         calendar(vm, ref, rng, args.cases)
         diplomacy(vm, ref, rng, args.cases)
         chests(vm,ref,rng,args.cases)
+        party(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

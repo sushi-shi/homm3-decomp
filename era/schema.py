@@ -649,6 +649,22 @@ event("Chest", dict(subtype=integer, x=integer, y=integer, human=bool, level=int
 event("ChestCurse", dict(mask=Range(0,15)), dict(spells=Array(Range(0,80),4), duration=Range(0,255)))
 
 
+event("CompanyRelations", dict(morale=integer, diplomacy=mastery, luck=mastery,
+                               troops=Array(troop,7), rolls=Array(Range(1,100),16)),
+      dict(units=Array(creatureId,7), counts=Array(stock,7), report=Text(520)))
+event("Prophecy", dict(difficulty=Range(0,4), power=Array(integer,4), pick=Range(0, 65535),
+                       shuffle=Range(0,65535)),
+      dict(power=Array(Range(0,99),4), card=Range(0,34), notice=Text(182)))
+event("Hourglass", dict(spare=Array(bool,3), human=bool, equipped=bool,
+                        summoned=Range(0,100), power=integer),
+      dict(leader=Range(-1,155), name=Text(13), prompt=Text(420),
+           level=Range(1,75), experience=Range(0,100000000), stats=Range(0,99),
+           mana=Range(0,32767), mastery=Array(mastery,28), spells=Array(bool,70)))
+event("Offering", dict(victory=bool, stat=Range(0,99), power=integer, empty=bool),
+      dict(increase=bool, cost=Range(0,1), surrenderItem=bool, imps=Range(0,7),
+           devils=Range(0,7), notice=Text(420)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t
