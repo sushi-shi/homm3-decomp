@@ -1,7 +1,10 @@
 #ifndef HOMM3_FONT_H
 #define HOMM3_FONT_H
 
-#include <string>
+// Evidence: std::string comes from <vector> here (VC6's <stdexcept> reads
+// <xstring>). The editors compile font.cpp without the game's forced
+// <string>, and the campaign editor's font object runs no <string> guard
+// initializer.
 #include <vector>
 
 #include "palette.h"
