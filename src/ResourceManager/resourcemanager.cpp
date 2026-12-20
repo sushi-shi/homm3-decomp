@@ -284,7 +284,14 @@ bool open_lod(t_lod_id archiveIndex)
     // Loading assets needs read access only, even when saves live on a
     // different drive and the installed game directory is read-only.
     std::string path = LODPath + archiveName;
-    return path.size() < 256 && file->open(path.c_str(), 1) == 0;
+    if (path.size() >= 256 || file->open(path.c_str(), 1) != 0)
+        return false;
+    // The installation needs populated resource archives. An empty
+    // directory is still valid for editable LODs and optional PACs.
+    if (file->numEntries)
+        return true;
+    file->clear();
+    return false;
 }
 
 // All search lists contain at least one entry. Step to the next archive
