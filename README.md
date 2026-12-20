@@ -309,5 +309,7 @@ inputs, compiler binaries and game assets are excluded.
 
 ## Thanks
 
-[NH3API](https://github.com/void2012/NH3API) documented game structures and
-their layouts, and supplied naming references beyond the Dreamcast symbols.
+Names come first from the game's own releases with symbols (Dreamcast,
+Linux, Mac). Where those are silent, about 130 names (key codes, creature
+flags, combat actions, magic terrains and dialog types) follow
+[NH3API](https://github.com/void2012/NH3API).
