@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_town_menu.h"
 #include "era_difficulty.h"
 #include "era_human_ai.h"
 #include "era_conversion.h"
@@ -5966,21 +5967,17 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
     }
 }
 
-void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
-                    const town* this_town, int x, int y,
-                    bool show_dismiss, bool isQuickView)
+int Era::upgradeTarget(const town* this_town, const hero* this_hero, int unit)
 {
-    TCreatureType armyType = group.armies[iarmy];
-    const int numTroops = group.numTroops[iarmy];
-    bool hasAngelicAlliance = false;
+    TCreatureType armyType = TCreatureType(unit);
     TCreatureType UpgradeToType = eCreatureNone;
 
-    if (this_town && get_creature_alignment(armyType) == this_town->townType) {
+    if (this_town && gpGame->get_creature_alignment(armyType) == this_town->townType) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
             if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
                 && this_town->HasBuilding(town::UpgradedDwellingID(type_building_id(i)), true)) {
-                UpgradeToType = get_upgraded_creature_type(armyType);
+                UpgradeToType = gpGame->get_upgraded_creature_type(armyType);
                 break;
             }
         }
@@ -5991,17 +5988,27 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             akHeroSpecificAbilities[this_hero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
-                || armyType == get_upgraded_creature_type(ability.m_creature)
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_creature)
                 || armyType == ability.m_upgradeAlternateSubject
-                || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
+                || armyType == gpGame->get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
                 UpgradeToType = ability.m_upgradeResult;
             if (UpgradeToType == armyType || (UpgradeToType != eCreatureNone &&
-                get_upgraded_creature_type(UpgradeToType) == armyType))
+                gpGame->get_upgraded_creature_type(UpgradeToType) == armyType))
                 UpgradeToType = eCreatureNone;
         }
     }
 
-    UpgradeToType = TCreatureType(Era::townUpgrade(this_town, armyType, UpgradeToType));
+    return Era::townUpgrade(this_town, armyType, UpgradeToType);
+}
+
+void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
+                    const town* this_town, int x, int y,
+                    bool show_dismiss, bool isQuickView)
+{
+    TCreatureType armyType = group.armies[iarmy];
+    const int numTroops = group.numTroops[iarmy];
+    bool hasAngelicAlliance = false;
+    TCreatureType UpgradeToType = TCreatureType(Era::upgradeTarget(this_town, this_hero, armyType));
     if (this_town) {
         if (this_town->playerOwner >= 0)
             hasAngelicAlliance = player[this_town->playerOwner]

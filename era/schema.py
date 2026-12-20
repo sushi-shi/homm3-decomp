@@ -497,8 +497,8 @@ event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), d
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
                           cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46),
-                          stockChanges=Array(integer,8),enhancements=Range(-1,511)),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty portals waitAll defendAll enhancements townMenu"),
+                          stockChanges=Array(integer,8),enhancements=Range(-1,511),heldA=bool),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty portals waitAll defendAll enhancements townMenu upgrade"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1402,6 +1402,18 @@ event("GuildResearch",dict(level=Range(1,5),slot=Range(0,29),spell=guildSpell,pe
       choose=Range(-1,1),finish=bool),
       dict(open=bool,price=Array(stock,7),offers=Range(0,2),commit=bool,permanent=bool,
            spell=guildSpell,deck=researchDeck,hint=Text(104),notice=Text(332)))
+
+
+townMenuItem=record("TownMenuItem",key=Text(56),title=Text(72),details=Text(208),parameters=Array(integer,3))
+townContext=record("TownContext",town=integer,faction=integer,visiting=integer,garrison=integer,
+     options=gemFlags,guild=bool)
+event("TownMenu",dict(city=townContext),dict(count=Range(0,32),items=Array(townMenuItem,32)))
+event("TownCommand",dict(city=townContext,key=Text(56),parameters=Array(integer,3)),
+     dict(action=Choice("none workshop enchant timeMarket upgrade research settings"),notice=Text(384)))
+upgradeOffer=record("UpgradeOffer",source=creatureId,target=creatureId,count=stock,price=Array(stock,7))
+event("UpgradeSelection",dict(options=gemFlags,widget=integer,all=bool,units=Array(upgradeOffer,14),
+      wallet=Array(integer,7)),dict(selected=Array(bool,14),focus=Range(-1,13),allowed=bool,
+      missing=Range(-1,6),title=Text(108)))
 
 
 def cpp_type(t):

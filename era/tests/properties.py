@@ -4415,6 +4415,42 @@ def spell_research(vm,ref,rng,cases):
             assert not vm.send("GuildResearch",e).commit
 
 
+def town_commands(vm,ref,rng,cases):
+    with vm.profile("gem_town","gem_scripts","gem_settings","advanced_classes","gem_spell_research"):
+        e=records["TownMenu"]()
+        e.city.visiting,e.city.guild,e.city.options=42,True,-1
+        menu=vm.send("TownMenu",e)
+        actions=[]
+        for i in range(menu.count):
+            item=menu.items[i]
+            event=records["TownCommand"](city=e.city,key=item.key,parameters=item.parameters)
+            actions.append(vm.send("TownCommand",event).action)
+        assert sorted(actions)==[1,2,3,4,5,6]
+        e.city.visiting,e.city.options=-1,0
+        assert vm.send("TownMenu",e).count==1
+        for _ in range(cases):
+            widget=rng.choice([123,125,*range(115,122),*range(140,147)])
+            all_rows=rng.randrange(4)==0
+            e=records["UpgradeSelection"](widget=widget,all=all_rows,options=-1)
+            eligible=[]
+            price=[0]*7
+            for i,slot in enumerate(e.units):
+                if rng.randrange(3)==0: continue
+                slot.source,slot.target,slot.count=0,1,rng.randint(1,100)
+                slot.price[6]=slot.count*rng.randint(1,100)
+                slot.price[i%6]=rng.randrange(10)
+                if all_rows or widget==(123 if i<7 else 125) or widget==(115 if i<7 else 140)+i%7:
+                    eligible.append(i)
+                    for j in range(7): price[j]+=slot.price[j]
+            for j in range(7): e.wallet[j]=price[j]
+            if eligible and rng.randrange(2):
+                e.wallet[rng.choice([i for i in range(7) if price[i]>0])]-=1
+            r=vm.send("UpgradeSelection",e)
+            assert [i for i in range(14) if r.selected[i]]==eligible
+            assert r.focus==(eligible[0] if len(eligible)==1 else -1)
+            assert bool(r.allowed)==(bool(eligible) and list(e.wallet)==price)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4521,6 +4557,7 @@ def main():
         gem_controls(vm,ref,rng,args.cases)
         gem_objects(vm,ref,rng,args.cases)
         spell_research(vm,ref,rng,args.cases)
+        town_commands(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

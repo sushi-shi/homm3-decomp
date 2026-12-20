@@ -75,6 +75,7 @@ return {
     onSpell=magic.spell, onGrimoire=magic.book, onSpellLesson=magic.lesson,
     onScoutStep=explore.scout, onWeeklyGear=explore.weekly,
     onEnsemble=relics.ensemble, onRelicReward=relics.reward, onArtifact=relics.artifact,
+    onTownMenu=workshop.townMenu, onTownCommand=workshop.townCommand,
     onImprovement=workshop.trade, onEquipmentCare=workshop.care, onMachineImpact=workshop.impact, onTreatment=workshop.treat, onMachineTravel=workshop.travel,
     onOfficerStudy=unit.study, onOfficerTraining=unit.training, onOfficerStrike=unit.strike, onOfficerDefense=unit.defense, onOfficerSpell=unit.spell,
     onOfficerCareer=officers.career,

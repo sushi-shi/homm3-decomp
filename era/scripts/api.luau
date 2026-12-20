@@ -1862,11 +1862,12 @@ export type ScreenInput = {
     read magicWeek: number,
     read stockChanges: { read [number]: number },
     read enhancements: number,
+    read heldA: boolean,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty" | "portals" | "waitAll" | "defendAll" | "enhancements" | "townMenu",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty" | "portals" | "waitAll" | "defendAll" | "enhancements" | "townMenu" | "upgrade",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -5975,6 +5976,65 @@ export type GuildResearchResult = {
     notice: string,
 }
 
+export type TownMenuItem = {
+    key: string,
+    title: string,
+    details: string,
+    parameters: { [number]: number },
+}
+
+export type TownContext = {
+    read town: number,
+    read faction: number,
+    read visiting: number,
+    read garrison: number,
+    read options: number,
+    read guild: boolean,
+}
+
+export type TownMenu = {
+    read city: TownContext,
+}
+
+export type TownMenuResult = {
+    count: number,
+    items: { [number]: TownMenuItem },
+}
+
+export type TownCommand = {
+    read city: TownContext,
+    read key: string,
+    read parameters: { read [number]: number },
+}
+
+export type TownCommandResult = {
+    action: "none" | "workshop" | "enchant" | "timeMarket" | "upgrade" | "research" | "settings",
+    notice: string,
+}
+
+export type UpgradeOffer = {
+    read source: number,
+    read target: number,
+    read count: number,
+    read price: { read [number]: number },
+}
+
+export type UpgradeSelection = {
+    read options: number,
+    read widget: number,
+    read all: boolean,
+    read units: { read [number]: UpgradeOffer },
+    read wallet: { read [number]: number },
+}
+
+export type UpgradeSelectionResult = {
+    selected: { [number]: boolean },
+    focus: number,
+    allowed: boolean,
+    missing: number,
+    title: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6299,6 +6359,9 @@ export type Handlers = {
     onResearchRules: ((event: ResearchRules, result: ResearchRulesResult, setting: number) -> ())?,
     onGuildPool: ((event: GuildPool, result: GuildPoolResult, setting: number) -> ())?,
     onGuildResearch: ((event: GuildResearch, result: GuildResearchResult, setting: number) -> ())?,
+    onTownMenu: ((event: TownMenu, result: TownMenuResult, setting: number) -> ())?,
+    onTownCommand: ((event: TownCommand, result: TownCommandResult, setting: number) -> ())?,
+    onUpgradeSelection: ((event: UpgradeSelection, result: UpgradeSelectionResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

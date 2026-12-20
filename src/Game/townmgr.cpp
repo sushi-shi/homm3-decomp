@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_town_menu.h"
 #include "era_research.h"
 #include "era_enhancement.h"
 #include "era_career.h"
@@ -2329,6 +2330,8 @@ void townManager::SetCommandAndText(message& msg)
         break;
     }
 
+    if (code>=115 && code<=146 && (GetKeyState('A')&0x8000))
+        Era::upgradeUnits(*currTown,code,false,false,townText);
     ShowText();
 }
 
@@ -4274,8 +4277,26 @@ int ExitTownManager(message& msg)
 
 // The panorama and the controls below it share the same message loop.
 // A click on a building uses the hotspot under the mouse.
+bool Era::townControl(int widget,bool menu)
+{
+    town* city=gpTownManager ? gpTownManager->currTown : NULL;
+    if (!city || !(menu ? townMenu(*city) : upgradeUnits(*city,widget,false,false)))
+        return false;
+    gpTownManager->ResetStrips();
+    gpTownManager->RedrawTownScreen();
+    return true;
+}
+
 int townManager::Main(message& msg)
 {
+    if (msg.id==MESSAGE_KEY_DOWN && msg.codeX==KEYCODE_A && currTown &&
+        Era::upgradeUnits(*currTown,lastHover,false,false,townText))
+        ShowText();
+    if (msg.id==MESSAGE_KEY_UP && msg.codeX==KEYCODE_A && lastHover>=115 && lastHover<=146) {
+        message hover=msg;
+        hover.codeY=lastHover;
+        SetCommandAndText(hover);
+    }
     if (Era::screenInput(Era::TownScreen, msg))
         return MESSAGE_DISPATCH_CONSUME;
     char cTemp[400];

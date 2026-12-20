@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_town_menu.h"
 #include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_career.h"
@@ -181,6 +182,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     e.actor=e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.cheatMode=read(CheatMode,0);
     e.enhancements=enhancements();
+    e.heldA=screen==TownScreen && (GetKeyState('A')&0x8000)!=0;
     e.magicWeek=read(CurrentMagicWeek,0);
     if (screen==AdventureScreen && e.device==2 && e.widget==3 &&
         advancedClasses() && unsigned(giCurPlayer)<kNumPlayers) {
@@ -193,6 +195,8 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
+    if (screen==TownScreen && (r.action==15 || r.action==16))
+        return townControl(e.widget,r.action==15);
     if (screen==AdventureScreen && r.action==14)
         return enhancementMenu();
     if (e.localSide && (r.action==12 || r.action==13))

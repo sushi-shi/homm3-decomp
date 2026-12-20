@@ -259,4 +259,17 @@ end
 local function travel(e: api.MachineTravel,r: api.MachineTravelResult)
     r.movement=100*e.supply
 end
-return {trade=trade,train=train,care=care,impact=impact,treat=treat,travel=travel}
+local addButton=require("./gem_functions").button
+local function townMenu(e:api.TownMenu,r:api.TownMenuResult)
+    local visitor=e.city.visiting
+    if visitor<0 then return end
+    addButton(r,"ac.equipment","Blacksmith","Improve this hero's war machines.",visitor,0)
+    addButton(r,"ac.equipment","Enchantment","Enchant the visiting hero's war machines.",visitor,1)
+    addButton(r,"ac.time","Time Market","Spend gold and time to reduce a secondary skill.",visitor)
+end
+local function townCommand(e:api.TownCommand,r:api.TownCommandResult)
+    if e.city.visiting<0 or e.parameters[0]~=e.city.visiting then return end
+    if e.key=="ac.equipment" then r.action=if e.parameters[1]==1 then "enchant" else "workshop"
+    elseif e.key=="ac.time" then r.action="timeMarket" end
+end
+return {townMenu=townMenu,townCommand=townCommand,trade=trade,train=train,care=care,impact=impact,treat=treat,travel=travel}

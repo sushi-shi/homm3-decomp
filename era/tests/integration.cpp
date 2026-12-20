@@ -17,6 +17,7 @@
 #include "era_sorcery.h"
 #include "era_spies.h"
 #include "era_town.h"
+#include "era_town_menu.h"
 #include "era_garrison.h"
 #include "message.h"
 #include "era_input.h"
@@ -4529,6 +4530,59 @@ static void checkResearch()
     giCurPlayer=player;
 }
 
+static void checkTownCommands()
+{
+    int player=giCurPlayer;
+    giCurPlayer=0;
+    playerData& p=gpGame->player[0];
+    bool human=p.isHuman;
+    bool local=p.isLocal;
+    p.isHuman=p.isLocal=true;
+    long resources[7];
+    memcpy(resources,p.resources,sizeof(resources));
+    memset(p.resources,0,sizeof(resources));
+    hero* h=gpGame->GetHero(eHeroGem);
+    hero saved=*h;
+    h->initialize(eHeroGem);
+    h->playerOwner=0;
+    h->heroArmy.Initialize();
+    h->heroArmy.Add(eCreaturePikeman,5,6);
+    town city;
+    city.id=12;
+    city.mapX=city.mapY=6;
+    city.mapZ=0;
+    city.townType=eTownCastle;
+    city.playerOwner=0;
+    city.occupyingHero=eHeroGem;
+    city.garrisonHero=eHeroNone;
+    city.set_mask(bitNumber[HALL_CITY_ID]|bitNumber[DWELLING_0_ID]);
+    armyGroup& home=city.get_army();
+    home.Initialize();
+    home.Add(eCreaturePikeman,3,0);
+    int cost=akCreatureTypeTraits[eCreatureHalberdier].cost[GOLD]-akCreatureTypeTraits[eCreaturePikeman].cost[GOLD];
+    p.resources[GOLD]=8*cost-1;
+    check(cost>0 && !Era::upgradeUnits(city,115,false,false),"Town upgrades require the upgraded dwelling");
+    city.set_mask(bitNumber[HALL_CITY_ID]|bitNumber[DWELLING_0_ID]|bitNumber[DWELLING_0_UPG_ID]);
+    check(Era::upgradeUnits(city,-1,true,false) && p.resources[GOLD]==8*cost-1 &&
+          home.armies[0]==eCreaturePikeman && h->heroArmy.armies[6]==eCreaturePikeman,
+          "Insufficient gold leaves both armies and the wallet unchanged");
+    p.resources[GOLD]=8*cost;
+    check(Era::upgradeUnits(city,146,false,false) && p.resources[GOLD]==3*cost &&
+          home.armies[0]==eCreaturePikeman && h->heroArmy.armies[6]==eCreatureHalberdier,
+          "A-click upgrades just the visiting hero's last slot");
+    h->heroArmy.armies[6]=eCreaturePikeman;
+    p.resources[GOLD]=8*cost;
+    check(Era::upgradeUnits(city,-1,true,false) && !p.resources[GOLD] &&
+          home.armies[0]==eCreatureHalberdier && h->heroArmy.armies[6]==eCreatureHalberdier &&
+          home.numTroops[0]==3 && h->heroArmy.numTroops[6]==5,
+          "A single purchase upgrades both rows at the native price");
+    memcpy(p.resources,resources,sizeof(resources));
+    *h=saved;
+    p.isHuman=human;
+    p.isLocal=local;
+    giCurPlayer=player;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4718,6 +4772,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\nes_battle_experience\n",checkRivals);
     if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\ngem_hota\ngem_hints\n",checkEnhancements);
     if (data) testProfile("gem_spell_research\ngem_settings\n",checkResearch);
+    if (data) testProfile("gem_town\ngem_scripts\ngem_settings\n",checkTownCommands);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
