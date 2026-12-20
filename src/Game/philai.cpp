@@ -75,10 +75,10 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
     DATA(0x0069ccac) static unsigned long iLastFrameRateTimer = GameTime::Get();
 
     if (GameTime::ElapsedSince(iLastFrameRateTimer) > 15
-        || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        || GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
         Process1WindowsMessage();
         PollSound();
-        if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             if (!bMouseOnly) {
                 // Dead in retail (redundant; SoD 3.1 /Od 0x5e3a71, unconfirmed in Complete):
                 // No drawing occurs before these visibility settings are
@@ -93,7 +93,7 @@ void CheckDoMain(int bForceMouseCheck, int bMouseOnly)
                 bShowIt = saveShowIt;
                 bSpecialHideCursor = 0;
             }
-            glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
                 GameTime::Get() + 180;
         }
         iLastFrameRateTimer = GameTime::Get();
@@ -1372,7 +1372,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
         current_hero->remove_artifact(eArtifactHolyGrail);
         current_town->BuildBuilding(HOLY_GRAIL_ID, true, true);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
     }
 
     hero* garrisonHero = NULL;

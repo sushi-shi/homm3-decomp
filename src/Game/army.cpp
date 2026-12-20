@@ -3876,10 +3876,10 @@ void army::PlayAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->LimitToExtent = 1;
         gpCombatManager->DrawFrame(false, false, false, 0, false, false);
         gpCombatManager->LimitToExtent = 0;
-        GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+        GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
             = GameTime::NextFrameTime(
-                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], period);
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT], period);
         gpWindowManager->UpdateScreen(TtlExtent);
     }
 

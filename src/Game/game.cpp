@@ -6474,7 +6474,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         if (check_end_game
             && sMapHeader.m_victoryCondition.IsTownCaptureTarget(thisTown)
             && sMapHeader.m_victoryCondition.CheckForTownCaptureWin())
-            ::CheckEndGame(0);
+            ::CheckEndGame(END_GAME_FORCE_NONE);
 
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
                       townPool[townId].mapZ, newPlayerOwner, 5, bIsRemoteMove);
@@ -6522,7 +6522,7 @@ void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_typ
 
     if (action_type != const_initialization_action
         && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 VA(0x004c67b0, 0x1A4)
@@ -6544,7 +6544,7 @@ void game::ClaimGenerator(int generatorId, int newPlayerOwner)
     }
 
     if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin()) {
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
 }
 
@@ -6765,7 +6765,7 @@ void game::NextPlayer()
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.CheckForUpgradedTown();
     sMapHeader.m_victoryCondition.CheckForGrailBuildingWin();
-    CheckEndGame(0);
+    CheckEndGame(END_GAME_FORCE_NONE);
     if (gbGameOver)
         return;
 
@@ -6818,7 +6818,7 @@ void game::NextPlayer()
                 PerDay();
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
-                    ::CheckEndGame(0);
+                    ::CheckEndGame(END_GAME_FORCE_NONE);
                     if (gbGameOver)
                         return;
                 }
@@ -7168,7 +7168,7 @@ void game::PerDay()
     }
 
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 
     // Refill up to the normal maximum without losing excess spell points.
     int iMaxMana;
@@ -9321,7 +9321,7 @@ void game::DoNewTurn()
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.check_time_limit();
-    CheckEndGame(0);
+    CheckEndGame(END_GAME_FORCE_NONE);
     CheckForTimeEvent();
     CheckForTownEvent();
 

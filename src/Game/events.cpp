@@ -922,9 +922,9 @@ void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
         cell->is_trigger = 0;
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 // Boarding costs the rest of the turn unless movement is unlimited or
@@ -3100,7 +3100,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
         monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
         }
     }
 
@@ -3144,7 +3144,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 // Once the hero accepts, resolve any lack of army space before giving
@@ -3377,7 +3377,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                           human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                     current_hero, point))
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
     } else if (creature_join_value <= diplomacy * 2 + like_modifier + 1) {
@@ -3385,7 +3385,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                               human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                     current_hero, point))
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
     }
@@ -4368,9 +4368,9 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
     if (!gpSoundManager->MP3Playing)
         gpSoundManager->ResumeStream();
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 // The anchor is the bottom-right tile. Walk left and up from it, skipping
@@ -4469,7 +4469,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                 && gpGame->sMapHeader.m_victoryCondition
                        .CheckForArtifactTransportWin(currentHero, point))
         {
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
         if (human_player)
@@ -4488,7 +4488,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                                   defender->playerOwner, NULL, defender,
                                   &defender->heroArmy, -1, true, false);
                 currentHero->CheckLevel();
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
                 return;
             }
             defender->heroArmy.merge_armies(thisTown->get_army());
@@ -4510,7 +4510,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     current_owner, thisTown))
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
             if (gbGameOver)
                 return;
             UpdateRadar(true, true, false, false, false);
@@ -4520,14 +4520,14 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     } else {
         if (thisTown->garrisonHero > -1) {
             hero* garrison = gpGame->GetHero(thisTown->garrisonHero);
-            HeroLoses(garrison, -1);
+            HeroLoses(garrison, FIZZLE_SKIP);
             thisTown->garrisonHero = eHeroNone;
         }
         gpGame->ClaimTown(thisTown->id, giCurPlayer, false, true);
         thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(current_owner,
                                                                  thisTown);
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
         if (gbGameOver)
             return;
         UpdateRadar(true, true, false, false, false);
@@ -4536,7 +4536,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (gpGame->sMapHeader.m_victoryCondition
                 .CheckForArtifactTransportWin(currentHero, point))
         {
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
             return;
         }
         if (human_player)
@@ -4549,7 +4549,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     currentHero->CheckLevel();
     gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
     gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources();
-    CheckEndGame(0);
+    CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 VA(0x004ab410, 0x632)
@@ -5164,7 +5164,7 @@ void advManager::HeroLoses(hero* who, int vanish_sound)
     advWindow->UpdateHeroLocators(-1, true, true);
     if (gpGame->sMapHeader.m_lossCondition.heroKilled(who)) {
         gpGame->sMapHeader.m_lossCondition.playerLoser = owner;
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
 }
 
@@ -5254,9 +5254,9 @@ void advManager::DoAIEvent(NewmapCell* cell, hero* current_hero, type_point poin
     if (current_hero->playerOwner != -1)
         current_hero->CheckLevel();
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
 }
 
 VA(0x004acd70, 0x365)
@@ -5468,7 +5468,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                     iLeftPlayer, rightHero)
                 || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                        iRightPlayer, leftHero))
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
         } else {
             if (iWinner == COMBAT_WINNER_LEFT) {
                 loser = rightHero;
@@ -5479,7 +5479,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             }
             if (gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                     winning_player, loser))
-                CheckEndGame(0);
+                CheckEndGame(END_GAME_FORCE_NONE);
         }
         MobilizeCurrHero(0, false, true);
         return result;
@@ -5618,7 +5618,7 @@ combatFinished:
                 iLeftPlayer, rightHero)
             || gpGame->sMapHeader.m_victoryCondition.CheckForHeroDefeatWin(
                    iRightPlayer, leftHero))
-            CheckEndGame(0);
+            CheckEndGame(END_GAME_FORCE_NONE);
     } else {
         if (iWinner == COMBAT_WINNER_LEFT) {
             loser = rightHero;
@@ -5657,7 +5657,7 @@ combatFinished:
         case COMBAT_WINNER_LEFT:
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
-                HeroLoses(rightHero, -1);
+                HeroLoses(rightHero, FIZZLE_SKIP);
             else
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
@@ -5668,7 +5668,7 @@ combatFinished:
             HeroLoses(leftHero, FIZZLE_SOUND_KILL_FADE);
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
-                HeroLoses(rightHero, -1);
+                HeroLoses(rightHero, FIZZLE_SKIP);
             else
                 HeroLoses(rightHero, FIZZLE_SOUND_KILL_FADE);
             break;
@@ -5692,7 +5692,7 @@ combatFinished:
     }
     gbInCombat = 0;
     gpMouseManager->ShowPointer(true);
-    CheckEndGame(0);
+    CheckEndGame(END_GAME_FORCE_NONE);
     return gpCombatManager->winner;
 }
 

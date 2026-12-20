@@ -186,7 +186,7 @@ DATA(0x00698a0c) font* medFont = NULL;
 DATA(0x00698a10) font* bigFont = NULL;
 DATA(0x00698a14) font* caligFont = NULL;
 DATA(0x006783d4) int gbAllowTextEntryEscape = 1;
-DATA(0x00698a18) int giCycleType = 0;
+DATA(0x00698a18) int giCycleType = COLOR_CYCLE_NORMAL;
 // InterpretCommandLine resets giScreenScroll and gbUseWaveout. Neither setting is read.
 DATA(0x006783d8)
 int giScreenScroll = 1;
@@ -273,7 +273,7 @@ DATA(0x00698830) int gbRemoteGameOpen;
 DATA(0x00698834) int giMonthType;
 DATA(0x00698838)
 char gcRegCDRomPath[350];
-DATA(0x00698998) unsigned long glTimers[10];
+DATA(0x00698998) unsigned long glTimers[GLOBAL_TIMER_COUNT];
 DATA(0x006989c0) int bShowIt;
 
 DATA(0x006976e8) std::bitset<48> puzzlePiecesRemoved;  // TPuzzleWindow::PUZZLE_PIECE_COUNT

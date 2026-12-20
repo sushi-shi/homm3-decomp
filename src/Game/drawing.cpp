@@ -1019,9 +1019,9 @@ void combatManager::DrawFrame(bool update,
         DrawCreatureAndHeroSubwindows();
 
     if (bDoDelayTil) {
-        GameTime::DelayTil(glTimers[0]);
-        glTimers[0] = GameTime::NextFrameTime(
-            glTimers[0],
+        GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
             static_cast<long>(
                 iDelay
                 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
@@ -1901,9 +1901,9 @@ void combatManager::CycleCombatScreen()
     DrawFrame(true, true, false, 0, true, false);
     // Dead in retail (never read; SoD 3.1 /Od 0x508ae0, confirmed in Complete):
     // the time since the last cycle; only its clock read remains.
-    int elapsed = GameTime::ElapsedSince(glTimers[8]);
-    glTimers[8] =
-        GameTime::NextFrameTime(glTimers[8], 100);
+    int elapsed = GameTime::ElapsedSince(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT]);
+    glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] =
+        GameTime::NextFrameTime(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT], 100);
 }
 
 // Play the wince and the spell together, then finish the longer sequence.

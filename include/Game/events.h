@@ -229,9 +229,4 @@ enum EStablesResult {
     STABLES_MOVEMENT_AND_UPGRADE = 3
 };
 
-enum EFizzleSound {
-    FIZZLE_SOUND_KILL_FADE = 0,
-    FIZZLE_SOUND_PICKUP = 1
-};
-
 #endif  /* HOMM3_EVENTS_H */

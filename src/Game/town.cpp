@@ -1058,7 +1058,7 @@ type_building_id town::BuildBuilding(int buildingId,
         gpGame->ConvertObject(cell);
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown()) {
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
 
     if (townType == eTownTower) {

@@ -574,7 +574,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 } else {
                     StopCursor(true);
                     cursorVisible = false;
-                    FizzleCenter(0);
+                    FizzleCenter(FIZZLE_SOUND_KILL_FADE);
                 }
             }
             break;
