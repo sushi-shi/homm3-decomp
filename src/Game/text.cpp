@@ -28,7 +28,7 @@ DATA(0x006a53d0)
 const TTextResource* MineNames;
 
 DATA(0x006a53d4)
-const char* gSpecialBuildingNames[10][11];
+const char* gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
 DATA(0x006a57b8)
 const TTextResource* HeroBioText;
@@ -76,7 +76,7 @@ DATA(0x006a5eac)
 const TTextResource* HallText;
 
 DATA(0x006a5ecc)
-char* gHighScoreCampaignDefault[11][4];
+char* gHighScoreCampaignDefault[SCORE_ROWS][4];
 
 DATA(0x006a5f7c)
 TTextResource* mine_event_text;
@@ -98,10 +98,10 @@ DATA(0x006a6290)
 const TTextResource* TownText;
 
 DATA(0x006a62a8)
-const char* gDwellingNames[10][14];
+const char* gDwellingNames[kNumTownTypes + 1][14];
 
 DATA(0x006a64e4)
-const char* gNeutralBuildingNames[19];
+const char* gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
 
 DATA(0x006a6568)
 const TSpreadsheetResource* NeutralBuildingText;
@@ -110,7 +110,7 @@ DATA(0x006a66d8)
 const char* gHeroBio[163];
 
 DATA(0x006a69c4)
-const char* gDwellingInfo[10][14];
+const char* gDwellingInfo[kNumTownTypes + 1][14];
 
 DATA(0x006a6bf4)
 const TTextResource* PrimaryStatNames;
@@ -158,7 +158,7 @@ DATA(0x006a77e8)
 const TSpreadsheetResource* HighScoreDefaults;
 
 DATA(0x006a780c)
-const char* gBuildingInfoSpecial[10][11];
+const char* gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 
 DATA(0x006a79ec)
 const char* gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
@@ -173,7 +173,7 @@ DATA(0x006a7df8)
 const char* gColors[kNumPlayers];
 
 DATA(0x006a7e24)
-const char* cBuildingInfoNeutral[28];
+const char* cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
 
 // Rows 0..5 are the hero and town headings. Rows 6..10 give right-click
 // help for Heroes, Towns and the three artifact pages. Rows 11..15 give
@@ -185,7 +185,7 @@ DATA(0x006a7f00)
 const TTextResource* SecondarySkillLevelNames;
 
 DATA(0x006a7f08)
-char* gHighScoreStandardDefault[11][4];
+char* gHighScoreStandardDefault[SCORE_ROWS][4];
 
 DATA(0x006a7fb8)
 const char* gCampaignRegionNames[23];
@@ -318,7 +318,7 @@ DATA(0x006a64d8)
 const char* const_wise_tree_price_text[3];
 
 DATA(0x006a74f0)
-const char* gTownTypeNames[10];
+const char* gTownTypeNames[kNumTownTypes + 1];
 
 DATA(0x006a7540)
 const char* gStatDesc[kNumPrimarySkills];
@@ -482,18 +482,28 @@ bool InitializeHighScoreDefaults()
         DATA_COMPGEN(0x00688638, highScoreDefaultsName, "CampHigh.txt"));
     if (!HighScoreDefaults)
         return false;
+    // CampHigh.txt stores the standard scores in rows 1..11 and
+    // the campaign scores in rows 13..23.
     int i;
-    for (i = 0; i < 11; i++) {
-        gHighScoreStandardDefault[i][0] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 1));
-        gHighScoreStandardDefault[i][1] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 2));
-        gHighScoreStandardDefault[i][2] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 3));
-        gHighScoreStandardDefault[i][3] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 4));
+    for (i = 0; i < SCORE_ROWS; i++) {
+        gHighScoreStandardDefault[i][0] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 1));
+        gHighScoreStandardDefault[i][1] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 2));
+        gHighScoreStandardDefault[i][2] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 3));
+        gHighScoreStandardDefault[i][3] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 1, 4));
     }
-    for (i = 0; i < 11; i++) {
-        gHighScoreCampaignDefault[i][0] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 1));
-        gHighScoreCampaignDefault[i][1] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 2));
-        gHighScoreCampaignDefault[i][2] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 3));
-        gHighScoreCampaignDefault[i][3] = const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
+    for (i = 0; i < SCORE_ROWS; i++) {
+        gHighScoreCampaignDefault[i][0] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 1));
+        gHighScoreCampaignDefault[i][1] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 2));
+        gHighScoreCampaignDefault[i][2] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 3));
+        gHighScoreCampaignDefault[i][3] =
+            const_cast<char*>(HighScoreDefaults->GetSpreadsheet(i + 13, 4));
     }
     gpHighScoreManager->ResetHighScores();
     return true;
@@ -634,13 +644,13 @@ bool InitializeNeutralBuildingText()
         DATA_COMPGEN(0x006886a8, neutralBuildingTextName, "bldgneut.txt"));
     if (!NeutralBuildingText)
         return false;
-    for (i = 0; i < 19; i++) {
+    for (i = 0; i < NEUTRAL_BUILDING_NAME_COUNT; i++) {
         if (NeutralBuildingText->GetNumberOfColumns(i) > 1)
             gNeutralBuildingNames[i] = NeutralBuildingText->GetSpreadsheet(i, 0);
         else
             gNeutralBuildingNames[i] = DATA_COMPGEN(0x00691210, textEmptyText, "");
     }
-    for (i = 0; i < 28; i++) {
+    for (i = 0; i < NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes; i++) {
         if (NeutralBuildingText->GetNumberOfColumns(i) > 1)
             cBuildingInfoNeutral[i] = NeutralBuildingText->GetSpreadsheet(i, 1);
         else
@@ -663,8 +673,8 @@ bool InitializeSpecialBuildingText()
     if (!SpecialBuildingText)
         return false;
     int n = 0;
-    for (int faction = 0; faction < 10; faction++) {
-        for (int slot = 0; slot < 11; slot++) {
+    for (int faction = 0; faction < kNumTownTypes + 1; faction++) {
+        for (int slot = 0; slot < SPECIAL_BUILDING_TEXT_ROWS; slot++) {
             if (SpecialBuildingText->GetNumberOfColumns(n) > 1) {
                 gSpecialBuildingNames[faction][slot] =
                     SpecialBuildingText->GetSpreadsheet(n, 0);
@@ -694,8 +704,9 @@ bool InitializeDwellingText()
     if (!DwellingText)
         return false;
     int n = 0;
-    for (int faction = 0; faction < 10; faction++) {
-        for (int slot = 0; slot < 14; slot++) {
+    const int slotsPerTown = sizeof(gDwellingNames[0]) / sizeof(gDwellingNames[0][0]);
+    for (int faction = 0; faction < kNumTownTypes + 1; faction++) {
+        for (int slot = 0; slot < slotsPerTown; slot++) {
             // Retail bug: a row with just one column passes this test,
             // but both the name and description are read.
             if (DwellingText->GetNumberOfColumns(n) > 0) {
@@ -1303,7 +1314,7 @@ bool InitializeArrayText()
     }
     CheckTextResource(*ArrayText, i, "gTownTypeNames");
     i++;
-    for (j = 0; j < 10; j++) {
+    for (j = 0; j < kNumTownTypes + 1; j++) {
         gTownTypeNames[j] = ArrayText->GetText(i);
         i++;
     }

@@ -31,6 +31,7 @@
 #include "seerhut.h"
 #include "resourcedisplay.h"
 #include "resourcemanager.h"
+#include "systemoptionswindow.h"
 #include "text.h"
 #include "textntry.h"
 #include "textwdgt.h"
@@ -277,8 +278,8 @@ public:
             gConfig.AutoFirstAidTent = 1;
             gConfig.AutoSpells = 1;
             gConfig.iCombatSpeed = 2;
-            gConfig.walkSpeed[0] = 4;
-            gConfig.walkSpeed[1] = 4;
+            gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_JUMP;
+            gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_JUMP;
         }
 
         ::SendChat(chatString.c_str(), toWho);
