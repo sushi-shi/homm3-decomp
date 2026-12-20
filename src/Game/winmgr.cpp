@@ -38,7 +38,7 @@ heroWindowManager::heroWindowManager()
     screenBitmap = NULL;
     colorCyclingOn = 0;
     bmpFizzleSource = NULL;
-    lastHover = -1;
+    lastHover = NO_WIDGET_ID;
     dialogReturn = -1;
     isWaitingForFadeIn = false;
 }
@@ -220,7 +220,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
                     AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
@@ -302,7 +302,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
         try {
             SleepAllWindows(true);
             try {
-                lastHover = -1;
+                lastHover = NO_WIDGET_ID;
                 if (dialogWindow)
                     AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {

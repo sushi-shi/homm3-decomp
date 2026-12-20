@@ -3428,7 +3428,7 @@ void combatManager::SummonElemental(SpellID spell, TCreatureType iMonType,
     test_army.InitClean();
     test_army.sMonInfo = akCreatureTypeTraits[iMonType];
     test_army.group = currControl;
-    test_army.index = -1;
+    test_army.index = NO_COMBAT_STACK;
     test_army.facing = 1 - currControl;
     int summonHex = INVALID_HEX_INDEX;
     for (int i = COMBAT_GRID_FIRST_PLAYABLE_COLUMN;
@@ -3519,8 +3519,8 @@ void combatManager::remove_corpse(hexcell& hex, long group, long index)
         hex.deadPartOfDouble[i] = hex.deadPartOfDouble[i + 1];
         i++;
     }
-    hex.deadArmyGroup[i] = -1;
-    hex.deadArmyIndex[i] = -1;
+    hex.deadArmyGroup[i] = NO_COMBAT_STACK;
+    hex.deadArmyIndex[i] = NO_COMBAT_STACK;
     hex.iBodiesInHex--;
 }
 
@@ -3992,7 +3992,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
             return 0.0f;
         break;
     case eSpellClone:
-        if (target_army->Is(creatureClone) || target_army->iMirrorDestIndex != -1)
+        if (target_army->Is(creatureClone) ||
+                target_army->iMirrorDestIndex != NO_COMBAT_STACK)
             return 0.0f;
         {
             TSkillMastery mastery = casting_hero->get_spell_level(eSpellClone,

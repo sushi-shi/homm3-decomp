@@ -426,15 +426,15 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
         if (town_count[i] > 0)
             Widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
                 format_string("%d", town_count[i]).c_str(), "smalfont.fnt",
-                font::WHITE, -1, font::CENTER_JUSTIFIED));
+                font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     }
 
     text = format_string("%s:", (*GameText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
-        "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED));
+        "smalfont.fnt", font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     text = format_string("%s:", (*GameText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
-        "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED));
+        "smalfont.fnt", font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
 
     int enemies = 0;
     int allies = 0;
@@ -496,10 +496,10 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     if (gpCurPlayer->IsHuman()) {
         Widgets.push_back(new textWidget(0, 20, 176, 31,
             (*GameText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
-            -1, font::CENTER_JUSTIFIED));
+            NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
             gpCurPlayer->cName, "medfont.fnt", font::PRIMARY,
-            -1, font::CENTER_JUSTIFIED));
+            NO_WIDGET_ID, font::CENTER_JUSTIFIED));
     }
 
     for (i = 0; i < Widgets.size(); i++)

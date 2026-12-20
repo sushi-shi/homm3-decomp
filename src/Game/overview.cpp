@@ -1702,7 +1702,7 @@ TOverviewWindow::TOverviewWindow()
             "FlagPort.def"));
         countWidget = new textWidget(
             739, i * 57 + 81, 50, 16, "",
-            "smalfont.fnt", font::PRIMARY, -1, font::RIGHT_JUSTIFIED);
+            "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::RIGHT_JUSTIFIED);
         m_flaggableCountWidgets.push_back(countWidget);
         Widgets.push_back(countWidget);
     }

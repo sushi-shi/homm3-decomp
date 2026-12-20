@@ -136,7 +136,7 @@ inputManager::inputManager()
     keyboardInstalled = 0;
     mouseInstalled = 0;
     keyCodeType = 1;
-    currWidgetID = -1;
+    currWidgetID = NO_WIDGET_ID;
     prevDialog = NULL;
 }
 

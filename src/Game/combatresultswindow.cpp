@@ -339,7 +339,7 @@ void TCombatResultsWindow::DoModal()
 static int CombatResultsWindowHandler(message& msg)
 {
     // Never read. The last hover ID remains at -1.
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
     bool exitFlag = false;
 
     PollSound();

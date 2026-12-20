@@ -67,14 +67,14 @@ Several marketplace windows compute both sides of a transaction. What a window o
 | [`g_townUnreadX`](../../src/Game/townmgr.cpp#L835) | Unused | Complete | Reserves four words of town state. Their purpose is unknown. |
 | [`g_townUnreadZeroFirst`](../../src/Game/townmgr.cpp#L842) | Unused | Complete | Keeps three zero values next to the town cheat flag. |
 | [`SetupTown`](../../src/Game/townmgr.cpp#L1707) | Unused | SoD 3.1 | Fetches the local player's record. The palette change needs only a player number. |
-| [`townManager::Main`](../../src/Game/townmgr.cpp#L4279) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
-| [`DoCommand`](../../src/Game/townmgr.cpp#L4812) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
-| [`BuyBuild`](../../src/Game/townmgr.cpp#L5187) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
-| [`DoTavern`](../../src/Game/townmgr.cpp#L5793) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
-| [`MoveHero`](../../src/Game/townmgr.cpp#L5974) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
-| [`SetupWell`](../../src/Game/townmgr.cpp#L6721) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6876) | Unused | SoD 3.1 | Constructs a message but never sends it. |
-| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6914) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
+| [`townManager::Main`](../../src/Game/townmgr.cpp#L4281) | Never read | SoD 3.1 | Assigns boatBuilt only on a failed boat creation. Nothing tests the result flag. |
+| [`DoCommand`](../../src/Game/townmgr.cpp#L4814) | Redundant | SoD 3.1 | Checks the source and destination strips twice before acting. |
+| [`BuyBuild`](../../src/Game/townmgr.cpp#L5189) | Never read | SoD 3.1 | Clears two spare integers around the building cost lookup, then clears the second again. |
+| [`DoTavern`](../../src/Game/townmgr.cpp#L5795) | Never read | SoD 3.1 | Clears a local before opening the tavern. No subsequent test uses it. |
+| [`MoveHero`](../../src/Game/townmgr.cpp#L5976) | Unused | SoD 3.1 | Looks up the hero owner's record before teleporting without using the pointer. |
+| [`SetupWell`](../../src/Game/townmgr.cpp#L6833) | Never read | SoD 3.1 | Retains control IDs for a panel that fills in creature text and icons without updating the borders. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L6988) | Unused | SoD 3.1 | Constructs a message but never sends it. |
+| [`SetupThievesGuild`](../../src/Game/townmgr.cpp#L7026) | Never read | SoD 3.1 | Restates the rank strips' x coordinates after the constructor has already placed them. |
 
 ## [src/Game/tradpost.cpp](../../src/Game/tradpost.cpp)
 

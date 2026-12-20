@@ -3489,7 +3489,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     }
     totalValue += best_hero_value;
 
-    candidate->playerOwner = -1;
+    candidate->playerOwner = NO_PLAYER;
     candidate->heroArmy = hero_army;
     memcpy(player->resources, resources, sizeof(resources));
     memcpy(current_town->population, population, sizeof(population));

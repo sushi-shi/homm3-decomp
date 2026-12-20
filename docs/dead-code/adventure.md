@@ -9,10 +9,10 @@ The adventure window asks for more information than it displays. Some queries st
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`SleepAllWidgets`](../../src/Game/adventuremapwindow.cpp#L92) | Never called | SoD 3.1 | Puts the whole widget list to sleep or wakes it. The executive uses the nesting count in heroWindow::Sleep. |
-| [`TAdventureMapWindow`](../../src/Game/adventuremapwindow.cpp#L374) | Never read | Complete | Creates an empty string that stays empty while the adventure widgets are built. |
-| [`ProcessRightSelect`](../../src/Game/adventuremapwindow.cpp#L662) | Never read | SoD 3.1 | Sets the hero preview height to 186. Only the width is needed to place it. |
-| [`ProcessRightSelect`](../../src/Game/adventuremapwindow.cpp#L691) | Never read | SoD 3.1 | Does the same for the town preview. Its position also depends on the width. |
-| [`UpdateHeroLocator`](../../src/Game/adventuremapwindow.cpp#L976) | Unused | SoD 3.1 | Leaves a local message unused because both icon updates go through BroadcastMessage. |
+| [`TAdventureMapWindow`](../../src/Game/adventuremapwindow.cpp#L375) | Never read | Complete | Creates an empty string that stays empty while the adventure widgets are built. |
+| [`ProcessRightSelect`](../../src/Game/adventuremapwindow.cpp#L663) | Never read | SoD 3.1 | Sets the hero preview height to 186. Only the width is needed to place it. |
+| [`ProcessRightSelect`](../../src/Game/adventuremapwindow.cpp#L692) | Never read | SoD 3.1 | Does the same for the town preview. Its position also depends on the width. |
+| [`UpdateHeroLocator`](../../src/Game/adventuremapwindow.cpp#L977) | Unused | SoD 3.1 | Leaves a local message unused because both icon updates go through BroadcastMessage. |
 
 ## [src/Game/advmgr.cpp](../../src/Game/advmgr.cpp)
 
@@ -79,10 +79,10 @@ The adventure window asks for more information than it displays. Some queries st
 | [`DoEventMysticalGarden`](../../src/Game/events.cpp#L1818) | Never read | SoD 3.1 | Copies the cell's type before showing the resource reward. The dialog already knows which event it is. |
 | [`DoEventSurvivor`](../../src/Game/events.cpp#L2217) | Redundant | SoD 3.1 | Resets the artifact's spell to none after the constructor has already done so. |
 | [`DoEventStables`](../../src/Game/events.cpp#L2444) | Never read | SoD 3.1 | Stores constants for movement and upgrades. The actual rewards use neither local copy. |
-| [`DispatchEvent`](../../src/Game/events.cpp#L3299) | Never read | SoD 3.1 | Copies the hero's map level. The dispatch switch uses the cell type. |
-| [`CombatMonsterEvent`](../../src/Game/events.cpp#L4552) | Never read | SoD 3.1 | Weights the hero's army value by primary skills. The getters run, but this estimate has no consumer. |
-| [`DoCombat`](../../src/Game/events.cpp#L4906) | Unreachable | SoD 3.1 | Would test both heroes for defeat after a draw. Quick combat always picks a winning side. |
-| [`SendHeroTownData`](../../src/Game/events.cpp#L5148) | Never read | SoD 3.1 | Clears an integer after constructing the network message. Its value never goes into the packet. |
+| [`DispatchEvent`](../../src/Game/events.cpp#L3301) | Never read | SoD 3.1 | Copies the hero's map level. The dispatch switch uses the cell type. |
+| [`CombatMonsterEvent`](../../src/Game/events.cpp#L4553) | Never read | SoD 3.1 | Weights the hero's army value by primary skills. The getters run, but this estimate has no consumer. |
+| [`DoCombat`](../../src/Game/events.cpp#L4911) | Unreachable | SoD 3.1 | Would test both heroes for defeat after a draw. Quick combat always picks a winning side. |
+| [`SendHeroTownData`](../../src/Game/events.cpp#L5153) | Never read | SoD 3.1 | Clears an integer after constructing the network message. Its value never goes into the packet. |
 
 ## [src/Game/mapcell.cpp](../../src/Game/mapcell.cpp)
 

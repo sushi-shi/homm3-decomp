@@ -128,16 +128,16 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
-    Widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
+    Widgets.push_back(new bitmapBorder(607, 3, 190, 71, NO_WIDGET_ID,
                                        "puzzlogo.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(
         607, 73, 190, 40,
         (*GameText)[GENERAL_TEXT_PUZZLE_WINDOW],
-        "BigFont.fnt", font::HEADING, -1,
+        "BigFont.fnt", font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    Widgets.push_back(new bitmapBorder(669, 537, 68, 34, -1,
+    Widgets.push_back(new bitmapBorder(669, 537, 68, 34, NO_WIDGET_ID,
                                        "box66x32.pcx", widget::BITMAP_BORDER));
 
     button* accept = new button(670, 538, 66, 32, DIALOG_RETURN_OK,
@@ -195,7 +195,7 @@ int TPuzzleWindow::WindowHandler(message& msg)
 {
     // Never read.
     // The old mouse-over handler kept the last widget ID here.
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

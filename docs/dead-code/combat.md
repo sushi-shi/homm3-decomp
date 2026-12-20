@@ -115,7 +115,7 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 | [`CombatMessage`](../../src/Game/drawing.cpp#L342) | Never read | Complete | Calculates the target's hit points and an AI damage estimate. The tooltip gets its estimate separately. |
 | [`SetupGridForArmy`](../../src/Game/drawing.cpp#L448) | Never read | SoD 3.1 | Requests an attack mask and ignores the return value. |
 | [`DrawWallAt`](../../src/Game/drawing.cpp#L1017) | Never read | SoD 3.1 | Binds a reference to the cell under the wall without consulting that reference. |
-| [`CycleCombatScreen`](../../src/Game/drawing.cpp#L1745) | Never read | Complete | Reads the clock and computes time since the last cycle, then drops the elapsed value. |
+| [`CycleCombatScreen`](../../src/Game/drawing.cpp#L1746) | Never read | Complete | Reads the clock and computes time since the last cycle, then drops the elapsed value. |
 
 ## [src/Game/findpath.cpp](../../src/Game/findpath.cpp)
 

@@ -101,7 +101,8 @@ enum EVideoId {
 
 void VideoSoundOnOff(int on);
 void VideoRealignBuffers();
-int VideoPlay(int id, int x, int y, int w, int h);
+// A negative width or height uses that dimension of the video.
+int VideoPlay(int id, int x, int y, int w = -1, int h = -1);
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance);
 void VideoClose();

@@ -7,7 +7,7 @@
 #include <bitset>
 
 enum TPlayer {
-    ePlayerNone = -1
+    ePlayerNone = NO_PLAYER
 };
 
 // One bit per player.

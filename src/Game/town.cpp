@@ -617,7 +617,7 @@ town::town()
     populationMask = bitNumber[HALL_VILLAGE_ID];
     full_building_mask = populationMask;
     mageLevel = 0;
-    playerOwner = -1;
+    playerOwner = NO_PLAYER;
     garrisonHero = eHeroNone;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         town_army.armies[slot] = eCreatureNone;
@@ -735,13 +735,13 @@ void town::Deallocate()
     }
     for (i = slot; i < player->numTowns - 1; i++)
         player->towns[i] = player->towns[i + 1];
-    player->towns[player->numTowns - 1] = -1;
+    player->towns[player->numTowns - 1] = NO_TOWN_ID;
     if (player->currTown == id)
-        player->currTown = -1;
+        player->currTown = NO_TOWN_ID;
     player->numTowns--;
     gpAdvManager->advWindow->UpdateTownLocators(0);
-    gpGame->townPool[id].playerOwner = -1;
-    playerOwner = -1;
+    gpGame->townPool[id].playerOwner = NO_PLAYER;
+    playerOwner = NO_PLAYER;
 }
 
 void town::remove_garrison_hero()
@@ -1238,7 +1238,7 @@ void town::increase_population(TCreatureType bonus_creature,
                 gDwellingType[townType][dwelling];
             if (creature == bonus_creature || creature == alternate_bonus)
                 growth += bonus_amount;
-            if (playerOwner == -1)
+            if (playerOwner == NO_PLAYER)
                 growth = growth / 2;
             population[dwelling] += growth;
         }
@@ -1545,7 +1545,7 @@ int g_siloIncome[kNumTownTypes][NUM_RESOURCES] = {
 void town::initialize(const TownExtra* town_setup)
 {
     townType = town_setup->townType;
-    playerOwner = -1;
+    playerOwner = NO_PLAYER;
     memset(generator_bonus, 0, sizeof(generator_bonus));
     gpGame->ClaimTown(id, town_setup->playerOwner, false, false);
     initialize_army(this, town_setup);

@@ -64,7 +64,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TLevelUpWindow::WindowHandler`](../../src/Game/levelupwindow.cpp#L172) | Never read | Complete | Keeps a spare lastIMHoverID. Mouse movement updates another variable with the same name. |
+| [`TLevelUpWindow::WindowHandler`](../../src/Game/levelupwindow.cpp#L173) | Never read | Complete | Keeps a spare lastIMHoverID. Mouse movement updates another variable with the same name. |
 
 ## [src/Game/profile.cpp](../../src/Game/profile.cpp)
 

@@ -116,7 +116,7 @@ int TAdventureOptionsWindow::convertID2HelpID(int id) const
 
 int TAdventureOptionsWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
@@ -155,7 +155,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
             const char* rollover = "";
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);

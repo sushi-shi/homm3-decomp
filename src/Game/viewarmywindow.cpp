@@ -112,7 +112,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
             && stackTraits->m_numSpells > 0
             && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
-            74, 236, 48, 34, -1,
+            74, 236, 48, 34, NO_WIDGET_ID,
             "Box46x32.pcx",
             widget::BITMAP_BORDER));
         Widgets.push_back(new type_func_button(
@@ -121,7 +121,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     } else if (stackTraits->special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, stackTraits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED));
+            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -200,7 +200,7 @@ TViewArmyWindow::TViewArmyWindow(const armyGroup& group, int iarmy,
     if (!show_dismiss && upgrade == eCreatureNone && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED));
+            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
     create_rollover_widget();
@@ -261,7 +261,7 @@ TViewArmyWindow::TViewArmyWindow(TCreatureType army_type, int x0, int y0,
     if (traits->special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits->special_ability, "smalfont.fnt",
-            font::WHITE, -1, font::LEFT_JUSTIFIED));
+            font::WHITE, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
     }
 
     create_rollover_widget();
@@ -394,7 +394,7 @@ void TViewArmyWindow::DoModal()
 
 int TViewArmyWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     PollSound();
 
@@ -497,7 +497,7 @@ int TViewArmyWindow::WindowHandler(message& msg)
         if (hoverID != lastIMHoverID) {
             const char* rollover = "";
             lastIMHoverID = hoverID;
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
@@ -832,7 +832,7 @@ void TViewArmyWindow::create_ok_widget()
 void TViewArmyWindow::create_upgrade_widget()
 {
     Widgets.push_back(new bitmapBorder(
-        74, 236, 48, 34, -1,
+        74, 236, 48, 34, NO_WIDGET_ID,
         "Box46x32.pcx",
         widget::BITMAP_BORDER));
 
@@ -846,7 +846,7 @@ void TViewArmyWindow::create_upgrade_widget()
 void TViewArmyWindow::create_dismiss_widget()
 {
     Widgets.push_back(new bitmapBorder(
-        19, 236, 48, 34, -1,
+        19, 236, 48, 34, NO_WIDGET_ID,
         "Box46x32.pcx",
         widget::BITMAP_BORDER));
 

@@ -165,7 +165,7 @@ bool VictoryConditionStruct::CheckForUpgradedTown()
     bool castleOk = false;
     town* checkedTown =
         gpGame->GetTown(gpGame->GetTownId(TownX, TownY, TownZ));
-    if (checkedTown->playerOwner == -1)
+    if (checkedTown->playerOwner == NO_PLAYER)
         return false;
 
     switch (HallLevel) {

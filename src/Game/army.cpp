@@ -73,8 +73,8 @@ army::army()
     for (int i = 0; i < MAX_SAMPLES; i++) {
         armySample[i] = NULL;
     }
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     attackLimit = 0;
     targetCellIndex = 0;
     yModify = NULL;
@@ -144,8 +144,8 @@ void army::InitClean()
     bShowPowEffect = false;
     reset_this_round = false;
     iPostPowSpellToCast = eSpellNone;
-    iMirrorSourceIndex = -1;
-    iMirrorDestIndex = -1;
+    iMirrorSourceIndex = NO_COMBAT_STACK;
+    iMirrorDestIndex = NO_COMBAT_STACK;
     origPos = -1;
     numTroopsToShowOverride = NO_TROOP_COUNT_OVERRIDE;
     joustBonus = 0;
@@ -183,8 +183,8 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     currFrameType = cs_wait;
     currFrameIndex = 0;
     iLuckStatus = 0;
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     bShowAttackFrames = false;
     residualDamage = 0;
     residualBlindness = false;
@@ -1694,7 +1694,7 @@ void army::do_attack(int direction)
         }
     }
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
-    groupToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
 }
 
 bool army::check_obstacle_attacks(bool is_walking)
@@ -1708,7 +1708,7 @@ bool army::check_obstacle_attacks(bool is_walking)
 // wide stack and reveal quicksand before animating the step.
 bool army::WalkTo(int destIndex, bool restore_facing)
 {
-    groupToAttack = indexToAttack = -1;
+    groupToAttack = indexToAttack = NO_COMBAT_STACK;
     if (!FindPath(destIndex, GetSpeed(), false, false))
         return false;
     int save_facing = facing;
@@ -2500,20 +2500,20 @@ void army::ProcessDeath(int bFadeElementals)
             }
         }
         gpCombatManager->highlighterOn = false;
-        cell->armyGroup = -1;
-        cell->armyIndex = -1;
+        cell->armyGroup = NO_COMBAT_STACK;
+        cell->armyIndex = NO_COMBAT_STACK;
         if (Is(creatureDoubleWide)) {
-            cell2->armyGroup = -1;
-            cell2->armyIndex = -1;
+            cell2->armyGroup = NO_COMBAT_STACK;
+            cell2->armyIndex = NO_COMBAT_STACK;
         }
     }
-    if (iMirrorSourceIndex != -1) {
+    if (iMirrorSourceIndex != NO_COMBAT_STACK) {
         army* original =
             &gpCombatManager->Armies[group][iMirrorSourceIndex];
         if (original->iMirrorDestIndex == index)
-            original->iMirrorDestIndex = -1;
+            original->iMirrorDestIndex = NO_COMBAT_STACK;
     }
-    if (iMirrorDestIndex != -1) {
+    if (iMirrorDestIndex != NO_COMBAT_STACK) {
         army* clone =
             &gpCombatManager->Armies[group][iMirrorDestIndex];
         clone->numTroops = 0;
@@ -2920,8 +2920,8 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
 
 bool army::simple_move(int hex, bool restore_facing)
 {
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     if (!gpCombatManager->ValidHex(hex))
         return false;
     if (!CanFit(hex, 0, NULL))
@@ -2954,8 +2954,8 @@ bool army::simple_move(int hex, bool restore_facing)
 
 bool army::attack_hex(int hex, bool restore_facing)
 {
-    groupToAttack = -1;
-    indexToAttack = -1;
+    groupToAttack = NO_COMBAT_STACK;
+    indexToAttack = NO_COMBAT_STACK;
     if (!gpCombatManager->ValidHex(hex))
         return false;
     hexcell* cell = &gpCombatManager->cell[hex];
