@@ -145,12 +145,14 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
         "BigFont.fnt", font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
-    Widgets.push_back(new bitmapBorder(669, 537, 68, 34, NO_WIDGET_ID,
-                                       "box66x32.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        669, 537, MAP_BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
 
-    button* accept = new button(670, 538, 66, 32, DIALOG_RETURN_OK,
-                                "iOkay32.def", button::eButtonNormal, button::eButtonSelected,
-                                false, KEYCODE_ENTER);
+    button* accept = new button(
+        670, 538, MAP_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
+        "iOkay32.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 

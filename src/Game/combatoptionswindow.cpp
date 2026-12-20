@@ -40,6 +40,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         gpCombatManager->iPlayer[gpCombatManager->currControl]);
     Widgets.push_back(backgroundBorder);
 
+    // As in System Options, the pressed frame comes first in both images.
     Widgets.push_back(new button(
         246, 359, 100, 48, DEFAULT_ID, "codefaul.def", 1, 0));
 
@@ -52,12 +53,14 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     int i;
     for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 303, 18, 36,
+            29 + i * (VOLUME_STEP_WIDTH + 1), 303,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
             i + MUSIC_VOLUME_0_ID, "syslb.def"));
 
     for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 369, 18, 36,
+            29 + i * (VOLUME_STEP_WIDTH + 1), 369,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
             i + EFFECTS_VOLUME_0_ID, "syslb.def"));
 
     Widgets.push_back(new button(
@@ -68,27 +71,38 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         156, 225, 62, 32, ANIMATION_SPEED_2_ID, "sysob11.def"));
 
     Widgets.push_back(new iconWidget(
-        246, 84, 32, 24, AUTO_CREATURES_ID, "sysopchk.def"));
+        246, 84, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_CREATURES_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 114, 32, 24, AUTO_SPELLS_ID, "sysopchk.def"));
+        246, 114, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_SPELLS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 144, 32, 24, AUTO_CATAPULT_ID, "sysopchk.def"));
+        246, 144, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_CATAPULT_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 174, 32, 24, AUTO_BALLISTA_ID, "sysopchk.def"));
+        246, 174, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_BALLISTA_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 204, 32, 24, AUTO_FIRST_AID_TENT_ID, "sysopchk.def"));
+        246, 204, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        AUTO_FIRST_AID_TENT_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 283, 32, 24, CREATURE_INFO_STATS_ID, "sysopchk.def"));
+        246, 283, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        CREATURE_INFO_STATS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        246, 313, 32, 24, CREATURE_INFO_SPELLS_ID, "sysopchk.def"));
+        246, 313, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        CREATURE_INFO_SPELLS_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 55, 32, 24, VIEW_HEX_ID, "sysopchk.def"));
+        24, 55, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        VIEW_HEX_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 88, 32, 24, MOVEMENT_SHADOW_ID, "sysopchk.def"));
+        24, 88, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        MOVEMENT_SHADOW_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 122, 32, 24, SHADOW_CURSOR_ID, "sysopchk.def"));
+        24, 122, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        SHADOW_CURSOR_ID, "sysopchk.def"));
     Widgets.push_back(new iconWidget(
-        24, 154, 32, 24, ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
+        24, 154, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
+        ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
 
     Widgets.push_back(new textWidget(
         26, 19, 432, 28, (*GameText)[GENERAL_TEXT_COMBAT_OPTIONS], "bigfont.fnt",

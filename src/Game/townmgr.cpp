@@ -6094,9 +6094,12 @@ TTavernWindow::TTavernWindow(int x2, int y2)
     Widgets.push_back(new button(272, 355, 96, 54, HIRE_BUTTON_ID,
                                  "TPTav01.def", button::eButtonNormal, button::eButtonSelected,
                                  false, KEYCODE_ENTER));
-    Widgets.push_back(new button(22, 428, 64, 30, THIEVES_GUILD_BUTTON_ID,
-                                 "TPTav02.def", button::eButtonNormal, button::eButtonSelected,
-                                 false, KEYCODE_T));
+    // The guild button has the same 30-pixel hit area as Close.
+    // TPTav02.def draws two pixels taller.
+    Widgets.push_back(new button(
+        22, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, THIEVES_GUILD_BUTTON_ID,
+        "TPTav02.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_T));
     Widgets.push_back(new button(
         310, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CLOSE,
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,

@@ -3836,6 +3836,8 @@ THeroScreenWindow::THeroScreenWindow()
         476, 357, artSize, artSize, BACKPACK_SLOT_3_ID, "artifact.def"));
     Widgets.push_back(new iconWidget(
         522, 357, artSize, artSize, BACKPACK_SLOT_4_ID, "artifact.def"));
+    // The morale and luck sprites are 42 by 38. Their hit areas use
+    // the same 44-pixel squares as the specialty icon.
     Widgets.push_back(new iconWidget(
         182, 184, 44, 44, MORALE_ID, "imrlb.def"));
     Widgets.push_back(new iconWidget(

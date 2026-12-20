@@ -338,7 +338,8 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
                 quantity_text = format_string("%dk", who->heroArmy.numTroops[i] / 1000);
 
             Widgets.push_back(new textWidget(army_pos[pos][0],
-                army_pos[pos][1] + 34, 32, 13, quantity_text.c_str(),
+                army_pos[pos][1] + SMALL_STACK_COUNT_OFFSET,
+                SMALL_STACK_ICON_SIZE, 13, quantity_text.c_str(),
                 "tiny.fnt", font::WHITE, id++, font::CENTER_JUSTIFIED));
             pos++;
         }
@@ -477,7 +478,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                               << std::ends;
 
             Widgets.push_back(new textWidget(army_pos[displaySlot][0],
-                army_pos[displaySlot][1] + 34, 32, 13,
+                army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                SMALL_STACK_ICON_SIZE, 13,
                 quantityText.str(), "tiny.fnt",
                 font::WHITE, id++, font::CENTER_JUSTIFIED));
 
