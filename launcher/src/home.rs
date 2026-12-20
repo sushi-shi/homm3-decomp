@@ -1,22 +1,28 @@
 use crate::{
     art,
     catalog::{Asset, Catalog, Preset, Selection},
+    chrome::{Action, Page},
     profiles::Settings,
     theme::{self, *},
 };
 use eframe::egui::{self, Align, Align2, FontId, Rect, RichText, Ui, vec2};
 
-pub enum Action {
-    Select(usize),
-    Preset(Preset),
-    Copy,
-    Rename,
-    Scripts,
+pub fn active_preset(catalog: &Catalog, entries: &Selection) -> Option<Preset> {
+    Preset::ALL.into_iter().find(|&preset| {
+        catalog
+            .preset(preset)
+            .is_ok_and(|preset_entries| &preset_entries == entries)
+    })
 }
 
 /// Selecting a preset never replaces an edited profile. Reuse an existing
 /// exact match, otherwise create a new profile with its own save directory.
 pub fn select_preset(s: &mut Settings, preset: Preset, entries: Selection) -> Result<(), String> {
+    // The active tab is also the route back from the settings pages.
+    // Reselecting a matching duplicate must keep its own saves.
+    if s.current().entries == entries {
+        return Ok(());
+    }
     let base = preset.title();
     let matches = s
         .profiles()
@@ -180,7 +186,7 @@ pub fn show(
             heading(ui, "Saved profiles");
             ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                 if ui.button("Edit scripts").clicked() {
-                    action = Some(Action::Scripts);
+                    action = Some(Action::Open(Page::Scripts));
                 }
                 if ui
                     .button("Rename")

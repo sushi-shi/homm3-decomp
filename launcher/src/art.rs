@@ -1,8 +1,8 @@
-//! Original vector artwork. Each preset uses the same mountain horizon.
+//! Original painted scenery and emblems for Play and vector landscapes for the presets.
 use crate::catalog::Preset;
 use crate::theme::{self, BRASS, GOLD, IVORY, SHADE, diamond, rgb};
 use eframe::egui::{
-    Color32 as Color, IconData, Mesh, Painter, Pos2, Rect, Shape, Stroke, Vec2, vec2,
+    self, Color32 as Color, IconData, Mesh, Painter, Pos2, Rect, Shape, Stroke, Vec2, vec2,
 };
 
 /// The same compass mark in a small RGBA surface for the window manager.
@@ -34,7 +34,77 @@ pub fn icon() -> IconData {
     }
 }
 
-/// Compass and flared crown for the title bar.
+/// Keep a few fixed texture sizes in the window. A single bilinear sample
+/// loses the fine gold edges when a large emblem shrinks to a toolbar icon.
+fn texture(
+    p: &Painter,
+    name: &'static str,
+    bytes: &'static [u8],
+    side: Option<u32>,
+) -> egui::TextureId {
+    let ctx = p.ctx();
+    let key = egui::Id::new((name, side));
+    if let Some(texture) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(key)) {
+        return texture.id();
+    }
+    let mut image = image::load_from_memory(bytes).expect("embedded launcher painting");
+    if let Some(side) = side {
+        image = image.resize_exact(side, side, image::imageops::FilterType::Lanczos3);
+    }
+    let size = [image.width() as usize, image.height() as usize];
+    let image = egui::ColorImage::from_rgba_unmultiplied(size, &image.into_rgba8());
+    let handle = ctx.load_texture(name, image, egui::TextureOptions::LINEAR);
+    let id = handle.id();
+    ctx.data_mut(|d| d.insert_temp(key, handle));
+    id
+}
+
+/// Keep the tower and dragon visible while resizing. Crop from the
+/// left or bottom edge of the painting before it touches the controls.
+/// +--------------+
+/// |     /\    @ |
+/// |    /  \   | |
+/// +--------------+
+pub fn citadel(p: &Painter, rect: Rect) {
+    let scale = rect.aspect_ratio() / (4.0 / 3.0);
+    let uv = Rect::from_min_max(
+        egui::pos2((1.0 - scale).clamp(0.0, 0.30), 0.0),
+        egui::pos2(1.0, scale.recip().clamp(0.74, 1.0)),
+    );
+    let image = texture(p, "Citadel", include_bytes!("../art/citadel.png"), None);
+    p.image(image, rect, uv, Color::WHITE);
+}
+
+/// +-------+-------+
+/// |shield | sword |
+/// +-------+-------+
+/// | bird  | book  |
+/// +-------+-------+
+pub fn emblem(p: &Painter, rect: Rect, preset: Preset) {
+    let (x, y) = match preset {
+        Preset::Vanilla => (0.0, 0.0),
+        Preset::WoG => (0.5, 0.0),
+        Preset::Era => (0.0, 0.5),
+        Preset::AdvancedClasses => (0.5, 0.5),
+    };
+    let uv = Rect::from_min_size(egui::pos2(x, y), vec2(0.5, 0.5)).shrink(0.001);
+    let side = match (rect.width() * p.ctx().pixels_per_point()) as u32 {
+        0..=48 => Some(88),
+        49..=104 => Some(160),
+        105..=280 => Some(438),
+        _ => None,
+    };
+    let image = texture(p, "Emblems", include_bytes!("../art/emblems.png"), side);
+    p.image(
+        image,
+        rect.translate(vec2(1.5, 2.5)),
+        uv,
+        Color::from_black_alpha(176),
+    );
+    p.image(image, rect, uv, Color::WHITE);
+}
+
+/// Compass and flared crown for a custom profile.
 pub fn crest(p: &Painter, c: Pos2) {
     for (r, color) in [(21.0, BRASS), (17.0, GOLD)] {
         p.circle_stroke(c, r, (1.0, color));

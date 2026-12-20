@@ -5,16 +5,16 @@ use eframe::egui::{
     WidgetInfo, WidgetType, vec2,
 };
 
-pub const BG: Color = rgb(0x0d1822);
-pub const PANEL: Color = rgb(0x142533);
-pub const SHADE: Color = rgb(0x0a141e);
-pub const EDGE: Color = rgb(0x364853);
-pub const LIT: Color = rgb(0x203a46);
-pub const TEXT: Color = rgb(0xeee7d9);
-pub const MUTED: Color = rgb(0xa6b8bf);
-pub const BRASS: Color = rgb(0x937647);
-pub const GOLD: Color = rgb(0xe4bb73);
-pub const IVORY: Color = rgb(0xffe6ae);
+pub const BG: Color = rgb(0x100e0c);
+pub const PANEL: Color = rgb(0x1b1815);
+pub const SHADE: Color = rgb(0x0c0907);
+pub const EDGE: Color = rgb(0x625338);
+pub const LIT: Color = rgb(0x3f3321);
+pub const TEXT: Color = rgb(0xedece8);
+pub const MUTED: Color = rgb(0xc2b8a5);
+pub const BRASS: Color = rgb(0xb49857);
+pub const GOLD: Color = rgb(0xf2cc72);
+pub const IVORY: Color = rgb(0xffefbf);
 pub const GOOD: Color = rgb(0x83d8ad);
 pub const ALERT: Color = rgb(0xffad83);
 
@@ -22,23 +22,37 @@ pub const fn rgb(value: u32) -> Color {
     Color::from_rgb((value >> 16) as u8, (value >> 8) as u8, value as u8)
 }
 
-fn heading_family() -> FontFamily {
-    FontFamily::Name("Liberation Serif".into())
+pub fn title(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("Liberation Serif Bold".into()))
 }
 
-pub fn title(size: f32) -> FontId {
-    FontId::new(size, heading_family())
+pub fn roman(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("Liberation Serif".into()))
 }
 
 pub fn set_up(ctx: &Context) {
     let mut fonts = FontDefinitions::default();
-    fonts.font_data.insert(
-        "Liberation Serif".into(),
-        egui::FontData::from_static(include_bytes!("../fonts/LiberationSerif-Bold.ttf")).into(),
-    );
-    let mut headings = fonts.families[&FontFamily::Proportional].clone();
-    headings.insert(0, "Liberation Serif".into());
-    fonts.families.insert(heading_family(), headings);
+    for (name, data) in [
+        (
+            "Liberation Serif",
+            include_bytes!("../fonts/LiberationSerif-Regular.ttf").as_slice(),
+        ),
+        (
+            "Liberation Serif Bold",
+            include_bytes!("../fonts/LiberationSerif-Bold.ttf").as_slice(),
+        ),
+        (
+            "Liberation Sans",
+            include_bytes!("../fonts/LiberationSans-Bold.ttf").as_slice(),
+        ),
+    ] {
+        fonts
+            .font_data
+            .insert(name.into(), egui::FontData::from_static(data).into());
+        let mut faces = fonts.families[&FontFamily::Proportional].clone();
+        faces.insert(0, name.into());
+        fonts.families.insert(FontFamily::Name(name.into()), faces);
+    }
     ctx.set_fonts(fonts);
 
     ctx.set_theme(egui::Theme::Dark);
@@ -68,7 +82,7 @@ pub fn set_up(ctx: &Context) {
         v.extreme_bg_color = SHADE;
         v.faint_bg_color = LIT;
         v.hyperlink_color = GOLD;
-        v.selection.bg_fill = rgb(0x345868);
+        v.selection.bg_fill = rgb(0x273c76);
         v.selection.stroke = Stroke::new(1.0_f32, IVORY);
         v.window_stroke = Stroke::new(1.0_f32, BRASS);
         v.window_corner_radius = 4.into();
@@ -76,10 +90,10 @@ pub fn set_up(ctx: &Context) {
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXT);
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, EDGE);
         for (widget, bg, line, text) in [
-            (&mut v.widgets.inactive, rgb(0x1b3040), rgb(0x485d66), TEXT),
+            (&mut v.widgets.inactive, rgb(0x29251e), rgb(0x6f603f), TEXT),
             (&mut v.widgets.open, LIT, GOLD, IVORY),
-            (&mut v.widgets.hovered, rgb(0x2a4652), GOLD, IVORY),
-            (&mut v.widgets.active, rgb(0x38596b), IVORY, IVORY),
+            (&mut v.widgets.hovered, rgb(0x4d402c), GOLD, IVORY),
+            (&mut v.widgets.active, rgb(0x55452d), IVORY, IVORY),
         ] {
             widget.weak_bg_fill = bg;
             widget.bg_fill = bg;
@@ -148,46 +162,57 @@ pub fn button(ui: &mut Ui, size: Vec2, label: &str) -> Response {
     r.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-pub fn play(ui: &mut Ui, size: Vec2) -> Response {
-    let r = button(ui, size, "Play");
-    let rect = r.rect;
+/// Brass buttons share a paper highlight and fine brushed lines.
+pub fn brass_button(ui: &mut Ui, size: Vec2, label: &str, points: f32) -> Response {
+    let r = button(ui, size, label);
     let p = ui.painter();
-    let (top, bottom, stroke, inner, fg) = if r.is_pointer_button_down_on() {
-        (BRASS, GOLD, IVORY, BRASS, SHADE)
+    let rect = r.rect;
+    let down = r.is_pointer_button_down_on();
+    let (a, b, edge) = if down {
+        (rgb(0x9d712f), rgb(0xefd595), rgb(0x483010))
     } else if r.hovered() || r.has_focus() {
-        (rgb(0xffebb2), rgb(0xe2a14b), IVORY, rgb(0xa5611a), SHADE)
+        (rgb(0xf7cd70), rgb(0xffffd6), rgb(0xffedb5))
     } else {
-        (
-            rgb(0xf0cd82),
-            rgb(0xb47c34),
-            GOLD,
-            rgb(0x855627),
-            rgb(0x281b10),
-        )
+        (rgb(0xc49549), rgb(0xffedb0), rgb(0x8e642c))
     };
-    border(p, rect, stroke);
-    gradient(p, rect.shrink(3.0), top, bottom);
-    border(p, rect.shrink(5.0), inner);
-    for side in [-1.0, 1.0] {
-        let c = rect.center() + vec2(side * (rect.width() / 2.0 - 16.0), 0.0);
-        diamond(p, c, 4.0, inner);
+    p.rect_filled(
+        rect.translate(vec2(1.0, 2.0)),
+        4,
+        Color::from_black_alpha(155),
+    );
+    p.rect_filled(rect, 4, edge);
+    let face = rect.shrink(1.5);
+    let mut mesh = Mesh::default();
+    for (pos, col) in [
+        (face.left_top(), a),
+        (face.right_top(), b),
+        (face.right_bottom(), a),
+        (face.left_bottom(), b),
+        (face.center(), b),
+    ] {
+        mesh.colored_vertex(pos, col);
     }
-    let c = rect.center() - Vec2::X * 33.0;
-    p.add(Shape::convex_polygon(
-        vec![
-            c + vec2(-4.0, -7.5),
-            c + vec2(7.5, 0.0),
-            c + vec2(-4.0, 7.5),
-        ],
-        fg,
-        Stroke::NONE,
-    ));
+    for i in 0..4 {
+        mesh.add_triangle(i, (i + 1) % 4, 4);
+    }
+    p.add(mesh);
+    let mut y = face.top() + 1.0;
+    while y < face.bottom() {
+        p.hline(face.x_range(), y, (0.6, Color::from_white_alpha(42)));
+        y += 3.0;
+    }
+    border(p, rect.shrink(1.0), Color::from_white_alpha(118));
+    if r.has_focus() {
+        border(p, rect.expand(2.0), IVORY);
+    }
+    let center = rect.center() + vec2(0.0, if down { 1.0 } else { 0.0 });
+    let text = FontId::new(points, FontFamily::Name("Liberation Sans".into()));
     p.text(
-        rect.center() + vec2(10.0, -1.0),
+        center,
         egui::Align2::CENTER_CENTER,
-        "Play",
-        title(26.0),
-        fg,
+        label,
+        text,
+        rgb(0x1b1107),
     );
     r
 }

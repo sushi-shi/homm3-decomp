@@ -68,7 +68,8 @@ impl Window {
             let Shape::Text(text) = &s.shape else {
                 return None;
             };
-            let bounds = Rect::from_min_size(text.pos, text.galley.size());
+            // Centered labels use the center of the line as their origin.
+            let bounds = text.galley.rect.translate(text.pos.to_vec2());
             (text.galley.text() == label && s.clip_rect.contains_rect(bounds))
                 .then_some(bounds.center())
         })
@@ -123,6 +124,91 @@ impl Window {
             }]);
         }
     }
+}
+
+#[test]
+fn profile_information_shortcut_respects_modal_focus() {
+    let mut window = Window::new(vec2(830.0, 560.0));
+    window.frame(vec![]);
+    window.key(Key::I, Modifiers::ALT);
+    assert_eq!(window.app.topic, play::Topic::Hidden);
+    window.key(Key::I, Modifiers::ALT);
+    assert_eq!(window.app.topic, play::Topic::Overview);
+    window.click("Duplicate");
+    window.key(Key::I, Modifiers::ALT);
+    assert_eq!(window.app.topic, play::Topic::Overview);
+    window.key(Key::Escape, Modifiers::NONE);
+    assert!(window.app.dialog.is_none());
+}
+
+#[test]
+fn game_screen_tabs_keep_the_selected_profile_and_report_missing_files() {
+    for size in [vec2(830.0, 560.0), vec2(1104.0, 734.0)] {
+        let mut window = Window::new(size);
+        assert_eq!(window.app.page, Page::Game);
+        window.click("Advanced Classes");
+        let profile = window.app.settings.clone();
+        for (button, topic) in [
+            ("Load order", play::Topic::Order),
+            ("Save games", play::Topic::Saves),
+            ("File check", play::Topic::Files),
+            ("→", play::Topic::Hidden),
+            ("←", play::Topic::Overview),
+        ] {
+            window.click(button);
+            assert_eq!(window.app.topic, topic);
+        }
+        window.click("Mod Manager");
+        assert_eq!(window.app.page, Page::Scripts);
+        window.click("Home");
+        window.click("Profiles");
+        assert_eq!(window.app.page, Page::Profiles);
+        window.click("Home");
+        window.click("Play");
+        assert!(window.app.game.is_none());
+        window.click("Choose game folders");
+        assert_eq!(window.app.page, Page::Installation);
+        assert_eq!(window.app.store.load().unwrap(), profile);
+    }
+}
+
+#[test]
+fn clicking_the_current_preset_keeps_the_copied_save_folder() {
+    let mut window = Window::new(vec2(830.0, 560.0));
+    window.click("Advanced Classes");
+    window.click("Duplicate");
+    window.frame(vec![Event::Text("Practice".into())]);
+    window.key(Key::Enter, Modifiers::NONE);
+    let copy = window.app.settings.current().clone();
+    assert_eq!(copy.name, "Practice");
+    window.click("Scripts");
+    window.click("Advanced Classes");
+    assert_eq!(window.app.page, Page::Game);
+    assert_eq!(window.app.store.load().unwrap().current(), &copy);
+    window.click("Rename");
+    window.key(Key::Escape, Modifiers::NONE);
+    assert!(window.app.dialog.is_none());
+    assert_eq!(window.app.settings.current(), &copy);
+}
+
+#[test]
+fn game_screen_menu_switches_pages_and_preserves_a_custom_selection() {
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    window
+        .app
+        .replace_entries(vec![("es_hero_limit".to_owned(), 5)])
+        .unwrap();
+    let profile = window.app.settings.clone();
+    assert_eq!(
+        home::active_preset(&window.app.setup.catalog, &profile.current().entries),
+        None
+    );
+    window.click("Menu  ≡");
+    window.click("Script options");
+    assert_eq!(window.app.page, Page::Scripts);
+    window.click("Home");
+    assert_eq!(window.app.page, Page::Game);
+    assert_eq!(window.app.settings, profile);
 }
 
 #[test]

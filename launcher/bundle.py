@@ -173,7 +173,7 @@ def payload(platform, launcher, game):
     for licence in ("ERA-Projects", "Luau", "Lua"):
         path = f"licenses/{licence}.txt"
         files[path] = (HERE / path).read_bytes()
-    files["licenses/fonts/LiberationSerif.txt"] = (HERE / "fonts/OFL.txt").read_bytes()
+    files["licenses/fonts/LiberationFonts.txt"] = (HERE / "fonts/OFL.txt").read_bytes()
     zlib = (ROOT / "vendor/zlib-1.1.3/zlib.h").read_bytes().split(b"*/", 1)[0]
     files["licenses/zlib.txt"] = b"Modified for Heroes III Complete.\n\n" + zlib + b"*/\n"
     return files

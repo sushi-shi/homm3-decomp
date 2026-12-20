@@ -41,13 +41,18 @@ paths, enter a location manually, or choose another Wine executable.
 
 ## Choose rules
 
+**Home** shows the current profile. The grid button and **Profiles** open
+the preset gallery. Use the arrow or Alt+I to show or hide the information
+panel. It lists the script load order and game file checks and lets you
+copy the save path. The gear next to **Play** opens **Installation**.
+
 Select a preset to start a new profile or return to an existing one
 with those rules. Vanilla runs without scripts. WoG and ERA select groups
 of compatible scripts. Advanced Classes appears as available when the
 installed pack includes `advanced_classes`. **Duplicate** copies script
 settings into a separate profile with fresh saves. Edits save immediately.
 
-On **Scripts**, use Ctrl+F to search names, IDs, descriptions and settings.
+Open **Mod Manager** or **Scripts** and use Ctrl+F to search names, IDs, descriptions and settings.
 Select a row to see its settings. Scroll the right pane for longer lists
 such as [Map rules](PLAYING.md#map-rules). Enabling a script adds its
 dependencies first. Removing a dependency asks you to review all affected
@@ -90,5 +95,9 @@ python3 launcher/bundle.py --platform linux --output build/H3ERA-Linux.zip
 python3 launcher/bundle.py --platform windows --output build/H3ERA-Windows.zip
 ```
 
-The artwork in [art.rs](src/art.rs) is drawn in the launcher. The bundled
-Liberation Serif Bold 2.1.5 font uses the [SIL Open Font License](fonts/OFL.txt).
+The Play screen uses an [original landscape and emblems](art/) generated
+for this launcher. The gallery draws its landscapes in [Rust](src/art.rs).
+The [Heroes Launcher interface](https://heroes3wog.net/how-to-install-and-setup-heroes-launcher-with-era-3-wake-of-gods/)
+inspired the layout. The bundled Liberation Serif, Liberation Serif Bold
+and Liberation Sans Bold fonts (2.1.5) use the
+[SIL Open Font License](fonts/OFL.txt).

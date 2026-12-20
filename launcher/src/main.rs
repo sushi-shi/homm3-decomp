@@ -6,6 +6,7 @@ mod chrome;
 mod editor;
 mod home;
 mod launch;
+mod play;
 mod profiles;
 mod setup;
 mod theme;
@@ -13,7 +14,7 @@ mod theme;
 mod ui_tests;
 
 use catalog::Selection;
-use chrome::Page;
+use chrome::{Action, Page};
 use eframe::egui::{self, CentralPanel, Context, Frame, Margin, Modal, TextEdit, Ui};
 use profiles::{Settings, Storage};
 use std::process::Child;
@@ -24,6 +25,7 @@ fn main() -> eframe::Result {
         renderer: eframe::Renderer::Wgpu,
         viewport: egui::ViewportBuilder::default()
             .with_title("ERA Launcher")
+            .with_decorations(false)
             .with_icon(art::icon())
             .with_inner_size([1104.0, 734.0])
             .with_min_inner_size([830.0, 560.0]),
@@ -66,6 +68,7 @@ impl eframe::App for Desktop {
                 app.modal(ctx, opening);
             }
             Err(problem) => {
+                chrome::title_bar(ctx, None);
                 let retry = CentralPanel::default().show(ctx, |ui| {
                     theme::heading(ui, "Profiles unavailable");
                     ui.colored_label(theme::ALERT, problem.as_str());
@@ -105,6 +108,7 @@ struct Launcher {
     setup: setup::Setup,
     editor: editor::Editor,
     page: Page,
+    topic: play::Topic,
     dialog: Option<Dialog>,
     game: Option<Running>,
 }
@@ -123,7 +127,8 @@ impl Launcher {
             settings,
             setup,
             editor: editor::Editor::default(),
-            page: Page::Profiles,
+            page: Page::Game,
+            topic: play::Topic::default(),
             dialog: None,
             game: None,
         })
@@ -143,16 +148,18 @@ impl Launcher {
         self.commit(next)
     }
 
-    fn profile(&mut self, action: home::Action) -> Result<(), String> {
+    fn command(&mut self, action: Action) -> Result<(), String> {
         let mut next = self.settings.clone();
         match action {
-            home::Action::Select(index) => next.select(index)?,
-            home::Action::Preset(preset) => {
+            Action::Select(index) => next.select(index)?,
+            Action::Preset(preset) => {
                 home::select_preset(&mut next, preset, self.setup.catalog.preset(preset)?)?;
+                self.page = Page::Game;
+                self.topic = play::Topic::Overview;
             }
-            home::Action::Rename | home::Action::Copy => {
+            Action::Rename | Action::Copy => {
                 let (operation, text) = match action {
-                    home::Action::Rename => (Name::Rename, next.current().name.clone()),
+                    Action::Rename => (Name::Rename, next.current().name.clone()),
                     _ => (Name::Copy, String::new()),
                 };
                 self.dialog = Some(Dialog::Name {
@@ -161,44 +168,62 @@ impl Launcher {
                     validation: String::new(),
                 });
             }
-            home::Action::Scripts => self.page = Page::Scripts,
+            Action::Open(page) => self.page = page,
+            Action::Play => return self.play(),
         }
         self.commit(next)
     }
 
     fn show(&mut self, ctx: &Context) -> Result<(), String> {
         self.poll_game(ctx)?;
-        chrome::header(ctx, &mut self.page);
-        if let Some(action) = chrome::footer(
-            ctx,
+        if let Some(action) = chrome::title_bar(ctx, Some(self.page)) {
+            self.command(action)?;
+        }
+        let preset = home::active_preset(&self.setup.catalog, &self.settings.current().entries);
+        if let Some(action) = chrome::navigation(ctx, self.page, preset, &self.setup) {
+            self.command(action)?;
+        }
+        let launch = chrome::Launch::check(
             &self.settings,
             &self.setup,
             self.game.as_ref().map(|g| g.profile.as_str()),
-        ) {
-            match action {
-                chrome::Action::Select(i) => self.profile(home::Action::Select(i))?,
-                chrome::Action::Review => self.page = Page::Installation,
-                chrome::Action::Play => self.play()?,
+        );
+        let inset = if self.page == Page::Game {
+            Margin::ZERO
+        } else {
+            if let Some(action) = launch.footer(ctx, &self.settings) {
+                self.command(action)?;
             }
-        }
+            Margin::symmetric(20, 16)
+        };
         CentralPanel::default()
             .frame(
                 Frame::new()
-                    .inner_margin(Margin::symmetric(26, 20))
-                    .fill(theme::BG),
+                    .inner_margin(inset)
+                    .fill(theme::BG)
+                    .stroke(egui::Stroke::new(1.0_f32, theme::BRASS)),
             )
-            .show(ctx, |ui| self.page(ui))
+            .show(ctx, |ui| self.page(ui, &launch))
             .inner
     }
 
-    fn page(&mut self, ui: &mut Ui) -> Result<(), String> {
+    fn page(&mut self, ui: &mut Ui, launch: &chrome::Launch) -> Result<(), String> {
         let active = &self.settings.current().entries;
         let catalog = &self.setup.catalog;
         let assets = &self.setup.report.installed;
         match self.page {
+            Page::Game => {
+                let preset = home::active_preset(catalog, active);
+                if let Some(action) =
+                    self.topic
+                        .show(ui, preset, launch, &self.settings, &self.setup, &self.store)
+                {
+                    self.command(action)?;
+                }
+            }
             Page::Profiles => {
                 if let Some(action) = home::show(ui, &self.settings, catalog, assets) {
-                    self.profile(action)?;
+                    self.command(action)?;
                 }
             }
             Page::Scripts => {

@@ -66,7 +66,7 @@ class Bundle(unittest.TestCase):
             "H3ERA.EXE", "EraLuau.dll", "era.pack", "era-launcher.exe", "PLAYING.md"
         })
         self.assertIn("licenses/Luau.txt", files)
-        self.assertIn("licenses/fonts/LiberationSerif.txt", files)
+        self.assertIn("licenses/fonts/LiberationFonts.txt", files)
         self.assertNotIn(b"private", files.values())
         bundle.bundle(self.release, files)
         original = self.release.read_bytes()

@@ -393,6 +393,8 @@ impl Editor {
                             if let Some(edit) = details(ui, &self.focus, catalog, active, assets) {
                                 change = Some(edit);
                             }
+                            // Leave room for the bottom button's outline after a checkbox reflows.
+                            ui.add_space(ui.spacing().item_spacing.y);
                         });
                     });
             });
