@@ -2,6 +2,26 @@
 
 pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
     Some(match id {
+        "ai_artifacts" => (
+            "AI artifact management",
+            "Let computer heroes share artifacts, assemble combinations and choose equipment for travel or battle.",
+        ),
+        "ai_behavior" => (
+            "AI tactics and recovery",
+            "Set how much of the usual casualty recovery applies after computer-only battles. The AI also trades resources, avoids teleporter loops, changes skills, raises demons and uses Necromancy.",
+        ),
+        "ai_handicaps" => (
+            "AI mana recovery",
+            "Choose when computer heroes regain their spell points. By default, they refill after battles against neutral armies.",
+        ),
+        "ai_hiring" => (
+            "AI tavern hiring",
+            "From day two, the AI can recruit a hero for free each day. At the limit, it can replace its weakest hero with a stronger candidate. Zero disables extra hiring.",
+        ),
+        "ai_troops" => (
+            "AI troop transfers",
+            "Send spare troops to the AI’s best heroes. In matching mode, only donated troops upgrade to match the receiving stack. Other modes upgrade either side. Visible transfers can happen in sight of a human player.",
+        ),
         "chronicles" => (
             "Chronicles portraits",
             "Display campaign portraits of Tarnum. Add the matching Tarnum PCX files to Data to see them.",
@@ -365,6 +385,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "es_unarmed" => (
             "Unarmed heroes",
             "Allow a hero to transfer away their last stack. An unarmed hero travels on land as if leading a Speed 3 creature.",
+        ),
+        "human_ai" => (
+            "Human AI",
+            "Rank computer heroes and optionally replace weak starters. Enable other Human AI scripts for more changes. Lite mode on custom maps skips hero replacement, equipment changes and troop transfers.",
         ),
         "mix_view" => (
             "Neutral army preview",

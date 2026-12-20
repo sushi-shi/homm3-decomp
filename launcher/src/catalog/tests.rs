@@ -259,6 +259,57 @@ fn map_option_advice_resolves_after_settings_change() {
 }
 
 #[test]
+fn human_ai_addons_keep_the_chosen_hero_rules_and_reject_unused_transfer_modes() {
+    let main = "human_ai";
+    let addons = [
+        ("ai_artifacts", 1, 1),
+        ("ai_behavior", 100, 100),
+        ("ai_handicaps", 2, 2),
+        ("ai_hiring", 0, 8),
+        ("ai_troops", 0, 6),
+    ];
+    let mut pack = format!("{HEADER}{}", module(main, 3, "--!strict"));
+    for (id, default, _) in addons {
+        pack.push_str(&module(id, default, "--!strict"));
+    }
+    let c = pack::parse(pack.as_bytes()).unwrap();
+    assert!(matches!(
+        c.get(main).unwrap().setting,
+        Setting::Flags { .. }
+    ));
+    for flags in -1..=4 {
+        assert_eq!(
+            c.config(&vec![entry(main, flags)], &[]).is_ok(),
+            (0..=3).contains(&flags)
+        );
+    }
+
+    let mut profile = vec![entry(main, 0)];
+    for (id, default, high) in addons {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.group, "Human AI");
+        let mut single = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(single, [entry(main, 3), entry(id, default)]);
+        assert!(c.config(&vec![entry(id, default)], &[]).is_err());
+        for value in -1..=high + 1 {
+            single[1].1 = value;
+            let allowed = match id {
+                "ai_artifacts" => value == 1,
+                "ai_troops" => matches!(value, 0..=2 | 4..=6),
+                _ => (0..=high).contains(&value),
+            };
+            assert_eq!(c.config(&single, &[]).is_ok(), allowed, "{id} {value}");
+        }
+        c.enable(&mut profile, id).unwrap();
+    }
+    assert_eq!(c.get(main).unwrap().group, "Human AI");
+    assert_eq!(profile[0], entry(main, 0));
+    assert!(c.config(&profile, &[]).is_ok());
+    c.disable(&mut profile, main);
+    assert!(profile.is_empty());
+}
+
+#[test]
 fn mixed_neutrals_loads_before_its_optional_preview_and_preserves_zero() {
     let c = source_catalog();
     let mix = "mixed_neutrals";

@@ -42,6 +42,9 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         }
     };
     let requires = match id {
+        "ai_artifacts" | "ai_behavior" | "ai_handicaps" | "ai_hiring" | "ai_troops" => {
+            vec!["human_ai".into()]
+        }
         id if TRAINING_RATES.contains(&id) => vec![ARMY_TRAINING.into()],
         ARMY_TRAINING | "wog_basic_ranks" | "wog_seventh_experience" | "wog_banner_orders" => {
             vec!["es_battle_experience".into()]
@@ -135,6 +138,7 @@ fn family(id: &str) -> (&'static str, &str) {
         ("advanced_", "Advanced Classes"),
         ("ac_", "Advanced Classes"),
         ("difficulty_", "Difficulty Mod"),
+        ("ai_", "Human AI"),
         ("amer_", "Human AI"),
         ("gem_", "Game Enhancement"),
         ("mix_", "Mixed Neutrals"),
@@ -146,6 +150,7 @@ fn family(id: &str) -> (&'static str, &str) {
         }
     }
     match id {
+        "human_ai" => ("Human AI", id),
         "trainer" => ("TrainerX", id),
         "wogify" => ("WoG Scripts", id),
         "enhanced_henchmen" => ("Enhanced Henchmen", id),
@@ -163,6 +168,35 @@ pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
 pub(super) fn controls(id: &str) -> Option<Setting> {
     use Setting::{Choice, Flags, Range};
     Some(match id {
+        "ai_behavior" => Range {
+            label: "Share of usual casualty recovery (%)",
+            min: 0,
+            max: 100,
+        },
+        "ai_handicaps" => Choice {
+            label: "Refill mana",
+            values: &[
+                (0, "Never"),
+                (1, "After neutral battles and at turn end"),
+                (2, "After neutral battles only"),
+            ],
+        },
+        "ai_hiring" => Range {
+            label: "Roaming hero limit",
+            min: 0,
+            max: 8,
+        },
+        "ai_troops" => Choice {
+            label: "Transfers and upgrades",
+            values: &[
+                (0, "Hidden only · match incoming troops"),
+                (1, "Hidden only · free upgrades"),
+                (2, "Hidden only · paid upgrades"),
+                (4, "Visible too · match incoming troops"),
+                (5, "Visible too · free upgrades"),
+                (6, "Visible too · paid upgrades"),
+            ],
+        },
         "difficulty_neutrals" => Setting::NeutralDifficulty,
         "es_divest_dwellings" => Choice {
             label: "Level eight dwellings",
@@ -201,6 +235,16 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Class skill chance (%)",
             min: 0,
             max: 100,
+        },
+        "human_ai" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Hero management",
+                values: &[
+                    (1, "Use lite mode on custom maps"),
+                    (2, "Replace weak starting heroes"),
+                ],
+            }],
         },
         "mix_view" => Choice {
             label: "Right-click preview",
