@@ -208,7 +208,11 @@ def intro_ready(pixels):
 
 
 def select_entry():
-    click(625, 73)  # Single Scenario
+    # The submenu fades in and discards input during the transition.
+    # This point selects Single Scenario and is inert on the picker.
+    time.sleep(1)
+    click(625, 48)
+    retry = time.monotonic() + 2
     # Creating the list can take longer than the menu transition. Wait
     # for the gold Begin and Back buttons below the blue scenario details.
     deadline = time.monotonic() + 35
@@ -219,6 +223,9 @@ def select_entry():
         if gold > 200 and pixels[(332 // 4) * 200 + 500 // 4] < 60:
             break
         require(time.monotonic() < deadline, "Scenario picker did not become ready")
+        if time.monotonic() >= retry:
+            click(625, 48)
+            retry = time.monotonic() + 2
         time.sleep(.25)
     time.sleep(.25)
     click(486, 551)  # Begin with the only map or save
