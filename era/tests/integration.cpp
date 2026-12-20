@@ -2440,6 +2440,8 @@ static void checkWeeklyGear()
     *who = old;
 }
 
+#include "profiles.h"
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -2569,6 +2571,7 @@ int __cdecl main()
           h->numSSs == 12 && h->GetNthSS(11) == 11, "wrap without changing learned skills");
     check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
 
+    checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
     Era::newGame();

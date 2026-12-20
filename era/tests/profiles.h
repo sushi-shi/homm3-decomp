@@ -1,0 +1,137 @@
+// Called from the game integration executable with an installed era.pack
+// and a different manual era.cfg beside it.
+#include "era_profile.h"
+#include "era_options.h"
+#include "misc.h"
+
+extern char suffix[];
+bool SavedGameExists(char* filename);
+
+static void checkProfileSlots(const std::string& vanilla, const std::string& modded)
+{
+    char before[MAX_PATH], after[MAX_PATH], path[MAX_PATH];
+    GetCurrentDirectoryA(MAX_PATH, before);
+    SetEnvironmentVariableA("H3ERA_PROFILE", "not-a-drive\\profile");
+    check(!Era::setupProfile(), "reject relative profile");
+    std::string tooLong = modded + "x";
+    SetEnvironmentVariableA("H3ERA_PROFILE", tooLong.c_str());
+    check(!Era::setupProfile(), "reject profile too long for a save name");
+
+    SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
+    bool ok = Era::setupProfile();
+    check(ok && !Era::profileConfig(), "empty launcher profile skips adjacent era.cfg");
+    if (!ok)
+        return;
+    Era::beginScenario(false);
+    check(Era::maxHeroes() == 8 && Era::maxSkills() == 8, "vanilla launcher profile");
+    Era::endScenario();
+    check(!strcmp(Era::fileDirectory("maps"), "maps")
+          && Era::fileDirectory("random_maps") == vanilla + "\\random_maps",
+          "profile stores generated maps and reads the normal scenario folder");
+    check(!Era::savePath(path, "..\\other.GM1") && !Era::savePath(path, "D:other.GM1")
+          && !Era::savePath(path, ".") && !Era::savePath(path, ""),
+          "save leaf stays inside the selected profile");
+
+    // Exercise the file used by the save dialog, including the existence
+    // check and an actual compressed header read through load(NULL).
+    const std::string config = modded + "\\era.cfg";
+    FILE* file = fopen(config.c_str(), "wt");
+    check(file != NULL, "create a profile with spaces");
+    if (!file)
+        return;
+    fprintf(file, "es_hero_limit 3\n");
+    fclose(file);
+    std::string withSlash = modded + "\\";
+    SetEnvironmentVariableA("H3ERA_PROFILE", withSlash.c_str());
+    ok = Era::setupProfile() && Era::profileConfig() && config == Era::profileConfig();
+    check(ok, "open a 187-byte profile with trailing slash");
+    if (!ok)
+        return;
+    HANDLE write = CreateFileA(config.c_str(), GENERIC_WRITE, FILE_SHARE_READ,
+                               NULL, OPEN_EXISTING, 0, NULL);
+    check(write == INVALID_HANDLE_VALUE, "running profile keeps its config stable");
+    if (write != INVALID_HANDLE_VALUE)
+        CloseHandle(write);
+    Era::beginScenario(true);
+    check(Era::maxHeroes() == 3 && Era::maxSkills() == 8,
+          "DLL reads selected config and pack beside executable");
+    Era::endScenario();
+    check(get_available_disk_space() != 0, "query free space on the profile drive");
+
+    std::string longest(61, 'a');
+    longest += ".CGM";
+    check(Era::savePath(path, longest.c_str()) && strlen(path) == MAX_PATH - 1
+          && !Era::savePath(path, (longest + "x").c_str()), "full-length campaign slot");
+    char slot[] = "Quick";
+    strcpy(suffix, ".GM1");
+    strcpy(gpGame->sSetup.cFilename, "Quick.GM1");
+    check(Era::savePath(path, gpGame->sSetup.cFilename)
+          && modded + "\\Games\\Quick.GM1" == path, "Quick save under selected profile");
+    {
+        t_save_game_header saved;
+        saved.m_gameType = GAME_TYPE_SOD;
+        saved.m_campaignGame = false;
+        saved.m_mapHeader.Name = "Selected profile";
+        saved.m_mapHeader.Size = 36;
+        saved.m_mapHeader.IsPlayable = 1;
+        saved.m_mapHeader.HasTwoLayers = false;
+        saved.m_mapHeader.numTeams = 0;
+        saved.m_mapHeader.m_maxHeroLevel = 0;
+        saved.m_currentPlayer = 0;
+        saved.m_numDeadPlayers = 0;
+        saved.m_difficultyRating = 100;
+        memset(saved.m_playerDead, 0, sizeof(saved.m_playerDead));
+        memset(saved.m_wasHuman, 0, sizeof(saved.m_wasHuman));
+        strcpy(saved.m_mapSetup.m_path, "random_maps");
+        strcpy(saved.m_mapSetup.cFilename, "random_map_1.h3m");
+        TGzFile compressed(path, "wb6");
+        check(saved.save(&compressed) == 0, "write compressed save header");
+    }
+    t_save_game_header loaded;
+    check(SavedGameExists(slot) && loaded.load(NULL) == 0
+          && loaded.m_mapHeader.Name == "Selected profile"
+          && !strcmp(loaded.m_mapSetup.cFilename, "Quick.GM1")
+          && !strcmp(loaded.m_mapSetup.m_path, "random_maps"),
+          "save dialog sees header with portable map source");
+    SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
+    check(Era::setupProfile() && !SavedGameExists(slot) && loaded.load(NULL) == -1,
+          "same slot invisible in another profile");
+    GetCurrentDirectoryA(MAX_PATH, after);
+    check(!strcmp(before, after), "save lookups preserve game directory on success and failure");
+}
+
+static void checkProfiles()
+{
+    char temp[MAX_PATH], folder[MAX_PATH];
+    DWORD length = GetTempPathA(MAX_PATH, temp);
+    if (!length || length > 150 || !GetTempFileNameA(temp, "era", 0, folder)
+        || !DeleteFileA(folder) || !CreateDirectoryA(folder, NULL)) {
+        check(false, "temporary profile directory");
+        return;
+    }
+
+    Era::endScenario();
+    std::string vanilla = std::string(folder) + "\\Vanilla";
+    std::string modded = std::string(folder) + "\\With scripts ";
+    modded.append(187 - modded.size(), 'a');
+    if (CreateDirectoryA(vanilla.c_str(), NULL) && CreateDirectoryA(modded.c_str(), NULL))
+        checkProfileSlots(vanilla, modded);
+    else
+        check(false, "two different profiles");
+
+    SetEnvironmentVariableA("H3ERA_PROFILE", NULL);
+    char path[MAX_PATH];
+    check(Era::setupProfile() && !Era::profileDirectory() &&
+          Era::savePath(path, "Autosave.GM1") && !stricmp(path, "Games\\Autosave.GM1"),
+          "manual layout restored");
+    DeleteFileA((modded + "\\Games\\Quick.GM1").c_str());
+    DeleteFileA((modded + "\\era.cfg").c_str());
+    DeleteFileA((modded + "\\era.log").c_str());
+    RemoveDirectoryA((modded + "\\Games").c_str());
+    RemoveDirectoryA((modded + "\\random_maps").c_str());
+    RemoveDirectoryA((vanilla + "\\Games").c_str());
+    RemoveDirectoryA((vanilla + "\\random_maps").c_str());
+    RemoveDirectoryA(modded.c_str());
+    RemoveDirectoryA(vanilla.c_str());
+    check(RemoveDirectoryA(folder) != FALSE, "profile files released");
+}

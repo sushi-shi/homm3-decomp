@@ -281,8 +281,10 @@ bool open_lod(t_lod_id archiveIndex)
 {
     const char* archiveName = g_resourceLodArchives[archiveIndex].m_archiveName;
     LODFile* file = &g_resourceLodArchives[archiveIndex].m_file;
-    bool opened = file->open((LODPath + archiveName).c_str(), 0) == 0;
-    return opened;
+    // Loading assets needs read access only, even when saves live on a
+    // different drive and the installed game directory is read-only.
+    std::string path = LODPath + archiveName;
+    return path.size() < 256 && file->open(path.c_str(), 1) == 0;
 }
 
 // All search lists contain at least one entry. Step to the next archive

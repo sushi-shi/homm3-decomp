@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_profile.h"
 #include "era_cave.h"
 #include "era_gear.h"
 #include "era_party.h"
@@ -19,7 +20,6 @@
 #include "map_io.h"
 #include <algorithm>
 #include <ctype.h>
-#include <direct.h>
 #include <io.h>
 #include <fcntl.h>
 #include <math.h>
@@ -115,8 +115,6 @@ const int g_saveVersionProductField = 40;
 const int g_saveVersionGrailFinder = 41;
 const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
-
-static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
 const int g_weeksPerMonth = 4;
@@ -2308,18 +2306,17 @@ int t_save_game_header::load(TAbstractFile* infile)
 
     if (!inputWasProvided) {
         openedName = gpGame->sSetup.cFilename;
-        chdir("games");
+        char path[MAX_PATH];
+        if (!Era::savePath(path, openedName.c_str()))
+            return -1;
         try {
             ownedInput = std::auto_ptr<TGzFile>(
-                new TGzFile(openedName.c_str(), "rb"));
+                new TGzFile(path, "rb"));
         }
-        // Retail bug: An open failure skips the return to the parent
-        // directory, leaving the game in the saves folder.
         catch (const TGzFile::TOpenFailure&) {
             return -1;
         }
         infile = ownedInput.get();
-        chdir("..");
         if (!infile)
             return -1;
     }
@@ -2909,8 +2906,10 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
     char TrimmedFilename[351] = {0};
     char cBuf2[351] = {0};
     CTimer saveGameTimer(true);
-    char cBuf[351];
+    char cBuf[MAX_PATH];
 
+    if (!filename || strlen(filename) + 8 >= sizeof(cBuf))
+        return false;
     saveGameTimer.start();
     if (!bCampaignWinMode)
         gpAdvManager->DemobilizeCurrHero(false, true);
@@ -2943,10 +2942,8 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                 ".\\DATA\\",
                 cBuf2);
     } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                cBuf2);
+        if (!Era::savePath(cBuf, cBuf2))
+            return false;
         // Compare only the first eight characters of the reserved names.
         if (strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], 8)
             && strnicmp(cBuf2, (*GameText)[GENERAL_TEXT_PLAYER_EXIT_SAVE_NAME], 8))
@@ -3037,20 +3034,20 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
     if (bIsOrigData)
         return 0;
 
-    char cBuf[450];
+    char cBuf[MAX_PATH];
     gbGameOver = 0;
-    if (strnicmp(filename,
-                  "RMT",
-                  3) == 0) {
+    if (!filename || !*filename)
+        return 0;
+    // A user's save can also start with RMT. Only the two live transfer
+    // names belong in DATA.
+    if (!stricmp(filename, gConfig.cCurRemoteSend)
+        || !stricmp(filename, gConfig.cCurRemoteReceive)) {
         sprintf(cBuf,
                 "%s%s",
                 ".\\DATA\\",
                 filename);
-    } else {
-        sprintf(cBuf,
-                "%s%s",
-                g_gamesDirectoryPrefix,
-                filename);
+    } else if (!Era::savePath(cBuf, filename)) {
+        return 0;
     }
 
     DEBUG_TRACE(("Loading game: [%s]", cBuf));
@@ -3511,7 +3508,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 bool game::NewMap(const char* mapPath, const char* mapName,
                   THeroID* playerHeroFaces, type_game_type gameType)
 {
-    strcpy(gText, mapPath);
+    strcpy(gText, Era::fileDirectory(mapPath));
     strcat(gText,
            "\\");
     strcat(gText, mapName);
@@ -5754,7 +5751,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 int NewSMapHeader::Get(const char* directory, const char* filename,
                        int campaignMap)
 {
-    std::string path(directory);
+    std::string path(Era::fileDirectory(directory));
     path += "\\";
     path += filename;
 

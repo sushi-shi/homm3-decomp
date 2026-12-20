@@ -10,6 +10,7 @@
 #include "kbwin.h"
 
 #include "exec.h"
+#include "era_profile.h"
 #include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -55,6 +56,13 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
             "Startup error",
             MB_ICONHAND);
         return 0;
+    }
+    if (!Era::setupProfile()) {
+        MessageBoxA(NULL,
+            "Cannot open the selected ERA profile. Check the directory, "
+            "its permissions and the path length (187 bytes maximum).",
+            "ERA startup error", MB_ICONHAND);
+        return 1;
     }
     memset(gcCommandLine, 0, sizeof(gcCommandLine));
     strncpy(gcCommandLine, szCmdLine, sizeof(gcCommandLine) - 1);

@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_profile.h"
 #include "era_calendar.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
@@ -44,7 +45,12 @@ static void __cdecl report(const char* message)
 {
     OutputDebugStringA(message);
     OutputDebugStringA("\n");
-    FILE* file = fopen("era.log", "at");
+    char log[MAX_PATH];
+    if (profileDirectory())
+        sprintf(log, "%s\\era.log", profileDirectory());
+    else
+        strcpy(log, "era.log");
+    FILE* file = fopen(log, "at");
     if (file) {
         fprintf(file, "%s\n", message);
         fclose(file);
@@ -60,6 +66,12 @@ static bool findProfile(char (&folder)[MAX_PATH], char (&config)[MAX_PATH])
     if (!base || base - folder + 18 >= MAX_PATH)
         return false;
     base[1] = 0;
+    if (profileDirectory()) {
+        if (!profileConfig())
+            return false;
+        strcpy(config, profileConfig());
+        return true;
+    }
     sprintf(config, "%sera.cfg", folder);
     return GetFileAttributesA(config) != (DWORD)-1;
 }

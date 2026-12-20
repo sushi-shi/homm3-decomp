@@ -10,6 +10,7 @@
 #include "platform.h"
 
 #include "hiscore.h"
+#include "era_profile.h"
 
 #include "bitmap816.h"
 #include "border.h"
@@ -421,8 +422,8 @@ int highScoreManager::Open(int newPriority)
 {
     char path[351];
     sprintf(path,
-            "%s%s",
-            ".\\DATA\\",
+            "%s\\%s",
+            Era::profileDirectory() ? Era::profileDirectory() : ".\\DATA",
             HISCORE_FILENAME);
     int file = ::open(path, _O_BINARY);
     if (file != -1) {
@@ -452,8 +453,8 @@ void WriteHighScores()
 {
     char cBuf[351];
     sprintf(cBuf,
-        "%s%s",
-        ".\\DATA\\",
+        "%s\\%s",
+        Era::profileDirectory() ? Era::profileDirectory() : ".\\DATA",
         HISCORE_FILENAME);
     int file = ::open(cBuf, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                      _S_IWRITE);
