@@ -1749,7 +1749,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_MORALE_FORMAT],
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     UpdateGrid(0, 1);
     DrawFrame(true, false, false, 0, true, false);
@@ -1778,7 +1778,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
             stack->GetName());
         mainWindow->combat_message(gText, true, false);
         SpellEffect(eSpellEffectSorrow, stack, 100, true);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     return 1;
 }
@@ -1817,7 +1817,7 @@ bool combatManager::check_fear(army* selected)
                 selected->GetName());
         mainWindow->combat_message(gText, true, false);
         SpellEffect(eSpellEffectFear, selected, 100, true);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
     return true;
 }
@@ -2002,7 +2002,7 @@ void combatManager::SetNextArmy(int group, int index)
                             mainWindow->combat_message(result.c_str(), true,
                                                        false);
                         SpellEffect(eSpellEffectMagicDrain, stack, 100, false);
-                        WaitEndSample(sample, -1);
+                        WaitEndSample(sample);
                     }
                 }
             }
@@ -2254,7 +2254,7 @@ void combatManager::KeepAttack(int iTowerPos)
     DrawFrame(true, false, false, 0, true, false);
 
     if (!IsQuickCombat())
-        WaitEndSample(sample2, -1);
+        WaitEndSample(sample2);
 }
 
 VA(0x00465f20, 0xB2)
@@ -2798,7 +2798,7 @@ void combatManager::LowerDoor()
         DrawFrame(true, false, true, 100, true, true);
     }
     gpSearchArray->lower_door();
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 DC_ADDRESS(0x061034, 0xac)
@@ -2817,7 +2817,7 @@ void combatManager::RaiseDoor()
         iDoorStatus = state;
         DrawFrame(true, false, true, 100, true, true);
     }
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Living stacks and bodies both hold the bridge down. A Fortress
@@ -3633,8 +3633,7 @@ void combatManager::checkRebirth()
 
             stack->sMonInfo.attributes |= creatureDone;
             if (!IsQuickCombat())
-                launch_sample(akSpellTraits[eSpellResurrection].m_sample,
-                              -1, 3);
+                launch_sample(akSpellTraits[eSpellResurrection].m_sample);
             Resurrect(stack, resurrected * stack->sMonInfo.hitPoints, false);
         }
     }

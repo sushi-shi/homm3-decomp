@@ -8411,7 +8411,7 @@ void game::WaitForPlayer(char* cText, int iPlayer)
 
         gbAllBlack = 0;
         NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer);
-        WaitEndSample(sample2, -1);
+        WaitEndSample(sample2);
 
         gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
         gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
@@ -9404,7 +9404,7 @@ void game::DoNewTurn()
 
             TurnOffAIMusic();
             // Evidence: Mac plays this on channel 2. Windows uses channel 3.
-            launch_sample(cSample, 30000, 3);
+            launch_sample(cSample, CALENDAR_SAMPLE_TIMEOUT_MS);
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);

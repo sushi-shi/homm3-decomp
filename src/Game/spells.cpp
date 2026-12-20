@@ -552,7 +552,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
     }
     PowEffect(eSpellEffectLandMineExplosion, 1);
     if (!IsQuickCombat())
-        WaitEndSample(mine_sample, -1);
+        WaitEndSample(mine_sample);
 
     if (current_army->numTroops > 0 && is_walking)
         current_army->play_sample(army::WALK_SAMPLE);
@@ -766,7 +766,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     if (spellWorks) {
         if (!IsQuickCombat())
-            launch_sample(traits->m_sample, -1, 3);
+            launch_sample(traits->m_sample);
 
         switch (spellId) {
     // Each pit or mine needs its own free hex. Stop when every
@@ -815,7 +815,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -869,7 +869,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -970,7 +970,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         PowEffect(traits->m_effect, 1);
         if (!IsQuickCombat()) {
             damage_message(traits->m_name, 1, damage, target, deaths);
-            WaitEndSample(iceray_sample, -1);
+            WaitEndSample(iceray_sample);
         }
         checkRebirth();
         break;
@@ -1592,8 +1592,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                     "MagChFil.wav"));
                 SpellEffect(eSpellEffectMagicChannel_Suck,
                             currControl ? 0 : COMBAT_GRID_LAST_COLUMN, 100, false);
-                WaitEndSample(drainSample, -1);
-                WaitEndSample(fillSample, -1);
+                WaitEndSample(drainSample);
+                WaitEndSample(fillSample);
             }
         }
     }
@@ -3851,7 +3851,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
                     target->GetName(raised));
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sound, -1);
+        WaitEndSample(sound);
     }
 }
 
@@ -3978,7 +3978,7 @@ void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
                 : (*GameText)[GENERAL_TEXT_RESIST_MANY]);
     mainWindow->combat_message(gText, true, false);
     SpellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 // Evidence: SoD 3.1 /Od 0x6a6b00 assigns the modified damage back to
@@ -4176,7 +4176,7 @@ void combatManager::Earthquake(int level)
         const int FRAME_PERIOD = static_cast<int>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
-        launch_sample("WallHit.82m", -1, 3);
+        launch_sample("WallHit.82m");
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
             unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
             DrawFrame(false, false, true, 0, false, false);

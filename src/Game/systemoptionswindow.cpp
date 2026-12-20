@@ -357,7 +357,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
             {
                 button::click_sample->memSample.memVolume = 0x40;
                 button::click_sample->memSample.memLooping = 1;
-                button::click_sample->memSample.memCindex = 3;
+                button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
                 gpSoundManager->MemorySample(button::click_sample);
             }
             break;

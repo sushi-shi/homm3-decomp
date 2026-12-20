@@ -1523,8 +1523,7 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
-                    .c_str(),
-                -1, 3);
+                    .c_str());
             extended_dialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
             rewards.clear();
         }
@@ -1559,8 +1558,7 @@ void combatManager::show_looted_artifacts(
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
-                    .c_str(),
-                -1, 3);
+                    .c_str());
             extended_dialog((*GameText)[GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT], rewards, -1, -1,
                             dialog_timeout);
             rewards.clear();
@@ -1691,7 +1689,7 @@ void combatManager::DoVictory(int winningGroup)
         gpWindowManager->UpdateScreen();
     }
 
-    int DIALOG_TIMEOUT = 15000;
+    int DIALOG_TIMEOUT = DIALOG_TIMEOUT_MS;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT;
     } else {
@@ -1699,7 +1697,7 @@ void combatManager::DoVictory(int winningGroup)
         DIALOG_TIMEOUT = 0;
     }
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 
     if (winningGroup != COMBAT_WINNER_NONE && iPlayer[winningGroup] != -1
         && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
@@ -2226,7 +2224,7 @@ void combatManager::process_first_aid(army* current_army)
             targetArmy->GetName(), healed);
         mainWindow->combat_message(result.c_str(), true, false);
         SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
-        WaitEndSample(sample, -1);
+        WaitEndSample(sample);
     }
 }
 
@@ -2683,14 +2681,14 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 
     if (gamePos == iPlayer[0]) {
         NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_CURRENT_PLAYER_LEFT],
-                            NORMAL_DIALOG_DEFAULT, 15000);
+                            NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS);
         msg.id = MESSAGE_EXECUTIVE;
         msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
         return true;
     }
 
     NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_OTHER_PLAYER_LEFT],
-                        NORMAL_DIALOG_DEFAULT, 15000);
+                        NORMAL_DIALOG_DEFAULT, DIALOG_TIMEOUT_MS);
     SideRetreated[1] = 1;
     ResetCycleTimers();
     CheckWin(&msg);
