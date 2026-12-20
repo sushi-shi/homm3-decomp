@@ -272,4 +272,4 @@ local function townCommand(e:api.TownCommand,r:api.TownCommandResult)
     if e.key=="ac.equipment" then r.action=if e.parameters[1]==1 then "enchant" else "workshop"
     elseif e.key=="ac.time" then r.action="timeMarket" end
 end
-return {townMenu=townMenu,townCommand=townCommand,trade=trade,train=train,care=care,impact=impact,treat=treat,travel=travel}
+return {shots=shots,townMenu=townMenu,townCommand=townCommand,trade=trade,train=train,care=care,impact=impact,treat=treat,travel=travel}

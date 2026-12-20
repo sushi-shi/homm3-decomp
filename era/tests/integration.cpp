@@ -4345,8 +4345,113 @@ static void checkStudyVisit()
           "The upper endpoint of the Learning roll gives no bonus");
 }
 
+static int survivors(hero& leader, bool attacker)
+{
+    leader.heroArmy.Initialize();
+    leader.heroArmy.Add(eCreaturePikeman, 201, 0);
+    Era::FieldSkills combat;
+    if (attacker)
+        combat.begin(&leader, NULL, &leader.heroArmy, NULL);
+    else
+        combat.begin(NULL, &leader, NULL, &leader.heroArmy);
+    leader.heroArmy.numTroops[0] = 1;
+    SRand(6);
+    combat.finish(attacker ? 0 : 1);
+    return leader.heroArmy.numTroops[0];
+}
+
+static void checkSkillLoot()
+{
+    hero leader;
+    leader.initialize(eHeroGier);
+    leader.playerOwner = 3;
+    leader.Level = 50;
+    leader.numSSs = 0;
+    memset(leader.SSLevel, 0, sizeof(leader.SSLevel));
+    memset(leader.SSOrder, 0, sizeof(leader.SSOrder));
+    Era::resetCareer(leader.id);
+    // Seed 6 picks ore. The original Estates trigger reads only the attacker.
+    long& ore = gpGame->player[leader.playerOwner].resources[ORE];
+    long previous = ore;
+    Era::setRank(&leader, eSecSkillEstates, 1);
+    check(survivors(leader, false) == 1 && ore == previous,
+          "The defending winner does not earn the attacker's Estates reward");
+    ore = previous;
+    check(survivors(leader, true) == 1 && ore == previous + 6,
+          "Basic Estates adds one ore plus one per ten hero levels on victory");
+    ore = previous;
+    Era::setRank(&leader, eSecSkillEstates, 0);
+
+    // Seed 6 gives 25 + 2 * 50 base healing. A single ballista shot
+    // subtracts five percentage points from the war machine efficiency.
+    int hp = akCreatureTypeTraits[eCreaturePikeman].hitPoints;
+    Era::setCareerValue(leader.id, Era::ActivePath, 6);
+    Era::setCareerValue(leader.id, Era::ActiveLevel, 4);
+    check(survivors(leader, false) == 1 + 475 / hp,
+          "A Druid recovers casualties without a tent or the First Aid skill");
+    Era::setCareerValue(leader.id, Era::ActivePath, 0);
+    Era::setCareerValue(leader.id, Era::ActiveLevel, 0);
+    leader.GiveArtifact(type_artifact(eArtifactFirstAidTent), false, false);
+    Era::setRank(&leader, eSecSkillFirstAid, 5);
+    check(survivors(leader, false) == 1 + 712 / hp,
+          "Grandmaster First Aid increases one recovery without a second attempt");
+    Era::setRank(&leader, eSecSkillFirstAid, 3);
+    Era::setCareerValue(leader.id, Era::MachineUpgrades + 7, 3);
+    check(survivors(leader, false) == 1 + 1200 / hp,
+          "Ultimate Heal Capacity doubles recovery after applying 120 percent efficiency");
+    Era::resetCareer(leader.id);
+}
+
+static void checkDiplomacyOffer()
+{
+    hero leader;
+    leader.initialize(eHeroGier);
+    leader.playerOwner = 3;
+    leader.heroArmy.Initialize();
+    leader.heroArmy.Add(eCreatureArchangel, 100, 0);
+    Era::resetCareer(leader.id);
+    Era::setRank(&leader, eSecSkillDiplomacy, 1);
+    long* resources = gpGame->player[leader.playerOwner].resources;
+    long gold = resources[GOLD], gems = resources[GEMS];
+    const TCreatureTypeTraits& t = akCreatureTypeTraits[eCreatureArchangel];
+    // Seed 6 passes the 20% roll and picks a two percent increase.
+    // Leave one unit of each resource after paying for two archangels.
+    resources[GOLD] = 4 * t.cost[GOLD] + 1;
+    resources[GEMS] = 2 * t.cost[GEMS] + 1;
+    Era::FieldSkills combat;
+    combat.begin(&leader, NULL, &leader.heroArmy, NULL);
+    SRand(6);
+    combat.finish(0);
+    check(t.cost[GEMS] > 0 && leader.heroArmy.numTroops[0] == 102 &&
+          resources[GOLD] == 1 && resources[GEMS] == 1,
+          "Diplomacy doubles only the gold cost and charges the ordinary gem price");
+
+    resources[GOLD] = 4 * t.cost[GOLD] + 1;
+    resources[GEMS] = 2 * t.cost[GEMS];
+    combat.begin(&leader, NULL, &leader.heroArmy, NULL);
+    SRand(6);
+    combat.finish(0);
+    check(leader.heroArmy.numTroops[0] == 102 && resources[GOLD] == 4 * t.cost[GOLD] + 1 &&
+          resources[GEMS] == 2 * t.cost[GEMS],
+          "An AI offer cannot spend the last gem or debit only the gold");
+
+    resources[GEMS] += 1;
+    combat.begin(&leader, NULL, &leader.heroArmy, NULL);
+    leader.heroArmy.numTroops[0] = 1;
+    SRand(6);
+    combat.finish(0);
+    check(leader.heroArmy.numTroops[0] == 1 && resources[GOLD] == 4 * t.cost[GOLD] + 1 &&
+          resources[GEMS] == 2 * t.cost[GEMS] + 1,
+          "A lone survivor cannot recruit after the fight");
+    resources[GOLD] = gold;
+    resources[GEMS] = gems;
+    Era::resetCareer(leader.id);
+}
+
 static void checkGrimoire()
 {
+    checkSkillLoot();
+    checkDiplomacyOffer();
     checkMagicMonday();
     checkStudyVisit();
     hero* caster=gpGame->GetHero(9);

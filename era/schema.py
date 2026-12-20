@@ -1174,16 +1174,18 @@ event("Nobility",dict(leader=adventurer, week=stock, last=stock,
                       faction=Range(0,8), growth=Array(stat,7), units=Array(creatureId,7),
                       capital=bool, enemy=bool, fort=Range(0,3), rolls=Array(Range(0,65535),3)),
       dict(bonus=Array(stat,7), text=Text(580), gold=amount, plunder=bool))
-event("SkillLoot",dict(leader=adventurer, roll=Array(Range(0,65535),12),
+improvements=Array(mastery,24)
+workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
+materialCost=record("MaterialCost", resource=Range(0,5), units=stock)
+event("SkillLoot",dict(leader=adventurer, plan=workshopPlan, materials=Array(materialCost,7),
+                       roll=Array(Range(0,65535),12),
                        troops=Array(troop,7), victory=bool, enemy=bool, attacking=bool, mithril=bool,
                        lost=Array(stock,7), vitality=Array(stock,7)),
       dict(restore=Array(stock,7), recruit=Range(-1,6), count=amount,
-           price=Range(0,10000), goods=Array(amount,8), text=Text(475)))
+           cost=Array(stock,7), compensation=amount, goods=Array(amount,8), text=Text(475)))
 event("EstatePile",dict(rank=advanced, level=integer, resource=Range(0,7), amount=stock,
                         specialist=bool),dict(amount=stock))
 
-improvements=Array(mastery,24)
-workshopPlan=record("Engineering", levels=improvements, maintained=stat, resisted=stat)
 workEffects=record("EngineeringEffects", efficiency=Range(0,2000), defense=stat, attack=stat, fortified=amount,
         shield=Array(bool,3), protectArmy=bool, immunity=Range(0,100), aura=Range(0,100), auraBonus=bool,
         life=stat, firstSpeed=Range(0,2), shooter=stat, extraHealth=stat, healing=amount,

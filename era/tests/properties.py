@@ -4988,6 +4988,113 @@ def career_rewards(vm, ref, rng, cases):
             assert r.improve == ((0, 0, 1, 1, 2, 3, 4)[roll % 7] if rank == 3 and roll < 50 else -1)
 
 
+def battle_spoils(vm, ref, rng, cases):
+    script, = [p for p in ref.sources("advanced_classes") if p.name == "advanced classes skills.erm"]
+    source = script.read_bytes().decode("latin1")
+    # Read the active Tent_Capacity_Upgrade modifiers, not the displayed
+    # percentages from war_machines_upgrades.json.
+    line, = [s for s in source.splitlines() if s.startswith("!!SN:W^Tent_Capacity_Upgrade_%X1^")
+             and "!!VRx2" in s]
+    effects = [0] + [int(n) for n in re.findall(r"!!VRx2&y10=\d:\+(\d+);", line)]
+    assert len(effects) == 4
+    with vm.profile("advanced_classes"):
+        for rank, draw, mithril, attacking in itertools.product(range(1, 6), range(10), (0, 1), (0, 1)):
+            e = records["SkillLoot"](victory=1, attacking=attacking, mithril=mithril)
+            e.leader.level = rng.randrange(1, 100)
+            e.leader.career.skills[13] = rank
+            e.roll[4:7] = [draw, rng.choice((0, 3, 4, 100)), rng.randrange(65536)]
+            result = vm.send("SkillLoot", e, recruit=-1)
+            expected = [0] * 8
+            if attacking and draw < 8:
+                bonus = e.leader.level // 10 + (0, 0, 1, 2, 3)[rank - 1]
+                if mithril and e.roll[5] < 4:
+                    expected[7] = 1
+                elif draw >= 6:
+                    expected[6] = 250 * bonus + e.roll[6] % (301, 401, 251, 251, 251)[rank - 1]
+                else:
+                    expected[draw] = bonus + (rank < 3) + e.roll[6] % min(3, rank)
+            assert list(result.goods) == expected
+            e.victory = 0
+            assert not any(vm.send("SkillLoot", e, recruit=-1).goods)
+
+        # Isolate finite hp pools on one stack, then exercise the slot
+        # search separately. Each specialist or Druid pass rounds on its own.
+        for _ in range(cases):
+            e = records["SkillLoot"](victory=1)
+            h = e.leader
+            h.level = rng.choice((1, 19, 20, 50, 90))
+            h.specialty = rng.choice((-1, 27))
+            h.worn[5], h.worn[6] = rng.randrange(2), rng.randrange(2)
+            h.career.path = rng.choice((0, 6))
+            rank = h.career.skills[27] = rng.randrange(6)
+            ballistics = h.career.skills[10] = rng.randrange(6)
+            capacity = e.plan.levels[7] = rng.randrange(4)
+            e.plan.maintained = rng.randrange(30)
+            e.plan.resisted = rng.randrange(30)
+            e.roll[8:11] = [rng.randrange(65536) for _ in range(3)]
+            slot = rng.randrange(7)
+            e.troops[slot].count = 1
+            hp = e.vitality[slot] = rng.randint(1, 300)
+            e.lost[slot] = rng.randint(1, 250)
+            rate = 95 + effects[capacity] + ballistics * 5 + e.plan.maintained + e.plan.resisted
+            passes = []
+            if rank and h.worn[6]:
+                passes.append(rank)
+                if h.level >= 20 and h.specialty == 27:
+                    passes.append(rank)
+            if h.career.path == 6:
+                passes.append(3 + max(0, rank - 3))
+            cured = 0
+            for index, skill in enumerate(passes, 8):
+                factor = 1 + h.worn[5] + skill + (h.specialty == 27)
+                pool = (5 + e.roll[index] % 36 + h.level * 2) * factor * rate // 100
+                cured += (pool * (2 if capacity == 3 else 1)) // hp
+            restored = vm.send("SkillLoot", e, recruit=-1).restore
+            assert restored[slot] == sum(restored) == min(cured, e.lost[slot])
+        e = records["SkillLoot"](victory=1)
+        e.leader.career.path = 6
+        e.leader.level = 5
+        e.roll[8] = 36 * 6
+        for slot, hp, survivors in ((6, 300, 1), (0, 5, 0), (1, 10, 4), (2, 10, 5)):
+            e.troops[slot].count = survivors
+            e.lost[slot] = 4
+            e.vitality[slot] = hp
+        assert list(vm.send("SkillLoot", e, recruit=-1).restore) == [0, 4, 0, 0, 0, 0, 0]
+
+    for mode in (0, 256):
+        with vm.profile(f"advanced_classes {mode}"):
+            for _ in range(cases):
+                e = records["SkillLoot"](attacking=1, victory=1)
+                h = e.leader
+                rank = h.career.skills[4] = rng.randrange(1, 6)
+                h.level = rng.randint(1, 70)
+                h.specialty = rng.choice((-1, 4))
+                h.worn[66:69] = [rng.randrange(2) for _ in range(3)]
+                full = all(h.worn[66:69])
+                chance = (20, 24, 28, 32, 35)[rank - 1] + 10 * (h.worn[67] + full)
+                factor = 100 - 15 * (h.worn[66] + full)
+                if h.specialty == 4:
+                    chance += 1 + h.level // 4
+                    factor -= 1 + h.level // 2
+                e.roll[0] = rng.choice((0, chance, chance + 1))
+                e.roll[1] = rng.randrange(7)
+                for i in range(7):
+                    e.troops[i].unit, e.troops[i].count, e.troops[i].price = 13, 1, 5000
+                slot = rng.randrange(7)
+                t = e.troops[slot]
+                t.count, t.level, t.price = rng.choice((1, 100, 100000)), 6, rng.randint(1, 8000)
+                e.materials[slot].resource, e.materials[slot].units = 5, rng.randrange(5)
+                r = vm.send("SkillLoot", e, recruit=-1)
+                if t.count == 1 or e.roll[0] > chance:
+                    assert r.recruit == -1 and not any(r.cost)
+                    continue
+                count = min(t.count // 50, 1000)
+                gold = t.price * count * (250 if mode else 200) // 100
+                gems = e.materials[slot].units * count
+                assert (r.recruit, r.count, r.compensation) == (slot, count, 1500)
+                assert list(r.cost) == [0] * 5 + [gems * factor // 100, gold * factor // 100]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -5114,6 +5221,7 @@ def main():
         guard_options(vm, ref, rng, args.cases)
         interactive_rules(vm, ref, rng, args.cases)
         career_rewards(vm, ref, rng, args.cases)
+        battle_spoils(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
         if args.coverage:
             handlers.report(vm, args.coverage, observations, args.engine_log, args.play_dir)

@@ -4924,8 +4924,21 @@ export type NobilityResult = {
     plunder: boolean,
 }
 
+export type Engineering = {
+    read levels: { read [number]: number },
+    read maintained: number,
+    read resisted: number,
+}
+
+export type MaterialCost = {
+    read resource: number,
+    read units: number,
+}
+
 export type SkillLoot = {
     read leader: Adventurer,
+    read plan: Engineering,
+    read materials: { read [number]: MaterialCost },
     read roll: { read [number]: number },
     read troops: { read [number]: Company },
     read victory: boolean,
@@ -4940,7 +4953,8 @@ export type SkillLootResult = {
     restore: { [number]: number },
     recruit: number,
     count: number,
-    price: number,
+    cost: { [number]: number },
+    compensation: number,
     goods: { [number]: number },
     text: string,
 }
@@ -4955,12 +4969,6 @@ export type EstatePile = {
 
 export type EstatePileResult = {
     amount: number,
-}
-
-export type Engineering = {
-    read levels: { read [number]: number },
-    read maintained: number,
-    read resisted: number,
 }
 
 export type EngineeringEffects = {

@@ -3,6 +3,7 @@
 local api = require("./api")
 local ranks = require("./ac_rates").value
 local object = require("./ids").object
+local workshop = require("./ac_workshop")
 
 local function visit(e: api.CareerVisit,r: api.CareerVisitResult)
     local h=e.leader
@@ -62,7 +63,7 @@ end
 local function attract(e: api.SkillLoot,r: api.SkillLootResult,flags: number)
     local h=e.leader
     local n=h.career.skills[4]
-    if n==0 or not e.attacking then return end
+    if n==0 then return end
     local chance,extra,price=ranks[4][n],4,100
     local set=h.worn[66] and h.worn[67] and h.worn[68]
     if h.worn[66] then price-=if set then 30 else 15 end
@@ -74,37 +75,56 @@ local function attract(e: api.SkillLoot,r: api.SkillLootResult,flags: number)
         price-=1+h.level//2
     end
     if e.roll[0]%101>chance then return end
+    -- Repeatedly drawing army slots until one qualifies selects uniformly
+    -- among eligible stacks. A lone survivor cannot attract reinforcements.
+    local slots: {number}={}
     for i=0,6 do
-        local slot=(e.roll[1]+i)%7
-        local t=e.troops[slot]
-        if t.unit<0 or t.price<=0 or t.count<1 then continue end
-        local count=math.clamp(t.count*(2+e.roll[2]%(1+extra))//100,1,1000)
-        if t.level<=4 and count<=1 then count=2+e.roll[3]%3 end
-        if t.level<=3 and count<=2 then count=3+e.roll[3]%4 end
-        if t.level<=1 and count<=5 then count=5+e.roll[3]%6 end
-        r.recruit=slot
-        r.count=count
-        r.price=math.max(1,price)*(if bit32.btest(flags,256) then 250 else 200)//100
-        return
+        local t=e.troops[i]
+        if t.unit>=0 and t.price>0 and t.count>=2 then table.insert(slots,i) end
     end
+    if #slots==0 then return end
+    local slot=slots[1+e.roll[1]%#slots]
+    local t=e.troops[slot]
+    local count=math.clamp(t.count*(2+e.roll[2]%(1+extra))//100,1,1000)
+    local material=e.materials[slot]
+    local units=material.units*count*price//100
+    if t.level<=4 and count<=1 then count=2+e.roll[3]%3 end
+    if t.level<=3 and count<=2 then count=3+(e.roll[3]//3)%4 end
+    if t.level<=1 and count<=5 then count=5+(e.roll[3]//12)%6 end
+    -- Classic Diplomacy changes the gold price only. The original applies
+    -- discounts after rounding the gold markup, also to the rare resource.
+    local markup=if bit32.btest(flags,256) then 250 else 200
+    local gold=(t.price*count*markup//100)*price//100
+    if gold>2147483647 or units>2147483647 or units<0 then return end
+    r.recruit=slot
+    r.count=count
+    r.cost[6]=math.max(1,gold)
+    r.cost[material.resource]=units
+    r.compensation=1500
 end
 
 local function rescue(e: api.SkillLoot,r: api.SkillLootResult)
     local h=e.leader
-    local n=h.career.skills[27]
-    if n==0 or not h.worn[6] then return end
-    local repeatHeal=if h.specialty==27 and h.level>=20 then 2 else 1
-    local times=repeatHeal+(if n==5 then 1 else 0)
-    local factor=1+n+(if h.worn[5] then 1 else 0)+(if h.specialty==27 then 1 else 0)
-    for attempt=1,times do
+    local rank=h.career.skills[27]
+    local specialist=h.specialty==27
+    local tent=if h.worn[6] and rank>0 then (if specialist and h.level>=20 then 2 else 1) else 0
+    local attempts=tent+(if h.career.path==6 then 1 else 0)
+    if attempts==0 then return end
+    local _,efficiency=workshop.shots(h,e.plan)
+    for attempt=1,attempts do
+        -- Improved_FirstAid_Bonus gives a Druid a separate Expert pass
+        -- even without a tent. Master and Grandmaster raise the multiplier.
+        local skill=if attempt>tent then math.max(rank,3) else rank
+        local factor=1+skill+(if h.worn[5] then 1 else 0)+(if specialist then 1 else 0)
         local roll=e.roll[7+attempt]
-        local pool=(5+roll%36+2*h.level)*factor*(100+5*h.career.skills[10])//100
-        if attempt>repeatHeal then pool*=2 end
+        local pool=(5+roll%36+2*h.level)*factor*efficiency//100
+        if e.plan.levels[7]==3 then pool*=2 end
         for step=0,6 do
             local slot=(roll//36+step)%7
             local lost=e.lost[slot]-r.restore[slot]
-            if lost>0 and e.vitality[slot]>0 and e.troops[slot].count>0 then
-                r.restore[slot]+=math.min(lost,pool//e.vitality[slot])
+            local hp=e.vitality[slot]
+            if lost>0 and hp>0 and hp<=pool and e.troops[slot].count>0 then
+                r.restore[slot]+=math.min(lost,pool//hp)
                 break
             end
         end
@@ -115,10 +135,12 @@ local function loot(e: api.SkillLoot,r: api.SkillLootResult,flags: number)
     if not e.victory then return end
     local h=e.leader
     rescue(e,r)
+    if not e.attacking then return end
     attract(e,r,flags)
     local n=h.career.skills[13]
     if n>0 then
         local bin=e.roll[4]%10
+        if bin>=8 then return end
         if bin==7 then bin=6 end
         if e.mithril and e.roll[5]%101<4 then bin=7 end
         local bonus=h.level//10+math.max(0,n-2)

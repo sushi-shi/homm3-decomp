@@ -19,6 +19,7 @@
 #include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"
+#include "era_engineering.h"
 #include "era_skills.h"
 #include "era_ranks.h"
 #include "era_night.h"
@@ -294,18 +295,14 @@ static void invite(hero& h,const SkillLootResult& r,bool show)
 {
     armyGroup& party=h.heroArmy;
     int slot=r.recruit, n=r.count;
-    if (slot<0 || !n || !r.price || party.numTroops[slot]>INT_MAX-n || !unitAvailable(party.armies[slot]))
+    if (slot<0 || !n || !r.cost[GOLD] || party.numTroops[slot]<2 ||
+        party.numTroops[slot]>INT_MAX-n || !unitAvailable(party.armies[slot]))
         return;
     int id=party.armies[slot];
     const TCreatureTypeTraits& t=akCreatureTypeTraits[id];
     long* resources=gpGame->player[h.playerOwner].resources;
-    int cost[NUM_RESOURCES];
-    for (int i=0; i<NUM_RESOURCES; ++i) {
-        __int64 value=__int64(max(0,int(t.cost[i])))*n*r.price/100;
-        if (value>INT_MAX || value>resources[i])
-            return;
-        cost[i]=int(value);
-    }
+    const int* cost=r.cost;
+    int i;
     if (show) {
         static const char* names[]={"wood","mercury","ore","sulfur","crystal","gems","gold"};
         char line[236];
@@ -320,6 +317,16 @@ static void invite(hero& h,const SkillLootResult& r,bool show)
         if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
             return;
     }
+    // The original requires a positive balance after each payment.
+    for (i=0; i<NUM_RESOURCES; ++i)
+        if (cost[i] && cost[i]>=resources[i]) {
+            if (show && r.compensation && resources[GOLD]<=INT_MAX-r.compensation) {
+                resources[GOLD]+=r.compensation;
+                NormalDialog("{Diplomacy}\nYou cannot afford the recruits. They leave some gold behind.",
+                             NORMAL_DIALOG_DEFAULT,-1,-1,GOLD,r.compensation);
+            }
+            return;
+        }
     if (party.Add(id,n,slot))
         for (i=0; i<NUM_RESOURCES; ++i)
             resources[i]-=cost[i];
@@ -331,6 +338,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
         return;
     SkillLoot e={0};
     adventurer(who,e.leader);
+    engineering(who,e.plan);
     e.victory=1;
     e.attacking=attack;
     e.enemy=enemy;
@@ -341,7 +349,16 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
         e.roll[i]=roll16();
     for (i=0; i<7; ++i) {
         readCompany(e.troops[i],who,i);
-        if (e.troops[i].unit>=0 && units[i]==e.troops[i].unit && counts[i]>e.troops[i].count) {
+        int unit=e.troops[i].unit;
+        if (unit<0)
+            continue;
+        // Diplomacy uses the last non-gold cost found in the traits table.
+        for (int j=0; j<GOLD; ++j)
+            if (akCreatureTypeTraits[unit].cost[j]>0) {
+                e.materials[i].resource=j;
+                e.materials[i].units=akCreatureTypeTraits[unit].cost[j];
+            }
+        if (units[i]==unit && counts[i]>e.troops[i].count) {
             e.lost[i]=counts[i]-e.troops[i].count;
             e.vitality[i]=max(1,e.troops[i].hp);
         }
