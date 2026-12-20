@@ -1,5 +1,6 @@
 #include "va.h"
 #include "era_skills.h"
+#include "era_machines.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -1124,7 +1125,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
             continue;
         if (our_army->armyType == eCreatureArrowTower)
             continue;
-        if (our_army->armyType == eCreatureCatapult)
+        if (our_army->armyType == eCreatureCatapult && !Era::fieldCatapult(our_army))
             continue;
         if (!our_army->can_shoot(NULL)
             || our_army->Is(creatureNoMeleePenalty))
@@ -2011,7 +2012,7 @@ long combatManager::simulate_actions(army_array& list, long i,
         currentArmy = list[i];
         if (currentArmy->cannot_attack() || currentArmy->get_spell_time(eSpellBerserk))
             continue;
-        if (currentArmy->armyType == eCreatureCatapult)
+        if (currentArmy->armyType == eCreatureCatapult && !Era::fieldCatapult(currentArmy))
             continue;
         if (currentArmy->get_total_hit_points(true) == 0)
             continue;

@@ -17,6 +17,7 @@
 #include "era_actions.h"
 #include "era_instinct.h"
 #include "era_specialist.h"
+#include "era_machines.h"
 #include "prefs.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
@@ -2744,6 +2745,109 @@ static void checkSpecialists()
     b.Heroes[0] = b.Heroes[1] = NULL;
 }
 
+static void checkUpgrades()
+{
+    hero own = *gpGame->GetHero(eHeroHalon);
+    own.initialize(eHeroHalon);
+    own.playerOwner = 0;
+    own.Level = 8;
+    own.SSLevel[eSecSkillBattlefieldBallistics] = eMasteryAdvanced;
+    own.SSLevel[eSecSkillFirstAid] = eMasteryAdvanced;
+    own.equip_artifact(eArtifactBallista,eArtifactSlotWarMachine1);
+    town city;
+    city.id = 8;
+    city.townType = eTownCastle;
+    city.playerOwner = 0;
+    check(Era::blacksmith(&city,&own,eCreatureBallista,true) && Era::machineAmount(&own,0)==4,
+          "AI upgrades three times per town");
+    check(Era::blacksmith(&city,&own,eCreatureBallista,true) && Era::machineAmount(&own,0)==4,
+          "workshop cap also applies on a second visit");
+    TestBattle match;
+    combatManager& b = *match.battle;
+    b.Heroes[0] = &own;
+    Era::machineStart(b);
+    army& gun = b.Armies[0][0];
+    check(Era::deployMachine(gun,&own,eCreatureBallista,1,0,0,52)==1 &&
+          gun.sMonInfo.hitPoints==400 && Era::machineDamage(&gun,200)==400,"upgrade Ballista power");
+    army& target = b.Armies[1][0];
+    target.Init(eCreaturePikeman,20,NULL,1,0,97,4);
+    int speed = target.sMonInfo.speed;
+    Era::machineShot(&gun,&target);
+    check(target.sMonInfo.speed==speed-2,"Artillery slows the target once per volley");
+    target.numTroops = 5;
+    target.residualDamage = 3;
+    int hp = target.sMonInfo.hitPoints;
+    check(Era::healTroops(&target,&own,1)==105 && target.numTroops*hp-target.residualDamage==5*hp+102,
+          "first aid restores whole troops and a partial wound");
+    check(Era::healTroops(&target,&own,1)==15*hp-102 && target.numTroops==20 && !target.residualDamage,
+          "healing stops at initial count");
+    Era::collectMachines(b);
+    b.Heroes[0] = NULL;
+}
+
+static void checkFieldEngines()
+{
+    hero own = *gpGame->GetHero(eHeroHalon);
+    own.initialize(eHeroHalon);
+    own.SSLevel[eSecSkillSiegeBallistics] = eMasteryExpert;
+    TestBattle match;
+    combatManager& b = *match.battle;
+    b.Heroes[0] = &own;
+    Era::machineStart(b);
+    army& engine = b.Armies[0][0];
+    check(Era::deployMachine(engine,&own,eCreatureCatapult,0,0,0,119) && engine.numTroops==3 &&
+          engine.sMonInfo.hitPoints==250 && engine.can_shoot(NULL) && Era::fieldCatapult(&engine),
+          "field catapults at Expert Ballistics shoot normal targets");
+    check(akCreatureTypeTraits[eCreatureBallista].damageHighBound==6 &&
+          akCreatureTypeTraits[eCreatureFirstAidTent].hitPoints==150 &&
+          akCreatureTypeTraits[eCreatureAmmoCart].cost[GOLD]==1000,
+          "second war machine rules change base price, damage and health");
+    Era::collectMachines(b);
+    b.Heroes[0] = NULL;
+}
+
+static void checkBulkEngines()
+{
+    hero own = *gpGame->GetHero(eHeroHalon);
+    hero other = *gpGame->GetHero(eHeroThorgrim);
+    own.initialize(eHeroHalon);
+    other.initialize(eHeroThorgrim);
+    own.playerOwner = other.playerOwner = 0;
+    long saved = gpGame->player[0].resources[GOLD];
+    gpGame->player[0].resources[GOLD] = 10000;
+    town city;
+    city.id = 9;
+    city.townType = eTownCastle;
+    city.playerOwner = 0;
+    Era::store(Era::MachineStock,18,4);
+    Era::store(Era::MachineWeek,18,(gpGame->get_current_turn()-1)/7+1);
+    check(Era::blacksmith(&city,&own,eCreatureBallista,true) && Era::machineAmount(&own,0)==4 &&
+          gpGame->player[0].resources[GOLD]==4000 && !Era::read(Era::MachineStock,18),
+          "weekly stock pays for each machine once");
+    check(Era::splitMachine(&own,&other,0,2) && Era::machineAmount(&other,0)==2 &&
+          Era::machineAmount(&own,0)==2 && !Era::splitMachine(&own,&other,0,3),
+          "split an equipped machine stack without duplicates");
+    TestBattle match;
+    combatManager& b = *match.battle;
+    b.Heroes[0] = &own;
+    b.SideRetreated[0] = false;
+    Era::machineStart(b);
+    army& engine = b.Armies[0][0];
+    check(Era::deployMachine(engine,&own,eCreatureBallista,1,0,0,52) && engine.numTroops==2,
+          "purchased machine count reaches the field");
+    engine.numTroops = 1;
+    Era::collectMachines(b);
+    check(Era::machineAmount(&own,0)==1,"save only surviving machines");
+    check(Era::collectExtraMachine(&own,eArtifactBallista) && Era::machineAmount(&own,0)==2,
+          "guarded pickup joins an existing machine stack");
+    Era::carryHero(own.id);
+    Era::store(Era::MachineLevel,own.id*3,0);
+    Era::transferHero(own.id);
+    check(Era::machineAmount(&own,0)==2,"campaign carries extra machines");
+    b.Heroes[0] = NULL;
+    gpGame->player[0].resources[GOLD] = saved;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -2887,6 +2991,9 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_rebalanced_factions\n",checkBalance);
     if (data) testProfile("wog_enhanced_monsters\nes_battle_experience\n",checkEnhancedMonsters);
     if (data) testProfile("wog_specialization\n",checkSpecialists);
+    if (data) testProfile("wog_war_machines_1\n",checkUpgrades);
+    if (data) testProfile("wog_war_machines_2\n",checkFieldEngines);
+    if (data) testProfile("wog_war_machines_3\n",checkBulkEngines);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

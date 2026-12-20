@@ -3538,6 +3538,84 @@ export type AutomaticSpellResult = {
     interval: number,
 }
 
+export type MachineRules = {
+    read expanded: boolean,
+}
+
+export type MachineRulesResult = {
+    mode: "ordinary" | "upgrade" | "field" | "multiple",
+    cartMovement: number,
+    prices: { [number]: number },
+    extraLimit: number,
+}
+
+export type Workshop = {
+    read machine: "ballista" | "cart" | "tent" | "catapult",
+    read factory: boolean,
+    read price: number,
+    read stock: number,
+    read age: number,
+    read built: boolean,
+    read level: number,
+    read owned: number,
+    read upgrades: number,
+    read gold: number,
+    read ai: boolean,
+    read day: number,
+}
+
+export type WorkshopResult = {
+    stock: number,
+    cost: number,
+    maximum: number,
+    upgrade: boolean,
+    autoBuy: number,
+    note: string,
+}
+
+export type MachineStack = {
+    read machine: "ballista" | "cart" | "tent" | "catapult",
+    read level: number,
+    read attack: number,
+    read defense: number,
+    read skill: number,
+    read amount: number,
+    read owned: number,
+    read trained: boolean,
+}
+
+export type MachineStackResult = {
+    count: number,
+    health: number,
+    low: number,
+    high: number,
+    shots: number,
+    speedLoss: number,
+    fireball: boolean,
+    damagePercent: number,
+    crit: number,
+    penetration: number,
+    noRange: boolean,
+    mana: number,
+    shotsUnlimited: boolean,
+}
+
+export type TentPower = {
+    read level: number,
+    read skill: number,
+    read specialist: boolean,
+    read defense: number,
+    read tents: number,
+    read owned: number,
+}
+
+export type TentPowerResult = {
+    low: number,
+    high: number,
+    rolls: number,
+    step: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3742,6 +3820,10 @@ export type Handlers = {
     onMonsterRecovery: ((event: MonsterRecovery, result: MonsterRecoveryResult, setting: number) -> ())?,
     onSpecialist: ((event: Specialist, result: SpecialistResult, setting: number) -> ())?,
     onAutomaticSpell: ((event: AutomaticSpell, result: AutomaticSpellResult, setting: number) -> ())?,
+    onMachineRules: ((event: MachineRules, result: MachineRulesResult, setting: number) -> ())?,
+    onWorkshop: ((event: Workshop, result: WorkshopResult, setting: number) -> ())?,
+    onMachineStack: ((event: MachineStack, result: MachineStackResult, setting: number) -> ())?,
+    onTentPower: ((event: TentPower, result: TentPowerResult, setting: number) -> ())?,
 }
 
 return {}

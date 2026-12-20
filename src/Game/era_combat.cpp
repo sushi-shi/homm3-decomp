@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_machines.h"
 #include "era_instinct.h"
 #include "era_commanders.h"
 #include "era_battle.h"
@@ -107,7 +108,7 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
 
 int armor(const army* who, const army* enemy, int defense, bool ranged)
 {
-    defense = commanderDefense(enemy, defense);
+    defense = machineArmor(enemy,commanderDefense(enemy, defense));
     if (enemy) defense = monsterArmor(enemy->armyType,defense);
     if (!handles(onDefense) || !enemy || (enemy->armyType != eCreatureLightCrossbowman &&
         enemy->armyType != eCreatureHeavyCrossbowman))
@@ -215,6 +216,7 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
     if (!simulated && damage > 0 && commanderBlock(defender))
         return 0;
     damage = bannerDamage(*defender, damage, simulated);
+    if (ranged) damage = machineDamage(attacker,damage);
     if (!handles(onDamage))
         return damage;
     Damage e = { attacker->armyType, defender->armyType, damage, remaining(defender),

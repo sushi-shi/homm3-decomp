@@ -196,7 +196,7 @@ void clearMapState()
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
             (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander ||
-            (it->first >> 24) == CarriedHench)
+            (it->first >> 24) == CarriedHench || (it->first >> 24) == CarriedMachine)
             ++it;
         else
             g_state.erase(it++);
@@ -206,6 +206,8 @@ void clearMapState()
 void carryHero(int id)
 {
     carryHench(id,false);
+    for (int j=3*id; j<3*id+3; ++j)
+        store(CarriedMachine,j,read(MachineLevel,j));
     for (int i = 0; i < 24; ++i)
         store(CarriedCommander, id*32+i, read(CommanderState, id*32+i));
     store(CarriedReborn, id, read(Reborn, id));
@@ -216,6 +218,8 @@ void carryHero(int id)
 void transferHero(int id)
 {
     carryHench(id,true);
+    for (int j=3*id; j<3*id+3; ++j)
+        store(MachineLevel,j,read(CarriedMachine,j));
     for (int i = 0; i < 24; ++i)
         store(CommanderState, id*32+i, read(CarriedCommander, id*32+i));
     store(Reborn, id, read(CarriedReborn, id));

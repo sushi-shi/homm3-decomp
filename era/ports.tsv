@@ -157,8 +157,8 @@ Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788a
 Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	pending	-	-
 Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	pending	-	-
 Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	ported	wog_metamorphs	-
-Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	pending	-	-
-Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	pending	-	-
+Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	ported	wog_war_machines_2	-
+Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	ported	wog_war_machines_1	-
 Mods/WoG Scripts/Data/s/240 wog - warlord banner quick options.erm	031e4efa71f0d97f6d5bea588e7416a536eb373b	ported	wog_banner_orders	-
 Mods/WoG Scripts/Data/s/244 wog - hero list reordering.erm	c2180c5dcae4d5517ad5f0eaa49ca0578301377b	ported	wog_list_reordering	-
 Mods/WoG Scripts/Data/s/245 wog - creatures level 7th only gain half experience.erm	52144cac0fec3d8ed7c2943cab0027ee2d7455f9	ported	wog_seventh_experience	-
@@ -191,7 +191,7 @@ Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984
 Mods/WoG Scripts/Data/s/47 wog - treasure chest 2.erm	6c93e22de9cd3699b8f57ebb6045590a53ebb4c5	ported	wog_chest_ii	-
 Mods/WoG Scripts/Data/s/48 wog - adventure cave.erm	37282413150e44d69729dacbad4fce5b0a6d5a39	ported	wog_adventure_cave	-
 Mods/WoG Scripts/Data/s/49 wog - chest.erm	5c2f2831f7704227f45cb4cc86a514b2ae827445	ported	wog_chest	-
-Mods/WoG Scripts/Data/s/5 wog - enhanced war machines 3.erm	e9b498ab3a93061a540c7582f7c844b76dd72b61	pending	-	-
+Mods/WoG Scripts/Data/s/5 wog - enhanced war machines 3.erm	e9b498ab3a93061a540c7582f7c844b76dd72b61	ported	wog_war_machines_3	-
 Mods/WoG Scripts/Data/s/50 wog - school of wizardry.erm	78d689c918acf6a1a24b332bbcb2a13480a5a976	ported	wog_school_of_wizardry	One daily lesson or copied scroll. The spellbook is included in the purchase.
 Mods/WoG Scripts/Data/s/51 wog - spell book.erm	a13a981267cce904ba03fe23d29d2c8aeb990669	ported	wog_spellbook	Learn up to eleven spells after successfully obtaining a book on the map.
 Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	ported	wog_artificer	-

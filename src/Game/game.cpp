@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_instinct.h"
 #include "era_balance.h"
 #include "era_mithril.h"
@@ -6217,6 +6218,7 @@ void game::NextPlayer()
     Era::caveMorning(giCurPlayer);
     Era::mithrilMorning(giCurPlayer);
     Era::monsterMorning(giCurPlayer);
+    Era::machineDay(giCurPlayer);
     Era::dawn(giCurPlayer);
     Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);

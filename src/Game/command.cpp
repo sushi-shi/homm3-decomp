@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_instinct.h"
 #include "era_cave.h"
 #include "era_site_battle.h"
@@ -58,7 +59,7 @@ bool combatManager::automate_catapult()
     };
 
     army* currentArmy = get_current_army();
-    if (currentArmy->armyType != eCreatureCatapult)
+    if (currentArmy->armyType != eCreatureCatapult || Era::fieldCatapult(currentArmy))
         return false;
 
     if (fortificationLevel == eFortificationNone) {
@@ -170,7 +171,8 @@ bool combatManager::automate_first_aid_tent()
         army* target = &Armies[side][i];
         if (target->Is(creatureSiegeWeapon | creatureDead))
             continue;
-        if (target->residualDamage == 0)
+        int loss = Era::tentLoss(target);
+        if (loss == 0)
             continue;
 
         if (target->armyType == eCreatureWight
@@ -178,14 +180,14 @@ bool combatManager::automate_first_aid_tent()
             if (bestType != eCreatureWight && bestType != eCreatureWraith
                     && bestType != eCreatureNone)
                 continue;
-            if (target->residualDamage < bestDamage)
+            if (loss < bestDamage)
                 continue;
         } else if (bestType != eCreatureWight && bestType != eCreatureWraith
-                   && target->residualDamage < bestDamage)
+                   && loss < bestDamage)
             continue;
 
         bestIndex = i;
-        bestDamage = target->residualDamage;
+        bestDamage = loss;
     }
 
     if (bestIndex < 0) {
@@ -1035,6 +1037,7 @@ void combatManager::ResetRound()
     Era::advanceScrolls(*this,NULL);
     Era::caveRound(*this);
     Era::siteRound(*this);
+    Era::machineRound(*this);
     Era::wards(*this);
     if (!InPlacementPhase)
         Era::nextRound(*this);
@@ -1209,7 +1212,7 @@ int combatManager::GetCommand(int newIndex)
     hexcell* tcell = &cell[newIndex];
 
     if (tcell->HasArmy()
-            && currentArmy->armyType != eCreatureCatapult) {
+            && (currentArmy->armyType != eCreatureCatapult || Era::fieldCatapult(currentArmy))) {
         army* target = tcell->get_army();
         long targetSide = target->get_owning_side();
 
@@ -1224,7 +1227,7 @@ int combatManager::GetCommand(int newIndex)
             return SELECT_CREATURE_SPELL;
         if (targetSide == currControl
                 && currentArmy->armyType == eCreatureFirstAidTent
-                && target->residualDamage > 0
+                && Era::tentLoss(target) > 0
                 && !target->Is(creatureSiegeWeapon))
             return SELECT_FIRST_AID;
         if (targetSide == currControl)
@@ -1507,6 +1510,7 @@ void combatManager::show_looted_artifacts(
 
 void combatManager::DoVictory(int winningGroup)
 {
+    Era::collectMachines(*this);
     Era::restoreForms(*this);
     Era::finishCommanders(*this);
     int iLastAliveSideIndex = 1 - winningGroup;
@@ -2107,9 +2111,12 @@ void combatManager::process_first_aid(army* current_army)
     int high = healer ? static_cast<int>(healer->GetFirstAidFactor() * 25.0f) : 25;
     Era::cure(targetArmy, healer, current_army->numTroops);
     Era::tentHealing(healer, current_army->numTroops, low, high);
-    int healed = SRandom(low, high);
-    healed = min(healed, targetArmy->residualDamage);
-    targetArmy->residualDamage -= healed;
+    int healed = Era::healTroops(targetArmy,healer,current_army->numTroops);
+    if (healed<0) {
+        healed = SRandom(low, high);
+        healed = min(healed, targetArmy->residualDamage);
+        targetArmy->residualDamage -= healed;
+    }
     current_army->sMonInfo.attributes |= creatureDone;
 
     if (!IsQuickCombat()) {

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_calendar.h"
@@ -3797,6 +3798,8 @@ void DoBlacksmith(int heroID, int type)
         return;
     }
 
+    if (Era::blacksmith(gpTownManager->currTown,gpGame->GetHero(heroID),g_blacksmithMachines[type]))
+        return;
     g_blacksmithBuyWindow = new TBlacksmithWindow(heroID, type);
     if (!g_blacksmithBuyWindow)
         MemError();

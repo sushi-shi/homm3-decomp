@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_sites.h"
 #include "va.h"
 #include "objnames.h"
@@ -729,7 +730,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
     }
 
     if (thisArmy->can_shoot(NULL) && !in_placement_phase
-            && thisArmy->armyType != eCreatureCatapult) {
+            && (thisArmy->armyType != eCreatureCatapult || Era::fieldCatapult(thisArmy))) {
         other = 1 - current_group;
         enemy = gpCombatManager->Armies[other];
         for (i = 0; i < gpCombatManager->numArmies[other]; i++, enemy++) {

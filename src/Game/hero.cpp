@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_specialist.h"
 #include "era_balance.h"
 #include "era_henchmen.h"
@@ -2396,6 +2397,8 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
 {
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
+    if (holding_artifact.type == eArtifactNone && Era::machineSlot(g_currentHero,slot,right_mouse!=0,NULL))
+        return;
     if (right_mouse && holding_artifact.type == eArtifactNone &&
         Era::gearToggle(g_currentHero,old_artifact.type))
         return;

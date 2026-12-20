@@ -1,4 +1,5 @@
 #include "va.h"
+#include "era_machines.h"
 #include "objnames.h"
 
 #include "cursor.h"
@@ -302,7 +303,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
     CompleteDraw(false);
     UpdateScreen(0, 0);
 
-    curr->currMobility -= curMoveCost;
+    curr->currMobility -= curMoveCost-Era::cartRefund(curr,curMoveCost);
     if (curr->currMobility < nextMoveMinCost) {
         curr->currMobility = 0;
         standEnd = true;
@@ -595,7 +596,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     animate_move(curr, direction, xInc, yInc);
 
-    curr->currMobility -= curMoveCost;
+    curr->currMobility -= curMoveCost-Era::cartRefund(curr,curMoveCost);
     if (curr->currMobility < nextMoveMinCost) {
         curr->currMobility = 0;
         standEnd = true;

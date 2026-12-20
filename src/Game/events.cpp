@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_specialist.h"
 #include "era_mithril.h"
 #include "era_cave.h"
@@ -259,7 +260,8 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
 
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
-    if (current_hero->GiveArtifact(artifact, true, true) && artifact.type == eArtifactSpellbook)
+    if (!Era::collectExtraMachine(current_hero,artifact.type) &&
+        current_hero->GiveArtifact(artifact, true, true) && artifact.type == eArtifactSpellbook)
         Era::foundSpellbook(current_hero, point, human_player);
     if (!human_player)
         AI_equip_artifacts(current_hero);
@@ -1581,6 +1583,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
 
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
         Era::heroMeeting(current_hero, target_hero, human_player);
+        Era::shareMachines(current_hero,target_hero,human_player);
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);
@@ -4088,6 +4091,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventWagon(current_hero, cell, human_player);
         break;
     case WAR_MACHINE_FACTORY:
+        if (Era::factory(current_hero,point,human_player))
+            break;
         if (!human_player) {
             AI_visit_war_factory(current_hero);
             break;

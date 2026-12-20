@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_machines.h"
 #include "era_instinct.h"
 #include "era_balance.h"
 #include "era_gear.h"
@@ -46,6 +47,7 @@ static TextChange* g_textChanges;
 
 void restoreTraits()
 {
+    resetMachines();
     resetPerks();
     memset(s_flyBack, 0, sizeof(s_flyBack));
     resetRecipes();
@@ -215,12 +217,14 @@ void configureTraits()
 {
     configurePerks();
     int i;
-    if (handles(onCreature) || handles(onVaryGrowth) || handles(onWeeklyGear)) {
+    if (handles(onMachineRules) || handles(onCreature) || handles(onVaryGrowth) || handles(onWeeklyGear)) {
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-            if (unitAvailable(i) || (i == eCreatureFirstAidTent && handles(onWarfare)))
+            if (unitAvailable(i) || (i == eCreatureFirstAidTent && handles(onWarfare)) ||
+                (handles(onMachineRules) && i>=eCreatureCatapult && i<=eCreatureAmmoCart))
                 configureCreature(i);
+        configureMachines();
     }
     if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
@@ -245,7 +249,7 @@ void configureTraits()
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
-        if (unitAvailable(i)) {
+        if (unitAvailable(i) || (handles(onMachineRules) && i>=eCreatureCatapult && i<=eCreatureAmmoCart)) {
             description(creatureTable[i].special_ability, 0, i);
             description(creatureTable[i].m_name, 5, i);
             description(creatureTable[i].m_plural_name, 6, i);

@@ -879,6 +879,22 @@ event("AutomaticSpell", dict(original=integer, spell=integer, level=integer, dam
       dict(interval=Range(0,100)))
 
 
+machine = Choice("ballista cart tent catapult")
+event("MachineRules", dict(expanded=bool), dict(mode=Choice("ordinary upgrade field multiple"),
+      cartMovement=stat, prices=Array(amount,3), extraLimit=stat))
+event("Workshop", dict(machine=machine, factory=bool, price=amount, stock=integer, age=integer,
+                        built=bool, level=integer, owned=integer, upgrades=integer,
+                        gold=integer, ai=bool, day=integer),
+      dict(stock=stat, cost=amount, maximum=stat, upgrade=bool, autoBuy=stat, note=Text(220)))
+event("MachineStack", dict(machine=machine, level=integer, attack=integer, defense=integer,
+                            skill=mastery, amount=integer, owned=integer, trained=bool),
+      dict(count=stat, health=amount, low=stat, high=stat, shots=stat, speedLoss=stat, fireball=bool,
+           damagePercent=Range(0,20000), crit=Range(0,100), penetration=Range(0,100), noRange=bool,
+           mana=stat, shotsUnlimited=bool))
+event("TentPower", dict(level=integer, skill=mastery, specialist=bool, defense=integer, tents=integer,
+                         owned=integer), dict(low=damage, high=damage, rolls=stat, step=stat))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

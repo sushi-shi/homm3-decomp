@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_instinct.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -1111,6 +1112,8 @@ void army::range_attack(army* armyToAttack)
     }
     Era::afterHit(this, armyToAttack, true, previousHp > 0 ? previousHp : 0, false);
     Era::monsterHit(this,armyToAttack,true);
+    if (armyType!=eCreatureBallista)
+        Era::machineShot(this,armyToAttack);
     if (armyType == eCreatureArrowTower)
         Era::towerHit(armyToAttack);
 }
@@ -1158,6 +1161,8 @@ void army::range_attack()
         Turn(true);
     }
     CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+    if (armyType==eCreatureBallista)
+        Era::machineShot(this,target);
     if (Era::counter(this, target, true)) {
         // Use the single volley overload to avoid nested retaliations.
         target->retaliationCount--;
@@ -1991,6 +1996,8 @@ bool army::is_enemy(const army* arg) const
 // The Bow of the Sharpshooter allows shooting next to an enemy.
 bool army::can_shoot(const army* excluded) const
 {
+    if (Era::fieldCatapult(this))
+        return sMonInfo.numShots>0;
     if (armyType == eCreatureBallista
         || armyType == eCreatureArrowTower)
         return true;

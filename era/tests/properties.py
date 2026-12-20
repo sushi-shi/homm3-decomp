@@ -2908,6 +2908,65 @@ def hero_specialization(vm,ref,rng,cases):
             assert vm.send("AutomaticSpell",e).interval==interval
 
 
+def war_machines(vm,ref,rng,cases):
+    for option in (1,2,3):
+        module="wog_war_machines_"+str(option)
+        script=ref.script(module)
+        with vm.profile(module):
+            config=vm.send("MachineRules")
+            assert config.mode==option
+            assert list(config.prices)==([0]*3 if option==1 else [1000]*3 if option==2 else [1500,750,750])
+            for _ in range(cases):
+                level,owned,skill,count=rng.randint(1,74),rng.randint(1,40),rng.randrange(4),rng.randint(1,12)
+                attack,defense=rng.randrange(100),rng.randrange(100)
+                spec=rng.randrange(2)
+                machine=rng.randrange(4)
+                e=records["MachineStack"](machine=machine,skill=skill,amount=count,attack=attack,
+                    defense=defense,owned=owned,level=level,trained=spec)
+                stack=vm.send("MachineStack",e,count=count if machine!=3 else 0)
+                heal=records["TentPower"](level=level,owned=owned,skill=skill,tents=count,
+                    defense=defense,specialist=spec)
+                power=vm.send("TentPower",heal,step=1)
+                if option==1:
+                    assert "WOG_54_UPGRADE_LIMIT" in script
+                    full=(skill+owned)*20+80
+                    base=(skill+1)*full//4
+                    assert power.low==power.high==base+(count-1)*base//10
+                    if machine==3 and skill:
+                        assert (stack.count,stack.health,stack.shots)==(1,500+skill*skill*50+50*level,2**skill)
+                    if machine==0:
+                        assert (stack.damagePercent,stack.health,stack.speedLoss)==(full,200+owned*50,skill)
+                    if machine!=3:
+                        used=rng.randrange(4)
+                        e=records["Workshop"](machine=machine,price=1000,owned=owned,upgrades=used,level=level,gold=100000)
+                        r=vm.send("Workshop",e)
+                        assert r.upgrade and r.cost==1000*(owned+1)//(5,4,3)[machine]
+                        assert r.maximum==int(used<3 and level>owned)
+                elif option==2:
+                    assert "WOG_55_PlaceCatapult" in script
+                    if machine==3 and skill:
+                        assert (stack.count,stack.high,stack.crit)==(skill,attack+defense+10,min(74,level*skill//2)+1)
+                    roll=rng.randint(0,24)
+                    assert power.low+power.step*roll==defense+(roll+1)*(skill+1)
+                    assert power.rolls==count and power.high==defense+25*(skill+1)
+                else:
+                    assert "WOG_73_BattleFunc_CalculateHealingPower" in script
+                    if machine!=3:
+                        assert stack.count==count+owned-1
+                    assert (power.low,power.high)==((skill+1+2*spec*level)*count,((skill+1)*25+2*spec*level)*count)
+                    age=rng.randrange(35)
+                    stock=rng.randrange(151)
+                    built,factory=rng.randrange(2),rng.randrange(2)
+                    e=records["Workshop"](machine=0,factory=factory,price=1500,stock=stock,age=age,
+                                           gold=rng.randrange(100000),built=built)
+                    r=vm.send("Workshop",e)
+                    for day in range(age):
+                        if factory: stock=2
+                        elif not built: stock=1
+                        elif stock<=148: stock+=2
+                    assert (r.stock,r.maximum)==(stock,min(stock,e.gold//1500))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2983,6 +3042,7 @@ def main():
         faction_balance(vm, ref, rng, args.cases)
         monster_perks(vm, ref, rng, args.cases)
         hero_specialization(vm,ref,rng,args.cases)
+        war_machines(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

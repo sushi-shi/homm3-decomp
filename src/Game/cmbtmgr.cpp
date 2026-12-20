@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_machines.h"
 #include "era_specialist.h"
 #include "era_instinct.h"
 #include "era_mithril.h"
@@ -830,6 +831,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     };
     int side;
     int i;
+    Era::machineStart(*this);
     for (side = 0; side < NUM_SIDES; side++) {
         for (i = 0; i < MAX_COMBAT_ARMIES; i++) {
             Armies[side][i].numTroops = 0;
@@ -870,36 +872,18 @@ void combatManager::LoadArmies(bool is_surrounded)
                 Armies[side][placed].LoadResources();
                 placed++;
             }
-            if (combatHero->IsWieldingArtifact(eArtifactBallista)) {
-                if (fortificationLevel == eFortificationNone || side != 1) {
-                    Armies[side][placed].Init(eCreatureBallista, 1,
-                                              combatHero, side, placed,
-                                              side ? RIGHT_BALLISTA_GRIDINDEX
-                                                   : LEFT_BALLISTA_GRIDINDEX,
-                                              -1);
-                    Armies[side][placed].LoadResources();
-                    placed++;
-                }
-            }
-            int tents = Era::tentCount(combatHero);
-            if (tents) {
-                Armies[side][placed].Init(eCreatureFirstAidTent, tents,
-                                          combatHero, side, placed,
-                                          side ? RIGHT_FIRSTAID_GRIDINDEX
-                                               : LEFT_FIRSTAID_GRIDINDEX,
-                                          -1);
-                Armies[side][placed].LoadResources();
-                placed++;
-            }
-            if (combatHero->IsWieldingArtifact(eArtifactAmmoCart)) {
-                Armies[side][placed].Init(eCreatureAmmoCart, 1, combatHero,
-                                          side, placed,
-                                          side ? RIGHT_AMMOCART_GRIDINDEX
-                                               : LEFT_AMMOCART_GRIDINDEX,
-                                          -1);
-                Armies[side][placed].LoadResources();
-                placed++;
-            }
+            if (fortificationLevel == eFortificationNone)
+                placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureCatapult,0,
+                          side,placed,side ? RIGHT_CATAPULT_GRIDINDEX : LEFT_CATAPULT_GRIDINDEX);
+            if (fortificationLevel == eFortificationNone || side != 1)
+                placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureBallista,
+                          combatHero->IsWieldingArtifact(eArtifactBallista),
+                          side,placed,side ? RIGHT_BALLISTA_GRIDINDEX : LEFT_BALLISTA_GRIDINDEX);
+            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureFirstAidTent,
+                      Era::tentCount(combatHero),side,placed,side ? RIGHT_FIRSTAID_GRIDINDEX : LEFT_FIRSTAID_GRIDINDEX);
+            placed += Era::deployMachine(Armies[side][placed],combatHero,eCreatureAmmoCart,
+                      combatHero->IsWieldingArtifact(eArtifactAmmoCart),
+                      side,placed,side ? RIGHT_AMMOCART_GRIDINDEX : LEFT_AMMOCART_GRIDINDEX);
         }
         if (side == 1 && fortificationLevel >= eFortificationCitadel) {
             int numArchers;
@@ -1555,9 +1539,10 @@ bool combatManager::moves_first(
         != (candidate->armyType == eCreatureArrowTower))
         return incumbent->armyType == eCreatureArrowTower;
 
-    if ((incumbent->armyType == eCreatureCatapult)
-        != (candidate->armyType == eCreatureCatapult))
-        return incumbent->armyType == eCreatureCatapult;
+    bool siegeA = incumbent->armyType == eCreatureCatapult && !Era::fieldCatapult(incumbent);
+    bool siegeB = candidate->armyType == eCreatureCatapult && !Era::fieldCatapult(candidate);
+    if (siegeA != siegeB)
+        return siegeA;
 
     if (incumbent->GetSpeed() != candidate->GetSpeed()) {
         if (in_second_phase)
@@ -1581,7 +1566,7 @@ bool combatManager::NextArmy(bool checking_for_bad_morale)
 
     if (currArmyIndex >= 0 && currArmyGroup == 0) {
         stack = get_current_army();
-        if (stack->armyType == eCreatureCatapult) {
+        if (stack->armyType == eCreatureCatapult && !Era::fieldCatapult(stack)) {
             currArmyGroup = 1;
             currArmyIndex = 0;
         }
@@ -2534,6 +2519,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
 // The range checks use the ten-hex limit directly.
 bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender) const
 {
+    if (Era::longShot(attacker)) return false;
     const int maxShotRange = 10;
     int side = attacker->get_controlling_side();
     if (Heroes[side]
