@@ -58,7 +58,7 @@ The adventure window asks for more information than it displays. Some queries st
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
 | [`TBottomViewHero`](../../src/Game/bottomviewsubwindow.cpp#L206) | Never read | SoD 3.1 | Advances x by 28 pixels per slot alongside the table that actually places the icons. |
-| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L302) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
+| [`TBottomViewTown`](../../src/Game/bottomviewsubwindow.cpp#L303) | Never read | Complete | Builds the hall name even though the panel displays only its icon. |
 
 ## [src/Game/cursor.cpp](../../src/Game/cursor.cpp)
 
@@ -97,13 +97,13 @@ The adventure window asks for more information than it displays. Some queries st
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`convertID2HelpID`](../../src/Game/puzzlewindow.cpp#L180) | Never called | SoD 3.1 | Maps puzzle controls to help entries. CAdvPopup already handles mouse-over help. |
-| [`TPuzzleWindow::WindowHandler`](../../src/Game/puzzlewindow.cpp#L196) | Never read | Complete | Reserves the previous hover ID for the older help handler. |
-| [`create_AI_puzzle_map`](../../src/Game/puzzlewindow.cpp#L417) | Never read | SoD 3.1 | Computes the player's bit. The tile comparison computes it again. |
-| [`check_match`](../../src/Game/puzzlewindow.cpp#L450) | Redundant | SoD 3.1 | Starts y at the first row before the loop sets it to the same value. |
-| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L482) | Never read | SoD 3.1 | Copies the first tile when only its coordinates are needed. |
-| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L514) | Never read | SoD 3.1 | Builds a player mask even though check_match supplies its own. |
-| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L545) | Redundant | Complete | Tests whether twice the candidate count is below the best after already requiring the count to equal or exceed the best. |
+| [`convertID2HelpID`](../../src/Game/puzzlewindow.cpp#L182) | Never called | SoD 3.1 | Maps puzzle controls to help entries. CAdvPopup already handles mouse-over help. |
+| [`TPuzzleWindow::WindowHandler`](../../src/Game/puzzlewindow.cpp#L198) | Never read | Complete | Reserves the previous hover ID for the older help handler. |
+| [`create_AI_puzzle_map`](../../src/Game/puzzlewindow.cpp#L419) | Never read | SoD 3.1 | Computes the player's bit. The tile comparison computes it again. |
+| [`check_match`](../../src/Game/puzzlewindow.cpp#L452) | Redundant | SoD 3.1 | Starts y at the first row before the loop sets it to the same value. |
+| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L484) | Never read | SoD 3.1 | Copies the first tile when only its coordinates are needed. |
+| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L516) | Never read | SoD 3.1 | Builds a player mask even though check_match supplies its own. |
+| [`match_puzzle`](../../src/Game/puzzlewindow.cpp#L547) | Redundant | Complete | Tests whether twice the candidate count is below the best after already requiring the count to equal or exceed the best. |
 
 ## [src/Game/viewwrld.cpp](../../src/Game/viewwrld.cpp)
 

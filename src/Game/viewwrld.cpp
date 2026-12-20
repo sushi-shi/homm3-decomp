@@ -1198,9 +1198,11 @@ TViewWorldWindow::TViewWorldWindow()
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_4));
 
     Widgets.push_back(new bitmapBorder(
-        611, 537, 68, 34, NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
+        611, 537, MAP_BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new button(
-        612, 538, 66, 32, PUZZLE_ID, "VWPuz.def",
+        612, 538, MAP_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, PUZZLE_ID,
+        "VWPuz.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_P));
 
     m_undergroundButton = new type_func_button(
@@ -1211,9 +1213,11 @@ TViewWorldWindow::TViewWorldWindow()
     Widgets.push_back(m_surfaceButton);
 
     Widgets.push_back(new bitmapBorder(
-        725, 537, 68, 34, NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
+        725, 537, MAP_BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
+        NO_WIDGET_ID, "box66x32.pcx", widget::BITMAP_BORDER));
     button* ok = new button(
-        726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def",
+        726, 538, MAP_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
+        "iOkay32.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
     ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);

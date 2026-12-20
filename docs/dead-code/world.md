@@ -103,11 +103,11 @@ In particular, writing a replay record and replaying one are separate paths. Loa
 | [`CheckLevel`](../../src/Game/hero.cpp#L1783) | Never read | SoD 3.1 | Computes how many levels the hero gained. The loop compares against the new level directly. |
 | [`CheckLevel`](../../src/Game/hero.cpp#L1852) | Never read | SoD 3.1 | Clears a local timeout. The dialog uses the global timeout. |
 | [`THeroScreenWindow::WindowHandler`](../../src/Game/hero.cpp#L3056) | Never read | SoD 3.1 | Copies the creature from an army slot. Both tests read it again. |
-| [`UpgradeCreatures`](../../src/Game/hero.cpp#L4002) | Never read | SoD 3.1 | Clears a spare integer before the loop over creatures. |
-| [`remove_artifact`](../../src/Game/hero.cpp#L4283) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
-| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4397) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
-| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5253) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
-| [`reset_artifacts`](../../src/Game/hero.cpp#L5393) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
+| [`UpgradeCreatures`](../../src/Game/hero.cpp#L4004) | Never read | SoD 3.1 | Clears a spare integer before the loop over creatures. |
+| [`remove_artifact`](../../src/Game/hero.cpp#L4285) | Never read | SoD 3.1 | Sets slot to a starting value which the search immediately overwrites. |
+| [`GiveRandomArtifact`](../../src/Game/hero.cpp#L4399) | Never called | SoD 3.1 | Draws from the first three artifact classes, with 1,000 gold as the fallback when the pool is empty. |
+| [`IsInIdentifyRange`](../../src/Game/hero.cpp#L5255) | Never read | SoD 3.1 | Makes room for minRange without using it to decide what the hero can identify. |
+| [`reset_artifacts`](../../src/Game/hero.cpp#L5395) | Never called | SoD 3.1 | Removes the hero's artifacts except the spellbook and catapult. |
 
 ## [src/Game/herodefs.cpp](../../src/Game/herodefs.cpp)
 

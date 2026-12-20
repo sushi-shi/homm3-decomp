@@ -714,7 +714,7 @@ static bool DoCampaignWindow(bool newGame, int campaignSet)
 // A previously scored campaign map goes directly to the ending sequence.
 int oldmain()
 {
-    int command = -1;
+    int command = NO_GAME_COMMAND;
 
     if (gpExec->InitSystem())
         ShutDown("Initialization failed!");
@@ -853,14 +853,14 @@ int oldmain()
 
                 if (gpWindowManager->dialogReturn
                     == TMainMenu::LOAD_GAME_ID) {
-                    gpWindowManager->dialogReturn = -1;
+                    gpWindowManager->dialogReturn = DIALOG_RETURN_NONE;
                     if (!PickLoadGame())
                         done = 1;
                     else
                         VideoResume();
                 } else if (gpWindowManager->dialogReturn
                            == TMainMenu::NEW_GAME_ID) {
-                    gpWindowManager->dialogReturn = -1;
+                    gpWindowManager->dialogReturn = DIALOG_RETURN_NONE;
                     if (!DoSinglePlayerWindow())
                         done = 1;
                     else
@@ -874,10 +874,10 @@ int oldmain()
                 else
                     VideoResume();
             }
-        } else if (gGameCommand != -1
+        } else if (gGameCommand != NO_GAME_COMMAND
                    && gGameCommand != TMainMenu::MAIN_MENU_ID) {
             command = gGameCommand;
-            gGameCommand = -1;
+            gGameCommand = NO_GAME_COMMAND;
         } else {
             gbInSetupDialog = 1;
             {
@@ -2661,7 +2661,7 @@ static void InitVars()
     NULL_SAMPLE2.resSample = NULL;
     NULL_SAMPLE2.playSample =
         reinterpret_cast<HSAMPLE>(NULL_SAMPLE2.resSample);
-    gGameCommand = -1;
+    gGameCommand = NO_GAME_COMMAND;
     gPalette = NULL;
     gpGame->viewFrame = 0;
     strcpy(gpGame->sSetup.cFilename,

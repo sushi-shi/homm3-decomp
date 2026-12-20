@@ -281,9 +281,11 @@ public:
         Widgets.push_back(field2);
         Widgets.push_back(header1);
         Widgets.push_back(header2);
-        Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def",
+        Widgets.push_back(new button(
+            26, 143, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, OKAY_ID, "mubchck.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
-        Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def",
+        Widgets.push_back(new button(
+            142, 143, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, BACK_ID, "mubcanc.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
         rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
@@ -427,9 +429,11 @@ public:
         edit[0]->SetPrevEdit(edit[kNumPlayers - 1]);
         edit[kNumPlayers - 1]->SetNextEdit(edit[0]);
 
-        Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def",
+        Widgets.push_back(new button(
+            95, 338, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, OKAY_ID, "mubchck.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
-        Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def",
+        Widgets.push_back(new button(
+            205, 338, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, BACK_ID, "mubcanc.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
         m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
@@ -588,6 +592,8 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def");
     search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def");
+    // Back keeps the full 48-pixel hit area of this column even though
+    // the same button image in the player dialogs is only 32 pixels tall.
     cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def",
         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
 

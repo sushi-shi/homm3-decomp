@@ -123,7 +123,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`button::remove_hotkey`](../../include/Game/button.h#L102) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
+| [`button::remove_hotkey`](../../include/Game/button.h#L106) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
 
 ## [include/Game/includes.h](../../include/Game/includes.h)
 

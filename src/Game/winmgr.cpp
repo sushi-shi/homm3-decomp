@@ -39,7 +39,7 @@ heroWindowManager::heroWindowManager()
     colorCyclingOn = 0;
     bmpFizzleSource = NULL;
     lastHover = NO_WIDGET_ID;
-    dialogReturn = -1;
+    dialogReturn = DIALOG_RETURN_NONE;
     isWaitingForFadeIn = false;
 }
 
@@ -228,7 +228,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                         gpWindowManager->FadeScreen(
                             FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     endFlag = 0;
                     message msg;
                     int result;
@@ -314,7 +314,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                         gpWindowManager->FadeScreen(
                             FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
-                    dialogReturn = -1;
+                    dialogReturn = DIALOG_RETURN_NONE;
                     while (!endFlag) {
                         PollSound();
                         Process1WindowsMessage();

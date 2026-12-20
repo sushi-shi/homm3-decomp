@@ -22,11 +22,11 @@ The DirectPlay wrappers include two different send paths and a matching receiver
 | --- | --- | --- | --- |
 | [`AddHelp`](../../src/Game/multiplayerwindow.cpp#L33) | Never called | SoD 3.1 | Builds a pair of help strings, reusing the rollover text when the second string is absent. |
 | [`CHeroSessions::GetSessionInfo`](../../src/Game/multiplayerwindow.cpp#L259) | Never read | SoD 3.1 | Clears an integer that does not feed the session details. |
-| [`CMPInputEdit::OnKeyPress`](../../src/Game/multiplayerwindow.cpp#L479) | Never read | SoD 3.1 | Computes which edit lost focus and then ignores the index. |
-| [`OnWidgetDeselect`](../../src/Game/multiplayerwindow.cpp#L838) | Never read | SoD 3.1 | Clears a spare flag next to the game index. |
-| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1095) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
-| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1204) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
-| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1496) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
+| [`CMPInputEdit::OnKeyPress`](../../src/Game/multiplayerwindow.cpp#L483) | Never read | SoD 3.1 | Computes which edit lost focus and then ignores the index. |
+| [`OnWidgetDeselect`](../../src/Game/multiplayerwindow.cpp#L844) | Never read | SoD 3.1 | Clears a spare flag next to the game index. |
+| [`OnDirectHost`](../../src/Game/multiplayerwindow.cpp#L1101) | Never read | SoD 3.1 | Sets four serial port fields but passes a null settings pointer to InitRemote. |
+| [`OnDirectJoin`](../../src/Game/multiplayerwindow.cpp#L1210) | Never read | SoD 3.1 | Prepares a 57600-baud serial connection and passes null too. Session enumeration replaces the initial failure flag. |
+| [`TMultiPlayerWindow::IsNT`](../../src/Game/multiplayerwindow.cpp#L1502) | Never called | SoD 3.1 | Tests whether Windows belongs to the NT family. |
 
 ## [src/Game/remote.cpp](../../src/Game/remote.cpp)
 

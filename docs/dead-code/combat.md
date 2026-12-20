@@ -90,7 +90,7 @@ A stack can call a live attack routine with an unused argument. A separate, unca
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CombatOptionsWindowHandler`](../../src/Game/combatoptionswindow.cpp#L259) | Never read | Complete | Keeps a previous hover ID at -1 throughout the options window. |
+| [`CombatOptionsWindowHandler`](../../src/Game/combatoptionswindow.cpp#L273) | Never read | Complete | Keeps a previous hover ID at -1 throughout the options window. |
 
 ## [src/Game/combatresultswindow.cpp](../../src/Game/combatresultswindow.cpp)
 

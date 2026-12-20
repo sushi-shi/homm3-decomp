@@ -337,7 +337,7 @@ public:
         Widgets.push_back(field1);
         Widgets.push_back(header1);
         Widgets.push_back(new button(
-            84, 143, 64, 32, OKAY_ID,
+            84, 143, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, OKAY_ID,
             "mubchck.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
 

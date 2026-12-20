@@ -510,7 +510,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         "CBRESTB.DEF",
                         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_R));
         Widgets.push_back(new button(
-                        705, 214, 64, 30, VIDEO_ID,
+                        705, 214, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, VIDEO_ID,
                         "CBVIDEB.DEF",
                         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_V));
     } else {
