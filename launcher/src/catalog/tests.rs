@@ -1,0 +1,382 @@
+use super::*;
+use std::fs;
+use std::io::Write as _;
+use std::process::Command;
+
+const ASSETS: [Asset; 3] = [Asset::Wog, Asset::EraScripts, Asset::Chronicles];
+const HEADER: &str = "ERA-LUAU-1 2147483648\n";
+
+fn entry(id: &str, value: i32) -> (String, i32) {
+    (id.into(), value)
+}
+
+fn fixture(ids: &[&str]) -> Catalog {
+    Catalog {
+        schema: 42,
+        scripts: ids
+            .iter()
+            .map(|id| modules::script(id, 1, b"--!strict\n"))
+            .collect(),
+    }
+}
+
+fn module(id: &str, default: i32, body: &str) -> String {
+    format!("mod {id} {default} {}\n{body}", body.len())
+}
+
+#[test]
+fn byte_counted_pack_hides_libraries_and_preserves_order() {
+    let source = "--!strict\r\n-- Château\n--@setting -5\nmod impostor 1 9\n--!strict";
+    let pack = format!(
+        "{HEADER}lib support 1 9\n--!strict{}{}",
+        module("third_party", -5, source),
+        module("es_hero_limit", 7, "--!strict\n")
+    );
+    let c = pack::parse(pack.as_bytes()).unwrap();
+    assert_eq!(c.schema, 2147483648);
+    assert_eq!(c.scripts.len(), 2);
+    assert_eq!(c.scripts[0].id, "third_party");
+    assert_eq!(c.scripts[0].description, "Château");
+    assert_eq!(c.scripts[1].default, 7);
+    let mut profile = vec![];
+    c.enable(&mut profile, "es_hero_limit").unwrap();
+    c.enable(&mut profile, "third_party").unwrap();
+    assert!(c.enable(&mut profile, "support").is_err());
+    assert_eq!(
+        c.config(&profile, &[]).unwrap(),
+        "es_hero_limit 7\nthird_party -5\n"
+    );
+}
+
+#[test]
+fn invalid_index_and_truncations_are_rejected() {
+    let valid = format!("{HEADER}{}", module("first", 1, "--!strict\nreturn {}\n"));
+    for n in 0..valid.len() {
+        assert!(
+            pack::parse(&valid.as_bytes()[..n]).is_err(),
+            "truncation at {n}"
+        );
+    }
+    for bad in [
+        "lib first 1 9\n--!strict",
+        "mod x 1 0\n",
+        "mod x 1 1048577\n",
+        "mod x 2147483648 9\n--!strict",
+        "mod x -2147483649 9\n--!strict",
+        "mod x 1 9 extra\n--!strict",
+        "script x 1 9\n--!strict",
+        "mod ../x 1 9\n--!strict",
+        "mod X 1 9\n--!strict",
+        "mod x 1 10\n--!strict",
+        "mod x 1 9\nreturn {}",
+    ] {
+        assert!(
+            pack::parse(format!("{valid}{bad}").as_bytes()).is_err(),
+            "{bad}"
+        );
+    }
+    for header in [
+        "",
+        "ERA-LUAU-2 42\n",
+        "ERA-LUAU-1 -1\n",
+        "ERA-LUAU-1 042\n",
+        "ERA-LUAU-1 4294967296\n",
+        "ERA-LUAU-1 42\r\n",
+    ] {
+        let bytes = format!("{header}mod x 1 9\n--!strict");
+        assert!(pack::parse(bytes.as_bytes()).is_err());
+    }
+    let too_long = format!("{valid}{}", module(&"a".repeat(65), 1, "--!strict"));
+    assert!(pack::parse(too_long.as_bytes()).is_err());
+    assert!(pack::parse(b"ERA-LUAU-1 7\nlib x 1 9\n--!strict").is_err());
+}
+
+#[test]
+fn limits_include_libraries_and_allow_maximum_profile() {
+    let mut largest = HEADER.to_owned();
+    for i in 0..512 {
+        largest.push_str(&module(&format!("item_{i:059}"), i32::MIN, "--!strict\n"));
+    }
+    let c = pack::parse(largest.as_bytes()).unwrap();
+    let all: Selection = c.scripts.iter().map(|s| entry(&s.id, s.default)).collect();
+    let text = c.config(&all, &[]).unwrap();
+    assert_eq!(text.lines().count(), 512);
+    assert!(text.len() <= 64 * 1024);
+    largest.push_str("lib extra 1 9\n--!strict");
+    assert!(pack::parse(largest.as_bytes()).is_err());
+    assert!(pack::parse(&vec![0; 24 * 1024 * 1024 + 1]).is_err());
+}
+
+#[test]
+fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
+    let c = fixture(&[
+        "es_hero_limit",
+        "wog_commanders",
+        "wog_week_of_monsters",
+        "wog_mithril",
+        "es_letting_go",
+        "quick_savings",
+    ]);
+    for (id, lo, hi) in [
+        ("es_hero_limit", 1, 8),
+        ("es_letting_go", -1, 1000),
+        ("wog_mithril", 0, 7),
+        ("wog_week_of_monsters", 0, 31),
+        ("quick_savings", 1, 1),
+    ] {
+        for value in (lo - 2)..=(hi + 2) {
+            assert_eq!(
+                c.config(&vec![entry(id, value)], &ASSETS).is_ok(),
+                (lo..=hi).contains(&value),
+                "{id} {value}"
+            );
+        }
+    }
+    for value in -1..=7 {
+        assert_eq!(
+            c.config(&vec![entry("wog_commanders", value)], &ASSETS)
+                .is_ok(),
+            matches!(value, 0 | 1 | 6)
+        );
+    }
+}
+
+#[test]
+fn dependencies_load_first_and_disable_transitively() {
+    let mut c = fixture(&[
+        "wog_commanders",
+        "wog_commander_class",
+        "new_script",
+        "quick_savings",
+    ]);
+    c.scripts[2].requires.push("wog_commander_class".into());
+    let mut active = vec![entry("quick_savings", 1), entry("new_script", 1)];
+    assert!(c.config(&active, &ASSETS).is_err());
+    c.enable(&mut active, "wog_commander_class").unwrap();
+    assert_eq!(
+        c.config(&active, &ASSETS).unwrap(),
+        "quick_savings 1\nwog_commanders 1\nwog_commander_class 1\nnew_script 1\n"
+    );
+    active[1].1 = 6;
+    let expected = active.clone();
+    c.enable(&mut active, "new_script").unwrap();
+    assert_eq!(active, expected);
+    active.swap(1, 2);
+    assert!(c.config(&active, &ASSETS).is_err());
+    c.disable(&mut active, "wog_commanders");
+    assert_eq!(active, vec![entry("quick_savings", 1)]);
+}
+
+#[test]
+fn cycles_missing_scripts_and_conflicts_are_atomic() {
+    let mut c = fixture(&[
+        "a",
+        "b",
+        "wog_henchmen",
+        "enhanced_henchmen",
+        "difficulty_henchmen",
+    ]);
+    c.scripts[0].requires.push("b".into());
+    c.scripts[1].requires.push("a".into());
+    let mut selected = vec![entry("wog_henchmen", 1)];
+    for id in ["a", "missing", "difficulty_henchmen"] {
+        assert!(c.enable(&mut selected, id).is_err());
+        assert_eq!(selected, vec![entry("wog_henchmen", 1)]);
+    }
+    c.scripts[1].requires = vec!["absent".into()];
+    assert!(c.enable(&mut selected, "a").is_err());
+    assert_eq!(selected, vec![entry("wog_henchmen", 1)]);
+}
+
+#[test]
+fn seeded_edits_keep_valid_order_and_roll_back_failures() {
+    let c = fixture(&[
+        "wog_henchmen",
+        "enhanced_henchmen",
+        "difficulty_henchmen",
+        "es_custom_primary",
+        "es_third_class",
+        "wog_commanders",
+        "wog_commander_witch_huts",
+        "wog_commander_class",
+        "es_battle_experience",
+        "wog_basic_ranks",
+        "wog_banner_orders",
+    ]);
+    let mut seed = 2306_u32;
+    let mut active = Vec::new();
+    for _ in 0..2048 {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let id = &c.scripts[(seed >> 8) as usize % c.scripts.len()].id;
+        let before = active.clone();
+        if seed & 3 == 0 {
+            c.disable(&mut active, id);
+            assert!(!active.iter().any(|(s, _)| s == id));
+        } else if c.enable(&mut active, id).is_err() {
+            assert_eq!(active, before);
+        } else {
+            assert!(active.iter().any(|(s, _)| s == id));
+        }
+        assert!(c.check(&active, &ASSETS).is_empty());
+    }
+}
+
+#[test]
+fn imported_profiles_cannot_inject_commands_or_bypass_conflicts() {
+    let c = fixture(&["es_third_class", "es_custom_primary", "easy_cheats"]);
+    for entries in [
+        vec![entry("es_third_class", 20), entry("es_custom_primary", 1)],
+        vec![entry("es_custom_primary", 1), entry("es_third_class", 20)],
+        vec![entry("easy_cheats", 1), entry("easy_cheats", 1)],
+        vec![entry("easy_cheats\nunknown", 1)],
+        vec![entry("old_name", 1)],
+    ] {
+        assert!(c.config(&entries, &[]).is_err());
+    }
+}
+
+#[test]
+fn missing_required_assets_block_optional_assets_only_advise() {
+    let c = fixture(&["wog_commanders", "es_remagic", "chronicles"]);
+    let mut selected = vec![entry("chronicles", 1), entry("es_remagic", 1)];
+    assert!(c.config(&selected, &[]).is_ok());
+    assert_eq!(c.advice(&selected, &[]).len(), 2);
+    assert!(c.advice(&selected, &ASSETS).is_empty());
+    c.enable(&mut selected, "wog_commanders").unwrap();
+    let errors = c.config(&selected, &[Asset::EraScripts]).unwrap_err();
+    assert!(errors.iter().any(|e| e.contains("hmm35wog.pac")));
+    assert!(c.config(&selected, &[Asset::Wog]).is_ok());
+}
+
+#[test]
+fn presets_never_silently_drop_missing_scripts() {
+    let c = fixture(&["advanced_classes"]);
+    assert_eq!(
+        c.config(&c.preset(Preset::Vanilla).unwrap(), &[]).unwrap(),
+        ""
+    );
+    assert!(c.preset(Preset::WoG).is_err());
+    assert!(c.preset(Preset::Era).is_err());
+    assert_eq!(
+        c.preset(Preset::AdvancedClasses).unwrap(),
+        vec![entry("advanced_classes", 1)]
+    );
+    assert!(Catalog::default().preset(Preset::AdvancedClasses).is_err());
+}
+
+fn source_catalog() -> Catalog {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../era/scripts");
+    let mut scripts = Vec::new();
+    for file in fs::read_dir(root).unwrap() {
+        let path = file.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "luau") {
+            continue;
+        }
+        let id = path.file_stem().unwrap().to_str().unwrap();
+        let body = fs::read_to_string(&path).unwrap();
+        if id == "api" || body.lines().take(3).any(|line| line == "--@library") {
+            continue;
+        }
+        let default = body
+            .lines()
+            .find_map(|line| line.strip_prefix("--@setting "))
+            .map_or(1, |n| n.trim().parse::<i32>().unwrap());
+        scripts.push(modules::script(id, default, body.as_bytes()));
+    }
+    Catalog { schema: 0, scripts }
+}
+
+#[test]
+fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
+    let c = source_catalog();
+    for s in &c.scripts {
+        assert!(
+            !s.title.trim().is_empty() && !s.description.trim().is_empty(),
+            "{}",
+            s.id
+        );
+        if let Some(control) = modules::controls(&s.id) {
+            assert_eq!(
+                s.setting, control,
+                "Default outside the launcher's control for {}",
+                s.id
+            );
+        }
+        for id in &s.conflicts {
+            assert!(c.get(id).unwrap().conflicts.contains(&s.id), "{}", s.id);
+        }
+        let mut selected = vec![];
+        c.enable(&mut selected, &s.id)
+            .unwrap_or_else(|e| panic!("{} {e}", s.id));
+        c.config(&selected, &ASSETS)
+            .unwrap_or_else(|e| panic!("{} {e:?}", s.id));
+    }
+    for preset in [Preset::Vanilla, Preset::WoG, Preset::Era] {
+        let selected = c.preset(preset).unwrap();
+        let installed: &[Asset] = if preset == Preset::WoG {
+            &[Asset::Wog]
+        } else {
+            &[]
+        };
+        assert!(c.check(&selected, installed).is_empty());
+        assert!(c.advice(&selected, installed).is_empty());
+    }
+}
+
+#[test]
+#[ignore = "Requires a matching era.pack and the native EraSpec build"]
+fn runtime_accepts_profiles_from_the_installed_pack() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../build");
+    let pack = root.join("src/Game/era.pack");
+    let spec = root
+        .join("runtime")
+        .join(format!("EraSpec{}", std::env::consts::EXE_SUFFIX));
+    let c = Catalog::read(&pack).unwrap();
+    let scratch = std::env::current_exe()
+        .unwrap()
+        .with_extension(format!("{}.cfg", std::process::id()));
+    let mut profiles = vec![];
+    for preset in Preset::ALL {
+        if preset == Preset::AdvancedClasses && c.get("advanced_classes").is_none() {
+            continue;
+        }
+        profiles.push(c.preset(preset).unwrap());
+    }
+    // Prioritize uncovered scripts on each pass through the pack. An
+    // incompatible script must load successfully in its own later profile.
+    let mut remaining: BTreeSet<_> = c.scripts.iter().map(|s| s.id.as_str()).collect();
+    while let Some(&next) = remaining.first() {
+        let mut selected = vec![];
+        c.enable(&mut selected, next).unwrap();
+        for id in remaining
+            .iter()
+            .copied()
+            .chain(c.scripts.iter().map(|s| s.id.as_str()))
+        {
+            let _ = c.enable(&mut selected, id);
+        }
+        for (id, _) in &selected {
+            remaining.remove(id.as_str());
+        }
+        profiles.push(selected);
+    }
+    for selected in profiles {
+        let text = c.config(&selected, &ASSETS).unwrap();
+        fs::File::create_new(&scratch)
+            .unwrap()
+            .write_all(text.as_bytes())
+            .unwrap();
+        let result = Command::new(&spec)
+            .arg(&pack)
+            .arg(&scratch)
+            .arg(if text.is_empty() { "disabled" } else { "load" })
+            .output();
+        fs::remove_file(&scratch).unwrap();
+        let result = result.unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stdout)
+        );
+    }
+}

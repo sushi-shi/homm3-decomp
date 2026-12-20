@@ -1,0 +1,348 @@
+//! The installed pack supplies script IDs and default values. Only modules
+//! present in that pack can enter a profile, in the chosen dispatch order.
+use std::collections::BTreeSet;
+use std::fmt::Write;
+use std::path::Path;
+
+mod descriptions;
+mod modules;
+mod pack;
+#[cfg(test)]
+mod tests;
+
+pub type Selection = Vec<(String, i32)>;
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub enum Preset {
+    Vanilla,
+    WoG,
+    Era,
+    AdvancedClasses,
+}
+
+impl Preset {
+    pub const ALL: [Self; 4] = [Self::Vanilla, Self::WoG, Self::Era, Self::AdvancedClasses];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Vanilla => "Vanilla",
+            Self::WoG => "WoG",
+            Self::Era => "ERA",
+            Self::AdvancedClasses => "Advanced Classes",
+        }
+    }
+
+    pub fn description(self) -> &'static str {
+        match self {
+            Self::Vanilla => "Play the base game with all scripts off.",
+            Self::WoG => {
+                "Lead commanders and henchmen, earn stack ranks and visit new landmarks. Requires the WoG archive."
+            }
+            Self::Era => {
+                "Expand hero skills and upgrades, earn achievements and manage saves with hotkeys."
+            }
+            Self::AdvancedClasses => {
+                "Use the Advanced Classes rules for hero progression and combat."
+            }
+        }
+    }
+
+    fn modules(self) -> &'static [&'static str] {
+        match self {
+            Self::Vanilla => &[],
+            Self::WoG => &[
+                "quick_savings",
+                "wog_rename_hero",
+                "wog_rename_town",
+                "wog_dwelling_hint",
+                "es_battle_experience",
+                "wog_banner_orders",
+                "wog_commanders",
+                "wog_commander_class",
+                "wog_henchmen",
+                "wog_witch_huts",
+                "wog_mysticism",
+                "wog_living_scrolls",
+                "wog_week_of_monsters",
+                "wogify",
+                "wog_chest",
+                "wog_arcane_tower",
+                "wog_market_of_time",
+                "wog_forgotten_shrine",
+                "wog_adventure_cave",
+            ],
+            Self::Era => &[
+                "quick_savings",
+                "es_artifact_helper",
+                "es_tavern_preview",
+                "es_secondary_skills",
+                "secondary_skills_scrolling",
+                "es_advanced_stones",
+                "es_mana_shrines",
+                "es_achievements",
+                "es_scholars",
+                "es_experience_exchange",
+                "es_battle_experience",
+                "es_external_upgrades",
+                "es_additional_upgrades",
+                "es_field_repairs",
+                "es_medicine",
+                "es_study_scrolls",
+                "es_monster_resources",
+            ],
+            Self::AdvancedClasses => &["advanced_classes"],
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Asset {
+    Wog,
+    EraScripts,
+    Chronicles,
+}
+
+impl Asset {
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Wog => "hmm35wog.pac",
+            Self::EraScripts => "ERA Scripts.pac",
+            Self::Chronicles => "Tarnum portraits",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Setting {
+    Toggle,
+    Range {
+        label: &'static str,
+        min: i32,
+        max: i32,
+    },
+    Choice {
+        label: &'static str,
+        values: &'static [(i32, &'static str)],
+    },
+    Flags {
+        label: &'static str,
+        values: &'static [(i32, &'static str)],
+    },
+}
+
+impl Setting {
+    fn accepts(self, value: i32, default: i32) -> bool {
+        match self {
+            Self::Toggle => value == default,
+            Self::Range { min, max, .. } => (min..=max).contains(&value),
+            Self::Choice { values, .. } => values.iter().any(|&(option, _)| value == option),
+            Self::Flags { values, .. } => {
+                value & !values.iter().fold(0, |mask, (bit, _)| mask | bit) == 0
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Script {
+    pub id: String,
+    pub title: String,
+    pub description: String,
+    pub group: String,
+    pub default: i32,
+    pub setting: Setting,
+    pub requires: Vec<String>,
+    pub conflicts: Vec<String>,
+    pub assets: Vec<Asset>,
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct Catalog {
+    pub schema: u32,
+    pub scripts: Vec<Script>,
+}
+
+impl Catalog {
+    pub fn read(pack_path: &Path) -> Result<Self, String> {
+        pack::read(pack_path)
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Script> {
+        self.scripts.iter().find(|s| s.id == id)
+    }
+
+    pub fn preset(&self, preset: Preset) -> Result<Selection, String> {
+        let mut selected = Selection::new();
+        for id in preset.modules() {
+            self.enable(&mut selected, id)?;
+        }
+        Ok(selected)
+    }
+
+    /// Build a complete edit before changing the profile. A missing dependency
+    /// or conflict must leave the player's original order and settings intact.
+    pub fn enable(&self, selected: &mut Selection, id: &str) -> Result<(), String> {
+        let mut draft = selected.clone();
+        self.plan(&mut draft, id, &mut BTreeSet::new())?;
+        *selected = draft;
+        Ok(())
+    }
+
+    fn plan<'a>(
+        &'a self,
+        draft: &mut Selection,
+        id: &str,
+        visiting: &mut BTreeSet<&'a str>,
+    ) -> Result<(), String> {
+        let script = self
+            .get(id)
+            .ok_or_else(|| format!("This pack does not include {id}."))?;
+        if !visiting.insert(&script.id) {
+            return Err(format!("Circular dependency involving {}.", script.title));
+        }
+        for (active, _) in draft.iter() {
+            if script.conflicts.contains(active) {
+                let name = self
+                    .get(active)
+                    .map_or(active.as_str(), |s| s.title.as_str());
+                return Err(format!("Disable {name} before enabling {}.", script.title));
+            }
+        }
+        if !draft.iter().any(|(active, _)| active == id) {
+            // Repair a missing prerequisite in an imported profile without
+            // moving any of the player's already enabled entries.
+            let position = draft
+                .iter()
+                .position(|(active, _)| {
+                    self.get(active)
+                        .is_some_and(|other| other.requires.contains(&script.id))
+                })
+                .unwrap_or(draft.len());
+            draft.insert(position, (script.id.clone(), script.default));
+        }
+        for dependency in &script.requires {
+            self.plan(draft, dependency, visiting)?;
+        }
+        visiting.remove(script.id.as_str());
+        Ok(())
+    }
+
+    pub fn disable(&self, selected: &mut Selection, id: &str) {
+        let mut remove = BTreeSet::from([id.to_owned()]);
+        loop {
+            let count = remove.len();
+            for (active, _) in selected.iter() {
+                if let Some(script) = self.get(active)
+                    && script.requires.iter().any(|s| remove.contains(s))
+                {
+                    remove.insert(active.clone());
+                }
+            }
+            if count == remove.len() {
+                break;
+            }
+        }
+        selected.retain(|(id, _)| !remove.contains(id));
+    }
+
+    /// Profiles can outlive a pack update or be edited outside the launcher.
+    /// Check them again against the actual installation just before Play.
+    pub fn check(&self, selected: &Selection, assets: &[Asset]) -> Vec<String> {
+        let mut errors = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut missing = Vec::new();
+        for (id, value) in selected {
+            if !seen.insert(id) {
+                errors.push(format!("Remove the duplicate script {id}."));
+                continue;
+            }
+            let Some(script) = self.get(id) else {
+                errors.push(format!("This pack does not include {id}."));
+                continue;
+            };
+            if !script.setting.accepts(*value, script.default) {
+                errors.push(format!(
+                    "{} cannot use {value}. Reset its setting to {}.",
+                    script.title, script.default
+                ));
+            }
+            for required in &script.requires {
+                if !seen.contains(required) {
+                    let name = self
+                        .get(required)
+                        .map_or(required.as_str(), |s| s.title.as_str());
+                    errors.push(format!("Enable {name} before {}.", script.title));
+                }
+            }
+            for conflict in &script.conflicts {
+                if seen.contains(conflict) {
+                    let name = self
+                        .get(conflict)
+                        .map_or(conflict.as_str(), |s| s.title.as_str());
+                    errors.push(format!("Choose either {name} or {}.", script.title));
+                }
+            }
+            for &asset in &script.assets {
+                if !assets.contains(&asset) && !missing.contains(&asset) {
+                    errors.push(format!("{} requires {}.", script.title, asset.title()));
+                    missing.push(asset);
+                }
+            }
+        }
+        errors
+    }
+
+    /// Features with a working fallback remain playable. These messages only
+    /// explain what the player would gain from another asset or companion.
+    pub fn advice(&self, selected: &Selection, assets: &[Asset]) -> Vec<String> {
+        let value = |name| selected.iter().find(|(id, _)| id == name).map(|(_, n)| *n);
+        let mut tips = Vec::new();
+        if value("es_secondary_skills").is_some_and(|n| n > 8)
+            && value("secondary_skills_scrolling").is_none()
+        {
+            tips.push(
+                "Enable Skill pages to browse beyond the first eight secondary skills.".into(),
+            );
+        }
+        if value("es_remagic").is_some() && !assets.contains(&Asset::EraScripts) {
+            tips.push(
+                "Add ERA Scripts.pac to see spell names and descriptions that match ReMagic."
+                    .into(),
+            );
+        }
+        if value("chronicles").is_some() && !assets.contains(&Asset::Chronicles) {
+            tips.push("Add the campaign’s Tarnum portraits to Data. The original portraits remain in use.".into());
+        }
+        let landmarks = selected.iter().any(|(id, _)| modules::landmark(id));
+        if landmarks && !assets.contains(&Asset::Wog) {
+            tips.push(
+                "New landmarks need matching map sprites. Add hmm35wog.pac for the WoG buildings."
+                    .into(),
+            );
+        }
+        if value("wogify").unwrap_or(0) == 0
+            && (landmarks || value("wog_chest").is_some() || value("wog_chest_ii").is_some())
+        {
+            tips.push(
+                "Enable WoGify with a positive rate to place these sites or chests on new maps."
+                    .into(),
+            );
+        }
+        if value("wog_bank") == Some(1) && value("es_leprechaun_bank").is_some() {
+            tips.push("Leprechaun bank handles loans. WoG bank still handles transfers.".into());
+        }
+        tips
+    }
+
+    pub fn config(&self, selected: &Selection, assets: &[Asset]) -> Result<String, Vec<String>> {
+        let errors = self.check(selected, assets);
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        let mut text = String::new();
+        for (id, value) in selected {
+            writeln!(text, "{id} {value}").unwrap();
+        }
+        Ok(text)
+    }
+}
