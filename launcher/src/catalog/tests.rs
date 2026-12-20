@@ -114,6 +114,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         "wog_commanders",
         "wog_week_of_monsters",
         "wog_mithril",
+        "wog_rebalanced_factions",
         "es_letting_go",
         "quick_savings",
     ]);
@@ -121,6 +122,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
         ("es_hero_limit", 1, 8),
         ("es_letting_go", -1, 1000),
         ("wog_mithril", 0, 7),
+        ("wog_rebalanced_factions", 0, 7),
         ("wog_week_of_monsters", 0, 31),
         ("quick_savings", 1, 1),
     ] {
@@ -189,6 +191,36 @@ fn cycles_missing_scripts_and_conflicts_are_atomic() {
 }
 
 #[test]
+fn war_machine_modes_are_exclusive_in_either_order() {
+    let modes = [
+        "wog_war_machines_1",
+        "wog_war_machines_2",
+        "wog_war_machines_3",
+    ];
+    let c = fixture(&[modes[0], modes[1], modes[2], "wog_field_hospital"]);
+    for active in modes {
+        let mut selected = vec![entry("wog_field_hospital", 1)];
+        c.enable(&mut selected, active).unwrap();
+        assert!(c.config(&selected, &[]).is_ok());
+        let before = selected.clone();
+        for other in modes {
+            if active == other {
+                continue;
+            }
+            assert!(c.enable(&mut selected, other).is_err());
+            assert_eq!(selected, before);
+            let mut imported = before.clone();
+            imported.push(entry(other, 1));
+            let errors = c.config(&imported, &[]).unwrap_err();
+            assert_eq!(errors.len(), 1);
+            for id in [active, other] {
+                assert!(errors[0].contains(&c.get(id).unwrap().title));
+            }
+        }
+    }
+}
+
+#[test]
 fn seeded_edits_keep_valid_order_and_roll_back_failures() {
     let c = fixture(&[
         "wog_henchmen",
@@ -202,6 +234,9 @@ fn seeded_edits_keep_valid_order_and_roll_back_failures() {
         "es_battle_experience",
         "wog_basic_ranks",
         "wog_banner_orders",
+        "wog_war_machines_1",
+        "wog_war_machines_2",
+        "wog_war_machines_3",
     ]);
     let mut seed = 2306_u32;
     let mut active = Vec::new();

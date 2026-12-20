@@ -1,5 +1,17 @@
 use super::{Asset, Script, Setting, descriptions::details};
 
+// Members of a group replace the same rule. A profile can select at most
+// one, regardless of which script is enabled first.
+const EXCLUSIVE: &[&[&str]] = &[
+    &["wog_henchmen", "enhanced_henchmen"],
+    &["es_custom_primary", "es_third_class"],
+    &[
+        "wog_war_machines_1",
+        "wog_war_machines_2",
+        "wog_war_machines_3",
+    ],
+];
+
 /// The file remains authoritative for availability and the default setting.
 pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
     let (group, short) = family(id);
@@ -37,23 +49,13 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         "difficulty_henchmen" => vec!["enhanced_henchmen".into()],
         _ => vec![],
     };
-    // Each pair replaces the same game rule. Derive both directions from
-    // one declaration so the user's order of selection cannot hide a conflict.
-    let conflicts = [
-        ("wog_henchmen", "enhanced_henchmen"),
-        ("es_custom_primary", "es_third_class"),
-    ]
-    .into_iter()
-    .filter_map(|(a, b)| {
-        if id == a {
-            Some(b.into())
-        } else if id == b {
-            Some(a.into())
-        } else {
-            None
-        }
-    })
-    .collect();
+    let conflicts = EXCLUSIVE
+        .iter()
+        .filter(|group| group.contains(&id))
+        .flat_map(|group| group.iter().copied())
+        .filter(|&other| other != id)
+        .map(str::to_owned)
+        .collect();
     let assets = match id {
         "es_buckler"
         | "wog_commanders"
@@ -231,6 +233,14 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             label: "Leader chance (%)",
             min: 0,
             max: 100,
+        },
+        "wog_rebalanced_factions" => Flags {
+            label: "Faction changes",
+            values: &[
+                (1, "Creatures and upgrades"),
+                (2, "Hero specialties, blessings and skills"),
+                (4, "Starting armies and tavern recruits"),
+            ],
         },
         "wog_transfer_owner" => Choice {
             label: "Dwellings",

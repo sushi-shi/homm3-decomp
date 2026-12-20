@@ -490,6 +490,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Enhanced commanders",
             "Add faction abilities, improved spells and power stones. Optionally raise the commander skill limit to six.",
         ),
+        "wog_enhanced_monsters" => (
+            "Enhanced monsters",
+            "Change creature stats and add abilities such as spell attacks, extra retaliations and regeneration. Ghost stacks above 100 lose troops daily.",
+        ),
         "wog_estates_i" => (
             "Estates I",
             "Increase daily gold by five times the hero’s level per rank of Estates. Can be combined with Estates II.",
@@ -622,6 +626,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Neutral leaders",
             "Give a wandering stack a temporary hero in battles with a human player if a free color is available.",
         ),
+        "wog_rebalanced_factions" => (
+            "Rebalanced factions",
+            "Choose which parts of each faction to rebalance. Right-click a hero portrait for changes, or Ctrl-right-click with Hero achievements enabled.",
+        ),
         "wog_rename_hero" => (
             "Rename heroes",
             "Change the name of a hero you control from the hero screen.",
@@ -637,6 +645,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_seventh_experience" => (
             "Slower elite training",
             "Halve experience gains for tier seven troops and above during battle.",
+        ),
+        "wog_specialization" => (
+            "Hero specialization bonuses",
+            "Give specialists additional powers, including opening spells, temporary mana and stronger troops. Commanders can also gain abilities.",
         ),
         "wog_spellbook" => (
             "Recovered spellbooks",
@@ -669,6 +681,18 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_upgraded_dwellings" => (
             "Upgraded dwellings",
             "Give some ordinary external dwellings upgraded creatures and, at higher tiers, matching guards.",
+        ),
+        "wog_war_machines_1" => (
+            "Enhanced War Machines I",
+            "Upgrade equipped machines at a Blacksmith, up to three upgrades per day per town. Click a machine on the hero screen to toggle deployment.",
+        ),
+        "wog_war_machines_2" => (
+            "Enhanced War Machines II",
+            "Ballistics deploys field catapults. First Aid Tents can revive troops. An Ammo Cart restores 10 movement points per step on land.",
+        ),
+        "wog_war_machines_3" => (
+            "Enhanced War Machines III",
+            "Buy multiple war machines from a Blacksmith or War Machine Factory. Click the machine during a hero exchange to split the stack.",
         ),
         "wog_warfare" => (
             "Warfare",
