@@ -304,8 +304,11 @@ bool open_lod(t_lod_id archiveIndex)
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
-    // Only the extended indices and new mod sprites use the expansion.
+    // The adventure popup and army screens use id + 2. A map attack uses
+    // both facings at 2 * id and 2 * id + 1. Complete also has these
+    // sheets, but its frames end before the first expansion creature.
     if (g_expansionOpen && (name[0] == 'z' || name[0] == 'Z'
+        || !stricmp(name, "twcrport.def") || !stricmp(name, "avwattak.def")
         || !stricmp(name, "cprsmall.def") || !stricmp(name, "monprt44.def")
         || !stricmp(name, "artifact.def") || !stricmp(name, "crcombat.def")) && g_expansion.pointAt(name))
         return &g_expansion;

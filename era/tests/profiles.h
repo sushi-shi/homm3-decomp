@@ -15,6 +15,58 @@ extern char suffix[];
 bool SavedGameExists(char* filename);
 void WriteHighScores();
 
+// The same sheet names occur in Complete and in the expansion. Query
+// the game loader so a stock sheet winning the search fails this probe.
+static bool rosterSheet(const char* name, int required)
+{
+    CSprite* sprite = ResourceManager::PointToSpriteResource(name)
+        ? ResourceManager::GetSprite(name) : NULL;
+    int count = sprite ? sprite->GetNumFrames(0) : 0;
+    bool ok = count >= required;
+    if (sprite) {
+        for (int i = 0; i < required && ok; ++i)
+            ok = sprite->HasFrame(0, i) && sprite->GetFrame(0, i) != NULL;
+        ok = ok && !sprite->HasFrame(0, -1) && !sprite->HasFrame(0, count)
+            && !sprite->HasFrame(-1, 0) && !sprite->HasFrame(sprite->GetNumSeqs(), 0);
+        ResourceManager::Dispose(sprite);
+    }
+    if (!ok)
+        fprintf(stderr, "%s has %d frames, need %d usable frames\n", name, count, required);
+    return ok;
+}
+
+static bool rosterSheets(bool expanded)
+{
+    int units = expanded ? kNumCreatureAndSiegeWeaponTypes : kNumCreatureTypes;
+    return rosterSheet("TwCrPort.def", units + 2)
+        && rosterSheet("CPRSMALL.DEF", units + 2)
+        && (!expanded || rosterSheet("monprt44.def", units + 2))
+        && rosterSheet("avwattak.def", units * 2);
+}
+
+static bool expansionAnimations()
+{
+    for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+        const TCreatureTypeTraits& unit = akCreatureTypeTraits[id];
+        const char* name = unit.m_sprite_name;
+        CSprite* sprite = name && ResourceManager::PointToSpriteResource(name)
+            ? ResourceManager::GetSprite(name) : NULL;
+        bool ok = Era::unitAvailable(id) && sprite && sprite->HasFrame(cs_wait, 0)
+            && sprite->HasFrame(cs_walk, 0) && sprite->HasFrame(cs_wince, 0)
+            && sprite->HasFrame(cs_death, 0);
+        for (int dir = 0; dir < 3 && ok; ++dir)
+            ok = sprite->HasFrame(cs_attack_ur + dir, 0)
+                && (!(unit.attributes & creatureShootingArmy) || sprite->HasFrame(cs_range_ur + dir, 0));
+        if (sprite)
+            ResourceManager::Dispose(sprite);
+        if (!ok) {
+            fprintf(stderr, "Missing animation for unit %d (%s)\n", id, name ? name : "no sprite");
+            return false;
+        }
+    }
+    return true;
+}
+
 static void closeProbeMedia()
 {
     VideoShutDown();
@@ -48,8 +100,16 @@ static int inspectProfile(bool media)
         if (length <= 236) {
             ResourceManager::SetPath(".\\DATA\\");
             opened = ResourceManager::Open(true, true, &error) && OpenGameMedia(source);
-            if (opened)
+            if (opened) {
+                Era::prepareResources();
+                bool expanded = Era::profileConfig() && modFile("WoG", "hmm35wog.pac");
+                if (!rosterSheets(expanded)) {
+                    closeProbeMedia();
+                    ResourceManager::Close();
+                    return 5;
+                }
                 closeProbeMedia();
+            }
             ResourceManager::Close();
         }
         if (!opened || source != CD_ROM_NOT_REQUIRED) {

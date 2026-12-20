@@ -4768,6 +4768,8 @@ int __cdecl main(int argc, char** argv)
     startingPlayers();
     Era::beginScenario(false);
     if (data && modFile("WoG","hmm35wog.pac")) {
+        check(rosterSheets(true), "WoG portraits and both map attack facings cover the full roster");
+        check(expansionAnimations(), "WoG creature movement, attacks, damage and death animations");
         check(Era::unitAvailable(eCreatureDracolich) &&
               akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue == 12000,
               "extended WoG data columns");
