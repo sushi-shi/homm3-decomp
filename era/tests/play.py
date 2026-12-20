@@ -489,9 +489,12 @@ def play_menus(args):
         key("3")  # Time Market
         key("1")  # First known skill
         capture(out / "market.png")
+        offer = sample()
         key("1")  # One attempt, regardless of success
         capture(out / "paid.png")
-        key("Escape")
+        # Forgetting the last rank replaces the offer with an OK-only
+        # message. Otherwise the same dialog offers another attempt.
+        key("Return" if changed(offer, sample()) > .1 else "Escape")
         key("Escape")
         require(changed(adventure, sample()) < .1, "Town did not close after one attempt")
         end_turn(out, 1)
