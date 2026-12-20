@@ -45,7 +45,7 @@ DATA(0x006a5cc0)
 const char* cCampaignDialog[24];
 
 DATA(0x006a5d4c)
-const char* gAbbSecondarySkillLevels[3];
+const char* gAbbSecondarySkillLevels[kNumMasteries];
 
 DATA(0x006a5d5c)
 const TTextResource* GameText;
@@ -139,7 +139,7 @@ DATA(0x006a7550)
 const TTextResource* OVText;
 
 DATA(0x006a7570)
-const char* gSecondarySkillLevels[3];
+const char* gSecondarySkillLevels[kNumMasteries];
 
 DATA(0x006a7700)
 const char* Credits[2];
@@ -610,10 +610,11 @@ bool InitializeSecondarySkillLevelNames()
         DATA_COMPGEN(0x00688698, skillLevelNamesName, "skilllev.txt"));
     if (!SecondarySkillLevelNames)
         return false;
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < kNumMasteries; i++)
         gSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i);
-    for (i = 0; i < 3; i++)
-        gAbbSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i + 3);
+    for (i = 0; i < kNumMasteries; i++)
+        gAbbSecondarySkillLevels[i] =
+            SecondarySkillLevelNames->GetText(i + kNumMasteries);
     return true;
 }
 

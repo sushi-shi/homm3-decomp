@@ -661,12 +661,13 @@ const char* t_start_secondary_skill_bonus::get_bonus_image_name() const
     return DATA_COMPGEN(0x00677280, secondarySkillBonusDefName, "SSkilBon.def");
 }
 
+// SSkilBon.def starts with Basic Pathfinding at frame zero.
 VA(0x00484c40, 0xE)
 MAC_ADDRESS(0x092d24, 0x18)
 OD_ADDRESS(0x4ed8a0, 0x26)
 int t_start_secondary_skill_bonus::get_bonus_frame() const
 {
-    return m_skill * 3 + m_level - 1;
+    return m_skill * kNumMasteries + m_level - 1;
 }
 
 VA(0x00484c50, 0x4B)

@@ -1988,8 +1988,14 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
             NormalDialog(akSpellTraits[m_qualifier].m_description[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_SECONDARY_SKILL: {
-            int skill = m_qualifier / 3 - 1;
-            int mastery = m_qualifier % 3;
+            // The qualifier is the icon frame. Each group holds one skill,
+            // starting at group 1. The remainder indexes the description.
+            //
+            //     skill ID           Basic   Advanced   Expert
+            //     0  Pathfinding       3         4         5
+            //     1  Archery           6         7         8
+            int skill = m_qualifier / kNumMasteries - 1;
+            int mastery = m_qualifier % kNumMasteries;
 
             NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
                          NORMAL_DIALOG_POPUP);
@@ -3995,9 +4001,9 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 
     case RES_SECONDARY_SKILL:
-        m_text = gSecondarySkillLevels[m_qualifier % 3];
+        m_text = gSecondarySkillLevels[m_qualifier % kNumMasteries];
         m_text += DATA_COMPGEN(0x00660330, dialogSkillSeparator, " ");
-        m_text += akSSkillTraits[m_qualifier / 3 - 1].m_name;
+        m_text += akSSkillTraits[m_qualifier / kNumMasteries - 1].m_name;
         m_spriteName = DATA_COMPGEN(
             0x006600f8, dialogSecondarySkillSprite, "secsk82.def");
         m_spriteFrameIndex = m_qualifier;

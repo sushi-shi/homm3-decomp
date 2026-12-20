@@ -2068,6 +2068,8 @@ void hero::CheckLevel()
             if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
                 timeout = 15000;
 
+            // Show the next mastery. The current level is already the
+            // zero-based frame within the offered skill's group.
             if (iSSSkillChoice[0] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(this, stat, -1, -1);
                 if (gpGame->IsMultiplayer() &&
@@ -2077,7 +2079,8 @@ void hero::CheckLevel()
             } else if (iSSSkillChoice[1] == eSecSkillNone) {
                 TLevelUpWindow level_up_window(
                     this, stat,
-                    (iSSSkillChoice[0] + 1) * 3 + SSLevel[iSSSkillChoice[0]], -1);
+                    (iSSSkillChoice[0] + 1) * kNumMasteries
+                        + SSLevel[iSSSkillChoice[0]], -1);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = 15000;
@@ -2094,8 +2097,10 @@ void hero::CheckLevel()
                 {
                     TLevelUpWindow level_up_window(
                         this, stat,
-                        (iSSSkillChoice[0] + 1) * 3 + SSLevel[iSSSkillChoice[0]],
-                        (iSSSkillChoice[1] + 1) * 3 + SSLevel[iSSSkillChoice[1]]);
+                        (iSSSkillChoice[0] + 1) * kNumMasteries
+                            + SSLevel[iSSSkillChoice[0]],
+                        (iSSSkillChoice[1] + 1) * kNumMasteries
+                            + SSLevel[iSSSkillChoice[1]]);
                     if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
@@ -2191,7 +2196,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
                 current_hero->SSLevel[skill] < min_level ||
                 skillDisabled[skill])
                 continue;
-            if (current_hero->SSLevel[skill] > 0)
+            if (current_hero->SSLevel[skill] > eMasteryNone)
                 total++;
             else
                 total += classTraits.m_gainSecondarySkillChance[skill];
@@ -2204,7 +2209,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
                     current_hero->SSLevel[skill] < min_level ||
                     skillDisabled[skill])
                     continue;
-                if (current_hero->SSLevel[skill] > 0)
+                if (current_hero->SSLevel[skill] > eMasteryNone)
                     total--;
                 else
                     total -= classTraits.m_gainSecondarySkillChance[skill];
@@ -2223,7 +2228,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
-        if (chance == 0 && current_hero->SSLevel[skill] > 0)
+        if (chance == 0 && current_hero->SSLevel[skill] > eMasteryNone)
             chance = 1;
         total += chance;
     }
@@ -2239,7 +2244,7 @@ static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery m
             continue;
         chance = !skillDisabled[skill]
             ? classTraits.m_gainSecondarySkillChance[skill] : 0;
-        if (chance == 0 && current_hero->SSLevel[skill] > 0)
+        if (chance == 0 && current_hero->SSLevel[skill] > eMasteryNone)
             chance = 1;
         total -= chance;
         if (total <= 0)
@@ -3479,7 +3484,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                                          rightMouse ? NORMAL_DIALOG_POPUP
                                                     : NORMAL_DIALOG_DEFAULT,
                                          -1, -1, RES_SECONDARY_SKILL,
-                                         3 * skill + g_currentHero->SSLevel[skill] + 2);
+                                         (skill + 1) * kNumMasteries
+                                             + g_currentHero->SSLevel[skill] - 1);
                         }
                     }
                 }
@@ -4218,8 +4224,8 @@ void THeroScreenWindow::SetupHeroView()
 
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
-            msg.extra = skill * 3
-                + g_currentHero->SSLevel[skill] + 2;
+            msg.extra = (skill + 1) * kNumMasteries
+                + g_currentHero->SSLevel[skill] - 1;
             BroadcastMessage(msg);
 
             strcpy(gText, akSSkillTraits[skill].m_name);
@@ -4293,7 +4299,7 @@ void hero::SetSS(int iWhichSS, int iLevelToSet)
         TakeSS(iWhichSS, 3);
         return;
     }
-    if (SSLevel[iWhichSS] == 0) {
+    if (SSLevel[iWhichSS] == eMasteryNone) {
         GiveSS(iWhichSS, iLevelToSet);
         return;
     }
@@ -4307,11 +4313,11 @@ DC_LOC(4600, 23)
 int hero::TakeSS(int iWhichSS, int iNumLevelsToTake)
 {
     int oldLevel = SSLevel[iWhichSS];
-    if (SSLevel[iWhichSS] > 0) {
+    if (SSLevel[iWhichSS] > eMasteryNone) {
         SSLevel[iWhichSS] -= iNumLevelsToTake;
-        if (SSLevel[iWhichSS] < 0)
-            SSLevel[iWhichSS] = 0;
-        if (SSLevel[iWhichSS] == 0) {
+        if (SSLevel[iWhichSS] < eMasteryNone)
+            SSLevel[iWhichSS] = eMasteryNone;
+        if (SSLevel[iWhichSS] == eMasteryNone) {
             for (int i = 0; i < kNumSecSkills; i++) {
                 if (SSOrder[i] > SSOrder[iWhichSS])
                     SSOrder[i]--;
@@ -4333,7 +4339,7 @@ int hero::GiveSS(int iWhichSS, int iNumLevelsToGive)
     assert(iWhichSS >= 0
         && iWhichSS < sizeof(SSLevel) / sizeof(SSLevel[0]));
     int oldLevel = SSLevel[iWhichSS];
-    if (SSLevel[iWhichSS] > 0) {
+    if (SSLevel[iWhichSS] > eMasteryNone) {
         SSLevel[iWhichSS] += iNumLevelsToGive;
     } else {
         if (numSSs < kNumSecSkillsPerHero) {
@@ -5023,7 +5029,7 @@ float hero::GetNecromancyFactor(bool apply_limit) const
     DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = SSNecromancyFactor[SSLevel[eSecSkillNecromancy]];
-    if (SSLevel[eSecSkillNecromancy] > 0) {
+    if (SSLevel[eSecSkillNecromancy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5066,7 +5072,7 @@ int hero::GetMysticismBonus() const
 {
     DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries + 1] = { 1, 2, 3, 4 };
     int bonus = mysticism_bonus[SSLevel[eSecSkillMysticism]];
-    if (SSLevel[eSecSkillMysticism] > 0) {
+    if (SSLevel[eSecSkillMysticism] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMysticism) {
             bonus = bonus * (Level * 0.05f + 1.0f);
@@ -5090,7 +5096,7 @@ int hero::GetVisibility() const
 {
     DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries + 1] = { 5, 6, 7, 8 };
     int visibility = SSScoutingRange[SSLevel[eSecSkillScouting]];
-    if (SSLevel[eSecSkillScouting] > 0) {
+    if (SSLevel[eSecSkillScouting] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillScouting)
             visibility = visibility * (Level * 0.05f + 1.0f);
@@ -5112,7 +5118,7 @@ float hero::GetArcheryFactor() const
     DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.25f, 0.5f };
     float factor = SSArcheryMod[SSLevel[eSecSkillArchery]];
-    if (SSLevel[eSecSkillArchery] > 0) {
+    if (SSLevel[eSecSkillArchery] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillArchery) {
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5136,7 +5142,7 @@ float hero::GetOffenseFactor() const
     DATA(0x0063e9f8) static const float offense_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = offense_factor[SSLevel[eSecSkillOffense]];
-    if (SSLevel[eSecSkillOffense] > 0) {
+    if (SSLevel[eSecSkillOffense] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillOffense)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5153,7 +5159,7 @@ float hero::GetDefenseFactor() const
     DATA(0x0063ea08) static const float defense_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[SSLevel[eSecSkillDefense]];
-    if (SSLevel[eSecSkillDefense] > 0) {
+    if (SSLevel[eSecSkillDefense] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDefense)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5171,7 +5177,7 @@ int hero::GetEstatesBonus() const
 {
     DATA(0x0063ea18) static const int estates_bonus[kNumMasteries + 1] = { 0, 125, 250, 500 };
     int bonus = estates_bonus[SSLevel[eSecSkillEstates]];
-    if (SSLevel[eSecSkillEstates] > 0) {
+    if (SSLevel[eSecSkillEstates] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEstates) {
             bonus = bonus * (Level * 0.05f + 1.0f);
@@ -5193,7 +5199,7 @@ float hero::GetEagleEyeChance() const
     DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries + 1] =
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
-    if (SSLevel[eSecSkillEagleEye] > 0) {
+    if (SSLevel[eSecSkillEagleEye] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5219,7 +5225,7 @@ float hero::GetSurrenderCostFactor() const
     DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries + 1] =
         { 0.0f, 0.2f, 0.4f, 0.6f };
     float factor = SSDiplomacyFactor[SSLevel[eSecSkillDiplomacy]];
-    if (SSLevel[eSecSkillDiplomacy] > 0) {
+    if (SSLevel[eSecSkillDiplomacy] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillDiplomacy)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5245,7 +5251,7 @@ float hero::GetMagicResistanceFactor() const
     DATA(0x0063ea48) static const float resistance_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.2f };
     float factor = resistance_factor[SSLevel[eSecSkillMagicResistance]];
-    if (SSLevel[eSecSkillMagicResistance] > 0) {
+    if (SSLevel[eSecSkillMagicResistance] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillMagicResistance)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5271,7 +5277,7 @@ float hero::GetExperienceBonusFactor() const
     DATA(0x0063ea58) static const float learning_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = learning_factor[SSLevel[eSecSkillLearning]];
-    if (SSLevel[eSecSkillLearning] > 0) {
+    if (SSLevel[eSecSkillLearning] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLearning)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5287,7 +5293,7 @@ float hero::GetLogisticsFactor() const
     DATA(0x0063ea68) static const float logistics_factor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = logistics_factor[SSLevel[eSecSkillLogistics]];
-    if (SSLevel[eSecSkillLogistics] > 0) {
+    if (SSLevel[eSecSkillLogistics] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5303,7 +5309,7 @@ DC_LOC(5734, 15)
 long hero::GetNavigationFactor() const
 {
     long movement = move_constants.m_sea[SSLevel[eSecSkillNavigation]];
-    if (SSLevel[eSecSkillNavigation] > 0) {
+    if (SSLevel[eSecSkillNavigation] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNavigation)
             movement += move_constants.m_sea[0] * Level / 20;
@@ -5319,7 +5325,7 @@ float hero::GetSorceryFactor() const
     DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries + 1] =
         { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = sorcery_factor[SSLevel[eSecSkillSorcery]];
-    if (SSLevel[eSecSkillSorcery] > 0) {
+    if (SSLevel[eSecSkillSorcery] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5337,7 +5343,7 @@ float hero::GetIntelligenceFactor() const
     DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries + 1] =
         { 0.0f, 0.25f, 0.5f, 1.0f };
     float factor = intelligence_factor[SSLevel[eSecSkillIntelligence]];
-    if (SSLevel[eSecSkillIntelligence] > 0) {
+    if (SSLevel[eSecSkillIntelligence] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillIntelligence)
             factor = (Level * 0.05f + 1.0f) * factor;
@@ -5354,7 +5360,7 @@ float hero::GetFirstAidFactor() const
     DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries + 1] =
         { 0.0f, 1.0f, 2.0f, 3.0f };
     float factor = firstaid_factor[SSLevel[eSecSkillFirstAid]];
-    if (SSLevel[eSecSkillFirstAid] > 0) {
+    if (SSLevel[eSecSkillFirstAid] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillFirstAid)
             factor = (Level * 0.05f + 1.0f) * factor;

@@ -327,8 +327,8 @@ bool SpellTargetsASingleArmy(int spell, int sslevel)
 {
     unsigned int flags = akSpellTraits[spell].m_flags;
     return (flags & SPELL_TARGET_ALWAYS_SINGLE)
-        || ((flags & SPELL_TARGET_MASS_AT_EXPERT) && sslevel <= 2)
-        || ((flags & SPELL_TARGET_MASS_AT_ADVANCED) && sslevel <= 1);
+        || ((flags & SPELL_TARGET_MASS_AT_EXPERT) && sslevel <= eMasteryAdvanced)
+        || ((flags & SPELL_TARGET_MASS_AT_ADVANCED) && sslevel <= eMasteryBasic);
 }
 
 VA(0x0059e090, 0xB7)

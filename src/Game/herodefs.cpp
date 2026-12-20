@@ -486,10 +486,10 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
 
     VA_COMPGEN(0x004e6d20, 0x14, STATIC_DTOR, aDescAutoStrs)
     DATA(0x00698b9c)
-    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][3];
+    static TAutoStrPtr aDescAutoStrs[kNumSecSkills][kNumMasteries];
 
     int level;
-    for (level = 0; level < 3; ++level) {
+    for (level = 0; level < kNumMasteries; ++level) {
         aDescAutoStrs[id][level].set(
             new char[strlen(resource[level + 1]) + 1]);
         strcpy(aDescAutoStrs[id][level].get(),

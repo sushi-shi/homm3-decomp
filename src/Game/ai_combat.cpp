@@ -1268,7 +1268,7 @@ MAC_ADDRESS(0x028bf0, 0xdc)
 DC_LOC(1398, 16)
 static void do_eagle_eye(hero* winner, hero* loser)
 {
-    if (winner->SSLevel[eSecSkillEagleEye] > 0
+    if (winner->SSLevel[eSecSkillEagleEye] > eMasteryNone
         && winner->IsWieldingArtifact(eArtifactSpellbook)) {
         for (short spell = 0; spell < kNumSpells; ++spell) {
             if (loser->SpellIsAvailable(spell)
