@@ -1359,7 +1359,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jobs", type=int, default=4,
                         help="with --verify: concurrent compiles (default: 4)")
     parser.add_argument("--publish", metavar="BRANCH",
-                        help="replace BRANCH with one commit of the generated tree (local; never pushes)")
+                        help="add a commit of the generated tree to BRANCH (local; never pushes)")
     parser.add_argument("--write-manifests", action="store_true",
                         help="write config/retail's vendor-imports.tsv and resource-formats.tsv "
                              "from the pinned executables and exit (the tree's "
