@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "advmgr_popup.h"
+#include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
 #include "playercount.h"
@@ -59,7 +60,7 @@ bool InitializeTurnDurationText();
 
 // Scenario information and the selection window share these tables.
 extern const char* TurnDurations[11];
-extern unsigned long difficultyRating[5];
+extern unsigned long difficultyRating[GAME_DIFFICULTY_COUNT];
 
 // One cached map or saved-game header in the selection list.
 //
@@ -94,7 +95,7 @@ public:
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
-        m_setup.difficulty = 1;
+        m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
     }
 
     bool read(TAbstractFile* infile);

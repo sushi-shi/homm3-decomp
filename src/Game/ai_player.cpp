@@ -17,6 +17,7 @@
 #include "creaturetype.h"
 #include "exec.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "global.h"
 #include "hero.h"
@@ -672,7 +673,7 @@ void type_AI_player::start_turn()
 
     gpGame->calculate_production();
     magus_hut_value = find_magus_hut_value(
-        team, gpGame->sSetup.difficulty > 0 && player->numTowns > 0);
+        team, gpGame->sSetup.difficulty > GAME_DIFFICULTY_EASY && player->numTowns > 0);
 
     type_garrison_purchaser purchaser(team);
     purchaser.check_towns();
@@ -859,7 +860,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
 
     long ownStrength = 0;
     long human_strength = 0;
-    if (gpGame->sSetup.difficulty == 0) {
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
         if (!gpGame->is_human_ally(giCurPlayer)) {
             for (i = 0; i < kNumPlayers; ++i) {
                 if (!gpGame->playerDead[i]
@@ -880,7 +881,7 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
                 prohibited[creature] = true;
         }
 
-        if (gpGame->sSetup.difficulty == 0) {
+        if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY) {
             if (!gpGame->is_human_ally(giCurPlayer)) {
                 if (akCreatureTypeTraits[creature].level
                         == kNumCreatureTypesPerTown - 1)
@@ -1662,7 +1663,7 @@ void type_AI_player::buy_creatures(hero* current_hero, town* current_town)
 
     if (gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
-    if (gpGame->sSetup.difficulty == 0
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY
         && !gpGame->is_human_ally(giCurPlayer))
         return;
     __int64 build_mask;
@@ -4175,8 +4176,8 @@ bool type_AI_player::hire_heroes()
     // By difficulty d, 0 (Easy) to 4: a computer player hires up to
     // d + 2 heroes, and none beyond its first once the live computer
     // players hold 8 + 3 * d heroes together.
-    DATA(0x00660518) static long hero_limits[5] = { 2, 3, 4, 5, 6 };
-    DATA(0x0066052c) static long global_limits[5] = { 8, 11, 14, 17, 20 };
+    DATA(0x00660518) static long hero_limits[GAME_DIFFICULTY_COUNT] = { 2, 3, 4, 5, 6 };
+    DATA(0x0066052c) static long global_limits[GAME_DIFFICULTY_COUNT] = { 8, 11, 14, 17, 20 };
     playerData* player = &gpGame->player[team];
     hero* first = NULL;
     hero* second = NULL;

@@ -28,6 +28,7 @@
 #include "creaturetype.h"
 #include "cursor.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "herospec.h"
 #include "iconwdgt.h"
@@ -5418,7 +5419,7 @@ int hero::GetMobility(bool sea_movement) const
 
     // Retail bug: computer players 6 and 7 never get the bonus above Hard.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->IsHuman(playerOwner) &&
-        gpGame->sSetup.difficulty > 2) {
+        gpGame->sSetup.difficulty > GAME_DIFFICULTY_HARD) {
         mobility += 75;
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;

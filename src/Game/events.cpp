@@ -8,6 +8,7 @@
 
 #include "mapcell.h"
 #include "findpath.h"
+#include "difficulty.h"
 #include "game.h"
 #include "netmsg.h"
 #include "events.h"
@@ -3352,7 +3353,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     forceModifier = get_force_modifier(strengthRatio);
 
     // DC 0x97466 retains min(int,int).
-    if (!gpGame->sSetup.difficulty && human_player)
+    if (gpGame->sSetup.difficulty == GAME_DIFFICULTY_EASY && human_player)
         diplomacy = min(diplomacy + 1, eMasteryExpert);
 
     // Let d = creature_join_value - like_modifier - diplomacy.

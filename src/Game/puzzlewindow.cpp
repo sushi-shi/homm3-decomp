@@ -12,6 +12,7 @@
 #include "border.h"
 #include "button.h"
 #include "exec.h"
+#include "difficulty.h"
 #include "game.h"
 #include "global.h"
 #include "kb.h"
@@ -625,7 +626,9 @@ DC_LOC(614, 61)
 type_point AI_attempt_puzzle_guess(long player)
 {
     // At the easiest difficulty, even a complete puzzle falls short.
-    DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
+    DATA(0x006822c8) static double minimum_percentage[GAME_DIFFICULTY_COUNT] = {
+        1.1, 0.5, 0.25, 0.0, 0.0
+    };
     bool visible[17 * 19];
     int found = gpGame->SetupPuzzlePieces(player, 1);
     double percentage_removed =

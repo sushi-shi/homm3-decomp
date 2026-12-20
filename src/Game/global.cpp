@@ -17,6 +17,7 @@
 #include "command.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "hero.h"
@@ -65,14 +66,14 @@ DATA(0x00678150) tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
 
 // Rows run from Easy to Impossible. The columns are wood, mercury,
 // ore, sulfur, crystal, gems and gold.
-DATA(0x00678170) int gInitResourcesHuman[5][NUM_RESOURCES] = {
+DATA(0x00678170) int gInitResourcesHuman[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 30, 15, 30, 15, 15, 15, 30000 },
     { 20, 10, 20, 10, 10, 10, 20000 },
     { 15, 7, 15, 7, 7, 7, 15000 },
     { 10, 4, 10, 4, 4, 4, 10000 },
     { 0, 0, 0, 0, 0, 0, 0 }
 };
-DATA(0x006781fc) int gInitResourcesComputer[5][NUM_RESOURCES] = {
+DATA(0x006781fc) int gInitResourcesComputer[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 5, 2, 5, 2, 2, 2, 5000 },
     { 10, 4, 10, 4, 4, 4, 7500 },
     { 15, 7, 15, 7, 7, 7, 10000 },
