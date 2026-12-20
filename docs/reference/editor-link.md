@@ -1,5 +1,10 @@
 # The editors' retail link lines
 
+Both editors match their GOG executables byte for byte with the
+[forced link](#the-forced-link-2026-12-19). LINK chooses a different
+layout on its own. See [the final map editor comparison](#map-editor-byte-match)
+for the commands and the last two source changes.
+
 `homm3 --image h3ccmped build` and `homm3 --image h3maped build` link each
 editor as retail was linked (homm3.build.link) and compare the candidate with
 retail contribution by contribution (`homm3 --image KEY verify link-diff`).
@@ -1379,19 +1384,18 @@ end of the section.
 
 The partition is retail's in the last line (no body is folded on one side
 only), `.bss` is placed for all but 5 of 333 contributions, and the code
-is at retail's addresses up to 0x4cc3f5; every later difference is a
-shift behind a body of another size or place. The `checksum` line alone
+is at retail's addresses up to 0x4cc3f5. The remaining layout differences
+follow a body of another size or place. The `checksum` line alone
 is worse because a group it joins across selections cannot fold, which
-the source fixes then resolve. `config/forced_link.h3maped.tsv` holds the
-result.
+the source fixes then resolve.
 
 The "one object's copies" line settles the one-byte group (MapDoc's copy
 at 0x45f6da, which the stock table had given to an NAFXCW member) and with
 it the NAFXCW stubs around 0x4cdb..0x4ce9.
 
-What the map editor's forced link still differs in, by cause (round 2 of
-the last run; the only code breaks are VictoryCondition +0x1c and deflate
-+0x20, its 16-byte alignment):
+At the end of the December 19 run, the only code layout breaks were
+VictoryCondition (+0x1c) and deflate (+0x20 after 16-byte alignment).
+The following observations describe that run.
 
 - **First definers.** LINK keeps the first object's definition of an
   inline function before it folds anything, so a retail body inside
@@ -1400,12 +1404,12 @@ the last run; the only code breaks are VictoryCondition +0x1c and deflate
   lists fold onto toolchain library copies or come from objects without
   code (gzfile 0x449e08, 0x486b90, NAFXCW, LIBCMT and LIBCPMT members). No
   kept copy differs in bytes from the copy its body is scored against.
-- **VictoryCondition's locale guard (+0x1c), the one source cause left.**
+- **VictoryCondition's locale guard (+0x1c).**
   Retail's object ends with its last tester (rmg_voronoi follows at
   0x4cc3f5); ours runs the `std::ctype<wchar_t>::id` guard because
   `armygrp.h` reads `<string>` (since the game's header cleanup,
   d1084458e) and VictoryCondition.h reads `armygrp.h` for TCreatureType.
-  The guard's initializer is also a fourth byte in `.CRT$XCU`
+  The guard's initializer also adds a four-byte pointer to `.CRT$XCU`
   (`___xc_z` at 0x57c4e0 for 0x57c4dc), which the 16-byte `.data`
   alignment makes 0x10: the data segment starts at 0x57c520 for 0x57c510
   (NAFXCW's `appui3` string at 0x57c7c0 is inside it), and `.bss` follows.
@@ -1415,8 +1419,8 @@ the last run; the only code breaks are VictoryCondition +0x1c and deflate
     objects (and of seven game objects) and the campaign editor's forced
     link goes from 0 to 220,235 bytes; even spelling the two declarations
     with the template name while keeping `<string>` reorders twelve.
-  - VictoryCondition.h cannot avoid it alone: `armygrp.h` is the one
-    header that defines TCreatureType, and `creaturetype.h` and
+  - Every path we tried to include the full definition led to
+    `armygrp.h`. It defines TCreatureType, and `creaturetype.h` and
     `creaturetype_fwd.h`, like every map editor header that uses the type,
     read it. Dreamcast's `GetArmyName` is `CreatureType.h` line 296 and
     Loki's line 294, room for the 172-line enumeration ahead of it, where
@@ -1454,3 +1458,45 @@ the last run; the only code breaks are VictoryCondition +0x1c and deflate
   around LIBCPMT's `ios` (+0xc, then +0x10) and to +0x20 at the communal
   statics; whether these are only alignments of that start is not
   checked.
+
+## Map editor byte match
+
+On 2026-12-20 a clean VC6 SP3 build reproduced all 2,134,016 bytes of
+`h3maped.exe` with the original order supplied to the linker. The stock
+link of the same objects differed at 1,302,991 file offsets. The
+[forced link record](../../config/forced_link.h3maped.tsv) tracks the
+ordered result separately.
+
+| Source used for the forced link | Differing bytes |
+| --- | ---: |
+| December 19, with library member order recovered | 493,036 |
+| Forward declaration in `VictoryCondition.h` | 2 |
+| Same declaration and the Witch Hut mask in its original evaluation order | 0 |
+
+[`TVCAccumulateCreature`](../../include/Editor/VictoryCondition.h) stores
+a creature ID and compares IDs for equality. It needs no enumerators.
+VC6 accepts `enum TCreatureType;` as a Microsoft extension. This keeps
+`<string>` out of `VictoryCondition.cpp` without changing the game's army
+header. The extra 28-byte locale initializer and its pointer disappear.
+The following code, data and uninitialized statics then land at their
+original addresses. The six other map editor objects and both campaign
+editor objects that include the header stayed byte-identical.
+
+The last two differences were immediate operands in the static initializer
+for [`TWitchHut::_s_kabDefaultPotentialSkill`](../../src/Editor/ObjectSpecializations.cpp).
+A new Witch Hut excludes Leadership (6) and Necromancy (12). The original
+initializer pushes 6 at `0x0048f75d` and 12 at `0x0048f788`. The two
+values were reversed at file offsets `0x8f75e` and `0x8f789`. VC6 evaluates
+the right operand of this bitset expression first. Putting Leadership on
+the right preserves the skill mask and restores the instruction order.
+
+With the editor objects built, run
+
+```sh
+homm3 --image h3maped link --forced
+cmp build/orig/h3maped.exe build/h3maped/exe/forced/h3maped.forced.exe
+sha256sum build/orig/h3maped.exe build/h3maped/exe/forced/h3maped.forced.exe
+```
+
+Both files have SHA-256
+`4480fba145c9f885942cc668d4bce430fe39c0fa482d1a6e58f96318ab857a37`.
