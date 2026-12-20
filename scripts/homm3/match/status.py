@@ -1488,6 +1488,24 @@ def image_link_lines(image: str | None = None) -> tuple[str, str | None]:
             "\n".join([note, ""] + _md_table(table, "lrrrr")))
 
 
+def image_forced_line(image: str | None = None) -> str | None:
+    """The README line for the image's forced link (homm3.build.forced_link):
+    the same objects linked with retail's order stated on copies of them,
+    from the committed config/forced_link.<image>.tsv; None without one."""
+    from homm3.build.forced_link import read_state
+    from homm3.core import paths
+    key = image or paths.image_key()
+    state = read_state(key, paths.ROOT)
+    if "differ" not in state:
+        return None
+    command = f"`homm3 --image {key} link --forced`"
+    differ = int(state["differ"])
+    result = ("identical to retail" if differ == 0
+              else f"{differ:,} bytes differ from retail")
+    return (f"Forced link (retail's order imposed on the same objects, {command}): "
+            f"{result}.")
+
+
 def image_data_line(image: str | None = None) -> str | None:
     """Another image's data line: named data objects (its placements and its
     own DATA() claims, one per address) over the relocation targets of its
@@ -1716,6 +1734,9 @@ def readme_block(rows: dict, *, data_accounting: dict | None = None,
                      f"{extra:,} tracked {'body' if extra == 1 else 'bodies'} "
                      "counted separately in the code inventory.")
     block.append(f"- Linked executable: {link_short}")
+    forced = image_forced_line()
+    if forced:
+        block.append(f"- {forced}")
     block += ["", "<details><summary>Details</summary>", "",
               f"Weighted by size over {unfiltered_bytes:,} bytes of code. "
               f"CUR {total('exact'):,} exact ({weighted(total('wsum')):.2f}%), "

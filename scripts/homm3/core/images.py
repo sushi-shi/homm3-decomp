@@ -179,7 +179,8 @@ _PREFIXES = ("build/gen", "build/objdiff", "build/delink", "build/pdb",
              "build/exe", "config/retail")
 #: Per-image tables spelled `<stem>.<image>.tsv` beside the game's.
 _SUFFIXED = ("config/match_baseline.tsv", "config/generated_code_baseline.tsv",
-             "config/link_diff.tsv", "config/link_unplaced.tsv", "config/link_state.tsv")
+             "config/link_diff.tsv", "config/link_unplaced.tsv", "config/link_state.tsv",
+             "config/forced_link.tsv")
 
 
 def path(rel: str, image: str | None = None) -> str:
@@ -189,7 +190,8 @@ def path(rel: str, image: str | None = None) -> str:
     (`build/<image>/gen...`), `config/retail...` its table directory
     (`config/retail/<image>...`), and the ledger and unit manifest their
     image suffix (`config/match_baseline.<image>.tsv`, `config/units.<image>.toml`,
-    the link comparison's `config/link_{diff,unplaced,state}.<image>.tsv`).
+    the link comparison's `config/link_{diff,unplaced,state}.<image>.tsv`, the
+    forced link's `config/forced_link.<image>.tsv`).
     The game's spellings are returned unchanged."""
     key = image or os.environ.get(IMAGE_ENV) or DEFAULT_IMAGE
     if key == DEFAULT_IMAGE:

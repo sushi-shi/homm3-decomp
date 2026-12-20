@@ -119,6 +119,37 @@ class ImageLinkLinesTest(unittest.TestCase):
             self.assertEqual(status.image_link_lines("h3maped"), ("not measured yet", None))
 
 
+class ImageForcedLineTest(unittest.TestCase):
+    """The README line from config/forced_link.<image>.tsv."""
+    STATE = ("# generated\nfield\tvalue\ndiffer\t{differ}\ndiffer:headers\t0\n"
+             "differ:.text\t{differ}\nrows\t10\nchecksums\t0\nsurvivors\t2\n"
+             "size\t4096\nsha256\t00\n")
+
+    def line(self, image: str, text: str | None) -> str | None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config").mkdir()
+            if text is not None:
+                (root / f"config/forced_link.{image}.tsv").write_text(text)
+            with mock.patch("homm3.core.paths.ROOT", root):
+                return status.image_forced_line(image)
+
+    def test_an_identical_forced_link_says_so(self):
+        self.assertEqual(
+            self.line("h3ccmped", self.STATE.format(differ=0)),
+            "Forced link (retail's order imposed on the same objects, "
+            "`homm3 --image h3ccmped link --forced`): identical to retail.")
+
+    def test_a_differing_forced_link_counts_its_bytes(self):
+        self.assertEqual(
+            self.line("h3maped", self.STATE.format(differ=12345)),
+            "Forced link (retail's order imposed on the same objects, "
+            "`homm3 --image h3maped link --forced`): 12,345 bytes differ from retail.")
+
+    def test_no_state_file_gives_no_line(self):
+        self.assertIsNone(self.line("h3maped", None))
+
+
 class UpdateRowsTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(mock.patch("homm3.match.status.require_built_sources"))
