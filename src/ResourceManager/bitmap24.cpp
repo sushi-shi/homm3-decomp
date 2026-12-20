@@ -1,0 +1,335 @@
+#include "va.h"
+
+#include <limits>
+#include <math.h>
+#include <string.h>
+
+#include "bitmap24.h"
+
+#include "bitmap16.h"
+#include "hsv.h"
+#include "pcx.h"
+
+// The bias puts the rounded integer in the low 32 bits of the double.
+static inline long ftol(double d)
+{
+    const unsigned long magic = 0x59c00000;
+    d += *static_cast<const float*>(static_cast<const void*>(&magic));
+    return *static_cast<long*>(static_cast<void*>(&d));
+}
+
+static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
+                     float* h, float* s, float* v);
+static void HSVToRGB(float h, float s, float v,
+                     unsigned int* r, unsigned int* g, unsigned int* b);
+
+Bitmap24Bit::Bitmap24Bit()
+    : resource(NULL, RType_null),
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
+{
+}
+
+Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
+                         const unsigned char* data, int size)
+    : resource(name, RType_bitmap24),
+      ImageSize(w * h * 3), Width(w), Height(h)
+{
+    DataSize = size ? size : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
+}
+
+Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
+    : resource(name, RType_bitmap24),
+      DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
+{
+    char fileName[261];
+    strcpy(fileName, path);
+    strcat(fileName, name);
+    importPCXFile(fileName);
+}
+
+Bitmap24Bit::~Bitmap24Bit()
+{
+    if (map)
+        delete[] map;
+}
+
+void Bitmap24Bit::import(int w, int h, const unsigned char* data, int size)
+{
+    clear();
+    Width = w;
+    Height = h;
+    ImageSize = w * h * 3;
+    DataSize = size ? size : ImageSize;
+    map = new unsigned char[DataSize];
+    if (map)
+        memcpy(map, data, DataSize);
+}
+
+void Bitmap24Bit::clear()
+{
+    Width = 0;
+    Height = 0;
+    DataSize = 0;
+    ImageSize = 0;
+    if (map) {
+        delete[] map;
+        map = NULL;
+    }
+}
+
+int Bitmap24Bit::importPCXFile(const char* filename)
+{
+    imgdes pcxfile;
+    int result;
+    PcxData pdat;
+
+    result = pcxinfo(filename, &pdat);
+    if (result)
+        return 1;
+
+    Width = pdat.width;
+    Height = pdat.length;
+    ImageSize = Width * Height * 3;
+    DataSize = ImageSize;
+    map = new unsigned char[DataSize];
+    if (!map)
+        return 2;
+
+    result = allocimage(&pcxfile, pdat.width, pdat.length,
+                        pdat.BPPixel * pdat.Nplanes);
+    result = loadpcx(filename, &pcxfile);
+    result = flipimage(&pcxfile, &pcxfile);
+
+    for (int y = 0; y < Height; ++y) {
+        unsigned char* src = pcxfile.ibuff + y * pcxfile.buffwidth;
+        unsigned char* dst = map + y * Width * 3;
+        memcpy(dst, src, Width * 3);
+    }
+
+    freeimage(&pcxfile);
+    return 0;
+}
+
+void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
+                       int dx, int dy) const
+{
+    Draw(sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+         dst->GetWidth(), dst->GetHeight(), dst->GetPitch());
+}
+
+// Convert three BGR bytes to one display pixel while drawing.
+//
+//            B       G       R
+// Source  bbbbbbbb gggggggg rrrrrrrr
+// 565     rrrrr gggggg bbbbb          (high bits of each byte)
+void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
+                       int dx, int dy, int dw, int dh, int dpitch) const
+{
+    if (dx < 0) {
+        sx += -dx;
+        sw -= -dx;
+        dx = 0;
+    }
+    if (dy < 0) {
+        sy += -dy;
+        sh -= -dy;
+        dy = 0;
+    }
+    if (dx + sw > dw)
+        sw = dw - dx;
+    if (dy + sh > dh)
+        sh = dh - dy;
+    if (sw <= 0 || sh <= 0)
+        return;
+
+    const unsigned char* src = map + sy * GetPitch() + sx * 3;
+    dst = static_cast<unsigned short*>(static_cast<void*>(
+        static_cast<unsigned char*>(static_cast<void*>(dst))
+        + dy * dpitch + dx * 2));
+    // Each multiplier is the bit immediately above the channel's mask.
+    const unsigned int rm1 = (Bitmap16Bit::red_mask << 1) & ~Bitmap16Bit::red_mask;
+    const unsigned int gm1 = (Bitmap16Bit::green_mask << 1) & ~Bitmap16Bit::green_mask;
+    const unsigned int bm1 = (Bitmap16Bit::blue_mask << 1) & ~Bitmap16Bit::blue_mask;
+
+    for (int y = 0; y < sh; ++y) {
+        unsigned short* out = dst;
+        const unsigned char* in = src;
+        for (int x = 0; x < sw; ++x) {
+            unsigned int red =
+                ((in[2] * rm1) >> 8) & Bitmap16Bit::red_mask;
+            unsigned int green =
+                ((in[1] * gm1) >> 8) & Bitmap16Bit::green_mask;
+            unsigned int blue =
+                ((in[0] * bm1) >> 8) & Bitmap16Bit::blue_mask;
+            *out++ = static_cast<unsigned short>(red | green | blue);
+            in += 3;
+        }
+        dst = static_cast<unsigned short*>(static_cast<void*>(
+            static_cast<unsigned char*>(static_cast<void*>(dst))
+            + dpitch));
+        src += GetPitch();
+    }
+}
+
+int Bitmap24Bit::get_memory_usage() const
+{
+    return DataSize + sizeof(Bitmap24Bit);
+}
+
+void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
+                            float hue_adjust, float saturation_adjust,
+                            float value_adjust)
+{
+    const unsigned int red_norm =
+        std::numeric_limits<int>::max() / 255;
+    const unsigned int green_norm =
+        std::numeric_limits<int>::max() / 255;
+    const unsigned int blue_norm =
+        std::numeric_limits<int>::max() / 255;
+
+    unsigned char* src = map + y * GetPitch() + x * 3;
+    for (int row = 0; row < h; ++row) {
+        unsigned char* pixel = src;
+        for (int column = 0; column < w; ++column) {
+            unsigned int r = pixel[2] * red_norm;
+            unsigned int g = pixel[1] * green_norm;
+            unsigned int b = pixel[0] * blue_norm;
+
+            float h;
+            float s;
+            float v;
+            RGBToHSV(r, g, b, &h, &s, &v);
+
+            // Follow the shorter arc around the color wheel. Hue 1 wraps to 0.
+            if (hue_adjust >= 0.0f) {
+                float delta = hue - h;
+                h += hue_adjust * delta;
+                if (fabs(delta) > 0.5) {
+                    if (delta > 0.0) {
+                        h += 1.0f - hue_adjust;
+                    } else {
+                        h += hue_adjust;
+                    }
+                    if (h >= 1.0)
+                        h -= 1.0;
+                }
+            }
+
+            if (value_adjust >= 0.0) {
+                if (value_adjust <= 1.0f) {
+                    v *= value_adjust;
+                } else {
+                    v = 1.0f - (1.0f - v) / value_adjust;
+                }
+            }
+
+            if (saturation_adjust >= 0.0f) {
+                if (saturation_adjust <= 1.0f) {
+                    s *= saturation_adjust;
+                } else if (v > 0.75 && s < 0.25) {
+                    s *= (1.0f - v) * saturation_adjust * 4.0f;
+                } else {
+                    s = 1.0f - (1.0f - s) / saturation_adjust;
+                }
+            }
+
+            HSVToRGB(h, s, v, &r, &g, &b);
+
+            pixel[2] = static_cast<unsigned char>(r / red_norm);
+            pixel[1] = static_cast<unsigned char>(g / green_norm);
+            pixel[0] = static_cast<unsigned char>(b / blue_norm);
+            pixel += 3;
+        }
+
+        src += GetPitch();
+    }
+}
+
+static void RGBToHSV(unsigned int r, unsigned int g, unsigned int b,
+                     float* h, float* s, float* v)
+{
+    static const float redHue = 0.0f;
+    static const float greenHue = 1.0f / 3.0f;
+    static const float blueHue = 2.0f / 3.0f;
+
+    const unsigned int max =
+        (r > g ? r : g) > b ? (r > g ? r : g) : b;
+    const unsigned int min =
+        (r < g ? r : g) < b ? (r < g ? r : g) : b;
+
+    *v = static_cast<float>(max) / std::numeric_limits<int>::max();
+    *s = max ? static_cast<float>(max - min) / static_cast<float>(max)
+             : 0.0f;
+
+    if (max - min) {
+        float delta = static_cast<float>(max - min);
+        float rc = static_cast<float>(max - r) / delta;
+        float gc = static_cast<float>(max - g) / delta;
+        float bc = static_cast<float>(max - b) / delta;
+
+        if (r == max) {
+            *h = (bc - gc) / 6.0f + redHue;
+        } else if (g == max) {
+            *h = (rc - bc) / 6.0f + greenHue;
+        } else {
+            *h = (gc - rc) / 6.0f + blueHue;
+        }
+
+        if (*h < 0.0f)
+            *h += 1.0f;
+    } else {
+        *h = 0.0f;
+    }
+}
+
+static void HSVToRGB(float h, float s, float v,
+                     unsigned int* r, unsigned int* g, unsigned int* b)
+{
+    if (s != 0.0f) {
+        const float f = static_cast<float>(fmod(h * 6.0f, 1.0));
+
+        v *= static_cast<float>(std::numeric_limits<int>::max());
+        const float p = v * (1.0f - s);
+        const float q = v * (1.0f - s * f);
+        const float t = v * (1.0f - s * (1.0f - f));
+
+        switch (static_cast<int>(h * 6.0f)) {
+        case HSV_RED_SECTOR:
+            *r = ftol(v);
+            *g = ftol(t);
+            *b = ftol(p);
+            break;
+        case HSV_YELLOW_SECTOR:
+            *r = ftol(q);
+            *g = ftol(v);
+            *b = ftol(p);
+            break;
+        case HSV_GREEN_SECTOR:
+            *r = ftol(p);
+            *g = ftol(v);
+            *b = ftol(t);
+            break;
+        case HSV_CYAN_SECTOR:
+            *r = ftol(p);
+            *g = ftol(q);
+            *b = ftol(v);
+            break;
+        case HSV_BLUE_SECTOR:
+            *r = ftol(t);
+            *g = ftol(p);
+            *b = ftol(v);
+            break;
+        case HSV_MAGENTA_SECTOR:
+            *r = ftol(v);
+            *g = ftol(p);
+            *b = ftol(q);
+            break;
+        }
+    } else {
+        *r = *g = *b = ftol(
+            v * static_cast<float>(std::numeric_limits<int>::max()));
+    }
+}

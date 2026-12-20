@@ -1,0 +1,11 @@
+--- orig/ImmBaseTypes.h	2026-12-07 07:35:22.650673350 +0100
++++ include/ImmBaseTypes.h	2026-12-07 07:45:50.298688235 +0100
+@@ -37,7 +37,7 @@
+ #endif // _MSC_VER >= 1000
+ 
+ //#include <windows.h>
+-#include "FeelitApi.h"
++#include "FeelitAPI.h"
+ 
+ // Version 0x0100 -- IFC10
+ // Version 0x0101 -- IFC10p Special release: contains CImmProject::DestroyEffect

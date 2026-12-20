@@ -1,0 +1,909 @@
+#include "prefs.h"
+#include "va.h"
+
+#include <process.h>
+#include <stdio.h>
+#include <string.h>
+#include "platform.h"
+
+#include "soundmgr.h"
+
+#include "advmgr.h"
+#include "cmbtmgr.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "misc.h"
+#include "resourcemanager.h"
+#include "sample.h"
+#include "smackmgr.h"
+#include "terrain.h"
+
+// launch_sample hands the sample and timeout to a worker that waits
+// for playback to finish, releases the resource and deletes this packet.
+struct LaunchedSample {
+    SAMPLE2 m_sample2;
+    int m_maxTime;
+};
+
+// A stopped track keeps its playback position under its file name.
+struct MP3ResumePosition {
+    char m_name[260];
+    int m_position;
+};
+
+// MemorySample scans each channel's slots for a free handle. When all
+// are busy, m_next chooses the handle to interrupt.
+struct SampleChannelStruct {
+    int m_first;
+    int m_end;   // one past the last slot
+    int m_next;  // the round-robin steal cursor
+};
+
+int g_soundSampleRate = 44100;
+int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
+int g_soundOutputChannels = 2;
+// With all twelve handles allocated, the channels divide them like this.
+//
+//    channel     0   1     2           3
+//    slots      [0] [1] [2..5] [6........11]
+//
+// AllocateSampleHandles replaces the last end index with the number of
+// handles obtained, so the last channel can shrink.
+SampleChannelStruct SCS[SOUND_CHANNEL_COUNT] = {
+    { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
+};
+// SwitchAmbientMusic indexes these tracks by terrain music ID minus two.
+char* ambientFile[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
+// Remember the original volume of each sample before applying the
+// player's sound setting.
+short iLastVolume[14];
+HSTREAM MP3stream;
+int currentLoop;
+int waitingLoop;
+MP3ResumePosition g_savedMp3ResumePositions[50];
+PCMWAVEFORMAT g_driverFormat;
+
+// Close gives the sample workers up to one second to finish.
+int g_sampleWorkerCount = 0;
+int g_sampleWasPlaying[14] = {0};
+char currentStream[260] = {0};
+char waitingStream[260] = {0};
+int g_mp3ResumePositionCount = 0;
+
+void soundManager::SetMusicVolume()
+{
+    if (gbNoSound)
+        return;
+
+    int vol = ConvertVolume(127, VOLUME_TYPE_MUSIC);
+
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+    if (vol != 0) {
+        if (MP3stream) {
+            if (MP3Playing)
+                AIL_set_stream_volume(MP3stream, vol);
+            else
+                ResumeStream();
+        } else if (gpCombatManager->status) {
+            char tempName[100];
+
+            sprintf(tempName, "combat%02d",
+                    SRandom(1, 4));
+            gpSoundManager->StartMP3(tempName, 0, true);
+        } else {
+            SwitchAmbientMusic(giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
+        }
+    } else {
+        StopMP3();
+    }
+    LeaveCriticalSection(&section_sound_call);
+    LeaveCriticalSection(&section_MP3_change);
+}
+
+// Inside the active range, the first setting plays at two tenths of the
+// input volume. Clamp the scaled result to the Miles range.
+int soundManager::ConvertVolume(int iVolumeValue, int iVolumeType)
+{
+    int result = 0;
+    if (iVolumeType == VOLUME_TYPE_MUSIC) {
+        if (gConfig.musicOn >= 1 && gConfig.musicOn <= 10) {
+            result = iVolumeValue * (gConfig.musicOn + 1) / 10;
+            if (result < 1) {
+                result = 1;
+            }
+        }
+    } else {
+        if (gConfig.soundOn >= 1 && gConfig.soundOn <= 10) {
+            result = iVolumeValue * (gConfig.soundOn + 1) / 10;
+            if (result < 1) {
+                result = 1;
+            }
+        }
+    }
+    if (result < 0) {
+        result = 0;
+    }
+    if (result > 127) {
+        result = 127;
+    }
+    return result;
+}
+
+soundManager::soundManager()
+    : MP3Playing(0)
+{
+    status = 0;
+    memset(iLastVolume, 0, sizeof(iLastVolume));
+    memset(&m_samplesEnabled, 0, sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+    m_playSounds = 0;
+    ds = NULL;
+    bChangeSounds = 0;
+    InitializeCriticalSection(&section_sound_call);
+    InitializeCriticalSection(&section_MP3_change);
+    InitializeCriticalSection(&section_MP3_name_change);
+}
+
+// Prefer DirectSound. If the driver fails or reports emulation, switch
+// to waveOut. Further failures halve the requested sample rate.
+static HDIGDRIVER openSound()
+{
+    HDIGDRIVER driver;
+    int openResult;
+    char description[128];
+
+    AIL_set_preference(DIG_USE_WAVEOUT, 0);
+    AIL_set_preference(DIG_USE_MSS_MIXER, 1);
+    AIL_set_preference(DIG_DS_FRAGMENT_SIZE, 100);
+
+    while (g_soundSampleRate >= 11025) {
+        g_driverFormat.wf.wFormatTag = 1;
+        g_driverFormat.wf.nChannels =
+            static_cast<unsigned short>(g_soundOutputChannels);
+        g_driverFormat.wf.nSamplesPerSec = g_soundSampleRate;
+        g_driverFormat.wf.nAvgBytesPerSec =
+            g_soundSampleRate * (g_soundBitsPerSample / 8) * g_soundOutputChannels;
+        g_driverFormat.wf.nBlockAlign = static_cast<unsigned short>(
+            (g_soundBitsPerSample / 8) * g_soundOutputChannels);
+        g_driverFormat.wBitsPerSample =
+            static_cast<unsigned short>(g_soundBitsPerSample);
+
+        // Never read.
+        // Miles still obtains its window before the driver is opened.
+        HWND window = AIL_HWND();
+        openResult = AIL_waveOutOpen(&driver, NULL, -1, &g_driverFormat.wf);
+        if (!openResult) {
+            strcpy(description, "Device: ");
+            AIL_digital_configuration(
+                driver, NULL, NULL, description + strlen(description));
+            if (!AIL_get_preference(DIG_USE_WAVEOUT)
+                && strstr(description, "Emulated")) {
+                AIL_waveOutClose(driver);
+            // The fallback sets this preference a second time.
+                AIL_set_preference(DIG_USE_WAVEOUT, 1);
+                goto waveFallback;
+            }
+            return driver;
+        }
+        if (!AIL_get_preference(DIG_USE_WAVEOUT)) {
+        waveFallback:
+            AIL_set_preference(DIG_USE_WAVEOUT, 1);
+        } else {
+            g_soundSampleRate /= 2;
+            // Retail bug: tests for 8-bit output and stores 8 again.
+            // A failing 8-bit device retries forever.
+            if (g_soundSampleRate < 11025
+                && g_soundBitsPerSample == SOUND_BITS_PER_SAMPLE_8) {
+                g_soundSampleRate = 22050;
+                g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_8;
+            }
+        }
+    }
+    // Never read.
+    // The failed driver is cleared before the literal null return.
+    driver = NULL;
+    return NULL;
+}
+
+// Bind both movie decoders to the same Miles device as the game sounds.
+int soundManager::Open(int newPriority)
+{
+    m_currentTerrainMusic = 0xff;
+    memset(&m_samplesEnabled, 0,
+           sizeof(m_samplesEnabled) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
+
+    if (!gbNoSound) {
+        AIL_startup();
+        if (!gbDontTryDigital && !ds)
+            ds = openSound();
+
+        if (!ds) {
+            gConfig.soundOn = 0;
+        } else {
+            LPDIRECTSOUNDBUFFER buffer = static_cast<LPDIRECTSOUNDBUFFER>(
+                gpSoundManager->ds->lppdsb);
+            if (buffer)
+                buffer->SetVolume(0);
+            SmackSoundUseMSS(gpSoundManager->ds);
+            BinkSoundUseMiles(gpSoundManager->ds);
+        }
+        m_playSounds = 1;
+
+        AllocateSampleHandles();
+        m_samplesEnabled = 1;
+    }
+
+    id = 16;
+    priority = -1;
+    status = STATUS_ACTIVE;
+    strcpy(cMgrName, "soundManager");
+    return 0;
+}
+
+void soundManager::AllocateSampleHandles()
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+
+    int count;
+    for (count = 0; count < 12; ++count) {
+        m_sampleHandles[count] = AIL_allocate_sample_handle(ds);
+        if (!m_sampleHandles[count])
+            break;
+    }
+    m_sampleNum = count;
+    SCS[SOUND_CHANNEL_COUNT - 1].m_end = count;
+}
+
+void soundManager::Close()
+{
+    int i;
+
+    if (status != STATUS_ACTIVE)
+        return;
+
+    gpSoundManager->m_playSounds = 1;
+    gbGoSolo = false;
+    VideoShutDown();
+
+    if (!gbNoSound) {
+        for (i = 0; i < 20 && g_sampleWorkerCount > 0; ++i) {
+            DEBUG_TRACE(("Waiting %d msec for threads to close...",
+                         (i + 1) * 50));
+            Sleep(50);
+        }
+
+        EnterCriticalSection(&section_MP3_change);
+        EnterCriticalSection(&section_sound_call);
+        if (MP3stream) {
+            AIL_pause_stream(MP3stream, 1);
+            AIL_close_stream(MP3stream);
+            MP3stream = NULL;
+        }
+        for (i = 0; i < m_sampleNum; ++i)
+            AIL_end_sample(m_sampleHandles[i]);
+        m_samplesEnabled = 0;
+        AIL_serve();
+        Sleep(1);
+        AIL_shutdown();
+        LeaveCriticalSection(&section_sound_call);
+        LeaveCriticalSection(&section_MP3_change);
+    }
+
+    status = 0;
+    gbNoSound = 1;
+}
+
+int soundManager::Main(message& msg)
+{
+    return 0;
+}
+
+// Switching away from the game saves which samples were playing. When
+// the game regains focus, restart only those still stopped.
+void soundManager::ResumeSamples()
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    EnterCriticalSection(&section_sound_call);
+    for (int i = 0; i < m_sampleNum; i++)
+        if (g_sampleWasPlaying[i] && AIL_sample_status(m_sampleHandles[i]) == SMP_STOPPED)
+            AIL_resume_sample(m_sampleHandles[i]);
+    LeaveCriticalSection(&section_sound_call);
+    memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
+}
+
+void soundManager::PauseSamples()
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    EnterCriticalSection(&section_sound_call);
+    for (int i = 0; i < m_sampleNum; i++) {
+        g_sampleWasPlaying[i] = DigitalReport(m_sampleHandles[i], SAMPLE_INFO_PLAYING);
+        AIL_stop_sample(m_sampleHandles[i]);
+    }
+    LeaveCriticalSection(&section_sound_call);
+    StopMP3();
+}
+
+void soundManager::StopAllSamples(int bStopMusicToo)
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
+    EnterCriticalSection(&section_sound_call);
+    for (int i = 0; i < m_sampleNum; i++)
+        AIL_end_sample(m_sampleHandles[i]);
+    LeaveCriticalSection(&section_sound_call);
+    if (bStopMusicToo)
+        StopMP3();
+}
+
+void soundManager::StopSample(HSAMPLE inSample)
+{
+    if (gbNoSound || !ds || !inSample)
+        return;
+    EnterCriticalSection(&section_sound_call);
+    AIL_end_sample(inSample);
+    LeaveCriticalSection(&section_sound_call);
+}
+
+void soundManager::WaitSample(HSAMPLE sample, int time)
+{
+    if (time < 0)
+        time = 4000;
+    unsigned long deadline = GameTime::Get() + time;
+    while (gpSoundManager->DigitalReport(sample, SAMPLE_INFO_PLAYING)
+           && !GameTime::IsPast(deadline)) {
+        Process1WindowsMessage();
+        PollSound();
+    }
+}
+
+// Retail bug: the switch runs once per allocated slot, always on the same
+// sample. The handle comparison controls only which volume is remembered.
+void soundManager::ModifySample(HSAMPLE inSample, short sFunction, long value)
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    if (!m_samplesEnabled)
+        return;
+    int found = -1;
+    EnterCriticalSection(&section_sound_call);
+    for (int i = 0; i < m_sampleNum; i++) {
+        if (inSample == m_sampleHandles[i])
+            found = i;
+        switch (sFunction) {
+        case SAMPLE_MODIFY_SET_VOLUME:
+        case SAMPLE_MODIFY_RESTORE_VOLUME:
+            AIL_set_sample_volume(inSample, ConvertVolume(value, VOLUME_TYPE_SOUND));
+            if (found >= 0)
+                iLastVolume[found] = static_cast<short>(value);
+            break;
+        case SAMPLE_MODIFY_START:
+            AIL_start_sample(inSample);
+            break;
+        }
+    }
+    LeaveCriticalSection(&section_sound_call);
+}
+
+// Return the current volume or whether the sample is playing. Unknown
+// requests and invalid handles return zero.
+long soundManager::DigitalReport(HSAMPLE inSample, short operation)
+{
+    if (gbNoSound)
+        return 0;
+    if (!ds)
+        return 0;
+    if (!inSample)
+        return 0;
+
+    long result = 0;
+    EnterCriticalSection(&section_sound_call);
+    switch (operation) {
+    case SAMPLE_INFO_VOLUME:
+        result = AIL_sample_volume(inSample);
+        break;
+    case SAMPLE_INFO_PLAYING:
+        result = AIL_sample_status(inSample) == SMP_PLAYING;
+        break;
+    }
+    LeaveCriticalSection(&section_sound_call);
+    return result;
+}
+
+void soundManager::AdjustSoundVolumes()
+{
+    HSAMPLE handle;
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    for (int i = 1; i < m_sampleNum; i++) {
+        handle = m_sampleHandles[i];
+        if (gConfig.soundOn) {
+            if (DigitalReport(handle, SAMPLE_INFO_PLAYING))
+                ModifySample(handle, SAMPLE_MODIFY_RESTORE_VOLUME, iLastVolume[i]);
+        } else {
+            ModifySample(handle, SAMPLE_MODIFY_SET_VOLUME, 0);
+        }
+    }
+}
+
+void soundManager::AdjustMusicVolumes()
+{
+    if (gbNoSound)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    SetMusicVolume();
+}
+
+void soundManager::SwitchAmbientMusic(int newMusicFileId)
+{
+    if (newMusicFileId >= 2 && newMusicFileId <= 10)
+        StartMP3(ambientFile[newMusicFileId - 2], 0, false);
+}
+
+HSAMPLE soundManager::MemorySample(sample* sPtr)
+{
+    MemorySampleStructure* memSample;
+    HSAMPLE handle;
+    SampleChannelStruct* range;
+    int slot;
+
+    if (gbNoSound)
+        return NULL;
+    if (!ds)
+        return NULL;
+    if (!m_playSounds && !gbGoSolo)
+        return NULL;
+    if (!gConfig.soundOn)
+        return NULL;
+    if (!sPtr)
+        return NULL;
+    memSample = &sPtr->memSample;
+    if (!m_samplesEnabled || !memSample->memVolume)
+        return NULL;
+
+    // Retail bug: the no-steal check below uses the index one past the
+    // channel table, after that index has already selected a range.
+    range = &SCS[memSample->memCindex];
+    EnterCriticalSection(&section_sound_call);
+    for (slot = range->m_first; slot < range->m_end; slot++) {
+        if (AIL_sample_status(m_sampleHandles[slot]) == SMP_DONE)
+            break;
+    }
+    if (slot == range->m_end) {
+        if (memSample->memCindex == SOUND_CHANNEL_COUNT) {
+            LeaveCriticalSection(&section_sound_call);
+            return NULL;
+        }
+        // Retail bug: wrapping resets both slot and m_next. For example,
+        // a full 2..5 group steals slots 2, 3, 4, 2, 2, 3, 4, ...
+        slot = range->m_next++;
+        if (range->m_next >= range->m_end)
+            slot = range->m_next = range->m_first;
+        StopSample(m_sampleHandles[slot]);
+    }
+
+    handle = m_sampleHandles[slot];
+    iLastVolume[slot] = static_cast<short>(memSample->memVolume);
+    AIL_init_sample(handle);
+    AIL_set_sample_file(handle, memSample->m_data, 0);
+    AIL_set_sample_loop_count(handle, memSample->memLooping);
+    if (gConfig.soundOn)
+        AIL_set_sample_volume(handle, ConvertVolume(memSample->memVolume, VOLUME_TYPE_SOUND));
+    else
+        AIL_set_sample_volume(handle, 0);
+    AIL_start_sample(handle);
+    memSample->memHSample = handle;
+    LeaveCriticalSection(&section_sound_call);
+
+    gpSoundManager->service_sounds();
+    return handle;
+}
+
+int soundManager::MusicPlaying()
+{
+    if (gbNoSound)
+        return 0;
+    return MP3Playing;
+}
+
+void ClearMemSample(SAMPLE2 sample2)
+{
+    if (sample2.resSample && !bInShutDown) {
+        gpSoundManager->StopSample(sample2.playSample);
+        ResourceManager::Dispose(sample2.resSample);
+    }
+    // Never read.
+    // The sample pair was passed by value.
+    sample2.resSample = NULL;
+}
+
+SAMPLE2 LoadPlaySample(const char* cSampleName)
+{
+    SAMPLE2 memSample;
+    if (!cSampleName)
+        return NULL_SAMPLE2;
+    memSample.resSample = ResourceManager::GetSample(cSampleName);
+    if (!memSample.resSample)
+        return NULL_SAMPLE2;
+    memSample.resSample->memSample.memCindex = 2;
+    memSample.playSample = gpSoundManager->MemorySample(memSample.resSample);
+    return memSample;
+}
+
+void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
+{
+    if (iMilliWait < 0)
+        iMilliWait = 4000;
+    unsigned long lWaitTil = GameTime::Get() + iMilliWait;
+    if (sample2.playSample) {
+        while (gpSoundManager->DigitalReport(
+                   sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
+               && !GameTime::IsPast(lWaitTil)) {
+            Process1WindowsMessage();
+            PollSound();
+        }
+    }
+    ClearMemSample(sample2);
+}
+
+// Worker entry point for launch_sample.
+static void __cdecl waitEndSampleThread(void* arglist);
+
+void launch_sample(const char* sample_name, int max_time, int channel)
+{
+    if (gbNoSound)
+        return;
+    if (!gpSoundManager->ds)
+        return;
+    if (gpSoundManager->m_playSounds == 0 && !gbGoSolo)
+        return;
+    if (!gConfig.soundOn)
+        return;
+    if (!sample_name)
+        return;
+    if (max_time < 0)
+        max_time = 10000;
+    LaunchedSample* launched = new LaunchedSample;
+    launched->m_sample2.resSample = ResourceManager::GetSample(sample_name);
+    launched->m_maxTime = max_time;
+    if (!launched->m_sample2.resSample) {
+        delete launched;
+        return;
+    }
+    launched->m_sample2.resSample->memSample.memCindex = channel;
+    launched->m_sample2.playSample =
+        gpSoundManager->MemorySample(launched->m_sample2.resSample);
+    gpSoundManager->service_sounds();
+    if (!bInShutDown)
+        _beginthread(waitEndSampleThread, 0, launched);
+}
+
+// Check for shutdown before querying the device, then wait in tenths of
+// a second. Even a failed playback request needs its resource released.
+static void __cdecl waitEndSampleThread(void* arglist)
+{
+    ++g_sampleWorkerCount;
+    LaunchedSample* launched = static_cast<LaunchedSample*>(arglist);
+    int elapsed = 0;
+    if (launched->m_sample2.playSample) {
+        while (!bInShutDown && gpSoundManager->DigitalReport(
+                   launched->m_sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)
+               && elapsed < launched->m_maxTime) {
+            Sleep(100);
+            elapsed += 100;
+        }
+    }
+    ClearMemSample(launched->m_sample2);
+    delete launched;
+    --g_sampleWorkerCount;
+    _endthread();
+}
+
+// Service the Miles driver and, during normal playback, the music stream.
+void soundManager::service_sounds()
+{
+    EnterCriticalSection(&section_sound_call);
+    AIL_serve();
+    if (MP3stream) {
+        if (gpSoundManager->MP3Playing) {
+            if (!bInShutDown)
+                AIL_service_stream(MP3stream, 1);
+        }
+    }
+    Sleep(1);
+    LeaveCriticalSection(&section_sound_call);
+}
+
+void __cdecl ProcessMP3Stop(void* nothing)
+{
+    gpSoundManager->ThreadStopMP3();
+    _endthread();
+}
+
+// Get the saved position for this track and seek the open stream to it.
+void GetMP3Position()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+    for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+            AIL_set_stream_position(
+                MP3stream, g_savedMp3ResumePositions[slot].m_position);
+            break;
+        }
+    }
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+}
+
+// Never called. Reopen the current stream and fade up to nine tenths of
+// its volume. ResumeStream queues ProcessStopAndPlayMP3 instead.
+void __cdecl ThreadResumeStream(void* nothing)
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    if (MP3stream && !bInShutDown && currentStream[0]) {
+        EnterCriticalSection(&gpSoundManager->section_sound_call);
+        char filename[100];
+        sprintf(filename, "mp3\\%s.mp3", currentStream);
+        MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
+        if (MP3stream) {
+            AIL_set_stream_volume(MP3stream, 0);
+            gpSoundManager->MP3Playing = 1;
+            AIL_service_stream(MP3stream, 1);
+            GetMP3Position();
+            AIL_start_stream(MP3stream);
+            float volume = static_cast<float>(
+                gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC));
+            if (volume != 0.0f) {
+                float currentVolume = 0.0f;
+                for (int step = 1; step < 10; ++step) {
+                    if (bInShutDown)
+                        break;
+                    currentVolume += volume / 10.0f;
+                    AIL_set_stream_volume(MP3stream, static_cast<int>(currentVolume));
+                    AIL_serve();
+                    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+                    Sleep(100);
+                    EnterCriticalSection(&gpSoundManager->section_sound_call);
+                }
+            }
+        }
+        LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    }
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+    _endthread();
+}
+
+// A request can change while the previous track fades. Recheck the
+// pending name before taking it. A loop count of zero means play forever.
+//
+//   StartMP3  ---+                 +--> restore position, fade in (zero)
+//                +--> waiting ---> current
+//   ResumeStream-+                 +--> play at full volume (fixed count)
+void __cdecl ProcessStopAndPlayMP3(void* nothing)
+{
+    char temp[100];
+    EnterCriticalSection(&gpSoundManager->section_MP3_change);
+    int volume = gpSoundManager->ConvertVolume(127, VOLUME_TYPE_MUSIC);
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    if (!waitingStream[0]) {
+        LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+        LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+        _endthread();
+        return;
+    }
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+
+    gpSoundManager->ThreadStopMP3();
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+    if (!bInShutDown && MP3stream)
+        AIL_close_stream(MP3stream);
+    MP3stream = NULL;
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    if (!waitingStream[0]) {
+        LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+        LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+        _endthread();
+        return;
+    }
+
+    strcpy(currentStream, waitingStream);
+    currentLoop = waitingLoop;
+    sprintf(temp, "mp3\\%s.mp3", waitingStream);
+    waitingStream[0] = 0;
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+
+    if (volume && !bInShutDown) {
+        gpSoundManager->MP3Playing = 1;
+        EnterCriticalSection(&gpSoundManager->section_sound_call);
+        MP3stream = AIL_open_stream(gpSoundManager->ds, temp, 0);
+        if (MP3stream && !bInShutDown && gbForegroundApp) {
+            AIL_set_stream_volume(
+                MP3stream, currentLoop ? volume : 0);
+            AIL_set_stream_loop_count(MP3stream, currentLoop);
+            AIL_service_stream(MP3stream, 1);
+
+            if (!currentLoop) {
+                GetMP3Position();
+            }
+
+            if (!bInShutDown)
+                AIL_start_stream(MP3stream);
+
+            if (!currentLoop) {
+                float currentVolume = 0.0f;
+                for (int step = 1; step < 10; ++step) {
+                    if (bInShutDown)
+                        break;
+                    currentVolume += static_cast<float>(volume) / 10.0f;
+                    AIL_set_stream_volume(
+                        MP3stream, static_cast<int>(currentVolume));
+                    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+                    Sleep(100);
+                    EnterCriticalSection(&gpSoundManager->section_sound_call);
+                }
+                if (!bInShutDown)
+                    AIL_set_stream_volume(MP3stream, volume);
+            }
+        }
+        LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    }
+    LeaveCriticalSection(&gpSoundManager->section_MP3_change);
+    _endthread();
+}
+
+// Queue the same track with its original loop count.
+void soundManager::ResumeStream()
+{
+    EnterCriticalSection(&section_MP3_name_change);
+    if (currentStream[0] != 0 && !bInShutDown) {
+        strcpy(waitingStream, currentStream);
+        waitingLoop = currentLoop;
+        LeaveCriticalSection(&section_MP3_name_change);
+        EnterCriticalSection(&section_sound_call);
+        AIL_serve();
+        LeaveCriticalSection(&section_sound_call);
+        if (!bInShutDown)
+            _beginthread(ProcessStopAndPlayMP3, 0, NULL);
+    } else {
+        LeaveCriticalSection(&section_MP3_name_change);
+    }
+}
+
+void SaveMP3Position()
+{
+    EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
+    EnterCriticalSection(&gpSoundManager->section_sound_call);
+
+    int slot;
+    for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
+        if (strcmp(g_savedMp3ResumePositions[slot].m_name, currentStream) == 0) {
+            g_savedMp3ResumePositions[slot].m_position =
+                AIL_stream_position(MP3stream);
+            break;
+        }
+    }
+    // Retail bug: the 51st distinct track overruns the saved positions.
+    if (slot == g_mp3ResumePositionCount) {
+        strcpy(g_savedMp3ResumePositions[slot].m_name, currentStream);
+        g_savedMp3ResumePositions[slot].m_position =
+            AIL_stream_position(MP3stream);
+        ++g_mp3ResumePositionCount;
+    }
+
+    LeaveCriticalSection(&gpSoundManager->section_sound_call);
+    LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
+}
+
+void soundManager::StartMP3(const char* filename, int loopCount, bool bStopSamples)
+{
+    if (gbNoSound)
+        return;
+    if (!ds)
+        return;
+    if (m_playSounds == 0 && !gbGoSolo)
+        return;
+    if (!gConfig.musicOn)
+        return;
+
+    EnterCriticalSection(&section_MP3_name_change);
+    if (strcmp(filename, waitingStream) != 0) {
+        if (strcmp(filename, currentStream) == 0) {
+            LeaveCriticalSection(&section_MP3_name_change);
+            EnterCriticalSection(&section_sound_call);
+            int streamStatus = AIL_stream_status(MP3stream);
+            LeaveCriticalSection(&section_sound_call);
+            if (streamStatus != SMP_PLAYING) {
+                if (bStopSamples)
+                    StopAllSamples(1);
+                ResumeStream();
+            }
+        } else {
+            strcpy(waitingStream, filename);
+            waitingLoop = loopCount;
+            LeaveCriticalSection(&section_MP3_name_change);
+            if (bStopSamples)
+                StopAllSamples(0);
+            EnterCriticalSection(&section_sound_call);
+            AIL_serve();
+            Sleep(1);
+            LeaveCriticalSection(&section_sound_call);
+            if (!bInShutDown)
+                _beginthread(ProcessStopAndPlayMP3, 0, NULL);
+        }
+    } else {
+        LeaveCriticalSection(&section_MP3_name_change);
+    }
+}
+
+void soundManager::StopMP3()
+{
+    EnterCriticalSection(&section_MP3_change);
+    EnterCriticalSection(&section_sound_call);
+    if (MP3stream && AIL_stream_status(MP3stream) == SMP_PLAYING) {
+        AIL_serve();
+        Sleep(5);
+        if (!bInShutDown)
+            _beginthread(ProcessMP3Stop, 0, NULL);
+    }
+    LeaveCriticalSection(&section_sound_call);
+    LeaveCriticalSection(&section_MP3_change);
+}
+
+void soundManager::ThreadStopMP3()
+{
+    EnterCriticalSection(&section_MP3_change);
+    EnterCriticalSection(&section_sound_call);
+    if (MP3stream && MP3Playing && !bInShutDown) {
+        SaveMP3Position();
+
+        float originalVolume =
+            static_cast<float>(AIL_stream_volume(MP3stream));
+        if (originalVolume != 0.0f) {
+            float currentVolume = originalVolume;
+            for (int step = 1; step < 10; ++step) {
+                if (bInShutDown)
+                    break;
+                currentVolume -= originalVolume / 10.0f;
+                AIL_set_stream_volume(
+                    MP3stream, static_cast<int>(currentVolume));
+                LeaveCriticalSection(&section_sound_call);
+                Sleep(100);
+                EnterCriticalSection(&section_sound_call);
+            }
+        }
+        if (!bInShutDown)
+            AIL_pause_stream(MP3stream, 1);
+    }
+    MP3Playing = 0;
+    LeaveCriticalSection(&section_sound_call);
+    LeaveCriticalSection(&section_MP3_change);
+}

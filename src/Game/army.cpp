@@ -1,0 +1,4069 @@
+#include "va.h"
+#include "terrain.h"
+#include "struct.h"
+#include "includes.h"
+
+#include <algorithm>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "creaturetype.h"
+#include "army.h"
+
+#include "armygrp.h"
+#include "resourcemanager.h"
+#include "sample.h"
+#include "soundmgr.h"
+#include "bitmap16.h"
+#include "cspriteframe.h"
+#include "csprite.h"
+#include "hexcell.h"
+#include "cmbtmgr.h"
+#include "drawing.h"
+#include "combatwindow.h"
+#include "findpath.h"
+#include "font.h"
+#include "game.h"
+#include "hero.h"
+#include "herospec.h"
+#include "global.h"
+#include "kb.h"
+#include "misc.h"
+#include "monframeinfo.h"
+#include "palette.h"
+#include "path.h"
+#include "prefs.h"
+#include "textresource.h"
+#include "town.h"
+#include "townmgr.h"
+#include "winmgr.h"
+
+int giWalkingFrom = -1;
+int giWalkingFrom2 = -1;
+int giWalkingTo = -1;
+int giWalkingTo2 = -1;
+// Walk around both halves of a double-wide creature in ring order.
+// The order lists the eight directions clockwise from 0, with 7 after
+// 2 and 6 after 5 (see get_clockwise); the index is its inverse, each
+// direction's place on that ring.
+long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
+long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
+int giWalkingYMod = 0;
+
+#ifdef min
+#undef min
+#endif
+#ifdef max
+#undef max
+#endif
+
+army::army()
+{
+    stdIcon = NULL;
+    missileIcon = NULL;
+    image_height = 0;
+    gridIndex = 0;
+    for (int i = 0; i < MAX_SAMPLES; i++) {
+        armySample[i] = NULL;
+    }
+    groupToAttack = -1;
+    indexToAttack = -1;
+    attackLimit = 0;
+    targetCellIndex = 0;
+    yModify = NULL;
+    bShowTroopCount = true;
+    ySpecialMod = 0;
+    xSpecialMod = 0;
+    retaliationCount = 1;
+    IsMoving = false;
+    LetsPretendImNotHere = false;
+}
+
+army::~army()
+{
+}
+
+// Royal griffins use a large fixed count for unlimited retaliation.
+void army::set_retaliation_count()
+{
+    retaliationCount = 1;
+    if (armyType == eCreatureGriffin)
+        retaliationCount++;
+    if (armyType == eCreatureRoyalGriffin)
+        retaliationCount = 5000;
+    if (spellInfluence[eSpellCounterstroke])
+        retaliationCount += counterstrokeBonus;
+    if (Is(creatureSiegeWeapon))
+        retaliationCount = 0;
+}
+
+void army::play_sample(army::TSampleID id)
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    if (armySample[id])
+        gpSoundManager->MemorySample(armySample[id]);
+}
+
+void army::stop_sample(army::TSampleID id)
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    if (armySample[id])
+        gpSoundManager->StopSample(armySample[id]->memSample.memHSample);
+}
+
+void army::WaitSample(army::TSampleID which)
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    if (armySample[which])
+        gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
+}
+
+// Reset transient combat state before assigning this stack to a battle.
+void army::InitClean()
+{
+    for (int i = 0; i < MAX_SAMPLES; i++) {
+        armySample[i] = NULL;
+    }
+    iRoundsLeftBeforeVanish = -1;
+    numSpellInfluences = 0;
+    memset(spellInfluence, 0, sizeof(spellInfluence));
+    SpellInfluenceQueue.clear();
+    iLastFidgetTime = GameTime::Get();
+    stdIcon = NULL;
+    image_height = 0;
+    bShowPowEffect = false;
+    reset_this_round = false;
+    iPostPowSpellToCast = eSpellNone;
+    iMirrorSourceIndex = -1;
+    iMirrorDestIndex = -1;
+    origPos = -1;
+    numTroopsToShowOverride = -1;
+    joustBonus = 0;
+    is_area_effect_target = false;
+    aura_sources.clear();
+    aura_clients.clear();
+}
+
+void army::initialize(TCreatureType type, long number, const hero* owner,
+                      long new_group, long new_index, long new_grid_index)
+{
+    InitClean();
+    armyType = type;
+    numTroops = number;
+    iDrawPriority = combatManager::DP_NORMAL;
+    sMonInfo = akCreatureTypeTraits[type];
+    sMonInfo.townType = gpGame->get_creature_alignment(type);
+    if (owner != NULL)
+        owner->applyCreatureStatBonuses(type, &sMonInfo);
+    if (gpCombatManager->m_magicTerrain
+            != MAGIC_TERRAIN_CURSED_GROUND
+        && townManager::GetNativeTerrain(sMonInfo.townType)
+               == gpCombatManager->combatTerrain)
+        OnNativeTerrain = true;
+    else
+        OnNativeTerrain = false;
+    if (OnNativeTerrain) {
+        if (!Is(creatureSiegeWeapon))
+            sMonInfo.speed++;
+        sMonInfo.attackSkill++;
+        sMonInfo.defenseSkill++;
+    }
+    numTroopsBattleResurrected = 0;
+    facing = 1 - new_group;
+    currFrameType = cs_wait;
+    currFrameIndex = 0;
+    iLuckStatus = 0;
+    groupToAttack = -1;
+    indexToAttack = -1;
+    bShowAttackFrames = false;
+    residualDamage = 0;
+    residualBlindness = false;
+    residualParalyze = false;
+    bAllUnitsKilled = false;
+    bSomeUnitsDamaged = false;
+    show_fire_shield = false;
+    group = new_group;
+    index = new_index;
+    gridIndex = new_grid_index;
+    origNumTroops = numTroops;
+    origSpeed = sMonInfo.speed;
+    origHitPoints = sMonInfo.hitPoints;
+    poison_penalty = 1.0f;
+}
+
+// Register the aura before setting up retaliation.
+void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
+                int inIndex, int iGridIndex, int iOrigPos)
+{
+    initialize(TCreatureType(armyId), newNumTroops, owner, side, inIndex,
+               iGridIndex);
+    if (gpCombatManager->ValidHex(gridIndex)) {
+        hexcell* cell = &gpCombatManager->cell[gridIndex];
+        cell->armyGroup = static_cast<signed char>(group);
+        cell->armyIndex = static_cast<signed char>(index);
+        cell->partOfDouble = -1;
+        if (Is(creatureDoubleWide)) {
+            hexcell& back_cell =
+                gpCombatManager->cell[gridIndex + OffsetToFront(-1)];
+            back_cell.armyGroup = static_cast<signed char>(group);
+            back_cell.armyIndex = static_cast<signed char>(index);
+            back_cell.partOfDouble = facing != 0;
+            cell->partOfDouble = facing == 0;
+        }
+        add_aura();
+    }
+    origPos = iOrigPos;
+    set_retaliation_count();
+}
+
+void army::LoadResources()
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+
+    sMonFrameInfo = gMonFrameInfo[armyType];
+    origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
+
+    if (!Is(creatureSiegeWeapon)) {
+        sprintf(gText, "%smove.82M",
+                sMonInfo.cSamplePrefix);
+        armySample[WALK_SAMPLE] = ResourceManager::GetSample(gText);
+    } else {
+        armySample[WALK_SAMPLE] = NULL;
+    }
+
+    if (armyType == eCreatureBallista)
+        sprintf(gText, "%sshot.82M",
+                sMonInfo.cSamplePrefix);
+    else if (Is(creatureSiegeWeapon))
+        sprintf(gText, "%swnce.82M",
+                sMonInfo.cSamplePrefix);
+    else
+        sprintf(gText, "%sattk.82M",
+                sMonInfo.cSamplePrefix);
+    armySample[ATTACK_SAMPLE] = ResourceManager::GetSample(gText);
+
+    sprintf(gText, "%swnce.82M",
+            sMonInfo.cSamplePrefix);
+    armySample[WINCE_SAMPLE] = ResourceManager::GetSample(gText);
+
+    sprintf(gText, "%skill.82M",
+            sMonInfo.cSamplePrefix);
+    armySample[DIE_SAMPLE] = ResourceManager::GetSample(gText);
+
+    if (Is(creatureSiegeWeapon))
+        sprintf(gText, "%swnce.82M",
+                sMonInfo.cSamplePrefix);
+    else
+        sprintf(gText, "%sdfnd.82M",
+                sMonInfo.cSamplePrefix);
+    armySample[DEFEND_SAMPLE] = ResourceManager::GetSample(gText);
+
+    if (Is(creatureShootingArmy) || armyType == eCreatureCaliph
+        || armyType == eCreatureOgreMage) {
+        sprintf(gText, "%sshot.82M",
+                sMonInfo.cSamplePrefix);
+        armySample[SHOOT_SAMPLE] = ResourceManager::GetSample(gText);
+    } else {
+        armySample[SHOOT_SAMPLE] = NULL;
+    }
+
+    if (armyType == eCreatureVampire
+        || armyType == eCreatureNosferatu
+        || armyType == eCreatureDevil
+        || armyType == eCreatureArchDevil) {
+        sprintf(gText, "%sext1.82M",
+                sMonInfo.cSamplePrefix);
+        armySample[PRE_WALK_SAMPLE] = ResourceManager::GetSample(gText);
+        sprintf(gText, "%sext2.82M",
+                sMonInfo.cSamplePrefix);
+        armySample[POST_WALK_SAMPLE] = ResourceManager::GetSample(gText);
+    } else {
+        armySample[PRE_WALK_SAMPLE] = NULL;
+        armySample[POST_WALK_SAMPLE] = NULL;
+    }
+
+    for (int i = 0; i < MAX_SAMPLES; i++) {
+        if (armySample[i]) {
+            armySample[i]->memSample.memVolume = 64;
+            armySample[i]->memSample.memCindex = 3;
+            armySample[i]->memSample.memLooping = i != WALK_SAMPLE;
+        }
+    }
+
+    stdIcon = ResourceManager::GetSprite(akCreatureTypeTraits[armyType]
+                                             .m_sprite_name);
+    image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
+
+    if (Is(creatureShootingArmy)) {
+        const char* missileName;
+        switch (armyType) {
+        case eCreatureLightCrossbowman:
+        case eCreatureHeavyCrossbowman:
+            missileName = "plcbowx.def";
+            break;
+        case eCreatureMonk:
+        case eCreatureZealot:
+            missileName = "cprzeax.def";
+            break;
+        case eCreatureWoodElf:
+        case eCreatureGrandElf:
+        case eCreatureSharpshooter:
+            missileName = "pelfx.def";
+            break;
+        case eCreatureMasterGremlin:
+            missileName = "cprgre.def";
+            break;
+        case eCreatureMage:
+        case eCreatureArchMage:
+        case eCreatureEnchanter:
+            missileName = "pmagex.def";
+            break;
+        case eCreatureHalfling:
+            missileName = "Phalf.def";
+            break;
+        case eCreatureGreaterTitan:
+            missileName = "cprgtix.def";
+            break;
+        case eCreatureGog:
+        case eCreatureMagog:
+            missileName = "cprgogx.def";
+            break;
+        case eCreatureLich:
+        case eCreaturePowerLich:
+            missileName = "PLICH.def";
+            break;
+        case eCreatureMedusa:
+        case eCreatureMedusaQueen:
+            missileName = "pmedusx.def";
+            break;
+        case eCreatureOrc:
+        case eCreatureOrcChieftain:
+            missileName = "porchx.def";
+            break;
+        case eCreatureCyclops:
+        case eCreatureCyclopsLord:
+            missileName = "PCYCLBX.def";
+            break;
+        case eCreaturePrimitiveLizardman:
+        case eCreatureAdvancedLizardman:
+            missileName = "pplizax.def";
+            break;
+        case eCreatureBallista:
+            missileName = "SMBalx.def";
+            break;
+        case eCreatureCatapult:
+            missileName = "SMCatx.def";
+            break;
+        case eCreatureBeholder:
+        case eCreatureEvilEye:
+            missileName = "pmagex.def";
+            break;
+        case eCreatureIceElemental:
+            missileName = "PiceE.def";
+            break;
+        case eCreatureStormElemental:
+            missileName = "cprgtix.def";
+            break;
+        }
+        missileIcon = ResourceManager::GetSprite(missileName);
+    } else {
+        missileIcon = NULL;
+    }
+}
+
+void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
+                   const town* ownerTown, const hero* otherHero,
+                   const armyGroup* otherGroup, TSpecialTerrainType magicTerrain)
+{
+    int luck = 0;
+    if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
+        // Cursed ground cancels luck.
+    } else if ((ownerHero && ownerHero->IsWieldingArtifact(
+                    eArtifactHourglassOfTheEvilHour))
+               || (otherHero && otherHero->IsWieldingArtifact(
+                    eArtifactHourglassOfTheEvilHour))) {
+        // The Hourglass of the Evil Hour on either side cancels it too.
+    } else {
+        if (ownerGroup) {
+            luck += ownerGroup->GetLuck(
+                ownerHero, ownerTown, otherHero, otherGroup, false, false);
+        }
+        if (spellInfluence[eSpellFortune])
+            luck += fortuneBonus;
+        if (spellInfluence[eSpellMisfortune])
+            luck -= misfortunePenalty;
+
+        if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
+            if (classifyTownAlignment(sMonInfo.townType)
+                == moralAlignmentNeutral)
+                luck += 2;
+        }
+
+        if (armyType == eCreatureHalfling && luck < 1)
+            luck = 1;
+    }
+    iLuck = luck;
+}
+
+// Windows passes a separate flag for the Angelic Alliance.
+void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
+                     const town* ownerTown, const hero* otherHero,
+                     const armyGroup* otherGroup, TSpecialTerrainType magicTerrain,
+                     bool hasAngelicAlliance)
+{
+    int morale = 0;
+    if (magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
+        // Cursed ground cancels morale.
+    } else if (Is(creatureNoMorale)) {
+        // Undead, elementals and the like have none either.
+    } else {
+        if (ownerGroup) {
+            morale += ownerGroup->GetMorale(
+                ownerHero, ownerTown, otherHero, otherGroup, false,
+                hasAngelicAlliance, false);
+        }
+        if (spellInfluence[eSpellMirth])
+            morale += mirthBonus;
+        if (spellInfluence[eSpellSorrow])
+            morale -= sorrowPenalty;
+
+        if (magicTerrain == MAGIC_TERRAIN_HOLY_GROUND) {
+            int alignment = classifyTownAlignment(sMonInfo.townType);
+            if (alignment == moralAlignmentGood)
+                ++morale;
+            else if (alignment == moralAlignmentEvil)
+                --morale;
+        } else if (magicTerrain == MAGIC_TERRAIN_EVIL_FOG) {
+            int alignment = classifyTownAlignment(sMonInfo.townType);
+            if (alignment == moralAlignmentGood)
+                --morale;
+            else if (alignment == moralAlignmentEvil)
+                ++morale;
+        }
+
+        if ((armyType == eCreatureMinotaur
+             || armyType == eCreatureMinotaurKing)
+            && morale < 1) {
+            morale = 1;
+        }
+        if (ownerHero
+            && ownerHero->IsWieldingArtifact(
+                eArtifactSpiritOfOppression)
+            && morale > 0) {
+            morale = 0;
+        }
+        if (otherHero
+            && otherHero->IsWieldingArtifact(
+                eArtifactSpiritOfOppression)
+            && morale > 0) {
+            morale = 0;
+        }
+    }
+    iMorale = morale;
+}
+
+// Interpolate the walking position and tint the creature's palette for
+// the current effects. Draw the count box on the side with room for it.
+// The hue reflects the balance of helpful and harmful spells.
+//
+// Never read.
+// The initial value of selected.
+void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
+{
+    if (gpCombatManager->bBattleOver != 0)
+        return;
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    int selected = 0;
+    int powX;
+    int powY;
+
+    y += ySpecialMod;
+    x += xSpecialMod;
+    if (currFrameType == cs_walk && !Is(creatureFlyingArmy)) {
+        long stepY;
+        long stepX;
+        int numFrames = stdIcon->GetNumFrames(currFrameType);
+        stepY = currFrameIndex * COMBAT_HEX_ROW_STEP / numFrames;
+        stepX = currFrameIndex * COMBAT_HEX_WIDTH / numFrames;
+        switch (walkDirection) {
+        case COMBAT_DIRECTION_NORTHEAST:
+            x += stepX / 2;
+            y -= stepY;
+            giWalkingYMod = -stepY;
+            break;
+        case COMBAT_DIRECTION_EAST:
+            x += stepX;
+            break;
+        case COMBAT_DIRECTION_SOUTHEAST:
+            x += stepX / 2;
+            y += stepY;
+            giWalkingYMod = stepY;
+            break;
+        case COMBAT_DIRECTION_SOUTHWEST:
+            x -= stepX / 2;
+            y += stepY;
+            giWalkingYMod = stepY;
+            break;
+        case COMBAT_DIRECTION_WEST:
+            x -= stepX;
+            break;
+        case COMBAT_DIRECTION_NORTHWEST:
+            x -= stepX / 2;
+            y -= stepY;
+            giWalkingYMod = -stepY;
+            break;
+        case COMBAT_DIRECTION_WIDE_UPPER:
+            y -= stepY;
+            giWalkingYMod = -stepY;
+            break;
+        case COMBAT_DIRECTION_WIDE_LOWER:
+            y += stepY;
+            giWalkingYMod = stepY;
+            break;
+        }
+    }
+
+    if (bNumBoxOnly == 0) {
+        int iFrameColor = 0;
+        if (gpCombatManager->highlighterOn != 0
+            && gridIndex == gpCombatManager->highlighterIndex)
+            iFrameColor = 0x70;
+        if (gpCombatManager->m_selectorArmy == this)
+            iFrameColor = 0x60;
+        if (is_area_effect_target)
+            iFrameColor = 0x70;
+
+        TPalette16 save_palette;
+        bool palette_was_modified = false;
+        if (Is(creatureRedColoring)) {
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustHSV(0, PaletteEffect, 1.0f + PaletteEffect,
+                             1.0f + PaletteEffect);
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            palette_was_modified = true;
+        } else if (Is(creatureGreyColoring)) {
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustSaturation(PaletteEffect);
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            palette_was_modified = true;
+        } else if (spellInfluence[eSpellStoneGaze] > 0) {
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.Gray();
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            palette_was_modified = true;
+        } else if (Is(creatureClone)) {
+            memcpy(save_palette.Palette, stdIcon->GetPalette(), sizeof(save_palette.Palette));
+            TPalette16 modified_palette(stdIcon->GetPalette());
+            modified_palette.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
+            memcpy(stdIcon->GetPalette(), modified_palette.Palette, sizeof(modified_palette.Palette));
+            palette_was_modified = true;
+        }
+
+        int ulx;
+        if (facing == FACING_LEFT)
+            ulx = x - (stdIcon->GetWidth() - OFFSET_X);
+        else
+            ulx = x - OFFSET_X;
+        long drawY = y - OFFSET_Y;
+        gpCombatManager->DrawCreature(
+            stdIcon, currFrameType, currFrameIndex, ulx, drawY, NULL,
+            gridIndex, facing == 0, gGamePalette->Palette[iFrameColor]);
+
+        if (palette_was_modified)
+            memcpy(stdIcon->GetPalette(), save_palette.Palette, sizeof(save_palette.Palette));
+    }
+
+    if (gpCombatManager->ComputeExtentOnly != 0
+        || (!Is(creatureDead) && !Is(creatureSiegeWeapon) && !IsMoving
+            && (currFrameType == cs_wait
+                || currFrameType == cs_fidget))) {
+        const int NUMBOX_WIDTH = 30;
+        const int NUMBOX_HEIGHT = 15;
+        long xoff;
+        int yoff;
+        int hex_off = 1;
+        if (facing == FACING_LEFT) {
+            xoff = COMBAT_HEX_WIDTH / 2 + NUMBOX_WIDTH;
+            yoff = -2 * NUMBOX_HEIGHT;
+        } else {
+            xoff = COMBAT_HEX_WIDTH / 2;
+            yoff = -NUMBOX_HEIGHT;
+        }
+        if (Is(creatureDoubleWide)) {
+            xoff += COMBAT_HEX_WIDTH;
+            ++hex_off;
+        }
+        long neighborIndex = gridIndex + (facing == 0 ? -hex_off : hex_off);
+        if ((gpCombatManager->cell[neighborIndex].HasArmy()
+             && !gpCombatManager->cell[neighborIndex].get_army()->IsMoving)
+            || (gpCombatManager->cell[neighborIndex].attributes & hexcell::IS_BLOCKED)) {
+            xoff -= (COMBAT_HEX_WIDTH + NUMBOX_WIDTH) / 2;
+            yoff = -NUMBOX_HEIGHT;
+        } else {
+            xoff += sMonFrameInfo.iExtraNumTroopsXOffset;
+        }
+        long numboxX = x + (facing == 0 ? -xoff : xoff);
+        long numboxY = y + yoff;
+        if (gpCombatManager->DrawObject(
+                gpCombatManager->NumberWindow, numboxX, numboxY)) {
+            if (numSpellInfluences == 0) {
+                gpWindowManager->screenBitmap->Colorize(
+                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9, 0.75f, 0.8f);
+            } else {
+                gpWindowManager->screenBitmap->Colorize(
+                    numboxX + 1, numboxY + 1, NUMBOX_WIDTH - 2, 9,
+                    static_cast<float>(ComputeKarma() * 0.1667f + 0.1667f),
+                    0.8f);
+            }
+            char text[10];
+            sprintf(text,
+                    "%d",
+                    numTroopsToShowOverride != -1 ? numTroopsToShowOverride
+                                                  : numTroops);
+            tinyFont->DrawBoundedString(
+                text, gpWindowManager->screenBitmap, numboxX,
+                numboxY, NUMBOX_WIDTH, NUMBOX_HEIGHT, font::WHITE, 1, -1);
+        }
+    }
+
+    if (bShowPowEffect != 0 && bNumBoxOnly == 0) {
+        if (gpCombatManager->gCurSpellEffectFrame
+            < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
+            switch (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
+                        .m_flags
+                    & 0xf) {
+            case SPELL_EFFECT_PLACE_BOTTOM:
+                powX = MidX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = BottomY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
+                break;
+            case SPELL_EFFECT_PLACE_CENTERED:
+                powX = MidX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = MidY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
+                break;
+            case SPELL_EFFECT_PLACE_ABOVE:
+                powX = MidX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
+                powY = TopY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
+                break;
+            case SPELL_EFFECT_PLACE_FLANK:
+                powX = FrontX();
+                if (facing == FACING_LEFT)
+                    powX -= gpCombatManager->gCurLoadedSpellIcon->GetWidth();
+                powY = MidY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
+                break;
+            }
+            gpCombatManager->DrawSpellEffect(
+                gpCombatManager->gCurLoadedSpellIcon,
+                gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,
+                (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
+                     .m_flags
+                 & 0x100)
+                    != 0);
+        }
+    }
+}
+
+// Ignore spells with zero karma when normalizing the total.
+double army::ComputeKarma() const
+{
+    if (numSpellInfluences == 0)
+        return 0.0;
+    long sum = 0;
+    long absSum = 0;
+    for (long i = 0; i < kNumSpellsAndCreatureEffects; i++) {
+        if (spellInfluence[i] != 0) {
+            sum += akSpellTraits[i].m_karma;
+            absSum += abs(akSpellTraits[i].m_karma);
+        }
+    }
+    if (absSum == 0)
+        return 0.0;
+    return sum / static_cast<double>(absSum);
+}
+
+// Each neighbor can appear only once in an aura or binding list.
+bool add_item(army_array& array, army* arg)
+{
+    if (std::find(array.begin(), array.end(), arg) == array.end()) {
+        array.push_back(arg);
+        return true;
+    }
+    return false;
+}
+
+// Remove the last occurrence.
+void erase_item(army_array& array, const army* arg)
+{
+    unsigned i = array.size();
+    while (i-- != 0) {
+        if (array[i] == arg) {
+            array.erase(array.begin() + i);
+            return;
+        }
+    }
+}
+
+// For each unicorn, link its controller's allies to it in both directions.
+void army::add_aura()
+{
+    long count;
+    if (Is(creatureDoubleWide))
+        count = 8;
+    else
+        count = 6;
+
+    while (count-- > 0) {
+        long hex = get_adjacent_hex(count);
+        if (gpCombatManager->ValidHex(hex)) {
+            army* other = gpCombatManager->cell[hex].get_army();
+            if (other
+                && (other->armyType == eCreatureUnicorn
+                    || other->armyType == eCreatureWarUnicorn)
+                && other->get_controlling_side() == get_owning_side()
+                && !other->Is(creatureDead)) {
+                add_item(other->aura_clients, this);
+                add_item(aura_sources, other);
+            }
+            if (other
+                && (armyType == eCreatureUnicorn
+                    || armyType == eCreatureWarUnicorn)
+                && other->get_owning_side() == get_controlling_side()
+                && !other->Is(creatureDead)) {
+                add_item(other->aura_sources, this);
+                add_item(aura_clients, other);
+            }
+        }
+    }
+}
+
+// Each affected stack also keeps a list of the sources of its aura.
+void army::remove_aura()
+{
+    long i = aura_sources.size();
+    while (i-- > 0) {
+        erase_item(aura_sources[i]->aura_clients, this);
+    }
+    aura_sources.clear();
+
+    i = aura_clients.size();
+    while (i-- > 0) {
+        erase_item(aura_clients[i]->aura_sources, this);
+    }
+    aura_clients.clear();
+}
+
+// A stack remains bound until it loses its last binder.
+void army::remove_binding()
+{
+    long i = bound_armies.size();
+    while (i-- > 0) {
+        erase_item(bound_armies[i]->binders, this);
+        if (bound_armies[i]->binders.size() == 0)
+            bound_armies[i]->CancelIndividualSpell(eSpellBind);
+    }
+    bound_armies.clear();
+
+    i = binders.size();
+    while (i-- > 0) {
+        erase_item(binders[i]->bound_armies, this);
+    }
+    binders.clear();
+}
+
+bool army::set_inside_area_effect(bool arg)
+{
+    if (is_area_effect_target == arg)
+        return false;
+    is_area_effect_target = arg;
+    gpCombatManager->MarkCreatureEffect(group, index);
+    if (is_area_effect_target) {
+        if (stdIcon->IsValidSeq(cs_fidget)
+            && currFrameType != cs_fidget) {
+            currFrameType = cs_fidget;
+            currFrameIndex = 0;
+        } else if (currFrameType != cs_wait) {
+            currFrameType = cs_wait;
+            currFrameIndex = 0;
+        }
+    }
+    return true;
+}
+
+void army::EndWalk()
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    play_sample(POST_WALK_SAMPLE);
+    if (armySample[WALK_SAMPLE])
+        gpSoundManager->StopSample(
+            armySample[WALK_SAMPLE]->memSample.memHSample);
+    PlayAnimation(cs_postwalk, -1, 0);
+    PlayAnimation(cs_wait, 1, 0);
+}
+
+// Publish both hexes of a wide stack while the step is animated.
+void army::Walk(int direction, bool end_walk, bool initial_walk)
+{
+    if (initial_walk)
+        SetupAnimation();
+    if (NeedToTurn(direction))
+        Turn(initial_walk);
+    int next_cell = GetAdjacentCellIndex(gridIndex, direction);
+    giWalkingFrom = gridIndex;
+    giWalkingTo = next_cell;
+    giWalkingYMod = 0;
+    if (Is(creatureDoubleWide)) {
+        giWalkingFrom2 = gridIndex + OffsetToFront(-1);
+        giWalkingTo2 = next_cell + OffsetToFront(-1);
+    } else {
+        giWalkingFrom2 = -1;
+        giWalkingTo2 = -1;
+    }
+    walkDirection = direction;
+    if (direction == COMBAT_DIRECTION_NORTHEAST || direction == COMBAT_DIRECTION_NORTHWEST)
+        iDrawPriority = combatManager::DP_WALKING_UP;
+    if (direction == COMBAT_DIRECTION_SOUTHEAST || direction == COMBAT_DIRECTION_SOUTHWEST)
+        iDrawPriority = combatManager::DP_WALKING_DOWN;
+    if (!gpCombatManager->IsQuickCombat()) {
+        if (initial_walk) {
+            play_sample(PRE_WALK_SAMPLE);
+            PlayAnimation(cs_prewalk, -1, 0);
+            play_sample(WALK_SAMPLE);
+        }
+        PlayAnimation(cs_walk, -1, 0);
+    }
+    gpCombatManager->RemoveArmyFromGrid(*this);
+    gridIndex = next_cell;
+    gpCombatManager->PlaceArmyInGrid(*this, next_cell);
+    giWalkingFrom = -1;
+    giWalkingFrom2 = -1;
+    giWalkingTo = -1;
+    giWalkingTo2 = -1;
+    iDrawPriority = combatManager::DP_NORMAL;
+    if (end_walk)
+        this->EndWalk();
+}
+
+// Round the distance to the nearest 40 pixels to get the flight time in frames.
+void army::animate_missile(army* armyToAttack)
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+
+    int startX;
+    int startY;
+    int destX = armyToAttack->MidX();
+    int destY = armyToAttack->MidY();
+    gpCombatManager->ResetLimitCreature();
+    gpCombatManager->MarkCreatureEffect(group, index);
+    gpCombatManager->ComputeMaxExtent();
+
+    int missileFrame;
+    combatManager::GetMissileStartingPosition(armyType,
+                               gpCombatManager->cell[gridIndex].refX,
+                               gpCombatManager->cell[gridIndex].refY,
+                               facing, destX, destY, missileIcon,
+                               &startX, &startY, &currFrameType,
+                               &missileFrame);
+    currFrameIndex = 0;
+    play_sample(SHOOT_SAMPLE);
+
+    int iTtlFrames = sMonFrameInfo.iAttackFrames > 0
+                         ? sMonFrameInfo.iAttackFrames
+                         : stdIcon->GetNumFrames(currFrameType);
+    long delay = sMonFrameInfo.iAttackStartCycleTime / iTtlFrames;
+    for (currFrameIndex = 0; currFrameIndex < iTtlFrames; currFrameIndex++) {
+        gpCombatManager->DrawFrame(true, true, false, delay, true, true);
+    }
+    currFrameIndex--;
+
+    long deltaX = destX - startX;
+    long deltaY = destY - startY;
+    int arrowtraveldist = static_cast<int>(sqrt(
+        static_cast<double>(deltaX * deltaX + deltaY * deltaY)));
+
+    if (armyType == eCreatureEnchanter) {
+        gpCombatManager->shoot_magic_arrow(startX, startY, armyToAttack);
+    } else if (Is(creatureShootsRay)) {
+        GameTime::Delay(static_cast<long>(
+            115.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
+        long color;
+        switch (armyType) {
+        case eCreatureArchMage:
+            color = BOLT_COLOR_GREEN;
+            break;
+        case eCreatureBeholder:
+        case eCreatureEvilEye:
+        case eCreaturePsychicElemental:
+        case eCreatureMagicElemental:
+            color = BOLT_COLOR_WHITE;
+            break;
+        default:
+            color = 0;
+            break;
+        }
+        gpCombatManager->DoBolt(1, startX, startY, destX, destY, 0, 0,
+                                5, 4, color, 0, 0,
+                                arrowtraveldist / 15 + 15, 1, 0, 10,
+                                0);
+    } else {
+        const int ARROW_STEP = 40;
+        int width = missileIcon->GetWidth();
+        int height = missileIcon->GetHeight();
+
+        int nframes = (arrowtraveldist + ARROW_STEP / 2) / ARROW_STEP;
+        int addX;
+        int addY;
+        if (nframes > 0) {
+            addX = deltaX / nframes;
+            addY = deltaY / nframes;
+        } else {
+            addX = deltaX;
+            addY = deltaY;
+        }
+        int x = startX - width / 2;
+        int y = startY - height / 2;
+
+        Bitmap16Bit saved(width, height);
+        SLimitData update_area = heroWindowManager::NullLimits;
+        const int ARROW_PERIOD = static_cast<int>(
+            33.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
+
+        for (int arrowFrame = 0; arrowFrame < nframes; arrowFrame++) {
+            unsigned long next_frame_time =
+                GameTime::Get() + ARROW_PERIOD;
+            if (arrowFrame != 0) {
+                saved.Draw(0, 0, width, height,
+                           gpWindowManager->screenBitmap, x, y, false);
+                update_area = SLimitData(x, y, x + width - 1, y + height - 1);
+                x += addX;
+                y += addY;
+            }
+            saved.Grab(gpWindowManager->screenBitmap, x, y);
+            missileIcon->Draw(0, missileFrame, 0, 0, width, height,
+                              gpWindowManager->screenBitmap, x, y,
+                              destX < startX, true);
+            update_area.Include(SLimitData(x, y, x + width - 1, y + height - 1));
+            update_area.Clip(combatManager::CombatAreaLimits);
+            gpWindowManager->UpdateScreen(update_area);
+            GameTime::DelayTil(next_frame_time);
+        }
+        saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
+        gpWindowManager->UpdateScreen(x, y, width, height);
+    }
+}
+
+// Hit each stack only once in the seven-hex blast. A lich's death
+// cloud spares non-living stacks outside the target hex.
+void army::range_attack(army* armyToAttack)
+{
+    CheckLuck();
+    animate_missile(armyToAttack);
+    if (!get_owner()
+        || !get_owner()->IsWieldingArtifact(eArtifactAmmoCart))
+        sMonInfo.numShots--;
+    if (armyType == eCreatureMagog) {
+        TSpellEffectID effect_id = akSpellTraits[eSpellSpontaneousCombustion].m_effect;
+        if (effect_id != eSpellEffectNone
+            && !gpCombatManager->IsQuickCombat()) {
+            launch_sample(akSpellTraits[eSpellSpontaneousCombustion].m_sample, -1, 3);
+            CSprite* spr =
+                ResourceManager::GetSprite(akSpellEffectTraits[effect_id]
+                                               .m_name);
+            long x = armyToAttack->MidX() - spr->GetWidth() / 2;
+            long y = armyToAttack->MidY() - spr->GetHeight() / 2;
+            for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
+                gpCombatManager->DrawFrame(false, false, false,
+                    combatManager::BASE_COMBAT_ANIMATION_PERIOD, true, true);
+                gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
+                gpCombatManager->UpdateCombatArea();
+            }
+            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+            ResourceManager::Dispose(spr);
+        }
+        gpCombatManager->ClearEffects();
+        int total_killed = 0;
+        int total_damage = 0;
+        army* first = NULL;
+        bool multiple_targets = false;
+        for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
+            long hex = i == COMBAT_DIRECTION_COUNT
+                           ? targetCellIndex
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+            hexcell* cell = &gpCombatManager->cell[hex];
+            if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
+                const int index = cell->armyIndex;
+                long group = cell->armyGroup;
+                army* a = cell->get_army();
+                int killed;
+                int damage;
+                if (gpCombatManager->ArmyEffected[group][index] == 0) {
+                    gpCombatManager->ArmyEffected[group][index] = true;
+                    if (first == NULL)
+                        first = a;
+                    else if (first->armyType != a->armyType)
+                        multiple_targets = true;
+                    DamageEnemy(a, &damage, &killed, true);
+                    total_damage += damage;
+                    total_killed += killed;
+                }
+            }
+        }
+        if (total_damage > 0) {
+            if (multiple_targets)
+                first = NULL;
+            gpCombatManager->damage_message(GetName(),
+                                            numTroops, total_damage, first,
+                                            total_killed);
+            gpCombatManager->PowEffect(effect_id, 1);
+        }
+    } else if (armyType == eCreatureLich
+               || armyType == eCreaturePowerLich) {
+        TSpellEffectID effect = akSpellTraits[eSpellDeathCloud].m_effect;
+        if (effect != eSpellEffectNone
+            && !gpCombatManager->IsQuickCombat()) {
+            launch_sample(akSpellTraits[eSpellDeathCloud].m_sample, -1,
+                          3);
+            CSprite* spr =
+                ResourceManager::GetSprite(akSpellEffectTraits[effect]
+                                               .m_name);
+            long x = armyToAttack->MidX() - spr->GetWidth() / 2;
+            long y = armyToAttack->MidY() - spr->GetHeight() / 2;
+            for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
+                gpCombatManager->DrawFrame(false, false, false, 100, true, true);
+                gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
+                gpCombatManager->UpdateCombatArea();
+            }
+            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+            ResourceManager::Dispose(spr);
+        }
+        gpCombatManager->ClearEffects();
+        int total_killed = 0;
+        int total_damage = 0;
+        army* first = NULL;
+        bool multiple_targets = false;
+        for (long i = 0; i < COMBAT_DIRECTION_COUNT + 1; i++) {
+            long hex = i == COMBAT_DIRECTION_COUNT
+                           ? targetCellIndex
+                           : GetAdjacentCellIndexNoArmy(targetCellIndex, i);
+            hexcell* cell = &gpCombatManager->cell[hex];
+            if (gpCombatManager->ValidHex(hex) && cell->HasArmy()) {
+                const int index = cell->armyIndex;
+                const int group = cell->armyGroup;
+                army* a = cell->get_army();
+                int killed;
+                int damage;
+                if ((i == COMBAT_DIRECTION_COUNT || a->Is(creatureAlive))
+                    && gpCombatManager->ArmyEffected[group][index] == 0) {
+                    gpCombatManager->ArmyEffected[group][index] = true;
+                    DamageEnemy(a, &damage, &killed, true);
+                    total_damage += damage;
+                    total_killed += killed;
+                    if (first == NULL)
+                        first = a;
+                    else if (first->armyType != a->armyType)
+                        multiple_targets = true;
+                }
+            }
+        }
+        if (total_damage > 0) {
+            if (multiple_targets)
+                first = NULL;
+            gpCombatManager->damage_message(GetName(),
+                                            numTroops, total_damage, first,
+                                            total_killed);
+            gpCombatManager->PowEffect(eSpellEffectNone, 1);
+        }
+    } else {
+        int iDamage;
+        int iKilled;
+        DamageEnemy(armyToAttack, &iDamage, &iKilled, true);
+        gpCombatManager->PowEffect(eSpellEffectNone, 0);
+        gpCombatManager->damage_message(GetName(), numTroops, iDamage,
+                                        armyToAttack, iKilled);
+        if (!gpCombatManager->IsQuickCombat())
+            WaitSample(SHOOT_SAMPLE);
+    }
+}
+
+// Turn to face the target, fire, then restore the original facing.
+//
+// Never read.
+// The first save of oldFacing and the two vertical coordinates.
+void army::range_attack()
+{
+    long oldFacing = facing;
+    yModify = NULL;
+    if (groupToAttack < 0 || indexToAttack < 0)
+        return;
+    army* target = &gpCombatManager->Armies[groupToAttack][indexToAttack];
+    if (armyType == eCreatureArrowTower) {
+        gpCombatManager->KeepAttack(indexToAttack);
+        return;
+    }
+    long targetX = gpCombatManager->cell[target->gridIndex].refX;
+    long targetY = gpCombatManager->cell[target->gridIndex].refY;
+    long ourHex = get_second_grid_index();
+    long ourX = gpCombatManager->cell[ourHex].refX;
+    long ourY = gpCombatManager->cell[ourHex].refY;
+    oldFacing = facing;
+    if (targetX > ourX && facing != FACING_RIGHT) {
+        SetupAnimation();
+        Turn(true);
+    }
+    if (targetX < ourX && facing != FACING_LEFT) {
+        SetupAnimation();
+        Turn(true);
+    }
+    range_attack(target);
+    if (Is(creatureTwoAttacks) && target->numTroops > 0)
+        range_attack(target);
+    if (armyType == eCreatureBallista && target->numTroops > 0
+        && get_controller()
+        && get_controller()->SSLevel[eSecSkillBattlefieldBallistics]
+               > eMasteryBasic) {
+        range_attack(target);
+    }
+    if (facing != oldFacing) {
+        SetupAnimation();
+        Turn(true);
+    }
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+}
+
+// Directions around the occupied hexes (#). The two extra neighbors
+// lie between the ends of a wide stack, so use the tables to turn.
+//
+//      5   0           5   6   0
+//    4   #   1       4   #   #   1
+//      3   2           3   7   2
+long army::get_clockwise(long direction) const
+{
+    if (Is(creatureDoubleWide)) {
+        direction = g_wideDirectionRingIndex[direction];
+        direction = (direction + 1) % 8;
+        return g_wideDirectionRingOrder[direction];
+    }
+    return (direction + 1) % COMBAT_DIRECTION_COUNT;
+}
+
+long army::get_counter_clockwise(long direction) const
+{
+    if (Is(creatureDoubleWide)) {
+        direction = g_wideDirectionRingIndex[direction];
+        direction = (direction + 7) % 8;
+        return g_wideDirectionRingOrder[direction];
+    }
+    return (direction + 5) % COMBAT_DIRECTION_COUNT;
+}
+
+// A set bit skips a direction. The caller collects the damage,
+// kills and fire shield damage across all targets.
+void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
+                                long* fire_damage)
+{
+    army* first_target = NULL;
+    bool mixedTypes = false;
+    for (int i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
+        if (!(attackMask & (1 << i))) {
+            long hex = get_adjacent_hex(i);
+            if (gpCombatManager->ValidHex(hex)) {
+                army* target = gpCombatManager->cell[hex].get_army();
+                if (!target)
+                    continue;
+                if (!target->hitByCreature) {
+                    int iTempDamage;
+                    int iTempKilled;
+                    long fireShieldDamage = DamageEnemy(
+                        target, &iTempDamage, &iTempKilled, false);
+                    if (fireShieldDamage > 0) {
+                        target->show_fire_shield = true;
+                        *fire_damage += fireShieldDamage;
+                    }
+                    *damage += iTempDamage;
+                    *killed += iTempKilled;
+                    gpCombatManager->MarkCreatureEffect(target->group,
+                                                        target->index);
+                    target->hitByCreature = true;
+                    if (!first_target
+                        || first_target->armyType == target->armyType)
+                        first_target = target;
+                    else
+                        mixedTypes = true;
+                }
+            }
+        }
+    }
+    if (mixedTypes)
+        first_target = NULL;
+    gpCombatManager->damage_message(GetName(), numTroops,
+                                    *damage, first_target, *killed);
+}
+
+// Queue a special attack for the impact animation. Return true for
+// blindness, petrification or paralysis to prevent retaliation.
+bool army::check_special_attack(army* target)
+{
+    switch (armyType) {
+    case eCreatureGhostDragon:
+        if (target->Is(creatureAlive) && SRandom(1, 100) <= 20
+            && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellAge,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature))
+            target->iPostPowSpellToCast = eSpellAge;
+        break;
+    case eCreatureZombieLord:
+        if (target->Is(creatureAlive) && SRandom(1, 100) <= 20
+            && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellDisease,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature))
+            target->iPostPowSpellToCast = eSpellDisease;
+        break;
+    case eCreatureUnicorn:
+    case eCreatureWarUnicorn:
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellBlind,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature)) {
+            target->iPostPowSpellToCast = eSpellBlind;
+            return true;
+        }
+        break;
+    case eCreatureTreefolk:
+    case eCreatureBriarTreefolk:
+        if (add_item(target->binders, this)) {
+            target->iPostPowSpellToCast = eSpellBind;
+            add_item(bound_armies, target);
+        }
+        break;
+    case eCreatureBlackKnight:
+    case eCreatureBlackLord:
+    case eCreatureMummy:
+        if (SRandom(1, 100) <= 25 && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellCurse,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature))
+            target->iPostPowSpellToCast = eSpellCurse;
+        break;
+    case eCreatureMedusa:
+    case eCreatureMedusaQueen:
+    case eCreatureBasilisk:
+    case eCreatureGreaterBasilisk:
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellStoneGaze,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature)) {
+            target->iPostPowSpellToCast = eSpellStoneGaze;
+            return true;
+        }
+        break;
+    case eCreatureRustDragon:
+        if (target->numTroops > 0 && target->sMonInfo.defenseSkill > 0)
+            target->iPostPowSpellToCast = eSpellAcidBreathDefense;
+        break;
+    case eCreatureWyvernMonarch:
+        if (target->Is(creatureAlive) && SRandom(1, 100) <= 30
+            && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellPoison,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature))
+            target->iPostPowSpellToCast = eSpellPoison;
+        break;
+    case eCreatureScorpicore:
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
+            && gpCombatManager->SpellCastWorks(eSpellParalyze,
+                                               get_controlling_side(),
+                                               target, true, combatManager::eCasterCreature)) {
+            target->iPostPowSpellToCast = eSpellParalyze;
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
+// Show all triggered fire shields together and deal the combined damage.
+void army::do_fire_shield(long damage)
+{
+    long side;
+    int i;
+    army* a;
+    gpCombatManager->ResetLimitCreature();
+    gpCombatManager->MarkCreatureEffect(group, index);
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
+        a = &gpCombatManager->Armies[side][0];
+        for (i = gpCombatManager->numArmies[side]; i-- > 0; a++) {
+            if (a->show_fire_shield) {
+                gpCombatManager->MarkCreatureEffect(side, a->index);
+                a->bShowPowEffect = true;
+            }
+        }
+    }
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
+        a = &gpCombatManager->Armies[side][0];
+        for (i = gpCombatManager->numArmies[side]; i-- > 0; a++)
+            a->show_fire_shield = false;
+    }
+    int killed = Damage(damage);
+    SAMPLE2 sample;
+    if (!gpCombatManager->IsQuickCombat())
+        sample = LoadPlaySample(akSpellTraits[eSpellFireShield].m_sample);
+    gpCombatManager->PowEffect(eSpellEffectFireShield, 0);
+    gpCombatManager->damage_message(akSpellTraits[eSpellFireShield].m_name, 1,
+                                    damage, this, killed);
+    if (!gpCombatManager->IsQuickCombat())
+        WaitEndSample(sample, -1);
+}
+
+// Resolve effects that depend on the result of the attack. Life drain
+// cannot restore more than the victim's remaining life. Death stare
+// kills at most one victim for every ten gorgons, rounded up.
+//
+// Unused.
+// The rust dragon's local string.
+void army::do_post_attack(army* target, int iDamage, int iKilled,
+                          int total_life)
+{
+    switch (armyType) {
+    case eCreatureNosferatu: {
+        if (!target->Is(creatureAlive))
+            break;
+        long damage_recovered = 0;
+        long dead_vampires = 0;
+        long missingTroops = origNumTroops - numTroops;
+        damage_recovered = min(iDamage, total_life);
+        damage_recovered = min(damage_recovered,
+            missingTroops * sMonInfo.hitPoints + residualDamage);
+        residualDamage -= damage_recovered;
+        if (residualDamage < 0) {
+            dead_vampires = (-residualDamage + sMonInfo.hitPoints - 1)
+                            / sMonInfo.hitPoints;
+            residualDamage += dead_vampires * sMonInfo.hitPoints;
+            numTroops += dead_vampires;
+        }
+        if (damage_recovered > 0) {
+            std::string result;
+            const char* target_name =
+                target->GetName(target->numTroops + iKilled);
+            if (numTroops - dead_vampires == 1)
+                result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT],
+                                     GetName(1),
+                                     damage_recovered, target_name);
+            else
+                result = format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT],
+                                     GetName(2),
+                                     damage_recovered, target_name);
+            if (dead_vampires > 0) {
+                if (dead_vampires == 1)
+                    result += (*GameText)[GENERAL_TEXT_LIFE_DRAIN_RAISE_ONE_SUFFIX];
+                else
+                    result += format_string((*GameText)[GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT],
+                                          dead_vampires);
+            }
+            if (!gpCombatManager->IsQuickCombat()) {
+                gpCombatManager->mainWindow->combat_message(
+                    result.c_str(), true, false);
+                SAMPLE2 sample = LoadPlaySample(
+                    "DrainLif.wav");
+                gpCombatManager->SpellEffect(eSpellEffectDrainLife, this, 100, false);
+                WaitEndSample(sample, -1);
+            }
+        }
+        break;
+    }
+
+    case eCreatureBronzeGorgon: {
+        int stares = 0;
+        if (!target->Is(creatureAlive))
+            break;
+        for (long i = 0; i < numTroops; i++) {
+            if (Random(1, 100) <= 10)
+                stares++;
+        }
+        stares = min(stares, target->numTroops);
+        stares = min(stares, (numTroops + 9) / 10);
+        if (stares > 0) {
+            long damage =
+                target->sMonInfo.hitPoints * stares - target->residualDamage;
+            std::string result;
+            if (stares == 1)
+                result = format_string((*GameText)[GENERAL_TEXT_DEATH_STARE_ONE_FORMAT],
+                                     target->GetName(stares),
+                                     GetName());
+            else
+                result = format_string((*GameText)[GENERAL_TEXT_DEATH_STARE_MANY_FORMAT],
+                                     stares,
+                                     target->GetName(stares),
+                                     GetName());
+            SAMPLE2 death_stare_sample;
+            if (!gpCombatManager->IsQuickCombat()) {
+                gpCombatManager->mainWindow->combat_message(
+                    result.c_str(), true, false);
+                death_stare_sample = LoadPlaySample(
+                    akSpellTraits[eSpellDeathStare].m_sample);
+                gpCombatManager->SpellEffect(eSpellEffectDeathStare, target, 100, false);
+            }
+            target->Damage(damage);
+            gpCombatManager->PowEffect(eSpellEffectNone, 1);
+            if (!gpCombatManager->IsQuickCombat())
+                WaitEndSample(death_stare_sample, -1);
+        }
+        break;
+    }
+
+    case eCreatureThunderbird:
+        if (target->numTroops > 0 && SRandom(1, 100) <= 20) {
+            if (gpCombatManager->SpellCastWorks(eSpellLightningBolt,
+                                                get_controlling_side(),
+                                                target, true, combatManager::eCasterCreature)) {
+                long damage = numTroops * 10;
+                long killed;
+                damage = gpCombatManager->ModifySpellDamage(
+                    damage, eSpellLightningBolt, NULL, NULL, target, false);
+                if (damage > 0) {
+                    std::string result;
+                    SAMPLE2 lightning_sample;
+                    if (!gpCombatManager->IsQuickCombat()) {
+                        result = format_string(
+                            (*GameText)[GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT],
+                            target->GetName());
+                        gpCombatManager->mainWindow->combat_message(
+                            result.c_str(), true, false);
+                        lightning_sample = LoadPlaySample(
+                            "LightBlt.wav");
+                        gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
+                    }
+                    killed = target->Damage(damage);
+                    gpCombatManager->damage_message(
+                        akSpellTraits[eSpellLightningBolt].m_name, 1,
+                        damage, target, killed);
+                    target->bShowPowEffect = true;
+                    gpCombatManager->PowEffect(eSpellEffectLightning_Dust, 1);
+                    if (!gpCombatManager->IsQuickCombat())
+                        WaitEndSample(lightning_sample, -1);
+                }
+            }
+        }
+        break;
+
+    case eCreatureSerpentFly:
+    case eCreatureDragonFly:
+        if (target->numTroops > 0) {
+            if (gpCombatManager->SpellCastWorks(eSpellDispelHelpful,
+                                                get_controlling_side(),
+                                                target, true, combatManager::eCasterCreature))
+                gpCombatManager->CastSpell(eSpellDispelHelpful,
+                                           target->gridIndex, combatManager::eCasterCreature, -1, eMasteryNone,
+                                           3);
+            if (armyType == eCreatureDragonFly
+                && target->spellInfluence[eSpellWeakness] == 0) {
+                if (gpCombatManager->SpellCastWorks(
+                        eSpellWeakness, get_controlling_side(), target,
+                        true, combatManager::eCasterCreature))
+                    gpCombatManager->CastSpell(eSpellWeakness,
+                                               target->gridIndex, combatManager::eCasterCreature, -1,
+                                               eMasteryAdvanced, 3);
+            }
+        }
+        break;
+
+    case eCreatureRustDragon:
+        if (target->numTroops > 0 && SRandom(1, 100) <= 20) {
+            long damage = numTroops * SRandom(sMonInfo.damageLowBound, sMonInfo.damageHighBound) / 2;
+            long killed;
+            if (damage > 0) {
+                std::string text;
+                SAMPLE2 sample;
+                if (!gpCombatManager->IsQuickCombat())
+                    sample = LoadPlaySample(
+                        akSpellTraits[eSpellAcidBreathDefense]
+                            .m_sample);
+                killed = target->Damage(damage);
+                gpCombatManager->damage_message(
+                    akSpellTraits[eSpellAcidBreathDefense].m_name, 1,
+                    damage, target, killed);
+                if (!gpCombatManager->IsQuickCombat()) {
+                    gpCombatManager->SpellEffect(eSpellEffectAcidBreath, target,
+                                                 100, false);
+                    WaitEndSample(sample, -1);
+                }
+                gpCombatManager->PowEffect(eSpellEffectNone, 1);
+            }
+        }
+        break;
+    }
+}
+
+// Resolve one melee strike. A hydra can hit every neighbor. Cerberus
+// attacks the chosen hex and its two neighbors around the ring. Dragon
+// breath can carry on through the target to a second stack.
+// Return true if the defender cannot retaliate after this strike.
+bool army::do_attack(army* armyToAttack, int direction)
+{
+    bool special = false;
+    unsigned attackMask;
+    army* behind = NULL;
+    gpCombatManager->ResetHitByCreature();
+    if (Is(creatureMultiHeaded)) {
+        if (spellInfluence[eSpellBerserk])
+            attackMask = GetAttackMask(gridIndex, ATTACK_CRITERIA_OCCUPIED, -1);
+        else
+            attackMask = GetAttackMask(gridIndex, ATTACK_CRITERIA_ENEMY, -1);
+        if (armyType == eCreatureCerberus) {
+            unsigned mask = 0xff;
+            mask &= ~(1u << direction);
+            mask &= ~(1u << get_counter_clockwise(direction));
+            mask &= ~(1u << get_clockwise(direction));
+            attackMask |= mask;
+        }
+    } else {
+        armyToAttack->hitByCreature = true;
+        // The stack behind the target is struck whichever side it fights
+        // for, so a breath can hit a friendly stack.
+        if (Is(creatureHasExtendedAttack)) {
+            int hex = get_adjacent_hex(direction);
+            hex = GetAdjacentCellIndex(hex, direction);
+            if (gpCombatManager->ValidHex(hex)) {
+                behind = gpCombatManager->cell[hex].get_army();
+                if (behind) {
+                    if (behind->hitByCreature)
+                        behind = NULL;
+                    else
+                        behind->hitByCreature = true;
+                }
+            }
+        }
+    }
+    gpCombatManager->ResetLimitCreature();
+    gpCombatManager->MarkCreatureEffect(group, index);
+    CheckLuck();
+    int iDamage = 0;
+    int iKilled = 0;
+    int iNextDamage = 0;
+    int iNextKilled = 0;
+    long fire_damage = 0;
+    long total_life = 0;
+    if (Is(creatureMultiHeaded)) {
+        do_multi_head_attack(attackMask, &iDamage, &iKilled,
+                             &fire_damage);
+    } else {
+        gpCombatManager->MarkCreatureEffect(armyToAttack->group,
+                                            armyToAttack->index);
+        if (behind)
+            gpCombatManager->MarkCreatureEffect(behind->group, behind->index);
+        total_life = armyToAttack->get_total_hit_points(false);
+        fire_damage = DamageEnemy(armyToAttack, &iDamage, &iKilled, false);
+        if (fire_damage > 0)
+            armyToAttack->show_fire_shield = true;
+        if (behind)
+            DamageEnemy(behind, &iNextDamage, &iNextKilled, false);
+    }
+    gpCombatManager->ComputeMaxExtent();
+    bShowAttackFrames = true;
+    if (armyType == eCreatureHydra || armyType == eCreatureChaosHydra) {
+        iShowAttackFrameType = cs_attack_r;
+    } else if (gpCombatManager->IsQuickCombat()) {
+        iShowAttackFrameType = cs_attack_r;
+    } else if (direction == COMBAT_DIRECTION_WIDE_UPPER
+               || direction == COMBAT_DIRECTION_NORTHWEST
+               || direction == COMBAT_DIRECTION_NORTHEAST) {
+        if (behind && stdIcon->IsValidSeq(cs_special_ur))
+            iShowAttackFrameType = cs_special_ur;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_ur;
+        else
+            iShowAttackFrameType = cs_attack_ur;
+    } else if (direction == COMBAT_DIRECTION_EAST
+               || direction == COMBAT_DIRECTION_WEST) {
+        if (behind && stdIcon->IsValidSeq(cs_special_r))
+            iShowAttackFrameType = cs_special_r;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_r;
+        else
+            iShowAttackFrameType = cs_attack_r;
+    } else {
+        if (behind && stdIcon->IsValidSeq(cs_special_dr))
+            iShowAttackFrameType = cs_special_dr;
+        else if (armyType == eCreatureBallista)
+            iShowAttackFrameType = cs_range_dr;
+        else
+            iShowAttackFrameType = cs_attack_dr;
+    }
+    special = check_special_attack(armyToAttack);
+    gpCombatManager->PowEffect(eSpellEffectNone, 0);
+    if (!Is(creatureMultiHeaded)) {
+        if (behind && behind->armyType != armyToAttack->armyType)
+            gpCombatManager->damage_message(
+                GetName(), numTroops,
+                iDamage + iNextDamage, NULL, iKilled + iNextKilled);
+        else
+            gpCombatManager->damage_message(
+                GetName(), numTroops, iDamage, armyToAttack, iKilled);
+    }
+    do_post_attack(armyToAttack, iDamage, iKilled, total_life);
+    if (fire_damage > 0)
+        do_fire_shield(fire_damage);
+    if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
+        special = true;
+    return special;
+}
+
+// Turn the defender toward the attacker for the exchange. Retaliation
+// takes place between the attacker's first and second strikes.
+void army::do_attack(int direction)
+{
+    army* armyToAttack = NULL;
+    int savedArmyToAttackFacing;
+    iDrawPriority = combatManager::DP_ATTACKING;
+    int hex = get_adjacent_hex(direction);
+    if (!gpCombatManager->ValidHex(hex))
+        return;
+    armyToAttack = gpCombatManager->cell[hex].get_army();
+    if (!armyToAttack)
+        return;
+    savedArmyToAttackFacing = armyToAttack->facing;
+    int counter_direction = armyToAttack->get_attack_direction(this);
+    if (armyToAttack->NeedToTurn(counter_direction)) {
+        int savedSide = gpCombatManager->currArmyGroup;
+        int savedSlot = gpCombatManager->currArmyIndex;
+        gpCombatManager->currArmyGroup = armyToAttack->group;
+        gpCombatManager->currArmyIndex = armyToAttack->index;
+        armyToAttack->SetupAnimation();
+        armyToAttack->Turn(true);
+        gpCombatManager->currArmyGroup = savedSide;
+        gpCombatManager->currArmyIndex = savedSlot;
+    }
+    if (armyToAttack->spellInfluence[eSpellBlind])
+        armyToAttack->residualBlindness = true;
+    if (armyToAttack->spellInfluence[eSpellParalyze])
+        armyToAttack->residualParalyze = true;
+    bool incapacitated = do_attack(armyToAttack, direction);
+    joustBonus = 0;
+    if (armyToAttack->numTroops > 0
+        && armyToAttack->can_retaliate(*this) && !incapacitated) {
+        GameTime::Delay(static_cast<int>(
+            150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        armyToAttack->do_attack(this, counter_direction);
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
+        armyToAttack->retaliationCount--;
+    }
+    armyToAttack->residualBlindness = false;
+    armyToAttack->residualParalyze = false;
+    if (Is(creatureTwoAttacks) && armyToAttack->numTroops > 0 && !Is(creatureShootingArmy)
+        && !IsIncapacitated() && numTroops > 0) {
+        GameTime::Delay(static_cast<int>(
+            150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
+        do_attack(armyToAttack, direction);
+    }
+    if (!armyToAttack->Is(creatureDead)) {
+        if (savedArmyToAttackFacing != armyToAttack->facing) {
+            int savedSide = gpCombatManager->currArmyGroup;
+            int savedSlot = gpCombatManager->currArmyIndex;
+            gpCombatManager->currArmyGroup = armyToAttack->group;
+            gpCombatManager->currArmyIndex = armyToAttack->index;
+            armyToAttack->SetupAnimation();
+            armyToAttack->Turn(true);
+            gpCombatManager->currArmyGroup = savedSide;
+            gpCombatManager->currArmyIndex = savedSlot;
+        }
+    }
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+    groupToAttack = -1;
+}
+
+bool army::check_obstacle_attacks(bool is_walking)
+{
+    if (armyType == eCreatureArrowTower)
+        return false;
+    return gpCombatManager->check_obstacle_attacks(this, is_walking);
+}
+
+// Crossing a moat or quicksand ends the move. Check both halves of a
+// wide stack and reveal quicksand before animating the step.
+bool army::WalkTo(int destIndex, bool restore_facing)
+{
+    groupToAttack = indexToAttack = -1;
+    if (!FindPath(destIndex, GetSpeed(), false, false))
+        return false;
+    int save_facing = facing;
+    remove_aura();
+    remove_binding();
+    bool succeeded = true;
+    long stop;
+    if (gpCombatManager->InPlacementPhase) {
+        stop = 0;
+    } else {
+        stop = gpSearchArray->get_path_steps() - GetSpeed();
+        if (stop < 0)
+            stop = 0;
+    }
+    long last = gpSearchArray->get_path_steps() - 1;
+    bool initial_walk = true;
+    joustBonus = last - stop + 1;
+    IsMoving = true;
+    for (long i = last; i >= stop; i--) {
+        const int direction = gpSearchArray->get_step(i);
+        const int next_cell = GetAdjacentCellIndex(gridIndex, direction);
+        if (gpCombatManager->should_lower_door(this, next_cell)) {
+            if (!initial_walk) {
+                EndWalk();
+                currFrameType = cs_wait;
+                currFrameIndex = 0;
+                gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+            }
+            gpCombatManager->LowerDoor();
+            gpCombatManager->Extent = heroWindowManager::NullLimits;
+            initial_walk = true;
+        }
+        if (gpSearchArray->is_moat(static_cast<short>(next_cell))) {
+            stop = i;
+            succeeded = false;
+        } else {
+            unsigned int attributes = gpCombatManager->cell[next_cell].attributes;
+            if (attributes & hexcell::IS_QUICKSAND) {
+                stop = i;
+                succeeded = false;
+                gpCombatManager->GetObstacle(next_cell).is_visible = 1;
+            }
+        }
+        if (Is(creatureDoubleWide)) {
+            const int next_cell = GetAdjacentCellIndex(gridIndex, direction)
+                                 + OffsetToFront(-1);
+            if (gpSearchArray
+                    ->is_moat(static_cast<short>(next_cell))) {
+                stop = i;
+                succeeded = false;
+            } else {
+                unsigned int attributes =
+                    gpCombatManager->cell[next_cell].attributes;
+                if (attributes & hexcell::IS_QUICKSAND) {
+                    stop = i;
+                    succeeded = false;
+                    gpCombatManager->GetObstacle(next_cell).is_visible = 1;
+                }
+            }
+        }
+        Walk(gpSearchArray->get_step(i), i == stop, initial_walk);
+        initial_walk = false;
+        check_obstacle_attacks(i != stop);
+        if (numTroops <= 0) {
+            succeeded = false;
+            break;
+        }
+    }
+    if (numTroops > 0) {
+        if (facing != save_facing && restore_facing)
+            Turn(true);
+        add_aura();
+        currFrameType = cs_wait;
+        currFrameIndex = 0;
+    }
+    IsMoving = false;
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_MOVE);
+    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+    gpCombatManager->TestRaiseDoor();
+    return succeeded;
+}
+
+// The controller must be a hero. Luck above three gives no further bonus.
+void army::CheckLuck()
+{
+    iLuckStatus = 0;
+    if (!get_controller())
+        return;
+    if (iLuck > 0 && SRandom(1, 24) <= min(iLuck, 3)) {
+        iLuckStatus = 1;
+        if (!gpCombatManager->IsQuickCombat()) {
+            launch_sample("goodluck.82m",
+                          -1, 3);
+            sprintf(gText, (*GameText)[GENERAL_TEXT_GOOD_LUCK_FORMAT], GetName());
+            gpCombatManager->mainWindow->combat_message(gText, true, false);
+            gpCombatManager->SpellEffect(
+                eSpellEffectFortune, this, 100, false);
+        }
+    }
+}
+
+long army::get_adjusted_attack(const army* enemy,
+                               bool ranged_attack) const
+{
+    long attack = sMonInfo.attackSkill;
+    if (ranged_attack) {
+        if (spellInfluence[eSpellPrecision])
+            attack += precisionBonus;
+    } else {
+        if (spellInfluence[eSpellBloodLust])
+            attack += bloodlustBonus;
+    }
+    if (spellInfluence[eSpellSlayer] && enemy) {
+        if ((enemy->Is(creatureKing1) && slayerLevel >= eMasteryNone)
+            || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
+            || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
+            attack += 8;
+            if (get_controller())
+                attack += get_controller()->GetHeroSpellBonus(
+                    eSpellSlayer, sMonInfo.level, 8);
+        }
+    }
+    if (spellInfluence[eSpellFrenzy]) {
+        long defense = get_adjusted_defense(enemy, false);
+        attack = static_cast<long>(attack + defense * frenzyAdjust);
+    }
+    return attack;
+}
+
+long army::get_attack_modifier(const army* enemy,
+                               bool ranged_attack) const
+{
+    long adjusted = get_adjusted_attack(enemy, ranged_attack);
+    return adjusted - akCreatureTypeTraits[armyType].attackSkill;
+}
+
+long army::get_adjusted_defense(const army* enemy,
+                                bool frenzy_included) const
+{
+    if (frenzy_included && spellInfluence[eSpellFrenzy])
+        return 0;
+    long defense = sMonInfo.defenseSkill;
+    if (enemy) {
+        if (enemy->armyType == eCreatureYoungBehemoth)
+            defense = static_cast<long>(defense - defense * 0.4f);
+        else if (enemy->armyType == eCreatureAncientBehemoth)
+            defense = static_cast<long>(defense - defense * 0.8f);
+    }
+    if (gpCombatManager->bMoatOn) {
+        int secondHex = Is(creatureDoubleWide)
+            ? gridIndex + OffsetToFront(-1) : -1;
+        if (gpCombatManager->IsInMoat(gridIndex, NULL)
+            || gpCombatManager->IsInMoat(secondHex, NULL))
+            defense -= 3;
+    }
+    return defense;
+}
+
+long army::get_defense_modifier() const
+{
+    long adjusted = get_adjusted_defense(NULL, true);
+    return adjusted - akCreatureTypeTraits[armyType].defenseSkill;
+}
+
+// Never called. The baseline
+// multiplier leaves damage unchanged.
+inline double army::get_defense_damage_modifier(
+    bool ranged_attack) const
+{
+    return 1.0;
+}
+
+// Hypnotize changes control while ownership stays with the original side.
+hero* army::get_controller() const
+{
+    return gpCombatManager->Heroes[get_controlling_side()];
+}
+
+hero* army::get_owner() const
+{
+    return gpCombatManager->Heroes[get_owning_side()];
+}
+
+bool is_natural_enemy(TCreatureType attacker, TCreatureType defender)
+{
+    switch (attacker) {
+    case eCreatureAngel:
+    case eCreatureArchangel:
+        return defender == eCreatureDevil
+               || defender == eCreatureArchDevil;
+    case eCreatureDevil:
+    case eCreatureArchDevil:
+        return defender == eCreatureAngel
+               || defender == eCreatureArchangel;
+    case eCreatureEfreet:
+    case eCreatureEfreetSultan:
+        return defender == eCreatureGenie
+               || defender == eCreatureCaliph;
+    case eCreatureGenie:
+    case eCreatureCaliph:
+        return defender == eCreatureEfreet
+               || defender == eCreatureEfreetSultan;
+    case eCreatureBlackDragon:
+        return defender == eCreatureGreaterTitan;
+    case eCreatureGreaterTitan:
+        return defender == eCreatureBlackDragon;
+    }
+    return false;
+}
+
+double army::get_average_damage() const
+{
+    if (spellInfluence[eSpellBless])
+        return sMonInfo.damageHighBound + blessFactor;
+    if (spellInfluence[eSpellCurse])
+        return max(sMonInfo.damageLowBound - curseFactor, 1);
+    return (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
+}
+
+long army::get_average_damage(const army& enemy, bool ranged_attack, long amount, bool limit_damage, long distance) const
+{
+    long baseDamage = static_cast<long>(amount * get_average_damage());
+    army* target = const_cast<army*>(&enemy);
+    long damage = adjust_damage(target, baseDamage, ranged_attack, true,
+                                distance, NULL);
+    long totalLife = enemy.get_total_hit_points(false);
+    if (damage < 1)
+        damage = 1;
+    if (ranged_attack && Is(creatureTwoAttacks))
+        damage *= 2;
+    if (limit_damage && damage > totalLife)
+        damage = totalLife;
+    return damage;
+}
+
+bool army::is_enemy(const army* arg) const
+{
+    if (!arg)
+        return false;
+    if (this == arg)
+        return false;
+    if (spellInfluence[eSpellBerserk] || arg->spellInfluence[eSpellBerserk])
+        return true;
+    return get_controlling_side() != arg->get_owning_side();
+}
+
+// The Bow of the Sharpshooter allows shooting next to an enemy.
+bool army::can_shoot(const army* excluded) const
+{
+    if (armyType == eCreatureBallista
+        || armyType == eCreatureArrowTower)
+        return true;
+    if (!Is(creatureShootingArmy) || sMonInfo.numShots <= 0)
+        return false;
+    hero* controller = gpCombatManager->Heroes[get_controlling_side()];
+    return ((controller
+             && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
+            || !enemy_is_adjacent(excluded))
+           && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
+}
+
+bool army::enemy_is_adjacent(const army* excluded) const
+{
+    if (gpCombatManager->enemy_is_adjacent(this, gridIndex, excluded))
+        return true;
+    if (Is(creatureDoubleWide))
+        return gpCombatManager->enemy_is_adjacent(
+            this, get_second_grid_index(), excluded);
+    return false;
+}
+
+// Summons and siege engines lose value as their side's regular troops die.
+double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
+                                   bool ranged,
+                                   const army* excluded) const
+{
+    // Artillery multipliers by mastery.
+    static const double skill_value[kNumMasteries + 1] = { 1.0, 1.5, 1.5, 2.0 };
+    long attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
+    long defenseDiff = get_defense_modifier() - lowest_defense;
+    double attack;
+    double defense = (defenseDiff * 0.05 + 1.0)
+                     * ComputeDefenderDamageReduction(ranged);
+    if (ranged && !can_shoot(NULL))
+        ranged = false;
+    attack = attackDiff * 0.05 + 1.0;
+    if (!ranged && Is(creatureShootingArmy))
+        attack *= 0.5;
+    if (armyType == eCreatureBallista && get_controller()) {
+        if (get_controller()->SSLevel[eSecSkillBattlefieldBallistics]
+                > eMasteryBasic)
+            attack *= 2;
+        int skill = get_controller()->get_secondary_skill(
+            eSecSkillBattlefieldBallistics);
+        attack *= skill_value[skill];
+    }
+    if (spellInfluence[eSpellBless] || spellInfluence[eSpellCurse]) {
+        double average_damage =
+            (sMonInfo.damageHighBound + sMonInfo.damageLowBound) / 2.0;
+        attack = get_average_damage() / average_damage * attack;
+    }
+    if (ranged && Is(creatureTwoAttacks))
+        attack *= 2;
+    double result = sqrt(attack * defense)
+                    * akCreatureTypeTraits[armyType].baseFightValue;
+    if (Is(creatureSiegeWeapon | creatureSummoned)) {
+        long total = get_total_hit_points(false);
+        long sum = 0;
+        long i;
+        army* stack = gpCombatManager->Armies[group];
+        for (i = 0; i < gpCombatManager->numArmies[group]; i++, stack++) {
+            if (!stack->Is(creatureSiegeWeapon | creatureDead | creatureSummoned))
+                sum += stack->get_total_hit_points(false);
+        }
+        if (total == 0)
+            result = 0.1;
+        else
+            result = sum * result / (sum + total);
+    }
+    return result;
+}
+
+// Clones count for a fifth of their strength. For other troops, include
+// the fraction of health left on the wounded creature.
+long army::get_total_combat_value(long lowest_attack, long lowest_defense) const
+{
+    if (numTroops <= 0)
+        return 0;
+    bool ranged = can_shoot(NULL);
+    double result = get_unit_combat_value(lowest_attack, lowest_defense,
+                                         ranged, NULL);
+    if (Is(creatureClone))
+        return static_cast<long>(numTroops * result / 5.0);
+    return static_cast<long>(get_total_hit_points(false)
+                             * result / sMonInfo.hitPoints);
+}
+
+long army::get_loss_combat_value(long lowest_attack, long lowest_defense,
+                                 bool ranged, long damage,
+                                 bool kills_only) const
+{
+    double result = get_unit_combat_value(lowest_attack, lowest_defense,
+                                         ranged, NULL);
+    if (Is(creatureClone))
+        return static_cast<long>(numTroops * result / 5.0);
+    if (kills_only)
+        result = 1000.0;
+    long lost = 0;
+    if (damage % sMonInfo.hitPoints + residualDamage >= sMonInfo.hitPoints)
+        lost = residualDamage;
+    return static_cast<long>((damage + lost) * result / sMonInfo.hitPoints);
+}
+
+long army::get_total_hit_points(bool simulated) const
+{
+    long total;
+    if (Is(creatureClone))
+        total = 1;
+    else
+        total = numTroops * sMonInfo.hitPoints - residualDamage;
+    if (simulated) {
+        total -= AI_expected_damage;
+        total = max(total, 0);
+    }
+    return total;
+}
+
+void army::set_AI_expected_damage(long arg)
+{
+    AI_expected_damage = min(arg, get_total_hit_points(false));
+}
+
+float army::get_fire_shield_strength() const
+{
+    if (spellInfluence[eSpellFireShield])
+        return fire_shield_strength;
+    if (armyType == eCreatureEfreetSultan)
+        return 0.2f;
+    return 0.0f;
+}
+
+int army::ComputeBaseDamage(bool simulate_only) const
+{
+    const int adjusted_numTroops =
+        spellInfluence[eSpellForgetfulness] > 0 && Is(creatureShootingArmy)
+            ? max(numTroops / 2, 1)
+            : numTroops;
+
+    int low;
+    int high;
+    if (armyType == eCreatureBallista) {
+        const hero* const controller = get_controller();
+        low = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageLowBound;
+        high = (controller->GetPrimarySkill(ePriSkillAttack) + 1) * sMonInfo.damageHighBound;
+    } else {
+        low = sMonInfo.damageLowBound;
+        high = sMonInfo.damageHighBound;
+    }
+
+    int damage;
+    if (spellInfluence[eSpellBless]) {
+        damage = (high + blessFactor) * adjusted_numTroops;
+    } else if (spellInfluence[eSpellCurse]) {
+        damage = max(low - curseFactor, 1) * adjusted_numTroops;
+    } else if (simulate_only) {
+        damage = adjusted_numTroops * (high + low) / 2;
+    } else {
+        damage = 0;
+        int i;
+        if (adjusted_numTroops > 10) {
+            for (i = 0; i < 10; i++)
+                damage += SRandom(low, high);
+            damage = damage * adjusted_numTroops / 10;
+        } else {
+            for (i = 0; i < adjusted_numTroops; i++)
+                damage += SRandom(low, high);
+        }
+    }
+    return damage;
+}
+
+// The damage estimate and the actual attack share this calculation.
+// Only the actual attack announces a bonus against a natural enemy.
+int army::computeAttackerBonus(int baseDamage, bool isShooting,
+                                 army* defender, bool announce,
+                                 long distance) const
+{
+    int bonus = 0;
+    if ((armyType == eCreatureCavalier
+         || armyType == eCreatureChampion)
+        && defender->armyType != eCreaturePikeman
+        && defender->armyType != eCreatureHalberdier)
+        bonus += distance * 0.05 * baseDamage;
+    if (iLuckStatus > 0)
+        bonus += baseDamage;
+
+    long attack = get_adjusted_attack(defender, isShooting);
+    long defense = defender->get_adjusted_defense(this, true);
+    if (attack >= defense) {
+        double factor = (attack - defense) * 0.05;
+        if (factor > 3.0)
+            factor = 3.0;
+        bonus += baseDamage * factor;
+    }
+
+    if (defender != NULL) {
+        switch (armyType) {
+        case eCreatureEarthElemental:
+        case eCreatureMagmaElemental:
+            if (defender->armyType == eCreatureAirElemental
+                || defender->armyType == eCreatureStormElemental)
+                bonus += baseDamage;
+            break;
+        case eCreatureAirElemental:
+        case eCreatureStormElemental:
+            if (defender->armyType == eCreatureEarthElemental
+                || defender->armyType == eCreatureMagmaElemental)
+                bonus += baseDamage;
+            break;
+        case eCreatureWaterElemental:
+        case eCreatureIceElemental:
+            if (defender->armyType == eCreatureFireElemental
+                || defender->armyType == eCreatureEnergyElemental)
+                bonus += baseDamage;
+            break;
+        case eCreatureFireElemental:
+        case eCreatureEnergyElemental:
+            if (defender->armyType == eCreatureWaterElemental
+                || defender->armyType == eCreatureIceElemental)
+                bonus += baseDamage;
+            break;
+        }
+
+        if (is_natural_enemy(armyType, defender->armyType)) {
+            bonus += baseDamage / 2;
+            if (announce) {
+                if (!gpCombatManager->IsQuickCombat()) {
+                    std::string text;
+                    if (numTroops == 1)
+                        text = format_string(
+                            (*GameText)[GENERAL_TEXT_HATRED_DAMAGE_ONE_FORMAT],
+                            GetName(),
+                            defender->GetName());
+                    else
+                        text = format_string(
+                            (*GameText)[GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT],
+                            GetName(),
+                            defender->GetName());
+                    gpCombatManager->mainWindow->combat_message(
+                        text.c_str(), true, false);
+                }
+            }
+        }
+    }
+
+    hero* controller = get_controller();
+    if (controller != NULL) {
+        if (isShooting)
+            bonus = static_cast<int>(
+                bonus + baseDamage * controller->GetArcheryFactor());
+        else
+            bonus = static_cast<int>(
+                bonus + baseDamage * controller->GetOffenseFactor());
+        if (spellInfluence[eSpellBless])
+            bonus += controller->GetHeroSpellBonus(eSpellBless,
+                                                   sMonInfo.level,
+                                                   baseDamage);
+    }
+    return bonus;
+}
+
+int army::ComputeAttackerDamageBonuses(int base_damage,
+                                       bool is_shooting,
+                                       army* defender,
+                                       bool simulate_only,
+                                       long distance) const
+{
+    // Chance of double damage with a ballista, by Artillery mastery.
+    static const int double_chance[kNumMasteries + 1] = { 0, 50, 75, 100 };
+    int bonus = computeAttackerBonus(base_damage, is_shooting, defender,
+                                        simulate_only == 0, distance);
+    switch (armyType) {
+    case eCreatureBallista: {
+        long mastery = get_controller()->get_secondary_skill(
+            eSecSkillBattlefieldBallistics);
+        if (!simulate_only
+            && SRandom(1, 100) <= double_chance[mastery]) {
+            bonus += base_damage;
+            if (!gpCombatManager->IsQuickCombat()) {
+                std::string text;
+                text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                                     GetName());
+                gpCombatManager->mainWindow->combat_message(
+                    text.c_str(), true, false);
+            }
+        }
+        break;
+    }
+
+    case eCreatureBlackLord:
+        if (!simulate_only && SRandom(1, 100) <= 20) {
+            bonus += base_damage;
+            if (!gpCombatManager->IsQuickCombat()) {
+                std::string text;
+                if (numTroops == 1)
+                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                                         GetName());
+                else
+                    text = format_string((*GameText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
+                                         GetName());
+                gpCombatManager->mainWindow->combat_message(
+                    text.c_str(), true, false);
+                SAMPLE2 sample = LoadPlaySample(
+                    "Deathblo.wav");
+                gpCombatManager->SpellEffect(
+                    eSpellEffectDeathBlow, defender, 100,
+                    false);
+                WaitEndSample(sample, -1);
+            }
+        }
+        break;
+    }
+    return bonus;
+}
+
+int army::ComputeDefenderDamageBonuses(int base_damage) const
+{
+    return 0;
+}
+
+double army::ComputeAttackerDamageReduction(const army* defender,
+                                            bool is_shooting) const
+{
+    double reduction = 1.0;
+    long attack = get_adjusted_attack(defender, is_shooting);
+    long defense = defender->get_adjusted_defense(this, true);
+    if (defense > attack) {
+        double attack_vs_defense = 1.0 - (defense - attack) * 0.025;
+        if (attack_vs_defense < 0.3)
+            attack_vs_defense = 0.3;
+        reduction *= attack_vs_defense;
+    }
+    if (armyType == eCreaturePsychicElemental
+            && defender->Is(creatureImmuneToMindSpells))
+        reduction *= 0.5;
+    if (armyType == eCreatureMagicElemental
+            && (defender->armyType == eCreatureMagicElemental
+                || defender->armyType == eCreatureBlackDragon))
+        reduction *= 0.5;
+    if (is_shooting) {
+        int hex = gridIndex;
+        if (Is(creatureDoubleWide))
+            hex = get_second_grid_index();
+        if (gpCombatManager->ShotIsThroughWall(this, hex, defender->gridIndex))
+            reduction *= 0.5;
+        if (gpCombatManager->ShotIsNotOptimal(this, defender))
+            reduction *= 0.5;
+    }
+    if (Is(creatureShootingArmy) && !is_shooting && !Is(creatureNoMeleePenalty))
+        reduction *= 0.5;
+    if (residualBlindness && residualParalyze)
+        reduction = min(blindFactor,
+                        akSpellTraits[eSpellBlind].m_mastery_bonus[eMasteryAdvanced] / 100.0)
+                    * reduction;
+    else if (residualBlindness)
+        reduction = blindFactor * reduction;
+    else if (residualParalyze)
+        reduction = akSpellTraits[eSpellBlind].m_mastery_bonus[eMasteryAdvanced] / 100.0
+                    * reduction;
+    return reduction;
+}
+
+double army::ComputeDefenderDamageReduction(bool is_shooting) const
+{
+    double reduction = 1.0;
+    if (is_shooting) {
+        if (spellInfluence[eSpellAirShield])
+            reduction *= airShieldDamageFactor;
+    } else {
+        if (spellInfluence[eSpellShield])
+            reduction *= shieldDamageFactor;
+    }
+    if (spellInfluence[eSpellStoneGaze])
+        reduction *= 0.5;
+    hero* castingHero = get_controller();
+    if (castingHero)
+        reduction *= castingHero->GetDefenseFactor();
+    return reduction;
+}
+
+// The tactical AI estimates damage without random bonuses or messages.
+long army::getEstimatedDamage(const army* target, long amount,
+                                bool ranged, long distance) const
+{
+    if (!target)
+        return 0;
+    long damage = amount;
+    damage += computeAttackerBonus(
+        amount, ranged, const_cast<army*>(target), false, distance);
+    damage += target->ComputeDefenderDamageBonuses(amount);
+    damage = static_cast<long>(
+        damage * ComputeAttackerDamageReduction(target, ranged));
+    damage = static_cast<long>(
+        damage * target->ComputeDefenderDamageReduction(ranged));
+    if (damage <= 0)
+        damage = 1;
+    return damage;
+}
+
+long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
+                         bool simulated, long distance,
+                         long* fire_damage) const
+{
+    if (fire_damage)
+        *fire_damage = 0;
+    if (!enemy)
+        return 0;
+    int total_damage = base_damage;
+    total_damage += ComputeAttackerDamageBonuses(
+        base_damage, bIsShot, enemy, simulated, distance);
+    total_damage += enemy->ComputeDefenderDamageBonuses(base_damage);
+    if (fire_damage) {
+        *fire_damage = gpCombatManager->compute_fire_shield_damage(
+            total_damage, this, enemy, enemy->get_total_hit_points(false));
+    }
+    total_damage = static_cast<long>(
+        total_damage * ComputeAttackerDamageReduction(enemy, bIsShot));
+    total_damage = static_cast<long>(
+        total_damage * enemy->ComputeDefenderDamageReduction(bIsShot));
+    if (total_damage <= 0)
+        total_damage = 1;
+    return total_damage;
+}
+
+long army::DamageEnemy(army* enemy, int* iDamage, int* iKilled,
+                       bool bIsShot)
+{
+    long fire_damage = 0;
+    if (!enemy)
+        return 0;
+    long damage = ComputeBaseDamage(false);
+    long adjusted = adjust_damage(enemy, damage, bIsShot, false, joustBonus,
+                                  &fire_damage);
+    *iDamage = adjusted;
+    *iKilled = enemy->Damage(adjusted);
+    iLuckStatus = 0;
+    return fire_damage;
+}
+
+int army::Damage(int damage)
+{
+    damage += residualDamage;
+    int killed = damage / sMonInfo.hitPoints;
+    residualDamage = damage % sMonInfo.hitPoints;
+    if (Is(creatureClone)) {
+        killed = numTroops;
+        residualDamage = 0;
+    }
+    bSomeUnitsDamaged = true;
+    if (killed > 0) {
+        numTroopsToShowOverride = numTroops;
+    }
+    if (killed > numTroops)
+        killed = numTroops;
+    numTroops -= killed;
+    if (numTroops <= 0)
+        bAllUnitsKilled = true;
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_DAMAGE);
+    return killed;
+}
+
+// Never called.
+// The stack's raw fighting strength before bonuses.
+unsigned long army::Strength()
+{
+    return akCreatureTypeTraits[armyType].baseFightValue * numTroops;
+}
+
+// For a wide stack, save the body in both hexes only when both have room.
+void army::ProcessDeath(int bFadeElementals)
+{
+    if (Is(creatureDead))
+        return;
+
+    remove_aura();
+    remove_binding();
+
+    if (!spellInfluence[eSpellHypnotize]) {
+        if (Random(1, 100) < 60)
+            gpCombatManager->PlayDoh[get_owning_side()] = 1;
+        else if (Random(1, 100) < 80)
+            gpCombatManager->PlayYeah[1 - get_owning_side()] = 1;
+    }
+
+    CancelAllSpells();
+
+    sMonInfo.attributes |= creatureDead;
+    bAllUnitsKilled = false;
+
+    if (!gpCombatManager->ValidHex(gridIndex))
+        return;
+
+    hexcell* cell = &gpCombatManager->cell[gridIndex];
+    int iGI2;
+    hexcell* cell2;
+    if (Is(creatureDoubleWide)) {
+        iGI2 = gridIndex + OffsetToFront(-1);
+        cell2 = &gpCombatManager->cell[iGI2];
+    }
+    if (LeavesNoBody()) {
+        gpCombatManager->bCreatureVanish[group][index] = 1;
+        gpCombatManager->bSomeCreaturesVanish = true;
+    } else {
+        if (cell->iBodiesInHex < 14
+            && (!Is(creatureDoubleWide) || cell2->iBodiesInHex < 14)) {
+            if (gpCombatManager->cell[gridIndex].HasArmy()) {
+                cell->deadArmyGroup[cell->iBodiesInHex] =
+                    gpCombatManager->cell[gridIndex].armyGroup;
+                cell->deadArmyIndex[cell->iBodiesInHex] =
+                    gpCombatManager->cell[gridIndex].armyIndex;
+                cell->deadPartOfDouble[cell->iBodiesInHex] =
+                    gpCombatManager->cell[gridIndex].partOfDouble;
+                cell->iBodiesInHex++;
+            }
+            if (Is(creatureDoubleWide)) {
+                if (gpCombatManager->cell[iGI2].HasArmy()) {
+                    cell2->deadArmyGroup[cell2->iBodiesInHex] =
+                        gpCombatManager->cell[iGI2].armyGroup;
+                    cell2->deadArmyIndex[cell2->iBodiesInHex] =
+                        gpCombatManager->cell[iGI2].armyIndex;
+                    cell2->deadPartOfDouble[cell2->iBodiesInHex] =
+                        gpCombatManager->cell[iGI2].partOfDouble;
+                    cell2->iBodiesInHex++;
+                }
+            }
+        }
+        gpCombatManager->highlighterOn = false;
+        cell->armyGroup = -1;
+        cell->armyIndex = -1;
+        if (Is(creatureDoubleWide)) {
+            cell2->armyGroup = -1;
+            cell2->armyIndex = -1;
+        }
+    }
+    if (iMirrorSourceIndex != -1) {
+        army* original =
+            &gpCombatManager->Armies[group][iMirrorSourceIndex];
+        if (original->iMirrorDestIndex == index)
+            original->iMirrorDestIndex = -1;
+    }
+    if (iMirrorDestIndex != -1) {
+        army* clone =
+            &gpCombatManager->Armies[group][iMirrorDestIndex];
+        clone->numTroops = 0;
+        clone->ProcessDeath(0);
+    }
+}
+
+void army::CancelSpellType(int iSpellType)
+{
+    switch (iSpellType) {
+    case ARMY_CANCEL_SPELLS_AFTER_ATTACK:
+        CancelIndividualSpell(eSpellBerserk);
+        break;
+    case ARMY_CANCEL_SPELLS_AFTER_DAMAGE:
+        CancelIndividualSpell(eSpellBlind);
+        CancelIndividualSpell(eSpellStoneGaze);
+        CancelIndividualSpell(eSpellParalyze);
+        break;
+    }
+}
+
+// Recalculate health from the original stat so repeated poisoning
+// and aging do not compound rounding errors.
+void army::adjust_hitpoints()
+{
+    if (spellInfluence[eSpellAge])
+        sMonInfo.hitPoints = static_cast<int>(
+            origHitPoints * poison_penalty * 0.5f + 0.95f);
+    else
+        sMonInfo.hitPoints = static_cast<int>(
+            origHitPoints * poison_penalty + 0.95f);
+    residualDamage = min(residualDamage, sMonInfo.hitPoints - 1);
+}
+
+// Clear the duration before undoing the spell. When Age wears off,
+// adjust_hitpoints sees the cleared entry and restores the full value
+// subject to any poison penalty. Disrupting Ray is permanent.
+void army::CancelIndividualSpell(int spell)
+{
+    if (spellInfluence[spell] <= 0)
+        return;
+    if (spell == eSpellDisruptiveRay)
+        return;
+    numSpellInfluences--;
+    spellInfluence[spell] = 0;
+    switch (spell) {
+    case eSpellBind: {
+        unsigned i = binders.size();
+        while (i-- != 0) {
+            erase_item(binders[i]->bound_armies, this);
+        }
+        binders.clear();
+        break;
+    }
+    case eSpellHypnotize:
+        remove_aura();
+        add_aura();
+        break;
+    case eSpellToughSkin:
+        sMonInfo.defenseSkill -= toughskinBonus;
+        break;
+    case eSpellWeakness:
+        sMonInfo.attackSkill += weaknessPenalty;
+        break;
+    case eSpellPrayer:
+        sMonInfo.attackSkill -= prayerBonus;
+        sMonInfo.defenseSkill -= prayerBonus;
+        if (!Is(creatureSiegeWeapon))
+            sMonInfo.speed -= prayerBonus;
+        break;
+    case eSpellTailWind:
+        if (Is(creatureSiegeWeapon))
+            break;
+        sMonInfo.speed -= tailwindBonus;
+        sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
+        break;
+    case eSpellMuckAndMire:
+        sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
+        break;
+    case eSpellAge:
+        adjust_hitpoints();
+        break;
+    case eSpellDisease:
+        sMonInfo.attackSkill += diseaseAttackPenalty;
+        sMonInfo.defenseSkill += diseaseDefensePenalty;
+        break;
+    }
+    TSpellQueue::iterator si = std::find(SpellInfluenceQueue.begin(),
+                                        SpellInfluenceQueue.end(), SpellID(spell));
+    if (si != SpellInfluenceQueue.end())
+        SpellInfluenceQueue.erase(si);
+}
+
+void army::CancelAllSpells()
+{
+    for (int i = 0; i < kNumSpellsAndCreatureEffects; i++) {
+        if (spellInfluence[i] > 0)
+            CancelIndividualSpell(i);
+    }
+}
+
+// Recasting can extend a spell or raise its stored mastery. Apply the
+// stat changes and queue the spell only on the first cast.
+void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
+                             const hero* casting_hero)
+{
+    long rounds;
+    switch (spell) {
+    case eSpellDisruptiveRay:
+    case eSpellBerserk:
+    case eSpellBind:
+        rounds = 255;
+        break;
+    case eSpellFrenzy:
+        if (this == gpCombatManager->get_current_army())
+            rounds = 1;
+        else
+            rounds = 2;
+        break;
+    default:
+        rounds = power;
+        break;
+    }
+    if (spellInfluence[spell] > 0) {
+        if (rounds > spellInfluence[spell])
+            spellInfluence[spell] = rounds;
+        if (mastery > spell_level[spell])
+            spell_level[spell] = mastery;
+        return;
+    }
+    numSpellInfluences++;
+    spellInfluence[spell] = rounds;
+    spell_level[spell] = mastery;
+    long amount = akSpellTraits[spell].m_mastery_bonus[mastery];
+    switch (spell) {
+    case eSpellShield:
+        shieldDamageFactor = amount / 100.0;
+        break;
+    case eSpellAirShield:
+        airShieldDamageFactor = amount / 100.0;
+        break;
+    case eSpellFireShield:
+        fire_shield_strength = amount / 100.0;
+        break;
+    case eSpellProtectionFromAir:
+        protectionFromAirFactor = amount / 100.0;
+        break;
+    case eSpellProtectionFromFire:
+        protectionFromFireFactor = amount / 100.0;
+        break;
+    case eSpellProtectionFromWater:
+        protectionFromWaterFactor = amount / 100.0;
+        break;
+    case eSpellProtectionFromEarth:
+        protectionFromEarthFactor = amount / 100.0;
+        break;
+    case eSpellAntiMagic: {
+        antiMagicSpellLevel = amount;
+        for (int j = 0; j < kNumSpellsAndCreatureEffects; j++) {
+            if (akSpellTraits[j].m_level < antiMagicSpellLevel
+                && akSpellTraits[j].m_karma < 0
+                && !(akSpellTraits[j].m_flags & SPELL_FLAG_CREATURE_EFFECT))
+                CancelIndividualSpell(j);
+        }
+        break;
+    }
+    case eSpellBless:
+        CancelIndividualSpell(eSpellCurse);
+        blessFactor = amount;
+        break;
+    case eSpellCurse:
+        CancelIndividualSpell(eSpellBless);
+        curseFactor = amount;
+        break;
+    case eSpellBloodLust:
+        bloodlustBonus = amount;
+        if (casting_hero)
+            bloodlustBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        break;
+    case eSpellPrecision:
+        precisionBonus = amount;
+        if (casting_hero)
+            precisionBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        break;
+    case eSpellWeakness:
+        weaknessPenalty = amount;
+        if (casting_hero)
+            weaknessPenalty += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        if (sMonInfo.attackSkill < weaknessPenalty)
+            weaknessPenalty = sMonInfo.attackSkill;
+        sMonInfo.attackSkill = sMonInfo.attackSkill - weaknessPenalty;
+        break;
+    case eSpellToughSkin:
+        toughskinBonus = amount;
+        if (casting_hero)
+            toughskinBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        sMonInfo.defenseSkill = sMonInfo.defenseSkill + toughskinBonus;
+        break;
+    case eSpellPrayer:
+        prayerBonus = amount;
+        if (casting_hero)
+            prayerBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        sMonInfo.attackSkill = sMonInfo.attackSkill + prayerBonus;
+        sMonInfo.defenseSkill = sMonInfo.defenseSkill + prayerBonus;
+        if (!Is(creatureSiegeWeapon))
+            sMonInfo.speed = sMonInfo.speed + prayerBonus;
+        break;
+    case eSpellMirth:
+        mirthBonus = amount;
+        break;
+    case eSpellSorrow:
+        sorrowPenalty = amount;
+        break;
+    case eSpellFortune:
+        fortuneBonus = amount;
+        if (casting_hero)
+            fortuneBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        break;
+    case eSpellMisfortune:
+        misfortunePenalty = amount;
+        break;
+    case eSpellTailWind:
+        if (Is(creatureSiegeWeapon))
+            break;
+        CancelIndividualSpell(eSpellMuckAndMire);
+        tailwindBonus = amount;
+        if (casting_hero)
+            tailwindBonus += casting_hero->GetHeroSpellBonus(
+                SpellID(spell), sMonInfo.level, amount);
+        sMonInfo.speed = sMonInfo.speed + tailwindBonus;
+        sMonFrameInfo.iWalkCycleTime =
+            static_cast<long>(origWalkCycleTime * 0.65);
+        break;
+    case eSpellMuckAndMire:
+        if (Is(creatureSiegeWeapon))
+            break;
+        CancelIndividualSpell(eSpellTailWind);
+        slowPenalty = amount / 100.0;
+        sMonFrameInfo.iWalkCycleTime =
+            static_cast<long>(origWalkCycleTime * 1.5);
+        break;
+    case eSpellSlayer:
+        slayerLevel = mastery;
+        break;
+    case eSpellFrenzy:
+        frenzyAdjust = amount / 100.0;
+        break;
+    case eSpellCounterstroke:
+        counterstrokeBonus = amount;
+        retaliationCount = retaliationCount + counterstrokeBonus;
+        break;
+    case eSpellBerserk:
+        CancelIndividualSpell(eSpellHypnotize);
+        break;
+    case eSpellHypnotize:
+        CancelIndividualSpell(eSpellBerserk);
+        remove_aura();
+        add_aura();
+        break;
+    case eSpellBlind:
+        blindFactor = amount / 100.0;
+        break;
+    case eSpellDisease:
+        diseaseDefensePenalty = min(2, sMonInfo.defenseSkill);
+        diseaseAttackPenalty = min(2, sMonInfo.attackSkill);
+        sMonInfo.attackSkill = sMonInfo.attackSkill - diseaseAttackPenalty;
+        sMonInfo.defenseSkill = sMonInfo.defenseSkill - diseaseDefensePenalty;
+        break;
+    case eSpellPoison:
+        poison_penalty = max(poison_penalty - 0.1f, 0.5);
+        adjust_hitpoints();
+        break;
+    case eSpellAge:
+        adjust_hitpoints();
+        residualDamage = min(residualDamage, sMonInfo.hitPoints - 1);
+        break;
+    case eSpellBacklash:
+        backlash_chance = amount;
+        break;
+    case eSpellForgetfulness:
+        forgetfulness_level = mastery;
+        break;
+    }
+    SpellInfluenceQueue.push_back(SpellID(spell));
+}
+
+// Frenzy expires on the stack's own turn. Other effects count down here.
+void army::DecrementSpellRounds()
+{
+    for (int spell = 0; spell < kNumSpellsAndCreatureEffects; spell++) {
+        if (spellInfluence[spell] > 0 && spell != eSpellFrenzy) {
+            if (spellInfluence[spell] == 1)
+                CancelIndividualSpell(spell);
+            else
+                spellInfluence[spell]--;
+        }
+    }
+
+    if (iRoundsLeftBeforeVanish > 0)
+        iRoundsLeftBeforeVanish--;
+}
+
+// Keep all stacks tied for nearest, regardless of side. A shooter uses
+// hex distance. A melee stack needs a path to the target.
+void army::get_berserk_targets(army_array& armies) const
+{
+    int side;
+    long count;
+    army* target;
+    long value;
+    long closest = 0;
+    bool canShootTarget = can_shoot(NULL);
+    if (!canShootTarget)
+        gpSearchArray->SeedCombatPosition(this, -1, 127, false, -1);
+    for (side = 0; side < combatManager::NUM_SIDES; side++) {
+        target = gpCombatManager->Armies[side];
+        count = gpCombatManager->numArmies[side];
+        for (; count-- > 0; target++) {
+            if (target->Is(creatureDead) || target == this
+                || target->armyType == eCreatureArrowTower)
+                continue;
+            if (canShootTarget) {
+                value = combatManager::get_distance(gridIndex, target->gridIndex);
+            } else {
+                if (!gpCombatManager->cell[target->gridIndex].bValidMove)
+                    continue;
+                value = gpSearchArray->get_hex(target->gridIndex)->cost;
+            }
+            if (armies.size() > 0 && value > closest)
+                continue;
+            if (value < closest)
+                armies.clear();
+            armies.push_back(target);
+            closest = value;
+        }
+    }
+}
+
+void army::GoBerserk()
+{
+    army_array list;
+    get_berserk_targets(list);
+    if (list.size() == 0) {
+        gpCombatManager->giNextAction = COMBAT_ACTION_SKIP_TURN;
+        return;
+    }
+    army* target = list[Random(0, list.size() - 1)];
+    if (can_shoot(NULL)) {
+        gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
+        gpCombatManager->giNextActionGridIndex = target->gridIndex;
+        DEBUG_TRACE(("Berserk %s shooting at %s", GetName(), target->GetName()));
+        if (target->get_owning_side() == get_owning_side())
+            gpCombatManager->PlayDoh[get_owning_side()] = 1;
+        return;
+    }
+    gpCombatManager->berserk_attack(this, target);
+}
+
+long army::get_attack_direction(long our_hex, const army* enemy,
+                                long enemy_hex) const
+{
+    long hex;
+    long direction;
+    long secondHex = enemy_hex;
+    if (enemy->Is(creatureDoubleWide))
+        secondHex += enemy->OffsetToFront(-1);
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
+            continue;
+        hex = get_adjacent_hex(our_hex, direction);
+        if (hex == enemy_hex || hex == secondHex)
+            return direction;
+    }
+    return -1;
+}
+
+long army::get_attack_direction(long our_hex, const army* enemy) const
+{
+    long hex;
+    long direction;
+    long best = -1;
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+        if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
+            continue;
+        hex = get_adjacent_hex(our_hex, direction);
+        if (!combatManager::ValidHex(hex))
+            continue;
+        if (enemy == gpCombatManager->cell[hex].get_army()) {
+            if (!NeedToTurn(direction))
+                return direction;
+            if (best == -1)
+                best = direction;
+        }
+    }
+    return best;
+}
+
+bool army::simple_move(int hex, bool restore_facing)
+{
+    groupToAttack = -1;
+    indexToAttack = -1;
+    if (!gpCombatManager->ValidHex(hex))
+        return false;
+    if (!CanFit(hex, 0, NULL))
+        return false;
+    gpCombatManager->m_selectorArmy = NULL;
+    gpCombatManager->TurnOffHighlighter(true);
+    gpCombatManager->init_move(this);
+    bool moved;
+    if (Is(creatureFlyingArmy)) {
+        targetCellIndex = hex;
+        moved = ValidFlight(targetCellIndex, false);
+        if (moved) {
+            FlyTo(targetCellIndex, restore_facing);
+            moved = true;
+        }
+    } else if (armyType == eCreatureDevil
+               || armyType == eCreatureArchDevil) {
+        targetCellIndex = hex;
+        moved = ValidFlight(targetCellIndex, false);
+        if (moved) {
+            TeleportTo(targetCellIndex, restore_facing);
+            moved = true;
+        }
+    } else {
+        moved = WalkTo(hex, restore_facing);
+    }
+    gpCombatManager->m_selectorArmy = this;
+    return moved;
+}
+
+bool army::attack_hex(int hex, bool restore_facing)
+{
+    groupToAttack = -1;
+    indexToAttack = -1;
+    if (!gpCombatManager->ValidHex(hex))
+        return false;
+    hexcell* cell = &gpCombatManager->cell[hex];
+    army* target = cell->get_army();
+    if (!target || target == this)
+        return false;
+    gpCombatManager->m_selectorArmy = NULL;
+    gpCombatManager->TurnOffHighlighter(true);
+    groupToAttack = cell->armyGroup;
+    indexToAttack = cell->armyIndex;
+    targetCellIndex = hex;
+    if (can_shoot(NULL)) {
+        range_attack();
+    } else {
+        int direction = get_attack_direction(target);
+        if (direction >= 0) {
+            if (NeedToTurn(direction)) {
+                SetupAnimation();
+                Turn(true);
+            } else {
+                restore_facing = false;
+            }
+            do_attack(direction);
+            if (!Is(creatureDead) && restore_facing) {
+                SetupAnimation();
+                Turn(true);
+            }
+        }
+    }
+    gpCombatManager->m_selectorArmy = this;
+    gpCombatManager->checkRebirth();
+    return true;
+}
+
+bool army::move_to(int hex, bool restore_facing)
+{
+    return simple_move(hex, restore_facing);
+}
+
+// Choose the nearest surviving target by wall segment number.
+// A tie gives the later segment a one-in-two chance.
+static TWallTargetId choose_wall_target(TWallTargetId wall,
+                                        const TWallTargetId* targets,
+                                        long count)
+{
+    TWallTargetId best = wall;
+    long i;
+    long bestDistance = 50;
+    for (i = 0; i < count; i++) {
+        if (targets[i] == wall)
+            continue;
+        if (!gpCombatManager->valid_wall_target(targets[i]))
+            continue;
+        long distance = abs(targets[i] - wall);
+        if (distance > bestDistance)
+            continue;
+        if (distance == bestDistance && SRandom(1, 100) > 50)
+            continue;
+        bestDistance = distance;
+        best = targets[i];
+    }
+    return best;
+}
+
+// If a shot destroys the target, aim the next one at a surviving segment.
+void army::AttackWall(int iTargetGridIndex)
+{
+    static const TWallTargetId all_targets[kNumWallTargets] = {
+        eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
+        eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
+    };
+    gpCombatManager->m_selectorArmy = NULL;
+    gpCombatManager->TurnOffHighlighter(true);
+    TWallTargetId wall;
+    wall = combatManager::GetTargetWallIndex(iTargetGridIndex);
+    long level;
+    hero* controller = get_controller();
+    switch (armyType) {
+    case eCreatureCatapult:
+        level = controller->get_secondary_skill(eSecSkillSiegeBallistics);
+        break;
+
+    case eCreatureCyclops:
+        level = eMasteryBasic;
+        break;
+
+    case eCreatureCyclopsLord:
+        level = eMasteryAdvanced;
+        break;
+    }
+    const type_ballistics_traits& ballistics = const_ballistics_traits[level];
+    long shots = ballistics.shots;
+    for (long i = 0; i < shots; i++) {
+        attack_wall(wall, ballistics);
+        if (i + 1 < shots && !gpCombatManager->valid_wall_target(wall)) {
+            wall = choose_wall_target(wall, all_targets, kNumWallTargets);
+            if (!gpCombatManager->valid_wall_target(wall))
+                break;
+        }
+    }
+    gpCombatManager->m_selectorArmy = this;
+}
+
+// Roll damage and accuracy separately. A miss can still damage a wall.
+void army::attack_wall(TWallTargetId wall,
+                       const type_ballistics_traits& ballistics)
+{
+    static const TWallTargetId walls[4] = {
+        eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
+    };
+    int roll = SRandom(1, 100);
+    long levels;
+    for (levels = 0; levels < 2; levels++) {
+        roll -= ballistics.chance_to_inflict_damage[levels];
+        if (roll <= 0)
+            break;
+    }
+    long chance;
+    switch (wall) {
+    case eTargetUpperTower:
+    case eTargetLowerTower:
+        chance = ballistics.chance_to_hit_tower;
+        break;
+
+    case eTargetMainBuilding:
+        chance = ballistics.chance_to_hit_main_building;
+        break;
+
+    case eTargetGate:
+        chance = ballistics.chance_to_hit_drawbridge;
+        break;
+
+    default:
+        chance = ballistics.chance_to_hit_wall;
+        break;
+    }
+    if (SRandom(1, 100) > chance) {
+        wall = choose_wall_target(wall, walls, 4);
+    }
+    attack_wall(wall, levels);
+}
+
+// Use the straight shot to estimate elevation, then launch from the
+// chosen pose. Apply damage at impact, or immediately in quick combat.
+void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
+{
+    if (gpCombatManager->IsQuickCombat()) {
+        gpCombatManager->DamageWall(wall, levelsDestroyed);
+        return;
+    }
+
+    const int destX = combatManager::wallTargets[wall].hit_x;
+    const int destY = combatManager::wallTargets[wall].hit_y;
+
+    long startX;
+    if (facing == FACING_RIGHT)
+        startX = gpCombatManager->cell[gridIndex].refX
+                 + sMonFrameInfo.iMissileOffset[1][0];
+    else
+        startX = gpCombatManager->cell[gridIndex].refX
+                 - sMonFrameInfo.iMissileOffset[1][0];
+    int startY = gpCombatManager->cell[gridIndex].refY
+                 + sMonFrameInfo.iMissileOffset[1][1];
+
+    // Never read. The leftward-shot flag of cmbtmgr's missile flights.
+    bool flipped = false;
+    long dx = destX - startX;
+    if (dx < 0) {
+        flipped = true;
+        dx = -dx;
+    }
+    long dy = destY - startY;
+    float angle;
+    if (dx == 0) {
+        angle = (dy > 0) ? -90 : 90;
+    } else {
+        const float RADIANS_TO_DEGREES = 57.2957763671875f;
+        angle = static_cast<float>(
+            atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
+    }
+    long pose;
+    if (angle > 25.0f) {
+        currFrameType = cs_range_ur;
+        pose = 0;
+    } else if (angle > -25.0f) {
+        currFrameType = cs_range_r;
+        pose = 1;
+    } else {
+        currFrameType = cs_range_dr;
+        pose = 2;
+    }
+    if (facing == FACING_RIGHT)
+        startX = gpCombatManager->cell[gridIndex].refX
+                 + sMonFrameInfo.iMissileOffset[pose][0];
+    else
+        startX = gpCombatManager->cell[gridIndex].refX
+                 - sMonFrameInfo.iMissileOffset[pose][0];
+    startY = gpCombatManager->cell[gridIndex].refY
+             + sMonFrameInfo.iMissileOffset[pose][1];
+
+    sample* sample2b = ResourceManager::GetSample(
+        levelsDestroyed == 0 ? "WallMiss.82m"
+                             : "WallHit.82m");
+    gpCombatManager->ResetLimitCreature();
+    gpCombatManager->MarkCreatureEffect(group, index);
+    gpCombatManager->ComputeMaxExtent();
+    HSAMPLE shoot_sample =
+        gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
+
+    const int numFrames = sMonFrameInfo.iAttackFrames > 0
+                           ? sMonFrameInfo.iAttackFrames
+                           : stdIcon->GetNumFrames(currFrameType);
+    long delay = sMonFrameInfo.iAttackStartCycleTime / numFrames;
+    for (currFrameIndex = 0; currFrameIndex < numFrames; currFrameIndex++) {
+        gpCombatManager->DrawFrame(true, true, false, delay, true, true);
+    }
+
+    currFrameType = cs_wait;
+    currFrameIndex = 0;
+    gpCombatManager->ShootBallisticMissile(startX, startY, destX, destY,
+                                           missileIcon);
+    HSAMPLE hit_sample = gpSoundManager->MemorySample(sample2b);
+
+    CSprite* explosion = ResourceManager::GetSprite(
+        levelsDestroyed == 0
+            ? "CSGRCK.DEF"
+            : "SGEXPL.DEF");
+    gpCombatManager->Extent = SLimitData(
+        destX - explosion->GetWidth() / 2,
+        destY - explosion->GetHeight() / 2,
+        destX - explosion->GetWidth() / 2 + explosion->GetWidth() - 1,
+        destY - explosion->GetHeight() / 2 + explosion->GetHeight() - 1);
+    gpCombatManager->Extent.Clip(combatManager::CombatAreaLimits);
+
+    for (long frame = 0; frame < explosion->GetNumFrames(0); frame++) {
+        if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
+            && levelsDestroyed != 0)
+            gpCombatManager->DamageWall(wall, levelsDestroyed);
+        gpCombatManager->DrawFrame(false, false, true, 100, false, true);
+        explosion->Draw(0, frame, 0, 0,
+                        gpCombatManager->Extent.Width(),
+                        gpCombatManager->Extent.Height(),
+                        gpWindowManager->screenBitmap,
+                        destX - explosion->GetWidth() / 2,
+                        destY - explosion->GetHeight() / 2, false, true);
+        gpWindowManager->UpdateScreen(gpCombatManager->Extent);
+    }
+    ResourceManager::Dispose(explosion);
+    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
+    gpSoundManager->WaitSample(shoot_sample, -1);
+    gpSoundManager->WaitSample(hit_sample, -1);
+    if (sample2b)
+        ResourceManager::Dispose(sample2b);
+    CancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
+}
+
+void army::Cure(int level, int iSpellPower, const hero* casting_hero)
+{
+    poison_penalty = 1.0f;
+    adjust_hitpoints();
+    CancelIndividualSpell(eSpellCurse);
+    CancelIndividualSpell(eSpellWeakness);
+    CancelIndividualSpell(eSpellSorrow);
+    CancelIndividualSpell(eSpellMisfortune);
+    CancelIndividualSpell(eSpellMuckAndMire);
+    CancelIndividualSpell(eSpellBerserk);
+    CancelIndividualSpell(eSpellHypnotize);
+    CancelIndividualSpell(eSpellForgetfulness);
+    CancelIndividualSpell(eSpellBlind);
+    CancelIndividualSpell(eSpellStoneGaze);
+    CancelIndividualSpell(eSpellPoison);
+    CancelIndividualSpell(eSpellDisease);
+    CancelIndividualSpell(eSpellParalyze);
+    CancelIndividualSpell(eSpellAge);
+    const TSpellTraits& traits = akSpellTraits[eSpellCure];
+    int healed = traits.m_power_factor * iSpellPower + traits.m_mastery_bonus[level];
+    if (casting_hero)
+        healed += casting_hero->GetHeroSpellBonus(eSpellCure, sMonInfo.level,
+                                                  healed);
+    residualDamage -= healed;
+    if (residualDamage < 0)
+        residualDamage = 0;
+}
+
+int army::MidY() const
+{
+    return gpCombatManager->cell[gridIndex].refY - image_height / 2;
+}
+
+int army::TopY() const
+{
+    return gpCombatManager->cell[gridIndex].refY - image_height;
+}
+
+int army::BottomY() const
+{
+    return gpCombatManager->cell[gridIndex].refY;
+}
+
+int army::MidX() const
+{
+    int x = gpCombatManager->cell[gridIndex].refX;
+    if (Is(creatureDoubleWide))
+        x += facing ? COMBAT_HEX_WIDTH / 2 : -COMBAT_HEX_WIDTH / 2;
+    return x;
+}
+
+int army::RightX() const
+{
+    int offset;
+    if (facing == FACING_LEFT)
+        offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0);
+    else
+        offset = stdIcon->GetCroppedX(cs_wait, 0)
+                 + stdIcon->GetCroppedWidth(cs_wait, 0) - OFFSET_X;
+    return gpCombatManager->cell[gridIndex].refX + offset;
+}
+
+int army::LeftX() const
+{
+    int offset;
+    if (facing == FACING_LEFT)
+        offset = OFFSET_X - stdIcon->GetCroppedX(cs_wait, 0)
+                 - stdIcon->GetCroppedWidth(cs_wait, 0);
+    else
+        offset = stdIcon->GetCroppedX(cs_wait, 0) - OFFSET_X;
+    return gpCombatManager->cell[gridIndex].refX + offset;
+}
+
+int army::FrontX() const
+{
+    int offset = stdIcon->GetCroppedX(cs_wait, 0)
+                 + stdIcon->GetCroppedWidth(cs_wait, 0) - OFFSET_X;
+    if (facing == FACING_LEFT)
+        return gpCombatManager->cell[gridIndex].refX - offset;
+    else
+        return gpCombatManager->cell[gridIndex].refX + offset;
+}
+
+// A double-wide stack's gridIndex is one hex. Its second hex is the
+// next column in the direction it faces, so Turn moves gridIndex to
+// the other hex. partOfDouble numbers the halves left to right.
+//
+//         facing right                facing left
+//   +-----------+--------+      +--------+-----------+
+//   | gridIndex |   +1   |      |   -1   | gridIndex |
+//   +-----------+--------+      +--------+-----------+
+//      part 0     part 1          part 0     part 1
+int army::get_second_grid_index() const
+{
+    if (!Is(creatureDoubleWide))
+        return gridIndex;
+    return gridIndex + OffsetToFront(-1);
+}
+
+bool army::is_adjacent(int arg) const
+{
+    if (gpCombatManager->is_adjacent(gridIndex, arg))
+        return true;
+    if (Is(creatureDoubleWide))
+        return gpCombatManager->is_adjacent(get_second_grid_index(), arg);
+    return false;
+}
+
+bool army::is_adjacent(const army& other_army) const
+{
+    if (is_adjacent(other_army.gridIndex))
+        return true;
+    if (other_army.Is(creatureDoubleWide))
+        return is_adjacent(other_army.get_second_grid_index());
+    return false;
+}
+
+int army::OtherArmyAdjacent(int OAgroup, int OAindex)
+{
+    return is_adjacent(gpCombatManager->Armies[OAgroup][OAindex]);
+}
+
+void army::Turn(bool play_animation)
+{
+    if (facing == FACING_LEFT) {
+        if (play_animation)
+            PlayAnimation(cs_turn_lf, -1, 0);
+        facing = FACING_RIGHT;
+        if (Is(creatureDoubleWide)) {
+            gridIndex--;
+            gpCombatManager->cell[gridIndex].partOfDouble = 0;
+            gpCombatManager->cell[gridIndex + 1].partOfDouble = 1;
+        }
+        if (play_animation)
+            PlayAnimation(cs_turn_fr, -1, 0);
+    } else {
+        if (play_animation)
+            PlayAnimation(cs_turn_rf, -1, 0);
+        facing = FACING_LEFT;
+        if (Is(creatureDoubleWide)) {
+            gridIndex++;
+            gpCombatManager->cell[gridIndex].partOfDouble = 1;
+            gpCombatManager->cell[gridIndex - 1].partOfDouble = 0;
+        }
+        if (play_animation)
+            PlayAnimation(cs_turn_fl, -1, 0);
+    }
+    if (play_animation)
+        PlayAnimation(cs_wait, 1, 0);
+}
+
+// Save a clean background without the moving stack.
+void army::SetupAnimation()
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    hexcell* cell = &gpCombatManager->cell[gridIndex];
+    gpCombatManager->Extent = heroWindowManager::NullLimits;
+    gpCombatManager->SaveBiggestExtent = true;
+    gpCombatManager->ComputeExtentOnly = 1;
+    DrawToBuffer(cell->refX, cell->refY, 0);
+    gpCombatManager->ComputeExtentOnly = 0;
+    gpCombatManager->SaveBiggestExtent = false;
+    LetsPretendImNotHere = true;
+    gpCombatManager->DrawFrame(false, false, false, 0, true, false);
+    LetsPretendImNotHere = false;
+    gpWindowManager->screenBitmap->Draw(
+        0, 0, SCREEN_WIDTH, SCREEN_HEIGHT,
+        gpCombatManager->SaveScreenPostGrid, 0, 0, false);
+    gpCombatManager->bBackgroundDrawn = 0;
+}
+
+// Restore the previous frame, then redraw the union of the old and new bounds.
+void army::PlayAnimation(int sequence, int nframes, int start_frame)
+{
+    if (gpCombatManager->IsQuickCombat())
+        return;
+    if (nframes < 0)
+        nframes = stdIcon->GetNumFrames(sequence) - start_frame;
+    currFrameType = sequence;
+    int period;
+    if (sequence == cs_walk)
+        period = static_cast<int>(
+            static_cast<float>(sMonFrameInfo.iWalkCycleTime)
+            * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
+            / static_cast<float>(stdIcon->GetNumFrames(sequence)));
+    else
+        period = static_cast<int>(
+            100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
+
+    SLimitData bounds = gpCombatManager->Extent;
+    for (currFrameIndex = start_frame;
+         currFrameIndex < start_frame + nframes; currFrameIndex++) {
+        SLimitData TtlExtent = bounds;
+        gpCombatManager->SaveScreenPostGrid->Draw(
+            TtlExtent.iMinX, TtlExtent.iMinY,
+            TtlExtent.Width(),
+            TtlExtent.Height(),
+            gpWindowManager->screenBitmap,
+            TtlExtent.iMinX, TtlExtent.iMinY, false);
+
+        gpCombatManager->Extent = heroWindowManager::NullLimits;
+        gpCombatManager->SaveBiggestExtent = true;
+        gpCombatManager->ComputeExtentOnly = 1;
+        DrawToBuffer(gpCombatManager->cell[gridIndex].refX,
+                     gpCombatManager->cell[gridIndex].refY, 0);
+        gpCombatManager->ComputeExtentOnly = 0;
+        gpCombatManager->SaveBiggestExtent = false;
+
+        gpCombatManager->Extent.iMinX -= 17;
+        gpCombatManager->Extent.iMaxX += 17;
+        bounds = gpCombatManager->Extent;
+        TtlExtent.Include(bounds);
+        gpCombatManager->Extent = TtlExtent;
+
+        gpCombatManager->LimitToExtent = 1;
+        gpCombatManager->DrawFrame(false, false, false, 0, false, false);
+        gpCombatManager->LimitToExtent = 0;
+        GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
+        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+            = GameTime::NextFrameTime(
+                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], period);
+        gpWindowManager->UpdateScreen(TtlExtent);
+    }
+
+    if (nframes > 0)
+        currFrameIndex--;
+}
+
+// For a wide stack, try the other half of the unit on the opposite
+// side if the usual hex is occupied or blocked. The shifted test
+// accepts the active army, even when called on a different stack.
+int army::CanFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
+{
+    if (iNewDestIndex)
+        *iNewDestIndex = destIndex;
+
+    if (!combatManager::ValidHex(destIndex)
+            || combatManager::InInvisibleColumn(destIndex))
+        return 0;
+    const hexcell* cell = &gpCombatManager->cell[destIndex];
+    if (gpCombatManager->HexIsBlocked(destIndex)
+            || (cell->HasArmy()
+                && (cell->armyGroup != group || cell->armyIndex != index)))
+        return 0;
+
+    if (!Is(creatureDoubleWide))
+        return 1;
+
+    int otherIndex = GetAdjacentCellIndex(destIndex, facing ? COMBAT_DIRECTION_EAST : COMBAT_DIRECTION_WEST);
+    if (!combatManager::ValidHex(otherIndex)
+            || combatManager::InInvisibleColumn(otherIndex))
+        return 0;
+    cell = &gpCombatManager->cell[otherIndex];
+    if (!gpCombatManager->HexIsBlocked(otherIndex)
+            && (!cell->HasArmy()
+                || (cell->armyGroup == group && cell->armyIndex == index)))
+        return 1;
+
+    if (!bAllowShifting)
+        return 0;
+    otherIndex = GetAdjacentCellIndex(destIndex, facing ? COMBAT_DIRECTION_WEST : COMBAT_DIRECTION_EAST);
+    if (!combatManager::ValidHex(otherIndex)
+            || combatManager::InInvisibleColumn(otherIndex))
+        return 0;
+    cell = &gpCombatManager->cell[otherIndex];
+    if (!gpCombatManager->HexIsBlocked(otherIndex)
+            && (!cell->HasArmy()
+                || (cell->armyGroup == gpCombatManager->currArmyGroup
+                    && cell->armyIndex == gpCombatManager->currArmyIndex))) {
+        if (iNewDestIndex)
+            *iNewDestIndex = otherIndex;
+        return 1;
+    }
+    return 0;
+}
+
+void army::new_turn()
+{
+    if (reset_this_round)
+        return;
+    reset_this_round = true;
+    if (Is(creatureDefending)) {
+        sMonInfo.defenseSkill -= DefendBonus;
+        sMonInfo.attributes &= ~creatureDefending;
+    }
+    if (gpCombatManager->InPlacementPhase != 0)
+        return;
+    if (residualDamage > 0) {
+        if (armyType == eCreatureWight
+            || armyType == eCreatureWraith
+            || armyType == eCreatureTroll
+            || ((akCreatureTypeTraits[armyType].attributes
+                 & creatureAlive)
+                && gpCombatManager->Heroes[group] != NULL
+                && gpCombatManager->Heroes[group]
+                       ->IsWieldingArtifact(eArtifactElixirOfLife))) {
+            residualDamage -= residualDamage > 50 ? 50 : residualDamage;
+            if (!gpCombatManager->IsQuickCombat()) {
+                SAMPLE2 sample = LoadPlaySample(
+                    "Regener.wav");
+                std::string result;
+                if (numTroops == 1)
+                    result = format_string(
+                        (*GameText)[GENERAL_TEXT_REGENERATION_ONE_FORMAT],
+                        GetName());
+                else
+                    result = format_string(
+                        (*GameText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
+                        GetName());
+                gpCombatManager->mainWindow->combat_message(
+                    result.c_str(), true, false);
+                gpCombatManager->SpellEffect(
+                    eSpellEffectRegenerate, this, 100,
+                    false);
+                WaitEndSample(sample, -1);
+            }
+        }
+    }
+    if (spellInfluence[eSpellFrenzy] != 0) {
+        if (spellInfluence[eSpellFrenzy] > 1)
+            spellInfluence[eSpellFrenzy]--;
+        else
+            CancelIndividualSpell(eSpellFrenzy);
+    }
+}
+
+// Poison and summoned stack lifetimes start counting down after placement.
+void army::ResetRound()
+{
+    if (numTroops <= 0)
+        return;
+
+    sMonInfo.attributes &= ~(creatureMorale | creatureWaiting | creatureDone);
+    reset_this_round = false;
+    set_retaliation_count();
+
+    if (!gpCombatManager->InPlacementPhase) {
+        DecrementSpellRounds();
+
+        if (spellInfluence[eSpellPoison] > 0) {
+            int oldHitPoints = sMonInfo.hitPoints;
+            poison_penalty = max(poison_penalty - 0.1f, 0.5);
+            adjust_hitpoints();
+            int lost = oldHitPoints - sMonInfo.hitPoints;
+            if (lost > 0) {
+                bShowPowEffect = true;
+                bSomeUnitsDamaged = true;
+                SAMPLE2 poison_sample;
+                if (!gpCombatManager->IsQuickCombat()) {
+                    poison_sample = LoadPlaySample(
+                        "Poison.wav");
+                    gpCombatManager->ShowSpellMessage(combatManager::eCasterCreature, eSpellPoison, this);
+                }
+                gpCombatManager->PowEffect(eSpellEffectPoison, 1);
+                if (!gpCombatManager->IsQuickCombat())
+                    WaitEndSample(poison_sample, -1);
+            }
+        }
+
+        if (iRoundsLeftBeforeVanish == 0)
+            ProcessDeath(1);
+    }
+}
+
+long army::get_resurrection_size(const army* target) const
+{
+    long power = numTroops * 50;
+    if (armyType == eCreatureArchangel) {
+        power = numTroops * 100;
+        power /= target->sMonInfo.hitPoints;
+        power = min(power, target->origNumTroops - target->numTroops);
+        return power;
+    }
+    long max_hits = target->origNumTroops * target->sMonInfo.hitPoints;
+    power = min(max_hits, power);
+    power /= akCreatureTypeTraits[eCreatureSingleHornedDemon].hitPoints;
+    power = min(power, target->origNumTroops);
+    return power;
+}
+
+bool army::can_cast_resurrect(long hex) const
+{
+    if (!can_cast_resurrect())
+        return false;
+    long side = get_controlling_side();
+    // Redundant. can_cast_resurrect() has already required a cast left.
+    if (!sMonInfo.m_numSpells)
+        return false;
+    if (!gpCombatManager->can_cast_spells(side, false))
+        return false;
+    army* target;
+    if (armyType == eCreaturePitFoe)
+        target = gpCombatManager->find_demonic_resurrection_target(side, hex);
+    else
+        target = gpCombatManager->find_resurrection_target(side, hex, combatManager::eCasterCreature);
+    if (!target)
+        return false;
+    return get_resurrection_size(target) > 0;
+}
+
+// Faerie Dragon spells and their weights, terminated by -1.
+static const int g_faerieDragonSpells[] = {
+    eSpellIceRay,        22,
+    eSpellLightningBolt,  22,
+    eSpellSpontaneousCombustion,        21,
+    eSpellMagicBolt,     10,
+    eSpellFrostRing,      10,
+    eSpellChainLightning, 5,
+    eSpellMeteorShower,   5,
+    eSpellFireblast,         5,
+    -1,
+};
+
+void army::set_dragon_spell()
+{
+    long total = 0;
+    const int* p = g_faerieDragonSpells;
+    if (sMonInfo.m_numSpells == 0)
+        return;
+    while (*p >= 0) {
+        total += *++p;
+        ++p;
+    }
+    total = rand() % total;
+    p = g_faerieDragonSpells;
+    while (*p >= 0) {
+        total -= p[1];
+        if (total < 0) {
+            m_faerieDragonSpell = *p;
+            break;
+        }
+        p += 2;
+    }
+
+    if (!gpCombatManager->IsQuickCombat()
+        && gpCombatManager->IsHuman[get_controlling_side()]) {
+        const char* fmt;
+        if (numTroops == 1)
+            fmt = "The %s readies %s (press F to cast)";
+        else
+            fmt = "The %s ready %s (press F to cast)";
+        gpCombatManager->mainWindow->combat_message(
+            format_string(fmt, GetName(),
+                          akSpellTraits[m_faerieDragonSpell].m_name)
+                .c_str(),
+            true, false);
+    }
+}
+
+bool army::can_cast_spell(long hex) const
+{
+    if (sMonInfo.m_numSpells == 0)
+        return false;
+    if (!gpCombatManager->can_cast_spells(get_controlling_side(), false))
+        return false;
+    if (!combatManager::ValidHex(hex))
+        return false;
+    army* target = gpCombatManager->cell[hex].get_army();
+    switch (armyType) {
+    case eCreatureArchangel:
+    case eCreaturePitFoe:
+        return can_cast_resurrect(hex);
+    case eCreatureCaliph:
+        return target && get_valid_caliph_spells(target) > 0;
+    case eCreatureFaerieDragon:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                SpellID(m_faerieDragonSpell), get_controlling_side(), target, true, combatManager::eCasterCreature);
+    case eCreatureStormElemental:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                eSpellProtectionFromAir, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    case eCreatureIceElemental:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                eSpellProtectionFromWater, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    case eCreatureEnergyElemental:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                eSpellProtectionFromFire, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    case eCreatureMagmaElemental:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                eSpellProtectionFromEarth, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    case eCreatureOgreMage:
+        return target != NULL
+            && gpCombatManager->ValidSpellTargetArmy(
+                eSpellBloodLust, get_controlling_side(), target, true, combatManager::eCasterCreature);
+    }
+    return false;
+}
+
+void army::cast_resurrect(long hex)
+{
+    army* target = gpCombatManager->find_resurrection_target(
+        get_controlling_side(), hex, combatManager::eCasterCreature);
+    if (!target)
+        return;
+    SAMPLE2 sound;
+    if (!gpCombatManager->IsQuickCombat())
+        sound = LoadPlaySample("Resurect.wav");
+    gpCombatManager->Resurrect(target, numTroops * 100, false);
+    if (!gpCombatManager->IsQuickCombat())
+        WaitEndSample(sound, -1);
+}
+
+void army::cast_demonic_resurrect(long hex)
+{
+    army* target = gpCombatManager->find_demonic_resurrection_target(
+        get_controlling_side(), hex);
+    if (!target)
+        return;
+    gpCombatManager->demonic_resurrection(this, target);
+}
+
+static bool group_has_melee(long group)
+{
+    long i = gpCombatManager->numArmies[group];
+    while (i-- > 0) {
+        army* enemy = &gpCombatManager->Armies[group][i];
+        if (!enemy->cannot_attack() && !enemy->can_shoot(NULL))
+            return true;
+    }
+    return false;
+}
+
+static bool group_has_shooters(long group)
+{
+    long i = gpCombatManager->numArmies[group];
+    while (i-- > 0) {
+        army* enemy = &gpCombatManager->Armies[group][i];
+        if (!enemy->cannot_attack() && enemy->can_shoot(NULL))
+            return true;
+    }
+    return false;
+}
+
+static bool group_has_dragons(long group)
+{
+    long i = gpCombatManager->numArmies[group];
+    while (i-- > 0) {
+        army* enemy = &gpCombatManager->Armies[group][i];
+        if (enemy->Is(creatureKing1))
+            return true;
+    }
+    return false;
+}
+
+// Master Genies and Enchanters share the same usefulness checks.
+static bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
+{
+    if (target->get_spell_time(SpellID(spell)))
+        return false;
+    long side = gpCombatManager->currControl;
+    if (!gpCombatManager->ValidSpellTargetArmy(SpellID(spell), side, target, true,
+                                               combatManager::eCasterCreature))
+        return false;
+    switch (spell) {
+    case eSpellProtectionFromAir:
+    case eSpellProtectionFromFire:
+    case eSpellProtectionFromWater:
+    case eSpellProtectionFromEarth:
+    case eSpellAntiMagic:
+    case eSpellBacklash: {
+        hero* enemyHero = gpCombatManager->Heroes[1 - side];
+        return enemyHero
+               && enemyHero->IsWieldingArtifact(eArtifactSpellbook);
+    }
+    case eSpellCure:
+        return target->residualDamage > 0;
+    case eSpellPrayer:
+        return !target->Is(creatureDone);
+    case eSpellSlayer:
+        return group_has_dragons(1 - side);
+    case eSpellShield:
+    case eSpellFireShield:
+        return group_has_melee(1 - side);
+    case eSpellAirShield:
+        return group_has_shooters(1 - side);
+    case eSpellPrecision:
+        return target->can_shoot(NULL);
+    case eSpellBloodLust:
+        return !target->can_shoot(NULL);
+    }
+    return true;
+}
+
+// Retail bug: targets never advances. Every iteration checks the first
+// stack on the chosen side.
+static bool enchanterSpellHasTarget(int spell)
+{
+    const TSpellTraits& traits = akSpellTraits[spell];
+    long side = gpCombatManager->currControl;
+    if (traits.m_karma < 0)
+        side = 1 - side;
+    army* targets = gpCombatManager->Armies[side];
+    long n = gpCombatManager->numArmies[side];
+    while (n-- != 0) {
+        if (isCreatureSpellUsefulOnTarget(spell, targets))
+            return true;
+    }
+    return false;
+}
+
+bool is_valid_caliph_spell(SpellID spell, const army* target)
+{
+    const TSpellTraits& traits = akSpellTraits[spell];
+    if (!(traits.m_flags & SPELL_FLAG_CALIPH_SPELL))
+        return false;
+    return isCreatureSpellUsefulOnTarget(spell, target);
+}
+
+long army::get_valid_caliph_spells(const army* target) const
+{
+    SpellID spell;
+    long count = 0;
+    for (spell = eSpellFirstCombatSpell; spell < kNumSpells;
+         spell = SpellID(spell + 1)) {
+        if (is_valid_caliph_spell(spell, target))
+            count++;
+    }
+    return count;
+}
+
+void army::cast_caliph_spell(long hex)
+{
+    if (!combatManager::ValidHex(hex))
+        return;
+    army* target = gpCombatManager->cell[hex].get_army();
+    if (!target)
+        return;
+    SpellID spell;
+    long count = get_valid_caliph_spells(target);
+    if (count == 0)
+        return;
+    count = Random(1, count);
+    for (spell = eSpellFirstCombatSpell; spell < kNumSpells; spell = SpellID(spell + 1)) {
+        if (is_valid_caliph_spell(spell, target)) {
+            if (--count == 0) {
+                gpCombatManager->CastSpell(spell, hex, combatManager::eCasterCreature, -1, eMasteryAdvanced, 6);
+                return;
+            }
+        }
+    }
+}
+
+void army::cast_dragon_spell(long hex)
+{
+    if (!combatManager::ValidHex(hex))
+        return;
+    gpCombatManager->CastSpell(SpellID(m_faerieDragonSpell), hex, combatManager::eCasterCreature, -1, eMasteryAdvanced,
+                               numTroops * 5);
+}
+
+// Mass spells and their weights, terminated by -1.
+static int g_enchanterSpells[] = {
+    eSpellTailWind,      15,
+    eSpellAirShield, 10,
+    eSpellMuckAndMire,       10,
+    eSpellToughSkin, 15,
+    eSpellBloodLust,  5,
+    eSpellBless,      15,
+    eSpellCure,       10,
+    eSpellWeakness,   4,
+    -1,
+};
+
+// Weight only the spells that have a target. All available Enchanters
+// on this side play the casting animation together.
+bool army::cast_enchanter_spell()
+{
+    if (!gpCombatManager->can_cast_spells(gpCombatManager->currControl,
+                                          false))
+        return false;
+
+    long total = 0;
+    const int* p = g_enchanterSpells;
+    long spell;
+    while (*p >= 0) {
+        spell = *p++;
+        if (enchanterSpellHasTarget(spell))
+            total += *p;
+        p++;
+    }
+    if (total == 0)
+        return false;
+
+    total = rand() % total;
+    p = g_enchanterSpells;
+    while (*p >= 0) {
+        spell = *p;
+        if (enchanterSpellHasTarget(spell))
+            total -= p[1];
+        if (total < 0)
+            break;
+        p += 2;
+    }
+
+    if (!gpCombatManager->IsQuickCombat()) {
+        long side = get_controlling_side();
+        long i;
+        army* stack = gpCombatManager->Armies[side];
+        for (i = 0; i < gpCombatManager->numArmies[side]; i++, stack++) {
+            if (stack->armyType != eCreatureEnchanter)
+                continue;
+            if (stack->IsIncapacitated() || stack->Is(creatureDead))
+                continue;
+            stack->bShowAttackFrames = true;
+            stack->iShowAttackFrameType = cs_range_r;
+        }
+        play_sample(SHOOT_SAMPLE);
+        gpCombatManager->PowEffect(eSpellEffectNone, 1);
+    }
+    gpCombatManager->CastSpell(SpellID(spell), -1, combatManager::eCasterCreature, -1, eMasteryExpert, 3);
+    return true;
+}
+
+void army::cast_spell(long hex)
+{
+    long saved_facing = facing;
+    if (!gpCombatManager->IsQuickCombat()) {
+        long dest_x = gpCombatManager->cell[hex].refX;
+        long dest_y = gpCombatManager->cell[hex].refY;
+        long myX = MidX();
+        long source_y = MidY();
+        bool shouldTurn = false;
+        SetupAnimation();
+        if (dest_x > myX && facing == FACING_LEFT)
+            shouldTurn = true;
+        if (dest_x < myX && facing == FACING_RIGHT)
+            shouldTurn = true;
+        if (shouldTurn)
+            Turn(true);
+        gpCombatManager->ResetLimitCreature();
+        gpCombatManager->MarkCreatureEffect(group, index);
+        gpCombatManager->ComputeMaxExtent();
+        long dx = dest_x - myX;
+        long dy = dest_y - source_y;
+        if (dx < 0)
+            dx = -dx;
+        float angle;
+        if (dx == 0) {
+            angle = (dy > 0) ? -90 : 90;
+        } else {
+            const float RADIANS_TO_DEGREES = 57.2957763671875f;
+            angle = static_cast<float>(
+                atan(static_cast<double>(dy) / dx) * RADIANS_TO_DEGREES);
+        }
+        if (angle > 25.0f)
+            currFrameType = cs_special_ur;
+        else if (angle > -25.0f)
+            currFrameType = cs_special_r;
+        else
+            currFrameType = cs_special_dr;
+        long frames = stdIcon->GetNumFrames(currFrameType);
+        if (frames == 0) {
+            if (angle > 25.0f)
+                currFrameType = cs_attack_ur;
+            else if (angle > -25.0f)
+                currFrameType = cs_attack_r;
+            else
+                currFrameType = cs_attack_dr;
+            frames = stdIcon->GetNumFrames(currFrameType);
+        }
+        play_sample(SHOOT_SAMPLE);
+        long animation_delay = sMonFrameInfo.iAttackStartCycleTime / frames;
+        for (currFrameIndex = 0; currFrameIndex < frames;
+             currFrameIndex++) {
+            gpCombatManager->DrawFrame(true, true, false, animation_delay, true, true);
+        }
+        currFrameIndex = frames - 1;
+    }
+    sMonInfo.m_numSpells--;
+    switch (armyType) {
+    case eCreatureArchangel:
+        cast_resurrect(hex);
+        break;
+    case eCreaturePitFoe:
+        cast_demonic_resurrect(hex);
+        break;
+    case eCreatureCaliph:
+        cast_caliph_spell(hex);
+        break;
+    case eCreatureFaerieDragon:
+        cast_dragon_spell(hex);
+        break;
+    case eCreatureStormElemental:
+        gpCombatManager->CastSpell(eSpellProtectionFromAir, hex, combatManager::eCasterCreature, -1,
+                                   eMasteryAdvanced, 6);
+        break;
+    case eCreatureIceElemental:
+        gpCombatManager->CastSpell(eSpellProtectionFromWater, hex, combatManager::eCasterCreature, -1,
+                                   eMasteryAdvanced, 6);
+        break;
+    case eCreatureEnergyElemental:
+        gpCombatManager->CastSpell(eSpellProtectionFromFire, hex, combatManager::eCasterCreature, -1,
+                                   eMasteryAdvanced, 6);
+        break;
+    case eCreatureMagmaElemental:
+        gpCombatManager->CastSpell(eSpellProtectionFromEarth, hex, combatManager::eCasterCreature, -1,
+                                   eMasteryAdvanced, 6);
+        break;
+    case eCreatureOgreMage:
+        gpCombatManager->CastSpell(eSpellBloodLust, hex, combatManager::eCasterCreature, -1, eMasteryAdvanced, 6);
+        break;
+    }
+    WaitSample(SHOOT_SAMPLE);
+    gpCombatManager->Extent = heroWindowManager::NullLimits;
+    if (saved_facing != facing
+        && !gpCombatManager->IsQuickCombat())
+        Turn(true);
+}
+
+long army::get_backlash_chance() const
+{
+    int effect = 0;
+    if (spellInfluence[eSpellBacklash] > 0)
+        effect = backlash_chance;
+    if (armyType == eCreatureFaerieDragon)
+        effect = max(effect, akSpellTraits[eSpellBacklash].m_mastery_bonus[eMasteryNone]);
+    return effect;
+}
+
+void army::consider_attack(const army* enemy, long value, long attack_distance)
+{
+    long turns;
+    if (!GetSpeed())
+        turns = 1;
+    else
+        turns = (attack_distance + GetSpeed() - 1) / GetSpeed();
+    if (turns < 1)
+        turns = 1;
+    if (turns == 1)
+        AI_possible_targets |= 1 << enemy->index;
+    if (AI_target) {
+        long current = get_AI_target_time();
+        if (turns > current)
+            return;
+        if (turns == current && value <= AI_target_value)
+            return;
+    }
+    AI_target = enemy;
+    AI_target_value = value;
+    AI_target_distance = attack_distance;
+}
+
+long army::get_multi_head_directions(long our_hex, const army* enemy,
+                                     long enemy_hex) const
+{
+    long mask = 0xff;
+    if (!Is(creatureDoubleWide))
+        mask = 0x3f;
+    if (armyType == eCreatureCerberus) {
+        long direction = get_attack_direction(our_hex, enemy, enemy_hex);
+
+        mask = 1 << direction;
+        mask |= 1 << get_counter_clockwise(direction);
+        mask |= 1 << get_clockwise(direction);
+    }
+    return mask;
+}
+
+long army::get_AI_target_time(long speed) const
+{
+    if (can_shoot(NULL) || !speed)
+        return 1;
+    long turns = (AI_target_distance + speed - 1) / speed;
+    if (turns < 1)
+        turns = 1;
+    return turns;
+}
+
+int army::GetSpeed() const
+{
+    int speed = sMonInfo.speed;
+    if (spellInfluence[eSpellMuckAndMire]) {
+        if (Is(creatureSiegeWeapon))
+            return 0;
+        speed = static_cast<long>(speed * slowPenalty);
+        if (speed <= 0)
+            speed = 1;
+    }
+    return speed;
+}

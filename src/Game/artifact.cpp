@@ -1,0 +1,341 @@
+// Artifact traits, equipment slots and combination recipes.
+#include "va.h"
+
+#include <algorithm>
+#include <assert.h>
+#include <bitset>
+#include <functional>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "artifact.h"
+
+#include "const_bitset_iterator.h"
+#include "autoarrayptr.h"
+#include "resourceptr.h"
+#include "resourcemanager.h"
+#include "textresource.h"
+
+namespace {
+// artraits.txt lists equipment in reverse order starting with the
+// spellbook. The fifth miscellaneous slot follows the war machines.
+static const int g_artifactSlotColumnBits[kNumArtifactSlots] = {
+    17, 16, 15, 14, 13, eArtifactSlotMisc5, 12, 11, 10, 9,
+    8, 7, 6, 5, 4, 3, 2, 1, 0
+};
+
+static const int g_disabledArtifacts[] = {
+    eArtifactDiplomatsSuit,
+    eArtifactMiredInNeutrality,
+    eArtifactIronfistOfTheOgre
+};
+
+static const int g_spellGivingArtifacts[] = {
+    eArtifactSpellScroll,
+    eArtifactArmageddonsBlade,
+    eArtifactSeaCaptainsHat,
+    eArtifactSpellbindersHat,
+    eArtifactTomeOfFireMagic,
+    eArtifactTomeOfAirMagic,
+    eArtifactTomeOfWaterMagic,
+    eArtifactTomeOfEarthMagic,
+    eArtifactTitansThunder
+};
+
+TArtifactSlotTraits aArtifactSlotTraitsImp[kNumArtifactSlots];
+
+static TArtifactTraits aArtifactTraitsImp[kNumArtifacts];
+} // namespace
+
+std::bitset<kNumArtifactSlots> makeArtifactSlotMask(unsigned count, ...)
+{
+    std::bitset<kNumArtifactSlots> mask;
+    va_list slots;
+    va_start(slots, count);
+    try {
+        while (count > 0) {
+            int slot = va_arg(slots, int);
+            mask[slot] = true;
+            --count;
+        }
+    } catch (...) {
+        va_end(slots);
+        throw;
+    }
+    va_end(slots);
+    return mask;
+}
+
+std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
+{
+    std::bitset<kNumArtifacts> mask;
+    va_list components;
+    va_start(components, count);
+    try {
+        while (count > 0) {
+            int component = va_arg(components, int);
+            mask[component] = true;
+            --count;
+        }
+    } catch (...) {
+        va_end(components);
+        throw;
+    }
+    va_end(components);
+    return mask;
+}
+
+namespace {
+// Each combination consumes the components in its mask.
+const TArtifactComboTraits kCombinationArtifacts[kNumCombinationArtifacts] = {
+    TArtifactComboTraits(eArtifactAngelicAlliance,
+        makeArtifactComponentMask(6,
+            eArtifactHelmOfHeavenlyEnlightenment,
+            eArtifactCelestialNecklaceOfBliss,
+            eArtifactSwordOfJudgement,
+            eArtifactArmorOfWonder,
+            eArtifactSandalsOfTheSaint,
+            eArtifactLionsShieldOfCourage)),
+    TArtifactComboTraits(eArtifactCloakOfTheUndeadKing,
+        makeArtifactComponentMask(3,
+            eArtifactAmuletOfTheUndertaker,
+            eArtifactVampiresCowl,
+            eArtifactDeadMansBoots)),
+    TArtifactComboTraits(eArtifactElixirOfLife,
+        makeArtifactComponentMask(3,
+            eArtifactRingOfLife,
+            eArtifactVialOfLifeblood,
+            eArtifactRingOfVitality)),
+    TArtifactComboTraits(eArtifactArmorOfTheDamned,
+        makeArtifactComponentMask(4,
+            eArtifactSkullHelmet,
+            eArtifactBlackshardOfTheDeadKnight,
+            eArtifactRibCage,
+            eArtifactShieldOfTheYawningDead)),
+    TArtifactComboTraits(eArtifactStatueOfLegion,
+        makeArtifactComponentMask(5,
+            eArtifactLegsOfLegion,
+            eArtifactHipsOfLegion,
+            eArtifactTorsoOfLegion,
+            eArtifactArmsOfLegion,
+            eArtifactHeadOfLegion)),
+    TArtifactComboTraits(eArtifactPowerOfTheDragonFather,
+        makeArtifactComponentMask(9,
+            eArtifactCrownOfDragonTooth,
+            eArtifactNecklaceOfDragonteeth,
+            eArtifactDragonWingTabard,
+            eArtifactRedDragonFlameTongue,
+            eArtifactDragonScaleShield,
+            eArtifactQuietEyeOfTheDragon,
+            eArtifactStillEyeOfTheDragon,
+            eArtifactDragonboneGreaves,
+            eArtifactDragonScaleArmor)),
+    TArtifactComboTraits(eArtifactTitansThunder,
+        makeArtifactComponentMask(4,
+            eArtifactThunderHelmet,
+            eArtifactTitansGladius,
+            eArtifactTitansCuirass,
+            eArtifactSentinelsShield)),
+    TArtifactComboTraits(eArtifactAdmiralsHat,
+        makeArtifactComponentMask(2,
+            eArtifactSeaCaptainsHat,
+            eArtifactNecklaceOfOceanGuidance)),
+    TArtifactComboTraits(eArtifactBowOfTheSharpshooter,
+        makeArtifactComponentMask(3,
+            eArtifactBowOfElvenCherrywood,
+            eArtifactBowstringOfTheUnicornsMane,
+            eArtifactAngelFeatherArrows)),
+    TArtifactComboTraits(eArtifactWizardsWell,
+        makeArtifactComponentMask(3,
+            eArtifactCharmOfMana,
+            eArtifactTalismanOfMana,
+            eArtifactMysticOrbOfMana)),
+    TArtifactComboTraits(eArtifactRingOfTheMagi,
+        makeArtifactComponentMask(3,
+            eArtifactCollarOfConjuring,
+            eArtifactCapeOfConjuring,
+            eArtifactRingOfConjuring)),
+    TArtifactComboTraits(eArtifactCornucopia,
+        makeArtifactComponentMask(4,
+            eArtifactEverpouringVialOfMercury,
+            eArtifactEverflowingCrystalCloak,
+            eArtifactRingOfInfiniteGems,
+            eArtifactEversmokingRingOfSulfur)),
+};
+} // namespace
+
+// The first entry allows no slots. Rings share a mask, as do the five
+// miscellaneous positions. Every other slot has a mask of its own.
+const TArtifactSlotMask aArtifactSlotMasks[15] = {
+    TArtifactSlotMask(std::bitset<kNumArtifactSlots>()),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 0)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 1)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 2)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 3)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 4)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 5)),
+    TArtifactSlotMask(makeArtifactSlotMask(2, 6, 7)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 8)),
+    TArtifactSlotMask(makeArtifactSlotMask(5, 9, 10, 11, 12, eArtifactSlotMisc5)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 13)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 14)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 15)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 16)),
+    TArtifactSlotMask(makeArtifactSlotMask(1, 17)),
+};
+
+const TArtifactSlotTraits (&akArtifactSlotTraits)[kNumArtifactSlots] = aArtifactSlotTraitsImp;
+
+const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = aArtifactTraitsImp;
+
+const TArtifactComboTraits* g_combinationArtifacts = kCombinationArtifacts;
+
+// Load each sheet into a separate string buffer so the text survives
+// the spreadsheet. Derive a combination's cost from its components
+// and record the recipe on each component.
+bool InitializeArtifactTraitsTable()
+{
+    const int kNameColumn = 0;
+    const int kCostColumn = 1;
+    const int kFirstSlotColumn = 2;
+    const int kNumSlotColumns = kNumArtifactSlots;
+    const int kClassColumn = 21;
+    const int kDescriptionColumn = 22;
+    {
+        TResourcePtr<TSpreadsheetResource> traitsSheet(
+            ResourceManager::GetSpreadsheet(
+                "artraits.txt"));
+        if (traitsSheet.get() == NULL || traitsSheet->GetNumberOfRows() < 146) {
+            return false;
+        }
+
+        unsigned stringBytes = 0;
+        int id;
+        for (id = 0; id < kNumArtifacts; ++id) {
+            stringBytes += strlen(traitsSheet->GetSpreadsheet(id + 2, kNameColumn))
+                + strlen(traitsSheet->GetSpreadsheet(id + 2, kDescriptionColumn)) + 2;
+        }
+
+        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
+        if (pAutoStringBuffer.get() == NULL)
+            return false;
+
+        char* destination = pAutoStringBuffer.get();
+        for (id = 0; id < kNumArtifacts; ++id) {
+            const TSpreadsheetResource::TStringVector& resource =
+                traitsSheet->GetRow(id + 2);
+            assert(id >= 0 && id < kNumArtifacts);
+            assert(resource.size() >= 23);
+            TArtifactTraits& traits = aArtifactTraitsImp[id];
+            const char* source = resource[kNameColumn];
+            int length = strlen(source) + 1;
+            memcpy(destination, source, length);
+            traits.m_name = destination;
+            destination += length;
+
+            source = resource[kDescriptionColumn];
+            length = strlen(source) + 1;
+            memcpy(destination, source, length);
+            traits.m_description = destination;
+            destination += length;
+
+            traits.m_cost = atoi(resource[kCostColumn]);
+            std::bitset<kNumArtifactSlots> allowableSlots;
+            for (int column = 0; column < kNumSlotColumns; ++column) {
+                int resourceColumn = column + kFirstSlotColumn;
+                int bit = g_artifactSlotColumnBits[column];
+                allowableSlots[bit] = resource[resourceColumn][0] != 0
+                    && resource[resourceColumn][0] != ' ';
+            }
+            int mask;
+            for (mask = 0; true; ++mask)
+                if (allowableSlots == aArtifactSlotMasks[mask])
+                    break;
+            traits.m_allowableSlotMask = mask;
+            char artifactClass = *resource[kClassColumn];
+            if (artifactClass == 'R')
+                traits.m_class = ArtifactClassRelic;
+            else if (artifactClass == 'J')
+                traits.m_class = ArtifactClassMajor;
+            else if (artifactClass == 'N')
+                traits.m_class = ArtifactClassMinor;
+            else if (artifactClass == 'T')
+                traits.m_class = ArtifactClassTreasure;
+            else {
+                assert(*resource[kClassColumn] == 'S');
+                traits.m_class = ArtifactClassSpecial;
+            }
+            traits.m_comboType = -1;
+            traits.m_targetCombo = -1;
+            traits.m_disabled = false;
+            traits.m_givesSpells = false;
+        }
+    }
+
+    for (unsigned disabled = 0;
+         disabled < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]);
+         ++disabled)
+        aArtifactTraitsImp[g_disabledArtifacts[disabled]].m_disabled = true;
+    for (unsigned spellGiving = 0;
+         spellGiving < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]);
+         ++spellGiving)
+        aArtifactTraitsImp[g_spellGivingArtifacts[spellGiving]].m_givesSpells = true;
+
+    for (int combo = 0; combo < kNumCombinationArtifacts; ++combo) {
+        const TArtifactComboTraits& combination =
+            g_combinationArtifacts[combo];
+        TArtifactTraits& assembled =
+            aArtifactTraitsImp[combination.m_artifactId];
+        assembled.m_comboType = combo;
+        assembled.m_cost = 0;
+        bitset_const_iterator_type<kNumArtifacts> current =
+            begin(combination.m_components);
+        for (;;) {
+            current = std::find_if(current, end(combination.m_components),
+                                   std::bind2nd(std::not_equal_to<bool>(), false));
+            if (current == end(combination.m_components))
+                break;
+            int component = current - begin(combination.m_components);
+            TArtifactTraits& componentTraits = aArtifactTraitsImp[component];
+            componentTraits.m_targetCombo = combo;
+            assembled.m_cost += componentTraits.m_cost;
+            ++current;
+        }
+    }
+
+    {
+        TResourcePtr<TSpreadsheetResource> slotsSheet(
+            ResourceManager::GetSpreadsheet(
+                "artslots.txt"));
+        if (slotsSheet.get() == NULL
+            || slotsSheet->GetNumberOfRows() < kNumArtifactSlots) {
+            return false;
+        }
+
+        unsigned stringBytes = 0;
+        int slot;
+        for (slot = 0; slot < kNumArtifactSlots; ++slot)
+            stringBytes += strlen(slotsSheet->GetSpreadsheet(slot, 0)) + 1;
+
+        static TAutoArrayPtr<char> pAutoStringBuffer(new char[stringBytes]);
+        if (pAutoStringBuffer.get() == NULL)
+            return false;
+
+        char* destination = pAutoStringBuffer.get();
+        for (slot = 0; slot < kNumArtifactSlots; ++slot) {
+            const char* source = slotsSheet->GetSpreadsheet(slot, 0);
+            int length = strlen(source) + 1;
+            memcpy(destination, source, length);
+            aArtifactSlotTraitsImp[slot].m_name = destination;
+            destination += length;
+
+            int mask;
+            for (mask = 0; true; ++mask)
+                if (aArtifactSlotMasks[mask][slot])
+                    break;
+            aArtifactSlotTraitsImp[slot].m_type = mask;
+        }
+    }
+    return true;
+}

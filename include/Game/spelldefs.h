@@ -1,0 +1,27 @@
+#ifndef HOMM3_SPELLDEFS_H
+#define HOMM3_SPELLDEFS_H
+
+#include "va.h"
+
+#include <vector>
+
+#include "armygrp.h"
+
+inline bool IsMindSpell(int spell)
+{
+    return (akSpellTraits[spell].m_flags & SPELL_FLAG_MIND) != 0;
+}
+
+bool InitializeSpellTraitsTable();
+
+// Each effect pairs its sprite with an Immersion effect. The low nibble
+// of the flags controls placement. Bit 8 enables alpha blending.
+struct TSpellEffectTraits {
+public:
+    const char* m_name;  // the .def sprite
+    const char* m_immName;  // the Immersion effect
+    unsigned int m_flags;
+};
+extern const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects];
+
+#endif

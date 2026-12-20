@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{6231bed9-9f90-59fb-a4f5-04499d32ebe0}</UniqueIdentifier>
+      <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{5a695f15-524e-5e47-946f-c331b1db8314}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="colproc.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="copy.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="cover.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="flip.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="onebit.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="pack.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="prtimage.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="resize.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="rgbtopal.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="savebmp.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="savejpg.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="savepcx.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="savetga.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="savetif.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="tablemod.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="twoimage.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="usertab.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="viccore.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="victor_colorreduce.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="victor_mediancut.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="victor_palconv.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="victor_palette.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="wtavg.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\include\Game\byteorder.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="pcx.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\platform.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\include\Game\va.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="victor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

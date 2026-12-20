@@ -1,0 +1,1146 @@
+#include "va.h"
+#include "includes.h"
+
+#include <math.h>
+
+#include "terrain.h"
+#include "event_record.h"
+
+#include "map_io.h"
+#include "advmgr.h"
+#include "cursor.h"
+#include "game.h"
+#include "netmsg.h"
+#include "global.h"
+#include "inputmgr.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "message.h"
+#include "misc.h"
+#include "prefs.h"
+#include "textresource.h"
+
+// Suppress recording of newly uncovered tiles during replay.
+bool gbInReplay = false;
+
+// Save revision 0x1c omits the occupancy and hero IDs from the boat record.
+const int g_saveVersionBoatFieldsAbsent = 0x1c;
+
+type_event_record::type_event_record()
+{
+    m_playerId = giCurPlayer;
+}
+
+type_event_record::~type_event_record()
+{
+}
+
+// Each record begins with the acting player's ID. The derived loaders
+// read it directly through the stream.
+//
+// The matching save calls ignore the first write result.
+bool type_event_record::load(TAbstractFile* infile, int version)
+{
+    return infile->read(&m_playerId, 1) == 1;
+}
+
+bool type_event_record::save(TAbstractFile* outfile)
+{
+    return outfile->write(&m_playerId, 1) == 1;
+}
+
+// Release the current town and hero before switching the acting player.
+static void set_player(char new_player)
+{
+    if (giCurPlayer != new_player) {
+        gpAdvManager->DeactivateCurrTown(false);
+        gpAdvManager->DeactivateCurrHero(false);
+    }
+    giCurPlayer = new_player;
+    gpCurPlayer = &gpGame->player[new_player];
+    giCurPlayerBit = 1 << new_player;
+}
+
+void type_event_record::replay(bool draw)
+{
+}
+
+void type_event_record::undo()
+{
+}
+
+type_record_move_hero::type_record_move_hero(hero* _hero,
+                                             char _direction,
+                                             type_point _destination)
+{
+    m_currentHero = _hero;
+    m_previousFacing = _hero->facing;
+    m_direction = _direction;
+    m_source = _hero->get_location();
+    m_destination = _destination;
+}
+
+type_event_record* type_record_move_hero::create()
+{
+    return new type_record_move_hero();
+}
+
+type_event_record_type type_record_move_hero::get_type() const
+{
+    return const_record_move_hero;
+}
+
+// Retail bug: no saved field supplies m_previousFacing. Undo reads it
+// after loading even though the factory constructor leaves it unset.
+bool type_record_move_hero::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    THeroID id;
+    if (infile->read(&id, sizeof(id)) != sizeof(id))
+        return false;
+    m_currentHero = gpGame->GetHero(id);
+    if (infile->read(&m_direction, 1) != 1)
+        return false;
+    if (infile->read(&m_source, sizeof(m_source)) != sizeof(m_source))
+        return false;
+    if (infile->read(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
+        return false;
+    return true;
+}
+
+bool type_record_move_hero::save(TAbstractFile* outfile)
+{
+    THeroID id = m_currentHero->id;
+    outfile->write(&m_playerId, 1);
+    outfile->write(&id, sizeof(id));
+    outfile->write(&m_direction, 1);
+    outfile->write(&m_source, sizeof(m_source));
+    if (outfile->write(&m_destination, sizeof(m_destination)) != sizeof(m_destination))
+        return false;
+    return true;
+}
+
+void type_record_move_hero::replay(bool draw)
+{
+    set_player(m_playerId);
+
+    if (gpCurPlayer->currHero != m_currentHero->id
+        || !gpAdvManager->bCurHeroMobile) {
+        gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+    }
+
+    m_currentHero->facing = m_direction;
+    bShowIt = draw && gpAdvManager->GetMoveShowIt(m_currentHero, m_direction);
+    if (bShowIt)
+        gpAdvManager->cursorVisible = true;
+
+    if (gpAdvManager->cursorDirection != m_direction)
+        gpAdvManager->TurnTo(m_direction);
+    gpAdvManager->animate_move(m_currentHero, m_direction,
+                               m_destination.x - m_source.x,
+                               m_destination.y - m_source.y);
+}
+
+// restore_cell clears the flag that says the hero is on the map.
+void type_record_move_hero::undo()
+{
+    bool wasOnMap = m_currentHero->is_on_map();
+    m_currentHero->restore_cell();
+    m_currentHero->facing = m_previousFacing;
+    m_currentHero->mapX = m_source.x;
+    m_currentHero->mapY = m_source.y;
+    m_currentHero->mapZ = m_source.z;
+    if (wasOnMap)
+        m_currentHero->obscure_cell();
+}
+
+type_record_teleport::type_record_teleport(hero* _hero,
+                                           type_point _destination)
+    : type_record_move_hero(_hero, _hero->facing, _destination)
+{
+}
+
+type_event_record* type_record_teleport::create()
+{
+    return new type_record_teleport();
+}
+
+type_event_record_type type_record_teleport::get_type() const
+{
+    return const_record_teleport;
+}
+
+void type_record_teleport::replay(bool draw)
+{
+    set_player(m_playerId);
+
+    gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
+}
+
+type_record_claim_mine::type_record_claim_mine(long _id,
+                                               char _owner)
+{
+    m_id = _id;
+    m_newOwner = _owner;
+    m_oldOwner = gpGame->minePool[m_id].playerOwner;
+}
+
+type_event_record* type_record_claim_mine::create()
+{
+    return new type_record_claim_mine();
+}
+
+type_event_record_type type_record_claim_mine::get_type() const
+{
+    return const_record_claim_mine;
+}
+
+bool type_record_claim_mine::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    if (infile->read(&m_id, sizeof(m_id)) != sizeof(m_id))
+        return false;
+    if (infile->read(&m_oldOwner, 1) != 1)
+        return false;
+    if (infile->read(&m_newOwner, 1) != 1)
+        return false;
+    return true;
+}
+
+bool type_record_claim_mine::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    outfile->write(&m_id, sizeof(m_id));
+    outfile->write(&m_oldOwner, 1);
+    if (outfile->write(&m_newOwner, 1) != 1)
+        return false;
+    return true;
+}
+
+void type_record_claim_mine::replay(bool draw)
+{
+    gpGame->ClaimMine(m_id, m_newOwner, const_recorded_action);
+    if (!draw)
+        return;
+    mine& claimed = gpGame->minePool[m_id];
+    if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        & giCurWatchPlayerBit) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_claim_mine::undo()
+{
+    gpGame->minePool[m_id].playerOwner = m_oldOwner;
+}
+
+// The default base constructor skips the mine lookup. The old owner
+// comes from the town instead.
+type_record_claim_town::type_record_claim_town(long _id,
+                                               char _new_owner)
+    : type_record_claim_mine()
+{
+    m_id = _id;
+    m_newOwner = _new_owner;
+    m_oldOwner = gpGame->townPool[m_id].playerOwner;
+}
+
+type_event_record* type_record_claim_town::create()
+{
+    return new type_record_claim_town();
+}
+
+type_event_record_type type_record_claim_town::get_type() const
+{
+    return const_record_claim_town;
+}
+
+void type_record_claim_town::replay(bool draw)
+{
+    gpGame->townPool[m_id].playerOwner = m_newOwner;
+    if (!draw)
+        return;
+    town& claimed = gpGame->townPool[m_id];
+    if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        & giCurWatchPlayerBit) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_claim_town::undo()
+{
+    gpGame->townPool[m_id].playerOwner = m_oldOwner;
+}
+
+type_record_hide_boat::type_record_hide_boat(boat* _current_boat,
+                                             bool occupied,
+                                             THeroID occupyingHero)
+{
+    m_currentBoat = _current_boat;
+    m_occupied = occupied;
+    m_previousOccupied = m_currentBoat->occupied;
+    m_occupyingHero = occupyingHero;
+    m_previousOccupyingHero = m_currentBoat->occupying_hero;
+}
+
+type_event_record* type_record_hide_boat::create()
+{
+    return new type_record_hide_boat();
+}
+
+type_event_record_type type_record_hide_boat::get_type() const
+{
+    return const_record_hide_boat;
+}
+
+bool type_record_hide_boat::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    char id;
+    if (infile->read(&id, 1) != 1)
+        return false;
+    if (version < 0x12 || version == g_saveVersionBoatFieldsAbsent
+        || (version > 0x1e && version < 0x23)) {
+        m_previousOccupied = 0;
+        m_occupied = 1;
+        m_previousOccupyingHero = eHeroNone;
+        m_occupyingHero = eHeroNone;
+    } else {
+        m_previousOccupied = read_char(infile) != 0;
+        m_occupied = read_char(infile) != 0;
+        m_previousOccupyingHero = static_cast<THeroID>(read_short(infile));
+        m_occupyingHero = static_cast<THeroID>(read_short(infile));
+    }
+    m_currentBoat = gpGame->GetBoat(id);
+    return true;
+}
+
+bool type_record_hide_boat::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    if (outfile->write(&m_currentBoat->id, 1) != 1)
+        return false;
+    write_char(outfile, m_previousOccupied);
+    write_char(outfile, m_occupied);
+    write_short(outfile, m_previousOccupyingHero);
+    write_short(outfile, m_occupyingHero);
+    return true;
+}
+
+void type_record_hide_boat::replay(bool draw)
+{
+    m_currentBoat->occupied = m_occupied;
+    m_currentBoat->occupying_hero = m_occupyingHero;
+    m_currentBoat->restore_cell();
+    if (draw) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+// The boat wrapper widens its unsigned byte ID for obscure_cell.
+void type_record_hide_boat::undo()
+{
+    m_currentBoat->occupied = m_previousOccupied;
+    m_currentBoat->occupying_hero = m_previousOccupyingHero;
+    m_currentBoat->obscure_cell();
+}
+
+type_record_show_boat::type_record_show_boat(boat* _current_boat,
+                                             type_point _location)
+    : type_record_hide_boat(_current_boat, false,
+                            _current_boat->occupying_hero)
+{
+    m_previousLocation = _current_boat->get_location();
+    m_location = _location;
+}
+
+type_event_record* type_record_show_boat::create()
+{
+    return new type_record_show_boat();
+}
+
+type_event_record_type type_record_show_boat::get_type() const
+{
+    return const_record_show_boat;
+}
+
+bool type_record_show_boat::load(TAbstractFile* infile, int version)
+{
+    if (!type_record_hide_boat::load(infile, version))
+        return false;
+    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+        return false;
+    if (infile->read(&m_previousLocation, sizeof(m_previousLocation))
+            != sizeof(m_previousLocation))
+        return false;
+    return true;
+}
+
+bool type_record_show_boat::save(TAbstractFile* outfile)
+{
+    type_record_hide_boat::save(outfile);
+    outfile->write(&m_location, sizeof(m_location));
+    if (outfile->write(&m_previousLocation, sizeof(m_previousLocation))
+            != sizeof(m_previousLocation))
+        return false;
+    return true;
+}
+
+void type_record_show_boat::replay(bool draw)
+{
+    m_currentBoat->occupied = m_occupied;
+    m_currentBoat->mapX = m_location.x;
+    m_currentBoat->mapY = m_location.y;
+    m_currentBoat->mapZ = m_location.z;
+    m_currentBoat->obscure_cell();
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
+                 & giCurWatchPlayerBit)) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_show_boat::undo()
+{
+    m_currentBoat->occupied = m_previousOccupied;
+    m_currentBoat->restore_cell();
+    m_currentBoat->mapX = m_previousLocation.x;
+    m_currentBoat->mapY = m_previousLocation.y;
+    m_currentBoat->mapZ = m_previousLocation.z;
+}
+
+type_record_erase::type_record_erase(type_point _location,
+                                            long _object_id,
+                                            unsigned long _extra_info,
+                                            long _object_index)
+{
+    m_location = _location;
+    m_objectId = _object_id;
+    m_extraInfo = _extra_info;
+    m_objectIndex = _object_index;
+}
+
+type_event_record* type_record_erase::create()
+{
+    return new type_record_erase();
+}
+
+type_event_record_type type_record_erase::get_type() const
+{
+    return const_record_erase;
+}
+
+bool type_record_erase::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+        return false;
+    if (infile->read(&m_objectId, sizeof(m_objectId)) != sizeof(m_objectId))
+        return false;
+    if (infile->read(&m_extraInfo, sizeof(m_extraInfo)) != sizeof(m_extraInfo))
+        return false;
+    if (infile->read(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
+        return false;
+    return true;
+}
+
+bool type_record_erase::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    outfile->write(&m_location, sizeof(m_location));
+    outfile->write(&m_objectId, sizeof(m_objectId));
+    outfile->write(&m_extraInfo, sizeof(m_extraInfo));
+    if (outfile->write(&m_objectIndex, sizeof(m_objectIndex)) != sizeof(m_objectIndex))
+        return false;
+    return true;
+}
+
+void type_record_erase::replay(bool draw)
+{
+    NewmapCell* cell = gpGame->get_cell(m_location);
+    gpAdvManager->MobilizeCurrHero(1, false, draw);
+    gpAdvManager->EraseObj(cell, m_location, false);
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
+                 & giCurWatchPlayerBit)) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+    gpAdvManager->DemobilizeCurrHero(false, draw);
+}
+
+void type_record_erase::undo()
+{
+    gpGame->worldMap.PlaceObject(m_objectId, false);
+    NewmapCell* cell = gpGame->get_cell(m_location);
+    cell->extraInfo = m_extraInfo;
+    cell->objectIndex = m_objectIndex;
+}
+
+type_record_hide_hero::type_record_hide_hero(hero* _hero, char _owner,
+                                             bool townGarrison)
+{
+    m_currentHero = _hero;
+    m_prevOwner = _hero->playerOwner;
+    m_newOwner = _owner;
+    m_townGarrison = townGarrison;
+}
+
+type_event_record* type_record_hide_hero::create()
+{
+    return new type_record_hide_hero();
+}
+
+type_event_record_type type_record_hide_hero::get_type() const
+{
+    return const_record_hide_hero;
+}
+
+bool type_record_hide_hero::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    THeroID id;
+    if (infile->read(&id, sizeof(id)) != sizeof(id))
+        return false;
+    m_currentHero = gpGame->GetHero(id);
+    if (infile->read(&m_newOwner, 1) != 1)
+        return false;
+    if (infile->read(&m_prevOwner, 1) != 1)
+        return false;
+    // A negative owner stays negative. Otherwise bit 6 marks a garrison.
+    //
+    //    bit  7  6  5 4 3 2 1 0
+    //         0  G  |  owner  |
+    if (m_prevOwner < 0) {
+        m_townGarrison = 0;
+    } else {
+        m_townGarrison = (m_prevOwner & 0x40) != 0;
+        m_prevOwner &= 0x3f;
+    }
+    return true;
+}
+
+bool type_record_hide_hero::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    outfile->write(&m_currentHero->id, sizeof(m_currentHero->id));
+    outfile->write(&m_newOwner, 1);
+    unsigned char packed = m_prevOwner;
+    if (m_townGarrison)
+        packed |= 0x40;
+    if (outfile->write(&packed, 1) != 1)
+        return false;
+    return true;
+}
+
+void type_record_hide_hero::replay(bool draw)
+{
+    set_player(m_playerId);
+
+    if (!m_townGarrison) {
+        if (giCurPlayer == m_prevOwner) {
+            if (gpCurPlayer->currHero != m_currentHero->id
+                || !gpAdvManager->bCurHeroMobile) {
+                gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+            }
+        }
+        // Redundant. restore_cell
+        // is called again below. After this call it returns immediately.
+        m_currentHero->restore_cell();
+    }
+    m_currentHero->restore_cell();
+
+    m_currentHero->playerOwner = m_newOwner;
+    if (giCurPlayer == m_prevOwner && !m_townGarrison) {
+        gpAdvManager->cursorVisible = false;
+        gpAdvManager->bCurHeroMobile = false;
+    }
+    if (draw) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_hide_hero::undo()
+{
+    m_currentHero->playerOwner = m_prevOwner;
+    if (!m_townGarrison)
+        m_currentHero->obscure_cell();
+}
+
+type_record_show_hero::type_record_show_hero(hero* _hero, char _owner,
+                                             type_point _location,
+                                             bool _is_boat)
+    : type_record_hide_hero(_hero, _owner, false)
+{
+    m_previousBoat = (_hero->flags & hero::HERO_FLAG_IN_BOAT) != 0;
+    m_onBoat = _is_boat;
+    m_previousLocation = _hero->get_location();
+    m_location = _location;
+}
+
+type_event_record* type_record_show_hero::create()
+{
+    return new type_record_show_hero();
+}
+
+type_event_record_type type_record_show_hero::get_type() const
+{
+    return const_record_show_hero;
+}
+
+bool type_record_show_hero::load(TAbstractFile* infile, int version)
+{
+    if (!type_record_hide_hero::load(infile, version))
+        return false;
+    if (infile->read(&m_location, sizeof(m_location)) != sizeof(m_location))
+        return false;
+    if (infile->read(&m_previousLocation, sizeof(m_previousLocation)) != sizeof(m_previousLocation))
+        return false;
+    if (infile->read(&m_onBoat, 1) != 1)
+        return false;
+    if (infile->read(&m_previousBoat, 1) != 1)
+        return false;
+    return true;
+}
+
+bool type_record_show_hero::save(TAbstractFile* outfile)
+{
+    type_record_hide_hero::save(outfile);
+    outfile->write(&m_location, sizeof(m_location));
+    outfile->write(&m_previousLocation, sizeof(m_previousLocation));
+    outfile->write(&m_onBoat, 1);
+    if (outfile->write(&m_previousBoat, 1) != 1)
+        return false;
+    return true;
+}
+
+void type_record_show_hero::replay(bool draw)
+{
+    set_player(m_playerId);
+
+    m_currentHero->mapX = m_location.x;
+    m_currentHero->mapY = m_location.y;
+    m_currentHero->mapZ = m_location.z;
+    m_currentHero->obscure_cell();
+    m_currentHero->playerOwner = m_newOwner;
+    if (m_onBoat)
+        m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
+    else
+        m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
+
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
+                 & giCurWatchPlayerBit)) {
+        if (gpCurPlayer->currHero != m_currentHero->id
+            || !gpAdvManager->bCurHeroMobile) {
+            gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
+        }
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_show_hero::undo()
+{
+    m_currentHero->restore_cell();
+    if (giCurPlayer == m_newOwner) {
+        gpAdvManager->cursorVisible = false;
+        gpAdvManager->bCurHeroMobile = false;
+    }
+    m_currentHero->playerOwner = m_prevOwner;
+    m_currentHero->mapX = m_previousLocation.x;
+    m_currentHero->mapY = m_previousLocation.y;
+    m_currentHero->mapZ = m_previousLocation.z;
+    if (m_previousBoat)
+        m_currentHero->flags |= hero::HERO_FLAG_IN_BOAT;
+    else
+        m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
+}
+
+// Never called.
+// Only the unused game::record_player_death creates this record from
+// a player ID. Loading uses its default constructor.
+type_record_player_death::type_record_player_death(char _player_id)
+{
+    m_deadPlayer = _player_id;
+}
+
+type_event_record* type_record_player_death::create()
+{
+    return new type_record_player_death();
+}
+
+type_event_record_type type_record_player_death::get_type() const
+{
+    return const_record_player_death;
+}
+
+bool type_record_player_death::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+    if (infile->read(&m_deadPlayer, 1) != 1)
+        return false;
+    return true;
+}
+
+bool type_record_player_death::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    if (outfile->write(&m_deadPlayer, 1) != 1)
+        return false;
+    return true;
+}
+
+void type_record_player_death::replay(bool draw)
+{
+    if (draw) {
+        std::string result;
+        result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+                             gpGame->GetPlayerName(m_deadPlayer));
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_deadPlayer,
+                     -1, -1, -1, 5000, -1, 0);
+    }
+}
+
+void type_record_player_death::undo()
+{
+}
+
+type_record_shroud::type_record_shroud()
+{
+}
+
+type_event_record* type_record_shroud::create()
+{
+    return new type_record_shroud();
+}
+
+type_event_record_type type_record_shroud::get_type() const
+{
+    return const_record_shroud;
+}
+
+bool type_record_shroud::load(TAbstractFile* infile, int version)
+{
+    if (infile->read(&m_playerId, 1) != 1)
+        return false;
+
+    short count;
+    if (infile->read(&count, sizeof(count)) != sizeof(count))
+        return false;
+
+    type_shroud_change change;
+    m_changes.clear();
+    m_changes.reserve(count);
+
+    while (count--) {
+        if (infile->read(&change, sizeof(change)) != sizeof(change))
+            return false;
+        m_changes.push_back(change);
+    }
+    return true;
+}
+
+// Retail bug: a failed write of shroud changes still reports success.
+bool type_record_shroud::save(TAbstractFile* outfile)
+{
+    outfile->write(&m_playerId, 1);
+    short count = m_changes.size();
+    outfile->write(&count, sizeof(count));
+    for (int i = 0; i < count; ++i)
+        outfile->write(&m_changes[i], sizeof(type_shroud_change));
+    return true;
+}
+
+void type_record_shroud::add_change(int x, int y, int z,
+                                    short old_value, short new_value)
+{
+    type_shroud_change change;
+    change.x = x;
+    change.y = y;
+    change.z = z;
+    change.old_value = old_value;
+    change.new_value = new_value;
+    m_changes.push_back(change);
+}
+
+void type_record_shroud::replay(bool draw)
+{
+    int i;
+    type_shroud_change change;
+    bool changed = false;
+    i = m_changes.size();
+    while (i--) {
+        change = m_changes[i];
+        if ((change.new_value & giCurWatchPlayerBit)
+            != (change.old_value & giCurWatchPlayerBit)) {
+            changed = true;
+        }
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.new_value;
+    }
+    if (draw && changed) {
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
+    }
+}
+
+void type_record_shroud::undo()
+{
+    int i;
+    type_shroud_change change;
+    i = m_changes.size();
+    while (i--) {
+        change = m_changes[i];
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.old_value;
+    }
+}
+
+void game::record_claim_mine(long id, long new_owner)
+{
+    mine& currentMine = minePool[id];
+    // Never read.
+    // Changing mine ownership takes only the ID and new owner.
+    type_point location(currentMine.mapX, currentMine.mapY,
+                        currentMine.mapZ);
+    SendMapChange(&CMCClaimMine(id, new_owner));
+    recorded_events.push_back(new type_record_claim_mine(id, new_owner));
+}
+
+void game::record_claim_town(long id, long new_owner)
+{
+    // Never read.
+    // The town lookup runs even though only its ID and new owner are needed.
+    town* claimedTown = GetTown(id);
+    SendMapChange(&CMCClaimTown(id, new_owner));
+    recorded_events.push_back(new type_record_claim_town(id, new_owner));
+}
+
+void game::record_erase_object(NewmapCell* cell, type_point point)
+{
+    recorded_events.push_back(new type_record_erase(point,
+                                                 cell->object_type_index,
+                                                 cell->extraInfo,
+                                                 cell->objectIndex));
+}
+
+void game::record_hide_boat(boat* current_boat, bool occupied,
+                            THeroID occupyingHero)
+{
+    recorded_events.push_back(new type_record_hide_boat(current_boat, occupied,
+                                                     occupyingHero));
+}
+
+// Most callers pass the departing owner's ID for replay. Hero removal
+// passes -1. Undo restores the owner recorded on the hero.
+void game::record_hide_hero(hero* current_hero, char old_owner,
+                            bool townGarrison)
+{
+    recorded_events.push_back(
+        new type_record_hide_hero(current_hero, old_owner, townGarrison));
+}
+
+void game::record_show_boat(boat* current_boat, type_point point)
+{
+    recorded_events.push_back(new type_record_show_boat(current_boat, point));
+}
+
+void game::record_show_hero(hero* current_hero, char owner,
+                            type_point location, bool is_boat)
+{
+    recorded_events.push_back(new type_record_show_hero(current_hero, owner,
+                                                     location, is_boat));
+}
+
+void game::record_move(hero* current_hero, int direction, type_point destination)
+{
+    recorded_events.push_back(new type_record_move_hero(current_hero, direction,
+                                                     destination));
+}
+
+// Never called.
+// Saved replays can still contain a player death.
+void game::record_player_death(char player_id)
+{
+    recorded_events.push_back(new type_record_player_death(player_id));
+}
+
+void game::record_teleport(hero* current_hero, type_point destination)
+{
+    recorded_events.push_back(new type_record_teleport(current_hero, destination));
+}
+
+// Only tiles whose visibility changes need a replay entry.
+void game::SetVisibility(const int startX, const int startY, const int z,
+                         const int whichPlayer,
+                         int range, bool remote_move)
+{
+    int x;
+    int y;
+    unsigned short teamMask;
+    unsigned short* oldValue;
+    unsigned short newValue;
+    double distance;
+    type_record_shroud* record;
+    RECT rect;
+
+    if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
+        return;
+
+    teamMask = GetTeamMask(whichPlayer);
+    distance = range + 0.5;
+    record = new type_record_shroud();
+
+    rect.left = max(startX - range, 0);
+    rect.right = min(startX + range + 1, MAP_WIDTH);
+    rect.top = max(startY - range, 0);
+    rect.bottom = min(startY + range + 1, MAP_HEIGHT);
+
+    // A mine has range 3. It reveals tile centers up to 3.5 tiles away.
+    // The same disk is clipped to the map edges in ResetVisibility.
+    //
+    //    ..###..     # visible tile
+    //    .#####.     M mine
+    //    #######     . outside the disk
+    //    ###M###
+    //    #######
+    //    .#####.
+    //    ..###..
+    for (y = rect.top; y < rect.bottom; ++y) {
+        for (x = rect.left; x < rect.right; ++x) {
+            if (sqrt(static_cast<double>(
+                    (startY - y) * (startY - y)
+                    + (startX - x) * (startX - x))) <= distance) {
+                oldValue = GetMapExtraPtr(x, y, z);
+                newValue = *oldValue | teamMask;
+                if (*oldValue != newValue) {
+                    record->add_change(x, y, z, *oldValue, newValue);
+                    *oldValue = newValue;
+                }
+            }
+        }
+    }
+
+    if (remote_move || record->get_change_count() == 0 || gbInReplay) {
+        delete record;
+    } else {
+        recorded_events.push_back(record);
+    }
+}
+
+// Keep the team's existing visibility and the monster bit. Passing -1
+// clears every player's view. Cover of Darkness uses the team form.
+//
+// Unlike SetVisibility, this path queues changes during replay too.
+void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
+                           int range)
+{
+    int x;
+    int y;
+    unsigned short enemyMask = MAP_EXTRA_MONSTER;
+    double distance;
+    unsigned short* old_value;
+    unsigned short newValue;
+    type_record_shroud* record;
+    RECT rect;
+
+    if (whichPlayer != -1)
+        enemyMask |= GetTeamMask(whichPlayer);
+
+    distance = range + 0.5;
+    record = new type_record_shroud();
+
+    rect.left = max(start_x - range, 0);
+    rect.right = min(start_x + range + 1, MAP_WIDTH);
+    rect.top = max(start_y - range, 0);
+    rect.bottom = min(start_y + range + 1, MAP_HEIGHT);
+
+    for (y = rect.top; y < rect.bottom; ++y) {
+        for (x = rect.left; x < rect.right; ++x) {
+            if (sqrt(static_cast<double>(
+                    (start_y - y) * (start_y - y)
+                    + (start_x - x) * (start_x - x))) <= distance) {
+                old_value = GetMapExtraPtr(x, y, z);
+                newValue = *old_value & enemyMask;
+                if (*old_value != newValue) {
+                    record->add_change(x, y, z, *old_value, newValue);
+                    *old_value = newValue;
+                }
+            }
+        }
+    }
+
+    if (record->get_change_count() == 0) {
+        delete record;
+    } else {
+        recorded_events.push_back(record);
+    }
+}
+
+void game::clear_event_records()
+{
+    int i = recorded_events.size();
+    while (i-- != 0)
+        delete recorded_events[i];
+    recorded_events.clear();
+}
+
+// Discard the prefix through that player's first run of events.
+void game::clear_event_records(char player_id)
+{
+    int i;
+    int end;
+    for (i = 0; i < recorded_events.size(); i++)
+        if (recorded_events[i]->get_player_id() == player_id)
+            break;
+    if (i == recorded_events.size())
+        return;
+    for (end = i; end < recorded_events.size(); end++)
+        if (recorded_events[end]->get_player_id() != player_id)
+            break;
+    for (int j = 0; j < end; j++)
+        delete recorded_events[j];
+    recorded_events.erase(recorded_events.begin(), recorded_events.begin() + end);
+}
+
+// A click or key press skips the animation. Replay still applies
+// every event to restore the current map state.
+void game::play_recorded_events()
+{
+    int i;
+    long current_player = giCurPlayer;
+    hero* currHero = gpGame->GetCurrHero();
+    town* currTown;
+
+    gbInReplay = true;
+
+    if (gpCurPlayer->currTown >= 0)
+        currTown = gpGame->GetTown(gpCurPlayer->currTown);
+    else
+        currTown = NULL;
+
+    if (currHero == NULL && currTown == NULL) {
+        if (gpCurPlayer->numHeroes > 0) {
+            currHero = gpGame->GetHero(gpCurPlayer->heroes[0]);
+        } else {
+            currTown = gpGame->GetTown(gpCurPlayer->towns[0]);
+        }
+    }
+
+    i = recorded_events.size();
+    while (i--)
+        recorded_events[i]->undo();
+
+    gpAdvManager->CompleteDraw(false);
+    gpAdvManager->UpdateScreen(0, 0);
+
+    long size = recorded_events.size();
+    bool draw;
+    bool cancelled = false;
+    message msg;
+    long old_speed = gConfig.walkSpeed[0];
+    unsigned char was_blacked_out = gConfig.BlackoutComputer != 0;
+    if (old_speed > 4)
+        gConfig.walkSpeed[0] = 4;
+    gConfig.BlackoutComputer = 0;
+
+    for (i = 0; i < size; i++) {
+        draw = !cancelled
+            && recorded_events[i]->get_player_id() != current_player;
+        recorded_events[i]->replay(draw);
+
+        msg = gpInputManager->GetEvent();
+        if (msg.id != MESSAGE_NONE) {
+            if (msg.id == MESSAGE_KEY_DOWN
+                || msg.id == MESSAGE_LEFT_BUTTON_DOWN
+                || msg.id == MESSAGE_RIGHT_BUTTON_DOWN
+                || msg.id == MESSAGE_WIDGET)
+                cancelled = true;
+            else
+                Process1WindowsMessage();
+        }
+    }
+
+    gbInReplay = false;
+    bShowIt = 1;
+    set_player(current_player);
+
+    if (currHero != NULL)
+        gpAdvManager->SetHeroContext(currHero->id, 0, false, true);
+    if (currTown != NULL)
+        gpAdvManager->SetTownContext(currTown->id, false, true);
+
+    gConfig.walkSpeed[0] = old_speed;
+    gConfig.BlackoutComputer = was_blacked_out;
+    gpAdvManager->CompleteDraw(false);
+    gpAdvManager->UpdateScreen(0, 0);
+}
+
+bool game::replay_available() const
+{
+    for (unsigned i = 0; i < recorded_events.size(); ++i) {
+        if (recorded_events[i]->get_player_id() != giCurPlayer)
+            return true;
+    }
+    return false;
+}
+
+bool game::load_recorded_events(TAbstractFile* infile, int version)
+{
+    // The event type doubles as an index. Slot zero is unused.
+    static type_event_record* (*create_funcs[const_record_shroud + 1])() = {
+        NULL,
+        type_record_move_hero::create,
+        type_record_teleport::create,
+        type_record_claim_mine::create,
+        type_record_claim_town::create,
+        type_record_hide_boat::create,
+        type_record_show_boat::create,
+        type_record_erase::create,
+        type_record_hide_hero::create,
+        type_record_show_hero::create,
+        type_record_player_death::create,
+        type_record_shroud::create
+    };
+    long count;
+    if (infile->read(&count, sizeof(count)) != sizeof(count))
+        return false;
+
+    clear_event_records();
+    recorded_events.reserve(count);
+
+    char type;
+    type_event_record* record;
+    while (count--) {
+        if (infile->read(&type, 1) != 1)
+            return false;
+        if (type <= const_record_none || type > const_record_shroud)
+            return false;
+        record = (*create_funcs[type])();
+        // Retail bug: on failure the new record is neither queued nor freed.
+        if (!record->load(infile, version))
+            return false;
+        recorded_events.push_back(record);
+    }
+    return true;
+}
+
+bool game::save_recorded_events(TAbstractFile* outfile)
+{
+    long count = recorded_events.size();
+    outfile->write(&count, sizeof(count));
+    for (int i = 0; i < count; ++i) {
+        char type = recorded_events[i]->get_type();
+        outfile->write(&type, 1);
+        if (!recorded_events[i]->save(outfile))
+            return false;
+    }
+    return true;
+}

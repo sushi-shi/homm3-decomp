@@ -1,0 +1,1708 @@
+// Terrain painting shared by the map editor and the random-map generator.
+//
+// A brush paints one terrain. Each painted cell gets a full tile of the
+// terrain at once; the shape of the painted area is then kept drawable,
+// because the tilesets have no tile for some shapes:
+//
+//   a strip one cell wide between two other terrains: one neighbour is
+//   painted too (_validateTile)
+//
+//     . . .        . T .        T the painted terrain
+//     . T .   ->   . T .
+//     . . .        . . .
+//
+//   for a terrain whose groups must touch (water and rock, the two
+//   without separated neighbours), a ring of eight round a cell with two
+//   or more runs of the terrain: the smallest gaps are painted, a side
+//   weighing two and a corner one
+//
+//     T . T        T T T
+//     . T .   ->   . T .
+//     . . .        . . .
+//
+// Cells of other terrains next to the painted area that became such
+// shapes are painted in turn. When the brush is finished (reset or
+// destroyed) the edges between terrains get their transition tiles
+// (_processTransitions;).
+
+#include "va.h"
+
+// The generator supplies the brush strength. The painter only needs the
+// terrain types and the map interface.
+#include <vector>
+#include <limits>
+#include "terrainplacement.h"
+#include "terrain.h"
+#pragma hdrstop
+
+#include <set>
+#include <stdlib.h>
+#include <assert.h>
+
+#include "exceptions.h"
+#include "terrain_type.h"
+#include "TilePoint.h"
+
+namespace {
+// Mirroring these shapes covers all four corners. Id 1 is unused.
+// N_W marks two sides and SE marks just the diagonal. DIAG follows
+// a 45-degree edge.
+// North is up. C is the centre tile, e an edge, . no edge, ? either.
+//   N_W    W      N      SE
+//   ? e ?  ? . .  ? e ?  . . ?
+//   e C ?  e C ?  . C .  . C .
+//   ? ? .  ? . .  . ? .  ? . e
+enum TGroundShape {
+    eGS_full = 0,
+    SHAPE_N_W_BLEND = 2,
+    SHAPE_W_BLEND = 3,
+    SHAPE_N_BLEND = 4,
+    SHAPE_SE_BLEND = 5,
+    SHAPE_N_W_DIAG_BLEND = 6,
+    SHAPE_SE_DIAG_BLEND = 7,
+    SHAPE_N_W_HARD = 8,
+    SHAPE_W_HARD = 9,
+    SHAPE_N_HARD = 10,
+    SHAPE_SE_HARD = 11,
+    SHAPE_N_W_DIAG_HARD = 12,
+    SHAPE_SE_DIAG_HARD = 13,
+    SHAPE_NW_SE_BLEND = 14,
+    SHAPE_NW_BLEND_SE_HARD = 15,
+    SHAPE_NW_SE_HARD = 16,
+    SHAPE_E_BLEND_SW_HARD = 17,
+    SHAPE_S_BLEND_NE_HARD = 18,
+    SHAPE_E_BLEND_SE_HARD = 19,
+    SHAPE_S_BLEND_SE_HARD = 20,
+    SHAPE_E_HARD_SW_BLEND = 21,
+    SHAPE_S_HARD_NE_BLEND = 22,
+    SHAPE_N_W_SE_BLEND = 23,
+    SHAPE_N_W_SE_HARD = 24,
+    SHAPE_N_W_BLEND_SE_HARD = 25,
+    SHAPE_N_W_HARD_SE_BLEND = 26,
+    SHAPE_E_S_BLEND_SE_HARD = 27,
+    SHAPE_E_S_BLEND_NE_SW_HARD = 28,
+    kNumGroundShapes = 29
+};
+
+// Sand has no transitions. Dirt omits the blended edges on its side.
+enum TTransType {
+    RMG_NEIGHBOUR_NO_EDGE = 0,
+    RMG_NEIGHBOUR_BLEND_EDGE = 1,
+    RMG_NEIGHBOUR_HARD_EDGE = 2
+};
+
+struct TRmgTerrainTransitionEntry {
+    TGroundShape m_groundShape;
+    bool m_flipX;
+    bool m_flipY;
+};
+
+struct TFlippedState {
+    bool m_flipX;
+    bool m_flipY;
+
+    TFlippedState() {}
+    TFlippedState(bool x, bool y) : m_flipX(x), m_flipY(y) {}
+    // Rotate by half a turn.
+    TFlippedState operator!() const { return TFlippedState(!m_flipX, !m_flipY); }
+};
+} // namespace
+
+template <class T>
+inline const T& clamp(const T& minimum, const T& value, const T& maximum)
+{
+    return value < minimum ? minimum : value > maximum ? maximum : value;
+}
+
+// Up to four disjoint gaps can surround a tile in an eight-cell ring.
+struct TRmgTerrainGap {
+    unsigned int m_weight;
+    unsigned int m_start;
+    unsigned int m_length;
+};
+
+class TTerrainPlacementOp::_TImpl : private TUncopyable {
+public:
+    // A cache entry has no tile data until the first read.
+    // Only the low fourteen bits are used.
+    struct _TTileCache {
+        unsigned short m_initialized : 1;
+        unsigned short m_terrain : 4;
+        unsigned short m_frame : 7;
+        unsigned short m_flipX : 1;
+        unsigned short m_flipY : 1;
+
+        _TTileCache() : m_initialized(0) {}
+    };
+
+private:
+    TTerrainPlacementOp::TAbstractMap* m_adapter;
+    TTerrainType _m_terrainType;
+    unsigned int m_transitionStrength;
+    TTilePoint m_size;
+    // Cells of the painted terrain that may need gap repair.
+    std::set<TTilePoint> _m_invalidSet;
+    // Adjacent cells of another terrain, checked after repair.
+    std::set<TTilePoint> m_otherTerrainPoints;
+    // Reading a tile fills the cache without changing the map.
+    mutable std::vector<_TTileCache> m_packedCells;
+
+public:
+    _TImpl(
+        TTerrainPlacementOp::TAbstractMap* newAdapter,
+        TTerrainType terrain,
+        unsigned int strength);
+    ~_TImpl();
+
+    void finish();
+    void reset(TTerrainType terrain, unsigned int strength);
+    void operator()(
+        unsigned int left, unsigned int top,
+        unsigned int rectangleWidth, unsigned int rectangleHeight);
+
+private:
+    void _loadTileCache(const TTilePoint& point, unsigned int index) const;
+    const _TTileCache& _getTileCache(const TTilePoint& point) const;
+    TTerrainType _getTileTerrainType(const TTilePoint& point) const;
+    unsigned int _getTileNum(const TTilePoint& point) const;
+    void _processTransitions();
+    TAbstractMap::TTileInfo _getTileInfo(const TTilePoint& point) const;
+    unsigned int _pickFullTile(const TTilePoint& point, TTerrainType terrain) const;
+    unsigned int _pickFullTile(const TTilePoint& point, TTerrainType terrain, unsigned int oldFrame) const;
+    void _setTileInfo(const TTilePoint& point, const TAbstractMap::TTileInfo& tile);
+
+    void _placeTile(const TTilePoint& point);
+    void _validTilePlaced(const TTilePoint& point);
+    void _validateTile(const TTilePoint& point);
+    // A gap cell C has other terrain x on both sides along one axis.
+    //   horizontal  vertical
+    //                   x
+    //     x C x         C
+    //                   x
+    // Check the current terrain or test a proposed change without painting.
+    bool _wouldBeInvalidHoriz(const TTilePoint& point, TTerrainType terrain) const;
+    bool _wouldBeInvalidVert(const TTilePoint& point, TTerrainType terrain) const;
+    bool _isInvalidHoriz(const TTilePoint& point) const;
+    bool _isInvalidVert(const TTilePoint& point) const;
+    bool _isInvalid(const TTilePoint& point) const;
+    bool _hasMultipleAdjSimilarSpans(const TTilePoint& point) const;
+    void _computeAdjacentDirs(const TTilePoint& point, bool (&available)[kNumDirs]) const;
+    void _computeAdjacentSimilar(
+        const TTilePoint& point, bool (&matches)[kNumDirs]) const;
+
+    void _getTransitions(const TTilePoint& point, TTransType (&neighbours)[kNumDirs]) const;
+    static TGroundShape _computeGroundShape(
+        const TTransType (&neighbours)[kNumDirs], TFlippedState* flip);
+    bool _isOutsideDiag(
+        const TTilePoint& point, const TFlippedState& flip) const;
+    bool _isInsideDiag(
+        const TTilePoint& point, const TFlippedState& flip) const;
+    unsigned int _computeEffectiveFrequency(const TTilePoint& point, TTerrainType terrainType) const;
+
+public:
+    static void repaintMap(TTerrainPlacementOp::TAbstractMap* map, unsigned int specialTileFrequency);
+
+private:
+    static unsigned int _computeEffectiveFrequency(unsigned int specialTileFrequency,
+        const TTerrainPlacementOp::TAbstractMap& mapLayer, const TTilePoint& point, TTerrainType terrainType);
+};
+
+// Frames in the fixed (rock) transition table.
+enum ERmgFixedTransitionTableLimits {
+    RMG_FIXED_TRANSITION_FRAME_COUNT = 48
+};
+
+// The normal and rock tilesets implement the same five queries.
+// The default frame number requests a fresh choice.
+namespace {
+class TTerrainTypeTraits {
+public:
+    bool m_blendsWithOtherTerrain;
+    // _isInvalid and _validateTile consult this byte before joining
+    // separated neighbour regions.
+    bool m_allowsSeparatedNeighbours;
+
+    TTerrainTypeTraits(bool blendsWithOtherTerrain = false,
+        bool allowsSeparatedNeighbours = false)
+        : m_blendsWithOtherTerrain(blendsWithOtherTerrain),
+          m_allowsSeparatedNeighbours(allowsSeparatedNeighbours)
+    {
+    }
+    virtual ~TTerrainTypeTraits() = 0;
+    virtual bool hasSpecialTiles() const = 0;
+    virtual bool isTileSpecial(unsigned int tileNum) const = 0;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const = 0;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const = 0;
+    virtual unsigned int pickTransitionTile(
+        TGroundShape groundShape,
+        TFlippedState requestedFlip,
+        TFlippedState* pActualFlippedState,
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const = 0;
+};
+
+// Each shape has separate runs of ordinary and special frames.
+class TNormalTerrainTypeTraits : public TTerrainTypeTraits {
+public:
+    struct TTileProps {
+        TGroundShape m_groundShape;
+        bool m_special;
+    };
+
+    TNormalTerrainTypeTraits(bool blendsWithOtherTerrain,
+        bool allowsSeparatedNeighbours, unsigned int specialFrameChance,
+        unsigned int entryCount, const TTileProps* entries);
+    virtual ~TNormalTerrainTypeTraits() {}
+
+    virtual bool hasSpecialTiles() const
+    {
+        return 0 < m_ranges[eGS_full][1].m_numTiles;
+    }
+
+    virtual bool isTileSpecial(unsigned int tileNum) const;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+    virtual unsigned int pickTransitionTile(
+        TGroundShape groundShape,
+        TFlippedState requestedFlip,
+        TFlippedState* pActualFlippedState,
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+
+private:
+    struct _TGroundShapeProps {
+        unsigned int m_firstFrame;
+        unsigned int m_numTiles;
+
+        // The constructor clears each range before the body's scan.
+        _TGroundShapeProps() : m_firstFrame(0), m_numTiles(0) {}
+    };
+
+    unsigned int _m_specialPercent;                 // percentage at full strength
+    unsigned int _m_numTiles;
+    const TTileProps* _m_akTileProps;
+    _TGroundShapeProps m_ranges[kNumGroundShapes][2]; // [shape][special]
+
+    TGroundShape _getGroundShape(unsigned int tileNum) const
+    {
+        assert(tileNum < _m_numTiles);
+        return _m_akTileProps[tileNum].m_groundShape;
+    }
+};
+
+// Rock frames include the reflection in the artwork. Each combination
+// of shape and reflection has its own range of frames.
+class TRockTraits : public TTerrainTypeTraits {
+public:
+    // The first frame and frame count of one shape/flip subset of
+    // _s_akTileProps.
+    struct _TTileSubsetProps {
+        unsigned int m_firstFrame;
+        unsigned int m_numTiles;
+
+        _TTileSubsetProps() : m_firstFrame(0), m_numTiles(0) {}
+    };
+
+    class _TGroundShapeMap {
+    public:
+        _TTileSubsetProps m_ranges[kNumGroundShapes][2][2];  // [shape][flipX][flipY]
+
+        _TGroundShapeMap();
+        const _TTileSubsetProps& getSubsetProps(TGroundShape groundShape, TFlippedState flip) const
+        {
+            assert(groundShape >= 0 && groundShape < kNumGroundShapes);
+            return m_ranges[groundShape][flip.m_flipX][flip.m_flipY];
+        }
+    };
+
+    TRockTraits();
+    virtual ~TRockTraits() {}
+    virtual bool hasSpecialTiles() const { return false; }
+    virtual bool isTileSpecial(unsigned int tileNum) const;
+    virtual TGroundShape getTileGroundShape(unsigned int tileNum) const;
+    virtual unsigned int pickFullTile(
+        unsigned int specialFrequency, unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+    virtual unsigned int pickTransitionTile(
+        TGroundShape groundShape,
+        TFlippedState requestedFlip,
+        TFlippedState* pActualFlippedState,
+        unsigned int requestedTileNum = (std::numeric_limits<unsigned int>::max)()) const;
+
+    static const TRmgTerrainTransitionEntry _s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT];
+
+private:
+    static const _TGroundShapeMap _s_kGroundShapeMap;
+};
+} // namespace
+
+extern TTerrainTypeTraits* const g_rmgTerrainRules[];
+
+TTerrainTypeTraits::~TTerrainTypeTraits()
+{
+}
+
+// Indexes the frames: each run of frames with the same shape and
+// decoration becomes one range of m_ranges, its first frame and count.
+TNormalTerrainTypeTraits::TNormalTerrainTypeTraits(
+    bool blendsWithOtherTerrain, bool allowsSeparatedNeighbours,
+    unsigned int specialFrameChance, unsigned int entryCount, const TTileProps* entries)
+    : TTerrainTypeTraits(blendsWithOtherTerrain, allowsSeparatedNeighbours),
+      _m_specialPercent(specialFrameChance), _m_numTiles(entryCount), _m_akTileProps(entries)
+{
+    assert(_m_specialPercent <= 100);
+    assert(_m_numTiles > 0);
+    assert(_m_akTileProps != NULL);
+
+    unsigned int index = 0;
+    TGroundShape groundShape = _m_akTileProps[0].m_groundShape;
+    bool special = _m_akTileProps[0].m_special;
+    for (;;) {
+        assert(groundShape >= 0 && groundShape < kNumGroundShapes);
+        ++m_ranges[groundShape][special].m_numTiles;
+        if (++index >= _m_numTiles)
+            break;
+        if (_m_akTileProps[index].m_groundShape != groundShape || _m_akTileProps[index].m_special != special) {
+            groundShape = _m_akTileProps[index].m_groundShape;
+            special = _m_akTileProps[index].m_special;
+            m_ranges[groundShape][special].m_firstFrame = index;
+        }
+    }
+}
+
+bool TNormalTerrainTypeTraits::isTileSpecial(unsigned int tileNum) const
+{
+    assert(tileNum < _m_numTiles);
+    return _m_akTileProps[tileNum].m_special;
+}
+
+TGroundShape TNormalTerrainTypeTraits::getTileGroundShape(unsigned int tileNum) const
+{
+    assert(tileNum < _m_numTiles);
+    return _m_akTileProps[tileNum].m_groundShape;
+}
+
+// Keep a full tile if possible. Otherwise the brush strength scales
+// the chance of drawing a frame from the special range.
+unsigned int TNormalTerrainTypeTraits::pickFullTile(unsigned int specialFrequency, unsigned int requestedTileNum) const
+{
+    assert(specialFrequency <= TTerrainPlacementOp::s_kMaxSpecialTileFrequency);
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || requestedTileNum < _m_numTiles);
+
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || _getGroundShape(requestedTileNum) != eGS_full) {
+        const _TGroundShapeProps* pShapeProps;
+        if (m_ranges[eGS_full][1].m_numTiles > 0) {
+            unsigned int chance = _m_specialPercent * specialFrequency
+                       / TTerrainPlacementOp::s_kMaxSpecialTileFrequency;
+            if (static_cast<unsigned int>(rand() % 100) < chance)
+                pShapeProps = &m_ranges[eGS_full][1];
+            else
+                pShapeProps = &m_ranges[eGS_full][0];
+        } else {
+            pShapeProps = &m_ranges[eGS_full][0];
+        }
+        assert(pShapeProps->m_numTiles != 0);
+        tileNum = pShapeProps->m_firstFrame + rand() % pShapeProps->m_numTiles;
+    } else
+        tileNum = requestedTileNum;
+    return tileNum;
+}
+
+// A change of reflection alone can reuse the same transition frame.
+unsigned int TNormalTerrainTypeTraits::pickTransitionTile(
+    TGroundShape groundShape,
+    TFlippedState requestedFlip,
+    TFlippedState* pActualFlippedState,
+    unsigned int requestedTileNum) const
+{
+    assert(groundShape >= 0 && groundShape < kNumGroundShapes);
+    assert(groundShape != eGS_full);
+    assert(pActualFlippedState != NULL);
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || requestedTileNum < _m_numTiles);
+
+    unsigned int frame;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || _getGroundShape(requestedTileNum) != groundShape) {
+        const _TGroundShapeProps& shapeProps = m_ranges[groundShape][0];
+        assert(shapeProps.m_numTiles != 0);
+        frame = shapeProps.m_firstFrame + rand() % shapeProps.m_numTiles;
+    } else
+        frame = requestedTileNum;
+    *pActualFlippedState = requestedFlip;
+    return frame;
+}
+
+// Indexes the rock frames the same way, by shape and both reflections.
+TRockTraits::_TGroundShapeMap::_TGroundShapeMap()
+{
+    unsigned int index = 0;
+    TGroundShape groundShape = _s_akTileProps[0].m_groundShape;
+    bool flipX = _s_akTileProps[0].m_flipX;
+    bool flipY = _s_akTileProps[0].m_flipY;
+    for (;;) {
+        assert(groundShape >= 0 && groundShape < kNumGroundShapes);
+        ++m_ranges[groundShape][flipX][flipY].m_numTiles;
+        if (++index >= RMG_FIXED_TRANSITION_FRAME_COUNT)
+            break;
+        if (_s_akTileProps[index].m_groundShape != groundShape || _s_akTileProps[index].m_flipX != flipX
+            || _s_akTileProps[index].m_flipY != flipY) {
+            groundShape = _s_akTileProps[index].m_groundShape;
+            flipX = _s_akTileProps[index].m_flipX;
+            flipY = _s_akTileProps[index].m_flipY;
+            m_ranges[groundShape][flipX][flipY].m_firstFrame = index;
+        }
+    }
+}
+
+const TRockTraits::_TGroundShapeMap TRockTraits::_s_kGroundShapeMap;
+
+TRockTraits::TRockTraits()
+{
+}
+
+bool TRockTraits::isTileSpecial(unsigned int tileNum) const
+{
+    assert(tileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
+    return false;
+}
+
+TGroundShape TRockTraits::getTileGroundShape(unsigned int tileNum) const
+{
+    assert(tileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
+    return _s_akTileProps[tileNum].m_groundShape;
+}
+
+// Keep a full rock frame if possible, else draw one of the eight.
+unsigned int TRockTraits::pickFullTile(unsigned int, unsigned int requestedTileNum) const
+{
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || requestedTileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
+
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || _s_akTileProps[requestedTileNum].m_groundShape != eGS_full) {
+        const _TTileSubsetProps& subsetProps =
+            _s_kGroundShapeMap.getSubsetProps(eGS_full, TFlippedState(false, false));
+        assert(subsetProps.m_numTiles > 0);
+        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+    } else
+        tileNum = requestedTileNum;
+    return tileNum;
+}
+
+// A rock frame is drawn for the requested reflection and shown unflipped,
+// because its artwork holds the reflection.
+unsigned int TRockTraits::pickTransitionTile(
+    TGroundShape groundShape, TFlippedState requestedFlip,
+    TFlippedState* pActualFlippedState, unsigned int requestedTileNum) const
+{
+    assert(groundShape >= 0 && groundShape < kNumGroundShapes);
+    assert(groundShape != eGS_full);
+    assert(pActualFlippedState != NULL);
+    assert(requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || requestedTileNum < sizeof(_s_akTileProps) / sizeof(_s_akTileProps[0]));
+
+    unsigned int tileNum;
+    if (requestedTileNum == (std::numeric_limits<unsigned int>::max)()
+        || _s_akTileProps[requestedTileNum].m_groundShape != groundShape
+        || _s_akTileProps[requestedTileNum].m_flipX != requestedFlip.m_flipX
+        || _s_akTileProps[requestedTileNum].m_flipY != requestedFlip.m_flipY) {
+        const _TTileSubsetProps& subsetProps =
+            _s_kGroundShapeMap.getSubsetProps(groundShape, requestedFlip);
+        assert(subsetProps.m_numTiles > 0);
+        tileNum = subsetProps.m_firstFrame + rand() % subsetProps.m_numTiles;
+    } else
+        tileNum = requestedTileNum;
+    *pActualFlippedState = TFlippedState(false, false);
+    return tileNum;
+}
+
+// Each rock frame records its shape and both reflections. For a north-west
+// corner the two edges e move as shown. North is up.
+//   none   flipX  flipY  both
+//   . e .  . e .  . . .  . . .
+//   e C .  . C e  e C .  . C e
+//   . . .  . . .  . e .  . e .
+// The first eight frames are full tiles. The rest are paired hard edges,
+// with horizontal or vertical reflections omitted for symmetrical shapes.
+const TRmgTerrainTransitionEntry TRockTraits::_s_akTileProps[RMG_FIXED_TRANSITION_FRAME_COUNT] = {
+    {eGS_full, false, false}, {eGS_full, false, false}, {eGS_full, false, false},
+    {eGS_full, false, false}, {eGS_full, false, false}, {eGS_full, false, false},
+    {eGS_full, false, false}, {eGS_full, false, false},
+    {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, false, false}, {SHAPE_N_W_HARD, true, false},
+    {SHAPE_N_W_HARD, true, false}, {SHAPE_N_W_HARD, false, true}, {SHAPE_N_W_HARD, false, true},
+    {SHAPE_N_W_HARD, true, true}, {SHAPE_N_W_HARD, true, true},
+    {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, false, false}, {SHAPE_W_HARD, true, false},
+    {SHAPE_W_HARD, true, false},
+    {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, false}, {SHAPE_N_HARD, false, true},
+    {SHAPE_N_HARD, false, true},
+    {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, false, false}, {SHAPE_SE_HARD, true, false},
+    {SHAPE_SE_HARD, true, false}, {SHAPE_SE_HARD, false, true}, {SHAPE_SE_HARD, false, true},
+    {SHAPE_SE_HARD, true, true}, {SHAPE_SE_HARD, true, true},
+    {SHAPE_N_W_DIAG_HARD, false, false}, {SHAPE_N_W_DIAG_HARD, false, false},
+    {SHAPE_N_W_DIAG_HARD, true, false}, {SHAPE_N_W_DIAG_HARD, true, false},
+    {SHAPE_N_W_DIAG_HARD, false, true}, {SHAPE_N_W_DIAG_HARD, false, true},
+    {SHAPE_N_W_DIAG_HARD, true, true}, {SHAPE_N_W_DIAG_HARD, true, true},
+    {SHAPE_SE_DIAG_HARD, false, false}, {SHAPE_SE_DIAG_HARD, false, false},
+    {SHAPE_SE_DIAG_HARD, true, false}, {SHAPE_SE_DIAG_HARD, true, false},
+    {SHAPE_SE_DIAG_HARD, false, true}, {SHAPE_SE_DIAG_HARD, false, true},
+    {SHAPE_SE_DIAG_HARD, true, true}, {SHAPE_SE_DIAG_HARD, true, true},
+};
+
+// Each tileset's frames in order: the shape a frame draws and whether it is
+// a special full tile. The six land terrains other than dirt and sand share
+// the first table.
+static const TNormalTerrainTypeTraits::TTileProps g_rmgLandPatternEntries[79] = {
+    {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false}, {SHAPE_N_W_BLEND, false},
+    {SHAPE_N_W_BLEND, false},
+    {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false}, {SHAPE_W_BLEND, false},
+    {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false}, {SHAPE_N_BLEND, false},
+    {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false}, {SHAPE_SE_BLEND, false},
+    {SHAPE_SE_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false}, {SHAPE_N_W_DIAG_BLEND, false},
+    {SHAPE_SE_DIAG_BLEND, false}, {SHAPE_SE_DIAG_BLEND, false},
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_BLEND, false},
+    {SHAPE_NW_BLEND_SE_HARD, false}, {SHAPE_NW_SE_HARD, false}, {SHAPE_E_BLEND_SW_HARD, false},
+    {SHAPE_S_BLEND_NE_HARD, false}, {SHAPE_E_BLEND_SE_HARD, false}, {SHAPE_S_BLEND_SE_HARD, false},
+    {SHAPE_E_HARD_SW_BLEND, false}, {SHAPE_S_HARD_NE_BLEND, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {SHAPE_N_W_SE_BLEND, false}, {SHAPE_N_W_SE_HARD, false}, {SHAPE_N_W_BLEND_SE_HARD, false},
+    {SHAPE_N_W_HARD_SE_BLEND, false}, {SHAPE_E_S_BLEND_NE_SW_HARD, false},
+    {SHAPE_E_S_BLEND_SE_HARD, false},
+};
+
+static const TNormalTerrainTypeTraits::TTileProps g_rmgDirtPatternEntries[46] = {
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {SHAPE_N_W_SE_HARD, false},
+};
+
+static const TNormalTerrainTypeTraits::TTileProps g_rmgSandPatternEntries[24] = {
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+    {eGS_full, true}, {eGS_full, true}, {eGS_full, true}, {eGS_full, true},
+};
+
+static const TNormalTerrainTypeTraits::TTileProps g_rmgWaterPatternEntries[33] = {
+    {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false}, {SHAPE_N_W_HARD, false},
+    {SHAPE_N_W_HARD, false},
+    {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false}, {SHAPE_W_HARD, false},
+    {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false}, {SHAPE_N_HARD, false},
+    {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false}, {SHAPE_SE_HARD, false},
+    {SHAPE_N_W_DIAG_HARD, false}, {SHAPE_N_W_DIAG_HARD, false},
+    {SHAPE_SE_DIAG_HARD, false}, {SHAPE_SE_DIAG_HARD, false}, {SHAPE_NW_SE_HARD, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+    {eGS_full, false}, {eGS_full, false}, {eGS_full, false}, {eGS_full, false},
+};
+
+// One rule object per terrain.
+//
+//                 blends  separated  special  frames
+//   dirt          yes     yes        50 %     46, its own
+//   sand          no      yes        70 %     24, its own (full tiles only)
+//   grass         yes     yes        50 %     79, the land table
+//   snow          yes     yes        80 %     79
+//   swamp         yes     yes        80 %     79
+//   rough         yes     yes        80 %     79
+//   subterranean  yes     yes        60 %     79
+//   lava          yes     yes        80 %     79
+//   water         no      no          0 %     33, its own
+//   rock          no      no          -       the fixed rock frames
+//                                             (TRockTraits)
+namespace {
+TNormalTerrainTypeTraits kDirtTraits(true, true, 50, 46, g_rmgDirtPatternEntries);
+
+TNormalTerrainTypeTraits kSandTraits(false, true, 70, 24, g_rmgSandPatternEntries);
+
+TNormalTerrainTypeTraits kGrassTraits(true, true, 50, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kSnowTraits(true, true, 80, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kSwampTraits(true, true, 80, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kRoughTraits(true, true, 80, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kSubterraneanTraits(true, true, 60, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kLavaTraits(true, true, 80, 79, g_rmgLandPatternEntries);
+
+TNormalTerrainTypeTraits kWaterTraits(false, false, 0, 33, g_rmgWaterPatternEntries);
+
+TRockTraits kRockTraits;
+} // namespace
+
+TTerrainTypeTraits* const g_rmgTerrainRules[kNumTerrainTypes] = {
+    &kDirtTraits, &kSandTraits, &kGrassTraits, &kSnowTraits,
+    &kSwampTraits, &kRoughTraits, &kSubterraneanTraits,
+    &kLavaTraits, &kWaterTraits, &kRockTraits
+};
+
+// Read the eight neighbours in the order selected by the two flips.
+//   none      flipY     flipX     both
+//   NW N NE   SW S SE   NE N NW   SE S SW
+//   W  .  E   W  .  E   E  .  W   E  .  W
+//   SW S SE   NW N NE   SE S SW   NE N NW
+const ETileDirection g_rmgReflectedNeighbours[2][2][kNumDirs] = {
+    {
+        {TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST,
+         TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST}, // none
+        {TILE_DIR_SOUTH, TILE_DIR_SOUTHEAST, TILE_DIR_EAST, TILE_DIR_NORTHEAST,
+         TILE_DIR_NORTH, TILE_DIR_NORTHWEST, TILE_DIR_WEST, TILE_DIR_SOUTHWEST} // flipY
+    },
+    {
+        {TILE_DIR_NORTH, TILE_DIR_NORTHWEST, TILE_DIR_WEST, TILE_DIR_SOUTHWEST,
+         TILE_DIR_SOUTH, TILE_DIR_SOUTHEAST, TILE_DIR_EAST, TILE_DIR_NORTHEAST}, // flipX
+        {TILE_DIR_SOUTH, TILE_DIR_SOUTHWEST, TILE_DIR_WEST, TILE_DIR_NORTHWEST,
+         TILE_DIR_NORTH, TILE_DIR_NORTHEAST, TILE_DIR_EAST, TILE_DIR_SOUTHEAST} // both
+    }
+};
+
+// Painting changes both the map and its cached copy.
+void TTerrainPlacementOp::_TImpl::_setTileInfo(
+    const TTilePoint& point, const TAbstractMap::TTileInfo& tile)
+{
+    m_adapter->setTileInfo(point, tile);
+    _TTileCache& packed = m_packedCells[point.y() * m_size.x() + point.x()];
+    packed.m_initialized = 1;
+    packed.m_terrain = tile.m_terrain;
+    packed.m_frame = tile.m_frame;
+    packed.m_flipX = tile.m_flipX;
+    packed.m_flipY = tile.m_flipY;
+}
+
+// A cache miss reads the map once and leaves the map untouched.
+void TTerrainPlacementOp::_TImpl::_loadTileCache(
+    const TTilePoint& point, unsigned int index) const
+{
+    TAbstractMap::TTileInfo tile = m_adapter->getTileInfo(point);
+    _TTileCache& packed = m_packedCells[index];
+    packed.m_initialized = 1;
+    packed.m_terrain = tile.m_terrain;
+    packed.m_frame = tile.m_frame;
+    packed.m_flipX = tile.m_flipX;
+    packed.m_flipY = tile.m_flipY;
+}
+
+// The map editor can reroll full tiles without disturbing any edges.
+void TTerrainPlacementOp::_TImpl::repaintMap(TTerrainPlacementOp::TAbstractMap* map, unsigned int specialTileFrequency)
+{
+    assert(map != NULL);
+
+    TTilePoint size = map->getDimensions();
+    for (unsigned int y = 0; y < size.y(); ++y)
+        for (unsigned int x = 0; x < size.x(); ++x) {
+            TTerrainType terrain = map->getTileTerrainType(TTilePoint(x, y));
+            TTerrainTypeTraits* rule = g_rmgTerrainRules[terrain];
+            if (rule->hasSpecialTiles() && rule->getTileGroundShape(map->getTileNum(TTilePoint(x, y))) == eGS_full) {
+                unsigned int frequency = _computeEffectiveFrequency(
+                    specialTileFrequency, *map, TTilePoint(x, y), terrain);
+                unsigned int frame = rule->pickFullTile(frequency);
+                map->setTileNum(TTilePoint(x, y), frame);
+            }
+        }
+}
+
+// Halve the frequency for each special neighbour of the same terrain.
+unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(unsigned int specialTileFrequency,
+    const TTerrainPlacementOp::TAbstractMap& mapLayer, const TTilePoint& point, TTerrainType terrainType)
+{
+    TTilePoint size = mapLayer.getDimensions();
+    assert(terrainType >= 0 && terrainType < kNumTerrainTypes);
+    assert(point.x() < size.x());
+    assert(point.y() < size.y());
+    TTerrainTypeTraits* rule = g_rmgTerrainRules[terrainType];
+    if (point.x() > 0) {
+        TAbstractMap::TTileInfo tile = mapLayer.getTileInfo(TTilePoint(point.x() - 1, point.y()));
+        if (tile.m_terrain == terrainType && rule->isTileSpecial(tile.m_frame))
+            specialTileFrequency >>= 1;
+    }
+    if (point.y() > 0) {
+        TAbstractMap::TTileInfo tile = mapLayer.getTileInfo(TTilePoint(point.x(), point.y() - 1));
+        if (tile.m_terrain == terrainType && rule->isTileSpecial(tile.m_frame))
+            specialTileFrequency >>= 1;
+    }
+    // Retail bug: the east neighbour uses the point's x for its row.
+    if (point.x() < size.x() - 1) {
+        TAbstractMap::TTileInfo tile = mapLayer.getTileInfo(TTilePoint(point.x() + 1, point.x()));
+        if (tile.m_terrain == terrainType && rule->isTileSpecial(tile.m_frame))
+            specialTileFrequency >>= 1;
+    }
+    if (point.y() < size.y() - 1) {
+        TAbstractMap::TTileInfo tile = mapLayer.getTileInfo(TTilePoint(point.x(), point.y() + 1));
+        if (tile.m_terrain == terrainType && rule->isTileSpecial(tile.m_frame))
+            specialTileFrequency >>= 1;
+    }
+    return specialTileFrequency;
+}
+
+namespace {
+// The kind of edge a cell draws towards a neighbour of another terrain:
+//
+//   cell \ neighbour   same   sand, water, rock   other land
+//   sand               -      -                   -
+//   dirt               -      hard                -
+//   other land         -      hard                blend
+//   water, rock        -      hard                hard
+//
+// A dirt cell draws no edge towards land that blends: that land draws the
+// blend over the dirt.
+TTransType getTransType(TTerrainType terr1, TTerrainType terr2)
+{
+    assert(terr1 >= 0 && terr1 < kNumTerrainTypes);
+    assert(terr2 >= 0 && terr2 < kNumTerrainTypes);
+    if (terr1 == terr2 || terr1 == eTerrainSand)
+        return RMG_NEIGHBOUR_NO_EDGE;
+    if (!g_rmgTerrainRules[terr1]->m_blendsWithOtherTerrain
+        || !g_rmgTerrainRules[terr2]->m_blendsWithOtherTerrain)
+        return RMG_NEIGHBOUR_HARD_EDGE;
+    return terr1 == eTerrainDirt ? RMG_NEIGHBOUR_NO_EDGE : RMG_NEIGHBOUR_BLEND_EDGE;
+}
+} // namespace
+
+// Try all four reflections of the most specific shape before trying the
+// next shape. Ordinary edges and isolated corners come last.
+TGroundShape TTerrainPlacementOp::_TImpl::_computeGroundShape(
+    const TTransType (&neighbours)[kNumDirs], TFlippedState* flip)
+{
+    static const TFlippedState akFlipped[4] = {
+        TFlippedState(false, false), TFlippedState(false, true),
+        TFlippedState(true, false), TFlippedState(true, true)
+    };
+    unsigned int i;
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
+                neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+                *flip = akFlipped[i];
+                return SHAPE_E_S_BLEND_NE_SW_HARD;
+            }
+            if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+                *flip = akFlipped[i];
+                return SHAPE_E_S_BLEND_SE_HARD;
+            }
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
+                *flip = akFlipped[i];
+                return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE ? SHAPE_N_W_SE_BLEND : SHAPE_N_W_BLEND_SE_HARD;
+            }
+        } else if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
+                   neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            if (neighbours[order[TILE_DIR_SOUTHEAST]] != RMG_NEIGHBOUR_NO_EDGE) {
+                *flip = akFlipped[i];
+                return neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE ? SHAPE_N_W_SE_HARD : SHAPE_N_W_HARD_SE_BLEND;
+            }
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
+            neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            if (neighbours[order[TILE_DIR_SOUTHWEST]] != RMG_NEIGHBOUR_HARD_EDGE) {
+                *flip = akFlipped[i];
+                return SHAPE_E_HARD_SW_BLEND;
+            } else {
+                *flip = !akFlipped[i];
+                return SHAPE_N_W_HARD;
+            }
+        }
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            if (neighbours[order[TILE_DIR_NORTHEAST]] != RMG_NEIGHBOUR_HARD_EDGE) {
+                *flip = akFlipped[i];
+                return SHAPE_S_HARD_NE_BLEND;
+            } else {
+                *flip = !akFlipped[i];
+                return SHAPE_N_W_HARD;
+            }
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            if (neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)
+                return SHAPE_E_BLEND_SW_HARD;
+            if (neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE)
+                return SHAPE_S_BLEND_NE_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_N_W_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
+            neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_N_W_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_E_BLEND_SW_HARD;
+        }
+        if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_S_BLEND_NE_HARD;
+        }
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_HARD_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_E_HARD_SW_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
+            neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_S_HARD_NE_BLEND;
+        }
+        if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) ||
+            (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE)) {
+            *flip = akFlipped[i];
+            return SHAPE_N_W_BLEND;
+        }
+        if ((neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
+             neighbours[order[TILE_DIR_NORTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) ||
+            (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE &&
+             neighbours[order[TILE_DIR_SOUTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE)) {
+            *flip = akFlipped[i];
+            return SHAPE_N_W_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_EAST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_E_BLEND_SE_HARD;
+        }
+        if (neighbours[order[TILE_DIR_SOUTH]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_S_BLEND_SE_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_N_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_NORTH]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_N_HARD;
+        }
+        if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_W_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_WEST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_W_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_NW_SE_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_BLEND_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_NW_BLEND_SE_HARD;
+        }
+        if (neighbours[order[TILE_DIR_NORTHWEST]] == RMG_NEIGHBOUR_HARD_EDGE &&
+            neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_NW_SE_HARD;
+        }
+    }
+    for (i = 0; i < 4; ++i) {
+        const ETileDirection* const order = g_rmgReflectedNeighbours[akFlipped[i].m_flipX][akFlipped[i].m_flipY];
+        if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_BLEND_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_SE_BLEND;
+        }
+        if (neighbours[order[TILE_DIR_SOUTHEAST]] == RMG_NEIGHBOUR_HARD_EDGE) {
+            *flip = akFlipped[i];
+            return SHAPE_SE_HARD;
+        }
+    }
+    *flip = TFlippedState(false, false);
+    return eGS_full;
+}
+
+TTerrainPlacementOp::_TImpl::_TImpl(
+    TTerrainPlacementOp::TAbstractMap* newAdapter, TTerrainType terrain, unsigned int strength)
+    : m_adapter(newAdapter), _m_terrainType(terrain), m_transitionStrength(strength)
+{
+    assert(m_adapter != NULL);
+    assert(_m_terrainType >= 0 && _m_terrainType < kNumTerrainTypes);
+    assert(m_transitionStrength <= s_kMaxSpecialTileFrequency);
+
+    m_size = m_adapter->getDimensions();
+    m_packedCells.resize(m_size.y() * m_size.x(), _TTileCache());
+}
+
+inline TTerrainType TTerrainPlacementOp::_TImpl::_getTileTerrainType(const TTilePoint& point) const
+{
+    return static_cast<TTerrainType>(_getTileCache(point).m_terrain);
+}
+
+inline const TTerrainPlacementOp::_TImpl::_TTileCache& TTerrainPlacementOp::_TImpl::_getTileCache(
+    const TTilePoint& point) const
+{
+    unsigned int index = point.y() * m_size.x() + point.x();
+    if (!m_packedCells[index].m_initialized)
+        _loadTileCache(point, index);
+    return m_packedCells[index];
+}
+
+// Finish the old brush before changing its terrain or frequency.
+void TTerrainPlacementOp::_TImpl::reset(TTerrainType terrain, unsigned int strength)
+{
+    assert(m_adapter != NULL);
+    assert(terrain >= 0 && terrain < kNumTerrainTypes);
+    assert(strength <= s_kMaxSpecialTileFrequency);
+    finish();
+    _m_terrainType = terrain;
+    m_transitionStrength = strength;
+}
+
+// Repainting the same terrain picks a new unflipped frame without
+// putting the cell through the gap repair pass.
+void TTerrainPlacementOp::_TImpl::operator()(
+    unsigned int left, unsigned int top,
+    unsigned int rectangleWidth, unsigned int rectangleHeight)
+{
+    assert(left < m_size.x());
+    assert(top < m_size.y());
+
+    unsigned int right = left + rectangleWidth;
+    unsigned int bottom = top + rectangleHeight;
+    assert(right <= m_size.x());
+    assert(bottom <= m_size.y());
+    TTilePoint point;
+    for (point.y(top); point.y() < bottom; point.y(point.y() + 1)) {
+        for (point.x(left); point.x() < right; point.x(point.x() + 1)) {
+            if (_m_terrainType != _getTileTerrainType(point)) {
+                _placeTile(point);
+            } else {
+                _setTileInfo(point, TAbstractMap::TTileInfo(_m_terrainType, _pickFullTile(point, _m_terrainType)));
+            }
+        }
+    }
+}
+
+inline bool TTerrainPlacementOp::_TImpl::_isInvalidHoriz(const TTilePoint& point) const
+{
+    return _wouldBeInvalidHoriz(point, _getTileTerrainType(point));
+}
+
+inline bool TTerrainPlacementOp::_TImpl::_isInvalidVert(const TTilePoint& point) const
+{
+    return _wouldBeInvalidVert(point, _getTileTerrainType(point));
+}
+
+// A new tile can close a gap or divide its neighbours. Recheck the
+// neighbours first so every pending gap still needs a repair.
+void TTerrainPlacementOp::_TImpl::_placeTile(const TTilePoint& point)
+{
+    _setTileInfo(point, TAbstractMap::TTileInfo(_m_terrainType, _pickFullTile(point, _m_terrainType)));
+
+    if (m_otherTerrainPoints.find(point) != m_otherTerrainPoints.end())
+        m_otherTerrainPoints.erase(point);
+
+    if (g_rmgTerrainRules[_m_terrainType]->m_allowsSeparatedNeighbours) {
+        if (point.y() > 0) {
+            TTilePoint nearby(point.x(), point.y() - 1);
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()
+                && !_isInvalidHoriz(nearby)) {
+                _m_invalidSet.erase(nearby);
+                _validTilePlaced(nearby);
+            }
+        }
+        if (point.y() < m_size.y() - 1) {
+            TTilePoint nearby(point.x(), point.y() + 1);
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()
+                && !_isInvalidHoriz(nearby)) {
+                _m_invalidSet.erase(nearby);
+                _validTilePlaced(nearby);
+            }
+        }
+        if (point.x() > 0) {
+            TTilePoint nearby(point.x() - 1, point.y());
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()
+                && !_isInvalidVert(nearby)) {
+                _m_invalidSet.erase(nearby);
+                _validTilePlaced(nearby);
+            }
+        }
+        if (point.x() < m_size.x() - 1) {
+            TTilePoint nearby(point.x() + 1, point.y());
+            if (_m_invalidSet.find(nearby) != _m_invalidSet.end()
+                && !_isInvalidVert(nearby)) {
+                _m_invalidSet.erase(nearby);
+                _validTilePlaced(nearby);
+            }
+        }
+    } else {
+        bool neighbourExists[kNumDirs];
+        _computeAdjacentDirs(point, neighbourExists);
+        for (unsigned int direction = 0; direction < kNumDirs; ++direction) {
+            if (!neighbourExists[direction])
+                continue;
+            TTilePoint nearby = TPoint<int>(point) + akAdjOffset[direction];
+            if (_getTileTerrainType(nearby) == _m_terrainType)
+                if (_m_invalidSet.find(nearby) != _m_invalidSet.end()) {
+                    if (!_isInvalid(nearby)) {
+                        _m_invalidSet.erase(nearby);
+                        _validTilePlaced(nearby);
+                    }
+                } else if (_isInvalid(nearby))
+                    _m_invalidSet.insert(nearby);
+        }
+    }
+    if (_isInvalid(point)) {
+        assert(_m_invalidSet.find(point) == _m_invalidSet.end());
+        _m_invalidSet.insert(point);
+    } else
+        _validTilePlaced(point);
+}
+
+// A painted cell that needs no repair queues cells of other terrains round
+// it for a check: the cell above, or else the one below; the cell to the
+// left, or else the one to the right; and each diagonal cell of a terrain
+// whose groups must touch (water or rock).
+void TTerrainPlacementOp::_TImpl::_validTilePlaced(const TTilePoint& point)
+{
+    assert(_getTileTerrainType(point) == _m_terrainType);
+
+    if (point.y() > 0
+        && _getTileTerrainType(TTilePoint(point.x(), point.y() - 1)) != _m_terrainType) {
+        m_otherTerrainPoints.insert(TTilePoint(point.x(), point.y() - 1));
+    } else if (point.y() < m_size.y() - 1
+        && _getTileTerrainType(TTilePoint(point.x(), point.y() + 1)) != _m_terrainType) {
+        m_otherTerrainPoints.insert(TTilePoint(point.x(), point.y() + 1));
+    }
+    if (point.x() > 0
+        && _getTileTerrainType(TTilePoint(point.x() - 1, point.y())) != _m_terrainType) {
+        m_otherTerrainPoints.insert(TTilePoint(point.x() - 1, point.y()));
+    } else if (point.x() < m_size.x() - 1
+        && _getTileTerrainType(TTilePoint(point.x() + 1, point.y())) != _m_terrainType) {
+        m_otherTerrainPoints.insert(TTilePoint(point.x() + 1, point.y()));
+    }
+    if (point.x() > 0 && point.y() > 0) {
+        TTilePoint nearby(point.x() - 1, point.y() - 1);
+        TTerrainType terrain = _getTileTerrainType(nearby);
+        if (terrain != _m_terrainType
+            && !g_rmgTerrainRules[terrain]->m_allowsSeparatedNeighbours)
+            m_otherTerrainPoints.insert(nearby);
+    }
+    if (point.x() < m_size.x() - 1 && point.y() > 0) {
+        TTilePoint nearby(point.x() + 1, point.y() - 1);
+        TTerrainType terrain = _getTileTerrainType(nearby);
+        if (terrain != _m_terrainType
+            && !g_rmgTerrainRules[terrain]->m_allowsSeparatedNeighbours)
+            m_otherTerrainPoints.insert(nearby);
+    }
+    if (point.x() > 0 && point.y() < m_size.y() - 1) {
+        TTilePoint nearby(point.x() - 1, point.y() + 1);
+        TTerrainType terrain = _getTileTerrainType(nearby);
+        if (terrain != _m_terrainType
+            && !g_rmgTerrainRules[terrain]->m_allowsSeparatedNeighbours)
+            m_otherTerrainPoints.insert(nearby);
+    }
+    if (point.x() < m_size.x() - 1 && point.y() < m_size.y() - 1) {
+        TTilePoint nearby(point.x() + 1, point.y() + 1);
+        TTerrainType terrain = _getTileTerrainType(nearby);
+        if (terrain != _m_terrainType
+            && !g_rmgTerrainRules[terrain]->m_allowsSeparatedNeighbours)
+            m_otherTerrainPoints.insert(nearby);
+    }
+}
+
+// Repair one-cell gaps first. When neighbouring groups must touch, fill
+// the smallest gap until only one remains. A side weighs twice as much
+// as a corner, so diagonal gaps cost less to fill.
+void TTerrainPlacementOp::_TImpl::_validateTile(const TTilePoint& point)
+{
+    assert(_getTileTerrainType(point) == _m_terrainType);
+
+    if (_isInvalidVert(point)) {
+        assert(point.y() > 0);
+        assert(point.y() < m_size.y() - 1);
+        if (_isInvalid(TTilePoint(point.x(), point.y() - 1))
+            || (!_isInvalid(TTilePoint(point.x(), point.y() + 1))
+                && (!_wouldBeInvalidHoriz(TTilePoint(point.x(), point.y() - 1), _m_terrainType)
+                    || _wouldBeInvalidHoriz(TTilePoint(point.x(), point.y() + 1), _m_terrainType))))
+            _placeTile(TTilePoint(point.x(), point.y() - 1));
+        else
+            _placeTile(TTilePoint(point.x(), point.y() + 1));
+    }
+    if (_isInvalidHoriz(point)) {
+        assert(point.x() > 0);
+        assert(point.x() < m_size.x() - 1);
+        if (_isInvalid(TTilePoint(point.x() - 1, point.y()))
+            || (!_isInvalid(TTilePoint(point.x() + 1, point.y()))
+                && (!_wouldBeInvalidVert(TTilePoint(point.x() - 1, point.y()), _m_terrainType)
+                    || _wouldBeInvalidVert(TTilePoint(point.x() + 1, point.y()), _m_terrainType))))
+            _placeTile(TTilePoint(point.x() - 1, point.y()));
+        else
+            _placeTile(TTilePoint(point.x() + 1, point.y()));
+    }
+
+    if (!g_rmgTerrainRules[_m_terrainType]->m_allowsSeparatedNeighbours &&
+        _hasMultipleAdjSimilarSpans(point)) {
+        bool matches[kNumDirs];
+        _computeAdjacentSimilar(point, matches);
+        TRmgTerrainGap aAdjDifferentSpan[kNumDirs / 2];
+        unsigned int numAdjDifferentSpans = 0;
+        unsigned int startDir = 0;
+        while (!matches[startDir]) {
+            ++startDir;
+            assert(startDir < kNumDirs);
+        }
+
+        unsigned int direction = startDir;
+        for (;;) {
+            do {
+                direction = (direction + 1) & 7;
+                if (direction == startDir)
+                    goto gapsBuilt;
+            } while (matches[direction]);
+            unsigned int currentGap = numAdjDifferentSpans++;
+            aAdjDifferentSpan[currentGap].m_weight = 0;
+            aAdjDifferentSpan[currentGap].m_start = direction;
+            aAdjDifferentSpan[currentGap].m_length = 0;
+            do {
+                aAdjDifferentSpan[currentGap].m_weight += (direction & 1) ? 1 : 2;
+                ++aAdjDifferentSpan[currentGap].m_length;
+                direction = (direction + 1) & 7;
+                if (direction == startDir)
+                    goto gapsBuilt;
+            } while (!matches[direction]);
+        }
+
+    gapsBuilt:
+        assert(numAdjDifferentSpans > 1
+                    && numAdjDifferentSpans <= sizeof(aAdjDifferentSpan) / sizeof(aAdjDifferentSpan[0]));
+        bool neighbourExists[kNumDirs];
+        _computeAdjacentDirs(point, neighbourExists);
+        do {
+            unsigned int smallest = 0;
+            unsigned int smallestWeight = aAdjDifferentSpan[0].m_weight;
+            unsigned int gap;
+            for (gap = 1; gap < numAdjDifferentSpans; ++gap) {
+                if (aAdjDifferentSpan[gap].m_weight < smallestWeight) {
+                    smallest = gap;
+                    smallestWeight = aAdjDifferentSpan[gap].m_weight;
+                }
+            }
+            for (direction = aAdjDifferentSpan[smallest].m_start;
+                 direction != ((aAdjDifferentSpan[smallest].m_start + aAdjDifferentSpan[smallest].m_length) & 7);
+                 direction = (direction + 1) & 7) {
+                if (neighbourExists[direction]) {
+                    TTilePoint neighbour = TPoint<int>(point) + akAdjOffset[direction];
+                    _placeTile(neighbour);
+                }
+            }
+            --numAdjDifferentSpans;
+            while (smallest < numAdjDifferentSpans) {
+                aAdjDifferentSpan[smallest] = aAdjDifferentSpan[smallest + 1];
+                ++smallest;
+            }
+        } while (numAdjDifferentSpans > 1);
+    }
+}
+
+// Each cell counts its boundaries toward the neighbours that follow it
+// in scan order (E, SE, S and SW), so every boundary is counted once.
+// North is up; C counts its boundary with each o.
+//   . . .
+//   . C o
+//   o o o
+void TTerrainPlacementOp::_TImpl::_processTransitions()
+{
+    std::vector<unsigned char> edgeCounts(m_size.x() * m_size.y());
+    TTerrainType terrain;
+    TTilePoint point;
+
+    for (point.y(0); point.y() < m_size.y() - 1; point.y(point.y() + 1)) {
+        terrain = _getTileTerrainType(TTilePoint(0, point.y()));
+
+        if (_getTileTerrainType(TTilePoint(1, point.y())) != terrain) {
+            ++edgeCounts[point.y() * m_size.x()];
+            ++edgeCounts[point.y() * m_size.x() + 1];
+        }
+        if (_getTileTerrainType(TTilePoint(1, point.y() + 1)) != terrain) {
+            ++edgeCounts[point.y() * m_size.x()];
+            ++edgeCounts[(point.y() + 1) * m_size.x() + 1];
+        }
+        if (_getTileTerrainType(TTilePoint(0, point.y() + 1)) != terrain) {
+            ++edgeCounts[point.y() * m_size.x()];
+            ++edgeCounts[(point.y() + 1) * m_size.x()];
+        }
+
+        for (point.x(1); point.x() < m_size.x() - 1; point.x(point.x() + 1)) {
+            terrain = _getTileTerrainType(point);
+
+            if (_getTileTerrainType(TTilePoint(point.x() + 1, point.y())) != terrain) {
+                ++edgeCounts[point.y() * m_size.x() + point.x()];
+                ++edgeCounts[point.y() * m_size.x() + point.x() + 1];
+            }
+            if (_getTileTerrainType(TTilePoint(point.x() + 1, point.y() + 1)) != terrain) {
+                ++edgeCounts[point.y() * m_size.x() + point.x()];
+                ++edgeCounts[(point.y() + 1) * m_size.x() + point.x() + 1];
+            }
+            if (_getTileTerrainType(TTilePoint(point.x(), point.y() + 1)) != terrain) {
+                ++edgeCounts[point.y() * m_size.x() + point.x()];
+                ++edgeCounts[(point.y() + 1) * m_size.x() + point.x()];
+            }
+            if (_getTileTerrainType(TTilePoint(point.x() - 1, point.y() + 1)) != terrain) {
+                ++edgeCounts[point.y() * m_size.x() + point.x()];
+                ++edgeCounts[(point.y() + 1) * m_size.x() + point.x() - 1];
+            }
+        }
+
+        assert(point.x() == m_size.x() - 1);
+        terrain = _getTileTerrainType(point);
+        if (_getTileTerrainType(TTilePoint(point.x(), point.y() + 1)) != terrain) {
+            ++edgeCounts[point.y() * m_size.x() + point.x()];
+            ++edgeCounts[(point.y() + 1) * m_size.x() + point.x()];
+        }
+        if (_getTileTerrainType(TTilePoint(point.x() - 1, point.y() + 1)) != terrain) {
+            ++edgeCounts[point.y() * m_size.x() + point.x()];
+            ++edgeCounts[(point.y() + 1) * m_size.x() + point.x() - 1];
+        }
+    }
+
+    assert(point.y() == m_size.y() - 1);
+    for (point.x(0); point.x() < m_size.x() - 1; point.x(point.x() + 1)) {
+        terrain = _getTileTerrainType(point);
+        if (_getTileTerrainType(TTilePoint(point.x() + 1, point.y())) != terrain) {
+            ++edgeCounts[point.y() * m_size.x() + point.x()];
+            ++edgeCounts[point.y() * m_size.x() + point.x() + 1];
+        }
+    }
+
+    for (point.y(0); point.y() < m_size.y(); point.y(point.y() + 1)) {
+        for (point.x(0); point.x() < m_size.x(); point.x(point.x() + 1)) {
+            if (edgeCounts[point.y() * m_size.x() + point.x()] > 0) {
+                TTransType neighbours[kNumDirs];
+                _getTransitions(point, neighbours);
+
+                TFlippedState flip;
+                TGroundShape groundShape = _computeGroundShape(neighbours, &flip);
+                if (groundShape == SHAPE_N_W_BLEND) {
+                    if (_isOutsideDiag(point, flip))
+                        groundShape = SHAPE_N_W_DIAG_BLEND;
+                } else if (groundShape == SHAPE_N_W_HARD) {
+                    if (_isOutsideDiag(point, flip))
+                        groundShape = SHAPE_N_W_DIAG_HARD;
+                } else if (groundShape == SHAPE_SE_BLEND) {
+                    if (_isInsideDiag(point, flip))
+                        groundShape = SHAPE_SE_DIAG_BLEND;
+                } else if (groundShape == SHAPE_SE_HARD) {
+                    if (_isInsideDiag(point, flip))
+                        groundShape = SHAPE_SE_DIAG_HARD;
+                }
+
+                TAbstractMap::TTileInfo tile = _getTileInfo(point);
+
+                unsigned int newFrame;
+                if (groundShape) {
+                    newFrame = g_rmgTerrainRules[tile.m_terrain]
+                        ->pickTransitionTile(
+                            groundShape, flip, &flip, tile.m_frame);
+                } else {
+                    newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
+                }
+
+                if (tile.m_frame != newFrame || tile.m_flipX != flip.m_flipX
+                    || tile.m_flipY != flip.m_flipY) {
+                    tile.m_frame = newFrame;
+                    tile.m_flipX = flip.m_flipX;
+                    tile.m_flipY = flip.m_flipY;
+                    _setTileInfo(point, tile);
+                }
+            } else {
+                TAbstractMap::TTileInfo tile = _getTileInfo(point);
+
+                unsigned int newFrame = _pickFullTile(point, tile.m_terrain, tile.m_frame);
+                if (tile.m_frame != newFrame || tile.m_flipX || tile.m_flipY) {
+                    tile.m_frame = newFrame;
+                    tile.m_flipX = false;
+                    tile.m_flipY = false;
+                    _setTileInfo(point, tile);
+                }
+            }
+        }
+    }
+}
+
+// Convert the packed terrain and flip bits back into a map tile.
+inline TTerrainPlacementOp::TAbstractMap::TTileInfo TTerrainPlacementOp::_TImpl::_getTileInfo(const TTilePoint& point) const
+{
+    const _TTileCache& cell = _getTileCache(point);
+    return TAbstractMap::TTileInfo(static_cast<TTerrainType>(cell.m_terrain), cell.m_frame,
+                           cell.m_flipX != 0, cell.m_flipY != 0);
+}
+
+// Finish the pending repairs before changing the brush or destroying it.
+void TTerrainPlacementOp::_TImpl::finish()
+{
+    do {
+        while (!_m_invalidSet.empty()) {
+            TTilePoint invalidPt = *_m_invalidSet.begin();
+            assert(_isInvalid(invalidPt));
+            _validateTile(invalidPt);
+        }
+        while (!m_otherTerrainPoints.empty()) {
+            TTilePoint testPt = *m_otherTerrainPoints.begin();
+            m_otherTerrainPoints.erase(testPt);
+            assert(_getTileTerrainType(testPt) != _m_terrainType);
+            if (_isInvalid(testPt))
+                _placeTile(testPt);
+        }
+    } while (!_m_invalidSet.empty());
+    _processTransitions();
+}
+
+// Whether a cell of the terrain here would be a one-cell gap along the
+// row: neither cell beside it on the row has that terrain.
+//
+//     o T o        T the cell, o other terrain
+bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidHoriz(
+    const TTilePoint& point, TTerrainType terrain) const
+{
+    return point.x() > 0 && point.x() < m_size.x() - 1
+        && _getTileTerrainType(TTilePoint(point.x() - 1, point.y())) != terrain
+        && _getTileTerrainType(TTilePoint(point.x() + 1, point.y())) != terrain;
+}
+
+// The same along the column.
+bool TTerrainPlacementOp::_TImpl::_wouldBeInvalidVert(
+    const TTilePoint& point, TTerrainType terrain) const
+{
+    return point.y() > 0 && point.y() < m_size.y() - 1
+        && _getTileTerrainType(TTilePoint(point.x(), point.y() - 1)) != terrain
+        && _getTileTerrainType(TTilePoint(point.x(), point.y() + 1)) != terrain;
+}
+
+// Cardinal neighbours use coordinates clamped to the map edge. A diagonal
+// contributes only when at least one adjoining cardinal cell also matches.
+void TTerrainPlacementOp::_TImpl::_computeAdjacentSimilar(
+    const TTilePoint& point, bool (&matches)[kNumDirs]) const
+{
+    assert(point.x() < m_size.x());
+    assert(point.y() < m_size.y());
+
+    TTerrainType terrain = _getTileTerrainType(point);
+    unsigned int north = point.y() > 0 ? point.y() - 1 : point.y();
+    unsigned int south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    unsigned int west = point.x() > 0 ? point.x() - 1 : point.x();
+    unsigned int east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
+    matches[TILE_DIR_NORTH] = _getTileTerrainType(TTilePoint(point.x(), north)) == terrain;
+    matches[TILE_DIR_SOUTH] = _getTileTerrainType(TTilePoint(point.x(), south)) == terrain;
+    matches[TILE_DIR_WEST] = _getTileTerrainType(TTilePoint(west, point.y())) == terrain;
+    matches[TILE_DIR_EAST] = _getTileTerrainType(TTilePoint(east, point.y())) == terrain;
+    matches[TILE_DIR_NORTHWEST] =
+        (matches[TILE_DIR_NORTH] || matches[TILE_DIR_WEST])
+        && _getTileTerrainType(TTilePoint(west, north)) == terrain;
+    matches[TILE_DIR_NORTHEAST] =
+        (matches[TILE_DIR_NORTH] || matches[TILE_DIR_EAST])
+        && _getTileTerrainType(TTilePoint(east, north)) == terrain;
+    matches[TILE_DIR_SOUTHWEST] =
+        (matches[TILE_DIR_SOUTH] || matches[TILE_DIR_WEST])
+        && _getTileTerrainType(TTilePoint(west, south)) == terrain;
+    matches[TILE_DIR_SOUTHEAST] =
+        (matches[TILE_DIR_SOUTH] || matches[TILE_DIR_EAST])
+        && _getTileTerrainType(TTilePoint(east, south)) == terrain;
+}
+
+// For example, North is up; # matches the centre C's terrain, . does not.
+//   . # .
+//   . C .
+//   . # .
+bool TTerrainPlacementOp::_TImpl::_hasMultipleAdjSimilarSpans(const TTilePoint& point) const
+{
+    bool matches[kNumDirs];
+    _computeAdjacentSimilar(point, matches);
+    unsigned int first = 0;
+    unsigned int direction;
+    while (matches[first]) {
+        first = (first + 1) & 7;
+        if (first == 0)
+            return false;
+    }
+    direction = first;
+    do {
+        direction = (direction + 1) & 7;
+        if (direction == first)
+            return false;
+    } while (!matches[direction]);
+    do {
+        direction = (direction + 1) & 7;
+        if (direction == first)
+            return false;
+    } while (matches[direction]);
+    do {
+        if (matches[direction])
+            return true;
+        direction = (direction + 1) & 7;
+    } while (direction != first);
+    return false;
+}
+
+// All terrain types reject a one-cell gap. Water and rock also reject
+// separate groups of matching neighbours.
+bool TTerrainPlacementOp::_TImpl::_isInvalid(const TTilePoint& point) const
+{
+    if (_isInvalidHoriz(point) || _isInvalidVert(point))
+        return true;
+    if (g_rmgTerrainRules[_getTileTerrainType(point)]->m_allowsSeparatedNeighbours)
+        return false;
+    return _hasMultipleAdjSimilarSpans(point);
+}
+
+inline void TTerrainPlacementOp::_TImpl::_computeAdjacentDirs(
+    const TTilePoint& point, bool (&available)[kNumDirs]) const
+{
+    ::computeAdjacentDirs(m_size.x(), m_size.y(), point.x(), point.y(), available);
+}
+
+// The edge a cell draws towards each of its eight neighbours
+// (getTransType). Past the map's edge the row or column is clamped, so the
+// cell itself or its neighbour along the edge stands in.
+void TTerrainPlacementOp::_TImpl::_getTransitions(
+    const TTilePoint& point, TTransType (&neighbours)[kNumDirs]) const
+{
+    TTerrainType terrain = _getTileTerrainType(point);
+    unsigned int north = point.y() > 0 ? point.y() - 1 : point.y();
+    unsigned int south = point.y() < m_size.y() - 1 ? point.y() + 1 : point.y();
+    unsigned int west = point.x() > 0 ? point.x() - 1 : point.x();
+    unsigned int east = point.x() < m_size.x() - 1 ? point.x() + 1 : point.x();
+
+    neighbours[TILE_DIR_NORTH] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(point.x(), north)));
+    neighbours[TILE_DIR_SOUTH] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(point.x(), south)));
+    neighbours[TILE_DIR_WEST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(west, point.y())));
+    neighbours[TILE_DIR_EAST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(east, point.y())));
+    neighbours[TILE_DIR_NORTHWEST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(west, north)));
+    neighbours[TILE_DIR_NORTHEAST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(east, north)));
+    neighbours[TILE_DIR_SOUTHWEST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(west, south)));
+    neighbours[TILE_DIR_SOUTHEAST] = getTransType(
+        terrain, _getTileTerrainType(TTilePoint(east, south)));
+}
+
+// An outer corner lies on a 45-degree edge when either diagonal beside it
+// (NE or SW of the NW corner) has the cell's own terrain. North is up.
+//   ? e o
+//   e C ?
+//   o ? ?
+bool TTerrainPlacementOp::_TImpl::_isOutsideDiag(
+    const TTilePoint& point, const TFlippedState& flip) const
+{
+    assert(m_adapter != NULL);
+    assert(point.x() < m_size.x());
+    assert(point.y() < m_size.y());
+
+    static const TPoint<int> aakDiagOffset[4][2] = {
+        { TPoint<int>(-1, 1), TPoint<int>(1, -1) },
+        { TPoint<int>(1, 1), TPoint<int>(-1, -1) },
+        { TPoint<int>(-1, -1), TPoint<int>(1, 1) },
+        { TPoint<int>(1, -1), TPoint<int>(-1, 1) }
+    };
+    TTerrainType terrain = _getTileTerrainType(point);
+    int index = (flip.m_flipY << 1) | flip.m_flipX;
+    const TPoint<int>* pair = aakDiagOffset[index];
+    TTilePoint nearby(
+        clamp(
+            0, static_cast<int>(point.x()) + pair[0].x(), static_cast<int>(m_size.x()) - 1),
+        clamp(
+            0, static_cast<int>(point.y()) + pair[0].y(), static_cast<int>(m_size.y()) - 1));
+    if (_getTileTerrainType(nearby) == terrain)
+        return true;
+    nearby.x(clamp(
+        0, static_cast<int>(point.x()) + pair[1].x(), static_cast<int>(m_size.x()) - 1));
+    nearby.y(clamp(
+        0, static_cast<int>(point.y()) + pair[1].y(), static_cast<int>(m_size.y()) - 1));
+    return _getTileTerrainType(nearby) == terrain;
+}
+
+// An inner corner lies on a 45-degree edge when the cell two steps along
+// either side (E or S of the SE corner) has another terrain. North is up.
+//   C . o
+//   . e ?
+//   o ? ?
+bool TTerrainPlacementOp::_TImpl::_isInsideDiag(
+    const TTilePoint& point, const TFlippedState& flip) const
+{
+    assert(m_adapter != NULL);
+    assert(point.x() < m_size.x());
+    assert(point.y() < m_size.y());
+
+    static const TPoint<int> akDiagOffset[4] = {
+        TPoint<int>(2, 2), TPoint<int>(-2, 2), TPoint<int>(2, -2), TPoint<int>(-2, -2)
+    };
+    TTerrainType terrain = _getTileTerrainType(point);
+    int index = (flip.m_flipY << 1) | flip.m_flipX;
+    const TPoint<int>& offset = akDiagOffset[index];
+    TTilePoint nearby(
+        clamp(0, static_cast<int>(point.x()) + offset.x(), static_cast<int>(m_size.x()) - 1), point.y());
+    if (_getTileTerrainType(nearby) != terrain)
+        return true;
+    nearby.x(point.x());
+    nearby.y(clamp(0, static_cast<int>(point.y()) + offset.y(), static_cast<int>(m_size.y()) - 1));
+    return _getTileTerrainType(nearby) != terrain;
+}
+
+// Avoid clusters of special tiles. Each matching special neighbour along
+// an edge halves the brush strength.
+unsigned int TTerrainPlacementOp::_TImpl::_computeEffectiveFrequency(
+    const TTilePoint& point, TTerrainType terrainType) const
+{
+    assert(terrainType >= 0 && terrainType < kNumTerrainTypes);
+    assert(point.x() < m_size.x());
+    assert(point.y() < m_size.y());
+
+    unsigned int strength = m_transitionStrength;
+    TTerrainTypeTraits* rule = g_rmgTerrainRules[terrainType];
+    if (point.x() > 0) {
+        TTilePoint nearby(point.x() - 1, point.y());
+        if (_getTileTerrainType(nearby) == terrainType
+            && rule->isTileSpecial(_getTileNum(nearby)))
+            strength >>= 1;
+    }
+    if (point.y() > 0) {
+        TTilePoint nearby(point.x(), point.y() - 1);
+        if (_getTileTerrainType(nearby) == terrainType
+            && rule->isTileSpecial(_getTileNum(nearby)))
+            strength >>= 1;
+    }
+    if (point.x() < m_size.x() - 1) {
+        TTilePoint nearby(point.x() + 1, point.y());
+        if (_getTileTerrainType(nearby) == terrainType
+            && rule->isTileSpecial(_getTileNum(nearby)))
+            strength >>= 1;
+    }
+    if (point.y() < m_size.y() - 1) {
+        TTilePoint nearby(point.x(), point.y() + 1);
+        if (_getTileTerrainType(nearby) == terrainType
+            && rule->isTileSpecial(_getTileNum(nearby)))
+            strength >>= 1;
+    }
+    return strength;
+}
+
+inline unsigned int TTerrainPlacementOp::_TImpl::_getTileNum(const TTilePoint& point) const
+{
+    return _getTileCache(point).m_frame;
+}
+
+// Painting requests a new frame. Transition updates can reuse one.
+unsigned int TTerrainPlacementOp::_TImpl::_pickFullTile(const TTilePoint& point, TTerrainType terrain) const
+{
+    unsigned int strength = _computeEffectiveFrequency(point, terrain);
+    return g_rmgTerrainRules[terrain]->pickFullTile(strength);
+}
+
+unsigned int TTerrainPlacementOp::_TImpl::_pickFullTile(
+    const TTilePoint& point, TTerrainType terrain, unsigned int oldFrame) const
+{
+    unsigned int strength = _computeEffectiveFrequency(point, terrain);
+    return g_rmgTerrainRules[terrain]->pickFullTile(strength, oldFrame);
+}
+
+void TTerrainPlacementOp::repaintMap(TAbstractMap* pMap, unsigned int specialTileFrequency)
+{
+    assert(pMap != NULL);
+    assert(specialTileFrequency <= s_kMaxSpecialTileFrequency);
+
+    _TImpl::repaintMap(pMap, specialTileFrequency);
+}
+
+inline TTerrainPlacementOp::_TImpl::~_TImpl()
+{
+    finish();
+}
+
+TTerrainPlacementOp::TTerrainPlacementOp(
+    TTerrainPlacementOp::TAbstractMap* pMap, TTerrainType terrainType, unsigned int specialTileFrequency)
+    : m_painter(new _TImpl(pMap, terrainType, specialTileFrequency))
+{
+    if (!m_painter.get())
+        throw TAllocationFailure();
+}
+
+TTerrainPlacementOp::~TTerrainPlacementOp()
+{
+}
+
+void TTerrainPlacementOp::reset(TTerrainType terrain, unsigned int strength)
+{
+    m_painter->reset(terrain, strength);
+}
+
+void TTerrainPlacementOp::operator()(
+    unsigned int left, unsigned int top,
+    unsigned int rectangleWidth, unsigned int rectangleHeight)
+{
+    (*m_painter)(left, top, rectangleWidth, rectangleHeight);
+}
+
+// Both work sets share the point tree and its nil node.
+
+// The edge counts use a byte vector independent of the tile cache.

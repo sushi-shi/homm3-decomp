@@ -1,0 +1,1119 @@
+#include "va.h"
+#include "objnames.h"
+#include "includes.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "findpath.h"
+
+#include "advmgr.h"
+#include "ai_player.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "game.h"
+#include "herospec.h"
+#include "kb.h"
+#include "path.h"
+#include "terrain.h"
+
+bool type_point::is_valid() const
+{
+    return x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT;
+}
+
+searchArray::searchArray()
+{
+    cellData = NULL;
+    bIsMoatSlowed = NULL;
+    danger_zones = NULL;
+    maxQueueCount = 0;
+    pay_transition_costs = false;
+    this_turns_movement = 0;
+    land_movement = 0;
+    sea_movement = 0;
+    can_summon_boat = false;
+    can_cast_teleport = false;
+    water_walk_level = eMasteryInvalid;
+    flight_level = eMasteryInvalid;
+    limit_reached = false;
+}
+
+searchArray::~searchArray()
+{
+    Close();
+}
+
+void searchArray::Init()
+{
+    Close();
+    valid_rectangle.left = 0;
+    valid_rectangle.right = MAP_WIDTH;
+    valid_rectangle.top = 0;
+    valid_rectangle.bottom = MAP_HEIGHT;
+    cellData = new pathCell[MAP_WIDTH * MAP_HEIGHT * 2
+            * gpGame->GetNumMapLevels()];
+    bIsMoatSlowed = new bool[COMBAT_GRID_CELLS];
+}
+
+void searchArray::Close()
+{
+    if (cellData)
+        delete[] cellData;
+    if (bIsMoatSlowed)
+        delete[] bIsMoatSlowed;
+    cellData = NULL;
+    bIsMoatSlowed = NULL;
+}
+
+void searchArray::Clear(long fly_level, long start_z, long stop_z)
+{
+    queue.clear();
+    result.clear();
+    visited_points.clear();
+
+    type_point point;
+    long fly;
+    long width = valid_rectangle.right - valid_rectangle.left;
+    if (width <= 0)
+        return;
+
+    point.x = static_cast<short>(valid_rectangle.left);
+    for (point.z = static_cast<short>(start_z); point.z < stop_z; point.z++) {
+        for (fly = 0; fly <= fly_level; fly++) {
+            for (point.y = static_cast<short>(valid_rectangle.top); point.y < valid_rectangle.bottom;
+                    point.y++) {
+                pathCell* row = get_cell(point, fly != 0);
+                memset(row, 0, width * sizeof(pathCell));
+            }
+        }
+    }
+}
+
+// A Nomad in the army cancels the sand penalty.
+int CalcTerrainCost(const NewmapCell* cell, int dir, int points_left,
+                    TSkillMastery iPathfinding, TRoadType end_road,
+                    TSkillMastery flying, TSkillMastery water_walking,
+                    TTerrainType native_terrain, bool hasNomad)
+{
+    // Ground types first, followed by the three road surfaces. Columns
+    // are Pathfinding levels. Each level takes 25 off a ground penalty.
+    // Road costs do not depend on the skill.
+    static const int terrain_cost[kNumTerrainTypes + kNumRoadTypes - 1][kNumMasteries + 1] = {
+        { 100, 100, 100, 100 },
+        { 150, 125, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 150, 125, 100, 100 },
+        { 175, 150, 125, 100 },
+        { 125, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        { 100, 100, 100, 100 },
+        {   0,   0,   0,   0 },
+        {  75,  75,  75,  75 },
+        {  65,  65,  65,  65 },
+        { 50,  50,  50,  50 }
+    };
+    static const int road_terrain_map[kNumRoadTypes] = { 0, 10, 11, 12 };
+    static int magic_costs[kNumMasteries + 1] = { 140, 140, 120, 100 };
+
+    TTerrainType terrain = cell->GroundSet;
+    TRoadType road = cell->RoadSet;
+    float diagonalCost = 1.4142135f;
+    long cost;
+    if (hasNomad && terrain == eTerrainSand)
+        terrain = eTerrainDirt;
+    TAdventureObjectType special = cell->get_special_terrain();
+    if (road != eRoadNone && end_road != eRoadNone)
+        cost = terrain_cost[road_terrain_map[road]][iPathfinding];
+    else if (terrain == native_terrain && special != CURSED_GROUND)
+        cost = 100;
+    else
+        cost = terrain_cost[terrain][iPathfinding];
+    // Water Walk and Fly replace the cost after the wind discount.
+    if (terrain == eTerrainWater
+            && special == FAVORABLE_WINDS)
+        cost = cost * 2 / 3;
+    if (water_walking >= 0 && terrain == eTerrainWater)
+        cost = magic_costs[water_walking];
+    if (flying >= 0) {
+        if (!cell->Passable || terrain == eTerrainWater)
+            cost = magic_costs[flying];
+        else
+            cost = min(cost, magic_costs[flying]);
+    }
+    // Odd directions are diagonal. T is the terrain's table cost at this
+    // Pathfinding level, ignoring roads, native terrain and spells.
+    //
+    //   points left   0             T            T * 1.4142135
+    //                 +-------------+------------+------------->
+    //   cost            * 1.4142135    unchanged   * 1.4142135
+    if (dir & 1) {
+        if (points_left < terrain_cost[terrain][iPathfinding]
+                || static_cast<float>(points_left)
+                        >= static_cast<float>(terrain_cost[terrain][iPathfinding]) * diagonalCost)
+            cost = static_cast<long>(static_cast<float>(cost) * diagonalCost);
+    }
+    return cost;
+}
+
+int MinimumTerrainCost(const NewmapCell* cell, int points_left,
+                       TSkillMastery iPathfinding, TSkillMastery flying,
+                       TSkillMastery water_walking, bool hasNomad)
+{
+    return CalcTerrainCost(cell, 0, points_left, iPathfinding,
+                           cell->RoadSet, flying, water_walking,
+                           cell->GroundSet, hasNomad);
+}
+
+int GetTerrainCost(hero* current_hero, type_point start, int direction, int move_left)
+{
+    const int dest_x = start.x + normalDirTable[direction].m_x;
+    const int destY = start.y + normalDirTable[direction].m_y;
+    NewmapCell* from = gpGame->get_cell(start);
+    NewmapCell* dest = gpGame->get_cell(type_point(dest_x, destY, start.z));
+    TSkillMastery flying = current_hero->flightLevel;
+    TSkillMastery waterWalking = current_hero->waterWalkLevel;
+    if (current_hero->IsWieldingArtifact(eArtifactAngelWings))
+        flying = eMasteryExpert;
+    if (current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
+        waterWalking = eMasteryExpert;
+    if (current_hero->flags & hero::HERO_FLAG_IN_BOAT) {
+        flying = eMasteryInvalid;
+        waterWalking = eMasteryInvalid;
+    }
+    return CalcTerrainCost(from, direction, move_left,
+                           current_hero->get_secondary_skill(eSecSkillPathfinding),
+                           dest->RoadSet, flying, waterWalking,
+                           current_hero->heroArmy.GetNativeTerrain(),
+                           current_hero->heroArmy.get_creature_total(
+                               eCreatureNomad) > 0);
+}
+
+// The search takes points from the back of the queue, preferring
+// a higher barrier value and then a lower adjusted cost. Danger
+// counts only beyond this turn's movement.
+//
+// The queue receives a copy before the map entry is updated.
+void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
+                            int direction, int move_cost, int limit,
+                            long barrier_value, type_point monster,
+                            int isTrigger)
+{
+    long cost = move_cost + old_cell.cost;
+    long adjusted_cost = cost + point.adjusted_cost - point.cost;
+
+    if (!point.is_valid())
+        return;
+    if (point.x < valid_rectangle.left || point.x >= valid_rectangle.right
+            || point.y < valid_rectangle.top || point.y >= valid_rectangle.bottom)
+        return;
+
+    point.last_point = old_cell;
+    point.last_can_stop = old_cell.can_stop;
+    if (point.dimension_door) {
+        if (point.can_stop && isTrigger)
+            return;
+        if (!old_cell.can_stop) {
+            point.last_point = old_cell.last_point;
+            point.last_can_stop = 1;
+        }
+        long deltaX = point.x - point.last_point.x;
+        long deltaY = point.y - point.last_point.y;
+        if (abs(deltaX) > 9 || abs(deltaY) > 8)
+            return;
+        point.delta_x = deltaX;
+        point.delta_y = deltaY;
+    } else {
+        point.delta_x = 0;
+        point.delta_y = 0;
+    }
+
+    long danger = 0;
+    if (danger_zones != NULL) {
+        danger = get_danger_cell(danger_zones, point);
+        if (cost > this_turns_movement) {
+            danger = min(old_cell.danger_value, danger);
+            // The AI excludes this route on a later turn.
+            if (danger <= -500000000)
+                return;
+        }
+    }
+
+    pathCell* pCell = get_cell(point, !point.can_stop);
+
+    bool cheaper = false;
+    long key = barrier_value;
+    long comparisonKey;
+    if (cost > this_turns_movement)
+        key += danger;
+
+    if (pCell->visited) {
+        comparisonKey = pCell->barrier_value;
+        if (pCell->cost > this_turns_movement)
+            comparisonKey += pCell->danger_value;
+        if (comparisonKey > key)
+            return;
+        if (comparisonKey < key)
+            cheaper = true;
+        else if (adjusted_cost >= pCell->adjusted_cost)
+            return;
+    }
+
+    if (cost > limit && limit > 0 && !cheaper) {
+        limit_reached = true;
+        return;
+    }
+
+    if (pCell->visited) {
+        point.magic_forbidden = pCell->magic_forbidden;
+    } else {
+        point.magic_forbidden = 0;
+        if (can_cast_teleport || can_summon_boat || can_cast_flight
+                || can_cast_water_walk) {
+            NewmapCell* mapCell = gpGame->get_cell(point);
+            TAdventureObjectType special = mapCell->get_special_terrain();
+            if (special == CURSED_GROUND || special == GARRISON)
+                point.magic_forbidden = 1;
+        }
+    }
+
+    if (queue.size() >= 500)
+        queue.pop_back();
+
+    int upper = queue.size();
+    int lower = 0;
+    int middle;
+    for (;;) {
+        middle = (upper + lower) >> 1;
+        if (upper <= lower)
+            break;
+        comparisonKey = queue[middle].barrier_value;
+        if (queue[middle].cost > this_turns_movement)
+            comparisonKey += queue[middle].danger_value;
+        if (comparisonKey < key)
+            lower = middle + 1;
+        else if (comparisonKey > key)
+            upper = middle;
+        else if (adjusted_cost < queue[middle].adjusted_cost)
+            lower = middle + 1;
+        else
+            upper = middle;
+    }
+
+    point.direction = direction;
+    point.cost = static_cast<unsigned short>(cost);
+    point.adjusted_cost = static_cast<unsigned short>(adjusted_cost);
+    point.barrier_value = barrier_value;
+    point.danger_value = danger;
+    point.bIsTrigger = isTrigger;
+    point.monster = monster;
+    point.visited = 1;
+
+    if (middle >= queue.size())
+        queue.push_back(point);
+    else
+        queue.insert(queue.begin() + middle, point);
+
+    if (!pCell->visited && point.can_stop)
+        visited_points.push_back(pCell);
+
+    *pCell = point;
+}
+
+// Try the eight neighboring tiles. A monster guarding the source
+// can force the next step onto its own tile. A spell may let the
+// hero cross a tile where he cannot stop.
+void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& source,
+                                         long turn_mobility, long maxMobility,
+                                         bool adjacent_monster,
+                                         type_point monster_location,
+                                         TSkillMastery iPathfinding,
+                                         type_search_type search_type,
+                                         TTerrainType native_terrain)
+{
+    const NewmapCell* const srcCell = gpAdvManager->GetCell(source);
+    TTerrainType source_terrain = srcCell->GroundSet;
+    // Never read.
+    // The source road is saved along with the source terrain.
+    TRoadType sourceRoad = srcCell->RoadSet;
+    pathCell dest;
+    bool hasNomad =
+        current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;
+
+    for (long direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+        long cost;
+        bool teleport_required;
+        bool flying_required;
+        bool water_walking_required;
+
+        dest = source;
+        dest.x = source.x + normalDirTable[direction].m_x;
+        dest.y = source.y + normalDirTable[direction].m_y;
+        if (!dest.is_valid())
+            continue;
+        if (adjacent_monster) {
+            if (dest != monster_location)
+                continue;
+        }
+
+        NewmapCell* destCell = gpAdvManager->GetCell(dest);
+        const int terrain = destCell->GroundSet;
+        teleport_required = false;
+        flying_required = false;
+        water_walking_required = false;
+        dest.can_stop = 1;
+        if (source.dimension_door && source.can_stop)
+            dest.dimension_door = 0;
+
+        if (terrain == eTerrainRock) {
+            teleport_required = true;
+            dest.can_stop = 0;
+            cost = 0;
+            dest.adjusted_cost += 100;
+        } else if (dest.dimension_door) {
+            cost = 0;
+            dest.adjusted_cost += 100;
+        } else if (source.in_boat) {
+            cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                   iPathfinding, eRoadNone, eMasteryInvalid,
+                                   eMasteryInvalid, eTerrainNone, hasNomad);
+        } else {
+            cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                   iPathfinding, destCell->RoadSet,
+                                   dest.flying ? flight_level : eMasteryInvalid,
+                                   dest.water_walking ? water_walk_level
+                                                           : eMasteryInvalid,
+                                   native_terrain, hasNomad);
+        }
+
+        if (cost <= source.move_left) {
+            dest.move_left = source.move_left - cost;
+        } else {
+            if (!source.can_stop)
+                continue;
+            if (source.in_boat)
+                dest.move_left = sea_movement;
+            else
+                dest.move_left = land_movement;
+            if (dest.flying || dest.water_walking)
+                cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
+                                       eMasteryInvalid, eMasteryInvalid, native_terrain, hasNomad);
+            dest.flying = 0;
+            dest.water_walking = 0;
+        }
+
+        if (destCell->IsBlocked) {
+            dest.can_stop = 0;
+            flying_required = true;
+        }
+
+        if (!(GetMapExtra(dest) & giCurPlayerBit)
+                && search_type != const_AI_enemy_search) {
+            if (gpCurPlayer->IsHuman()
+                    || (!(GetMapExtra(source) & giCurPlayerBit)
+                        && gpCurPlayer->numTowns > 0)) {
+                dest.can_stop = 0;
+                flying_required = true;
+            }
+        }
+
+        if (destCell->type == SANCTUARY && destCell->is_trigger
+                && search_type == const_AI_enemy_search) {
+            flying_required = true;
+            dest.can_stop = 0;
+        }
+
+        // Direction bits around the source. Some triggers restrict
+        // travel across their north edge.
+        //
+        //    7 0 1   0x83  leaving the source to the north
+        //    6 . 2
+        //    5 4 3   0x38  entering the destination from the north
+        if ((1 << direction) & 0x83) {
+            if (srcCell->cell_is_trigger()
+                    && akAdvObjectTypeTraits[srcCell->get_map_object()].m_approachFromAnyDirection == 0)
+                flying_required = true;
+        }
+        if ((1 << direction) & 0x38) {
+            if (destCell->cell_is_trigger()
+                    && akAdvObjectTypeTraits[destCell->get_map_object()].m_approachFromAnyDirection == 0)
+                continue;
+        }
+
+        if (terrain == eTerrainWater) {
+            if (source.in_boat) {
+                if (destCell->type == BOAT && destCell->is_trigger) {
+                    dest.can_stop = 0;
+                    teleport_required = true;
+                }
+                if (source_terrain == eTerrainWater
+                        && normalDirTable[direction].m_x != 0
+                        && normalDirTable[direction].m_y != 0) {
+                    type_point corner_1 = source;
+                    type_point corner_2 = source;
+                    // A southeast boat step checks both corner tiles.
+                    //
+                    //    source ---- corner_1
+                    //       |            |
+                    //    corner_2 ---- dest
+                    corner_1.x += normalDirTable[direction].m_x;
+                    corner_2.y += normalDirTable[direction].m_y;
+                    if (gpGame->get_cell(corner_1)->GroundSet
+                                != eTerrainWater
+                            || gpGame->get_cell(corner_2)->GroundSet
+                                != eTerrainWater)
+                        teleport_required = true;
+                }
+            } else {
+                if (!(destCell->is_trigger
+                        && (destCell->type == HERO || destCell->type == BOAT
+                            || destCell->type == SHIPWRECK))) {
+                    if (destCell->is_trigger)
+                        flying_required = true;
+                    else
+                        water_walking_required = true;
+                    dest.can_stop = 0;
+                }
+                if (source.dimension_door) {
+                    teleport_required = true;
+                    dest.can_stop = 0;
+                }
+            }
+        } else if (source.in_boat) {
+            if (source.dimension_door) {
+                teleport_required = true;
+                dest.can_stop = 0;
+            }
+            if (destCell->type != ANCHOR_POINT) {
+                teleport_required = true;
+                dest.can_stop = 0;
+            } else if (dest.can_stop && search_type >= const_AI_search) {
+                if (source.move_left < cost)
+                    cost = sea_movement + source.move_left;
+                else
+                    cost = source.move_left;
+                dest.move_left = land_movement;
+                dest.flying = 0;
+                dest.water_walking = 0;
+                dest.in_boat = 0;
+            }
+        }
+
+        if (destCell->type == HERO && destCell->is_trigger) {
+            hero* other = gpGame->GetHero(destCell->extraInfo);
+            if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
+                    && other->playerOwner != current_hero->playerOwner) {
+                flying_required = true;
+                dest.can_stop = 0;
+            }
+        }
+
+        if (destCell->is_trigger && search_type >= const_AI_search
+                && (destCell->type == HERO || destCell->type == GARRISON
+                    || destCell->type == MONSTER)
+                && !enter_hostile_trigger(current_hero, dest)) {
+            flying_required = true;
+            dest.can_stop = 0;
+        }
+        if (!flying_required && !teleport_required
+                && search_type >= const_AI_search
+                && check_adjacent_monster(current_hero, dest, search_type)) {
+            flying_required = true;
+            dest.can_stop = 0;
+        }
+
+        if (teleport_required && !dest.dimension_door) {
+            if (!can_cast_teleport || !source.can_stop || source.magic_forbidden)
+                continue;
+            dest.dimension_door = 1;
+            dest.adjusted_cost += 500;
+            if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
+                cost = 200;
+            else
+                cost = 300;
+        }
+
+        if (flying_required && !dest.flying && !dest.dimension_door) {
+            if (!source.can_stop || source.magic_forbidden
+                    || (!can_cast_flight && !can_cast_teleport))
+                continue;
+            dest.adjusted_cost += 500;
+            if (can_cast_teleport) {
+                dest.dimension_door = 1;
+                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
+                    cost = 200;
+                else
+                    cost = 300;
+            } else {
+                if (source.in_boat)
+                    continue;
+                dest.flying = 1;
+                cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
+                                       flight_level,
+                                       dest.water_walking
+                                           ? water_walk_level : eMasteryInvalid,
+                                       native_terrain, hasNomad);
+                dest.move_left = land_movement - cost;
+            }
+        }
+
+        if (water_walking_required && !dest.dimension_door
+                && !dest.flying && !dest.water_walking) {
+            if (!source.can_stop)
+                continue;
+            if (!destCell->is_trigger
+                    && ((can_summon_boat && !source.magic_forbidden)
+                        || destCell->can_build_ship)) {
+                pathCell boat_cell = dest;
+                boat_cell.can_stop = 1;
+                boat_cell.in_boat = 1;
+                cost = CalcTerrainCost(srcCell, direction,
+                                       turn_mobility, iPathfinding,
+                                       eRoadNone, eMasteryInvalid, eMasteryInvalid,
+                                       eTerrainNone, hasNomad);
+                boat_cell.adjusted_cost += 500;
+                if (!(can_summon_boat && !source.magic_forbidden))
+                    boat_cell.barrier_value +=
+                        AI_get_ship_cost(current_hero, boat_cell);
+                if (pay_transition_costs) {
+                    if (source.move_left < cost)
+                        cost = land_movement + source.move_left;
+                    else
+                        cost = source.move_left;
+                    boat_cell.move_left = sea_movement;
+                    boat_cell.flying = 0;
+                    boat_cell.water_walking = 0;
+                }
+                PushPoint(source, boat_cell, direction, cost,
+                          maxMobility, boat_cell.barrier_value,
+                          boat_cell.monster, 0);
+            }
+            if (source.magic_forbidden)
+                continue;
+            if (!can_cast_teleport
+                    && !(can_cast_flight && !source.in_boat)
+                    && !(can_cast_water_walk && !source.in_boat))
+                continue;
+            if (can_cast_teleport) {
+                dest.adjusted_cost += 500;
+                dest.dimension_door = 1;
+                if (current_hero->get_spell_level(eSpellDimensionWalk) == eMasteryExpert)
+                    cost = 200;
+                else
+                    cost = 300;
+            } else if (flight_level <= water_walk_level) {
+                if (!current_hero->IsWieldingArtifact(eArtifactBootsOfLevitation))
+                    dest.adjusted_cost += 500;
+                dest.water_walking = 1;
+                cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
+                                       dest.flying ? flight_level : eMasteryInvalid,
+                                       water_walk_level, native_terrain,
+                                       hasNomad);
+                dest.move_left = land_movement - cost;
+            } else {
+                if (!current_hero->IsWieldingArtifact(eArtifactAngelWings))
+                    dest.adjusted_cost += 500;
+                dest.flying = 1;
+                cost = CalcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
+                                       flight_level,
+                                       dest.water_walking
+                                           ? water_walk_level : eMasteryInvalid,
+                                       native_terrain, hasNomad);
+                dest.move_left = land_movement - cost;
+            }
+        }
+
+        if (source.can_stop || !destCell->is_trigger
+                || (akAdvObjectTypeTraits[destCell->type].m_stopOnTrigger == 0
+                    && destCell->type != TOWN))
+            PushPoint(source, dest, direction, cost, maxMobility,
+                      dest.barrier_value, dest.monster,
+                      destCell->is_trigger);
+        if ((dest.flying || dest.dimension_door)
+                && destCell->is_trigger && dest.can_stop) {
+            dest.can_stop = 0;
+            PushPoint(source, dest, direction, cost, maxMobility,
+                      dest.barrier_value, dest.monster, 0);
+        }
+    }
+}
+
+// Never called.
+// Only the unused enemy overload calls this hex test.
+bool searchArray::valid_move_adjacent(const army* current_army, int hex)
+{
+    for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
+        int adjacent = gpCombatManager->gAdjacentIndex[hex].adjacent[i];
+        if (combatManager::ValidHex(adjacent)
+            && gpCombatManager->cell[adjacent].bValidMove
+            && !bIsMoatSlowed[adjacent])
+            return true;
+        if (current_army->Is(creatureDoubleWide)) {
+            adjacent -= current_army->OffsetToFront(-1);
+            if (combatManager::ValidHex(adjacent)
+                && gpCombatManager->cell[adjacent].bValidMove
+                && !bIsMoatSlowed[adjacent])
+                return true;
+        }
+    }
+    return false;
+}
+
+// Never called.
+// Test both halves of a wide enemy for a reachable adjacent hex.
+bool searchArray::valid_move_adjacent(const army* current_army,
+                                      const army& enemy)
+{
+    if (valid_move_adjacent(current_army, enemy.gridIndex))
+        return true;
+    if (enemy.Is(creatureDoubleWide)
+        && valid_move_adjacent(current_army, enemy.get_second_grid_index()))
+        return true;
+    return false;
+}
+
+// Placement gives the stack both a movement limit and speed of 1000.
+// In ordinary combat Bind leaves no movement.
+void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, long limit, bool in_placement_phase, long base_speed)
+{
+    const pathCell* cell;
+    long i;
+    long second;
+    long other;
+    const army* enemy;
+
+    if (cellData == NULL)
+        Init();
+    if (in_placement_phase) {
+        limit = 1000;
+        base_speed = 1000;
+    } else {
+        if (base_speed < 0)
+            base_speed = thisArmy->GetSpeed();
+        if (thisArmy->get_spell_time(eSpellBind))
+            limit = 0;
+    }
+    FindCombatPath(thisArmy, current_group, combatManager::INVALID_HEX_INDEX,
+                   in_placement_phase, limit, base_speed);
+
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        cell = get_hex(i);
+        if (cell->visited && static_cast<long>(cell->cost) <= base_speed
+                && cell->flight_cost == 0
+                && (!in_placement_phase
+                    || !gpCombatManager->is_outside_placement_boundry(
+                            current_group, i))) {
+            gpCombatManager->cell[i].bValidMove = true;
+            if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
+                continue;
+            second = i + thisArmy->OffsetToFront(-1);
+            if (gpCombatManager->InInvisibleColumn(second))
+                continue;
+            if (in_placement_phase
+                    && gpCombatManager->is_outside_placement_boundry(
+                            current_group, second)) {
+                gpCombatManager->cell[i].bValidMove = false;
+                continue;
+            }
+            gpCombatManager->cell[second].front_move = true;
+        }
+    }
+
+    if (thisArmy->can_shoot(NULL) && !in_placement_phase
+            && thisArmy->armyType != eCreatureCatapult) {
+        other = 1 - current_group;
+        enemy = gpCombatManager->Armies[other];
+        for (i = 0; i < gpCombatManager->numArmies[other]; i++, enemy++) {
+            if (enemy->Is(creatureDead)
+                    || enemy->armyType == eCreatureArrowTower)
+                continue;
+            gpCombatManager->cell[enemy->gridIndex].bValidMove = true;
+            if (enemy->Is(creatureDoubleWide))
+                gpCombatManager->cell[enemy->get_second_grid_index()]
+                        .bValidMove = true;
+        }
+    }
+}
+
+void searchArray::mark_teleport(const army* current_army, long current_group)
+{
+    pathCell* cell;
+    long i;
+    const army* enemy;
+    long enemy_group;
+    long direction;
+    long hex;
+    long group;
+
+    if (cellData == NULL)
+        Init();
+
+    for (i = 0; i < COMBAT_GRID_CELLS; i++) {
+        cell = get_hex(i);
+        cell->x = static_cast<short>(i);
+        if (gpCombatManager->InInvisibleColumn(i)
+                || !current_army->CanFit(i, 0, NULL)
+                || !gpCombatManager->is_valid_teleport(current_army, i)) {
+            gpCombatManager->cell[i].bValidMove = false;
+            cell->visited = 0;
+        } else {
+            gpCombatManager->cell[i].bValidMove = true;
+            cell->visited = 1;
+            cell->cost = 1;
+            cell->flight_cost = 0;
+        }
+    }
+
+    enemy_group = 1 - current_group;
+    for (group = 0; group < combatManager::NUM_SIDES; group++) {
+        if (group == current_group)
+            continue;
+        enemy = gpCombatManager->Armies[group];
+        for (i = 0;
+                i < gpCombatManager->numArmies[enemy_group];
+                i++, enemy++) {
+            if (enemy == current_army
+                    || enemy->Is(creatureDead)
+                    || enemy->armyType == eCreatureArrowTower)
+                continue;
+
+            if (enemy->Is(creatureDoubleWide))
+                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+            else
+                direction = COMBAT_DIRECTION_COUNT;
+            while (direction-- > 0) {
+                hex = enemy->get_adjacent_hex(direction);
+                if (gpCombatManager->ValidHex(hex)) {
+                    if (get_hex(hex)->visited)
+                        break;
+                }
+            }
+            if (direction >= 0) {
+                mark_enemy(enemy->gridIndex, 1);
+
+                // Retail bug: both calls mark the same hex of a wide enemy.
+                // Its second hex is skipped.
+                if (enemy->Is(creatureDoubleWide))
+                    mark_enemy(enemy->gridIndex, 1);
+            }
+        }
+    }
+}
+
+// The controlling side decides who can cross the drawbridge.
+// The owning side determines whether the stack can see quicksand.
+void searchArray::set_moat(const army* current_army)
+{
+    memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
+    if (current_army->Is(creatureFlyingArmy)
+            || current_army->armyType == eCreatureArchDevil
+            || current_army->armyType == eCreatureDevil)
+        return;
+    if (gpCombatManager->bMoatOn) {
+        for (int hex = 0; hex < COMBAT_GRID_ROW_COUNT; ++hex) {
+            bIsMoatSlowed[combatManager::moatCell[hex]] = true;
+            if (gpCombatManager->moatIsWide)
+                bIsMoatSlowed[combatManager::moat2Cell[hex]] = true;
+        }
+        if (gpCombatManager->iDoorStatus != combatManager::DOOR_UP
+                || current_army->get_controlling_side() == 1) {
+            bIsMoatSlowed[combatManager::moatCell[combatManager::DRAWBRIDGE_HEX_Y]] = false;
+            if (gpCombatManager->moatIsWide)
+                bIsMoatSlowed[combatManager::moat2Cell[combatManager::DRAWBRIDGE_HEX_Y]] = false;
+        }
+    }
+    for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
+        hexcell* combatCell = &gpCombatManager->cell[cell];
+        if (combatCell->attributes & hexcell::IS_QUICKSAND) {
+            const combatManager::TObstacle* obstacle =
+                &gpCombatManager->Obstacles[combatCell->obstacleIndex];
+            if (obstacle->IsVisible(current_army->get_owning_side()))
+                bIsMoatSlowed[cell] = true;
+        }
+    }
+    bIsMoatSlowed[current_army->gridIndex] = false;
+    if (current_army->Is(creatureDoubleWide))
+        bIsMoatSlowed[current_army->get_second_grid_index()] = false;
+}
+
+// Trace the route back to its start. A group attack already has
+// the final step in result.
+bool searchArray::build_combat_path(const army* current_army,
+                                 int start_hex, int end_hex, int destination)
+{
+    if (!combatManager::ValidHex(destination))
+        return false;
+    if (current_army->groupToAttack != -1) {
+        if (result.size() == 0)
+            return false;
+    } else if (end_hex != destination)
+        return false;
+
+    while (end_hex != start_hex) {
+        pathCell* pCell = get_hex(end_hex);
+        result.push_back(pCell);
+        int direction = OppositeDirection(pCell->direction);
+        end_hex = current_army->GetAdjacentCellIndex(end_hex, direction);
+    }
+    return result.size() > 0;
+}
+
+void searchArray::mark_enemy(long hex, long cost)
+{
+    hexcell* combatCell = &gpCombatManager->cell[hex];
+    pathCell* cell = get_hex(hex);
+    if (combatCell->bValidMove && cell->cost <= cost)
+        return;
+    combatCell->bValidMove = true;
+    cell->cost = static_cast<unsigned short>(cost);
+}
+
+// Mark both hexes of a wide enemy as attackable. Only the hex
+// under examination counts as reaching the destination.
+bool searchArray::check_enemy_armies(long hex, long cost,
+                                  long current_group, long destination)
+{
+    if (!combatManager::ValidHex(hex))
+        return false;
+    const army* enemy = gpCombatManager->cell[hex].get_army();
+    if (enemy == NULL)
+        return false;
+    if (enemy->get_owning_side() == current_group)
+        return false;
+
+    mark_enemy(enemy->gridIndex, cost);
+    if (enemy->Is(creatureDoubleWide))
+        mark_enemy(enemy->get_second_grid_index(), cost);
+    return hex == destination;
+}
+
+// A computer stack avoids walking into the moat when defending,
+// when the gate is open or broken, or with at most four hits of
+// moat damage left. A stack that can survive forty hits ignores
+// this restriction. Enemies in the moat can still be attacked.
+bool searchArray::FindCombatPath(const army* current_army,
+                                          long current_group, long destination,
+                                          bool in_placement_phase,
+                                          long limit, long base_speed)
+{
+    long clearHex;
+
+    if (current_army == NULL)
+        return false;
+
+    bool avoidMoat = false;
+    if (gpCombatManager->combatTown != NULL
+            && gpCombatManager->is_computer_action(current_army)) {
+        if (current_group == 1
+                || gpCombatManager->iDoorStatus != combatManager::DOOR_UP)
+            avoidMoat = true;
+        if (current_army->get_total_hit_points(false)
+                <= g_moatDamage[
+                        gpCombatManager->combatTown->townType] * 4)
+            avoidMoat = true;
+        if (avoidMoat
+                && current_army->get_total_hit_points(false)
+                    > g_moatDamage[
+                            gpCombatManager->combatTown->townType] * 40)
+            avoidMoat = false;
+    }
+
+    for (clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
+        gpCombatManager->cell[clearHex].bValidMove = false;
+        gpCombatManager->cell[clearHex].front_move = false;
+    }
+
+    if (in_placement_phase) {
+        limit = 1000;
+        base_speed = 1000;
+    } else {
+        if (base_speed < 0)
+            base_speed = current_army->GetSpeed();
+        if (base_speed == 0 || current_army->get_spell_time(eSpellBind))
+            limit = 0;
+    }
+
+    long start_hex = current_army->gridIndex;
+    if (cellData == NULL)
+        Init();
+    set_moat(current_army);
+
+    int best_dist = 800;
+    int end_hex = combatManager::INVALID_HEX_INDEX;
+    pathCell pc;
+    long direction;
+    long distance;
+    long adjacent;
+    int move_cost;
+    int flight_cost;
+    bool in_moat;
+    long currentSecond;
+    long adjacentSecond;
+    long enemyCost;
+
+    result.clear();
+    queue.clear();
+    memset(cellData, 0, COMBAT_GRID_CELLS * sizeof(pathCell));
+
+    PushCombatPoint(start_hex, current_army->facing ? COMBAT_DIRECTION_EAST
+                                                    : COMBAT_DIRECTION_WEST,
+                    0, 0, limit);
+
+    while (queue.size() > 0) {
+        pc = queue.back();
+        queue.pop_back();
+        if (pc.cost > limit)
+            continue;
+
+        if (combatManager::ValidHex(destination)
+                && pc.flight_cost == 0) {
+            distance = combatManager::get_distance(pc.x, destination);
+            if (distance < best_dist) {
+                end_hex = pc.x;
+                best_dist = distance;
+                if (distance == 0)
+                    break;
+            }
+        }
+
+        for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
+            adjacent = current_army->GetAdjacentCellIndex(pc.x, direction);
+            if (!combatManager::ValidHex(adjacent))
+                continue;
+
+            flight_cost = 0;
+            in_moat = false;
+            if (!current_army->Is(creatureDoubleWide)) {
+                in_moat = is_moat(adjacent);
+            } else {
+                currentSecond = pc.x + current_army->OffsetToFront(-1);
+                adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                if (is_moat(adjacent) && adjacent != currentSecond)
+                    in_moat = true;
+                if (is_moat(adjacentSecond) && adjacentSecond != pc.x)
+                    in_moat = true;
+            }
+
+            move_cost = 1;
+            if (in_moat && base_speed > 0)
+                move_cost = base_speed - pc.cost % base_speed;
+
+            if (!current_army->CanFit(adjacent, 0, NULL)
+                    || (avoidMoat && in_moat)) {
+                // in_moat now records whether the moat holds this stack back.
+                enemyCost = pc.cost;
+                in_moat = false;
+                if (is_moat(pc.x))
+                    enemyCost += base_speed;
+                if (limit <= base_speed) {
+                    if (is_moat(pc.x))
+                        in_moat = true;
+                    if (current_army->Is(creatureDoubleWide)
+                            && is_moat(pc.x + current_army->OffsetToFront(-1)))
+                        in_moat = true;
+                }
+                if (enemyCost <= limit && !in_moat) {
+                    if (check_enemy_armies(adjacent, enemyCost, current_group,
+                                         destination)
+                            || (current_army->Is(creatureDoubleWide)
+                                && check_enemy_armies(adjacent
+                                    + current_army->OffsetToFront(-1),
+                                    enemyCost, current_group, destination))) {
+                        pathCell* path_cell = get_hex(adjacent);
+                        path_cell->x = static_cast<short>(adjacent);
+                        path_cell->direction = direction;
+                        path_cell->last_point = pc;
+                        result.push_back(path_cell);
+                        break;
+                    }
+                }
+                if (!(current_army->Is(creatureFlyingArmy)
+                        || current_army->armyType == eCreatureDevil
+                        || current_army->armyType == eCreatureArchDevil))
+                    continue;
+                flight_cost = pc.flight_cost + 1;
+                if (flight_cost >= current_army->GetSpeed())
+                    continue;
+            }
+            PushCombatPoint(adjacent, direction, pc.cost + move_cost,
+                            flight_cost, limit);
+        }
+
+        if (result.size() > 0) {
+            end_hex = result[0]->last_point.x;
+            break;
+        }
+    }
+
+    return build_combat_path(current_army, start_hex, end_hex,
+                             destination);
+}
+
+void searchArray::PushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
+{
+    if (!combatManager::ValidHex(index))
+        return;
+    if (cost > limit)
+        return;
+
+    pathCell* pCell = get_hex(index);
+    if (pCell->visited && pCell->cost <= cost)
+        return;
+    if (queue.size() >= 500)
+        return;
+
+    int last = queue.size();
+    int first = 0;
+    int middle;
+    for (;;) {
+        middle = (last + first) / 2;
+        if (last <= first)
+            break;
+        if (cost < queue[middle].cost)
+            first = middle + 1;
+        else
+            last = middle;
+    }
+
+    pathCell path_cell;
+    path_cell.x = index;
+    path_cell.visited = 1;
+    path_cell.y = 0;
+    path_cell.direction = direction;
+    path_cell.cost = cost;
+    path_cell.flight_cost = flight_cost;
+
+    if (middle < queue.size()) {
+        queue.insert(queue.begin() + middle, path_cell);
+    } else {
+        queue.push_back(path_cell);
+    }
+    *pCell = path_cell;
+}
+
+// The drawbridge on row 5, from attacker to defender.
+// The outer hex belongs to the moat only in a Fortress.
+//
+//    [94 outer] [95 moat] [96 gate]
+void searchArray::lower_door()
+{
+    bIsMoatSlowed[COMBAT_HEX_GATE_MOAT] = false;
+    bIsMoatSlowed[COMBAT_HEX_OUTER_MOAT] = false;
+}
+
+long searchArray::get_travel_time(const army* current_army, long hex) const
+{
+    long turns;
+    pathCell* cell = get_hex(hex);
+    long speed = current_army->GetSpeed();
+    turns = (cell->cost + speed - 1) / speed;
+
+    if (turns < 1)
+        turns = 1;
+    return turns;
+}

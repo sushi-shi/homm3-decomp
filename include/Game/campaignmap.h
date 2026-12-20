@@ -1,0 +1,67 @@
+#ifndef HOMM3_CAMPAIGNMAP_H
+#define HOMM3_CAMPAIGNMAP_H
+
+#include "playercount.h"
+#include "va.h"
+
+// The table reserves index zero. A campaign file selects a region map
+// by index. The editor offers the maps available in the chosen version.
+enum {
+    kNumArmageddonsBladeCampaigns = 14,
+    kNumShadowOfDeathCampaigns = 21
+};
+
+// Each region has 24 images, one per player color in each of the
+// three states (enabled, selected and conquered).
+struct TCampaignMapTraits {
+    struct TRegionTraits {
+        const char* m_name;
+        int m_offsetX;
+        int m_offsetY;
+        const char* m_enabledImageName[kNumPlayers];
+        const char* m_selectedImageName[kNumPlayers];
+        const char* m_conqueredImageName[kNumPlayers];
+    };
+
+    const char* m_name;
+    const char* m_imageName;
+    int m_numRegions;
+    const TRegionTraits* m_akRegionTraits;
+};
+
+// A scenario's starting options begin with this byte. The game and the
+// campaign editor dispatch on it before reading the options.
+enum TScenarioOptionsType {
+    eOptionsNone,
+    eOptionsBonus,
+    eOptionsCrossoverScenario,
+    eOptionsStartingHero
+};
+
+// Each starting bonus also begins with a type byte.
+enum TScenarioBonusType {
+    eBonusSpell,
+    eBonusCreature,
+    eBonusBuilding,
+    eBonusArtifact,
+    eBonusSpellScroll,
+    eBonusPrimarySkill,
+    eBonusSecondarySkill,
+    eBonusResource,
+    kNumBonusTypes
+};
+
+// A bonus can select one of these heroes instead of naming a THeroID.
+// The editor offers kGeneratedHero when the main town generates a hero.
+// getCampaignBonusHero then takes the first hero in the player's list.
+enum { kMostPowerfulHero = -3, kGeneratedHero = -2 };
+
+// A resource bonus can award a group instead of one EGameResource.
+// kRareResources gives mercury, sulfur, crystal and gems.
+enum { kWoodAndOre = -3, kRareResources = -2 };
+
+extern const TCampaignMapTraits (&akCampaignMapTraits)[kNumShadowOfDeathCampaigns];
+
+bool InitializeCampaignMapTraitsTable();
+
+#endif
