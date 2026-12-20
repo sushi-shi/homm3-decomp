@@ -229,6 +229,7 @@ fn wine_game_preflight() {
             );
             assert!(dir.join("Games").is_dir());
             assert!(dir.join("random_maps").is_dir());
+            assert!(!dir.join("playing.lock").exists());
             if mode == "modded" {
                 let log = fs::read_to_string(dir.join("era.log")).unwrap();
                 assert!(
@@ -250,7 +251,9 @@ fn wine_game_preflight() {
         let cfg = catalog.config(&s.current().entries, &installed).unwrap();
         let (status, output) = run(s, &cfg);
         assert_eq!(status.code(), Some(3), "{output}");
-        let log = storage.profile_dir(s.current()).join("era.log");
+        let dir = storage.profile_dir(s.current());
+        assert!(!dir.join("playing.lock").exists());
+        let log = dir.join("era.log");
         assert!(
             fs::read_to_string(log)
                 .unwrap()

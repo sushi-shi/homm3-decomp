@@ -232,6 +232,26 @@ impl Storage {
             return Err("The script list exceeds the game's 64 KiB limit.".into());
         }
 
+        // Wine's file sharing rules cannot stop a Linux process from
+        // renaming a live config. The game keeps this marker until exit,
+        // even if the user closes the launcher and opens a second one.
+        let marker = dir.join("playing.lock");
+        match fs::symlink_metadata(&marker) {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => (),
+            Ok(_) => {
+                return Err(format!(
+                    "{} is in use. Close the game and retry. Remove {} only if the game has already stopped and the file remains.",
+                    profile.name,
+                    marker.display()
+                ));
+            }
+            Err(e) => {
+                return Err(format!(
+                    "Close the game or check permissions for {} ({e}).",
+                    marker.display()
+                ));
+            }
+        }
         fs::create_dir_all(dir.join("Games"))
             .map_err(|e| format!("Cannot create the save folder in {} ({e}).", dir.display()))?;
         let error = |e| {
@@ -374,6 +394,32 @@ mod tests {
             invalid.profiles.clear();
             fs::write(&path, serde_json::to_vec(&invalid).unwrap()).unwrap();
             assert!(storage.load().is_err());
+        });
+    }
+
+    #[test]
+    fn game_lease_blocks_replacement_and_removal_of_live_config() {
+        exercise(|storage| {
+            let mut s = Settings::default();
+            let dir = storage.profile_dir(s.current());
+            let marker = dir.join("playing.lock");
+            let path = dir.join("era.cfg");
+            s.current_mut().entries.push(("es_hero_limit".into(), 5));
+            storage.prepare(s.current(), "es_hero_limit 5\n").unwrap();
+            let prior = fs::read(&path).unwrap();
+            fs::write(&marker, []).unwrap();
+            s.current_mut().entries[0].1 = 7;
+            assert!(storage.prepare(s.current(), "es_hero_limit 7\n").is_err());
+            s.current_mut().entries.clear();
+            assert!(storage.prepare(s.current(), "").is_err());
+            assert_eq!(fs::read(&path).unwrap(), prior);
+            fs::remove_file(&marker).unwrap();
+            storage.prepare(s.current(), "").unwrap();
+            assert!(!path.exists());
+            fs::write(&marker, []).unwrap();
+            s.current_mut().entries.push(("es_hero_limit".into(), 5));
+            assert!(storage.prepare(s.current(), "es_hero_limit 5\n").is_err());
+            assert!(!path.exists());
         });
     }
 
