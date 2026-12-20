@@ -10,7 +10,7 @@
 
 class TPrimarySkillsDlg : public CDialog {
 public:
-    enum { s_kMaxSkill = 99 };
+    enum { s_kMaxSkill = kMaxPrimarySkillLevel };
 
     // Creates the dialog as a child of the parent.
     TPrimarySkillsDlg(CWnd* pParent);

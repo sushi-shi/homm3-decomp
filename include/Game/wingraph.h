@@ -41,7 +41,7 @@ void InitGraphics();
 int GetDesktopWidth();
 int GetDesktopHeight();
 // Windowed mode needs a 16-bit desktop to match the game's surfaces.
-enum { DESKTOP_REQUIRED_BITS_PER_PIXEL = 16 };
+enum { SCREEN_BITS_PER_PIXEL = 16 };
 bool GetDesktopInfo();
 long DDRestoreSurfaces();
 

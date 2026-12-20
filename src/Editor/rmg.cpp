@@ -43,13 +43,16 @@
 #include "progress_bar.h"
 #include "terrain.h"
 #include "conditiontype.h"
+#include "difficulty.h"
+#include "questtype.h"
+#include "seerrewardtype.h"
 #include "rmg_request.h"
 #include "mapformat.h"
 #include "map_io.h"
 #include "town.h"
 #include "exceptions.h"
-#include "gzfile.h"
 #include "terrainplacement.h"
+#include "gzfile.h"
 #include "resourcemanager.h"
 #include "bitset_iterator.h"
 #include "rmg.h"
@@ -57,7 +60,9 @@
 #include "includes.h"
 
 #include "advmgr_objects.h"
+#include "creature_bank.h"
 #include "creaturegenerator.h"
+#include "events.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "objnames.h"
@@ -95,12 +100,19 @@ enum ERmgDirection {
     RMG_DIRECTION_NORTH = 6,
     RMG_DIRECTION_NORTH_EAST = 7,
     // The extent of g_rmgDirections.
-    RMG_DIRECTION_COUNT = 8,
+    RMG_DIRECTION_COUNT = kNumDirs,
     // From here on (NW, N, NE) the directions step north.
     RMG_FIRST_NORTHERN_DIRECTION = RMG_DIRECTION_NORTH_WEST,
     // Cardinal c is direction c * 2; stepping by this visits E, S, W, N.
     RMG_CARDINAL_DIRECTION_STEP = 2,
     RMG_CARDINAL_DIRECTION_COUNT = RMG_DIRECTION_COUNT / RMG_CARDINAL_DIRECTION_STEP
+};
+
+// Add these offsets to a direction before wrapping with TILE_DIRECTION_MASK.
+enum ERmgTurn {
+    RMG_TURN_RIGHT = RMG_DIRECTION_COUNT / 4,
+    RMG_TURN_AROUND = RMG_DIRECTION_COUNT / 2,
+    RMG_TURN_LEFT = RMG_DIRECTION_COUNT - RMG_TURN_RIGHT
 };
 
 // Candidate town types one zone terrain can list.
@@ -192,11 +204,6 @@ enum ERmgPlacementRuleColumn {
     RMG_PLACEMENT_COLUMN_NEIGHBOUR_SCORES = 16
 };
 
-// First plain (shape 0) water frame.
-enum ERmgWaterFrames {
-    RMG_WATER_BASE_FRAME = 21
-};
-
 // hasConnectedOutline's requirePathClearance argument.
 enum ERmgOutlinePathClearance {
     RMG_IGNORE_PATH_CLEARANCE = false,
@@ -215,17 +222,6 @@ enum ERmgObstacleEntrancePolicy {
     RMG_REJECT_OBSTACLE_ENTRANCES = true
 };
 
-// Bits of the H3M tile flag byte.
-enum ERmgTileFlags {
-    RMG_TILE_TERRAIN_FLIP_X = 0x01,
-    RMG_TILE_TERRAIN_FLIP_Y = 0x02,
-    RMG_TILE_RIVER_FLIP_X = 0x04,
-    RMG_TILE_RIVER_FLIP_Y = 0x08,
-    RMG_TILE_ROAD_FLIP_X = 0x10,
-    RMG_TILE_ROAD_FLIP_Y = 0x20,
-    RMG_TILE_COASTAL = 0x40
-};
-
 // Witch hut skill mask: the first 16 secondary skills except Navigation and
 // Necromancy.
 enum ERmgWitchHutSkills {
@@ -242,11 +238,6 @@ enum ERmgTreasureOffer {
 // constructor runs and budgets.
 enum ERmgPrototypeLoadProgress {
     RMG_PROTOTYPE_LOAD_PROGRESS = 15300
-};
-
-// Monolith subtypes, per kind, that maps before Shadow of Death may use.
-enum ERmgMonolithSubtypeLimits {
-    RMG_PRE_SOD_MONOLITH_SUBTYPE_COUNT = 3
 };
 
 // Weighted placement counts reach about (count + 1) times the product of a
@@ -303,8 +294,7 @@ enum ERmgGroundCrossingLimits {
 
 // Squared entrance-distance areas per unit of density.
 enum ERmgDensityArea {
-    // 144x144 tiles, the extra-large map size: towns and extra mines.
-    RMG_TOWN_AND_MINE_DENSITY_AREA = 4 * 144 * 144,
+    RMG_TOWN_AND_MINE_DENSITY_AREA = 4 * MAP_DIMENSION_EXTRA_LARGE * MAP_DIMENSION_EXTRA_LARGE,
     // 200 and 400 tiles: treasure groups on land and in water zones.
     RMG_LAND_TREASURE_DENSITY_AREA = 4 * 200,
     RMG_WATER_TREASURE_DENSITY_AREA = 4 * 400
@@ -335,6 +325,12 @@ enum ERmgGuardValueLimits {
     RMG_MINIMUM_GUARD_VALUE = 2000
 };
 
+// Guard stacks have a maximum size and a common encounter disposition.
+enum ERmgGuardConstants {
+    RMG_GUARD_MAXIMUM_COUNT = 100,
+    RMG_GUARD_DISPOSITION = MONSTER_DISPOSITION_HOSTILE
+};
+
 // Treasure groups are assembled on a square scratch map before placement.
 enum ERmgTreasureGroupMapSize {
     RMG_TREASURE_GROUP_MAP_SIZE = 16
@@ -352,12 +348,7 @@ enum ERmgRoadStepCost {
 // The number of real road kinds (TRoadType's eRoadDirt..eRoadCobblestone)
 // the generator picks from.
 enum ERmgRoadTypeCount {
-    RMG_ROAD_TYPE_COUNT = eRoadCobblestone
-};
-
-// Artifact ids an AB map knows: it ends before the SoD combination artifacts.
-enum ERmgArtifactCount {
-    RMG_AB_ARTIFACT_COUNT = kNumABArtifacts
+    RMG_ROAD_TYPE_COUNT = kNumRoadTypes - eRoadDirt
 };
 
 // Quest zone ranking. A zone's score is its connection distance from the
@@ -383,35 +374,35 @@ enum ERmgQuestArtifactPool {
 int g_rmgMapCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 int g_rmgZoneCountLimits[ADVENTURE_OBJECT_TRAIT_COUNT];
 static const TRmgObjectLimit g_rmgMapObjectLimitOverrides[30] = {
-    { EVENT, 200 },
-    { BLACK_BOX, 200 },
-    { OBELISK, 48 },
-    { BOAT, 64 },
-    { TRAINING_GROUNDS, 32 },
-    { DEFENSE_TOWER, 32 },
-    { GARDEN_OF_REVELATION, 32 },
-    { MERC_CAMP, 32 },
-    { POWER_SCHOOL, 32 },
-    { TREE_OF_KNOWLEDGE, 32 },
-    { LIBRARY, 32 },
-    { ARENA, 32 },
-    { MAGIC_SCHOOL, 32 },
-    { WAR_SCHOOL, 32 },
-    { UNIVERSITY, 32 },
+    { EVENT, MAX_EVENTS_ON_MAP },
+    { BLACK_BOX, MAX_BLACK_BOXES_ON_MAP },
+    { OBELISK, MAX_OBELISKS_ON_MAP },
+    { BOAT, MAX_BUILT_BOATS },
+    { TRAINING_GROUNDS, MAX_VISITS_PER_OBJECT_TYPE },
+    { DEFENSE_TOWER, MAX_VISITS_PER_OBJECT_TYPE },
+    { GARDEN_OF_REVELATION, MAX_VISITS_PER_OBJECT_TYPE },
+    { MERC_CAMP, MAX_VISITS_PER_OBJECT_TYPE },
+    { POWER_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
+    { TREE_OF_KNOWLEDGE, MAX_VISITS_PER_OBJECT_TYPE },
+    { LIBRARY, MAX_VISITS_PER_OBJECT_TYPE },
+    { ARENA, MAX_VISITS_PER_OBJECT_TYPE },
+    { MAGIC_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
+    { WAR_SCHOOL, MAX_VISITS_PER_OBJECT_TYPE },
+    { UNIVERSITY, MAX_VISITS_PER_OBJECT_TYPE },
     { WITCH_HUT, 32 },
-    { SHRINE1, 32 },
-    { SHRINE2, 32 },
-    { SHRINE3, 32 },
+    { SHRINE1, MAX_VISITS_PER_OBJECT_TYPE },
+    { SHRINE2, MAX_VISITS_PER_OBJECT_TYPE },
+    { SHRINE3, MAX_VISITS_PER_OBJECT_TYPE },
     { SIREN, 32 },
-    { MYSTICAL_GARDEN, 32 },
+    { MYSTICAL_GARDEN, MAX_VISITS_PER_OBJECT_TYPE },
     { WATER_WHEEL, 32 },
     { WINDMILL, 32 },
-    { MAGIC_SPRING, 32 },
-    { DEAD_GUY, 32 },
-    { LEAN_TO, 32 },
+    { MAGIC_SPRING, MAX_VISITS_PER_OBJECT_TYPE },
+    { DEAD_GUY, MAX_VISITS_PER_OBJECT_TYPE },
+    { LEAN_TO, MAX_VISITS_PER_OBJECT_TYPE },
     { WARRIOR_TOMB, 32 },
     { WAGON, 32 },
-    { SEER, 48 },
+    { SEER, MAX_SEER_HUTS_ON_MAP },
     { BLACK_MARKET, 32 },
 };
 static const TRmgObjectLimit g_rmgZoneObjectLimitOverrides[24] = {
@@ -601,7 +592,9 @@ static int getRmgDistance(type_2d_point first, type_2d_point second)
 // steps between entries are 2000, 2000, 3000, 4000, 5000 and 6000: from
 // i = 1 on, entry i is 6000 + 500 * i * (i + 1). Entry 0 is 1000 below
 // that.
-int g_rmgCreatureValueByLevel[7] = {5000, 7000, 9000, 12000, 16000, 21000, 27000};
+int g_rmgCreatureValueByLevel[kNumCreatureLevels] = {
+    5000, 7000, 9000, 12000, 16000, 21000, 27000
+};
 
 namespace {
 // Thirty-two radial directions used by the placement and boundary passes.
@@ -629,7 +622,7 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
 };
 
 // The words write_header puts into the generated map's description.
-static const char* g_rmgWaterNames[3] = {
+static const char* g_rmgWaterNames[RMG_WATER_RANDOM] = {
     "None",
     "normal",
     "islands"
@@ -682,14 +675,14 @@ void type_map_square::clear()
 {
     m_objects.clear();
     m_tile.m_landType = eTerrainWater;
-    m_tile.m_terrainFrame = RMG_WATER_BASE_FRAME;
+    m_tile.m_terrainFrame = WATER_BASE_FRAME;
     m_terrainFlipX = 0;
     m_terrainFlipY = 0;
-    m_tile.m_riverType = 0;
+    m_tile.m_riverType = eRiverNone;
     m_tile.m_riverFrame = 0;
     m_riverFlipX = 0;
     m_riverFlipY = 0;
-    m_tile.m_roadType = 0;
+    m_tile.m_roadType = eRoadNone;
     m_roadFrame = 0;
     m_roadFlipX = 0;
     m_roadFlipY = 0;
@@ -945,7 +938,8 @@ void type_random_map::floodConnectionCosts(type_3d_point position, bool waterZon
                     continue;
                 if (item->get_distance_to_border() <= cost)
                     continue;
-                item->set_distance_to_border(cost, (direction + 4) & 7, zone);
+                item->set_distance_to_border(cost,
+                    (direction + RMG_TURN_AROUND) & TILE_DIRECTION_MASK, zone);
             } else {
                 if (currentZone != zone)
                     continue;
@@ -1281,8 +1275,8 @@ void type_river_map::setTileRiverInfo(const TTilePoint& point, const TTileInfo& 
 {
     type_map_square* item = m_map->get_square(point.x(), point.y());
     item->set_river_tile(tile.m_type, tile.m_frame, tile.m_flipX, tile.m_flipY);
-    item->set_water_source(tile.m_type != 0);
-    if (tile.m_type != 0) {
+    item->set_water_source(tile.m_type != eRiverNone);
+    if (tile.m_type != eRiverNone) {
         TRmgZoneBounds bounds;
         type_2d_point nearby;
         bounds.m_minimumX = max(static_cast<int>(point.x()) - 1, 0);
@@ -1302,7 +1296,7 @@ void type_river_map::setTileRiverInfo(const TTilePoint& point, const TTileInfo& 
         for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
             for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                 item = m_map->get_square(nearby);
-                if (item->get_river_type() == 0) {
+                if (item->get_river_type() == eRiverNone) {
                     item->set_water_sink(false);
                 }
             }
@@ -1315,7 +1309,7 @@ void type_river_map::setTileRiverType(const TTilePoint& point, TRiverType value)
 {
     type_map_square* item = m_map->get_square(point.x(), point.y());
     item->set_river_type(value);
-    item->set_water_source(value != 0);
+    item->set_water_source(value != eRiverNone);
 }
 
 TTilePoint type_river_map::getDimensions() const
@@ -1362,25 +1356,25 @@ void type_map_square::save(TAbstractFile* outfile)
     write_char(outfile, m_roadFrame);
     char flags = 0;
     if (m_terrainFlipX) {
-        flags |= RMG_TILE_TERRAIN_FLIP_X;
+        flags |= kCellHFlipped;
     }
     if (m_terrainFlipY) {
-        flags |= RMG_TILE_TERRAIN_FLIP_Y;
+        flags |= kCellVFlipped;
     }
     if (m_riverFlipX) {
-        flags |= RMG_TILE_RIVER_FLIP_X;
+        flags |= kCellRiverHFlipped;
     }
     if (m_riverFlipY) {
-        flags |= RMG_TILE_RIVER_FLIP_Y;
+        flags |= kCellRiverVFlipped;
     }
     if (m_roadFlipX) {
-        flags |= RMG_TILE_ROAD_FLIP_X;
+        flags |= kCellRoadHFlipped;
     }
     if (m_roadFlipY) {
-        flags |= RMG_TILE_ROAD_FLIP_Y;
+        flags |= kCellRoadVFlipped;
     }
     if (m_coastal) {
-        flags |= RMG_TILE_COASTAL;
+        flags |= kCellBeachBorder;
     }
     write_char(outfile, flags);
 }
@@ -1605,8 +1599,8 @@ void type_object_type_link::update_perimeter()
     direction = RMG_DIRECTION_NORTH;
     do {
         m_outline.push_back(position);
-        for (int attempts = 0; attempts < 4; ++attempts) {
-            direction = (direction + 6) & 7;
+        for (int attempts = 0; attempts < RMG_CARDINAL_DIRECTION_COUNT; ++attempts) {
+            direction = (direction + RMG_TURN_LEFT) & TILE_DIRECTION_MASK;
             nearby = position + g_rmgDirections[direction];
             if (nearby.m_x > 0 || static_cast<unsigned int>(-nearby.m_x) >= m_prototype->getWidth()
                 || nearby.m_y > 0 || static_cast<unsigned int>(-nearby.m_y) >= m_prototype->getHeight())
@@ -1615,7 +1609,7 @@ void type_object_type_link::update_perimeter()
                 break;
         }
         position = position + g_rmgDirections[direction];
-        direction = (direction + 4) & 7;
+        direction = (direction + RMG_TURN_AROUND) & TILE_DIRECTION_MASK;
     } while (start != position);
 }
 
@@ -1747,7 +1741,7 @@ void type_object::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, m_position.m_y);
     write_char(outfile, m_position.m_z);
     write_long(outfile, m_properties->m_prototypeIndex);
-    char reserved[5];
+    char reserved[kNumObjectReserved];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 }
@@ -1802,7 +1796,7 @@ void type_town::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
     write_char(outfile, 0);
     write_char(outfile, m_hasFort);
-    char spells[9];
+    char spells[(kNumSpells + 7) / 8];
     memset(spells, 0, sizeof(spells));
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE)
         outfile->write(spells, sizeof(spells));
@@ -1810,7 +1804,7 @@ void type_town::write(TAbstractFile* outfile, type_release_version version)
     write_long(outfile, 0);
     if (version >= RMG_MAP_SHADOW_OF_DEATH)
         write_char(outfile, -1);
-    char reserved[3];
+    char reserved[kNumTownReserved];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 }
@@ -1827,7 +1821,7 @@ void type_flaggable::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     write_char(outfile, -1);
-    char reserved[3];
+    char reserved[kNumFlaggableObjectReserved];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 }
@@ -1990,18 +1984,20 @@ type_seer_hut::type_seer_hut(type_object_type_link* properties)
 //   deadline -1 (none)         4
 //   three empty texts          3 x 4
 //
-// Then the reward: experience if any (1, then 4 bytes), else creatures if
-// any (10, the type in 2 bytes from AB on and 1 before, the count in 2),
-// else resources (5, the resource, 4 bytes of amount); and two zero bytes.
-// The numbers are type_quest_type's and TSeerRewardType's values.
+// The reward tag selects one payload, followed by two zero bytes.
+//
+//   tag             payload in bytes
+//    1  experience  amount 4
+//   10  creatures   type 2 (RoE 1), count 2
+//    5  resources   type 1, amount 4
 void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        write_char(outfile, 5);
+        write_char(outfile, eQuestBringArtifacts);
         write_uchar(outfile, 1);
         write_short(outfile, m_artifact);
-        write_long(outfile, -1);
+        write_long(outfile, QUEST_NO_DEADLINE);
         write_ulong(outfile, 0);
         write_ulong(outfile, 0);
         write_ulong(outfile, 0);
@@ -2009,10 +2005,10 @@ void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
         write_char(outfile, m_artifact);
     }
     if (m_experience > 0) {
-        write_char(outfile, 1);
+        write_char(outfile, eRewardExperience);
         write_long(outfile, m_experience);
     } else if (m_creatureType != eCreatureNone) {
-        write_char(outfile, 10);
+        write_char(outfile, eRewardCreature);
         if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
             write_short(outfile, m_creatureType);
         } else {
@@ -2020,7 +2016,7 @@ void type_seer_hut::write(TAbstractFile* outfile, type_release_version version)
         }
         write_short(outfile, m_creatureCount);
     } else {
-        write_char(outfile, 5);
+        write_char(outfile, eRewardResource);
         write_char(outfile, m_resourceType);
         write_long(outfile, m_resourceCount);
     }
@@ -2086,7 +2082,7 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
             write_char(outfile, MAP_HERO_DEFAULT_SPELL);
         }
     }
-    char reserved[16];
+    char reserved[kNumHeroReserved];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 }
@@ -2098,11 +2094,11 @@ type_scholar::type_scholar(type_object_type_link* properties)
 {
 }
 
-// The record: a random bonus (-1), bonus 0 and six zero bytes.
+// The reward type and its value precede six reserved bytes.
 void type_scholar::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
-    write_char(outfile, -1);
+    write_char(outfile, MAP_SCHOLAR_RANDOM_REWARD);
     write_char(outfile, 0);
     write_long(outfile, 0);
     write_short(outfile, 0);
@@ -2113,11 +2109,12 @@ type_shrine::type_shrine(type_object_type_link* properties)
 {
 }
 
-// The record: the spell as four bytes, 0xff 0 0 0, a random spell.
+// The game picks a random spell when the first byte is eSpellNone.
+// The other three bytes are padding.
 void type_shrine::write(TAbstractFile* outfile, type_release_version version)
 {
     type_object::write(outfile, version);
-    write_char(outfile, -1);
+    write_char(outfile, eSpellNone);
     write_short(outfile, 0);
     write_char(outfile, 0);
 }
@@ -2753,7 +2750,7 @@ bool type_treasure_block::place_monster(type_object* guard)
         item->set_should_be_passable(true);
         int fanDirection;
         if (direction & 1) {
-            fanDirection = (direction + 7) & 7;
+            fanDirection = (direction + RMG_DIRECTION_COUNT - 1) & TILE_DIRECTION_MASK;
             index = 3;
         } else {
             fanDirection = direction;
@@ -2767,7 +2764,7 @@ bool type_treasure_block::place_monster(type_object* guard)
                 if (!item->get_should_be_blocked() && !item->get_should_be_passable() && item->is_passable())
                     item->set_should_be_passable(true);
             }
-            fanDirection = (fanDirection + 1) & 7;
+            fanDirection = (fanDirection + 1) & TILE_DIRECTION_MASK;
         }
     }
     m_guardPosition.m_x = guardPosition.m_x;
@@ -2991,8 +2988,8 @@ void type_treasure_block::update_perimeter()
     direction = RMG_DIRECTION_SOUTH;
     do {
         m_outline.push_back(position);
-        for (int attempts = 0; attempts < 4; ++attempts) {
-            direction = (direction + 6) & 7;
+        for (int attempts = 0; attempts < RMG_CARDINAL_DIRECTION_COUNT; ++attempts) {
+            direction = (direction + RMG_TURN_LEFT) & TILE_DIRECTION_MASK;
             nearby = position + g_rmgDirections[direction];
             if (nearby.m_x < 0 || nearby.m_x >= m_map.get_width()
                 || nearby.m_y < 0 || nearby.m_y >= m_map.get_height())
@@ -3002,7 +2999,7 @@ void type_treasure_block::update_perimeter()
                 break;
         }
         position = position + g_rmgDirections[direction];
-        direction = (direction + 4) & 7;
+        direction = (direction + RMG_TURN_AROUND) & TILE_DIRECTION_MASK;
     } while (start != position);
 }
 
@@ -3036,8 +3033,9 @@ void t_abstract_random_generator::loadObjectPrototypes()
         if ((m_mapVersion < RMG_MAP_SHADOW_OF_DEATH && type >= CLOVER_FIELD_2)
             || (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE && type >= MAX_EVENT_TYPE))
             continue;
-        if (m_mapVersion < RMG_MAP_SHADOW_OF_DEATH && (type == LITH_TWOWAY || type == LITH_ONEWAY_ENTRANCE || type == LITH_ONEWAY_EXIT)
-            && m_objectsTxt.m_objectTypes[index].getExtra() >= RMG_PRE_SOD_MONOLITH_SUBTYPE_COUNT)
+        if (m_mapVersion < RMG_MAP_SHADOW_OF_DEATH
+            && (type == LITH_TWOWAY || type == LITH_ONEWAY_ENTRANCE || type == LITH_ONEWAY_EXIT)
+            && m_objectsTxt.m_objectTypes[index].getExtra() >= PRE_SOD_MONOLITH_SUBTYPE_COUNT)
             continue;
         if (type >= 0 && type < ADVENTURE_OBJECT_TRAIT_COUNT) {
             type_object_type_link* properties =
@@ -3616,7 +3614,7 @@ type_random_map_generator::type_random_map_generator(
     m_computerPlayerCount = computerPlayers;
     m_computerTeamCount = computerTeams;
     if (m_waterContent == RMG_WATER_RANDOM)
-        m_waterContent = rand() % 3;
+        m_waterContent = rand() % RMG_WATER_RANDOM;
     loadTemplates();
     if (m_templates.size() == 0)
         return;
@@ -3864,7 +3862,8 @@ void type_random_map_generator::loadTemplates()
     int firstRow;
     int endRow;
     type_map_def* mapTemplate;
-    int mapSize = m_map.get_height() * m_map.get_width() * m_map.get_levels() / 1296;
+    int mapSize = m_map.get_height() * m_map.get_width() * m_map.get_levels()
+                / (MAP_DIMENSION_SMALL * MAP_DIMENSION_SMALL);
     if (m_waterContent == RMG_WATER_ISLANDS)
         mapSize = max(mapSize / 2, 1);
     while (row < sheet->GetNumberOfRows()) {
@@ -3967,17 +3966,17 @@ void type_random_map_generator::initializeObjectGenerators()
     m_objectGenerators.push_back(new type_treasure_def(BLACK_MARKET, 0, 8000, 20));
     m_objectGenerators.push_back(new type_treasure_def(BUOY, 0, 100, 100));
     m_objectGenerators.push_back(new type_treasure_def(CAMPFIRE, 0, 2000, 500));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, 0, 5000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, 1, 10000, 20));
-    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, 2, 7500, 20));
+    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_WATER, 5000, 20));
+    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_LAND, 10000, 20));
+    m_objectGenerators.push_back(new type_treasure_def(CARTOGRAPHER, CARTOGRAPHER_UNDERGROUND, 7500, 20));
     m_objectGenerators.push_back(new type_treasure_def(CLOVER_FIELD, 0, 100, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 0, 3000, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 1, 2000, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 2, 2000, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 3, 5000, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 4, 1500, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 5, 3000, 100));
-    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, 6, 9000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_cyclops_bank, 3000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_dwarf_bank, 2000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_griffin_bank, 2000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_imp_bank, 5000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_medusa_bank, 1500, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_naga_bank, 3000, 100));
+    m_objectGenerators.push_back(new type_treasure_def(CREATURE_BANK, const_dragonfly_bank, 9000, 100));
 
     i = CREATURE_GENERATOR_1_TYPE_COUNT;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE)
@@ -4224,7 +4223,7 @@ void type_random_map_generator::filterZonePositions(
     int i;
     int bestConnections = 0;
     int connections;
-    unsigned char occupiedLevels[2];
+    unsigned char occupiedLevels[RMG_MAP_LEVEL_COUNT];
     int size;
     int minimumY;
     int maximumY;
@@ -4238,13 +4237,13 @@ void type_random_map_generator::filterZonePositions(
     int bestSize;
 
     if (m_map.get_levels() > 1) {
-        occupiedLevels[0] = 0;
-        occupiedLevels[1] = 0;
+        occupiedLevels[RMG_SURFACE_LEVEL] = 0;
+        occupiedLevels[RMG_UNDERGROUND_LEVEL] = 0;
         for (i = 0; i < m_zones.size(); ++i) {
             if (m_zones[i] != zone)
                 occupiedLevels[m_zones[i]->get_center().m_z] = 1;
         }
-        if (!occupiedLevels[0] || !occupiedLevels[1]) {
+        if (!occupiedLevels[RMG_SURFACE_LEVEL] || !occupiedLevels[RMG_UNDERGROUND_LEVEL]) {
             i = candidates.size();
             while (i--) {
                 if (!occupiedLevels[candidates[i].m_z])
@@ -6805,11 +6804,12 @@ bool type_random_map_generator::place_object(type_object* object, type_map_zone*
 bool type_random_map_generator::placeMonolithBorderGuard(
     type_3d_point position, type_map_zone* zone)
 {
-    type_2d_vector offsets[5] = {
+    type_2d_vector offsets[] = {
         type_2d_vector(0, 1),
         type_2d_vector(1, 0), type_2d_vector(-1, 0),
         type_2d_vector(1, 1), type_2d_vector(-1, 1)
     };
+    const int offsetCount = sizeof(offsets) / sizeof(offsets[0]);
     int direction;
     type_map_square* item;
     type_3d_point borderPosition;
@@ -6825,7 +6825,7 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     if (item->get_distance_to_center() > 0) {
         borderPosition = item->get_previous_point();
     } else {
-        for (direction = 0; direction < 5; ++direction) {
+        for (direction = 0; direction < offsetCount; ++direction) {
             borderPosition = position + offsets[direction];
             item = m_map.get_square(borderPosition);
             if (item->get_zone_number() != zoneIndex)
@@ -6833,12 +6833,12 @@ bool type_random_map_generator::placeMonolithBorderGuard(
             if (item->get_should_be_passable())
                 break;
         }
-        if (direction == 5)
+        if (direction == offsetCount)
             borderPosition = position + offsets[0];
     }
     color = placeBorderGuard(borderPosition, RMG_SINGLE_BORDER_GUARD, zone);
     if (color >= 0) {
-        for (direction = 0; direction < 5; ++direction) {
+        for (direction = 0; direction < offsetCount; ++direction) {
             nearby = position + offsets[direction];
             item = m_map.get_square(nearby);
             item->set_should_be_blocked(true);
@@ -8491,7 +8491,7 @@ bool type_random_map_generator::canPlaceTreasureGroup(type_treasure_block* group
     TObjectType* prototype;
     int objectType;
     int direction;
-    int firstDirection = 0;
+    int firstDirection = RMG_DIRECTION_EAST;
     int lastDirection = RMG_DIRECTION_COUNT;
     bool waterZone = zone->get_terrain() == eTerrainWater;
     object = group->m_objects.back();
@@ -8751,7 +8751,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
         openPositions.pop_back();
         mapItem = m_map.get_square(position);
         positionCost = mapItem->get_distance_to_center();
-        currentHasRoad = mapItem->get_road_type() != 0;
+        currentHasRoad = mapItem->get_road_type() != eRoadNone;
         direction = RMG_DIRECTION_COUNT;
         if (mapItem->is_trigger()) {
             int objectType = mapItem->get_trigger_type();
@@ -8821,7 +8821,7 @@ void type_random_map_generator::mark_road_distances(type_3d_point position)
                     && direction > RMG_DIRECTION_EAST && direction < RMG_DIRECTION_WEST)
                     continue;
             }
-            if (!currentHasRoad || !mapItem->get_road_type())
+            if (!currentHasRoad || mapItem->get_road_type() == eRoadNone)
                 stepCost = RMG_ROAD_OFF_ROAD_COST;
             else
                 stepCost = RMG_ROAD_ALONG_ROAD_COST;
@@ -8991,7 +8991,7 @@ void type_random_map_generator::createRiverToJoin(type_3d_point source)
                 continue;
 
             nextCost = positionCost + (rand() & 31) + 1;
-            if (mapItem->get_road_type())
+            if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
                 continue;
@@ -9046,8 +9046,8 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
     int i;
 
     // Scan both coastal strips from bottom to top in the example above.
-    point = position + g_rmgDirections[(direction + 2) & 7];
-    step = g_rmgDirections[(direction + 6) & 7];
+    point = position + g_rmgDirections[(direction + RMG_TURN_RIGHT) & TILE_DIRECTION_MASK];
+    step = g_rmgDirections[(direction + RMG_TURN_LEFT) & TILE_DIRECTION_MASK];
     for (i = 0; i < 3; ++i) {
         if (point.m_x < 0 || point.m_x > m_map.get_width()
             || point.m_y < 0 || point.m_y >= m_map.get_height())
@@ -9057,7 +9057,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
             return;
         point += step;
     }
-    point = position + g_rmgDirections[(direction + 1) & 7];
+    point = position + g_rmgDirections[(direction + 1) & TILE_DIRECTION_MASK];
     for (i = 0; i < 3; ++i) {
         if (point.m_x < 0 || point.m_x > m_map.get_width()
             || point.m_y < 0 || point.m_y >= m_map.get_height())
@@ -9082,7 +9082,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
             return;
         point += step;
     }
-    item->blockDirection(((direction + 4) & 7) >> 1);
+    item->blockDirection(((direction + RMG_TURN_AROUND) & TILE_DIRECTION_MASK) >> 1);
     item->set_water_sink(true);
 }
 
@@ -9141,7 +9141,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
 {
     resetMovementCosts();
 
-    type_3d_point position(-1, -1, -1);
+    type_3d_point position(RMG_NO_POSITION, RMG_NO_POSITION, RMG_NO_POSITION);
     std::vector<type_3d_point> openPositions;
     std::vector<int> openCosts;
     int positionCost;
@@ -9200,13 +9200,13 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
                 continue;
 
             nextCost = positionCost + (rand() & 31) + 1;
-            if (mapItem->get_road_type())
+            if (mapItem->get_road_type() != eRoadNone)
                 nextCost += 30;
             if (nextCost >= mapItem->get_distance_to_center())
                 continue;
 
             // The side of the next cell facing this one (cardinal steps).
-            index = (direction + 4) & 7;
+            index = (direction + RMG_TURN_AROUND) & TILE_DIRECTION_MASK;
             index >>= 1;
             if ((1 << index) & mapItem->getBlockedDirections())
                 continue;
@@ -9247,7 +9247,7 @@ void type_random_map_generator::routeRiverBedTowardExit(type_3d_point source)
         // Each cardinal approach places the delta at a fixed offset from the
         // outlet.
 
-        static const type_2d_vector deltaObjectOffsets[4] = {
+        static const type_2d_vector deltaObjectOffsets[RMG_CARDINAL_DIRECTION_COUNT] = {
             type_2d_vector(4, 1),
             type_2d_vector(1, 4),
             type_2d_vector(-2, 1),
@@ -9602,9 +9602,9 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     write_long(outfile, strlen(description));
     outfile->write(description, strlen(description));
 
-    write_char(outfile, 1);
+    write_char(outfile, GAME_DIFFICULTY_NORMAL);
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
-        write_char(outfile, 0);
+        write_char(outfile, MAP_NO_HERO_LEVEL_LIMIT);
     }
 
     unsigned char canBeHuman[kNumPlayers];
@@ -9700,7 +9700,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
 
             if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
                 write_char(outfile, 1);
-                write_char(outfile, -1);
+                write_char(outfile, eTownNeutral);
             }
 
             write_char(outfile, mainTowns[index].m_x);
@@ -9709,7 +9709,7 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
 
         write_char(outfile, 0);
-        write_char(outfile, -1);
+        write_char(outfile, eHeroNone);
 
         if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
             write_char(outfile, 0);
@@ -9782,14 +9782,14 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         write_uchar(outfile, 0);
     }
 
-    char reserved[31];
+    char reserved[kNumMapReserved];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 
     std::bitset<kNumArtifacts> disabledArtifacts;
     for (int artifactIndex = 0; artifactIndex < kNumArtifacts; ++artifactIndex) {
         disabledArtifacts[artifactIndex] =
-            akArtifactTraits[artifactIndex].m_comboType != -1;
+            akArtifactTraits[artifactIndex].m_comboType != NO_ARTIFACT_COMBINATION;
     }
     disabledArtifacts[eArtifactArmageddonsBlade] = true;
     disabledArtifacts[eArtifactVialOfDragonBlood] = true;
@@ -9919,7 +9919,7 @@ static void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototy
     write_long(outfile, prototype->getExtra());
     write_char(outfile, static_cast<char>(prototype->getSlotCategory()));
     write_char(outfile, prototype->getBUnderlay());
-    int reserved[4];
+    int reserved[kNumObjectTypeReserved / sizeof(int)];
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 }

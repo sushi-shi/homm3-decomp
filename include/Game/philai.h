@@ -39,6 +39,9 @@ const long AI_OBJECTIVE_VALUE = 5000000;
 const long AI_DEFEAT_VALUE = -1000000000;
 const long AI_DEFEAT_CUTOFF = AI_DEFEAT_VALUE / 2;
 
+// Each primary skill point adds 1/40 of the army's base value.
+const int AI_PRIMARY_SKILL_SCALE = 40;
+
 // Trade for missing resources before a computer player pays for a purchase.
 void AI_trade_resources(int playerId, const int* costs, int number);
 

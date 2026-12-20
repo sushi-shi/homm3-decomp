@@ -8,7 +8,7 @@
 
 struct message;
 
-extern const float hill_fort_discount[7];
+extern const float hill_fort_discount[kNumCreatureLevels];
 
 static void UpdateHillFort(bool bFirstUpdate);
 static int HillFortWindowHandler(message& msg);
@@ -110,7 +110,8 @@ public:
     enum EUpgradeState {
         UPGRADE_STATE_NONE = 0,
         UPGRADE_STATE_AFFORDABLE = 1,
-        UPGRADE_STATE_TOO_EXPENSIVE = 2
+        UPGRADE_STATE_TOO_EXPENSIVE = 2,
+        UPGRADE_STATE_COUNT
     };
 
 private:

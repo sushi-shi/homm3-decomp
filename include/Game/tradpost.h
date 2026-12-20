@@ -3,6 +3,7 @@
 
 #include "advmgr_popup.h"
 #include "artifact.h"
+#include "playercount.h"
 #include "town.h"
 
 // DoMarket opens the dialog selected by g_tradePane.
@@ -180,7 +181,7 @@ public:
     // DoMarket fills one color per eligible opponent or ally. The
     // rollover text uses the same slot number to look up that color.
     int m_recipientCount;
-    int m_slotPlayerColor[7];
+    int m_slotPlayerColor[kNumPlayers - 1];
     int m_field80;
     slider* m_resourceSlider;
     int m_lastHoverId;

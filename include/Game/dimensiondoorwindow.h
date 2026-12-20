@@ -6,6 +6,13 @@
 
 class textWidget;
 
+// Mouse movement sets dialogReturn before the click. A left click
+// closes the overlay only while its cursor shows a target.
+enum EMapSpellTarget {
+    MAP_SPELL_TARGET_NONE = 0,
+    MAP_SPELL_TARGET_READY = 1
+};
+
 // Both spells use a map overlay with a single rollover widget.
 class TDimensionDoorWindow : public CAdvPopup {
 public:

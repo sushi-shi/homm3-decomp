@@ -537,7 +537,7 @@ public:
     struct TPlayerInfo {
         TPlayerInfo()
             : m_bPresent(false), m_bHumanPlayable(false), m_bHasMainTown(false), m_bGenerateHeroAtMainTown(false),
-              m_bHasRandomHero(false), m_numPlaceholders(0), m_mainTownType(-1)
+              m_bHasRandomHero(false), m_numPlaceholders(0), m_mainTownType(eTownNeutral)
         {
         }
 
@@ -550,7 +550,7 @@ public:
         void setBHasRandomHero(bool bHasRandomHero) { m_bHasRandomHero = bHasRandomHero; }
 
         bool isHumanPlayable() const { return m_bPresent && m_bHumanPlayable; }
-        int getMainTownType() const { return m_bHasMainTown ? m_mainTownType : -1; }
+        int getMainTownType() const { return m_bHasMainTown ? m_mainTownType : eTownNeutral; }
         bool getBGenerateHeroAtMainTown() const { return m_bGenerateHeroAtMainTown; }
         bool getBHasRandomHero() const { return m_bHasRandomHero; }
         const std::map<int, std::string>& getHeroes() const { return m_heroes; }

@@ -13,7 +13,9 @@ class TFindDlg : public CDialog {
 public:
     TFindDlg(CWnd* pParent, int findType);
 
-    // The first entry that finds the object, or -1.
+    enum { s_kNoFindType = -1 };
+
+    // The first entry that finds the object, or s_kNoFindType.
     static int findType(const TGameObject& object);
     static bool matches(const TGameObject& object, int findType);
 

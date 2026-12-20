@@ -8,7 +8,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`CTextDialog`](../../src/Game/dialogbox.cpp#L144) | Never called | SoD 3.1 | Constructs a dialog with its text and font supplied up front. Callers fill an empty dialog instead. |
+| [`CTextDialog`](../../src/Game/dialogbox.cpp#L141) | Never called | SoD 3.1 | Constructs a dialog with its text and font supplied up front. Callers fill an empty dialog instead. |
 
 ## [src/Game/error.cpp](../../src/Game/error.cpp)
 
@@ -30,20 +30,20 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 | [`gbDoMemCheck`](../../src/Game/kb.cpp#L79) | Unused | Complete | Keeps a memory-check switch set to 1 without a reader. |
 | [`gbSkipIntro`](../../src/Game/kb.cpp#L140) | Unused | Complete | Keeps a spare skip-introduction switch at zero. |
 | [`gLowPage`](../../src/Game/kb.cpp#L161) | Unused | Complete | Keeps the low-memory page pointer and its acquisition flag clear. |
-| [`PollSound`](../../src/Game/kb.cpp#L247) | Never read | SoD 3.1 | Sets a third delay to 300 milliseconds. No sound polling decision uses it. |
-| [`CreditsWait`](../../src/Game/kb.cpp#L474) | Never read | SoD 3.1 | Initializes a spare speed, zeroes a counter and sets a flag. None controls the scroll. |
+| [`PollSound`](../../src/Game/kb.cpp#L249) | Never read | SoD 3.1 | Sets a third delay to 300 milliseconds. No sound polling decision uses it. |
+| [`CreditsWait`](../../src/Game/kb.cpp#L476) | Never read | SoD 3.1 | Initializes a spare speed, zeroes a counter and sets a flag. None controls the scroll. |
 | [`DoCampaignWindow`](../../src/Game/kb.cpp#L708) | Unreachable | Complete | Would translate the dialog result after the loop. The loop returns from inside instead. |
-| [`oldmain`](../../src/Game/kb.cpp#L1000) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1337) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
-| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1341) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
-| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1388) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
-| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1498) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
-| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1554) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
-| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2483) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
-| [`CheckEndGame`](../../src/Game/kb.cpp#L2555) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
-| [`CongratsWait`](../../src/Game/kb.cpp#L2798) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
-| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3112) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
-| [`DoNormalDialog`](../../src/Game/kb.cpp#L3954) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
+| [`oldmain`](../../src/Game/kb.cpp#L1002) | Never read | SoD 3.1 | Reads the current campaign and scenario indices. Only the scenario index is used. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1339) | Debug only | SoD 3.1 | Reports an incompatible format in debug builds. The release menu omits the diagnostic. |
+| [`DoSinglePlayerWindow`](../../src/Game/kb.cpp#L1343) | Never read | Complete | Both Cancel and a successful choice set done before leaving without testing it. |
+| [`DoMultiPlayerWindow`](../../src/Game/kb.cpp#L1390) | Never read | SoD 3.1 | Records the same completion flag for either reply. The flag has no consumer. |
+| [`ReadTCPAddressArgument`](../../src/Game/kb.cpp#L1500) | Never called | SoD 3.1 | Copies a token from the command line into the TCP host address. |
+| [`InterpretCommandLine`](../../src/Game/kb.cpp#L1556) | Debug only | SoD 3.1 | Handles the /P debug level and /K hosting without DirectPlay keep-alives in the debug build. |
+| [`DisplayLCWinLoss`](../../src/Game/kb.cpp#L2488) | Never read | SoD 3.1 | Each loss dialog marks bShowedEndMessage. Nothing reads the flag. |
+| [`CheckEndGame`](../../src/Game/kb.cpp#L2560) | Never read | SoD 3.1 | Copies the network state to bRemoteWasOn without consulting the copy. |
+| [`CongratsWait`](../../src/Game/kb.cpp#L2812) | Never read | SoD 3.1 | Initializes a null movie handle and an adjacent integer. Neither affects the wait. |
+| [`HandleAppSpecificMenuCommands`](../../src/Game/kb.cpp#L3131) | Never read | SoD 3.1 | Clears handled before a switch whose cases return 0 or 1 directly. |
+| [`DoNormalDialog`](../../src/Game/kb.cpp#L3974) | Never read | SoD 3.1 | Creates a message object even though the palette broadcast takes separate arguments. |
 
 ## [src/Game/kbwin.cpp](../../src/Game/kbwin.cpp)
 
@@ -64,7 +64,7 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`TLevelUpWindow::WindowHandler`](../../src/Game/levelupwindow.cpp#L168) | Never read | Complete | Keeps a spare lastIMHoverID. Mouse movement updates another variable with the same name. |
+| [`TLevelUpWindow::WindowHandler`](../../src/Game/levelupwindow.cpp#L172) | Never read | Complete | Keeps a spare lastIMHoverID. Mouse movement updates another variable with the same name. |
 
 ## [src/Game/profile.cpp](../../src/Game/profile.cpp)
 
@@ -82,9 +82,9 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`_DEBUG`](../../src/Game/text.cpp#L244) | Debug only | SoD 3.1 | Includes the diagnostic headers needed to check the layout of text resources. |
-| [`CheckTextResource`](../../src/Game/text.cpp#L251) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
-| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L273) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
+| [`_DEBUG`](../../src/Game/text.cpp#L246) | Debug only | SoD 3.1 | Includes the diagnostic headers needed to check the layout of text resources. |
+| [`CheckTextResource`](../../src/Game/text.cpp#L253) | Debug only | SoD 3.1 | Checks a text line against the expected heading to catch shifted sections. |
+| [`CheckSpreadsheetResource`](../../src/Game/text.cpp#L275) | Debug only | SoD 3.1 | Checks a spreadsheet cell against its expected heading. |
 
 ## [src/Game/widget.cpp](../../src/Game/widget.cpp)
 
@@ -98,9 +98,9 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L325) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
-| [`CHeroWindowEx::WindowHandler`](../../src/Game/window.cpp#L557) | Never read | SoD 3.1 | Saves the return value of OnWidgetDeselect and ignores it. |
-| [`SetWinText`](../../src/Game/window.cpp#L673) | Never read | SoD 3.1 | Counts the text updates sent without using the total. |
+| [`heroWindow::MoveWindow`](../../src/Game/window.cpp#L322) | Never called | SoD 3.1 | Applies a relative offset and keeps the window on screen. |
+| [`CHeroWindowEx::WindowHandler`](../../src/Game/window.cpp#L556) | Never read | SoD 3.1 | Saves the return value of OnWidgetDeselect and ignores it. |
+| [`SetWinText`](../../src/Game/window.cpp#L672) | Never read | SoD 3.1 | Counts the text updates sent without using the total. |
 
 ## [src/Game/winfile.cpp](../../src/Game/winfile.cpp)
 
@@ -116,17 +116,17 @@ This includes startup switches, the timing tools, text checks and UI helpers. A 
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L616) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
-| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L659) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
+| [`heroWindowManager::Flash`](../../src/Game/winmgr.cpp#L620) | Never called | SoD 3.1 | Alternates two images three times, finishing on the saved source. The default interval is 100 milliseconds. |
+| [`heroWindowManager::FadeBlit`](../../src/Game/winmgr.cpp#L663) | Never called | SoD 3.1 | Blends an indexed bitmap into a saved destination, skipping transparent pixels when requested. |
 
 ## [include/Game/button.h](../../include/Game/button.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`button::remove_hotkey`](../../include/Game/button.h#L86) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
+| [`button::remove_hotkey`](../../include/Game/button.h#L102) | Never called | SoD 3.1 | Erases a hotkey at a checked index. Whether the original parameter represented an index or a key code is uncertain. |
 
 ## [include/Game/includes.h](../../include/Game/includes.h)
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`DEBUG_TRACE`](../../include/Game/includes.h#L24) | Debug only | SoD 3.1 | Calls DebugOut in debug builds. The release macro also drops evaluation of the arguments. |
+| [`DEBUG_TRACE`](../../include/Game/includes.h#L25) | Debug only | SoD 3.1 | Calls DebugOut in debug builds. The release macro also drops evaluation of the arguments. |

@@ -267,28 +267,8 @@ def expose(spelling: str, original: Path, replaces: Path | None = None) -> None:
 # orders some of an object's functions by their offsets in that code; the
 # decomp tree's annotation lines and evidence comments, which this tree
 # does not carry, put some lines past 128. Each row gives a line of a file
-# the number it has there, by a `#line` directive ahead of it.
-LINE_TABLE = "cmake/line-numbers.tsv"
+# the number it has there. Restore the removed line breaks in a mirror.
 SEARCHED = ("include/", "vendor/")
-
-
-def read_line_table(path: Path) -> dict[str, tuple[str, list[tuple[int, int]]]]:
-    files: dict[str, tuple[str, list[tuple[int, int]]]] = {}
-    if path.is_file():
-        for raw in path.read_text().splitlines():
-            if raw and not raw.startswith("#"):
-                relative, digest, line, number = raw.split("\t")
-                files.setdefault(relative, (digest, []))[1].append((int(line), int(number)))
-    return files
-
-
-def renumber(data: bytes, rows: list[tuple[int, int]]) -> bytes:
-    """`data` with `#line <number>` ahead of each row's line
-    (homm3.clean.lines.apply)."""
-    lines = data.split(b"\n")
-    for line, number in sorted(rows, reverse=True):
-        lines.insert(line - 1, b"#line %d" % number)
-    return b"\n".join(lines)
 
 
 def renumbered_tree(root: Path) -> tuple[Path, set[str]]:
@@ -296,15 +276,16 @@ def renumbered_tree(root: Path) -> tuple[Path, set[str]]:
     table renumbered, every other file and folder a link to the tree's own;
     and the table's files it renumbered. Compiles run in parallel, so it is
     made under a lock, and made again only when a named file, a folder that
-    holds one or the table changes. A file edited since `homm3 clean` keeps
-    its own numbers."""
+    holds one, the table or the driver changes. A file edited since
+    `homm3 clean` keeps its own numbers."""
     import fcntl
-    import hashlib
     import json
+    import vc6_lines
     base = Path(os.environ["WINEPREFIX"]).parent / "lines"
     mirror = base / "tree"
     base.mkdir(parents=True, exist_ok=True)
-    table = read_line_table(root / LINE_TABLE)
+    table_path = root / vc6_lines.TABLE
+    table = vc6_lines.read_table(table_path) if table_path.is_file() else {}
     # The folders CL searches are mirrored whole; a source it is given by
     # name (src/) needs only its own copy.
     folders = sorted({str(parent) for relative in table if relative.startswith(SEARCHED)
@@ -314,7 +295,9 @@ def renumbered_tree(root: Path) -> tuple[Path, set[str]]:
         info = path.stat()
         return [info.st_mtime_ns, info.st_size]
 
-    state = {"table": stat(root / LINE_TABLE) if table else [],
+    state = {"table": stat(table_path) if table else [],
+             "driver": stat(root / "cmake/vc6-wine.py"),
+             "lines": stat(root / "cmake/vc6_lines.py"),
              "files": {relative: stat(root / relative) for relative in table
                        if (root / relative).is_file()},
              "folders": {folder: sorted(os.listdir(root / folder)) for folder in folders}}
@@ -332,12 +315,12 @@ def renumbered_tree(root: Path) -> tuple[Path, set[str]]:
         def copy(relative: str) -> bool:
             data = (root / relative).read_bytes()
             digest, rows = table[relative]
-            if hashlib.sha256(data).hexdigest()[:16] != digest:
+            if vc6_lines.digest(data) != digest:
                 print(f"vc6-wine: {relative} changed since it was generated; "
                       "it keeps its own line numbers", file=sys.stderr)
                 return False
             (building / relative).parent.mkdir(parents=True, exist_ok=True)
-            (building / relative).write_bytes(renumber(data, rows))
+            (building / relative).write_bytes(vc6_lines.apply(data, rows))
             renumbered.add(relative)
             return True
 

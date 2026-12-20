@@ -99,16 +99,20 @@ void CheckConfigFile()
         gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
     }
     switch (gConfig.iCombatSpeed) {
-    case 0: case 1: case 2:
+    case COMBAT_SPEED_SLOW:
+    case COMBAT_SPEED_NORMAL:
+    case COMBAT_SPEED_FAST:
         break;
     default:
-        gConfig.iCombatSpeed = 0;
+        gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
     }
     switch (gConfig.WindowScrollSpeed) {
-    case 0: case 1: case 2:
+    case SCROLL_SPEED_SLOW:
+    case SCROLL_SPEED_NORMAL:
+    case SCROLL_SPEED_FAST:
         break;
     default:
-        gConfig.WindowScrollSpeed = 1;
+        gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
     }
     switch (gConfig.walkSpeed[0]) {
     case TSystemOptionsWindow::HERO_SPEED_CANTER:
@@ -273,7 +277,7 @@ void SetDefaultSystemOptions()
     gConfig.QuickCombat = 0;
     gConfig.VideoSubtitles = 1;
     gConfig.TownOutlines = 1;
-    gConfig.WindowScrollSpeed = 1;
+    gConfig.WindowScrollSpeed = SCROLL_SPEED_NORMAL;
     gConfig.walkSpeed[0] = TSystemOptionsWindow::HERO_SPEED_GALLOP;
     gConfig.walkSpeed[1] = TSystemOptionsWindow::HERO_SPEED_CANTER;
 }
@@ -285,7 +289,7 @@ void SetDefaultCombatOptions()
     gConfig.bCombatShowMouseHex = 0;
     gConfig.iCombatGridLevel = 0;
     gConfig.iCombatViewArmy = TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE;
-    gConfig.iCombatSpeed = 0;
+    gConfig.iCombatSpeed = COMBAT_SPEED_SLOW;
     gConfig.AutoCreatures = 1;
     gConfig.AutoSpells = 1;
     gConfig.AutoCatapult = 1;

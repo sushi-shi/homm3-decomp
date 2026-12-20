@@ -43,7 +43,7 @@ void TLinkableObject::write(TRawOStream* pOStream, int version) const
 
 void TLinkableObject::read(TRawIStream* pIStream, int version)
 {
-    if (version >= 15) {
+    if (version >= MAP_FORMAT_OBJECT_LINKS) {
         unsigned int linkID;
         *pIStream >> linkID;
         _m_linkID = linkID;

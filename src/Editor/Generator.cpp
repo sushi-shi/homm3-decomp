@@ -11,6 +11,7 @@
 
 #include "va.h"
 #include "autoarrayptr.h"
+#include "mapformat.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "textresource.h"
@@ -129,12 +130,13 @@ TAbstractRandomlyAlignedGenerator::TAbstractRandomlyAlignedGenerator(const TObje
     _m_townLinkID = townLinkID;
     if (_m_townLinkID != TLinkableObject::s_kNoLinkID) {
         _m_alignments.set();
-    } else if (version >= 16) {
+    } else if (version >= MAP_FORMAT_EXPANDED_MASKS) {
         readBitset(pIStream, _m_alignments);
     } else {
-        std::bitset<8> alignments;
+        std::bitset<kNumRoETownTypes> alignments;
         readBitset(pIStream, alignments);
-        std::copy(TBitsetIterator<8>(alignments, 0), TBitsetIterator<8>(alignments, 8),
+        std::copy(TBitsetIterator<kNumRoETownTypes>(alignments, 0),
+                  TBitsetIterator<kNumRoETownTypes>(alignments, kNumRoETownTypes),
                   TBitsetIterator<kNumTownTypes>(_m_alignments, 0));
     }
 }

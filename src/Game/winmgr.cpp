@@ -25,11 +25,12 @@ int g_dialogNestCount = 0;
 // ScreenLimits includes the last pixel.
 const SLimitData heroWindowManager::ScreenLimits(
     0, 0, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1);
-const SLimitData heroWindowManager::NullLimits(799, 599, 0, 0);
+const SLimitData heroWindowManager::NullLimits(
+    SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1, 0, 0);
 
 heroWindowManager::heroWindowManager()
 {
-    status = 0;
+    status = STATUS_INACTIVE;
     activeWindow = NULL;
     lastActive = NULL;
     tailWindow = NULL;
@@ -52,7 +53,7 @@ int heroWindowManager::Open(int newPriority)
 
     // Draw directly into the locked back buffer.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
-                            InitWin.GetPitch(), InitWin.GetMap(0, 0));
+                            InitWin.GetPitch(), InitWin.GetMap());
     screenBitmap->FillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
 
     RECT tempRect;
@@ -62,7 +63,8 @@ int heroWindowManager::Open(int newPriority)
     tempRect.bottom = SCREEN_HEIGHT;
     RobAppBlit(&tempRect);
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(true);
 
     id = 32;
@@ -87,7 +89,7 @@ void heroWindowManager::Close()
         delete screenBitmap;
     if (bmpFizzleSource)
         delete bmpFizzleSource;
-    status = 0;
+    status = STATUS_INACTIVE;
 }
 
 int heroWindowManager::Main(message& msg)
@@ -134,7 +136,7 @@ void heroWindowManager::AddWindow(heroWindow* newWindow, int newPriority,
 
     if (newWindow->type & heroWindow::BACKDROP)
         newPriority = 0;
-    if (newPriority == -1) {
+    if (newPriority == APPEND_PRIORITY) {
         if (!at)
             newPriority = 0;
         else
@@ -220,10 +222,11 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
             try {
                 lastHover = -1;
                 if (dialogWindow)
-                    AddWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
                     if (bFadeIn)
-                        gpWindowManager->FadeScreen(0, 4, false);
+                        gpWindowManager->FadeScreen(
+                            FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
                     dialogReturn = -1;
                     endFlag = 0;
@@ -301,14 +304,15 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
             try {
                 lastHover = -1;
                 if (dialogWindow)
-                    AddWindow(dialogWindow, -1, true);
+                    AddWindow(dialogWindow, APPEND_PRIORITY, true);
                 try {
                     endFlag = 0;
                     message msg;
                     int result;
                     dialogDrawFunction(msg);
                     if (bFadeIn)
-                        gpWindowManager->FadeScreen(0, 4, false);
+                        gpWindowManager->FadeScreen(
+                            FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
                     gpInputManager->Flush();
                     dialogReturn = -1;
                     while (!endFlag) {
@@ -379,7 +383,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
         SleepAllWindows(true);
         try {
             if (window)
-                AddWindow(window, -1, true);
+                AddWindow(window, APPEND_PRIORITY, true);
             try {
                 message msg;
                 bool done = false;
@@ -453,7 +457,7 @@ void heroWindowManager::BlitToScreenWithPointer(int x, int y, int w, int h)
 
 void heroWindowManager::FadeScreen(int inOut, int speed, bool expect_fadein)
 {
-    if (inOut == 1) {
+    if (inOut == FADE_TO_BLACK) {
         if (expect_fadein)
             gpMouseManager->HidePointer();
         FadeToBlack(speed, expect_fadein);
@@ -535,7 +539,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
         return;
     int iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
-    if (iFadeTime == -1)
+    if (iFadeTime == USE_DEFAULT_FADE_TIME)
         iFadeTime = DEFAULT_FADE_TIME;
 
     Bitmap16Bit bmpFizzleTarget(width, height);
@@ -546,9 +550,9 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
         const int FRACTION_BITS = 16;
         const int factor = (frame << FRACTION_BITS) / 8;
 
-        const unsigned short* src = bmpFizzleTarget.GetMap(0, 0);
+        const unsigned short* src = bmpFizzleTarget.GetMap();
         unsigned short* dst = screenBitmap->GetMap(startX, startY);
-        const unsigned short* odst = bmpFizzleSource->GetMap(0, 0);
+        const unsigned short* odst = bmpFizzleSource->GetMap();
 
         for (int y = 0; y < height; y++) {
             unsigned short* d = dst;
@@ -637,7 +641,7 @@ void heroWindowManager::Flash(int startX, int startY, int width, int height,
         return;
     int iColorCyclingSave = colorCyclingOn;
     colorCyclingOn = 0;
-    if (iFadeTime == -1)
+    if (iFadeTime == USE_DEFAULT_FADE_TIME)
         iFadeTime = DEFAULT_FADE_TIME;
     Bitmap16Bit bmpFizzleTarget(width, height);
     bmpFizzleTarget.Grab(screenBitmap, startX, startY);
@@ -689,7 +693,7 @@ void heroWindowManager::FadeBlit(int sx, int sy, int sw, int sh,
         const int factor = (frame << shift) / nframes;
         const unsigned char* src = src_bmp->GetMap(sx, sy);
         unsigned short* dst = screenBitmap->GetMap(dx, dy);
-        const unsigned short* odst = saved_dest.GetMap(0, 0);
+        const unsigned short* odst = saved_dest.GetMap();
         if (tblit) {
             for (int y = 0; y < sh; ++y) {
                 unsigned short* d = dst;
@@ -786,9 +790,9 @@ void heroWindowManager::FadeToBlack(int speed, bool expect_fadein)
         unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
         unsigned long time1 = GameTime::Get();
         unsigned int* dst = reinterpret_cast<unsigned int*>(
-            screenBitmap->GetMap(0, 0));
+            screenBitmap->GetMap());
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
-            bmpFadeSource.GetMap(0, 0));
+            bmpFadeSource.GetMap());
         for (int y = 0; y < SCREEN_HEIGHT; y++) {
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;
@@ -839,9 +843,9 @@ void heroWindowManager::FadeFromBlack(int speed)
         unsigned long next_fade_time = GameTime::Get() + FADE_PERIOD;
         unsigned long time1 = GameTime::Get();
         unsigned int* dst = reinterpret_cast<unsigned int*>(
-            screenBitmap->GetMap(0, 0));
+            screenBitmap->GetMap());
         const unsigned int* src = reinterpret_cast<const unsigned int*>(
-            bmpFadeSource.GetMap(0, 0));
+            bmpFadeSource.GetMap());
         for (int y = 0; y < SCREEN_HEIGHT; y++) {
             unsigned int* pixelDst = dst;
             const unsigned int* pixelSrc = src;

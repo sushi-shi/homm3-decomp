@@ -354,6 +354,8 @@
     <ClInclude Include="..\..\include\Editor\common.h" />
     <ClInclude Include="..\..\include\Game\conditiontype.h" />
     <ClInclude Include="..\..\include\Game\const_bitset_iterator.h" />
+    <ClInclude Include="..\..\include\Game\creature_bank.h" />
+    <ClInclude Include="..\..\include\Game\creature_bank_types.h" />
     <ClInclude Include="..\..\include\Game\creature_flags.h" />
     <ClInclude Include="..\..\include\Editor\CreatureCombo.h" />
     <ClInclude Include="..\..\include\Game\creaturegenerator.h" />
@@ -367,6 +369,7 @@
     <ClInclude Include="..\..\include\Editor\DCAttributeSelector.h" />
     <ClInclude Include="..\..\include\Editor\DialogTemplate.h" />
     <ClInclude Include="..\..\include\Editor\DIBSection.h" />
+    <ClInclude Include="..\..\include\Game\difficulty.h" />
     <ClInclude Include="..\..\include\Editor\Digits.h" />
     <ClInclude Include="..\..\include\Editor\EditArtifactDlg.h" />
     <ClInclude Include="..\..\include\Editor\EditCreatureStackDlg.h" />
@@ -383,6 +386,7 @@
     <ClInclude Include="..\..\include\Editor\Event.h" />
     <ClInclude Include="..\..\include\Editor\EventPropsGeneralPage.h" />
     <ClInclude Include="..\..\include\Editor\EventPropsSheet.h" />
+    <ClInclude Include="..\..\include\Game\events.h" />
     <ClInclude Include="..\..\include\Game\exceptions.h" />
     <ClInclude Include="..\..\include\Editor\FindDlg.h" />
     <ClInclude Include="..\..\include\Editor\FlaggablePropsDlg.h" />
@@ -541,6 +545,7 @@
     <ClInclude Include="..\..\include\Editor\T16bppPalette.h" />
     <ClInclude Include="..\..\include\Game\terrain.h" />
     <ClInclude Include="..\..\include\Game\terrain_type.h" />
+    <ClInclude Include="..\..\include\Game\terrainmask.h" />
     <ClInclude Include="..\..\include\Editor\terrainplacement.h" />
     <ClInclude Include="..\..\include\Editor\TerrainToolkit.h" />
     <ClInclude Include="..\..\include\ResourceManager\textresource.h" />

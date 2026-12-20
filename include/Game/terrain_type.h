@@ -21,6 +21,11 @@ enum TTerrainType {
     eTerrainCursedGround = 14
 };
 
+// The water tileset places shoreline shapes before plain water.
+enum ETerrainWaterFrames {
+    WATER_BASE_FRAME = 21
+};
+
 // Zero clears a line on the map. The remaining values index the river
 // and road tilesets, in the same order as the editor tools.
 enum TRiverType {

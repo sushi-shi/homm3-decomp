@@ -64,7 +64,8 @@ public:
     enum ECreatureInfoLevel {
         CREATURE_INFO_LEVEL_NONE = 0,
         CREATURE_INFO_LEVEL_VERBOSE = 1,
-        CREATURE_INFO_LEVEL_COMPACT = 2
+        CREATURE_INFO_LEVEL_COMPACT = 2,
+        CREATURE_INFO_LEVEL_COUNT = 3
     };
 
     friend int CombatOptionsWindowHandler(message& msg);

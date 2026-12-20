@@ -24,6 +24,12 @@ public:
     void initialize_army_display(const armyGroup& army_group,
                                  TViewLevel view_level);
 
+    // Both town views centre a single silo icon or stack two vertically.
+    enum ESiloResourceCount {
+        SILO_ONE_RESOURCE = 1,
+        SILO_TWO_RESOURCES = 2
+    };
+
     // Sprite and quantity ids alternate for each stack.
     enum EWidgetIDs {
         BACKGROUND_ID = 2000,

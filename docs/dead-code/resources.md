@@ -38,10 +38,10 @@ Separate a discarded return code from the operation itself. A seek can move a fi
 
 | Site | State | Evidence | What it does |
 | --- | --- | --- | --- |
-| [`openSound`](../../src/Game/soundmgr.cpp#L176) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
-| [`openSound`](../../src/Game/soundmgr.cpp#L207) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
-| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L548) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
-| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L672) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L177) | Never read | SoD 3.1 | Fetches the Miles window handle before opening the audio driver. The local handle is unused. |
+| [`openSound`](../../src/Game/soundmgr.cpp#L208) | Never read | SoD 3.1 | Clears the failed driver pointer before returning a literal null. |
+| [`ClearMemSample`](../../src/Game/soundmgr.cpp#L551) | Never read | SoD 3.1 | Nulls the resource pointer in a sample passed by value. This does not clear the caller's pointer. |
+| [`ThreadResumeStream`](../../src/Game/soundmgr.cpp#L675) | Never called | Complete | Would reopen the current stream and fade up to nine tenths of its volume. ResumeStream queues a different worker. |
 
 ## [src/Game/wingraph.cpp](../../src/Game/wingraph.cpp)
 

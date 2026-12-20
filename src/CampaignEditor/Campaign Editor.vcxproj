@@ -250,6 +250,7 @@
     <ClInclude Include="..\..\include\Editor\T16bppBitmap.h" />
     <ClInclude Include="..\..\include\Editor\T16bppPalette.h" />
     <ClInclude Include="..\..\include\Game\terrain_type.h" />
+    <ClInclude Include="..\..\include\Game\terrainmask.h" />
     <ClInclude Include="..\..\include\ResourceManager\textresource.h" />
     <ClInclude Include="..\..\include\Editor\TimedEvent.h" />
     <ClInclude Include="..\..\include\CampaignEditor\Town.h" />

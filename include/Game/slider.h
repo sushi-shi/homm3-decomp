@@ -8,6 +8,15 @@
 class Bitmap816;
 class CSprite;
 
+// Both colors use square frames for the arrows and knob. The campaign
+// difficulty buttons reuse the horizontal pair.
+#define SLIDER_FRAME_SIZE 16
+#define SLIDER_DECREASE_FRAME 0
+#define SLIDER_DECREASE_PRESSED 1
+#define SLIDER_INCREASE_FRAME 2
+#define SLIDER_INCREASE_PRESSED 3
+#define SLIDER_KNOB_FRAME 4
+
 class slider : public widget {
 public:
     enum EGraphics {
@@ -19,8 +28,8 @@ public:
 
     slider();
     slider(int x, int y, int w, int h, int id, int num,
-           TSliderFunction func, EGraphics graphics, int page,
-           bool hotKey);
+           TSliderFunction func, EGraphics graphics, int page = 0,
+           bool hotKey = false);
     virtual ~slider();
 
     virtual int Main(message& msg);

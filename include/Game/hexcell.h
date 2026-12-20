@@ -42,10 +42,11 @@ public:
     signed char partOfDouble;
     // Each body has a side, slot and, for wide creatures, a half.
     // remove_corpse shifts all three arrays together.
+    enum { MAX_BODIES = 14 };
     int iBodiesInHex;
-    signed char deadArmyGroup[14];
-    signed char deadArmyIndex[14];
-    signed char deadPartOfDouble[14];
+    signed char deadArmyGroup[MAX_BODIES];
+    signed char deadArmyIndex[MAX_BODIES];
+    signed char deadPartOfDouble[MAX_BODIES];
     // SeedCombatPosition marks reachable anchors and the second hex
     // of each possible double-wide position separately.
     bool bValidMove;

@@ -13,6 +13,14 @@
 
 #include "gzfile.h"
 
+// The setup screen keeps the filename and directory separately.
+// A save stores the full path in a single fixed-size field.
+enum EGamePathSize {
+    GAME_FILENAME_SIZE = 251,
+    GAME_DIRECTORY_SIZE = 100,
+    GAME_PATH_SIZE = GAME_FILENAME_SIZE + GAME_DIRECTORY_SIZE
+};
+
 // The save version covers the player, hero and campaign records.
 // The embedded map has its own format number.
 //

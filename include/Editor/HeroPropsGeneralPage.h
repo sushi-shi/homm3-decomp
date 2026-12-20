@@ -14,6 +14,7 @@
 #include "autoarrayptr.h"
 #include "gameversion.h"
 #include "heroclass.h"
+#include "herotraits.h"
 #include "Editor/DIBSection.h"
 #include "Editor/Hero.h"
 #include "Editor/resource.h"
@@ -31,7 +32,7 @@ public:
 
 protected:
     // The largest experience the combo's edit takes, eight digits.
-    enum { s_kMaxExperience = 99999999 };
+    enum { s_kMaxExperience = THero::s_kMaxExperience };
 
     // Shows the hero's default experience unless the page customizes it.
     void _setDefaultExperience(THeroID heroID);
@@ -131,7 +132,7 @@ private:
     // The portraits a map of the version may show.
     static int _getNumPortraits(EGameVersion version)
     {
-        return version >= GAME_VERSION_SOD ? 163 : version >= GAME_VERSION_AB ? 159 : 130;
+        return version >= GAME_VERSION_SOD ? kNumHeroPortraits : version >= GAME_VERSION_AB ? 159 : 130;
     }
 
     const TIdentifiedHero* _getOldHero() const;

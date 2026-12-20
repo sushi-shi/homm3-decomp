@@ -179,7 +179,7 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
             _m_artifacts.setSlot(slot, artifact);
             try {
                 int combination = artifactCombination(artifact);
-                if (combination != -1) {
+                if (combination != NO_ARTIFACT_COMBINATION) {
                     const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
                     TConstBitsetIterator<kNumArtifacts> current(components, 0);
                     for (;;) {
@@ -218,7 +218,7 @@ void TArtifactsDlg::_removeItem(int index)
         _m_artifacts.getPBackpack()->erase(_m_artifacts.getPBackpack()->find(artifact));
     else {
         int combination = artifactCombination(artifact);
-        if (combination != -1) {
+        if (combination != NO_ARTIFACT_COMBINATION) {
             ++_m_slotClassCounts[akArtifactTraits[artifact].m_allowableSlotMask];
             const std::bitset<kNumArtifacts>& components = combinationComponents(combination);
             TConstBitsetIterator<kNumArtifacts> current(components, 0);

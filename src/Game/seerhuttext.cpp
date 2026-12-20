@@ -8,9 +8,9 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-type_quest_text_set g_seerHutTextColumns[3];
+type_quest_text_set g_seerHutTextColumns[kNumQuestTextVariants];
 
-type_quest_text_set g_questGuardColumns[3];
+type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
 const type_quest_text_set* g_seerHutQuestText = g_seerHutTextColumns;
 const type_quest_text_set* g_questGuardText = g_questGuardColumns;
 
@@ -35,14 +35,20 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
     column->m_emptyText = sheet->GetRow(1)[col];
 
     for (int q = 1; q < kNumQuestTypes; ++q) {
-        column->m_quest[q].m_proposalFormat = sheet->GetRow(5 * q - 3)[col];
-        column->m_quest[q].m_progressFormat = sheet->GetRow(5 * q - 2)[col];
-        column->m_quest[q].m_completionFormat = sheet->GetRow(5 * q - 1)[col];
-        column->m_quest[q].m_descriptionFormat = sheet->GetRow(5 * q)[col];
-        column->m_quest[q].m_questLogFormat = sheet->GetRow(5 * q + 1)[col];
+        column->m_quest[q].m_proposalFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 3)[col];
+        column->m_quest[q].m_progressFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 2)[col];
+        column->m_quest[q].m_completionFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 1)[col];
+        column->m_quest[q].m_descriptionFormat =
+            sheet->GetRow(kNumQuestTextRows * q)[col];
+        column->m_quest[q].m_questLogFormat =
+            sheet->GetRow(kNumQuestTextRows * q + 1)[col];
     }
 
-    column->m_timeLimitFormat = sheet->GetRow(47)[col];
+    column->m_timeLimitFormat = sheet->GetRow(
+        kFirstQuestTextRow + (kNumQuestTypes - 1) * kNumQuestTextRows)[col];
 }
 
 const std::vector<std::string>& g_seerHutNameList = g_seerHutNames;
@@ -60,9 +66,11 @@ bool InitializeSeerHutText()
         return false;
 
     int i;
-    for (i = 0; i < 3; i++) {
-        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i], i + 1);
-        loadSeerHutTextColumn(sheet, &g_questGuardColumns[i], i + 4);
+    for (i = 0; i < kNumQuestTextVariants; i++) {
+        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i],
+                              i + kSeersHutTextColumn);
+        loadSeerHutTextColumn(sheet, &g_questGuardColumns[i],
+                              i + kQuestGuardTextColumn);
     }
 
     for (i = 50; i < sheet->GetNumberOfRows(); i++) {

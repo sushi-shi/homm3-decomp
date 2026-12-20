@@ -15,6 +15,20 @@
 
 class sample;
 
+// Box64x30.pcx and Box64x32.pcx leave one pixel on each side.
+// The widget sets the hit area. A 32-pixel slot can hold a 30-pixel
+// sprite, as it does for both buttons at the university.
+#define DIALOG_BUTTON_WIDTH 64
+#define DIALOG_BUTTON_HEIGHT 30
+#define TALL_BUTTON_HEIGHT 32
+#define BUTTON_BOX_WIDTH (DIALOG_BUTTON_WIDTH + 2)
+#define BUTTON_BOX_HEIGHT (DIALOG_BUTTON_HEIGHT + 2)
+#define TALL_BUTTON_BOX_HEIGHT (TALL_BUTTON_HEIGHT + 2)
+
+// HSBtns3.def and HSBtns5.def scroll the backpack left and right.
+#define BACKPACK_ARROW_WIDTH 22
+#define BACKPACK_ARROW_HEIGHT 46
+
 // Windows adds a frame for the highlighted state.
 class button : public widget {
 public:
@@ -42,7 +56,9 @@ public:
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     void SetPalette(const char* palette_name);
     static sample* click_sample;
-    button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    button(int x, int y, int w, int h, int id, const char* image,
+           int normal = eButtonNormal, int selected = eButtonSelected,
+           bool end = false, int hotkey = 0, int style = widget::BUTTON);
     int Select(message& msg);
     int Deselect(message& msg);
 
@@ -124,7 +140,7 @@ public:
     handler_type m_handler;
     type_func_button(long _x, long _y, long _width, long _height,
                      long _id, const char* _image, handler_type _handler,
-                     int _normal, int _selected);
+                     int _normal = eButtonNormal, int _selected = eButtonSelected);
     type_func_button(const type_icon_definition& def, int _id,
                      handler_type _handler);
     virtual int Main(message& msg);

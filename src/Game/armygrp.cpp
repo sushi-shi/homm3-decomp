@@ -60,7 +60,7 @@ void TSplitWindow::UpdateSplitArmy(bool bUpdate)
     BroadcastMessage(msg);
 
     if (bUpdate)
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
 }
 
 void SplitSliderCallback(int state, heroWindow* parent_window)
@@ -88,7 +88,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
             akCreatureTypeTraits[m_creature].m_plural_name);
     Widgets.push_back(new textWidget(
         0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
-        SPLIT_WIDGET_TITLE, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        SPLIT_WIDGET_TITLE, font::CENTER_JUSTIFIED));
 
     strcpy(gText, CreatureBackgroundNames[
         gpGame->get_creature_alignment(m_creature) + 1]);
@@ -100,10 +100,10 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
 
     strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
     Widgets.push_back(new iconWidget(
-        20, 54, 100, 130, SPLIT_WIDGET_SOURCE_CREATURE, gText, 0, 2, false, 0,
+        20, 54, 100, 130, SPLIT_WIDGET_SOURCE_CREATURE, gText, 0, cs_wait, false, 0,
         widget::ICON_WIDGET_CREATURE));
     Widgets.push_back(new iconWidget(
-        177, 54, 100, 130, SPLIT_WIDGET_DESTINATION_CREATURE, gText, 0, 2, false, 0,
+        177, 54, 100, 130, SPLIT_WIDGET_DESTINATION_CREATURE, gText, 0, cs_wait, false, 0,
         widget::ICON_WIDGET_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
@@ -118,26 +118,26 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
-        21, 194, 257, 16, SPLIT_WIDGET_SLIDER, 10, SplitSliderCallback,
-        slider::BROWN, 0, false);
+        21, 194, 257, SLIDER_FRAME_SIZE, SPLIT_WIDGET_SLIDER, 10, SplitSliderCallback,
+        slider::BROWN);
     Widgets.push_back(m_splitSlider);
 
     Widgets.push_back(new bitmapBorder(
         8, 312, 282, 17, SPLIT_WIDGET_ROLLOVER_BACK, "StatBar.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         8, 312, 282, 17, NULL, "smalfont.fnt", font::PRIMARY,
-        SPLIT_WIDGET_ROLLOVER_TEXT, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        SPLIT_WIDGET_ROLLOVER_TEXT, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new button(
-        20, 263, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON));
+        20, 263, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, DIALOG_RETURN_OK,
+        "iOk6432.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ENTER));
     Widgets.push_back(new button(
-        214, 263, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON));
+        214, 263, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CANCEL,
+        "iCancel.def", button::eButtonNormal, button::eButtonSelected, true, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -801,7 +801,8 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
             && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             morale += 2;
     }
-    return apply_limits ? limit(-3, morale, 3) : morale;
+    return apply_limits
+        ? limit(-MORALE_LUCK_LIMIT, morale, MORALE_LUCK_LIMIT) : morale;
 }
 
 int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
@@ -840,7 +841,8 @@ int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
         && ownerHero->IsWieldingArtifact(eArtifactSpiritOfOppression)
         && morale > 0)
         morale = 0;
-    return apply_limits ? limit(-3, morale, 3) : morale;
+    return apply_limits
+        ? limit(-MORALE_LUCK_LIMIT, morale, MORALE_LUCK_LIMIT) : morale;
 }
 
 int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
@@ -860,7 +862,8 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerTown && ownerTown->townType == eTownRampart
         && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
-    return apply_limits ? limit(-3, luck, 3) : luck;
+    return apply_limits
+        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
 }
 
 int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, TSpecialTerrainType magicTerrain, bool apply_limits) const
@@ -875,7 +878,8 @@ int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTo
     }
     if (armies[index] == eCreatureHalfling && luck < 1)
         luck = 1;
-    return apply_limits ? limit(-3, luck, 3) : luck;
+    return apply_limits
+        ? limit(-MORALE_LUCK_LIMIT, luck, MORALE_LUCK_LIMIT) : luck;
 }
 
 long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
@@ -1037,7 +1041,7 @@ void armyGroup::merge_armies(armyGroup& source)
         }
         if (best_army >= 0) {
             if (CanJoin(source.armies[best_army])) {
-                Add(source.armies[best_army], source.numTroops[best_army], -1);
+                Add(source.armies[best_army], source.numTroops[best_army]);
                 source.Dismiss(best_army);
             } else {
                 std::swap(source.armies[best_army], armies[worst_army]);

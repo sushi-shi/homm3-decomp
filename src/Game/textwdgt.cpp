@@ -162,12 +162,12 @@ void textWidget::Draw() const
     }
     int colorScheme;
     if (status & WIDGET_DIMMED)
-        colorScheme = Color + 2;
+        colorScheme = Color + font::DIM_COLOR_OFFSET;
     else
         colorScheme = Color;
     Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
                             drawX, drawY, width, height,
-                            font::TColor(colorScheme), Justify, -1);
+                            font::TColor(colorScheme), Justify);
 }
 
 void textWidget::Dim() const

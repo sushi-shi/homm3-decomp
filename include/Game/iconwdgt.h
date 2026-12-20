@@ -4,6 +4,35 @@
 #include "csprite.h"
 #include "widget.h"
 
+// Frame size of the player flags in itgflags.def.
+const short FLAG_WIDTH = 15;
+const short FLAG_HEIGHT = 20;
+
+// TwCrPort.def supplies the creature portrait and its selection frame.
+// The narrower rows on the exchange and overview screens use CPrSmall.def.
+#define STACK_ICON_WIDTH 58
+#define STACK_ICON_HEIGHT 64
+#define SMALL_STACK_ICON_SIZE 32
+
+// ITPT.def holds town portraits and Crest58.def holds player crests.
+#define TOWN_PORTRAIT_WIDTH 58
+#define TOWN_PORTRAIT_HEIGHT 64
+#define PLAYER_CREST_WIDTH 58
+#define PLAYER_CREST_HEIGHT 64
+
+// The hero screen uses PSkil42.def and SecSkill.def. The exchange
+// and overview screens use PSkil32.def and SecSk32.def.
+#define PRIMARY_SKILL_ICON_SIZE 42
+#define SECONDARY_SKILL_ICON_SIZE 44
+#define SMALL_PRIMARY_ICON_SIZE 32
+#define SMALL_SECONDARY_ICON_SIZE 32
+
+// Artifact.def includes the equipment overlays.
+#define ARTIFACT_ICON_SIZE 44
+
+// Resource.def supplies square icons for trade and recruitment.
+#define RESOURCE_ICON_SIZE 32
+
 // Each icon holds a reference to its sprite.
 class iconWidget : public widget {
 public:
@@ -19,8 +48,8 @@ public:
     int PostPostWalkSequence;
     unsigned short BackColor;
     iconWidget(int x, int y, int w, int h, int id, const char* image,
-               int frame, int sequence, bool flipped,
-               unsigned back_color, int style);
+               int frame = 0, int sequence = 0, bool flipped = false,
+               unsigned back_color = 0, int style = widget::ICON_WIDGET);
     virtual ~iconWidget();
     virtual int Main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
