@@ -17,6 +17,9 @@ analysis. The [native inventory](../reference/native-symbol-coverage.md)
 describes the other inputs. The readers support `HOMM3_LOKI_DYNSYM`,
 `HOMM3_LOKI_BINARIES`, `HOMM3_HD_ANDROID_SO`,
 `HOMM3_HD_WINDOWS_DIR` and `HOMM3_OD_BUILD_DIR`.
+Without `HOMM3_LOKI_BINARIES` the Loki map editor and game binaries are
+looked up in `orig/` or `homm3-orig/` beside the checkout, as the
+dynamic-symbol table is. A missing one is an `evidence` gap.
 
 The default command reports incomplete coverage and fails on invalid
 review entries. `homm3 name-review --check` also fails if any spelling is
@@ -28,6 +31,7 @@ tracked decisions.
 | --- | --- |
 | `names.tsv` | One row per named declaration, definition, macro or formal. The path, line, column, lexical role, scope, signature, zero-based parameter slot, exact spelling evidence, other leads and prior review references remain visible. |
 | `open.tsv` | Only outstanding names, in the tracked decision format. This includes unresolved questions and proposed changes. |
+| `inferred.tsv` | Every spelling that no native record supplies: the reviewed `keep` and `nh3api` names and every open one, with its decision (`undecided` when it has none), what would settle an open one and the ledger's evidence and rationale. This is the coverage list of the names we chose ourselves. |
 | `files.tsv` and `kinds.tsv` | Units, included headers, excluded vendor sources, skipped lines, coverage by file and by declaration kind. |
 | `sources.tsv` | Available records by evidence source. A record can support several declarations or none. |
 | `gaps.tsv` | Per-unit Clang diagnostics, manifest and include gaps, ambiguous source forms, missing native inputs and invalid review rows. |
@@ -193,8 +197,15 @@ single header. Fill in the three trailing columns.
 | --- | --- |
 | `native` | Cite independent evidence the mechanical join missed and explain how it identifies this exact spelling. |
 | `keep` | Identify what the declaration stores or does, a concrete reader, writer or caller, and why the inferred spelling fits that role and nearby vocabulary. |
-| `rename` | Give the proposed spelling and evidence against the current one. This remains open until the source changes and the new spelling is checked. |
-| `unresolved` | Record the discrepancy and the fact still needed to decide. This remains open. |
+| `nh3api` | The spelling is the one the NH3API modding headers use, and no native record spells it. Cite the NH3API header and the game's own reader that fixes the role. It counts as reviewed, and the class stays listable until a native spelling replaces it. |
+| `rename` | Give the proposed spelling and evidence against the current one. End the rationale with `Settled by:` and the change. This remains open until the source changes and the new spelling is checked. |
+| `unresolved` | Record the discrepancy, then `Settled by:` and the fact still needed to decide. This remains open. |
+
+`Settled by:` is one spelling so that the report can collect it into
+`inferred.tsv`'s `settled_by` column. The summary counts the unresolved
+rows that still lack one. List a class with, for example,
+`awk -F'\t' '$7 == "nh3api"' build/name-review/inferred.tsv` or
+`awk -F'\t' '$6 == "open"' build/name-review/inferred.tsv`.
 
 Use the same reasoning for related entries only if it applies to each of
 them. A convention alone cannot show what an identifier means. Preserve

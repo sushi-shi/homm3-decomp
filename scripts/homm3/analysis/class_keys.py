@@ -360,10 +360,12 @@ def loki_paths(explicit: list[Path] | None = None) -> list[Path]:
     dynsym = inputs.loki_dynsym()
     bases = [ROOT.parent] + ([dynsym.parents[3]] if dynsym else [])
     for rel in LOKI_BINARIES:
-        for base in bases:
-            if (base / rel).is_file():
-                found.append(base / rel)
-                break
+        # The originals folder is `orig/` or `homm3-orig/`, as for the dynsym.
+        candidates = (base / folder / rel.removeprefix("orig/")
+                      for base in bases for folder in ("orig", "homm3-orig"))
+        path = next((p for p in candidates if p.is_file()), None)
+        if path:
+            found.append(path)
     return found
 
 
