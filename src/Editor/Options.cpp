@@ -61,7 +61,7 @@ DATA(0x0053fb84) const char kSpecialTileFrequencyEntry[] = "SpecialTileFreq";
 // Evidence: Initialized explicitly: the .bss lists these six after the
 // object's other uninitialized data, in definition order, as it does
 // explicit zeros (docs/vc6/data-layout.md).
-DATA(0x005a2400) int zoomImp = 0;
+DATA(0x005a2400) int zoomImp = eZoom100;
 DATA(0x005a2404) bool bGridImp = false;
 DATA(0x005a2405) bool bPassabilityImp = false;
 DATA(0x005a2406) bool bAnimationImp = false;

@@ -4710,7 +4710,13 @@ public:
 private:
     // A slot in the layer's object list: the doubly linked order of placed
     // objects (slot 0 is the list head), the object's location and its
-    // shared, copy-on-write object.
+    // shared, copy-on-write object. Removing a placed object reuses
+    // its next link for the free list. Here slot 2 has just been freed.
+    //
+    //     placed       [0] <-> [1] <-> [3] <-> [0]
+    //     _m_nextAvail  -----> [2]  ->  0
+    //
+    // Placing another object takes slot 2 and links it after 3.
     //
     // Evidence: The Windows wrapper owns the object through an auto_ptr
     // (h3maped 0x4370f4 takes it by value; the object follows the count at
@@ -4880,7 +4886,7 @@ TGameMap::TLayer::_TImpl::_TImpl(const _TImpl& other)
 
 VA(0x0042a545, 0xbb)
 TGameMap::TLayer::_TImpl::_TImpl(TGameMap::TSize size)
-    : _m_size(size), _m_nextAvail(0), _m_floatingObjID(0)
+    : _m_size(size), _m_nextAvail(s_kInvalidObjID), _m_floatingObjID(s_kInvalidObjID)
 {
     assert((int)_m_size >= 0 && (int)_m_size < (int)s_kNumSizes);
     _m_pCellGrid->resize(getWidth(), getHeight());

@@ -1182,6 +1182,13 @@ TMapSpecsVictoryCondPage::TMapSpecsVictoryCondPage(const TGameMap& oldMap, TGame
     _m_pDialogs = new _TDialogs(_m_newMap, townsOnMap, heroesOnMap, monstersOnMap);
     if (_m_pDialogs == NULL)
         throw TAllocationFailure();
+
+    // Radio buttons and dialogs share an index. The first button
+    // selects "none", stored as -1 on the map.
+    //
+    //                  none   artifact   creatures
+    //   map condition    -1       0          1
+    //   radio / dialog    0       1          2
     _m_apDialog[eVCNone + 1] = &_m_pDialogs->m_nullDlg;
     _m_apDialog[eVCAquireArtifact + 1] = &_m_pDialogs->m_aquireArtifactDlg;
     _m_apDialog[eVCAccumulateCreature + 1] = &_m_pDialogs->m_accumulateCreatureDlg;
