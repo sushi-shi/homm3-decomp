@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_field.h"
 #include "era_machines.h"
 #include "era_instinct.h"
@@ -1825,6 +1826,10 @@ bool combatManager::CheckCastleAttack()
         giNextAction = COMBAT_ACTION_SKIP_TURN;
         return true;
     }
+    if (!Era::towerShots(*this)) {
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+        return true;
+    }
     if (!is_computer_action())
         return false;
     chooseArrowTowerAction();
@@ -2260,7 +2265,12 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             int opposing = Era::fightValue(1 - currentArmy->group);
             int attacking = Era::fightValue(currentArmy->group);
             Era::shootThrough(currentArmy, giNextActionGridIndex);
-            currentArmy->attack_hex(giNextActionGridIndex, true);
+            int shots = currentArmy->armyType==eCreatureArrowTower ? Era::towerShots(*this) : 1;
+            for (int shot=0; shot<shots; ++shot) {
+                if (shot && (!target || target->numTroops<=0 || currentArmy->numTroops<=0))
+                    break;
+                currentArmy->attack_hex(giNextActionGridIndex, true);
+            }
             Era::rewardAction(currentArmy, opposing, target, attacking);
             if (target)
                 Era::transform(currentArmy,target);

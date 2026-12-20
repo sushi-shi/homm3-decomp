@@ -200,12 +200,21 @@ namespace Era {
 TArtifactComboTraits (&recipeTable)[kNumCombinationArtifacts] = kCombinationArtifacts;
 }
 
-// Keep the Complete table and the serialized masks at their original extent.
-// The optional WoG sheet adds equipment rows after the two UI-only icons.
+namespace Era {
+static int s_relics;
+bool relicAvailable(int id)
+{
+    return id>=141 && id<=143 && (s_relics & (1<<(id-141)))!=0;
+}
+}
+
+// WoG reuses the three disabled relics. The two UI-only icons at
+// 144 and 145 still separate them from the new Commander equipment.
 static void expansionItems()
 {
-    static char names[kNumArtifactTypes - kNumArtifacts][64];
-    static char details[kNumArtifactTypes - kNumArtifacts][1024];
+    Era::s_relics=0;
+    static char names[kNumArtifactTypes - 141][64];
+    static char details[kNumArtifactTypes - 141][1024];
     for (int id = kNumArtifacts; id < kNumArtifactTypes; ++id) {
         TArtifactTraits& t = aArtifactTraitsImp[id];
         t.m_name = t.m_description = "";
@@ -223,10 +232,10 @@ static void expansionItems()
         if (sheet->GetNumberOfColumns(row) < 23)
             continue;
         int item = id++;
-        if (item < eArtifactAxeOfSmashing)
+        if (item < 141 || (item >= kNumArtifacts && item < eArtifactAxeOfSmashing))
             continue;
         const TSpreadsheetResource::TStringVector& cells = sheet->GetRow(row);
-        int index = item - kNumArtifacts;
+        int index = item - 141;
         if (strlen(cells[0]) >= sizeof(names[index]) || strlen(cells[22]) >= sizeof(details[index]))
             continue;
         TArtifactTraits& t = aArtifactTraitsImp[item];
@@ -245,6 +254,8 @@ static void expansionItems()
         for (int mask = 1; mask < 15; ++mask)
             if (aArtifactSlotMasks[mask] == allowed) {
                 t.m_allowableSlotMask = mask;
+                if (item<kNumArtifacts)
+                    Era::s_relics|=1<<(item-141);
                 t.m_disabled = false;
                 break;
             }

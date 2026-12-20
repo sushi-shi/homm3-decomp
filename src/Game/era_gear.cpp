@@ -183,8 +183,80 @@ int negotiate(const hero* who,long& strength)
     return r.diplomacy;
 }
 
+// The last three Complete IDs have different meanings in the WoG
+// expansion sheet. Only that sheet can supply these relics.
+static bool activeRelic(int id)
+{
+    return relicAvailable(id) && !akArtifactTraits[id].m_disabled;
+}
+
+int towerShots(const combatManager& battle)
+{
+    if (!activeRelic(142))
+        return 1;
+    const hero* attacker=battle.Heroes[0];
+    const hero* defender=battle.Heroes[1];
+    if (attacker && attacker->IsWieldingArtifact(TArtifact(142)))
+        return 0;
+    if (defender && defender->IsWieldingArtifact(TArtifact(142)))
+        return 2+defender->SSLevel[eSecSkillSiegeBallistics];
+    return 1;
+}
+
+static void transformItem(hero* who,TArtifactSlot slot)
+{
+    type_artifact item=who->get_artifact(slot);
+    if (item.type<7 || item.type>=141 || akArtifactTraits[item.type].m_comboType>=0)
+        return;
+    TArtifact choices[kNumArtifacts];
+    int n=0;
+    for (int i=7; i<141; ++i) {
+        const TArtifactTraits& t=akArtifactTraits[i];
+        if (i!=item.type && !gpGame->reservedArtifactInfo[i] && !t.m_disabled &&
+            t.m_comboType<0 && artifactAllowedInSlot(TArtifact(i),slot))
+            choices[n++]=TArtifact(i);
+    }
+    if (n>0) {
+        TArtifact next=choices[Random(0,n-1)];
+        who->remove_artifact(slot);
+        if (!who->equip_artifact(type_artifact(next),slot))
+            who->equip_artifact(item,slot);
+    }
+}
+
+void dailyRelics(hero* who)
+{
+    if (activeRelic(141) && gpGame->get_current_turn()>1 && who->IsWieldingArtifact(TArtifact(141))) {
+        const int slots[][3]={{9,0,2},{10,3,4},{11,6,7},{12,5,8},{18,1,12}};
+        for (int i=0; i<5; ++i)
+            if (who->get_artifact(TArtifactSlot(slots[i][0])).type==141) {
+                transformItem(who,TArtifactSlot(slots[i][1]));
+                transformItem(who,TArtifactSlot(slots[i][2]));
+            }
+    }
+    if (activeRelic(143) && gpGame->day==1 && who->IsWieldingArtifact(TArtifact(143))) {
+        int types[7], count=0;
+        for (int i=0; i<7; ++i) {
+            int id=who->heroArmy.armies[i];
+            if (unitAvailable(id) && who->heroArmy.numTroops[i]>0)
+                types[count++]=id;
+        }
+        if (count)
+            store(PrayerWeek,types[Random(0,count-1)],(gpGame->get_current_turn()-1)/7+1);
+    }
+}
+
 void gearAuras(combatManager& battle)
 {
+    if (activeRelic(143)) {
+        int week=(gpGame->get_current_turn()-1)/7+1;
+        for (int g=0; g<2; ++g)
+            for (int j=0; j<battle.numArmies[g]; ++j) {
+                army& a=battle.Armies[g][j];
+                if (a.numTroops>0 && unitAvailable(a.armyType) && read(PrayerWeek,a.armyType)==week)
+                    a.SetSpellInfluence(eSpellPrayer,50,eMasteryExpert,NULL);
+            }
+    }
     if (!handles(onGearAuras))
         return;
     for (int side = 0; side < 2; ++side) {

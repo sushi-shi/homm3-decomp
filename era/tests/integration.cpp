@@ -3351,6 +3351,40 @@ static void checkOptions()
     hero* h=gpGame->GetHero(eHeroGem);
     h->initialize(eHeroGem);
     h->playerOwner=0;
+    if (Era::relicAvailable(141)) {
+        check(!akArtifactTraits[141].m_disabled && !akArtifactTraits[142].m_disabled &&
+              !akArtifactTraits[143].m_disabled && !strcmp(akArtifactTraits[141].m_name,"Magic Wand"),
+              "installed WoG relics occupy the three unused slots");
+        check(h->equip_artifact(TArtifact(141),eArtifactSlotMisc1) &&
+              h->equip_artifact(TArtifact(142),eArtifactSlotMisc2) &&
+              h->equip_artifact(TArtifact(143),eArtifactSlotMisc3) &&
+              h->equip_artifact(eArtifactHellstormHelmet,eArtifactSlotHead),"equip the three WoG relics");
+        TestBattle match;
+        combatManager& b=*match.battle;
+        b.Armies[0][0].Init(eCreaturePikeman,3,NULL,0,0,85,1);
+        b.Armies[1][0].Init(eCreaturePikeman,3,NULL,1,0,97,4);
+        b.Heroes[1]=h;
+        h->SSLevel[eSecSkillSiegeBallistics]=eMasteryExpert;
+        check(Era::towerShots(b)==5,"defending arrow scales with Ballistics");
+        b.Heroes[0]=h;
+        check(Era::towerShots(b)==0,"attacker arrow takes precedence");
+        b.Heroes[0]=b.Heroes[1]=NULL;
+        h->heroArmy.Initialize();
+        h->heroArmy.Add(eCreaturePikeman,2,0);
+        gpGame->day=1;
+        Era::dailyRelics(h);
+        Era::gearAuras(b);
+        check(b.Armies[0][0].spellInfluence[eSpellPrayer] &&
+              b.Armies[1][0].spellInfluence[eSpellPrayer],"Monster's Power affects the entire species");
+        gpGame->day=2;
+        Era::dailyRelics(h);
+        check(h->get_artifact(eArtifactSlotHead).type!=eArtifactHellstormHelmet &&
+              h->get_artifact(eArtifactSlotHead).type!=eArtifactNone,"Wand changes the helmet from slot one");
+        gpGame->day=day;
+    } else {
+        check(akArtifactTraits[141].m_disabled && akArtifactTraits[142].m_disabled &&
+              akArtifactTraits[143].m_disabled,"Complete's missing relics remain disabled");
+    }
     h->AddSpell(eSpellSummonBoat);
     h->SetSpellAccess(eSpellCure,false,false);
     bool disabled[kNumSpells],allocated[kNumSpells];

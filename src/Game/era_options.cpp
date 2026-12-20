@@ -18,6 +18,7 @@
 #include "era_options.h"
 #include "era_balance.h"
 #include "era_ranks.h"
+#include "era_gear.h"
 #include "era_bank.h"
 #include "sskilltraits.h"
 #include "spelldefs.h"
@@ -56,8 +57,8 @@ void applyArtifactRules()
     if (!handles(onMapOptions))
         return;
     for (int i=0; i<kNumArtifactTypes; ++i) {
-        if (s_options.artifacts[i]>=0 && (i<146 || s_options.artifacts[i] ||
-                unitAvailable(eCreatureBloodDragon)))
+        if (s_options.artifacts[i]>=0 && (i<141 || s_options.artifacts[i] ||
+                relicAvailable(i) || (i>=146 && unitAvailable(eCreatureBloodDragon))))
             artifactTable[i].m_disabled=s_options.artifacts[i]!=0;
         if (s_options.noAssembly[i])
             artifactTable[i].m_targetCombo=-1;

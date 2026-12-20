@@ -9,7 +9,8 @@ local function ban(e: api.MapOptions, r: api.MapOptionsResult, setting: number)
         return bit32.btest(setting, 2^index)
     end
     for i, item in targets do
-        if active(i-1) then r.artifacts[item] = 1 end
+        if active(i-1) then r.artifacts[item] = 1
+        elseif item >= 141 then r.artifacts[item] = 0 end
     end
     if not e.commanders or active(16) then
         for item = 146, 155 do r.artifacts[item] = 1 end

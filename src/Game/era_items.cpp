@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "artifact.h"
 #include "era.h"
+#include "era_gear.h"
 #include "era_inventory.h"
 #include "state.h"
 #include "spelldefs.h"
@@ -107,6 +108,7 @@ void useSupplies(hero* who, const hero* enemy)
 
 void dailyItems(hero* who)
 {
+    dailyRelics(who);
     if (!handles(onSacrifice))
         return;
     int day = gpGame->get_current_turn();

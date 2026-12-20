@@ -5,6 +5,9 @@ class town;
 class combatManager;
 struct TCreatureTypeTraits;
 namespace Era {
+bool relicAvailable(int id);
+void dailyRelics(hero* who);
+int towerShots(const combatManager& battle);
 void configureGear(bool loading);
 void resetGear();
 void gearChange(hero* who,int item,bool equip);
