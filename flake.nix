@@ -139,7 +139,7 @@
             options+=("-DHOMM3_''${key^^}_EXE=''${exe[$key]:-}")
             if [ -v "exe[$key]" ]; then
               case $key in
-                game) targets+=(Heroes3); built+=(build/src/Game/HEROES3.EXE) ;;
+                game) targets+=(Heroes3); built+=(build/src/Game/H3ERA.EXE) ;;
                 h3maped) targets+=(MapEditor); built+=(build/src/Editor/h3maped.exe) ;;
                 h3ccmped) targets+=(CampaignEditor)
                           built+=(build/src/CampaignEditor/h3ccmped.exe) ;;
@@ -155,30 +155,13 @@
           printf 'Built %s\n' "''${built[@]}"
         '';
 
-      # The game as the original build compiled and linked it, into
-      # build/exact/. Its SHA-256 is the original link's only with the game's
-      # own icon, so it needs your HEROES3.EXE.
-      exact = command "homm3-exact" ''
-          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-            echo "homm3-exact: needs your HEROES3.EXE, whose icon is part of the original image: nix run .#exact -- /path/to/HEROES3.EXE" >&2
-            exit 2
-          fi
-          cmake -S . -B build/exact -G Ninja -DHOMM3_REPRODUCIBLE=ON "''${toolchains[@]}" \
-            -DHOMM3_MSVCRT="$HOMM3_MSVCRT" -DHOMM3_FAKETIME_LIB="$HOMM3_FAKETIME_LIB" \
-            -DHOMM3_GAME_EXE="$(realpath "$1")"
-          cmake --build build/exact --target Heroes3
-          WINEPREFIX="$PWD/build/exact/vc6-wine/prefix" wineserver -k >/dev/null 2>&1 || true
-          sha256sum build/exact/src/Game/HEROES3.EXE
-        '';
     in {
       packages.${system} = {
         default = build;
-        inherit exact;
       };
 
       apps.${system} = {
         default = { type = "app"; program = "${build}/bin/homm3-build"; };
-        exact = { type = "app"; program = "${exact}/bin/homm3-exact"; };
       };
 
       devShells.${system}.default = pkgs.mkShell {

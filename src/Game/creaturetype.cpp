@@ -1,4 +1,5 @@
 #include "creaturetablerows.h"
+#include "expansion.h"
 #include "va.h"
 
 #include <assert.h>
@@ -167,6 +168,10 @@ TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes]
 };
 }
 
+namespace Era {
+TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
+}
+
 const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
 
 // Each single-creature dwelling subtype has its own entry. Several
@@ -280,7 +285,7 @@ int get_dwelling_number(TCreatureType type)
 {
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[type];
     TTownType townType = traits.townType;
-    if (townType == eTownNeutral)
+    if (townType == eTownNeutral || traits.level < 0 || traits.level >= kNumCreatureTypesPerTown)
         return -1;
 
     int creatureIndex = traits.level;
@@ -327,6 +332,82 @@ TCreatureType get_base_creature(TCreatureType type)
         return eCreatureNone;
     TTownType townType = akCreatureTypeTraits[type].townType;
     return gDwellingType[townType][creatureIndex - kNumCreatureTypesPerTown];
+}
+
+// WoG adds 47 contiguous rows after the Arrow Tower. Combat sprite
+// identifiers, zero-based tiers and traits are not numerical columns of
+// CRTRAITS. Both commander sides use the same nine animations. Sound
+// effects come from a corresponding unit in the installed game.
+struct ExpansionUnit {
+    const char* sprite;
+    int sample;
+    int tier;
+    unsigned long flags;
+};
+
+static const ExpansionUnit expansionUnits[] = {
+    { "zm150z.def", 13, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing2 | creatureFreeAttack },
+    { "zm151z.def", 27, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack },
+    { "zm152z.def", 41, 7, creatureAlive | creatureShootingArmy | creatureTwoAttacks | creatureNoMeleePenalty | creatureImmuneToMindSpells | creatureKing3 },
+    { "zm153z.def", 55, 7, creatureAlive | creatureFlyingArmy | creatureKing2 | creatureFreeAttack },
+    { "zm154z.def", 69, 7, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureDoubleWide | creatureFlyingArmy | creatureDragon | creatureKing1 },
+    { "zm155z.def", 83, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack | creatureFreeAttack },
+    { "zm156z.def", 97, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureFlyingArmy },
+    { "zm157z.def", 111, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureShootingArmy | creatureFreeAttack },
+    { "zm158z.def", 131, 7, creatureAlive | creatureImmuneToFireSpells | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureHasExtendedAttack },
+    { "zm159g.def", 61, 2, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureFlyingArmy },
+    { "zm160g.def", 136, 6, creatureAlive },
+    { "zm161g.def", 136, 6, creatureAlive },
+    { "zm162g.def", 136, 6, creatureAlive },
+    { "zm163g.def", 136, 6, creatureAlive },
+    { "zm164gd.def", 114, 4, creatureImmuneToMindSpells | creatureNoMorale | creatureImmuneToFireSpells },
+    { "zm165gd.def", 113, 4, creatureImmuneToMindSpells | creatureNoMorale },
+    { "zm166gd.def", 112, 4, creatureImmuneToMindSpells | creatureNoMorale },
+    { "zm167gd.def", 115, 4, creatureImmuneToMindSpells | creatureNoMorale },
+    { "zm168dg.def", 111, 6, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureDragon },
+    { "zm169zl.def", 9, 4, creatureAlive | creatureShootingArmy | creatureNoMeleePenalty },
+    { "zm170sw.def", 137, 3, creatureAlive | creatureShootingArmy },
+    { "zm171sr.def", 137, 3, creatureAlive | creatureShootingArmy },
+    { "zm172n.def", 53, 5, creatureAlive | creatureDoubleWide },
+    { "zm173m.def", 29, 0, creatureAlive },
+    { "zm174npc.def", 7, 0, creatureAlive | creatureShootingArmy },
+    { "zm175npc.def", 19, 0, creatureAlive | creatureShootingArmy },
+    { "zm176npc.def", 35, 0, creatureAlive | creatureShootingArmy },
+    { "zm177npc.def", 47, 0, creatureAlive | creatureShootingArmy },
+    { "zm178npc.def", 65, 0, creatureUndead | creatureNoMorale | creatureShootingArmy },
+    { "zm179npc.def", 77, 0, creatureAlive | creatureShootingArmy },
+    { "zm180npc.def", 91, 0, creatureAlive | creatureShootingArmy },
+    { "zm181npc.def", 105, 0, creatureAlive | creatureShootingArmy },
+    { "zm182npc.def", 129, 0, creatureAlive | creatureShootingArmy },
+    { "zm192z.def", 15, 2, creatureAlive | creatureShootingArmy | creatureTwoAttacks },
+    { "zm193z.def", 136, 4, creatureAlive | creatureShootingArmy },
+    { "zm194z.def", 99, 3, creatureAlive },
+    { "zm195z.def", 53, 5, creatureAlive | creatureDoubleWide },
+    { "zm196z.def", 65, 7, creatureDragon | creatureDoubleWide | creatureUndead | creatureNoMorale | creatureImmuneToMindSpells }
+};
+
+static void initializeExpansionUnits()
+{
+    TSpreadsheetResource* sheet = ResourceManager::ExpansionSheet("crtraits.txt");
+    if (!sheet)
+        return;
+    if (sheet->GetNumberOfRows() >= 232) {
+        for (int id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+            int row = id + 35;
+            if (sheet->GetNumberOfColumns(row) < 24)
+                continue;
+            const ExpansionUnit& unit = expansionUnits[id - eCreatureSupremeArchangel
+                - (id >= eCreatureCommanderDefender ? kNumTownTypes : 0)];
+            TCreatureTypeTraits& t = g_creatureTypeTraitsStorage[id];
+            t.townType = eTownNeutral;
+            t.level = unit.tier;
+            t.cSamplePrefix = g_creatureTypeTraitsStorage[unit.sample].cSamplePrefix;
+            t.m_sprite_name = unit.sprite;
+            t.attributes = unit.flags;
+            InitializeCreatureTypeTraits(id, sheet->GetRow(row));
+        }
+    }
+    delete sheet;
 }
 
 bool InitializeCreatureTypeTraitsTable()
@@ -416,6 +497,7 @@ bool InitializeCreatureTypeTraitsTable()
         row++;
     }
     ResourceManager::Dispose(traitsSheet);
+    initializeExpansionUnits();
     return true;
 }
 

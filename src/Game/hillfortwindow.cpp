@@ -1,3 +1,5 @@
+#include "era.h"
+#include "era_shop.h"
 #include "text.h"
 #include "va.h"
 
@@ -37,14 +39,14 @@ static const char* const g_upgradeAllIconNames[3] = {
 };
 
 // The share of an upgrade's gold cost the Hill Fort charges, by creature
-// level 0 to 6 (levels 1 to 7): level / 4, never above 1. The window and
+// level 0 to 7 (levels 1 to 8): level / 4, never above 1. The window and
 // the AI scale only the gold; other resources cost the full amount.
-const float hill_fort_discount[7] = {
-    0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f
+const float hill_fort_discount[8] = {
+    0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f, 1.0f
 };
 
-THillFortWindow::THillFortWindow()
-    : heroWindow(50, 50, 652, 348, SAVEBACK)
+THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
+    : heroWindow(50, 50, 652, 348, SAVEBACK), m_visit(visit)
 {
     g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();
@@ -56,7 +58,7 @@ THillFortWindow::THillFortWindow()
         "APhlftBk.pcx",
         0x800));
     Widgets.push_back(new textWidget(
-        0, 20, 652, 348, gQuickViewText[HILL_FORT],
+        0, 20, 652, 348, m_visit ? m_visit->title : gQuickViewText[HILL_FORT],
         "bigfont.fnt",
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new bitmapBorder(
@@ -230,23 +232,25 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-        // Retail bug: an empty slot reads the level from before the traits array.
-        s.m_level = akCreatureTypeTraits[s.m_type].level;
+        int percent = 100;
+        s.m_upgrade = TCreatureType(m_visit ? m_visit->target(currHero, s.m_type, true, percent)
+                                           : Era::hillFort(s.m_type));
+        s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
-        if (gpGame->is_base_creature_type(s.m_type)) {
+        if (s.m_upgrade != eCreatureNone) {
             upgrade_all_valid = true;
             all_upgraded = false;
-            if (s.m_level == 0) {
+            if (m_visit == NULL && s.m_level == 0) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
             } else {
                 get_upgrade_cost(s.m_type,
-                                 gpGame->get_upgraded_creature_type(s.m_type),
+                                 s.m_upgrade,
                                  s.m_count, s.m_cost);
-                s.m_cost[GOLD] = static_cast<int>(
-                    s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
+                float rate = m_visit ? percent / 100.0f : Era::hillRate(currHero, s.m_level);
+                s.m_cost[GOLD] = static_cast<int>(s.m_cost[GOLD] * rate);
                 totalCost[GOLD] += s.m_cost[GOLD];
                 for (int r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {
@@ -312,7 +316,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 BroadcastMessage(msg);
             }
 
-            if (!gpGame->is_base_creature_type(s.m_type)) {
+            if (s.m_upgrade == eCreatureNone) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -417,9 +421,9 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
 
     case UPGRADE_STATE_AFFORDABLE:
         if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0
-            && gpGame->is_base_creature_type(slot[which].m_type)) {
+            && slot[which].m_upgrade != eCreatureNone) {
             TCreatureType upgraded =
-                gpGame->get_upgraded_creature_type(slot[which].m_type);
+                slot[which].m_upgrade;
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
             for (int i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];

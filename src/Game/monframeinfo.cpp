@@ -1,4 +1,5 @@
 #include "creaturetablerows.h"
+#include "expansion.h"
 #include "va.h"
 
 #include <stdlib.h>
@@ -107,6 +108,15 @@ bool InitializeCreatureAnimationTraitsTable()
         ++row;
     }
     ResourceManager::Dispose(sheet);
+    sheet = ResourceManager::ExpansionSheet("cranim.txt");
+    if (sheet) {
+        for (id = eCreatureSupremeArchangel; id <= eCreatureDracolich; ++id) {
+            row = id + 35;
+            if (row < sheet->GetNumberOfRows() && sheet->GetNumberOfColumns(row) >= 24)
+                InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        }
+        delete sheet;
+    }
     return true;
 }
 

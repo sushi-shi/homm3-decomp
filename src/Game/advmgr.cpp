@@ -1,3 +1,8 @@
+#include "era.h"
+#include "era_landmarks.h"
+#include "era_input.h"
+#include "era_ranks.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "text.h"
 #include "va.h"
@@ -1095,6 +1100,9 @@ int advManager::Main(message& msg)
     type_point trigger_point;
 
     if (msg.id != MESSAGE_NONE) {
+        if (!advWindow->chatEdit->focus && gpCurPlayer &&
+            Era::screenInput(Era::AdventureScreen, msg, gpGame->GetCurrHero(), &last_map_hover))
+            return MESSAGE_DISPATCH_CONSUME;
         switch (msg.id) {
         case MESSAGE_WIDGET:
             switch (msg.codeX) {
@@ -1417,9 +1425,15 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         int pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        THeroID hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos >= thisPlayer->numHeroes)
+        int index = advWindow->topHero + pos;
+        if (index >= thisPlayer->numHeroes)
             break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, false, advWindow->topHero, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateHeroLocators(-1, true, true);
+            break;
+        }
+        THeroID hero_id = thisPlayer->heroes[index];
         if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
@@ -1435,7 +1449,15 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
         int pos = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        int town_id = thisPlayer->towns[advWindow->topTown + pos];
+        int index = advWindow->topTown + pos;
+        if (index >= thisPlayer->numTowns)
+            break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateTownLocators(-1, true, true);
+            break;
+        }
+        int town_id = thisPlayer->towns[index];
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
         if (town_id == thisPlayer->currTown) {
@@ -1453,6 +1475,8 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
 
     case TAdventureMapWindow::RADAR_ID:
+        if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && Era::lootReminder(giCurPlayer))
+            break;
         ProcessRadarSelect(msg);
         break;
 
@@ -1460,8 +1484,17 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
     }
 
+    if (msg.codeY == TQuickHeroWindow::PORTRAIT_ID && thisPlayer->currHero >= 0 &&
+        !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+        Era::rankControl(gpGame->GetHero(thisPlayer->currHero), -1, false))
+        return 1;
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && msg.codeY >= BOTTOM_VIEW_ID_FIRST && msg.codeY <= BOTTOM_VIEW_ID_LAST) {
+        if (msg.codeY == TQuickHeroWindow::SPELL_POINTS_ID && thisPlayer->currHero >= 0 &&
+            Era::manaHint(gpGame->GetHero(thisPlayer->currHero), true)) {
+            NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            return 1;
+        }
         NormalDialog((*GameText)[GENERAL_TEXT_STATUS_WINDOW_HELP],
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
@@ -1729,6 +1762,10 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
         if (!bVisible) {
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
         } else {
+            if (!(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS |
+                                   MESSAGE_MODIFIER_ALT)) && gpCurPlayer == player &&
+                Era::dwellingHint(currCell, gpGame->GetCurrHero(), giCurPlayer))
+                return;
             int temp;
             int tempId;
             if (gpCurPlayer == player
@@ -1761,6 +1798,11 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             }
         }
     } else if (bVisible) {
+        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) && Era::divest(currCell)) {
+            ForceNewHover();
+            Reseed(0, 0);
+            return;
+        }
         hero* curr = NULL;
         int bIsMobile = 0;
         playerData* thisPlayer = gpGame->GetLocalPlayer();
@@ -1845,6 +1887,8 @@ void set_pyramid_help(
     char* buffer, const NewmapCell* cell, const hero* current_hero,
     const char* separator)
 {
+    if (Era::landmarkHint(buffer, cell, separator))
+        return;
     strcpy(buffer, gQuickViewText[PYRAMID]);
     if (!cell->is_trigger)
         return;
@@ -2781,6 +2825,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         }
         break;
     }
+    case MARKET_OF_TIME:
     case PYRAMID:
         set_pyramid_help(gText, testCell, currHero, " ");
         break;
@@ -3000,6 +3045,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
     }
 
+    Era::siteHint(testCell, iThisPlayer, false);
     adjuster.restore_cell();
 
     DrawRolloverText(gText);
@@ -5258,6 +5304,14 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
+            if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
+                int id = testCell->GetArtifactIndex();
+                if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {
+                    NormalDialog(akArtifactTraits[id].m_description, NORMAL_DIALOG_POPUP,
+                                 -1, -1, RES_ARTIFACT, id, -1, 0, -1, 0, -1, 0);
+                    return;
+                }
+            }
 
             switch (testCell->type) {
             case NOTHING:
@@ -5840,6 +5894,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             }
             case MINE: {
                 getMineHelpText(gText, testCell, iPlayer, "\n", true);
+                Era::mineHint(testCell->extraInfo);
                 break;
             }
             case MYSTICAL_GARDEN: {
@@ -5931,6 +5986,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 }
                 break;
             }
+            case MARKET_OF_TIME:
             case PYRAMID:
                 set_pyramid_help(gText, testCell, currHero, "\n\n");
                 break;
@@ -6170,6 +6226,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         }
     }
 
+    Era::siteHint(testCell, iPlayer, true);
     if (giDebugLevel > 0) {
         char debugText[100];
         sprintf(debugText, "\n\nX: %3d - Y: %3d - Z: %3d",
@@ -6591,12 +6648,14 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
             / static_cast<float>(count
                                  * akCreatureTypeTraits[id].AI_value);
         const int force_modifier = get_force_modifier(fStrengthRatio);
-        const int creature_join_value = cell->monster_info.disposition;
+        const int creature_join_value = Era::disposition(currHero, cell->monster_info.disposition);
 
         TQuickCreatureWindow::TDisposition disposition;
         if (creature_join_value > force_modifier + diplomacy + like_modifier)
             disposition = TQuickCreatureWindow::Attack;
-        else if (creature_join_value <= diplomacy + like_modifier + 1)
+        else if (creature_join_value <= diplomacy + like_modifier + 1 &&
+                 Era::freeJoin(currHero, cell->monster_info.disposition,
+                               type_point(cellx + map_origin.x, celly + map_origin.y, map_origin.z)))
             disposition = TQuickCreatureWindow::Join;
         else if (creature_join_value <= like_modifier + 2 * diplomacy + 1)
             disposition = TQuickCreatureWindow::JoinPrice;

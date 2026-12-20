@@ -1,0 +1,312 @@
+# Luau mods for Complete
+
+Use a separate installation and a separate save directory. The local
+profile controls new scenarios and reloads. Changing it during a campaign
+can change the rules. Multiplayer, including hot seat, skips all modules.
+Without an adjacent `era.cfg` the game skips the DLL entirely.
+
+The behavioral reference is [ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
+[ports.tsv](ports.tsv) lists each upstream ERM source and Git blob.
+`ported` means the listed behavior is implemented with a game hook.
+`partial` identifies a remaining difference and `pending` has no port yet.
+The inventory counts sources, so one campaign handler can cover 58 rows.
+A port status does not establish parity in a complete play-through. No
+legacy engine, native plugins, binary patches or mod artwork are installed
+by these commands. Keep the original mod distribution for comparison.
+
+## Build from the repository root
+
+Use [the game build](../README.md#build) for `H3ERA.EXE`. The game still
+uses Visual C++ 6. Build the runtime separately with a C++17 compiler and
+[Luau 0.751](https://github.com/luau-lang/luau/releases/tag/0.751)
+at `658989e5a686c2983fc47bbf28c20a4733aef232`. Set `LUAU` to its checkout.
+On Linux these commands use MinGW for 32-bit Windows.
+
+```sh
+cmake -S "$LUAU" -B build/checker -G Ninja -DLUAU_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build/checker --target Luau.Analyze.CLI
+cmake -S era -B build/win32 -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_SYSTEM_PROCESSOR=x86 \
+  -DCMAKE_C_COMPILER=i686-w64-mingw32-gcc -DCMAKE_CXX_COMPILER=i686-w64-mingw32-g++ \
+  -DCMAKE_RC_COMPILER=i686-w64-mingw32-windres
+cmake --build build/win32 --target EraLuau
+python3 era/pack.py --analyzer build/checker/luau-analyze \
+  --output build/src/Game/era.pack --profile build/src/Game/era.example
+cp build/win32/EraLuau.dll build/src/Game/
+```
+
+On Nix, select matching MinGW thread headers and libraries if the compiler
+wrapper does not include them. On Windows choose a 32-bit generator and use
+the host's `luau-analyze.exe`. Scripts are packaged as the exact checked source
+bytes. Repackage every time a script changes.
+
+Copy `H3ERA.EXE`, `EraLuau.dll` and `era.pack` beside the game data.
+Copy `era.example` to `era.cfg` in that folder, then uncomment desired modules.
+Each line names an enabled module and optionally overrides its integer
+setting. Example profile with ten skills per hero and five heroes per player:
+
+```text
+wog_first_money
+es_hero_limit 5
+es_secondary_skills 10
+es_advanced_stones
+quick_savings
+```
+
+For WoG units, supply the pinned mod's `hmm35wog.pac` in `Data` or
+`Mods/WoG/Data`. It is opened read-only when a profile exists. The game
+keeps the original base tables and campaign bitsets, and reads the added
+creature rows and animation timings from the expansion. It uses the mod
+sprites and matching game sounds. The base engine lacks some special
+abilities from the WoG executable. Treat creature tiers, attribute flags
+and the fallback projectile as approximations. Use the same archive with
+saved games that contain expansion units. No artwork is redistributed.
+
+Order is significant. A duplicate or missing module stops profile loading.
+See `era.log` in the working directory for diagnostics. Quick Savings
+uses unmodified S and F5 on the adventure map. The English slots are the
+weekday, `Quick` and the weekday followed by `_End`. These repeat weekly.
+For the Chronicles campaign portraits, supply the matching `Tarnum*.pcx`
+resources in Data. The game keeps its existing portraits when unavailable.
+
+## Playing with the new rules
+
+- `wogify` can place enabled WoG landmarks during map setup. Its optional
+  integer setting scales the original replacement rates in percent. It
+  leaves one source object in each group and requires the destination
+  sprite, mask and a clear footprint. Existing WoG Pyramid subtypes are
+  recognized even with placement off. `wog_mirror` uses the town-selection
+  window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
+  `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
+  needy hero once. The stock Pyramid remains available.
+- `wog_dragonmaster` changes the Dragon Utopia's forces and gold and
+  suppresses guardian morale. Tiers two and three require WoG creatures
+  and retain their original guards and rewards without them.
+
+- `wog_warfare` puts Ballistics, Artillery and First Aid in one slot.
+  Click the skill name to choose which icon appears. A right-click shows
+  all three. `secondary_skills_scrolling` counts them once across pages.
+- `wog_field_hospital` adds temporary tents, casts Cure during tent heals
+  and lends spells to First Aid specialists during combat. `wog_witch_huts`
+  allows learning, upgrading and forgetting a skill. `wog_estates_i` and
+  `wog_estates_ii` stack. Click the Expert Estates label to select a daily
+  resource when eligible. `wog_rampart_dragons` requires the expanded
+  creature table. `wog_conflux_growth` lowers weekly tier seven growth
+  with a Castle.
+- With `wog_dwelling_hint`, right-click allied dwellings to see stocks.
+  `wog_no_free_joining` keeps free offers for compliant creatures and the
+  player who placed a stack. `wog_no_cartographers` replaces map sellers
+  with Covers of Darkness on new maps.
+
+- On the adventure map `quick_savings` binds unmodified S to the weekday
+  slot and F5 to Quick. Keyboard focus in chat keeps both keys for typing.
+- In a single-player scenario with `easy_cheats`, open chat and enter
+  `help` for the aliases. `hero`, `army` and `tile` inspect the current
+  selection. `rem` recalls a command, `rep` runs it again and `mouse`
+  toggles repeating inspections on map clicks. The game applies cheats
+  through its usual handler and keeps its normal cheat tracking. There
+  is no command to evaluate arbitrary code or read process memory.
+
+- In combat, move a Grand Elf one hex for a follow-up action. That move
+  spends one of its two shots. With a Mighty Gorgon active, Esc toggles
+  ranged Death Stare. Hover a target to see predicted damage and kills.
+  An injured Arch Devil or Hell Baron can select a living ally to sacrifice.
+- Monsters can offer resources after a victory or a peaceful release. Use
+  the numbered choices to collect once, skip, or remember a choice. A
+  right-click on the minimap restores the question. The default release
+  experience follows difficulty. `es_letting_go 70` awards 70% on every
+  difficulty before Learning.
+- An owned external dwelling offers upgrades to creatures it sells. Its
+  dialog uses the normal upgrade controls. A negotiated discount affects
+  gold only. On meeting, two heroes with the same owner can exchange
+  Scholar experience while both have movement remaining.
+- Shift-click a primary skill to spend stored points. Peons converts troops
+  from the town garrison to a permanent daily income. Its window asks
+  separately about each stack.
+- Click the income figure in a town with a Marketplace to open the bank.
+  The Leprechaun bank can fund construction, pay a cash advance and
+  provide emergency gold. Interest and payments are separate per resource.
+  Use `wog_bank` for transfers and simple loans or `wog_bank 0` for transfers
+  alone. The Leprechaun bank takes precedence when both provide loans.
+  Finishing a loan clears its daily payment, including after the last
+  scheduled installment.
+
+- `es_battle_experience` enables stack ranks. Control-click an army slot
+  on the hero screen to equip a Warlord's Banner or inspect rank. Control
+  plus right-click takes it back. With `wog_banner_orders`, Control-click
+  the hero portrait to set, save or recall orders for all equipped banners.
+  Orders and experience follow individual stacks in hero and town armies.
+  The two rank modifiers require the battle experience module.
+
+- `es_remagic` changes the spell table, including the levels of spells
+  on scrolls. Its numeric data is in [remagic_data](scripts/remagic_data.luau).
+  Put `ERA Scripts.pac` in Data or Mods/ERA Scripts/Data for updated names
+  and descriptions. Without WoG units, the summoning spells apply the same
+  hit-point budget to the original elementals. Use a new scenario to see
+  the changed starting hero stats.
+
+- `es_third_class` offers up to three secondary skills and awards one
+  primary point directly. It takes precedence over custom primary banking.
+  Right-click a choice for its description. Escape accepts the first offer.
+  Its optional number sets the chance of a faction and class skill, 20
+  percent by default.
+
+- `es_mortal_heroes` replaces a hero after a defeat. Retreating or
+  surrendering preserves the hero. Promotions, specialty, spellbook,
+  army and skill state are rebuilt before the hero can return. The new
+  specialty travels with a campaign crossover hero. A replacement has
+  the normal portrait and a generated specialty label.
+
+- `es_bounty_hunting` can add a renegade starting on day eight. The
+  notice reveals the area around the hero. Defeating the outlaw offers
+  a choice between recruitment and a gold reward if a hero slot and the
+  original map square are free. The bounty expires on taking a town.
+
+- `es_achievements` adds fifteen hero achievements. Right-click a portrait
+  on the hero or exchange screen to see progress, effects and the hero's
+  biography. An achievement starts helping on the next visit. The first
+  treasure and collector ranks require three chests and five piles.
+
+- `es_nightly_scouting` plants hidden events at the start and makes one
+  placement attempt per player turn from day two. The hero's square and
+  four neighbors are searched first. Each Scouting level, Speculum and
+  Spyglass adds four squares. A declined offer disappears. An unaffordable
+  one stays. Shift-click the portrait to control hired Assassins.
+
+### Reference differences
+
+The original 2.306 script often makes more specific choices than its
+tooltip. Balanced Starting Army starts with 4,000 fight value before
+machines. Its shared startup rule selects maps in `random_maps` and
+leaves authored and campaign armies unchanged. The Halfling
+script comments out the test for incapacitation. This port follows those
+two rules. It keeps generated monster stacks in the map's
+representable range of 1 to 4,095. Size-limited Cities credits excess AI
+recruits to Peons when both are active, fixing a self-comparison and a
+stale income key. A released stack grants the stated experience even if
+the releasing hero already commands that creature.
+
+Achievement rewards follow the script thresholds and the active hero's
+own rank. The Witcher affects enemies, the Slayer cancels the attack
+including its approach, and the siege bonus grants one extra catapult
+action per round. Quick AI simulation can award ranks, but uses the
+game's aggregate combat model for the battle itself.
+
+Nightly Scouting uses game dialogs with exact offer terms. Instructors
+require stack experience. A ghost takes the stated mana cost from AI
+heroes too. A successful rescue pays for each survivor or allows the
+unharmed group to join. The graphical battles and animations need manual
+testing in an installation with the game's assets.
+
+Starting a Tyrant game adds an AI only if there is both a free computer
+seat and a neutral town. Captured garrisons keep their troops. Hidden
+Enemies never replaces a human seat or assigns an occupied deployment
+tile. A turn countdown is signed in this game, so the hidden invader's
+initial allowance caps at 127. Enemies share their first available team.
+The darkness object protects a hero for two calendar days, once per site
+per week. Darkness Dragons use the same Visions query as Rogues.
+Skeleton guards use the ordinary battle screen and reinforcement calls.
+The transformed sites retain their object index and trigger square.
+
+With Sacrifice enabled, Ctrl-click a worn artifact or backpack slot from
+the hero or exchange screen. A banner adds movement on the following
+mornings. The randomizer uses the 2.306 INI defaults. Set its profile
+number to 0, 1, 2 or 3 to choose the starting skill rule. Other rates are
+at the top of [the module](scripts/es_randomizer.luau). Restrictions use
+the WoG visit table. If an equipment curse needs to displace an artifact,
+the item enters the backpack. The curse skips that lock if the pack is
+full. A displaced artifact stays in the pack when the seal expires.
+Random growth is drawn once, paired by dwelling and saved per creature.
+
+Dragon Towns offers a Castle and third-level Mage Guild to a human hero
+after clearing or revisiting a Dragon Utopia. It checks the castle's
+blocking mask and at least one open approach from the south. The native
+town initializer handles ownership, buildings, spells and garrison.
+The new town uses its faction's normal castle appearance. Decorative
+stump and log placement is omitted.
+
+Battle Experience uses the limit plus the extra rank-eleven experience,
+as in option 736. It updates after an attack resolves, before the next
+action. Instant AI versus AI resolution has no attack events. The optional
+WoG table supplies per-creature stat bonuses, shots, spell charges,
+retaliations and the native creature flags. Extra abilities implemented
+by WoG plugins are outside this table reader. Without the table, the game
+uses interpolated tier bonuses and 5% health per rank. A merge of two
+equipped stacks keeps the destination order and both banners. Each
+Control plus right-click takes back a single banner. Individual town slots retain their own experience even when a
+defender wins with several surviving stacks.
+
+Only gameplay outcomes, thresholds and displayed text are compared in the
+headless checks. UI layout, animations, sounds and the global random draw
+order can differ. The comparison suite does not execute the old ERM engine.
+
+## Writing a module
+
+`onWorldReady` runs after starting or loading a map. `onBattleSetup`
+runs with the armies in place. `onScreenInput` reports the screen,
+virtual key (see `keys.luau`), widget, coordinates and current modifiers.
+Set `result.consume` to stop the game handling a message. Snapshots live
+for one call, so a nested dialog has independent input state. Constants
+for game IDs live in `ids.luau` and `game_ids.luau`.
+
+`framework.luau` includes the release's number and creature-count
+formatters, bit fields, deterministic seed and draw functions and collection
+helpers. The caller owns the seed. For example, `seed, result = f.draw(seed,
+1, 6)` returns a new seed and one roll from 1 to 6. Use Luau tables,
+`table.move`, `table.clone`, closures and typed records for the old variable,
+array and pointer APIs. Packages, profiles, assignments and save records
+belong to the game host. Scripts have no file-management, code-patching,
+native-call or unrestricted process-memory access.
+
+Use a `--!strict` file in [scripts](scripts) that exports named event
+functions. See [First Money](scripts/wog_first_money.luau) and
+[Advanced Stones](scripts/es_advanced_stones.luau). Each handler gets a
+read-only view, the accumulated result for this event, and an optional
+profile setting. Game IDs start at zero. Arrays expose their full fixed
+range. A library may use `--@library` on the second line. Import package
+libraries with `require("./name")`. Use `--@setting 5` for a default of 5.
+
+[schema.py](schema.py) generates the [SDK](scripts/api.luau), game records,
+VM field descriptions and schema ID. Refresh the checked-in SDK with
+`python3 era/schema.py build/era --sdk` after changing the schema, then
+rebuild both targets and the package. Keep new input and output types
+specific to the event. The VM has no game pointers, filesystem or
+arbitrary code loader. The game validates authority and commits changes.
+A failed event discards all handlers' result edits. Each enabled module
+has its own VM and imports. Keep simulation state in game objects since
+VM locals are recreated on load. The native save adapter also provides
+stable indexed fields for per-tile and per-entity data. It writes a sorted,
+versioned trailer after the recorded events when at least one field is set.
+A stock save begins with an empty set of fields. The standard library is restricted and
+there are VM memory and interrupt budgets. Compiler and native function
+costs are outside the interrupt budget. Only run trusted local sources.
+
+## Verification without the game UI
+
+```sh
+cmake -S era -B build/runtime -G Ninja -DLUAU_SOURCE="$LUAU" -DCMAKE_BUILD_TYPE=Release
+cmake --build build/runtime --target EraSpec
+python3 era/tests/check.py build/runtime/EraSpec build/src/Game/era.pack
+python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
+  "$ERA_2306" --cases 1024 --seed 2306
+cmake --build build --target EraIntegration
+cp build/src/Game/EraLuau.dll build/src/Game/era.pack build/integration/
+cp era/tests/core.cfg build/integration/era.cfg
+# Optional integration with the installed game's real statistics and English text
+python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
+# Optionally put the WoG archive in build/integration/Tables as well.
+(cd build/integration && wine EraIntegration.exe)
+```
+
+`ERA_2306` is a checkout of the pinned project with its scripts, language
+and configuration files intact. The seeded suite checks source blob IDs,
+extracts reference values and compares runtime results on generated inputs.
+[The integration test](tests/integration.cpp) links the game objects with a
+console entry point and delays media DLL loading. With the optional tables it
+also checks combinations of creature, hero and artifact rules, UI text, allied
+AI transfers and table restoration across scenarios. It exercises the real
+VC6 game types and compressed player serializer. It does not launch a map
+or drive the graphical interface.
+
+The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
+sources. The DLL links Luau under its [license](licenses/Luau.txt).

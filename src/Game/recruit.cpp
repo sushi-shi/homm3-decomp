@@ -1,5 +1,7 @@
+#include "era_shop.h"
 #include "text.h"
 #include "va.h"
+#include "era_input.h"
 #include "includes.h"
 
 #include <stdio.h>
@@ -72,6 +74,7 @@ void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
     int resource;
     for (resource = 0; resource < static_cast<int>((NUM_RESOURCES * sizeof(resCost[0])) / sizeof(resCost[0])); ++resource)
         resCost[resource] = akCreatureTypeTraits[monId].cost[resource];
+    resCost[GOLD] = Era::Recruitment::gold(resCost[GOLD]);
 }
 
 void RecruitSliderCallback(int state, heroWindow* parent_window)
@@ -638,6 +641,8 @@ int ExitRecruitUnit(message& msg)
 // inspect it. Right-click previews any card without changing the order.
 int recruitUnit::Main(message& msg)
 {
+    if (Era::screenInput(Era::RecruitScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     if (g_turnDuration.IsExpired()) {
         return ExitRecruitUnit(msg);
     }

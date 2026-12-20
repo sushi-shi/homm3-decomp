@@ -61,13 +61,17 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    sprintf(gText, "%s +1", gStatNames[gained_skill]);
+    if (gained_skill >= 0)
+        sprintf(gText, "%s +1", gStatNames[gained_skill]);
+    else
+        sprintf(gText, "Shift-click a primary skill to spend points.");
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    Widgets.push_back(new iconWidget(
-        174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill,
-        0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+    if (gained_skill >= 0)
+        Widgets.push_back(new iconWidget(
+            174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill,
+            0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     if (second_choice != -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],

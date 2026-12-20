@@ -1,3 +1,13 @@
+#include "era.h"
+#include "era_battle.h"
+#include "era_skills.h"
+#include "era_landmarks.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_mortality.h"
+#include "era_ranks.h"
+#include "era_sites.h"
 #include "va.h"
 #include "DC_precompiledheaders.h"
 
@@ -767,6 +777,7 @@ void combatManager::FreeIcons()
 // adds two towers with half as many archers each, rounded up.
 void combatManager::LoadArmies(bool is_surrounded)
 {
+    Era::resetRanks();
     // A formation maps the occupied slots to starting rows.
     // A surrounded army uses fixed hexes instead. With seven stacks,
     // the attackers A start inside the defenders D.
@@ -837,6 +848,8 @@ void combatManager::LoadArmies(bool is_surrounded)
                 }
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
+                Era::guard(thisArmy);
+                Era::prepareRank(thisArmy, group);
                 thisArmy.LoadResources();
                 placed++;
             }
@@ -859,8 +872,9 @@ void combatManager::LoadArmies(bool is_surrounded)
                     placed++;
                 }
             }
-            if (combatHero->IsWieldingArtifact(eArtifactFirstAidTent)) {
-                Armies[side][placed].Init(eCreatureFirstAidTent, 1,
+            int tents = Era::tentCount(combatHero);
+            if (tents) {
+                Armies[side][placed].Init(eCreatureFirstAidTent, tents,
                                           combatHero, side, placed,
                                           side ? RIGHT_FIRSTAID_GRIDINDEX
                                                : LEFT_FIRSTAID_GRIDINDEX,
@@ -903,6 +917,12 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::battleAuras(*this);
+    Era::castPrayers(*this);
+    Era::battleMerits(*this, map_point);
+    Era::joinBattle(*this);
+    Era::battleSetup(*this, map_point, combatTown ? combatTown->id : -1,
+                     fortificationLevel > eFortificationNone);
 }
 
 // The army's handles release their own resources. Only the sound needs
@@ -1183,6 +1203,7 @@ void combatManager::UpdateArmyGroup(int whichSide)
                 current.numTroops;
         }
     }
+    Era::syncRanks(*ArmyGroups[whichSide]);
 }
 
 // Each hex's box in pixels, from its upper left corner. Even rows start
@@ -1337,7 +1358,7 @@ const char* combatManager::GetBackgroundName()
 
     iCombatCycleType = 1;
     combatFringe = -1;
-    return background;
+    return Era::battlefield(*this, map_point, background);
 }
 
 int combatManager::GetGridIndex(int x, int y) const
@@ -1427,7 +1448,7 @@ void combatManager::CheckApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (SRandom(1, 24) > stack->GetMorale(true))
+    if (SRandom(1, 24) > Era::fortune(stack->GetMorale(false)))
         return;
     stack->sMonInfo.attributes &= ~creatureDone;
     stack->sMonInfo.attributes |= creatureMorale;
@@ -1449,7 +1470,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
     if (group < 0 || index < 0)
         return 0;
     army* stack = &Armies[group][index];
-    if (SRandom(1, 12) > -stack->GetMorale(true))
+    if (SRandom(1, 12) > -Era::fortune(stack->GetMorale(false)))
         return 0;
     // Computer players escape one in four bad morale rolls.
     if (!IsHuman[group] && SRandom(1, 4) == 1)
@@ -3332,7 +3353,7 @@ bool combatManager::check_moat_damage(
     if (isWalking)
         stack->stop_sample(army::WALK_SAMPLE);
 
-    int damage = g_moatDamage[combatTown->townType];
+    int damage = Era::siegeDamage(Heroes[1], g_moatDamage[combatTown->townType], true);
     if (!damage)
         return false;
     int killed = stack->Damage(damage);
@@ -3388,11 +3409,13 @@ void combatManager::LootDeadHero(int side,
             && artifact.type != eArtifactHolyGrail
             && artifact.type != eArtifactSpellbook
             && artifact.type != eArtifactCatapult
-            && artifact.type != eArtifactBallista
-            && artifact.type != eArtifactAmmoCart
-            && artifact.type != eArtifactFirstAidTent) {
-            if (!winningHero->GiveArtifact(artifact, true, false))
+            && (Era::captureMachines() || artifact.type < eArtifactBallista
+                || artifact.type > eArtifactFirstAidTent)) {
+            if (!winningHero->GiveArtifact(artifact, true, false)) {
+                if (artifact.type >= eArtifactBallista && artifact.type <= eArtifactFirstAidTent)
+                    continue;
                 return;
+            }
             dead->remove_artifact(TArtifactSlot(slot));
             looted_artifacts.push_back(artifact);
         }

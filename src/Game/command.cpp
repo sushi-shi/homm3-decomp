@@ -1,3 +1,11 @@
+#include "era.h"
+#include "era_battle.h"
+#include "era_skills.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_ranks.h"
+#include "era_sites.h"
 #include "terrain.h"
 #include "va.h"
 
@@ -623,6 +631,8 @@ bool combatManager::is_computer_action(const army* currentArmy) const
 
 int combatManager::ProcessCombatMsg(message& msg)
 {
+    if (Era::screenInput(Era::BattleScreen, msg, unsigned(currControl) < 2 ? Heroes[currControl] : NULL))
+        return MESSAGE_DISPATCH_CONSUME;
     int gridIndex;
     int mouseX = msg.mouseX;
     int mouseY = msg.mouseY;
@@ -659,7 +669,15 @@ int combatManager::ProcessCombatMsg(message& msg)
                 mainWindow->m_creatureSubWindows[2]->UnShow();
                 mainWindow->m_creatureSubWindows[3]->UnShow();
                 DrawFrame(true, false, false, 0, true, false);
-                DoCommand(combatCommand);
+                if (!InPlacementPhase && ValidHex(lastCellIndex) &&
+                    Era::stackAction(get_current_army(), cell[lastCellIndex].get_army(),
+                                     false, false, NULL)) {
+                    giNextAction = COMBAT_ACTION_STACK_ABILITY;
+                    giNextActionGridIndex = lastCellIndex;
+                    giNextActionExtra = -1;
+                } else {
+                    DoCommand(combatCommand);
+                }
                 break;
             }
             break;
@@ -874,13 +892,25 @@ int combatManager::ProcessCombatMsg(message& msg)
         if (combatCommand != lastCommand
                 || (combatCommand == SELECT_ATTACK && pointerChanged)) {
             lastCommand = combatCommand;
-            CombatMessage(combatCommand);
+            std::string action;
+            if (!InPlacementPhase && ValidHex(gridIndex) &&
+                Era::stackAction(get_current_army(), cell[gridIndex].get_army(), false, false, &action)) {
+                gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
+                mainWindow->combat_message(action.c_str(), false, false);
+            } else {
+                CombatMessage(combatCommand);
+            }
         }
         return MESSAGE_DISPATCH_CONSUME;
     }
 
     case MESSAGE_KEY_DOWN:
         switch (msg.codeX) {
+        case KEYCODE_ESCAPE:
+            if (gbThisNetHasControl && !InPlacementPhase && giNextAction == COMBAT_ACTION_NONE &&
+                Era::toggleMode(get_current_army()))
+                ResetMouse();
+            break;
         case KEYCODE_F5:
             SetCombatViewArmy(
                 (gConfig.iCombatViewArmy + 1) % 3);
@@ -953,6 +983,8 @@ int combatManager::ProcessCombatMsg(message& msg)
 void combatManager::ResetRound()
 {
     turn_number++;
+    if (!InPlacementPhase && turn_number == 1)
+        Era::summonKarma(*this);
     if (InPlacementPhase && is_computer_action()
             && (!any_action_taken || turn_number >= 3)) {
         end_placement();
@@ -988,6 +1020,9 @@ void combatManager::ResetRound()
 
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
+    Era::resetAssassins();
+    if (!InPlacementPhase)
+        Era::nextRound(*this);
 
     for (TObstacle* iter = Obstacles.begin(); iter != Obstacles.end();
             ++iter) {
@@ -1500,7 +1535,8 @@ void combatManager::DoVictory(int winningGroup)
                 akCreatureTypeTraits[skeleton_type].hitPoints;
             bool anythingDied = false;
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
-                army* stack = &Armies[iLastAliveSideIndex][slot];
+                int casualties = Era::raiseOwnDead() ? winningGroup : iLastAliveSideIndex;
+                army* stack = &Armies[casualties][slot];
                 if (stack->armyType != eCreatureNone) {
                     int killed = stack->origNumTroops - stack->numTroops;
                     if (killed > 0) {
@@ -1982,6 +2018,17 @@ bool combatManager::process_move_then_attack(message& msg)
     int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
+    army* meleeTarget = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
+    int opposingValue = Era::fightValue(1 - current_army->group);
+    int attackingValue = Era::fightValue(current_army->group);
+    std::string notice;
+    if (Era::meleeAction(current_army, notice) && !IsQuickCombat()) {
+        if (!notice.empty())
+            mainWindow->combat_message(notice.c_str(), true, false);
+        SAMPLE2 rage = LoadPlaySample("FRENZY.wav");
+        SpellEffect(eSpellEffectFrenzy, current_army, 100, false);
+        WaitEndSample(rage, -1);
+    }
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
         if (current_army->move_to(giNextActionExtra, false)) {
@@ -1996,11 +2043,11 @@ bool combatManager::process_move_then_attack(message& msg)
     }
 
     current_army->sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(current_army, meleeTarget);
+    Era::rewardAction(current_army, opposingValue, meleeTarget, attackingValue);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
-            && (current_army->armyType == eCreatureHarpy
-                || current_army->armyType
-                       == eCreatureHarpyHag)
+            && Era::fliesBack(current_army->armyType)
             && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()) {
         current_army->move_to(oldGridIndex, false);
@@ -2030,10 +2077,12 @@ void combatManager::process_first_aid(army* current_army)
 
     hexcell* targetCell = &cell[giNextActionGridIndex];
     army* targetArmy = targetCell->get_army();
-    int healed = SRandom(
-        1, static_cast<int>(
-               current_army->get_controller()->GetFirstAidFactor()
-               * 25.0f));
+    hero* healer = current_army->get_controller();
+    int low = 1;
+    int high = healer ? static_cast<int>(healer->GetFirstAidFactor() * 25.0f) : 25;
+    Era::cure(targetArmy, healer, current_army->numTroops);
+    Era::tentHealing(healer, current_army->numTroops, low, high);
+    int healed = SRandom(low, high);
     healed = min(healed, targetArmy->residualDamage);
     targetArmy->residualDamage -= healed;
     current_army->sMonInfo.attributes |= creatureDone;
@@ -2099,7 +2148,32 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         return 1;
     }
 
+    if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
+        Era::reinforce(currentArmy);
+    if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
+            giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK) && Era::fear(currentArmy)) {
+        any_action_taken = true;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+    }
+    if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MOVE ||
+        giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK || giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
+        giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() && Era::autoAction(currentArmy)) {
+        any_action_taken = true;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+    }
+
     switch (giNextAction) {
+    case COMBAT_ACTION_STACK_ABILITY:
+        ResetCyclingCreatures();
+        if (ValidHex(giNextActionGridIndex) && Era::stackAction(currentArmy,
+                cell[giNextActionGridIndex].get_army(), false, true, NULL)) {
+            currentArmy->sMonInfo.attributes |= creatureDone;
+            any_action_taken = true;
+            iReturn = 1;
+        }
+        ResetCycleTimers();
+        break;
+
     case COMBAT_ACTION_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
@@ -2110,10 +2184,12 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCycleTimers();
         break;
 
-    case COMBAT_ACTION_ARMY_MOVE:
+    case COMBAT_ACTION_ARMY_MOVE: {
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->move_to(giNextActionGridIndex, true);
+        bool maneuver = !InPlacementPhase && Era::maneuver(currentArmy, giNextActionGridIndex,
+                                                            !is_computer_action());
+        bool reached = currentArmy->move_to(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
@@ -2121,15 +2197,30 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             ResetMouse();
             return 2;
         }
-        CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
+        if (maneuver && reached && currentArmy->numTroops > 0 && !currentArmy->IsIncapacitated()) {
+            currentArmy->eraManeuver = true;
+            currentArmy->sMonInfo.attributes &= ~creatureDone;
+            currentArmy->sMonInfo.attributes |= creatureMorale;
+            UpdateGrid(0, 1);
+        } else {
+            CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
+        }
         iReturn = 1;
         ResetCycleTimers();
         break;
+    }
 
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->attack_hex(giNextActionGridIndex, true);
+        {
+            army* target = ValidHex(giNextActionGridIndex) ? cell[giNextActionGridIndex].get_army() : NULL;
+            int opposing = Era::fightValue(1 - currentArmy->group);
+            int attacking = Era::fightValue(currentArmy->group);
+            Era::shootThrough(currentArmy, giNextActionGridIndex);
+            currentArmy->attack_hex(giNextActionGridIndex, true);
+            Era::rewardAction(currentArmy, opposing, target, attacking);
+        }
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
             gbProcessingCombatAction = 0;
@@ -2148,7 +2239,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_CAST_SPELL:
         any_action_taken = true;
         ResetCyclingCreatures();
-        currentArmy->cast_spell(giNextActionGridIndex);
+        {
+            int opposing = Era::fightValue(1 - currentArmy->group);
+            currentArmy->cast_spell(giNextActionGridIndex);
+            Era::rewardAction(currentArmy, opposing, NULL, 0);
+        }
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
@@ -2241,7 +2336,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         any_action_taken = true;
         currentArmy->AttackWall(giNextActionGridIndex);
-        currentArmy->sMonInfo.attributes |= creatureDone;
+        if (!Era::catapultBonus())
+            currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();

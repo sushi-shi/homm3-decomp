@@ -1,3 +1,7 @@
+#include "era.h"
+#include "era_input.h"
+#include "era_ranks.h"
+#include "era_bank.h"
 #include "prefs.h"
 #include "text.h"
 #include "va.h"
@@ -1069,6 +1073,12 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, INCOME_TEXT_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
+    if (*Era::workerButton())
+        Widgets.push_back(new textWidget(
+            163, 413, 64, 18, Era::workerButton(), "smalfont.fnt",
+            font::HEADING, PEONS_ID,
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+
     static const POINT bonus_location[8] = {
         { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
         { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
@@ -1640,7 +1650,7 @@ void townManager::SetupTown(bool fade)
     g_turnDuration.Pause();
     currTown->update_shipyard();
 
-    sprintf(gText, gpGame->GetTownName(currTown->id));
+    strcpy(gText, gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = TTownScreenWindow::TOWN_NAME_ID;
     msg.extra = reinterpret_cast<int>(gText);
@@ -1909,7 +1919,7 @@ void townManager::SetArmyCommand(int splitEnabled, bool join_dialog)
 {
     command = -1;
     bool restricted = false;
-    if (srcStrip->m_group->GetNumArmies() == 1) {
+    if (!Era::unarmedSpeed() && srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
                 if (destStrip != srcStrip)
@@ -2002,6 +2012,10 @@ void townManager::SetCommandAndText(message& msg)
 
     command = -2;
     switch (code) {
+    case TTownScreenWindow::TOWN_NAME_ID:
+        if (!Era::nameHint(Era::TownName, currTown->playerOwner, currTown->cName.c_str(), townText))
+            townText[0] = 0;
+        break;
     case DIALOG_RETURN_CLOSE:
         strcpy(townText, cTownCommand[8]);
         break;
@@ -2233,8 +2247,14 @@ void townManager::SetCommandAndText(message& msg)
         else
             strcpy(townText, "");
         break;
+    case TTownScreenWindow::PEONS_ID:
+        strcpy(townText, Era::workerButton());
+        break;
     case TTownScreenWindow::INCOME_TEXT_ID:
-        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
+        if (Era::bank() || Era::transfers())
+            strcpy(townText, "Daily income. Click for the bank and resource transfers.");
+        else
+            strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     default:
         strcpy(townText, "");
@@ -4159,6 +4179,8 @@ int ExitTownManager(message& msg)
 // A click on a building uses the hotspot under the mouse.
 int townManager::Main(message& msg)
 {
+    if (Era::screenInput(Era::TownScreen, msg))
+        return MESSAGE_DISPATCH_CONSUME;
     char cTemp[400];
     int exitFlag = 0;
     int rightClick;
@@ -4227,6 +4249,27 @@ int townManager::Main(message& msg)
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
+            case TTownScreenWindow::INCOME_TEXT_ID:
+                if ((Era::bank() || Era::transfers()) && msg.codeX == widget::WIDGET_SELECT) {
+                    Era::office(*currTown);
+                    RedrawTownScreen();
+                }
+                break;
+            case TTownScreenWindow::PEONS_ID:
+                if (Era::workers(*currTown, msg.codeX == widget::WIDGET_RIGHT_SELECT))
+                    RedrawTownScreen();
+                break;
+            case TTownScreenWindow::TOWN_NAME_ID: {
+                std::string name;
+                if (msg.codeX == widget::WIDGET_SELECT && !gpInputManager->GetCurrQuals()
+                    && Era::rename(Era::TownName, currTown->playerOwner, currTown->cName.c_str(), name)) {
+                    currTown->cName = name;
+                    townWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, TTownScreenWindow::TOWN_NAME_ID,
+                                                 reinterpret_cast<int>(currTown->cName.c_str()));
+                    DrawTown(1, 1, false);
+                }
+                break;
+            }
             case DWELLING_0_ID:
             case DWELLING_1_ID:
             case DWELLING_2_ID:
@@ -4310,7 +4353,10 @@ int townManager::Main(message& msg)
             case MAGE_GUILD5_ID:
                 if (rightClick)
                     goto buildingPopup;
-                else {
+                else if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS)
+                         && Era::study(*currTown)) {
+                    RedrawTownScreen();
+                } else {
                     handle_mage_guild_click();
                     currTown->GiveSpells(NULL);
                     RedrawTownScreen();
@@ -4877,14 +4923,14 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
                              destStrip->m_thisHero, NULL, 0x77, 0x14,
                              !castleOpen
                                  && (destStrip != heroStrip
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
             gpGame->ViewArmy(*destStrip->m_group, destIndex,
                              destStrip->m_thisHero, currTown, 0x77, 0x14,
                              !castleOpen
                                  && (!destStrip->m_thisHero
-                                     || destStrip->m_group->GetNumArmies() > 1),
+                                     || Era::unarmedSpeed() || destStrip->m_group->GetNumArmies() > 1),
                              false);
             townBank->Update(true, true);
         }
@@ -4910,6 +4956,8 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
             if (i < armyGroup::ARMY_GROUP_SLOT_COUNT)
                 destIndex = i;
         }
+        Era::splitRanks(*srcStrip->m_group, srcIndex, *destStrip->m_group, destIndex,
+                        destStrip->m_group->numTroops[destIndex] + srcStrip->m_group->numTroops[srcIndex]);
         destStrip->m_group->numTroops[destIndex]
             += srcStrip->m_group->numTroops[srcIndex];
         srcStrip->m_group->armies[srcIndex] = eCreatureNone;
@@ -5019,7 +5067,7 @@ void townManager::MoveHeroFromGarrison()
     if (!gpCurPlayer->IsLocalHuman())
         return;
 
-    if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (player->numHeroes >= Era::maxHeroes()) {
         std::string msg;
         msg = format_string((*GameText)[GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT], player->numHeroes);
         NormalDialog(msg.c_str(),
@@ -5684,8 +5732,8 @@ void TTavernWindow::SetRolloverText(int codeY)
             if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
                 strcpy(gText, cTavernInfo[0]);
             } else if (gpCurPlayer->numHeroes
-                       == playerData::HERO_SLOT_COUNT) {
-                sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
+                       >= Era::maxHeroes()) {
+                sprintf(gText, cTavernInfo[1], Era::maxHeroes());
             } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != -1) {
                 strcpy(gText, cTavernInfo[2]);
@@ -5802,7 +5850,7 @@ int TTavernWindow::WindowHandler(message& msg)
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
                         VideoPause();
-                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, true);
+                        HeroView(thisPlayer->recruits[m_selectedRecruit], 1, 0, !Era::tavernPreview());
                         VideoResume();
                     }
                 }
@@ -5924,7 +5972,7 @@ static bool DoTavern()
     }
 
     if (player->resources[GOLD] < gHeroGoldCost || g_tavernRecruit == NULL
-        || player->numHeroes >= playerData::HERO_SLOT_COUNT
+        || player->numHeroes >= Era::maxHeroes()
         || (g_tavernOnMap == 0
             && gpTownManager->currTown->occupyingHero != -1)) {
         msg.codeX = widget::WIDGET_SET_STATUS;

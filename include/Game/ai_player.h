@@ -227,7 +227,7 @@ public:
                            bool exact) const = 0;
 };
 
-extern std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
+extern std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifactTypes];
 
 // The effect kind tells the initializer how many arguments to consume.
 enum EArtifactEffectKind {

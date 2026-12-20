@@ -1,0 +1,2022 @@
+// Console entry point linked against the same objects as H3ERA.EXE. No
+// graphics, audio, control-panel or campaign archives are needed here.
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "gzfile.h"
+#include "netgame.h"
+#include "town.h"
+#include "mapcell.h"
+#include "findpath.h"
+#include "era.h"
+#include "message.h"
+#include "era_input.h"
+#include "era_skills.h"
+#include "era_landmarks.h"
+#include "era_battle.h"
+#include "era_sites.h"
+#include "initialize.h"
+#include "era_randomizer.h"
+#include "era_inventory.h"
+#include "era_bank.h"
+#include "era_magic.h"
+#include "era_classes.h"
+#include "era_mortality.h"
+#include "herotraits.h"
+#include "era_ranks.h"
+#include "era_factions.h"
+#include "era_events.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "cmbtmgr.h"
+#include "csprite.h"
+#include "era_shop.h"
+#include "recruit.h"
+#include "army.h"
+#include "message.h"
+#include "../state.h"
+#include "textresource.h"
+#include "resourcemanager.h"
+#include "herotraits.h"
+#include "herospec.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "monframeinfo.h"
+#include "era_creatures.h"
+bool InitializeCreatureAnimationTraitsTable();
+#include "sskilltraits.h"
+#include "spelldefs.h"
+#include <limits.h>
+#include <stdio.h>
+#include <string.h>
+
+static int checks, failures;
+
+static void check(bool result, const char* message)
+{
+    ++checks;
+    printf("Checking %s\n", message);
+    if (!result) {
+        ++failures;
+        printf("FAIL %s\n", message);
+    }
+}
+
+static void startingPlayers()
+{
+    for (int i = 0; i < kNumPlayers; ++i) {
+        gpGame->player[i].Init();
+        gpGame->player[i].color = i;
+        gpGame->player[i].isLocal = gpGame->player[i].isHuman = (i == 0);
+        gpGame->playerDead[i] = i != 0 && i != 5;
+        for (int r = 0; r < NUM_RESOURCES; ++r)
+            gpGame->player[i].resources[r] = 50;
+    }
+}
+
+static void checkTraits()
+{
+    check(akCreatureTypeTraits[eCreaturePixie].growthRate == 15, "Conflux weekly growth");
+    check(!(akCreatureTypeTraits[eCreaturePhoenix].attributes & creatureAlive) &&
+          (akCreatureTypeTraits[eCreaturePhoenix].attributes & creatureNoMorale), "elemental Phoenix");
+    check(akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownRampart, "Rampart sharpshooter");
+    check(Era::hillFort(eCreatureHalberdier) == eCreatureCrusader &&
+          Era::hillFort(eCreatureRogue) == eCreatureNomad, "Hill Fort options");
+    check(Era::hillFort(eCreaturePikeman) == eCreatureHalberdier &&
+          Era::hillFort(eCreatureNone) == eCreatureNone, "Hill Fort defaults");
+    check(!strcmp(akSSkillTraits[eSecSkillSiegeBallistics].m_name, "{Siegecraft}"), "skill name");
+    check(strstr(akArtifactTraits[eArtifactRingOfLife].m_description, "5%") != NULL, "artifact text");
+
+    hero* healer = gpGame->GetHero(eHeroRion);
+    healer->id = eHeroRion;
+    healer->Level = 10;
+    memset(healer->SSLevel, 0, sizeof(healer->SSLevel));
+    healer->SSLevel[eSecSkillFirstAid] = eMasteryExpert;
+    healer->SSLevel[eSecSkillSiegeBallistics] = eMasteryAdvanced;
+    healer->SSLevel[eSecSkillNecromancy] = eMasteryExpert;
+    for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+        healer->SetPrimarySkill(skill, 0);
+    check(healer->equip_artifact(eArtifactRingOfLife, eArtifactSlotRightRing), "equip ring");
+    check(healer->get_hit_point_bonus(eCreatureAngel) == 14, "Medicine with percentage artifacts");
+    check(healer->get_hit_point_bonus(eCreatureSkeleton) == 0, "nonliving health");
+    int low = 1, high = 25;
+    Era::tentHealing(healer, 2, low, high);
+    check(low == 202 && high == 250, "two tents and First Aid specialty");
+    check(Era::siegeDamage(healer, 70, true) == 84, "moat bonus");
+    check(healer->GetNecromancyFactor(true) == 0.5f && Era::raiseOwnDead(), "own casualties");
+    check(healer->equip_artifact(eArtifactArmorOfTheDamned, eArtifactSlotTorso), "equip armor");
+    check(healer->GetPrimarySkill(ePriSkillAttack) == 5, "artifact and level bonuses");
+    healer->remove_artifact(eArtifactSlotTorso);
+    check(healer->GetPrimarySkill(ePriSkillAttack) == 0, "remove armor");
+
+    check(healer->equip_artifact(eArtifactCentaursAxe, eArtifactSlotRightHand),
+          "occupy a component slot");
+    check(healer->equip_artifact(eArtifactArmorOfTheDamned, eArtifactSlotTorso),
+          "single-slot combination");
+    healer->disassembleCombinationArtifact(eArtifactSlotTorso);
+    check(healer->get_artifact(eArtifactSlotRightHand).type == eArtifactCentaursAxe &&
+          healer->get_backpack(0).type == eArtifactBlackshardOfTheDeadKnight,
+          "disassembly preserves displaced components");
+
+    giCurPlayer = 5;
+    gpGame->playerDead[2] = 0;
+    gpGame->sMapHeader.teamInfo[5] = gpGame->sMapHeader.teamInfo[2] = 1;
+    Era::endTurn();
+    check(gpGame->player[5].resources[GOLD] == 0 &&
+          gpGame->player[2].resources[GOLD] == 12100, "AI handoff wraps around");
+    giCurPlayer = 0;
+}
+
+static void checkMapRules(bool data)
+{
+    hero* who = gpGame->GetHero(4);
+    who->id = THeroID(4);
+    who->SetPrimarySkill(ePriSkillKnowledge, 3);
+    who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
+    who->mana = 25;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    type_point home(5, 6, 0), underground(5, 6, 1);
+    Era::shrine(who, home, 3);
+    check(who->mana == 30, "shrine caps at maximum mana");
+    who->mana = 0;
+    Era::shrine(who, home, 3);
+    check(who->mana == 0, "one visit at a shrine each day");
+    Era::shrine(who, underground, 2);
+    check(who->mana == 10, "independent underground shrine");
+    {
+        TGzFile save("state-test.gz", "wb6");
+        check(Era::saveState(&save), "save shrine days");
+    }
+    Era::clearState();
+    {
+        TGzFile save("state-test.gz", "rb");
+        check(Era::loadState(&save), "load shrine days");
+    }
+    Era::shrine(who, home, 3);
+    check(who->mana == 10, "reload cannot reset the shrine");
+    gpGame->day++;
+    Era::shrine(who, home, 3);
+    check(who->mana == 25, "shrine renews tomorrow");
+    {
+        TGzFile save("short-test.gz", "wb6");
+        save.write("ERAL", 4);
+    }
+    {
+        TGzFile save("short-test.gz", "rb");
+        check(!Era::loadState(&save), "reject truncated save extension");
+    }
+    Era::shrine(who, home, 3);
+    check(who->mana == 25, "bad record cannot replace valid state");
+    {
+        TGzFile save("player-test.gz", "wb6");
+        save.write("x", 1);
+    }
+    {
+        TGzFile save("player-test.gz", "rb");
+        char x;
+        save.read(&x, 1);
+        check(Era::loadState(&save), "a save without an extension is accepted");
+    }
+    Era::shrine(who, home, 1);
+    check(who->mana == 30, "a stock save imports empty visit history");
+    gpGame->month = 3;
+    gpGame->week = 2;
+    gpGame->player[5].resources[GOLD] = 900;
+    check(Era::useMonolith(5, false) && gpGame->player[5].resources[GOLD] == 400,
+          "AI monolith toll counts all weeks");
+    check(Era::useMonolith(5, false) && !gpGame->player[5].resources[GOLD],
+          "AI may pay its remaining gold");
+    if (data) {
+        generator site;
+        site.genClass = CREATURE_GENERATOR_1;
+        site.guards.Initialize();
+        for (int i = 0; i < 4; ++i) {
+            site.type[i] = eCreatureNone;
+            site.population[i] = 0;
+        }
+        site.type[0] = eCreatureBoar;
+        site.population[0] = 8;
+        Era::setupDwelling(site);
+        check(site.type[1] == eCreatureNomad && site.population[1] == 7 &&
+              site.type[2] == eCreatureRogue && site.population[2] == 8,
+              "neutral dwelling slots");
+    }
+}
+
+static void checkInteractions(bool data)
+{
+    playerData& p = gpGame->player[0];
+    p.numHeroes = 4;
+    p.numTowns = 7;
+    for (int i = 0; i < p.numHeroes; ++i)
+        p.heroes[i] = THeroID(i + 1);
+    for (i = 0; i < p.numTowns; ++i)
+        p.towns[i] = i;
+    check(Era::reorder(&p, false, 1, 3, MESSAGE_MODIFIER_ALT) &&
+          p.heroes[0] == 4 && p.heroes[3] == 1, "Alt sends a hero to the top");
+    check(Era::reorder(&p, true, 2, 6, MESSAGE_MODIFIER_SHIFT) &&
+          p.towns[0] == 0 && p.towns[2] == 6 && p.towns[6] == 2, "Shift uses the first visible town");
+    check(!Era::reorder(&p, true, 2, 7, MESSAGE_MODIFIER_ALT) &&
+          !Era::reorder(&p, false, 1, 2, 0), "ignore empty or unmodified clicks");
+    p.numHeroes = p.numTowns = 0;
+    if (!data)
+        return;
+
+    Era::store(Era::DisableNecromancy, eHeroRion, 1);
+    check(gpGame->GetHero(eHeroRion)->GetNecromancyFactor(false) == 0.0f,
+          "disable Necromancy for one hero");
+    Era::store(Era::DisableNecromancy, eHeroRion, 0);
+    check(gpGame->GetHero(eHeroRion)->GetNecromancyFactor(true) == 0.5f,
+          "restore Necromancy with no skill loss");
+
+    hero* student = gpGame->GetHero(3);
+    student->clear_spellbook();
+    long gold = 124;
+    check(student->equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook) &&
+          student->equip_artifact(type_artifact(eSpellMagicBolt), eArtifactSlotMisc1),
+          "equip a spellbook and scroll");
+    check(!Era::studySpell(student, eSpellMagicBolt, gold, 125) && gold == 124 &&
+          student->get_artifact(eArtifactSlotMisc1).type == eArtifactSpellScroll &&
+          !student->is_in_spellbook(eSpellMagicBolt), "insufficient funds preserve the scroll");
+    gold++;
+    check(Era::studySpell(student, eSpellMagicBolt, gold, 125) && !gold &&
+          student->get_artifact(eArtifactSlotMisc1).type == eArtifactNone &&
+          student->is_in_spellbook(eSpellMagicBolt) && student->SpellIsAvailable(eSpellMagicBolt),
+          "consume an equipped scroll and learn the spell");
+    check(!Era::studySpell(student, eSpellMagicBolt, gold, 0), "cannot learn the same spell twice");
+}
+
+static void checkBattleRules(bool data)
+{
+    check(Era::fortune(-30) == -12 && Era::fortune(23) == 23 && Era::fortune(25) == 24,
+          "extended luck and morale bounds");
+    check(Era::captureMachines(), "war machine capture");
+    if (!data)
+        return;
+
+    army attacker, defender;
+    attacker.armyType = eCreatureHeavyCrossbowman;
+    defender.armyType = eCreatureBattleDwarf;
+    const TCreatureTypeTraits& marksman = akCreatureTypeTraits[eCreatureHeavyCrossbowman];
+    check(!(marksman.attributes & creatureTwoAttacks) && marksman.damageHighBound == 5 &&
+          !strcmp(akCreatureTypeTraits[eCreatureLightCrossbowman].m_name, "Crossbowman"),
+          "marksman trades its second shot for penetration");
+    check(Era::armor(&defender,&attacker,25,true) == 12 && Era::armor(&defender,&attacker,25,false) == 18,
+          "before-action penalty and the defense query both affect ranged attacks");
+    attacker.armyType = eCreatureLightCrossbowman;
+    check(Era::armor(&defender,&attacker,25,true) == 21, "crossbow ignores a tenth at both stages");
+    memset(attacker.spellInfluence, 0, sizeof(attacker.spellInfluence));
+    memset(defender.spellInfluence, 0, sizeof(defender.spellInfluence));
+    attacker.armyType = eCreatureBoar;
+    attacker.numTroops = attacker.origNumTroops = 20;
+    attacker.residualDamage = 0;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.group = attacker.index = 0;
+    defender.armyType = eCreatureBattleDwarf;
+    defender.numTroops = defender.origNumTroops = 2;
+    defender.residualDamage = 0;
+    defender.sMonInfo = akCreatureTypeTraits[defender.armyType];
+    defender.eraReinforced = false;
+    int defense = defender.sMonInfo.defenseSkill;
+    Era::afterHit(&attacker, &defender, false, 40, false);
+    check(defender.Is(creatureDone) && !defender.retaliationCount, "certain boar stun");
+    check(defender.sMonInfo.defenseSkill == defense + 2, "dwarf gains defense");
+    Era::afterHit(&attacker, &defender, false, 40, false);
+    check(defender.sMonInfo.defenseSkill == defense + 2, "reinforce at most once per round");
+
+    attacker.armyType = eCreatureZombieLord;
+    attacker.numTroops = 3;
+    attacker.origNumTroops = 5;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.sMonInfo.hitPoints = 20;
+    attacker.residualDamage = 2;
+    defender.numTroops = 2;
+    defender.sMonInfo.hitPoints = 11;
+    bool devour = false;
+    Era::physicalDamage(&attacker, &defender, 22, false, false, &devour);
+    check(devour, "lethal attack consumes living defender");
+    defender.numTroops = 0;
+    Era::afterHit(&attacker, &defender, false, 22, devour);
+    check(attacker.numTroops == 4 && attacker.residualDamage == 0,
+          "devour reconstructs full creatures without an extra one");
+    Era::afterHit(&attacker, &defender, false, 500, true);
+    check(attacker.numTroops == 5 && !attacker.residualDamage, "devour caps at starting strength");
+
+    attacker.armyType = eCreatureRogue;
+    attacker.sMonInfo = akCreatureTypeTraits[attacker.armyType];
+    attacker.sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(&attacker, &defender);
+    check(!attacker.Is(creatureDone) && attacker.Is(creatureMorale) && attacker.Is(creatureNoMorale),
+          "cutthroats receive a bonus action");
+    attacker.sMonInfo.attributes |= creatureDone;
+    Era::afterMelee(&attacker, &defender);
+    check(attacker.Is(creatureDone), "no infinite cutthroat turns");
+
+    hero* leader = gpGame->GetHero(4);
+    leader->heroArmy.Initialize();
+    leader->heroArmy.Add(eCreatureRogue, 100, -1);
+    leader->heroArmy.Add(eCreatureWight, 100, -1);
+    leader->SSLevel[eSecSkillLeadership] = eMasteryExpert;
+    Era::growArmy(leader, 1);
+    Era::growArmy(leader, 2);
+    check(leader->heroArmy.numTroops[0] == 106 && leader->heroArmy.numTroops[1] == 100,
+          "weekly leadership growth for living recruits");
+}
+
+static void checkSpecialActions()
+{
+    army a, b;
+    memset(a.spellInfluence, 0, sizeof(a.spellInfluence));
+    memset(b.spellInfluence, 0, sizeof(b.spellInfluence));
+    a.gridIndex = 95;
+    a.eraAlternate = a.eraManeuver = false;
+    a.armyType = eCreatureGrandElf;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    a.group = a.index = a.facing = a.residualDamage = 0;
+    a.numTroops = a.origNumTroops = 5;
+    check(Era::maneuver(&a, 96, true) && !Era::maneuver(&a, 97, true) &&
+          !Era::maneuver(&a, 96, false), "Grand Maneuver is one hex and human only");
+    a.eraManeuver = true;
+    check(!Era::maneuver(&a, 96, true), "no repeated extra movement");
+    b.armyType = eCreatureHalfling;
+    b.group = 1;
+    b.index = b.facing = b.residualDamage = 0;
+    b.gridIndex = 97;
+    b.sMonInfo = akCreatureTypeTraits[b.armyType];
+    b.numTroops = b.origNumTroops = 50;
+    b.spellInfluence[eSpellBlind] = 1;
+    check(Era::physicalDamage(&a, &b, 20, true, false, NULL) == 20 &&
+          !Era::physicalDamage(&a, &b, 20, true, false, NULL, true) &&
+          Era::avoidSpell(&b, true) && !Era::avoidSpell(&b, false), "indirect damage evasion");
+    b.spellInfluence[eSpellBlind] = 0;
+    a.armyType = eCreatureBronzeGorgon;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    std::string hint;
+    check(!Era::stackAction(&a, &b, false, false, &hint) && Era::toggleMode(&a) &&
+          Era::stackAction(&a, &b, false, false, &hint) && !hint.empty() && b.numTroops == 50,
+          "ranged stare previews without damage");
+    check(Era::stackAction(&a, &b, false, true, NULL) && b.numTroops == 32,
+          "five Mighty Gorgons take eighteen tier-one units");
+    a.armyType = eCreatureArchDevil;
+    a.sMonInfo = akCreatureTypeTraits[a.armyType];
+    a.numTroops = 3;
+    b.group = a.group;
+    b.numTroops = a.sMonInfo.hitPoints / b.sMonInfo.hitPoints + 1;
+    int hp = a.sMonInfo.hitPoints;
+    int total = 3 * hp + b.numTroops * b.sMonInfo.hitPoints;
+    int casts = a.sMonInfo.m_numSpells;
+    check(Era::stackAction(&a, &b, true, true, NULL) && b.Is(creatureSacrificed) &&
+          !b.numTroops && a.numTroops * hp - a.residualDamage == total &&
+          a.sMonInfo.m_numSpells == casts - 1, "sacrifice conserves hit points and uses one charge");
+    hero* worker = gpGame->GetHero(eHeroRion);
+    worker->playerOwner = 5;
+    worker->SSLevel[eSecSkillSiegeBallistics] = eMasteryNone;
+    worker->SSLevel[eSecSkillFirstAid] = eMasteryNone;
+    worker->SSLevel[eSecSkillBattlefieldBallistics] = eMasteryBasic;
+    worker->currMobility = 1000;
+    check(worker->equip_artifact(eArtifactBallista, eArtifactSlotWarMachine1), "deploy ballista");
+    int machines = Era::machines(worker);
+    worker->DestroySiegeWeaponArtifact(eCreatureBallista);
+    int fee = akCreatureTypeTraits[eCreatureBallista].cost[GOLD] * 180 / 100;
+    long gold = gpGame->player[5].resources[GOLD];
+    gpGame->player[5].resources[GOLD] = fee;
+    check(!worker->IsWieldingArtifact(eArtifactBallista) && (machines & 1), "combat loses the deployed weapon");
+    Era::repair(worker, machines, false);
+    check(worker->IsWieldingArtifact(eArtifactBallista), "restore the original machine slot");
+    check(worker->currMobility == 640, "repair time includes Rion's specialty");
+    check(gpGame->player[5].resources[GOLD] == 0, "repair cost includes specialty at exact gold");
+    worker->remove_artifact(eArtifactBallista);
+    worker->playerOwner = -1;
+    gpGame->player[5].resources[GOLD] = gold;
+}
+
+static void checkMagic()
+{
+    hero* caster = gpGame->GetHero(eHeroCiele);
+    hero* target = gpGame->GetHero(eHeroThorgrim);
+    caster->id = eHeroCiele;
+    target->id = eHeroThorgrim;
+    memset(caster->SSLevel, 0, sizeof(caster->SSLevel));
+    memset(target->SSLevel, 0, sizeof(target->SSLevel));
+    caster->SetPrimarySkill(ePriSkillPower, 7);
+    caster->Level = 10;
+    caster->mana = 101;
+    caster->SSLevel[eSecSkillSchoolOfEarthMagic] = eMasteryExpert;
+    target->Level = 0;
+    target->SSLevel[eSecSkillMagicResistance] = eMasteryExpert;
+    target->SSLevel[eSecSkillEagleEye] = eMasteryAdvanced;
+    check(!Era::canLearnInBattle(), "Elemental Suppression replaces Eagle Eye");
+    check(Era::manaArrow(caster, true, false) == 984 && caster->mana == 101,
+          "AI arrow proposal uses specialist and full mana before charging");
+    check(!Era::manaArrow(caster, false, false), "no invisible human prompt");
+    Era::suppressMagic(caster, target);
+    check(caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_INVALID) == eMasteryBasic &&
+          caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_MAGIC_PLAINS) == eMasteryExpert &&
+          caster->SSLevel[eSecSkillSchoolOfEarthMagic] == eMasteryExpert, "temporary school suppression");
+    check(Era::manaArrow(caster, true, true) == 681, "suppression affects arrow");
+    Era::suppressMagic(NULL, NULL);
+    check(caster->get_spell_level(eSpellMagicBolt, MAGIC_TERRAIN_INVALID) == eMasteryExpert,
+          "mastery restored on return to adventure map");
+    check(target->GetMagicResistanceFactor() > 0.849f && target->GetMagicResistanceFactor() < 0.851f,
+          "Expert Resistance is fifteen percent before the distinct damage adjustment");
+    bool critical;
+    check(Era::magicDamage(NULL, target, eSpellIceRay, 120, 45, &critical) == 21 && !critical,
+          "specialist resistance stacks with existing protection");
+    check(!Era::Cast::active(eSpellMagicBolt), "no critical roll in previews");
+    {
+        Era::Cast scope(caster, eSpellMagicBolt);
+        check(Era::Cast::active(eSpellMagicBolt) && Era::Cast::source() == caster, "casting hero scope");
+    }
+    check(!Era::Cast::active(eSpellMagicBolt), "spell resolution ends");
+}
+
+static void checkTraining()
+{
+    hero* who = gpGame->GetHero(eHeroAlagar);
+    who->id = eHeroAlagar;
+    who->Level = 1;
+    who->hero_class = eClassElementalist;
+    who->playerOwner = 0;
+    who->experience = 0;
+    who->currMobility = 1999;
+    who->SetPrimarySkill(ePriSkillAttack, 2);
+    who->SetPrimarySkill(ePriSkillKnowledge, 12);
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    who->SSLevel[eSecSkillMagicScholar] = eMasteryBasic;
+    gpGame->sSetup.difficulty = 4;
+    gpGame->sMapHeader.m_maxHeroLevel = 0;
+    check(Era::levelUp(who, 0) && Era::read(Era::PrimaryCredit, who->id) == 125,
+          "Scholar banks fractional primary skill points");
+    check(Era::read(Era::ScholarPool, who->id) == 25, "Scholar accrues experience separately");
+    hero* peer = gpGame->GetHero(eHeroRion);
+    peer->Level = 1;
+    peer->experience = 0;
+    peer->currMobility = 8;
+    peer->SSLevel[eSecSkillMagicScholar] = eMasteryAdvanced;
+    Era::store(Era::ScholarPool, peer->id, 12);
+    peer->playerOwner = 5;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 0 && peer->currMobility == 8, "allies cannot spend another owner's credit");
+    peer->playerOwner = 0;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 16 && !peer->currMobility && who->currMobility == 1991 &&
+          Era::read(Era::ScholarPool, who->id) == 9 && Era::read(Era::ScholarPool, peer->id) == 12,
+          "first lesson is limited by the slower hero");
+    peer->currMobility = 30;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 25 && who->experience == 12 && peer->currMobility == 23 &&
+          !Era::read(Era::ScholarPool, peer->id), "both directions use remaining movement");
+    peer->playerOwner = -1;
+    who->currMobility = 1999;
+    who->experience = 0;
+    check(!Era::spendPrimary(who, 0, 2) && Era::spendPrimary(who, 0, 1) &&
+          who->GetPrimarySkill(0) == 3 && Era::read(Era::PrimaryCredit, who->id) == 25,
+          "primary spending rejects overdrafts and preserves remainder");
+    check(!Era::studyMovement(who, false, 2), "no outdoor study without Learning");
+    check(Era::studyMovement(who, true, 2) && who->experience == 95 && !who->currMobility,
+          "town education spends whole hundreds of movement");
+    who->currMobility = 490;
+    who->SSLevel[eSecSkillLearning] = eMasteryExpert;
+    check(!Era::studyMovement(who, true, 1) && Era::studyMovement(who, false, 2) &&
+          who->experience == 215, "learning after last-opponent check");
+    who->mana = 0;
+    check(Era::manaRate(who, 0, false) == 3 && Era::manaWell(who) == 24,
+          "fractional outdoor recovery and well");
+    who->SSLevel[eSecSkillMysticism] = eMasteryBasic;
+    check(Era::manaRate(who, 2, false) == 72 && Era::manaRate(who, 5, false) == 120,
+          "guild recovery scales and caps");
+    who->mana = 241;
+    check(Era::manaWell(who) == 241, "well preserves excess mana");
+    who->playerOwner = 5;
+    check(Era::manaRate(who, 0, false) == 21, "AI difficulty mana bonus");
+    who->SetPrimarySkill(ePriSkillPower, 5);
+    check(!Era::levelUp(who, 1) && who->GetPrimarySkill(2) + who->GetPrimarySkill(3) == 18,
+          "Impossible AI gets the class draw in addition to the normal roll");
+    check(akArtifactTraits[eArtifactMysticOrbOfMana].m_class == ArtifactClassMinor &&
+          akArtifactTraits[eArtifactMysticOrbOfMana].m_cost == 3000, "orb of mana price and rarity");
+    Era::carryHero(who->id);
+    Era::store(Era::PrimaryCredit, eHeroRion, 100);
+    {
+        TGzFile save("state-test.gz", "wb6");
+        check(Era::saveState(&save), "save campaign hero balances");
+    }
+    Era::clearState();
+    {
+        TGzFile save("state-test.gz", "rb");
+        check(Era::loadState(&save), "read campaign hero balances");
+    }
+    Era::clearMapState();
+    Era::transferHero(who->id);
+    Era::transferHero(eHeroRion);
+    check(Era::read(Era::PrimaryCredit, who->id) == 25 &&
+          Era::read(Era::PrimaryCredit, eHeroRion) == 0,
+          "only campaign crossover heroes keep unspent credits");
+}
+
+static void checkMovement()
+{
+    check(Era::terrainCost(0, 0, 100) == 130 && Era::terrainCost(3, 1, 125) == 140 &&
+          Era::terrainCost(10, 3, 75) == 80, "terrain, mastery and road costs");
+    check(Era::seaMovement(2, 3000, 1500) == 1800, "twenty percent of the original sea bonus");
+    hero* sailor = gpGame->GetHero(eHeroCuthbert);
+    sailor->id = eHeroCuthbert;
+    sailor->currMobility = 600;
+    sailor->numSSs = 0;
+    memset(sailor->SSLevel, 0, sizeof(sailor->SSLevel));
+    memset(sailor->SSOrder, 0, sizeof(sailor->SSOrder));
+    sailor->SetSS(eSecSkillNavigation, eMasteryAdvanced);
+    sailor->SetSS(eSecSkillLogistics, eMasteryAdvanced);
+    check(Era::board(sailor) == 300, "specialist boarding discount");
+    gpGame->m_ssDisabled[eSecSkillNavigation] = false;
+    Era::waterRules(1000, 150);
+    check(!gpGame->m_ssDisabled[eSecSkillNavigation], "fifteen percent is a sailing map");
+    Era::waterRules(1000, 149);
+    Era::landSkills(sailor);
+    check(gpGame->m_ssDisabled[eSecSkillNavigation] &&
+          gpGame->artifactAllocInfo[eArtifactSeaCaptainsHat] &&
+          gpGame->m_spellDisabledInfo[eSpellWaterWalk], "dry map generation exclusions");
+    check(sailor->SSLevel[eSecSkillLogistics] == eMasteryExpert &&
+          sailor->SSLevel[eSecSkillNavigation] == 0 && sailor->numSSs == 1 &&
+          akHeroSpecificAbilities[sailor->id].m_skill == eSecSkillLogistics,
+          "merge land skills, order and specialty");
+}
+
+static void checkEquipment()
+{
+    hero* who = gpGame->GetHero(eHeroSanya);
+    who->id = eHeroSanya;
+    who->playerOwner = 0;
+    for (int i = 0; i < kNumPrimarySkills; ++i)
+        who->SetPrimarySkill(i, 1);
+    check(who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
+          who->add_to_backpack(eArtifactBootsOfSpeed, -1) &&
+          who->add_to_backpack(eArtifactEquestriansGloves, -1) &&
+          who->add_to_backpack(eArtifactAdmiralsHat, -1) &&
+          who->add_to_backpack(eArtifactNecklaceOfOceanGuidance, -1),
+          "backpack travel items");
+    check(Era::packMobility(who, false) == 900 && Era::packMobility(who, true) == 1500,
+          "backpack movement does not double-count matching items");
+    check(who->equip_artifact(eArtifactBootsOfSpeed, eArtifactSlotFeet) &&
+          Era::packMobility(who, false) == 300, "worn boots override backpack copy");
+    who->add_to_backpack(eArtifactEndlessBagOfGold, -1);
+    who->add_to_backpack(eArtifactEndlessBagOfGold, -1);
+    playerData& p = gpGame->player[0];
+    int count = p.numHeroes;
+    THeroID first = p.heroes[0];
+    p.numHeroes = 1;
+    p.heroes[0] = who->id;
+    check(p.NumOfGivenArtifact(eArtifactEndlessBagOfGold) == 2, "backpack income stacks");
+    p.numHeroes = count;
+    p.heroes[0] = first;
+
+    int combo = akArtifactTraits[eArtifactSwordOfHellfire].m_targetCombo;
+    if (GetFileAttributesA("Tables\\hmm35wog.pac") == (DWORD)-1) {
+        check(combo == -1, "Buckler unavailable without WoG assets");
+        return;
+    }
+    check(combo == kNumStockCombinations && !strcmp(akArtifactTraits[eArtifactBlankShield].m_name,
+          "Buckler of Beelzebub"), "optional shield recipe and name");
+    if (combo < 0)
+        return;
+    check(who->equip_artifact(eArtifactSwordOfHellfire, eArtifactSlotRightHand) &&
+          who->equip_artifact(eArtifactShieldOfTheDamned, eArtifactSlotLeftHand) &&
+          who->equip_artifact(eArtifactHellstormHelmet, eArtifactSlotHead) &&
+          who->equip_artifact(eArtifactBreastplateOfBrimstone, eArtifactSlotTorso),
+          "equip recipe components");
+    int before[kNumPrimarySkills];
+    for (i = 0; i < kNumPrimarySkills; ++i)
+        before[i] = who->GetPrimarySkill(i);
+    if (!who->hasCombinationArtifactComponents(combo)) {
+        check(false, "find all components");
+        return;
+    }
+    check(who->assembleCombinationArtifact(combo, -1) &&
+          who->get_artifact(eArtifactSlotLeftHand).type == eArtifactBlankShield &&
+          who->SpellIsAvailable(eSpellDimensionWalk) && Era::freeAttack(who),
+          "assemble, spell and free attack");
+    if (who->get_artifact(eArtifactSlotLeftHand).type != eArtifactBlankShield)
+        return;
+    for (i = 0; i < kNumPrimarySkills; ++i)
+        check(who->GetPrimarySkill(i) == before[i] + 2, "Buckler adds two beyond components");
+    who->disassembleCombinationArtifact(eArtifactSlotLeftHand);
+    check(who->hasCombinationArtifactComponents(combo) && !who->SpellIsAvailable(eSpellDimensionWalk)
+          && !Era::freeAttack(who) && who->GetPrimarySkill(0) == before[0],
+          "restore components and remove Buckler effects");
+}
+
+static void checkEconomy()
+{
+    gpGame->townPool.resize(2);
+    town& home = gpGame->townPool[0];
+    town& second = gpGame->townPool[1];
+    home.id = 0;
+    second.id = 1;
+    home.playerOwner = second.playerOwner = 5;
+    home.set_mask(bitNumber[HALL_TOWN_ID]);
+    second.set_mask(bitNumber[HALL_CAPITOL_ID]);
+    playerData& p = gpGame->player[5];
+    p.numTowns = 2;
+    p.towns[0] = 0;
+    p.towns[1] = 1;
+    hero* worker = gpGame->GetHero(eHeroLoynis);
+    worker->id = eHeroLoynis;
+    worker->playerOwner = 5;
+    worker->SSLevel[eSecSkillEstates] = eMasteryAdvanced;
+    p.numHeroes = 1;
+    p.heroes[0] = eHeroLoynis;
+    check(worker->GetEstatesBonus() == 0 && home.get_gold_income(false) == 1100,
+          "replace flat Estates with a percentage of town income");
+    home.get_army().Initialize();
+    home.get_army().Add(eCreaturePeasant, 100, 0);
+    int daily = akCreatureTypeTraits[eCreaturePeasant].baseFightValue * 10;
+    check(Era::hireWorkers(home, 0, false) && !home.get_army().HasCreatures() &&
+          !Era::hireWorkers(home, 0, false) && Era::read(Era::Peons, 0) == daily,
+          "move a stack to permanent work once");
+    check(home.get_gold_income(false) == (1000 + daily) * 110 / 100, "Economy includes peons");
+
+    gpGame->sSetup.difficulty = 2;
+    gpGame->sMapHeader.teamInfo[5] = 1;
+    gpGame->sMapHeader.teamInfo[0] = 0;
+    long oldGold = p.resources[GOLD];
+    long playerGold = gpGame->player[0].resources[GOLD];
+    p.resources[GOLD] = 1001;
+    Era::store(Era::Mithril, 5, 100);
+    Era::treasury(home, 0, false);
+    check(p.resources[GOLD] == 811 && gpGame->player[0].resources[GOLD] == playerGold + 190 &&
+          Era::read(Era::Mithril, 5) == 81 && Era::read(Era::Mithril, 0) == 19,
+          "capture transfers a truncated share of gold and mithril");
+    check(home.get_gold_income(false) == (1000 + daily) * 110 / 100, "workforce belongs to town");
+    gpGame->sMapHeader.teamInfo[0] = 1;
+    Era::treasury(home, 0, false);
+    check(p.resources[GOLD] == 811, "no allied treasury transfer");
+    p.resources[GOLD] = oldGold;
+    gpGame->player[0].resources[GOLD] = playerGold;
+    gpGame->sMapHeader.teamInfo[0] = 0;
+    p.numHeroes = p.numTowns = 0;
+    gpGame->townPool.clear();
+
+    // One surface of dirt, no templates, no objects, no timed events.
+    MAP_WIDTH = MAP_HEIGHT = 36;
+    {
+        static char map[36 * 36 * 7 + 3 * sizeof(int)];
+        TGzFile file("surface-test.gz", "wb6");
+        file.write(map, sizeof(map));
+    }
+    {
+        TGzFile file("surface-test.gz", "rb");
+        check(gpGame->worldMap.Read(&file, 36, false, game::MapVersion) == 0,
+              "load headless scenario surface");
+    }
+    gpGame->minePool.resize(1);
+    mine& resource = gpGame->minePool[0];
+    resource.mapX = 12;
+    resource.mapY = 13;
+    resource.mapZ = 0;
+    resource.type = GOLD;
+    resource.playerOwner = -1;
+    NewmapCell* cell = gpGame->worldMap.cell(12, 13, 0);
+    cell->type = MINE;
+    cell->Passable = true;
+    Era::store(Era::MineDays, 0, 2);
+    Era::drainMines();
+    check(Era::read(Era::MineDays, 0) == 2, "unowned mine retains capacity");
+    resource.playerOwner = 5;
+    Era::drainMines();
+    check(Era::read(Era::MineDays, 0) == 1 && resource.playerOwner == 5, "one production day remains");
+    Era::drainMines();
+    check(Era::depleted(0) && !cell->Passable && resource.playerOwner == -1, "mine closed at exhaustion");
+    gpGame->minePool.clear();
+    gpGame->townPool.resize(2);
+    town& city = gpGame->townPool[0];
+    city.mapX = 12;
+    city.mapY = 13;
+    city.mapZ = 0;
+    city.id = 0;
+    city.playerOwner = 0;
+    gpGame->townPool[1].id = 1;
+    gpGame->townPool[1].playerOwner = -1;
+    Era::focusAI();
+    check(Era::searchDistance() == 64000 && Era::aiTownValue(5, 0) == 5000000 &&
+          Era::aiTownValue(5, 1) == 500000, "AI focuses neutral and enemy towns");
+    check((*GetMapExtraPtr(12, 13, 0) & (1 << 5)) != 0,
+          "AI sees the targeted town");
+    city.playerOwner = 5;
+    city.set_mask(bitNumber[CASTLE_CITADEL_ID] | bitNumber[DWELLING_0_ID]);
+    memset(city.population, 0, sizeof(city.population));
+    city.population[0] = 100;
+    int cap = akCreatureTypeTraits[eCreaturePikeman].growthRate * 3 / 2 * 3;
+    int surplus = (100 - cap) * akCreatureTypeTraits[eCreaturePikeman].baseFightValue / 50 / 3;
+    Era::capTown(city);
+    Era::capTown(city);
+    check(city.population[0] == cap && Era::read(Era::Peons, 0) == daily + surplus,
+          "city cap converts excess AI recruits to peons only once");
+    gpGame->townPool.clear();
+    hero* lone = gpGame->GetHero(eHeroHester);
+    lone->id = eHeroHester;
+    lone->playerOwner = 0;
+    lone->flags = 0;
+    lone->heroArmy.Initialize();
+    memset(lone->SSLevel, 0, sizeof(lone->SSLevel));
+    check(lone->GetMobility(false) == move_constants.m_land[3] &&
+          lone->GetMobility(true) == move_constants.m_sea[0],
+          "heroes without armies take a land movement penalty only");
+}
+
+static void checkMonsters()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    who->playerOwner = 5;
+    who->SSLevel[eSecSkillDiplomacy] = eMasteryAdvanced;
+    check(Era::disposition(who, 0) == 0 && Era::disposition(who, 2) == 10,
+          "Bargaining preserves always-join and blocks other offers");
+    int prices[NUM_RESOURCES];
+    int full = akCreatureTypeTraits[eCreatureArchangel].cost[GOLD];
+    {
+        Era::Recruitment visit(who);
+        GetMonsterCost(eCreatureArchangel, prices);
+        check(prices[GOLD] == full * 8 / 10 &&
+              prices[GEMS] == akCreatureTypeTraits[eCreatureArchangel].cost[GEMS],
+              "only the gold component of external recruitment is discounted");
+    }
+    GetMonsterCost(eCreatureArchangel, prices);
+    check(prices[GOLD] == full, "town price restored after leaving a dwelling");
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePeasant, 5, 1);
+    who->heroArmy.Add(eCreatureHalfling, 15, 2);
+    who->heroArmy.Add(eCreatureLightCrossbowman, 3, 5);
+    check(Era::exchange(who, 78, false) && who->heroArmy.armies[1] == eCreatureRogue &&
+          who->heroArmy.numTroops[1] == 6 && who->heroArmy.armies[2] == eCreatureNone &&
+          who->heroArmy.numTroops[5] == 3, "exchange includes every eligible source");
+    check(!Era::exchange(who, 78, false), "exchange consumes its inputs once");
+    int percent = -1;
+    Era::UpgradeVisit shop = { "Archers", {eCreatureHeavyCrossbowman, -1, -1, -1} };
+    gpGame->sSetup.difficulty = 4;
+    check(shop.target(who, eCreatureLightCrossbowman, true, percent) == eCreatureHeavyCrossbowman &&
+          percent == 110 && shop.target(who, eCreaturePikeman, true, percent) == eCreatureNone,
+          "external upgrades use the offered creatures and additive discounts");
+    check(shop.offer(who, false) && who->heroArmy.armies[5] == eCreatureHeavyCrossbowman &&
+          who->heroArmy.numTroops[5] == 3 && !shop.offer(who, false), "free AI upgrade, once per stack");
+    who->hero_class = eClassCleric;
+    who->SSLevel[eSecSkillFirstAid] = eMasteryBasic;
+    strcpy(gpGame->sSetup.m_path, "Maps");
+    Era::prepareArmy(who, false);
+    check(who->heroArmy.armies[1] == eCreatureRogue && !who->IsWieldingArtifact(eArtifactFirstAidTent),
+          "starting army respects the author's setup");
+    strcpy(gpGame->sSetup.m_path, "Random_Maps");
+    Era::prepareArmy(who, false);
+    check(who->heroArmy.armies[0] == eCreaturePikeman &&
+          who->heroArmy.numTroops[1] > 0 && who->heroArmy.numTroops[2] > 0 &&
+          who->heroArmy.armies[5] == eCreatureHeavyCrossbowman &&
+          who->IsWieldingArtifact(eArtifactFirstAidTent), "balanced army retains slot six and grants first aid");
+    who->remove_artifact(eArtifactFirstAidTent);
+    who->playerOwner = -1;
+    who->mapX = 0;
+    Era::returnToTavern(who);
+    who->heroArmy.Initialize();
+    Era::prepareArmy(who, true);
+    check(!who->heroArmy.HasCreatures(), "no immediate refill for a fleeing hero");
+    strcpy(gpGame->sSetup.m_path, "Maps");
+    who->playerOwner = 5;
+
+    type_point point(1, 1, 0);
+    NewmapCell* cell = gpGame->worldMap.cell(1, 1, 0);
+    cell->type = MONSTER;
+    cell->extraInfo = 0;
+    cell->objectIndex = eCreatureGoldGolem;
+    cell->monster_info.qty = 4;
+    long& gold = gpGame->player[5].resources[GOLD];
+    long original = gold;
+    int reward = akCreatureTypeTraits[eCreatureGoldGolem].cost[GOLD] * 4 / 10;
+    who->currMobility = 500;
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original && who->currMobility == 500, "AI keeps a full 500 movement");
+    who->currMobility = 499;
+    Era::encounter(who, cell, point, 4, Era::Joined, false);
+    check(gold == original && who->currMobility == 499, "no resource drops on joining");
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original + reward && who->currMobility == 0, "AI collects when below 500");
+    Era::encounter(who, cell, point, 4, Era::Released, false);
+    check(gold == original + reward + reward / 2, "fleeing monsters retain half");
+    gold = original;
+    Era::store(Era::MonsterLoot, Era::tile(point), eArtifactDiplomatsRing + 1);
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original && !Era::read(Era::MonsterLoot, Era::tile(point)) &&
+          who->HasArtifact(eArtifactDiplomatsRing), "artifact replaces resource drop and clears marker");
+    who->remove_artifact(eArtifactDiplomatsRing);
+    who->heroArmy.Initialize();
+    who->SSLevel[eSecSkillDiplomacy] = eMasteryNone;
+    who->playerOwner = -1;
+    cell->type = NOTHING;
+}
+
+static void checkSites()
+{
+    NewfullMap& map = gpGame->worldMap;
+    NewmapCell* cell = map.cell(4, 4, 0);
+    cell->type = MYSTICAL_GARDEN;
+    cell->is_trigger = true;
+    cell->object_type_index = 9;
+    cell->extraInfo = 0;
+    cell->SetGarden(0, GOLD);
+    long& gold = gpGame->player[5].resources[GOLD];
+    long& gems = gpGame->player[5].resources[GEMS];
+    long initial = gold, startGems = gems;
+    check(Era::harvest(cell, 5, false) && gold == initial + 500 && !cell->GardenIsFull(),
+          "garden collection");
+    check(Era::harvest(cell, 5, false) && gold == initial + 500, "only one crop each week");
+    cell->SetGarden(0, GEMS);
+    check(Era::harvest(cell, -1, false) && gems == startGems + 5, "automatic weekly collection");
+    gpGame->sMapHeader.teamInfo[5] = 0;
+    check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 6, "allied claim");
+    gpGame->sMapHeader.teamInfo[5] = 1;
+    check(Era::harvest(cell, 0, false) && Era::read(Era::SiteOwner, 9) == 1, "transfer on empty week");
+    gold = initial;
+    gems = startGems;
+    cell->is_trigger = false;
+    cell->type = NOTHING;
+
+    // The mask loader discards triggers without the image archive.
+    // Give the real templates two different entrance offsets here.
+    map.read_base_types();
+    check(Era::hasTemplate(OBELISK, 0) && Era::hasTemplate(SCHOLAR, 0), "installed object templates");
+    if (!Era::hasTemplate(OBELISK, 0) || !Era::hasTemplate(SCHOLAR, 0))
+        return;
+    int type = map.ObjectTypes.size();
+    CSprite blank("site", RType_advobj, 64, 64);
+    const TAdventureObjectType kinds[] = { OBELISK, SCHOLAR, CARTOGRAPHER, COVER_OF_DARKNESS };
+    for (int i = 0; i < 4; ++i) {
+        CObjectType& shape = *map.get_type(kinds[i], 0);
+        shape.Width = shape.Height = 2;
+        unsigned trigger = CObjectType::_getBitPos(i % 2, 0);
+        shape.PlacementMask.set(trigger);
+        shape.PassableMask.reset(trigger);
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(trigger);
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    int id = map.Objects.size();
+    map.Objects.push_back(CObject(21, 22, 0, type, 0));
+    map.PlaceObject(id, true);
+    type_point visit = map.Objects[id].get_trigger();
+    if (visit.x < 0 || visit.y < 0) {
+        map.Sprites.clear();
+        check(false, "valid trigger");
+        return;
+    }
+    cell = map.cell(visit.x, visit.y, 0);
+    check(cell->is_trigger && cell->type == OBELISK, "placed obelisk");
+    Era::seedSite(cell, visit);
+    check(cell->type == SCHOLAR && cell->object_type_index == id &&
+          map.Objects[id].get_trigger().x == visit.x && map.Objects[id].get_trigger().y == visit.y,
+          "replace object, preserve trigger and ID");
+    int shop = map.Objects.size();
+    map.Objects.push_back(CObject(13, 14, 0, type + 2, 0));
+    map.PlaceObject(shop, true);
+    type_point center = map.Objects[shop].get_trigger();
+    NewmapCell* oldSite = map.cell(center.x, center.y, 0);
+    Era::seedSite(oldSite, center);
+    check(oldSite->type == COVER_OF_DARKNESS && map.Objects[shop].get_trigger() == center,
+          "replace cartographer at the same entrance");
+    map.Sprites.clear();
+    if (cell->type != SCHOLAR)
+        return;
+    hero* who = gpGame->GetHero(eHeroAlagar);
+    who->id = eHeroAlagar;
+    who->playerOwner = 5;
+    check(Era::scholar(who, cell, false) == Era::StandardLesson, "ordinary scholar for AI");
+    check(!Era::freeJoin(who, 1, center) && Era::freeJoin(who, -4, center),
+          "no free joining except for compliant monsters");
+    Era::store(Era::NeutralOwner, Era::tile(center), 6);
+    check(Era::freeJoin(who, 7, center), "placed troops can rejoin their owner");
+    Era::store(Era::NeutralOwner, Era::tile(center), 0);
+    who->playerOwner = 0;
+    who->numSSs = 0;
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    cell->SetScholar(const_scholar_secondary_skill, TPrimarySkill(0), eSecSkillLogistics, eSpellNone);
+    long& purse = gpGame->player[0].resources[GOLD];
+    initial = purse;
+    purse = 499;
+    check(Era::scholar(who, cell, false) == Era::Stay && purse == 499 &&
+          Era::read(Era::ScholarSeen, id) == 1, "unaffordable lesson remains visible");
+    purse = 500;
+    check(Era::scholar(who, cell, false) == Era::Learned && !purse &&
+          who->SSLevel[eSecSkillLogistics] == eMasteryBasic, "purchase a new skill");
+    purse = initial;
+    who->playerOwner = -1;
+}
+
+static void checkFactions()
+{
+    int month = gpGame->month, week = gpGame->week, day = gpGame->day;
+    gpGame->month = gpGame->week = gpGame->day = 1;
+    NewmapCell* source = gpGame->worldMap.cell(8, 8, 0);
+    source->type = COVER_OF_DARKNESS;
+    source->object_type_index = 25;
+    source->is_trigger = true;
+    hero* visitor = gpGame->GetHero(eHeroAlagar);
+    hero* other = gpGame->GetHero(eHeroHester);
+    visitor->playerOwner = 0;
+    other->playerOwner = 5;
+    check(Era::visitCover(visitor, source, false) && Era::covered(visitor) &&
+          Era::visitCover(other, source, false) && !Era::covered(other), "single weekly cover charge");
+    gpGame->day = 2;
+    check(Era::covered(visitor), "darkness lasts through tomorrow");
+    gpGame->day = 3;
+    check(!Era::covered(visitor), "darkness expires");
+    gpGame->week = 2;
+    gpGame->day = 1;
+    check(Era::visitCover(other, source, false) && Era::covered(other), "cover regenerated on Monday");
+    gpGame->townPool.resize(1);
+    town& city = gpGame->townPool[0];
+    city.mapX = 12;
+    city.mapY = 16;
+    city.mapZ = 0;
+    city.id = 0;
+    city.townType = eTownNecropolis;
+    city.playerOwner = -1;
+    city.occupyingHero = city.garrisonHero = eHeroNone;
+    city.set_mask(bitNumber[SPECIAL_BUILDING_ID] | bitNumber[TAVERN_ID]);
+    city.get_army().Initialize();
+    city.get_army().Add(eCreatureSkeleton, 14, 0);
+    Era::startSiege(other, &city);
+    check(Era::siegePenalty(other) == -1 && !Era::siegePenalty(visitor) &&
+          !gpGame->GrowCoverOfDarkness(), "siege penalty without shroud");
+    Era::endSiege(other, visitor);
+    check(!Era::siegePenalty(other) && !Era::covered(other), "post-combat cover removed");
+    visitor->playerOwner = other->playerOwner = -1;
+    source->is_trigger = false;
+    source->type = NOTHING;
+    type_point destination;
+    NewmapCell* square = gpGame->worldMap.cell(14, 19, 0);
+    square->Passable = true;
+    square->IsBlocked = false;
+    square->type = NOTHING;
+    square->is_trigger = false;
+    check(Era::stageArmy(city, destination) && destination.x == 14 && destination.y == 19,
+          "open invasion location");
+    square->type = MINE;
+    check(!Era::stageArmy(city, destination) || destination.x != 14 || destination.y != 19,
+          "invader avoids occupied squares");
+    square->type = NOTHING;
+
+    int slot = Era::vacantColor();
+    check(slot == 7 && Era::freeTeam() == 7, "select unused player color and team");
+    gpGame->minePool.resize(1);
+    gpGame->minePool[0].mapX = 10;
+    gpGame->minePool[0].mapY = 10;
+    gpGame->minePool[0].mapZ = 0;
+    gpGame->minePool[0].type = ORE;
+    gpGame->minePool[0].playerOwner = -1;
+    Era::store(Era::MineDays, 0, 40);
+    NewmapCell* gate = gpGame->get_cell(city.get_location());
+    gate->type = TOWN;
+    gate->is_trigger = true;
+    gate->extraInfo = 0;
+    hero* lord = gpGame->GetHero(eHeroSirMullich);
+    lord->id = eHeroSirMullich;
+    lord->playerOwner = -1;
+    lord->mapX = lord->mapY = lord->mapZ = -1;
+    lord->heroArmy.Initialize();
+    lord->heroArmy.Add(eCreaturePikeman, 12, 0);
+    gpGame->heroAllocInfo[lord->id] = -1;
+    for (int id = eHeroSirMullich + 1; id < kNumHeroes; ++id)
+        gpGame->heroAllocInfo[id] = hero::HERO_AVAILABILITY_PRISON;
+    Era::foundKingdom(false);
+    check(city.playerOwner == slot && gpGame->minePool[0].playerOwner == slot &&
+          city.get_army().get_creature_total(eCreatureSkeleton) == 14, "unopposed transfer preserves defenders");
+    check(gpGame->player[slot].resources[GOLD] == 30000 && !gpGame->playerDead[slot] &&
+          gpGame->player[slot].numTowns == 1, "tyrant grant and player list");
+    check(gate->type == HERO && city.occupyingHero == lord->id && lord->playerOwner == slot &&
+          gpGame->player[slot].numHeroes == 1, "legendary hero visits the transferred town");
+    Era::foundKingdom(false);
+    check(Era::vacantColor() == 6, "no extra AI without a neutral town");
+    lord->restore_cell();
+    lord->playerOwner = -1;
+    gpGame->playerDead[slot] = true;
+    gpGame->player[slot].numHeroes = gpGame->player[slot].numTowns = 0;
+    gate->type = NOTHING;
+    gate->is_trigger = false;
+    gpGame->townPool.clear();
+    gpGame->minePool.clear();
+    gpGame->month = month;
+    gpGame->week = week;
+    gpGame->day = day;
+}
+
+static void checkRandomRules()
+{
+    hero* who = gpGame->GetHero(eHeroCragHack);
+    who->id = eHeroCragHack;
+    who->playerOwner = 0;
+    who->Level = 1;
+    who->mana = 0;
+    who->SetPrimarySkill(ePriSkillKnowledge, 3);
+    who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    check(who->add_to_backpack(type_artifact(eSpellLightningBolt), -1) &&
+          who->add_to_backpack(type_artifact(eSpellMagicBolt), -1) &&
+          who->add_to_backpack(type_artifact(eSpellLightningBolt), -1), "two matching scrolls");
+    check(Era::sacrifice(who, 2, true, false) && who->mana == 45 &&
+          who->get_backpack(0).spell == eSpellLightningBolt && who->get_backpack(1).spell == eSpellMagicBolt &&
+          who->get_backpack(2).type == eArtifactNone, "sacrifice selected scroll in place");
+    check(!Era::sacrifice(who, 2, true, false) && !Era::sacrifice(who, -1, false, false) &&
+          who->mana == 45, "empty and invalid slots cannot pay twice");
+    who->add_to_backpack(eArtifactWarlordsBanner, -1);
+    who->currMobility = 100;
+    check(Era::sacrifice(who, 2, true, false) && who->currMobility == 100, "banner starts tomorrow");
+    for (int d = 2; d <= 5; ++d) {
+        gpGame->day = d;
+        who->currMobility = 100;
+        Era::dailyItems(who);
+        check(who->currMobility == (d < 5 ? 600 : 100), "three banner days");
+    }
+    who->playerOwner = 5;
+    gpGame->sSetup.difficulty = 2;
+    who->mana = 0;
+    Era::dailyItems(who);
+    check(who->mana == 58 && who->get_backpack(0).spell == eSpellMagicBolt, "AI consumes one morning scroll");
+    who->remove_backpack_artifact(0);
+
+    Era::startingSkills(who);
+    check(who->SSLevel[eSecSkillOffense] >= 1 && who->numSSs >= 1 && who->numSSs <= 2,
+          "randomizer preserves specialty in first skill");
+    int key = who->id * 3;
+    NewmapCell* source = gpGame->worldMap.cell(8, 8, 0);
+    source->type = SCHOLAR;
+    Era::store(Era::BannedUntil, key, 5);
+    Era::store(Era::BannedVisit, key * 5, SCHOLAR + 1);
+    Era::store(Era::DrainMana, key, 3);
+    Era::store(Era::DrainMovement, key, 50);
+    Era::store(Era::SealedSlot, key, 1);
+    who->mana = 1;
+    who->currMobility = 55;
+    Era::morning(who);
+    check(Era::barred(who, source, false) && Era::reservedSlots(who, 0) == 1 &&
+          who->mana == 0 && who->currMobility == 5, "curse effects and active seals");
+    gpGame->day = 6;
+    check(!Era::barred(who, source, false) && Era::reservedSlots(who, 0) == 0,
+          "curse expiry");
+    source->type = NOTHING;
+    who->playerOwner = -1;
+    Era::varyMap();
+    int growth = akCreatureTypeTraits[eCreaturePikeman].growthRate;
+    check(growth >= 9 && growth <= 19 && growth == akCreatureTypeTraits[eCreatureHalberdier].growthRate,
+          "town growth stays paired");
+    {
+        TGzFile save("variation.gz", "wb6");
+        check(Era::saveState(&save), "save randomized growth");
+    }
+    Era::store(Era::Variation, eCreaturePikeman, 2);
+    Era::restoreGrowth();
+    check(akCreatureTypeTraits[eCreaturePikeman].growthRate == 1, "temporary replacement growth");
+    {
+        TGzFile save("variation.gz", "rb");
+        check(Era::loadState(&save) && akCreatureTypeTraits[eCreaturePikeman].growthRate == growth,
+              "restore exact growth on reload");
+    }
+}
+
+static void checkDragonTowns()
+{
+    NewfullMap& map = gpGame->worldMap;
+    check(Era::hasTemplate(TOWN, eTownCastle) && Era::hasTemplate(DRAGON_CITY, 0), "town templates");
+    if (!Era::hasTemplate(TOWN, eTownCastle) || !Era::hasTemplate(DRAGON_CITY, 0))
+        return;
+    CSprite blank("town", RType_advobj, 160, 96);
+    int base = map.ObjectTypes.size();
+    for (int i = 0; i < base; ++i)
+        map.Sprites.push_back(&blank);
+    for (i = 0; i < 2; ++i) {
+        CObjectType& shape = *map.get_type(i ? TOWN : DRAGON_CITY, 0);
+        shape.Width = 5;
+        shape.Height = 3;
+        shape.PlacementMask.set();
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(CObjectType::_getBitPos(i ? 2 : 1, 0));
+        shape.PassableMask.set();
+        for (int x = 0; x < (i ? 5 : 3); ++x)
+            shape.PassableMask.reset(CObjectType::_getBitPos(x, 0));
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+    }
+    map.set_base_type_ids();
+    int id = map.Objects.size();
+    type_point visit(27, 24, 0);
+    map.Objects.push_back(CObject(28, 24, 0, base, 0));
+    map.PlaceObject(id, true);
+    NewmapCell* source = gpGame->get_cell(visit);
+    source->creature_bank_info.empty = true;
+    hero* builder = gpGame->GetHero(eHeroAlagar);
+    builder->playerOwner = 0;
+    builder->hero_class = eClassCleric;
+    playerData& p = gpGame->player[0];
+    long balance[NUM_RESOURCES];
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        balance[i] = p.resources[i];
+        p.resources[i] = 50;
+    }
+    for (i = 24; i <= 28; ++i) {
+        NewmapCell* entrance = map.cell(i, 25, 0);
+        entrance->GroundSet = eTerrainWater;
+        entrance->Passable = true;
+        entrance->type = NOTHING;
+        entrance->is_trigger = false;
+    }
+    p.resources[GOLD] = 30000;
+    check(!Era::buildTown(builder, source, visit, false) && p.resources[GOLD] == 30000 &&
+          source->type == DRAGON_CITY && gpGame->townPool.empty(), "no access below Dragon Utopia");
+    map.cell(26, 25, 0)->GroundSet = eTerrainDirt;
+    --p.resources[GOLD];
+    check(!Era::buildTown(builder, source, visit, false) && p.resources[WOOD] == 50 &&
+          gpGame->townPool.empty(), "no partial cost on construction failure");
+    ++p.resources[GOLD];
+    bool built = Era::buildTown(builder, source, visit, false);
+    check(built && gpGame->townPool.size() == 1 && p.numTowns == 1 &&
+          p.resources[GOLD] == 0 && p.resources[GEMS] == 30, "construct Dragon Town");
+    if (built) {
+        town& city = gpGame->townPool.back();
+        check(city.townType == eTownCastle && city.playerOwner == 0 && city.mageLevel == 3 &&
+              city.HasBuilding(CASTLE_CASTLE_ID, false) && city.HasBuilding(TAVERN_ID, false) &&
+              !city.HasBuilding(DWELLING_0_ID, false) && !city.get_army().HasCreatures(),
+              "castle, third guild and no defenders");
+        check(city.mapX == 26 && city.mapY == 24 && map.cell(26, 24, 0)->type == TOWN &&
+              map.cell(26, 24, 0)->object_type_index == id && map.cell(26, 24, 0)->extraInfo == city.id,
+              "realigned town entrance and ID");
+    }
+    map.Sprites.clear();
+    builder->playerOwner = -1;
+    p.numTowns = 0;
+    gpGame->townPool.clear();
+    memcpy(p.resources, balance, sizeof(balance));
+}
+
+static void checkBank()
+{
+    playerData& p = gpGame->player[0];
+    playerData& ai = gpGame->player[5];
+    long original[7], before[7];
+    for (int i = 0; i < 7; ++i) {
+        original[i] = p.resources[i];
+        before[i] = ai.resources[i];
+        p.resources[i] = 100;
+        ai.resources[i] = 0;
+    }
+    int w = gpGame->week, m = gpGame->month, d = gpGame->day;
+    gpGame->week = gpGame->month = gpGame->day = 1;
+    gpGame->sSetup.difficulty = 2;
+    check(Era::bank() && Era::transfers() && !Era::smallLoans(), "bank lending precedence");
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Credit, GOLD) == 3000 && Era::read(Era::Credit, WOOD) == 12 &&
+          Era::read(Era::Interest, GOLD) == 4, "initial credit limits");
+    check(Era::advance(0, GOLD, 0, false, false) && Era::advance(0, GOLD, 0, false, false)
+          && Era::read(Era::Debt, GOLD) == 1250 && Era::read(Era::DailyDue, GOLD) == 126
+          && p.resources[GOLD] == 1100, "combine two cash advances");
+    Era::bankMorning(0, false);
+    check(p.resources[GOLD] == 1100, "no double collection");
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(p.resources[GOLD] == 974 && Era::read(Era::Debt, GOLD) == 1124 &&
+          !Era::settle(0, GOLD, false), "installment and unaffordable payoff");
+    p.resources[GOLD] = 2000;
+    check(Era::settle(0, GOLD, false) && p.resources[GOLD] == 876 && !Era::read(Era::DailyDue, GOLD),
+          "early payoff cancels future payments");
+    check(Era::advance(0, WOOD, 2, false, false) && Era::read(Era::Debt, WOOD) == 15 &&
+          Era::read(Era::DailyDue, WOOD) == 2, "rounded wood repayment");
+    p.resources[WOOD] = 1;
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Debt, WOOD) == 14 && p.resources[GOLD] == 826,
+          "gold penalty on missing wood");
+    p.resources[GOLD] = 15;
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Interest, WOOD) == 3 && p.resources[GOLD] == 0,
+          "unaffordable penalty raises interest");
+    p.resources[WOOD] = 14;
+    check(Era::settle(0, WOOD, false) && Era::read(Era::Interest, WOOD) == 4, "large early payoff lowers rate");
+    check(Era::remit(0, 5, SULFUR, 12) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
+          "transfer one resource");
+    ai.resources[GEMS] = LONG_MAX;
+    check(!Era::remit(0, 5, -1, 0) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
+          "failed full transfer has no side effects");
+    ai.resources[GEMS] = 0;
+    Era::store(Era::Mithril, 0, 27);
+    Era::store(Era::Mithril, 5, 10);
+    check(Era::remit(0, 5, -1, 0) && ai.resources[SULFUR] == 100 && !p.resources[SULFUR] &&
+          !Era::read(Era::Mithril, 0) && Era::read(Era::Mithril, 5) == 37, "full transfer includes Mithril");
+    gpGame->week = w;
+    gpGame->month = m;
+    gpGame->day = d;
+    memcpy(p.resources, original, sizeof(original));
+    memcpy(ai.resources, before, sizeof(before));
+}
+
+static void checkRanks()
+{
+    hero* who = gpGame->GetHero(148);
+    armyGroup& group = who->heroArmy;
+    armyGroup before = group;
+    group.Initialize();
+    group.Add(eCreaturePikeman, 10, 0);
+    check(Era::veteran(group, 0, 1000, true) == 2000, "fight value per living unit");
+    Era::splitRanks(group, 0, group, 2, 4);
+    group.numTroops[0] = 6;
+    group.armies[2] = eCreaturePikeman;
+    group.numTroops[2] = 4;
+    check(Era::veteran(group, 0, 0, true) == 2000 && Era::veteran(group, 2, 0, true) == 2000,
+          "split keeps veteran experience on both sides");
+    group.Add(eCreaturePikeman, 4, 2);
+    check(Era::veteran(group, 2, 0, true) == 1000, "fresh recruits dilute experience");
+    Era::splitRanks(group, 0, group, 2, 14);
+    group.numTroops[2] = 14;
+    group.Dismiss(0);
+    check(Era::veteran(group, 2, 0, true) == 1428, "weighted merged experience");
+    group.Swap(2, &group, 6);
+    check(Era::veteran(group, 6, 0, true) == 1428 && !Era::read(Era::StackXP, 148*7+2),
+          "rank follows slot swap");
+    group.armies[6] = eCreatureHalberdier;
+    check(Era::veteran(group, 6, 0, true) == 1071, "upgrade retains 75 percent");
+    check(Era::veteran(group, 6, 1000000, true) == 29750, "cap at rank eleven");
+    army stack;
+    stack.armyType = eCreatureHalberdier;
+    stack.origPos = 6;
+    stack.numTroops = 14;
+    stack.group = 0;
+    stack.sMonInfo = akCreatureTypeTraits[stack.armyType];
+    stack.origHitPoints = stack.sMonInfo.hitPoints;
+    stack.origSpeed = stack.sMonInfo.speed;
+    stack.retaliationCount = 1;
+    Era::prepareRank(stack, &group);
+    check(stack.origHitPoints == akCreatureTypeTraits[stack.armyType].hitPoints * 3 / 2 &&
+          stack.sMonInfo.attackSkill == akCreatureTypeTraits[stack.armyType].attackSkill + 3,
+          "rank raises combat stats");
+    if (Era::unitAvailable(eCreatureBloodDragon)) {
+        check(who->add_to_backpack(type_artifact(eArtifactWarlordsBanner), -1) &&
+              Era::bannerSlot(who, 6, false), "equip a standard from backpack");
+        check(Era::bannerOrders(who, 5) && Era::bannerOrders(who, 9) &&
+              Era::bannerOrders(who, 2) && Era::bannerOrders(who, 10) &&
+              Era::read(Era::StackBanner, 148*7+6) == 6, "restore saved banner orders");
+        group.Add(eCreatureHalberdier, 2, 1);
+        check(who->add_to_backpack(type_artifact(eArtifactWarlordsBanner), -1) &&
+              Era::bannerSlot(who, 1, false), "equip a second standard");
+        Era::splitRanks(group, 1, group, 6, 16);
+        group.numTroops[6] = 16;
+        group.Dismiss(1);
+        check(Era::bannerSlot(who, 6, true) && Era::read(Era::StackBanner, 148*7+6) == 6 &&
+              Era::bannerSlot(who, 6, true) && !Era::read(Era::StackBanner, 148*7+6),
+              "recover both standards after merge");
+        for (int i = HERO_BACKPACK_CAPACITY - 1; i >= 0; --i)
+            if (who->get_backpack(i).type == eArtifactWarlordsBanner)
+                who->remove_backpack_artifact(short(i));
+    }
+    group.Dismiss(6);
+    check(!Era::read(Era::StackXP, 148*7+6), "dismissal removes rank");
+    armyGroup& guest = gpGame->GetHero(149)->heroArmy;
+    armyGroup previous = guest;
+    guest.Initialize();
+    guest.Add(eCreaturePikeman, 5, 1);
+    Era::veteran(guest, 1, 1000, true);
+    group.Add(eCreaturePikeman, 15, 5);
+    check(group.Merge(&guest) && Era::veteran(group, 5, 0, true) == 1000 &&
+          !Era::read(Era::StackXP, 149*7+1), "group absorption carries veteran credit");
+    group.Dismiss(5);
+    guest = previous;
+    group = before;
+    Era::resetRanks();
+}
+
+static void checkReMagic()
+{
+    check(Era::reMagic() && akSpellTraits[eSpellLightningBolt].m_level == 3 &&
+          akSpellTraits[eSpellLightningBolt].m_power_factor == 40 &&
+          (akSpellTraits[eSpellFireWall].m_flags & SPELL_FLAG_DAMAGE), "ReMagic spell data");
+    check(Era::castQuantity(eSpellQuicksand, 10, eMasteryNone, 4) == 8 &&
+          Era::castQuantity(eSpellQuicksand, 10, eMasteryExpert, 8) == 14 &&
+          Era::castQuantity(eSpellStoneWall, 13, eMasteryExpert, 2) == 8 &&
+          Era::castQuantity(eSpellPortal, 1800, eMasteryBasic, 300) == 1440, "ReMagic casting rules");
+    int type = eCreatureFireElemental;
+    int count = Era::elemental(NULL, eSpellSummonFireElemental, 10, 0, type);
+    int hp = akCreatureTypeTraits[type].hitPoints;
+    check(count == (1440 + hp - 1) / hp &&
+          type == (Era::unitAvailable(eCreatureFireMessenger) ? eCreatureFireMessenger : eCreatureFireElemental),
+          "summon messengers when installed");
+    if (GetFileAttributesA("Tables\\ERA Scripts.pac") != (DWORD)-1)
+        check(strstr(akSpellTraits[eSpellSummonFireElemental].m_name, "Fire Messenger") != NULL &&
+              strstr(akSpellTraits[eSpellPortal].m_description[3], "40%") != NULL,
+              "multiline spell text loaded from the ERA Scripts archive");
+    Era::setupHeroes();
+    check(gpGame->GetHero(11)->GetPrimarySkill(ePriSkillKnowledge) == 3 &&
+          gpGame->GetHero(11)->mana == 30, "ReMagic starting knowledge and mana");
+}
+
+static void checkPromotion()
+{
+    hero* who = gpGame->GetHero(eHeroCragHack);
+    who->id = eHeroCragHack;
+    who->hero_class = eClassBarbarian;
+    who->playerOwner = 0;
+    who->Level = 3;
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    who->numSSs = 0;
+    int i;
+    for (i = 0; i < 4; ++i)
+        who->SetPrimarySkill(i, 2);
+    int balance = Era::read(Era::PrimaryCredit, who->id);
+    check(!strcmp(who->get_class_name(), "Barbarian") && Era::promotion(who, false) &&
+          who->numSSs == 1 && who->SSLevel[eSecSkillNecromancy] == 0,
+          "class offer grants an eligible skill");
+    int total = 0;
+    for (i = 0; i < 4; ++i)
+        total += who->GetPrimarySkill(i);
+    check(total == 9 && Era::read(Era::PrimaryCredit, who->id) == balance,
+          "third class replaces primary banking");
+    for (i = 0; i < kNumSecSkills; ++i)
+        who->GiveSS(i, 3);
+    check(Era::promotion(who, false) && who->numSSs == Era::maxSkills(),
+          "a full set of expert skills still grants the primary");
+}
+
+static void checkMortality()
+{
+    const int id = eHeroGem;
+    hero* who = gpGame->GetHero(id);
+    who->initialize(id);
+    who->Level = 12;
+    who->experience = 13432;
+    Era::store(Era::PrimaryCredit, id, 100);
+    Era::fallen(who, true);
+    check(who->Level == 12 && !Era::read(Era::Reborn, id), "retreat preserves hero progression");
+    who->playerOwner = 0;
+    check(!Era::revive(who) && who->Level == 12, "cannot replace an active hero");
+    who->playerOwner = -1;
+    Era::fallen(who, false);
+    check(who->Level == 1 && !who->experience && !Era::read(Era::PrimaryCredit, id) &&
+          who->heroArmy.HasCreatures() && who->numSSs >= 1 && who->numSSs <= 2,
+          "fallen hero returns with a fresh army and skills");
+    int flags = Era::read(Era::Reborn, id);
+    int kind = akHeroSpecificAbilities[id].m_type, subject = akHeroSpecificAbilities[id].m_subject;
+    check(flags > 0 && strstr(akHeroSpecificAbilities[id].m_longText, "Reborn Hero"),
+          "new specialty is visible");
+    Era::carryHero(id);
+    {
+        TGzFile save("reborn-test.gz", "wb6");
+        check(Era::saveState(&save), "save reborn hero");
+    }
+    Era::restoreHeroes();
+    Era::clearState();
+    {
+        TGzFile save("reborn-test.gz", "rb");
+        check(Era::loadState(&save) && Era::read(Era::Reborn, id) == flags &&
+              akHeroSpecificAbilities[id].m_type == kind && akHeroSpecificAbilities[id].m_subject == subject,
+              "restore reborn specialty");
+    }
+    Era::clearMapState();
+    Era::restoreHeroes();
+    Era::transferHero(id);
+    check(Era::read(Era::Reborn, id) == flags && strstr(akHeroSpecificAbilities[id].m_longText, "Reborn Hero"),
+          "campaign transfer keeps the replacement specialty");
+}
+
+static void checkBounties()
+{
+    const int id = eHeroSandro;
+    hero* outlaw = gpGame->GetHero(id);
+    outlaw->initialize(id);
+    outlaw->mapX = outlaw->mapY = outlaw->mapZ = outlaw->playerOwner = -1;
+    gpGame->heroAllocInfo[id] = -1;
+    int slot = Era::vacantColor();
+    type_point home(25, 25, 0);
+    for (int y = 24; y <= 26; ++y)
+        for (int x = 24; x <= 26; ++x) {
+            NewmapCell* tile = gpGame->worldMap.cell(x, y, 0);
+            tile->GroundSet = eTerrainGrass;
+            tile->Passable = true;
+            tile->IsBlocked = tile->is_trigger = false;
+            tile->type = NOTHING;
+        }
+    Era::BountyResult rule = {0};
+    rule.grant.gold = 30000;
+    rule.reward = 1500;
+    rule.patrol = 10;
+    rule.experience = 2400;
+    rule.equipment = 1;
+    rule.nextDay = 11;
+    gpGame->get_cell(home)->type = MINE;
+    check(!Era::rogueSite(home) && !Era::spawnRogue(slot, id, home, 8, rule), "outlaws avoid occupied tiles");
+    gpGame->get_cell(home)->type = NOTHING;
+    if (!Era::spawnRogue(slot, id, home, 8, rule)) {
+        check(false, "place an outlaw");
+        return;
+    }
+    playerData& p = gpGame->player[slot];
+    check(outlaw->playerOwner == slot && !outlaw->currMobility && p.numHeroes == 1 &&
+          Era::read(Era::PriceOnHead, id) == 1500 && outlaw->heroArmy.HasCreatures() &&
+          !Era::rogueSite(home), "wanted hero has soldiers and waits one turn");
+    int xp = outlaw->experience;
+    Era::bountyTurn(slot, false);
+    check(outlaw->experience > xp && p.resources[GOLD] == 31000, "outlaw supplies");
+    outlaw->restore_cell();
+    outlaw->playerOwner = -1;
+    p.numHeroes = 0;
+    hero* victor = gpGame->GetHero(3);
+    victor->playerOwner = 0;
+    victor->Level = 3;
+    int balance = gpGame->player[0].resources[GOLD];
+    check(Era::claimBounty(victor, outlaw, home, false) &&
+          !Era::claimBounty(victor, outlaw, home, false) &&
+          gpGame->player[0].resources[GOLD] == balance+1500, "cash the bounty only once");
+    gpGame->player[0].resources[GOLD] = balance;
+    Era::store(Era::PriceOnHead, id, 1500);
+    victor->playerOwner = 5;
+    outlaw->Level = 15;
+    int recruits = gpGame->player[5].numHeroes;
+    balance = gpGame->player[5].resources[GOLD];
+    check(Era::claimBounty(victor, outlaw, home, false) && outlaw->playerOwner == 5 &&
+          gpGame->player[5].numHeroes == recruits+1 && gpGame->player[5].resources[GOLD] == balance &&
+          !Era::read(Era::PriceOnHead, id), "AI recruits a stronger outlaw and forfeits the gold");
+    if (outlaw->playerOwner == 5)
+        outlaw->restore_cell();
+    outlaw->playerOwner = victor->playerOwner = -1;
+    gpGame->player[5].numHeroes = recruits;
+    gpGame->playerDead[slot] = true;
+}
+
+static void checkAchievements()
+{
+    hero* who = gpGame->GetHero(eHeroGem);
+    who->initialize(eHeroGem);
+    who->playerOwner = 0;
+    int knowledge = who->GetPrimarySkill(ePriSkillKnowledge);
+    for (int i = 0; i < 3; ++i) {
+        check(Era::treasure(who, 1500) == 1500, "chest bonus starts with the fourth chest");
+        Era::achieve(who, Era::TreasureHunter, false);
+        Era::achieve(who, Era::WisdomSeeker, false);
+    }
+    check(Era::treasure(who, 1500) == 2000 && Era::treasure(who, 6500) == 7000 &&
+          who->GetPrimarySkill(ePriSkillKnowledge) == knowledge+1, "treasure hunter and wisdom seeker");
+    Era::achieve(who, Era::TreasureHunter, false, 40);
+    check(Era::treasure(who, 2000) == 6500 && Era::treasure(who, 5000) == 7500, "chest limits");
+    Era::achieve(who, Era::Collector, false, 20);
+    check(Era::extraResources(who, GOLD) == 100 && Era::extraResources(who, WOOD) == 1, "collector uses gold units");
+    int cash = gpGame->player[0].resources[GOLD];
+    Era::inspectMine(who, GOLD, false);
+    Era::inspectMine(who, GOLD, false);
+    Era::inspectMine(who, GOLD, false);
+    check(gpGame->player[0].resources[GOLD] == cash+1000, "inspector pays using the preceding rank");
+    gpGame->player[0].resources[GOLD] = cash;
+    int speed = who->GetMobility(false);
+    Era::achieve(who, Era::Courier, false);
+    check(who->GetMobility(false) == speed+200, "courier land movement");
+    Era::defeatedMonsters(who, eCreaturePikeman, 40000, false);
+    check(Era::merit(who, Era::Punisher) > 0 && !Era::merit(who, Era::Ruffian),
+          "neutral fight value charged to the appropriate faction");
+    Era::achieve(who, Era::Dragonbane, false, 3);
+    combatManager* battle = new combatManager;
+    battle->Heroes[0] = who;
+    battle->Heroes[1] = NULL;
+    battle->numArmies[0] = 0;
+    battle->numArmies[1] = 1;
+    army& dragon = battle->Armies[1][0];
+    dragon.armyType = eCreatureRedDragon;
+    dragon.numTroops = 5;
+    dragon.sMonInfo = akCreatureTypeTraits[dragon.armyType];
+    dragon.origSpeed = dragon.sMonInfo.speed;
+    const int normalSpeed = dragon.sMonInfo.speed;
+    const int defense = dragon.sMonInfo.defenseSkill;
+    Era::battleMerits(*battle, type_point(21, 21, 0));
+    check(dragon.sMonInfo.speed == normalSpeed-3 && dragon.origSpeed == normalSpeed-3 &&
+          dragon.sMonInfo.defenseSkill == defense-3, "dragonbane battle modifiers");
+    delete battle;
+    who->playerOwner = -1;
+}
+
+static void checkNight()
+{
+    hero* who = gpGame->GetHero(eHeroGem);
+    who->initialize(eHeroGem);
+    who->playerOwner = 5;
+    who->mapX = who->mapY = 15;
+    who->mapZ = 0;
+    who->SSLevel[eSecSkillScouting] = 0;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePikeman, 100, 0);
+    playerData& p = gpGame->player[5];
+    int cash = p.resources[GOLD];
+    p.resources[GOLD] = 0;
+    for (int i = 13; i < 18; ++i) {
+        NewmapCell* tile = gpGame->worldMap.cell(15, i, 0);
+        tile->GroundSet = eTerrainGrass;
+        tile->Passable = true;
+        tile->IsBlocked = tile->is_trigger = false;
+        tile->type = NOTHING;
+    }
+    type_point center(15, 15, 0), north(15, 14, 0), distant(15, 13, 0);
+    Era::NightSite stash = {0, GOLD, 2600, eCreaturePikeman, -1, 21};
+    Era::NightSite contract = {8, GOLD, 500, -1, -1, 18};
+    check(!Era::plantNight(type_point(-1,15,0), stash), "night coordinates must be on the map");
+    check(Era::plantNight(center, contract) && Era::plantNight(north, stash) &&
+          Era::plantNight(distant, stash), "place three hidden events");
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 2600 &&
+          !Era::read(Era::AssassinsHired, who->id), "skip unaffordable event and locate one cache");
+    {
+        TGzFile save("night-test.gz", "wb6");
+        check(Era::saveState(&save), "save hidden encounters");
+    }
+    Era::clearState();
+    {
+        TGzFile save("night-test.gz", "rb");
+        check(Era::loadState(&save), "restore hidden encounters");
+    }
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 2350 &&
+          Era::read(Era::AssassinsHired, who->id) == 18, "same contract, AI pays half price");
+    check(!Era::searchNight(who, false), "no duplicate or distant event");
+    who->SSLevel[eSecSkillScouting] = eMasteryAdvanced;
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 4950, "advanced scouting reaches two squares north");
+    Era::NightSite mentor = {3, GOLD, 1000, -1, -1, 0, 1};
+    int before = who->GetPrimarySkill(0);
+    who->currMobility = 550;
+    check(Era::plantNight(center, mentor) && Era::searchNight(who, false) &&
+          who->GetPrimarySkill(0) == before+1 && who->currMobility == 250 &&
+          p.resources[GOLD] == 3950, "mentor charges resource and movement together");
+    Era::NightSite instructor = {2, GOLD, 0, -1, -1, 0, 1};
+    p.resources[GOLD] = 100000;
+    who->heroArmy.numTroops[0] = 300;
+    check(Era::plantNight(center, instructor) && Era::searchNight(who, false) &&
+          who->currMobility == 0 && Era::veteran(who->heroArmy, 0, 0, false) == 29750,
+          "instructor reaches the stack experience cap");
+    who->playerOwner = 0;
+    check(Era::plantNight(center, stash) && Era::searchNight(who, false) &&
+          !Era::searchNight(who, false), "declined encounter disappears");
+    who->playerOwner = -1;
+    hero* victor = gpGame->GetHero(3);
+    victor->playerOwner = 5;
+    Era::captureAssassins(victor, who, false);
+    Era::captureAssassins(victor, who, false);
+    check(!Era::read(Era::AssassinsHired, who->id) && Era::read(Era::AssassinsHired, victor->id) == 18,
+          "captured assassins change employer only once");
+    victor->playerOwner = -1;
+    who->mapX = who->mapY = who->mapZ = -1;
+    p.resources[GOLD] = cash;
+}
+
+static void checkInput()
+{
+    std::string alias("  AnGeLs ");
+    check(!Era::chat(alias, false) && alias == "nwctrinity", "single-player cheat alias");
+    alias = "rep";
+    check(!Era::chat(alias, false) && alias == "nwctrinity", "repeat chat command");
+    alias = "angels";
+    check(!Era::chat(alias, true) && alias == "angels", "adventure command excluded in combat");
+    alias = "spells";
+    check(!Era::chat(alias, true) && alias == "nwcthereisnospoon", "combat command translation");
+    alias = "ordinary text";
+    check(!Era::chat(alias, false) && alias == "ordinary text", "regular chat");
+    message msg;
+    msg.id = MESSAGE_KEY_DOWN;
+    msg.codeX = 0x3f;
+    msg.qualifier = MESSAGE_MODIFIER_CONTROL;
+    check(!Era::screenInput(Era::AdventureScreen, msg), "modified quick save key goes to the game");
+    msg.qualifier = 0;
+    check(!Era::screenInput(Era::MeetingScreen, msg), "quick save outside adventure screen");
+}
+
+static void checkWarfare()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero previous = *who;
+    int choice = Era::read(Era::EstateChoice, who->id);
+    who->initialize(eHeroRion);
+    who->playerOwner = 5;
+    who->Level = 12;
+    who->numSSs = 0;
+    memset(who->SSOrder, 0, sizeof(who->SSOrder));
+    memset(who->SSLevel, 0, sizeof(who->SSLevel));
+    who->GiveSS(eSecSkillWisdom, 1);
+    who->GiveSS(eSecSkillSiegeBallistics, 1);
+    who->GiveSS(eSecSkillEstates, 2);
+    check(who->GiveSS(eSecSkillFirstAid, 1) == 1 && who->numSSs == 3 &&
+          who->SSLevel[eSecSkillBattlefieldBallistics] == 2 &&
+          who->SSLevel[eSecSkillSiegeBallistics] == 2 &&
+          who->HasSecondarySkill(eSecSkillFirstAid), "Warfare upgrades three skills together");
+    Era::organizeSkills();
+    check(Era::warfareOffer(who) == eSecSkillBattlefieldBallistics &&
+          who->GetNthSS(1) == eSecSkillBattlefieldBallistics &&
+          who->GetNthSS(2) == eSecSkillEstates, "Warfare display and level-up slot");
+    int slots[8], pages;
+    Era::heroSkills(who, 0, slots, pages);
+    check(slots[0] == eSecSkillWisdom && slots[1] == eSecSkillBattlefieldBallistics &&
+          slots[2] == eSecSkillEstates && slots[3] == -1, "aliases use a single page entry");
+    int base = who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0;
+    check(Era::tentCount(who) == base + 8, "level 12 First Aid specialist reinforcements");
+    who->SetSpellAccess(eSpellResurrection, false, false);
+    who->SetSpellAccess(eSpellAnimateDead, false, false);
+    {
+        Era::HospitalSpells access(who);
+        check(who->SpellIsAvailable(eSpellResurrection) &&
+              !who->SpellIsAvailable(eSpellAnimateDead), "advanced specialist combat spells");
+    }
+    check(!who->SpellIsAvailable(eSpellResurrection), "temporary resurrection removed");
+    check(who->TakeSS(eSecSkillFirstAid, 3) == 2 && who->numSSs == 2 &&
+          who->GetNthSS(1) == eSecSkillEstates && !who->SSLevel[eSecSkillSiegeBallistics],
+          "removing Warfare compacts subsequent slots");
+    long& gold = gpGame->player[5].resources[GOLD];
+    int before = gold;
+    gold = 500;
+    check(Era::witchHut(who, eSecSkillFirstAid, false) && !gold && who->numSSs == 3 &&
+          who->SSLevel[eSecSkillSiegeBallistics] == 2, "AI buys Advanced Warfare for 500 gold");
+    gold = before;
+    who->experience = 600000;
+    check(Era::estateIncome(who) == 420, "Estates bonuses stack");
+    int day = gpGame->day;
+    gpGame->day = 1;
+    int wood = gpGame->player[5].resources[WOOD], ore = gpGame->player[5].resources[ORE];
+    // Other scenario checks can leave newly hired heroes with random
+    // Estates income. Isolate this player's roster for the daily payout.
+    int owner[kNumHeroes];
+    for (int h = 0; h < kNumHeroes; ++h) {
+        hero* peer = gpGame->GetHero(h);
+        owner[h] = peer->playerOwner;
+        if (peer != who && owner[h] == 5)
+            peer->playerOwner = -1;
+    }
+    Era::store(Era::EstateChoice, who->id, 0);
+    Era::estateDay();
+    for (h = 0; h < kNumHeroes; ++h)
+        gpGame->GetHero(h)->playerOwner = owner[h];
+    check(Era::read(Era::EstateChoice, who->id) == 8 &&
+          gpGame->player[5].resources[WOOD] == wood + 1 &&
+          gpGame->player[5].resources[ORE] == ore + 1, "Monday Estates payout");
+    gpGame->player[5].resources[WOOD] = wood;
+    gpGame->player[5].resources[ORE] = ore;
+    gpGame->day = day;
+    Era::store(Era::EstateChoice, who->id, choice);
+    *who = previous;
+    check(Era::growthReduction(eTownConflux, 13) == 1 &&
+          !Era::growthReduction(eTownConflux, 5), "weekly Conflux roster adjustment");
+    if (Era::unitAvailable(eCreatureDiamondDragon))
+        check(gDwellingType[eTownRampart][6] == eCreatureFaerieDragon &&
+              gDwellingType[eTownRampart][13] == eCreatureDiamondDragon,
+              "installed Rampart rosters");
+}
+
+static void checkCreatureBanks()
+{
+    check(Era::fliesBack(eCreatureDragonFly) && Era::fliesBack(eCreatureHarpyHag) &&
+          !Era::fliesBack(eCreatureSerpentFly) &&
+          (akCreatureTypeTraits[eCreatureDragonFly].attributes & creatureFreeAttack),
+          "Berserker Fly abilities and stock Harpy behavior");
+    army stack;
+    memset(stack.spellInfluence, 0, sizeof(stack.spellInfluence));
+    stack.spellInfluence[eSpellProtectionFromFire] = 5;
+    stack.spell_level[eSpellProtectionFromFire] = eMasteryAdvanced;
+    check(Era::protectedDuration(&stack, eSpellCurse, 9) == 5 &&
+          Era::protectedDuration(&stack, eSpellBless, 9) == 9, "protect against harmful effects only");
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->hero_class = eClassKnight;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePikeman, 40, 0);
+    who->heroArmy.Add(eCreaturePeasant, 8, 1);
+    int day = gpGame->day, week = gpGame->week, month = gpGame->month;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    Era::morningArmy(who);
+    check(who->heroArmy.armies[0] == eCreaturePikeman, "first day preserves starting troops");
+    gpGame->day = 2;
+    Era::morningArmy(who);
+    check(who->heroArmy.armies[0] == eCreatureHalberdier &&
+          who->heroArmy.armies[1] == eCreatureHalberdier &&
+          who->heroArmy.numTroops[0] == 40 && who->heroArmy.numTroops[1] == 8,
+          "Masters of Life upgrades peasants and native first tier");
+    *who = old;
+    gpGame->day = day;
+    gpGame->week = week;
+    gpGame->month = month;
+
+    int index = gpGame->creature_banks.size();
+    gpGame->creature_banks.resize(index+1);
+    type_creature_bank& bank = gpGame->creature_banks[index];
+    bank.guards.Initialize();
+    bank.guards.Add(eCreatureBlackDragon, 4, 0);
+    memset(bank.resources, 0, sizeof(bank.resources));
+    bank.resources[GOLD] = 20000;
+    type_point loc(5, 6, 0);
+    NewmapCell* cell = gpGame->get_cell(loc);
+    TAdventureObjectType savedType = cell->type;
+    int savedInfo = cell->extraInfo;
+    cell->type = DRAGON_CITY;
+    cell->extraInfo = 0;
+    cell->creature_bank_info.index = index;
+    Era::seedBank(cell, loc);
+    check(bank.resources[GOLD] == 25000 && bank.guards.get_creature_total() == 18 &&
+          bank.guards.armies[3] == eCreatureGreenDragon, "Dragonmaster first group");
+    Era::enterBank(loc);
+    stack.group = 1;
+    stack.sMonInfo.attributes = 0;
+    Era::guard(stack);
+    check(stack.Is(creatureNoMorale), "defending dragons ignore morale");
+    Era::leaveBank();
+    stack.sMonInfo.attributes = 0;
+    Era::guard(stack);
+    check(!stack.Is(creatureNoMorale), "bank morale ends with combat");
+    bank.resources[GOLD] = 40000;
+    Era::seedBank(cell, loc);
+    if (Era::unitAvailable(eCreatureDracolich))
+        check(bank.resources[GOLD] == 70000 && bank.guards.armies[0] == eCreatureDracolich &&
+              bank.guards.get_creature_total() == 20, "Dragonmaster undead group");
+    else
+        check(bank.resources[GOLD] == 40000 && bank.guards.armies[0] == eCreatureBlackDragon,
+              "unavailable dragon group retains stock guards");
+    gpGame->creature_banks.resize(index);
+    cell->type = savedType;
+    cell->extraInfo = savedInfo;
+    Era::store(Era::BankNoMorale, Era::tile(loc), 0);
+}
+
+static void checkLandmarks()
+{
+    NewfullMap& map = gpGame->worldMap;
+    type_point loc(5, 6, 0);
+    NewmapCell* cell = gpGame->get_cell(loc);
+    TAdventureObjectType previous = cell->type;
+    int extra = cell->objectIndex;
+    cell->type = PYRAMID;
+    cell->objectIndex = 0;
+    char help[512];
+    check(!Era::landmarkHint(help, cell, " "), "ordinary pyramid keeps its original hint");
+    cell->objectIndex = 66;
+    check(Era::landmarkHint(help, cell, " ") && strstr(help, "Mirror of the Home-Way"),
+          "WoG landmark subtype selects its own hint");
+    if (Era::unitAvailable(eCreatureDracolich))
+        check(Era::hasTemplate(PYRAMID, 66) &&
+              !stricmp(map.get_type(PYRAMID, 66)->ImageName.c_str(), "SFzerk.def") &&
+              Era::hasTemplate(PYRAMID, 9) && Era::hasTemplate(PYRAMID, 24),
+              "WoG object descriptions imported separately");
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->playerOwner = 5;
+    who->currMobility = 1000;
+    who->experience = 600;
+    who->SetPrimarySkill(ePriSkillAttack, 0);
+    who->SetPrimarySkill(ePriSkillDefense, 2);
+    int day = gpGame->day, week = gpGame->week, month = gpGame->month;
+    gpGame->week = gpGame->month = 1;
+    gpGame->day = 5;
+    long& gold = gpGame->player[5].resources[GOLD];
+    int originalGold = gold;
+    gold = 0;
+    cell->objectIndex = 24;
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 100 && !who->currMobility &&
+          who->GetPrimarySkill(ePriSkillAttack) == 1 && who->GetPrimarySkill(ePriSkillDefense) == 2,
+          "alms help only with missing resources and minimal skills");
+    who->currMobility = 500;
+    gold = 0;
+    check(Era::visitLandmark(who, cell, loc, false) && !gold && who->currMobility == 500,
+          "alms granted once per hero");
+    Era::store(Era::PersonalState, (who->id*100+24)*8, 0);
+    gold = originalGold;
+
+    cell->objectIndex = 14;
+    who->SetSS(eSecSkillSchoolOfAirMagic, 1);
+    check(Era::visitLandmark(who, cell, loc, false) &&
+          who->SSLevel[eSecSkillSchoolOfAirMagic] == 3, "temporary Expert Air Magic");
+    Era::expireSkills();
+    check(who->SSLevel[eSecSkillSchoolOfAirMagic] == 1, "restore exact mushroom mastery");
+    Era::store(Era::PersonalState, (who->id*100+14)*8, 0);
+
+    cell->objectIndex = 8;
+    gold = 0;
+    who->add_to_backpack(type_artifact(SpellID(15)), -1);
+    who->add_to_backpack(TArtifact(7), -1);
+    who->add_to_backpack(TArtifact(53), -1);
+    who->add_to_backpack(TArtifact(53), -1);
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 2330 &&
+          who->get_backpack(0).type == 7 && who->get_backpack(1).type == 53 &&
+          who->get_backpack(2).type == eArtifactNone,
+          "merchant sells the scroll then one amulet and skips AI troop trades");
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 4160 &&
+          who->get_backpack(0).type == 7 && who->get_backpack(1).type == eArtifactNone,
+          "a second visit sells the remaining duplicate");
+    gold = originalGold;
+
+    cell->objectIndex = 20;
+    who->heroArmy.armies[0] = eCreatureCentaur;
+    who->heroArmy.numTroops[0] = 77;
+    check(Era::visitLandmark(who, cell, loc, false) && who->heroArmy.armies[0] == eCreaturePikeman &&
+          who->heroArmy.numTroops[0] == 77, "altar converts non-native stacks without losing troops");
+    who->heroArmy.armies[0] = eCreatureCentaur;
+    check(Era::visitLandmark(who, cell, loc, false) && who->heroArmy.armies[0] == eCreatureCentaur,
+          "altar closed until next week");
+    Era::store(Era::LandmarkState, Era::tile(loc)*8, 0);
+
+    cell->objectIndex = 22;
+    int key = who->id*100*8;
+    who->currMobility = 201;
+    check(Era::visitLandmark(who, cell, loc, false) && !who->currMobility &&
+          Era::read(Era::PersonalState, key+22*8) >= 27, "Forgotten Shrine stores a pending blessing");
+    cell->objectIndex = 2;
+    Era::visitLandmark(who, cell, loc, false);
+    cell->objectIndex = 48;
+    Era::visitLandmark(who, cell, loc, false);
+    cell->type = FOUNTAIN_OF_FORTUNE;
+    cell->objectIndex = 0;
+    Era::visitLandmark(who, cell, loc, false);
+    who->mana = 44;
+    who->moraleBonus = who->luckBonus = 0;
+    Era::prepareBlessings(who, NULL);
+    check(who->GetPrimarySkill(0) == 3 && who->GetPrimarySkill(1) == 4 &&
+          who->mana == 44 && who->luckBonus == 3 && who->moraleBonus == 3 &&
+          Era::read(Era::PersonalState, key+48*8) == 3 &&
+          Era::read(Era::PersonalState, key+30*8) == 2 &&
+          Era::read(Era::PersonalState, key+2*8) == 2, "AI drinks Hydromel and Venus, saves Berserker");
+    combatManager* battle = new combatManager;
+    battle->Heroes[0] = who;
+    battle->Heroes[1] = NULL;
+    battle->m_magicTerrain = MAGIC_TERRAIN_INVALID;
+    battle->numArmies[0] = 2;
+    Era::store(Era::PersonalState, key+22*8, eSpellBless);
+    for (int i = 0; i < 2; ++i) {
+        army& a = battle->Armies[0][i];
+        a.armyType = i ? TCreatureType(56) : eCreaturePikeman;
+        a.numTroops = 5;
+        a.numSpellInfluences = 0;
+        memset(a.spellInfluence, 0, sizeof(a.spellInfluence));
+    }
+    Era::castPrayers(*battle);
+    check(battle->Armies[0][0].get_spell_time(eSpellBless) == 50 &&
+          battle->Armies[0][0].spell_level[eSpellBless] == eMasteryExpert &&
+          !battle->Armies[0][1].get_spell_time(eSpellBless), "shrine Bless skips undead");
+    delete battle;
+    who->AdjustPrimarySkill(0, 1);
+    who->ApplyBattleWinTemps();
+    Era::finishBlessings();
+    check(who->GetPrimarySkill(0) == 2 && who->GetPrimarySkill(1) == 2 &&
+          !Era::read(Era::PersonalState, key+22*8) && !who->moraleBonus && !who->luckBonus,
+          "blessings expire while preserving a level gained during combat");
+    Era::prepareBlessings(NULL, who);
+    Era::finishBlessings();
+    check(Era::read(Era::PersonalState, key+30*8) == 1 &&
+          Era::read(Era::PersonalState, key+2*8) == 2 && who->GetPrimarySkill(0) == 2,
+          "AI defender uses one dose without a combat window");
+    Era::store(Era::PersonalState, key+30*8, 0);
+    Era::store(Era::PersonalState, key+48*8, 0);
+    Era::store(Era::PersonalState, key+2*8, 0);
+    Era::store(Era::KarmicBattles,who->id,28);
+    int before = who->experience;
+    Era::beginKarma(who, false);
+    Era::endKarma(who,true,false);
+    check(who->experience == before+900, "AI karmic victory awards quadratic experience");
+    Era::beginKarma(who,true);
+    Era::endKarma(who,false,false);
+    check(Era::read(Era::KarmicBattles,who->id) == 1, "karma resets on defeat");
+    Era::store(Era::KarmicBattles,who->id,0);
+    gpGame->day = day;
+    gpGame->week = week;
+    gpGame->month = month;
+    *who = old;
+    cell->type = previous;
+    cell->objectIndex = extra;
+}
+
+int __cdecl main()
+{
+    setbuf(stdout, NULL);
+    // playerData::Init reads the localized default player name.
+    std::string rows;
+    for (int line = 0; line <= GENERAL_TEXT_DEFAULT_PLAYER_NAME; ++line)
+        rows += "Player\r\n";
+    TTextResource text("GENRLTXT.TXT", rows.size(), rows.c_str());
+    GameText = &text;
+    gpGame = new game;
+    bool data = GetFileAttributesA("Tables\\crtraits.txt") != (DWORD)-1;
+    if (data) {
+        ResourceManager::SetPath(".\\Tables\\");
+        Era::prepareResources();
+        check(InitializeCreatureTypeTraitsTable(), "creatures");
+        check(InitializeCreatureAnimationTraitsTable(), "animations");
+        check(InitializeArtifactTraitsTable(), "artifacts");
+        check(InitializeSSkillTraitsTable(), "skills");
+        check(InitializeSpellTraitsTable(), "spells");
+        check(initialize_ballistics_table(), "movement table");
+        check(InitializeHeroClassTraitsTable(), "class traits");
+        check(InitializeHeroTraitsTable(), "hero traits");
+        check(InitializeHeroSpecificAbilitiesTable(), "specialties");
+        initialize_game_data();
+    }
+    startingPlayers();
+    Era::beginScenario(false);
+    if (data && GetFileAttributesA("Tables\\hmm35wog.pac") != (DWORD)-1) {
+        check(Era::unitAvailable(eCreatureDracolich) &&
+              akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue == 12000,
+              "extended WoG data columns");
+        check(gMonFrameInfo[eCreatureSupremeArchangel].iWalkCycleTime == 410 &&
+              akCreatureTypeTraits[eCreatureSupremeArchangel].townType == eTownCastle,
+              "extended creature timing and alignment");
+        check(Era::hillFort(eCreatureEliteCentaur) == eCreatureSylvanCentaur &&
+              Era::hillFort(eCreatureBloodDragon) == eCreatureDracolich,
+              "extended creature upgrades");
+        check(UpgradedCreatureType(eCreatureSupremeArchangel) == eCreatureNone, "level eight is an external unit");
+    } else {
+        check(!Era::unitAvailable(eCreatureDracolich) &&
+              Era::hillFort(eCreatureEliteCentaur) == eCreatureNone, "no uninstalled upgrades");
+    }
+    check(Era::maxHeroes() == 5 && Era::maxSkills() == 12, "configured limits");
+    check(Era::allowTownless(), "townless rule");
+    check(Era::learningStone(7) == 1600, "stone scaling");
+
+    gpGame->player[5].resources[GOLD] = LONG_MAX;
+    Era::newGame();
+    check(gpGame->player[0].resources[GOLD] == 50 &&
+          gpGame->player[5].resources[WOOD] == 50, "overflow cancels the entire award");
+    gpGame->player[5].resources[GOLD] = 50;
+    Era::newGame();
+    check(gpGame->player[0].resources[GOLD] == 12050 &&
+          gpGame->player[0].resources[GEMS] == 60, "human starting grant");
+    check(gpGame->player[5].resources[ORE] == 70 &&
+          gpGame->player[5].resources[GOLD] == 12050, "AI starting grant");
+    check(gpGame->player[2].resources[WOOD] == 50, "empty seat");
+
+    if (data)
+        checkTraits();
+    if (data) checkEconomy();
+    if (data) checkSites();
+    if (data) checkLandmarks();
+    if (data) checkCreatureBanks();
+    if (data) checkInput();
+    if (data) checkReMagic();
+    if (data) checkRanks();
+    if (data) checkPromotion();
+    if (data) checkFactions();
+    if (data) checkDragonTowns();
+    if (data) checkBank();
+    if (data) checkMonsters();
+    if (data) checkEquipment();
+    if (data) checkMovement();
+    if (data) checkTraining();
+    if (data) checkMagic();
+    if (data) checkWarfare();
+    checkBattleRules(data);
+    if (data) checkSpecialActions();
+    checkInteractions(data);
+    checkMapRules(data);
+    if (data) checkRandomRules();
+    if (data) checkAchievements();
+    if (data) checkNight();
+    if (data) checkMortality();
+    if (data) checkBounties();
+    {
+        TGzFile save("player-test.gz", "wb6");
+        check(gpGame->player[0].save(&save) == 0, "save player");
+    }
+    Era::endScenario();
+    if (data)
+        check(akCreatureTypeTraits[eCreaturePixie].growthRate == 20 &&
+              akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownNeutral, "restore creature traits");
+    check(Era::terrainCost(0, 0, 100) == 100 &&
+          akHeroSpecificAbilities[eHeroCuthbert].m_skill == eSecSkillNavigation,
+          "restore movement and specialties");
+    check(Era::maxHeroes() == 8 && Era::maxSkills() == 8 && !Era::allowTownless(),
+          "restore defaults");
+    startingPlayers();
+    Era::beginScenario(true);
+    {
+        TGzFile save("player-test.gz", "rb");
+        check(gpGame->player[0].load(&save, 37) == 0, "load player");
+    }
+    check(gpGame->player[0].resources[GOLD] == 12050 &&
+          gpGame->player[5].resources[GOLD] == 50, "load keeps awards and skips new game");
+
+    hero* h = gpGame->GetHero(0);
+    h->numSSs = 0;
+    memset(h->SSOrder, 0, sizeof(h->SSOrder));
+    memset(h->SSLevel, 0, sizeof(h->SSLevel));
+    for (int i = 0; i < kNumSecSkills; ++i)
+        h->GiveSS(i, 1);
+    check(h->numSSs == 12 && h->GetNthSS(11) == 11 && h->GetNthSS(12) == -1,
+          "actual secondary skill acquisition limit");
+
+    int page[8], pages;
+    check(Era::heroSkills(h, -1, page, pages) == 1 && pages == 2 &&
+          page[0] == 8 && page[3] == 11 && page[4] == -1, "scroll to last skill page");
+    check(Era::heroSkills(h, 2, page, pages) == 0 && page[0] == 0 && page[7] == 7 &&
+          h->numSSs == 12 && h->GetNthSS(11) == 11, "wrap without changing learned skills");
+    check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
+
+    iMPNetProtocol = MP_HOTSEAT;
+    Era::beginScenario(false);
+    Era::newGame();
+    check(!Era::allowTownless() && Era::maxSkills() == 8 &&
+          gpGame->player[0].resources[GOLD] == 12050, "disabled for multiplayer");
+    Era::endScenario();
+    delete gpGame;
+    gpGame = NULL;
+    GameText = NULL;
+    printf("%d/%d game checks passed\n", checks - failures, checks);
+    return failures ? 1 : 0;
+}

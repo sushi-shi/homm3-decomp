@@ -1,3 +1,7 @@
+#include "era_mortality.h"
+#include "era_night.h"
+#include "era_achievements.h"
+#include "era_factions.h"
 #include "va.h"
 #include "includes.h"
 
@@ -1102,6 +1106,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
     bool retreated = false;
     defeatedArmy = defender.get_army();
     defeatedHero = defender.get_hero();
+    type_point home = defeatedHero ? defeatedHero->get_location() : type_point(0, 0, 0);
 
     if (current_hero)
         current_hero->mana = static_cast<short>(mana);
@@ -1150,8 +1155,15 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
 
     if (current_hero)
         current_hero->ApplyBattleWinTemps();
-    if (defeatedHero)
+    if (defeatedHero) {
         defeatedHero->ApplyBattleLossTemps();
+        if (!retreated) {
+            Era::achieve(current_hero, Era::Slayer, false);
+            Era::claimBounty(current_hero, defeatedHero, home, false);
+            Era::captureAssassins(current_hero, defeatedHero, false);
+        }
+        Era::fallen(defeatedHero, retreated);
+    }
 }
 
 // Quick combat applies the outcome and returns whether the attacker won.
@@ -1167,9 +1179,13 @@ bool AI_quick_combat(hero* attacking_hero, hero* defending_hero, armyGroup& defe
     attacker.simulate_combat(defender);
     if (attacker.get_total() > 0) {
         attacker.do_aftermath(defender, defending_town);
+        if (defending_town)
+            Era::siegeWon(attacking_hero, true, false);
         return true;
     }
     defender.do_aftermath(attacker, NULL);
+    if (defending_town)
+        Era::siegeWon(defending_hero, false, false);
     return false;
 }
 

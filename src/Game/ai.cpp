@@ -1,4 +1,5 @@
 #include "va.h"
+#include "era_skills.h"
 #include "includes.h"
 
 #include <algorithm>
@@ -1633,8 +1634,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
         if (chooser.get_hex_value() <= 0 || current_army->Is(creatureSummoned)
                 || (gpGame->sSetup.difficulty == 0 && !IsHuman[our_group])) {
             change += chooser.get_hex_value();
-        } else if (current_army->armyType == eCreatureHarpy
-                   || current_army->armyType == eCreatureHarpyHag) {
+        } else if (Era::fliesBack(current_army->armyType)) {
             if (change < chooser.get_hex_value()) {
                 is_blocking_action = true;
                 change = chooser.get_hex_value();

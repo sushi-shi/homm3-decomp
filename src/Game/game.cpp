@@ -1,3 +1,12 @@
+#include "era.h"
+#include "era_input.h"
+#include "era_night.h"
+#include "era_sites.h"
+#include "era_factions.h"
+#include "era_bank.h"
+#include "era_factions.h"
+#include "era_inventory.h"
+#include "era_randomizer.h"
 #include "terrain.h"
 #include "prefs.h"
 #include "text.h"
@@ -1308,6 +1317,8 @@ int game::LoadTownPool(TAbstractFile* infile, int saveVersion)
     int count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
     if (count < sizeof(uchar_buffer))
         return -1;
+    if (Era::dragonTowns())
+        townPool.reserve(48);
     townPool.resize(uchar_buffer);
     for (x = 0; x < townPool.size(); ++x) {
         int err = townPool[x].load(infile, saveVersion);
@@ -1465,6 +1476,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
 
     for (iHero = 0; iHero < numHeroes; iHero++) {
         our_hero = gpGame->GetHero(heroes[iHero]);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -1477,6 +1489,7 @@ int playerData::NumOfGivenArtifact(TArtifact iWhichArtifact) const
         if (our_town->garrisonHero < 0)
             continue;
         our_hero = gpGame->GetHero(our_town->garrisonHero);
+        iCount += Era::packIncome(our_hero, iWhichArtifact);
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
              slot = TArtifactSlot(slot + 1)) {
             if (our_hero->get_artifact(slot).type == iWhichArtifact)
@@ -2445,6 +2458,7 @@ int game::Load(TAbstractFile* infile)
     if (saved.load(infile))
         return -1;
     saved.setup();
+    Era::beginScenario(true);
 
     clear_event_records();
     SetMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2630,8 +2644,9 @@ int game::Load(TAbstractFile* infile)
     load_vector(infile, university_pool);
     load_object_vector(infile, creature_banks);
 
-    if (!load_recorded_events(infile, saved.get_version()))
+    if (!load_recorded_events(infile, saved.get_version()) || !Era::loadState(infile))
         return -1;
+    Era::mapRules();
 
     gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
@@ -2643,6 +2658,7 @@ int game::Load(TAbstractFile* infile)
     bShowIt = gpGame->IsLocalHuman(giCurPlayer);
     SetupAdjacentMons();
     AI_examine_map();
+    Era::ready(true);
 
     return 0;
 }
@@ -2875,7 +2891,7 @@ int game::Save(TAbstractFile* outfile)
     save_vector(outfile, university_pool);
     save_object_vector(outfile, creature_banks);
 
-    if (save_recorded_events(outfile) == false)
+    if (!save_recorded_events(outfile) || !Era::saveState(outfile))
         return -1;
 
     return 0;
@@ -2941,9 +2957,12 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 
     try {
         TGzFile outfile(cBuf, compression);
-        // Retail bug: An open failure is reported, but a failed write
-        // returned by Save still counts as a successful save.
-        Save(&outfile);
+        if (Save(&outfile) != 0) {
+            NormalDialog(format_string((*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
+                                       filename).c_str(), NORMAL_DIALOG_DEFAULT,
+                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            return false;
+        }
     } catch (const TGzFile::TOpenFailure&) {
         NormalDialog(
             format_string(
@@ -2961,6 +2980,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
 // each hero. Map restrictions are applied later.
 void game::SetupOrigData()
 {
+    Era::endScenario();
     int i;
 
     bDefeatedAllPlayers = false;
@@ -3044,9 +3064,10 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterLinks.clear();
 
-        // Never read.
-        // Retail bug: A failed Load still reports success if the file opened.
-        int iRetVal = Load(&infile);
+        if (Load(&infile) != 0) {
+            Era::endScenario();
+            return 0;
+        }
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
     }
@@ -3282,6 +3303,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     int i;
 
     gbInNewGameSetup = 1;
+    Era::beginScenario(false);
 
     RandomizeHeroPool();
 
@@ -3314,6 +3336,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     // Retail bug: A map read failure does not stop new-game setup.
     load_map(mapFile);
+    Era::mapRules();
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);
@@ -3468,8 +3491,15 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     SetupNewRumour();
 
     SetMarketArtifacts();
+    Era::beginMap();
+    Era::seedNights();
+    Era::newGame();
+    Era::foundKingdom(true);
+    Era::newDay();
 
     gbInNewGameSetup = 0;
+    Era::startAI();
+    Era::ready(false);
 }
 
 // The map file stays open throughout start_map.
@@ -5774,8 +5804,10 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
     old_owner = thisTown->playerOwner;
 
-    if (!gbInNewGameSetup && !bIsRemoteMove)
+    if (!gbInNewGameSetup && !bIsRemoteMove) {
+        Era::treasury(*thisTown, newPlayerOwner, true);
         record_claim_town(townId, newPlayerOwner);
+    }
 
     thisTown->bIsGrouped = 0;
 
@@ -5837,6 +5869,8 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
 void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_type)
 {
     mine& current_mine = minePool[mineId];
+    if (newPlayerOwner >= 0 && Era::depleted(mineId))
+        return;
     type_point location(current_mine.mapX, current_mine.mapY,
                         current_mine.mapZ);
 
@@ -5955,6 +5989,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         }
     }
 
+    UpgradeToType = TCreatureType(Era::townUpgrade(this_town, armyType, UpgradeToType));
     if (this_town) {
         if (this_town->playerOwner >= 0)
             hasAngelicAlliance = player[this_town->playerOwner]
@@ -6048,6 +6083,7 @@ void game::NextPlayer()
     if (gbGameOver)
         return;
 
+    Era::endTurn();
     giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < 2; ++i) {
@@ -6069,7 +6105,8 @@ void game::NextPlayer()
         }
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
-        SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        if (!Era::saveGame(Era::Autosave))
+            SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             "");
     }
@@ -6139,10 +6176,13 @@ void game::NextPlayer()
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clear_event_records(static_cast<char>(giCurPlayer));
+    Era::bankMorning(giCurPlayer, true);
 
     for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
+        Era::morning(temp);
+        Era::dailyItems(temp);
     }
     for (i = 0; i < 2; ++i) {
         if (player[giCurPlayer].recruits[i] == eHeroNone)
@@ -6155,10 +6195,14 @@ void game::NextPlayer()
         if (current_town->garrisonHero >= 0) {
             hero* current_hero = GetHero(current_town->garrisonHero);
             current_hero->maxMobility = current_hero->currMobility = current_hero->GetMobility();
+            Era::morning(current_hero);
+            Era::dailyItems(current_hero);
             current_hero->IsSleeping = 0;
         }
     }
 
+    Era::dawn(giCurPlayer);
+    Era::bountyTurn(giCurPlayer, true);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);
@@ -6269,6 +6313,8 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
 bool game::GrowCoverOfDarkness()
 {
+    if (Era::veil())
+        return false;
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownNecropolis
@@ -6374,6 +6420,7 @@ void game::PerDay()
             week = 1;
             PerMonth();
         }
+        Era::newDay();
     }
 
     int i;
@@ -6425,9 +6472,14 @@ void game::PerDay()
         }
     }
 
+    Era::drainMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(0);
 
+    if (Era::restoreMana()) {
+        bGrailAsked = false;
+        return;
+    }
     // Refill up to the normal maximum without losing excess spell points.
     int iMaxMana;
     for (i = 0; i < kNumHeroes; ++i) {
@@ -6718,6 +6770,7 @@ void game::PerWeek()
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -6728,11 +6781,13 @@ void game::PerWeek()
 
                 case WATER_WHEEL: {
                     map_cell->set_wheel_gold(1000);
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
                 case WINDMILL: {
                     map_cell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                    Era::harvest(map_cell, -1, false);
                     break;
                 }
 
@@ -7585,6 +7640,8 @@ void game::ProcessOnMapTowns()
 
     ResetRandomTownNames();
 
+    if (Era::dragonTowns())
+        townPool.reserve(48);
     townPool.resize(townExtraPool.size());
 
     numMapLayers = 1;
@@ -8371,7 +8428,7 @@ void game::DoNewTurn()
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
-    if (gpCurPlayer->iDeathCountDown >= 0) {
+    if (!Era::allowTownless() && gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
                     gpCurPlayer->GetName());
