@@ -3,6 +3,7 @@
 local api=require("./api")
 local data=require("./ac_heroes")
 local skills=require("./ac_data").skills
+local weeks=require("./ac_weeks")
 local spells=require("./ac_magic_data").spells
 
 local commander:{[number]:string}={
@@ -103,7 +104,10 @@ local function continuation(e:api.SpellContinuation,r:api.SpellContinuationResul
     local level=math.max(1,h.level)
     r.expert,r.bonus,r.roundBonus,r.weekBonus=e.expert,e.bonus,e.roundBonus,e.weekBonus
     if e.casts>=64 then return end
-    if e.tome then
+    if weeks.cast(e,r) then
+        offer(e,r,0,false)
+        return
+    elseif e.tome then
         r.notice="The elemental tomes grant another spell."
     elseif h.career.path==2 and h.career.level==5 and e.roundBonus==0 then
         r.roundBonus=1

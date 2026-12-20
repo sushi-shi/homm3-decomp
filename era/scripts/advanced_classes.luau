@@ -10,6 +10,7 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local weeks = require("./ac_weeks")
 local specialists = require("./ac_specialties")
 local magic = require("./ac_magic")
 local explore = require("./ac_exploration")
@@ -39,6 +40,10 @@ local function machine(e: api.Creature, r: api.CreatureResult)
 end
 
 local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
+    if e.down and e.screen=="adventure" and e.device=="right" and e.widget==12 then
+        r.consume,r.notice=true,weeks.message(e.magicWeek)
+        return
+    end
     if not e.down or e.hero<0 or e.screen~="hero" then return end
     local select=-1
     if e.device=="keyboard" then
@@ -55,6 +60,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
 end
 
 return {
+    onMagicWeek=weeks.forecast,
     onChampion=specialists.champion, onCreatureSpecialty=specialists.creature, onHeroStart=specialists.start, onSpellContinuation=specialists.continuation,
     onSpell=magic.spell, onGrimoire=magic.book, onSpellLesson=magic.lesson,
     onScoutStep=explore.scout, onWeeklyGear=explore.weekly,

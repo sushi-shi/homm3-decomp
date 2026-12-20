@@ -4128,6 +4128,21 @@ static void checkGrimoire()
           !Era::spellTurn(b,solmyr,15),"Specialty limits never remove spells from the book");
     b.Heroes[1]=NULL;
     *solmyr=saved;
+    Era::store(Era::CurrentMagicWeek,0,9);
+    Era::studyMagic(b,0,120);
+    check(Era::arcaneDamage(caster,15,83)==166 && Era::arcaneDamage(caster,16,83)==83,
+          "The Magic Arrow week doubles only Magic Arrow damage");
+    Era::store(Era::CurrentMagicWeek,0,44);
+    int mana=caster->mana;
+    Era::studyMagic(b,0,120);
+    check(caster->mana==mana+10,"Week of Mana gives ten points on entering combat");
+    Era::store(Era::CurrentMagicWeek,0,31);
+    Era::studyMagic(b,0,120);
+    Era::inheritMagic(b,0);
+    check(ally.get_spell_time(eSpellBless)==99 && !foe.get_spell_time(eSpellBless),
+          "Week of Bless applies to troops led by a hero");
+    Era::store(Era::CurrentMagicWeek,0,0);
+    Era::studyMagic(b,0,120);
     int base=akSpellTraits[eSpellTailWind].m_mastery_bonus[3];
     int speed=ally.sMonInfo.speed;
     ally.SetSpellInfluence(eSpellTailWind,3,eMasteryExpert,caster);

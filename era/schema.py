@@ -496,7 +496,7 @@ screen = Choice("adventure battle hero meeting town recruit hall kingdom")
 event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), down=bool,
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
-                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId),
+                          cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46)),
       dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
@@ -1151,7 +1151,7 @@ event("SkillStudy",dict(skill=Range(0,27), rank=Range(1,5)),dict(text=Text(512))
 event("CareerLevel",dict(hero=Range(0,155), profession=Range(0,17), level=integer, human=bool,
                          career=career, limit=Range(8,28), banned=Array(bool,28),
                          roll=Array(Range(0,32767),6), phase=Choice("primary secondary")),
-      dict(stat=Range(0,3), options=Array(Range(-1,27),3)))
+      dict(stat=Range(0,3), options=Array(Range(-1,27),3), power=Range(0,10)))
 
 
 event("CareerRates",dict(rank=advanced),dict(
@@ -1193,7 +1193,7 @@ setEffects=record("SetEffects", power=stat, fire=stat, earth=stat, flat=stat, fl
         bless=bool, curse=bool, mirror=bool, extras=Range(0,100), doubleCast=Range(0,100),
         poison=bool, champion=bool, uncapped=bool, living=stat, undead=stat, novice=bool,
         shield=stat, turns=stat, element=Range(0,4), reflect=Range(0,3))
-event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer, plan=workshopPlan,
+event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer, plan=workshopPlan, week=Range(0,46),
                             luck=integer, morale=integer, roll=Array(Range(0,65535),8)),
       dict(attack=stat, defense=stat, health=stat, speed=Range(0,20), minDamage=stat, maxDamage=stat,
            ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
@@ -1275,11 +1275,13 @@ event("RelicReward",dict(leader=adventurer, claimed=Range(0,511), roll=Array(Ran
 
 
 event("Grimoire",dict(leader=adventurer, area=integer, mana=integer, capacity=integer, strength=integer,
-                      week=integer, upgrade=Array(stat,70), progress=Array(stock,70)),
+                      week=Range(0,46), gearPower=stat, upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(enabled=bool, strength=stat, chance=Range(0,100), quota=Range(0,30), duration=stat,
            bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), potency=Array(stat,70), limit=Array(stock,70),
            track=Array(Range(0,69),70), studied=Array(bool,70), upgraded=Array(bool,4),
-           summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat))
+           summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat,
+           startSpell=Range(0,69), manaBonus=stat, gearBonus=stat, weekMana=bool,
+           schoolFactor=Array(Range(0,1000),70), variance=Array(Range(0,100),70)))
 event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, progress=stock, upgrade=stat,
                           chance=Range(0,100), quota=Range(0,30), spent=Range(0,30), quick=bool,
                           hit=bool, slain=bool, tier=integer, roll=Array(Range(0,65535),4)),
@@ -1288,9 +1290,13 @@ event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, 
 
 event("SpellContinuation",dict(leader=adventurer, spell=Range(0,69), turn=integer, week=integer,
         known=Array(bool,70), mana=integer, capacity=integer, casts=stat, used=stat,
-        expert=stat, bonus=stat, roundBonus=stat, weekBonus=stat, tome=bool, roll=Range(0,100)),
+        expert=stat, bonus=stat, roundBonus=stat, weekBonus=stat, tome=bool, roll=Range(0,100), weekRoll=Range(0,99)),
       dict(allowed=Array(bool,70), expert=stat, bonus=stat, roundBonus=stat, weekBonus=stat,
-           notice=Text(116)))
+           notice=Text(116), speed=Range(-1,1), refund=Range(0,100)))
+
+
+event("MagicWeek",dict(roll=Range(0,46), alternate=bool, previous=Range(0,46)),
+      dict(week=Range(0,46), text=Text(220)))
 
 
 def cpp_type(t):

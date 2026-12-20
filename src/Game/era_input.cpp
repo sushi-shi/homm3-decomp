@@ -178,6 +178,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
     e.actor=e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.cheatMode=read(CheatMode,0);
+    e.magicWeek=read(CurrentMagicWeek,0);
     e.clicks=r.clicks=s_clicks;
     if (!emit(e, r))
         return false;

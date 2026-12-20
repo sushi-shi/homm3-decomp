@@ -1859,6 +1859,7 @@ export type ScreenInput = {
     read tool: number,
     read localSide: boolean,
     read actor: number,
+    read magicWeek: number,
 }
 
 export type ScreenInputResult = {
@@ -4828,6 +4829,7 @@ export type CareerLevel = {
 export type CareerLevelResult = {
     stat: number,
     options: { [number]: number },
+    power: number,
 }
 
 export type CareerRates = {
@@ -5011,6 +5013,7 @@ export type BattleTraining = {
     read attack: boolean,
     read round: number,
     read plan: Engineering,
+    read week: number,
     read luck: number,
     read morale: number,
     read roll: { read [number]: number },
@@ -5371,6 +5374,7 @@ export type Grimoire = {
     read capacity: number,
     read strength: number,
     read week: number,
+    read gearPower: number,
     read upgrade: { read [number]: number },
     read progress: { read [number]: number },
 }
@@ -5391,6 +5395,12 @@ export type GrimoireResult = {
     summoning: { [number]: number },
     remember: { [number]: boolean },
     durationLimit: number,
+    startSpell: number,
+    manaBonus: number,
+    gearBonus: number,
+    weekMana: boolean,
+    schoolFactor: { [number]: number },
+    variance: { [number]: number },
 }
 
 export type SpellLesson = {
@@ -5432,6 +5442,7 @@ export type SpellContinuation = {
     read weekBonus: number,
     read tome: boolean,
     read roll: number,
+    read weekRoll: number,
 }
 
 export type SpellContinuationResult = {
@@ -5441,6 +5452,19 @@ export type SpellContinuationResult = {
     roundBonus: number,
     weekBonus: number,
     notice: string,
+    speed: number,
+    refund: number,
+}
+
+export type MagicWeek = {
+    read roll: number,
+    read alternate: boolean,
+    read previous: number,
+}
+
+export type MagicWeekResult = {
+    week: number,
+    text: string,
 }
 
 export type Handlers = {
@@ -5740,6 +5764,7 @@ export type Handlers = {
     onGrimoire: ((event: Grimoire, result: GrimoireResult, setting: number) -> ())?,
     onSpellLesson: ((event: SpellLesson, result: SpellLessonResult, setting: number) -> ())?,
     onSpellContinuation: ((event: SpellContinuation, result: SpellContinuationResult, setting: number) -> ())?,
+    onMagicWeek: ((event: MagicWeek, result: MagicWeekResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

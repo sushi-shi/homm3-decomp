@@ -363,6 +363,13 @@ leaving room for a full save name and extension.
   Druids can carry buffs from up to three stacks into the next battle if
   the same creatures are still in those slots.
 
+  A specialty can grant extra casts at specific hero levels. The spellbook
+  shows eligible spells for that cast and returns to normal next round.
+  Master Mages get an extra cast per battle and Grandmasters get one per
+  round. Each Monday after the first week, a new Week of Magic applies
+  to both armies. Right-click the system button on the adventure map to
+  check the current effect. Loading a save keeps that week's result.
+
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.
   Right-click a choice for its description. Escape accepts the first offer.

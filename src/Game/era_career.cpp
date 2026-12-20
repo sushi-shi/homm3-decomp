@@ -507,8 +507,11 @@ void prepareLevel(hero* who, int& primary, signed char* levels)
     CareerLevel e={0};
     levelEvent(who,0,e);
     CareerLevelResult result={primary,{-1,-1,-1}};
-    if (emit(e,result))
+    if (emit(e,result)) {
         primary=result.stat;
+        if (result.power && who->GetStoredPrimarySkill(ePriSkillPower)<=127-result.power)
+            who->AdjustPrimarySkill(ePriSkillPower,result.power);
+    }
 }
 
 bool careerPromotion(hero* who, int primary, int first, int second, const signed char* levels)

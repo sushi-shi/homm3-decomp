@@ -133,6 +133,7 @@ end
 local function level(e: api.CareerLevel, r: api.CareerLevelResult)
     local town=data.towns[e.hero//16] or data.towns[e.profession//2]
     if e.phase=="primary" then
+        if e.hero==25 and e.level==50 then r.power=2 end
         if explorers[e.hero] then
             local roll=e.roll[0]%100
             for i=0,3 do

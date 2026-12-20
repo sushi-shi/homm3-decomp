@@ -104,6 +104,8 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
         r.bolt=(1+e.roll[3]%50+4*h.primary[2])*multiplier*efficiency//100
     end
     critical(h,r)
+    if e.week==5 then r.spellCrit=math.min(100,r.spellCrit+15) end
+    if e.week==6 then r.spellCritDamage=math.min(1000,r.spellCritDamage+25) end
     relics.battle(e,r)
     fortune(e,r)
     explore.prepare(e,r)

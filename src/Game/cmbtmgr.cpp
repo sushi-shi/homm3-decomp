@@ -2,6 +2,7 @@
 #include "era_relics.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
+#include "era_arcana.h"
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_neutral.h"
@@ -1265,9 +1266,9 @@ void combatManager::InitNonVisualVars()
     }
 
     iSideSpellPower[0] =
-        Heroes[0] ? Heroes[0]->GetPrimarySkill(ePriSkillPower) : 0;
+        Heroes[0] ? Heroes[0]->GetPrimarySkill(ePriSkillPower)+Era::weekPower(Heroes[0]) : 0;
     iSideSpellPower[1] =
-        Heroes[1] ? Heroes[1]->GetPrimarySkill(ePriSkillPower) : 0;
+        Heroes[1] ? Heroes[1]->GetPrimarySkill(ePriSkillPower)+Era::weekPower(Heroes[1]) : 0;
 
     cmbtHeroFlagFrame[0] = 0;
     cmbtHeroFlagFrame[1] = 3;

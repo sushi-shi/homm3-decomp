@@ -250,6 +250,7 @@ void fieldTraining(combatManager& b,bool siege)
         adventurer(h,e.leader);
         engineering(h,e.plan);
         e.enemy=b.Heroes[1-side]!=NULL;
+        e.week=read(CurrentMagicWeek,0);
         e.siege=siege;
         e.attack=!side;
         e.luck=h->GetLuck(b.Heroes[1-side],false,false);

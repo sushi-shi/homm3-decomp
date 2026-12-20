@@ -20,6 +20,7 @@
 #include "combatwindow.h"
 #include "spelldefs.h"
 #include "era_career.h"
+#include "era_landmarks.h"
 #include "era_field_training.h"
 #include "era_arcana.h"
 #include "era_classes.h"
@@ -76,6 +77,8 @@ static bool prepare(Wizard& w,const hero* who,int strength)
     adventurer(who,e.leader);
     e.area=MAP_WIDTH;
     e.strength=strength;
+    e.week=read(CurrentMagicWeek,0);
+    e.gearPower=max(0,min(1000,who->GetPrimarySkill(ePriSkillPower)-innateSkill(who,ePriSkillPower)));
     e.mana=who->mana;
     e.capacity=who->GetMaxMana();
     for (int i=0; i<kNumSpells; ++i) {
@@ -91,7 +94,10 @@ static bool prepare(Wizard& w,const hero* who,int strength)
 
 void studyMagic(combatManager& b,int side,int strength)
 {
-    prepare(s_book[side],b.Heroes[side],strength);
+    if (!prepare(s_book[side],b.Heroes[side],strength))
+        return;
+    hero* caster=b.Heroes[side];
+    caster->mana=short(min(32767,caster->mana+s_book[side].effects.manaBonus));
 }
 
 bool spellPermitted(const hero* caster,int spell)
@@ -130,6 +136,7 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
     e.weekBonus=w->next.weekBonus;
     e.tome=tome;
     e.roll=SRandom(0,100);
+    e.weekRoll=SRandom(0,99);
     for (int i=10; i<kNumSpells; ++i)
         e.known[i]=caster->SpellIsAvailable(i) && !gpGame->m_spellDisabledInfo[i];
     SpellContinuationResult r={0};
@@ -138,6 +145,19 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
         return tome;
     }
     w->next=r;
+    int side=b.Heroes[1]==caster;
+    if (r.refund && caster==b.Heroes[side])
+        b.Heroes[side]->mana=short(min(32767,caster->mana+r.refund));
+    if (r.speed) {
+        int team=r.speed>0 ? side : 1-side;
+        for (i=0; i<b.numArmies[team]; ++i) {
+            army& a=b.Armies[team][i];
+            if (a.numTroops>0 && unsigned(a.armyType)<kNumCreatureTypes) {
+                int speed=a.sMonInfo.speed;
+                a.sMonInfo.speed=r.speed>0 ? speed+1 : max(2,speed-1);
+            }
+        }
+    }
     for (i=10; i<kNumSpells; ++i)
         if (e.known[i] && r.allowed[i]) {
             if (r.notice[0] && !b.IsQuickCombat() && b.mainWindow && gpGame->IsLocalHuman(caster->playerOwner))
@@ -145,6 +165,12 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
             return true;
         }
     return false;
+}
+
+int weekPower(const hero* caster)
+{
+    Wizard* w=book(caster);
+    return w ? w->effects.gearBonus : 0;
 }
 
 int spellPotency(const hero* caster,int spell)
@@ -251,6 +277,13 @@ int arcaneDamage(const hero* h,int spell,int damage)
     if (!w || unsigned(spell)>=kNumSpells || damage<=0)
         return damage;
     __int64 value=__int64(damage)*(100+w->effects.percent[spell])/100;
+    int factor=w->effects.schoolFactor[spell];
+    if (w->effects.variance[spell])
+        factor+=SRandom(0,w->effects.variance[spell]);
+    if (factor)
+        value=value*factor/100;
+    if (w->effects.weekMana && h->mana>0)
+        value+=h->mana;
     return value>=INT_MAX ? INT_MAX : int(value);
 }
 
@@ -387,6 +420,12 @@ void inheritMagic(combatManager& b,int side)
     if (!w)
         return;
     int id=w->owner->id;
+    if (w->effects.startSpell)
+        for (int i=0; i<b.numArmies[side]; ++i) {
+            army& a=b.Armies[side][i];
+            if (a.numTroops>0 && !a.Is(creatureSiegeWeapon))
+                a.SetSpellInfluence(w->effects.startSpell,99,eMasteryExpert,NULL);
+        }
     for (int n=0; n<3; ++n) {
         int first=DruidMemory+n*5;
         int tag=careerValue(id,first);

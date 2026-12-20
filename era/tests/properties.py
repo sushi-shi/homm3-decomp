@@ -4033,6 +4033,36 @@ def specialists(vm, ref, rng, cases):
                 assert getattr(r,stat)==getattr(e,stat)*e.level//(20*(e.tier+1))+e.level//7+2
 
 
+def magic_weeks(vm, ref, rng, cases):
+    with vm.profile("advanced_classes"):
+        for n in range(47):
+            for alternate in (0,1):
+                forecast=vm.send("MagicWeek",records["MagicWeek"](roll=n,alternate=alternate))
+                w=n+int(alternate and n in (11,13,15,17,19,21,41))
+                actual={23:0,24:0,25:0,26:0,27:44,28:0,43:0}.get(w,w)
+                assert forecast.week==actual and forecast.text
+                e=records["Grimoire"](week=actual,area=108,strength=40)
+                e.leader.level=30
+                r=vm.send("Grimoire",e)
+                assert r.strength==(60 if actual==46 else 40)
+                assert r.startSpell=={31:41,32:43,33:46}.get(w,0)
+                assert r.manaBonus==10*(actual==44)
+                if w in (9,13,15):
+                    assert r.schoolFactor[15]=={9:200,13:300,15:500}[w] and r.schoolFactor[16]==100
+        for w,spell in [(37,21),(38,16),(39,18),(40,17)]:
+            e=records["SpellContinuation"](week=w,spell=spell)
+            e.known[spell]=1
+            for n in (0,24,25,99):
+                e.weekRoll=n
+                assert vm.send("SpellContinuation",e).allowed[spell]==(n<25)
+        for w in (34,41):
+            e=records["SpellContinuation"](week=w,spell=15)
+            e.known[15]=1
+            for n in (0,1,2):
+                e.weekBonus=n
+                assert vm.send("SpellContinuation",e).allowed[15]==(n<(1 if w==34 else 2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4130,6 +4160,7 @@ def main():
         exploration(vm, ref, rng, args.cases)
         spell_practice(vm, ref, rng, args.cases)
         specialists(vm, ref, rng, args.cases)
+        magic_weeks(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

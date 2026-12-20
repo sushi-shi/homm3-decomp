@@ -163,6 +163,7 @@ local function book(e:api.Grimoire,r:api.GrimoireResult,flags:number)
         r.bonus[id]=effect
     end
     summon(e,r)
+    require("./ac_weeks").prepare(e,r)
 end
 
 local function lesson(e:api.SpellLesson,r:api.SpellLessonResult,flags:number)
