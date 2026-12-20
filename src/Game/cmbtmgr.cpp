@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_instinct.h"
 #include "era_mithril.h"
 #include "era_site_battle.h"
 #include "era_henchmen.h"
@@ -928,6 +929,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::putCommanders(*this);
     Era::putHenchmen(*this);
     Era::actionSetup(*this,map_point);
+    Era::wards(*this);
     Era::battleAuras(*this);
     Era::castPrayers(*this);
     Era::gearAuras(*this);
@@ -1569,6 +1571,7 @@ bool combatManager::moves_first(
 // Fear and bad morale can cost a stack its turn only in the first phase.
 bool combatManager::NextArmy(bool checking_for_bad_morale)
 {
+    Era::activeMonster(NULL);
     army* best = NULL;
     army* stack;
     int group;
@@ -1645,6 +1648,7 @@ void combatManager::SetNextArmy(int group, int index)
     currControl = Armies[group][index].get_controlling_side();
     if (!InPlacementPhase) {
         Era::transform(stack,NULL);
+        Era::activeMonster(stack);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];
             if (castingHero) {

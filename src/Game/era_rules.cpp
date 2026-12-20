@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_instinct.h"
 #include "era_balance.h"
 #include "era_gear.h"
 #include "era_magic.h"
@@ -45,6 +46,7 @@ static TextChange* g_textChanges;
 
 void restoreTraits()
 {
+    resetPerks();
     memset(s_flyBack, 0, sizeof(s_flyBack));
     resetRecipes();
     resetGear();
@@ -140,6 +142,9 @@ static void configureCreature(int id)
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
+    r.undead = (t.attributes & creatureUndead) != 0;
+    r.dragon = (t.attributes & creatureDragon) != 0;
+    r.king = (t.attributes & creatureKing1) != 0;
     r.tier = t.level;
     r.horde = t.horde_growth_rate;
     r.low = t.wanderingLow;
@@ -160,6 +165,12 @@ static void configureCreature(int id)
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
+    if (r.undead) t.attributes |= creatureUndead;
+    else t.attributes &= ~creatureUndead;
+    if (r.dragon) t.attributes |= creatureDragon;
+    else t.attributes &= ~creatureDragon;
+    if (r.king) t.attributes |= creatureKing1;
+    else t.attributes &= ~creatureKing1;
     t.level = r.tier;
     t.horde_growth_rate = short(r.horde);
     t.wanderingLow = r.low;
@@ -202,6 +213,7 @@ static void configureCreature(int id)
 
 void configureTraits()
 {
+    configurePerks();
     int i;
     if (handles(onCreature) || handles(onVaryGrowth) || handles(onWeeklyGear)) {
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];

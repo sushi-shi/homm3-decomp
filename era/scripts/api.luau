@@ -169,6 +169,9 @@ export type CreatureResult = {
     fireImmune: boolean,
     high: number,
     low: number,
+    undead: boolean,
+    dragon: boolean,
+    king: boolean,
 }
 
 export type HillFort = {
@@ -3427,6 +3430,80 @@ export type HeroNoteResult = {
     notice: string,
 }
 
+export type MonsterPerk = {
+    read unit: number,
+    read trained: boolean,
+}
+
+export type MonsterPerkResult = {
+    spell: number,
+    rank: number,
+    counters: number,
+    reach: number,
+    penetration: number,
+    slowImmune: boolean,
+    decay: boolean,
+    furious: number,
+}
+
+export type TroopLoss = {
+    read unit: number,
+    read count: number,
+}
+
+export type TroopLossResult = {
+    lost: number,
+}
+
+export type MagicExposure = {
+    read unit: number,
+    read spell: number,
+}
+
+export type MagicExposureResult = {
+    percent: number,
+}
+
+export type MonsterHit = {
+    read unit: number,
+    read target: number,
+    read count: number,
+    read ranged: boolean,
+    read active: boolean,
+    read living: boolean,
+    read fireImmune: boolean,
+    read mindImmune: boolean,
+    read antiMagic: number,
+    read sourceFireImmune: boolean,
+    read sourceProtection: number,
+    read roll: number,
+}
+
+export type MonsterHitResult = {
+    spell: number,
+    turns: number,
+    damage: number,
+    area: boolean,
+    suppress: boolean,
+    curse: boolean,
+}
+
+export type MonsterRecovery = {
+    read unit: number,
+    read count: number,
+    read original: number,
+    read roll: number,
+}
+
+export type MonsterRecoveryResult = {
+    spell: number,
+    turns: number,
+    rank: number,
+    healing: number,
+    revive: boolean,
+    wound: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3624,6 +3701,11 @@ export type Handlers = {
     onSettlement: ((event: Settlement, result: SettlementResult, setting: number) -> ())?,
     onMature: ((event: Mature, result: MatureResult, setting: number) -> ())?,
     onHeroNote: ((event: HeroNote, result: HeroNoteResult, setting: number) -> ())?,
+    onMonsterPerk: ((event: MonsterPerk, result: MonsterPerkResult, setting: number) -> ())?,
+    onTroopLoss: ((event: TroopLoss, result: TroopLossResult, setting: number) -> ())?,
+    onMagicExposure: ((event: MagicExposure, result: MagicExposureResult, setting: number) -> ())?,
+    onMonsterHit: ((event: MonsterHit, result: MonsterHitResult, setting: number) -> ())?,
+    onMonsterRecovery: ((event: MonsterRecovery, result: MonsterRecoveryResult, setting: number) -> ())?,
 }
 
 return {}

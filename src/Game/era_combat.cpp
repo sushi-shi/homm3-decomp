@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_instinct.h"
 #include "era_commanders.h"
 #include "era_battle.h"
 #include "era_magic.h"
@@ -107,6 +108,7 @@ const char* battlefield(combatManager& battle, const type_point& point, const ch
 int armor(const army* who, const army* enemy, int defense, bool ranged)
 {
     defense = commanderDefense(enemy, defense);
+    if (enemy) defense = monsterArmor(enemy->armyType,defense);
     if (!handles(onDefense) || !enemy || (enemy->armyType != eCreatureLightCrossbowman &&
         enemy->armyType != eCreatureHeavyCrossbowman))
         return defense;

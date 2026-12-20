@@ -15,6 +15,7 @@
 #include "era_input.h"
 #include "era_party.h"
 #include "era_actions.h"
+#include "era_instinct.h"
 #include "prefs.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
@@ -2214,6 +2215,45 @@ static void checkParty()
     *who = old;
 }
 
+class TestBattle {
+    combatManager* saved;
+    int previous;
+public:
+    combatManager* battle;
+    TestBattle()
+    {
+        saved = gpCombatManager;
+        previous = gConfig.QuickCombat;
+        gConfig.QuickCombat = 1;
+        battle = new combatManager;
+        gpCombatManager = battle;
+        // No adjacent aura sources in this isolated two-stack combat.
+        memset(battle->gAdjacentIndex,-1,sizeof(battle->gAdjacentIndex));
+        battle->m_magicTerrain = MAGIC_TERRAIN_INVALID;
+        battle->Heroes[0] = battle->Heroes[1] = NULL;
+        battle->iPlayer[0] = 0;
+        battle->iPlayer[1] = -1;
+        battle->numArmies[0] = battle->numArmies[1] = 1;
+        battle->InPlacementPhase = 0;
+        for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
+            battle->cell[i].armyGroup = -1;
+            battle->cell[i].armyIndex = -1;
+            battle->cell[i].attributes = 0;
+            battle->cell[i].obstacleIndex = -1;
+        }
+        for (i = 0; i < combatManager::MAX_COMBAT_ARMIES; ++i) {
+            battle->Armies[0][i].armyType = eCreatureNone;
+            battle->Armies[1][i].armyType = eCreatureNone;
+        }
+    }
+    ~TestBattle()
+    {
+        delete battle;
+        gpCombatManager = saved;
+        gConfig.QuickCombat = previous;
+    }
+};
+
 static void checkActions()
 {
     check(Era::scrollHint(eSpellMagicBolt) && !Era::scrollHint(eSpellResurrection) &&
@@ -2221,31 +2261,11 @@ static void checkActions()
           "scroll eligibility uses the active spell table");
     if (!Era::unitAvailable(eCreatureEarthMessenger))
         return;
-    combatManager* saved = gpCombatManager;
-    int previous = gConfig.QuickCombat;
-    gConfig.QuickCombat = 1;
-    combatManager* battle = new combatManager;
-    gpCombatManager = battle;
-    // No adjacent aura sources in this isolated two-stack combat.
-    memset(battle->gAdjacentIndex,-1,sizeof(battle->gAdjacentIndex));
-    battle->m_magicTerrain = MAGIC_TERRAIN_INVALID;
-    battle->Heroes[0] = battle->Heroes[1] = NULL;
-    battle->iPlayer[0] = 0;
-    battle->iPlayer[1] = -1;
-    battle->numArmies[0] = battle->numArmies[1] = 1;
-    battle->InPlacementPhase = 0;
-    for (int i = 0; i < COMBAT_GRID_CELLS; ++i) {
-        battle->cell[i].armyGroup = -1;
-        battle->cell[i].armyIndex = -1;
-        battle->cell[i].attributes = 0;
-        battle->cell[i].obstacleIndex = -1;
-    }
+    TestBattle match;
+    combatManager* battle = match.battle;
     army& stack = battle->Armies[0][0];
     army& victim = battle->Armies[1][0];
-    for (i = 0; i < combatManager::MAX_COMBAT_ARMIES; ++i) {
-        battle->Armies[0][i].armyType = eCreatureNone;
-        battle->Armies[1][i].armyType = eCreatureNone;
-    }
+    int i;
     stack.Init(eCreatureEarthMessenger,12,NULL,0,0,87,1);
     victim.Init(eCreaturePikeman,3,NULL,1,0,97,4);
     {
@@ -2386,9 +2406,6 @@ static void checkActions()
     Era::resetHench(who->id);
     Era::resetRanks();
     *who = old;
-    delete battle;
-    gpCombatManager = saved;
-    gConfig.QuickCombat = previous;
 }
 
 static void checkWeeklyGear()
@@ -2647,6 +2664,48 @@ static void checkBalance()
     check(strstr(Era::biography(eHeroInteus,""),"Inteus") != NULL,"alternate biography");
 }
 
+static void checkEnhancedMonsters()
+{
+    check(akCreatureTypeTraits[eCreatureRoyalGriffin].hitPoints==30 &&
+          akCreatureTypeTraits[eCreatureRoyalGriffin].cost[6]==275,
+          "enhanced Griffin health and recruitment cost");
+    check(Era::monsterCounters(97)==1 && Era::monsterArmor(97,50)==30 &&
+          Era::ignoresSlow(142),"monster enhancements recognize active stack experience");
+    check(Era::exposure(eCreatureMummy,21,19)==38 && Era::exposure(eCreatureMummy,17,19)==19,
+          "Mummies vulnerable to fire, resistant to ordinary damage");
+    TestBattle match;
+    combatManager& battle = *match.battle;
+    army& stack = battle.Armies[0][0];
+    army& victim = battle.Armies[1][0];
+    stack.Init(eCreatureDevil,8,NULL,0,0,87,1);
+    victim.Init(eCreatureGhostDragon,3,NULL,1,0,97,4);
+    int speed = stack.GetSpeed();
+    Era::wards(battle);
+    check(stack.get_spell_time(SpellID(31))>0, "Devil receives its fire ward");
+    Era::activeMonster(&stack);
+    check(stack.GetSpeed()==speed+30,"teleport reaches across the battlefield");
+    Era::recoverMonster(&stack);
+    check(stack.GetSpeed()==speed && Era::physicalDamage(&stack,&victim,23,false,false,NULL)==11,
+          "normal initiative restored and Ghost Dragon halves damage");
+    stack.armyType = eCreatureHydra;
+    stack.residualDamage = 28;
+    Era::recoverMonster(&stack);
+    check(stack.residualDamage==8,"Hydra restores a partial wound");
+    if (Era::unitAvailable(eCreatureGhost)) {
+        hero* h = gpGame->GetHero(eHeroRion);
+        hero saved = *h;
+        h->initialize(eHeroRion);
+        h->playerOwner = 0;
+        h->heroArmy.Initialize();
+        h->heroArmy.Add(eCreatureGhost,999,0);
+        h->heroArmy.Add(eCreatureGhost,100,1);
+        Era::monsterMorning(0);
+        check(h->heroArmy.numTroops[0]==918 && h->heroArmy.numTroops[1]==100,
+              "only the Ghost stack above the threshold suffers attrition");
+        *h = saved;
+    }
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -2788,6 +2847,7 @@ int __cdecl main(int argc, char** argv)
 
     if (data) testProfile("wog_neutral_town\n",checkNeutralTown);
     if (data) testProfile("wog_rebalanced_factions\n",checkBalance);
+    if (data) testProfile("wog_enhanced_monsters\nes_battle_experience\n",checkEnhancedMonsters);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

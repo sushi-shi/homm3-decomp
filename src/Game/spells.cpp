@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_instinct.h"
 #include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -3748,6 +3749,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
                 const_cast<combatManager*>(this)->SpellEffect(
                     eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
         }
+        damage = Era::exposure(targetArmy->armyType,iSpellType,damage);
         damage = Era::henchDamage(*this,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
@@ -3989,6 +3991,8 @@ float combatManager::SpellCastWorkChance(SpellID spellId, int casting_side,
         }
         return 0.0f;
     }
+    if (spellId==eSpellMuckAndMire && Era::ignoresSlow(target_army->armyType))
+        return 0.0f;
     if (target_army->get_spell_time(eSpellAntiMagic)
         && spell_traits.m_level < target_army->antiMagicSpellLevel
         && !(spell_traits.m_flags & SPELL_FLAG_CREATURE_EFFECT))

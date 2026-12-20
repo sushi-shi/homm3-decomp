@@ -91,7 +91,8 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
            cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool, twice=bool,
            tier=Range(-1,9), horde=stat, flying=bool, mindImmune=bool, breath=bool, shooter=bool,
-           noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount))
+           noMeleePenalty=bool, wide=bool, fireImmune=bool, high=amount, low=amount,
+           undead=bool, dragon=bool, king=bool))
 event("HillFort", dict(creature=creatureId, policy=policy), dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
                           id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
@@ -855,6 +856,19 @@ event("Mature",dict(day=integer, last=integer, policy=policy),
 
 
 event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640), notice=Text(720)))
+
+
+event("MonsterPerk", dict(unit=creatureId, trained=bool),
+      dict(spell=Range(-1,80), rank=mastery, counters=stat, reach=stat,
+           penetration=Range(0,100), slowImmune=bool, decay=bool, furious=Range(0,100)))
+event("TroopLoss", dict(unit=creatureId, count=damage), dict(lost=damage))
+event("MagicExposure", dict(unit=creatureId, spell=integer), dict(percent=Range(0,1000)))
+event("MonsterHit", dict(unit=creatureId, target=creatureId, count=damage,
+      ranged=bool, active=bool, living=bool, fireImmune=bool, mindImmune=bool, antiMagic=integer,
+      sourceFireImmune=bool, sourceProtection=integer, roll=Range(0,99)),
+      dict(spell=Range(-1,80), turns=Range(0,255), damage=damage, area=bool, suppress=bool, curse=bool))
+event("MonsterRecovery", dict(unit=creatureId, count=damage, original=damage, roll=Range(0,99)),
+      dict(spell=Range(-1,80), turns=Range(0,255), rank=mastery, healing=stat, revive=bool, wound=stat))
 
 
 def cpp_type(t):

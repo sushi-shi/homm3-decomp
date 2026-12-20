@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_instinct.h"
 #include "era_cave.h"
 #include "era_site_battle.h"
 #include "era_henchmen.h"
@@ -1034,6 +1035,7 @@ void combatManager::ResetRound()
     Era::advanceScrolls(*this,NULL);
     Era::caveRound(*this);
     Era::siteRound(*this);
+    Era::wards(*this);
     if (!InPlacementPhase)
         Era::nextRound(*this);
 
@@ -2389,8 +2391,10 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     if (!InPlacementPhase && iReturn && currentArmy && giNextAction != COMBAT_ACTION_CAST_SPELL &&
         giNextAction != COMBAT_ACTION_RETREAT && giNextAction != COMBAT_ACTION_SURRENDER &&
-        !SideRetreated[0] && !SideRetreated[1] && !SideSurrendered[0] && !SideSurrendered[1])
+        !SideRetreated[0] && !SideRetreated[1] && !SideSurrendered[0] && !SideSurrendered[1]) {
         Era::advanceScrolls(*this,currentArmy);
+        Era::recoverMonster(currentArmy);
+    }
     giNextAction = COMBAT_ACTION_NONE;
     if (CheckWin(&msg)) {
         gbProcessingCombatAction = 0;

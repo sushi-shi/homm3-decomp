@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_instinct.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
@@ -96,7 +97,7 @@ army::~army()
 // Royal griffins use a large fixed count for unlimited retaliation.
 void army::set_retaliation_count()
 {
-    retaliationCount = 1 + Era::extraCounters(*this) + Era::commanderRetals(this);
+    retaliationCount = 1 + Era::extraCounters(*this) + Era::commanderRetals(this) + Era::monsterCounters(armyType);
     if (armyType == eCreatureGriffin)
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
@@ -1109,6 +1110,7 @@ void army::range_attack(army* armyToAttack)
             WaitSample(SHOOT_SAMPLE);
     }
     Era::afterHit(this, armyToAttack, true, previousHp > 0 ? previousHp : 0, false);
+    Era::monsterHit(this,armyToAttack,true);
     if (armyType == eCreatureArrowTower)
         Era::towerHit(armyToAttack);
 }
@@ -1535,6 +1537,7 @@ void army::do_post_attack(army* target, int iDamage, int iKilled,
 // Return true if the defender cannot retaliate after this strike.
 bool army::do_attack(army* armyToAttack, int direction)
 {
+    Era::monsterAttack(this);
     bool special = false;
     unsigned attackMask;
     army* behind = NULL;
@@ -1640,6 +1643,8 @@ bool army::do_attack(army* armyToAttack, int direction)
         do_fire_shield(fire_damage);
     Era::afterHit(this, armyToAttack, false, total_life > 0 ? total_life : 0,
                   armyToAttack->Is(creatureSacrificed));
+    if (Era::monsterHit(this,armyToAttack,false))
+        special = true;
     if (armyToAttack->residualBlindness && armyToAttack->blindFactor == 0.0)
         special = true;
     return special;
@@ -4129,12 +4134,12 @@ long army::get_AI_target_time(long speed) const
 int army::GetSpeed() const
 {
     int speed = sMonInfo.speed;
-    if (spellInfluence[eSpellMuckAndMire]) {
+    if (spellInfluence[eSpellMuckAndMire] && !Era::ignoresSlow(armyType)) {
         if (Is(creatureSiegeWeapon))
             return 0;
         speed = static_cast<long>(speed * slowPenalty);
         if (speed <= 0)
             speed = 1;
     }
-    return speed;
+    return Era::battleRange(this,speed);
 }

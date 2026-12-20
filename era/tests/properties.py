@@ -2836,6 +2836,52 @@ def faction_balance(vm, ref, rng, cases):
         assert not vm.send("HeroNote",records["HeroNote"](hero=3)).notice
 
 
+def monster_perks(vm, ref, rng, cases):
+    script = ref.script("wog_enhanced_monsters")
+    fields = dict(zip("ADCMESOPNGVHL", ("attack defense cost minDamage maxDamage speed town "
+           "hitPoints shots growth low high tier").split()))
+    changes = re.findall(r"!!MA:([ADCMESOPNGVHL])(\d+)/(\d+)(?:/(\d+))?;",script)
+    assert len(changes)==274
+    with vm.profile("wog_enhanced_monsters"):
+        for key,unit,num,val in changes:
+            r = vm.send("Creature",records["Creature"](id=int(unit)))
+            if key=="C":
+                assert r.cost[int(num)]==int(val)
+            else:
+                assert getattr(r,fields[key])==int(num)
+        for u in range(197):
+            e=records["MonsterPerk"](unit=u,trained=True)
+            r=vm.send("MonsterPerk",e,spell=-1)
+            assert r.counters == (2 if u==156 else int(u in (96,97,135,143,168)))
+            assert r.slowImmune == (u==142)
+            assert r.decay == (u==159)
+            assert r.penetration == (40 if u in (97,156) else 0)
+        for n in [99,100,101,199,200,999,1000,1001,2147483647]+[rng.randint(1,3000) for _ in range(cases)]:
+            e=records["TroopLoss"](unit=159,count=n)
+            expected = 0 if n<=100 else (n//100)*min(n//100,10)
+            assert vm.send("TroopLoss",e).lost == expected
+        for u,spell,chance in [(74,45,10),(75,45,20),(100,73,10),(101,73,20),
+                               (170,78,100),(171,21,100),(58,73,20),(60,74,10),
+                               (61,74,20),(80,54,20),(26,71,20),(27,70,20),(82,21,20),
+                               (132,16,20),(133,15,20),(40,17,20),(83,80,20),(68,50,20)]:
+            for n in range(100):
+                e=records["MonsterHit"](unit=u,count=32,active=True,target=0,living=True,roll=n,
+                                        ranged=u in (74,75,100,101,170,171))
+                r=vm.send("MonsterHit",e,spell=-1)
+                assert r.spell == (spell if n< chance else -1)
+                assert r.suppress == (n<chance and not e.ranged and u!=58)
+        for _ in range(cases):
+            e=records["Damage"](defender=69,attacker=rng.choice((69,0,66)),original=rng.randrange(2**30))
+            r=vm.send("Damage",e,damage=e.original)
+            assert r.damage == (e.original if e.attacker==69 else e.original//2)
+            spell=rng.randrange(70)
+            target=rng.choice((141,159,12))
+            magic=records["MagicExposure"](unit=target,spell=spell)
+            doubled=spell in (11,13,21,22,26,29) and target!=12 or (
+                target==159 and spell in (16,20,17,19,57,18,23))
+            assert vm.send("MagicExposure",magic,percent=100).percent == (200 if doubled else 100)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2909,6 +2955,7 @@ def main():
         mithril(vm, ref, rng, args.cases)
         neutral_city(vm, ref, rng, args.cases)
         faction_balance(vm, ref, rng, args.cases)
+        monster_perks(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
