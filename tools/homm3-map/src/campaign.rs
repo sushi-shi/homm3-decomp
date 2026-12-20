@@ -10,6 +10,8 @@ const REGION_COUNTS: [u8; 21] = [
     0, 3, 4, 3, 7, 4, 3, 3, 4, 4, 4, 4, 3, 8, 4, 5, 4, 4, 4, 12, 4,
 ];
 const CREATURE_MASK_BYTES: usize = 19;
+// t_campaign_header::open selects SecretTheme for version 4.
+const RESTORATION_MUSIC: u8 = 0x25;
 
 /// Retail H3C generation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -127,7 +129,7 @@ impl Cutscene<'_> {
 /// One campaign scenario descriptor.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Scenario<'a> {
-    /// Embedded map name; an empty name marks a void region.
+    /// Embedded map name. The size determines whether a member follows.
     pub map_name: MapString<'a>,
     /// Compressed map-member size recorded by H3C.
     pub packed_map_size: u32,
@@ -181,7 +183,8 @@ impl Scenario<'_> {
     /// Whether this region owns an embedded map member.
     #[must_use]
     pub const fn is_not_void(self) -> bool {
-        !self.map_name.bytes().is_empty()
+        // t_scenario::valid tests the stored size as a signed Windows int.
+        self.packed_map_size != 0 && self.packed_map_size <= i32::MAX as u32
     }
 }
 
@@ -224,15 +227,10 @@ impl<'a> Campaign<'a> {
             .ok_or(Error::UnknownRegionMap(region_map))?;
         let name = cursor.map_string()?;
         let description = cursor.map_string()?;
-        let (variable_difficulty, music) = if version == Version::LegacyRestoration {
-            (false, 0)
-        } else {
-            let variable_difficulty = if version == Version::Restoration {
-                false
-            } else {
-                cursor.u8()? != 0
-            };
-            (variable_difficulty, cursor.u8()?)
+        let (variable_difficulty, music) = match version {
+            Version::LegacyRestoration => (false, 0),
+            Version::Restoration => (cursor.u8()? != 0, RESTORATION_MUSIC),
+            Version::ArmageddonsBlade | Version::ShadowOfDeath => (cursor.u8()? != 0, cursor.u8()?),
         };
 
         let mut scenarios = [Scenario::EMPTY; MAX_SCENARIOS];
