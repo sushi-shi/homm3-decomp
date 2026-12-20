@@ -62,6 +62,9 @@ The filters affect stdout. Each run writes the full reports under
   or a use in arithmetic. A macro argument points to its own token.
   For example, `MAKEINTRESOURCE(MENU_COMBAT)` records the column of
   `MENU_COMBAT`. A token from the macro body points to the invocation.
+  An object macro gets the value of its whole integer expression.
+  For instance, `#define BIT (1 << 2)` contributes 4. A constructor
+  such as `Point(-1, -1, -1)` supplies no integer value for the macro.
   Bare tokens come from the source, including inactive code and numbers
   already reviewed in `literals.tsv`. An empty roles column means there is
   no resolved context for that token.
