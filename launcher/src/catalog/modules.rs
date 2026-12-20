@@ -1,4 +1,4 @@
-use super::{Asset, Script, Setting, descriptions::details};
+use super::{Asset, FlagGroup, Script, Setting, descriptions::details};
 
 // Members of a group replace the same rule. A profile can select at most
 // one, regardless of which script is enabled first.
@@ -147,6 +147,9 @@ fn family(id: &str) -> (&'static str, &str) {
     }
 }
 
+pub(super) const BAN_BANNERS: i32 = 1 << 20;
+pub(super) const MUTE_COMBAT: i32 = 1 << 2;
+
 pub(super) fn controls(id: &str) -> Option<Setting> {
     use Setting::{Choice, Flags, Range};
     Some(match id {
@@ -188,6 +191,43 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             min: 0,
             max: 100,
         },
+        "wog_artifact_bans" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Artifact bans",
+                values: &[
+                    (1, "Boots of Levitation"),
+                    (2, "Angel Wings"),
+                    (4, "Tome of Air Magic"),
+                    (1 << 3, "Tome of Earth Magic"),
+                    (1 << 4, "Tome of Fire Magic"),
+                    (1 << 5, "Tome of Water Magic"),
+                    (1 << 6, "Spellbinder’s Hat"),
+                    (1 << 7, "Sea Captain’s Hat"),
+                    (1 << 8, "Recanter’s Cloak"),
+                    (1 << 9, "Orb of Inhibition"),
+                    (1 << 10, "Orb of Vulnerability"),
+                    (1 << 11, "Necklace of Ocean Guidance"),
+                    (1 << 12, "Shackles of War"),
+                    (1 << 13, "Magic Wand (141)"),
+                    (1 << 14, "Gold Tower Arrow (142)"),
+                    (1 << 15, "Monster’s Power (143)"),
+                    (1 << 16, "All commander artifacts"),
+                    (1 << 17, "Slava’s Ring of Power"),
+                    (1 << 18, "Vial of Dragon Blood"),
+                    (1 << 19, "Armageddon’s Blade"),
+                    (BAN_BANNERS, "Warlord’s Banner"),
+                    (1 << 21, "Crimson Shield of Retribution"),
+                    (
+                        1 << 22,
+                        "Components of the Barbarian Lord’s Axe of Ferocity",
+                    ),
+                    (1 << 23, "Dragonheart"),
+                    (1 << 24, "Gate Key"),
+                    (1 << 25, "Disable combination artifact assembly"),
+                ],
+            }],
+        },
         "wog_bank" => Choice {
             label: "Services",
             values: &[(0, "Transfers"), (1, "Transfers and loans")],
@@ -195,6 +235,10 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
         "wog_battlefields" => Choice {
             label: "Backdrop",
             values: &[(0, "By map tile"), (1, "Random")],
+        },
+        "wog_build_twice" => Choice {
+            label: "AI refund on the second building",
+            values: &[(0, "None"), (1, "By difficulty")],
         },
         "wog_commanders" => Choice {
             label: "Recruitment",
@@ -229,18 +273,57 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 (3, "Dense"),
             ],
         },
+        "wog_hero_bars" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Show exact values",
+                values: &[(1, "Movement points"), (2, "Spell points")],
+            }],
+        },
         "wog_karmic_battles" => Choice {
             label: "Guard strength",
             values: &[(1, "Normal"), (2, "Double")],
         },
         "wog_map_rules" => Setting::MapRules,
+        "wog_message_settings" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Mute notices",
+                values: &[
+                    (1, "Sorcery"),
+                    (2, "Cards of Prophecy"),
+                    (MUTE_COMBAT, "Quick Combat"),
+                    (1 << 3, "Loan Bank"),
+                ],
+            }],
+        },
         "wog_mithril" => Flags {
-            label: "Mithril options",
-            values: &[
-                (1, "Site upgrades"),
-                (2, "Piles and campfires"),
-                (4, "Mills and gardens"),
-            ],
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Mithril options",
+                values: &[
+                    (1, "Site upgrades"),
+                    (2, "Piles and campfires"),
+                    (4, "Mills and gardens"),
+                ],
+            }],
+        },
+        "wog_neutral_towns" => Flags {
+            minimum: 1,
+            groups: &[FlagGroup {
+                label: "Eligible factions",
+                values: &[
+                    (1, "Castle"),
+                    (2, "Rampart"),
+                    (4, "Tower"),
+                    (1 << 3, "Inferno"),
+                    (1 << 4, "Necropolis"),
+                    (1 << 5, "Dungeon"),
+                    (1 << 6, "Stronghold"),
+                    (1 << 7, "Fortress"),
+                    (1 << 8, "Conflux"),
+                ],
+            }],
         },
         "wog_no_forts" => Choice {
             label: "Affected towns",
@@ -252,30 +335,67 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
             max: 100,
         },
         "wog_rebalanced_factions" => Flags {
-            label: "Faction changes",
-            values: &[
-                (1, "Creatures and upgrades"),
-                (2, "Hero specialties, blessings and skills"),
-                (4, "Starting armies and tavern recruits"),
-            ],
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Faction changes",
+                values: &[
+                    (1, "Creatures and upgrades"),
+                    (2, "Hero specialties, blessings and skills"),
+                    (4, "Starting armies and tavern recruits"),
+                ],
+            }],
         },
         "wog_skill_text" => Choice {
             label: "Descriptions",
             values: &[(0, "Normal"), (1, "Compact")],
+        },
+        "wog_spell_bans" => Flags {
+            minimum: 0,
+            groups: &[
+                FlagGroup {
+                    label: "Banned spells",
+                    values: &[
+                        (1, "Summon Boat"),
+                        (2, "Water Walk"),
+                        (4, "Town Portal"),
+                        (1 << 3, "Dimension Door"),
+                        (1 << 4, "Fly"),
+                        (1 << 5, "Scuttle Boat"),
+                        (1 << 6, "Visions"),
+                        (1 << 7, "Armageddon"),
+                        (1 << 8, "View Air"),
+                        (1 << 9, "View Earth"),
+                        (1 << 10, "Disguise"),
+                    ],
+                },
+                FlagGroup {
+                    label: "Restricted sources",
+                    values: &[
+                        (1 << 11, "Mage Guilds and Pyramids"),
+                        (1 << 12, "Shrines"),
+                        (1 << 13, "Scholars"),
+                        (1 << 14, "Scrolls and Pandora’s Boxes"),
+                        (1 << 15, "Heroes’ starting spells"),
+                    ],
+                },
+            ],
         },
         "wog_transfer_owner" => Choice {
             label: "Dwellings",
             values: &[(0, "Exclude"), (1, "Include")],
         },
         "wog_week_of_monsters" => Flags {
-            label: "Weekly effects",
-            values: &[
-                (1, "Resource piles"),
-                (2, "Stationary guards"),
-                (4, "Refugee camps"),
-                (8, "Wandering guards"),
-                (16, "Disable Warlord’s Banners"),
-            ],
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Weekly effects",
+                values: &[
+                    (1, "Resource piles"),
+                    (2, "Stationary guards"),
+                    (4, "Refugee camps"),
+                    (1 << 3, "Wandering guards"),
+                    (1 << 4, "Disable Warlord’s Banners"),
+                ],
+            }],
         },
         "wogify" => Range {
             label: "Replacement rate (%)",

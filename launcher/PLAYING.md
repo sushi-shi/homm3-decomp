@@ -44,6 +44,12 @@ to see all 21 rules.
 Check **Announce rules at map start** to see the result. The save keeps
 the chosen rules. Open the hero’s quest log to review them later.
 
+For **Spell bans**, choose spells in the first list and the sources to
+restrict in the second. **Clear list** clears only the spells. For
+**Neutral town factions**, select another faction before clearing the
+last one. The launcher flags combinations such as **Quick Combat prompt**
+with Quick Combat notices muted under **Message settings**.
+
 ## Profiles and saves
 
 Use **Duplicate** to try new rules with fresh saves. Each profile has

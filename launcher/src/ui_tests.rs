@@ -74,6 +74,26 @@ impl Window {
         })
     }
 
+    fn scroll_settings(&mut self, mut unseen: Vec<&str>) {
+        // +---------+---------+
+        // | library | options |
+        // |         |    @    |  Wheel events go to the right pane.
+        // +---------+---------+
+        let pointer = Pos2::new(self.size.x * 0.75, self.size.y * 0.6);
+        for _ in 0..20 {
+            let frame = self.frame(vec![
+                Event::PointerMoved(pointer),
+                Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: vec2(0.0, -80.0),
+                    modifiers: Modifiers::NONE,
+                },
+            ]);
+            unseen.retain(|label| Window::visible_center(&frame, label).is_none());
+        }
+        assert!(unseen.is_empty(), "Unreachable controls: {unseen:?}");
+    }
+
     fn click(&mut self, label: &str) {
         self.frame(vec![]);
         let frame = self.frame(vec![]);
@@ -277,7 +297,7 @@ fn map_rule_edits_preserve_unrelated_bits_and_profile_entries() {
         ("Fixed", announce | 5),
         ("Prompt", (1 << 21) | announce | 5),
         ("Select all", ((1 << 22) - 1) | announce),
-        ("Clear rules", (1 << 21) | announce),
+        ("Clear list", (1 << 21) | announce),
         ("Random pair", (1 << 22) | announce),
     ] {
         window.click(label);
@@ -299,26 +319,10 @@ fn map_rules_scroll_to_every_option_in_a_small_window() {
         "Random pair",
         "Announce rules at map start",
         "Select all",
-        "Clear rules",
+        "Clear list",
         "Reset to default",
     ]);
-    // +---------+---------+
-    // | library | options |
-    // |         |    @    |  Wheel events go to the right pane.
-    // +---------+---------+
-    let pointer = Pos2::new(window.size.x * 0.75, window.size.y * 0.6);
-    for _ in 0..20 {
-        let frame = window.frame(vec![
-            Event::PointerMoved(pointer),
-            Event::MouseWheel {
-                unit: egui::MouseWheelUnit::Point,
-                delta: vec2(0.0, -80.0),
-                modifiers: Modifiers::NONE,
-            },
-        ]);
-        unseen.retain(|label| Window::visible_center(&frame, label).is_none());
-    }
-    assert!(unseen.is_empty(), "Unreachable controls: {unseen:?}");
+    window.scroll_settings(unseen);
     window.click("Warlord’s Banners at town gates");
     let stored = window.app.store.load().unwrap();
     assert_eq!(stored.current().entries[0].1, (1 << 22) | (1 << 20));
@@ -327,6 +331,78 @@ fn map_rules_scroll_to_every_option_in_a_small_window() {
         window.app.store.load().unwrap().current().entries[0].1,
         1 << 22
     );
+}
+
+#[test]
+fn artifact_and_spell_bans_scroll_to_the_highest_bit() {
+    for (id, default, last, mask) in [
+        (
+            "wog_artifact_bans",
+            0,
+            "Disable combination artifact assembly",
+            1 << 25,
+        ),
+        ("wog_spell_bans", 63488, "Heroes’ starting spells", 1 << 15),
+    ] {
+        let mut window = Window::with_pack(vec2(830.0, 560.0), &[(id, default)]);
+        window.click("Scripts");
+        window.click("Enable");
+        let catalog::Setting::Flags { groups, .. } =
+            window.app.setup.catalog.get(id).unwrap().setting
+        else {
+            panic!("No checkboxes for {id}");
+        };
+        let labels = groups
+            .iter()
+            .flat_map(|group| group.values.iter().map(|(_, label)| *label))
+            .collect();
+        window.scroll_settings(labels);
+        window.click(last);
+        let saved = window.app.store.load().unwrap();
+        assert_eq!(saved.current().entries[0].1, default ^ mask);
+    }
+}
+
+#[test]
+fn spell_selections_leave_sources_alone() {
+    let mut window = Window::with_pack(vec2(1104.0, 734.0), &[("wog_spell_bans", 63488)]);
+    window.click("Scripts");
+    window.click("Enable");
+    for (label, expected) in [
+        ("Select all", 65535),
+        ("Clear list", 63488),
+        ("Summon Boat", 63489),
+    ] {
+        window.click(label);
+        assert_eq!(
+            window.app.store.load().unwrap().current().entries[0].1,
+            expected,
+            "{label}"
+        );
+    }
+}
+
+#[test]
+fn neutral_towns_allow_repair_and_keep_the_last_faction_checked() {
+    let mut window = Window::with_pack(vec2(1104.0, 734.0), &[("wog_neutral_towns", 511)]);
+    let imported = vec![("wog_neutral_towns".to_owned(), 0)];
+    window.app.replace_entries(imported.clone()).unwrap();
+    window.click("Scripts");
+    assert_eq!(window.app.store.load().unwrap().current().entries, imported);
+    for (label, expected) in [
+        ("Castle", 1),
+        ("Castle", 1),
+        ("Rampart", 3),
+        ("Castle", 2),
+        ("Select all", 511),
+    ] {
+        window.click(label);
+        assert_eq!(
+            window.app.store.load().unwrap().current().entries[0].1,
+            expected,
+            "{label}"
+        );
+    }
 }
 
 #[test]

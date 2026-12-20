@@ -386,6 +386,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Armorer",
             "Reduce physical damage to your troops by 10% at Basic, 15% at Advanced and 20% at Expert Armorer.",
         ),
+        "wog_artifact_bans" => (
+            "Artifact bans",
+            "Exclude the checked artifacts. Commander gear needs Commanders, and banners need Stack experience. On random maps an unchecked Vial or Blade can appear.",
+        ),
         "wog_artifact_boost" => (
             "Artifact gifts",
             "Receive weekly gifts and upgrades from certain artifacts. Right-click a qualifying equipped item to toggle its effect.",
@@ -425,6 +429,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_berserker_flies" => (
             "Berserker Dragon Flies",
             "Dragon Flies strike without retaliation, return to their starting hex and have a 20% chance to inflict Berserk.",
+        ),
+        "wog_build_twice" => (
+            "Build twice a day",
+            "Build up to two structures per town each day. The optional AI refund on the second building rises from 20% to 100% with difficulty.",
+        ),
+        "wog_buy_all" => (
+            "Buy all creatures",
+            "Click the castle icon in town or Ctrl-click a town in the adventure map list. Review a purchase of all affordable recruits, highest tier first.",
         ),
         "wog_cards_of_prophecy" => (
             "Cards of Prophecy",
@@ -526,6 +538,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Estates II",
             "Add daily income based on experience. Eligible Expert heroes can click Estates to choose their resource. Can be combined with Estates I.",
         ),
+        "wog_extended_upgrades" => (
+            "Extended upgrades",
+            "Add Hill Fort upgrades such as Iron Golems to Gold Golems and Zombies to Mummies. Universal upgrades brings more offers to towns.",
+        ),
+        "wog_extension_heroes" => (
+            "Campaign heroes",
+            "Allow unassigned campaign heroes such as Gelu and Dracon to appear in taverns. Heroes in prisons stay reserved.",
+        ),
         "wog_field_hospital" => (
             "Field hospital",
             "First Aid grants extra tents during battle and casts Cure during healing. Specialists also borrow spells for the battle.",
@@ -557,6 +577,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_henchmen" => (
             "Henchmen",
             "Click the player crest to select a companion from your army. Revive a fallen companion at an owned town.",
+        ),
+        "wog_hero_bars" => (
+            "Hero movement and mana",
+            "Right-click the bars beside a hero portrait to see exact movement or spell points and whether the hero visited the Stables or Magic Well.",
+        ),
+        "wog_hidden_skills" => (
+            "Hidden skills",
+            "Click the hero’s experience icon to see all skills. Shift-click to rotate visible skills. Ctrl-click to bring the next eight to the front.",
         ),
         "wog_hourglass" => (
             "Asmodeus’s bargain",
@@ -614,6 +642,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Masters of Life",
             "Train Peasants and basic first-tier troops into the hero’s upgraded first tier each morning, except in Necropolis.",
         ),
+        "wog_message_settings" => (
+            "Message settings",
+            "Choose which notices start muted. Right-click System Options on the adventure map to change them for the current player.",
+        ),
         "wog_metamorphs" => (
             "Metamorphs",
             "Turn Earth Messengers into Metamorphs that copy defeated enemies. Their new numbers depend on the stack’s total health.",
@@ -650,6 +682,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Neutral Conflux",
             "Replace the Conflux roster with neutral creatures. Adapt hero specialties, starting armies, map dwellings and Hill Fort upgrades.",
         ),
+        "wog_neutral_towns" => (
+            "Neutral town factions",
+            "Select at least one faction. Unowned towns outside the list change to a random checked faction. Garrison troops keep their tiers.",
+        ),
         "wog_no_cartographers" => (
             "No Cartographers",
             "Replace Cartographers with Covers of Darkness on new maps.",
@@ -681,6 +717,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_potion_fountains" => (
             "Potion fountains",
             "Visit a fountain for three doses of Hydromel, Berserker or Venus potion. Returning refreshes the supply.",
+        ),
+        "wog_quick_combat" => (
+            "Quick Combat prompt",
+            "Choose whether to use Quick Combat before each battle.",
         ),
         "wog_rampart_dragons" => (
             "Rampart dragons",
@@ -730,6 +770,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Slower elite training",
             "Halve experience gains for tier seven troops and above during battle.",
         ),
+        "wog_signs" => (
+            "Editable signs",
+            "Visit a sign to replace its message. Right-click a sign you have visited to read its text again.",
+        ),
         "wog_skill_text" => (
             "Skill and artifact text",
             "Show WoG skill and artifact bonuses. Compact mode shortens all skill descriptions.",
@@ -745,6 +789,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_specialization" => (
             "Hero specialization bonuses",
             "Give specialists additional powers, including opening spells, temporary mana and stronger troops. Commanders can also gain abilities.",
+        ),
+        "wog_spell_bans" => (
+            "Spell bans",
+            "Choose spells to remove and the sources to restrict. By default all sources are checked and no spells are banned.",
         ),
         "wog_spellbook" => (
             "Recovered spellbooks",

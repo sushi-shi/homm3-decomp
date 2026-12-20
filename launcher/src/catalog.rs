@@ -131,6 +131,18 @@ impl Asset {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FlagGroup {
+    pub label: &'static str,
+    pub values: &'static [(i32, &'static str)],
+}
+
+impl FlagGroup {
+    pub fn mask(self) -> i32 {
+        self.values.iter().fold(0, |mask, (bit, _)| mask | bit)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Setting {
     Toggle,
     MapRules,
@@ -144,8 +156,8 @@ pub enum Setting {
         values: &'static [(i32, &'static str)],
     },
     Flags {
-        label: &'static str,
-        values: &'static [(i32, &'static str)],
+        minimum: u32,
+        groups: &'static [FlagGroup],
     },
 }
 
@@ -156,8 +168,9 @@ impl Setting {
             Self::MapRules => value & !map_rules::VALID == 0,
             Self::Range { min, max, .. } => (min..=max).contains(&value),
             Self::Choice { values, .. } => values.iter().any(|&(option, _)| value == option),
-            Self::Flags { values, .. } => {
-                value & !values.iter().fold(0, |mask, (bit, _)| mask | bit) == 0
+            Self::Flags { minimum, groups } => {
+                let allowed = groups.iter().fold(0, |mask, group| mask | group.mask());
+                value.count_ones() >= minimum && value & !allowed == 0
             }
         }
     }
@@ -287,7 +300,9 @@ impl Catalog {
                 errors.push(format!("This pack does not include {id}."));
                 continue;
             };
-            if !script.setting.accepts(*value, script.default) {
+            if *value == 0 && matches!(script.setting, Setting::Flags { minimum: 1, .. }) {
+                errors.push(format!("Select at least one option for {}.", script.title));
+            } else if !script.setting.accepts(*value, script.default) {
                 errors.push(format!(
                     "{} cannot use {value}. Reset its setting to {}.",
                     script.title, script.default
@@ -326,9 +341,11 @@ impl Catalog {
         let mut tips = Vec::new();
         if value("es_secondary_skills").is_some_and(|n| n > 8)
             && value("secondary_skills_scrolling").is_none()
+            && value("wog_hidden_skills").is_none()
         {
             tips.push(
-                "Enable Skill pages to browse beyond the first eight secondary skills.".into(),
+                "Enable Skill pages or Hidden skills to browse more than eight secondary skills."
+                    .into(),
             );
         }
         if value("es_remagic").is_some() && !assets.contains(&Asset::EraScripts) {
@@ -365,11 +382,27 @@ impl Catalog {
                         .into(),
                 );
             }
-            if rules & map_rules::TOWN_BANNERS != 0 && value("es_battle_experience").is_none() {
-                tips.push(
-                    "Enable Stack experience to allow Warlord’s Banners at town gates.".into(),
-                );
+            if rules & map_rules::TOWN_BANNERS != 0 {
+                if value("wog_artifact_bans").is_some_and(|bans| bans & modules::BAN_BANNERS != 0) {
+                    tips.push("Lift the Warlord’s Banner ban in Artifact bans to place banners at town gates.".into());
+                }
+                if value("es_battle_experience").is_none() {
+                    tips.push(
+                        "Enable Stack experience to allow Warlord’s Banners at town gates.".into(),
+                    );
+                }
             }
+        }
+        if value("wog_spell_bans").is_some_and(|bans| (1..(1 << 11)).contains(&bans)) {
+            tips.push("Check at least one source in Spell bans to apply the selected bans.".into());
+        }
+        if value("wog_quick_combat").is_some()
+            && value("wog_message_settings").is_some_and(|muted| muted & modules::MUTE_COMBAT != 0)
+        {
+            tips.push("Quick Combat prompts start muted. Uncheck Quick Combat in Message settings to choose before each battle.".into());
+        }
+        if value("es_additional_upgrades").is_some() && value("wog_extended_upgrades").is_some() {
+            tips.push("More Hill Fort upgrades and Extended upgrades offer different upgrades for Grand Elves. The later script decides.".into());
         }
         if value("es_elemental_suppression").is_some() {
             if value("wog_eagle_eye_ii").is_some() {

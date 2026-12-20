@@ -431,9 +431,12 @@ fn setting_mentions(setting: Setting, term: &str) -> bool {
     match setting {
         Setting::Toggle => false,
         Setting::Range { label, .. } => matches(label),
-        Setting::Choice { label, values } | Setting::Flags { label, values } => {
+        Setting::Choice { label, values } => {
             matches(label) || values.iter().any(|(_, text)| matches(text))
         }
+        Setting::Flags { groups, .. } => groups.iter().any(|group| {
+            matches(group.label) || group.values.iter().any(|(_, text)| matches(text))
+        }),
         Setting::MapRules => {
             matches(map_rules::ANNOUNCE_LABEL)
                 || map_rules::Mode::OPTIONS
@@ -537,11 +540,40 @@ fn details(
     edit
 }
 
-fn flag(ui: &mut Ui, value: &mut i32, mask: i32, text: &str) {
+fn flag(ui: &mut Ui, value: &mut i32, mask: i32, text: &str, minimum: u32) {
     let mut checked = *value & mask == mask;
-    if ui.checkbox(&mut checked, text).changed() {
+    let last = checked && value.count_ones() <= minimum;
+    let toggle = ui.add_enabled(!last, egui::Checkbox::new(&mut checked, text));
+    if last {
+        toggle.on_disabled_hover_text("Select another option before clearing this one.");
+    } else if toggle.changed() {
         *value ^= mask;
     }
+}
+
+fn flag_heading(ui: &mut Ui, value: &mut i32, mask: i32, label: &str, minimum: u32) {
+    let total = mask.count_ones();
+    if total <= 5 {
+        ui.label(label);
+        return;
+    }
+    let count = (*value & mask).count_ones();
+    ui.horizontal_wrapped(|ui| {
+        caption(ui, &format!("{}   {count} / {total}", label.to_uppercase()));
+        if ui
+            .add_enabled(count < total, Button::new("Select all"))
+            .clicked()
+        {
+            *value |= mask;
+        }
+        if minimum == 0
+            && ui
+                .add_enabled(count > 0, Button::new("Clear list"))
+                .clicked()
+        {
+            *value &= !mask;
+        }
+    });
 }
 
 fn map_rules_setting(ui: &mut Ui, value: &mut i32) {
@@ -572,31 +604,11 @@ fn map_rules_setting(ui: &mut Ui, value: &mut i32) {
             Mode::RandomPair => "Draw two from the checked rules that are eligible on this map.",
         },
     );
-    flag(ui, value, map_rules::ANNOUNCE, map_rules::ANNOUNCE_LABEL);
+    flag(ui, value, map_rules::ANNOUNCE, map_rules::ANNOUNCE_LABEL, 0);
     ui.separator();
-    ui.horizontal_wrapped(|ui| {
-        caption(
-            ui,
-            &format!("RULES    /    {count} of {}", map_rules::RULES.len()),
-        );
-        if ui
-            .add_enabled(
-                *value & map_rules::ALL != map_rules::ALL,
-                Button::new("Select all"),
-            )
-            .clicked()
-        {
-            *value |= map_rules::ALL;
-        }
-        if ui
-            .add_enabled(count > 0, Button::new("Clear rules"))
-            .clicked()
-        {
-            *value &= !map_rules::ALL;
-        }
-    });
+    flag_heading(ui, value, map_rules::ALL, "Rules", 0);
     for (bit, title) in map_rules::RULES.iter().enumerate() {
-        flag(ui, value, 1 << bit, title);
+        flag(ui, value, 1 << bit, title, 0);
     }
 }
 
@@ -629,10 +641,12 @@ fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
                 }
             });
         }
-        Setting::Flags { label, values } => {
-            ui.label(label);
-            for &(mask, text) in values {
-                flag(ui, &mut value, mask, text);
+        Setting::Flags { minimum, groups } => {
+            for group in groups {
+                flag_heading(ui, &mut value, group.mask(), group.label, minimum);
+                for &(mask, text) in group.values {
+                    flag(ui, &mut value, mask, text, minimum);
+                }
             }
         }
     }

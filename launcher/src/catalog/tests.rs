@@ -112,6 +112,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
     let c = fixture(&[
         "es_hero_limit",
         "wog_commanders",
+        "wog_build_twice",
         "wog_espionage",
         "wog_garrisons",
         "wog_skill_text",
@@ -124,6 +125,7 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
     for (id, lo, hi) in [
         ("es_hero_limit", 1, 8),
         ("es_letting_go", -1, 1000),
+        ("wog_build_twice", 0, 1),
         ("wog_espionage", 0, 1),
         ("wog_garrisons", 0, 3),
         ("wog_skill_text", 0, 1),
@@ -177,6 +179,78 @@ fn map_rules_preserve_legacy_modes_and_reject_unknown_bits() {
     assert_eq!(c.advice(&profile, &[]).len(), 2);
     c.enable(&mut profile, "es_battle_experience").unwrap();
     assert!(c.advice(&profile, &[Asset::Wog]).is_empty());
+}
+
+#[test]
+fn map_option_flags_cover_the_pack_bits_without_aliases() {
+    let c = source_catalog();
+    for (id, default, width, minimum) in [
+        ("wog_spell_bans", 63488, 16, 0),
+        ("wog_artifact_bans", 0, 26, 0),
+        ("wog_neutral_towns", 511, 9, 1),
+        ("wog_hero_bars", 3, 2, 0),
+        ("wog_message_settings", 0, 4, 0),
+    ] {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.default, default, "{id}");
+        let Setting::Flags { groups, .. } = script.setting else {
+            panic!("Missing flags for {id}");
+        };
+        let mut used = 0;
+        for group in groups {
+            for &(mask, label) in group.values {
+                assert!(!label.trim().is_empty());
+                assert_eq!(mask.count_ones(), 1, "{label}");
+                assert_eq!(mask & used, 0, "{label}");
+                used |= mask;
+            }
+        }
+        assert_eq!(used, (1 << width) - 1);
+        for n in [-1, 0, 1, default, used, used + 1] {
+            let config = c.config(&vec![entry(id, n)], &[]);
+            assert_eq!(config.is_ok(), (minimum..=used).contains(&n), "{id} {n}");
+        }
+    }
+}
+
+#[test]
+fn map_option_advice_resolves_after_settings_change() {
+    let c = source_catalog();
+    for (id, problematic, fixed, mut selected) in [
+        (
+            "wog_artifact_bans",
+            1 << 20,
+            0,
+            vec![
+                entry("wog_map_rules", 1 << 20),
+                entry("es_battle_experience", 1),
+            ],
+        ),
+        (
+            "wog_message_settings",
+            4,
+            0,
+            vec![entry("wog_quick_combat", 1)],
+        ),
+        ("wog_spell_bans", 1, 1 | (1 << 11), vec![]),
+    ] {
+        selected.insert(0, entry(id, problematic));
+        assert!(c.check(&selected, &[]).is_empty());
+        assert_eq!(c.advice(&selected, &[]).len(), 1, "{id}");
+        selected[0].1 = fixed;
+        assert!(c.advice(&selected, &[]).is_empty(), "{id}");
+    }
+    let upgrades = vec![
+        entry("es_additional_upgrades", 1),
+        entry("wog_extended_upgrades", 1),
+    ];
+    assert!(c.check(&upgrades, &[]).is_empty());
+    assert_eq!(c.advice(&upgrades, &[]).len(), 1);
+    let hidden = vec![
+        entry("es_secondary_skills", 12),
+        entry("wog_hidden_skills", 1),
+    ];
+    assert!(c.advice(&hidden, &[]).is_empty());
 }
 
 #[test]
