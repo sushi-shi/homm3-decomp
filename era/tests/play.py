@@ -5,10 +5,12 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess as sp
 import sys
 import tempfile
 import time
+import zlib
 
 
 # English Complete at 800x600. Only this one map is exposed to the picker.
@@ -88,6 +90,68 @@ def changed(a, b):
     return sum(abs(x - y) > 24 for x, y in zip(a, b)) / len(a)
 
 
+def portrait_sheet(archive):
+    # Read the expected frame independently of the game's resource search.
+    with archive.open("rb") as f:
+        magic, _, count = struct.unpack("<4sII", f.read(12))
+        require(magic == b"LOD\0" and count <= 100000, f"Bad LOD archive {archive}")
+        f.seek(92)
+        for _ in range(count):
+            name, offset, size, _, packed = struct.unpack("<16sIIII", f.read(32))
+            if name.split(b"\0", 1)[0].lower() != b"twcrport.def":
+                continue
+            require(max(size, packed) <= 8 * 1024 * 1024, "Unexpected portrait table size")
+            f.seek(offset)
+            data = f.read(packed or size)
+            if packed:
+                data = zlib.decompressobj().decompress(data, size + 1)
+            require(len(data) == size, f"Truncated portrait table in {archive}")
+            return data
+    raise RuntimeError(f"No TwCrPort.def in {archive}")
+
+
+def check_portrait(archive, unit, image):
+    data = portrait_sheet(archive)
+    # Complete and WoG use a single group, with two frames before unit 0.
+    # Header + RGB palette + group header, then 13-byte names and offsets.
+    require(struct.unpack_from("<4I", data) == (71, 58, 64, 1), "Unexpected portrait format")
+    count, = struct.unpack_from("<I", data, 16 + 768 + 4)
+    require(0 <= unit < count - 2, f"Missing portrait for creature {unit}")
+    frame, = struct.unpack_from("<I", data, 800 + 13 * count + 4 * (unit + 2))
+    header = struct.unpack_from("<8I", data, frame)
+    require(header[1:] == (1, 58, 64, 58, 64, 0, 0), f"Unexpected portrait frame {unit}")
+    body = frame + 32
+    # TQuickCreatureWindow starts at (96,0) for this map click. Its icon
+    # is at (99,26) within that window. Compare all opaque pixels.
+    actual = command("magick", image, "-crop", "58x64+195+26", "-depth", 8, "rgb:-")
+    require(len(actual) == 58 * 64 * 3, "Unexpected popup crop size")
+    compared = 0
+    for y in range(64):
+        pos = body + struct.unpack_from("<I", data, body + y * 4)[0]
+        row = bytearray()
+        while len(row) < 58:
+            color, length = struct.unpack_from("<BB", data, pos)
+            pos += 2
+            length += 1
+            if color == 255:
+                require(pos + length <= len(data), "Truncated literal in portrait")
+                row.extend(data[pos:pos + length])
+                pos += length
+            else:
+                row.extend([color] * length)
+        require(len(row) == 58, "Bad portrait row length")
+        for x, color in enumerate(row):
+            if color < 8:  # Transparent and shadow pixels depend on the dialog beneath.
+                continue
+            src, dst = 16 + color * 3, (y * 58 + x) * 3
+            # The game reduces each channel to five or six bits before display.
+            require(all(abs(data[src + c] - actual[dst + c]) <= 7 for c in range(3)),
+                    f"Wrong portrait for creature {unit} at ({x},{y}) in {image}")
+            compared += 1
+    require(compared > 0, f"Empty portrait for creature {unit}")
+    print(f"Creature {unit} matched {compared} portrait pixels in {archive.name}", flush=True)
+
+
 def popup(x, y, path):
     mouse(x, y)
     time.sleep(.4)
@@ -134,12 +198,26 @@ def playing(app, preset, output):
             command("wineserver", "-w")
 
 
+def intro_ready(pixels):
+    # sample() returns one red value for each 4x4 patch of the playfield.
+    def red(x, y):
+        return pixels[(y // 4) * 200 + x // 4]
+
+    return (red(4, 4) > 160 and red(596, 4) > 160 and red(180, 180) < 12 and
+            red(620, 180) < 12 and red(180, 204) < 12 and red(368, 368) > 96)
+
+
 def first_turn(out):
     click(632, 73)   # New Game
     click(625, 73)   # Single Scenario
     time.sleep(1)
     click(483, 551)  # Begin
-    time.sleep(4)
+    # The scenario intro has a black inner border and an illuminated OK
+    # button. Wait for it before pressing Enter, even on a cold Wine start.
+    deadline = time.monotonic() + 35
+    while not intro_ready(sample()):
+        require(time.monotonic() < deadline, "Scenario introduction did not appear")
+        time.sleep(.25)
     key("Return", 3)
     capture(out / "day-one.png")
     popup(238, 150, out / "neutral.png")
@@ -265,6 +343,15 @@ def play(args, preset):
     require(numbers(initial, "hero0")[1:4] == [84, 35, 0] and numbers(initial, "stock")[2] >= 25,
             "The hero did not collect the ore")
     require(int(initial["monsters"]) > 0, "Empty map")
+    # The first click is two squares west and four north of Oslo.
+    unit, _ = numbers(initial, "monster.82.30.0")
+    if args.test_creature is not None:
+        require(unit == args.test_creature, f"Expected creature {args.test_creature}, found {unit}")
+    archive = args.resources / "Mods/WoG/Data/hmm35wog.pac"
+    if preset == "Vanilla":
+        data = Path(os.environ["H3ERA_ASSETS_DIR"]) / "Data"
+        archive, = (p for p in data.iterdir() if p.name.casefold() == "h3ab_spr.lod")
+    check_portrait(archive, unit, out / "neutral.png")
     with playing(args.app, preset, out):
         recruit(out, saved_map)
         end_turn(out, 2)
@@ -321,11 +408,51 @@ def play(args, preset):
           flush=True)
 
 
+def creature_fixture(args, root):
+    # Exercise the real map conversion and sprite lookup with a known guard.
+    # Only the temporary copy has a deterministic wandering monster choice.
+    era = Path(__file__).resolve().parents[1]
+    scripts = root / "scripts"
+    scripts.mkdir()
+    for path in (era / "scripts").glob("*.luau"):
+        shutil.copyfile(path, scripts / path.name)
+    world = scripts / "wog_world.luau"
+    original = world.read_text(encoding="utf-8")
+    (scripts / "world_rules.luau").write_text(
+        original.replace("--!strict\n", "--!strict\n--@library\n", 1), encoding="utf-8")
+    world.write_text(f"""--!strict
+--@setting 127
+local api = require("./api")
+local rules = require("./world_rules")
+local function change(e: api.WorldChange, r: api.WorldChangeResult, setting: number)
+    if e.object == 54 then
+        r.action, r.target, r.count = "unit", {args.test_creature}, math.max(1, e.count)
+    else
+        rules.onWorldChange(e, r, setting)
+    end
+end
+return {{onWorldPlan=rules.onWorldPlan, onWorldChange=change,
+        onMapOptions=rules.onMapOptions, onArtifact=rules.onArtifact}}
+""", encoding="utf-8")
+    app = root / "fixture"
+    app.mkdir()
+    for file in ("H3ERA.EXE", "EraLuau.dll", "Play.sh", "era-launcher"):
+        shutil.copy2(args.app / file, app / file)
+    args.probe = Path(shutil.copy2(args.probe, app / "EraIntegration.exe"))
+    sp.run([sys.executable, era / "pack.py", "--source", scripts, "--output", app / "era.pack"],
+           check=True, timeout=120)
+    args.app = app
+    os.environ["H3ERA_GAME_DIR"] = str(app)
+    print(f"Test-only WoG placement with creature {args.test_creature}", flush=True)
+
+
 def isolated(args):
     # Only the subprocess started under xvfb-run reaches this point.
     root = Path(os.environ["HOME"])
     require(Path(os.environ["WINEPREFIX"]) == root / "wine" and not (root / "wine").exists(),
             "Expected a new private Wine prefix")
+    if args.test_creature is not None:
+        creature_fixture(args, root)
     stage_media(args.assets, root / "media")
     (root / "alsa.conf").write_text("pcm.!default { type null }\nctl.!default { type null }\n")
     # ReadPrefsFromRegistry uses Music Volume as its first-run marker.
@@ -348,7 +475,13 @@ def main():
         parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
     parser.add_argument("--preset", action="append", choices=PRESETS)
     parser.add_argument("--week", action="store_true", help="Continue through the first weekly growth")
+    parser.add_argument("--test-creature", choices=(173, 196), type=int,
+                        help="Use a temporary WoG placement rule to reproduce an expansion popup")
     args = parser.parse_args()
+    if args.test_creature is not None:
+        if args.preset and args.preset != ["WoG"]:
+            parser.error("--test-creature requires the WoG preset")
+        args.preset = ["WoG"]
     if os.environ.get("_ERA_PRIVATE_DISPLAY") == os.environ["HOME"]:
         isolated(args)
         return

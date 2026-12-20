@@ -766,11 +766,22 @@ cost, garrison, map stacks, class mode and date. The output includes
 screenshots, diagnostic logs, copied saves and a text report per save. Add `--week`
 to continue through day eight, checking daily income, garrison, hero
 movement and the first weekly supply of new troops.
-The popup check measures appearance and dismissal. Inspect its screenshot
-to confirm the displayed creature. This short scenario does not establish
-campaign or full script parity.
+The popup check measures appearance and dismissal, then reads the creature
+at (82, 30, 0) from the first save. It independently decodes that creature's
+portrait from the installed archive and checks each opaque pixel in the
+popup. The comparison allows for the game's 16-bit display conversion.
+
+To replay the two expanded portrait cases, pass `--test-creature 173` for
+Santa Gremlins or `--test-creature 196` for Dracoliches. These runs use
+WoG and require `luau-analyze`. The test builds a temporary copy of the
+current scripts that fixes the type of wandering monsters during map
+conversion. Keep these runs separate from normal preset results. The
+shipped pack and personal profiles are untouched. This short scenario
+does not establish campaign or full script parity.
 
 The test sets `H3ERA_TRACE_EVENTS=1` for the game and the save reader.
+In this mode `--check-save` includes each map stack as
+`monster.x.y.z=creature,count` in its output.
 You can also set it before launching manually. For each module and event,
 the optional trace adds a line to `era.log` on first delivery (`called`) or
 first result edit (`changed`). An immediate edit needs only the latter.

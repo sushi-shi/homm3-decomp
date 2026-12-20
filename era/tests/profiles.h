@@ -356,12 +356,16 @@ static bool inspectSave(const char* slot)
                 ok = false;
         }
         int monsters = 0, extra = 0;
+        const char* trace = getenv("H3ERA_TRACE_EVENTS");
+        bool inspectMonsters = trace && !strcmp(trace, "1");
         for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
             for (int y = 0; y < MAP_HEIGHT; ++y)
                 for (int x = 0; x < MAP_WIDTH; ++x) {
                     const NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
                     if (cell->type != MONSTER || !cell->is_trigger)
                         continue;
+                    if (inspectMonsters)
+                        printf("monster.%d.%d.%d=%d,%d\n", x, y, z, cell->objectIndex, cell->monster_info.qty);
                     ++monsters;
                     if (cell->objectIndex >= eCreatureSupremeArchangel)
                         ++extra;
