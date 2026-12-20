@@ -8,6 +8,7 @@ namespace Era {
 // Called before resource loading or preferences. The launcher supplies
 // a directory for this process. Manual starts keep the ordinary layout.
 bool setupProfile();
+bool preflightProfile();
 const char* profileDirectory();
 const char* profileConfig();
 

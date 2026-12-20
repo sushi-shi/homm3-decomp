@@ -86,8 +86,11 @@ void prepareResources()
 static bool openRuntime()
 {
     char folder[MAX_PATH], config[MAX_PATH], pack[MAX_PATH], dll[MAX_PATH];
-    if (!findProfile(folder, config))
+    if (!findProfile(folder, config)) {
+        if (profileConfig())
+            report("Cannot locate executable directory for EraLuau.dll and era.pack");
         return false;
+    }
     sprintf(pack, "%sera.pack", folder);
     sprintf(dll, "%sEraLuau.dll", folder);
     g_library = LoadLibraryA(dll);
@@ -109,6 +112,27 @@ static bool openRuntime()
     if (!g_runtime)
         report(error.text);
     return g_runtime != NULL;
+}
+
+static void closeRuntime()
+{
+    if (g_runtime)
+        g_close(g_runtime);
+    g_runtime = NULL;
+    if (g_library)
+        FreeLibrary(g_library);
+    g_library = NULL;
+}
+
+// Verify the selected scripts before displaying the main menu. A launcher
+// profile that fails to load must never play or save with default rules.
+bool preflightProfile()
+{
+    if (!profileConfig())
+        return true;
+    bool opened = openRuntime();
+    closeRuntime();
+    return opened;
 }
 
 bool handles(Event event)
@@ -138,12 +162,7 @@ void endScenario()
     restoreRoster();
     restoreTraits();
     restoreSpells();
-    if (g_runtime)
-        g_close(g_runtime);
-    g_runtime = NULL;
-    if (g_library)
-        FreeLibrary(g_library);
-    g_library = NULL;
+    closeRuntime();
     configureRanks(false, false);
     configureMovement();
 

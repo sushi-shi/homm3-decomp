@@ -2442,9 +2442,11 @@ static void checkWeeklyGear()
 
 #include "profiles.h"
 
-int __cdecl main()
+int __cdecl main(int argc, char** argv)
 {
     setbuf(stdout, NULL);
+    if (argc == 2 && !strcmp(argv[1], "--check-profile"))
+        return inspectProfile();
     // playerData::Init reads the localized default player name.
     std::string rows;
     for (int line = 0; line <= GENERAL_TEXT_DEFAULT_PLAYER_NAME; ++line)

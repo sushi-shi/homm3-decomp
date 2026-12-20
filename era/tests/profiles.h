@@ -7,6 +7,26 @@
 extern char suffix[];
 bool SavedGameExists(char* filename);
 
+// Launcher's end-to-end probe uses the actual Windows binary and DLL
+// without opening the game window or reading media archives.
+static int inspectProfile()
+{
+    char assets[MAX_PATH];
+    DWORD length = GetCurrentDirectoryA(MAX_PATH, assets);
+    if (!length || length >= MAX_PATH || !Era::setupProfile() || !Era::profileDirectory()) {
+        fprintf(stderr, "Missing or invalid H3ERA_PROFILE or working directory\n");
+        return 2;
+    }
+    printf("profile=%s\nsaves=%s\nassets=%s\nmode=%s\n",
+           Era::profileDirectory(), Era::fileDirectory("games"), assets,
+           Era::profileConfig() ? "modded" : "vanilla");
+    if (!Era::preflightProfile()) {
+        fprintf(stderr, "Profile failed, see %s\\era.log\n", Era::profileDirectory());
+        return 3;
+    }
+    return 0;
+}
+
 static void checkProfileSlots(const std::string& vanilla, const std::string& modded)
 {
     char before[MAX_PATH], after[MAX_PATH], path[MAX_PATH];
@@ -19,7 +39,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
 
     SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
     bool ok = Era::setupProfile();
-    check(ok && !Era::profileConfig(), "empty launcher profile skips adjacent era.cfg");
+    check(ok && !Era::profileConfig() && Era::preflightProfile(), "empty launcher profile skips adjacent era.cfg");
     if (!ok)
         return;
     Era::beginScenario(false);
@@ -52,6 +72,7 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(write == INVALID_HANDLE_VALUE, "running profile keeps its config stable");
     if (write != INVALID_HANDLE_VALUE)
         CloseHandle(write);
+    check(Era::preflightProfile(), "startup loads and releases the checked profile");
     Era::beginScenario(true);
     check(Era::maxHeroes() == 3 && Era::maxSkills() == 8,
           "DLL reads selected config and pack beside executable");
@@ -98,6 +119,15 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
           "same slot invisible in another profile");
     GetCurrentDirectoryA(MAX_PATH, after);
     check(!strcmp(before, after), "save lookups preserve game directory on success and failure");
+
+    file = fopen(config.c_str(), "wt");
+    if (file) {
+        fprintf(file, "unknown_era_script\n");
+        fclose(file);
+    }
+    SetEnvironmentVariableA("H3ERA_PROFILE", modded.c_str());
+    check(file && Era::setupProfile() && !Era::preflightProfile(),
+          "invalid launcher modules fail before loading game assets");
 }
 
 static void checkProfiles()
