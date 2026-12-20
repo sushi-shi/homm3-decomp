@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "era_magic.h"
 #include "era_ranks.h"
@@ -3524,6 +3525,7 @@ void army::new_turn()
     }
     if (gpCombatManager->InPlacementPhase != 0)
         return;
+    Era::ambush(this);
     if (residualDamage > 0) {
         if (armyType == eCreatureWight
             || armyType == eCreatureWraith

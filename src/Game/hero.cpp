@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "era_classes.h"
 #include "era_ranks.h"
@@ -3043,6 +3044,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             case PORTRAIT_ID:
+                if (!rightMouse && holding_artifact.type == eArtifactNone && Era::assassinOrders(g_currentHero))
+                    break;
                 if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(g_currentHero))
                     break;
                 if (!rightMouse && Era::rankControl(g_currentHero, -1, false))

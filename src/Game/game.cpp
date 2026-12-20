@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_night.h"
 #include "era_sites.h"
 #include "era_factions.h"
 #include "era_bank.h"
@@ -3489,6 +3490,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
 
     SetMarketArtifacts();
     Era::beginMap();
+    Era::seedNights();
     Era::newGame();
     Era::foundKingdom(true);
     Era::newDay();
@@ -6196,6 +6198,7 @@ void game::NextPlayer()
         }
     }
 
+    Era::dawn(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);

@@ -21,6 +21,7 @@ void splitRanks(armyGroup& src, int from, armyGroup& dest, int to, int newSize);
 void swapRanks(armyGroup& src, int from, armyGroup& dest, int to);
 void clearRank(armyGroup& group, int slot);
 void syncRanks(armyGroup& group);
+int training(armyGroup& group, int slot, bool train, int& maximum);
 int veteran(armyGroup& group, int slot, int defeated, bool human);
 void prepareRank(army& stack, armyGroup* group);
 int fightValue(int side);

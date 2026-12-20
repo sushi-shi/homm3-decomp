@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -126,7 +127,7 @@ void loadHeroes()
 static void clearHistory(int id)
 {
     static const Field single[] = {PrimaryCredit, ScholarPool, DisableNecromancy, TavernReturn,
-        CoverExpiry, BannerSpeed, BannerExpiry};
+        CoverExpiry, BannerSpeed, BannerExpiry, AssassinsHired};
     for (int i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);
     for (i = 0; i < MeritCount; ++i)

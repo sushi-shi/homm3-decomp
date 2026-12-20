@@ -1,4 +1,5 @@
 #include "era_mortality.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "era_factions.h"
 #include "va.h"
@@ -1148,10 +1149,11 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
         current_hero->ApplyBattleWinTemps();
     if (defeatedHero) {
         defeatedHero->ApplyBattleLossTemps();
-        if (!retreated)
+        if (!retreated) {
             Era::achieve(current_hero, Era::Slayer, false);
-        if (!retreated)
             Era::claimBounty(current_hero, defeatedHero, home, false);
+            Era::captureAssassins(current_hero, defeatedHero, false);
+        }
         Era::fallen(defeatedHero, retreated);
     }
 }

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_sites.h"
@@ -1010,6 +1011,7 @@ void combatManager::ResetRound()
 
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
+    Era::resetAssassins();
     if (!InPlacementPhase)
         Era::nextRound(*this);
 

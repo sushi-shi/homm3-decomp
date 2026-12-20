@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "era_mortality.h"
 #include "era_factions.h"
@@ -5224,6 +5225,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
+    Era::finishRescue();
     Era::suppressMagic(NULL, NULL);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
@@ -5336,6 +5338,10 @@ combatFinished:
                 Era::claimBounty(leftHero, rightHero, rightOrigin, true);
             if (iWinner == COMBAT_WINNER_RIGHT)
                 Era::claimBounty(rightHero, leftHero, leftOrigin, true);
+            if (iWinner == COMBAT_WINNER_LEFT)
+                Era::captureAssassins(leftHero, rightHero, true);
+            if (iWinner == COMBAT_WINNER_RIGHT)
+                Era::captureAssassins(rightHero, leftHero, true);
         }
         if (iWinner != COMBAT_WINNER_LEFT)
             Era::fallen(leftHero, gbRetreatWin || gbSurrenderWin);

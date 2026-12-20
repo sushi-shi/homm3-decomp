@@ -23,6 +23,7 @@
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "era_events.h"
+#include "era_night.h"
 #include "era_achievements.h"
 #include "cmbtmgr.h"
 #include "csprite.h"
@@ -1461,6 +1462,75 @@ static void checkAchievements()
     who->playerOwner = -1;
 }
 
+static void checkNight()
+{
+    hero* who = gpGame->GetHero(eHeroGem);
+    who->initialize(eHeroGem);
+    who->playerOwner = 5;
+    who->mapX = who->mapY = 15;
+    who->mapZ = 0;
+    who->SSLevel[eSecSkillScouting] = 0;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePikeman, 100, 0);
+    playerData& p = gpGame->player[5];
+    int cash = p.resources[GOLD];
+    p.resources[GOLD] = 0;
+    for (int i = 13; i < 18; ++i) {
+        NewmapCell* tile = gpGame->worldMap.cell(15, i, 0);
+        tile->GroundSet = eTerrainGrass;
+        tile->Passable = true;
+        tile->IsBlocked = tile->is_trigger = false;
+        tile->type = NOTHING;
+    }
+    type_point center(15, 15, 0), north(15, 14, 0), distant(15, 13, 0);
+    Era::NightSite stash = {0, GOLD, 2600, eCreaturePikeman, -1, 21};
+    Era::NightSite contract = {8, GOLD, 500, -1, -1, 18};
+    check(!Era::plantNight(type_point(-1,15,0), stash), "night coordinates must be on the map");
+    check(Era::plantNight(center, contract) && Era::plantNight(north, stash) &&
+          Era::plantNight(distant, stash), "place three hidden events");
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 2600 &&
+          !Era::read(Era::AssassinsHired, who->id), "skip unaffordable event and locate one cache");
+    {
+        TGzFile save("night-test.gz", "wb6");
+        check(Era::saveState(&save), "save hidden encounters");
+    }
+    Era::clearState();
+    {
+        TGzFile save("night-test.gz", "rb");
+        check(Era::loadState(&save), "restore hidden encounters");
+    }
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 2350 &&
+          Era::read(Era::AssassinsHired, who->id) == 18, "same contract, AI pays half price");
+    check(!Era::searchNight(who, false), "no duplicate or distant event");
+    who->SSLevel[eSecSkillScouting] = eMasteryAdvanced;
+    check(Era::searchNight(who, false) && p.resources[GOLD] == 4950, "advanced scouting reaches two squares north");
+    Era::NightSite mentor = {3, GOLD, 1000, -1, -1, 0, 1};
+    int before = who->GetPrimarySkill(0);
+    who->currMobility = 550;
+    check(Era::plantNight(center, mentor) && Era::searchNight(who, false) &&
+          who->GetPrimarySkill(0) == before+1 && who->currMobility == 250 &&
+          p.resources[GOLD] == 3950, "mentor charges resource and movement together");
+    Era::NightSite instructor = {2, GOLD, 0, -1, -1, 0, 1};
+    p.resources[GOLD] = 100000;
+    who->heroArmy.numTroops[0] = 300;
+    check(Era::plantNight(center, instructor) && Era::searchNight(who, false) &&
+          who->currMobility == 0 && Era::veteran(who->heroArmy, 0, 0, false) == 29750,
+          "instructor reaches the stack experience cap");
+    who->playerOwner = 0;
+    check(Era::plantNight(center, stash) && Era::searchNight(who, false) &&
+          !Era::searchNight(who, false), "declined encounter disappears");
+    who->playerOwner = -1;
+    hero* victor = gpGame->GetHero(3);
+    victor->playerOwner = 5;
+    Era::captureAssassins(victor, who, false);
+    Era::captureAssassins(victor, who, false);
+    check(!Era::read(Era::AssassinsHired, who->id) && Era::read(Era::AssassinsHired, victor->id) == 18,
+          "captured assassins change employer only once");
+    victor->playerOwner = -1;
+    who->mapX = who->mapY = who->mapZ = -1;
+    p.resources[GOLD] = cash;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1540,6 +1610,7 @@ int __cdecl main()
     checkMapRules(data);
     if (data) checkRandomRules();
     if (data) checkAchievements();
+    if (data) checkNight();
     if (data) checkMortality();
     if (data) checkBounties();
     {

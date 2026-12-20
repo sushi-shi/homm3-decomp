@@ -131,6 +131,12 @@ resources in Data. The game keeps its existing portraits when unavailable.
   biography. An achievement starts helping on the next visit. The first
   treasure and collector ranks require three chests and five piles.
 
+- `es_nightly_scouting` plants hidden events at the start and makes one
+  placement attempt per player turn from day two. The hero's square and
+  four neighbors are searched first. Each Scouting level, Speculum and
+  Spyglass adds four squares. A declined offer disappears. An unaffordable
+  one stays. Shift-click the portrait to control hired Assassins.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its
@@ -148,6 +154,12 @@ own rank. The Witcher affects enemies, the Slayer cancels the attack
 including its approach, and the siege bonus grants one extra catapult
 action per round. Quick AI simulation can award ranks, but uses the
 game's aggregate combat model for the battle itself.
+
+Nightly Scouting uses game dialogs with exact offer terms. Instructors
+require stack experience. A ghost takes the stated mana cost from AI
+heroes too. A successful rescue pays for each survivor or allows the
+unharmed group to join. The graphical battles and animations need manual
+testing in an installation with the game's assets.
 
 Starting a Tyrant game adds an AI only if there is both a free computer
 seat and a neutral town. Captured garrisons keep their troops. Hidden

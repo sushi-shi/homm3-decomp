@@ -89,7 +89,7 @@ Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b708
 Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1b6752190b0cf4958a11e1177	ported	es_hostile_ai	-
 Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	ported	es_economy	-
 Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
-Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	pending	-	-
+Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	ported	es_nightly_scouting	-
 Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	ported	es_sacrifice	-
 Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	ported	es_additional_upgrades	Extension targets need the WoG archive
 Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	ported	es_non_neutrals	Extension assignments need the WoG archive

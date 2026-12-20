@@ -267,6 +267,21 @@ int veteran(armyGroup& group, int slot, int defeated, bool human)
     return f.xp;
 }
 
+int training(armyGroup& group, int slot, bool train, int& maximum)
+{
+    maximum = 0;
+    int key = slotKey(group, slot);
+    if (key < 0)
+        return 0;
+    Formation f = formation(key, group.armies[slot], group.numTroops[slot]);
+    maximum = award(f, f.count, 0, true).maximum;
+    if (train && maximum > 0) {
+        f.xp = maximum;
+        save(key, f);
+    }
+    return f.xp;
+}
+
 struct RankBonus {
     int hp, speed, attack, defense, low, high, shots, spells, responses;
     unsigned flags;

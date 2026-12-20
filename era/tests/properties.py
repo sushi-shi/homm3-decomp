@@ -1320,6 +1320,75 @@ def achievements(vm, ref, rng, cases):
                     assert r.trigger == (roll < effect)
 
 
+def night(vm, ref, rng, cases):
+    script = ref.script("es_nightly_scouting")
+    dx, dy = [0]*25, [0]*25
+    for axis, index, value in re.findall(r"VRy([12])&x16=(\d+):([+-]\d+);", script):
+        (dx if axis == '1' else dy)[int(index)-1] = int(value)
+    assert len(set(zip(dx,dy))) == 25
+    assert "VR(maxEvents:y):S(level) +1 *(size) *(size) :36;" in script
+    with vm.profile("es_nightly_scouting"):
+        for level, scope, glass in itertools.product(range(4), range(2), range(2)):
+            area = rng.choice((36,72,108,144))**2 * rng.choice((1,2))
+            r = vm.send("NightPatrol", records["NightPatrol"](area, level, scope, glass))
+            n = 5 + (level+scope+glass)*4
+            assert r.attempts == area//36 and r.radius == n
+            assert list(r.dx[:n]) == dx[:n] and list(r.dy[:n]) == dy[:n]
+        for k in range(max(18, cases)):
+            e = records["NightSeed"](rng.randint(2, 650), artifact=9, rarity=rng.choice((2,4)))
+            for i in range(126):
+                e.troops[i] = i
+            e.draw[0] = kind = k % 9
+            for i in range(1, 9):
+                e.draw[i] = rng.randrange(32768)
+            placed = vm.send("NightSeed", e)
+            s = placed.site
+            assert placed.place and s.kind == kind
+            fight = records["NightEncounter"](s, rng.randrange(2), e.day, mana=rng.randrange(150),
+                        movement=rng.randrange(2600), offer=73, price=8000, rarity=4)
+            for i in range(197):
+                fight.fight[i] = 100+i
+                fight.hp[i] = 20+i
+            for i in range(8):
+                fight.funds[i] = rng.randrange(80 if i!=6 else 20000)
+                fight.roll[i] = rng.randrange(32768)
+            for i in range(7):
+                fight.troops[i] = records["Company"](i, 25, i, 100+i, 10, 100, i*100, 17500, 1, 1, 0)
+            r = vm.send("NightEncounter", fight)
+            assert all(x <= y for x,y in zip(r.take, fight.funds))
+            assert r.spendMana <= fight.mana
+            if kind == 0:
+                assert r.consume and r.give[s.resource] == (5+e.draw[2]%9)*(
+                    200 if s.resource==6 else 2 if s.resource in (0,2) else 1)
+                assert r.count == (15+e.draw[4]%11 if fight.human else 0)
+            elif kind in (1, 3, 8):
+                assert r.consume == (fight.funds[s.resource] >= s.quantity)
+                if r.consume:
+                    assert r.take[s.resource] == s.quantity // (2 if kind == 8 and not fight.human else 1)
+                    if kind == 3:
+                        assert r.spendMovement == r.points*300
+            elif kind == 2:
+                if r.consume:
+                    assert r.train and r.slot >= 0 and r.spendMovement == fight.movement
+            elif kind == 4:
+                assert r.consume == (fight.mana >= 20*s.quantity)
+                assert r.give[7] == 0
+            elif kind == 5:
+                assert r.consume and r.exchange > 0 and 1 <= r.amount <= 25
+            elif kind == 6:
+                amounts = [v//b for v,b in zip(fight.funds, (2,1,2,1,1,1,1000))]
+                resource = amounts.index(min(amounts))
+                value = fight.price * s.quantity//100 * 5//4
+                assert r.consume and r.sell and r.give[resource] == (
+                    value//500*500 if resource == 6 else value//400 if resource in (0,2) else value//800)
+            else:
+                assert r.consume and r.aided == 3*e.day+1
+                if fight.human:
+                    assert r.count == r.aided * (100+s.unit)*s.quantity//3//(100+s.other)+1
+            r = vm.send("Assassins", records["Assassins"](k, k%100))
+            assert r.strike == (k > 0 and k%100 < 25) and r.ransom == 200*k
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1367,6 +1436,7 @@ def main():
         rebirth(vm, ref, rng, args.cases)
         bounties(vm, ref, rng, args.cases)
         achievements(vm, ref, rng, args.cases)
+        night(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

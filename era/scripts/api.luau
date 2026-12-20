@@ -1637,6 +1637,127 @@ export type AchievementResult = {
     title: string,
 }
 
+export type NightPatrol = {
+    read squares: number,
+    read scouting: number,
+    read speculum: boolean,
+    read spyglass: boolean,
+}
+
+export type NightPatrolResult = {
+    attempts: number,
+    radius: number,
+    dx: { [number]: number },
+    dy: { [number]: number },
+}
+
+export type NightSite = {
+    read kind: "stash" | "merchant" | "instructor" | "mentor" | "ghost" | "necromancer" | "hoarder" | "conflict" | "assassins",
+    read resource: number,
+    read quantity: number,
+    read unit: number,
+    read other: number,
+    read subtype: number,
+    read variant: number,
+}
+
+export type MutableNightSite = {
+    kind: "stash" | "merchant" | "instructor" | "mentor" | "ghost" | "necromancer" | "hoarder" | "conflict" | "assassins",
+    resource: number,
+    quantity: number,
+    unit: number,
+    other: number,
+    subtype: number,
+    variant: number,
+}
+
+export type NightSeed = {
+    read day: number,
+    read draw: { read [number]: number },
+    read artifact: number,
+    read rarity: number,
+    read troops: { read [number]: number },
+}
+
+export type NightSeedResult = {
+    place: boolean,
+    site: MutableNightSite,
+}
+
+export type Company = {
+    read unit: number,
+    read count: number,
+    read level: number,
+    read fight: number,
+    read hp: number,
+    read price: number,
+    read experience: number,
+    read maximum: number,
+    read living: boolean,
+    read shooter: boolean,
+    read flyer: boolean,
+    read undead: boolean,
+}
+
+export type NightEncounter = {
+    read site: NightSite,
+    read human: boolean,
+    read day: number,
+    read funds: { read [number]: number },
+    read mana: number,
+    read movement: number,
+    read troops: { read [number]: Company },
+    read offer: number,
+    read price: number,
+    read rarity: number,
+    read equipped: boolean,
+    read mithril: boolean,
+    read roll: { read [number]: number },
+    read fight: { read [number]: number },
+    read hp: { read [number]: number },
+    read tier: number,
+    read value: number,
+}
+
+export type NightEncounterResult = {
+    consume: boolean,
+    accept: boolean,
+    take: { [number]: number },
+    give: { [number]: number },
+    spendMana: number,
+    spendMovement: number,
+    primary: number,
+    points: number,
+    slot: number,
+    train: boolean,
+    exchange: number,
+    amount: number,
+    guards: number,
+    count: number,
+    ally: number,
+    aided: number,
+    buy: number,
+    sell: boolean,
+    hire: number,
+    gold: number,
+    question: string,
+}
+
+export type Assassins = {
+    read count: number,
+    read roll: number,
+}
+
+export type AssassinsResult = {
+    strike: boolean,
+    attack: number,
+    defense: number,
+    hp: number,
+    low: number,
+    high: number,
+    ransom: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1747,6 +1868,10 @@ export type Handlers = {
     onRogueDay: ((event: RogueDay, result: RogueDayResult, setting: number) -> ())?,
     onBountyReward: ((event: BountyReward, result: BountyRewardResult, setting: number) -> ())?,
     onAchievement: ((event: Achievement, result: AchievementResult, setting: number) -> ())?,
+    onNightPatrol: ((event: NightPatrol, result: NightPatrolResult, setting: number) -> ())?,
+    onNightSeed: ((event: NightSeed, result: NightSeedResult, setting: number) -> ())?,
+    onNightEncounter: ((event: NightEncounter, result: NightEncounterResult, setting: number) -> ())?,
+    onAssassins: ((event: Assassins, result: AssassinsResult, setting: number) -> ())?,
 }
 
 return {}
