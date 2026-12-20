@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_research.h"
 #include "era_creatures.h"
 #include "era_spies.h"
 #include "era_calendar.h"
@@ -104,6 +105,8 @@ static int spells(const town& site,int* book)
     int count=0;
     for (int level=0; level<site.mageLevel && level<5; ++level)
         for (int slot=0; slot<site.maxTownSpellAvailable[level] && slot<6; ++slot) {
+            if (pendingResearch(site,level,slot))
+                continue;
             int spell=site.townSpells[level][slot];
             if (unsigned(spell)<kNumSpells && akSpellTraits[spell].m_name)
                 book[count++]=spell;

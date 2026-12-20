@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_research.h"
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_options.h"
@@ -698,7 +699,8 @@ void town::GiveSpells(hero* forceHero) const
                  && level <= mageLevel;
              ++level) {
             for (int slot = 0; slot < maxTownSpellAvailable[level]; ++slot)
-                currentHero->AddSpell(townSpells[level][slot]);
+                if (!Era::pendingResearch(*this,level,slot))
+                    currentHero->AddSpell(townSpells[level][slot]);
         }
     }
 }
@@ -845,6 +847,7 @@ void town::initialize_spells(const TownExtra* townSetup)
     }
     mageLevel = static_cast<signed char>(level);
     set_spells_available();
+    Era::setupResearch(*this,*townSetup);
 }
 
 void town::set_spells_available()
@@ -972,8 +975,10 @@ type_building_id town::BuildBuilding(int buildingId,
         mageLevel = buildingId + 1;
         set_spells_available();
     }
-    if (townType == eTownTower && buildingId == LIBRARY_ID)
+    if (townType == eTownTower && buildingId == LIBRARY_ID) {
         set_spells_available();
+        Era::researchLibrary(*this);
+    }
     GiveSpells(NULL);
 
     if ((IsCapitol() && !hadCapitol)

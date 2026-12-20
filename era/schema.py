@@ -1390,6 +1390,20 @@ event("ObjectPreview",dict(options=gemFlags,object=integer,subtype=integer,seen=
       dict(text=Text(612),creature=creatureId,guards=bool))
 
 
+guildSpell=Range(-1,69)
+researchDeck=record("ResearchDeck",count=Range(0,70),cards=Array(guildSpell,70))
+event("ResearchRules",dict(options=gemFlags,faction=integer,grail=bool),
+      dict(enabled=bool,maximum=Range(0,5),help=Text(520)))
+event("GuildPool",dict(faction=integer,library=bool,level=Range(1,5),town=integer,seed=integer,
+      current=Array(guildSpell,6),eligible=Array(bool,70),prior=researchDeck),
+      dict(deck=researchDeck))
+event("GuildResearch",dict(level=Range(1,5),slot=Range(0,29),spell=guildSpell,permanent=bool,
+      active=Range(-1,29),spent=bool,owned=bool,wallet=Array(integer,7),deck=researchDeck,
+      choose=Range(-1,1),finish=bool),
+      dict(open=bool,price=Array(stock,7),offers=Range(0,2),commit=bool,permanent=bool,
+           spell=guildSpell,deck=researchDeck,hint=Text(104),notice=Text(332)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

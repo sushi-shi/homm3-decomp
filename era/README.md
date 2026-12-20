@@ -438,6 +438,17 @@ leaving room for a full save name and extension.
   number of offers, then right-click for prices. Camp sightings are
   tracked separately for each team and expire at the end of the week.
 
+- `gem_spell_research` adds research to the standard Mage Guild scrolls.
+  Click to research and right-click for details. The spell button below
+  the first column opens help. Right-click it to list eligible spells.
+  One paid attempt per town per day costs 1,000 gold and twice the
+  spell level in each of mercury, sulfur, crystal and gems. You can
+  finish immediately or leave the spell open for later research. Heroes
+  cannot learn open spells from the guild. Finishing is free and locks
+  the slot. Map-mandated spells stay locked. Tower Libraries remove
+  their new scrolls from the available choices. The Conflux Grail still
+  grants all eligible spells.
+
 ### Difficulty Mod
 
 Use the launcher to choose a default for each profile. Right-click the

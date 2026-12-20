@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_research.h"
 #include "era_sorcery.h"
 #include "era_balance.h"
 #include "era_sites.h"
@@ -2870,6 +2871,8 @@ static long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
                 for (int slot = 0;
                      slot < currentTown->maxTownSpellAvailable[level];
                      slot++) {
+                    if (Era::pendingResearch(*currentTown,level,slot))
+                        continue;
                     SpellID spell = currentTown->townSpells[level][slot];
                     if (!currentHero->is_in_spellbook(spell))
                         value += AI_get_spell_value(currentHero, spell);

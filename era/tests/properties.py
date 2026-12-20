@@ -4364,6 +4364,57 @@ def gem_objects(vm,ref,rng,cases):
                 assert bool(vm.send("ObjectPreview",a).guards)==bool(seen and available)
 
 
+def spell_research(vm,ref,rng,cases):
+    with vm.profile("gem_spell_research"):
+        for town,limit in enumerate((4,5,5,5,5,5,3,3,5)):
+            flags=records["ResearchRules"](options=-1,faction=town,grail=True)
+            rules=vm.send("ResearchRules",flags)
+            assert rules.maximum==limit and rules.enabled==(town!=8)
+        for level in range(1,6):
+            pool=records["GuildPool"](town=16,faction=2,seed=985,level=level)
+            for i in range(6): pool.current[i]=i
+            for i in range(13): pool.eligible[i]=True
+            pool.eligible[9]=False
+            result=vm.send("GuildPool",pool).deck
+            cards=list(result.cards)[:result.count]
+            assert cards[0]==6-level and sorted(cards)==[i for i in range(6-level,13) if i!=9]
+            pool.library=1
+            pool.prior=result
+            result=vm.send("GuildPool",pool).deck
+            assert list(result.cards)[:result.count]==cards[1:]
+        for _ in range(cases):
+            level=rng.randrange(1,6)
+            queue=rng.sample(list(range(70)),rng.randrange(2,20))
+            scroll=queue.pop(0)
+            e=records["GuildResearch"](level=level,slot=(level-1)*6,spell=scroll,active=-1,owned=1,choose=-1)
+            for i in range(7): e.wallet[i]=10000
+            e.deck.count=len(queue)
+            for i,n in enumerate(queue): e.deck.cards[i]=n
+            offer=vm.send("GuildResearch",e)
+            count=1 if level==5 or len(queue)==1 else 2
+            assert not offer.commit and offer.offers==count and not any(offer.price)
+            e.choose=rng.randrange(count)
+            e.finish=0
+            cost=2*level
+            trial=vm.send("GuildResearch",e)
+            assert trial.commit and trial.spell==queue[e.choose] and not trial.permanent
+            rotated=queue[count:]+[scroll]+[n for n in queue[:count] if n!=trial.spell]
+            assert list(trial.deck.cards)[:trial.deck.count]==rotated
+            assert list(trial.price)==[0,cost,0,cost,cost,cost,1000]
+            poor=rng.choice([1,3,4,5,6])
+            e.wallet[poor]=trial.price[poor]-1
+            assert not vm.send("GuildResearch",e).commit
+            e.active=e.slot
+            e.spell=trial.spell
+            e.deck=trial.deck
+            e.spent=e.finish=1
+            e.choose=-1
+            free=vm.send("GuildResearch",e)
+            assert free.commit and free.permanent and not any(free.price) and free.spell==trial.spell
+            e.permanent=1
+            assert not vm.send("GuildResearch",e).commit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4469,6 +4520,7 @@ def main():
         guard_battles(vm, ref, rng, args.cases)
         gem_controls(vm,ref,rng,args.cases)
         gem_objects(vm,ref,rng,args.cases)
+        spell_research(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

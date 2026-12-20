@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_research.h"
 #include "era_enhancement.h"
 #include "era_career.h"
 #include "era_engineering.h"
@@ -2910,10 +2911,12 @@ THallWindow::~THallWindow()
 //     3      22 23 24 25  .  .     52 53 54 55  .  .
 //     4      28 29 30  .  .  .     58 59 60  .  .  .
 //     5      34 35  .  .  .  .     64 65  .  .  .  .
+enum { GUILD_RESEARCH_ID = 72 };
+
 TMageGuildWindow::TMageGuildWindow()
     : CAdvPopup(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0)
 {
-    Widgets.reserve(77);
+    Widgets.reserve(78);
 
     Widgets.push_back(new bitmapBorder16(0, 0, 800, 600, 0,
                                          "TPMage.pcx", widget::BITMAP_BORDER));
@@ -3059,6 +3062,9 @@ TMageGuildWindow::TMageGuildWindow()
                                     "TPMage1.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(exitButton);
+    if (Era::researchEnabled(*gpTownManager->currTown))
+        Widgets.push_back(new button(63, 508, 48, 36, GUILD_RESEARCH_ID, "icm005.def",
+                                     0, 1, false, 0, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -3096,7 +3102,10 @@ void TMageGuildWindow::SetRolloverText(int codeY)
         } else {
             spell = thisTown->townSpells[level][column];
             strcpy(gText, akSpellTraits[spell].m_name);
+            Era::researchHint(*thisTown,level,column);
         }
+    } else if (codeY == GUILD_RESEARCH_ID) {
+        strcpy(gText,"Spell research. Right-click for available spells.");
     } else if (codeY == DIALOG_RETURN_CLOSE) {
         strcpy(gText, (*GameText)[GENERAL_TEXT_EXIT_MAGE_GUILD]);
     } else {
@@ -3123,7 +3132,11 @@ int TMageGuildWindow::WindowHandler(message& msg)
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT: {
             int column, spell, level, slot;
-            int qualifier = msg.qualifier & MESSAGE_MODIFIER_RIGHT;
+            int qualifier = (msg.qualifier & MESSAGE_MODIFIER_RIGHT) || msg.codeX==widget::WIDGET_RIGHT_SELECT;
+            if (msg.codeY==GUILD_RESEARCH_ID) {
+                Era::researchHelp(*gpTownManager->currTown,qualifier!=0);
+                return 1;
+            }
             slot = -1;
             if (msg.codeY >= 10 && msg.codeY < 36)
                 slot = msg.codeY - 10;
@@ -3145,6 +3158,17 @@ int TMageGuildWindow::WindowHandler(message& msg)
                 }
                 if (column >= gpTownManager->currTown->maxTownSpellAvailable[level])
                     return 1;
+                if (Era::researchScroll(*thisTown,level,column,qualifier!=0)) {
+                    if (!qualifier) {
+                        gpTownManager->SetupMage(this);
+                        if (gpTownManager->townPopupBank)
+                            gpTownManager->townPopupBank->Update(true,true);
+                        DrawWindow(true,heroWindow::MIN_WIDGET_ID,heroWindow::MAX_WIDGET_ID);
+                        SetRolloverText(msg.codeY);
+                        gpWindowManager->UpdateScreen();
+                    }
+                    return 1;
+                }
                 spell = gpTownManager->currTown->townSpells[level][column];
                 NormalDialog(akSpellTraits[spell].m_description[0],
                              qualifier ? NORMAL_DIALOG_POPUP
@@ -3194,20 +3218,25 @@ void townManager::handle_mage_guild_click()
             && gpGame->sCampaign.getCurrentCampaign()
                    == CAMPAIGN_YOG) {
             NormalDialog((*GameText)[GENERAL_TEXT_YOG_REJECTS_MAGIC], NORMAL_DIALOG_DEFAULT);
-            return;
-        }
-        if (gpCurPlayer->resources[GOLD] < SPELLBOOK_GOLD_COST) {
+            if (!Era::researchEnabled(*currTown))
+                return;
+        } else if (gpCurPlayer->resources[GOLD] < SPELLBOOK_GOLD_COST) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD],
                          NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, eArtifactSpellbook);
-            return;
+            if (!Era::researchEnabled(*currTown))
+                return;
+        } else {
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT],
+                         NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, eArtifactSpellbook);
+            if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
+                if (!Era::researchEnabled(*currTown))
+                    return;
+            } else {
+                type_artifact artifact(eArtifactSpellbook);
+                currentHero->GiveArtifact(artifact, true, true);
+                gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
+            }
         }
-        NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, eArtifactSpellbook);
-        if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
-            return;
-        type_artifact artifact(eArtifactSpellbook);
-        currentHero->GiveArtifact(artifact, true, true);
-        gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
 
     dialogWindow = new TMageGuildWindow();

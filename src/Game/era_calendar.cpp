@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_research.h"
 #include "era_creatures.h"
 #include "era_sites.h"
 #include "era_calendar.h"
@@ -718,6 +719,8 @@ bool divineGuild(town& city)
         sprintf(label,"{Level %d}",level+1);
         bool heading = true;
         for (int j = 0; j < 5-level+(city.townType == eTownTower); ++j) {
+            if (pendingResearch(city,level,j))
+                continue;
             int spell = city.townSpells[level][j];
             if (unsigned(spell) >= kNumSpells || !akSpellTraits[spell].m_name)
                 continue;

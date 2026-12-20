@@ -42,6 +42,7 @@
 #include "era_difficulty.h"
 #include "era_challenge.h"
 #include "era_enhancement.h"
+#include "era_research.h"
 #include "misc.h"
 #include "era_modes.h"
 #include "era_career.h"
@@ -4428,6 +4429,106 @@ static void checkEnhancements()
     gpGame->player[0].isHuman=human;
 }
 
+static void checkResearch()
+{
+    int player=giCurPlayer;
+    giCurPlayer=0;
+    playerData& p=gpGame->player[0];
+    bool human=p.isHuman;
+    bool local=p.isLocal;
+    p.isHuman=p.isLocal=true;
+    gpGame->day=gpGame->week=gpGame->month=1;
+    town city;
+    city.id=11;
+    city.mapX=city.mapY=6;
+    city.mapZ=0;
+    city.townType=eTownTower;
+    city.playerOwner=0;
+    city.occupyingHero=eHeroGem;
+    city.garrisonHero=eHeroNone;
+    city.set_mask(bitNumber[MAGE_GUILD_ID]);
+    city.mageLevel=1;
+    memset(city.townSpells,-1,sizeof(city.townSpells));
+    int n=0;
+    city.SpellDisabledMask.reset();
+    for (int id=0;id<kNumSpells;++id)
+        if (akSpellTraits[id].m_level==1 && akSpellTraits[id].m_townGetsItChance[eTownTower]>0 &&
+            !gpGame->m_spellDisabledInfo[id]) {
+            if (n<6)
+                city.townSpells[0][n]=SpellID(id);
+            if (++n>6)
+                city.SpellDisabledMask.set(id);
+        }
+    check(n>=6,"The Tower has a library reserve at spell level one");
+    if (n>=6) {
+        SpellID fixed=city.townSpells[0][0];
+        SpellID old=city.townSpells[0][1];
+        SpellID library=city.townSpells[0][5];
+        TownExtra setup;
+        setup.m_fixedSpells.reset();
+        setup.m_fixedSpells.set(fixed);
+        city.set_spells_available();
+        Era::setupResearch(city,setup);
+        hero* h=gpGame->GetHero(eHeroGem);
+        hero saved=*h;
+        h->initialize(eHeroGem);
+        h->playerOwner=0;
+        if (!h->IsWieldingArtifact(eArtifactSpellbook))
+            h->GiveArtifact(type_artifact(eArtifactSpellbook),true,true);
+        h->ForgetSpell(library);
+        long resources[7];
+        memcpy(resources,p.resources,sizeof(resources));
+        for (int i=0;i<7;++i)
+            p.resources[i]=2;
+        p.resources[GOLD]=1001;
+        check(!Era::researchSpell(city,0,0,0,true) && city.townSpells[0][0]==fixed,
+              "Map-mandated scrolls cannot be replaced");
+        p.resources[GEMS]=1;
+        check(!Era::researchSpell(city,0,1,0,false) && p.resources[GOLD]==1001 && p.resources[CRYSTAL]==2,
+              "Research charges nothing when one resource is short");
+        p.resources[GEMS]=2;
+        check(Era::researchSpell(city,0,1,0,false) && city.townSpells[0][1]==library &&
+              city.townSpells[0][5]==old && p.resources[WOOD]==2 && p.resources[ORE]==2 &&
+              !p.resources[MERCURY] && !p.resources[SULFUR] && !p.resources[CRYSTAL] && !p.resources[GEMS] &&
+              p.resources[GOLD]==1,"Research consumes the Tower reserve and all five costs atomically");
+        city.GiveSpells(NULL);
+        check(Era::pendingResearch(city,0,1) && !h->is_in_spellbook(library),
+              "An open scroll remains unavailable to the visiting hero");
+        {
+            TGzFile file("research-test.gz","wb6");
+            check(Era::saveState(&file),"Save open research and its queue");
+        }
+        Era::clearMapState();
+        {
+            TGzFile file("research-test.gz","rb");
+            check(Era::loadState(&file) && Era::pendingResearch(city,0,1) &&
+                  Era::read(Era::ResearchQueue,city.id*5*71+1)==old+1,"Restore the paid scroll and queue order");
+        }
+        DeleteFileA("research-test.gz");
+        for (int j=0;j<7;++j)
+            p.resources[j]=5000;
+        check(!Era::researchSpell(city,0,1,0,true) && !Era::researchSpell(city,0,2,0,true),
+              "One paid research per town per day");
+        ++gpGame->day;
+        check(!Era::researchSpell(city,0,2,0,true),"Complete one scroll before opening another");
+        check(Era::researchSpell(city,0,1,-1,true) && p.resources[GOLD]==5000 &&
+              h->is_in_spellbook(library) && !Era::researchSpell(city,0,1,0,true),
+              "Free completion teaches the spell and permanently locks its slot");
+        check(Era::researchSpell(city,0,2,0,false),"Another scroll can open after free completion");
+        city.set_mask(bitNumber[MAGE_GUILD_ID]|bitNumber[LIBRARY_ID]);
+        city.set_spells_available();
+        Era::researchLibrary(city);
+        check(!Era::pendingResearch(city,0,2) && city.maxTownSpellAvailable[0]==6 &&
+              Era::read(Era::ResearchQueue,city.id*5*71)==0,
+              "A new Library removes the final reserve and closes exhausted research");
+        memcpy(p.resources,resources,sizeof(resources));
+        *h=saved;
+    }
+    p.isHuman=human;
+    p.isLocal=local;
+    giCurPlayer=player;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4616,6 +4717,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("advanced_classes 9\n",checkGrimoire);
     if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\nes_battle_experience\n",checkRivals);
     if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\ngem_hota\ngem_hints\n",checkEnhancements);
+    if (data) testProfile("gem_spell_research\ngem_settings\n",checkResearch);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

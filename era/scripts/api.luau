@@ -5912,6 +5912,69 @@ export type ObjectPreviewResult = {
     guards: boolean,
 }
 
+export type ResearchDeck = {
+    read count: number,
+    read cards: { read [number]: number },
+}
+
+export type MutableResearchDeck = {
+    count: number,
+    cards: { [number]: number },
+}
+
+export type ResearchRules = {
+    read options: number,
+    read faction: number,
+    read grail: boolean,
+}
+
+export type ResearchRulesResult = {
+    enabled: boolean,
+    maximum: number,
+    help: string,
+}
+
+export type GuildPool = {
+    read faction: number,
+    read library: boolean,
+    read level: number,
+    read town: number,
+    read seed: number,
+    read current: { read [number]: number },
+    read eligible: { read [number]: boolean },
+    read prior: ResearchDeck,
+}
+
+export type GuildPoolResult = {
+    deck: MutableResearchDeck,
+}
+
+export type GuildResearch = {
+    read level: number,
+    read slot: number,
+    read spell: number,
+    read permanent: boolean,
+    read active: number,
+    read spent: boolean,
+    read owned: boolean,
+    read wallet: { read [number]: number },
+    read deck: ResearchDeck,
+    read choose: number,
+    read finish: boolean,
+}
+
+export type GuildResearchResult = {
+    open: boolean,
+    price: { [number]: number },
+    offers: number,
+    commit: boolean,
+    permanent: boolean,
+    spell: number,
+    deck: MutableResearchDeck,
+    hint: string,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6233,6 +6296,9 @@ export type Handlers = {
     onCombatPortrait: ((event: CombatPortrait, result: CombatPortraitResult, setting: number) -> ())?,
     onManaVortex: ((event: ManaVortex, result: ManaVortexResult, setting: number) -> ())?,
     onObjectPreview: ((event: ObjectPreview, result: ObjectPreviewResult, setting: number) -> ())?,
+    onResearchRules: ((event: ResearchRules, result: ResearchRulesResult, setting: number) -> ())?,
+    onGuildPool: ((event: GuildPool, result: GuildPoolResult, setting: number) -> ())?,
+    onGuildResearch: ((event: GuildResearch, result: GuildResearchResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
