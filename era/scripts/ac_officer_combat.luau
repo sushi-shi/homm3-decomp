@@ -33,6 +33,7 @@ local function training(e: api.OfficerTraining,r: api.OfficerTrainingResult,flag
     s.hp=scale(s.hp,v[3],1000000)
     s.speed=math.min(99,scale(s.speed,v[4],99)+e.speed)
     s.resistance=math.min(100,s.resistance+e.resistance)
+    if h.hero==4 then r.regenerate=math.clamp(5+h.level//2,0,100) end
     s.spell=if o.spell>=0 then o.spell else spells[o.faction+1]
     s.casts=math.max(0,s.casts-1)
     if p==4 or p==14 or p==24 then s.casts+=1 end
@@ -103,6 +104,9 @@ local function strike(e: api.OfficerStrike,r: api.OfficerStrikeResult)
     if p==27 then bonus+=e.distance*math.min(5,k//50+1) end
     if (mastery(o,1) and not e.shooting or mastery(o,2) and e.shooting) and chance[2]<33
         or (p==11 or p==21) and chance[2]<25 or mastery(o,13) and e.counter and chance[2]<50 then bonus+=100 end
+    if o.hero==105 and not e.shooting then
+        r.surround=math.clamp(e.damage*(73+o.experienceLevel*2)//100,0,2147483647)
+    end
     local extra=e.damage*bonus//100
     if p==12 and e.shooting then extra+=e.before*math.min(50,k//7+7)//100 end
     if p==19 and not e.shooting and e.living then r.drain=math.min(1000000,dmg//4) end
@@ -130,6 +134,9 @@ end
 local function defense(e: api.OfficerDefense,r: api.OfficerDefenseResult)
     local o=e.officer
     local n=e.damage
+    if o.hero==36 and e.roll<math.clamp(30+o.experienceLevel//2,30,100) then
+        n=n*(100-math.clamp(50+o.experienceLevel//2,50,95))//100
+    end
     if o.path==7 then
         local speed=e.speed
         local chance=if speed>=100 then 75 elseif speed>80 then 60 elseif speed>65 then 55 else math.min(50,speed)

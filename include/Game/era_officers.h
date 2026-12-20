@@ -10,6 +10,7 @@ struct BattleTrainingResult;
 void forgetOfficer(int heroId);
 void officerTraits(hero* who, const Commander& npc, CommanderStatsResult& s, bool deploy);
 void beginOfficers();
+int officerRegen(const army* a);
 void joinOfficer(army* a, hero* who);
 void officerForces(combatManager& battle, int side, BattleTrainingResult& field);
 int officerTent(int side);

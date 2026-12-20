@@ -103,8 +103,9 @@ event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
       dict(extra=amount, percent=stat, medicine=stat))
 event("FirstAid", dict(mastery=mastery, specialist=bool, tents=integer),
       dict(minHeal=amount, maxHeal=amount))
-event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool),
-      dict(replace=bool, attack=stat, defense=stat, speed=stat))
+event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool,
+           tier=integer, attack=integer, defense=integer, health=integer),
+      dict(replace=bool, attack=stat, defense=stat, speed=stat, health=Range(-100,10000000), damage=stat))
 event("Necromancy", dict(mastery=mastery), dict(percent=Range(0, 100)))
 event("FortificationDamage", dict(source=Choice("tower moat"), ballistics=mastery),
       dict(damage=Range(0, 2147483647)))
@@ -848,7 +849,7 @@ event("Champion",dict(hero=Range(0,155), policy=policy, ability=integer, subject
            title=Text(66), detail=Text(480)))
 event("Recruits",dict(hero=Range(0,155), policy=policy, day=integer),
       dict(unit=Array(creatureId,3), low=Array(Range(0,32767),3), high=Array(Range(0,32767),3)))
-event("HeroStart",dict(hero=Range(0,155), policy=policy, random=bool, owner=integer),
+event("HeroStart",dict(hero=Range(0,155), policy=policy, random=bool, owner=integer, roll=Array(Range(0,65535),4)),
       dict(primary=Array(Range(-128,127),4), skill=Array(mastery,28), spell=Array(bool,70),
            machines=Array(bool,3), unit=Array(creatureId,7), count=Array(stock,7)))
 event("LegacyBonus",dict(hero=Range(0,155), policy=policy, day=integer),
@@ -1159,7 +1160,7 @@ event("CareerRates",dict(rank=advanced),dict(
     undead=Array(Range(0,196),6), raiseRate=Array(Range(0,100),6),
     teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
 adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
-        human=bool, specialty=Range(-1,27), career=career, worn=Array(bool,171),
+        human=bool, specialty=Range(-1,27), spellSpecialty=Range(-1,69), career=career, worn=Array(bool,171),
         discoveries=Array(stat,6),
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
@@ -1215,20 +1216,20 @@ event("OfficerCareer",dict(leader=adventurer, npc=companion, unlock=Range(0,3),
            riddle=Range(0,8), message=Text(250)))
 officer = record("Officer", path=officerClass, kills=Range(0,9999), master=bool, level=Range(1,75),
                  magic=Range(0,5), faction=Range(0,8), traits=officerBonus, inherited=officerClass,
-                 second=Range(-1,8), spell=Range(-1,69))
+                 second=Range(-1,8), spell=Range(-1,69), hero=Range(0,155), experienceLevel=integer)
 event("OfficerTraining",dict(leader=adventurer, officer=officer, npc=companion,
                              speed=Range(0,99), resistance=Range(0,100), cap=Range(0,9999), title=Text(36)),
       dict(stats="CommanderStatsResult", tentHP=amount, tentHeal=amount, tentPool=amount,
            ballistaHP=amount, ballistaDamage=amount, pacifist=Range(0,80), radius=Range(0,20),
            auraAttack=stat, auraDefense=stat, auraSpeed=Range(0,50), hostile=bool, critical=stat,
            magic=stat, slayer=bool, bless=bool, prayer=bool, shots=Range(0,99), closeShot=bool,
-           fear=Range(0,100), attacks=Range(0,4), machine=stat))
+           fear=Range(0,100), attacks=Range(0,4), machine=stat, regenerate=Range(0,100)))
 event("OfficerStrike",dict(officer=officer, shooting=bool, counter=bool, speed=stat, hp=stock,
                             capacity=stock, damage=stock, health=stock, targetHP=stock, before=stock, tier=integer,
                             dragon=bool, living=bool, undead=bool, adjacent=bool, kill=bool, other=bool, distance=stock,
                             rolls=Array(Range(0,99),8)),
       dict(experience=amount, gold=amount, mana=stat, drain=amount, weaken=stat, slow=stat,
-           skeletons=amount, charm=bool, extra=stock, blast=stock, attackerBonus=bool, kill=bool,
+           skeletons=amount, charm=bool, extra=stock, blast=stock, surround=stock, attackerBonus=bool, kill=bool,
            raised=creatureId, count=amount, arrows=Range(0,16), goods=Array(amount,7)))
 event("OfficerDefense",dict(officer=officer, damage=stock, hp=stock, capacity=stock, speed=stat,
                              tier=integer, surround=bool, ranged=bool, spent=bool, roll=Range(0,99)),
@@ -1276,13 +1277,20 @@ event("RelicReward",dict(leader=adventurer, claimed=Range(0,511), roll=Array(Ran
 event("Grimoire",dict(leader=adventurer, area=integer, mana=integer, capacity=integer, strength=integer,
                       week=integer, upgrade=Array(stat,70), progress=Array(stock,70)),
       dict(enabled=bool, strength=stat, chance=Range(0,100), quota=Range(0,30), duration=stat,
-           bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), limit=Array(stock,70),
+           bonus=Array(Range(-5000,100000),70), percent=Array(stat,70), potency=Array(stat,70), limit=Array(stock,70),
            track=Array(Range(0,69),70), studied=Array(bool,70), upgraded=Array(bool,4),
            summoning=Array(stock,4), remember=Array(bool,32), durationLimit=stat))
 event("SpellLesson",dict(leader=adventurer, spell=Range(0,69), mastery=mastery, progress=stock, upgrade=stat,
                           chance=Range(0,100), quota=Range(0,30), spent=Range(0,30), quick=bool,
                           hit=bool, slain=bool, tier=integer, roll=Array(Range(0,65535),4)),
       dict(progress=stock, upgrade=stat, spent=Range(0,30), message=Text(110)))
+
+
+event("SpellContinuation",dict(leader=adventurer, spell=Range(0,69), turn=integer, week=integer,
+        known=Array(bool,70), mana=integer, capacity=integer, casts=stat, used=stat,
+        expert=stat, bonus=stat, roundBonus=stat, weekBonus=stat, tome=bool, roll=Range(0,100)),
+      dict(allowed=Array(bool,70), expert=stat, bonus=stat, roundBonus=stat, weekBonus=stat,
+           notice=Text(116)))
 
 
 def cpp_type(t):

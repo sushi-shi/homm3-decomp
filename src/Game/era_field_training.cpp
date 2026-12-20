@@ -404,7 +404,7 @@ int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool
     if (!source || damage<=0 || unsigned(spell)>=kNumSpells || caster==target)
         return damage;
     const BattleTrainingResult* defending=fieldBonuses(target);
-    int resist=defending ? defending->block : 0;
+    int resist=defending ? max(0,defending->block-source->pierce) : 0;
     int school=akSpellTraits[spell].m_school;
     int rank=0;
     const int elements[4]={eSchoolFire,eSchoolAir,eSchoolWater,eSchoolEarth};
@@ -414,7 +414,7 @@ int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool
     if (rank>3)
         damage=percent(damage,rank==4 ? 110 : 125);
     const SetEffects& set=source->sets;
-    int bonus=set.power+(spell<70 ? set.spell[spell] : 0);
+    int bonus=set.power+spellPotency(caster,spell)+(spell<70 ? set.spell[spell] : 0);
     if (school&eSchoolFire) bonus+=set.fire;
     if (school&eSchoolEarth) bonus+=set.earth;
     damage=percent(damage,100+bonus);

@@ -5,6 +5,7 @@ local growth=require("./ac_growth")
 local combat=require("./ac_combat")
 local sets=require("./ac_relics")
 local data=require("./ac_magic_data")
+local specialists=require("./ac_specialties")
 
 local function spell(e:api.Spell,r:api.SpellResult)
     local row=data.spells[e.id]
@@ -133,7 +134,12 @@ local function book(e:api.Grimoire,r:api.GrimoireResult,flags:number)
         for j,item in {79,81,82,80} do
             if h.worn[item] and bit32.btest(school,2^(j-1)) then ms+=5 end
         end
-        local effect=scaling(id,ms)
+        local effect=scaling(id,ms)+specialists.bonus(h,id)
+        local bonus=if h.profession%2==1 then h.level//2 else 0
+        if h.specialty>=14 and h.specialty<=17 and bit32.btest(school,({2,1,4,8})[h.specialty-13]) then
+            bonus+=15
+        end
+        r.potency[id]=math.clamp(bonus,0,1000)
         if id==43 and sets.count(h.worn,sets.sets.battle)>=4 then effect+=2 end
         if id==48 and sets.count(h.worn,sets.sets.angels)>=5 then effect+=1 end
         if r.enabled then

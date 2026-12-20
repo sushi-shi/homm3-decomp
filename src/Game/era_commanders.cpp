@@ -683,7 +683,7 @@ void commanderHit(army* attacker, army* target)
 int commanderRegen(const army* actor)
 {
     const BattleCommander* o = officer(actor);
-    return o && o->stats.regeneration ? 50 : 0;
+    return max(officerRegen(actor),o && o->stats.regeneration ? 50 : 0);
 }
 
 int commanderRetals(const army* actor)

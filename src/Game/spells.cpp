@@ -599,6 +599,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
     TSkillMastery mastery;
     if (!bIsMonsterSpell) {
+        if (!Era::spellPermitted(castingHero,spellId))
+            return;
         mastery = castingHero->get_spell_level(spellId, m_magicTerrain);
     } else {
         mastery = monster_skill;
@@ -632,7 +634,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             manaArrow = Era::manaArrow(castingHero, !gpGame->IsHuman(iPlayer[currControl]),
                                       !IsQuickCombat());
         castingHero->UseSpell(mana_cost);
-        bSpellsCast[currControl] = Era::freeCast(castingHero) ? 0 : 1;
+        bSpellsCast[currControl] = Era::spellTurn(*this,castingHero,spellId) ? 0 : 1;
         if (bSpellsCast[currControl] && gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
             mainWindow->WidgetSetStatus(

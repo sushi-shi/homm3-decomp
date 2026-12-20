@@ -4093,7 +4093,41 @@ static void checkGrimoire()
     army& foe=b.Armies[1][0];
     ally.Init(eCreatureDevil,5,caster,0,0,87,1);
     foe.Init(eCreatureGhostDragon,2,NULL,1,0,97,4);
+    caster->SetSpellAccess(eSpellMagicBolt,true,true);
+    caster->SetSpellAccess(eSpellTailWind,true,true);
+    check(akHeroSpecificAbilities[13].m_type==eHeroAbilitySecondarySkill &&
+          akHeroSpecificAbilities[13].m_subject==16 &&
+          akHeroSpecificAbilities[38].m_type==eHeroAbilityCreature &&
+          akHeroSpecificAbilities[38].m_subject==28,"ACM applies Sanya's Water Magic and Rissa's Gremlins");
+    TCreatureTypeTraits gremlin=akCreatureTypeTraits[28];
+    check(Era::specialty(32,28,gremlin) && gremlin.damageLowBound==akCreatureTypeTraits[28].damageLowBound+2 &&
+          gremlin.hitPoints==akCreatureTypeTraits[28].hitPoints*141/100 &&
+          gremlin.speed==akCreatureTypeTraits[28].speed+1,"Specialists improve damage, speed and health by tier");
     Era::studyMagic(b,0,120);
+    b.turn_number=1;
+    check(Era::spellTurn(b,caster,15) && Era::spellPermitted(caster,53) &&
+          Era::spellTurn(b,caster,53) && !Era::spellTurn(b,caster,15),
+          "Adela and Grandmaster Mage each grant a bonus cast");
+    ++b.turn_number;
+    check(Era::spellPermitted(caster,15) && Era::spellTurn(b,caster,53) && !Era::spellTurn(b,caster,15),
+          "Only the Grandmaster cast refreshes every round");
+    hero* solmyr=gpGame->GetHero(45);
+    hero saved=*solmyr;
+    solmyr->initialize(45);
+    solmyr->playerOwner=1;
+    solmyr->Level=15;
+    solmyr->SetSpellAccess(SpellID(19),true,true);
+    solmyr->SetSpellAccess(eSpellMagicBolt,true,true);
+    b.Heroes[1]=solmyr;
+    Era::studyMagic(b,1,80);
+    check(Era::spellTurn(b,solmyr,15) && Era::spellPermitted(solmyr,19) &&
+          !Era::spellPermitted(solmyr,15) && !Era::spellTurn(b,solmyr,19),
+          "A level 15 Solmyr has one extra Chain Lightning");
+    ++b.turn_number;
+    check(Era::spellPermitted(solmyr,15) && solmyr->SpellIsAvailable(15) &&
+          !Era::spellTurn(b,solmyr,15),"Specialty limits never remove spells from the book");
+    b.Heroes[1]=NULL;
+    *solmyr=saved;
     int base=akSpellTraits[eSpellTailWind].m_mastery_bonus[3];
     int speed=ally.sMonInfo.speed;
     ally.SetSpellInfluence(eSpellTailWind,3,eMasteryExpert,caster);

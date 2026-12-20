@@ -343,12 +343,23 @@ void tentHealing(const hero* owner, int count, int& low, int& high)
 bool specialty(int level, int type, TCreatureTypeTraits& t)
 {
     CreatureSpecialty e = { level, type, (t.attributes & creatureSiegeWeapon) != 0 };
+    if (unsigned(type)<kNumCreatureAndSiegeWeaponTypes) {
+        const TCreatureTypeTraits& original=akCreatureTypeTraits[type];
+        e.tier=original.level;
+        e.attack=original.attackSkill;
+        e.defense=original.defenseSkill;
+        e.health=t.hitPoints;
+    }
     CreatureSpecialtyResult r = {0};
     if (!emit(e, r) || !r.replace)
         return false;
     t.attackSkill += r.attack;
     t.defenseSkill += r.defense;
     t.speed += r.speed;
+    t.damageLowBound += r.damage;
+    t.damageHighBound += r.damage;
+    if (r.health)
+        t.hitPoints=r.health>0 && t.hitPoints>INT_MAX-r.health ? INT_MAX : max(1,int(t.hitPoints)+r.health);
     return true;
 }
 

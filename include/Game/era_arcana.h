@@ -5,6 +5,9 @@ class hero;
 class combatManager;
 namespace Era {
 void resetArcana();
+bool spellPermitted(const hero* caster,int spell);
+bool spellTurn(combatManager& battle,const hero* caster,int spell);
+int spellPotency(const hero* caster,int spell);
 void studyMagic(combatManager& battle,int side,int strength);
 void inheritMagic(combatManager& battle,int side);
 void retainMagic(combatManager& battle,int winner);

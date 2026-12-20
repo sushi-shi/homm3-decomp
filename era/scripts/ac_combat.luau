@@ -40,6 +40,7 @@ local function critical(h: api.Adventurer,r: api.BattleTrainingResult)
         chance+=piece(h,item,bonus)
     end
     for item,bonus in {[170]=20,[27]=5,[28]=10,[29]=15,[30]=20} do dmg+=piece(h,item,bonus) end
+    if h.hero==63 then chance+=h.level*2 end
     if h.specialty==7 then
         chance=(chance+h.level)*3//2
         dmg=100+(dmg-100)//2+math.max(0,chance-100)

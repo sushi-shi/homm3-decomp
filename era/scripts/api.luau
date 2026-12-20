@@ -235,6 +235,10 @@ export type CreatureSpecialty = {
     read level: number,
     read creature: number,
     read machine: boolean,
+    read tier: number,
+    read attack: number,
+    read defense: number,
+    read health: number,
 }
 
 export type CreatureSpecialtyResult = {
@@ -242,6 +246,8 @@ export type CreatureSpecialtyResult = {
     attack: number,
     defense: number,
     speed: number,
+    health: number,
+    damage: number,
 }
 
 export type Necromancy = {
@@ -3397,6 +3403,7 @@ export type HeroStart = {
     read policy: FactionPolicy,
     read random: boolean,
     read owner: number,
+    read roll: { read [number]: number },
 }
 
 export type HeroStartResult = {
@@ -4849,6 +4856,7 @@ export type Adventurer = {
     read level: number,
     read human: boolean,
     read specialty: number,
+    read spellSpecialty: number,
     read career: Career,
     read worn: { read [number]: boolean },
     read discoveries: { read [number]: number },
@@ -5085,6 +5093,8 @@ export type Officer = {
     read inherited: number,
     read second: number,
     read spell: number,
+    read hero: number,
+    read experienceLevel: number,
 }
 
 export type OfficerTraining = {
@@ -5120,6 +5130,7 @@ export type OfficerTrainingResult = {
     fear: number,
     attacks: number,
     machine: number,
+    regenerate: number,
 }
 
 export type OfficerStrike = {
@@ -5155,6 +5166,7 @@ export type OfficerStrikeResult = {
     charm: boolean,
     extra: number,
     blast: number,
+    surround: number,
     attackerBonus: boolean,
     kill: boolean,
     raised: number,
@@ -5371,6 +5383,7 @@ export type GrimoireResult = {
     duration: number,
     bonus: { [number]: number },
     percent: { [number]: number },
+    potency: { [number]: number },
     limit: { [number]: number },
     track: { [number]: number },
     studied: { [number]: boolean },
@@ -5401,6 +5414,33 @@ export type SpellLessonResult = {
     upgrade: number,
     spent: number,
     message: string,
+}
+
+export type SpellContinuation = {
+    read leader: Adventurer,
+    read spell: number,
+    read turn: number,
+    read week: number,
+    read known: { read [number]: boolean },
+    read mana: number,
+    read capacity: number,
+    read casts: number,
+    read used: number,
+    read expert: number,
+    read bonus: number,
+    read roundBonus: number,
+    read weekBonus: number,
+    read tome: boolean,
+    read roll: number,
+}
+
+export type SpellContinuationResult = {
+    allowed: { [number]: boolean },
+    expert: number,
+    bonus: number,
+    roundBonus: number,
+    weekBonus: number,
+    notice: string,
 }
 
 export type Handlers = {
@@ -5699,6 +5739,7 @@ export type Handlers = {
     onRelicReward: ((event: RelicReward, result: RelicRewardResult, setting: number) -> ())?,
     onGrimoire: ((event: Grimoire, result: GrimoireResult, setting: number) -> ())?,
     onSpellLesson: ((event: SpellLesson, result: SpellLessonResult, setting: number) -> ())?,
+    onSpellContinuation: ((event: SpellContinuation, result: SpellContinuationResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

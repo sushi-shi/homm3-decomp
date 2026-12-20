@@ -1,5 +1,6 @@
 #include "va.h"
 #include "era_magic.h"
+#include "era_arcana.h"
 
 #include <algorithm>
 #include <string.h>
@@ -411,6 +412,7 @@ void TSpellbookWindow::GotoPage(int page)
 
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.SpellIsAvailable(spell)
+            && (ContextMask==SPELL_FLAG_ADVENTURE || Era::spellPermitted(&Hero,spell))
             && (akSpellTraits[spell].m_school & School)
             && ((akSpellTraits[spell].m_flags & ContextMask) ||
                 (ContextMask == SPELL_FLAG_ADVENTURE && Era::adventureSummon(spell)))) {

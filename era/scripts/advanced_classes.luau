@@ -10,6 +10,7 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local specialists = require("./ac_specialties")
 local magic = require("./ac_magic")
 local explore = require("./ac_exploration")
 local relics = require("./ac_relics")
@@ -54,6 +55,7 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult)
 end
 
 return {
+    onChampion=specialists.champion, onCreatureSpecialty=specialists.creature, onHeroStart=specialists.start, onSpellContinuation=specialists.continuation,
     onSpell=magic.spell, onGrimoire=magic.book, onSpellLesson=magic.lesson,
     onScoutStep=explore.scout, onWeeklyGear=explore.weekly,
     onEnsemble=relics.ensemble, onRelicReward=relics.reward, onArtifact=relics.artifact,

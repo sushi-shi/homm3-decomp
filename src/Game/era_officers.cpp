@@ -268,6 +268,12 @@ static OfficerBattle* identify(const army* a)
     return active(f) && f.stack==a ? &f : NULL;
 }
 
+int officerRegen(const army* a)
+{
+    OfficerBattle* f=identify(a);
+    return f ? int(__int64(f->training.regenerate)*a->sMonInfo.hitPoints/100) : 0;
+}
+
 void beginOfficers()
 {
     memset(s_force,0,sizeof(s_force));
@@ -292,6 +298,8 @@ void officerTraits(hero* who,const Commander& npc, CommanderStatsResult& stats,b
     o.kills=r.kills;
     o.master=r.master;
     o.level=npc.level+1;
+    o.hero=who->id;
+    o.experienceLevel=who->Level;
     o.magic=npc.skills[4];
     o.faction=npc.faction;
     o.spell=careerValue(who->id,OfficerSpellId)-1;
@@ -704,13 +712,20 @@ void officerHit(army* source,army* target,bool ranged,int previousHp)
             a.sMonInfo.defenseSkill+=4;
             ++a.sMonInfo.speed;
         }
-    if (r.arrows || r.blast) {
+    if (r.arrows || r.blast || r.surround) {
         int candidates[combatManager::MAX_COMBAT_ARMIES+1];
         int n=0;
         for (i=0; i<b.numArmies[other]; ++i) {
             army& a=b.Armies[other][i];
             if (&a==target || a.numTroops<1 || a.Is(creatureSiegeWeapon))
                 continue;
+            if (r.surround && distance(&a,source)<=1) {
+                a.Damage(min(r.surround,health(&a)));
+                if (a.numTroops<1) {
+                    credit(f);
+                    continue;
+                }
+            }
             if (r.blast && distance(&a,target)<=1 && (f.officer.path!=18 || a.Is(creatureAlive))) {
                 a.Damage(min(r.blast,health(&a)));
                 if (a.numTroops<1)

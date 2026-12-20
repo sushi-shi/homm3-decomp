@@ -3995,6 +3995,44 @@ def spell_practice(vm, ref, rng, cases):
             assert r.spent==e.spent+valid
 
 
+def specialists(vm, ref, rng, cases):
+    path=ref.root / "Mods/Advanced Classes Mod/Data/s/advanced classes skills.erm"
+    lines=path.read_text("utf-8-sig",errors="replace").splitlines()
+    source="\n".join(s for s in lines[28959:29554] if s.startswith("!#"))
+    with vm.profile("advanced_classes"):
+        found=0
+        for match in re.finditer(r"!#HE(\d+)(?:&y1=0)?:X(\d+)/(\d+);",source):
+            hero,kind,goal=map(int,match.groups())
+            result=vm.send("Champion",records["Champion"](hero=hero))
+            assert (result.kind,result.target)==(kind,goal) and result.title and result.detail
+            found+=1
+        assert found==41
+        for hero,skill,rank in re.findall(r"!#HE(\d+)(?:&y1=0)?:S(\d+)/(\d+);",source):
+            r=vm.send("HeroStart",records["HeroStart"](hero=int(hero)))
+            assert r.skill[int(skill)]==int(rank),(hero,skill,rank)
+        source="\n".join(lines[27720:27778])
+        checks=re.findall(r"!!VRy4&y12=(\d+)::(\d+);",source)
+        assert len(checks)==13,len(checks)
+        for spell,divisor in checks:
+            spell,divisor=int(spell),int(divisor)
+            e=records["SpellContinuation"](spell=10)
+            e.leader.spellSpecialty=spell
+            e.known[spell]=e.known[10]=1
+            for level in (1,divisor-1,divisor,2*divisor,50):
+                e.leader.level=level
+                for e.expert in (0,1,level//divisor):
+                    r=vm.send("SpellContinuation",e)
+                    assert sum(r.allowed)==r.allowed[spell]==int(e.expert<level//divisor)
+        for _ in range(cases):
+            e=records["CreatureSpecialty"](creature=5,level=rng.randint(1,100),tier=rng.randint(0,6),
+                health=rng.randint(1,2000),attack=rng.randrange(50),defense=rng.randrange(50))
+            r=vm.send("CreatureSpecialty",e)
+            assert r.health==e.health*(9+e.level)//100
+            assert r.damage==e.level//[16,15,13,12,10,7,5][e.tier]
+            for stat in ("attack","defense"):
+                assert getattr(r,stat)==getattr(e,stat)*e.level//(20*(e.tier+1))+e.level//7+2
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4091,6 +4129,7 @@ def main():
         ensembles(vm, ref, rng, args.cases)
         exploration(vm, ref, rng, args.cases)
         spell_practice(vm, ref, rng, args.cases)
+        specialists(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

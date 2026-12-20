@@ -37,6 +37,8 @@ struct Wizard {
     Grimoire skills;
     GrimoireResult effects;
     int spent;
+    int turn,casts,used;
+    SpellContinuationResult next;
 };
 static Wizard s_book[2];
 static Practice* s_lesson;
@@ -83,12 +85,72 @@ static bool prepare(Wizard& w,const hero* who,int strength)
     if (!calculate(w))
         return false;
     w.owner=who;
+    w.turn=-1;
     return true;
 }
 
 void studyMagic(combatManager& b,int side,int strength)
 {
     prepare(s_book[side],b.Heroes[side],strength);
+}
+
+bool spellPermitted(const hero* caster,int spell)
+{
+    Wizard* w=book(caster);
+    return !w || !gpCombatManager || w->turn!=gpCombatManager->turn_number ||
+        !w->casts || unsigned(spell)>=kNumSpells || w->next.allowed[spell]!=0;
+}
+
+bool spellTurn(combatManager& b,const hero* caster,int spell)
+{
+    Wizard* w=book(caster);
+    bool tome=freeCast(caster);
+    if (!w || unsigned(spell)>=kNumSpells || !handles(onSpellContinuation))
+        return tome;
+
+    if (w->turn!=b.turn_number) {
+        w->turn=b.turn_number;
+        w->casts=0;
+        w->next.roundBonus=0;
+    }
+    if (++w->casts>=64)
+        return false;
+    SpellContinuation e={0};
+    e.leader=w->skills.leader;
+    e.spell=spell;
+    e.turn=w->turn;
+    e.week=w->skills.week;
+    e.mana=caster->mana;
+    e.capacity=w->skills.capacity;
+    e.casts=w->casts;
+    e.used=min(1000,++w->used);
+    e.expert=w->next.expert;
+    e.bonus=w->next.bonus;
+    e.roundBonus=w->next.roundBonus;
+    e.weekBonus=w->next.weekBonus;
+    e.tome=tome;
+    e.roll=SRandom(0,100);
+    for (int i=10; i<kNumSpells; ++i)
+        e.known[i]=caster->SpellIsAvailable(i) && !gpGame->m_spellDisabledInfo[i];
+    SpellContinuationResult r={0};
+    if (!emit(e,r)) {
+        w->turn=-1;
+        return tome;
+    }
+    w->next=r;
+    for (i=10; i<kNumSpells; ++i)
+        if (e.known[i] && r.allowed[i]) {
+            if (r.notice[0] && !b.IsQuickCombat() && b.mainWindow && gpGame->IsLocalHuman(caster->playerOwner))
+                b.mainWindow->combat_message(r.notice,true,false);
+            return true;
+        }
+    return false;
+}
+
+int spellPotency(const hero* caster,int spell)
+{
+    Wizard* w=book(caster);
+    return w && unsigned(spell)<kNumSpells ? w->effects.potency[spell] : 0;
 }
 
 static const char* name(int id)

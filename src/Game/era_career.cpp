@@ -369,6 +369,7 @@ void adventurer(const hero* who, Adventurer& info)
     info.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);
     const THeroSpecificAbility& a=akHeroSpecificAbilities[who->id];
     info.specialty=a.m_type==eHeroAbilitySecondarySkill && unsigned(a.m_subject)<kNumSecSkills ? a.m_subject : -1;
+    info.spellSpecialty=a.m_type==eHeroAbilitySpell && unsigned(a.m_subject)<kNumSpells ? a.m_subject : -1;
     getCareer(who,info.career);
     for (int i=0; i<kNumArtifactSlots; ++i) {
         int type=who->get_artifact(TArtifactSlot(i)).type;

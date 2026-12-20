@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_balance.h"
+#include "era_career.h"
 #include "era_sites.h"
 #include "era_options.h"
 #include "era_ranks.h"
@@ -159,6 +160,9 @@ static void prepareHero(hero* who, int id)
     e.policy = s_policy;
     e.random = generatedMap();
     e.owner = who->playerOwner;
+    if (advancedClasses())
+        for (int j=0; j<4; ++j)
+            e.roll[j]=SRandom(0,65535);
     HeroStartResult r = {0};
     int i;
     for (i=0; i<4; ++i)
@@ -197,7 +201,10 @@ static void prepareHero(hero* who, int id)
             who->SetSS(i,r.skill[i]);
     for (i=0; i<kNumSpells; ++i)
         if ((r.spell[i] != 0) != who->is_in_spellbook(SpellID(i)))
-            who->SetSpellAccess(SpellID(i),r.spell[i]!=0,r.spell[i]!=0);
+            if (r.spell[i])
+                who->SetSpellAccess(SpellID(i),true,true);
+            else
+                who->ForgetSpell(SpellID(i));
     for (i=0; i<3; ++i) {
         TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1+i);
         if (r.machines[i] && who->get_artifact(slot).type == eArtifactNone)
