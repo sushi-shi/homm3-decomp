@@ -136,6 +136,7 @@ class TObjectType;
 struct type_object_type_link;
 class type_object;
 
+// A rectangle of cells; the maxima are one past the last column and row.
 struct TRmgZoneBounds {
     int m_minimumX;
     int m_minimumY;
@@ -164,12 +165,18 @@ struct TRmgGroundTile {
     signed m_roadType : 4;
 };
 
+// A cell fenced round a border guard (markBorderObjectArea) and the
+// guard's key colour. Such a cell keeps its obstacle request: the cell
+// requests below ignore it.
 struct TRmgBorderConnection {
     unsigned m_present : 1;
     // Read the key colour only if the connection exists.
     unsigned m_guardColor : 4;
 };
 
+// One cell of the map being generated: the objects on it, its ground
+// tile, its zone and requests, and the state of the searches that pass
+// over it.
 class type_map_square {
 public:
     std::vector<type_object*> m_objects;              // +0x00
@@ -337,7 +344,7 @@ public:
 
     // Water is passable here. Each caller decides whether it can use water.
     //
-    // SoD 3.1 at 0x5ffb10 reads the land type directly.
+    // Evidence: SoD 3.1 at 0x5ffb10 reads the land type directly.
     bool is_passable() const
     {
         return m_passable && m_tile.m_landType != eTerrainRock;
@@ -750,6 +757,9 @@ public:
 };
 SIZE(type_edge, 0x24);
 
+// The map being generated: a grid of cells for each level, which owns
+// its cells, or a view of one level of another map (see the
+// constructors). It is also the terrain painter's map.
 class type_random_map : public TTerrainPlacementOp::TAbstractMap {
 public:
     bool m_ownsMapItems;                              // +0x04
@@ -910,6 +920,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A witch hut.
 class type_witch_hut_def : public type_treasure_def {
 public:
     type_witch_hut_def();
@@ -917,6 +928,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A spell scroll of a spell level.
 class type_spell_scroll_def : public type_treasure_def {
 public:
     int m_spellLevel;
@@ -926,6 +938,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A Pandora's box of creatures of one type (see the creature values).
 class type_black_box_creature_def : public type_treasure_def {
 public:
     TCreatureType m_creatureType;
@@ -947,6 +960,8 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// Pandora's boxes of experience, of gold and of spells from a range of
+// levels and schools.
 class type_black_box_experience_def : public type_treasure_def {
 public:
     int m_experience;
@@ -980,6 +995,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A keymaster's tent; it is linked to the border guard of its colour.
 class type_key_tent_def : public type_treasure_def {
 public:
     type_key_tent_def(int subtype, int value);
@@ -1001,6 +1017,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A creature dwelling; its value depends on the zone's town.
 class type_map_dwelling_def : public type_flaggable_def {
 public:
     type_map_dwelling_def(int subtype);
@@ -1008,6 +1025,7 @@ public:
     virtual int get_value(type_map_zone* zone, type_random_map_generator& generator) const;
 };
 
+// A resource pile of one resource or a random one.
 class type_resource_lump_def : public type_treasure_def {
 public:
     type_resource_lump_def(
@@ -1017,6 +1035,7 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// A prison with a hero of a given experience.
 class type_prison_def : public type_treasure_def {
 public:
     int m_experience;
@@ -1035,6 +1054,8 @@ public:
         type_random_map_generator& generator, type_map_zone* zone) const;
 };
 
+// Seer hut rewards of creatures, experience or gold. Each is placed as a
+// quest artifact, and the hut carrying the reward goes elsewhere.
 class type_quest_creature_def : public type_black_box_creature_def {
 public:
     type_quest_creature_def(TCreatureType creatureType, int questIndex);
@@ -1087,6 +1108,9 @@ SIZE(type_quest_creature_def, 0x1c);
 SIZE(type_quest_experience_def, 0x18);
 SIZE(type_quest_gold_def, 0x18);
 
+// A guard: a stack of one creature type with its count, disposition and
+// object id.
+//
 // Evidence: make_monster allocates 44 bytes. The writer at 0x5331f0
 // saves the id, count and disposition. Neither uses the last word.
 class type_monster : public type_object {
@@ -1102,6 +1126,8 @@ public:
 };
 SIZE(type_monster, 0x2c);
 
+// A town with its owner, fort and object id.
+//
 // Evidence: The town allocation at 0x54543d includes owner, fort and id.
 class type_town : public type_object {
 public:
@@ -1114,8 +1140,9 @@ public:
 };
 SIZE(type_town, 0x28);
 
-// The shipyard starts unowned. The writer saves an owner byte and
-// three reserved bytes after the common object record.
+// An object a player can flag: a mine, a creature dwelling or a shipyard.
+// It starts unowned; the writer saves an owner byte and three reserved
+// bytes after the common object record.
 //
 // Evidence: Vtable 0x640aa4 overrides the writer at 0x533460.
 class type_flaggable : public type_object {
@@ -1142,7 +1169,10 @@ public:
 };
 SIZE(type_resource_lump, 0x1c);
 
-// Pandora's Box factories 0x534380/0x534410/0x534490 allocate 0x54 bytes
+// A Pandora's box and its reward: creatures, experience, resources or
+// spells.
+//
+// Evidence: Pandora's Box factories 0x534380/0x534410/0x534490 allocate 0x54 bytes
 // and install vtable 0x640ad4. Writer 0x5336f0 identifies each payload field;
 // the spell factory 0x534520 appends SpellID values. SoD 0x5fad4e and
 // 0x5fae4e use the same vector constructor and destructor as BlackBoxData.
@@ -1167,6 +1197,9 @@ public:
 };
 SIZE(type_black_box, 0x54);
 
+// A seer hut: the artifact it asks for and its one reward, experience,
+// creatures or resources.
+//
 // Evidence: Factories 0x534b90, 0x534cc0 and 0x534db0 allocate
 // 52 bytes. The writer at 0x533a90 identifies the reward fields.
 class type_seer_hut : public type_object {
@@ -1203,7 +1236,7 @@ public:
         const type_treasure_def* definition);
     virtual ~t_quest_artifact();
     virtual bool finalize();
-    // SoD 0x621da0, 0x621dc0 and 0x621de0 follow the seer hut's
+    // Evidence: SoD 0x621da0, 0x621dc0 and 0x621de0 follow the seer hut's
     // set_artifact. The set_type jump selects this class, and the
     // placement of the body after the getters agrees.
     // The SoD jumps support a const definition at construction (0x5fb1d0)
@@ -1253,7 +1286,8 @@ public:
 };
 SIZE(type_shrine, 0x1c);
 
-// The map stores the chosen spell as a single byte.
+// A spell scroll and its spell. The map stores the spell in four bytes,
+// its id in the first.
 class type_spell_scroll : public type_object {
 public:
     SpellID m_spell;                                  // +0x1c, role-derived name
@@ -1290,9 +1324,9 @@ public:
 };
 SIZE(type_hero, 0x2c);
 
-// SoD emits the river and road tile constructors at 0x6024d0 and
-// 0x602570, after obstacle_weight and before the reward setters.
-// The position of the adapter declarations is inferred.
+// Evidence: SoD emits the river and road tile constructors at 0x6024d0 and
+// 0x602570, after obstacle_weight and before the reward setters. The
+// position of the adapter declarations is inferred from that.
 #include "lineplacement.h"
 
 // The road and river tools see one plane through these adapters.
@@ -1328,8 +1362,10 @@ public:
     virtual TTerrainType getTileTerrainType(const TTilePoint& point) const;
 };
 
-// SoD 3.1 emits these four reward helpers together at 0x602610,
-// 0x602640, 0x602670 and 0x6026b0. Names inferred.
+// The Pandora's box's rewards.
+//
+// Evidence: SoD 3.1 emits these four reward helpers together at 0x602610,
+// 0x602640, 0x602670 and 0x6026b0. The names are inferred.
 inline void type_black_box::add_experience(long experience)
 {
     m_experience = experience;
@@ -1351,7 +1387,9 @@ inline void type_black_box::add_spell(SpellID spell)
     m_spells.push_back(spell);
 }
 
-// SoD 3.1 emits the three reward setters at 0x6026e0, 0x602710
+// The seer hut's reward and the artifact it asks for.
+//
+// Evidence: SoD 3.1 emits the three reward setters at 0x6026e0, 0x602710
 // and 0x602740. The quest artifact setter follows at 0x621d70.
 inline void type_seer_hut::add_experience(long experience)
 {
@@ -1433,6 +1471,7 @@ enum ERmgTemplateZoneKind {
     RMG_TEMPLATE_JUNCTION = 3
 };
 
+// A template zone's treasure band: the value range and its density.
 struct TRmgTreasureRange {
     int m_minimum;
     int m_maximum;
@@ -1517,7 +1556,7 @@ public:
     bool hasPlayerSlots(int humanPlayers, int computerPlayers) const;
     bool isUsable(int humanPlayers, int computerPlayers) const;
 #else
-    // SoD 3.1 /Od 0x5fa280 indexes the zones through the mutable
+    // Evidence: SoD 3.1 /Od 0x5fa280 indexes the zones through the mutable
     // subscript, so the query is not a const member.
     bool hasPlayerSlots(int humanPlayers, int computerPlayers);
 #endif
@@ -1581,9 +1620,11 @@ public:
 
     type_map_zone(type_zone_def* slot);
     ~type_map_zone();
-    // The /Od SoD 3.1 game keeps both out of line (0x6114a0, 0x6114d0,
-    // emitted behind place_object, their first caller): place_object sets the
-    // zone's count to its read count plus one. Role-derived names.
+    // How many objects of a type the zone holds; place_object adds one.
+    //
+    // Evidence: The /Od SoD 3.1 game keeps both out of line (0x6114a0,
+    // 0x6114d0, emitted behind place_object, their first caller): place_object
+    // sets the zone's count to its read count plus one. Role-derived names.
     int get_object_count(TAdventureObjectType objectType) const
     {
         return m_objectCountByType[objectType];
@@ -1593,30 +1634,30 @@ public:
         m_objectCountByType[objectType] = count;
     }
     void add_vertex(type_2d_point point) { m_boundary.push_back(point); }
-    // Mac copies each entrance into a temporary of its own before the
-    // out-of-line push_back (createMonolithConnection 0x245dd4, 0x245ff0,
-    // 0x246198, 0x246280): an expanded by-value parameter. The ground,
-    // shipyard and gate connections call it too.
+    // Records a cell where a connection enters the zone.
     //
-    // Evidence: the SoD jump fits this spelling.
+    // Evidence: Mac copies each entrance into a temporary of its own before
+    // the out-of-line push_back (createMonolithConnection 0x245dd4,
+    // 0x245ff0, 0x246198, 0x246280): an expanded by-value parameter. The
+    // ground, shipyard and gate connections call it too. The SoD jump fits
+    // this spelling.
     void add_connection(type_2d_point point) { m_entrances.push_back(point); }
-    // SoD 0x60d180 and 0x6179d0 both call vector::operator[] at
+    // Evidence: SoD 0x60d180 and 0x6179d0 both call vector::operator[] at
     // 0x623ef0. It uses the const begin (0x626050), distinct from
     // the mutable begin (0x6289f0) that insert calls twice.
     type_2d_point get_vertex(int index) const { return m_boundary[index]; }
-    // The map editor keeps this accessor out of line right after the island
-    // inset (h3maped 0x4a3244, this in ECX), its only caller; the game expands
-    // it and drops the body.
-    //
-    // Evidence: the SoD jump fits this spelling.
+    // Evidence: The map editor keeps this accessor out of line right after
+    // the island inset (h3maped 0x4a3244, this in ECX), its only caller; the
+    // game expands it and drops the body. The SoD jump fits this spelling.
     int get_vertex_count() const
     {
         return m_boundary.size();
     }
     type_2d_point get_connection(int index) const { return m_entrances[index]; }
-    // The map editor keeps this accessor out of line right after the junction
-    // pass (0x4a8bfc, this in ECX); its only callers are that pass's entry test
-    // and loop bound. The game expands every use and drops the body.
+    // Evidence: The map editor keeps this accessor out of line right after
+    // the junction pass (0x4a8bfc, this in ECX); its only callers are that
+    // pass's entry test and loop bound. The game expands every use and drops
+    // the body.
     int get_connection_count() const
     {
         return m_entrances.size();
@@ -1637,7 +1678,7 @@ public:
     {
         return m_zoneDistances.size();
     }
-    // Mac update_zone_distances reads both distances through 0x23f510 and
+    // Evidence: Mac update_zone_distances reads both distances through 0x23f510 and
     // stores through 0x23f508, the const and non-const vector<short> data()
     // calls CodeWarrior keeps one inline level below an accessor; the
     // distance check in joinExtraZones (0x23f858, 0x23f870) reads the same
@@ -1651,7 +1692,9 @@ public:
     {
         m_zoneDistances[column] = distance;
     }
-    // SoD 3.1 passes the position by value at 0x618d3a. The setter at
+    // Records the main town's entrance.
+    //
+    // Evidence: SoD 3.1 passes the position by value at 0x618d3a. The setter at
     // 0x618e90 copies it to +0x30 and sets the flag at +0x3c. Mac
     // 0x2490c8..0x249108 also copies the three words before both stores.
     void set_town_location(type_3d_point position)
@@ -1659,7 +1702,7 @@ public:
         m_primaryTownEntrance = position;
         m_hasPrimaryTown = true;
     }
-    // Mac WriteMapHeader copies the primary-town coordinate through a
+    // Evidence: Mac's write_header copies the primary-town coordinate through a
     // separate value at 0x24ebbc and 0x24ec20 before assigning each player
     // entrance, with no call: a header-inline value query. Mine placement
     // instead consumes the entrance XY components directly (Mac
@@ -1669,8 +1712,11 @@ public:
     {
         return m_primaryTownEntrance;
     }
-    // Only make_map's debug trace reads it (the /Od SoD 3.1 game's body
-    // 0x60c1b0 returns the member). Role-derived name.
+    // The zone's size, scaled to the map by place_zones. The layout uses it
+    // as a radius and the boundary drawers as their roughness.
+    //
+    // Evidence: the /Od SoD 3.1 game's body 0x60c1b0 returns the member.
+    // Role-derived name.
     int get_size() const
     {
         return m_scaledSize;
@@ -1679,40 +1725,45 @@ public:
     {
         return m_bounds;
     }
-    // Both the level-occupancy pass and the bounds pass in
-    // FilterZonePositions copy the whole coordinate before selecting a
-    // component. Retail Mac expands it in
-    // joinExtraZones (0x23f578, 0x23f5b0) where an ordinary member would
-    // stay a call, so it is an in-class inline. The /Od SoD 3.1 game's body
-    // (0x609ab0) returns the member directly, Mac's single copy. With the
-    // /Od shapes of add_locations, fillZoneArea, joinExtraZones,
-    // createSubterraneanGate, place_obstacle, make_monster and mark_road_distances
-    // every game RMG function exact before stays exact (joinExtraZones
-    // 93.94 -> 100); an owned result copy lowers those reshaped callers.
+    // The zone's site: on the layout plane while the zones are placed, on
+    // the map after place_zones, and the middle of its cells after
+    // compute_center.
     //
-    // Evidence: the SoD jump fits this spelling.
+    // Evidence: Both the level-occupancy pass and the bounds pass in
+    // filterZonePositions copy the whole coordinate before selecting a
+    // component. Retail Mac expands it in joinExtraZones (0x23f578,
+    // 0x23f5b0) where an ordinary member would stay a call, so it is an
+    // in-class inline. The /Od SoD 3.1 game's body (0x609ab0) returns the
+    // member directly, Mac's single copy; an owned result copy lowers the
+    // callers reshaped to their /Od forms (add_locations, fillZoneArea,
+    // joinExtraZones, createSubterraneanGate, place_obstacle, make_monster
+    // and mark_road_distances). The SoD jump fits this spelling.
     type_3d_point get_center() const
     {
         return m_levelPosition;
     }
-    // The /Od SoD 3.1 game's body (0x609af0, emitted right behind get_center)
-    // returns the member; make_monster reads the zone's alignment through it.
+    // The zone's town type, eTownNeutral for none.
     //
-    // Evidence: get_town, set_town_type and get_dwelling_type, all typed
+    // Evidence: The /Od SoD 3.1 game's body (0x609af0, emitted right behind
+    // get_center) returns the member; make_monster reads the zone's
+    // alignment through it. get_town, set_town_type and get_dwelling_type, all typed
     // TTownType, fit the SoD 3.1 jumps.
     TTownType get_town() const
     {
         return m_alignment;
     }
-    // place_zones calls these at 0x60acb9 and 0x60aea3 in SoD 3.1.
+    // Evidence: place_zones calls these at 0x60acb9 and 0x60aea3 in SoD 3.1.
     void set_town_type(TTownType town) { m_alignment = town; }
     void set_size(int size) { m_scaledSize = size; }
-    // SoD 3.1 at 0x602fa0, called by both dwelling and creature valuations.
+    // Evidence: SoD 3.1 at 0x602fa0, called by both dwelling and creature
+    // valuations.
     TTownType get_dwelling_type() const { return m_creatureTownType; }
-    // The distance relaxations and joinExtraZones read the template slot
-    // through this; Mac expands it at every site. Role-derived name.
-    // SoD 3.1 uses 0x609d60 for the fixed center in add_locations
-    // and 0x602fc0 for the zone being moved.
+    // The template zone this zone was made from.
+    //
+    // Evidence: The distance relaxations and joinExtraZones read the template
+    // slot through this; Mac expands it at every site. Role-derived name.
+    // SoD 3.1 uses 0x609d60 for the fixed center in add_locations and
+    // 0x602fc0 for the zone being moved.
     const type_zone_def* get_definition() const
     {
         return m_templateZone;
@@ -1723,20 +1774,22 @@ public:
     }
     void choose_dwelling_type(bool expanded);
     void choose_terrain();
-    // The /Od SoD 3.1 game's getter (0x618a20). Role-derived name.
+    // Whether the zone has its main town.
+    //
+    // Evidence: The /Od SoD 3.1 game's getter (0x618a20). Role-derived name.
     bool has_town() const { return m_hasPrimaryTown; }
     void set_terrain(TTerrainType terrain) { m_terrain = terrain; }
     TTerrainType get_terrain() const
     {
         return m_terrain;
     }
-    // SoD 3.1 emits the by-value setter at 0x60a6d0 after
+    // Evidence: SoD 3.1 emits the by-value setter at 0x60a6d0 after
     // filterZonePositions, the first user of this overload.
     void set_location(type_3d_point position)
     {
         m_levelPosition = position;
     }
-    // The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
+    // Evidence: The /Od SoD 3.1 game's coordinate setter (0x609d80, behind
     // add_locations, its first caller).
     void set_location(int x, int y, int level)
     {
@@ -1809,6 +1862,9 @@ struct TRmgObjectLimit {
     int m_limit;
 };
 
+// The random map generator: the template, the zones and their
+// connections, the treasure tables and the player seating; make_map runs
+// the stages (see rmg.cpp).
 class type_random_map_generator : public t_abstract_random_generator {
 public:
     unsigned char m_fixedHumanPlayers[kNumPlayers];   // +0x0ed8
@@ -1854,7 +1910,9 @@ public:
     std::vector<type_map_def*> m_templates;           // +0x10d0
     std::vector<type_map_zone*> m_zones;              // +0x10e0
     std::vector<type_treasure_def*> m_objectGenerators; // +0x10f0
-    // SoD 3.1 /Od constructs this member with the vector<bool> bodies the
+    // Which keymaster's tent colours are taken.
+    //
+    // Evidence: SoD 3.1 /Od constructs this member with the vector<bool> bodies the
     // campaign code uses (0x4f6f00), and retail Mac resizes an MSL
     // vector<bool> here and calls its set() (0x252468, 0xe73b8). On VC6 a
     // std::vector<bool> is a plain byte vector.
@@ -1868,9 +1926,8 @@ public:
         int humanPlayers, int humanTeams, int computerPlayers, int computerTeams,
         type_map_water waterContent, type_monster_level monsterStrength,
         type_progress_bar* progress, type_release_version version);
-    // SoD 3.1 at 0x603000, 0x6033a0, 0x6033d0 and 0x603440..0x6034a0.
-    //
-    // Evidence: get_castle_count (both), get_border_tent_index and
+    // Evidence: SoD 3.1 at 0x603000, 0x6033a0, 0x6033d0 and
+    // 0x603440..0x6034a0. get_castle_count (both), get_border_tent_index and
     // set_hero_available fit the SoD 3.1 jumps; the other two names are
     // inferred.
     int get_castle_count() const { return m_primaryTownZoneCount; }
@@ -1904,7 +1961,7 @@ protected:
     void place_first_town(type_map_zone* zone);
     bool place_first_town(type_map_zone* zone, TTownType town,
         int player, bool hasFort);
-    // SoD 3.1 /Od 0x60aae0 indexes the template's zones through the const
+    // Evidence: SoD 3.1 /Od 0x60aae0 indexes the template's zones through the const
     // subscript in both loops.
     void place_zones(const type_map_def& mapTemplate);
     void place_zone(type_map_zone* zone, int mapSize);
@@ -1917,7 +1974,9 @@ public:
     void calculateZoneBounds();
     void compute_center(type_map_zone* zone);
     void insetIslandZone(type_map_zone* zone);
-    // Complete-only 0x53cf50 marks the inset island interior; provisional name.
+    // Marks the inside of an island's coast as land.
+    //
+    // Evidence: Complete 0x53cf50; the name is provisional.
     void fillIslandInterior(type_map_zone* zone);
 protected:
     void mark_island_edge(type_2d_point from, type_2d_point to, int zoneIndex, int level, int roughness);
@@ -1956,8 +2015,10 @@ public:
     bool canPlaceZone(type_map_zone* zone);
     void create_zones(type_map_def* mapTemplate, int level);
 protected:
-    // Complete-only 0x53d8e0 propagates each signed-short distance column
-    // from one zone through the template connection graph.
+    // Spreads a zone's distances to every template zone through the
+    // connection graph.
+    //
+    // Evidence: Complete 0x53d8e0 keeps the distances as signed shorts.
     void update_zone_distances(type_map_zone* zone);
 public:
     void fillZoneArea(type_map_zone* zone, type_edge* first);
@@ -1995,8 +2056,9 @@ public:
         type_zone_connection* connection,
         int prototypeIndex);
     void connectZones();
-    // Displace each midpoint at random and queue the branches.
-    // Finish by cleaning up terrain and borders.
+    // Carves the branching paths, the open lanes between the obstacles: a
+    // ragged seed line across each level whose midpoints send out side
+    // branches (see rmg.cpp).
     void carveBranchingPaths();
     void repairWaterZoneBorders();
     // Follow the path back through its predecessors to open the crossing.
@@ -2015,7 +2077,7 @@ public:
     void count_castles();
     void resetMovementCosts();
 protected:
-    // Set up traversal costs for the road between two targets.
+    // Measures the road cost of every cell from one road target.
     void mark_road_distances(type_3d_point position);
 public:
     void createRoads();
@@ -2024,17 +2086,18 @@ public:
     bool create_quest(t_quest_artifact* object);
     void calculateQuestZoneDistances(type_map_zone* origin);
     bool placeQuestGroup(type_treasure_block* group, type_map_zone* origin);
-    // Match the tent's color and try to guard the crossing. Removing
-    // an object clears the map and its counters. The caller still owns it.
+    // Places a border guard of the tent's colour in front of a treasure
+    // group in another zone.
     bool placeKeyTentGuard(type_object* object, int maxValue);
 #if defined(HOMM3_RMG_HOTFIX)
     bool hasRequiredPrototypes() const;
     bool hasPlayerTowns() const;
 #endif
-    // SoD 3.1 emits both setters immediately after make_map
-    // at 0x622d00 and 0x622d30. The town setter's name is inferred.
+    // The fixed human seats and chosen towns of the request.
     //
-    // Evidence: the SoD jump fits set_human.
+    // Evidence: SoD 3.1 emits both setters immediately after make_map at
+    // 0x622d00 and 0x622d30. The SoD jump fits set_human; the town setter's
+    // name is inferred.
     void set_human(int seat)
     {
         m_fixedHumanPlayers[seat] = 1;
@@ -2044,6 +2107,8 @@ public:
         m_townChoices[seat] = town;
     }
 protected:
+    // Removing an object clears the map and its counters. The caller still
+    // owns it.
     void remove_object(type_object* object);
 public:
     void remove_block(type_treasure_block* group);
@@ -2051,7 +2116,8 @@ public:
     void replaceObjectWithTreasure(type_object* object, int value);
 protected:
     bool make_road(type_3d_point position, TRoadType roadType);
-    // Route a river from the source toward an exit, such as a delta.
+    // Draws a river bed from beside a water wheel to an outlet: a river
+    // mouth on the coast or the map's edge, or a river drawn before.
     void routeRiverBedTowardExit(type_3d_point source);
     void mark_water_sources();
     void mark_river_sinks();
@@ -2085,7 +2151,9 @@ SIZE(TRiverPlacementOp, 0x20);
 SIZE(TRoadPlacementOp, 0x20);
 SIZE(type_random_map_generator, 0x14e0);
 
-// Retail 0x6824e0 is indexed by the creature-traits level dword before
+// The value of one creature reward per creature level (see rmg.cpp).
+//
+// Evidence: Retail 0x6824e0 is indexed by the creature-traits level dword before
 // type_black_box_creature_def divides by that creature's AI value.
 DATA(0x006824e0) extern int g_rmgCreatureValueByLevel[];
 
