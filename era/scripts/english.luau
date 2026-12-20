@@ -13,6 +13,9 @@ return table.freeze({
         desc2 = "{Ring of Life}\n\nIncreases the health of living creatures by 5%.",
         desc3 = "{Vial of Liveblood}\n\nIncreases the health of living creatures by 10%.",
     }),
+    es748 = table.freeze({
+        dlg = "Do you want to give up ownership of this dwelling?\n\n{After divesting ownership, all creatures in this dwelling become its guards.}",
+    }),
     es750 = table.freeze({
         desc = " Rage before attack.",
         battleLog0 = "The @mon@ is furious!",
@@ -40,5 +43,12 @@ return table.freeze({
     es794 = table.freeze({
         title = "Reveal map.\n\nChoose which players to reveal the map for:",
         opt = "@player@ (@colour@)",
+    }),
+    es880 = table.freeze({
+        noHero = "Only visiting heroes may study spell scrolls.",
+        noBook = "You have no spell book to study spell scrolls.",
+        ask = "Do you want to write spells from your scrolls to your Spell Book for @gold@ gold?",
+        cantAfford = "You do not have enough gold to pay.",
+        noScroll = "You have no spell scroll we could write in your Spell Book.",
     }),
 })

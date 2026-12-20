@@ -5966,6 +5966,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         }
     }
 
+    UpgradeToType = TCreatureType(Era::townUpgrade(this_town, armyType, UpgradeToType));
     if (this_town) {
         if (this_town->playerOwner >= 0)
             hasAngelicAlliance = player[this_town->playerOwner]

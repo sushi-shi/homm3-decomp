@@ -8,6 +8,8 @@
 #include "gzfile.h"
 #include "netgame.h"
 #include "era.h"
+#include "message.h"
+#include "../state.h"
 #include "textresource.h"
 #include "resourcemanager.h"
 #include "herotraits.h"
@@ -175,6 +177,49 @@ static void checkMapRules(bool data)
     }
 }
 
+static void checkInteractions(bool data)
+{
+    playerData& p = gpGame->player[0];
+    p.numHeroes = 4;
+    p.numTowns = 7;
+    for (int i = 0; i < p.numHeroes; ++i)
+        p.heroes[i] = THeroID(i + 1);
+    for (i = 0; i < p.numTowns; ++i)
+        p.towns[i] = i;
+    check(Era::reorder(&p, false, 1, 3, MESSAGE_MODIFIER_ALT) &&
+          p.heroes[0] == 4 && p.heroes[3] == 1, "Alt sends a hero to the top");
+    check(Era::reorder(&p, true, 2, 6, MESSAGE_MODIFIER_SHIFT) &&
+          p.towns[0] == 0 && p.towns[2] == 6 && p.towns[6] == 2, "Shift uses the first visible town");
+    check(!Era::reorder(&p, true, 2, 7, MESSAGE_MODIFIER_ALT) &&
+          !Era::reorder(&p, false, 1, 2, 0), "ignore empty or unmodified clicks");
+    p.numHeroes = p.numTowns = 0;
+    if (!data)
+        return;
+
+    Era::store(Era::DisableNecromancy, eHeroRion, 1);
+    check(gpGame->GetHero(eHeroRion)->GetNecromancyFactor(false) == 0.0f,
+          "disable Necromancy for one hero");
+    Era::store(Era::DisableNecromancy, eHeroRion, 0);
+    check(gpGame->GetHero(eHeroRion)->GetNecromancyFactor(true) == 0.5f,
+          "restore Necromancy with no skill loss");
+
+    hero* student = gpGame->GetHero(3);
+    student->clear_spellbook();
+    long gold = 124;
+    check(student->equip_artifact(eArtifactSpellbook, eArtifactSlotSpellbook) &&
+          student->equip_artifact(type_artifact(eSpellMagicBolt), eArtifactSlotMisc1),
+          "equip a spellbook and scroll");
+    check(!Era::studySpell(student, eSpellMagicBolt, gold, 125) && gold == 124 &&
+          student->get_artifact(eArtifactSlotMisc1).type == eArtifactSpellScroll &&
+          !student->is_in_spellbook(eSpellMagicBolt), "insufficient funds preserve the scroll");
+    gold++;
+    check(Era::studySpell(student, eSpellMagicBolt, gold, 125) && !gold &&
+          student->get_artifact(eArtifactSlotMisc1).type == eArtifactNone &&
+          student->is_in_spellbook(eSpellMagicBolt) && student->SpellIsAvailable(eSpellMagicBolt),
+          "consume an equipped scroll and learn the spell");
+    check(!Era::studySpell(student, eSpellMagicBolt, gold, 0), "cannot learn the same spell twice");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -230,6 +275,7 @@ int __cdecl main()
 
     if (data)
         checkTraits();
+    checkInteractions(data);
     checkMapRules(data);
     {
         TGzFile save("player-test.gz", "wb6");

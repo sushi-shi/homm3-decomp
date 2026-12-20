@@ -13,10 +13,133 @@
 #include "winmgr.h"
 #include "era.h"
 #include "bridge.h"
+#include "state.h"
+#include "inputmgr.h"
+#include "town.h"
+#include "artifact.h"
 
 #include <string.h>
 
 namespace Era {
+bool necromancyDisabled(int id)
+{
+    return handles(onSkillClick) && id >= 0 && read(DisableNecromancy, id) == 1;
+}
+
+bool skillClick(hero* who, int skill)
+{
+    if (!handles(onSkillClick) || who->playerOwner < 0 ||
+        who->playerOwner != gpGame->GetLocalPlayerGamePos() ||
+        !(gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS))
+        return false;
+    SkillClick e = { skill, who->SSLevel[skill], necromancyDisabled(who->id) };
+    SkillClickResult r = {0};
+    if (!emit(e, r) || !r.prompt[0])
+        return false;
+    NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_HERO, who->portrait,
+                 -1, 0, -1, 0, -1, 0);
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT && skill == eSecSkillNecromancy)
+        store(DisableNecromancy, who->id, r.disable);
+    return true;
+}
+
+bool reorder(playerData* player, bool towns, int first, int selected, int modifiers)
+{
+    int count = towns ? player->numTowns : player->numHeroes;
+    if (selected < 0 || selected >= count || first < 0 || first >= count)
+        return false;
+    Reorder e = { towns, selected, first, (modifiers & MESSAGE_MODIFIER_SHIFT_KEYS) != 0,
+                  (modifiers & MESSAGE_MODIFIER_ALT) != 0 };
+    ReorderResult r = {-1};
+    if ((!e.shift && !e.alt) || !emit(e, r) || r.swapWith < 0 || r.swapWith >= count)
+        return false;
+    if (towns) {
+        signed char slot = player->towns[selected];
+        player->towns[selected] = player->towns[r.swapWith];
+        player->towns[r.swapWith] = slot;
+    } else {
+        THeroID slot = player->heroes[selected];
+        player->heroes[selected] = player->heroes[r.swapWith];
+        player->heroes[r.swapWith] = slot;
+    }
+    return true;
+}
+
+static int scrollSlot(const hero* who, int spell)
+{
+    for (int i = 0; i < kNumArtifactSlots + HERO_BACKPACK_CAPACITY; ++i) {
+        const type_artifact& item = i < kNumArtifactSlots
+            ? who->get_artifact(TArtifactSlot(i)) : who->get_backpack(i - kNumArtifactSlots);
+        if (item.type == eArtifactSpellScroll && item.spell == spell)
+            return i;
+    }
+    return -1;
+}
+
+bool studySpell(hero* who, int spell, long& gold, int price)
+{
+    if (spell < 0 || spell >= kNumSpells || price < 0 || gold < price ||
+        !who->IsWieldingArtifact(eArtifactSpellbook) || who->is_in_spellbook(SpellID(spell)))
+        return false;
+    int slot = scrollSlot(who, spell);
+    if (slot < 0)
+        return false;
+    if (slot < kNumArtifactSlots)
+        who->remove_artifact(TArtifactSlot(slot));
+    else
+        who->remove_backpack_artifact(short(slot - kNumArtifactSlots));
+    who->AddSpell(spell);
+    gold -= price;
+    return true;
+}
+
+bool study(town& current)
+{
+    if (!handles(onStudy) || current.playerOwner < 0 ||
+        current.playerOwner != gpGame->GetLocalPlayerGamePos())
+        return false;
+    hero* who = gpGame->GetHero(current.occupyingHero);
+    Study e = { 0, who != NULL, who && who->IsWieldingArtifact(eArtifactSpellbook),
+                current.mageLevel, -1 };
+    StudyResult r = {0};
+    if (!emit(e, r))
+        return false;
+    if (r.notice[0] || !who || !e.book) {
+        if (r.notice[0])
+            NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return true;
+    }
+    long& gold = gpGame->player[current.playerOwner].resources[GOLD];
+    bool found = false;
+    for (int spell = 0; spell < kNumSpells; ++spell) {
+        if (scrollSlot(who, spell) < 0)
+            continue;
+        e.phase = 1;
+        e.spell = spell;
+        e.known = who->is_in_spellbook(SpellID(spell));
+        e.level = akSpellTraits[spell].m_level;
+        e.mana = akSpellTraits[spell].m_manaCost[0];
+        memset(&r, 0, sizeof(r));
+        if (!emit(e, r) || !r.ask[0])
+            continue;
+        found = true;
+        NormalDialog(r.ask, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            continue;
+        if (gold < r.price)
+            NormalDialog(r.insufficient, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        else
+            studySpell(who, spell, gold, r.price);
+    }
+    if (!found) {
+        memset(&r, 0, sizeof(r));
+        e.phase = 2;
+        if (emit(e, r) && r.notice[0])
+            NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+    return true;
+}
+
 bool pagedSkills()
 {
     return handles(onHeroSkills);

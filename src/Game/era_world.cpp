@@ -23,6 +23,65 @@
 #include <map>
 
 namespace Era {
+int townUpgrade(const town* site, int unit, int ordinary)
+{
+    if (!site || !handles(onTownUpgrade) || !unitAvailable(unit))
+        return ordinary;
+    int tier = akCreatureTypeTraits[unit].level;
+    TownUpgrade e = { unit, UpgradedCreatureType(TCreatureType(unit)), tier,
+        tier >= 0 && tier < TOWN_DWELLING_SLOTS && site->HasBuilding(DWELLING_0_UPG_ID + tier, true) };
+    TownUpgradeResult r = { ordinary };
+    return emit(e, r) && unitAvailable(r.target) ? r.target : ordinary;
+}
+
+bool divest(NewmapCell* cell)
+{
+    if (!handles(onDivest) || !gpCurPlayer->IsLocalHuman() ||
+        gpCurPlayer != gpGame->GetLocalPlayer())
+        return false;
+    NewmapCell* trigger = cell->get_trigger_cell();
+    if (!trigger)
+        trigger = cell;
+    if (trigger->type != CREATURE_GENERATOR_1 && trigger->type != CREATURE_GENERATOR_4)
+        return false;
+    int id;
+    for (id = 0; id < gpGame->generatorPool.size(); ++id) {
+        const generator& site = gpGame->generatorPool[id];
+        if (gpGame->worldMap.cell(site.mapX, site.mapY, site.mapZ) == trigger)
+            break;
+    }
+    if (id == gpGame->generatorPool.size())
+        return false;
+    generator& site = gpGame->generatorPool[id];
+    if (site.get_owner() != giCurPlayer)
+        return false;
+    Divest e = { site.genType, site.genClass == CREATURE_GENERATOR_4 };
+    DivestResult r = {0};
+    for (int i = 0; i < 4; ++i) {
+        e.creatures[i] = site.type[i];
+        r.guards[i] = site.guards.armies[i];
+        r.counts[i] = site.guards.numTroops[i];
+        r.stock[i] = site.population[i];
+    }
+    if (!emit(e, r) || !r.prompt[0])
+        return false;
+    for (i = 0; i < 4; ++i) {
+        if ((r.guards[i] >= 0 && !unitAvailable(r.guards[i])) ||
+            r.counts[i] + r.stock[i] != site.guards.numTroops[i] + site.population[i])
+            return false;
+    }
+    NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
+        gpGame->ClaimGenerator(id, -1);
+        for (i = 0; i < 4; ++i) {
+            site.population[i] = short(r.stock[i]);
+            site.guards.armies[i] = TCreatureType(r.guards[i]);
+            site.guards.numTroops[i] = r.counts[i];
+        }
+    }
+    return true;
+}
+
 typedef std::map<unsigned, int> State;
 static State g_state;
 

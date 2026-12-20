@@ -5,6 +5,7 @@
 
 class army;
 class hero;
+class playerData;
 class generator;
 class town;
 class TAbstractFile;
@@ -48,6 +49,13 @@ bool tavernPreview();
 bool artifactInfo();
 bool singleSlot();
 bool pagedSkills();
+bool reorder(playerData* player, bool towns, int first, int selected, int modifiers);
+bool divest(NewmapCell* cell);
+bool study(town& current);
+bool studySpell(hero* who, int spell, long& gold, int price);
+int townUpgrade(const town* site, int unit, int ordinary);
+bool skillClick(hero* who, int skill);
+bool necromancyDisabled(int id);
 int heroSkills(hero* current, int requested, int* visible, int& totalPages);
 enum NameKind { HeroName, TownName };
 bool nameHint(NameKind kind, int owner, const char* name, char* hint);

@@ -1424,9 +1424,15 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         int pos = msg.codeY - TAdventureMapWindow::HERO_0_ID;
         if (pos > TAdventureMapWindow::NUM_HERO_BUTTONS - 1)
             pos = msg.codeY - TAdventureMapWindow::HERO_LOCATOR_0_ID;
-        THeroID hero_id = thisPlayer->heroes[advWindow->topHero + pos];
-        if (pos >= thisPlayer->numHeroes)
+        int index = advWindow->topHero + pos;
+        if (index >= thisPlayer->numHeroes)
             break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, false, advWindow->topHero, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateHeroLocators(-1, true, true);
+            break;
+        }
+        THeroID hero_id = thisPlayer->heroes[index];
         if (hero_id == thisPlayer->currHero) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             DoAdvCommand(trigger_point);
@@ -1442,7 +1448,15 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
         int pos = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        int town_id = thisPlayer->towns[advWindow->topTown + pos];
+        int index = advWindow->topTown + pos;
+        if (index >= thisPlayer->numTowns)
+            break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
+            advWindow->UpdateTownLocators(-1, true, true);
+            break;
+        }
+        int town_id = thisPlayer->towns[index];
         if (!waitingPlayer)
             HideRoute(1, 0, 1);
         if (town_id == thisPlayer->currTown) {
@@ -1768,6 +1782,11 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
             }
         }
     } else if (bVisible) {
+        if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS) && Era::divest(currCell)) {
+            ForceNewHover();
+            Reseed(0, 0);
+            return;
+        }
         hero* curr = NULL;
         int bIsMobile = 0;
         playerData* thisPlayer = gpGame->GetLocalPlayer();

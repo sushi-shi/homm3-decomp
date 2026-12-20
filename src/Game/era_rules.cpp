@@ -80,8 +80,12 @@ static void configureCreature(int id)
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
+    for (int i = 0; i < NUM_RESOURCES; ++i)
+        r.cost[i] = t.cost[i];
     if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
         return;
+    for (i = 0; i < NUM_RESOURCES; ++i)
+        t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
     t.growthRate = r.growth;
     t.baseFightValue = r.fight;

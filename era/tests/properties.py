@@ -347,6 +347,74 @@ def map_rules(vm, ref, rng, cases):
             assert r.creatures[0] == (fight < 12000)
 
 
+def interactions(vm, ref, rng, cases):
+    with vm.profile("es_study_scrolls", "es_disable_necromancy", "es_divest_dwellings",
+                    "wog_universal_upgrades", "wog_list_reordering"):
+        for level, guild, known in itertools.product(range(1, 6), range(6), range(2)):
+            cost = rng.randrange(1, 60)
+            e = records["Study"](1, 1, 1, guild, 12, known, level, cost)
+            r = vm.send("Study", e)
+            assert bool(r.ask) == (not known and level <= guild)
+            if r.ask:
+                assert r.price == cost * cost * 5 and str(r.price).encode() in r.ask
+        for skill, rank, disabled in itertools.product(range(28), range(4), range(2)):
+            r = vm.send("SkillClick", records["SkillClick"](skill, rank, disabled))
+            assert bool(r.prompt) == (skill == 12 and rank > 0)
+            if r.prompt:
+                assert r.disable != disabled
+        for target, candidate, built in itertools.product((-1, 7), (-1, 8), range(2)):
+            e = records["TownUpgrade"](2, candidate, 1, built)
+            r = vm.send("TownUpgrade", e, target=target)
+            assert r.target == (candidate if built and target < 0 else target)
+        for _ in range(cases):
+            kind, shift, alt = rng.randrange(2), rng.randrange(2), rng.randrange(2)
+            first = rng.randrange(68 if kind else 4)
+            selected = rng.randint(first, first + 4)
+            r = vm.send("Reorder", records["Reorder"](kind, selected, first, shift, alt), swapWith=-1)
+            assert r.swapWith == (-1 if first == selected else 0 if alt else first if shift else -1)
+            e = records["Divest"](rng.randrange(100), rng.randrange(2))
+            r = records["DivestResult"]()
+            for i in range(4):
+                e.creatures[i] = rng.randrange(-1, 196)
+                r.guards[i] = rng.choice([-1, e.creatures[i], rng.randrange(197)])
+                r.counts[i] = rng.randrange(1000) if r.guards[i] >= 0 else 0
+                r.stock[i] = rng.randrange(32768)
+            old = records["DivestResult"].from_buffer_copy(r)
+            vm.send("Divest", e, r)
+            assert bool(r.prompt) == (e.multiple or not 80 <= e.subtype <= 88)
+            for i in range(4):
+                assert r.counts[i] + r.stock[i] == old.counts[i] + old.stock[i]
+                swapped = r.prompt and e.creatures[i] >= 0 and old.guards[i] in (-1, e.creatures[i])
+                assert r.stock[i] == (0 if swapped else old.stock[i])
+
+    constants = {key: int(value) for key, value in
+                 re.findall(r"!#DC\((\w+)\)\s*=\s*(-?\d+);", ref.script("ids"))}
+    source = ref.script("wog_battle_extender")
+    changed = set()
+    for lo, hi, step in re.findall(r"!!DO\(WOG_41_SetCreaturesParams\)/(\d+)/([^/]+)/(\d+):P;", source):
+        changed.update(range(int(lo), 1 + (int(hi) if hi.isdigit() else 196), int(step)))
+    assert len(changed) == 170
+    prices = {constants[c]: (constants[t], int(n)) for c, t, n in re.findall(
+        r"!!MA:C\((MON_\w+)\)/\((RES_\w+)\)/(\d+);", source)}
+    assert len(prices) == 9
+    with vm.profile("wog_battle_extender"):
+        for i in range(197):
+            level = rng.randrange(8)
+            e = records["Creature"](i, level)
+            stats = [rng.randrange(1, 500) for _ in range(4)]
+            hp, shots, defense, speed = stats
+            r = vm.send("Creature", e, hitPoints=hp, shots=shots, defense=defense, speed=speed)
+            if i in changed:
+                stats = [hp * (16 - level) // 10, shots * 3 // 4, defense * 13 // 10 + 1,
+                         speed * 7 // 10 + 1]
+            assert [r.hitPoints, r.shots, r.defense, r.speed] == stats
+            if i in prices:
+                resource, value = prices[i]
+                assert r.cost[resource] == sum(r.cost) == value
+            else:
+                assert not any(r.cost)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -372,6 +440,7 @@ def main():
         alliances(vm, rng, args.cases)
         hero_windows(vm, ref, rng, args.cases)
         map_rules(vm, ref, rng, args.cases)
+        interactions(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -86,6 +86,7 @@ export type CreatureResult = {
     maxDamage: number,
     shots: number,
     casts: number,
+    cost: { [number]: number },
 }
 
 export type HillFort = {
@@ -285,6 +286,71 @@ export type DwellingResult = {
     counts: { [number]: number },
 }
 
+export type TownUpgrade = {
+    read creature: number,
+    read upgrade: number,
+    read tier: number,
+    read upgradedDwelling: boolean,
+}
+
+export type TownUpgradeResult = {
+    target: number,
+}
+
+export type SkillClick = {
+    read skill: number,
+    read mastery: number,
+    read disabled: boolean,
+}
+
+export type SkillClickResult = {
+    prompt: string,
+    disable: boolean,
+}
+
+export type Study = {
+    read phase: "open" | "scroll" | "empty",
+    read visiting: boolean,
+    read book: boolean,
+    read guild: number,
+    read spell: number,
+    read known: boolean,
+    read level: number,
+    read mana: number,
+}
+
+export type StudyResult = {
+    notice: string,
+    ask: string,
+    insufficient: string,
+    price: number,
+}
+
+export type Reorder = {
+    read kind: "hero" | "town",
+    read selected: number,
+    read first: number,
+    read shift: boolean,
+    read alt: boolean,
+}
+
+export type ReorderResult = {
+    swapWith: number,
+}
+
+export type Divest = {
+    read subtype: number,
+    read multiple: boolean,
+    read creatures: { read [number]: number },
+}
+
+export type DivestResult = {
+    prompt: string,
+    guards: { [number]: number },
+    counts: { [number]: number },
+    stock: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -308,6 +374,11 @@ export type Handlers = {
     onStartingTown: ((event: StartingTown, result: StartingTownResult, setting: number) -> ())?,
     onMarket: ((event: Market, result: MarketResult, setting: number) -> ())?,
     onDwelling: ((event: Dwelling, result: DwellingResult, setting: number) -> ())?,
+    onTownUpgrade: ((event: TownUpgrade, result: TownUpgradeResult, setting: number) -> ())?,
+    onSkillClick: ((event: SkillClick, result: SkillClickResult, setting: number) -> ())?,
+    onStudy: ((event: Study, result: StudyResult, setting: number) -> ())?,
+    onReorder: ((event: Reorder, result: ReorderResult, setting: number) -> ())?,
+    onDivest: ((event: Divest, result: DivestResult, setting: number) -> ())?,
 }
 
 return {}

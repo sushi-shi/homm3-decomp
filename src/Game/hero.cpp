@@ -3231,6 +3231,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     showSkill:
                         if (m_visibleSkills[skillIndex] >= 0) {
                             int skill = m_visibleSkills[skillIndex];
+                            if (!rightMouse && Era::skillClick(g_currentHero, skill))
+                                break;
                             strcpy(gText,
                                    akSSkillTraits[skill]
                                        .m_levelDescriptions[g_currentHero->SSLevel[skill] - 1]);
@@ -4675,6 +4677,8 @@ TCreatureType hero::getNecromancyCreature()
 
 float hero::GetNecromancyFactor(bool apply_limit) const
 {
+    if (Era::necromancyDisabled(id))
+        return 0.0f;
     static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = Era::necromancy(SSLevel[eSecSkillNecromancy],

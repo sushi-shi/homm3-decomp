@@ -75,7 +75,8 @@ stat = Range(0, 1000)
 event("Creature", dict(id=creatureId, level=integer),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
-           minDamage=stat, maxDamage=stat, shots=stat, casts=stat))
+           minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
+           cost=Array(amount, 7)))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell"),
                           id=integer, rank=integer, ability=integer, subject=integer),
@@ -120,6 +121,22 @@ event("Dwelling", dict(creature=creatureId, upgrade=creatureId, level=integer,
                        upgradeLevel=integer, upgradeFight=integer, roll=Range(0, 3)),
       dict(creatures=Array(creatureId, 4), stock=Array(Range(0, 32767), 4),
            guards=Array(creatureId, 4), counts=Array(amount, 4)))
+
+
+event("TownUpgrade", dict(creature=creatureId, upgrade=creatureId, tier=integer,
+                          upgradedDwelling=bool), dict(target=creatureId))
+event("SkillClick", dict(skill=Range(0, 27), mastery=mastery, disabled=bool),
+      dict(prompt=Text(256), disable=bool))
+event("Study", dict(phase=Choice("open scroll empty"), visiting=bool, book=bool,
+                    guild=Range(0, 5), spell=Range(-1, 80), known=bool,
+                    level=Range(0, 5), mana=stat),
+      dict(notice=Text(256), ask=Text(256), insufficient=Text(160), price=Range(0, 5000000)))
+event("Reorder", dict(kind=Choice("hero town"), selected=Range(0, 71),
+                      first=Range(0, 71), shift=bool, alt=bool),
+      dict(swapWith=Range(-1, 71)))
+event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId, 4)),
+      dict(prompt=Text(256), guards=Array(creatureId, 4), counts=Array(amount, 4),
+           stock=Array(Range(0, 32767), 4)))
 
 
 def cpp_type(t):

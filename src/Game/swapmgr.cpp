@@ -1570,6 +1570,8 @@ int swapManager::Main(message& msg)
                         if (skillIndex >= m_heroes[skillHero]->numSSs)
                             break;
                         int skill = m_heroes[skillHero]->GetNthSS(skillIndex);
+                        if (!rightMouse && skill >= 0 && Era::skillClick(m_heroes[skillHero], skill))
+                            break;
                         strcpy(gText,
                                akSSkillTraits[skill].m_levelDescriptions[
                                    m_heroes[skillHero]->SSLevel[skill] - 1]);

@@ -4326,7 +4326,10 @@ int townManager::Main(message& msg)
             case MAGE_GUILD5_ID:
                 if (rightClick)
                     goto buildingPopup;
-                else {
+                else if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS)
+                         && Era::study(*currTown)) {
+                    RedrawTownScreen();
+                } else {
                     handle_mage_guild_click();
                     currTown->GiveSpells(NULL);
                     RedrawTownScreen();
