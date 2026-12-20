@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from handlers import modules
+
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("spec", type=Path)
@@ -38,15 +40,7 @@ with tempfile.TemporaryDirectory() as work:
     check("core", (ROOT / "tests/core.cfg").read_text())
     # Load every module simultaneously, even combinations with conflicting
     # gameplay policies. This stresses allocator overhead, not rule ordering.
-    offset = original.index(b"\n") + 1
-    modules = []
-    while offset < len(original):
-        end = original.index(b"\n", offset)
-        kind, name, _, size = original[offset:end].split()
-        if kind == b"mod":
-            modules.append(name.decode("ascii"))
-        offset = end + 1 + int(size)
-    check("load", "\n".join(modules))
+    check("load", "\n".join(modules(original)))
     check("disabled", "# No modules enabled\r\n")
     check("reject", "wog_first_money\nwog_first_money\n")
     check("reject", "es_hero_limit 5extra")

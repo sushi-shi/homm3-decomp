@@ -152,12 +152,18 @@ def first_turn(out):
     key("Escape")
 
 
-def recruit(out):
+def recruit(out, saved_map):
     click(641, 187)  # Load Game
     click(625, 73)
     time.sleep(1)
     click(486, 551)  # The only save
-    time.sleep(6)
+    # The loading bar can still be active long after a fast reload would
+    # have finished. Wait for the saved map to reappear before selecting Oslo.
+    deadline = time.monotonic() + 35
+    while changed(saved_map, sample()) > .2:
+        require(time.monotonic() < deadline, "Adventure map did not return after reload")
+        time.sleep(.25)
+    time.sleep(.4)
     capture(out / "restored.png")
     click(766, 226)
     click(766, 226)  # Oslo
@@ -246,6 +252,7 @@ def play(args, preset):
     os.environ["H3ERA_HOME"] = str(home)
     with playing(args.app, preset, out):
         first_turn(out)
+        saved_map = sample()
         end_turn(out, 1)
     config = json.loads((home / "launcher.json").read_text())
     selected = config["profiles"][config["active"]]
@@ -259,7 +266,7 @@ def play(args, preset):
             "The hero did not collect the ore")
     require(int(initial["monsters"]) > 0, "Empty map")
     with playing(args.app, preset, out):
-        recruit(out)
+        recruit(out, saved_map)
         end_turn(out, 2)
         snapshot(profile, 1, out, 2)
         days = range(2, 9 if args.week else 3)

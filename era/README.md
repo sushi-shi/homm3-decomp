@@ -783,5 +783,32 @@ separately. A changed result means that the script edited its output. The
 game can still reject the edit or a later handler can overwrite it. Use
 the saved state and screenshots to check the outcome.
 
+### Which rules actually ran?
+
+Generate fresh traces with the same game, DLL and script pack for each
+run. The native integration test uses several temporary profiles, so use
+Wine's debug output to capture events across those profiles.
+
+```sh
+(cd build/integration && H3ERA_TRACE_EVENTS=1 WINEDEBUG=-all,+debugstr \
+  wine EraIntegration.exe >run.log 2>debug.log)
+python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.pack \
+  "$ERA_2306" --cases 1024 --seed 2306 --coverage build/coverage/handlers.tsv \
+  --engine-log build/integration/debug.log --play-dir build/play-1
+```
+
+The report queries the runtime for each packaged module's event handlers.
+Each row shows the strongest observation per source. A dash means no
+observed call, `called` means the output stayed the same, and `changed`
+means at least one call edited the result. The shipped Human AI settings,
+for instance, give no extra income or free travel spells. Those handlers
+are expected to leave the result alone.
+
+Both trace inputs are optional. Use a completed `play.py` run with at
+least one modded preset for `--play-dir`. Only the `game` column records
+the graphical sessions. The `reader` column records subsequent save
+inspection. Generated events may supply state that the game never creates.
+A call in any column alone cannot establish equivalence to the ERM rule.
+
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).
