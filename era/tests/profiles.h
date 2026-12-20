@@ -123,10 +123,17 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     RemoveDirectoryA(tooLong.c_str());
 
     SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
+    std::string lock = vanilla + "\\playing.lock";
+    HANDLE other = CreateFileA(lock.c_str(), GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+    if (other != INVALID_HANDLE_VALUE)
+        CloseHandle(other);
+    check(other != INVALID_HANDLE_VALUE && !Era::setupProfile() && DeleteFileA(lock.c_str()),
+          "another game keeps its profile lock");
     bool ok = Era::setupProfile();
     check(ok && !Era::profileConfig() && Era::preflightProfile(), "empty launcher profile skips adjacent era.cfg");
     if (!ok)
         return;
+    check(GetFileAttributesA(lock.c_str()) != (DWORD)-1, "vanilla profile held while playing");
     Era::beginScenario(false);
     check(Era::maxHeroes() == 8 && Era::maxSkills() == 8, "vanilla launcher profile");
     Era::endScenario();
@@ -154,6 +161,9 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(ok, "open a 187-byte profile with trailing slash");
     if (!ok)
         return;
+    check(GetFileAttributesA(lock.c_str()) == (DWORD)-1 &&
+          GetFileAttributesA((modded + "\\playing.lock").c_str()) != (DWORD)-1,
+          "changing profiles moves the game lock");
     HANDLE write = CreateFileA(config.c_str(), GENERIC_WRITE, FILE_SHARE_READ,
                                NULL, OPEN_EXISTING, 0, NULL);
     check(write == INVALID_HANDLE_VALUE, "running profile keeps its config stable");

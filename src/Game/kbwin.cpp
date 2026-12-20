@@ -59,8 +59,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR szCmdLine, int sw)
     }
     if (!Era::setupProfile()) {
         MessageBoxA(NULL,
-            "Cannot open the selected ERA profile. Check the directory, "
-            "its permissions and the path length (187 bytes maximum).",
+            "Cannot open the selected ERA profile. Close any game using this "
+            "profile and check the directory permissions and path length "
+            "(187 bytes maximum).",
             "ERA startup error", MB_ICONHAND);
         return 1;
     }

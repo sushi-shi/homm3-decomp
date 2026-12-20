@@ -84,6 +84,10 @@ leaving room for a full save name and extension.
   vanilla profile omits `era.cfg`, so an adjacent manual config stays
   inactive. The game checks enabled scripts at startup and stops with
   a diagnostic if the runtime, pack or profile cannot load.
+- The game holds `playing.lock` in the active profile to prevent another
+  session from replacing its settings. Windows and Wine remove this file
+  on exit. If a stale lock remains after a power failure, first verify
+  the game has stopped before removing it.
 - Keep `EraLuau.dll` and `era.pack` alongside `H3ERA.EXE`. Scenarios,
   data archives and mod assets are read from the game installation.
   Launcher sessions share sound, display and other game settings under

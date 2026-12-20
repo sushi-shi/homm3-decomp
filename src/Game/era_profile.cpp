@@ -11,6 +11,7 @@ static char g_games[MAX_PATH];
 static char g_generated[MAX_PATH];
 static char g_config[MAX_PATH];
 static HANDLE g_configFile = INVALID_HANDLE_VALUE;
+static HANDLE g_profileLock = INVALID_HANDLE_VALUE;
 
 const char* profileDirectory()
 {
@@ -56,23 +57,42 @@ static bool profilePath(char (&path)[MAX_PATH])
     return attributes != (DWORD)-1 && (attributes & FILE_ATTRIBUTE_DIRECTORY);
 }
 
+static void closeProfile()
+{
+    if (g_configFile != INVALID_HANDLE_VALUE)
+        CloseHandle(g_configFile);
+    if (g_profileLock != INVALID_HANDLE_VALUE)
+        CloseHandle(g_profileLock);
+    g_configFile = g_profileLock = INVALID_HANDLE_VALUE;
+    g_profile[0] = 0;
+}
+
 bool setupProfile()
 {
     char root[MAX_PATH];
     if (!profilePath(root))
         return false;
 
-    if (g_configFile != INVALID_HANDLE_VALUE)
-        CloseHandle(g_configFile);
-    g_configFile = INVALID_HANDLE_VALUE;
-    strcpy(g_profile, root);
+    closeProfile();
     if (!root[0])
         return true;
 
+    // A native Linux launcher can rename a file even if Wine denies
+    // write sharing. Keep a visible marker until this game exits. Use
+    // CREATE_NEW so we never remove another session's file.
+    char lock[MAX_PATH];
+    sprintf(lock, "%s\\playing.lock", root);
+    g_profileLock = CreateFileA(lock, GENERIC_READ | GENERIC_WRITE | DELETE, 0,
+                                NULL, CREATE_NEW, FILE_FLAG_DELETE_ON_CLOSE, NULL);
+    if (g_profileLock == INVALID_HANDLE_VALUE)
+        return false;
+
     sprintf(g_games, "%s\\Games", root);
     sprintf(g_generated, "%s\\random_maps", root);
-    if (!ensureDirectory(g_games) || !ensureDirectory(g_generated))
+    if (!ensureDirectory(g_games) || !ensureDirectory(g_generated)) {
+        closeProfile();
         return false;
+    }
 
     // A profile without a config stays vanilla for the whole process.
     // Keep a shared read handle so the launcher cannot replace a live
@@ -80,7 +100,12 @@ bool setupProfile()
     sprintf(g_config, "%s\\era.cfg", root);
     g_configFile = CreateFileA(g_config, GENERIC_READ, FILE_SHARE_READ, NULL,
                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    return g_configFile != INVALID_HANDLE_VALUE || GetLastError() == ERROR_FILE_NOT_FOUND;
+    if (g_configFile == INVALID_HANDLE_VALUE && GetLastError() != ERROR_FILE_NOT_FOUND) {
+        closeProfile();
+        return false;
+    }
+    strcpy(g_profile, root);
+    return true;
 }
 
 const char* fileDirectory(const char* directory)
