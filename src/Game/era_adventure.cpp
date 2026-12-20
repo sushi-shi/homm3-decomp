@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_relics.h"
 #include "era_creatures.h"
 #include "era_career.h"
 #include "era_skills.h"
@@ -213,6 +214,8 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
         store(Mithril,owner,current+r.goods[7]);
     if (show && r.text[0])
         NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    if (attack)
+        relicReward(who);
     invite(*who,r,show);
 }
 }

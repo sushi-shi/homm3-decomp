@@ -3841,6 +3841,59 @@ def engineering(vm, ref, rng, cases):
             assert r.shots==shots and r.machines.efficiency==expected
 
 
+def ensembles(vm, ref, rng, cases):
+    # The source grants a delta on equip, then reverses it on the threshold
+    # crossing in the opposite direction. Reorder slots, including duplicates.
+    groups=[([41,42,43,44,39,40],{3:(0,0,3,3),4:(4,1,1,1),5:(1,4,1,1),6:(2,2,2,2)}),
+            ([7,16,100,28,21],{3:(2,2,0,0),4:(1,1,1,1),5:(2,2,2,2)}),
+            ([86,87,88,89],{2:(0,0,3,3),3:(0,0,5,0)}),
+            ([10,15,19,27],{2:(0,0,0,2),3:(2,2,2,2),4:(3,3,3,3)})]
+    with vm.profile("advanced_classes"):
+        for _ in range(max(4,cases//4)):
+            pieces,bonus=rng.choice(groups)
+            equipped=[]
+            order=pieces+[rng.choice(pieces)]
+            rng.shuffle(order)
+            removed=order[:]
+            rng.shuffle(removed)
+            totals=[0]*4
+            for adding,items in ((1,order),(0,removed)):
+                for item in items:
+                    if not adding:
+                        equipped.remove(item)
+                    e=records["Ensemble"](item=item,equip=adding)
+                    for other in equipped:
+                        e.worn[other]=1
+                    expected=bonus.get(1+len(set(equipped)),(0,)*4) if item not in equipped else (0,)*4
+                    r=vm.send("Ensemble",e)
+                    assert list(r.stats)==[n if adding else -n for n in expected]
+                    totals=[a+b for a,b in zip(totals,r.stats)]
+                    if adding:
+                        equipped.append(item)
+            assert totals==[0]*4
+        e=records["Ensemble"](item=41,inspect=1)
+        r=vm.send("Ensemble",e)
+        assert sorted(r.pieces)==sorted(groups[0][0]) and b"Dragon" in r.text
+        e=records["RelicReward"]()
+        h=e.leader
+        h.human,h.level,h.career.level,h.career.path=1,20,4,1
+        e.roll[0]=97
+        assert vm.send("RelicReward",e).relic==-1
+        e.roll[0]=98
+        for item in (161,162,169):
+            assert vm.send("RelicReward",e).relic==item
+            h.worn[item]=1
+            e.claimed|=1<<(item-161)
+        r=vm.send("RelicReward",e)
+        assert r.relic==-1 and r.victories[0]==1
+        h.victories[0]=20
+        assert vm.send("RelicReward",e).victories[0]==20
+        for i in (45,46,47,48):
+            h.worn[i]=1
+        e.roll[1]=97
+        assert vm.send("RelicReward",e).relic==163
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3934,6 +3987,7 @@ def main():
         formations(vm, ref, rng, args.cases)
         officer_classes(vm, ref, rng, args.cases)
         engineering(vm, ref, rng, args.cases)
+        ensembles(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

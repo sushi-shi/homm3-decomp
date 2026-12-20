@@ -345,6 +345,12 @@ leaving room for a full save name and extension.
   improvement. Skills, equipped machines and resources determine which
   purchases are available.
 
+  Ctrl-click an artifact on the hero screen to see its set, equipped
+  pieces and primary bonuses. Each distinct equipped piece counts once.
+  A combined artifact replaces the bonuses of the loose pieces. A human
+  attacker of level 20 or higher can earn a class artifact on victory.
+  Winning with the full set improves its effects up to the hero's level.
+
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.
   Right-click a choice for its description. Escape accepts the first offer.

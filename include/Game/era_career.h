@@ -27,7 +27,8 @@ enum CareerField {
     CommanderPath, CommanderKills, NecroTarget, AncientTraining,
     InheritedPath=AncientTraining+8, OfficerSpellId, SecondPassive,
     SpellPurchase, MachineUpgrades=SpellPurchase+70,
-    ServiceBonus=MachineUpgrades+24, ResistanceBonus, CareerSize
+    ServiceBonus=MachineUpgrades+24, ResistanceBonus, RelicClaims, SetVictories,
+    CareerSize=SetVictories+3
 };
 bool advancedClasses();
 void claimStudy(hero* who,int object,const int* before,bool announce);

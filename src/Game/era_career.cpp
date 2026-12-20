@@ -359,6 +359,8 @@ static bool evaluate(const hero* h, CareerReviewResult& r, int answer=-1)
 void adventurer(const hero* who, Adventurer& info)
 {
     info.hero=who->id;
+    for (int j=0; j<3; ++j)
+        info.victories[j]=min(999,max(0,careerValue(who->id,SetVictories+j)));
     info.profession=who->hero_class;
     info.level=who->Level;
     info.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);

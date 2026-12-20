@@ -6,6 +6,7 @@
 #include "hero.h"
 #include "artifact.h"
 #include "era.h"
+#include "era_relics.h"
 #include "era_gear.h"
 #include "era_inventory.h"
 #include "state.h"
@@ -87,7 +88,7 @@ bool controlItem(hero* who, int index, bool pack)
 {
     return who->playerOwner >= 0 && who->playerOwner == gpGame->GetLocalPlayerGamePos() &&
         (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) &&
-        sacrifice(who, index, pack, true);
+        (sacrifice(who, index, pack, true) || showEnsemble(who,index,pack));
 }
 
 void useSupplies(hero* who, const hero* enemy)

@@ -3897,6 +3897,18 @@ static void checkCareer()
     check(Era::advancedClasses() && !Era::reMagic(),"Advanced Classes suppresses incompatible spell rules");
     lead->initialize(3);
     check(lead->SSLevel[5]==1 && lead->SSLevel[4]==1,"Chaplain starting skills");
+    int initial=lead->GetStoredPrimarySkill(0);
+    check(lead->equip_artifact(eArtifactSpeculum,eArtifactSlotMisc1) &&
+          lead->equip_artifact(eArtifactSpyglass,eArtifactSlotMisc2) &&
+          lead->GetStoredPrimarySkill(0)==initial+1,"The Ancient Spyglass set increases primary skills");
+    check(lead->equip_artifact(eArtifactSpyglass,eArtifactSlotMisc3) &&
+          lead->GetStoredPrimarySkill(0)==initial+1,"Duplicate equipped pieces count once");
+    lead->remove_artifact(eArtifactSlotMisc2);
+    check(lead->GetStoredPrimarySkill(0)==initial+1,"A spare equipped piece keeps the set");
+    lead->remove_artifact(eArtifactSlotMisc1);
+    lead->remove_artifact(eArtifactSlotMisc3);
+    check(lead->GetStoredPrimarySkill(0)==initial && akArtifactTraits[108].m_class==ArtifactClassRelic,
+          "Breaking the set removes its bonus and preserves ACM artifact rarity");
     lead->playerOwner=5;
     lead->Level=20;
     lead->numSSs=0;

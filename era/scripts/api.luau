@@ -4834,6 +4834,7 @@ export type Adventurer = {
     read points: { read [number]: number },
     read commander: number,
     read kills: number,
+    read victories: { read [number]: number },
 }
 
 export type CareerVisit = {
@@ -4940,6 +4941,40 @@ export type EngineeringEffects = {
     gains: boolean,
 }
 
+export type SetEffects = {
+    power: number,
+    fire: number,
+    earth: number,
+    flat: number,
+    flame: number,
+    spell: { [number]: number },
+    diminish: number,
+    ward: number,
+    speed: number,
+    slow: number,
+    vitality: number,
+    dodge: number,
+    penalty: number,
+    enemyMorale: number,
+    enemyLuck: number,
+    fearless: boolean,
+    bless: boolean,
+    curse: boolean,
+    mirror: boolean,
+    extras: number,
+    doubleCast: number,
+    poison: boolean,
+    champion: boolean,
+    uncapped: boolean,
+    living: number,
+    undead: number,
+    novice: boolean,
+    shield: number,
+    turns: number,
+    element: number,
+    reflect: number,
+}
+
 export type BattleTraining = {
     read leader: Adventurer,
     read enemy: boolean,
@@ -4978,6 +5013,7 @@ export type BattleTrainingResult = {
     strength: number,
     lucky: string,
     machines: EngineeringEffects,
+    sets: SetEffects,
 }
 
 export type OfficerCareer = {
@@ -5261,6 +5297,31 @@ export type MachineTravel = {
 
 export type MachineTravelResult = {
     movement: number,
+}
+
+export type Ensemble = {
+    read worn: { read [number]: boolean },
+    read item: number,
+    read equip: boolean,
+    read inspect: boolean,
+}
+
+export type EnsembleResult = {
+    stats: { [number]: number },
+    pieces: { [number]: number },
+    text: string,
+}
+
+export type RelicReward = {
+    read leader: Adventurer,
+    read claimed: number,
+    read roll: { read [number]: number },
+}
+
+export type RelicRewardResult = {
+    relic: number,
+    victories: { [number]: number },
+    text: string,
 }
 
 export type Handlers = {
@@ -5555,6 +5616,8 @@ export type Handlers = {
     onMachineImpact: ((event: MachineImpact, result: MachineImpactResult, setting: number) -> ())?,
     onTreatment: ((event: Treatment, result: TreatmentResult, setting: number) -> ())?,
     onMachineTravel: ((event: MachineTravel, result: MachineTravelResult, setting: number) -> ())?,
+    onEnsemble: ((event: Ensemble, result: EnsembleResult, setting: number) -> ())?,
+    onRelicReward: ((event: RelicReward, result: RelicRewardResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

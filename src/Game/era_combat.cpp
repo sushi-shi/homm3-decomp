@@ -218,7 +218,7 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
         *devour = false;
     if (!simulated && damage > 0 && commanderBlock(defender))
         return 0;
-    damage = attackBonus(attacker, damage, simulated);
+    damage = attackBonus(attacker,defender,damage,simulated);
     damage = officerDamage(attacker,defender,damage,ranged,simulated);
     damage = bannerDamage(*defender, damage, simulated);
     if (ranged) damage = machinePower(attacker,machineDamage(attacker,damage));
@@ -275,6 +275,7 @@ bool counter(army* attacker, army* defender, bool ranged)
 void afterHit(army* attacker, army* defender, bool ranged, int previousHp, bool devoured)
 {
     commanderHit(attacker,defender);
+    applyVenom(attacker,defender);
     officerHit(attacker,defender,ranged,previousHp);
     machineImpact(attacker,defender,ranged,previousHp);
     if (!handles(onAfterHit))

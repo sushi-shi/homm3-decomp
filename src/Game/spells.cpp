@@ -1,4 +1,6 @@
 #include "era.h"
+#include "era_relics.h"
+#include "era_field_training.h"
 #include "era_engineering.h"
 #include "era_officers.h"
 #include "era_career.h"
@@ -613,9 +615,9 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
 
         if (Era::canLearnInBattle() && other_hero
-            && other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone
+            && (other_hero->SSLevel[eSecSkillEagleEye] > eMasteryNone || Era::eagleSet(other_hero))
             && !other_hero->is_in_spellbook(spellId)
-            && Era::learnLevel(other_hero)>=traits->m_level) {
+            && (Era::learnLevel(other_hero)>=traits->m_level || Era::eagleSet(other_hero))) {
             if (SRandom(1, 100)
                 <= static_cast<int>(other_hero->GetEagleEyeChance()
                                     * 100.0f))
@@ -629,8 +631,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             manaArrow = Era::manaArrow(castingHero, !gpGame->IsHuman(iPlayer[currControl]),
                                       !IsQuickCombat());
         castingHero->UseSpell(mana_cost);
-        bSpellsCast[currControl] = 1;
-        if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
+        bSpellsCast[currControl] = Era::freeCast(castingHero) ? 0 : 1;
+        if (bSpellsCast[currControl] && gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_CAST_SPELL_ID,
@@ -3713,6 +3715,7 @@ void combatManager::Resurrect(SpellID spell, int target_hex,
         hitPointsResurrected += casting_hero->GetHeroSpellBonus(
             spell, targetArmy->sMonInfo.level, hitPointsResurrected);
     hitPointsResurrected = Era::officerQuantity(spell,hitPointsResurrected);
+    hitPointsResurrected = Era::relicSpell(casting_hero,spell,hitPointsResurrected);
     bool temporary =
         spell == eSpellResurrection && mastery < eMasteryAdvanced;
     Resurrect(targetArmy, hitPointsResurrected, temporary);

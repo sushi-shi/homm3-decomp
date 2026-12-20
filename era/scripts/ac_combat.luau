@@ -2,6 +2,7 @@
 --@library
 local api = require("./api")
 local ranks = require("./ac_rates").value
+local relics = require("./ac_relics")
 local engineering = require("./ac_workshop")
 local artifact = require("./ids").artifact
 
@@ -101,6 +102,7 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
         r.bolt=(1+e.roll[3]%50+4*h.primary[2])*multiplier*efficiency//100
     end
     critical(h,r)
+    relics.battle(e,r)
     fortune(e,r)
 end
 

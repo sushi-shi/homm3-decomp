@@ -36,7 +36,7 @@ namespace Era {
 struct Military {
     const hero* owner;
     BattleTrainingResult bonuses;
-    int firstTurn[21], capacity;
+    int firstTurn[21], capacity, tried;
 };
 static Military s_army[2];
 
@@ -77,9 +77,118 @@ static int life(const army& a)
     return total>INT_MAX ? INT_MAX : max(0,int(total));
 }
 
-void fieldTraining(combatManager& b,bool siege)
+static const BattleTrainingResult* unitEffects(const army* a)
+{
+    if (!advancedClasses() || !a || !gpCombatManager || unsigned(a->group)>1 ||
+        a->Is(creatureSiegeWeapon) || !unitAvailable(a->armyType))
+        return NULL;
+    return fieldBonuses(a->get_controller());
+}
+
+bool fearless(const army* a)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats && stats->sets.fearless;
+}
+
+bool champion(const army* a)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats && stats->sets.champion && !a->sMonInfo.level;
+}
+
+bool extraStrike(const army* a)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats && stats->sets.extras && SRandom(1,100)<=stats->sets.extras;
+}
+
+int moreCounters(const army* a)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats ? stats->sets.turns : 0;
+}
+
+void applyVenom(army* a,army* victim)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    if (stats && stats->sets.poison && victim && victim->numTroops>0 &&
+        victim->Is(creatureAlive) && victim->group!=a->group)
+        victim->SetSpellInfluence(eSpellPoison,2,eMasteryExpert,NULL);
+}
+
+int lucky(const army* a,int amount)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats && stats->sets.uncapped ? amount : fortune(amount);
+}
+
+int battleSpirit(const hero* who,const hero* against,int n,bool luck)
+{
+    const BattleTrainingResult* own=fieldBonuses(who);
+    const BattleTrainingResult* other=fieldBonuses(against);
+    if (own)
+        n+=luck ? own->luck : own->morale;
+    if (other)
+        n-=luck ? other->sets.enemyLuck : other->sets.enemyMorale;
+    return n;
+}
+
+bool freeCast(const hero* caster)
+{
+    Military* m=find(caster);
+    if (!m || m->tried || !m->bonuses.sets.doubleCast)
+        return false;
+    m->tried=1;
+    return SRandom(1,100)<=m->bonuses.sets.doubleCast;
+}
+
+int relicSpell(const hero* caster,int spell,int value)
+{
+    const BattleTrainingResult* r=fieldBonuses(caster);
+    return r && unsigned(spell)<70 && value>0 ? percent(value,100+r->sets.spell[spell]) : value;
+}
+
+static void equipSets(combatManager& b)
+{
+    for (int side=0; side<2; ++side) {
+        const BattleTrainingResult& r=s_army[side].bonuses;
+        const SetEffects& set=r.sets;
+        int slow=s_army[1-side].bonuses.sets.slow;
+        army* slowest=NULL;
+        for (int i=0; i<b.numArmies[side] && i<21; ++i) {
+            army& a=b.Armies[side][i];
+            if (a.numTroops<1 || !unitAvailable(a.armyType) || a.Is(creatureSiegeWeapon))
+                continue;
+            TCreatureTypeTraits& t=a.sMonInfo;
+            if (slow && t.speed>3)
+                t.speed=max(3,int(t.speed)-slow);
+            if (!slowest || t.speed<slowest->sMonInfo.speed)
+                slowest=&a;
+            if (set.turns)
+                a.set_retaliation_count();
+            if (set.mirror || set.reflect)
+                a.SetSpellInfluence(eSpellBacklash,set.mirror ? 50 : set.reflect,eMasteryExpert,NULL);
+            if (set.element)
+                a.SetSpellInfluence(SpellID(eSpellProtectionFromAir+set.element-1),50,eMasteryBasic,NULL);
+            if (set.bless)
+                a.SetSpellInfluence(eSpellBless,50,eMasteryExpert,NULL);
+            if (s_army[1-side].bonuses.sets.curse)
+                a.SetSpellInfluence(eSpellCurse,50,eMasteryExpert,NULL);
+        }
+        if (slowest && set.speed)
+            slowest->sMonInfo.speed+=set.speed;
+    }
+}
+
+void clearTraining()
 {
     memset(s_army,0,sizeof(s_army));
+}
+
+void fieldTraining(combatManager& b,bool siege)
+{
+    clearTraining();
     startEquipment(b);
     if (!advancedClasses() || !handles(onBattleTraining))
         return;
@@ -126,6 +235,16 @@ void fieldTraining(combatManager& b,bool siege)
             t.damageHighBound=max(t.damageLowBound,t.damageHighBound);
             t.speed+=r.speed+r.movement;
             field.firstTurn[i]=r.movement;
+            const SetEffects& set=r.sets;
+            if (set.undead && a.Is(creatureUndead)) {
+                t.attackSkill+=set.undead;
+                t.defenseSkill+=set.undead;
+                t.speed+=set.undead;
+            }
+            int flat=set.vitality+(a.Is(creatureAlive) ? set.living : 0);
+            if (set.novice && unsigned(t.level)<2)
+                flat+=1+t.level;
+            t.hitPoints=add(t.hitPoints,flat);
             if (r.health)
                 t.hitPoints=max(add(t.hitPoints,1),percent(t.hitPoints,100+r.health));
             // A Grandmaster Warrior improves commanders and the henchman.
@@ -145,6 +264,7 @@ void fieldTraining(combatManager& b,bool siege)
         field.capacity=add(add(r.heal,percent(total,2)),officerTent(side));
         field.capacity=add(add(field.capacity,r.machines.reserve),percent(total,r.machines.recovery));
     }
+    equipSets(b);
 }
 
 static void fire(combatManager& b,int side,int damage)
@@ -195,21 +315,32 @@ void trainingRound(combatManager& b)
     }
 }
 
-int attackBonus(const army* a,int damage,bool simulated)
+int attackBonus(const army* a,const army* target,int damage,bool simulated)
 {
     if (!advancedClasses() || !a || damage<=0)
         return damage;
     const hero* h=a->get_controller();
     const BattleTrainingResult* stats=fieldBonuses(h);
+    const BattleTrainingResult* defense=unitEffects(target);
+    if (defense && !simulated && defense->sets.dodge && SRandom(1,100)<=defense->sets.dodge)
+        return 0;
+    int block=defense ? defense->sets.shield : 0;
     if (!stats)
-        return damage;
+        return max(0,damage-block);
     if (a->iLuckStatus>0)
         damage=percent(damage,100+rates(skillRank(h,eSecSkillLuck)).luckDamage);
     if (a->Is(creatureMorale))
         damage=percent(damage,100+rates(skillRank(h,eSecSkillLeadership)).moraleDamage);
-    if (!simulated && stats->critical && SRandom(1,100)<=stats->critical)
-        damage=percent(damage,stats->criticalDamage);
-    return damage;
+    int chance=stats->critical-(defense ? defense->sets.diminish : 0);
+    int power=stats->criticalDamage-(defense ? defense->sets.ward : 0);
+    if (!simulated && chance>0 && SRandom(1,100)<=chance)
+        damage=percent(damage,max(100,power));
+    if (unitAvailable(a->armyType)) {
+        damage=add(damage,stats->sets.flat);
+        if (target && !target->Is(creatureImmuneToFireSpells))
+            damage=add(damage,stats->sets.flame);
+    }
+    return max(0,damage-block);
 }
 
 int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool* critical)
@@ -227,9 +358,16 @@ int trainedMagic(const hero* caster,const hero* target,int spell,int damage,bool
             rank=max(rank,skillRank(caster,eSecSkillSchoolOfFireMagic+i));
     if (rank>3)
         damage=percent(damage,rank==4 ? 110 : 125);
-    if (source->spellCrit && SRandom(1,100)<=source->spellCrit) {
+    const SetEffects& set=source->sets;
+    int bonus=set.power+(spell<70 ? set.spell[spell] : 0);
+    if (school&eSchoolFire) bonus+=set.fire;
+    if (school&eSchoolEarth) bonus+=set.earth;
+    damage=percent(damage,100+bonus);
+    int chance=source->spellCrit-(defending ? defending->sets.diminish : 0);
+    int power=source->spellCritDamage-(defending ? defending->sets.ward : 0);
+    if (chance>0 && SRandom(1,100)<=chance) {
         *critical=true;
-        damage=percent(damage,max(100,source->spellCritDamage-resist));
+        damage=percent(damage,max(100,power-resist));
     }
     return percent(damage,100-min(resist,100));
 }

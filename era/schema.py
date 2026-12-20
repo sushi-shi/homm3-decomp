@@ -1155,7 +1155,8 @@ event("CareerRates",dict(rank=advanced),dict(
     teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
 adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
         human=bool, specialty=Range(-1,27), career=career, worn=Array(bool,171),
-        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock)
+        primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
+        victories=Array(stat,3))
 event("CareerVisit",dict(leader=adventurer, object=integer, stat=Range(0,3),
                          roll=Range(0,99), medals=Range(0,7)),
       dict(extra=Range(0,9), medals=Range(0,7), offer=bool, text=Text(310)))
@@ -1179,13 +1180,19 @@ workEffects=record("EngineeringEffects", efficiency=Range(0,2000), defense=stat,
         life=stat, firstSpeed=Range(0,2), shooter=stat, extraHealth=stat, healing=amount,
         recovery=amount, supply=amount, doubleTent=bool, extraTurn=bool, mana=stat, morale=Range(0,100),
         burn=Range(0,100), reserve=amount, gains=bool)
+setEffects=record("SetEffects", power=stat, fire=stat, earth=stat, flat=stat, flame=stat,
+        spell=Array(stat,70), diminish=stat, ward=stat, speed=stat, slow=stat, vitality=stat,
+        dodge=Range(0,100), penalty=stat, enemyMorale=stat, enemyLuck=stat, fearless=bool,
+        bless=bool, curse=bool, mirror=bool, extras=Range(0,100), doubleCast=Range(0,100),
+        poison=bool, champion=bool, uncapped=bool, living=stat, undead=stat, novice=bool,
+        shield=stat, turns=stat, element=Range(0,4), reflect=Range(0,3))
 event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bool, round=integer, plan=workshopPlan,
                             luck=integer, morale=integer, roll=Array(Range(0,65535),8)),
       dict(attack=stat, defense=stat, health=stat, speed=Range(0,20), minDamage=stat, maxDamage=stat,
            ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
            volley=amount, bolt=amount, shots=Range(0,20), ballista=amount, machineLife=stat,
            heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat,
-           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148), machines=workEffects))
+           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148), machines=workEffects, sets=setEffects))
 
 
 officerClass = Range(0,29)
@@ -1250,6 +1257,12 @@ event("Treatment",dict(plan=workshopPlan, amount=stock, hp=stock, total=stock, l
                        tier=integer, rolls=Array(Range(0,99),3)),
       dict(extra=amount, reward=amount, improve=Range(-1,4)))
 event("MachineTravel",dict(supply=mastery),dict(movement=stat))
+
+
+event("Ensemble",dict(worn=Array(bool,171), item=Range(0,170), equip=bool, inspect=bool),
+      dict(stats=Array(Range(-50,50),4), pieces=Array(Range(0,170),6), text=Text(360)))
+event("RelicReward",dict(leader=adventurer, claimed=Range(0,511), roll=Array(Range(0,99),3)),
+      dict(relic=Range(-1,169), victories=Array(stat,3), text=Text(180)))
 
 
 def cpp_type(t):

@@ -3,13 +3,14 @@
 local api = require("./api")
 local upgrades = require("./ac_workshop_data")
 local skills = require("./ac_data").skills
+local relics = require("./ac_relics")
 local machines={"Ballista","Ammo Cart","First Aid Tent","All machines"}
 local resources={"Wood","Mercury","Ore","Sulfur","Crystal","Gems","Gold"}
 local ranks={"Basic","Advanced","Expert","Master","Grandmaster"}
 
 local function shots(h: api.Adventurer,plan: api.Engineering): (number, number)
     local ss,id=h.career.skills,h.hero
-    local rate=100+5*ss[10]+plan.maintained+plan.resisted
+    local rate=100+5*ss[10]+plan.maintained+plan.resisted+relics.efficiency(h)
     for i=0,23 do
         local n=plan.levels[i]
         if n>0 then rate+=upgrades[i].levels[n].efficiency end

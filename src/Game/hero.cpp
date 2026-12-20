@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_relics.h"
 #include "era_engineering.h"
 #include "era_career.h"
 #include "era_human_ai.h"
@@ -4486,6 +4487,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
             + Era::artifactBonus(artifact.type, skill) + Era::gearBonus(artifact.type,skill)
             + (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
 
+    Era::ensemble(this,slot,artifact.type,true);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4534,6 +4536,7 @@ void hero::remove_artifact(TArtifactSlot slot)
             -g_artifactPrimarySkillBonuses[artifact.type][skill]
             - Era::artifactBonus(artifact.type, skill) - Era::gearBonus(artifact.type,skill)
             - (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
+    Era::ensemble(this,slot,artifact.type,false);
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4999,6 +5002,8 @@ float hero::GetEagleEyeChance() const
         { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[SSLevel[eSecSkillEagleEye]];
     factor = Era::skillPercent(this,eSecSkillEagleEye,factor);
+    if (Era::eagleSet(this))
+        factor=1.0f;
     if (SSLevel[eSecSkillEagleEye] > eMasteryNone) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillEagleEye)

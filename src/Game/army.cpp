@@ -109,7 +109,7 @@ army::~army()
 // Royal griffins use a large fixed count for unlimited retaliation.
 void army::set_retaliation_count()
 {
-    retaliationCount = 1 + Era::extraCounters(*this) + Era::commanderRetals(this) + Era::monsterCounters(armyType);
+    retaliationCount = 1 + Era::extraCounters(*this) + Era::commanderRetals(this) + Era::monsterCounters(armyType) + Era::moreCounters(this);
     if (armyType == eCreatureGriffin)
         retaliationCount++;
     if (armyType == eCreatureRoyalGriffin)
@@ -423,6 +423,7 @@ void army::SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
             luck += ownerGroup->GetLuck(
                 ownerHero, ownerTown, otherHero, otherGroup, false, false);
         }
+        luck=Era::battleSpirit(ownerHero,otherHero,luck,true);
         if (spellInfluence[eSpellFortune])
             luck += fortuneBonus;
         if (spellInfluence[eSpellMisfortune])
@@ -457,6 +458,7 @@ void army::SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                 ownerHero, ownerTown, otherHero, otherGroup, false,
                 hasAngelicAlliance, false);
         }
+        morale=Era::battleSpirit(ownerHero,otherHero,morale,false);
         if (spellInfluence[eSpellMirth])
             morale += mirthBonus;
         if (spellInfluence[eSpellSorrow])
@@ -1177,7 +1179,7 @@ void army::range_attack()
         Turn(true);
     }
     range_attack(target);
-    if (Is(creatureTwoAttacks) && !eraManeuver && target->numTroops > 0)
+    if (!eraManeuver && target->numTroops>0 && (Is(creatureTwoAttacks) || Era::extraStrike(this)))
         range_attack(target);
     if (armyType == eCreatureBallista && target->numTroops > 0 && get_controller()) {
         int base=get_controller()->SSLevel[eSecSkillBattlefieldBallistics]>eMasteryBasic ? 2 : 1;
@@ -1738,8 +1740,8 @@ void army::do_attack(int direction)
     }
     armyToAttack->residualBlindness = false;
     armyToAttack->residualParalyze = false;
-    if (Is(creatureTwoAttacks) && armyToAttack->numTroops > 0 && !Is(creatureShootingArmy)
-        && !IsIncapacitated() && numTroops > 0) {
+    if (armyToAttack->numTroops > 0 && !Is(creatureShootingArmy) && !IsIncapacitated()
+        && numTroops>0 && (Is(creatureTwoAttacks) || Era::extraStrike(this))) {
         GameTime::Delay(static_cast<int>(
             150.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         do_attack(armyToAttack, direction);
@@ -1865,7 +1867,7 @@ void army::CheckLuck()
         if (!gpCombatManager->IsQuickCombat())
             gpCombatManager->SpellEffect(eSpellEffectMisfortune, this, 100, false);
     }
-    if (iLuck > 0 && SRandom(1, 24) <= Era::fortune(iLuck)) {
+    if (iLuck > 0 && SRandom(1, 24) <= Era::lucky(this,iLuck)) {
         iLuckStatus = 1;
         if (!gpCombatManager->IsQuickCombat()) {
             launch_sample("goodluck.82m");
@@ -2214,7 +2216,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     int bonus = 0;
     // Jousting adds 5% per hex traveled. Pikemen and Halberdiers are immune.
     if ((armyType == eCreatureCavalier
-         || armyType == eCreatureChampion || Era::commanderCharge(this))
+         || armyType == eCreatureChampion || Era::commanderCharge(this) || Era::champion(this))
         && defender->armyType != eCreaturePikeman
         && defender->armyType != eCreatureHalberdier)
         bonus += distance * 0.05 * baseDamage;

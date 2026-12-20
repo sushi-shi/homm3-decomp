@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_relics.h"
 #include "era_engineering.h"
 #include "era_field_training.h"
 #include "era_career.h"
@@ -988,6 +989,7 @@ void combatManager::FreeIcons()
 // adds two towers with half as many archers each, rounded up.
 void combatManager::LoadArmies(bool is_surrounded)
 {
+    Era::clearTraining();
     Era::resetRanks();
     // A formation maps the occupied slots to starting rows.
     // A surrounded army uses fixed hexes instead. With seven stacks,
@@ -1134,6 +1136,7 @@ void combatManager::LoadArmies(bool is_surrounded)
 // to be stopped here.
 void combatManager::FreeArmies()
 {
+    Era::clearTraining();
     gpSoundManager->StopAllSamples(1);
 }
 
@@ -1695,7 +1698,7 @@ int combatManager::CheckApplyBadMorale(int group, int index)
 
 bool combatManager::check_fear(army* selected)
 {
-    if (selected->Is(creatureNoMorale))
+    if (selected->Is(creatureNoMorale) || Era::fearless(selected))
         return false;
     if (selected->armyType == eCreatureAzureDragon)
         return false;
@@ -3665,8 +3668,11 @@ void combatManager::LearnSpellFromEagleEye(int side)
         SpellID spell = *x;
         if (Heroes[side]->IsWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
-                <= Heroes[side]->SSLevel[eSecSkillWisdom] + 2)
+                <= Heroes[side]->SSLevel[eSecSkillWisdom] + 2) {
+            if (Era::eagleSet(Heroes[side]) && !Heroes[side]->is_in_spellbook(spell))
+                Heroes[side]->AdjustPrimarySkill(2,1);
             Heroes[side]->AddSpell(spell);
+        }
     }
 }
 
