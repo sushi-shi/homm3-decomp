@@ -95,7 +95,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool, policy=polic
            undead=bool, dragon=bool, king=bool))
 event("HillFort", dict(creature=creatureId, policy=policy), dict(upgrade=creatureId, free=bool))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
-                          id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
+                          id=integer, rank=integer, ability=integer, subject=integer, scholars=bool, difficulty=Range(0, 4)),
       dict(text=Text(2048)))
 event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
                      vitality=bool, life=bool, lifeblood=bool, elixir=bool),
@@ -1068,7 +1068,8 @@ def generate():
     header.extend(["    eventCount", "};", "bool handles(Event);",
                    "bool dispatch(Event, const void*, unsigned, void*, unsigned);", *methods])
     metadata.append("};")
-    sdk.extend(["}", "", "return {}"])
+    sdk.extend(["}", "", "-- Disabled modules are absent. An enabled module may have setting zero.",
+                "local profile: {[string]: number?} = {}", "return { profile = table.freeze(profile) }"])
     manifest = "\n".join(header + metadata + sdk).encode()
     version = hashlib.sha256(manifest).hexdigest()[:8]
     # Keep a readable compatibility marker in each binary for offline bundling.

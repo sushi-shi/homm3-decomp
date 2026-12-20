@@ -169,7 +169,7 @@ Mods/WoG Scripts/Data/s/26 wog - mirror of the home-way.erm	d7c172dedb147f64c12b
 Mods/WoG Scripts/Data/s/27 wog - enhanced commanders.erm	22fdbaa30b6e107d0bdc7d1b17f4fc4032aace19	ported	wog_enhanced_commanders	-
 Mods/WoG Scripts/Data/s/28 wog - enhanced monsters.erm	c56d2c37a7cb9061966974fca58e6ee507d15144	ported	wog_enhanced_monsters	-
 Mods/WoG Scripts/Data/s/29 wog - henchmen.erm	36269052f28611330fc738482d2674f5ffdcf52c	ported	wog_henchmen	-
-Mods/WoG Scripts/Data/s/3 wog - secondary skill text.erm	b9d62878bfcb1407d777943d2d2c81b371609782	pending	-	-
+Mods/WoG Scripts/Data/s/3 wog - secondary skill text.erm	b9d62878bfcb1407d777943d2d2c81b371609782	ported	wog_skill_text	Profile-aware skill and artifact descriptions, optional compact mode.
 Mods/WoG Scripts/Data/s/30 wog - enhanced secondary skills.erm	3e61864ed291b7806d9c02229a334673c3722a74	ported	wog_artillery	Options 201 to 214. Also wog_eagle_eye_ii, wog_estates_i, wog_first_aid, wog_learning_ii, wog_luck, wog_mysticism_ii, wog_navigation, wog_pathfinding, wog_resistance_ii, wog_scholar, wog_scouting_ii, wog_sorcery_ii, wog_armorer.
 Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	ported	wog_creature_relationships	-
 Mods/WoG Scripts/Data/s/32 wog - berserker flies.erm	43634b171515ea26400c7d6c55ad929a611a9584	ported	wog_berserker_flies	-

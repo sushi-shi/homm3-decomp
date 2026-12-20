@@ -56,6 +56,8 @@ with tempfile.TemporaryDirectory() as work:
         "r.bonuses[0] = nil",
         "r.bonuses[8] = {}",
         "e.players[0].human = false",
+        'require("./api").profile.wog_first_money = 0',
+        'require("./api").profile = {}',
         "r.bonuses[0].gold = 1; error('stop')",
         "while true do end",
         "local s = string.rep('0123456789', 1000000)",

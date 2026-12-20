@@ -193,6 +193,7 @@ export type Description = {
     read ability: number,
     read subject: number,
     read scholars: boolean,
+    read difficulty: number,
 }
 
 export type DescriptionResult = {
@@ -4232,4 +4233,6 @@ export type Handlers = {
     onScoutStep: ((event: ScoutStep, result: ScoutStepResult, setting: number) -> ())?,
 }
 
-return {}
+-- Disabled modules are absent. An enabled module may have setting zero.
+local profile: {[string]: number?} = {}
+return { profile = table.freeze(profile) }

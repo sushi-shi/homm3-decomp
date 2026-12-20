@@ -3262,6 +3262,45 @@ def field_skills(vm,ref,rng,cases):
             assert all(not f or e.live[j] for j,f in enumerate(r.fortune))
 
 
+def skill_text(vm,ref,rng,cases):
+    script,=ref.sources("wog_skill_text")
+    rows={int(line[:6])-175000:line.split(b"\t")[1]
+          for line in script.with_suffix(".ert").read_bytes().split(b"\r\n") if line}
+    def label(skill,rank,kind=2,difficulty=0):
+        result=vm.send("Description",records["Description"](kind=kind,id=skill,rank=rank,
+                       difficulty=difficulty),text=b"Original")
+        assert len(result.text)<512
+        return result.text
+    for first,second in itertools.product((0,1),repeat=2):
+        profile=["wog_skill_text 0"]
+        if first:
+            profile+=["wog_eagle_eye_i","wog_artifact_boost"]
+        if second:
+            profile+=["wog_eagle_eye_ii","wog_enhanced_artifacts"]
+        for reverse in [False,True]:
+            with vm.profile(*(profile[::-1] if reverse else profile)):
+                code=first+2*second
+                assert label(11,0)==(rows[0] if code else b"Original")
+                for level in range(1,4):
+                    assert label(11,level)==(rows[3*(code-1)+level] if code else b"Original")
+                assert label(56,0,1)==(rows[[0,263,288,312][code]] if code else b"Original")
+                for difficulty in range(1,5):
+                    units=[0,1000,500,250,100][difficulty]
+                    assert (str(units*100).encode() in label(65,0,1,difficulty))==bool(first)
+                assert label(1,3)==b"Original"
+    with vm.profile("wog_skill_text 1","wog_estates_ii 63","wog_scouting_ii","wog_espionage 0"):
+        for i,base in enumerate([109,115,118,121,131,134,140,143,146,155,161,164,173,176,
+                                 185,188,191,194,197,203,209,215,224,227,233,236,245,254]):
+            assert label(i,0)==b"Original"
+            for j in range(3):
+                text=rows[base+j]
+                if i==3:
+                    text+=rows[127+j]+rows[130]
+                if i==13:
+                    text+=rows[182+j].replace(b"%Y"+str(27-j).encode(),str(63//(4>>j)).encode())
+                assert label(i,j+1)==text,(i,j)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3345,6 +3384,7 @@ def main():
         sorcery(vm,ref,rng,args.cases)
         practice(vm,ref,rng,args.cases)
         field_skills(vm, ref, rng, args.cases)
+        skill_text(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

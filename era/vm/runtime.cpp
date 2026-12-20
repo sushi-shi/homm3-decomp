@@ -136,6 +136,7 @@ std::vector<Instance> readProfile(const char* path, Pack& pack)
 
 struct Module {
     const Pack& pack;
+    const std::vector<Instance>& selected;
     Instance mod;
     std::array<int, eventCount> handlers{};
     std::vector<int> imports;
@@ -145,8 +146,8 @@ struct Module {
     // Keep the budget alive until after lua_close has freed the VM heap.
     std::unique_ptr<lua_State, decltype(&lua_close)> vm{nullptr, &lua_close};
 
-    Module(const Pack& pack, Instance instance, size_t& total)
-        : pack(pack), mod(instance), imports(pack.size()), total(total) {}
+    Module(const Pack& pack, const std::vector<Instance>& selected, Instance instance, size_t& total)
+        : pack(pack), selected(selected), mod(instance), imports(pack.size()), total(total) {}
 
     const Source& source() const { return pack[mod.index]; }
 
@@ -188,6 +189,18 @@ struct Module {
         lua_call(L, 0, 1);
         if (!lua_istable(L, -1))
             luaL_error(L, "%s must return a table", src.name.c_str());
+        // The SDK exposes settings as data. Each VM owns its own immutable
+        // snapshot, including modules initialized later in the profile.
+        if (src.library && src.name == "api") {
+            auto& m = self(L);
+            lua_createtable(L, 0, int(m.selected.size()));
+            for (const auto& entry : m.selected) {
+                lua_pushinteger(L, entry.setting);
+                lua_setfield(L, -2, m.pack[entry.index].name.c_str());
+            }
+            lua_setreadonly(L, -1, true);
+            lua_setfield(L, -2, "profile");
+        }
         lua_setreadonly(L, -1, true);
     }
 
@@ -307,14 +320,15 @@ int dispatchEvent(lua_State* L)
 
 struct Runtime {
     Pack pack;
+    const std::vector<Instance> selected;
     size_t used = 0;
     std::vector<std::unique_ptr<Module>> modules;
     std::array<std::vector<Module*>, eventCount> listeners;
 
-    Runtime(const char* files, const char* profile) : pack(readPack(files))
-    {
-        for (auto active : readProfile(profile, pack)) {
-            auto m = std::make_unique<Module>(pack, active, used);
+    Runtime(const char* files, const char* profile)
+        : pack(readPack(files)), selected(readProfile(profile, pack)) {
+        for (auto active : selected) {
+            auto m = std::make_unique<Module>(pack, selected, active, used);
             m->start();
             for (int i = 0; i < eventCount; ++i)
                 if (m->handlers[i])

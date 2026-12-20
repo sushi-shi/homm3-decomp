@@ -871,6 +871,14 @@ static void checkSites()
     }
     check(!Era::setTeams(teams,2), "empty coalition rejected");
     teams[0] = 1;
+    // Guard both sides of the 36 x 36 surface while testing unplaced heroes.
+    static unsigned short layers[3][36*36];
+    unsigned short* surface=mapExtra;
+    mapExtra=layers[1];
+    gpGame->SetVisibility(1,1,-1,0,3,false);
+    gpGame->SetVisibility(1,1,1,0,3,false);
+    mapExtra=surface;
+    check(!layers[0][37] && !layers[2][37],"off-map heroes reveal no tiles");
     check(Era::setTeams(teams,2) && gpGame->sMapHeader.numTeams == 2 &&
           gpGame->GetTeamMask(0) == 1 && gpGame->GetTeam(5) == 0,
           "replace default teams without dead allies");
@@ -3198,6 +3206,17 @@ static void checkFieldSkills()
     check(staff.sMonInfo.attackSkill==before+3,"Navigation strengthens the ship's crew");
 }
 
+static void checkTooltips()
+{
+    const char* text=akSSkillTraits[eSecSkillEagleEye].m_levelDescriptions[0];
+    check(strstr(text,"counter enemy beneficial spell")!=NULL &&
+          strstr(text,"10%")!=NULL,"Eagle Eye compact description includes the counterspell option");
+    check(strstr(akSSkillTraits[eSecSkillEstates].m_levelDescriptions[0],"+18 Gold")!=NULL,
+          "Estates description reads the enabled module's gold scale");
+    check(strstr(akArtifactTraits[eArtifactBirdOfPerception].m_description,"Royal Griffins")!=NULL,
+          "enhanced artifact text reaches the game table");
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3217,6 +3236,7 @@ int __cdecl main(int argc, char** argv)
     TTextResource text("GENRLTXT.TXT", rows.size(), rows.c_str());
     GameText = &text;
     gpGame = new game;
+    static TSpellTraits originals[kNumSpellsAndCreatureEffects];
     bool data = GetFileAttributesA("Tables\\crtraits.txt") != (DWORD)-1;
     if (data) {
         ResourceManager::SetPath(".\\Tables\\");
@@ -3226,6 +3246,21 @@ int __cdecl main(int argc, char** argv)
         check(InitializeArtifactTraitsTable(), "artifacts");
         check(InitializeSSkillTraitsTable(), "skills");
         check(InitializeSpellTraitsTable(), "spells");
+        bool validSpells=true;
+        for (int spell=0; spell<kNumSpellsAndCreatureEffects; ++spell) {
+            const TSpellTraits& info=akSpellTraits[spell];
+            if (info.m_level<0 || info.m_level>5) {
+                printf("spell %d level %d\n",spell,info.m_level);
+                validSpells=false;
+            }
+            for (int town=0; town<kNumTownTypes; ++town)
+                if (unsigned(info.m_townGetsItChance[town])>100) {
+                    printf("spell %d town %d chance %d\n",spell,town,info.m_townGetsItChance[town]);
+                    validSpells=false;
+                }
+        }
+        check(validSpells,"spell data fits the script interface");
+        memcpy(originals,akSpellTraits,sizeof(originals));
         check(initialize_ballistics_table(), "movement table");
         check(InitializeHeroClassTraitsTable(), "class traits");
         check(InitializeHeroTraitsTable(), "hero traits");
@@ -3307,6 +3342,8 @@ int __cdecl main(int argc, char** argv)
     }
     Era::endScenario();
     if (data)
+        check(memcmp(originals,akSpellTraits,sizeof(originals))==0,"restore the complete spell table after a scenario");
+    if (data)
         check(akCreatureTypeTraits[eCreaturePixie].growthRate == 20 &&
               akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownNeutral, "restore creature traits");
     check(Era::terrainCost(0, 0, 100) == 100 &&
@@ -3352,6 +3389,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_sorcery\n",checkSorcery);
     if (data) testProfile("wog_eagle_eye_i\nwog_scouting_i\nwog_learning_i\nwog_resistance_i\nwog_tactics\nwog_estates_i\nwog_learning_ii\nwog_scholar\n",checkSkillMorning);
     if (data) testProfile("wog_armorer\nwog_sorcery_ii\nwog_resistance_ii\nwog_pathfinding\nwog_navigation\nwog_luck\nwog_mysticism_ii\nwog_eagle_eye_ii\nwog_artillery\nwog_first_aid\nwog_scouting_ii\n",checkFieldSkills);
+    if (data) testProfile("wog_skill_text 1\nwog_eagle_eye_ii\nwog_estates_ii 75\nwog_artifact_boost\n",checkTooltips);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

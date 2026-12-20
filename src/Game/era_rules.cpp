@@ -88,7 +88,8 @@ static void replaceText(const char*& target, const char* text)
 static void description(const char*& target, int kind, int id, int rank = 0,
                         int ability = -1, int subject = -1)
 {
-    Description e = { kind, id, rank, ability, subject, handles(onScholar) };
+    Description e = { kind, id, rank, ability, subject, handles(onScholar),
+                      gpGame ? gpGame->sSetup.difficulty : 0 };
     DescriptionResult r = {0};
     const char* source = target ? target : "";
     if (strlen(source) >= sizeof(r.text))
