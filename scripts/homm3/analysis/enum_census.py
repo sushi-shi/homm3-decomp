@@ -1278,11 +1278,24 @@ def main(argv=None) -> int:
     parser.add_argument("--context", metavar="TEXT", action="append", default=[],
                         help="print the resolved contexts whose declaration contains TEXT, "
                              "with every block, constant and literal that meets them")
+    parser.add_argument("--by-value", action="store_true",
+                        help="map enumerators, constants and macros by integer value")
+    parser.add_argument("--value", action="append", type=constants._parse_value, default=[],
+                        help="show one integer in the value map (repeatable)")
+    parser.add_argument("--duplicates", action="store_true",
+                        help="show values named in more than one domain")
     args = parser.parse_args(argv)
+    map_values = args.by_value or args.value or args.duplicates
+    if map_values and (args.context or args.show or args.rewrite or args.apply
+                       or args.blocked or args.extend_ledger or args.decide):
+        parser.error("choose either a value map or block operations")
     root = Path(common.HOMM3_DIR)
     if args.resolve and enum_contexts.resolve(root, args.jobs):
         print("[enums] --resolve failed", file=sys.stderr)
         return 2
+    if map_values:
+        from homm3.analysis import enum_values
+        return enum_values.run(root, args)
     census = build(root, use_cache=not args.no_cache)
     if census.joined and (census.joined.facts.stale or census.joined.facts.missing):
         facts = census.joined.facts
