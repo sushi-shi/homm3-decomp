@@ -166,8 +166,7 @@ static int GameTypeWindowHandler(message& msg)
                 break;
             }
             if (helpIndex >= 0)
-                NormalDialog(gNewGameHelp[helpIndex].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gNewGameHelp[helpIndex].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         if (msg.codeX == widget::WIDGET_DESELECT) {

@@ -310,9 +310,8 @@ bool SaveValid(const char* filename)
     bool exitFlag = false;
 
     if (get_available_disk_space() < 0x100000) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
     memset(tempText, 0, sizeof(tempText));
@@ -322,8 +321,7 @@ bool SaveValid(const char* filename)
         gpWindowManager->dialogReturn = DIALOG_RETURN_ACCEPT;
         if (SavedGameExists(tempText)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT], tempText);
-            NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_YESNO);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
             strcpy(saved_game_filename, tempText);
@@ -3630,7 +3628,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                             g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                                 : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NORMAL_DIALOG_DEFAULT);
                 }
                 return;
             }
@@ -3644,7 +3642,7 @@ void TSingleSelectionWindow::SetupAdvancedOptions()
                             g_installedGameContext == GAME_CONTEXT_AB
                                 ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                                 : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NORMAL_DIALOG_DEFAULT);
                 }
                 return;
             }
@@ -5450,19 +5448,16 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     case RANDOM_MAP_OK:
         return true;
     case RANDOM_MAP_OPEN_FAILED:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_RANDOM_MAP_FILE_CREATE_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_FILE_CREATE_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         break;
     case RANDOM_MAP_WRITE_FAILED:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_RANDOM_MAP_FILE_WRITE_ERROR],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_FILE_WRITE_ERROR],
+                     NORMAL_DIALOG_DEFAULT);
         break;
     case RANDOM_MAP_GENERATION_FAILED:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_RANDOM_MAP_GENERATION_FAILED],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_GENERATION_FAILED],
+                     NORMAL_DIALOG_DEFAULT);
         break;
     }
     return false;
@@ -5759,8 +5754,7 @@ int TSingleSelectionWindow::OnWidgetDeselect(message& msg,
     case const_create_map: {
         if (make_random_map(getRandomMapName().c_str()))
             NormalDialog((*GameText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         break;
     }
 
@@ -6188,8 +6182,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
 
     if (loadGameMode && notifyNoSaved) {
         notifyNoSaved = false;
-        NormalDialog((*GameText)[GENERAL_TEXT_NO_SAVED_GAMES],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_NO_SAVED_GAMES], NORMAL_DIALOG_DEFAULT);
         GetWidget(BEGIN_ID)->enable(false);
         DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->Update();
@@ -6498,18 +6491,15 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             DestroyMsg(pNetMsg);
             RemoteCleanup();
             cancel = true;
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_HOST_LAUNCHED_WITHOUT_PLAYER],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_HOST_LAUNCHED_WITHOUT_PLAYER],
+                         NORMAL_DIALOG_DEFAULT);
             return true;
         }
         if (OnGameTransmitInitMsg(pNetMsg)) {
             DestroyMsg(pNetMsg);
             return true;
         }
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
         break;
     }
@@ -6519,9 +6509,8 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_SET_AS_HOST:
         if (gbNoCDRom) {
             RemoteCleanup();
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_HOST_LEFT_GAME_CD_REQUIRED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_HOST_LEFT_GAME_CD_REQUIRED],
+                         NORMAL_DIALOG_DEFAULT);
             cancel = true;
             return true;
         }
@@ -6608,9 +6597,7 @@ bool TSingleSelectionWindow::HandleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     }
     case RS_SESSION_LOST:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
         break;
     case RS_BAD_VERSION:
@@ -7615,7 +7602,7 @@ bool TSingleSelectionWindow::OnBeginGame()
                     g_installedGameContext == GAME_CONTEXT_AB
                         ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                         : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return false;
         }
     } else {
@@ -7627,7 +7614,7 @@ bool TSingleSelectionWindow::OnBeginGame()
                     g_installedGameContext == GAME_CONTEXT_AB
                         ? (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE]
                         : (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH]).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return false;
         }
     }
@@ -7637,24 +7624,21 @@ bool TSingleSelectionWindow::OnBeginGame()
         return false;
 
     if (SelectionHeaders.size() == 0 && !m_randomMapSelected) {
-        NormalDialog((*GameText)[GENERAL_TEXT_NO_MAPS_TO_PLAY],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_NO_MAPS_TO_PLAY], NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
     CNetPlayerHandlerPlayer* player = GetThisPlayer();
     if (!loadGameMode && player->m_playerPos == -1) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_MULTIPLAYER_POSITION_REQUIRED],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_MULTIPLAYER_POSITION_REQUIRED],
+                     NORMAL_DIALOG_DEFAULT);
         return false;
     }
 
     if (IsMultiPlayer()) {
         if (netPlayerHandler.GetPlayerCount(true) < 2) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_MULTIPLAYER_REQUIRES_TWO_PLAYERS],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_MULTIPLAYER_REQUIRES_TWO_PLAYERS],
+                         NORMAL_DIALOG_DEFAULT);
             return false;
         }
     }
@@ -8440,8 +8424,9 @@ bool TSingleSelectionWindow::OnBadVersionMsg(CNetMsg* pNetMsg)
     RemoteCleanup();
     CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
     sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
-    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
-                 -1, 0);
+    // 20000 is the x coordinate. The box would run off the screen,
+    // so CalculateNormalDialogSize centers it.
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1);
     return true;
 }
 
@@ -8457,8 +8442,7 @@ void TSingleSelectionWindow::OnDeleteFile()
         return;
     char* fileName = SelectionHeaders[currentMap].m_setup.cFilename;
     sprintf(gText, (*GameText)[GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT], fileName);
-    NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
-                 -1, 0);
+    NormalDialog(gText, NORMAL_DIALOG_YESNO);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;
     chdir("games");

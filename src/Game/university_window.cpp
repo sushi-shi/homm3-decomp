@@ -52,8 +52,7 @@ bool type_university_skill_button::handle_click(
     if (down_click) {
         if (right_click) {
             NormalDialog(akSSkillTraits[m_skill].m_levelDescriptions[0],
-                         NORMAL_DIALOG_POPUP,
-                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_POPUP);
             return true;
         }
 
@@ -340,19 +339,19 @@ void type_university_window::skill_click(TSecondarySkill skill)
     unsigned int i;
 
     if (current_hero->SSLevel[skill] > 0) {
-        NormalDialog((*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL], NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL],
+                     NORMAL_DIALOG_DEFAULT);
         return;
     }
     if (akHeroClassTraits[current_hero->hero_class]
             .m_gainSecondarySkillChance[skill] == 0) {
-        NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL], NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL],
+                     NORMAL_DIALOG_DEFAULT);
         return;
     }
     if (current_hero->numSSs == kNumSecSkillsPerHero) {
-        NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS], NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS],
+                     NORMAL_DIALOG_DEFAULT);
         return;
     }
 
@@ -414,8 +413,7 @@ DC_LOC(433, 16)
 int type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
-                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP);
         return 1;
     }
 
@@ -439,8 +437,7 @@ DC_LOC(457, 12)
 int type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
-                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP);
         return 1;
     }
 
@@ -471,7 +468,7 @@ int type_university_window::purchase_click(message& msg)
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
         NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
-                     RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);
+                     RES_SECONDARY_SKILL, skill * 3 + 3);
         return 1;
     }
 

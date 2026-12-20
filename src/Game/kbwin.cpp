@@ -231,8 +231,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_CLOSE:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
-                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(hwnd);
@@ -316,7 +315,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                         "65536\xc9\xab\xc4\xa3\xca\xbd. "
                         "\xd4\xda\xcd\xe6\xd5\xe2\xb8\xf6\xd3\xce\xcf\xb7\xd6\xae\xc7\xb0"
                         "\xd7\xc0\xc3\xe6\xb1\xd8\xd0\xeb\xc7\xd0\xbb\xbb\xb5\xbd\xb4\xcb\xc4\xa3\xca\xbd\xa1\xa3"),
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_DEFAULT);
             break;
         default:
             return HandleAppSpecificMenuCommands(command);

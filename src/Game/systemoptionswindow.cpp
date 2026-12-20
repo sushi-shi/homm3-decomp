@@ -339,8 +339,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gSystemOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     }
     else if (msg.id == MESSAGE_KEY_DOWN)
@@ -369,9 +368,8 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                 || msg.codeY == TMainMenu::MAIN_MENU_ID
                 || msg.codeY == TMainMenu::QUIT_ID)
             {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                             NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = true;
             }
@@ -472,7 +470,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     {
                         NormalDialog(
                             (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.musicOn = msg.codeY - MUSIC_VOLUME_0_ID;
@@ -508,8 +506,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     {
                         NormalDialog(
                             (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                            -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.soundOn = msg.codeY - EFFECTS_VOLUME_0_ID;

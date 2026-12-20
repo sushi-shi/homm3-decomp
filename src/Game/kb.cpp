@@ -468,8 +468,7 @@ static void SetupCDRom()
         gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
         if (giTCPHostStatus)
-            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_CDROM_UNAVAILABLE], NORMAL_DIALOG_DEFAULT);
         gbNoCDRom = 1;
         break;
 
@@ -1000,7 +999,7 @@ int oldmain()
             if (!LobbyLaunchConnect()) {
                 RemoteCleanup();
                 NormalDialog((*GameText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
-                             1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_DEFAULT);
                 done = 1;
             } else if (pDPlay && pDPlay->IsHost()) {
                 VideoResume();
@@ -1494,8 +1493,8 @@ static int DoNewGame()
             if (!gpGame->NewMap(gpGame->sSetup.m_path,
                                 gpGame->sSetup.cFilename, NULL, GAME_TYPE_DEFAULT)) {
                 gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-                NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING], 1, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_TUTORIAL_MAP_MISSING],
+                             NORMAL_DIALOG_DEFAULT);
                 break;
             }
             IncProgressBar(true);
@@ -1953,36 +1952,28 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
     if (right_click) {
         switch (m_resource) {
         case RES_GOOD_LUCK:
-            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_NEUTRAL_LUCK:
-            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[1], NORMAL_DIALOG_POPUP);
             break;
         case RES_BAD_LUCK:
-            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cLuckInfo[2], NORMAL_DIALOG_POPUP);
             break;
         case RES_GOOD_MORALE:
-            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_NEUTRAL_MORALE:
-            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[1], NORMAL_DIALOG_POPUP);
             break;
         case RES_BAD_MORALE:
-            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(cMoraleInfo[2], NORMAL_DIALOG_POPUP);
             break;
         case RES_EXPERIENCE:
-            NormalDialog((*GameText)[GENERAL_TEXT_EXPERIENCE_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_EXPERIENCE_HELP], NORMAL_DIALOG_POPUP);
             break;
         case RES_MANA:
-            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_POINTS_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_POINTS_HELP], NORMAL_DIALOG_POPUP);
             break;
         case RES_ARTIFACT: {
             // The low word identifies the artifact. Scrolls carry their
@@ -1993,26 +1984,20 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
 
             if (artifact.type == eArtifactSpellScroll)
                 NormalDialog(artifact.get_description().c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             RES_SPELL, artifact.spell, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, artifact.spell);
             else
-                NormalDialog(artifact.get_description().c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP);
             break;
         }
         case RES_SPELL:
-            NormalDialog(akSpellTraits[m_qualifier].m_description[0],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(akSpellTraits[m_qualifier].m_description[0], NORMAL_DIALOG_POPUP);
             break;
         case RES_SECONDARY_SKILL: {
             int skill = m_qualifier / 3 - 1;
             int mastery = m_qualifier % 3;
 
             NormalDialog(akSSkillTraits[skill].m_levelDescriptions[mastery],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_POPUP);
             break;
         }
         case RES_PRIMARY_SKILL_ATTACK:
@@ -2020,8 +2005,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case RES_PRIMARY_SKILL_POWER:
         case RES_PRIMARY_SKILL_KNOWLEDGE:
             NormalDialog(gStatDesc[m_resource - RES_PRIMARY_SKILL_ATTACK],
-                         NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_POPUP);
             break;
         case WOOD:
         case MERCURY:
@@ -2031,8 +2015,7 @@ bool type_normal_dialog_frame::handle_click(bool down_click,
         case GEMS:
         case GOLD:
         case RES_SMALL_GOLD:
-            NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_RESOURCES_HELP], NORMAL_DIALOG_POPUP);
             break;
         }
         return true;
@@ -2223,21 +2206,21 @@ static void check_player_loss()
                 PlayerDead(i);
                 if (i == gpGame->GetLocalPlayerGamePos()) {
                     gbGoSolo = false;
-                    NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
-                                 -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED],
+                                 NORMAL_DIALOG_DEFAULT);
                 } else {
                     sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                             gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                 RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
+                                 RES_COLOR, i, const_no_resource, -1,
+                                 NORMAL_DIALOG_NO_SPECIAL, 5000);
                 }
             } else if (player->numTowns == 0) {
                 if (player->iDeathCountDown == -1) {
                     if (gpGame->IsLocalHuman(i) && i == giCurPlayer) {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT],
                                 gpGame->GetPlayerName(i));
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                     RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
                     }
                     player->iDeathCountDown = 7;
                 } else if (player->iDeathCountDown == 0) {
@@ -2250,8 +2233,7 @@ static void check_player_loss()
                         sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT],
                                 gpGame->GetPlayerName(i));
                     }
-                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                                 RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, i);
                 }
             } else {
                 player->iDeathCountDown = -1;
@@ -2424,8 +2406,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
         }
     case eVCNone:
@@ -2468,8 +2449,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2508,8 +2488,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2544,8 +2523,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2580,8 +2558,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2595,8 +2572,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                         defeatedHero->name);
                 if (!remoteCheck)
                     SendPlayerWon();
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2622,8 +2598,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2658,8 +2633,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2670,7 +2644,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 DATA_COMPGEN(
                     0x0067f7b8, allMonstersDefeatedText,
                     "\xc4\xe3\xcf\xfb\xc3\xf0\xc1\xcb\xd4\xda\xd5\xe2\xc6\xac\xcd\xc1\xb5\xd8\xc9\xcf\xcb\xc1\xc5\xb0\xb5\xc4\xcb\xf9\xd3\xd0\xb9\xd6\xce\xef\xa3\xa1"),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2680,7 +2654,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             NormalDialog(
                 DATA_COMPGEN(0x0067f798, survivedVictoryText,
                              "\xc4\xe3\xd6\xd5\xd3\xda\xbc\xe1\xb3\xd6\xb5\xbd\xc1\xcb\xd7\xee\xba\xf3\xa3\xa1"),
-                1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2709,8 +2683,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2739,8 +2712,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -2775,8 +2747,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             }
             if (!remoteCheck)
                 SendPlayerWon();
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
     default:
@@ -2846,8 +2817,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 } else {
                     SendPlayerLost();
                 }
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2872,8 +2842,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 } else {
                     SendPlayerLost();
                 }
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                             -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             }
         }
         break;
@@ -2886,8 +2855,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                 SendPlayerLost();
             bGameLost = 1;
             bShowedEndMessage = true;
-            NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT, -1, -1,
-                         -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_TIME_LIMIT_DEFEAT], NORMAL_DIALOG_DEFAULT);
         }
         break;
     }
@@ -2962,8 +2930,7 @@ void CheckEndGame(int bForceWin)
             CNormalWinMsg msg(gpGame->GetLocalPlayerGamePos());
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT, -1, -1,
-                     -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT);
     } else {
         int i;
         for (i = 0; i < kNumPlayers; i++)
@@ -3061,8 +3028,7 @@ void game::ShowMoraleInfo(hero* thisHero, int iMBType)
     else
         result += modifiers;
 
-    NormalDialog(result.c_str(), iMBType, -1, 28, icon, 0,
-                 -1, 0, -1, 0, -1, 0);
+    NormalDialog(result.c_str(), iMBType, -1, 28, icon, 0);
 }
 
 VA(0x004f3540, 0x14B)
@@ -3092,8 +3058,7 @@ void game::ShowLuckInfo(hero* thisHero, int iMBType)
     else
         strcat(gText, modifiers.c_str());
 
-    NormalDialog(gText, iMBType, -1, 28, icon, 0,
-                 -1, 0, -1, 0, -1, 0);
+    NormalDialog(gText, iMBType, -1, 28, icon, 0);
 }
 
 VA(0x004f3690, 0x2A2)
@@ -3176,8 +3141,7 @@ void FileError(const char* cBuf)
     char cTemp[500];
 
     sprintf(cTemp, (*GameText)[GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT], cBuf);
-    NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                 -1, 0);
+    NormalDialog(cTemp, NORMAL_DIALOG_DEFAULT);
 }
 
 VA(0x004f3ab0, 0x374)
@@ -4459,6 +4423,8 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             && !gbGoSolo)
         dialog_info.timeout = 0;
 
+    // Values from 2 through 19999 are delays in milliseconds. Other
+    // values already name a deadline, with zero leaving the timer off.
     if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
         giDialogTimeout = GameTime::Get() + dialog_info.timeout;
     else
@@ -4702,14 +4668,14 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
             dialog_info.icons[i].m_spriteY - 1,
             dialog_info.icons[i].m_spriteWidth + 2,
             dialog_info.icons[i].m_spriteHeight + 2,
-            0x7809 + i,
+            DIALOG_RETURN_CHOICE_1 + i,
             dialog_info.icons[i].m_resource,
             dialog_info.icons[i].m_qualifier);
         frame->set_visible(false);
         widgets.push_back(frame);
     }
 
-    if (dialog_info.iSpecial == 1) {
+    if (dialog_info.iSpecial == NORMAL_DIALOG_SHOW_OR_TEXT) {
         long text_x;
         long text_y;
         long textWidth = medFont->LineWidth(
@@ -4796,7 +4762,7 @@ void extended_dialog(const char* text,
         dialog_info.text_widget_x = 25;
         dialog_info.text_widget_y = 30;
         dialog_info.iMBType = NORMAL_DIALOG_DEFAULT;
-        dialog_info.iSpecial = -1;
+        dialog_info.iSpecial = NORMAL_DIALOG_NO_SPECIAL;
 
         for (icon = 0; icon < count; ++icon) {
             dialog_info.icons[icon].set(resources[i].resource, resources[i].qualifier);

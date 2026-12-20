@@ -688,9 +688,8 @@ int combatManager::Open(int newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
-        NormalDialogTimeOut(
-            (*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
-            NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_COMBAT_PLACEMENT_HELP],
+                            NORMAL_DIALOG_DEFAULT, 10000);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 

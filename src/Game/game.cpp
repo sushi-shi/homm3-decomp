@@ -3388,7 +3388,7 @@ bool game::SaveGame(const char* filename, bool bDetermineSuffix,
             format_string(
                 (*GameText)[GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT],
                 filename).c_str(),
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_DEFAULT);
         return false;
     }
     saveGameTimer.stop();
@@ -6848,9 +6848,8 @@ void game::NextPlayer()
         int save = gbRemoteOn;
         gbRemoteOn = 1;
         gbGoSolo = false;
-        NormalDialogTimeOut(
-            (*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
-            NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+        NormalDialogTimeOut((*GameText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
+                            NORMAL_DIALOG_YESNO, 2000);
         gbRemoteOn = save;
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
             gpGame->player[giSoloPos].isHuman = true;
@@ -8421,8 +8420,7 @@ void game::WaitForPlayer(char* cText, int iPlayer)
         gpWindowManager->UpdateScreen();
 
         gbAllBlack = 0;
-        NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
-                     -1, 0, -1, 0, -1, 0);
+        NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer);
         WaitEndSample(sample2, -1);
 
         gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
@@ -8821,9 +8819,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                             "Timeout sending save game [%d]"),
                         retryCount);
             if (retryCount > 1) {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+                             NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn
                         != DIALOG_RETURN_ACCEPT) {
                     done = true;
@@ -9028,9 +9025,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
         if (GameTime::ElapsedSince(iLastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT],
-                NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT],
+                         NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 iLastDataReceiveTime = GameTime::Get();
                 for (int i = 0; i < totalBlocks; ++i) {
@@ -9048,10 +9044,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             } else {
                 if (inGame) {
                     RemoteCleanup();
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                        0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                                 NORMAL_DIALOG_DEFAULT);
                     ShutDown(NULL);
                 } else {
                     unsigned long killDPID = player[iFromWho].dpid;
@@ -9176,10 +9170,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             case RS_PLAYER_DROPPED:
                 if (GetGamePosFromDPID(pNetMsg->m_dpidFrom) == iFromWho) {
                     RemoteCleanup();
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION],
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                        0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION],
+                                 NORMAL_DIALOG_DEFAULT);
                     return 0;
                 }
                 HandlePlayerDrop(pNetMsg->m_dpidFrom);
@@ -9363,8 +9355,7 @@ void game::DoNewTurn()
         }
 
         if (gpCurPlayer->IsLocalHuman()) {
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_COLOR, giCurPlayer, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, giCurPlayer);
         }
     }
 
@@ -9426,8 +9417,7 @@ void game::DoNewTurn()
             launch_sample(cSample, 30000, 3);
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             gpAdvManager->advWindow->set_background_animation(false);
         }
     } else {

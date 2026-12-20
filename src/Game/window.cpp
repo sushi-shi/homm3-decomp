@@ -709,7 +709,7 @@ bool CHeroWindowEx::ProcessRightSelect(int id)
         return false;
     if (strlen(text) == 0)
         return false;
-    NormalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(text, NORMAL_DIALOG_POPUP);
     return true;
 }
 

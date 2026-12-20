@@ -906,9 +906,8 @@ static int HighScoreWindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case THighScoreWindow::RESET_ID:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT],
+                             NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                     gpHighScoreManager->ResetHighScores();
 

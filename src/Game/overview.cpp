@@ -1248,7 +1248,7 @@ static void show_artifact(hero* currHero,
             artifact.get_description().c_str(),
             right_mouse ? NORMAL_DIALOG_POPUP
                         : NORMAL_DIALOG_DEFAULT,
-            -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
+            -1, 28);
     }
 }
 
@@ -1281,21 +1281,15 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             switch (codeY) {
             case OVERVIEW_HERO_EQUIPPED_PAGE_ID:
                 if (bRightMouse)
-                    NormalDialog(cOverviewText[8],
-                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                 -1, 0, -1, 0, -1, 0);
+                    NormalDialog(cOverviewText[8], NORMAL_DIALOG_POPUP);
                 break;
             case OVERVIEW_HERO_MISCELLANEOUS_PAGE_ID:
                 if (bRightMouse)
-                    NormalDialog(cOverviewText[9],
-                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                 -1, 0, -1, 0, -1, 0);
+                    NormalDialog(cOverviewText[9], NORMAL_DIALOG_POPUP);
                 break;
             case OVERVIEW_HERO_BACKPACK_PAGE_ID:
                 if (bRightMouse)
-                    NormalDialog(cOverviewText[10],
-                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                                 -1, 0, -1, 0, -1, 0);
+                    NormalDialog(cOverviewText[10], NORMAL_DIALOG_POPUP);
                 break;
 
             case OVERVIEW_HERO_VIEW_ICON_ID:
@@ -1348,8 +1342,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     bRightMouse ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                     -1, -1, RES_SECONDARY_SKILL,
-                    index * 3 + currHero->SSLevel[index] + 2,
-                    -1, 0, -1, 0, -1, 0);
+                    index * 3 + currHero->SSLevel[index] + 2);
                 break;
 
             case OVERVIEW_HERO_ARTIFACT_FIRST_ID:
@@ -1401,8 +1394,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(
                     gStatDesc[index],
                     bRightMouse ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
@@ -1426,8 +1418,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
             }
 
@@ -1437,8 +1428,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
 
             case OVERVIEW_HERO_SPECIALTY_ID:
@@ -1447,8 +1437,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 NormalDialog(
                     gText,
                     bRightMouse ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                    -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                 break;
             }
         }
@@ -1619,15 +1608,11 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
             if (bRightMouse)
-                NormalDialog(cOverviewText[6],
-                             NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(cOverviewText[6], NORMAL_DIALOG_POPUP);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
             if (bRightMouse)
-                NormalDialog(cOverviewText[7],
-                             NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(cOverviewText[7], NORMAL_DIALOG_POPUP);
             break;
 
         case OVERVIEW_HELP_SECOND_BAND_FIRST_ID:
@@ -1642,11 +1627,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                        g_overviewHelpIds[
                            codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].RightClick);
             if (bRightMouse)
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_POPUP);
             else
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
 
         case OVERVIEW_HELP_FIRST_ID:
@@ -1661,11 +1644,9 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                    gAdventureWindowHelp[
                        g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
             if (bRightMouse)
-                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_POPUP);
             else
-                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                             -1, 0, -1, 0, -1, 0);
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             break;
         }
     }

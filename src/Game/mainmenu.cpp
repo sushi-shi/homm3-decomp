@@ -134,7 +134,7 @@ static int MainMenuHandler(message& msg)
     if (check_disk_space) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
             NormalDialog((*GameText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
             done = true;
         }
@@ -155,18 +155,17 @@ static int MainMenuHandler(message& msg)
                 (*GameText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
                 discEdition, requiredEdition, requiredEdition,
                 requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         } else {
 #if defined(HOMM3_TARGET_MAC)
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
+                         NORMAL_DIALOG_DEFAULT);
 #else
             NormalDialog(format_string(
                 (*GameText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 requiredEdition, requiredEdition,
                 requiredEdition, requiredEdition).c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
 #endif
         }
         bShowedMessage = true;
@@ -190,8 +189,7 @@ static int MainMenuHandler(message& msg)
             default: helpID = -1; break;
             }
             if (helpID >= 0 && !g_lobbyLaunched)
-                NormalDialog(gMainMenuHelp[helpID].RightClick, NORMAL_DIALOG_POPUP, -1, -1,
-                             -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gMainMenuHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         if (msg.codeY < TMainMenu::NEW_GAME_ID ||
@@ -203,9 +201,7 @@ static int MainMenuHandler(message& msg)
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
                 if (!g_lobbyLaunched) {
-                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
-                                 -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                     VideoResume();
                     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
                         done = false;

@@ -1449,9 +1449,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 if (old_artifact.type == eArtifactSpellbook) {
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                        NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                                 NORMAL_DIALOG_POPUP, -1, 28);
                 } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
@@ -1483,8 +1482,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             } else if (slot == eArtifactSlotSpellbook
                        || slot == eArtifactSlotWarMachine4) {
                 NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                             -1, 0);
+                             NORMAL_DIALOG_DEFAULT);
             } else if (CanModHero(side)) {
                 holding_artifact = old_artifact;
                 ourHero->remove_artifact(slot);
@@ -1505,9 +1503,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
             && gpGame->sCampaign.get_scenario_id() == ARMAGEDDONS_BLADE_MAP
             && ourHero->id != eHeroGelu) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
+                         NORMAL_DIALOG_DEFAULT);
         } else if (old_artifact.type == eArtifactNone) {
             ourHero->equip_artifact(holding_artifact, slot);
             if (gpGame->iGameType >= GAME_TYPE_SOD)
@@ -1561,7 +1558,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
                     ->get_backpack_error(
                         holding_artifact.type)
                     .c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return;
         }
         holding_artifact.type = eArtifactNone;
@@ -1710,8 +1707,7 @@ int swapManager::Main(message& msg)
                                 : NORMAL_DIALOG_DEFAULT,
                             -1, -1, RES_SECONDARY_SKILL,
                             3 * skill + m_heroes[skillHero]->SSLevel[skill]
-                                + 2,
-                            -1, 0, -1, 0, -1, 0);
+                                + 2);
                     }
                     break;
 
@@ -1902,8 +1898,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1917,8 +1912,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1931,8 +1925,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1965,8 +1958,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1980,8 +1972,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1994,8 +1985,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -2032,9 +2022,7 @@ int swapManager::Main(message& msg)
                 case kSwapSplitLeft:
                 case kSwapSplitRight:
                     if (rightMouse)
-                        NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP);
                     break;
                 }
 
