@@ -19,6 +19,7 @@ homm3 enums --duplicates --summary
 homm3 enums --value 5
 homm3 enums --cross-file --value 5
 homm3 enums --cross-file --summary
+homm3 enums --min-files 5 --mixed
 homm3 enums --value 2 --value -1
 homm3 enums --value 0x800 --json
 ```
@@ -41,6 +42,12 @@ literal or names from different domains. This includes repeated raw
 arguments even when nobody has named the value yet. A header included
 by forty units counts as one file. General-purpose arguments marked
 `transport` come last. Within each section, the most files come first.
+
+To find a name that some callers already use and others could adopt, run
+`homm3 enums --min-files 5 --mixed`. This selects destinations where at
+least five files use the same integer, with at least one named use and
+one bare literal among them. Add `--value 5` to look at the integer five.
+Either filter implies `--cross-file`. The minimum file count is two.
 
 The filters affect stdout. Each run writes the full reports under
 `build/gen/enums/`.
