@@ -1,0 +1,89 @@
+# ERA Launcher
+
+The launcher is a native Rust application using egui, eframe and wgpu.
+For an extracted release, see [Playing the game](PLAYING.md). The launcher
+needs the [game build](../README.md#build) and the [Luau runtime and script
+pack](../era/README.md#build-from-the-repository-root) from this branch.
+
+## Build and run
+
+Use Rust 1.89 or newer and run these commands from the repository root.
+On Windows, use the Rust MSVC target with its linker and the Windows SDK.
+Linux needs Wine with 32-bit support and a Vulkan or OpenGL desktop.
+
+```sh
+cargo build --manifest-path launcher/Cargo.toml --release --locked
+cargo run --manifest-path launcher/Cargo.toml --release --locked
+```
+
+On NixOS the [development shell](shell.nix) supplies the display libraries,
+Wine and Rust. It can launch the application directly.
+
+```sh
+nix-shell launcher/shell.nix --run 'cargo run --manifest-path launcher/Cargo.toml --release --locked'
+```
+
+The launcher can live beside `H3ERA.EXE` or stay in `launcher/target/release`.
+It finds the repository's `build/src/Game` folder, common GOG and Wine
+installations, and the registered Windows game. `H3ERA_GAME_DIR` and
+`H3ERA_ASSETS_DIR` add absolute paths to the detected folders. On Linux
+`WINEPREFIX` selects the prefix. **Installation** lets you review detected
+paths, enter a location manually, or choose another Wine executable.
+
+- **ERA build** holds `H3ERA.EXE`, `EraLuau.dll` and `era.pack`. Use a
+  matching set. After rebuilding, click **Scan again**.
+- **Heroes III Complete** is the installed game directory containing `Data`,
+  `Maps` and the media DLLs. The launcher checks the
+  [required archives](../era/README.md#launcher-profiles) before Play.
+- **Apply paths** saves the locations. With just the pack you can already
+  inspect and edit profiles. The game requires the complete installation.
+
+## Choose rules
+
+Select a preset to start a new profile or return to an existing one
+with those rules. Vanilla runs without scripts. WoG and ERA select groups
+of compatible scripts. Advanced Classes appears as available when the
+installed pack includes `advanced_classes`. **Duplicate** copies script
+settings into a separate profile with fresh saves. Edits save immediately.
+
+On **Scripts**, use Ctrl+F to search names, IDs and descriptions. Select
+a row for the full description and any settings. Enabling a script adds its
+dependencies first. Removing a dependency asks you to review all affected
+scripts. Choose a group and clear the search to enable or disable the
+whole group. The preview lists skipped conflicts and missing archives.
+Current selections take priority, followed by scripts in pack order.
+**Enabled** shows the actual load order. Move a script with **Earlier**
+or **Later**. Dependencies stay ahead of the scripts that need them.
+
+**Play** writes the ordered configuration in the profile directory,
+sets `H3ERA_PROFILE` for the child process and starts the game in the
+installation directory. The active profile's saves, log and generated maps
+stay together. Renaming a profile preserves this directory. Keep the same
+script settings and archives when continuing an existing game.
+[Profile storage](PLAYING.md#profiles-and-saves) lists the platform paths.
+
+## Verify and package
+
+```sh
+cd launcher
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+```
+
+The tests run egui with mouse and keyboard events at two window sizes,
+check ordered settings and dependencies, and use temporary installations.
+After the [integration build](../era/README.md#verification-without-the-game-ui),
+run `cargo test --locked -- --include-ignored` on Linux. It checks generated
+profiles with the native `EraSpec` host and exercises the game profile loader
+through `EraIntegration.exe --check-profile` under Wine.
+
+To assemble a local ZIP, build the release launcher for the selected
+platform and run the matching command from the repository root.
+
+```sh
+python3 launcher/bundle.py --platform linux --output build/H3ERA-Linux.zip
+python3 launcher/bundle.py --platform windows --output build/H3ERA-Windows.zip
+```
+
+The artwork in [art.rs](src/art.rs) is drawn in the launcher. The bundled
+Liberation Serif Bold 2.1.5 font uses the [SIL Open Font License](fonts/OFL.txt).
