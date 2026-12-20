@@ -102,6 +102,28 @@ void f() { field = TOKEN; field = WRAP(ITEM); field = WRAP(TOKEN); }
         self.assertEqual({k.rsplit("::", 1)[1] for k in match["references"]},
                          {"cap", "FLAG", "local"})
 
+    def test_object_macros_are_valued_as_whole_expressions(self):
+        groups = _groups("""
+            #define NO_LOCATION Point(-1, -1, -1)
+            #define CHANNEL 7
+            #define GET_VALUE (read(CHANNEL) + 1)
+            #define PICK 3, 5
+            #define BOARD grid[2][4]
+            #define BIT (1 << 2)
+            #define PASS(x) (x)
+            struct Point { Point(int x, int y, int z); };
+            struct T { int BOARD; };
+            int read(int);
+            int add(int, int);
+            int work() { return GET_VALUE + add(PICK) + PASS(BIT); }
+            Point missing() { return NO_LOCATION; }
+        """)
+        # A constructor's arguments, array bounds and pieces of an
+        # unevaluated expression are not values of the macro itself.
+        self.assertEqual([(m["name"], g["value"]) for g in groups for m in g["members"]],
+                         [("BIT", 4), ("CHANNEL", 7)])
+        self.assertEqual(len(groups[0]["members"][0]["references"]), 1)
+
     def test_offsets_are_not_values_of_the_enclosing_argument_or_index(self):
         groups = _groups("""
             enum Victory { NONE = -1, FIRST = 0, SECOND = 1 };
