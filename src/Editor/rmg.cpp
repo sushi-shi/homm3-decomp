@@ -4975,8 +4975,8 @@ bool type_map_def::isUsable(int humanPlayers, int computerPlayers) const
 // ERmgTemplateColumn). A row is a zone if it has a zone number and reaches
 // the last treasure column; a zone whose player limits exclude the request
 // is dropped. The zone's kind is the last kind column filled in, treasure
-// by default. RoE maps allow no Conflux. A zone that allows no terrain may
-// have any; monster strength is n, w, a or s (average otherwise).
+// by default. RoE maps allow no Conflux. An empty terrain list defaults to
+// dirt. Monster strength is n, w, a or s (average otherwise).
 //
 // Evidence: Mac counts every fixed-field loop (mines, mine densities,
 // terrain, monsters, treasure) in one register, r20 (0x236db0..0x23702c), as
@@ -8033,6 +8033,7 @@ void type_random_map_generator::buildZoneConnectionPaths()
 // /Od body reads the cell's cost before and after each step into two locals
 // nothing reads; those reads give the second set_should_be_passable's tile
 // load its register.
+//
 // Dead in retail (debug build only; SoD 3.1 /Od 0x611a20, unconfirmed in Complete):
 // RMG_TRACE reports the unconnected cell before the shared early return.
 VA(0x005408E0, 0x23F)

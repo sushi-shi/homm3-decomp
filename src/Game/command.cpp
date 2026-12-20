@@ -361,8 +361,10 @@ process_action:
 //
 // The turn test here has no upper bound on the direction, unlike
 // army::NeedToTurn. SoD 0x4cd1a0 uses attack_angle for all three loops.
+//
 // Dead in retail (never read; SoD 3.1 /Od 0x4cd1a0, unconfirmed in
 // Complete): oldTarget saves the previous target's address.
+//
 // Dead in retail (redundant; SoD 3.1 /Od 0x4cd3cb, unconfirmed in
 // Complete): the next test overwrites the initial false in second_is_valid.
 VA(0x00474690, 0x36B)
