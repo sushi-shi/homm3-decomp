@@ -59,6 +59,22 @@ class ValueTests(unittest.TestCase):
         self.assertEqual(two["domains"], 2)
         self.assertEqual(two["collisions"], [])  # SECOND was never assigned to field
 
+    def test_declaration_name_is_a_macro_argument(self):
+        groups = _groups("""#define NUM(name) enum { name = 5 }
+#define CONST(name) const int name = 5
+#define WRAP(x) ((x))
+NUM(TOKEN);
+CONST(ITEM);
+int field;
+void f() { field = TOKEN; field = WRAP(ITEM); field = WRAP(TOKEN); }
+""")
+        group, = groups
+        by_name = {m["name"]: m for m in group["members"]}
+        self.assertEqual(by_name["TOKEN"]["where"], "src/a.cpp:4:5")
+        self.assertEqual(by_name["ITEM"]["where"], "src/a.cpp:5:7")
+        self.assertEqual(len(by_name["TOKEN"]["references"]), 2)
+        self.assertEqual(len(by_name["ITEM"]["references"]), 1)
+
     def test_constant_expressions_and_macro_expansions(self):
         groups = _groups("""
             #define FLAG (1 << 2)
@@ -80,7 +96,8 @@ class ValueTests(unittest.TestCase):
                          {"FLAG", "BIT", "ALSO", "cap", "local"})
         self.assertEqual(four["domains"], 4)
         match, = four["collisions"]
-        self.assertEqual(len(match["literals"]), 1)
+        # Both the direct store and CALL(4) store a physical literal.
+        self.assertEqual(len(match["literals"]), 2)
         self.assertTrue(match["transport"])
         self.assertEqual({k.rsplit("::", 1)[1] for k in match["references"]},
                          {"cap", "FLAG", "local"})

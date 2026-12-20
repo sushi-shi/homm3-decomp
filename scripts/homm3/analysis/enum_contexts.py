@@ -70,14 +70,14 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 10
+FACTS_VERSION = 13
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
 #: Roles under which the value *is* the declaration's quantity.
 IDENTITY_ROLES = frozenset({"switch", "cmp", "limit", "store", "mask", "arg", "return",
                             "init"})
-LITERAL_ROLES = IDENTITY_ROLES | {"index"}
+LITERAL_ROLES = IDENTITY_ROLES | INDEX_ROLES
 
 
 def pair_key(role: str, key: str) -> str:
@@ -96,7 +96,9 @@ class Scanner:
 
     def __init__(self, ci, is_project_file, relative):
         from homm3.analysis.helper_search import _evaluator
+        from homm3.core.clang import file_location
         self.evaluate = _evaluator(ci)
+        self.file_location = file_location(ci)
         self.definitions = defaultdict(set)
         self.macros = {}
         self.expansions = {}
@@ -369,10 +371,15 @@ class Scanner:
     # -- the walk ------------------------------------------------------
 
     def _place(self, cursor):
-        location = cursor.location
-        if location.file is None:
+        loc = cursor.location
+        if loc.file is None:
             return None
-        return self.relative(location.file.name), location.line, location.column
+        name = loc.file.name
+        if (name, loc.offset) in self.expansions:
+            path, _, line, column = self.file_location(loc)
+            if path:
+                return self.relative(path), line, column
+        return self.relative(name), loc.line, loc.column
 
     def _record(self, target, cursor, frames, macro_value=None):
         place = self._place(cursor)
@@ -463,8 +470,19 @@ class Scanner:
         if not loc.file:
             return False
         macro = self.expansions.get((loc.file.name, loc.offset))
-        if not macro or cursor.extent.end.offset != macro[1]:
+        if not macro:
             return False
+        end = cursor.extent.end
+        if not macro[0] or end.offset != macro[1]:
+            # MAKEINTRESOURCE(MENU) collapses the inner expansion's range
+            # onto MAKEINTRESOURCE. Both physical endpoints must identify
+            # MENU itself. WRAP(MENU + 1) must still visit both operands.
+            if end.offset != loc.offset:
+                return False
+            key = self.file_location(loc)[:2]
+            macro = self.expansions.get(key)
+            if not macro or not macro[0] or self.file_location(end)[:2] != key:
+                return False
         # Use the outer expression of the expansion. Neither operand of
         # #define FLAG (1 << 2) is a bare literal at the call site.
         target, _ = macro
@@ -496,7 +514,11 @@ class Scanner:
         if place is None or place[0] is None:
             return
         token = next(cursor.get_tokens(), None)
-        if token is None or token.location != cursor.location:
+        if token is None:
+            return
+        loc = token.location
+        if (not loc.file or
+                (self.relative(loc.file.name), loc.line, loc.column) != place):
             return  # macro spelling, not a literal at this source column
         value = _parse_literal(token.spelling)
         if value is None:
@@ -576,10 +598,10 @@ class Scanner:
             self._macro(cursor)
             return
         if kind == K.MACRO_INSTANTIATION:
+            # A wrapper from an SDK header can contain a project macro.
             target = self.macros.get(cursor.referenced)
-            if target:
-                loc = cursor.location
-                self.expansions[loc.file.name, loc.offset] = target, cursor.extent.end.offset
+            loc = cursor.location
+            self.expansions[loc.file.name, loc.offset] = target, cursor.extent.end.offset
             return
         if self.expansions and frames and kind != K.UNEXPOSED_EXPR and kind.is_expression():
             if self._expansion(cursor, frames):
@@ -627,13 +649,13 @@ class Scanner:
         return decl.semantic_parent is not None
 
     def _target(self, what, decl, cursor, frames):
-        where = decl.location
-        if where.file is None:
+        # A declaration can itself be a macro argument. Use the same
+        # token as _definition so the value map can join by column.
+        place = self._place(decl)
+        if place is None or place[0] is None:
             return
-        path = self.relative(where.file.name)
-        if path is None:
-            return
-        self._record([what, path, where.line, decl.spelling, where.column], cursor, frames)
+        path, line, column = place
+        self._record([what, path, line, decl.spelling, column], cursor, frames)
 
     def scan(self, unit):
         """Walk every top-level declaration that lives in a project file."""

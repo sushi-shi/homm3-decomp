@@ -60,6 +60,39 @@ def _contexts(data, name):
 
 
 class SourceTests(unittest.TestCase):
+    def test_constants_passed_through_wrappers(self):
+        # A Windows resource ID passes through a macro defined in an SDK
+        # header. All the operands below start at the outer call in the AST.
+        source = """#include <sdk.h>
+#define MENU 110
+#define ALT (1 << 2)
+enum Menu { NORMAL = 110 };
+const int choice = NORMAL;
+void load(const char*);
+void open() {
+    load(RESOURCE(MENU));
+    load(RESOURCE(NORMAL));
+    load(RESOURCE(choice));
+    load(RESOURCE(110));
+    load(RESOURCE(ALT));
+    load(RESOURCE(ALT + MENU));
+    load(RESOURCE(MENU + MENU));
+}
+"""
+        data, _ = _scan({"src/a.cpp": source}, library={
+            "sdk.h": "#define RESOURCE(x) ((const char*)((unsigned short)(x)))\n"})
+        self.assertFalse(data["errors"], data["first_errors"])
+        refs = [(r[3], r[5], r[6], r[12]) for r in data["refs"] if r[5] >= 8]
+        self.assertEqual(refs, [
+            ("MENU", 8, 19, 110), ("NORMAL", 9, 19, None),
+            ("choice", 10, 19, None), ("ALT", 12, 19, 4),
+            ("ALT", 13, 19, 4), ("MENU", 13, 25, 110),
+            ("MENU", 14, 19, 110), ("MENU", 14, 26, 110)])
+        literal, = [r for r in data["literals"] if r[2] == 11]
+        self.assertEqual(literal[:5], [110, "src/a.cpp", 11, 19, "arg"])
+        self.assertEqual([ref[8] for ref in data["refs"] if ref[7] == "arg"],
+                         [literal[5]] * 4)
+
     def test_vc6_loop_scope_keeps_source_columns(self):
         body = """enum Side { LEFT = 1 };
 int side;
