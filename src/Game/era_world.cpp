@@ -138,7 +138,17 @@ int townUpgrade(const town* site, int unit, int ordinary)
 {
     if (!site || !handles(onTownUpgrade) || !unitAvailable(unit))
         return ordinary;
+    // A replacement may occupy a different dwelling from its creature
+    // level. Diamond Dragons, for example, use the upgraded Dragon Cliffs.
     int tier = akCreatureTypeTraits[unit].level;
+    if (unsigned(site->townType) < kNumTownTypes) {
+        const TCreatureType* roster = gDwellingType[site->townType];
+        for (int i = 0; i < TOWN_DWELLING_SLOTS; ++i)
+            if (roster[i] == unit) {
+                tier = i % kNumCreatureTypesPerTown;
+                break;
+            }
+    }
     TownUpgrade e = { unit, UpgradedCreatureType(TCreatureType(unit)), tier,
         tier >= 0 && tier < kNumCreatureTypesPerTown && site->HasBuilding(DWELLING_0_UPG_ID + tier, true), site->townType };
     TownUpgradeResult r = { ordinary };

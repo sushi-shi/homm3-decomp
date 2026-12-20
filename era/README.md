@@ -296,8 +296,12 @@ leaving room for a full save name and extension.
   allows learning, upgrading and forgetting a skill. `wog_estates_i` and
   `wog_estates_ii` stack. Click the Expert Estates label to select a daily
   resource when eligible. `wog_rampart_dragons` requires the expanded
-  creature table. `wog_conflux_growth` lowers weekly tier seven growth
-  with a Castle.
+  creature table. Without Enhanced Monsters, an upgraded Dragon Cliffs
+  or a Hill Fort can exchange Diamond Dragons for Faerie Dragons. With
+  Enhanced Monsters the reverse exchange is disabled and the two types
+  have separate prices. A Hill Fort can still turn Green Dragons into
+  Gold Dragons in either mode. `wog_conflux_growth` lowers weekly tier
+  seven growth with a Castle.
 - With `wog_dwelling_hint`, right-click allied dwellings to see stocks.
   `wog_no_free_joining` keeps free offers for compliant creatures and the
   player who placed a stack. `wog_no_cartographers` replaces map sellers

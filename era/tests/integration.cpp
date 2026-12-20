@@ -4946,6 +4946,35 @@ static void checkRepairs()
     giCurPlayer=player;
 }
 
+static void checkDragonCliff(bool enhanced)
+{
+    if (!Era::unitAvailable(eCreatureDiamondDragon))
+        return;
+    const TCreatureTypeTraits& faerie = akCreatureTypeTraits[eCreatureFaerieDragon];
+    const TCreatureTypeTraits& diamond = akCreatureTypeTraits[eCreatureDiamondDragon];
+    check(faerie.cost[GOLD] == 12000 && faerie.cost[CRYSTAL] == (enhanced ? 8 : 5) &&
+          faerie.cost[GEMS] == 0 && diamond.cost[GOLD] == (enhanced ? 16000 : 12000) &&
+          diamond.cost[CRYSTAL] == (enhanced ? 15 : 5), "Rampart dragon prices");
+    check(Era::hillFort(eCreatureGreenDragon) == eCreatureGoldDragon,
+          "original Green Dragon upgrade at Hill Fort");
+    int exchange = enhanced ? eCreatureNone : eCreatureFaerieDragon;
+    check(Era::hillFort(eCreatureDiamondDragon) == exchange, "Hill Fort Diamond Dragon exchange");
+    static town city;
+    city.townType = eTownRampart;
+    city.garrisonHero = city.occupyingHero = eHeroNone;
+    city.set_mask(bitNumber[HALL_CITY_ID] | bitNumber[DWELLING_6_ID]);
+    check(Era::upgradeTarget(&city, NULL, eCreatureDiamondDragon) == eCreatureNone,
+          "no exchange before upgrading Dragon Cliffs");
+    city.set_mask(bitNumber[HALL_CITY_ID] | bitNumber[DWELLING_6_ID] | bitNumber[DWELLING_6_UPG_ID]);
+    check(Era::upgradeTarget(&city, NULL, eCreatureFaerieDragon) == eCreatureDiamondDragon,
+          "Faerie Dragon to Diamond Dragon at upgraded Dragon Cliffs");
+    check(Era::upgradeTarget(&city, NULL, eCreatureDiamondDragon) == exchange,
+          "reverse exchange follows Enhanced Monsters option");
+}
+
+static void checkOrdinaryCliff() { checkDragonCliff(false); }
+static void checkEnhancedCliff() { checkDragonCliff(true); }
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -5160,6 +5189,8 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_town\ngem_scripts\ngem_settings\n",checkTownCommands);
     if (data) testProfile("gem_scripts\n",checkFestival);
     if (data) testProfile("gem_fixes\ngem_hints\ngem_settings\n",checkRepairs);
+    if (data) testProfile("wog_rampart_dragons\n",checkOrdinaryCliff);
+    if (data) testProfile("wog_enhanced_monsters\nwog_rampart_dragons\n",checkEnhancedCliff);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
