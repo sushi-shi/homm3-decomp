@@ -10618,7 +10618,8 @@ static int countRmgOccupiedCells(const TObjectType* prototype)
 //   - its value here (get_value) is within the range, and a prototype of it
 //     suits the zone's terrain (and, if a position is given, fits there);
 //   - when compact, its value per occupied cell is at least three
-//     quarters of bestValuePerCell (rounded down).
+//     quarters of bestValuePerCell (rounded down). A value whose three
+//     quarters (rounded down) beat bestValuePerCell starts the list over.
 //
 // One is drawn with its weight (see type_treasure_def).
 //
