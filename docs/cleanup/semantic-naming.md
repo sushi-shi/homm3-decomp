@@ -1274,8 +1274,11 @@ describes the columns and how to list one class.
 | `unresolved` | Open; the rationale ends with `Settled by:` | 101 |
 | `rename` | A proposed change still to apply | 0 |
 
-The other 1,938 reviewed rows are `native`: a native spelling the
-automatic join missed. 30,851 further spellings are attested
+The other 2,083 reviewed rows are `native`: a native spelling the
+automatic join missed, or one of 145 that only optional inputs attest
+(the Loki map editor's symbols and class names, the HD Edition's Windows
+RTTI, the Chinese build's RTTI), recorded so the review stays complete
+where those are not staged. 30,851 further spellings are attested
 automatically. The two evidence gaps are the Loki game binary, which is
 not staged on the reviewing machine, and the CodeWarrior prefix header,
 which no Windows profile parses.
@@ -1293,6 +1296,9 @@ one. Every game function was byte-identical across the cleanup, so no
 role changed and those decisions stand. 133 re-keyed declarations (a new
 parameter type, a moved header) carry their decisions, and 268 removed
 declarations left the ledger. The 137 new names received decisions.
+The generator review that followed changed the statements around 50
+names in `rmg.h` and `rmg.cpp` in the same ways, and their decisions
+were carried the same way.
 
 ### The Codex review groups
 
@@ -1342,19 +1348,25 @@ This pass replaced NH3API spellings where native evidence decides:
   table (`CSprite::GetSequenceName` 0x73880) spells every `cs_` and `hs_`
   enumerator exactly as its CodeView records do and holds the five
   `chs_` names in order.
-- **`Bitmap24Bit`'s fields are `DataSize`, `ImageSize`, `Width`,
-  `Height` and `map`.** Dreamcast's `Bitmap8Bit`, `Bitmap16Bit` and
-  `Bitmap816` have the first four at the same offsets (+0x1c to +0x28)
-  and keep the pixels in `map`, which their `GetMap` returns as this
-  class's does. The project's `m_dataSize` and
-  NH3API's `data` stood for them.
-- **`MemorySampleStructure`'s buffer is `memData` and `memSize`.** The
-  struct's four Dreamcast members are `memHSample`, `memCindex`,
-  `memVolume` and `memLooping`; the Windows build inserted the buffer
-  after the first.
 - **`eClassPlaneswalker`.** The display label is one word, and
   Dreamcast spells the one-word label as one word (`eClassBeastmaster`);
   the capital W was NH3API's.
+
+Two member families were spelled after their native neighbours, and
+the linked images, not the naming rule, decide them:
+
+- **`Bitmap24Bit`'s fields stay `DataSize`, `ImageSize`, `Width`,
+  `Height` and `map`.** Dreamcast's `Bitmap8Bit`, `Bitmap16Bit` and
+  `Bitmap816` keep the first four at the same offsets and their pixels
+  in `map`. The `m_` spelling the rule below asks for changes
+  `resourcemanager.obj` and two bytes of the game's linked header
+  (measured on 44df85e8a); with these names the link equals the pinned
+  executable.
+- **`MemorySampleStructure`'s buffer stays `m_data` and `m_size`.**
+  Spelled `memData` and `memSize`, after the record's own `memHSample`,
+  `memCindex`, `memVolume` and `memLooping`, they reorder the external
+  symbols of four campaign editor objects and break that editor's forced
+  link. The words are NH3API's; the rows are `keep` with that reason.
 
 The five header notes that said a family "follows NH3API" now say which
 names are NH3API's. Hero, artifact, creature and spell enumerators share
@@ -1385,17 +1397,46 @@ their open rows (`type_monster::m_unknown28`, `type_map_def::m_opaque0020`,
 `write_header::unusedPlayerFlags`, `remove_block::cell` and
 `is_inside_obstacle::blocked`) are in the same list.
 
+### The jump-table search
+
+`homm3 odbuild ilt` tests a proposed decorated name against the Chinese
+SoD jump that leads to the paired body. Six of the eight rejected names
+(eight of the eleven rows) were searched with natural spellings in each
+class's style
+(Pascal, camel and snake forms of the verbs and nouns their callers
+suggest, with the plausible return, parameter and class spellings):
+
+| Name | SoD body | Window | Tried | Result |
+| --- | --- | --- | ---: | --- |
+| `t_campaign_state::isCampaignCompleted` | 0x4ad0d0 | 3607..3610 | 1,320 | Only `campaignWon(int)` on `SCampaign` fits, a camel-case overload of the class's snake-case `campaign_won()`; expected by chance at this many tries. |
+| `t_net_file::get_size` | 0x5c4ae0 | 5564..5565 | 1,280 | `get_index` fits, but only with an `int` or `long` return or without `const`; the `unsigned int ... const` form misses. |
+| `ReadTCPAddressArgument` | 0x58f2c0 | 184..186 | 414 | None. |
+| `openCampaignVideo` | 0x58ae70 | 3957..3958 | 172 | None. |
+| `TSingleSelectionWindow::updateRandomMapOptionWidgets` | 0x673c80 | 4711..4712 | 1,440 | None. |
+| `TSingleSelectionWindow::setMapHeaders` | 0x678480 | 1298..1299 | 2,016 | None. |
+
+A window of two to four buckets out of 7,123 admits about one random
+spelling in two to four thousand, so a lone fit among a thousand tries
+proves nothing unless it is the natural name. None of these is, and no
+name changed. `get_index` stays a lead in its row. The other two names
+need inputs the search does not have: the record name
+`TResourceArchiveContext` sits in a six-argument decorated name whose
+SoD argument types (the anonymous-namespace `t_lod_id` and the sound
+file type) are themselves uncertain, and the empty treasure-block member
+has no caller or body to suggest a name.
+
 ### Records that mix native and project member styles
 
 A mechanical check found where our member names clash with their
 neighbours: records whose native members (two or more, attested or
 `native`) use the original style while members we named carry the
 project's `m_` prefix. Most of these members are Complete additions that
-Dreamcast's older layout lacks. `MemorySampleStructure` was the clear
-case and is renamed above. For the rest the project rule (an unproven
-member takes `m_`) and the wish for names an original developer would
-write disagree; the owner decides. They are listed here, generated from
-`build/name-review/names.tsv` on 19 December:
+Dreamcast's older layout lacks. The rule, decided on 19 December: a
+proven native member keeps its native spelling, and a member we name
+follows the project's `m_` rule, even beside native neighbours. None of
+these members is renamed; `Bitmap24Bit` above is the exception the game's
+link requires. The list records where the two styles meet,
+generated from `build/name-review/names.tsv` on 19 December:
 
 | Record | Native members, e.g. | Ours with `m_` |
 | --- | --- | --- |
@@ -1406,6 +1447,7 @@ write disagree; the owner decides. They are listed here, generated from
 | `CNetPlayerInfo` | `dpid`, `sName` | 1: `m_installLevel` |
 | `CObjectType` | `ImageName`, `Width`, `Height` | 2: `m_recommendedTerrainMask`, `m_mapTypeId` |
 | `HeroExtra` | `Owner`, `id`, `bCustomName` | 9: `m_mapIdentifier`, `m_customExperience`, `m_hasCustomBiography` ... |
+| `MemorySampleStructure` | `memHSample`, `memCindex`, `memVolume` | 2: `m_data`, `m_size` |
 | `MonsterInfo` | `qty`, `disposition`, `never_flee` | 1: `m_growthRemainder` |
 | `NewSMapHeader` | `Name`, `Description` | 1: `m_availableHeroes` |
 | `NewfullMap` | `ObjectTypes`, `Objects`, `Sprites` | 5: `m_questGuardList`, `m_heroPlaceholders`, `m_quests` ... |
