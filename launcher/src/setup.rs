@@ -24,8 +24,7 @@ pub struct Setup {
 }
 
 impl Setup {
-    pub fn discover(settings: &mut Settings) -> Self {
-        let found = launch::discover();
+    pub fn new(settings: &mut Settings, found: Discovery) -> Self {
         choose_if_empty(&mut settings.game, &found.games);
         choose_if_empty(&mut settings.assets, &found.assets);
         let mut setup = Self {
@@ -150,6 +149,7 @@ impl Setup {
                         });
                     });
                     panel().show(&mut cols[1], |ui| {
+                        ui.set_width(ui.available_width());
                         ui.with_layout(Layout::top_down(Align::Min), |ui| {
                             heading(ui, "Installation check");
                             if self.dirty(settings) {

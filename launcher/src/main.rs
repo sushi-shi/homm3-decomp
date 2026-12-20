@@ -9,6 +9,8 @@ mod launch;
 mod profiles;
 mod setup;
 mod theme;
+#[cfg(test)]
+mod ui_tests;
 
 use catalog::Selection;
 use chrome::Page;
@@ -99,9 +101,12 @@ struct Launcher {
 
 impl Launcher {
     fn open() -> Result<Self, String> {
-        let store = Storage::open()?;
+        Self::load(Storage::open()?, launch::discover())
+    }
+
+    fn load(store: Storage, discovery: launch::Discovery) -> Result<Self, String> {
         let mut settings = store.load()?;
-        let setup = setup::Setup::discover(&mut settings);
+        let setup = setup::Setup::new(&mut settings, discovery);
         store.save(&settings)?;
         Ok(Self {
             store,
@@ -206,7 +211,7 @@ impl Launcher {
                             self.setup.refresh(&self.settings);
                         }
                         setup::Action::Scan => {
-                            let found = setup::Setup::discover(&mut next);
+                            let found = setup::Setup::new(&mut next, launch::discover());
                             self.commit(next)?;
                             self.setup = found;
                         }
@@ -327,7 +332,10 @@ impl Launcher {
                         };
                         match change.and_then(|()| self.commit(next)) {
                             Ok(()) => ui.close(),
-                            Err(error) => *validation = error,
+                            Err(error) => {
+                                *validation = error;
+                                field.request_focus();
+                            }
                         }
                     }
                     if ui.button("Cancel").clicked() {

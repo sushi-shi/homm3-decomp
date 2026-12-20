@@ -1,0 +1,178 @@
+//! Drive egui itself with keyboard and mouse events on an isolated profile.
+//! Find controls by rendered text so the same test works at different sizes.
+use super::*;
+use egui::{Event, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, Shape, Vec2, vec2};
+
+struct Window {
+    app: Launcher,
+    ctx: Context,
+    size: Vec2,
+    _tmp: tempfile::TempDir,
+}
+
+impl Window {
+    fn new(size: Vec2) -> Self {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let mut pack = "ERA-LUAU-1 0\n".to_owned();
+        let source = "--!strict\nreturn {}\n";
+        for (script, value) in [
+            ("es_hero_limit", 5),
+            ("es_battle_experience", 1),
+            ("wog_banner_orders", 1),
+            ("advanced_classes", 1),
+        ] {
+            pack.push_str(&format!("mod {script} {value} {}\n{source}", source.len()));
+        }
+        std::fs::write(root.join("era.pack"), pack).unwrap();
+        let store = Storage::at(root.join("settings")).unwrap();
+        let discovery = launch::Discovery {
+            games: vec![root.into()],
+            assets: vec![],
+        };
+        let app = Launcher::load(store, discovery).unwrap();
+        let ctx = Context::default();
+        theme::set_up(&ctx);
+        Self {
+            app,
+            ctx,
+            size,
+            _tmp: tmp,
+        }
+    }
+
+    fn frame(&mut self, events: Vec<Event>) -> egui::FullOutput {
+        let input = RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)),
+            events,
+            ..Default::default()
+        };
+        self.ctx.run(input, |ctx| {
+            let opening = self.app.dialog.is_none();
+            self.app.show(ctx).unwrap();
+            self.app.modal(ctx, opening);
+        })
+    }
+
+    fn click(&mut self, label: &str) {
+        self.frame(vec![]);
+        let frame = self.frame(vec![]);
+        let pos = frame
+            .shapes
+            .iter()
+            .find_map(|s| {
+                let Shape::Text(text) = &s.shape else {
+                    return None;
+                };
+                let center = text.pos + text.galley.size() * 0.5;
+                (text.galley.text() == label && s.clip_rect.contains(center)).then_some(center)
+            })
+            .unwrap_or_else(|| panic!("Missing visible control {label:?}"));
+        for pressed in [true, false] {
+            self.frame(vec![
+                Event::PointerMoved(pos),
+                Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                },
+            ]);
+        }
+    }
+
+    fn key(&mut self, key: Key, modifiers: Modifiers) {
+        for pressed in [true, false] {
+            self.frame(vec![Event::Key {
+                key,
+                physical_key: None,
+                pressed,
+                repeat: false,
+                modifiers,
+            }]);
+        }
+    }
+}
+
+#[test]
+fn duplicate_focus_enter_and_script_edits_persist() {
+    for size in [vec2(830.0, 560.0), vec2(1104.0, 734.0)] {
+        let mut window = Window::new(size);
+        window.click("Duplicate");
+        window.frame(vec![Event::Text("Practice".into())]);
+        window.key(Key::Enter, Modifiers::NONE);
+        assert_eq!(window.app.settings.current().name, "Practice");
+        window.click("Scripts");
+        window.key(Key::F, Modifiers::COMMAND);
+        window.frame(vec![Event::Text("hero limit".into())]);
+        window.click("Enable");
+        let saved = window.app.store.load().unwrap();
+        assert_eq!(saved.current().entries, [("es_hero_limit".to_owned(), 5)]);
+        assert!(saved.profiles()[0].entries.is_empty());
+        window.click("Disable");
+        assert!(
+            window
+                .app
+                .store
+                .load()
+                .unwrap()
+                .current()
+                .entries
+                .is_empty()
+        );
+    }
+}
+
+#[test]
+fn cancel_leaves_dependent_load_order_and_settings_intact() {
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    let parent = "es_battle_experience";
+    let addon = "wog_banner_orders";
+    let catalog = &window.app.setup.catalog;
+    let mut entries = vec![];
+    catalog.enable(&mut entries, addon).unwrap();
+    assert_eq!(entries.first().unwrap().0, parent);
+    assert!(editor::Edit::Swap(0).apply(catalog, &entries).is_err());
+    let title = catalog.get(parent).unwrap().title.clone();
+    window.app.replace_entries(entries.clone()).unwrap();
+    window.click("Scripts");
+    window.click(&title);
+    window.click("Disable");
+    assert!(matches!(window.app.dialog, Some(Dialog::Removal { .. })));
+    window.click("Cancel");
+    assert_eq!(window.app.store.load().unwrap().current().entries, entries);
+    window.click("Disable");
+    window.click("Disable all listed");
+    assert!(
+        window
+            .app
+            .store
+            .load()
+            .unwrap()
+            .current()
+            .entries
+            .is_empty()
+    );
+}
+
+#[test]
+fn advanced_classes_tracks_the_loaded_pack() {
+    let mut window = Window::new(vec2(1104.0, 734.0));
+    window.click("Advanced Classes");
+    assert_eq!(
+        window.app.settings.current().entries[0].0,
+        "advanced_classes"
+    );
+    let file = window.app.setup.report.pack.clone();
+    std::fs::remove_file(file).unwrap();
+    window.app.setup.refresh(&window.app.settings);
+    assert!(
+        window
+            .app
+            .setup
+            .catalog
+            .preset(catalog::Preset::AdvancedClasses)
+            .is_err()
+    );
+    assert_eq!(window.app.store.load().unwrap(), window.app.settings);
+}
