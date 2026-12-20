@@ -113,6 +113,15 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_adventure_cave` offers one to four passages. The same hero may
+  return to study on another day. Hermit lessons persist, while pools and
+  altar powers last through the current week. The hero can sell cave
+  goods at their original destinations, including books at shrines and
+  mandrake roots at Witch Huts. The game places the ten battlefield
+  layouts from [cave_layouts](scripts/cave_layouts.luau), skipping blocked
+  or occupied hexes. Without the WoG creature archive a Wraith guards
+  the ghost chamber.
+
 - `wog_emerald_tower` improves up to twelve species per game. Its monthly
   reset and sacrifice of growth plus half growth follow the release's
   code. The wizard keeps one gem if the hero declines after admission.

@@ -18,6 +18,7 @@
 #include "prefs.h"
 #include "era_skills.h"
 #include "era_landmarks.h"
+#include "era_cave.h"
 #include "era_battle.h"
 #include "era_calendar.h"
 #include "era_sites.h"
@@ -2238,6 +2239,41 @@ static void checkActions()
     }
     stack.Init(eCreatureEarthMessenger,12,NULL,0,0,87,1);
     victim.Init(eCreaturePikeman,3,NULL,1,0,97,4);
+    {
+        hero caster=*gpGame->GetHero(eHeroRion);
+        hero guard=*gpGame->GetHero(eHeroThorgrim);
+        caster.id=eHeroRion;
+        guard.id=eHeroThorgrim;
+        battle->Heroes[0]=&caster;
+        battle->Heroes[1]=&guard;
+        int a=(caster.id*100+57)*8, d=(guard.id*100+57)*8;
+        Era::store(Era::PersonalState,a+2,3);
+        Era::store(Era::PersonalState,a+3,3);
+        Era::store(Era::PersonalState,d+1,3);
+        unsigned flags=victim.sMonInfo.attributes;
+        int counters=victim.retaliationCount=1;
+        victim.sMonInfo.attributes |= creatureFlyingArmy|creatureShootingArmy;
+        battle->turn_number=1;
+        battle->currControl=0;
+        Era::caveRound(*battle);
+        Era::caveStrike(&stack,&victim);
+        check(!victim.Is(creatureFlyingArmy) && !victim.Is(creatureShootingArmy),
+              "voodoo lesson strips flight and shooting after melee");
+        check(victim.retaliationCount==counters+1,"combat lesson restores a retaliation");
+        battle->bSpellsCast[0]=1;
+        Era::caveSpell(*battle,eSpellBless,87);
+        check(!battle->bSpellsCast[0],"extra spell on the first round");
+        battle->bSpellsCast[0]=1;
+        Era::caveSpell(*battle,eSpellBless,87);
+        check(battle->bSpellsCast[0]!=0,"hermit grants only one extra cast");
+        Era::store(Era::PersonalState,a+2,0);
+        Era::store(Era::PersonalState,a+3,0);
+        Era::store(Era::PersonalState,d+1,0);
+        victim.sMonInfo.attributes=flags;
+        victim.retaliationCount=counters;
+        battle->Heroes[0]=battle->Heroes[1]=NULL;
+        Era::caveRound(*battle);
+    }
     stack.retaliationCount = 4;
     Era::actionSetup(*battle,type_point(3,3,0));
     Era::transform(&stack,NULL);

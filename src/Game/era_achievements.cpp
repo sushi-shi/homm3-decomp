@@ -119,6 +119,8 @@ bool achievements(hero* who)
 
 int treasure(const hero* who, int gold)
 {
+    if (who && handles(onCavePowers) && read(HermitWealth,who->id)>=3)
+        gold = gold>3750 ? 7500 : gold*2;
     int extra = merit(who, TreasureHunter);
     if (!extra)
         return gold;

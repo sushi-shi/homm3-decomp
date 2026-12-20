@@ -851,6 +851,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                                           : spread_rows[layout][placed];
                     hex = initial_positions[side][ordinal];
                 }
+                hex = Era::siteHex(side, i, hex);
                 thisArmy.Init(group->armies[i], group->numTroops[i], combatHero,
                               side, placed, hex, i);
                 Era::guard(thisArmy);
@@ -859,7 +860,7 @@ void combatManager::LoadArmies(bool is_surrounded)
                 placed++;
             }
         }
-        if (combatHero && !is_surrounded) {
+        if (combatHero && !is_surrounded && !Era::skipMachines()) {
             if (fortificationLevel > eFortificationNone && side == 0) {
                 Armies[side][placed].Init(eCreatureCatapult, 1, combatHero,
                                           side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
@@ -2029,7 +2030,7 @@ void combatManager::SetupAndLoadObstacles()
     iElevationOverlay = -1;
     int anchor;
     if (Era::arenaObstacle(0,anchor) >= 0) {
-        for (int index = 0; index < 30; ++index) {
+        for (int index = 0; index < 90; ++index) {
             int id = Era::arenaObstacle(index,anchor);
             if (id < 0)
                 break;
@@ -2048,6 +2049,22 @@ void combatManager::SetupAndLoadObstacles()
             }
             if (available)
                 putObstacle(*this, shape, anchor);
+        }
+        for (int i = 0; i < 30; ++i) {
+            int kind = Era::hazard(i,anchor);
+            if (!kind || !ValidHex(anchor) || InInvisibleColumn(anchor) ||
+                cell[anchor].HasArmy() || HexIsBlocked(anchor) || cell[anchor].obstacleIndex >= 0)
+                continue;
+            const TObstacleInfo* shape = kind==1 ? &WallObstacleInfo[4] : &QuicksandInfo[0];
+            TObstacle trap = {ResourceManager::GetSprite(shape->FileName),shape,
+                static_cast<unsigned char>(anchor),1,1,0,0,eSpellEffectDispelQuicksand};
+            if (kind==1) {
+                trap.damage = ComputeSpellDamage(eSpellFireWall,1,eMasteryBasic,NULL,NULL,NULL,false);
+                trap.dispel_effect = eSpellEffectDispelFirewall_1;
+            }
+            Obstacles.push_back(trap);
+            PlaceObstacle(trap, Obstacles.size()-1, anchor,
+                          kind==1 ? hexcell::IS_FIREWALL : hexcell::IS_QUICKSAND);
         }
         return;
     }

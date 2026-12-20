@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_cave.h"
 #include "era_gear.h"
 #include "era_party.h"
 #include "era_calendar.h"
@@ -6208,6 +6209,7 @@ void game::NextPlayer()
     }
 
     Era::weeklyEquipment(giCurPlayer);
+    Era::caveMorning(giCurPlayer);
     Era::dawn(giCurPlayer);
     Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);

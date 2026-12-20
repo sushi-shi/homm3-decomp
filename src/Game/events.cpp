@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_cave.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -3489,6 +3490,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     if (Era::barred(current_hero, cell, human_player))
         return;
 
+    Era::caveSale(current_hero, cell, point, human_player);
     int primary = Era::primaryBeforeVisit(current_hero, event);
     switch (event) {
     case ALTAR_OF_SACRIFICE:

@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_cave.h"
 #include "era_site_battle.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
@@ -560,6 +561,10 @@ static int matchObject(const NewmapCell* cell, int search)
         if (cell->type == BLACK_BOX)
             return 0;
         break;
+    case 4:
+        if (cell->type == OBELISK)
+            return 0;
+        break;
     case 3:
         if (cell->type == MAGIC_WELL)
             return 0;
@@ -651,7 +656,7 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
     for (i=0; i<kNumArtifactSlots; ++i) {
         if (!r.consume[i])
             continue;
-        if (e.worn[i]<7 || (i>=13 && i<18) || r.artifact<7 ||
+        if ((e.worn[i]<7 && !(e.site==57 && e.worn[i]==6)) || (i>=13 && i<18 && e.site!=57) || (r.artifact<7 && e.site!=57) ||
             r.remove>=0 || r.bring || r.scroll>=0 ||
             who->get_artifact(TArtifactSlot(i)).type!=e.worn[i])
             return false;
@@ -659,6 +664,8 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
     }
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
         (r.bring && !deliver(who,e,r)))
+        return false;
+    if (e.site==57 && !caveJob(who,e,r))
         return false;
     if (r.scroll >= 0 && !who->GiveArtifact(type_artifact(SpellID(r.scroll)),true,false))
         return false;
@@ -776,8 +783,10 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         e.prices[j] = !t.m_name || t.m_disabled ||
             (j < kNumArtifacts && gpGame->reservedArtifactInfo[j]) ? -1 : t.m_cost;
     }
+    caveOffers(e);
     for (int step = 0; step < 256; ++step) {
         VisitResult r = {0};
+        caveJournal(e,r);
         r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
         e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
         for (int gear=0; gear<kNumArtifactSlots; ++gear)

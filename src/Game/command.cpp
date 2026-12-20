@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_cave.h"
 #include "era_site_battle.h"
 #include "era_henchmen.h"
 #include "era_commanders.h"
@@ -1031,6 +1032,8 @@ void combatManager::ResetRound()
         MakeCreaturesVanish();
     Era::resetAssassins();
     Era::advanceScrolls(*this,NULL);
+    Era::caveRound(*this);
+    Era::siteRound(*this);
     if (!InPlacementPhase)
         Era::nextRound(*this);
 
@@ -2061,6 +2064,7 @@ bool combatManager::process_move_then_attack(message& msg)
 
     current_army->sMonInfo.attributes |= creatureDone;
     Era::afterMelee(current_army, meleeTarget);
+    Era::caveStrike(current_army, meleeTarget);
     Era::rewardAction(current_army, opposingValue, meleeTarget, attackingValue);
     if (meleeTarget)
         Era::transform(current_army,meleeTarget);
@@ -2171,6 +2175,9 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         Era::reinforce(currentArmy);
     Era::siteAction(*this, currentArmy);
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
+            giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK))
+        Era::cavePoison(*this, giNextActionGridIndex);
+    if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
             giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK) && Era::fear(currentArmy)) {
         any_action_taken = true;
         giNextAction = COMBAT_ACTION_SKIP_TURN;
@@ -2200,6 +2207,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         CastSpell(static_cast<SpellID>(giNextActionExtra),
                   giNextActionGridIndex, eCasterHero, giNextActionGridIndex2, eMasteryNone, 3);
+        Era::caveSpell(*this, giNextActionExtra, giNextActionGridIndex);
         if (currentArmy->numTroops <= 0)
             iReturn = 1;
         ResetCycleTimers();

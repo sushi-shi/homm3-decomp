@@ -549,6 +549,8 @@ event("Placement", dict(object=integer, subtype=integer, terrain=integer, roll=R
                          pick=Range(0, 65535), available=Array(bool, 100), traps=bool, scrolls=bool, stones=bool),
       dict(landmark=Range(0, 99), chest=Range(0,10)))
 itemInPack = record("PackItem", id=integer, scroll=integer)
+caveJournal = record("CaveJournal", cargo=Array(stock,8), pools=Range(0,15), altars=Range(0,15))
+caveSearch = Choice("artifact scroll box well obelisk")
 event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
                     level=integer, experience=integer, movement=integer, mana=integer,
@@ -564,9 +566,11 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
                     faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
                     learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
                     randomMap=bool, victory=bool, difficulty=Range(0,4),
+                    journal=caveJournal, mine=integer, victim=integer, thief=integer, loot=integer,
+                    victimName=Text(32), thiefName=Text(32),
                     worn=Array(Range(-1,170),19), enhanced=bool, boosted=bool,
                     seed=integer, query=Text(84), found=bool, targetX=integer, targetY=integer, targetZ=integer,
-                    match=integer, search=Choice("artifact scroll box well")),
+                    match=integer, search=caveSearch),
       dict(action=Choice("finish menu amount portal again battle summon input find travel"), prompt=Text(520), choices=Array(Text(114),8),
            phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
            funds=Array(integer,8), power=Array(Range(-99,99),4), experience=Range(0, 100000000),
@@ -574,7 +578,8 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
            units=Array(creatureId,7), counts=Array(stock,7), remove=Range(-1,63),
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
            enemy=creatureId, quantity=amount, severity=Range(0,100), renew=bool,
-           search=Choice("artifact scroll box well"), target=Range(-1,170), pick=Range(0,65535),
+           search=caveSearch, target=Range(-1,170), pick=Range(0,65535),
+           journal=caveJournal, job=Choice("none takeMine attack steal trail revealHeroes revealTowns hideHeroes hideTowns"),
            expose=Range(0,60), bring=Range(0,100), scroll=Range(-1,69), consume=Array(bool,19),
            morale=Range(-3,3), luck=Range(-3,3)))
 
@@ -769,14 +774,17 @@ event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=inte
                           alive=bool, gain=stock, roll=Range(0,65535)), dict(npc=hench))
 
 
-reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0,186))
+reinforcementHex = record("GuardHex", unit=creatureId, count=amount, hex=Range(0,186), ally=bool)
 blocker = record("Obstacle", id=Range(0,90), hex=Range(0,186))
 event("SiteBattle",dict(site=Range(0,99), severity=Range(0,100), human=bool, level=integer, round=integer,
                         stage=Choice("setup round action"), side=integer, index=integer,
                         action=Choice("other move attack shoot defend"), roll=Range(0,65535), expanded=bool),
       dict(terrain=Range(-1,9), noTactics=bool, hp=amount, speed=Range(0,99), bonus=stat, counters=amount,
            twice=bool, flying=bool, melee=bool, adjacent=bool, freeAttack=bool, fire=bool,
-           walls=Array(blocker,30), stacks=Array(reinforcementHex,15), clear=bool,
+           walls=Array(blocker,90), stacks=Array(reinforcementHex,15), clear=bool, noMachines=bool,
+           start=Array(Range(0,186),14), spread=bool, mirror=bool,
+           flames=Array(Range(0,186),20), sand=Array(Range(0,186),10), remove=Array(Range(0,186),3),
+           stone=Range(0,5), poison=Range(0,5), protect=creatureId, volley=creatureId,
            waves=Array(Range(0,200),3), ward=bool, weaken=Range(-1,69), age=bool, power=Range(0,100)))
 townOrder = record("TownOrder", unit=creatureId, count=stock, price=Array(integer,7), experience=stock)
 event("TownOrders", dict(human=bool, garrison=bool, choice=Range(-1,6),
@@ -798,6 +806,14 @@ event("EmeraldTower",dict(human=bool, mithril=bool, day=stock, used=stock, phase
            shots=stat, charges=stat, value=stock))
 event("SpeciesTitle",dict(id=Range(1,76), acquired=Array(bool,11)),
       dict(prefix=Text(30), details=Text(256)))
+
+
+event("RogueTarget",dict(items=Array(Range(-1,170),19)),dict(slot=Range(-1,18),priority=Range(0,30)))
+event("CaveSale",dict(object=integer, market=bool, cargo=Array(stock,8), trail=bool, roll=Array(Range(0,65535),4)),
+      dict(item=Range(-1,7),gold=stock,prizes=Array(Range(-1,170),2),prompt=Text(320)))
+event("CavePowers",dict(lessons=Array(Range(0,3),4),pools=Range(0,15),altars=Range(0,15),round=integer),
+      dict(wealth=bool,retaliate=bool,extraSpell=bool,steal=bool,enchant=Array(Range(0,69),4),
+           venom=bool,fork=bool,vitality=bool,gain=Range(0,10)))
 
 
 def cpp_type(t):

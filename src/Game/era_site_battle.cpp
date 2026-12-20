@@ -44,7 +44,7 @@ bool siteFight(hero* who,const type_point& point,const Visit& e,const VisitResul
         return false;
     armyGroup enemy;
     enemy.Initialize();
-    enemy.Add(r.enemy,r.quantity,0);
+
     LandmarkBattle encounter = {0};
     encounter.scene.site = e.site;
     encounter.scene.level = who->Level;
@@ -55,6 +55,15 @@ bool siteFight(hero* who,const type_point& point,const Visit& e,const VisitResul
     encounter.round = -1;
     LandmarkBattle* previous = s_battle;
     s_battle = handles(onSiteBattle) && emit(encounter.scene,encounter.start) && r.severity ? &encounter : NULL;
+    if (s_battle && encounter.start.spread) {
+        for (int slot=0; slot<7; ++slot) {
+            int amount = r.quantity/7;
+            if (encounter.start.mirror && who->heroArmy.armies[slot]>=0)
+                amount = who->heroArmy.numTroops[slot];
+            enemy.Add(r.enemy,amount>0 ? amount : 1,slot);
+        }
+    } else
+        enemy.Add(r.enemy,r.quantity,0);
     int winner = gpAdvManager->DoCombat(point,who,&who->heroArmy,-1,NULL,NULL,&enemy,-1,true,false);
     s_battle = previous;
     return winner==COMBAT_WINNER_LEFT && who->playerOwner==e.player;
@@ -70,9 +79,30 @@ bool skipTactics()
     return s_battle && s_battle->start.noTactics;
 }
 
+bool skipMachines()
+{
+    return s_battle && s_battle->start.noMachines;
+}
+
+int siteHex(int side,int slot,int fallback)
+{
+    if (!s_battle || unsigned(side)>1 || unsigned(slot)>=7)
+        return fallback;
+    int hex=s_battle->start.start[side*7+slot];
+    return hex && combatManager::ValidHex(hex) && !combatManager::InInvisibleColumn(hex) ? hex : fallback;
+}
+
+int hazard(int index,int& hex)
+{
+    if (!s_battle || unsigned(index)>=30)
+        return 0;
+    hex = index<20 ? s_battle->start.flames[index] : s_battle->start.sand[index-20];
+    return !hex ? 0 : (index<20 ? 1 : 2);
+}
+
 int arenaObstacle(int index,int& hex)
 {
-    if (!s_battle || unsigned(index)>=30 || !s_battle->start.walls[index].hex)
+    if (!s_battle || unsigned(index)>=90 || !s_battle->start.walls[index].hex)
         return -1;
     const Obstacle& wall = s_battle->start.walls[index];
     hex = wall.hex;
@@ -81,8 +111,11 @@ int arenaObstacle(int index,int& hex)
 
 static void reinforcements(combatManager& b,const SiteBattleResult& r)
 {
-    for (int i=0; i<15 && b.numArmies[1]<combatManager::MAX_COMBAT_ARMIES; ++i) {
+    for (int i=0; i<15; ++i) {
         const GuardHex& stack = r.stacks[i];
+        int side=stack.ally ? 0 : 1;
+        if (b.numArmies[side]>=combatManager::MAX_COMBAT_ARMIES)
+            continue;
         int hex = stack.hex;
         if (!stack.count || !unitAvailable(stack.unit) || !combatManager::ValidHex(hex) ||
             combatManager::InInvisibleColumn(hex) || b.cell[hex].HasArmy())
@@ -91,10 +124,11 @@ static void reinforcements(combatManager& b,const SiteBattleResult& r)
             b.RemoveObstacle(b.cell[hex].obstacleIndex);
         if (b.HexIsBlocked(hex))
             continue;
+        int back = side ? hex+1 : hex-1;
         if ((akCreatureTypeTraits[stack.unit].attributes & creatureDoubleWide) &&
-            (combatManager::InInvisibleColumn(hex+1) || b.cell[hex+1].HasArmy() || b.HexIsBlocked(hex+1)))
+            (!b.ValidHex(back) || combatManager::InInvisibleColumn(back) || b.cell[back].HasArmy() || b.HexIsBlocked(back)))
             continue;
-        b.AddArmy(1,stack.unit,stack.count,hex,0,r.clear);
+        b.AddArmy(side,stack.unit,stack.count,hex,0,r.clear);
     }
 }
 
@@ -120,6 +154,74 @@ void deploySite(combatManager& battle)
     if (r.adjacent) t.attributes |= creatureMultiHeaded;
     if (r.fire) t.attributes |= creatureImmuneToFireSpells;
     reinforcements(battle,r);
+}
+
+static int casterFor(combatManager& b,int unit)
+{
+    if (!unitAvailable(unit))
+        return -1;
+    for (int i=b.numArmies[1]-1; i>=0; --i) {
+        const army& stack=b.Armies[1][i];
+        if (stack.armyType==unit && stack.numTroops>0)
+            return i;
+    }
+    return -1;
+}
+
+void siteRound(combatManager& b)
+{
+    if (!s_battle || b.InPlacementPhase || !b.numArmies[1] || b.turn_number<1)
+        return;
+    if (s_battle->start.counters)
+        b.Armies[1][0].retaliationCount=s_battle->start.counters;
+    SiteBattle e=s_battle->scene;
+    e.stage=1;
+    e.round=b.turn_number-1;
+    SiteBattleResult r={0};
+    r.protect=r.volley=r.weaken=r.terrain=-1;
+    if (!emit(e,r))
+        return;
+    for (int i=0; i<b.numArmies[0]; ++i) {
+        army& a=b.Armies[0][i];
+        if (a.numTroops<1 || !unitAvailable(a.armyType))
+            continue;
+        if (r.stone)
+            a.SetSpellInfluence(eSpellStoneGaze,r.stone,eMasteryNone,NULL);
+        if (r.poison && a.Is(creatureAlive))
+            a.SetSpellInfluence(eSpellPoison,r.poison,eMasteryExpert,NULL);
+    }
+    for (i=0; i<3; ++i) {
+        int hex=r.remove[i];
+        if (hex && b.ValidHex(hex) && b.cell[hex].obstacleIndex>=0)
+            b.RemoveObstacle(b.cell[hex].obstacleIndex);
+    }
+    reinforcements(b,r);
+    int protect=casterFor(b,r.protect);
+    if (protect>=0)
+        b.Armies[1][protect].SetSpellInfluence(eSpellAntiMagic,3,eMasteryExpert,NULL);
+    int caster=casterFor(b,r.volley);
+    if (caster<0)
+        return;
+    int side=b.currControl,group=b.currArmyGroup,index=b.currArmyIndex;
+    b.currControl=b.currArmyGroup=1;
+    b.currArmyIndex=caster;
+    for (i=0; i<20 && r.flames[i]; ++i) {
+        int anchor=r.flames[i];
+        int above=anchor-16-((anchor/17)%2);
+        if (b.ValidHex(above) && b.ValidHex(anchor) && !b.HexIsBlocked(anchor) &&
+            !b.HexIsBlocked(above) && !b.cell[anchor].HasArmy() && !b.cell[above].HasArmy() &&
+            b.cell[anchor].obstacleIndex<0 && b.cell[above].obstacleIndex<0)
+            b.CastSpell(eSpellFireWall,anchor,combatManager::eCasterCreature,-1,eMasteryBasic,1);
+    }
+    if (!r.flames[0])
+        for (i=0; i<b.numArmies[0]; ++i) {
+            army& target=b.Armies[0][i];
+            if (target.numTroops>0 && b.Armies[1][caster].numTroops>0)
+                b.CastSpell(eSpellMagicBolt,target.gridIndex,combatManager::eCasterCreature,-1,eMasteryBasic,1);
+        }
+    b.currControl=side;
+    b.currArmyGroup=group;
+    b.currArmyIndex=index;
 }
 
 void siteAction(combatManager& b,army* actor)

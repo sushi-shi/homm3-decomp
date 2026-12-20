@@ -2042,6 +2042,18 @@ export type PackItem = {
     read scroll: number,
 }
 
+export type CaveJournal = {
+    read cargo: { read [number]: number },
+    read pools: number,
+    read altars: number,
+}
+
+export type MutableCaveJournal = {
+    cargo: { [number]: number },
+    pools: number,
+    altars: number,
+}
+
 export type Visit = {
     read site: number,
     read x: number,
@@ -2091,6 +2103,13 @@ export type Visit = {
     read randomMap: boolean,
     read victory: boolean,
     read difficulty: number,
+    read journal: CaveJournal,
+    read mine: number,
+    read victim: number,
+    read thief: number,
+    read loot: number,
+    read victimName: string,
+    read thiefName: string,
     read worn: { read [number]: number },
     read enhanced: boolean,
     read boosted: boolean,
@@ -2101,7 +2120,7 @@ export type Visit = {
     read targetY: number,
     read targetZ: number,
     read match: number,
-    read search: "artifact" | "scroll" | "box" | "well",
+    read search: "artifact" | "scroll" | "box" | "well" | "obelisk",
 }
 
 export type VisitResult = {
@@ -2130,9 +2149,11 @@ export type VisitResult = {
     quantity: number,
     severity: number,
     renew: boolean,
-    search: "artifact" | "scroll" | "box" | "well",
+    search: "artifact" | "scroll" | "box" | "well" | "obelisk",
     target: number,
     pick: number,
+    journal: MutableCaveJournal,
+    job: "none" | "takeMine" | "attack" | "steal" | "trail" | "revealHeroes" | "revealTowns" | "hideHeroes" | "hideTowns",
     expose: number,
     bring: number,
     scroll: number,
@@ -3011,6 +3032,7 @@ export type GuardHex = {
     unit: number,
     count: number,
     hex: number,
+    ally: boolean,
 }
 
 export type Obstacle = {
@@ -3048,6 +3070,17 @@ export type SiteBattleResult = {
     walls: { [number]: Obstacle },
     stacks: { [number]: GuardHex },
     clear: boolean,
+    noMachines: boolean,
+    start: { [number]: number },
+    spread: boolean,
+    mirror: boolean,
+    flames: { [number]: number },
+    sand: { [number]: number },
+    remove: { [number]: number },
+    stone: number,
+    poison: number,
+    protect: number,
+    volley: number,
     waves: { [number]: number },
     ward: boolean,
     weaken: number,
@@ -3141,6 +3174,49 @@ export type SpeciesTitle = {
 export type SpeciesTitleResult = {
     prefix: string,
     details: string,
+}
+
+export type RogueTarget = {
+    read items: { read [number]: number },
+}
+
+export type RogueTargetResult = {
+    slot: number,
+    priority: number,
+}
+
+export type CaveSale = {
+    read object: number,
+    read market: boolean,
+    read cargo: { read [number]: number },
+    read trail: boolean,
+    read roll: { read [number]: number },
+}
+
+export type CaveSaleResult = {
+    item: number,
+    gold: number,
+    prizes: { [number]: number },
+    prompt: string,
+}
+
+export type CavePowers = {
+    read lessons: { read [number]: number },
+    read pools: number,
+    read altars: number,
+    read round: number,
+}
+
+export type CavePowersResult = {
+    wealth: boolean,
+    retaliate: boolean,
+    extraSpell: boolean,
+    steal: boolean,
+    enchant: { [number]: number },
+    venom: boolean,
+    fork: boolean,
+    vitality: boolean,
+    gain: number,
 }
 
 export type Handlers = {
@@ -3326,6 +3402,9 @@ export type Handlers = {
     onTownOrders: ((event: TownOrders, result: TownOrdersResult, setting: number) -> ())?,
     onEmeraldTower: ((event: EmeraldTower, result: EmeraldTowerResult, setting: number) -> ())?,
     onSpeciesTitle: ((event: SpeciesTitle, result: SpeciesTitleResult, setting: number) -> ())?,
+    onRogueTarget: ((event: RogueTarget, result: RogueTargetResult, setting: number) -> ())?,
+    onCaveSale: ((event: CaveSale, result: CaveSaleResult, setting: number) -> ())?,
+    onCavePowers: ((event: CavePowers, result: CavePowersResult, setting: number) -> ())?,
 }
 
 return {}

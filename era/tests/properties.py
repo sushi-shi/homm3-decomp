@@ -1699,6 +1699,7 @@ def new_visit(site, **kw):
 def decision(vm, e):
     result = records["VisitResult"](movement=e.movement, mana=e.mana, spell=-1, remove=-1,
                                     skill=-1, artifact=-1, target=-1, scroll=-1, enemy=-1)
+    result.journal = e.journal
     result.units[:] = [row.unit for row in e.troops]
     result.counts[:] = [row.count for row in e.troops]
     result.personal[:] = e.personal[:]
@@ -2631,6 +2632,90 @@ def workshops(vm,ref,rng,cases):
         assert not vm.send("EmeraldTower",e).action
 
 
+def caves(vm,ref,rng,cases):
+    script = ref.script("wog_adventure_cave")
+    formations = [list(map(int,s.split("/"))) for s in re.findall(r"!!FU738[^:]*:P([0-9/]+);",script)]
+    maps = re.findall(r"!!BF:([OM][\d O/]+);",script)
+    assert len(formations)==len(maps)==10
+    with vm.profile("wog_adventure_cave"):
+        for i,row in enumerate(maps):
+            if row.startswith("M"):
+                *mask,kind=map(int,row[1:].split("/"))
+                cells=[(kind,y*17+x) for y,bits in enumerate(mask) for x in range(17) if bits>>x&1]
+            else:
+                cells=[tuple(map(int,p)) for p in re.findall(r"O(\d+)/(\d+)",row)]
+            setup=vm.send("SiteBattle",records["SiteBattle"](site=57,severity=i+1))
+            assert setup.spread and setup.noMachines and setup.noTactics
+            assert setup.start[:]==formations[i] and setup.mirror==(i==9)
+            assert [(wall.id,wall.hex) for wall in setup.walls if wall.hex]==cells
+        for code in range(64):
+            e=new_visit(57,phase=110,mithril=1,expanded=1,mana=30)
+            e.worn[:]=[-1]*19
+            e.state[0:2]=[1,code]
+            e.funds[6]=100000
+            e.mastery[27]=3
+            e.choice=0
+            e.mine,e.victim,e.thief,e.loot=0,4,36,117
+            e.troops[0].unit,e.troops[0].count,e.troops[0].hp=143,10,5
+            mode=code//16
+            choice=decision(vm,e)
+            if code%4==0:
+                e.phase=choice.phase
+                offer=decision(vm,e)
+                e.phase=offer.phase
+                pay=decision(vm,e)
+                fee=[1350,7500,4000,9000][mode]
+                assert pay.funds[6]==-(fee*[4,3,2,2][code//4%4]//2)
+                assert pay.job==mode and pay.personal[6]==1
+                e.personal[:]=pay.personal[:]
+                e.phase=choice.phase
+                assert not decision(vm,e).action
+            elif code%4==1:
+                if code//4%4==1:
+                    e.phase=choice.phase
+                    result=decision(vm,e)
+                    assert result.state[1]==code-4
+                    e.state[:],e.phase=result.state[:],result.phase
+                    choice=decision(vm,e)
+                e.phase=choice.phase
+                e.personal[mode]=2
+                learned=decision(vm,e)
+                assert learned.personal[mode]==3 and learned.state[1]>=64
+            elif code%4==2:
+                e.phase=choice.phase
+                battle=decision(vm,e)
+                index=code//4%8
+                assert battle.quantity==[70,84,56,210,70,77,175,7][index]
+                assert battle.enemy==[137,107,79,159,116,65,43,7][index]
+                e.phase,e.victory=battle.phase,1
+                won=decision(vm,e)
+                assert won.state[1]==code+64 and won.funds[6]==[5000,7000,8000,3000,9000,5000,4000,5000][index]
+                e.state[1],e.phase=won.state[1],110
+                assert not decision(vm,e).action
+            else:
+                variant=code//4%4
+                if mode==0: assert choice.journal.pools==1<<variant
+                if mode==1: assert choice.job==5+variant
+                if mode==2: assert choice.journal.cargo[4+variant]==1 and choice.state[1]==code+64
+                if mode==3:
+                    e.phase=choice.phase
+                    altar=decision(vm,e)
+                    assert altar.mana==30-[15,25,10,10][variant] and altar.journal.altars==1<<variant
+        for obj,slot,price in [(88,0,1000),(89,0,2000),(90,0,3000),(113,1,5000),(112,2,2000),
+                               (98,3,1000),(95,4,2000),(23,5,2000),(51,6,2000),(47,7,4000)]:
+            sale=records["CaveSale"](object=obj,market=1)
+            sale.cargo[slot]=4
+            sold=vm.send("CaveSale",sale)
+            assert (sold.item,sold.gold)==(slot,price*4)
+        for turn in (0,1,20,21):
+            e=records["CavePowers"](round=turn,pools=15,altars=15)
+            e.lessons[:]=[3,3,3,3]
+            r=vm.send("CavePowers",e)
+            assert r.retaliate and r.steal and r.venom and r.fork and r.extraSpell==(turn==0)
+            assert r.gain==(2 if 1<=turn<=20 else 0)
+            assert r.enchant[:]==([41,53,27,43] if turn==0 else [0]*4)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2700,6 +2785,7 @@ def main():
         guarded_sites(vm, ref, rng, args.cases)
         surveys(vm,ref,rng,args.cases)
         workshops(vm,ref,rng,args.cases)
+        caves(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
