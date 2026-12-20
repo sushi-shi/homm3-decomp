@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -93,6 +94,41 @@ if (totalDuration > 7) {
 
 
 class CommandTests(unittest.TestCase):
+    def test_changed_lines_include_the_whole_test_and_clamp_assignment(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "src").mkdir()
+
+            def git(*args):
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+            git("init", "--quiet")
+            source = root / "src/a [1].cpp"
+            source.write_text("if (a &&\n    b) {}\nif (y > 5) y = 5;\nif (n >= 8)\n    n = 6;\n")
+            git("add", "src")
+            git("-c", "user.name=Test", "-c", "user.email=test@example.com",
+                "-c", "commit.gpgsign=false", "commit", "-m", "baseline")
+            args = ["--changed-lines", "HEAD", "--max-terms", "1", "--check", "--json"]
+            with patch("homm3.core.common.HOMM3_DIR", root):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(args), 0)
+                source.write_text(source.read_text().replace("b)", "b && c)"))
+                git("add", "src")
+                source.write_text(source.read_text().replace("n = 6", "n = 7"))
+                (root / "src/new.cpp").write_text("if (p > 3) p = 3;")
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(main(args), 1)
+                data = json.loads(output.getvalue())
+                self.assertEqual((data["files"], data["conditions"]), (2, 4))
+                self.assertEqual([(w["rule"], w["line"], w["end_line"]) for w in data["warnings"]],
+                                 [("long-condition", 1, 2), ("literal-clamp", 4, 5),
+                                  ("literal-clamp", 1, 1)])
+                self.assertIn("b && c", data["warnings"][0]["source"])
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                    main(["--changed-lines", "no-such-revision"])
+                self.assertEqual(exc.exception.code, 2)
+
     def test_filter_check_and_json_counts_before_limit(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work)
