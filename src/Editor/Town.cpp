@@ -21,13 +21,13 @@
 #include <iostream>
 
 #include "va.h"
-#include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "armygrp.h"
 #include "spelldefs.h"
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/Town.h"
 
 // The reserved byte counts of the map format records this file reads and

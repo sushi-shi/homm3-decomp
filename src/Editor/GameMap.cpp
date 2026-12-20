@@ -3022,7 +3022,7 @@ void TGameMap::_TImpl::_readHeroSettings(TRawIStream* pIStream, int version)
             prototype.setBiography(biography);
         }
         int sex = readValue<signed char>(*pIStream);
-        if (sex != -1)
+        if (sex != MAP_HERO_DEFAULT_SEX)
             prototype.setSex(sex);
         bCustom = readValue<signed char>(*pIStream) != 0;
         if (bCustom)
@@ -3762,7 +3762,7 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
             }
             int sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
-                sex = -1;
+                sex = MAP_HERO_DEFAULT_SEX;
             *pOStream << static_cast<signed char>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
                 writeValue(*pOStream, true);

@@ -1403,7 +1403,7 @@ void t_scenario::initializeCrossoverHero(
     currentHero->mapZ = object->z;
     currentHero->playerOwner = placeholder->m_owner;
     currentHero->hero_class = sourceHero->hero_class;
-    currentHero->patrolRadius = -1;
+    currentHero->patrolRadius = MAP_HERO_NO_PATROL;
     currentHero->patrolX = hero::kPatrolNone;
     strcpy(currentHero->name, sourceHero->name);
     currentHero->portrait = sourceHero->portrait;

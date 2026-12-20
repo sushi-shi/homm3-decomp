@@ -1205,7 +1205,7 @@ void hero::initialize(const HeroExtra* setup)
         }
     }
 
-    if (setup->m_sex != -1)
+    if (setup->m_sex != MAP_HERO_DEFAULT_SEX)
         m_sex = TSex(setup->m_sex);
 
     if (setup->m_hasCustomBiography) {

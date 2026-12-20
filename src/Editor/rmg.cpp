@@ -2741,12 +2741,15 @@ void type_hero::destroy()
 // wrapper.
 MAC_COMPGEN_ADDRESS(0x2513c8, 0x60, IMPLICIT_DTOR, type_hero)
 
-// The prisoner's record: from AB on its object id; no owner (-1), the hero,
-// no name; the experience (from SoD on after a flag saying whether there is
-// any); no portrait, secondary skills, army, formation 0 and no artifacts;
-// no patrol (-1); from AB on no biography and the default sex (-1), then in
-// SoD no spells and no primary skills, in AB the spell byte -2; and sixteen
-// zero bytes.
+// A prisoner has no owner. The five zeros after experience select
+// the default portrait, secondary skills and army, formation 0 and
+// no custom artifacts. All three records end with 16 reserved bytes.
+//
+//                        RoE          AB          SoD
+//   before owner         -            object ID   object ID
+//   experience           amount       amount      flag [amount]
+//   after patrol         -            bio, sex,   bio, sex,
+//                                     spell ID    spell and skill flags
 //
 // Evidence: SoD 3.1 /Od 0x5fb7d0 writes the object id, experience and spell
 // through the scalar writers, with no staging locals.
@@ -2772,15 +2775,15 @@ void type_hero::write(TAbstractFile* outfile, type_release_version version)
     write_char(outfile, 0);
     write_char(outfile, 0);
     write_char(outfile, 0);
-    write_char(outfile, -1);
+    write_char(outfile, MAP_HERO_NO_PATROL);
     if (version >= RMG_MAP_ARMAGEDDONS_BLADE) {
         write_char(outfile, 0);
-        write_char(outfile, -1);
+        write_char(outfile, MAP_HERO_DEFAULT_SEX);
         if (version >= RMG_MAP_SHADOW_OF_DEATH) {
             write_char(outfile, 0);
             write_char(outfile, 0);
         } else {
-            write_char(outfile, -2);
+            write_char(outfile, MAP_HERO_DEFAULT_SPELL);
         }
     }
     char reserved[16];
