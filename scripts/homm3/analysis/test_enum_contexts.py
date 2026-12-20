@@ -22,7 +22,7 @@ def _cindex():
     return _CI
 
 
-def _scan(sources, unit="src/a.cpp", library=None):
+def _scan(sources, unit="src/a.cpp", library=None, beside=None):
     """(facts, census) of {path: source}; `unit` is the parsed translation
     unit and `library` holds headers outside the project root."""
     ci = _cindex()
@@ -36,7 +36,8 @@ def _scan(sources, unit="src/a.cpp", library=None):
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_text(source)
         data = contexts.scan_unit(ci, root / unit, ["-x", "c++", "-std=c++98",
-                                                    f"-I{root / 'include'}", f"-I{outside}"], root)
+                                                    f"-I{root / 'include'}", f"-I{outside}"], root,
+                                  beside=beside)
     facts = contexts.Facts()
     facts.add(data)
     raws = []
@@ -56,6 +57,45 @@ def _contexts(data, name):
     """Sorted `role:display` of every reference to the value `name`."""
     return sorted(f"{ref[7]}:{data['displays'].get(ref[8], ref[8])}"
                   for ref in data["refs"] if ref[3] == name)
+
+
+class SourceTests(unittest.TestCase):
+    def test_vc6_loop_scope_keeps_source_columns(self):
+        body = """enum Side { LEFT = 1 };
+int side;
+void f() {
+    for (int i = 0; i < 3; ++i) { side = LEFT; side = 1; }
+    for (i = 0; i < 2; ++i) side = LEFT;
+}
+"""
+        data, _ = _scan({"src/a.cpp": body})
+        self.assertEqual(data["first_errors"], [])
+        self.assertEqual([row[5:7] for row in data["refs"] if row[3] == "LEFT"],
+                         [[i, line.index("LEFT") + 1]
+                          for i, line in enumerate(body.splitlines(), 1) if "side = LEFT" in line])
+        self.assertIn([4, body.splitlines()[3].index("1;") + 1],
+                      [row[2:4] for row in data["literals"]])
+
+    def test_beside_header_shadows_only_one_include_and_invalidates_facts(self):
+        sources = {"src/a.cpp": '#include "A.h"\n#include "B.h"\nint x = A, y = B;\n',
+                   "include/A.h": "enum { A = 1 };",
+                   "include/B.h": "enum { B = 2 };",
+                   "include/editor/A.h": "enum { A = 3 };",
+                   "include/editor/B.h": "enum { B = 4 };"}
+        beside = {"A.h": "include/editor/A.h"}
+        data, _ = _scan(sources, beside=beside)
+        self.assertEqual(data["first_errors"], [])
+        self.assertEqual({row[1] for row in data["refs"]},
+                         {"include/editor/A.h", "include/B.h"})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, text in sources.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            before = contexts.closure_hash(root, "src/a.cpp", {}, {}, beside)
+            self.assertNotEqual(before, contexts.closure_hash(root, "src/a.cpp", {}, {}))
+            (root / "include/editor/A.h").write_text("enum { A = 6 };")
+            self.assertNotEqual(before, contexts.closure_hash(root, "src/a.cpp", {}, {}, beside))
 
 
 class IdentityTests(unittest.TestCase):

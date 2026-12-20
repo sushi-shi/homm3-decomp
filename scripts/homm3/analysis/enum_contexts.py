@@ -43,9 +43,9 @@ and switches; an ordering test against it (a loop counter's bound) names
 no quantity. Parameters and results of functions declared outside the
 project (the C library, MFC) are transports and name none either.
 
-Three kinds of values are followed: enumerators, integral constants at
-namespace or class scope, and integer literals (literals only where they
-meet a field, global, parameter or return value).
+The value map also records integral local constants and object macros.
+Their references stay separate from the block census, whose file-scope
+constant keys cannot distinguish same-named locals.
 
 Parsing uses each unit's manifest profile (``core.compiler_profile``) and
 the VC6 header mirror. clang is a name oracle here, as everywhere in this
@@ -65,10 +65,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
-FACTS_VERSION = 3
+FACTS_VERSION = 9
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -93,6 +94,11 @@ class Scanner:
     """Walks one translation unit and collects resolved references."""
 
     def __init__(self, ci, is_project_file, relative):
+        from homm3.analysis.helper_search import _evaluator
+        self.evaluate = _evaluator(ci)
+        self.definitions = defaultdict(set)
+        self.macros = {}
+        self.expansions = {}
         self.ci = ci
         self.is_project_file = is_project_file
         self.relative = relative
@@ -111,11 +117,11 @@ class Scanner:
         self.ordering = frozenset({B.LT, B.GT, B.LE, B.GE})
         K_ = ci.CursorKind
         self.guards = frozenset({K_.FOR_STMT, K_.WHILE_STMT, K_.DO_STMT, K_.IF_STMT})
-        self.assign = frozenset({B.Assign, B.MulAssign, B.DivAssign, B.RemAssign, B.AddAssign,
-                                 B.SubAssign, B.ShlAssign, B.ShrAssign, B.AndAssign,
-                                 B.XorAssign, B.OrAssign})
+        self.assign = frozenset({B.Assign, B.AndAssign, B.XorAssign, B.OrAssign})
         self.joining = frozenset({B.Or, B.Xor})
-        self.arithmetic = frozenset({B.Add, B.Sub, B.Mul, B.Div, B.Rem, B.Shl, B.Shr})
+        self.arithmetic = frozenset({
+            B.Add, B.Sub, B.Mul, B.Div, B.Rem, B.Shl, B.Shr, B.AddAssign, B.SubAssign,
+            B.MulAssign, B.DivAssign, B.RemAssign, B.ShlAssign, B.ShrAssign})
         T = ci.TypeKind
         self.arrays = frozenset({T.CONSTANTARRAY, T.INCOMPLETEARRAY, T.VARIABLEARRAY,
                                  T.DEPENDENTSIZEDARRAY})
@@ -226,6 +232,8 @@ class Scanner:
                     return "", ""
                 expr = children[0]
             elif kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+                if expr.binary_operator in self.arithmetic:
+                    return "", ""  # field + 1 == N does not compare field with N
                 for child in expr.get_children():
                     found = self.identity(child, depth)
                     if found[0]:
@@ -291,10 +299,9 @@ class Scanner:
                     continue
                 if operator in self.arithmetic:
                     key, via = self.identity(other)
-                    if key:
-                        return "arith", key, via
-                    at -= 1
-                    continue
+                    # In dialog[eVCNone + 1] neither operand alone is
+                    # an index, even when both operands are constants.
+                    return ("arith", key, via) if key else ("other", "", "")
                 return "other", "", ""
             if kind == K.CASE_STMT:
                 if index != 0:
@@ -366,7 +373,7 @@ class Scanner:
             return None
         return self.relative(location.file.name), location.line, location.column
 
-    def _record(self, target, cursor, frames):
+    def _record(self, target, cursor, frames, macro_value=None):
         place = self._place(cursor)
         if place is None or place[0] is None:
             return
@@ -374,13 +381,100 @@ class Scanner:
         if not role:
             return
         function = self._function_of(frames)
-        ref = [*target, *place, role, key, via, self.qualified(function) if function else ""]
+        ref = [*target[:4], *place, role, key, via,
+               self.qualified(function) if function else "", target[4], macro_value]
         if key.startswith("L:") and role in ("limit", "store"):
             self._local_refs.append((ref, *self._guard(frames)))
             if role == "limit":
                 self._limit_keys[id(ref)] = key
                 ref[8] = ""                     # a counter's bound names no quantity
         self.refs.append(ref)
+
+    def _definition(self, cursor, kind, value, scope):
+        place = self._place(cursor)
+        if place and place[0]:
+            path, line, col = place
+            target = (kind, path, line, cursor.spelling, col, scope)
+            if value is not None:
+                self.definitions[target].add(value)
+            return target
+
+    def _constant(self, cursor):
+        if not self._integral_const(cursor):
+            return
+        value = self.evaluate(cursor)
+        if value is not None:
+            scope = self.qualified(cursor).rpartition("::")[0]
+            self._definition(cursor, "const", value, scope)
+
+    def _macro(self, cursor):
+        tokens = [t for t in cursor.get_tokens() if t.kind != self.ci.TokenKind.COMMENT]
+        if len(tokens) < 2:
+            return
+        first = tokens[1]
+        if first.spelling == "(" and first.extent.start.offset == tokens[0].extent.end.offset:
+            return  # function-like
+        # Record plain integer macros even when the unit never expands them.
+        # At a use Clang can also evaluate expressions and aliases.
+        number = _parse_literal(first.spelling) if len(tokens) == 2 else None
+        target = self._definition(cursor, "define", number, "")
+        if target:
+            self.macros[cursor] = target
+
+    def probe_macros(self, source, arguments, raw):
+        """Ask Clang about unused object macros, including compound expressions.
+
+        Probe each definition's own body so a later #undef or redefinition
+        cannot substitute another macro with the same spelling. A type,
+        string or floating-point expression has no integral enum value.
+        """
+        from homm3.core.clang import parse_source
+
+        probes = {}
+        for macro, target in self.macros.items():
+            if self.definitions[target]:
+                continue
+            body = [t.spelling for t in macro.get_tokens() if t.kind != self.ci.TokenKind.COMMENT][1:]
+            if any(t in ("#", "##", "{", "}", ";") or '"' in t for t in body):
+                continue
+            name = f"__homm3_macro_{len(probes)}"
+            probes[name] = target, f"enum {{ {name} = ({' '.join(body)}) }};\n"
+        if not probes:
+            return
+        data = (raw if raw is not None else source.read_bytes()) + b"\n"
+        start = data.count(b"\n") + 1
+        data += "".join(expr for _, expr in probes.values()).encode()
+        ci = self.ci
+        unit = parse_source(ci.Index.create(), source, list(arguments),
+                            unsaved_files=[(str(source), data)])
+        bad = {d.location.line for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error}
+        for decl in unit.cursor.get_children():
+            if decl.kind != ci.CursorKind.ENUM_DECL or decl.location.line < start:
+                continue
+            if decl.location.line in bad:
+                continue
+            for item in decl.get_children():
+                if item.kind == ci.CursorKind.ENUM_CONSTANT_DECL and item.spelling in probes:
+                    self.definitions[probes[item.spelling][0]].add(item.enum_value)
+
+    def _expansion(self, cursor, frames):
+        loc = cursor.location
+        if not loc.file:
+            return False
+        macro = self.expansions.get((loc.file.name, loc.offset))
+        if not macro or cursor.extent.end.offset != macro[1]:
+            return False
+        # Use the outer expression of the expansion. Neither operand of
+        # #define FLAG (1 << 2) is a bare literal at the call site.
+        target, _ = macro
+        value = self.evaluate(cursor)
+        if value is None:
+            return False
+        # #define ALIAS OTHER can expand to different values on either
+        # side of a redefinition of OTHER in the same translation unit.
+        self.definitions[target].add(value)
+        self._record(target, cursor, frames, macro_value=value)
+        return True
 
     def _guard(self, frames):
         """(file, start, end) of the innermost loop or `if` around a value."""
@@ -401,7 +495,9 @@ class Scanner:
         if place is None or place[0] is None:
             return
         token = next(cursor.get_tokens(), None)
-        value = _parse_literal(token.spelling) if token is not None else None
+        if token is None or token.location != cursor.location:
+            return  # macro spelling, not a literal at this source column
+        value = _parse_literal(token.spelling)
         if value is None:
             return
         parent = frames[-1][0]
@@ -475,18 +571,43 @@ class Scanner:
     def walk(self, cursor, frames):
         K = self.ci.CursorKind
         kind = cursor.kind
+        if kind == K.MACRO_DEFINITION:
+            self._macro(cursor)
+            return
+        if kind == K.MACRO_INSTANTIATION:
+            target = self.macros.get(cursor.referenced)
+            if target:
+                loc = cursor.location
+                self.expansions[loc.file.name, loc.offset] = target, cursor.extent.end.offset
+            return
+        if self.expansions and frames and kind != K.UNEXPOSED_EXPR and kind.is_expression():
+            if self._expansion(cursor, frames):
+                return
+        if kind == K.VAR_DECL:
+            self._constant(cursor)
         if kind == K.DECL_REF_EXPR:
             ref = cursor.referenced
             if ref is not None and frames:
                 if ref.kind == K.ENUM_CONSTANT_DECL:
                     self._target("enum", ref, cursor, frames)
-                elif ref.kind == K.VAR_DECL and self._is_constant(ref):
-                    self._target("const", ref, cursor, frames)
+                elif ref.kind == K.VAR_DECL and self._integral_const(ref):
+                    local = ref.semantic_parent.kind in self.functions
+                    self._target("local" if local else "const", ref.get_definition() or ref,
+                                 cursor, frames)
         elif kind == K.INTEGER_LITERAL:
             if frames:
                 self._literal(cursor, frames)
             return
         children = list(cursor.get_children())
+        if kind == K.ENUM_DECL:
+            members = [child for child in children if child.kind == K.ENUM_CONSTANT_DECL]
+            if members:
+                scope = self.qualified(cursor)
+                if cursor.is_anonymous() or not cursor.spelling:
+                    prefix = self.qualified(members[0]).rpartition("::")[0]
+                    scope = (prefix + "::" if prefix else "") + f"<{members[0].spelling}>"
+                for member in members:
+                    self._definition(member, "enum", member.enum_value, scope)
         if kind in (K.VAR_DECL, K.BINARY_OPERATOR):
             self._assignment(cursor, children)
         elif kind == K.ARRAY_SUBSCRIPT_EXPR:
@@ -496,14 +617,13 @@ class Scanner:
             self.walk(child, frames)
             frames.pop()
 
-    def _is_constant(self, decl) -> bool:
+    def _integral_const(self, decl) -> bool:
         declared = decl.type
         if not declared.is_const_qualified():
             return False
         if declared.get_canonical().kind not in self.integral:
             return False
-        parent = decl.semantic_parent
-        return parent is not None and parent.kind not in self.functions
+        return decl.semantic_parent is not None
 
     def _target(self, what, decl, cursor, frames):
         where = decl.location
@@ -512,7 +632,7 @@ class Scanner:
         path = self.relative(where.file.name)
         if path is None:
             return
-        self._record([what, path, where.line, decl.spelling], cursor, frames)
+        self._record([what, path, where.line, decl.spelling, where.column], cursor, frames)
 
     def scan(self, unit):
         """Walk every top-level declaration that lives in a project file."""
@@ -538,7 +658,7 @@ class Scanner:
             key = ref[8] or self._local_key(ref)
             local = self.displays.get(key, "").rsplit("::", 1)[-1]
             for array in arrays(key, name, start, end):
-                self.refs.append([*ref[:7], "bound", array, local, ref[10]])
+                self.refs.append([*ref[:7], "bound", array, local, *ref[10:]])
         for literal, name, start, end in self._local_literals:
             key = literal[5]
             local = self.displays.get(key, "").rsplit("::", 1)[-1]
@@ -579,7 +699,57 @@ def _parse_literal(text: str):
 # Units
 
 
-def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
+def staged_headers(root: Path, image: str) -> dict:
+    """Quoted headers the matching build puts beside an image's source."""
+    from homm3 import manifest
+    from homm3.analysis import enum_census
+    from homm3.core import images, retail_source
+
+    if not (root / images.path(retail_source.HEADER_TABLE, image)).is_file():
+        return {}
+    units = manifest.load(root / enum_census.UNITS[image])["unit"]
+    presented = retail_source.presentations(root, units, image)
+    result = {}
+    for unit in units:
+        source = unit["source"]
+        if source.startswith("vendor/") or not (root / source).is_file():
+            continue
+        path = presented[unit["unit"]].source
+        headers = retail_source.headers_beside(root, path, image)
+        if headers:
+            quoted = set(enum_census._INCLUDE.findall((root / source).read_text("latin-1")))
+            result[source] = {name.rsplit("\\", 1)[-1]: header for name, header in headers
+                              if name.rsplit("\\", 1)[-1] in quoted}
+    return result
+
+
+def _parse(ci, source, arguments, root, beside):
+    from homm3.core.clang import parse_source, vc6_source
+
+    def parse(data):
+        overlay = [(str(source), data)] if data is not None else []
+        return parse_source(ci.Index.create(), source, list(arguments), unsaved_files=overlay,
+                            options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
+
+    raw = None
+    if beside:
+        # Qualify just the staged include. Putting the whole directory
+        # first would also shadow unrelated headers with the same basename.
+        raw = source.read_bytes()
+        for name, path in beside.items():
+            pattern = rb'(?m)^([ \t]*#[ \t]*include[ \t]*")' + re.escape(name.encode()) + b'"'
+            raw = re.sub(pattern, lambda m: m[1] + os.fsencode(root / path) + b'"', raw)
+    unit = parse(raw)
+    if adjusted := vc6_source(ci, unit, source, raw):
+        data, edits = adjusted
+        unit = parse(data)
+        original = raw if raw is not None else source.read_bytes()
+        return unit, [(line, start - original.rfind(b"\n", 0, start), len(prefix))
+                      for start, prefix, line, _ in edits], data
+    return unit, (), raw
+
+
+def scan_unit(ci, source: Path, arguments, root: Path, skip=(), beside=None) -> dict:
     """Facts of one translation unit: references, literals, displays."""
     root = root.resolve()
     skip = tuple(Path(s).resolve() for s in skip)
@@ -592,18 +762,29 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
             project[name] = path.relative_to(root).as_posix() if inside else None
         return project[name]
 
-    from homm3.core.clang import parse_source
-    unit = parse_source(ci.Index.create(), source, list(arguments))
+    unit, edits, data = _parse(ci, source, arguments, root, beside)
     errors = [str(d) for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
     scanner = Scanner(ci, lambda name: relative(name) is not None, relative)
     limit = sys.getrecursionlimit()
     sys.setrecursionlimit(max(limit, 20000))
     try:
         scanner.scan(unit)
+        scanner.probe_macros(source, arguments, data)
     finally:
         sys.setrecursionlimit(limit)
+    if edits:
+        # The VC6 compatibility insertions add columns, never newlines.
+        # A rewrite needs the original column of each reference.
+        main = source.relative_to(root).as_posix()
+        for line, column, size in edits:
+            for rows, i in ((scanner.refs, 4), (scanner.literals, 1)):
+                for row in rows:
+                    if row[i] == main and row[i + 1] == line and row[i + 2] >= column:
+                        row[i + 2] = max(column, row[i + 2] - size)
     used = {ref[8] for ref in scanner.refs} | {lit[5] for lit in scanner.literals}
     return {"errors": len(errors), "first_errors": errors[:5],
+            "definitions": [[*target, value] for target, values in scanner.definitions.items()
+                            for value in sorted(values)],
             "refs": scanner.refs, "literals": scanner.literals,
             "displays": {key: text for key, text in scanner.displays.items() if key in used}}
 
@@ -613,16 +794,17 @@ _CI = None
 
 def _worker(job):
     global _CI
-    source, arguments, root, skip, out, fingerprint, closure = job
+    source, arguments, root, skip, out, fingerprint, closure, beside = job
     if _CI is None:
         from homm3.analysis.access_facts import load_cindex
         _CI = load_cindex()
     try:
-        facts = scan_unit(_CI, Path(source), arguments, Path(root), skip)
+        facts = scan_unit(_CI, Path(source), arguments, Path(root), skip, beside)
     except Exception as error:                      # a unit clang cannot open
         facts = {"errors": 1, "first_errors": [f"{type(error).__name__}: {error}"],
                  "refs": [], "literals": [], "displays": {}}
     facts["fingerprint"] = fingerprint
+    facts["version"] = FACTS_VERSION
     facts["closure"] = closure
     facts["source"] = str(Path(source).relative_to(root))
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -633,11 +815,15 @@ def _worker(job):
     return facts["source"], facts["errors"], len(facts["refs"]), len(facts["literals"])
 
 
-def closure_hash(root: Path, source: str, cache: dict, hashes: dict) -> str:
+def closure_hash(root: Path, source: str, cache: dict, hashes: dict, beside=None) -> str:
     """Hash of the unit's source and everything it includes by quoted name."""
     from homm3.analysis import enum_census
     digest = hashlib.sha256()
-    for name in sorted(enum_census.include_closure(root, source, cache)):
+    files = enum_census.include_closure(root, source, cache)
+    for spelling, header in sorted((beside or {}).items()):
+        digest.update(f"{spelling}={header}\0".encode())
+        files.update(enum_census.include_closure(root, header, cache))
+    for name in sorted(files):
         if name not in hashes:
             path = root / name
             hashes[name] = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b""
@@ -678,11 +864,13 @@ def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
     cache: dict = {}
     hashes: dict = {}
     jobs_list, fresh = [], 0
+    staged = staged_headers(root, image)
     for source in image_units(root, image):
         if only and Path(source).stem not in only:
             continue
         arguments = [*profiles.for_source(root / source), "-fsyntax-only", "-ferror-limit=0"]
-        closure = closure_hash(root, source, cache, hashes)
+        beside = staged.get(source)
+        closure = closure_hash(root, source, cache, hashes, beside)
         mark = fingerprint(closure, arguments)
         out = fact_path(root, image, source)
         if out.is_file():
@@ -693,7 +881,7 @@ def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
             except ValueError:
                 pass
         jobs_list.append((str(root / source), arguments, str(root), skip, str(out), mark,
-                          closure))
+                          closure, beside))
     summary = {"image": image, "fresh": fresh, "parsed": 0, "errors": 0, "error units": []}
     if jobs_list:
         with ProcessPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -744,6 +932,8 @@ class Facts:
         self.errors += data.get("errors", 0)
         self.displays.update(data["displays"])
         for ref in data["refs"]:
+            if ref[0] in ("local", "define"):
+                continue
             self.refs.setdefault(tuple(ref[:9]), ref)
         for literal in data["literals"]:
             self.literals.setdefault(tuple(literal[:6]), literal)
@@ -757,7 +947,7 @@ class Facts:
         return self.displays.get(key, key) + suffix
 
 
-def load(root: Path, check_fresh: bool = True) -> Facts:
+def load(root: Path, check_fresh: bool = True, *, values=None) -> Facts:
     """Read the cached facts. A unit whose sources changed since it was
     parsed is listed in ``stale`` (its facts are still read)."""
     from homm3.analysis import enum_census
@@ -765,15 +955,21 @@ def load(root: Path, check_fresh: bool = True) -> Facts:
     cache: dict = {}
     hashes: dict = {}
     for image in enum_census.UNITS:
+        staged = staged_headers(root, image) if check_fresh else {}
         for source in image_units(root, image):
             path = fact_path(root, image, source)
             if not path.is_file():
                 facts.missing.append(f"{image}:{source}")
                 continue
             data = json.loads(path.read_text(encoding="utf-8"))
-            if check_fresh and data.get("closure") != closure_hash(root, source, cache, hashes):
+            stale = check_fresh and (data.get("version") != FACTS_VERSION or
+                                     data.get("closure") != closure_hash(
+                                         root, source, cache, hashes, staged.get(source)))
+            if stale:
                 facts.stale.append(f"{image}:{source}")
             facts.add(data)
+            if values is not None and not stale:
+                values.add(data, image)
     return facts
 
 

@@ -35,6 +35,7 @@ confirmation IS the mirror's negative control, re-run on every extraction.
 
 from __future__ import annotations
 
+from collections import defaultdict
 import hashlib
 import os
 import re
@@ -453,6 +454,76 @@ def analysis_includes(project) -> list[Path]:
     mirror_root = mirror(project.root, project.toolchain)
     return ([mirror_root] if mirror_root else []) + [
         lowercase_include(path, project.root) for path in project.includes]
+
+
+def vc6_source(ci, unit, source, raw=None):
+    """Model VC6 loop scope and null pointer comparisons in analysis buffers.
+
+    Use a real local declaration in the same compound statement, only when
+    Clang diagnosed a later use of that name. Restrict the rewrite to scalar
+    counters with a zero initializer. No body, type or identifier is invented.
+    """
+    K = ci.CursorKind
+    missing = defaultdict(list)
+    nulls = []
+    for d in unit.diagnostics:
+        loc = d.location
+        if d.severity < ci.Diagnostic.Error or not loc.file or loc.file.name != str(source):
+            continue
+        if "undeclared identifier '" in d.spelling or "' does not refer to a value" in d.spelling:
+            missing[d.spelling.split("'")[1]].append(loc.offset)
+        elif d.spelling.startswith("ordered comparison between pointer and zero"):
+            nulls.extend(d.ranges)
+    if not missing and not nulls:
+        return None
+
+    if raw is None:
+        raw = source.read_bytes()
+    buf = bytearray(raw)
+    edits = []
+    for span in nulls:
+        offset = span.start.offset
+        if raw[offset:span.end.offset] == b"0":
+            # Make the implicit null pointer conversion explicit. The original
+            # pointer and every name in the condition remain in the expression.
+            edits.append((offset, b"(void*)", span.start.line, "null pointer comparison"))
+
+    def counter(child, end):
+        loop = child.extent.start
+        decl = next(child.get_children(), None)
+        if not decl or decl.kind != K.DECL_STMT:
+            return
+        stop = decl.extent.end.offset - 1
+        match = re.fullmatch(rb"for \((?:unsigned )?int (\w+) = 0;", raw[loop.offset:stop + 1])
+        if not match:
+            return
+        name = match[1].decode("ascii")
+        if any(child.extent.end.offset <= pos < end for pos in missing.get(name, ())):
+            # Leave the declaration at its original byte offset, blank "for ("
+            # and resume the loop before the first semicolon.
+            buf[loop.offset:loop.offset + 5] = b"     "
+            edits.append((stop, b";for(", loop.line, "loop counter " + name))
+
+    def visit(cursor):
+        start, end = cursor.extent.start.offset, cursor.extent.end.offset
+        if not any(start <= pos < end for positions in missing.values() for pos in positions):
+            return
+        for child in cursor.get_children():
+            if cursor.kind == K.COMPOUND_STMT and child.kind == K.FOR_STMT:
+                counter(child, end)
+            visit(child)
+
+    if missing:
+        for top in unit.cursor.get_children():
+            loc = top.location
+            if loc.file and loc.file.name == str(source) and top.kind.is_declaration():
+                visit(top)
+
+    if not edits:
+        return None
+    for offset, prefix, _, _ in sorted(edits, reverse=True):
+        buf[offset:offset] = prefix
+    return bytes(buf), sorted(edits)
 
 
 def parse_source(index, source: str | Path, args, **options):
