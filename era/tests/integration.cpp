@@ -37,6 +37,7 @@
 #include "era_balance.h"
 #include "era_options.h"
 #include "era_neutral.h"
+#include "era_mixed.h"
 #include "era_conversion.h"
 #include "era_editor.h"
 #include "era_trainer.h"
@@ -3743,6 +3744,33 @@ static void checkTrainer()
     Era::startTrainer(false,false);
 }
 
+static void checkMixed()
+{
+    NewmapCell cell;
+    cell.type=MONSTER;
+    cell.objectIndex=eCreaturePikeman;
+    cell.extraInfo=0;
+    cell.monster_info.qty=1012;
+    type_point loc(5,9,0);
+    Era::seedMix(&cell,loc);
+    check(Era::showMix(&cell,loc,false) && strstr(gText,"Pikemen")!=NULL,"mixed neutral hover names the source group");
+    armyGroup army;
+    Era::MixedBattle encounter;
+    bool started=encounter.begin(&cell,loc,army);
+    check(started && Era::mixedArmy(&army),"mixed neutral army enters the battle");
+    if (!started) return;
+    check(army.GetNumArmies()>=1 && army.GetNumArmies()<=7 &&
+          encounter.finish(&cell,loc,army)==1012 && !Era::mixedArmy(&army),"mixed neutral retreat with no losses");
+    int first=army.numTroops[0];
+    check(encounter.begin(&cell,loc,army) && army.numTroops[0]==first,"mixed encounter survives repeated previews");
+    for (int i=0;i<7;++i) army.numTroops[i]/=2;
+    int count=encounter.finish(&cell,loc,army);
+    check(count>0 && count<=507,"mixed losses converted to adventure stack strength");
+    encounter.begin(&cell,loc,army);
+    army.Initialize();
+    check(!encounter.finish(&cell,loc,army) && !encounter.begin(&cell,loc,army),"cleared mixed formation no longer available");
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3923,6 +3951,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_world 127\nwog_ai_experience 2\nes_battle_experience\n",checkConversions);
     if (data) testProfile("wog_cheat_menu\nes_battle_experience\n",checkEditor);
     if (data) testProfile("trainer\ntrainer_tile_hint 0\ntrainer_battlefield\nwog_commanders\nwog_henchmen\n",checkTrainer);
+    if (data) testProfile("mixed_neutrals\nmix_view 2\n",checkMixed);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

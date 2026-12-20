@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mixed.h"
 #include "era_field.h"
 #include "era_ranks.h"
 #include "text.h"
@@ -790,9 +791,13 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (grouped > 1)
             numAlignments -= grouped - 1;
     }
-    morale += 2 - numAlignments;
-    if (HasSomeUndead())
-        morale--;
+    if (Era::mixedArmy(this))
+        ++morale;
+    else {
+        morale += 2 - numAlignments;
+        if (HasSomeUndead())
+            morale--;
+    }
     if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))
         morale++;
     if (otherGroup

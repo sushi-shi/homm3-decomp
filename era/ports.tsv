@@ -124,10 +124,10 @@ Mods/Game Enhancement Mod/data/s/gem_settings.erm	4a3b5c73975fc69be061b78fb6b380
 Mods/Game Enhancement Mod/data/s/gem_spell_research.erm	90781d0dae1ee7281b281730c389636e83413204	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_town_menu.erm	9eccf1d7cace3132bd850a6532d67c797f9aea75	pending	-	-
 Mods/Game Enhancement Mod/data/s/monolith locator.erm	1d73bb85729438a7bd3dc3f113fe34d9e5606823	pending	-	-
-Mods/Mixed Neutrals/Data/s/1000 mix - consts.erm	3af589feed8a964d0a3021f389a36ef0459bf486	pending	-	-
-Mods/Mixed Neutrals/Data/s/api examples/implement new options.erm	88061dcb81ea449a8765eef2f1c4255e8a8ddb6a	pending	-	-
-Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d80	pending	-	-
-Mods/Mixed Neutrals/Data/s/mix - main.erm	b57a57df9a71fecf80ecf8a50e8024c5188c5ebf	pending	-	-
+Mods/Mixed Neutrals/Data/s/1000 mix - consts.erm	3af589feed8a964d0a3021f389a36ef0459bf486	ported	mix_constants	Typed presets, factions, formations and customization.
+Mods/Mixed Neutrals/Data/s/api examples/implement new options.erm	88061dcb81ea449a8765eef2f1c4255e8a8ddb6a	ported	mix_view	Optional neutral preview override with original or detailed quantities.
+Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d80	ported	mix_api	Typed weighted selection, custom unit slots, and MixSeed, MixView and MixResult events.
+Mods/Mixed Neutrals/Data/s/mix - main.erm	b57a57df9a71fecf80ecf8a50e8024c5188c5ebf	ported	mixed_neutrals	Persistent formations, human encounters, morale, partial losses and preview. Edit typed rules in place of legacy JSON.
 Mods/Quick Savings/Data/s/era - quick savings.erm	aeb6fe897fc50847269347d9a1fce8f43eb8a8f5	ported	quick_savings	English slots. Local play only.
 Mods/Secondary Skills Scrolling/Data/s/era - secondary skills scrolling.erm	4526548eef421ae6728379c6ac239f768eb7352b	ported	secondary_skills_scrolling	Warfare aliases share a slot. The tactics button checks the learned skill.
 Mods/TrainerX/Data/s/lib/-1000 trainerx - tile hint.erm	9adb24c5cb61555f74db8a22893972e994baa335	ported	trainer_tile_hint	-

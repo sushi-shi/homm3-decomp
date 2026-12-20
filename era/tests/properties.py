@@ -3725,6 +3725,26 @@ def trainer_controls(vm,ref,rng,cases):
             assert not vm.send("TileHint",city).suffix
 
 
+def formations(vm, ref, rng, cases):
+    assert "mix_SplitConfigToStackCount" in ref.script("mixed_neutrals")
+    with vm.profile("mixed_neutrals", "mix_view 2"):
+        for i in range(min(cases, 80)):
+            e = records["MixSeed"](0, rng.randint(1, 4095), 1, 3, 0, i, preset=i%5)
+            for unit in range(28):
+                e.faction[unit], e.tier[unit], e.fight[unit] = unit//14, unit%14//2, 80+unit*15
+            init = records["MixSeedResult"]()
+            for row in init.slots:
+                row.unit = -1
+            r = vm.send("MixSeed", e, init)
+            assert all(row.unit in (-1, 0, 1, 2, 3, 14, 15, 16, 17) for row in r.slots)
+            place = records["MixArmy"](0, e.count, e.fight[0], r.scale, i, r.slots)
+            place.values[:] = [e.fight[s.unit] if s.unit>=0 else 0 for s in r.slots]
+            formed = vm.send("MixArmy", place)
+            assert sum(formed.counts) > 0
+            power = sum(e.fight[u]*n for u,n in zip(formed.units, formed.counts)) + formed.reserve
+            assert 0 <= e.count*e.fight[0] - power <= 1, (i, power, e.count)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3815,6 +3835,7 @@ def main():
         world_changes(vm,ref,rng,args.cases)
         cheat_controls(vm,ref,rng,args.cases)
         trainer_controls(vm,ref,rng,args.cases)
+        formations(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mixed.h"
 #include "era_neutral.h"
 #include "era_options.h"
 #include "era_charter.h"
@@ -3147,6 +3148,7 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = TCreatureType(cell->objectIndex);
     int iNumTroops = cell->monster_info.qty;
     float strengthRatio;
+    Era::mixDisposition(cell,point);
     int creature_join_value = Era::disposition(current_hero, cell->monster_info.disposition);
     if (human_player)
         Era::announceMonster(cell, point);
@@ -4928,9 +4930,12 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     }
 
+    Era::MixedBattle mix;
+    bool mixed=monType2==eCreatureNone && monType3==eCreatureNone &&
+        who && gpGame->IsHuman(who->playerOwner) && mix.begin(eventCell,point,army_group);
     result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
                       &army_group, event_seed, true, false);
-    *numMons = army_group.get_creature_total(monType);
+    *numMons = mixed ? mix.finish(eventCell,point,army_group) : army_group.get_creature_total(monType);
     MobilizeCurrHero(0, false, true);
     return result;
 }

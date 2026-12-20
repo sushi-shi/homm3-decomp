@@ -1065,6 +1065,24 @@ event("TileHint",dict(x=integer,y=integer,z=integer,object=integer,subtype=integ
         hero=integer,city=integer,active=Range(-1,1)),dict(suffix=Text(96)))
 
 
+mixShare = record("MixShare", unit=creatureId, weight=Range(0,420000000), spread=Range(0,5))
+mixUnit = record("MixUnit", unit=creatureId, count=stock, fight=stock)
+event("MixSeed", dict(unit=creatureId, count=stock, x=integer, y=integer, z=integer,
+                      seed=stock, tier=Array(integer,197), faction=Array(integer,197),
+                      fight=Array(stock,197), preset=Range(-1,4)),
+      dict(count=Range(0,4095), scale=Range(0,41000000), slots=Array(mixShare,7),
+           aggression=Range(-10,10), relentless=bool))
+event("MixArmy", dict(unit=creatureId, count=stock, fight=stock, scale=Range(0,41000000),
+                      seed=stock, slots=Array(mixShare,7), values=Array(stock,7)),
+      dict(units=Array(creatureId,7), counts=Array(stock,7), reserve=stock))
+event("MixResult",dict(unit=creatureId, count=stock, x=integer, y=integer, z=integer, reserve=stock,
+                       original=Array(mixUnit,7), survivors=Array(mixUnit,7)),
+      dict(count=Range(0,4095)))
+event("MixView",dict(unit=creatureId, count=stock, scale=Range(0,41000000), hint=bool, name=Text(84),
+                     names=Array(Text(84),7), counts=Array(stock,7), units=Array(creatureId,7)),
+      dict(text=Text(736),exact=bool,single=bool,hide=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

@@ -310,6 +310,26 @@ leaving room for a full save name and extension.
   one stays. Shift-click the portrait to control hired Assassins. With
   commanders enabled, use Ctrl-Shift-click to reach the Assassins.
 
+### Mixed Neutrals
+
+Enable `mixed_neutrals` before starting a map. Its setting selects
+classic formations (0), fewer stacks (1), balanced (2), more stacks (3)
+or the custom distribution (4, default). The shipped custom weights are
+10/15/20/20/15/10/10 for one through seven stacks. Neutral encounters
+keep their original type on the adventure map. The game saves formation
+weights and recomputes quantities for a human battle after growth or
+losses. A right-click previews the mixed force. Optional `mix_view`
+shows the original estimated count (0), exact original count (1), or
+the exact mixed force (2).
+
+To change the default scale, aggression, allies, spread or selection
+weights, edit [mix_constants.luau](scripts/mix_constants.luau) and rebuild
+the pack. A custom `rules[unit]` entry can specify weighted alternatives,
+slot types, power shares, copies and level limits. Use `rules[-1]` as
+a fallback. The game uses its installed creature roster through ID 196.
+Other modules can adjust the resulting `MixSeed`, `MixArmy`, `MixView`
+and `MixResult` events.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its

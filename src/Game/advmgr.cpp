@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mixed.h"
 #include "era_options.h"
 #include "era_sorcery.h"
 #include "era_mithril.h"
@@ -1847,7 +1848,8 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
                 TownQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
                 break;
             case MONSTER:
-                MonsterQuickView(currCell, lastHoverX, lastHoverY);
+                if (!purchase || !Era::showMix(currCell,point,true))
+                    MonsterQuickView(currCell, lastHoverX, lastHoverY);
                 break;
             default:
                 QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
@@ -2800,7 +2802,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         break;
     }
     case MONSTER: {
-        if (testCell->is_trigger) {
+        if (testCell->is_trigger && !Era::showMix(testCell,
+            type_point(map_origin.x+rx,map_origin.y+ry,map_origin.z),false)) {
             sprintf(gText, "%s %s",
                 armyGroup::GetArmySizeName(testCell->monster_info.qty, 1),
                 GetArmyName(testCell->objectIndex));

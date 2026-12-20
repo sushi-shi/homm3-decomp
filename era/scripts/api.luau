@@ -4414,6 +4414,94 @@ export type TileHintResult = {
     suffix: string,
 }
 
+export type MixShare = {
+    read unit: number,
+    read weight: number,
+    read spread: number,
+}
+
+export type MutableMixShare = {
+    unit: number,
+    weight: number,
+    spread: number,
+}
+
+export type MixUnit = {
+    read unit: number,
+    read count: number,
+    read fight: number,
+}
+
+export type MixSeed = {
+    read unit: number,
+    read count: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read seed: number,
+    read tier: { read [number]: number },
+    read faction: { read [number]: number },
+    read fight: { read [number]: number },
+    read preset: number,
+}
+
+export type MixSeedResult = {
+    count: number,
+    scale: number,
+    slots: { [number]: MutableMixShare },
+    aggression: number,
+    relentless: boolean,
+}
+
+export type MixArmy = {
+    read unit: number,
+    read count: number,
+    read fight: number,
+    read scale: number,
+    read seed: number,
+    read slots: { read [number]: MixShare },
+    read values: { read [number]: number },
+}
+
+export type MixArmyResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+    reserve: number,
+}
+
+export type MixResult = {
+    read unit: number,
+    read count: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read reserve: number,
+    read original: { read [number]: MixUnit },
+    read survivors: { read [number]: MixUnit },
+}
+
+export type MixResultResult = {
+    count: number,
+}
+
+export type MixView = {
+    read unit: number,
+    read count: number,
+    read scale: number,
+    read hint: boolean,
+    read name: string,
+    read names: { read [number]: string },
+    read counts: { read [number]: number },
+    read units: { read [number]: number },
+}
+
+export type MixViewResult = {
+    text: string,
+    exact: boolean,
+    single: boolean,
+    hide: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4668,6 +4756,10 @@ export type Handlers = {
     onExperienceRate: ((event: ExperienceRate, result: ExperienceRateResult, setting: number) -> ())?,
     onEditDialog: ((event: EditDialog, result: EditDialogResult, setting: number) -> ())?,
     onTileHint: ((event: TileHint, result: TileHintResult, setting: number) -> ())?,
+    onMixSeed: ((event: MixSeed, result: MixSeedResult, setting: number) -> ())?,
+    onMixArmy: ((event: MixArmy, result: MixArmyResult, setting: number) -> ())?,
+    onMixResult: ((event: MixResult, result: MixResultResult, setting: number) -> ())?,
+    onMixView: ((event: MixView, result: MixViewResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
