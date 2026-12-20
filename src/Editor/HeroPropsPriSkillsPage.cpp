@@ -33,7 +33,7 @@ THeroPropsPriSkillsPage::~THeroPropsPriSkillsPage()
 }
 
 VA(0x00452e58, 0x43)
-void THeroPropsPriSkillsPage::setDefaultPrimarySkills(const TArray<int, kNumPrimarySkills>& skills)
+void THeroPropsPriSkillsPage::setDefaultPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& skills)
 {
     _m_defaultSkills = skills;
     if (!_m_bCustomSkills)

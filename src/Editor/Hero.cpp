@@ -235,9 +235,9 @@ void THeroPrototype::setSpells(const TSpells& newSpells)
 }
 
 VA(0x0044a692, 0x4c)
-void THeroPrototype::setPrimarySkills(const TArray<int, kNumPrimarySkills>& newPrimarySkills)
+void THeroPrototype::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills)
 {
-    const TArray<int, kNumPrimarySkills>& current = getPrimarySkills();
+    const TArray<unsigned int, kNumPrimarySkills>& current = getPrimarySkills();
     if (!(newPrimarySkills == current))
         _m_pImpl->m_aPrimarySkill = newPrimarySkills;
 }
@@ -636,7 +636,7 @@ void THero::setSpells(const std::bitset<kNumSpells>& newSpells)
 }
 
 VA(0x0044b5a3, 0x28)
-void THero::setPrimarySkills(const TArray<int, kNumPrimarySkills>& newPrimarySkills)
+void THero::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& newPrimarySkills)
 {
     _m_aPrimarySkill = newPrimarySkills;
 }

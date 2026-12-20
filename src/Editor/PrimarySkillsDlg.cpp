@@ -63,7 +63,7 @@ VA_COMPGEN(0x00494843, 0x35, IMPLICIT_DTOR, _TSkillControls)
 VA_COMPGEN(0x00494878, 0x49, IMPLICIT_DTOR, TPrimarySkillsDlg)
 
 VA(0x004948c1, 0x5c)
-void TPrimarySkillsDlg::setPrimarySkills(const TArray<int, kNumPrimarySkills>& skills)
+void TPrimarySkillsDlg::setPrimarySkills(const TArray<unsigned int, kNumPrimarySkills>& skills)
 {
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++)
         _m_aSkillControls[skill].m_edit.SetWindowText(TFormattedString("%d", skills[skill]));
@@ -71,9 +71,9 @@ void TPrimarySkillsDlg::setPrimarySkills(const TArray<int, kNumPrimarySkills>& s
 
 // The typed skills, each clamped to 0..s_kMaxSkill.
 VA(0x0049491d, 0xdc)
-TArray<int, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
+TArray<unsigned int, kNumPrimarySkills> TPrimarySkillsDlg::getPrimarySkills() const
 {
-    TArray<int, kNumPrimarySkills> skills(0);
+    TArray<unsigned int, kNumPrimarySkills> skills(0);
     for (unsigned int skill = 0; skill < kNumPrimarySkills; skill++) {
         CString text;
         _m_aSkillControls[skill].m_edit.GetWindowText(text);
@@ -130,7 +130,7 @@ BOOL TPrimarySkillsDlg::OnInitDialog()
         _m_aSkillControls[skill].m_edit.LimitText(TDigits<s_kMaxSkill>::getDigits());
         _m_aSkillControls[skill].m_spin.SetRange(0, s_kMaxSkill);
     }
-    setPrimarySkills(TArray<int, kNumPrimarySkills>(0));
+    setPrimarySkills(TArray<unsigned int, kNumPrimarySkills>(0));
     return TRUE;
 }
 
