@@ -1,4 +1,5 @@
 #include "va.h"
+#include "era_creatures.h"
 #include "era_skills.h"
 #include "era_challenge.h"
 #include "era_machines.h"
@@ -328,8 +329,7 @@ long combatManager::choose_shooter_target(const army* current_army, type_AI_comb
     const army* target;
 
     if (current_army->armyType == eCreatureMagog
-            || current_army->armyType == eCreatureLich
-            || current_army->armyType == eCreaturePowerLich)
+            || Era::deathCloud(current_army->armyType))
         is_area_effect = true;
 
     for (i = 0; i < numArmies[enemy_group]; i++) {

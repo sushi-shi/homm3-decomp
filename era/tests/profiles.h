@@ -51,16 +51,18 @@ static bool expansionAnimations()
         const char* name = unit.m_sprite_name;
         CSprite* sprite = name && ResourceManager::PointToSpriteResource(name)
             ? ResourceManager::GetSprite(name) : NULL;
-        bool ok = Era::unitAvailable(id) && sprite && sprite->HasFrame(cs_wait, 0)
+        bool ranged = (unit.attributes & creatureShootingArmy) != 0;
+        bool ok = Era::unitAvailable(id) && ranged == (unit.numShots > 0)
+            && sprite && sprite->HasFrame(cs_wait, 0)
             && sprite->HasFrame(cs_walk, 0) && sprite->HasFrame(cs_wince, 0)
             && sprite->HasFrame(cs_death, 0);
         for (int dir = 0; dir < 3 && ok; ++dir)
             ok = sprite->HasFrame(cs_attack_ur + dir, 0)
-                && (!(unit.attributes & creatureShootingArmy) || sprite->HasFrame(cs_range_ur + dir, 0));
+                && (!ranged || sprite->HasFrame(cs_range_ur + dir, 0));
         if (sprite)
             ResourceManager::Dispose(sprite);
         if (!ok) {
-            fprintf(stderr, "Missing animation for unit %d (%s)\n", id, name ? name : "no sprite");
+            fprintf(stderr, "Incorrect attack type or missing animation for unit %d (%s)\n", id, name ? name : "no sprite");
             return false;
         }
     }

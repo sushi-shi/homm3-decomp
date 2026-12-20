@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "era_challenge.h"
 #include "era_mastery.h"
 #include "era_arcana.h"
@@ -343,11 +344,15 @@ void army::LoadResources()
             break;
         case eCreatureMonk:
         case eCreatureZealot:
+        case eCreatureWarZealot:
             missileName = "cprzeax.def";
             break;
         case eCreatureWoodElf:
         case eCreatureGrandElf:
         case eCreatureSharpshooter:
+        case eCreatureArcticSharpshooter:
+        case eCreatureLavaSharpshooter:
+        case eCreatureSylvanCentaur:
             missileName = "pelfx.def";
             break;
         case eCreatureMasterGremlin:
@@ -362,6 +367,7 @@ void army::LoadResources()
             missileName = "Phalf.def";
             break;
         case eCreatureGreaterTitan:
+        case eCreatureLordOfThunder:
             missileName = "cprgtix.def";
             break;
         case eCreatureGog:
@@ -370,6 +376,7 @@ void army::LoadResources()
             break;
         case eCreatureLich:
         case eCreaturePowerLich:
+        case eCreatureDracolich:
             missileName = "PLICH.def";
             break;
         case eCreatureMedusa:
@@ -1080,8 +1087,7 @@ void army::range_attack(army* armyToAttack)
                                             total_killed);
             gpCombatManager->PowEffect(effect_id, 1);
         }
-    } else if (armyType == eCreatureLich
-               || armyType == eCreaturePowerLich) {
+    } else if (Era::deathCloud(armyType)) {
         TSpellEffectID effect = akSpellTraits[eSpellDeathCloud].m_effect;
         if (effect != eSpellEffectNone
             && !gpCombatManager->IsQuickCombat()) {

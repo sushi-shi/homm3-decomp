@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "era_repairs.h"
 #include "era_enhancement.h"
 #include "era_challenge.h"
@@ -2734,7 +2735,7 @@ bool combatManager::ShotIsThroughWall(const army* shooter, int sourceIndex,
     if (shooterType == eCreatureMage
             || shooterType == eCreatureArchMage
             || shooterType == eCreatureEnchanter
-            || shooterType == eCreatureSharpshooter
+            || Era::sharpshooter(shooterType)
             || shooterType == eCreatureArrowTower)
         return false;
     if (InCastle(sourceIndex) || !InCastle(destIndex))
@@ -2762,7 +2763,7 @@ bool combatManager::ShotIsNotOptimal(const army* attacker, const army* defender)
                     eArtifactBowOfTheSharpshooter)))
         return false;
     if (attacker->armyType == eCreatureArrowTower
-            || attacker->armyType == eCreatureSharpshooter)
+            || Era::sharpshooter(attacker->armyType))
         return false;
 
     int source = attacker->gridIndex;

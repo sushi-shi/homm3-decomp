@@ -452,9 +452,10 @@ TCreatureType get_base_creature(TCreatureType type)
 }
 
 // WoG adds 47 contiguous rows after the Arrow Tower. Combat sprite
-// identifiers, zero-based tiers and traits are not numerical columns of
-// CRTRAITS. Both commander sides use the same nine animations. Sound
-// effects come from a corresponding unit in the installed game.
+// identifiers, zero-based tiers and most abilities come from the WoG
+// roster. Use CRTRAITS ammunition for ranged attacks. Both commander
+// sides use the same nine animations. Sound effects come from a
+// corresponding unit in the installed game.
 struct ExpansionUnit {
     const char* sprite;
     int sample;
@@ -465,12 +466,12 @@ struct ExpansionUnit {
 static const ExpansionUnit expansionUnits[] = {
     { "zm150z.def", 13, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing2 | creatureFreeAttack },
     { "zm151z.def", 27, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack },
-    { "zm152z.def", 41, 7, creatureAlive | creatureShootingArmy | creatureTwoAttacks | creatureNoMeleePenalty | creatureImmuneToMindSpells | creatureKing3 },
+    { "zm152z.def", 41, 7, creatureAlive | creatureTwoAttacks | creatureNoMeleePenalty | creatureImmuneToMindSpells | creatureKing3 },
     { "zm153z.def", 55, 7, creatureAlive | creatureFlyingArmy | creatureKing2 | creatureFreeAttack },
     { "zm154z.def", 69, 7, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureDoubleWide | creatureFlyingArmy | creatureDragon | creatureKing1 },
     { "zm155z.def", 83, 7, creatureAlive | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureDragon | creatureHasExtendedAttack | creatureFreeAttack },
     { "zm156z.def", 97, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureFlyingArmy },
-    { "zm157z.def", 111, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureShootingArmy | creatureFreeAttack },
+    { "zm157z.def", 111, 7, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureFreeAttack },
     { "zm158z.def", 131, 7, creatureAlive | creatureImmuneToFireSpells | creatureDoubleWide | creatureFlyingArmy | creatureKing1 | creatureHasExtendedAttack },
     { "zm159g.def", 61, 2, creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureFlyingArmy },
     { "zm160g.def", 136, 6, creatureAlive },
@@ -481,26 +482,26 @@ static const ExpansionUnit expansionUnits[] = {
     { "zm165gd.def", 113, 4, creatureImmuneToMindSpells | creatureNoMorale },
     { "zm166gd.def", 112, 4, creatureImmuneToMindSpells | creatureNoMorale },
     { "zm167gd.def", 115, 4, creatureImmuneToMindSpells | creatureNoMorale },
-    { "zm168dg.def", 111, 6, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureDragon },
-    { "zm169zl.def", 9, 4, creatureAlive | creatureShootingArmy | creatureNoMeleePenalty },
-    { "zm170sw.def", 137, 3, creatureAlive | creatureShootingArmy },
-    { "zm171sr.def", 137, 3, creatureAlive | creatureShootingArmy },
-    { "zm172n.def", 53, 5, creatureAlive | creatureDoubleWide },
+    { "zm168dg.def", 111, 6, creatureAlive | creatureDoubleWide | creatureKing1 | creatureMultiHeaded | creatureDragon | creatureFlyingArmy | creatureFreeAttack },
+    { "zm169zl.def", 9, 4, creatureAlive | creatureNoMeleePenalty | creatureTwoAttacks },
+    { "zm170sw.def", 137, 3, creatureAlive },
+    { "zm171sr.def", 137, 3, creatureAlive },
+    { "zm172n.def", 53, 5, creatureAlive | creatureDoubleWide | creatureHasExtendedAttack | creatureImmuneToMindSpells },
     { "zm173m.def", 29, 0, creatureAlive },
-    { "zm174npc.def", 7, 0, creatureAlive | creatureShootingArmy },
-    { "zm175npc.def", 19, 0, creatureAlive | creatureShootingArmy },
-    { "zm176npc.def", 35, 0, creatureAlive | creatureShootingArmy },
-    { "zm177npc.def", 47, 0, creatureAlive | creatureShootingArmy },
-    { "zm178npc.def", 65, 0, creatureUndead | creatureNoMorale | creatureShootingArmy },
-    { "zm179npc.def", 77, 0, creatureAlive | creatureShootingArmy },
-    { "zm180npc.def", 91, 0, creatureAlive | creatureShootingArmy },
-    { "zm181npc.def", 105, 0, creatureAlive | creatureShootingArmy },
-    { "zm182npc.def", 129, 0, creatureAlive | creatureShootingArmy },
-    { "zm192z.def", 15, 2, creatureAlive | creatureShootingArmy | creatureTwoAttacks },
-    { "zm193z.def", 136, 4, creatureAlive | creatureShootingArmy },
+    { "zm174npc.def", 7, 0, creatureAlive },
+    { "zm175npc.def", 19, 0, creatureAlive },
+    { "zm176npc.def", 35, 0, creatureAlive },
+    { "zm177npc.def", 47, 0, creatureAlive },
+    { "zm178npc.def", 65, 0, creatureUndead | creatureNoMorale },
+    { "zm179npc.def", 77, 0, creatureAlive },
+    { "zm180npc.def", 91, 0, creatureAlive },
+    { "zm181npc.def", 105, 0, creatureAlive },
+    { "zm182npc.def", 129, 0, creatureAlive },
+    { "zm192z.def", 15, 2, creatureAlive | creatureTwoAttacks },
+    { "zm193z.def", 136, 4, creatureAlive },
     { "zm194z.def", 99, 3, creatureAlive },
-    { "zm195z.def", 53, 5, creatureAlive | creatureDoubleWide },
-    { "zm196z.def", 65, 7, creatureDragon | creatureDoubleWide | creatureUndead | creatureNoMorale | creatureImmuneToMindSpells }
+    { "zm195z.def", 53, 5, creatureAlive | creatureDoubleWide | creatureHasExtendedAttack | creatureImmuneToFireSpells },
+    { "zm196z.def", 65, 7, creatureDragon | creatureDoubleWide | creatureUndead | creatureNoMorale | creatureImmuneToMindSpells | creatureFlyingArmy | creatureFireballAttack }
 };
 
 static void initializeExpansionUnits()
@@ -522,6 +523,8 @@ static void initializeExpansionUnits()
             t.m_sprite_name = unit.sprite;
             t.attributes = unit.flags;
             InitializeCreatureTypeTraits(id, sheet->GetRow(row));
+            if (t.numShots > 0)
+                t.attributes |= creatureShootingArmy;
         }
     }
     delete sheet;

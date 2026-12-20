@@ -4,6 +4,17 @@
 #include "armygrp.h"
 
 namespace Era {
+inline bool deathCloud(int id)
+{
+    return id == eCreatureLich || id == eCreaturePowerLich || id == eCreatureDracolich;
+}
+
+inline bool sharpshooter(int id)
+{
+    return id == eCreatureSharpshooter || id == eCreatureArcticSharpshooter
+        || id == eCreatureLavaSharpshooter;
+}
+
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 inline bool unitAvailable(int id)
 {

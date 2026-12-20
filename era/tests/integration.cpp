@@ -4770,6 +4770,21 @@ int __cdecl main(int argc, char** argv)
     if (data && modFile("WoG","hmm35wog.pac")) {
         check(rosterSheets(true), "WoG portraits and both map attack facings cover the full roster");
         check(expansionAnimations(), "WoG creature movement, attacks, damage and death animations");
+        const TCreatureTypeTraits& dracolich = akCreatureTypeTraits[eCreatureDracolich];
+        check(dracolich.numShots == 5 && (dracolich.attributes & creatureFlyingArmy)
+              && (dracolich.attributes & creatureFireballAttack) && Era::deathCloud(eCreatureDracolich)
+              && !Era::deathCloud(eCreatureBloodDragon), "Dracoliches fly and shoot death clouds");
+        check((akCreatureTypeTraits[eCreatureWarZealot].attributes & creatureTwoAttacks)
+              && Era::sharpshooter(eCreatureArcticSharpshooter)
+              && Era::sharpshooter(eCreatureLavaSharpshooter)
+              && !Era::sharpshooter(eCreatureWarZealot), "WoG double shots and range exemptions");
+        check((akCreatureTypeTraits[eCreatureGorynych].attributes & creatureFlyingArmy)
+              && (akCreatureTypeTraits[eCreatureGorynych].attributes & creatureFreeAttack)
+              && (akCreatureTypeTraits[eCreatureNightmare].attributes & creatureHasExtendedAttack)
+              && (akCreatureTypeTraits[eCreatureNightmare].attributes & creatureImmuneToMindSpells)
+              && (akCreatureTypeTraits[eCreatureHellSteed].attributes & creatureHasExtendedAttack)
+              && (akCreatureTypeTraits[eCreatureHellSteed].attributes & creatureImmuneToFireSpells),
+              "WoG melee movement, breath attacks and immunities");
         check(Era::unitAvailable(eCreatureDracolich) &&
               akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue == 12000,
               "extended WoG data columns");
