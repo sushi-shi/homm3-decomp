@@ -4521,8 +4521,10 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     int seed = point.x * 0x29875 + point.y * 0x36814 + point.z * 0x3d0b5
                + 0x14075;
     SRand(seed);
+    Era::enterBank(point);
     winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                       seed, true, true);
+    Era::leaveBank();
     MobilizeCurrHero(0, false, true);
     if (winner != COMBAT_WINNER_LEFT)
         return 0;

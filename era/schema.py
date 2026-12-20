@@ -72,7 +72,7 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
            bank=bool, transfers=bool, smallLoans=bool,
-           halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool))
+           halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool, neutralTown=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -84,7 +84,7 @@ event("Creature", dict(id=creatureId, level=integer, expanded=bool),
       dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
            morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
            minDamage=stat, maxDamage=stat, shots=stat, casts=stat,
-           cost=Array(amount, 7)))
+           cost=Array(amount, 7), freeAttack=bool, returnAfterAttack=bool))
 event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
 event("Description", dict(kind=Choice("creature artifact skill specialty spell singular plural artifactName building"),
                           id=integer, rank=integer, ability=integer, subject=integer, scholars=bool),
@@ -165,7 +165,7 @@ event("AfterHit", dict(attacker=creatureId, defender=creatureId,
            defenseLog=Text(160), restore=damage, healLog=Text(160)))
 event("AfterMelee", dict(attacker=creatureId, defender=creatureId,
                          attackerAlive=bool, defenderAlive=bool, morale=bool),
-      dict(anotherTurn=bool, notice=Text(160)))
+      dict(anotherTurn=bool, notice=Text(160), berserk=Range(0, 100)))
 event("WeekArmy", dict(leader=mastery, creature=creatureId, living=bool,
                        number=damage, week=integer), dict(growth=damage))
 event("MilitaryDuty", dict(faction=Range(-1, 8), level=integer, fight=integer,
@@ -532,6 +532,16 @@ event("FieldHospital", dict(rank=mastery, level=integer, specialist=bool,
       dict(tents=Range(0, 1000), cure=mastery, spells=Range(0, 3)))
 event("TownRoster", dict(town=Range(0,8), tier=Range(0,6), expanded=bool),
       dict(basic=creatureId, upgrade=creatureId, castleReduction=Range(0, 50)))
+
+
+event("MorningArmy", dict(weekday=integer, day=integer, town=integer, neutralTown=bool,
+                          basic=creatureId, upgrade=creatureId, units=Array(creatureId, 7)),
+      dict(units=Array(creatureId, 7)))
+event("ElementalWard", dict(spell=integer, school=integer, harmful=bool, enchantment=bool,
+                            protection=Array(Range(-1, 3), 4)), dict(rounds=integer))
+event("CreatureBank", dict(object=integer, subtype=integer, expanded=bool),
+      dict(units=Array(creatureId, 7), counts=Array(amount, 7), loot=Array(amount, 7),
+           noMorale=bool))
 
 
 def cpp_type(t):

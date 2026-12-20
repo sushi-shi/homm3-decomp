@@ -7,6 +7,10 @@ class town;
 
 namespace Era {
 bool hasMithril();
+bool neutralTown();
+void morningArmy(hero* who);
+int protectedDuration(const army* target, int spell, int rounds);
+bool fliesBack(int creature);
 bool upgradedTent();
 bool warfareMember(int skill);
 int warfareIcon(const hero* who);

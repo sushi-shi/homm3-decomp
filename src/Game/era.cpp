@@ -216,6 +216,7 @@ int armorBonus(int level)
 }
 
 bool allowTownless() { return g_rules.allowTownless != 0; }
+bool neutralTown() { return g_rules.neutralTown != 0; }
 bool hasMithril() { return g_rules.mithril != 0; }
 bool upgradedTent() { return g_rules.upgradedTent != 0; }
 bool reMagic() { return g_rules.remagic != 0; }

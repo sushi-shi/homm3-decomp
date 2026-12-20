@@ -238,6 +238,21 @@ bool chooseSkill(hero* who, int skill, bool right)
     return false;
 }
 
+int protectedDuration(const army* target, int spell, int rounds)
+{
+    if (!handles(onElementalWard) || unsigned(spell) >= kNumSpells || rounds <= 0)
+        return rounds;
+    const TSpellTraits& traits = akSpellTraits[spell];
+    ElementalWard e = { spell, traits.m_school, traits.m_karma < 0,
+                        (traits.m_flags & SPELL_FLAG_AI_ENCHANTMENT) != 0 };
+    for (int i = 0; i < 4; ++i) {
+        int ward = eSpellProtectionFromAir + i;
+        e.protection[i] = target->spellInfluence[ward] > 0 ? int(target->spell_level[ward]) : -1;
+    }
+    ElementalWardResult r = { rounds };
+    return emit(e, r) && r.rounds > 0 ? r.rounds : rounds;
+}
+
 static FieldHospitalResult hospital(const hero* who)
 {
     FieldHospitalResult r = { who && who->IsWieldingArtifact(eArtifactFirstAidTent) ? 1 : 0 };

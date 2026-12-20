@@ -1586,6 +1586,44 @@ def tobyn(vm, ref, rng, cases):
                 assert r.selectable and list(r.bonuses) == wanted
 
 
+def training_and_magic(vm, ref, rng, cases):
+    gold = [int(x) for x in re.findall(r":R\(RES_GOLD\)/(\d+);", ref.script("wog_dragonmaster"))]
+    assert len(gold) == 4
+    with vm.profile("wog_dragonmaster", "wog_berserker_flies", "wog_elemental_protection",
+                    "wog_masters_of_life"):
+        for i in range(cases):
+            e = records["MorningArmy"](i%7+1, 1 + i%14, i%9, rng.randrange(2), i%9*14, i%9*14+1)
+            e.units[:] = [rng.choice([e.basic, 139, -1, rng.randrange(145)]) for _ in range(7)]
+            r = records["MorningArmyResult"]()
+            r.units[:] = e.units[:]
+            vm.send("MorningArmy", e, r)
+            active = e.day > 1 and e.town != 4 and not (e.town == 8 and e.neutralTown)
+            assert list(r.units) == [e.upgrade if active and u in (139,e.basic) else u for u in e.units]
+            rank, school, spell = rng.randrange(-1,4), rng.randrange(4), rng.randrange(70)
+            duration = rng.randint(1, 255)
+            ward = records["ElementalWard"](spell, 1 << school, rng.randrange(2), rng.randrange(2))
+            ward.protection[:] = [rank if j == school else rng.randrange(4) for j in range(4)]
+            r = vm.send("ElementalWard", ward, rounds=duration)
+            ratio = [80, 67, 50, 50][rank]
+            affected = 14 < spell < 66 and ward.harmful and ward.enchantment and rank >= 0
+            assert r.rounds == (max(1, (duration+1)*ratio//100) if affected else duration)
+            initial = rng.randint(0, 50000)
+            row = sum(initial > boundary for boundary in (20000, 30000, 40000))
+            bank = records["CreatureBank"](25, 0, i % 2)
+            result = records["CreatureBankResult"]()
+            result.loot[6] = initial
+            vm.send("CreatureBank", bank, result)
+            changed = bank.expanded or row in (0,3)
+            assert result.noMorale and result.loot[6] == (gold[row] if changed else initial)
+            if changed:
+                assert sum(result.counts) == [18, 12, 20, 10][row] and list(result.units[4:]) == [-1]*3
+        for unit in range(145):
+            fly = vm.send("Creature", records["Creature"](unit, 1))
+            assert fly.freeAttack == fly.returnAfterAttack == (unit == 105)
+            hit = vm.send("AfterMelee", records["AfterMelee"](unit, 0, 1, 1, 0))
+            assert hit.berserk == (20 if unit == 105 else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1638,6 +1676,7 @@ def main():
         map_hints(vm, ref, rng, args.cases)
         framework(vm, ref, rng, args.cases)
         tobyn(vm, ref, rng, args.cases)
+        training_and_magic(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

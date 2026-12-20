@@ -79,6 +79,7 @@ export type ScenarioResult = {
     remagic: boolean,
     mithril: boolean,
     upgradedTent: boolean,
+    neutralTown: boolean,
 }
 
 export type LearningStone = {
@@ -111,6 +112,8 @@ export type CreatureResult = {
     shots: number,
     casts: number,
     cost: { [number]: number },
+    freeAttack: boolean,
+    returnAfterAttack: boolean,
 }
 
 export type HillFort = {
@@ -457,6 +460,7 @@ export type AfterMelee = {
 export type AfterMeleeResult = {
     anotherTurn: boolean,
     notice: string,
+    berserk: number,
 }
 
 export type WeekArmy = {
@@ -1967,6 +1971,45 @@ export type TownRosterResult = {
     castleReduction: number,
 }
 
+export type MorningArmy = {
+    read weekday: number,
+    read day: number,
+    read town: number,
+    read neutralTown: boolean,
+    read basic: number,
+    read upgrade: number,
+    read units: { read [number]: number },
+}
+
+export type MorningArmyResult = {
+    units: { [number]: number },
+}
+
+export type ElementalWard = {
+    read spell: number,
+    read school: number,
+    read harmful: boolean,
+    read enchantment: boolean,
+    read protection: { read [number]: number },
+}
+
+export type ElementalWardResult = {
+    rounds: number,
+}
+
+export type CreatureBank = {
+    read object: number,
+    read subtype: number,
+    read expanded: boolean,
+}
+
+export type CreatureBankResult = {
+    units: { [number]: number },
+    counts: { [number]: number },
+    loot: { [number]: number },
+    noMorale: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2094,6 +2137,9 @@ export type Handlers = {
     onEstatePayout: ((event: EstatePayout, result: EstatePayoutResult, setting: number) -> ())?,
     onFieldHospital: ((event: FieldHospital, result: FieldHospitalResult, setting: number) -> ())?,
     onTownRoster: ((event: TownRoster, result: TownRosterResult, setting: number) -> ())?,
+    onMorningArmy: ((event: MorningArmy, result: MorningArmyResult, setting: number) -> ())?,
+    onElementalWard: ((event: ElementalWard, result: ElementalWardResult, setting: number) -> ())?,
+    onCreatureBank: ((event: CreatureBank, result: CreatureBankResult, setting: number) -> ())?,
 }
 
 return {}

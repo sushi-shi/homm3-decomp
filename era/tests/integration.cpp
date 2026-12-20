@@ -1641,6 +1641,79 @@ static void checkWarfare()
               "installed Rampart rosters");
 }
 
+static void checkCreatureBanks()
+{
+    check(Era::fliesBack(eCreatureDragonFly) && Era::fliesBack(eCreatureHarpyHag) &&
+          !Era::fliesBack(eCreatureSerpentFly) &&
+          (akCreatureTypeTraits[eCreatureDragonFly].attributes & creatureFreeAttack),
+          "Berserker Fly abilities and stock Harpy behavior");
+    army stack;
+    memset(stack.spellInfluence, 0, sizeof(stack.spellInfluence));
+    stack.spellInfluence[eSpellProtectionFromFire] = 5;
+    stack.spell_level[eSpellProtectionFromFire] = eMasteryAdvanced;
+    check(Era::protectedDuration(&stack, eSpellCurse, 9) == 5 &&
+          Era::protectedDuration(&stack, eSpellBless, 9) == 9, "protect against harmful effects only");
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->hero_class = eClassKnight;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePikeman, 40, 0);
+    who->heroArmy.Add(eCreaturePeasant, 8, 1);
+    int day = gpGame->day, week = gpGame->week, month = gpGame->month;
+    gpGame->day = gpGame->week = gpGame->month = 1;
+    Era::morningArmy(who);
+    check(who->heroArmy.armies[0] == eCreaturePikeman, "first day preserves starting troops");
+    gpGame->day = 2;
+    Era::morningArmy(who);
+    check(who->heroArmy.armies[0] == eCreatureHalberdier &&
+          who->heroArmy.armies[1] == eCreatureHalberdier &&
+          who->heroArmy.numTroops[0] == 40 && who->heroArmy.numTroops[1] == 8,
+          "Masters of Life upgrades peasants and native first tier");
+    *who = old;
+    gpGame->day = day;
+    gpGame->week = week;
+    gpGame->month = month;
+
+    int index = gpGame->creature_banks.size();
+    gpGame->creature_banks.resize(index+1);
+    type_creature_bank& bank = gpGame->creature_banks[index];
+    bank.guards.Initialize();
+    bank.guards.Add(eCreatureBlackDragon, 4, 0);
+    memset(bank.resources, 0, sizeof(bank.resources));
+    bank.resources[GOLD] = 20000;
+    type_point loc(5, 6, 0);
+    NewmapCell* cell = gpGame->get_cell(loc);
+    TAdventureObjectType savedType = cell->type;
+    int savedInfo = cell->extraInfo;
+    cell->type = DRAGON_CITY;
+    cell->extraInfo = 0;
+    cell->creature_bank_info.index = index;
+    Era::seedBank(cell, loc);
+    check(bank.resources[GOLD] == 25000 && bank.guards.get_creature_total() == 18 &&
+          bank.guards.armies[3] == eCreatureGreenDragon, "Dragonmaster first group");
+    Era::enterBank(loc);
+    stack.group = 1;
+    stack.sMonInfo.attributes = 0;
+    Era::guard(stack);
+    check(stack.Is(creatureNoMorale), "defending dragons ignore morale");
+    Era::leaveBank();
+    stack.sMonInfo.attributes = 0;
+    Era::guard(stack);
+    check(!stack.Is(creatureNoMorale), "bank morale ends with combat");
+    bank.resources[GOLD] = 40000;
+    Era::seedBank(cell, loc);
+    if (Era::unitAvailable(eCreatureDracolich))
+        check(bank.resources[GOLD] == 70000 && bank.guards.armies[0] == eCreatureDracolich &&
+              bank.guards.get_creature_total() == 20, "Dragonmaster undead group");
+    else
+        check(bank.resources[GOLD] == 40000 && bank.guards.armies[0] == eCreatureBlackDragon,
+              "unavailable dragon group retains stock guards");
+    gpGame->creature_banks.resize(index);
+    cell->type = savedType;
+    cell->extraInfo = savedInfo;
+    Era::store(Era::BankNoMorale, Era::tile(loc), 0);
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1703,6 +1776,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkCreatureBanks();
     if (data) checkInput();
     if (data) checkReMagic();
     if (data) checkRanks();

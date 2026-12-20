@@ -389,7 +389,14 @@ void afterMelee(army* attacker, army* defender)
     AfterMelee e = { attacker->armyType, defender->armyType, attacker->numTroops > 0,
                      defender->numTroops > 0, attacker->Is(creatureMorale) };
     AfterMeleeResult r = {0};
-    if (emit(e, r) && r.anotherTurn && e.attackerAlive && !e.morale) {
+    if (!emit(e, r))
+        return;
+    if (r.berserk && e.defenderAlive && SRandom(0, 99) < r.berserk &&
+        gpCombatManager->SpellCastWorks(eSpellBerserk, attacker->get_controlling_side(),
+                                       defender, true, combatManager::eCasterCreature))
+        gpCombatManager->CastSpell(eSpellBerserk, defender->gridIndex, combatManager::eCasterCreature,
+                                   -1, eMasteryNone, 255);
+    if (r.anotherTurn && e.attackerAlive && !e.morale) {
         attacker->sMonInfo.attributes &= ~creatureDone;
         attacker->sMonInfo.attributes |= creatureMorale;
         show(attacker, r.notice, eSpellEffectMirth);

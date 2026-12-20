@@ -20,6 +20,7 @@
 #include "era_classes.h"
 #include "era_magic.h"
 #include "era_sites.h"
+#include "era_ranks.h"
 #include "era_randomizer.h"
 #include "era_factions.h"
 #include "era_creatures.h"
@@ -406,6 +407,8 @@ void beginMap()
                         continue;
                     if (cell->type == OBELISK || cell->type == DEAD_GUY || handles(onMapSite))
                         seedSite(cell, type_point(x, y, z));
+                    if ((cell->type == DRAGON_CITY || cell->type == CREATURE_BANK) && handles(onCreatureBank))
+                        seedBank(cell, type_point(x, y, z));
                     if (cell->type == TREASURE_CHEST && handles(onTreasure))
                         treasure(cell);
                     if (cell->type == MONSTER && handles(onMonsterSeed))
@@ -497,10 +500,37 @@ void transferRecruits(generator& source)
     }
 }
 
+void morningArmy(hero* who)
+{
+    int faction = who->hero_class / 2;
+    if (unsigned(faction) >= kNumTownTypes || !handles(onMorningArmy))
+        return;
+    MorningArmy e = { gpGame->day, gpGame->get_current_turn(), faction, neutralTown(),
+                       gDwellingType[faction][0], gDwellingType[faction][7] };
+    MorningArmyResult r = {0};
+    for (int i = 0; i < 7; ++i)
+        e.units[i] = r.units[i] = who->heroArmy.armies[i];
+    if (!emit(e, r))
+        return;
+    for (i = 0; i < 7; ++i)
+        if (r.units[i] != e.units[i] && (e.units[i] < 0 || !unitAvailable(r.units[i])))
+            return;
+    syncRanks(who->heroArmy);
+    for (i = 0; i < 7; ++i)
+        who->heroArmy.armies[i] = TCreatureType(r.units[i]);
+    syncRanks(who->heroArmy);
+}
+
 void newDay()
 {
     invaders();
     estateDay();
+    if (handles(onMorningArmy))
+        for (int h = 0; h < kNumHeroes; ++h) {
+            hero* who = gpGame->GetHero(h);
+            if (who->id == h && who->playerOwner >= 0)
+                morningArmy(who);
+        }
     if (gpGame->day == 1 && handles(onStartingArmy))
         for (int p = 0; p < kNumPlayers; ++p) {
             if (gpGame->playerDead[p])

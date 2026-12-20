@@ -2042,9 +2042,7 @@ bool combatManager::process_move_then_attack(message& msg)
     Era::rewardAction(current_army, opposingValue, meleeTarget, attackingValue);
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra
-            && (current_army->armyType == eCreatureHarpy
-                || current_army->armyType
-                       == eCreatureHarpyHag)
+            && Era::fliesBack(current_army->armyType)
             && !current_army->Is(creatureDead)
             && !current_army->IsIncapacitated()) {
         current_army->move_to(oldGridIndex, false);

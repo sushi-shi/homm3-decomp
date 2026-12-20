@@ -23,6 +23,7 @@
 #include "era.h"
 #include "era_sites.h"
 #include "era_creatures.h"
+#include "creature_bank_types.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -359,7 +360,7 @@ bool dwellingHint(NewmapCell* cell, hero* selected, int player)
 
 bool seedSites()
 {
-    return handles(onCorpse) || handles(onObelisk) || handles(onMapSite);
+    return handles(onCorpse) || handles(onObelisk) || handles(onMapSite) || handles(onCreatureBank);
 }
 
 void seedSite(NewmapCell* cell, const type_point& point)
@@ -437,8 +438,54 @@ static void abilities(army& stack)
     stack.sMonInfo.special_ability = g_guardDescription.c_str();
 }
 
+static bool s_quietBank;
+
+void seedBank(NewmapCell* cell, const type_point& point)
+{
+    if (!handles(onCreatureBank) || cell->creature_bank_info.empty ||
+        cell->creature_bank_info.index >= gpGame->creature_banks.size())
+        return;
+    type_creature_bank& bank = cell->get_creature_bank();
+    CreatureBank e = { cell->type, cell->objectIndex, unitAvailable(eCreatureDracolich) };
+    CreatureBankResult r = {0};
+    for (int i = 0; i < 7; ++i) {
+        r.units[i] = bank.guards.armies[i];
+        r.counts[i] = bank.guards.numTroops[i];
+        r.loot[i] = bank.resources[i];
+    }
+    if (!emit(e, r))
+        return;
+    int total = 0;
+    for (i = 0; i < 7; ++i) {
+        if (r.units[i] < 0 ? r.counts[i] != 0 : (!unitAvailable(r.units[i]) || !r.counts[i]))
+            return;
+        total += r.counts[i];
+    }
+    if (!total)
+        return;
+    for (i = 0; i < 7; ++i) {
+        bank.guards.armies[i] = TCreatureType(r.units[i]);
+        bank.guards.numTroops[i] = r.counts[i];
+        bank.resources[i] = r.loot[i];
+    }
+    store(BankNoMorale, tile(point), r.noMorale);
+}
+
+void enterBank(const type_point& point)
+{
+    s_quietBank = handles(onCreatureBank) && read(BankNoMorale, tile(point));
+}
+
+void leaveBank()
+{
+    s_quietBank = false;
+}
+
 void guard(army& stack)
 {
+    if (s_quietBank && stack.group == 1) {
+        stack.sMonInfo.attributes |= creatureNoMorale;
+    }
     if (!g_guard || stack.group != 1 || stack.index != 0 || stack.armyType != g_guard->monster)
         return;
     g_guardDescription = stack.sMonInfo.special_ability ? stack.sMonInfo.special_ability : "";

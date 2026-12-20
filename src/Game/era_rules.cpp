@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_skills.h"
 #include "era_creatures.h"
 #include "bridge.h"
 
@@ -22,6 +23,7 @@ extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
 extern TSSkillTraits aSecSkillTable[kNumSecSkills];
 
 namespace Era {
+static bool s_flyBack[kNumCreatureAndSiegeWeaponTypes];
 extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 extern TArtifactTraits (&artifactTable)[kNumArtifactTypes];
 void itemEffects(int id, const ArtifactResult& effects);
@@ -40,6 +42,7 @@ static TextChange* g_textChanges;
 
 void restoreTraits()
 {
+    memset(s_flyBack, 0, sizeof(s_flyBack));
     resetRecipes();
     while (g_textChanges) {
         TextChange* entry = g_textChanges;
@@ -110,6 +113,12 @@ void restoreNavigators()
         }
 }
 
+bool fliesBack(int id)
+{
+    return id == eCreatureHarpy || id == eCreatureHarpyHag ||
+           (unsigned(id) < kNumCreatureAndSiegeWeaponTypes && s_flyBack[id]);
+}
+
 static void configureCreature(int id)
 {
     TCreatureTypeTraits& t = creatureTable[id];
@@ -118,6 +127,7 @@ static void configureCreature(int id)
         (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
         t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
         t.damageHighBound, t.numShots, t.m_numSpells };
+    r.freeAttack = (t.attributes & creatureFreeAttack) != 0;
     for (int i = 0; i < NUM_RESOURCES; ++i)
         r.cost[i] = t.cost[i];
     if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
@@ -125,6 +135,9 @@ static void configureCreature(int id)
     for (i = 0; i < NUM_RESOURCES; ++i)
         t.cost[i] = r.cost[i];
     t.townType = TTownType(r.town);
+    if (r.freeAttack) t.attributes |= creatureFreeAttack;
+    else t.attributes &= ~creatureFreeAttack;
+    s_flyBack[id] = r.returnAfterAttack != 0;
     t.growthRate = r.growth;
     t.baseFightValue = r.fight;
     t.AI_value = r.value;

@@ -14,7 +14,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              DrainMovement, SealedSlot, DragonNames, Credit, Debt, DailyDue, Interest, BankDate,
              LoanResource, LoanDebt, StackType, StackCount, StackXP, StackBanner,
              BannerOrdersSaved, BannerCount, Reborn, CarriedReborn, Outlaws, OutlawDay, PriceOnHead, WantedNotice,
-             Achievements, NightEvents, AssassinsHired, NeutralOwner, EstateChoice, LastField };
+             Achievements, NightEvents, AssassinsHired, NeutralOwner, EstateChoice, BankNoMorale, LastField };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);

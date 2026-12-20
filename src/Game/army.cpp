@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_skills.h"
 #include "era_night.h"
 #include "era_achievements.h"
 #include "era_magic.h"
@@ -2663,6 +2664,8 @@ void army::SetSpellInfluence(int spell, int power, TSkillMastery mastery,
         rounds = power;
         break;
     }
+    if (casting_hero)
+        rounds = Era::protectedDuration(this, spell, rounds);
     if (spellInfluence[spell] > 0) {
         if (rounds > spellInfluence[spell])
             spellInfluence[spell] = rounds;
