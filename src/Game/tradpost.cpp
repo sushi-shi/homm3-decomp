@@ -2846,6 +2846,10 @@ long get_market_value(EGameResource resource)
     return g_marketValues[resource + 1];
 }
 
+// With two marketplaces, wood trades at 15 percent of its 250 gold
+// value. One mercury (500 gold) works out to 13 1/3 wood. The AI
+// pays 14 here. The trade window below rounds to the nearest unit
+// and asks for 13.
 VA(0x005ecd20, 0x94)
 DC_ADDRESS(0x18ab9c, 0x1ac)
 MAC_ADDRESS(0x1f8158, 0xe4)

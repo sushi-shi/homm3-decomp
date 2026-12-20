@@ -938,6 +938,9 @@ type_building_id town::BuildBuilding(int buildingId,
     bool hadCapitol = IsCapitol();
     type_building_id built = create_building(type_building_id(buildingId));
 
+    // Below Hard (2), a town on an all-computer team must skip a day
+    // between buildings. game::PerDay counts builtThisTurn down from 2
+    // in that case and clears it overnight for everyone else.
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
         if (gpGame->sSetup.difficulty >= 2
             || gpGame->is_human_ally(playerOwner))

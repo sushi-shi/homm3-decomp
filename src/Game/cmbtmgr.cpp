@@ -2121,6 +2121,12 @@ void combatManager::ResetHitByCreature()
     }
 }
 
+// The anchor ranges from hex 18 (row 1, column 1) to hex 168
+// (row 9, column 15). The shape itself must leave two playable
+// columns clear on each flank.
+//
+//    column   0  1  2  3 ... 13 14 15 16
+//             |  .  .  # ...  #  .  .  |   # allowed, | hidden
 VA(0x00466010, 0x243)
 DC_ADDRESS(0x060354, 0x1e2)
 MAC_ADDRESS(0x071fb0, 0x294)
