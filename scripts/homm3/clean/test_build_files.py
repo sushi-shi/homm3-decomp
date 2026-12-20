@@ -261,7 +261,9 @@ def _pe(leaves) -> bytes:
 
 class ExtractTest(unittest.TestCase):
     """tools/retail_inputs.py writes the files a script names beside it."""
-    DIB = struct.pack("<IiiHHIIiiII", 40, 2, 2, 1, 1, 0, 8, 0, 0, 0, 0) + bytes(8) + b"\xff" * 8
+    # A 2x2 one-bit icon image (colour rows, then mask rows), or a 2x4 bitmap.
+    DIB = struct.pack("<IiiHHIIiiII", 40, 2, 4, 1, 1, 0, 16, 0, 0, 0, 0) + bytes(8) \
+        + b"\xff" * 8 + bytes(8)
     SCRIPT = ('128 ICON DISCARDABLE "res\\\\Tool.ico"\n'
               '132 BITMAP DISCARDABLE "res\\\\Splash.bmp"\n'
               '133 BITMAP "picture.bmp"\n')
@@ -282,9 +284,17 @@ class ExtractTest(unittest.TestCase):
         self.images = {"tool": {"program": "TOOL.EXE", "size": len(data),
                                 "sha256": hashlib.sha256(data).hexdigest(),
                                 "script": "src/Tool/Tool.rc"}}
+        for name, text in retail_inputs.manifest_texts({"tool": self.exe}, self.root,
+                                                       self.images).items():
+            (self.root / name).write_text(text)
 
     def tearDown(self):
         self.scratch.cleanup()
+
+    def extract(self, exe, **options):
+        with mock.patch.dict(self.module.IMAGES, self.images, clear=True):
+            return self.module.extract("tool", exe, self.root / "retail", root=self.root,
+                                       manifests=self.root, **options)
 
     def test_parser_reads_the_leaves_in_payload_order(self):
         leaves = self.module.resource_leaves(self.exe.read_bytes())
@@ -292,25 +302,39 @@ class ExtractTest(unittest.TestCase):
                          [(2, 132, 0x409), (2, 133, 0x409), (3, 1, 0x409), (14, 128, 0x409)])
 
     def test_files_go_beside_the_script(self):
-        out = self.root / "retail"
-        with mock.patch.dict(self.module.IMAGES, self.images, clear=True):
-            written = self.module.extract("tool", self.exe, out, root=self.root)
-        tool = self.root / "src/Tool"
+        written = self.extract(self.exe)
+        tool, out = self.root / "src/Tool", self.root / "retail"
         self.assertEqual(sorted(written), sorted([tool / "res/Tool.ico", tool / "res/Splash.bmp",
                                                   tool / "picture.bmp", out / "tool.stamp"]))
         self.assertEqual((tool / "res/Splash.bmp").read_bytes()[14:], self.DIB)
         self.assertEqual((tool / "res/Tool.ico").read_bytes()[-len(self.DIB):], self.DIB)
         self.assertFalse((out / "tool").exists())
 
+    def test_placeholders_without_the_executable(self):
+        self.extract(None)
+        tool = self.root / "src/Tool"
+        bitmap = (tool / "res/Splash.bmp").read_bytes()
+        self.assertEqual(len(bitmap), 14 + len(self.DIB))
+        self.assertEqual(bitmap[14:54], self.DIB[:40])          # the same header
+        icon = (tool / "res/Tool.ico").read_bytes()
+        self.assertEqual(icon[-len(self.DIB) - 16:-len(self.DIB) + 40],
+                         self.module.icon_container(
+                             self.module.resource_leaves(self.exe.read_bytes()))[6:62])
+        self.assertEqual((self.root / "retail/tool.stamp").read_text(), "placeholder\n")
+
     def test_another_executable_is_refused(self):
         self.images["tool"]["sha256"] = "0" * 64
-        with mock.patch.dict(self.module.IMAGES, self.images, clear=True):
-            with self.assertRaisesRegex(ValueError, "is not the pinned TOOL.EXE"):
-                self.module.extract("tool", self.exe, self.root / "retail", root=self.root)
-            self.assertFalse((self.root / "src/Tool/res").exists())
-            self.module.extract("tool", self.exe, self.root / "retail", check=False,
-                                root=self.root)
+        with self.assertRaisesRegex(ValueError, "is not the pinned TOOL.EXE"):
+            self.extract(self.exe)
+        self.assertFalse((self.root / "src/Tool/res").exists())
+        self.extract(self.exe, check=False)
         self.assertTrue((self.root / "src/Tool/res/Tool.ico").is_file())
+
+    def test_an_executable_must_agree_with_the_manifest(self):
+        manifest = self.root / self.module.FORMATS_MANIFEST
+        manifest.write_text(manifest.read_text().replace("\t16\t", "\t20\t"))
+        with self.assertRaisesRegex(ValueError, "resource-formats.tsv row 1 differs"):
+            self.extract(self.exe)
 
 
 if __name__ == "__main__":

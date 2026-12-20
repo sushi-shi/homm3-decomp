@@ -1208,7 +1208,11 @@ def write_tree(result: Result, repo: Path, out_root: Path) -> None:
     # converted from the written .dsp files.
     from homm3.clean import build_files
     from homm3.projects import model
-    for relative, data in sorted(build_files.files(repo, set(result.files)).items()):
+    try:
+        written = build_files.files(repo, set(result.files))
+    except ValueError as error:
+        raise CleanError(str(error)) from error
+    for relative, data in sorted(written.items()):
         target = out_root / relative
         if target.exists():
             raise CleanError(f"a build file would replace a generated file: {relative}")
@@ -1356,8 +1360,17 @@ def main(argv: list[str] | None = None) -> int:
                         help="with --verify: concurrent compiles (default: 4)")
     parser.add_argument("--publish", metavar="BRANCH",
                         help="replace BRANCH with one commit of the generated tree (local; never pushes)")
+    parser.add_argument("--write-manifests", action="store_true",
+                        help="write config/retail's vendor-imports.tsv and resource-formats.tsv "
+                             "from the pinned executables and exit (the tree's "
+                             "tools/retail_inputs.py reads them)")
     args = parser.parse_args(argv)
     repo = HOMM3_DIR.resolve()
+    if args.write_manifests:
+        from homm3.clean import build_files
+        for path in build_files.write_manifests(repo):
+            print(f"[clean] wrote {path}")
+        return 0
     requested = Path(args.out) if Path(args.out).is_absolute() else repo / args.out
     policy = CommentPolicy(keep_offsets=args.keep_offsets, record=args.comments)
     result = generate(repo, requested, policy)
