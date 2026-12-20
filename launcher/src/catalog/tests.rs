@@ -112,6 +112,8 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
     let c = fixture(&[
         "es_hero_limit",
         "wog_commanders",
+        "wog_espionage",
+        "wog_garrisons",
         "wog_week_of_monsters",
         "wog_mithril",
         "wog_rebalanced_factions",
@@ -121,6 +123,8 @@ fn setting_controls_enforce_bounds_choices_and_unknown_bits() {
     for (id, lo, hi) in [
         ("es_hero_limit", 1, 8),
         ("es_letting_go", -1, 1000),
+        ("wog_espionage", 0, 1),
+        ("wog_garrisons", 0, 3),
         ("wog_mithril", 0, 7),
         ("wog_rebalanced_factions", 0, 7),
         ("wog_week_of_monsters", 0, 31),
@@ -218,6 +222,47 @@ fn war_machine_modes_are_exclusive_in_either_order() {
             }
         }
     }
+}
+
+#[test]
+fn shared_skill_effects_are_advisory_in_either_order() {
+    for pair in [
+        ["wog_eagle_eye_i", "es_elemental_suppression"],
+        ["wog_eagle_eye_ii", "es_elemental_suppression"],
+        ["wog_resistance_ii", "es_enhanced_resistance"],
+    ] {
+        let c = fixture(&pair);
+        for [first, second] in [pair, [pair[1], pair[0]]] {
+            let mut active = Vec::new();
+            c.enable(&mut active, first).unwrap();
+            assert!(c.advice(&active, &[]).is_empty());
+            c.enable(&mut active, second).unwrap();
+            assert!(c.config(&active, &[]).is_ok());
+            let tips = c.advice(&active, &[]);
+            assert_eq!(tips.len(), 1);
+            for id in pair {
+                assert!(tips[0].contains(&c.get(id).unwrap().title));
+            }
+        }
+    }
+}
+
+#[test]
+fn counterspells_prevent_eagle_eye_from_retiring_the_shared_skill() {
+    let c = fixture(&[
+        "wog_eagle_eye_i",
+        "wog_eagle_eye_ii",
+        "es_elemental_suppression",
+    ]);
+    let mut profile = vec![
+        entry("es_elemental_suppression", 1),
+        entry("wog_eagle_eye_ii", 1),
+    ];
+    let counters = c.advice(&profile, &[]);
+    c.enable(&mut profile, "wog_eagle_eye_i").unwrap();
+    assert_eq!(c.advice(&profile, &[]), counters);
+    c.disable(&mut profile, "wog_eagle_eye_ii");
+    assert_ne!(c.advice(&profile, &[]), counters);
 }
 
 #[test]
@@ -319,6 +364,35 @@ fn source_catalog() -> Catalog {
         scripts.push(modules::script(id, default, body.as_bytes()));
     }
     Catalog { schema: 0, scripts }
+}
+
+#[test]
+fn wog_preset_uses_pack_defaults_and_keeps_zero_valued_options_enabled() {
+    let c = source_catalog();
+    let mut profile = c.preset(Preset::WoG).unwrap();
+    assert!(profile.contains(&entry("wog_garrisons", 2)));
+    assert!(profile.contains(&entry("wog_espionage", 0)));
+    for id in [
+        "wog_castle_upgrading",
+        "wog_scouting_i",
+        "wog_scouting_ii",
+        "wog_eagle_eye_i",
+        "wog_eagle_eye_ii",
+    ] {
+        assert!(profile.contains(&entry(id, 1)), "{id}");
+    }
+    let defaults = c.config(&profile, &[Asset::Wog]).unwrap();
+    assert!(defaults.lines().any(|line| line == "wog_espionage 0"));
+    for (id, value) in &mut profile {
+        match id.as_str() {
+            "wog_garrisons" => *value = 0,
+            "wog_espionage" => *value = 1,
+            _ => {}
+        }
+    }
+    let custom = c.config(&profile, &[Asset::Wog]).unwrap();
+    assert!(custom.lines().any(|line| line == "wog_garrisons 0"));
+    assert!(custom.lines().any(|line| line == "wog_espionage 1"));
 }
 
 #[test]

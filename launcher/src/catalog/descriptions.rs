@@ -488,7 +488,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "wog_eagle_eye_i" => (
             "Eagle Eye I",
-            "Choose a new spell on level-up with a spellbook. Once you know every eligible spell, Eagle Eye may free its skill slot, ending Eagle Eye II as well.",
+            "Choose a spell on level-up with a spellbook. Learning every eligible spell can free this skill slot. Eagle Eye II keeps it for counterspells.",
         ),
         "wog_eagle_eye_ii" => (
             "Eagle Eye II",

@@ -35,7 +35,7 @@ impl Preset {
     pub fn description(self) -> &'static str {
         match self {
             Self::Vanilla => "Play Complete with scripts off.",
-            Self::WoG => "Lead commanders and explore new sites. Requires the WoG archive.",
+            Self::WoG => "Lead commanders and send spies. Requires the WoG archive.",
             Self::Era => "Learn extra skills, earn achievements and save with hotkeys.",
             Self::AdvancedClasses => "Train heroes with new classes and combat skills.",
         }
@@ -64,6 +64,28 @@ impl Preset {
                 "wog_market_of_time",
                 "wog_forgotten_shrine",
                 "wog_adventure_cave",
+                "wog_garrisons",
+                "wog_castle_upgrading",
+                "wog_espionage",
+                "wog_scouting_i",
+                "wog_scouting_ii",
+                "wog_sorcery",
+                "wog_sorcery_ii",
+                "wog_eagle_eye_i",
+                "wog_eagle_eye_ii",
+                "wog_learning_i",
+                "wog_learning_ii",
+                "wog_scholar",
+                "wog_mysticism_ii",
+                "wog_resistance_i",
+                "wog_resistance_ii",
+                "wog_pathfinding",
+                "wog_navigation",
+                "wog_luck",
+                "wog_tactics",
+                "wog_armorer",
+                "wog_artillery",
+                "wog_first_aid",
             ],
             Self::Era => &[
                 "quick_savings",
@@ -166,9 +188,12 @@ impl Catalog {
     }
 
     pub fn preset(&self, preset: Preset) -> Result<Selection, String> {
+        // The entire preset is one edit. The home screen builds it each frame,
+        // so avoid cloning the growing selection for each script.
         let mut selected = Selection::new();
+        let mut visiting = BTreeSet::new();
         for id in preset.modules() {
-            self.enable(&mut selected, id)?;
+            self.plan(&mut selected, id, &mut visiting)?;
         }
         Ok(selected)
     }
@@ -328,6 +353,16 @@ impl Catalog {
         }
         if value("wog_bank") == Some(1) && value("es_leprechaun_bank").is_some() {
             tips.push("Leprechaun bank handles loans. WoG bank still handles transfers.".into());
+        }
+        if value("es_elemental_suppression").is_some() {
+            if value("wog_eagle_eye_ii").is_some() {
+                tips.push("Eagle Eye II grants counterspells for each rank in Elemental Suppression and keeps the skill when every eligible spell is known.".into());
+            } else if value("wog_eagle_eye_i").is_some() {
+                tips.push("Elemental Suppression shares Eagle Eye’s skill slot. Eagle Eye I can clear that slot once all eligible spells are known.".into());
+            }
+        }
+        if value("wog_resistance_ii").is_some() && value("es_enhanced_resistance").is_some() {
+            tips.push("Resistance II sets the Expert chance to resist a spell to 30%. Enhanced Resistance still reduces spell damage.".into());
         }
         if value("wog_neutral_town").is_some() && value("es_non_neutrals").is_some() {
             tips.push("Neutral Conflux and Neutral allegiances both assign factions to Boars and Enchanters. The later script decides their faction.".into());
