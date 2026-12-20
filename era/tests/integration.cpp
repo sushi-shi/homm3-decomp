@@ -4946,6 +4946,47 @@ static void checkRepairs()
     giCurPlayer=player;
 }
 
+class TestTownBudget : public type_AI_player {
+public:
+    long demand(int resource) const { return resource_demand[resource]; }
+};
+
+static void checkDragonBudget()
+{
+    playerData& p = gpGame->player[5];
+    int count = p.numTowns, first = p.towns[0], day = gpGame->day;
+    double values[NUM_RESOURCES];
+    memcpy(values, p.ai.resource_value, sizeof(values));
+    int average = p.ai.average_resource_value;
+    p.towns[0] = 0;
+    p.numTowns = 1;
+    gpGame->day = 1;
+    gpGame->townPool.resize(1);
+    town& city = gpGame->townPool[0];
+    city.id = 0;
+    city.townType = eTownRampart;
+    city.playerOwner = 5;
+    city.set_legal_buildings(~__int64(0));
+    city.set_mask(bitNumber[HALL_VILLAGE_ID] | bitNumber[DWELLING_6_ID] | bitNumber[DWELLING_6_UPG_ID]);
+    memset(city.population, 0, sizeof(city.population));
+    city.population[6] = 2;
+    city.population[13] = 3;
+    TestTownBudget budget;
+    budget.init(5);
+    budget.calculate_demand();
+    const TCreatureTypeTraits& faerie = akCreatureTypeTraits[eCreatureFaerieDragon];
+    const TCreatureTypeTraits& diamond = akCreatureTypeTraits[eCreatureDiamondDragon];
+    check(budget.demand(GOLD) == 2 * faerie.cost[GOLD] + 3 * diamond.cost[GOLD] &&
+          budget.demand(CRYSTAL) == 2 * faerie.cost[CRYSTAL] + 3 * diamond.cost[CRYSTAL] &&
+          !budget.demand(GEMS), "AI budgets for both ordinary and expansion dwelling populations");
+    gpGame->townPool.clear();
+    p.numTowns = count;
+    p.towns[0] = first;
+    memcpy(p.ai.resource_value, values, sizeof(values));
+    p.ai.average_resource_value = average;
+    gpGame->day = day;
+}
+
 static void checkDragonCliff(bool enhanced)
 {
     if (!Era::unitAvailable(eCreatureDiamondDragon))
@@ -4970,6 +5011,7 @@ static void checkDragonCliff(bool enhanced)
           "Faerie Dragon to Diamond Dragon at upgraded Dragon Cliffs");
     check(Era::upgradeTarget(&city, NULL, eCreatureDiamondDragon) == exchange,
           "reverse exchange follows Enhanced Monsters option");
+    checkDragonBudget();
 }
 
 static void checkOrdinaryCliff() { checkDragonCliff(false); }

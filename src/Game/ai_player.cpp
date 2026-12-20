@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_creatures.h"
 #include "va.h"
 #include "includes.h"
 
@@ -251,8 +252,11 @@ void type_AI_player::calculate_demand()
         }
     }
 
-    std::vector<type_creature_value> creatures(kNumCreatureTypes);
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    // Replacement dwellings use the full creature table. Keep the original
+    // sort range (and tie order) until a town actually stocks a WoG unit.
+    int count = kNumCreatureTypes;
+    std::vector<type_creature_value> creatures(kNumCreatureAndSiegeWeaponTypes);
+    for (creature.type = TCreatureType(0); creature.type < kNumCreatureAndSiegeWeaponTypes;
          creature.type = TCreatureType(creature.type + 1)) {
         creatures[creature.type].type = creature.type;
         creatures[creature.type].amount = 0;
@@ -267,20 +271,23 @@ void type_AI_player::calculate_demand()
             }
             if (creature.amount > 0) {
                 creature.type = gDwellingType[currentTown->townType][dwelling];
+                if (!Era::unitAvailable(creature.type))
+                    continue;
+                count = max(count, int(creature.type) + 1);
                 creatures[creature.type].amount += creature.amount;
             }
         }
     }
 
-    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+    for (creature.type = TCreatureType(0); creature.type < count;
          creature.type = TCreatureType(creature.type + 1))
         creatures[creature.type].value = creatures[creature.type].amount
             * akCreatureTypeTraits[creature.type].AI_value;
 
-    std::sort(creatures.begin(), creatures.end(),
+    std::sort(creatures.begin(), creatures.begin() + count,
               std::greater<type_creature_value>());
     for (int valuableCreature = 0;
-         valuableCreature < 3 && valuableCreature < creatures.size();
+         valuableCreature < 3 && valuableCreature < count;
          valuableCreature++) {
         creature = creatures[valuableCreature];
         for (i = 0; i < NUM_RESOURCES; i++)
@@ -735,8 +742,10 @@ static void fill_prohibited_array(playerData* player, bool* prohibited)
         }
     }
 
-    for (creature = 0; creature < kNumCreatureTypes; ++creature) {
-        prohibited[creature] = false;
+    for (creature = 0; creature < kNumCreatureAndSiegeWeaponTypes; ++creature) {
+        prohibited[creature] = !Era::unitAvailable(creature);
+        if (prohibited[creature])
+            continue;
         GetMonsterCost(creature, resources);
         for (i = 0; i < GOLD; ++i) {
             if (resources[i] > 0 && income[i] <= 0)
@@ -1396,7 +1405,7 @@ static int MaxBuyableCreatures(
 
 void type_AI_player::purchase_buildings()
 {
-    bool prohibited_creatures[kNumCreatureTypes];
+    bool prohibited_creatures[kNumCreatureAndSiegeWeaponTypes];
     fill_prohibited_array(&gpGame->player[team], prohibited_creatures);
     while (purchase_building(prohibited_creatures)) {
     }
