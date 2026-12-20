@@ -3847,6 +3847,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case PRISON:
         DoEventPrison(current_hero, cell, point, human_player);
         break;
+    case MARKET_OF_TIME:
+        Era::visitLandmark(current_hero, cell, point, human_player);
+        break;
     case PYRAMID:
         if (!Era::visitLandmark(current_hero, cell, point, human_player))
             do_event_pyramid(current_hero, cell, point, human_player);

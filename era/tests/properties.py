@@ -1686,6 +1686,119 @@ def landmarks(vm, ref, rng, cases):
                 assert sum(trade.power) == 0 and trade.state[0] == 2
 
 
+def new_visit(site, **kw):
+    event = records["Visit"](site=site, human=1, day=1, week=1, choice=-1, **kw)
+    for row in event.troops:
+        row.unit = -1
+    for row in event.items:
+        row.id = row.scroll = -1
+    return event
+
+
+def decision(vm, e):
+    result = records["VisitResult"](movement=e.movement, mana=e.mana, spell=-1, remove=-1,
+                                    skill=-1, artifact=-1)
+    result.units[:] = [row.unit for row in e.troops]
+    result.counts[:] = [row.count for row in e.troops]
+    result.personal[:] = e.personal[:]
+    result.state[:] = e.state[:]
+    return vm.send("Visit", e, result)
+
+
+def commerce(vm, ref, rng, cases):
+    prices = {int(i):int(p) for i, p in re.findall(r"VRv1&x1=(\d+):S(\d+);",
+                                                   ref.script("wog_school_of_wizardry"))}
+    assert sorted(prices) == list(range(70))
+    deals = re.findall(r"FU640:P(\d+)/(-?\d+)/(\d+);", ref.script("wog_junk_merchant"))
+    assert len(deals) == 32
+    assert "VRy4&y3=y2/y8=0:S0" in ref.script("wog_mysterious_dwelling")
+    with vm.profile("wog_mysterious_dwelling", "wog_junk_merchant", "wog_market_of_time",
+                    "wog_battle_academy", "wog_school_of_wizardry", "wog_transformation_altar"):
+        for spell, price in prices.items():
+            e = new_visit(62, spellbook=1)
+            e.funds[6] = price
+            e.mastery[7] = 3
+            e.allowed[spell] = 1
+            e.items[3].id, e.items[3].scroll = 1, spell
+            e.phase, e.choice = 1, 4
+            offer = decision(vm, e)
+            assert offer.action == 1 and str(price).encode() in offer.choices[0].value
+            e.phase, e.choice = offer.phase, 0
+            result = decision(vm, e)
+            assert result.remove == 3 and result.spell == spell and result.funds[6] == -price
+            e.funds[6] -= 1
+            short = decision(vm,e)
+            assert short.remove == -1 and short.spell == -1 and not short.personal[0]
+        for id, kind, value in deals:
+            id, kind, value = int(id), int(kind), int(value)
+            e = new_visit(8, spellbook=1)
+            e.allowed[:] = [1]*70
+            e.items[5].id = id
+            offer = decision(vm,e)
+            assert offer.action == 1 and offer.prompt
+            e.phase, e.choice = offer.phase, 1
+            assert decision(vm,e).remove == -1
+            e.choice = 0
+            result = decision(vm,e)
+            assert result.remove == 5 and result.action == 4
+            if 0 <= kind < 7:
+                assert result.funds[kind] == value
+            elif kind == 8:
+                assert result.artifact == value
+            elif kind == 9:
+                assert result.spell == value
+            elif kind == 21:
+                assert result.units[0] == value and result.counts[0] in (2, 15, 50)
+            elif kind == 33:
+                assert result.power[2] == value
+            elif kind == 17:
+                assert result.experience == value
+            else:
+                assert result.mana == 60 or result.reveal == 30
+        for i in range(cases):
+            e = new_visit(32 if i%2 else 62, daily=rng.randrange(65536))
+            e.phase, e.choice = 1, rng.randrange(2)
+            stat = e.choice + 2*(e.site == 62)
+            e.base[stat] = e.power[stat] = rng.randrange(1,99)
+            price = 500*(e.base[stat]-(stat > 1))
+            e.funds[6] = max(0, price+rng.randint(-1,1))
+            r = decision(vm,e)
+            buy = e.funds[6] >= price
+            assert r.funds[6] == -price*buy and r.power[stat] == buy and r.personal[0] == buy
+            e.personal[0] = e.day
+            assert not sum(decision(vm,e).power)
+            e = new_visit(51, movement=rng.randrange(490,510))
+            e.mastery[:]=[rng.randrange(4) for _ in range(28)]
+            e.funds[6] = rng.randrange(1995,2005)
+            e.phase = 100+next((i for i in range(28) if e.mastery[i]),0)
+            r = decision(vm,e)
+            bought = e.movement >= 500 and e.funds[6] >= 2000
+            assert r.funds[6] == -2000*bought and r.movement == e.movement-500*bought
+            assert r.skill == (e.phase-100 if bought else -1)
+            e = new_visit(3, phase=1, level=rng.randrange(1,51))
+            e.day, e.funds[6] = rng.randrange(1,100), 2000000
+            e.roster[:] = range(14)
+            e.costs[:14] = [rng.randrange(1,3000) for _ in range(14)]
+            e.roll[:] = [rng.randrange(65536) for _ in range(16)]
+            cap = e.level//3
+            variant = cap%3
+            if cap < e.day//7//2:
+                cap, variant = e.day//7//2, (e.day//7)%2
+            cap = min(cap, 6)
+            total = cost = 0
+            for j in range(7):
+                tier = e.roll[2*j]%(cap+1)
+                upgraded = e.roll[2*j+1]%2 if tier != cap or variant else 0
+                count = (tier-7)*-2-upgraded+3
+                total += count
+                cost += count*e.costs[tier+7*upgraded]
+            r = decision(vm,e)
+            assert r.personal[0] and sum(r.counts) == total and r.funds[6] == -cost
+            e.funds[6] = cost-1
+            r = decision(vm,e)
+            assert not r.personal[0] and not sum(r.counts) and not sum(r.funds)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1740,6 +1853,7 @@ def main():
         tobyn(vm, ref, rng, args.cases)
         training_and_magic(vm, ref, rng, args.cases)
         landmarks(vm, ref, rng, args.cases)
+        commerce(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

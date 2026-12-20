@@ -2032,6 +2032,11 @@ export type PlacementResult = {
     landmark: number,
 }
 
+export type PackItem = {
+    read id: number,
+    read scroll: number,
+}
+
 export type Visit = {
     read site: number,
     read x: number,
@@ -2061,6 +2066,22 @@ export type Visit = {
     read roll: { read [number]: number },
     read expanded: boolean,
     read mithril: boolean,
+    read town: number,
+    read warfare: number,
+    read daily: number,
+    read spellbook: boolean,
+    read troops: { read [number]: Company },
+    read roster: { read [number]: number },
+    read costs: { read [number]: number },
+    read health: { read [number]: number },
+    read items: { read [number]: PackItem },
+    read prices: { read [number]: number },
+    read spellLevel: { read [number]: number },
+    read faction: { read [number]: number },
+    read fight: { read [number]: number },
+    read basic: { read [number]: number },
+    read learned: { read [number]: boolean },
+    read allowed: { read [number]: boolean },
 }
 
 export type VisitResult = {
@@ -2079,6 +2100,12 @@ export type VisitResult = {
     skill: number,
     rank: number,
     temporary: boolean,
+    units: { [number]: number },
+    counts: { [number]: number },
+    remove: number,
+    artifact: number,
+    spell: number,
+    reveal: number,
 }
 
 export type Handlers = {

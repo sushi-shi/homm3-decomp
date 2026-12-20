@@ -548,6 +548,7 @@ event("Landmark", dict(id=Range(1, 99)), dict(name=Text(84), hint=Text(240)))
 event("Placement", dict(object=integer, subtype=integer, terrain=integer, roll=Range(0, 99),
                          pick=Range(0, 65535), available=Array(bool, 100)),
       dict(landmark=Range(0, 99)))
+itemInPack = record("PackItem", id=integer, scroll=integer)
 event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=integer,
                     hero=integer, player=integer, human=bool, day=integer, week=integer,
                     level=integer, experience=integer, movement=integer, mana=integer,
@@ -555,11 +556,19 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
                     base=Array(integer,4), mastery=Array(mastery,28), funds=Array(integer,8),
                     state=Array(integer,8), personal=Array(integer,8),
                     phase=integer, choice=integer, value=integer,
-                    roll=Array(Range(0,65535),8), expanded=bool, mithril=bool),
+                    roll=Array(Range(0,65535),16), expanded=bool, mithril=bool,
+                    town=integer, warfare=Range(0,27), daily=integer, spellbook=bool,
+                    troops=Array(troop,7), roster=Array(creatureId,14),
+                    costs=Array(integer,197), health=Array(integer,197),
+                    items=Array(itemInPack,64), prices=Array(integer,171), spellLevel=Array(integer,70),
+                    faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
+                    learned=Array(bool,70), allowed=Array(bool,70)),
       dict(action=Choice("finish menu amount portal again"), prompt=Text(520), choices=Array(Text(114),8),
            phase=Range(0,10000), maximum=amount, state=Array(integer,8), personal=Array(integer,8),
            funds=Array(integer,8), power=Array(Range(-99,99),4), experience=Range(0, 100000000),
-           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool))
+           mana=integer, movement=integer, skill=Range(-1,27), rank=mastery, temporary=bool,
+           units=Array(creatureId,7), counts=Array(stock,7), remove=Range(-1,63),
+           artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60)))
 
 
 def cpp_type(t):

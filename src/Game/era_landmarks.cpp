@@ -18,6 +18,8 @@
 #include "era_landmarks.h"
 #include "era_sites.h"
 #include "era_skills.h"
+#include "era_night.h"
+#include "era_ranks.h"
 #include "era_bank.h"
 #include "advmgr.h"
 #include "adventuremapwindow.h"
@@ -159,6 +161,8 @@ void placeLandmarks()
 
 static int subtype(const NewmapCell* cell)
 {
+    if (cell->type == MARKET_OF_TIME && s_places[51].name[0])
+        return 51;
     int id = cell->objectIndex;
     return cell->type == PYRAMID && id > 0 && id < 100 && s_places[id].name[0] ? id : 0;
 }
@@ -254,9 +258,38 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
     for (i = 0; i < 4; ++i)
         if (r.power[i] && (e.power[i]+r.power[i] > 99 || e.power[i]+r.power[i] < (i >= 2 ? 1 : 0)))
             return false;
-    if (r.skill >= 0) {
-        if (!e.mastery[r.skill] && r.rank && !e.freeSlots)
+    int total = 0;
+    bool changed = false;
+    for (i = 0; i < 7; ++i) {
+        if (r.units[i] < 0 ? r.counts[i] != 0 : !unitAvailable(r.units[i]) || !r.counts[i])
             return false;
+        if (r.units[i] != e.troops[i].unit || r.counts[i] != e.troops[i].count)
+            changed = true;
+        if (r.counts[i] > 0)
+            ++total;
+    }
+    if ((changed && !total) || (r.remove >= 0 && e.items[r.remove].id < 0) ||
+        (r.artifact >= 0 && e.prices[r.artifact] < 0) ||
+        (r.spell >= 0 && ((!e.spellbook && r.artifact != eArtifactSpellbook) || !e.allowed[r.spell])) ||
+        (r.skill >= 0 && !e.mastery[r.skill] && r.rank && !e.freeSlots))
+        return false;
+    if (r.artifact >= 0 && !who->GiveArtifact(TArtifact(r.artifact), r.remove < 0, false))
+        return false;
+    if (r.remove >= 0)
+        who->remove_backpack_artifact(short(r.remove));
+    if (r.spell >= 0)
+        who->AddSpell(r.spell);
+    if (r.reveal)
+        gpGame->SetVisibility(e.x, e.y, e.z, e.player, r.reveal, false);
+    if (changed) {
+        syncRanks(who->heroArmy);
+        for (i = 0; i < 7; ++i) {
+            who->heroArmy.armies[i] = TCreatureType(r.units[i]);
+            who->heroArmy.numTroops[i] = r.counts[i];
+        }
+        syncRanks(who->heroArmy);
+    }
+    if (r.skill >= 0) {
         int key = e.hero * kNumSecSkills + r.skill;
         if (r.temporary && !read(BorrowedSkill, key))
             store(BorrowedSkill, key, e.mastery[r.skill]+1);
@@ -302,11 +335,51 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     e.expanded = unitAvailable(eCreatureDracolich);
     e.mithril = hasMithril();
     e.choice = -1;
-    for (int j = 0; j < 8; ++j)
+    e.town = who->hero_class / 2;
+    e.warfare = warfareIcon(who);
+    if (read(LandmarkDay, e.site) != e.day) {
+        store(LandmarkDay, e.site, e.day);
+        store(LandmarkRoll, e.site, Random(0, 65535));
+    }
+    e.daily = read(LandmarkRoll, e.site);
+    for (int j = 0; j < 16; ++j)
         e.roll[j] = Random(0, 65535);
+    for (j = 0; j < 14; ++j)
+        e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;
+    for (j = 0; j < kNumCreatureAndSiegeWeaponTypes; ++j) {
+        e.faction[j] = unitAvailable(j) ? akCreatureTypeTraits[j].townType : -1;
+        e.fight[j] = unitAvailable(j) ? akCreatureTypeTraits[j].baseFightValue : 0;
+        e.costs[j] = unitAvailable(j) ? akCreatureTypeTraits[j].cost[GOLD] : -1;
+        e.health[j] = unitAvailable(j) ? akCreatureTypeTraits[j].hitPoints : 0;
+    }
+    for (j = 0; j < kNumTownTypes * 7; ++j)
+        e.basic[j] = gDwellingType[j / 7][j % 7];
+    for (j = 0; j < kNumSpells; ++j)
+        e.spellLevel[j] = akSpellTraits[j].m_level;
+    for (j = 0; j < kNumArtifactTypes; ++j) {
+        const TArtifactTraits& t = akArtifactTraits[j];
+        e.prices[j] = !t.m_name || t.m_disabled ||
+            (j < kNumArtifacts && gpGame->reservedArtifactInfo[j]) ? -1 : t.m_cost;
+    }
     for (int step = 0; step < 128; ++step) {
         VisitResult r = {0};
-        r.skill = -1;
+        r.skill = r.spell = r.remove = r.artifact = -1;
+        e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
+        for (int slot = 0; slot < 7; ++slot) {
+            memset(&e.troops[slot], 0, sizeof(Company));
+            readCompany(e.troops[slot], who, slot);
+            r.units[slot] = e.troops[slot].unit;
+            r.counts[slot] = e.troops[slot].count;
+        }
+        for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
+            type_artifact item = who->get_backpack(slot);
+            e.items[slot].id = item.type;
+            e.items[slot].scroll = item.type == eArtifactSpellScroll ? item.spell : -1;
+        }
+        for (int spell = 0; spell < kNumSpells; ++spell) {
+            e.learned[spell] = who->is_in_spellbook(SpellID(spell));
+            e.allowed[spell] = !gpGame->m_spellDisabledInfo[spell];
+        }
         r.mana = e.mana = who->mana;
         r.movement = e.movement = who->currMobility;
         e.maxMana = who->GetMaxMana();

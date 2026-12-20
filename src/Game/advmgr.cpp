@@ -2825,6 +2825,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         }
         break;
     }
+    case MARKET_OF_TIME:
     case PYRAMID:
         set_pyramid_help(gText, testCell, currHero, " ");
         break;
@@ -5973,6 +5974,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                 }
                 break;
             }
+            case MARKET_OF_TIME:
             case PYRAMID:
                 set_pyramid_help(gText, testCell, currHero, "\n\n");
                 break;

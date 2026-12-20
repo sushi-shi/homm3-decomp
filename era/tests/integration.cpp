@@ -1766,6 +1766,31 @@ static void checkLandmarks()
     Era::expireSkills();
     check(who->SSLevel[eSecSkillSchoolOfAirMagic] == 1, "restore exact mushroom mastery");
     Era::store(Era::PersonalState, (who->id*100+14)*8, 0);
+
+    cell->objectIndex = 8;
+    gold = 0;
+    who->add_to_backpack(type_artifact(SpellID(15)), -1);
+    who->add_to_backpack(TArtifact(7), -1);
+    who->add_to_backpack(TArtifact(53), -1);
+    who->add_to_backpack(TArtifact(53), -1);
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 2330 &&
+          who->get_backpack(0).type == 7 && who->get_backpack(1).type == 53 &&
+          who->get_backpack(2).type == eArtifactNone,
+          "merchant sells the scroll then one amulet and skips AI troop trades");
+    check(Era::visitLandmark(who, cell, loc, false) && gold == 4160 &&
+          who->get_backpack(0).type == 7 && who->get_backpack(1).type == eArtifactNone,
+          "a second visit sells the remaining duplicate");
+    gold = originalGold;
+
+    cell->objectIndex = 20;
+    who->heroArmy.armies[0] = eCreatureCentaur;
+    who->heroArmy.numTroops[0] = 77;
+    check(Era::visitLandmark(who, cell, loc, false) && who->heroArmy.armies[0] == eCreaturePikeman &&
+          who->heroArmy.numTroops[0] == 77, "altar converts non-native stacks without losing troops");
+    who->heroArmy.armies[0] = eCreatureCentaur;
+    check(Era::visitLandmark(who, cell, loc, false) && who->heroArmy.armies[0] == eCreatureCentaur,
+          "altar closed until next week");
+    Era::store(Era::LandmarkState, Era::tile(loc)*8, 0);
     gpGame->day = day;
     gpGame->week = week;
     gpGame->month = month;
