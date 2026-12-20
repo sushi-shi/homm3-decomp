@@ -69,7 +69,7 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 8
+FACTS_VERSION = 9
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -117,11 +117,11 @@ class Scanner:
         self.ordering = frozenset({B.LT, B.GT, B.LE, B.GE})
         K_ = ci.CursorKind
         self.guards = frozenset({K_.FOR_STMT, K_.WHILE_STMT, K_.DO_STMT, K_.IF_STMT})
-        self.assign = frozenset({B.Assign, B.MulAssign, B.DivAssign, B.RemAssign, B.AddAssign,
-                                 B.SubAssign, B.ShlAssign, B.ShrAssign, B.AndAssign,
-                                 B.XorAssign, B.OrAssign})
+        self.assign = frozenset({B.Assign, B.AndAssign, B.XorAssign, B.OrAssign})
         self.joining = frozenset({B.Or, B.Xor})
-        self.arithmetic = frozenset({B.Add, B.Sub, B.Mul, B.Div, B.Rem, B.Shl, B.Shr})
+        self.arithmetic = frozenset({
+            B.Add, B.Sub, B.Mul, B.Div, B.Rem, B.Shl, B.Shr, B.AddAssign, B.SubAssign,
+            B.MulAssign, B.DivAssign, B.RemAssign, B.ShlAssign, B.ShrAssign})
         T = ci.TypeKind
         self.arrays = frozenset({T.CONSTANTARRAY, T.INCOMPLETEARRAY, T.VARIABLEARRAY,
                                  T.DEPENDENTSIZEDARRAY})
@@ -232,6 +232,8 @@ class Scanner:
                     return "", ""
                 expr = children[0]
             elif kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+                if expr.binary_operator in self.arithmetic:
+                    return "", ""  # field + 1 == N does not compare field with N
                 for child in expr.get_children():
                     found = self.identity(child, depth)
                     if found[0]:
@@ -297,10 +299,9 @@ class Scanner:
                     continue
                 if operator in self.arithmetic:
                     key, via = self.identity(other)
-                    if key:
-                        return "arith", key, via
-                    at -= 1
-                    continue
+                    # In dialog[eVCNone + 1] neither operand alone is
+                    # an index, even when both operands are constants.
+                    return ("arith", key, via) if key else ("other", "", "")
                 return "other", "", ""
             if kind == K.CASE_STMT:
                 if index != 0:
