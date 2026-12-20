@@ -53,6 +53,33 @@ impl Preset {
         }
     }
 
+    /// Companion scripts are optional, since a profile can use an older pack.
+    fn companions(self) -> &'static [&'static str] {
+        match self {
+            Self::Vanilla | Self::WoG => &[],
+            Self::Era => &[
+                "gem_settings",
+                "gem_town",
+                "gem_scripts",
+                "gem_fixes",
+                "gem_hints",
+                "gem_spell_research",
+                "gem_monoliths",
+                "gem_orders",
+                "gem_hota",
+                "gem_darkness",
+            ],
+            Self::AdvancedClasses => &[
+                "ac_switching_actions",
+                "wog_commanders",
+                "es_battle_experience",
+                "wog_commander_class",
+                "wog_banner_orders",
+                ARMY_TRAINING,
+            ],
+        }
+    }
+
     fn modules(self) -> &'static [&'static str] {
         match self {
             Self::Vanilla => &[],
@@ -263,20 +290,10 @@ impl Catalog {
         for id in preset.modules() {
             self.plan(&mut selected, id, &mut visiting)?;
         }
-        if preset == Preset::AdvancedClasses {
-            // Include the compatible companion rules from this pack. A
-            // conflict or absent prerequisite skips the whole optional edit.
-            for id in [
-                "ac_switching_actions",
-                "wog_commanders",
-                "es_battle_experience",
-                "wog_commander_class",
-                "wog_banner_orders",
-                ARMY_TRAINING,
-            ] {
-                if let Ok(next) = self.with_enabled(&selected, id) {
-                    selected = next;
-                }
+        for id in preset.companions() {
+            // A conflict or missing prerequisite skips the whole optional edit.
+            if let Ok(next) = self.with_enabled(&selected, id) {
+                selected = next;
             }
         }
         Ok(selected)

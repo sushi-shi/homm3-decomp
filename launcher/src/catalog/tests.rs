@@ -1080,6 +1080,47 @@ fn source_catalog() -> Catalog {
 }
 
 #[test]
+fn era_preset_adds_game_enhancements_only_when_present_and_compatible() {
+    let c = source_catalog();
+    let mut older = c.clone();
+    older
+        .scripts
+        .retain(|script| !script.id.starts_with("gem_"));
+    let base = older.preset(Preset::Era).unwrap();
+    let mut expected = base.clone();
+    expected.extend([
+        entry("gem_settings", 511),
+        entry("gem_town", 1),
+        entry("gem_scripts", 1),
+        entry("gem_fixes", 1),
+        entry("gem_hints", 1),
+        entry("gem_spell_research", 1),
+        entry("gem_monoliths", 1),
+        entry("gem_orders", 1),
+        entry("gem_hota", 1),
+        entry("gem_darkness", 2),
+    ]);
+    assert_eq!(c.preset(Preset::Era).unwrap(), expected);
+    // Hero sprites and Darkness Dragons have optional artwork.
+    assert!(c.config(&expected, &[]).is_ok());
+    assert!(c.config(&base, &[]).is_ok());
+    for preset in [Preset::Vanilla, Preset::WoG, Preset::AdvancedClasses] {
+        assert_eq!(c.preset(preset).unwrap(), older.preset(preset).unwrap());
+    }
+
+    older.scripts.extend([
+        modules::script("gem_settings", 0, b"--!strict\n"),
+        modules::script("gem_town", 1, b"--!strict\n--@disables es_medicine\n"),
+        modules::script("gem_darkness", 4, b"--!strict\n"),
+    ]);
+    let partial = Catalog::from_scripts(0, older.scripts);
+    let mut compatible = base;
+    compatible.extend([entry("gem_settings", 0), entry("gem_darkness", 4)]);
+    assert_eq!(partial.preset(Preset::Era).unwrap(), compatible);
+    assert!(partial.config(&compatible, &[]).is_ok());
+}
+
+#[test]
 fn wog_preset_uses_pack_defaults_and_keeps_zero_valued_options_enabled() {
     let c = source_catalog();
     let mut profile = c.preset(Preset::WoG).unwrap();
@@ -1168,10 +1209,10 @@ fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
             continue;
         }
         let selected = c.preset(preset).unwrap();
-        let installed: &[Asset] = if matches!(preset, Preset::WoG | Preset::AdvancedClasses) {
-            &[Asset::Wog]
-        } else {
-            &[]
+        let installed: &[Asset] = match preset {
+            Preset::Vanilla => &[],
+            Preset::WoG | Preset::AdvancedClasses => &[Asset::Wog],
+            Preset::Era => &[Asset::Wog, Asset::GemHota],
         };
         assert!(c.check(&selected, installed).is_empty());
         assert!(c.advice(&selected, installed).is_empty());
