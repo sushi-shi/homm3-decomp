@@ -2218,14 +2218,20 @@ MAC_ADDRESS(0x1232e8, 0x264)
 OD_ADDRESS(0x5a8530, 0x27c)
 void NewfullMap::update_shipyards()
 {
-    // Search beside the building first, then below and above it.
+    // Try the water beside the shipyard, then below it and finally above.
+    // Numbers give the search order around the three tiles. @ is the trigger.
+    //
+    //       8  10  12  11   9
+    //       1   #   @   #   2
+    //       3   5   7   6   4
     DATA(0x0067faa8)
-    static POINT legal_cells[12] = {
+    static POINT legal_cells[] = {
         { -2,  0 }, {  2,  0 }, { -2,  1 }, {  2,  1 },
         { -1,  1 }, {  1,  1 }, {  0,  1 }, { -2, -1 },
         {  2, -1 }, { -1, -1 }, {  1, -1 }, {  0, -1 }
     };
 
+    const int siteCount = sizeof(legal_cells) / sizeof(legal_cells[0]);
     int checkX;
     int checkY;
     int z;
@@ -2244,7 +2250,7 @@ void NewfullMap::update_shipyards()
 
                 type_point new_point;
                 new_point.z = z;
-                for (x = 0; x < 12; ++x) {
+                for (x = 0; x < siteCount; ++x) {
                     new_point.x = checkX + legal_cells[x].x;
                     new_point.y = checkY + legal_cells[x].y;
                     if (!new_point.is_valid())
@@ -2359,6 +2365,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     if (count < sizeof(uchar_buffer))
         return -1;
 
+    // Choose uniformly among the set bits in the mine's resource byte.
     numChoices = 0;
     for (i = 0; i < 8; ++i) {
         if (uchar_buffer & (1 << i))
@@ -4421,8 +4428,8 @@ CObjectType::CObjectType(const TObjectType& source)
     Width = source.getWidth();
     Height = source.getHeight();
 
-    for (y = 0; y < 6; y++) {
-        for (x = 0; x < 8; x++) {
+    for (y = 0; y < OBJECT_MASK_HEIGHT; y++) {
+        for (x = 0; x < OBJECT_MASK_WIDTH; x++) {
             pos = _getBitPos(x, y);
             PlacementMask[pos] = source.getBCellPlaced(x, y);
             PassableMask[pos] = source.getBCellPassable(x, y);

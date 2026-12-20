@@ -134,7 +134,7 @@ DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BU
         DWELLING_5_ID, DWELLING_5_UPG_ID, DWELLING_3_ID, DWELLING_3_UPG_ID,
         DWELLING_4_UPG_ID, CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
         DWELLING_4_ID, TAVERN_ID, BLACKSMITH_ID,
-        MARKETPLACE_ID, MARKETPLACE_SILO_ID, SPECIAL_BUILDING_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, ARTIFACT_MERCHANTS_ID,
         MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
         MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_mana_vortex,
         HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
@@ -177,10 +177,10 @@ DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BU
         EXTRA_2_ID, EXTRA_3_ID, EXTRA_4_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
         HOLY_GRAIL_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
         DWELLING_3_ID, DWELLING_3_UPG_ID, BLACKSMITH_ID, TAVERN_ID,
-        MARKETPLACE_SILO_ID, EXTRA_0_ID,
+        MARKETPLACE_SILO_ID, MAGIC_UNIVERSITY_ID,
         MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
         MAGE_GUILD4_ID, MAGE_GUILD5_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
-        MARKETPLACE_ID, SPECIAL_BUILDING_ID,
+        MARKETPLACE_ID, ARTIFACT_MERCHANTS_ID,
         HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
         EXTRA_5_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
         DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID, HORDE_UPG_ID, -1, -1
@@ -1015,7 +1015,7 @@ void townObject::Draw(int incFrame, bool drawHotspots)
 {
     if (!visible)
         return;
-    if (gpTownManager->currTown->townType == eTownDungeon && objId == EXTRA_0_ID) {
+    if (gpTownManager->currTown->townType == eTownDungeon && objId == const_mana_vortex) {
         if (gpTownManager->currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
             objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                           objIcon->GetWidth(), objIcon->GetHeight(),
@@ -1214,18 +1214,18 @@ TTownScreenWindow::TTownScreenWindow()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     // Dreamcast's local bonus_location places each growth icon and its label.
-    DATA(0x006436e0) static const POINT bonus_location[8] = {
+    DATA(0x006436e0) static const POINT bonus_location[GROWTH_BONUS_SLOTS] = {
         { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
         { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
     };
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < GROWTH_BONUS_SLOTS; i++) {
         growth_bonus_icon[i] = new iconWidget(
-            bonus_location[i].x, bonus_location[i].y, 32, 32, 164 + i,
+            bonus_location[i].x, bonus_location[i].y, 32, 32, BONUS_0_ID + i,
             "cprsmall.def", 0, 0, false, 0, widget::ICON_WIDGET);
         Widgets.push_back(growth_bonus_icon[i]);
         growth_bonus_text[i] = new textWidget(
             bonus_location[i].x, bonus_location[i].y + 32, 32, 20,
-            "", "smalfont.fnt", font::WHITE, 172 + i,
+            "", "smalfont.fnt", font::WHITE, BONUS_0_TEXT_ID + i,
             font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
         Widgets.push_back(growth_bonus_text[i]);
     }
@@ -1641,7 +1641,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
     }
 
     if (currTown->townType == eTownDungeon
-        && currTown->HasBuilding(EXTRA_1_ID, false)) {
+        && currTown->HasBuilding(const_portal_of_summoning, false)) {
         if (currTown->summoningType == eCreatureNone)
             currTown->SetSummoningGenerator();
         if (currTown->summoningType != eCreatureNone) {
@@ -1665,7 +1665,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
         }
     }
 
-    for (; count < 8; count++) {
+    for (; count < GROWTH_BONUS_SLOTS; count++) {
         growth_bonus_icon[count]->set_visible(false);
         growth_bonus_icon[count]->set_help_text("",
                                                 "", true);
@@ -3081,6 +3081,15 @@ THallWindow::~THallWindow()
         delete *it;
 }
 
+// The guild reserves six IDs per level in each group. Dots are gaps
+// in the numbering. The last slot on each row needs the Tower library.
+//
+//   level    frames                scrolls
+//     1      10 11 12 13 14 15     40 41 42 43 44 45
+//     2      16 17 18 19 20  .     46 47 48 49 50  .
+//     3      22 23 24 25  .  .     52 53 54 55  .  .
+//     4      28 29 30  .  .  .     58 59 60  .  .  .
+//     5      34 35  .  .  .  .     64 65  .  .  .  .
 VA(0x005cc980, 0x179F)
 DC_ADDRESS(0x170128, 0xe90)
 MAC_ADDRESS(0x1c661c, 0x2804)
@@ -3257,8 +3266,6 @@ TMageGuildWindow::~TMageGuildWindow()
         delete *it;
 }
 
-// The frame and scroll use separate widget IDs for the same spell.
-// Each guild level has six possible columns, with gaps at higher levels.
 VA(0x005ce1c0, 0x1AB)
 DC_ADDRESS(0x171020, 0xf8)
 MAC_ADDRESS(0x1c8ed0, 0x21c)
@@ -3274,8 +3281,8 @@ void TMageGuildWindow::SetRolloverText(int codeY)
 
     if (slot != -1) {
         town* thisTown = gpTownManager->currTown;
-        level = slot / 6;
-        column = slot % 6;
+        level = slot / MAGE_GUILD_COLUMNS;
+        column = slot % MAGE_GUILD_COLUMNS;
         if (thisTown->townType == eTownConflux
             && (thisTown->HasBuilding(HOLY_GRAIL_ID, true))) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT],
@@ -3328,8 +3335,8 @@ int TMageGuildWindow::WindowHandler(message& msg)
                 slot = msg.codeY - 40;
             if (slot != -1) {
                 town* thisTown = gpTownManager->currTown;
-                level = slot / 6;
-                column = slot % 6;
+                level = slot / MAGE_GUILD_COLUMNS;
+                column = slot % MAGE_GUILD_COLUMNS;
                 if (thisTown->townType == eTownConflux
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     NormalDialog(
@@ -3400,18 +3407,18 @@ void townManager::handle_mage_guild_click()
             NormalDialog((*GameText)[GENERAL_TEXT_YOG_REJECTS_MAGIC], NORMAL_DIALOG_DEFAULT);
             return;
         }
-        if (gpCurPlayer->resources[GOLD] < 500) {
+        if (gpCurPlayer->resources[GOLD] < SPELLBOOK_GOLD_COST) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 0);
+                         NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, eArtifactSpellbook);
             return;
         }
         NormalDialog((*GameText)[GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT],
-                     NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0);
+                     NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, eArtifactSpellbook);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
         type_artifact artifact(eArtifactSpellbook);
         currentHero->GiveArtifact(artifact, true, true);
-        gpCurPlayer->resources[GOLD] -= 500;
+        gpCurPlayer->resources[GOLD] -= SPELLBOOK_GOLD_COST;
     }
 
     dialogWindow = new TMageGuildWindow();
@@ -4439,19 +4446,19 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, bool bInclud
 
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == BLACKSMITH_ID)
-            strcpy(cTemp, cBuildingInfoNeutral[type + 19]);
+            strcpy(cTemp, cBuildingInfoNeutral[type + NEUTRAL_BUILDING_NAME_COUNT]);
         else if (buildingId == MARKETPLACE_SILO_ID)
-            strcpy(cTemp, gBuildingInfoSpecial[type][10]);
+            strcpy(cTemp, gBuildingInfoSpecial[type][SILO_TEXT_ROW]);
         else
             strcpy(cTemp, cBuildingInfoNeutral[buildingId]);
     } else if (buildingId < DWELLING_0_ID) {
         strcpy(cTemp, gBuildingInfoSpecial[type][buildingId - SPECIAL_BUILDING_ID]);
         if (type == eTownRampart && extended) {
-            if (buildingId == EXTRA_0_ID) {
+            if (buildingId == const_rainbow) {
                 strcat(cTemp, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 strcat(cTemp, gBuildingInfoSpecial[type][0]);
             }
-            if (buildingId == EXTRA_0_ID || buildingId == SPECIAL_BUILDING_ID) {
+            if (buildingId == const_rainbow || buildingId == const_mystic_garden) {
                 strcat(cTemp, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
                 if (this_town->pond_amount == 0) {
                     strcat(cTemp, (*GameText)[GENERAL_TEXT_MYSTIC_POND_EMPTY]);
@@ -4521,7 +4528,7 @@ void townManager::doUniversity()
         townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (!townHero) {
-        showBuildingInfo(EXTRA_0_ID, false);
+        showBuildingInfo(MAGIC_UNIVERSITY_ID, false);
     } else {
         t_magic_university townUniversity;
         type_university_window universityWin(townHero, &townUniversity, true);
@@ -4813,49 +4820,48 @@ int townManager::Main(message& msg)
                     RedrawTownScreen();
                 }
                 break;
-            case DOCK_ID:
+            case DOCK_ID: {
                 if (rightClick)
                     goto buildingPopup;
-                else {
-                    // Dead in retail (never read; SoD 3.1 /Od 0x6eda8b,
-                    // unconfirmed in Complete): only a failed CreateBoat
-                    // assigns this flag.
-                    int boatBuilt;
-                    gpWindowManager->BroadcastMessage(
-                        MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
-                        DIALOG_RETURN_CLOSE, 0x4008);
-                    if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
-                        DoShipyard(currTown->townType);
-                        townBank->Update(true, true);
-                        if (gpWindowManager->dialogReturn
-                            == DIALOG_RETURN_OK) {
-                            if (gpGame->CreateBoat(
-                                    currTown->boatX,
-                                    currTown->boatY,
-                                    currTown->mapZ,
-                                    gpGame->GetLocalPlayerGamePos(), false, 1)
-                                != -1) {
-                                BuildObj(DOCK_WITH_BOAT_ID);
-                                gpGame->player[
-                                    gpGame->GetLocalPlayerGamePos()]
-                                    .resources[GOLD] -= BOAT_GOLD_COST;
-                                gpGame->player[
-                                    gpGame->GetLocalPlayerGamePos()]
-                                    .resources[WOOD] -= BOAT_WOOD_COST;
-                                townBank->Update(true, true);
-                            } else {
-                                boatBuilt = 0;
-                            }
+
+                // Dead in retail (never read; SoD 3.1 /Od 0x6eda8b,
+                // unconfirmed in Complete): only a failed CreateBoat
+                // assigns this flag.
+                int boatBuilt;
+                gpWindowManager->BroadcastMessage(
+                    MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
+                    DIALOG_RETURN_CLOSE,
+                    widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
+                if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
+                    DoShipyard(currTown->townType);
+                    townBank->Update(true, true);
+                    if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
+                        int boat = gpGame->CreateBoat(
+                            currTown->boatX, currTown->boatY, currTown->mapZ,
+                            gpGame->GetLocalPlayerGamePos(), false, 1);
+                        if (boat != -1) {
+                            BuildObj(DOCK_WITH_BOAT_ID);
+                            gpGame->player[
+                                gpGame->GetLocalPlayerGamePos()]
+                                .resources[GOLD] -= BOAT_GOLD_COST;
+                            gpGame->player[
+                                gpGame->GetLocalPlayerGamePos()]
+                                .resources[WOOD] -= BOAT_WOOD_COST;
+                            townBank->Update(true, true);
+                        } else {
+                            boatBuilt = 0;
                         }
-                    } else {
-                        NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
-                                     NORMAL_DIALOG_DEFAULT, 208, 40);
                     }
-                    gpWindowManager->BroadcastMessage(
-                        MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
-                        DIALOG_RETURN_CLOSE, 0x4008);
+                } else {
+                    NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
+                                 NORMAL_DIALOG_DEFAULT, 208, 40);
                 }
+                gpWindowManager->BroadcastMessage(
+                    MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
+                    DIALOG_RETURN_CLOSE,
+                    widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
                 break;
+            }
             case DOCK_WITH_BOAT_ID:
                 break;
             case MARKETPLACE_ID:
@@ -6031,7 +6037,7 @@ void townManager::BuildObj(int buildingId)
         // 19) ten frames on once the Vortex is standing.
         if (currTown->townType == eTownDungeon
             && builtId == MAGE_GUILD5_ID
-            && (currTown->HasBuilding(EXTRA_0_ID, false)))
+            && (currTown->HasBuilding(const_mana_vortex, false)))
             objects[19]->currFrame += 10;
 
         gpWindowManager->SaveFizzleSourceX(objects[objectIndex]->x,
@@ -6095,12 +6101,12 @@ void townManager::SetupMage(heroWindow* mageWin)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     mageWin->BroadcastMessage(msg);
 
-    for (int level = 0; level < 5; level++) {
-        for (int slot = 0; slot < 6; slot++) {
+    for (int level = 0; level < MAGE_GUILD_LEVELS; level++) {
+        for (int slot = 0; slot < MAGE_GUILD_COLUMNS; slot++) {
             int state;
             int limit = gSpellLimits[level];
             if (currTown->townType == eTownTower
-                && (currTown->HasBuilding(EXTRA_1_ID, true)))
+                && (currTown->HasBuilding(const_library, true)))
                 limit++;
             if (!currTown->is_legal_building(type_building_id(level)))
                 limit = 0;
@@ -6114,13 +6120,13 @@ void townManager::SetupMage(heroWindow* mageWin)
             msg.codeX = state == slotAbsent
                             ? widget::WIDGET_CLEAR_STATUS
                             : widget::WIDGET_SET_STATUS;
-            msg.codeY = firstFrameId + level * 6 + slot;
+            msg.codeY = firstFrameId + level * MAGE_GUILD_COLUMNS + slot;
             msg.extra = widget::WIDGET_DRAWN;
             mageWin->BroadcastMessage(msg);
 
             if (state == slotEmpty) {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = firstFrameId + level * 6 + slot;
+                msg.codeY = firstFrameId + level * MAGE_GUILD_COLUMNS + slot;
                 msg.extra = state;
                 mageWin->BroadcastMessage(msg);
             }
@@ -6128,11 +6134,11 @@ void townManager::SetupMage(heroWindow* mageWin)
             if (state) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.extra = widget::WIDGET_DRAWN;
-                msg.codeY = firstScrollId + level * 6 + slot;
+                msg.codeY = firstScrollId + level * MAGE_GUILD_COLUMNS + slot;
                 mageWin->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.codeY = firstScrollId + level * 6 + slot;
+                msg.codeY = firstScrollId + level * MAGE_GUILD_COLUMNS + slot;
                 if (currTown->townType == eTownConflux
                     && (currTown->HasBuilding(HOLY_GRAIL_ID, true)))
                     msg.extra = grailScrollFrame;
@@ -6613,7 +6619,7 @@ void townManager::DoTownGate()
         int townId = thisPlayer->towns[i];
         otherTown = gpGame->GetTown(townId);
         if (otherTown != currTown && otherTown->townType == eTownInferno
-            && (otherTown->HasBuilding(EXTRA_1_ID, true))
+            && (otherTown->HasBuilding(const_castle_gate, true))
             && otherTown->occupyingHero < 0)
             gateWindow->AddTown(townId);
     }
@@ -6668,12 +6674,12 @@ TCastleWindow::TCastleWindow()
     Widgets.reserve(156);
 
     if (gpTownManager->currTown->townType == eTownDungeon
-        && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
+        && (gpTownManager->currTown->HasBuilding(const_portal_of_summoning, false))
         && gpTownManager->currTown->summoningType == eCreatureNone)
         gpTownManager->currTown->SetSummoningGenerator();
 
     if (gpTownManager->currTown->townType == eTownDungeon
-        && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
+        && (gpTownManager->currTown->HasBuilding(const_portal_of_summoning, false))
         && gpTownManager->currTown->summoningType != eCreatureNone) {
         Widgets.push_back(new bitmapBorder(
             0, 0, 800, 600, 0, "TPCastl8.pcx", widget::BITMAP_BORDER));

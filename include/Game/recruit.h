@@ -60,6 +60,8 @@ enum ERecruitWidgetId {
     RECRUIT_ACCEPT_ID = 0x7802
 };
 
+#define RECRUIT_SLOT_COUNT (RECRUIT_CREATURE_3_ID - RECRUIT_CREATURE_0_ID + 1)
+
 // Evidence: both recruit window destructors call heroWindow directly.
 // Open sets m_recruitInfo at 0x54ff28. Update uses the two buttons
 // and slider at +0x50..+0x58, followed by four portrait pointers.
@@ -71,7 +73,7 @@ public:
     button* m_maximumButton;
     // One position per quantity from zero through maxAvail.
     slider* m_quantitySlider;
-    iconWidget* m_creatureWidgets[4];
+    iconWidget* m_creatureWidgets[RECRUIT_SLOT_COUNT];
 
     TRecruitWindow(int x2, int y2, int altResource,
                    recruitUnit* recruit_info);
@@ -101,7 +103,7 @@ public:
     enum EWidgetIDs { DELAY = 100 };
 
 private:
-    int CurrentSpriteFrame[4];
+    int CurrentSpriteFrame[RECRUIT_SLOT_COUNT];
 
 public:
     recruitUnit();
@@ -127,7 +129,7 @@ public:
     TCreatureType MonType2;
     TCreatureType MonType3;
     TCreatureType MonType4;
-    short* available[4];
+    short* available[RECRUIT_SLOT_COUNT];
     hero* thisHero;
     int* availSource;
     long goldPerTroop;
