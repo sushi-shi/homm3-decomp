@@ -1,7 +1,7 @@
 # ERA for Heroes of Might and Magic III Complete
 
 This downstream branch extends the English Complete 4.0
-[source export](https://github.com/sushi-shi/homm3-decomp/tree/c523bb2e62d7a8f0116378fd29332e43210f03cb)
+[source export](https://github.com/sushi-shi/homm3-decomp/tree/6d52397b565e8b2f41901fd5cca12ba03edd0c8b)
 with a typed, single-player mod interface. Read the [Luau build and mod guide](era/README.md)
 and [port inventory](era/ports.tsv) for current coverage. The distribution
 provides no game assets. Keep the original installation and saves separate.
@@ -14,32 +14,55 @@ provides no game assets. Keep the original installation and saves separate.
 | [Resource manager](src/ResourceManager) | Archives, sprites, bitmaps, text and sound |
 | [Headers](include) and [libraries](vendor) | Interfaces, SDK headers, Victor and zlib |
 
+## Reading the source
+
+- [Dead code](docs/dead-code/README.md) explains what the unused routines
+  and data do, which paths are unreachable and what still runs.
+- [Shadow of Death and Complete](docs/versions.md) compares the rules
+  and file readers, with separate notes on the Chinese edition.
+- [File formats](docs/formats/README.md) follows the bytes from archives
+  to sprites, maps, campaigns and saved games with 7-bit ASCII diagrams.
+
 ## Build
+
+The game build below produces the ERA executable. For a playable modded profile,
+[build the Luau runtime and script pack](era/README.md) as well.
 
 On Linux with [Nix](https://nixos.org/download), in a clone of this
 branch:
 
 ```sh
-nix run . -- /path/to/HEROES3.EXE
+nix run .
 ```
 
-Give it the `HEROES3.EXE` of your English GOG Complete installation. The
-build takes the game's icon from it and the names of the functions the
-game calls in its sound and video DLLs. The game is written to
-`build/src/Game/H3ERA.EXE`.
-
-The first run downloads Visual C++ 6.0 from this repository's
+This builds the game into `build/src/Game/H3ERA.EXE`. The first run
+downloads Visual C++ 6.0 from this repository's
 [toolchain release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3) and compiles under Wine. If Nix says that
 `nix-command` or `flakes` is disabled, add
 `--extra-experimental-features 'nix-command flakes'` after `nix`.
 
-To build the map editor and the campaign editor as well, add their
-executables. They are written to `build/src/Editor/h3maped.exe` and
-`build/src/CampaignEditor/h3ccmped.exe`:
+The tree has none of the original pictures, so this game has a
+placeholder icon. Give the build your own `HEROES3.EXE` (English GOG
+Complete) and it takes the icon from there:
 
 ```sh
-nix run . -- /path/to/HEROES3.EXE /path/to/h3maped.exe /path/to/h3ccmped.exe
+nix run . -- /path/to/HEROES3.EXE
 ```
+
+Name the programs you want, or give their executables, in any order:
+
+```sh
+nix run . -- h3maped                         # the map editor
+nix run . -- h3ccmped                        # the campaign editor
+nix run . -- all                             # the game and both editors
+nix run . -- /path/to/h3maped.exe            # the map editor with its own pictures
+nix run . -- /path/to/HEROES3.EXE h3maped    # mixed
+```
+
+The editors are written to `build/src/Editor/h3maped.exe` and
+`build/src/CampaignEditor/h3ccmped.exe`. Built by name alone, their
+toolbars, cursors and icons are grey placeholders; built from your
+`h3maped.exe` or `h3ccmped.exe`, they are the originals.
 
 ## Run
 
@@ -71,6 +94,11 @@ changed is recompiled. `nix develop` opens a shell with the compilers,
 Wine, CMake and Ninja, with the `HOMM3_*` variables of the next section
 set to the downloaded toolchains.
 
+When updating from an earlier ERA build, VC6 may report C1001 in
+`exception` while compiling `dxplay.cpp`. Its compiler profile changed.
+Move the old `build/src/Game/pch/dxplay.pch` out of the build directory
+and rebuild to generate a compatible header.
+
 Comments explain the game's rules and data structures. `Retail bug:`
 marks behavior preserved from the original game.
 
@@ -81,29 +109,32 @@ archive of the [toolchain release](https://github.com/sushi-shi/homm3-decomp/rel
 and Python 3. On Linux, also Wine with 32-bit support.
 
 ```sh
-cmake -S . -B build -G Ninja \
-  -DHOMM3_MSVC_DIR=/path/to/VC98 \
-  -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE
+cmake -S . -B build -G Ninja -DHOMM3_MSVC_DIR=/path/to/VC98
 cmake --build build --target Heroes3
 ```
+
+The other targets are `MapEditor` and `CampaignEditor`; without
+`--target` all three are built. For a program's original pictures, add
+its executable when configuring: `-DHOMM3_GAME_EXE=/path/to/HEROES3.EXE`,
+`-DHOMM3_H3MAPED_EXE=...`, `-DHOMM3_H3CCMPED_EXE=...`.
 
 On Windows, run this from a VC6 command prompt with the SDK on `INCLUDE`
 and `LIB`, and leave out `HOMM3_MSVC_DIR`.
 
-For the editors, also set `HOMM3_H3MAPED_EXE` and `HOMM3_H3CCMPED_EXE` to
-your `h3maped.exe` and `h3ccmped.exe`, then run `cmake --build build`.
-They need MFC 4.2 SP3: on Linux, set `HOMM3_MSVC_OVERLAYS` to the unpacked
-`homm3-mfc42-sp3.tar.xz` of the release.
+The editors need MFC 4.2 SP3: on Linux, set `HOMM3_MSVC_OVERLAYS` to the
+unpacked `homm3-mfc42-sp3.tar.xz` of the release.
 
 ### Upstream projects
 
 Use CMake for the ERA game. The Visual Studio projects describe the base
-source export. Its [original build instructions](https://github.com/sushi-shi/homm3-decomp/blob/c523bb2e62d7a8f0116378fd29332e43210f03cb/README.md)
+source export. Its [original build instructions](https://github.com/sushi-shi/homm3-decomp/blob/6d52397b565e8b2f41901fd5cca12ba03edd0c8b/README.md)
 cover the matching build and editors.
 
 ## Branches
 
-[**Source**](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0) is for reading, building and modifying the game.
+[**ERA**](https://github.com/sushi-shi/homm3-decomp/tree/era-complete-4.0) tracks the
+[generated source](https://github.com/sushi-shi/homm3-decomp/tree/source-complete-4.0).
+Send changes to the Luau rules, mod interface and launcher to the ERA branch.
 [Decomp](https://github.com/sushi-shi/homm3-decomp/tree/decomp-complete-4.0) contains the evidence, matching tools and development history.
 
 ```text
@@ -115,7 +146,7 @@ cover the matching build and editors.
      +-------+---+---+-------+
      |       |       |       |
      v       v       v       v
-    ERA*   HotA*    HD*    port*
+    ERA    HotA*    HD*    port*
                              |
                          +---+---+
                          |       |

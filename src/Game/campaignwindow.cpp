@@ -77,7 +77,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 
     Widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
         PREVIEW_WIDTH, PREVIEW_HEIGHT, preview->m_widgetId, preview->m_image,
-        0x800));
+        widget::BITMAP_BORDER));
 }
 
 // Starting a new campaign resets the saved state. Revisiting the chooser
@@ -153,9 +153,9 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
     Widgets.push_back(new bitmapBorder16(0, 0, SCREEN_WIDTH,
         SCREEN_HEIGHT, BACKGROUND_ID,
         campaignSet == CAMPAIGN_SET_SOD ? "campbkx2.pcx" : "campback.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new button(658, 480, 132, 106, DIALOG_RETURN_CANCEL,
-        "cmpscan.def", 0, 1, false, 0, 2));
+        "cmpscan.def", 0, 1, false, 0, widget::BUTTON));
 
     int campaign;
     for (campaign = 0; campaign < 20; ++campaign) {
@@ -167,12 +167,12 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             || campaignSet == CAMPAIGN_SET_AB
             || (campaignSet == CAMPAIGN_SET_SOD && !m_campaignAvailable[CAMPAIGN_SECRET]))
         Widgets.push_back(new bitmapBorder16(385, 401, 238, 143,
-            BACKGROUND_ID, "campnosc.pcx", 0x800));
+            BACKGROUND_ID, "campnosc.pcx", widget::BITMAP_BORDER));
 
     if (!m_campaignAvailable[CAMPAIGN_FOOL]
             && campaignSet == CAMPAIGN_SET_AB)
         Widgets.push_back(new bitmapBorder16(30, 414, 204, 119,
-            BACKGROUND_ID, "camp1fwX.pcx", 0x800));
+            BACKGROUND_ID, "camp1fwX.pcx", widget::BITMAP_BORDER));
 
     int last;
     switch (campaignSet) {
@@ -194,7 +194,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
                 preview->m_x + 6,
                 preview->m_y + 74, 42, 40,
                 campaign + FIRST_CHECK_ID - m_firstCampaign,
-                "CampChk.pcx", 0x800));
+                "CampChk.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(
             preview->m_textX,
             preview->m_textY,
@@ -202,7 +202,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
             gCampaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
             campaign + CAMP1_TEXT_ID - m_firstCampaign,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {

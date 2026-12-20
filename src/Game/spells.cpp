@@ -72,9 +72,7 @@ SpellID combatManager::ViewSpells() const
         return eSpellNone;
 
     if (OnAntiMagicGarrison) {
-        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
-                     0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON], NORMAL_DIALOG_DEFAULT);
         return eSpellNone;
     }
 
@@ -86,7 +84,7 @@ SpellID combatManager::ViewSpells() const
                     (*GameText)[GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT], Heroes[i]->name,
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
                     .c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return eSpellNone;
         }
     }
@@ -106,8 +104,7 @@ SpellID combatManager::ViewSpells() const
     if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1
         && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND) {
         NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
-                     0, -1, 0);
+                     NORMAL_DIALOG_DEFAULT);
         return eSpellNone;
     }
 
@@ -119,8 +116,7 @@ SpellID combatManager::ViewSpells() const
                     (*GameText)[GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT],
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
                     Heroes[currControl]->name);
-                NormalDialog(msg.c_str(),
-                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
                 return eSpellNone;
             }
         }
@@ -215,8 +211,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellLandMine:
         if (OnNativeTerrain[1 - currControl]) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         } else {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
@@ -226,8 +221,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellEarthquake:
         if (fortificationLevel <= eFortificationNone) {
             NormalDialog((*GameText)[GENERAL_TEXT_EARTHQUAKE_NO_WALLS],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         } else {
             giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
@@ -278,8 +272,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellBlind: {
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             break;
         }
 
@@ -354,8 +347,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         g_teleportOriginPicked = false;
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -370,14 +362,12 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellSacrifice:
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, false, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -391,8 +381,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
     case eSpellRemoveObstacle:
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -404,14 +393,12 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
         if (numArmies[currControl] >= MAX_COMBAT_ARMIES) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT],
                     numArmies[currControl]);
-            NormalDialog(gText,
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
         if (!HasValidSpellTarget(spellToCast, mastery, currControl, true, eCasterHero)) {
             NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NO_VALID_TARGET],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                         -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
         giNextAction = COMBAT_ACTION_CAST_SPELL;
@@ -433,8 +420,7 @@ void combatManager::InitiateSpell(SpellID spellToCast, TSpellCasterType creature
                     Heroes[currControl]->IsMale()
                         ? (*GameText)[GENERAL_TEXT_MALE_POSSESSIVE_PRONOUN]
                         : (*GameText)[GENERAL_TEXT_FEMALE_POSSESSIVE_PRONOUN]);
-            NormalDialog(gText,
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         break;
 
@@ -483,7 +469,7 @@ static int updateSpellTarget(long hex)
         if (!markArea)
             gpCombatManager->CheckChangeHighlighter(hex);
     } else {
-        result = -1;
+        result = combatManager::INVALID_HEX_INDEX;
         gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
         gpCombatManager->display_failure_reason(
             spell,
@@ -538,7 +524,7 @@ bool combatManager::check_landmine(long hex, army* current_army,
     }
     PowEffect(eSpellEffectLandMineExplosion, 1);
     if (!IsQuickCombat())
-        WaitEndSample(mine_sample, -1);
+        WaitEndSample(mine_sample);
 
     if (current_army->numTroops > 0 && is_walking)
         current_army->play_sample(army::WALK_SAMPLE);
@@ -620,8 +606,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     if (!bIsMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT], castingHero->name);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             return;
         }
 
@@ -733,8 +718,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
     }
 
+    // A second hex usually means Magic Mirror bounced the spell. Two
+    // spells ask the player to pick both hexes before casting.
+    //
+    //                  targetIndex         secondaryIndex
+    //   Magic Mirror   original target     reflected target
+    //   Teleport       moving stack        destination
+    //   Sacrifice      stack to raise      stack to consume
     bool redirected;
-    if (secondaryIndex != -1 && spellId != eSpellTeleport
+    if (secondaryIndex != INVALID_HEX_INDEX
+        && spellId != eSpellTeleport
         && spellId != eSpellSacrifice) {
         SpellEffect(akSpellTraits[eSpellBacklash].m_effect, target, 100,
                     false);
@@ -756,7 +749,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     Era::Cast cast(bIsMonsterSpell ? NULL : castingHero, spellId);
     if (spellWorks) {
         if (!IsQuickCombat())
-            launch_sample(traits->m_sample, -1, 3);
+            launch_sample(traits->m_sample);
 
         switch (spellId) {
     // Each pit or mine needs its own free hex. Stop when every
@@ -804,7 +797,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -857,7 +850,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
             DrawFrame(true, false, false, 0, true, false);
 
             if (!IsQuickCombat())
-                gpSoundManager->WaitSample(place_sample, -1);
+                gpSoundManager->WaitSample(place_sample);
         }
         ShowSpellMessage(bIsMonsterSpell, spellId, NULL);
         if (!IsQuickCombat() && sample2b)
@@ -968,7 +961,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         PowEffect(traits->m_effect, 1);
         if (!IsQuickCombat()) {
             damage_message(traits->m_name, 1, damage, target, deaths);
-            WaitEndSample(iceray_sample, -1);
+            WaitEndSample(iceray_sample);
         }
         checkRebirth();
         break;
@@ -1577,8 +1570,8 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                 SAMPLE2 fillSample = LoadPlaySample("MagChFil.wav");
                 SpellEffect(eSpellEffectMagicChannel_Suck,
                             currControl ? 0 : COMBAT_GRID_LAST_COLUMN, 100, false);
-                WaitEndSample(drainSample, -1);
-                WaitEndSample(fillSample, -1);
+                WaitEndSample(drainSample);
+                WaitEndSample(fillSample);
             }
         }
     }
@@ -1640,7 +1633,7 @@ void combatManager::display_failure_reason(SpellID spell, const char* msg,
 // Each targeting dialog remembers the last hex under the mouse.
 static int handle_sacrifice_beneficiary(message& msg)
 {
-    static int last_index = -1;
+    static int last_index = combatManager::INVALID_HEX_INDEX;
     static bool valid_target = false;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1672,7 +1665,7 @@ static int handle_sacrifice_beneficiary(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (valid_target) {
             gpCombatManager->giNextActionGridIndex = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             valid_target = false;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1685,7 +1678,7 @@ static int handle_sacrifice_beneficiary(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         valid_target = false;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1696,7 +1689,7 @@ static int handle_sacrifice_beneficiary(message& msg)
 
 static int HandleCastSacrifice(message& msg)
 {
-    static int last_index = -1;
+    static int last_index = combatManager::INVALID_HEX_INDEX;
     static int index_is_valid = 0;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1730,7 +1723,7 @@ static int HandleCastSacrifice(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (index_is_valid) {
             gpCombatManager->giNextActionGridIndex2 = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             index_is_valid = 0;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1743,7 +1736,7 @@ static int HandleCastSacrifice(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1767,7 +1760,7 @@ static void clear_area_highlights()
 
 static int HandleCastSpell(message& msg)
 {
-    static int indexToCastOn = -1;
+    static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
@@ -1779,12 +1772,12 @@ static int HandleCastSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             clear_area_highlights();
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             return MESSAGE_DISPATCH_FORWARD;
         }
         break;
@@ -1796,7 +1789,7 @@ static int HandleCastSpell(message& msg)
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        indexToCastOn = -1;
+        indexToCastOn = combatManager::INVALID_HEX_INDEX;
         clear_area_highlights();
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -1810,7 +1803,7 @@ static int HandleCastSpell(message& msg)
 // A new wall dialog can reuse it before the mouse moves.
 static int HandleCastWallSpell(message& msg)
 {
-    static int indexToCastOn = -1;
+    static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra);
     // Never read.
     // The spell's targeting flags.
@@ -1840,7 +1833,7 @@ static int HandleCastWallSpell(message& msg)
                 gpCombatManager->UpdateMouseGrid(hex, hexes, false);
             }
         } else {
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 spell,
@@ -1853,7 +1846,7 @@ static int HandleCastWallSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1875,8 +1868,8 @@ static int HandleCastWallSpell(message& msg)
 
 static int HandleCastTeleport(message& msg)
 {
-    static int army_hex = -1;
-    static int previous_hex = -1;
+    static int army_hex = combatManager::INVALID_HEX_INDEX;
+    static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -1894,7 +1887,7 @@ static int HandleCastTeleport(message& msg)
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
                 gpCombatManager->CheckChangeHighlighter(hex);
             } else {
-                army_hex = -1;
+                army_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->display_failure_reason(
                     eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
@@ -1905,9 +1898,9 @@ static int HandleCastTeleport(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (army_hex != -1) {
+        if (army_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = army_hex;
-            army_hex = previous_hex = -1;
+            army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -1919,7 +1912,7 @@ static int HandleCastTeleport(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        army_hex = previous_hex = -1;
+        army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -1953,8 +1946,8 @@ bool combatManager::is_valid_teleport(const army* this_army, long new_hex)
 // The first click chose the stack. Test only its landing hex here.
 static int HandleGetTeleportDestination(message& msg)
 {
-    static int destination_hex = -1;
-    static int previous_hex = -1;
+    static int destination_hex = combatManager::INVALID_HEX_INDEX;
+    static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -1969,7 +1962,7 @@ static int HandleGetTeleportDestination(message& msg)
                 gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
             } else {
-                destination_hex = -1;
+                destination_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->mainWindow->combat_message(
                     (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
@@ -1979,9 +1972,9 @@ static int HandleGetTeleportDestination(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (destination_hex != -1) {
+        if (destination_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex2 = destination_hex;
-            destination_hex = previous_hex = -1;
+            destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -1993,7 +1986,7 @@ static int HandleGetTeleportDestination(message& msg)
         // fall through
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        destination_hex = previous_hex = -1;
+        destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -3390,7 +3383,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
                 if (!source->Is(creatureDoubleWide))
                     continue;
                 iSourceHexIndex =
-                    source->gridIndex + source->OffsetToFront(-1);
+                    source->gridIndex + source->OffsetToFront();
             }
             for (int iDirCount = 0; iDirCount < COMBAT_DIRECTION_COUNT;
                  iDirCount++) {
@@ -3399,6 +3392,13 @@ void combatManager::MirrorImage(int targetIndex, int level)
                     dir = iDirCount;
                 else
                     dir = COMBAT_DIRECTION_COUNT - 1 - iDirCount;
+                // Pass N starts each search next to the source again
+                // and goes up to N hexes out. Diagonals start on pass 1.
+                //
+                //    first pass to try          west    east
+                //    gridIndex                    2       2
+                //    second hex, facing right     3       1
+                //    second hex, facing left      1       3
                 if (source->facing == FACING_RIGHT && dir == COMBAT_DIRECTION_EAST &&
                     iSourceHexCount == 0 && distance == 1)
                     continue;
@@ -3429,8 +3429,7 @@ void combatManager::MirrorImage(int targetIndex, int level)
             }
         }
     }
-    NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog((*GameText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED], NORMAL_DIALOG_DEFAULT);
     return;
 
 found:
@@ -3605,7 +3604,7 @@ void combatManager::demonic_resurrection(const army* caster, army* target)
             sprintf(gText, (*GameText)[GENERAL_TEXT_RISE_FROM_DEAD_ONE_FORMAT], raised,
                     target->GetName(raised));
         mainWindow->combat_message(gText, true, false);
-        WaitEndSample(sound, -1);
+        WaitEndSample(sound);
     }
 }
 
@@ -3718,7 +3717,7 @@ void combatManager::ShowSpellCastFailure(army* targetArmy, int spellId)
                 : (*GameText)[GENERAL_TEXT_RESIST_MANY]);
     mainWindow->combat_message(gText, true, false);
     SpellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
-    WaitEndSample(sample, -1);
+    WaitEndSample(sample);
 }
 
 int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
@@ -3896,7 +3895,7 @@ void combatManager::Earthquake(int level)
         const int FRAME_PERIOD = static_cast<int>(
             15 * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
-        launch_sample("WallHit.82m", -1, 3);
+        launch_sample("WallHit.82m");
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
             unsigned long iDelayTil = GameTime::Get() + FRAME_PERIOD;
             DrawFrame(false, false, true, 0, false, false);

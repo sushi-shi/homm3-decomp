@@ -276,7 +276,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         creature = gDwellingType[townType][slot];
         portrait = new iconWidget(
             iconX, 159, 32, 32, slot, "cprsmall.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         Add(portrait);
         portrait->SetIconFrame(creature + 2);
         Add(new textWidget(iconX - 10, 193, 52, 32,
@@ -291,7 +291,7 @@ bool CTownDlg::CreateWin(CSprite* town, int frame, TTownType townType)
         creature = gDwellingType[townType][slot];
         portrait = new iconWidget(
             iconX, 235, 32, 32, slot, "cprsmall.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+            0, 0, false, 0, widget::ICON_WIDGET);
         Add(portrait);
         portrait->SetIconFrame(creature + 2);
         Add(new textWidget(iconX - 10, 267, 52, 32,
@@ -350,7 +350,7 @@ bool CTeamAlignmentDlg::CreateWin()
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * 18, yStart + team * 50 + 20, 15, 20,
                     -1, "itgflags.def",
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+                    0, 0, false, 0, widget::ICON_WIDGET);
                 flag->send_message(widget::WIDGET_SET_ICON_FRAME, player);
                 Add(flag);
                 ++xOffset;

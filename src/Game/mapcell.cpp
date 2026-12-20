@@ -196,7 +196,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     }
 
-    if (saveVersion >= 42) {
+    if (saveVersion >= SAVE_FORMAT_TIMED_EVENT_HUMANS) {
         m_applyToHuman = read_char(infile) != 0;
     } else {
         m_applyToHuman = 1;
@@ -219,7 +219,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
 
 int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 {
-    unsigned char inBuf[6];
+    unsigned char inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
     int count;
     char padding[4];
 
@@ -423,6 +423,9 @@ const bool NewmapCell::HasTriggerableEvent() const
     return false;
 }
 
+// An anti-magic garrison (subtype 1) takes precedence over other
+// terrain at its entrance. When a hero stands there, obscure_cell
+// changes the type to HERO but leaves the subtype in objectIndex.
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && is_trigger) {
@@ -693,7 +696,7 @@ int NewfullMap::Load(TAbstractFile* infile, int size, bool two_layers,
     if (count < 0)
         return -1;
 
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         load_quest_guards(infile, saveVersion);
 
     count = loadTimedEventList(infile, saveVersion);
@@ -916,7 +919,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
 // old fields first because the converted fields occupy the same word.
 void convert_extra_info(NewmapCell* cell, int saveVersion)
 {
-    if (saveVersion >= 25)
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB)
         return;
 
     switch (cell->type) {
@@ -1430,7 +1433,7 @@ static TCreatureType readMapCreatureId(TAbstractFile* infile, int mapVersion)
 
 static TCreatureType readSavedCreatureId(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 25)
+    if (saveVersion < SAVE_FORMAT_FIRST_AB)
         return static_cast<TCreatureType>(read_char(infile));
     return static_cast<TCreatureType>(read_short(infile));
 }
@@ -2340,8 +2343,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     char char_buffer;
     TownExtra tempTown;
     int x;
-    unsigned char inBuf[6];
-    unsigned char spellBuf[9];
+    unsigned char inBuf[(TOWN_EVENT_BUILDING_SLOTS + 7) / 8];
+    unsigned char spellBuf[(kNumSpells + 7) / 8];
     int numTownEvents;
 
     townObject->extraInfo = gpGame->townExtraPool.size();
@@ -2598,9 +2601,9 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (read_char(infile)) {
         hero_data->bCustomArtifacts = true;
 
-        // Eighteen equipped positions before Shadow of Death, nineteen after.
-        int numSlots = (gpGame->sMapHeader.iVersion
-                        == MAP_FORMAT_SHADOW_OF_DEATH) + 18;
+        // Shadow of Death appends the fifth miscellaneous slot.
+        int numSlots = gpGame->sMapHeader.iVersion == MAP_FORMAT_SHADOW_OF_DEATH
+            ? kNumArtifactSlots : kNumRoEArtifactSlots;
         for (x = 0; x < numSlots; ++x) {
             if (gpGame->sMapHeader.iVersion
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2635,21 +2638,21 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         }
 
         int sex = read_char(infile);
-        if (sex != -1)
+        if (sex != MAP_HERO_DEFAULT_SEX)
             hero_data->m_sex = sex;
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_ARMAGEDDONS_BLADE) {
             int spell = read_char(infile);
-            if (spell != -2) {
+            if (spell != MAP_HERO_DEFAULT_SPELL) {
                 hero_data->m_customSpells = true;
                 hero_data->m_spells = std::bitset<kNumSpells>();
-                if (spell != -1)
+                if (spell != eSpellNone)
                     hero_data->m_spells.set(spell);
             }
         } else {
             if (read_char(infile)) {
                 hero_data->m_customSpells = true;
-                unsigned char spellMask[9];
+                unsigned char spellMask[(kNumSpells + 7) / 8];
                 infile->read(spellMask, sizeof(spellMask));
                 for (int spell = 0; spell < kNumSpells; ++spell) {
                     hero_data->m_spells[spell] =
@@ -3163,7 +3166,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     char char_buffer;
     char tempText[100] = { 0 };
     int x;
-    unsigned char inBuf[6];
+    unsigned char inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     count = infile->read(&int_buffer, sizeof(int_buffer));
     if (count < sizeof(int_buffer))
@@ -3278,7 +3281,7 @@ int NewfullMap::saveObjectType(TAbstractFile* outfile,
     unsigned short ushort_buffer;
     char tempText[100] = { 0 };
     int i;
-    unsigned char outBuf[6];
+    unsigned char outBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     game::saveString(outfile, tempObjectType.ImageName);
 
@@ -3352,7 +3355,7 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
     char char_buffer;
     unsigned short ushort_buffer;
     int x;
-    unsigned char inBuf[6];
+    unsigned char inBuf[(OBJECT_MASK_CELLS + 7) / 8];
 
     game::loadString(infile, tempObjectType.ImageName);
 

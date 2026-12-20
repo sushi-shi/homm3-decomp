@@ -109,7 +109,7 @@ void game::initialize_new_game(int difficulty, int campaignMap,
             sSetup.playerPos[slot] = -1;
             sSetup.canFlipFromToComputer[slot] = -1;
         } else {
-            sSetup.handicap[slot] = 0;
+            sSetup.handicap[slot] = NEW_MAP_HANDICAP_NONE;
 
             sSetup.alignment[slot] = pick_alignment(
                 this->sMapHeader.PlayerSlotAttributes[slot].legal_alignments, false);

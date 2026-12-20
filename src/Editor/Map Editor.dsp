@@ -1237,6 +1237,10 @@ SOURCE=..\..\include\Editor\MapEditWnd.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\mapformat.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Editor\MapFrameWnd.h
 # End Source File
 # Begin Source File
@@ -1586,6 +1590,10 @@ SOURCE=..\..\include\Game\spell_type.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\spelldefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spelleffect_flags.h
 # End Source File
 # Begin Source File
 

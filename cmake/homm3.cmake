@@ -18,24 +18,30 @@ endfunction()
 
 # homm3_image(<key> PROGRAM <name> SIZE <bytes> SHA256 <hash>)
 #
-# One of the three programs. HOMM3_<KEY>_EXE names your own copy of it, from
-# which tools/retail_inputs.py rebuilds the files its resource script names
-# beside the script (src/Game/heroes3.ico, src/Editor/res/...) and for the
-# game the vendor import libraries in HOMM3_RETAIL_DIR, with a stamp there.
-# HOMM3_BUILD_<key> tells whether it is built: only with its executable.
+# One of the three programs. tools/retail_inputs.py writes the files its
+# resource script names beside the script (src/Game/heroes3.ico,
+# src/Editor/res/...): the program's own pictures when HOMM3_<KEY>_EXE names
+# your copy of it, placeholders in the formats of cmake/resource-formats.tsv
+# when it is empty. For the game it also writes the vendor import libraries
+# into HOMM3_RETAIL_DIR from cmake/vendor-imports.tsv, and a stamp there.
 function(homm3_image key)
   cmake_parse_arguments(PARSE_ARGV 1 arg "" "PROGRAM;SIZE;SHA256" "")
   string(TOUPPER "${key}" upper)
   set(variable "HOMM3_${upper}_EXE")
   set(${variable} "$ENV{${variable}}" CACHE FILEPATH
-      "Your ${arg_PROGRAM} (GOG Complete 4.0, ${arg_SIZE} bytes, SHA-256 ${arg_SHA256})")
-  if(NOT ${variable})
-    message(STATUS "${arg_PROGRAM}: not built (set ${variable} to your ${arg_PROGRAM})")
-    set(HOMM3_BUILD_${key} FALSE PARENT_SCOPE)
-    return()
-  endif()
-  if(NOT EXISTS "${${variable}}")
-    message(FATAL_ERROR "${variable}: no such file: ${${variable}}")
+      "Your ${arg_PROGRAM} (GOG Complete 4.0, ${arg_SIZE} bytes, SHA-256 ${arg_SHA256}) for its own pictures; empty for placeholders")
+  set(exe "")
+  if(${variable})
+    if(NOT EXISTS "${${variable}}")
+      message(FATAL_ERROR "${variable}: no such file: ${${variable}}")
+    endif()
+    set(exe "${${variable}}")
+    set(comment "Writing ${arg_PROGRAM}'s pictures from ${exe}")
+    message(STATUS "${arg_PROGRAM}: its own pictures, from ${exe}")
+  else()
+    set(comment "Writing placeholder pictures for ${arg_PROGRAM}")
+    message(STATUS "${arg_PROGRAM}: placeholder pictures (set ${variable} to your "
+                   "${arg_PROGRAM} for its own)")
   endif()
   set(check "")
   if(NOT HOMM3_CHECK_EXECUTABLES)
@@ -54,19 +60,19 @@ function(homm3_image key)
     set(runtime "${CMAKE_COMMAND}" -E env "VC6WINE_MSVC_DIR=${HOMM3_MSVC6_RTM_DIR}")
     list(APPEND check --vc6-lib "${HOMM3_VC6WINE_SHIMS}/lib")
   endif()
-  set(stamp "${HOMM3_RETAIL_DIR}/${key}.stamp")
-  add_custom_command(
-    OUTPUT "${stamp}"
+  # It runs on every build of the program: the pictures are in the source
+  # tree, which another build directory may have given the other kind. It
+  # rewrites only what differs and touches the stamp only then, and Ninja
+  # rebuilds the resources only when the stamp changed.
+  add_custom_target(retail_${key}
     COMMAND ${runtime} "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py"
-            "--${key}" "${${variable}}" --out "${HOMM3_RETAIL_DIR}" ${check}
-    DEPENDS "${PROJECT_SOURCE_DIR}/tools/retail_inputs.py" "${${variable}}"
-    COMMENT "Rebuilding ${arg_PROGRAM}'s resource files from ${${variable}}"
+            "--${key}" ${exe} --out "${HOMM3_RETAIL_DIR}" ${check}
+    BYPRODUCTS "${HOMM3_RETAIL_DIR}/${key}.stamp"
+    COMMENT "${comment}"
     VERBATIM)
-  add_custom_target(retail_${key} DEPENDS "${stamp}")
   if(HOMM3_REPRODUCIBLE)
     add_dependencies(retail_${key} prepare_wine)
   endif()
-  set(HOMM3_BUILD_${key} TRUE PARENT_SCOPE)
 endfunction()
 
 # homm3_project(<target> EXECUTABLE|LIBRARY <output file> [IMAGE <key>]

@@ -84,37 +84,39 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.reserve(13);
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, width, height, 0, "GPuCrDiv.pcx", 0x800));
+        0, 0, width, height, 0, "GPuCrDiv.pcx", widget::BITMAP_BORDER));
 
     sprintf(gText,
             (*GameText)[GENERAL_TEXT_SPLIT_CREATURE_ROLLOVER_FORMAT],
             akCreatureTypeTraits[m_creature].m_plural_name);
     Widgets.push_back(new textWidget(
         0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
-        1, font::CENTER_JUSTIFIED, 0, 8));
+        1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     strcpy(gText, CreatureBackgroundNames[
         gpGame->get_creature_alignment(m_creature) + 1]);
 
     Widgets.push_back(new bitmapBorder(
-        20, 54, 100, 130, -1, gText, 0x800));
+        20, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        177, 54, 100, 130, -1, gText, 0x800));
+        177, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
 
     strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
     Widgets.push_back(new iconWidget(
         20, 54, 100, 130, 2, gText, 0, 2, false, 0,
-        iconWidget::ICON_STYLE_CREATURE));
+        widget::ICON_WIDGET_CREATURE));
     Widgets.push_back(new iconWidget(
         177, 54, 100, 130, 3, gText, 0, 2, false, 0,
-        iconWidget::ICON_STYLE_CREATURE));
+        widget::ICON_WIDGET_CREATURE));
 
     m_sourceEntry = new textEntryWidget(
-        20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
+        20, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
         NULL, 0, SPLIT_WIDGET_SOURCE_ENTRY, 0, 4, 0, 0);
     Widgets.push_back(m_sourceEntry);
     m_destinationEntry = new textEntryWidget(
-        177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE, 5,
+        177, 218, 101, 37, 10, "99999", "bigfont.fnt", font::WHITE,
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
         NULL, 0, SPLIT_WIDGET_DESTINATION_ENTRY, 0, 4, 0, 0);
     Widgets.push_back(m_destinationEntry);
 
@@ -124,17 +126,17 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.push_back(m_splitSlider);
 
     Widgets.push_back(new bitmapBorder(
-        8, 312, 282, 17, 7, "StatBar.pcx", 0x800));
+        8, 312, 282, 17, 7, "StatBar.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         8, 312, 282, 17, NULL, "smalfont.fnt", font::PRIMARY,
-        8, font::CENTER_JUSTIFIED, 0, 8));
+        8, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new button(
         20, 263, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, 2));
+        "iOk6432.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON));
     Widgets.push_back(new button(
         214, 263, 64, 30, DIALOG_RETURN_CANCEL,
-        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
+        "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -934,6 +936,12 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
     return damage;
 }
 
+// A full army can make room for a new type by combining two
+// matching stacks. Retry the same incoming stack in the free slot.
+//
+//    bringing in G     A B C A D E F  ->  A B C . D E F  ->  A B C G D E F
+//
+// Both armies keep their original slots until every stack fits.
 bool armyGroup::Merge(armyGroup* ag)
 {
     int i;
@@ -1007,6 +1015,9 @@ bool armyGroup::Merge(armyGroup* ag)
     return true;
 }
 
+// Each pass picks the largest gain in army value. If the army is
+// full and its weakest stack is worth 60, adding 50 to an existing
+// stack beats swapping in a new type worth 100 (a gain of 40).
 void armyGroup::merge_armies(armyGroup& source)
 {
     int i;

@@ -37,29 +37,29 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     g_levelUpDlg = this;
     if (gbRemoteOn && !gpCurPlayer->IsLocalHuman())
-        giDialogTimeout = GameTime::Get() + 15000;
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* bb = new bitmapBorder(
-        0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
+        0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", widget::BITMAP_BORDER);
     bb->SetPlayerPaletteColors(thisHero->playerOwner);
     Widgets.push_back(bb);
 
     Widgets.push_back(new bitmapBorder(
         171, 66, 58, 64, PORTRAIT_ID,
-        akHeroTraits[thisHero->portrait].m_large_portrait_name, 0x800));
+        akHeroTraits[thisHero->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
             thisHero->name);
     Widgets.push_back(new textWidget(
         23, 22, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        TEXT1_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_HERO_FORMAT],
             thisHero->name, thisHero->Level, thisHero->get_class_name());
     Widgets.push_back(new textWidget(
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (gained_skill >= 0)
         sprintf(gText, "%s +1", gStatNames[gained_skill]);
@@ -67,81 +67,84 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         sprintf(gText, "Shift-click a primary skill to spend points.");
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
-        TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     if (gained_skill >= 0)
         Widgets.push_back(new iconWidget(
             174, 190, 42, 42, PRISKILL_ID, "pskil42.def", gained_skill,
-            0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, false, 0, widget::ICON_WIDGET));
 
     if (second_choice != -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                gSecondarySkillLevels[first_choice % 3],
-                akSSkillTraits[first_choice / 3 - 1].m_name,
-                gSecondarySkillLevels[second_choice % 3],
-                akSSkillTraits[second_choice / 3 - 1].m_name);
+                gSecondarySkillLevels[first_choice % kNumMasteries],
+                akSSkillTraits[first_choice / kNumMasteries - 1].m_name,
+                gSecondarySkillLevels[second_choice % kNumMasteries],
+                akSSkillTraits[second_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
-            TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
+            TEXT4_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new textWidget(
             169, 325, 50, 46,
             (*GameText)[GENERAL_TEXT_OR],
             "medfont.fnt", font::PRIMARY, TEXT5_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
         Widgets.push_back(new coloredBorderFrame(
             122, 325, 47, 46, SKILLBORDER_1_ID,
-            gGamePalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], widget::COLORED_BORDER));
         Widgets.back()->set_visible(false);
 
         Widgets.push_back(new coloredBorderFrame(
             220, 325, 47, 46, SKILLBORDER_2_ID,
-            gGamePalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], widget::COLORED_BORDER));
         Widgets.back()->set_visible(false);
 
         Widgets.push_back(new iconWidget(
             124, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
-            first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            first_choice, 0, false, 0, widget::ICON_WIDGET));
         Widgets.push_back(new iconWidget(
             222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
-            second_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            second_choice, 0, false, 0, widget::ICON_WIDGET));
 
-        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
-                akSSkillTraits[first_choice / 3 - 1].m_name);
+        sprintf(gText, "%s\n%s",
+                gSecondarySkillLevels[first_choice % kNumMasteries],
+                akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        sprintf(gText, "%s\n%s", gSecondarySkillLevels[second_choice % 3],
-                akSSkillTraits[second_choice / 3 - 1].m_name);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        sprintf(gText, "%s\n%s",
+                gSecondarySkillLevels[second_choice % kNumMasteries],
+                akSSkillTraits[second_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT7_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     } else if (first_choice != -1) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
-                gSecondarySkillLevels[first_choice % 3],
-                akSSkillTraits[first_choice / 3 - 1].m_name);
+                gSecondarySkillLevels[first_choice % kNumMasteries],
+                akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
-            TEXT4_ID, font::CENTER_JUSTIFIED, 0, 8));
+            TEXT4_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new coloredBorderFrame(
             169, 325, 47, 46, SKILLBORDER_1_ID,
-            gGamePalette->Palette[45], 0x400));
+            gGamePalette->Palette[45], widget::COLORED_BORDER));
         Widgets.push_back(new iconWidget(
             170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
-            first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
-                akSSkillTraits[first_choice / 3 - 1].m_name);
+            first_choice, 0, false, 0, widget::ICON_WIDGET));
+        sprintf(gText, "%s\n%s",
+                gSecondarySkillLevels[first_choice % kNumMasteries],
+                akSSkillTraits[first_choice / kNumMasteries - 1].m_name);
         Widgets.push_back(new textWidget(
             149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Selected = SKILLICON_1_ID;
     }
 
     button* accept = new button(
         296, 413, 64, 30, DIALOG_RETURN_OK, "iokay.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     accept->set_hotkey(KEYCODE_ESCAPE);
     accept->set_hotkey(KEYCODE_ENTER);
     accept->enable(first_choice == -1 || second_choice == -1);
@@ -153,10 +156,10 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     }
 
     if (g_turnDuration.IsOn()
-            && g_turnDuration.IsClose(15000))
-        giDialogTimeout = GameTime::Get() + 15000;
+            && g_turnDuration.IsClose(DIALOG_TIMEOUT_MS))
+        giDialogTimeout = GameTime::Get() + DIALOG_TIMEOUT_MS;
     if (gbGoSolo)
-        giDialogTimeout = GameTime::Get() + 2000;
+        giDialogTimeout = GameTime::Get() + SOLO_DIALOG_TIMEOUT_MS;
 }
 
 TLevelUpWindow::~TLevelUpWindow()
@@ -232,16 +235,16 @@ int TLevelUpWindow::WindowHandler(message& msg)
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID:
                 NormalDialog(
-                    akSSkillTraits[g_levelUpDlg->left_skill / 3 - 1]
-                        .m_levelDescriptions[g_levelUpDlg->left_skill % 3],
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    akSSkillTraits[g_levelUpDlg->left_skill / kNumMasteries - 1]
+                        .m_levelDescriptions[g_levelUpDlg->left_skill % kNumMasteries],
+                    NORMAL_DIALOG_POPUP);
                 break;
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID:
                 NormalDialog(
-                    akSSkillTraits[g_levelUpDlg->right_skill / 3 - 1]
-                        .m_levelDescriptions[g_levelUpDlg->right_skill % 3],
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    akSSkillTraits[g_levelUpDlg->right_skill / kNumMasteries - 1]
+                        .m_levelDescriptions[g_levelUpDlg->right_skill % kNumMasteries],
+                    NORMAL_DIALOG_POPUP);
                 break;
             }
             // fall through: the right-click arm shares the selection

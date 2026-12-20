@@ -24,44 +24,44 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 289, 387, BACKGROUND_ID,
-        "AdvOpts.pcx", 0x800);
+        "AdvOpts.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     button* action = new button(
         25, 24, 49, 51, VIEW_WORLD_ID,
-        "AdvView.def", 0, 1, false, 0, 2);
+        "AdvView.def", 0, 1, false, 0, widget::BUTTON);
     action->set_hotkey(KEYCODE_V);
     Widgets.push_back(action);
 
     action = new button(
         25, 82, 49, 51, VIEW_PUZZLE_ID,
-        "AdvPuz.def", 0, 1, false, 0, 2);
+        "AdvPuz.def", 0, 1, false, 0, widget::BUTTON);
     action->set_hotkey(KEYCODE_P);
     Widgets.push_back(action);
 
     action = new button(
         25, 140, 49, 51, DIG_ID,
-        "AdvDig.def", 0, 1, false, 0, 2);
+        "AdvDig.def", 0, 1, false, 0, widget::BUTTON);
     action->set_hotkey(KEYCODE_D);
     Widgets.push_back(action);
 
     action = new button(
         25, 198, 49, 51, VIEW_SCENARIO_ID,
-        "AdvInfo.def", 0, 1, false, 0, 2);
+        "AdvInfo.def", 0, 1, false, 0, widget::BUTTON);
     action->set_hotkey(KEYCODE_I);
     Widgets.push_back(action);
 
     button* turn = new button(
         25, 256, 49, 51, REPLAY_ID,
-        "AdvTurn.def", 0, 1, false, 0, 2);
+        "AdvTurn.def", 0, 1, false, 0, widget::BUTTON);
     turn->enable(gpGame->replay_available());
     turn->set_hotkey(KEYCODE_R);
     Widgets.push_back(turn);
 
     action = new button(
         203, 313, 64, 32, DIALOG_RETURN_OK,
-        "iOk6432.def", 0, 1, true, 0, 2);
+        "iOk6432.def", 0, 1, true, 0, widget::BUTTON);
     action->set_hotkey(KEYCODE_ENTER);
     action->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(action);
@@ -69,7 +69,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     RolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
         ROLLOVER_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -79,7 +79,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
             MemError();
     }
 
-    if (gpGame->GetCurrHeroId() == -1)
+    if (gpGame->GetCurrHeroId() == eHeroNone)
         GetWidget(DIG_ID)->enable(false);
 
     if (!gpCurPlayer->IsLocalHuman()) {
@@ -130,8 +130,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gAdventureOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gAdventureOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {

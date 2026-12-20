@@ -229,8 +229,7 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
         case WM_CLOSE:
             if (hwnd == hwndApp && GameUnsaved()) {
                 VideoPause();
-                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_QUIT_PROMPT], NORMAL_DIALOG_YESNO);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(hwnd);
@@ -305,7 +304,7 @@ LRESULT AppCommand(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 NormalDialog(
                     "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game.",
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_DEFAULT);
             break;
         default:
             return HandleAppSpecificMenuCommands(command);

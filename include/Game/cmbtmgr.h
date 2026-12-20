@@ -146,14 +146,12 @@ enum type_combat_cursor {
     const_select_tower_info = 22
 };
 
-// Each direction has two possible approaches. SetCombatDirections
-// handles the first and last angles of each half separately.
+// Two mouse sectors share each neighboring hex. The halves start at
+// the top and bottom of the target and run clockwise (see SetCombatDirections).
 enum ECombatAttackAngle {
-    COMBAT_ATTACK_ANGLE_0 = 0,
-    COMBAT_ATTACK_ANGLE_5 = 5,
-    COMBAT_ATTACK_ANGLE_6 = 6,
-    COMBAT_ATTACK_ANGLE_11 = 11,
-    COMBAT_ATTACK_ANGLE_COUNT = 12
+    COMBAT_ATTACK_ANGLE_COUNT = 2 * COMBAT_DIRECTION_COUNT,
+    COMBAT_ATTACK_HALF_TURN = COMBAT_ATTACK_ANGLE_COUNT / 2,
+    COMBAT_ATTACK_QUARTER_TURN = COMBAT_ATTACK_ANGLE_COUNT / 4
 };
 
 // A Citadel adds the keep and a Castle adds the two towers.
@@ -385,7 +383,7 @@ public:
 
         int get_blocked_hex() const
         {
-            return blocked_row != -1 ? wallCell[blocked_row] : -1;
+            return blocked_row != -1 ? wallCell[blocked_row] : INVALID_HEX_INDEX;
         }
     };
     static const TWallTarget wallTargets[kNumWallTargets];
@@ -1277,17 +1275,6 @@ extern int gbProcessingCombatAction;
 
 // SetupCombat saves the incoming random seed.
 extern int g_combatSeed;
-
-// The low nibble of each spell effect's flags selects its anchor.
-// army::DrawToBuffer places the sprite relative to the stack's feet,
-// center, head or flank.
-enum TSpellEffectPlacement {
-    SPELL_EFFECT_PLACE_BOTTOM = 0x0,
-    SPELL_EFFECT_PLACE_CENTERED = 0x1,
-    SPELL_EFFECT_PLACE_ABOVE = 0x2,
-    SPELL_EFFECT_PLACE_FLANK = 0x3,
-    SPELL_EFFECT_PLACE_HEX = 0x4
-};
 
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.

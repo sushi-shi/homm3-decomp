@@ -187,7 +187,7 @@ public:
     coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
     bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
     iconWidget* m_spriteBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
-    button* m_difficultyButtons[5];
+    button* m_difficultyButtons[DIFFICULTY_IMPOSSIBLE_ID - DIFFICULTY_EASY_ID + 1];
     type_func_button* m_difficultyDecrButton;
     type_func_button* m_difficultyIncrButton;
     type_text_scroller* m_scroller;

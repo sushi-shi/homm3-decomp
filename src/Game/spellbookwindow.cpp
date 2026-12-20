@@ -132,7 +132,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     bitmapBorder* const background = new bitmapBorder(
         0, 0, 620, 595, BACKGROUND_ID,
         "Spelback.pcx",
-        0x800);
+        widget::BITMAP_BORDER);
     if (h.playerOwner >= 0)
         background->SetPlayerPaletteColors(h.playerOwner);
     else
@@ -175,7 +175,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, id++, NULL,
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    0, 0, false, 0, widget::ICON_WIDGET));
         }
     }
     left = 333;
@@ -192,7 +192,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, id++, NULL,
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    0, 0, false, 0, widget::ICON_WIDGET));
         }
     }
 
@@ -211,7 +211,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, id++, "spells.def",
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    0, 0, false, 0, widget::ICON_WIDGET));
         }
     }
     left = 333;
@@ -228,7 +228,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
             Widgets.push_back(new iconWidget(
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, id++, "spells.def",
-                    0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+                    0, 0, false, 0, widget::ICON_WIDGET));
         }
     }
 
@@ -248,7 +248,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, NULL,
                     "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         }
     }
     left = 329;
@@ -266,7 +266,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
                     left + column * xSpacing, top + row * ySpacing,
                     cellWidth, cellHeight, NULL,
                     "tiny.fnt",
-                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, 8));
+                    font::PRIMARY, id++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         }
     }
 
@@ -274,38 +274,38 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         117, 74, 160, 96, SCHOOL_HEADING_ID,
         "schools.def",
         0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     Widgets.push_back(HeadingWidget);
 
     SchoolTabsWidget = new iconWidget(
         524, 88, 83, 294, SCHOOL_TABS_ID,
         "SpelTab.def",
         0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN);
+        widget::ICON_WIDGET);
     Widgets.push_back(SchoolTabsWidget);
 
-    Widgets.push_back(new border(523, 87, 83, 43, AIR_SCHOOL_ID, 1));
-    Widgets.push_back(new border(523, 205, 83, 43, FIRE_SCHOOL_ID, 1));
-    Widgets.push_back(new border(523, 268, 83, 43, WATER_SCHOOL_ID, 1));
-    Widgets.push_back(new border(523, 145, 83, 43, EARTH_SCHOOL_ID, 1));
-    Widgets.push_back(new border(523, 329, 83, 43, ALL_SCHOOL_ID, 1));
+    Widgets.push_back(new border(523, 87, 83, 43, AIR_SCHOOL_ID, widget::BORDER));
+    Widgets.push_back(new border(523, 205, 83, 43, FIRE_SCHOOL_ID, widget::BORDER));
+    Widgets.push_back(new border(523, 268, 83, 43, WATER_SCHOOL_ID, widget::BORDER));
+    Widgets.push_back(new border(523, 145, 83, 43, EARTH_SCHOOL_ID, widget::BORDER));
+    Widgets.push_back(new border(523, 329, 83, 43, ALL_SCHOOL_ID, widget::BORDER));
 
     PreviousPageWidget = new bitmapBorder(
         97, 77, 33, 39, PREVIOUS_PAGE_ID,
         "SpelTrnL.pcx",
-        0x800);
+        widget::BITMAP_BORDER);
     Widgets.push_back(PreviousPageWidget);
 
     NextPageWidget = new bitmapBorder(
         487, 74, 29, 32, NEXT_PAGE_ID,
         "SpelTrnR.pcx",
-        0x800);
+        widget::BITMAP_BORDER);
     Widgets.push_back(NextPageWidget);
 
     Widgets.push_back(new border(
-        219, 404, 37, 47, COMBAT_SPELLS_ID, 1));
+        219, 404, 37, 47, COMBAT_SPELLS_ID, widget::BORDER));
     Widgets.push_back(new border(
-        353, 405, 35, 41, ADVENTURE_SPELLS_ID, 1));
+        353, 405, 35, 41, ADVENTURE_SPELLS_ID, widget::BORDER));
 
     sprintf(gText,
         "%d",
@@ -315,17 +315,17 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         "smalfont.fnt",
         font::HEADING,
         SPELL_POINTS_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new border(
-        478, 407, 35, 42, DIALOG_RETURN_CANCEL, 1));
+        478, 407, 35, 42, DIALOG_RETURN_CANCEL, widget::BORDER));
 
     RolloverWidget = new bitmapBackedTextWidget(
         8, 569, 605, 19,
         NULL,
         "smalfont.fnt",
         "spelroll.pcx",
-        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     SpellLevelWidgets = static_cast<iconWidget**>(static_cast<void*>(
@@ -603,14 +603,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
             if (msg.codeY >= SPELL_0_ID && msg.codeY <= SPELL_11_ID) {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
-                             NORMAL_DIALOG_POPUP, -1, -1,
-                             RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
+                             NORMAL_DIALOG_POPUP, -1, -1, RES_SPELL, spell);
             } else {
                 int helpId = convertID2HelpID(msg.codeY);
                 if (helpId >= 0)
-                    NormalDialog(gSpellbookHelp[helpId].RightClick,
-                                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
-                                 -1, 0, -1, 0);
+                    NormalDialog(gSpellbookHelp[helpId].RightClick, NORMAL_DIALOG_POPUP);
             }
         }
     } else if (msg.id == MESSAGE_KEY_DOWN) {
@@ -708,14 +705,11 @@ int TSpellbookWindow::WindowHandler(message& msg)
                     } else {
                         sprintf(gText, (*GameText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                                     -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                 } else {
-                    NormalDialog(
-                        get_spell_description(spell, &Hero, false).c_str(),
-                        NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
-                        -1, 0, -1, 0);
+                    NormalDialog(get_spell_description(spell, &Hero, false).c_str(),
+                                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell);
                 }
                 break;
             }

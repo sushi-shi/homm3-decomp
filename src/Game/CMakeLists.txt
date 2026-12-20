@@ -135,7 +135,7 @@ homm3_units(Heroes3
   dimensiondoorwindow.cpp                 game_o2_mt_gr_windows
   dpnetwin.cpp                            game_o2_mt_gr_windows
   drawing.cpp                             game_o2_mt_gr_windows
-  dxplay.cpp                              game_o2_mt_gr_windows_local
+  dxplay.cpp                              game_o2_mt_gr_windows_io_local
   error.cpp                               game_o2_mt_gr_windows
   event_record.cpp                        game_o2_mt_gr_windows
   events.cpp                              game_o2_mt_gr_windows

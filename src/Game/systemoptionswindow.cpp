@@ -36,129 +36,129 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
     int i;
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", 0x800);
+        0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new button(246, 298, 100, 48,
-        TMainMenu::LOAD_GAME_ID, "soload.def", 1, 0, false, KEYCODE_L, 2));
+        TMainMenu::LOAD_GAME_ID, "soload.def", 1, 0, false, KEYCODE_L, widget::BUTTON));
     Widgets.push_back(new button(357, 298, 100, 48,
-        TMainMenu::SAVE_GAME_ID, "sosave.def", 1, 0, false, KEYCODE_S, 2));
+        TMainMenu::SAVE_GAME_ID, "sosave.def", 1, 0, false, KEYCODE_S, widget::BUTTON));
     Widgets.push_back(new button(246, 357, 100, 48,
-        TMainMenu::RESTART_ID, "sorstrt.def", 1, 0, false, KEYCODE_R, 2));
+        TMainMenu::RESTART_ID, "sorstrt.def", 1, 0, false, KEYCODE_R, widget::BUTTON));
     Widgets.push_back(new button(357, 357, 100, 48,
-        TMainMenu::MAIN_MENU_ID, "somain.def", 1, 0, false, KEYCODE_M, 2));
+        TMainMenu::MAIN_MENU_ID, "somain.def", 1, 0, false, KEYCODE_M, widget::BUTTON));
     Widgets.push_back(new button(246, 415, 100, 48,
-        TMainMenu::QUIT_ID, "soquit.def", 1, 0, false, KEYCODE_Q, 2));
+        TMainMenu::QUIT_ID, "soquit.def", 1, 0, false, KEYCODE_Q, widget::BUTTON));
     Widgets.push_back(new button(357, 415, 100, 48,
-        DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, KEYCODE_ESCAPE, 2));
+        DIALOG_RETURN_OK, "soretrn.def", 1, 0, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     // Each volume control has ten separate clickable icons.
     for (i = 0; i < 10; i++) {
         Widgets.push_back(new iconWidget(
             29 + i * 19, 359, 18, 36, i + MUSIC_VOLUME_0_ID, "syslb.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
     }
 
     for (i = 0; i < 10; i++) {
         Widgets.push_back(new iconWidget(
             29 + i * 19, 425, 18, 36, i + EFFECTS_VOLUME_0_ID,
-            "syslb.def", 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            "syslb.def", 0, 0, false, 0, widget::ICON_WIDGET));
     }
 
     Widgets.push_back(new button(28, 77, 46, 32,
-        HERO_SPEED_WALK_ID, "sysopb1.def", 0, 1, false, 0, 2));
+        HERO_SPEED_WALK_ID, "sysopb1.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(76, 77, 46, 32,
-        HERO_SPEED_CANTER_ID, "sysopb2.def", 0, 1, false, 0, 2));
+        HERO_SPEED_CANTER_ID, "sysopb2.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(124, 77, 46, 32,
-        HERO_SPEED_GALLOP_ID, "sysopb3.def", 0, 1, false, 0, 2));
+        HERO_SPEED_GALLOP_ID, "sysopb3.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(172, 77, 46, 32,
-        HERO_SPEED_JUMP_ID, "sysopb4.def", 0, 1, false, 0, 2));
+        HERO_SPEED_JUMP_ID, "sysopb4.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(28, 144, 46, 32,
-        AI_SPEED_CANTER_ID, "sysopb5.def", 0, 1, false, 0, 2));
+        AI_SPEED_CANTER_ID, "sysopb5.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(76, 144, 46, 32,
-        AI_SPEED_GALLOP_ID, "sysopb6.def", 0, 1, false, 0, 2));
+        AI_SPEED_GALLOP_ID, "sysopb6.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(124, 144, 46, 32,
-        AI_SPEED_JUMP_ID, "sysopb7.def", 0, 1, false, 0, 2));
+        AI_SPEED_JUMP_ID, "sysopb7.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(172, 144, 46, 32,
-        AI_SPEED_NONE_ID, "sysopb8.def", 0, 1, false, 0, 2));
+        AI_SPEED_NONE_ID, "sysopb8.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(28, 210, 62, 32,
-        WINDOW_SCROLL_SLOW, "sysopb9.def", 0, 1, false, 0, 2));
+        WINDOW_SCROLL_SLOW, "sysopb9.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(92, 210, 62, 32,
-        WINDOW_SCROLL_MEDIUM, "sysob10.def", 0, 1, false, 0, 2));
+        WINDOW_SCROLL_MEDIUM, "sysob10.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(156, 210, 62, 32,
-        WINDOW_SCROLL_FAST, "sysob11.def", 0, 1, false, 0, 2));
+        WINDOW_SCROLL_FAST, "sysob11.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(28, 276, 94, 32,
-        VIDEO_QUALITY_HIGH, "sysob12.def", 0, 1, false, 0, 2));
+        VIDEO_QUALITY_HIGH, "sysob12.def", 0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(124, 276, 94, 32,
-        VIDEO_QUALITY_LOW, "sysob13.def", 0, 1, false, 0, 2));
+        VIDEO_QUALITY_LOW, "sysob13.def", 0, 1, false, 0, widget::BUTTON));
 
     Widgets.push_back(new iconWidget(246, 55, 32, 24,
         SHOW_PATH_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(246, 87, 32, 24,
         MOVE_REMINDER_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(246, 119, 32, 24,
         QUICK_COMBAT_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(246, 151, 32, 24,
         VIDEO_SUBTITLES_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(246, 183, 32, 24,
         TOWN_OUTLINES_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(246, 215, 32, 24,
         ANIMATE_SPELLBOOK_ID, "sysopchk.def", 0, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN));
+        widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         26, 19, 432, 28, (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 56, 193, 20, (*GameText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 122, 193, 20, (*GameText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 188, 193, 20, (*GameText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 254, 193, 20, (*GameText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 339, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         26, 406, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
         font::HEADING, -1,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new textWidget(
         282, 55, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         282, 87, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         282, 119, 182, 24, (*GameText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         282, 151, 182, 24, (*GameText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -311,8 +311,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
         {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gSystemOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gSystemOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     }
     else if (msg.id == MESSAGE_KEY_DOWN)
@@ -330,7 +329,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
             {
                 button::click_sample->memSample.memVolume = 0x40;
                 button::click_sample->memSample.memLooping = 1;
-                button::click_sample->memSample.memCindex = 3;
+                button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
                 gpSoundManager->MemorySample(button::click_sample);
             }
             break;
@@ -341,9 +340,8 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                 || msg.codeY == TMainMenu::MAIN_MENU_ID
                 || msg.codeY == TMainMenu::QUIT_ID)
             {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
-                    NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
+                             NORMAL_DIALOG_YESNO);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = true;
             }
@@ -444,7 +442,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     {
                         NormalDialog(
                             (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.musicOn = msg.codeY - MUSIC_VOLUME_0_ID;
@@ -480,8 +478,7 @@ int TSystemOptionsWindow::WindowHandler(message& msg)
                     {
                         NormalDialog(
                             (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                            -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                         break;
                     }
                     gConfig.soundOn = msg.codeY - EFFECTS_VOLUME_0_ID;

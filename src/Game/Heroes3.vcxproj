@@ -114,7 +114,7 @@
     <ClCompile Include="dpnetwin.cpp" />
     <ClCompile Include="drawing.cpp" />
     <ClCompile Include="dxplay.cpp">
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);iostream.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="error.cpp" />
     <ClCompile Include="event_record.cpp" />
@@ -305,6 +305,7 @@
     <ClInclude Include="..\..\include\Game\DC_precompiledheaders.h" />
     <ClInclude Include="..\..\include\Game\dialogbox.h" />
     <ClInclude Include="..\..\include\Game\diff.h" />
+    <ClInclude Include="..\..\include\Game\difficulty.h" />
     <ClInclude Include="..\..\include\Game\dimensiondoorwindow.h" />
     <ClInclude Include="..\..\include\Game\drawing.h" />
     <ClInclude Include="..\..\include\Game\dxplay.h" />
@@ -347,6 +348,7 @@
     <ClInclude Include="..\..\include\Game\mainmenu.h" />
     <ClInclude Include="..\..\include\Game\map_io.h" />
     <ClInclude Include="..\..\include\Game\mapcell.h" />
+    <ClInclude Include="..\..\include\Game\mapformat.h" />
     <ClInclude Include="..\..\include\Game\message.h" />
     <ClInclude Include="..\..\include\Game\message_record.h" />
     <ClInclude Include="..\..\include\Game\misc.h" />
@@ -411,6 +413,7 @@
     <ClInclude Include="..\..\include\Game\spell_type.h" />
     <ClInclude Include="..\..\include\Game\spellbookwindow.h" />
     <ClInclude Include="..\..\include\Game\spelldefs.h" />
+    <ClInclude Include="..\..\include\Game\spelleffect_flags.h" />
     <ClInclude Include="..\..\include\Game\spelleffect_type.h" />
     <ClInclude Include="..\..\include\Game\spells.h" />
     <ClInclude Include="..\..\include\Game\spellschool.h" />

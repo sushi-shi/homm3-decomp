@@ -219,6 +219,15 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     if (point.dimension_door) {
         if (point.can_stop && isTrigger)
             return;
+        // The search crosses rock (#) tile by tile. Each tile points
+        // back to A, so the range check measures the whole jump to B.
+        // Expert Dimension Door uses 200 movement points. To rank the
+        // route, add 500 for the cast and 100 per tile through B.
+        //
+        //    search          A ---> # ---> # ---> B
+        //    last_point             A      A      A
+        //    cost            0    200    200    200
+        //    adjusted_cost   0    800    900   1000
         if (!old_cell.can_stop) {
             point.last_point = old_cell.last_point;
             point.last_can_stop = 1;
@@ -659,7 +668,7 @@ bool searchArray::valid_move_adjacent(const army* current_army, int hex)
             && !bIsMoatSlowed[adjacent])
             return true;
         if (current_army->Is(creatureDoubleWide)) {
-            adjacent -= current_army->OffsetToFront(-1);
+            adjacent -= current_army->OffsetToFront();
             if (combatManager::ValidHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !bIsMoatSlowed[adjacent])
@@ -716,7 +725,7 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
             gpCombatManager->cell[i].bValidMove = true;
             if (!thisArmy->Is(creatureDoubleWide) || thisArmy->Is(creatureSiegeWeapon))
                 continue;
-            second = i + thisArmy->OffsetToFront(-1);
+            second = i + thisArmy->OffsetToFront();
             if (gpCombatManager->InInvisibleColumn(second))
                 continue;
             if (in_placement_phase
@@ -788,7 +797,7 @@ void searchArray::mark_teleport(const army* current_army, long current_group)
                 continue;
 
             if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+                direction = COMBAT_DIRECTION_WIDE_COUNT;
             else
                 direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
@@ -996,8 +1005,17 @@ bool searchArray::FindCombatPath(const army* current_army,
             if (!current_army->Is(creatureDoubleWide)) {
                 in_moat = is_moat(adjacent);
             } else {
-                currentSecond = pc.x + current_army->OffsetToFront(-1);
-                adjacentSecond = adjacent + current_army->OffsetToFront(-1);
+                // At speed 5, the front (F) spends the last 3 points
+                // entering the moat. When the rear (R) steps onto the
+                // same hex next turn, it costs just 1 point.
+                //
+                //    path cost        moat
+                //                      v
+                //        2      [R][F] .  .
+                //        5       . [R][F] .
+                //        6       .  . [R][F]
+                currentSecond = pc.x + current_army->OffsetToFront();
+                adjacentSecond = adjacent + current_army->OffsetToFront();
                 if (is_moat(adjacent) && adjacent != currentSecond)
                     in_moat = true;
                 if (is_moat(adjacentSecond) && adjacentSecond != pc.x)
@@ -1019,7 +1037,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                     if (is_moat(pc.x))
                         in_moat = true;
                     if (current_army->Is(creatureDoubleWide)
-                            && is_moat(pc.x + current_army->OffsetToFront(-1)))
+                            && is_moat(pc.x + current_army->OffsetToFront()))
                         in_moat = true;
                 }
                 if (enemyCost <= limit && !in_moat) {
@@ -1027,7 +1045,7 @@ bool searchArray::FindCombatPath(const army* current_army,
                                          destination)
                             || (current_army->Is(creatureDoubleWide)
                                 && check_enemy_armies(adjacent
-                                    + current_army->OffsetToFront(-1),
+                                    + current_army->OffsetToFront(),
                                     enemyCost, current_group, destination))) {
                         pathCell* path_cell = get_hex(adjacent);
                         path_cell->x = static_cast<short>(adjacent);
@@ -1041,6 +1059,8 @@ bool searchArray::FindCombatPath(const army* current_army,
                         || current_army->armyType == eCreatureDevil
                         || current_army->armyType == eCreatureArchDevil))
                     continue;
+                // A speed-3 flyer can cross two blocked hexes in a row.
+                // It needs the third step to land.
                 flight_cost = pc.flight_cost + 1;
                 if (flight_cost >= current_army->GetSpeed())
                     continue;

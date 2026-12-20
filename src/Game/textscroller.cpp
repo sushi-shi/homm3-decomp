@@ -79,7 +79,7 @@ type_text_scroller::type_text_scroller(const char* text, int newX, int newY,
         lineWidget = new textWidget(
             this->x, lineY, width, textFont->fs.height,
             m_textLines[i].c_str(), m_fontFilename, color, -1,
-            font::LEFT_JUSTIFIED, 0, 8);
+            font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
         lineY += textFont->fs.height;
         m_lineWidgets.push_back(lineWidget);
     }

@@ -31,7 +31,7 @@
 
 // GameMode holds the selected network protocol. The lobby can launch
 // the game before a local player has joined a session.
-unsigned char GameMode = 0;
+unsigned char GameMode = MP_SINGLE;
 CDPlayHeroes* pDPlay = NULL;
 bool g_lobbyLaunched = false;
 bool gbPlayerDrop = false;
@@ -212,9 +212,8 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
                 static_cast<CDestroyPlayerMsg*>(pNetMsg);
             if (destroyMsg->m_dpid == gsThisNetPlayerInfo.dpid) {
                 RemoteCleanup();
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
             }
             else {
@@ -407,9 +406,8 @@ bool CDPlayHeroes::SendIt(CNetMsg* pMsg, unsigned long dpidTo,
             return true;
 
         if (retries >= 5 && !sent) {
-            NormalDialogTimeOut(
-                (*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
-                NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
+            NormalDialogTimeOut((*GameText)[GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT],
+                                NORMAL_DIALOG_YESNO, DIALOG_TIMEOUT_MS);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
@@ -1301,10 +1299,8 @@ public:
                     break;
 
                 case RS_SESSION_LOST:
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
-                        0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                                 NORMAL_DIALOG_DEFAULT);
                     ShutDown(NULL);
                     break;
 
@@ -1518,8 +1514,7 @@ bool HandleMPlayerLaunch()
 
         if (!connected) {
             NormalDialog((*GameText)[GENERAL_TEXT_HOST_CONNECT_FAILED],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                         -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
             RemoteCleanup();
             return false;
         }
@@ -1785,8 +1780,7 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
 
         if (showMsg) {
             strcpy(gText, (*GameText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED]);
-            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
-                         -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
 
         gbGameOver = 1;
@@ -1796,7 +1790,8 @@ void HandlePlayerDead(int deadGuy, bool showMsg)
             sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                     gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
-                         RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
+                         RES_COLOR, deadGuy, const_no_resource, -1,
+                         NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
         }
 
         if (deadGuy == g_playerTurn) {
@@ -1847,13 +1842,11 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
 
     if (gpGame->OnSameTeam(message->m_gamePos,
                            gpGame->GetLocalPlayerGamePos())) {
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_VICTORY], NORMAL_DIALOG_DEFAULT);
         giEndSequence = 1;
         bDefeatedAllPlayers = true;
     } else {
-        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_DEFEAT],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_TEAM_DEFEAT], NORMAL_DIALOG_DEFAULT);
         giEndSequence = 0;
     }
 }
@@ -1899,9 +1892,8 @@ int CLevelPickWaitDlg::handle_message(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
                 break;
 
@@ -1985,9 +1977,8 @@ int CWaitForRemoteBattleDlg::handle_message(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST],
+                             NORMAL_DIALOG_DEFAULT);
                 ShutDown(NULL);
                 break;
 
@@ -2216,9 +2207,7 @@ CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         break;
 
     case RS_SESSION_LOST:
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_CONNECTION_LOST],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_CONNECTION_LOST], NORMAL_DIALOG_DEFAULT);
         ShutDown(NULL);
         break;
     }

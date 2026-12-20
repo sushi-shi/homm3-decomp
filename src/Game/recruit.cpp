@@ -106,62 +106,62 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     Widgets.reserve(49);
     Widgets.push_back(new bitmapBorder(0, 0, 485, 395, 0,
         "TPrcrt.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
 
     Widgets.push_back(new coloredBorderFrame(64, 222, 99, 76,
-        RECRUIT_COST_FRAME_ID, gGamePalette->Palette[31], 0x400));
+        RECRUIT_COST_FRAME_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
     Widgets.push_back(new coloredBorderFrame(322, 222, 99, 76,
-        RECRUIT_TOTAL_FRAME_ID, gGamePalette->Palette[31], 0x400));
+        RECRUIT_TOTAL_FRAME_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
     Widgets.push_back(new coloredBorderFrame(172, 222, 67, 42,
-        RECRUIT_AVAILABLE_FRAME_ID, gGamePalette->Palette[31], 0x400));
+        RECRUIT_AVAILABLE_FRAME_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
     Widgets.push_back(new coloredBorderFrame(246, 222, 67, 42,
-        RECRUIT_QUANTITY_FRAME_ID, gGamePalette->Palette[31], 0x400));
+        RECRUIT_QUANTITY_FRAME_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
 
     Widgets.push_back(new textWidget(15, 20, 456, 26,
         "",
         "bigfont.fnt",
-        font::HEADING, RECRUIT_TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING, RECRUIT_TITLE_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(66, 224, 95, 17,
         (*GameText)[GENERAL_TEXT_COST_PER_TROOP],
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new iconWidget(xShift + 74, 243,
         32, 32, RECRUIT_COST_GOLD_ICON_ID,
         "resource.def",
-        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(122, 243, 32, 32,
         RECRUIT_COST_RESOURCE_ICON_ID,
         "resource.def",
-        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(xShift + 66, 279,
         48, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_GOLD_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(114, 279, 48, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_RESOURCE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new textWidget(173, 223, 65, 21,
         (*GameText)[GENERAL_TEXT_RECRUIT_AVAILABLE_LABEL],
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_AVAILABLE_LABEL_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(174, 245, 63, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_AVAILABLE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(247, 223, 65, 21,
         (*GameText)[GENERAL_TEXT_RECRUIT_TITLE],
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_QUANTITY_LABEL_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textEntryWidget(248, 245, 63, 17,
         10, "0",
         "smalfont.fnt",
@@ -178,60 +178,60 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         (*GameText)[GENERAL_TEXT_TOTAL_COST],
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_TOTAL_LABEL_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new iconWidget(xShift + 332, 243,
         32, 32, RECRUIT_TOTAL_GOLD_ICON_ID,
         "resource.def",
-        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(380, 243, 32, 32,
         RECRUIT_TOTAL_RESOURCE_ICON_ID,
         "resource.def",
-        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        GOLD, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new textWidget(xShift + 324, 279,
         48, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_TOTAL_GOLD_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(372, 279, 48, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_TOTAL_RESOURCE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(8, 370, 468, 18,
         RECRUIT_STATUS_BAR_ID,
         "StatBar.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(8, 370, 468, 18, NULL,
         "smalfont.fnt",
-        font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED, 0, 8));
+        font::PRIMARY, RECRUIT_STATUS_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new bitmapBorder(133, 312, 66, 34, -1,
         "Box64x32.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     m_maximumButton = new button(134, 313, 64, 32, RECRUIT_MAXIMUM_ID,
         "ircbtns.def",
-        0, 1, false, KEYCODE_M, 2);
+        0, 1, false, KEYCODE_M, widget::BUTTON);
     Widgets.push_back(m_maximumButton);
 
     Widgets.push_back(new bitmapBorder(211, 312, 66,
         34, -1,
         "Box64x32.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     m_acceptButton = new button(212, 313, 64, 32, RECRUIT_ACCEPT_ID,
         "iBY6432.def",
-        0, 1, false, KEYCODE_ENTER, 2);
+        0, 1, false, KEYCODE_ENTER, widget::BUTTON);
     Widgets.push_back(m_acceptButton);
 
     Widgets.push_back(new bitmapBorder(289, 312, 66,
         34, -1,
         "Box64x32.pcx",
-        0x800));
+        widget::BITMAP_BORDER));
     Widgets.push_back(new button(290, 313, 64, 32,
         RECRUIT_CANCEL_ID,
         "iCN6432.def",
-        0, 1, false, KEYCODE_ESCAPE, 2));
+        0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
     for (int i = 0; i < 4; i++)
         m_creatureWidgets[i] = NULL;
@@ -284,16 +284,16 @@ void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_
     Widgets.push_back(new bitmapBorder(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
         CreatureBackgroundNames[gpGame->get_creature_alignment(creature) + 1],
-        0x800));
+        widget::BITMAP_BORDER));
 
     m_creatureWidgets[slot] = new iconWidget(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[creature].m_sprite_name,
-        0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE);
+        0, 2, false, 0, widget::ICON_WIDGET_CREATURE);
     Widgets.push_back(m_creatureWidgets[slot]);
 
     Widgets.push_back(new coloredBorderFrame(start_x - 1, start_y - 1,
-        102, 132, slot + RECRUIT_CREATURE_0_ID, gGamePalette->Palette[31], 0x400));
+        102, 132, slot + RECRUIT_CREATURE_0_ID, gGamePalette->Palette[31], widget::COLORED_BORDER));
 }
 
 int recruitUnit::Open(int newPriority)
@@ -661,9 +661,9 @@ int recruitUnit::Main(message& msg)
 
     unsigned long curTime = GameTime::Get();
     if (static_cast<long>(
-            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(DELAY, elapsed);
 
         const TCreatureType mon_type[4] = {
@@ -821,7 +821,7 @@ int recruitUnit::Main(message& msg)
                     if (thisHero->get_number_in_backpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                     NORMAL_DIALOG_DEFAULT);
                         exitFlag = 0;
                         break;
                     }
@@ -840,12 +840,12 @@ int recruitUnit::Main(message& msg)
                 } else {
                     if (bCurrArmyGroupIsTownGarrison) {
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                     NORMAL_DIALOG_DEFAULT);
                     } else {
                         NormalDialog(format_string(
                             (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                             GetArmyName(monsterType, numberToBuy)).c_str(),
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 }
@@ -937,7 +937,7 @@ recruitUnit::recruitUnit(armyGroup* newGroup, bool bGroupIsTownGarrison,
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 
@@ -965,7 +965,7 @@ recruitUnit::recruitUnit(hero* _thisHero,
     available[1] = _numMon2;
     available[2] = _numMon3;
     available[3] = _numMon4;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 
@@ -998,7 +998,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
         MonType2 = gDwellingType[newTown->townType][newDwellingIndex - kNumCreatureTypesPerTown];
         available[1] = numAvail;
     }
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + DELAY;
     UpdateCost();
 }
 
@@ -1056,7 +1056,7 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     recruitWindow->AddWidget(
         new bitmapBorder(0, 0, 161, 324, 0,
             "crtoinfo.pcx",
-            0x800), -1);
+            widget::BITMAP_BORDER), -1);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
@@ -1068,16 +1068,16 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
         GetArmyName(MonType),
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_CREATURE_NAME_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET), -1);
 
     recruitWindow->AddWidget(new bitmapBorder(30, 44, 100, 130,
         RECRUIT_CREATURE_BACKGROUND_0_ID,
         CreatureBackgroundNames[gpGame->get_creature_alignment(MonType) + 1],
-        0x800), -1);
+        widget::BITMAP_BORDER), -1);
     recruitWindow->AddWidget(new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[MonType].m_sprite_name,
-        0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE), -1);
+        0, 2, false, 0, widget::ICON_WIDGET_CREATURE), -1);
 
     sprintf(gText,
         "%s %d",
@@ -1085,32 +1085,32 @@ void QuickViewRecruit(TCreatureType MonType, short* numMon)
     recruitWindow->AddWidget(new textWidget(30, 182, 100, 17, gText,
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_AVAILABLE_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET), -1);
     recruitWindow->AddWidget(new textWidget(32, 218, 96, 19,
         (*GameText)[GENERAL_TEXT_COST_PER_TROOP],
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_LABEL_ID,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8), -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET), -1);
 
     recruitWindow->AddWidget(new iconWidget(resourceX + 40, 238, 32, 32,
         RECRUIT_COST_GOLD_ICON_ID,
         "resource.def",
         GOLD, 0, false, 0,
-        iconWidget::ICON_STYLE_PLAIN), -1);
+        widget::ICON_WIDGET), -1);
     recruitWindow->AddWidget(new iconWidget(90, 238, 32, 32,
         RECRUIT_COST_RESOURCE_ICON_ID,
         "resource.def",
-        GOLD, 0, false, 0, iconWidget::ICON_STYLE_PLAIN), -1);
+        GOLD, 0, false, 0, widget::ICON_WIDGET), -1);
     recruitWindow->AddWidget(new textWidget(resourceX + 40, 273, 32, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_GOLD_ID,
-        font::CENTER_JUSTIFIED, 0, 8), -1);
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET), -1);
     recruitWindow->AddWidget(new textWidget(90, 273, 32, 17,
         "",
         "smalfont.fnt",
         font::PRIMARY, RECRUIT_COST_RESOURCE_ID,
-        font::CENTER_JUSTIFIED, 0, 8), -1);
+        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET), -1);
 
     sprintf(gText,
         "%d",

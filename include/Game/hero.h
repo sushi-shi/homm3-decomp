@@ -157,13 +157,12 @@ public:
         // Show the skill adjustment as a quantity beside the skill icon.
         PRIMARY_STAT_RESOURCE_QUANTITY = 0x10000
     };
-    // A reserved hero cannot appear in the tavern pool. Dragon's Blood
-    // recognizes Ordwald by portrait and Playing with Fire identifies
-    // Lord Haart by hero ID.
+    // heroAllocInfo holds the owning player number for heroes in play.
+    // The tavern draws from free heroes allowed by the map's player mask.
     enum {
+        HERO_AVAILABILITY_FREE = -1,
         HERO_AVAILABILITY_RESERVED = 0x40,
-        HERO_AVAILABILITY_PRISON = 0x41,
-        ORDWALD_PORTRAIT = 0x9e
+        HERO_AVAILABILITY_PRISON = 0x41
     };
     // Level 10 switches to the second primary skill probability table.
     enum {

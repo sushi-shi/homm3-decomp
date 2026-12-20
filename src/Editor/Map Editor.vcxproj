@@ -437,6 +437,7 @@
     <ClInclude Include="..\..\include\Editor\MapEditor.h" />
     <ClInclude Include="..\..\include\Editor\MapEditorText.h" />
     <ClInclude Include="..\..\include\Editor\MapEditWnd.h" />
+    <ClInclude Include="..\..\include\Game\mapformat.h" />
     <ClInclude Include="..\..\include\Editor\MapFrameWnd.h" />
     <ClInclude Include="..\..\include\Editor\MapObjectRef.h" />
     <ClInclude Include="..\..\include\Editor\MapSpecsArtifactsPage.h" />
@@ -525,6 +526,7 @@
     <ClInclude Include="..\..\include\Editor\SignPropsDlg.h" />
     <ClInclude Include="..\..\include\Game\spell_type.h" />
     <ClInclude Include="..\..\include\Game\spelldefs.h" />
+    <ClInclude Include="..\..\include\Game\spelleffect_flags.h" />
     <ClInclude Include="..\..\include\Game\spelleffect_type.h" />
     <ClInclude Include="..\..\include\Game\spellschool.h" />
     <ClInclude Include="..\..\include\Editor\SpellScrollPropsGeneralPage.h" />

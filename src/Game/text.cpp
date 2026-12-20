@@ -35,7 +35,7 @@ const char* cCastleInfo[7];
 
 const char* cCampaignDialog[24];
 
-const char* gAbbSecondarySkillLevels[3];
+const char* gAbbSecondarySkillLevels[kNumMasteries];
 
 const TTextResource* GameText;
 
@@ -99,7 +99,7 @@ const char* gBorderGuardColors[8];
 
 const TTextResource* OVText;
 
-const char* gSecondarySkillLevels[3];
+const char* gSecondarySkillLevels[kNumMasteries];
 
 const char* Credits[2];
 
@@ -432,10 +432,11 @@ bool InitializeSecondarySkillLevelNames()
         "skilllev.txt");
     if (!SecondarySkillLevelNames)
         return false;
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < kNumMasteries; i++)
         gSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i);
-    for (i = 0; i < 3; i++)
-        gAbbSecondarySkillLevels[i] = SecondarySkillLevelNames->GetText(i + 3);
+    for (i = 0; i < kNumMasteries; i++)
+        gAbbSecondarySkillLevels[i] =
+            SecondarySkillLevelNames->GetText(i + kNumMasteries);
     return true;
 }
 

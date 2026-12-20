@@ -173,16 +173,14 @@ bool type_experience_quest::can_complete_quest(const hero* currentHero)
 
 void type_experience_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
-                 m_requiredLevel, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_EXPERIENCE, m_requiredLevel);
 }
 
 void type_experience_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
-                 m_requiredLevel, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_EXPERIENCE, m_requiredLevel);
 }
 
 void type_experience_quest::read(TAbstractFile* file, int version)
@@ -378,16 +376,12 @@ bool type_defeat_hero_quest::can_complete_quest(const hero* currentHero)
 
 void type_defeat_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 void type_defeat_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
@@ -400,8 +394,9 @@ void type_defeat_hero_quest::hero_defeated(THeroID heroId, int player)
 void type_defeat_hero_quest::read(TAbstractFile* file, int version)
 {
     m_targetHero = read_short(file);
-    // Version 30 and versions 36 onward include the player mask.
-    if (version < 30 || (version > 30 && version < 36)) {
+    // The last AB save has the mask. Early SoD saves omit it again.
+    if (version < SAVE_FORMAT_LAST_AB
+        || (version > SAVE_FORMAT_LAST_AB && version < SAVE_FORMAT_DEFEAT_MASK_RESTORED)) {
         m_satisfiedMask = 0;
     } else {
         m_satisfiedMask = read_uchar(file);
@@ -483,16 +478,14 @@ bool type_monster_quest::can_complete_quest(const hero* currentHero)
 
 void type_monster_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_creatureType, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_MONSTER, m_creatureType);
 }
 
 void type_monster_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-                 m_creatureType, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_MONSTER, m_creatureType);
 }
 
 void type_monster_quest::monster_defeated(type_point where, int player)
@@ -1085,16 +1078,12 @@ bool type_be_hero_quest::can_complete_quest(const hero* currentHero)
 
 void type_be_hero_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 void type_be_hero_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 std::string type_be_hero_quest::get_goal_text() const
@@ -1158,16 +1147,12 @@ bool type_belong_to_player_quest::can_complete_quest(const hero* currentHero)
 
 void type_belong_to_player_quest::do_progress_dialog(const hero* currentHero)
 {
-    NormalDialog(get_progress_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_progress_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 void type_belong_to_player_quest::do_proposal_dialog()
 {
-    NormalDialog(get_proposal_text().c_str(),
-                 NORMAL_DIALOG_DEFAULT, -1, -1, -1,
-                 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(get_proposal_text().c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 std::string type_belong_to_player_quest::get_goal_text() const
@@ -1241,8 +1226,7 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
 
     if (m_quest->deadline_expired()) {
         if (humanPlayer) {
-            NormalDialog(m_quest->get_text().m_emptyText.c_str(),
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(m_quest->get_text().m_emptyText.c_str(), NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -1257,15 +1241,14 @@ void type_quest_guard::do_event(hero* currentHero, bool humanPlayer,
     playerInfo |= 1 << giCurPlayer;
     if (m_quest->can_complete_quest(currentHero)) {
         if (humanPlayer) {
-            NormalDialog(m_quest->get_completion_text().c_str(),
-                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(m_quest->get_completion_text().c_str(), NORMAL_DIALOG_YESNO);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                 && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
                 return;
         }
 
         m_quest->complete_quest(currentHero);
-        gpAdvManager->EraseAndFizzle(eventCell, point, 1);
+        gpAdvManager->EraseAndFizzle(eventCell, point, advManager::FIZZLE_SOUND_PICKUP);
         m_quest = NULL;
     }
 }
@@ -1399,8 +1382,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
         text = format_string(
             g_seerHutQuestText[textIndex].m_emptyText.c_str(),
             GetName());
-        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                     -1, 0, -1, 0, -1, 0);
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT);
     } else {
         if (human_player) {
             if (!PlayerHasInfo(giCurPlayer))
@@ -1414,9 +1396,7 @@ void TSeerHut::do_event(hero* current_hero, bool human_player)
             if (human_player) {
                 NormalDialog(m_quest->get_completion_text().c_str(),
                              NORMAL_DIALOG_YESNO, -1, -1,
-                             m_reward.GetRewardType(),
-                             m_reward.GetRewardExtra(current_hero),
-                             -1, 0, -1, 0, -1, 0);
+                             m_reward.GetRewardType(), m_reward.GetRewardExtra(current_hero));
 
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                     && gpWindowManager->dialogReturn
@@ -1545,10 +1525,10 @@ void TSeerData::GiveReward(hero* current_hero, bool human_player)
         TSkillMastery level = SecondarySkillReward.level;
         // Teach a new skill if a slot is free. For an existing skill,
         // grant only enough levels to reach the promised mastery.
-        if (current_hero->SSLevel[skill] == 0
+        if (current_hero->SSLevel[skill] == eMasteryNone
             && current_hero->numSSs < Era::maxSkills())
             current_hero->GiveSS(skill, level);
-        else if (current_hero->SSLevel[skill] > 0
+        else if (current_hero->SSLevel[skill] > eMasteryNone
                  && current_hero->SSLevel[skill] < level)
             current_hero->GiveSS(skill, level - current_hero->SSLevel[skill]);
         break;
@@ -1606,8 +1586,8 @@ int TSeerData::GetRewardExtra(const hero* this_hero)
     case eRewardPrimarySkill:
         return PrimarySkillReward.bonus;
     case eRewardSecondarySkill:
-        return SecondarySkillReward.type * 3
-            + SecondarySkillReward.level + 2;
+        return (SecondarySkillReward.type + 1) * kNumMasteries
+            + SecondarySkillReward.level - 1;
     case eRewardArtifact:
         return ArtifactReward;
     case eRewardSpell:
@@ -1859,7 +1839,7 @@ void TSeerHut::read_definition(TAbstractFile* infile)
 // Modern quests store their own text variant.
 void TSeerHut::load(TAbstractFile* infile, int saveVersion)
 {
-    if (saveVersion < 28) {
+    if (saveVersion < SAVE_FORMAT_EXTENDED_AB) {
         TArtifact questArtifact;
         infile->read(&questArtifact, sizeof(questArtifact));
         infile->read(&m_reward, sizeof(m_reward));

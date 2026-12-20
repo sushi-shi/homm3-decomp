@@ -44,27 +44,27 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* const my_hero = my_side == 0 ? attacker : defender;
 
     Widgets.push_back(new bitmapBorder(
-        0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
+        0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", widget::BITMAP_BORDER));
     static_cast<bitmapBorder*>(Widgets.back())->SetPlayerPaletteColors(
         gpGame->GetLocalPlayerGamePos());
 
     Widgets.push_back(new textWidget(
         0, 290, 466, 100, (*GameText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",
-        font::HEADING_HIGHLIGHT, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
+        font::HEADING_HIGHLIGHT, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         0, 320, 466, 100, (*GameText)[GENERAL_TEXT_ATTACKER], "BigFont.fnt",
-        font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
+        font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         0, 412, 466, 100, (*GameText)[GENERAL_TEXT_DEFENDER], "BigFont.fnt",
-        font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
+        font::WHITE, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (attacker) {
         Widgets.push_back(new textWidget(
             89, 37, 115, 20, attacker->name, "smalfont.fnt", font::WHITE,
-            ATTACKER_NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
+            ATTACKER_NAME_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new bitmapBorder(
             21, 38, 58, 64, ATTACKER_PORTRAIT_ID,
-            akHeroTraits[attacker->portrait].m_large_portrait_name, 0x800));
+            akHeroTraits[attacker->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     } else {
         // Count occupied slots except the arrow tower. The plural name
         // depends on the number of stacks, regardless of troop counts.
@@ -91,25 +91,25 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 ? gpCombatManager->Armies[0][bestSlot].sMonInfo.m_plural_name
                 : gpCombatManager->Armies[0][bestSlot].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, ATTACKER_NAME_ID, font::LEFT_JUSTIFIED,
-            0, 8));
+            0, widget::TEXT_WIDGET));
         Widgets.push_back(new iconWidget(
             21, 38, 58, 64, ATTACKER_PORTRAIT_ID, "TwCrPort.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[0][bestSlot].armyType + 2);
     }
 
     Widgets.push_back(new textWidget(
         83, 112, 65, 20, NULL, "smalfont.fnt", font::WHITE,
-        ATTACKER_STATUS_ID, font::RIGHT_JUSTIFIED, 0, 8));
+        ATTACKER_STATUS_ID, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     if (defender) {
         Widgets.push_back(new textWidget(
             266, 37, 115, 20, defender->name, "smalfont.fnt", font::WHITE,
-            DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED, 0, 8));
+            DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
         Widgets.push_back(new bitmapBorder(
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID,
-            akHeroTraits[defender->portrait].m_large_portrait_name, 0x800));
+            akHeroTraits[defender->portrait].m_large_portrait_name, widget::BITMAP_BORDER));
     } else {
         int bestSlot = 0;
         int bestValue = 0;
@@ -134,10 +134,10 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
                 ? gpCombatManager->Armies[1][bestSlot].sMonInfo.m_plural_name
                 : gpCombatManager->Armies[1][bestSlot].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED,
-            0, 8));
+            0, widget::TEXT_WIDGET));
         Widgets.push_back(new iconWidget(
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID, "TwCrPort.def",
-            0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, true, 0, widget::ICON_WIDGET));
         static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[1][bestSlot].armyType + 2);
     }
@@ -145,20 +145,20 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // The empty status label starts one pixel below the defender's name.
     Widgets.push_back(new textWidget(
         266, 38, 115, 20, NULL, "smalfont.fnt", font::WHITE,
-        DEFENDER_STATUS_ID, font::LEFT_JUSTIFIED, 0, 8));
+        DEFENDER_STATUS_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     Widgets.push_back(new textWidget(
         17, 116, 84, 20,
         winning_side == COMBAT_WINNER_LEFT ? (*GameText)[GENERAL_TEXT_VICTORIOUS]
                           : (*GameText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED,
-        0, 8));
+        0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(
         367, 116, 84, 20,
         winning_side == COMBAT_WINNER_RIGHT ? (*GameText)[GENERAL_TEXT_VICTORIOUS]
                           : (*GameText)[GENERAL_TEXT_DEFEATED],
         "smalfont.fnt", font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED,
-        0, 8));
+        0, widget::TEXT_WIDGET));
 
     int videoId;
     if (my_side == winning_side) {
@@ -225,7 +225,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     Widgets.push_back(new textWidget(
         68, 202, 332, 70, gText, "smalfont.fnt", font::WHITE,
-        RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
+        RESULTS_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
     // The display has room for seven types even if more took losses.
     int iTtlDeadArmies[combatManager::NUM_SIDES];
@@ -270,7 +270,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             Widgets.push_back(new textWidget(
                 42, rowY + 10, 384, lossTextHeight, (*GameText)[GENERAL_TEXT_NONE],
                 "smalfont.fnt", font::PRIMARY, BACKGROUND_ID,
-                font::CENTER_JUSTIFIED, 0, 8));
+                font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         int iMaxToShow = min(iTtlDeadArmies[side], 7);
         spacing = 42;
         firstX = (lossRowWidth - spacing * iMaxToShow) / 2 + 11;
@@ -279,20 +279,20 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             Widgets.push_back(new iconWidget(
                 x, rowY, 32, 32, BACKGROUND_ID, "cprsmall.def",
                 iDeadArmyTypes[side][slot] + 2, 0, false, 0,
-                iconWidget::ICON_STYLE_PLAIN));
+                widget::ICON_WIDGET));
             sprintf(cText, "%d", iDeadArmyNumTroops[side][slot]);
             Widgets.push_back(new textWidget(
                 x - 5, rowY + 38, 32, 32, cText, "smalfont.fnt",
-                font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, 8));
+                font::PRIMARY, BACKGROUND_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
         }
     }
 
     Widgets.push_back(new bitmapBorder(
-        384, 506, 66, 32, BACKGROUND_ID, "Box64x30.pcx", 0x800));
+        384, 506, 66, 32, BACKGROUND_ID, "Box64x30.pcx", widget::BITMAP_BORDER));
 
     button* accept = new button(
         385, 507, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     accept->set_hotkey(KEYCODE_ENTER);
     accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);

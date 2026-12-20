@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "advmgr_popup.h"
+#include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
 #include "playercount.h"
@@ -54,7 +55,7 @@ bool InitializeTurnDurationText();
 
 // Scenario information and the selection window share these tables.
 extern const char* TurnDurations[11];
-extern unsigned long difficultyRating[5];
+extern unsigned long difficultyRating[GAME_DIFFICULTY_COUNT];
 
 // One cached map or saved-game header in the selection list.
 struct GameSelectionHeadersStruct {
@@ -76,12 +77,25 @@ public:
     {
         memset(m_title, 0, sizeof(m_title));
         memset(m_description, 0, sizeof(m_description));
-        m_setup.difficulty = 1;
+        m_setup.difficulty = GAME_DIFFICULTY_NORMAL;
     }
 
     bool read(TAbstractFile* infile);
     bool write(TAbstractFile* outfile);
 };
+
+#define NO_PLAYER_SEAT (-1)
+#define NO_NET_PLAYER (-1)
+
+// The arrows step through m_availableHeroes. Clearing the choice
+// restores the map's default, which may itself be a random hero.
+//
+//    m_heroIndex       -1       0     1     2
+//                   default <-> A <-> B <-> C
+//                      ^                    ^
+//                      +--------------------+
+#define DEFAULT_HERO_INDEX (-1)
+#define MAX_AVAILABLE_HEROES 16
 
 // A network player can change seats while keeping the same connection.
 // DeletePlayer clears the network ID, hero, town and seat.
@@ -91,7 +105,7 @@ public:
     TTownType m_townType;
 
     int m_availableHeroesCount;
-    THeroID m_availableHeroes[16];
+    THeroID m_availableHeroes[MAX_AVAILABLE_HEROES];
     int m_startBonusIndex;
 
     int m_playerPos;
@@ -103,12 +117,12 @@ public:
 
     CNetPlayerHandlerPlayer()
     {
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
         m_townType = eTownNeutral;
         m_availableHeroesCount = 0;
         m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
-        m_playerPos = -1;
-        m_netPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_netPos = NO_NET_PLAYER;
         m_handicap = NEW_MAP_HANDICAP_NONE;
         memset(m_availableHeroes, 0, sizeof(m_availableHeroes));
     }
@@ -123,16 +137,16 @@ public:
     void Clear()
     {
         dpid = 0;
-        m_playerPos = -1;
+        m_playerPos = NO_PLAYER_SEAT;
         m_townType = eTownNeutral;
-        m_heroIndex = -1;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 
     void ResetAdvancedOptions()
     {
         m_townType = eTownNeutral;
-        m_playerPos = -1;
-        m_heroIndex = -1;
+        m_playerPos = NO_PLAYER_SEAT;
+        m_heroIndex = DEFAULT_HERO_INDEX;
     }
 };
 

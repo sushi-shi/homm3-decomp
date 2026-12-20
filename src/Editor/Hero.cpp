@@ -24,6 +24,7 @@
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/RawStreamWriteValue.h"
 
 const unsigned int kNumHeroReserved = 16;
@@ -95,7 +96,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
     int numSlots = kNumRoEArtifactSlots + (version >= 27 ? 1 : 0);
     for (int slot = 0; slot < numSlots; slot++) {
         int artifact;
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short value;
             *pIStream >> value;
             artifact = value;
@@ -109,7 +110,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
     }
     for (unsigned int count = readValue<short>(*pIStream); count > 0; count--) {
         int artifact;
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short value;
             *pIStream >> value;
             artifact = value;
@@ -389,7 +390,7 @@ THero::THero(const TObjectType& objType, TPlayer owner)
       _m_bCustomArmy(false), _m_bCustomArtifacts(false), _m_bCustomBiography(false),
       _m_bCustomSpells(false), _m_bCustomPrimarySkills(false), _m_bCustomExperience(false),
       _m_portrait(0), _m_aPrimarySkill(0), _m_experience(0), _m_bGroupedFormation(false),
-      _m_patrolRadius(-1), _m_sex(-1)
+      _m_patrolRadius(MAP_HERO_NO_PATROL), _m_sex(MAP_HERO_DEFAULT_SEX)
 {
 }
 
@@ -469,7 +470,7 @@ void THero::read(TRawIStream* pIStream, int version)
             signed char spell;
             *pIStream >> spell;
             int startingSpell = spell;
-            if (_m_bCustomSpells = startingSpell != -2) {
+            if (_m_bCustomSpells = startingSpell != MAP_HERO_DEFAULT_SPELL) {
                 std::bitset<kNumSpells> spells;
                 if (startingSpell != eSpellNone)
                     spells.set(startingSpell);
@@ -580,7 +581,8 @@ bool THero::isCustomized() const
 {
     return _m_bCustomName || _m_bCustomPortrait || _m_bCustomSecondarySkills || _m_bCustomArmy
            || _m_bCustomArtifacts || _m_bCustomBiography || _m_bCustomSpells || _m_bCustomPrimarySkills
-           || _m_bCustomExperience || _m_bGroupedFormation || _m_patrolRadius != -1 || _m_sex != -1;
+           || _m_bCustomExperience || _m_bGroupedFormation
+           || _m_patrolRadius != MAP_HERO_NO_PATROL || _m_sex != MAP_HERO_DEFAULT_SEX;
 }
 
 void THero::write(TRawOStream* pOStream, int version) const
@@ -645,7 +647,7 @@ void THero::write(TRawOStream* pOStream, int version) const
                 *pOStream << static_cast<signed char>(spell);
             }
         } else {
-            *pOStream << static_cast<signed char>(-2);
+            *pOStream << static_cast<signed char>(MAP_HERO_DEFAULT_SPELL);
         }
     }
     if (version >= GAME_VERSION_SOD) {

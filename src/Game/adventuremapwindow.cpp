@@ -181,10 +181,10 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
-        CheckEndGame(2);
+        CheckEndGame(END_GAME_FORCE_DEFEAT);
     } else if (code.compare(redPillCode)) {
         cheatUsed = true;
-        CheckEndGame(1);
+        CheckEndGame(END_GAME_FORCE_VICTORY);
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
@@ -270,91 +270,91 @@ TAdventureMapWindow::TAdventureMapWindow()
 
     Widgets.reserve(NWIDGETS);
 
-    Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, 1));
+    Widgets.push_back(new border(8, 8, 592, 544, MAP_ID, widget::BORDER));
     MapWidget = Widgets.back();
-    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, 1));
+    Widgets.push_back(new border(630, 26, 144, 144, RADAR_ID, widget::BORDER));
     RadarWidget = Widgets.back();
     Widgets.push_back(new border(605, 389, 188, 182,
-                                 SELECTION_WINDOW_ID, 1));
+                                 SELECTION_WINDOW_ID, widget::BORDER));
 
     button* newButton = new button(
         679, 196, 32, 32, KINGDOM_OVERVIEW_ID,
         "iam002.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_K);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 196, 32, 32, ELEVATION_TOGGLE_ID,
         "iam010.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_U);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 228, 32, 32, QUEST_LOG_ID,
         "iam004.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_Q);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 228, 32, 32, SLEEP_ID,
         "iam005.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_Z);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 260, 32, 32, MOVE_ID,
         "iam006.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_M);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 260, 32, 32, CAST_SPELL_ID,
         "iam007.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_C);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
         "iam008.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 292, 32, 32, SYSTEM_OPTIONS_ID,
         "iam009.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_O);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 324, 64, 32, NEXT_HERO_ID,
         "iam000.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_H);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 356, 64, 32, END_TURN_ID,
         "iam001.def",
-        0, 1, false, 0, 2);
+        0, 1, false, 0, widget::BUTTON);
     newButton->set_hotkey(KEYCODE_E);
     Widgets.push_back(newButton);
 
     Widgets.push_back(new button(
         609, 196, 64, 16, HERO_UP_ID,
         "iam012.def",
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         609, 372, 64, 16, HERO_DOWN_ID,
         "iam013.def",
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     // Portraits and selection markers share the same button positions.
     int buttonWidth;
@@ -376,7 +376,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     widgetId = HERO_0_ID;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroPortraits[i] = new bitmapBorder(
-            buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight, widgetId, NULL, widget::BITMAP_BORDER);
         Widgets.push_back(m_heroPortraits[i]);
         ++widgetId;
         buttonY += rowHeight;
@@ -385,7 +385,8 @@ TAdventureMapWindow::TAdventureMapWindow()
     buttonY = 212;
     for (i = 0; i < NUM_HERO_BUTTONS; ++i) {
         m_heroLocators[i] = new bitmapBorder(
-            buttonX, buttonY, buttonWidth, buttonHeight, HERO_LOCATOR_0_ID + i, NULL, 0x800);
+            buttonX, buttonY, buttonWidth, buttonHeight,
+            HERO_LOCATOR_0_ID + i, NULL, widget::BITMAP_BORDER);
         Widgets.push_back(m_heroLocators[i]);
         buttonY += rowHeight;
     }
@@ -400,7 +401,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "imobil.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -415,7 +416,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "imana.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -423,11 +424,11 @@ TAdventureMapWindow::TAdventureMapWindow()
     Widgets.push_back(new button(
         747, 196, 48, 16, TOWN_UP_ID,
         "iam014.def",
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(
         747, 372, 48, 16, TOWN_DOWN_ID,
         "iam015.def",
-        0, 1, false, 0, 2));
+        0, 1, false, 0, widget::BUTTON));
 
     buttonX = 747;
     buttonY = 212;
@@ -439,7 +440,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(new iconWidget(
             buttonX, buttonY, buttonWidth, buttonHeight, widgetId,
             "itpa.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
         ++widgetId;
         buttonY += rowHeight;
     }
@@ -448,13 +449,13 @@ TAdventureMapWindow::TAdventureMapWindow()
         8, 556, 592, 18, NULL,
         "smalfont.fnt",
         "AdRollvr.pcx",
-        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
+        font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
     Widgets.push_back(RolloverWidget);
 
     ChatTextWidget = new textWidget(
         54, 100, 520, 440, NULL,
         "medfont.fnt",
-        font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, 8);
+        font::CHAT, CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(ChatTextWidget);
 
     chatEdit = new CAdventurMapChatEdit(
@@ -463,7 +464,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         "smalfont.fnt",
         font::WHITE, font::LEFT_JUSTIFIED,
         "AdRollvr.pcx",
-        0, CHAT_EDIT_ID, 0x100, 0, 7, 5);
+        0, CHAT_EDIT_ID, widget::TEXT_ENTRY_WIDGET, 0, 7, 5);
     Widgets.push_back(chatEdit);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
@@ -709,8 +710,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         get_quickview_size(text, &width, &height);
         int dialogX = 608 - width - 16;
         int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
-        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY,
-            -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
         return true;
     }
     }
@@ -769,7 +769,7 @@ bool TAdventureMapWindow::ProcessHover(int hx, int hy)
                     heroID = player->heroes[
                         topHero + hoverID - HERO_LOCATOR_0_ID];
 
-                if (heroID != -1) {
+                if (heroID != eHeroNone) {
                     hero* mapHero = gpGame->GetHero(heroID);
                     sprintf(gText,
                         (*GameText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
@@ -889,7 +889,7 @@ void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
 
         for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
             int heroId = player->heroes[topHero + slot];
-            if (heroId != -1 && !gbAllBlack
+            if (heroId != eHeroNone && !gbAllBlack
                 && heroId == player->currHero) {
                 m_heroLocators[slot]->set_visible(true);
                 m_heroLocators[slot]->SetImage("hpsyyy.pcx");
@@ -958,7 +958,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
 
     if (which < 0) {
         int currentHero = player->currHero;
-        if (currentHero != -1) {
+        if (currentHero != eHeroNone) {
             for (int slot = 0; slot < NUM_HERO_BUTTONS; slot++) {
                 if (currentHero == player->heroes[topHero + slot]) {
                     which = slot;
@@ -974,7 +974,7 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     // Unused.
     // Both icon updates go through BroadcastMessage.
     message msg;
-    if (heroId == -1 || gbAllBlack) {
+    if (heroId == eHeroNone || gbAllBlack) {
         m_heroPortraits[which]->SetImage("hpsxxx.pcx");
         WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -997,14 +997,14 @@ void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
     }
 
     m_heroLocators[which]->set_visible(
-        heroId != -1 && !gbAllBlack
+        heroId != eHeroNone && !gbAllBlack
         && heroId == player->currHero);
 
     if (drawWinSect) {
         DrawWindow(false, HERO_0_ID + which, HERO_0_ID + which);
         DrawWindow(false, HERO_MOVEMENT_0_ID + which, HERO_MOVEMENT_0_ID + which);
         DrawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
-        if (heroId != -1 && !gbAllBlack
+        if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
             m_heroLocators[which]->set_visible(true);
@@ -1065,7 +1065,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
         int heroId = player->heroes[topHero + i];
-        if (heroId != -1 && !gbAllBlack
+        if (heroId != eHeroNone && !gbAllBlack
             && heroId == player->currHero) {
             m_heroLocators[i]->set_visible(true);
             m_heroLocators[i]->SetImage("hpsyyy.pcx");

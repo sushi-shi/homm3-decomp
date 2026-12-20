@@ -144,32 +144,32 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
     Widgets.push_back(new iconWidget(
         384, 17, 32, 32, kSwapRolloverPrimaryIcon0, "pskil32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         384, 53, 32, 32, kSwapRolloverPrimaryIcon1, "pskil32.def",
-        1, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        1, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         384, 89, 32, 32, kSwapRolloverPrimaryIcon2, "pskil32.def",
-        2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        2, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         384, 125, 32, 32, kSwapRolloverPrimaryIcon3, "pskil32.def",
-        3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        3, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new iconWidget(
         67, 45, 32, 32, kSwapRolloverSpecialtyLeft, "un32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         103, 45, 32, 32, kSwapRolloverExperienceLeft, "pskil32.def",
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         139, 45, 32, 32, kSwapRolloverSpellPointsLeft, "pskil32.def",
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         176, 45, 30, 20, kSwapRolloverMoraleLeft, "imrl30.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         212, 45, 30, 20, kSwapRolloverLuckLeft, "ilck30.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         330, 27, 46, 20, NULL, "smalfont.fnt",
@@ -215,19 +215,19 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
     Widgets.push_back(new iconWidget(
         558, 45, 32, 32, kSwapRolloverSpecialtyRight, "un32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         593, 45, 32, 32, kSwapRolloverExperienceRight, "pskil32.def",
-        4, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        4, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         629, 45, 32, 32, kSwapRolloverSpellPointsRight, "pskil32.def",
-        5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        5, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         666, 45, 30, 20, kSwapRolloverMoraleRight, "imrl30.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         702, 45, 30, 20, kSwapRolloverLuckRight, "ilck30.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         424, 26, 46, 20, NULL, "smalfont.fnt",
@@ -280,25 +280,25 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     // starts one pixel to the right and 22 pixels below its icon.
     Widgets.push_back(new iconWidget(
         69, 131, 32, 32, kSwapRolloverLeftArmy0, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         105, 131, 32, 32, kSwapRolloverLeftArmy1, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         141, 131, 32, 32, kSwapRolloverLeftArmy2, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         177, 131, 32, 32, kSwapRolloverLeftArmy3, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         213, 131, 32, 32, kSwapRolloverLeftArmy4, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         249, 131, 32, 32, kSwapRolloverLeftArmy5, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         285, 131, 32, 32, kSwapRolloverLeftArmy6, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         70, 153, 29, 20, NULL, "tiny.fnt",
@@ -331,25 +331,25 @@ TSwapWindow::TSwapWindow(hero* heroes[])
 
     Widgets.push_back(new iconWidget(
         487, 131, 32, 32, kSwapRolloverRightArmy0, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         523, 131, 32, 32, kSwapRolloverRightArmy1, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         559, 131, 32, 32, kSwapRolloverRightArmy2, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         595, 131, 32, 32, kSwapRolloverRightArmy3, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         631, 131, 32, 32, kSwapRolloverRightArmy4, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         667, 131, 32, 32, kSwapRolloverRightArmy5, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         703, 131, 32, 32, kSwapRolloverRightArmy6, "cprsmall.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(
         488, 153, 29, 20, NULL, "tiny.fnt",
@@ -395,357 +395,357 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         174, 180, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotHead, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         233, 392, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotShoulders, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         174, 230, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotNeck, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         48, 219, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotRightHand, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         227, 334, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotLeftHand, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         174, 281, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotTorso, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         96, 219, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotRightRing, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 334, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotLeftRing, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         180, 445, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotFeet, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         48, 293, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         64, 343, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         80, 394, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         96, 445, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         229, 180, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 180, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 226, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 272, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotWarMachine4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 461, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44,
             kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new iconWidget(
         606, 180, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotHead, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         665, 392, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotShoulders, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         606, 230, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotNeck, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         480, 219, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotRightHand, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         659, 334, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotLeftHand, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         606, 281, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotTorso, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         528, 219, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotRightRing, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 334, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotLeftRing, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 445, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotFeet, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         480, 293, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotMisc1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         496, 343, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotMisc2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         512, 394, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotMisc3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         528, 445, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotMisc4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         661, 180, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 180, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 226, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 272, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotWarMachine4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 461, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44,
             kSwapRightArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
 
     // Repeat the positions for the clickable layer above the underlays.
     Widgets.push_back(new iconWidget(
         174, 180, 44, 44, kSwapRolloverLeftArtifact0, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         233, 392, 44, 44, kSwapRolloverLeftArtifact1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         174, 230, 44, 44, kSwapRolloverLeftArtifact2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         48, 219, 44, 44, kSwapRolloverLeftArtifact3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         227, 334, 44, 44, kSwapRolloverLeftArtifact4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         174, 281, 44, 44, kSwapRolloverLeftArtifact5, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         96, 219, 44, 44, kSwapRolloverLeftArtifact6, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 334, 44, 44, kSwapRolloverLeftArtifact7, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         180, 445, 44, 44, kSwapRolloverLeftArtifact8, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         48, 293, 44, 44, kSwapRolloverLeftArtifact9, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         64, 343, 44, 44, kSwapRolloverLeftArtifact10, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         80, 394, 44, 44, kSwapRolloverLeftArtifact11, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         96, 445, 44, 44, kSwapRolloverLeftArtifact12, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         229, 180, 44, 44, kSwapRolloverLeftArtifact13, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 180, 44, 44, kSwapRolloverLeftArtifact14, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 226, 44, 44, kSwapRolloverLeftArtifact15, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 272, 44, 44, kSwapRolloverLeftArtifact16, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         275, 461, 44, 44, kSwapRolloverLeftArtifact17, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44, kSwapRolloverLeftArtifact18, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new iconWidget(
         606, 180, 44, 44, kSwapRolloverRightArtifact0, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         665, 392, 44, 44, kSwapRolloverRightArtifact1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         606, 230, 44, 44, kSwapRolloverRightArtifact2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         480, 219, 44, 44, kSwapRolloverRightArtifact3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         659, 334, 44, 44, kSwapRolloverRightArtifact4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         606, 281, 44, 44, kSwapRolloverRightArtifact5, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         528, 219, 44, 44, kSwapRolloverRightArtifact6, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 334, 44, 44, kSwapRolloverRightArtifact7, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         612, 445, 44, 44, kSwapRolloverRightArtifact8, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         480, 293, 44, 44, kSwapRolloverRightArtifact9, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         496, 343, 44, 44, kSwapRolloverRightArtifact10, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         512, 394, 44, 44, kSwapRolloverRightArtifact11, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         528, 445, 44, 44, kSwapRolloverRightArtifact12, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         661, 180, 44, 44, kSwapRolloverRightArtifact13, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 180, 44, 44, kSwapRolloverRightArtifact14, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 226, 44, 44, kSwapRolloverRightArtifact15, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 272, 44, 44, kSwapRolloverRightArtifact16, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         707, 461, 44, 44, kSwapRolloverRightArtifact17, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     if (gpGame->iGameType == GAME_TYPE_SOD)
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44, kSwapRolloverRightArtifact18, "artifact.def",
-            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+            0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new iconWidget(
         68, 515, 44, 44, kSwapRolloverLeftBackpack0, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         114, 515, 44, 44, kSwapRolloverLeftBackpack1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         160, 515, 44, 44, kSwapRolloverLeftBackpack2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         206, 515, 44, 44, kSwapRolloverLeftBackpack3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         252, 515, 44, 44, kSwapRolloverLeftBackpack4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         500, 515, 44, 44, kSwapRolloverRightBackpack0, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         546, 515, 44, 44, kSwapRolloverRightBackpack1, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         592, 515, 44, 44, kSwapRolloverRightBackpack2, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         638, 515, 44, 44, kSwapRolloverRightBackpack3, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         684, 515, 44, 44, kSwapRolloverRightBackpack4, "artifact.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new iconWidget(
         30, 87, 32, 32, kSwapRolloverLeftSkill0, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         66, 87, 32, 32, kSwapRolloverLeftSkill1, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         102, 87, 32, 32, kSwapRolloverLeftSkill2, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         138, 87, 32, 32, kSwapRolloverLeftSkill3, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         174, 87, 32, 32, kSwapRolloverLeftSkill4, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         210, 87, 32, 32, kSwapRolloverLeftSkill5, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         246, 87, 32, 32, kSwapRolloverLeftSkill6, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         282, 87, 32, 32, kSwapRolloverLeftSkill7, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         484, 87, 32, 32, kSwapRolloverRightSkill0, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         520, 87, 32, 32, kSwapRolloverRightSkill1, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         556, 87, 32, 32, kSwapRolloverRightSkill2, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         592, 87, 32, 32, kSwapRolloverRightSkill3, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         628, 87, 32, 32, kSwapRolloverRightSkill4, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         664, 87, 32, 32, kSwapRolloverRightSkill5, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         700, 87, 32, 32, kSwapRolloverRightSkill6, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
     Widgets.push_back(new iconWidget(
         736, 87, 32, 32, kSwapRolloverRightSkill7, "secsk32.def",
-        0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        0, 0, false, 0, widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(
         4, 578, 724, 18, kSwapStatusBar, "TStatBar.pcx", widget::BITMAP_BORDER));
@@ -1006,7 +1006,8 @@ int swapManager::Open(int newPriority)
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0
                           + hero * kNumSecSkillsPerHero + skillIndex;
-                msg.extra = 3 * skill + m_heroes[hero]->SSLevel[skill] + 2;
+                msg.extra = (skill + 1) * kNumMasteries
+                    + m_heroes[hero]->SSLevel[skill] - 1;
                 m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1354,9 +1355,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 if (old_artifact.type == eArtifactSpellbook) {
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                        NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+                                 NORMAL_DIALOG_POPUP, -1, 28);
                 } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
@@ -1388,8 +1388,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             } else if (slot == eArtifactSlotSpellbook
                        || slot == eArtifactSlotWarMachine4) {
                 NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
-                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
-                             -1, 0);
+                             NORMAL_DIALOG_DEFAULT);
             } else if (CanModHero(side)) {
                 holding_artifact = old_artifact;
                 ourHero->remove_artifact(slot);
@@ -1410,9 +1409,8 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
             && gpGame->sCampaign.getCurrentCampaign() == CAMPAIGN_AB
             && gpGame->sCampaign.get_scenario_id() == ARMAGEDDONS_BLADE_MAP
             && ourHero->id != eHeroGelu) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY],
+                         NORMAL_DIALOG_DEFAULT);
         } else if (old_artifact.type == eArtifactNone) {
             ourHero->equip_artifact(holding_artifact, slot);
             if (gpGame->iGameType >= GAME_TYPE_SOD)
@@ -1466,7 +1464,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
                     ->get_backpack_error(
                         holding_artifact.type)
                     .c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
             return;
         }
         holding_artifact.type = eArtifactNone;
@@ -1606,9 +1604,8 @@ int swapManager::Main(message& msg)
                                 ? NORMAL_DIALOG_POPUP
                                 : NORMAL_DIALOG_DEFAULT,
                             -1, -1, RES_SECONDARY_SKILL,
-                            3 * skill + m_heroes[skillHero]->SSLevel[skill]
-                                + 2,
-                            -1, 0, -1, 0, -1, 0);
+                            (skill + 1) * kNumMasteries
+                                + m_heroes[skillHero]->SSLevel[skill] - 1);
                     }
                     break;
 
@@ -1803,8 +1800,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1819,8 +1815,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1833,8 +1828,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1867,8 +1861,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1883,8 +1876,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1897,8 +1889,7 @@ int swapManager::Main(message& msg)
                             gText,
                             rightMouse
                                 ? NORMAL_DIALOG_POPUP
-                                : NORMAL_DIALOG_DEFAULT,
-                            -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                : NORMAL_DIALOG_DEFAULT);
                     }
                     break;
 
@@ -1935,9 +1926,7 @@ int swapManager::Main(message& msg)
                 case kSwapSplitLeft:
                 case kSwapSplitRight:
                     if (rightMouse)
-                        NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0,
-                                     -1, 0, -1, 0, -1, 0);
+                        NormalDialog(cHeroScreen[32], NORMAL_DIALOG_POPUP);
                     break;
                 }
 

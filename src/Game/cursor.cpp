@@ -516,7 +516,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 } else {
                     StopCursor(true);
                     cursorVisible = false;
-                    FizzleCenter(0);
+                    FizzleCenter(FIZZLE_SOUND_KILL_FADE);
                 }
             }
             break;
@@ -939,9 +939,9 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
     sprintf(gText, (*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             gpGame->GetPlayerName(change->m_playerPos));
-    NormalDialog(gText,
-        NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, change->m_playerPos,
-                 -1, -1, -1, 5000, -1, 0);
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+                 RES_COLOR, change->m_playerPos, const_no_resource, -1,
+                 NORMAL_DIALOG_NO_SPECIAL, PLAYER_DEFEATED_TIMEOUT_MS);
 }
 
 void advManager::OnClaimGenerator(CMapChange* pMapChange)

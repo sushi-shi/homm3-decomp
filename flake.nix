@@ -72,18 +72,13 @@
         export WINEDLLOVERRIDES="''${WINEDLLOVERRIDES:-mscoree,mshtml=}"
       '';
 
-      # A command run in the root of the source tree with the user's own
-      # executables; `text` configures and builds.
-      command = name: usage: text: pkgs.writeShellApplication {
+      # A command run in the root of the source tree; `text` configures and
+      # builds.
+      command = name: text: pkgs.writeShellApplication {
         inherit name;
         runtimeInputs = tools;
         text = ''
-          if [ "$#" -lt 1 ] || [ ! -f "$1" ]; then
-            echo "usage: ${usage}" >&2
-            echo "Run it in the source tree, with your own English GOG Complete executables." >&2
-            exit 2
-          fi
-          if [ ! -f CMakeLists.txt ] || [ ! -d src/Game ]; then
+          if [ ! -f CMakeLists.txt ] || [ ! -f tools/retail_inputs.py ] || [ ! -d src/Game ]; then
             echo "${name}: run this in the root of the source tree" >&2
             exit 2
           fi
@@ -97,24 +92,68 @@
         '';
       };
 
-      # The game into build/, and both editors when their executables follow.
-      build = command "homm3-build"
-        "nix run . -- /path/to/HEROES3.EXE [/path/to/h3maped.exe /path/to/h3ccmped.exe]" ''
-          options=(-DHOMM3_GAME_EXE="$(realpath "$1")")
-          targets=(--target Heroes3)
-          built=build/src/Game/H3ERA.EXE
-          if [ "$#" -eq 3 ]; then
-            options+=(-DHOMM3_H3MAPED_EXE="$(realpath "$2")" -DHOMM3_H3CCMPED_EXE="$(realpath "$3")")
-            targets=()
-            built="$built build/src/Editor/h3maped.exe build/src/CampaignEditor/h3ccmped.exe"
-          elif [ "$#" -ne 1 ]; then
-            echo "homm3-build: give the game alone or with both editors" >&2
-            exit 2
+      # The programs the arguments name into build/: each argument is a
+      # program (game, h3maped, h3ccmped, or all three) built with
+      # placeholder pictures, or your own executable of one, whose pictures
+      # it is built with. No argument builds the game.
+      build = command "homm3-build" ''
+          names="game, h3maped, h3ccmped or all"
+          declare -A exe=()
+          check=ON
+          if [ "$#" -eq 0 ]; then
+            set -- game
           fi
+          for argument in "$@"; do
+            case "$argument" in
+              -h | --help)
+                echo "usage: nix run . -- [game | h3maped | h3ccmped | all | /path/to/executable]..."
+                exit 0 ;;
+              all) keys=(game h3maped h3ccmped) ;;
+              game | heroes3 | HEROES3) keys=(game) ;;
+              h3maped | maped | mapeditor) keys=(h3maped) ;;
+              h3ccmped | ccmped | campaigneditor) keys=(h3ccmped) ;;
+              *)
+                if [ ! -f "$argument" ]; then
+                  echo "homm3-build: $argument is neither a program ($names) nor a file" >&2
+                  exit 2
+                fi
+                found=$(python3 tools/retail_inputs.py --identify "$argument")
+                key=''${found% *}
+                if [ -n "''${exe[$key]:-}" ]; then
+                  echo "homm3-build: two executables of $key: ''${exe[$key]} and $argument" >&2
+                  exit 2
+                fi
+                exe[$key]=$(realpath "$argument")
+                if [ "''${found#* }" != pinned ]; then
+                  check=OFF
+                fi
+                continue ;;
+            esac
+            for key in "''${keys[@]}"; do
+              exe[$key]=''${exe[$key]:-}
+            done
+          done
+          options=(-DHOMM3_CHECK_EXECUTABLES="$check")
+          targets=()
+          built=()
+          for key in game h3maped h3ccmped; do
+            options+=("-DHOMM3_''${key^^}_EXE=''${exe[$key]:-}")
+            if [ -v "exe[$key]" ]; then
+              case $key in
+                game) targets+=(Heroes3); built+=(build/src/Game/H3ERA.EXE) ;;
+                h3maped) targets+=(MapEditor); built+=(build/src/Editor/h3maped.exe) ;;
+                h3ccmped) targets+=(CampaignEditor)
+                          built+=(build/src/CampaignEditor/h3ccmped.exe) ;;
+              esac
+              if [ -z "''${exe[$key]}" ]; then
+                built[-1]+=" (placeholder pictures)"
+              fi
+            fi
+          done
           cmake -S . -B build -G Ninja "''${toolchains[@]}" "''${options[@]}"
-          cmake --build build "''${targets[@]}"
+          cmake --build build --target "''${targets[@]}"
           wineserver -k >/dev/null 2>&1 || true
-          echo "Built $built"
+          printf 'Built %s\n' "''${built[@]}"
         '';
 
     in {

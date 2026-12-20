@@ -11,6 +11,7 @@
 #include "command.h"
 #include "findpath.h"
 #include "font.h"
+#include "difficulty.h"
 #include "game.h"
 #include "gametypewindow.h"
 #include "hero.h"
@@ -56,14 +57,14 @@ tilePoint normalDirTable[MAP_DIRECTION_COUNT] = {
 
 // Rows run from Easy to Impossible. The columns are wood, mercury,
 // ore, sulfur, crystal, gems and gold.
-int gInitResourcesHuman[5][NUM_RESOURCES] = {
+int gInitResourcesHuman[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 30, 15, 30, 15, 15, 15, 30000 },
     { 20, 10, 20, 10, 10, 10, 20000 },
     { 15, 7, 15, 7, 7, 7, 15000 },
     { 10, 4, 10, 4, 4, 4, 10000 },
     { 0, 0, 0, 0, 0, 0, 0 }
 };
-int gInitResourcesComputer[5][NUM_RESOURCES] = {
+int gInitResourcesComputer[GAME_DIFFICULTY_COUNT][NUM_RESOURCES] = {
     { 5, 2, 5, 2, 2, 2, 5000 },
     { 10, 4, 10, 4, 4, 4, 7500 },
     { 15, 7, 15, 7, 7, 7, 10000 },
@@ -153,8 +154,8 @@ float fCreatureEfficency[11] = {
 
 // PuzzleDraw sets this for the duration of CompleteDraw.
 int gbDrawingPuzzle = 0;
-int MAP_WIDTH = 72;
-int MAP_HEIGHT = 72;
+int MAP_WIDTH = MAP_DIMENSION_MEDIUM;
+int MAP_HEIGHT = MAP_DIMENSION_MEDIUM;
 unsigned short* mapExtra = NULL;
 int gbClosingApp = 0;
 bool gbForegroundApp = true;
@@ -167,12 +168,15 @@ font* medFont = NULL;
 font* bigFont = NULL;
 font* caligFont = NULL;
 int gbAllowTextEntryEscape = 1;
-int giCycleType = 0;
+int giCycleType = COLOR_CYCLE_NORMAL;
 // InterpretCommandLine resets giScreenScroll and gbUseWaveout. Neither setting is read.
 int giScreenScroll = 1;
 int gbSendMouseMoveMessages = 0;
 // Never read. Map widths in tiles, S through XL.
-unsigned char giMapSizes[4] = { 36, 72, 108, 144 };
+unsigned char giMapSizes[4] = {
+    MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
+    MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
+};
 int gbDontTryRedbook = 0;
 int gbDontTryMIDI = 0;
 int gbDontTryDigital = 0;
@@ -237,7 +241,7 @@ int gbRemoteGameOpen;
 // PerMonth records the effect here and the creature in giMonthTypeExtra.
 int giMonthType;
 char gcRegCDRomPath[350];
-unsigned long glTimers[10];
+unsigned long glTimers[GLOBAL_TIMER_COUNT];
 int bShowIt;
 
 std::bitset<48> puzzlePiecesRemoved;  // TPuzzleWindow::PUZZLE_PIECE_COUNT
