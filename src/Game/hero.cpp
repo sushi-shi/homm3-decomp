@@ -5365,6 +5365,9 @@ void hero::applyCreatureStatBonuses(int creatureType,
             || (specialty != eCreatureBallista
                 && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
             if (ability.m_type == eHeroAbilityCreature) {
+                // A tier-3 specialist gets another 5 percent every three
+                // hero levels. With base Attack 8, the bonus rounds up
+                // from 0.8 to 1 at level 8 and from 1.2 to 2 at level 9.
                 double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(
                     traits->attackSkill

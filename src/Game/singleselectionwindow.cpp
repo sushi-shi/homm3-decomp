@@ -4661,6 +4661,8 @@ bool TSingleSelectionWindow::make_random_map(const char* name)
     }
 
     int waterContent = m_waterContent;
+    // Weak, Normal and Strong (0, 1, 2) adjust the generator's default
+    // by -1, 0 and +1. Random (-1) becomes -2 until the draw.
     int monsterStrength = m_monsterStrength - 1;
     if (monsterStrength == -2)
         monsterStrength = rand() % 3 - 1;

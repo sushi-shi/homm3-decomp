@@ -487,6 +487,8 @@ bool combatManager::CheckSetMouseDirection(int x, int y, int hex)
 
     // Mouse sectors around the target T. Sectors 0 and 1 share the
     // northeast neighbor, 2 and 3 the east neighbor, and so on.
+    // The slope is |dx| / |dy|, so the two cutoffs approximate
+    // the tangents of 30 and 60 degrees from vertical.
     //
     //           11   0
     //        10         1

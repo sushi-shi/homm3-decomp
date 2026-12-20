@@ -302,6 +302,9 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
 
 // A shooter can act at range from the start. Tactics shortens the
 // approach for other stacks by two hexes per level of advantage.
+// With no walls or Tactics, a speed-7 stack spends two full rounds
+// covering 14 hexes and joins the charge in round 3. At speed 8
+// it joins in round 2.
 type_speed_catagory type_AI_combat_data::get_catagory(
     TCreatureType creature,
     long speed) const
@@ -819,6 +822,9 @@ long type_AI_combat_data::inflict_catagory_damage(long damage,
     return damage;
 }
 
+// Each stack takes its share of the remaining damage. Three stacks
+// of equal value split 10 points as 10 / 3 = 3, then 7 / 2 = 3,
+// leaving 4 for the last stack.
 long type_AI_combat_data::inflict_melee_damage(long damage, long start, long speed_limit)
 {
     unsigned i;
@@ -1027,6 +1033,8 @@ void type_AI_combat_data::simulate_combat(type_AI_combat_data& defender)
         bool theyMelee = defender.choose_melee(
             *this, (type_speed_catagory)round);
         cast_spells(defender, (type_speed_catagory)round);
+        // When only we charge, our slower stacks sit out and our shooters
+        // still fire. If the defender charges, everyone fights in melee.
         if (weMelee) {
             if (theyMelee)
                 do_melee_combat(defender);

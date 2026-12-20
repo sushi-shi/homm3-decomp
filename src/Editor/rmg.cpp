@@ -7241,9 +7241,10 @@ type_2d_point type_random_map::traceBranchEnd(type_2d_point from, type_2d_point 
 // every cell (clear_point). Every displaced midpoint of a piece at least 8
 // long sends a side branch out both ways along the perpendicular; when the
 // pieces are done, each branch is run out to the nearest path or the map's
-// edge (traceBranchEnd) and, if longer than 5, drawn the same way. At the
-// end water and rock are paths, and every cell still asking for an
-// obstacle takes the path reservation off its neighbours (mark_obstacle).
+// edge (traceBranchEnd) and drawn the same way if its ends are at least
+// 5 cells apart. At the end water and rock are paths, and every cell still
+// asking for an obstacle takes the path reservation off its neighbours
+// (mark_obstacle).
 //
 //     # # # # # # # # # # # # # #      # obstacle requests
 //     # . . # # # # # # # . # # #      . the carved paths: the seed line
@@ -8186,8 +8187,9 @@ static int countRmgOccupiedCells(const TObjectType* prototype)
 //     (g_rmgMapCountLimits);
 //   - its value here (get_value) is within the range, and a prototype of it
 //     suits the zone's terrain (and, if a position is given, fits there);
-//   - when compact, its value per occupied cell is within three quarters of
-//     the best so far, a better one dropping the others.
+//   - when compact, its value per occupied cell is at least three
+//     quarters of bestValuePerCell (rounded down). A value whose three
+//     quarters (rounded down) beat bestValuePerCell starts the list over.
 //
 // One is drawn with its weight (see type_treasure_def).
 type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone,
@@ -8232,6 +8234,13 @@ type_object* type_random_map_generator::createTreasureObject(type_map_zone* zone
             && m_map.isPlacementBlocked(candidate, position, zoneIndex, RMG_REJECT_OBSTACLE_ENTRANCES))
             continue;
         if (compact) {
+            // 120 beats 100 but leaves the cutoff at 75, so 80 still
+            // qualifies. At 140 the old best falls short of 105 and
+            // the list starts over.
+            //
+            //    valuePerCell       100   120    80   140
+            //    bestValuePerCell   100   100   100   140
+            //    choices left         1     2     3     1
             occupied = countRmgOccupiedCells(candidate->m_prototype);
             valuePerCell = objectValue / occupied;
             if (valuePerCell < 3 * bestValuePerCell / 4)

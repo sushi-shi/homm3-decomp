@@ -114,7 +114,7 @@
     <ClCompile Include="dpnetwin.cpp" />
     <ClCompile Include="drawing.cpp" />
     <ClCompile Include="dxplay.cpp">
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'"></ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">%(ForcedIncludeFiles);iostream.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="error.cpp" />
     <ClCompile Include="event_record.cpp" />

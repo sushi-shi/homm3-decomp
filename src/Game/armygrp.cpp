@@ -920,6 +920,12 @@ long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
     return damage;
 }
 
+// A full army can make room for a new type by combining two
+// matching stacks. Retry the same incoming stack in the free slot.
+//
+//    bringing in G     A B C A D E F  ->  A B C . D E F  ->  A B C G D E F
+//
+// Both armies keep their original slots until every stack fits.
 bool armyGroup::Merge(armyGroup* ag)
 {
     int i;
@@ -988,6 +994,9 @@ bool armyGroup::Merge(armyGroup* ag)
     return true;
 }
 
+// Each pass picks the largest gain in army value. If the army is
+// full and its weakest stack is worth 60, adding 50 to an existing
+// stack beats swapping in a new type worth 100 (a gain of 40).
 void armyGroup::merge_armies(armyGroup& source)
 {
     int i;

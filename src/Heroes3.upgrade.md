@@ -82,8 +82,8 @@ Configurations: `Release|Win32` (was "Heroes3 - Win32 Release")
 
 ### Per-file settings
 
-- `# ADD CPP /YX; # SUBTRACT CPP /FI"string"`: ForcedIncludeFiles (empty), replacing the project's list (14 files: .\campaign.cpp, .\dxplay.cpp, .\gzfile.cpp, ..\Editor\objecttype.cpp, .\objnames.cpp, ..\Editor\random_object_placer.cpp, ..\ResourceManager\resourcemanager.cpp, ..\Editor\rmg.cpp, ..\Editor\rmg_river.cpp, ..\Editor\rmg_road.cpp, ..\Editor\rmg_support.cpp, ..\Editor\rmg_terrain.cpp, ..\Editor\rmg_voronoi.cpp, .\tiles.cpp)
-- `# ADD CPP /FI"iostream.h" /YX`: ForcedIncludeFiles %(ForcedIncludeFiles);iostream.h (1 file: ..\ResourceManager\cspriteframe.cpp)
+- `# ADD CPP /YX; # SUBTRACT CPP /FI"string"`: ForcedIncludeFiles (empty), replacing the project's list (13 files: .\campaign.cpp, .\gzfile.cpp, ..\Editor\objecttype.cpp, .\objnames.cpp, ..\Editor\random_object_placer.cpp, ..\ResourceManager\resourcemanager.cpp, ..\Editor\rmg.cpp, ..\Editor\rmg_river.cpp, ..\Editor\rmg_road.cpp, ..\Editor\rmg_support.cpp, ..\Editor\rmg_terrain.cpp, ..\Editor\rmg_voronoi.cpp, .\tiles.cpp)
+- `# ADD CPP /FI"iostream.h" /YX`: ForcedIncludeFiles %(ForcedIncludeFiles);iostream.h (2 files: ..\ResourceManager\cspriteframe.cpp, .\dxplay.cpp)
 - `# ADD CPP /FI"iostream.h"`: ForcedIncludeFiles %(ForcedIncludeFiles);iostream.h (1 file: .\herodefs.cpp)
 
 ### Other

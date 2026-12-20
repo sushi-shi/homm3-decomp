@@ -2343,6 +2343,12 @@ long army::getEstimatedDamage(const army* target, long amount,
     return damage;
 }
 
+// A lucky shot with Attack four points above Defense gets two
+// bonuses on the same roll. A wall and long range each halve the sum.
+// A hero's Archery would add a third bonus before the halving.
+//
+//    (100 + 100 + 20) / 2 / 2 = 55
+//    base  luck   +4  wall  range
 long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
                          bool simulated, long distance,
                          long* fire_damage) const

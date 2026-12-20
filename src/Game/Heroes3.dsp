@@ -242,8 +242,7 @@ SOURCE=.\drawing.cpp
 # Begin Source File
 
 SOURCE=.\dxplay.cpp
-# ADD CPP /YX
-# SUBTRACT CPP /FI"string"
+# ADD CPP /FI"iostream.h" /YX
 # End Source File
 # Begin Source File
 

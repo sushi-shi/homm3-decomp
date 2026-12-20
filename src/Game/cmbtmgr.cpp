@@ -1926,6 +1926,12 @@ void combatManager::ResetHitByCreature()
     }
 }
 
+// The anchor ranges from hex 18 (row 1, column 1) to hex 168
+// (row 9, column 15). The shape itself must leave two playable
+// columns clear on each flank.
+//
+//    column   0  1  2  3 ... 13 14 15 16
+//             |  .  .  # ...  #  .  .  |   # allowed, | hidden
 bool combatManager::place_obstacle(int obstacle_id)
 {
     const TObstacleInfo* const shape = &ObstacleInfo[obstacle_id];

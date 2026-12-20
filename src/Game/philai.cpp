@@ -657,6 +657,15 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         maxDistance = 32000;
 
     if (current_hero->patrolX != hero::kPatrolNone) {
+        // Each retry can double maxDistance up to maximumDistance.
+        // On patrol, allow 200 movement points per horizontal or
+        // vertical step to the farthest tile.
+        //
+        //        .        P patrol center, radius 2
+        //      . . .      H hero one step east
+        //    F . P H .    F far edge, three steps from H
+        //      . . .      limit = (1 + 2) * 200 = 600
+        //        .
         maximumDistance =
             (abs(current_hero->mapX - current_hero->patrolX)
              + abs(current_hero->mapY - current_hero->patrolY)
@@ -1517,6 +1526,16 @@ long type_spellvalue::get_mass_damage_spell_value(SpellID spell, TSkillMastery m
     return value;
 }
 
+// Four casts lasting four rounds each give 16 rounds to spend.
+// A single-target spell gets two full sets of seven, starting with
+// the most valuable stacks. Here all three stacks are eligible.
+//
+//    rounds credited     best stack    next    last
+//    single target           7           7       0
+//    whole army              7           7       7
+//
+// At seven rounds an AI value of 20 gives a fifth of the stack's
+// value (7 * 20 / 700).
 long type_spellvalue::get_enchantment_value(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
@@ -2131,6 +2150,14 @@ static int ValueOfLeanTo(NewmapCell* cell, playerData* player)
     return 3 * player->ai.average_resource_value;
 }
 
+// AI_value_of_combat gives -1000000000 for a defeat. At -500000000
+// or worse, skip the rest of the valuation unless the player has no
+// towns. Then even two predicted defeats can leave a gain.
+//
+//    town bonus                            +5000000
+//    garrison fight                        -2500000
+//    visiting hero (value_of_hero_event)   -1250000
+//    before income and other bonuses       +1250000
 static long value_of_enemy_town(const hero* current_hero, const town* enemy_town, short move_cost, NewmapCell* cell)
 {
     long townValue = 0;

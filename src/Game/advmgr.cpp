@@ -4609,6 +4609,18 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         else
             iCloudType = GetCloudLookup(srcX, srcY, z);
         if (iCloudType == 0) {
+            // The adventure map and View World pick the same star tile
+            // at a given location. Multiplying 0..3 by 85 gives 00,
+            // 55, AA, FF in hex. Take bits 6 and 7 of the XOR.
+            //
+            //      x   0  1  2  3
+            //    y 0   0  1  2  3
+            //      1   1  0  3  2
+            //      2   2  3  0  1
+            //      3   3  2  1  0
+            //
+            // Past the fourth tile the table does not simply repeat:
+            // x = 7, y = 0 gives 1.
             int tile_id = ((srcX * 85 ^ srcY * 85) / 64) & 3;
             starTileset->DrawShroudTile(
                 tile_id, tilex, tiley, tilew, tileh,
