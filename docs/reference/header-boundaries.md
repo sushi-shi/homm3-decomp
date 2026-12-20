@@ -36,8 +36,8 @@ prefix of some files more closely than others.
 | --- | ---: | --- | --- |
 | Ordinary game sources | 129 | `/FIstring /YXstring` | the common prefix, `<string>` |
 | `herodefs` | 1 | the same, then `/FIiostream.h` | the common prefix, then the classic stream declarations |
-| `cspriteframe` | 1 | `/FIstring /FIiostream.h /YX` | its own standard headers through `<limits>` and `<string.h>` |
-| Seven generator units, `objecttype`, `objnames`, `dxplay`, `resourcemanager`, `campaign`, `gzfile`, `tiles` | 14 | `/YX` | each file's own leading includes |
+| `cspriteframe`, `dxplay` | 2 | `/FIstring /FIiostream.h /YX` | their own standard headers (the sprite decoder's through `<limits>` and `<string.h>`) |
+| Seven generator units, `objecttype`, `objnames`, `resourcemanager`, `campaign`, `gzfile`, `tiles` | 13 | `/YX` | each file's own leading includes |
 
 ### One `.pch`, written in project order
 
