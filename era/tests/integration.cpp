@@ -23,6 +23,8 @@
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "era_events.h"
+#include "era_achievements.h"
+#include "cmbtmgr.h"
 #include "csprite.h"
 #include "era_shop.h"
 #include "recruit.h"
@@ -1410,6 +1412,55 @@ static void checkBounties()
     gpGame->playerDead[slot] = true;
 }
 
+static void checkAchievements()
+{
+    hero* who = gpGame->GetHero(eHeroGem);
+    who->initialize(eHeroGem);
+    who->playerOwner = 0;
+    int knowledge = who->GetPrimarySkill(ePriSkillKnowledge);
+    for (int i = 0; i < 3; ++i) {
+        check(Era::treasure(who, 1500) == 1500, "chest bonus starts with the fourth chest");
+        Era::achieve(who, Era::TreasureHunter, false);
+        Era::achieve(who, Era::WisdomSeeker, false);
+    }
+    check(Era::treasure(who, 1500) == 2000 && Era::treasure(who, 6500) == 7000 &&
+          who->GetPrimarySkill(ePriSkillKnowledge) == knowledge+1, "treasure hunter and wisdom seeker");
+    Era::achieve(who, Era::TreasureHunter, false, 40);
+    check(Era::treasure(who, 2000) == 6500 && Era::treasure(who, 5000) == 7500, "chest limits");
+    Era::achieve(who, Era::Collector, false, 20);
+    check(Era::extraResources(who, GOLD) == 100 && Era::extraResources(who, WOOD) == 1, "collector uses gold units");
+    int cash = gpGame->player[0].resources[GOLD];
+    Era::inspectMine(who, GOLD, false);
+    Era::inspectMine(who, GOLD, false);
+    Era::inspectMine(who, GOLD, false);
+    check(gpGame->player[0].resources[GOLD] == cash+1000, "inspector pays using the preceding rank");
+    gpGame->player[0].resources[GOLD] = cash;
+    int speed = who->GetMobility(false);
+    Era::achieve(who, Era::Courier, false);
+    check(who->GetMobility(false) == speed+200, "courier land movement");
+    Era::defeatedMonsters(who, eCreaturePikeman, 40000, false);
+    check(Era::merit(who, Era::Punisher) > 0 && !Era::merit(who, Era::Ruffian),
+          "neutral fight value charged to the appropriate faction");
+    Era::achieve(who, Era::Dragonbane, false, 3);
+    combatManager* battle = new combatManager;
+    battle->Heroes[0] = who;
+    battle->Heroes[1] = NULL;
+    battle->numArmies[0] = 0;
+    battle->numArmies[1] = 1;
+    army& dragon = battle->Armies[1][0];
+    dragon.armyType = eCreatureRedDragon;
+    dragon.numTroops = 5;
+    dragon.sMonInfo = akCreatureTypeTraits[dragon.armyType];
+    dragon.origSpeed = dragon.sMonInfo.speed;
+    const int normalSpeed = dragon.sMonInfo.speed;
+    const int defense = dragon.sMonInfo.defenseSkill;
+    Era::battleMerits(*battle, type_point(21, 21, 0));
+    check(dragon.sMonInfo.speed == normalSpeed-3 && dragon.origSpeed == normalSpeed-3 &&
+          dragon.sMonInfo.defenseSkill == defense-3, "dragonbane battle modifiers");
+    delete battle;
+    who->playerOwner = -1;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1488,6 +1539,7 @@ int __cdecl main()
     checkInteractions(data);
     checkMapRules(data);
     if (data) checkRandomRules();
+    if (data) checkAchievements();
     if (data) checkMortality();
     if (data) checkBounties();
     {

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_achievements.h"
 #include "era_classes.h"
 #include "era_ranks.h"
 #include "era_sites.h"
@@ -3042,6 +3043,8 @@ int THeroScreenWindow::WindowHandler(message& msg)
                 break;
 
             case PORTRAIT_ID:
+                if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(g_currentHero))
+                    break;
                 if (!rightMouse && Era::rankControl(g_currentHero, -1, false))
                     break;
                 if (holding_artifact.type == eArtifactNone)
@@ -5079,7 +5082,7 @@ int hero::GetMobility(bool sea_movement) const
         if (gpGame->player[playerOwner].personality == AI_PERSONALITY_EXPLORER)
             mobility += 50;
     }
-    return mobility + Era::packMobility(this, sea_movement);
+    return mobility + Era::packMobility(this, sea_movement) + Era::merit(this, Era::Courier);
 }
 
 int hero::GetMobility() const

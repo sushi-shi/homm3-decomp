@@ -1293,6 +1293,33 @@ def bounties(vm, ref, rng, cases):
             assert r.payment == 750
 
 
+def achievements(vm, ref, rng, cases):
+    script = ref.script("es_achievements")
+    effects = {int(i): int(v) for i, v in re.findall(r"VRx3&x1=(\d+):S(\d+) \*x2;", script)}
+    assert len(effects) == 15 and "VRy1:S20000;" in script and "VRy1:*2;" in script
+    intervals = (3, 5, 1, 3, 3, 2, 20000, 20000, 20000, 1, 1, 1, 2, 2, 3)
+    with vm.profile("es_achievements"):
+        for i, interval in enumerate(intervals):
+            targets = [interval * (2**j if 6 <= i <= 8 else j+1) for j in range(9)]
+            for n in range(1, max(10, cases//8)+1):
+                progress = targets[n-1]-1 if n <= 9 else rng.randint(0, targets[-1])
+                gain = 1 if n <= 9 else rng.randint(-1 if i == 10 else 0, interval)
+                roll, human, level = rng.randrange(100), rng.randrange(2), rng.randrange(5)
+                e = records["Achievement"](i, b"Catherine", progress, gain, human, level, roll, 1)
+                r = vm.send("Achievement", e)
+                before = sum(progress >= target for target in targets)
+                rank = sum(progress + gain >= target for target in targets)
+                assert r.rank == rank and r.increase == (rank > before)
+                assert r.progress == max(0, min(progress+gain, targets[-1]))
+                active = min(9, before + (level if before and not human else 0))
+                effect = effects[i] * (0 if not human and 6 <= i <= 8 else active)
+                assert r.effect == effect and bool(r.title) and b"@Effect@" not in r.message
+                if i == 1:
+                    assert r.extra == (active//4 + int(roll//25 < active%4))
+                if i >= 10:
+                    assert r.trigger == (roll < effect)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1339,6 +1366,7 @@ def main():
         third_class(vm, ref, rng, args.cases)
         rebirth(vm, ref, rng, args.cases)
         bounties(vm, ref, rng, args.cases)
+        achievements(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

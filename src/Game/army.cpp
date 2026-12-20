@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_achievements.h"
 #include "era_magic.h"
 #include "era_ranks.h"
 #include "va.h"
@@ -1103,6 +1104,8 @@ void army::range_attack(army* armyToAttack)
             WaitSample(SHOOT_SAMPLE);
     }
     Era::afterHit(this, armyToAttack, true, previousHp > 0 ? previousHp : 0, false);
+    if (armyType == eCreatureArrowTower)
+        Era::towerHit(armyToAttack);
 }
 
 // Turn to face the target, fire, then restore the original facing.

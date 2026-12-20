@@ -126,6 +126,11 @@ resources in Data. The game keeps its existing portraits when unavailable.
   a choice between recruitment and a gold reward if a hero slot and the
   original map square are free. The bounty expires on taking a town.
 
+- `es_achievements` adds fifteen hero achievements. Right-click a portrait
+  on the hero or exchange screen to see progress, effects and the hero's
+  biography. An achievement starts helping on the next visit. The first
+  treasure and collector ranks require three chests and five piles.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its
@@ -137,6 +142,12 @@ representable range of 1 to 4,095. Size-limited Cities credits excess AI
 recruits to Peons when both are active, fixing a self-comparison and a
 stale income key. A released stack grants the stated experience even if
 the releasing hero already commands that creature.
+
+Achievement rewards follow the script thresholds and the active hero's
+own rank. The Witcher affects enemies, the Slayer cancels the attack
+including its approach, and the siege bonus grants one extra catapult
+action per round. Quick AI simulation can award ranks, but uses the
+game's aggregate combat model for the battle itself.
 
 Starting a Tyrant game adds an AI only if there is both a free computer
 seat and a neutral town. Captured garrisons keep their troops. Hidden

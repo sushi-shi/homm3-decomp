@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
@@ -1600,6 +1601,8 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverHeroLeft:
+                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[0]))
+                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsLeftHero() && m_givingToAlly)
                     {
@@ -1611,6 +1614,8 @@ int swapManager::Main(message& msg)
                     break;
 
                 case kSwapRolloverHeroRight:
+                    if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(m_heroes[1]))
+                        break;
                     if (holding_artifact.type == eArtifactNone
                         && IsRightHero() && m_givingToAlly)
                     {

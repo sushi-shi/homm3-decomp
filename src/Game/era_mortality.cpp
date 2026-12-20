@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_achievements.h"
 #include "army.h"
 #include "cmbtmgr.h"
 #include "sskilltraits.h"
@@ -128,6 +129,8 @@ static void clearHistory(int id)
         CoverExpiry, BannerSpeed, BannerExpiry};
     for (int i = 0; i < sizeof(single)/sizeof(single[0]); ++i)
         store(single[i], id, 0);
+    for (i = 0; i < MeritCount; ++i)
+        store(Achievements, id*16+i, 0);
     for (i = 0; i < 7; ++i) {
         clearRank(gpGame->heroPool[id].heroArmy, i);
         store(BannerOrdersSaved, id*7+i, 0);

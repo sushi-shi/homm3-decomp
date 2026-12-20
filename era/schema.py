@@ -447,6 +447,14 @@ event("BountyReward", dict(freeSlot=bool, human=bool, winner=integer, loser=inte
       dict(offer=bool, hire=bool, payment=stock))
 
 
+achievement = Choice("treasure collector dragonbane raider wisdom inspector punisher inquisitor "
+                     "ruffian courier witcher defender invader slayer scholar")
+event("Achievement", dict(kind=achievement, hero=Text(64), progress=stock, gain=integer,
+                          human=bool, difficulty=Range(0, 4), roll=chance, detail=bool),
+      dict(progress=stock, rank=Range(0, 9), effect=Range(0, 4500), increase=bool,
+           extra=Range(0, 3), trigger=bool, message=Text(420), title=Text(64)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

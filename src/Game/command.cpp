@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_achievements.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "terrain.h"
@@ -1009,6 +1010,8 @@ void combatManager::ResetRound()
 
     if (bSomeCreaturesVanish)
         MakeCreaturesVanish();
+    if (!InPlacementPhase)
+        Era::nextRound(*this);
 
     for (TObstacle* iter = Obstacles.begin(); iter != Obstacles.end();
             ++iter) {
@@ -2137,6 +2140,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     if (!InPlacementPhase && giNextAction != COMBAT_ACTION_CAST_SPELL)
         Era::reinforce(currentArmy);
+    if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK ||
+            giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK) && Era::fear(currentArmy)) {
+        any_action_taken = true;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
+    }
     if (!InPlacementPhase && (giNextAction == COMBAT_ACTION_ARMY_MOVE ||
         giNextAction == COMBAT_ACTION_ARMY_MELEE_ATTACK || giNextAction == COMBAT_ACTION_ARMY_SHOOT_ATTACK ||
         giNextAction == COMBAT_ACTION_ARMY_DEFENSE) && is_computer_action() && Era::autoAction(currentArmy)) {
@@ -2317,7 +2325,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         ResetCyclingCreatures();
         any_action_taken = true;
         currentArmy->AttackWall(giNextActionGridIndex);
-        currentArmy->sMonInfo.attributes |= creatureDone;
+        if (!Era::catapultBonus())
+            currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         iReturn = 1;
         ResetCycleTimers();

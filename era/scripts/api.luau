@@ -1615,6 +1615,28 @@ export type BountyRewardResult = {
     payment: number,
 }
 
+export type Achievement = {
+    read kind: "treasure" | "collector" | "dragonbane" | "raider" | "wisdom" | "inspector" | "punisher" | "inquisitor" | "ruffian" | "courier" | "witcher" | "defender" | "invader" | "slayer" | "scholar",
+    read hero: string,
+    read progress: number,
+    read gain: number,
+    read human: boolean,
+    read difficulty: number,
+    read roll: number,
+    read detail: boolean,
+}
+
+export type AchievementResult = {
+    progress: number,
+    rank: number,
+    effect: number,
+    increase: boolean,
+    extra: number,
+    trigger: boolean,
+    message: string,
+    title: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1724,6 +1746,7 @@ export type Handlers = {
     onRogueArmy: ((event: RogueArmy, result: RogueArmyResult, setting: number) -> ())?,
     onRogueDay: ((event: RogueDay, result: RogueDayResult, setting: number) -> ())?,
     onBountyReward: ((event: BountyReward, result: BountyRewardResult, setting: number) -> ())?,
+    onAchievement: ((event: Achievement, result: AchievementResult, setting: number) -> ())?,
 }
 
 return {}

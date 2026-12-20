@@ -56,7 +56,7 @@ Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507
 Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	ported	es_dragon_towns	-
 Mods/ERA Scripts/Data/s/option 758 - cutthroats.erm	f72b807487c9a8729e5dc08380ca4c0e087d2a81	ported	es_cutthroats	-
 Mods/ERA Scripts/Data/s/option 759 - Devils sacrificing.erm	36532a947b3f0412239e8abee269c7ec2fdff9eb	ported	es_devils_sacrifice	-
-Mods/ERA Scripts/Data/s/option 760 - achievements.erm	0ef11f65ede13170ea883bfa33c0a2a592a658b6	pending	-	-
+Mods/ERA Scripts/Data/s/option 760 - achievements.erm	0ef11f65ede13170ea883bfa33c0a2a592a658b6	ported	es_achievements	-
 Mods/ERA Scripts/Data/s/option 761 - battle dwarves reinforcement.erm	a002668c250258ba6b46c569ca74e6acd0d9ed28	ported	es_battle_dwarves	-
 Mods/ERA Scripts/Data/s/option 762 - zombie-flesheaters.erm	934a47e2ea939e0015928858d64882382e026a7c	ported	es_flesheaters	-
 Mods/ERA Scripts/Data/s/option 763 - hidden enemies.erm	bcd244d28e420b0e8995a071b1e2daa08d557e7b	ported	es_hidden_enemies	-
