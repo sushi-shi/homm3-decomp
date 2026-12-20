@@ -44,6 +44,7 @@
 #include "UniqueSet.h"
 #include "Editor/Town.h"
 #include "Editor/VictoryCondition.h"
+#include "mapformat.h"
 #include "retailobjecttype.h"
 
 // The reserved bytes after each object record and after the map's header,
@@ -1235,9 +1236,15 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
             prototype.setName(pCustomHero->second.m_name);
         prototype.setAvailability(TPlayerMask(pCustomHero->second.m_availability));
     }
+    // Each mask ends on a byte boundary. Two new artifacts in AB
+    // push the last bit into another byte.
+    //
+    //   file version       <20   20   21..26   27+
+    //   artifact bits        0  127      129   144
+    //   bytes to read        0   16       17    18
     if (fileVersion >= 27) {
         readBitset(&stream, _m_pProperties->m_disabledArtifacts);
-    } else if (fileVersion >= 21) {
+    } else if (fileVersion >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
         bitset<kNumABArtifacts> disabledArtifacts(0);
         readBitset(&stream, disabledArtifacts);
         copy(TBitsetIterator<kNumABArtifacts>(disabledArtifacts, 0), TBitsetIterator<kNumABArtifacts>(disabledArtifacts, kNumABArtifacts),

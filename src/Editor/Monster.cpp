@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "creaturetype.h"
 #include "Editor/Clamp.h"
@@ -59,7 +60,7 @@ TMonster::TMonster(const TObjectType& objType, TRawIStream* pIStream, int versio
             setResourceQuantity(TGameResourceType(type),
                                 clamp(0, static_cast<int>(resourceQuantity), static_cast<int>(s_kMaxResourceQuantity)));
         }
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short artifact;
             *pIStream >> artifact;
             setArtifact(TArtifact(artifact));

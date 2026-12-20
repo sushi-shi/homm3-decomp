@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "va.h"
+#include "mapformat.h"
 #include "Editor/GameMap.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
@@ -87,7 +88,7 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
     *pIStream >> players;
     for (unsigned int player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
-    if (version >= 28) {
+    if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
         _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
     } else {
         _m_bApplyToHuman = true;

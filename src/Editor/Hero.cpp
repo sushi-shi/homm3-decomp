@@ -26,6 +26,7 @@
 #include "Editor/Hero.h"
 #include "Editor/MapEditorText.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/RawStreamWriteValue.h"
 
 const unsigned int kNumHeroReserved = 16;
@@ -118,7 +119,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
     int numSlots = kNumRoEArtifactSlots + (version >= 27 ? 1 : 0);
     for (int slot = 0; slot < numSlots; slot++) {
         int artifact;
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short value;
             *pIStream >> value;
             artifact = value;
@@ -132,7 +133,7 @@ void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version
     }
     for (unsigned int count = readValue<short>(*pIStream); count > 0; count--) {
         int artifact;
-        if (version >= 21) {
+        if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
             short value;
             *pIStream >> value;
             artifact = value;

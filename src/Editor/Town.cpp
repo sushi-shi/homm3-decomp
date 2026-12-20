@@ -21,6 +21,7 @@
 #include <iostream>
 
 #include "va.h"
+#include "mapformat.h"
 #include "adventureobjecttype.h"
 #include "armygrp.h"
 #include "spelldefs.h"
@@ -224,7 +225,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     _m_events.resize(numEvents);
     for (unsigned int event = 0; event < numEvents; event++)
         _m_events[event].read(pIStream, version);
-    if (version >= 28) {
+    if (version >= MAP_FORMAT_SHADOW_OF_DEATH) {
         signed char alignment;
         *pIStream >> alignment;
         _m_alignment = TPlayer(alignment);

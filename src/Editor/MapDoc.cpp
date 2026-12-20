@@ -37,6 +37,7 @@
 #include "Editor/MFCFileBuf.h"
 #include "Editor/NewMapDlg.h"
 #include "Editor/RawStream.h"
+#include "mapformat.h"
 #include "Editor/StringUtil.h"
 #include "Editor/resource.h"
 
@@ -583,9 +584,8 @@ DATA(0x00539280)
 IMPLEMENT_DYNAMIC(TMapDocLoadFailure, CException)
 VA_COMPGEN(0x0045e31a, 0x6, RUNTIME_CLASS_GETTER, TMapDocLoadFailure)
 
-// The newest map file version (Shadow of Death's): the message for a file
-// of an unknown version names it as the version expected.
-const int kMapFileVersion = 28;
+// An unknown version brings up a message naming the latest supported format.
+const int kMapFileVersion = MAP_FORMAT_SHADOW_OF_DEATH;
 
 class TMapDocInvalidFileVersion : public TMapDocLoadFailure {
     DECLARE_DYNAMIC(TMapDocInvalidFileVersion)
