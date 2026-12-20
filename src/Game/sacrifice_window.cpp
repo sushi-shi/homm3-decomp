@@ -1106,9 +1106,8 @@ void type_sacrifice_window::artifact_click(
         }
 
         if (old_artifact.type == eArtifactCatapult) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_CANNOT_SACRIFICE_ARTIFACT],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SACRIFICE_CANNOT_SACRIFICE_ARTIFACT],
+                         NORMAL_DIALOG_DEFAULT);
             return;
         }
 
@@ -1176,7 +1175,7 @@ void type_sacrifice_window::backpack_click(
                     ->get_backpack_error(
                         holding_artifact.type)
                     .c_str(),
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NORMAL_DIALOG_DEFAULT);
         } else {
             update_backpack();
             put_down_artifact(true);
@@ -1235,7 +1234,7 @@ int type_sacrifice_window::scroll_backpack_left(message& msg)
         NormalDialog(
             gSacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_LEFT].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1262,7 +1261,7 @@ int type_sacrifice_window::scroll_backpack_right(message& msg)
         NormalDialog(
             gSacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_RIGHT].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1329,9 +1328,8 @@ DC_LOC(1338, 18)
 int type_sacrifice_window::empty_backpack(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1364,9 +1362,8 @@ DC_LOC(1365, 34)
 int type_sacrifice_window::all_artifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            gSacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1407,7 +1404,7 @@ int type_sacrifice_window::sacrifice(message& msg)
         NormalDialog(
             gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1470,7 +1467,7 @@ int type_sacrifice_window::sacrifice_creatures(message& msg)
         NormalDialog(
             gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1534,9 +1531,8 @@ DC_LOC(1544, 18)
 int type_sacrifice_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1615,9 +1611,8 @@ int type_sacrifice_window::all_creatures(message& msg)
     long amount;
 
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1659,9 +1654,8 @@ DC_LOC(1663, 20)
 int type_sacrifice_window::max_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        NormalDialog(
-            gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1687,7 +1681,7 @@ int type_sacrifice_window::sacrifice_artifacts(message& msg)
         NormalDialog(
             gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -1717,9 +1711,8 @@ void type_sacrifice_window::creature_click(
         if (slot < 0) {
             if (!right_click)
                 return;
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SACRIFICE_EMPTY_CREATURE],
-                NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SACRIFICE_EMPTY_CREATURE],
+                         NORMAL_DIALOG_POPUP);
             return;
         }
 
@@ -2315,9 +2308,8 @@ int type_skeleton_window::all_creatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        NormalDialog(
-            gTransformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gTransformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -2348,9 +2340,8 @@ int type_skeleton_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        NormalDialog(
-            gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -2377,9 +2368,8 @@ int type_skeleton_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
-        NormalDialog(
-            gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].RightClick,
-            NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].RightClick,
+                     NORMAL_DIALOG_POPUP);
         return MESSAGE_DISPATCH_CONSUME;
     }
 

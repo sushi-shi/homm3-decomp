@@ -245,14 +245,14 @@ int TLevelUpWindow::WindowHandler(message& msg)
                 NormalDialog(
                     akSSkillTraits[g_levelUpDlg->left_skill / 3 - 1]
                         .m_levelDescriptions[g_levelUpDlg->left_skill % 3],
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_POPUP);
                 break;
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID:
                 NormalDialog(
                     akSSkillTraits[g_levelUpDlg->right_skill / 3 - 1]
                         .m_levelDescriptions[g_levelUpDlg->right_skill % 3],
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NORMAL_DIALOG_POPUP);
                 break;
             }
             // The right-click arm shares the selection tail below.

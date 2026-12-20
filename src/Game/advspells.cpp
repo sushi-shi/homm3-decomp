@@ -51,15 +51,14 @@ void advManager::CheckCastSpell()
         TAdventureObjectType objectType = currentHero->get_special_terrain();
         if (objectType == CURSED_GROUND) {
             if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
+                             NORMAL_DIALOG_DEFAULT);
             } else {
                 CastSpell(SpellID(gpWindowManager->dialogReturn));
             }
         } else if (objectType == GARRISON) {
             NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
-                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                         NORMAL_DIALOG_DEFAULT);
         } else {
             CastSpell(SpellID(gpWindowManager->dialogReturn));
         }
@@ -147,8 +146,7 @@ void advManager::SummonBoat(TSkillMastery level)
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
                     who->name);
-            NormalDialog(gText,
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -171,9 +169,8 @@ void advManager::SummonBoat(TSkillMastery level)
     }
     if (!foundWater) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SUMMON_BOAT_NO_WATER],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SUMMON_BOAT_NO_WATER],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
 
@@ -207,9 +204,8 @@ void advManager::SummonBoat(TSkillMastery level)
                 || gpGame->CreateBoat(x, y, who->mapZ, who->playerOwner, false, 0)
                        < 0) {
                 if (gpGame->IsLocalHuman(who->playerOwner)) {
-                    NormalDialog(
-                        (*GameText)[GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE],
-                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                    NormalDialog((*GameText)[GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE],
+                                 NORMAL_DIALOG_DEFAULT);
                 }
                 return;
             }
@@ -231,8 +227,7 @@ void advManager::SummonBoat(TSkillMastery level)
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
                 who->name);
-        NormalDialog(gText,
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
     }
 
     who->UseSpell(who->GetManaCost(eSpellSummonBoat));
@@ -252,9 +247,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
     }
 
     if (gpWindowManager->dialogReturn == 0) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_SPELL_CANCELLED], NORMAL_DIALOG_DEFAULT);
         return;
     }
 
@@ -285,8 +278,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
                     who->name);
-            NormalDialog(gText,
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
     }
 
@@ -305,9 +297,8 @@ void advManager::DimensionDoor(TSkillMastery level)
     hero* who = gpGame->GetCurrHero();
     if (who->currMobility <= 0) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -318,8 +309,7 @@ void advManager::DimensionDoor(TSkillMastery level)
             sprintf(gText,
                     (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
                     who->name);
-            NormalDialog(gText,
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -337,9 +327,8 @@ void advManager::DimensionDoor(TSkillMastery level)
             || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
                 && cell->GroundSet == eTerrainWater)) {
             if (gpGame->IsLocalHuman(who->playerOwner)) {
-                NormalDialog(
-                    (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
-                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog((*GameText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
+                             NORMAL_DIALOG_DEFAULT);
             }
             UpdateRadar(true, true, false, false, false);
         } else {
@@ -356,9 +345,7 @@ void advManager::DimensionDoor(TSkillMastery level)
     }
 
     UpdateRadar(true, true, false, false, false);
-    NormalDialog(
-        (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
-        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog((*GameText)[GENERAL_TEXT_SPELL_CANCELLED], NORMAL_DIALOG_DEFAULT);
 }
 
 // With advanced Town Portal the player chooses an unoccupied allied
@@ -377,9 +364,8 @@ void advManager::TownGate(TSkillMastery level)
 
     if (who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -391,18 +377,16 @@ void advManager::TownGate(TSkillMastery level)
     }
     if (numTowns == 0) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_NO_TOWN],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_NO_TOWN],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_REQUIRES_LAND],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_REQUIRES_LAND],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -444,9 +428,8 @@ void advManager::TownGate(TSkillMastery level)
     town* destination = gpGame->GetTown(selectedTown);
     if (destination->occupyingHero != -1) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
-            NormalDialog(
-                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
-                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            NormalDialog((*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
+                         NORMAL_DIALOG_DEFAULT);
         }
         return;
     }
@@ -473,8 +456,7 @@ void advManager::Identify(TSkillMastery level)
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->set_identify_level(level);
     if (gpGame->IsLocalHuman(who->playerOwner)) {
-        NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST], NORMAL_DIALOG_DEFAULT);
     }
     who->UseSpell(who->GetManaCost(eSpellIdentify));
     WaitEndSample(sample, -1);
@@ -523,9 +505,8 @@ void advManager::Flight(TSkillMastery level)
         return;
 
     if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
-        NormalDialog(
-            (*GameText)[GENERAL_TEXT_FLIGHT_BLOCKED_ON_BOAT],
-            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog((*GameText)[GENERAL_TEXT_FLIGHT_BLOCKED_ON_BOAT],
+                     NORMAL_DIALOG_DEFAULT);
         return;
     }
 

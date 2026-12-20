@@ -1041,8 +1041,9 @@ void type_record_player_death::replay(bool draw)
         std::string result;
         result = format_string((*GameText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->GetPlayerName(m_deadPlayer));
-        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_deadPlayer,
-                     -1, -1, -1, 5000, -1, 0);
+        NormalDialog(result.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                     RES_COLOR, m_deadPlayer, const_no_resource, -1,
+                     NORMAL_DIALOG_NO_SPECIAL, 5000);
     }
 }
 

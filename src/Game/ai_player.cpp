@@ -483,8 +483,7 @@ void type_AI_player::end_turn()
         }
     }
     if (msg.length() > 0)
-        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
-                     -1, 0, -1, 0, -1, 0);
+        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT);
 }
 
 // Offer allies any surplus above reserves. An AI recipient accepts

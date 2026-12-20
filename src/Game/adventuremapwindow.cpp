@@ -773,8 +773,7 @@ bool TAdventureMapWindow::ProcessRightSelect(const message& msg)
         get_quickview_size(text, &width, &height);
         int dialogX = 608 - width - 16;
         int dialogY = (SCREEN_HEIGHT - height) / 2 - 10;
-        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY,
-            -1, 0, -1, 0, -1, 0, -1, 0);
+        NormalDialog(text, NORMAL_DIALOG_POPUP, dialogX, dialogY);
         return true;
     }
     }

@@ -50,6 +50,11 @@ enum EMBType {
     NORMAL_DIALOG_CHOOSE_OPTIONAL = 10
 };
 
+// A treasure chest offers gold or experience. The dialog centers
+// the word "or" between the two rewards.
+#define NORMAL_DIALOG_NO_SPECIAL (-1)
+#define NORMAL_DIALOG_SHOW_OR_TEXT 1
+
 // Complete adds a flag for scrolling text before the eight icons.
 // DoNormalDialog receives the entire record by value.
 //
@@ -183,12 +188,25 @@ int HandleAppSpecificMenuCommands(int idItem);           // 0x4f4350
 void CleanUpMenus();                                     // 0x4f4b50
 int GetNextHumanPlayer(int start);                       // 0x4f4ba0
 void DoNormalDialog(TNormalDialogInfo dialog_info);      // 0x4f6990
-void NormalDialog(const char* cText, int iMBType, int x, int y,
-    int iResType1, int iResExtra1, int iResType2, int iResExtra2,
-    int iSpecial, int iTimeout, int iResType3, int iResExtra3);  // 0x4f6570
+
+// A coordinate of -1 centers that axis. Each icon takes a resource
+// and a qualifier, such as a creature and its count. The third pair
+// comes after the special text and timeout.
+//
+// Evidence: The trailing defaults are inferred from the callers.
+// Dreamcast records all twelve parameters of each function as given.
+void NormalDialog(const char* cText, int iMBType, int x = -1, int y = -1,
+    int iResType1 = const_no_resource, int iResExtra1 = 0,
+    int iResType2 = const_no_resource, int iResExtra2 = 0,
+    int iSpecial = NORMAL_DIALOG_NO_SPECIAL, int iTimeout = 0,
+    int iResType3 = const_no_resource, int iResExtra3 = 0);  // 0x4f6570
 void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
-    int x, int y, int iResType1, int iResExtra1, int iResType2,
-    int iResExtra2, int iSpecial, int iResType3, int iResExtra3); // 0x4f6530
+    int x = -1, int y = -1,
+    int iResType1 = const_no_resource, int iResExtra1 = 0,
+    int iResType2 = const_no_resource, int iResExtra2 = 0,
+    int iSpecial = NORMAL_DIALOG_NO_SPECIAL,
+    int iResType3 = const_no_resource, int iResExtra3 = 0);  // 0x4f6530
+
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
     long x, long y, long timeout);

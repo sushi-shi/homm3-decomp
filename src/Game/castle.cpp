@@ -573,11 +573,9 @@ int THallWindow::WindowHandler(message& msg)
                     strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 case TResourceDisplay::WOOD_ID:
@@ -591,11 +589,9 @@ int THallWindow::WindowHandler(message& msg)
                     strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                     if (quickView) {
-                        NormalDialog(gText, NORMAL_DIALOG_POPUP,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_POPUP);
                     } else {
-                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT,
-                                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 }

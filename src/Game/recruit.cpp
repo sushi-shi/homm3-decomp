@@ -894,7 +894,7 @@ int recruitUnit::Main(message& msg)
                     if (thisHero->get_number_in_backpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                     NORMAL_DIALOG_DEFAULT);
                         exitFlag = 0;
                         break;
                     }
@@ -913,12 +913,12 @@ int recruitUnit::Main(message& msg)
                 } else {
                     if (bCurrArmyGroupIsTownGarrison) {
                         NormalDialog((*GameText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                                     NORMAL_DIALOG_DEFAULT);
                     } else {
                         NormalDialog(format_string(
                             (*GameText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                             GetArmyName(monsterType, numberToBuy)).c_str(),
-                            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                            NORMAL_DIALOG_DEFAULT);
                     }
                     break;
                 }

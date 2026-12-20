@@ -147,8 +147,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID >= 0)
-                NormalDialog(gAdventureOptionsHelp[helpID].RightClick,
-                    NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                NormalDialog(gAdventureOptionsHelp[helpID].RightClick, NORMAL_DIALOG_POPUP);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {
