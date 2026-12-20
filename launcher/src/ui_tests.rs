@@ -18,7 +18,7 @@ impl Window {
                 ("es_hero_limit", 5),
                 ("es_battle_experience", 1),
                 ("wog_banner_orders", 1),
-                ("advanced_classes", 1),
+                ("advanced_classes", 0),
                 ("es_custom_primary", 1),
                 ("es_third_class", 20),
             ],
@@ -41,7 +41,7 @@ impl Window {
         };
         let app = Launcher::load(store, discovery).unwrap();
         let ctx = Context::default();
-        theme::set_up(&ctx);
+        theme::set_up(&ctx, None);
         Self {
             app,
             ctx,
@@ -100,6 +100,10 @@ impl Window {
         let frame = self.frame(vec![]);
         let pos = Self::visible_center(&frame, label)
             .unwrap_or_else(|| panic!("Missing visible control {label:?}"));
+        self.click_at(pos);
+    }
+
+    fn click_at(&mut self, pos: Pos2) {
         for pressed in [true, false] {
             self.frame(vec![
                 Event::PointerMoved(pos),
@@ -152,10 +156,13 @@ fn game_screen_tabs_keep_the_selected_profile_and_report_missing_files() {
             ("Load order", play::Topic::Order),
             ("Save games", play::Topic::Saves),
             ("File check", play::Topic::Files),
-            ("→", play::Topic::Hidden),
-            ("←", play::Topic::Overview),
         ] {
             window.click(button);
+            assert_eq!(window.app.topic, topic);
+        }
+        // The icon-only toggle is centered 77.5 points from the right edge.
+        for topic in [play::Topic::Hidden, play::Topic::Overview] {
+            window.click_at(Pos2::new(size.x - 77.5, 134.0));
             assert_eq!(window.app.topic, topic);
         }
         window.click("Mod Manager");
@@ -646,6 +653,44 @@ fn inspecting_an_outdated_setting_requires_an_explicit_reset() {
 }
 
 #[test]
+fn menu_switches_active_profile_and_saves_opens_its_folder_details() {
+    let mut window = Window::new(vec2(1024.0, 640.0));
+    window.app.settings.add("Campaign", Vec::new()).unwrap();
+    window.app.settings.add("Practice", Vec::new()).unwrap();
+    window.click("Menu  ≡");
+    window.click("Campaign");
+    assert_eq!(window.app.store.load().unwrap().current().name, "Campaign");
+    window.click("Saves");
+    assert_eq!(window.app.topic, play::Topic::Saves);
+    let frame = window.frame(vec![]);
+    assert!(Window::visible_center(&frame, "Copy save path").is_some());
+}
+
+#[test]
+fn advanced_class_options_wrap_and_persist_at_minimum_size() {
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[("advanced_classes", 0)]);
+    window.click("Advanced Classes");
+    window.click("Mod Manager");
+    let stored = |w: &Window| w.app.store.load().unwrap().current().entries[0].1;
+    assert_eq!(stored(&window), 0);
+    for (label, expected) in [("Select all", 511), ("Clear list", 0)] {
+        window.click(label);
+        assert_eq!(stored(&window), expected);
+    }
+    let script = window.app.setup.catalog.get("advanced_classes").unwrap();
+    let catalog::Setting::Flags { groups, .. } = script.setting else {
+        panic!("Expected class flags");
+    };
+    let labels: Vec<_> = groups[0].values.iter().map(|(_, text)| *text).collect();
+    let last = *labels.last().unwrap();
+    window.scroll_settings(labels);
+    window.click(last);
+    assert_eq!(stored(&window), 256);
+    window.click("Reset to default");
+    assert_eq!(stored(&window), 0);
+}
+
+#[test]
 fn advanced_classes_tracks_the_loaded_pack() {
     let mut window = Window::new(vec2(1104.0, 734.0));
     window.click("Advanced Classes");
@@ -655,7 +700,10 @@ fn advanced_classes_tracks_the_loaded_pack() {
     );
     let file = window.app.setup.report.pack.clone();
     std::fs::remove_file(file).unwrap();
-    window.app.setup.refresh(&window.app.settings);
+    window
+        .app
+        .setup
+        .refresh(&window.app.store, &window.app.settings);
     assert!(
         window
             .app

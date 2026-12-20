@@ -5,6 +5,7 @@ use crate::{
     home,
     profiles::Settings,
     setup::Setup,
+    skin::Layer,
     theme::{self, *},
 };
 use eframe::egui::{
@@ -28,6 +29,7 @@ pub enum Action {
     Preset(Preset),
     Copy,
     Rename,
+    Saves,
     Play,
 }
 
@@ -69,16 +71,33 @@ fn resize(ctx: &Context) {
     }
 }
 
-pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
+pub fn title_bar(ctx: &Context, state: Option<(Page, &Settings)>) -> Option<Action> {
     let mut action = None;
     resize(ctx);
+    let border = ctx.layer_painter(egui::LayerId::new(
+        egui::Order::Foreground,
+        egui::Id::new("frame"),
+    ));
+    for (i, color) in [0x67582f, 0xcdbf9c, 0x645a3f].into_iter().enumerate() {
+        border.rect_stroke(
+            ctx.content_rect().shrink(i as f32),
+            0,
+            (1.0, rgb(color)),
+            egui::StrokeKind::Inside,
+        );
+    }
     TopBottomPanel::top("title")
-        .exact_height(35.0)
+        .exact_height(31.0)
         .frame(Frame::NONE.fill(Color32::BLACK))
         .show(ctx, |ui| {
             let frame = ui.max_rect();
-            border(ui.painter(), frame, BRASS);
-            let area = frame.shrink2(vec2(5.0, 4.0));
+            ui.painter()
+                .hline(frame.x_range(), frame.bottom() - 1.5, (1.0, rgb(0xc0b9a9)));
+            ui.painter()
+                .hline(frame.x_range(), frame.bottom() - 0.5, (1.0, rgb(0x776f5a)));
+            let area = frame
+                .shrink2(vec2(4.0, 3.0))
+                .with_max_x(frame.right() - 3.0);
             let region = area
                 .with_min_x(area.left() + 94.0)
                 .with_max_x(area.right() - 112.0);
@@ -89,10 +108,10 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                 ctx.send_viewport_cmd(ViewportCommand::StartDrag);
             }
             ui.painter().text(
-                frame.center(),
+                frame.center() + vec2(33.0, 1.5),
                 Align2::CENTER_CENTER,
-                "ERA Launcher",
-                roman(21.0),
+                "Heroes Launcher",
+                roman(17.5),
                 TEXT,
             );
             ui.scope_builder(egui::UiBuilder::new().max_rect(area), |ui| {
@@ -101,9 +120,29 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                 ui.visuals_mut().widgets.inactive.weak_bg_fill = Color32::TRANSPARENT;
                 ui.visuals_mut().widgets.inactive.bg_stroke = egui::Stroke::NONE;
                 ui.horizontal(|ui| {
-                    ui.menu_button(RichText::new("Menu  ≡").font(roman(17.0)), |ui| {
-                        ui.set_min_width(155.0);
-                        if let Some(page) = page {
+                    ui.menu_button(RichText::new("Menu  ≡").font(roman(14.5)), |ui| {
+                        ui.set_min_width(228.0);
+                        if let Some((page, settings)) = state {
+                            ui.label("Active profile");
+                            egui::ScrollArea::vertical()
+                                .id_salt("saved profiles")
+                                .max_height(122.0)
+                                .show(ui, |ui| {
+                                    ui.set_width(228.0);
+                                    for (index, profile) in settings.profiles().iter().enumerate() {
+                                        if ui
+                                            .selectable_label(
+                                                index == settings.active(),
+                                                &profile.name,
+                                            )
+                                            .clicked()
+                                        {
+                                            action = Some(Action::Select(index));
+                                            ui.close();
+                                        }
+                                    }
+                                });
+                            ui.separator();
                             for (target, label) in [
                                 (Page::Game, "Home"),
                                 (Page::Profiles, "Profiles"),
@@ -127,6 +166,15 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                             }
                             ui.separator();
                         }
+                        ui.label(
+                            RichText::new(concat!(
+                                "ERA Launcher ",
+                                env!("CARGO_PKG_VERSION"),
+                                " · Rust"
+                            ))
+                            .small()
+                            .color(MUTED),
+                        );
                         if ui.button("Exit").clicked() {
                             ctx.send_viewport_cmd(ViewportCommand::Close);
                         }
@@ -134,7 +182,7 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.spacing_mut().item_spacing.x = 0.0;
                         for label in ["Close", "Maximize or restore", "Minimize"] {
-                            let b = theme::button(ui, vec2(36.0, area.height()), label)
+                            let b = theme::button(ui, vec2(33.5, area.height()), label)
                                 .on_hover_text(label);
                             let p = ui.painter();
                             let hover = b.hovered() || b.has_focus();
@@ -149,8 +197,8 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                                     },
                                 );
                             }
-                            let pen = (1.7, if hover { Color32::WHITE } else { rgb(0x959595) });
-                            let r = Rect::from_center_size(b.rect.center(), vec2(12.0, 10.0));
+                            let pen = (1.3, if hover { Color32::WHITE } else { rgb(0x686868) });
+                            let r = Rect::from_center_size(b.rect.center(), vec2(11.0, 9.0));
                             match label {
                                 "Close" => {
                                     p.line_segment([r.left_top(), r.right_bottom()], pen);
@@ -160,7 +208,7 @@ pub fn title_bar(ctx: &Context, page: Option<Page>) -> Option<Action> {
                                     }
                                 }
                                 "Minimize" => {
-                                    p.hline(r.x_range(), r.center().y + 3.0, pen);
+                                    p.hline(r.x_range(), r.center().y, pen);
                                     if b.clicked() {
                                         ctx.send_viewport_cmd(ViewportCommand::Minimized(true));
                                     }
@@ -188,112 +236,205 @@ pub fn navigation(
 ) -> Option<Action> {
     let mut action = None;
     TopBottomPanel::top("navigation")
-        .exact_height(53.0)
+        .exact_height(48.0)
         .frame(Frame::NONE.fill(Color32::BLACK))
         .show(ctx, |ui| {
             let frame = ui.max_rect();
-            let p = ui.painter();
-            p.hline(frame.x_range(), frame.bottom() - 1.0, (1.5, BRASS));
-            for x in [frame.left() + 0.5, frame.right() - 0.5] {
-                p.vline(x, frame.y_range(), (1.0, BRASS));
+            for (i, color) in [0x685e43, 0xb9af96, 0x423628].into_iter().enumerate() {
+                ui.painter().hline(
+                    frame.x_range(),
+                    frame.bottom() - 2.5 + i as f32,
+                    (1.0, rgb(color)),
+                );
             }
-            let area = frame.shrink2(vec2(6.0, 4.0));
-            ui.scope_builder(
+            let area = frame
+                .shrink2(vec2(8.0, 2.0))
+                .with_max_y(frame.bottom() - 5.0);
+            let mut tabs = ui.new_child(
                 egui::UiBuilder::new()
                     .max_rect(area)
                     .layout(Layout::left_to_right(Align::Center)),
-                |ui| {
-                    ui.spacing_mut().item_spacing.x = 3.0;
-                    let scale = ((area.width() - 21.0) / 786.0).clamp(0.65, 1.14);
-                    for (target, label, width) in [
-                        (Action::Open(Page::Profiles), "Profiles", 40.0),
-                        (Action::Open(Page::Game), "Home", 68.0),
-                        (Action::Preset(Preset::Vanilla), "Vanilla", 106.0),
-                        (Action::Preset(Preset::WoG), "WoG", 94.0),
-                        (Action::Preset(Preset::Era), "ERA", 88.0),
-                        (
-                            Action::Preset(Preset::AdvancedClasses),
-                            "Advanced Classes",
-                            193.0,
-                        ),
-                        (Action::Open(Page::Scripts), "Scripts", 85.0),
-                        (Action::Open(Page::Installation), "Installation", 112.0),
-                    ] {
-                        let b = theme::button(ui, vec2(width * scale, area.height()), label);
-                        let selected = match target {
-                            Action::Preset(preset) => page == Page::Game && active == Some(preset),
-                            Action::Open(tab) => {
-                                page == tab && (page != Page::Game || active.is_none())
-                            }
-                            _ => false,
-                        };
-                        let r = b.rect;
-                        let p = ui.painter_at(r);
-                        let hover = b.hovered() || b.has_focus();
-                        let bg = if hover {
-                            rgb(0x3e3931)
-                        } else if selected {
-                            rgb(0x28282c)
-                        } else {
-                            rgb(0x171719)
-                        };
-                        p.rect_filled(r, 3, bg);
-                        if selected || b.has_focus() {
-                            p.rect_filled(
-                                r.with_min_y(r.bottom() - 3.0),
-                                0,
-                                if selected { rgb(0x2d60fb) } else { GOLD },
-                            );
-                        }
-                        if b.clicked() {
-                            action = Some(target);
-                        }
-                        let mut center = r.center();
-                        let mut color = if hover || selected {
-                            Color32::WHITE
-                        } else {
-                            TEXT
-                        };
-                        if let Action::Preset(preset) = target {
-                            let size = 32.0 * scale;
-                            let rect = Rect::from_center_size(
-                                r.left_center() + vec2(size * 0.5 + 6.0, -1.0),
-                                Vec2::splat(size),
-                            );
+            );
+            tabs.spacing_mut().item_spacing.x = 0.0;
+            // [#] [Home] [Saves]  [Vanilla|ERA|WoG|Classes]  [Scripts|Installation]
+            for (target, label, gap, width, size) in [
+                (Action::Open(Page::Profiles), "Profiles", 0.0, 27.0, 0.0),
+                (Action::Open(Page::Game), "Home", 5.0, 35.0, 11.0),
+                (Action::Saves, "Saves", 5.0, 35.0, 11.0),
+                (Action::Preset(Preset::Vanilla), "Vanilla", 9.0, 88.0, 15.0),
+                (Action::Preset(Preset::Era), "ERA", 0.0, 88.0, 17.5),
+                (Action::Preset(Preset::WoG), "WoG", 0.0, 88.0, 17.5),
+                (
+                    Action::Preset(Preset::AdvancedClasses),
+                    "Advanced Classes",
+                    0.0,
+                    88.0,
+                    12.5,
+                ),
+                (Action::Open(Page::Scripts), "Scripts", 9.0, 90.0, 16.0),
+                (
+                    Action::Open(Page::Installation),
+                    "Installation",
+                    0.0,
+                    100.0,
+                    14.0,
+                ),
+            ] {
+                tabs.add_space(gap);
+                let b = theme::button(&mut tabs, vec2(width, area.height()), label);
+                let selected = match target {
+                    Action::Preset(preset) => page == Page::Game && active == Some(preset),
+                    Action::Open(tab) => page == tab && (page != Page::Game || active.is_none()),
+                    _ => false,
+                };
+                let r = b.rect;
+                let p = tabs.painter_at(r);
+                let hover = b.hovered() || b.has_focus();
+                let bg = if hover {
+                    rgb(0x3e3931)
+                } else if selected {
+                    rgb(0x28282a)
+                } else {
+                    rgb(0x151515)
+                };
+                let left = if gap > 0.0 || width < 30.0 { 3 } else { 0 };
+                let right = if width < 40.0
+                    || matches!(
+                        target,
+                        Action::Preset(Preset::AdvancedClasses) | Action::Open(Page::Installation)
+                    ) {
+                    3
+                } else {
+                    0
+                };
+                p.rect_filled(
+                    r,
+                    egui::CornerRadius {
+                        nw: left,
+                        sw: left,
+                        ne: right,
+                        se: right,
+                    },
+                    bg,
+                );
+                if selected || b.has_focus() {
+                    p.rect_filled(
+                        r.with_min_y(r.bottom() - 3.0),
+                        0,
+                        if selected { rgb(0x2861e9) } else { GOLD },
+                    );
+                }
+                if b.clicked() {
+                    action = Some(target);
+                }
+                let mut center = r.center();
+                let mut color = if hover || selected {
+                    Color32::WHITE
+                } else if width < 40.0 {
+                    GOLD
+                } else {
+                    rgb(0xd0d0d0)
+                };
+                match target {
+                    Action::Preset(preset) => {
+                        let rect = Rect::from_center_size(
+                            r.left_center()
+                                + vec2(
+                                    if preset == Preset::AdvancedClasses {
+                                        19.0
+                                    } else {
+                                        24.5
+                                    },
+                                    0.5,
+                                ),
+                            Vec2::splat(32.0),
+                        );
+                        if !Layer::Tab(preset).paint(&p, rect) {
                             art::emblem(&p, rect, preset);
-                            center.x += size * 0.5 + 2.0;
-                            if let Err(why) = setup.catalog.preset(preset) {
-                                color = MUTED;
-                                b.on_hover_text(why);
+                        }
+                        center += vec2(
+                            if preset == Preset::AdvancedClasses {
+                                16.5
                             } else {
-                                b.on_hover_text(preset.description());
-                            }
-                        } else if matches!(target, Action::Open(Page::Profiles)) {
-                            for i in -1..=1 {
-                                for j in -1..=1 {
-                                    let point = center + vec2(i as f32, j as f32) * 7.0;
-                                    p.rect_filled(
-                                        Rect::from_center_size(point, Vec2::splat(5.0)),
-                                        1,
-                                        color,
-                                    );
-                                }
-                            }
-                            b.on_hover_text("Presets and saved profiles");
+                                18.0
+                            },
+                            1.0,
+                        );
+                        if let Err(why) = setup.catalog.preset(preset) {
+                            color = MUTED;
+                            b.on_hover_text(why);
+                        } else {
+                            b.on_hover_text(preset.description());
+                        }
+                        if preset == Preset::AdvancedClasses {
+                            let mut job = egui::text::LayoutJob::simple(
+                                label.into(),
+                                roman(size),
+                                color,
+                                53.0,
+                            );
+                            job.halign = Align::Center;
+                            let text = p.layout_job(job);
+                            p.galley(center - vec2(0.0, text.size().y * 0.5), text, color);
                             continue;
                         }
-                        p.text(
-                            center,
-                            Align2::CENTER_CENTER,
-                            label,
-                            roman(19.0 * scale),
-                            color,
-                        );
                     }
-                },
-            );
+                    Action::Open(Page::Profiles) => {
+                        for i in -1..=1 {
+                            for j in -1..=1 {
+                                let point = center + vec2(i as f32, j as f32) * 6.0;
+                                p.rect_filled(
+                                    Rect::from_center_size(point, Vec2::splat(4.0)),
+                                    0,
+                                    rgb(0xc3c3c3),
+                                );
+                            }
+                        }
+                        b.on_hover_text("Presets and saved profiles");
+                        continue;
+                    }
+                    Action::Open(Page::Scripts) | Action::Open(Page::Installation) => {
+                        let at = r.left_center() + vec2(16.0, 0.0);
+                        center.x += 13.0;
+                        if matches!(target, Action::Open(Page::Scripts)) {
+                            let card = Rect::from_center_size(at, vec2(20.0, 23.0));
+                            for i in 0..3 {
+                                let y = card.top() + i as f32 * 8.0;
+                                p.rect_filled(
+                                    Rect::from_min_size(
+                                        egui::pos2(card.left(), y),
+                                        vec2(20.0, 6.0),
+                                    ),
+                                    1,
+                                    BRASS,
+                                );
+                                p.circle_filled(egui::pos2(card.left() + 3.0, y + 3.0), 1.4, SHADE);
+                            }
+                        } else {
+                            gear(&p, at, 11.5, rgb(0xce3026));
+                        }
+                    }
+                    Action::Saves => {
+                        b.on_hover_text("Show the save folder for this profile");
+                    }
+                    _ => {}
+                }
+                p.text(center, Align2::CENTER_CENTER, label, roman(size), color);
+            }
         });
     action
+}
+
+fn gear(p: &egui::Painter, center: egui::Pos2, radius: f32, color: Color32) {
+    let stroke = (radius * 0.2, color);
+    let points = (0..32)
+        .map(|i| {
+            let v = Vec2::angled(std::f32::consts::TAU * i as f32 / 32.0);
+            center + v * radius * if i % 4 < 2 { 1.0 } else { 0.75 }
+        })
+        .collect();
+    p.add(Shape::closed_line(points, stroke));
+    p.circle_stroke(center, radius * 0.32, stroke);
 }
 
 pub fn picker(ui: &mut Ui, s: &Settings, width: f32) -> Option<Action> {
@@ -369,22 +510,34 @@ impl Launch {
         None
     }
 
-    pub fn button(&self, ui: &mut Ui, size: Vec2) -> Option<Action> {
+    pub fn button(&self, ui: &mut Ui, size: Vec2, settings: &Settings) -> Option<Action> {
         let mut action = None;
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
-            let gear = (size.y * 0.78).round();
-            let button = vec2(size.x - gear, size.y);
+            let gear_width = (size.y * 0.615).round();
+            let button = vec2(size.x - gear_width, size.y);
             let ready = matches!(self, Self::Ready);
-            if ui
-                .add_enabled_ui(ready, |ui| brass_button(ui, button, "Play", 24.0))
+            let play = ui
+                .add_enabled_ui(ready, |ui| brass_button(ui, button, "Play", Brass::Play))
                 .inner
-                .clicked()
-            {
+                .on_hover_text(format!("Play {}", settings.current().name));
+            if play.clicked() {
                 action = Some(Action::Play);
             }
-            let b = brass_button(ui, vec2(gear, size.y), "", 14.0)
-                .on_hover_text("Installation settings");
+            ui.painter().text(
+                play.rect.right_bottom() - vec2(5.0, 1.0),
+                Align2::RIGHT_BOTTOM,
+                home::count(settings.current().entries.len()),
+                sans(8.5),
+                SHADE,
+            );
+            let b = brass_button(
+                ui,
+                vec2(gear_width, size.y),
+                "Installation settings",
+                Brass::Gear,
+            )
+            .on_hover_text("Installation settings");
             b.widget_info(|| {
                 egui::WidgetInfo::labeled(egui::WidgetType::Button, true, "Installation settings")
             });
@@ -392,15 +545,11 @@ impl Launch {
                 action = Some(Action::Open(Page::Installation));
             }
             let c = b.rect.center();
-            let stroke = (1.6, SHADE);
-            let points = (0..32)
-                .map(|i| {
-                    let v = Vec2::angled(std::f32::consts::TAU * i as f32 / 32.0);
-                    c + v * if i % 4 < 2 { 8.5 } else { 6.5 }
-                })
-                .collect();
-            ui.painter().add(Shape::closed_line(points, stroke));
-            ui.painter().circle_stroke(c, 2.6, stroke);
+            ui.painter()
+                .vline(b.rect.left() - 0.5, b.rect.y_range(), (1.0, rgb(0x452a11)));
+            if !Layer::Settings.paint(ui.painter(), Rect::from_center_size(c, Vec2::splat(14.0))) {
+                gear(ui.painter(), c, 6.5, SHADE);
+            }
         });
         action
     }
@@ -429,7 +578,7 @@ impl Launch {
                         .max_rect(play)
                         .layout(Layout::top_down(Align::Min)),
                 );
-                action = self.button(&mut buttons, play.size()).or(action);
+                action = self.button(&mut buttons, play.size(), s).or(action);
             });
         action
     }

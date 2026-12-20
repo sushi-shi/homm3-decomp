@@ -1,4 +1,9 @@
 //! Shared paint and typography for the desktop launcher.
+use crate::{
+    profiles::Storage,
+    skin::{Folders, Layer},
+};
+use eframe::egui::Align2;
 use eframe::egui::{
     self, Color32 as Color, Context, FontDefinitions, FontFamily, FontId, Frame, Mesh, Painter,
     Pos2, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, TextStyle, Ui, Vec2,
@@ -30,7 +35,11 @@ pub fn roman(size: f32) -> FontId {
     FontId::new(size, FontFamily::Name("Liberation Serif".into()))
 }
 
-pub fn set_up(ctx: &Context) {
+pub fn sans(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("Topics".into()))
+}
+
+pub fn set_up(ctx: &Context, storage: Option<&Storage>) {
     let mut fonts = FontDefinitions::default();
     for (name, data) in [
         (
@@ -52,6 +61,24 @@ pub fn set_up(ctx: &Context) {
         let mut faces = fonts.families[&FontFamily::Proportional].clone();
         faces.insert(0, name.into());
         fonts.families.insert(FontFamily::Name(name.into()), faces);
+    }
+    let folders = storage.map(Folders::from_store);
+    for (name, filename) in [
+        ("Topics", "NotoSans-Regular.ttf"),
+        ("Buttons", "NotoSans-ExtraBold.ttf"),
+    ] {
+        let mut faces = fonts.families[&FontFamily::Proportional].clone();
+        if name == "Buttons" {
+            faces.insert(0, "Liberation Sans".into());
+        }
+        if let Some(data) = folders.as_ref().and_then(|d| d.font(filename)) {
+            fonts.font_data.insert(name.into(), data.into());
+            faces.insert(0, name.into());
+        }
+        fonts.families.insert(FontFamily::Name(name.into()), faces);
+    }
+    if let Some(folders) = folders {
+        folders.install(ctx);
     }
     ctx.set_fonts(fonts);
 
@@ -162,26 +189,51 @@ pub fn button(ui: &mut Ui, size: Vec2, label: &str) -> Response {
     r.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// Brass buttons share a paper highlight and fine brushed lines.
-pub fn brass_button(ui: &mut Ui, size: Vec2, label: &str, points: f32) -> Response {
+pub enum Brass {
+    Play,
+    Gear,
+    Tool,
+    Manager,
+    ShowInfo,
+    HideInfo,
+}
+
+/// +-----------+--+   +----------+
+/// |   Play    |@ |   |   Tool   |
+/// +-----------+--+   +----------+
+/// The two Play controls share a straight seam and a diagonal glint.
+pub fn brass_button(ui: &mut Ui, size: Vec2, label: &str, kind: Brass) -> Response {
     let r = button(ui, size, label);
     let p = ui.painter();
     let rect = r.rect;
     let down = r.is_pointer_button_down_on();
-    let (a, b, edge) = if down {
-        (rgb(0x9d712f), rgb(0xefd595), rgb(0x483010))
+    let (a, b) = if down {
+        (rgb(0x9d712f), rgb(0xefd595))
     } else if r.hovered() || r.has_focus() {
-        (rgb(0xf7cd70), rgb(0xffffd6), rgb(0xffedb5))
+        (rgb(0xf7cd70), rgb(0xffffd6))
     } else {
-        (rgb(0xc49549), rgb(0xffedb0), rgb(0x8e642c))
+        match kind {
+            Brass::Play => (rgb(0xcca55f), rgb(0xf9df94)),
+            Brass::Gear => (rgb(0xcba65d), rgb(0xe2c278)),
+            _ => (rgb(0xefd193), rgb(0xf9dc98)),
+        }
     };
+    let mut corners = egui::CornerRadius::same(3);
+    if matches!(kind, Brass::Play) {
+        corners.ne = 0;
+        corners.se = 0;
+    } else if matches!(kind, Brass::Gear) {
+        corners.nw = 0;
+        corners.sw = 0;
+    }
     p.rect_filled(
-        rect.translate(vec2(1.0, 2.0)),
-        4,
-        Color::from_black_alpha(155),
+        rect.translate(vec2(1.0, 2.0)).expand(1.0),
+        corners,
+        Color::from_black_alpha(143),
     );
-    p.rect_filled(rect, 4, edge);
-    let face = rect.shrink(1.5);
+    p.rect_filled(rect.expand(0.75), corners, rgb(0x452a11));
+    p.rect_filled(rect, corners, b);
+    let face = rect.shrink(1.0);
     let mut mesh = Mesh::default();
     for (pos, col) in [
         (face.left_top(), a),
@@ -196,23 +248,66 @@ pub fn brass_button(ui: &mut Ui, size: Vec2, label: &str, points: f32) -> Respon
         mesh.add_triangle(i, (i + 1) % 4, 4);
     }
     p.add(mesh);
-    let mut y = face.top() + 1.0;
+    let mut y = face.top() + 1.5;
     while y < face.bottom() {
-        p.hline(face.x_range(), y, (0.6, Color::from_white_alpha(42)));
+        p.hline(face.x_range(), y, (0.6, Color::from_black_alpha(13)));
         y += 3.0;
     }
-    border(p, rect.shrink(1.0), Color::from_white_alpha(118));
+    p.rect_stroke(
+        rect,
+        corners,
+        (1.0, Color::from_white_alpha(63)),
+        StrokeKind::Inside,
+    );
     if r.has_focus() {
         border(p, rect.expand(2.0), IVORY);
     }
-    let center = rect.center() + vec2(0.0, if down { 1.0 } else { 0.0 });
-    let text = FontId::new(points, FontFamily::Name("Liberation Sans".into()));
-    p.text(
-        center,
-        egui::Align2::CENTER_CENTER,
-        label,
-        text,
-        rgb(0x1b1107),
-    );
+    let mut center = rect.center() + vec2(0.0, if down { 1.0 } else { 0.0 });
+    let text = match kind {
+        Brass::Gear => return r,
+        Brass::Manager => {
+            let at = rect.left_center() + vec2(12.0, 0.0);
+            let area = Rect::from_center_size(at, Vec2::splat(21.0));
+            if !Layer::ModManager.paint(p, area) {
+                for side in [-1.0, 1.0] {
+                    let v = vec2(6.5 * side, 7.0);
+                    p.line_segment([at - v, at + v], (2.5, EDGE));
+                    let head = at - v;
+                    let head_dir = vec2(3.0, -3.0 * side);
+                    p.line_segment([head - head_dir, head + head_dir], (4.0, SHADE));
+                }
+            }
+            center += vec2(8.5, -1.5);
+            11.0
+        }
+        Brass::Tool => {
+            center.y -= 1.0;
+            11.0
+        }
+        Brass::ShowInfo | Brass::HideInfo => {
+            // The shaft and head align to the button rather than a font baseline.
+            let sign = if matches!(kind, Brass::HideInfo) {
+                1.0
+            } else {
+                -1.0
+            };
+            center.x += 0.75;
+            let tip = center + vec2(7.0 * sign, 0.0);
+            let back = tip - vec2(5.0 * sign, 0.0);
+            let stroke = Stroke::new(2.7_f32, Color::BLACK);
+            p.line_segment([center - vec2(7.5 * sign, 0.0), tip], stroke);
+            p.line(
+                vec![back - vec2(0.0, 4.0), tip, back + vec2(0.0, 4.0)],
+                stroke,
+            );
+            return r;
+        }
+        Brass::Play => {
+            center += vec2(-1.0, -2.0);
+            20.5
+        }
+    };
+    let font = FontId::new(text, FontFamily::Name("Buttons".into()));
+    p.text(center, Align2::CENTER_CENTER, label, font, Color::BLACK);
     r
 }

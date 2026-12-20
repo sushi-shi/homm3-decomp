@@ -9,6 +9,7 @@ mod launch;
 mod play;
 mod profiles;
 mod setup;
+mod skin;
 mod theme;
 #[cfg(test)]
 mod ui_tests;
@@ -27,7 +28,7 @@ fn main() -> eframe::Result {
             .with_title("ERA Launcher")
             .with_decorations(false)
             .with_icon(art::icon())
-            .with_inner_size([1104.0, 734.0])
+            .with_inner_size([1024.0, 640.0])
             .with_min_inner_size([830.0, 560.0]),
         ..Default::default()
     };
@@ -35,8 +36,9 @@ fn main() -> eframe::Result {
         "era-launcher",
         options,
         Box::new(|cc| {
-            theme::set_up(&cc.egui_ctx);
-            Ok(Box::new(Desktop(Launcher::open())))
+            let app = Launcher::open();
+            theme::set_up(&cc.egui_ctx, app.as_ref().ok().map(|app| &app.store));
+            Ok(Box::new(Desktop(app)))
         }),
     );
     // The Windows release has no console for startup errors.
@@ -76,6 +78,9 @@ impl eframe::App for Desktop {
                 });
                 if retry.inner {
                     self.0 = Launcher::open();
+                    if let Ok(app) = &self.0 {
+                        theme::set_up(ctx, Some(&app.store));
+                    }
                 }
             }
         }
@@ -120,7 +125,7 @@ impl Launcher {
 
     fn load(store: Storage, discovery: launch::Discovery) -> Result<Self, String> {
         let mut settings = store.load()?;
-        let setup = setup::Setup::new(&mut settings, discovery);
+        let setup = setup::Setup::new(&store, &mut settings, discovery);
         store.save(&settings)?;
         Ok(Self {
             store,
@@ -169,6 +174,10 @@ impl Launcher {
                 });
             }
             Action::Open(page) => self.page = page,
+            Action::Saves => {
+                self.page = Page::Game;
+                self.topic = play::Topic::Saves;
+            }
             Action::Play => return self.play(),
         }
         self.commit(next)
@@ -176,7 +185,7 @@ impl Launcher {
 
     fn show(&mut self, ctx: &Context) -> Result<(), String> {
         self.poll_game(ctx)?;
-        if let Some(action) = chrome::title_bar(ctx, Some(self.page)) {
+        if let Some(action) = chrome::title_bar(ctx, Some((self.page, &self.settings))) {
             self.command(action)?;
         }
         let preset = home::active_preset(&self.setup.catalog, &self.settings.current().entries);
@@ -197,12 +206,7 @@ impl Launcher {
             Margin::symmetric(20, 16)
         };
         CentralPanel::default()
-            .frame(
-                Frame::new()
-                    .inner_margin(inset)
-                    .fill(theme::BG)
-                    .stroke(egui::Stroke::new(1.0_f32, theme::BRASS)),
-            )
+            .frame(Frame::new().inner_margin(inset).fill(theme::BG))
             .show(ctx, |ui| self.page(ui, &launch))
             .inner
     }
@@ -243,10 +247,11 @@ impl Launcher {
                         setup::Action::Apply => {
                             self.setup.apply(&mut next);
                             self.commit(next)?;
-                            self.setup.refresh(&self.settings);
+                            self.setup.refresh(&self.store, &self.settings);
                         }
                         setup::Action::Scan => {
-                            let found = setup::Setup::new(&mut next, launch::discover());
+                            let found =
+                                setup::Setup::new(&self.store, &mut next, launch::discover());
                             self.commit(next)?;
                             self.setup = found;
                         }
@@ -276,7 +281,7 @@ impl Launcher {
                 Ok(())
             }
             Err(reason) => {
-                self.setup.refresh(&self.settings);
+                self.setup.refresh(&self.store, &self.settings);
                 Err(reason)
             }
         }

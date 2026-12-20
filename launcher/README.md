@@ -39,11 +39,43 @@ paths, enter a location manually, or choose another Wine executable.
 - **Apply paths** saves the locations. With just the pack you can already
   inspect and edit profiles. The game requires the complete installation.
 
+## Optional resources and themes
+
+The launcher searches the Complete installation’s `Data` and `Mods` first,
+then `resources/Mods` under [profile storage](PLAYING.md#profiles-and-saves).
+Set `H3ERA_RESOURCES` to an existing absolute directory to override that
+resources location, including a read-only Nix store path. An invalid
+override blocks scripted games. Vanilla does not require these resources.
+
+The launcher looks for each optional theme file independently at startup.
+Use these locations in order of precedence.
+
+1. An absolute directory in `H3ERA_THEME_DIR`.
+2. The `theme` folder under profile storage.
+3. The `theme` folder inside the resources directory described above.
+
+The built-in art and fonts fill any gaps. Use the prefix `era`, `vanilla`,
+`wog` or `advanced` for the corresponding preset. For example, an ERA
+theme can provide the following files.
+
+| File | Display |
+| --- | --- |
+| `era-background.png` | Right-hand scene including the title, ideally 4∶3 |
+| `era-title.png` | Name above the crest |
+| `era-emblem.png` | Large crest above Play |
+| `era-tab.png` | Small preset icon |
+| `icon_mm.png`, `settings.png` | Shared Mod Manager and gear icons |
+| `NotoSans-Regular.ttf`, `NotoSans-ExtraBold.ttf` | Shared topic and button fonts |
+
+Restart the launcher after changing files. Images may be up to 4096 pixels
+on each side and 24 MiB on disk. Font files may be up to 4 MiB each.
+
 ## Choose rules
 
-**Home** shows the current profile. The grid button and **Profiles** open
-the preset gallery. Use the arrow or Alt+I to show or hide the information
-panel. It lists the script load order and game file checks and lets you
+**Home** shows the current profile. Use **Menu** to switch profiles or
+open the preset gallery with the grid button or **Profiles**. **Saves**
+opens the current save folder details. Use the arrow or Alt+I to show or
+hide the information panel. It lists the script load order and game file checks and lets you
 copy the save path. The gear next to **Play** opens **Installation**.
 
 Select a preset to start a new profile or return to an existing one
@@ -95,7 +127,7 @@ python3 launcher/bundle.py --platform linux --output build/H3ERA-Linux.zip
 python3 launcher/bundle.py --platform windows --output build/H3ERA-Windows.zip
 ```
 
-The Play screen uses an [original landscape and emblems](art/) generated
+The built-in theme uses an [original landscape and emblems](art/) generated
 for this launcher. The gallery draws its landscapes in [Rust](src/art.rs).
 The [Heroes Launcher interface](https://heroes3wog.net/how-to-install-and-setup-heroes-launcher-with-era-3-wake-of-gods/)
 inspired the layout. The bundled Liberation Serif, Liberation Serif Bold

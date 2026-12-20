@@ -2,9 +2,10 @@
 use crate::{
     art,
     catalog::Preset,
-    chrome::{self, Action, Launch, Page},
+    chrome::{Action, Launch, Page},
     profiles::{Settings, Storage},
     setup::Setup,
+    skin::Layer,
     theme::{self, *},
 };
 use eframe::egui::{
@@ -113,6 +114,36 @@ fn wordmark(p: &Painter, scene: Rect, preset: Option<Preset>) {
     );
 }
 
+/// A soft radial blue glow behind the crest fades to black near Play.
+/// +---------+
+/// |    @    |
+/// |    .    |
+/// |   Play  |
+/// +---------+
+fn glow(p: &Painter, rect: Rect) {
+    const COLS: u32 = 16;
+    const ROWS: u32 = 32;
+    let mut mesh = egui::Mesh::default();
+    let center = rect.center_top() + vec2(0.0, rect.height() * 0.25);
+    for j in 0..=ROWS {
+        for i in 0..=COLS {
+            let at = rect.left_top()
+                + rect.size() * vec2(i as f32 / COLS as f32, j as f32 / ROWS as f32);
+            let d = ((at - center).length() / (rect.height() * 0.75)).clamp(0.0, 1.0);
+            let blue = rgb(0x1522b7).lerp_to_gamma(rgb(0x000505), (d * 1.04).min(1.0).powf(1.12));
+            let color = blue.lerp_to_gamma(rgb(0x0c0606), ((d - 0.8) * 5.0).clamp(0.0, 1.0));
+            mesh.colored_vertex(at, color);
+            if i < COLS && j < ROWS {
+                let v = j * (COLS + 1) + i;
+                let next = v + COLS + 1;
+                mesh.add_triangle(v, v + 1, next);
+                mesh.add_triangle(v + 1, next + 1, next);
+            }
+        }
+    }
+    p.add(mesh);
+}
+
 fn sidebar(
     ui: &mut Ui,
     rect: Rect,
@@ -121,54 +152,69 @@ fn sidebar(
     launch: &Launch,
 ) -> Option<Action> {
     let p = ui.painter_at(rect);
-    let center = rect.top() + rect.height() * 0.28;
-    gradient(&p, rect.with_max_y(center), rgb(0x0b1256), rgb(0x1626a5));
-    gradient(&p, rect.with_min_y(center), rgb(0x1626a5), rgb(0x010315));
-    gradient(
-        &p,
-        rect.with_min_y(rect.bottom() - 115.0),
-        Color32::TRANSPARENT,
-        rgb(0x100605),
-    );
-    p.vline(rect.right() - 1.0, rect.y_range(), (2.0, BRASS));
+    glow(&p, rect);
+    let center = rect.center_top();
     let name = preset.map_or("Custom", Preset::title);
-    let text = rect
-        .shrink2(vec2(12.0, 0.0))
-        .with_max_y(rect.top() + rect.height() * 0.16);
-    lettering(
-        &p,
-        text,
-        name,
-        34.0,
-        &[0xea6333, 0xff7734, 0xffb93c, 0xfce79b, 0xeea146, 0x9f4f23],
-    );
-    let size = (rect.width() * 0.67).min(rect.height() * 0.36);
-    let badge = Rect::from_center_size(
-        rect.center_top() + vec2(0.0, rect.height() * 0.305),
-        Vec2::splat(size),
-    );
-    art::emblem(&p, badge, preset.unwrap_or(Preset::Era));
+    let title_box =
+        Rect::from_center_size(center + vec2(0.75, 50.0), vec2(rect.width() - 24.0, 29.0));
+    if !preset.is_some_and(|preset| Layer::Title(preset).paint(&p, title_box)) {
+        lettering(
+            &p,
+            title_box,
+            name,
+            34.0,
+            &[0x601000, 0x7d1b09, 0xbc3510, 0xe59a42, 0x944516],
+        );
+    }
+    let size = (rect.width() * 0.654).min(rect.height() * 0.34);
+    let badge = Rect::from_center_size(center + vec2(0.5, 73.0 + size * 0.5), Vec2::splat(size));
+    if !preset.is_some_and(|preset| Layer::Emblem(preset).paint(&p, badge)) {
+        art::emblem(&p, badge, preset.unwrap_or(Preset::Era));
+    }
     if preset.is_none() {
         let center = badge.right_bottom() - vec2(15.0, 15.0);
         p.circle_filled(center, 27.0, SHADE);
         art::crest(&p, center);
     }
 
-    let width = (rect.width() * 0.79).max(183.0).min(rect.width() - 18.0);
-    let x = rect.center().x - width * 0.5;
-    let play = Rect::from_min_size(pos2(x, rect.bottom() - 72.0), vec2(width, 50.0));
-    let options = Rect::from_min_size(pos2(x, play.top() - 106.0), vec2(width, 104.0));
-    let mut fields = region(ui, options, Align::Center);
-    fields.label(
-        RichText::new("Active profile")
-            .font(title(16.0))
-            .color(IVORY),
-    );
-    let mut action = chrome::picker(&mut fields, settings, width);
-    action = launch.status(&mut fields).or(action);
-    let mut buttons = region(ui, play.expand(3.0), Align::Center);
-    action = launch.button(&mut buttons, play.size()).or(action);
-    action
+    let width = 203.0_f32.min(rect.width() - 24.0);
+    let x = (rect.center().x - width * 0.5).round();
+    let play = Rect::from_min_size(pos2(x, rect.bottom() - 62.0), vec2(width, 44.0));
+    let mut action = None;
+    if !matches!(launch, Launch::Ready) {
+        let options = rect
+            .with_min_y(play.top() - 34.0)
+            .with_max_y(play.top() - 4.0);
+        let mut fields = region(ui, options, Align::Center);
+        action = launch.status(&mut fields);
+    }
+    let mut buttons = region(ui, play, Align::Min);
+    buttons.set_clip_rect(rect);
+    launch
+        .button(&mut buttons, play.size(), settings)
+        .or(action)
+}
+
+/// | | Heading
+/// | Body text wraps inside the rules, even in a narrow window.
+fn note(ui: &mut Ui, heading: &str, body: &str) {
+    let line = (1.3, Color32::from_gray(221));
+    let frame = egui::Frame::NONE.inner_margin(egui::Margin::symmetric(6, 4));
+    let area = frame
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 1.0;
+            let label = egui::Frame::NONE
+                .inner_margin(egui::Margin::symmetric(5, 2))
+                .show(ui, |ui| ui.colored_label(IVORY, heading))
+                .response
+                .rect;
+            ui.painter()
+                .vline(label.left() + 0.5, label.y_range(), line);
+            ui.label(body);
+        })
+        .response
+        .rect;
+    ui.painter().vline(area.left() + 0.5, area.y_range(), line);
 }
 
 impl Topic {
@@ -189,37 +235,45 @@ impl Topic {
         setup: &Setup,
         storage: &Storage,
     ) -> Option<Action> {
-        let area = ui.max_rect();
-        let split = area.left() + (area.width() * 0.266).clamp(210.0, 380.0);
+        let frame = ui.max_rect();
+        let area = frame
+            .shrink2(vec2(3.0, 0.0))
+            .with_max_y(frame.bottom() - 3.0);
+        let split = area.left() + (area.width() * 0.265).round().clamp(210.0, 380.0);
         let mut action = sidebar(ui, area.with_max_x(split), preset, settings, launch);
-        let scene = area.with_min_x(split);
+        for (i, color) in [0x6a5434, 0xe4c680, 0x8c7046].into_iter().enumerate() {
+            ui.painter()
+                .vline(split + 0.5 + i as f32, area.y_range(), (1.0, rgb(color)));
+        }
+        let scene = area.with_min_x(split + 3.0);
         let p = ui.painter_at(scene);
-        art::citadel(&p, scene);
-        wordmark(&p, scene, preset);
-        let gutter = (scene.width() * 0.21).clamp(133.0, 210.0);
-        let width = (gutter - 24.0).min(149.0);
-        let x = scene.right() - (gutter + width) * 0.5;
-        let r = Rect::from_min_size(pos2(x, scene.top() + 26.0), vec2(width, 29.0));
-        let mut toggle = region(ui, r.expand(3.0), Align::Center);
+        if !Layer::Background(preset.unwrap_or(Preset::Era)).paint(&p, scene) {
+            art::citadel(&p, scene);
+            wordmark(&p, scene, preset);
+        }
+        let x = scene.right() - 74.5;
+        let r = Rect::from_center_size(pos2(x, scene.top() + 55.0), vec2(89.0, 22.0));
+        let mut toggle = region(ui, r, Align::Center);
+        toggle.set_clip_rect(scene);
         let hidden = *self == Self::Hidden;
         let (arrow, hint) = if hidden {
-            ("←", "Show profile information")
+            (Brass::ShowInfo, "Show profile information")
         } else {
-            ("→", "Hide profile information")
+            (Brass::HideInfo, "Hide profile information")
         };
-        let button = brass_button(&mut toggle, r.size(), arrow, 21.0)
+        let button = brass_button(&mut toggle, r.size(), hint, arrow)
             .on_hover_text(format!("{hint} (Alt+I)"));
-        button.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
         let shortcut = ui.memory(|m| m.top_modal_layer().is_none())
             && ui.input_mut(|input| input.consume_key(egui::Modifiers::ALT, egui::Key::I));
         if button.clicked() || shortcut {
             *self = if hidden { Self::Overview } else { Self::Hidden };
         }
         let tools = Rect::from_min_max(
-            pos2(x, scene.top() + scene.height() * 0.39),
-            pos2(x + width, scene.bottom()),
+            pos2(x - 53.5, scene.top() + 111.0),
+            pos2(x + 53.5, scene.bottom()),
         );
-        let mut buttons = region(ui, tools.expand(3.0), Align::Center);
+        let mut buttons = region(ui, tools, Align::Center);
+        buttons.set_clip_rect(scene);
         buttons.spacing_mut().item_spacing.y = 9.0;
         for (command, label, tip) in [
             (
@@ -248,7 +302,12 @@ impl Topic {
                 "Check game files and folders",
             ),
         ] {
-            if brass_button(&mut buttons, vec2(width, 33.0), label, 14.0)
+            let (width, kind) = if matches!(command, Action::Open(Page::Scripts)) {
+                (107.0, Brass::Manager)
+            } else {
+                (89.0, Brass::Tool)
+            };
+            if brass_button(&mut buttons, vec2(width, 28.0), label, kind)
                 .on_hover_text(tip)
                 .clicked()
             {
@@ -257,9 +316,9 @@ impl Topic {
         }
         if !hidden {
             let notebook = scene
-                .shrink(12.0)
-                .with_max_x(scene.right() - gutter)
-                .with_min_y(scene.top() + scene.height() * 0.50);
+                .shrink(10.0)
+                .with_max_x(scene.right() - 158.0)
+                .with_min_y(scene.center().y.floor() - 10.0);
             self.notebook(ui, notebook, preset, settings, setup, storage);
         }
         action
@@ -275,11 +334,14 @@ impl Topic {
         storage: &Storage,
     ) {
         let p = ui.painter_at(rect);
-        p.rect_filled(rect, 5, Color32::from_rgba_unmultiplied(11, 6, 3, 222));
-        border(&p, rect, BRASS);
-        let x = rect.left() + (rect.width() * 0.30).clamp(122.0, 202.0);
-        p.vline(x, rect.y_range(), (1.0, BRASS));
-        let left = rect.with_max_x(x).shrink(6.0);
+        p.rect_filled(rect, 5, Color32::from_rgba_unmultiplied(8, 3, 1, 242));
+        let line = rgb(0xeed773);
+        let dim = rgb(0xa58e41);
+        p.rect_stroke(rect, 5, (1.0, line), egui::StrokeKind::Inside);
+        p.rect_stroke(rect.shrink(1.0), 4, (1.0, dim), egui::StrokeKind::Inside);
+        let x = rect.left() + (rect.width() * 0.312).round().clamp(122.0, 235.0);
+        p.vline(x, rect.y_range(), (1.0, line));
+        let left = rect.with_max_x(x).shrink2(vec2(9.0, 1.0));
         let mut topics = region(ui, left, Align::Center);
         topics.spacing_mut().item_spacing.y = 0.0;
         let items = [
@@ -289,25 +351,31 @@ impl Topic {
             (Self::Files, "File check"),
         ];
         for (topic, label) in items {
-            let response = theme::button(&mut topics, vec2(left.width(), 33.0), label);
+            let response = theme::button(&mut topics, vec2(left.width(), 22.0), label);
             let row = response.rect;
             let selected = *self == topic;
             if response.hovered() || response.has_focus() {
                 p.rect_filled(row, 2, Color32::from_white_alpha(25));
+            } else if selected {
+                p.rect_filled(row, 0, Color32::BLACK);
             }
             p.text(
                 row.center(),
                 Align2::CENTER_CENTER,
                 label,
-                title(16.0),
-                if selected { GOLD } else { TEXT },
+                sans(11.5),
+                if selected {
+                    rgb(0xffd700)
+                } else {
+                    Color32::WHITE
+                },
             );
-            p.hline(row.x_range(), row.bottom(), (1.0, EDGE));
+            p.hline(row.x_range(), row.bottom(), (1.0, line));
             if response.clicked() {
                 *self = topic;
             }
         }
-        let body = rect.with_min_x(x).shrink2(vec2(12.0, 5.0));
+        let body = rect.with_min_x(x - 1.0).shrink2(vec2(8.5, 1.0));
         let heading = match self {
             Self::Overview => "Profile information",
             Self::Order => "Enabled scripts",
@@ -315,17 +383,17 @@ impl Topic {
             Self::Files => "Installation check",
             Self::Hidden => return,
         };
-        let head = body.with_max_y(body.top() + 31.0);
+        let head = body.with_max_y(body.top() + 22.0);
         p.text(
             head.center(),
             Align2::CENTER_CENTER,
             heading,
-            roman(19.0),
-            TEXT,
+            roman(14.5),
+            Color32::WHITE,
         );
-        p.hline(head.x_range(), head.bottom(), (1.0, BRASS));
-        let bottom = body.bottom() - 24.0;
-        p.hline(body.x_range(), bottom, (1.0, BRASS));
+        p.hline(head.x_range(), head.bottom(), (1.0, line));
+        let bottom = body.bottom() - 19.0;
+        p.hline(body.x_range(), bottom, (1.0, line));
         let current = settings.current();
         let caption = if setup.catalog.scripts.is_empty() {
             "Script pack unavailable".to_owned()
@@ -337,42 +405,40 @@ impl Topic {
             )
         };
         p.text(
-            body.right_bottom() - vec2(0.0, 1.0),
+            body.right_bottom() - vec2(0.0, 3.0),
             Align2::RIGHT_BOTTOM,
             caption,
-            title(14.0),
-            MUTED,
+            roman(11.0),
+            Color32::WHITE,
         );
         let inner = body
-            .with_min_y(head.bottom() + 9.0)
+            .with_min_y(head.bottom() + 5.0)
             .with_max_y(bottom - 6.0);
         let mut info = region(ui, inner, Align::Min);
+        info.spacing_mut().item_spacing.y = 4.0;
         info.style_mut()
             .text_styles
-            .insert(eframe::egui::TextStyle::Body, roman(17.0));
+            .insert(egui::TextStyle::Body, roman(14.5));
         ScrollArea::vertical().auto_shrink([false, false])
             .id_salt(("info", *self as u8, settings.active())).show(&mut info, |ui| {
             match self {
                 Self::Overview => {
-                    ui.label(RichText::new(&current.name).font(title(18.0)).color(GOLD));
-                    if let Some(preset) = preset {
-                        ui.label(preset.description());
-                    } else {
-                        ui.label("This profile uses your own selection of scripts and settings.");
-                    }
-                    ui.add_space(3.0);
+                    let description = preset.map_or(
+                        "This profile uses your own selection of scripts and settings.",
+                        Preset::description);
+                    note(ui, &current.name, description);
+                    ui.add_space(6.0);
                     if setup.dirty(settings) {
                         ui.colored_label(ALERT, "Apply your path changes on the Installation page.");
                     } else if let Some(problem) = setup.issues(&current.entries).first() {
                         ui.colored_label(ALERT, problem);
                     } else {
-                        ui.label(RichText::new("Before you play").font(title(17.0)).color(GOLD));
-                        if current.entries.is_empty() {
-                            ui.label("Choose a preset above or open Mod Manager to enable scripts.");
+                        let advice = if current.entries.is_empty() {
+                            "Choose a preset above or open Mod Manager to enable scripts."
                         } else {
-                            ui.label("Choose single player for scripts. Multiplayer and hot seat use the base rules.");
-                        }
-                        ui.label("Duplicate the profile before changing rules for a new campaign.");
+                            "Choose single player for scripts. Multiplayer and hot seat use the base rules."
+                        };
+                        note(ui, "Before you play", &format!("{advice}\nDuplicate this profile before changing rules for a new campaign."));
                     }
                 }
                 Self::Order => {
