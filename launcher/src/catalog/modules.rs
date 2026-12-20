@@ -179,8 +179,36 @@ pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
 pub(super) fn controls(id: &str) -> Option<Setting> {
     use Setting::{Choice, Flags, Range};
     Some(match id {
-        "advanced_classes"
-        | "ac_switching_actions"
+        "advanced_classes" => Flags {
+            minimum: 0,
+            groups: &[FlagGroup {
+                label: "Class options",
+                values: &[
+                    (
+                        1,
+                        "Spell Trainer · improve spells by casting them in battle",
+                    ),
+                    (
+                        2,
+                        "Easier classes · +1 class point at levels 20, 22, 25, 27 and 30",
+                    ),
+                    (4, "Alternative Necromancy · choose which undead to raise"),
+                    (
+                        8,
+                        "Alternative spell duration · shorter spells at high Spell Power",
+                    ),
+                    (16, "Choose class manually once you have enough points"),
+                    (
+                        32,
+                        "Berserker mode · lift class restrictions on skill upgrades",
+                    ),
+                    (64, "Restore normal Tactics deployment before combat"),
+                    (128, "Weaker Commanders · reduce their combat bonuses"),
+                    (256, "Classic Diplomacy · let neutral troops offer to join"),
+                ],
+            }],
+        },
+        "ac_switching_actions"
         | "ac_santa_guards"
         | "ac_ballista_blind"
         | "ac_necromancy_limit" => Setting::Toggle,

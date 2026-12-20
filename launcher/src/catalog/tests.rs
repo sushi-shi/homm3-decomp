@@ -710,13 +710,14 @@ fn only_complete_header_directives_can_add_conflicts() {
 }
 
 fn advanced_pack(source: &str) -> Catalog {
-    let mut pack = format!("{HEADER}{}", module("advanced_classes", 1, source));
+    let mut pack = format!("{HEADER}{}", module("advanced_classes", 0, source));
     for (id, default) in [
         ("ac_ballista_blind", 1),
         ("ac_necromancy_limit", 1),
         ("ac_santa_guards", 1),
         ("ac_switching_actions", 1),
         ("es_battle_experience", 1),
+        ("es_secondary_skills", 12),
         ("wog_commanders", 0),
         ("wog_commander_class", 1),
         ("wog_banner_orders", 1),
@@ -728,13 +729,45 @@ fn advanced_pack(source: &str) -> Catalog {
 }
 
 #[test]
+fn advanced_options_keep_the_core_enabled_and_leave_skill_slots_separate() {
+    let c = advanced_pack("--!strict\n--@setting 0\n");
+    let id = "advanced_classes";
+    let script = c.get(id).unwrap();
+    assert_eq!(script.group, "Advanced Classes");
+    let Setting::Flags { minimum: 0, groups } = script.setting else {
+        panic!("Expected independent class options");
+    };
+    let options = groups
+        .iter()
+        .flat_map(|group| group.values)
+        .collect::<Vec<_>>();
+    assert_eq!(options.len(), 9);
+    for (bit, (mask, label)) in options.iter().enumerate() {
+        assert_eq!(*mask, 1 << bit, "{label}");
+    }
+    let mut profile = c.with_enabled(&vec![], id).unwrap();
+    assert_eq!(c.config(&profile, &[]).unwrap(), "advanced_classes 0\n");
+    c.enable(&mut profile, "es_secondary_skills").unwrap();
+    for flags in 0..512 {
+        profile[0].1 = flags;
+        assert_eq!(
+            c.config(&profile, &[]).unwrap(),
+            format!("advanced_classes {flags}\nes_secondary_skills 12\n")
+        );
+    }
+    for flags in [-1, 512, i32::MAX] {
+        assert!(c.config(&vec![entry(id, flags)], &[]).is_err());
+    }
+}
+
+#[test]
 fn advanced_preset_adds_compatible_rules_without_forcing_them_on_individual_scripts() {
-    let c = advanced_pack("--!strict\n--@setting 1\n");
+    let c = advanced_pack("--!strict\n--@setting 0\n");
     let profile = c.preset(Preset::AdvancedClasses).unwrap();
     assert_eq!(
         profile,
         [
-            entry("advanced_classes", 1),
+            entry("advanced_classes", 0),
             entry("ac_switching_actions", 1),
             entry("wog_commanders", 0),
             entry("es_battle_experience", 1),
@@ -746,7 +779,6 @@ fn advanced_preset_adds_compatible_rules_without_forcing_them_on_individual_scri
     assert!(c.config(&profile, &[Asset::Wog]).is_ok());
     assert!(c.config(&profile, &[]).is_err());
     for id in [
-        "advanced_classes",
         "ac_switching_actions",
         "ac_ballista_blind",
         "ac_necromancy_limit",
@@ -773,7 +805,7 @@ fn advanced_preset_skips_an_entire_branch_if_its_prerequisite_conflicts() {
     assert_eq!(
         profile,
         [
-            entry("advanced_classes", 1),
+            entry("advanced_classes", 0),
             entry("ac_switching_actions", 1),
             entry("wog_commanders", 0),
         ]

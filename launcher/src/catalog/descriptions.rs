@@ -20,7 +20,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "advanced_classes" => (
             "Advanced Classes",
-            "Develop a hero’s class through skill choices and earn Master and Grandmaster ranks. The preset adds creature action keys and compatible commander and troop training rules.",
+            "Develop a hero’s class through skill choices and reach Master or Grandmaster rank. Leave every option unchecked for the core rules. Set the skill limit separately in Extra secondary skills.",
         ),
         "ai_artifacts" => (
             "AI artifact management",
