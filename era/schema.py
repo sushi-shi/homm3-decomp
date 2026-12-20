@@ -919,6 +919,11 @@ event("GarrisonLoot",dict(roll=Array(Range(0,65535),9)),
       dict(funds=Array(stat,8),gold=Range(0,2500),artifact=Range(-1,143)))
 
 
+event("TownExpansion",dict(town=Range(0,8),slot=Range(-1,6),built=bool,locked=bool,
+      issued=amount,growth=amount,price=Array(amount,7),mithril=bool,ai=bool,roll=Range(0,1000)),
+      dict(increase=amount,cost=Array(amount,8),lock=bool,message=Text(140)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

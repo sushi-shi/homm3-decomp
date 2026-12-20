@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_town.h"
 #include "era_garrison.h"
 #include "era_balance.h"
 #include "era_mithril.h"
@@ -565,6 +566,7 @@ void newDay()
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1)
         expireSkills();
     estateDay();
+    computerInvestments();
     if (handles(onMorningArmy))
         for (int h = 0; h < kNumHeroes; ++h) {
             hero* who = gpGame->GetHero(h);

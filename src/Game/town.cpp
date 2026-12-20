@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_town.h"
 #include "era_skills.h"
 #include "va.h"
 
@@ -991,7 +992,7 @@ int town::get_gold_income(bool include_silo) const
         income = 4000;
     if (HasBuilding(HOLY_GRAIL_ID, true))
         income += 5000;
-    int total = Era::townIncome(*this, income);
+    int total = Era::townIncome(*this, income) + Era::investment(*this, -1);
     if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
         total += get_silo_income()[GOLD];
     return total;
@@ -1032,8 +1033,8 @@ long town::get_statue_of_legion_bonus(long dwelling) const
         TCreatureType creature = gDwellingType[townType][dwelling];
         growth = akCreatureTypeTraits[creature].growthRate;
         growth += get_castle_growth_bonus(creature);
-    if (HasBuilding(CASTLE_CASTLE_ID, false))
-        growth -= min(growth, Era::growthReduction(townType, dwelling));
+        if (HasBuilding(CASTLE_CASTLE_ID, false))
+            growth -= min(growth, Era::growthReduction(townType, dwelling));
         bonus = growth / 2;
     }
     return bonus;
@@ -1109,6 +1110,8 @@ short town::get_growth_rate(short dwelling) const
     TCreatureType creature = gDwellingType[townType][dwelling];
     growth += akCreatureTypeTraits[creature].growthRate;
     growth += get_castle_growth_bonus(creature);
+    if (HasBuilding(CASTLE_CASTLE_ID, false))
+        growth -= min(growth, Era::growthReduction(townType, dwelling));
 
     if (playerOwner >= 0) {
         growth += get_statue_of_legion_bonus(dwelling);
@@ -1126,6 +1129,8 @@ short town::get_growth_rate(short dwelling) const
     growth += generator_bonus[dwelling];
     if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
+    if (dwelling >= kNumCreatureTypesPerTown)
+        growth += Era::investment(*this, dwelling - kNumCreatureTypesPerTown);
     return growth;
 }
 

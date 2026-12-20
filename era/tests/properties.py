@@ -3052,6 +3052,43 @@ def garrisons(vm,ref,rng,cases):
                     assert r.wings<145 and r.center<145
 
 
+def investments(vm,ref,rng,cases):
+    script=ref.script("wog_castle_upgrading")
+    income=int(re.search(r"wog_45_goldBonus\^:S(\d+);",script)[1])
+    cost=int(re.search(r"wog_45_goldCost\^:S(\d+);",script)[1])
+    with vm.profile("wog_castle_upgrading"):
+        for i in range(cases):
+            e=records["TownExpansion"](town=rng.randrange(9),slot=rng.randrange(-1,7),
+                built=1,issued=rng.randrange(20),growth=rng.randrange(30),mithril=rng.randrange(2))
+            if e.slot<0:
+                e.issued*=income
+            e.price[:]=[rng.randrange(8) for _ in range(6)]+[rng.randrange(50,6000)]
+            r=vm.send("TownExpansion",e)
+            counts=[0]*8
+            rare=next((k for k in (1,3,4,5) if e.price[k]),0)
+            if e.slot<0:
+                n=e.issued//income+5
+                counts[6]=n*cost
+                if e.mithril:
+                    counts[7]=n
+                else:
+                    counts[0]=counts[2]=counts[rare or (5,4,5,1,1,3,4,3,1)[e.town]]=n
+                assert r.increase==income
+            else:
+                growth=min(max((e.growth+1)//2,1),10)
+                n=e.issued//growth+1
+                for idx in (0,2):
+                    counts[idx]=e.price[idx] if e.price[idx]>=5 else 5*n
+                if rare:
+                    counts[rare]=e.price[rare]*growth*5
+                counts[6]=e.price[6]*growth*5*n//100*100
+                assert r.increase==growth
+            assert r.lock and r.cost[:]==counts
+            e.ai,e.roll=1,rng.randint(1,1000)
+            free=vm.send("TownExpansion",e)
+            assert bool(free.increase)==(e.roll<=150 and (e.roll<=50)==(e.slot==-1)) and sum(free.cost)==0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3130,6 +3167,7 @@ def main():
         war_machines(vm,ref,rng,args.cases)
         guilds_and_cards(vm,ref,rng,args.cases)
         garrisons(vm,ref,rng,args.cases)
+        investments(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

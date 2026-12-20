@@ -3739,6 +3739,26 @@ export type GarrisonLootResult = {
     artifact: number,
 }
 
+export type TownExpansion = {
+    read town: number,
+    read slot: number,
+    read built: boolean,
+    read locked: boolean,
+    read issued: number,
+    read growth: number,
+    read price: { read [number]: number },
+    read mithril: boolean,
+    read ai: boolean,
+    read roll: number,
+}
+
+export type TownExpansionResult = {
+    increase: number,
+    cost: { [number]: number },
+    lock: boolean,
+    message: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3955,6 +3975,7 @@ export type Handlers = {
     onGarrisonWeek: ((event: GarrisonWeek, result: GarrisonWeekResult, setting: number) -> ())?,
     onGarrisonFight: ((event: GarrisonFight, result: GarrisonFightResult, setting: number) -> ())?,
     onGarrisonLoot: ((event: GarrisonLoot, result: GarrisonLootResult, setting: number) -> ())?,
+    onTownExpansion: ((event: TownExpansion, result: TownExpansionResult, setting: number) -> ())?,
 }
 
 return {}

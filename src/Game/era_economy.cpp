@@ -13,7 +13,9 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_town.h"
 #include "era_creatures.h"
+#include "era_skills.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -22,6 +24,125 @@
 #include <string.h>
 
 namespace Era {
+int investment(const town& site, int tier)
+{
+    if (!handles(onTownExpansion) || unsigned(tier+1)>7 || unsigned(site.id)>=48)
+        return 0;
+    return read(TownInvestment,site.id*8+tier+1);
+}
+
+static void investmentNote(const char* line)
+{
+    NormalDialog(line,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+}
+
+bool expand(town& site, int tier, bool ask, int aiRoll)
+{
+    int owner=site.playerOwner;
+    if (!handles(onTownExpansion) || unsigned(tier+1)>7 || unsigned(owner)>=8 ||
+        unsigned(site.townType)>=kNumTownTypes || unsigned(site.id)>=48)
+        return false;
+    int day=gpGame->get_current_turn();
+    int unit=gDwellingType[site.townType][tier<0 ? 13 : tier+7];
+    if (!unitAvailable(unit))
+        return false;
+    const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
+    TownExpansion e={site.townType,tier};
+    e.built=tier<0 ? site.HasBuilding(HALL_CITY_ID,false) || site.HasBuilding(HALL_CAPITOL_ID,false)
+                   : site.HasBuilding(DWELLING_0_UPG_ID+tier,true);
+    e.locked=read(ExpansionDate,site.id)==day;
+    e.issued=investment(site,tier);
+    e.growth=t.growthRate;
+    for (int i=0; i<7; ++i)
+        e.price[i]=t.cost[i];
+    e.mithril=hasMithril();
+    e.ai=aiRoll>0;
+    e.roll=aiRoll;
+    TownExpansionResult r={0};
+    if (!emit(e,r) || e.locked || !e.built || !r.increase ||
+        r.increase>(tier<0 ? 1000000 : 16000)-e.issued) {
+        if (e.ai && r.lock)
+            store(ExpansionDate,site.id,day);
+        if (ask && r.message[0])
+            investmentNote(r.message);
+        return false;
+    }
+    long* resources=gpGame->player[owner].resources;
+    int mithril=read(Mithril,owner);
+    bool paid=true;
+    char line[256];
+    sprintf(line,"{%.100s}\n\nIncrease %s from +%d to +%d?\n",
+            tier<0 ? "Town reserve" : t.m_plural_name,tier<0 ? "daily gold" : "weekly growth",
+            e.issued,e.issued+r.increase);
+    std::string price=line;
+    for (i=0; i<8; ++i) {
+        if (!r.cost[i])
+            continue;
+        if ((i==7 ? mithril : resources[i])<r.cost[i])
+            paid=false;
+        if (ask) {
+            sprintf(line,"\n%d %.60s",r.cost[i],i==7 ? "Mithril" : gResourceNames[i]);
+            price+=line;
+        }
+    }
+    if (!paid) {
+        if (ask)
+            investmentNote((price+"\n\nNot enough resources.").c_str());
+        return false;
+    }
+    if (ask) {
+        NormalDialog(price.c_str(),NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
+            return false;
+    }
+    for (i=0; i<7; ++i)
+        resources[i]-=r.cost[i];
+    store(Mithril,owner,mithril-r.cost[7]);
+    store(TownInvestment,site.id*8+tier+1,e.issued+r.increase);
+    if (r.lock)
+        store(ExpansionDate,site.id,day);
+    return true;
+}
+
+bool expansionMenu(town& site, bool hall)
+{
+    if (!handles(onTownExpansion) || site.playerOwner!=giCurPlayer)
+        return false;
+    if (hall)
+        return expand(site,-1,true);
+    const char* names[7];
+    char labels[7][130];
+    int levels[7], count=0;
+    for (int i=0; i<7; ++i) {
+        int type=gDwellingType[site.townType][i+7];
+        if (!unitAvailable(type) || !site.HasBuilding(DWELLING_0_UPG_ID+i,true))
+            continue;
+        sprintf(labels[count],"%.95s (+%d)",akCreatureTypeTraits[type].m_plural_name,investment(site,i));
+        names[count]=labels[count];
+        levels[count++]=i;
+    }
+    if (!count) {
+        investmentNote("Upgrade a dwelling before expanding it.");
+        return false;
+    }
+    int selected=choose("Increase weekly production",names,count);
+    return selected>=0 && expand(site,levels[selected],true);
+}
+
+void computerInvestments()
+{
+    if (!handles(onTownExpansion))
+        return;
+    for (int i=0; i<gpGame->townPool.size(); ++i) {
+        town& site=gpGame->townPool[i];
+        if (site.playerOwner<0 || gpGame->IsHuman(site.playerOwner))
+            continue;
+        int roll=Random(1,1000);
+        if (roll<=150)
+            expand(site,roll<=50 ? -1 : Random(0,6),false,roll);
+    }
+}
+
 static void replace(std::string& line, const char* key, const char* value)
 {
     size_t index = line.find(key);

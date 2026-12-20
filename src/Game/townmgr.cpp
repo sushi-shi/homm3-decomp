@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_town.h"
 #include "era_machines.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -1460,6 +1461,11 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
                 iOffsetToMon -= currTown->get_generator_bonus(slot);
             }
 
+            int extra = slot < kNumCreatureTypesPerTown ? 0 : Era::investment(*currTown,i);
+            if (extra) {
+                right_text += format_string("\nDwelling expansion +%d",extra);
+                iOffsetToMon -= extra;
+            }
             if (iOffsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
                 right_text += format_string(
                     "\n%s %+d",
@@ -4701,7 +4707,13 @@ buildingPopup:
                     NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
+            case TTownScreenWindow::TOWN_PORTRAIT_ID:
+                if (!rightClick && Era::expansionMenu(*currTown,false))
+                    RedrawTownScreen();
+                break;
             case TTownScreenWindow::HALL_ICON_ID:
+                if (!rightClick && Era::expansionMenu(*currTown,true))
+                    RedrawTownScreen();
                 if (rightClick) {
                     if (currTown->HasBuilding(HALL_VILLAGE_ID, false))
                         building = HALL_VILLAGE_ID;

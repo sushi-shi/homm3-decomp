@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_town.h"
 #include "era_garrison.h"
 #include "message.h"
 #include "era_input.h"
@@ -2965,6 +2966,42 @@ static void checkGarrisons()
     memcpy(gpGame->player[0].resources,previous,sizeof(previous));
 }
 
+static void checkInvestment()
+{
+    static town city;
+    city.id=15;
+    city.mapX=city.mapY=10;
+    city.mapZ=0;
+    city.townType=eTownCastle;
+    city.playerOwner=5;
+    city.garrisonHero=city.occupyingHero=eHeroNone;
+    city.set_mask(bitNumber[HALL_CITY_ID] | bitNumber[DWELLING_0_ID] | bitNumber[DWELLING_0_UPG_ID]);
+    long* res=gpGame->player[5].resources;
+    long saved[7];
+    memcpy(saved,res,sizeof(saved));
+    int date=gpGame->day;
+    gpGame->day=2;
+    for (int i=0; i<7; ++i)
+        res[i]=100;
+    check(!Era::expand(city,-1,false) && res[0]==100 && !Era::investment(city,-1),
+          "decline an unfunded reserve without removing wood");
+    res[GOLD]=500000;
+    check(Era::expand(city,-1,false) && city.get_gold_income(false)==3000 &&
+          res[GOLD]==495000 && res[0]==95 && res[2]==95 && res[5]==95,"City Hall reserve");
+    check(!Era::expand(city,0,false),"one expansion per town per day");
+    ++gpGame->day;
+    int before=city.get_growth_rate(7);
+    int increment=(akCreatureTypeTraits[gDwellingType[eTownCastle][7]].growthRate+1)/2;
+    check(Era::expand(city,0,false) && city.get_growth_rate(7)==before+increment &&
+          city.get_growth_rate(0)==0 && res[0]==90 && res[2]==90,"expand only the upgraded dwelling");
+    ++gpGame->day;
+    int gold=res[GOLD];
+    check(Era::expand(city,-1,false,25) && res[GOLD]==gold &&
+          city.get_gold_income(false)==4000,"computer investment is free");
+    gpGame->day=date;
+    memcpy(res,saved,sizeof(saved));
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3112,6 +3149,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_war_machines_2\n",checkFieldEngines);
     if (data) testProfile("wog_war_machines_3\n",checkBulkEngines);
     if (data) testProfile("wog_garrisons 3\n",checkGarrisons);
+    if (data) testProfile("wog_castle_upgrading\n",checkInvestment);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);
