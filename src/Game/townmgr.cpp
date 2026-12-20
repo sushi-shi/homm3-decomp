@@ -1367,7 +1367,7 @@ TTownScreenWindow::TTownScreenWindow()
     Widgets.push_back(new button(744, 526, 48, 16, TOWN_DOWN_ARROW_ID, "iam015.def",
                                  0, 1, false, 0, widget::BUTTON));
     Widgets.push_back(new button(744, 382, 48, 30, DIVIDE_ID, "tsbtns.def",
-                                 0, 1, false, 32, widget::BUTTON));
+                                 0, 1, false, KEYCODE_D, widget::BUTTON));
     button* exitButton = new button(744, 544, 48, 30, DIALOG_RETURN_CLOSE,
                                     "tsbtns.def", 4, 5, true, KEYCODE_ENTER, widget::BUTTON);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
@@ -3454,141 +3454,143 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "garrison.pcx", widget::BITMAP_BORDER));
 
-    Widgets.push_back(new iconWidget(28, 126, 58, 64, 100, "crest58.def",
+    Widgets.push_back(new iconWidget(28, 126, 58, 64, STRIP_TOP_OWNER_CREST_ID,
+                                     "crest58.def",
                                      0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new bitmapBorder(28, 222, 58, 64, 124, NULL, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(28, 222, 58, 64, STRIP_BOTTOM_PORTRAIT_ID,
+                                       NULL, widget::BITMAP_BORDER));
 
-    Widgets.push_back(new iconWidget(92, 126, 58, 64, 101, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(92, 126, 58, 64, STRIP_TOP_ICON_ID + 0,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(154, 126, 58, 64, 102, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(154, 126, 58, 64, STRIP_TOP_ICON_ID + 1,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(216, 126, 58, 64, 103, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(216, 126, 58, 64, STRIP_TOP_ICON_ID + 2,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(278, 126, 58, 64, 104, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(278, 126, 58, 64, STRIP_TOP_ICON_ID + 3,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(340, 126, 58, 64, 105, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(340, 126, 58, 64, STRIP_TOP_ICON_ID + 4,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(402, 126, 58, 64, 106, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(402, 126, 58, 64, STRIP_TOP_ICON_ID + 5,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(464, 126, 58, 64, 107, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(464, 126, 58, 64, STRIP_TOP_ICON_ID + 6,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(92, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 108,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 0,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(154, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 109,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 1,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(216, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 110,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 2,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(278, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 111,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 3,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(340, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 112,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 4,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(402, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 113,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 5,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(464, 175, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 114,
+                                     "Verd10B.fnt", font::WHITE, STRIP_TOP_NUMBER_ID + 6,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
-    Widgets.push_back(new iconWidget(92, 126, 58, 64, 115, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(92, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 0,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(154, 126, 58, 64, 116, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(154, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 1,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(216, 126, 58, 64, 117, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(216, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 2,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(278, 126, 58, 64, 118, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(278, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 3,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(340, 126, 58, 64, 119, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(340, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 4,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(402, 126, 58, 64, 120, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(402, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 5,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(464, 126, 58, 64, 121, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(464, 126, 58, 64, STRIP_TOP_SELECTOR_ID + 6,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
 
-    Widgets.push_back(new iconWidget(92, 222, 58, 64, 126, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(92, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 0,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(154, 222, 58, 64, 127, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(154, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 1,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(216, 222, 58, 64, 128, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(216, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 2,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(278, 222, 58, 64, 129, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(278, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 3,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(340, 222, 58, 64, 130, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(340, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 4,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(402, 222, 58, 64, 131, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(402, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 5,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(464, 222, 58, 64, 132, "twcrport.def",
-                                     0, 0, false, 0,
+    Widgets.push_back(new iconWidget(464, 222, 58, 64, STRIP_BOTTOM_ICON_ID + 6,
+                                     "twcrport.def", 0, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new textWidget(92, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 133,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 0,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(154, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 134,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 1,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(216, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 135,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 2,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(278, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 136,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 3,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(340, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 137,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 4,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(402, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 138,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 5,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(464, 271, 58, 20, "",
-                                     "Verd10B.fnt", font::WHITE, 139,
+                                     "Verd10B.fnt", font::WHITE, STRIP_BOTTOM_NUMBER_ID + 6,
                                      font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET));
 
-    Widgets.push_back(new iconWidget(92, 222, 58, 64, 140, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(92, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 0,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(154, 222, 58, 64, 141, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(154, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 1,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(216, 222, 58, 64, 142, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(216, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 2,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(278, 222, 58, 64, 143, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(278, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 3,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(340, 222, 58, 64, 144, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(340, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 4,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(402, 222, 58, 64, 145, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(402, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 5,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
-    Widgets.push_back(new iconWidget(464, 222, 58, 64, 146, "twcrport.def",
-                                     1, 0, false, 0,
+    Widgets.push_back(new iconWidget(464, 222, 58, 64, STRIP_BOTTOM_SELECTOR_ID + 6,
+                                     "twcrport.def", 1, 0, false, 0,
                                      widget::ICON_WIDGET));
 
     Widgets.push_back(new bitmapBorder(7, 369, 535, 19, ROLLOVER_BACK_ID,
@@ -3597,7 +3599,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                      "smalfont.fnt", font::WHITE, ROLLOVER_TEXT_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new button(88, 314, 64, 32, DIVIDE_BUTTON_ID,
-                                 "iDv6432.def", 0, 1, false, 32, widget::BUTTON));
+                                 "iDv6432.def", 0, 1, false, KEYCODE_D, widget::BUTTON));
 
     button* okButton = new button(399, 314, 64, 30, DIALOG_RETURN_OK,
                                   "iOK6432.def", 0, 1, true, KEYCODE_ENTER, widget::BUTTON);
@@ -3624,14 +3626,18 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     msg.codeY = DIVIDE_BUTTON_ID;
     BroadcastMessage(msg);
 
-    gpTownManager->garrisonStrip = new strip(x + 28, y + 126, 0, 161,
+    gpTownManager->garrisonStrip = new strip(x + 28, y + 126, 0,
+                                         TTownScreenWindow::CREST_ICONS,
                                          garrison_owner, garrison_owner, NULL,
-                                         &garrison_army, 100, false, this);
+                                         &garrison_army, STRIP_TOP_OWNER_CREST_ID,
+                                         false, this);
     if (!gpTownManager->garrisonStrip)
         MemError();
-    gpTownManager->heroStrip = new strip(x + 28, y + 222, 1, 162,
+    gpTownManager->heroStrip = new strip(x + 28, y + 222, 1,
+                                         TTownScreenWindow::HERO_ICONS,
                                          inHero->portrait, inHero->playerOwner,
-                                         inHero, &inHero->heroArmy, 124, false, this);
+                                         inHero, &inHero->heroArmy,
+                                         STRIP_BOTTOM_PORTRAIT_ID, false, this);
     if (!gpTownManager->heroStrip)
         MemError();
 
@@ -3676,33 +3682,33 @@ void type_garrison_base_window::SetCommandAndText(message& msg)
         strcpy(gpTownManager->townText, cTownCommand[8]);
         break;
 
-    case TOP_SLOT_FIRST_ID + 0:
-    case TOP_SLOT_FIRST_ID + 1:
-    case TOP_SLOT_FIRST_ID + 2:
-    case TOP_SLOT_FIRST_ID + 3:
-    case TOP_SLOT_FIRST_ID + 4:
-    case TOP_SLOT_FIRST_ID + 5:
-    case TOP_SLOT_FIRST_ID + 6:
+    case STRIP_TOP_SELECTOR_ID + 0:
+    case STRIP_TOP_SELECTOR_ID + 1:
+    case STRIP_TOP_SELECTOR_ID + 2:
+    case STRIP_TOP_SELECTOR_ID + 3:
+    case STRIP_TOP_SELECTOR_ID + 4:
+    case STRIP_TOP_SELECTOR_ID + 5:
+    case STRIP_TOP_SELECTOR_ID + 6:
         gpTownManager->ArmyCommand(gpTownManager->garrisonStrip,
-            code - TOP_SLOT_FIRST_ID,
+            code - STRIP_TOP_SELECTOR_ID,
             msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
 
-    case BOTTOM_OWNER_ID:
+    case STRIP_BOTTOM_PORTRAIT_ID:
         gpTownManager->destStrip = gpTownManager->heroStrip;
         gpTownManager->destIndex = -1;
         gpTownManager->command = TOWN_COMMAND_VIEW_HERO;
         break;
 
-    case BOTTOM_SLOT_FIRST_ID + 0:
-    case BOTTOM_SLOT_FIRST_ID + 1:
-    case BOTTOM_SLOT_FIRST_ID + 2:
-    case BOTTOM_SLOT_FIRST_ID + 3:
-    case BOTTOM_SLOT_FIRST_ID + 4:
-    case BOTTOM_SLOT_FIRST_ID + 5:
-    case BOTTOM_SLOT_FIRST_ID + 6:
+    case STRIP_BOTTOM_SELECTOR_ID + 0:
+    case STRIP_BOTTOM_SELECTOR_ID + 1:
+    case STRIP_BOTTOM_SELECTOR_ID + 2:
+    case STRIP_BOTTOM_SELECTOR_ID + 3:
+    case STRIP_BOTTOM_SELECTOR_ID + 4:
+    case STRIP_BOTTOM_SELECTOR_ID + 5:
+    case STRIP_BOTTOM_SELECTOR_ID + 6:
         gpTownManager->ArmyCommand(gpTownManager->heroStrip,
-            code - BOTTOM_SLOT_FIRST_ID,
+            code - STRIP_BOTTOM_SELECTOR_ID,
             msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS, is_join_dialog);
         break;
 
@@ -3772,23 +3778,23 @@ int type_garrison_base_window::WindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
             switch (msg.codeY) {
-            case TOP_SLOT_FIRST_ID + 0:
-            case TOP_SLOT_FIRST_ID + 1:
-            case TOP_SLOT_FIRST_ID + 2:
-            case TOP_SLOT_FIRST_ID + 3:
-            case TOP_SLOT_FIRST_ID + 4:
-            case TOP_SLOT_FIRST_ID + 5:
-            case TOP_SLOT_FIRST_ID + 6:
-            case BOTTOM_OWNER_ID - 1:
-            case BOTTOM_OWNER_ID:
-            case BOTTOM_OWNER_ID + 1:
-            case BOTTOM_SLOT_FIRST_ID + 0:
-            case BOTTOM_SLOT_FIRST_ID + 1:
-            case BOTTOM_SLOT_FIRST_ID + 2:
-            case BOTTOM_SLOT_FIRST_ID + 3:
-            case BOTTOM_SLOT_FIRST_ID + 4:
-            case BOTTOM_SLOT_FIRST_ID + 5:
-            case BOTTOM_SLOT_FIRST_ID + 6:
+            case STRIP_TOP_SELECTOR_ID + 0:
+            case STRIP_TOP_SELECTOR_ID + 1:
+            case STRIP_TOP_SELECTOR_ID + 2:
+            case STRIP_TOP_SELECTOR_ID + 3:
+            case STRIP_TOP_SELECTOR_ID + 4:
+            case STRIP_TOP_SELECTOR_ID + 5:
+            case STRIP_TOP_SELECTOR_ID + 6:
+            case STRIP_TOP_OWNER_SELECTOR_ID:
+            case STRIP_BOTTOM_PORTRAIT_ID:
+            case STRIP_BOTTOM_OWNER_SELECTOR_ID:
+            case STRIP_BOTTOM_SELECTOR_ID + 0:
+            case STRIP_BOTTOM_SELECTOR_ID + 1:
+            case STRIP_BOTTOM_SELECTOR_ID + 2:
+            case STRIP_BOTTOM_SELECTOR_ID + 3:
+            case STRIP_BOTTOM_SELECTOR_ID + 4:
+            case STRIP_BOTTOM_SELECTOR_ID + 5:
+            case STRIP_BOTTOM_SELECTOR_ID + 6:
                 gpTownManager->DoCommand(gpTownManager->command, true, win);
                 win->SetCommandAndText(msg);
             }
@@ -3796,31 +3802,31 @@ int type_garrison_base_window::WindowHandler(message& msg)
 
         case widget::WIDGET_RIGHT_SELECT:
             switch (msg.codeY) {
-            case TOP_SLOT_FIRST_ID + 0:
-            case TOP_SLOT_FIRST_ID + 1:
-            case TOP_SLOT_FIRST_ID + 2:
-            case TOP_SLOT_FIRST_ID + 3:
-            case TOP_SLOT_FIRST_ID + 4:
-            case TOP_SLOT_FIRST_ID + 5:
-            case TOP_SLOT_FIRST_ID + 6:
+            case STRIP_TOP_SELECTOR_ID + 0:
+            case STRIP_TOP_SELECTOR_ID + 1:
+            case STRIP_TOP_SELECTOR_ID + 2:
+            case STRIP_TOP_SELECTOR_ID + 3:
+            case STRIP_TOP_SELECTOR_ID + 4:
+            case STRIP_TOP_SELECTOR_ID + 5:
+            case STRIP_TOP_SELECTOR_ID + 6:
                 gpTownManager->currStrip = gpTownManager->garrisonStrip;
-                gpTownManager->currIndex = msg.codeY - TOP_SLOT_FIRST_ID;
+                gpTownManager->currIndex = msg.codeY - STRIP_TOP_SELECTOR_ID;
                 win->ViewArmy();
                 break;
 
-            case BOTTOM_SLOT_FIRST_ID + 0:
-            case BOTTOM_SLOT_FIRST_ID + 1:
-            case BOTTOM_SLOT_FIRST_ID + 2:
-            case BOTTOM_SLOT_FIRST_ID + 3:
-            case BOTTOM_SLOT_FIRST_ID + 4:
-            case BOTTOM_SLOT_FIRST_ID + 5:
-            case BOTTOM_SLOT_FIRST_ID + 6:
+            case STRIP_BOTTOM_SELECTOR_ID + 0:
+            case STRIP_BOTTOM_SELECTOR_ID + 1:
+            case STRIP_BOTTOM_SELECTOR_ID + 2:
+            case STRIP_BOTTOM_SELECTOR_ID + 3:
+            case STRIP_BOTTOM_SELECTOR_ID + 4:
+            case STRIP_BOTTOM_SELECTOR_ID + 5:
+            case STRIP_BOTTOM_SELECTOR_ID + 6:
                 gpTownManager->currStrip = gpTownManager->heroStrip;
-                gpTownManager->currIndex = msg.codeY - BOTTOM_SLOT_FIRST_ID;
+                gpTownManager->currIndex = msg.codeY - STRIP_BOTTOM_SELECTOR_ID;
                 win->ViewArmy();
                 break;
 
-            case BOTTOM_OWNER_ID:
+            case STRIP_BOTTOM_PORTRAIT_ID:
                 gpTownManager->DoCommand(gpTownManager->command, true, win);
                 win->SetCommandAndText(msg);
             }
@@ -3842,12 +3848,12 @@ int type_garrison_base_window::WindowHandler(message& msg)
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY == win->lastHover
             && msg.qualifier == win->lastQualifier)
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
         win->lastHover = msg.codeY;
         win->lastQualifier = msg.qualifier;
         win->SetCommandAndText(msg);
     }
-    return 1;
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 // Retail bug: with an empty army the title reads one slot past both
@@ -3977,7 +3983,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
                 SAVEBACK | DROP_SHADOW)
 {
     int machine = g_blacksmithMachines[townType];
-    int cost = akCreatureTypeTraits[machine].cost[6];
+    int cost = akCreatureTypeTraits[machine].cost[GOLD];
     m_townType = townType;
     Widgets.reserve(12);
 
@@ -5276,10 +5282,10 @@ buildingPopup:
     }
     if (exitFlag == 1) {
         msg.id = MESSAGE_EXECUTIVE;
-        msg.codeX = 1;
-        return 2;
+        msg.codeX = EXECUTIVE_COMMAND_TERMINATE_LOOP;
+        return MESSAGE_DISPATCH_FORWARD;
     }
-    return 1;
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 // Selection highlights the source slot. Completed actions reset both
@@ -6138,6 +6144,19 @@ void townManager::SetupMage(heroWindow* mageWin)
     }
 }
 
+// The price appears in a text widget. A separate border over the gold
+// and the amount handles the mouse (HIRE_COST_PANEL_ID).
+enum ETavernLabelId {
+    TAVERN_BACKGROUND_ID = 0,
+    TAVERN_TITLE_ID = 1,
+    TAVERN_RUMOR_TEXT_ID = 2,
+    TAVERN_RECRUITS_TITLE_ID = 3,
+    TAVERN_HIRE_COST_TEXT_ID = 4,
+    TAVERN_HERO_SUMMARY_BACK_ID = 10,
+    TAVERN_ROLLOVER_BACK_ID = 13,
+    TAVERN_ROLLOVER_TEXT_ID = 14
+};
+
 VA(0x005d70b0, 0x7C8)
 DC_ADDRESS(0x17a01c, 0x718)
 MAC_ADDRESS(0x1d4680, 0xed0)
@@ -6150,44 +6169,47 @@ TTavernWindow::TTavernWindow(int x2, int y2)
     m_selectedRecruit = 0;
     Widgets.reserve(18);
 
-    Widgets.push_back(new bitmapBorder(0, 0, width, height, 0,
+    Widgets.push_back(new bitmapBorder(0, 0, width, height, TAVERN_BACKGROUND_ID,
                                        "TPTavern.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(29, 372, 234, 36, 10,
+    Widgets.push_back(new bitmapBorder(29, 372, 234, 36, TAVERN_HERO_SUMMARY_BACK_ID,
                                        "TPTavDes.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(7, 478, 381, 19, 13,
+    Widgets.push_back(new bitmapBorder(7, 478, 381, 19, TAVERN_ROLLOVER_BACK_ID,
                                        "TPTavRol.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(70, 297, 62, 68, 8,
+    Widgets.push_back(new bitmapBorder(70, 297, 62, 68, RECRUIT_0_FRAME_ID,
                                        "TPTavSel.pcx", widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(160, 297, 62, 68, 9,
+    Widgets.push_back(new bitmapBorder(160, 297, 62, 68, RECRUIT_1_FRAME_ID,
                                        "TPTavSel.pcx", widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(0, 20, width, 30, NULL, "bigfont.fnt",
-                                     font::HEADING, 1,
+                                     font::HEADING, TAVERN_TITLE_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(35, 188, 326, 80, NULL, "smalfont.fnt",
-                                     font::PRIMARY, 2,
+                                     font::PRIMARY, TAVERN_RUMOR_TEXT_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(29, 271, 233, 30, NULL, "bigfont.fnt",
-                                     font::HEADING, 3,
+                                     font::HEADING, TAVERN_RECRUITS_TITLE_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(273, 320, 94, 20, NULL, "smalfont.fnt",
-                                     font::PRIMARY, 4,
+                                     font::PRIMARY, TAVERN_HIRE_COST_TEXT_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     Widgets.push_back(new textWidget(29, 372, 234, 40, NULL, "smalfont.fnt",
-                                     font::PRIMARY, 7,
+                                     font::PRIMARY, HERO_SUMMARY_ID,
                                      font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
     m_rolloverText = new textWidget(7, 478, 381, 20, NULL, "smalfont.fnt",
-                                  font::PRIMARY, 14,
+                                  font::PRIMARY, TAVERN_ROLLOVER_TEXT_ID,
                                   font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
     Widgets.push_back(m_rolloverText);
 
-    Widgets.push_back(new bitmapBorder(72, 299, 58, 64, 5, NULL, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(162, 299, 58, 64, 6, NULL, widget::BITMAP_BORDER));
-    Widgets.push_back(new border(272, 285, 96, 54, 15, widget::BORDER));
-    Widgets.push_back(new button(272, 355, 96, 54, 12, "TPTav01.def",
-                                 0, 1, false, KEYCODE_ENTER, widget::BUTTON));
-    Widgets.push_back(new button(22, 428, 64, 30, 11, "TPTav02.def",
-                                 0, 1, false, 20, widget::BUTTON));
+    Widgets.push_back(new bitmapBorder(72, 299, 58, 64, RECRUIT_0_ID,
+                                       NULL, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(162, 299, 58, 64, RECRUIT_1_ID,
+                                       NULL, widget::BITMAP_BORDER));
+    Widgets.push_back(new border(272, 285, 96, 54, HIRE_COST_PANEL_ID,
+                                  widget::BORDER));
+    Widgets.push_back(new button(272, 355, 96, 54, HIRE_BUTTON_ID,
+                                 "TPTav01.def", 0, 1, false, KEYCODE_ENTER, widget::BUTTON));
+    Widgets.push_back(new button(22, 428, 64, 30, THIEVES_GUILD_BUTTON_ID,
+                                 "TPTav02.def", 0, 1, false, KEYCODE_T, widget::BUTTON));
     Widgets.push_back(new button(310, 428, 64, 30, DIALOG_RETURN_CLOSE,
                                  "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, widget::BUTTON));
 
@@ -6218,25 +6240,38 @@ MAC_ADDRESS(0x1d5600, 0x270)
 DC_LOC(7847, 54)
 void TTavernWindow::SetRolloverText(int codeY)
 {
+    // TvrnInfo.txt gives the Hire button a different hint for each
+    // reason the selected hero cannot join.
+    enum ETavernHelp {
+        TAVERN_HELP_CANNOT_AFFORD,
+        TAVERN_HELP_HERO_LIMIT,
+        TAVERN_HELP_VISITOR_PRESENT,
+        TAVERN_HELP_RECRUIT,
+        TAVERN_HELP_SELECT,
+        TAVERN_HELP_THIEVES_GUILD,
+        TAVERN_HELP_HIRE_COST,
+        TAVERN_HELP_EXIT
+    };
+
     playerData* player = gpGame->GetLocalPlayer();
 
     switch (codeY) {
     case HIRE_BUTTON_ID:
         if (gpCurPlayer->IsLocalHuman()) {
             if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
-                strcpy(gText, cTavernInfo[0]);
+                strcpy(gText, cTavernInfo[TAVERN_HELP_CANNOT_AFFORD]);
             } else if (gpCurPlayer->numHeroes
                        == playerData::HERO_SLOT_COUNT) {
-                sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
+                sprintf(gText, cTavernInfo[TAVERN_HELP_HERO_LIMIT], playerData::HERO_SLOT_COUNT);
             } else if (!g_tavernOnMap
                        && gpTownManager->currTown->occupyingHero != eHeroNone) {
-                strcpy(gText, cTavernInfo[2]);
+                strcpy(gText, cTavernInfo[TAVERN_HELP_VISITOR_PRESENT]);
             } else {
                 int selected = player->recruits[m_selectedRecruit];
                 if (selected == eHeroNone)
                     gText[0] = 0;
                 else
-                    sprintf(gText, cTavernInfo[3], gpGame->GetHero(selected)->name,
+                    sprintf(gText, cTavernInfo[TAVERN_HELP_RECRUIT], gpGame->GetHero(selected)->name,
                             gpGame->GetHero(selected)->get_class_name());
             }
         }
@@ -6248,20 +6283,20 @@ void TTavernWindow::SetRolloverText(int codeY)
         if (recruit == eHeroNone)
             gText[0] = 0;
         else
-            sprintf(gText, cTavernInfo[4], gpGame->GetHero(recruit)->name);
+            sprintf(gText, cTavernInfo[TAVERN_HELP_SELECT], gpGame->GetHero(recruit)->name);
         break;
     }
 
     case THIEVES_GUILD_BUTTON_ID:
-        strcpy(gText, cTavernInfo[5]);
+        strcpy(gText, cTavernInfo[TAVERN_HELP_THIEVES_GUILD]);
         break;
 
-    case RUMOR_PANEL_ID:
-        strcpy(gText, cTavernInfo[6]);
+    case HIRE_COST_PANEL_ID:
+        strcpy(gText, cTavernInfo[TAVERN_HELP_HIRE_COST]);
         break;
 
     case DIALOG_RETURN_CLOSE:
-        strcpy(gText, cTavernInfo[7]);
+        strcpy(gText, cTavernInfo[TAVERN_HELP_EXIT]);
         break;
 
     default:
@@ -6270,7 +6305,7 @@ void TTavernWindow::SetRolloverText(int codeY)
     }
 
     m_rolloverText->SetText(gText);
-    DrawWindow(false, 13, 14);
+    DrawWindow(false, TAVERN_ROLLOVER_BACK_ID, TAVERN_ROLLOVER_TEXT_ID);
 }
 
 // Hiring and closing both end the dialog. The caller uses the button
@@ -6323,12 +6358,12 @@ int TTavernWindow::WindowHandler(message& msg)
                 int recruitId = thisPlayer->recruits[m_selectedRecruit];
                 if (recruitId != eHeroNone) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
-                    msg.codeY = m_selectedRecruit + 8;
+                    msg.codeY = m_selectedRecruit + RECRUIT_0_FRAME_ID;
                     msg.extra = widget::WIDGET_DRAWN;
                     BroadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                    msg.codeY = 9 - m_selectedRecruit;
+                    msg.codeY = RECRUIT_1_FRAME_ID - m_selectedRecruit;
                     BroadcastMessage(msg);
 
                     g_tavernRecruit = gpGame->GetHero(recruitId);
@@ -6345,7 +6380,7 @@ int TTavernWindow::WindowHandler(message& msg)
                     }
 
                     msg.codeX = widget::WIDGET_SET_TEXT;
-                    msg.codeY = 7;
+                    msg.codeY = HERO_SUMMARY_ID;
                     msg.extra = reinterpret_cast<int>(gText);
                     BroadcastMessage(msg);
 
@@ -6369,13 +6404,13 @@ int TTavernWindow::WindowHandler(message& msg)
     case MESSAGE_MOUSE_MOVE:
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY == m_lastHover && msg.qualifier == m_lastQualifier)
-            return 1;
+            return MESSAGE_DISPATCH_CONSUME;
         m_lastHover = msg.codeY;
         m_lastQualifier = msg.qualifier;
         SetRolloverText(msg.codeY);
-        return 1;
+        return MESSAGE_DISPATCH_CONSUME;
     }
-    return 1;
+    return MESSAGE_DISPATCH_CONSUME;
 }
 
 VA(0x005d7e20, 0x42)
@@ -6424,7 +6459,7 @@ static bool DoTavern()
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
-    msg.codeY = 0;
+    msg.codeY = TAVERN_BACKGROUND_ID;
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_tavernWin->BroadcastMessage(msg);
 
@@ -6432,24 +6467,26 @@ static bool DoTavern()
     if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = 2;
+        msg.codeY = TAVERN_RUMOR_TEXT_ID;
         g_tavernWin->BroadcastMessage(msg);
     }
 
     playerData* player = gpGame->GetLocalPlayer();
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), gHeroGoldCost);
-    msg.codeY = 4;
+    msg.codeY = TAVERN_HIRE_COST_TEXT_ID;
     g_tavernWin->BroadcastMessage(msg);
 
     int recruit = player->recruits[0];
     if (recruit == eHeroNone) {
         g_tavernRecruit = NULL;
-        g_tavernWin->WidgetClearStatus(8, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_0_FRAME_ID,
+                                      widget::WIDGET_DRAWN);
     } else {
         g_tavernRecruit = gpGame->GetHero(recruit);
-        g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
+                                      widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
-        msg.codeY = 5;
+        msg.codeY = TTavernWindow::RECRUIT_0_ID;
         portrait = player->recruits[0];
         portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
@@ -6459,9 +6496,10 @@ static bool DoTavern()
 
     recruit = player->recruits[1];
     if (recruit == eHeroNone) {
-        g_tavernWin->WidgetClearStatus(9, widget::WIDGET_DRAWN);
+        g_tavernWin->WidgetClearStatus(TTavernWindow::RECRUIT_1_FRAME_ID,
+                                      widget::WIDGET_DRAWN);
     } else {
-        msg.codeY = 6;
+        msg.codeY = TTavernWindow::RECRUIT_1_ID;
         portrait = player->recruits[1];
         portrait = gpGame->GetHero(portrait)->portrait;
         msg.extra =
@@ -6482,7 +6520,7 @@ static bool DoTavern()
             gText[len - 1] = 0;
         }
         msg.codeX = widget::WIDGET_SET_TEXT;
-        msg.codeY = 7;
+        msg.codeY = TTavernWindow::HERO_SUMMARY_ID;
         msg.extra = reinterpret_cast<int>(gText);
         g_tavernWin->BroadcastMessage(msg);
     }
@@ -6534,10 +6572,11 @@ void townManager::DoTownTavern()
         gpWindowManager->SaveFizzleSourceX(0xf1, 0x1e3, 0x1ee, 0x40);
 
         delete heroStrip;
-        heroStrip = new strip(241, 483, 1, 0xa2,
+        heroStrip = new strip(241, 483, 1, TTownScreenWindow::HERO_ICONS,
                               gpGame->GetHero(currTown->occupyingHero)->portrait,
                               gpGame->GetLocalPlayerGamePos(), g_tavernRecruit,
-                              &g_tavernRecruit->heroArmy, 0x7c, false, townWindow);
+                              &g_tavernRecruit->heroArmy,
+                              TTownScreenWindow::PORTRAIT_ID, false, townWindow);
         if (!heroStrip)
             MemError();
 
@@ -6781,11 +6820,11 @@ TCastleWindow::TCastleWindow()
         SpriteWidget[6] = new iconWidget(169, 425, 99, 119, -1,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, widget::ICON_WIDGET_CREATURE);
-        SpriteWidget[7] = new iconWidget(563, 425, 99, 119, -1,
+        SpriteWidget[ROW_SUMMONING_OFFSET] = new iconWidget(563, 425, 99, 119, -1,
                                      akCreatureTypeTraits[
                      gpTownManager->currTown->summoningType].m_sprite_name,
                                      0, 2, false, 0, widget::ICON_WIDGET_CREATURE);
-        Widgets.push_back(SpriteWidget[7]);
+        Widgets.push_back(SpriteWidget[ROW_SUMMONING_OFFSET]);
     } else
         SpriteWidget[6] = new iconWidget(365, 425, 99, 119, -1,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,

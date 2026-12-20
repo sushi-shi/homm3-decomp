@@ -151,10 +151,15 @@ SIZE(type_normal_dialog_frame, 0x40);
 #define APP_MENU_REVEAL_COORDINATE 30
 #define APP_MENU_REVEAL_RADIUS 180
 #define APP_MENU_MOVEMENT_POINTS 299999
-#define APP_MENU_RESOURCE_BONUS 100
-#define APP_MENU_GOLD_BONUS 100000
 #define APP_MENU_ARMY_QUANTITY 5
-#define APP_MENU_SPELL_POINTS 999
+
+// The menu and the typed cheats give the same resources and spell points.
+#define CHEAT_RESOURCE_BONUS 100
+#define CHEAT_GOLD_BONUS 100000
+#define CHEAT_SPELL_POINTS 999
+
+// Typed cheats reveal or hide the map from (0, 0). The menu starts at (30, 30).
+#define CHEAT_VISIBILITY_RADIUS 200
 
 // CongratsWait draws these columns from left to right.
 #define CONGRATS_COLUMN_DAYS 0

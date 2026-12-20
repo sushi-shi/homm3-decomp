@@ -353,6 +353,10 @@ SOURCE=..\..\include\Game\creature_flags.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\creaturegenerator.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\Game\creaturetablerows.h
 # End Source File
 # Begin Source File
@@ -458,6 +462,10 @@ SOURCE=..\..\include\CampaignEditor\MainFrame.h
 # Begin Source File
 
 SOURCE=..\..\include\Editor\MapEditorText.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\mapformat.h
 # End Source File
 # Begin Source File
 
@@ -594,6 +602,10 @@ SOURCE=..\..\include\Game\spell_type.h
 # Begin Source File
 
 SOURCE=..\..\include\Game\spelldefs.h
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\include\Game\spelleffect_flags.h
 # End Source File
 # Begin Source File
 

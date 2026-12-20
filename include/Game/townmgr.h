@@ -256,13 +256,13 @@ public:
 
 class type_garrison_base_window : public CAdvPopup {
 public:
+    // Both armies use EStripWidgetIds. The selectors sit over the
+    // troop pictures and counts, so the window receives the selector
+    // ID for a click anywhere in a slot. Only the visiting hero has
+    // a clickable portrait here.
     enum {
         BACKGROUND_ID = 148,
-        DIVIDE_BUTTON_ID = 154,
-        // Seven troop slots per strip, plus the lower strip's owner.
-        TOP_SLOT_FIRST_ID = 0x73,
-        BOTTOM_OWNER_ID = 0x7c,
-        BOTTOM_SLOT_FIRST_ID = 0x8c
+        DIVIDE_BUTTON_ID = 154
     };
     // ShowText redraws the status bar's background and text together.
     enum EWidgetIDs {
@@ -363,14 +363,21 @@ public:
 // Open and Close start and stop the tavern's background video.
 class TTavernWindow : public CAdvPopup {
 public:
-    // The two portraits index playerData::recruits. Their selection
-    // frames use the next pair of IDs.
+    // Both recruit portraits share one summary. Selecting a portrait
+    // draws its frame and hides the other one.
+    //
+    //   playerData::recruits     [0]   [1]
+    //   portrait                   5     6
+    //   selection frame            8     9
     enum {
         RECRUIT_0_ID = 5,
         RECRUIT_1_ID = 6,
+        HERO_SUMMARY_ID = 7,
+        RECRUIT_0_FRAME_ID = 8,
+        RECRUIT_1_FRAME_ID = 9,
         THIEVES_GUILD_BUTTON_ID = 11,
         HIRE_BUTTON_ID = 12,
-        RUMOR_PANEL_ID = 15
+        HIRE_COST_PANEL_ID = 15
     };
     // Index into playerData::recruits.
     int m_selectedRecruit;  // +0x60  cleared by the constructor

@@ -118,7 +118,7 @@ fn state(text: &mut String, label: &str, generation: &TreasureGeneration<'_>, rn
         generation.ready().map().next_object_id()
     )
     .unwrap();
-    for hero in 0..i32::try_from(raw::kNumHeroes).unwrap() {
+    for hero in 0..raw::kNumHeroes {
         text.push(if generation.hero_disabled(HeroId::parse(hero).unwrap()) {
             '1'
         } else {

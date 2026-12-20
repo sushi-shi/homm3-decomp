@@ -14,11 +14,30 @@ include!(concat!(env!("OUT_DIR"), "/tables.rs"));
 // Keep the generator API aliases on the Rust side.
 pub use {eTownConflux as TOWN_TYPE_ROE_COUNT, kNumTownTypes as TOWN_TYPE_COUNT};
 
+// Keep the generator API names for the counts now shared with the game.
+pub use {
+    ECreatureGenerator1TypeCount as ERmgDwellingSubtypeCounts,
+    CREATURE_GENERATOR_1_TYPE_COUNT as RMG_DWELLING_SUBTYPE_COUNT,
+    ROE_CREATURE_GENERATOR_1_TYPE_COUNT as RMG_ROE_DWELLING_SUBTYPE_COUNT,
+};
+
 // Public names used before the native line-shape spellings were recovered.
-pub use {eLS_e as LINE_END_E, kNumLineShapes as LINE_PATTERN_COUNT, TLineShape as ERmgLinePattern};
+pub use {
+    eLS_e as LINE_END_E, kNumLineShapes as LINE_PATTERN_COUNT, TLineShape as ERmgLinePattern,
+};
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn dwelling_counts_select_the_whole_table_or_its_original_prefix() {
+        let all: super::ERmgDwellingSubtypeCounts = super::RMG_DWELLING_SUBTYPE_COUNT;
+        assert_eq!(
+            usize::try_from(all).unwrap(),
+            super::DWELLING_CREATURES.len()
+        );
+        assert_eq!(super::RMG_ROE_DWELLING_SUBTYPE_COUNT, 58);
+    }
+
     #[test]
     fn request_matches_the_oracle_wire_record() {
         assert_eq!(std::mem::size_of::<super::type_map_generator>(), 80);

@@ -13,7 +13,7 @@ class DeclarationTests(unittest.TestCase):
         self.directory = TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name)
-        (self.root / 'src').mkdir()
+        (self.root / 'src/Game').mkdir(parents=True)
         (self.root / 'include').mkdir()
 
     def declarations(self, header):
@@ -60,7 +60,7 @@ typedef unsigned char Byte;
 class Owner { public: struct Tile { Byte shape; }; virtual void draw(); };
 ''')
         path = self.root / 'src/Game/tiles.cpp'
-        path.write_text('#include "../include/types.h"\nconst Owner::Tile tiles[] = {{1}};')
+        path.write_text('#include "../../include/types.h"\nconst Owner::Tile tiles[] = {{1}};')
         frames = declarations.sources.definition('src/Game/tiles.cpp', 'tiles')
         declarations.emit(frames.type.element_type.get_declaration(), record_alias='Frame')
         result = '\n'.join(declarations.output)
@@ -148,6 +148,14 @@ namespace { enum { Value = 2 }; }
             declarations.emit(declarations.select('Record'))
         with self.assertRaisesRegex(ValueError, 'ambiguous native constant declaration: Value'):
             declarations.constant('Value')
+
+    def test_two_paths_to_the_same_enum_select_one_definition(self):
+        declarations = self.declarations('enum Kind { Value = 7 };')
+        (self.root / 'src/Game/other.cpp').write_text('#include "../../include/types.h"\n')
+        declarations.index(declarations.sources.translation_unit('src/Game/other.cpp'))
+        declarations.constant('Value')
+        declarations.emit(declarations.select('Kind'))
+        self.assertEqual(len(declarations.output), 1)
 
     def test_same_header_origin_with_different_tu_profiles_is_rejected(self):
         (self.root / 'include/types.h').write_text('''
