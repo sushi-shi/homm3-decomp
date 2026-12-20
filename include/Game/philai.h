@@ -24,13 +24,20 @@ public:
         FIRST_HOURGLASS_PHASE = 1,
         THIRD_HOURGLASS_PHASE = 3,
         SIXTH_HOURGLASS_PHASE = 6,
-        LAST_HOURGLASS_PHASE = 9
+        LAST_HOURGLASS_PHASE = 9,
+        TRAVEL_MANA_RESERVE = 20
     };
 
     philAI();
     void DoAI(int whichPlayer);
     void GetTurnAIVars(int whichPlayer);
 };
+
+// A decisive objective can justify taking an otherwise losing fight.
+// Even one predicted defeat outweighs the usual rewards along a path.
+const long AI_OBJECTIVE_VALUE = 5000000;
+const long AI_DEFEAT_VALUE = -1000000000;
+const long AI_DEFEAT_CUTOFF = AI_DEFEAT_VALUE / 2;
 
 // Trade for missing resources before a computer player pays for a purchase.
 void AI_trade_resources(int playerId, const int* costs, int number);

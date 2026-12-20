@@ -46,7 +46,7 @@ DATA(0x006985a8) CTimer GlobalTimer(false);
 // Evidence: The initialized definitions follow Dreamcast .data order.
 // VC6 places explicit zeros at the end of .bss in definition order,
 // starting at 0x6989c8. Their original spelling is unknown.
-DATA(0x0067814c) int gHeroGoldCost = 2500;
+DATA(0x0067814c) int gHeroGoldCost = DEFAULT_HERO_GOLD_COST;
 
 // Map step offsets by direction. The origin is the current square.
 //
@@ -85,7 +85,7 @@ DATA(0x006781fc) int gInitResourcesComputer[GAME_DIFFICULTY_COUNT][NUM_RESOURCES
 DATA(0x00678288) int gMineCharacteristics[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
 DATA(0x006989c8) int giDebugLevel = 0;
 // Base Mage Guild spell counts for levels 1 through 5.
-DATA(0x006782a4) signed char gSpellLimits[5] = { 5, 4, 3, 2, 1 };
+DATA(0x006782a4) signed char gSpellLimits[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
 // ShowRoute looks up the turn at each intermediate square. Rows are
 // outgoing directions, columns are incoming directions. The diagonal
@@ -156,13 +156,13 @@ DATA(0x00678340) int giDeferObjDrawY = -1;
 //   creatures    0.1 * n + 0.2, plus 0.05 when n is even, at most 1.0
 //
 // The creature rate thus rises by 0.15 and 0.05 in turn.
-DATA(0x00678344) float fTradingPostEfficency[11] = {
+DATA(0x00678344) float fTradingPostEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.5f
 };
-DATA(0x00678370) float fArtifactEfficency[11] = {
+DATA(0x00678370) float fArtifactEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.2f, 0.25f, 0.3f, 0.35f, 0.4f, 0.45f, 0.5f, 0.55f, 0.6f, 0.6f
 };
-DATA(0x0067839c) float fCreatureEfficency[11] = {
+DATA(0x0067839c) float fCreatureEfficency[MARKETPLACE_COUNT_LIMIT + 1] = {
     0.0f, 0.3f, 0.45f, 0.5f, 0.65f, 0.7f, 0.85f, 0.9f, 1.0f, 1.0f, 1.0f
 };
 

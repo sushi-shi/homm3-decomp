@@ -32,6 +32,20 @@ enum EPathMobilityLimit {
     PATH_UNLIMITED_MOBILITY = 59999
 };
 
+// Dimension Door and Town Portal spend movement as well as mana.
+#define TELEPORT_MOVE_COST 300
+#define EXPERT_TELEPORT_MOVE_COST 200
+
+// A restricted trigger cannot be crossed on its north edge.
+//
+//     7 0 1   0x83  leaving the source to the north
+//     6 . 2
+//     5 4 3   0x38  entering the destination from the north
+#define MAP_STEPS_NORTH ((1 << MAP_DIRECTION_NORTHWEST) \
+    | (1 << MAP_DIRECTION_NORTH) | (1 << MAP_DIRECTION_NORTHEAST))
+#define MAP_STEPS_SOUTH ((1 << MAP_DIRECTION_SOUTHWEST) \
+    | (1 << MAP_DIRECTION_SOUTH) | (1 << MAP_DIRECTION_SOUTHEAST))
+
 // A tile can have two predecessors, depending on whether the hero
 // can stop there. last_can_stop selects the predecessor's copy.
 //

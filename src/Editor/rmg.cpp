@@ -5515,10 +5515,13 @@ bool type_random_map_generator::canPlaceZone(type_map_zone* zone)
     type_3d_point position = zone->get_center();
     int size = zone->get_definition()->m_size;
     int other;
-    if ((slot->m_kind == RMG_TEMPLATE_HUMAN ||
-         slot->m_kind == RMG_TEMPLATE_COMPUTER) &&
-        position.m_z == RMG_UNDERGROUND_LEVEL && zone->get_town() != eTownInferno &&
-        zone->get_town() != eTownNecropolis && zone->get_town() != eTownDungeon)
+    const bool playerStart = slot->m_kind == RMG_TEMPLATE_HUMAN
+                          || slot->m_kind == RMG_TEMPLATE_COMPUTER;
+    if (playerStart
+        && position.m_z == RMG_UNDERGROUND_LEVEL
+        && zone->get_town() != eTownInferno
+        && zone->get_town() != eTownNecropolis
+        && zone->get_town() != eTownDungeon)
         return false;
     int zoneIndex = zone->get_definition()->m_zoneIndex;
     for (other = 0; other < m_zones.size(); ++other) {
@@ -8998,7 +9001,9 @@ bool type_random_map_generator::placeMonolithBorderGuard(
     type_3d_point position, type_map_zone* zone)
 {
     type_2d_vector offsets[5] = {
-        type_2d_vector(0, 1), type_2d_vector(1, 0), type_2d_vector(-1, 0), type_2d_vector(1, 1), type_2d_vector(-1, 1)
+        type_2d_vector(0, 1),
+        type_2d_vector(1, 0), type_2d_vector(-1, 0),
+        type_2d_vector(1, 1), type_2d_vector(-1, 1)
     };
     int direction;
     type_map_square* item;
@@ -9608,7 +9613,7 @@ void type_random_map_generator::carveBranchingPaths()
                 branches.pop_front();
                 last = m_map.traceBranchEnd(first, last, level);
                 if ((last.m_x - first.m_x) * (last.m_x - first.m_x)
-                    + (last.m_y - first.m_y) * (last.m_y - first.m_y) < 25)
+                    + (last.m_y - first.m_y) * (last.m_y - first.m_y) < 5 * 5)
                     continue;
                 pending.push_back(last);
                 pending.push_back(first);
@@ -10318,6 +10323,7 @@ bool type_random_map_generator::place_mine(type_object* object,
                 if (item->is_passable() && item->get_should_be_blocked())
                     ++obstacleFillCount;
             }
+            // From five outline cells on, spacing breaks the tie.
             if (obstacleFillCount > 5)
                 obstacleFillCount = 5;
             if (obstacleFillCount < bestObstacleFillCount)
@@ -11727,6 +11733,7 @@ void type_random_map_generator::markRiverCoastTarget(type_3d_point position, int
     type_2d_vector step;
     int i;
 
+    // Scan both coastal strips from bottom to top in the example above.
     point = position + g_rmgDirections[(direction + 2) & 7];
     step = g_rmgDirections[(direction + 6) & 7];
     for (i = 0; i < 3; ++i) {

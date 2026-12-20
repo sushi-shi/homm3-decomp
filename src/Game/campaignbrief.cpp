@@ -730,7 +730,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     m_campaign->startMusic();
 
     if (bViewFromGame) {
-        for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
+        const int borderCount = LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID + 1;
+        for (int buttonIndex = 0; buttonIndex < borderCount; ++buttonIndex) {
             widget* w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             if (w) {
                 int choice = gpGame->sCampaign.get_bonus_choice();
@@ -922,15 +923,11 @@ int TCampaignBrief::message_handler(message& msg)
             for (i = 0; i < brief->m_campaign->get_region_count(); ++i) {
                 if (brief->m_scenarios[i].m_available) {
                     if (flashLeft & 1) {
-                        brief->GetWidget(
-                            TCampaignBrief::MAP_SELECTED_1_ID + i)->hide();
-                        brief->GetWidget(
-                            TCampaignBrief::MAP_ENABLED_1_ID + i)->hide();
+                        brief->GetWidget(MAP_SELECTED_1_ID + i)->hide();
+                        brief->GetWidget(MAP_ENABLED_1_ID + i)->hide();
                     } else {
-                        brief->GetWidget(
-                            TCampaignBrief::MAP_SELECTED_1_ID + i)->show();
-                        brief->GetWidget(
-                            TCampaignBrief::MAP_ENABLED_1_ID + i)->show();
+                        brief->GetWidget(MAP_SELECTED_1_ID + i)->show();
+                        brief->GetWidget(MAP_ENABLED_1_ID + i)->show();
                     }
                 }
             }
@@ -945,15 +942,16 @@ int TCampaignBrief::message_handler(message& msg)
     }
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-        if (msg.codeY == TCampaignBrief::CHOICE_1_ID
-            || msg.codeY == TCampaignBrief::CHOICE_2_ID
-            || msg.codeY == TCampaignBrief::CHOICE_3_ID
-            || msg.codeY == TCampaignBrief::CHOICE_1_HIGHLIGHT_ID
-            || msg.codeY == TCampaignBrief::CHOICE_2_HIGHLIGHT_ID
-            || msg.codeY == TCampaignBrief::CHOICE_3_HIGHLIGHT_ID
-            || (msg.codeY >= TCampaignBrief::DIFFICULTY_EASY_ID
-                && msg.codeY <= TCampaignBrief::DIFFICULTY_IMPOSSIBLE_ID)) {
-            widget* w = brief->GetWidget(msg.codeY);
+        const int widgetId = msg.codeY;
+        if (widgetId == CHOICE_1_ID
+            || widgetId == CHOICE_2_ID
+            || widgetId == CHOICE_3_ID
+            || widgetId == CHOICE_1_HIGHLIGHT_ID
+            || widgetId == CHOICE_2_HIGHLIGHT_ID
+            || widgetId == CHOICE_3_HIGHLIGHT_ID
+            || (widgetId >= DIFFICULTY_EASY_ID
+                && widgetId <= DIFFICULTY_IMPOSSIBLE_ID)) {
+            widget* w = brief->GetWidget(widgetId);
             if (w)
                 NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP);
         } else {
@@ -961,6 +959,7 @@ int TCampaignBrief::message_handler(message& msg)
             if (regionId) {
                 int helpID = brief->convertID2HelpID(regionId);
                 if (helpID >= 0) {
+                    // All three map overlays use the scenario index (0..31) for help.
                     if (helpID < 100) {
                         // Evidence: Windows EH and Mac 0x67ccc..0x67d5c retain the
                         // separate construction and assignment.
@@ -1015,11 +1014,11 @@ int TCampaignBrief::message_handler(message& msg)
                 exitFlag = true;
                 break;
 
-            case TCampaignBrief::RESTART_ID:
+            case RESTART_ID:
                 exitFlag = true;
                 break;
 
-            case TCampaignBrief::VIDEO_ID:
+            case VIDEO_ID:
                 gpSoundManager->StopAllSamples(1);
                 gpGame->sCampaign.show_prolog(*brief->m_campaign);
                 brief->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
@@ -1027,91 +1026,91 @@ int TCampaignBrief::message_handler(message& msg)
                 gpSoundManager->StopAllSamples(1);
                 break;
 
-            case TCampaignBrief::MAP_SELECTED_1_ID:
-            case TCampaignBrief::MAP_SELECTED_2_ID:
-            case TCampaignBrief::MAP_SELECTED_3_ID:
-            case TCampaignBrief::MAP_SELECTED_4_ID:
-            case TCampaignBrief::MAP_SELECTED_5_ID:
-            case TCampaignBrief::MAP_SELECTED_6_ID:
-            case TCampaignBrief::MAP_SELECTED_7_ID:
-            case TCampaignBrief::MAP_SELECTED_8_ID:
-            case TCampaignBrief::MAP_SELECTED_9_ID:
-            case TCampaignBrief::MAP_SELECTED_10_ID:
-            case TCampaignBrief::MAP_SELECTED_11_ID:
-            case TCampaignBrief::MAP_SELECTED_12_ID:
-            case TCampaignBrief::MAP_SELECTED_13_ID:
-            case TCampaignBrief::MAP_SELECTED_14_ID:
-            case TCampaignBrief::MAP_SELECTED_15_ID:
-            case TCampaignBrief::MAP_SELECTED_16_ID:
-            case TCampaignBrief::MAP_SELECTED_17_ID:
-            case TCampaignBrief::MAP_SELECTED_18_ID:
-            case TCampaignBrief::MAP_SELECTED_19_ID:
-            case TCampaignBrief::MAP_SELECTED_20_ID:
-            case TCampaignBrief::MAP_SELECTED_21_ID:
-            case TCampaignBrief::MAP_SELECTED_22_ID:
-            case TCampaignBrief::MAP_SELECTED_23_ID:
-            case TCampaignBrief::MAP_SELECTED_24_ID:
-            case TCampaignBrief::MAP_SELECTED_25_ID:
-            case TCampaignBrief::MAP_SELECTED_26_ID:
-            case TCampaignBrief::MAP_SELECTED_27_ID:
-            case TCampaignBrief::MAP_SELECTED_28_ID:
-            case TCampaignBrief::MAP_SELECTED_29_ID:
-            case TCampaignBrief::MAP_SELECTED_30_ID:
-            case TCampaignBrief::MAP_SELECTED_31_ID:
-            case TCampaignBrief::MAP_SELECTED_32_ID:
+            case MAP_SELECTED_1_ID:
+            case MAP_SELECTED_2_ID:
+            case MAP_SELECTED_3_ID:
+            case MAP_SELECTED_4_ID:
+            case MAP_SELECTED_5_ID:
+            case MAP_SELECTED_6_ID:
+            case MAP_SELECTED_7_ID:
+            case MAP_SELECTED_8_ID:
+            case MAP_SELECTED_9_ID:
+            case MAP_SELECTED_10_ID:
+            case MAP_SELECTED_11_ID:
+            case MAP_SELECTED_12_ID:
+            case MAP_SELECTED_13_ID:
+            case MAP_SELECTED_14_ID:
+            case MAP_SELECTED_15_ID:
+            case MAP_SELECTED_16_ID:
+            case MAP_SELECTED_17_ID:
+            case MAP_SELECTED_18_ID:
+            case MAP_SELECTED_19_ID:
+            case MAP_SELECTED_20_ID:
+            case MAP_SELECTED_21_ID:
+            case MAP_SELECTED_22_ID:
+            case MAP_SELECTED_23_ID:
+            case MAP_SELECTED_24_ID:
+            case MAP_SELECTED_25_ID:
+            case MAP_SELECTED_26_ID:
+            case MAP_SELECTED_27_ID:
+            case MAP_SELECTED_28_ID:
+            case MAP_SELECTED_29_ID:
+            case MAP_SELECTED_30_ID:
+            case MAP_SELECTED_31_ID:
+            case MAP_SELECTED_32_ID:
                 if (!g_campaignBriefViewFromGame)
-                    brief->Select(msg.codeY - TCampaignBrief::MAP_SELECTED_1_ID);
+                    brief->Select(msg.codeY - MAP_SELECTED_1_ID);
                 break;
 
-            case TCampaignBrief::MAP_ENABLED_1_ID:
-            case TCampaignBrief::MAP_ENABLED_2_ID:
-            case TCampaignBrief::MAP_ENABLED_3_ID:
-            case TCampaignBrief::MAP_ENABLED_4_ID:
-            case TCampaignBrief::MAP_ENABLED_5_ID:
-            case TCampaignBrief::MAP_ENABLED_6_ID:
-            case TCampaignBrief::MAP_ENABLED_7_ID:
-            case TCampaignBrief::MAP_ENABLED_8_ID:
-            case TCampaignBrief::MAP_ENABLED_9_ID:
-            case TCampaignBrief::MAP_ENABLED_10_ID:
-            case TCampaignBrief::MAP_ENABLED_11_ID:
-            case TCampaignBrief::MAP_ENABLED_12_ID:
-            case TCampaignBrief::MAP_ENABLED_13_ID:
-            case TCampaignBrief::MAP_ENABLED_14_ID:
-            case TCampaignBrief::MAP_ENABLED_15_ID:
-            case TCampaignBrief::MAP_ENABLED_16_ID:
-            case TCampaignBrief::MAP_ENABLED_17_ID:
-            case TCampaignBrief::MAP_ENABLED_18_ID:
-            case TCampaignBrief::MAP_ENABLED_19_ID:
-            case TCampaignBrief::MAP_ENABLED_20_ID:
-            case TCampaignBrief::MAP_ENABLED_21_ID:
-            case TCampaignBrief::MAP_ENABLED_22_ID:
-            case TCampaignBrief::MAP_ENABLED_23_ID:
-            case TCampaignBrief::MAP_ENABLED_24_ID:
-            case TCampaignBrief::MAP_ENABLED_25_ID:
-            case TCampaignBrief::MAP_ENABLED_26_ID:
-            case TCampaignBrief::MAP_ENABLED_27_ID:
-            case TCampaignBrief::MAP_ENABLED_28_ID:
-            case TCampaignBrief::MAP_ENABLED_29_ID:
-            case TCampaignBrief::MAP_ENABLED_30_ID:
-            case TCampaignBrief::MAP_ENABLED_31_ID:
-            case TCampaignBrief::MAP_ENABLED_32_ID:
+            case MAP_ENABLED_1_ID:
+            case MAP_ENABLED_2_ID:
+            case MAP_ENABLED_3_ID:
+            case MAP_ENABLED_4_ID:
+            case MAP_ENABLED_5_ID:
+            case MAP_ENABLED_6_ID:
+            case MAP_ENABLED_7_ID:
+            case MAP_ENABLED_8_ID:
+            case MAP_ENABLED_9_ID:
+            case MAP_ENABLED_10_ID:
+            case MAP_ENABLED_11_ID:
+            case MAP_ENABLED_12_ID:
+            case MAP_ENABLED_13_ID:
+            case MAP_ENABLED_14_ID:
+            case MAP_ENABLED_15_ID:
+            case MAP_ENABLED_16_ID:
+            case MAP_ENABLED_17_ID:
+            case MAP_ENABLED_18_ID:
+            case MAP_ENABLED_19_ID:
+            case MAP_ENABLED_20_ID:
+            case MAP_ENABLED_21_ID:
+            case MAP_ENABLED_22_ID:
+            case MAP_ENABLED_23_ID:
+            case MAP_ENABLED_24_ID:
+            case MAP_ENABLED_25_ID:
+            case MAP_ENABLED_26_ID:
+            case MAP_ENABLED_27_ID:
+            case MAP_ENABLED_28_ID:
+            case MAP_ENABLED_29_ID:
+            case MAP_ENABLED_30_ID:
+            case MAP_ENABLED_31_ID:
+            case MAP_ENABLED_32_ID:
                 if (!g_campaignBriefViewFromGame)
-                    brief->Select(msg.codeY - TCampaignBrief::MAP_ENABLED_1_ID);
+                    brief->Select(msg.codeY - MAP_ENABLED_1_ID);
                 break;
 
-            case TCampaignBrief::CHOICE_1_ID:
-            case TCampaignBrief::CHOICE_2_ID:
-            case TCampaignBrief::CHOICE_3_ID:
-            case TCampaignBrief::CHOICE_1_HIGHLIGHT_ID:
-            case TCampaignBrief::CHOICE_2_HIGHLIGHT_ID:
-            case TCampaignBrief::CHOICE_3_HIGHLIGHT_ID: {
+            case CHOICE_1_ID:
+            case CHOICE_2_ID:
+            case CHOICE_3_ID:
+            case CHOICE_1_HIGHLIGHT_ID:
+            case CHOICE_2_HIGHLIGHT_ID:
+            case CHOICE_3_HIGHLIGHT_ID: {
                 if (g_campaignBriefViewFromGame)
                     break;
                 int choice;
-                if (msg.codeY < TCampaignBrief::CHOICE_1_HIGHLIGHT_ID)
-                    choice = msg.codeY - TCampaignBrief::CHOICE_1_ID;
+                if (msg.codeY < CHOICE_1_HIGHLIGHT_ID)
+                    choice = msg.codeY - CHOICE_1_ID;
                 else
-                    choice = msg.codeY - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
+                    choice = msg.codeY - CHOICE_1_HIGHLIGHT_ID;
                 gpGame->sCampaign.set_bonus_choice(choice);
                 int i;
                 for (i = 0; i < 3; ++i)

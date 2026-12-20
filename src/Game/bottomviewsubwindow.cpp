@@ -428,7 +428,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     if (which->HasBuilding(MARKETPLACE_SILO_ID, true)) {
         int* income = which->get_silo_income();
-        EGameResource resource[3];
+        // Slot zero scans the income array. Slots one and two hold the icons.
+        EGameResource resource[1 + BOTTOM_VIEW_SILO_TWO_RESOURCES];
         int found = 0;
         for (resource[0] = WOOD; resource[0] <= GOLD;
              resource[0] = static_cast<EGameResource>(resource[0] + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */) {
@@ -519,7 +520,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     Widgets.push_back(new bitmapBorder(
         0, 0, 176, 166, id++, "AdStatin.pcx", widget::BITMAP_BORDER));
 
-    int town_count[4];
+    const int hallLevels = HALL_CAPITOL_ID - HALL_VILLAGE_ID + 1;
+    int town_count[hallLevels];
     memset(town_count, 0, sizeof(town_count));
 
     int i;
@@ -537,7 +539,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 
     std::string text;
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < hallLevels; i++) {
         Widgets.push_back(new iconWidget(42 * i + 6, 11, 38, 38, id++,
             "itmtl.def", i, 0, false, 0, widget::ICON_WIDGET));
         if (town_count[i] > 0)

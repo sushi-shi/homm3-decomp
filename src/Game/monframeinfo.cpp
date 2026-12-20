@@ -139,7 +139,8 @@ static void InitializeCreatureAnimationTraits(int id,
     traits.iMissileOffset[2][0] = static_cast<short>(atoi(row[8]));
     traits.iMissileOffset[2][1] = static_cast<short>(atoi(row[9]));
     int column = 10;
-    for (int i = 0; i < 12; ++i) {
+    const int angles = sizeof(traits.fArrowAngle) / sizeof(traits.fArrowAngle[0]);
+    for (int i = 0; i < angles; ++i) {
         traits.fArrowAngle[i] = static_cast<float>(atof(row[column]));
         ++column;
     }

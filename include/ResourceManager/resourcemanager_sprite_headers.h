@@ -22,10 +22,12 @@ struct SpriteDefHeader {
 };
 SIZE(SpriteDefHeader, 0x310);
 
+typedef char SpriteFrameName[13];
+
 struct SpriteDataHeader {
     int seqnumber;
     int numframes;
-    char (*fname)[13];
+    SpriteFrameName* fname;
     int* frameOffsets;
 };
 SIZE(SpriteDataHeader, 0x10);

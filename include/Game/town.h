@@ -20,6 +20,9 @@ enum ETownConstants {
     TOWN_DWELLING_SLOTS = 2 * kNumCreatureTypesPerTown
 };
 
+#define MAGE_GUILD_LEVELS 5
+#define MAGE_GUILD_COLUMNS 6
+
 // Building ids are also bit positions in the town's building masks.
 enum type_building_id {
     MAGE_GUILD_ID = 0,
@@ -270,6 +273,10 @@ enum type_building_id {
     const_chaos_hydra_generator = 43
 };
 
+// Conflux uses the first extra building slot for its Magic University.
+#define MAGIC_UNIVERSITY_ID EXTRA_0_ID
+#define SPELLBOOK_GOLD_COST 500
+
 extern const char* townBuildingSpriteNames[kNumTownTypes];
 
 struct type_dialog_resource {
@@ -331,8 +338,8 @@ public:
     TCreatureType summoningType;
     short summoningPopulation;
     // Each level has room for one extra spell from the Tower library.
-    SpellID townSpells[5][6];
-    signed char maxTownSpellAvailable[5];
+    SpellID townSpells[MAGE_GUILD_LEVELS][MAGE_GUILD_COLUMNS];
+    signed char maxTownSpellAvailable[MAGE_GUILD_LEVELS];
     std::string cName;
     // The map can disable individual spells at this town's guild.
     std::bitset<kNumSpells> SpellDisabledMask;
@@ -508,6 +515,6 @@ DATA(0x006747b4)
 extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 
 // Normal spell counts for mage guild levels one through five.
-extern signed char gSpellLimits[5];
+extern signed char gSpellLimits[MAGE_GUILD_LEVELS];
 
 #endif  /* HOMM3_TOWN_H */

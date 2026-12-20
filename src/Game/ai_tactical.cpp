@@ -290,8 +290,8 @@ long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army
     if (enemy.IsIncapacitated())
         return value / 10;
     if (enemy.cannot_attack() || enemy.get_AI_target() == NULL
-        || enemy.get_AI_target_time() > 5)
-        value /= 5;
+        || enemy.get_AI_target_time() > AI_TARGET_TURN_LIMIT)
+        value /= AI_TARGET_TURN_LIMIT;
     else
         value /= enemy.get_AI_target_time();
     return value;
@@ -341,7 +341,7 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     //
     //     stronger / weaker   >=2.60  1.90  1.50  1.31  1.20  1.13  <1.13
     //     rounds ahead           1      2     3     4     5     6      7
-    DATA(0x0063b798) static const double time_ratios[6] = {
+    DATA(0x0063b798) static const double time_ratios[] = {
         2.6, 1.9, 1.5, 1.31, 1.2, 1.13
     };
     long group;
@@ -399,7 +399,8 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     } else {
         ratio = static_cast<double>(high) / low;
         rounds_left = 0;
-        while (rounds_left < 6 && ratio < time_ratios[rounds_left])
+        const int ratioCount = sizeof(time_ratios) / sizeof(time_ratios[0]);
+        while (rounds_left < ratioCount && ratio < time_ratios[rounds_left])
             rounds_left++;
         rounds_left++;
     }
@@ -487,13 +488,13 @@ long type_AI_attack_hex_chooser::get_attack_time(const pathCell* cell) const
     if (speed == 0) {
         if (cell->cost > 0)
             return 100;
-        return 1;
+        return AI_ATTACK_THIS_TURN;
     }
     long turns = (cell->cost + speed - 1) / speed;
     if (search_array->is_moat(cell->x))
         turns++;
-    if (turns < 1)
-        turns = 1;
+    if (turns < AI_ATTACK_THIS_TURN)
+        turns = AI_ATTACK_THIS_TURN;
     return turns;
 }
 
@@ -780,10 +781,11 @@ bool type_AI_spellcaster::should_attack_now(const army& enemy) const
         return true;
     current = gpCombatManager->get_current_army();
     if (current->group == our_group && current->get_AI_target() == &enemy
-        && current->get_AI_target_time() == 1
-        && !current->can_shoot(NULL)
-        && !current->Is(creatureFreeAttack))
-        return true;
+        && current->get_AI_target_time() == AI_ATTACK_THIS_TURN) {
+        // An ordinary melee strike can draw a counterattack before the enemy moves.
+        if (!current->can_shoot(NULL) && !current->Is(creatureFreeAttack))
+            return true;
+    }
     if ((enemy_can_attack & (1 << enemy.index)) == 0)
         return false;
     for (j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
@@ -1063,7 +1065,7 @@ DC_LOC(1197, 14)
 long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
-    if (enemy == NULL || our_army->get_AI_target_time() > 1)
+    if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     double old_average = our_army->get_average_damage();
     double new_average = our_army->sMonInfo.damageHighBound
@@ -1091,7 +1093,7 @@ long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_da
     long enemy_hits;
     double increase;
     long value;
-    if (enemy == NULL || our_army->get_AI_target_time() > 1)
+    if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     ranged = our_army->can_shoot(NULL);
     our_hits = our_army->get_total_hit_points(false);
@@ -1137,7 +1139,7 @@ long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchan
         return 0;
     const army* enemy = our_army->get_AI_target();
     if (enemy == NULL
-            || our_army->get_AI_target_time() > 1)
+            || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellBloodLust].m_mastery_bonus[caster.mastery];
     return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
@@ -1215,7 +1217,7 @@ DC_LOC(1370, 52)
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
-    if (enemy == NULL || our_army->get_AI_target_time() > 1)
+    if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
     long side = our_army->group;
@@ -1343,7 +1345,7 @@ long type_AI_spellcaster::get_prayer_value(const army* our_army, type_enchant_da
     value = get_defense_skill_value(our_army, caster.duration, bonus);
     value += get_speed_value(our_army, bonus, caster.duration);
     if (target != NULL
-            && our_army->get_AI_target_time() == 1)
+            && our_army->get_AI_target_time() == AI_ATTACK_THIS_TURN)
         value += get_attack_skill_value(our_army, target, caster.duration, bonus);
     return value;
 }
@@ -1359,7 +1361,7 @@ long type_AI_spellcaster::get_precision_value(const army* our_army, type_enchant
         return 0;
     const army* enemy = our_army->get_AI_target();
     if (enemy == NULL
-            || our_army->get_AI_target_time() > 1)
+            || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long bonus = akSpellTraits[eSpellPrecision].m_mastery_bonus[caster.mastery];
     return get_attack_skill_value(our_army, enemy, caster.duration, bonus);
@@ -1409,7 +1411,7 @@ DC_LOC(1606, 13)
 long type_AI_spellcaster::get_slayer_value(const army* our_army, type_enchant_data caster) const
 {
     const army* enemy = our_army->get_AI_target();
-    if (enemy == NULL || our_army->get_AI_target_time() > 1)
+    if (enemy == NULL || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     if (!(enemy->Is(creatureKing1)
           || (enemy->Is(creatureKing2)
@@ -1478,7 +1480,7 @@ long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_dat
         return 0;
     const army* target = enemy->get_AI_target();
     if (target == NULL
-            || enemy->get_AI_target_time() > 1)
+            || enemy->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long change = akSpellTraits[eSpellWeakness].m_mastery_bonus[caster.mastery];
     change = min(change, enemy->sMonInfo.attackSkill);
@@ -1588,7 +1590,7 @@ long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchan
     long newSpeed = current_speed * akSpellTraits[eSpellMuckAndMire].m_mastery_bonus[caster.mastery] / 100;
     if (newSpeed < 1)
         newSpeed = 1;
-    if (attack_time == 1) {
+    if (attack_time == AI_ATTACK_THIS_TURN) {
         const army* ourArmy = &gpCombatManager->Armies[our_group][0];
         for (long i = 0; i < gpCombatManager->numArmies[our_group]; i++, ourArmy++) {
             if (ourArmy->get_AI_target() != enemy || ourArmy->cannot_attack())
@@ -2431,7 +2433,7 @@ long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_dat
         return 0;
     const army* target = our_army->get_AI_target();
     if (target == NULL
-            || our_army->get_AI_target_time() > 1)
+            || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
         return 0;
     long damage = our_army->get_average_damage(*target, our_army->can_shoot(NULL),
                                                our_army->numTroops, true, 0);
@@ -2784,7 +2786,8 @@ void type_AI_spellcaster::set_melee_enemies()
         if (our_army->cannot_attack() || our_army->get_spell_time(eSpellHypnotize))
             continue;
         target = our_army->get_AI_target();
-        if (!target || our_army->can_shoot(NULL) || our_army->get_AI_target_time() > 1)
+        if (!target || our_army->can_shoot(NULL)
+            || our_army->get_AI_target_time() > AI_ATTACK_THIS_TURN)
             continue;
         melee_enemies[i].enemy = target;
         melee_enemies[i].damage = target->get_average_damage(*our_army, false,

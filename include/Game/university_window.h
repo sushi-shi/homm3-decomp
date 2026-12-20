@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include "advmgr_objects.h"
 #include "advmgr_popup.h"
 #include "herospec.h"
 #include "iconwdgt.h"
@@ -36,7 +37,7 @@ SIZE(type_university_skill, 0x14);
 
 class type_university_window : public CAdvPopup {
 public:
-    enum { TUITION = 2000 };
+    enum { TUITION = UNIVERSITY_TUITION };
 
     // Univcolr.def uses the same frame above and below each skill.
     enum ESkillBarFrame {
@@ -67,7 +68,7 @@ protected:
     textWidget* purchase_title_widget;        // +0x68 (unused by Complete)
     textWidget* purchase_text_widget;         // +0x6c
     textWidget* rollover_widget;              // +0x70
-    type_university_skill skills[4];           // +0x74 .. +0xc3
+    type_university_skill skills[UNIVERSITY_SKILL_COUNT];  // +0x74 .. +0xc3
     type_university_skill selected_skill;      // +0xc4 .. +0xd7
     std::vector<widget*> selection_widgets;    // +0xd8
     std::vector<widget*> purchase_widgets;     // +0xe8

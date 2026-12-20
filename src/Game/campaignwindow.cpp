@@ -26,7 +26,7 @@
 //   72        [ 0]      [ 4]         [ 7]      [ 8]      [15]      [16]
 //  244       [ 1]  [ 2]  [ 5]       [ 9]  [10]  [12]    [13]  [17]  [14]
 //  414       [ 3]     [ 6]          [11]                [18]     [19]
-DATA(0x0066c498) CampaignSmackStruct CampaignSmacks[20] = {
+DATA(0x0066c498) CampaignSmackStruct CampaignSmacks[CAMPAIGN_CUSTOM] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", TCampaignWindow::CAMPAIGN1_ID, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", TCampaignWindow::CAMPAIGN2_ID, { NULL } },
     { 10, 313, 244, 276, 364, 270, "campneus.pcx", TCampaignWindow::CAMPAIGN3_ID, { NULL } },
@@ -177,7 +177,7 @@ TCampaignWindow::TCampaignWindow(bool newCampaign, int campaignSet)
         "cmpscan.def", 0, 1, false, 0, widget::BUTTON));
 
     int campaign;
-    for (campaign = 0; campaign < 20; ++campaign) {
+    for (campaign = 0; campaign < CAMPAIGN_CUSTOM; ++campaign) {
         if (m_campaignAvailable[campaign])
             openPreview(campaign);
     }
@@ -415,7 +415,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
 }
 
 // Evidence: The first seven filenames match Dreamcast in this order.
-DATA(0x0066cadc) char* campaignMapNames[20] = {
+DATA(0x0066cadc) char* campaignMapNames[CAMPAIGN_CUSTOM] = {
     "Good1.h3c", "Good2.h3c", "Neutral1.h3c", "Good3.h3c", "Evil1.h3c", "Evil2.h3c", "Secret1.h3c", "AB.h3c",
     "blood.h3c", "slayer.h3c", "festival.h3c", "fool.h3c", "fire.h3c", "crag.h3c", "yog.h3c", "gem.h3c",
     "gelu.h3c", "sandro.h3c", "final.h3c", "secret.h3c"

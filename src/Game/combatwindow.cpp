@@ -6,6 +6,7 @@
 #include "bitmap16.h"
 #include "border.h"
 #include "cmbtmgr.h"
+#include "combatoptionswindow.h"
 #include "combatcontrolsubwindow.h"
 #include "font.h"
 #include "customcampaign.h"
@@ -217,13 +218,17 @@ TCombatWindow::TCombatWindow(bool do_placement)
     m_heroSubWindows[0] = new TCombatHeroSubWindow(1, 135, 78, 202, this);
     m_heroSubWindows[1] = new TCombatHeroSubWindow(721, 135, 78, 202, this);
     m_creatureSubWindows[0] =
-        new TCombatCreatureSubWindow(1, 267, 78, 288, this, 1);
+        new TCombatCreatureSubWindow(
+            1, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[1] =
-        new TCombatCreatureSubWindow(721, 267, 78, 288, this, 1);
+        new TCombatCreatureSubWindow(
+            721, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
     m_creatureSubWindows[2] =
-        new TCombatCreatureSubWindow(1, 429, 78, 126, this, 2);
+        new TCombatCreatureSubWindow(
+            1, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
     m_creatureSubWindows[3] =
-        new TCombatCreatureSubWindow(721, 429, 78, 126, this, 2);
+        new TCombatCreatureSubWindow(
+            721, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
 
     m_recentMessageLines = 0;
     m_combatMessageStart = 0;
@@ -349,6 +354,9 @@ bool TCombatWindow::ProcessRightSelect(const message& msg)
     return true;
 }
 
+const int g_visibleLogLines = 2;
+const int g_messageHoldMs = 3000;
+
 // Keep the combat log hidden while the chat field has focus.
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
@@ -391,7 +399,7 @@ void TCombatWindow::ClearCombatMessages()
 {
     if (!m_recentMessageLines)
         return;
-    if (GameTime::ElapsedSince(m_combatMessageTime) < 3000)
+    if (GameTime::ElapsedSince(m_combatMessageTime) < g_messageHoldMs)
         return;
     m_recentMessageLines = 0;
     combat_message(
@@ -431,7 +439,7 @@ void TCombatWindow::scroll_rollover(long delta)
     if (!m_controlSubWindow)
         return;
     long start = m_combatMessageStart;
-    long last = m_combatMessages.size() - 2;
+    long last = m_combatMessages.size() - g_visibleLogLines;
     start += delta;
     if (start > last)
         start = last;
@@ -488,7 +496,7 @@ void TCombatWindow::combat_message(const char* new_text,
 
     if (!keep) {
         if (m_recentMessageLines > 0
-                && GameTime::ElapsedSince(m_combatMessageTime) < 3000
+                && GameTime::ElapsedSince(m_combatMessageTime) < g_messageHoldMs
                 && !priority)
             return;
         set_rollover(new_text);
@@ -515,8 +523,8 @@ void TCombatWindow::combat_message(const char* new_text,
         }
     }
 
-    if (m_recentMessageLines > 2)
-        m_recentMessageLines = 2;
+    if (m_recentMessageLines > g_visibleLogLines)
+        m_recentMessageLines = g_visibleLogLines;
     if (!m_controlSubWindow)
         return;
     // SoD 3.1 (replaced in Complete): an unused local held the first line

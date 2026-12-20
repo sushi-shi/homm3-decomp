@@ -218,6 +218,7 @@ MAC_ADDRESS(0x189904, 0x620)
 DC_LOC(244, 228)
 int slider::Main(message& msg)
 {
+    const int dragMargin = 40;
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
         && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
         return Deselect(msg);
@@ -313,9 +314,9 @@ int slider::Main(message& msg)
                     clickX = msg.codeX - parentWindow->x;
                     clickY = msg.codeY - parentWindow->y;
                     if (width > height) {
-                        if (y - clickY < 40 && y - clickY > 0)
+                        if (y - clickY < dragMargin && y - clickY > 0)
                             clickY = y;
-                        if (clickY - (y + height) < 40
+                        if (clickY - (y + height) < dragMargin
                             && clickY - (y + height) > 0)
                             clickY = y;
                         if (clickX >= x + knob_start
@@ -323,9 +324,9 @@ int slider::Main(message& msg)
                             && clickY >= y && clickY < y + height)
                             Select(msg, true);
                     } else {
-                        if (x - clickX < 40 && x - clickX > 0)
+                        if (x - clickX < dragMargin && x - clickX > 0)
                             clickX = x;
-                        if (clickX - (x + width) < 40
+                        if (clickX - (x + width) < dragMargin
                             && clickX - (x + width) > 0)
                             clickX = x;
                         if (clickX >= x && clickY >= y + knob_start
@@ -372,6 +373,7 @@ int slider::Select(message& msg, bool dragging)
         int click = clickX - x;
         if (click >= knob_start && click < length - knob_start) {
             if (pageSize > 0 && !dragging) {
+                // For paging, the horizontal knob is always 16 pixels wide.
                 if (click < knobPos)
                     SetState(currentState - pageSize);
                 else if (click < knobPos + 16)

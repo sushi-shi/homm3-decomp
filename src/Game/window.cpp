@@ -527,14 +527,13 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
     for (TWidgetVector::const_reverse_iterator it = Widgets.rbegin();
          it != Widgets.rend(); it++) {
         widget* found = *it;
-        if (mx >= found->x && my >= found->y
-            && mx < found->x + found->width
-            && my < found->y + found->height
-            && (found->status & widget::WIDGET_ACTIVE)
+        if (mx < found->x || my < found->y
+            || mx >= found->x + found->width || my >= found->y + found->height)
+            continue;
+        if ((found->status & widget::WIDGET_ACTIVE)
             && !(found->status & widget::WIDGET_DIMMED)
-            && !(found->status & widget::WIDGET_DIMMED_NODRAW)) {
+            && !(found->status & widget::WIDGET_DIMMED_NODRAW))
             return found;
-        }
     }
     return NULL;
 }

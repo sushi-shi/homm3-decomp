@@ -259,7 +259,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         DATA_COMPGEN(0x006829d4, recruitCancelButton, "iCN6432.def"),
         0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < RECRUIT_SLOT_COUNT; i++)
         m_creatureWidgets[i] = NULL;
 
     if (recruit_info->MonType4 != eCreatureNone) {
@@ -739,10 +739,10 @@ int recruitUnit::Main(message& msg)
         glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(DELAY, elapsed);
 
-        const TCreatureType mon_type[4] = {
+        const TCreatureType mon_type[RECRUIT_SLOT_COUNT] = {
             MonType1, MonType2, MonType3, MonType4
         };
-        for (int slot = 0; slot < 4; slot++) {
+        for (int slot = 0; slot < RECRUIT_SLOT_COUNT; slot++) {
             if (g_recruitWindow->m_creatureWidgets[slot]) {
                 if (IsSiegeWeapon(mon_type[slot]))
                     g_recruitWindow->m_creatureWidgets[slot]

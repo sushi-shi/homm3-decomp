@@ -70,6 +70,9 @@ enum ETownCommand {
     TOWN_COMMAND_SWAP_HEROES = 9
 };
 
+// One per creature tier, plus the Dungeon's Portal of Summoning.
+#define GROWTH_BONUS_SLOTS (kNumCreatureTypesPerTown + 1)
+
 // The town screen itself derives from heroWindow. Its modal dialogs
 // derive from CAdvPopup.
 class TTownScreenWindow : public heroWindow {
@@ -176,10 +179,10 @@ public:
     int topTown;  // +0x4c  town-list scroll offset (UpdateTownLocators)
     // One building hotspot ID per panorama pixel.
     unsigned short* zBuffer;
-    iconWidget* growth_bonus_icon[8];
-    textWidget* growth_bonus_text[8];
+    iconWidget* growth_bonus_icon[GROWTH_BONUS_SLOTS];
+    textWidget* growth_bonus_text[GROWTH_BONUS_SLOTS];
     // A vacant growth bonus slot holds -1.
-    TCreatureType bonus_creatures[8];
+    TCreatureType bonus_creatures[GROWTH_BONUS_SLOTS];
     TTownScreenWindow();
     virtual ~TTownScreenWindow();
     void UpdateTownLocators();
