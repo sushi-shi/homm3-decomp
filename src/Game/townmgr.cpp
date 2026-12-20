@@ -60,78 +60,131 @@ DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
 };
 // Buildings are drawn from back to front. Unused slots contain -1.
 DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
-    {
-    26, 23, 7, 8, 9, 0, 1, 2,
-    3, 14, 15, 36, 43, 30, 37, 31,
-    38, 32, 39, 18, 19, 33, 40, 21,
-    35, 42, 6, 20, 34, 41, 17, 10,
-    11, 12, 13, 5, 16, 22, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    7, 8, 9, 36, 43, 26, 16, 32,
-    39, 35, 42, 33, 40, 31, 38, 18,
-    19, 22, 34, 41, 24, 25, 0, 1,
-    2, 3, 4, 10, 11, 12, 13, 28,
-    5, 30, 37, 23, 27, 29, 14, 15,
-    17, 21, -1, -1
-},
-    {
-    7, 8, 9, 26, 30, 37, 31, 38,
-    18, 19, 21, 36, 43, 32, 39, 34,
-    41, 0, 1, 2, 3, 4, 22, 33,
-    40, 23, 35, 42, 10, 11, 12, 13,
-    16, 5, 14, 15, 17, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    26, 10, 11, 12, 13, 32, 24, 39,
-    25, 36, 43, 0, 1, 2, 3, 4,
-    23, 21, 7, 8, 9, 22, 33, 40,
-    34, 41, 31, 38, 35, 42, 5, 14,
-    15, 30, 18, 37, 19, 16, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    35, 42, 21, 0, 1, 2, 3, 4,
-    17, 7, 8, 9, 36, 43, 10, 11,
-    12, 13, 26, 15, 14, 5, 33, 40,
-    34, 41, 31, 38, 30, 18, 37, 19,
-    22, 6, 20, 29, 28, 16, 27, 23,
-    32, 39, -1, -1
-},
-    {
-    35, 42, 33, 40, 41, 7, 8, 9,
-    34, 5, 16, 14, 15, 17, 0, 1,
-    2, 3, 4, 21, 10, 11, 12, 13,
-    36, 43, 32, 39, 30, 18, 37, 19,
-    31, 38, 22, 23, 26, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    34, 41, 36, 43, 35, 42, 27, 23,
-    0, 1, 2, 7, 8, 9, 17, 10,
-    11, 12, 13, 33, 40, 30, 37, 18,
-    19, 32, 39, 31, 38, 14, 15, 21,
-    5, 16, 22, 26, -1, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    23, 22, 7, 8, 9, 21, 16, 15,
-    14, 30, 18, 37, 19, 34, 41, 0,
-    1, 2, 32, 39, 35, 42, 17, 31,
-    38, 10, 11, 12, 13, 33, 40, 5,
-    26, 36, 43, 6, 20, -1, -1, -1,
-    -1, -1, -1, -1
-},
-    {
-    22, 7, 8, 9, 36, 43, 31, 38,
-    23, 27, 28, 34, 41, 26, 6, 20,
-    33, 40, 16, 5, 15, 21, 0, 1,
-    2, 3, 4, 32, 39, 14, 17, 10,
-    11, 12, 13, 29, 35, 42, 30, 37,
-    18, 19, -1, -1
-}
+    { // Castle
+        HOLY_GRAIL_ID, EXTRA_2_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID, MAGE_GUILD4_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, DWELLING_6_ID, DWELLING_6_UPG_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, HORDE_ID, HORDE_UPG_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, const_horse_stable,
+        DWELLING_5_ID, DWELLING_5_UPG_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, const_lighthouse,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID, TAVERN_ID,
+        BLACKSMITH_ID, const_brotherhood_of_the_sword, -1, -1, -1, -1, -1, -1
+    },
+    { // Rampart
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, HOLY_GRAIL_ID, BLACKSMITH_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, const_treasury,
+        DWELLING_4_ID, DWELLING_4_UPG_ID, HORDE_2_ID, HORDE_2_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        const_house_3, TAVERN_ID, DWELLING_0_ID, DWELLING_0_UPG_ID,
+        const_house_1, const_house_2, const_house_4,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, const_mystic_garden, const_rainbow,
+        -1, -1
+    },
+    { // Tower
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID, HOLY_GRAIL_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, const_watchtower,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_library,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, const_wall_of_glyphic_knowledge,
+        DWELLING_5_ID, DWELLING_5_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        BLACKSMITH_ID, TAVERN_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID,
+        const_artifact_merchants, -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Inferno
+        HOLY_GRAIL_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_2_ID, HORDE_2_ID, DWELLING_2_UPG_ID, HORDE_2_UPG_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_order_of_pain,
+        const_brimstone_stormclouds,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID, const_castle_gate,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        TAVERN_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID, DWELLING_0_ID, HORDE_ID,
+        DWELLING_0_UPG_ID, HORDE_UPG_ID, BLACKSMITH_ID, -1, -1, -1, -1, -1, -1
+    },
+    { // Necropolis
+        DWELLING_5_ID, DWELLING_5_UPG_ID, const_necromancy_amplifier,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_shroud_generator,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        HOLY_GRAIL_ID, MARKETPLACE_SILO_ID, MARKETPLACE_ID, TAVERN_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, DWELLING_0_ID, HORDE_ID,
+        DWELLING_0_UPG_ID, HORDE_UPG_ID, const_skeleton_transformer,
+        DOCK_ID, DOCK_WITH_BOAT_ID, EXTRA_5_ID, EXTRA_4_ID, BLACKSMITH_ID,
+        EXTRA_3_ID, EXTRA_2_ID, DWELLING_2_ID, DWELLING_2_UPG_ID, -1, -1
+    },
+    { // Dungeon
+        DWELLING_5_ID, DWELLING_5_UPG_ID, DWELLING_3_ID, DWELLING_3_UPG_ID,
+        DWELLING_4_UPG_ID, CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_4_ID, TAVERN_ID, BLACKSMITH_ID,
+        MARKETPLACE_ID, MARKETPLACE_SILO_ID, SPECIAL_BUILDING_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, const_mana_vortex,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_0_ID, HORDE_ID, DWELLING_0_UPG_ID, HORDE_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, const_portal_of_summoning,
+        const_academy_of_battle_scholars, HOLY_GRAIL_ID,
+        -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Stronghold
+        DWELLING_4_ID, DWELLING_4_UPG_ID, DWELLING_6_ID, DWELLING_6_UPG_ID,
+        DWELLING_5_ID, DWELLING_5_UPG_ID, EXTRA_3_ID, const_hall_of_valhalla,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        const_escape_tunnel,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, DWELLING_0_ID, DWELLING_0_UPG_ID,
+        HORDE_ID, HORDE_UPG_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        DWELLING_1_ID, DWELLING_1_UPG_ID, MARKETPLACE_ID, MARKETPLACE_SILO_ID,
+        const_freelancers_guild, TAVERN_ID, BLACKSMITH_ID, const_ballista_works,
+        HOLY_GRAIL_ID, -1, -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Fortress
+        EXTRA_2_ID, const_glyphs_of_fear,
+        CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        const_blood_obelisk, BLACKSMITH_ID, MARKETPLACE_SILO_ID, MARKETPLACE_ID,
+        DWELLING_0_ID, HORDE_ID, DWELLING_0_UPG_ID, HORDE_UPG_ID,
+        DWELLING_4_ID, DWELLING_4_UPG_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        DWELLING_2_ID, DWELLING_2_UPG_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        const_defense_cage, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, TAVERN_ID, HOLY_GRAIL_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        -1, -1, -1, -1, -1, -1, -1
+    },
+    { // Conflux
+        EXTRA_1_ID, CASTLE_FORT_ID, CASTLE_CITADEL_ID, CASTLE_CASTLE_ID,
+        DWELLING_6_ID, DWELLING_6_UPG_ID, DWELLING_1_ID, DWELLING_1_UPG_ID,
+        EXTRA_2_ID, EXTRA_3_ID, EXTRA_4_ID, DWELLING_4_ID, DWELLING_4_UPG_ID,
+        HOLY_GRAIL_ID, DOCK_ID, DOCK_WITH_BOAT_ID,
+        DWELLING_3_ID, DWELLING_3_UPG_ID, BLACKSMITH_ID, TAVERN_ID,
+        MARKETPLACE_SILO_ID, EXTRA_0_ID,
+        MAGE_GUILD_ID, MAGE_GUILD2_ID, MAGE_GUILD3_ID,
+        MAGE_GUILD4_ID, MAGE_GUILD5_ID, DWELLING_2_ID, DWELLING_2_UPG_ID,
+        MARKETPLACE_ID, SPECIAL_BUILDING_ID,
+        HALL_VILLAGE_ID, HALL_TOWN_ID, HALL_CITY_ID, HALL_CAPITOL_ID,
+        EXTRA_5_ID, DWELLING_5_ID, DWELLING_5_UPG_ID,
+        DWELLING_0_ID, DWELLING_0_UPG_ID, HORDE_ID, HORDE_UPG_ID, -1, -1
+    }
 };
 // The thieves' guild displays one crest per player color.
 //
