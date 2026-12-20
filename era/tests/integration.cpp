@@ -11,6 +11,8 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_shop.h"
+#include "recruit.h"
 #include "army.h"
 #include "message.h"
 #include "../state.h"
@@ -600,6 +602,64 @@ static void checkEconomy()
           "heroes without armies take a land movement penalty only");
 }
 
+static void checkMonsters()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    who->playerOwner = 5;
+    who->SSLevel[eSecSkillDiplomacy] = eMasteryAdvanced;
+    check(Era::disposition(who, 0) == 0 && Era::disposition(who, 2) == 10,
+          "Bargaining preserves always-join and blocks other offers");
+    int prices[NUM_RESOURCES];
+    int full = akCreatureTypeTraits[eCreatureArchangel].cost[GOLD];
+    {
+        Era::Recruitment visit(who);
+        GetMonsterCost(eCreatureArchangel, prices);
+        check(prices[GOLD] == full * 8 / 10 &&
+              prices[GEMS] == akCreatureTypeTraits[eCreatureArchangel].cost[GEMS],
+              "only the gold component of external recruitment is discounted");
+    }
+    GetMonsterCost(eCreatureArchangel, prices);
+    check(prices[GOLD] == full, "town price restored after leaving a dwelling");
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePeasant, 5, 1);
+    who->heroArmy.Add(eCreatureHalfling, 15, 2);
+    who->heroArmy.Add(eCreatureLightCrossbowman, 3, 5);
+    check(Era::exchange(who, 78, false) && who->heroArmy.armies[1] == eCreatureRogue &&
+          who->heroArmy.numTroops[1] == 6 && who->heroArmy.armies[2] == eCreatureNone &&
+          who->heroArmy.numTroops[5] == 3, "exchange includes every eligible source");
+    check(!Era::exchange(who, 78, false), "exchange consumes its inputs once");
+
+    type_point point(1, 1, 0);
+    NewmapCell* cell = gpGame->worldMap.cell(1, 1, 0);
+    cell->type = MONSTER;
+    cell->extraInfo = 0;
+    cell->objectIndex = eCreatureGoldGolem;
+    cell->monster_info.qty = 4;
+    long& gold = gpGame->player[5].resources[GOLD];
+    long original = gold;
+    int reward = akCreatureTypeTraits[eCreatureGoldGolem].cost[GOLD] * 4 / 10;
+    who->currMobility = 500;
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original && who->currMobility == 500, "AI keeps a full 500 movement");
+    who->currMobility = 499;
+    Era::encounter(who, cell, point, 4, Era::Joined, false);
+    check(gold == original && who->currMobility == 499, "no resource drops on joining");
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original + reward && who->currMobility == 0, "AI collects when below 500");
+    Era::encounter(who, cell, point, 4, Era::Released, false);
+    check(gold == original + reward + reward / 2, "fleeing monsters retain half");
+    gold = original;
+    Era::store(Era::MonsterLoot, Era::tile(point), eArtifactDiplomatsRing + 1);
+    Era::encounter(who, cell, point, 4, Era::Won, false);
+    check(gold == original && !Era::read(Era::MonsterLoot, Era::tile(point)) &&
+          who->HasArtifact(eArtifactDiplomatsRing), "artifact replaces resource drop and clears marker");
+    who->remove_artifact(eArtifactDiplomatsRing);
+    who->heroArmy.Initialize();
+    who->SSLevel[eSecSkillDiplomacy] = eMasteryInvalid;
+    who->playerOwner = -1;
+    cell->type = NOTHING;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -658,6 +718,7 @@ int __cdecl main()
     if (data)
         checkTraits();
     if (data) checkEconomy();
+    if (data) checkMonsters();
     if (data) checkEquipment();
     if (data) checkMovement();
     if (data) checkTraining();

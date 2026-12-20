@@ -375,13 +375,17 @@ void beginMap()
     if (handles(onDwelling))
         for (int j = 0; j < gpGame->generatorPool.size(); ++j)
             setupDwelling(gpGame->generatorPool[j]);
-    if (handles(onTreasure)) {
+    if (handles(onTreasure) || handles(onMonsterSeed)) {
         for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
             for (int y = 0; y < MAP_HEIGHT; ++y)
                 for (int x = 0; x < MAP_WIDTH; ++x) {
                     NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
-                    if (cell->is_trigger && cell->type == TREASURE_CHEST)
+                    if (!cell->is_trigger)
+                        continue;
+                    if (cell->type == TREASURE_CHEST && handles(onTreasure))
                         treasure(cell);
+                    if (cell->type == MONSTER && handles(onMonsterSeed))
+                        seedMonster(cell, type_point(x, y, z));
                 }
     }
 }

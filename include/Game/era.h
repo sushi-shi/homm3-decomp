@@ -25,6 +25,17 @@ void transferHero(int id);
 bool saveState(TAbstractFile* out);
 bool loadState(TAbstractFile* in);
 void beginMap();
+bool landMap();
+int choose(const char* question, const char* const* choices, int count);
+void seedMonster(NewmapCell* cell, const type_point& point);
+void announceMonster(NewmapCell* cell, const type_point& point);
+enum MonsterOutcome { Won, Released, Joined };
+void encounter(hero* who, NewmapCell* cell, const type_point& point,
+               int count, MonsterOutcome outcome, bool human);
+bool lootReminder(int owner);
+bool exchange(hero* who, int subtype, bool human);
+int discount(const hero* who);
+int disposition(const hero* who, int original);
 void mapRules();
 void waterRules(int surface, int water);
 void configureMovement();

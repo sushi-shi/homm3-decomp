@@ -761,6 +761,128 @@ export type CityCapacityResult = {
     income: number,
 }
 
+export type MonsterSeed = {
+    read creature: number,
+    read count: number,
+    read tier: number,
+    read gold: number,
+    read disposition: number,
+    read fixed: boolean,
+    read custom: boolean,
+    read artifact: boolean,
+    read promotion: number,
+    read steps: number,
+    read loot: number,
+}
+
+export type MonsterSeedResult = {
+    replace: number,
+    quality: "none" | "treasure" | "minor" | "major" | "relic",
+}
+
+export type MonsterCount = {
+    read creature: number,
+    read count: number,
+    read fight: number,
+    read replacement: number,
+    read nextFight: number,
+}
+
+export type MonsterCountResult = {
+    count: number,
+}
+
+export type DropCandidate = {
+    read artifact: number,
+    read land: boolean,
+}
+
+export type DropCandidateResult = {
+    accept: boolean,
+}
+
+export type MonsterNotice = {
+    read count: number,
+    read monster: string,
+    read artifact: string,
+}
+
+export type MonsterNoticeResult = {
+    text: string,
+}
+
+export type Encounter = {
+    read outcome: "won" | "released" | "joined",
+    read creature: number,
+    read count: number,
+    read hp: number,
+    read price: number,
+    read heroId: number,
+    read hero: string,
+    read monster: string,
+    read movement: number,
+    read artifact: number,
+    read difficulty: number,
+    read human: boolean,
+    read level: number,
+    read learning: number,
+    read specialist: boolean,
+    read mithril: boolean,
+    read phrase: number,
+    read group: number,
+    read rare: number,
+    read favor: number,
+}
+
+export type EncounterResult = {
+    experience: number,
+    story: string,
+    award: boolean,
+    leave: string,
+    resources: { [number]: number },
+    cost: number,
+    collect: boolean,
+    prompt: string,
+    once: string,
+    skip: string,
+    always: string,
+    never: string,
+    result: string,
+}
+
+export type LootReminder = {
+    read player: number,
+}
+
+export type LootReminderResult = {
+    prompt: string,
+}
+
+export type DwellingExchange = {
+    read subtype: number,
+    read hero: string,
+    read creatures: { read [number]: number },
+    read counts: { read [number]: number },
+}
+
+export type DwellingExchangeResult = {
+    remove: { [number]: boolean },
+    slot: number,
+    creature: number,
+    count: number,
+    prompt: string,
+}
+
+export type Bargain = {
+    read mastery: number,
+    read artifacts: number,
+}
+
+export type BargainResult = {
+    discount: number,
+    hostile: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -818,6 +940,14 @@ export type Handlers = {
     onAIStart: ((event: AIStart, result: AIStartResult, setting: number) -> ())?,
     onAITown: ((event: AITown, result: AITownResult, setting: number) -> ())?,
     onCityCapacity: ((event: CityCapacity, result: CityCapacityResult, setting: number) -> ())?,
+    onMonsterSeed: ((event: MonsterSeed, result: MonsterSeedResult, setting: number) -> ())?,
+    onMonsterCount: ((event: MonsterCount, result: MonsterCountResult, setting: number) -> ())?,
+    onDropCandidate: ((event: DropCandidate, result: DropCandidateResult, setting: number) -> ())?,
+    onMonsterNotice: ((event: MonsterNotice, result: MonsterNoticeResult, setting: number) -> ())?,
+    onEncounter: ((event: Encounter, result: EncounterResult, setting: number) -> ())?,
+    onLootReminder: ((event: LootReminder, result: LootReminderResult, setting: number) -> ())?,
+    onDwellingExchange: ((event: DwellingExchange, result: DwellingExchangeResult, setting: number) -> ())?,
+    onBargain: ((event: Bargain, result: BargainResult, setting: number) -> ())?,
 }
 
 return {}

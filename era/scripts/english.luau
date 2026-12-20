@@ -77,12 +77,37 @@ return table.freeze({
     es765 = table.freeze({
         dlg = "After securing @town@, you loot the treasury!",
     }),
+    es768 = table.freeze({
+        select = "Select the option status:",
+        enable = "Enable the reminder of Monster Resources",
+        exit = "Exit without changes",
+        ask = "The @mon@ had resources. Do you want to collect them?\n\n(Right-click on minimap to re-enable option display)",
+        opt1 = "Yes, collect the resources, uses 500 movement points (Currently: @movement@).",
+        opt2 = "No, don't collect the resources, I'm in a hurry!",
+        opt3 = "Yes, collect them every time and don't display these options again.",
+        opt4 = "No, don't collect them and don't display these options again.",
+        fled = "After the @mon@ fled, @hero@'s army searches the camp and finds some treasure they left behind!",
+        defeated = "After defeating the @mon@, @hero@'s army searches the camp and finds treasure!",
+    }),
+    es769 = table.freeze({
+        singEncounter = "As you approach the @mon@, you can see that it's jealously guarding the {@art@}!",
+        plurEncounter = "As you approach the @mon@, you can see that they're jealously guarding the {@art@}!",
+        leave = "Now, with the threat eliminated, @hero@ obtains:",
+    }),
     es773 = table.freeze({
         desc1 = "{Basic Navigation}\n\n+10% water movement\nReduces the cost of boarding/landing by 100 MP",
         desc2 = "{Advanced Navigation}\n\n+20% water movement\nReduces the cost of boarding/landing by 200 MP",
         desc3 = "{Expert Navigation}\n\n+30% water movement\nReduces the cost of boarding/landing by 300 MP",
         spec = "{Navigation}\n\nIncreases the Navigation skill by 5% per level\nReduces the cost of boarding/landing by another 100 MP",
         logSpec = "{Logistics}\n\nReceives 5% per level bonus to Logistics skill percentage",
+    }),
+    es775 = table.freeze({
+        dwell73 = "Greetings, @hero@!\n\n{* hobbit-elder smiles *}\n\nI see you think that \"they\" are warriors, hehe! Well, some of them may be after a short course of Young Slingers. Give us some so we may try to teach them, but those who will not cope will have to work for us.\nDoes that sound good?\n\n{[You will receive: @num@ @mon@]}",
+        dwell78 = "Hi, @hero@!\n\n{* bandit leader grins deviously *}\n\nYou were really going to fight with those jerks? Come on. Their work? Washing floors and cooking? Speaking of which, my guys have already dirtied the whole shebang. I need a few heads that can cook and clean better than this lot. Leave us these \"warriors\" and I'll give you a couple of my guys. Those scumbags are terrible people, but you will not regret it!\n\n{[You will receive: @num@ @mon@]}",
+        dwell77 = "Do not pass, @hero@!\n\n{* according to the the clothes and flashy sword, it's their commander *}\n\nWe have recently suffered serious losses and now we have a couple of extra horses. We could prepare a few horses and train your warriors for riding and handling swords, but part of them will need to join our division to make up for the recent casualties.\nWhat do you think?\n\n{[You will receive: @num@ @mon@]}",
+        dwell79 = "You come! You bring food?\n{* huge troll comes out to meet you *}\nTrolls big. Eating little.\nTrolls starve. Animals tasty.\nRiders delicious. Trolls must eat.\nTrolls protect you. Trolls are good.\nYes?\n\n{[You will receive: @num@ @mon@]}",
+        dwell76 = "The curse will not touch you, @hero@, do not be afraid. Come here... Imagine all of our centuries of experience at your service. I see that you have the right \"stuff\" for our.. um... needs.\n\n{* you're pretty interested in what this ancient mummy is saying *}\n\nWe can make an exchange for some {warriors} {who} {do} {not} {fear} {death}.\nDo you have any?\n\n{[You will receive: @num@ @mon@]}",
+        dwell98 = "Hello hello! You're just in time...\nDo you want to {imprrrove} yourrr warrrriorrrs?\n{* saliva trickles from the mouth of an alpha werewolf *}\nNot all of courrrse... Those who don't surrrvive the transforrrmation will sate my stomach rrrumbles...\n\n{[You will receive: @num@ @mon@]}",
     }),
     es776 = table.freeze({
         name = "{El. Suppression}",
@@ -108,6 +133,11 @@ return table.freeze({
         dlg1 = "Peons in this town bring you @gold@ gold every day.\nWhich units do you want to disband and depart for work?",
         dlg2 = "Peons in this town bring you @gold@ gold every day.\nGarrison units can be sent to work.",
         opt = "@num@ @mon@ (@gold@ gold per day)",
+    }),
+    es786 = table.freeze({
+        descA = "\n\nReduces hiring or upgrade cost for creatures from map objects up to @percent1@% (gold only)",
+        descB = "Reduces the surrender price by @percent2@%",
+        scholar = "Reduces the cost of training from a scholar by @percent@%",
     }),
     es787 = table.freeze({
         desc = "\n\nAllows you to additionally restore spell points:\n\nUp to @percent1@% (minimum of @min1@) per night when outside a town\nUp to @percent2@% (minimum of @min2@) when visiting a magic well or spending the night in a town with a Mage Guild",
@@ -138,6 +168,18 @@ return table.freeze({
         wraithDesc = " 30% Block.",
         shooterDesc = " Reduce @percent@% of physical damage taken.",
         battleLog = "@mon@ managed to block the next attack.",
+    }),
+    es878 = table.freeze({
+        person1 = "A young man",
+        person2 = "An elderly peasant",
+        person3 = "A peasant girl",
+        enemy1 = "the creatures",
+        enemy2 = "the usurpers",
+        enemy3 = "the defilers",
+        exp1 = "Accept these books as a gift. You can learn a lot by reading them.",
+        exp2 = "Let me share my knowledge with you.",
+        exp3 = "I wish you to be enlighted in knowledge.",
+        dlg = "@person@ approaches you:\n\"Thank you for expelling @enemy@ without bloodshed. @exp@\"",
     }),
     es880 = table.freeze({
         noHero = "Only visiting heroes may study spell scrolls.",

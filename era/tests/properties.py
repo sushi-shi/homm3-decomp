@@ -681,6 +681,83 @@ def cities(vm, ref, rng, cases):
                                      if e.ai and e.workers else 0)
 
 
+def monsters(vm, ref, rng, cases):
+    # Read the exceptional Fortress/Conflux paths separately from the port.
+    source = ref.script("es_high_level_monsters")
+    rules = [(int(a), int(b), int(c)) for a, b, c in re.findall(
+        r"VR\(newMon\)&\(mon\)=(\d+)/\(newMon\)=(\d+):S(\d+);", source)]
+    assert len(rules) >= 40
+    with vm.profile("es_high_level_monsters", "es_monster_artifacts"):
+        for i in range(cases):
+            mon, tier = rng.randrange(145), rng.randrange(7)
+            roll = i % 100
+            e = records["MonsterSeed"](mon, rng.randint(1, 4095), tier, rng.randint(1, 5000),
+                                       i % 11, i % 4 == 0, i % 13 == 0, i % 7 == 0,
+                                       roll, rng.randrange(12), (i * 13) % 100)
+            r = vm.send("MonsterSeed", e, replace=-1)
+            offset = 2 * (e.steps % (1 + min(6 - tier, 3)))
+            target = -1
+            if (roll < 25 and offset and not e.custom and not (e.fixed and e.count == 1)
+                    and 0 < e.disposition < 10 and mon <= 129 and mon not in (116, 117)):
+                target = mon + offset
+                for creature, old, new in rules:
+                    if creature == mon and target == old:
+                        target = new
+            assert r.replace == target, (mon, offset, target, r.replace)
+            quality = sum(e.count * e.gold >= n for n in (1000, 3000, 12000, 40000))
+            assert r.quality == (quality if e.loot < 25 and e.disposition and not e.artifact else 0)
+            n, fv, bigger = rng.randint(1, 4095), rng.randint(1, 30000), rng.randint(1, 60000)
+            scaled = vm.send("MonsterCount", records["MonsterCount"](mon, n, fv, target, bigger))
+            assert scaled.count == max(1, min(4095, (3 * n * fv + 2 * bigger) // (3 * bigger)))
+        for land, art in itertools.product((0, 1), range(144)):
+            r = vm.send("DropCandidate", records["DropCandidate"](art, land), accept=True)
+            assert r.accept == (art >= 7 and art not in (70, 72, 90, 98)
+                                and not (land and art in (71, 123, 136)))
+    ini, = ref.sources("es_letting_go")
+    percentages = dict((int(k), int(v)) for k, v in re.findall(
+        r"^(\d+)=(\d+)", ini.with_suffix(".ini").read_text(), re.M))
+    with vm.profile("es_letting_go", "es_monster_resources", "es_monster_artifacts"):
+        for i in range(cases):
+            e = records["Encounter"](outcome=i % 3, creature=rng.randrange(145),
+                count=rng.randint(1, 400), hp=rng.randint(1, 1000), price=rng.randint(1, 7000),
+                heroId=0, hero=b"Hero%1", monster=b"Golem", movement=i, artifact=7 if i % 7 == 0 else -1,
+                difficulty=i % 5, human=i % 4 != 0, level=rng.randint(1, 45), learning=i % 4,
+                specialist=i % 2, mithril=i % 2, phrase=i % 27, group=i % 60, rare=i % 20, favor=1)
+            r = vm.send("Encounter", e)
+            xp = 0
+            if e.outcome == 1 and e.human:
+                base = e.count * e.hp * percentages[1 + e.difficulty] // 100
+                scale = 100 + 5 * e.learning * (100 + 5 * e.specialist * e.level) // 100
+                xp = base * scale // 100
+            assert r.experience == xp and r.award == (e.artifact == 7)
+            if r.award or e.outcome == 2:
+                assert not any(r.resources) and not r.cost
+            else:
+                value = e.price * e.count // (1 + e.outcome)
+                if value >= 24:
+                    assert r.cost == 500 and r.resources[6] > 0 and r.collect == (i < 500)
+                    if e.human:
+                        assert b"Hero%1" in r.result
+                    if e.creature == 116:
+                        assert sum(r.resources) == value // 10
+    with vm.profile("es_neutral_exchange", "es_bargaining"):
+        for i in range(cases):
+            e = records["DwellingExchange"](subtype=78)
+            for slot in range(7):
+                e.creatures[slot] = rng.choice((139, 138, 12, 144, -1))
+                e.counts[slot] = rng.randrange(1, 250)
+            r = vm.send("DwellingExchange", e, slot=-1, creature=-1)
+            totals = [sum(n for mon, n in zip(e.creatures, e.counts) if mon == x)
+                      for x in (139, 138)]
+            assert r.count == (3 * totals[0] + 5 * totals[1]) // 15
+            if r.count:
+                assert r.creature == 143 and r.remove[r.slot]
+                assert list(r.remove) == [m in (139, 138) for m in e.creatures]
+        for rank, artifacts in itertools.product(range(4), repeat=2):
+            r = vm.send("Bargain", records["Bargain"](rank, artifacts))
+            assert r.hostile and r.discount == 10 * (rank + artifacts)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -714,6 +791,7 @@ def main():
         equipment(vm, ref)
         economy(vm, ref, rng, args.cases)
         cities(vm, ref, rng, args.cases)
+        monsters(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

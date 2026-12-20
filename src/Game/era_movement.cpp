@@ -19,6 +19,8 @@ static bool g_costSet[13];
 static NavigationResult g_sea[4][2];
 static bool g_land;
 
+bool landMap() { return g_land; }
+
 void configureMovement()
 {
     g_land = false;

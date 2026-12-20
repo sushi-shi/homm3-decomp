@@ -237,6 +237,34 @@ event("CityCapacity", dict(tier=Range(0, 6), town=Range(0, 8), growth=stat,
       dict(limit=Range(0, 32767), income=amount))
 
 
+event("MonsterSeed", dict(creature=creatureId, count=amount, tier=integer, gold=integer,
+                          disposition=integer, fixed=bool, custom=bool, artifact=bool,
+                          promotion=chance, steps=Range(0, 11), loot=chance),
+      dict(replace=creatureId, quality=Choice("none treasure minor major relic")))
+event("MonsterCount", dict(creature=creatureId, count=amount, fight=integer,
+                           replacement=creatureId, nextFight=integer),
+      dict(count=Range(0, 4095)))
+event("DropCandidate", dict(artifact=integer, land=bool), dict(accept=bool))
+event("MonsterNotice", dict(count=amount, monster=Text(96), artifact=Text(128)),
+      dict(text=Text(360)))
+event("Encounter", dict(outcome=Choice("won released joined"), creature=creatureId,
+                        count=amount, hp=integer, price=integer, heroId=integer,
+                        hero=Text(64), monster=Text(96), movement=integer, artifact=integer,
+                        difficulty=integer, human=bool, level=integer, learning=mastery,
+                        specialist=bool, mithril=bool, phrase=Range(0, 26),
+                        group=Range(0, 59), rare=Range(0, 19), favor=Range(1, 10)),
+      dict(experience=damage, story=Text(440), award=bool, leave=Text(192),
+           resources=Array(damage, 8), cost=amount, collect=bool, prompt=Text(256),
+           once=Text(160), skip=Text(160), always=Text(160), never=Text(160), result=Text(270)))
+event("LootReminder", dict(player=integer), dict(prompt=Text(256)))
+event("DwellingExchange", dict(subtype=integer, hero=Text(64), creatures=Array(creatureId, 7),
+                               counts=Array(integer, 7)),
+      dict(remove=Array(bool, 7), slot=Range(-1, 6), creature=creatureId, count=damage,
+           prompt=Text(900)))
+event("Bargain", dict(mastery=mastery, artifacts=Range(0, 3)),
+      dict(discount=Range(0, 90), hostile=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

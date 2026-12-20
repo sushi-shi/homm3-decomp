@@ -246,8 +246,11 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 get_upgrade_cost(s.m_type,
                                  s.m_upgrade,
                                  s.m_count, s.m_cost);
-                s.m_cost[GOLD] = static_cast<int>(
-                    s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
+                float rate = hill_fort_discount[s.m_level];
+                int discount = Era::discount(currHero);
+                if (discount)
+                    rate *= (100 - discount) / 100.0f;
+                s.m_cost[GOLD] = static_cast<int>(s.m_cost[GOLD] * rate);
                 totalCost[GOLD] += s.m_cost[GOLD];
                 for (int r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {

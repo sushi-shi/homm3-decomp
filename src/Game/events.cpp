@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_shop.h"
 #include "terrain.h"
 #include "va.h"
 #include "includes.h"
@@ -1085,6 +1086,8 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
 
     generator_count = cell->type;
     index = cell->objectIndex;
+    if (generator_count == CREATURE_GENERATOR_1)
+        Era::exchange(current_hero, index, human_player);
     if (cell->type == CREATURE_GENERATOR_1)
         generator_name = gCreatureGenerator1Names[index];
     else
@@ -1192,8 +1195,10 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             if (!canRecruit)
                 return;
         }
+        Era::Recruitment price(current_hero);
         GeneratorEvent(current_hero, cell, point);
     } else {
+        Era::Recruitment price(current_hero);
         if (currentGenerator->get_owner() == giCurPlayer
             || currentGenerator->get_owner() < 0)
             AI_PurchaseCreatures(current_hero, currentGenerator);
@@ -2106,6 +2111,7 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
             return;
     }
 
+    Era::Recruitment price(current_hero);
     cell->extraInfo = RecruitEvent(current_hero,
         TCreatureType(cell->objectIndex), cell->extraInfo);
 }
@@ -2837,6 +2843,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     TCreatureType type;
     type = TCreatureType(cell->objectIndex);
     int amount = cell->monster_info.qty;
+    int initial = amount;
     int winner = CombatMonsterEvent(current_hero, type, &amount,
                                     cell, point,
                                     eCreatureNone, 0, 0,
@@ -2845,6 +2852,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
 
     if (winner == COMBAT_WINNER_LEFT) {
         monsters_give_reward(current_hero, cell, human_player);
+        Era::encounter(current_hero, cell, point, initial, Era::Won, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point)) {
             CheckEndGame(0);
@@ -2884,6 +2892,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
     }
 
     gpGame->worldMap.monster_defeated(point, current_hero->playerOwner);
+    Era::encounter(current_hero, cell, point, cell->monster_info.qty, Era::Released, human_player);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
@@ -2924,6 +2933,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
     }
 
     monsters_give_reward(current_hero, cell, human_player);
+    Era::encounter(current_hero, cell, point, numMons, Era::Joined, human_player);
     if (human_player)
         UpdBottomView(true, true, true);
 
@@ -2982,6 +2992,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
     }
 
     monsters_give_reward(current_hero, cell, human_player);
+    Era::encounter(current_hero, cell, point, numMons, Era::Joined, human_player);
     if (human_player) {
         advWindow->UpdateResourceDisplay(true, true);
         UpdBottomView(true, true, true);
@@ -3049,7 +3060,9 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     iMonType = TCreatureType(cell->objectIndex);
     int iNumTroops = cell->monster_info.qty;
     float strengthRatio;
-    int creature_join_value = cell->monster_info.disposition;
+    int creature_join_value = Era::disposition(current_hero, cell->monster_info.disposition);
+    if (human_player)
+        Era::announceMonster(cell, point);
     long heroStrength;
     long monsterStrength;
     short like_modifier;

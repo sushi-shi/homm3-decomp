@@ -1474,6 +1474,8 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         break;
 
     case TAdventureMapWindow::RADAR_ID:
+        if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT) && Era::lootReminder(giCurPlayer))
+            break;
         ProcessRadarSelect(msg);
         break;
 
@@ -6619,7 +6621,7 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
             / static_cast<float>(count
                                  * akCreatureTypeTraits[id].AI_value);
         const int force_modifier = get_force_modifier(fStrengthRatio);
-        const int creature_join_value = cell->monster_info.disposition;
+        const int creature_join_value = Era::disposition(currHero, cell->monster_info.disposition);
 
         TQuickCreatureWindow::TDisposition disposition;
         if (creature_join_value > force_modifier + diplomacy + like_modifier)

@@ -1,3 +1,4 @@
+#include "era_shop.h"
 #include "text.h"
 #include "va.h"
 #include "includes.h"
@@ -72,6 +73,7 @@ void GetMonsterCost(int monId, int (&resCost)[NUM_RESOURCES])
     int resource;
     for (resource = 0; resource < static_cast<int>((NUM_RESOURCES * sizeof(resCost[0])) / sizeof(resCost[0])); ++resource)
         resCost[resource] = akCreatureTypeTraits[monId].cost[resource];
+    resCost[GOLD] = Era::Recruitment::gold(resCost[GOLD]);
 }
 
 void RecruitSliderCallback(int state, heroWindow* parent_window)
