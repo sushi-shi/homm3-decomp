@@ -8,8 +8,10 @@ funclets, `data` those of `.data`, `.rdata` and the RTTI and exception
 records, each named by the symbol after its section symbol (a COMDAT's
 COMDAT symbol), among the places of its own section name; `bss` rows give a
 `.bss` symbol its offset (`SYMBOL at OFFSET`) or the plain `.bss` section
-its size (`.bss size SIZE`). Only COFF metadata changes. LINK still handles
-folding and relocation.
+its size (`.bss size SIZE`). `checksum` rows give a code COMDAT's section
+the checksum its fold group needs (`SYMBOL set VALUE`): LINK folds two
+identical bodies only when their nonzero checksums agree. Only COFF metadata
+changes. LINK still handles folding and relocation.
 
 Rows are whitespace-separated, or tab-separated when they hold a tab (a
 decorated name with an anonymous namespace contains spaces).
@@ -26,7 +28,7 @@ from homm3.compare.canonicalize import CoffObject, LNK_COMDAT, SYMBOL_SIZE
 #: RTTI records.
 SECTION_KINDS = {"text": (".text", ".text$x"),
                  "data": (".data", ".rdata", ".rdata$r", ".xdata$x")}
-KINDS = (*SECTION_KINDS, "bss4", "bss")
+KINDS = (*SECTION_KINDS, "bss4", "bss", "checksum")
 
 
 def _moved(order: list[int], names: dict[int, str],
@@ -200,6 +202,22 @@ def _bss(coff: CoffObject, out: bytearray, rows: list[tuple[str, str, str]]) -> 
     struct.pack_into("<I", out, bss.header_offset + 16, size)
 
 
+def _checksum(coff: CoffObject, out: bytearray, rows: list[tuple[str, str, str]]) -> None:
+    # The section symbol's auxiliary record: Length, NumberOfRelocations,
+    # NumberOfLinenumbers, then the CheckSum LINK's fold comparison reads.
+    sections = {s.index: s for s in coff.sections}
+    labels = {name: index for index, name in section_symbols(coff, (".text",)).items()}
+    records = {sym.section: sym for sym in coff.symbols.values()
+               if sym.section > 0 and sym.storage_class == 3 and sym.aux_count
+               and sym.name == sections[sym.section].name
+               and sections[sym.section].characteristics & LNK_COMDAT}
+    for symbol, relation, number in rows:
+        index = labels.get(symbol)
+        if relation != "set" or index is None or index not in records:
+            raise ValueError(f"invalid checksum row: {symbol} {relation} {number}")
+        struct.pack_into("<I", out, records[index].offset + SYMBOL_SIZE + 8, int(number, 0))
+
+
 def read_plan(plan: Path, units: set[str]) -> dict[str, dict[str, list[tuple[str, str, str]]]]:
     moves: dict[str, dict[str, list[tuple[str, str, str]]]] = {}
     for number, line in enumerate(plan.read_text().splitlines(), 1):
@@ -231,6 +249,8 @@ def probe_inputs(objects: list[Path], plan: Path, folder: Path) -> list[Path]:
         for kind in ("bss4", "bss"):
             if kind in groups:
                 (_bss4 if kind == "bss4" else _bss)(CoffObject(bytes(out)), out, groups[kind])
+        if "checksum" in groups:
+            _checksum(CoffObject(bytes(out)), out, groups["checksum"])
         print(f"[probe] {source.name}: {', '.join(f'{len(r)} {k}' for k, r in groups.items())}")
         copy = folder / source.name
         if copy.is_symlink() or (copy.exists() and copy.samefile(source)):
