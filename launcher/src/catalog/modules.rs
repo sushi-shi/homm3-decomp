@@ -18,7 +18,8 @@ const EXCLUSIVE: &[&[&str]] = &[
 /// The file remains authoritative for availability and the default setting.
 pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
     let (group, short) = family(id);
-    let comments = String::from_utf8_lossy(&source[..source.len().min(2048)]);
+    let header = &source[..source.len().min(2048)];
+    let comments = String::from_utf8_lossy(header);
     let (title, description) = match details(id) {
         Some((title, description)) => (title.to_owned(), description.to_owned()),
         None => {
@@ -58,13 +59,23 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         "trainer" => vec!["trainer_tile_hint".into()],
         _ => vec![],
     };
-    let conflicts = EXCLUSIVE
+    let mut conflicts: Vec<_> = EXCLUSIVE
         .iter()
         .filter(|group| group.contains(&id))
         .flat_map(|group| group.iter().copied())
         .filter(|&other| other != id)
         .map(str::to_owned)
         .collect();
+    for line in comments.split_inclusive('\n') {
+        // Never mistake an ID cut short by the header limit for another ID.
+        if source.len() > header.len() && !line.ends_with('\n') {
+            break;
+        }
+        let mut words = line.split_ascii_whitespace();
+        if words.next() == Some("--@disables") {
+            conflicts.extend(words.map(str::to_owned));
+        }
+    }
     let assets = match id {
         "es_buckler"
         | "wog_commanders"
@@ -168,6 +179,11 @@ pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
 pub(super) fn controls(id: &str) -> Option<Setting> {
     use Setting::{Choice, Flags, Range};
     Some(match id {
+        "advanced_classes"
+        | "ac_switching_actions"
+        | "ac_santa_guards"
+        | "ac_ballista_blind"
+        | "ac_necromancy_limit" => Setting::Toggle,
         "ai_behavior" => Range {
             label: "Share of usual casualty recovery (%)",
             min: 0,

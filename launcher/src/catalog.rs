@@ -1,6 +1,6 @@
 //! The installed pack supplies script IDs and default values. Only modules
 //! present in that pack can enter a profile, in the chosen dispatch order.
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::Path;
 
@@ -211,6 +211,31 @@ pub struct Catalog {
 }
 
 impl Catalog {
+    // Resolve conflicts once the complete pack is known. A declaration on
+    // either endpoint applies both ways, independent of record and load order.
+    fn from_scripts(schema: u32, mut scripts: Vec<Script>) -> Self {
+        let index: BTreeMap<_, _> = scripts
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.id.as_str(), i))
+            .collect();
+        let mut conflicts = vec![BTreeSet::new(); scripts.len()];
+        for (i, script) in scripts.iter().enumerate() {
+            for other in &script.conflicts {
+                if let Some(&j) = index.get(other.as_str())
+                    && i != j
+                {
+                    conflicts[i].insert(other.clone());
+                    conflicts[j].insert(script.id.clone());
+                }
+            }
+        }
+        for (script, resolved) in scripts.iter_mut().zip(conflicts) {
+            script.conflicts = resolved.into_iter().collect();
+        }
+        Self { schema, scripts }
+    }
+
     pub fn read(pack_path: &Path) -> Result<Self, String> {
         pack::read(pack_path)
     }
@@ -226,6 +251,22 @@ impl Catalog {
         let mut visiting = BTreeSet::new();
         for id in preset.modules() {
             self.plan(&mut selected, id, &mut visiting)?;
+        }
+        if preset == Preset::AdvancedClasses {
+            // Include the compatible companion rules from this pack. A
+            // conflict or absent prerequisite skips the whole optional edit.
+            for id in [
+                "ac_switching_actions",
+                "wog_commanders",
+                "es_battle_experience",
+                "wog_commander_class",
+                "wog_banner_orders",
+                ARMY_TRAINING,
+            ] {
+                if let Ok(next) = self.with_enabled(&selected, id) {
+                    selected = next;
+                }
+            }
         }
         Ok(selected)
     }
@@ -376,6 +417,9 @@ impl Catalog {
                 "Add ERA Scripts.pac to see spell names and descriptions that match ReMagic."
                     .into(),
             );
+        }
+        if value("ac_santa_guards").is_some() && !assets.contains(&Asset::Wog) {
+            tips.push("Add hmm35wog.pac for the Santa Gremlins used by Santa’s guards.".into());
         }
         if value("chronicles").is_some() && !assets.contains(&Asset::Chronicles) {
             tips.push("Add the campaign’s Tarnum portraits to Data. The original portraits remain in use.".into());

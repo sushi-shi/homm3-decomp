@@ -2,6 +2,26 @@
 
 pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
     Some(match id {
+        "ac_ballista_blind" => (
+            "Ballista and Blind",
+            "A hero’s Ballista can hit blinded creatures without waking them. Other attacks can still break Blind.",
+        ),
+        "ac_necromancy_limit" => (
+            "Skeleton raising limit",
+            "Cap an attacker’s net Skeleton gains at 10% of the starting count for 800–14,999 Skeletons or 5% above 15,000. Exactly 15,000 is uncapped.",
+        ),
+        "ac_santa_guards" => (
+            "Santa’s guards",
+            "Neutral guards under 75 health beside Santa Gremlins get 2 health. Shooters get one shot. Ice Bolt deals 5 damage per Gremlin.",
+        ),
+        "ac_switching_actions" => (
+            "Creature action keys",
+            "In combat, press 1 for melee, 2 for a ranged attack or 3 for spellcasting. The creature must have that ability. Astral Spirits keep their normal controls.",
+        ),
+        "advanced_classes" => (
+            "Advanced Classes",
+            "Develop a hero’s class through skill choices and earn Master and Grandmaster ranks. The preset adds creature action keys and compatible commander and troop training rules.",
+        ),
         "ai_artifacts" => (
             "AI artifact management",
             "Let computer heroes share artifacts, assemble combinations and choose equipment for travel or battle.",

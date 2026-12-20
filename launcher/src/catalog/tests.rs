@@ -10,13 +10,11 @@ fn entry(id: &str, value: i32) -> (String, i32) {
 }
 
 fn fixture(ids: &[&str]) -> Catalog {
-    Catalog {
-        schema: 42,
-        scripts: ids
-            .iter()
-            .map(|id| modules::script(id, 1, b"--!strict\n"))
-            .collect(),
-    }
+    let scripts = ids
+        .iter()
+        .map(|id| modules::script(id, 1, b"--!strict\n"))
+        .collect();
+    Catalog::from_scripts(42, scripts)
 }
 
 fn module(id: &str, default: i32, body: &str) -> String {
@@ -670,6 +668,120 @@ fn missing_required_assets_block_optional_assets_only_advise() {
 }
 
 #[test]
+fn pack_conflicts_apply_to_both_load_orders_and_imported_profiles() {
+    let source = "--!strict\r\n--@setting 1\r\n--@disables a b  a missing active\r\n\
+                  -- More rules\n\n\n\n\n\n--@disables b c";
+    let mut pack = HEADER.to_owned();
+    for (id, body) in [
+        ("a", "--!strict"),
+        ("active", source),
+        ("b", "--!strict\n--@disables active\n"),
+        ("c", "--!strict"),
+    ] {
+        pack.push_str(&module(id, 1, body));
+    }
+    let c = pack::parse(pack.as_bytes()).unwrap();
+    assert_eq!(c.get("active").unwrap().conflicts, ["a", "b", "c"]);
+    for other in ["a", "b", "c"] {
+        assert_eq!(c.get(other).unwrap().conflicts, ["active"]);
+        for [first, second] in [["active", other], [other, "active"]] {
+            let mut selected = vec![entry(first, 1)];
+            assert!(c.enable(&mut selected, second).is_err());
+            assert_eq!(selected, [entry(first, 1)]);
+            selected.push(entry(second, 1));
+            assert_eq!(c.config(&selected, &[]).unwrap_err().len(), 1);
+        }
+    }
+}
+
+#[test]
+fn only_complete_header_directives_can_add_conflicts() {
+    let mut source = "--!strict\n--@disables early\n--@disablesx late\n--".to_owned();
+    let partial = "\n--@disables cut";
+    source.push_str(&"x".repeat(2048 - source.len() - partial.len()));
+    source.push_str(partial);
+    source.push_str("_off\n--@disables late\n");
+    let mut pack = format!("{HEADER}{}", module("primary", 1, &source));
+    for id in ["early", "cut", "cut_off", "late"] {
+        pack.push_str(&module(id, 1, "--!strict"));
+    }
+    let c = pack::parse(pack.as_bytes()).unwrap();
+    assert_eq!(c.get("primary").unwrap().conflicts, ["early"]);
+}
+
+fn advanced_pack(source: &str) -> Catalog {
+    let mut pack = format!("{HEADER}{}", module("advanced_classes", 1, source));
+    for (id, default) in [
+        ("ac_ballista_blind", 1),
+        ("ac_necromancy_limit", 1),
+        ("ac_santa_guards", 1),
+        ("ac_switching_actions", 1),
+        ("es_battle_experience", 1),
+        ("wog_commanders", 0),
+        ("wog_commander_class", 1),
+        ("wog_banner_orders", 1),
+        (ARMY_TRAINING, 2),
+    ] {
+        pack.push_str(&module(id, default, "--!strict"));
+    }
+    pack::parse(pack.as_bytes()).unwrap()
+}
+
+#[test]
+fn advanced_preset_adds_compatible_rules_without_forcing_them_on_individual_scripts() {
+    let c = advanced_pack("--!strict\n--@setting 1\n");
+    let profile = c.preset(Preset::AdvancedClasses).unwrap();
+    assert_eq!(
+        profile,
+        [
+            entry("advanced_classes", 1),
+            entry("ac_switching_actions", 1),
+            entry("wog_commanders", 0),
+            entry("es_battle_experience", 1),
+            entry("wog_commander_class", 1),
+            entry("wog_banner_orders", 1),
+            entry(ARMY_TRAINING, 2),
+        ]
+    );
+    assert!(c.config(&profile, &[Asset::Wog]).is_ok());
+    assert!(c.config(&profile, &[]).is_err());
+    for id in [
+        "advanced_classes",
+        "ac_switching_actions",
+        "ac_ballista_blind",
+        "ac_necromancy_limit",
+        "ac_santa_guards",
+    ] {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.group, "Advanced Classes");
+        assert_eq!(script.setting, Setting::Toggle);
+        let single = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(single, [entry(id, 1)]);
+        assert!(c.config(&single, &[]).is_ok());
+        assert_eq!(
+            c.advice(&single, &[]).len(),
+            usize::from(id == "ac_santa_guards")
+        );
+        assert!(c.advice(&single, &ASSETS).is_empty());
+    }
+}
+
+#[test]
+fn advanced_preset_skips_an_entire_branch_if_its_prerequisite_conflicts() {
+    let c = advanced_pack("--!strict\n--@disables es_battle_experience wog_commander_class\n");
+    let profile = c.preset(Preset::AdvancedClasses).unwrap();
+    assert_eq!(
+        profile,
+        [
+            entry("advanced_classes", 1),
+            entry("ac_switching_actions", 1),
+            entry("wog_commanders", 0),
+        ]
+    );
+    assert!(c.config(&profile, &[Asset::Wog]).is_ok());
+}
+
+#[test]
 fn presets_never_silently_drop_missing_scripts() {
     let c = fixture(&["advanced_classes"]);
     assert_eq!(
@@ -704,7 +816,7 @@ fn source_catalog() -> Catalog {
             .map_or(1, |n| n.trim().parse::<i32>().unwrap());
         scripts.push(modules::script(id, default, body.as_bytes()));
     }
-    Catalog { schema: 0, scripts }
+    Catalog::from_scripts(0, scripts)
 }
 
 #[test]
@@ -775,9 +887,12 @@ fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
         c.config(&selected, &ASSETS)
             .unwrap_or_else(|e| panic!("{} {e:?}", s.id));
     }
-    for preset in [Preset::Vanilla, Preset::WoG, Preset::Era] {
+    for preset in Preset::ALL {
+        if preset == Preset::AdvancedClasses && c.get("advanced_classes").is_none() {
+            continue;
+        }
         let selected = c.preset(preset).unwrap();
-        let installed: &[Asset] = if preset == Preset::WoG {
+        let installed: &[Asset] = if matches!(preset, Preset::WoG | Preset::AdvancedClasses) {
             &[Asset::Wog]
         } else {
             &[]

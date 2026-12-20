@@ -78,5 +78,5 @@ pub(super) fn parse(mut input: &[u8]) -> Result<Catalog, String> {
     if scripts.is_empty() {
         return Err("No playable scripts were found in era.pack.".into());
     }
-    Ok(Catalog { schema, scripts })
+    Ok(Catalog::from_scripts(schema, scripts))
 }
