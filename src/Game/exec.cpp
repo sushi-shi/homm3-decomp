@@ -81,9 +81,10 @@ DC_LOC(103, 41)
 int executive::DoDialog(baseManager* newDialog)
 {
     executive localExec;
-    baseManager* inst[20];
-    baseManager* prev[20];
-    baseManager* next[20];
+    const int managerCapacity = 20;
+    baseManager* inst[managerCapacity];
+    baseManager* prev[managerCapacity];
+    baseManager* next[managerCapacity];
     baseManager* m;
     int count = 0;
     int i;

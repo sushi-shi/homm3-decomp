@@ -36,7 +36,7 @@ widget::widget(short widgetX, short widgetY, short widgetWidth, short widgetHeig
     width = widgetWidth;
     height = widgetHeight;
 #ifdef _DEBUG
-    if (x < 0 || y < 0 || x + width > 800 || y + height > 600) {
+    if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
         std::ostrstream message;
         message << "Widget ID " << widgetId
                 << " is off the edge of the screen."
@@ -110,7 +110,7 @@ void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
     // Dead in retail (debug build only; SoD 3.1 /Od 0x727c70, unconfirmed
     // in Complete): check the bounds again when initializing a widget.
 #ifdef _DEBUG
-    if (x < 0 || y < 0 || x + width > 800 || y + height > 600) {
+    if (x < 0 || y < 0 || x + width > SCREEN_WIDTH || y + height > SCREEN_HEIGHT) {
         std::ostrstream message;
         message << "Widget ID " << id
                 << " is off the edge of the screen."

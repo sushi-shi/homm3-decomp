@@ -1310,6 +1310,9 @@ void swapManager::update_all_slots()
             UpdateSlot(hero, static_cast<TArtifactSlot>(slot));
 }
 
+const int g_swapBackpackSlots =
+    kSwapRolloverLeftBackpack4 - kSwapRolloverLeftBackpack0 + 1;
+
 DC_ADDRESS(0x15ce20, 0x84)
 MAC_ADDRESS(0x1a6c8c, 0x108)
 DC_LOC(977, 25)
@@ -1319,7 +1322,7 @@ void swapManager::UpdateBackpackItem(int iHero, int i)
     type_artifact artifact = m_heroes[iHero]->get_backpack(i);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.codeY = kSwapRolloverLeftBackpack0 + 5 * iHero + i;
+    msg.codeY = kSwapRolloverLeftBackpack0 + g_swapBackpackSlots * iHero + i;
     if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1347,10 +1350,11 @@ void swapManager::UpdateBackpack(int iHero)
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    for (i = 0; i < 5; ++i)
+    for (i = 0; i < g_swapBackpackSlots; ++i)
         UpdateBackpackItem(iHero, i);
 
-    msg.codeX = (m_heroes[iHero]->get_last_backpack_index() + 1 > 5)
+    msg.codeX = (m_heroes[iHero]->get_last_backpack_index() + 1
+                 > g_swapBackpackSlots)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapLeftBackpackLeft + iHero;
@@ -1359,7 +1363,8 @@ void swapManager::UpdateBackpack(int iHero)
     msg.codeY = kSwapLeftBackpackRight + iHero;
     m_parent->BroadcastMessage(msg);
 
-    msg.codeX = (m_heroes[iHero]->get_last_backpack_index() + 1 <= 5)
+    msg.codeX = (m_heroes[iHero]->get_last_backpack_index() + 1
+                 <= g_swapBackpackSlots)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
     msg.codeY = kSwapLeftBackpackLeft + iHero;
@@ -1413,19 +1418,21 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
 
     m_destinationHeroIndex = iHero;
     m_destinationArmySlot = iMonster;
-    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == m_destinationArmySlot)
+    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
         ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == giCurPlayer)
     {
+        // A split can fill an empty slot or join a stack of the same creature.
         if ((g_divideMode || bShift)
-            && (m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot] == eCreatureNone
-                || m_heroes[m_destinationHeroIndex]->heroArmy.armies[m_destinationArmySlot]
+            && (m_heroes[iHero]->heroArmy.armies[iMonster] == eCreatureNone
+                || m_heroes[iHero]->heroArmy.armies[iMonster]
                        == m_heroes[m_sourceHeroIndex]->heroArmy.armies[m_sourceArmySlot]))
         {
             g_divideMode = 0;
             if (CanModHero(m_destinationHeroIndex))
                 m_heroes[m_sourceHeroIndex]->heroArmy.SplitArmy(
-                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, true, true);
+                    m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy,
+                    m_destinationArmySlot, true, true);
         }
         else
             SwapMons();

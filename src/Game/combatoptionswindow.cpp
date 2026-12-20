@@ -50,13 +50,13 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     Widgets.push_back(accept);
 
     int i;
-    for (i = 0; i < 10; ++i)
+    for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
             29 + i * 19, 303, 18, 36,
             i + MUSIC_VOLUME_0_ID, "syslb.def", 0, 0, false, 0,
             widget::ICON_WIDGET));
 
-    for (i = 0; i < 10; ++i)
+    for (i = 0; i < VOLUME_STEPS; ++i)
         Widgets.push_back(new iconWidget(
             29 + i * 19, 369, 18, 36,
             i + EFFECTS_VOLUME_0_ID, "syslb.def",
@@ -328,7 +328,7 @@ static int CombatOptionsWindowHandler(message& msg)
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
                     && button::click_sample) {
-                button::click_sample->memSample.memVolume = 0x40;
+                button::click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
                 button::click_sample->memSample.memLooping = 1;
                 button::click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
                 gpSoundManager->MemorySample(button::click_sample);

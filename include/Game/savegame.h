@@ -143,7 +143,7 @@ public:
     VA(0x0045a3e0, 0x134)
     MAC_ADDRESS(0x06774c, 0x24)
     std::string get_file_name() const { return CampaignFilename; }
-    bool bCampaignCompleted[21];
+    bool bCampaignCompleted[CAMPAIGN_CUSTOM + 1];
     // Evidence: The chooser reads each completion flag through SoD 0x4ad0d0.
     // The bool return follows the serialized array. Name inferred.
     bool isCampaignCompleted(int campaign) const

@@ -253,7 +253,7 @@ int button::Select(message& msg)
     if (click_sample) {
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
-        click_sample->memSample.memVolume = 0x40;
+        click_sample->memSample.memVolume = BUTTON_CLICK_VOLUME;
         click_sample->memSample.memLooping = 1;
         click_sample->memSample.memCindex = SOUND_CHANNEL_EFFECTS;
         gpSoundManager->MemorySample(click_sample);
@@ -464,8 +464,9 @@ DC_LOC(574, 10)
 int type_func_button::Main(message& msg)
 {
     int result = button::Main(msg);
-    if (result == MESSAGE_DISPATCH_CONSUME || !(status & WIDGET_ACTIVE) || is_asleep()
-        || msg.id != MESSAGE_WIDGET || msg.codeY != id)
+    if (result == MESSAGE_DISPATCH_CONSUME || !(status & WIDGET_ACTIVE) || is_asleep())
+        return result;
+    if (msg.id != MESSAGE_WIDGET || msg.codeY != id)
         return result;
     msg.window = parentWindow;
     return m_handler(msg);
