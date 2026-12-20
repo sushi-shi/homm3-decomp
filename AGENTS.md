@@ -16,10 +16,20 @@ Recover C++ that reproduces Heroes III Complete's retail MSVC 6.0 object code.
 
 ## Shared game sources
 
-Land shared game and tool changes on `decomp-complete-4.0` first. The
-coordinator carries them into `decomp-sod-chs-3.1` before publishing both
-tips. Bring a shared fix discovered on SoD back to Complete as well. Keep
-the Chinese branch's game-only workspace, README and score ledger. Exclude
+Land every change to the game source and every shared tool change on
+`decomp-complete-4.0` first (a pull request against the source branch is
+retargeted there). It ripples outward from there along the branches
+[config/branches.toml](config/branches.toml) lists: `homm3 ripple` shows
+what each branch still lacks and runs the step that carries it
+([docs/tooling/ripple.md](docs/tooling/ripple.md), the
+[ripple skill](.agents/skills/ripple/SKILL.md)). `export` generates
+`source-complete-4.0`, which is never edited by hand; `merge port` merges
+each export into the port; `mirror decomp-sod-chs-3.1` cherry-picks the
+shared commits into Chinese SoD with a `(from Complete <hash>)` line. Bring
+a fix found on a downstream branch to Complete first and ripple it back
+out. The mirror edge's path rules in config/branches.toml are the list of
+what SoD shares; keep them in agreement with this paragraph. The Chinese
+branch keeps its game-only workspace, README and score ledger. Exclude
 editor applications, their inventories and the standalone Rust programs.
 The game's own C++ generator and object types live under `Editor` in both
 trees. Use the game manifest and its includes to decide what is shared.

@@ -824,8 +824,16 @@ plain `git push origin source-complete-4.0` moves it forward. It:
 - records the decomp commit it was generated from with `Source-Commit:` and
   `Source-Branch:` trailers;
 - commits only the generated files (staged through a scratch index, no
-  worktree), and does nothing when the branch already records the same
-  source commit and tree.
+  worktree, with their executable bits even where the checkout sets
+  `core.fileMode = false`, as the shared repository does), and does nothing
+  when the branch already records the same source commit and tree.
+
+`homm3 ripple export [--push]` ([ripple.md](ripple.md)) is the whole step:
+it publishes from a clean decomp checkout, builds a fresh clone of the
+result (the byte-exact game, the default build, all three programs) and
+pushes source only as a fast-forward after those checks passed; `homm3
+ripple status` says how far source and the branches made from it are
+behind.
 
 ## Limits and later steps
 
