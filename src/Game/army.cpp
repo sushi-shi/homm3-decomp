@@ -15,6 +15,7 @@
 #include "resourcemanager.h"
 #include "sample.h"
 #include "soundmgr.h"
+#include "spelleffect_flags.h"
 #include "bitmap16.h"
 #include "cspriteframe.h"
 #include "csprite.h"
@@ -731,7 +732,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
             switch (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                         .m_flags
-                    & 0xf) {
+                    & SPELL_EFFECT_PLACEMENT_MASK) {
             case SPELL_EFFECT_PLACE_BOTTOM:
                 powX = MidX() - gpCombatManager->gCurLoadedSpellIcon->GetWidth() / 2;
                 powY = BottomY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight();
@@ -756,7 +757,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
                 gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,
                 (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                      .m_flags
-                 & 0x100)
+                 & SPELL_EFFECT_ALPHA_BLEND)
                     != 0);
         }
     }

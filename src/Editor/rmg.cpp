@@ -251,14 +251,6 @@ enum ERmgTreasureOffer {
     RMG_TREASURE_NOT_OFFERED = -1
 };
 
-// Spell-trait flag of spells the map loader disables on every map (see
-// game.cpp); never a generated reward. The ERmg* enums are also what
-// tools/homm3-rmg reads from this file, so the generator keeps its own
-// name for the armygrp.h flag.
-enum ERmgSpellTraitFlags {
-    RMG_SPELL_DISABLED_BY_DEFAULT = SPELL_FLAG_DISABLED_BY_DEFAULT
-};
-
 // Progress steps reported by loadObjectPrototypes, which the base
 // constructor runs and budgets.
 enum ERmgPrototypeLoadProgress {
@@ -3093,7 +3085,7 @@ type_object* type_black_box_spells_def::create_object(type_object_type_link* pro
     for (int level = m_maximumLevel; level >= m_minimumLevel; --level) {
         for (spell = 0; spell < kNumSpells; ++spell) {
             const TSpellTraits& traits = akSpellTraits[spell];
-            if (traits.m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+            if (traits.m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
                 continue;
             if (traits.m_level != level)
                 continue;
@@ -3401,7 +3393,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     int spell;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;
@@ -3412,7 +3404,7 @@ type_object* type_spell_scroll_def::create_object(type_object_type_link* propert
     count = rand() % count;
     for (spell = 0; spell < kNumSpells; ++spell) {
         traits = &akSpellTraits[spell];
-        if (traits->m_flags & RMG_SPELL_DISABLED_BY_DEFAULT)
+        if (traits->m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT)
             continue;
         if (traits->m_school == const_invalid_school)
             continue;

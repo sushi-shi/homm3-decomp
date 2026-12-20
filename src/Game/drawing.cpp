@@ -25,6 +25,7 @@
 #include "remote.h"
 #include "resourcemanager.h"
 #include "soundmgr.h"
+#include "spelleffect_flags.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -1985,7 +1986,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 
     int x;
     int y;
-    switch (traits.m_flags & 0xf) {
+    switch (traits.m_flags & SPELL_EFFECT_PLACEMENT_MASK) {
     case SPELL_EFFECT_PLACE_BOTTOM:
         x = cell[hex].refX - gCurLoadedSpellIcon->GetWidth() / 2;
         y = cell[hex].hexULY + COMBAT_HEX_HEIGHT - gCurLoadedSpellIcon->GetHeight();
@@ -2006,7 +2007,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
         gCurLoadedSpellIcon->DrawSpellEffect(
             0, frame, 0, 0, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
             gpWindowManager->screenBitmap, x, y, false,
-            (traits.m_flags & 0x100) != 0);
+            (traits.m_flags & SPELL_EFFECT_ALPHA_BLEND) != 0);
         // DC drawing.cpp:2650 scrolls the viewport first and updates only
         // when ScrollTo did not redraw; SoD 3.1 /Od 0x5097d0 updates the
         // fixed combat area every frame.

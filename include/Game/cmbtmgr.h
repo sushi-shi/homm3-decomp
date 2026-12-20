@@ -1370,19 +1370,6 @@ DATA(0x006989ec) extern int gbProcessingCombatAction;
 // SetupCombat saves the incoming random seed.
 extern int g_combatSeed;
 
-// The low nibble of each spell effect's flags selects its anchor.
-// army::DrawToBuffer at 0x43e140 places the sprite relative to the
-// stack's feet, center, head or flank.
-enum TSpellEffectPlacement {
-    SPELL_EFFECT_PLACE_BOTTOM = 0x0,
-    SPELL_EFFECT_PLACE_CENTERED = 0x1,
-    SPELL_EFFECT_PLACE_ABOVE = 0x2,
-    SPELL_EFFECT_PLACE_FLANK = 0x3,
-    // A hex target uses the cell corner in both Dreamcast 0x8703c
-    // and Windows 0x496a10.
-    SPELL_EFFECT_PLACE_HEX = 0x4
-};
-
 // Base damage per town type. The path search also uses this damage to
 // decide whether forcing a stack into the moat is worthwhile.
 //
