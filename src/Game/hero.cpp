@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_charter.h"
 #include "era_field.h"
 #include "era_training.h"
@@ -3156,6 +3157,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
             case EXPERIENCE_LABEL_ID:
             case EXPERIENCE_TEXT_ID:
             case EXPERIENCE_ICON_ID:
+                if (!rightMouse && msg.codeY == EXPERIENCE_ICON_ID &&
+                    holding_artifact.type == eArtifactNone &&
+                    Era::skillOrder(g_currentHero,(msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)!=0,
+                        (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS)!=0,true)) {
+                    SetupHeroView();
+                    break;
+                }
                 if (holding_artifact.type == eArtifactNone) {
                     int level = g_currentHero->Level;
                     int nextLevelExperience = hero::GetExperience(level + 1);

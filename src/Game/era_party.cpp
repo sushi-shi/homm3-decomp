@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_creatures.h"
 #include "era_party.h"
 #include "era_landmarks.h"
@@ -195,7 +196,8 @@ void Cards::draw(hero* who, bool announce)
     m_mana = mana < -who->mana ? -who->mana :
         (mana > SHRT_MAX-who->mana ? SHRT_MAX-who->mana : mana);
     who->mana = short(who->mana + m_mana);
-    if (announce && r.notice[0] && who->playerOwner >= 0 && gpGame->IsLocalHuman(who->playerOwner)) {
+    if (announce && r.notice[0] && who->playerOwner >= 0 && gpGame->IsLocalHuman(who->playerOwner) &&
+        showMessage(who->playerOwner,CardsNotice)) {
         sprintf(gText,"{%s}\n\n%s",who->name,r.notice);
         NormalDialog(gText,NORMAL_DIALOG_DEFAULT,-1,-1,RES_ARTIFACT,eArtifactCardsOfProphecy,
                      -1,0,-1,0,-1,0);

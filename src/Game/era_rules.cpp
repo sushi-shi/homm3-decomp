@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_field.h"
 #include "era_machines.h"
 #include "era_instinct.h"
@@ -230,7 +231,7 @@ void configureTraits()
                 configureCreature(i);
         configureMachines();
     }
-    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll)) {
+    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll) || handles(onMapOptions)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
         for (i = 0; i < kNumArtifactTypes; ++i) {
@@ -250,6 +251,7 @@ void configureTraits()
         }
     }
     configureRecipes();
+    applyArtifactRules();
     if (!handles(onDescription))
         return;
     for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)

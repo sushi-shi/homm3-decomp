@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_bank.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -134,6 +135,7 @@ bool borrow(int owner, int resource, int amount)
 
 void bankMorning(int owner, bool announce)
 {
+    announce = announce && showMessage(owner,LoanNotice);
     if ((!bank() && !smallLoans()) || owner < 0 || owner >= kNumPlayers || !gpGame->IsHuman(owner))
         return;
     int today = gpGame->get_current_turn();

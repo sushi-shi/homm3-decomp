@@ -34,6 +34,7 @@
 #include "era_sites.h"
 #include "era_mithril.h"
 #include "era_balance.h"
+#include "era_options.h"
 #include "era_profile.h"
 #include "herotraits.h"
 #include "initialize.h"
@@ -3283,6 +3284,110 @@ static void checkCharter()
     gpGame->month=month;
 }
 
+static void checkOptions()
+{
+    int player=giCurPlayer;
+    int human=gpGame->player[0].isHuman;
+    giCurPlayer=0;
+    gpGame->player[0].isHuman=1;
+    town city;
+    city.id=16;
+    city.townType=eTownCastle;
+    city.garrisonHero=city.occupyingHero=eHeroNone;
+    city.playerOwner=0;
+    city.builtThisTurn=1;
+    Era::construction(city,TAVERN_ID);
+    check(!city.builtThisTurn,"first real building permits one more");
+    city.builtThisTurn=1;
+    Era::construction(city,HALL_CITY_ID);
+    check(city.builtThisTurn && Era::read(Era::ConstructionCount,16)==2,"second building consumes the daily allowance");
+    int day=gpGame->day;
+    gpGame->day=day==7 ? 1 : day+1;
+    Era::construction(city,CASTLE_FORT_ID);
+    check(!city.builtThisTurn,"next morning restores double construction");
+    gpGame->day=day;
+    armyGroup& group=city.get_army();
+    group.Initialize();
+    for (int i=0; i<7; ++i)
+        group.Add(eCreaturePikeman,3+i,i);
+    memset(city.population,0,sizeof(city.population));
+    city.population[0]=4;
+    city.population[8]=3;
+    int marksman=gDwellingType[eTownCastle][8];
+    long* resources=gpGame->player[0].resources;
+    long saved[NUM_RESOURCES];
+    memcpy(saved,resources,sizeof(saved));
+    memset(resources,0,sizeof(saved));
+    resources[GOLD]=3*akCreatureTypeTraits[marksman].cost[GOLD]+2*akCreatureTypeTraits[eCreaturePikeman].cost[GOLD];
+    check(Era::purchase(city,false) && group.armies[0]==eCreaturePikeman &&
+          group.numTroops[0]==44 && group.armies[1]==marksman && group.numTroops[1]==3 &&
+          group.GetNumArmies()==2 && !resources[GOLD] && !city.population[8] && city.population[0]==2,
+          "recruit upgraded stacks first and merge seven existing stacks");
+    check(Era::purchase(city,false) && group.numTroops[0]==44 && city.population[0]==2,
+          "zero budget leaves the remaining population intact");
+    memcpy(resources,saved,sizeof(saved));
+
+    TownExtra data;
+    data.townType=eTownRampart;
+    data.playerOwner=-1;
+    data.bCustomArmies=1;
+    data.bCustomBuildings=0;
+    data.townArmy.Initialize();
+    data.townArmy.Add(eCreatureArchangel,2,0);
+    check(Era::chooseNeutralTown(data) && data.townType==eTownCastle &&
+          data.townArmy.numTroops[0]==2 && akCreatureTypeTraits[data.townArmy.armies[0]].level==6 &&
+          !Era::chooseNeutralTown(data),"restricted neutral faction and corresponding garrison tier");
+    data.playerOwner=0;
+    data.townType=eTownRampart;
+    check(!Era::chooseNeutralTown(data),"owned towns are never replaced");
+    check(akArtifactTraits[90].m_disabled && akArtifactTraits[7].m_targetCombo<0,
+          "artifact restrictions applied after loading combination recipes");
+    check(!Era::showMessage(0,Era::CardsNotice) && Era::showMessage(0,Era::LoanNotice),
+          "profile supplies initial message preferences");
+    Era::store(Era::MessageMask,0,1);
+    check(Era::showMessage(0,Era::CardsNotice) && !Era::showMessage(1,Era::CardsNotice),
+          "message settings are personal, including an explicit unmute");
+
+    hero* h=gpGame->GetHero(eHeroGem);
+    h->initialize(eHeroGem);
+    h->playerOwner=0;
+    h->AddSpell(eSpellSummonBoat);
+    h->SetSpellAccess(eSpellCure,false,false);
+    bool disabled[kNumSpells],allocated[kNumSpells];
+    memcpy(disabled,gpGame->m_spellDisabledInfo,sizeof(disabled));
+    memcpy(allocated,gpGame->spellAllocInfo,sizeof(allocated));
+    memset(gpGame->m_spellDisabledInfo,0,sizeof(disabled));
+    Era::applyRestrictions(false);
+    check(Era::guildBan(eSpellSummonBoat) && gpGame->m_spellDisabledInfo[eSpellSummonBoat] &&
+          !Era::guildBan(eSpellIdentify),"only selected spells banned");
+    NewmapCell* shrine=gpGame->worldMap.cell(13,13,0);
+    NewmapCell old=*shrine;
+    shrine->type=SHRINE1;
+    shrine->is_trigger=1;
+    shrine->shrine_info.spell=eSpellSummonBoat;
+    Era::restrictSources();
+    check(!h->is_in_spellbook(eSpellSummonBoat) && h->is_in_spellbook(eSpellCure),
+          "starting substitution in a real spellbook");
+    check(shrine->GetShrineSpell()!=eSpellSummonBoat && akSpellTraits[shrine->GetShrineSpell()].m_level==1,
+          "shrine keeps the right spell level");
+    *shrine=old;
+    memcpy(gpGame->m_spellDisabledInfo,disabled,sizeof(disabled));
+    memcpy(gpGame->spellAllocInfo,allocated,sizeof(allocated));
+    h->numSSs=10;
+    memset(h->SSOrder,0,sizeof(h->SSOrder));
+    memset(h->SSLevel,0,sizeof(h->SSLevel));
+    for (i=0; i<10; ++i) {
+        h->SSOrder[i]=i+1;
+        h->SSLevel[i]=eMasteryBasic;
+    }
+    check(Era::skillOrder(h,true,false,false) && h->GetNthSS(0)==7 && h->GetNthSS(8)==8,
+          "Shift rotates just the visible eight");
+    check(Era::skillOrder(h,false,true,false) && h->GetNthSS(0)==8 && h->GetNthSS(1)==9 &&
+          h->numSSs==10 && h->GetNthSS(9)==6,"page in hidden skills without erasing any mastery");
+    giCurPlayer=player;
+    gpGame->player[0].isHuman=human;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3457,6 +3562,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_armorer\nwog_sorcery_ii\nwog_resistance_ii\nwog_pathfinding\nwog_navigation\nwog_luck\nwog_mysticism_ii\nwog_eagle_eye_ii\nwog_artillery\nwog_first_aid\nwog_scouting_ii\n",checkFieldSkills);
     if (data) testProfile("wog_skill_text 1\nwog_eagle_eye_ii\nwog_estates_ii 75\nwog_artifact_boost\n",checkTooltips);
     if (data) testProfile("wog_map_rules 425335\n",checkCharter);
+    if (data) testProfile("wog_spell_bans 63489\nwog_artifact_bans 33554433\nwog_extended_upgrades\nwog_neutral_towns 1\nwog_build_twice\nwog_buy_all\nwog_hero_bars\nwog_message_settings 2\nwog_hidden_skills\nwog_signs\nwog_quick_combat\n",checkOptions);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

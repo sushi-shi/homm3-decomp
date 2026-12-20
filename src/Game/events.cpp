@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_charter.h"
 #include "era_field.h"
 #include "era_training.h"
@@ -2174,7 +2175,9 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
     int amount = cell->custom_resource_info.qty;
     if (type == GOLD)
         amount = amount * 100;
+    int originalAmount = amount;
     amount = Era::enrich(current_hero, type, amount);
+    int sorceryBonus = amount - originalAmount;
     amount += Era::extraResources(current_hero, type);
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
@@ -2203,6 +2206,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                 sprintf(gText,
                         (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                         prompt);
+                if (sorceryBonus > 0 && Era::showMessage(current_hero->playerOwner,Era::SorceryNotice))
+                    sprintf(gText+strlen(gText)," (+%d Sorcery)",sorceryBonus);
                 BVResMsg(gText, type, amount);
             }
             EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -2220,6 +2225,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                 prompt);
+        if (sorceryBonus > 0 && Era::showMessage(current_hero->playerOwner,Era::SorceryNotice))
+            sprintf(gText+strlen(gText)," (+%d Sorcery)",sorceryBonus);
         BVResMsg(gText, type, amount);
     }
     current_hero->GiveResource(type, amount);
@@ -2241,7 +2248,9 @@ void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
         amount = cell->extraInfo * 100;
     else
         amount = cell->extraInfo;
+    int originalAmount = amount;
     amount = Era::enrich(current_hero, type, amount);
+    int sorceryBonus = amount - originalAmount;
     amount += Era::extraResources(current_hero, type);
     current_hero->GiveResource(type, amount);
     Era::achieve(current_hero, Era::Collector, human_player);
@@ -2253,6 +2262,8 @@ void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
         sprintf(gText,
                 (*AdventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                 prompt);
+        if (sorceryBonus > 0 && Era::showMessage(current_hero->playerOwner,Era::SorceryNotice))
+            sprintf(gText+strlen(gText)," (+%d Sorcery)",sorceryBonus);
         BVResMsg(gText, type, amount);
     }
 
@@ -4004,6 +4015,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
+        Era::editSign(cell,point,current_hero->playerOwner,true);
         break;
     case SIREN:
         DoEventSiren(current_hero, cell, human_player);
@@ -5171,6 +5183,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     DemobilizeCurrHero(false, true);
     Reseed(0, 0);
 
+    Era::QuickChoice quick(leftHuman || rightHuman);
     bool replay = false;
     if (gbGoSolo && gbGoSoloTest)
         replay = true;

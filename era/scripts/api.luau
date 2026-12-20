@@ -2880,6 +2880,11 @@ export type GearAurasResult = {
 }
 
 export type Gift = {
+    read unit: number,
+    read count: number,
+}
+
+export type MutableGift = {
     unit: number,
     count: number,
 }
@@ -2902,7 +2907,7 @@ export type WeeklyGear = {
 }
 
 export type WeeklyGearResult = {
-    gifts: { [number]: Gift },
+    gifts: { [number]: MutableGift },
     units: { [number]: number },
     extra: { [number]: number },
     gold: number,
@@ -4084,6 +4089,86 @@ export type RuleBannerResult = {
     grow: boolean,
 }
 
+export type MapOptions = {
+    read randomMap: boolean,
+    read trained: boolean,
+    read commanders: boolean,
+}
+
+export type MapOptionsResult = {
+    artifacts: { [number]: number },
+    noAssembly: { [number]: boolean },
+    spells: { [number]: boolean },
+    substitute: { [number]: number },
+    guild: boolean,
+    shrines: boolean,
+    scholars: boolean,
+    scrolls: boolean,
+    starting: boolean,
+    extensions: boolean,
+    movement: boolean,
+    mana: boolean,
+    hidden: boolean,
+    signs: boolean,
+    quickChoice: boolean,
+    messages: boolean,
+    muted: number,
+}
+
+export type TownSelection = {
+    read faction: number,
+    read draw: number,
+    read tiers: { read [number]: number },
+    read roll: { read [number]: number },
+}
+
+export type TownSelectionResult = {
+    faction: number,
+    line: { [number]: number },
+    guild: number,
+}
+
+export type Construction = {
+    read built: number,
+    read difficulty: number,
+    read ai: boolean,
+    read prices: { read [number]: number },
+}
+
+export type ConstructionResult = {
+    allowSecond: boolean,
+    refund: { [number]: number },
+}
+
+export type RecruitmentLine = {
+    read unit: number,
+    read stock: number,
+    read cost: { read [number]: number },
+}
+
+export type BulkOrder = {
+    read funds: { read [number]: number },
+    read lines: { read [number]: RecruitmentLine },
+    read troops: { read [number]: Gift },
+}
+
+export type BulkOrderResult = {
+    purchase: { [number]: number },
+    notice: string,
+}
+
+export type SkillOrder = {
+    read shift: boolean,
+    read control: boolean,
+    read count: number,
+    read sequence: { read [number]: number },
+}
+
+export type SkillOrderResult = {
+    sequence: { [number]: number },
+    display: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4323,6 +4408,11 @@ export type Handlers = {
     onRuleVisit: ((event: RuleVisit, result: RuleVisitResult, setting: number) -> ())?,
     onRuleGift: ((event: RuleGift, result: RuleGiftResult, setting: number) -> ())?,
     onRuleBanner: ((event: RuleBanner, result: RuleBannerResult, setting: number) -> ())?,
+    onMapOptions: ((event: MapOptions, result: MapOptionsResult, setting: number) -> ())?,
+    onTownSelection: ((event: TownSelection, result: TownSelectionResult, setting: number) -> ())?,
+    onConstruction: ((event: Construction, result: ConstructionResult, setting: number) -> ())?,
+    onBulkOrder: ((event: BulkOrder, result: BulkOrderResult, setting: number) -> ())?,
+    onSkillOrder: ((event: SkillOrder, result: SkillOrderResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

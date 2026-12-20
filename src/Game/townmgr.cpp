@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_town.h"
 #include "era_machines.h"
 #include "era_gear.h"
@@ -4730,6 +4731,10 @@ buildingPopup:
                 }
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
+                if (!rightClick && Era::purchase(*currTown,true)) {
+                    RedrawTownScreen();
+                    break;
+                }
                 if (rightClick) {
                     if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
                         strcpy(cTemp, GetBuildingInfo(currTown,

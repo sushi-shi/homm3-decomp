@@ -161,6 +161,7 @@ void endScenario()
     clearWeek();
     resetSpecies();
     resetCharter();
+    resetOptions();
     clearMapState();
     restoreHeroes();
     restoreNavigators();
@@ -225,6 +226,7 @@ void beginScenario(bool loading)
     }
     emit(scenario, g_rules);
     configureBalance();
+    configureOptions();
     if (factionPolicy().neutral) g_rules.neutralTown = 1;
     configureTraits();
     configureRoster();

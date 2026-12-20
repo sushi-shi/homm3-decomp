@@ -195,7 +195,7 @@ Mods/WoG Scripts/Data/s/5 wog - enhanced war machines 3.erm	e9b498ab3a93061a540c
 Mods/WoG Scripts/Data/s/50 wog - school of wizardry.erm	78d689c918acf6a1a24b332bbcb2a13480a5a976	ported	wog_school_of_wizardry	One daily lesson or copied scroll. The spellbook is included in the purchase.
 Mods/WoG Scripts/Data/s/51 wog - spell book.erm	a13a981267cce904ba03fe23d29d2c8aeb990669	ported	wog_spellbook	Learn up to eleven spells after successfully obtaining a book on the map.
 Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	ported	wog_artificer	-
-Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	pending	-	-
+Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	ported	wog_spell_bans	Includes artifact restrictions, extended upgrades, extension heroes, build twice, buy all, neutral towns, hero bars, hidden skill pages, signs, message settings and quick combat.
 Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
 Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	ported	wog_sorcery	-
 Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	ported	wog_freelancers	-

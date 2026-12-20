@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_sorcery.h"
 #include "era_mithril.h"
 #include "era_gear.h"
@@ -1125,6 +1126,18 @@ int advManager::Main(message& msg)
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+                    if (msg.codeY == TAdventureMapWindow::SYSTEM_OPTIONS_ID && Era::messageSettings(giCurPlayer))
+                        return MESSAGE_DISPATCH_CONSUME;
+                    if (msg.codeY >= TAdventureMapWindow::HERO_MOVEMENT_0_ID &&
+                        msg.codeY <= TAdventureMapWindow::HERO_MANA_4_ID) {
+                        bool movement = msg.codeY < TAdventureMapWindow::HERO_MANA_0_ID;
+                        int index = advWindow->topHero + msg.codeY -
+                            (movement ? TAdventureMapWindow::HERO_MOVEMENT_0_ID : TAdventureMapWindow::HERO_MANA_0_ID);
+                        playerData* local = gpGame->GetLocalPlayer();
+                        if (index >= 0 && index < local->numHeroes &&
+                            Era::heroBar(gpGame->GetHero(local->heroes[index]),movement))
+                            return MESSAGE_DISPATCH_CONSUME;
+                    }
                     if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
                         return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
@@ -1461,6 +1474,14 @@ int advManager::ProcessSelect(const message& msg, type_point& trigger_point, New
         int index = advWindow->topTown + pos;
         if (index >= thisPlayer->numTowns)
             break;
+        if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
+            (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) &&
+            Era::purchase(*gpGame->GetTown(thisPlayer->towns[index]),true)) {
+            advWindow->UpdateTownLocators(-1, true, true);
+            advWindow->UpdateResourceDisplay(true, true);
+            UpdBottomView(true, true, true);
+            break;
+        }
         if (!waitingPlayer && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT) &&
             Era::reorder(thisPlayer, true, advWindow->topTown, index, gpInputManager->GetCurrQuals())) {
             advWindow->UpdateTownLocators(-1, true, true);
@@ -5324,6 +5345,8 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
         } else {
             type_cell_adjuster adjuster;
             testCell = adjuster.get_trigger_cell(testCell, cellX, cellY);
+            if (testCell->type == SIGN && Era::readSign(testCell,type_point(cellX,cellY,map_point.z),iPlayer))
+                return;
             if (testCell->type == ARTIFACT && Era::artifactInfo() && !gpInputManager->GetCurrQuals()) {
                 int id = testCell->GetArtifactIndex();
                 if (id >= 0 && id < kNumArtifacts && akArtifactTraits[id].m_description) {

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_charter.h"
 #include "era_town.h"
 #include "era_skills.h"
@@ -353,7 +354,7 @@ int town::save(TAbstractFile* outfile)
 
     memset(outBuf, 0, sizeof(outBuf));
     for (spell = 0; spell < kNumSpells; ++spell) {
-        if (SpellDisabledMask[spell])
+        if (SpellDisabledMask[spell] || Era::guildBan(spell))
             outBuf[spell / 8] |= 1 << (spell % 8);
     }
     count = outfile->write(outBuf, sizeof(outBuf));
@@ -865,6 +866,7 @@ type_building_id town::BuildBuilding(int buildingId,
             builtThisTurn = 1;
         else
             builtThisTurn = 2;
+        Era::construction(*this,buildingId);
     }
 
     update_full_building_mask();

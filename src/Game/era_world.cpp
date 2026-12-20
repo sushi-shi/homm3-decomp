@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_charter.h"
 #include "era_town.h"
 #include "era_garrison.h"
@@ -417,6 +418,7 @@ void beginMap()
     configureGear(false);
     startHeroes();
     setupHeroes();
+    restrictSources();
     prepareRunes();
     startCalendar();
     organizeSkills();

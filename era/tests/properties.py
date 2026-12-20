@@ -3355,6 +3355,92 @@ def charter(vm,ref,rng,cases):
                 assert r.count==(80 if hit else 0) and r.gold==(1100 if hit and not e.water else 0)
 
 
+def map_options(vm,ref,rng,cases):
+    script=ref.script("wog_spell_bans")
+    constants={key:int(value) for key,value in
+               re.findall(r"!#DC\((\w+)\)\s*=\s*(-?\d+);",ref.script("ids"))}
+    def spell_list(name):
+        text=script.split("!!SN:V("+name+")/0/")[1].split(";")[0]
+        return [constants[k] for k in re.findall(r"\((SPELL_\w+)\)",text)]
+    selected,alternate=map(spell_list,("bannedSpells","replacingSpells"))
+    assert len(selected)==len(alternate)==11
+    upgrades={constants[k]:constants[v] for k,v in
+              re.findall(r"^!!MA:U\((MON_\w+)\)/\((MON_\w+)\);",script,re.M)}
+    fort={constants[k]:constants[v] for k,v in
+          re.findall(r" U\((MON_\w+)\)/\((MON_\w+)\);",script)}
+    assert len(upgrades)==21 and len(fort)==4
+    for bit in range(16):
+        with vm.profile(f"wog_spell_bans {1<<bit}",f"wog_artifact_bans {1<<bit}"):
+            r=vm.send("MapOptions",records["MapOptions"](1,1,1))
+            bans=[i for i in range(70) if r.spells[i]]
+            assert bans==([selected[bit]] if bit<11 else [])
+            for spell in bans:
+                assert r.substitute[spell]==alternate[bit]
+            for i,flag in enumerate(("guild","shrines","scholars","scrolls","starting"),11):
+                assert bool(getattr(r,flag))==(i==bit)
+            assert r.artifacts[[90,72,87,89,86,88,124,123,83,126,93,71,125,141,142,143][bit]]==1
+    with vm.profile("wog_extended_upgrades","wog_universal_upgrades","wog_neutral_towns 266",
+                    "wog_build_twice","wog_hidden_skills","wog_buy_all"):
+        for u in range(197):
+            e=records["HillFort"](creature=u)
+            assert vm.send("HillFort",e,upgrade=-1).upgrade==upgrades.get(u,fort.get(u,-1))
+            t=records["TownUpgrade"](creature=u,upgrade=-1,upgradedDwelling=1)
+            assert vm.send("TownUpgrade",t,target=-1).target==upgrades.get(u,-1)
+        for i in range(cases):
+            e=records["TownSelection"](i%9,rng.randrange(65536))
+            e.tiers[:]=[rng.randint(-1,7) for _ in range(7)]
+            e.roll[:]=[rng.randint(0,1) for _ in range(7)]
+            r=vm.send("TownSelection",e,faction=-1)
+            eligible=[1,3,8]
+            if e.faction in eligible:
+                assert r.faction==-1
+            else:
+                assert r.faction==eligible[e.draw%3] and r.guild==5
+                for j,tier in enumerate(e.tiers):
+                    if 0<=tier<7: assert r.line[j]==tier+e.roll[j]*7
+            c=records["Construction"](i%3,i%5,i%2)
+            c.prices[:]=[rng.randrange(10001) for _ in range(7)]
+            r=vm.send("Construction",c)
+            assert bool(r.allowSecond)==(c.built==0)
+            for price,refund in zip(c.prices,r.refund):
+                assert refund==(price*(c.difficulty+1)//5 if c.built==1 and c.ai else 0)
+            s=records["SkillOrder"](i%2,(i//2)%2,i%29)
+            seq=rng.sample(range(28),s.count)
+            s.sequence[:]=seq+[-1]*(28-s.count)
+            initial=records["SkillOrderResult"]()
+            initial.sequence[:]=s.sequence[:]
+            r=vm.send("SkillOrder",s,initial)
+            if s.shift and len(seq)>1:
+                last=min(len(seq),8)-1
+                seq.insert(0,seq.pop(last))
+            elif s.control and len(seq)>8:
+                seq=seq[8:]+seq[:8]
+            else: assert r.display
+            assert r.sequence[:s.count]==seq
+            order=records["BulkOrder"]()
+            order.funds[:]=[rng.randrange(90) for _ in range(8)]
+            slots=set()
+            for stack in order.troops:
+                stack.unit=rng.randrange(-1,11)
+                stack.count=rng.randint(1,100) if stack.unit>=0 else 0
+                if stack.count: slots.add(stack.unit)
+            for unit,line in enumerate(order.lines):
+                line.unit=unit
+                line.stock=rng.randrange(22)
+                line.cost[:]=[rng.randrange(6) if rng.random()<0.3 else 0 for _ in range(8)]
+            plan=vm.send("BulkOrder",order)
+            remaining=list(order.funds)
+            for tier in reversed(range(7)):
+                line=order.lines[tier]
+                n=0
+                if tier in slots or len(slots)<7:
+                    while n<line.stock and all(a>=b for a,b in zip(remaining,line.cost)):
+                        n+=1
+                        slots.add(tier)
+                        remaining=[a-b for a,b in zip(remaining,line.cost)]
+                assert n==plan.purchase[tier] and len(slots)<=7
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3440,6 +3526,7 @@ def main():
         field_skills(vm, ref, rng, args.cases)
         skill_text(vm, ref, rng, args.cases)
         charter(vm, ref, rng, args.cases)
+        map_options(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

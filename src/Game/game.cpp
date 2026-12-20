@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_options.h"
 #include "era_charter.h"
 #include "era_training.h"
 #include "era_machines.h"
@@ -2656,6 +2657,7 @@ int game::Load(TAbstractFile* infile)
     if (!load_recorded_events(infile, saved.get_version()) || !Era::loadState(infile))
         return -1;
     Era::mapRules();
+    Era::applyRestrictions(true);
 
     gpAdvManager->bCurHeroMobile = false;
     gpCurPlayer = &gpGame->player[giCurPlayer];
@@ -3346,6 +3348,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     // Retail bug: A map read failure does not stop new-game setup.
     load_map(mapFile);
     Era::mapRules();
+    Era::applyRestrictions(false);
 
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);
@@ -7711,7 +7714,7 @@ void game::ProcessOnMapTowns()
                     currTown->mapZ = z;
                     currTown->id = townnum;
 
-                    if (tempCell->type == RANDOM_TOWN) {
+                    if (Era::chooseNeutralTown(*townExtra) || tempCell->type == RANDOM_TOWN) {
                         tempCell->type = TOWN;
                         // Never read. The owner copy.
                         owner = townExtra->playerOwner;

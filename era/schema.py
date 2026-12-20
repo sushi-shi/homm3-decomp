@@ -991,6 +991,24 @@ event("RuleBanner",dict(town=Range(0,8),difficulty=Range(0,4),week=Range(1,4),
       defenders=Array(creatureId,14)),dict(unit=creatureId,grow=bool))
 
 
+event("MapOptions",dict(randomMap=bool,trained=bool,commanders=bool),
+      dict(artifacts=Array(Range(-1,1),171),noAssembly=Array(bool,171),
+           spells=Array(bool,70),substitute=Array(Range(-1,69),70),
+           guild=bool,shrines=bool,scholars=bool,scrolls=bool,starting=bool,extensions=bool,
+           movement=bool,mana=bool,hidden=bool,signs=bool,quickChoice=bool,
+           messages=bool,muted=Range(0,15)))
+event("TownSelection",dict(faction=Range(0,8),draw=Range(0,65535),
+      tiers=Array(Range(-1,7),7),roll=Array(Range(0,1),7)),
+      dict(faction=Range(-1,8),line=Array(Range(-1,13),7),guild=Range(0,5)))
+event("Construction",dict(built=Range(0,2),difficulty=Range(0,4),ai=bool,
+      prices=Array(amount,7)),dict(allowSecond=bool,refund=Array(amount,7)))
+orderLine=record("RecruitmentLine",unit=creatureId,stock=Range(0,32767),cost=Array(stock,8))
+event("BulkOrder",dict(funds=Array(integer,8),lines=Array(orderLine,7),troops=Array(gift,7)),
+      dict(purchase=Array(Range(0,32767),7),notice=Text(192)))
+event("SkillOrder",dict(shift=bool,control=bool,count=Range(0,28),sequence=Array(Range(-1,27),28)),
+      dict(sequence=Array(Range(-1,27),28),display=bool))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t
