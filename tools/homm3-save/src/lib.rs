@@ -17,9 +17,11 @@ pub const LEGACY_CAMPAIGN_SIZE: usize = 0x66a9;
 pub const PLAYER_COUNT: usize = 8;
 /// Number of hero records in Complete.
 pub const HERO_COUNT: usize = 156;
-/// Serialized size of one current player record.
-pub const PLAYER_SIZE: usize = 146;
-/// Fixed bytes in one current hero record, excluding custom-name bytes.
+// playerData::save ends the original record with placement help at offset 142.
+const PLAYER_SIZE_BEFORE_OFFERS: usize = 143;
+/// Serialized size of one player from revision 37, including 12 packed combination offers.
+pub const PLAYER_SIZE: usize = PLAYER_SIZE_BEFORE_OFFERS + 2;
+/// Fixed bytes in one current hero record, excluding custom biography bytes.
 pub const HERO_FIXED_SIZE: usize = 1_094;
 /// Serialized size of the current setup-options record.
 pub const SETUP_SIZE: usize = 436;
@@ -391,7 +393,8 @@ fn parse_map_header(input: &mut Cursor<'_>, save_version: i32) -> Result<(i32, i
             0 | 5 => 1,
             1..=3 => 5,
             4 | 6 | 7 => 3,
-            8 | 9 => 4,
+            8 | 9 | 11 => 0, // all dwellings, all mines, all monsters
+            10 | 12 => 4,    // artifact and town position, or days to survive
             _ => {
                 return Err(Error::BadVictoryType {
                     offset: victory_offset,
@@ -509,7 +512,7 @@ fn parse_game_body(
     let player_size = if save_version >= 37 {
         PLAYER_SIZE
     } else {
-        PLAYER_SIZE - 2
+        PLAYER_SIZE_BEFORE_OFFERS
     };
     input.skip_mul(PLAYER_COUNT, player_size)?;
 
@@ -640,13 +643,20 @@ fn parse_world(
         input.skip(28 + 1)?;
     }
     let seer_huts = input.count_i16(CountField::SeerHuts)?;
-    for _ in 0..seer_huts {
-        parse_quest_holder(input, save_version, true)?;
+    if save_version < 28 {
+        // TSeerHut::load reads a fixed artifact ID, reward and six status bytes.
+        input.skip_mul(seer_huts, 4 + 12 + 6)?;
+    } else {
+        for _ in 0..seer_huts {
+            parse_quest(input, save_version)?;
+            input.skip(12 + 3)?; // reward, completed by, visits, name
+        }
     }
     if save_version >= 25 {
         let quest_guards = input.count_i16(CountField::QuestGuards)?;
         for _ in 0..quest_guards {
-            parse_quest_holder(input, save_version, false)?;
+            parse_quest(input, save_version)?;
+            input.skip(1)?; // visits
         }
     }
 
@@ -688,31 +698,10 @@ fn parse_treasure(input: &mut Cursor<'_>) -> Result<(), Error> {
     Ok(())
 }
 
-fn parse_quest_holder(
-    input: &mut Cursor<'_>,
-    save_version: i32,
-    seer_hut: bool,
-) -> Result<(), Error> {
+fn parse_quest(input: &mut Cursor<'_>, save_version: i32) -> Result<(), Error> {
     let type_offset = input.position();
-    let quest_type = input.u8()?;
-    if quest_type != 0 {
-        parse_quest(input, save_version, quest_type, type_offset)?;
-    }
-    if seer_hut {
-        input.skip(12 + 3)?;
-    } else {
-        input.skip(1)?;
-    }
-    Ok(())
-}
-
-fn parse_quest(
-    input: &mut Cursor<'_>,
-    save_version: i32,
-    quest_type: u8,
-    type_offset: usize,
-) -> Result<(), Error> {
-    match quest_type {
+    match input.u8()? {
+        0 => return Ok(()),
         1 | 8 => input.skip(2)?,
         2 => input.skip(4)?,
         3 => {
@@ -732,10 +721,10 @@ fn parse_quest(
         }
         7 => input.skip(28)?,
         9 => input.skip(1)?,
-        _ => {
+        value => {
             return Err(Error::BadQuestType {
                 offset: type_offset,
-                value: quest_type,
+                value,
             });
         }
     }
@@ -1003,6 +992,19 @@ mod tests {
         zeros(out, 1 + 6);
     }
 
+    fn empty_player(out: &mut Vec<u8>, save_version: i32) {
+        // Follow playerData::save field by field, independently of PLAYER_SIZE.
+        zeros(out, 3 + 8 + 2 + 1); // color, heroes, tavern offers, starting count
+        dword(out, 0); // personality
+        zeros(out, 1 + 4); // extra puzzle pieces and packed guess
+        zeros(out, 3 + 72); // countdown, town count, current town and town IDs
+        zeros(out, 7 * 4 + 4 * 4); // resources and visit flags
+        out.push(0); // placement help
+        if save_version >= 37 {
+            word(out, 0); // combination offers
+        }
+    }
+
     fn minimal_save(save_version: i32) -> Vec<u8> {
         assert!(is_supported_version(save_version));
         let mut out = Vec::new();
@@ -1069,15 +1071,9 @@ mod tests {
         word(&mut out, 0);
         zeros(&mut out, 1 + 1);
         zeros(&mut out, 1 + 0x30);
-        zeros(
-            &mut out,
-            PLAYER_COUNT
-                * if save_version >= 37 {
-                    PLAYER_SIZE
-                } else {
-                    PLAYER_SIZE - 2
-                },
-        );
+        for _ in 0..PLAYER_COUNT {
+            empty_player(&mut out, save_version);
+        }
         zeros(&mut out, 1);
         let hero_count = if save_version < 25 { 128 } else { HERO_COUNT };
         for _ in 0..hero_count {
@@ -1104,7 +1100,7 @@ mod tests {
         assert_eq!(input.remaining(), 0, "{} unparsed bytes", input.remaining());
     }
 
-    fn map_header_with_versioned_fields(save_version: i32) -> Vec<u8> {
+    fn map_header_with_versioned_fields(save_version: i32, victory: &[u8]) -> Vec<u8> {
         let mut out = Vec::new();
         dword(&mut out, 28);
         out.push(1);
@@ -1122,8 +1118,8 @@ mod tests {
             zeros(&mut out, 2);
             out.push(0xff);
         }
-        out.push(0xff);
-        out.push(1);
+        out.extend_from_slice(victory);
+        out.push(1); // lose a hero
         zeros(&mut out, if save_version == 16 { 3 } else { 2 });
         out.push(0);
         if save_version >= 30 {
@@ -1185,12 +1181,66 @@ mod tests {
     #[test]
     fn map_header_historical_widths_are_exercised() {
         for version in [16, 17, 25, 27, 28, 30, 31, 42] {
-            let bytes = map_header_with_versioned_fields(version);
+            let bytes = map_header_with_versioned_fields(version, &[0xff]);
             let mut input = Cursor::new(&bytes);
             let (_, size, two_layers) = parse_map_header(&mut input, version).unwrap();
             assert_eq!(size, 36);
             assert!(!two_layers);
             assert_fully_consumed(input);
+        }
+    }
+
+    #[test]
+    fn saved_victory_keeps_the_following_loss_record_aligned() {
+        let victories: &[&[u8]] = &[
+            &[8, 1, 0],                // flag every dwelling
+            &[9, 0, 1],                // flag every mine
+            &[10, 0, 1, 7, 18, 12, 0], // artifact 7 to town (18, 12, 0)
+            &[11, 0, 0],               // defeat all monsters
+            &[12, 1, 0, 112, 0, 0, 0], // survive 112 days
+        ];
+        for victory in victories {
+            let bytes = map_header_with_versioned_fields(42, victory);
+            let mut input = Cursor::new(&bytes);
+            parse_map_header(&mut input, 42).unwrap();
+            assert_fully_consumed(input);
+        }
+        let bytes = map_header_with_versioned_fields(42, &[13, 1, 0]);
+        assert!(matches!(
+            parse_map_header(&mut Cursor::new(&bytes), 42),
+            Err(Error::BadVictoryType { value: 13, .. })
+        ));
+    }
+
+    #[test]
+    fn seer_huts_switch_to_tagged_quests_in_revision_28() {
+        for version in [18, 25, 27, 28, 42] {
+            let mut bytes = vec![0; 22]; // one cell with an empty drawing list
+            zeros(&mut bytes, 4 + 4); // template and object counts
+            zeros(&mut bytes, 2 + 2 + 2); // boxes, treasures, monsters
+            word(&mut bytes, 1); // one Seer's hut
+            if version < 28 {
+                dword(&mut bytes, -1); // no required artifact
+                zeros(&mut bytes, 12 + 6); // reward and legacy flags
+            } else {
+                bytes.push(0); // no quest
+                zeros(&mut bytes, 12 + 3); // reward, completion, visits, name
+            }
+            if version >= 25 {
+                word(&mut bytes, 1); // one guard, always tagged
+                bytes.extend_from_slice(&[0, 0x80]);
+            }
+            zeros(&mut bytes, 4 + 4); // global and town events
+            let mut input = Cursor::new(&bytes);
+            parse_world(&mut input, version, 1, false, &mut Counts::default()).unwrap();
+            assert_fully_consumed(input);
+            for end in 0..bytes.len() {
+                let mut input = Cursor::new(&bytes[..end]);
+                assert!(
+                    parse_world(&mut input, version, 1, false, &mut Counts::default()).is_err(),
+                    "accepted revision {version} at {end:#x}"
+                );
+            }
         }
     }
 
@@ -1238,7 +1288,7 @@ mod tests {
         }
 
         for version in [25, 30, 31, 36] {
-            let mut bytes = Vec::new();
+            let mut bytes = vec![3]; // defeat a hero
             zeros(&mut bytes, 2);
             if version == 30 || version >= 36 {
                 bytes.push(0);
@@ -1248,17 +1298,17 @@ mod tests {
                 dword(&mut bytes, 0);
             }
             let mut input = Cursor::new(&bytes);
-            parse_quest(&mut input, version, 3, 0).unwrap();
+            parse_quest(&mut input, version).unwrap();
             assert_fully_consumed(input);
         }
 
-        let mut be_hero = Vec::new();
+        let mut be_hero = vec![8];
         zeros(&mut be_hero, 2 + 1 + 1 + 4);
         for _ in 0..3 {
             dword(&mut be_hero, 0);
         }
         let mut input = Cursor::new(&be_hero);
-        parse_quest(&mut input, 42, 8, 0).unwrap();
+        parse_quest(&mut input, 42).unwrap();
         assert_fully_consumed(input);
     }
 
