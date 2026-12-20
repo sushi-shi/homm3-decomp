@@ -42,6 +42,7 @@
 #include "swapmgr.h"
 #include "textresource.h"
 #include "townmgr.h"
+#include "townmgr_globals.h"
 #include "tradpost.h"
 #include "university_window.h"
 #include "winmgr.h"
@@ -160,16 +161,16 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, bool human_
         if (!boatCell->is_trigger
             || (boatCell->type != BOAT && boatCell->type != HERO
                 && gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS)) {
-            if (gpGame->player[giCurPlayer].resources[GOLD] >= 1000
-                && gpGame->player[giCurPlayer].resources[WOOD] >= 10) {
+            if (gpGame->player[giCurPlayer].resources[GOLD] >= BOAT_GOLD_COST
+                && gpGame->player[giCurPlayer].resources[WOOD] >= BOAT_WOOD_COST) {
                 DoShipyard(0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK
                     && gpGame->CreateBoat(
                            cell->shipyard_info.boatX,
                            cell->shipyard_info.boatY,
                            point.z, giCurPlayer, false, 1) != -1) {
-                    gpGame->player[giCurPlayer].resources[GOLD] -= 1000;
-                    gpGame->player[giCurPlayer].resources[WOOD] -= 10;
+                    gpGame->player[giCurPlayer].resources[GOLD] -= BOAT_GOLD_COST;
+                    gpGame->player[giCurPlayer].resources[WOOD] -= BOAT_WOOD_COST;
                 }
             } else {
                 NormalDialog((*GameText)[GENERAL_TEXT_BOAT_PURCHASE_CANNOT_AFFORD],
