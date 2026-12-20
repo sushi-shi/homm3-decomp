@@ -192,6 +192,7 @@ bool revive(hero* who)
         return false;
 
     clearHistory(id);
+    store(GearDisabled,id,0);
     resetCommander(id);
     who->initialize(short(id));
     who->experience = 0;

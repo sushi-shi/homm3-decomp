@@ -31,6 +31,7 @@
 #include "herotraits.h"
 #include "era_ranks.h"
 #include "era_commanders.h"
+#include "era_gear.h"
 #include "era_factions.h"
 #include "era_events.h"
 #include "era_night.h"
@@ -2191,6 +2192,64 @@ static void checkActions()
     gConfig.QuickCombat = previous;
 }
 
+static void checkWeeklyGear()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->playerOwner = 0;
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreatureSkeleton,20,0);
+    long gold = gpGame->player[0].resources[GOLD];
+    gpGame->player[0].resources[GOLD] = 0;
+    check(who->equip_artifact(eArtifactDeadMansBoots,eArtifactSlotFeet) &&
+          who->equip_artifact(eArtifactSurcoatOfCounterpoise,eArtifactSlotShoulders) &&
+          who->equip_artifact(eArtifactBirdOfPerception,eArtifactSlotMisc1) &&
+          who->equip_artifact(eArtifactEmblemOfCognizance,eArtifactSlotMisc2),
+          "equip weekly artifacts");
+    Era::weeklyGear(who,false);
+    check(who->heroArmy.armies[0] == eCreatureSkeletonWarrior &&
+          who->heroArmy.armies[1] == eCreatureRoyalGriffin && who->heroArmy.numTroops[1]==12,
+          "boots upgrade skeletons and surcoat doubles griffins");
+    check(gpGame->player[0].resources[GOLD] == 960 && who->get_backpack(0).type == eArtifactDeadMansBoots,
+          "emblem counts new troops and boots give one spare");
+    Era::weeklyGear(who,false);
+    check(who->get_backpack(1).type == eArtifactNone, "no duplicate spare boots");
+    who->remove_artifact(eArtifactSlotShoulders);
+    who->SetSS(eSecSkillDiplomacy,0);
+    check(who->equip_artifact(eArtifactStatesmansMedal,eArtifactSlotNeck) &&
+          who->equip_artifact(eArtifactAmbassadorsSash,eArtifactSlotShoulders) &&
+          who->equip_artifact(eArtifactDiplomatsRing,eArtifactSlotRightRing), "three diplomacy items");
+    long strength = 300;
+    check(Era::negotiate(who,strength)==3 && strength==900, "diplomacy applies to level and strength");
+    strength = LONG_MAX;
+    check(Era::negotiate(who,strength)==3 && strength==LONG_MAX, "diplomacy strength saturates");
+    if (Era::unitAvailable(eCreatureCommanderAttacker)) {
+        Era::configureGear(false);
+        int packed = Era::read(Era::GearSeed,1);
+        int skill = (packed>>12)-1;
+        check(unsigned(skill)<kNumSecSkills && (packed&15)==4, "uniform commander item assignment");
+        if (unsigned(skill)<kNumSecSkills) {
+            who->SetSS(skill,0);
+            int raw = who->GetStoredPrimarySkill(ePriSkillAttack);
+            int bonus = (packed>>4)&7;
+            check(who->equip_artifact(eArtifactAxeOfSmashing,eArtifactSlotRightHand) &&
+                  who->GetStoredPrimarySkill(ePriSkillAttack)==raw+bonus && who->SSLevel[skill]==1,
+                  "hero equips a commander axe");
+            Era::configureGear(true);
+            who->remove_artifact(eArtifactSlotRightHand);
+            check(!who->SSLevel[skill] && who->GetStoredPrimarySkill(ePriSkillAttack)==raw,
+                  "reloading preserves reversible item bonuses");
+            who->SetSS(skill,2);
+            who->equip_artifact(eArtifactAxeOfSmashing,eArtifactSlotRightHand);
+            who->remove_artifact(eArtifactSlotRightHand);
+            check(who->SSLevel[skill]==3, "expert rank learned from gear becomes permanent");
+        }
+    }
+    gpGame->player[0].resources[GOLD] = gold;
+    *who = old;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -2254,6 +2313,7 @@ int __cdecl main()
     if (data) checkEconomy();
     if (data) checkSites();
     if (data) checkActions();
+    if (data) checkWeeklyGear();
     if (data) checkParty();
     if (data) checkCalendar();
     if (data) checkAdventureMagic();

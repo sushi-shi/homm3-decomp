@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_gear.h"
 #include "era_calendar.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -289,6 +290,7 @@ bool loadState(TAbstractFile* in)
     clearWeek();
     g_state.swap(next);
     restoreGrowth();
+    configureGear(true);
     loadWeek();
     loadHeroes();
     return true;
@@ -392,6 +394,7 @@ void setupDwelling(generator& site)
 
 void beginMap()
 {
+    configureGear(false);
     setupHeroes();
     prepareRunes();
     startCalendar();

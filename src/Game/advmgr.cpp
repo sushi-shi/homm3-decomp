@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_commanders.h"
 #include "era_factions.h"
 #include "era_calendar.h"
@@ -6643,9 +6644,10 @@ void advManager::MonsterQuickView(const NewmapCell* cell, int cellx, int celly)
              && currHero->get_identify_level() != eMasteryInvalid)
             || DebugViewAll)) {
         const int like_modifier = get_like_modifier(currHero, id);
-        const int diplomacy = currHero->SSLevel[eSecSkillDiplomacy];
+        long strength = AI_approximate_strength(currHero);
+        const int diplomacy = Era::negotiate(currHero,strength);
         const float fStrengthRatio =
-            static_cast<float>(AI_approximate_strength(currHero))
+            static_cast<float>(strength)
             / static_cast<float>(count
                                  * akCreatureTypeTraits[id].AI_value);
         const int force_modifier = get_force_modifier(fStrengthRatio);

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_party.h"
@@ -3133,10 +3134,10 @@ void advManager::DoWanderingMonsterResult(NewmapCell* cell,
     }
 
     heroStrength = AI_approximate_strength(current_hero);
+    diplomacy = Era::negotiate(current_hero,heroStrength);
     monsterStrength = iNumTroops * akCreatureTypeTraits[iMonType].AI_value;
     strengthRatio = static_cast<float>(heroStrength) / monsterStrength;
     like_modifier = get_like_modifier(current_hero, iMonType);
-    diplomacy = current_hero->SSLevel[eSecSkillDiplomacy];
     forceModifier = get_force_modifier(strengthRatio);
 
     if (!gpGame->sSetup.difficulty && human_player)

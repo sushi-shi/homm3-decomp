@@ -212,7 +212,7 @@ Mods/WoG Scripts/Data/s/66 wog - living skull.erm	7b52841f7b575e277f8767cbc585d9
 Mods/WoG Scripts/Data/s/67 wog - palace of dreams.erm	4f12aad046bf77d75cba5f4f2e9932b5a802d3db	pending	-	-
 Mods/WoG Scripts/Data/s/68 wog - magic mushrooms.erm	96d0579521c1556d1ab99406a6204b21a8b1b5b0	ported	wog_magic_mushrooms	Uses free skill slots and restores original mastery on Monday.
 Mods/WoG Scripts/Data/s/69 wog - market of time.erm	08aa90df998caa33e5e61fa93d18eddd44142776	ported	wog_market_of_time	Forgets one learned skill for 2000 gold and 500 movement, including the shared Warfare slot.
-Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701a1b3303270518c6	pending	-	-
+Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701a1b3303270518c6	ported	wog_enhanced_artifacts	Option 219 is independently switchable as wog_commander_gear
 Mods/WoG Scripts/Data/s/70 wog - junk merchant.erm	728a880b46c38c632057c22cd4ec03723317f5d1	ported	wog_junk_merchant	-
 Mods/WoG Scripts/Data/s/71 wog - fishing well.erm	9531bfab148efa973ab4a987fd54994299aeefac	pending	-	-
 Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	ported	wog_hourglass	-
@@ -220,7 +220,7 @@ Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add440609577
 Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	ported	wog_arcane_tower	Trade batches of up to 30 points through numeric entry.
 Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	ported	wog_basic_ranks	-
 Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	pending	-	-
-Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	pending	-	-
+Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	ported	wog_artifact_boost	-
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	pending	-	-
 Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	partial	wogify	Landmark tables, percentages, terrain and valid entrances. Additional dwellings and banks, option handling and object substitutions pending.
 Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	pending	-	-

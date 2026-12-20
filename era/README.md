@@ -81,6 +81,14 @@ resources in Data. The game keeps its existing portraits when unavailable.
   for resurrection and `wog_commander_witch_huts` for lessons.
   `wog_enhanced_commanders` adds faction abilities, improved spells
   and power stones. Generated stones use the standard chest graphic.
+- `wog_enhanced_artifacts` grants diplomacy bonuses, health and spell
+  effects, weekly upgrades and the Forest Lord set reward.
+  `wog_artifact_boost` enables weekly gifts and trades. Right-click a
+  qualifying equipped item to toggle its weekly effect, or click the
+  town hall to trade a Statesman's Medal. The normal troop capacity
+  still applies. `wog_commander_gear` lets heroes equip commander items
+  with random primary and secondary bonuses. Reaching Expert this way
+  is permanent. Items keep their assigned bonuses across reloads.
 - `wog_custom_alliances` offers custom teams before the first turn.
   `wog_transfer_owner` uses Shift and left-click to transfer a town, mine,
   lighthouse, garrison, dwelling or captured mill, wheel or garden. A

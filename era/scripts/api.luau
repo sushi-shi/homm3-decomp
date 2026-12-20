@@ -2706,6 +2706,119 @@ export type CommanderHintResult = {
     text: string,
 }
 
+export type GearRoll = {
+    read available: { read [number]: boolean },
+    read draw: { read [number]: number },
+    read warfare: boolean,
+}
+
+export type GearRollResult = {
+    slots: { [number]: number },
+    values: { [number]: number },
+    mask: { [number]: number },
+    lessons: { [number]: number },
+}
+
+export type GearChange = {
+    read skill: number,
+    read mastery: number,
+    read equip: boolean,
+    read full: boolean,
+}
+
+export type GearChangeResult = {
+    mastery: number,
+}
+
+export type GearToggle = {
+    read item: number,
+    read disabled: number,
+}
+
+export type GearToggleResult = {
+    mask: number,
+}
+
+export type GearPower = {
+    read worn: { read [number]: number },
+    read diplomacy: number,
+    read unit: number,
+    read level: number,
+    read living: boolean,
+    read undead: boolean,
+}
+
+export type GearPowerResult = {
+    diplomacy: number,
+    strength: number,
+    attack: number,
+    defense: number,
+    health: number,
+    speed: number,
+}
+
+export type GearAuras = {
+    read worn: { read [number]: number },
+}
+
+export type GearAurasResult = {
+    friendly: { [number]: number },
+    hostile: { [number]: number },
+    duration: number,
+    mastery: number,
+}
+
+export type Gift = {
+    unit: number,
+    count: number,
+}
+
+export type WeeklyGear = {
+    read worn: { read [number]: number },
+    read hero: number,
+    read human: boolean,
+    read difficulty: number,
+    read disabled: number,
+    read phase: number,
+    read troops: { read [number]: Company },
+    read flags: { read [number]: number },
+    read defense: number,
+    read skills: { read [number]: number },
+    read full: boolean,
+    read spells: { read [number]: boolean },
+    read spareBoots: boolean,
+    read roll: { read [number]: number },
+}
+
+export type WeeklyGearResult = {
+    gifts: { [number]: Gift },
+    units: { [number]: number },
+    extra: { [number]: number },
+    gold: number,
+    experience: number,
+    knowledge: number,
+    reveal: number,
+    spell: number,
+    artifact: number,
+    spend: number,
+    prompt: string,
+    movement: number,
+    lesson: number,
+    modify: number,
+    power: "none" | "twice" | "freeAttack",
+    enemy: number,
+    count: number,
+}
+
+export type Medal = {
+    read faction: number,
+    read built: { read [number]: boolean },
+}
+
+export type MedalResult = {
+    build: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2873,6 +2986,13 @@ export type Handlers = {
     onCommanderLevel: ((event: CommanderLevel, result: CommanderLevelResult, setting: number) -> ())?,
     onCommanderStats: ((event: CommanderStats, result: CommanderStatsResult, setting: number) -> ())?,
     onCommanderHint: ((event: CommanderHint, result: CommanderHintResult, setting: number) -> ())?,
+    onGearRoll: ((event: GearRoll, result: GearRollResult, setting: number) -> ())?,
+    onGearChange: ((event: GearChange, result: GearChangeResult, setting: number) -> ())?,
+    onGearToggle: ((event: GearToggle, result: GearToggleResult, setting: number) -> ())?,
+    onGearPower: ((event: GearPower, result: GearPowerResult, setting: number) -> ())?,
+    onGearAuras: ((event: GearAuras, result: GearAurasResult, setting: number) -> ())?,
+    onWeeklyGear: ((event: WeeklyGear, result: WeeklyGearResult, setting: number) -> ())?,
+    onMedal: ((event: Medal, result: MedalResult, setting: number) -> ())?,
 }
 
 return {}

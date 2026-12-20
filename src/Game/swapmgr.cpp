@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_input.h"
 #include "era_achievements.h"
 #include "era_ranks.h"
@@ -1336,6 +1337,9 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
     TArtifactSlot slot = static_cast<TArtifactSlot>(id);
     hero* ourHero = m_heroes[side];
     type_artifact old_artifact = ourHero->get_artifact(slot);
+    if (right_click && holding_artifact.type == eArtifactNone &&
+        Era::gearToggle(ourHero,old_artifact.type))
+        return;
     if (holding_artifact.type == eArtifactNone && Era::controlItem(m_heroes[side], id, false)) {
         Reset();
         return;

@@ -2303,6 +2303,74 @@ def commanders(vm, ref, rng, cases):
         assert vm.send("CommanderStats",e,spell=-1,additional=-1).spell == 48
 
 
+def gear(vm, ref, rng, cases):
+    enhanced, boost = "wog_enhanced_artifacts", "wog_artifact_boost"
+    equip = ref.script(enhanced)
+    slots, masks = [list(map(int, row.split("/"))) for row in
+                    re.findall(r"!!VR\((?:artSlots|skillBitSet)\[0\]\):C([\d/]+);", equip)]
+    limits = [2147483647] + list(map(int, re.findall(
+        r"!!VR\(unitLimit\)&\(diff\)[>=]+[1-4]:S(\d+);", ref.script(boost))))
+    assert len(limits) == 5
+    with vm.profile(enhanced, boost, "wog_commander_gear"):
+        for i in range(8):
+            e = records["GearChange"](skill=3, mastery=i%4, equip=i//4)
+            expected = (0,0,1,3,1,2,3,3)[i]
+            assert vm.send("GearChange",e,mastery=i%4).mastery == expected
+        for i in range(28):
+            e = records["GearRoll"](warfare=i%2)
+            e.draw[:] = [rng.randrange(65536) for _ in range(20)]
+            e.available[:] = [j<=i for j in range(28)]
+            choices = set(range(i+1)) - ({10,20,27} if e.warfare else set())
+            r = vm.send("GearRoll", e)
+            n = min(len(choices),10)
+            assert len(set(r.lessons[:n])) == n and set(r.lessons[:n]) <= choices
+            assert list(r.slots[:n]) == slots[:n] and list(r.mask[:n]) == masks[:n]
+            assert all(1<=x<=5 for x in r.values[:n])
+        for high in range(8):
+            p = records["GearPower"](diplomacy=1,unit=-1)
+            for i in range(3):
+                p.worn[66+i] = high>>i & 1
+            r = vm.send("GearPower",p,strength=1)
+            assert (r.diplomacy,r.strength) == (min(3,1+high.bit_count()), 3 if high==7 else 1)
+        for level in range(8):
+            e = records["GearPower"](unit=1,level=level,living=1)
+            e.worn[103] = 1
+            assert vm.send("GearPower",e,strength=1).health == (1,3,6,10,15,25,50,75)[level]
+        for j in range(cases):
+            e = records["WeeklyGear"](difficulty=rng.randrange(5),human=1,defense=rng.randrange(100))
+            e.skills[7]=rng.randrange(4)
+            e.worn[58]=j%2
+            factor = 1+(j%2)
+            for item in [65,67,92,93]:
+                e.worn[item] = rng.randrange(3)
+            n = rng.randrange(1,100000)
+            e.troops[0].unit,e.troops[0].count = 0,n
+            r = vm.send("WeeklyGear",e)
+            gorgons = (1+e.defense//10)*e.worn[92]*factor
+            mages = (1+e.skills[7])*e.worn[93]*factor
+            assert r.gifts[1].count == gorgons and r.gifts[2].count == mages
+            limit = limits[e.difficulty]
+            assert r.gold == min(limit*100,(n+gorgons+mages)*15*factor)*e.worn[65]
+            e.phase=3
+            assert vm.send("WeeklyGear",e,spend=-1).extra[0] == (min(limit,n)*factor if e.worn[67] else 0)
+            e.phase=0
+            e.worn[103]=1
+            for i in range(1,7):
+                e.troops[i].unit,e.troops[i].count=2*i,1
+            r = vm.send("WeeklyGear",e)
+            assert not any(x.count for x in r.gifts)
+            assert r.gold == min(limit*100,(n+6)*15*factor)*e.worn[65]
+            e.worn[103] = 0
+            e.worn[7] = e.worn[13] = e.worn[19] = e.worn[25] = 1
+            e.troops[0].unit=14
+            e.disabled = j%2
+            start = records["WeeklyGearResult"]()
+            start.units[:] = [stack.unit for stack in e.troops]
+            r = vm.send("WeeklyGear",e,start)
+            assert r.units[0] == (14 if e.disabled else 15)
+            assert [(x.unit,x.count) for x in r.gifts[5:]] == [(25,1),(23,2),(17,4),(15,8)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2367,6 +2435,7 @@ def main():
         party(vm,ref,rng,args.cases)
         actions(vm,ref,rng,args.cases)
         commanders(vm, ref, rng, args.cases)
+        gear(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

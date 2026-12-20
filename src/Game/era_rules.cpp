@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_gear.h"
 #include "era_magic.h"
 #include "era_skills.h"
 #include "era_creatures.h"
@@ -45,6 +46,7 @@ void restoreTraits()
 {
     memset(s_flyBack, 0, sizeof(s_flyBack));
     resetRecipes();
+    resetGear();
     while (g_textChanges) {
         TextChange* entry = g_textChanges;
         *entry->target = entry->original;
@@ -162,14 +164,14 @@ static void configureCreature(int id)
 void configureTraits()
 {
     int i;
-    if (handles(onCreature) || handles(onVaryGrowth)) {
+    if (handles(onCreature) || handles(onVaryGrowth) || handles(onWeeklyGear)) {
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
         for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
             if (unitAvailable(i) || (i == eCreatureFirstAidTent && handles(onWarfare)))
                 configureCreature(i);
     }
-    if (handles(onArtifact) || handles(onCombination)) {
+    if (handles(onArtifact) || handles(onCombination) || handles(onGearRoll)) {
         g_originalArtifacts = new TArtifactTraits[kNumArtifactTypes];
         memcpy(g_originalArtifacts, artifactTable, sizeof(artifactTable));
         for (i = 0; i < kNumArtifactTypes; ++i) {

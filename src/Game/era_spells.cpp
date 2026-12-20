@@ -399,14 +399,15 @@ int magicDamage(const hero* caster, const hero* target, int spell, int base,
     if (!handles(onMagicDamage) || damage <= 0)
         return damage;
     MagicDamage e = { spell, base, caster != NULL, target != NULL };
-    if (caster && criticalMagic()) {
+    if (caster) {
         e.sorcery = caster->SSLevel[eSecSkillSorcery];
         e.sorcerer = specializes(caster, eSecSkillSorcery);
         e.collar = caster->IsWieldingArtifact(eArtifactCollarOfConjuring);
         e.ring = caster->IsWieldingArtifact(eArtifactRingOfConjuring);
         e.cape = caster->IsWieldingArtifact(eArtifactCapeOfConjuring);
         e.magi = caster->IsWieldingArtifact(eArtifactRingOfTheMagi);
-        e.roll = SRandom(0, 99);
+        if (criticalMagic())
+            e.roll = SRandom(0, 99);
     }
     if (target) {
         e.resistance = target->SSLevel[eSecSkillMagicResistance];

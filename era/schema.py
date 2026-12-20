@@ -709,6 +709,31 @@ event("CommanderStats", dict(npc=companion, enhanced=bool, heroAttack=integer, h
 event("CommanderHint", dict(skill=Range(0,27)), dict(text=Text(130)))
 
 
+wornItems = Array(Range(0,19),171)
+event("GearRoll", dict(available=Array(bool,28), draw=Array(Range(0,65535),20), warfare=bool),
+      dict(slots=Array(Range(0,9),10), values=Array(Range(0,5),10),
+           mask=Array(Range(0,15),10), lessons=Array(Range(-1,27),10)))
+event("GearChange", dict(skill=Range(0,27), mastery=mastery, equip=bool, full=bool),
+      dict(mastery=mastery))
+event("GearToggle", dict(item=Range(0,170), disabled=integer), dict(mask=stock))
+event("GearPower", dict(worn=wornItems, diplomacy=mastery, unit=creatureId,
+                        level=integer, living=bool, undead=bool),
+      dict(diplomacy=mastery, strength=Range(1,10), attack=stat, defense=stat, health=amount, speed=stat))
+event("GearAuras", dict(worn=wornItems), dict(friendly=Array(Range(-1,80),12),
+      hostile=Array(Range(-1,80),12), duration=Range(0,100), mastery=mastery))
+gift = record("Gift", unit=creatureId, count=stock)
+event("WeeklyGear", dict(worn=wornItems, hero=integer, human=bool, difficulty=Range(0,4),
+      disabled=integer, phase=Range(0,4), troops=Array(troop,7), flags=Array(integer,7),
+      defense=integer, skills=Array(mastery,28), full=bool, spells=Array(bool,70),
+      spareBoots=bool, roll=Array(Range(0,65535),6)), dict(
+      gifts=Array(gift,9), units=Array(creatureId,7), extra=Array(stock,7), gold=stock,
+      experience=amount, knowledge=Range(0,10), reveal=Range(0,64), spell=Range(-1,69),
+      artifact=Range(-1,170), spend=Range(-1,170), prompt=Text(220), movement=amount,
+      lesson=Range(-1,27), modify=creatureId, power=Choice("none twice freeAttack"),
+      enemy=creatureId, count=amount))
+event("Medal", dict(faction=Range(0,8), built=Array(bool,48)), dict(build=Array(integer,4)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

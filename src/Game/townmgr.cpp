@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_commanders.h"
 #include "era_calendar.h"
 #include "era_input.h"
@@ -4344,6 +4345,8 @@ int townManager::Main(message& msg)
             case HALL_CAPITOL_ID:
                 if (rightClick)
                     goto buildingPopup;
+                else if (Era::offerMedal(currTown))
+                    RedrawTownScreen();
                 else {
                     handle_hall_click();
                 }

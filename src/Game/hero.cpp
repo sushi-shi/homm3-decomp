@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_gear.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_skills.h"
@@ -2392,6 +2393,9 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
 {
     long slot = code - THeroScreenWindow::ARTIFACT_SLOT_0_ID;
     type_artifact old_artifact = g_currentHero->get_artifact(TArtifactSlot(slot));
+    if (right_mouse && holding_artifact.type == eArtifactNone &&
+        Era::gearToggle(g_currentHero,old_artifact.type))
+        return;
     if (holding_artifact.type == eArtifactNone && Era::controlItem(g_currentHero, slot, false)) {
         g_currentHero->UpdateStats();
         heroWin->update_all_slots();
@@ -4385,6 +4389,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     }
 
     equipped[slot] = artifact;
+    Era::gearChange(this,artifact.type,true);
 
     if (artifact.type == eArtifactTitansThunder
         && equipped[eArtifactSlotSpellbook].type == eArtifactNone)
@@ -4420,7 +4425,7 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
             g_artifactPrimarySkillBonuses[artifact.type][skill]
-            + Era::artifactBonus(artifact.type, skill)
+            + Era::artifactBonus(artifact.type, skill) + Era::gearBonus(artifact.type,skill)
             + (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
 
     if (updateSpells
@@ -4465,10 +4470,11 @@ void hero::remove_artifact(TArtifactSlot slot)
     }
 
     equipped[slot] = eArtifactNone;
+    Era::gearChange(this,artifact.type,false);
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
             -g_artifactPrimarySkillBonuses[artifact.type][skill]
-            - Era::artifactBonus(artifact.type, skill)
+            - Era::artifactBonus(artifact.type, skill) - Era::gearBonus(artifact.type,skill)
             - (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
@@ -5545,6 +5551,7 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 void hero::applyCreatureStatBonuses(int creatureType,
                            TCreatureTypeTraits* traits) const
 {
+    Era::gearPower(this,creatureType,*traits);
     traits->attackSkill += GetPrimarySkill(ePriSkillAttack);
     traits->defenseSkill += GetPrimarySkill(ePriSkillDefense);
 
