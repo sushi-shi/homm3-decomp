@@ -53,7 +53,7 @@ inline int classifyTownAlignment(int townType)
 VA(0x00440100, 0x3E)  // two-register /Gr ABI + trait lookup
 DC_ADDRESS(0x01ef94, 0x5c)
 DC_LOC(296, 12)
-inline const char* GetArmyName(int type, int count = 2)
+inline const char* GetArmyName(int type, int count = CREATURE_NAME_PLURAL)
 {
     assert((type >= 0) && (type < kNumCreatureAndSiegeWeaponTypes));
 
@@ -61,8 +61,9 @@ inline const char* GetArmyName(int type, int count = 2)
     if (type < 0 || type > kNumCreatureAndSiegeWeaponTypes) {
         return DATA_COMPGEN(0x00691210, emptyCreatureName, "");
     } else {
-        return count == 1 ? akCreatureTypeTraits[type].m_name
-                          : akCreatureTypeTraits[type].m_plural_name;
+        return count == CREATURE_NAME_SINGULAR
+            ? akCreatureTypeTraits[type].m_name
+            : akCreatureTypeTraits[type].m_plural_name;
     }
 }
 

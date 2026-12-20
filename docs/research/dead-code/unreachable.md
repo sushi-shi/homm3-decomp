@@ -228,6 +228,15 @@ obstacles, Current player wins/loses now. In multiplayer
 - AI event valuation (philai.cpp:1124 note): a `moveCost <= movePoints`
   block is always true; VC6 folded the dead else (morale + half luck), so it
   is absent from retail bytes - not a retail branch.
+- Campaign briefing right-click help
+  ([`TCampaignBrief::message_handler`](../../../src/Game/campaignbrief.cpp),
+  0x45b461). Only enabled and conquered regions write IDs to the hit
+  buffer. `convertID2HelpID` maps each range to scenario numbers 0..31.
+  Right-clicking a region therefore shows the scenario's own text.
+  The fallback at 0x45b523 would read `gCampaignBriefHelp[helpID]`
+  for indices of 100 or more. The table has only 62 entries.
+  Chinese SoD 3.1 retains the same branch at 0x4a6d19 and the lookup
+  at 0x4a6dc2.
 
 ## D. Checked, nothing dead
 

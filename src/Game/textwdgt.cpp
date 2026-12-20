@@ -205,12 +205,12 @@ void textWidget::Draw() const
         drawWidth = 800 - 2 * drawX;
     int colorScheme;
     if (status & WIDGET_DIMMED)
-        colorScheme = Color + 2;
+        colorScheme = Color + font::DIM_COLOR_OFFSET;
     else
         colorScheme = Color;
     Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
                             drawX, drawY, drawWidth, height,
-                            font::TColor(colorScheme), Justify, -1);
+                            font::TColor(colorScheme), Justify);
 }
 
 VA(0x005bc690, 0x1)

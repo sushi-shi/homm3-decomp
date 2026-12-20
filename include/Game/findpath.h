@@ -23,14 +23,13 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
-// A missing map point is constructed with 0xff for each coordinate.
-// The packed result is (255, 255, -1). Gate and path searches test x.
-enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
-
 // Allow a route to extend beyond the hero's remaining movement.
 enum EPathMobilityLimit {
     PATH_UNLIMITED_MOBILITY = 59999
 };
+
+// A straight step on native ground, before roads or spells.
+const int BASE_TERRAIN_COST = 100;
 
 // Dimension Door and Town Portal spend movement as well as mana.
 #define TELEPORT_MOVE_COST 300
@@ -105,6 +104,8 @@ extern int MAP_HEIGHT;
 // Combat reuses the start of cellData, one entry per hex.
 class searchArray {
 public:
+    enum { PATH_PLANES_PER_LEVEL = 2 };
+
     searchArray();
     ~searchArray();
     void Close();
@@ -133,7 +134,8 @@ public:
             return NULL;
         return cellData + point.x
             + MAP_WIDTH
-                  * (point.y + MAP_HEIGHT * flying + MAP_HEIGHT * 2 * point.z);
+                  * (point.y + MAP_HEIGHT * flying
+                     + MAP_HEIGHT * PATH_PLANES_PER_LEVEL * point.z);
     }
     long get_danger_value(type_point point) const;
 
@@ -180,13 +182,14 @@ public:
     bool limit_was_reached() const;
     // The drawbridge spans one moat hex or two.
     void lower_door();
+    // Outside placement, both searches default to the army's current speed.
     bool FindCombatPath(const army* current_army, long current_group,
                         long destination, bool in_placement_phase,
-                        long limit, long base_speed);
+                        long limit, long base_speed = -1);
     void mark_teleport(const army* current_army, long current_group);
     void SeedCombatPosition(const army* thisArmy, long current_group,
                             long limit, bool in_placement_phase,
-                            long base_speed);
+                            long base_speed = -1);
 
     void set_danger_zones(long* danger_zone_map);
     void set_rectangle(tagRECT& rect);

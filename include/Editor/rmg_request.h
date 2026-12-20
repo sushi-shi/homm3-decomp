@@ -22,6 +22,15 @@ enum ERmgTownOwner {
     RMG_NEUTRAL_PLAYER = -1
 };
 
+// Both the lobby and the editor resolve these choices before generation.
+// Random applies to player and team counts. No teams gives each player
+// a team of their own.
+const int RMG_RANDOM_COUNT = -1;
+const int RMG_NO_TEAMS = 0;
+
+// Weak, normal and strong adjust the generator's strength by -1, 0 and +1.
+const int RMG_MONSTER_STRENGTH_COUNT = 3;
+
 // Requested water content; the generator resolves RANDOM to one of the
 // other three.
 enum type_map_water {

@@ -18,7 +18,7 @@ Dispositions are recorded here, one paragraph per lever, as they are worked.
 
 ## Current workarounds
 
-The game and editors contain 20 comments marked `FLAGGED FOR CLEANUP`.
+The game and editors contain 18 comments marked `FLAGGED FOR CLEANUP`.
 Each link goes to one of them. The program can match the original
 executable even when the evidence leaves a source choice open. For
 example, renaming a local can move a wait cursor on the stack and
@@ -32,18 +32,16 @@ also cover workarounds that have since been removed.
 
 | Source | Why this form remains |
 | --- | --- |
-| [`TCampaignBrief constructor`](../../src/Game/campaignbrief.cpp#L14) | Reading `campaignmusic.h` before `customcampaign.h` preserves register choices. This file uses no music declarations. |
-| [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L121) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
-| [`CEnterNameEdit::OnKeyPress`](../../src/Game/singleselectionwindow.cpp#L65) | The unused `campaignmusic.h` include preserves the local stack layout. |
+| [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L126) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
 | [`TSingleSelectionWindow constructor`](../../src/Game/singleselectionwindow.cpp#L2285) | Twenty direct `GetText` calls keep the addressing of the hero portrait load. The earlier game uses subscripts. |
-| [`Town screen globals`](../../src/Game/townmgr.cpp#L859) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
+| [`Town screen globals`](../../src/Game/townmgr.cpp#L871) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
 
 ### Map editor
 
 | Source | Why this form remains |
 | --- | --- |
-| [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2389) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
-| [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L323) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
+| [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2378) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
+| [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L321) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
 | [`TMapDoc::_generateRandomMap`](../../src/Editor/MapDoc.cpp#L1641) | Six settings pass through locals to reproduce the order of the loads. |
 | [`kCustomizeGenderCheckStr`](../../src/Editor/MapEditorText.cpp#L529) | The name affects code generation in the hero properties dialog. The string actually controls the experience check. |
 | [`TTownDistanceLess::operator()`](../../src/Editor/RandomGeneratorPropsDlg.cpp#L330) | The displacement is declared separately and assigned once for each town. |
@@ -53,15 +51,15 @@ also cover workarounds that have since been removed.
 | Source | Why this form remains |
 | --- | --- |
 | [`Campaign.cpp includes`](../../src/CampaignEditor/Campaign.cpp#L40) | The position of `herotraits.h` preserves the load order in `importText`. Only `getHeroName` needs the traits. |
-| [`TScenario::_TImpl::setMap`](../../src/CampaignEditor/Campaign.cpp#L1169) | The `setPlayer` path reads the options pointer twice to reproduce register allocation. |
-| [`TCampaignDoc::loadScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L905) | The names `hourglass` and `index` place the wait cursor at the stack offset used for exception cleanup. |
-| [`TCampaignDoc::exportScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L961) | The name `hourglass` preserves the wait cursor cleanup offset in the single-map exporter. |
-| [`TCampaignDoc::OnRefreshScenarioMaps`](../../src/CampaignEditor/CampaignDoc.cpp#L1045) | The names `hourglass`, `length` and `last` preserve the cleanup offset. The export loop uses the same local names. |
+| [`TScenario::_TImpl::setMap`](../../src/CampaignEditor/Campaign.cpp#L1161) | The `setPlayer` path reads the options pointer twice to reproduce register allocation. |
+| [`TCampaignDoc::loadScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L909) | The names `hourglass` and `index` place the wait cursor at the stack offset used for exception cleanup. |
+| [`TCampaignDoc::exportScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L965) | The name `hourglass` preserves the wait cursor cleanup offset in the single-map exporter. |
+| [`TCampaignDoc::OnRefreshScenarioMaps`](../../src/CampaignEditor/CampaignDoc.cpp#L1049) | The names `hourglass`, `length` and `last` preserve the cleanup offset. The export loop uses the same local names. |
 | [`TCampaignMapWnd::initialUpdate`](../../src/CampaignEditor/CampaignMapWnd.cpp#L70) | Loop indices are declared before the loops and null checks use `!image.get()`. Both affect VC6 optimization. |
 | [`TEditCrossoverScenarioOptionDlg::OnInitDialog`](../../src/CampaignEditor/EditCrossoverScenarioOptionDlg.cpp#L76) | The loop reads the region count into a local and stops with `break`. |
 | [`TMainFrame::OnCreate`](../../src/CampaignEditor/MainFrame.cpp#L223) | The average character width is read through a `const TEXTMETRIC&` reference. |
 | [`TScenarioPropsGeneralPage::OnOK`](../../src/CampaignEditor/ScenarioPropsGeneralPage.cpp#L217) | The scenario index is copied to a local before the old campaign is read. |
-| [`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo`](../../src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp#L585) | The code binds the bonus list reference between reading the old town type and testing it. |
+| [`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo`](../../src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp#L582) | The code binds the bonus list reference between reading the old town type and testing it. |
 
 ## Inventory (lane C2, 2026-12-04)
 
@@ -668,8 +666,9 @@ same register outcome.
   Keeping these pairs and reading herotraits.h with the map reader gives
   the retail bytes and function order. Only `getHeroName` uses that last
   header. Its position is provisional. Since 2026-12-19 the file no
-  longer reads `campaignmusic.h` (the constructor's `m_music(0x22)`):
-  that also puts the map's own RTTI group between `TMapFileIsInvalid`'s
+  longer reads `campaignmusic.h`. The constructor now gets
+  `CAMPAIGN_MUSIC_DEFAULT_CUE` (0x22) from `campaignmap.h`.
+  This keeps the map's own RTTI group between `TMapFileIsInvalid`'s
   and `TCreateFailure`'s, as in retail (0x94318, 0x94348, 0x94398).
 
 ## Random map request settings (2026-12-12)
@@ -1157,7 +1156,13 @@ constructor under `/O2`. The address byte at 0x57c440 changes from
 trace already match the paired Chinese bodies. See the [portrait address
 trace](../vc6/regalloc.md#portrait-address-in-the-scenario-window).
 
-### Campaign briefing include (2026-12-19)
+### Campaign briefing include (removed 2026-12-20)
+
+The briefing and name entry windows both compile exactly without
+`campaignmusic.h` after the shared constant changes. The linked game
+before post-link processing also matches its previous bytes. Neither
+window uses the music table. The measurements below describe the
+2026-12-19 sources.
 
 `TCampaignBrief::TCampaignBrief` at 0x4590c0 has two assemblies that
 differ in register choice and three bytes of length. VC6 picks between
@@ -1169,14 +1174,10 @@ and the vtable.
 `customcampaign.h` used to read `campaignmusic.h`, although only
 `customcampaign.cpp` and `kb.cpp` use the music cues. With the include
 moved to those two sources the constructor took the other assembly.
-Reading the header again in `customcampaign.h` restores it and changes
-`game::TransmitSaveGame` instead. `campaignbrief.cpp` now reads
-`campaignmusic.h` itself, ahead of `customcampaign.h`, which restores
-the constructor and leaves every other function and the object's
-function order as they were. Six fewer enumerators in `TCreatureType`
-or `TArtifact` have the same effect on this function. No standard
-header and no single move of an existing include does.
-
+Restoring the header there changed `game::TransmitSaveGame` instead.
+At the time, including it directly from `campaignbrief.cpp` before
+`customcampaign.h` restored the constructor without affecting the other
+functions or their order.
 
 ## State probes of the remaining game levers (lane LEVERS, 2026-12-19)
 
@@ -1306,9 +1307,11 @@ tavern pointers follow them (`g_shipyardWin`, `g_tavernWin`; they were
 `g_shipyardWnd` and `g_tavernDialog` until 2026-12-20). The `Win` forms of
 the recruit, guild and blacksmith pointers do not fit their intervals.
 
+### Campaign briefing and the precompiled prefix (2026-12-19)
+
 Under the shared precompiled prefix (2026-12-19, [the game
 project](../reference/header-boundaries.md#the-game-project)) the lever
-holds only while `campaignbrief.cpp` writes the prefix file itself, as
+held only while `campaignbrief.cpp` writes the prefix file itself, as
 it does after `campaign.cpp`, which precompiles its own includes. A file
 that reads the prefix another file wrote numbers its own symbols one
 higher, and with that the constructor takes the other assembly again:
@@ -1320,7 +1323,7 @@ reader's extra handle ahead of `gText`; shifted there by 22 or 42 it
 predicts the retail code, but the two headers with those counts
 (`heroclass.h`, `tiles.h`) did not give it in a real compile.
 
-### Name entry include (2026-12-19)
+### Name entry include (removed 2026-12-20)
 
 `CEnterNameEdit::OnKeyPress` at 0x57cdc0 swaps the stack slots of two
 saved values (`[ebp-4]` and `[ebp-8]`) when its file reads the shared
@@ -1328,7 +1331,7 @@ precompiled prefix; the function score does not show it, the
 object comparison and the linked image do. The oracle finds the retail
 slots with 9 to 43 more handles ahead of `basic_string::_Nullstr`'s
 static than a compile without the shared file, so 8 to 42 more than a
-reader has. `singleselectionwindow.cpp` now reads `campaignmusic.h` (16
-handles) after its other includes; nothing in the file uses it. Every
-other function and the object's order stay as they were.
+reader has. The 2026-12-19 build used `campaignmusic.h` after the
+other includes in `singleselectionwindow.cpp`. Its 16 handles preserved
+the object layout. The window no longer needs this workaround.
 

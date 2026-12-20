@@ -89,7 +89,7 @@ public:
     DC_LOC(113, 1)
     int GetPitch() const { return Pitch; }
 
-    unsigned short* GetMap(int x, int y);
+    unsigned short* GetMap(int x = 0, int y = 0);
     const unsigned short* GetMap(int x, int y) const;
     void Remap(int old_green_bits);
 
@@ -132,7 +132,7 @@ DC_LOC(162, 3)
 inline void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
                               Bitmap16Bit* dst, int dx, int dy, bool alpha) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(0, 0),
+    Draw(sx, sy, sw, sh, dst->GetMap(),
          dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
          alpha);
 }

@@ -106,14 +106,13 @@ type_university_window::type_university_window(
 
     new_widget = new textWidget(
         21, 16, 422, 20, (*GameText)[GENERAL_TEXT_UNIVERSITY], "medfont.fnt",
-        font::HEADING, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::HEADING, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
     if (townUniversity) {
         new_widget = new iconWidget(
-            157, 41, 150, 70, widgetId++, "hallelem.def", 21,
-            0, false, 0, widget::ICON_WIDGET);
+            157, 41, 150, 70, widgetId++, "hallelem.def", 21);
     } else {
         new_widget = new bitmapBorder(
             175, 36, 114, 80, widgetId++, "univbldg.pcx", widget::BITMAP_BORDER);
@@ -123,7 +122,7 @@ type_university_window::type_university_window(
 
     new_widget = new textWidget(
         27, 129, 410, 70, (*GameText)[GENERAL_TEXT_UNIVERSITY_INTRODUCTION], "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     selection_widgets.push_back(new_widget);
 
@@ -138,15 +137,13 @@ type_university_window::type_university_window(
 
         skills[i].m_topBar = new iconWidget(
             top_bar_positions[i].x, top_bar_positions[i].y, 100, 18,
-            widgetId++, "Univcolr.def", 0, 0, false, 0,
-            widget::ICON_WIDGET);
+            widgetId++, "Univcolr.def");
         Widgets.push_back(skills[i].m_topBar);
         selection_widgets.push_back(skills[i].m_topBar);
 
         skills[i].m_bottomBar = new iconWidget(
             top_bar_positions[i].x, top_bar_positions[i].y + 70, 100, 18,
-            widgetId++, "Univcolr.def", 0, 0, false, 0,
-            widget::ICON_WIDGET);
+            widgetId++, "Univcolr.def");
         Widgets.push_back(skills[i].m_bottomBar);
         selection_widgets.push_back(skills[i].m_bottomBar);
 
@@ -154,7 +151,7 @@ type_university_window::type_university_window(
             skills[i].m_topBar->x, skills[i].m_topBar->y,
             skills[i].m_topBar->width, skills[i].m_topBar->height,
             akSSkillTraits[skills[i].m_skill].m_name, "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED);
         Widgets.push_back(skills[i].m_textWidget);
         selection_widgets.push_back(skills[i].m_textWidget);
 
@@ -162,7 +159,7 @@ type_university_window::type_university_window(
             skills[i].m_bottomBar->x, skills[i].m_bottomBar->y,
             skills[i].m_bottomBar->width, skills[i].m_bottomBar->height,
             gSecondarySkillLevels[0], "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            font::PRIMARY, -1, font::CENTER_JUSTIFIED);
         Widgets.push_back(new_widget);
         selection_widgets.push_back(new_widget);
     }
@@ -172,8 +169,7 @@ type_university_window::type_university_window(
     selection_widgets.push_back(Widgets.back());
 
     type_func_button* button = new type_func_button(
-        200, 313, 64, 30, widgetId++, "iOkay.def",
-        exit_click, 0, 1);
+        200, 313, 64, 30, widgetId++, "iOkay.def", exit_click);
     button->set_hotkey(KEYCODE_ESCAPE);
     button->set_hotkey(KEYCODE_ENTER);
     button->set_help_text(gUniversityWindowHelp[1].Rollover, NULL, true);
@@ -188,7 +184,7 @@ type_university_window::type_university_window(
     selected_skill.m_topBar = NULL;
     selected_skill.m_textWidget = new textWidget(
         179, 27, 100, 16, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(selected_skill.m_textWidget);
     purchase_widgets.push_back(selected_skill.m_textWidget);
 
@@ -200,19 +196,18 @@ type_university_window::type_university_window(
 
     new_widget = new textWidget(
         179, 97, 100, 16, gSecondarySkillLevels[0], "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
     purchase_text_widget = new textWidget(
         28, 133, 409, 67, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(purchase_text_widget);
     purchase_widgets.push_back(purchase_text_widget);
 
     resourceIcon = new iconWidget(
-        216, 208, 32, 32, widgetId++, "resource.def", 0,
-        0, false, 0, widget::ICON_WIDGET);
+        216, 208, 32, 32, widgetId++, "resource.def");
     resourceIcon->SetIconFrame(GOLD);
     resourceIcon->set_help_text(
         (*GameText)[GENERAL_TEXT_VIEW_WORLD_GOLD], (*GameText)[GENERAL_TEXT_RESOURCES_HELP], true);
@@ -222,7 +217,7 @@ type_university_window::type_university_window(
     sprintf(gText, "%d", TUITION);
     new_widget = new textWidget(
         196, 259, 69, 17, gText, "smalfont.fnt", font::PRIMARY,
-        widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(new_widget);
     purchase_widgets.push_back(new_widget);
 
@@ -231,8 +226,7 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(Widgets.back());
 
     purchase_button = new type_func_button(
-        148, 300, 64, 32, widgetId++, "iBuy30.def",
-        purchase_click, 0, 1);
+        148, 300, 64, 32, widgetId++, "iBuy30.def", purchase_click);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 
@@ -241,8 +235,7 @@ type_university_window::type_university_window(
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(
-        252, 300, 64, 32, widgetId++, "iCancel.def",
-        cancel_click, 0, 1);
+        252, 300, 64, 32, widgetId++, "iCancel.def", cancel_click);
     button->set_help_text(gUniversityWindowHelp[0].Rollover, NULL, true);
     button->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(button);
@@ -250,13 +243,13 @@ type_university_window::type_university_window(
 
     rollover_widget = new textWidget(
         8, 362, 448, 18, "", "smalfont.fnt",
-        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED);
     Widgets.push_back(rollover_widget);
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -374,7 +367,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     update_skill_button(selected_skill);
     purchase_button->enable(
         current_hero->get_player()->resources[GOLD] >= TUITION);
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true);
 }
 
 DC_ADDRESS(0x18f7e4, 0x84)
@@ -402,7 +395,7 @@ void type_university_window::handle_widget_hover(widget* current_widget)
         rollover_widget->SetText("");
     else
         rollover_widget->SetText(helpText);
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true);
 }
 
 VA(0x005f0e00, 0xE4)
@@ -414,7 +407,7 @@ int type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP);
-        return 1;
+        return MESSAGE_DISPATCH_CONSUME;
     }
 
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -422,9 +415,8 @@ int type_university_window::cancel_click(message& msg)
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
         window->set_selection_mode();
-        window->DrawWindow(
-            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        return 1;
+        window->DrawWindow(true);
+        return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
 }
@@ -438,7 +430,7 @@ int type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         NormalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP);
-        return 1;
+        return MESSAGE_DISPATCH_CONSUME;
     }
 
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -469,7 +461,7 @@ int type_university_window::purchase_click(message& msg)
             skillName, TUITION);
         NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                      RES_SECONDARY_SKILL, (skill + 1) * kNumMasteries);
-        return 1;
+        return MESSAGE_DISPATCH_CONSUME;
     }
 
     if (msg.codeX == widget::WIDGET_DESELECT
@@ -480,9 +472,8 @@ int type_university_window::purchase_click(message& msg)
         player->resources[GOLD] -= TUITION;
         window->current_hero->GiveSS(window->selected_skill.m_skill, 1);
         window->set_selection_mode();
-        window->DrawWindow(
-            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        return 1;
+        window->DrawWindow(true);
+        return MESSAGE_DISPATCH_CONSUME;
     }
     return 0;
 }

@@ -82,11 +82,11 @@ const t_install_level& g_installedGameContext = g_defaultGameContext;
 //     Complete        +    +     +       +
 VA_COMPGEN(0x004ecd00, 0xd4, STATIC_CTOR, g_gameContextFeatures)
 DATA(0x00699240)
-const t_install_level_traits g_gameContextFeatures[4] = {
-    std::bitset<4>(1ul),
-    std::bitset<4>(3ul),
-    std::bitset<4>(5ul),
-    std::bitset<4>(15ul)
+const t_install_level_traits g_gameContextFeatures[GAME_CONTEXT_COUNT] = {
+    std::bitset<GAME_CONTEXT_COUNT>(1ul),
+    std::bitset<GAME_CONTEXT_COUNT>(3ul),
+    std::bitset<GAME_CONTEXT_COUNT>(5ul),
+    std::bitset<GAME_CONTEXT_COUNT>(15ul)
 };
 
 static const char* const g_bladeFiles[5] = {

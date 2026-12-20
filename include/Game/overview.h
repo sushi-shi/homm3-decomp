@@ -47,10 +47,14 @@ enum EOverviewIconId {
     OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID = 5,
     OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID = 12,
     OVERVIEW_TOWN_RECRUIT_FIRST_ID = 19,
-    // The daily income appears in widget 27. Its border handles rollover.
+    OVERVIEW_MINE_COUNT_FIRST_ID = 20,
+    // The border around the income text handles rollover.
+    OVERVIEW_DAILY_INCOME_TEXT_ID = 27,
     OVERVIEW_DAILY_INCOME_ID = 28,
     OVERVIEW_MINE_FIRST_ID = 29,
     OVERVIEW_TOWN_RECRUIT_COUNT_FIRST_ID = 33,
+    OVERVIEW_ROLLOVER_BACK_ID = 36,
+    OVERVIEW_ROLLOVER_TEXT_ID = 37,
     OVERVIEW_FLAGGABLE_FIRST_ID = 40,
     // The visiting portrait uses 48. Click and hover also accept 50.
     OVERVIEW_TOWN_VISITING_HERO_ID = 48,
@@ -85,10 +89,9 @@ enum EOverviewIconId {
     OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID = 195,
     OVERVIEW_SELECT_HEROES_ID = 195,
     OVERVIEW_SELECT_TOWNS_ID = 196,
+    OVERVIEW_TITLE_BACK_ID = 197,
     OVERVIEW_ROW_FIRST_ID = 200,
-    OVERVIEW_ROW_STRIDE = 200,
-    OVERVIEW_HELP_FIRST_ID = 1001,
-    OVERVIEW_HELP_SECOND_BAND_FIRST_ID = 1009
+    OVERVIEW_ROW_STRIDE = 200
 };
 
 // In FlagPort.def, frames 0 through 79 are single-creature dwelling

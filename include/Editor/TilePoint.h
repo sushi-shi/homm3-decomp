@@ -17,6 +17,13 @@ enum ETileDirection {
     kNumDirs = 8
 };
 
+// Terrain and line tiles can be mirrored independently on each axis.
+const unsigned int TILE_REFLECTION_COUNT = 4;
+
+// Wrap a turn around the eight neighbours. A turn is clockwise in both
+// the tile painter (north first) and the map generator (east first).
+const int TILE_DIRECTION_MASK = kNumDirs - 1;
+
 extern const TPoint<int> akAdjOffset[kNumDirs];
 
 // Clear each direction that would lead off the edge of the map.

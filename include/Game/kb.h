@@ -5,11 +5,18 @@
 #include <vector>
 
 #include "border.h"
+#include "primaryskill.h"
 #include "town.h"
 
 struct message;
 struct VictoryConditionStruct;
 struct LossConditionStruct;
+
+// In pskill.def and pskil32.def the four primary skills come first.
+enum EPrimaryIconFrame {
+    PRIMARY_ICON_EXPERIENCE = kNumPrimarySkills,
+    PRIMARY_ICON_MANA
+};
 
 // Dreamcast names the icon and set(). CodeView 0x4750 is a forward
 // declaration. Complete's 0x4c-byte record has two selectors, two
@@ -104,6 +111,12 @@ SIZE(type_normal_dialog_frame, 0x40);
 
 // GetTeamNames uses a separate conjunction for exactly two players.
 #define TEAM_NAMES_PAIR 2
+
+// The two pairs of MENU resources in heroes3.rc.
+#define MENU_ADVENTURE 110
+#define MENU_ADVENTURE_CHEATS 111
+#define MENU_COMBAT 112
+#define MENU_COMBAT_CHEATS 113
 
 // HandleAppSpecificMenuCommands shares command IDs with HoMM2.
 // Menu 113 supplies the combat captions through 47005. Command 47006
@@ -218,7 +231,7 @@ void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
 
 void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
-    long x, long y, long timeout);
+    long x = -1, long y = -1, long timeout = 0);
 void __fastcall get_quickview_size(const char* text, int* width,
                                    int* height);                 // 0x4f62a0
 // WinMain calls EarlySetup to create the managers and load game data.

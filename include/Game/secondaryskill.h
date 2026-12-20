@@ -55,4 +55,7 @@ enum TSkillMastery {
     kNumMasteries = 3
 };
 
+// Each rank of Wisdom opens the next level of spells for learning.
+const int MAX_SPELL_LEVEL_WITHOUT_WISDOM = 2;
+
 #endif  /* HOMM3_SECONDARYSKILL_H */

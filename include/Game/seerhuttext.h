@@ -30,8 +30,8 @@ struct type_quest_text_set {
 SIZE(type_quest_text_set, 0x340);
 
 // The spreadsheet has three variants per kind of location.
-DATA(0x0069e728) extern type_quest_text_set g_questGuardColumns[3];
-DATA(0x0069f0e8) extern type_quest_text_set g_seerHutTextColumns[3];
+DATA(0x0069e728) extern type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
+DATA(0x0069f0e8) extern type_quest_text_set g_seerHutTextColumns[kNumQuestTextVariants];
 
 extern const type_quest_text_set* g_seerHutQuestText;
 extern const type_quest_text_set* g_questGuardText;

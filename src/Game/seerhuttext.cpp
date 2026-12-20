@@ -11,7 +11,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-DATA(0x0069f0e8) type_quest_text_set g_seerHutTextColumns[3];
+DATA(0x0069f0e8) type_quest_text_set g_seerHutTextColumns[kNumQuestTextVariants];
 
 VA_COMPGEN(0x0056bde0, 0x5A, CLASS_CTOR, type_quest_text_set)
 
@@ -23,7 +23,7 @@ VA_COMPGEN(0x0056bf30, 0xF4, IMPLICIT_DTOR, type_quest_text)
 
 // Evidence: the inferred guard table name places it before the hut
 // table in the Windows uninitialized data segment.
-DATA(0x0069e728) type_quest_text_set g_questGuardColumns[3];
+DATA(0x0069e728) type_quest_text_set g_questGuardColumns[kNumQuestTextVariants];
 DATA(0x0068320c) const type_quest_text_set* g_seerHutQuestText = g_seerHutTextColumns;
 DATA(0x00683210) const type_quest_text_set* g_questGuardText = g_questGuardColumns;
 
@@ -51,14 +51,20 @@ void loadSeerHutTextColumn(TSpreadsheetResource* sheet,
     column->m_emptyText = sheet->GetRow(1)[col];
 
     for (int q = 1; q < kNumQuestTypes; ++q) {
-        column->m_quest[q].m_proposalFormat = sheet->GetRow(5 * q - 3)[col];
-        column->m_quest[q].m_progressFormat = sheet->GetRow(5 * q - 2)[col];
-        column->m_quest[q].m_completionFormat = sheet->GetRow(5 * q - 1)[col];
-        column->m_quest[q].m_descriptionFormat = sheet->GetRow(5 * q)[col];
-        column->m_quest[q].m_questLogFormat = sheet->GetRow(5 * q + 1)[col];
+        column->m_quest[q].m_proposalFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 3)[col];
+        column->m_quest[q].m_progressFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 2)[col];
+        column->m_quest[q].m_completionFormat =
+            sheet->GetRow(kNumQuestTextRows * q - 1)[col];
+        column->m_quest[q].m_descriptionFormat =
+            sheet->GetRow(kNumQuestTextRows * q)[col];
+        column->m_quest[q].m_questLogFormat =
+            sheet->GetRow(kNumQuestTextRows * q + 1)[col];
     }
 
-    column->m_timeLimitFormat = sheet->GetRow(47)[col];
+    column->m_timeLimitFormat = sheet->GetRow(
+        kFirstQuestTextRow + (kNumQuestTypes - 1) * kNumQuestTextRows)[col];
 }
 
 // Evidence: Windows 0x56c3d0 binds this reference once. The SoD
@@ -82,9 +88,11 @@ bool InitializeSeerHutText()
         return false;
 
     int i;
-    for (i = 0; i < 3; i++) {
-        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i], i + 1);
-        loadSeerHutTextColumn(sheet, &g_questGuardColumns[i], i + 4);
+    for (i = 0; i < kNumQuestTextVariants; i++) {
+        loadSeerHutTextColumn(sheet, &g_seerHutTextColumns[i],
+                              i + kSeersHutTextColumn);
+        loadSeerHutTextColumn(sheet, &g_questGuardColumns[i],
+                              i + kQuestGuardTextColumn);
     }
 
     for (i = 50; i < sheet->GetNumberOfRows(); i++) {

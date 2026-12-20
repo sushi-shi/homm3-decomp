@@ -126,7 +126,7 @@ void font::DrawCharacter(const unsigned char* text, Bitmap16Bit* bmp,
     unsigned char c = *text;
     unsigned char* src = Data + fs.Offset[c];
     unsigned char* dst = static_cast<unsigned char*>(
-                             static_cast<void*>(bmp->GetMap(0, 0)))
+                             static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * x;
     int width = fs.abc[c].abcB;
     int height = fs.height;

@@ -435,7 +435,7 @@ void textEntryWidget::Draw() const
         else
             Font->DrawBoundedString(cDisplay, gpWindowManager->screenBitmap,
                 parentWindow->x + textX, parentWindow->y + textY,
-                textWidth, textHeight, font::TColor(Color), Justify, -1);
+                textWidth, textHeight, font::TColor(Color), Justify);
     } else if (focus) {
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
@@ -446,8 +446,7 @@ void textEntryWidget::Draw() const
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
             parentWindow->x + textX, parentWindow->y + textY,
             textWidth, textHeight,
-            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
-            Justify, -1);
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color), Justify);
     }
 }
 

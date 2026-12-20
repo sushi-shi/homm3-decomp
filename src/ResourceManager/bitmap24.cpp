@@ -63,7 +63,7 @@ Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
       DataSize(0), ImageSize(0), Width(0), Height(0), map(NULL)
 {
-    char fileName[261];
+    char fileName[MAX_PATH + 1];
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);
@@ -153,7 +153,7 @@ DC_LOC(274, 3)
 void Bitmap24Bit::Draw(int sx, int sy, int sw, int sh, Bitmap16Bit* dst,
                        int dx, int dy) const
 {
-    Draw(sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+    Draw(sx, sy, sw, sh, dst->GetMap(), dx, dy,
          dst->GetWidth(), dst->GetHeight(), dst->GetPitch());
 }
 

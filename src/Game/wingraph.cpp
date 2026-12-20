@@ -30,7 +30,7 @@ DATA(0x0068c850) DDPIXELFORMAT PixelFormat = {
 };
 // GetDesktopInfo replaces these defaults with the desktop settings.
 DATA(0x0068c870)
-static int g_desktopBitsPerPixel = DESKTOP_REQUIRED_BITS_PER_PIXEL;
+static int g_desktopBitsPerPixel = SCREEN_BITS_PER_PIXEL;
 DATA(0x0068c874)
 static int g_desktopWidth = SCREEN_WIDTH;
 DATA(0x0068c878)
@@ -166,7 +166,7 @@ static void DDInitGraphics()
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -331,7 +331,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -370,7 +370,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
-        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16);
+        result = lpDD->SetDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_BITS_PER_PIXEL);
         if (result != DD_OK)
             DDSD(result,
                      DATA_COMPGEN(0x0068c87c, wingraphSourceFile, __FILE__), __LINE__);
@@ -1471,7 +1471,7 @@ bool GetDesktopInfo()
         g_desktopWidth = GetDeviceCaps(desktopDC, HORZRES);
         g_desktopHeight = GetDeviceCaps(desktopDC, VERTRES);
         ReleaseDC(NULL, desktopDC);
-        return g_desktopBitsPerPixel == DESKTOP_REQUIRED_BITS_PER_PIXEL;
+        return g_desktopBitsPerPixel == SCREEN_BITS_PER_PIXEL;
     }
     return false;
 }

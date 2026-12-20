@@ -12,6 +12,7 @@
 #include "iconwdgt.h"
 #include "inputmgr.h"
 #include "kb.h"
+#include "slider.h"
 #include "terrain.h"
 #include "textresource.h"
 #include "textwdgt.h"
@@ -46,62 +47,69 @@ type_combat_sub_window::type_combat_sub_window(
     Widgets.push_back(background);
 
     button* b = new button(54, 5, 48, 36,
-        TCombatWindow::COMBAT_SURRENDER_ID, "icm001.def",
-        0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[0].Rollover,
-        gCombatWindowHelp[0].RightClick, true);
+        TCombatWindow::COMBAT_SURRENDER_ID, "icm001.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_SURRENDER].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_SURRENDER].RightClick, true);
     b->set_hotkey(KEYCODE_S);
     Widgets.push_back(b);
 
     b = new button(105, 5, 48, 36,
-        TCombatWindow::COMBAT_RETREAT_ID, "icm002.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[1].Rollover,
-        gCombatWindowHelp[1].RightClick, true);
+        TCombatWindow::COMBAT_RETREAT_ID, "icm002.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_RETREAT].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_RETREAT].RightClick, true);
     b->set_hotkey(KEYCODE_R);
     Widgets.push_back(b);
 
     b = new button(3, 5, 48, 36,
-        TCombatWindow::COMBAT_OPTIONS_ID, "icm003.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[2].Rollover,
-        gCombatWindowHelp[2].RightClick, true);
+        TCombatWindow::COMBAT_OPTIONS_ID, "icm003.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_OPTIONS].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_OPTIONS].RightClick, true);
     b->set_hotkey(KEYCODE_O);
     Widgets.push_back(b);
 
     b = new button(156, 5, 48, 36,
-        TCombatWindow::COMBAT_AUTO_COMBAT_ID, "icm004.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[3].Rollover,
-        gCombatWindowHelp[3].RightClick, true);
+        TCombatWindow::COMBAT_AUTO_COMBAT_ID, "icm004.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_AUTO_COMBAT].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_AUTO_COMBAT].RightClick, true);
     b->set_hotkey(KEYCODE_A);
     Widgets.push_back(b);
 
     b = new button(645, 5, 48, 36,
-        TCombatWindow::COMBAT_CAST_SPELL_ID, "icm005.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[6].Rollover,
-        gCombatWindowHelp[6].RightClick, true);
+        TCombatWindow::COMBAT_CAST_SPELL_ID, "icm005.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_CAST_SPELL].RightClick, true);
     b->set_hotkey(KEYCODE_C);
     Widgets.push_back(b);
 
     b = new button(696, 5, 48, 36,
-        TCombatWindow::COMBAT_WAIT_ID, "icm006.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[7].Rollover,
-        gCombatWindowHelp[7].RightClick, true);
+        TCombatWindow::COMBAT_WAIT_ID, "icm006.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_WAIT].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_WAIT].RightClick, true);
     b->set_hotkey(KEYCODE_W);
     Widgets.push_back(b);
 
     b = new button(747, 5, 48, 36,
-        TCombatWindow::COMBAT_DEFEND_ID, "icm007.def", 0, 1, false, 0, widget::BUTTON);
-    b->set_help_text(gCombatWindowHelp[8].Rollover,
-        gCombatWindowHelp[8].RightClick, true);
+        TCombatWindow::COMBAT_DEFEND_ID, "icm007.def");
+    b->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_DEFEND].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_DEFEND].RightClick, true);
     b->set_hotkey(KEYCODE_D);
     b->set_hotkey(KEYCODE_SPACE);
     Widgets.push_back(b);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
     }
 
-    if (gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1])
+    if (gpCombatManager->IsHuman[COMBAT_ATTACKER]
+        && gpCombatManager->IsHuman[COMBAT_DEFENDER])
         parent->WidgetSetStatus(TCombatWindow::COMBAT_AUTO_COMBAT_ID,
                                 widget::WIDGET_DIMMED_NODRAW);
 }
@@ -160,8 +168,7 @@ void type_combat_sub_window::DisableAllButtons()
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_DEFEND_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
-                             heroWindow::MAX_WIDGET_ID);
+    ParentWindow->DrawWindow(false);
     gpWindowManager->UpdateScreen(X, Y, Width, Height);
 }
 
@@ -181,32 +188,36 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
         TCombatWindow::COMBAT_ROLLOVER_ID,
         font::CENTER_JUSTIFIED, widget::TEXT_WIDGET);
-    m_rolloverWidget->set_help_text(gCombatWindowHelp[4].Rollover,
-        gCombatWindowHelp[4].RightClick, true);
+    m_rolloverWidget->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_ROLLOVER].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_ROLLOVER].RightClick, true);
     new_widgets.push_back(m_rolloverWidget);
 
     m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
-        "ComSlide.def", TCombatWindow::scroll_up, 0, 1);
-    m_logScrollUpButton->set_help_text(gCombatWindowHelp[5].Rollover,
-        gCombatWindowHelp[5].RightClick, true);
-    m_logScrollUpButton->set_disabled_frame(1);
+        "ComSlide.def", TCombatWindow::scroll_up);
+    m_logScrollUpButton->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_LOG_SCROLL].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_LOG_SCROLL].RightClick, true);
+    m_logScrollUpButton->set_disabled_frame(SLIDER_DECREASE_PRESSED);
     m_logScrollUpButton->set_hotkey(KEYCODE_UP);
     new_widgets.push_back(m_logScrollUpButton);
 
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
-        "ComSlide.def", TCombatWindow::scroll_down, 2, 3);
-    m_logScrollDownButton->set_help_text(gCombatWindowHelp[5].Rollover,
-        gCombatWindowHelp[5].RightClick, true);
+        "ComSlide.def", TCombatWindow::scroll_down,
+        SLIDER_INCREASE_FRAME, SLIDER_INCREASE_PRESSED);
+    m_logScrollDownButton->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_LOG_SCROLL].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_LOG_SCROLL].RightClick, true);
     m_logScrollDownButton->set_hotkey(KEYCODE_DOWN);
-    m_logScrollDownButton->set_disabled_frame(3);
+    m_logScrollDownButton->set_disabled_frame(SLIDER_INCREASE_PRESSED);
     new_widgets.push_back(m_logScrollDownButton);
 
     for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
     }
 
     m_logScrollUpButton->send_message(widget::WIDGET_SET_STATUS,
@@ -266,23 +277,25 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     // Ending placement uses the same number as DIALOG_RETURN_OK.
     widget* new_widget = new button(213, 4, 198, 36,
         TCombatWindow::COMBAT_PLACEMENT_NEXT_ID, "ICM011.def",
-        0, 1, false, KEYCODE_SPACE, widget::BUTTON);
-    new_widget->set_help_text(gCombatWindowHelp[9].Rollover,
-        gCombatWindowHelp[9].RightClick, true);
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_SPACE);
+    new_widget->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_PLACEMENT_NEXT].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_PLACEMENT_NEXT].RightClick, true);
     new_widgets.push_back(new_widget);
 
     new_widget = new button(419, 4, 198, 36,
         TCombatWindow::COMBAT_END_PLACEMENT_ID, "ICM012.def",
-        0, 1, false, KEYCODE_ENTER, widget::BUTTON);
-    new_widget->set_help_text(gCombatWindowHelp[10].Rollover,
-        gCombatWindowHelp[10].RightClick, true);
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
+    new_widget->set_help_text(
+        gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].Rollover,
+        gCombatWindowHelp[COMBAT_HELP_END_PLACEMENT].RightClick, true);
     new_widgets.push_back(new_widget);
 
     for (widget** it = new_widgets.begin(); it != new_widgets.end(); ++it) {
         widget* w = *it;
         if (w) {
             Widgets.push_back(w);
-            AddWidget(w, -1);
+            AddWidget(w, APPEND_PRIORITY);
         }
     }
 }
@@ -332,60 +345,58 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
-        0x836, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x836, font::LEFT_JUSTIFIED));
     m_attackText = new textWidget(
         9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
-        0x837, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        0x837, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_attackText);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
-        0x838, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x838, font::LEFT_JUSTIFIED));
     m_defenseText = new textWidget(
         9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
-        0x839, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        0x839, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_defenseText);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_POWER_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
-        0x83a, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x83a, font::LEFT_JUSTIFIED));
     m_powerText = new textWidget(
         9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
-        0x83b, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        0x83b, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_powerText);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_KNOWLEDGE_ABBREVIATION]);
     Widgets.push_back(new textWidget(
         9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
-        0x83c, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x83c, font::LEFT_JUSTIFIED));
     m_knowledgeText = new textWidget(
         9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
-        0x83d, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        0x83d, font::RIGHT_JUSTIFIED);
     Widgets.push_back(m_knowledgeText);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
     Widgets.push_back(new textWidget(
         9, 131, 60, 12, gText, "tiny.fnt", font::PRIMARY,
-        0x83e, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x83e, font::LEFT_JUSTIFIED));
     m_moraleIcon = new iconWidget(
-        47, 131, 22, 12, 0x83f, "imrls.def", 0, 0, false, 0,
-        widget::ICON_WIDGET);
+        47, 131, 22, 12, 0x83f, "imrls.def");
     Widgets.push_back(m_moraleIcon);
 
     sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
     Widgets.push_back(new textWidget(
         9, 143, 60, 12, gText, "tiny.fnt", font::PRIMARY,
-        0x840, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        0x840, font::LEFT_JUSTIFIED));
     m_luckIcon = new iconWidget(
-        47, 143, 22, 12, 0x841, "ilcks.def", 0, 0, false, 0,
-        widget::ICON_WIDGET);
+        47, 143, 22, 12, 0x841, "ilcks.def");
     Widgets.push_back(m_luckIcon);
 
     m_manaText = new textWidget(
         7, 165, 64, 30, NULL, "tiny.fnt", font::WHITE,
-        0x842, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        0x842, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     Widgets.push_back(m_manaText);
 
     for (std::vector<widget*>::iterator current = Widgets.begin();
@@ -393,7 +404,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        AddWidget(w, -1);
+        AddWidget(w, APPEND_PRIORITY);
     }
 
     m_shown = false;
@@ -437,11 +448,12 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillKnowledge));
     m_knowledgeText->SetText(buffer);
 
-    // The seven frames run from -3 to +3, with neutral at frame 3.
     m_moraleIcon->SetIconFrame(
-        info.GetMorale(otherHero, on_cursed_ground, true) + 3);
+        info.GetMorale(otherHero, on_cursed_ground, true)
+        + MORALE_LUCK_NEUTRAL_FRAME);
     m_luckIcon->SetIconFrame(
-        info.GetLuck(otherHero, on_cursed_ground, true) + 3);
+        info.GetLuck(otherHero, on_cursed_ground, true)
+        + MORALE_LUCK_NEUTRAL_FRAME);
 
     sprintf(buffer, "%s\n%d/%d", (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             info.GetMaxMana());
@@ -510,85 +522,81 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
             0, 0, 78, 288, 0x898, "CCrPop.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_backgroundWidget);
         m_creatureIcon = new iconWidget(
-            10, 6, 58, 64, 0x899, "TwCrPort.def", 0, 0, false, 0,
-            widget::ICON_WIDGET);
+            10, 6, 58, 64, 0x899, "TwCrPort.def");
         Widgets.push_back(m_creatureIcon);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_ATTACK_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 75, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x89a, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x89a, font::LEFT_JUSTIFIED));
         m_attackText = new textWidget(
             9, 75, 60, 12, NULL, "tiny.fnt", font::WHITE,
-            0x89b, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            0x89b, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_attackText);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DEFENSE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 87, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x89c, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x89c, font::LEFT_JUSTIFIED));
         m_defenseText = new textWidget(
             9, 87, 60, 12, NULL, "tiny.fnt", font::WHITE,
-            0x89d, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            0x89d, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_defenseText);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_DAMAGE_ABBREVIATION]);
         Widgets.push_back(new textWidget(
             9, 99, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x89e, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x89e, font::LEFT_JUSTIFIED));
         m_damageText = new textWidget(
             9, 99, 60, 12, NULL, "tiny.fnt", font::WHITE,
-            0x89f, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            0x89f, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_damageText);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_HEALTH_LABEL]);
         Widgets.push_back(new textWidget(
             9, 111, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x8a0, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x8a0, font::LEFT_JUSTIFIED));
         m_healthText = new textWidget(
             9, 111, 60, 12, NULL, "tiny.fnt", font::WHITE,
-            0x8a1, font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            0x8a1, font::RIGHT_JUSTIFIED);
         Widgets.push_back(m_healthText);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_MORALE]);
         Widgets.push_back(new textWidget(
             9, 131, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x8a2, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x8a2, font::LEFT_JUSTIFIED));
         m_moraleIcon = new iconWidget(
-            47, 131, 22, 12, 0x8a3, "imrls.def", 0, 0, false, 0,
-            widget::ICON_WIDGET);
+            47, 131, 22, 12, 0x8a3, "imrls.def");
         Widgets.push_back(m_moraleIcon);
 
         sprintf(gText, "%s:", (*GameText)[GENERAL_TEXT_LUCK]);
         Widgets.push_back(new textWidget(
             9, 143, 60, 12, gText, "tiny.fnt", font::WHITE,
-            0x8a4, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            0x8a4, font::LEFT_JUSTIFIED));
         m_luckIcon = new iconWidget(
-            47, 143, 22, 12, 0x8a5, "ilcks.def", 0, 0, false, 0,
-            widget::ICON_WIDGET);
+            47, 143, 22, 12, 0x8a5, "ilcks.def");
         Widgets.push_back(m_luckIcon);
 
         m_countText = new textWidget(
             10, 8, 58, 64, NULL, "Verd10B.fnt", font::WHITE,
-            0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            0x8a6, font::RIGHT_JUSTIFIED | font::BOTTOM_JUSTIFIED);
         Widgets.push_back(m_countText);
 
         int spellX = 15;
         int spellY = 169;
-        int spellWidth = 48;
-        int spellHeight = 36;
+        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
         int spellSpacing = 38;
         for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
-                "spellint.def",
-                0, 0, false, 0, widget::ICON_WIDGET);
+                "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
             Widgets.push_back(m_spellIcons[i]);
             spellY += spellSpacing;
         }
         m_spellText = new textWidget(
-            15, 169, 48, 36, "", "tiny.fnt", font::PRIMARY,
-            0x8aa, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            15, 169, spellWidth, spellHeight, "", "tiny.fnt", font::PRIMARY,
+            0x8aa, font::CENTER_JUSTIFIED);
     } else {
         m_backgroundWidget = new bitmapBorder(
             0, 0, 78, 126, 0x898, "SpellInf.pcx", widget::BITMAP_BORDER);
@@ -596,20 +604,19 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
 
         int spellX = 15;
         int spellY = 7;
-        int spellWidth = 48;
-        int spellHeight = 36;
+        int spellWidth = ACTIVE_SPELL_ICON_WIDTH;
+        int spellHeight = ACTIVE_SPELL_ICON_HEIGHT;
         int spellSpacing = 38;
         for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
-                "spellint.def",
-                0, 0, false, 0, widget::ICON_WIDGET);
+                "spellint.def", ACTIVE_SPELL_EMPTY_FRAME);
             Widgets.push_back(m_spellIcons[i]);
             spellY += spellSpacing;
         }
         m_spellText = new textWidget(
-            15, 7, 48, 36, "", "tiny.fnt", font::PRIMARY,
-            0x8aa, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            15, 7, spellWidth, spellHeight, "", "tiny.fnt", font::PRIMARY,
+            0x8aa, font::CENTER_JUSTIFIED);
     }
 
     Widgets.push_back(m_spellText);
@@ -618,7 +625,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        AddWidget(w, -1);
+        AddWidget(w, APPEND_PRIORITY);
     }
     m_shown = false;
 }
@@ -655,7 +662,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
     m_backgroundWidget->SetPlayerPaletteColors(gamePos);
 
     if (m_viewLevel == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
-        m_creatureIcon->SetIconFrame(info.armyType + 2);
+        m_creatureIcon->SetIconFrame(info.armyType + CREATURE_PORTRAIT_FIRST_FRAME);
         const TCreatureTypeTraits& normal_traits =
             akCreatureTypeTraits[info.armyType];
 
@@ -685,11 +692,11 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
         m_healthText->SetText(buffer);
 
-        m_moraleIcon->SetIconFrame(info.GetMorale(true) + 3);
-        m_luckIcon->SetIconFrame(info.GetLuck(true) + 3);
+        m_moraleIcon->SetIconFrame(info.GetMorale(true) + MORALE_LUCK_NEUTRAL_FRAME);
+        m_luckIcon->SetIconFrame(info.GetLuck(true) + MORALE_LUCK_NEUTRAL_FRAME);
 
         sprintf(buffer, "%d",
-                info.numTroopsToShowOverride != -1
+                info.numTroopsToShowOverride != army::NO_TROOP_COUNT_OVERRIDE
                     ? info.numTroopsToShowOverride
                     : info.numTroops);
         m_countText->SetText(buffer);
@@ -699,9 +706,10 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         0, static_cast<int>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
     for (int icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
         if (spell < info.SpellInfluenceQueue.size()) {
-            m_spellIcons[icon]->SetIconFrame(info.SpellInfluenceQueue[spell] + 1);
+            m_spellIcons[icon]->SetIconFrame(
+                info.SpellInfluenceQueue[spell] + ACTIVE_SPELL_FIRST_FRAME);
         } else {
-            m_spellIcons[icon]->SetIconFrame(0);
+            m_spellIcons[icon]->SetIconFrame(ACTIVE_SPELL_EMPTY_FRAME);
         }
         ++spell;
     }

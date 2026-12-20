@@ -5,6 +5,9 @@
 
 struct _SAMPLE;  // Miles sample handle
 
+// Samples load at full volume before the sound manager applies user settings.
+#define MILES_MAX_VOLUME 127
+
 // The sample owns the audio bytes. The sound manager assigns the Miles
 // handle when it starts playback.
 struct MemorySampleStructure {

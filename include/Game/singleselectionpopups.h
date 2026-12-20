@@ -36,7 +36,7 @@ public:
     void Add(widget* w)
     {
         Widgets.push_back(w);
-        AddWidget(w, -1);
+        AddWidget(w, APPEND_PRIORITY);
     }
 
     VA(0x00575430, 0x8f)

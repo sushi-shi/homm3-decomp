@@ -81,7 +81,7 @@ static const int g_rmgLineReflectedNeighbours[2][2][kNumDirs] = {
 };
 
 DATA(0x0063ff1c)
-static const bool g_rmgLineReflections[4][2] = {
+static const bool g_rmgLineReflections[TILE_REFLECTION_COUNT][2] = {
     {false, false}, {false, true}, {true, false}, {true, true}
 };
 
@@ -178,7 +178,7 @@ void computeLineShape(
         return;
     }
     bool hasCornerVariant = traits.getNumTilesOfLineShape(LINE_SE_VARIANT) > 0;
-    for (unsigned int reflection = 0; reflection < 4; ++reflection) {
+    for (unsigned int reflection = 0; reflection < TILE_REFLECTION_COUNT; ++reflection) {
         const int* order = g_rmgLineReflectedNeighbours
             [g_rmgLineReflections[reflection][0]][g_rmgLineReflections[reflection][1]];
         if (neighbours[order[TILE_DIR_EAST]] && neighbours[order[TILE_DIR_SOUTH]]) {

@@ -75,15 +75,15 @@ public:
 // Dreamcast's older TCacheMapKey uses a member comparison.
 class t_resource_name {
 public:
-    char name[13];
+    resource::TResourceName name;
     VA(0x0055ac20, 0x20)
     DC_ADDRESS(0x122bd0, 0x28)
     OD_ADDRESS(0x63f5c0, 0x31)
     DC_LOC(121, 1)
     t_resource_name(const char* n)
     {
-        strncpy(name, n, 12);
-        name[12] = 0;
+        strncpy(name, n, sizeof(name) - 1);
+        name[sizeof(name) - 1] = 0;
     }
     operator const char*() const { return name; }
 };
@@ -1174,7 +1174,7 @@ MAC_ADDRESS(0x153258, 0x104)
 TPalette16* load_palette(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
     TPalette24 palette24(rgba);
@@ -1259,7 +1259,7 @@ MAC_ADDRESS(0x153434, 0xa8)
 TPalette24* load_palette24(const char* name, TAbstractFile& stream)
 {
     char header[24];
-    TRGBA rgba[256];
+    TRGBA rgba[PALETTE_COLOR_COUNT];
     stream.read(header, sizeof(header));
     stream.read(rgba, sizeof(rgba));
 
@@ -1651,7 +1651,7 @@ sample* find_and_load_sample(const char* name)
             fseek(file, 0, SEEK_SET);
             TAutoArrayPtr<char> data(new char[size]);
             fread(data.get(), size, 1, file);
-            result = new sample(name, data.get(), size, 0, 127, 1);
+            result = new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, 1);
         }
         catch (...) {
             fclose(file);
@@ -1676,7 +1676,7 @@ sample* find_and_load_sample(const char* name)
         }
     }
 
-    return new sample(name, data.get(), size, 0, 127, 1);
+    return new sample(name, data.get(), size, 0, MILES_MAX_VOLUME, 1);
 }
 }
 }

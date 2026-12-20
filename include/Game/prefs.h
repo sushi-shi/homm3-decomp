@@ -2,6 +2,7 @@
 #define HOMM3_PREFS_H
 
 #include "va.h"
+#include "playercount.h"
 
 // ReadPrefs clears the whole configuration before loading the registry
 // values. The options dialog and the registry reader share this record.
@@ -15,6 +16,20 @@ struct windowConfig {
     int bFullScreen;
 };
 SIZE(windowConfig, 16);
+
+enum ECombatSpeed {
+    COMBAT_SPEED_SLOW = 0,
+    COMBAT_SPEED_NORMAL,
+    COMBAT_SPEED_FAST,
+    COMBAT_SPEED_COUNT
+};
+
+enum EScrollSpeed {
+    SCROLL_SPEED_SLOW = 0,
+    SCROLL_SPEED_NORMAL,
+    SCROLL_SPEED_FAST,
+    SCROLL_SPEED_COUNT
+};
 
 struct configStruct {
     // Animation indexes this pair by whether the moving hero is human.
@@ -55,7 +70,7 @@ struct configStruct {
     char cCurRemoteReceive[13];     // RMT%sRC.BIN
     char cRemoteReceiveDiff[13];     // RMT%sRD.BIN
     char cCurRemoteSend[13];        // RMT%sSC.BIN
-    char cNetName[21];              // "Network Default Name"
+    char cNetName[kMaxPlayerNameLength + 1];  // "Network Default Name"
 };
 SIZE(configStruct, 212);
 

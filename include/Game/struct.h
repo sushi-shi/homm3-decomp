@@ -9,6 +9,10 @@
 #include "message_record.h"
 #include "videogamestate.h"
 
+// A missing map point is constructed with 0xff for each coordinate.
+// The packed result is (255, 255, -1). Gate and path searches test x.
+enum EMapCoordinate { NO_MAP_COORDINATE = 0xff };
+
 // A packed map coordinate. The DC layout (classes.csv: 4 B, three
 // members) puts x at offset 0 and BOTH y and z at offset 2 - the
 // signature of short-based bitfields, where x:10 fills the first

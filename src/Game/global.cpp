@@ -89,18 +89,19 @@ DATA(0x006782a4) signed char gSpellLimits[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 }
 
 // ShowRoute looks up the turn at each intermediate square. Rows are
 // outgoing directions, columns are incoming directions. The diagonal
-// gives the eight straight arrows. Frame 1 marks the destination.
+// gives the eight straight arrows. Route value 1 marks the destination.
+// DrawArrow subtracts one to get the sprite frame.
 //
 //                 +---> next (east, 2)
 //                 |
 //     arriving    ^     gbArrow[2][0] = 18
-//     north (0)   |     route frame = 18 + 2
+//     north (0)   |     route value = 18 + 2
 //              previous
 //
 // Every entry is the outgoing direction plus 8 times the kind of turn:
 // 0 for a left turn of 45 to 135 degrees, 1 for straight on (and for a
 // reversal), 2 for a right turn of 45 to 135 degrees.
-DATA(0x006782ac) signed char gbArrow[8][8] = {
+DATA(0x006782ac) signed char gbArrow[MAP_DIRECTION_COUNT][MAP_DIRECTION_COUNT] = {
     { 8, 0, 0, 0, 8, 16, 16, 16 },
     { 17, 9, 1, 1, 1, 9, 17, 17 },
     { 18, 18, 10, 2, 2, 2, 10, 18 },
@@ -143,7 +144,12 @@ DATA(0x0067831c) float gfSSAIArcheryMod[kNumMasteries + 1] = { 1.0f, 1.04f, 1.1f
 // -1 means no request, 100 builds everything, any other value selects
 // one building.
 DATA(0x0067832c) int giDebugBuildingToBuild = -1;
-DATA(0x00678330) unsigned char giTerrainToMusicTrack[kNumTerrainTypes] = { 8, 7, 3, 4, 5, 9, 10, 6, 2, 0 };
+DATA(0x00678330) unsigned char giTerrainToMusicTrack[kNumTerrainTypes] = {
+    AMBIENT_MUSIC_DIRT, AMBIENT_MUSIC_SAND, AMBIENT_MUSIC_GRASS,
+    AMBIENT_MUSIC_SNOW, AMBIENT_MUSIC_SWAMP, AMBIENT_MUSIC_ROUGH,
+    AMBIENT_MUSIC_UNDERGROUND, AMBIENT_MUSIC_LAVA, AMBIENT_MUSIC_WATER,
+    AMBIENT_MUSIC_UNCHANGED
+};
 // Dead in retail (never read; confirmed in Complete): Deferred drawing coordinates.
 DATA(0x0067833c) int giDeferObjDrawX = -1;
 DATA(0x00678340) int giDeferObjDrawY = -1;
@@ -192,7 +198,7 @@ DATA(0x006783d8)
 int giScreenScroll = 1;
 DATA(0x00698a1c) int gbSendMouseMoveMessages = 0;
 // Dead in retail (never read; confirmed in Complete): Map widths in tiles, S through XL.
-DATA(0x006783dc) unsigned char giMapSizes[4] = {
+DATA(0x006783dc) unsigned char giMapSizes[MAP_SIZE_COUNT] = {
     MAP_DIMENSION_SMALL, MAP_DIMENSION_MEDIUM,
     MAP_DIMENSION_LARGE, MAP_DIMENSION_EXTRA_LARGE
 };
@@ -233,7 +239,7 @@ DATA(0x006976dc) int giTCPHostStatus;
 DATA(0x006976e0) int giTCPNumPlayers;
 DATA(0x006976f0) __int64 gTownEligibleBuildMask[kNumTownTypes];
 DATA(0x00697738) int giHeroScreenSrcIndex;
-DATA(0x0069773c) int iCombatControlNetPos[2];
+DATA(0x0069773c) int iCombatControlNetPos[combatManager::NUM_SIDES];
 DATA(0x00697744) bool gbSurrenderWin;
 DATA(0x00697748) int giMonthTypeExtra;
 DATA(0x0069774c) bool gbInCampaign;
@@ -257,7 +263,7 @@ DATA(0x006983fc) int giWeekTypeExtra;
 // town claims and hero level-up dialogs.
 DATA(0x00698400) int gbInNewGameSetup;
 DATA(0x00698404) unsigned char bMusicIsLooping[60];
-DATA(0x00698444) char gLastFilename[351];
+DATA(0x00698444) char gLastFilename[GAME_PATH_SIZE];
 DATA(0x006985a3) bool gbRetreatWin;
 DATA(0x006985bc)
 palette* gPalette;

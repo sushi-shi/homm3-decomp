@@ -30,6 +30,8 @@ public:
 // player colors.
 class coloredBorderFrame : public border {
 public:
+    // The game palette marks the selected skill, bonus or reward.
+    enum { SELECTION_COLOR = 45 };
     coloredBorderFrame(int x, int y, int w, int h, int id,
                        int color_, int style);
     virtual int Main(message& msg);

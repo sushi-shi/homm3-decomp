@@ -6,6 +6,9 @@
 #include "hsv.h"
 #include "resource.h"
 
+// A pixel indexes one of 256 colors. Size below counts bytes.
+const int PALETTE_COLOR_COUNT = 256;
+
 // Lower indices encode control runs. Palette adjustments skip the
 // indices reserved by the general sprite format.
 #define GENERAL_RLE_FIRST_COLOR 10
@@ -29,7 +32,7 @@ SIZE(TRGBA, 4);
 //     Palette    R G B     R G B
 class TPalette24 : public resource {
 public:
-    enum { Size = 768 };
+    enum { Size = PALETTE_COLOR_COUNT * 3 };
 
     TPalette24();
     TPalette24(const unsigned char* data);
@@ -52,7 +55,7 @@ SIZE(TPalette24, 0x31c);
 
 class TPalette16 : public resource {
 public:
-    enum { Size = 512 };
+    enum { Size = PALETTE_COLOR_COUNT * 2 };  // Two bytes per color.
 
     TPalette16();
     TPalette16(const unsigned short* data);
@@ -81,7 +84,7 @@ public:
         blue_mask = blue;
     }
 
-    unsigned short Palette[Size / sizeof(unsigned short)];
+    unsigned short Palette[PALETTE_COLOR_COUNT];
 
 private:
     // Display masks shared by all 16-bit palettes.
