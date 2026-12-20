@@ -110,7 +110,10 @@ game_o2_mt_gr_windows_io = [
 # The sprite decoder needs the stream guard and the same ten
 # declarations, but precompiles its own standard headers: SoD puts
 # numeric_limits<unsigned char>::max after the constructors, so the
-# prefix continues through <limits>.
+# prefix continues through <limits>. dxplay has the same form: with it
+# the Chinese SoD /Od object keeps its functions in the original's order
+# (without the forced headers three of them move), and Complete's object
+# is the same either way.
 game_o2_mt_gr_windows_io_local = [
   "/nologo",
   "/c",
@@ -131,7 +134,7 @@ game_o2_mt_gr_windows_io_local = [
 # Files that do not start with the common prefix precompile their own
 # leading includes under the same /YX: the generator and object-type
 # sources from the map editor, the editors' AdvObjectTypeTraits.cpp and
-# ResourceManager.cpp, dxplay, the campaign chooser, and gzfile and
+# ResourceManager.cpp, the campaign chooser, and gzfile and
 # tiles, the two without a stream initializer. A header name in /YX would stop the files that
 # read <string> early at it. The road, river and line walkers see
 # LinePlacement.h before the STL.
@@ -881,7 +884,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "dxplay"
 module = "network"
 source = "src/Game/dxplay.cpp"
-flags = "game_o2_mt_gr_windows_local"
+flags = "game_o2_mt_gr_windows_io_local"
 
 [[unit]]
 unit = "error"
