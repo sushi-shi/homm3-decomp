@@ -941,12 +941,13 @@ docs/reference/link-layout.md.) The count does not prove the same set; the
   two missing LIBCMT members (10/8168, 176 of 178), not Victor.
 - `pixellize` (0x406630) and its worker (0x406680) form an object of
   their own that nothing calls; they import nothing new and stand in no
-  member. 0x40f944 is retail's `victorDecodeRleBytes` (0x604510, the same
+  member. 0x40f944 is retail's `unpackpcx_` (0x604510, the same
   assembly; stdcall there, cdecl in retail). repfiles98 keeps all four PCX
-  kernels (0x40f864 = `victorConvertRgbPlanesToBgr`, 0x40f89c a nibble
-  unpacker without a retail body, 0x40f8d8 = `victorUnpackFourPlanes`,
-  0x40f944) inside its PCX object, between `pcxinfo` and `savepcx`; retail
-  orders the three it keeps the other way round.
+  kernels (0x40f864 = `victorConvertRgbPlanesToBgr`, 0x40f89c =
+  `expand4to8`, a nibble unpacker without a retail body of its own,
+  0x40f8d8 = `conv4to8_`, 0x40f944) inside its PCX object, between
+  `pcxinfo` and `savepcx`; retail orders the three it keeps the other way
+  round.
 
 ## Primary Victor sources (lane VX, 2026-12-07)
 
@@ -1944,7 +1945,8 @@ What follows for the sources:
   member's names give retail's 488 bytes as they are. The TIFF member's
   gave 140, with four bytes ahead of the strips' block;
   `g_victorTiffPageIndex` (for `g_victorTiffPage`) is a name chosen to fit
-  and marked so.
+  and marked so. (The page index and count are now the two fields of
+  `g_victorTiffPageData`.)
 
 h3ccmped, full builds before and after: `bss-size` 128 to 0,
 `section-sizes` 240 to 112, `bss-misplaced` 113 (none of it Victor's),
@@ -1976,10 +1978,10 @@ different offsets in the linked image.
 | 0x7358c0 | victorPrintImage | 1268 | 69 |
 | 0x7363f0 | victorSetupDiffusion | 63 | 1 |
 | 0x736f30 | victorJpegGetBits | 296 | 26 |
-| 0x737e60 | victorJpegPutBits | 218 | 17 |
+| 0x737e60 | outBits | 218 | 17 |
 | 0x739750 | `GetMoreData` | 155 | 16 |
 | 0x7416c0 | resize | 492 | 14 |
-| 0x741ce0 | victorBuildScaleMap | 147 | 1 |
+| 0x741ce0 | generate_ftable | 147 | 1 |
 | 0x741d80 | victorImageAreasOverlap | 124 | 0 |
 
 The 1991 PRTIMAGE.C groups the dimensions and scratch count before the
@@ -2054,9 +2056,9 @@ the addends. A linked address can still differ if its data moved.
 | SoD address | Function | Bytes | Fields |
 | --- | --- | ---: | ---: |
 | 0x732c40 | `viewimageex` | 730 | 18 |
-| 0x738080 | `victorJpegScaleQuantTable` | 117 | 0 |
+| 0x738080 | `DivQTab` | 117 | 0 |
 | 0x738b80 | `BuildHuffTable` | 436 | 0 |
-| 0x738d40 | `victorJpegWriteHeaders` | 1096 | 51 |
+| 0x738d40 | `write_jpeg_header` | 1096 | 51 |
 | 0x739190 | `InitMcuInfo` | 738 | 45 |
 | 0x73aca0 | `WriteTif` | 2562 | 135 |
 

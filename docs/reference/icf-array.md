@@ -1241,10 +1241,11 @@ Also apply `drop` to section 16 of `victor.lib(savetif.obj)` in
 the replay. In the 4.11 DLL two separate row coders contain the run
 loop at 0x411a11 and 0x411b2d. The Chinese strip writer contains both
 loops at 0x73b141 and 0x73b471. Only 14 nops separate its end from
-`victorTiffPutBits` at 0x73b6b0. VC5 retains an extra copy of
-`victorTiffPutRun` in our object. A local macro probe removed it but
-left the entire Group 4 row coder out of line. Keep that probe out of
-the source.
+`outBits` at 0x73b6b0. VC5 retained an extra copy of the run writer,
+then the function `victorTiffPutRun`, in our object. A local macro
+probe removed it but left the entire Group 4 row coder out of line.
+The run writer is now the `VICTOR_TIFF_PUT_RUN` macro, which leaves no
+extra copy (victor-library.md, "TIFF strip writer and bit output").
 
 Use the [seven choices](#reading-the-original-callers) on the campaign
 class order with the provisional newgame method. With section 16
