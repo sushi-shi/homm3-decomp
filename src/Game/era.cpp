@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_mortality.h"
 #include "era_magic.h"
 #include "era_ranks.h"
@@ -193,6 +194,15 @@ void beginScenario(bool loading)
             report("Campaign portrait unavailable. Keeping the original portraits.");
         }
     }
+}
+
+bool generatedMap()
+{
+    if (gbInCampaign)
+        return false;
+    // The scenario selector uses this directory for new and saved random
+    // maps. Keep the same distinction when restoring a saved campaign.
+    return stricmp(gpGame->sSetup.m_path, "random_maps") == 0;
 }
 
 bool raiseOwnDead() { return g_rules.raiseOwnDead != 0; }

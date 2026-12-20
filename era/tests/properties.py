@@ -763,7 +763,9 @@ def hero_meetings(vm, ref, rng, cases):
     multiplier = int(re.search(r"VRy2:\*(\d+) \*y1;", ref.script(exchange))[1])
     budget = int(re.search(r"VRy10:S(\d+);", ref.script(army))[1])
     assert "VR(coef:y):S(diff) -1;" in ref.script(upgrades)
+    assert "UN:P764/(FALSE)" in ref.script("es")
     with vm.profile(exchange, upgrades, army):
+        assert not vm.send("StartingArmy", records["StartingArmy"]()).budget
         for i in range(cases):
             e = records["LevelUp"](scholar=i % 4, level=rng.randint(1, 74))
             bank = vm.send("LevelUp", e, extra=-1).lessons
@@ -781,7 +783,7 @@ def hero_meetings(vm, ref, rng, cases):
             assert r.upgrade == (1 if 1 in e.offers else -1)
             if r.upgrade >= 0:
                 assert r.percent == (90 + e.difficulty * 10 - e.discount if e.human else 0)
-            e = records["StartingArmy"](ability=1, subject=8, tier=4,
+            e = records["StartingArmy"](ability=1, subject=8, tier=4, generated=1,
                                        aid=i % 2, artillery=i // 2 % 2, siege=i // 4 % 2)
             defaults = records["StartingArmyResult"]()
             defaults.creatures[:] = (0, 2, 4)

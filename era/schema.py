@@ -280,7 +280,7 @@ event("ExternalUpgrade", dict(creature=creatureId, upgrade=creatureId,
       dict(upgrade=creatureId, percent=Range(0, 300)))
 event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
                            tier=integer, siege=mastery, artillery=mastery, aid=mastery,
-                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer),
+                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer, generated=bool),
       dict(creatures=Array(creatureId, 3), machines=Array(bool, 3), budget=amount))
 event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount, second=Range(0, 32767),
                          third=Range(0, 32767)), dict(counts=Array(amount, 3)))

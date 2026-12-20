@@ -745,6 +745,11 @@ static void checkMonsters()
           who->heroArmy.numTroops[5] == 3 && !shop.offer(who, false), "free AI upgrade, once per stack");
     who->hero_class = eClassCleric;
     who->SSLevel[eSecSkillFirstAid] = eMasteryBasic;
+    strcpy(gpGame->sSetup.m_path, "Maps");
+    Era::prepareArmy(who, false);
+    check(who->heroArmy.armies[1] == eCreatureRogue && !who->IsWieldingArtifact(eArtifactFirstAidTent),
+          "starting army respects the author's setup");
+    strcpy(gpGame->sSetup.m_path, "Random_Maps");
     Era::prepareArmy(who, false);
     check(who->heroArmy.armies[0] == eCreaturePikeman &&
           who->heroArmy.numTroops[1] > 0 && who->heroArmy.numTroops[2] > 0 &&
@@ -757,6 +762,7 @@ static void checkMonsters()
     who->heroArmy.Initialize();
     Era::prepareArmy(who, true);
     check(!who->heroArmy.HasCreatures(), "no immediate refill for a fleeing hero");
+    strcpy(gpGame->sSetup.m_path, "Maps");
     who->playerOwner = 5;
 
     type_point point(1, 1, 0);

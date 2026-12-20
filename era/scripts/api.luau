@@ -944,6 +944,7 @@ export type StartingArmy = {
     read tavern: boolean,
     read day: number,
     read returnDay: number,
+    read generated: boolean,
 }
 
 export type StartingArmyResult = {

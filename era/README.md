@@ -141,9 +141,10 @@ resources in Data. The game keeps its existing portraits when unavailable.
 
 The original 2.306 script often makes more specific choices than its
 tooltip. Balanced Starting Army starts with 4,000 fight value before
-machines and processes owned heroes even on authored maps. The Halfling
+machines. Its shared startup rule selects maps in `random_maps` and
+leaves authored and campaign armies unchanged. The Halfling
 script comments out the test for incapacitation. This port follows those
-two script bodies. It keeps generated monster stacks in the map's
+two rules. It keeps generated monster stacks in the map's
 representable range of 1 to 4,095. Size-limited Cities credits excess AI
 recruits to Peons when both are active, fixing a self-comparison and a
 stale income key. A released stack grants the stated experience even if

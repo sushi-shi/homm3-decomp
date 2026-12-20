@@ -10,6 +10,7 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "era_options.h"
 #include "era_classes.h"
 #include "creaturetype.h"
 #include "era_creatures.h"
@@ -77,7 +78,7 @@ void prepareArmy(hero* who, bool tavern)
     StartingArmy e = { a.m_type, a.m_subject, a.m_type == eHeroAbilityCreatureUpgrade ? type : -1,
         tier, who->SSLevel[eSecSkillSiegeBallistics], who->SSLevel[eSecSkillBattlefieldBallistics],
         who->SSLevel[eSecSkillFirstAid], false, tavern, gpGame->get_current_turn(),
-        read(TavernReturn, who->id) };
+        read(TavernReturn, who->id), generatedMap() };
     StartingArmyResult r = {0};
     for (int i = 0; i < 3; ++i)
         r.creatures[i] = gDwellingType[int(who->hero_class) / 2][i];

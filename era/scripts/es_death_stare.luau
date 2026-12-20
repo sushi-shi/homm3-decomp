@@ -1,6 +1,7 @@
 --!strict
 -- ERA Scripts 995
 local api = require("./api")
+local es = require("./es")
 local c = require("./ids").creature
 local format = require("./messages").format
 local text = require("./english").es995
@@ -13,7 +14,7 @@ end
 local function aim(e: api.StackAction, r: api.StackActionResult)
     if e.creature ~= c.mightyGorgon or not e.alternate or e.computer or not e.enemy
         or not e.living or e.machine or e.tier < 0 or e.tier > 6 or e.targetHp <= 0
-        or e.distance > e.speed + 1 or (e.target >= c.commanderFirstA and e.target <= c.commanderLastD)
+        or e.distance > e.speed + 1 or not es.normalCreature(e.target)
         or (e.tier == 6 and e.bloodDragon > 0 and e.fight >= e.bloodDragon) then return end
     local hit = math.min(2147483647, e.targetHp * intensity[e.tier+1] * e.count // 10)
     local kills = e.number - math.ceil(math.max(0, e.remaining - hit) / e.targetHp)

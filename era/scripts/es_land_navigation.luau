@@ -1,6 +1,7 @@
 --!strict
 -- ERA Scripts 773, including the surface check in ES_773_Initialization.
 local api = require("./api")
+local es = require("./es")
 local ids = require("./ids")
 local skill, item, spell = ids.skill, ids.artifact, ids.spell
 local text = require("./english").es773
@@ -13,7 +14,7 @@ local function travel(e: api.Navigation, r: api.NavigationResult)
 end
 
 local function prepare(e: api.MapRules, r: api.MapRulesResult)
-    if e.surface == 0 or e.water * 100 // e.surface >= 15 then return end
+    if not es.landMode(e.surface, e.water) then return end
     r.land = true
     r.logisticsText = text.logSpec
     r.disableSkills[skill.navigation] = true

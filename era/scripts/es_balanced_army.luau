@@ -9,7 +9,7 @@ local neutral: {[number]: number} = {
 local elemental: {[number]: number} = {[114]=129, [113]=125, [120]=121}
 
 local function roster(e: api.StartingArmy, r: api.StartingArmyResult)
-    if e.tavern and e.returnDay > e.day then return end
+    if not e.generated or (e.tavern and e.returnDay > e.day) then return end
     local mon = if e.ability == 6 then e.result elseif e.ability == 1 or e.ability == 4 then e.subject else -1
     if mon >= 0 and (mon < c.catapult or mon > 149) and e.tier >= 0 and e.tier < 6 then
         if mon < 112 and e.tier > 2 then mon = bit32.bor(mon, 1) end
