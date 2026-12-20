@@ -10,6 +10,7 @@ struct EditDialogResult;
 struct Henchman;
 enum TrainerOption { Coordinates, ShowEvents, Passability, Builder, Scanner, Multicast };
 void startTrainer(bool active,bool hints);
+bool trainerShortcut(unsigned key);
 bool trainingOption(TrainerOption option);
 int currentTool();
 void tileHint(int x,int y,int z);

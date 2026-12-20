@@ -26,6 +26,8 @@
 #include "era_ranks.h"
 #include "findpath.h"
 #include "adventuremapwindow.h"
+#include "combatwindow.h"
+#include "remote.h"
 #include "era_editor.h"
 #include "era_trainer.h"
 #include "era_options.h"
@@ -254,6 +256,26 @@ static bool surrenderPanel(combatManager& battle)
     e.available=gpGame->player[battle.iPlayer[side]].resources[GOLD];
     e.cost=battle.Heroes[1-side] ? battle.get_surrender_cost() : -1;
     return panel(e);
+}
+
+// Windows sends Alt combinations as system keys. Only claim shortcuts
+// belonging to the current screen. In particular, keep the system menu
+// on Alt+Space outside a local battle with group orders enabled.
+bool altShortcut(unsigned key)
+{
+    if (!gpWindowManager || !gpWindowManager->lastActive || !handles(onScreenInput))
+        return false;
+    heroWindow* top = gpWindowManager->lastActive;
+    if (gpAdvManager && top == gpAdvManager->advWindow)
+        return gpCurPlayer && gpCurPlayer->IsLocalHuman() && gpAdvManager->advWindow->chatEdit &&
+               !gpAdvManager->advWindow->chatEdit->focus && trainerShortcut(key);
+    if (gpCombatManager && top == gpCombatManager->mainWindow &&
+        (key == 'W' || key == 'D' || key == VK_SPACE) && handles(onGroupOrder)) {
+        combatManager& battle = *gpCombatManager;
+        return unsigned(battle.currControl) < 2 && battle.IsLocalHuman[battle.currControl] &&
+               (!battle.mainWindow->m_chatEdit || !battle.mainWindow->m_chatEdit->focus);
+    }
+    return false;
 }
 
 bool screenInput(Screen screen, const message& msg, hero* selected, const type_point* pointer,bool* quickLoad)

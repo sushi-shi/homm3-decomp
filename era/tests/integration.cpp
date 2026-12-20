@@ -3894,6 +3894,15 @@ static void checkTrainer()
     h->heroArmy.Add(eCreaturePikeman,3,0);
     Era::startTrainer(true,false);
     Era::EditDialogResult r={0};
+    check(Era::trainerShortcut(VK_F2) && !Era::trainerShortcut('1') &&
+          !Era::trainerShortcut(VK_F4) && !Era::trainerShortcut(VK_TAB),
+          "Alt+F2 opens the roster without taking Windows or scanner shortcuts");
+    r.command=Era::EditScanner;
+    check(Era::trainerAction(h,NULL,NULL,r,false) && Era::trainerShortcut('0') &&
+          Era::trainerShortcut('9') && Era::trainerShortcut(0xc0) && !Era::trainerShortcut('W'),
+          "An active scanner takes the number row and tilde");
+    check(Era::trainerAction(h,NULL,NULL,r,false) && !Era::trainerShortcut('1') &&
+          !Era::trainerShortcut(0xc0),"Closing the scanner returns its Alt shortcuts");
     r.command=Era::EditCoordinates;
     check(Era::trainerAction(h,NULL,NULL,r,false) && Era::trainingOption(Era::Coordinates),
           "enable trainer coordinates");
@@ -3976,6 +3985,7 @@ static void checkTrainer()
     }
     h->playerOwner=-1;
     Era::startTrainer(false,false);
+    check(!Era::trainerShortcut(VK_F2),"Disabling TrainerX releases Alt+F2");
 }
 
 static void checkMixed()

@@ -11,6 +11,7 @@
 
 #include "exec.h"
 #include "era_profile.h"
+#include "era_input.h"
 #include "forcefeedback.h"
 #include "game.h"
 #include "inputmgr.h"
@@ -155,6 +156,11 @@ static LRESULT CALLBACK AppWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lP
             srand(GameTime::Get());
             GdiSetBatchLimit(1);
             return 0;
+        case WM_SYSKEYDOWN:
+            if ((lParam & (1L << 29)) && Era::altShortcut(wParam) &&
+                KeyboardMessageHandler(hwnd, WM_KEYDOWN, wParam, lParam) == 0)
+                return 0;
+            break;
         case WM_KEYDOWN:
         case WM_KEYUP:
             if (KeyboardMessageHandler(hwnd, msg, wParam, lParam) == 0)

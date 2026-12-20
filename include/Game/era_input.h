@@ -14,6 +14,7 @@ enum Screen {
     AdventureScreen, BattleScreen, HeroScreen, MeetingScreen, TownScreen,
     RecruitScreen, HallScreen, KingdomScreen
 };
+bool altShortcut(unsigned key);
 bool screenInput(Screen screen, const message& msg, hero* selected = 0,
                  const type_point* pointer = 0, bool* quickLoad = 0);
 bool quickHeroScreen(hero* who);

@@ -53,6 +53,14 @@ void startTrainer(bool active,bool hints)
     s_coordinates=mode ? mode>0 : hints;
 }
 
+bool trainerShortcut(unsigned key)
+{
+    // Alt+F2 opens the roster. The scanner also owns the number row
+    // and the key to its left (VK_OEM_3 in newer Windows headers).
+    return s_trainer && (key == VK_F2 || (trainingOption(Scanner) &&
+            ((key >= '0' && key <= '9') || key == 0xc0)));
+}
+
 bool trainingOption(TrainerOption option)
 {
     if (option==Coordinates)
