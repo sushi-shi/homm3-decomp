@@ -182,7 +182,7 @@ Mods/WoG Scripts/Data/s/38 wog - first money.erm	82c5a2525a8625133dc576a3cedffad
 Mods/WoG Scripts/Data/s/39 wog - hero specialization boost.erm	9a1683a2716cfcbf0d9ca901321c4977d8ce5d62	pending	-	-
 Mods/WoG Scripts/Data/s/4 wog - summon elementals.erm	e9be55467c2777d55de640f2d8247d72cfd8009f	ported	wog_summon_elementals	-
 Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4eef68bd16d20	ported	wog_karmic_battles	Uses legal unoccupied hexes, with stock fallback for unavailable creatures.
-Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	pending	-	-
+Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	ported	wog_rebalanced_factions	-
 Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	ported	wog_mithril	-
 Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
 Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	ported	wog_cards_of_prophecy	-

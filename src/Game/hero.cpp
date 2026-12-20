@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_balance.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -1180,7 +1181,7 @@ const char* hero::get_biography() const
     }
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
-        return gHeroBio[id];
+        return Era::biography(id,gHeroBio[id]);
     return name;
 }
 
@@ -3080,6 +3081,9 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     break;
                 }
                 if (!rightMouse && holding_artifact.type == eArtifactNone && Era::assassinOrders(g_currentHero))
+                    break;
+                if (rightMouse && holding_artifact.type == eArtifactNone && Era::balancedHint(g_currentHero->id,
+                        (msg.qualifier & MESSAGE_MODIFIER_CONTROL_KEYS) != 0))
                     break;
                 if (rightMouse && holding_artifact.type == eArtifactNone && Era::achievements(g_currentHero))
                     break;

@@ -2793,6 +2793,49 @@ def neutral_city(vm, ref, rng, cases):
             assert changed.unit[:] == [{118:138,112:140,115:164}.get(u,u) for u in original]
 
 
+def faction_balance(vm, ref, rng, cases):
+    script = ref.script("wog_rebalanced_factions")
+    recruit = re.findall(r"!!HE(\d+):H(\d)/(-?\d+)/(\d+)/(\d+);", script)
+    assert len({int(h) for h,*_ in recruit}) == 31
+    primaries = re.findall(r"!!HE(\d+):F(\d)/(\d)/(\d)/(\d);", script)
+    bonuses = re.findall(r"!!HE(\d+):Y(\d+)/(\d+)/999/2;",script)
+    with vm.profile("wog_rebalanced_factions"):
+        for h,idx,u,lo,hi in recruit:
+            e = records["Recruits"](hero=int(h))
+            r = vm.send("Recruits",e)
+            assert [r.unit[int(idx)],r.low[int(idx)],r.high[int(idx)]] == list(map(int,(u,lo,hi)))
+        for h,*stats in primaries:
+            e = records["HeroStart"](hero=int(h))
+            assert vm.send("HeroStart",e).primary[:] == list(map(int,stats))
+        for h,kind,amount in bonuses:
+            e = records["LegacyBonus"](hero=int(h))
+            property_name = {"7":"mana","9":"experience","21":"gold","65":"movement"}[kind]
+            assert getattr(vm.send("LegacyBonus",e),property_name) == int(amount)
+        for t in (1,14,15,16,21,22,23,100):
+            result=vm.send("Mature",records["Mature"](day=t),unit=-1)
+            assert (result.unit,result.stage,result.hp,result.gold) == (109,(t>=15)+(t>=22),20,25)
+        for _ in range(cases):
+            e=records["HeroStart"](hero=rng.randrange(16,32), random=rng.randint(0,1))
+            r=records["HeroStartResult"]()
+            units=[rng.choice([16,17,18,19,-1]) for _ in range(7)]
+            r.unit[:]=units
+            r.count[:]=[2]*7
+            r=vm.send("HeroStart",e,r)
+            for i, unit in enumerate(units):
+                expected = (unit,2)
+                if e.random and unit==16: expected = (17 if e.hero==17 else 14,5)
+                if e.random and unit==18: expected = (14,10)
+                assert (r.unit[i],r.count[i]) == expected
+        for h in range(156):
+            e=records["HeroNote"](hero=h)
+            e.policy.specialty = h%2
+            assert vm.send("HeroNote",e).notice
+    with vm.profile("wog_rebalanced_factions 1"):
+        e=records["Recruits"](hero=34)
+        assert not vm.send("Recruits",e).high[2]
+        assert not vm.send("HeroNote",records["HeroNote"](hero=3)).notice
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2865,6 +2908,7 @@ def main():
         caves(vm,ref,rng,args.cases)
         mithril(vm, ref, rng, args.cases)
         neutral_city(vm, ref, rng, args.cases)
+        faction_balance(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

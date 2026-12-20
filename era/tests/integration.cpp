@@ -2573,6 +2573,7 @@ static void checkNeutralTown()
           "messengers use creature table peers and retain distinct flight rules");
     check(akHeroSpecificAbilities[eHeroKalt].m_skill == eSecSkillLearning &&
           akHeroSpecificAbilities[eHeroPasis].m_subject == eCreatureWerewolf,"neutral town hero specialties");
+    Era::mature(1);
     THeroTraits row = akHeroTraits[eHeroFiur];
     Era::recruitTable(eHeroFiur,row);
     check(row.m_1stStack == eCreatureHalfling && row.m_1stStackLow == 30 &&
@@ -2615,6 +2616,35 @@ static void checkNeutralTown()
           home.population[0]==14 && map.Objects[id].get_trigger()==type_point(13,25,0) &&
           beside->Passable && !beside->IsBlocked,"swap dwelling without cutting off adjacent passage");
     map.Sprites.clear();
+}
+
+static void checkBalance()
+{
+    check(!Era::neutralTown() && gDwellingType[eTownConflux][0]==eCreaturePixie,
+          "previous roster cleared before balance profile");
+    check(Era::freePromotion(eCreatureCrystalDragon) &&
+          Era::hillFort(eCreatureCrystalDragon) == eCreatureFaerieDragon &&
+          Era::hillFort(eCreatureRustDragon) == eCreatureCrystalDragon, "free dragon cycle");
+    check(akHeroSpecificAbilities[eHeroThant].m_type == eHeroAbilityCreatureUpgrade &&
+          akHeroSpecificAbilities[eHeroThant].m_upgradeResult==eCreatureSkeletonWarrior,
+          "Thant upgrades skeletons");
+    check(akCreatureTypeTraits[eCreatureMagog].attributes & creatureTwoAttacks,
+          "Magog gains a second attack");
+    const TCreatureTypeTraits& wyvern = akCreatureTypeTraits[eCreatureWyvernMonarch];
+    int hp = wyvern.hitPoints, cost = wyvern.cost[GOLD];
+    Era::mature(14);
+    check(wyvern.hitPoints == hp, "Wyvern Monarch original health for two weeks");
+    Era::mature(15);
+    Era::mature(21);
+    check(wyvern.hitPoints == hp+20 && wyvern.cost[GOLD] == cost+25, "first Wyvern maturation");
+    Era::mature(22);
+    Era::mature(71);
+    check(wyvern.hitPoints == hp+40 && wyvern.cost[GOLD] == cost+50, "second Wyvern maturation only once");
+    THeroTraits row = akHeroTraits[eHeroStraker];
+    Era::recruitTable(eHeroStraker,row);
+    check(row.m_1stStack == eCreatureZombieLord && row.m_2ndStackLow == 4 && row.m_3rdStackHigh == 5,
+          "Straker recruits Zombies");
+    check(strstr(Era::biography(eHeroInteus,""),"Inteus") != NULL,"alternate biography");
 }
 
 #include "profiles.h"
@@ -2752,6 +2782,7 @@ int __cdecl main(int argc, char** argv)
     check(Era::artifactInfo() && Era::singleSlot() && Era::tavernPreview(), "interface flags");
 
     if (data) testProfile("wog_neutral_town\n",checkNeutralTown);
+    if (data) testProfile("wog_rebalanced_factions\n",checkBalance);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

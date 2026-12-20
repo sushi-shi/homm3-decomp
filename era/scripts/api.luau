@@ -3417,6 +3417,16 @@ export type MatureResult = {
     stage: number,
 }
 
+export type HeroNote = {
+    read hero: number,
+    read policy: FactionPolicy,
+}
+
+export type HeroNoteResult = {
+    biography: string,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3613,6 +3623,7 @@ export type Handlers = {
     onLegacyBonus: ((event: LegacyBonus, result: LegacyBonusResult, setting: number) -> ())?,
     onSettlement: ((event: Settlement, result: SettlementResult, setting: number) -> ())?,
     onMature: ((event: Mature, result: MatureResult, setting: number) -> ())?,
+    onHeroNote: ((event: HeroNote, result: HeroNoteResult, setting: number) -> ())?,
 }
 
 return {}

@@ -35,6 +35,8 @@ extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
 static FactionPolicy s_policy;
 static THeroSpecificAbility s_original[kNumHeroes];
 static ChampionResult s_heroes[kNumHeroes];
+static HeroNoteResult s_notes[kNumHeroes];
+static bool s_playing;
 
 const FactionPolicy& factionPolicy()
 {
@@ -44,6 +46,7 @@ const FactionPolicy& factionPolicy()
 static bool allowed(const ChampionResult& r)
 {
     switch (r.kind) {
+    case -1: return r.title[0] != 0;
     case eHeroAbilitySecondarySkill: return unsigned(r.target) < kNumSecSkills;
     case eHeroAbilityCreature:
     case eHeroAbilityCreatureUniversal:
@@ -59,12 +62,35 @@ static bool allowed(const ChampionResult& r)
     }
 }
 
+const char* biography(int id, const char* original)
+{
+    if (handles(onHeroNote) && unsigned(id)<kNumHeroes && s_notes[id].biography[0])
+        return s_notes[id].biography;
+    return original;
+}
+
+bool balancedHint(int id, bool control)
+{
+    if (!handles(onHeroNote) || unsigned(id)>=kNumHeroes || !s_notes[id].notice[0] ||
+        (!control && handles(onAchievement)))
+        return false;
+    NormalDialog(s_notes[id].notice,NORMAL_DIALOG_POPUP,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    return true;
+}
+
 void configureBalance()
 {
     FactionSetup e = { unitAvailable(eCreatureWerewolf) };
     FactionSetupResult r = {0};
     emit(e,r);
     s_policy = r.options;
+    if (handles(onHeroNote))
+        for (int id=0; id<kNumHeroes; ++id) {
+            HeroNote note = {id};
+            note.policy = s_policy;
+            memset(&s_notes[id],0,sizeof(HeroNoteResult));
+            emit(note,s_notes[id]);
+        }
     if (!handles(onChampion))
         return;
     memcpy(s_original,g_heroSpecificAbilitiesImp,sizeof(s_original));
@@ -97,6 +123,7 @@ void restoreBalance()
 {
     if (handles(onChampion))
         memcpy(g_heroSpecificAbilitiesImp,s_original,sizeof(s_original));
+    s_playing = false;
     memset(&s_policy,0,sizeof(s_policy));
 }
 
@@ -104,7 +131,7 @@ void restoreBalance()
 // later changes to a local row so reloading never accumulates bonuses.
 void recruitTable(int id, THeroTraits& t)
 {
-    if (!handles(onRecruits))
+    if (!s_playing || !handles(onRecruits))
         return;
     Recruits e = {id};
     e.policy = s_policy;
@@ -180,6 +207,7 @@ static void prepareHero(hero* who, int id)
 
 void startHeroes()
 {
+    s_playing = true;
     if (handles(onHeroStart))
         for (int i=0; i<kNumHeroes; ++i)
             if (gpGame->GetHero(i)->id == i)
@@ -216,6 +244,7 @@ void mature(int day)
         s_stage = 0;
         return;
     }
+    s_playing = true;
     if (!handles(onMature))
         return;
     Mature e = {day,s_stage};

@@ -854,6 +854,9 @@ event("Mature",dict(day=integer, last=integer, policy=policy),
       dict(unit=creatureId, gold=amount, hp=amount, stage=Range(0,100)))
 
 
+event("HeroNote",dict(hero=Range(0,155), policy=policy),dict(biography=Text(640), notice=Text(720)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

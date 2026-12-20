@@ -10,6 +10,8 @@ const FactionPolicy& factionPolicy();
 void configureBalance();
 void restoreBalance();
 void startHeroes();
+const char* biography(int id, const char* original);
+bool balancedHint(int id, bool control);
 void blessings(hero* who);
 void mature(int stage);
 void recruitTable(int id, THeroTraits& traits);

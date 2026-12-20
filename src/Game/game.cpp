@@ -5990,6 +5990,9 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                 || armyType == ability.m_upgradeAlternateSubject
                 || armyType == get_upgraded_creature_type(ability.m_upgradeAlternateSubject))
                 UpgradeToType = ability.m_upgradeResult;
+            if (UpgradeToType == armyType || (UpgradeToType != eCreatureNone &&
+                get_upgraded_creature_type(UpgradeToType) == armyType))
+                UpgradeToType = eCreatureNone;
         }
     }
 

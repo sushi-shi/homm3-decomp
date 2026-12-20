@@ -179,6 +179,10 @@ leaving room for a full save name and extension.
   stat adjustment per battle. `wog_hourglass` lets an attacking player
   summon Asmodeus when a corresponding campaign hero is unavailable for
   recruitment. His portrait falls back to Xeron.
+- `wog_rebalanced_factions` defaults to 7. Add 1 for creature changes,
+  2 for hero specialties, blessings and starting skills and 4 for starting
+  armies and tavern recruits. Right-click a hero portrait to see the changes
+  for that hero. Use Ctrl-right-click when achievements are enabled.
 - `wog_neutral_town` uses the WoG creature archive to turn Conflux into
   a neutral faction. Existing Conflux heroes change specialties and their
   recruits change. External dwellings keep the entrance, former ownership
