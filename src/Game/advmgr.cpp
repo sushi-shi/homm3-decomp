@@ -8799,7 +8799,7 @@ OD_ADDRESS(0x4417f0, 0x21e)
 DC_LOC(11362, 74)
 bool advManager::DoSystemOptions()
 {
-    int returnCommand = -1;
+    int returnCommand = NO_GAME_COMMAND;
     TrimLoopingSounds(DEFAULT_SOUND_CACHE_LIMIT);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
@@ -8817,7 +8817,7 @@ bool advManager::DoSystemOptions()
         returnCommand = gpWindowManager->dialogReturn;
         NormalDialog((*GameText)[GENERAL_TEXT_RESTART_GAME_PROMPT], NORMAL_DIALOG_YESNO);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
-            returnCommand = -1;
+            returnCommand = NO_GAME_COMMAND;
             break;
         }
         break;
@@ -8850,7 +8850,7 @@ bool advManager::DoSystemOptions()
     if (bSaveMobile)
         MobilizeCurrHero();
 
-    if (returnCommand != -1) {
+    if (returnCommand != NO_GAME_COMMAND) {
         gGameCommand = returnCommand;
         return true;
     }

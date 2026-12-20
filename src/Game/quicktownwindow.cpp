@@ -202,7 +202,8 @@ void TQuickTownWindow::initialize_army_display(
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 13,
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 13,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
                         NO_WIDGET_ID, font::CENTER_JUSTIFIED));
                 } else {
@@ -211,7 +212,8 @@ void TQuickTownWindow::initialize_army_display(
                                   << std::ends;
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 13,
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 13,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }
