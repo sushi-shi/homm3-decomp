@@ -27,6 +27,11 @@ DATA(0x006968a6) static const unsigned char kGeneralRLEOpaqueRunCode =
 DATA(0x006968b0) static const unsigned int kGeneralRLEMaxRunLength =
     std::numeric_limits<unsigned char>::max() + 1;
 
+// A packed run stores the code in the high three bits and length - 1
+// in the low five. General RLE uses a whole byte for each.
+const int kPackedLengthBits = 5;
+const int kPackedLengthMask = ePackedRleMaxRunLength - 1;
+
 // Offsets are measured in bytes from the start of the encoded map.
 typedef unsigned int TGeneralRLEOffset;
 typedef unsigned short TTilesetRLEOffset;
@@ -376,8 +381,8 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
         unsigned char code;
         unsigned int runLength;
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             ++src;
             if (skipped + runLength > static_cast<unsigned int>(x)) {
                 if (code == ePackedRleLiteral)
@@ -403,8 +408,8 @@ CSpriteFrame::TPixel CSpriteFrame::GetPixel(int x, int y) const
         unsigned char code;
         unsigned int runLength;
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             ++src;
             if (skipped + runLength > static_cast<unsigned int>(x)) {
                 if (code == ePackedRleLiteral)
@@ -539,7 +544,8 @@ void CSpriteFrame::EncodeGeneral()
     unsigned int linesToGo = CroppedHeight;
     do {
         newDataSize += 2;
-        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
+        unsigned char code =
+            source[0] < GENERAL_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
         unsigned int run = 0;
         int x = 1;
         for (;;) {
@@ -548,7 +554,8 @@ void CSpriteFrame::EncodeGeneral()
                 ++newDataSize;
             if (x >= CroppedWidth)
                 break;
-            unsigned char nextCode = source[x] < 10 ? source[x] : kOpaqueRunCode;
+            unsigned char nextCode =
+                source[x] < GENERAL_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
             if (nextCode != code || run == kMaxRunLength) {
                 newDataSize += 2;
                 code = nextCode;
@@ -566,7 +573,8 @@ void CSpriteFrame::EncodeGeneral()
     linesToGo = CroppedHeight;
     do {
         *pLineOffset++ = curOffset;
-        unsigned char code = source[0] < 10 ? source[0] : kOpaqueRunCode;
+        unsigned char code =
+            source[0] < GENERAL_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
         newMap[curOffset++] = code;
         unsigned char* runLength = newMap + curOffset++;
         unsigned int run = 0;
@@ -577,7 +585,8 @@ void CSpriteFrame::EncodeGeneral()
                 newMap[curOffset++] = source[x - 1];
             if (x >= CroppedWidth)
                 break;
-            unsigned char nextCode = source[x] < 10 ? source[x] : kOpaqueRunCode;
+            unsigned char nextCode =
+                source[x] < GENERAL_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
             if (nextCode != code || run == kMaxRunLength) {
                 *runLength = static_cast<unsigned char>(run - 1);
                 code = nextCode;
@@ -607,7 +616,7 @@ void CSpriteFrame::EncodeTileset()
 
     bool hasControlPixels = false;
     for (int i = 0; i < DataSize; ++i) {
-        if (map[i] < 5) {
+        if (map[i] < TILESET_RLE_FIRST_COLOR) {
             hasControlPixels = true;
             break;
         }
@@ -620,7 +629,8 @@ void CSpriteFrame::EncodeTileset()
         unsigned int linesToGo = CroppedHeight;
         do {
             ++newDataSize;
-            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
+            unsigned char code =
+                source[0] < TILESET_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
             unsigned int run = 0;
             int x = 1;
             for (;;) {
@@ -629,7 +639,8 @@ void CSpriteFrame::EncodeTileset()
                     ++newDataSize;
                 if (x >= CroppedWidth)
                     break;
-                unsigned char nextCode = source[x] < 5 ? source[x] : kOpaqueRunCode;
+                unsigned char nextCode =
+                    source[x] < TILESET_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
                 if (nextCode != code || run == kMaxRunLength) {
                     ++newDataSize;
                     code = nextCode;
@@ -647,8 +658,9 @@ void CSpriteFrame::EncodeTileset()
         linesToGo = CroppedHeight;
         do {
             *pLineOffset++ = curOffset;
-            unsigned char code = source[0] < 5 ? source[0] : kOpaqueRunCode;
-            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            unsigned char code =
+                source[0] < TILESET_RLE_FIRST_COLOR ? source[0] : kOpaqueRunCode;
+            newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
             unsigned char* control = newMap + curOffset++;
             unsigned int run = 0;
             int x = 1;
@@ -658,11 +670,12 @@ void CSpriteFrame::EncodeTileset()
                     newMap[curOffset++] = source[x - 1];
                 if (x >= CroppedWidth)
                     break;
-                unsigned char nextCode = source[x] < 5 ? source[x] : kOpaqueRunCode;
+                unsigned char nextCode =
+                    source[x] < TILESET_RLE_FIRST_COLOR ? source[x] : kOpaqueRunCode;
                 if (nextCode != code || run == kMaxRunLength) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
                     control = newMap + curOffset++;
                     run = 0;
                 }
@@ -711,7 +724,7 @@ void CSpriteFrame::EncodeAdvObj()
         unsigned int cellsToGo = cellsPerLine;
         int pixelsDone = 0;
         if (addLeft > 0) {
-            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             if (code != 0)
                 ++newDataSize;
             ++newDataSize;
@@ -722,7 +735,8 @@ void CSpriteFrame::EncodeAdvObj()
                     ++newDataSize;
                 if (x >= kMaxRunLength - addLeft || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
+                unsigned char nextCode =
+                    pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
                     code = nextCode;
@@ -734,7 +748,7 @@ void CSpriteFrame::EncodeAdvObj()
             --cellsToGo;
         }
         while (cellsToGo > 0) {
-            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             ++newDataSize;
             unsigned int x = 1;
             ++pixelsDone;
@@ -743,7 +757,8 @@ void CSpriteFrame::EncodeAdvObj()
                     ++newDataSize;
                 if (x >= kMaxRunLength || pixelsDone >= CroppedWidth)
                     break;
-                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
+                unsigned char nextCode =
+                    pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     ++newDataSize;
                     code = nextCode;
@@ -774,7 +789,7 @@ void CSpriteFrame::EncodeAdvObj()
         int srcLineX = 0;
         if (addLeft > 0) {
             *pCellOffset++ = curOffset;
-            code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
+            code = pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
             run = 0;
             if (code != 0) {
                 newMap[curOffset] = 0;
@@ -782,7 +797,7 @@ void CSpriteFrame::EncodeAdvObj()
             } else {
                 run += addLeft;
             }
-            newMap[curOffset] = static_cast<unsigned char>(code << 5);
+            newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
             control = newMap + curOffset++;
             unsigned int x = 1;
             ++srcLineX;
@@ -792,11 +807,12 @@ void CSpriteFrame::EncodeAdvObj()
                     newMap[curOffset++] = pSrcCell[x - 1];
                 if (x >= kMaxRunLength - addLeft || srcLineX >= CroppedWidth)
                     break;
-                unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
+                unsigned char nextCode =
+                    pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                 if (nextCode != code) {
                     *control |= static_cast<unsigned char>(run - 1);
                     code = nextCode;
-                    newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                    newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
                     control = newMap + curOffset++;
                     run = 0;
                 }
@@ -810,8 +826,9 @@ void CSpriteFrame::EncodeAdvObj()
         if (cellsToGo > 0) {
             for (;;) {
                 *pCellOffset++ = curOffset;
-                code = pSrcCell[0] < 6 ? pSrcCell[0] : kOpaqueRunCode;
-                newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                code =
+                    pSrcCell[0] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[0] : kOpaqueRunCode;
+                newMap[curOffset] = static_cast<unsigned char>(code << kPackedLengthBits);
                 control = newMap + curOffset++;
                 run = 0;
                 unsigned int x = 1;
@@ -822,11 +839,13 @@ void CSpriteFrame::EncodeAdvObj()
                         newMap[curOffset++] = pSrcCell[x - 1];
                     if (x >= kMaxRunLength || srcLineX >= CroppedWidth)
                         break;
-                    unsigned char nextCode = pSrcCell[x] < 6 ? pSrcCell[x] : kOpaqueRunCode;
+                    unsigned char nextCode =
+                        pSrcCell[x] < ADVOBJ_RLE_FIRST_COLOR ? pSrcCell[x] : kOpaqueRunCode;
                     if (nextCode != code) {
                         *control |= static_cast<unsigned char>(run - 1);
                         code = nextCode;
-                        newMap[curOffset] = static_cast<unsigned char>(code << 5);
+                        newMap[curOffset] = static_cast<unsigned char>(
+                            code << kPackedLengthBits);
                         control = newMap + curOffset++;
                         run = 0;
                     }
@@ -1436,8 +1455,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1479,8 +1498,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -1504,8 +1523,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1547,8 +1566,8 @@ void CSpriteFrame::DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -1610,8 +1629,8 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1657,8 +1676,8 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -1682,8 +1701,8 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1729,8 +1748,8 @@ void CSpriteFrame::DrawAdvObjWithFlagAlpha(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -1790,8 +1809,8 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1840,8 +1859,8 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -1865,8 +1884,8 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
             unsigned int runLength;
             unsigned int skipped = sx & ~(kCellWidth - 1);
             for (;;) {
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
                 if (skipped + runLength > static_cast<unsigned int>(sx)) {
                     runLength -= sx - skipped;
@@ -1915,8 +1934,8 @@ void CSpriteFrame::DrawAdvObjShadowImpl(int sx, int sy, int sw, int sh,
                 remaining -= runLength;
                 if (!remaining)
                     break;
-                code = *src >> 5;
-                runLength = (*src & 31) + 1;
+                code = *src >> kPackedLengthBits;
+                runLength = (*src & kPackedLengthMask) + 1;
                 ++src;
             }
 
@@ -2025,8 +2044,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
                             static_cast<unsigned int>(sx)) {
@@ -2057,8 +2076,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         remaining -= runLength;
                         if (!remaining)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -2117,8 +2136,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
                             static_cast<unsigned int>(sx)) {
@@ -2149,8 +2168,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         remaining -= runLength;
                         if (!remaining)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -2211,8 +2230,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
                             static_cast<unsigned int>(sx)) {
@@ -2243,8 +2262,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         remaining -= runLength;
                         if (!remaining)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -2303,8 +2322,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                         if (skipped + runLength >
                             static_cast<unsigned int>(sx)) {
@@ -2335,8 +2354,8 @@ void CSpriteFrame::DrawTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         remaining -= runLength;
                         if (!remaining)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         ++src;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -2396,8 +2415,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                 unsigned int runLength;
                 unsigned int skipped = 0;
                 for (;;) {
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
                         static_cast<unsigned int>(sx)) {
@@ -2449,8 +2468,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                     remaining -= runLength;
                     if (!remaining)
                         break;
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                 }
 
@@ -2470,8 +2489,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                 unsigned int runLength;
                 unsigned int skipped = 0;
                 for (;;) {
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
                         static_cast<unsigned int>(sx)) {
@@ -2523,8 +2542,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                     remaining -= runLength;
                     if (!remaining)
                         break;
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                 }
 
@@ -2546,8 +2565,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                 unsigned int runLength;
                 unsigned int skipped = 0;
                 for (;;) {
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
                         static_cast<unsigned int>(sx)) {
@@ -2599,8 +2618,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                     remaining -= runLength;
                     if (!remaining)
                         break;
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                 }
 
@@ -2620,8 +2639,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                 unsigned int runLength;
                 unsigned int skipped = 0;
                 for (;;) {
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                     if (skipped + runLength >
                         static_cast<unsigned int>(sx)) {
@@ -2673,8 +2692,8 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                     remaining -= runLength;
                     if (!remaining)
                         break;
-                    code = *src >> 5;
-                    runLength = (*src & 31) + 1;
+                    code = *src >> kPackedLengthBits;
+                    runLength = (*src & kPackedLengthMask) + 1;
                     ++src;
                 }
 
@@ -2955,8 +2974,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
         unsigned int runLength;
         unsigned int skipped = sx & ~(kCellWidth - 1);
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
             if (skipped + runLength > sx) {
                 runLength -= sx - skipped;
@@ -3021,8 +3040,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled50(int sx, int sy, int sw, int sh,
             remaining -= runLength;
             if (remaining == 0)
                 break;
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3065,8 +3084,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
         unsigned int runLength;
         unsigned int skipped = sx & ~(kCellWidth - 1);
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
             if (skipped + runLength > sx) {
                 runLength -= sx - skipped;
@@ -3143,8 +3162,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled50(int sx, int sy, int sw, int sh,
             remaining -= runLength;
             if (remaining == 0)
                 break;
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3206,8 +3225,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -3252,8 +3271,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3292,8 +3311,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -3338,8 +3357,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3380,8 +3399,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -3426,8 +3445,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3466,8 +3485,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -3512,8 +3531,8 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3633,8 +3652,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
         unsigned int runLength;
         unsigned int skipped = sx & ~(kCellWidth - 1);
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
             if (skipped + runLength > sx) {
                 runLength -= sx - skipped;
@@ -3712,8 +3731,8 @@ void CSpriteFrame::DrawAdvObjWithFlagScaled25(int sx, int sy, int sw, int sh,
             remaining -= runLength;
             if (remaining == 0)
                 break;
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3756,8 +3775,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
         unsigned int runLength;
         unsigned int skipped = sx & ~(kCellWidth - 1);
         for (;;) {
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
             if (skipped + runLength > sx) {
                 runLength -= sx - skipped;
@@ -3840,8 +3859,8 @@ void CSpriteFrame::DrawAdvObjShadowScaled25(int sx, int sy, int sw, int sh,
             remaining -= runLength;
             if (remaining == 0)
                 break;
-            code = *src >> 5;
-            runLength = (*src & 31) + 1;
+            code = *src >> kPackedLengthBits;
+            runLength = (*src & kPackedLengthMask) + 1;
             src++;
         }
         lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3903,8 +3922,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -3958,8 +3977,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -3998,8 +4017,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -4053,8 +4072,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -4095,8 +4114,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -4150,8 +4169,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
@@ -4190,8 +4209,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                     unsigned int runLength;
                     unsigned int skipped = 0;
                     for (;;) {
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                         if (skipped + runLength > sx) {
                             runLength -= sx - skipped;
@@ -4245,8 +4264,8 @@ void CSpriteFrame::DrawTileScaled25(int sx, int sy, int sw, int sh,
                         remaining -= runLength;
                         if (remaining == 0)
                             break;
-                        code = *src >> 5;
-                        runLength = (*src & 31) + 1;
+                        code = *src >> kPackedLengthBits;
+                        runLength = (*src & kPackedLengthMask) + 1;
                         src++;
                     }
                     lineDst = static_cast<TDstPixel*>(static_cast<void*>(
