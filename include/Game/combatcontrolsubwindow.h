@@ -91,6 +91,8 @@ SIZE(TCombatHeroSubWindow, 0x5c);
 // Either panel can show the last three active spells.
 class TCombatCreatureSubWindow : public TSubWindow {
 public:
+    enum { SPELL_ICON_COUNT = 3 };
+
     bitmapBorder* m_backgroundWidget;  // +0x34
     iconWidget* m_creatureIcon;         // +0x38
     textWidget* m_attackText;           // +0x3c
@@ -100,7 +102,7 @@ public:
     iconWidget* m_moraleIcon;            // +0x4c
     iconWidget* m_luckIcon;              // +0x50
     textWidget* m_countText;             // +0x54
-    iconWidget* m_spellIcons[3];         // +0x58
+    iconWidget* m_spellIcons[SPELL_ICON_COUNT];  // +0x58
     textWidget* m_spellText;             // +0x64
 
     bool m_shown;

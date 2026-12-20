@@ -943,7 +943,7 @@ int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
         if (ownerTown->HasBuilding(TAVERN_ID, false))
             morale++;
         if (ownerTown->townType == eTownCastle
-            && ownerTown->HasBuilding(EXTRA_1_ID, true))
+            && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             morale += 2;
     }
     return apply_limits ? limit(-3, morale, 3) : morale;
@@ -1011,7 +1011,7 @@ int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero*
             || otherGroup->IsMember(eCreatureArchDevil)))
         luck--;
     if (ownerTown && ownerTown->townType == eTownRampart
-        && ownerTown->HasBuilding(EXTRA_0_ID, true))
+        && ownerTown->HasBuilding(const_rainbow, true))
         luck += 2;
     return apply_limits ? limit(-3, luck, 3) : luck;
 }
@@ -1318,9 +1318,10 @@ std::string armyGroup::get_morale_description(
             result += format_string(
                 "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
         if (ownerTown->townType == eTownCastle
-            && ownerTown->HasBuilding(EXTRA_1_ID, true))
+            && ownerTown->HasBuilding(const_brotherhood_of_the_sword, true))
             result += format_string(
-                "\n%s +2", GetBuildingName(ownerTown->townType, EXTRA_1_ID));
+                "\n%s +2", GetBuildingName(ownerTown->townType,
+                                         const_brotherhood_of_the_sword));
     }
 
     if (creature == eCreatureMinotaur
@@ -1398,9 +1399,9 @@ std::string armyGroup::get_luck_description(
     }
 
     if (our_town && our_town->townType == eTownRampart
-        && our_town->HasBuilding(EXTRA_0_ID, true)) {
+        && our_town->HasBuilding(const_rainbow, true)) {
         result += format_string(
-            "\n%s +2", GetBuildingName(eTownRampart, EXTRA_0_ID));
+            "\n%s +2", GetBuildingName(eTownRampart, const_rainbow));
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {

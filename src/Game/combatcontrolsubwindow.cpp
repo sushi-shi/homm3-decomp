@@ -6,6 +6,7 @@
 #include "border.h"
 #include "button.h"
 #include "cmbtmgr.h"
+#include "combatoptionswindow.h"
 #include "combatwindow.h"
 #include "game.h"
 #include "iconwdgt.h"
@@ -436,6 +437,7 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     sprintf(buffer, "%d", info.GetPrimarySkill(ePriSkillKnowledge));
     m_knowledgeText->SetText(buffer);
 
+    // The seven frames run from -3 to +3, with neutral at frame 3.
     m_moraleIcon->SetIconFrame(
         info.GetMorale(otherHero, on_cursed_ground, true) + 3);
     m_luckIcon->SetIconFrame(
@@ -503,7 +505,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
 {
     Widgets.reserve(11);
 
-    if (view_level == 1) {
+    if (view_level == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
         m_backgroundWidget = new bitmapBorder(
             0, 0, 78, 288, 0x898, "CCrPop.pcx", widget::BITMAP_BORDER);
         Widgets.push_back(m_backgroundWidget);
@@ -576,7 +578,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         int spellWidth = 48;
         int spellHeight = 36;
         int spellSpacing = 38;
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def",
@@ -597,7 +599,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         int spellWidth = 48;
         int spellHeight = 36;
         int spellSpacing = 38;
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < SPELL_ICON_COUNT; ++i) {
             m_spellIcons[i] = new iconWidget(
                 spellX, spellY, spellWidth, spellHeight, 0x8a7 + i,
                 "spellint.def",
@@ -652,7 +654,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         gamePos = gpGame->GetLocalPlayerGamePos();
     m_backgroundWidget->SetPlayerPaletteColors(gamePos);
 
-    if (m_viewLevel == 1) {
+    if (m_viewLevel == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
         m_creatureIcon->SetIconFrame(info.armyType + 2);
         const TCreatureTypeTraits& normal_traits =
             akCreatureTypeTraits[info.armyType];
@@ -694,8 +696,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
     }
 
     unsigned int spell = max(
-        0, static_cast<int>(info.SpellInfluenceQueue.size()) - 3);
-    for (int icon = 0; icon < 3; ++icon) {
+        0, static_cast<int>(info.SpellInfluenceQueue.size()) - SPELL_ICON_COUNT);
+    for (int icon = 0; icon < SPELL_ICON_COUNT; ++icon) {
         if (spell < info.SpellInfluenceQueue.size()) {
             m_spellIcons[icon]->SetIconFrame(info.SpellInfluenceQueue[spell] + 1);
         } else {
