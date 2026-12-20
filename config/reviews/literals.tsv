@@ -385,7 +385,6 @@ src/ResourceManager/gamecontext.cpp	template	4	*bitset<4>*	the width of an insta
 src/ResourceManager/gamecontext.cpp	dimension	4	const TGameContextFeatures g_gameContextFeatures[[]4] = {	one feature mask per game-version class (retail data, DATA on the line above)
 include/Game/mapcell.h	dimension	232	std::vector<CObjectType> m_objectTypeTemplates[[]232];	one list per adventure object type (232; objnames.h's count is not visible in mapcell.h)
 src/Game/mapcell.cpp	bound	8	for (; type < 8; ++type) {	the eight bits of a mine-type mask (mineTypes & 0xff)
-src/Game/mapcell.cpp	bound	28	*mapVersion >= 28*	a map-file format version number (the map format has no named versions)
 src/Game/mapcell.cpp	bound	[68]	for (unsigned [xy] = 0; [xy] < [68]; [xy]++) {	an object's 8 x 6 tile footprint (the object-type passability masks are eight columns by six rows)
 src/Editor/objecttype.cpp	dimension	6	unsigned char *Bits[[]6];	an object's six footprint rows, one byte of eight columns each
 src/Editor/objecttype.cpp	bound	3	*count() [<>]* 3*	the terrain-mask breadth an object needs to count as placeable everywhere (more than three terrains; generator rule)

@@ -55,8 +55,10 @@
 #include <list>
 
 #include "terrain.h"
+#include "conditiontype.h"
 #include "rmg_request.h"
 #include "objecttype.h"
+#include "mapformat.h"
 #include "map_io.h"
 #include "progress_bar.h"
 #include "rmg.h"
@@ -12242,13 +12244,12 @@ bool type_random_map_generator::make_map()
 
 // Writes the map file's header:
 //
-//   format number      14, 21 or 28 for RoE, AB and SoD (game.h's
-//                      EMapFormatVersion)
+//   format number      EMapFormatVersion for the requested edition
 //   1, the size, whether there is an underground level
 //   name               "Random Map"
 //   description        template, seed, size, levels, players, water and
 //                      monsters, the edition, who is human and their towns
-//   difficulty 1       and from AB a level limit of 0
+//   normal difficulty  and from AB a level limit of 0
 //   8 players          who may be human and who may play at all, the town
 //                      types allowed (two bytes from AB), the main town if
 //                      any, and the hero fields left empty
@@ -12305,16 +12306,16 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
     int version;
     switch (m_mapVersion) {
     case RMG_MAP_RESTORATION_OF_ERATHIA:
-        version = 14;
+        version = MAP_FORMAT_RESTORATION_OF_ERATHIA;
         break;
     case RMG_MAP_ARMAGEDDONS_BLADE:
-        version = 21;
+        version = MAP_FORMAT_ARMAGEDDONS_BLADE;
         break;
     case RMG_MAP_SHADOW_OF_DEATH:
 #if defined(HOMM3_RMG_HOTFIX)
     default:
 #endif
-        version = 28;
+        version = MAP_FORMAT_SHADOW_OF_DEATH;
         break;
     }
     write_long(outfile, version);
@@ -12541,8 +12542,8 @@ void type_random_map_generator::write_header(TAbstractFile* outfile)
         }
     }
 
-    write_char(outfile, -1);
-    write_char(outfile, -1);
+    write_char(outfile, eVCNone);
+    write_char(outfile, eLCNone);
 
     if (!m_computerTeamCount) {
         m_computerTeamCount = m_computerPlayerCount;
