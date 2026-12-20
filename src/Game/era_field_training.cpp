@@ -149,18 +149,66 @@ int relicSpell(const hero* caster,int spell,int value)
     return r && unsigned(spell)<70 && value>0 ? percent(value,100+r->sets.spell[spell]) : value;
 }
 
+bool firstRoundWard(const army* a)
+{
+    const BattleTrainingResult* stats=unitEffects(a);
+    return stats && stats->protection && gpCombatManager->turn_number<=1 &&
+        SRandom(1,100)<=stats->protection;
+}
+
+void battlemageCast(combatManager& b,int side)
+{
+    if (!advancedClasses() || b.InPlacementPhase || unsigned(side)>1)
+        return;
+    hero* caster=b.Heroes[side];
+    Military* m=find(caster);
+    if (!m || !m->bonuses.openSpell || !caster->IsWieldingArtifact(eArtifactSpellbook) ||
+        !b.can_cast_spells(side,false))
+        return;
+    m->bonuses.openSpell=0;
+    SpellID available[9];
+    int count=0;
+    for (int i=15; i<=23; ++i) {
+        SpellID spell=SpellID(i==19 ? 21 : i==20 ? 16 : i);
+        if (!gpGame->m_spellDisabledInfo[spell] && caster->SpellIsAvailable(spell))
+            available[count++]=spell;
+    }
+    if (!count)
+        return;
+    SpellID spell=available[SRandom(0,count-1)];
+    int cells[combatManager::MAX_COMBAT_ARMIES],n=0;
+    for (i=0; i<b.numArmies[1-side] && i<combatManager::MAX_COMBAT_ARMIES; ++i) {
+        army& a=b.Armies[1-side][i];
+        if (unitAvailable(a.armyType) && a.numTroops>0 && b.ValidHex(a.gridIndex) &&
+            b.ValidSpellTarget(spell,eMasteryExpert,a.gridIndex,side,true,combatManager::eCasterScroll))
+            cells[n++]=a.gridIndex;
+    }
+    if (!n)
+        return;
+    int previous=b.currControl,cast=b.bSpellsCast[side];
+    b.currControl=side;
+    b.CastSpell(spell,cells[SRandom(0,n-1)],combatManager::eCasterScroll,-1,eMasteryExpert,b.iSideSpellPower[side]);
+    b.bSpellsCast[side]=cast;
+    b.currControl=previous;
+}
+
 static void equipSets(combatManager& b)
 {
     for (int side=0; side<2; ++side) {
         const BattleTrainingResult& r=s_army[side].bonuses;
         const SetEffects& set=r.sets;
         int slow=s_army[1-side].bonuses.sets.slow;
+        int cry=s_army[1-side].bonuses.battleCry;
         army* slowest=NULL;
         for (int i=0; i<b.numArmies[side] && i<21; ++i) {
             army& a=b.Armies[side][i];
             if (a.numTroops<1 || !unitAvailable(a.armyType) || a.Is(creatureSiegeWeapon))
                 continue;
             TCreatureTypeTraits& t=a.sMonInfo;
+            if (cry) {
+                t.hitPoints=max(1,percent(t.hitPoints,100-cry));
+                a.origHitPoints=t.hitPoints;
+            }
             if (slow && t.speed>3)
                 t.speed=max(3,int(t.speed)-slow);
             if (!slowest || t.speed<slowest->sMonInfo.speed)
@@ -234,7 +282,9 @@ void fieldTraining(combatManager& b,bool siege)
             t.damageHighBound+=r.maxDamage+(a.Is(creatureShootingArmy) ? r.ranged : 0);
             t.damageHighBound=max(t.damageLowBound,t.damageHighBound);
             t.speed+=r.speed+r.movement;
-            field.firstTurn[i]=r.movement;
+            int initiative=a.Is(creatureShootingArmy) && (a.armyType<174 || a.armyType>191) ? r.initiative : 0;
+            t.speed+=initiative;
+            field.firstTurn[i]=r.movement+initiative;
             const SetEffects& set=r.sets;
             if (set.undead && a.Is(creatureUndead)) {
                 t.attackSkill+=set.undead;
@@ -324,7 +374,7 @@ int attackBonus(const army* a,const army* target,int damage,bool simulated)
     const BattleTrainingResult* defense=unitEffects(target);
     if (defense && !simulated && defense->sets.dodge && SRandom(1,100)<=defense->sets.dodge)
         return 0;
-    int block=defense ? defense->sets.shield : 0;
+    int block=defense ? defense->sets.shield+defense->defensePool : 0;
     if (!stats)
         return max(0,damage-block);
     if (a->iLuckStatus>0)

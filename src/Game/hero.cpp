@@ -1851,7 +1851,7 @@ void hero::CheckLevel()
 
         if (!gbInNewGameSetup && Era::promotion(this, true)) {
             Era::aiPromotion(this);
-            Era::improveAI(this);
+            Era::improveMachines(this);
             continue;
         }
 
@@ -1918,7 +1918,7 @@ void hero::CheckLevel()
 
         if (Era::careerPromotion(this,stat,iSSSkillChoice[0],iSSSkillChoice[1],offerLevels)) {
             Era::aiPromotion(this);
-            Era::improveAI(this);
+            Era::improveMachines(this);
             continue;
         }
         if (!gbInNewGameSetup && playerOwner >= 0 &&
@@ -1991,7 +1991,7 @@ void hero::CheckLevel()
         }
         if (!gbInNewGameSetup) {
             Era::aiPromotion(this);
-            Era::improveAI(this);
+            Era::improveMachines(this);
         }
     }
     Level = new_level;

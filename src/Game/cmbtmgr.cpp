@@ -1842,6 +1842,7 @@ void combatManager::SetNextArmy(int group, int index)
     if (!InPlacementPhase) {
         Era::transform(stack,NULL);
         Era::activeMonster(stack);
+        Era::battlemageCast(*this,group);
         Era::automaticSpell(*this,group);
         if (m_artifactCastPending[currControl]) {
             hero* castingHero = Heroes[currControl];

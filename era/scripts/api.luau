@@ -2918,6 +2918,9 @@ export type WeeklyGear = {
     read spells: { read [number]: boolean },
     read spareBoots: boolean,
     read roll: { read [number]: number },
+    read path: number,
+    read career: number,
+    read victories: number,
 }
 
 export type WeeklyGearResult = {
@@ -4001,6 +4004,17 @@ export type ScoutStep = {
     read week: number,
     read draw: number,
     read roll: { read [number]: number },
+    read rank: number,
+    read hero: number,
+    read profession: number,
+    read attack: number,
+    read specialty: boolean,
+    read worn: { read [number]: boolean },
+    read day: number,
+    read localTroop: number,
+    read mithril: boolean,
+    read wisdom: number,
+    read seed: number,
 }
 
 export type ScoutStepResult = {
@@ -4008,13 +4022,21 @@ export type ScoutStepResult = {
     gold: number,
     resource: number,
     quantity: number,
-    event: "none" | "recruit" | "patrol" | "camp",
+    event: "none" | "recruit" | "patrol" | "camp" | "treasure" | "study" | "insight",
     tier: number,
     morale: boolean,
     luck: boolean,
     experience: number,
     movement: number,
     radius: number,
+    quality: number,
+    unit: number,
+    count: number,
+    drawGrowth: number,
+    reward: number,
+    maximum: number,
+    prize: number,
+    text: string,
 }
 
 export type MapCharter = {
@@ -4830,6 +4852,7 @@ export type Adventurer = {
     read specialty: number,
     read career: Career,
     read worn: { read [number]: boolean },
+    read discoveries: { read [number]: number },
     read primary: { read [number]: number },
     read points: { read [number]: number },
     read commander: number,
@@ -5014,6 +5037,11 @@ export type BattleTrainingResult = {
     lucky: string,
     machines: EngineeringEffects,
     sets: SetEffects,
+    battleCry: number,
+    initiative: number,
+    protection: number,
+    openSpell: boolean,
+    defensePool: number,
 }
 
 export type OfficerCareer = {
@@ -5208,7 +5236,7 @@ export type Improvement = {
     read choice: number,
     read funds: { read [number]: number },
     read present: { read [number]: boolean },
-    read ai: boolean,
+    read levelUp: boolean,
     read roll: { read [number]: number },
 }
 
@@ -5220,6 +5248,7 @@ export type ImprovementResult = {
     buy: boolean,
     cost: { [number]: number },
     levels: { [number]: number },
+    primary: number,
 }
 
 export type EquipmentCare = {
@@ -5238,6 +5267,7 @@ export type EquipmentCareResult = {
     cost: number,
     improved: number,
     mana: number,
+    overflow: boolean,
     experience: number,
     unit: number,
     count: number,

@@ -15,6 +15,8 @@
 #include "misc.h"
 #include "era.h"
 #include "era_career.h"
+#include "era_sites.h"
+#include "era_skills.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -266,15 +268,48 @@ static int scoutingCreature(int tier,int random)
     return count ? pool[random%count] : -1;
 }
 
+static void discover(hero* h,const ScoutStep& e,const ScoutStepResult& r,char* text)
+{
+    if (r.event==4 && r.quality) {
+        int id=randomArtifact(1<<r.quality,false);
+        if (unsigned(id)<kNumArtifacts && h->GiveArtifact(type_artifact(TArtifact(id)),false,false))
+            sprintf(text,"Scouts found %.120s.",akArtifactTraits[id].m_name);
+    } else if (r.event==5 && h->IsWieldingArtifact(eArtifactSpellbook)) {
+        int pool[kNumSpells],n=0;
+        for (int i=0; i<kNumSpells; ++i)
+            if (akSpellTraits[i].m_level>=1 && akSpellTraits[i].m_level<=r.maximum &&
+                !gpGame->m_spellDisabledInfo[i] && !h->is_in_spellbook(SpellID(i)))
+                pool[n++]=i;
+        if (n) {
+            int spell=pool[e.roll[2]%n];
+            h->AddSpell(spell);
+            sprintf(text,"Scouts learned %.120s.",akSpellTraits[spell].m_name);
+        }
+    } else if (r.event==6 && r.reward && r.quantity) {
+        int field=Discoveries+r.reward-1;
+        setCareerValue(h->id,field,min(1000,max(0,careerValue(h->id,field))+r.quantity));
+        strcpy(text,r.text);
+    }
+}
+
 bool scoutStep(hero* h)
 {
-    if (!handles(onScoutStep) || !h || !h->SSLevel[eSecSkillScouting] || h->playerOwner<0 ||
+    if (!handles(onScoutStep) || !h || h->playerOwner<0 ||
         h->playerOwner!=giCurPlayer || (h->flags&hero::HERO_FLAG_IN_BOAT))
         return false;
     type_point p=h->get_location();
     if (!p.is_valid())
         return false;
     NewmapCell* tile=gpGame->get_cell(p);
+    bool advanced=advancedClasses() && unsigned(h->id)<kNumHeroes;
+    if (!h->SSLevel[eSecSkillScouting]) {
+        if (!advanced)
+            return false;
+        int n=h->IsWieldingArtifact(TArtifact(164))+h->IsWieldingArtifact(TArtifact(166))+
+              h->IsWieldingArtifact(TArtifact(167));
+        if (n<2 && !h->IsWieldingArtifact(eArtifactPendantOfSecondSight))
+            return false;
+    }
     if (tile->GroundSet>=eTerrainWater || h->obscured_is_trigger() ||
         (tile->type!=HERO && (tile->is_trigger || tile->IsBlocked)))
         return false;
@@ -282,8 +317,34 @@ bool scoutStep(hero* h)
                  (gpGame->month-1)*4+gpGame->week,Random(0,2399)};
     for (int i=0; i<3; ++i)
         e.roll[i]=Random(0,65535);
+    e.localTroop=-1;
+    if (advanced) {
+        e.hero=h->id;
+        e.profession=h->hero_class;
+        e.day=gpGame->get_current_turn();
+        e.rank=skillRank(h,eSecSkillScouting);
+        e.wisdom=skillRank(h,eSecSkillWisdom);
+        e.attack=h->GetPrimarySkill(0);
+        const THeroSpecificAbility& a=akHeroSpecificAbilities[e.hero];
+        e.specialty=a.m_type==eHeroAbilitySecondarySkill && a.m_subject==eSecSkillScouting;
+        e.mithril=hasMithril();
+        e.seed=Random(0,65535);
+        for (i=0; i<kNumArtifactSlots; ++i) {
+            int id=h->get_artifact(TArtifactSlot(i)).type;
+            if (unsigned(id)<kNumArtifactTypes)
+                e.worn[id]=1;
+        }
+        for (i=1; i<=2; ++i) {
+            int slot=e.roll[i]%7;
+            int id=h->heroArmy.armies[slot];
+            if (unitAvailable(id) && h->heroArmy.numTroops[slot]>0) {
+                e.localTroop=id;
+                break;
+            }
+        }
+    }
     ScoutStepResult r={0};
-    r.resource=-1;
+    r.unit=r.resource=-1;
     if (!emit(e,r))
         return false;
     char text[200]="";
@@ -291,10 +352,13 @@ bool scoutStep(hero* h)
         h->mana=short(min(int(SHRT_MAX),int(h->mana)+r.mana));
         sprintf(text,"Recovered %d spell points.",r.mana);
     }
-    if (r.gold || r.quantity) {
+    if (r.gold || (r.quantity && r.resource>=0)) {
         int id=r.gold ? GOLD : r.resource;
         int n=r.gold ? r.gold : r.quantity;
-        if (unsigned(id)<7 && gpGame->player[h->playerOwner].resources[id]<=INT_MAX-n) {
+        if (id==7 && e.mithril && read(Mithril,h->playerOwner)<=INT_MAX-n) {
+            store(Mithril,h->playerOwner,read(Mithril,h->playerOwner)+n);
+            strcpy(text,"Scouts found mithril.");
+        } else if (unsigned(id)<7 && gpGame->player[h->playerOwner].resources[id]<=INT_MAX-n) {
             h->GiveResource(EGameResource(id),n);
             if (e.human)
                 sprintf(text,"Scouts found %d %.100s.",n,gResourceNames[id]);
@@ -320,26 +384,49 @@ bool scoutStep(hero* h)
         gpGame->SetVisibility(p.x,p.y,p.z,h->playerOwner,r.radius,false);
         strcpy(text,"Scouts reveal the surrounding area.");
     }
-    if (r.event) {
-        int unit=scoutingCreature(r.tier,e.roll[0]);
+    if (r.event>=4)
+        discover(h,e,r,text);
+    else if (r.event) {
+        int unit=unitAvailable(r.unit) ? r.unit : scoutingCreature(r.tier,e.roll[0]);
         if (unit<0)
             return false;
         const TCreatureTypeTraits& t=akCreatureTypeTraits[unit];
         if (r.event==1) {
-            if (h->heroArmy.Add(unit,t.growthRate,-1))
-                sprintf(text,"%d %.100s join the army.",t.growthRate,GetArmyName(unit,t.growthRate));
+            int recruits=t.growthRate+r.drawGrowth;
+            if (advanced) {
+                if ((e.day<30 && unit>=132 && unit<=135) || (e.day<20 && t.level==6))
+                    unit=137;
+                else if (e.day<8 && t.level==5)
+                    unit=138;
+            }
+            if (recruits>0 && h->heroArmy.Add(unit,recruits,-1))
+                sprintf(text,"%d %.100s join the army.",recruits,GetArmyName(unit,recruits));
         } else if (e.human && gpAdvManager) {
             int n=r.event==2 ? t.wanderingLow : t.wanderingHigh;
+            if (advanced) {
+                int k=unit%14;
+                int scale=k<5 ? 7+e.roll[1]%3 : k<10 ? 4+e.roll[1]%3 :
+                          k<12 ? 2+e.roll[1]%2 : 1+e.roll[1]%2;
+                n=e.level*e.attack*scale/3;
+                if (n<50)
+                    n=25+e.roll[2]%51;
+            }
             if (n<=0)
                 return false;
-            NormalDialog("Scouts found a hostile force. Attack?",NORMAL_DIALOG_YESNO,-1,-1,
+            sprintf(text,"Scouts found %d %.100s. Attack?",n,GetArmyName(unit,n));
+            NormalDialog(text,NORMAL_DIALOG_YESNO,-1,-1,
                          RES_MONSTER,unit,-1,0,-1,0,-1,0);
             if (gpWindowManager->dialogReturn!=DIALOG_RETURN_ACCEPT)
                 return false;
             armyGroup enemy;
             enemy.Initialize();
             enemy.Add(unit,n,0);
-            gpAdvManager->DoCombat(p,h,&h->heroArmy,-1,NULL,NULL,&enemy,-1,true,false);
+            int won=gpAdvManager->DoCombat(p,h,&h->heroArmy,-1,NULL,NULL,&enemy,-1,true,false);
+            if (r.prize && won==COMBAT_WINNER_LEFT && h->playerOwner==giCurPlayer) {
+                h->AdjustPrimarySkill(r.prize-1,1);
+                NormalDialog("Victory increased a primary skill.",NORMAL_DIALOG_DEFAULT,-1,-1,
+                             -1,0,-1,0,-1,0,-1,0);
+            }
             return true;
         }
     }

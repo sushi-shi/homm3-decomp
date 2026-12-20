@@ -3894,6 +3894,54 @@ def ensembles(vm, ref, rng, cases):
         assert vm.send("RelicReward",e).relic==163
 
 
+def exploration(vm, ref, rng, cases):
+    with vm.profile("advanced_classes"):
+        for rank,limit in enumerate((925,875,825,725,650),1):
+            e=records["ScoutStep"](rank=rank,human=1,level=22,localTroop=-1)
+            e.worn[0]=1
+            e.mithril=1
+            e.roll[0]=1
+            e.roll[1]=5
+            e.wisdom=4
+            for event in range(1,19):
+                e.seed=limit+event
+                r=vm.send("ScoutStep",e,resource=-1,unit=-1)
+                if event==1: assert r.mana==11
+                if event==2: assert r.gold==905
+                if event==3: assert r.quantity==2
+                if event==4: assert r.quantity==8
+                if event in (5,17): assert r.event==1
+                if event==6: assert r.morale
+                if event==7: assert r.luck
+                if event==8: assert r.experience==6602
+                if event==9: assert r.movement==400
+                if event==10: assert r.radius==10+3*min(rank,3)
+                if event in (11,12,13): assert r.event==2
+                if event==14: assert r.resource==7 and r.quantity==1
+                if event==15: assert r.event==4 and r.quality==2
+                if event==16: assert r.event==5 and r.maximum==4
+                if event==18: assert r.event==0
+        e.worn[52]=e.worn[53]=1
+        assert vm.send("ScoutStep",e).reward==6
+        e=records["WeeklyGear"](path=4,career=5,victories=40)
+        for tier,unit in enumerate(e.troops):
+            unit.unit,unit.level,unit.count=tier*2,tier,10000
+        assert list(vm.send("WeeklyGear",e).extra)==[25,15,10,8,6,4,1]
+        for i in (164,166,167):
+            e.worn[i]=1
+        assert list(vm.send("WeeklyGear",e).extra)==[40,25,18,14,10,8,2]
+        e=records["Improvement"](levelUp=1)
+        e.leader.human=1
+        for item in (49,50,51,108): e.leader.worn[item]=1
+        e.roll[:5]=[49,5,1,25,3]
+        r=vm.send("Improvement",e)
+        assert r.primary==4 and r.levels[6]==1
+        e.plan.levels[6]=2
+        e.roll[3]=26
+        r=vm.send("Improvement",e)
+        assert r.primary==0 and r.levels[6]==2
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3988,6 +4036,7 @@ def main():
         officer_classes(vm, ref, rng, args.cases)
         engineering(vm, ref, rng, args.cases)
         ensembles(vm, ref, rng, args.cases)
+        exploration(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

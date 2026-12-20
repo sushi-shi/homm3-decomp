@@ -361,6 +361,8 @@ void adventurer(const hero* who, Adventurer& info)
     info.hero=who->id;
     for (int j=0; j<3; ++j)
         info.victories[j]=min(999,max(0,careerValue(who->id,SetVictories+j)));
+    for (j=0; j<6; ++j)
+        info.discoveries[j]=min(1000,max(0,careerValue(who->id,Discoveries+j)));
     info.profession=who->hero_class;
     info.level=who->Level;
     info.human=unsigned(who->playerOwner)<kNumPlayers && gpGame->IsHuman(who->playerOwner);

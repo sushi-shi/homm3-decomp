@@ -350,6 +350,9 @@ leaving room for a full save name and extension.
   A combined artifact replaces the bonuses of the loose pieces. A human
   attacker of level 20 or higher can earn a class artifact on victory.
   Winning with the full set improves its effects up to the hero's level.
+  Scouting can uncover treasure, spells and optional fights on an open
+  land tile. A Speculum and Spyglass also prepare your army for battle.
+  Grandmaster Adventurers gain troops weekly, with a cap for each tier.
 
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.

@@ -52,7 +52,7 @@ void engineering(const hero* h,Engineering& plan)
     plan.resisted=min(1000,max(0,careerValue(h->id,ResistanceBonus)));
 }
 
-static bool quote(hero* who,int page,int choice,bool ai,ImprovementResult& result)
+static bool quote(hero* who,int page,int choice,bool promotion,ImprovementResult& result)
 {
     if (!eligible(who) || unsigned(page)>=8 || choice < -1 || choice>=3)
         return false;
@@ -61,27 +61,41 @@ static bool quote(hero* who,int page,int choice,bool ai,ImprovementResult& resul
     engineering(who,e.plan);
     e.page=page;
     e.choice=choice;
-    e.ai=ai;
+    e.levelUp=promotion;
     for (int i=0; i<3; ++i)
         e.present[i]=machineAmount(who,i)>0;
     for (i=0; i<7; ++i)
         e.funds[i]=gpGame->player[who->playerOwner].resources[i];
-    if (ai)
-        for (i=0; i<50; ++i)
+    if (promotion)
+        for (i=0; i<(e.leader.human ? 5 : 50); ++i)
             e.roll[i]=Random(0,65535);
     memset(&result,0,sizeof(result));
     return emit(e,result);
 }
 
-void improveAI(hero* h)
+void improveMachines(hero* h)
 {
-    if (!eligible(h) || h->Level<=5 || h->Level>50 || gpGame->IsHuman(h->playerOwner))
+    if (!eligible(h))
+        return;
+    if (gpGame->IsHuman(h->playerOwner)) {
+        int n=0;
+        const int awards[]={49,50,51,108};
+        for (int j=0; j<4; ++j)
+            n+=h->IsWieldingArtifact(TArtifact(awards[j]));
+        if (n<2)
+            return;
+    } else if (h->Level<=5 || h->Level>50)
         return;
     ImprovementResult r;
-    if (quote(h,0,-1,true,r))
-        for (int i=0; i<24; ++i)
-            if (r.levels[i] && !upgradeRank(h,i))
-                setCareerValue(h->id,MachineUpgrades+i,r.levels[i]);
+    if (!quote(h,0,-1,true,r))
+        return;
+    for (int i=0; i<24; ++i)
+        if (r.levels[i]>upgradeRank(h,i) && r.levels[i]<3)
+            setCareerValue(h->id,MachineUpgrades+i,r.levels[i]);
+    if (r.primary)
+        h->AdjustPrimarySkill(r.primary-1,1);
+    if (*r.prompt && gpGame->IsLocalHuman(h->playerOwner))
+        NormalDialog(r.prompt,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
 }
 
 static void show(const char* body)
@@ -226,8 +240,8 @@ void serviceEquipment(hero* h,int lost,bool attack)
     if (r.improved)
         setCareerValue(h->id,ServiceBonus,min(1000,e.plan.maintained+r.improved));
     h->currMobility=max(0,h->currMobility-r.cost);
-    if (r.mana && h->mana<h->GetMaxMana())
-        h->mana=short(min(32767,min(h->GetMaxMana(),h->mana+r.mana)));
+    if (r.mana && h->mana<(r.overflow ? 999 : h->GetMaxMana()))
+        h->mana=short(min(32767,min(r.overflow ? 999 : h->GetMaxMana(),h->mana+r.mana)));
     for (i=0; i<7; ++i)
         gain(h,i,r.goods[i]);
     if (r.unit>=0 && r.count>0 && unitAvailable(r.unit))

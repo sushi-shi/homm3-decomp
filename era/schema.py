@@ -749,7 +749,8 @@ gift = record("Gift", unit=creatureId, count=stock)
 event("WeeklyGear", dict(worn=wornItems, hero=integer, human=bool, difficulty=Range(0,4),
       disabled=integer, phase=Range(0,4), troops=Array(troop,7), flags=Array(integer,7),
       defense=integer, skills=Array(mastery,28), full=bool, spells=Array(bool,70),
-      spareBoots=bool, roll=Array(Range(0,65535),6)), dict(
+      spareBoots=bool, roll=Array(Range(0,65535),6), path=Range(0,6), career=Range(0,5),
+      victories=stat), dict(
       gifts=Array(gift,9), units=Array(creatureId,7), extra=Array(stock,7), gold=stock,
       experience=amount, knowledge=Range(0,10), reveal=Range(0,64), spell=Range(-1,69),
       artifact=Range(-1,170), spend=Range(-1,170), prompt=Text(220), movement=amount,
@@ -973,9 +974,13 @@ event("FieldRescue",dict(rank=mastery,level=integer,ammo=bool,health=Array(amoun
 event("OpeningShot",dict(artillery=mastery,targets=Array(damage,21)),
       dict(target=Range(-1,20),factor=Range(0,4)))
 event("ScoutStep",dict(scouting=mastery,human=bool,level=integer,week=amount,draw=Range(0,2399),
-      roll=Array(Range(0,65535),3)),dict(mana=stat,gold=amount,resource=Range(-1,5),quantity=stat,
-      event=Choice("none recruit patrol camp"),tier=Range(0,7),morale=bool,luck=bool,
-      experience=amount,movement=stat,radius=Range(0,30)))
+      roll=Array(Range(0,65535),3), rank=Range(0,5), hero=integer, profession=integer, attack=integer,
+      specialty=bool, worn=Array(bool,171), day=integer, localTroop=creatureId, mithril=bool,
+      wisdom=Range(0,5), seed=Range(0,65535)),dict(mana=stat,gold=amount,resource=Range(-1,7),quantity=stat,
+      event=Choice("none recruit patrol camp treasure study insight"),tier=Range(0,7),morale=bool,luck=bool,
+      experience=amount,movement=stat,radius=Range(0,30),quality=Range(0,4), unit=creatureId,
+      count=amount, drawGrowth=Range(0,2), reward=Range(0,6), maximum=Range(0,5),
+      prize=Range(0,4), text=Text(148)))
 
 
 event("MapCharter",dict(conflux=bool,banner=bool,selected=Range(-1,2097151),
@@ -1155,6 +1160,7 @@ event("CareerRates",dict(rank=advanced),dict(
     teach=Range(0,5), learn=Range(0,5), luckDamage=stat, moraleDamage=stat))
 adventurer = record("Adventurer", hero=Range(0,155), profession=Range(0,17), level=integer,
         human=bool, specialty=Range(-1,27), career=career, worn=Array(bool,171),
+        discoveries=Array(stat,6),
         primary=Array(integer,4), points=Array(integer,3), commander=integer, kills=stock,
         victories=Array(stat,3))
 event("CareerVisit",dict(leader=adventurer, object=integer, stat=Range(0,3),
@@ -1192,7 +1198,9 @@ event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bo
            ranged=stat, movement=Range(0,20), morale=Range(-20,20), luck=Range(-20,20),
            volley=amount, bolt=amount, shots=Range(0,20), ballista=amount, machineLife=stat,
            heal=amount, critical=stat, criticalDamage=stat, pierce=stat, block=stat,
-           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148), machines=workEffects, sets=setEffects))
+           spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(200), machines=workEffects, sets=setEffects,
+           battleCry=Range(0,90), initiative=Range(0,60), protection=Range(0,100),
+           openSpell=bool, defensePool=stat))
 
 
 officerClass = Range(0,29)
@@ -1240,12 +1248,12 @@ event("OfficerStudy",dict(path=officerClass, kills=Range(0,9999), faction=Range(
 
 event("Improvement",dict(leader=adventurer, plan=workshopPlan, page=Range(0,7),
                          choice=Range(-1,2), funds=Array(integer,7), present=Array(bool,3),
-                         ai=bool, roll=Array(Range(0,65535),50)),
+                         levelUp=bool, roll=Array(Range(0,65535),50)),
       dict(title=Text(135), name=Array(Text(62),3), help=Array(Text(640),3), prompt=Text(715),
-           buy=bool, cost=Array(amount,7), levels=improvements))
+           buy=bool, cost=Array(amount,7), levels=improvements, primary=Range(0,4)))
 event("EquipmentCare",dict(plan=workshopPlan, leader=adventurer, lost=Range(0,15), day=integer,
                             attack=bool, won=bool, troops=Array(troop,7), roll=Array(Range(0,65535),12)),
-      dict(restore=Range(0,15), cost=amount, improved=stat, mana=stat, experience=amount,
+      dict(restore=Range(0,15), cost=amount, improved=stat, mana=stat, overflow=bool, experience=amount,
            unit=creatureId, count=amount, artifact=Range(-1,170), goods=Array(amount,7), text=Text(280)))
 event("MachineImpact",dict(plan=workshopPlan, type=creatureId, opponent=creatureId,
                             attacker=bool, damage=stock, hp=stock, enemyHP=stock, unitHP=stock,

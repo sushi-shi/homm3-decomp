@@ -8,6 +8,8 @@ struct BattleTrainingResult;
 void clearTraining();
 void fieldTraining(combatManager& battle,bool siege);
 void trainingRound(combatManager& battle);
+bool firstRoundWard(const army* target);
+void battlemageCast(combatManager& battle,int side);
 int attackBonus(const army* source,const army* target,int damage,bool simulated);
 int relicSpell(const hero* caster,int spell,int value);
 bool freeCast(const hero* caster);

@@ -3,6 +3,7 @@
 local api = require("./api")
 local ranks = require("./ac_rates").value
 local relics = require("./ac_relics")
+local explore = require("./ac_exploration")
 local engineering = require("./ac_workshop")
 local artifact = require("./ids").artifact
 
@@ -104,6 +105,7 @@ local function training(e: api.BattleTraining,r: api.BattleTrainingResult)
     critical(h,r)
     relics.battle(e,r)
     fortune(e,r)
+    explore.prepare(e,r)
 end
 
 return {training=training,strength=strength}

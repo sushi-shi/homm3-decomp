@@ -16,6 +16,7 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_gear.h"
+#include "era_career.h"
 #include "era_night.h"
 #include "era_ranks.h"
 #include "sskilltraits.h"
@@ -370,6 +371,13 @@ void weeklyGear(hero* who,bool human)
     for (int phase = 0; phase <= (human ? 4 : 0); ++phase) {
         WeeklyGear e = {0};
         wear(e.worn,who);
+        if (advancedClasses() && unsigned(who->id)<kNumHeroes) {
+            Career path;
+            getCareer(who,path);
+            e.path=path.path;
+            e.career=path.level;
+            e.victories=min(1000,max(0,careerValue(who->id,SetVictories+2)));
+        }
         e.hero = who->id;
         e.human = human;
         e.difficulty = gpGame->sSetup.difficulty;

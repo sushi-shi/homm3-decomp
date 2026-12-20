@@ -40,8 +40,23 @@ local function trade(e: api.Improvement,r: api.ImprovementResult)
         r.levels[i]=e.plan.levels[i]
         if i//12==e.page//4 and r.levels[i]==3 then ultimate=i end
     end
-    if e.ai then
-        if h.level>5 and h.level<=50 then
+    if e.levelUp then
+        if h.human then
+            local honor=relics.count(h.worn,relics.sets.honor)
+            if honor<2 then return end
+            if e.roll[0]%101<(if honor==4 then 50 else 20) then
+                local id=1+e.roll[1]%23
+                local old=r.levels[id]
+                if old==0 or (old==1 and e.roll[2]%2==1) then
+                    r.levels[id]+=1
+                    r.prompt="The Champion's Honor grants "..upgrades[id].name.." "..r.levels[id].."."
+                end
+            end
+            if honor>=3 and e.roll[3]%101<=25 then
+                r.primary=1+e.roll[4]%4
+                r.prompt..="\nThe Champion's Honor increases "..({"Attack","Defense","Power","Knowledge"})[r.primary].."."
+            end
+        elseif h.level>5 and h.level<=50 then
             for index=0,h.level-1 do
                 local id=(e.roll[index]%24+12)%24
                 local req=upgrades[id].levels[1].requirements[1]
@@ -151,9 +166,12 @@ local function care(e: api.EquipmentCare,r: api.EquipmentCareResult)
             end
         end
     end
-    if h.worn[5] or bit32.btest(r.restore,2) then
+    local cart=h.worn[5] or bit32.btest(r.restore,2)
+    if e.attack and (cart or h.worn[19]) then
         local _,eff=shots(h,e.plan)
-        r.mana=math.min(1000,eff//20+number({5,10,25},v[16]))
+        local bonus=number({5,10,30},v[16])+(if v[3]==3 then 20 else 0)
+        r.mana=math.clamp(eff//20-5+bonus+(if cart then 3 else 0)+(if h.worn[19] then 5 else 0),0,1000)
+        r.overflow=v[16]==3
     end
     local grade=v[4]
     local pick=roll[0]%100

@@ -11,7 +11,7 @@ void engineering(const hero* who,Engineering& plan);
 bool workshopMenu(town& city,bool enchantment);
 bool workshopInfo(hero* who,int machine);
 bool buyImprovement(hero* who,int page,int choice,bool ask);
-void improveAI(hero* who);
+void improveMachines(hero* who);
 int supplyDistance(const hero* who);
 bool flexibleDeployment(const hero* who);
 int spareMachine(const hero* who,int amount);
