@@ -5641,10 +5641,14 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
         case eSpellToughSkin:
         case eSpellPrayer:
         case eSpellTailWind:
-            bonus = spell_bonus[target_level];
+            // The bonus has tapered to zero by the last standard tier.
+            // WoG also sends higher tiers and units without a level.
+            if (unsigned(target_level) < kNumCreatureLevels)
+                bonus = spell_bonus[target_level];
             break;
         case eSpellSlayer:
-            bonus = slayer_bonus[target_level];
+            if (unsigned(target_level) < kNumCreatureLevels)
+                bonus = slayer_bonus[target_level];
             break;
         case eSpellFortune:
             bonus = 3 - value;
@@ -5659,8 +5663,9 @@ int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
             bonus = value >> 1;
             break;
         default:
-            bonus = static_cast<int>(
-                ceil(value * (Level / (target_level + 1)) * 0.03));
+            if (target_level >= 0)
+                bonus = static_cast<int>(
+                    ceil(value * (Level / (target_level + 1)) * 0.03));
             break;
         }
     }

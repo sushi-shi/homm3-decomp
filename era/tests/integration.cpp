@@ -2685,6 +2685,38 @@ static void testProfile(const char* modules, void (*run)())
     check(RemoveDirectoryA(dir)!=0,"release temporary rule profile");
 }
 
+static void checkSpellSpecialists()
+{
+    bool prayer = false, slayer = false, ordinary = true, expanded = true;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        const THeroSpecificAbility& skill = akHeroSpecificAbilities[id];
+        if (skill.m_type != eHeroAbilitySpell ||
+            (skill.m_subject != eSpellPrayer && skill.m_subject != eSpellSlayer))
+            continue;
+        hero caster;
+        caster.initialize(short(id));
+        SpellID spell = SpellID(skill.m_subject);
+        if (spell == eSpellPrayer)
+            prayer = true;
+        else
+            slayer = true;
+        for (int level = 0; level < kNumCreatureLevels; ++level) {
+            int bonus = spell == eSpellPrayer ? 3 - level / 2 : max(0, 4 - level);
+            if (caster.GetHeroSpellBonus(spell, level, 5) != bonus)
+                ordinary = false;
+        }
+        for (int unit = eCreatureSupremeArchangel; unit <= eCreatureDracolich; ++unit) {
+            int level = akCreatureTypeTraits[unit].level;
+            if (level >= kNumCreatureLevels && caster.GetHeroSpellBonus(spell, level, 5) != 0)
+                expanded = false;
+        }
+        if (caster.GetHeroSpellBonus(spell, -1, 5) != 0)
+            expanded = false;
+    }
+    check(prayer && slayer && ordinary, "Prayer and Slayer specialties at the seven original levels");
+    check(expanded, "spell specialists give no tier bonus past the end of the creature table");
+}
+
 static void checkRosterAI()
 {
     hero leader;
@@ -2787,6 +2819,7 @@ static void checkCrossoverArmy()
 static void checkExpansionCombat()
 {
     checkCrossoverArmy();
+    checkSpellSpecialists();
     checkRosterAI();
     TestBattle match;
     combatManager& battle = *match.battle;
