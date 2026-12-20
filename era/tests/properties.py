@@ -3745,6 +3745,61 @@ def formations(vm, ref, rng, cases):
             assert 0 <= e.count*e.fight[0] - power <= 1, (i, power, e.count)
 
 
+def officer_classes(vm, ref, rng, cases):
+    # Check_Com_Masteries and ACM_Com_Kill_Counter_Fkt use separate caps for
+    # mastery and progression. In particular, the helm extends only the latter.
+    with vm.profile("wog_commanders", "advanced_classes"):
+        e = records["OfficerCareer"](answer=-1)
+        h,n=e.leader,e.npc
+        h.human,n.status=1,1
+        n.equipment[:]=[-1]*6
+        e.advance=1
+        r=vm.send("OfficerCareer",e)
+        assert r.kills==1 and sum(r.candidates)==7 and not r.candidates[8]
+        h.career.skills[12]=1
+        e.unlock=1
+        r=vm.send("OfficerCareer",e)
+        assert sum(r.candidates)==9
+        e.answer=8
+        assert vm.send("OfficerCareer",e).path==8
+        h.commander,h.kills,n.level,e.answer=8,29,6,-1
+        r=vm.send("OfficerCareer",e)
+        assert r.kills==30 and [i for i,x in enumerate(r.candidates) if x]==[18,19,28]
+        for x in (5,7,3,1,6,4,2,8,9):
+            e.guess=x
+            r=vm.send("OfficerCareer",e)
+            e.riddle=r.riddle
+        assert r.unlock==3 and r.candidates[29]
+        e.guess,e.unlock,e.answer=0,3,29
+        assert vm.send("OfficerCareer",e).maximum==9999
+        e.answer=-1
+        for k in (100,101):
+            h.commander,h.kills,e.roll=29,k,5
+            r=vm.send("OfficerCareer",e)
+            assert r.ancient[5]==(2 if k==100 else 4) and r.kills==k+1 and r.master
+        for _ in range(cases):
+            n.level=rng.randrange(75)
+            limit=3*(n.level+1)+17
+            n.equipment[0]=rng.choice((149,-1))
+            h.hero=rng.choice((4,26,128))
+            h.kills=rng.choice((limit//2,limit//2-1,limit-1,limit,limit+15,limit+30))
+            h.commander=1
+            r=vm.send("OfficerCareer",e)
+            cap=limit+30*(n.equipment[0]==149)+(n.level+1)*(h.hero==128)
+            assert r.kills==h.kills+(h.kills<cap) and r.maximum==cap and r.master==(r.kills>limit//2)
+            assert r.traits[2]==120+3*(r.kills//4)+10*(h.hero in (4,128))
+        for path in (14,24):
+            request=records["OfficerStudy"](path=path,choice=1,kills=49,gold=20000)
+            request.levels[:]=[5]*70
+            assert vm.send("OfficerStudy",request,selected=-1).selected==-1
+            request.kills=50
+            r=vm.send("OfficerStudy",request,selected=-1)
+            assert r.cost==20000 and r.selected==(11 if path==14 else 27)
+            request.owned[r.selected]=1
+            request.gold=0
+            assert vm.send("OfficerStudy",request,selected=-1).cost==0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3836,6 +3891,7 @@ def main():
         cheat_controls(vm,ref,rng,args.cases)
         trainer_controls(vm,ref,rng,args.cases)
         formations(vm, ref, rng, args.cases)
+        officer_classes(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

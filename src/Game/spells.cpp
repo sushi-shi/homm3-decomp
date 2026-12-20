@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_officers.h"
 #include "era_career.h"
 #include "era_modes.h"
 #include "era_field.h"
@@ -3707,8 +3708,10 @@ void combatManager::Resurrect(SpellID spell, int target_hex,
     long hitPointsResurrected =
         akSpellTraits[spell].m_power_factor * power
         + akSpellTraits[spell].m_mastery_bonus[mastery];
-    hitPointsResurrected += casting_hero->GetHeroSpellBonus(
-        spell, targetArmy->sMonInfo.level, hitPointsResurrected);
+    if (casting_hero)
+        hitPointsResurrected += casting_hero->GetHeroSpellBonus(
+            spell, targetArmy->sMonInfo.level, hitPointsResurrected);
+    hitPointsResurrected = Era::officerQuantity(spell,hitPointsResurrected);
     bool temporary =
         spell == eSpellResurrection && mastery < eMasteryAdvanced;
     Resurrect(targetArmy, hitPointsResurrected, temporary);
@@ -3737,6 +3740,7 @@ int combatManager::ComputeSpellDamage(SpellID id, int power, int spell_level,
 {
     long damage = akSpellTraits[id].m_power_factor * power
         + akSpellTraits[id].m_mastery_bonus[spell_level];
+    damage = Era::officerQuantity(id,damage);
     damage = ModifySpellDamage(damage, id, casting_hero, affected_hero,
                                target_army, print_result);
     return damage;

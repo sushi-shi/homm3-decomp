@@ -19,7 +19,6 @@ local function strength(h: api.Adventurer):number
     for i=14,17 do ms+=at({2,3,4,6,8},ss[i]) end
     ms+=at({3,4,5,6,8},ss[18])+at({1,2,3,5,7},ss[7])
     ms+=at({1,2,3,5,7},ss[24])+at({2,3,4,5,7},ss[8])+at({0,0,0,2,3},ss[11])
-    if h.commander==5 then ms+=10 elseif h.commander==24 then ms+=15 end
     return ms
 end
 
@@ -38,7 +37,6 @@ local function critical(h: api.Adventurer,r: api.BattleTrainingResult)
         chance+=piece(h,item,bonus)
     end
     for item,bonus in {[170]=20,[27]=5,[28]=10,[29]=15,[30]=20} do dmg+=piece(h,item,bonus) end
-    if h.commander==4 then chance+=15 elseif h.commander==14 then chance+=10 end
     if h.specialty==7 then
         chance=(chance+h.level)*3//2
         dmg=100+(dmg-100)//2+math.max(0,chance-100)

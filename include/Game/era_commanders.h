@@ -16,7 +16,7 @@ void commanderXP(hero* who, int amount, bool interactive);
 bool commanderStones();
 bool commanderPanel(hero* who);
 void commanderHint(char* buffer, const char* separator, int skill);
-bool commanderStats(hero* who, CommanderStatsResult& stats);
+bool commanderStats(hero* who, CommanderStatsResult& stats, bool deploy=false);
 army* placeCompanion(combatManager& battle, int side, int type);
 void putCommanders(combatManager& battle);
 void finishCommanders(combatManager& battle);

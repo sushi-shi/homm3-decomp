@@ -10,6 +10,8 @@
 --@disables es_mortal_heroes es_critical_sorcery es_economy
 -- Advanced Classes 1.1 by Perry R. and contributors. See the launcher for options.
 local api = require("./api")
+local unit = require("./ac_officer_combat")
+local officers = require("./ac_officers")
 local combat = require("./ac_combat")
 local journey = require("./ac_adventure")
 local growth = require("./ac_growth")
@@ -46,6 +48,8 @@ local function screen(e: api.ScreenInput, r: api.ScreenInputResult, flags: numbe
 end
 
 return {
+    onOfficerStudy=unit.study, onOfficerTraining=unit.training, onOfficerStrike=unit.strike, onOfficerDefense=unit.defense, onOfficerSpell=unit.spell,
+    onOfficerCareer=officers.career,
     onBattleTraining=combat.training,
     onCareerVisit=journey.visit, onNobility=journey.noble, onSkillLoot=journey.loot,
     onCareerRates=rates.rates, onTerrainCost=rates.costs, onEstatePile=rates.pile,

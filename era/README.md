@@ -321,13 +321,23 @@ leaving room for a full save name and extension.
 
 - `advanced_classes` uses Advanced Classes 1.1 starting armies, skills
   and class points. On the hero screen, press W for points and thresholds,
-  A for skill groups or E for learned Master and Grandmaster skills.
+  A for skill groups or E for the Commander's training. Without a Commander,
+  E lists learned Master and Grandmaster skills.
   Reaching a threshold unlocks higher level-up choices. Right-click a
   choice for its effects. The class and higher ranks travel with a hero
   between campaign maps. This profile automatically excludes conflicting
   rules listed in [the module](scripts/advanced_classes.luau), regardless
   of their position in the file. With alternative Necromancy enabled,
   click Necromancy to choose what to raise.
+
+  Enable `wog_commanders` with that profile and install the WoG data to
+  recruit Commanders. Choose a role on defeating the first stack and a
+  specialization at 30. A battle contributes up to four kills. E also lets
+  you finish a deferred choice, review a mastery, solve the obelisk riddle,
+  buy a spell for an Arch Mage or Warden, or select a second passive for
+  an Arcanist. Unlocks travel between campaign maps in the save. Extra
+  strikes use a combined damage roll. The port uses standard game dialogs
+  and skips the original custom animations.
 
 - `es_third_class` offers up to three secondary skills and awards one
   primary point directly. It takes precedence over custom primary banking.

@@ -1181,6 +1181,49 @@ event("BattleTraining",dict(leader=adventurer, enemy=bool, siege=bool, attack=bo
            spellCrit=stat, spellCritDamage=stat, strength=integer, lucky=Text(148)))
 
 
+officerClass = Range(0,29)
+officerBonus = Array(Range(0,50000),8)
+event("OfficerCareer",dict(leader=adventurer, npc=companion, unlock=Range(0,3),
+                         answer=Range(-1,29), advance=bool, ancient=officerBonus,
+                         roll=Range(0,65535), riddle=Range(0,8), guess=Range(0,9), clue=Range(0,9)),
+      dict(path=officerClass, kills=Range(0,9999), maximum=Range(0,9999), master=bool,
+           ancient=officerBonus, unlock=Range(0,3), candidates=Array(bool,30),
+           title=Text(36), name=Array(Text(32),30), details=Array(Text(455),30),
+           prompt=Text(246), traits=officerBonus, speed=Range(0,99), resistance=Range(0,100),
+           riddle=Range(0,8), message=Text(250)))
+officer = record("Officer", path=officerClass, kills=Range(0,9999), master=bool, level=Range(1,75),
+                 magic=Range(0,5), faction=Range(0,8), traits=officerBonus, inherited=officerClass,
+                 second=Range(-1,8), spell=Range(-1,69))
+event("OfficerTraining",dict(leader=adventurer, officer=officer, npc=companion,
+                             speed=Range(0,99), resistance=Range(0,100), cap=Range(0,9999), title=Text(36)),
+      dict(stats="CommanderStatsResult", tentHP=amount, tentHeal=amount, tentPool=amount,
+           ballistaHP=amount, ballistaDamage=amount, pacifist=Range(0,80), radius=Range(0,20),
+           auraAttack=stat, auraDefense=stat, auraSpeed=Range(0,50), hostile=bool, critical=stat,
+           magic=stat, slayer=bool, bless=bool, prayer=bool, shots=Range(0,99), closeShot=bool,
+           fear=Range(0,100), attacks=Range(0,4), machine=stat))
+event("OfficerStrike",dict(officer=officer, shooting=bool, counter=bool, speed=stat, hp=stock,
+                            capacity=stock, damage=stock, health=stock, targetHP=stock, before=stock, tier=integer,
+                            dragon=bool, living=bool, undead=bool, adjacent=bool, kill=bool, other=bool, distance=stock,
+                            rolls=Array(Range(0,99),8)),
+      dict(experience=amount, gold=amount, mana=stat, drain=amount, weaken=stat, slow=stat,
+           skeletons=amount, charm=bool, extra=stock, blast=stock, attackerBonus=bool, kill=bool,
+           raised=creatureId, count=amount, arrows=Range(0,16), goods=Array(amount,7)))
+event("OfficerDefense",dict(officer=officer, damage=stock, hp=stock, capacity=stock, speed=stat,
+                             tier=integer, surround=bool, ranged=bool, spent=bool, roll=Range(0,99)),
+      dict(damage=stock, spent=bool))
+event("OfficerSpell",dict(officer=officer, casting=Range(0,69), level=integer, points=integer,
+                         hero=integer, sorcery=advanced, critical=integer, criticalDamage=integer,
+                         tier=integer, mana=integer, power=amount, roll=Range(0,99)),
+      dict(mana=amount, power=amount, quantity=amount, resurrect=amount, haste=stat, block=amount,
+           bloodlust=amount, summonedHP=amount, summonedDamage=amount))
+
+
+event("OfficerStudy",dict(path=officerClass, kills=Range(0,9999), faction=Range(0,8),
+                         choice=Range(-1,15), gold=integer, owned=Array(bool,70), levels=Array(Range(0,5),70)),
+      dict(spells=Array(Range(-1,69),16), price=Array(amount,16), required=Array(stat,16),
+           selected=Range(-1,69), cost=amount, message=Text(148)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

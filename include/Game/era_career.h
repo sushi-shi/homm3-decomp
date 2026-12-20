@@ -24,7 +24,9 @@ bool deployTactics();
 bool classicDiplomacy();
 enum CareerField {
     ChosenPath=28, DelayedChoice, ClassMedals, ActivePath, ActiveLevel,
-    CommanderPath, CommanderKills, NecroTarget, CareerSize
+    CommanderPath, CommanderKills, NecroTarget, AncientTraining,
+    InheritedPath=AncientTraining+8, OfficerSpellId, SecondPassive,
+    SpellPurchase, CareerSize=SpellPurchase+70
 };
 bool advancedClasses();
 void claimStudy(hero* who,int object,const int* before,bool announce);

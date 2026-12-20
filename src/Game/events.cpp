@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_officers.h"
 #include "era_career.h"
 #include "era_human_ai.h"
 #include "era_mixed.h"
@@ -3722,6 +3723,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                                  ADV_EVENT_TEXT_OBELISK],
                              NORMAL_DIALOG_DEFAULT);
                 ViewPuzzle();
+                Era::officerClue(current_hero,cell->extraInfo);
             } else {
                 ComputeUALoc(current_hero->playerOwner);
             }

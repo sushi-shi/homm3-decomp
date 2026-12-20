@@ -223,7 +223,7 @@ void clearMapState()
         if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
             (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander ||
             (it->first >> 24) == CarriedHench || (it->first >> 24) == CarriedMachine ||
-            (it->first >> 24) == CarriedCareer)
+            (it->first >> 24) == CarriedCareer || (it->first >> 24) == OfficerUnlock)
             ++it;
         else
             g_state.erase(it++);

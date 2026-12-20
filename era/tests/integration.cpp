@@ -3991,6 +3991,40 @@ static void checkCareer()
     check(Era::healTroops(&stack,lead,1)==missing && stack.numTroops==8 &&
           stack.residualDamage==0 && Era::tentBudget(lead)==capacity-missing,
           "First Aid spends exactly the hit points restored, including raised troops");
+    if (Era::unitAvailable(eCreatureCommanderAttacker)) {
+        Era::Commander npc={0};
+        Era::resetCommander(lead->id);
+        check(Era::commanderState(lead,npc) && npc.status==1,"Advanced Classes Commander recruited");
+        npc.level=7;
+        npc.faction=5;
+        Era::saveCommander(lead->id,npc);
+        battle.currControl=0;
+        battle.currArmyGroup=0;
+        battle.currArmyIndex=1;
+        Era::putCommanders(battle);
+        army& captain=battle.Armies[0][1];
+        check(battle.numArmies[0]==2 && captain.armyType==eCreatureCommanderAttacker+5,
+              "Brute enters with the hero");
+        army& enemy=battle.Armies[1][0];
+        enemy.numTroops=0;
+        long before=gold;
+        for (i=0; i<5; ++i)
+            Era::afterHit(&captain,&enemy,false,100,false);
+        check(Era::careerValue(lead->id,Era::CommanderKills)==4 &&
+              Era::careerValue(lead->id,Era::CommanderPath)==1,
+              "A Commander chooses a class on the first kill and earns up to four credits per battle");
+        Era::finishCommanders(battle);
+        check(gold==before+400,"Brute receives gold for each hit including the fifth");
+        gold=before;
+        Era::setCareerValue(lead->id,Era::CommanderPath,12);
+        Era::setCareerValue(lead->id,Era::CommanderKills,31);
+        Era::CommanderStatsResult stats;
+        check(Era::commanderStats(lead,stats) && stats.ranged && !stats.twice &&
+              !strcmp(stats.title,"Sniper"),"A Sniper fires one shot and keeps the selected specialization");
+        Era::resetCommander(lead->id);
+        check(!Era::careerValue(lead->id,Era::CommanderKills) && !Era::careerValue(lead->id,Era::CommanderPath),
+              "A newly hired Commander has no inherited combat credit");
+    }
     *lead=old;
 }
 

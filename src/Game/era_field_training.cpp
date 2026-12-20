@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_officers.h"
 #include "era_creatures.h"
 #include "army.h"
 #include "cmbtmgr.h"
@@ -98,6 +99,7 @@ void fieldTraining(combatManager& b,bool siege)
         if (!emit(e,r))
             continue;
         field.owner=h;
+        officerForces(b,side,r);
         int total=0;
         for (i=0; i<b.numArmies[side] && i<21; ++i) {
             army& a=b.Armies[side][i];
@@ -135,7 +137,7 @@ void fieldTraining(combatManager& b,bool siege)
             a.origHitPoints=t.hitPoints;
             total=add(total,life(a));
         }
-        field.capacity=add(r.heal,percent(total,2));
+        field.capacity=add(add(r.heal,percent(total,2)),officerTent(side));
     }
 }
 

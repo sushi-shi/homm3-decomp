@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_officers.h"
 #include "era_neutral.h"
 #include "era_charter.h"
 #include "era_specialist.h"
@@ -59,12 +60,15 @@ bool commanderStones()
 
 void resetCommander(int heroId)
 {
+    forgetOfficer(heroId);
     for (int i = 0; i < 24; ++i)
         store(CommanderState,heroId*32+i,0);
 }
 
 void saveCommander(int heroId, const Commander& c)
 {
+    if (!c.status)
+        forgetOfficer(heroId);
     int key = heroId*32;
     store(CommanderState,key,c.status+1);
     store(CommanderState,key+1,c.faction);
@@ -282,7 +286,7 @@ void commanderXP(hero* who, int amount, bool interactive)
     }
 }
 
-bool commanderStats(hero* who, CommanderStatsResult& r)
+bool commanderStats(hero* who, CommanderStatsResult& r, bool deploy)
 {
     CommanderRulesResult config;
     CommanderStats e = {0};
@@ -295,7 +299,10 @@ bool commanderStats(hero* who, CommanderStatsResult& r)
     e.roll = e.npc.faction==8 ? Random(0,65535) : 0;
     memset(&r,0,sizeof(r));
     r.spell = r.additional = -1;
-    return emit(e,r) && r.hp > 0 && r.speed > 0 && r.low <= r.high;
+    if (!emit(e,r))
+        return false;
+    officerTraits(who,e.npc,r,deploy);
+    return r.hp > 0 && r.speed > 0 && r.low <= r.high;
 }
 
 static bool equipCommander(hero* who, Commander& c)
@@ -388,7 +395,7 @@ namespace Era {
 
 // Keep the position and identity together. AddArmy can recycle a dead
 // summoned stack's slot, including between the attack and DoVictory.
-struct Officer {
+struct BattleCommander {
     hero* owner;
     army* unit;
     int type;
@@ -397,13 +404,13 @@ struct Officer {
     CommanderStatsResult stats;
 };
 
-static Officer s_officers[2];
+static BattleCommander s_officers[2];
 
-static const Officer* officer(const army* actor)
+static const BattleCommander* officer(const army* actor)
 {
     if (!actor || unsigned(actor->group) >= 2)
         return NULL;
-    const Officer& o = s_officers[actor->group];
+    const BattleCommander& o = s_officers[actor->group];
     return o.unit == actor && actor->armyType == o.type ? &o : NULL;
 }
 
@@ -419,7 +426,7 @@ army* placeCompanion(combatManager& battle, int side, int type)
             int hex = row*17 + (side ? 16-col : col);
             if (battle.cell[hex].HasArmy() || battle.HexIsBlocked(hex))
                 continue;
-            int second = hex + (side ? 1 : -1);
+            int second = hex + (side ? -1 : 1);
             if (wide && (battle.cell[second].HasArmy() || battle.HexIsBlocked(second)))
                 continue;
             return battle.AddArmy(side,type,1,hex,creatureSummoned,0);
@@ -429,6 +436,7 @@ army* placeCompanion(combatManager& battle, int side, int type)
 
 void putCommanders(combatManager& battle)
 {
+    beginOfficers();
     memset(s_officers,0,sizeof(s_officers));
     if (!handles(onCommanderLevel))
         return;
@@ -436,10 +444,10 @@ void putCommanders(combatManager& battle)
         hero* who = battle.Heroes[side];
         CommanderRulesResult config;
         Commander c;
-        Officer& o = s_officers[side];
+        BattleCommander& o = s_officers[side];
         if (!rules(who,config) || gpGame->GetHero(who->id) != who ||
             unsigned(who->playerOwner) >= kNumPlayers || !readCommander(who,config,c) ||
-            c.status != 1 || !commanderStats(who,o.stats))
+            c.status != 1 || !commanderStats(who,o.stats,true))
             continue;
         o.type = eCreatureCommanderAttacker + side*kNumTownTypes + c.faction;
         army* a = placeCompanion(battle,side,o.type);
@@ -470,6 +478,7 @@ void putCommanders(combatManager& battle)
         if (s.adjacent) t.attributes |= creatureMultiHeaded;
         if (s.breath) t.attributes |= creatureHasExtendedAttack;
         if (s.twice) t.attributes |= creatureTwoAttacks;
+        joinOfficer(a,who);
         commanderRound(*a);
     }
 }
@@ -477,7 +486,7 @@ void putCommanders(combatManager& battle)
 // Bank officers have no hero or permanent training record.
 void guardOfficer(army& actor,int week,int flags)
 {
-    Officer& o=s_officers[actor.group];
+    BattleCommander& o=s_officers[actor.group];
     if (o.unit)
         return;
     o.unit=&actor;
@@ -516,18 +525,19 @@ void guardOfficer(army& actor,int week,int flags)
 void finishCommanders(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
-        Officer& o = s_officers[side];
+        BattleCommander& o = s_officers[side];
         if (o.unit && o.owner && battle.Heroes[side] == o.owner) {
             int alive = officer(o.unit) && o.unit->numTroops > 0;
             commanderVisit(o.owner,BattleReturn,NULL,alive,false);
         }
+        finishOfficer(o.owner,side);
     }
     memset(s_officers,0,sizeof(s_officers));
 }
 
 void commanderRound(army& actor)
 {
-    const Officer* o = officer(&actor);
+    const BattleCommander* o = officer(&actor);
     if (!o)
         return;
     if (o->enhanced && o->stats.spell >= eSpellSummonFireElemental && actor.sMonInfo.m_numSpells)
@@ -543,7 +553,7 @@ void commanderRound(army& actor)
 
 int commanderSpell(const army& actor)
 {
-    const Officer* o = officer(&actor);
+    const BattleCommander* o = officer(&actor);
     return o && actor.sMonInfo.m_numSpells > 0 ? o->stats.spell : -1;
 }
 
@@ -562,7 +572,7 @@ bool commanderCanCast(const army& actor, int hex)
 
 bool commanderCast(army& actor, int hex)
 {
-    const Officer* o = officer(&actor);
+    const BattleCommander* o = officer(&actor);
     if (!o)
         return false;
     if (!commanderCanCast(actor,hex))
@@ -572,8 +582,9 @@ bool commanderCast(army& actor, int hex)
     int side = actor.get_controlling_side();
     TCreatureType previous = battle.SummonedElemental[side];
     --actor.sMonInfo.m_numSpells;
-    battle.CastSpell(SpellID(s.spell),s.spell >= eSpellSummonFireElemental ? 0 : hex,
-                     combatManager::eCasterCreature,-1,eMasteryAdvanced,s.power);
+    if (!officerCast(actor,hex,s.spell,s.power))
+        battle.CastSpell(SpellID(s.spell),s.spell >= eSpellSummonFireElemental ? 0 : hex,
+                         combatManager::eCasterCreature,-1,eMasteryAdvanced,s.power);
     if (o->enhanced && s.spell >= eSpellSummonFireElemental)
         battle.SummonedElemental[side] = previous;
     if (s.additional >= 0 && combatManager::ValidHex(hex) &&
@@ -593,6 +604,8 @@ bool commanderAI(army* actor)
         return commanderCanCast(*actor,0) && commanderCast(*actor,0);
     combatManager& b = *gpCombatManager;
     int side = actor->get_controlling_side();
+    if (officerHostile(actor))
+        side=1-side;
     int best = 0, hex = -1;
     for (int i = 0; i < b.numArmies[side]; ++i) {
         army& a = b.Armies[side][i];
@@ -610,25 +623,25 @@ bool commanderAI(army* actor)
 
 int commanderDefense(const army* attacker, int defense)
 {
-    const Officer* o = officer(attacker);
+    const BattleCommander* o = officer(attacker);
     return o && o->stats.halveDefense ? defense/2 : defense;
 }
 
 bool commanderCharge(const army* attacker)
 {
-    const Officer* o = officer(attacker);
+    const BattleCommander* o = officer(attacker);
     return o && o->stats.charge;
 }
 
 bool commanderBlock(const army* recipient)
 {
-    const Officer* o = officer(recipient);
+    const BattleCommander* o = officer(recipient);
     return o && o->stats.block && SRandom(1,100) <= o->stats.block;
 }
 
 bool commanderResist(const army* recipient)
 {
-    const Officer* o = officer(recipient);
+    const BattleCommander* o = officer(recipient);
     return o && o->stats.resistance && SRandom(1,100) <= o->stats.resistance;
 }
 
@@ -637,13 +650,15 @@ bool commanderFear(const army* enemy)
     if (!enemy || unsigned(enemy->group) >= 2 || !enemy->Is(creatureAlive) ||
         enemy->Is(creatureDone) || enemy->Is(creatureImmuneToMindSpells))
         return false;
-    const Officer& o = s_officers[1-enemy->group];
+    if (officerFear(enemy))
+        return true;
+    const BattleCommander& o = s_officers[1-enemy->group];
     return o.unit && o.stats.fear && officer(o.unit) && o.unit->numTroops > 0 && SRandom(1,100) <= 10;
 }
 
 void commanderHit(army* attacker, army* target)
 {
-    const Officer* o = officer(attacker);
+    const BattleCommander* o = officer(attacker);
     if (!o || !target || target->numTroops < 1 || target->Is(creatureSiegeWeapon))
         return;
     if (o->stats.paralyze && SRandom(1,100) <= o->stats.paralyze) {
@@ -667,13 +682,13 @@ void commanderHit(army* attacker, army* target)
 
 int commanderRegen(const army* actor)
 {
-    const Officer* o = officer(actor);
+    const BattleCommander* o = officer(actor);
     return o && o->stats.regeneration ? 50 : 0;
 }
 
 int commanderRetals(const army* actor)
 {
-    const Officer* o = officer(actor);
+    const BattleCommander* o = officer(actor);
     return o && o->stats.unlimited ? 999 : 0;
 }
 

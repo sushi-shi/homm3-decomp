@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_officers.h"
 #include "era_field_training.h"
 #include "era_modes.h"
 #include "era_field.h"
@@ -2038,7 +2039,7 @@ bool army::can_shoot(const army* excluded) const
     hero* controller = gpCombatManager->Heroes[get_controlling_side()];
     return ((controller
              && controller->IsWieldingArtifact(eArtifactBowOfTheSharpshooter))
-            || !enemy_is_adjacent(excluded))
+            || Era::officerCloseShot(this) || !enemy_is_adjacent(excluded))
            && (spellInfluence[eSpellForgetfulness] == 0 || forgetfulness_level < eMasteryAdvanced);
 }
 

@@ -4946,6 +4946,191 @@ export type BattleTrainingResult = {
     lucky: string,
 }
 
+export type OfficerCareer = {
+    read leader: Adventurer,
+    read npc: Commander,
+    read unlock: number,
+    read answer: number,
+    read advance: boolean,
+    read ancient: { read [number]: number },
+    read roll: number,
+    read riddle: number,
+    read guess: number,
+    read clue: number,
+}
+
+export type OfficerCareerResult = {
+    path: number,
+    kills: number,
+    maximum: number,
+    master: boolean,
+    ancient: { [number]: number },
+    unlock: number,
+    candidates: { [number]: boolean },
+    title: string,
+    name: { [number]: string },
+    details: { [number]: string },
+    prompt: string,
+    traits: { [number]: number },
+    speed: number,
+    resistance: number,
+    riddle: number,
+    message: string,
+}
+
+export type Officer = {
+    read path: number,
+    read kills: number,
+    read master: boolean,
+    read level: number,
+    read magic: number,
+    read faction: number,
+    read traits: { read [number]: number },
+    read inherited: number,
+    read second: number,
+    read spell: number,
+}
+
+export type OfficerTraining = {
+    read leader: Adventurer,
+    read officer: Officer,
+    read npc: Commander,
+    read speed: number,
+    read resistance: number,
+    read cap: number,
+    read title: string,
+}
+
+export type OfficerTrainingResult = {
+    stats: CommanderStatsResult,
+    tentHP: number,
+    tentHeal: number,
+    tentPool: number,
+    ballistaHP: number,
+    ballistaDamage: number,
+    pacifist: number,
+    radius: number,
+    auraAttack: number,
+    auraDefense: number,
+    auraSpeed: number,
+    hostile: boolean,
+    critical: number,
+    magic: number,
+    slayer: boolean,
+    bless: boolean,
+    prayer: boolean,
+    shots: number,
+    closeShot: boolean,
+    fear: number,
+    attacks: number,
+    machine: number,
+}
+
+export type OfficerStrike = {
+    read officer: Officer,
+    read shooting: boolean,
+    read counter: boolean,
+    read speed: number,
+    read hp: number,
+    read capacity: number,
+    read damage: number,
+    read health: number,
+    read targetHP: number,
+    read before: number,
+    read tier: number,
+    read dragon: boolean,
+    read living: boolean,
+    read undead: boolean,
+    read adjacent: boolean,
+    read kill: boolean,
+    read other: boolean,
+    read distance: number,
+    read rolls: { read [number]: number },
+}
+
+export type OfficerStrikeResult = {
+    experience: number,
+    gold: number,
+    mana: number,
+    drain: number,
+    weaken: number,
+    slow: number,
+    skeletons: number,
+    charm: boolean,
+    extra: number,
+    blast: number,
+    attackerBonus: boolean,
+    kill: boolean,
+    raised: number,
+    count: number,
+    arrows: number,
+    goods: { [number]: number },
+}
+
+export type OfficerDefense = {
+    read officer: Officer,
+    read damage: number,
+    read hp: number,
+    read capacity: number,
+    read speed: number,
+    read tier: number,
+    read surround: boolean,
+    read ranged: boolean,
+    read spent: boolean,
+    read roll: number,
+}
+
+export type OfficerDefenseResult = {
+    damage: number,
+    spent: boolean,
+}
+
+export type OfficerSpell = {
+    read officer: Officer,
+    read casting: number,
+    read level: number,
+    read points: number,
+    read hero: number,
+    read sorcery: number,
+    read critical: number,
+    read criticalDamage: number,
+    read tier: number,
+    read mana: number,
+    read power: number,
+    read roll: number,
+}
+
+export type OfficerSpellResult = {
+    mana: number,
+    power: number,
+    quantity: number,
+    resurrect: number,
+    haste: number,
+    block: number,
+    bloodlust: number,
+    summonedHP: number,
+    summonedDamage: number,
+}
+
+export type OfficerStudy = {
+    read path: number,
+    read kills: number,
+    read faction: number,
+    read choice: number,
+    read gold: number,
+    read owned: { read [number]: boolean },
+    read levels: { read [number]: number },
+}
+
+export type OfficerStudyResult = {
+    spells: { [number]: number },
+    price: { [number]: number },
+    required: { [number]: number },
+    selected: number,
+    cost: number,
+    message: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -5227,6 +5412,12 @@ export type Handlers = {
     onSkillLoot: ((event: SkillLoot, result: SkillLootResult, setting: number) -> ())?,
     onEstatePile: ((event: EstatePile, result: EstatePileResult, setting: number) -> ())?,
     onBattleTraining: ((event: BattleTraining, result: BattleTrainingResult, setting: number) -> ())?,
+    onOfficerCareer: ((event: OfficerCareer, result: OfficerCareerResult, setting: number) -> ())?,
+    onOfficerTraining: ((event: OfficerTraining, result: OfficerTrainingResult, setting: number) -> ())?,
+    onOfficerStrike: ((event: OfficerStrike, result: OfficerStrikeResult, setting: number) -> ())?,
+    onOfficerDefense: ((event: OfficerDefense, result: OfficerDefenseResult, setting: number) -> ())?,
+    onOfficerSpell: ((event: OfficerSpell, result: OfficerSpellResult, setting: number) -> ())?,
+    onOfficerStudy: ((event: OfficerStudy, result: OfficerStudyResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
