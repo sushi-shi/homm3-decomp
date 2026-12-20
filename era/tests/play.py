@@ -1,0 +1,327 @@
+"""Play and reload a short English Complete scenario through the Linux launcher."""
+import argparse
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+import time
+
+
+# English Complete at 800x600. Only this one map is exposed to the picker.
+MAP = "A Viking We Shall Go Allied.h3m"
+PRESETS = {"Vanilla": 164, "ERA": 254, "WoG": 344, "Advanced Classes": 432}
+MEDIA = {"data": {".lod", ".snd", ".vid"}, "mp3": {".mp3"}, "maps": {".h3m"}}
+DLLS = {"binkw32.dll", "mss32.dll", "smackw32.dll", "ifc20.dll"}
+
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def stage_media(assets, target):
+    target.mkdir()
+    for entry in assets.iterdir():
+        name = entry.name.casefold()
+        if name in DLLS and entry.is_file():
+            (target / entry.name).symlink_to(entry)
+        elif name in MEDIA and entry.is_dir():
+            folder = target / {"data": "Data", "mp3": "Mp3", "maps": "Maps"}[name]
+            folder.mkdir()
+            for item in entry.iterdir():
+                if name == "maps" and item.name.casefold() != MAP.casefold():
+                    continue
+                if item.suffix.casefold() in MEDIA[name] and item.is_file():
+                    (folder / item.name).symlink_to(item)
+    require((target / "Maps").is_dir() and any((target / "Maps").iterdir()), f"Missing {MAP}")
+
+
+def command(*args, timeout=15, cwd=None, env=None):
+    return sp.check_output(list(map(str, args)), timeout=timeout, cwd=cwd, env=env)
+
+
+def mouse(x, y, window=None):
+    args = ["--window", window] if window else []
+    command("xdotool", "mousemove", *args, x, y)
+    time.sleep(.15)
+
+
+def click(x, y, window=None):
+    mouse(x, y, window)
+    command("xdotool", "mousedown", 1)
+    time.sleep(.12)
+    command("xdotool", "mouseup", 1)
+    time.sleep(.6)
+
+
+def key(name, delay=1):
+    command("xdotool", "key", name)
+    time.sleep(delay)
+
+
+def focus(title):
+    windows = command("xdotool", "search", "--sync", "--onlyvisible", "--name", title, timeout=30)
+    window = windows.decode().splitlines()[0]
+    command("xdotool", "windowfocus", window)
+    return window
+
+
+def capture(path):
+    command("magick", "import", "-silent", "-window", "root", path)
+
+
+def sample():
+    # Sample the 800x550 playfield, excluding the moving cursor's status
+    # line, the rest of the virtual screen and the launcher behind it.
+    pixels = command("magick", "import", "-silent", "-window", "root", "-depth", 8, "rgb:-")
+    require(len(pixels) == 1240 * 850 * 3, "Unexpected Xvfb screen format")
+    # Each RGB pixel occupies three bytes. Sample every fourth pixel and row.
+    stride = 1240 * 3
+    return b"".join(pixels[row * stride:row * stride + 800 * 3:12] for row in range(0, 550, 4))
+
+
+def changed(a, b):
+    return sum(abs(x - y) > 24 for x, y in zip(a, b)) / len(a)
+
+
+def popup(x, y, path):
+    mouse(x, y)
+    time.sleep(.4)
+    before = sample()
+    command("xdotool", "mousedown", 3)
+    try:
+        time.sleep(.8)
+        opened = sample()
+        capture(path)
+    finally:
+        command("xdotool", "mouseup", 3)
+    time.sleep(.7)
+    closed = sample()
+    delta = changed(before, opened)
+    require(delta > .04 and changed(before, closed) < delta / 2,
+            f"Right-click did not open and dismiss a popup at {x},{y} ({path}, changed {delta:.2f})")
+
+
+@contextmanager
+def playing(app, preset, output):
+    with (output / "game.log").open("ab") as log:
+        proc = sp.Popen([app / "Play.sh"], stdout=log, stderr=log)
+        try:
+            launcher = focus("ERA Launcher")
+            time.sleep(1)
+            click(PRESETS[preset], 52, launcher)
+            click(113, 590, launcher)
+            focus("Heroes of Might and Magic III")
+            time.sleep(5)
+            yield
+        except BaseException:
+            capture(output / "failed.png")
+            raise
+        finally:
+            # The outer process always creates a private Wine prefix and
+            # display. Never close windows in the caller's Wine session.
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except sp.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            command("wineserver", "-k")
+            command("wineserver", "-w")
+
+
+def first_turn(out):
+    click(632, 73)   # New Game
+    click(625, 73)   # Single Scenario
+    time.sleep(1)
+    click(483, 551)  # Begin
+    time.sleep(4)
+    key("Return", 3)
+    capture(out / "day-one.png")
+    popup(238, 150, out / "neutral.png")
+    popup(637, 485, out / "army.png")
+    click(305, 343)  # Set a path to the ore and walk it
+    click(305, 343)
+    time.sleep(2)
+    capture(out / "ore.png")
+    key("Return")
+    key("Escape")
+
+
+def recruit(out):
+    click(641, 187)  # Load Game
+    click(625, 73)
+    time.sleep(1)
+    click(486, 551)  # The only save
+    time.sleep(6)
+    capture(out / "restored.png")
+    click(766, 226)
+    click(766, 226)  # Oslo
+    time.sleep(2)
+    click(493, 194)  # Fort
+    click(148, 121)  # Goblin Barracks
+    click(301, 344)  # Maximum
+    capture(out / "purchase.png")
+    click(380, 345)
+    key("Escape")
+    capture(out / "garrison.png")
+    key("Escape")
+
+
+def end_turn(out, number):
+    key("e")
+    key("Return", 15)
+    focus("Heroes of Might and Magic III")
+    capture(out / f"day-two-{number}.png")
+
+
+def windows(path):
+    return "Z:" + str(path).replace("/", "\\")
+
+
+def snapshot(profile, day, out, number):
+    # Quick Savings uses the weekday. The other presets overwrite AUTOSAVE.
+    quick = profile / "Games" / f"{day}_End.GM1"
+    source = quick if quick.exists() else profile / "Games" / "AUTOSAVE.GM1"
+    require(source.is_file(), f"Missing end-of-turn save for day {day}")
+    shutil.copyfile(source, out / f"turn-{number}.GM1")
+
+
+def inspect(probe, profile, out, number):
+    # Inspect the copy, so neither the reader's lock nor its diagnostics
+    # interfere with the next launcher session or mask a runtime failure.
+    reader = profile.parent.parent / "reader"
+    games = reader / "Games"
+    games.mkdir(parents=True, exist_ok=True)
+    if (profile / "era.cfg").exists():
+        shutil.copyfile(profile / "era.cfg", reader / "era.cfg")
+    slot = f"turn-{number}.GM1"
+    shutil.copyfile(out / slot, games / slot)
+    env = dict(os.environ, H3ERA_PROFILE=windows(reader))
+    env["H3ERA_RESOURCES"] = windows(env["H3ERA_RESOURCES"])
+    data = command("wine", probe, "--check-save", slot, timeout=40,
+                   cwd=env["H3ERA_ASSETS_DIR"], env=env).decode("utf-8", "replace")
+    (out / f"turn-{number}.txt").write_text(data)
+    return dict(line.split("=", 1) for line in data.splitlines() if "=" in line)
+
+
+def numbers(state, name):
+    return list(map(int, state[name].split(",")))
+
+
+def play(args, preset):
+    out = args.output / preset.replace(" ", "-")
+    out.mkdir()
+    home = Path(os.environ["HOME"]) / out.name
+    os.environ["H3ERA_HOME"] = str(home)
+    with playing(args.app, preset, out):
+        first_turn(out)
+        end_turn(out, 1)
+    config = json.loads((home / "launcher.json").read_text())
+    selected = config["profiles"][config["active"]]
+    require(selected["name"] == preset, f"Wrong profile selected for {preset}")
+    profile, = (home / "profiles").iterdir()
+    snapshot(profile, 1, out, 1)
+    initial = inspect(args.probe, profile, out, 1)
+    require(initial["date"] == "1,1,1" and initial["player"] == "0", "Wrong turn in first save")
+    require(int(initial["advanced"]) == (preset == "Advanced Classes"), "Wrong class mode")
+    require(numbers(initial, "hero0")[1:4] == [84, 35, 0] and numbers(initial, "stock")[2] >= 25,
+            "The hero did not collect the ore")
+    require(int(initial["monsters"]) > 0, "Empty map")
+    with playing(args.app, preset, out):
+        recruit(out)
+        end_turn(out, 2)
+        snapshot(profile, 1, out, 2)
+        key("e")
+        key("Return", 5)
+        snapshot(profile, 2, out, 3)
+    final = inspect(args.probe, profile, out, 2)
+    following = inspect(args.probe, profile, out, 3)
+    require(following["date"] == "1,1,2" and following["player"] == "0",
+            "The AI turn did not return control to the human on day two")
+    require(following["town0.army"] == final["town0.army"], "Garrison changed overnight")
+    require(initial["hero0"] == final["hero0"] and initial["hero0.army"] == final["hero0.army"],
+            "Unexpected change to the wandering hero on reload")
+    for field in ("mode", "date", "player", "advanced", "monsters", "expanded"):
+        require(initial[field] == final[field], f"{field} changed on reload")
+    stock = numbers(initial, "stock")
+    quantity = numbers(initial, "town0")[3]
+    stock[6] -= 40 * quantity
+    require(quantity > 0 and numbers(final, "town0")[3] == 0, "Goblin supply was not exhausted")
+    require(f"84:{quantity}" in final["town0.army"].split(","), "Missing recruited Goblins")
+    require(numbers(final, "stock") == stock, "Purchase changed the wrong resource or cost")
+    enabled = {name for name, _ in selected["entries"]}
+    for name, directory in (("game", profile), ("reader", home / "reader")):
+        log = directory / "era.log"
+        modules = set()
+        if log.exists():
+            shutil.copyfile(log, out / f"{name}-era.log")
+            modules = set(log.read_text(errors="replace").splitlines())
+        require(modules == enabled, f"Unexpected {name} log for {preset}: {modules ^ enabled}")
+    print(f"{preset} passed with {initial['monsters']} neutral stacks and {quantity} recruits", flush=True)
+
+
+def isolated(args):
+    # Only the subprocess started under xvfb-run reaches this point.
+    root = Path(os.environ["HOME"])
+    require(Path(os.environ["WINEPREFIX"]) == root / "wine" and not (root / "wine").exists(),
+            "Expected a new private Wine prefix")
+    stage_media(args.assets, root / "media")
+    (root / "alsa.conf").write_text("pcm.!default { type null }\nctl.!default { type null }\n")
+    # ReadPrefsFromRegistry uses Music Volume as its first-run marker.
+    # An empty prefix otherwise plays the unskippable publisher logos.
+    settings = {"Music Volume": 0, "Sound Volume": 0, "First Time": 0, "Show Intro": 0,
+                "Main Game Full Screen": 1, "Move Reminder": 1, "Autosave": 1,
+                "Walk Speed": 2, "Computer Walk Speed": 3, "Show Route": 1}
+    prefs = root / "display.reg"
+    prefs.write_text("REGEDIT4\n\n[HKEY_CURRENT_USER\\Software\\H3ERA]\n" +
+                     "".join(f'"{key}"=dword:{value:08x}\n' for key, value in settings.items()))
+    command("wine", "regedit", "/S", prefs, timeout=90)
+    for preset in dict.fromkeys(args.preset or PRESETS):
+        print(f"Playing {preset}", flush=True)
+        play(args, preset)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("app", "assets", "resources", "probe", "output"):
+        parser.add_argument("--" + name, type=lambda s: Path(s).resolve(), required=True)
+    parser.add_argument("--preset", action="append", choices=PRESETS)
+    args = parser.parse_args()
+    if os.environ.get("_ERA_PRIVATE_DISPLAY") == os.environ["HOME"]:
+        isolated(args)
+        return
+    for tool in ("xvfb-run", "magick", "xdotool", "wine", "wineserver"):
+        require(shutil.which(tool), f"{tool} missing from PATH")
+    for path in (args.app / "Play.sh", args.probe, args.resources / "Mods/WoG/Data/hmm35wog.pac"):
+        require(path.is_file(), f"Missing {path}")
+    for file in ("EraLuau.dll", "era.pack"):
+        require((args.probe.parent / file).read_bytes() == (args.app / file).read_bytes(),
+                f"Different {file} in probe and game")
+    args.output.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix="era-play-") as tmp:
+        root = Path(tmp)
+        runtime = root / "runtime"
+        runtime.mkdir(mode=0o700)
+        env = dict(os.environ)
+        for name in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS", "H3ERA_PROFILE",
+                     "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "WINEARCH"):
+            env.pop(name, None)
+        env.update(HOME=tmp, XDG_RUNTIME_DIR=str(runtime), WINEPREFIX=str(root / "wine"),
+                   WINEDLLOVERRIDES="winemenubuilder.exe=d;mscoree,mshtml=d", WINEDEBUG="-all,err+all",
+                   ALSA_CONFIG_PATH=str(root / "alsa.conf"), H3ERA_GAME_DIR=str(args.app),
+                   H3ERA_ASSETS_DIR=str(root / "media"), H3ERA_RESOURCES=str(args.resources))
+        env["_ERA_PRIVATE_DISPLAY"] = tmp
+        try:
+            sp.run(["xvfb-run", "-a", "-s", "-screen 0 1240x850x24 -nolisten tcp",
+                    sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]], env=env, check=True)
+        finally:
+            sp.run(["wineserver", "-k"], env=env, timeout=15)
+
+
+if __name__ == "__main__":
+    main()

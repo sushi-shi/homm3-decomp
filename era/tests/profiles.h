@@ -5,6 +5,7 @@
 #include "era_options.h"
 #include "customcampaign.h"
 #include "hiscore.h"
+#include "text.h"
 #include "advmgr.h"
 #include "misc.h"
 #include "smackmgr.h"
@@ -76,9 +77,11 @@ static void closeProbeMedia()
     DeleteSoundHeaders();
 }
 
+static bool inspectSave(const char* slot);
+
 // The launcher probe uses the Windows game and DLL. It can also check
 // the installed archive indexes without starting graphics or the codecs.
-static int inspectProfile(bool media)
+static int inspectProfile(bool media, const char* slot = NULL)
 {
     char assets[MAX_PATH];
     DWORD length = GetCurrentDirectoryA(MAX_PATH, assets);
@@ -105,12 +108,13 @@ static int inspectProfile(bool media)
             if (opened) {
                 Era::prepareResources();
                 bool expanded = Era::profileConfig() && modFile("WoG", "hmm35wog.pac");
-                if (!rosterSheets(expanded)) {
-                    closeProbeMedia();
-                    ResourceManager::Close();
-                    return 5;
-                }
+                bool frames = rosterSheets(expanded);
+                bool restored = frames && (!slot || inspectSave(slot));
                 closeProbeMedia();
+                if (!restored) {
+                    ResourceManager::Close();
+                    return frames ? 6 : 5;
+                }
             }
             ResourceManager::Close();
         }
@@ -285,6 +289,95 @@ static bool completeSaveStream(const char* filename)
     } catch (const TGzFile::TOpenFailure&) {
         return false;
     }
+}
+
+static bool inspectArmy(const char* owner, int index, const armyGroup& group)
+{
+    printf("%s%d.army=", owner, index);
+    for (int j = 0; j < 7; ++j) {
+        int id = group.armies[j];
+        int count = id == eCreatureNone ? 0 : group.numTroops[j];
+        if (id != eCreatureNone && (!Era::unitAvailable(id) || count <= 0)) {
+            fprintf(stderr, "Invalid stack in %s %d, slot %d\n", owner, index, j);
+            return false;
+        }
+        printf("%s%d:%d", j ? "," : "", id, count);
+    }
+    printf("\n");
+    return true;
+}
+
+// Exercise a save made by the graphical game with the exact selected
+// profile. No fixture or table overrides are installed by this entry point.
+static bool inspectSave(const char* slot)
+{
+    if (!completeSaveStream(slot)) {
+        fprintf(stderr, "Cannot read the complete save stream for %s\n", slot);
+        return false;
+    }
+    if (!InitializeGeneralText() || !InitializeCreatureTypeTraitsTable()
+        || !InitializeCreatureAnimationTraitsTable() || !InitializeArtifactTraitsTable()
+        || !InitializeSSkillTraitsTable() || !InitializeSpellTraitsTable()
+        || !initialize_ballistics_table() || !InitializeHeroClassTraitsTable()
+        || !InitializeHeroTraitsTable() || !InitializeHeroSpecificAbilitiesTable()) {
+        fprintf(stderr, "Cannot read the game tables\n");
+        return false;
+    }
+    initialize_game_data();
+    gpGame = new game;
+    gpAdvManager = new advManager;
+    gpSearchArray = new searchArray;
+    giCurPlayer = 0;
+    gpCurPlayer = &gpGame->player[0];
+    bool ok = gpGame->LoadGame(slot, 0, 0) != 0;
+    if (ok) {
+        printf("date=%d,%d,%d\nplayer=%d\nadvanced=%d\n",
+               gpGame->month, gpGame->week, gpGame->day, giCurPlayer, Era::advancedClasses());
+        printf("stock=");
+        for (int i = 0; i < NUM_RESOURCES; ++i)
+            printf("%s%ld", i ? "," : "", gpCurPlayer->resources[i]);
+        printf("\n");
+        for (i = 0; i < gpCurPlayer->numHeroes; ++i) {
+            const hero* h = gpGame->GetHero(gpCurPlayer->heroes[i]);
+            printf("hero%d=%d,%d,%d,%d,%d,%d\n", i, h->id, h->mapX, h->mapY, h->mapZ,
+                   h->currMobility, h->experience);
+            if (!inspectArmy("hero", i, h->heroArmy))
+                ok = false;
+        }
+        int owned = 0;
+        for (i = 0; i < gpGame->townPool.size(); ++i) {
+            const town& city = gpGame->townPool[i];
+            if (city.playerOwner != giCurPlayer)
+                continue;
+            printf("town%d=%d,%d,%d,%d\n", owned, city.townType, city.mapX, city.mapY, city.population[0]);
+            if (!inspectArmy("town", owned++, city.get_army()))
+                ok = false;
+        }
+        int monsters = 0, extra = 0;
+        for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
+            for (int y = 0; y < MAP_HEIGHT; ++y)
+                for (int x = 0; x < MAP_WIDTH; ++x) {
+                    const NewmapCell* cell = gpGame->worldMap.cell(x, y, z);
+                    if (cell->type != MONSTER || !cell->is_trigger)
+                        continue;
+                    ++monsters;
+                    if (cell->objectIndex >= eCreatureSupremeArchangel)
+                        ++extra;
+                    if (!Era::unitAvailable(cell->objectIndex) || !cell->monster_info.qty) {
+                        fprintf(stderr, "Invalid monster %d at %d,%d,%d\n", cell->objectIndex, x, y, z);
+                        ok = false;
+                    }
+                }
+        printf("monsters=%d\nexpanded=%d\n", monsters, extra);
+        Era::endScenario();
+    } else {
+        fprintf(stderr, "Game could not restore %s\n", slot);
+    }
+    delete gpSearchArray;
+    delete gpAdvManager;
+    delete gpGame;
+    delete[] mapExtra;
+    return ok;
 }
 
 static void reloadProfileSave(const char* filename, int gold, bool campaign)

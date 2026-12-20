@@ -4792,7 +4792,10 @@ int __cdecl main(int argc, char** argv)
         bool media = argc == 3 && !strcmp(argv[2], "--check-media");
         if (!strcmp(argv[1], "--check-profile") && (argc == 2 || media))
             return inspectProfile(media);
-        fprintf(stderr, "Usage: EraIntegration.exe [--check-profile [--check-media]]\n");
+        if (argc == 3 && !strcmp(argv[1], "--check-save") && argv[2][0]
+            && !strpbrk(argv[2], "\\/:") && strcmp(argv[2], ".") && strcmp(argv[2], ".."))
+            return inspectProfile(true, argv[2]);
+        fprintf(stderr, "Usage: EraIntegration.exe [--check-profile [--check-media] | --check-save SLOT]\n");
         return 2;
     }
     // playerData::Init reads the localized default player name.

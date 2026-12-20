@@ -13,15 +13,21 @@ The launcher exposes 252 independently selectable Luau modules. The counts
 differ because the [shared libraries](libraries.md) cover common operations,
 some sources supply several rules, and one campaign handler covers 58
 portrait scripts. The inventory includes the upstream Git blob for each
-source, the primary implementation and notes on its scope.
+source, the primary implementation and notes on its scope. The `ported`
+status records that mapping. A module can still have behavior differences,
+missing engine support or untested interactions with other modules.
 
 This is a behavioral port to a single-player game API. The game owns live
 state and dialogs. Luau owns the rules. Original ERM receivers, executable
 patches and third-party binary plugins are outside this interface. Some
 dialogs use Complete's controls, some visual and sound effects use a text
-message, and AI choices and random draws can differ. The checks below cover
-selected mechanics, save/load behavior and integration. Full campaign and
-graphical gameplay parity remain unverified.
+message, and AI choices and random draws can differ. The game generates
+a 16-bit script roll from two random bytes because the Windows C library
+supplies at most 15 bits per draw. These rolls advance the game generator
+twice and can change later outcomes compared with earlier builds.
+
+The checks below cover selected mechanics, save/load behavior and
+integration. Full campaign and graphical gameplay parity remain unverified.
 
 ## Install the ERA resources with Nix
 
@@ -723,6 +729,40 @@ frame through the game loader. For a modded profile with the WoG pack
 installed, this tests the expanded sheets against the stock archives.
 Exit code 2 indicates invalid arguments or paths, 3 a script or runtime
 error, 4 a media error, and 5 missing creature frames.
+
+`EraIntegration.exe --check-save SLOT` also loads an existing save from
+that profile's `Games` directory and prints the date, player, resources,
+human heroes and towns, and map monster counts. Pass the file name only.
+Use a copy in a test profile with the original configuration. The loader
+writes to the profile log. Exit code 6 indicates a save or game state error.
+
+## Play through the Linux launcher
+
+[The graphical test](tests/play.py) starts a separate Xvfb display and a
+temporary Wine prefix. It creates private profiles and save directories
+and links only the media and the English Complete map
+`A Viking We Shall Go Allied.h3m` into that directory. It requires Wine,
+Xvfb with `xvfb-run`, xdotool, ImageMagick 7, the extracted Linux bundle
+and the Windows integration build above. Set `H3_HOME` to the Complete directory
+containing `Data` and `Maps`. Use the same build of the game, DLL and script
+pack for both. Supply a new output directory for each run.
+
+```sh
+python3 era/tests/play.py --assets "$H3_HOME" \
+  --resources "$HOME/.local/share/h3era/resources" --app /path/to/H3ERA \
+  --probe build/integration/EraIntegration.exe --output build/play-1
+```
+
+By default the test plays Vanilla, ERA, WoG and Advanced Classes. Repeat
+`--preset WoG` with different preset names to select a subset. It opens
+the map and army popups, collects ore, ends the turn, restarts the
+launcher, reloads the save, buys Goblins, and lets the AI play. The game
+loader checks the resulting saves for movement, inventory, recruitment
+cost, garrison, map stacks, class mode and date. The output includes
+screenshots, diagnostic logs, copied saves and a text report per save.
+The popup check measures appearance and dismissal. Inspect its screenshot
+to confirm the displayed creature. This short scenario does not establish
+campaign or full script parity.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).
