@@ -497,8 +497,8 @@ event("ScreenInput", dict(screen=screen, device=Choice("keyboard left right"), d
                           key=Range(0, 255), shift=bool, ctrl=bool, alt=bool,
                           widget=integer, x=integer, y=integer, hero=integer, player=integer,
                           cheatMode=Range(-1,1),clicks=Range(0,2),scanner=bool,tool=Range(0,9),localSide=bool,actor=creatureId,magicWeek=Range(0,46),
-                          stockChanges=Array(integer,8)),
-      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty"),
+                          stockChanges=Array(integer,8),enhancements=Range(-1,511)),
+      dict(consume=bool, action=Choice("none saveDay quickSave repeatCommand edit trainer melee ranged magic career difficulty portals waitAll defendAll enhancements townMenu"),
            entry=editCommand, selection=integer,clicks=Range(0,2),notice=Text(400)))
 event("WorldReady", dict(loading=bool, generated=bool, campaign=bool, name=Text(260),
                          width=integer, height=integer, levels=Range(1, 2), day=integer,
@@ -1364,6 +1364,20 @@ event("ChallengePrize",dict(options=challenge,commander=bool,level=integer,exper
         book=bool,wisdom=mastery,roll=Array(Range(0,65535),6)),
       dict(resource=Range(-1,6),count=amount,primary=Range(-1,3),experience=stock,spell=Range(0,4),
            artifact=Range(0,4),chance=stat,text=Text(104)))
+
+
+# Game Enhancement Mod. A negative flag value defers to the launcher's profile.
+gemFlags=Range(-1,511)
+event("TravelShroud",dict(units=Array(creatureId,7),upgrade=creatureId,width=integer),
+      dict(radius=Range(-1,255)))
+event("PortalLink",dict(source=integer,target=integer,sameColor=bool,sameFloor=bool,
+      distanceSquared=integer),dict(duration=Range(0,2000)))
+event("GroupOrder",dict(options=gemFlags,command=Choice("wait defend"),begin=bool,opposing=bool,
+      human=bool,controlled=bool,phase=bool,waited=bool,siege=bool,unit=creatureId),
+      dict(order=Choice("cancel skip issue")))
+event("EnhancementMenu",dict(options=gemFlags,page=Range(0,1),choice=Range(-1,7)),
+      dict(title=Text(104),items=Array(Text(76),8),details=Array(Text(240),8),
+           options=Range(0,511),page=Range(0,1),apply=bool))
 
 
 def cpp_type(t):

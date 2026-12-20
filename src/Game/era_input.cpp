@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_difficulty.h"
 #include "era_career.h"
 #include "era_modes.h"
@@ -179,6 +180,7 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
         gpCombatManager->IsLocalHuman[gpCombatManager->currControl];
     e.actor=e.localSide ? selectedUnit(*gpCombatManager) : -1;
     e.cheatMode=read(CheatMode,0);
+    e.enhancements=enhancements();
     e.magicWeek=read(CurrentMagicWeek,0);
     if (screen==AdventureScreen && e.device==2 && e.widget==3 &&
         advancedClasses() && unsigned(giCurPlayer)<kNumPlayers) {
@@ -191,6 +193,12 @@ bool screenInput(Screen screen, const message& msg, hero* selected, const type_p
     if (!emit(e, r))
         return false;
     s_clicks=r.clicks;
+    if (screen==AdventureScreen && r.action==14)
+        return enhancementMenu();
+    if (e.localSide && (r.action==12 || r.action==13))
+        return orderAll(*gpCombatManager,r.action==12);
+    if (screen==AdventureScreen && r.action==11 && pointer)
+        return portalTour(*pointer);
     if (screen==AdventureScreen && r.action==10)
         return difficultyMenu();
     if (screen==HeroScreen && r.action==9)

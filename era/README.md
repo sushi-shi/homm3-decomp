@@ -410,6 +410,23 @@ leaving room for a full save name and extension.
   one stays. Shift-click the portrait to control hired Assassins. With
   commanders enabled, use Ctrl-Shift-click to reach the Assassins.
 
+### Game Enhancement Mod
+
+- `gem_settings` uses the launcher's nine switches. Press the tilde key on
+  the adventure map to change them for this save. Right-click a switch for
+  help. The individual rules also work with the default switches when the
+  settings menu is disabled.
+- `gem_orders` assigns Wait to all controlled stacks with Alt-W and Defend
+  with Alt-D or Alt-Space. Alt-click the existing Wait and Defend buttons
+  for the same orders. The settings control whether orders survive an
+  opposing action and whether to skip siege machines.
+- `gem_monoliths` shows known links for 1.5 seconds each on Ctrl-right-click
+  and restores the original map view. The script only receives visible
+  locations.
+- `gem_darkness` conceals an area around each of the current player's
+  Darkness Dragons at turn end. The radius defaults to two tiles. Current
+  sight from heroes and towns still reveals tiles inside the circle.
+
 ### Difficulty Mod
 
 Use the launcher to choose a default for each profile. Right-click the

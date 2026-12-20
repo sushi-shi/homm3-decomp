@@ -41,6 +41,7 @@
 #include "era_human_ai.h"
 #include "era_difficulty.h"
 #include "era_challenge.h"
+#include "era_enhancement.h"
 #include "misc.h"
 #include "era_modes.h"
 #include "era_career.h"
@@ -4341,6 +4342,50 @@ static void checkRivals()
     *lead=old;
 }
 
+static void checkEnhancements()
+{
+    int human=gpGame->player[0].isHuman;
+    gpGame->player[0].isHuman=true;
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.currArmyGroup=b.currArmyIndex=b.currControl=0;
+    b.IsLocalHuman[0]=b.IsHuman[0]=true;
+    b.IsLocalHuman[1]=b.IsHuman[1]=false;
+    b.autoCombatOn=0;
+    b.giNextAction=COMBAT_ACTION_NONE;
+    b.gbThisNetHasControl=0;
+    army& ally=b.Armies[0][0];
+    army& other=b.Armies[1][0];
+    ally.Init(eCreaturePikeman,90,NULL,0,0,87,0);
+    other.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
+    Era::clearOrder();
+    check(!Era::orderAll(b,false),"Quick combat cannot queue a local order");
+    gConfig.QuickCombat=0;
+    check(Era::orderAll(b,false) && b.giNextAction==COMBAT_ACTION_ARMY_DEFENSE,
+          "Defend all starts with the selected human stack");
+    b.giNextAction=COMBAT_ACTION_NONE;
+    b.currArmyGroup=b.currControl=1;
+    Era::nextOrder(b);
+    b.currArmyGroup=b.currControl=0;
+    Era::nextOrder(b);
+    check(b.giNextAction==COMBAT_ACTION_NONE,"Controlled orders stop when the opponent acts");
+    Era::store(Era::EnhancementOptions,0,1+511-4);
+    check(Era::orderAll(b,false),"A map can override the default controlled order");
+    b.giNextAction=COMBAT_ACTION_NONE;
+    b.currArmyGroup=b.currControl=1;
+    Era::nextOrder(b);
+    check(b.giNextAction==COMBAT_ACTION_NONE,"Defend all skips the opponent");
+    b.currArmyGroup=b.currControl=0;
+    Era::nextOrder(b);
+    check(b.giNextAction==COMBAT_ACTION_ARMY_DEFENSE,"The order resumes with the next friendly stack");
+    Era::clearOrder();
+    b.giNextAction=COMBAT_ACTION_NONE;
+    Era::nextOrder(b);
+    check(b.giNextAction==COMBAT_ACTION_NONE,"Whole-side orders never cross rounds");
+    gConfig.QuickCombat=1;
+    gpGame->player[0].isHuman=human;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4528,6 +4573,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("es_remagic\nadvanced_classes 4\nwog_warfare\nac_switching_actions\nwog_commanders\nes_battle_experience\n",checkCareer);
     if (data) testProfile("advanced_classes 9\n",checkGrimoire);
     if (data) testProfile("difficulty_ai 4218\ndifficulty_guards 31465472\ndifficulty_neutrals 2\nes_battle_experience\n",checkRivals);
+    if (data) testProfile("gem_settings\ngem_orders\ngem_darkness\ngem_monoliths\n",checkEnhancements);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

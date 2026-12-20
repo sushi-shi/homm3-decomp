@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_career.h"
 #include "era_human_ai.h"
 #include "era_conversion.h"
@@ -409,6 +410,7 @@ void endTurn()
     studyMovement(giCurPlayer);
     autoSummon(giCurPlayer);
     snapshotStock(giCurPlayer);
+    travelShroud(giCurPlayer);
     if (!handles(onEndTurn))
         return;
     EndTurn e = { giCurPlayer };

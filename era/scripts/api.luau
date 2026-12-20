@@ -1861,11 +1861,12 @@ export type ScreenInput = {
     read actor: number,
     read magicWeek: number,
     read stockChanges: { read [number]: number },
+    read enhancements: number,
 }
 
 export type ScreenInputResult = {
     consume: boolean,
-    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty",
+    action: "none" | "saveDay" | "quickSave" | "repeatCommand" | "edit" | "trainer" | "melee" | "ranged" | "magic" | "career" | "difficulty" | "portals" | "waitAll" | "defendAll" | "enhancements" | "townMenu",
     entry: "close" | "toggle" | "hero" | "town" | "more" | "troops" | "training" | "gear" | "experience" | "bonus" | "spells" | "primary" | "skills" | "owner" | "resources" | "report" | "luck" | "morale" | "movement" | "mana" | "building" | "slot" | "reveal" | "hide" | "scroll" | "levels" | "ranks" | "roster" | "selectHero" | "selectPlayer" | "machines" | "book" | "commander" | "henchman" | "items" | "map" | "tools" | "battle" | "day" | "terrain" | "event" | "fastBuild" | "teleport" | "place" | "inspect" | "multicast" | "damage" | "coordinates" | "passability" | "clear" | "activate" | "deactivate" | "scanner" | "chooseTool" | "selectTown" | "removeAll" | "spellsAll" | "maxMachines" | "limit" | "artifactsAll" | "next" | "reset" | "commandClass" | "commandPower" | "commandLevel" | "commandAbility" | "commandGear" | "henchUnit" | "henchLevel" | "henchRank" | "henchBanner" | "skillTable" | "clearSkills" | "spellTable",
     selection: number,
     clicks: number,
@@ -5807,6 +5808,60 @@ export type ChallengePrizeResult = {
     text: string,
 }
 
+export type TravelShroud = {
+    read units: { read [number]: number },
+    read upgrade: number,
+    read width: number,
+}
+
+export type TravelShroudResult = {
+    radius: number,
+}
+
+export type PortalLink = {
+    read source: number,
+    read target: number,
+    read sameColor: boolean,
+    read sameFloor: boolean,
+    read distanceSquared: number,
+}
+
+export type PortalLinkResult = {
+    duration: number,
+}
+
+export type GroupOrder = {
+    read options: number,
+    read command: "wait" | "defend",
+    read begin: boolean,
+    read opposing: boolean,
+    read human: boolean,
+    read controlled: boolean,
+    read phase: boolean,
+    read waited: boolean,
+    read siege: boolean,
+    read unit: number,
+}
+
+export type GroupOrderResult = {
+    order: "cancel" | "skip" | "issue",
+}
+
+export type EnhancementMenu = {
+    read options: number,
+    read page: number,
+    read choice: number,
+}
+
+export type EnhancementMenuResult = {
+    title: string,
+    items: { [number]: string },
+    details: { [number]: string },
+    options: number,
+    page: number,
+    apply: boolean,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6121,6 +6176,10 @@ export type Handlers = {
     onEncounterPlan: ((event: EncounterPlan, result: EncounterPlanResult, setting: number) -> ())?,
     onGuardTraining: ((event: GuardTraining, result: GuardTrainingResult, setting: number) -> ())?,
     onChallengePrize: ((event: ChallengePrize, result: ChallengePrizeResult, setting: number) -> ())?,
+    onTravelShroud: ((event: TravelShroud, result: TravelShroudResult, setting: number) -> ())?,
+    onPortalLink: ((event: PortalLink, result: PortalLinkResult, setting: number) -> ())?,
+    onGroupOrder: ((event: GroupOrder, result: GroupOrderResult, setting: number) -> ())?,
+    onEnhancementMenu: ((event: EnhancementMenu, result: EnhancementMenuResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

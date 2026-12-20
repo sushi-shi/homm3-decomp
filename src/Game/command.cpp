@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_challenge.h"
 #include "era_difficulty.h"
 #include "era_mastery.h"
@@ -1009,6 +1010,7 @@ void combatManager::ResetRound()
 {
     turn_number++;
     Era::enchantedRound(*this);
+    Era::clearOrder();
     Era::guardRound(*this);
     Era::trainingRound(*this);
     Era::officerAuras(*this,true);
@@ -2038,6 +2040,7 @@ void combatManager::GetControl()
     ResetMouse();
     giNextAction = COMBAT_ACTION_NONE;
     DoSpellAI();
+    Era::nextOrder(*this);
 }
 
 void combatManager::ResetMouse()

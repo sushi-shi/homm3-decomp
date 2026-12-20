@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_enhancement.h"
 #include "era_challenge.h"
 #include "era_relics.h"
 #include "era_engineering.h"
@@ -1116,6 +1117,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         }
         numArmies[side] = placed;
     }
+    Era::clearOrder();
     Era::deploySite(*this);
     Era::putCommanders(*this);
     Era::putHenchmen(*this);

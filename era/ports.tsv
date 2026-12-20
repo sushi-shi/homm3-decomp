@@ -111,19 +111,19 @@ Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd92
 Mods/Era Erm Framework/Data/s/lib/9999 era - key codes.erm	7e96d229e7a3f2c200de200822bd589c41d48b01	ported	keys	-
 Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	ported	framework	Scoped events, typed sequences, messages and host-owned game services. Retired raw memory, arbitrary file and native calls. See libraries.md.
 Mods/Era Erm Framework/Data/s/lib_end/-9999 era - stdlib.erm	3d96ce5167428235bf72d1ac6027c9c63bfaea12	ported	src/Game/era_input.cpp	WorldReady, ScreenInput and BattleSetup use per-call snapshots.
-Mods/Game Enhancement Mod/data/s/Protection by all units in battle.erm	98c4b124688ce157c9c077826c6a1a2348297919	pending	-	-
-Mods/Game Enhancement Mod/data/s/circular mobile darkness.erm	901419233affd5d6dc086fa2630d8af73ca18ac4	pending	-	-
-Mods/Game Enhancement Mod/data/s/gem_consts.erm	351ee7b1fd3c0bdd1c124225c49d85b3e0541086	pending	-	-
-Mods/Game Enhancement Mod/data/s/gem_core.erm	5f57f68a6c93a46ecd8e09153a7852287e58f8b1	pending	-	-
+Mods/Game Enhancement Mod/data/s/Protection by all units in battle.erm	98c4b124688ce157c9c077826c6a1a2348297919	ported	gem_orders	Group orders use hotkeys and Alt-click on Wait or Defend.
+Mods/Game Enhancement Mod/data/s/circular mobile darkness.erm	901419233affd5d6dc086fa2630d8af73ca18ac4	ported	gem_darkness	-
+Mods/Game Enhancement Mod/data/s/gem_consts.erm	351ee7b1fd3c0bdd1c124225c49d85b3e0541086	ported	gem_core	Header only. GEM names and shared switches live in the typed library.
+Mods/Game Enhancement Mod/data/s/gem_core.erm	5f57f68a6c93a46ecd8e09153a7852287e58f8b1	ported	gem_core	Typed game hooks replace runtime patch registration. Local profiles use a single player.
 Mods/Game Enhancement Mod/data/s/gem_extra_hints.erm	1c5774442804cae11412eaac5ea732c234ec7b98	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_fixes.erm	cbd104c14d338e824c9476b863e119ab8a69e99f	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_functions.erm	29f705234d7b09ec56857b6cc2bda17e1a07b723	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_hota.erm	4e8ada05fdc181074c13ae0b9186597b69fa7c54	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_scripts.erm	219d7fbf9031fdea365af97c08a52c10e5654a2e	pending	-	-
-Mods/Game Enhancement Mod/data/s/gem_settings.erm	4a3b5c73975fc69be061b78fb6b380457de00ad5	pending	-	-
+Mods/Game Enhancement Mod/data/s/gem_settings.erm	4a3b5c73975fc69be061b78fb6b380457de00ad5	ported	gem_settings	Profile switches and per-save overrides.
 Mods/Game Enhancement Mod/data/s/gem_spell_research.erm	90781d0dae1ee7281b281730c389636e83413204	pending	-	-
 Mods/Game Enhancement Mod/data/s/gem_town_menu.erm	9eccf1d7cace3132bd850a6532d67c797f9aea75	pending	-	-
-Mods/Game Enhancement Mod/data/s/monolith locator.erm	1d73bb85729438a7bd3dc3f113fe34d9e5606823	pending	-	-
+Mods/Game Enhancement Mod/data/s/monolith locator.erm	1d73bb85729438a7bd3dc3f113fe34d9e5606823	ported	gem_monoliths	-
 Mods/Mixed Neutrals/Data/s/1000 mix - consts.erm	3af589feed8a964d0a3021f389a36ef0459bf486	ported	mix_constants	Typed presets, factions, formations and customization.
 Mods/Mixed Neutrals/Data/s/api examples/implement new options.erm	88061dcb81ea449a8765eef2f1c4255e8a8ddb6a	ported	mix_view	Optional neutral preview override with original or detailed quantities.
 Mods/Mixed Neutrals/Data/s/mix - api.erm	cba9d8650daaf9c6d7c057154a263bb4128a7d80	ported	mix_api	Typed weighted selection, custom unit slots, and MixSeed, MixView and MixResult events.

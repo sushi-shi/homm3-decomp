@@ -4298,6 +4298,42 @@ def guard_battles(vm, ref, rng, cases):
             assert r.experience==r.count==r.spell==r.artifact==0 and r.primary==r.resource==-1
 
 
+def gem_controls(vm,ref,rng,cases):
+    with vm.profile("gem_darkness 2","gem_orders","gem_monoliths","gem_settings 511"):
+        for i in range(7):
+            e=records["TravelShroud"](width=36,upgrade=191)
+            e.units[i]=155 if i%2 else 191
+            assert vm.send("TravelShroud",e).radius==2
+        for source in range(43,46):
+            for target in range(43,46):
+                for same in (0,1):
+                    for distance in (0,1,2,3,200):
+                        e=records["PortalLink"](source=source,target=target,sameFloor=same,
+                                                sameColor=True,distanceSquared=distance)
+                        paired=(source==45)==(target==45)
+                        assert vm.send("PortalLink",e).duration==(1500 if paired and (not same or distance>2) else 0)
+                        e.sameColor=False
+                        assert not vm.send("PortalLink",e).duration
+        for key,action in ((87,12),(68,13),(32,13)):
+            e=records["ScreenInput"](screen=1,down=True,alt=True,localSide=True,key=key)
+            assert vm.send("ScreenInput",e).action==action
+            e.localSide=False
+            assert vm.send("ScreenInput",e).action==0
+        for n in range(9):
+            e=records["EnhancementMenu"](options=-1,page=n//5,choice=n%5)
+            assert vm.send("EnhancementMenu",e).options==511^(1<<n)
+        for _ in range(cases):
+            e=records["GroupOrder"](options=rng.randrange(512),command=rng.randrange(2),
+                    begin=rng.randrange(2),opposing=rng.randrange(2),human=True,controlled=True,
+                    phase=rng.randrange(2),waited=rng.randrange(2),siege=rng.randrange(2),unit=1)
+            if not e.command and e.phase: expected=0
+            elif e.opposing: expected=0 if e.options&4 else 1
+            elif not e.command and e.waited: expected=0 if e.begin else 1
+            elif not e.begin and e.siege and e.options&8: expected=1
+            else: expected=2
+            assert vm.send("GroupOrder",e).order==expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4401,6 +4437,7 @@ def main():
         difficulty_turns(vm, ref, rng, args.cases)
         guard_growth(vm, ref, rng, args.cases)
         guard_battles(vm, ref, rng, args.cases)
+        gem_controls(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 
