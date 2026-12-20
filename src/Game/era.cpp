@@ -9,6 +9,7 @@
 #include "expansion.h"
 #include "era.h"
 #include "era_sites.h"
+#include "era_bank.h"
 #include "artifact.h"
 #include "kb.h"
 #include "winmgr.h"
@@ -194,6 +195,9 @@ int armorBonus(int level)
 }
 
 bool allowTownless() { return g_rules.allowTownless != 0; }
+bool bank() { return g_rules.bank != 0; }
+bool transfers() { return g_rules.transfers != 0; }
+bool smallLoans() { return !bank() && g_rules.smallLoans != 0; }
 bool veil() { return g_rules.veil != 0; }
 int visionUnit() { return veil() ? g_rules.visions : -1; }
 int veilMorale() { return g_rules.veilMorale; }

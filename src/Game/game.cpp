@@ -1,6 +1,7 @@
 #include "era.h"
 #include "era_sites.h"
 #include "era_factions.h"
+#include "era_bank.h"
 #include "era_inventory.h"
 #include "era_randomizer.h"
 #include "terrain.h"
@@ -6169,6 +6170,7 @@ void game::NextPlayer()
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clear_event_records(static_cast<char>(giCurPlayer));
+    Era::bankMorning(giCurPlayer, true);
 
     for (i = 0; i < player[giCurPlayer].numHeroes; ++i) {
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];

@@ -1037,6 +1037,57 @@ def dragon_towns(vm, ref, rng, cases):
             assert not r.build and r.message
 
 
+def bank(vm, ref, rng, cases):
+    script = ref.script("es_leprechaun_bank")
+    assert "VRy3:*-1 +6;" in script and "VRx6:Sx7 :10;" in script
+    assert "VR(debt:y):S(amount) *30 :100 +(amount);" in ref.script("wog_bank")
+    with vm.profile("es_leprechaun_bank", "wog_bank"):
+        for _ in range(cases):
+            day, difficulty = rng.randint(1, 2000), rng.randrange(5)
+            e = records["CreditLimit"](day, difficulty)
+            for arr in (e.halls, e.mines, e.silos, e.items, e.producers):
+                arr[:] = [rng.randrange(10) for _ in arr]
+            e.grails, e.estates = rng.randrange(4), rng.randrange(25)
+            c = vm.send("CreditLimit", e, divisor=1)
+            assert c.divisor == 6 - difficulty
+            gold = 8 - difficulty + day // 14 + (e.mines[6] + e.producers[6]) * 2
+            gold += sum(a*b for a, b in zip(e.halls, (2, 2, 4, 8))) + e.estates + 20*e.grails
+            assert c.limit[6] == 500*(gold + sum(a*b for a, b in zip(e.items[6:], (8, 6, 4))))
+            kind, resource, offer = rng.randrange(4), rng.randrange(7), rng.randrange(7)
+            limit, rate = c.limit[resource], rng.randint(1, 9)
+            debt, stock, cost = (rng.randrange(2*limit+1) for _ in range(3))
+            loan = records["Loan"](kind, resource, offer, limit, stock, debt, cost, rate)
+            r = vm.send("Loan", loan, divisor=rate)
+            if kind == 3:
+                assert r.repay == (debt if stock >= debt else 0)
+                assert r.divisor == rate + int(r.repay*2 >= limit)
+            elif kind == 2:
+                assert r.receive == ((2*limit-debt)//500*500 if resource == 6 else 0)
+            elif kind == 1:
+                assert r.receive == (cost-stock if 0 < cost-stock <= limit-debt else 0)
+            else:
+                assert 0 <= r.receive <= max(0, limit-debt)
+                if resource == 6:
+                    assert r.receive % 500 == 0
+            assert r.owe == r.receive + (r.receive*(1+(kind == 2)) + rate-1)//rate
+            assert r.daily == (r.owe + 9)//10
+            cash = stock if resource == 6 else rng.randrange(5000)
+            due = rng.randrange(limit+1)
+            payment = records["Installment"](resource, debt, due, rate, stock, cash)
+            r = vm.send("Installment", payment, divisor=rate)
+            assert r.pay == min(stock, debt, due)
+            fine = (min(debt, due)-r.pay) * (50 if resource in (0, 2) else 100)
+            assert r.penalty == min(fine, cash-r.pay*(resource == 6))
+            assert r.divisor == max(1, rate-int(fine > r.penalty))
+            cap = (day+49)*100 if resource == 6 else 5 + day//14
+            amount = rng.randint(1, cap+2)
+            r = vm.send("Lending", records["Lending"](0, day, resource, stock, 0, amount))
+            assert r.maximum == cap and r.receive == (amount if amount <= cap else 0)
+            assert r.debt == 13*r.receive//10
+            r = vm.send("Lending", records["Lending"](1, day, resource, stock, debt))
+            assert r.pay == min(stock//2, debt) and r.debt + r.pay == debt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1077,6 +1128,7 @@ def main():
         new_factions(vm, ref, rng, args.cases)
         random_rules(vm, ref, rng, args.cases)
         dragon_towns(vm, ref, rng, args.cases)
+        bank(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

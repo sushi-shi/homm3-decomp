@@ -70,7 +70,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            disableEagleEye=bool, expertResistance=Range(0, 100), criticalMagic=bool,
            townEstates=bool, workerButton=Text(24), workerEmpty=Text(200),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
-           veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196)))
+           veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
+           bank=bool, transfers=bool, smallLoans=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -369,6 +370,23 @@ event("DragonTown", dict(faction=Range(0, 8), towns=Range(0, 72), clear=bool,
                           stock=Array(integer, 7), used=Range(0, 65535), roll=Range(0, 32767)),
       dict(build=bool, price=Array(amount, 7), name=Text(32), names=Range(0, 65535),
            fort=Range(0, 3), guild=Range(0, 5), message=Text(600)))
+
+
+stock = Range(0, 2147483647)
+event("CreditLimit", dict(day=integer, difficulty=Range(0, 4), silos=Array(stat, 9),
+                         halls=Array(stat, 4), grails=stat, mines=Array(stat, 7),
+                         producers=Array(stat, 7), estates=stat, items=Array(amount, 10)),
+      dict(limit=Array(stock, 7), divisor=Range(1, 100000)))
+event("Installment", dict(resource=Range(0, 6), debt=stock, due=stock, divisor=Range(1, 100000),
+                          stock=stock, gold=stock),
+      dict(pay=stock, penalty=stock, divisor=Range(1, 100000)))
+event("Loan", dict(kind=Choice("cash construction emergency payoff"), resource=Range(0, 6),
+                   offer=Range(0, 6), limit=stock, stock=stock, debt=stock, cost=stock,
+                   divisor=Range(1, 100000)),
+      dict(receive=stock, owe=stock, daily=stock, repay=stock, divisor=Range(1, 100000)))
+event("Lending", dict(kind=Choice("borrow collect send"), day=integer,
+                      resource=Range(0, 7), stock=stock, debt=stock, amount=stock),
+      dict(maximum=stock, receive=stock, debt=stock, pay=stock, send=stock))
 
 
 def cpp_type(t):

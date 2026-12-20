@@ -15,6 +15,7 @@
 #include "initialize.h"
 #include "era_randomizer.h"
 #include "era_inventory.h"
+#include "era_bank.h"
 #include "era_factions.h"
 #include "csprite.h"
 #include "era_shop.h"
@@ -1111,6 +1112,67 @@ static void checkDragonTowns()
     memcpy(p.resources, balance, sizeof(balance));
 }
 
+static void checkBank()
+{
+    playerData& p = gpGame->player[0];
+    playerData& ai = gpGame->player[5];
+    long original[7], before[7];
+    for (int i = 0; i < 7; ++i) {
+        original[i] = p.resources[i];
+        before[i] = ai.resources[i];
+        p.resources[i] = 100;
+        ai.resources[i] = 0;
+    }
+    int w = gpGame->week, m = gpGame->month, d = gpGame->day;
+    gpGame->week = gpGame->month = gpGame->day = 1;
+    gpGame->sSetup.difficulty = 2;
+    check(Era::bank() && Era::transfers() && !Era::smallLoans(), "bank lending precedence");
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Credit, GOLD) == 3000 && Era::read(Era::Credit, WOOD) == 12 &&
+          Era::read(Era::Interest, GOLD) == 4, "initial credit limits");
+    check(Era::advance(0, GOLD, 0, false, false) && Era::advance(0, GOLD, 0, false, false)
+          && Era::read(Era::Debt, GOLD) == 1250 && Era::read(Era::DailyDue, GOLD) == 126
+          && p.resources[GOLD] == 1100, "combine two cash advances");
+    Era::bankMorning(0, false);
+    check(p.resources[GOLD] == 1100, "no double collection");
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(p.resources[GOLD] == 974 && Era::read(Era::Debt, GOLD) == 1124 &&
+          !Era::settle(0, GOLD, false), "installment and unaffordable payoff");
+    p.resources[GOLD] = 2000;
+    check(Era::settle(0, GOLD, false) && p.resources[GOLD] == 876 && !Era::read(Era::DailyDue, GOLD),
+          "early payoff cancels future payments");
+    check(Era::advance(0, WOOD, 2, false, false) && Era::read(Era::Debt, WOOD) == 15 &&
+          Era::read(Era::DailyDue, WOOD) == 2, "rounded wood repayment");
+    p.resources[WOOD] = 1;
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Debt, WOOD) == 14 && p.resources[GOLD] == 826,
+          "gold penalty on missing wood");
+    p.resources[GOLD] = 15;
+    ++gpGame->day;
+    Era::bankMorning(0, false);
+    check(Era::read(Era::Interest, WOOD) == 3 && p.resources[GOLD] == 0,
+          "unaffordable penalty raises interest");
+    p.resources[WOOD] = 14;
+    check(Era::settle(0, WOOD, false) && Era::read(Era::Interest, WOOD) == 4, "large early payoff lowers rate");
+    check(Era::remit(0, 5, SULFUR, 12) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
+          "transfer one resource");
+    ai.resources[GEMS] = LONG_MAX;
+    check(!Era::remit(0, 5, -1, 0) && ai.resources[SULFUR] == 12 && p.resources[SULFUR] == 88,
+          "failed full transfer has no side effects");
+    ai.resources[GEMS] = 0;
+    Era::store(Era::Mithril, 0, 27);
+    Era::store(Era::Mithril, 5, 10);
+    check(Era::remit(0, 5, -1, 0) && ai.resources[SULFUR] == 100 && !p.resources[SULFUR] &&
+          !Era::read(Era::Mithril, 0) && Era::read(Era::Mithril, 5) == 37, "full transfer includes Mithril");
+    gpGame->week = w;
+    gpGame->month = m;
+    gpGame->day = d;
+    memcpy(p.resources, original, sizeof(original));
+    memcpy(ai.resources, before, sizeof(before));
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1173,6 +1235,7 @@ int __cdecl main()
     if (data) checkSites();
     if (data) checkFactions();
     if (data) checkDragonTowns();
+    if (data) checkBank();
     if (data) checkMonsters();
     if (data) checkEquipment();
     if (data) checkMovement();

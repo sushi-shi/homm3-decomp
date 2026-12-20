@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_bank.h"
 #include "prefs.h"
 #include "text.h"
 #include "va.h"
@@ -2248,7 +2249,10 @@ void townManager::SetCommandAndText(message& msg)
         strcpy(townText, Era::workerButton());
         break;
     case TTownScreenWindow::INCOME_TEXT_ID:
-        strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
+        if (Era::bank() || Era::transfers())
+            strcpy(townText, "Daily income. Click for the bank and resource transfers.");
+        else
+            strcpy(townText, (*GameText)[GENERAL_TEXT_DAILY_INCOME]);
         break;
     default:
         strcpy(townText, "");
@@ -4241,6 +4245,12 @@ int townManager::Main(message& msg)
                 code = msg.codeY;
             g_outlinedTownObjectId = -1;
             switch (code) {
+            case TTownScreenWindow::INCOME_TEXT_ID:
+                if ((Era::bank() || Era::transfers()) && msg.codeX == widget::WIDGET_SELECT) {
+                    Era::office(*currTown);
+                    RedrawTownScreen();
+                }
+                break;
             case TTownScreenWindow::PEONS_ID:
                 if (Era::workers(*currTown, msg.codeX == widget::WIDGET_RIGHT_SELECT))
                     RedrawTownScreen();

@@ -25,7 +25,7 @@ Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107d
 Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	ported	es_armor_of_the_damned	-
 Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e088088324ebae3023044c3df4abb590a257	ported	es_lizard_warriors	-
 Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	ported	es_cover_of_darkness	-
-Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	pending	-	-
+Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	ported	es_leprechaun_bank	-
 Mods/ERA Scripts/Data/s/option 725 - bounty hunting.erm	05f2d46648b3bc4921698f9c10612815aba4343a	pending	-	-
 Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	pending	-	-
 Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	ported	es_backpack	-
@@ -216,7 +216,7 @@ Mods/WoG Scripts/Data/s/7 wog - enhanced artifacts.erm	f7f2f2771f31117a03d235701
 Mods/WoG Scripts/Data/s/70 wog - junk merchant.erm	728a880b46c38c632057c22cd4ec03723317f5d1	pending	-	-
 Mods/WoG Scripts/Data/s/71 wog - fishing well.erm	9531bfab148efa973ab4a987fd54994299aeefac	pending	-	-
 Mods/WoG Scripts/Data/s/72 wog - hourglass of asmodeus.erm	3d30603aa9342de580280e96530453106e76bc16	pending	-	-
-Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	pending	-	-
+Mods/WoG Scripts/Data/s/73 wog - bank.erm	c315f247b528393482b09c1bb6add44060957710	ported	wog_bank	-
 Mods/WoG Scripts/Data/s/74 wog - arcane tower.erm	5efa803a813c3c8765ed3bdb155115197f349c9f	pending	-	-
 Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df4806302fc2b5744c07b3f459d97fab	pending	-	-
 Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	pending	-	-

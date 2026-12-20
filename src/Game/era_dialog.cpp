@@ -12,6 +12,7 @@
 #include "textntry.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_bank.h"
 #include "bridge.h"
 #include "state.h"
 #include "inputmgr.h"
@@ -281,6 +282,25 @@ public:
 
     const char* value() { return field->GetText(); }
 };
+
+int numberInput(const char* title, const char* prompt, int maximum)
+{
+    if (maximum < 1)
+        return 0;
+    for (;;) {
+        InputDialog dialog(title, prompt, 10);
+        gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
+        dialog.DoModal(false);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
+            return 0;
+        const char* input = dialog.value();
+        if (*input && !input[strspn(input, "0123456789")]) {
+            double amount = atof(input);
+            if (amount > 0 && amount <= maximum)
+                return int(amount);
+        }
+    }
+}
 
 bool primaryClick(hero* who, int primary)
 {

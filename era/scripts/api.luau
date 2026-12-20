@@ -71,6 +71,9 @@ export type ScenarioResult = {
     veil: boolean,
     veilMorale: number,
     visions: number,
+    bank: boolean,
+    transfers: boolean,
+    smallLoans: boolean,
 }
 
 export type LearningStone = {
@@ -1331,6 +1334,74 @@ export type DragonTownResult = {
     message: string,
 }
 
+export type CreditLimit = {
+    read day: number,
+    read difficulty: number,
+    read silos: { read [number]: number },
+    read halls: { read [number]: number },
+    read grails: number,
+    read mines: { read [number]: number },
+    read producers: { read [number]: number },
+    read estates: number,
+    read items: { read [number]: number },
+}
+
+export type CreditLimitResult = {
+    limit: { [number]: number },
+    divisor: number,
+}
+
+export type Installment = {
+    read resource: number,
+    read debt: number,
+    read due: number,
+    read divisor: number,
+    read stock: number,
+    read gold: number,
+}
+
+export type InstallmentResult = {
+    pay: number,
+    penalty: number,
+    divisor: number,
+}
+
+export type Loan = {
+    read kind: "cash" | "construction" | "emergency" | "payoff",
+    read resource: number,
+    read offer: number,
+    read limit: number,
+    read stock: number,
+    read debt: number,
+    read cost: number,
+    read divisor: number,
+}
+
+export type LoanResult = {
+    receive: number,
+    owe: number,
+    daily: number,
+    repay: number,
+    divisor: number,
+}
+
+export type Lending = {
+    read kind: "borrow" | "collect" | "send",
+    read day: number,
+    read resource: number,
+    read stock: number,
+    read debt: number,
+    read amount: number,
+}
+
+export type LendingResult = {
+    maximum: number,
+    receive: number,
+    debt: number,
+    pay: number,
+    send: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1423,6 +1494,10 @@ export type Handlers = {
     onMineGuard: ((event: MineGuard, result: MineGuardResult, setting: number) -> ())?,
     onVaryGrowth: ((event: VaryGrowth, result: VaryGrowthResult, setting: number) -> ())?,
     onDragonTown: ((event: DragonTown, result: DragonTownResult, setting: number) -> ())?,
+    onCreditLimit: ((event: CreditLimit, result: CreditLimitResult, setting: number) -> ())?,
+    onInstallment: ((event: Installment, result: InstallmentResult, setting: number) -> ())?,
+    onLoan: ((event: Loan, result: LoanResult, setting: number) -> ())?,
+    onLending: ((event: Lending, result: LendingResult, setting: number) -> ())?,
 }
 
 return {}

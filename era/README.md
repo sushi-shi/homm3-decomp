@@ -88,6 +88,14 @@ resources in Data. The game keeps its existing portraits when unavailable.
   from the town garrison to a permanent daily income. Its window asks
   separately about each stack.
 
+- Click the income figure in a town with a Marketplace to open the bank.
+  The Leprechaun bank can fund construction, pay a cash advance and
+  provide emergency gold. Interest and payments are separate per resource.
+  Use `wog_bank` for transfers and simple loans or `wog_bank 0` for transfers
+  alone. The Leprechaun bank takes precedence when both provide loans.
+  Finishing a loan clears its daily payment, including after the last
+  scheduled installment.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its
