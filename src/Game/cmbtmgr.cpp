@@ -698,7 +698,7 @@ combatManager::combatManager()
     currArmyIndex = -1;
     currControl = 1;
     m_selectorArmy = NULL;
-    highlighterIndex = -1;
+    highlighterIndex = INVALID_HEX_INDEX;
     highlighterOn = false;
     combatCommand = SELECT_NULL;
     fortificationLevel = eFortificationNone;

@@ -13,6 +13,38 @@
 
 #include "gzfile.h"
 
+// The save version covers the player, hero and campaign records.
+// The embedded map has its own format number.
+//
+//   save version    16..18   19..24   25..30   31..39   40..42
+//   product          RoE      gap       AB       SoD     in file
+//
+// The header reader and the file list both reject versions 19 through 24.
+// Some revisions change several independent records at once.
+#define SAVE_FORMAT_FIRST_ROE 16
+#define SAVE_FORMAT_LAST_ROE 18
+
+#define SAVE_FORMAT_FIRST_AB 25
+#define SAVE_FORMAT_SECRET_CAMPAIGN 26
+#define SAVE_FORMAT_MAX_HERO_LEVEL 27
+// Version 28 widens town masks, stores troop permissions per garrison
+// and adds variable-length campaign and quest records.
+#define SAVE_FORMAT_EXTENDED_AB 28
+#define SAVE_FORMAT_DISABLED_SKILLS 29
+#define SAVE_FORMAT_LAST_AB 30
+
+#define SAVE_FORMAT_FIRST_SOD 31
+#define SAVE_FORMAT_ALL_MONOLITH_POOLS 32
+#define SAVE_FORMAT_LOCKED_SLOTS 32
+#define SAVE_FORMAT_FULL_ARTIFACT_TABLES 34
+#define SAVE_FORMAT_BOAT_FIELDS_RESTORED 35
+#define SAVE_FORMAT_EXPANDED_CAMPAIGN_LIST 36
+#define SAVE_FORMAT_DEFEAT_MASK_RESTORED 36
+#define SAVE_FORMAT_OFFERED_COMBINATIONS 37
+#define SAVE_FORMAT_PRODUCT_FIELD 40
+#define SAVE_FORMAT_GRAIL_FINDER 41
+#define SAVE_FORMAT_TIMED_EVENT_HUMANS 42
+
 // The number of human players determines the .GM1, .GM2, etc. suffix
 // for ordinary saves.
 extern int giNumHumanPlayers;

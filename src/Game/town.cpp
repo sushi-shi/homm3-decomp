@@ -230,7 +230,6 @@ DATA(0x006a8bb8)
 __int64 town::included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // Saves before version 25 use a fixed-size town name.
-const int g_saveVersionTownNameString = 25;
 const int g_townNameFixedLength = 13;
 
 VA(0x005bcd60, 0x586)
@@ -303,7 +302,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
         return -1;
     bIsGrouped = char_buffer;
 
-    if (saveVersion >= g_saveVersionTownNameString) {
+    if (saveVersion >= SAVE_FORMAT_FIRST_AB) {
         nameLength = read_ushort(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
