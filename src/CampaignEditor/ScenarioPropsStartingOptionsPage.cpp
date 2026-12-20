@@ -280,7 +280,7 @@ void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusCreature& bonu
     _m_name.Format(kGiveBonusToFormatStr,
                    static_cast<const char*>(TFormattedString(
                        "%d %s", quantity,
-                       creature >= 0 && creature <= 150
+                       creature >= 0 && creature <= kNumCreatureAndSiegeWeaponTypes
                            ? (quantity == 1 ? akCreatureTypeTraits[creature].m_name
                                             : akCreatureTypeTraits[creature].m_plural_name)
                            : "")),
@@ -1180,7 +1180,7 @@ void TScenarioPropsStartingOptionsPage::update()
 VA(0x004319a0, 0x72)
 void TScenarioPropsStartingOptionsPage::_enableControls(bool bEnable)
 {
-    for (CWnd* pChild = GetWindow(GW_CHILD); pChild != _m_pTypeDlgs->m_apDlg[0];
+    for (CWnd* pChild = GetWindow(GW_CHILD); pChild != _m_pTypeDlgs->m_apDlg[eTypeBonus];
          pChild = pChild->GetWindow(GW_HWNDNEXT))
         pChild->EnableWindow(bEnable);
     EnableWindow(bEnable);
