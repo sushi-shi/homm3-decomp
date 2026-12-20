@@ -138,5 +138,45 @@ class ChecksumTest(unittest.TestCase):
         self.assertEqual(sums, {1: 0, 2: 0x1234ABCD})
 
 
+class HeadMembersTest(unittest.TestCase):
+    """`members` states a default library's members up to its first late one."""
+
+    def select(self, loads, places, explicit=()):
+        from types import SimpleNamespace
+        from homm3.build import forced_link
+        code = SimpleNamespace(characteristics=0x20)
+        contribs = {k: SimpleNamespace(tag=tag, retail=rva, obj=object(), section=code,
+                                       code=True)
+                    for k, (tag, rva) in enumerate(places)}
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "link.log"
+            log.write_text("".join(f"        Loaded {lib}({member})\n" for lib, member in loads))
+            rsp = Path(folder) / "link.rsp"
+            rsp.write_text("".join(f'"Z:\\libs\\{lib}"\n' for lib in explicit))
+            return forced_link.head_members(log, rsp, contribs)
+
+    def test_the_late_member_and_those_retail_placed_before_it(self):
+        rows, notes = self.select(
+            [("libcmt.lib", "atox.obj"), ("libcmt.lib", "memcmp.obj"),
+             ("libcmt.lib", "_ctype.obj"), ("libcmt.lib", "rand.obj")],
+            [("libcmt:atox.obj", 0x100), ("libcmt:_ctype.obj", 0x200),
+             ("libcmt:memcmp.obj", 0x300), ("libcmt:rand.obj", 0x400)])
+        self.assertEqual(rows, ["libcmt.lib\tatox.obj", "libcmt.lib\t_ctype.obj"])
+        self.assertEqual(notes, [])
+
+    def test_a_folded_place_does_not_order_its_member(self):
+        rows, _notes = self.select(
+            [("libcmt.lib", "atox.obj"), ("libcmt.lib", "frame.obj")],
+            [("libcmt:atox.obj", 0x100), ("libcmt:frame.obj", 0x80), ("unit.obj", 0x80),
+             ("libcmt:frame.obj", 0x300)])
+        self.assertEqual(rows, [])
+
+    def test_an_explicit_library_is_left_alone(self):
+        rows, _notes = self.select(
+            [("nafxcw.lib", "b.obj"), ("nafxcw.lib", "a.obj")],
+            [("nafxcw:a.obj", 0x100), ("nafxcw:b.obj", 0x200)], explicit=["nafxcw.lib"])
+        self.assertEqual(rows, [])
+
+
 if __name__ == "__main__":
     unittest.main()

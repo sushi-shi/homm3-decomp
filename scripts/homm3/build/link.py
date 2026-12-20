@@ -634,6 +634,47 @@ def post_link_step(out: Path) -> int:
     return 0
 
 
+def member_library(rows_file: Path, searched: list[Path], folder: Path) -> Path:
+    """One archive of the library members `rows_file` names (`LIB.LIB<TAB>member`
+    rows), each copied byte for byte from the library the link would search (a
+    marked copy first), in the rows' order. Searched behind the image's own
+    libraries it loads those members ahead of their library's others, in the
+    order LINK meets their names."""
+    from homm3.verify.library_code import archive_members
+    rows = [line.split("\t")[:2] for line in rows_file.read_text().splitlines()
+            if line.strip() and not line.startswith("#")]
+    if folder.is_dir():
+        shutil.rmtree(folder)
+    folder.mkdir(parents=True)
+    bodies: dict[str, dict[str, list[bytes]]] = {}
+    members = []
+    for number, (library, member) in enumerate(rows):
+        if library.lower() not in bodies:
+            source = next((found for where in searched for found in [find_ci(where, library)]
+                           if found), None)
+            if source is None:
+                raise ValueError(f"no library {library}")
+            table: dict[str, list[bytes]] = {}
+            for name, body in archive_members(Path(source)):
+                table.setdefault(name.replace("\\", "/").rsplit("/", 1)[-1].lower(), []).append(body)
+            bodies[library.lower()] = table
+        found = bodies[library.lower()].get(member.lower(), [])
+        if len(found) != 1:
+            raise ValueError(f"{library}({member}): {len(found)} members of that name")
+        target = folder / f"{number:03d}_{member}"
+        target.write_bytes(found[0])
+        members.append(target)
+    archive = folder.parent / "head-members.lib"
+    if archive.exists():
+        archive.unlink()
+    output, rc = run_wine(["wine", str(msvc_dir() / "bin" / "LINK.EXE"), "-lib", "/NOLOGO",
+                           f"/OUT:{winepath_w(archive)}", *[winepath_w(m) for m in members]],
+                          folder)
+    if rc or not archive.exists():
+        raise ValueError(f"{archive.name}: {output.strip()}")
+    return archive
+
+
 def main(argv: list[str] | None = None) -> int:
     from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
     ap = argparse.ArgumentParser(description="VC6 link.exe wrapper (candidate link).")
@@ -649,10 +690,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fold-survivors", type=Path, metavar="FILE",
                     help="forced link only: keep each row's copy of its /OPT:ICF group "
                          "(homm3.build.icf_order), with the tie-breaking LINK copy")
-    ap.add_argument("--forced", nargs="?", const="text,data,bss,fold,checksum", metavar="KINDS",
+    ap.add_argument("--forced", nargs="?", const="text,data,bss,fold,checksum,members", metavar="KINDS",
                     help="the forced link: retail's order (text, data, bss), fold "
-                         "survivors (fold) and fold groups (checksum) on copies of the "
-                         "objects, into build/<image>/exe/forced (homm3.build.forced_link)")
+                         "survivors (fold), fold groups (checksum) and the default "
+                         "library's members in retail's load order (members) on copies of "
+                         "the inputs, into build/<image>/exe/forced (homm3.build.forced_link)")
     ap.add_argument("--study", action="store_true",
                     help="the layout study: name order (or --order/--obj), "
                          "/OPT:NOREF /OPT:NOICF, /NODEFAULTLIB + explicit libraries")
@@ -660,6 +702,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--order", help="file listing obj stems/paths in link order (study).")
     ap.add_argument("--lib", action="append", default=[],
                     help="extra import/static lib to pass to link (repeatable).")
+    ap.add_argument("--head-members", type=Path, metavar="FILE",
+                    help="forced link only: library members (`LIB.LIB<TAB>member` rows, in "
+                         "retail's load order) copied unchanged into one archive searched "
+                         "behind the image's own libraries (homm3.build.forced_link)")
     ap.add_argument("--base", default=None, help="image base (/BASE).")
     ap.add_argument("--opt-ref", dest="keep_all", action="store_false", default=True,
                     help="study: let the linker strip/fold unreferenced COMDATs.")
@@ -774,6 +820,12 @@ def main(argv: list[str] | None = None) -> int:
                 die(f"{args.fold_survivors}: {exc}")
             if first:       # a marked default library: found ahead of the toolchain's
                 searched = [out.parent / "icf-marked", *searched]
+        if args.head_members:
+            try:
+                libraries.append(str(member_library(args.head_members, searched,
+                                                    out.parent / "head-members")))
+            except (ValueError, OSError) as exc:
+                die(f"{args.head_members}: {exc}")
         rsp_lines += line.flags + [f'/LIBPATH:"{winepath_w(folder)}"' for folder in searched]
         if line.resources:
             from homm3.build import resources
