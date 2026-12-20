@@ -6,6 +6,7 @@
 #include "advmgr.h"
 #include "herotraits.h"
 #include "resourcemanager.h"
+#include "expansion.h"
 #include "era.h"
 #include "kb.h"
 #include "winmgr.h"
@@ -39,9 +40,8 @@ static void __cdecl report(const char* message)
     }
 }
 
-static bool openRuntime()
+static bool findProfile(char (&folder)[MAX_PATH], char (&config)[MAX_PATH])
 {
-    char folder[MAX_PATH], config[MAX_PATH], pack[MAX_PATH], dll[MAX_PATH];
     DWORD size = GetModuleFileNameA(NULL, folder, sizeof(folder));
     if (!size || size >= sizeof(folder))
         return false;
@@ -50,7 +50,20 @@ static bool openRuntime()
         return false;
     base[1] = 0;
     sprintf(config, "%sera.cfg", folder);
-    if (GetFileAttributesA(config) == (DWORD)-1)
+    return GetFileAttributesA(config) != (DWORD)-1;
+}
+
+void prepareResources()
+{
+    char folder[MAX_PATH], config[MAX_PATH];
+    if (findProfile(folder, config))
+        ResourceManager::OpenExpansion();
+}
+
+static bool openRuntime()
+{
+    char folder[MAX_PATH], config[MAX_PATH], pack[MAX_PATH], dll[MAX_PATH];
+    if (!findProfile(folder, config))
         return false;
     sprintf(pack, "%sera.pack", folder);
     sprintf(dll, "%sEraLuau.dll", folder);

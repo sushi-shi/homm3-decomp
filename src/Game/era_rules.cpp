@@ -8,6 +8,7 @@
 #include "herospec.h"
 #include "army.h"
 #include "era.h"
+#include "era_creatures.h"
 #include "bridge.h"
 
 #include <limits.h>
@@ -105,13 +106,15 @@ void configureTraits()
     if (handles(onCreature)) {
         g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
         memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
-        for (i = 0; i < kNumCreatureTypes; ++i)
-            configureCreature(i);
+        for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
+            if (unitAvailable(i))
+                configureCreature(i);
     }
     if (!handles(onDescription))
         return;
-    for (i = 0; i < kNumCreatureTypes; ++i)
-        description(creatureTable[i].special_ability, 0, i);
+    for (i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i)
+        if (unitAvailable(i))
+            description(creatureTable[i].special_ability, 0, i);
     for (i = 0; i < kNumArtifacts; ++i)
         description(artifactTable[i].m_description, 1, i);
     for (i = 0; i < kNumSecSkills; ++i) {
@@ -127,12 +130,12 @@ void configureTraits()
 
 int hillFort(int type)
 {
-    if (type < 0 || type >= kNumCreatureTypes)
+    if (!unitAvailable(type))
         return eCreatureNone;
     int original = UpgradedCreatureType(TCreatureType(type));
     HillFort e = { type };
     HillFortResult r = { original };
-    if (!emit(e, r) || r.upgrade >= kNumCreatureTypes || r.upgrade == type)
+    if (!emit(e, r) || !unitAvailable(r.upgrade) || r.upgrade == type)
         return original;
     return r.upgrade;
 }

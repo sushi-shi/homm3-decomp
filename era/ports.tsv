@@ -74,10 +74,10 @@ Mods/ERA Scripts/Data/s/option 774 - experience exchange.erm	89ec7a6f6586704dff6
 Mods/ERA Scripts/Data/s/option 775 - improvements of neutrals.erm	f9045e4a8266129dbce5892af2524fcc2380ea1e	pending	-	-
 Mods/ERA Scripts/Data/s/option 776 - elemental suppression.erm	e41463cb7dc0a52900d835d60d494113ddc82912	pending	-	-
 Mods/ERA Scripts/Data/s/option 777 - strong resistance.erm	712ddc9bafda041a9b1b1102cc299c681d118360	pending	-	-
-Mods/ERA Scripts/Data/s/option 778 - neutral neighborhood.erm	5023bb8a0a7e34c050baece71a0b800fb94d021b	partial	es_neutral_neighborhood	WoG creature slots need additional game data
+Mods/ERA Scripts/Data/s/option 778 - neutral neighborhood.erm	5023bb8a0a7e34c050baece71a0b800fb94d021b	ported	es_neutral_neighborhood	Extension slots need the WoG archive
 Mods/ERA Scripts/Data/s/option 779 - advanced stones.erm	05270c990203775ba00956231c60d1d8a56bbd58	ported	es_advanced_stones	-
 Mods/ERA Scripts/Data/s/option 780 - size-limited cities.erm	7845fd837be8eeb02988aaf54126dda1025a0f08	pending	-	-
-Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	partial	es_conflux_balance	Sacred Phoenix is a WoG creature.
+Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	ported	es_conflux_balance	Sacred Phoenix requires the WoG archive
 Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	ported	es_medicine	-
 Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	pending	-	-
 Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	pending	-	-
@@ -91,8 +91,8 @@ Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b
 Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
 Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	pending	-	-
 Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	pending	-	-
-Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	partial	es_additional_upgrades	WoG-only targets are skipped.
-Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	partial	es_non_neutrals	Only installed creature types can use assignments.
+Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	ported	es_additional_upgrades	Extension targets need the WoG archive
+Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	ported	es_non_neutrals	Extension assignments need the WoG archive
 Mods/ERA Scripts/Data/s/option 822 - block snipers and wraiths.erm	551c8cdfb7c659572739c60b7bd722653277fd32	pending	-	-
 Mods/ERA Scripts/Data/s/option 824 - 28 secondary skills.erm	5ea6d259d6015a090aaa27367f6dab5f06817c98	ported	es_secondary_skills	Acquisition limit only. Scrolling tracked separately.
 Mods/ERA Scripts/Data/s/option 878 - experience for letting go.erm	5441702eda9b7b9277edce8389f29af33ffab329	pending	-	-
@@ -142,7 +142,7 @@ Mods/WoG Scripts/Data/s/12 wog - commander witch huts.erm	c4662198e6d96c47419d60
 Mods/WoG Scripts/Data/s/13 wog - monolith costs.erm	2f3f29d987cdffac2c1f030033fb0e2daf44c730	ported	wog_monolith_toll	-
 Mods/WoG Scripts/Data/s/131 wog - towns start without forts.erm	48b8962fe291612b3817aa4c839f5747a7f49ddf	ported	wog_no_forts	Setting 1 includes option 144
 Mods/WoG Scripts/Data/s/132 wog - treasure chests more gold.erm	41732bf9d0b9654bec91a2856066965d2ed2ebbd	ported	wog_treasure_chests	-
-Mods/WoG Scripts/Data/s/133 wog - dwellings have upgraded creatures.erm	14d04ee369495630f244e2d66965d6df528d29f5	partial	wog_upgraded_dwellings	Blood Dragon cutoff requires WoG creature data
+Mods/WoG Scripts/Data/s/133 wog - dwellings have upgraded creatures.erm	14d04ee369495630f244e2d66965d6df528d29f5	ported	wog_upgraded_dwellings	-
 Mods/WoG Scripts/Data/s/14 wog - tobyn's scripts.erm	ae24eaa58ad0e4ef81dc58c74d5284b99ccebfc9	pending	-	-
 Mods/WoG Scripts/Data/s/145 wog - no cartographers.erm	731c39ee2eb4b27195182977fa93d5c68278815b	pending	-	-
 Mods/WoG Scripts/Data/s/169 wog - towns may be renamed.erm	3276a38652556d4d651553ad4af83510aca02e39	ported	wog_rename_town	-

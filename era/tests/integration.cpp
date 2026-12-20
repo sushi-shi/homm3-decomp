@@ -14,6 +14,9 @@
 #include "herospec.h"
 #include "artifact.h"
 #include "creaturetype.h"
+#include "monframeinfo.h"
+#include "era_creatures.h"
+bool InitializeCreatureAnimationTraitsTable();
 #include "sskilltraits.h"
 #include <limits.h>
 #include <stdio.h>
@@ -185,13 +188,30 @@ int __cdecl main()
     bool data = GetFileAttributesA("Tables\\crtraits.txt") != (DWORD)-1;
     if (data) {
         ResourceManager::SetPath(".\\Tables\\");
+        Era::prepareResources();
         check(InitializeCreatureTypeTraitsTable(), "creatures");
+        check(InitializeCreatureAnimationTraitsTable(), "animations");
         check(InitializeArtifactTraitsTable(), "artifacts");
         check(InitializeSSkillTraitsTable(), "skills");
         check(InitializeHeroSpecificAbilitiesTable(), "specialties");
     }
     startingPlayers();
     Era::beginScenario(false);
+    if (data && GetFileAttributesA("Tables\\hmm35wog.pac") != (DWORD)-1) {
+        check(Era::unitAvailable(eCreatureDracolich) &&
+              akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue == 12000,
+              "extended WoG data columns");
+        check(gMonFrameInfo[eCreatureSupremeArchangel].iWalkCycleTime == 410 &&
+              akCreatureTypeTraits[eCreatureSupremeArchangel].townType == eTownCastle,
+              "extended creature timing and alignment");
+        check(Era::hillFort(eCreatureEliteCentaur) == eCreatureSylvanCentaur &&
+              Era::hillFort(eCreatureBloodDragon) == eCreatureDracolich,
+              "extended creature upgrades");
+        check(UpgradedCreatureType(eCreatureSupremeArchangel) == eCreatureNone, "level eight is an external unit");
+    } else {
+        check(!Era::unitAvailable(eCreatureDracolich) &&
+              Era::hillFort(eCreatureEliteCentaur) == eCreatureNone, "no uninstalled upgrades");
+    }
     check(Era::maxHeroes() == 5 && Era::maxSkills() == 12, "configured limits");
     check(Era::allowTownless(), "townless rule");
     check(Era::learningStone(7) == 1600, "stone scaling");

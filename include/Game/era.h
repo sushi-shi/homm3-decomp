@@ -15,6 +15,7 @@ struct TCreatureTypeTraits;
 // Game-facing entry points. The Win32 DLL sees only the records in
 // era/schema.py. All decisions about live game state remain on this side.
 namespace Era {
+void prepareResources();
 void clearState();
 bool saveState(TAbstractFile* out);
 bool loadState(TAbstractFile* in);

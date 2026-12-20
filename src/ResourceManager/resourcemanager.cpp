@@ -15,6 +15,7 @@
 
 #include "resourcemanager.h"
 #include "lodfile.h"
+#include "expansion.h"
 #include "abstractfile.h"
 #include "genericresource.h"
 #include "font.h"
@@ -150,6 +151,8 @@ t_lod_traits g_resourceLodArchives[lodCount] = {
 namespace ResourceManager {
 namespace {
 static std::string LODPath;
+LODFile g_expansion;
+bool g_expansionOpen;
 }
 }
 
@@ -289,6 +292,11 @@ bool open_lod(t_lod_id archiveIndex)
 // The PointTo functions leave the file ready to read the selected entry.
 LODFile* lookup_sprite_resource(const char* name)
 {
+    // Only the extended indices and new mod sprites use the expansion.
+    if (g_expansionOpen && (name[0] == 'z' || name[0] == 'Z'
+        || !stricmp(name, "cprsmall.def") || !stricmp(name, "monprt44.def")
+        || !stricmp(name, "crcombat.def")) && g_expansion.pointAt(name))
+        return &g_expansion;
     TResourceArchiveContext& context =
         g_resourceArchiveProfiles[g_installedGameContext];
     unsigned int remaining = context.m_spriteCount;
@@ -630,9 +638,26 @@ bool ResourceManager::Open(bool open_sprites, bool open_bitmaps,
     return true;
 }
 
+bool ResourceManager::OpenExpansion()
+{
+    if (g_expansionOpen)
+        return true;
+    std::string path = LODPath + "hmm35wog.pac";
+    if (path.size() >= 256 || g_expansion.open(path.c_str(), 1) != 0) {
+        if (g_expansion.open("Mods\\WoG\\Data\\hmm35wog.pac", 1) != 0)
+            return false;
+    }
+    g_expansionOpen = true;
+    return true;
+}
+
 void ResourceManager::Close()
 {
     Expunge();
+    if (g_expansionOpen) {
+        g_expansion.clear();
+        g_expansionOpen = false;
+    }
 
     for (int i = 0; i < lodCount; ++i)
         g_resourceLodArchives[i].m_file.clear();
@@ -1297,6 +1322,17 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
     return load_spreadsheet(name, stream, fileSize);
 }
 }
+}
+
+TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
+{
+    if (!g_expansionOpen || !g_expansion.pointAt(name))
+        return NULL;
+    LODEntry* entry = g_expansion.getItemIndex(name);
+    if (!entry || !entry->size || entry->size > 4 * 1024 * 1024)
+        return NULL;
+    t_lod_file_adapter stream(&g_expansion);
+    return load_spreadsheet(name, stream, entry->size);
 }
 
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)

@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_creatures.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -184,7 +185,8 @@ void setupDwelling(generator& site)
     if (!emit(e, r))
         return;
     for (i = 0; i < 4; ++i) {
-        if (r.creatures[i] >= kNumCreatureTypes || r.guards[i] >= kNumCreatureTypes)
+        if ((r.creatures[i] >= 0 && !unitAvailable(r.creatures[i])) ||
+            (r.guards[i] >= 0 && !unitAvailable(r.guards[i])))
             continue;
         if (r.creatures[i] >= 0) {
             site.type[i] = TCreatureType(r.creatures[i]);

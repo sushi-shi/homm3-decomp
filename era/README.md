@@ -53,6 +53,15 @@ es_advanced_stones
 quick_savings
 ```
 
+For WoG units, supply the pinned mod's `hmm35wog.pac` in `Data` or
+`Mods/WoG/Data`. It is opened read-only when a profile exists. The game
+keeps the original base tables and campaign bitsets, and reads the added
+creature rows and animation timings from the expansion. It uses the mod
+sprites and matching game sounds. The base engine lacks some special
+abilities from the WoG executable. Treat creature tiers, attribute flags
+and the fallback projectile as approximations. Use the same archive with
+saved games that contain expansion units. No artwork is redistributed.
+
 Order is significant. A duplicate or missing module stops profile loading.
 See `era.log` in the working directory for diagnostics. Quick Savings
 uses unmodified S and F5 on the adventure map. The English slots are the
@@ -78,7 +87,10 @@ specific to the event. The VM has no game pointers, filesystem or
 arbitrary code loader. The game validates authority and commits changes.
 A failed event discards all handlers' result edits. Each enabled module
 has its own VM and imports. Keep simulation state in game objects since
-VM locals are recreated on load. The standard library is restricted and
+VM locals are recreated on load. The native save adapter also provides
+stable indexed fields for per-tile and per-entity data. It writes a sorted,
+versioned trailer after the recorded events when at least one field is set.
+A stock save begins with an empty set of fields. The standard library is restricted and
 there are VM memory and interrupt budgets. Compiler and native function
 costs are outside the interrupt budget. Only run trusted local sources.
 
@@ -95,6 +107,7 @@ cp build/src/Game/EraLuau.dll build/src/Game/era.pack build/integration/
 cp era/tests/core.cfg build/integration/era.cfg
 # Optional integration with the installed game's real statistics and English text
 python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
+# Optionally put the WoG archive in build/integration/Tables as well.
 (cd build/integration && wine EraIntegration.exe)
 ```
 

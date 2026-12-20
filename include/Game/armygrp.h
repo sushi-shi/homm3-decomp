@@ -236,7 +236,22 @@ enum TCreatureType {
     // follows them in the creature traits and names.
     kNumSiegeWeaponTypes = 4,
     eCreatureArrowTower = 149,
-    kNumCreatureAndSiegeWeaponTypes = eCreatureArrowTower + 1,
+    // The original random pools and campaign bitsets retain their 145
+    // regular creatures. Expansion units follow the five siege entries.
+    eCreatureSupremeArchangel = 150,
+    eCreatureDiamondDragon, eCreatureLordOfThunder, eCreatureHellBaron,
+    eCreatureBloodDragon, eCreatureDarknessDragon, eCreatureGhostBehemoth,
+    eCreatureHellHydra, eCreatureSacredPhoenix, eCreatureGhost,
+    eCreatureEmissaryOfWar, eCreatureEmissaryOfPeace, eCreatureEmissaryOfMana,
+    eCreatureEmissaryOfLore, eCreatureFireMessenger, eCreatureEarthMessenger,
+    eCreatureAirMessenger, eCreatureWaterMessenger, eCreatureGorynych,
+    eCreatureWarZealot, eCreatureArcticSharpshooter, eCreatureLavaSharpshooter,
+    eCreatureNightmare, eCreatureSantaGremlin,
+    eCreatureCommanderAttacker = 174,
+    eCreatureCommanderDefender = 183,
+    eCreatureSylvanCentaur = 192,
+    eCreatureSorceress, eCreatureWerewolf, eCreatureHellSteed, eCreatureDracolich,
+    kNumCreatureAndSiegeWeaponTypes = eCreatureDracolich + 1,
     kNumRoECreatureTypes = eCreaturePixie
 };
 

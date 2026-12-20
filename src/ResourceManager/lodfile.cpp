@@ -6,8 +6,6 @@
 
 #include "lodfile.h"
 
-// Retail bug: clear frees dataBuffer without clearing it. The next
-// successful pointAt after reopening can free the old buffer again.
 void LODFile::clear()
 {
     if (!opened)
@@ -15,6 +13,8 @@ void LODFile::clear()
     subindex.clear();
     fclose(fileptr);
     delete[] dataBuffer;
+    dataBuffer = NULL;
+    dataBufferSize = 0;
     opened = 0;
 }
 

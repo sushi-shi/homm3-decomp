@@ -3065,6 +3065,7 @@ static bool LoadGameData()
         return false;
     if (!InitializeRandomTavernText())
         return false;
+    Era::prepareResources();
     if (!InitializeCreatureTypeTraitsTable())
         return false;
     InitializeAdvObjectTypeTraitsTable();

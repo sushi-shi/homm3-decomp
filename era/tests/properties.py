@@ -342,6 +342,9 @@ def map_rules(vm, ref, rng, cases):
             vm.send("Dwelling", records["Dwelling"](0, 1, level, target, 100, roll), r)
             upgrade = roll == 0 and level == target
             assert r.creatures[0] == upgrade and r.guards[0] == (upgrade and level >= 4)
+        for fight in (11999, 12000, 12001):
+            r = vm.send("Dwelling", records["Dwelling"](0, 1, 6, 6, fight, 0))
+            assert r.creatures[0] == (fight < 12000)
 
 
 def main():

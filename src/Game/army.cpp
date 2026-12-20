@@ -301,7 +301,8 @@ void army::LoadResources()
     image_height = OFFSET_Y - stdIcon->GetCroppedY(cs_wait, 0);
 
     if (Is(creatureShootingArmy)) {
-        const char* missileName;
+        // Expansion ranged stacks without a dedicated missile use an arrow.
+        const char* missileName = "plcbowx.def";
         switch (armyType) {
         case eCreatureLightCrossbowman:
         case eCreatureHeavyCrossbowman:

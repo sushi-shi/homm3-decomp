@@ -8,7 +8,7 @@
 
 struct message;
 
-extern const float hill_fort_discount[7];
+extern const float hill_fort_discount[8];
 
 static void UpdateHillFort(bool bFirstUpdate);
 static int HillFortWindowHandler(message& msg);
