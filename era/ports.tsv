@@ -174,7 +174,7 @@ Mods/WoG Scripts/Data/s/30 wog - enhanced secondary skills.erm	3e61864ed291b7806
 Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	ported	wog_creature_relationships	-
 Mods/WoG Scripts/Data/s/32 wog - berserker flies.erm	43634b171515ea26400c7d6c55ad929a611a9584	ported	wog_berserker_flies	-
 Mods/WoG Scripts/Data/s/33 wog - castle upgrading.erm	af3b396a392a980a712868924d60392b01fedd03	pending	-	-
-Mods/WoG Scripts/Data/s/34 wog - emerald tower.erm	6a3736c0814496bedb6fc8f8039249ddbccf836f	pending	-	-
+Mods/WoG Scripts/Data/s/34 wog - emerald tower.erm	6a3736c0814496bedb6fc8f8039249ddbccf836f	ported	wog_emerald_tower	-
 Mods/WoG Scripts/Data/s/35 wog - obelisk runes.erm	c5fce3a42555410ba9bb0b499851e150957f902e	ported	wog_obelisk_runes	-
 Mods/WoG Scripts/Data/s/36 wog - garrisons.erm	76eb804344300ad1b572db7d9455a7e7e1a93482	pending	-	-
 Mods/WoG Scripts/Data/s/37 wog - battle extender.erm	b5e8e15f4a242d00f54fc878c79fcf3e81018c81	ported	wog_battle_extender	-
@@ -194,7 +194,7 @@ Mods/WoG Scripts/Data/s/49 wog - chest.erm	5c2f2831f7704227f45cb4cc86a514b2ae827
 Mods/WoG Scripts/Data/s/5 wog - enhanced war machines 3.erm	e9b498ab3a93061a540c7582f7c844b76dd72b61	pending	-	-
 Mods/WoG Scripts/Data/s/50 wog - school of wizardry.erm	78d689c918acf6a1a24b332bbcb2a13480a5a976	ported	wog_school_of_wizardry	One daily lesson or copied scroll. The spellbook is included in the purchase.
 Mods/WoG Scripts/Data/s/51 wog - spell book.erm	a13a981267cce904ba03fe23d29d2c8aeb990669	ported	wog_spellbook	Learn up to eleven spells after successfully obtaining a book on the map.
-Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	pending	-	-
+Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	ported	wog_artificer	-
 Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	pending	-	-
 Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
 Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	pending	-	-

@@ -274,6 +274,7 @@ bool loadState(TAbstractFile* in)
     unsigned count = in->read(header, sizeof(header));
     if (!count) {
         clearWeek();
+        resetSpecies();
         clearState();
         return true;
     }
@@ -292,9 +293,11 @@ bool loadState(TAbstractFile* in)
         previous = id;
     }
     clearWeek();
+    resetSpecies();
     g_state.swap(next);
     restoreGrowth();
     configureGear(true);
+    loadSpecies();
     loadWeek();
     loadHeroes();
     return true;

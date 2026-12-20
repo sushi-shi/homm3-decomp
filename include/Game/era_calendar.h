@@ -9,6 +9,7 @@ namespace Era {
 void startCalendar();
 void clearWeek();
 void loadWeek();
+bool weekBonus(int unit);
 bool weekly();
 int advanceWeek();
 void populateWeek();

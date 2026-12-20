@@ -113,6 +113,13 @@ resources in Data. The game keeps its existing portraits when unavailable.
   window, `wog_magic_mushrooms` lends Expert school mastery until Monday,
   `wog_arcane_tower` trades primary points and `wog_alms_house` helps a
   needy hero once. The stock Pyramid remains available.
+- `wog_emerald_tower` improves up to twelve species per game. Its monthly
+  reset and sacrifice of growth plus half growth follow the release's
+  code. The wizard keeps one gem if the hero declines after admission.
+  `wog_artificer` can upgrade, exchange or combine equipped items twice a
+  day. The second job costs double. With Mithril enabled, the Artificer
+  can also buy an item from the backpack.
+
 - `wog_living_skull` takes artifact and spell names or numbers, including
   "scroll" for spell selection and "box" for Pandora's Box. A weekly free
   search, directions, a map reveal and delivery are separate decisions.

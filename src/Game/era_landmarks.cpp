@@ -647,13 +647,31 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
         (r.spell >= 0 && ((!e.spellbook && r.artifact != eArtifactSpellbook) || !e.allowed[r.spell])) ||
         (r.skill >= 0 && !e.mastery[r.skill] && r.rank && !e.freeSlots))
         return false;
+    int taken=0;
+    for (i=0; i<kNumArtifactSlots; ++i) {
+        if (!r.consume[i])
+            continue;
+        if (e.worn[i]<7 || (i>=13 && i<18) || r.artifact<7 ||
+            r.remove>=0 || r.bring || r.scroll>=0 ||
+            who->get_artifact(TArtifactSlot(i)).type!=e.worn[i])
+            return false;
+        ++taken;
+    }
     if ((r.artifact >= 0 && r.scroll >= 0) || (r.expose && !e.found) ||
         (r.bring && !deliver(who,e,r)))
         return false;
     if (r.scroll >= 0 && !who->GiveArtifact(type_artifact(SpellID(r.scroll)),true,false))
         return false;
-    if (r.artifact >= 0 && !who->GiveArtifact(TArtifact(r.artifact), r.remove < 0, false))
+    if (taken)
+        for (i=0; i<kNumArtifactSlots; ++i)
+            if (r.consume[i])
+                who->remove_artifact(TArtifactSlot(i));
+    if (r.artifact >= 0 && !who->GiveArtifact(TArtifact(r.artifact), !taken && r.remove < 0, false)) {
+        for (i=0; i<kNumArtifactSlots; ++i)
+            if (r.consume[i])
+                who->equip_artifact(TArtifact(e.worn[i]),TArtifactSlot(i));
         return false;
+    }
     if (r.remove >= 0)
         who->remove_backpack_artifact(short(r.remove));
     if (r.spell >= 0)
@@ -702,9 +720,17 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
 // Only a finished decision commits changes to the hero and the world.
 bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool human)
 {
-    if (!handles(onVisit) || !who || unsigned(who->playerOwner) >= kNumPlayers || !subtype(cell))
+    if (!who || unsigned(who->playerOwner) >= kNumPlayers || !subtype(cell))
+        return false;
+    if (subtype(cell) == 65 && handles(onEmeraldTower)) {
+        improveSpecies(who, point, human);
+        return true;
+    }
+    if (!handles(onVisit))
         return false;
     Visit e = {0};
+    e.enhanced = handles(onGearPower);
+    e.boosted = handles(onMedal);
     e.site = subtype(cell);
     e.x = point.x;
     e.y = point.y;
@@ -754,6 +780,8 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         VisitResult r = {0};
         r.target = r.scroll = r.enemy = r.skill = r.spell = r.remove = r.artifact = -1;
         e.spellbook = who->IsWieldingArtifact(eArtifactSpellbook);
+        for (int gear=0; gear<kNumArtifactSlots; ++gear)
+            e.worn[gear] = who->get_artifact(TArtifactSlot(gear)).type;
         for (int slot = 0; slot < 7; ++slot) {
             memset(&e.troops[slot], 0, sizeof(Company));
             readCompany(e.troops[slot], who, slot);

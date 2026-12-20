@@ -564,6 +564,7 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
                     faction=Array(integer,197), fight=Array(integer,197), basic=Array(creatureId,63),
                     learned=Array(bool,70), allowed=Array(bool,70), rarity=Array(integer,171),
                     randomMap=bool, victory=bool, difficulty=Range(0,4),
+                    worn=Array(Range(-1,170),19), enhanced=bool, boosted=bool,
                     seed=integer, query=Text(84), found=bool, targetX=integer, targetY=integer, targetZ=integer,
                     match=integer, search=Choice("artifact scroll box well")),
       dict(action=Choice("finish menu amount portal again battle summon input find travel"), prompt=Text(520), choices=Array(Text(114),8),
@@ -574,7 +575,7 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60),
            enemy=creatureId, quantity=amount, severity=Range(0,100), renew=bool,
            search=Choice("artifact scroll box well"), target=Range(-1,170), pick=Range(0,65535),
-           expose=Range(0,60), bring=Range(0,100), scroll=Range(-1,69),
+           expose=Range(0,60), bring=Range(0,100), scroll=Range(-1,69), consume=Array(bool,19),
            morale=Range(-3,3), luck=Range(-3,3)))
 
 
@@ -781,6 +782,22 @@ townOrder = record("TownOrder", unit=creatureId, count=stock, price=Array(intege
 event("TownOrders", dict(human=bool, garrison=bool, choice=Range(-1,6),
                          offers=Array(townOrder,7), funds=Array(integer,7), capacity=Array(bool,7)),
       dict(labels=Array(Text(112),7), selected=Range(-1,6), message=Text(310)))
+
+
+species = record("Species", unit=creatureId, count=stock, level=integer, value=stock, growth=integer,
+                 damage=integer, hp=integer, speed=integer, charges=integer, shots=integer,
+                 attack=integer, defense=integer, hits=Array(bool,11), shooter=bool, weekly=bool,
+                 times=Range(0,10000), steps=Array(stock,5), acquired=Array(bool,11))
+event("EmeraldTower",dict(human=bool, mithril=bool, day=stock, used=stock, phase=integer, choice=integer,
+                          species=Array(species,7), funds=Array(integer,8), total=Range(0,197),
+                          roll=Array(Range(0,65535),4)),
+      dict(action=Choice("finish menu deposit enhance"), prompt=Text(520), choices=Array(Text(114),8),
+           phase=Range(0,10000), slot=Range(-1,6), price=Array(Range(-7,100000000),8),
+           sacrifice=amount, steps=Array(amount,5), ability=Range(0,11), title=Range(0,76),
+           attack=stat, defense=stat, damage=stat, hp=amount, speed=stat, growth=stat,
+           shots=stat, charges=stat, value=stock))
+event("SpeciesTitle",dict(id=Range(1,76), acquired=Array(bool,11)),
+      dict(prefix=Text(30), details=Text(256)))
 
 
 def cpp_type(t):

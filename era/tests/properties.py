@@ -2558,6 +2558,79 @@ def surveys(vm,ref,rng,cases):
             if kind==5: assert outcome.counts[slot]==100-10*(1+darts)
 
 
+def workshops(vm,ref,rng,cases):
+    tower=ref.script("wog_emerald_tower")
+    assert ":S(growth) +(halfGrowth);" in tower
+    special=[int(x) for x in re.findall(r"VRy2&v3=10/v5=\d+:S(\d+);",tower)]
+    assert len(special)==11
+    art=ref.script("wog_artificer")
+    prices={}
+    for ids,price in re.findall(r"VRv4135\|((?:x1=\d+/?)+):S(\d+);",art.split("!?FU172;")[0]):
+        prices.update({int(id):int(price) for id in re.findall(r"x1=(\d+)",ids)})
+    enabled=set(map(int,re.findall(r"VRv41[23]\d&v41(?:0\d|1[0-4])=(\d+)(?:/v1=0)?:S1;",
+                                   art.split("!?FU171;")[0])))
+    overrides={int(k):int(v) for k,v in re.findall(r"VRx2\|x1=(\d+):S(\d+);",art)}
+    assert len(enabled)>40 and overrides[94]==96
+    with vm.profile("wog_emerald_tower","wog_artificer"):
+        for id in sorted(enabled):
+            if id not in prices:
+                continue
+            e=new_visit(52,mithril=1)
+            e.funds[6:8]=[50000,500]
+            e.worn[:]=[-1]*19
+            e.worn[2]=id
+            for times in (1,2):
+                e.state[0:2]=[1,times-1]
+                e.phase,e.choice=1,0
+                offer=decision(vm,e)
+                assert offer.action==1,(id,offer.prompt)
+                e.phase=offer.phase
+                confirm=decision(vm,e)
+                assert confirm.action==1
+                e.phase=confirm.phase
+                job=decision(vm,e)
+                assert job.artifact==overrides.get(id,id+1) and job.funds[6]==-prices[id]*times, id
+                assert job.consume[2] and sum(job.consume)==1
+                e.prices[job.artifact]=-1
+                e.phase=1
+                assert decision(vm,e).action==0
+                e.prices[job.artifact]=0
+        for items,product in [([37,45],153),(list(range(46,52)),108),(list(range(79,83)),93)]:
+            e=new_visit(52,mithril=1,phase=1)
+            e.choice=2
+            e.worn[:len(items)]=items
+            e.funds[6:8]=[10000,10]
+            e.phase,e.choice=decision(vm,e).phase,0
+            e.phase=decision(vm,e).phase
+            job=decision(vm,e)
+            assert job.artifact==product and sum(job.consume)==len(items)
+        for i in range(min(cases,256)):
+            e=records["EmeraldTower"](day=1,human=1,mithril=1,choice=0,phase=1001+i%19)
+            s=e.species[0]
+            s.unit,s.count,s.value,s.shots=1,1000,170,7
+            s.growth,s.hp,s.damage,s.speed=[rng.randint(1,80) for _ in range(4)]
+            e.funds[:]=[1000]*6+[10000,1000]
+            r=vm.send("EmeraldTower",e)
+            assert r.action==3 and r.sacrifice==s.growth+max(1,s.growth//2)
+            assert r.steps[:4]==[max(1,n//d) for n,d in zip([s.damage,s.hp,s.speed,s.growth],[5,5,4,2])]
+            if i%19>=8: assert r.price[7]==special[i%19-8]
+            if i%19==6: assert r.shots==17
+            s.count=r.sacrifice
+            assert vm.send("EmeraldTower",e).action==2
+        e=records["EmeraldTower"](day=5,used=1)
+        e.species[0].unit,e.species[0].value,e.species[0].count=0,999,1
+        for j in (1,2):
+            s=e.species[j]
+            s.unit,s.value,s.count=1,10,50
+        assert not vm.send("EmeraldTower",e).action
+        e.day=29
+        assert vm.send("EmeraldTower",e).slot==1
+        e.species[1].weekly=e.species[2].weekly=1
+        assert vm.send("EmeraldTower",e).slot==0
+        e.total=12
+        assert not vm.send("EmeraldTower",e).action
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2626,6 +2699,7 @@ def main():
         henchmen(vm, ref, rng, args.cases)
         guarded_sites(vm, ref, rng, args.cases)
         surveys(vm,ref,rng,args.cases)
+        workshops(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

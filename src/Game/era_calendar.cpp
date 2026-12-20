@@ -33,6 +33,11 @@ enum Schedule { Current, Subject, Next, Predicted, PlayerLastWeek };
 static WeekEffectResult s_effect;
 static int s_kind, s_subject;
 
+bool weekBonus(int unit)
+{
+    return (s_kind!=0 && s_kind!=2 && s_subject==unit) || (s_kind==4 && unit==eCreatureFamiliar);
+}
+
 bool weekly()
 {
     return handles(onForecast) && handles(onWeekEffect);

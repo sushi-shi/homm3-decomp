@@ -1863,6 +1863,60 @@ static void checkLandmarks()
         Era::store(Era::Mithril,5,stock);
         *target = original;
     }
+    {
+        type_point tower(3,0,0);
+        const TCreatureTypeTraits& t=akCreatureTypeTraits[eCreaturePikeman];
+        int before=t.AI_value;
+        std::string label=t.m_name;
+        who->heroArmy.Initialize();
+        who->heroArmy.Add(eCreaturePikeman,42,0);
+        {
+            TGzFile save("before-tower.gz","wb6");
+            check(Era::saveState(&save),"save a map before the wizard improves a species");
+        }
+        check(Era::improveSpecies(who,tower,false) && before<t.AI_value &&
+              label!=t.m_name && who->heroArmy.numTroops[0]==42,
+              "free AI improvement changes species name and value");
+        std::string changed=t.m_name;
+        int value=t.AI_value;
+        check(!Era::improveSpecies(who,tower,false) && t.AI_value==value,
+              "wizard works once per month");
+        {
+            TGzFile save("after-tower.gz","wb6");
+            check(Era::saveState(&save),"save the wizard's improvement");
+        }
+        Era::resetSpecies();
+        check(label==t.m_name && t.AI_value==before,"remove all species changes before reload");
+        {
+            TGzFile save("after-tower.gz","rb");
+            check(Era::loadState(&save) && changed==t.m_name && t.AI_value==value,
+                  "restore exactly one permanent species improvement");
+        }
+        {
+            TGzFile save("before-tower.gz","rb");
+            check(Era::loadState(&save) && label==t.m_name && t.AI_value==before,
+                  "load an earlier save without the improvement");
+        }
+        who->heroArmy.Initialize();
+        cell->objectIndex=52;
+        gold=1000;
+        int attack=who->GetPrimarySkill(ePriSkillAttack);
+        int difficulty=gpGame->sSetup.difficulty;
+        gpGame->sSetup.difficulty=1;
+        check(who->equip_artifact(eArtifactCentaursAxe,eArtifactSlotRightHand),
+              "equip an upgradeable Centaur's Axe");
+        check(Era::visitLandmark(who,cell,loc,false) && !gold &&
+              who->get_artifact(eArtifactSlotRightHand).type==eArtifactBlackshardOfTheDeadKnight &&
+              who->GetPrimarySkill(ePriSkillAttack)==attack+3,
+              "one equipped upgrade pays once and replaces the old attack bonus");
+        who->remove_artifact(eArtifactSlotRightHand);
+        gpGame->sSetup.difficulty=difficulty;
+        who->currMobility=1000;
+        gold=0;
+        cell->objectIndex=66;
+        Era::store(Era::LandmarkState,Era::tile(loc)*8,0);
+        Era::store(Era::LandmarkState,Era::tile(loc)*8+1,0);
+    }
     type_point coffer(2,0,0);
     NewmapCell* chest = gpGame->get_cell(coffer);
     chest->objectIndex = 1;

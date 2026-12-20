@@ -119,6 +119,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 void endScenario()
 {
     clearWeek();
+    resetSpecies();
     clearMapState();
     restoreHeroes();
     restoreNavigators();

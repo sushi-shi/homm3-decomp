@@ -2091,6 +2091,9 @@ export type Visit = {
     read randomMap: boolean,
     read victory: boolean,
     read difficulty: number,
+    read worn: { read [number]: number },
+    read enhanced: boolean,
+    read boosted: boolean,
     read seed: number,
     read query: string,
     read found: boolean,
@@ -2133,6 +2136,7 @@ export type VisitResult = {
     expose: number,
     bring: number,
     scroll: number,
+    consume: { [number]: boolean },
     morale: number,
     luck: number,
 }
@@ -3073,6 +3077,72 @@ export type TownOrdersResult = {
     message: string,
 }
 
+export type Species = {
+    read unit: number,
+    read count: number,
+    read level: number,
+    read value: number,
+    read growth: number,
+    read damage: number,
+    read hp: number,
+    read speed: number,
+    read charges: number,
+    read shots: number,
+    read attack: number,
+    read defense: number,
+    read hits: { read [number]: boolean },
+    read shooter: boolean,
+    read weekly: boolean,
+    read times: number,
+    read steps: { read [number]: number },
+    read acquired: { read [number]: boolean },
+}
+
+export type EmeraldTower = {
+    read human: boolean,
+    read mithril: boolean,
+    read day: number,
+    read used: number,
+    read phase: number,
+    read choice: number,
+    read species: { read [number]: Species },
+    read funds: { read [number]: number },
+    read total: number,
+    read roll: { read [number]: number },
+}
+
+export type EmeraldTowerResult = {
+    action: "finish" | "menu" | "deposit" | "enhance",
+    prompt: string,
+    choices: { [number]: string },
+    phase: number,
+    slot: number,
+    price: { [number]: number },
+    sacrifice: number,
+    steps: { [number]: number },
+    ability: number,
+    title: number,
+    attack: number,
+    defense: number,
+    damage: number,
+    hp: number,
+    speed: number,
+    growth: number,
+    shots: number,
+    charges: number,
+    value: number,
+}
+
+export type SpeciesTitle = {
+    read id: number,
+    read acquired: { read [number]: boolean },
+}
+
+export type SpeciesTitleResult = {
+    prefix: string,
+    details: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3254,6 +3324,8 @@ export type Handlers = {
     onHenchReward: ((event: HenchReward, result: HenchRewardResult, setting: number) -> ())?,
     onSiteBattle: ((event: SiteBattle, result: SiteBattleResult, setting: number) -> ())?,
     onTownOrders: ((event: TownOrders, result: TownOrdersResult, setting: number) -> ())?,
+    onEmeraldTower: ((event: EmeraldTower, result: EmeraldTowerResult, setting: number) -> ())?,
+    onSpeciesTitle: ((event: SpeciesTitle, result: SpeciesTitleResult, setting: number) -> ())?,
 }
 
 return {}
