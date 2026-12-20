@@ -1,0 +1,224 @@
+use super::*;
+
+// Only the headers inspected by the launcher are needed. Neither a real
+// install nor the user's profile directory is touched by these tests.
+fn pe(dll: bool) -> Vec<u8> {
+    let mut bytes = vec![0; 128];
+    bytes[..2].copy_from_slice(b"MZ");
+    bytes[60] = 64;
+    bytes[64..70].copy_from_slice(b"PE\0\0\x4c\x01");
+    bytes[87] = if dll { 0x20 } else { 0 };
+    bytes[88..90].copy_from_slice(b"\x0b\x01");
+    if !dll {
+        bytes.extend("H3ERA_PROFILE\0".encode_utf16().flat_map(u16::to_le_bytes));
+    }
+    bytes
+}
+
+#[cfg(not(windows))]
+fn wrapper(path: &Path, script: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    fs::write(path, format!("#!/bin/sh\n{script}\n")).unwrap();
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+}
+
+fn fixture(test: impl FnOnce(&Storage, &mut Settings)) {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    let storage = Storage::at(dir.join("User profiles")).unwrap();
+    let mut s = Settings::default();
+    s.game = dir.join("Games/H3ERA & tests");
+    s.assets = dir.join("GOG Games/Heroes 3 Complete");
+    s.wine = dir.join("wine wrapper");
+    fs::create_dir_all(&s.game).unwrap();
+    fs::create_dir_all(s.assets.join("dAta")).unwrap();
+    fs::create_dir_all(s.assets.join("mAPS")).unwrap();
+    fs::write(s.game.join("h3era.Exe"), pe(false)).unwrap();
+    fs::write(s.game.join("EraLuau.dll"), pe(true)).unwrap();
+    fs::write(
+        s.game.join("era.pack"),
+        "ERA-LUAU-1 1\nmod quick_savings 1 9\n--!strict",
+    )
+    .unwrap();
+    fs::write(s.game.join("era.cfg"), "manual install").unwrap();
+    for (i, dll) in MEDIA.iter().enumerate() {
+        let root = if i == 0 { &s.game } else { &s.assets };
+        fs::write(root.join(dll.to_ascii_uppercase()), pe(true)).unwrap();
+    }
+    for file in DATA {
+        let mut bytes = vec![0; 124];
+        if file.ends_with(".lod") {
+            bytes[..4].copy_from_slice(b"LOD\0");
+            bytes[8] = 1;
+        } else {
+            bytes[0] = 1;
+        }
+        fs::write(s.assets.join("dAta").join(file.to_ascii_uppercase()), bytes).unwrap();
+    }
+    #[cfg(not(windows))]
+    wrapper(
+        &s.wine,
+        r#"printf '%s\n' "$#" "$1" "$PWD" "$H3ERA_PROFILE" > calls"#,
+    );
+    test(&storage, &mut s);
+}
+
+#[test]
+fn discovery_and_preflight_handle_mixed_case_and_mod_roots() {
+    fixture(|storage, s| {
+        let mut discovered = Discovery::default();
+        for _ in 0..2 {
+            discovered.libraries(storage.root().parent().unwrap());
+        }
+        assert_eq!(discovered.games, std::slice::from_ref(&s.game));
+        assert_eq!(discovered.assets, std::slice::from_ref(&s.assets));
+        let wog = s.assets.join("MODS/wog/Data");
+        let data = s.assets.join("dAta");
+        fs::create_dir_all(&wog).unwrap();
+        fs::copy(data.join("H3BITMAP.LOD"), wog.join("HmM35Wog.pac")).unwrap();
+        fs::copy(data.join("H3SPRITE.LOD"), data.join("ERA SCRIPTS.PAC")).unwrap();
+        fs::write(data.join("TarnumWS.pcx"), []).unwrap();
+        let report = inspect(s);
+        assert!(report.problems.is_empty(), "{:?}", report.problems);
+        assert!(report.warnings.is_empty());
+        assert_eq!(report.pack, s.game.join("era.pack"));
+        assert_eq!(report.installed, [Asset::Wog, Asset::EraScripts]);
+        fs::write(data.join("TarnumWL.pcx"), []).unwrap();
+        assert!(inspect(s).installed.contains(&Asset::Chronicles));
+    });
+}
+
+#[test]
+fn damaged_or_incomplete_install_reports_actionable_names() {
+    fixture(|_, s| {
+        fs::write(s.game.join("h3era.Exe"), &pe(false)[..128]).unwrap();
+        fs::write(s.game.join("EraLuau.dll"), pe(false)).unwrap();
+        fs::remove_file(s.assets.join("MSS32.DLL")).unwrap();
+        fs::remove_file(s.assets.join("dAta/VIDEO.VID")).unwrap();
+        fs::write(s.assets.join("dAta/H3AB_BMP.LOD"), b"broken").unwrap();
+        let issues = inspect(s).problems.join("\n");
+        for issue in [
+            "update H3ERA.EXE",
+            "EraLuau.dll",
+            "mss32.dll",
+            "Video.vid",
+            "H3ab_bmp.lod",
+        ] {
+            assert!(issues.contains(issue), "{issues}");
+        }
+    });
+}
+
+#[cfg(not(windows))]
+#[test]
+fn launch_passes_arguments_and_preserves_a_manual_install() {
+    fixture(|storage, s| {
+        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        let cfg = "quick_savings 1\n";
+        let dir = storage.profile_dir(s.current());
+        assert!(play(storage, s, "quick_savings 0\n").is_err());
+        assert!(!dir.exists());
+        let status = play(storage, s, cfg).unwrap().wait().unwrap();
+        assert!(status.success());
+        let calls = fs::read_to_string(s.assets.join("calls")).unwrap();
+        let exe = s.game.join("h3era.Exe");
+        let name = windows_folder(&dir, 187).unwrap();
+        assert_eq!(
+            calls,
+            format!("1\n{}\n{}\n{name}\n", exe.display(), s.assets.display())
+        );
+        assert!(
+            fs::read_to_string(dir.join("era.cfg"))
+                .unwrap()
+                .ends_with(cfg)
+        );
+        assert_eq!(storage.load().unwrap(), *s);
+        assert_eq!(
+            fs::read_to_string(s.game.join("era.cfg")).unwrap(),
+            "manual install"
+        );
+        assert!(!s.assets.join("era.cfg").exists());
+    });
+}
+
+#[cfg(not(windows))]
+#[test]
+fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
+    use std::os::unix::fs::symlink;
+    fixture(|storage, s| {
+        let root = storage.root();
+        let drives = root.join("dosdevices");
+        assert_eq!(
+            platform::drive_path(&drives, Path::new("/a b")).unwrap(),
+            r"Z:\a b"
+        );
+        assert!(!drives.exists());
+        fs::create_dir(&drives).unwrap();
+        symlink(&s.assets, drives.join("c:")).unwrap();
+        assert!(platform::drive_path(&drives, &s.game).is_err());
+        symlink("/", drives.join("z:")).unwrap();
+        assert_eq!(
+            platform::drive_path(&drives, &s.assets.join("dAta")).unwrap(),
+            r"C:\dAta"
+        );
+        assert!(platform::drive_path(&drives, &root.join("foo:bar")).is_err());
+        assert!(platform::command(Path::new("../wine"), &s.game).is_err());
+    });
+}
+
+#[cfg(not(windows))]
+#[test]
+#[ignore = "requires Wine and the built game integration target, DLL and script pack"]
+fn wine_game_preflight() {
+    fixture(|storage, s| {
+        let build = Path::new(env!("CARGO_MANIFEST_DIR")).join("../build");
+        let integration = build.join("integration");
+        image(&build.join("src/Game/H3ERA.EXE"), Image::Game).unwrap();
+        fs::copy(
+            integration.join("EraIntegration.exe"),
+            s.game.join("h3era.Exe"),
+        )
+        .unwrap();
+        for file in ["era.pack", "EraLuau.dll"] {
+            fs::copy(integration.join(file), s.game.join(file)).unwrap();
+        }
+        wrapper(&s.wine, r#"exec wine "$1" --check-profile > probe"#);
+        for mode in ["vanilla", "modded"] {
+            if mode == "modded" {
+                s.add("ERA", vec![("quick_savings".into(), 1)]).unwrap();
+            }
+            let cfg = Catalog::read(&s.game.join("era.pack"))
+                .unwrap()
+                .config(&s.current().entries, &[])
+                .unwrap();
+            let status = play(storage, s, &cfg).unwrap().wait().unwrap();
+            assert!(status.success(), "{status}");
+            let output = fs::read_to_string(s.assets.join("probe"))
+                .unwrap()
+                .replace("\r\n", "\n");
+            let dir = storage.profile_dir(s.current());
+            let name = windows_folder(&dir, 187).unwrap();
+            let assets = windows_folder(&s.assets, 236).unwrap();
+            assert_eq!(
+                output,
+                format!("profile={name}\nsaves={name}\\Games\nassets={assets}\nmode={mode}\n")
+            );
+            assert!(dir.join("Games").is_dir());
+            assert!(dir.join("random_maps").is_dir());
+            if mode == "modded" {
+                assert!(
+                    fs::read_to_string(dir.join("era.log"))
+                        .unwrap()
+                        .lines()
+                        .any(|id| id == "quick_savings")
+                );
+            } else {
+                assert!(!dir.join("era.cfg").exists());
+            }
+        }
+        assert_eq!(
+            fs::read_to_string(s.game.join("era.cfg")).unwrap(),
+            "manual install"
+        );
+    });
+}

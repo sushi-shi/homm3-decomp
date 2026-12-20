@@ -173,7 +173,7 @@ impl Storage {
         Self::at(root)
     }
 
-    fn at(root: PathBuf) -> Result<Self, String> {
+    pub(super) fn at(root: PathBuf) -> Result<Self, String> {
         if !root.is_absolute() {
             return Err("H3ERA_HOME must be an absolute path.".into());
         }
@@ -283,12 +283,9 @@ mod tests {
     use super::*;
 
     fn exercise(test: impl FnOnce(&Storage)) {
-        let root = env::temp_dir().join(format!("h3era-{}-{:x}", std::process::id(), next_id()));
-        fs::create_dir(&root).unwrap();
-        let storage = Storage::at(root.clone()).unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let storage = Storage::at(root.path().to_path_buf()).unwrap();
         test(&storage);
-        drop(storage);
-        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
