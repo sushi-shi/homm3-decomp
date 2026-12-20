@@ -16,6 +16,53 @@ body VC6 no longer emits. Preserve the earlier peak in the score history.
 
 Dispositions are recorded here, one paragraph per lever, as they are worked.
 
+## Current workarounds
+
+The game and editors contain 20 comments marked `FLAGGED FOR CLEANUP`.
+Each link goes to one of them. The program can match the original
+executable even when the evidence leaves a source choice open. For
+example, renaming a local can move a wait cursor on the stack and
+change the instructions that destroy it during exception handling.
+
+Use `homm3 debt --sites flagged` to locate the markers after an edit.
+Keep this list with the current markers. The investigations below
+also cover workarounds that have since been removed.
+
+### Game
+
+| Source | Why this form remains |
+| --- | --- |
+| [`TCampaignBrief constructor`](../../src/Game/campaignbrief.cpp#L14) | Reading `campaignmusic.h` before `customcampaign.h` preserves register choices. This file uses no music declarations. |
+| [`MainMenuHandler`](../../src/Game/mainmenu.cpp#L121) | The `hoverRef` reference lets the CD messages share a stack slot. The Chinese build compares the ID directly. |
+| [`CEnterNameEdit::OnKeyPress`](../../src/Game/singleselectionwindow.cpp#L65) | The unused `campaignmusic.h` include preserves the local stack layout. |
+| [`TSingleSelectionWindow constructor`](../../src/Game/singleselectionwindow.cpp#L2285) | Twenty direct `GetText` calls keep the addressing of the hero portrait load. The earlier game uses subscripts. |
+| [`Town screen globals`](../../src/Game/townmgr.cpp#L859) | Four private names place two pairs of unread integers at the observed addresses in `.bss`. Their original names are unknown. |
+
+### Map editor
+
+| Source | Why this form remains |
+| --- | --- |
+| [`TGameMap::_TImpl::save`](../../src/Editor/GameMap.cpp#L2389) | A temporary lets VC6 reuse the 31 reserved map bytes for the artifact mask. The original scope is uncertain. |
+| [`initializeTraitsTable`](../../src/Editor/Hero.cpp#L323) | Default construction of `gameVersions` and a check of the hero class bound let VC6 inline the insertion result. |
+| [`TMapDoc::_generateRandomMap`](../../src/Editor/MapDoc.cpp#L1641) | Six settings pass through locals to reproduce the order of the loads. |
+| [`kCustomizeGenderCheckStr`](../../src/Editor/MapEditorText.cpp#L529) | The name affects code generation in the hero properties dialog. The string actually controls the experience check. |
+| [`TTownDistanceLess::operator()`](../../src/Editor/RandomGeneratorPropsDlg.cpp#L330) | The displacement is declared separately and assigned once for each town. |
+
+### Campaign editor
+
+| Source | Why this form remains |
+| --- | --- |
+| [`Campaign.cpp includes`](../../src/CampaignEditor/Campaign.cpp#L40) | The position of `herotraits.h` preserves the load order in `importText`. Only `getHeroName` needs the traits. |
+| [`TScenario::_TImpl::setMap`](../../src/CampaignEditor/Campaign.cpp#L1169) | The `setPlayer` path reads the options pointer twice to reproduce register allocation. |
+| [`TCampaignDoc::loadScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L905) | The names `hourglass` and `index` place the wait cursor at the stack offset used for exception cleanup. |
+| [`TCampaignDoc::exportScenarioMap`](../../src/CampaignEditor/CampaignDoc.cpp#L961) | The name `hourglass` preserves the wait cursor cleanup offset in the single-map exporter. |
+| [`TCampaignDoc::OnRefreshScenarioMaps`](../../src/CampaignEditor/CampaignDoc.cpp#L1045) | The names `hourglass`, `length` and `last` preserve the cleanup offset. The export loop uses the same local names. |
+| [`TCampaignMapWnd::initialUpdate`](../../src/CampaignEditor/CampaignMapWnd.cpp#L70) | Loop indices are declared before the loops and null checks use `!image.get()`. Both affect VC6 optimization. |
+| [`TEditCrossoverScenarioOptionDlg::OnInitDialog`](../../src/CampaignEditor/EditCrossoverScenarioOptionDlg.cpp#L76) | The loop reads the region count into a local and stops with `break`. |
+| [`TMainFrame::OnCreate`](../../src/CampaignEditor/MainFrame.cpp#L223) | The average character width is read through a `const TEXTMETRIC&` reference. |
+| [`TScenarioPropsGeneralPage::OnOK`](../../src/CampaignEditor/ScenarioPropsGeneralPage.cpp#L217) | The scenario index is copied to a local before the old campaign is read. |
+| [`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo`](../../src/CampaignEditor/ScenarioPropsStartingOptionsPage.cpp#L585) | The code binds the bonus list reference between reading the old town type and testing it. |
+
 ## Inventory (lane C2, 2026-12-04)
 
 The opening inventory recorded 46 comments covering 45 levers. The
