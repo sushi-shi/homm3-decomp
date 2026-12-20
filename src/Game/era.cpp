@@ -7,6 +7,9 @@
 #include "herotraits.h"
 #include "resourcemanager.h"
 #include "era.h"
+#include "kb.h"
+#include "winmgr.h"
+#include "text.h"
 #include "bridge.h"
 
 #include <limits.h>
@@ -91,6 +94,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 
 void endScenario()
 {
+    restoreTraits();
     if (g_runtime)
         g_close(g_runtime);
     g_runtime = NULL;
@@ -146,7 +150,9 @@ void beginScenario(bool loading)
             strcpy(scenario.campaign, leaf);
         scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
     }
-    if (emit(scenario, g_rules) && g_rules.portrait >= 0 && gbInCampaign) {
+    emit(scenario, g_rules);
+    configureTraits();
+    if (g_rules.portrait >= 0 && gbInCampaign) {
         if (portraitAvailable(g_rules.portraitSmall) && portraitAvailable(g_rules.portraitLarge)) {
             THeroTraits& traits = g_heroTraitsStorage[g_rules.portrait];
             g_originalSmall = traits.m_small_portrait_name;
@@ -157,6 +163,13 @@ void beginScenario(bool loading)
             report("Campaign portrait unavailable. Keeping the original portraits.");
         }
     }
+}
+
+bool raiseOwnDead() { return g_rules.raiseOwnDead != 0; }
+
+int armorBonus(int level)
+{
+    return g_rules.armorBonusPerLevels ? level / g_rules.armorBonusPerLevels : 0;
 }
 
 bool allowTownless() { return g_rules.allowTownless != 0; }
@@ -197,6 +210,16 @@ void newGame()
                 return;
             }
             balances[i][j] = balance + grants[j];
+        }
+    }
+    if (g_rules.chooseVisibility) {
+        for (i = 0; i < kNumPlayers; ++i) {
+            if (!event.players[i].occupied)
+                continue;
+            char prompt[220];
+            sprintf(prompt, "Reveal the map to %.20s (%.32s)?", gpGame->GetPlayerName(i), gColors[i]);
+            NormalDialog(prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_COLOR, i, -1, 0, -1, 0, -1, 0);
+            result.reveal[i] = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
         }
     }
     for (i = 0; i < kNumPlayers; ++i) {

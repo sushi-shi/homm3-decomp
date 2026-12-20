@@ -22,7 +22,7 @@ Mods/ERA Scripts/Data/s/interface - artefact helper.erm	2b62c58171817e10cdc60568
 Mods/ERA Scripts/Data/s/interface - disable necromancy.erm	3f5996d38eb4d130f44555fc3e9b293639a8bb85	pending	-	-
 Mods/ERA Scripts/Data/s/interface - tavern hero preview.erm	406183464a2c89644624ab45999ec69387c1d597	pending	-	-
 Mods/ERA Scripts/Data/s/option 281 - buckler of Beelzebub.erm	cbf28ddb8074b7107dc4942db6f999292a24003d	pending	-	-
-Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	pending	-	-
+Mods/ERA Scripts/Data/s/option 282 - improved Armor of the Damned.erm	a652c4fd45be1d034e2b3a07a95380897fdbb7e5	ported	es_armor_of_the_damned	-
 Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e088088324ebae3023044c3df4abb590a257	pending	-	-
 Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	pending	-	-
 Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	pending	-	-
@@ -34,25 +34,25 @@ Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	1584993
 Mods/ERA Scripts/Data/s/option 731 - trained AI.erm	a7bbd40149ca4ab3b2efb4552eb1f7d619e78c9a	pending	-	-
 Mods/ERA Scripts/Data/s/option 732 - hero limit.erm	784a559959339c38b7a4fae5fecdd0a5fa39d747	ported	es_hero_limit	-
 Mods/ERA Scripts/Data/s/option 733 - third class.erm	0f0789c16759c7ac0315dd73ab6bc5034ff62c4a	pending	-	-
-Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	pending	-	-
+Mods/ERA Scripts/Data/s/option 734 - team AI.erm	a0fa4ed515fcebdf137320637902663c173c24b5	ported	es_team_ai	Complete resource types.
 Mods/ERA Scripts/Data/s/option 735 - advanced artifact market.erm	f880b6346960b5406e051a4fc53ca994c945d49a	pending	-	-
 Mods/ERA Scripts/Data/s/option 736 - battle experience.erm	5d0e4c67303764f41c81d08f91dc3d53618c6166	pending	-	-
 Mods/ERA Scripts/Data/s/option 737 - machines capture.erm	06561b9dd3edf1c156ad3f9d2b493b638dc18f97	pending	-	-
 Mods/ERA Scripts/Data/s/option 739 - pathfinding.erm	873b7019833a29be4bbd39e849fbd52ba97faef0	pending	-	-
-Mods/ERA Scripts/Data/s/option 740 - enhanced creature specialists.erm	49f385f1d6802dea71a379f2ea33e8bf536a5b60	pending	-	-
+Mods/ERA Scripts/Data/s/option 740 - enhanced creature specialists.erm	49f385f1d6802dea71a379f2ea33e8bf536a5b60	ported	es_creature_specialists	-
 Mods/ERA Scripts/Data/s/option 741 - zealots interceptors.erm	bb0022012eb4985cd74c8aee6670bd8a3694dd47	pending	-	-
-Mods/ERA Scripts/Data/s/option 743 - health artefacts.erm	5c8a58ad2089172068ed0d27c9c3089849c497ad	pending	-	-
+Mods/ERA Scripts/Data/s/option 743 - health artefacts.erm	5c8a58ad2089172068ed0d27c9c3089849c497ad	ported	es_health_artifacts	-
 Mods/ERA Scripts/Data/s/option 744 - field repairs.erm	72ca45de0dfaa59bc8f1f5874a70fedba06f47fe	pending	-	-
 Mods/ERA Scripts/Data/s/option 745 - hi-level monsters.erm	bf84e637e4e018e050e2c3d8f5a49f147e97b6b5	pending	-	-
 Mods/ERA Scripts/Data/s/option 747 - self-education.erm	4007199821b0401566146972dcf5e3b6bc2af981	pending	-	-
 Mods/ERA Scripts/Data/s/option 748 - refusal of dwellings.erm	91a1e6f82e5673870a040e63b4791e9978fc5eca	pending	-	-
 Mods/ERA Scripts/Data/s/option 749 - mana shrines.erm	8a7a2544d15b296e0f58167d18cd1a9807604009	pending	-	-
-Mods/ERA Scripts/Data/s/option 750 - demonic rage.erm	9b1c8dd9c9a0d380186c02a66e52158656049d2d	pending	-	-
-Mods/ERA Scripts/Data/s/option 751 - necromancy.erm	63230e38d1bf43ae07e79d4c22f224c2d256c126	pending	-	-
+Mods/ERA Scripts/Data/s/option 750 - demonic rage.erm	9b1c8dd9c9a0d380186c02a66e52158656049d2d	ported	es_demonic_rage	-
+Mods/ERA Scripts/Data/s/option 751 - necromancy.erm	63230e38d1bf43ae07e79d4c22f224c2d256c126	ported	es_necromancy	Own casualties in managed battles.
 Mods/ERA Scripts/Data/s/option 752 - halflings.erm	aef423383b50debd54c95d1a54cf59fc24252530	pending	-	-
 Mods/ERA Scripts/Data/s/option 753 - stunning boars.erm	81db186a448e9f4fba46bfc6623f60a26b955e2f	pending	-	-
 Mods/ERA Scripts/Data/s/option 755 - limited mines.erm	0f65d13bea436fb82f56d26b0a793fa66d1784f2	pending	-	-
-Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507c7744b4d1a3856e	pending	-	-
+Mods/ERA Scripts/Data/s/option 756 - siege mastery.erm	3ab11b3fc3130501c371fa507c7744b4d1a3856e	ported	es_siege_mastery	-
 Mods/ERA Scripts/Data/s/option 757 - dragon towns.erm	3f6c7f2e06c773439fa039d3163129ef8f1b77eb	pending	-	-
 Mods/ERA Scripts/Data/s/option 758 - cutthroats.erm	f72b807487c9a8729e5dc08380ca4c0e087d2a81	pending	-	-
 Mods/ERA Scripts/Data/s/option 759 - Devils sacrificing.erm	36532a947b3f0412239e8abee269c7ec2fdff9eb	pending	-	-
@@ -77,8 +77,8 @@ Mods/ERA Scripts/Data/s/option 777 - strong resistance.erm	712ddc9bafda041a9b1b1
 Mods/ERA Scripts/Data/s/option 778 - neutral neighborhood.erm	5023bb8a0a7e34c050baece71a0b800fb94d021b	pending	-	-
 Mods/ERA Scripts/Data/s/option 779 - advanced stones.erm	05270c990203775ba00956231c60d1d8a56bbd58	ported	es_advanced_stones	-
 Mods/ERA Scripts/Data/s/option 780 - size-limited cities.erm	7845fd837be8eeb02988aaf54126dda1025a0f08	pending	-	-
-Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	pending	-	-
-Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	pending	-	-
+Mods/ERA Scripts/Data/s/option 781 - Conflux balancing.erm	8cac1f65868ce68d73fec273785a1ad246a656f0	partial	es_conflux_balance	Sacred Phoenix is a WoG creature.
+Mods/ERA Scripts/Data/s/option 782 - medicine.erm	a89eb8f9fc5279b4528339538a3e7bf0492545ca	ported	es_medicine	-
 Mods/ERA Scripts/Data/s/option 783 - scientists replace obelisks.erm	0358eae9d9e016589a2ef1c98a02a4dab2cabfd9	pending	-	-
 Mods/ERA Scripts/Data/s/option 785 - peons.erm	21a5767c5375053afb3fd3f587ad9865801674f1	pending	-	-
 Mods/ERA Scripts/Data/s/option 786 - diplomatic bargaining.erm	1982c2ab4e8cfdb5e9b779252b21a2747e753cbe	pending	-	-
@@ -88,11 +88,11 @@ Mods/ERA Scripts/Data/s/option 789 - critical sorcery.erm	d9b0f24d6196fd793e9fe3
 Mods/ERA Scripts/Data/s/option 790 - mana arrow.erm	b74c81de50ac93117e2b6a02b7083d26c8d59a3b	pending	-	-
 Mods/ERA Scripts/Data/s/option 792 - not a place for people.erm	17226abdbb2293f1b6752190b0cf4958a11e1177	pending	-	-
 Mods/ERA Scripts/Data/s/option 793 - ekonomy.erm	2b9f2bc15fc79b20f0a5c931326b60b34c519207	pending	-	-
-Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	pending	-	-
+Mods/ERA Scripts/Data/s/option 794 - open map.erm	bfcdaf87b5fbe8e905f7a250519c2004de93a2c4	ported	es_open_map	One prompt per active player.
 Mods/ERA Scripts/Data/s/option 795 - night scouting.erm	8afca072b8685daddf5c7f0104117decbfba59cc	pending	-	-
 Mods/ERA Scripts/Data/s/option 796 - use of the scrolls and banners.erm	2175a7cb100a910860186394a705da6425418c7e	pending	-	-
-Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	pending	-	-
-Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	pending	-	-
+Mods/ERA Scripts/Data/s/option 820 - additional upgrades.erm	75f03ae9aa08a240e8241c7190178ae6a2ba9dba	partial	es_additional_upgrades	WoG-only targets are skipped.
+Mods/ERA Scripts/Data/s/option 821 - non-neutrals.erm	afa8006a833fd4d8c9d939160ac9326e0b819feb	partial	es_non_neutrals	Only installed creature types can use assignments.
 Mods/ERA Scripts/Data/s/option 822 - block snipers and wraiths.erm	551c8cdfb7c659572739c60b7bd722653277fd32	pending	-	-
 Mods/ERA Scripts/Data/s/option 824 - 28 secondary skills.erm	5ea6d259d6015a090aaa27367f6dab5f06817c98	ported	es_secondary_skills	Acquisition limit only. Scrolling tracked separately.
 Mods/ERA Scripts/Data/s/option 878 - experience for letting go.erm	5441702eda9b7b9277edce8389f29af33ffab329	pending	-	-
@@ -107,7 +107,7 @@ Mods/ERA Scripts/Data/s/option 997 - grand manouvre.erm	06d230f585a597ed0e171ae2
 Mods/Easy Cheats/Data/s/easy cheats.erm	cc33fdcb53745671f316441fc1c1770a38dbdff6	pending	-	-
 Mods/Enhanced Henchmen/Data/s/1000 wog - henchmen consts.erm	21d87858b67c935d04006b4cdb00f5279fe7ac31	pending	-	-
 Mods/Enhanced Henchmen/Data/s/29 wog - henchmen.erm	f1bd833ce82abe4826dd131124d57296f0fedd83	pending	-	-
-Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd922c7a591950392236	pending	-	-
+Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd922c7a591950392236	partial	ids	Named gameplay constants only.
 Mods/Era Erm Framework/Data/s/lib/9999 era - key codes.erm	7e96d229e7a3f2c200de200822bd589c41d48b01	pending	-	-
 Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	pending	-	-
 Mods/Era Erm Framework/Data/s/lib_end/-9999 era - stdlib.erm	3d96ce5167428235bf72d1ac6027c9c63bfaea12	pending	-	-

@@ -167,6 +167,10 @@ TCreatureTypeTraits g_creatureTypeTraitsStorage[kNumCreatureAndSiegeWeaponTypes]
 };
 }
 
+namespace Era {
+TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
+}
+
 const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponTypes] = g_creatureTypeTraitsStorage;
 
 // Each single-creature dwelling subtype has its own entry. Several

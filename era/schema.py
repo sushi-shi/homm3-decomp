@@ -62,9 +62,39 @@ event("Save", dict(key=Choice("endTurn S F5"), weekday=Range(1, 7), color=color)
 
 event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
       dict(portrait=Range(-1, 155), portraitSmall=Text(13), portraitLarge=Text(13),
-           allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28)))
+           allowTownless=bool, maxHeroes=Range(1, 8), maxSkills=Range(8, 28),
+           raiseOwnDead=bool, chooseVisibility=bool, armorBonusPerLevels=Range(0, 100)))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
+
+
+creatureId = Range(-1, 196)
+mastery = Range(0, 3)
+stat = Range(0, 1000)
+event("Creature", dict(id=creatureId, level=integer),
+      dict(town=Range(-1, 8), growth=stat, fight=amount, value=amount, alive=bool,
+           morale=bool, hitPoints=amount, speed=stat, attack=stat, defense=stat,
+           minDamage=stat, maxDamage=stat, shots=stat, casts=stat))
+event("HillFort", dict(creature=creatureId), dict(upgrade=creatureId))
+event("Description", dict(kind=Choice("creature artifact skill specialty spell"),
+                          id=integer, rank=integer, ability=integer, subject=integer),
+      dict(text=Text(2048)))
+event("Health", dict(living=bool, hp=integer, firstAid=mastery, specialist=bool,
+                     vitality=bool, life=bool, lifeblood=bool, elixir=bool),
+      dict(extra=amount, percent=stat, medicine=stat))
+event("FirstAid", dict(mastery=mastery, specialist=bool, tents=integer),
+      dict(minHeal=amount, maxHeal=amount))
+event("CreatureSpecialty", dict(level=integer, creature=creatureId, machine=bool),
+      dict(replace=bool, attack=stat, defense=stat, speed=stat))
+event("Necromancy", dict(mastery=mastery), dict(percent=Range(0, 100)))
+event("FortificationDamage", dict(source=Choice("tower moat"), ballistics=mastery),
+      dict(damage=Range(0, 2147483647)))
+event("MeleeAction", dict(creature=creatureId, count=integer),
+      dict(attack=Range(-10000, 10000), defense=Range(-10000, 10000),
+           notice=Text(256), frenzy=bool))
+ally = record("Ally", alive=bool, human=bool, team=integer)
+event("EndTurn", dict(player=Range(0, 7), players=Array(ally, 8)),
+      dict(sendResourcesTo=Range(-1, 7)))
 
 
 def cpp_type(t):

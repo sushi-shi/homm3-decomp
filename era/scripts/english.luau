@@ -1,0 +1,44 @@
+--!strict
+--@library
+-- English descriptions from the 2.306 language files.
+return table.freeze({
+    es282 = table.freeze({
+        desc = " The wearer's primary attributes are increased by 1 for every five hero levels.",
+    }),
+    es740 = table.freeze({
+        spec = "{Creature Specialist}\n\nCreatures that the hero specializes on receive the following bonuses:\n\n+1 speed,\n+1 to attack skill for every even level of the hero,\n+1 to defense skill for every odd level of the hero.",
+    }),
+    es743 = table.freeze({
+        desc1 = "{Rings of Vitality}\n\nIncreases the health of living creatures by 5%.",
+        desc2 = "{Ring of Life}\n\nIncreases the health of living creatures by 5%.",
+        desc3 = "{Vial of Liveblood}\n\nIncreases the health of living creatures by 10%.",
+    }),
+    es750 = table.freeze({
+        desc = " Rage before attack.",
+        battleLog0 = "The @mon@ is furious!",
+        battleLog1 = "The @mon@ are furious!",
+    }),
+    es751 = table.freeze({
+        desc1 = "{Basic Necromancy}\n\nAnimate 15% of the hero's own combat casualties",
+        desc2 = "{Advanced Necromancy}\n\nAnimate 30% of the hero's own combat casualties",
+        desc3 = "{Expert Necromancy}\n\nAnimate 50% of the hero's own combat casualties",
+    }),
+    es756 = table.freeze({
+        name = "{Siegecraft}",
+        desc1 = "{Basic Siegecraft}\n\nControl of catapult\n1 aimed shot\nIncreased damage\nIncreases moat and tower damage by +10% when under siege",
+        desc2 = "{Advanced Siegecraft}\n\nControl of catapult\n2 aimed shot\nIncreased damage\nIncreases moat and tower damage by +20% when under siege",
+        desc3 = "{Expert Siegecraft}\n\nControl of catapult\n2 aimed shot\nMaximum damage\nIncreases moat and tower damage by +30% when under siege",
+    }),
+    es782 = table.freeze({
+        name = "{Medicine}",
+        desc1 = "{Basic Medicine}\n\nIncreases the health of living creatures by 1\nAllows you to control a First Aid Tent healing 26-50 points of damage",
+        desc2 = "{Advanced Medicine}\n\nIncreases the health of living creatures by 2\nAllows you to control a First Aid Tent healing 51-75 points of damage",
+        desc3 = "{Expert Medicine}\n\nIncreases the health of living creatures by 3\nAllows you to control a First Aid Tent healing 76-100 points of damage",
+        spec = "{Medicine}\n\nIncreases the health of living creatures by 1\nFirst Aid Tent healing increases by 25 points",
+        battleLog = "First Aid Tent healing is increased by @hp@ points.",
+    }),
+    es794 = table.freeze({
+        title = "Reveal map.\n\nChoose which players to reveal the map for:",
+        opt = "@player@ (@colour@)",
+    }),
+})

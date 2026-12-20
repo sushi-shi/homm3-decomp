@@ -48,6 +48,10 @@ TArtifactSlotTraits aArtifactSlotTraitsImp[kNumArtifactSlots];
 static TArtifactTraits aArtifactTraitsImp[kNumArtifacts];
 } // namespace
 
+namespace Era {
+TArtifactTraits (&artifactTable)[kNumArtifacts] = aArtifactTraitsImp;
+}
+
 std::bitset<kNumArtifactSlots> makeArtifactSlotMask(unsigned count, ...)
 {
     std::bitset<kNumArtifactSlots> mask;

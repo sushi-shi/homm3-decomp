@@ -1,0 +1,254 @@
+#include "platform.h"
+#include "terrain.h"
+#include "includes.h"
+#include "game.h"
+#include "global.h"
+#include "artifact.h"
+#include "sskilltraits.h"
+#include "herospec.h"
+#include "army.h"
+#include "era.h"
+#include "bridge.h"
+
+#include <limits.h>
+#include <string.h>
+
+// The game loads the English names and statistics into these tables once.
+// Restore the loaded rows before opening another scenario in this process.
+extern THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes];
+extern TSSkillTraits aSecSkillTable[kNumSecSkills];
+
+namespace Era {
+extern TCreatureTypeTraits (&creatureTable)[kNumCreatureAndSiegeWeaponTypes];
+extern TArtifactTraits (&artifactTable)[kNumArtifacts];
+static TCreatureTypeTraits* g_originalCreatures;
+
+struct TextChange {
+    const char** target;
+    const char* original;
+    char* replacement;
+    TextChange* previous;
+};
+static TextChange* g_textChanges;
+
+void restoreTraits()
+{
+    while (g_textChanges) {
+        TextChange* entry = g_textChanges;
+        *entry->target = entry->original;
+        g_textChanges = entry->previous;
+        delete[] entry->replacement;
+        delete entry;
+    }
+    if (g_originalCreatures) {
+        memcpy(creatureTable, g_originalCreatures, sizeof(creatureTable));
+        delete[] g_originalCreatures;
+        g_originalCreatures = NULL;
+    }
+}
+
+static void description(const char*& target, int kind, int id, int rank = 0,
+                        int ability = -1, int subject = -1)
+{
+    Description e = { kind, id, rank, ability, subject };
+    DescriptionResult r = {0};
+    const char* source = target ? target : "";
+    if (strlen(source) >= sizeof(r.text))
+        return;
+    strcpy(r.text, source);
+    if (!emit(e, r) || !strcmp(source, r.text))
+        return;
+    // The existing labels have fixed-width callers.
+    if (strlen(r.text) > (kind == 2 && rank == 0 ? 39u : 511u))
+        return;
+    TextChange* entry = new TextChange;
+    entry->target = &target;
+    entry->original = target;
+    entry->replacement = new char[strlen(r.text) + 1];
+    strcpy(entry->replacement, r.text);
+    entry->previous = g_textChanges;
+    g_textChanges = entry;
+    target = entry->replacement;
+}
+
+static void configureCreature(int id)
+{
+    TCreatureTypeTraits& t = creatureTable[id];
+    Creature e = { id, t.level };
+    CreatureResult r = { t.townType, t.growthRate, t.baseFightValue, t.AI_value,
+        (t.attributes & creatureAlive) != 0, (t.attributes & creatureNoMorale) == 0,
+        t.hitPoints, t.speed, t.attackSkill, t.defenseSkill, t.damageLowBound,
+        t.damageHighBound, t.numShots, t.m_numSpells };
+    if (!emit(e, r) || r.maxDamage < r.minDamage || (!r.hitPoints && t.hitPoints > 0))
+        return;
+    t.townType = TTownType(r.town);
+    t.growthRate = r.growth;
+    t.baseFightValue = r.fight;
+    t.AI_value = r.value;
+    if (r.alive) t.attributes |= creatureAlive;
+    else t.attributes &= ~creatureAlive;
+    if (r.morale) t.attributes &= ~creatureNoMorale;
+    else t.attributes |= creatureNoMorale;
+    t.hitPoints = r.hitPoints;
+    t.speed = r.speed;
+    t.attackSkill = r.attack;
+    t.defenseSkill = r.defense;
+    t.damageLowBound = r.minDamage;
+    t.damageHighBound = r.maxDamage;
+    t.numShots = r.shots;
+    t.m_numSpells = r.casts;
+}
+
+void configureTraits()
+{
+    int i;
+    if (handles(onCreature)) {
+        g_originalCreatures = new TCreatureTypeTraits[kNumCreatureAndSiegeWeaponTypes];
+        memcpy(g_originalCreatures, creatureTable, sizeof(creatureTable));
+        for (i = 0; i < kNumCreatureTypes; ++i)
+            configureCreature(i);
+    }
+    if (!handles(onDescription))
+        return;
+    for (i = 0; i < kNumCreatureTypes; ++i)
+        description(creatureTable[i].special_ability, 0, i);
+    for (i = 0; i < kNumArtifacts; ++i)
+        description(artifactTable[i].m_description, 1, i);
+    for (i = 0; i < kNumSecSkills; ++i) {
+        description(aSecSkillTable[i].m_name, 2, i);
+        for (int j = 0; j < kNumMasteries; ++j)
+            description(aSecSkillTable[i].m_levelDescriptions[j], 2, i, j + 1);
+    }
+    for (i = 0; i < kNumHeroes; ++i) {
+        THeroSpecificAbility& a = g_heroSpecificAbilitiesImp[i];
+        description(a.m_longText, 3, i, 0, a.m_type, a.m_subject);
+    }
+}
+
+int hillFort(int type)
+{
+    if (type < 0 || type >= kNumCreatureTypes)
+        return eCreatureNone;
+    int original = UpgradedCreatureType(TCreatureType(type));
+    HillFort e = { type };
+    HillFortResult r = { original };
+    if (!emit(e, r) || r.upgrade >= kNumCreatureTypes || r.upgrade == type)
+        return original;
+    return r.upgrade;
+}
+
+static bool firstAidSpecialist(const hero* owner)
+{
+    if (owner->id < 0 || owner->id >= kNumHeroes)
+        return false;
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[owner->id];
+    return a.m_type == eHeroAbilitySecondarySkill && a.m_skill == eSecSkillFirstAid;
+}
+
+int hitPointBonus(const hero* owner, int type, int original)
+{
+    if (!handles(onHealth) || type < 0 || type >= kNumCreatureAndSiegeWeaponTypes)
+        return original;
+    const TCreatureTypeTraits& t = akCreatureTypeTraits[type];
+    Health e = { (t.attributes & creatureAlive) != 0, t.hitPoints, owner->SSLevel[eSecSkillFirstAid],
+        firstAidSpecialist(owner), owner->IsWieldingArtifact(eArtifactRingOfVitality),
+        owner->IsWieldingArtifact(eArtifactRingOfLife), owner->IsWieldingArtifact(eArtifactVialOfLifeblood),
+        owner->IsWieldingArtifact(eArtifactElixirOfLife) };
+    int percent = (e.living && e.elixir) ? 25 : 0;
+    HealthResult r = { original - t.hitPoints * percent / 100, percent, 0 };
+    if (!emit(e, r))
+        return original;
+    return r.extra + r.medicine + (t.hitPoints + r.medicine) * r.percent / 100;
+}
+
+void tentHealing(const hero* owner, int count, int& low, int& high)
+{
+    if (!owner || !handles(onFirstAid))
+        return;
+    FirstAid e = { owner->SSLevel[eSecSkillFirstAid], firstAidSpecialist(owner), count };
+    FirstAidResult r = { low, high };
+    if (emit(e, r) && r.minHeal <= r.maxHeal) {
+        low = r.minHeal;
+        high = r.maxHeal;
+    }
+}
+
+bool specialty(int level, int type, TCreatureTypeTraits& t)
+{
+    CreatureSpecialty e = { level, type, (t.attributes & creatureSiegeWeapon) != 0 };
+    CreatureSpecialtyResult r = {0};
+    if (!emit(e, r) || !r.replace)
+        return false;
+    t.attackSkill += r.attack;
+    t.defenseSkill += r.defense;
+    t.speed += r.speed;
+    return true;
+}
+
+float necromancy(int rank, float base)
+{
+    Necromancy e = { rank };
+    NecromancyResult r = { int(100 * base + 0.5f) };
+    if (emit(e, r))
+        return r.percent / 100.0f;
+    return base;
+}
+
+int siegeDamage(const hero* defender, int damage, bool moat)
+{
+    if (!defender || !handles(onFortificationDamage))
+        return damage;
+    FortificationDamage e = { moat, defender->SSLevel[eSecSkillSiegeBallistics] };
+    FortificationDamageResult r = { damage };
+    emit(e, r);
+    return r.damage;
+}
+
+bool meleeAction(army* stack, std::string& message)
+{
+    if (!handles(onMeleeAction))
+        return false;
+    TCreatureTypeTraits& t = stack->sMonInfo;
+    MeleeAction e = { stack->armyType, stack->numTroops };
+    MeleeActionResult r = { t.attackSkill, t.defenseSkill, "", 0 };
+    if (!emit(e, r))
+        return false;
+    t.attackSkill = r.attack;
+    t.defenseSkill = r.defense;
+    message = r.notice;
+    std::string::size_type index = message.find("@mon@");
+    if (index != std::string::npos)
+        message.replace(index, 5, stack->GetName());
+    return r.frenzy != 0;
+}
+
+void endTurn()
+{
+    if (!handles(onEndTurn) || giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
+        return;
+    EndTurn e = { giCurPlayer };
+    EndTurnResult r = { -1 };
+    int i;
+    for (i = 0; i < kNumPlayers; ++i) {
+        e.players[i].alive = !gpGame->playerDead[i];
+        e.players[i].human = gpGame->IsHuman(i);
+        e.players[i].team = gpGame->GetTeam(i);
+    }
+    if (!emit(e, r) || r.sendResourcesTo < 0 || r.sendResourcesTo == giCurPlayer)
+        return;
+    const Ally& src = e.players[giCurPlayer];
+    const Ally& dst = e.players[r.sendResourcesTo];
+    if (!src.alive || src.human || !dst.alive || dst.human || src.team < 0 || dst.team != src.team)
+        return;
+    playerData& giver = gpGame->player[giCurPlayer];
+    playerData& receiver = gpGame->player[r.sendResourcesTo];
+    for (i = 0; i < NUM_RESOURCES; ++i)
+        if (giver.resources[i] < 0 || receiver.resources[i] > LONG_MAX - giver.resources[i])
+            return;
+    for (i = 0; i < NUM_RESOURCES; ++i) {
+        receiver.resources[i] += giver.resources[i];
+        giver.resources[i] = 0;
+    }
+}
+
+} // namespace Era

@@ -67,7 +67,7 @@ type_movement_constants move_constants;
 
 static type_ballistics_traits g_ballisticsTraitsTable[kNumMasteries + 1];
 // HeroSpec.txt supplies the three descriptions for each specialty.
-static THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
+THeroSpecificAbility g_heroSpecificAbilitiesImp[kNumHeroes] = {
     { eHeroAbilitySecondarySkill, { eSecSkillArchery } },
     { eHeroAbilityCreature, { eCreatureLightCrossbowman } },
     { eHeroAbilityCreature, { eCreatureGriffin } },
@@ -1782,6 +1782,11 @@ void hero::CheckLevel()
     TSecondarySkill iSSSkillChoice[LEVEL_UP_SKILL_CHOICES];
     while (Level < new_level) {
         Level++;
+        if (Era::armorBonus(Level) != Era::armorBonus(Level - 1) &&
+            IsWieldingArtifact(eArtifactArmorOfTheDamned)) {
+            for (int primary = 0; primary < kNumPrimarySkills; ++primary)
+                AdjustPrimarySkill(primary, 1);
+        }
         sprintf(gText,
                 (*GameText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                 name);
@@ -4237,7 +4242,8 @@ bool hero::equip_artifact(const type_artifact& artifact, TArtifactSlot slot)
 
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
-            g_artifactPrimarySkillBonuses[artifact.type][skill]);
+            g_artifactPrimarySkillBonuses[artifact.type][skill]
+            + (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
 
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
@@ -4283,7 +4289,8 @@ void hero::remove_artifact(TArtifactSlot slot)
     equipped[slot] = eArtifactNone;
     for (int skill = 0; skill < kNumPrimarySkills; skill++)
         AdjustPrimarySkill(skill,
-            -g_artifactPrimarySkillBonuses[artifact.type][skill]);
+            -g_artifactPrimarySkillBonuses[artifact.type][skill]
+            - (artifact.type == eArtifactArmorOfTheDamned ? Era::armorBonus(Level) : 0));
     if (updateSpells
         || akArtifactTraits[artifact.type].m_givesSpells)
         update_spell_list();
@@ -4588,7 +4595,8 @@ float hero::GetNecromancyFactor(bool apply_limit) const
 {
     static const float SSNecromancyFactor[kNumMasteries + 1] =
         { 0.0f, 0.1f, 0.2f, 0.3f };
-    float factor = SSNecromancyFactor[SSLevel[eSecSkillNecromancy]];
+    float factor = Era::necromancy(SSLevel[eSecSkillNecromancy],
+                                    SSNecromancyFactor[SSLevel[eSecSkillNecromancy]]);
     if (SSLevel[eSecSkillNecromancy] > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillNecromancy)
@@ -5235,7 +5243,7 @@ long hero::get_hit_point_bonus(TCreatureType creatureType) const
     if ((akCreatureTypeTraits[creatureType].attributes & creatureAlive)
         && IsWieldingArtifact(eArtifactElixirOfLife))
         bonus += akCreatureTypeTraits[creatureType].hitPoints / 4;
-    return bonus;
+    return Era::hitPointBonus(this, creatureType, bonus);
 }
 
 bool hero::can_land() const
@@ -5365,6 +5373,8 @@ void hero::applyCreatureStatBonuses(int creatureType,
         if (creatureType == specialty
             || (specialty != eCreatureBallista
                 && creatureType == gpGame->get_upgraded_creature_type(specialty))) {
+            if (Era::specialty(Level, creatureType, *traits))
+                break;
             if (ability.m_type == eHeroAbilityCreature) {
                 double scale = Level / (traits->level + 1) * 0.05;
                 traits->attackSkill = static_cast<int>(

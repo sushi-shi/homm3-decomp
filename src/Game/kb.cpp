@@ -317,6 +317,7 @@ static void InitMainClasses()
 
 static void DeleteMainClasses()
 {
+    Era::endScenario();
     if (gpPhilAI)
         delete gpPhilAI;
     gpPhilAI = NULL;

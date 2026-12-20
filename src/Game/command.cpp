@@ -1,3 +1,4 @@
+#include "era.h"
 #include "terrain.h"
 #include "va.h"
 
@@ -1498,7 +1499,8 @@ void combatManager::DoVictory(int winningGroup)
                 akCreatureTypeTraits[skeleton_type].hitPoints;
             bool anythingDied = false;
             for (int slot = 0; slot < MAX_COMBAT_ARMIES; slot++) {
-                army* stack = &Armies[iLastAliveSideIndex][slot];
+                int casualties = Era::raiseOwnDead() ? winningGroup : iLastAliveSideIndex;
+                army* stack = &Armies[casualties][slot];
                 if (stack->armyType != eCreatureNone) {
                     int killed = stack->origNumTroops - stack->numTroops;
                     if (killed > 0) {
@@ -1980,6 +1982,14 @@ bool combatManager::process_move_then_attack(message& msg)
     int oldGridIndex = current_army->gridIndex;
 
     ResetCyclingCreatures();
+    std::string notice;
+    if (Era::meleeAction(current_army, notice) && !IsQuickCombat()) {
+        if (!notice.empty())
+            mainWindow->combat_message(notice.c_str(), true, false);
+        SAMPLE2 rage = LoadPlaySample("FRENZY.wav");
+        SpellEffect(eSpellEffectFrenzy, current_army, 100, false);
+        WaitEndSample(rage, -1);
+    }
     current_army->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
         if (current_army->move_to(giNextActionExtra, false)) {
@@ -2028,10 +2038,11 @@ void combatManager::process_first_aid(army* current_army)
 
     hexcell* targetCell = &cell[giNextActionGridIndex];
     army* targetArmy = targetCell->get_army();
-    int healed = SRandom(
-        1, static_cast<int>(
-               current_army->get_controller()->GetFirstAidFactor()
-               * 25.0f));
+    hero* healer = current_army->get_controller();
+    int low = 1;
+    int high = healer ? static_cast<int>(healer->GetFirstAidFactor() * 25.0f) : 25;
+    Era::tentHealing(healer, current_army->numTroops, low, high);
+    int healed = SRandom(low, high);
     healed = min(healed, targetArmy->residualDamage);
     targetArmy->residualDamage -= healed;
     current_army->sMonInfo.attributes |= creatureDone;

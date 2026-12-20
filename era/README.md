@@ -93,6 +93,8 @@ python3 era/tests/properties.py build/runtime/libEraLuau.so build/src/Game/era.p
 cmake --build build --target EraIntegration
 cp build/src/Game/EraLuau.dll build/src/Game/era.pack build/integration/
 cp era/tests/core.cfg build/integration/era.cfg
+# Optional integration with the installed game's real statistics and English text
+python3 era/tests/traits.py "$H3_DATA/H3bitmap.lod" build/integration/Tables
 (cd build/integration && wine EraIntegration.exe)
 ```
 
@@ -100,7 +102,9 @@ cp era/tests/core.cfg build/integration/era.cfg
 and configuration files intact. The seeded suite checks source blob IDs,
 extracts reference values and compares runtime results on generated inputs.
 [The integration test](tests/integration.cpp) links the game objects with a
-console entry point and delays media DLL loading. It exercises the real
+console entry point and delays media DLL loading. With the optional tables it
+also checks combinations of creature, hero and artifact rules, UI text, allied
+AI transfers and table restoration across scenarios. It exercises the real
 VC6 game types and compressed player serializer. It does not launch a map
 or drive the graphical interface.
 

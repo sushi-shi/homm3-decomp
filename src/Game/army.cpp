@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "terrain.h"
 #include "struct.h"
@@ -2340,6 +2341,8 @@ long army::getEstimatedDamage(const army* target, long amount,
         damage * target->ComputeDefenderDamageReduction(ranged));
     if (damage <= 0)
         damage = 1;
+    if (armyType == eCreatureArrowTower)
+        damage = Era::siegeDamage(gpCombatManager->Heroes[1], damage, false);
     return damage;
 }
 
@@ -2365,6 +2368,8 @@ long army::adjust_damage(army* enemy, long base_damage, bool bIsShot,
         total_damage * enemy->ComputeDefenderDamageReduction(bIsShot));
     if (total_damage <= 0)
         total_damage = 1;
+    if (armyType == eCreatureArrowTower)
+        total_damage = Era::siegeDamage(gpCombatManager->Heroes[1], total_damage, false);
     return total_damage;
 }
 

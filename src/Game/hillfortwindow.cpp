@@ -1,3 +1,4 @@
+#include "era.h"
 #include "text.h"
 #include "va.h"
 
@@ -230,12 +231,12 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-        // Retail bug: an empty slot reads the level from before the traits array.
-        s.m_level = akCreatureTypeTraits[s.m_type].level;
+        s.m_upgrade = TCreatureType(Era::hillFort(s.m_type));
+        s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
 
-        if (gpGame->is_base_creature_type(s.m_type)) {
+        if (s.m_upgrade != eCreatureNone) {
             upgrade_all_valid = true;
             all_upgraded = false;
             if (s.m_level == 0) {
@@ -243,7 +244,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 strcpy(s.m_resourceCost, "");
             } else {
                 get_upgrade_cost(s.m_type,
-                                 gpGame->get_upgraded_creature_type(s.m_type),
+                                 s.m_upgrade,
                                  s.m_count, s.m_cost);
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * hill_fort_discount[s.m_level]);
@@ -312,7 +313,7 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
                 BroadcastMessage(msg);
             }
 
-            if (!gpGame->is_base_creature_type(s.m_type)) {
+            if (s.m_upgrade == eCreatureNone) {
                 s.m_state = UPGRADE_STATE_NONE;
             } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
@@ -417,9 +418,9 @@ void THillFortWindow::UpgradeSlot(int which, bool show_message)
 
     case UPGRADE_STATE_AFFORDABLE:
         if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0
-            && gpGame->is_base_creature_type(slot[which].m_type)) {
+            && slot[which].m_upgrade != eCreatureNone) {
             TCreatureType upgraded =
-                gpGame->get_upgraded_creature_type(slot[which].m_type);
+                slot[which].m_upgrade;
             gpGame->GetCurrHero()->heroArmy.armies[which] = upgraded;
             for (int i = 0; i < NUM_RESOURCES; i++)
                 gpCurPlayer->resources[i] -= slot[which].m_cost[i];

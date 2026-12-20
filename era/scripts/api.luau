@@ -50,6 +50,9 @@ export type ScenarioResult = {
     allowTownless: boolean,
     maxHeroes: number,
     maxSkills: number,
+    raiseOwnDead: boolean,
+    chooseVisibility: boolean,
+    armorBonusPerLevels: number,
 }
 
 export type LearningStone = {
@@ -60,11 +63,148 @@ export type LearningStoneResult = {
     experience: number,
 }
 
+export type Creature = {
+    read id: number,
+    read level: number,
+}
+
+export type CreatureResult = {
+    town: number,
+    growth: number,
+    fight: number,
+    value: number,
+    alive: boolean,
+    morale: boolean,
+    hitPoints: number,
+    speed: number,
+    attack: number,
+    defense: number,
+    minDamage: number,
+    maxDamage: number,
+    shots: number,
+    casts: number,
+}
+
+export type HillFort = {
+    read creature: number,
+}
+
+export type HillFortResult = {
+    upgrade: number,
+}
+
+export type Description = {
+    read kind: "creature" | "artifact" | "skill" | "specialty" | "spell",
+    read id: number,
+    read rank: number,
+    read ability: number,
+    read subject: number,
+}
+
+export type DescriptionResult = {
+    text: string,
+}
+
+export type Health = {
+    read living: boolean,
+    read hp: number,
+    read firstAid: number,
+    read specialist: boolean,
+    read vitality: boolean,
+    read life: boolean,
+    read lifeblood: boolean,
+    read elixir: boolean,
+}
+
+export type HealthResult = {
+    extra: number,
+    percent: number,
+    medicine: number,
+}
+
+export type FirstAid = {
+    read mastery: number,
+    read specialist: boolean,
+    read tents: number,
+}
+
+export type FirstAidResult = {
+    minHeal: number,
+    maxHeal: number,
+}
+
+export type CreatureSpecialty = {
+    read level: number,
+    read creature: number,
+    read machine: boolean,
+}
+
+export type CreatureSpecialtyResult = {
+    replace: boolean,
+    attack: number,
+    defense: number,
+    speed: number,
+}
+
+export type Necromancy = {
+    read mastery: number,
+}
+
+export type NecromancyResult = {
+    percent: number,
+}
+
+export type FortificationDamage = {
+    read source: "tower" | "moat",
+    read ballistics: number,
+}
+
+export type FortificationDamageResult = {
+    damage: number,
+}
+
+export type MeleeAction = {
+    read creature: number,
+    read count: number,
+}
+
+export type MeleeActionResult = {
+    attack: number,
+    defense: number,
+    notice: string,
+    frenzy: boolean,
+}
+
+export type Ally = {
+    read alive: boolean,
+    read human: boolean,
+    read team: number,
+}
+
+export type EndTurn = {
+    read player: number,
+    read players: { read [number]: Ally },
+}
+
+export type EndTurnResult = {
+    sendResourcesTo: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
     onScenario: ((event: Scenario, result: ScenarioResult, setting: number) -> ())?,
     onLearningStone: ((event: LearningStone, result: LearningStoneResult, setting: number) -> ())?,
+    onCreature: ((event: Creature, result: CreatureResult, setting: number) -> ())?,
+    onHillFort: ((event: HillFort, result: HillFortResult, setting: number) -> ())?,
+    onDescription: ((event: Description, result: DescriptionResult, setting: number) -> ())?,
+    onHealth: ((event: Health, result: HealthResult, setting: number) -> ())?,
+    onFirstAid: ((event: FirstAid, result: FirstAidResult, setting: number) -> ())?,
+    onCreatureSpecialty: ((event: CreatureSpecialty, result: CreatureSpecialtyResult, setting: number) -> ())?,
+    onNecromancy: ((event: Necromancy, result: NecromancyResult, setting: number) -> ())?,
+    onFortificationDamage: ((event: FortificationDamage, result: FortificationDamageResult, setting: number) -> ())?,
+    onMeleeAction: ((event: MeleeAction, result: MeleeActionResult, setting: number) -> ())?,
+    onEndTurn: ((event: EndTurn, result: EndTurnResult, setting: number) -> ())?,
 }
 
 return {}

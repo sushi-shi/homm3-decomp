@@ -171,6 +171,90 @@ def limits(vm):
                 assert r.maxSkills == max(existing, min(limit, 28))
 
 
+def creature_rules(vm, ref, rng, cases):
+    constants = {key: int(value) for key, value in
+                 re.findall(r"!#DC\((\w+)\)\s*=\s*(-?\d+);", ref.script("ids"))}
+
+    def pairs(module, command):
+        return {constants[a]: constants[b] for a, b in re.findall(
+            command + r"\((MON_\w+)\)/\(((?:MON|TOWN)_\w+)\)", ref.script(module))}
+
+    upgrades = pairs("es_additional_upgrades", "U")
+    factions = pairs("es_non_neutrals", "O")
+    assert len(upgrades) == 20 and len(factions) >= 12
+    for i in range(constants["MON_SUPREME_ARCHANGEL"], constants["MON_SACRED_PHOENIX"] + 1):
+        factions[i] = i - constants["MON_SUPREME_ARCHANGEL"]
+    for i in range(constants["MON_FIRE_MESSENGER"], constants["MON_WATER_MESSENGER"] + 1):
+        factions[i] = constants["TOWN_CONFLUX"]
+    source = ref.script("es_conflux_balance")
+    adjustments = dict(re.findall(r"!!VR\((\w+Growth)\):([+\-]\d+)", source))
+    changes = {constants[key]: int(adjustments[name]) for key, name in
+               re.findall(r"G\((MON_\w+)\)/\?\((\w+Growth):y\)", source)}
+    birds = {constants[m] for m in re.findall(r"P\((MON_\w+)\)", source)}
+    assert len(changes) == 8 and len(birds) == 3
+    with vm.profile("es_non_neutrals", "es_conflux_balance", "es_additional_upgrades", "es_demonic_rage"):
+        for i in range(constants["MON_LAST_WOG"] + 1):
+            target = vm.send("HillFort", records["HillFort"](i), upgrade=-1)
+            assert target.upgrade == upgrades.get(i, -1), i
+            for growth in [1, rng.randint(2, 60)]:
+                fight = rng.randrange(100000)
+                r = vm.send("Creature", records["Creature"](i, 1), growth=growth, town=-1,
+                            fight=fight, alive=True, morale=True)
+                assert r.town == factions.get(i, -1), i
+                assert r.growth == max(1, growth + changes.get(i, 0))
+                assert r.alive == r.morale == (i not in birds)
+                assert r.fight == (fight * 110 // 100 if i == constants["MON_HORNED_DEMON"] else fight)
+        for _ in range(cases):
+            creature = rng.choice([constants["MON_HORNED_DEMON"], rng.randrange(145)])
+            power, armor = rng.randint(0, 100), rng.randint(0, 100)
+            r = vm.send("MeleeAction", records["MeleeAction"](creature, 7), attack=power, defense=armor)
+            times = int(creature == constants["MON_HORNED_DEMON"] and armor > 0)
+            assert (r.frenzy, r.attack, r.defense) == (times, power + 3 * times, armor - times)
+
+
+def combat(vm, ref, rng, cases):
+    necro = [0] + [int(v) for v in re.findall(r"!!VRe[1-3]:S(\d+) :100;", ref.script("es_necromancy"))]
+    assert len(necro) == 4
+    with vm.profile("es_necromancy", "es_creature_specialists", "es_siege_mastery"):
+        for rank, kind in itertools.product(range(4), range(2)):
+            assert vm.send("Necromancy", records["Necromancy"](rank)).percent == necro[rank]
+            for damage in (0, 1, 9, 10, 99, 100, rng.randint(0, 500000)):
+                r = vm.send("FortificationDamage", records["FortificationDamage"](kind, rank), damage=damage)
+                assert r.damage == damage + rank * damage // 10
+        for level in range(1, 101):
+            r = vm.send("CreatureSpecialty", records["CreatureSpecialty"](level, 5, False))
+            assert r.attack + r.defense == level and r.attack - r.defense == level % 2
+            assert r.replace and r.speed == 1
+    for modules in itertools.permutations(["es_medicine", "es_health_artifacts"]):
+        with vm.profile(*modules):
+            for rank, specialist in itertools.product(range(4), range(2)):
+                mastery = rank + int(bool(rank and specialist))
+                for count in (1, 3, 10):
+                    r = vm.send("FirstAid", records["FirstAid"](rank, specialist, count))
+                    assert r.minHeal == count * (25 * mastery + 1) and r.maxHeal == r.minHeal + 24 * count
+                for alive, a, b, v, elixir in itertools.product(range(2), repeat=5):
+                    hp = rng.randrange(1, 1001)
+                    e = records["Health"](alive, hp, rank, specialist, a, b, v, elixir)
+                    r = vm.send("Health", e, extra=a + b + v * 2)
+                    assert r.extra == 0 and r.medicine == mastery * alive
+                    assert r.percent == alive * (25 if elixir else 5 * (a + b + v * 2))
+
+
+def alliances(vm, rng, cases):
+    with vm.profile("es_team_ai"):
+        for _ in range(cases):
+            e = records["EndTurn"](player=rng.randrange(8))
+            for ally in e.players:
+                ally.alive, ally.human, ally.team = rng.randrange(2), rng.randrange(2), rng.randint(-1, 2)
+            result = vm.send("EndTurn", e, sendResourcesTo=-1)
+            eligible = [i for i, p in enumerate(e.players) if p.alive and not p.human
+                        and p.team == e.players[e.player].team and p.team >= 0]
+            target = -1
+            if len(eligible) > 1 and e.player in eligible:
+                target = eligible[(eligible.index(e.player) + 1) % len(eligible)]
+            assert result.sendResourcesTo == target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -191,6 +275,9 @@ def main():
             awards(vm, ref, rng, args.cases)
             saving(vm, ref)
         limits(vm)
+        creature_rules(vm, ref, rng, args.cases)
+        combat(vm, ref, rng, args.cases)
+        alliances(vm, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

@@ -101,6 +101,7 @@ public:
         long m_cost[NUM_RESOURCES];
         int m_resourceIndex;
         TCreatureType m_type;
+        TCreatureType m_upgrade;
         int m_count;
         int m_level;
         int m_state;

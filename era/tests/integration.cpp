@@ -9,6 +9,12 @@
 #include "netgame.h"
 #include "era.h"
 #include "textresource.h"
+#include "resourcemanager.h"
+#include "herotraits.h"
+#include "herospec.h"
+#include "artifact.h"
+#include "creaturetype.h"
+#include "sskilltraits.h"
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -37,6 +43,50 @@ static void startingPlayers()
     }
 }
 
+static void checkTraits()
+{
+    check(akCreatureTypeTraits[eCreaturePixie].growthRate == 15, "Conflux weekly growth");
+    check(!(akCreatureTypeTraits[eCreaturePhoenix].attributes & creatureAlive) &&
+          (akCreatureTypeTraits[eCreaturePhoenix].attributes & creatureNoMorale), "elemental Phoenix");
+    check(akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownRampart, "Rampart sharpshooter");
+    check(Era::hillFort(eCreatureHalberdier) == eCreatureCrusader &&
+          Era::hillFort(eCreatureRogue) == eCreatureNomad, "Hill Fort options");
+    check(Era::hillFort(eCreaturePikeman) == eCreatureHalberdier &&
+          Era::hillFort(eCreatureNone) == eCreatureNone, "Hill Fort defaults");
+    check(!strcmp(akSSkillTraits[eSecSkillSiegeBallistics].m_name, "{Siegecraft}"), "skill name");
+    check(strstr(akArtifactTraits[eArtifactRingOfLife].m_description, "5%") != NULL, "artifact text");
+
+    hero* healer = gpGame->GetHero(eHeroRion);
+    healer->id = eHeroRion;
+    healer->Level = 10;
+    memset(healer->SSLevel, 0, sizeof(healer->SSLevel));
+    healer->SSLevel[eSecSkillFirstAid] = eMasteryExpert;
+    healer->SSLevel[eSecSkillSiegeBallistics] = eMasteryAdvanced;
+    healer->SSLevel[eSecSkillNecromancy] = eMasteryExpert;
+    for (int skill = 0; skill < kNumPrimarySkills; ++skill)
+        healer->SetPrimarySkill(skill, 0);
+    check(healer->equip_artifact(eArtifactRingOfLife, eArtifactSlotRightRing), "equip ring");
+    check(healer->get_hit_point_bonus(eCreatureAngel) == 14, "Medicine with percentage artifacts");
+    check(healer->get_hit_point_bonus(eCreatureSkeleton) == 0, "nonliving health");
+    int low = 1, high = 25;
+    Era::tentHealing(healer, 2, low, high);
+    check(low == 202 && high == 250, "two tents and First Aid specialty");
+    check(Era::siegeDamage(healer, 70, true) == 84, "moat bonus");
+    check(healer->GetNecromancyFactor(true) == 0.5f && Era::raiseOwnDead(), "own casualties");
+    check(healer->equip_artifact(eArtifactArmorOfTheDamned, eArtifactSlotTorso), "equip armor");
+    check(healer->GetPrimarySkill(ePriSkillAttack) == 5, "artifact and level bonuses");
+    healer->remove_artifact(eArtifactSlotTorso);
+    check(healer->GetPrimarySkill(ePriSkillAttack) == 0, "remove armor");
+
+    giCurPlayer = 5;
+    gpGame->playerDead[2] = 0;
+    gpGame->sMapHeader.teamInfo[5] = gpGame->sMapHeader.teamInfo[2] = 1;
+    Era::endTurn();
+    check(gpGame->player[5].resources[GOLD] == 0 &&
+          gpGame->player[2].resources[GOLD] == 12100, "AI handoff wraps around");
+    giCurPlayer = 0;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -47,6 +97,14 @@ int __cdecl main()
     TTextResource text("GENRLTXT.TXT", rows.size(), rows.c_str());
     GameText = &text;
     gpGame = new game;
+    bool data = GetFileAttributesA("Tables\\crtraits.txt") != (DWORD)-1;
+    if (data) {
+        ResourceManager::SetPath(".\\Tables\\");
+        check(InitializeCreatureTypeTraitsTable(), "creatures");
+        check(InitializeArtifactTraitsTable(), "artifacts");
+        check(InitializeSSkillTraitsTable(), "skills");
+        check(InitializeHeroSpecificAbilitiesTable(), "specialties");
+    }
     startingPlayers();
     Era::beginScenario(false);
     check(Era::maxHeroes() == 5 && Era::maxSkills() == 12, "configured limits");
@@ -65,11 +123,16 @@ int __cdecl main()
           gpGame->player[5].resources[GOLD] == 12050, "AI starting grant");
     check(gpGame->player[2].resources[WOOD] == 50, "empty seat");
 
+    if (data)
+        checkTraits();
     {
         TGzFile save("player-test.gz", "wb6");
         check(gpGame->player[0].save(&save) == 0, "save player");
     }
     Era::endScenario();
+    if (data)
+        check(akCreatureTypeTraits[eCreaturePixie].growthRate == 20 &&
+              akCreatureTypeTraits[eCreatureSharpshooter].townType == eTownNeutral, "restore creature traits");
     check(Era::maxHeroes() == 8 && Era::maxSkills() == 8 && !Era::allowTownless(),
           "restore defaults");
     startingPlayers();

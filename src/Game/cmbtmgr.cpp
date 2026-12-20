@@ -1,3 +1,4 @@
+#include "era.h"
 #include "va.h"
 #include "DC_precompiledheaders.h"
 
@@ -3326,7 +3327,7 @@ bool combatManager::check_moat_damage(
     if (isWalking)
         stack->stop_sample(army::WALK_SAMPLE);
 
-    int damage = g_moatDamage[combatTown->townType];
+    int damage = Era::siegeDamage(Heroes[1], g_moatDamage[combatTown->townType], true);
     if (!damage)
         return false;
     int killed = stack->Damage(damage);

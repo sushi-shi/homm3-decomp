@@ -6057,6 +6057,7 @@ void game::NextPlayer()
     if (gbGameOver)
         return;
 
+    Era::endTurn();
     giCurPlayerSave = giCurPlayer;
 
     for (i = 0; i < 2; ++i) {
@@ -6078,7 +6079,7 @@ void game::NextPlayer()
         }
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*GameText)[GENERAL_TEXT_AUTOSAVING]));
-        if (!Era::saveGame(Era::EndTurn))
+        if (!Era::saveGame(Era::Autosave))
             SaveGame((*GameText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             "");
