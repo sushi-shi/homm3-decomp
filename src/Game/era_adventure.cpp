@@ -6,6 +6,8 @@
 #include "hero.h"
 #include "herospec.h"
 #include "town.h"
+#include "townmgr.h"
+#include "resourcedisplay.h"
 #include "artifact.h"
 #include "creaturetype.h"
 #include "mapcell.h"
@@ -114,6 +116,9 @@ bool timeMarket(town& city)
         TimeMarketResult result={0};
         if (!marketAttempt(who,id,n,Random(0,2),result) || !result.cost)
             break;
+        // Keep the balance visible behind the next offer in sync.
+        if (gpTownManager && gpTownManager->currTown == &city && gpTownManager->townBank)
+            gpTownManager->townBank->Update(true, true);
         if (!result.rank) {
             NormalDialog(result.prompt,NORMAL_DIALOG_DEFAULT);
             break;

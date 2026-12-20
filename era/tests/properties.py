@@ -4169,6 +4169,11 @@ def school_effects(vm, ref, rng, cases):
 
 def career_visits(vm, ref, rng, cases):
     with vm.profile("advanced_classes"):
+        for attempts, noun in ((0, b"attempts"), (1, b"attempt"), (2, b"attempts")):
+            offer=records["TimeMarket"](skill=27,rank=1,gold=1000,attempts=attempts,roll=-1)
+            preview=vm.send("TimeMarket",offer)
+            assert b"1 in 3" in preview.prompt and preview.cost==0 and preview.rank==1
+            assert b"%d %s, %d gold spent." % (attempts,noun,1000*attempts) in preview.prompt
         for rank in range(1,6):
             for roll in (-1,0,1,2):
                 for gold in (0,999,1000,1001):

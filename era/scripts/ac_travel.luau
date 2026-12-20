@@ -10,13 +10,13 @@ local function time(e: api.TimeMarket,r: api.TimeMarketResult)
     if e.rank==0 then return end
     local name=skills[e.skill][1]
     local cost=1000
-    local heading=string.format("{Market of Time}\n%s %s\n%d attempts, %d gold spent.\n\n",
-        ranks[e.rank],name,e.attempts,cost*e.attempts)
+    local heading=string.format("{Market of Time}\n%s %s\n%d %s, %d gold spent.\n",
+        ranks[e.rank],name,e.attempts,if e.attempts==1 then "attempt" else "attempts",cost*e.attempts)
     if e.gold<cost then
         r.prompt=heading.."You need 1,000 gold for another attempt."
         return
     end
-    r.prompt=heading.."Each attempt has a one in three chance to forget one skill rank."
+    r.prompt=heading.."Each attempt has a 1 in 3 chance to remove one skill rank."
     if e.roll<0 then return end
     r.cost=cost
     if e.roll==2 then

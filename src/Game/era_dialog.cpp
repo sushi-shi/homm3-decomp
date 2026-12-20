@@ -6,6 +6,8 @@
 #include "hero.h"
 #include "button.h"
 #include "dialogbox.h"
+#include "resourcemanager.h"
+#include "textscroller.h"
 #include "kb.h"
 #include "message.h"
 #include "text.h"
@@ -37,20 +39,39 @@ class ChoiceDialog : public TDialogBox {
     }
 
 public:
-    ChoiceDialog(const char* question, const char* const* options, int count, const char* const* details)
-        : TDialogBox((SCREEN_WIDTH - 548) / 2, (SCREEN_HEIGHT - 170 - 52 * count) / 2,
-                     548, 170 + 52 * count, SAVEBACK | DIALOG | DROP_SHADOW),
+    enum { PanelWidth = 9 * EDGE_SIZE, QuestionWidth = PanelWidth - 48, RowHeight = 48 };
+
+    // Setup rounds both dimensions up to whole frame tiles. Reserve space
+    // for the cancel button and margins before fitting the question.
+    static int panelHeight(int count, int textHeight)
+    {
+        int needed = 28 + textHeight + RowHeight * count + 64;
+        int tiles = (needed + EDGE_SIZE - 1) / EDGE_SIZE;
+        return min(tiles, SCREEN_HEIGHT / EDGE_SIZE) * EDGE_SIZE;
+    }
+
+    ChoiceDialog(const char* question, const char* const* options, int count,
+                 const char* const* details, int textHeight, int panel)
+        : TDialogBox((SCREEN_WIDTH - PanelWidth) / 2, (SCREEN_HEIGHT - panel) / 2,
+                     PanelWidth, panel, SAVEBACK | DIALOG | DROP_SHADOW),
           m_details(details), m_count(count)
     {
-        append(new textWidget(24, 21, 500, 76, question, "medfont.fnt", font::HEADING,
-                              100, font::CENTER_JUSTIFIED, 0, 8));
+        int first = panel - 64 - count * RowHeight;
+        int space = first - 28;
+        int center = font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED;
+        if (textHeight > space)
+            append(new type_text_scroller(question, 24, 20, QuestionWidth, space,
+                                          "medfont.fnt", font::HEADING, slider::BROWN));
+        else
+            append(new textWidget(24, 20, QuestionWidth, space, question, "medfont.fnt",
+                                  font::HEADING, 100, center, 0, 8));
         for (int i = 0; i < count; ++i) {
-            int y = 98 + 52 * i;
-            append(new button(28, y, 64, 32, 500 + i, "iOk6432.def", 0, 1, true, 2 + i, 2));
-            append(new textWidget(105, y - 5, 414, 46, options[i], "medfont.fnt",
-                                  font::PRIMARY, 101 + i, font::CENTER_JUSTIFIED, 0, 8));
+            int y = first + RowHeight * i;
+            append(new button(28, y + 8, 64, 32, 500 + i, "iOk6432.def", 0, 1, true, 2 + i, 2));
+            append(new textWidget(105, y, PanelWidth - 132, RowHeight, options[i], "medfont.fnt",
+                                  font::PRIMARY, 101 + i, center, 0, 8));
         }
-        append(new button(242, 106 + 52 * count, 64, 30, DIALOG_RETURN_CANCEL,
+        append(new button((PanelWidth - 64) / 2, panel - 56, 64, 30, DIALOG_RETURN_CANCEL,
                           "iCancel.def", 0, 1, true, KEYCODE_ESCAPE, 2));
     }
 
@@ -82,7 +103,12 @@ int chooseDetails(const char* question, const char* const* choices, int count, c
 {
     if (count < 1 || count > 8)
         return -1;
-    ChoiceDialog dialog(question, choices, count, details);
+    font* face = ResourceManager::GetFont("medfont.fnt");
+    int lines = question ? face->LineLength(question, ChoiceDialog::QuestionWidth) : 0;
+    int textHeight = max(1, lines) * face->fs.height;
+    ResourceManager::Dispose(face);
+    ChoiceDialog dialog(question, choices, count, details, textHeight,
+                        ChoiceDialog::panelHeight(count, textHeight));
     gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
     dialog.DoModal(false);
     int id = gpWindowManager->dialogReturn - 500;
