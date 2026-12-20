@@ -304,18 +304,24 @@ public:
 
 int numberInput(const char* title, const char* prompt, int maximum)
 {
-    if (maximum < 1)
-        return 0;
+    int result = boundedInput(title,prompt,1,maximum);
+    return result < 0 ? 0 : result;
+}
+
+int boundedInput(const char* title, const char* prompt, int minimum, int maximum)
+{
+    if (maximum < minimum)
+        return -1;
     for (;;) {
         InputDialog dialog(title, prompt, 10);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         dialog.DoModal(false);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_OK)
-            return 0;
+            return -1;
         const char* input = dialog.value();
         if (*input && !input[strspn(input, "0123456789")]) {
             double amount = atof(input);
-            if (amount > 0 && amount <= maximum)
+            if (amount >= minimum && amount <= maximum)
                 return int(amount);
         }
     }

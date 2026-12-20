@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -4229,6 +4230,8 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
             CheckEndGame(0);
             return;
         }
+        if (thisTown->playerOwner==giCurPlayer)
+            Era::raiseHench(currentHero,human_player);
         Era::commanderVisit(currentHero, Era::RecruitInTown, thisTown, 0, human_player);
         if (human_player)
             thisTown->View(0);
@@ -5139,6 +5142,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         gpCombatManager->SkeletonsCreated = 0;
         goto combatFinished;
     }
+    if (leftHero && leftArmyGroup==&leftHero->heroArmy)
+        Era::askHench(leftHero,leftHuman);
     proxy = Era::asmodeus(leftHero,true);
     borrowed = proxy != NULL;
     cards[0].draw(proxy ? proxy : leftHero,true);

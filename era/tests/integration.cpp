@@ -31,6 +31,7 @@
 #include "herotraits.h"
 #include "era_ranks.h"
 #include "era_commanders.h"
+#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_factions.h"
 #include "era_events.h"
@@ -2186,6 +2187,47 @@ static void checkActions()
           Era::commanderState(who,c) && c.status == 1 && c.experience == 1500,
           "sanctuary revives commander without experience for missed fights");
     Era::resetCommander(who->id);
+    who->heroArmy.Initialize();
+    who->heroArmy.Add(eCreaturePikeman,1,0);
+    Era::resetHench(who->id);
+    check(!Era::selectHench(who,0,true) && who->heroArmy.numTroops[0]==1,
+          "henchman selection keeps the last troop");
+    who->heroArmy.Add(eCreatureCentaur,8,1);
+    Era::Henchman n;
+    check(Era::selectHench(who,1,true) && who->heroArmy.numTroops[1]==7 &&
+          Era::henchState(who->id,n) && n.unit==eCreatureCentaur, "enlist one centaur");
+    check(Era::selectHench(who,0,true) && who->heroArmy.numTroops[1]==8 &&
+          who->heroArmy.armies[0]==eCreatureNone, "return the old henchman to its stack");
+    for (i=0;i<7;++i)
+        if (i!=1) who->heroArmy.Add(eCreatureUnicorn+i,2,i);
+    check(!Era::selectHench(who,1,true) && who->heroArmy.numTroops[1]==8 &&
+          Era::henchState(who->id,n) && n.unit==eCreaturePikeman, "reject a replacement that would discard a henchman");
+    Era::HenchStatsResult hs;
+    check(Era::henchStats(who,hs,true) && hs.health>=50 && hs.level>0, "calculate henchman stats");
+    battle->combatTown = NULL;
+    int slot = battle->numArmies[0];
+    Era::putHenchmen(*battle);
+    army& recruit = battle->Armies[0][slot];
+    check(recruit.armyType == eCreaturePikeman && recruit.origPos==-1 &&
+          recruit.sMonInfo.hitPoints>=akCreatureTypeTraits[eCreaturePikeman].hitPoints+50,
+          "deploy henchman separately from the army");
+    who->experience += 10000;
+    Era::finishHenchmen(*battle);
+    check(Era::henchState(who->id,n) && n.experience>=11 && n.experience<=15 && n.stackXP==8750,
+          "henchman receives battle experience and capped stack training");
+    Era::carryHero(who->id);
+    Era::resetHench(who->id);
+    Era::transferHero(who->id);
+    check(Era::henchState(who->id,n) && n.unit==eCreaturePikeman && n.stackXP==8750,
+          "campaign transfer persists henchman training");
+    slot = battle->numArmies[0];
+    Era::putHenchmen(*battle);
+    battle->Armies[0][slot].numTroops=0;
+    Era::finishHenchmen(*battle);
+    check(Era::henchState(who->id,n) && n.status==3 && !n.stackXP && Era::raiseHench(who,false),
+          "fallen henchman loses stack experience and can be revived");
+    Era::resetHench(who->id);
+    Era::resetRanks();
     *who = old;
     delete battle;
     gpCombatManager = saved;

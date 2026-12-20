@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_magic.h"
@@ -3747,6 +3748,7 @@ int combatManager::ModifySpellDamage(int base_damage, int iSpellType,
                 const_cast<combatManager*>(this)->SpellEffect(
                     eSpellEffectPoof, const_cast<army*>(targetArmy), 100, false);
         }
+        damage = Era::henchDamage(*this,damage);
         if (print_result && damage != base_damage
             && !IsQuickCombat()) {
             std::string msg;

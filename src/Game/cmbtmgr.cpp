@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -921,6 +922,7 @@ void combatManager::LoadArmies(bool is_surrounded)
         numArmies[side] = placed;
     }
     Era::putCommanders(*this);
+    Era::putHenchmen(*this);
     Era::actionSetup(*this,map_point);
     Era::battleAuras(*this);
     Era::castPrayers(*this);

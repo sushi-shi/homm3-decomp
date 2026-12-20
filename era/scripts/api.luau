@@ -2819,6 +2819,166 @@ export type MedalResult = {
     build: { [number]: number },
 }
 
+export type HenchSettings = {
+    read enhanced: boolean,
+    read minimum: number,
+    read maximum: number,
+    read base: number,
+    read random: number,
+    read battlePercent: number,
+    read perLevel: number,
+    read level: number,
+    read daily: number,
+    read ai: number,
+    read loss: number,
+    read ranks: boolean,
+    read banners: boolean,
+    read free: boolean,
+    read magic: number,
+    read extra: number,
+    read returnUnit: boolean,
+    read scaled: boolean,
+    read campaign: boolean,
+    read guards: boolean,
+    read revive: boolean,
+}
+
+export type MutableHenchSettings = {
+    enhanced: boolean,
+    minimum: number,
+    maximum: number,
+    base: number,
+    random: number,
+    battlePercent: number,
+    perLevel: number,
+    level: number,
+    daily: number,
+    ai: number,
+    loss: number,
+    ranks: boolean,
+    banners: boolean,
+    free: boolean,
+    magic: number,
+    extra: number,
+    returnUnit: boolean,
+    scaled: boolean,
+    campaign: boolean,
+    guards: boolean,
+    revive: boolean,
+}
+
+export type Henchman = {
+    read unit: number,
+    read status: "new" | "declined" | "active" | "dead",
+    read experience: number,
+    read stackXP: number,
+    read banner: number,
+}
+
+export type MutableHenchman = {
+    unit: number,
+    status: "new" | "declined" | "active" | "dead",
+    experience: number,
+    stackXP: number,
+    banner: number,
+}
+
+export type HenchRules = {
+    read hero: number,
+}
+
+export type HenchRulesResult = {
+    settings: MutableHenchSettings,
+}
+
+export type HenchOptions = {
+    read settings: HenchSettings,
+    read option: number,
+    read value: number,
+}
+
+export type HenchOptionsResult = {
+    settings: MutableHenchSettings,
+    labels: { [number]: string },
+    maximum: number,
+}
+
+export type HenchSelect = {
+    read settings: HenchSettings,
+    read npc: Henchman,
+    read troops: { read [number]: Company },
+    read shots: { read [number]: number },
+    read human: boolean,
+    read slot: number,
+    read hasBanner: boolean,
+    read roll: number,
+}
+
+export type HenchSelectResult = {
+    npc: MutableHenchman,
+    slots: { [number]: boolean },
+    remove: number,
+    give: number,
+    banner: boolean,
+}
+
+export type HenchStats = {
+    read settings: HenchSettings,
+    read npc: Henchman,
+    read day: number,
+    read level: number,
+    read spells: number,
+    read power: number,
+    read knowledge: number,
+    read attack: number,
+    read defense: number,
+    read speed: number,
+    read low: number,
+    read high: number,
+    read health: number,
+    read fight: number,
+    read ai: number,
+    read gold: number,
+    read difficulty: number,
+    read human: boolean,
+    read faction: number,
+    read tier: number,
+    read tactics: number,
+}
+
+export type HenchStatsResult = {
+    level: number,
+    experience: number,
+    requirement: number,
+    price: number,
+    attack: number,
+    defense: number,
+    speed: number,
+    low: number,
+    high: number,
+    health: number,
+    stackXP: number,
+    bonusCasts: number,
+    bonusDamage: number,
+    guard: number,
+    count: number,
+}
+
+export type HenchReward = {
+    read settings: HenchSettings,
+    read npc: Henchman,
+    read human: boolean,
+    read level: number,
+    read tier: number,
+    read alive: boolean,
+    read gain: number,
+    read roll: number,
+}
+
+export type HenchRewardResult = {
+    npc: MutableHenchman,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2993,6 +3153,11 @@ export type Handlers = {
     onGearAuras: ((event: GearAuras, result: GearAurasResult, setting: number) -> ())?,
     onWeeklyGear: ((event: WeeklyGear, result: WeeklyGearResult, setting: number) -> ())?,
     onMedal: ((event: Medal, result: MedalResult, setting: number) -> ())?,
+    onHenchRules: ((event: HenchRules, result: HenchRulesResult, setting: number) -> ())?,
+    onHenchOptions: ((event: HenchOptions, result: HenchOptionsResult, setting: number) -> ())?,
+    onHenchSelect: ((event: HenchSelect, result: HenchSelectResult, setting: number) -> ())?,
+    onHenchStats: ((event: HenchStats, result: HenchStatsResult, setting: number) -> ())?,
+    onHenchReward: ((event: HenchReward, result: HenchRewardResult, setting: number) -> ())?,
 }
 
 return {}

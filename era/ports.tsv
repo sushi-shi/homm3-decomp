@@ -15,7 +15,7 @@ Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d
 Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	pending	-	-
 Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	pending	-	-
 Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	pending	-	-
-Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	pending	-	-
+Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	ported	difficulty_henchmen	Shift-click the player crest in the hero window to edit this scenario
 Mods/Difficulty Mod/Data/s/new game difficulty.erm	6c656610683cfb81ba45324758c392e9bcf31e46	pending	-	-
 Mods/ERA Scripts/Data/s/1000 es - stdlib.erm	8d48cbf826dbbeb2a4dc9da4da75cd6934fb9fd3	ported	es	Shared checks plus native battle, UI, reset, owner and map iteration hooks.
 Mods/ERA Scripts/Data/s/interface - artefact helper.erm	2b62c58171817e10cdc605687d60ebc949b3c16d	ported	es_artifact_helper	-
@@ -105,8 +105,8 @@ Mods/ERA Scripts/Data/s/option 995 - ranged death stare.erm	991a3158136e35b3747a
 Mods/ERA Scripts/Data/s/option 996 - gnolls-marauders strike first.erm	949f80a9a45b996abe10413ce5d1f8f53c4dc0a3	ported	es_gnoll_marauders	-
 Mods/ERA Scripts/Data/s/option 997 - grand manouvre.erm	06d230f585a597ed0e171ae2d900bf011a57d285	ported	es_grand_maneuver	-
 Mods/Easy Cheats/Data/s/easy cheats.erm	cc33fdcb53745671f316441fc1c1770a38dbdff6	ported	easy_cheats	Named inspections replace ERM evaluation and variable dumps.
-Mods/Enhanced Henchmen/Data/s/1000 wog - henchmen consts.erm	21d87858b67c935d04006b4cdb00f5279fe7ac31	pending	-	-
-Mods/Enhanced Henchmen/Data/s/29 wog - henchmen.erm	f1bd833ce82abe4826dd131124d57296f0fedd83	pending	-	-
+Mods/Enhanced Henchmen/Data/s/1000 wog - henchmen consts.erm	21d87858b67c935d04006b4cdb00f5279fe7ac31	ported	hench_options	-
+Mods/Enhanced Henchmen/Data/s/29 wog - henchmen.erm	f1bd833ce82abe4826dd131124d57296f0fedd83	ported	enhanced_henchmen	-
 Mods/Era Erm Framework/Data/s/lib/9999 era - consts.erm	adc3406903af8b2a45f2fd922c7a591950392236	ported	ids	Additional identifiers in game_ids. Addresses, offsets and calling conventions have no API.
 Mods/Era Erm Framework/Data/s/lib/9999 era - key codes.erm	7e96d229e7a3f2c200de200822bd589c41d48b01	ported	keys	-
 Mods/Era Erm Framework/Data/s/lib/9999 era - stdlib.erm	804c802ee02c4d286901d3b1ee0618e95b90c765	partial	framework	Typed collections, computations, text, randomness and event lifetimes. Native dialogs and game actions are being exposed by use case. No raw file, memory or DLL functions.
@@ -168,7 +168,7 @@ Mods/WoG Scripts/Data/s/251 wog - no free neutral joining.erm	b8e7afbaf4117a4f1a
 Mods/WoG Scripts/Data/s/26 wog - mirror of the home-way.erm	d7c172dedb147f64c12be54f6123515eac9f8eb8	ported	wog_mirror	-
 Mods/WoG Scripts/Data/s/27 wog - enhanced commanders.erm	22fdbaa30b6e107d0bdc7d1b17f4fc4032aace19	ported	wog_enhanced_commanders	-
 Mods/WoG Scripts/Data/s/28 wog - enhanced monsters.erm	c56d2c37a7cb9061966974fca58e6ee507d15144	pending	-	-
-Mods/WoG Scripts/Data/s/29 wog - henchmen.erm	36269052f28611330fc738482d2674f5ffdcf52c	pending	-	-
+Mods/WoG Scripts/Data/s/29 wog - henchmen.erm	36269052f28611330fc738482d2674f5ffdcf52c	ported	wog_henchmen	-
 Mods/WoG Scripts/Data/s/3 wog - secondary skill text.erm	b9d62878bfcb1407d777943d2d2c81b371609782	pending	-	-
 Mods/WoG Scripts/Data/s/30 wog - enhanced secondary skills.erm	3e61864ed291b7806d9c02229a334673c3722a74	pending	-	-
 Mods/WoG Scripts/Data/s/31 wog - creature relationships.erm	01cd898e28d913bddf5cca383e01b4238106e649	ported	wog_creature_relationships	-

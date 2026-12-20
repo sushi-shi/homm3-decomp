@@ -81,6 +81,15 @@ resources in Data. The game keeps its existing portraits when unavailable.
   for resurrection and `wog_commander_witch_huts` for lessons.
   `wog_enhanced_commanders` adds faction abilities, improved spells
   and power stones. Generated stones use the standard chest graphic.
+- `wog_henchmen` adds a companion taken from the hero's army. Click
+  the player crest to select, replace or dismiss. Visit your own town
+  to revive a fallen companion. Ctrl-right-click the stack in battle
+  to inspect its training. `enhanced_henchmen` selects the enhanced
+  experience curve and returns living companions on replacement. Use
+  `es_battle_experience` for stack rank effects and right-click the crest
+  to manage banners. With `difficulty_henchmen`, Shift-click the crest
+  to edit the nine difficulty options. Save applies them to this scenario.
+  Escape discards the edits.
 - `wog_enhanced_artifacts` grants diplomacy bonuses, health and spell
   effects, weekly upgrades and the Forest Lord set reward.
   `wog_artifact_boost` enables weekly gifts and trades. Right-click a

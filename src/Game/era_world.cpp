@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_calendar.h"
 #include "era_landmarks.h"
@@ -192,7 +193,8 @@ void clearMapState()
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
         if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar ||
-            (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander)
+            (it->first >> 24) == CarriedReborn || (it->first >> 24) == CarriedCommander ||
+            (it->first >> 24) == CarriedHench)
             ++it;
         else
             g_state.erase(it++);
@@ -201,6 +203,7 @@ void clearMapState()
 
 void carryHero(int id)
 {
+    carryHench(id,false);
     for (int i = 0; i < 24; ++i)
         store(CarriedCommander, id*32+i, read(CommanderState, id*32+i));
     store(CarriedReborn, id, read(Reborn, id));
@@ -210,6 +213,7 @@ void carryHero(int id)
 
 void transferHero(int id)
 {
+    carryHench(id,true);
     for (int i = 0; i < 24; ++i)
         store(CommanderState, id*32+i, read(CarriedCommander, id*32+i));
     store(Reborn, id, read(CarriedReborn, id));

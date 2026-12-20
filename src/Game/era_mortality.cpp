@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_night.h"
 #include "era_achievements.h"
@@ -194,6 +195,7 @@ bool revive(hero* who)
     clearHistory(id);
     store(GearDisabled,id,0);
     resetCommander(id);
+    resetHench(id);
     who->initialize(short(id));
     who->experience = 0;
     gpGame->SetRandomHeroArmies(id, false, false);

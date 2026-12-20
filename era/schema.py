@@ -734,6 +734,33 @@ event("WeeklyGear", dict(worn=wornItems, hero=integer, human=bool, difficulty=Ra
 event("Medal", dict(faction=Range(0,8), built=Array(bool,48)), dict(build=Array(integer,4)))
 
 
+henchRules = record("HenchSettings", enhanced=bool, minimum=amount, maximum=amount,
+                    base=amount, random=amount, battlePercent=Range(0,100), perLevel=amount,
+                    level=amount, daily=amount, ai=Range(0,1000), loss=Range(0,100),
+                    ranks=bool, banners=bool, free=bool, magic=Range(0,100), extra=Range(0,100),
+                    returnUnit=bool, scaled=bool, campaign=bool, guards=bool, revive=bool)
+hench = record("Henchman", unit=creatureId, status=Choice("new declined active dead"),
+               experience=stock, stackXP=amount, banner=Range(-1,8))
+event("HenchRules", dict(hero=integer), dict(settings=henchRules))
+event("HenchOptions", dict(settings=henchRules, option=Range(-1,8), value=Range(-1,1000000)),
+      dict(settings=henchRules, labels=Array(Text(70),9), maximum=amount))
+event("HenchSelect", dict(settings=henchRules, npc=hench, troops=Array(troop,7),
+                          shots=Array(integer,7), human=bool, slot=Range(-2,6),
+                          hasBanner=bool, roll=Range(0,65535)),
+      dict(npc=hench, slots=Array(bool,7), remove=Range(-1,6), give=creatureId, banner=bool))
+event("HenchStats", dict(settings=henchRules, npc=hench, day=amount, level=integer,
+                         spells=integer, power=integer, knowledge=integer,
+                         attack=integer, defense=integer, speed=integer, low=integer, high=integer,
+                         health=integer, fight=integer, ai=integer, gold=integer,
+                         difficulty=integer, human=bool, faction=integer, tier=integer,
+                         tactics=integer), dict(level=stock, experience=stock, requirement=stock,
+                         price=stock, attack=amount, defense=amount, speed=Range(0,99),
+                         low=amount, high=amount, health=amount, stackXP=amount,
+                         bonusCasts=amount, bonusDamage=integer, guard=creatureId, count=amount))
+event("HenchReward", dict(settings=henchRules, npc=hench, human=bool, level=integer, tier=integer,
+                          alive=bool, gain=stock, roll=Range(0,65535)), dict(npc=hench))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_commanders.h"
 #include "era_actions.h"
 #include "era_battle.h"
@@ -1321,7 +1322,9 @@ int combatManager::RightClick(int newIndex)
     if (ValidHex(newIndex)
             && cell[newIndex].HasArmy()) {
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        ViewArmy(cell[newIndex].get_army(), 1);
+        if (!(gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) ||
+            !Era::henchHint(cell[newIndex].get_army()))
+            ViewArmy(cell[newIndex].get_army(), 1);
         ResetMouse();
         return 0;
     }
@@ -1651,6 +1654,7 @@ void combatManager::DoVictory(int winningGroup)
         results_window.DoModal();
     }
 
+    Era::finishHenchmen(*this);
     giDialogTimeout = 0;
 }
 

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_actions.h"
@@ -3064,6 +3065,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
                                             rightMouse);
                 break;
 
+            case PLAYER_CREST_ID:
+                if (!m_tavernPreview && holding_artifact.type==eArtifactNone &&
+                    Era::henchPanel(g_currentHero,rightMouse,(msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS)!=0)) {
+                    SetupHeroView();
+                    DrawWindow(true, MIN_WIDGET_ID, MAX_WIDGET_ID);
+                }
+                break;
             case PORTRAIT_ID:
                 if (!rightMouse && (msg.qualifier & MESSAGE_MODIFIER_SHIFT_KEYS) &&
                     holding_artifact.type == eArtifactNone && Era::commanderPanel(g_currentHero)) {
@@ -3721,7 +3729,7 @@ THeroScreenWindow::THeroScreenWindow()
         162, 229, 42, 42, MANA_ICON_ID, "pskil42.def",
         0x3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new iconWidget(
-        605, 7, 58, 64, 0x8d, "crest58.def",
+        605, 7, 58, 64, PLAYER_CREST_ID, "crest58.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     Widgets.push_back(new bitmapBorder(
         611, 87, 48, 32, HERO_LOCATOR_0_ID, NULL, 0x800));
@@ -4045,7 +4053,7 @@ void THeroScreenWindow::SetupHeroView()
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.codeY = 0x8d;
+    msg.codeY = PLAYER_CREST_ID;
     msg.extra = g_currentHero->playerOwner == -1
         ? 8 : g_currentHero->playerOwner;
     BroadcastMessage(msg);

@@ -10,6 +10,7 @@ import csv
 import ctypes as c
 import hashlib
 import itertools
+import math
 import json
 from pathlib import Path
 import random
@@ -2371,6 +2372,73 @@ def gear(vm, ref, rng, cases):
             assert [(x.unit,x.count) for x in r.gifts[5:]] == [(25,1),(23,2),(17,4),(15,8)]
 
 
+def henchmen(vm, ref, rng, cases):
+    base = ref.script("wog_henchmen")
+    lo, hi = map(int,re.search(r"VR\(battleExpGain:y\):R0/(\d+)/(\d+);",base).groups())
+    assert (lo,hi) == (6,10)
+    assert re.search(r"HENCH_SPELL_MAX\)\s*=\s*100;",ref.script("hench_options"))
+    config = ref.root / "Mods/Enhanced Henchmen/Lang/henchman mod.json"
+    if config.exists():
+        constants = dict(re.findall(r'"(\w+)":\s+"(\w+)"',config.read_text("utf-8-sig")))
+        assert [int(constants[k]) for k in ["battleExpStatic","battleExpRandom",
+            "battleHeroExpCoef","battleExpMax","bonusHeroLvUp","bonusDaily","battleExpAIPct"]] == [6,4,5,1000,10,1,100]
+    for enhanced in [False,True]:
+        mods = ["wog_henchmen"] if not enhanced else ["enhanced_henchmen", "difficulty_henchmen"]
+        with vm.profile(*mods):
+            s = vm.send("HenchRules").settings
+            assert bool(s.enhanced)==enhanced
+            if enhanced:
+                for i in range(9):
+                    e = records["HenchOptions"](s,i,40)
+                    settings = vm.send("HenchOptions",e,settings=s)
+                    assert all(bytes(x).rstrip(b"\0") for x in settings.labels)
+                    if i==6:
+                        assert not settings.settings.ranks and not settings.settings.free
+                    if i==7:
+                        assert settings.settings.free
+                    if i==8:
+                        assert settings.settings.revive
+            for j in range(cases):
+                n = records["Henchman"](unit=1, status=2, experience=rng.randrange(5000), banner=-1)
+                e = records["HenchStats"](settings=s,npc=n,day=rng.randint(1,500),level=rng.randint(1,75),
+                    spells=3,power=28,knowledge=61,attack=12,defense=14,speed=6,low=11,high=24,
+                    health=42,fight=rng.randrange(20000),ai=0,gold=450,human=j%2)
+                r = vm.send("HenchStats",e,guard=-1)
+                xp = n.experience+10*(e.level-1)+e.day-1
+                fight = e.fight if e.fight>=13 else 650
+                rate = max(3,int(c.c_float(fight**c.c_float(.6).value).value)*3//10*10 if enhanced else fight*8//100)
+                assert (r.experience,r.level,r.requirement) == (xp,1+xp//rate,rate)
+                assert r.price == (90*r.level if e.human else 0)
+                assert r.health == 42*(100+xp*100//rate)//100+50-42
+                assert r.low == 12*(100+xp*100//rate)//100-11
+                assert r.high == 26*(100+xp*100//rate)//100-24
+                assert r.attack == (12+xp//250)*(100+xp//25)//100-12
+                assert r.speed == min(99,(6+xp//1000)*(100+xp//50)//100-6)
+                assert (r.bonusCasts,r.bonusDamage) == ((2,270) if enhanced else (0,0))
+                gain = rng.randrange(100000) if j%3 else 0
+                death = j%5==0
+                roll = rng.randrange(65536)
+                a = records["HenchReward"](settings=s,npc=n,human=1,level=e.level,tier=0,alive=not death,
+                                           gain=gain,roll=roll)
+                result = vm.send("HenchReward",a,npc=n).npc
+                add = lo+roll%(hi-lo+1) + (math.isqrt(gain)*5//100 if enhanced else 0)
+                assert result.experience == n.experience+(0 if death or (enhanced and not gain) else add)
+                assert result.stackXP == (min(8750,gain) if enhanced and not death else 0)
+                assert (result.status==3)==death
+            old = records["Henchman"](unit=7,status=2,experience=123,banner=-1)
+            e = records["HenchSelect"](settings=s,npc=old,human=1,slot=1)
+            e.troops[1].unit,e.troops[1].count=3,1
+            r = vm.send("HenchSelect",e,npc=old,remove=-1,give=-1)
+            assert not r.slots[1] and r.remove==-1
+            e.troops[2].unit,e.troops[2].count=160,1
+            r = vm.send("HenchSelect",e,npc=old,remove=-1,give=-1)
+            assert not r.slots[2] and r.slots[1] and r.remove==1 and r.npc.unit==3
+            assert (r.give,r.npc.experience) == ((7,123) if enhanced else (-1,0))
+            e.troops[0].unit,e.troops[0].count,e.troops[0].fight=8,50,1000
+            e.human,e.shots[1]=0,5
+            assert vm.send("HenchSelect",e,npc=old,remove=-1,give=-1).npc.unit==3
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2436,6 +2504,7 @@ def main():
         actions(vm,ref,rng,args.cases)
         commanders(vm, ref, rng, args.cases)
         gear(vm, ref, rng, args.cases)
+        henchmen(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

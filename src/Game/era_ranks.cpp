@@ -293,15 +293,15 @@ struct Training {
     Formation f;
     RankBonus applied;
 };
-static Training g_training[2][7];
+static Training g_training[2][8];
 
 static Training* active(const army& stack)
 {
     if (!g_enabled || !gpCombatManager)
         return NULL;
     for (int side = 0; side < 2; ++side)
-        for (int i = 0; i < 7; ++i)
-            if (g_training[side][i].stack == &stack)
+        for (int i = 0; i < 8; ++i)
+            if (g_training[side][i].stack == &stack && (i<7 || g_training[side][i].f.type == stack.armyType))
                 return &g_training[side][i];
     return NULL;
 }
@@ -449,6 +449,45 @@ void resetRanks()
     memset(g_training, 0, sizeof(g_training));
 }
 
+void henchRank(army& stack,int experience,int banner)
+{
+    if (!g_enabled || unsigned(stack.group)>=2)
+        return;
+    Training& t = g_training[stack.group][7];
+    t.stack = &stack;
+    t.key = -1;
+    t.f = formation(-1,stack.armyType,1);
+    t.f.xp = experience;
+    t.f.standard = banner+1;
+    t.f.banners = banner>=0;
+    memset(&t.applied,0,sizeof(t.applied));
+    applyRank(t,award(t.f,1,0,true).rank);
+}
+
+bool releaseBanners(hero* who,int slot)
+{
+    int key = slotKey(who->heroArmy,slot);
+    if (key < 0)
+        return true;
+    Formation f = formation(key,who->heroArmy.armies[slot],who->heroArmy.numTroops[slot]);
+    if (f.banners > HERO_BACKPACK_CAPACITY-who->get_number_in_backpack(true))
+        return false;
+    while (f.banners-- > 0)
+        if (!bannerSlot(who,slot,true))
+            return false;
+    return true;
+}
+
+void returnTraining(armyGroup& group,int slot,int experience)
+{
+    int key = slotKey(group,slot);
+    if (key < 0 || !experience)
+        return;
+    Formation f = formation(key,group.armies[slot],group.numTroops[slot]);
+    f.xp += experience/f.count;
+    save(key,f);
+}
+
 void prepareRank(army& stack, armyGroup* group)
 {
     if (!group || stack.group < 0 || stack.group >= 2)
@@ -482,7 +521,7 @@ static void reward(army* who, int before)
     if (!who || before <= 0 || who->numTroops < 1)
         return;
     Training* t = active(*who);
-    if (!t || t->f.type != who->armyType)
+    if (!t || t->key < 0 || t->f.type != who->armyType)
         return;
     int delta = before - fightValue(1 - who->group);
     if (delta <= 0)
