@@ -2108,6 +2108,43 @@ export type VisitResult = {
     reveal: number,
 }
 
+export type Potion = {
+    read site: number,
+    read charges: number,
+    read human: boolean,
+    read defender: boolean,
+    read otherHuman: boolean,
+    read mixed: boolean,
+    read power: number,
+    read roll: number,
+}
+
+export type PotionResult = {
+    drink: boolean,
+    prompt: string,
+    attack: number,
+    defense: number,
+    morale: number,
+    luck: number,
+    sealMana: boolean,
+    losePower: boolean,
+}
+
+export type Prayer = {
+    read unit: number,
+    read spell: number,
+    read cursed: boolean,
+    read recanter: boolean,
+    read inhibition: boolean,
+    read dragons: boolean,
+    read vulnerability: boolean,
+}
+
+export type PrayerResult = {
+    duration: number,
+    mastery: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2241,6 +2278,8 @@ export type Handlers = {
     onLandmark: ((event: Landmark, result: LandmarkResult, setting: number) -> ())?,
     onPlacement: ((event: Placement, result: PlacementResult, setting: number) -> ())?,
     onVisit: ((event: Visit, result: VisitResult, setting: number) -> ())?,
+    onPotion: ((event: Potion, result: PotionResult, setting: number) -> ())?,
+    onPrayer: ((event: Prayer, result: PrayerResult, setting: number) -> ())?,
 }
 
 return {}

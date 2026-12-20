@@ -571,6 +571,15 @@ event("Visit", dict(site=Range(1, 99), x=integer, y=integer, z=integer, terrain=
            artifact=Range(-1,170), spell=Range(-1,69), reveal=Range(0,60)))
 
 
+event("Potion", dict(site=Range(1,99), charges=Range(1,3), human=bool, defender=bool,
+                     otherHuman=bool, mixed=bool, power=integer, roll=Range(0,100)),
+      dict(drink=bool, prompt=Text(220), attack=Range(0,20), defense=Range(0,20),
+           morale=Range(0,3), luck=Range(0,3), sealMana=bool, losePower=bool))
+event("Prayer", dict(unit=creatureId, spell=Range(0,69), cursed=bool, recanter=bool,
+                     inhibition=bool, dragons=bool, vulnerability=bool),
+      dict(duration=Range(0,100), mastery=mastery))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

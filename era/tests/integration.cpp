@@ -1625,7 +1625,19 @@ static void checkWarfare()
     int day = gpGame->day;
     gpGame->day = 1;
     int wood = gpGame->player[5].resources[WOOD], ore = gpGame->player[5].resources[ORE];
+    // Other scenario checks can leave newly hired heroes with random
+    // Estates income. Isolate this player's roster for the daily payout.
+    int owner[kNumHeroes];
+    for (int h = 0; h < kNumHeroes; ++h) {
+        hero* peer = gpGame->GetHero(h);
+        owner[h] = peer->playerOwner;
+        if (peer != who && owner[h] == 5)
+            peer->playerOwner = -1;
+    }
+    Era::store(Era::EstateChoice, who->id, 0);
     Era::estateDay();
+    for (h = 0; h < kNumHeroes; ++h)
+        gpGame->GetHero(h)->playerOwner = owner[h];
     check(Era::read(Era::EstateChoice, who->id) == 8 &&
           gpGame->player[5].resources[WOOD] == wood + 1 &&
           gpGame->player[5].resources[ORE] == ore + 1, "Monday Estates payout");
@@ -1791,6 +1803,59 @@ static void checkLandmarks()
     check(Era::visitLandmark(who, cell, loc, false) && who->heroArmy.armies[0] == eCreatureCentaur,
           "altar closed until next week");
     Era::store(Era::LandmarkState, Era::tile(loc)*8, 0);
+
+    cell->objectIndex = 22;
+    int key = who->id*100*8;
+    who->currMobility = 201;
+    check(Era::visitLandmark(who, cell, loc, false) && !who->currMobility &&
+          Era::read(Era::PersonalState, key+22*8) >= 27, "Forgotten Shrine stores a pending blessing");
+    cell->objectIndex = 2;
+    Era::visitLandmark(who, cell, loc, false);
+    cell->objectIndex = 48;
+    Era::visitLandmark(who, cell, loc, false);
+    cell->type = FOUNTAIN_OF_FORTUNE;
+    cell->objectIndex = 0;
+    Era::visitLandmark(who, cell, loc, false);
+    who->mana = 44;
+    who->moraleBonus = who->luckBonus = 0;
+    Era::prepareBlessings(who, NULL);
+    check(who->GetPrimarySkill(0) == 3 && who->GetPrimarySkill(1) == 4 &&
+          who->mana == 44 && who->luckBonus == 3 && who->moraleBonus == 3 &&
+          Era::read(Era::PersonalState, key+48*8) == 3 &&
+          Era::read(Era::PersonalState, key+30*8) == 2 &&
+          Era::read(Era::PersonalState, key+2*8) == 2, "AI drinks Hydromel and Venus, saves Berserker");
+    combatManager* battle = new combatManager;
+    battle->Heroes[0] = who;
+    battle->Heroes[1] = NULL;
+    battle->m_magicTerrain = MAGIC_TERRAIN_INVALID;
+    battle->numArmies[0] = 2;
+    Era::store(Era::PersonalState, key+22*8, eSpellBless);
+    for (int i = 0; i < 2; ++i) {
+        army& a = battle->Armies[0][i];
+        a.armyType = i ? TCreatureType(56) : eCreaturePikeman;
+        a.numTroops = 5;
+        a.numSpellInfluences = 0;
+        memset(a.spellInfluence, 0, sizeof(a.spellInfluence));
+    }
+    Era::castPrayers(*battle);
+    check(battle->Armies[0][0].get_spell_time(eSpellBless) == 50 &&
+          battle->Armies[0][0].spell_level[eSpellBless] == eMasteryExpert &&
+          !battle->Armies[0][1].get_spell_time(eSpellBless), "shrine Bless skips undead");
+    delete battle;
+    who->AdjustPrimarySkill(0, 1);
+    who->ApplyBattleWinTemps();
+    Era::finishBlessings();
+    check(who->GetPrimarySkill(0) == 2 && who->GetPrimarySkill(1) == 2 &&
+          !Era::read(Era::PersonalState, key+22*8) && !who->moraleBonus && !who->luckBonus,
+          "blessings expire while preserving a level gained during combat");
+    Era::prepareBlessings(NULL, who);
+    Era::finishBlessings();
+    check(Era::read(Era::PersonalState, key+30*8) == 1 &&
+          Era::read(Era::PersonalState, key+2*8) == 2 && who->GetPrimarySkill(0) == 2,
+          "AI defender uses one dose without a combat window");
+    Era::store(Era::PersonalState, key+30*8, 0);
+    Era::store(Era::PersonalState, key+48*8, 0);
+    Era::store(Era::PersonalState, key+2*8, 0);
     gpGame->day = day;
     gpGame->week = week;
     gpGame->month = month;

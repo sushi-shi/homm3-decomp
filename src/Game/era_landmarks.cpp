@@ -16,6 +16,8 @@
 #include "era.h"
 #include "era_creatures.h"
 #include "era_landmarks.h"
+#include "army.h"
+#include "cmbtmgr.h"
 #include "era_sites.h"
 #include "era_skills.h"
 #include "era_night.h"
@@ -39,6 +41,121 @@
 #include <string.h>
 
 namespace Era {
+// Potion effects belong to a battle. Morale and luck use the hero's
+// normal adventure bonuses, which expire after combat. Reverse only
+// the temporary stat deltas so a level gained during combat survives.
+struct Drinks {
+    hero* owner;
+    int attack;
+    int defense;
+    int mana;
+    bool losePower;
+};
+
+static Drinks s_drinks[2];
+
+static int personal(int heroId, int site)
+{
+    return (heroId * 100 + site) * 8;
+}
+
+void prepareBlessings(hero* left, hero* right)
+{
+    memset(s_drinks, 0, sizeof(s_drinks));
+    if (!handles(onPotion) && !handles(onPrayer))
+        return;
+    hero* leaders[2] = {left, right};
+    static const int sites[3] = {30, 48, 2};
+    for (int side = 0; side < 2; ++side) {
+        hero* who = leaders[side];
+        hero* other = leaders[1-side];
+        if (!who || unsigned(who->id) >= kNumHeroes || unsigned(who->playerOwner) >= kNumPlayers)
+            continue;
+        Drinks& d = s_drinks[side];
+        d.owner = who;
+        d.mana = -1;
+        if (!handles(onPotion))
+            continue;
+        for (int i = 0; i < 3; ++i) {
+            int key = personal(who->id, sites[i]);
+            int charges = read(PersonalState, key);
+            if (charges < 1 || charges > 3)
+                continue;
+            Potion e = {sites[i], charges, gpGame->IsHuman(who->playerOwner), side,
+                        other && unsigned(other->playerOwner) < kNumPlayers && gpGame->IsHuman(other->playerOwner),
+                        d.attack != 0, innateSkill(who, ePriSkillPower), Random(0,100)};
+            PotionResult r = {0};
+            if (!emit(e,r) || !r.drink)
+                continue;
+            if (e.human && r.prompt[0]) {
+                NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+                    continue;
+            }
+            store(PersonalState, key, charges-1);
+            d.attack += r.attack;
+            d.defense += r.defense;
+            if (r.morale)
+                who->moraleBonus += r.morale;
+            if (r.luck)
+                who->luckBonus += r.luck;
+            if (r.sealMana && d.mana < 0) {
+                d.mana = who->mana;
+                who->mana = 0;
+            }
+            if (r.losePower)
+                d.losePower = true;
+        }
+        who->AdjustPrimarySkill(ePriSkillAttack, d.attack);
+        who->AdjustPrimarySkill(ePriSkillDefense, d.defense);
+    }
+}
+
+void finishBlessings()
+{
+    for (int side = 0; side < 2; ++side) {
+        Drinks& d = s_drinks[side];
+        hero* who = d.owner;
+        if (!who)
+            continue;
+        d.owner = NULL;
+        who->AdjustPrimarySkill(ePriSkillAttack, -d.attack);
+        who->AdjustPrimarySkill(ePriSkillDefense, -d.defense);
+        if (d.mana >= 0)
+            who->mana = short(who->mana + d.mana > SHRT_MAX ? SHRT_MAX : who->mana + d.mana);
+        if (d.losePower && innateSkill(who, ePriSkillPower) > 1)
+            who->AdjustPrimarySkill(ePriSkillPower, -1);
+        if (handles(onPrayer))
+            store(PersonalState, personal(who->id,22), 0);
+    }
+}
+
+void castPrayers(combatManager& battle)
+{
+    if (!handles(onPrayer))
+        return;
+    for (int side = 0; side < 2; ++side) {
+        hero* who = battle.Heroes[side];
+        if (!who)
+            continue;
+        int spell = read(PersonalState, personal(who->id,22));
+        if (spell < eSpellShield || spell > eSpellCounterstroke)
+            continue;
+        Prayer e = {0, spell, battle.m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND,
+                    who->IsWieldingArtifact(TArtifact(83)), who->IsWieldingArtifact(TArtifact(126)),
+                    who->IsWieldingArtifact(TArtifact(134)), who->IsWieldingArtifact(TArtifact(93))};
+        for (int slot = 0; slot < battle.numArmies[side]; ++slot) {
+            army& team = battle.Armies[side][slot];
+            if (team.numTroops < 1 || !unitAvailable(team.armyType))
+                continue;
+            e.unit = team.armyType;
+            PrayerResult r = {0};
+            if (emit(e,r) && r.duration)
+                team.SetSpellInfluence(spell, r.duration, TSkillMastery(r.mastery), NULL);
+        }
+    }
+}
+
 
 static LandmarkResult s_places[100];
 
@@ -161,6 +278,8 @@ void placeLandmarks()
 
 static int subtype(const NewmapCell* cell)
 {
+    if (cell->type == FOUNTAIN_OF_FORTUNE && s_places[30].name[0])
+        return 30;
     if (cell->type == MARKET_OF_TIME && s_places[51].name[0])
         return 51;
     int id = cell->objectIndex;
@@ -303,7 +422,7 @@ static bool apply(hero* who, const Visit& e, const VisitResult& r)
         else
             store(Mithril, e.player, amount);
         store(LandmarkState, location+i, r.state[i]);
-        store(PersonalState, (e.hero*100+e.site)*8+i, r.personal[i]);
+        store(PersonalState, personal(e.hero,e.site)+i, r.personal[i]);
     }
     for (i = 0; i < 4; ++i)
         if (r.power[i])
@@ -395,7 +514,7 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
         for (i = 0; i < 8; ++i) {
             e.funds[i] = i < 7 ? gpGame->player[e.player].resources[i] : read(Mithril, e.player);
             r.state[i] = e.state[i] = read(LandmarkState, tile(point)*8+i);
-            r.personal[i] = e.personal[i] = read(PersonalState, (e.hero*100+e.site)*8+i);
+            r.personal[i] = e.personal[i] = read(PersonalState, personal(e.hero,e.site)+i);
         }
         if (!emit(e, r))
             return true;

@@ -1799,6 +1799,46 @@ def commerce(vm, ref, rng, cases):
             assert not r.personal[0] and not sum(r.counts) and not sum(r.funds)
 
 
+def preparation(vm, ref):
+    source = ref.script("wog_forgotten_shrine")
+    blessings = [int(x) for x in re.findall(r"VRw18&y1=\d+:S(\d+);",source)]
+    assert len(blessings) == 20
+    assert "FU(WOG_17_PlayerLosesSP)&902/904/v1>50" in ref.script("wog_potion_fountains")
+    with vm.profile("wog_forgotten_shrine", "wog_potion_fountains"):
+        for i, spell in enumerate(blessings):
+            e = new_visit(22, movement=201, phase=1)
+            e.roll[0] = i
+            r = decision(vm,e)
+            assert not r.movement and r.personal[0] == spell
+            e.movement = 200
+            assert not decision(vm,e).personal[0]
+            for creature in range(197):
+                request = records["Prayer"](creature,spell)
+                r = vm.send("Prayer",request)
+                if creature in (27,):
+                    assert bool(r.duration) == (spell == 36)
+                elif creature in (83,121,155,160,161,162,163):
+                    assert not r.duration
+                elif 56 <= creature <= 69 or creature in (141,154):
+                    assert bool(r.duration) == (spell not in (41,44,49,56))
+                request.vulnerability = 1
+                r = vm.send("Prayer",request)
+                assert r.duration == 50 and r.mastery == 3
+        for site, human, defender, other, mixed in itertools.product((30,48,2), range(2), range(2),
+                                                                     range(2),range(2)):
+            for roll in (0,50,51,100):
+                e = records["Potion"](site,3,human,defender,other,mixed,2,roll)
+                r = vm.send("Potion",e)
+                expect = not (human and defender and other)
+                if not human and (site == 48 or site == 2 and defender):
+                    expect = False
+                assert r.drink == expect
+                assert r.sealMana == (expect and site == 48)
+                assert r.losePower == (expect and site == 48 and mixed and roll > 50)
+                assert r.attack == ({30:2,48:10,2:0}[site]*expect)
+                assert r.defense == (2 if site == 30 and expect else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1854,6 +1894,7 @@ def main():
         training_and_magic(vm, ref, rng, args.cases)
         landmarks(vm, ref, rng, args.cases)
         commerce(vm, ref, rng, args.cases)
+        preparation(vm, ref)
         print(f"{vm.calls} event comparisons passed")
 
 

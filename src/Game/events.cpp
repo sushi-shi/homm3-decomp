@@ -3628,6 +3628,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case FOUNTAIN_OF_FORTUNE:
         DoEventFountain(current_hero, cell, human_player);
+        Era::visitLandmark(current_hero, cell, point, human_player);
         break;
     case FOUNTAIN_OF_YOUTH:
         DoEventFountainOfYouth(current_hero, cell, human_player);
@@ -5108,6 +5109,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         gpCombatManager->SkeletonsCreated = 0;
         goto combatFinished;
     }
+    Era::prepareBlessings(leftHero, rightHero);
     if (!rightHuman && !leftHuman && !replay) {
         int result;
         NewmapCell* target;
@@ -5119,6 +5121,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
             result = COMBAT_WINNER_LEFT;
         else
             result = COMBAT_WINNER_RIGHT;
+        Era::finishBlessings();
         int iWinner = result;
         // Unreachable.
         // AI_quick_combat gives one side the victory, so this path cannot draw.
@@ -5237,6 +5240,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
+    Era::finishBlessings();
     Era::finishRescue();
     Era::suppressMagic(NULL, NULL);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);

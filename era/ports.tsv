@@ -148,7 +148,7 @@ Mods/WoG Scripts/Data/s/145 wog - no cartographers.erm	731c39ee2eb4b27195182977f
 Mods/WoG Scripts/Data/s/169 wog - towns may be renamed.erm	3276a38652556d4d651553ad4af83510aca02e39	ported	wog_rename_town	-
 Mods/WoG Scripts/Data/s/17 wog - protection from the elements.erm	6857dcbda66e7df21b540c197968aed0cdaae134	ported	wog_elemental_protection	-
 Mods/WoG Scripts/Data/s/174 wog - universal creature upgrades.erm	c8dc42d8f935fa17f90094d6688a14d92f0afa32	ported	wog_universal_upgrades	-
-Mods/WoG Scripts/Data/s/18 wog - forgotten shrine.erm	6dddb487fd7a507395a3121609655d075592b147	pending	-	-
+Mods/WoG Scripts/Data/s/18 wog - forgotten shrine.erm	6dddb487fd7a507395a3121609655d075592b147	ported	wog_forgotten_shrine	Applies 20 blessings with the original creature and equipment restrictions.
 Mods/WoG Scripts/Data/s/186 wog - choose commander class.erm	87b4c0760ba88893550023c75e6a138f676bcb98	pending	-	-
 Mods/WoG Scripts/Data/s/187 wog - heroes may be renamed.erm	f3861fecb5da7ef08318fada105da4521ef2d19d	ported	wog_rename_hero	-
 Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe13744a4019db1b2	pending	-	-
@@ -203,7 +203,7 @@ Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc033300257
 Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-
 Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	pending	-	-
 Mods/WoG Scripts/Data/s/60 wog - alms house.erm	f75b47f5224a13ac107c95a1661d42d9834efc1e	ported	wog_alms_house	-
-Mods/WoG Scripts/Data/s/61 wog - potion fountains.erm	fa1223cff0bb3fc5e7ac6165470564044dcf2970	pending	-	-
+Mods/WoG Scripts/Data/s/61 wog - potion fountains.erm	fa1223cff0bb3fc5e7ac6165470564044dcf2970	ported	wog_potion_fountains	-
 Mods/WoG Scripts/Data/s/62 wog - battle academy.erm	bf0e82038764ca6da628b46ab035b85bf06df2b0	ported	wog_battle_academy	Uses the configured skill limit.
 Mods/WoG Scripts/Data/s/63 wog - mysterious creature dwelling.erm	87d260e71f7df389a9fc417bbb14b7b10adef8fe	ported	wog_mysterious_dwelling	Checks room for the entire purchase before collecting gold.
 Mods/WoG Scripts/Data/s/64 wog - altar of transformation.erm	ad032e95468f610896617d7dbb71a73e8b174108	ported	wog_transformation_altar	-
