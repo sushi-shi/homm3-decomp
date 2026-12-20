@@ -462,7 +462,7 @@ library is listed twice by hand:
 | `src/Heroes3.dsw`, `src/<project>/<project>.dsp` | `homm3.projects.dsp` | Visual C++ 6 (Developer Studio) |
 | `src/Heroes3.sln`, `src/<project>/<project>.vcxproj` (+ `.filters`), `src/Heroes3.upgrade.md` | `homm3.projects.dsp2vcxproj`, from the written `.dsp` files | a current Visual Studio |
 | `src/CMakeLists.txt`, `src/<project>/CMakeLists.txt` | `homm3.projects.cmake` | CMake and Ninja |
-| `CMakeLists.txt`, `cmake/homm3.cmake`, `cmake/vc6-rules.cmake`, `cmake/vc6-wine.cmake`, `cmake/vc6-wine.py` | verbatim, `scripts/homm3/clean/project/` | CMake and Ninja |
+| `CMakeLists.txt`, `cmake/homm3.cmake`, `cmake/vc6-rules.cmake`, `cmake/vc6-wine.cmake`, `cmake/vc6-wine.py`, `cmake/vc6_lines.py` | verbatim, `scripts/homm3/clean/project/` | CMake and Ninja |
 | `flake.nix`, `flake.lock` | verbatim, `scripts/homm3/clean/project/` | the one-step Linux build (Nix) |
 | `tools/retail_inputs.py` | `homm3.build.retail_inputs` with its `IMAGES` table filled in | all three |
 | `cmake/vendor-imports.tsv`, `cmake/resource-formats.tsv` | verbatim, `config/retail/` (`homm3 clean --write-manifests`) | `tools/retail_inputs.py` |
@@ -606,23 +606,27 @@ reach the objects ([line records](../vc6/line-records.md)).
 code line would stand on the other side of line 128 than in its matching
 copy: the file, a SHA-256 prefix of it as generated, the line, and the
 number it has in the matching tree (after the files' own `#line`
-directives). At `025dff776` there are 317 rows, one in each of 317 files.
+directives). At `35bbe1ef5` there are 315 rows, one in each of 315 files.
+
 `vc6-wine.py` builds a mirror of `include/` and `vendor/` in the build
-directory (`vc6-wine/lines/tree`), with those files copied and a `#line
-<number>` put ahead of the line, and every other entry a link. It presents
-`C:\Dev\Heroes 3 Exp 2\include` and `vendor` from the mirror, and a listed
-game source from its copy. The mirror is made under a lock, because the
-compiles run in parallel, and again only when a listed file, a folder that
-holds one or the table changes. A file edited since generation fails its
-digest and compiles with its own numbers. The generator refuses a row after
-a continued line, inside a macro's arguments or inside a conditional
-(where the compiler could skip the directive); none occurs. Spellings, and
-with them `__FILE__` and the anonymous-namespace names, stay as they were,
-and the depfiles name the tree's own files. The ordinary build compiles the
-files as they are. Writing the rows into the sources instead would be one
-`#line` near the top of each of the 317 files; that is not done. Blank
-lines in place of the directives give the same image but other heap-ordered
-output ([line records](../vc6/line-records.md#blank-lines-and-line-are-not-the-same)).
+directory (`vc6-wine/lines/tree`). It copies the listed files and links
+the other entries. As in `homm3 clean --verify`, `vc6_lines.py` restores
+the missing line breaks before each listed line in the copy. Adding a
+`#line` directive there can itself change
+[the order of two functions in `rmg.obj`](../vc6/line-records.md#a-two-byte-margin-in-the-map-generator).
+The driver still supports `#line` for backwards jumps and numbers beyond
+the compiler's 16-bit field. The current table needs neither.
+
+The driver presents `C:\Dev\Heroes 3 Exp 2\include` and `vendor` from the
+mirror, and a listed game source from its copy. Parallel compiles share
+a lock while creating the mirror. Changes to a listed file, its directory,
+the table or the driver invalidate the mirror. The exact game's objects
+also depend on the driver and table. If you edit a source after generation,
+its digest changes and the driver uses your line numbers. The generator
+requires a safe insertion point outside macro arguments, continued lines
+and conditional branches. Spellings, `__FILE__` and anonymous namespace
+names stay the same. The depfiles name the original files in the tree.
+The ordinary build reads those files directly.
 
 The game's automatic precompiled header follows the matching build's
 project order (`homm3_units`, as `homm3.build.configure.automatic_headers`):

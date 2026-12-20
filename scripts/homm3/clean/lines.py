@@ -13,26 +13,26 @@ compile to an object with another section order (docs/vc6/line-records.md).
 `rows` compares a matching file with its cleaned text and returns the
 places where the cleaned file has to be renumbered to give every code line
 the same side of line 128 as in the matching file: one row where that side
-flips, each `(cleaned line, number)`, meaning "`#line <number>` before this
-line". The generated tree carries the rows in `cmake/line-numbers.tsv`;
-only the reproducible build applies them (`apply`, again in
-cmake/vc6-wine.py), to staged copies of the files it compiles, and `homm3
-clean --verify` applies them to the copy of the generated tree it compiles.
+flips, each `(cleaned line, number)`. The generated tree carries the rows
+in `cmake/line-numbers.tsv`. The reproducible build and `homm3 clean
+--verify` use the same `vc6_lines.apply` to restore the missing line
+breaks in their staged compiler inputs.
 """
 from __future__ import annotations
 
 import bisect
 import difflib
-import hashlib
 import re
 from pathlib import Path
 
+from homm3.clean.project.cmake.vc6_lines import (
+    LINE as _LINE, LINE_BYTES as _LINE_BYTES, TABLE as TABLE, apply, digest, read_table as read_table,
+)
 from homm3.core.cpp_tokens import tokens
 
 #: The first line number the front end writes in three bytes.
 LIMIT = 128
-#: The table's path in the generated tree, and its header.
-TABLE = "cmake/line-numbers.tsv"
+#: Header of the generated line table.
 TABLE_HEADER = "# file\tsha256/16 of the file\tline\tline in the matching tree\n"
 SUFFIXES = (".h", ".cpp", ".c")
 
@@ -142,10 +142,6 @@ def numbering(text_lines: list) -> list[int]:
     return numbers
 
 
-_LINE = re.compile(r"^\s*#\s*line\s+(\d+)\s*$")
-_LINE_BYTES = re.compile(rb"^\s*#\s*line\s+(\d+)\s*$")
-
-
 def rows(matching: str, cleaned: str, relative: str = "") -> list[tuple[int, int]]:
     """Where `cleaned` has to be renumbered: each `(line, number)` makes
     that line of `cleaned` the number its matching line has. A row stands at
@@ -167,15 +163,13 @@ def rows(matching: str, cleaned: str, relative: str = "") -> list[tuple[int, int
         have, want = right[line - 1] + offset, left[lines[line] - 1]
         if (have < LIMIT) == (want < LIMIT):
             continue
-        # The `#line` cannot follow a continued line nor stand between a
-        # macro's arguments (between a function's arguments or parameters
-        # it is ordinary), and one in a conditional arm the compiler skips
-        # would not count.
+        # A row can require a #line for a backwards jump. Keep the insertion
+        # point safe for either form, outside macros and skipped branches.
         if line in continued or _inside_macro(code, line) \
                 or _conditional_depth(right_lines, line) > _guard_depth(right_lines):
             raise LinesError(f"{relative}:{line}: the line-{LIMIT} boundary falls after a "
                              "continued line, inside a macro's arguments or inside a "
-                             "conditional; a #line cannot go there")
+                             "conditional where renumbering can be skipped")
         placed.append((line, want))
         offset += want - have
     return placed
@@ -212,21 +206,6 @@ def _guard_depth(text_lines: list[str]) -> int:
                is not None and _IF.match(directives[-1]).group(1) == "endif")
 
 
-def apply(data: bytes, placed: list[tuple[int, int]]) -> bytes:
-    """The file's bytes with `#line <number>` ahead of each placed line.
-    cmake/vc6-wine.py carries the same function."""
-    lines = data.split(b"\n")
-    for line, want in sorted(placed, reverse=True):
-        lines.insert(line - 1, b"#line %d" % want)
-    return b"\n".join(lines)
-
-
-def digest(data: bytes) -> str:
-    """The generated file a row was computed for: a file changed since then
-    compiles as it is."""
-    return hashlib.sha256(data).hexdigest()[:16]
-
-
 def table(placed: dict[str, list[tuple[int, int]]], digests: dict[str, str]) -> str:
     """Every file's rows, sorted, as the generated tree carries them."""
     out = [TABLE_HEADER]
@@ -234,17 +213,6 @@ def table(placed: dict[str, list[tuple[int, int]]], digests: dict[str, str]) -> 
         for line, want in placed[relative]:
             out.append(f"{relative}\t{digests[relative]}\t{line}\t{want}\n")
     return "".join(out)
-
-
-def read_table(path: Path) -> dict[str, tuple[str, list[tuple[int, int]]]]:
-    """{file: (digest, rows)} of a generated tree's table."""
-    files: dict[str, tuple[str, list[tuple[int, int]]]] = {}
-    for raw in path.read_text().splitlines():
-        if not raw or raw.startswith("#"):
-            continue
-        relative, sha, line, want = raw.split("\t")
-        files.setdefault(relative, (sha, []))[1].append((int(line), int(want)))
-    return files
 
 
 def apply_tree(tree: Path, files: dict[str, tuple[str, list[tuple[int, int]]]]) -> int:
