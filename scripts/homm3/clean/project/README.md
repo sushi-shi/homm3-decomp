@@ -116,7 +116,10 @@ python3 tools/retail_inputs.py --game HEROES3.EXE --h3maped h3maped.exe --h3ccmp
 ```
 
 - **Visual C++ 6.0** — Open [Heroes3.dsw](src/Heroes3.dsw) and select
-  `Win32 Release` for the game or either editor.
+  `Win32 Release` for the game. The editor projects are in the workspace
+  too, but they have not been built in the IDE: `Army.cpp` and
+  `ObjectType.cpp` must read the `RawStream.h` of the editor they are
+  built for, which only the CMake build arranges so far.
 - **Current Visual Studio** — Open [Heroes3.sln](src/Heroes3.sln) to
   browse the converted projects. Building with a current compiler still
   requires porting VC6-era C++ and MFC code. See the [conversion notes](src/Heroes3.upgrade.md).
