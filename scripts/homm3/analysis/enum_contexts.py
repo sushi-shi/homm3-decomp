@@ -65,10 +65,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
-FACTS_VERSION = 3
+FACTS_VERSION = 4
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -579,7 +580,54 @@ def _parse_literal(text: str):
 # Units
 
 
-def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
+def staged_headers(root: Path, image: str) -> dict:
+    """Quoted headers the matching build puts beside an image's source."""
+    from homm3 import manifest
+    from homm3.analysis import enum_census
+    from homm3.core import images, retail_source
+
+    if not (root / images.path(retail_source.HEADER_TABLE, image)).is_file():
+        return {}
+    units = manifest.load(root / enum_census.UNITS[image])["unit"]
+    presented = retail_source.presentations(root, units, image)
+    result = {}
+    for unit in units:
+        source = unit["source"]
+        if source.startswith("vendor/") or not (root / source).is_file():
+            continue
+        path = presented[unit["unit"]].source
+        headers = retail_source.headers_beside(root, path, image)
+        if headers:
+            quoted = set(enum_census._INCLUDE.findall((root / source).read_text("latin-1")))
+            result[source] = {name.rsplit("\\", 1)[-1]: header for name, header in headers
+                              if name.rsplit("\\", 1)[-1] in quoted}
+    return result
+
+
+def _parse(ci, source, arguments, root, beside):
+    from homm3.core.clang import parse_source, vc6_source
+
+    def parse(data):
+        overlay = [(str(source), data)] if data is not None else []
+        return parse_source(ci.Index.create(), source, list(arguments), unsaved_files=overlay)
+
+    raw = None
+    if beside:
+        # Qualify just the staged include. Putting the whole directory
+        # first would also shadow unrelated headers with the same basename.
+        raw = source.read_bytes()
+        for name, path in beside.items():
+            pattern = rb'(?m)^([ \t]*#[ \t]*include[ \t]*")' + re.escape(name.encode()) + b'"'
+            raw = re.sub(pattern, lambda m: m[1] + os.fsencode(root / path) + b'"', raw)
+    unit = parse(raw)
+    if adjusted := vc6_source(ci, unit, source, raw):
+        data, edits = adjusted
+        unit = parse(data)
+        return unit, edits, raw if raw is not None else source.read_bytes()
+    return unit, (), raw
+
+
+def scan_unit(ci, source: Path, arguments, root: Path, skip=(), beside=None) -> dict:
     """Facts of one translation unit: references, literals, displays."""
     root = root.resolve()
     skip = tuple(Path(s).resolve() for s in skip)
@@ -592,8 +640,7 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
             project[name] = path.relative_to(root).as_posix() if inside else None
         return project[name]
 
-    from homm3.core.clang import parse_source
-    unit = parse_source(ci.Index.create(), source, list(arguments))
+    unit, edits, original = _parse(ci, source, arguments, root, beside)
     errors = [str(d) for d in unit.diagnostics if d.severity >= ci.Diagnostic.Error]
     scanner = Scanner(ci, lambda name: relative(name) is not None, relative)
     limit = sys.getrecursionlimit()
@@ -602,6 +649,16 @@ def scan_unit(ci, source: Path, arguments, root: Path, skip=()) -> dict:
         scanner.scan(unit)
     finally:
         sys.setrecursionlimit(limit)
+    if edits:
+        # The VC6 compatibility insertions add columns, never newlines.
+        # A rewrite needs the original column of each reference.
+        main = source.relative_to(root).as_posix()
+        for offset, prefix, line, _ in edits:
+            column = offset - original.rfind(b"\n", 0, offset)
+            for rows, i in ((scanner.refs, 4), (scanner.literals, 1)):
+                for row in rows:
+                    if row[i] == main and row[i+1] == line and row[i+2] >= column:
+                        row[i+2] = max(column, row[i+2] - len(prefix))
     used = {ref[8] for ref in scanner.refs} | {lit[5] for lit in scanner.literals}
     return {"errors": len(errors), "first_errors": errors[:5],
             "refs": scanner.refs, "literals": scanner.literals,
@@ -613,12 +670,12 @@ _CI = None
 
 def _worker(job):
     global _CI
-    source, arguments, root, skip, out, fingerprint, closure = job
+    source, arguments, root, skip, out, fingerprint, closure, beside = job
     if _CI is None:
         from homm3.analysis.access_facts import load_cindex
         _CI = load_cindex()
     try:
-        facts = scan_unit(_CI, Path(source), arguments, Path(root), skip)
+        facts = scan_unit(_CI, Path(source), arguments, Path(root), skip, beside)
     except Exception as error:                      # a unit clang cannot open
         facts = {"errors": 1, "first_errors": [f"{type(error).__name__}: {error}"],
                  "refs": [], "literals": [], "displays": {}}
@@ -633,11 +690,15 @@ def _worker(job):
     return facts["source"], facts["errors"], len(facts["refs"]), len(facts["literals"])
 
 
-def closure_hash(root: Path, source: str, cache: dict, hashes: dict) -> str:
+def closure_hash(root: Path, source: str, cache: dict, hashes: dict, beside=None) -> str:
     """Hash of the unit's source and everything it includes by quoted name."""
     from homm3.analysis import enum_census
     digest = hashlib.sha256()
-    for name in sorted(enum_census.include_closure(root, source, cache)):
+    files = enum_census.include_closure(root, source, cache)
+    for spelling, header in sorted((beside or {}).items()):
+        digest.update(f"{spelling}={header}\0".encode())
+        files.update(enum_census.include_closure(root, header, cache))
+    for name in sorted(files):
         if name not in hashes:
             path = root / name
             hashes[name] = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b""
@@ -678,11 +739,13 @@ def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
     cache: dict = {}
     hashes: dict = {}
     jobs_list, fresh = [], 0
+    staged = staged_headers(root, image)
     for source in image_units(root, image):
         if only and Path(source).stem not in only:
             continue
         arguments = [*profiles.for_source(root / source), "-fsyntax-only", "-ferror-limit=0"]
-        closure = closure_hash(root, source, cache, hashes)
+        beside = staged.get(source)
+        closure = closure_hash(root, source, cache, hashes, beside)
         mark = fingerprint(closure, arguments)
         out = fact_path(root, image, source)
         if out.is_file():
@@ -693,7 +756,7 @@ def resolve_image(root: Path, image: str, jobs: int, only=()) -> dict:
             except ValueError:
                 pass
         jobs_list.append((str(root / source), arguments, str(root), skip, str(out), mark,
-                          closure))
+                          closure, beside))
     summary = {"image": image, "fresh": fresh, "parsed": 0, "errors": 0, "error units": []}
     if jobs_list:
         with ProcessPoolExecutor(max_workers=max(1, jobs)) as pool:
@@ -765,13 +828,15 @@ def load(root: Path, check_fresh: bool = True) -> Facts:
     cache: dict = {}
     hashes: dict = {}
     for image in enum_census.UNITS:
+        staged = staged_headers(root, image) if check_fresh else {}
         for source in image_units(root, image):
             path = fact_path(root, image, source)
             if not path.is_file():
                 facts.missing.append(f"{image}:{source}")
                 continue
             data = json.loads(path.read_text(encoding="utf-8"))
-            if check_fresh and data.get("closure") != closure_hash(root, source, cache, hashes):
+            if check_fresh and data.get("closure") != closure_hash(
+                    root, source, cache, hashes, staged.get(source)):
                 facts.stale.append(f"{image}:{source}")
             facts.add(data)
     return facts
