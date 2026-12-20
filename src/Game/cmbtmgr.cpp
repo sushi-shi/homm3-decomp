@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_neutral.h"
 #include "era_training.h"
 #include "era_garrison.h"
 #include "era_machines.h"
@@ -917,6 +918,7 @@ void combatManager::LoadArmies(bool is_surrounded)
     Era::deploySite(*this);
     Era::putCommanders(*this);
     Era::putHenchmen(*this);
+    Era::guardBattle(*this,map_point);
     Era::actionSetup(*this,map_point);
     Era::wards(*this);
     Era::battleAuras(*this);

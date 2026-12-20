@@ -16,6 +16,7 @@
 #include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_options.h"
+#include "era_neutral.h"
 #include "era_mortality.h"
 #include "era_magic.h"
 #include "era_ranks.h"
@@ -278,6 +279,8 @@ int maxHeroes() { return g_rules.maxHeroes; }
 int maxSkills() { return g_rules.maxSkills; }
 bool tavernPreview() { return g_rules.tavernPreview != 0; }
 bool artifactInfo() { return g_rules.artifactInfo != 0; }
+bool wildStacks() { return g_rules.wildStacks!=0; }
+bool guardGrowth() { return g_rules.guardGrowth!=0; }
 bool singleSlot() { return g_rules.singleSlot != 0; }
 int unarmedSpeed() { return g_rules.unarmedSpeed; }
 int searchDistance() { return g_rules.searchDistance ? g_rules.searchDistance : 32000; }

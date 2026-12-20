@@ -80,6 +80,8 @@ export type ScenarioResult = {
     mithril: boolean,
     upgradedTent: boolean,
     neutralTown: boolean,
+    wildStacks: boolean,
+    guardGrowth: boolean,
 }
 
 export type LearningStone = {
@@ -4169,6 +4171,96 @@ export type SkillOrderResult = {
     display: boolean,
 }
 
+export type WildStack = {
+    read unit: number,
+    read tier: number,
+    read strong: boolean,
+    read locked: boolean,
+    read count: number,
+    read mood: number,
+    read roll: number,
+}
+
+export type WildStackResult = {
+    count: number,
+    mood: number,
+}
+
+export type GuardForce = {
+    read day: number,
+    read difficulty: number,
+    read heroLevel: number,
+    read object: number,
+    read subtype: number,
+    read side: number,
+    read human: boolean,
+    read neutral: boolean,
+    read ai: boolean,
+    read unit: number,
+    read tier: number,
+    read faction: number,
+    read health: number,
+    read shooter: boolean,
+    read living: boolean,
+}
+
+export type GuardForceResult = {
+    rank: number,
+    attack: number,
+    defense: number,
+    health: number,
+    speed: number,
+    low: number,
+    high: number,
+    bless: boolean,
+    precision: boolean,
+    extra: number,
+    mastery: number,
+    mind: boolean,
+    fire: boolean,
+    abilities: number,
+    commander: boolean,
+}
+
+export type GuardGrowth = {
+    read kind: "town" | "mine" | "event" | "bank",
+    read week: number,
+    read ai: boolean,
+    read guards: { read [number]: Gift },
+    read base: { read [number]: number },
+    read upgraded: { read [number]: number },
+    read growth: { read [number]: number },
+    read roll: { read [number]: number },
+    read commander: number,
+    read expanded: boolean,
+    read rewards: { read [number]: number },
+    read troops: number,
+}
+
+export type GuardGrowthResult = {
+    guards: { [number]: MutableGift },
+    rewards: { [number]: number },
+    troops: number,
+}
+
+export type Replenish = {
+    read kind: "standard" | "utopia" | "crypt" | "chamber",
+    read empty: boolean,
+    read timer: number,
+    read monday: boolean,
+    read enhanced: boolean,
+    read expanded: boolean,
+}
+
+export type ReplenishResult = {
+    reset: boolean,
+    timer: number,
+    loot: number,
+    quality: number,
+    artifacts: number,
+    guards: { [number]: MutableGift },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4413,6 +4505,10 @@ export type Handlers = {
     onConstruction: ((event: Construction, result: ConstructionResult, setting: number) -> ())?,
     onBulkOrder: ((event: BulkOrder, result: BulkOrderResult, setting: number) -> ())?,
     onSkillOrder: ((event: SkillOrder, result: SkillOrderResult, setting: number) -> ())?,
+    onWildStack: ((event: WildStack, result: WildStackResult, setting: number) -> ())?,
+    onGuardForce: ((event: GuardForce, result: GuardForceResult, setting: number) -> ())?,
+    onGuardGrowth: ((event: GuardGrowth, result: GuardGrowthResult, setting: number) -> ())?,
+    onReplenish: ((event: Replenish, result: ReplenishResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

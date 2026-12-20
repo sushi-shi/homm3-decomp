@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_neutral.h"
 #include "era_options.h"
 #include "era_charter.h"
 #include "era_town.h"
@@ -439,7 +440,7 @@ void beginMap()
         for (int j = 0; j < gpGame->generatorPool.size(); ++j)
             if (!convertSettlement(gpGame->generatorPool[j],j) && handles(onDwelling))
                 setupDwelling(gpGame->generatorPool[j]);
-    if (handles(onTreasure) || handles(onCoffers) || handles(onMonsterSeed) || seedSites()) {
+    if (handles(onTreasure) || handles(onCoffers) || handles(onMonsterSeed) || wildStacks() || seedSites()) {
         for (int z = 0; z < gpGame->GetNumMapLevels(); ++z)
             for (int y = 0; y < MAP_HEIGHT; ++y)
                 for (int x = 0; x < MAP_WIDTH; ++x) {
@@ -456,6 +457,8 @@ void beginMap()
                         treasure(cell);
                     if (cell->type == MONSTER && handles(onMonsterSeed))
                         seedMonster(cell, type_point(x, y, z));
+                    if (cell->type == MONSTER)
+                        wildStack(cell);
                 }
     }
 }
@@ -567,6 +570,7 @@ void morningArmy(hero* who)
 void newDay()
 {
     charterDay();
+    guardDay();
     mature(gpGame->get_current_turn());
     moveWanderers();
     invaders();

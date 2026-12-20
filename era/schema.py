@@ -72,7 +72,8 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
            bank=bool, transfers=bool, smallLoans=bool,
-           halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool, neutralTown=bool))
+           halfSeventh=bool, basicRanks=bool, remagic=bool, mithril=bool, upgradedTent=bool, neutralTown=bool,
+           wildStacks=bool, guardGrowth=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -1007,6 +1008,26 @@ event("BulkOrder",dict(funds=Array(integer,8),lines=Array(orderLine,7),troops=Ar
       dict(purchase=Array(Range(0,32767),7),notice=Text(192)))
 event("SkillOrder",dict(shift=bool,control=bool,count=Range(0,28),sequence=Array(Range(-1,27),28)),
       dict(sequence=Array(Range(-1,27),28),display=bool))
+
+
+event("WildStack",dict(unit=creatureId,tier=Range(-1,7),strong=bool,locked=bool,
+      count=Range(0,4095),mood=Range(0,15),roll=Range(0,65535)),
+      dict(count=Range(0,4095),mood=Range(0,15)))
+event("GuardForce",dict(day=amount,difficulty=Range(0,4),heroLevel=integer,object=integer,
+      subtype=integer,side=Range(0,1),human=bool,neutral=bool,ai=bool,unit=creatureId,
+      tier=Range(-1,7),faction=Range(-1,8),health=stock,shooter=bool,living=bool),
+      dict(rank=Range(0,10),attack=amount,defense=amount,health=stock,speed=stat,
+           low=amount,high=amount,bless=bool,precision=bool,extra=Range(-1,69),mastery=Range(0,3),
+           mind=bool,fire=bool,abilities=Range(0,32767),commander=bool))
+event("GuardGrowth",dict(kind=Choice("town mine event bank"),week=amount,ai=bool,
+      guards=Array(gift,7),base=Array(creatureId,7),upgraded=Array(creatureId,7),
+      growth=Array(amount,7),roll=Array(Range(0,65535),7),commander=creatureId,
+      expanded=bool,rewards=Array(stock,7),troops=Range(0,127)),
+      dict(guards=Array(gift,7),rewards=Array(stock,7),troops=Range(0,127)))
+event("Replenish",dict(kind=Choice("standard utopia crypt chamber"),empty=bool,
+      timer=amount,monday=bool,enhanced=bool,expanded=bool),
+      dict(reset=bool,timer=amount,loot=amount,quality=Range(0,4),artifacts=Range(0,7),
+           guards=Array(gift,7)))
 
 
 def cpp_type(t):

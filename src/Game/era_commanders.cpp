@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_neutral.h"
 #include "era_charter.h"
 #include "era_specialist.h"
 #include "era_creatures.h"
@@ -473,11 +474,50 @@ void putCommanders(combatManager& battle)
     }
 }
 
+// Bank officers have no hero or permanent training record.
+void guardOfficer(army& actor,int week,int flags)
+{
+    Officer& o=s_officers[actor.group];
+    if (o.unit)
+        return;
+    o.unit=&actor;
+    o.type=actor.armyType;
+    o.level=week<1 ? 1 : week;
+    CommanderStatsResult& s=o.stats;
+    s.spell=-1;
+    s.halveDefense=flags&1;
+    s.fear=flags&2;
+    s.unlimited=flags&32;
+    s.shield=flags&128;
+    s.block=flags&256 ? 30 : 0;
+    s.paralyze=flags&1024 ? 50 : 0;
+    s.regeneration=flags&2048;
+    s.deathStare=flags&4096;
+    s.charge=flags&8192;
+    s.resistance=5+week*2;
+    TCreatureTypeTraits& t=actor.sMonInfo;
+    if (flags&4)
+        t.damageLowBound=t.damageHighBound;
+    if (flags&8)
+        t.attributes|=creatureFreeAttack;
+    if (flags&16) {
+        t.attributes|=creatureShootingArmy|creatureNoMeleePenalty;
+        t.numShots=24;
+    }
+    if (flags&64)
+        t.attributes|=creatureMultiHeaded;
+    if (flags&512)
+        t.attributes|=creatureTwoAttacks;
+    if (flags&16384)
+        t.attributes|=creatureFlyingArmy;
+    commanderRound(actor);
+}
+
 void finishCommanders(combatManager& battle)
 {
     for (int side = 0; side < 2; ++side) {
         Officer& o = s_officers[side];
-        if (o.unit && battle.Heroes[side] == o.owner) {
+        if (o.unit && o.owner && battle.Heroes[side] == o.owner) {
             int alive = officer(o.unit) && o.unit->numTroops > 0;
             commanderVisit(o.owner,BattleReturn,NULL,alive,false);
         }

@@ -35,6 +35,7 @@
 #include "era_mithril.h"
 #include "era_balance.h"
 #include "era_options.h"
+#include "era_neutral.h"
 #include "era_profile.h"
 #include "herotraits.h"
 #include "initialize.h"
@@ -3422,6 +3423,90 @@ static void checkOptions()
     gpGame->player[0].isHuman=human;
 }
 
+static void checkNeutralGrowth()
+{
+    int oldDay=gpGame->day, oldWeek=gpGame->week, oldMonth=gpGame->month;
+    gpGame->month=1;
+    gpGame->week=3;
+    gpGame->day=1;
+    type_point loc(5,6,0);
+    NewmapCell* cell=gpGame->get_cell(loc);
+    NewmapCell backup=*cell;
+    cell->type=MONSTER;
+    cell->is_trigger=1;
+    cell->objectIndex=eCreaturePikeman;
+    cell->extraInfo=0;
+    cell->monster_info.qty=73;
+    cell->monster_info.disposition=4;
+    cell->monster_info.dont_grow=1;
+    Era::wildStack(cell);
+    check(cell->monster_info.qty==73,"no-growth survives neutral stack generation");
+    cell->monster_info.dont_grow=0;
+    Era::wildStack(cell);
+    check(cell->monster_info.qty>=93 && cell->monster_info.qty<=97,"wandering level one grows by 20 to 24");
+
+    TestBattle match;
+    combatManager& b=*match.battle;
+    b.combatTown=NULL;
+    b.IsHuman[0]=1;
+    b.IsHuman[1]=0;
+    army& left=b.Armies[0][0];
+    army& right=b.Armies[1][0];
+    left.Init(eCreaturePikeman,3,NULL,0,0,85,1);
+    right.Init(eCreatureLightCrossbowman,5,NULL,1,0,97,4);
+    int power=right.sMonInfo.attackSkill;
+    int original=left.sMonInfo.attackSkill;
+    Era::guardBattle(b,loc);
+    check(left.sMonInfo.attackSkill==original && right.sMonInfo.attackSkill>=power+4 &&
+          right.spellInfluence[eSpellBless] && right.spellInfluence[eSpellPrecision],
+          "neutral shooters start with Bless, Precision and fifteen days of bonuses");
+
+    mine shaft;
+    shaft.m_guards.Initialize();
+    shaft.is_abandoned=1;
+    shaft.playerOwner=-1;
+    Era::guardMine(shaft,false);
+    int first=shaft.m_guards.numTroops[0];
+    check(shaft.m_guards.GetNumArmies()==7 && first>=52 && first<=55 &&
+          shaft.m_guards.armies[0]==(Era::unitAvailable(eCreatureGhost) ? eCreatureGhost : eCreatureTroglodyte),
+          "abandoned mine grows seven guard stacks");
+    Era::guardMine(shaft,true);
+    check(shaft.m_guards.GetNumArmies()==1 && shaft.m_guards.numTroops[0]>first &&
+          shaft.m_guards.armies[0]==eCreatureTroglodyte,"computer encounters the reduced mine army");
+
+    int index=gpGame->creature_banks.size();
+    gpGame->creature_banks.resize(index+1);
+    type_creature_bank& bank=gpGame->creature_banks[index];
+    bank.guards.Initialize();
+    bank.guards.Add(eCreaturePikeman,14,0);
+    bank.reward_creature=eCreaturePikeman;
+    bank.reward_creatures=10;
+    memset(bank.resources,0,sizeof(bank.resources));
+    bank.resources[GOLD]=3500;
+    bank.resources[WOOD]=3;
+    cell->type=DRAGON_CITY;
+    cell->extraInfo=0;
+    cell->creature_bank_info.index=index;
+    Era::growBank(cell,loc,3,true);
+    check(bank.resources[GOLD]==3850 && bank.resources[WOOD]==4 && bank.reward_creatures==11 &&
+          bank.guards.numTroops[0]==15 && bank.guards.numTroops[1]==8,
+          "third week increases small rewards and divides spare guards");
+    cell->creature_bank_info.empty=1;
+    for (int d=1; d<=27; ++d)
+        Era::growBank(cell,loc,3,false);
+    check(cell->creature_bank_info.empty && Era::read(Era::BankTimer,Era::tile(loc))==1,
+          "looted Utopia still empty after day 27");
+    Era::growBank(cell,loc,3,false);
+    check(!cell->creature_bank_info.empty && bank.resources[GOLD]==93170 &&
+          bank.guards.armies[0]==eCreatureFaerieDragon && bank.guards.numTroops[0]==6 &&
+          bank.artifacts.size()==7,"day 28 regenerates the Utopia and catches up three weeks");
+    gpGame->creature_banks.resize(index);
+    *cell=backup;
+    gpGame->day=oldDay;
+    gpGame->week=oldWeek;
+    gpGame->month=oldMonth;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3597,6 +3682,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_skill_text 1\nwog_eagle_eye_ii\nwog_estates_ii 75\nwog_artifact_boost\n",checkTooltips);
     if (data) testProfile("wog_map_rules 425335\n",checkCharter);
     if (data) testProfile("wog_spell_bans 63489\nwog_artifact_bans 33554433\nwog_extended_upgrades\nwog_neutral_towns 1\nwog_build_twice\nwog_buy_all\nwog_hero_bars\nwog_message_settings 2\nwog_hidden_skills\nwog_signs\nwog_quick_combat\n",checkOptions);
+    if (data) testProfile("wog_neutral_units\n",checkNeutralGrowth);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

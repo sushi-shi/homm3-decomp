@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_neutral.h"
 #include "era_options.h"
 #include "era_charter.h"
 #include "era_field.h"
@@ -1845,6 +1846,8 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
     if (Era::depleted(cell->extraInfo))
         return;
     mine* current_mine = &gpGame->minePool[cell->extraInfo];
+    if (!human)
+        Era::guardMine(*current_mine,true);
     int owner = current_mine->playerOwner;
     if (gpGame->OnSameTeam(owner, giCurPlayer)) {
         if (owner == giCurPlayer && human)

@@ -22,6 +22,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "era.h"
+#include "era_neutral.h"
 #include "era_charter.h"
 #include "era_ranks.h"
 #include "era_creatures.h"
@@ -44,7 +45,7 @@ void configureRanks(bool halfSeventh, bool basic)
     resetRanks();
     delete g_sheet;
     g_enabled = handles(onBattleExperience);
-    g_sheet = g_enabled ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
+    g_sheet = g_enabled || handles(onGuardForce) ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
     g_halfSeventh = halfSeventh;
     g_basic = basic;
 }
@@ -490,6 +491,23 @@ void returnTraining(armyGroup& group,int slot,int experience)
     Formation f = formation(key,group.armies[slot],group.numTroops[slot]);
     f.xp += experience/f.count;
     save(key,f);
+}
+
+void guardRank(army& actor,int rank)
+{
+    if (!unitAvailable(actor.armyType) || rank<=0)
+        return;
+    Training temporary={0};
+    Training* prior=active(actor);
+    if (prior && prior->rank>=rank)
+        return;
+    Training& t=prior ? *prior : temporary;
+    if (!prior) {
+        t.stack=&actor;
+        t.key=-1;
+        t.f=formation(-1,actor.armyType,actor.numTroops);
+    }
+    applyRank(t,rank);
 }
 
 void prepareRank(army& stack, armyGroup* group)

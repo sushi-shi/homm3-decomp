@@ -3441,6 +3441,79 @@ def map_options(vm,ref,rng,cases):
                 assert n==plan.purchase[tier] and len(slots)<=7
 
 
+def neutral_units(vm,ref,rng,cases):
+    script=ref.script("wog_neutral_units")
+    difficulty=ref.script("difficulty_neutrals")
+    sizes=[int(x) for x in re.findall(r"^!!VRy6[1-8]:S(\d+);",script,re.M)]
+    assert sizes==[20,18,15,12,8,6,5,3]
+    powers={int(unit):(int(spell),int(mastery)) for unit,spell,mastery in
+            re.findall(r"BMx1&y1=(\d+)/y3>0:M(\d+)/100/(\d+);",script)}
+    assert len(powers)==19 and "Dif_Mod_Static_Boost" in difficulty
+    for setting in (-1,1,3,6,6+8+16+32+64+128*5):
+        mod="wog_neutral_units" if setting==-1 else f"difficulty_neutrals {setting}"
+        with vm.profile(mod):
+            bound=max(197,cases//3)
+            for i in range(bound):
+                unit=i%197
+                d=rng.randint(1,475)
+                e=records["GuardForce"](day=d,difficulty=i%5,heroLevel=4,object=54,
+                        side=1,human=1,neutral=1,unit=unit,tier=i%7,faction=i%9,
+                        health=rng.randint(1,510),living=i%2,shooter=(i//2)%2)
+                r=vm.send("GuardForce",e,health=e.health,extra=-1)
+                if 174<=unit<=191: continue
+                if setting<0:
+                    assert (r.extra,r.mastery)==powers.get(unit,(-1,0))
+                    assert r.bless==e.living and r.precision==e.shooter
+                    assert r.attack==r.defense==d//4+1
+                    assert r.health==e.health+e.health//15*(1+d//4)
+                    assert r.rank==min(10,4+e.difficulty,(d-1)//[14,7,5,4,3][e.difficulty]//(e.tier//2+1))
+                    assert r.mind==(e.tier==6) and r.fire==(unit==153 or e.tier==6 and e.faction==3)
+                else:
+                    level=setting&7
+                    delta=1+d//[0,42,28,21,14,10,3][level]
+                    extra=(setting>>7)&15
+                    assert r.health==e.health*(100+delta*5)//100*(100+extra*5)//100
+                    assert r.attack==r.defense==delta+extra
+                    if level==6: assert r.rank==10
+                    assert not r.bless and not r.precision
+                e.object=8
+                r=vm.send("GuardForce",e,health=e.health,extra=-1)
+                assert not r.rank and r.health==e.health and not r.attack
+                e=records["WildStack"](unit,i%7,i%2,i%5==1,rng.randint(1,4095),i%11,rng.randrange(65536))
+                r=vm.send("WildStack",e,count=e.count,mood=e.mood)
+                if e.locked or e.count>=3800 or not e.mood:
+                    assert r.count==e.count
+                elif setting<0:
+                    assert r.count==e.count+sizes[7 if e.tier==6 and e.strong else e.tier]+e.roll%5
+                else:
+                    assert r.count>e.count
+                if setting>=0 and setting&8 and e.mood:
+                    assert e.mood<=r.mood<=min(10,e.mood+3)
+            e=records["Replenish"](empty=1,kind=1,enhanced=1,expanded=1)
+            for day in range(1,29):
+                r=vm.send("Replenish",e)
+                e.timer=r.timer
+                assert r.reset==(day==28) and r.timer==28-day
+            assert [(t.unit,t.count) for t in r.guards[:6]]==[(134,3),(135,2),(133,2),(132,1),(154,4),(196,1)]
+            assert r.loot==70000 and r.quality==4 and r.artifacts==7
+            for week in range(1,33):
+                e=records["GuardGrowth"](kind=3,week=week,commander=183,expanded=1,troops=week)
+                for i in range(7):
+                    e.guards[i].unit=0 if i==0 else -1
+                    e.guards[i].count=week if i==0 else 0
+                    e.rewards[i]=rng.randint(0,35)
+                out=records["GuardGrowthResult"](troops=e.troops)
+                out.guards[:]=e.guards[:]
+                out.rewards[:]=e.rewards[:]
+                r=vm.send("GuardGrowth",e,out)
+                percent=10 if setting<0 else [10,13,15,20,25,30,30][setting&7]
+                assert r.guards[0].count==week+max(1,week*percent//100)
+                assert r.guards[6].unit==183 and r.guards[6].count==1
+                assert r.troops==week+(week%3==0)
+                for a,b in zip(e.rewards,r.rewards):
+                    assert b==a+max(a//10,int(week%3==0 and a>0))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3527,6 +3600,7 @@ def main():
         skill_text(vm, ref, rng, args.cases)
         charter(vm, ref, rng, args.cases)
         map_options(vm, ref, rng, args.cases)
+        neutral_units(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

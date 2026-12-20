@@ -13,7 +13,7 @@ Mods/Advanced Classes Mod/Data/s/disabled/Ballista ignores Blind.erm	b78256aabe8
 Mods/Advanced Classes Mod/Data/s/disabled/necromancy limit raising skeletons.erm	64b30c41aa3dace940fc5f00e0c42fd18ade8cef	pending	-	-
 Mods/Advanced Classes Mod/Data/s/disabled/santas balance.erm	01019400c69e3d2936d1377b0d4054f0c808a727	pending	-	-
 Mods/Advanced Classes Mod/Data/s/switching actions.erm	859a96bc80e41ed14c21b15064cc4353bf5fad30	pending	-	-
-Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	pending	-	-
+Mods/Difficulty Mod/Data/s/21 wog - neutral units.erm	1f0789140a611e0ff6f9cce1e86bd4baee5e8907	ported	difficulty_neutrals	Uses the shared neutral rules with difficulty scaling.
 Mods/Difficulty Mod/Data/s/difm - era 3.erm	3a852422c1bcb4f2da3ad1d811292f02fe719865	pending	-	-
 Mods/Difficulty Mod/Data/s/enhanced henchmen config.erm	fc40b8a2152b86843101b575a68c8a8a5d1f024b	ported	difficulty_henchmen	Shift-click the player crest in the hero window to edit this scenario
 Mods/Difficulty Mod/Data/s/new game difficulty.erm	6c656610683cfb81ba45324758c392e9bcf31e46	pending	-	-
@@ -155,7 +155,7 @@ Mods/WoG Scripts/Data/s/19 wog - piercing shot.erm	b7abdba50a1fe0e2d7fa232fe1374
 Mods/WoG Scripts/Data/s/192 wog - transfer owner.erm	3ccd7d5344a9d78390341a444e67c6d34c59ef66	ported	wog_transfer_owner	-
 Mods/WoG Scripts/Data/s/2 wog - commander sanctuary.erm	e6934345e67d2faf1a81788aa9acda06d7216f13	ported	wog_commander_sanctuary	-
 Mods/WoG Scripts/Data/s/20 wog - espionage.erm	5c69773287a3d5269916066fdd8b45abfcc83baf	ported	wog_espionage	-
-Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	pending	-	-
+Mods/WoG Scripts/Data/s/21 wog - neutral units.erm	54ba58eb66d2880128e80671307e60a8e487f4f9	ported	wog_neutral_units	Options 57 231 232 235. Guards, refills, ranks and rewards.
 Mods/WoG Scripts/Data/s/22 wog - metamorphs.erm	8a820da3c8fd8f8bf058c87417ff448e162c36da	ported	wog_metamorphs	-
 Mods/WoG Scripts/Data/s/23 wog - enhanced war machines 2.erm	1dfb07a2acd6167a6744c1ddf12f97c55064d20f	ported	wog_war_machines_2	-
 Mods/WoG Scripts/Data/s/24 wog - enhanced war machines 1.erm	2c0ae06b73da831153133f841a393ce96576afd4	ported	wog_war_machines_1	-
