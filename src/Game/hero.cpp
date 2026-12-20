@@ -1,4 +1,6 @@
 #include "era.h"
+#include "era_repairs.h"
+#include <limits.h>
 #include "era_festival.h"
 #include "era_relics.h"
 #include "era_engineering.h"
@@ -1717,6 +1719,8 @@ int hero::GetExperience(int iLevel)
     int total = g_experienceForLevel[11] + increment;
     for (i = 13; i < iLevel; i++) {
         increment *= 1.2;
+        if (total>INT_MAX-increment)
+            return INT_MAX;
         total += increment;
     }
     return total;
@@ -1744,6 +1748,8 @@ int hero::GetLevel(int iExperience)
     heroLevel = 13;
     while (iExperience >= total) {
         increment = static_cast<int>(increment * 1.2);
+        if (total>INT_MAX-increment)
+            return heroLevel;
         total += increment;
         heroLevel++;
     }
@@ -1823,6 +1829,7 @@ static bool isLevelUpCampaignOverride(const hero* currentHero)
 // interval before the second skill is selected.
 void hero::CheckLevel()
 {
+    Era::limitExperience(*this);
     char cTemp[200];
     int new_level = GetLevel(experience);
     if (new_level == Level)
@@ -2463,7 +2470,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
     if (holding_artifact.type == eArtifactNone) {
         if (old_artifact.type != eArtifactNone) {
             if (right_mouse) {
-                if (gpGame->iGameType >= GAME_TYPE_SOD) {
+                if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -2523,7 +2530,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
         if (old_artifact.type == eArtifactNone) {
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact.type = eArtifactNone;
@@ -2536,7 +2543,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
             g_currentHero->remove_artifact(TArtifactSlot(slot));
             g_currentHero->equip_artifact(
                 holding_artifact, TArtifactSlot(slot));
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 g_currentHero->offerCombinationArtifactAssembly(slot);
             g_currentHero->UpdateStats();
             holding_artifact = old_artifact;
@@ -3439,7 +3446,7 @@ THeroScreenWindow::THeroScreenWindow()
     m_field64 = Widgets.back();
 
     const char* backgroundName =
-        gpGame->iGameType >= GAME_TYPE_SOD ? "heroscr4.pcx" : "heroscr3.pcx";
+        (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()) ? "heroscr4.pcx" : "heroscr3.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
@@ -3690,7 +3697,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, 0x26, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType >= GAME_TYPE_SOD)
+    if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, 0x27, "artifact.def",
             0, 0, false, 0, widget::ICON_WIDGET));
@@ -3748,7 +3755,7 @@ THeroScreenWindow::THeroScreenWindow()
     Widgets.push_back(new iconWidget(
         545, 303, 44, 44, ARTIFACT_SLOT_17_ID, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType >= GAME_TYPE_SOD)
+    if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             316, 287, 44, 44, ARTIFACT_SLOT_18_ID, "artifact.def",
             0, 0, false, 0, widget::ICON_WIDGET));
@@ -4358,7 +4365,7 @@ void hero::TransferArtifacts(hero* src)
 // the assembled artifact's slot class.
 bool hero::can_equip_artifact(TArtifact artifact, TArtifactSlot slot) const
 {
-    if (gpGame->iGameType < GAME_TYPE_SOD && slot == eArtifactSlotMisc5)
+    if (gpGame->iGameType < GAME_TYPE_SOD && slot == eArtifactSlotMisc5 && !Era::expandedEquipment())
         return false;
 
     unsigned long remaining = 1;
@@ -4654,7 +4661,7 @@ bool hero::GiveArtifact(const type_artifact& artifact,
     bool placed = false;
     if (equip_artifact(artifact, eArtifactSlotAny)) {
         placed = true;
-        if (gpGame->iGameType >= GAME_TYPE_SOD) {
+        if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment())) {
             int targetCombo =
                 akArtifactTraits[artifact.type].m_targetCombo;
             if (targetCombo != -1 && playerOwner >= 0 && playerOwner < kNumPlayers
@@ -4716,9 +4723,10 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
                          bool show_cap_window)
 {
     int origLev = Level;
-    if (gpGame->sMapHeader.m_maxHeroLevel > 0) {
-        int cap = GetExperience(gpGame->sMapHeader.m_maxHeroLevel);
-        if (experience + howMuch > cap) {
+    int maxLevel=Era::levelCap();
+    if (maxLevel>0) {
+        int cap=GetExperience(maxLevel);
+        if (static_cast<__int64>(experience)+howMuch>cap) {
             if (experience < cap) {
                 Era::heroTraining(this, cap-experience);
                 Era::commanderXP(this, cap-experience, show_cap_window);
@@ -4728,8 +4736,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
             }
             if (experience > cap)
                 experience = cap;
-            if (show_cap_window
-                && gpGame->IsLocalHuman(playerOwner)) {
+            if (show_cap_window && gpGame->IsLocalHuman(playerOwner) && Era::levelNotice(id)) {
                 std::string message =
                     format_string((*GameText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 NormalDialog(message.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -4739,7 +4746,10 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
         }
     }
 
+    if (howMuch>0 && experience>INT_MAX-howMuch)
+        howMuch=INT_MAX-experience;
     experience += howMuch;
+    Era::limitExperience(*this);
     Era::heroTraining(this, howMuch);
     Era::commanderXP(this, howMuch, show_cap_window);
     int newLevel = GetLevel(experience);

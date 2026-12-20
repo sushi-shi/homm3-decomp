@@ -4504,6 +4504,34 @@ def festivals(vm,ref,rng,cases):
                 else: assert bool(r.prank)==(not roll)
 
 
+def artifact_work(vm,ref,rng,cases):
+    with vm.profile("gem_fixes"):
+        for generated in (True,False):
+            r=vm.send("ClassicRules",records["ClassicRules"](generated=generated))
+            assert r.limit==(74 if generated else 0)
+            assert r.equipment and r.ownerCheck and r.oneNotice and r.warMachinePrice==1
+            assert r.morale[150]==1 and r.enemyMorale[154]==2 and r.enemyMorale[196]==1
+            assert r.luck[156]==2 and r.enemyLuck[153]==2
+        for _ in range(cases):
+            e=records["ArtifactWork"](slot=rng.randrange(83),product=131)
+            parts=[94,95,96]
+            for part in parts: e.parts[part]=1
+            for i in range(83): e.items[i]=rng.choice(parts) if rng.random()<0.08 else -1
+            e.items[e.slot]=rng.choice(parts)
+            r=vm.send("ArtifactWork",e)
+            assert bool(r.complete)==set(parts).issubset(e.items)
+            if r.complete:
+                chosen=[i for i in range(83) if r.selected[i]]
+                assert e.slot in chosen and sorted(e.items[i] for i in chosen)==parts
+                for i in chosen:
+                    if (i<19)!=(e.slot<19):
+                        assert e.items[i] not in (e.items[:19] if e.slot<19 else e.items[19:])
+            e.items[e.slot]=131
+            e.split=True
+            r=vm.send("ArtifactWork",e)
+            assert r.complete and r.selected[e.slot] and sum(r.selected)==1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -4613,6 +4641,7 @@ def main():
         town_commands(vm,ref,rng,args.cases)
         gem_shortcuts(vm,ref,rng,args.cases)
         festivals(vm,ref,rng,args.cases)
+        artifact_work(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

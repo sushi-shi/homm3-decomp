@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_town_menu.h"
 #include "era_difficulty.h"
 #include "era_human_ai.h"
@@ -1824,6 +1825,9 @@ THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
     }
 
     for (hero_id = THeroID(0); hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
+        if (Era::checkOwner() && heroAllocInfo[hero_id]==hero::HERO_AVAILABILITY_FREE &&
+            heroPool[hero_id].id==hero_id && unsigned(heroPool[hero_id].playerOwner)<kNumPlayers)
+            heroAllocInfo[hero_id]=static_cast<signed char>(heroPool[hero_id].playerOwner);
         if (heroAllocInfo[hero_id] == hero::HERO_AVAILABILITY_FREE
             && (playerPos == -1 || m_heroPoolMap[hero_id][playerPos])) {
             total_count++;

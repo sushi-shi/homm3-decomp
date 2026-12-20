@@ -1435,6 +1435,16 @@ event("FestivalAction",dict(kind=Choice("arrow spell sacrifice portrait"),unit=c
       dict(index=Range(-1,20),unit=creatureId,prank=bool,notice=Text(128)))
 
 
+event("ArtifactWork",dict(slot=Range(0,82),items=Array(Range(-1,170),83),
+      parts=Array(bool,171),product=Range(0,170),split=bool),
+      dict(selected=Array(bool,83),complete=bool,packFirst=bool))
+auraStrength=Array(Range(0,5),197)
+event("ClassicRules",dict(generated=bool),dict(equipment=bool,limit=Range(0,74),oneNotice=bool,
+      ownerCheck=bool,clearDefense=bool,shipCombat=bool,largeText=bool,
+      warMachinePrice=Range(0,100),overflow=bool,speed=Range(0,9),solo=Range(0,9),
+      morale=auraStrength,enemyMorale=auraStrength,luck=auraStrength,enemyLuck=auraStrength))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

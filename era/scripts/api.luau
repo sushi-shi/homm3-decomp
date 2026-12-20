@@ -6112,6 +6112,42 @@ export type FestivalActionResult = {
     notice: string,
 }
 
+export type ArtifactWork = {
+    read slot: number,
+    read items: { read [number]: number },
+    read parts: { read [number]: boolean },
+    read product: number,
+    read split: boolean,
+}
+
+export type ArtifactWorkResult = {
+    selected: { [number]: boolean },
+    complete: boolean,
+    packFirst: boolean,
+}
+
+export type ClassicRules = {
+    read generated: boolean,
+}
+
+export type ClassicRulesResult = {
+    equipment: boolean,
+    limit: number,
+    oneNotice: boolean,
+    ownerCheck: boolean,
+    clearDefense: boolean,
+    shipCombat: boolean,
+    largeText: boolean,
+    warMachinePrice: number,
+    overflow: boolean,
+    speed: number,
+    solo: number,
+    morale: { [number]: number },
+    enemyMorale: { [number]: number },
+    luck: { [number]: number },
+    enemyLuck: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -6445,6 +6481,8 @@ export type Handlers = {
     onFestival: ((event: Festival, result: FestivalResult, setting: number) -> ())?,
     onFestivalMix: ((event: FestivalMix, result: FestivalMixResult, setting: number) -> ())?,
     onFestivalAction: ((event: FestivalAction, result: FestivalActionResult, setting: number) -> ())?,
+    onArtifactWork: ((event: ArtifactWork, result: ArtifactWorkResult, setting: number) -> ())?,
+    onClassicRules: ((event: ClassicRules, result: ClassicRulesResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.

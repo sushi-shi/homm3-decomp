@@ -19,6 +19,7 @@
 #include "era_town.h"
 #include "era_town_menu.h"
 #include "era_festival.h"
+#include "era_repairs.h"
 #include "era_garrison.h"
 #include "message.h"
 #include "era_input.h"
@@ -4619,6 +4620,49 @@ static void checkFestival()
           "The next scenario gets its own town and creature tables");
 }
 
+static void checkRepairs()
+{
+    int player=giCurPlayer;
+    giCurPlayer=0;
+    playerData& p=gpGame->player[0];
+    bool human=p.isHuman;
+    bool local=p.isLocal;
+    p.isHuman=p.isLocal=true;
+    hero* h=gpGame->GetHero(eHeroGem);
+    hero saved=*h;
+    h->initialize(eHeroGem);
+    h->playerOwner=0;
+    int level=gpGame->sMapHeader.m_maxHeroLevel;
+    gpGame->sMapHeader.m_maxHeroLevel=8;
+    h->experience=hero::GetExperience(7);
+    h->GiveExperience(INT_MAX,0,false);
+    check(h->experience==hero::GetExperience(8) && Era::levelNotice(h->id) && !Era::levelNotice(h->id),
+          "Cap an overflowing experience award with one notice per hero");
+    gpGame->sMapHeader.m_maxHeroLevel=level;
+    check(h->equip_artifact(eArtifactRingOfLife,eArtifactSlotRightRing) &&
+          h->add_to_backpack(eArtifactVialOfLifeblood,-1) &&
+          h->add_to_backpack(eArtifactRingOfVitality,-1),"Prepare mixed Elixir components");
+    check(Era::workArtifact(*h,0,true,false) && h->get_number_in_backpack(true)==1 &&
+          h->get_backpack(0).type==eArtifactElixirOfLife &&
+          h->get_artifact(eArtifactSlotRightRing).type==eArtifactNone,
+          "The clicked component puts the whole Elixir into the backpack");
+    check(Era::workArtifact(*h,0,true,false) && h->get_number_in_backpack(true)==3 &&
+          h->HasArtifact(eArtifactRingOfVitality) && h->HasArtifact(eArtifactRingOfLife) &&
+          h->HasArtifact(eArtifactVialOfLifeblood),"Split the packed Elixir into three packed parts");
+    check(Era::workArtifact(*h,1,true,false),"Assemble from a nonzero backpack slot");
+    h->equip_artifact(eArtifactRingOfVitality,eArtifactSlotRightRing);
+    h->equip_artifact(eArtifactRingOfVitality,eArtifactSlotLeftRing);
+    for (int i=1;i<HERO_BACKPACK_CAPACITY;++i)
+        h->add_to_backpack(eArtifactRingOfLife,-1);
+    check(!Era::workArtifact(*h,0,true,false) && h->get_number_in_backpack(true)==HERO_BACKPACK_CAPACITY &&
+          h->get_backpack(0).type==eArtifactElixirOfLife && !h->HasArtifact(eArtifactVialOfLifeblood),
+          "A full backpack and blocked ring slots leave the combination intact");
+    *h=saved;
+    p.isHuman=human;
+    p.isLocal=local;
+    giCurPlayer=player;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -4810,6 +4854,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("gem_spell_research\ngem_settings\n",checkResearch);
     if (data) testProfile("gem_town\ngem_scripts\ngem_settings\n",checkTownCommands);
     if (data) testProfile("gem_scripts\n",checkFestival);
+    if (data) testProfile("gem_fixes\n",checkRepairs);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

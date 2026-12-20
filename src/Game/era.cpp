@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_repairs.h"
 #include "era_festival.h"
 #include "era_career.h"
 #include "era_charter.h"
@@ -170,6 +171,7 @@ void endScenario()
     clearMapState();
     restoreHeroes();
     restoreNavigators();
+    classicRules(true);
     endFestival();
     restoreRoster();
     restoreTraits();
@@ -232,6 +234,7 @@ void beginScenario(bool loading)
         scenario.scenario = gpGame->sCampaign.get_scenario_id() + 1;
     }
     emit(scenario, g_rules);
+    classicRules(false);
     classTemplates(false);
     configureBalance();
     configureOptions();

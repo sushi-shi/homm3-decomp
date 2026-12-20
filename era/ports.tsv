@@ -116,7 +116,7 @@ Mods/Game Enhancement Mod/data/s/circular mobile darkness.erm	901419233affd5d6dc
 Mods/Game Enhancement Mod/data/s/gem_consts.erm	351ee7b1fd3c0bdd1c124225c49d85b3e0541086	ported	gem_core	Header only. GEM names and shared switches live in the typed library.
 Mods/Game Enhancement Mod/data/s/gem_core.erm	5f57f68a6c93a46ecd8e09153a7852287e58f8b1	ported	gem_core	Typed game hooks replace runtime patch registration. Local profiles use a single player.
 Mods/Game Enhancement Mod/data/s/gem_extra_hints.erm	1c5774442804cae11412eaac5ea732c234ec7b98	ported	gem_hints	Right-click previews use native popup dialogs with visited guards, stock and prices.
-Mods/Game Enhancement Mod/data/s/gem_fixes.erm	cbd104c14d338e824c9476b863e119ab8a69e99f	pending	-	-
+Mods/Game Enhancement Mod/data/s/gem_fixes.erm	cbd104c14d338e824c9476b863e119ab8a69e99f	partial	gem_fixes	Combination work, old map inventory and experience safety. Other repairs in progress.
 Mods/Game Enhancement Mod/data/s/gem_functions.erm	29f705234d7b09ec56857b6cc2bda17e1a07b723	ported	gem_functions	Native map, roster, time, window and guild services plus typed Luau text, math, market and town helpers. Hook and pointer APIs retired.
 Mods/Game Enhancement Mod/data/s/gem_hota.erm	4e8ada05fdc181074c13ae0b9186597b69fa7c54	ported	gem_hota	Class and sex sprites from gem_hota.pac, manual Mana Vortex.
 Mods/Game Enhancement Mod/data/s/gem_scripts.erm	219d7fbf9031fdea365af97c08a52c10e5654a2e	ported	gem_scripts	Town, hero, adventure and battle shortcuts. Optional April rules with a saved roster seed and native combat notices.

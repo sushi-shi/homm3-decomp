@@ -19,7 +19,7 @@ enum Field { ShrineDay = 1, DisableNecromancy, PrimaryCredit, CarriedCredit, Peo
              ConstructionDay, ConstructionCount, ReadSign, MessageMask, PrayerWeek, BankTimer, TrainingBaseline, CheatMode, EditorUses, TrainerState, MixedFormation, AITownVisit, AIUnsafe, AILith, CareerState, CarriedCareer, ScholarDate, NobleGrowth, PlunderedTown, OfficerUnlock, TreatedUnit, CurrentMagicWeek, PreviousStock, ChallengeChoice, NeutralCapDay, NeutralExcess, EnhancementOptions,
              MarketTeam, CampTeam, CampWeek, CampQuantity,
              ResearchLocks, ResearchPending, ResearchDay, ResearchQueue,
-             FestivalSeed, LastField };
+             FestivalSeed, LevelNotice, LastField };
 int tile(const type_point& point);
 int read(Field field, int index);
 void store(Field field, int index, int value);

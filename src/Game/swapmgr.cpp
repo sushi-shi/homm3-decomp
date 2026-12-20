@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_repairs.h"
 #include "era_machines.h"
 #include "era_gear.h"
 #include "era_input.h"
@@ -105,7 +106,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.reserve(125);
 
     const char* backgroundName =
-        gpGame->iGameType == GAME_TYPE_SOD ? "trade2.pcx" : "trade.pcx";
+        (gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()) ? "trade2.pcx" : "trade.pcx";
     Widgets.push_back(new bitmapBorder(
         0, 0, width, height, 0, backgroundName, widget::BITMAP_BORDER));
 
@@ -464,7 +465,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         275, 461, 44, 44,
         kSwapLeftArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if ((gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44,
             kSwapLeftArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
@@ -542,7 +543,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         707, 461, 44, 44,
         kSwapRightArtifactUnderlay0 + eArtifactSlotSpellbook, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if ((gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44,
             kSwapRightArtifactUnderlay0 + eArtifactSlotMisc5, "artifact.def",
@@ -603,7 +604,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         275, 461, 44, 44, kSwapRolloverLeftArtifact17, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if ((gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             46, 445, 44, 44, kSwapRolloverLeftArtifact18, "artifact.def",
             0, 0, false, 0, widget::ICON_WIDGET));
@@ -662,7 +663,7 @@ TSwapWindow::TSwapWindow(hero* heroes[])
     Widgets.push_back(new iconWidget(
         707, 461, 44, 44, kSwapRolloverRightArtifact17, "artifact.def",
         0, 0, false, 0, widget::ICON_WIDGET));
-    if (gpGame->iGameType == GAME_TYPE_SOD)
+    if ((gpGame->iGameType == GAME_TYPE_SOD || Era::expandedEquipment()))
         Widgets.push_back(new iconWidget(
             478, 445, 44, 44, kSwapRolloverRightArtifact18, "artifact.def",
             0, 0, false, 0, widget::ICON_WIDGET));
@@ -1364,7 +1365,10 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                 if (old_artifact.type == eArtifactSpellbook) {
                     NormalDialog((*GameText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                                  NORMAL_DIALOG_POPUP, -1, 28);
-                } else if (gpGame->iGameType >= GAME_TYPE_SOD) {
+                } else if (CanModHero(side) && Era::workArtifact(*ourHero,id,false,true)) {
+                    Update();
+                    DrawSwapWin();
+                } else if (gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()) {
                     int comboType =
                         akArtifactTraits[old_artifact.type].m_comboType;
                     int targetCombo =
@@ -1420,7 +1424,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
                          NORMAL_DIALOG_DEFAULT);
         } else if (old_artifact.type == eArtifactNone) {
             ourHero->equip_artifact(holding_artifact, slot);
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact.type = eArtifactNone;
             this->Update();
@@ -1429,7 +1433,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         } else if (CanModHero(side)) {
             ourHero->remove_artifact(slot);
             ourHero->equip_artifact(holding_artifact, slot);
-            if (gpGame->iGameType >= GAME_TYPE_SOD)
+            if ((gpGame->iGameType >= GAME_TYPE_SOD || Era::expandedEquipment()))
                 ourHero->offerCombinationArtifactAssembly(slot);
             holding_artifact = old_artifact;
             this->Update();
@@ -1454,7 +1458,12 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         if (old_artifact.type == eArtifactNone || !CanModHero(side))
             return;
         if (right_click) {
-            our_hero->ViewArtifact(old_artifact, right_click);
+            if (Era::workArtifact(*our_hero,id,true,true)) {
+                Update();
+                DrawSwapWin();
+            } else {
+                our_hero->ViewArtifact(old_artifact, right_click);
+            }
             return;
         }
         holding_artifact = old_artifact;
