@@ -22,10 +22,23 @@ nix run . -- /path/to/HEROES3.EXE
 
 It downloads Visual C++ 6.0 SP3 with the DirectX 7 SDK from this
 repository's [`toolchain-vc6-sp3` release](https://github.com/sushi-shi/homm3-decomp/releases/tag/toolchain-vc6-sp3),
-together with Wine, CMake and Ninja, and writes the game to
-`build/src/Game/HEROES3.EXE`. `nix develop` opens a shell with the same
-tools for working on the code. Pass `h3maped.exe` and `h3ccmped.exe` as
-second and third arguments to build the editors too.
+the compilers the original build used for the Victor and zlib libraries,
+Wine, CMake and Ninja, and writes the game to `build/src/Game/HEROES3.EXE`.
+
+Add your `h3maped.exe` and `h3ccmped.exe` to build the map editor and the
+campaign editor too, with MFC 4.2 SP3 from the same release. They are
+written to `build/src/Editor/h3maped.exe` and
+`build/src/CampaignEditor/h3ccmped.exe`:
+
+```sh
+nix run . -- /path/to/HEROES3.EXE /path/to/h3maped.exe /path/to/h3ccmped.exe
+```
+
+`nix run .#exact -- /path/to/HEROES3.EXE` builds the game the way the
+original build did ([below](#the-original-game-byte-for-byte)) into
+`build/exact/` and prints the SHA-256 of its `HEROES3.EXE`. `nix develop`
+opens a shell with the same tools, and the variables below set to the
+downloaded toolchains, for working on the code.
 
 ## Run the game
 
@@ -56,12 +69,17 @@ On Windows, run from a VC6 command prompt with the SDK on `INCLUDE` and
 
 To build the editors, set `HOMM3_H3MAPED_EXE` and `HOMM3_H3CCMPED_EXE`
 to your copies of `h3maped.exe` and `h3ccmped.exe` when configuring,
-then run `cmake --build build`. Both require MFC 4.2 SP3.
+then run `cmake --build build`. Both require MFC 4.2 SP3: on Linux, set
+`HOMM3_MSVC_OVERLAYS` to the unpacked `homm3-mfc42-sp3.tar.xz` of the
+release, whose headers and library come ahead of the toolchain's MFC.
 
 The original build compiled the Victor image library with Visual C++ 5.0
 SP3 and zlib with Visual C++ 6.0 RTM. Point `HOMM3_MSVC5_DIR` and
 `HOMM3_MSVC6_RTM_DIR` at those compilers' `VC` or `VC98` directories to
-use them (Linux only); otherwise Visual C++ 6.0 SP3 builds both.
+use them (Linux only); otherwise Visual C++ 6.0 SP3 builds both. The
+release's `homm3-toolchain-vc6-rtm.tar.xz` holds only the RTM compiler's
+`bin/`: put the SP3 toolchain's `include/`, `lib/`, `lib-rtm/` and `mfc/`
+beside it.
 
 ### The original game, byte for byte
 
@@ -69,8 +87,8 @@ On Linux, `HOMM3_REPRODUCIBLE=ON` compiles the game, Victor and zlib as
 the original build did: every source under its original path in
 `C:\Dev\Heroes 3 Exp 2` at a fixed time, in a private Wine prefix inside
 the build directory, and links at the original link time against Visual
-C++ 6.0 SP3's `MSVCRT.DLL` (6.00.8397), which decides the order of the
-imports. It needs libfaketime and both older compilers.
+C++ 6.0 SP3's `MSVCRT.DLL` (6.00.8397, in the release), which decides the
+order of the imports. It needs libfaketime and both older compilers.
 
 ```sh
 cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \
