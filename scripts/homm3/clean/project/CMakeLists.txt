@@ -3,14 +3,16 @@
 # Visual C++ 6.0 SP3 as retail was. README.md, "Building", has the details.
 #
 # Linux (Wine; cmake/vc6-wine.cmake is selected on a non-Windows host):
-#   cmake -G Ninja -S . -B build/cmake -DHOMM3_MSVC_DIR=/path/to/VC98 \
-#         -DHOMM3_GAME_EXE=/path/to/HEROES3.EXE \
-#         -DHOMM3_H3MAPED_EXE=/path/to/h3maped.exe \
-#         -DHOMM3_H3CCMPED_EXE=/path/to/h3ccmped.exe
-#   cmake --build build/cmake
+#   cmake -G Ninja -S . -B build/cmake -DHOMM3_MSVC_DIR=/path/to/VC98
+#   cmake --build build/cmake --target Heroes3
 # Windows (from a Visual C++ 6.0 command prompt, VCVARS32.BAT):
-#   cmake -G Ninja -S . -B build\cmake -DHOMM3_GAME_EXE=C:\...\HEROES3.EXE ...
-#   cmake --build build\cmake
+#   cmake -G Ninja -S . -B build\cmake
+#   cmake --build build\cmake --target Heroes3
+#
+# The targets are Heroes3, MapEditor and CampaignEditor; without --target
+# all three are built. Each program's icons, cursors and bitmaps are
+# placeholders unless its executable is given: HOMM3_GAME_EXE,
+# HOMM3_H3MAPED_EXE and HOMM3_H3CCMPED_EXE, each on its own.
 #
 # Each unit compiles with its own recovered profile (src/*/CMakeLists.txt,
 # generated from the same data as the .dsp files beside them) and each
@@ -39,7 +41,7 @@ endif()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(HOMM3_RETAIL_DIR "${CMAKE_BINARY_DIR}/retail" CACHE PATH
-    "Where tools/retail_inputs.py writes the files rebuilt from your executables")
+    "Where tools/retail_inputs.py writes the import libraries and stamps")
 option(HOMM3_CHECK_EXECUTABLES
        "Require the pinned GOG Complete 4.0 executables (size and SHA-256)" ON)
 option(HOMM3_LINK_MAP "Write a .map file beside each program" OFF)

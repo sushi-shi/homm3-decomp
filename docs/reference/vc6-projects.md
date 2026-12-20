@@ -139,8 +139,8 @@ use, the archive `include/Game`'s `va.h` and `platform.h` among others.
 scripts name are never repository files (`homm3.build.resources` rebuilds
 them from the user's executables in a temporary stage). The clean tree
 lists them where the scripts name them, which is where its
-`tools/retail_inputs.py` writes them from the user's executables (Git
-ignores them): the game's `heroes3.ico` beside `heroes3.rc`, the editors'
+`tools/retail_inputs.py` writes them from the user's executables, or as
+placeholders of the same formats without them (Git ignores them): the game's `heroes3.ico` beside `heroes3.rc`, the editors'
 files in the `res\` folder AppWizard gave an MFC project (`.\res\MapEditor.ico`
 in `Map Editor.dsp`). A fresh checkout lacks them until the script has run,
 as a project of the time listed files its checkout lacked; its README says
@@ -347,8 +347,8 @@ the programs and ResourceManager depend on, nothing names `build/` (the MFC
 SP3 overlay is the installed compiler's own MFC), each program's resource
 compiler finds the icons, bitmaps and cursors beside its script (no `# ADD
 RSC /i`) and the game's linker the vendor import libraries in
-`retail/imports/`, where the clean tree's `tools/retail_inputs.py` rebuilds
-them from the user's executables. `check --tree` also requires each
+`retail/imports/`, where the clean tree's `tools/retail_inputs.py` writes
+them from the names and hints of its `cmake/vendor-imports.tsv`. `check --tree` also requires each
 program's `Resource Files` to list exactly the files its script names. The tree's CMake files and Visual Studio solution are
 written from the same model; [clean-source.md](../tooling/clean-source.md#building-the-tree)
 describes them and what was verified. `homm3 projects check --tree DIR`
