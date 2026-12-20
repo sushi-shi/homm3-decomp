@@ -4075,12 +4075,29 @@ def specialists(vm, ref, rng, cases):
 
 
 def magic_weeks(vm, ref, rng, cases):
+    # The 2.306 OnEveryDay handler runs on a human's first Monday after
+    # day one. Extract its alternate draws and substitutions using the
+    # options actually enabled at the top of the original script.
+    source = next(p for p in ref.sources("advanced_classes") if p.name == "advanced classes skills.erm")
+    script = source.read_bytes().decode("latin1")
+    trigger = "!?FU(OnEveryDay)&i^timerOnce^=1/i^timerDay^>1/i^timerWeekDay^=1/i^timerIsAi^=0;"
+    block = script.split("!!SN:W^Magic_Week_Number^/y1;", 1)[0].rsplit(trigger, 1)
+    assert len(block) == 2 and "!!VRy1:S0R46;" in block[1]
+    assert "!#SN:W^Critical_Sorcery_Mod^/1;" in script
+    assert "!#SN:W^Reworked_Magic_Specialists_Mod^/1;" in script
+    regular, options = block[1].split("!!SN:W^Critical_Sorcery_Mod^/?y10;", 1)
+    alternates = {int(n) for n in re.findall(r"!!VRy1&y1=(\d+):S\1 R1;", regular)}
+    replace = {int(n): int(to) for n, to in re.findall(r"!!VRy1&y1=(\d+):S(\d+);", regular)}
+    specialist = options.split("!!SN:W^Reworked_Magic_Specialists_Mod^/?y10;", 1)[1]
+    disabled = re.search(r"!!VRy1\|([y\d=/]+):S0;", specialist).group(1)
+    replace.update((int(n), 0) for n in re.findall(r"y1=(\d+)", disabled))
+    assert len(alternates) == len(replace) == 7
     with vm.profile("advanced_classes"):
         for n in range(47):
             for alternate in (0,1):
                 forecast=vm.send("MagicWeek",records["MagicWeek"](roll=n,alternate=alternate))
-                w=n+int(alternate and n in (11,13,15,17,19,21,41))
-                actual={23:0,24:0,25:0,26:0,27:44,28:0,43:0}.get(w,w)
+                w=n+int(alternate and n in alternates)
+                actual=replace.get(w,w)
                 assert forecast.week==actual and forecast.text
                 e=records["Grimoire"](week=actual,area=108,strength=40)
                 e.leader.level=30

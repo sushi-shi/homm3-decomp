@@ -292,6 +292,11 @@ def play(args, preset):
                 f"Missing Village Hall income on day {day}")
         require(numbers(state, "hero0")[:4] == numbers(final, "hero0")[:4],
                 f"Hero changed or moved without orders on day {day}")
+        effect, monday = numbers(state, "magicWeek")
+        if preset == "Advanced Classes" and day == 8:
+            require(0 <= effect <= 46 and monday == day, "Missing or stale magic week")
+        else:
+            require(effect == monday == 0, f"Unexpected magic week on day {day}")
         supply = numbers(state, "town0")[3]
         require(supply == 0 if day <= 7 else supply > 0, f"Unexpected Goblin growth on day {day}")
         previous = state

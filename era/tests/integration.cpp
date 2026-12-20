@@ -2682,9 +2682,6 @@ static void testProfile(const char* modules, void (*run)())
     check(RemoveDirectoryA(dir)!=0,"release temporary rule profile");
 }
 
-// A WoG stack can enter combat even when the optional balance and GEM
-// modules are disabled. Drive army::Init and the combat decisions that
-// consume the resulting state, in addition to checking CRTRAITS.
 static void checkCrossoverArmy()
 {
     t_scenario scenario;
@@ -2710,6 +2707,9 @@ static void checkCrossoverArmy()
           "An empty campaign selection leaves the starting army fallback available");
 }
 
+// A WoG stack can enter combat even when the optional balance and GEM
+// modules are disabled. Drive army::Init and the combat decisions that
+// consume the resulting state, in addition to checking CRTRAITS.
 static void checkExpansionCombat()
 {
     checkCrossoverArmy();
@@ -4178,8 +4178,41 @@ static void checkCareer()
     *lead=old;
 }
 
+static void checkMagicMonday()
+{
+    int day = gpGame->day, week = gpGame->week, month = gpGame->month;
+    gpGame->month = gpGame->week = gpGame->day = 1;
+    char text[768] = "Growth";
+    Era::appendMagicWeek(0, text, sizeof(text));
+    gpGame->day = 7;
+    Era::appendMagicWeek(0, text, sizeof(text));
+    gpGame->week = 2;
+    gpGame->day = 1;
+    Era::appendMagicWeek(5, text, sizeof(text));
+    check(!strcmp(text, "Growth") && !Era::read(Era::CurrentMagicWeek, 1),
+          "Magic weeks skip the opening day, weekdays and computer turns");
+    Era::appendMagicWeek(0, text, sizeof(text));
+    check(strstr(text, "Growth\n\n{Week of Magic}") == text &&
+          Era::read(Era::CurrentMagicWeek, 1) == 8,
+          "The human's Monday combines growth and magic in the same announcement");
+    Era::store(Era::CurrentMagicWeek, 0, 0);
+    SRand(2306);
+    int expected = SRandom(0, 32767);
+    SRand(2306);
+    strcpy(text, "Growth");
+    Era::appendMagicWeek(0, text, sizeof(text));
+    check(!strcmp(text, "Growth") && !Era::read(Era::CurrentMagicWeek, 0)
+          && SRandom(0, 32767) == expected,
+          "Re-entering the human turn cannot reroll a week without an effect");
+    Era::store(Era::CurrentMagicWeek, 1, 0);
+    gpGame->day = day;
+    gpGame->week = week;
+    gpGame->month = month;
+}
+
 static void checkGrimoire()
 {
+    checkMagicMonday();
     hero* caster=gpGame->GetHero(9);
     hero old=*caster;
     caster->initialize(9);

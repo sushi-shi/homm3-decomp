@@ -636,15 +636,6 @@ void newDay()
             }
         }
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1) {
-        if (handles(onMagicWeek)) {
-            MagicWeek e={SRandom(0,46),SRandom(0,1),read(CurrentMagicWeek,0)};
-            MagicWeekResult r={0};
-            if (emit(e,r)) {
-                store(CurrentMagicWeek,0,r.week);
-                if (r.text[0] && gpWindowManager)
-                    NormalDialog(r.text,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
-            }
-        }
         growGuards();
         focusAI();
         if (handles(onCityCapacity))

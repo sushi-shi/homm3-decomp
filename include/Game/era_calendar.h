@@ -16,6 +16,7 @@ void populateWeek();
 int refugee(int fallback);
 int production(int resource, int amount);
 bool weekMessage(char* text);
+void appendMagicWeek(int player, char* text, unsigned capacity);
 void revealWeek(int player);
 void inspectHero(hero* subject);
 void moveWanderers();

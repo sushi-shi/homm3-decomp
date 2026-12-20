@@ -226,6 +226,31 @@ bool weekMessage(char* text)
     return true;
 }
 
+// Advanced Classes rolls once on the human's Monday. The global new
+// day still has the last computer's view and the previous date on screen.
+// Keep the turn alongside the effect because zero is also a valid week.
+void appendMagicWeek(int player, char* text, unsigned capacity)
+{
+    if (!handles(onMagicWeek) || !gpGame->IsLocalHuman(player) || gpGame->day != 1)
+        return;
+    int turn = gpGame->get_current_turn();
+    if (turn <= 1 || read(CurrentMagicWeek, 1) == turn)
+        return;
+    MagicWeek e = {SRandom(0, 46), SRandom(0, 1), read(CurrentMagicWeek, 0)};
+    MagicWeekResult r = {0};
+    if (!emit(e, r))
+        return;
+    store(CurrentMagicWeek, 0, r.week);
+    store(CurrentMagicWeek, 1, turn);
+    if (!r.text[0])
+        return;
+    unsigned length = strlen(text);
+    if (length + 3 + strlen(r.text) <= capacity)
+        sprintf(text + length, "\n\n%s", r.text);
+    else if (gpWindowManager)
+        NormalDialog(r.text, NORMAL_DIALOG_DEFAULT);
+}
+
 static bool openGround(const NewmapCell& c)
 {
     return c.GroundSet < eTerrainWater && c.Passable && !c.IsBlocked && !c.is_trigger && c.type == NOTHING;

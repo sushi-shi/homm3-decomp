@@ -8551,6 +8551,7 @@ void game::DoNewTurn()
                 }
             }
 
+            Era::appendMagicWeek(giCurPlayer, gText, sizeof(gText));
             TurnOffAIMusic();
             launch_sample(cSample, CALENDAR_SAMPLE_TIMEOUT_MS);
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);

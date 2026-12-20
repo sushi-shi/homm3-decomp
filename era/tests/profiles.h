@@ -333,6 +333,8 @@ static bool inspectSave(const char* slot)
     if (ok) {
         printf("date=%d,%d,%d\nplayer=%d\nadvanced=%d\n",
                gpGame->month, gpGame->week, gpGame->day, giCurPlayer, Era::advancedClasses());
+        printf("magicWeek=%d,%d\n", Era::read(Era::CurrentMagicWeek, 0),
+               Era::read(Era::CurrentMagicWeek, 1));
         printf("stock=");
         for (int i = 0; i < NUM_RESOURCES; ++i)
             printf("%s%ld", i ? "," : "", gpCurPlayer->resources[i]);
