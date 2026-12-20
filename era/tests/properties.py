@@ -2967,6 +2967,48 @@ def war_machines(vm,ref,rng,cases):
                     assert (r.stock,r.maximum)==(stock,min(stock,e.gold//1500))
 
 
+def guilds_and_cards(vm,ref,rng,cases):
+    script=ref.script("wog_freelancers")
+    divisor=int(re.search(r"VRy7:Sy5 \*y3 :(\d+)",script)[1])
+    with vm.profile("wog_freelancers","wog_tavern_gambling"):
+        for i in range(cases):
+            e=records["Contracts"]()
+            e.units[:]=[rng.randrange(2) for _ in range(197)]
+            e.roll[:]=[rng.randrange(65536) for _ in range(6)]
+            units=vm.send("Contracts",e).offers[:]
+            assert len(set(units))==6 and all(e.units[u] and
+                u not in (122,124,126,128) and not (145<=u<150 or 160<=u<=163 or 174<=u<=191) for u in units)
+            f=records["Freelancers"](unit=units[0],tier=rng.randrange(7),day=rng.randint(1,365),
+                                     price=rng.randrange(20000))
+            r=vm.send("Freelancers",f)
+            n=max(1,min(4095,(7-f.tier)**2*f.day//2))
+            assert (r.count,r.cost,r.delay)==(n,f.price*n//divisor,2)
+            e=records["CardGame"](day=9,last=5,score=rng.randrange(14),players=rng.randint(2,5),
+                luck=rng.randint(-3,3),skill=rng.randrange(4),trinkets=rng.randrange(5),
+                hourglass=rng.randrange(2),fortune=1,air=rng.randrange(4),mana=rng.randrange(10),
+                gold=rng.randrange(5001),movement=rng.randrange(250,800),cast=rng.randrange(2),
+                high=rng.randrange(2),roll=rng.randint(1,100),extra=rng.randint(0,50),prize=rng.randint(100,108))
+            before=vm.send("CardGame",e,prize=-1)
+            assert before.score==e.score-2 and not before.spent and before.last==9
+            assert bool(before.allow)==(e.movement>=300 and e.score<12)
+            e.deal=1
+            r=vm.send("CardGame",e,prize=-1)
+            bet=e.players*(1000 if e.high else 100)
+            if not before.allow or e.gold<bet:
+                assert not r.spent and not r.gold
+                continue
+            luck=e.luck+e.skill+e.trinkets
+            if e.cast and e.mana>=(5 if e.air else 7):
+                luck+=max(1,e.air)
+            result=e.roll+(0 if e.hourglass else 7*luck)
+            delta= -bet if result<=30 else -bet//2 if result<=60 else 0 if result<=75 else bet if result<=95 else 2*bet
+            assert (r.gold,r.spent,r.prize)==(delta,4,e.prize if result>95 else -1)
+            assert bool(r.fight)==(result>100 and result+e.extra>140)
+        for days,friend,active,near,want in [(1,0,1,1,0),(0,0,1,0,1),(0,0,1,1,2),(0,0,0,1,3),(1,1,1,0,4)]:
+            p=records["Pursuit"](remaining=days,allied=friend,active=active,reached=near)
+            assert vm.send("Pursuit",p).action==want
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3043,6 +3085,7 @@ def main():
         monster_perks(vm, ref, rng, args.cases)
         hero_specialization(vm,ref,rng,args.cases)
         war_machines(vm,ref,rng,args.cases)
+        guilds_and_cards(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

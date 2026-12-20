@@ -3638,7 +3638,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case FREELANCERS_GUILD:
         if (!human_player)
             break;
-        DoFreelancersGuild(current_hero);
+        if (!Era::freelancers(current_hero,point))
+            DoFreelancersGuild(current_hero);
         break;
     case QUEST_GUARD: {
         type_quest_guard& questGuard = map->m_questGuardList[cell->extraInfo];
@@ -3799,6 +3800,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         DoEventMine(cell, current_hero, point, human_player);
         break;
     case MONSTER:
+        if (Era::dismissBand(current_hero,cell,point,human_player))
+            break;
         DoEventWanderingMonster(cell, current_hero, point, human_player);
         break;
     case MYSTICAL_GARDEN:
@@ -4002,7 +4005,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(true);
-        DoMapTavern(point);
+        if (Era::cardsAtTavern(current_hero))
+            DoMapTavern(point);
         advWindow->UpdateHeroLocators(-1, true, true);
         break;
     case TEMPLE:

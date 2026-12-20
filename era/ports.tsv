@@ -198,7 +198,7 @@ Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69
 Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	pending	-	-
 Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
 Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	pending	-	-
-Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	pending	-	-
+Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	ported	wog_freelancers	-
 Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	ported	wog_week_of_monsters	Four-phase calendar with optional placement and up to 48 wandering groups.
 Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-
 Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	ported	wog_random_hero	-
@@ -207,7 +207,7 @@ Mods/WoG Scripts/Data/s/61 wog - potion fountains.erm	fa1223cff0bb3fc5e7ac616547
 Mods/WoG Scripts/Data/s/62 wog - battle academy.erm	bf0e82038764ca6da628b46ab035b85bf06df2b0	ported	wog_battle_academy	Uses the configured skill limit.
 Mods/WoG Scripts/Data/s/63 wog - mysterious creature dwelling.erm	87d260e71f7df389a9fc417bbb14b7b10adef8fe	ported	wog_mysterious_dwelling	Checks room for the entire purchase before collecting gold.
 Mods/WoG Scripts/Data/s/64 wog - altar of transformation.erm	ad032e95468f610896617d7dbb71a73e8b174108	ported	wog_transformation_altar	-
-Mods/WoG Scripts/Data/s/65 wog - tavern gambling game.erm	d0719d477d5c08bef919f7b072904d8567a9995b	pending	-	-
+Mods/WoG Scripts/Data/s/65 wog - tavern gambling game.erm	d0719d477d5c08bef919f7b072904d8567a9995b	ported	wog_tavern_gambling	-
 Mods/WoG Scripts/Data/s/66 wog - living skull.erm	7b52841f7b575e277f8767cbc585d998edd1d029	ported	wog_living_skull	-
 Mods/WoG Scripts/Data/s/67 wog - palace of dreams.erm	4f12aad046bf77d75cba5f4f2e9932b5a802d3db	ported	wog_palace_of_dreams	-
 Mods/WoG Scripts/Data/s/68 wog - magic mushrooms.erm	96d0579521c1556d1ab99406a6204b21a8b1b5b0	ported	wog_magic_mushrooms	Uses free skill slots and restores original mastery on Monday.

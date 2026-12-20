@@ -19,6 +19,11 @@
 #include "era_landmarks.h"
 #include "era_night.h"
 #include "era_ranks.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "path.h"
+#include "advmgr.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -27,6 +32,104 @@
 #include <string.h>
 
 namespace Era {
+static bool askCards(const char* body)
+{
+    NormalDialog(body,NORMAL_DIALOG_YESNO,-1,-1,-1,0,-1,0,-1,0,-1,0);
+    return gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT;
+}
+
+static void deal(hero* h)
+{
+    CardGame e = {gpGame->get_current_turn(),read(TavernDate,h->id),read(TavernScore,h->id),
+                  Random(2,5),h->luckBonus,h->SSLevel[eSecSkillLuck]};
+    for (int id=45; id<=48; ++id)
+        if (h->IsWieldingArtifact(TArtifact(id))) ++e.trinkets;
+    if (h->IsWieldingArtifact(TArtifact(108))) e.trinkets+=3;
+    e.hourglass = h->IsWieldingArtifact(eArtifactHourglassOfTheEvilHour);
+    e.fortune = h->is_in_spellbook(eSpellFortune) || h->SpellIsAvailable(eSpellFortune);
+    e.air = h->SSLevel[eSecSkillSchoolOfAirMagic];
+    e.mana = h->mana;
+    long& gold = gpGame->player[h->playerOwner].resources[GOLD];
+    e.gold = gold;
+    e.movement = h->currMobility;
+    e.roll = Random(1,100);
+    e.extra = Random(0,50);
+    e.prize = Random(100,108);
+    CardGameResult r = {0};
+    r.prize = -1;
+    if (!emit(e,r))
+        return;
+    store(TavernDate,h->id,r.last);
+    store(TavernScore,h->id,r.score);
+    if (!r.allow) {
+        NormalDialog(r.result,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        return;
+    }
+    char text[400];
+    sprintf(text,"%d players are starting a card game. Join them?",e.players);
+    if (!askCards(text))
+        return;
+    if (r.cost && h->mana>=r.cost) {
+        sprintf(text,"Spend %d mana to cast Fortune?",r.cost);
+        if (askCards(text)) {
+            h->mana -= r.cost;
+            e.cast = true;
+        }
+    }
+    if (!emit(e,r))
+        return;
+    if (e.gold<r.low) {
+        NormalDialog(r.result,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+        return;
+    }
+    char low[60], high[60];
+    sprintf(low,"Bet %d gold",r.low);
+    sprintf(high,"Bet %d gold",r.high);
+    const char* choices[] = {low,high};
+    sprintf(text,"Luck %+d. Choose a stake.",r.luck);
+    int index = choose(text,choices,e.gold<r.high ? 1 : 2);
+    if (index<0)
+        return;
+    e.high = index==1;
+    e.deal = true;
+    r.prize = -1;
+    if (!emit(e,r) || r.spent>h->currMobility || r.gold<-gold || !r.spent)
+        return;
+    store(TavernScore,h->id,r.score);
+    store(TavernDate,h->id,r.last);
+    h->currMobility-=r.spent;
+    h->luckBonus=0;
+    NormalDialog(r.result,NORMAL_DIALOG_DEFAULT,-1,-1,GOLD,r.gold,
+                 r.prize>=0 ? RES_ARTIFACT : -1,r.prize,-1,0,-1,0);
+    int unit = -1;
+    if (r.fight) {
+        unit = Random(0,144);
+        if (!unitAvailable(unit))
+            unit = Random(0,121);
+        sprintf(text,"Accused of cheating! Fight %d %s to keep the winnings?",e.players,
+                akCreatureTypeTraits[unit].m_plural_name);
+        if (!askCards(text))
+            return;
+    }
+    gold = r.gold>INT_MAX-gold ? INT_MAX : gold+r.gold;
+    if (r.prize>=0)
+        h->GiveArtifact(TArtifact(r.prize),true,true);
+    if (unit>=0) {
+        armyGroup enemies;
+        enemies.Initialize();
+        enemies.Add(unit,e.players,0);
+        gpAdvManager->DoCombat(h->get_location(),h,&h->heroArmy,-1,NULL,NULL,&enemies,-1,true,false);
+    }
+}
+
+bool cardsAtTavern(hero* h)
+{
+    if (!handles(onCardGame) || !h || unsigned(h->playerOwner)>=8 || unsigned(h->id)>=kNumHeroes)
+        return true;
+    deal(h);
+    return unsigned(h->playerOwner)<8 && askCards("Look around the tavern?");
+}
+
 
 void relations(hero* who, bool announce)
 {

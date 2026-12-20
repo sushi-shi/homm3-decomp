@@ -2,7 +2,9 @@
 #define HOMM3_ERA_PARTY_H
 
 class hero;
+struct type_point;
 namespace Era {
+bool cardsAtTavern(hero* h);
 void relations(hero* who, bool announce);
 class Cards {
     hero* m_who;

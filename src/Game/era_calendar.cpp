@@ -19,6 +19,12 @@
 #include "era_calendar.h"
 #include "sskilltraits.h"
 #include "spelldefs.h"
+#include "army.h"
+#include "cmbtmgr.h"
+#include "combatwindow.h"
+#include "path.h"
+#include "advmgr.h"
+#include "era_bank.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -234,6 +240,343 @@ static int wanderSlot()
     return -1;
 }
 
+// Only cells immediately adjacent to the old and new anchor can
+// change their monster interception mask.
+//    ...   ...       ...   ...
+//    .M. > ...   ->  ...   .M.
+//    ...   ...       ...   ...
+static void updateGuarded(const type_point& point)
+{
+    if (!gpAdvManager)
+        return;
+    type_point excluded(255,255,255), monster;
+    for (int dy=-1; dy<=1; ++dy)
+        for (int dx=-1; dx<=1; ++dx) {
+            type_point p(point.x+dx,point.y+dy,point.z);
+            if (p.x<0 || p.x>=MAP_WIDTH || p.y<0 || p.y>=MAP_HEIGHT)
+                continue;
+            unsigned short& bits = *GetMapExtraPtr(p.x,p.y,p.z);
+            if (gpAdvManager->FindAdjacentMonster(p,monster,excluded))
+                bits |= MAP_EXTRA_MONSTER;
+            else
+                bits &= ~MAP_EXTRA_MONSTER;
+        }
+}
+
+static void releaseBand(int i)
+{
+    store(WanderingTroops,i,0);
+    for (int j=0; j<5; ++j)
+        store(HiredBand,i*5+j,0);
+}
+
+static bool roster()
+{
+    int week = (gpGame->get_current_turn()-1)/7+1;
+    if (read(ContractsWeek,0)==week)
+        return true;
+    Contracts e = {0};
+    for (int u=0; u<kNumCreatureAndSiegeWeaponTypes; ++u)
+        e.units[u] = unitAvailable(u) && hasTemplate(MONSTER,u);
+    ContractsResult r;
+    for (int i=0; i<6; ++i) {
+        e.roll[i] = Random(0,65535);
+        r.offers[i] = -1;
+    }
+    if (!emit(e,r))
+        return false;
+    store(ContractsWeek,0,week);
+    for (i=0; i<6; ++i)
+        store(OfferedBand,i,r.offers[i]+1);
+    return true;
+}
+
+static int quote(int index, FreelancersResult& result)
+{
+    int u = read(OfferedBand,index)-1;
+    if (!unitAvailable(u) || !hasTemplate(MONSTER,u))
+        return -1;
+    Freelancers e = {u,creatureTable[u].level,gpGame->get_current_turn(),creatureTable[u].cost[GOLD]};
+    memset(&result,0,sizeof(result));
+    return emit(e,result) && result.count>0 ? u : -1;
+}
+
+// Hired companies assemble southwest of the guild entrance G.
+//   . G .
+//   H . .
+bool hireBand(hero* h, const type_point& point, int offer, int owner, int target)
+{
+    int slot = wanderSlot();
+    if (!h || slot<0 || unsigned(h->playerOwner)>=8 || unsigned(owner)>=8 ||
+        gpGame->playerDead[owner] || gpGame->OnSameTeam(owner,h->playerOwner) ||
+        (target!=-1 && (unsigned(target)>=kNumHeroes || gpGame->GetHero(target)->playerOwner!=owner)) ||
+        unsigned(offer)>=6 || point.x<1 || point.y+1>=MAP_HEIGHT)
+        return false;
+    type_point p(point.x-1,point.y+1,point.z);
+    NewmapCell* c = gpGame->get_cell(p);
+    if (!openGround(*c) || read(NightEvents,tile(p)*8))
+        return false;
+    long& gold = gpGame->player[h->playerOwner].resources[GOLD];
+    FreelancersResult r;
+    int u = quote(offer,r);
+    if (u<0 || r.cost>gold)
+        return false;
+    ExtraInfoUnion data;
+    data.extraInfo = 0;
+    data.monster_info.qty = r.count;
+    data.monster_info.never_flee = 1;
+    data.monster_info.dont_grow = 1;
+    data.monster_info.disposition = 10;
+    gpGame->InsertObject(p.x,p.y,p.z,MONSTER,u,data.extraInfo);
+    if (c->type!=MONSTER || c->object_type_index<0)
+        return false;
+    store(WanderingTroops,slot,c->object_type_index+1);
+    store(HiredBand,slot*5,h->playerOwner+1);
+    store(HiredBand,slot*5+1,owner+1);
+    store(HiredBand,slot*5+2,target+1);
+    store(HiredBand,slot*5+3,gpGame->get_current_turn()+r.delay);
+    store(HiredBand,slot*5+4,0);
+    store(OfferedBand,offer,0);
+    gold -= r.cost;
+    updateGuarded(p);
+    return true;
+}
+
+static void guildNotice(const char* body)
+{
+    NormalDialog(body,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+}
+
+static bool opponent(hero* h, int owner)
+{
+    return unsigned(owner)<8 && !gpGame->playerDead[owner] && !gpGame->OnSameTeam(h->playerOwner,owner);
+}
+
+bool freelancers(hero* h, const type_point& point)
+{
+    if (!handles(onContracts) || !h)
+        return false;
+    const char* choices[8] = {"Sell creatures","Hire a company"};
+    int answer = choose("Freelancers' Guild",choices,2);
+    if (answer!=1)
+        return answer!=0;
+    char labels[6][128];
+    int ids[8], n=0;
+    if (roster())
+        for (int i=0; i<6; ++i) {
+            FreelancersResult r;
+            int u = quote(i,r);
+            if (u<0)
+                continue;
+            sprintf(labels[n],"%d %.60s  (%d gold)",r.count,
+                    r.count==1 ? creatureTable[u].m_name : creatureTable[u].m_plural_name,r.cost);
+            ids[n] = i;
+            choices[n] = labels[n];
+            ++n;
+        }
+    if (!n || wanderSlot()<0) {
+        guildNotice("No companies are available this week.");
+        return true;
+    }
+    int selected = choose("Which company will you hire?",choices,n);
+    if (selected<0)
+        return true;
+    int offer = ids[selected];
+    const char* modes[] = {"Specific hero","Enemy faction"};
+    int kind = choose("Who should they hunt?",modes,2);
+    int target=-1, owner=-1;
+    if (kind==0) {
+        char name[64];
+        if (!textInput("Freelancers","Enemy hero name or number",name,sizeof(name)) || !*name)
+            return true;
+        char* end;
+        long number = strtol(name,&end,10);
+        for (int i=0; i<kNumHeroes; ++i) {
+            hero* enemy = gpGame->GetHero(i);
+            if (enemy->id==i && opponent(h,enemy->playerOwner) &&
+                ((!*end && number==i) || !_stricmp(name,enemy->name))) {
+                target = i;
+                owner = enemy->playerOwner;
+                break;
+            }
+        }
+        if (target<0) {
+            guildNotice("That hero is not an active opponent.");
+            return true;
+        }
+    } else if (kind==1) {
+        static const char* colors[] = {"Red","Blue","Tan","Green","Orange","Purple","Teal","Pink"};
+        n = 0;
+        for (int i=0; i<8; ++i)
+            if (opponent(h,i)) {
+                ids[n] = i;
+                choices[n++] = colors[i];
+            }
+        if (!n)
+            return true;
+        int choice = choose("Select the opposing player.",choices,n);
+        if (choice<0)
+            return true;
+        owner = ids[choice];
+    } else
+        return true;
+    if (!hireBand(h,point,offer,owner,target))
+        guildNotice("Check your gold and leave the tile southwest of the guild open.");
+    return true;
+}
+
+bool dismissBand(hero* h, NewmapCell* cell, const type_point& point, bool human)
+{
+    if (!handles(onPursuit) || !h)
+        return false;
+    for (int slot=0; slot<48; ++slot) {
+        if (read(WanderingTroops,slot)!=cell->object_type_index+1)
+            continue;
+        int employer = read(HiredBand,slot*5)-1;
+        int owner = read(HiredBand,slot*5+1)-1;
+        if (unsigned(employer)>=8 || unsigned(owner)>=8)
+            continue;
+        Pursuit e = {0,gpGame->OnSameTeam(h->playerOwner,employer),!gpGame->playerDead[owner],false};
+        PursuitResult r = {0};
+        if (!emit(e,r) || r.action!=4)
+            return false;
+        if (human)
+            guildNotice("The company recognizes its employers and disbands.");
+        releaseBand(slot);
+        gpAdvManager->EraseObj(cell,point,true);
+        return true;
+    }
+    return false;
+}
+
+static int distanceTo(const type_point& p, const type_point& q)
+{
+    int dx = abs(p.x-q.x), dy = abs(p.y-q.y);
+    return p.z!=q.z ? INT_MAX : dx>dy ? dx : dy;
+}
+
+// Breadth first search over the land component. The eight neighbors of
+// the target are acceptable destinations. If water cuts it off, approach
+// the nearest reachable point without taking a gate or portal.
+static type_point nextStep(const type_point& from, const type_point& to)
+{
+    int start = from.y*MAP_WIDTH+from.x;
+    std::vector<int> queue;
+    std::vector<int> first(MAP_WIDTH*MAP_HEIGHT,-1);
+    queue.push_back(start);
+    first[start] = start;
+    int best=start, distance=distanceTo(from,to);
+    for (int i=0; i<queue.size() && distance>1; ++i) {
+        int at = queue[i];
+        for (int dy=-1; dy<=1; ++dy)
+            for (int dx=-1; dx<=1; ++dx) {
+                int x = at%MAP_WIDTH+dx, y = at/MAP_WIDTH+dy;
+                if (x<0 || x>=MAP_WIDTH || y<0 || y>=MAP_HEIGHT)
+                    continue;
+                int next = y*MAP_WIDTH+x;
+                type_point p(x,y,from.z);
+                if (first[next]>=0 || !openGround(*gpGame->get_cell(p)) || read(NightEvents,tile(p)*8))
+                    continue;
+                first[next] = at==start ? next : first[at];
+                queue.push_back(next);
+                int d = distanceTo(p,to);
+                if (d<distance) {
+                    best = next;
+                    distance = d;
+                }
+            }
+    }
+    return type_point(first[best]%MAP_WIDTH,first[best]/MAP_WIDTH,from.z);
+}
+
+void pursueBands(int player)
+{
+    if (!handles(onPursuit) || unsigned(player)>=8)
+        return;
+    int day = gpGame->get_current_turn();
+    NewfullMap& map = gpGame->worldMap;
+    for (int slot=0; slot<48; ++slot) {
+        int key = slot*5;
+        int owner = read(HiredBand,key+1)-1;
+        int id = read(WanderingTroops,slot)-1;
+        if (!read(HiredBand,key) || id<0)
+            continue;
+        if (unsigned(owner)>=8 || gpGame->playerDead[owner] || id>=map.Objects.size()) {
+            releaseBand(slot);
+            continue;
+        }
+        if (owner!=player || read(HiredBand,key+4)==day)
+            continue;
+        const CObject& object = map.Objects[id];
+        type_point p(object.x,object.y,object.z);
+        NewmapCell* c = gpGame->get_cell(p);
+        if (c->type!=MONSTER || c->object_type_index!=id || !c->monster_info.qty) {
+            releaseBand(slot);
+            continue;
+        }
+        int marked = read(HiredBand,key+2)-1;
+        if (unsigned(marked)<kNumHeroes && gpGame->GetHero(marked)->playerOwner!=owner) {
+            marked = -1;
+            store(HiredBand,key+2,0);
+        }
+        hero* target = NULL;
+        type_point to = p;
+        int distance = INT_MAX;
+        for (int i=0; i<kNumHeroes; ++i) {
+            hero* h = gpGame->GetHero(i);
+            if (h->playerOwner!=player || h->id!=i || (marked>=0 && marked!=i) || !h->get_location().is_valid())
+                continue;
+            int d = distanceTo(p,h->get_location());
+            if (d<distance) {
+                target = h;
+                to = h->get_location();
+                distance = d;
+            }
+        }
+        if (!target && marked<0)
+            for (i=0; i<gpGame->townPool.size(); ++i) {
+                town& t = gpGame->townPool[i];
+                int d = distanceTo(p,t.get_location());
+                if (t.playerOwner==player && d<distance) {
+                    to = t.get_location();
+                    distance = d;
+                }
+            }
+        if (distance==INT_MAX)
+            continue;
+        Pursuit e = {read(HiredBand,key+3)-day,false,true,target && distance<=1};
+        PursuitResult r = {0};
+        if (!emit(e,r))
+            continue;
+        store(HiredBand,key+4,day);
+        if (r.action==1 && distance>1) {
+            type_point next = nextStep(p,to);
+            if (!(p==next)) {
+                moveMonster(id,c->extraInfo,next);
+                updateGuarded(p);
+                updateGuarded(next);
+            }
+        } else if (r.action==2 && target && gpAdvManager) {
+            armyGroup band;
+            band.Initialize();
+            band.Add(c->objectIndex,c->monster_info.qty,0);
+            store(HiredBand,key+2,0);
+            int winner = gpAdvManager->DoCombat(p,target,&target->heroArmy,-1,NULL,NULL,&band,-1,true,false);
+            int left = 0;
+            for (i=0; i<7; ++i)
+                if (band.armies[i]==c->objectIndex)
+                    left += band.numTroops[i];
+            if (winner!=COMBAT_WINNER_RIGHT || left<1) {
+                releaseBand(slot);
+                gpAdvManager->EraseObj(c,p,true);
+            } else {
+                c->monster_info.qty = left>4095 ? 4095 : left;
+                map.Objects[id].extraInfo=c->extraInfo;
+            }
+        }
+    }
+}
+
 void populateWeek()
 {
     if (!weekly() || !s_effect.placements || s_effect.minimum > s_effect.maximum || !s_effect.minimum)
@@ -262,8 +605,10 @@ void populateWeek()
                 if (cell->type != kind || cell->object_type_index < 0)
                     continue;
                 int id = cell->object_type_index;
-                if (slot >= 0)
+                if (slot >= 0) {
+                    releaseBand(slot);
                     store(WanderingTroops,slot,id+1);
+                }
                 if (s_effect.banner && kind == MONSTER && !Random(0,9))
                     store(WanderingTroops,id+48,1);
             }
@@ -271,7 +616,7 @@ void populateWeek()
 
 void moveWanderers()
 {
-    if (!weekly())
+    if (!weekly() && !handles(onPursuit))
         return;
     NewfullMap& map = gpGame->worldMap;
     for (int i = 0; i < 48; ++i) {
@@ -279,16 +624,18 @@ void moveWanderers()
         if (id < 0)
             continue;
         if (id >= map.Objects.size()) {
-            store(WanderingTroops,i,0);
+            releaseBand(i);
             continue;
         }
         CObject& object = map.Objects[id];
         type_point p(object.x,object.y,object.z);
         NewmapCell* cell = gpGame->get_cell(p);
         if (cell->object_type_index != id || cell->type != MONSTER || !cell->monster_info.qty) {
-            store(WanderingTroops,i,0);
+            releaseBand(i);
             continue;
         }
+        if (!weekly() || read(HiredBand,i*5))
+            continue;
         type_point valid[8];
         int n = 0;
         for (int dy = -1; dy <= 1; ++dy)
@@ -299,8 +646,12 @@ void moveWanderers()
                 if (openGround(*gpGame->get_cell(pos)) && !read(NightEvents,tile(pos)*8))
                     valid[n++] = pos;
             }
-        if (n)
-            moveMonster(id,cell->extraInfo,valid[Random(0,n-1)]);
+        if (n) {
+            type_point next = valid[Random(0,n-1)];
+            moveMonster(id,cell->extraInfo,next);
+            updateGuarded(p);
+            updateGuarded(next);
+        }
     }
 }
 

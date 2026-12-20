@@ -920,6 +920,60 @@ static void checkSites()
     Era::seedSite(oldSite, center);
     check(oldSite->type == COVER_OF_DARKNESS && map.Objects[shop].get_trigger() == center,
           "replace cartographer at the same entrance");
+    if (Era::hasTemplate(MONSTER,0)) {
+        CObjectType& shape = *map.get_type(MONSTER,0);
+        shape.Width = shape.Height = 1;
+        unsigned trigger = CObjectType::_getBitPos(0,0);
+        shape.PlacementMask.set(trigger);
+        shape.PassableMask.reset(trigger);
+        shape.TriggerMask.reset();
+        shape.TriggerMask.set(trigger);
+        map.ObjectTypes.push_back(shape);
+        map.Sprites.push_back(&blank);
+        map.set_base_type_ids();
+        hero* enemy = gpGame->GetHero(eHeroKyrre);
+        hero saved = *enemy;
+        enemy->id = eHeroKyrre;
+        enemy->playerOwner = 0;
+        enemy->mapX = 12;
+        enemy->mapY = 28;
+        enemy->mapZ = 0;
+        gpGame->sMapHeader.teamInfo[0] = 0;
+        gpGame->sMapHeader.teamInfo[5] = 1;
+        int day = gpGame->day;
+        gpGame->day = 1;
+        gold = 100000;
+        Era::store(Era::OfferedBand,0,1);
+        for (int x=4; x<=12; ++x) {
+            NewmapCell* path = map.cell(x,28,0);
+            path->type = NOTHING;
+            path->is_trigger = false;
+            path->Passable = true;
+            path->IsBlocked = false;
+            path->GroundSet = eTerrainGrass;
+        }
+        hero employer = *gpGame->GetHero(eHeroLoynis);
+        employer.playerOwner = 5;
+        bool sent = Era::hireBand(&employer,type_point(5,27,0),0,0,eHeroKyrre);
+        int hired = Era::read(Era::WanderingTroops,0)-1;
+        check(sent && hired>=0 && gold<100000 && !Era::read(Era::OfferedBand,0),
+              "hire a company in the open cell southwest of a guild");
+        if (sent && hired>=0) {
+            gpGame->day = 2;
+            Era::pursueBands(0);
+            check(map.Objects[hired].x==4,"a hired company waits until the second day after hire");
+            gpGame->day = 3;
+            Era::pursueBands(0);
+            Era::pursueBands(0);
+            check(map.Objects[hired].x==5 && map.cell(4,28,0)->type!=MONSTER,
+                  "hunt moves one cell per day and lifts the old footprint");
+        }
+        *enemy = saved;
+        gpGame->day = day;
+        gold = initial;
+        gpGame->sMapHeader.teamInfo[0] = original[0];
+        gpGame->sMapHeader.teamInfo[5] = original[5];
+    } else check(false,"monster template available");
     map.Sprites.clear();
     if (cell->type != SCHOLAR)
         return;

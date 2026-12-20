@@ -6219,6 +6219,7 @@ void game::NextPlayer()
     Era::mithrilMorning(giCurPlayer);
     Era::monsterMorning(giCurPlayer);
     Era::machineDay(giCurPlayer);
+    Era::pursueBands(giCurPlayer);
     Era::dawn(giCurPlayer);
     Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);

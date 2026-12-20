@@ -3616,6 +3616,76 @@ export type TentPowerResult = {
     step: number,
 }
 
+export type CardGame = {
+    read day: number,
+    read last: number,
+    read score: number,
+    read players: number,
+    read luck: number,
+    read skill: number,
+    read trinkets: number,
+    read hourglass: boolean,
+    read fortune: boolean,
+    read air: number,
+    read mana: number,
+    read gold: number,
+    read movement: number,
+    read cast: boolean,
+    read high: boolean,
+    read roll: number,
+    read extra: number,
+    read prize: number,
+    read deal: boolean,
+}
+
+export type CardGameResult = {
+    allow: boolean,
+    low: number,
+    high: number,
+    cost: number,
+    luck: number,
+    score: number,
+    last: number,
+    gold: number,
+    prize: number,
+    fight: boolean,
+    spent: number,
+    result: string,
+}
+
+export type Contracts = {
+    read units: { read [number]: boolean },
+    read roll: { read [number]: number },
+}
+
+export type ContractsResult = {
+    offers: { [number]: number },
+}
+
+export type Freelancers = {
+    read unit: number,
+    read tier: number,
+    read day: number,
+    read price: number,
+}
+
+export type FreelancersResult = {
+    count: number,
+    cost: number,
+    delay: number,
+}
+
+export type Pursuit = {
+    read remaining: number,
+    read allied: boolean,
+    read active: boolean,
+    read reached: boolean,
+}
+
+export type PursuitResult = {
+    action: "stay" | "move" | "attack" | "release" | "dismiss",
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3824,6 +3894,10 @@ export type Handlers = {
     onWorkshop: ((event: Workshop, result: WorkshopResult, setting: number) -> ())?,
     onMachineStack: ((event: MachineStack, result: MachineStackResult, setting: number) -> ())?,
     onTentPower: ((event: TentPower, result: TentPowerResult, setting: number) -> ())?,
+    onCardGame: ((event: CardGame, result: CardGameResult, setting: number) -> ())?,
+    onContracts: ((event: Contracts, result: ContractsResult, setting: number) -> ())?,
+    onFreelancers: ((event: Freelancers, result: FreelancersResult, setting: number) -> ())?,
+    onPursuit: ((event: Pursuit, result: PursuitResult, setting: number) -> ())?,
 }
 
 return {}

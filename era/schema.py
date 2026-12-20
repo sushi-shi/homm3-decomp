@@ -895,6 +895,19 @@ event("TentPower", dict(level=integer, skill=mastery, specialist=bool, defense=i
                          owned=integer), dict(low=damage, high=damage, rolls=stat, step=stat))
 
 
+event("CardGame",dict(day=integer,last=integer,score=integer,players=Range(2,5),
+      luck=integer,skill=mastery,trinkets=stat,hourglass=bool,fortune=bool,air=mastery,mana=integer,
+      gold=integer,movement=integer,cast=bool,high=bool,roll=Range(1,100),extra=Range(0,50),
+      prize=Range(100,108),deal=bool),dict(allow=bool,low=amount,high=amount,cost=stat,
+      luck=integer,score=integer,last=integer,gold=integer,prize=Range(-1,108),
+      fight=bool,spent=stat,result=Text(220)))
+event("Contracts",dict(units=Array(bool,197),roll=Array(Range(0,65535),6)),dict(offers=Array(creatureId,6)))
+event("Freelancers",dict(unit=creatureId,tier=integer,day=integer,price=amount),
+      dict(count=Range(0,4095),cost=damage,delay=stat))
+event("Pursuit",dict(remaining=integer,allied=bool,active=bool,reached=bool),
+      dict(action=Choice("stay move attack release dismiss")))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t
