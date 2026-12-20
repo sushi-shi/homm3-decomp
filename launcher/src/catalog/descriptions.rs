@@ -518,6 +518,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Forgotten Shrine",
             "Spend all remaining movement to bless eligible stacks for the next battle. You need more than 200 points to pray.",
         ),
+        "wog_freelancers" => (
+            "Freelancer’s Guild contracts",
+            "Hire a company to hunt an enemy hero or faction. Six offers rotate each week. Hired troops move after a two-day delay.",
+        ),
         "wog_henchmen" => (
             "Henchmen",
             "Click the player crest to select a companion from your army. Revive a fallen companion at an owned town.",
@@ -661,6 +665,10 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "wog_summoning_stones" => (
             "Summoning Stones",
             "Once a day, summon an entire garrison stack or buy the full stock of one dwelling from an owned town.",
+        ),
+        "wog_tavern_gambling" => (
+            "Tavern card games",
+            "Bet gold at adventure map taverns. Luck and Fortune improve your odds. Frequent winners may be asked to stay away for a few days.",
         ),
         "wog_transfer_owner" => (
             "Transfer ownership",
