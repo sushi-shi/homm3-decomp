@@ -12,11 +12,17 @@
 #ifndef HOMM3_EDITOR_VICTORYCONDITION_H
 #define HOMM3_EDITOR_VICTORYCONDITION_H
 
-#include "armygrp.h"
 #include "artifact_type.h"
 #include "conditiontype.h"
 #include "Editor/GameResource.h"
 #include "Editor/MapObjectRef.h"
+
+// TVCAccumulateCreature stores an ID and compares it for equality.
+//
+// Evidence: VC6 accepts a forward declaration of the enum. Including
+// armygrp.h here pulls in <string> and emits an extra locale initializer
+// after the last victory tester at 0x4cc3f5.
+enum TCreatureType;
 
 class TVCAquireArtifact;
 class TVCAccumulateCreature;

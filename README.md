@@ -65,6 +65,11 @@ The code inventory records separate checks for library and compiler-generated co
 
 <!-- match-score:end -->
 
+**Both Complete editors match byte for byte with the original link order.**
+The [map editor comparison](docs/reference/editor-link.md#map-editor-byte-match)
+shows how to reproduce the result. The tables below also show what changes
+when the linker chooses its own layout.
+
 <details><summary>Chinese SoD and the two editors</summary>
 
 These are separate programs. Each table shows its last recorded build.
@@ -87,24 +92,24 @@ The [shared-source comparison](docs/reference/od-structure.md) sets aside 15 rev
 
 - Functions exact: 6,160 / 6,160 (100.0%)
 - The current build matches **6,273 / 6,273 tracked functions**. The module score above excludes 113 tracked bodies counted separately in the code inventory.
-- Linked executable: not identical to retail yet. Left to fix: 390 breaks in code order; 70 differing bytes in placed code; 4 bytes of data with no retail counterpart; 844 uninitialized statics at the wrong address; 73 differing padding bytes; section sizes 248 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-14; byte figures per section are in the details.
-- Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): 493,036 bytes differ from retail.
+- Linked executable: not identical to retail yet. Left to fix: 331 breaks in code order; 4 bytes of data with no retail counterpart; 836 uninitialized statics at the wrong address; 37 differing padding bytes; section sizes 304 bytes off in total; `.bss` 32 bytes off. Last linked 2026-12-20; byte figures per section are in the details.
+- Forced link (retail's order imposed on the same objects, `homm3 --image h3maped link --forced`): identical to retail.
 
 <details><summary>Details</summary>
 
 Weighted by size over 821,517 bytes of code. CUR 6,160 exact (100.00%), HIST 6,160 exact (100.00%).
 
-**Linked executable vs retail** (the candidate linked 2026-12-14): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
+**Linked executable vs retail** (the candidate linked 2026-12-20): each PE segment byte for byte at the same file offset, so a size or position difference anywhere shifts every byte behind it; `.idata` is the import tables LINK merges into `.rdata`, and `.data`'s virtual size includes `.bss`. Function-level scores are above.
 
 | Segment    |     Identical bytes | Identical | Raw size (retail / ours) |    Virtual size (retail / ours) |
 | :--------- | ------------------: | --------: | -----------------------: | ------------------------------: |
-| `headers`  |       4,089 / 4,096 |    99.83% |            4,096 / 4,096 |                                 |
-| `.text`    |  45,971 / 1,236,992 |     3.72% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,670 (differs) |
-| `.rdata`   |   200,558 / 295,399 |    67.89% |        307,200 / 307,200 |     304,046 / 304,086 (differs) |
-| `.data`    |    65,064 / 126,976 |    51.24% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
+| `headers`  |       4,092 / 4,096 |    99.90% |            4,096 / 4,096 |                                 |
+| `.text`    |  45,433 / 1,236,992 |     3.67% |    1,236,992 / 1,236,992 | 1,236,494 / 1,236,222 (differs) |
+| `.rdata`   |   245,990 / 295,399 |    83.27% |        307,200 / 307,200 |               304,046 / 304,046 |
+| `.data`    |    64,957 / 126,976 |    51.16% |        126,976 / 126,976 |     206,312 / 206,280 (differs) |
 | `.rsrc`    |   458,752 / 458,752 |      100% |        458,752 / 458,752 |               458,248 / 458,248 |
-| `.idata`   |      2,927 / 11,801 |    24.80% |          11,801 / 11,801 |                                 |
-| whole file | 777,361 / 2,134,016 |    36.43% |    2,134,016 / 2,134,016 |                                 |
+| `.idata`   |     11,801 / 11,801 |      100% |          11,801 / 11,801 |                                 |
+| whole file | 831,025 / 2,134,016 |    38.94% |    2,134,016 / 2,134,016 |                                 |
 
 | Module       | Units |  Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | -------------------: | --------: |
