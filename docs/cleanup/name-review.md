@@ -76,7 +76,9 @@ after an edit.
 | Complete | 31,011 | 1,906 | 19,264 | 108 |
 | Chinese SoD | 31,009 | 1,931 | 19,391 | 112 |
 
-The last column stays in `open.tsv`. An unused store can establish
+The last column stays in `open.tsv`. The refresh after the comment
+and constant cleanup, the NH3API class and the current counts are in
+[the naming audit](semantic-naming.md#coverage-of-the-names-we-chose-lane-naming-2026-12-19). An unused store can establish
 a type and an initial value without identifying a purpose. A jump
 table can reject a proposed method name without supplying the right
 one. The other open cases include fields whose readers are unknown.
