@@ -367,7 +367,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
         map_origin.z = curr->mapZ;
     }
 
-    curr->targetX = curr->targetY = -1;
+    curr->targetX = curr->targetY = NO_HERO_TARGET;
     CompleteDraw(false);
     UpdateScreen();
 
@@ -801,8 +801,8 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
 
     if (FindAdjacentMonster(location, monster, NO_PATH_POINT)) {
         StopCursor(true);
-        curr->targetY = -1;
-        curr->targetX = -1;
+        curr->targetY = NO_HERO_TARGET;
+        curr->targetX = NO_HERO_TARGET;
         CompleteDraw(false);
         UpdateScreen();
 

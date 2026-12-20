@@ -369,7 +369,7 @@ public:
         header1 = new textWidget(
             13, 13, 205, 100, (*GameText)[GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT],
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-            font::WHITE, -1, font::CENTER_JUSTIFIED);
+            font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         Widgets.push_back(field1);
         Widgets.push_back(header1);
         Widgets.push_back(new button(
@@ -883,7 +883,7 @@ static int HighScoreWindowHandler(message& msg)
 {
     // Dead in retail (never read; confirmed in Complete): The hover
     // ID starts at -1 and is never updated.
-    DATA(0x0067f4cc) static int lastIMHoverID = -1;
+    DATA(0x0067f4cc) static int lastIMHoverID = NO_WIDGET_ID;
 
     bool endDialog = false;
     PollSound();

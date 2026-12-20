@@ -291,7 +291,7 @@ int TCampaignWindow::CampaignWindowHandler(message& msg)
     // Dead in retail (never used; confirmed in Complete): x and q.
     DATA(0x00694e3c) static int x;
     DATA(0x00694e48) static int q;
-    DATA(0x0066cad8) static int lastIMHoverID = -1;
+    DATA(0x0066cad8) static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
 

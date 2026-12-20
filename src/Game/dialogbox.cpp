@@ -208,7 +208,7 @@ bool CTextDialog::Setup(const char* cText, font* pFont)
 
     pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
-        cText, pFont->get_Name(), font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+        cText, pFont->get_Name(), font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
     Widgets.push_back(pTextWidget);
     AddWidget(pTextWidget, APPEND_PRIORITY);
     return true;

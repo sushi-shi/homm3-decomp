@@ -12,7 +12,7 @@
 // compared signed); GameMap.cpp's Loki asserts spell its "no player" value
 // ePlayerNone. The players' own enumerator names are not recovered.
 enum TPlayer {
-    ePlayerNone = -1
+    ePlayerNone = NO_PLAYER
 };
 
 // One bit per player.

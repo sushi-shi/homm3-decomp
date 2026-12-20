@@ -539,7 +539,7 @@ MAC_ADDRESS(0x10a0c8, 0x32c)
 DC_LOC(612, 143)
 static int HillFortWindowHandler(message& msg)
 {
-    DATA(0x0067f184) static int lastIMHoverID = -1;
+    DATA(0x0067f184) static int lastIMHoverID = NO_WIDGET_ID;
 
     bool closeWindow = false;
     PollSound();

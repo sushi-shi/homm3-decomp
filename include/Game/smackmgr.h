@@ -120,7 +120,8 @@ enum EVideoId {
 
 void VideoSoundOnOff(int on);  // 0x5971b0; Complete carries an unused flag
 void VideoRealignBuffers();    // 0x5971f0
-int VideoPlay(int id, int x, int y, int w, int h);   // 0x5972d0
+// A negative width or height uses that dimension of the video.
+int VideoPlay(int id, int x, int y, int w = -1, int h = -1);   // 0x5972d0
 void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance);  // 0x597570
 void VideoClose();             // 0x5975f0

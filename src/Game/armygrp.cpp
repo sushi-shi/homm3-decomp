@@ -114,9 +114,9 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         gpGame->get_creature_alignment(m_creature) + 1]);
 
     Widgets.push_back(new bitmapBorder(
-        20, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
+        20, 54, 100, 130, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
     Widgets.push_back(new bitmapBorder(
-        177, 54, 100, 130, -1, gText, widget::BITMAP_BORDER));
+        177, 54, 100, 130, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
 
     strcpy(gText, akCreatureTypeTraits[m_creature].m_sprite_name);
     Widgets.push_back(new iconWidget(

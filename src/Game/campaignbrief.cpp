@@ -324,7 +324,7 @@ void TCampaignBrief::AddBonusIcons()
     Widgets.push_back(new textWidget(
         680, 425, 90, 30, (*GameText)[GENERAL_TEXT_DIFFICULTY_LEVEL],
         DATA_COMPGEN(0x0065f2ec, campaignDifficultyMediumFont, "medfont.fnt"),
-        font::WHITE, -1,
+        font::WHITE, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     if (g_campaignBriefViewFromGame) {
@@ -875,8 +875,8 @@ int TCampaignBrief::message_handler(message& msg)
     // hover IDs are initialized but the handler never consults them.
     //
     // Evidence: they precede the arrow sprite name.
-    DATA(0x00660e14) static int lastIzHoverID = -1;
-    DATA(0x00660e18) static int lastIMHoverID = -1;
+    DATA(0x00660e14) static int lastIzHoverID = NO_WIDGET_ID;
+    DATA(0x00660e18) static int lastIMHoverID = NO_WIDGET_ID;
     DATA(0x00694dec) static int flashLeft = 0;
     DATA(0x00694db0) static unsigned long flashTime;
     // Dead in retail (never used; confirmed in Complete): x and q.

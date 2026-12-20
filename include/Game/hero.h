@@ -175,6 +175,9 @@ const int MIN_STARTING_HERO_EXPERIENCE = 40;
 #define DEFER_LEVEL_CHECK 0
 #define CHECK_LEVEL_NOW 1
 
+// Clearing a destination resets X and Y. The level in targetZ may remain.
+#define NO_HERO_TARGET (-1)
+
 // Movement points granted by a visit to the Stables.
 extern int stables_bonus;
 

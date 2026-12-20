@@ -547,7 +547,7 @@ public:
     DC_ADDRESS(0x0bce00, 0x52)
     DC_LOC(458, 2)
     mine()
-        : playerOwner(-1), type(-1), is_abandoned(0)
+        : playerOwner(NO_PLAYER), type(-1), is_abandoned(0)
     {
         mapX = -1;
         mapY = -1;
@@ -1290,7 +1290,7 @@ public:
     DC_LOC(1023, 1)
     town* GetCurrTown()
     {
-        return GetCurrTownId() != -1 ? &townPool[GetCurrTownId()] : NULL;
+        return GetCurrTownId() != NO_TOWN_ID ? &townPool[GetCurrTownId()] : NULL;
     }
 
     DC_ADDRESS(0x01ff98, 0x14)

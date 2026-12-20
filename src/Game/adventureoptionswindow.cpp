@@ -133,7 +133,7 @@ MAC_ADDRESS(0x0059ac, 0x220)  // derived vtable slot 9
 DC_LOC(143, 100)
 int TAdventureOptionsWindow::WindowHandler(message& msg)
 {
-    DATA(0x0065f46c) static int lastIMHoverID = -1;
+    DATA(0x0065f46c) static int lastIMHoverID = NO_WIDGET_ID;
 
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
@@ -172,7 +172,7 @@ int TAdventureOptionsWindow::WindowHandler(message& msg)
         if (hoverID != lastIMHoverID) {
             lastIMHoverID = hoverID;
             const char* rollover = "";
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 gpMouseManager->SetPointer(
                     mouseManager::DEFAULT_HOVER_POINTER, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);

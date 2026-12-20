@@ -6,10 +6,14 @@
 class hero;
 struct message;
 
+// Each offer is the frame for the next mastery in secskill.def.
+#define NO_SKILL_CHOICE (-1)
+
 class TLevelUpWindow : public CAdvPopup {
 public:
     TLevelUpWindow(hero* thisHero, int gained_skill,
-                   int first_choice, int second_choice);
+                   int first_choice = NO_SKILL_CHOICE,
+                   int second_choice = NO_SKILL_CHOICE);
     virtual ~TLevelUpWindow();
     virtual int WindowHandler(message& msg); // slot 9
 
