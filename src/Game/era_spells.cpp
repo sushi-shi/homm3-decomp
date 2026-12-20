@@ -19,12 +19,176 @@
 #include "expansion.h"
 #include "textresource.h"
 #include "bridge.h"
+#include "advmgr.h"
+#include "state.h"
+#include <limits.h>
 
 #include <string.h>
 
 extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
 
 namespace Era {
+void foundSpellbook(hero* who, const type_point& point, bool human)
+{
+    if (!handles(onSpellLoot))
+        return;
+    if (!read(ScriptSeed,0))
+        store(ScriptSeed,0,Random(11,55));
+    SpellLoot e = {read(ScriptSeed,0), point.x, point.y, point.z, human,
+                   who->SSLevel[eSecSkillLuck], who->SSLevel[eSecSkillWisdom]};
+    for (int i = 0; i < kNumSpells; ++i) {
+        e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
+        e.levels[i] = akSpellTraits[i].m_level;
+    }
+    for (i = 0; i < 11; ++i)
+        e.random[i] = Random(0,65535);
+    SpellLootResult r = {0};
+    if (!emit(e,r))
+        return;
+    for (i = 0; i < kNumSpells; ++i)
+        if (r.learn[i] && i != eSpellTitansLightningBolt)
+            who->AddSpell(i);
+    if (human && r.notice[0])
+        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+}
+
+static bool rune(int id, bool human, RuneResult& r)
+{
+    if (!handles(onRune) || unsigned(id) >= sizeof(gpGame->obeliskPool))
+        return false;
+    int previous = read(RuneSpell,id);
+    Rune e = {previous ? 0 : Random(0,65535), previous, human};
+    for (int i = 0; i < kNumAdventureSpells; ++i)
+        e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
+    if (!emit(e,r) || !r.spell || !e.allowed[r.spell])
+        return false;
+    store(RuneSpell,id,r.spell);
+    return true;
+}
+
+void prepareRunes()
+{
+    if (handles(onSpellLoot))
+        store(ScriptSeed,0,Random(11,55));
+    if (handles(onRune))
+        for (int i = 0; i < sizeof(gpGame->obeliskPool); ++i) {
+            RuneResult r = {0};
+            rune(i,false,r);
+        }
+}
+
+void runeHint(char* text, int id)
+{
+    if (!handles(onRune))
+        return;
+    int spell = read(RuneSpell,id);
+    if (spell > 0 && spell < kNumAdventureSpells && strlen(text)+strlen(akSpellTraits[spell].m_name) < 510) {
+        strcat(text," - ");
+        strcat(text,akSpellTraits[spell].m_name);
+    }
+}
+
+void obelisk(hero* who, int id, bool human)
+{
+    RuneResult r = {0};
+    if (!rune(id,human,r))
+        return;
+    if (r.mana && who->mana <= SHRT_MAX-r.mana)
+        who->mana += r.mana;
+    if (!r.cast)
+        return;
+    int mana = who->mana;
+    if (human) {
+        if (!gpAdvManager || gpGame->GetCurrHero() != who)
+            return;
+        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_SPELL, r.spell, -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return;
+        gpAdvManager->CastSpell(SpellID(r.spell));
+    } else if (!(who->flags & hero::HERO_FLAG_IN_BOAT)) {
+        if (r.spell == eSpellFlight)
+            who->Fly(who->get_spell_level(eSpellFlight));
+        if (r.spell == eSpellWaterWalk)
+            who->WalkOnWater(who->get_spell_level(eSpellWaterWalk));
+    }
+    who->mana = short(mana);
+}
+
+bool adventureSummon(int spell)
+{
+    return handles(onAdventureSummon) && spell >= eSpellSummonFireElemental && spell <= eSpellSummonAirElemental;
+}
+
+static void prepareSummon(const hero& who, int spell, bool human, int terrain, AdventureSummon& e)
+{
+    static const int schools[] = {eSecSkillSchoolOfFireMagic,eSecSkillSchoolOfEarthMagic,
+        eSecSkillSchoolOfWaterMagic,eSecSkillSchoolOfAirMagic};
+    static const int units[] = {eCreatureFireElemental,eCreatureEarthElemental,eCreatureWaterElemental,eCreatureAirElemental};
+    e.spell = spell;
+    e.human = human;
+    e.power = who.GetPrimarySkill(ePriSkillPower);
+    e.terrain = terrain;
+    e.mana = who.mana;
+    e.used = read(SummonedWeek,who.id) == (gpGame->get_current_turn()-1)/7+1;
+    for (int i = 0; i < 4; ++i) {
+        int id = eSpellSummonFireElemental + i;
+        e.learned[i] = who.SpellIsAvailable(id);
+        e.skills[i] = who.SSLevel[schools[i]];
+        for (int j = 0; j < 4; ++j)
+            e.costs[4*i+j] = akSpellTraits[id].m_manaCost[j];
+        for (j = 0; j < 7; ++j)
+            if (who.heroArmy.armies[j] < 0 || who.heroArmy.armies[j] == units[i])
+                e.fits[i] = true;
+    }
+}
+
+int bookCost(const hero& who, int spell, int cost, bool adventure, int terrain)
+{
+    if (!adventure || !adventureSummon(spell))
+        return cost;
+    AdventureSummon e = {0};
+    prepareSummon(who,spell,true,terrain,e);
+    AdventureSummonResult r = {-1};
+    return emit(e,r) ? r.cost : cost;
+}
+
+bool summon(hero* who, int spell, bool human)
+{
+    if (spell != -1 ? !adventureSummon(spell) : !handles(onAdventureSummon))
+        return false;
+    AdventureSummon e = {0};
+    prepareSummon(*who,spell,human,who->get_location_special_terrain(),e);
+    AdventureSummonResult r = {-1};
+    if (!emit(e,r))
+        return false;
+    if (r.unit >= 0 && unitAvailable(r.unit) && !e.used && r.count && r.cost <= e.mana) {
+        for (int i = 0; i < 7; ++i)
+            if (who->heroArmy.armies[i] == r.unit && who->heroArmy.numTroops[i] > INT_MAX-r.count)
+                return true;
+        if (!who->heroArmy.Add(r.unit,r.count,-1))
+            return true;
+        if (human)
+            who->UseSpell(r.cost);
+        else
+            who->mana -= r.cost;
+        store(SummonedWeek,who->id,(gpGame->get_current_turn()-1)/7+1);
+    }
+    if (human && r.notice[0])
+        NormalDialog(r.notice, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    return true;
+}
+
+void autoSummon(int owner)
+{
+    if (!handles(onAdventureSummon) || gpGame->IsHuman(owner))
+        return;
+    for (int i = 0; i < kNumHeroes; ++i) {
+        hero* who = gpGame->GetHero(i);
+        if (who->id == i && who->playerOwner == owner && who->get_location().is_valid())
+            summon(who,-1,false);
+    }
+}
+
 static TSpellTraits* g_spells;
 static TSpreadsheetResource* g_spellText;
 

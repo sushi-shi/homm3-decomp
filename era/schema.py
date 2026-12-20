@@ -598,6 +598,18 @@ event("Karma", dict(counter=stock, roll=Range(0,9), human=bool, expanded=bool, s
       dict(counter=stock, stacks=Array(reinforcement,6), bonus=stock))
 
 
+event("SpellLoot", dict(seed=Range(11,55), x=integer, y=integer, z=integer, human=bool,
+                        luck=mastery, wisdom=mastery, levels=Array(integer,70),
+                        allowed=Array(bool,70), random=Array(Range(0,65535),11)),
+      dict(learn=Array(bool,70), notice=Text(420)))
+event("Rune", dict(roll=Range(0,65535), spell=Range(0,9), human=bool, allowed=Array(bool,10)),
+      dict(spell=Range(0,9), prompt=Text(200), cast=bool, mana=Range(0,100)))
+event("AdventureSummon", dict(spell=Range(-1,69), terrain=integer, power=integer, mana=integer,
+                              used=bool, human=bool, skills=Array(mastery,4), fits=Array(bool,4),
+                              learned=Array(bool,4), costs=Array(integer,16)),
+      dict(unit=creatureId, count=amount, cost=amount, notice=Text(240)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

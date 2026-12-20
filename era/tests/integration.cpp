@@ -1884,6 +1884,49 @@ static void checkLandmarks()
     cell->objectIndex = extra;
 }
 
+static void checkAdventureMagic()
+{
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->heroArmy = armyGroup();
+    who->playerOwner = 5;
+    who->mapX = who->mapY = 12;
+    who->mapZ = 0;
+    who->mana = 2000;
+    who->SetPrimarySkill(ePriSkillPower, 12);
+    who->SSLevel[eSecSkillSchoolOfEarthMagic] = eMasteryExpert;
+    who->AddSpell(eSpellSummonEarthElemental);
+    int cost = akSpellTraits[eSpellSummonEarthElemental].m_manaCost[3];
+    check(Era::bookCost(*who, eSpellSummonEarthElemental, cost, true, -1) == cost*10 &&
+          Era::bookCost(*who, eSpellSummonEarthElemental, cost, false, -1) == cost &&
+          Era::bookCost(*who, eSpellMagicBolt, 5, true, -1) == 5,
+          "adventure summons show ten times the combat price");
+    check(Era::summon(who, -1, false) && who->mana == 2000-cost*10 &&
+          who->heroArmy.armies[0] == eCreatureEarthElemental && who->heroArmy.numTroops[0] == 48,
+          "AI summons at Expert Earth Magic");
+    check(Era::summon(who, -1, false) && who->mana == 2000-cost*10 &&
+          who->heroArmy.numTroops[0] == 48, "one summoning per week");
+    Era::store(Era::SummonedWeek, who->id, 0);
+    for (int i = 0; i < kNumSpells; ++i)
+        who->SetSpellAccess(SpellID(i), false, false);
+    Era::foundSpellbook(who, type_point(12,12,0), false);
+    int spells = 0;
+    for (i = 0; i < kNumSpells; ++i)
+        spells += who->is_in_spellbook(SpellID(i));
+    check(spells >= 6 && spells <= 11 && !who->is_in_spellbook(eSpellTitansLightningBolt),
+          "map books contain distinct ordinary spells");
+    Era::store(Era::RuneSpell, 7, eSpellViewEarth);
+    who->mana = 3;
+    Era::obelisk(who, 7, false);
+    char hint[512] = "Obelisk";
+    Era::runeHint(hint,7);
+    check(who->mana == 13 && strstr(hint, akSpellTraits[eSpellViewEarth].m_name),
+          "remembered rune and AI alternative");
+    Era::store(Era::RuneSpell, 7, 0);
+    *who = old;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1946,6 +1989,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkAdventureMagic();
     if (data) checkLandmarks();
     if (data) checkCreatureBanks();
     if (data) checkInput();

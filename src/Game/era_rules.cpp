@@ -10,6 +10,7 @@
 #include "text.h"
 #include "army.h"
 #include "era.h"
+#include "era_magic.h"
 #include "era_skills.h"
 #include "era_creatures.h"
 #include "bridge.h"
@@ -316,6 +317,7 @@ void endTurn()
     if (giCurPlayer < 0 || giCurPlayer >= kNumPlayers)
         return;
     studyMovement(giCurPlayer);
+    autoSummon(giCurPlayer);
     if (!handles(onEndTurn))
         return;
     EndTurn e = { giCurPlayer };

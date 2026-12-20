@@ -2231,6 +2231,58 @@ export type KarmaResult = {
     bonus: number,
 }
 
+export type SpellLoot = {
+    read seed: number,
+    read x: number,
+    read y: number,
+    read z: number,
+    read human: boolean,
+    read luck: number,
+    read wisdom: number,
+    read levels: { read [number]: number },
+    read allowed: { read [number]: boolean },
+    read random: { read [number]: number },
+}
+
+export type SpellLootResult = {
+    learn: { [number]: boolean },
+    notice: string,
+}
+
+export type Rune = {
+    read roll: number,
+    read spell: number,
+    read human: boolean,
+    read allowed: { read [number]: boolean },
+}
+
+export type RuneResult = {
+    spell: number,
+    prompt: string,
+    cast: boolean,
+    mana: number,
+}
+
+export type AdventureSummon = {
+    read spell: number,
+    read terrain: number,
+    read power: number,
+    read mana: number,
+    read used: boolean,
+    read human: boolean,
+    read skills: { read [number]: number },
+    read fits: { read [number]: boolean },
+    read learned: { read [number]: boolean },
+    read costs: { read [number]: number },
+}
+
+export type AdventureSummonResult = {
+    unit: number,
+    count: number,
+    cost: number,
+    notice: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2372,6 +2424,9 @@ export type Handlers = {
     onBolt: ((event: Bolt, result: BoltResult, setting: number) -> ())?,
     onPiercing: ((event: Piercing, result: PiercingResult, setting: number) -> ())?,
     onKarma: ((event: Karma, result: KarmaResult, setting: number) -> ())?,
+    onSpellLoot: ((event: SpellLoot, result: SpellLootResult, setting: number) -> ())?,
+    onRune: ((event: Rune, result: RuneResult, setting: number) -> ())?,
+    onAdventureSummon: ((event: AdventureSummon, result: AdventureSummonResult, setting: number) -> ())?,
 }
 
 return {}

@@ -1903,6 +1903,65 @@ def shooting(vm,ref,rng,cases):
             assert vm.send("Backdrop",records["Backdrop"](size,255,0)).index == 255%size
 
 
+def mapped_spells(vm, ref, rng, cases):
+    assert "*(multiplier)" in ref.script("wog_summon_elementals")
+    assert "WOG_GetRandomSeedByCoord" in ref.script("wog_spellbook")
+    with vm.profile("wog_summon_elementals","wog_obelisk_runes","wog_spellbook"):
+        for i in range(cases):
+            e = records["AdventureSummon"](66+i%4,rng.randrange(-1,10),rng.randrange(1,100),
+                                           rng.randrange(1000),i%7 == 0,1)
+            e.skills[:] = [rng.randrange(4) for _ in range(4)]
+            e.learned[:] = [rng.randrange(2) for _ in range(4)]
+            e.fits[:] = [rng.randrange(2) for _ in range(4)]
+            e.costs[:] = [rng.randint(1,60) for _ in range(16)]
+            level = [3 if e.terrain in (9,field) else e.skills[j] for j,field in enumerate([7,8,6,9])]
+            prices = [10*e.costs[j*4+level[j]] for j in range(4)]
+            valid = [j for j in (1,0,2,3) if not e.used and e.terrain != 2 and
+                     e.learned[j] and e.fits[j] and prices[j] <= e.mana]
+            for manual in (1,0):
+                if not manual:
+                    e.spell, e.human = -1, 0
+                result = vm.send("AdventureSummon",e,unit=-1)
+                j = i%4 if manual else max((k for k in valid if level[k]==3),
+                                          key=lambda k:e.skills[k], default=-1)
+                if manual:
+                    assert result.cost == prices[j]
+                assert result.unit == ([114,113,115,112][j] if j in valid else -1)
+                if j in valid:
+                    assert result.cost == prices[j] and result.count == max(2,level[j]+1)*e.power
+            rune = records["Rune"](rng.randrange(65536),0,i%2)
+            rune.allowed[:] = [rng.randrange(2) for _ in range(10)]
+            result = vm.send("Rune",rune)
+            choices = [j for j in range(1,10) if rune.allowed[j]]
+            if not choices:
+                assert not result.spell and not result.cast
+            else:
+                assert result.spell == choices[rune.roll%len(choices)]
+                assert result.cast == (bool(rune.human) or result.spell in (6,7))
+                assert result.mana == 10*(not result.cast)
+            book = records["SpellLoot"](rng.randint(11,55),rng.randrange(257),rng.randrange(257),
+                                        i%2,1,rng.randrange(4),rng.randrange(4))
+            book.random[:] = [rng.randrange(65536) for _ in range(11)]
+            book.levels[:] = [1+j%5 for j in range(70)]
+            book.allowed[:] = [j%3 != 0 for j in range(70)]
+            x,y = [a if 1 <= a <= 255 else 255 for a in [book.x,book.y]]
+            seed = (book.seed * 255*x*255*y+(book.z or book.seed)) & 0xffffffff
+            while True:
+                seed = (seed+0x9e3779b9) & 0xffffffff
+                v = ((seed^(seed>>15))*0x85ebca6b) & 0xffffffff
+                v = ((v^(v>>13))*0xc2b2ae35) & 0xffffffff
+                v ^= v>>16
+                if v < 4294967290:
+                    break
+            rank = v%10 + book.luck + 2*book.wisdom-6
+            loot = vm.send("SpellLoot",book)
+            found = [i for i,n in enumerate(loot.learn) if n]
+            assert 57 not in found
+            assert all(book.allowed[j] or book.levels[j]==2 for j in found)
+            assert [sum(book.levels[j]==l for j in found) for l in range(1,6)] == [
+                3,3,2*(rank>=4),2*(rank>=7),int(rank>=9)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1960,6 +2019,7 @@ def main():
         commerce(vm, ref, rng, args.cases)
         preparation(vm, ref)
         shooting(vm, ref, rng, args.cases)
+        mapped_spells(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

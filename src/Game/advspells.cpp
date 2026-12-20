@@ -73,6 +73,8 @@ void advManager::CastSpell(SpellID whichSpell)
     if (who == NULL)
         return;
 
+    if (Era::summon(who, whichSpell, true))
+        return;
     TSkillMastery level;
     TSpecialTerrainType terrain = who->get_location_special_terrain();
     level = who->get_spell_level(whichSpell, terrain);

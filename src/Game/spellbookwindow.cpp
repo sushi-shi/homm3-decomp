@@ -1,4 +1,5 @@
 #include "va.h"
+#include "era_magic.h"
 
 #include <algorithm>
 #include <string.h>
@@ -411,7 +412,8 @@ void TSpellbookWindow::GotoPage(int page)
     for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.SpellIsAvailable(spell)
             && (akSpellTraits[spell].m_school & School)
-            && (akSpellTraits[spell].m_flags & ContextMask)) {
+            && ((akSpellTraits[spell].m_flags & ContextMask) ||
+                (ContextMask == SPELL_FLAG_ADVENTURE && Era::adventureSummon(spell)))) {
             TSpellSchool highestSchool =
                 Hero.GetHighestSchool(akSpellTraits[spell].m_school);
             TSpellSchool school = School == eSchoolAll ? highestSchool : School;
@@ -469,6 +471,8 @@ void TSpellbookWindow::GotoPage(int page)
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
+        int cost = Era::bookCost(Hero, displaySpell, Hero.GetManaCost(displaySpell, EnemyGroup, m_magicTerrain),
+                                 GetContextMask() == SPELL_FLAG_ADVENTURE, m_magicTerrain);
         if (entry.Mastery > eMasteryNone) {
             sprintf(gText,
                     "{%s}\n%s/%s\n%s: %d",
@@ -476,20 +480,17 @@ void TSpellbookWindow::GotoPage(int page)
                     get_level_string(displaySpell),
                     gAbbSecondarySkillLevels[entry.Mastery - 1],
                     (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
-                    Hero.GetManaCost(
-                        displaySpell, EnemyGroup, m_magicTerrain));
+                    cost);
         } else {
             sprintf(gText,
                     "{%s}\n%s\n%s: %d",
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell), (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
-                    Hero.GetManaCost(
-                        displaySpell, EnemyGroup, m_magicTerrain));
+                    cost);
         }
         SpellNameWidgets[widgetIndex]->SetText(gText);
 
-        if (Hero.GetManaCost(
-                displaySpell, EnemyGroup, m_magicTerrain) <= Hero.mana)
+        if (cost <= Hero.mana)
             SpellNameWidgets[widgetIndex]->status &= ~widget::WIDGET_DIMMED;
         else
             SpellNameWidgets[widgetIndex]->status |= widget::WIDGET_DIMMED;
@@ -699,8 +700,8 @@ int TSpellbookWindow::WindowHandler(message& msg)
                      && GetContextMask() == SPELL_FLAG_COMBAT)
                     || (AllowedContext == eContextAdventure
                         && GetContextMask() == SPELL_FLAG_ADVENTURE)) {
-                    int manaCost = Hero.GetManaCost(
-                        spell, EnemyGroup, m_magicTerrain);
+                    int manaCost = Era::bookCost(Hero, spell, Hero.GetManaCost(spell, EnemyGroup, m_magicTerrain),
+                        GetContextMask() == SPELL_FLAG_ADVENTURE, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
                         msg.codeY = SpellMap[msg.codeY - SPELL_0_ID];
                         exitFlag = true;

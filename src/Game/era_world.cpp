@@ -385,6 +385,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     setupHeroes();
+    prepareRunes();
     organizeSkills();
     classSetup();
     replaceNavigators();

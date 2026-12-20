@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_magic.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -249,7 +250,8 @@ void advManager::GiveArtifact(hero* current_hero, type_point point,
 
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
-    current_hero->GiveArtifact(artifact, true, true);
+    if (current_hero->GiveArtifact(artifact, true, true) && artifact.type == eArtifactSpellbook)
+        Era::foundSpellbook(current_hero, point, human_player);
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
@@ -3796,6 +3798,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              ADV_EVENT_TEXT_OBELISK_VISITED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
+        Era::obelisk(current_hero, cell->extraInfo, human_player);
         break;
     case OBSERVATORY:
         if (human_player)

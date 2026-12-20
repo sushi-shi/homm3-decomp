@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_magic.h"
 #include "era_landmarks.h"
 #include "era_input.h"
 #include "era_ranks.h"
@@ -2798,6 +2799,8 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
                         (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
             }
             strcat(gText, tempText);
+            if (visited)
+                Era::runeHint(gText, testCell->extraInfo);
         }
         break;
     }
@@ -5944,6 +5947,8 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                                 (*GameText)[GENERAL_TEXT_UNVISITED_OBJECT]);
                     }
                     strcat(gText, tempText);
+                    if (visited)
+                        Era::runeHint(gText, testCell->extraInfo);
                 }
                 break;
             }
