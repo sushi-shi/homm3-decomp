@@ -8,14 +8,22 @@
 #include "misc.h"
 #include "smackmgr.h"
 #include "resourcemanager_archive.h"
+#include "lodfile.h"
 
 extern char suffix[];
 bool SavedGameExists(char* filename);
 void WriteHighScores();
 
-// Launcher's end-to-end probe uses the actual Windows binary and DLL
-// without opening the game window or reading media archives.
-static int inspectProfile()
+static void closeProbeMedia()
+{
+    VideoShutDown();
+    DeleteAnimHeaders();
+    DeleteSoundHeaders();
+}
+
+// The launcher probe uses the Windows game and DLL. It can also check
+// the installed archive indexes without starting graphics or the codecs.
+static int inspectProfile(bool media)
 {
     char assets[MAX_PATH];
     DWORD length = GetCurrentDirectoryA(MAX_PATH, assets);
@@ -30,7 +38,70 @@ static int inspectProfile()
         fprintf(stderr, "Profile failed, see %s\\era.log\n", Era::profileDirectory());
         return 3;
     }
+    if (media) {
+        ResourceManager::t_open_errors error;
+        int source = CD_ROM_DATA_FILES_MISSING;
+        bool opened = false;
+        if (length <= 236) {
+            ResourceManager::SetPath(".\\DATA\\");
+            opened = ResourceManager::Open(true, true, &error) && OpenGameMedia(source);
+            if (opened)
+                closeProbeMedia();
+            ResourceManager::Close();
+        }
+        if (!opened || source != CD_ROM_NOT_REQUIRED) {
+            fprintf(stderr, "Cannot read the installed Complete archives in %s\\Data\n", assets);
+            return 4;
+        }
+    }
     return 0;
+}
+
+static bool writeArchiveFixture(const char* path, const LODHeader& header, const LODEntry* index)
+{
+    FILE* file = fopen(path, "wb");
+    if (!file)
+        return false;
+    bool ok = fwrite(&header, sizeof(header), 1, file) == 1
+        && fwrite(index, sizeof(LODEntry), 2, file) == 2 && fputc(42, file) != EOF;
+    return fclose(file) == 0 && ok;
+}
+
+static void checkArchiveIndex()
+{
+    const char* path = "Data\\Optional.pac";
+    LODHeader header;
+    header.version = 200;
+    header.numEntries = 2;
+    LODEntry index[2];
+    strcpy(index[0].name, "empty");
+    strcpy(index[1].name, "sample");
+    index[1].offset = sizeof(header) + sizeof(index);
+    index[1].size = 1;
+    unsigned char data;
+    LODFile archive;
+    check(writeArchiveFixture(path, header, index) && !archive.open(path, 1)
+          && archive.exist("empty") && archive.pointAt("sample")
+          && !archive.read(&data, 1) && data == 42,
+          "read a PAC with an empty entry beside real data");
+    archive.clear();
+    index[1].csize = 2;
+    check(writeArchiveFixture(path, header, index) && archive.open(path, 1),
+          "reject a packed item extending past the archive");
+    index[1].csize = 0;
+    --index[1].offset;
+    check(writeArchiveFixture(path, header, index) && archive.open(path, 1),
+          "reject an item overlapping the LOD directory");
+    ++index[1].offset;
+    header.numEntries = INT_MAX;
+    check(writeArchiveFixture(path, header, index) && archive.open(path, 1),
+          "reject an oversized directory before allocation");
+    header.numEntries = 2;
+    memset(index[1].name, 'x', sizeof(index[1].name));
+    check(writeArchiveFixture(path, header, index) && archive.open(path, 1),
+          "reject a non-terminated LOD name");
+    archive.clear();
+    DeleteFileA(path);
 }
 
 template<class Entry>
@@ -52,6 +123,7 @@ static void checkInstalledMedia()
         check(false, "temporary local media directory");
         return;
     }
+    checkArchiveIndex();
     const char* video = "Data\\Video.vid";
     const char* expansionVideo = "Data\\H3ab_ahd.vid";
     const char* sound = "Data\\Heroes3.snd";
@@ -66,18 +138,24 @@ static void checkInstalledMedia()
     check(files && !OpenGameMedia(source) && source == CD_ROM_DATA_FILES_MISSING
           && !g_installedSmackIndex && !SoundHeader,
           "reject a truncated sound index and release installed media");
-    bool opened = files && writeMediaFixture(expansionSound, sample, 1) && OpenGameMedia(source);
+    sample.size = 2;
+    check(files && writeMediaFixture(expansionSound, sample, 1) && !OpenGameMedia(source),
+          "reject a sound that extends past the archive");
+    sample.size = 1;
+    --clip.offset;
+    check(files && writeMediaFixture(expansionSound, sample, 1)
+          && writeMediaFixture(video, clip, 1) && !OpenGameMedia(source),
+          "reject a movie overlapping the video directory");
+    ++clip.offset;
+    bool opened = files && writeMediaFixture(video, clip, 1) && OpenGameMedia(source);
     check(opened && source == CD_ROM_NOT_REQUIRED && !AnimFile && g_discSoundFile == INVALID_HANDLE_VALUE
           && g_installedSmackCount == 1 && g_armageddonSmackEntryCount == 1
           && numSound == 1 && numSoundCD == 1
           && !strcmp(g_installedSmackIndex[0].filename, clip.filename)
           && !strcmp(SoundHeaderCD[0].filename, sample.filename),
           "open Complete from installed video and sound archives");
-    if (opened) {
-        VideoShutDown();
-        DeleteAnimHeaders();
-        DeleteSoundHeaders();
-    }
+    if (opened)
+        closeProbeMedia();
     DeleteFileA(video);
     DeleteFileA(expansionVideo);
     DeleteFileA(sound);

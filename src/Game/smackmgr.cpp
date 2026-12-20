@@ -536,15 +536,26 @@ std::string get_video_file_name()
     return path;
 }
 
+// VID directories supply a start offset. SND rows also specify a length.
+static bool fitsMediaArchive(const AnimHeaderStruct&, DWORD available)
+{
+    return available > 0;
+}
+
+static bool fitsMediaArchive(const SoundHeaderStruct& sound, DWORD available)
+{
+    return sound.size >= 0 && unsigned(sound.size) <= available;
+}
+
 // Installed SND and VID files both start with a four-byte count. Check
 // the whole index fits in the file before allocating an array for it.
 template<class Entry>
 static bool readMediaIndex(HANDLE file, Entry*& index, int& count)
 {
-    DWORD bytes;
-    DWORD size = GetFileSize(file, NULL);
+    DWORD bytes, high;
+    DWORD size = GetFileSize(file, &high);
     int entries;
-    if (size == (DWORD)-1 || size < sizeof(entries)
+    if (size == (DWORD)-1 || high || size < sizeof(entries)
         || !ReadFile(file, &entries, sizeof(entries), &bytes, NULL)
         || bytes != sizeof(entries) || entries <= 0
         || unsigned(entries) > (size - sizeof(entries)) / sizeof(Entry))
@@ -555,9 +566,24 @@ static bool readMediaIndex(HANDLE file, Entry*& index, int& count)
         delete[] data;
         return false;
     }
+    for (int i = 0; i < entries; ++i) {
+        const Entry& entry = data[i];
+        if (!memchr(entry.filename, 0, sizeof(entry.filename)) || entry.offset < 0
+            || unsigned(entry.offset) < sizeof(entries) + length || unsigned(entry.offset) > size
+            || !fitsMediaArchive(entry, size - entry.offset)) {
+            delete[] data;
+            return false;
+        }
+    }
     index = data;
     count = entries;
     return true;
+}
+
+static void mediaOpenError(int message, int title)
+{
+    if (GameText)
+        MessageBoxA(hwndApp, (*GameText)[message], (*GameText)[title], MB_OK);
 }
 
 static bool LoadAnimHeaders(bool optical)
@@ -583,8 +609,7 @@ static bool LoadAnimHeaders(bool optical)
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_expansionVideoFile == INVALID_HANDLE_VALUE) {
             g_expansionVideoFile = NULL;
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+            mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
             return false;
         }
         if (!readMediaIndex(g_expansionVideoFile, g_armageddonSmackIndex, g_armageddonSmackEntryCount))
@@ -595,8 +620,7 @@ static bool LoadAnimHeaders(bool optical)
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_installedVideoFile == INVALID_HANDLE_VALUE) {
         g_installedVideoFile = NULL;
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_VIDEO_FILE_ERROR], MB_OK);
+        mediaOpenError(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR, GENERAL_TEXT_VIDEO_FILE_ERROR);
         return false;
     }
     return readMediaIndex(g_installedVideoFile, g_installedSmackIndex, g_installedSmackCount);
@@ -604,6 +628,7 @@ static bool LoadAnimHeaders(bool optical)
 
 void DeleteAnimHeaders()
 {
+    numAnim = g_installedSmackCount = g_armageddonSmackEntryCount = 0;
     if (AnimHeader) {
         delete[] AnimHeader;
         AnimHeader = NULL;
@@ -626,8 +651,7 @@ static bool LoadSoundHeaders(bool optical)
     SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (SoundFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-            (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+        mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
         return false;
     }
     if (!readMediaIndex(SoundFile, SoundHeader, numSound))
@@ -639,8 +663,7 @@ static bool LoadSoundHeaders(bool optical)
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (SoundFileCD == INVALID_HANDLE_VALUE) {
-            MessageBoxA(hwndApp, (*GameText)[GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR],
-                (*GameText)[GENERAL_TEXT_SOUND_FILE_ERROR], MB_OK);
+            mediaOpenError(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR, GENERAL_TEXT_SOUND_FILE_ERROR);
             return false;
         }
         if (!readMediaIndex(SoundFileCD, SoundHeaderCD, numSoundCD))
@@ -682,6 +705,7 @@ bool OpenGameMedia(int& source)
 
 void DeleteSoundHeaders()
 {
+    numSound = numSoundCD = g_discSoundEntryCount = 0;
     if (SoundFile != INVALID_HANDLE_VALUE) {
         CloseHandle(SoundFile);
         SoundFile = INVALID_HANDLE_VALUE;

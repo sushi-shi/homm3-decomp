@@ -442,7 +442,9 @@ or drive the graphical interface.
 To check one profile independently, set `H3ERA_PROFILE` as above and run
 `EraIntegration.exe --check-profile`. It prints the resolved profile, save
 and asset paths and checks the selected modules with the game's Windows
-DLL. Exit code 2 indicates a path error and 3 a script or runtime error.
+DLL. Add `--check-media` to open the eight installed archive indexes from
+the current working directory. Exit code 2 indicates invalid arguments
+or paths, 3 a script or runtime error, and 4 a media error.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).

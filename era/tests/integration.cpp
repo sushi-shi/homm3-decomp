@@ -2652,8 +2652,13 @@ static void checkBalance()
 int __cdecl main(int argc, char** argv)
 {
     setbuf(stdout, NULL);
-    if (argc == 2 && !strcmp(argv[1], "--check-profile"))
-        return inspectProfile();
+    if (argc > 1) {
+        bool media = argc == 3 && !strcmp(argv[2], "--check-media");
+        if (!strcmp(argv[1], "--check-profile") && (argc == 2 || media))
+            return inspectProfile(media);
+        fprintf(stderr, "Usage: EraIntegration.exe [--check-profile [--check-media]]\n");
+        return 2;
+    }
     // playerData::Init reads the localized default player name.
     std::string rows;
     for (int line = 0; line <= GENERAL_TEXT_DEFAULT_PLAYER_NAME; ++line)
