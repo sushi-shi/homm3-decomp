@@ -1,4 +1,5 @@
 use super::*;
+use crate::catalog::Preset;
 
 // Only the headers inspected by the launcher are needed. Neither a real
 // install nor the user's profile directory is touched by these tests.
@@ -166,9 +167,8 @@ fn wine_resolves_the_longest_drive_mapping_without_running_anything() {
     });
 }
 
-#[cfg(not(windows))]
 #[test]
-#[ignore = "requires Wine and the built game integration target, DLL and script pack"]
+#[ignore = "requires game integration build, DLL, script pack and Wine on Linux"]
 fn wine_game_preflight() {
     fixture(|storage, s| {
         let build = Path::new(env!("CARGO_MANIFEST_DIR")).join("../build");
@@ -182,20 +182,44 @@ fn wine_game_preflight() {
         for file in ["era.pack", "EraLuau.dll"] {
             fs::copy(integration.join(file), s.game.join(file)).unwrap();
         }
-        wrapper(&s.wine, r#"exec wine "$1" --check-profile > probe"#);
-        for mode in ["vanilla", "modded"] {
-            if mode == "modded" {
-                s.add("ERA", vec![("quick_savings".into(), 1)]).unwrap();
-            }
-            let cfg = Catalog::read(&s.game.join("era.pack"))
+        // The probe runs the actual DLL and profile code. Loading game media
+        // belongs to the interactive game, so header-only fixtures suffice.
+        s.wine.clear();
+        let data = s.assets.join("dAta");
+        for file in ["hmm35wog.pac", "ERA Scripts.pac"] {
+            fs::copy(data.join("H3BITMAP.LOD"), data.join(file)).unwrap();
+        }
+        let pack = s.game.join("era.pack");
+        let catalog = Catalog::read(&pack).unwrap();
+        let installed = inspect(s).installed;
+        // Closing the child handle is sufficient. Wine's background
+        // services can retain inherited pipes long after the child exits.
+        let run = |settings: &Settings, cfg: &str| {
+            let path = storage.root().join("probe.txt");
+            let status = prepare_command(storage, settings, cfg)
                 .unwrap()
-                .config(&s.current().entries, &[])
+                .arg("--check-profile")
+                .stdout(File::create(&path).unwrap())
+                .stderr(std::process::Stdio::null())
+                .status()
                 .unwrap();
-            let status = play(storage, s, &cfg).unwrap().wait().unwrap();
-            assert!(status.success(), "{status}");
-            let output = fs::read_to_string(s.assets.join("probe"))
-                .unwrap()
-                .replace("\r\n", "\n");
+            let output = fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+            (status, output)
+        };
+        for preset in Preset::ALL {
+            if preset == Preset::AdvancedClasses && catalog.get("advanced_classes").is_none() {
+                continue;
+            }
+            let entries = catalog.preset(preset).unwrap();
+            let cfg = catalog.config(&entries, &installed).unwrap();
+            let mode = if preset == Preset::Vanilla {
+                "vanilla"
+            } else {
+                s.add(preset.title(), entries).unwrap();
+                "modded"
+            };
+            let (status, output) = run(s, &cfg);
+            assert!(status.success(), "{preset:?}: {status}, {output}");
             let dir = storage.profile_dir(s.current());
             let name = windows_folder(&dir, 187).unwrap();
             let assets = windows_folder(&s.assets, 236).unwrap();
@@ -206,16 +230,32 @@ fn wine_game_preflight() {
             assert!(dir.join("Games").is_dir());
             assert!(dir.join("random_maps").is_dir());
             if mode == "modded" {
+                let log = fs::read_to_string(dir.join("era.log")).unwrap();
                 assert!(
-                    fs::read_to_string(dir.join("era.log"))
-                        .unwrap()
-                        .lines()
-                        .any(|id| id == "quick_savings")
+                    log.lines()
+                        .eq(s.current().entries.iter().map(|(id, _)| id.as_str())),
+                    "{preset:?}: {log}"
                 );
             } else {
                 assert!(!dir.join("era.cfg").exists());
             }
         }
+
+        // If a valid pack from another build replaces the original, the
+        // Windows preflight must refuse to start with silent rule changes.
+        let mut bytes = fs::read(&pack).unwrap();
+        let digit = b"ERA-LUAU-1 ".len();
+        bytes[digit] = if bytes[digit] == b'1' { b'2' } else { b'1' };
+        fs::write(pack, bytes).unwrap();
+        let cfg = catalog.config(&s.current().entries, &installed).unwrap();
+        let (status, output) = run(s, &cfg);
+        assert_eq!(status.code(), Some(3), "{output}");
+        let log = storage.profile_dir(s.current()).join("era.log");
+        assert!(
+            fs::read_to_string(log)
+                .unwrap()
+                .contains("package and runtime schema differ")
+        );
         assert_eq!(
             fs::read_to_string(s.game.join("era.cfg")).unwrap(),
             "manual install"

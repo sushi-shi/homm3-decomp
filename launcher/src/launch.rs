@@ -296,7 +296,11 @@ pub fn inspect(settings: &Settings) -> Report {
     }
 }
 
-pub fn play(storage: &Storage, settings: &Settings, config: &str) -> Result<Child, String> {
+fn prepare_command(
+    storage: &Storage,
+    settings: &Settings,
+    config: &str,
+) -> Result<Command, String> {
     let (report, mut launch) = plan(settings).map_err(|r| r.problems.join("\n"))?;
     let profile = settings.current();
     let expected = Catalog::read(&report.pack)?
@@ -309,8 +313,12 @@ pub fn play(storage: &Storage, settings: &Settings, config: &str) -> Result<Chil
     let windows = windows_folder(&directory, 187)?;
     storage.save(settings)?;
     storage.prepare(profile, config)?;
-    launch
-        .env("H3ERA_PROFILE", windows)
+    launch.env("H3ERA_PROFILE", windows);
+    Ok(launch)
+}
+
+pub fn play(storage: &Storage, settings: &Settings, config: &str) -> Result<Child, String> {
+    prepare_command(storage, settings, config)?
         .spawn()
         .map_err(|e| format!("Cannot start H3ERA.EXE ({e})."))
 }
