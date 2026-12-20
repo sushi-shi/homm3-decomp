@@ -1,8 +1,14 @@
 """The reproducible build's line numbers (homm3.clean.lines)."""
+import contextlib
 import importlib.util
+import io
+import os
+import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from homm3.clean import lines
 
@@ -44,7 +50,17 @@ class Rows(unittest.TestCase):
         self.assertGreaterEqual(want, lines.LIMIT)
         renumbered = lines.apply(cleaned.encode(), placed).decode()
         self.assertEqual(list(sides(matching).values()), list(sides(renumbered).values()))
-        self.assertEqual(renumbered.count("#line"), 1)
+        self.assertNotIn("#line", renumbered)
+        self.assertEqual(renumbered.splitlines()[want - 1], cleaned.splitlines()[line - 1])
+
+    def test_restore_only_the_missing_lines_beside_an_existing_directive(self):
+        data = b"a\nb\nc\n# line 10\nd\ne"
+        # Rows use positions in the untouched file, even after an earlier gap.
+        self.assertEqual(lines.apply(data, [(6, 14), (3, 5), (2, 4)]),
+                         b"a\n\n\nb\nc\n# line 10\nd\n\n\n\ne")
+
+    def test_a_large_line_directive_does_not_expand_into_a_large_file(self):
+        self.assertEqual(lines.apply(b"a\nb", [(2, 1000000)]), b"a\n#line 1000000\nb")
 
     def test_no_row_when_every_side_agrees(self):
         matching, cleaned = matching_and_cleaned(annotations=0)
@@ -71,14 +87,6 @@ class Rows(unittest.TestCase):
         with self.assertRaises(lines.LinesError):
             lines.rows(matching, "\n".join(split))
 
-    def test_driver_renumbers_as_the_generator(self):
-        matching, cleaned = matching_and_cleaned(annotations=30)
-        placed = lines.rows(matching, cleaned)
-        data = ("#line 5\n" + cleaned).encode()
-        shifted = [(line + 1, want) for line, want in placed]
-        self.assertEqual(driver().renumber(data, shifted), lines.apply(data, shifted))
-        self.assertEqual(driver().renumber(b"a\nb\nc", [(3, 1)]), lines.apply(b"a\nb\nc", [(3, 1)]))
-
 
 class Table(unittest.TestCase):
     def test_round_trip_and_digest(self):
@@ -93,11 +101,44 @@ class Table(unittest.TestCase):
                                                         {"src/a.cpp": digest}))
             table = lines.read_table(tree / "table.tsv")
             self.assertEqual(table, {"src/a.cpp": (digest, placed)})
-            self.assertEqual(driver().read_line_table(tree / "table.tsv"), table)
             self.assertEqual(lines.apply_tree(tree, table), 1)
             # The file now differs from the one the rows were computed for.
             with self.assertRaises(lines.LinesError):
                 lines.apply_tree(tree, table)
+
+    def test_driver_rebuilds_the_mirror_and_leaves_local_edits_alone(self):
+        matching, cleaned = matching_and_cleaned(annotations=30)
+        data = cleaned.encode()
+        rows = lines.rows(matching, cleaned)
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / "src").mkdir()
+            (root / "cmake").mkdir()
+            src = root / "src/a.cpp"
+            src.write_bytes(data)
+            (root / lines.TABLE).write_text(lines.table({"src/a.cpp": rows},
+                                                       {"src/a.cpp": lines.digest(data)}))
+            for name in ("vc6-wine.py", "vc6_lines.py"):
+                shutil.copy(DRIVER.parent / name, root / "cmake" / name)
+            with patch.dict(os.environ, WINEPREFIX=str(root / "wine/prefix")), \
+                    patch.object(sys, "path", [str(root / "cmake"), *sys.path]), \
+                    patch.dict(sys.modules):
+                build = driver().renumbered_tree
+                mirror, used = build(root)
+                self.assertEqual(used, {"src/a.cpp"})
+                staged = mirror / "src/a.cpp"
+                self.assertEqual(staged.read_bytes(), lines.apply(data, rows))
+                self.assertEqual(src.read_bytes(), data)
+                staged.write_bytes(b"stale mirror")
+                with (root / "cmake/vc6_lines.py").open("a") as out:
+                    out.write("\n")
+                build(root)
+                self.assertEqual(staged.read_bytes(), lines.apply(data, rows))
+                src.write_bytes(data + b"// local edit\n")
+                with contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(build(root)[1], set())
+                self.assertIn("src/a.cpp changed", errors.getvalue())
+                self.assertFalse(staged.exists())
 
 
 if __name__ == "__main__":

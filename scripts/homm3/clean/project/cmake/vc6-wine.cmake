@@ -97,7 +97,7 @@ if(NOT HOMM3_VC6WINE_SHIMS)
 [ -n \"\${VC6WINE_LIB:-}\" ] || VC6WINE_LIB=${_lib}
 export VC6WINE_MSVC_DIR VC6WINE_INCLUDE VC6WINE_LIB
 ${_homm3_environment}
-exec ${_python} ${_driver} ${_homm3_tool} \"\$@\"
+exec ${_python} -B ${_driver} ${_homm3_tool} \"\$@\"
 ")
     file(CHMOD "${HOMM3_VC6WINE_SHIMS}/${_homm3_tool}"
          PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE
