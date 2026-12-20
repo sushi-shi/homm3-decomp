@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mithril.h"
 #include "era_profile.h"
 #include "era_cave.h"
 #include "era_gear.h"
@@ -435,7 +436,7 @@ void game::calculate_production()
             continue;
         player[current_mine.playerOwner]
             .ai.turnProductionResource[current_mine.type] +=
-                Era::production(current_mine.type, mine_production[current_mine.type]);
+                Era::mineYield(mine_id,current_mine.type, mine_production[current_mine.type]);
     }
 
     int* silo_income;
@@ -6207,6 +6208,7 @@ void game::NextPlayer()
 
     Era::weeklyEquipment(giCurPlayer);
     Era::caveMorning(giCurPlayer);
+    Era::mithrilMorning(giCurPlayer);
     Era::dawn(giCurPlayer);
     Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);
@@ -6281,7 +6283,7 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == GOLD)
-            iGold += Era::production(GOLD, 1000);
+            iGold += Era::mineYield(i,GOLD,1000);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -6481,6 +6483,7 @@ void game::PerDay()
     }
 
     Era::drainMines();
+    Era::ageMines();
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         CheckEndGame(0);
 
@@ -6787,6 +6790,7 @@ void game::PerWeek()
 
                 case MYSTICAL_GARDEN: {
                     map_cell->FillGarden(Random(0, 1) ? GOLD : GEMS);
+                    Era::refreshMill(map_cell);
                     Era::harvest(map_cell, -1, false);
                     break;
                 }
@@ -6798,12 +6802,14 @@ void game::PerWeek()
 
                 case WATER_WHEEL: {
                     map_cell->set_wheel_gold(1000);
+                    Era::refreshMill(map_cell);
                     Era::harvest(map_cell, -1, false);
                     break;
                 }
 
                 case WINDMILL: {
                     map_cell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                    Era::refreshMill(map_cell);
                     Era::harvest(map_cell, -1, false);
                     break;
                 }

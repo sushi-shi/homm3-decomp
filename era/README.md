@@ -3,7 +3,9 @@
 Use a separate installation and a separate save directory. The local
 profile controls new scenarios and reloads. Changing it during a campaign
 can change the rules. Multiplayer, including hot seat, skips all modules.
-Without an adjacent `era.cfg` the game skips the DLL entirely.
+Manual starts look for `era.cfg` beside the executable. Launcher starts
+use the selected profile directory. Without a config in the active location
+the game skips the DLL entirely.
 
 The behavioral reference is [ERA Project English 2.306](https://github.com/ERA-Projects/era-project-eng/tree/a7e29ec3258c34e0750dd2654514a0845c085f91).
 [ports.tsv](ports.tsv) lists each upstream ERM source and Git blob.
@@ -68,6 +70,25 @@ uses unmodified S and F5 on the adventure map. The English slots are the
 weekday, `Quick` and the weekday followed by `_End`. These repeat weekly.
 For the Chronicles campaign portraits, supply the matching `Tarnum*.pcx`
 resources in Data. The game keeps its existing portraits when unavailable.
+
+## Launcher profiles
+
+The [launcher](../launcher) starts the game in the installed asset directory.
+It sets `H3ERA_PROFILE` for that process to an existing absolute Windows
+directory such as `C:\Games\Profiles\Campaign`. Wine expects a Windows
+drive path too. The game accepts up to 187 bytes in the system code page,
+leaving room for a full save name and extension.
+
+- A profile holds `era.cfg`, `era.log`, `HiScore.dat`, `Games\` and
+  `random_maps\`. The latter two directories are created on demand. A
+  vanilla profile omits `era.cfg`, so an adjacent manual config stays
+  inactive. The game checks enabled scripts at startup and stops with
+  a diagnostic if the runtime, pack or profile cannot load.
+- Keep `EraLuau.dll` and `era.pack` alongside `H3ERA.EXE`. Scenarios,
+  data archives and mod assets are read from the game installation.
+  Launcher sessions share sound, display and other game settings under
+  `HKEY_CURRENT_USER\Software\H3ERA`. The original game settings stay
+  intact. Network transfers still use the game's `Data` folder.
 
 ## Playing with the new rules
 
@@ -154,6 +175,14 @@ resources in Data. The game keeps its existing portraits when unavailable.
   stat adjustment per battle. `wog_hourglass` lets an attacking player
   summon Asmodeus when a corresponding campaign hero is unavailable for
   recruitment. His portrait falls back to Xeron.
+- `wog_mithril` displays the balance on a right-click on Kingdom Overview.
+  Add 1 for purchases, 2 for piles and campfires and 4 for mills and gardens.
+  Right-click a building entrance or Ctrl-click through your own hero. Owned
+  towns can buy magical siege terrain. Allied mines and dwellings can be
+  upgraded. Stand beside a university, mill, wheel or monolith to enhance it.
+  A shrine or Witch Hut must have been visited to reroll its offer.
+  Upgraded mine income lasts seven days. The weekly delivery option also
+  doubles production from improved mills and wheels.
 - `wog_chest` and `wog_chest_ii` add two sets of treasure rewards.
   With `wogify` they can replace ordinary chests. Generated replacements
   keep the map's chest graphic and remember their contents in the save.
@@ -387,6 +416,11 @@ also checks combinations of creature, hero and artifact rules, UI text, allied
 AI transfers and table restoration across scenarios. It exercises the real
 VC6 game types and compressed player serializer. It does not launch a map
 or drive the graphical interface.
+
+To check one profile independently, set `H3ERA_PROFILE` as above and run
+`EraIntegration.exe --check-profile`. It prints the resolved profile, save
+and asset paths and checks the selected modules with the game's Windows
+DLL. Exit code 2 indicates a path error and 3 a script or runtime error.
 
 The [ERA-Projects license](licenses/ERA-Projects.txt) covers the upstream mod
 sources. The DLL links Luau under its [license](licenses/Luau.txt).

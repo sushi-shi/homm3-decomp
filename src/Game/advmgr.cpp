@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mithril.h"
 #include "era_gear.h"
 #include "era_commanders.h"
 #include "era_factions.h"
@@ -1123,6 +1124,8 @@ int advManager::Main(message& msg)
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
+                    if (msg.codeY == TAdventureMapWindow::KINGDOM_OVERVIEW_ID && Era::mithrilInfo(giCurPlayer))
+                        return MESSAGE_DISPATCH_CONSUME;
                     if (!advWindow->ProcessRightSelect(msg))
                         iReturn = ProcessSelect(msg, trigger_point,
                                                eventCell);
@@ -1763,6 +1766,14 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
 
     NewmapCell* currCell = GetCell(point);
 
+    bool purchase = msg.qualifier & MESSAGE_MODIFIER_RIGHT
+        ? currCell->type != HERO && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))
+        : (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;
+    if (bVisible && purchase && gpCurPlayer == player && Era::enhance(currCell,point,giCurPlayer,true)) {
+        ForceNewHover();
+        Reseed(0,0);
+        return;
+    }
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (!bVisible) {
             QuickInfo(lastHoverX, lastHoverY, last_map_hover.z);
@@ -3058,6 +3069,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     }
 
     Era::siteHint(testCell, iThisPlayer, false);
+    Era::enhancedHint(testCell);
     adjuster.restore_cell();
 
     DrawRolloverText(gText);
@@ -6229,6 +6241,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
     }
 
     Era::siteHint(testCell, iPlayer, true);
+    Era::enhancedHint(testCell);
     if (giDebugLevel > 0) {
         char debugText[100];
         sprintf(debugText, "\n\nX: %3d - Y: %3d - Z: %3d",

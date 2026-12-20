@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mithril.h"
 #include "era_site_battle.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
@@ -1294,6 +1295,8 @@ void combatManager::DetermineCombatTerrain()
     combatTerrain = terrain;
 
     TAdventureObjectType specialTerrain = EventCell->get_special_terrain();
+    if (combatTown)
+        specialTerrain = TAdventureObjectType(Era::siegeTerrain(combatTown->id,specialTerrain));
     switch (specialTerrain) {
     case MAGIC_PLAINS:
         m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;

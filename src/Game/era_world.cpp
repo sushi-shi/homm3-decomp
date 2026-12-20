@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_mithril.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
 #include "era_calendar.h"
@@ -411,6 +412,7 @@ void beginMap()
     varyMap();
     initMines();
     placeLandmarks();
+    seedMithril();
     if (handles(onStartingArmy))
         for (int h = 0; h < kNumHeroes; ++h)
             prepareArmy(gpGame->GetHero(h), false);

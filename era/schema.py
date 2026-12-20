@@ -816,6 +816,20 @@ event("CavePowers",dict(lessons=Array(Range(0,3),4),pools=Range(0,15),altars=Ran
            venom=bool,fork=bool,vitality=bool,gain=Range(0,10)))
 
 
+event("MithrilFind", dict(site=Choice("resource campfire garden mill wheel mine income"),
+                          resource=integer, amount=integer, roll=Range(0,65535),
+                          interval=Range(0,35), bonus=integer, locked=bool),
+      dict(doubled=bool, bars=amount, interval=Range(0,35), gold=stock))
+event("Enhance", dict(object=integer, subtype=integer, allied=bool, owned=bool, nearHero=bool,
+                      visited=bool, balance=stock, current=integer, options=integer, roll=integer,
+                      level=integer, existing=bool, evolved=bool, choice=Range(-1,8),
+                      changing=bool, noTerrain=bool),
+      dict(action=Choice("skip mine upgrade terrain shrine skill study mill reveal lighthouse"),
+           price=Range(0,7), value=integer, prompt=Text(420), choices=Array(Text(70),9)))
+event("University", dict(offered=Array(integer,4), skill=Array(mastery,28), human=bool, gold=integer),
+      dict(first=Range(-1,27), second=Range(-1,27), price=amount, prompt=Text(230)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

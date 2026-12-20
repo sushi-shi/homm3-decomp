@@ -2716,6 +2716,47 @@ def caves(vm,ref,rng,cases):
             assert r.enchant[:]==([41,53,27,43] if turn==0 else [0]*4)
 
 
+def mithril(vm, ref, rng, cases):
+    script = ref.script("wog_mithril")
+    cost_line, = re.findall(r"VR\(upgCosts\[0\]\):C([0-9/]+);", script)
+    costs = [int(n) for n in cost_line.split("/")]
+    fields = [int(n) for n in re.findall(r"VRy5&v1=\d+:S(\d+);", script)]
+    assert len(fields) == 9
+    freq, = re.findall(r"\(WOG_171_MILL_GARDEN_FREQUENCY\) = (\d+);", script)
+    with vm.profile("wog_mithril"):
+        for i, terrain in enumerate(fields):
+            e = records["Enhance"](object=98, choice=i, balance=10, owned=1)
+            r = vm.send("Enhance", e)
+            assert (r.action, r.value, r.price) == (3, terrain, 1 if i < 7 else 3)
+        for i in range(cases):
+            res, qty, wait = rng.randrange(7), rng.randrange(1,15), rng.choice([0, rng.randrange(1,36)])
+            e = records["MithrilFind"](site=0,resource=res,amount=qty,interval=wait,roll=rng.randrange(36))
+            r = vm.send("MithrilFind", e)
+            bars = qty // 2 + 1 if res in (0,2,6) else qty
+            if wait or not 2 <= qty <= 9:
+                bars = 0
+            assert (r.bars, r.interval) == (bars, e.roll if bars else max(0,wait-1))
+            price = costs[res] if i % 2 else 4 + 3 * (res == 6)
+            e = records["Enhance"](object=53,current=res,existing=rng.randrange(2),allied=rng.randrange(2),
+                                   changing=i%2,balance=rng.randrange(12))
+            r = vm.send("Enhance", e)
+            assert r.action == int(e.allied and not e.existing and e.balance >= price)
+            if r.action:
+                assert r.price == price and r.value == 7
+            e = records["MithrilFind"](site=3,roll=rng.randrange(int(freq)),amount=qty,bonus=i%2)
+            r = vm.send("MithrilFind", e)
+            assert r.doubled == i%2 and r.bars == (qty * (1+i%2) if e.roll+1 == int(freq) else 0)
+            e = records["Enhance"](object=17,level=rng.randrange(1,8),options=1,allied=1,balance=7,evolved=i%2)
+            assert vm.send("Enhance", e).price == (1 + (e.level>3) + (e.level>5)) * (1+i%2)
+            e = records["University"](human=i%2,gold=3500)
+            e.offered[:] = rng.sample(range(28),4)
+            e.skill[:] = [rng.randrange(4) for _ in range(28)]
+            r = vm.send("University", e, first=-1, second=-1)
+            eligible = [n for n in e.offered if e.skill[n] == 1]
+            assert [r.first,r.second] == (eligible+[-1,-1])[:2]
+            assert r.price == (3000 if e.human and eligible else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2786,6 +2827,7 @@ def main():
         surveys(vm,ref,rng,args.cases)
         workshops(vm,ref,rng,args.cases)
         caves(vm,ref,rng,args.cases)
+        mithril(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

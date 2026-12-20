@@ -3219,6 +3219,64 @@ export type CavePowersResult = {
     gain: number,
 }
 
+export type MithrilFind = {
+    read site: "resource" | "campfire" | "garden" | "mill" | "wheel" | "mine" | "income",
+    read resource: number,
+    read amount: number,
+    read roll: number,
+    read interval: number,
+    read bonus: number,
+    read locked: boolean,
+}
+
+export type MithrilFindResult = {
+    doubled: boolean,
+    bars: number,
+    interval: number,
+    gold: number,
+}
+
+export type Enhance = {
+    read object: number,
+    read subtype: number,
+    read allied: boolean,
+    read owned: boolean,
+    read nearHero: boolean,
+    read visited: boolean,
+    read balance: number,
+    read current: number,
+    read options: number,
+    read roll: number,
+    read level: number,
+    read existing: boolean,
+    read evolved: boolean,
+    read choice: number,
+    read changing: boolean,
+    read noTerrain: boolean,
+}
+
+export type EnhanceResult = {
+    action: "skip" | "mine" | "upgrade" | "terrain" | "shrine" | "skill" | "study" | "mill" | "reveal" | "lighthouse",
+    price: number,
+    value: number,
+    prompt: string,
+    choices: { [number]: string },
+}
+
+export type University = {
+    read offered: { read [number]: number },
+    read skill: { read [number]: number },
+    read human: boolean,
+    read gold: number,
+}
+
+export type UniversityResult = {
+    first: number,
+    second: number,
+    price: number,
+    prompt: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -3405,6 +3463,9 @@ export type Handlers = {
     onRogueTarget: ((event: RogueTarget, result: RogueTargetResult, setting: number) -> ())?,
     onCaveSale: ((event: CaveSale, result: CaveSaleResult, setting: number) -> ())?,
     onCavePowers: ((event: CavePowers, result: CavePowersResult, setting: number) -> ())?,
+    onMithrilFind: ((event: MithrilFind, result: MithrilFindResult, setting: number) -> ())?,
+    onEnhance: ((event: Enhance, result: EnhanceResult, setting: number) -> ())?,
+    onUniversity: ((event: University, result: UniversityResult, setting: number) -> ())?,
 }
 
 return {}

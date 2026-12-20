@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_mithril.h"
 #include "era_cave.h"
 #include "era_henchmen.h"
 #include "era_gear.h"
@@ -985,13 +986,15 @@ void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
 {
     int qty = cell->GetCampfireSize();
     EGameResource resource = cell->GetCampfireResource();
+    bool bars = Era::takeMithril(current_hero,cell,human_player);
 
-    if (human_player)
+    if (human_player && !bars)
         NormalDialog((*AdventureEventText)[ADV_EVENT_TEXT_CAMPFIRE],
                      NORMAL_DIALOG_DEFAULT, -1, -1, GOLD, qty * 100,
                      resource, qty, -1, 0, -1, 0);
     current_hero->GiveResource(GOLD, qty * 100);
-    current_hero->GiveResource(resource, qty);
+    if (!bars)
+        current_hero->GiveResource(resource, qty);
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     if (human_player) {
@@ -4066,6 +4069,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player || gbGoSolo) {
             AI_visit_university(current_hero,
                                 cell->get_university());
+            Era::advancedStudy(cell,current_hero,false);
             break;
         }
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -4076,6 +4080,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             university_window.CenterWindow(-1, -1);
             university_window.DoModal(false);
         }
+        Era::advancedStudy(cell,current_hero,true);
         gpGame->SetInfoFlag(UniversityInfo, giCurPlayer);
         break;
     case WAGON:

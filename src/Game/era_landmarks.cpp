@@ -519,7 +519,7 @@ static bool orderTown(hero* who, bool human, bool garrison)
 
 int cachedMithril(const NewmapCell* cell)
 {
-    if (!cell || cell->type != RESOURCE || cell->objectIndex != CRYSTAL || cell->object_type_index < 0)
+    if (!cell || (cell->type != CAMPFIRE && (cell->type != RESOURCE || cell->objectIndex != CRYSTAL)) || cell->object_type_index < 0)
         return 0;
     return read(MithrilCache, cell->object_type_index);
 }
@@ -534,7 +534,7 @@ bool takeMithril(hero* who, NewmapCell* cell, bool human)
     store(MithrilCache,cell->object_type_index,0);
     if (human) {
         char text[96];
-        sprintf(text, "You collect %d Mithril.", amount);
+        sprintf(text, "You collect %d Mithril and now have %d.", amount, read(Mithril,who->playerOwner));
         NormalDialog(text, NORMAL_DIALOG_DEFAULT, -1,-1,-1,0,-1,0,-1,0,-1,0);
     }
     return true;

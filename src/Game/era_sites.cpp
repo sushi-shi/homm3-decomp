@@ -557,9 +557,12 @@ static int siteKind(const NewmapCell* cell)
 
 bool harvest(NewmapCell* cell, int visitor, bool visible)
 {
-    if (!handles(onHarvest) || !cell || !cell->is_trigger || cell->object_type_index < 0)
+    if (!cell || !cell->is_trigger || cell->object_type_index < 0)
         return false;
     int id = cell->object_type_index;
+    int bars = read(MithrilCache,id);
+    if (!handles(onHarvest) && (!bars || visitor < 0))
+        return false;
     int owner = read(SiteOwner, id) - 1;
     if (owner < -1 || owner >= kNumPlayers || visitor < -1 || visitor >= kNumPlayers)
         return false;
@@ -581,9 +584,17 @@ bool harvest(NewmapCell* cell, int visitor, bool visible)
     default: return false;
     }
     HarvestResult r = { owner };
-    if (!emit(e, r) || (r.owner >= 0 && r.owner != owner && r.owner != visitor))
+    if (bars) {
+        e.resource = 7;
+        e.amount = bars;
+    }
+    if (!handles(onHarvest)) {
+        r.owner = visitor;
+        r.deliver = true;
+    } else if (!emit(e, r) || (r.owner >= 0 && r.owner != owner && r.owner != visitor))
         return false;
-    store(SiteOwner, id, r.owner + 1);
+    if (handles(onHarvest))
+        store(SiteOwner, id, r.owner + 1);
     if (visitor >= 0) {
         if (e.site == 0)
             gpGame->player[visitor].MysticalGardenFlags |= 1UL << cell->GetItemId();
@@ -591,7 +602,17 @@ bool harvest(NewmapCell* cell, int visitor, bool visible)
             cell->SetCellVisited(visitor);
     }
     bool paid = false;
-    if (r.deliver && r.owner >= 0 && e.resource >= 0 && e.resource < NUM_RESOURCES && e.amount) {
+    if (bars > 0 && r.deliver && r.owner >= 0) {
+        int now = read(Mithril,r.owner);
+        store(Mithril,r.owner,now > INT_MAX-bars ? INT_MAX : now+bars);
+        store(MithrilCache,id,0);
+        if (e.site == 0)
+            cell->SetGardenEmpty();
+        else
+            cell->set_windmill(cell->get_windmill_resource(),0);
+        sprintf(r.notice, "The weekly delivery adds %d Mithril. Your balance is %d.",
+                bars, read(Mithril,r.owner));
+    } else if (r.deliver && r.owner >= 0 && e.resource >= 0 && e.resource < NUM_RESOURCES && e.amount) {
         long& stock = gpGame->player[r.owner].resources[e.resource];
         if (stock <= INT_MAX - e.amount) {
             stock += e.amount;

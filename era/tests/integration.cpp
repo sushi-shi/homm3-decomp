@@ -22,6 +22,7 @@
 #include "era_battle.h"
 #include "era_calendar.h"
 #include "era_sites.h"
+#include "era_mithril.h"
 #include "initialize.h"
 #include "era_randomizer.h"
 #include "era_inventory.h"
@@ -2440,6 +2441,78 @@ static void checkWeeklyGear()
     *who = old;
 }
 
+static void checkMithril()
+{
+    NewfullMap& map = gpGame->worldMap;
+    type_point p(6,7,0);
+    NewmapCell* cell = map.cell(p);
+    cell->type = MINE;
+    cell->extraInfo = 0;
+    cell->object_type_index = 804;
+    cell->is_trigger = true;
+    gpGame->minePool.resize(1);
+    gpGame->minePool[0].playerOwner = 5;
+    gpGame->minePool[0].type = GOLD;
+    Era::store(Era::Mithril,5,6);
+    check(!Era::enhance(cell,p,5,false) && Era::read(Era::Mithril,5) == 6, "mine upgrade is all or nothing");
+    Era::store(Era::Mithril,5,17);
+    const int normal = Era::mineYield(0,GOLD,1000);
+    check(Era::enhance(cell,p,5,false) && !Era::enhance(cell,p,5,false) &&
+          Era::read(Era::Mithril,5)==10 && Era::mineYield(0,GOLD,1000)==normal*2,
+          "gold mine upgrade cost and non-stacking bonus");
+    Era::ageMines();
+    {
+        TGzFile save("state-test.gz","wb6");
+        check(Era::saveState(&save), "save active improvements");
+    }
+    Era::clearState();
+    {
+        TGzFile save("state-test.gz","rb");
+        check(Era::loadState(&save) && Era::read(Era::Mithril,5)==10 &&
+              Era::read(Era::MineBoost,0)==6, "reload balance and remaining mine days");
+    }
+    for (int i=0; i<5; ++i)
+        Era::ageMines();
+    check(Era::mineYield(0,GOLD,1000)==normal*2, "mine pays double on day seven");
+    Era::ageMines();
+    check(Era::mineYield(0,GOLD,1000)==normal, "mine reverts on day eight");
+    gpGame->minePool.clear();
+    gpGame->townPool.resize(1);
+    gpGame->townPool[0].playerOwner = 5;
+    cell->type = TOWN;
+    check(Era::enhance(cell,p,5,false,8) && Era::siegeTerrain(0,0) == CURSED_GROUND &&
+          Era::read(Era::Mithril,5)==7, "three-bar siege terrain");
+    gpGame->townPool.clear();
+    Era::store(Era::TownTerrain,0,0);
+    hero* who = gpGame->GetHero(eHeroHester);
+    hero old(*who);
+    who->playerOwner = 5;
+    who->mapX = 7; who->mapY = 8; who->mapZ = 0;
+    cell->type = WITCH_HUT;
+    cell->extraInfo = 0;
+    cell->set_witch_skill(eSecSkillNavigation);
+    check(!Era::enhance(cell,p,5,false), "unvisited huts cannot be rerolled");
+    cell->SetCellVisited(5);
+    check(Era::enhance(cell,p,5,false) && cell->get_witch_skill() != eSecSkillNavigation &&
+          cell->PlayerKnowsCell(5) && Era::read(Era::Mithril,5)==5, "replace only the lesson in a visited hut");
+    cell->type = WATER_WHEEL;
+    cell->extraInfo = 0;
+    check(Era::enhance(cell,p,5,false) && !Era::read(Era::Mithril,5), "enhance adjacent water wheel");
+    cell->set_wheel_gold(1000);
+    Era::refreshMill(cell);
+    check(cell->get_wheel_gold()==2000, "enhanced weekly delivery");
+    cell->type = CAMPFIRE;
+    Era::store(Era::MithrilCache,804,5);
+    check(Era::takeMithril(who,cell,false) && !Era::takeMithril(who,cell,false) &&
+          Era::read(Era::Mithril,5)==5, "campfire with Mithril cannot pay twice");
+    Era::store(Era::EnhancedSite,804,0);
+    cell->is_trigger = false;
+    cell->type = NOTHING;
+    cell->object_type_index = -1;
+    cell->extraInfo = 0;
+    *who = old;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -2506,6 +2579,7 @@ int __cdecl main(int argc, char** argv)
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkMithril();
     if (data) checkActions();
     if (data) checkWeeklyGear();
     if (data) checkParty();
