@@ -445,6 +445,17 @@ arithmetic.
   anew only when it is not a prefix. With one `.pch` for a project (the
   Developer Studio default) the precompiled part of a source can therefore
   be shorter than its own leading block, by the source compiled before it.
+- **A named header (`/YX<header>`, the IDE's "Through header").** A
+  source that reads the header precompiles through it and reuses a file
+  written through the same header list. A source that never reads it
+  precompiles its whole leading block, exactly as bare `/YX` does: the
+  object is the same byte for byte apart from its timestamp. With one
+  `.pch` for the project, that source replaces the file, and the next
+  source that reads the header writes it again (lane PCH, 2026-12-19,
+  scratch sources compiled in turn into one `/Fp` file). So one project
+  setting gives both boundaries: the shared prefix for the files that
+  begin with the project header, and their own leading includes for the
+  files that do not.
 - **What a reused `.pch` changes in the source's own code** (lane OY,
   2026-12-11; `/d1il` captures and objects, scratch units and the game's
   `events`, `game`, `hero`, `campaignbrief`, `kb`). The `.pch` carries the

@@ -335,19 +335,36 @@ def _compile_staged(out, command, *, run=_run_cl):
     finally:
         staged.unlink(missing_ok=True)
 
-def _deps_with_beside(src, roots, beside=()):
+def forced_headers(flags, roots):
+    """The project headers a compile reads through /FI, with their own
+    includes: CL finds them on INCLUDE, so the source's scan never sees them.
+    A standard header (/FIstring) resolves under no project root."""
+    cache, found = {}, []
+    for flag in flags:
+        if not flag.upper().startswith("/FI") or len(flag) <= 3:
+            continue
+        name = flag[3:].strip('"')
+        for root in roots:
+            header = _include_file(Path(root), name, cache)
+            if header is not None:
+                found.append(header.resolve())
+                break
+    return found
+
+def _deps_with_beside(src, roots, beside=(), forced=()):
     """The source's scanned headers and each staged header beside it with its
     own: the scan resolves a plain quoted include through the roots, not
-    through the retail directory the header is staged in."""
+    through the retail directory the header is staged in. A forced header
+    counts with its includes."""
     deps = set(scan_header_deps(src, *roots))
-    for _name, header in beside:
+    for header in [*(header for _name, header in beside), *forced]:
         deps.add(str(header))
         deps.update(scan_header_deps(header, *roots))
     return sorted(deps)
 
-def _write_depfile(out, target, src, project_includes, beside=()):
+def _write_depfile(out, target, src, project_includes, beside=(), forced=()):
     """Emit a conservative depfile so Ninja recompiles on local-header edits."""
-    deps = _deps_with_beside(src, project_includes, beside)
+    deps = _deps_with_beside(src, project_includes, beside, forced)
     dep_list = " ".join(d.replace(" ", "\\ ") for d in deps)
     Path(str(out) + ".d").write_text(f"{target}: {dep_list}\n")
 
@@ -519,7 +536,8 @@ def main():
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
     from homm3.core import compile_receipt
-    deps = _deps_with_beside(src, incs, beside)
+    forced = forced_headers(flags, project_includes)
+    deps = _deps_with_beside(src, incs, beside, forced)
     retail = spelled_incs = None
     if a.retail_source:
         from homm3.core import retail_source
@@ -556,7 +574,7 @@ def main():
         os.utime(out)
         if writes_pch and a.auto_pch:
             os.utime(writes_pch)
-        _write_depfile(out, a.out, src, project_includes, beside)
+        _write_depfile(out, a.out, src, project_includes, beside, forced)
         sys.exit(0)
     ensure_wineserver()
     if pch is not None:
@@ -583,7 +601,7 @@ def main():
         compile_receipt.publish(out, inputs, flags, retail)
     except (OSError, ValueError) as error:
         die(str(error))
-    _write_depfile(out, a.out, src, project_includes, beside)
+    _write_depfile(out, a.out, src, project_includes, beside, forced)
     sys.exit(0)
 
 if __name__ == "__main__": main()

@@ -33,7 +33,7 @@ class PrecompiledHeaderOrderTest(unittest.TestCase):
         self.assertNotIn('StdAfx.obj', self.edge(graph, 'StdAfx'))
 
     def test_first_source_owns_a_named_automatic_prefix(self):
-        self.profiles.update(yx=["/c", "/YXstring"], private=["/c", "/YX"])
+        self.profiles.update(yx=["/c", "/FIstring", "/YXstring"], private=["/c", "/YX"])
         for unit in self.units:
             unit["flags"] = "private" if unit["unit"] == "Army" else "yx"
         # MainFrame precedes StdAfx in the project, even in reverse manifest order.
@@ -43,6 +43,23 @@ class PrecompiledHeaderOrderTest(unittest.TestCase):
         self.assertIn('build/objdiff/base/MainFrame.pch', self.edge(graph, 'StdAfx'))
         self.assertNotIn('.pch', self.edge(graph, 'Army'))
         self.assertEqual(graph.count('--auto-pch MainFrame'), 2)
+
+    def test_a_file_with_its_own_prefix_starts_a_new_writer(self):
+        # Developer Studio's one .pch: Army replaces it, so the next file of
+        # the common prefix writes it again and the one after reads that.
+        self.profiles.update(yx=["/c", "/FIstring", "/YXstring"], private=["/c", "/YX"],
+                             unforced=["/c", "/YXstring"])
+        for name in ('Boat', 'Castle', 'Dock'):
+            (self.root / f'src/{name}.cpp').write_text('#include "stdafx.h"\n')
+        units = [{'unit': name, 'source': f'src/{name}.cpp', 'flags': flags}
+                 for name, flags in (('Army', 'yx'), ('Boat', 'private'), ('Castle', 'yx'),
+                                     ('Dock', 'yx'), ('MainFrame', 'unforced'),
+                                     ('StdAfx', 'yx'))]
+        retail = {u['unit']: type('P', (), {'source': 'C:\\Game\\' + u['unit'] + '.cpp'})
+                  for u in units}
+        self.assertEqual(configure.automatic_headers(self.profiles, units, retail),
+                         {'Army': 'Army', 'Castle': 'Castle', 'Dock': 'Castle',
+                          'StdAfx': 'StdAfx'})
 
     def test_reader_of_a_named_file_depends_on_its_creator(self):
         # A source of another project keeps that project's stdafx.h in its

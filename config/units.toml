@@ -57,14 +57,19 @@ victor_o2_ml_gd_windows = [
 # (spelldefs InitializeSpellTraits' seven at their exact lines,
 # ResourceManager::AddToCache, TextResource.h's three accessors, the traits
 # initializers) - while retail has no _assert and no assertion text.
-# Almost every game file has the stream initializer. The first object
-# in project order builds the common prefix. VC6 automatic reuse keeps
-# the saved path spelling and the observed order of uninitialized data.
-# Explicit /Yu changes that order. <string> also supplies <new> for the
-# nonthrowing delete used by the game bitmap destructors.
+# Automatic precompiled headers (/YX), the IDE's default for a Win32
+# application. Almost every game file has the stream initializer, so the
+# project gave its sources a common prefix that reaches <string>; it also
+# supplies <new> for the nonthrowing delete of the bitmap destructors.
+# The editors compile the shared ResourceManager sources without it, so
+# the game forces it. Developer Studio compiles in file order into one
+# .pch: the first file and each file after one with its own prefix write
+# the common file, the others read it (configure.automatic_headers). A
+# reused file keeps the saved path spelling and the order of
+# uninitialized data; explicit /Yu changes that order.
 #
 # The common header's original name and full contents are unknown.
-# See docs/reference/header-boundaries.md and docs/vc6/data-layout.md.
+# See docs/reference/header-boundaries.md, "The game project".
 game_o2_mt_gr_windows = [
   "/nologo",
   "/c",
@@ -81,9 +86,10 @@ game_o2_mt_gr_windows = [
   "/YXstring",
 ]
 
-# The sprite and hero tables need ten additional static declarations
-# in the game. The classic ios class supplies them. The choice of header
-# remains provisional. Neither editor needs the extra declarations.
+# The hero table reads the common prefix, then ten more static
+# declarations than the editors' build of the same source. The classic
+# ios class supplies exactly ten. The choice of header remains
+# provisional.
 game_o2_mt_gr_windows_io = [
   "/nologo",
   "/c",
@@ -101,8 +107,10 @@ game_o2_mt_gr_windows_io = [
   "/YXstring",
 ]
 
-# In the sprite decoder, SoD puts numeric_limits<unsigned char>::max
-# after the constructors. This prefix continues through <limits>.
+# The sprite decoder needs the stream guard and the same ten
+# declarations, but precompiles its own standard headers: SoD puts
+# numeric_limits<unsigned char>::max after the constructors, so the
+# prefix continues through <limits>.
 game_o2_mt_gr_windows_io_local = [
   "/nologo",
   "/c",
@@ -120,9 +128,13 @@ game_o2_mt_gr_windows_io_local = [
   "/YX",
 ]
 
-# The generator, object types and some library sources precompile their
-# own leading includes. Only gzfile and tiles lack the stream initializer.
-# The road, river and line walkers see LinePlacement.h before the STL.
+# Files that do not start with the common prefix precompile their own
+# leading includes under the same /YX: the generator and object-type
+# sources from the map editor, the editors' AdvObjectTypeTraits.cpp and
+# ResourceManager.cpp, dxplay, and gzfile and tiles, the two without a
+# stream initializer. A header name in /YX would stop the files that
+# read <string> early at it. The road, river and line walkers see
+# LinePlacement.h before the STL.
 game_o2_mt_gr_windows_local = [
   "/nologo",
   "/c",
