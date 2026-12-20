@@ -311,12 +311,6 @@ void UnloadProgressBar()
     loadBar = NULL;
 }
 
-// Color cycling uses the shorter interval for types 1 and 3.
-//
-// Evidence: Combat sets type 1. No assignment to type 3 survives
-// in Complete.
-static const int kFastCycleType = 3;
-
 // Dead in retail (never read; SoD 3.1 /Od 0x58b167, unconfirmed in Complete):
 // the third delay is initialized to 300 ms and never used.
 VA(0x004ed490, 0x1B5)
@@ -334,33 +328,33 @@ void PollSound()
         return;
     gbInPollSound = 1;
     gpMouseManager->CheckUpdate();
-    if (GameTime::IsPast(glTimers[7])) {
-        if (giCycleType == 1 || giCycleType == kFastCycleType)
-            glTimers[7] = GameTime::Get() + fastCycleDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT])) {
+        if (giCycleType == COLOR_CYCLE_COMBAT || giCycleType == COLOR_CYCLE_FAST)
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + fastCycleDelay;
         else
-            glTimers[7] = GameTime::Get() + slowCycleDelay;
+            glTimers[GLOBAL_COLOR_CYCLE_TIMER_SLOT] = GameTime::Get() + slowCycleDelay;
         if (ColorCyclingEnabled) {
-            if (gpAdvManager->groundTileset[8]) {
-                gpAdvManager->groundTileset[8]->ColorCycle(0xe5, 0xf0, -1);
-                gpAdvManager->groundTileset[8]->ColorCycle(0xf2, 0xfd, -1);
+            if (gpAdvManager->groundTileset[eTerrainWater]) {
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xe5, 0xf0, -1);
+                gpAdvManager->groundTileset[eTerrainWater]->ColorCycle(0xf2, 0xfd, -1);
             }
-            if (gpAdvManager->groundTileset[7])
-                gpAdvManager->groundTileset[7]->ColorCycle(0xf6, 0xfe, -1);
-            if (gpAdvManager->riverTileset[1]) {
-                gpAdvManager->riverTileset[1]->ColorCycle(0xb7, 0xc2, -1);
-                gpAdvManager->riverTileset[1]->ColorCycle(0xc3, 0xc8, -1);
+            if (gpAdvManager->groundTileset[eTerrainLava])
+                gpAdvManager->groundTileset[eTerrainLava]->ColorCycle(0xf6, 0xfe, -1);
+            if (gpAdvManager->riverTileset[eRiverClear]) {
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xb7, 0xc2, -1);
+                gpAdvManager->riverTileset[eRiverClear]->ColorCycle(0xc3, 0xc8, -1);
             }
-            if (gpAdvManager->riverTileset[3]) {
-                gpAdvManager->riverTileset[3]->ColorCycle(0xe4, 0xef, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xb7, 0xbc, -1);
-                gpAdvManager->riverTileset[3]->ColorCycle(0xf0, 0xf5, -1);
+            if (gpAdvManager->riverTileset[eRiverMuddy]) {
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xe4, 0xef, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xb7, 0xbc, -1);
+                gpAdvManager->riverTileset[eRiverMuddy]->ColorCycle(0xf0, 0xf5, -1);
             }
-            if (gpAdvManager->riverTileset[4])
-                gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
+            if (gpAdvManager->riverTileset[eRiverLava])
+                gpAdvManager->riverTileset[eRiverLava]->ColorCycle(0xf0, 0xf8, -1);
         }
     }
-    if (GameTime::IsPast(glTimers[5])) {
-        glTimers[5] = GameTime::Get() + remotePollDelay;
+    if (GameTime::IsPast(glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT])) {
+        glTimers[GLOBAL_REMOTE_POLL_TIMER_SLOT] = GameTime::Get() + remotePollDelay;
         PollRemote();
         g_turnDuration.CheckForWarning();
     }
@@ -2988,7 +2982,7 @@ static void InitVars()
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
     gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;
-    for (int i = 0; i < 10; i++)
+    for (int i = 0; i < GLOBAL_TIMER_COUNT; i++)
         glTimers[i] = 0;
     if (gbCheatMenus) {
         gDefaultMenu = LoadMenu(hInstApp, MAKEINTRESOURCE(0x6f));

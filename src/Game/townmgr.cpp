@@ -1639,7 +1639,7 @@ int townManager::Open(int newPriority)
     if (!townWindow)
         MemError();
 
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
     objToBuild = -1;
     dialogWindow = NULL;
     townBank = NULL;
@@ -2651,19 +2651,19 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
     case BEST_HERO_ATTACK_P4: case BEST_HERO_ATTACK_P5: case BEST_HERO_ATTACK_P6: case BEST_HERO_ATTACK_P7:
-        sprintf(gText, gStatNames[0]);
+        sprintf(gText, gStatNames[ePriSkillAttack]);
         break;
     case BEST_HERO_DEFENSE_P0: case BEST_HERO_DEFENSE_P1: case BEST_HERO_DEFENSE_P2: case BEST_HERO_DEFENSE_P3:
     case BEST_HERO_DEFENSE_P4: case BEST_HERO_DEFENSE_P5: case BEST_HERO_DEFENSE_P6: case BEST_HERO_DEFENSE_P7:
-        sprintf(gText, gStatNames[1]);
+        sprintf(gText, gStatNames[ePriSkillDefense]);
         break;
     case BEST_HERO_POWER_P0: case BEST_HERO_POWER_P1: case BEST_HERO_POWER_P2: case BEST_HERO_POWER_P3:
     case BEST_HERO_POWER_P4: case BEST_HERO_POWER_P5: case BEST_HERO_POWER_P6: case BEST_HERO_POWER_P7:
-        sprintf(gText, gStatNames[2]);
+        sprintf(gText, gStatNames[ePriSkillPower]);
         break;
     case BEST_HERO_KNOWLEDGE_P0: case BEST_HERO_KNOWLEDGE_P1: case BEST_HERO_KNOWLEDGE_P2: case BEST_HERO_KNOWLEDGE_P3:
     case BEST_HERO_KNOWLEDGE_P4: case BEST_HERO_KNOWLEDGE_P5: case BEST_HERO_KNOWLEDGE_P6: case BEST_HERO_KNOWLEDGE_P7:
-        sprintf(gText, gStatNames[3]);
+        sprintf(gText, gStatNames[ePriSkillKnowledge]);
         break;
     case DIALOG_RETURN_CLOSE:
         strcpy(gText, (*GameText)[GENERAL_TEXT_EXIT]);
@@ -3996,7 +3996,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     }
 
     m_field68 = 0;
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
 }
 
 VA_COMPGEN(0x005d1a00, 0x21, SCALAR_DELETING_DTOR, TBlacksmithWindow)
@@ -4079,9 +4079,9 @@ int TBlacksmithWindow::WindowHandler(message& msg)
     }
 
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
         DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -4279,9 +4279,9 @@ int TShipWindow::WindowHandler(message& msg)
     }
 
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_boatFrame++;
         if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
@@ -4520,7 +4520,7 @@ void townManager::handle_hall_click()
                 townHero->remove_artifact(eArtifactHolyGrail);
                 BuildObj(HOLY_GRAIL_ID);
                 if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-                    CheckEndGame(0);
+                    CheckEndGame(END_GAME_FORCE_NONE);
                 return;
             }
         } else if (!gpGame->bGrailAsked) {
@@ -4609,9 +4609,9 @@ int townManager::Main(message& msg)
 
     // The animation timer advances at least 150 ms per frame.
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[0]) >= 0) {
-        long interval = now - glTimers[0];
-        glTimers[0] += max(150, interval);
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long interval = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] += max(150, interval);
         DrawTown(1, 1, false);
     }
 
@@ -4731,7 +4731,7 @@ int townManager::Main(message& msg)
                     castleWin->CastleBank->Update(true, false);
                     castleWin->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                           heroWindow::MAX_WIDGET_ID);
-                    glTimers[0] = GameTime::Get() + 100;
+                    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get() + 100;
                     if (pNetMsgHandler)
                         pNetMsgHandler->SetResourceDisplay(
                             castleWin->CastleBank);
@@ -7312,9 +7312,9 @@ int TCastleWindow::WindowHandler(message& msg)
 
     int i;
     unsigned long now = GameTime::Get();
-    if (static_cast<long>(now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0) {
-        long elapsed = now - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+    if (static_cast<long>(now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0) {
+        long elapsed = now - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         for (i = 0; i < kNumCreatureTypesPerTown; i++)
             SpriteWidget[i]->NextRandomFrame();

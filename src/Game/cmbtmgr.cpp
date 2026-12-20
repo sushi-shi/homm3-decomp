@@ -724,7 +724,7 @@ int combatManager::Open(int newPriority)
         DrawFrame(true, false, false, 0, true, false);
         mainWindow->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
-        glTimers[0] = GameTime::Get();
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::Get();
         KBChangeMenu(gCombatMenu);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_DISABLE_SPELLCASTING_LIMIT, MF_UNCHECKED);
         CheckMenuItem(hmnuApp, APP_MENU_COMBAT_SHOW_BLOCKED_HEXES, MF_UNCHECKED);
@@ -744,7 +744,7 @@ int combatManager::Open(int newPriority)
         gpSoundManager->StartMP3(tempName, 0, true);
     }
 
-    glTimers[8] = GameTime::Get();
+    glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT] = GameTime::Get();
     ResetCycleTimers();
     gpInputManager->Flush();
     ResetMouse();
@@ -781,7 +781,7 @@ void combatManager::Close()
     if (!IsQuickCombat())
         gpWindowManager->FadeScreen(1, 4, true);
 
-    giCycleType = 0;
+    giCycleType = COLOR_CYCLE_NORMAL;
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     if (combatMouseBackground)
@@ -1517,7 +1517,7 @@ const char* combatManager::GetBackgroundName()
         background = CombatBkgNames[combatTerrain][sceneryVariant];
     }
 
-    iCombatCycleType = 1;
+    iCombatCycleType = COLOR_CYCLE_COMBAT;
     combatFringe = -1;
     return background;
 }

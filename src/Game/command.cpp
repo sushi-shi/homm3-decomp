@@ -211,15 +211,15 @@ DC_LOC(266, 19)
 void combatManager::do_animations()
 {
     if (!IsQuickCombat()) {
-        if (GameTime::IsPast(glTimers[0])) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             PollSound();
-            glTimers[0] = GameTime::NextFrameTime(
-                glTimers[0],
+            glTimers[GLOBAL_ANIMATION_TIMER_SLOT] = GameTime::NextFrameTime(
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT],
                 static_cast<long>(
                     100.0f * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
         }
 
-        if (GameTime::IsPast(glTimers[8])
+        if (GameTime::IsPast(glTimers[GLOBAL_COMBAT_CYCLE_TIMER_SLOT])
                 && !gbProcessingCombatAction) {
             gbProcessingCombatAction = 1;
             CycleCombatScreen();

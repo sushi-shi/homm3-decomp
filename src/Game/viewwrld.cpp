@@ -1390,7 +1390,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->DemobilizeCurrHero(false, true);
     gpWindowManager->colorCyclingOn = 0;
-    giCycleType = 2;
+    giCycleType = COLOR_CYCLE_VIEW_WORLD;
     {
         TViewWorldWindow view_world_window;
         type_point map_center = get_map_center();
@@ -1404,7 +1404,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
     RedrawAdvScreen(true, false);
-    giCycleType = 0;
+    giCycleType = COLOR_CYCLE_NORMAL;
     gpWindowManager->colorCyclingOn = 1;
 }
 

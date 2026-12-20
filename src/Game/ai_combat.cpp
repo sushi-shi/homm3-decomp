@@ -12,7 +12,6 @@
 #include "ai_player.h"
 #include "ai_tactical.h"
 #include "armygrp.h"
-#include "events.h"
 #include "difficulty.h"
 #include "game.h"
 #include "hero.h"
@@ -389,7 +388,7 @@ void type_AI_combat_data::adjust_army(bool dismiss_hero)
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->HeroLoses(current_hero, FIZZLE_SOUND_KILL_FADE);
+            gpAdvManager->HeroLoses(current_hero, advManager::FIZZLE_SOUND_KILL_FADE);
         return;
     }
     for (i = static_cast<short>(creatures.size()); i-- > 0; ) {

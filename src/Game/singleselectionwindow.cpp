@@ -4637,12 +4637,14 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
             gpWindowManager->screenBitmap, 456, 305, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
         smallFont->DrawBoundedString(lcText,
             gpWindowManager->screenBitmap, 456, 364, 288, 32, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-        if (vc->Type >= 0 && vc->Type <= 11)
+        // Each sprite has one frame per editor condition and a final
+        // frame for the standard rule. Victory type 11 shares that frame.
+        if (vc->Type >= 0 && vc->Type <= kNumVictoryConditionTypes)
             VictoryIcon->Draw(0, vc->Type, 0, 0,
                 VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
                 gpWindowManager->screenBitmap, 420, 308, false, true);
         else
-            VictoryIcon->Draw(0, 11, 0, 0,
+            VictoryIcon->Draw(0, kNumVictoryConditionTypes, 0, 0,
                 VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
                 gpWindowManager->screenBitmap, 420, 308, false, true);
         if (lc->Type >= 0)
@@ -4650,7 +4652,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
                 LossIcon->GetWidth(), LossIcon->GetHeight(),
                 gpWindowManager->screenBitmap, 420, 365, false, true);
         else
-            LossIcon->Draw(0, 3, 0, 0,
+            LossIcon->Draw(0, kNumLossConditionTypes, 0, 0,
                 LossIcon->GetWidth(), LossIcon->GetHeight(),
                 gpWindowManager->screenBitmap, 420, 365, false, true);
     }
@@ -4746,12 +4748,12 @@ int TSingleSelectionWindow::Update()
                     GetMapName(i + currentIndex),
                     gpWindowManager->screenBitmap,
                     125, y, 184, 25, font::TColor(textColor), font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-                if (vc->Type >= 0 && vc->Type <= 11)
+                if (vc->Type >= 0 && vc->Type <= kNumVictoryConditionTypes)
                     VictoryIcon->Draw(0, vc->Type, 0, 0,
                         VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
                         gpWindowManager->screenBitmap, 309, y + 1, false, true);
                 else
-                    VictoryIcon->Draw(0, 11, 0, 0,
+                    VictoryIcon->Draw(0, kNumVictoryConditionTypes, 0, 0,
                         VictoryIcon->GetWidth(), VictoryIcon->GetHeight(),
                         gpWindowManager->screenBitmap, 309, y + 1, false, true);
                 if (lc->Type >= 0)
@@ -4759,7 +4761,7 @@ int TSingleSelectionWindow::Update()
                         LossIcon->GetWidth(), LossIcon->GetHeight(),
                         gpWindowManager->screenBitmap, 342, y + 1, false, true);
                 else
-                    LossIcon->Draw(0, 3, 0, 0,
+                    LossIcon->Draw(0, kNumLossConditionTypes, 0, 0,
                         LossIcon->GetWidth(), LossIcon->GetHeight(),
                         gpWindowManager->screenBitmap, 342, y + 1, false, true);
             }
@@ -6330,7 +6332,7 @@ int TSingleSelectionWindow::WindowHandler(message& msg)
 
     if (bExitFlag)
         return ExitDialog(msg);
-    msg.id = 0;
+    msg.id = MESSAGE_NONE;
     return 1;
 }
 

@@ -6,13 +6,17 @@
 // InitVars clears this pointer. No local operation needs the class body.
 class palette;
 
-// Deadlines in milliseconds. Slot 0 schedules frames for the active
-// display, including adventure animations. Buttons and sliders share
-// slot 2 for auto-repeat.
-#define GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT 0
+// Deadlines in milliseconds. The active display shares slot 0 for
+// animation. In combat it follows the speed setting while slot 8
+// keeps the idle animations on a separate 100 ms clock.
+#define GLOBAL_ANIMATION_TIMER_SLOT 0
 #define GLOBAL_BUTTON_REPEAT_TIMER_SLOT 2
+#define GLOBAL_REMOTE_POLL_TIMER_SLOT 5
+#define GLOBAL_COLOR_CYCLE_TIMER_SLOT 7
+#define GLOBAL_COMBAT_CYCLE_TIMER_SLOT 8
+#define GLOBAL_TIMER_COUNT 10
 
-DATA(0x00698998) extern unsigned long glTimers[10];
+DATA(0x00698998) extern unsigned long glTimers[GLOBAL_TIMER_COUNT];
 
 // One unsigned short per map square. Each level stores rows from top
 // to bottom, with x increasing to the right.
@@ -39,8 +43,16 @@ extern int gbUseWaveout;
 
 // Controls adventure redraws and the fizzle transition.
 extern int bShowIt;
-// PollSound uses the combat cycle type to select a faster color-cycle
-// rate. View World temporarily sets it to 2 while its dialog is open.
+
+// PollSound cycles the map palette every 200 ms, or every 110 ms in
+// combat and in the fast mode.
+//
+// Evidence: No assignment to type 3 survives in Complete.
+#define COLOR_CYCLE_NORMAL 0
+#define COLOR_CYCLE_COMBAT 1
+#define COLOR_CYCLE_VIEW_WORLD 2
+#define COLOR_CYCLE_FAST 3
+
 extern int giCycleType;
 
 #endif  /* HOMM3_GLOBAL_H */

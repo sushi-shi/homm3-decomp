@@ -187,10 +187,10 @@ int army::Fly(int destIndex)
                 DrawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;
                 TtlExtent.Include(gpCombatManager->Extent);
-                GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
-                glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
+                GameTime::DelayTil(glTimers[GLOBAL_ANIMATION_TIMER_SLOT]);
+                glTimers[GLOBAL_ANIMATION_TIMER_SLOT]
                     = GameTime::NextFrameTime(
-                        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], FLY_PERIOD);
+                        glTimers[GLOBAL_ANIMATION_TIMER_SLOT], FLY_PERIOD);
                 gpWindowManager->UpdateScreen(TtlExtent);
             }
         }

@@ -196,10 +196,10 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
-        CheckEndGame(2);
+        CheckEndGame(END_GAME_FORCE_DEFEAT);
     } else if (code.compare(redPillCode)) {
         cheatUsed = true;
-        CheckEndGame(1);
+        CheckEndGame(END_GAME_FORCE_VICTORY);
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;

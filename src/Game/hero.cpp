@@ -4065,7 +4065,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, bool bQuickView)
     if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
         g_currentHero->Deallocate(true, false);
         if (!bAlreadyFaded) {
-            gpAdvManager->FizzleCenter(0);
+            gpAdvManager->FizzleCenter(advManager::FIZZLE_SOUND_KILL_FADE);
             gpAdvManager->UpdateRadar(true, true, false, false, false);
             gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         }
@@ -4808,7 +4808,7 @@ bool hero::GiveArtifact(const type_artifact& artifact,
 
     if (bCheckEnd
         && gpGame->sMapHeader.m_victoryCondition.CheckForArtifactWin()) {
-        CheckEndGame(0);
+        CheckEndGame(END_GAME_FORCE_NONE);
     }
     return true;
 }

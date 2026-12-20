@@ -724,7 +724,7 @@ int advManager::Open(int newPriority)
     } else {
         SetNoDialogMenus(1);
     }
-    glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
+    glTimers[GLOBAL_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = gpCurPlayer->IsLocalHuman();
 
@@ -1248,7 +1248,7 @@ int advManager::Main(message& msg)
             break;
         }
     } else {
-        if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+        if (GameTime::IsPast(glTimers[GLOBAL_ANIMATION_TIMER_SLOT])) {
             cursorFrameCount = 0;
             CompleteDraw(false);
             UpdateScreen(1, 0);
@@ -1801,7 +1801,7 @@ void advManager::ProcessRadarSelect(const message& msg)
 
     message rMsg;
     message rSaveMsg;
-    rMsg.id = 0;
+    rMsg.id = MESSAGE_NONE;
     while (rMsg.id != MESSAGE_LEFT_BUTTON_UP) {
         Process1WindowsMessage();
         rMsg = gpInputManager->GetEvent();
@@ -1844,7 +1844,7 @@ void advManager::ProcessRadarSelect(const message& msg)
             UpdateRadar(true, true, false, false, false);
             CompleteDraw(false);
             UpdateScreen(0, 0);
-            rSaveMsg.id = 0;
+            rSaveMsg.id = MESSAGE_NONE;
         }
     }
 }
@@ -3746,12 +3746,12 @@ void advManager::UpdateScreen(int bAllowIntermediateMouse, int bForceDraw)
 
     unsigned long curTime = GameTime::Get();
     if (static_cast<long>(
-            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT]) >= 0
         && !animCtrPaused) {
         ++animCtr;
         unsigned long elapsedTime =
-            curTime - glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
+            curTime - glTimers[GLOBAL_ANIMATION_TIMER_SLOT];
+        glTimers[GLOBAL_ANIMATION_TIMER_SLOT] +=
             max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
     }
     Process1WindowsMessage();
