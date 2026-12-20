@@ -116,7 +116,8 @@ static bool refill(type_creature_bank& bank,const NewmapCell* c,const ReplenishR
     if (!order.loot) {
         int kind=c->type==SHIPWRECK ? const_shipwreck_bank :
             c->type==DERELICT_SHIP ? const_derelict_bank : c->objectIndex;
-        if (unsigned(kind)>const_derelict_bank)
+        if (unsigned(kind)>=const_expanded_creature_bank_types ||
+            (kind>=11 && const_creature_bank_traits[kind].m_name.empty()))
             return false;
         bank.artifacts.clear();
         initialize_creature_bank(bank,type_creature_bank_type(kind));

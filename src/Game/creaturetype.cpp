@@ -176,7 +176,7 @@ const TCreatureTypeTraits (&akCreatureTypeTraits)[kNumCreatureAndSiegeWeaponType
 
 // Each single-creature dwelling subtype has its own entry. Several
 // subtypes offer the same creature.
-const TCreatureType gCreatureGenerator1Types[80] = {
+const TCreatureType gCreatureGenerator1Types[101] = {
     eCreatureBasilisk, eCreatureYoungBehemoth, eCreatureBeholder,
     eCreatureBlackKnight, eCreatureBoneDragon, eCreatureCavalier, eCreatureCentaur,
     eCreatureAirElemental, eCreatureAngel, eCreatureCyclops, eCreatureDevil,
@@ -198,6 +198,13 @@ const TCreatureType gCreatureGenerator1Types[80] = {
     eCreatureAirElemental, eCreatureEarthElemental, eCreatureFireElemental,
     eCreatureWaterElemental, eCreatureHalfling, eCreaturePeasant, eCreatureBoar,
     eCreatureMummy, eCreatureNomad, eCreatureRogue, eCreatureTroll,
+    eCreatureSupremeArchangel, eCreatureDiamondDragon, eCreatureLordOfThunder,
+    eCreatureHellBaron, eCreatureBloodDragon, eCreatureDarknessDragon,
+    eCreatureGhostBehemoth, eCreatureHellHydra, eCreatureSacredPhoenix,
+    eCreatureLavaSharpshooter, eCreatureArcticSharpshooter, eCreatureGorynych,
+    eCreatureNightmare, eCreatureAirMessenger, eCreatureWarZealot, eCreatureSantaGremlin,
+    eCreatureSylvanCentaur, eCreatureSorceress, eCreatureWerewolf, eCreatureHellSteed,
+    eCreatureDracolich,
 };
 
 // Each town lists its seven base creatures followed by their upgrades

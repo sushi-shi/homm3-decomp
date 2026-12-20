@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_conversion.h"
 #include "era_options.h"
 #include "era_charter.h"
 #include "era_training.h"
@@ -371,6 +372,8 @@ void generator::Initialize(long new_owner)
         type[count] = types[count];
     }
 
+    if (genClass==CREATURE_GENERATOR_1 && genType==93)
+        type[0]=TCreatureType(Random(eCreatureFireMessenger,eCreatureWaterMessenger));
     Grow(true);
     set_owner(new_owner);
 }
@@ -6222,6 +6225,7 @@ void game::NextPlayer()
         }
     }
 
+    Era::rememberTraining(giCurPlayer);
     Era::charterMorning(giCurPlayer);
     Era::skillMorning(giCurPlayer);
     Era::weeklyEquipment(giCurPlayer);

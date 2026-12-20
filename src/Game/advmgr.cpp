@@ -167,7 +167,7 @@ static unsigned char g_cloudType[256] = {
 // The Witch Hut and Tree of Knowledge use rows 12 and 18 of xtrainfo.txt
 // when the player already knows what they offer.
 const char* gExtraInfoText[28];
-const char* gCreatureGenerator1Names[80];
+const char* gCreatureGenerator1Names[101];
 const char* gCreatureGenerator4Names[2];
 
 // The frame rate is calculated over the last 100 frames.
@@ -201,6 +201,15 @@ bool InitializeCreatureGeneratorNames()
     for (x = 0; x < 80; x++)
         gCreatureGenerator1Names[x] =
             CreatureGenerator_1_Names->GetText(x);
+
+    static const char* expansion[21]={
+        "Portal of Splendor", "Dragon Peaks", "Storm Temple", "Unholy Palace", "Spectral Vault",
+        "Cave of Darkness", "Behemoth Tomb", "Chaos Pool", "Spirit Pyre", "Rock Covered Position",
+        "Snow Covered Position", "Vast Cavern", "Dream Horse-shoe", "Natural Calamity", "Lost Friary",
+        "Snowman", "Sylvan Homestead", "Enchanted Tower", "Howling Hollow", "Hellfire Rift", "Dragon Graveyard"
+    };
+    for (x=0; x<21; ++x)
+        gCreatureGenerator1Names[80+x]=expansion[x];
 
     CreatureGenerator_4_Names = ResourceManager::GetText(
         "crgen4.txt");

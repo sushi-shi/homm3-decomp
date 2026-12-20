@@ -3514,6 +3514,63 @@ def neutral_units(vm,ref,rng,cases):
                     assert b==a+max(a//10,int(week%3==0 and a>0))
 
 
+def world_changes(vm,ref,rng,cases):
+    script=ref.script("wogify")
+    assert "WOG_IFY_InitExpereinceModifiers" in script and "wog.138.lostBottle0" in script
+    for tier,(mult,town,base) in enumerate(((0,0,0),(100,10,50),(200,25,100),
+                                           (300,50,200),(400,75,300),(500,100,400)),1):
+        with vm.profile(f"wog_ai_experience {tier}"):
+            for gain in [0,1,100,2147483647]+[rng.randint(0,200000) for _ in range(cases//8)]:
+                for city in range(2):
+                    event=records["ExperienceRate"](earned=gain,town=city)
+                    rate=vm.send("ExperienceRate",event)
+                    expected=gain*town//100 if city else (gain+base)*mult//100
+                    assert rate.value==min(2147483647,expected)
+    config=("wog_ai_experience 7","wog_ai_garrison 25","wog_human_multiplier 175",
+            "wog_ai_multiplier 260","wog_ai_base 30")
+    for args in (config,config[::-1]):
+        with vm.profile(*args):
+            rates=vm.send("TrainingRates").rates
+            for city,human,value in [(1,0,25),(0,1,175),(0,0,338)]:
+                e=records["ExperienceRate"](earned=100,town=city,human=human,rates=rates)
+                assert vm.send("ExperienceRate",e).value==value
+    with vm.profile("wog_world 511"):
+        for i in range(100):
+            for w in (72,144):
+                e=records["WorldChange"](object=54,width=w,subtype=4,count=101,tier=2,mood=5)
+                e.draw[0]=i
+                r=vm.send("WorldChange",e)
+                n=i//2 if w==72 else i
+                assert (r.action,r.target,r.count)==((0,0,0) if i>=50 or n>16 else
+                        (9,159,50) if n>=12 else (9,192,50) if n>=5 else (9,173,101))
+        for original,target in zip((13,27,41,55,69,83,97,111,131,134,135),
+                                  (150,151,152,153,154,155,156,157,158,133,132)):
+            for qty in (1,2,3,179,4095):
+                e=records["WorldChange"](object=54,width=144,subtype=original,
+                                            count=qty,tier=6,mood=4,locked=1)
+                r=vm.send("WorldChange",e)
+                if qty==1: assert not r.action
+                else: assert (r.target,r.count)==(target,qty if original==134 else qty//2)
+        for i in range(cases):
+            e=records["WorldChange"](object=93,level=i%5+1)
+            e.draw[1],e.draw[2]=rng.randrange(65536),rng.randrange(65536)
+            r=vm.send("WorldChange",e)
+            n=e.draw[2]%100
+            if e.level>2: assert not r.action
+            elif e.draw[1]%2: assert (r.action,r.count)==(8,5+e.draw[2]%6)
+            else: assert (r.action,r.count)==(7,2 if n<32 else 3 if n<64 else 4 if n<95 else 0)
+        e=records["WorldChange"](object=5,subtype=20,quality=8,trained=1)
+        e.available[157]=1
+        found=[]
+        for i in range(1,33):
+            r=vm.send("WorldChange",e,counters=e.counters)
+            if r.action:
+                assert r.target==157
+                found.append(i)
+            e.counters=r.counters
+        assert found==[8,16]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3601,6 +3658,7 @@ def main():
         charter(vm, ref, rng, args.cases)
         map_options(vm, ref, rng, args.cases)
         neutral_units(vm, ref, rng, args.cases)
+        world_changes(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

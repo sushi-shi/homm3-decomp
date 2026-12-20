@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_conversion.h"
 #include "era_sorcery.h"
 #include "era_cave.h"
 #include "era_site_battle.h"
@@ -178,7 +179,7 @@ void configureLandmarks()
     }
 }
 
-// Import only WoG buildings and the two vertical garrisons.
+// These are the object types that the game and WoGify can initialize.
 void readLandmarks(NewfullMap& map)
 {
     TSpreadsheetResource* rows = ResourceManager::ExpansionSheet("zobjcts.txt");
@@ -190,7 +191,11 @@ void readLandmarks(NewfullMap& map)
         const char* line = rows->GetRow(i)[0];
         int kind, id;
         if (sscanf(line, "%*s %*s %*s %*s %*s %d %d", &kind, &id) != 2 ||
-            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 3 || id == 4))))
+            !((kind == PYRAMID && id > 0 && id < 100) || (kind == GARRISON && (id == 3 || id == 4)) ||
+              (kind == CREATURE_GENERATOR_1 && id>=80 && id<=100) ||
+              (kind == CREATURE_BANK && id>=11 && id<=20) ||
+              (kind == ARTIFACT && id>=141 && id<kNumArtifactTypes) ||
+              (kind == MONSTER && id>=150 && id<kNumCreatureAndSiegeWeaponTypes)))
             continue;
         TObjectType object;
         std::istrstream input(line);
@@ -207,9 +212,9 @@ void readLandmarks(NewfullMap& map)
 //     . # # .        # = blocked, . = passable
 //     # # # #
 //     . V # A
-static bool fits(NewmapCell* old, const type_point& point, int site)
+bool conversionFits(NewmapCell* old, const type_point& point, int kind, int site)
 {
-    const CObjectType* shape = gpGame->worldMap.get_type(PYRAMID, site);
+    const CObjectType* shape = gpGame->worldMap.get_type(TAdventureObjectType(kind), site);
     if (!shape || shape->Width < 1 || shape->Width > 8 || shape->Height < 1 || shape->Height > 6)
         return false;
     int x0 = -1, y0 = -1;
@@ -227,7 +232,8 @@ static bool fits(NewmapCell* old, const type_point& point, int site)
             if (shape->PassableMask[CObjectType::_getBitPos(x,y)])
                 continue;
             const NewmapCell* part = gpGame->worldMap.cell(x0-x, y0-y, point.z);
-            if (part->GroundSet >= eTerrainWater || part->type == HERO ||
+            if ((kind==CREATURE_BANK && site==19 ? part->GroundSet!=eTerrainWater : part->GroundSet>=eTerrainWater) ||
+                part->type == HERO ||
                 (part->object_type_index != old->object_type_index && (!part->Passable || part->is_trigger)))
                 return false;
         }
@@ -295,7 +301,7 @@ void placeLandmarks()
                    replaceSite(cell,pos,TREASURE_CHEST,0,0)) {
             cell->treasure_info.gold_amount = 2;
             store(Coffer,tile(pos),r.chest);
-        } else if (r.landmark && e.available[r.landmark] && fits(cell, pos, r.landmark))
+        } else if (r.landmark && e.available[r.landmark] && conversionFits(cell, pos, PYRAMID, r.landmark))
             replaceSite(cell, pos, PYRAMID, r.landmark, 0);
     }
 }

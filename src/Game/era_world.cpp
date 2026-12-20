@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_conversion.h"
 #include "era_neutral.h"
 #include "era_options.h"
 #include "era_charter.h"
@@ -310,6 +311,7 @@ bool loadState(TAbstractFile* in)
     g_state.swap(next);
     restoreGrowth();
     configureGear(true);
+    applyArtifactRules();
     mature(gpGame->get_current_turn());
     loadCharter();
     loadSpecies();
@@ -417,6 +419,7 @@ void setupDwelling(generator& site)
 void beginMap()
 {
     configureGear(false);
+    applyArtifactRules();
     startHeroes();
     setupHeroes();
     restrictSources();
@@ -428,6 +431,7 @@ void beginMap()
     varyMap();
     initMines();
     placeLandmarks();
+    convertWorld(true);
     seedMithril();
     postGuards();
     if (handles(onStartingArmy))

@@ -1030,6 +1030,22 @@ event("Replenish",dict(kind=Choice("standard utopia crypt chamber"),empty=bool,
            guards=Array(gift,7)))
 
 
+event("WorldPlan",dict(expanded=bool,trained=bool,commanders=bool),
+      dict(dwellings=bool,elite=bool,banks=bool,hives=bool,creatures=bool,ghosts=bool,
+           artifacts=bool,terrain=bool,scrolls=bool,announce=bool))
+event("WorldChange",dict(object=integer,subtype=integer,surface=integer,width=integer,
+      count=Range(0,4095),tier=Range(-1,7),locked=bool,mood=integer,level=integer,
+      quality=integer,available=Array(bool,171),counters=Array(stock,8),draw=Array(Range(0,65535),3),
+      trained=bool,commanders=bool),
+      dict(action=Choice("keep dwelling bank camp mill witch scroll chest gold unit item terrain"),
+           target=Range(0,231),count=Range(0,4095),counters=Array(stock,8),banners=Range(0,2),
+           scattered=bool))
+rate = Range(0,10000)
+training = record("TrainingPolicy", army=rate,garrison=rate,base=rate,human=rate)
+event("TrainingRates",dict(difficulty=Range(0,4)),dict(rates=training))
+event("ExperienceRate",dict(earned=stock,town=bool,human=bool,rates=training),dict(value=stock))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

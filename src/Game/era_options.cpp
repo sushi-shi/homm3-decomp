@@ -44,7 +44,7 @@ void configureOptions()
 {
     if (!handles(onMapOptions))
         return;
-    MapOptions e = {generatedMap(),handles(onBattleExperience),handles(onCommanderRules)};
+    MapOptions e = {generatedMap(),handles(onBattleExperience),handles(onCommanderRules) || handles(onGearRoll)};
     for (int i=0; i<kNumArtifactTypes; ++i)
         s_options.artifacts[i]=-1;
     for (i=0; i<kNumSpells; ++i)

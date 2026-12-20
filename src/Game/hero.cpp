@@ -4664,6 +4664,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
         int cap = GetExperience(gpGame->sMapHeader.m_maxHeroLevel);
         if (experience + howMuch > cap) {
             if (experience < cap) {
+                Era::heroTraining(this, cap-experience);
                 Era::commanderXP(this, cap-experience, show_cap_window);
                 experience = cap;
                 if (bCheckLevel)
@@ -4683,6 +4684,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
     }
 
     experience += howMuch;
+    Era::heroTraining(this, howMuch);
     Era::commanderXP(this, howMuch, show_cap_window);
     int newLevel = GetLevel(experience);
     if (bCheckLevel)

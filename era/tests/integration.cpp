@@ -36,6 +36,8 @@
 #include "era_balance.h"
 #include "era_options.h"
 #include "era_neutral.h"
+#include "era_conversion.h"
+#include "creature_bank.h"
 #include "era_profile.h"
 #include "herotraits.h"
 #include "initialize.h"
@@ -3507,6 +3509,59 @@ static void checkNeutralGrowth()
     gpGame->month=oldMonth;
 }
 
+static void checkConversions()
+{
+    Era::expansionBanks();
+    if (Era::unitAvailable(eCreatureDracolich)) {
+        check(const_creature_bank_traits[11].m_name=="Hunting Lodge" &&
+              const_creature_bank_traits[20].m_name=="Grotto","WoG bank table bounds");
+        type_creature_bank bank;
+        initialize_creature_bank(bank,type_creature_bank_type(20));
+        check(bank.guards.armies[0]==73 && bank.guards.armies[1]==75 &&
+              bank.guards.numTroops[0]>=3 && bank.resources[GOLD]>=1000,"Grotto armies and loot");
+        generator dwelling;
+        dwelling.genType=80;
+        dwelling.genClass=CREATURE_GENERATOR_1;
+        dwelling.Initialize(-1);
+        check(dwelling.type[0]==eCreatureSupremeArchangel &&
+              dwelling.population[0]>0,"elite dwelling population");
+    }
+    hero* h=gpGame->GetHero(eHeroGem);
+    h->initialize(eHeroGem);
+    h->playerOwner=5;
+    gpGame->player[5].isHuman=0;
+    h->heroArmy.Initialize();
+    h->heroArmy.Add(eCreaturePikeman,3,0);
+    h->experience=100;
+    int size=gpGame->townPool.size();
+    gpGame->townPool.resize(size+1);
+    town& city=gpGame->townPool[size];
+    city.playerOwner=5;
+    city.garrisonHero=THeroID(-1);
+    city.get_army().Initialize();
+    city.get_army().Add(eCreaturePikeman,5,0);
+    Era::rememberTraining(5);
+    h->experience+=600;
+    Era::finishTraining(5);
+    int cap=0;
+    check(Era::training(h->heroArmy,0,false,cap)==650,"AI army turn experience and base bonus");
+    check(Era::training(city.get_army(),0,false,cap)>=65,"AI garrison shares training");
+    gpGame->townPool.resize(size);
+    h->playerOwner=-1;
+    NewmapCell* source=gpGame->get_cell(type_point(9,8,0));
+    NewmapCell saved=*source;
+    source->type=MONSTER;
+    source->objectIndex=eCreatureArchangel;
+    source->is_trigger=1;
+    source->extraInfo=0;
+    source->monster_info.qty=101;
+    source->monster_info.disposition=4;
+    Era::convertWorld(false);
+    check(source->type==MONSTER && source->objectIndex==eCreatureArchangel &&
+          source->monster_info.qty==101,"keep encounter when destination sprite is missing");
+    *source=saved;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3683,6 +3738,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_map_rules 425335\n",checkCharter);
     if (data) testProfile("wog_spell_bans 63489\nwog_artifact_bans 33554433\nwog_extended_upgrades\nwog_neutral_towns 1\nwog_build_twice\nwog_buy_all\nwog_hero_bars\nwog_message_settings 2\nwog_hidden_skills\nwog_signs\nwog_quick_combat\n",checkOptions);
     if (data) testProfile("wog_neutral_units\n",checkNeutralGrowth);
+    if (data) testProfile("wog_world 127\nwog_ai_experience 2\nes_battle_experience\n",checkConversions);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

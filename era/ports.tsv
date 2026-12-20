@@ -222,7 +222,7 @@ Mods/WoG Scripts/Data/s/742 wog - creatures without wog abilities.erm	06433242df
 Mods/WoG Scripts/Data/s/75 wog - secondary skills boost.erm	58098613612ed9c46be634af201e0787cd3680c8	ported	wog_eagle_eye_i	Independent wog_scouting_i, wog_learning_i, wog_resistance_i and wog_tactics options.
 Mods/WoG Scripts/Data/s/76 wog - artifact boost.erm	68c7c3bf445e3fbc2938dbd8797a23eb95eecf0a	ported	wog_artifact_boost	-
 Mods/WoG Scripts/Data/s/77 wog - map rules.erm	b1ccad0aa53e895b37b96cb2896cfec608feaa57	ported	wog_map_rules	Bits 0-20 select rules 111-130 and 239. Bits 21,22,23 enable prompts, random pair and announcement.
-Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	partial	wogify	Landmark tables, percentages, terrain and valid entrances. Additional dwellings and banks, option handling and object substitutions pending.
+Mods/WoG Scripts/Data/s/78 wog - wogify.erm	e695c54459a19004155f0e7d119fcde4361db64a	ported	wogify	Landmark placement and wog_world conversions, terrain, artifacts, bank prizes, scrolls and wog_ai_experience including custom rates. Uses installed tables and simplified game dialogs. Missing sprites leave the source object intact.
 Mods/WoG Scripts/Data/s/8 wog - death chamber.erm	775ae4acead6afb154d7fbc1f8f53179ca62a64b	ported	wog_death_chamber	-
 Mods/WoG Scripts/Data/s/9 wog - custom alliances.erm	20751a3324b5b8a03c92585ae7678a7336a36273	ported	wog_custom_alliances	-
 Mods/WoG Scripts/Data/s/9000 wog - consts.erm	012a30c1c2c8663b9f07e5e51bd055b0c11e123a	ported	game_ids	Game options and day constants. No patch addresses.

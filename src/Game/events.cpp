@@ -3627,6 +3627,18 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case CREATURE_BANK:
         DoEventCreatureBank(current_hero, cell, point, human_player);
+        if (human_player && cell->type==CREATURE_BANK && cell->objectIndex==19 &&
+            cell->creature_bank_info.empty) {
+            NormalDialog("A sealed bottle drifts nearby. Read its message?",
+                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            if (gpWindowManager->dialogReturn==DIALOG_RETURN_ACCEPT) {
+                extern const char* cRandomTavernText[256];
+                const char* message=cRandomTavernText[Random(0,255)];
+                if (message)
+                    NormalDialog(message,NORMAL_DIALOG_DEFAULT,-1,-1,-1,0,-1,0,-1,0,-1,0);
+                EraseAndFizzle(cell,point,FIZZLE_SOUND_PICKUP);
+            }
+        }
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:

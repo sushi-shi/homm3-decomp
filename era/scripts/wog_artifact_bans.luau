@@ -22,7 +22,7 @@ local function ban(e: api.MapOptions, r: api.MapOptionsResult, setting: number)
     end
     if active(20) or not e.trained then r.artifacts[156] = 1 end
     if active(21) then r.artifacts[157] = 1 end
-    r.artifacts[158] = 1
+    r.artifacts[158] = if api.profile.wog_world~=nil and not active(22) then 0 else 1
     if active(22) then
         for _, piece in {10,16,28,22} do r.artifacts[piece] = 1 end
     end

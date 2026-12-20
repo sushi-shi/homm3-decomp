@@ -22,6 +22,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 #include "era.h"
+#include "era_conversion.h"
 #include "era_neutral.h"
 #include "era_charter.h"
 #include "era_ranks.h"
@@ -36,6 +37,7 @@
 namespace Era {
 
 static bool g_enabled;
+static TrainingPolicy s_rates;
 static bool g_halfSeventh;
 static bool g_basic;
 static TSpreadsheetResource* g_sheet;
@@ -45,6 +47,11 @@ void configureRanks(bool halfSeventh, bool basic)
     resetRanks();
     delete g_sheet;
     g_enabled = handles(onBattleExperience);
+    TrainingRates e={gpGame->sSetup.difficulty};
+    TrainingRatesResult rates={{100,10,50,100}};
+    if (g_enabled && handles(onTrainingRates))
+        emit(e,rates);
+    s_rates=rates.rates;
     g_sheet = g_enabled || handles(onGuardForce) ? ResourceManager::ExpansionSheet("crexpbon.txt") : NULL;
     g_halfSeventh = halfSeventh;
     g_basic = basic;
@@ -256,6 +263,78 @@ static int slotKey(const armyGroup& group, int slot)
         return -1;
     int first = firstSlot(group);
     return first < 0 ? -1 : first + slot;
+}
+
+static void grantTraining(armyGroup& group,int value,bool human=false)
+{
+    if (value<=0)
+        return;
+    for (int i=0; i<7; ++i) {
+        int key=slotKey(group,i);
+        if (key<0)
+            continue;
+        Formation f=formation(key,group.armies[i],group.numTroops[i]);
+        int cap=award(f,f.count,0,human).maximum;
+        int gain=value;
+        if (human && f.standard==6 && gain<INT_MAX/2)
+            gain+=gain/2;
+        if (cap>f.xp)
+            f.xp+=gain>cap-f.xp ? cap-f.xp : gain;
+        save(key,f);
+    }
+}
+
+void heroTraining(hero* who,int gain)
+{
+    if (!g_enabled || !handles(onExperienceRate) || gain<=0 ||
+        unsigned(who->playerOwner)>=8 || !who->belongs_to_human())
+        return;
+    ExperienceRate e={gain,false,true};
+    e.rates=s_rates;
+    ExperienceRateResult r={0};
+    if (emit(e,r))
+        grantTraining(who->heroArmy,r.value,true);
+}
+
+void rememberTraining(int owner)
+{
+    if (!g_enabled || !handles(onExperienceRate) || gpGame->IsHuman(owner))
+        return;
+    for (int i=0; i<kNumHeroes; ++i) {
+        hero* h=gpGame->GetHero(i);
+        if (h->playerOwner==owner)
+            store(TrainingBaseline,i,h->experience);
+    }
+}
+
+void finishTraining(int owner)
+{
+    if (!g_enabled || !handles(onExperienceRate) || gpGame->IsHuman(owner))
+        return;
+    int sum=0;
+    for (int i=0; i<kNumHeroes; ++i) {
+        hero* h=gpGame->GetHero(i);
+        if (h->playerOwner!=owner)
+            continue;
+        int previous=read(TrainingBaseline,i);
+        ExperienceRate e={h->experience>previous && previous>=0 ? h->experience-previous : 0,false};
+        e.rates=s_rates;
+        ExperienceRateResult r={0};
+        store(TrainingBaseline,i,h->experience);
+        if (emit(e,r) && r.value>0) {
+            grantTraining(h->heroArmy,r.value);
+            sum=r.value>INT_MAX-sum ? INT_MAX : sum+r.value;
+        }
+    }
+    ExperienceRate e={sum,true};
+    e.rates=s_rates;
+    ExperienceRateResult r={0};
+    if (emit(e,r) && r.value)
+        for (i=0; i<gpGame->townPool.size(); ++i) {
+            town& city=gpGame->townPool[i];
+            if (city.playerOwner==owner && city.garrisonHero<0)
+                grantTraining(city.get_army(),r.value);
+        }
 }
 
 int veteran(armyGroup& group, int slot, int defeated, bool human)

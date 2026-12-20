@@ -339,7 +339,7 @@ bool dwellingHint(NewmapCell* cell, hero* selected, int player)
     const generator& site = gpGame->generatorPool[trigger->extraInfo];
     int owner = site.get_owner();
     if (unsigned(owner) >= kNumPlayers || site.genType < 0 ||
-        site.genType >= (site.genClass == CREATURE_GENERATOR_1 ? 80 : 2))
+        site.genType >= (site.genClass == CREATURE_GENERATOR_1 ? 101 : 2))
         return false;
     DwellingHint e = {0};
     DwellingHintResult r = {0};

@@ -4261,6 +4261,85 @@ export type ReplenishResult = {
     guards: { [number]: MutableGift },
 }
 
+export type WorldPlan = {
+    read expanded: boolean,
+    read trained: boolean,
+    read commanders: boolean,
+}
+
+export type WorldPlanResult = {
+    dwellings: boolean,
+    elite: boolean,
+    banks: boolean,
+    hives: boolean,
+    creatures: boolean,
+    ghosts: boolean,
+    artifacts: boolean,
+    terrain: boolean,
+    scrolls: boolean,
+    announce: boolean,
+}
+
+export type WorldChange = {
+    read object: number,
+    read subtype: number,
+    read surface: number,
+    read width: number,
+    read count: number,
+    read tier: number,
+    read locked: boolean,
+    read mood: number,
+    read level: number,
+    read quality: number,
+    read available: { read [number]: boolean },
+    read counters: { read [number]: number },
+    read draw: { read [number]: number },
+    read trained: boolean,
+    read commanders: boolean,
+}
+
+export type WorldChangeResult = {
+    action: "keep" | "dwelling" | "bank" | "camp" | "mill" | "witch" | "scroll" | "chest" | "gold" | "unit" | "item" | "terrain",
+    target: number,
+    count: number,
+    counters: { [number]: number },
+    banners: number,
+    scattered: boolean,
+}
+
+export type TrainingPolicy = {
+    read army: number,
+    read garrison: number,
+    read base: number,
+    read human: number,
+}
+
+export type MutableTrainingPolicy = {
+    army: number,
+    garrison: number,
+    base: number,
+    human: number,
+}
+
+export type TrainingRates = {
+    read difficulty: number,
+}
+
+export type TrainingRatesResult = {
+    rates: MutableTrainingPolicy,
+}
+
+export type ExperienceRate = {
+    read earned: number,
+    read town: boolean,
+    read human: boolean,
+    read rates: TrainingPolicy,
+}
+
+export type ExperienceRateResult = {
+    value: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4509,6 +4588,10 @@ export type Handlers = {
     onGuardForce: ((event: GuardForce, result: GuardForceResult, setting: number) -> ())?,
     onGuardGrowth: ((event: GuardGrowth, result: GuardGrowthResult, setting: number) -> ())?,
     onReplenish: ((event: Replenish, result: ReplenishResult, setting: number) -> ())?,
+    onWorldPlan: ((event: WorldPlan, result: WorldPlanResult, setting: number) -> ())?,
+    onWorldChange: ((event: WorldChange, result: WorldChangeResult, setting: number) -> ())?,
+    onTrainingRates: ((event: TrainingRates, result: TrainingRatesResult, setting: number) -> ())?,
+    onExperienceRate: ((event: ExperienceRate, result: ExperienceRateResult, setting: number) -> ())?,
 }
 
 -- Disabled modules are absent. An enabled module may have setting zero.
