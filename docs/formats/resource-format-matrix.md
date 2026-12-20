@@ -35,7 +35,7 @@ aggregation stay in `homm3-oracle` at the `std` edge.
 | H3M/TUT world prefix | artifact/spell/skill masks, rumours, optional custom-hero setup records | `homm3-map::WorldPrefix` | Reconstructed `game::LoadMap` and `read_map_hero_setups` preserve the stream order | Corpus clean over the same 411 standalone and 272 campaign-map observations |
 | H3M/TUT terrain/templates | one/two 7-byte-per-cell layers, object-type table, placed-object count | `homm3-map::Terrain/ObjectTable` | Reconstructed `readMapLayer`, `readMapObjects`, and `readObjectType` | Corpus clean through every named map; Steam standalone totals are 1,967,328 cells and 65,131 templates |
 | H3M/TUT placed objects/events | 12-byte object prefixes, every class payload, quest/Seer variants, nested town events, global events, 124-byte zero trailer | `homm3-map::MapBody` | Retail `NewfullMap::readObject` dispatch and class readers; retail trait-table initializer supplies all 46 class remaps; candidate stream/callee sequence agrees | Corpus clean to EOF over Steam's 160 standalone/113 campaign maps and the discs' 251/159; Steam standalone totals are 378,873 objects, 5,454,548 object bytes, and 666 global events |
-| GM/TGM/CGM saves | gzip-wrapped `SavedGameHeader`, saved map/cells/objects/quests/events, object pools, players/towns/heroes, campaign carry-over state, and replay records | `homm3-save` for all retail-accepted revisions 16–18 and 25–42; `homm3-oracle saves` owns gzip/filesystem work | Retail `SavedGameHeader::Load`, `game::Load`, all nested versioned readers and their candidate mirrors; current writes are cross-checked against the serializers, while Dreamcast dossiers recover helper/source boundaries | All 21 accepted revisions reach exact EOF in generated full streams, with non-empty gates for every historical width family, complete current-stream truncation coverage, and hostile-input coverage. **Real-corpus validation remains open** because the installed Steam `Games/` directory contains no saves |
+| GM/TGM/CGM saves | Gzip, header, world, object pools, players, towns, heroes, campaign state and recorded events | `homm3-save` and `homm3-oracle saves` | `t_save_game_header::load`, `game::Load` and a two-way campaign load and save with the rebuilt release | [18 Complete files](../todos/save-game-oracle.md) covering all ten extensions reached exact EOF. All had partial CRCs. Generated streams cover all 21 accepted revisions. Historical files and the raw-link comparison remain open. |
 
 ## Installed-corpus totals
 
@@ -59,8 +59,7 @@ continues to reject the same 12 affected frames as its negative control. With
 that manifest selected, the Rust-to-candidate render differential passes every
 listed frame in addition to 2,048 generated cases.
 
-The remaining save closure cohort is therefore bounded to acquisition of real
-save files from current and historical revisions. A family may be called 100%
-only when its format bytes, installed corpus, and applicable
-retail/reconstructed-C++ differential gates all agree; external codecs are
-closed at the byte-handoff boundary the engine itself owns.
+For saves, see the [sample inventory and outstanding checks](../todos/save-game-oracle.md).
+The older map versions embedded in Complete saves still use the current
+save protocol. Full coverage requires files written by those older engines
+and agreement with the applicable reconstructed C++ readers and writers.

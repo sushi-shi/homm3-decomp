@@ -5,12 +5,13 @@
 [Versions](#three-version-numbers) / [Map header](#saved-map-header) /
 [Objectives](#objectives) / [Setup](#setup-and-header-tail) /
 [Campaign](#campaign-state) / [World order](#from-the-header-to-the-world) /
-[After the heroes](#after-the-heroes)
+[After the heroes](#after-the-heroes) / [Gzip checksum](#gzip-checksum)
 
 `game::SaveGame` chooses `.GM1`, `.GM2` and so on by **human** player
-count. Campaigns use `.CGM` and tutorials use `.TGM`. Open the file
-through [gzip](archives.md#zlib-and-gzip). All offsets here refer to
-the expanded stream.
+count. Campaigns use `.CGM` and tutorials use `.TGM`. The file is a
+[gzip member](archives.md#zlib-and-gzip). A standard reader can report
+a [checksum error](#gzip-checksum) even on a fresh save. All offsets
+here refer to the expanded stream.
 
 The [header loader and game loader](../../src/Game/game.cpp) run in
 sequence. The browser can stop after the header. Loading a game continues
@@ -269,3 +270,30 @@ with a short count followed by four-byte elements. That makes 9 or 19
 counts including the last three travel vectors. Even a map with no
 portals has those counts. The [pool descriptions](save-world.md#travel-and-banks)
 continue up to the [recorded events](replay.md) at the end of the file.
+
+## Gzip checksum
+
+The Windows revision 42 writer can restart the gzip CRC in the middle
+of a save. In one game on Arrogance the CRC restarted just after the
+empty university count.
+
+```text
+   0                277865   277867             281747
+   +---------------------+-------+-------------------+
+   | header, world, links| 00 00 | banks and events  |
+   +---------------------+-------+-------------------+
+                          count=0 <-- 3880 checked -->
+   <----------------- ISIZE = 281747 ---------------->
+```
+
+[save_vector](../../src/Game/game.cpp) writes a two-byte count and
+always calls [write](../../src/Game/gzfile.cpp) for the elements.
+With a null buffer, the zero-byte write resets the running CRC to
+zero. The trailer then checks only the bytes after that count. An empty
+vector can still own storage from an earlier map, so counting back to the
+last empty list alone can give the wrong starting point.
+
+Check the full CRC first. For a Windows save with this quirk, verify the
+deflate end marker, expanded length and complete record layout. Test only
+the boundaries after empty travel or university counts. Report the length
+the CRC actually covers. Damage to earlier bytes may go undetected.

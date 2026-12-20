@@ -1,5 +1,7 @@
 //! Corpus census and inspection commands for Heroes III resources.
 
+mod save_gzip;
+
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
@@ -206,6 +208,7 @@ struct MapCensus {
 #[derive(Default)]
 struct SaveCensus {
     files: usize,
+    retail_tail_crcs: usize,
     game_saves: usize,
     campaign_saves: usize,
     compressed_bytes: usize,
@@ -342,19 +345,16 @@ fn is_save_path(path: &Path) -> bool {
 fn census_save_file(path: &Path, result: &mut SaveCensus) -> Result<()> {
     let compressed = fs::read(path)?;
     let envelope = GzipMember::parse(&compressed)?;
-    let mut decoder = GzDecoder::new(compressed.as_slice());
-    let mut inflated = Vec::new();
-    decoder.read_to_end(&mut inflated)?;
-    let inflated_size = u32::try_from(inflated.len())
-        .map_err(|_| invalid_data("inflated save exceeds the gzip 32-bit size domain"))?;
-    if inflated_size != envelope.uncompressed_size() {
-        return Err(invalid_data(format!(
-            "gzip trailer size {} differs from inflated size {inflated_size}",
-            envelope.uncompressed_size()
-        )));
-    }
-
+    let inflated = save_gzip::inflate(envelope)?;
     let save = SaveGame::parse(&inflated)?;
+    if let save_gzip::Coverage::RetailTail(covered) = save_gzip::verify(envelope, &save)? {
+        eprintln!(
+            "{}: retail CRC covers only the last {covered} of {} inflated bytes",
+            path.display(),
+            inflated.len()
+        );
+        result.retail_tail_crcs += 1;
+    }
     result.files += 1;
     match save.kind {
         SaveKind::Game => result.game_saves += 1,
@@ -382,6 +382,11 @@ fn report_save_census(result: &SaveCensus) -> Result<()> {
     println!("save files:             {}", result.files);
     println!("ordinary saves:         {}", result.game_saves);
     println!("campaign saves:         {}", result.campaign_saves);
+    println!(
+        "full-stream CRCs:       {}",
+        result.files - result.retail_tail_crcs
+    );
+    println!("retail tail CRCs:       {}", result.retail_tail_crcs);
     println!("compressed bytes:       {}", result.compressed_bytes);
     println!("inflated bytes:         {}", result.inflated_bytes);
     println!("map cells:              {}", result.cells);
