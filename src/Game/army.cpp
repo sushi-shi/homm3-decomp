@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_magic.h"
 #include "era_ranks.h"
 #include "va.h"
 #include "terrain.h"
@@ -1839,7 +1840,7 @@ long army::get_adjusted_attack(const army* enemy,
             attack += bloodlustBonus;
     }
     if (spellInfluence[eSpellSlayer] && enemy) {
-        if ((enemy->Is(creatureKing1) && slayerLevel >= eMasteryNone)
+        if (Era::reMagic() || (enemy->Is(creatureKing1) && slayerLevel >= eMasteryNone)
             || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
             || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
             attack += 8;
@@ -1869,6 +1870,8 @@ long army::get_adjusted_defense(const army* enemy,
         return 0;
     long defense = sMonInfo.defenseSkill;
     if (enemy) {
+        if (enemy->Is(creatureClone) && Era::reMagic())
+            return 0;
         if (enemy->armyType == eCreatureYoungBehemoth)
             defense = static_cast<long>(defense - defense * 0.4f);
         else if (enemy->armyType == eCreatureAncientBehemoth)

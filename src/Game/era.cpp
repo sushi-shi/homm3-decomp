@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_magic.h"
 #include "era_ranks.h"
 #include "era_sites.h"
 #include "era_bank.h"
@@ -114,6 +115,7 @@ void endScenario()
     clearMapState();
     restoreNavigators();
     restoreTraits();
+    restoreSpells();
     if (g_runtime)
         g_close(g_runtime);
     g_runtime = NULL;
@@ -175,6 +177,7 @@ void beginScenario(bool loading)
     }
     emit(scenario, g_rules);
     configureTraits();
+    configureSpells();
     configureRanks(g_rules.halfSeventh != 0, g_rules.basicRanks != 0);
     configureMovement();
     if (g_rules.portrait >= 0 && gbInCampaign) {
@@ -198,6 +201,7 @@ int armorBonus(int level)
 }
 
 bool allowTownless() { return g_rules.allowTownless != 0; }
+bool reMagic() { return g_rules.remagic != 0; }
 bool bank() { return g_rules.bank != 0; }
 bool transfers() { return g_rules.transfers != 0; }
 bool smallLoans() { return !bank() && g_rules.smallLoans != 0; }

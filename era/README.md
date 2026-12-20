@@ -102,6 +102,13 @@ resources in Data. The game keeps its existing portraits when unavailable.
   Orders and experience follow individual stacks in hero and town armies.
   The two rank modifiers require the battle experience module.
 
+- `es_remagic` changes the spell table, including the levels of spells
+  on scrolls. Its numeric data is in [remagic_data](scripts/remagic_data.luau).
+  Put `ERA Scripts.pac` in Data or Mods/ERA Scripts/Data for updated names
+  and descriptions. Without WoG units, the summoning spells apply the same
+  hit-point budget to the original elementals. Use a new scenario to see
+  the changed starting hero stats.
+
 ### Reference differences
 
 The original 2.306 script often makes more specific choices than its

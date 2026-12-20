@@ -1324,15 +1324,34 @@ TSpreadsheetResource* find_and_load_spreadsheet(const char* name)
 }
 }
 
-TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
+namespace ResourceManager {
+static TSpreadsheetResource* archiveSheet(LODFile& archive, const char* name)
 {
-    if (!g_expansionOpen || !g_expansion.pointAt(name))
+    if (!archive.pointAt(name))
         return NULL;
-    LODEntry* entry = g_expansion.getItemIndex(name);
+    LODEntry* entry = archive.getItemIndex(name);
     if (!entry || !entry->size || entry->size > 4 * 1024 * 1024)
         return NULL;
-    t_lod_file_adapter stream(&g_expansion);
+    t_lod_file_adapter stream(&archive);
     return load_spreadsheet(name, stream, entry->size);
+}
+}
+
+TSpreadsheetResource* ResourceManager::ExpansionSheet(const char* name)
+{
+    return g_expansionOpen ? archiveSheet(g_expansion, name) : NULL;
+}
+
+TSpreadsheetResource* ResourceManager::EraScriptsSheet(const char* name)
+{
+    LODFile archive;
+    std::string path = LODPath + "ERA Scripts.pac";
+    if ((path.size() >= 256 || archive.open(path.c_str(), 1) != 0) &&
+            archive.open("Mods\\ERA Scripts\\Data\\ERA Scripts.pac", 1) != 0)
+        return NULL;
+    TSpreadsheetResource* sheet = archiveSheet(archive, name);
+    archive.clear();
+    return sheet;
 }
 
 TSpreadsheetResource* ResourceManager::GetSpreadsheet(const char* name)

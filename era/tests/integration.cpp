@@ -16,6 +16,7 @@
 #include "era_randomizer.h"
 #include "era_inventory.h"
 #include "era_bank.h"
+#include "era_magic.h"
 #include "era_ranks.h"
 #include "era_factions.h"
 #include "csprite.h"
@@ -979,11 +980,11 @@ static void checkRandomRules()
     check(who->add_to_backpack(type_artifact(eSpellLightningBolt), -1) &&
           who->add_to_backpack(type_artifact(eSpellMagicBolt), -1) &&
           who->add_to_backpack(type_artifact(eSpellLightningBolt), -1), "two matching scrolls");
-    check(Era::sacrifice(who, 2, true, false) && who->mana == 30 &&
+    check(Era::sacrifice(who, 2, true, false) && who->mana == 45 &&
           who->get_backpack(0).spell == eSpellLightningBolt && who->get_backpack(1).spell == eSpellMagicBolt &&
           who->get_backpack(2).type == eArtifactNone, "sacrifice selected scroll in place");
     check(!Era::sacrifice(who, 2, true, false) && !Era::sacrifice(who, -1, false, false) &&
-          who->mana == 30, "empty and invalid slots cannot pay twice");
+          who->mana == 45, "empty and invalid slots cannot pay twice");
     who->add_to_backpack(eArtifactWarlordsBanner, -1);
     who->currMobility = 100;
     check(Era::sacrifice(who, 2, true, false) && who->currMobility == 100, "banner starts tomorrow");
@@ -997,7 +998,7 @@ static void checkRandomRules()
     gpGame->sSetup.difficulty = 2;
     who->mana = 0;
     Era::dailyItems(who);
-    check(who->mana == 39 && who->get_backpack(0).spell == eSpellMagicBolt, "AI consumes one morning scroll");
+    check(who->mana == 58 && who->get_backpack(0).spell == eSpellMagicBolt, "AI consumes one morning scroll");
     who->remove_backpack_artifact(0);
 
     Era::startingSkills(who);
@@ -1248,6 +1249,30 @@ static void checkRanks()
     Era::resetRanks();
 }
 
+static void checkReMagic()
+{
+    check(Era::reMagic() && akSpellTraits[eSpellLightningBolt].m_level == 3 &&
+          akSpellTraits[eSpellLightningBolt].m_power_factor == 40 &&
+          (akSpellTraits[eSpellFireWall].m_flags & SPELL_FLAG_DAMAGE), "ReMagic spell data");
+    check(Era::castQuantity(eSpellQuicksand, 10, eMasteryNone, 4) == 8 &&
+          Era::castQuantity(eSpellQuicksand, 10, eMasteryExpert, 8) == 14 &&
+          Era::castQuantity(eSpellStoneWall, 13, eMasteryExpert, 2) == 8 &&
+          Era::castQuantity(eSpellPortal, 1800, eMasteryBasic, 300) == 1440, "ReMagic casting rules");
+    int type = eCreatureFireElemental;
+    int count = Era::elemental(NULL, eSpellSummonFireElemental, 10, 0, type);
+    int hp = akCreatureTypeTraits[type].hitPoints;
+    check(count == (1440 + hp - 1) / hp &&
+          type == (Era::unitAvailable(eCreatureFireMessenger) ? eCreatureFireMessenger : eCreatureFireElemental),
+          "summon messengers when installed");
+    if (GetFileAttributesA("Tables\\ERA Scripts.pac") != (DWORD)-1)
+        check(strstr(akSpellTraits[eSpellSummonFireElemental].m_name, "Fire Messenger") != NULL &&
+              strstr(akSpellTraits[eSpellPortal].m_description[3], "40%") != NULL,
+              "multiline spell text loaded from the ERA Scripts archive");
+    Era::setupHeroes();
+    check(gpGame->GetHero(11)->GetPrimarySkill(ePriSkillKnowledge) == 3 &&
+          gpGame->GetHero(11)->mana == 30, "ReMagic starting knowledge and mana");
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1308,6 +1333,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkReMagic();
     if (data) checkRanks();
     if (data) checkFactions();
     if (data) checkDragonTowns();

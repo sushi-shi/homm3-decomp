@@ -1127,6 +1127,42 @@ def stack_experience(vm, ref, rng, cases):
                 assert b.options[i] == (-1 if current == -1 else choices[i])
 
 
+def remagic(vm, ref, rng, cases):
+    script = ref.script("es_remagic")
+    initial = {int(row[0]): list(map(int, row[1:])) for row in
+               re.findall(r"!!HE(\d+):F(\d+)/(\d+)/(\d+)/(\d+) I(\d+);", script)}
+    assert len(initial) == 28 and "VR(totalHp:y):S(spellPwr) *(spellEffect) +(skillLevelEffect);" in script
+    with vm.profile("es_remagic"):
+        for i in range(156):
+            h = vm.send("HeroSetup", records["HeroSetup"](i, 0))
+            assert [*h.primary, h.mana] == initial.get(i, [0]*5)
+        for i in range(81):
+            t = vm.send("Spell", records["Spell"](i))
+            assert 0 <= t.level <= 5 and t.damage == (i in (11, 13))
+            if i == 9:
+                assert list(t.effect) == [100, 80, 60, 40] and list(t.cost) == [40, 35, 30, 25]
+            elif i == 55:
+                assert list(t.effect) == [20, 30, 40, 50]
+        for _ in range(cases):
+            school, power, level = rng.randrange(66, 70), rng.randrange(100), rng.randrange(4)
+            factor, effect, hp, orb = 120, 120*(level+2), rng.randint(1, 200), rng.randrange(2)
+            e = records["CastEffect"](school, power, level, factor, effect, orb, 164, hp)
+            r = vm.send("CastEffect", e, creature=114)
+            total = power*factor + effect
+            if orb:
+                total += total//2
+            assert r.quantity == (total+hp-1)//hp and r.creature == 164
+            count = rng.randrange(1, 120)
+            health, damage = hp*count-rng.randrange(hp), rng.randrange(count*hp+10)
+            skill, specialist = rng.choice([20, 30, 40, 50]), rng.randrange(2)
+            d = records["Damage"](0, 1, damage, health, unitHp=hp, slayer=skill,
+                                  slayerSpecialist=specialist, indirect=rng.randrange(2))
+            r = vm.send("Damage", d, damage=damage)
+            left = max(health-damage, 0) % hp
+            extra = left if not d.indirect and left*100//hp <= skill+10*specialist else 0
+            assert r.damage == damage+extra
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -1169,6 +1205,7 @@ def main():
         dragon_towns(vm, ref, rng, args.cases)
         bank(vm, ref, rng, args.cases)
         stack_experience(vm, ref, rng, args.cases)
+        remagic(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

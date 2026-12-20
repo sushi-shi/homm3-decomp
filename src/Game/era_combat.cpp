@@ -9,6 +9,7 @@
 #include "combatwindow.h"
 #include "misc.h"
 #include "era.h"
+#include "era_magic.h"
 #include "era_ranks.h"
 #include "herospec.h"
 #include "artifact.h"
@@ -78,6 +79,18 @@ int physicalDamage(const army* attacker, const army* defender, int damage,
     Damage e = { attacker->armyType, defender->armyType, damage, remaining(defender),
                  defender->Is(creatureAlive), defender->Is(creatureClone), ranged, simulated,
                  indirect, defender->IsIncapacitated() };
+    if (reMagic() && attacker->get_spell_time(eSpellSlayer) && !indirect &&
+            attacker->slayerLevel >= 0 && attacker->slayerLevel < 4) {
+        e.unitHp = defender->sMonInfo.hitPoints;
+        e.slayer = akSpellTraits[eSpellSlayer].m_mastery_bonus[attacker->slayerLevel];
+        if (gpCombatManager && attacker->group >= 0 && attacker->group < 2) {
+            const hero* owner = gpCombatManager->Heroes[attacker->group];
+            if (owner && owner->id >= 0 && owner->id < kNumHeroes) {
+                const THeroSpecificAbility& a = akHeroSpecificAbilities[owner->id];
+                e.slayerSpecialist = a.m_type == eHeroAbilitySpell && a.m_subject == eSpellSlayer;
+            }
+        }
+    }
     DamageResult r = { damage };
     if (!emit(e, r))
         return damage;

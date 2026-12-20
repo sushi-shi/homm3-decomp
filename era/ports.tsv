@@ -27,7 +27,7 @@ Mods/ERA Scripts/Data/s/option 350 - lizard warrior ranged retaliation.erm	5534e
 Mods/ERA Scripts/Data/s/option 351 - new cover of darkness.erm	b6569bfbdc2f7917509c34da8d3bb78f44a23e07	ported	es_cover_of_darkness	-
 Mods/ERA Scripts/Data/s/option 724 - bank.erm	dcf10bae85bc0e35831562896780df0f4e877512	ported	es_leprechaun_bank	-
 Mods/ERA Scripts/Data/s/option 725 - bounty hunting.erm	05f2d46648b3bc4921698f9c10612815aba4343a	pending	-	-
-Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	pending	-	-
+Mods/ERA Scripts/Data/s/option 726 - ReMagic.erm	8c2dfa9a099601c0ba3d5b187df65e4bfa16eadb	ported	es_remagic	-
 Mods/ERA Scripts/Data/s/option 727 - backpack artifacts.erm	d478c336b4f6559a86900da59d687fddc2db8d0f	ported	es_backpack	-
 Mods/ERA Scripts/Data/s/option 728 - heroes without armies.erm	e4a37dd48645c2a2b10888c148dbecd7443b6ea4	ported	es_unarmed	-
 Mods/ERA Scripts/Data/s/option 730 - single-slot composite artifacts.erm	15849931c203141a39a850eb8846a0deb3f3648e	ported	es_single_slot	-

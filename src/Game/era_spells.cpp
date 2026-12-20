@@ -13,9 +13,133 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_creatures.h"
+#include "era_magic.h"
+#include "expansion.h"
+#include "textresource.h"
 #include "bridge.h"
 
+#include <string.h>
+
+extern TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects];
+
 namespace Era {
+static TSpellTraits* g_spells;
+static TSpreadsheetResource* g_spellText;
+
+void restoreSpells()
+{
+    if (g_spells) {
+        memcpy(g_spellTraitsImp, g_spells, sizeof(g_spellTraitsImp));
+        delete[] g_spells;
+        g_spells = NULL;
+    }
+    delete g_spellText;
+    g_spellText = NULL;
+}
+
+void configureSpells()
+{
+    if (!handles(onSpell))
+        return;
+    g_spells = new TSpellTraits[kNumSpellsAndCreatureEffects];
+    memcpy(g_spells, g_spellTraitsImp, sizeof(g_spellTraitsImp));
+    if (reMagic())
+        g_spellText = ResourceManager::EraScriptsSheet("opt726.txt");
+    for (int id = 0; id < kNumSpellsAndCreatureEffects; ++id) {
+        TSpellTraits& t = g_spellTraitsImp[id];
+        Spell e = {id};
+        SpellResult r = {t.m_level, t.m_school};
+        r.power = t.m_power_factor;
+        r.damage = (t.m_flags & SPELL_FLAG_DAMAGE) != 0;
+        int i;
+        for (i = 0; i < 4; ++i) {
+            r.cost[i] = t.m_manaCost[i];
+            r.effect[i] = t.m_mastery_bonus[i];
+            r.value[i] = t.m_AI_value[i];
+        }
+        for (i = 0; i < kNumTownTypes; ++i)
+            r.probability[i] = t.m_townGetsItChance[i];
+        if (!emit(e, r))
+            continue;
+        t.m_level = r.level;
+        t.m_school = TSpellSchool(r.schools);
+        t.m_power_factor = r.power;
+        if (r.damage) t.m_flags |= SPELL_FLAG_DAMAGE;
+        else t.m_flags &= ~SPELL_FLAG_DAMAGE;
+        for (i = 0; i < 4; ++i) {
+            t.m_manaCost[i] = r.cost[i];
+            t.m_mastery_bonus[i] = r.effect[i];
+            t.m_AI_value[i] = r.value[i];
+        }
+        for (i = 0; i < kNumTownTypes; ++i)
+            t.m_townGetsItChance[i] = r.probability[i];
+        int row = id + (id < kNumAdventureSpells ? 5 : id < kNumSpells ? 8 : 11);
+        if (r.text && g_spellText && row < g_spellText->GetNumberOfRows() &&
+            g_spellText->GetNumberOfColumns(row) >= 33) {
+            t.m_name = g_spellText->GetSpreadsheet(row, 0);
+            t.m_abbreviated_name = g_spellText->GetSpreadsheet(row, 1);
+            for (i = 0; i < 4; ++i)
+                t.m_description[i] = g_spellText->GetSpreadsheet(row, 29+i);
+        }
+    }
+}
+
+void setupHeroes()
+{
+    if (!handles(onHeroSetup))
+        return;
+    for (int id = 0; id < kNumHeroes; ++id) {
+        hero& h = gpGame->heroPool[id];
+        HeroSetup e = {id, h.hero_class};
+        HeroSetupResult r = {0};
+        r.mana = h.mana;
+        int i;
+        for (i = 0; i < 4; ++i)
+            r.primary[i] = h.GetPrimarySkill(i);
+        if (emit(e, r)) {
+            for (i = 0; i < 4; ++i)
+                if (r.primary[i] != h.GetPrimarySkill(i))
+                    h.SetPrimarySkill(i, r.primary[i]);
+            h.mana = short(r.mana);
+        }
+    }
+}
+
+int castQuantity(int spell, int power, int level, int ordinary)
+{
+    if (!handles(onCastEffect) || level < 0 || level > 3 || spell < 0 || spell >= kNumSpells)
+        return ordinary;
+    const TSpellTraits& t = akSpellTraits[spell];
+    CastEffect e = {spell, power, level, t.m_power_factor, t.m_mastery_bonus[level], 0, -1, 0};
+    CastEffectResult r = {ordinary, -1};
+    return emit(e, r) ? r.quantity : ordinary;
+}
+
+int elemental(const hero* who, int spell, int power, int level, int& creature)
+{
+    if (level < 0 || level > 3 || spell < eSpellSummonFireElemental || spell > eSpellSummonAirElemental)
+        return 0;
+    const TSpellTraits& t = akSpellTraits[spell];
+    int base = t.m_mastery_bonus[level];
+    int ordinary = base * power;
+    if (!handles(onCastEffect))
+        return ordinary;
+    static const TCreatureType messengers[] = {eCreatureFireMessenger, eCreatureEarthMessenger,
+        eCreatureWaterMessenger, eCreatureAirMessenger};
+    static const TArtifact orbs[] = {eArtifactOrbOfTempestuousFire, eArtifactOrbOfSilt,
+        eArtifactOrbOfDrivingRain, eArtifactOrbOfTheFirmament};
+    int school = spell - eSpellSummonFireElemental;
+    int type = unitAvailable(messengers[school]) ? messengers[school] : creature;
+    CastEffect e = {spell, power, level, t.m_power_factor, base, who && who->IsWieldingArtifact(orbs[school]),
+                    type, akCreatureTypeTraits[type].hitPoints};
+    CastEffectResult r = {ordinary, creature};
+    if (!emit(e, r) || !unitAvailable(r.creature) || r.quantity <= 0)
+        return ordinary;
+    creature = r.creature;
+    return r.quantity;
+}
+
 static const Cast* g_cast;
 
 Cast::Cast(const hero* who, int spell) : m_who(who), m_spell(spell), m_previous(g_cast)

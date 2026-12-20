@@ -72,7 +72,7 @@ event("Scenario", dict(campaign=Text(260), scenario=integer, loading=bool),
            unarmedSpeed=Range(0, 20), searchDistance=Range(0, 65535),
            veil=bool, veilMorale=Range(-3, 0), visions=Range(0, 196),
            bank=bool, transfers=bool, smallLoans=bool,
-           halfSeventh=bool, basicRanks=bool))
+           halfSeventh=bool, basicRanks=bool, remagic=bool))
 
 event("LearningStone", dict(level=integer), dict(experience=Range(0, 10000000)))
 
@@ -150,7 +150,8 @@ event("Divest", dict(subtype=integer, multiple=bool, creatures=Array(creatureId,
 damage = Range(0, 2147483647)
 event("Damage", dict(attacker=creatureId, defender=creatureId, original=damage,
                      targetHp=damage, living=bool, clone=bool, ranged=bool, simulated=bool,
-                     indirect=bool, disabled=bool),
+                     indirect=bool, disabled=bool, unitHp=amount, slayer=Range(0, 100),
+                     slayerSpecialist=bool),
       dict(damage=damage, blockChance=Range(0, 100), blockLog=Text(160), devour=bool, evade=bool))
 event("Counter", dict(attacker=creatureId, defender=creatureId, ranged=bool,
                       blocked=bool, machine=bool, hero=bool, disabled=bool,
@@ -397,6 +398,18 @@ event("BattleExperience", dict(creature=creatureId, tier=Range(1, 7), troops=sto
 event("BannerOrders", dict(action=Range(0, 10), equipped=Array(Range(-1, 8), 7),
                            saved=Array(Range(0, 8), 7)),
       dict(options=Array(Range(-1, 8), 7), remember=bool))
+
+
+event("HeroSetup", dict(id=Range(0, 155), profession=Range(-1, 17)),
+      dict(primary=Array(Range(-128, 127), 4), mana=Range(-32768, 32767)))
+event("Spell", dict(id=Range(0, 80)),
+      dict(level=Range(0, 5), schools=Range(0, 15), cost=Array(stat, 4), power=integer,
+           effect=Array(integer, 4), probability=Array(Range(0, 100), 9),
+           value=Array(integer, 4), damage=bool, text=Choice("stock remagic")))
+event("CastEffect", dict(spell=Range(0, 80), power=integer, mastery=mastery,
+                         factor=integer, effect=integer, orb=bool,
+                         messenger=creatureId, messengerHp=amount),
+      dict(quantity=stock, creature=creatureId, reduction=Range(0, 100)))
 
 
 def cpp_type(t):

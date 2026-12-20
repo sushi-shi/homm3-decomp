@@ -8,5 +8,6 @@ namespace ResourceManager {
 // mask the base game tables used by the stock loaders. Caller owns the sheet.
 bool OpenExpansion();
 TSpreadsheetResource* ExpansionSheet(const char* name);
+TSpreadsheetResource* EraScriptsSheet(const char* name);
 }
 #endif

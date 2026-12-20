@@ -76,6 +76,7 @@ export type ScenarioResult = {
     smallLoans: boolean,
     halfSeventh: boolean,
     basicRanks: boolean,
+    remagic: boolean,
 }
 
 export type LearningStone = {
@@ -383,6 +384,9 @@ export type Damage = {
     read simulated: boolean,
     read indirect: boolean,
     read disabled: boolean,
+    read unitHp: number,
+    read slayer: number,
+    read slayerSpecialist: boolean,
 }
 
 export type DamageResult = {
@@ -1435,6 +1439,49 @@ export type BannerOrdersResult = {
     remember: boolean,
 }
 
+export type HeroSetup = {
+    read id: number,
+    read profession: number,
+}
+
+export type HeroSetupResult = {
+    primary: { [number]: number },
+    mana: number,
+}
+
+export type Spell = {
+    read id: number,
+}
+
+export type SpellResult = {
+    level: number,
+    schools: number,
+    cost: { [number]: number },
+    power: number,
+    effect: { [number]: number },
+    probability: { [number]: number },
+    value: { [number]: number },
+    damage: boolean,
+    text: "stock" | "remagic",
+}
+
+export type CastEffect = {
+    read spell: number,
+    read power: number,
+    read mastery: number,
+    read factor: number,
+    read effect: number,
+    read orb: boolean,
+    read messenger: number,
+    read messengerHp: number,
+}
+
+export type CastEffectResult = {
+    quantity: number,
+    creature: number,
+    reduction: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -1533,6 +1580,9 @@ export type Handlers = {
     onLending: ((event: Lending, result: LendingResult, setting: number) -> ())?,
     onBattleExperience: ((event: BattleExperience, result: BattleExperienceResult, setting: number) -> ())?,
     onBannerOrders: ((event: BannerOrders, result: BannerOrdersResult, setting: number) -> ())?,
+    onHeroSetup: ((event: HeroSetup, result: HeroSetupResult, setting: number) -> ())?,
+    onSpell: ((event: Spell, result: SpellResult, setting: number) -> ())?,
+    onCastEffect: ((event: CastEffect, result: CastEffectResult, setting: number) -> ())?,
 }
 
 return {}
