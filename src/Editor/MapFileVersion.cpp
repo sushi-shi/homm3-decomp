@@ -22,7 +22,7 @@
 // Editor/GameMap.h bring, would add its ctype<wchar_t>::id guard), so the
 // definition gives itself external linkage instead of following
 // GameMap.h's declaration.
-extern const int akMapFileVersion[GAME_VERSION_SOD + 1] = {
+extern const int akMapFileVersion[kNumGameVersions] = {
     MAP_FORMAT_RESTORATION_OF_ERATHIA,
     MAP_FORMAT_ARMAGEDDONS_BLADE,
     MAP_FORMAT_SHADOW_OF_DEATH

@@ -8,6 +8,7 @@
 
 #include "artifact.h"
 #include "exceptions.h"
+#include "questtype.h"
 #include "va.h"
 #include "Editor/EditRewardDlg.h"
 #include "Editor/GameMap.h"
@@ -16,9 +17,6 @@
 #include "Editor/MapEditorText.h"
 #include "Editor/Monster.h"
 #include "Editor/SeersHutPropsDlg.h"
-
-// The hut's default messages: seerhut.txt's second column.
-enum { kSeersHutTextColumn = 1 };
 
 namespace {
 

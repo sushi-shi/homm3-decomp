@@ -56,27 +56,32 @@ TMainMenu::TMainMenu()
     Widgets.push_back(new button(
         g_mainMenuButtonRects[0].m_x, g_mainMenuButtonRects[0].m_y,
         g_mainMenuButtonRects[0].m_width, g_mainMenuButtonRects[0].m_height,
-        NEW_GAME_ID, "mmenung.def", 0, 1, false, KEYCODE_N, widget::BUTTON));
+        NEW_GAME_ID, "mmenung.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_N));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[1].m_x, g_mainMenuButtonRects[1].m_y,
         g_mainMenuButtonRects[1].m_width, g_mainMenuButtonRects[1].m_height,
-        LOAD_GAME_ID, "mmenulg.def", 0, 1, false, KEYCODE_L, widget::BUTTON));
+        LOAD_GAME_ID, "mmenulg.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_L));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[2].m_x, g_mainMenuButtonRects[2].m_y,
         g_mainMenuButtonRects[2].m_width, g_mainMenuButtonRects[2].m_height,
-        HIGH_SCORE_ID, "mmenuhs.def", 0, 1, false, KEYCODE_H, widget::BUTTON));
+        HIGH_SCORE_ID, "mmenuhs.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_H));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[3].m_x, g_mainMenuButtonRects[3].m_y,
         g_mainMenuButtonRects[3].m_width, g_mainMenuButtonRects[3].m_height,
-        CREDITS_ID, "mmenucr.def", 0, 1, false, KEYCODE_C, widget::BUTTON));
+        CREDITS_ID, "mmenucr.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_C));
     Widgets.push_back(new button(
         g_mainMenuButtonRects[4].m_x, g_mainMenuButtonRects[4].m_y,
         g_mainMenuButtonRects[4].m_width, g_mainMenuButtonRects[4].m_height,
-        QUIT_ID, "mmenuqt.def", 0, 1, false, KEYCODE_ESCAPE, widget::BUTTON));
+        QUIT_ID, "mmenuqt.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_ESCAPE));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -112,7 +117,7 @@ DC_LOC(122, 4)
 void TMainMenu::DoModal()
 {
     gpSoundManager->StartMP3("MainMenu", 0, true);
-    gpWindowManager->DoDialog(this, MainMenuHandler, 0);
+    gpWindowManager->DoDialog(this, MainMenuHandler);
 }
 
 // Use the specific CD warning for either older edition.
@@ -147,8 +152,7 @@ static int MainMenuHandler(message& msg)
     if (MainMenu->bShowCDMessage && !done) {
         const char* requiredEdition = (*GameText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
-        MainMenu->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                               heroWindow::MAX_WIDGET_ID);
+        MainMenu->DrawWindow(true);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
             const char* discEdition = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
@@ -177,7 +181,7 @@ static int MainMenuHandler(message& msg)
 
     PollSound();
     if (gpWindowManager->isWaitingForFadeIn)
-        gpWindowManager->FadeScreen(0, 4, false);
+        gpWindowManager->FadeScreen(FADE_FROM_BLACK, DEFAULT_FADE_SPEED, false);
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT ||

@@ -33,6 +33,18 @@ public:
         GOLD_ICON_ID = 0x3f7
     };
 
+    // Adventure help lists gold first. The resource bar shows it last.
+    enum EHelpIndex {
+        HELP_GOLD = 18,
+        HELP_WOOD,
+        HELP_MERCURY,
+        HELP_ORE,
+        HELP_SULFUR,
+        HELP_CRYSTAL,
+        HELP_GEMS,
+        HELP_DAY
+    };
+
     TResourceDisplay(heroWindow* parent, bool is_small);
     virtual ~TResourceDisplay();
 

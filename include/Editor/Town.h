@@ -87,7 +87,10 @@ public:
 
 class TTown : public TLinkableObject, public TPlayableObject {
 public:
-    enum { s_kNumBuildings = kNumBuildings, s_kNumGeneratorTypes = 7 };
+    enum {
+        s_kNumBuildings = kNumBuildings,
+        s_kNumGeneratorTypes = kNumCreatureTypesPerTown
+    };
     enum { s_kMaxNameLen = 14 };
     // The most timed events a town holds.
     //
@@ -307,7 +310,7 @@ extern const TTown::TTypeTraits* akTownTypeTraits;
 // in front of TTown's vtables (0x544064) and behind ToolkitWnd.cpp's last
 // (0x544044), 0x61c bytes away from the page's own message map
 // (0x544668).
-extern const int g_spellsPerGuildLevel[5];
+extern const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS];
 
 void InitializeTownTypeTraitsTable();
 

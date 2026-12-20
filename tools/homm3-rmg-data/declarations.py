@@ -20,7 +20,8 @@ DOMAIN_TYPES = (
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'SpellID',
     'TRoadType', 'TRiverType', 'TLineShape', 'EPlayerCount', 'THeroID', 'TCreatureType',
     'ECreatureGenerator1TypeCount', 'TGroundShape', 'TTransType', 'creatureFlags',
-    'ESpellTraitFlags',
+    'ESpellTraitFlags', 'EMonolithSubtypeLimits', 'ETerrainWaterFrames',
+    'EMapObjectLimit',
 )
 RECORDS = (
     'type_map_generator', 'TRmgTerrainTransitionEntry',

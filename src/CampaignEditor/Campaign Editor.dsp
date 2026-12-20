@@ -645,6 +645,10 @@ SOURCE=..\..\include\Game\terrain_type.h
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\include\Game\terrainmask.h
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\include\ResourceManager\textresource.h
 # End Source File
 # Begin Source File

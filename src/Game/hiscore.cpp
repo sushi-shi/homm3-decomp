@@ -369,18 +369,18 @@ public:
         header1 = new textWidget(
             13, 13, 205, 100, (*GameText)[GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT],
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-            font::WHITE, -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+            font::WHITE, -1, font::CENTER_JUSTIFIED);
         Widgets.push_back(field1);
         Widgets.push_back(header1);
         Widgets.push_back(new button(
             84, 143, 64, 32, OKAY_ID,
             DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
-            0, 1, false, KEYCODE_ENTER, widget::BUTTON));
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
 
         rollover = new textWidget(
             8, 186, 216, 18, NULL,
             DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
-            font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
+            font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32);
         Widgets.push_back(rollover);
 
         AddWidgetsToMessageStream();
@@ -494,7 +494,7 @@ OD_ADDRESS(0x5842a0, 0x86)
 DC_LOC(658, 44)
 int highScoreManager::Open(int newPriority)
 {
-    char path[351];
+    char path[GAME_PATH_SIZE];
     sprintf(path,
             DATA_COMPGEN(0x00660358, highScorePathFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, highScoreDataDirectory, ".\\DATA\\"),
@@ -539,7 +539,7 @@ MAC_ADDRESS(0x10a8bc, 0xc4)
 DC_LOC(738, 28)
 void WriteHighScores()
 {
-    char cBuf[351];
+    char cBuf[GAME_PATH_SIZE];
     sprintf(cBuf,
         DATA_COMPGEN(0x00660358, highScorePathFormat, "%s%s"),
         DATA_COMPGEN(0x00677d88, highScoreDataDirectory, ".\\DATA\\"),
@@ -593,7 +593,8 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
             scores[source + 1] = scores[source];
     }
 
-    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                               mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(false);
 
     {
@@ -675,21 +676,20 @@ THighScoreWindow::THighScoreWindow()
     okay = new button(
         726, 346, 41, 199, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0067f538, highScoreExitButton, "HiScExt.def"),
-        0, 1, false, KEYCODE_ENTER, widget::BUTTON);
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER);
     okay->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okay);
     Widgets.push_back(new button(
         726, 114, 41, 199, RESET_ID,
-        DATA_COMPGEN(0x0067f52c, highScoreResetButton, "HiScRes.def"),
-        0, 1, false, 0, widget::BUTTON));
+        DATA_COMPGEN(0x0067f52c, highScoreResetButton, "HiScRes.def")));
     Widgets.push_back(new button(
         31, 114, 41, 199, CAMPAIGN_ID,
         DATA_COMPGEN(0x0067f520, highScoreCampaignButton, "HiScCam.def"),
-        0, 1, false, KEYCODE_C, widget::BUTTON));
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_C));
     Widgets.push_back(new button(
         31, 346, 41, 199, STANDARD_ID,
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
-        0, 1, false, KEYCODE_S, widget::BUTTON));
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_S));
 
     memset(CreatureFrames, 0, sizeof(CreatureFrames));
     for (i = 0; i < SCORE_ROWS; ++i) {
@@ -699,9 +699,7 @@ THighScoreWindow::THighScoreWindow()
             gpHighScoreManager->m_highScores[SCORE_STANDARD][i];
         Creatures[SCORE_STANDARD][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
-            highScoreCreatureImageName(i, SCORE_STANDARD),
-            0, 0, false, 0,
-            widget::ICON_WIDGET);
+            highScoreCreatureImageName(i, SCORE_STANDARD));
         Creatures[SCORE_STANDARD][i]->hide();
         Widgets.push_back(Creatures[SCORE_STANDARD][i]);
     }
@@ -712,16 +710,14 @@ THighScoreWindow::THighScoreWindow()
             gpHighScoreManager->m_highScores[SCORE_CAMPAIGN][i];
         Creatures[SCORE_CAMPAIGN][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
-            highScoreCreatureImageName(i, SCORE_CAMPAIGN),
-            0, 0, false, 0,
-            widget::ICON_WIDGET);
+            highScoreCreatureImageName(i, SCORE_CAMPAIGN));
         Creatures[SCORE_CAMPAIGN][i]->hide();
         Widgets.push_back(Creatures[SCORE_CAMPAIGN][i]);
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -743,7 +739,7 @@ DC_LOC(940, 5)
 void THighScoreWindow::DoModal()
 {
     Update();
-    gpWindowManager->DoDialog(this, HighScoreWindowHandler, 0);
+    gpWindowManager->DoDialog(this, HighScoreWindowHandler);
 }
 
 VA_COMPGEN(0x004e9d90, 0x21, SCALAR_DELETING_DTOR, THighScoreWindow)
@@ -792,29 +788,29 @@ void THighScoreWindow::Update()
     medFont->DrawBoundedString(
         (*GameText)[GENERAL_TEXT_HIGH_SCORE_RANK], gpWindowManager->screenBitmap,
         0x58, 0xb, 0x3a, 0x1a, font::PRIMARY,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     medFont->DrawBoundedString(
         (*GameText)[GENERAL_TEXT_PLAYER], gpWindowManager->screenBitmap,
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     medFont->DrawBoundedString(
         bIsStandard ? (*GameText)[GENERAL_TEXT_LAND]
                     : (*GameText)[GENERAL_TEXT_CAMPAIGN],
         gpWindowManager->screenBitmap,
         0x12f, 0xb, 0xd2, 0x1a, font::PRIMARY,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
     medFont->DrawBoundedString(
         bIsStandard ? (*GameText)[GENERAL_TEXT_DAYS]
                     : (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER],
         gpWindowManager->screenBitmap,
         0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
-        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     if (bIsStandard) {
         medFont->DrawBoundedString(
             (*GameText)[GENERAL_TEXT_SCORE_COLUMN_HEADER], gpWindowManager->screenBitmap,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
     }
 
     for (int i = 0; i < SCORE_ROWS; ++i) {
@@ -829,22 +825,22 @@ void THighScoreWindow::Update()
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
             0x58, 0x35 + i * 0x32, 0x3a, 0x1a, color,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
             currentRec.m_playerName, gpWindowManager->screenBitmap,
             0xa3, 0x35 + i * 0x32, 0x7a, 0x1a, color,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         medFont->DrawBoundedString(
             currentRec.m_land, gpWindowManager->screenBitmap,
             0x12f, 0x35 + i * 0x32, 0xd2, 0x1a, color,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                 bIsStandard ? currentRec.m_days : currentRec.m_score);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
             0x213, 0x35 + i * 0x32, bIsStandard ? 0x34 : 0x7a, 0x1a, color,
-            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+            font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
 
         if (bIsStandard) {
             sprintf(gText,
@@ -853,7 +849,7 @@ void THighScoreWindow::Update()
             medFont->DrawBoundedString(
                 gText, gpWindowManager->screenBitmap,
                 0x259, 0x35 + i * 0x32, 0x34, 0x1a, color,
-                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
         }
     }
 }
@@ -876,8 +872,7 @@ static void UpdateCreatures()
             ->show();
     }
     g_highScoreDialog->Update();
-    g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                 heroWindow::MAX_WIDGET_ID);
+    g_highScoreDialog->DrawWindow(true);
 }
 
 VA(0x004ea1d0, 0x458)
@@ -950,14 +945,13 @@ static int HighScoreWindowHandler(message& msg)
                 iconWidget*& creature = g_highScoreDialog
                     ->Creatures[g_highScoreDialog->bIsStandard][row];
                 ++frameNumber;
-                if (frameNumber >= creature->Sprite->GetNumFrames(0))
+                if (frameNumber >= creature->Sprite->GetNumFrames())
                     frameNumber = 0;
                 creature->send_message(widget::WIDGET_SET_ICON_FRAME,
                                        frameNumber);
             }
             g_highScoreDialog->Update();
-            g_highScoreDialog->DrawWindow(true, heroWindow::MIN_WIDGET_ID,
-                                          heroWindow::MAX_WIDGET_ID);
+            g_highScoreDialog->DrawWindow(true);
         }
     }
 

@@ -317,13 +317,15 @@ void inputManager::AsciiConvert(message& msg)
     }
 }
 
+// The slots are fixed PC scan codes. Several KEYCODE_ hotkeys have
+// different values on the Mac.
 VA(0x004ec8c0, 0x340)
 DC_ADDRESS(0x0dde74, 0x1d0)
 OD_ADDRESS(0x5898b0, 0x470)
 DC_LOC(1040, 95)
 void inputManager::MakeScanCodeTable()
 {
-    for (unsigned index = 0; index < 128; index++)
+    for (unsigned index = 0; index < SCAN_CODE_COUNT; index++)
         scanCodeTable[index] = static_cast<short>(index << 8);
     scanCodeTable[0] = 0x00;
     scanCodeTable[1] = 0x1b;
@@ -340,7 +342,7 @@ void inputManager::MakeScanCodeTable()
     scanCodeTable[12] = '-';
     scanCodeTable[13] = '=';
     scanCodeTable[14] = KEYCODE_ASCII_DEL;
-    scanCodeTable[15] = 0x09;
+    scanCodeTable[15] = '\t';
     scanCodeTable[16] = 'Q';
     scanCodeTable[17] = 'W';
     scanCodeTable[18] = 'E';
@@ -353,7 +355,7 @@ void inputManager::MakeScanCodeTable()
     scanCodeTable[25] = 'P';
     scanCodeTable[26] = '[';
     scanCodeTable[27] = ']';
-    scanCodeTable[28] = 0x0a;
+    scanCodeTable[28] = '\n';
     scanCodeTable[29] = 0x1d00;
     scanCodeTable[30] = 'A';
     scanCodeTable[31] = 'S';

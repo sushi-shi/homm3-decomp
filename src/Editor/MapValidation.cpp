@@ -78,7 +78,8 @@ CString TMapValidationFunc::operator()()
         _addNote(kThereAreNoTownsOnMapStr);
 
     unsigned int numAvailableHeroes = (~_m_map.getDisabledHeroes()).count();
-    unsigned int numHeroesNeeded = _m_map.getNumTownsOnMap() + _m_map.getNumPlayableSlots() * 10;
+    unsigned int numHeroesNeeded = _m_map.getNumTownsOnMap()
+                                   + _m_map.getNumPlayableSlots() * TGameMap::s_kHeroesPerPlayableSlot;
     if (numAvailableHeroes < numHeroesNeeded)
         _addNote(TFormattedString(kTooFewAvailableHeroesFmtStr, numAvailableHeroes, numHeroesNeeded));
 

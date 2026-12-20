@@ -30,17 +30,12 @@
 #include "mapformat.h"
 #include "Editor/Town.h"
 
-// The reserved byte counts of the map format records this file reads and
-// writes.
-const unsigned int kNumTownReserved = 3;
-const unsigned int kNumTownEventReserved = 4;
-
 // Each mage guild level's number of spells (Town.h).
 //
 // Evidence: This object's only plain constant, ahead of its vtables in
 // .rdata.
 DATA(0x0054404c)
-const int g_spellsPerGuildLevel[5] = { 5, 4, 3, 2, 1 };
+const int g_spellsPerGuildLevel[MAGE_GUILD_LEVELS] = { 5, 4, 3, 2, 1 };
 
 unsigned int TTown::TGeneratorBonuses::get(TGeneratorType type) const
 {
@@ -152,7 +147,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
 {
     assert(objType.getType() == TOWN || objType.getType() == RANDOM_TOWN);
     assert(objType.getType() == RANDOM_TOWN || getTownType() >= 0 && getTownType() < kNumTownTypes);
-    if (version >= 15)
+    if (version >= MAP_FORMAT_OBJECT_LINKS)
         TLinkableObject::read(pIStream, version);
     TPlayableObject::read(pIStream, version);
     signed char bCustom;
@@ -165,7 +160,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
             name.erase(s_kMaxNameLen);
         setName(name);
     }
-    if (version >= 7)
+    if (version >= MAP_FORMAT_OPTIONAL_TOWN_DATA)
         *pIStream >> bCustom;
     else
         bCustom = 1;
@@ -175,7 +170,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     signed char bGroupedFormation;
     *pIStream >> bGroupedFormation;
     setBGroupedFormation(bGroupedFormation != 0);
-    if (version >= 7)
+    if (version >= MAP_FORMAT_OPTIONAL_TOWN_DATA)
         *pIStream >> bCustom;
     else
         bCustom = 1;
@@ -202,7 +197,7 @@ TTown::TTown(const TObjectType& objType, TRawIStream* pIStream, int version)
     TTownType type = getTownType();
     const TTypeTraits& typeTraits = getTownTypeTraits();
     std::bitset<kNumSpells> spellsMask;
-    if (version >= 15) {
+    if (version >= MAP_FORMAT_OBLIGATORY_TOWN_SPELLS) {
         readBitset(pIStream, spellsMask);
         for (int spell = 0; spell < kNumSpells; spell++) {
             if (spellsMask[spell]

@@ -87,7 +87,8 @@ public:
 // HostSession packs two names into one DirectPlay string.
 //
 //     session name | FA | host player name | 00       (bytes in hex)
-//
+static const int SESSION_NAME_SEPARATOR = 0xfa;
+
 // Without a separator the whole string names the session.
 DC_ADDRESS(0x101f34, 0xe0)
 DC_LOC(174, 35)
@@ -100,7 +101,7 @@ inline bool CHeroSessions::GetSessionInfo(unsigned long index, char* sessName,
         return false;
 
     char sTemp[2];
-    sTemp[0] = static_cast<char>(0xfa);
+    sTemp[0] = static_cast<char>(SESSION_NAME_SEPARATOR);
     sTemp[1] = 0;
     char* split = strstr(pSession->sessionName, sTemp);
     int nameLength = strlen(pSession->sessionName);
@@ -327,21 +328,21 @@ public:
         field2->SetPrevEdit(field1);
 
         header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                 -1, font::CENTER_JUSTIFIED);
         header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
-                                 -1, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                 -1, font::CENTER_JUSTIFIED);
 
         Widgets.push_back(field1);
         Widgets.push_back(field2);
         Widgets.push_back(header1);
         Widgets.push_back(header2);
-        Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, KEYCODE_ENTER, widget::BUTTON));
-        Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, KEYCODE_ESCAPE, widget::BUTTON));
+        Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
+        Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
         rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
-                                  ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
+                                  ROLLOVER_ID, font::CENTER_JUSTIFIED, 32);
         Widgets.push_back(rollover);
 
         AddWidgetsToMessageStream();
@@ -420,7 +421,7 @@ public:
                 GetWidget(OKAY_ID)->enable(false);
             else
                 GetWidget(OKAY_ID)->enable(true);
-            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(true);
         }
     }
 
@@ -493,8 +494,7 @@ public:
                                            "muhotsea.pcx", widget::BITMAP_BORDER));
         Widgets.push_back(new textWidget(0, 30, width, 150,
                                          (*GameText)[GENERAL_TEXT_HOTSEAT_NAME_PROMPT], "bigfont.fnt",
-                                         font::WHITE, HEADER_ID,
-                                         font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                                         font::WHITE, HEADER_ID, font::CENTER_JUSTIFIED));
 
         int sy = 178;
         for (i = 0; i < kNumPlayers; i++) {
@@ -514,14 +514,14 @@ public:
         edit[0]->SetPrevEdit(edit[kNumPlayers - 1]);
         edit[kNumPlayers - 1]->SetNextEdit(edit[0]);
 
-        Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
-                                     false, KEYCODE_ENTER, widget::BUTTON));
-        Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
-                                     false, KEYCODE_ESCAPE, widget::BUTTON));
+        Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
+        Widgets.push_back(new button(205, 338, 64, 32, BACK_ID, "mubcanc.def",
+            button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE));
 
         m_rollover = new textWidget(10, 382, width - 20, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
-                                    font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
+                                    font::CENTER_JUSTIFIED, 32);
         Widgets.push_back(m_rollover);
 
         AddWidgetsToMessageStream();
@@ -579,7 +579,7 @@ public:
         // Complete): the index of the edit that lost the focus.
         int index = id - EDIT_0;
         UpdateOK();
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
     }
 
     DC_ADDRESS(0x102cf8, 0x54)
@@ -657,8 +657,7 @@ int CHotSeatEdit::OnKeyPress(message& msg)
     int handled = CMPEdit::OnKeyPress(msg);
 
     static_cast<CHotSeatDlg*>(parentWindow)->UpdateOK();
-    static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(
-        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    static_cast<CHotSeatDlg*>(parentWindow)->DrawWindow(true);
     return handled;
 }
 
@@ -716,31 +715,29 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     hotSeat = NULL;
     if (!gbNoCDRom)
-        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, widget::BUTTON);
+        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def");
 
-    ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, widget::BUTTON);
-    tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def", 0, 1, false, 0, widget::BUTTON);
-    modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def", 0, 1, false, 0, widget::BUTTON);
-    direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def", 0, 1, false, 0, widget::BUTTON);
-    online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, widget::BUTTON);
+    ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def");
+    tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def");
+    modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def");
+    direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def");
+    online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def");
 
     host = NULL;
     if (!gbNoCDRom)
-        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, widget::BUTTON);
+        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def");
 
-    join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, widget::BUTTON);
-    search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, widget::BUTTON);
-    cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false,
-                        KEYCODE_ESCAPE, widget::BUTTON);
+    join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def");
+    search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def");
+    cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def",
+        button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ESCAPE);
 
     sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_SESSION_NAME], "smalfont.fnt",
-                                    font::PRIMARY, SESS_NAME_HEADER_ID,
-                                    font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                    font::PRIMARY, SESS_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
                                     (*GameText)[GENERAL_TEXT_USER_NAME], "smalfont.fnt",
-                                    font::PRIMARY, USER_NAME_HEADER_ID,
-                                    font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                    font::PRIMARY, USER_NAME_HEADER_ID, font::CENTER_JUSTIFIED);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18,
                                             sizeof(gConfig.cNetName),
                                             gConfig.cNetName, "smalfont.fnt",
@@ -765,17 +762,17 @@ TMultiPlayerWindow::TMultiPlayerWindow()
 
     RolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
-                                    font::CENTER_JUSTIFIED, 32, widget::TEXT_WIDGET);
+                                    font::CENTER_JUSTIFIED, 32);
     Widgets.push_back(RolloverWidget);
 
     gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, SliderGames,
-                              slider::BLUE, 0, false);
+                              slider::BLUE);
     Widgets.push_back(gameSlider);
 
     for (int i = 0; i < g_sessionRows; i++)
         Widgets.push_back(new textWidget(
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
-            GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            GAMENAME_1_ID + i, font::CENTER_JUSTIFIED));
 
     splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", widget::BITMAP_BORDER);
     Widgets.push_back(splash);
@@ -820,7 +817,7 @@ DC_LOC(1005, 5)
 static void SliderGames(int state, heroWindow* parent_window)
 {
     g_multiplayerWindow->currentIndex = state;
-    g_multiplayerWindow->DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    g_multiplayerWindow->DrawWindow(false);
     g_multiplayerWindow->Update();
 }
 
@@ -929,7 +926,7 @@ void TMultiPlayerWindow::Update()
 
     if (!showSplash) {
         if (count > 0) {
-            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false);
             if (count >= g_sessionRows)
                 count = g_sessionRows;
             for (int row = 0; row < count; ++row) {
@@ -954,18 +951,18 @@ void TMultiPlayerWindow::Update()
                     sessName, gpWindowManager->screenBitmap, gx + 43,
                     row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
-                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
                 smallFont->DrawBoundedString(
                     userName, gpWindowManager->screenBitmap, gx + 173,
                     row * 25 + gy + 112, 128, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
-                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
                 sprintf(temp, "%d", numPlayers);
                 smallFont->DrawBoundedString(
                     temp, gpWindowManager->screenBitmap, gx + 304,
                     row * 25 + gy + 112, 30, 22,
                     isSelected ? font::WHITE_HIGHLIGHT : font::PRIMARY,
-                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+                    font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED);
             }
 
             if (numOpen > 0 && haveName && selOpen)
@@ -984,7 +981,7 @@ void TMultiPlayerWindow::Update()
                 join->enable(false);
             if (host)
                 host->enable(haveName);
-            DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(false);
         }
     } else {
         if (hostJoinScreen) {
@@ -999,7 +996,7 @@ void TMultiPlayerWindow::Update()
             modem->enable(haveName);
             direct->enable(haveName);
         }
-        DrawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(false);
     }
 
     gpWindowManager->UpdateScreen(x, y, width, height);
@@ -1022,7 +1019,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
         if (inSessionList) {
             RemoteCleanup();
             GoMainMenu();
-            DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+            DrawWindow(true);
             Update();
         } else {
             bExitFlag = true;
@@ -1083,7 +1080,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
                 if (hostJoinScreen) {
                     RemoteCleanup();
                     GoMainMenu();
-                    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                    DrawWindow(true);
                     Update();
                 }
             }
@@ -1099,7 +1096,7 @@ int TMultiPlayerWindow::OnWidgetDeselect(int id, bool& bExitFlag)
             if (hostJoinScreen) {
                 RemoteCleanup();
                 GoMainMenu();
-                DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+                DrawWindow(true);
                 Update();
             }
         }
@@ -1207,7 +1204,7 @@ bool TMultiPlayerWindow::HostSession(const char* sessName, const char* password)
     char sFullName[256];
     sprintf(sFullName,
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
-            sessName, 0xfa, gConfig.cNetName);
+            sessName, SESSION_NAME_SEPARATOR, gConfig.cNetName);
 
     unsigned long flags = 0;
     flags = DPSESSION_MIGRATEHOST;
@@ -1278,8 +1275,8 @@ bool TMultiPlayerWindow::OnModemHost()
         return false;
     }
 
-    iMPExtendedType = 1;
-    iMPBaseType = 1;
+    iMPExtendedType = MP_EXTENDED_HOST;
+    iMPBaseType = MP_BASE_NETWORK;
     ShowCursor(1);
     if (!HostSession((*GameText)[GENERAL_TEXT_MODEM_SESSION], NULL)) {
         ShowCursor(0);
@@ -1312,8 +1309,8 @@ bool TMultiPlayerWindow::OnDirectHost()
         return false;
     }
 
-    iMPExtendedType = 1;
-    iMPBaseType = 1;
+    iMPExtendedType = MP_EXTENDED_HOST;
+    iMPBaseType = MP_BASE_NETWORK;
     ShowCursor(1);
 
     if (!HostSession((*GameText)[GENERAL_TEXT_SERIAL_SESSION], NULL)) {
@@ -1342,8 +1339,8 @@ bool TMultiPlayerWindow::OnHost()
     if (iMPNetProtocol == MP_SERIAL)
         return OnDirectHost();
 
-    iMPExtendedType = 1;
-    iMPBaseType = 1;
+    iMPExtendedType = MP_EXTENDED_HOST;
+    iMPBaseType = MP_BASE_NETWORK;
     strcpy(gConfig.cNetName, playerName->GetText());
 
     CMPInputDlg sessDlg(20, 20);
@@ -1490,8 +1487,8 @@ bool TMultiPlayerWindow::OnJoin()
         return OnDirectJoin();
 
     gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
-    iMPExtendedType = 2;
-    iMPBaseType = 1;
+    iMPExtendedType = MP_EXTENDED_JOIN;
+    iMPBaseType = MP_BASE_NETWORK;
     gbWaitForRemoteReceive = 1;
     strcpy(gConfig.cNetName, playerName->GetText());
 
@@ -1515,7 +1512,7 @@ bool TMultiPlayerWindow::OnJoin()
         dlg.header2->SetText((*GameText)[GENERAL_TEXT_PASSWORD]);
         dlg.field1->enable(false);
         dlg.field1->SetText(sessName);
-        dlg.DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        dlg.DrawWindow(true);
         dlg.SetFocus(dlg.field2->id);
         dlg.field1->set_help_text(gMPHelp[6].Rollover, NULL, false);
         dlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
@@ -1610,10 +1607,10 @@ bool TMultiPlayerWindow::OnTCP()
         if (!GetWidget(IP_ADDRESS)) {
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
-                IP_ADDRESS, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                IP_ADDRESS, font::CENTER_JUSTIFIED);
             char sOut[256];
             Widgets.push_back(ipWidget);
-            AddWidget(ipWidget, -1);
+            AddWidget(ipWidget, APPEND_PRIORITY);
             sprintf(sOut, (*GameText)[GENERAL_TEXT_IP_ADDRESS_FORMAT], sIPAddress);
             ipWidget->SetText(sOut);
         }

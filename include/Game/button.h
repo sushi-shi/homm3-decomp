@@ -43,7 +43,9 @@ public:
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     void SetPalette(const char* palette_name);
     static sample* click_sample;
-    button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    button(int x, int y, int w, int h, int id, const char* image,
+           int normal = eButtonNormal, int selected = eButtonSelected,
+           bool end = false, int hotkey = 0, int style = widget::BUTTON);
     int Select(message& msg);
     int Deselect(message& msg);
 
@@ -138,7 +140,7 @@ public:
     handler_type m_handler;
     type_func_button(long _x, long _y, long _width, long _height,
                      long _id, const char* _image, handler_type _handler,
-                     int _normal, int _selected);
+                     int _normal = eButtonNormal, int _selected = eButtonSelected);
     type_func_button(const type_icon_definition& def, int _id,
                      handler_type _handler);
     virtual int Main(message& msg);  // slot 2, retail 0x456e50

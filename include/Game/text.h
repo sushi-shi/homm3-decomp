@@ -1,9 +1,13 @@
 #ifndef HOMM3_TEXT_H
 #define HOMM3_TEXT_H
 
+#include "difficulty.h"
+#include "herotraits.h"
+#include "objnames.h"
 #include "playercount.h"
 #include "primaryskill.h"
 #include "secondaryskill.h"
+#include "terrain_type.h"
 #include "town_type.h"
 #include "window.h"
 
@@ -25,15 +29,70 @@ extern const char* cCastleInfo[7];
 extern const char* cTownCommand[36];
 extern char* gHighScoreCampaignDefault[][4];
 extern const char* gNeutralBuildingNames[NEUTRAL_BUILDING_NAME_COUNT];
-extern const char* gHeroBio[163];
+extern const char* gHeroBio[kNumHeroPortraits];
 extern const char* gSecondarySkillLevels[kNumMasteries];
-extern const char* gQuickViewText[232];
+extern const char* gQuickViewText[ADVENTURE_OBJECT_TRAIT_COUNT];
 extern char* gHighScoreStandardDefault[][4];
-extern const char* cHeroScreen[33];
+
+// HeroScrn.txt supplies the hero, exchange and kingdom overview screens.
+// Rows 2 and 18 have no identified caller.
+enum EHeroScreenText {
+    HERO_TEXT_QUEST_LOG = 0,
+    HERO_TEXT_VIEW_FORMAT = 1,
+    HERO_TEXT_GOOD_MORALE = 3,
+    HERO_TEXT_NEUTRAL_MORALE = 4,
+    HERO_TEXT_BAD_MORALE = 5,
+    HERO_TEXT_GOOD_LUCK = 6,
+    HERO_TEXT_NEUTRAL_LUCK = 7,
+    HERO_TEXT_BAD_LUCK = 8,
+    HERO_TEXT_EXPERIENCE = 9,
+    HERO_TEXT_CREATURE_FORMAT = 10,
+    HERO_TEXT_EMPTY_SLOT = 11,
+    HERO_TEXT_MOVE_STACK_FORMAT = 12,
+    HERO_TEXT_SWAP_STACKS_FORMAT = 13,
+    HERO_TEXT_SPELLBOOK = 14,
+    HERO_TEXT_ARTIFACT_FORMAT = 15,
+    HERO_TEXT_DISMISS_FORMAT = 16,
+    HERO_TEXT_EXIT = 17,
+    HERO_TEXT_MERGE_STACKS_FORMAT = 19,
+    HERO_TEXT_SPLIT_FORMAT = 20,
+    HERO_TEXT_SECONDARY_SKILL_FORMAT = 21,
+    HERO_TEXT_MANA = 22,
+    HERO_TEXT_LOOSE_FORMATION = 23,
+    HERO_TEXT_TIGHT_FORMATION = 24,
+    HERO_TEXT_TACTICS_WHEN_ACTIVE = 25,
+    HERO_TEXT_TACTICS_WHEN_INACTIVE = 26,
+    HERO_TEXT_SPECIALTY = 27,
+    HERO_TEXT_DISMISS_HELP = 28,
+    HERO_TEXT_LOOSE_FORMATION_HELP = 29,
+    HERO_TEXT_TIGHT_FORMATION_HELP = 30,
+    HERO_TEXT_TACTICS_HELP = 31,
+    HERO_TEXT_SPLIT_HELP = 32,
+    HERO_TEXT_COUNT
+};
+extern const char* cHeroScreen[HERO_TEXT_COUNT];
+
 extern const char* cOverviewText[16];
 // Help rows pair rollover text with a right-click explanation.
 extern THelpText gAdventureWindowHelp[];
-extern THelpText gCombatWindowHelp[11];
+
+// Both battle log arrows use the same help row.
+enum ECombatHelpRow {
+    COMBAT_HELP_SURRENDER = 0,
+    COMBAT_HELP_RETREAT,
+    COMBAT_HELP_OPTIONS,
+    COMBAT_HELP_AUTO_COMBAT,
+    COMBAT_HELP_ROLLOVER,
+    COMBAT_HELP_LOG_SCROLL,
+    COMBAT_HELP_CAST_SPELL,
+    COMBAT_HELP_WAIT,
+    COMBAT_HELP_DEFEND,
+    COMBAT_HELP_PLACEMENT_NEXT,
+    COMBAT_HELP_END_PLACEMENT,
+    COMBAT_HELP_COUNT
+};
+extern THelpText gCombatWindowHelp[COMBAT_HELP_COUNT];
+
 extern THelpText gRecruitHelp[3];
 extern THelpText gAdventureOptionsHelp[7];
 extern THelpText gViewArmyHelp[15];
@@ -43,7 +102,16 @@ extern const char* cTavernInfo[8];
 extern const char* gStatDesc[kNumPrimarySkills];
 extern const char* gWeekNames[15];
 extern const char* gMonthNames[10];
-extern const char* gArmySizeNames[9][3];
+// Each army size has separate text for a stack, a wandering monster
+// and a guard. GetArmySizeName selects the row by troop count.
+enum EArmySizeNameSet {
+    ARMY_SIZE_STACK = 0,
+    ARMY_SIZE_MONSTER = 1,
+    ARMY_SIZE_GUARD = 2,
+    ARMY_SIZE_NAME_SET_COUNT
+};
+const int ARMY_SIZE_CATEGORY_COUNT = 9;
+extern const char* gArmySizeNames[ARMY_SIZE_CATEGORY_COUNT][ARMY_SIZE_NAME_SET_COUNT];
 extern THelpText gCampaignBriefHelp[62];
 extern THelpText gSingleSelectionHelp[245];
 extern THelpText gMultiSelectionHelp[25];
@@ -57,28 +125,55 @@ extern THelpText gSellArtifactWindowHelp[5];
 extern THelpText gBuyArtifactWindowHelp[5];
 extern THelpText gSellCreatureWindowHelp[5];
 extern THelpText gUniversityWindowHelp[4];
-extern const char* cLuckInfo[25];
-extern const char* cMoraleInfo[42];
+
+// Both tables begin with the three ratings and a format for the selected
+// rating. The explanations of modifiers follow in different orders.
+enum EMoraleLuckText {
+    MORALE_LUCK_TEXT_GOOD = 0,
+    MORALE_LUCK_TEXT_NEUTRAL = 1,
+    MORALE_LUCK_TEXT_BAD = 2,
+    MORALE_LUCK_TEXT_FORMAT = 3
+};
+enum ELuckText {
+    LUCK_NO_MODIFIERS = 18,
+    LUCK_TEXT_COUNT = 25
+};
+enum EMoraleText {
+    MORALE_NO_MODIFIERS = 23,
+    MORALE_TEXT_COUNT = 42
+};
+extern const char* cLuckInfo[LUCK_TEXT_COUNT];
+extern const char* cMoraleInfo[MORALE_TEXT_COUNT];
+
 extern const char* gOwnedByColor[kNumPlayers];
-extern const char* cDirections[9];
-extern const char* cRumourTerrainDescriptions[10];
+// An object in the middle third of both axes is described as central.
+enum { DIRECTION_TEXT_CENTER = MAP_DIRECTION_COUNT };
+extern const char* cDirections[DIRECTION_TEXT_CENTER + 1];
+extern const char* cRumourTerrainDescriptions[kNumTerrainTypes];
 extern const char* const_wise_tree_price_text[3];
 extern const char* cPersonality[4];
 extern const char* cNewTurn[8];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
 extern const char* AGRText[3];
-extern const char* cDifficulty[5];
-extern const char* HandiText[3];
-extern const char* HumanCPU[3];
+extern const char* cDifficulty[GAME_DIFFICULTY_COUNT];
+extern const char* HandiText[NEW_MAP_HANDICAP_COUNT];
+// Scenario options display who can occupy each player slot.
+enum EPlayerSlotLabel {
+    PLAYER_SLOT_HUMAN_OR_CPU = 0,
+    PLAYER_SLOT_HUMAN_ONLY = 1,
+    PLAYER_SLOT_CPU_ONLY = 2,
+    PLAYER_SLOT_LABEL_COUNT
+};
+extern const char* HumanCPU[PLAYER_SLOT_LABEL_COUNT];
 extern const char* NewLoadSaveText[3];
 extern const char* gColors[kNumPlayers];
 // Resource pickup messages use a copy with the first letter lowercased.
-extern const char* gResourceNames[8];
+extern const char* gResourceNames[ABANDONED + 1];
 extern const char* gBuildingInfoSpecial[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];
 extern const char* cBuildingInfoNeutral[NEUTRAL_BUILDING_NAME_COUNT + kNumTownTypes];
-extern const char* gDwellingNames[kNumTownTypes + 1][14];
-extern const char* gDwellingInfo[kNumTownTypes + 1][14];
+extern const char* gDwellingNames[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
+extern const char* gDwellingInfo[kNumTownTypes + 1][TOWN_DWELLING_SLOTS];
 
 // Each faction has eleven special building names in BLDGSPEC.TXT.
 extern const char* gSpecialBuildingNames[kNumTownTypes + 1][SPECIAL_BUILDING_TEXT_ROWS];

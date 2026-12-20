@@ -147,12 +147,14 @@ struct TScenarioRecord {
     auto_ptr<TScenarioStartingOptions> m_pStartingOptions;
 };
 
-// The campaign file versions, by campaign version; the last is written.
-DATA(0x00487ed0) const int kFileVersions[] = { 3, 5, 6 };
+// Indexed by TCampaignVersion.
+DATA(0x00487ed0) const int kFileVersions[] = {
+    CAMPAIGN_FORMAT_ROE, CAMPAIGN_FORMAT_AB, CAMPAIGN_FORMAT_SOD
+};
 
 enum {
-    kNumFileVersions = 3,
-    kCurrentFileVersion = 6
+    kNumFileVersions = sizeof(kFileVersions) / sizeof(kFileVersions[0]),
+    kCurrentFileVersion = CAMPAIGN_FORMAT_SOD
 };
 
 // A CString's buffer for a callee to fill, released when it goes out of scope.
@@ -362,7 +364,9 @@ auto_ptr<TScenarioStartingBonus> readStartingBonus(TRawIStream& iStream, int ver
     }
     case eBonusArtifact: {
         int hero = readValue<short>(iStream);
-        int artifact = version >= 3 ? static_cast<int>(readValue<short>(iStream)) : static_cast<int>(readValue<signed char>(iStream));
+        int artifact = version >= CAMPAIGN_FORMAT_ROE
+            ? static_cast<int>(readValue<short>(iStream))
+            : static_cast<int>(readValue<signed char>(iStream));
         pBonus = auto_ptr<TScenarioStartingBonus>(new TScenarioBonusArtifact(hero, artifact));
         break;
     }
@@ -552,7 +556,7 @@ void TScenarioRecord::read(TRawIStream& iStream, int version)
     } else {
         fill(m_prerequisites.begin(), m_prerequisites.end(), false);
     }
-    if (version >= 2) {
+    if (version >= CAMPAIGN_FORMAT_SCENARIO_OPTIONS) {
         m_regionColor = readValue<signed char>(iStream);
         m_difficulty = readValue<signed char>(iStream);
         iStream >> m_regionDesc;
@@ -783,7 +787,7 @@ pair<auto_ptr<TCampaign>, int> loadCampaign(CFile* pFile)
             pCampaign->setName(name);
             pCampaign->setDescription(description);
             pCampaign->setBDifficultyChoice(bDifficultyChoice);
-            if (fileVersion >= 5) {
+            if (fileVersion >= CAMPAIGN_FORMAT_AB) {
                 int music = readValue<signed char>(iStream);
                 pCampaign->setMusic(music);
             }

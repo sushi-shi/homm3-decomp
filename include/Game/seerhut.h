@@ -293,6 +293,9 @@ public:
 };
 SIZE(type_quest_guard, 0x5);
 
+// Seers and Pandora's Boxes cap the hero's total after a mana reward.
+const int REWARD_MANA_CAP = 999;
+
 // The reward always takes twelve bytes in a saved game, even for
 // no reward. Only the alternative selected by RewardType is valid.
 //

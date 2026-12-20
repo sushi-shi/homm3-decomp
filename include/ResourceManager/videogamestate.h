@@ -19,6 +19,7 @@ enum t_install_level {
     GAME_CONTEXT_SOD = 2,
     GAME_CONTEXT_COMPLETE = 3
 };
+const int GAME_CONTEXT_COUNT = GAME_CONTEXT_COMPLETE + 1;
 
 // Bound at startup to the installation selected by gamecontext.cpp.
 extern const t_install_level& g_installedGameContext;

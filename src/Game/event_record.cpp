@@ -341,7 +341,7 @@ void type_record_claim_mine::replay(bool draw)
     if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
         & giCurWatchPlayerBit) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -402,7 +402,7 @@ void type_record_claim_town::replay(bool draw)
     if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
         & giCurWatchPlayerBit) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -511,7 +511,7 @@ void type_record_hide_boat::replay(bool draw)
     m_currentBoat->restore_cell();
     if (draw) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -609,7 +609,7 @@ void type_record_show_boat::replay(bool draw)
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -710,7 +710,7 @@ void type_record_erase::replay(bool draw)
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
     gpAdvManager->DemobilizeCurrHero(false, draw);
 }
@@ -834,7 +834,7 @@ void type_record_hide_hero::replay(bool draw)
     }
     if (draw) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -946,7 +946,7 @@ void type_record_show_hero::replay(bool draw)
             gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
         }
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -1170,7 +1170,7 @@ void type_record_shroud::replay(bool draw)
     }
     if (draw && changed) {
         gpAdvManager->CompleteDraw(false);
-        gpAdvManager->UpdateScreen(0, 0);
+        gpAdvManager->UpdateScreen();
     }
 }
 
@@ -1500,7 +1500,7 @@ void game::play_recorded_events()
         recorded_events[i]->undo();
 
     gpAdvManager->CompleteDraw(false);
-    gpAdvManager->UpdateScreen(0, 0);
+    gpAdvManager->UpdateScreen();
 
     long size = recorded_events.size();
     bool draw;
@@ -1542,7 +1542,7 @@ void game::play_recorded_events()
     gConfig.walkSpeed[0] = old_speed;
     gConfig.BlackoutComputer = was_blacked_out;
     gpAdvManager->CompleteDraw(false);
-    gpAdvManager->UpdateScreen(0, 0);
+    gpAdvManager->UpdateScreen();
 }
 
 VA(0x0049da70, 0x41)

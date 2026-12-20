@@ -255,8 +255,7 @@ impl PlacementMap<'_> {
         rng: &mut RetailRng,
     ) -> Result<(), PlacementError> {
         self.prepare_object_context(objects, catalog)?;
-        let value =
-            rng.below(NonZeroU32::new(raw::RMG_ROAD_TYPE_COUNT).unwrap()) + raw::eRoadDirt;
+        let value = rng.below(NonZeroU32::new(raw::RMG_ROAD_TYPE_COUNT).unwrap()) + raw::eRoadDirt;
         let kind = match value {
             raw::eRoadDirt => RoadType::Dirt,
             raw::eRoadGravel => RoadType::Gravel,

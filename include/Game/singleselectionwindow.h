@@ -11,6 +11,7 @@
 #include "difficulty.h"
 #include "game.h"
 #include "heroid.h"
+#include "mapformat.h"
 #include "playercount.h"
 #include "remote.h"
 #include "savegame.h"
@@ -25,6 +26,28 @@ void BackupGameHeaders(game* dest, game* src);
 const char* GetResourceBonusCaption(int townType);
 const char* GetResourceBonusDescription(int townType);
 
+// ScnrStar.def starts with the eight original towns' resource icons.
+// Conflux shares Inferno's icon. Its town index, 8, would show gold.
+enum EStartingBonusFrame {
+    BONUS_FRAME_GOLD = 8,
+    BONUS_FRAME_ARTIFACT = 9,
+    BONUS_FRAME_RANDOM = 10
+};
+
+// scnrmpsz.def uses the last frame for the "all sizes" filter
+// and for maps whose dimensions don't match one of the four sizes.
+const int MAP_SIZE_FRAME_ALL = MAP_SIZE_COUNT;
+#define MAP_SIZE_ICON_WIDTH 29
+#define MAP_SIZE_ICON_HEIGHT 23
+
+// Scenario selection, scenario info and the campaign briefing share
+// the five difficulty buttons from gspbut3.def through gspbut7.def.
+#define DIFFICULTY_BUTTON_WIDTH 30
+#define DIFFICULTY_BUTTON_HEIGHT 46
+
+// The first four help rows belong to the background widgets, IDs 100..103.
+#define SINGLE_SELECTION_BACKGROUNDS 4
+
 // New games use the default mode. Load and save use these two commands.
 //
 // Evidence: Dreamcast takes gameMode as an int.
@@ -32,6 +55,9 @@ enum ESingleSelectionGameMode {
     SINGLE_SELECTION_LOAD_GAME = 1,
     SINGLE_SELECTION_SAVE_GAME = 2
 };
+
+// The lobby exchanges the same version string in three messages.
+const int LOBBY_VERSION_SIZE = 20;
 
 // A request selects a list of headers and a row in that list.
 //
@@ -59,7 +85,7 @@ bool InitializeLCDescriptions();
 bool InitializeTurnDurationText();
 
 // Scenario information and the selection window share these tables.
-extern const char* TurnDurations[11];
+extern const char* TurnDurations[TURN_DURATION_COUNT];
 extern unsigned long difficultyRating[GAME_DIFFICULTY_COUNT];
 
 // One cached map or saved-game header in the selection list.
@@ -635,7 +661,7 @@ private:
     bool receivingMaps;  // 0x186c, cleared after the last header
 
     CSaveScreen* flagBack;  // 0x1870
-    char gameVersion[20];  // 0x1874, product version for OnBadVersionMsg
+    char gameVersion[LOBBY_VERSION_SIZE];  // 0x1874, product version for OnBadVersionMsg
     CSingleSelectionNetMsgHandler netMsgHandler;  // 0x1888
 
 public:
@@ -644,6 +670,9 @@ public:
     t_install_level m_commonInstallLevel;  // +0x1898
     // The starting town help lists Conflux in Armageddon's Blade and Complete.
     int m_townHeadingId;  // +0x189c
+
+    // The monster buttons use 0, 1, 2 for weak, normal and strong.
+    enum { RANDOM_MONSTER_STRENGTH = -1 };
 
     // CNewSetupInfoMsg sends these eight settings in order. A zero
     // team count gives each player a separate team. Random settings

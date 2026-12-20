@@ -64,6 +64,14 @@ enum EGameResourceCount {
     NUM_RESOURCES = 7
 };
 
+const int kNumCreatureLevels = 7;
+
+// The attacker starts on the left. Only the defender can occupy a town.
+enum ECombatSide {
+    COMBAT_ATTACKER = 0,
+    COMBAT_DEFENDER = 1
+};
+
 // Creature IDs in the order used by saved armies and CRTRAITS.TXT.
 // Internal and displayed names can differ. IDs 58 and 59 appear in the
 // game as Walking Dead and Zombie.
@@ -240,6 +248,28 @@ enum TCreatureType {
     kNumRoECreatureTypes = eCreaturePixie
 };
 
+const int STACK_COUNT_ABBREVIATION_THRESHOLD = 10000;
+
+// Pass these counts to GetArmyName or army::GetName when the text
+// calls for a particular form regardless of the actual stack size.
+const int CREATURE_NAME_SINGULAR = 1;
+const int CREATURE_NAME_PLURAL = 2;
+
+// TwCrPort.def draws the selection highlight over a creature portrait.
+const int CREATURE_PORTRAIT_SELECTION_FRAME = 1;
+// In both TwCrPort.def and cprsmall.def, Pikeman (creature 0) is frame 2.
+const int CREATURE_PORTRAIT_FIRST_FRAME = 2;
+
+// The middle frame on both icon strips represents a neutral score.
+//
+//   morale or luck   -3  -2  -1   0   1   2   3
+//   icon frame        0   1   2   3   4   5   6
+const int MORALE_LUCK_LIMIT = 3;
+const int MORALE_LUCK_NEUTRAL_FRAME = MORALE_LUCK_LIMIT;
+
+// Each positive point gives one chance in 24 to trigger its effect.
+const int GOOD_MORALE_LUCK_ROLL = 24;
+
 struct TSpellTraits {
     int m_karma;              // Negative for harmful spells, positive for beneficial spells.
     const char* m_sample;     // +0x04
@@ -291,8 +321,10 @@ enum ESpellTraitFlags {
     SPELL_FLAG_AI_ENCHANTMENT = 0x40000,
     SPELL_FLAG_AI_SUMMONING = 0x80000,
     SPELL_FLAG_AI_SPECIAL = 0x100000,
-    SPELL_FLAG_AI_ANY_DAMAGE = 0x38000,
-    SPELL_FLAG_AI_CLASS_MASK = 0x1f8000
+    SPELL_FLAG_AI_ANY_DAMAGE = SPELL_FLAG_AI_DAMAGE | SPELL_FLAG_AI_DAMAGE_ONCE
+                               | SPELL_FLAG_AI_MASS_DAMAGE,
+    SPELL_FLAG_AI_CLASS_MASK = SPELL_FLAG_AI_ANY_DAMAGE | SPELL_FLAG_AI_ENCHANTMENT
+                               | SPELL_FLAG_AI_SUMMONING | SPELL_FLAG_AI_SPECIAL
 };
 
 extern const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects];
@@ -416,7 +448,8 @@ public:
                              TSpecialTerrainType magicTerrain) const;
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
-    int Add(int armyType, int newNumTroops, int newIndex);
+    // By default, join a matching stack or take the first empty slot.
+    int Add(int armyType, int newNumTroops, int newIndex = -1);
     void Dismiss(int whichIndex);
     void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
     int GetNumArmies() const;

@@ -54,7 +54,7 @@ void CheckCombatCheatCode(std::string& chatString)
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
-        currentHero->mana = 999;
+        currentHero->mana = CHEAT_SPELL_POINTS;
         if (!currentHero->IsWieldingArtifact(eArtifactSpellbook)) {
             currentHero->GiveArtifact(type_artifact(eArtifactSpellbook), true, true);
         }
@@ -187,9 +187,9 @@ TCombatWindow::TCombatWindow(bool do_placement)
     m_chatWidget = new textWidget(
         75, 100, 520, 440, NULL,
         DATA_COMPGEN(0x0065f2ec, combatWindowMedfont, "medfont.fnt"),
-        font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED, 0, widget::TEXT_WIDGET);
+        font::CHAT, COMBAT_CHAT_TEXT_ID, font::BOTTOM_JUSTIFIED);
     m_chatEdit = new CCombatChatEdit(
-        214, 563, 400, 32, 127,
+        214, 563, 400, 32, CHAT_LINE_LIMIT,
         DATA_COMPGEN(0x00691210, combatChatEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, combatChatSmallFont, "smalfont.fnt"),
         font::WHITE, font::LEFT_JUSTIFIED,
@@ -201,7 +201,7 @@ TCombatWindow::TCombatWindow(bool do_placement)
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
         else
             MemError();
     }
@@ -215,18 +215,20 @@ TCombatWindow::TCombatWindow(bool do_placement)
         m_controlSubWindow = new TCombatControlSubWindow(this);
     }
 
-    m_heroSubWindows[0] = new TCombatHeroSubWindow(1, 135, 78, 202, this);
-    m_heroSubWindows[1] = new TCombatHeroSubWindow(721, 135, 78, 202, this);
-    m_creatureSubWindows[0] =
+    m_heroSubWindows[COMBAT_ATTACKER] =
+        new TCombatHeroSubWindow(1, 135, 78, 202, this);
+    m_heroSubWindows[COMBAT_DEFENDER] =
+        new TCombatHeroSubWindow(721, 135, 78, 202, this);
+    m_creatureSubWindows[VERBOSE_LEFT] =
         new TCombatCreatureSubWindow(
             1, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
-    m_creatureSubWindows[1] =
+    m_creatureSubWindows[VERBOSE_RIGHT] =
         new TCombatCreatureSubWindow(
             721, 267, 78, 288, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
-    m_creatureSubWindows[2] =
+    m_creatureSubWindows[COMPACT_LEFT] =
         new TCombatCreatureSubWindow(
             1, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
-    m_creatureSubWindows[3] =
+    m_creatureSubWindows[COMPACT_RIGHT] =
         new TCombatCreatureSubWindow(
             721, 429, 78, 126, this, TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
 
@@ -270,12 +272,12 @@ TCombatWindow::~TCombatWindow()
     for (unsigned int i = 0; i < m_combatMessages.size(); ++i)
         delete m_combatMessages[i];
 
-    delete m_heroSubWindows[0];
-    delete m_heroSubWindows[1];
-    delete m_creatureSubWindows[0];
-    delete m_creatureSubWindows[1];
-    delete m_creatureSubWindows[2];
-    delete m_creatureSubWindows[3];
+    delete m_heroSubWindows[COMBAT_ATTACKER];
+    delete m_heroSubWindows[COMBAT_DEFENDER];
+    delete m_creatureSubWindows[VERBOSE_LEFT];
+    delete m_creatureSubWindows[VERBOSE_RIGHT];
+    delete m_creatureSubWindows[COMPACT_LEFT];
+    delete m_creatureSubWindows[COMPACT_RIGHT];
 
     g_combatWindow = NULL;
 }
@@ -292,40 +294,40 @@ int TCombatWindow::convertID2HelpID(int id)
     int helpID;
     switch (id) {
     case COMBAT_SURRENDER_ID:
-        helpID = 0;
+        helpID = COMBAT_HELP_SURRENDER;
         break;
     case COMBAT_RETREAT_ID:
-        helpID = 1;
+        helpID = COMBAT_HELP_RETREAT;
         break;
     case COMBAT_OPTIONS_ID:
-        helpID = 2;
+        helpID = COMBAT_HELP_OPTIONS;
         break;
     case COMBAT_AUTO_COMBAT_ID:
-        helpID = 3;
+        helpID = COMBAT_HELP_AUTO_COMBAT;
         break;
     case COMBAT_ROLLOVER_ID:
-        helpID = 4;
+        helpID = COMBAT_HELP_ROLLOVER;
         break;
     case COMBAT_LOG_SCROLL_UP_ID:
-        helpID = 5;
+        helpID = COMBAT_HELP_LOG_SCROLL;
         break;
     case COMBAT_LOG_SCROLL_DOWN_ID:
-        helpID = 5;
+        helpID = COMBAT_HELP_LOG_SCROLL;
         break;
     case COMBAT_CAST_SPELL_ID:
-        helpID = 6;
+        helpID = COMBAT_HELP_CAST_SPELL;
         break;
     case COMBAT_WAIT_ID:
-        helpID = 7;
+        helpID = COMBAT_HELP_WAIT;
         break;
     case COMBAT_DEFEND_ID:
-        helpID = 8;
+        helpID = COMBAT_HELP_DEFEND;
         break;
     case COMBAT_PLACEMENT_NEXT_ID:
-        helpID = 9;
+        helpID = COMBAT_HELP_PLACEMENT_NEXT;
         break;
     case COMBAT_END_PLACEMENT_ID:
-        helpID = 10;
+        helpID = COMBAT_HELP_END_PLACEMENT;
         break;
     default:
         helpID = -1;
@@ -551,7 +553,7 @@ void TCombatWindow::EndPlacementPhase()
         m_controlSubWindow = NULL;
     }
     m_controlSubWindow = new TCombatControlSubWindow(this);
-    DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    DrawWindow(true);
     gpWindowManager->UpdateScreen();
 }
 

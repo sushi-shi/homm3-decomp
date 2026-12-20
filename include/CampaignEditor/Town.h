@@ -74,7 +74,10 @@ public:
 
 class TTown {
 public:
-    enum { s_kNumBuildings = kNumBuildings, s_kNumGeneratorTypes = 7 };
+    enum {
+        s_kNumBuildings = kNumBuildings,
+        s_kNumGeneratorTypes = kNumCreatureTypesPerTown
+    };
 
     // A building's names in a town type, and the building it hangs under.
     struct TBuildingTraits {

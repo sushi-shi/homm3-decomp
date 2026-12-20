@@ -8,6 +8,7 @@
 
 #include "quicktownwindow.h"
 
+#include "adventuremapwindow.h"
 #include "armygrp.h"
 #include "border.h"
 #include "game.h"
@@ -23,13 +24,14 @@ DC_ADDRESS(0x117e48, 0x570)
 MAC_ADDRESS(0x14be1c, 0xa90)
 DC_LOC(39, 101)
 TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel view_level)
-    : heroWindow(200, 200, 194, 186,
+    : heroWindow(200, 200, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT,
                  SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
-        0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", widget::BITMAP_BORDER);
+        0, 0, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT, BACKGROUND_ID,
+        "townqvbk.pcx", widget::BITMAP_BORDER);
     backgroundBorder->SetPlayerPaletteColors(
         thisTown->playerOwner != -1
             ? thisTown->playerOwner
@@ -38,31 +40,29 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 
     Widgets.push_back(new iconWidget(
         12, 13, 58, 64, PORTRAIT_ID, "itpt.def",
-        thisTown->GetPortraitFrame(false), 0, false, 0,
-        widget::ICON_WIDGET));
+        thisTown->GetPortraitFrame(false)));
 
     Widgets.push_back(new textWidget(
         75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
-        font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
 
     int level;
     // Dead in retail (never read; SoD 3.1 /Od 0x5f5270, confirmed in Complete):
     // The hall icon shows the level. The size name is never displayed.
     std::string town_size_name;
     if (thisTown->HasBuilding(HALL_TOWN_ID, false))
-        level = 1;
+        level = HALL_FRAME_TOWN;
     else if (thisTown->HasBuilding(HALL_CITY_ID, false))
-        level = 2;
+        level = HALL_FRAME_CITY;
     else if (thisTown->HasBuilding(HALL_CAPITOL_ID, false))
-        level = 3;
+        level = HALL_FRAME_CAPITOL;
     else
-        level = 0;
+        level = HALL_FRAME_VILLAGE;
     town_size_name = gTownSizeNames[level];
 
     if (view_level >= ViewAll) {
         Widgets.push_back(new iconWidget(
-            76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", level,
-            0, false, 0, widget::ICON_WIDGET));
+            76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", level));
 
         if (thisTown->garrisonHero != eHeroNone) {
             Widgets.push_back(new bitmapBorder(
@@ -74,7 +74,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             int* siloIncome = thisTown->get_silo_income();
             // Use resource[0] to scan the income table and keep up to two
             // resources for the silo icons.
-            EGameResource resource[3];
+            EGameResource resource[1 + SILO_TWO_RESOURCES];
             int resourceCount = 0;
             for (resource[0] = WOOD; resource[0] <= GOLD;
                  resource[0] = static_cast<EGameResource>(resource[0] + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */) {
@@ -84,19 +84,19 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
                 }
             }
 
-            if (resourceCount == 2) {
+            if (resourceCount == SILO_TWO_RESOURCES) {
                 iconWidget* bonus = new iconWidget(
                     15, 86, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
-                    resource[1], 0, false, 0, widget::ICON_WIDGET);
+                    resource[1]);
                 Widgets.push_back(bonus);
                 bonus = new iconWidget(
                     15, 98, 20, 18, RESOURCE_BONUS_ID, "smalres.def",
-                    resource[2], 0, false, 0, widget::ICON_WIDGET);
+                    resource[2]);
                 Widgets.push_back(bonus);
-            } else if (resourceCount == 1) {
+            } else if (resourceCount == SILO_ONE_RESOURCE) {
                 iconWidget* singleBonus = new iconWidget(
                     15, 92, 22, 18, RESOURCE_BONUS_ID, "smalres.def",
-                    resource[1], 0, false, 0, widget::ICON_WIDGET);
+                    resource[1]);
                 Widgets.push_back(singleBonus);
             }
         }
@@ -104,25 +104,24 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         sprintf(gText, "%d", thisTown->get_gold_income(true));
         Widgets.push_back(new textWidget(
             153, 65, 27, 11, gText, "tiny.fnt", font::WHITE,
-            GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+            GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED));
     }
 
     if (thisTown->HasBuilding(CASTLE_FORT_ID, false))
-        level = 0;
+        level = FORT_FRAME_FORT;
     else if (thisTown->HasBuilding(CASTLE_CITADEL_ID, false))
-        level = 1;
+        level = FORT_FRAME_CITADEL;
     else if (thisTown->HasBuilding(CASTLE_CASTLE_ID, false))
-        level = 2;
+        level = FORT_FRAME_CASTLE;
     else
-        level = 3;
+        level = FORT_FRAME_NONE;
     Widgets.push_back(new iconWidget(
-        114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level,
-        0, false, 0, widget::ICON_WIDGET));
+        114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", level));
 
     initialize_army_display(thisTown->get_army(), view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
     }
 }
 
@@ -136,16 +135,18 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     : heroWindow(200, 200, 188, 182,
                  SAVEBACK | DROP_SHADOW)
 {
+    // The smaller garrison window still uses the full town background.
     Widgets.push_back(new bitmapBorder(
-        0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", widget::BITMAP_BORDER));
+        0, 0, QUICK_VIEW_WIDTH, QUICK_VIEW_HEIGHT, BACKGROUND_ID,
+        "townqvbk.pcx", widget::BITMAP_BORDER));
     Widgets.push_back(new textWidget(
         77, 13, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
-        font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        font::WHITE, NAME_ID, font::LEFT_JUSTIFIED));
 
     initialize_army_display(this_garrison->garrisonArmy, view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            AddWidget(*it, -1);
+            AddWidget(*it, APPEND_PRIORITY);
     }
 }
 
@@ -186,14 +187,14 @@ void TQuickTownWindow::initialize_army_display(
             Widgets.push_back(new iconWidget(
                 army_pos[displaySlot][0],
                 army_pos[displaySlot][1], 32, 32, widgetId++,
-                "cprsmall.def", creature + 2, 0, false, 0,
-                widget::ICON_WIDGET));
+                "cprsmall.def",
+                creature + CREATURE_PORTRAIT_FIRST_FRAME));
 
             if (view_level >= ViewArmySizes) {
                 int count = army_group.numTroops[slot];
                 std::ostrstream quantity_text;
                 if (view_level >= ViewAll) {
-                    if (count < 10000)
+                    if (count < STACK_COUNT_ABBREVIATION_THRESHOLD)
                         quantity_text << count << std::ends;
                     else
                         quantity_text << count / 1000 << "k" << std::ends;
@@ -201,16 +202,16 @@ void TQuickTownWindow::initialize_army_display(
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + 34, 32, 13,
-                        quantity_text.str(), "tiny.fnt", font::WHITE, -1,
-                        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                        quantity_text.str(), "tiny.fnt", font::WHITE, -1, font::CENTER_JUSTIFIED));
                 } else {
-                    quantity_text << armyGroup::GetArmySizeName(count, 0)
+                    quantity_text << armyGroup::GetArmySizeName(
+                                      count, ARMY_SIZE_STACK)
                                   << std::ends;
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
                         army_pos[displaySlot][1] + 34, 32, 13,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
-                        widgetId++, font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+                        widgetId++, font::CENTER_JUSTIFIED));
                 }
                 quantity_text.freeze(false);
             }

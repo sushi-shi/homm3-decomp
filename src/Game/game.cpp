@@ -93,20 +93,11 @@ DATA(0x00697284) static int g_gameUnreadValue;
 // The tavern's 256 rumour pointers refer into this resource.
 DATA(0x00697294) const TTextResource* RandomTavernText;
 
-const int g_savedCreatureNone = 0xff;
-// Restore the old map and save hero IDs on input. The first legacy byte
-// maps to Catherine. The second becomes 156, one past the hero pool and
-// the first campaign portrait. Its original hero identity is unknown.
-const int g_savedHeroNone = 0xff;
-const int g_savedHeroPre25First = 0x80;
-const int g_savedHeroPre25Second = 0x81;
-const int g_mapHeaderPaddingSize = 31;
 const int g_campaignVictoryOverrideDays = 112;
 
 DATA(0x0063e65c) static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 
 // Calendar roll bounds and growth amounts used by PerWeek.
-const int g_weeksPerMonth = 4;
 const int g_specialWeekRollMax = 4;
 const int g_creatureWeekGrowthBonus = 5;
 const int g_monthEffectNormal = 0;
@@ -122,7 +113,7 @@ const int g_rumourSpecialThreshold = 66;
 const int g_neutralTownOpenReinforcementChance = 40;
 const int g_neutralTownFortifiedReinforcementChance = 80;
 
-DATA(0x00696d9c) const char* cRandomTavernText[256];
+DATA(0x00696d9c) const char* cRandomTavernText[RANDOM_TAVERN_RUMOUR_COUNT];
 
 const int g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
@@ -148,7 +139,6 @@ const int g_blackBoxRandomTreasure = 2;
 const int g_blackBoxRandomMinor = 3;
 const int g_blackBoxRandomMajor = 4;
 const int g_blackBoxRandomRelic = 5;
-const int g_pyramidSpellLevel = 5;
 const int g_shrineLevelOne = 1;
 const int g_shrineLevelTwo = 2;
 const int g_shrineLevelThree = 3;
@@ -185,7 +175,7 @@ bool InitializeRandomTavernText()
         DATA_COMPGEN(0x00677d20, randomTavernTextName, "randtvrn.txt"));
     if (RandomTavernText == NULL)
         return false;
-    for (int x = 0; x < 256; x++)
+    for (int x = 0; x < RANDOM_TAVERN_RUMOUR_COUNT; x++)
         cRandomTavernText[x] = RandomTavernText->GetText(x);
     return true;
 }
@@ -253,7 +243,7 @@ bool generator::load(TAbstractFile* infile)
 
     for (i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = TCreatureType(read_uchar(infile));
-        if (type[i] == g_savedCreatureNone)
+        if (type[i] == CREATURE_ID_NONE_BYTE)
             type[i] = eCreatureNone;
     }
 
@@ -417,7 +407,7 @@ void generator::Grow(bool addGuards)
             population[i] = akCreatureTypeTraits[type[i]].growthRate;
             traits = &akCreatureTypeTraits[type[i]];
             if (traits->level >= 4 && (flaggable || addGuards))
-                guards.Add(type[i], population[i] * 3, -1);
+                guards.Add(type[i], population[i] * 3);
         }
     }
 }
@@ -436,9 +426,9 @@ MAC_ADDRESS(0x0ca914, 0x64)
 DC_LOC(627, 11)
 static long get_day_bonus(EGameResource resource, long week_bonus, long day)
 {
-    long result = week_bonus / 7;
-    long remainder = week_bonus % 7;
-    day = (day - resource + 6) % 7;
+    long result = week_bonus / DAYS_PER_WEEK;
+    long remainder = week_bonus % DAYS_PER_WEEK;
+    day = (day - resource + (DAYS_PER_WEEK - 1)) % DAYS_PER_WEEK;
     if (day < remainder)
         ++result;
     return result;
@@ -455,7 +445,7 @@ void game::calculate_production()
     // A copy of gMineCharacteristics, which the AI's mine value and the
     // mine capture dialog read instead.
     DATA(0x00677978) static long mine_production[NUM_RESOURCES] = { 2, 1, 2, 1, 1, 1, 1000 };
-    DATA(0x00677998) static double handicap[3] = { 0.0, 0.15, 0.3 };
+    DATA(0x00677998) static double handicap[NEW_MAP_HANDICAP_COUNT] = { 0.0, 0.15, 0.3 };
     long player_id;
     EGameResource resource;
 
@@ -498,7 +488,7 @@ void game::calculate_production()
             if (current_town.get_army().get_creature_total(eCreatureCrystalDragon) > 0)
                 crystalDragonIncome[current_town.playerOwner] = 1;
 
-            if (current_town.townType == eTownRampart && day == 1) {
+            if (current_town.townType == eTownRampart && day == DAY_OF_WEEK_MONDAY) {
                 if (current_town.HasBuilding(const_treasury, true))
                     production[GOLD] += current_player.resources[GOLD] / 10;
                 if (current_town.HasBuilding(const_mystic_garden, true)
@@ -553,7 +543,7 @@ void game::calculate_production()
 
     // Crystal dragons pay once per player each week, across all armies.
     for (i = 0; i < kNumPlayers; ++i) {
-        if (day == 1 && crystalDragonIncome[i])
+        if (day == DAY_OF_WEEK_MONDAY && crystalDragonIncome[i])
             player[i].ai.turnProductionResource[CRYSTAL] += 3;
     }
 
@@ -564,9 +554,9 @@ void game::calculate_production()
             playerData& current_player = player[player_id];
             long (&production)[NUM_RESOURCES] = current_player.ai.turnProductionResource;
             production[WOOD] += get_day_bonus(
-                WOOD, production[WOOD] * 7 / 4, day);
+                WOOD, production[WOOD] * DAYS_PER_WEEK / 4, day);
             production[ORE] += get_day_bonus(
-                ORE, production[ORE] * 7 / 4, day);
+                ORE, production[ORE] * DAYS_PER_WEEK / 4, day);
             for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1)) {
                 production[resource] += get_day_bonus(
@@ -689,7 +679,7 @@ int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
             int typeValue = read_char(infile);
             int amountValue = read_char(infile);
             if (typeValue != eCreatureNone && amountValue > 0)
-                guards->Add(typeValue, amountValue, -1);
+                guards->Add(typeValue, amountValue);
         }
 
         count = infile->read(&uchar_buffer, sizeof(uchar_buffer));
@@ -1108,7 +1098,7 @@ MAC_ADDRESS(0x0cc6b8, 0x28)
 DC_LOC(1383, 3)
 void playerData::SetName(char* cNewName)
 {
-    strncpy(cName, cNewName, 20);
+    strncpy(cName, cNewName, kMaxPlayerNameLength);
 }
 
 VA(0x004ba130, 0x34)
@@ -1152,12 +1142,12 @@ OD_ADDRESS(0x53bd00, 0x5b)
 THeroID read_hero_id(TAbstractFile* infile, int mapVersion)
 {
     THeroID heroId = static_cast<THeroID>(read_uchar(infile));
-    if (heroId == g_savedHeroNone)
+    if (heroId == HERO_ID_NONE_BYTE)
         return eHeroNone;
     if (mapVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        if (heroId == g_savedHeroPre25First)
+        if (heroId == ROE_CATHERINE_ID)
             return eHeroCatherine;
-        if (heroId == g_savedHeroPre25Second)
+        if (heroId == ROE_SECOND_SPECIAL_ID)
             return kNumHeroes;
     }
     return heroId;
@@ -1169,12 +1159,12 @@ OD_ADDRESS(0x53bd80, 0x5b)
 THeroID load_hero_id(TAbstractFile* infile, int saveVersion)
 {
     THeroID heroId = static_cast<THeroID>(read_uchar(infile));
-    if (heroId == g_savedHeroNone)
+    if (heroId == HERO_ID_NONE_BYTE)
         return eHeroNone;
     if (saveVersion < SAVE_FORMAT_FIRST_AB) {
-        if (heroId == g_savedHeroPre25First)
+        if (heroId == ROE_CATHERINE_ID)
             return eHeroCatherine;
-        if (heroId == g_savedHeroPre25Second)
+        if (heroId == ROE_SECOND_SPECIAL_ID)
             return kNumHeroes;
     }
     return heroId;
@@ -1190,9 +1180,9 @@ THeroID load_hero_short_id(TAbstractFile* infile, int saveVersion)
 {
     THeroID heroId = static_cast<THeroID>(read_short(infile));
     if (saveVersion < SAVE_FORMAT_FIRST_AB) {
-        if (heroId == g_savedHeroPre25First)
+        if (heroId == ROE_CATHERINE_ID)
             return eHeroCatherine;
-        if (heroId == g_savedHeroPre25Second)
+        if (heroId == ROE_SECOND_SPECIAL_ID)
             return kNumHeroes;
     }
     return heroId;
@@ -1238,7 +1228,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         heroes[x] = load_hero_id(infile, saveVersion);
     }
 
-    for (x = 0; x < 2; x++) {
+    for (x = 0; x < playerData::TAVERN_RECRUIT_COUNT; x++) {
         recruits[x] = load_hero_id(infile, saveVersion);
     }
 
@@ -1273,7 +1263,7 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
         return -1;
     currTown = char_buffer;
 
-    for (x = 0; x < 0x48; x++) {
+    for (x = 0; x < playerData::TOWN_SLOT_COUNT; x++) {
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
             return -1;
@@ -1391,7 +1381,7 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(char))
         return -1;
 
-    for (x = 0; x < 0x48; x++) {
+    for (x = 0; x < playerData::TOWN_SLOT_COUNT; x++) {
         char_buffer = towns[x];
         count = outfile->write(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char))
@@ -1627,7 +1617,7 @@ int GetNumObelisks(int whichPlayer)
     int i;
     int numFound = 0;
 
-    for (i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; i++) {
+    for (i = 0; i < MAX_OBELISKS_ON_MAP; i++) {
         if (gpGame->obeliskPool[i] & (1 << whichPlayer))
             numFound++;
     }
@@ -2623,7 +2613,7 @@ int t_save_game_header::save(TAbstractFile* outfile)
 {
     int count;
     char compatibilityBuffer[32];
-    char fileNameBuffer[0x15f];
+    char fileNameBuffer[GAME_PATH_SIZE];
 
     outfile->write(id, sizeof(id));
 
@@ -2728,7 +2718,7 @@ int t_save_game_header::load(TAbstractFile* infile)
     if (m_campaignGame)
         m_campaign.read(infile, version);
 
-    char fileNameBuffer[0x15f];
+    char fileNameBuffer[GAME_PATH_SIZE];
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));
     m_fileName = fileNameBuffer;
 
@@ -3308,10 +3298,10 @@ DC_LOC(3667, 117)
 bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                     bool bCampaignWinMode, bool compressIt, bool xferFile)
 {
-    char TrimmedFilename[351] = {0};
-    char cBuf2[351] = {0};
+    char TrimmedFilename[GAME_PATH_SIZE] = {0};
+    char cBuf2[GAME_PATH_SIZE] = {0};
     CTimer saveGameTimer(true);
-    char cBuf[351];
+    char cBuf[GAME_PATH_SIZE];
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
@@ -3499,10 +3489,12 @@ MAC_ADDRESS(0x0d4d2c, 0x2d4)
 DC_LOC(3953, 74)
 void game::GiveTroopsToNeutralTown(int iTownId)
 {
-    DATA(0x006779b0) static int level_weight[6] = { 2, 3, 4, 5, 4, 3 };
+    DATA(0x006779b0) static int level_weight[kNumCreatureLevels - 1] = {
+        2, 3, 4, 5, 4, 3
+    };
     long monster_level;
     int iRoll;
-    long week_number = get_current_turn() / 7;
+    long week_number = get_current_turn() / DAYS_PER_WEEK;
     town* current_town = &townPool[iTownId];
 
     week_number = min(week_number, 8) + 1;
@@ -3510,7 +3502,8 @@ void game::GiveTroopsToNeutralTown(int iTownId)
           + Random(0, week_number);
 
     monster_level = 0;
-    while (monster_level < 6 && level_weight[monster_level] < iRoll) {
+    while (monster_level < kNumCreatureLevels - 1
+           && level_weight[monster_level] < iRoll) {
         iRoll -= level_weight[monster_level];
         ++monster_level;
     }
@@ -3542,7 +3535,7 @@ void game::GiveTroopsToNeutralTown(int iTownId)
         town_army.Dismiss(worst_army);
     }
 
-    town_army.Add(creature, amount, -1);
+    town_army.Add(creature, amount);
     if (current_town->population[monster_level] < amount)
         current_town->population[monster_level] = 0;
     else
@@ -3835,7 +3828,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
                            tutorial_resources,
                            sizeof(player[i].resources));
             } else {
-                player[i].personality = Random(0, 2);
+                player[i].personality = Random(0, hero::AI_PERSONALITY_HUMAN - 1);
                 memcpy(player[i].resources,
                        gInitResourcesComputer[sSetup.difficulty],
                        sizeof(player[i].resources));
@@ -4039,7 +4032,7 @@ static void RandomizeArtifact(NewmapCell* cell)
         default:
             artifact_info->price = const_artifact_costs_3000;
         }
-        artifact_info->resource_price = EGameResource(Random(0, 5));
+        artifact_info->resource_price = EGameResource(Random(WOOD, GEMS));
     } else {
         value = akArtifactTraits[cell->objectIndex].m_cost;
         possible_guards = 0;
@@ -4082,7 +4075,7 @@ static void RandomizeArtifact(NewmapCell* cell)
 MAC_ADDRESS(0x0d65d0, 0x5c)
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = gpGame->GetRandomMonster(0, 6);
+    TCreatureType creature = gpGame->GetRandomMonster(0, kNumCreatureLevels - 1);
     cell->objectIndex = creature;
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -4129,7 +4122,7 @@ DC_LOC(4654, 22)
 static void randomize_wagon(NewmapCell* cell)
 {
     int i = Random(0, 99);
-    cell->SetWagon(EGameResource(Random(0, 5)),
+    cell->SetWagon(EGameResource(Random(WOOD, GEMS)),
         static_cast<short>(Random(2, 5)));
     if (i < 10) {
         cell->EmptyWagon();
@@ -4148,9 +4141,12 @@ static void RandomizeWiseTree(short id, NewmapCell* cell)
 {
     cell->tree_info.id = id;
     cell->tree_info.visited_bits = 0;
-    cell->tree_info.price = WiseTreePrices(Random(0, 2));
+    cell->tree_info.price = WiseTreePrices(
+        Random(const_tree_wants_nothing, const_tree_price_count - 1));
 }
 
+// Chests store gold in units of 500. The tutorial roll of 60 always
+// lands in the 1,500-gold band.
 DC_ADDRESS(0x0abe90, 0xe6)
 MAC_ADDRESS(0x0d68a4, 0xe8)
 DC_LOC(4691, 28)
@@ -4207,7 +4203,7 @@ static void randomize_pyramid(NewmapCell* cell)
     SpellID spell;
     for (spell = eSpellSummonBoat; spell < kNumSpells; spell = SpellID(spell + 1)) {
         if (akSpellTraits[spell].m_school != const_invalid_school
-            && akSpellTraits[spell].m_level == g_pyramidSpellLevel
+            && akSpellTraits[spell].m_level == PYRAMID_SPELL_LEVEL
             && !gpGame->m_spellDisabledInfo[spell])
             possibleSpells.push_back(spell);
     }
@@ -4591,7 +4587,7 @@ void game::RandomizeEvents()
                 case CAMPFIRE:
                     {
                         tempCell->extraInfo = Random(4, 6) << 4;
-                        tempCell->extraInfo |= Random(0, 5);
+                        tempCell->extraInfo |= Random(WOOD, GEMS);
                     }
                     break;
 
@@ -4728,8 +4724,9 @@ void game::RandomizeEvents()
 
                 case FOUNTAIN_OF_FORTUNE:
                     {
-                        int luck_bonus = Random(0, 3);
-                        if (luck_bonus == 0) {
+                        int luck_bonus = Random(
+                            FOUNTAIN_LUCK_NONE, FOUNTAIN_LUCK_PLUS_3);
+                        if (luck_bonus == FOUNTAIN_LUCK_NONE) {
                             tempCell->fountain_of_fortune_info.luck_bonus = FOUNTAIN_LUCK_CURSED;
                         }
                         else {
@@ -4754,7 +4751,7 @@ void game::RandomizeEvents()
 
                 case LEAN_TO:
                     {
-                        EGameResource resType = EGameResource(Random(0, 5));
+                        EGameResource resType = EGameResource(Random(WOOD, GEMS));
                         unsigned char resQty = static_cast<unsigned char>(Random(1, 5));
                         tempCell->SetLeanTo(numLeanTo, resQty, resType);
                         ++numLeanTo;
@@ -4856,7 +4853,7 @@ void game::RandomizeEvents()
 
                 case OBELISK:
                     {
-                        if (gpGame->numObelisks < TPuzzleWindow::PUZZLE_PIECE_COUNT) {
+                        if (gpGame->numObelisks < MAX_OBELISKS_ON_MAP) {
                             tempCell->extraInfo = gpGame->numObelisks;
                             gpGame->numObelisks++;
                         }
@@ -5105,7 +5102,8 @@ bool game::load_map(TAbstractFile& mapFile)
             for (artifact = eArtifactSpellbook; artifact < kNumArtifacts;
                  artifact = TArtifact(artifact + 1)) {
                 disabledArtifacts[artifact] =
-                    akArtifactTraits[artifact].m_comboType != -1;
+                    akArtifactTraits[artifact].m_comboType
+                        != NO_ARTIFACT_COMBINATION;
             }
 
             std::bitset<kNumABArtifacts> serializedArtifacts = read_bitset<kNumABArtifacts>(&mapFile);
@@ -5736,7 +5734,7 @@ void CMapHeaderData::TPlayerSlotAttributes::read(
     // A random town can be Conflux only when the installation includes AB.
     if (HasRandomAlignment)
         legal_alignments |= 1 << eTownConflux;
-    if (!g_gameContextFeatures[g_installedGameContext][GAME_VERSION_AB])
+    if (!g_gameContextFeatures[g_installedGameContext][GAME_CONTEXT_AB])
         legal_alignments &= ~(1 << eTownConflux);
 
     m_hasMainTown = read_uchar(infile) != 0;
@@ -5853,7 +5851,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
     if (iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_maxHeroLevel = read_uchar(infile);
     } else {
-        m_maxHeroLevel = 0;
+        m_maxHeroLevel = MAP_NO_HERO_LEVEL_LIMIT;
     }
 
     numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
@@ -5971,7 +5969,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
             // Custom portraits use 255 for the default. Older hero ID
             // conversions do not apply here.
             THeroID portrait = static_cast<THeroID>(read_uchar(infile));
-            if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
+            if (static_cast<unsigned char>(portrait) == HERO_ID_NONE_BYTE)
                 portrait = eHeroNone;
 
             std::string heroName = read_string32(infile);
@@ -5985,7 +5983,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         }
     }
 
-    char padding[g_mapHeaderPaddingSize];
+    char padding[kNumMapReserved];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
@@ -6231,7 +6229,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
     if (saveVersion >= SAVE_FORMAT_MAX_HERO_LEVEL) {
         m_maxHeroLevel = read_uchar(infile);
     } else {
-        m_maxHeroLevel = 0;
+        m_maxHeroLevel = MAP_NO_HERO_LEVEL_LIMIT;
     }
 
     numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
@@ -6350,7 +6348,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 
             // The custom portrait uses the same sentinel as in Read.
             THeroID portrait = static_cast<THeroID>(read_uchar(infile));
-            if (static_cast<unsigned char>(portrait) == g_savedHeroNone)
+            if (static_cast<unsigned char>(portrait) == HERO_ID_NONE_BYTE)
                 portrait = eHeroNone;
 
             std::string strTemp = read_string32(infile);
@@ -6477,13 +6475,14 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
             ::CheckEndGame(END_GAME_FORCE_NONE);
 
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
-                      townPool[townId].mapZ, newPlayerOwner, 5, bIsRemoteMove);
+                      townPool[townId].mapZ, newPlayerOwner,
+                      TOWN_VISIBILITY_RADIUS, bIsRemoteMove);
 
         if (thisTown->townType == eTownTower) {
             if (thisTown->HasBuilding(const_watchtower, false))
                 gpGame->SetVisibility(thisTown->mapX, thisTown->mapY,
                                       thisTown->mapZ, newPlayerOwner,
-                                      20, false);
+                                      WATCHTOWER_VISIBILITY_RADIUS, false);
             if (thisTown->HasBuilding(HOLY_GRAIL_ID, false)) {
                 gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                                       newPlayerOwner, MAP_WIDTH, false);
@@ -6518,7 +6517,7 @@ void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_typ
     current_mine.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, false);
+                      newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
 
     if (action_type != const_initialization_action
         && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
@@ -6540,7 +6539,7 @@ void game::ClaimGenerator(int generatorId, int newPlayerOwner)
         type_point location(current_generator.mapX, current_generator.mapY,
                             current_generator.mapZ);
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, false);
+                      newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
     }
 
     if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin()) {
@@ -6563,7 +6562,7 @@ void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
     current_garrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         SetVisibility(location.x, location.y, location.z,
-                      newPlayerOwner, 3, false);
+                      newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
 }
 
 // Temporarily uncover a shipyard hidden by a visiting hero. Both players'
@@ -6600,7 +6599,7 @@ void game::ClaimShipyard(type_point location, int newPlayerOwner)
 
         if (newPlayerOwner >= 0) {
             SetVisibility(location.x, location.y, location.z,
-                          newPlayerOwner, 3, false);
+                          newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
             player[newPlayerOwner].shipyards.push_back(location);
         }
 
@@ -6771,7 +6770,7 @@ void game::NextPlayer()
 
     giCurPlayerSave = giCurPlayer;
 
-    for (i = 0; i < 2; ++i) {
+    for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i) {
         if (gpCurPlayer->recruits[i] != eHeroNone)
             heroPool[gpCurPlayer->recruits[i]].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
@@ -6864,7 +6863,7 @@ void game::NextPlayer()
         hero* temp = &heroPool[player[giCurPlayer].heroes[i]];
         temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
-    for (i = 0; i < 2; ++i) {
+    for (i = 0; i < playerData::TAVERN_RECRUIT_COUNT; ++i) {
         if (player[giCurPlayer].recruits[i] == eHeroNone)
             continue;
         hero* temp = GetHero(player[giCurPlayer].recruits[i]);
@@ -6880,11 +6879,13 @@ void game::NextPlayer()
     }
 
     if (!gpCurPlayer->IsLocalHuman()) {
-        gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_WAIT_POINTER,
+                                   mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);
         TurnOnAIMusic();
         SetNoDialogMenus(0);
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_HOLD, -1);
+        gpAdvManager->OverrideBottomView(
+            advManager::BVTYPE_HOLD, advManager::BOTTOM_VIEW_DEFAULT_TIME);
         ShowComputerScreen();
         bShowIt = 0;
 
@@ -6914,7 +6915,8 @@ void game::NextPlayer()
             gpAdvManager->UpdateRadar(true, true, false, false, false);
             g_playerTurn = giCurPlayer;
         }
-        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, -1);
+        gpAdvManager->OverrideBottomView(
+            advManager::BVTYPE_NONE, advManager::BOTTOM_VIEW_DEFAULT_TIME);
     } else {
         SetNoDialogMenus(1);
         gpInputManager->Flush();
@@ -7005,7 +7007,7 @@ bool game::GrowCoverOfDarkness()
             && townPool[i].HasBuilding(const_shroud_generator, false)) {
             gpGame->ResetVisibility(townPool[i].mapX, townPool[i].mapY,
                                     townPool[i].mapZ, townPool[i].playerOwner,
-                                    20);
+                                    COVER_OF_DARKNESS_RADIUS);
             changed = true;
         }
     }
@@ -7028,10 +7030,10 @@ void game::ResetAllPlayerVisibility()
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        int range = 5;
+        int range = TOWN_VISIBILITY_RADIUS;
         if (townPool[i].townType == eTownTower
             && townPool[i].HasBuilding(const_watchtower, false)) {
-            range = 20;
+            range = WATCHTOWER_VISIBILITY_RADIUS;
         }
 
         if (townPool[i].playerOwner != -1) {
@@ -7053,7 +7055,8 @@ void game::ResetAllPlayerVisibility()
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner != -1) {
             SetVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
-                          minePool[i].playerOwner, 3, false);
+                          minePool[i].playerOwner,
+                          FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
         }
     }
 
@@ -7061,7 +7064,7 @@ void game::ResetAllPlayerVisibility()
         if (generatorPool[i].get_owner() != -1) {
             SetVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
                           generatorPool[i].mapZ, generatorPool[i].get_owner(),
-                          3, false);
+                          FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
         }
     }
 
@@ -7069,7 +7072,7 @@ void game::ResetAllPlayerVisibility()
         if (garrisonPool[i].playerOwner != -1) {
             SetVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
                           garrisonPool[i].mapZ, garrisonPool[i].playerOwner,
-                          3, false);
+                          FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
         }
     }
 
@@ -7081,7 +7084,7 @@ void game::ResetAllPlayerVisibility()
                     && tempCell->shipyard_info.owner != -1) {
                     SetVisibility(x, y, z,
                                   tempCell->shipyard_info.owner,
-                                  3, false);
+                                  FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
                 }
             }
         }
@@ -7109,10 +7112,10 @@ void game::PerDay()
     ++day;
     if (!gbGameOver) {
         if (day > DAY_OF_WEEK_SUNDAY) {
-            day = 1;
+            day = DAY_OF_WEEK_MONDAY;
             PerWeek();
         }
-        if (week > g_weeksPerMonth) {
+        if (week > WEEKS_PER_MONTH) {
             week = 1;
             PerMonth();
         }
@@ -7143,7 +7146,7 @@ void game::PerDay()
     if (GrowCoverOfDarkness())
         ResetAllPlayerVisibility();
 
-    if (day == 1) {
+    if (day == DAY_OF_WEEK_MONDAY) {
         for (long town_id = 0; town_id < townPool.size(); ++town_id) {
             town& current_town = townPool[town_id];
             if (current_town.townType == eTownRampart
@@ -7213,13 +7216,13 @@ void game::PerDay()
 DC_ADDRESS(0x0b3d8c, 0x74)
 MAC_ADDRESS(0x0deefc, 0x9c)
 DC_LOC(8266, 19)
-void game::clear_recruits(THeroID recruits[2])
+void game::clear_recruits(THeroID recruits[playerData::TAVERN_RECRUIT_COUNT])
 {
     long recruit;
     THeroID hero_id;
     hero* old_hero;
 
-    for (recruit = 0; recruit < 2; ++recruit) {
+    for (recruit = 0; recruit < playerData::TAVERN_RECRUIT_COUNT; ++recruit) {
         hero_id = recruits[recruit];
         if (hero_id >= 0) {
             old_hero = GetHero(hero_id);
@@ -7268,7 +7271,7 @@ void game::set_weekly_recruits(int playerPos)
     long i;
     type_artifact artifact(eArtifactNone);
 
-    for (recruit = 0; recruit < 2; ++recruit) {
+    for (recruit = 0; recruit < playerData::TAVERN_RECRUIT_COUNT; ++recruit) {
         if (pPlayer->recruits[recruit] < 0) {
             if (pPlayer->recruits[1 - recruit] < 0) {
                 excluded = kNumHeroClasses;
@@ -7385,7 +7388,7 @@ void game::PerWeek()
     giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
     bonus_amount = g_creatureWeekGrowthBonus;
 
-    if (week != g_weeksPerMonth) {
+    if (week != WEEKS_PER_MONTH) {
         i = Random(1, g_specialWeekRollMax);
         if (i == 1) {
             giWeekType = weekTypeCreature;
@@ -7481,7 +7484,7 @@ void game::PerWeek()
                     //                      fraction     whole creatures
                     const int fractionBits = 4;
                     const int fractionMask = (1 << fractionBits) - 1;
-                    const int growthCap = 4000 << fractionBits;
+                    const int growthCap = MAX_MAP_MONSTER_QUANTITY << fractionBits;
                     iCount = (map_cell->monster_info.qty << fractionBits)
                             + map_cell->monster_info.m_growthRemainder;
                     iCount += iCount / 10;
@@ -7515,8 +7518,8 @@ void game::PerWeek()
                 }
 
                 case FOUNTAIN_OF_FORTUNE: {
-                    luck_bonus = Random(0, 3);
-                    if (luck_bonus == 0)
+                    luck_bonus = Random(FOUNTAIN_LUCK_NONE, FOUNTAIN_LUCK_PLUS_3);
+                    if (luck_bonus == FOUNTAIN_LUCK_NONE)
                         map_cell->fountain_of_fortune_info.luck_bonus = FOUNTAIN_LUCK_CURSED;
                     else
                         map_cell->fountain_of_fortune_info.luck_bonus = luck_bonus;
@@ -7770,7 +7773,7 @@ DC_ADDRESS(0x0b4e04, 0x19c)
 MAC_ADDRESS(0x0e0610, 0x1e4)
 OD_ADDRESS(0x550860, 0x220)
 DC_LOC(8828, 66)
-SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
+SpellID game::GetRandomSpell(std::bitset<MAX_SPELL_LEVEL> spellLevels)
 {
     int i;
     int x;
@@ -7818,7 +7821,7 @@ SpellID game::GetRandomSpell(std::bitset<5> spellLevels)
 MAC_ADDRESS(0x0e07f4, 0x68)
 SpellID game::GetRandomSpell(const int spell_level)
 {
-    std::bitset<5> spellLevels;
+    std::bitset<MAX_SPELL_LEVEL> spellLevels;
     spellLevels[spell_level - 1] = true;
     return GetRandomSpell(spellLevels);
 }
@@ -7832,7 +7835,7 @@ void game::RandomizeHeroPool()
 {
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
-        heroPool[i].experience = Random(0, 50) + 40;
+        heroPool[i].experience = Random(0, 50) + MIN_STARTING_HERO_EXPERIENCE;
         SetRandomHeroArmies(i, false, false);
         heroPool[i].maxMobility = heroPool[i].currMobility =
             heroPool[i].GetMobility();
@@ -8057,7 +8060,7 @@ void game::ProcessRandomObjects()
                 case RANDOM_MONSTER:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(GetRandomMonster(0, 6));
+                        static_cast<short>(GetRandomMonster(0, kNumCreatureLevels - 1));
                     ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_1:
@@ -8347,8 +8350,7 @@ void game::ShowComputerScreen()
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
         gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        gpAdvManager->advWindow->DrawWindow(
-            true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        gpAdvManager->advWindow->DrawWindow(true);
         gpWindowManager->UpdateScreen();
     }
 
@@ -8394,12 +8396,15 @@ DC_LOC(9748, 47)
 void game::WaitForPlayer(char* cText, int iPlayer)
 {
     if (gbBlackoutPlayer && giNumHumanPlayers > 1 && !gbRemoteOn) {
-        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(mouseManager::DEFAULT_ARROW_POINTER,
+                                   mouseManager::DEFAULT_SET);
         gbAllBlack = 1;
         if (gpCurPlayer->IsLocalHuman())
-            gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
+            gpAdvManager->OverrideBottomView(
+                advManager::BVTYPE_NEW_TURN, advManager::BOTTOM_VIEW_LONG_TIME);
         else
-            gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
+            gpAdvManager->OverrideBottomView(
+                advManager::BVTYPE_NONE, advManager::BOTTOM_VIEW_LONG_TIME);
 
         gpSoundManager->m_playSounds = 1;
         gpSoundManager->StopMP3();
@@ -8621,7 +8626,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    gpAdvManager->TrimLoopingSounds(4);
+    gpAdvManager->TrimLoopingSounds(advManager::DEFAULT_SOUND_CACHE_LIMIT);
 
     CGameTransmitMainMsg* pGameTransmitMainMsg =
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
@@ -8632,7 +8637,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     bSChangeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
     savedTerrainMusic = gpSoundManager->m_currentTerrainMusic;
-    gpSoundManager->SwitchAmbientMusic(-1);
+    gpSoundManager->SwitchAmbientMusic(AMBIENT_MUSIC_NONE);
     gpSoundManager->m_playSounds = bSChangeSounds;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
@@ -8640,7 +8645,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
 
     SaveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
-    char cFileName[351];
+    char cFileName[GAME_PATH_SIZE];
     sprintf(cFileName,
             DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
@@ -8734,7 +8739,8 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransferSmack* pSmack = NULL;
     CGameTransferDlg dlg(true);
     if (inGame) {
-        smack.Setup(622, 403, true, true);
+        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+                    true, true);
         smack.SaveScreen();
         pSmack = &smack;
     } else {
@@ -8929,7 +8935,7 @@ int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                 ReceiveChat(pMsg->m_sMsg, pMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
-                    gpAdvManager->UpdateScreen(0, 0);
+                    gpAdvManager->UpdateScreen();
                 }
                 break;
             }
@@ -8961,7 +8967,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                           bool inGame, bool isDiff)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    gpAdvManager->TrimLoopingSounds(4);
+    gpAdvManager->TrimLoopingSounds(advManager::DEFAULT_SOUND_CACHE_LIMIT);
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->BVMessage((*GameText)[GENERAL_TEXT_RECEIVING_GAME]);
@@ -8970,7 +8976,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     signed char bSChangeSounds = gpSoundManager->m_playSounds;
     int savedTerrainMusic = gpSoundManager->m_currentTerrainMusic;
     gpSoundManager->m_playSounds = 1;
-    gpSoundManager->SwitchAmbientMusic(-1);
+    gpSoundManager->SwitchAmbientMusic(AMBIENT_MUSIC_NONE);
     gpSoundManager->m_playSounds = bSChangeSounds;
 
     unsigned char* data = new unsigned char[iFileSize];
@@ -9001,7 +9007,8 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     unsigned long fromDPID = gpGame->player[iFromWho].dpid;
 
     if (inGame) {
-        smack.Setup(622, 403, false, true);
+        smack.Setup(CGameTransferSmack::MAP_X, CGameTransferSmack::MAP_Y,
+                    false, true);
         smack.SaveScreen();
         pSmack = &smack;
     } else {
@@ -9180,7 +9187,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 ReceiveChat(pMsg->m_sMsg, pMsg->m_from);
                 if (inGame) {
                     gpAdvManager->CompleteDraw(false);
-                    gpAdvManager->UpdateScreen(0, 0);
+                    gpAdvManager->UpdateScreen();
                 }
                 break;
             }
@@ -9266,7 +9273,7 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         data = newSave;
     }
 
-    char cFileName[351];
+    char cFileName[GAME_PATH_SIZE];
     sprintf(cFileName,
             DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
@@ -9284,11 +9291,11 @@ int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE) {
         gpAdvManager->OverrideBottomView(
-            advManager::BVTYPE_NONE, -1);
+            advManager::BVTYPE_NONE, advManager::BOTTOM_VIEW_DEFAULT_TIME);
         gpAdvManager->UpdBottomView(true, true, true);
     }
 
-    if (savedTerrainMusic != -1) {
+    if (savedTerrainMusic != AMBIENT_MUSIC_NONE) {
         bSChangeSounds = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
         gpSoundManager->SwitchAmbientMusic(savedTerrainMusic);
@@ -9334,7 +9341,8 @@ void game::DoNewTurn()
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     gpAdvManager->SetInitialMapOrigin();
     gpAdvManager->RedrawAdvScreen(false, false);
-    gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
+    gpAdvManager->OverrideBottomView(
+        advManager::BVTYPE_NEW_TURN, advManager::BOTTOM_VIEW_DEFAULT_TIME);
     gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen();
 
@@ -9362,7 +9370,7 @@ void game::DoNewTurn()
     }
     gpAdvManager->CheckDimNextHeroBut();
 
-    if (day == 1 && (month != 1 || week != 1)) {
+    if (day == DAY_OF_WEEK_MONDAY && (month != 1 || week != 1)) {
         if (giWeekType != weekTypeInvalid) {
             if (week == 1)
                 strcpy(cSample, DATA_COMPGEN(0x006780d8, newMonthTurnSample,
@@ -9375,10 +9383,12 @@ void game::DoNewTurn()
                 if (giMonthType == g_monthEffectNormal) {
                     sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {
-                    strcpy(cTemp, GetArmyName(giMonthTypeExtra, 1));
+                    strcpy(cTemp, GetArmyName(giMonthTypeExtra,
+                                              CREATURE_NAME_SINGULAR));
                     cTemp[0] = toupper(cTemp[0]);
                     sprintf(gText, cNewTurn[3],
-                            GetArmyName(giMonthTypeExtra, 1), cTemp);
+                            GetArmyName(giMonthTypeExtra, CREATURE_NAME_SINGULAR),
+                            cTemp);
                 } else {
                     strcpy(gText, cNewTurn[4]);
                 }
@@ -9389,17 +9399,18 @@ void game::DoNewTurn()
                     break;
 
                 case weekTypeCreature:
-                    strcpy(cTemp, GetArmyName(giWeekTypeExtra, 1));
+                    strcpy(cTemp, GetArmyName(giWeekTypeExtra,
+                                              CREATURE_NAME_SINGULAR));
                     sprintf(gText, cNewTurn[6], cTemp, cTemp);
                     break;
 
                 case weekTypeInfernoGrail: {
                     long increase = akCreatureTypeTraits[eCreatureImp].growthRate;
                     sprintf(gText, cNewTurn[7],
-                            GetArmyName(eCreatureImp, 1),
-                            GetArmyName(eCreatureImp, 1),
+                            GetArmyName(eCreatureImp, CREATURE_NAME_SINGULAR),
+                            GetArmyName(eCreatureImp, CREATURE_NAME_SINGULAR),
                             increase,
-                            GetArmyName(eCreatureFamiliar, 1),
+                            GetArmyName(eCreatureFamiliar, CREATURE_NAME_SINGULAR),
                             increase);
                     break;
                 }
@@ -9409,7 +9420,8 @@ void game::DoNewTurn()
             TurnOffAIMusic();
             // Evidence: Mac plays this on channel 2. Windows uses channel 3.
             launch_sample(cSample, CALENDAR_SAMPLE_TIMEOUT_MS);
-            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(
+                mouseManager::DEFAULT_ARROW_POINTER, mouseManager::DEFAULT_SET);
             gpAdvManager->advWindow->set_background_animation(true);
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT);
             gpAdvManager->advWindow->set_background_animation(false);
@@ -9542,19 +9554,19 @@ void game::SetCannedRumour()
     int numValidRumours = 0;
     int rumourIndex;
 
-    for (x = 0; x < 256; x++) {
+    for (x = 0; x < RANDOM_TAVERN_RUMOUR_COUNT; x++) {
         if (!rumourAllocInfo[x])
             numValidRumours++;
     }
 
     if (!numValidRumours) {
         memset(rumourAllocInfo, 0, sizeof(rumourAllocInfo));
-        numValidRumours = 256;
+        numValidRumours = RANDOM_TAVERN_RUMOUR_COUNT;
     }
 
     rumourIndex = Random(1, numValidRumours);
     numValidRumours = 0;
-    for (x = 0; x < 256; x++) {
+    for (x = 0; x < RANDOM_TAVERN_RUMOUR_COUNT; x++) {
         if (!rumourAllocInfo[x])
             numValidRumours++;
         if (numValidRumours == rumourIndex) {
@@ -9690,36 +9702,36 @@ void game::SetSpecialRumour()
                         < static_cast<double>(sMapHeader.Size) * 0.33
                 && static_cast<double>(ultimateX)
                        < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = 7;
+                iLoc = MAP_DIRECTION_NORTHWEST;
             else if (static_cast<double>(ultimateX)
                              < static_cast<double>(sMapHeader.Size) * 0.33
                          && static_cast<double>(ultimateX)
                                 > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = 5;
+                iLoc = MAP_DIRECTION_SOUTHWEST;
             else if (static_cast<double>(ultimateX)
                      < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = 6;
+                iLoc = MAP_DIRECTION_WEST;
             else if (static_cast<double>(ultimateX)
                              > static_cast<double>(sMapHeader.Size) * 0.66
                          && static_cast<double>(ultimateX)
                                 < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = 1;
+                iLoc = MAP_DIRECTION_NORTHEAST;
             else if (static_cast<double>(ultimateX)
                              > static_cast<double>(sMapHeader.Size) * 0.66
                          && static_cast<double>(ultimateX)
                                 > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = 3;
+                iLoc = MAP_DIRECTION_SOUTHEAST;
             else if (static_cast<double>(ultimateX)
                      > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = 2;
+                iLoc = MAP_DIRECTION_EAST;
             else if (static_cast<double>(ultimateX)
                      < static_cast<double>(sMapHeader.Size) * 0.33)
-                iLoc = 0;
+                iLoc = MAP_DIRECTION_NORTH;
             else if (static_cast<double>(ultimateX)
                      > static_cast<double>(sMapHeader.Size) * 0.66)
-                iLoc = 4;
+                iLoc = MAP_DIRECTION_SOUTH;
             else
-                iLoc = 8;
+                iLoc = DIRECTION_TEXT_CENTER;
 
             if (!ultimateZ) {
                 sprintf(cCurRumour,
@@ -9795,7 +9807,7 @@ void game::GiveTimeEventReward(const TTimedEvent& thisEvent)
 
     if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        extended_dialog(thisEvent.Message.c_str(), rewards, -1, -1, 0);
+        extended_dialog(thisEvent.Message.c_str(), rewards);
 
         if (gbInCampaign) {
             // Each local reward on day 36 of the first Dragon's Blood
@@ -10147,13 +10159,15 @@ DC_LOC(11812, 14)
 type_point game::get_puzzle_origin() const
 {
     type_point result;
-    result.x = ultimateX - 9;
-    result.y = ultimateY - 8;
+    result.x = ultimateX - ADV_TILE_COLUMNS / 2;
+    result.y = ultimateY - ADV_TILE_ROWS / 2;
     result.z = ultimateZ;
 
     SRand(ultimateX * 67843 + ultimateY * 81901 + 79451);
-    result.x += SRandom(-2, 2);
-    result.y += SRandom(-2, 2);
+    result.x += SRandom(-TPuzzleWindow::GRAIL_OFFSET_LIMIT,
+                        TPuzzleWindow::GRAIL_OFFSET_LIMIT);
+    result.y += SRandom(-TPuzzleWindow::GRAIL_OFFSET_LIMIT,
+                        TPuzzleWindow::GRAIL_OFFSET_LIMIT);
     return result;
 }
 

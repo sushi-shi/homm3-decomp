@@ -590,7 +590,7 @@ void TMapEditWnd::animate(unsigned int frameNum, bool bForce)
                 const TGroundTilesetTraits& groundTraits = akGroundTilesetTraits[mapCell.getTerrainType()];
                 if (!(groundTraits.m_bAnimated && groundTraits.m_pTileTraits[mapCell.getTileNum()].m_bAnimated)) {
                     unsigned int riverType = mapCell.getRiverType();
-                    if (!(riverType != 0 && akRiverTilesetTraits[riverType - 1].m_bAnimated))
+                    if (!(riverType != eRiverNone && akRiverTilesetTraits[riverType - 1].m_bAnimated))
                         bAnimated = false;
                 }
                 if (bAnimated) {
@@ -1185,7 +1185,7 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
         for (cell.x = cells.left; cell.x < cells.right; cell.x++) {
             CPoint pos((cell.x - _m_viewPos.x) * tileSize - rect.left, (cell.y - _m_viewPos.y) * tileSize - rect.top);
             const TGameMap::TLayer::TCell& mapCell = layer.getCell(cell.x, cell.y);
-            if (mapCell.getRiverType() != 0)
+            if (mapCell.getRiverType() != eRiverNone)
                 (*akZoomTraits[_m_zoom].m_pDrawTile)(akRiverTilesetTraits[mapCell.getRiverType() - 1].m_pSprite,
                                                   mapCell.getRiverTileNum(), pos.x, pos.y,
                                                   _m_backBuffer.getLine(rect.top) + rect.left,
@@ -1200,7 +1200,7 @@ void TMapEditWnd::_drawMap(CDC* pDC, CRect& rect)
             CPoint pos((cell.x - _m_viewPos.x) * tileSize - rect.left,
                        (cell.y - _m_viewPos.y) * tileSize + tileSize / 2 - rect.top);
             const TGameMap::TLayer::TCell& mapCell = layer.getCell(cell.x, cell.y);
-            if (mapCell.getRoadType() != 0)
+            if (mapCell.getRoadType() != eRoadNone)
                 (*akZoomTraits[_m_zoom].m_pDrawTile)(akRoadTilesetTraits[mapCell.getRoadType() - 1].m_pSprite,
                                                   mapCell.getRoadTileNum(), pos.x, pos.y,
                                                   _m_backBuffer.getLine(rect.top) + rect.left,

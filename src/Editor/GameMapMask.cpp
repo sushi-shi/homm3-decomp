@@ -10,13 +10,6 @@
 #include "va.h"
 #include "Editor/GameMapMask.h"
 
-namespace {
-
-// The tiles of a block's side.
-const unsigned int kBlockSize = 12;
-
-}  // namespace
-
 VA(0x0043c133, 0x12a)
 TGameMapMask::TGameMapMask(unsigned int width, unsigned int height, bool bTwoLayer)
 {
@@ -42,13 +35,13 @@ void TGameMapMask::setTileState(unsigned int x, unsigned int y, bool bSecondLaye
     _TImpl& impl = *_m_pImpl;
     _TQuad& quad = impl.m_layers[bSecondLayer]->m_blocks[y / kBlockSize * impl.m_numBlockColumns
                                                          + x / kBlockSize]
-                       ->m_aaQuads[y % kBlockSize][x % kBlockSize / 4];
+                       ->m_aaQuads[y % kBlockSize][x % kBlockSize / kTilesPerQuad];
     if (state != eTileNone) {
         if (oldState == eTileNone)
             ++impl.m_layers[bSecondLayer]->m_numTiles;
     } else
         --impl.m_layers[bSecondLayer]->m_numTiles;
-    quad.setState(x % kBlockSize % 4, state);
+    quad.setState(x % kBlockSize % kTilesPerQuad, state);
 }
 
 VA(0x0043c364, 0x10c)

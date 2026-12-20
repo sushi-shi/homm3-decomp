@@ -36,6 +36,10 @@ enum ECombatDirection {
     COMBAT_DIRECTION_WIDE_COUNT = 0x8
 };
 
+// One bit per neighboring attack position.
+const int COMBAT_DIRECTION_MASK = (1 << COMBAT_DIRECTION_COUNT) - 1;
+const int COMBAT_DIRECTION_WIDE_MASK = (1 << COMBAT_DIRECTION_WIDE_COUNT) - 1;
+
 // Attackers start facing right and defenders start facing left.
 enum EFacing {
     FACING_LEFT = 0x0,
@@ -72,6 +76,20 @@ enum EArmySpellCancelType {
     ARMY_CANCEL_SPELLS_AFTER_DAMAGE = 2
 };
 
+// Each creature in the casting stack contributes this much.
+const int ARCHANGEL_RESURRECTION_HP = 100;
+const int PIT_LORD_RESURRECTION_HP = 50;
+const int FAERIE_DRAGON_SPELL_POWER = 5;
+
+// Master Genies, Ogre Mages and upgraded elementals cast at fixed power.
+// The AI uses this as the duration when valuing their enchantments.
+const int CREATURE_ENCHANTMENT_POWER = 6;
+
+// Familiars return a fifth of the opposing hero's spell cost.
+const int FAMILIAR_MANA_DIVISOR = 5;
+
+const int MAX_BALLISTICS_DAMAGE = 2;
+
 // One row per Ballistics mastery. Hit chances are percentages.
 struct type_ballistics_traits {
     char chance_to_hit_main_building;
@@ -80,7 +98,7 @@ struct type_ballistics_traits {
     char chance_to_hit_wall;
     char shots;                // +0x4
     // Roll once for zero, one or two levels of damage.
-    char chance_to_inflict_damage[3];       // +0x5
+    char chance_to_inflict_damage[MAX_BALLISTICS_DAMAGE + 1];  // +0x5
 };
 SIZE(type_ballistics_traits, 8);
 
@@ -175,6 +193,8 @@ public:
     int facing;                   // +0x44
     int walkDirection;            // +0x48
     int numTroops;                // +0x4c
+    // Damage can leave the old count on screen until the effect finishes.
+    enum { NO_TROOP_COUNT_OVERRIDE = -1 };
     int numTroopsToShowOverride;  // +0x50
     int numTroopsBattleResurrected; // +0x54
     // Damage already taken by the top creature in the stack.
@@ -428,6 +448,7 @@ public:
     int CanFit(int destIndex, int bAllowShifting,
                int* iNewDestIndex) const;
     void DrawToBuffer(int x, int y, int bNumBoxOnly);
+    enum { PLAY_TO_END = -1 };
     void PlayAnimation(int sequence, int nframes, int start_frame);
     void SetupAnimation();
     unsigned long Strength();
@@ -532,14 +553,16 @@ DC_ADDRESS(0x0429c0, 0x34)
 DC_LOC(724, 2)
 inline int army::GetMorale(bool apply_limits) const
     {
-        return apply_limits ? limit(-3, iMorale, 3) : iMorale;
+        return apply_limits
+            ? limit(-MORALE_LUCK_LIMIT, iMorale, MORALE_LUCK_LIMIT) : iMorale;
     }
 
 DC_ADDRESS(0x0429f4, 0x34)
 DC_LOC(730, 2)
 inline int army::GetLuck(bool apply_limits) const
     {
-        return apply_limits ? limit(-3, iLuck, 3) : iLuck;
+        return apply_limits
+            ? limit(-MORALE_LUCK_LIMIT, iLuck, MORALE_LUCK_LIMIT) : iLuck;
     }
 
 // Without a direction, the second hex follows the current facing.

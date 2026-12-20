@@ -12,6 +12,12 @@ class CChatEdit;
 // DoCombat tests both GoSolo flags before replaying a battle.
 extern bool gbGoSoloTest;
 
+// The locator popups and their hero and town backgrounds share this size.
+enum EAdventureQuickViewSize {
+    QUICK_VIEW_WIDTH = 194,
+    QUICK_VIEW_HEIGHT = 186
+};
+
 // Windows keeps the adventure map and locator controls in one window.
 // Dreamcast splits the controls out into TAdvMenu.
 class TAdventureMapWindow : public heroWindow {
@@ -69,6 +75,31 @@ public:
     // Dreamcast CodeView's TAdventureMapWindow::EOtherWidgetIDs.
     enum EOtherWidgetIDs {
         ROLLOVER_ID = 200
+    };
+
+    // Rows in gAdventureWindowHelp. All five hero portraits, highlights
+    // and movement and mana bars share the same help entry.
+    enum ESharedHelpIDs {
+        HELP_RADAR = 0,
+        HELP_SELECTION_WINDOW,
+        HELP_KINGDOM_OVERVIEW,
+        HELP_ELEVATION_TOGGLE,
+        HELP_QUEST_LOG,
+        HELP_SLEEP,
+        HELP_MOVE,
+        HELP_CAST_SPELL,
+        HELP_ADVENTURE_OPTIONS,
+        HELP_SYSTEM_OPTIONS,
+        HELP_NEXT_HERO,
+        HELP_END_TURN,
+        HELP_HERO_UP,
+        HELP_HERO_DOWN,
+        HELP_HERO,
+        HELP_TOWN_UP,
+        HELP_TOWN_DOWN,
+        HELP_TOWN,
+        // TResourceDisplay supplies the resource and date rows, 18..25.
+        HELP_ROLLOVER = 26
     };
 
     enum { NWIDGETS = 39 };

@@ -6,12 +6,10 @@
 #include "terrain.h"
 
 #include "exceptions.h"
+#include "questtype.h"
 #include "va.h"
 #include "Editor/GameMap.h"
 #include "Editor/QuestGuardPropsDlg.h"
-
-// The guard's default messages: seerhut.txt's fifth column.
-enum { kQuestGuardTextColumn = 4 };
 
 VA(0x00495fbd, 0xe1)
 TQuestGuardPropsDlg::TQuestGuardPropsDlg(CWnd* pParent, TGameMap* pMap, bool bSecondLayer, unsigned int objID)

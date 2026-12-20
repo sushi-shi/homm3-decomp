@@ -30,9 +30,6 @@
 
 namespace {
 
-// The most choices one starting option offers.
-enum { kMaxChoices = 3 };
-
 // A bonus's line in the bonus list: what it gives and to which hero.
 class TGetScenarioStartingBonusNameFunc : private TScenarioStartingBonus::TVisitor {
 public:
@@ -410,7 +407,7 @@ void TScenarioOptionsBonusDlg::setOptions(const TScenarioOptionsBonus& options)
             throw TAllocationFailure();
         _addBonus(pBonus);
     }
-    if (_m_bonusList.GetCount() >= kMaxChoices)
+    if (_m_bonusList.GetCount() >= kMaxStartingChoices)
         _m_addButton.EnableWindow(FALSE);
 }
 
@@ -535,7 +532,7 @@ void TScenarioOptionsBonusDlg::OnAddButton()
     if (dlg.DoModal() == IDOK) {
         std::auto_ptr<TScenarioStartingBonus> pBonus = dlg.releaseBonus();
         _addBonus(pBonus);
-        if (_m_bonusList.GetCount() >= kMaxChoices)
+        if (_m_bonusList.GetCount() >= kMaxStartingChoices)
             _m_addButton.EnableWindow(FALSE);
     }
 }
@@ -591,7 +588,8 @@ void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
     _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     int oldTownType = _m_scenario.getMap()->getPlayer(oldPlayer).getMainTownType();
     CListBox& bonusList = _m_bonusList;
-    if (oldTownType != -1 && _m_scenario.getMap()->getPlayer(_m_player).getMainTownType() != oldTownType) {
+    if (oldTownType != eTownNeutral
+            && _m_scenario.getMap()->getPlayer(_m_player).getMainTownType() != oldTownType) {
         int index = bonusList.GetCount();
         while (index > 0) {
             index--;
@@ -658,7 +656,7 @@ void TScenarioOptionsCrossoverScenarioDlg::setOptions(const TScenarioOptionsCros
 {
     for (unsigned int i = 0; i < options.getChoices().size(); i++)
         _insertChoice(-1, options.getChoices()[i]);
-    if (_m_choiceList.GetCount() >= kMaxChoices || _m_numScenariosAvailable == 0)
+    if (_m_choiceList.GetCount() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
         _m_addButton.EnableWindow(FALSE);
 }
 
@@ -814,7 +812,7 @@ void TScenarioOptionsCrossoverScenarioDlg::OnAddButton()
         choice.m_scenario = dlg.getScenario();
         choice.m_player = dlg.getPlayer();
         _insertChoice(-1, choice);
-        if (_m_choiceList.GetCount() >= kMaxChoices || _m_numScenariosAvailable == 0)
+        if (_m_choiceList.GetCount() >= kMaxStartingChoices || _m_numScenariosAvailable == 0)
             _m_addButton.EnableWindow(FALSE);
     }
 }
@@ -911,7 +909,7 @@ void TScenarioOptionsStartingHeroDlg::setOptions(const TScenarioOptionsStartingH
 {
     for (unsigned int i = 0; i < options.getChoices().size(); i++)
         _insertChoice(-1, options.getChoices()[i]);
-    if (_m_choiceList.GetCount() >= kMaxChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
+    if (_m_choiceList.GetCount() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
         _m_addButton.EnableWindow(FALSE);
 }
 
@@ -1072,7 +1070,7 @@ void TScenarioOptionsStartingHeroDlg::OnAddButton()
         choice.m_hero = dlg.getHero();
         choice.m_player = dlg.getPlayer();
         _insertChoice(-1, choice);
-        if (_m_choiceList.GetCount() >= kMaxChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
+        if (_m_choiceList.GetCount() >= kMaxStartingChoices || (_m_heroesAvailable.none() && !_m_bRandomHeroAvailable))
             _m_addButton.EnableWindow(FALSE);
     }
 }

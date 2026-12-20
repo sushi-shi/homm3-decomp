@@ -62,7 +62,9 @@ impl HeroPool {
     pub fn select_prison(&mut self, rng: &mut RetailRng) -> Option<HeroId> {
         let limit = match self.version {
             MapVersion::Restoration => raw::kNumRoEHeroes as usize,
-            MapVersion::ArmageddonsBlade | MapVersion::ShadowOfDeath => raw::RMG_PRISON_HERO_COUNT as usize,
+            MapVersion::ArmageddonsBlade | MapVersion::ShadowOfDeath => {
+                raw::RMG_PRISON_HERO_COUNT as usize
+            }
         };
         let eligible = || {
             self.disabled[..limit]
@@ -96,7 +98,7 @@ mod tests {
     #[test]
     fn singleton_draws_once_then_empty_pool_keeps_the_rng() {
         let mut pool = HeroPool::new(MapVersion::ShadowOfDeath);
-        for value in 1..i32::try_from(raw::kNumHeroes).unwrap() {
+        for value in 1..raw::kNumHeroes {
             pool.disable(HeroId::parse(value).unwrap());
         }
         let mut rng = RetailRng::new(1);

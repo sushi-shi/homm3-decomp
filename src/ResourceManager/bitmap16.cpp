@@ -89,7 +89,7 @@ Bitmap16Bit::Bitmap16Bit(const char* name, const char* path)
     : resource(name, RType_bitmap16),
       DataSize(0), ImageSize(0), Width(0), Height(0), Pitch(0), map(NULL)
 {
-    char fileName[261];
+    char fileName[MAX_PATH + 1];
     strcpy(fileName, path);
     strcat(fileName, name);
     importPCXFile(fileName);

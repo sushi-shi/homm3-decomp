@@ -90,16 +90,16 @@ MAC_ADDRESS(0x0c8e70, 0xd0)
 DC_LOC(86, 33)
 void font::DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const
 {
-    assert(c >= 0 && c < 256);
+    assert(c >= 0 && c < GLYPH_COUNT);
     if (c < 0)
         return;
-    if (c >= 256)
+    if (c >= GLYPH_COUNT)
         return;
     int width = fs.abc[c].abcB;
     int height = fs.height;
     unsigned char* src = Data + fs.Offset[c];
     unsigned char* dst = static_cast<unsigned char*>(
-                             static_cast<void*>(bmp->GetMap(0, 0)))
+                             static_cast<void*>(bmp->GetMap()))
                          + y * bmp->GetPitch() + 2 * (x + fs.abc[c].abcA);
     for (int row = 0; row < height; row++) {
         unsigned short* out = static_cast<unsigned short*>(static_cast<void*>(dst));

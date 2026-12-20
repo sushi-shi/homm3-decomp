@@ -55,24 +55,20 @@ t_custom_campaign_window::t_custom_campaign_window()
     Widgets.push_back(new textWidget(
         25, 23, 366, 22,
         DATA_COMPGEN(0x00675580, customCampaignTitle, "Select a Campaign"),
-        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++,
-        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET));
+        "medfont.fnt", font::HEADING_HIGHLIGHT, widgetId++, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new type_func_button(
         414, 535, 166, 40, widgetId++,
-        DATA_COMPGEN(0x00675574, customCampaignBeginSprite, "scnrbeg.def"),
-        start_campaign, 0, 1));
+        DATA_COMPGEN(0x00675574, customCampaignBeginSprite, "scnrbeg.def"), start_campaign));
 
     type_func_button* backButton = new type_func_button(
         584, 535, 166, 40, widgetId++,
-        DATA_COMPGEN(0x00675564, customCampaignBackSprite, "scnrback.def"),
-        close_window, 0, 1);
+        DATA_COMPGEN(0x00675564, customCampaignBackSprite, "scnrback.def"), close_window);
     backButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(backButton);
 
     m_selectedName = new textWidget(422, 46, 324, 30, "", "bigfont.fnt",
-                                  font::HEADING_HIGHLIGHT, widgetId++,
-                                  font::LEFT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                  font::HEADING_HIGHLIGHT, widgetId++, font::LEFT_JUSTIFIED);
     Widgets.push_back(m_selectedName);
 
     m_description = new type_text_scroller("", 423, 107, 323, 393,
@@ -82,20 +78,20 @@ t_custom_campaign_window::t_custom_campaign_window()
 
     for (int i = 0; i < CAMPAIGN_LIST_ROWS; i++) {
         m_nameWidgets[i] = new textWidget(58, 122 + i * 25, 317, 25, "",
-                                        "smalfont.fnt", font::WHITE, 100 + i,
-                                        font::CENTER_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                        "smalfont.fnt", font::WHITE,
+                                        FIRST_NAME_ID + i, font::CENTER_JUSTIFIED);
         m_nameWidgets[i]->hide();
         Widgets.push_back(m_nameWidgets[i]);
         m_countWidgets[i] = new textWidget(26, 122 + i * 25, 30, 23, "",
-                                         "smalfont.fnt", font::WHITE, 118 + i,
-                                         font::RIGHT_JUSTIFIED, 0, widget::TEXT_WIDGET);
+                                         "smalfont.fnt", font::WHITE,
+                                         FIRST_COUNT_ID + i, font::RIGHT_JUSTIFIED);
         m_countWidgets[i]->hide();
         Widgets.push_back(m_countWidgets[i]);
     }
 
     m_campaignSlider = new slider(376, 92, 16, 480, widgetId++, 2,
                                 slider_change, slider::BLUE,
-                                CAMPAIGN_LIST_ROWS, false);
+                                CAMPAIGN_LIST_ROWS);
     m_campaignSlider->hide();
     Widgets.push_back(m_campaignSlider);
 
@@ -238,15 +234,15 @@ MAC_ADDRESS(0x21faa0, 0xe8)
 OD_ADDRESS(0x4eae40, 0xcc)
 int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
 {
-    if (id >= 100 && id <= 135) {
+    if (id >= FIRST_NAME_ID && id <= LAST_COUNT_ID) {
         int row;
-        if (id >= 118)
-            row = id - 118;
+        if (id >= FIRST_COUNT_ID)
+            row = id - FIRST_COUNT_ID;
         else
-            row = id - 100;
+            row = id - FIRST_NAME_ID;
         m_selectedRow = row;
 
-        if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
+        if (GameTime::ElapsedSince(m_lastClickTime) < LIST_DOUBLE_CLICK_MS) {
             if (start_campaign()) {
                 exitFlag = true;
                 gpWindowManager->dialogReturn = 1;
@@ -255,7 +251,7 @@ int t_custom_campaign_window::OnWidgetDeselect(int id, bool& exitFlag)
         }
         m_lastClickTime = GameTime::Get();
         update_list();
-        DrawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        DrawWindow(true);
         return 1;
     }
     return 0;
@@ -330,8 +326,7 @@ void t_custom_campaign_window::slider_change(int state, heroWindow* window)
         static_cast<t_custom_campaign_window*>(window);
     campaignWindow->m_firstVisible = state;
     campaignWindow->update_list();
-    campaignWindow->DrawWindow(true,
-        heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    campaignWindow->DrawWindow(true);
 }
 
 VA_COMPGEN(0x00483AA0, 0xA0, INSERTION_SORT_1,

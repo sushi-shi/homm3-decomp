@@ -22,12 +22,16 @@
 
 enum ECursorMoveTuning {
     CURSOR_IRREGULAR_STEP_PIXELS = 10,
-    CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS = 12
+    CURSOR_IRREGULAR_MIDDLE_STEP_PIXELS =
+        ADV_TILE_SIZE - 2 * CURSOR_IRREGULAR_STEP_PIXELS,
+    CURSOR_WALK_FRAMES = 8
 };
 
 // The same speed setting indexes both the pixel step and the frame delay.
-DATA(0x0063d6c8) static const int g_walkSpeedPixels[5] = { 2, 8, 10, 16, 32 };
-DATA(0x0063d6dc) static const int g_scrollDelayValues[5] = { 100, 50, 50, 50, 100 };
+DATA(0x0063d6c8) static const int g_walkSpeedPixels[] = {
+    2, 8, CURSOR_IRREGULAR_STEP_PIXELS, 16, ADV_TILE_SIZE
+};
+DATA(0x0063d6dc) static const int g_scrollDelayValues[] = { 100, 50, 50, 50, 100 };
 
 // Current and queued walking sounds. The next sample starts when the
 // eight-frame walk cycle wraps.
@@ -103,8 +107,8 @@ void advManager::DrawCursor(int CellX, int CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + 8) * 32;
-    int refY = (CellY + 8) * 32 - 24;
+    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -115,31 +119,36 @@ void advManager::DrawCursor(int CellX, int CellY)
         if (!GetCell(curr->get_location())->IsBeachBorder) {
             boatFrothIcons[currBoat->type]->DrawHero(
                 cursorSequence, cursorFrameCount,
-                CellX * 32, CellY * 32, 32, 32,
+                CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+                ADV_TILE_SIZE, ADV_TILE_SIZE,
                 gpWindowManager->screenBitmap,
                 refX, refY, curr->GetHflip());
         }
         boatFlagIcons[currBoat->type][currBoat->playerOwner]
             ->DrawHero(
                 cursorSequence,
-                (cursorFrameCount + animCtr) % 8,
-                CellX * 32, CellY * 32, 32, 32,
+                (cursorFrameCount + animCtr) % CURSOR_WALK_FRAMES,
+                CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+                ADV_TILE_SIZE, ADV_TILE_SIZE,
                 gpWindowManager->screenBitmap,
                 refX, refY, curr->GetHflip());
         boatIcons[currBoat->type]->DrawHero(
             cursorSequence, cursorFrameCount,
-            CellX * 32, CellY * 32, 32, 32,
+            CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+            ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
     } else {
         flagIcons[curr->playerOwner]->DrawHero(
-            cursorSequence, (cursorFrameCount + animCtr) % 8,
-            CellX * 32, CellY * 32, 32, 32,
+            cursorSequence, (cursorFrameCount + animCtr) % CURSOR_WALK_FRAMES,
+            CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+            ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
         cursorIcons[curr->hero_class]->DrawHero(
             cursorSequence, cursorFrameCount,
-            CellX * 32, CellY * 32, 32, 32,
+            CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+            ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
     }
@@ -155,8 +164,8 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = (CellX + 8) * 32;
-    int refY = (CellY + 8) * 32 - 24;
+    int refX = (CellX + CURSOR_DEST_X0) * ADV_TILE_SIZE;
+    int refY = (CellY + CURSOR_DEST_Y0) * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
 
     hero* curr = gpGame->GetCurrHero();
     if (!curr)
@@ -165,13 +174,15 @@ void advManager::DrawCursorShadow(int CellX, int CellY)
         boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
         boatIcons[currBoat->type]->DrawHeroShadow(
             cursorSequence, cursorFrameCount,
-            CellX * 32, CellY * 32, 32, 32,
+            CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+            ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
     } else {
         cursorIcons[curr->hero_class]->DrawHeroShadow(
             cursorSequence, cursorFrameCount,
-            CellX * 32, CellY * 32, 32, 32,
+            CellX * ADV_TILE_SIZE, CellY * ADV_TILE_SIZE,
+            ADV_TILE_SIZE, ADV_TILE_SIZE,
             gpWindowManager->screenBitmap,
             refX, refY, curr->GetHflip());
     }
@@ -198,28 +209,32 @@ void advManager::DrawCursorAlpha()
     if (!bShowIt || bSpecialHideCursor)
         return;
 
-    int refX = 256;
-    int refY = 232;
+    int refX = CURSOR_DEST_X0 * ADV_TILE_SIZE;
+    int refY = CURSOR_DEST_Y0 * ADV_TILE_SIZE + ADVENTURE_SCREEN_Y;
     int clipx = 0;
     int clipy = 0;
     int rightClip = 0;
     int bottomClip = 0;
 
-    if (map_origin.x + 8 < 0) {
-        int shiftX = abs((map_origin.x + 8) * 32) + scrollX;
+    if (map_origin.x + CURSOR_DEST_X0 < 0) {
+        int shiftX = abs((map_origin.x + CURSOR_DEST_X0) * ADV_TILE_SIZE)
+                   + scrollX;
         clipx += shiftX;
         refX += shiftX;
     }
-    if (map_origin.x + 11 >= MAP_WIDTH)
-        rightClip += abs((MAP_WIDTH - (map_origin.x + 11)) * 32);
+    if (map_origin.x + CURSOR_DEST_X2 + 1 >= MAP_WIDTH)
+        rightClip += abs((MAP_WIDTH - (map_origin.x + CURSOR_DEST_X2 + 1))
+                         * ADV_TILE_SIZE);
 
-    if (map_origin.y + 7 < 0) {
-        int shiftY = abs((map_origin.y + 7) * 32) + scrollY;
+    if (map_origin.y + CURSOR_DEST_Y0 < 0) {
+        int shiftY = abs((map_origin.y + CURSOR_DEST_Y0) * ADV_TILE_SIZE)
+                   + scrollY;
         clipy += shiftY;
         refY += shiftY;
     }
-    if (map_origin.y + 9 >= MAP_HEIGHT)
-        bottomClip += abs((MAP_HEIGHT - (map_origin.y + 9)) * 32);
+    if (map_origin.y + CURSOR_DEST_Y1 + 1 >= MAP_HEIGHT)
+        bottomClip += abs((MAP_HEIGHT - (map_origin.y + CURSOR_DEST_Y1 + 1))
+                          * ADV_TILE_SIZE);
 
     // Dead in retail (never read; SoD 3.1 /Od 0x4e67b0, unconfirmed in
     // Complete): the cursor sequence copied ahead of the draws.
@@ -229,33 +244,35 @@ void advManager::DrawCursorAlpha()
     if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
         boat* currBoat = gpGame->GetHeroBoat(curr->id, true);
         boatFlagIcons[currBoat->type][curr->playerOwner]->DrawHeroAlpha(
-            cursorSequence, (cursorFrameCount + animCtr) % 8,
-            clipx, clipy, 96 - clipx - rightClip,
-            64 - clipy - bottomClip,
+            cursorSequence, (cursorFrameCount + animCtr) % CURSOR_WALK_FRAMES,
+            clipx, clipy, HERO_BOAT_WIDTH - clipx - rightClip,
+            HERO_BOAT_HEIGHT - clipy - bottomClip,
             gpWindowManager->screenBitmap, refX, refY,
             curr->GetHflip());
         boatIcons[currBoat->type]->DrawHeroAlpha(
             cursorSequence, cursorFrameCount, clipx, clipy,
-            96 - clipx - rightClip, 64 - clipy - bottomClip,
+            HERO_BOAT_WIDTH - clipx - rightClip,
+            HERO_BOAT_HEIGHT - clipy - bottomClip,
             gpWindowManager->screenBitmap, refX, refY,
             curr->GetHflip());
     } else {
         flagIcons[curr->playerOwner]->DrawHeroAlpha(
-            cursorSequence, (cursorFrameCount + animCtr) % 8,
-            clipx, clipy, 96 - clipx - rightClip,
-            64 - clipy - bottomClip,
+            cursorSequence, (cursorFrameCount + animCtr) % CURSOR_WALK_FRAMES,
+            clipx, clipy, HERO_BOAT_WIDTH - clipx - rightClip,
+            HERO_BOAT_HEIGHT - clipy - bottomClip,
             gpWindowManager->screenBitmap, refX, refY,
             curr->GetHflip());
         cursorIcons[curr->hero_class]->DrawHeroAlpha(
             cursorSequence, cursorFrameCount, clipx, clipy,
-            96 - clipx - rightClip, 64 - clipy - bottomClip,
+            HERO_BOAT_WIDTH - clipx - rightClip,
+            HERO_BOAT_HEIGHT - clipy - bottomClip,
             gpWindowManager->screenBitmap, refX, refY,
             curr->GetHflip());
     }
 
     if (bHeroMoving) {
         cursorFrameCount++;
-        cursorFrameCount %= 8;
+        cursorFrameCount %= CURSOR_WALK_FRAMES;
         if (!cursorFrameCount && newWalkSample) {
             gpSoundManager->StopSample(hWalkSample);
             hWalkSample =
@@ -352,7 +369,7 @@ NewmapCell* advManager::handle_stop_on_trigger(hero* curr, NewmapCell* destCell,
 
     curr->targetX = curr->targetY = -1;
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 
     curr->currMobility -= curMoveCost;
     if (curr->currMobility < nextMoveMinCost) {
@@ -545,7 +562,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         became_boat = true;
         StopCursor(true);
         CompleteDraw(false);
-        UpdateScreen(0, 0);
+        UpdateScreen();
     }
 
     if (bShowRoute) {
@@ -680,7 +697,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     StopCursor(standEnd);
     if (bComputerMove && standEnd && bShowIt) {
         CompleteDraw(false);
-        UpdateScreen(0, 0);
+        UpdateScreen();
     }
 
     int ground = GetCell(get_map_center())->GroundSet;
@@ -691,7 +708,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         sample* walkSample = cursorSamples[
             GetCell(curr->get_location())->GroundSet];
         if (curr->IsFlying(false))
-            walkSample = cursorSamples[10];
+            walkSample = cursorSamples[CURSOR_FLIGHT_SAMPLE];
         walkSample->memSample.memLooping = 0;
         if (cursorFrameCount) {
             newWalkSample = walkSample;
@@ -789,7 +806,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         curr->targetY = -1;
         curr->targetX = -1;
         CompleteDraw(false);
-        UpdateScreen(0, 0);
+        UpdateScreen();
 
         monsterCell = GetCell(monster);
         heroCell = GetCell(curr->get_location());
@@ -967,7 +984,7 @@ void advManager::OnClaimMine(CMapChange* pMapChange)
     gpGame->ClaimMine(change->m_mineId, change->m_playerPos,
                       const_remote_action);
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 }
 
 DC_ADDRESS(0x07c390, 0x36)
@@ -978,7 +995,7 @@ void advManager::OnClaimTown(CMapChange* pMapChange)
     CMCClaimTown* change = static_cast<CMCClaimTown*>(pMapChange);
     gpGame->ClaimTown(change->m_townId, change->m_playerPos, true, true);
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 }
 
 DC_ADDRESS(0x07c3c8, 0x58)
@@ -986,11 +1003,13 @@ MAC_ADDRESS(0x0914d0, 0x84)
 DC_LOC(1186, 8)
 void advManager::OnBuildBoat(CMapChange* pMapChange)
 {
+    // The message carries the position and player only. Remote clients
+    // use the shipyard hull even when a spell created the boat.
     CMCBuildBoat* change = static_cast<CMCBuildBoat*>(pMapChange);
     gpGame->CreateBoat(change->m_point.x, change->m_point.y, change->m_point.z,
-                       change->m_playerPos, true, 1);
+                       change->m_playerPos, true, BOAT_TYPE_SHIPYARD);
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 }
 
 DC_ADDRESS(0x07c420, 0x4e)
@@ -1002,7 +1021,7 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
     NewmapCell* cell = GetCell(change->m_point);
     EraseObj(cell, change->m_point, false);
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 }
 
 // Retail bug: the hero lookup result is stored twice in the same pointer.
@@ -1022,7 +1041,7 @@ void advManager::OnDeadHero(CMapChange* pMapChange)
         return;
     currentHero->Deallocate(true, true);
     CompleteDraw(false);
-    UpdateScreen(0, 0);
+    UpdateScreen();
 }
 
 DC_ADDRESS(0x07c51c, 0x66)

@@ -206,7 +206,7 @@ private:
 // Bring creature stacks, at most s_kMaxStacks, one per creature type.
 class TQuestBringCreaturesDlg : public TQuestTypeDlg {
 public:
-    enum { IDD = IDD_QUEST_BRING_CREATURES, s_kMaxStacks = 7 };
+    enum { IDD = IDD_QUEST_BRING_CREATURES, s_kMaxStacks = kNumArmyStacks };
 
     TQuestBringCreaturesDlg(TClient* pClient, EGameVersion mapVersion);
 

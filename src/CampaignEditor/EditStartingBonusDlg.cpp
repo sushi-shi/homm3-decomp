@@ -559,7 +559,7 @@ VA(0x0041efa0, 0x2b)
 bool TStartingBonusBuildingDlg::isAvailable() const
 {
     const TCampaignScenarioMap::TPlayerInfo& info = _m_pMap->getPlayer(_m_player);
-    return info.m_bHasMainTown && info.m_mainTownType != -1;
+    return info.m_bHasMainTown && info.m_mainTownType != eTownNeutral;
 }
 
 VA(0x0041efd0, 0x9c)
@@ -583,7 +583,7 @@ BOOL TStartingBonusBuildingDlg::OnInitDialog()
     GetDlgItem(IDC_BUILDING_STATIC)->SetWindowText(SAddStartingBonusDlgText::kTownBuildingStr);
     CDialog::OnInitDialog();
     int townType = _m_pMap->getPlayer(_m_player).getMainTownType();
-    if (townType != -1) {
+    if (townType != eTownNeutral) {
         const TTown::TBuildingTraits (&akBuildingTraits)[TTown::s_kNumBuildings] =
             akTownTypeTraits[townType].m_akBuildingTraits;
         for (unsigned int building = 0; building < TTown::s_kNumBuildings; building++) {
@@ -649,7 +649,8 @@ BOOL TStartingBonusArtifactDlg::OnInitDialog()
     if (_m_campaignVersion >= eCampaignVersionShadowOfDeath)
         numArtifacts = kNumArtifacts;
     else
-        numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade ? 129 : 127;
+        numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade
+            ? kNumABArtifacts : kNumRoEArtifacts;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled
             && (!(akArtifactTraits[artifact].m_class & ArtifactClassSpecial) || artifact == eArtifactCatapult

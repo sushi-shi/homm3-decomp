@@ -381,7 +381,7 @@ int _export WINAPI savetga(const char* fname, imgdes* srcimg, int cmp)
     OFSTRUCT file;
     int status = checkrange_(srcimg);
     if (!status) {
-        if (srcimg->bmh->biBitCount != 24)
+        if (srcimg->bmh->biBitCount != victorTrueColor)
             return BAD_BPP;
         ENTER_CRITICAL_SECTION(g_victorLock6);
         g_victorTgaFile = OpenFile(fname, &file, OF_CREATE | OF_SHARE_EXCLUSIVE);
@@ -603,9 +603,9 @@ static int check_targa(TgaData* data, imgdes* image)
 {
     int type = data->ImageType & 7;
     if (type == 2) {
-        if (image->bmh->biBitCount != 24)
+        if (image->bmh->biBitCount != victorTrueColor)
             return BAD_BPP;
-    } else if (image->bmh->biBitCount != 8) {
+    } else if (image->bmh->biBitCount != victorIndexedColor) {
         return BAD_BPP;
     }
     if (type >= 1 && type <= 3 && !data->Interleave

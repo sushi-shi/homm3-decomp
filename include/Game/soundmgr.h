@@ -12,6 +12,7 @@
 
 #include "basemgr.h"
 #include "kbwin.h"
+#include "terrain_type.h"
 
 void PollSound();
 
@@ -35,8 +36,9 @@ enum ESoundChannel {
 #define SOUND_CHANNEL_EFFECTS 3
 #define SAMPLE_HANDLE_CAPACITY 14
 #define VOLUME_STEPS 10
-#define MILES_MAX_VOLUME 127
 #define BUTTON_CLICK_VOLUME 64
+// The pickup sounds run from pickup01.82M through pickup07.82M.
+#define PICKUP_SAMPLE_COUNT 7
 #define CALENDAR_SAMPLE_TIMEOUT_MS 30000
 
 SAMPLE2 LoadPlaySample(const char* cSampleName);
@@ -138,13 +140,27 @@ extern int gbDontTryDigital;
 // holds the Miles handle passed to AIL_stream_status and AIL_service_stream.
 extern HSTREAM MP3stream;
 
-// One music ID per terrain. Rock has ID 0, so SwitchAmbientMusic
-// leaves the current track alone. For music IDs starting at 2,
-// subtract 2 to index the file name table.
+// Only Water through Underground index ambientFile. Rock has ID 0
+// and leaves the current track playing.
+enum EAmbientMusic {
+    AMBIENT_MUSIC_NONE = -1,
+    AMBIENT_MUSIC_UNCHANGED = 0,
+    AMBIENT_MUSIC_WATER = 2,
+    AMBIENT_MUSIC_GRASS = 3,
+    AMBIENT_MUSIC_SNOW = 4,
+    AMBIENT_MUSIC_SWAMP = 5,
+    AMBIENT_MUSIC_LAVA = 6,
+    AMBIENT_MUSIC_SAND = 7,
+    AMBIENT_MUSIC_DIRT = 8,
+    AMBIENT_MUSIC_ROUGH = 9,
+    AMBIENT_MUSIC_UNDERGROUND = 10
+};
+
+// One music ID per terrain.
 //
 // Evidence: Android giTerrainToMusicTrack has ten bytes at 0x28ca3c.
 // The same ten bytes occur in Windows, Dreamcast and Mac.
-DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[10];
+DATA(0x00678330) extern unsigned char giTerrainToMusicTrack[kNumTerrainTypes];
 
 // Dreamcast 0x1e63b8, Complete 0x6993c4.
 DATA(0x006993c4) extern soundManager* gpSoundManager;

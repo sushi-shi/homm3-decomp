@@ -312,7 +312,9 @@ void type_AI_combat_data::initialize_creatures(double base_modifier, const hero*
 }
 
 // Knowing Earthquake removes both wall penalties. Ballistics reduces
-// only the delay for ground troops.
+// only the delay for ground troops. A Citadel absorbs the first level
+// of Ballistics and a Castle absorbs the first two before the speed
+// band drops below const_slow.
 //
 // Dreamcast, Mac and SoD 3.1 read the Ballistics mastery directly.
 VA(0x00424790, 0xE5)
@@ -327,15 +329,15 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
     if (enemy_town != NULL) {
         if (enemy_town->HasBuilding(CASTLE_FORT_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 4;
+            wall_speed_limit = const_slow;
         }
         if (enemy_town->HasBuilding(CASTLE_CITADEL_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 5;
+            wall_speed_limit = const_slow + 1;
         }
         if (enemy_town->HasBuilding(CASTLE_CASTLE_ID, false)) {
             wall_archery_penalty = true;
-            wall_speed_limit = 6;
+            wall_speed_limit = const_slow + 2;
         }
         if (current_hero) {
             if (current_hero->SpellIsAvailable(eSpellEarthquake)) {
@@ -369,7 +371,9 @@ type_speed_catagory type_AI_combat_data::get_catagory(
     if (traits->attributes & creatureShootingArmy)
         return const_ranged;
 
-    long tacticsDelay = 14 - 2 * tactics_advantage;
+    long tacticsDelay = COMBAT_GRID_LAST_PLAYABLE_COLUMN
+        - COMBAT_GRID_FIRST_PLAYABLE_COLUMN
+        - TACTICS_COLUMNS_PER_LEVEL * tactics_advantage;
     speed = (tacticsDelay + speed) / speed;
     if (speed > const_slow)
         speed = const_slow;
@@ -450,7 +454,8 @@ long type_AI_combat_data::get_next_chain_lightning_target(long excluded, const t
     return i;
 }
 
-// Price up to three further strikes, halving damage on every jump.
+// Quick combat allows three jumps at every mastery, halving damage on
+// each jump. On the battlefield, Advanced and Expert add a fourth jump.
 DC_ADDRESS(0x02a764, 0x80)
 MAC_ADDRESS(0x026ef8, 0xb4)
 DC_LOC(498, 18)
@@ -875,10 +880,11 @@ void type_AI_combat_data::cast_spell(
         if (!current_hero->SpellIsAvailable(spell))
             continue;
 
-        if (akSpellTraits[spell].m_level > 1
+        if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_ON_CURSED_GROUND
             && m_magicTerrain == MAGIC_TERRAIN_CURSED_GROUND)
             continue;
-        if (akSpellTraits[spell].m_level > 2 && recantersCloak)
+        if (akSpellTraits[spell].m_level > MAX_SPELL_LEVEL_WITH_RECANTERS_CLOAK
+            && recantersCloak)
             continue;
 
         mastery = current_hero->get_spell_level(spell, m_magicTerrain);
@@ -918,7 +924,7 @@ void type_AI_combat_data::cast_spell(
 
     mana -= bestManaCost;
     if (defender.current_hero && defender.has_creature(eCreatureFamiliar))
-        defender.mana += bestManaCost / 5;
+        defender.mana += bestManaCost / FAMILIAR_MANA_DIVISOR;
 
     switch (akSpellTraits[best_choice.spell].m_flags
             & SPELL_FLAG_AI_CLASS_MASK) {
@@ -1281,7 +1287,8 @@ static void do_eagle_eye(hero* winner, hero* loser)
         const TSpellTraits& traits = akSpellTraits[spell];
         if (winner->SSLevel[eSecSkillEagleEye] + 1 >= traits.m_level
             && (traits.m_flags & SPELL_FLAG_COMBAT)
-            && traits.m_level <= winner->SSLevel[eSecSkillWisdom] + 2) {
+            && traits.m_level <= winner->SSLevel[eSecSkillWisdom]
+                + MAX_SPELL_LEVEL_WITHOUT_WISDOM) {
             winner->AddSpell(spell);
             return;
         }
@@ -1318,7 +1325,7 @@ void create_skeletons(const hero* current_hero, const armyGroup* deadArmy, armyG
         }
         if (total < 1)
             total = 1;
-        destination.Add(skeleton, total, -1);
+        destination.Add(skeleton, total);
     }
 }
 

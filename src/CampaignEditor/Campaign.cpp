@@ -482,18 +482,10 @@ void TScenarioOptionsStartingHero::removeChoice(int index)
     m_choices.erase(m_choices.begin() + index);
 }
 
-// A new campaign plays GoodTheme, cue 0x22 of the game's music table.
-//
-// Evidence: The model does not read the music table's header
-// (campaignmusic.h, whose CAMPAIGN_MUSIC_DEFAULT_CUE is this value). Read
-// ahead of Campaign.h, it puts 16 more handles ahead of TImportTextFailure's
-// vtable and the label strings: importText then reloads this ahead of the
-// scenario index (99.99%; retail 0x4069f7, 0x4069fb), and
-// TCampaignScenarioMap's RTTI group comes ahead of TMapFileIsInvalid's,
-// where retail has it behind (0x94318, 0x94348).
+// A new campaign plays GoodTheme.
 VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
-    : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
+    : m_type(type), m_bDifficultyChoice(false), m_music(CAMPAIGN_MUSIC_DEFAULT_CUE)
 {
     // Evidence: The traits are indexed with the parameter, still in EAX
     // from the m_type store (0x405d54). getNumScenarios() reloads m_type
@@ -960,7 +952,7 @@ VA(0x00407ee0, 0x36b)
 void TScenarioCrossover::read(TRawIStream& stream, int version)
 {
     readBitset(stream, &m_retained);
-    if (version >= 4) {
+    if (version >= CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
         readBitset(stream, &m_creatures);
     } else {
         bitset<kNumOldCreatures> oldCreatures;
@@ -969,9 +961,9 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
              bitset_iterator<kNumOldCreatures>(oldCreatures, kNumOldCreatures),
              bitset_iterator<kNumCreatures>(m_creatures));
     }
-    if (version >= 6) {
+    if (version >= CAMPAIGN_FORMAT_SOD) {
         readBitset(stream, &m_artifacts);
-    } else if (version >= 3) {
+    } else if (version >= CAMPAIGN_FORMAT_ROE) {
         bitset<kNumOldArtifacts> oldArtifacts;
         readBitset(stream, &oldArtifacts);
         copy(bitset_iterator<kNumOldArtifacts>(oldArtifacts),
@@ -1011,7 +1003,7 @@ void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
     writeBitset(stream, m_retained);
     writeBitset(stream, m_creatures);
-    if (version >= 2) {
+    if (version >= eCampaignVersionShadowOfDeath) {
         writeBitset(stream, m_artifacts);
     } else {
         bitset<kNumOldArtifacts> oldArtifacts;
@@ -1189,7 +1181,7 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
                 pPlayer = &m_pMap.get()->getPlayer(firstPlayer);
             }
             int newTownType = pPlayer->getMainTownType();
-            if (oldTownType != -1 && newTownType != oldTownType) {
+            if (oldTownType != eTownNeutral && newTownType != oldTownType) {
                 unsigned int i = pBonusOptions->getNumBonuses();
                 while (i > 0) {
                     i--;
@@ -1439,7 +1431,7 @@ void TCampaignScenarioMap::TPlayerInfo::setBPresent(bool bPresent)
         m_bHumanPlayable = false;
         m_bHasMainTown = false;
         m_numPlaceholders = 0;
-        m_mainTownType = -1;
+        m_mainTownType = eTownNeutral;
     }
     m_bPresent = bPresent;
 }

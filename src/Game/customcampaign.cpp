@@ -157,10 +157,8 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4
     {0, 0, 0, 0}
 };
 
-// Version 6 widens the crossover artifact mask from 129 to 144 bits.
-static const int g_campaignVersionWideArtifacts = 6;
-
-static const int g_crossoverPrimaryArtifactSlots = 16;
+// Copying primary skills temporarily swaps the slots before the catapult.
+static const int g_crossoverPrimaryArtifactSlots = eArtifactSlotWarMachine4;
 static const int g_mutareCrossoverSkillBonus = 4;
 static const int g_xeronCrossoverPatrolRadius = 10;
 
@@ -377,7 +375,7 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
         for (i = 0; i < player->numTowns; ++i) {
             garrison = gpGame->GetTown(player->towns[i]);
             if (garrison->townType == faction) {
-                garrison->get_army().Add(m_creature, m_count, -1);
+                garrison->get_army().Add(m_creature, m_count);
                 return;
             }
         }
@@ -385,16 +383,16 @@ void t_start_creature_bonus::give_bonus(int whichPlayer)
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
+    if (target->heroArmy.Add(m_creature, m_count) != 0)
         return;
     for (i = 0; i < player->numHeroes; ++i) {
         target = gpGame->GetHero(player->heroes[i]);
-        if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
+        if (target->heroArmy.Add(m_creature, m_count) != 0)
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
         garrison = gpGame->GetTown(player->towns[i]);
-        if (garrison->get_army().Add(m_creature, m_count, -1) != 0)
+        if (garrison->get_army().Add(m_creature, m_count) != 0)
             return;
     }
 }
@@ -427,7 +425,7 @@ MAC_ADDRESS(0x09248c, 0xc)
 OD_ADDRESS(0x4ecec0, 0x1c)
 int t_start_creature_bonus::get_bonus_frame() const
 {
-    return m_creature + 2;
+    return m_creature + CREATURE_PORTRAIT_FIRST_FRAME;
 }
 
 VA(0x00484570, 0x7A)
@@ -725,6 +723,8 @@ VA(0x00484d70, 0x15)
 MAC_ADDRESS(0x092ee0, 0x24)
 int t_start_resource_bonus::get_bonus_frame() const
 {
+    // BoRes.def has seven individual icons, then two group icons
+    // for wood and ore (7) and the four rare resources (8).
     if (m_resource >= 0)
         return m_resource;
     if (m_resource == kWoodAndOre)
@@ -1435,7 +1435,7 @@ void t_scenario::initializeCrossoverHero(
         if (sourceHero->heroArmy.armies[index] != eCreatureNone
             && m_crossoverCreatures[sourceHero->heroArmy.armies[index]]) {
             currentHero->heroArmy.Add(sourceHero->heroArmy.armies[index],
-                                      sourceHero->heroArmy.numTroops[index], -1);
+                                      sourceHero->heroArmy.numTroops[index]);
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
@@ -1475,7 +1475,7 @@ void t_scenario::initializeCrossoverHero(
         }
         for (index = 0; index < HERO_BACKPACK_CAPACITY; ++index) {
             if (sourceHero->get_backpack(index).type != eArtifactNone)
-                currentHero->add_to_backpack(sourceHero->get_backpack(index), -1);
+                currentHero->add_to_backpack(sourceHero->get_backpack(index));
         }
     } else {
         for (slot = const_first_artifact_slot; slot < kNumArtifactSlots;
@@ -1493,7 +1493,7 @@ void t_scenario::initializeCrossoverHero(
             type_artifact artifact = sourceHero->get_backpack(index);
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
-                currentHero->add_to_backpack(artifact, -1);
+                currentHero->add_to_backpack(artifact);
             }
         }
     }
@@ -1913,7 +1913,7 @@ void t_scenario::read(TAbstractFile* infile, int numScenarios, int campaignVersi
 
     m_crossoverCreatures = read_bitset<kNumCreatureTypes>(infile);
 
-    if (campaignVersion >= g_campaignVersionWideArtifacts) {
+    if (campaignVersion >= CAMPAIGN_FORMAT_SOD) {
         m_crossoverArtifacts = read_bitset<kNumArtifacts>(infile);
     } else {
         std::bitset<kNumABArtifacts> legacyArtifacts = read_bitset<kNumABArtifacts>(infile);
@@ -2121,7 +2121,7 @@ bool t_campaign_header::open()
         TGzInflateBuf inflateBuf(m_stream);
         TStreamBufFile streamFile(&inflateBuf);
         m_campaignVersion = read_long(&streamFile);
-        if (m_campaignVersion < 4) {
+        if (m_campaignVersion < CAMPAIGN_FORMAT_EXPANDED_CREATURES) {
             m_fileError = CAMPAIGN_FILE_VERSION_UNSUPPORTED;
             return false;
         }
@@ -2131,8 +2131,8 @@ bool t_campaign_header::open()
             m_campaignName = (*GameText)[GENERAL_TEXT_UNNAMED];
         m_campaignDesc = read_string32(&streamFile);
         m_variableDifficulty = read_char(&streamFile) != 0;
-        if (m_campaignVersion < 5)
-            m_campaignMusic = 0x25;
+        if (m_campaignVersion < CAMPAIGN_FORMAT_AB)
+            m_campaignMusic = CAMPAIGN_MUSIC_LEGACY_CUE;
         else
             m_campaignMusic = read_char(&streamFile);
         numScenarios = akCampaignMapTraits[m_regionMap].m_numRegions;
@@ -2296,8 +2296,7 @@ void t_campaign_movie::play()
         strip->FillRect(0, 0, strip->GetWidth(), strip->GetHeight(), 0);
         bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
                                      strip->GetWidth(), strip->GetHeight(),
-                                     font::TColor(g_campaignSubtitleColor),
-                                     font::CENTER_JUSTIFIED, -1);
+                                     font::TColor(g_campaignSubtitleColor), font::CENTER_JUSTIFIED);
     }
 
     if (!speechName)
@@ -2349,7 +2348,7 @@ void t_campaign_movie::play()
                 strip->FillRect(STRIP_X, STRIP_Y, STRIP_WIDTH, STRIP_HEIGHT, 0);
                 if (scrollDelay) {
                     strip->Draw(0, 0, STRIP_WIDTH, STRIP_HEIGHT - scrollDelay,
-                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                gpWindowManager->screenBitmap->GetMap(),
                                 STRIP_X, scrollDelay + STRIP_Y,
                                 gpWindowManager->screenBitmap->GetWidth(),
                                 gpWindowManager->screenBitmap->GetHeight(),
@@ -2357,7 +2356,7 @@ void t_campaign_movie::play()
                                 false);
                 } else if (scrollY < textHeight - STRIP_HEIGHT) {
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                gpWindowManager->screenBitmap->GetMap(),
                                 STRIP_X, STRIP_Y,
                                 gpWindowManager->screenBitmap->GetWidth(),
                                 gpWindowManager->screenBitmap->GetHeight(),
@@ -2368,7 +2367,7 @@ void t_campaign_movie::play()
                         textEnd = GameTime::Get();
                     textDone = true;
                     strip->Draw(0, scrollY, STRIP_WIDTH, STRIP_HEIGHT,
-                                gpWindowManager->screenBitmap->GetMap(0, 0),
+                                gpWindowManager->screenBitmap->GetMap(),
                                 STRIP_X, STRIP_Y,
                                 gpWindowManager->screenBitmap->GetWidth(),
                                 gpWindowManager->screenBitmap->GetHeight(),
@@ -2825,10 +2824,10 @@ void t_campaign_state::read(TAbstractFile* infile, int saveVersion)
             scenario.m_completed = saved.bMapWon[iCurrentCampaign][i];
         }
 
-        carryover_pool.resize(2);
-        carryover_artifact.resize(2);
+        carryover_pool.resize(t_old_campaign::POOL_COUNT);
+        carryover_artifact.resize(t_old_campaign::POOL_COUNT);
 
-        for (i = 0; i < 2; ++i) {
+        for (i = 0; i < t_old_campaign::POOL_COUNT; ++i) {
             std::vector<hero>& heroPool = carryover_pool[i];
             heroPool.resize(saved.carryover_pool_size[i]);
 

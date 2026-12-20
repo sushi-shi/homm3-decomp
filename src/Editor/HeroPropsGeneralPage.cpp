@@ -19,6 +19,7 @@
 #include "bitmap816.h"
 #include "exceptions.h"
 #include "herotraits.h"
+#include "mapformat.h"
 #include "resourcemanager.h"
 #include "resourceptr.h"
 #include "va.h"
@@ -147,7 +148,7 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
     }
     DATA_COMPGEN_GUARD(0x0059f9d8, patrolRadiiGuard, akPatrolRadii)
     DATA(0x0059fa08) static const TPatrolRadiusTraits akPatrolRadii[] = {
-        { kSelNoneStr, -1 },
+        { kSelNoneStr, MAP_HERO_NO_PATROL },
         { kStandStillStr, 0 },
         { kRadiusOneSquareStr, 1 },
         { kRadiusTwoSquaresStr, 2 },
@@ -403,16 +404,18 @@ void TIdentifiedHeroPropsGeneralPage::_onSetHeroID()
     if (!_m_customizePortraitCheck.GetCheck())
         _setPortrait(prototype.getPortrait());
     _m_defaultGenderRadio.SetWindowText(
-        TFormattedString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr, prototype.getSex() == 0 ? SHeroPropsGeneralPageText::kMaleStr : SHeroPropsGeneralPageText::kFemaleStr));
+        TFormattedString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
+                         prototype.getSex() == eSexMale ? SHeroPropsGeneralPageText::kMaleStr
+                                                       : SHeroPropsGeneralPageText::kFemaleStr));
     _m_pParentSheet->onSetHeroID(_m_heroID);
 }
 
 inline void TIdentifiedHeroPropsGeneralPage::_adjustPortrait(int& portrait)
 {
-    if (portrait == 128)
-        portrait = 146;
-    else if (portrait == 129)
-        portrait = 156;
+    if (portrait == ROE_CATHERINE_ID)
+        portrait = eHeroCatherine;
+    else if (portrait == ROE_SECOND_SPECIAL_ID)
+        portrait = GENERAL_KENDAL_PORTRAIT;
 }
 
 // Stretch a portrait into the portrait bitmap, or fill the bitmap with the
@@ -547,7 +550,9 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
     if (_m_pNewHero->getBCustomPortrait())
         _m_portraitSpin.SetPos(_m_portrait);
     _m_defaultGenderRadio.SetWindowText(
-        TFormattedString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr, prototype.getSex() == 0 ? SHeroPropsGeneralPageText::kMaleStr : SHeroPropsGeneralPageText::kFemaleStr));
+        TFormattedString(SHeroPropsGeneralPageText::kDefaultGenderRadioFmtStr,
+                         prototype.getSex() == eSexMale ? SHeroPropsGeneralPageText::kMaleStr
+                                                       : SHeroPropsGeneralPageText::kFemaleStr));
     if (version < GAME_VERSION_AB) {
         _m_maleRadio.EnableWindow(FALSE);
         _m_femaleRadio.EnableWindow(FALSE);

@@ -18,6 +18,7 @@
 #include <algorithm>
 
 #include "va.h"
+#include "mapformat.h"
 #include "artifact.h"
 #include "autoarrayptr.h"
 #include "resourcemanager.h"
@@ -29,19 +30,7 @@
 #include "Editor/ObjectSpecializations.h"
 #include "Editor/RawStream.h"
 
-// The reserved byte counts of the map format records this file reads and
-// writes.
-const unsigned int kNumFlaggableObjectReserved = 3;
-const unsigned int kNumAbandonedMineReserved = 3;
-const unsigned int kNumGarrisonReserved = 8;
-const unsigned int kNumTreasureReserved = 4;
 const unsigned int kNumOldAbandonedMineReserved = 4;
-const unsigned int kNumSpellScrollReserved = 3;
-const unsigned int kNumGameResourceReserved = 4;
-const unsigned int kNumSignReserved = 4;
-const unsigned int kNumScholarReserved = 6;
-const unsigned int kNumHolyGrailReserved = 3;
-const unsigned int kNumShrineReserved = 3;
 
 namespace {
 DATA(0x005a2180) TCreatureBankTypeTraits aCreatureBankTypeTraitsImp[kNumCreatureBankTypes];
@@ -188,7 +177,8 @@ TFlaggableObject::TFlaggableObject(const TObjectType& objType, TRawIStream* pISt
     : TGameObject(objType)
 {
     assert(pIStream != NULL);
-    if ((objType.getType() == GARRISON && version < 4) || (objType.getType() == SHIPYARD && version < 10)) {
+    if ((objType.getType() == GARRISON && version < MAP_FORMAT_GARRISON_DATA)
+        || (objType.getType() == SHIPYARD && version < MAP_FORMAT_SHIPYARD_OWNER)) {
         _m_owner = ePlayerNone;
         return;
     }
@@ -274,7 +264,7 @@ TAbandonedMine::TAbandonedMine(const TObjectType& objType, TRawIStream* pIStream
     : TGameObject(objType), TMine(objType, ePlayerNone)
 {
     assert(objType.getType() == MINE && objType.getExtra() == kNumGameResourceTypes);
-    if (version < 12) {
+    if (version < MAP_FORMAT_ABANDONED_MINE_RESOURCES) {
         _m_abPotentialResource = _s_kabDefaultPotentialResource;
         signed char aReserved[kNumOldAbandonedMineReserved];
         *pIStream >> aReserved;
@@ -356,10 +346,10 @@ TGarrison::TGarrison(const TObjectType& objType, TRawIStream* pIStream, int vers
     : TGameObject(objType), TFlaggableObject(objType, pIStream, version)
 {
     assert(objType.getType() == GARRISON);
-    if (version < 4)
+    if (version < MAP_FORMAT_GARRISON_DATA)
         return;
     setArmy(TArmy(pIStream, version));
-    if (version >= 20) {
+    if (version >= MAP_FORMAT_GARRISON_REMOVAL_FLAG) {
         signed char bRemovableUnits;
         *pIStream >> bRemovableUnits;
         _m_bRemovableUnits = bRemovableUnits != 0;
@@ -451,7 +441,7 @@ VA(0x0048e728, 0xf8)
 void TTreasure::read(TRawIStream* pIStream, int version)
 {
     assert(pIStream != NULL);
-    if (version < 5)
+    if (version < MAP_FORMAT_TREASURE_DATA)
         return;
     signed char flag;
     *pIStream >> flag;
@@ -608,7 +598,7 @@ TGameResource::TGameResource(const TObjectType& objType, TRawIStream* pIStream, 
 {
     assert(pIStream != NULL);
     assert(objType.getType() == RESOURCE || objType.getType() == RANDOM_RESOURCE);
-    if (version >= 5) {
+    if (version >= MAP_FORMAT_TREASURE_DATA) {
         long quantity;
         *pIStream >> quantity;
         setQuantity(quantity);
@@ -711,14 +701,14 @@ void TSign::exportText(std::ostream* pOStream, EGameVersion version) const
 
 VA(0x0048f341, 0x54)
 TScholar::TScholar(const TObjectType& objType)
-    : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(TPrimarySkill(0)),
-      _m_secondarySkill(TSecondarySkill(0)), _m_spell(eSpellMagicBolt)
+    : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(ePriSkillAttack),
+      _m_secondarySkill(eSecSkillPathfinding), _m_spell(eSpellMagicBolt)
 {
 }
 
 VA(0x0048f395, 0xbd)
 TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int version)
-    : TGameObject(objType), _m_primarySkill(TPrimarySkill(0)), _m_secondarySkill(TSecondarySkill(0)),
+    : TGameObject(objType), _m_primarySkill(ePriSkillAttack), _m_secondarySkill(eSecSkillPathfinding),
       _m_spell(eSpellMagicBolt)
 {
     signed char rewardType;
@@ -804,7 +794,7 @@ THolyGrail::THolyGrail(const TObjectType& objType, TRawIStream* pIStream, int ve
 {
     assert(objType.getType() == HOLY_GRAIL);
     assert(pIStream != NULL);
-    if (version < 3) {
+    if (version < MAP_FORMAT_GRAIL_RADIUS) {
         _m_radius = 0;
     } else {
         signed char radius;
@@ -841,7 +831,7 @@ TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version)
 {
     assert(objType.getType() == SHRINE1 || objType.getType() == SHRINE2 || objType.getType() == SHRINE3);
     assert(pIStream != NULL);
-    if (version < 11) {
+    if (version < MAP_FORMAT_SHRINE_SPELL) {
         _m_spell = eSpellNone;
     } else {
         signed char spell;
@@ -902,7 +892,7 @@ TWitchHut::TWitchHut(const TObjectType& objType)
 VA(0x0048f805, 0x82)
 TWitchHut::TWitchHut(const TObjectType& objType, TRawIStream* pIStream, int version) : TGameObject(objType)
 {
-    if (version >= 20)
+    if (version >= MAP_FORMAT_WITCH_HUT_SKILLS)
         readBitset(pIStream, _m_abPotentialSkill);
     else
         _m_abPotentialSkill = _s_kabDefaultPotentialSkill;

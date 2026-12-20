@@ -29,8 +29,6 @@
 #include "mapformat.h"
 #include "Editor/RawStreamWriteValue.h"
 
-const unsigned int kNumHeroReserved = 16;
-
 namespace {
 DATA(0x0059e690) TObjectTypeTable aHeroObjType(kNumHeroClasses + 1);
 
@@ -41,25 +39,25 @@ VA_COMPGEN(0x0044a077, 0x1c, STATIC_CTOR, aHeroTraitsImp)
 VA_COMPGEN(0x0044a0c5, 0x5, IMPLICIT_DTOR, TTraits)
 
 DATA(0x0059f060) THero::TClassTraits aHeroClassTraitsImp[kNumHeroClasses + 1] = {
-    THero::TClassTraits(aHeroObjType.m_objectTypes[0], eTownCastle),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[1], eTownCastle),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[2], eTownRampart),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[3], eTownRampart),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[4], eTownTower),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[5], eTownTower),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[6], eTownInferno),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[7], eTownInferno),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[8], eTownNecropolis),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[9], eTownNecropolis),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[10], eTownDungeon),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[11], eTownDungeon),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[12], eTownStronghold),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[13], eTownStronghold),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[14], eTownFortress),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[15], eTownFortress),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[16], eTownConflux),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[17], eTownConflux),
-    THero::TClassTraits(aHeroObjType.m_objectTypes[18], kNumTownTypes)
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassKnight], eTownCastle),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassCleric], eTownCastle),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassRanger], eTownRampart),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassDruid], eTownRampart),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassAlchemist], eTownTower),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassWizard], eTownTower),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassPagan], eTownInferno),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassHeretic], eTownInferno),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassDeathKnight], eTownNecropolis),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassNecromancer], eTownNecropolis),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassOverlord], eTownDungeon),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassWarlock], eTownDungeon),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassBarbarian], eTownStronghold),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassBattleMage], eTownStronghold),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassBeastmaster], eTownFortress),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassWitch], eTownFortress),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassPlaneswalker], eTownConflux),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[eClassElementalist], eTownConflux),
+    THero::TClassTraits(aHeroObjType.m_objectTypes[kNumHeroClasses], kNumTownTypes)
 };
 VA_COMPGEN(0x0044a0db, 0x1af, STATIC_CTOR, aHeroClassTraitsImp)
 // The class row's implicit destructor destroys its hero set (+0xc).
@@ -116,7 +114,7 @@ void THeroPrototype::TArtifactContainer::setSlot(TArtifactSlot slot, TArtifact a
 VA(0x0044a375, 0xb1)
 void THeroPrototype::TArtifactContainer::read(TRawIStream* pIStream, int version)
 {
-    int numSlots = kNumRoEArtifactSlots + (version >= 27 ? 1 : 0);
+    int numSlots = kNumRoEArtifactSlots + (version >= MAP_FORMAT_FIFTH_MISC_SLOT ? 1 : 0);
     for (int slot = 0; slot < numSlots; slot++) {
         int artifact;
         if (version >= MAP_FORMAT_ARMAGEDDONS_BLADE) {
@@ -367,7 +365,7 @@ void initializeTraitsTable()
                       aPrimarySkill.begin());
             traits.m_prototype.setPrimarySkills(aPrimarySkill);
         }
-        std::bitset<3> gameVersions;
+        std::bitset<kNumGameVersions> gameVersions;
         gameVersions[GAME_VERSION_ROE] = heroTraits.m_availableInOriginal;
         // The game's table has one expansion flag, for both later editions.
         gameVersions[GAME_VERSION_AB] = heroTraits.m_availableInExpansion;
@@ -399,7 +397,7 @@ THeroID TBasicHero::getHeroID() const
 
 VA(0x0044ad64, 0x81)
 THeroPlaceholder::THeroPlaceholder(const TObjectType& objType, TPlayer owner)
-    : TGameObject(objType), TBasicHero(objType, owner), _m_powerRank(1), _m_heroID(eHeroNone)
+    : TGameObject(objType), TBasicHero(objType, owner), _m_powerRank(s_kMinPowerRank), _m_heroID(eHeroNone)
 {
 }
 
@@ -411,7 +409,7 @@ THeroPlaceholder::THeroPlaceholder(const TObjectType& objType, TRawIStream* pISt
 {
     unsigned char heroID;
     *pIStream >> heroID;
-    _m_heroID = heroID != 0xff ? THeroID(heroID) : eHeroNone;
+    _m_heroID = heroID != HERO_ID_NONE_BYTE ? THeroID(heroID) : eHeroNone;
     if (!hasHeroID()) {
         signed char powerRank;
         *pIStream >> powerRank;
@@ -440,7 +438,7 @@ void THeroPlaceholder::setPowerRank(unsigned int newPowerRank)
 VA(0x0044aea5, 0x1f)
 bool THeroPlaceholder::isCustomized() const
 {
-    return getHeroID() != eHeroNone || _m_powerRank != 1;
+    return getHeroID() != eHeroNone || _m_powerRank != s_kMinPowerRank;
 }
 
 VA(0x0044aec4, 0x4d)
@@ -503,7 +501,7 @@ THero::THero(const TObjectType& objType, TPlayer owner)
 VA(0x0044b09a, 0x470)
 void THero::read(TRawIStream* pIStream, int version)
 {
-    if (version >= 15)
+    if (version >= MAP_FORMAT_OBJECT_LINKS)
         TLinkableObject::read(pIStream, version);
     TPlayableObject::read(pIStream, version);
     unsigned char heroID;
@@ -516,12 +514,13 @@ void THero::read(TRawIStream* pIStream, int version)
         *pIStream >> name;
         setName(name);
     }
-    if (version >= 23) {
+    if (version >= MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
         *pIStream >> flag;
         if (_m_bCustomExperience = flag != 0) {
             long experience = readValue<long>(*pIStream);
             setExperience(experience);
-        } else if (version == 23) {
+        } else if (version == MAP_FORMAT_HERO_EXPERIENCE_FLAG) {
+            // Only format 23 keeps the experience field when the flag is clear.
             long experience = readValue<long>(*pIStream);
         }
     } else {
@@ -533,13 +532,12 @@ void THero::read(TRawIStream* pIStream, int version)
     if (_m_bCustomPortrait = flag != 0) {
         unsigned char portrait;
         *pIStream >> portrait;
-        // Maps before version 16 number two portraits 0x80 and 0x81, which
-        // later editions keep at 0x92 and 0x9c; write() maps them back.
-        if (version < 16) {
-            if (portrait == 0x80)
-                portrait = 0x92;
-            else if (portrait == 0x81)
-                portrait = 0x9c;
+        // Conflux heroes took the two RoE campaign slots. write() reverses the mapping.
+        if (version < MAP_FORMAT_CONFLUX_PORTRAITS) {
+            if (portrait == ROE_CATHERINE_ID)
+                portrait = eHeroCatherine;
+            else if (portrait == ROE_SECOND_SPECIAL_ID)
+                portrait = GENERAL_KENDAL_PORTRAIT;
         }
         setPortrait(portrait);
     }
@@ -558,7 +556,7 @@ void THero::read(TRawIStream* pIStream, int version)
     signed char patrolRadius;
     *pIStream >> patrolRadius;
     setPatrol(patrolRadius);
-    if (version >= 18) {
+    if (version >= MAP_FORMAT_HERO_PROFILE) {
         *pIStream >> flag;
         if (_m_bCustomBiography = flag != 0) {
             std::string biography;
@@ -566,7 +564,7 @@ void THero::read(TRawIStream* pIStream, int version)
             setBiography(biography);
         }
         setSex(readValue<signed char>(*pIStream));
-        if (version >= 22) {
+        if (version >= MAP_FORMAT_HERO_SPELLS_AND_SKILLS) {
             *pIStream >> flag;
             if (_m_bCustomSpells = flag != 0) {
                 std::bitset<kNumSpells> spells;
@@ -585,7 +583,7 @@ void THero::read(TRawIStream* pIStream, int version)
             }
         }
     }
-    if (version >= 22) {
+    if (version >= MAP_FORMAT_HERO_SPELLS_AND_SKILLS) {
         *pIStream >> flag;
         if (_m_bCustomPrimarySkills = flag != 0)
             setPrimarySkills(THeroPrototype::TPrimarySkills(pIStream, version));
@@ -731,10 +729,10 @@ void THero::write(TRawOStream* pOStream, int version) const
     if (_m_bCustomPortrait) {
         int portrait = _m_portrait;
         if (version == GAME_VERSION_ROE) {
-            if (portrait == 0x92)
-                portrait = 0x80;
-            else if (portrait == 0x9c)
-                portrait = 0x81;
+            if (portrait == eHeroCatherine)
+                portrait = ROE_CATHERINE_ID;
+            else if (portrait == GENERAL_KENDAL_PORTRAIT)
+                portrait = ROE_SECOND_SPECIAL_ID;
         }
         *pOStream << static_cast<unsigned char>(portrait);
     }
@@ -821,7 +819,7 @@ void TRandomHero::setStoredHeroID(unsigned char heroID)
 VA(0x0044bf12, 0x3)
 unsigned char TRandomHero::getStoredHeroID() const
 {
-    return 0xff;
+    return HERO_ID_NONE_BYTE;
 }
 
 VA(0x0044bf15, 0x93)

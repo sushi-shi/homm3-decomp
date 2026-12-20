@@ -23,6 +23,8 @@ public:
     enum {
         ACCEPT_HELP_ID = 5,
         NWIDGETS = 5,
+        // The Grail lies within two tiles of the puzzle centre on each axis.
+        GRAIL_OFFSET_LIMIT = 2,
         // Skip the reveal animation if all 48 pieces are still covered.
         PUZZLE_PIECE_COUNT = 48
     };
