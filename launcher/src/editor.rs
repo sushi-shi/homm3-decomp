@@ -1,6 +1,8 @@
 use crate::{
     catalog::{
-        ARMY_TRAINING, Asset, CUSTOM, Catalog, Script, Selection, Setting, TRAINING_RATES,
+        ARMY_TRAINING, Asset, CUSTOM, Catalog, FlagGroup, Script, Selection, Setting,
+        TRAINING_RATES,
+        difficulty::{Field, Input},
         map_rules, neutral,
     },
     theme::*,
@@ -433,15 +435,28 @@ impl Editor {
 
 fn setting_mentions(setting: Setting, term: &str) -> bool {
     let matches = |label: &str| label.to_lowercase().contains(term);
+    let matches_flags = |groups: &[FlagGroup]| {
+        groups
+            .iter()
+            .any(|group| matches(group.label) || group.values.iter().any(|(_, text)| matches(text)))
+    };
     match setting {
         Setting::Toggle => false,
         Setting::Range { label, .. } => matches(label),
         Setting::Choice { label, values } => {
             matches(label) || values.iter().any(|(_, text)| matches(text))
         }
-        Setting::Flags { groups, .. } => groups.iter().any(|group| {
-            matches(group.label) || group.values.iter().any(|(_, text)| matches(text))
-        }),
+        Setting::Flags { groups, .. } => matches_flags(groups),
+        Setting::Difficulty { fields, groups } => {
+            matches_flags(groups)
+                || fields.iter().any(|field| {
+                    matches(field.label)
+                        || match field.input {
+                            Input::Choices(names) => names.iter().copied().any(matches),
+                            _ => false,
+                        }
+                })
+        }
         Setting::NeutralDifficulty => {
             neutral::LEVELS.iter().copied().any(matches)
                 || neutral::OPTIONS.iter().any(|(_, text)| matches(text))
@@ -728,6 +743,50 @@ fn neutral_difficulty(ui: &mut Ui, value: &mut i32) {
     }
 }
 
+fn difficulty_field(ui: &mut Ui, value: &mut i32, field: Field) {
+    ui.label(field.label);
+    let original = field.read(*value);
+    let mut choice = original;
+    match field.input {
+        Input::Choices(labels) => {
+            ui.horizontal_wrapped(|ui| {
+                for (index, label) in labels.iter().enumerate() {
+                    ui.radio_value(&mut choice, index as i32, *label);
+                }
+            });
+        }
+        Input::Count(max) => {
+            ui.add(egui::Slider::new(&mut choice, 0..=max).clamping(egui::SliderClamping::Edits));
+        }
+        Input::BattleExperience => {
+            let mut percent = choice * 10;
+            if ui
+                .add(
+                    egui::Slider::new(&mut percent, 10..=200)
+                        .step_by(10.0)
+                        .suffix("%")
+                        .clamping(egui::SliderClamping::Edits),
+                )
+                .changed()
+            {
+                choice = percent / 10;
+            }
+        }
+    }
+    if choice != original {
+        *value = field.write(*value, choice);
+    }
+}
+
+fn flag_groups(ui: &mut Ui, value: &mut i32, minimum: u32, groups: &[FlagGroup]) {
+    for group in groups {
+        flag_heading(ui, value, group.mask(), group.label, minimum);
+        for &(mask, text) in group.values {
+            flag(ui, value, mask, text, minimum);
+        }
+    }
+}
+
 fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
     let mut value = current;
     match script.setting {
@@ -759,13 +818,12 @@ fn setting(ui: &mut Ui, script: &Script, current: i32) -> Option<i32> {
                 }
             });
         }
-        Setting::Flags { minimum, groups } => {
-            for group in groups {
-                flag_heading(ui, &mut value, group.mask(), group.label, minimum);
-                for &(mask, text) in group.values {
-                    flag(ui, &mut value, mask, text, minimum);
-                }
+        Setting::Flags { minimum, groups } => flag_groups(ui, &mut value, minimum, groups),
+        Setting::Difficulty { fields, groups } => {
+            for field in fields {
+                difficulty_field(ui, &mut value, *field);
             }
+            flag_groups(ui, &mut value, 0, groups);
         }
     }
     if ui

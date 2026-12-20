@@ -103,6 +103,28 @@ stay together. Renaming a profile preserves this directory. Keep the same
 script settings and archives when continuing an existing game.
 [Profile storage](PLAYING.md#profiles-and-saves) lists the platform paths.
 
+### Difficulty Mod
+
+Search for **Difficulty Mod** in **Scripts** to set these rules independently.
+
+- **AI** defaults to Normal. Computer heroes recover some losses and
+  equip artifacts. Pick a day from 1 to 511 for their first payday and
+  another to raise the AI one level. A payday of 0 starts payments on day
+  one. Set the day for the level increase to 0 to skip it.
+- **Guards** controls neutral growth, starting stacks, combat effects and
+  battle rewards. The growth cap starts at stage 2. Battle experience
+  starts at 100% and can range from 10% to 200% in steps of 10%. Select
+  **Apply the battle experience percentage to AI heroes** to give
+  computer heroes the same rate.
+- **Neutrals** sets the strength used for extra starting armies, town
+  recruits and extra guards in creature banks. Its starting stat bonus
+  can also apply to AI forces. This module replaces WoG neutral rules.
+
+To override the profile for a single map, right-click **System Options**
+on the adventure map. You can apply changes once per game day. Starting
+armies only change at map creation. See the [Difficulty Mod notes](../era/README.md#difficulty-mod)
+for the rules supported by the game.
+
 ## Verify and package
 
 ```sh

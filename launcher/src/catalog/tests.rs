@@ -352,6 +352,107 @@ fn mixed_neutrals_loads_before_its_optional_preview_and_preserves_zero() {
 }
 
 #[test]
+fn difficulty_mod_defaults_and_neutral_scaling_are_independent() {
+    let mut pack = HEADER.to_owned();
+    for (id, default) in [
+        ("difficulty_ai", 138),
+        ("difficulty_guards", 20_979_712),
+        ("difficulty_neutrals", 2),
+        ("wog_neutral_units", 15),
+    ] {
+        pack.push_str(&module(id, default, "--!strict"));
+    }
+    let c = pack::parse(pack.as_bytes()).unwrap();
+    let mut profile = vec![];
+    for id in ["difficulty_ai", "difficulty_guards"] {
+        assert_eq!(c.get(id).unwrap().group, "Difficulty Mod");
+        let alone = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(alone.len(), 1);
+        assert!(c.config(&alone, &[]).is_ok());
+        c.enable(&mut profile, id).unwrap();
+    }
+    assert_eq!(
+        c.config(&profile, &[]).unwrap(),
+        "difficulty_ai 138\ndifficulty_guards 20979712\n"
+    );
+    profile[0].1 = 0;
+    profile[1].1 |= (1 << 9) | (1 << 26);
+    for id in ["difficulty_neutrals", "wog_neutral_units"] {
+        let mut with_scaling = c.with_enabled(&profile, id).unwrap();
+        assert!(c.config(&with_scaling, &[]).is_ok());
+        c.disable(&mut with_scaling, id);
+        assert_eq!(with_scaling, profile);
+    }
+    c.disable(&mut profile, "difficulty_guards");
+    assert_eq!(c.config(&profile, &[]).unwrap(), "difficulty_ai 0\n");
+}
+
+#[test]
+fn difficulty_mod_fields_reject_reserved_values_and_preserve_neighboring_bits() {
+    // Each row gives the bit offset, width, minimum, maximum and raw default.
+    let ai = [(0, 3, 0, 5, 2), (11, 9, 0, 511, 0), (20, 9, 0, 511, 0)];
+    let guards = [
+        (13, 2, 0, 3, 1),
+        (15, 3, 0, 4, 0),
+        (18, 3, 0, 4, 0),
+        (21, 5, 1, 20, 10),
+    ];
+    for (control, default, flags, width, expected) in [
+        (difficulty::AI, 138, 0xff << 3, 29, ai.as_slice()),
+        (
+            difficulty::GUARDS,
+            20_979_712,
+            0x1fff | (1 << 26),
+            27,
+            guards.as_slice(),
+        ),
+    ] {
+        let Setting::Difficulty { fields, groups } = control else {
+            panic!("Expected Difficulty Mod controls");
+        };
+        let mut options = 0;
+        for &(mask, label) in groups.iter().flat_map(|group| group.values) {
+            assert_eq!(mask.count_ones(), 1, "{label}");
+            assert_eq!(options & mask, 0, "{label}");
+            options |= mask;
+        }
+        assert_eq!(options, flags);
+        assert_eq!(fields.len(), expected.len());
+        let mut base = default | flags;
+        for (field, &(shift, bits, min, max, initial)) in fields.iter().zip(expected) {
+            assert_eq!(field.read(default), initial, "{}", field.label);
+            let mask = ((1 << bits) - 1) << shift;
+            for raw in 0..(1 << bits) {
+                let value = field.write(base, raw);
+                assert_eq!(value, (base & !mask) | (raw << shift));
+                assert_eq!(field.read(value), raw);
+                assert_eq!(field.write(value, field.read(base)), base);
+                assert_eq!(
+                    control.accepts(value, default),
+                    (min..=max).contains(&raw),
+                    "{} = {raw}",
+                    field.label
+                );
+            }
+            base = field.write(base, max);
+        }
+        // Every checkbox combination must work alongside the maximum field values.
+        let mut subset = flags;
+        loop {
+            let value = (base & !flags) | subset;
+            assert!(control.accepts(value, default), "{value}");
+            if subset == 0 {
+                break;
+            }
+            subset = (subset - 1) & flags;
+        }
+        for invalid in [-1, default | (1 << width), i32::MAX] {
+            assert!(!control.accepts(invalid, default));
+        }
+    }
+}
+
+#[test]
 fn neutral_difficulty_keeps_the_level_options_and_bonus_independent() {
     let c = source_catalog();
     let id = "difficulty_neutrals";
@@ -950,8 +1051,14 @@ fn runtime_accepts_profiles_from_the_installed_pack() {
         }
         profiles.push(c.preset(preset).unwrap());
     }
-    // Exercise each independent editor without any optional crew scripts.
-    for id in ["trainer", "trainer_battlefield", "wog_cheat_menu"] {
+    // Exercise independent editors and Difficulty Mod settings without companions.
+    for id in [
+        "trainer",
+        "trainer_battlefield",
+        "wog_cheat_menu",
+        "difficulty_ai",
+        "difficulty_guards",
+    ] {
         if c.get(id).is_some() {
             let selected = c.with_enabled(&vec![], id).unwrap();
             assert!(c.check(&selected, &[]).is_empty());

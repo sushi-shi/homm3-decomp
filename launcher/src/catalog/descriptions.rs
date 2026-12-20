@@ -20,7 +20,7 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         ),
         "advanced_classes" => (
             "Advanced Classes",
-            "Develop a hero’s class through skill choices and reach Master or Grandmaster rank. Leave every option unchecked for the core rules. Set the skill limit separately in Extra secondary skills.",
+            "Use all core class rules with every option off. On a hero’s screen press W for class points, A for skill groups, E for training and R for spells. Set the skill limit in Extra secondary skills.",
         ),
         "ai_artifacts" => (
             "AI artifact management",
@@ -45,6 +45,14 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
         "chronicles" => (
             "Chronicles portraits",
             "Display campaign portraits of Tarnum. Add the matching Tarnum PCX files to Data to see them.",
+        ),
+        "difficulty_ai" => (
+            "Difficulty Mod AI",
+            "Set computer players’ strength and choose when bonuses start. Starting armies, town recruits and starting stat bonuses use the separate Difficulty Mod neutrals settings.",
+        ),
+        "difficulty_guards" => (
+            "Difficulty Mod guards",
+            "Set neutral growth, battle effects and hero experience rewards. Extra troops in creature banks use the starting strength from Difficulty Mod neutrals.",
         ),
         "difficulty_henchmen" => (
             "Henchman settings",

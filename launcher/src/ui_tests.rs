@@ -620,6 +620,114 @@ fn world_settings_share_the_existing_wogify_entry() {
 }
 
 #[test]
+fn difficulty_mod_controls_are_searchable_and_reachable_at_minimum_size() {
+    let pack = [("difficulty_ai", 138), ("difficulty_guards", 20_979_712)];
+    for (id, query, choice, delta, last_bit) in [
+        ("difficulty_ai", "payday", "Hard", 1, 1 << 10),
+        ("difficulty_guards", "stage 4", "Stage 4", 2 << 13, 1 << 26),
+    ] {
+        let mut window = Window::with_pack(vec2(830.0, 560.0), &pack);
+        let script = window.app.setup.catalog.get(id).unwrap();
+        let default = script.default;
+        let catalog::Setting::Difficulty { fields, groups } = script.setting else {
+            panic!("Expected Difficulty Mod controls");
+        };
+        let mut labels: Vec<_> = fields.iter().map(|field| field.label).collect();
+        labels.extend(
+            groups
+                .iter()
+                .flat_map(|g| g.values)
+                .map(|(_, label)| *label),
+        );
+        let last = *labels.last().unwrap();
+        let check = |w: &Window, value| {
+            assert_eq!(
+                w.app.store.load().unwrap().current().entries,
+                [(id.to_owned(), value)]
+            );
+        };
+        window.click("Scripts");
+        window.key(Key::F, Modifiers::COMMAND);
+        window.frame(vec![Event::Text(query.into())]);
+        window.click("Enable");
+        check(&window, default);
+        window.click(choice);
+        check(&window, default + delta);
+        window.scroll_settings(labels);
+        window.click(last);
+        let mut edited = (default + delta) | last_bit;
+        check(&window, edited);
+        if id == "difficulty_ai" {
+            for (label, bit) in [
+                ("Increase starting armies and town recruits", 4),
+                ("Scale neutral Commanders to the attacking Commander", 9),
+            ] {
+                window.click(label);
+                edited |= 1 << bit;
+                check(&window, edited);
+            }
+            window.scroll_settings(vec!["Reset to default"]);
+        }
+        window.click("Reset to default");
+        check(&window, default);
+    }
+}
+
+#[test]
+fn difficulty_mod_sliders_edit_display_units_and_preserve_the_other_fields() {
+    for (id, initial, display, input, expected) in [
+        (
+            "difficulty_ai",
+            138 | (311 << 11) | (257 << 20),
+            "311",
+            "511",
+            138 | (511 << 11) | (257 << 20),
+        ),
+        (
+            "difficulty_guards",
+            20_979_712 | 8,
+            "100%",
+            "170",
+            (17 << 21) | (1 << 13) | 8,
+        ),
+    ] {
+        let mut window = Window::with_pack(vec2(1104.0, 890.0), &[(id, initial)]);
+        window.click("Scripts");
+        window.click("Enable");
+        window.click(display);
+        window.key(Key::A, Modifiers::COMMAND);
+        window.frame(vec![Event::Text(input.into())]);
+        window.key(Key::Enter, Modifiers::NONE);
+        assert_eq!(
+            window.app.store.load().unwrap().current().entries[0].1,
+            expected,
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn inspecting_invalid_imported_difficulty_values_keeps_them_until_reset() {
+    // Invalid random effects, zero XP and an unknown high bit from another pack.
+    let imported = (7 << 15) | (6 << 18) | (1 << 29);
+    let id = "difficulty_guards";
+    let mut window = Window::with_pack(vec2(830.0, 560.0), &[(id, 20_979_712)]);
+    let profile = vec![(id.to_owned(), imported)];
+    window.app.replace_entries(profile.clone()).unwrap();
+    window.click("Scripts");
+    window.scroll_settings(vec![
+        "Random buffs per neutral stack",
+        "Final battle experience",
+    ]);
+    assert_eq!(window.app.store.load().unwrap().current().entries, profile);
+    window.click("Reset to default");
+    assert_eq!(
+        window.app.store.load().unwrap().current().entries[0].1,
+        20_979_712
+    );
+}
+
+#[test]
 fn difficulty_neutral_controls_round_trip_a_packed_profile() {
     let mut window = Window::with_pack(vec2(830.0, 560.0), &[("difficulty_neutrals", 2)]);
     let options = (10 << 7) | 8 | 32;

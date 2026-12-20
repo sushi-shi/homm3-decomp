@@ -1,5 +1,6 @@
 use super::{
-    ARMY_TRAINING, Asset, CUSTOM, FlagGroup, Script, Setting, TRAINING_RATES, descriptions::details,
+    ARMY_TRAINING, Asset, CUSTOM, FlagGroup, Script, Setting, TRAINING_RATES,
+    descriptions::details, difficulty,
 };
 
 // Members of a group replace the same rule. A profile can select at most
@@ -186,7 +187,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 values: &[
                     (
                         1,
-                        "Spell Trainer · improve spells by casting them in battle",
+                        "Spell Trainer · train spells in battle at −25% magic strength",
                     ),
                     (
                         2,
@@ -203,7 +204,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                         "Berserker mode · lift class restrictions on skill upgrades",
                     ),
                     (64, "Restore normal Tactics deployment before combat"),
-                    (128, "Weaker Commanders · reduce their combat bonuses"),
+                    (128, "Weaker Commanders · inherit 25% of hero stats"),
                     (256, "Classic Diplomacy · let neutral troops offer to join"),
                 ],
             }],
@@ -241,6 +242,8 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                 (6, "Visible too · paid upgrades"),
             ],
         },
+        "difficulty_ai" => difficulty::AI,
+        "difficulty_guards" => difficulty::GUARDS,
         "difficulty_neutrals" => Setting::NeutralDifficulty,
         "es_divest_dwellings" => Choice {
             label: "Level eight dwellings",

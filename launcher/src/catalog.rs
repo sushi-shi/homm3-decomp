@@ -5,6 +5,7 @@ use std::fmt::Write;
 use std::path::Path;
 
 mod descriptions;
+pub mod difficulty;
 pub mod map_rules;
 mod modules;
 pub mod neutral;
@@ -160,6 +161,10 @@ pub enum Setting {
     Toggle,
     MapRules,
     NeutralDifficulty,
+    Difficulty {
+        fields: &'static [difficulty::Field],
+        groups: &'static [FlagGroup],
+    },
     Range {
         label: &'static str,
         min: i32,
@@ -181,6 +186,7 @@ impl Setting {
             Self::Toggle => value == default,
             Self::MapRules => value & !map_rules::VALID == 0,
             Self::NeutralDifficulty => neutral::accepts(value),
+            Self::Difficulty { fields, groups } => difficulty::accepts(value, fields, groups),
             Self::Range { min, max, .. } => (min..=max).contains(&value),
             Self::Choice { values, .. } => values.iter().any(|&(option, _)| value == option),
             Self::Flags { minimum, groups } => {
