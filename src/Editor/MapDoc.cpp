@@ -92,13 +92,20 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
 //
 // Evidence: The instance is defined ahead of the constructor: its
 // initializer (0x45da96, which calls the constructor) and destructor
-// registration precede the constructor's body (0x45dae4).
+// registration precede the constructor's body (0x45dae4). It is a static
+// member: its destructor is registered behind a once-only guard
+// (0x45daac, guard 0x59fe64), as VC6 registers the destructors of static
+// members (TMapDoc's defaults at 0x45ed5b, TGameObject's type map at
+// 0x43d2d6), not a plain global's.
 class TTheObjectFactory : public TGUIGameObjectFactory {
 public:
     TTheObjectFactory();
+
+private:
+    static TTheObjectFactory s_theObjectFactory;
 };
 
-DATA(0x0059fe68) TTheObjectFactory theObjectFactory;
+DATA(0x0059fe68) TTheObjectFactory TTheObjectFactory::s_theObjectFactory;
 
 VA(0x0045dae4, 0x31)
 TTheObjectFactory::TTheObjectFactory()
