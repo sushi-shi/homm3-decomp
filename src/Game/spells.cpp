@@ -493,7 +493,7 @@ static int updateSpellTarget(long hex)
         if (!markArea)
             gpCombatManager->CheckChangeHighlighter(hex);
     } else {
-        result = -1;
+        result = combatManager::INVALID_HEX_INDEX;
         gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
         gpCombatManager->display_failure_reason(
             spell,
@@ -734,8 +734,16 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
         }
     }
 
+    // A second hex usually means Magic Mirror bounced the spell. Two
+    // spells ask the player to pick both hexes before casting.
+    //
+    //                  targetIndex         secondaryIndex
+    //   Magic Mirror   original target     reflected target
+    //   Teleport       moving stack        destination
+    //   Sacrifice      stack to raise      stack to consume
     bool redirected;
-    if (secondaryIndex != -1 && spellId != eSpellTeleport
+    if (secondaryIndex != INVALID_HEX_INDEX
+        && spellId != eSpellTeleport
         && spellId != eSpellSacrifice) {
         SpellEffect(akSpellTraits[eSpellBacklash].m_effect, target, 100,
                     false);
@@ -1665,7 +1673,7 @@ OD_ADDRESS(0x69fbc0, 0x21b)
 DC_LOC(1862, 90)
 static int handle_sacrifice_beneficiary(message& msg)
 {
-    DATA(0x0068831c) static int last_index = -1;
+    DATA(0x0068831c) static int last_index = combatManager::INVALID_HEX_INDEX;
     DATA(0x006a3cd4) static bool valid_target = false;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1697,7 +1705,7 @@ static int handle_sacrifice_beneficiary(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (valid_target) {
             gpCombatManager->giNextActionGridIndex = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             valid_target = false;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1709,7 +1717,7 @@ static int handle_sacrifice_beneficiary(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         valid_target = false;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1725,7 +1733,7 @@ OD_ADDRESS(0x69fe70, 0x261)
 DC_LOC(1961, 94)
 static int HandleCastSacrifice(message& msg)
 {
-    DATA(0x00688320) static int last_index = -1;
+    DATA(0x00688320) static int last_index = combatManager::INVALID_HEX_INDEX;
     DATA(0x006a3cd8) static int index_is_valid = 0;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -1759,7 +1767,7 @@ static int HandleCastSacrifice(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (index_is_valid) {
             gpCombatManager->giNextActionGridIndex2 = last_index;
-            last_index = -1;
+            last_index = combatManager::INVALID_HEX_INDEX;
             index_is_valid = 0;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1771,7 +1779,7 @@ static int HandleCastSacrifice(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        last_index = -1;
+        last_index = combatManager::INVALID_HEX_INDEX;
         index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1803,7 +1811,7 @@ OD_ADDRESS(0x6a0170, 0x15a)
 DC_LOC(2159, 98)
 static int HandleCastSpell(message& msg)
 {
-    DATA(0x00688324) static int indexToCastOn = -1;
+    DATA(0x00688324) static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
@@ -1815,12 +1823,12 @@ static int HandleCastSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             clear_area_highlights();
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             return MESSAGE_DISPATCH_FORWARD;
         }
         break;
@@ -1831,7 +1839,7 @@ static int HandleCastSpell(message& msg)
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        indexToCastOn = -1;
+        indexToCastOn = combatManager::INVALID_HEX_INDEX;
         clear_area_highlights();
         return MESSAGE_DISPATCH_FORWARD;
     }
@@ -1854,7 +1862,7 @@ MAC_ADDRESS(0x193928, 0x2a8)
 DC_LOC(2266, 91)
 static int HandleCastWallSpell(message& msg)
 {
-    DATA(0x00688328) static int indexToCastOn = -1;
+    DATA(0x00688328) static int indexToCastOn = combatManager::INVALID_HEX_INDEX;
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     // Dead in retail (never read; SoD 3.1 /Od 0x6a042e, unconfirmed in Complete):
     // The spell's targeting flags.
@@ -1884,7 +1892,7 @@ static int HandleCastWallSpell(message& msg)
                 gpCombatManager->UpdateMouseGrid(hex, hexes, false);
             }
         } else {
-            indexToCastOn = -1;
+            indexToCastOn = combatManager::INVALID_HEX_INDEX;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->display_failure_reason(
                 spell,
@@ -1902,7 +1910,7 @@ static int HandleCastWallSpell(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (indexToCastOn != -1) {
+        if (indexToCastOn != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = indexToCastOn;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1927,8 +1935,8 @@ MAC_ADDRESS(0x193bd0, 0x228)
 DC_LOC(2367, 90)
 static int HandleCastTeleport(message& msg)
 {
-    DATA(0x0068832c) static int army_hex = -1;
-    DATA(0x00688330) static int previous_hex = -1;
+    DATA(0x0068832c) static int army_hex = combatManager::INVALID_HEX_INDEX;
+    DATA(0x00688330) static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -1946,7 +1954,7 @@ static int HandleCastTeleport(message& msg)
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
                 gpCombatManager->CheckChangeHighlighter(hex);
             } else {
-                army_hex = -1;
+                army_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->display_failure_reason(
                     eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
@@ -1957,9 +1965,9 @@ static int HandleCastTeleport(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (army_hex != -1) {
+        if (army_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex = army_hex;
-            army_hex = previous_hex = -1;
+            army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -1970,7 +1978,7 @@ static int HandleCastTeleport(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        army_hex = previous_hex = -1;
+        army_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;
@@ -2012,8 +2020,8 @@ MAC_ADDRESS(0x193f0c, 0x214)
 DC_LOC(2497, 94)
 static int HandleGetTeleportDestination(message& msg)
 {
-    DATA(0x00688334) static int destination_hex = -1;
-    DATA(0x00688338) static int previous_hex = -1;
+    DATA(0x00688334) static int destination_hex = combatManager::INVALID_HEX_INDEX;
+    DATA(0x00688338) static int previous_hex = combatManager::INVALID_HEX_INDEX;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
@@ -2028,7 +2036,7 @@ static int HandleGetTeleportDestination(message& msg)
                 gpMouseManager->SetPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
                 gpCombatManager->SpellTargetMessage(eSpellTeleport, hex, true);
             } else {
-                destination_hex = -1;
+                destination_hex = combatManager::INVALID_HEX_INDEX;
                 gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
                 gpCombatManager->mainWindow->combat_message(
                     (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
@@ -2038,9 +2046,9 @@ static int HandleGetTeleportDestination(message& msg)
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (destination_hex != -1) {
+        if (destination_hex != combatManager::INVALID_HEX_INDEX) {
             gpCombatManager->giNextActionGridIndex2 = destination_hex;
-            destination_hex = previous_hex = -1;
+            destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_END_DIALOG;
             return MESSAGE_DISPATCH_FORWARD;
@@ -2051,7 +2059,7 @@ static int HandleGetTeleportDestination(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = COMBAT_ACTION_NONE;
-        destination_hex = previous_hex = -1;
+        destination_hex = previous_hex = combatManager::INVALID_HEX_INDEX;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         return MESSAGE_DISPATCH_FORWARD;

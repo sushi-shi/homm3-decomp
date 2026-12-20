@@ -1833,18 +1833,23 @@ void combatManager::SetNextArmy(int group, int index)
                 if (castingHero->IsWieldingArtifact(
                         eArtifactAngelicAlliance)) {
                     if (HasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellPrayer, -1, eCasterArtifact, -1, eMasteryExpert, 10);
+                        CastSpell(eSpellPrayer, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 10);
                 }
                 if (castingHero->IsWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
                     if (HasValidSpellTarget(eSpellMuckAndMire, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMuckAndMire, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMuckAndMire, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellCurse, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellCurse, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellWeakness, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellWeakness, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                     if (HasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, eCasterArtifact))
-                        CastSpell(eSpellMisfortune, -1, eCasterArtifact, -1, eMasteryExpert, 50);
+                        CastSpell(eSpellMisfortune, INVALID_HEX_INDEX, eCasterArtifact,
+                                  INVALID_HEX_INDEX, eMasteryExpert, 50);
                 }
             }
             m_artifactCastPending[currControl] = 0;
@@ -3385,7 +3390,8 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             if (stack->iPostPowSpellToCast != eSpellNone) {
                 if (stack->numTroops > 0)
                     CastSpell(stack->iPostPowSpellToCast, stack->gridIndex,
-                              eCasterCreature, -1, eMasteryNone, 3);
+                              eCasterCreature, INVALID_HEX_INDEX,
+                              eMasteryNone, 3);
                 stack->iPostPowSpellToCast = eSpellNone;
             }
         }

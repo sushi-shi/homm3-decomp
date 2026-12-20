@@ -417,7 +417,7 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     enemy = enemy_army;
     enemy_attacks = enemy_attack_array;
     search_array = search_data;
-    best_hex = -1;
+    best_hex = combatManager::INVALID_HEX_INDEX;
     best_value = 0;
     best_attack_time = 0;
     long enemyHits = enemy_army->get_total_hit_points(data.simulated);
@@ -596,7 +596,7 @@ DC_LOC(706, 34)
 bool type_AI_attack_hex_chooser::find_attack_hex()
 {
     best_value = 0;
-    best_hex = -1;
+    best_hex = combatManager::INVALID_HEX_INDEX;
     check_adjacent_hexes(enemy->gridIndex, COMBAT_DIRECTION_NORTHEAST,
                          COMBAT_DIRECTION_COUNT);
     if (enemy->Is(creatureDoubleWide))
