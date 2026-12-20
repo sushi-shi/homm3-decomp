@@ -1044,7 +1044,7 @@ townManager::townManager()
     srcIndex = -1;
     destStrip = NULL;
     destIndex = -1;
-    lastHover = -1;
+    lastHover = NO_WIDGET_ID;
     lastQualifier = -1;
     command = -1;
     canBuyMask = 0;
@@ -1575,7 +1575,7 @@ int townManager::Open(int newPriority)
     command = -1;
     loadedTownType = -1;
     castleOpen = 0;
-    lastHover = -1;
+    lastHover = NO_WIDGET_ID;
     lastQualifier = 0;
     numObjects = 0;
     saveWin = NULL;
@@ -1627,7 +1627,7 @@ void townManager::ChangeTown(bool fade)
     SetupTown(fade);
     message msg;
     msg.id = MESSAGE_WIDGET;
-    msg.codeY = -1;
+    msg.codeY = TTownScreenWindow::TOWN_HOTSPOT_NONE;
     SetCommandAndText(msg);
     StopMouseThread();
 }
@@ -3505,12 +3505,12 @@ TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrison_owner,
     AddWidget(new_widget, APPEND_PRIORITY);
 }
 
-// An owner of -1 prevents the player from removing troops.
+// Treat a locked garrison as unowned so the player cannot remove troops.
 void DoEventGarrison(hero* inHero, garrison* thisGarrison)
 {
     int owner = thisGarrison->playerOwner;
     if (!thisGarrison->m_removableTroops)
-        owner = -1;
+        owner = NO_PLAYER;
     TGarrisonWindow garrisonWindow(inHero, owner, thisGarrison->garrisonArmy);
     garrisonWindow.DoModal(false);
 }
@@ -3741,9 +3741,11 @@ TShipWindow::TShipWindow(int townType)
     Widgets.push_back(new textWidget(179, 285, 66, 20, "10", "smalfont.fnt",
                                      font::PRIMARY, 4, font::CENTER_JUSTIFIED));
     Widgets.push_back(new iconWidget(
-        101, 245, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE, -1, "resource.def", GOLD));
+        101, 245, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+        NO_WIDGET_ID, "resource.def", GOLD));
     Widgets.push_back(new iconWidget(
-        196, 245, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE, -1, "resource.def", WOOD));
+        196, 245, RESOURCE_ICON_SIZE, RESOURCE_ICON_SIZE,
+        NO_WIDGET_ID, "resource.def", WOOD));
 
     Widgets.push_back(new bitmapBorder(100, 69, 128, 96, 5,
                                        "tpshipbk.pcx", widget::BITMAP_BORDER));
@@ -4887,7 +4889,7 @@ void townManager::DoCommand(int inCommand, bool isGarrison,
         ResetStrips();
         break;
     }
-    lastHover = -1;
+    lastHover = NO_WIDGET_ID;
 }
 
 void townManager::SwapHeroes()
@@ -5215,7 +5217,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
         textWidget* amountText = new textWidget(
             resourceX[numResources - 1][i],
             resourceY[numResources - 1][i] + 40, 68, 20, gText,
-            "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+            "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         if (amountText == NULL)
             MemError();
         window->Widgets.push_back(amountText);
@@ -5223,7 +5225,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
 
         iconWidget* icon = new iconWidget(
             resourceX[numResources - 1][i] + 18,
-            resourceY[numResources - 1][i], iThisWidth, RESOURCE_ICON_SIZE, -1,
+            resourceY[numResources - 1][i], iThisWidth, RESOURCE_ICON_SIZE, NO_WIDGET_ID,
             "Resource.def", resources[i]);
         if (icon == NULL)
             MemError();
@@ -5584,9 +5586,12 @@ TTavernWindow::TTavernWindow(int x2, int y2)
     Widgets.push_back(new button(272, 355, 96, 54, HIRE_BUTTON_ID,
                                  "TPTav01.def", button::eButtonNormal, button::eButtonSelected,
                                  false, KEYCODE_ENTER));
-    Widgets.push_back(new button(22, 428, 64, 30, THIEVES_GUILD_BUTTON_ID,
-                                 "TPTav02.def", button::eButtonNormal, button::eButtonSelected,
-                                 false, KEYCODE_T));
+    // The guild button has the same 30-pixel hit area as Close.
+    // TPTav02.def draws two pixels taller.
+    Widgets.push_back(new button(
+        22, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, THIEVES_GUILD_BUTTON_ID,
+        "TPTav02.def", button::eButtonNormal, button::eButtonSelected,
+        false, KEYCODE_T));
     Widgets.push_back(new button(
         310, 428, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, DIALOG_RETURN_CLOSE,
         "iCancel.def", button::eButtonNormal, button::eButtonSelected,
@@ -5953,7 +5958,7 @@ void townManager::DoTownGate()
     gateWindow->DoModal();
     delete gateWindow;
 
-    if (gpWindowManager->dialogReturn != -1) {
+    if (gpWindowManager->dialogReturn != NO_TOWN_ID) {
         town* fromTown = currTown;
         currTown = gpGame->GetTown(gpWindowManager->dialogReturn);
         MoveHero(fromTown, currTown);
@@ -5976,6 +5981,19 @@ void townManager::MoveHero(town* fromTown, town* toTown)
     gpAdvManager->TeleportTo(movingHero, toTown->get_location(), NULL, false, false, false);
     toTown->GiveSpells(NULL);
 }
+
+// SetupWell fills these widgets by adding the dwelling's slot to each
+// base ID. TCastleWindow also uses the other groups for mouse input.
+enum EFortDisplayId {
+    FORT_BUILDING_ICON_ID = 0x1,
+    FORT_BUILDING_NAME_ID = 0x9,
+    FORT_CREATURE_NAME_ID = 0x19,
+    FORT_ATTACK_ID = 0x29,
+    FORT_DEFENSE_ID = 0x31,
+    FORT_HEALTH_ID = 0x71,
+    FORT_SPEED_ID = 0x79,
+    FORT_GROWTH_ID = 0x81
+};
 
 // The fort window normally centers the seventh dwelling on the last
 // row. When the Portal of Summoning has a creature available, it takes
@@ -6015,131 +6033,152 @@ TCastleWindow::TCastleWindow()
                                      gNeutralBuildingNames[castleType],
         "bigfont.fnt", font::PRIMARY, 0, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new bitmapBorder(271, 25, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(665, 25, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(271, 158, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(665, 158, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(271, 291, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(665, 291, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        271, 25, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        665, 25, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        271, 158, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        665, 158, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        271, 291, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        665, 291, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
     if (use8) {
-        Widgets.push_back(new bitmapBorder(271, 424, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
-        Widgets.push_back(new bitmapBorder(665, 424, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            271, 424, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            665, 424, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
     } else
-        Widgets.push_back(new bitmapBorder(467, 424, 23, 121, -1, "TPCaInfo.pcx",
-                                       widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            467, 424, 23, 121, NO_WIDGET_ID, "TPCaInfo.pcx", widget::BITMAP_BORDER));
 
     int townType = gpTownManager->currTown->townType;
     strcpy(gText, g_fortCreatureBackgroundNames[townType + 1]);
 
-    Widgets.push_back(new bitmapBorder(169, 26, 100, 120, -1, gText, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(563, 26, 100, 120, -1, gText, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(169, 159, 100, 120, -1, gText, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(563, 159, 100, 120, -1, gText, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(169, 292, 100, 120, -1, gText, widget::BITMAP_BORDER));
-    Widgets.push_back(new bitmapBorder(563, 292, 100, 120, -1, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        169, 26, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        563, 26, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        169, 159, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        563, 159, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        169, 292, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
+    Widgets.push_back(new bitmapBorder(
+        563, 292, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
     if (use8) {
-        Widgets.push_back(new bitmapBorder(169, 425, 100, 120, -1, gText, widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            169, 425, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
         strcpy(gText, g_fortCreatureBackgroundNames[
                    gpGame->get_creature_alignment(
                        gpTownManager->currTown->summoningType) + 1]);
-        Widgets.push_back(new bitmapBorder(563, 425, 100, 120, -1, gText, widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            563, 425, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
     } else
-        Widgets.push_back(new bitmapBorder(365, 425, 100, 120, -1, gText, widget::BITMAP_BORDER));
+        Widgets.push_back(new bitmapBorder(
+            365, 425, 100, 120, NO_WIDGET_ID, gText, widget::BITMAP_BORDER));
 
     Widgets.push_back(new textWidget(14, 115, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x9, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 115, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0xa, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID + 1, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 248, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0xb, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID + 2, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 248, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0xc, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID + 3, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 381, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0xd, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID + 4, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 381, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0xe, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_BUILDING_NAME_ID + 5, font::CENTER_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(14, 514, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0xf, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_BUILDING_NAME_ID + 6, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(408, 514, 150, 20,
             GetBuildingName(eTownDungeon, const_portal_of_summoning), "smalfont.fnt",
-            font::PRIMARY, 0x10, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_BUILDING_NAME_ID + ROW_SUMMONING_OFFSET,
+            font::CENTER_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(210, 514, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0xf, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_BUILDING_NAME_ID + 6, font::CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(14, 133, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x21, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 133, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x22, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID + 1, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 266, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x23, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID + 2, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 266, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x24, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID + 3, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 399, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x25, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID + 4, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 399, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x26, font::CENTER_JUSTIFIED));
+        font::PRIMARY, ROW_AVAILABLE_ID + 5, font::CENTER_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(14, 532, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x27, font::CENTER_JUSTIFIED));
+            font::PRIMARY, ROW_AVAILABLE_ID + 6, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(408, 532, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x28, font::CENTER_JUSTIFIED));
+            font::PRIMARY, ROW_AVAILABLE_ID + ROW_SUMMONING_OFFSET,
+            font::CENTER_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(210, 532, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x27, font::CENTER_JUSTIFIED));
+            font::PRIMARY, ROW_AVAILABLE_ID + 6, font::CENTER_JUSTIFIED));
 
     strcpy(gText, townBuildingSpriteNames[townType]);
 
-    Widgets.push_back(new iconWidget(14, 43, 150, 70, 1, gText));
-    Widgets.push_back(new iconWidget(408, 43, 150, 70, 2, gText));
-    Widgets.push_back(new iconWidget(14, 176, 150, 70, 3, gText));
-    Widgets.push_back(new iconWidget(408, 176, 150, 70, 4, gText));
-    Widgets.push_back(new iconWidget(14, 309, 150, 70, 5, gText));
-    Widgets.push_back(new iconWidget(408, 309, 150, 70, 6, gText));
+    Widgets.push_back(new iconWidget(
+        14, 43, 150, 70, FORT_BUILDING_ICON_ID, gText));
+    Widgets.push_back(new iconWidget(
+        408, 43, 150, 70, FORT_BUILDING_ICON_ID + 1, gText));
+    Widgets.push_back(new iconWidget(
+        14, 176, 150, 70, FORT_BUILDING_ICON_ID + 2, gText));
+    Widgets.push_back(new iconWidget(
+        408, 176, 150, 70, FORT_BUILDING_ICON_ID + 3, gText));
+    Widgets.push_back(new iconWidget(
+        14, 309, 150, 70, FORT_BUILDING_ICON_ID + 4, gText));
+    Widgets.push_back(new iconWidget(
+        408, 309, 150, 70, FORT_BUILDING_ICON_ID + 5, gText));
     if (use8) {
-        Widgets.push_back(new iconWidget(14, 442, 150, 70, 7, gText));
-        Widgets.push_back(new iconWidget(408, 442, 150, 70, 8, gText, const_portal_of_summoning));
+        Widgets.push_back(new iconWidget(
+            14, 442, 150, 70, FORT_BUILDING_ICON_ID + 6, gText));
+        Widgets.push_back(new iconWidget(
+            408, 442, 150, 70, FORT_BUILDING_ICON_ID + ROW_SUMMONING_OFFSET,
+            gText, const_portal_of_summoning));
     } else
-        Widgets.push_back(new iconWidget(210, 442, 150, 70, 7, gText));
+        Widgets.push_back(new iconWidget(
+            210, 442, 150, 70, FORT_BUILDING_ICON_ID + 6, gText));
 
-    SpriteWidget[0] = new iconWidget(169, 26, 99, 119, -1,
+    SpriteWidget[0] = new iconWidget(169, 26, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[0]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-    SpriteWidget[1] = new iconWidget(563, 26, 99, 119, -1,
+    SpriteWidget[1] = new iconWidget(563, 26, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[1]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-    SpriteWidget[2] = new iconWidget(169, 159, 99, 119, -1,
+    SpriteWidget[2] = new iconWidget(169, 159, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[2]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-    SpriteWidget[3] = new iconWidget(563, 159, 99, 119, -1,
+    SpriteWidget[3] = new iconWidget(563, 159, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[3]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-    SpriteWidget[4] = new iconWidget(169, 292, 99, 119, -1,
+    SpriteWidget[4] = new iconWidget(169, 292, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[4]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-    SpriteWidget[5] = new iconWidget(563, 292, 99, 119, -1,
+    SpriteWidget[5] = new iconWidget(563, 292, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[5]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
     if (use8) {
-        SpriteWidget[6] = new iconWidget(169, 425, 99, 119, -1,
+        SpriteWidget[6] = new iconWidget(169, 425, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
-        SpriteWidget[ROW_SUMMONING_OFFSET] = new iconWidget(563, 425, 99, 119, -1,
+        SpriteWidget[ROW_SUMMONING_OFFSET] = new iconWidget(563, 425, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[
                      gpTownManager->currTown->summoningType].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
         Widgets.push_back(SpriteWidget[ROW_SUMMONING_OFFSET]);
     } else
-        SpriteWidget[6] = new iconWidget(365, 425, 99, 119, -1,
+        SpriteWidget[6] = new iconWidget(365, 425, 99, 119, NO_WIDGET_ID,
                                      akCreatureTypeTraits[gDwellingType[townType][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, cs_wait, false, 0, widget::ICON_WIDGET_CREATURE);
 
@@ -6147,289 +6186,365 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(SpriteWidget[i]);
 
     Widgets.push_back(new textWidget(14, 24, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x19, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 24, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x1a, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID + 1, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 157, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x1b, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID + 2, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 157, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x1c, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID + 3, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(14, 290, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x1d, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID + 4, font::CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(408, 290, 150, 20, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x1e, font::CENTER_JUSTIFIED));
+        font::PRIMARY, FORT_CREATURE_NAME_ID + 5, font::CENTER_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(14, 423, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x1f, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_CREATURE_NAME_ID + 6, font::CENTER_JUSTIFIED));
         Widgets.push_back(new textWidget(408, 423, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x20, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_CREATURE_NAME_ID + ROW_SUMMONING_OFFSET,
+            font::CENTER_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(210, 423, 150, 20, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x1f, font::CENTER_JUSTIFIED));
+            font::PRIMARY, FORT_CREATURE_NAME_ID + 6, font::CENTER_JUSTIFIED));
 
-    Widgets.push_back(new border(10, 22, 386, 126, 0x11, widget::BORDER));
-    Widgets.push_back(new border(404, 22, 386, 126, 0x12, widget::BORDER));
-    Widgets.push_back(new border(10, 155, 386, 126, 0x13, widget::BORDER));
-    Widgets.push_back(new border(404, 155, 386, 126, 0x14, widget::BORDER));
-    Widgets.push_back(new border(10, 288, 386, 126, 0x15, widget::BORDER));
-    Widgets.push_back(new border(404, 288, 386, 126, 0x16, widget::BORDER));
+    Widgets.push_back(new border(
+        10, 22, 386, 126, ROW_FRAME_ID, widget::BORDER));
+    Widgets.push_back(new border(
+        404, 22, 386, 126, ROW_FRAME_ID + 1, widget::BORDER));
+    Widgets.push_back(new border(
+        10, 155, 386, 126, ROW_FRAME_ID + 2, widget::BORDER));
+    Widgets.push_back(new border(
+        404, 155, 386, 126, ROW_FRAME_ID + 3, widget::BORDER));
+    Widgets.push_back(new border(
+        10, 288, 386, 126, ROW_FRAME_ID + 4, widget::BORDER));
+    Widgets.push_back(new border(
+        404, 288, 386, 126, ROW_FRAME_ID + 5, widget::BORDER));
     if (use8) {
-        Widgets.push_back(new border(10, 421, 386, 126, 0x17, widget::BORDER));
-        Widgets.push_back(new border(404, 421, 386, 126, 0x18, widget::BORDER));
+        Widgets.push_back(new border(
+            10, 421, 386, 126, ROW_FRAME_ID + 6, widget::BORDER));
+        Widgets.push_back(new border(
+            404, 421, 386, 126, ROW_FRAME_ID + ROW_SUMMONING_OFFSET, widget::BORDER));
     } else
-        Widgets.push_back(new border(206, 421, 386, 126, 0x17, widget::BORDER));
+        Widgets.push_back(new border(
+            206, 421, 386, 126, ROW_FRAME_ID + 6, widget::BORDER));
 
     Widgets.push_back(new textWidget(300, 26, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x29, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 26, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2a, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 159, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2b, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 159, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2c, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 292, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2d, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 292, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x2e, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_ATTACK_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 425, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x2f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_ATTACK_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 425, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x30, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_ATTACK_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 425, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x2f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_ATTACK_ID + 6, font::RIGHT_JUSTIFIED));
 
     Widgets.push_back(new textWidget(300, 46, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x31, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 46, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x32, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 179, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x33, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 179, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x34, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 312, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x35, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 312, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x36, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_DEFENSE_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 445, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x37, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_DEFENSE_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 445, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x38, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_DEFENSE_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 445, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x37, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_DEFENSE_ID + 6, font::RIGHT_JUSTIFIED));
 
     Widgets.push_back(new textWidget(300, 67, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x69, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 67, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6a, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 200, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6b, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 200, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6c, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 333, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6d, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 333, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x6e, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, ROW_DAMAGE_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 466, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x6f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, ROW_DAMAGE_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 466, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x70, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, ROW_DAMAGE_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 466, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x6f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, ROW_DAMAGE_ID + 6, font::RIGHT_JUSTIFIED));
 
     Widgets.push_back(new textWidget(300, 87, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x71, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 87, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x72, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 220, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x73, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 220, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x74, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 353, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x75, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 353, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x76, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_HEALTH_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 486, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x77, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_HEALTH_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 486, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x78, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_HEALTH_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 486, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x77, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_HEALTH_ID + 6, font::RIGHT_JUSTIFIED));
 
     Widgets.push_back(new textWidget(300, 108, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x79, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 108, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7a, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 241, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7b, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 241, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7c, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 374, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7d, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 374, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x7e, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_SPEED_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 507, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x7f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_SPEED_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 507, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x80, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_SPEED_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 507, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x7f, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_SPEED_ID + 6, font::RIGHT_JUSTIFIED));
 
     Widgets.push_back(new textWidget(300, 128, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x81, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 128, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x82, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID + 1, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 261, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x83, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID + 2, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 261, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x84, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID + 3, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(300, 394, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x85, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID + 4, font::RIGHT_JUSTIFIED));
     Widgets.push_back(new textWidget(694, 394, 91, 30, NULL, "smalfont.fnt",
-        font::PRIMARY, 0x86, font::RIGHT_JUSTIFIED));
+        font::PRIMARY, FORT_GROWTH_ID + 5, font::RIGHT_JUSTIFIED));
     if (use8) {
         Widgets.push_back(new textWidget(300, 527, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x87, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_GROWTH_ID + 6, font::RIGHT_JUSTIFIED));
         Widgets.push_back(new textWidget(694, 527, 91, 30, "0", "smalfont.fnt",
-            font::PRIMARY, 0x88, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_GROWTH_ID + ROW_SUMMONING_OFFSET,
+            font::RIGHT_JUSTIFIED));
     } else
         Widgets.push_back(new textWidget(496, 527, 91, 30, NULL, "smalfont.fnt",
-            font::PRIMARY, 0x87, font::RIGHT_JUSTIFIED));
+            font::PRIMARY, FORT_GROWTH_ID + 6, font::RIGHT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 26, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x39, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 26, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x3a, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 159, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x3b, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 159, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x3c, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 292, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x3d, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 292, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x3e, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 26, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 26, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 159, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 159, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 292, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 292, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_ATTACK_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 425, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x3f, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 425, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x40, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 425, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_ATTACK_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 425, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_ATTACK_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 425, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x3f, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 425, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_ATTACK_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_ATTACK_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 46, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x41, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 46, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x42, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 179, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x43, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 179, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x44, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 312, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x45, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 312, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x46, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 46, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 46, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 179, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 179, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 312, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 312, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_DEFENSE_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 445, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x47, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 445, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x48, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 445, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_DEFENSE_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 445, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_DEFENSE_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 445, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x47, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 445, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_DEFENSE_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_DEFENSE_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 67, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x49, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 67, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x4a, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 200, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x4b, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 200, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x4c, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 333, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x4d, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 333, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-        font::PRIMARY, 0x4e, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 67, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 67, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 200, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 200, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 333, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 333, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+        font::PRIMARY, ROW_DAMAGE_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 466, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-            font::PRIMARY, 0x4f, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 466, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-            font::PRIMARY, 0x50, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 466, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+            font::PRIMARY, ROW_DAMAGE_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 466, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+            font::PRIMARY, ROW_DAMAGE_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 466, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
-            font::PRIMARY, 0x4f, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 466, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_DAMAGE], "smalfont.fnt",
+            font::PRIMARY, ROW_DAMAGE_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 87, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x51, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 87, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x52, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 220, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x53, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 220, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x54, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 353, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x55, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 353, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-        font::PRIMARY, 0x56, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 87, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 87, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 220, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 220, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 353, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 353, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+        font::PRIMARY, ROW_HEALTH_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 486, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-            font::PRIMARY, 0x57, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 486, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-            font::PRIMARY, 0x58, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 486, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+            font::PRIMARY, ROW_HEALTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 486, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+            font::PRIMARY, ROW_HEALTH_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 486, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
-            font::PRIMARY, 0x57, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 486, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_HEALTH], "smalfont.fnt",
+            font::PRIMARY, ROW_HEALTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 108, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x59, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 108, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x5a, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 241, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x5b, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 241, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x5c, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 374, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x5d, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 374, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-        font::PRIMARY, 0x5e, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 108, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 108, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 241, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 241, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 374, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 374, 91, 30,
+        (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+        font::PRIMARY, ROW_SPEED_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 507, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-            font::PRIMARY, 0x5f, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 507, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-            font::PRIMARY, 0x60, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 507, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+            font::PRIMARY, ROW_SPEED_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 507, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+            font::PRIMARY, ROW_SPEED_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 507, 91, 30, (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
-            font::PRIMARY, 0x5f, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 507, 91, 30,
+            (*GameText)[GENERAL_TEXT_VIEW_ARMY_SPEED], "smalfont.fnt",
+            font::PRIMARY, ROW_SPEED_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
-    Widgets.push_back(new textWidget(300, 128, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x61, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 128, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x62, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 261, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x63, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 261, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x64, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(300, 394, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x65, font::LEFT_JUSTIFIED));
-    Widgets.push_back(new textWidget(694, 394, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-        font::PRIMARY, 0x66, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 128, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 128, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID + 1, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 261, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID + 2, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 261, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID + 3, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(300, 394, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID + 4, font::LEFT_JUSTIFIED));
+    Widgets.push_back(new textWidget(694, 394, 91, 30,
+        (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+        font::PRIMARY, ROW_GROWTH_LABEL_ID + 5, font::LEFT_JUSTIFIED));
     if (use8) {
-        Widgets.push_back(new textWidget(300, 527, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x67, font::LEFT_JUSTIFIED));
-        Widgets.push_back(new textWidget(694, 527, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x68, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(300, 527, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_GROWTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(694, 527, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_GROWTH_LABEL_ID + ROW_SUMMONING_OFFSET,
+            font::LEFT_JUSTIFIED));
     } else
-        Widgets.push_back(new textWidget(496, 527, 91, 30, (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
-            font::PRIMARY, 0x67, font::LEFT_JUSTIFIED));
+        Widgets.push_back(new textWidget(496, 527, 91, 30,
+            (*GameText)[GENERAL_TEXT_TOWN_GROWTH_LABEL], "smalfont.fnt",
+            font::PRIMARY, ROW_GROWTH_LABEL_ID + 6, font::LEFT_JUSTIFIED));
 
     Widgets.push_back(new bitmapBorder(
         3, 555, 741, 18, ROLLOVER_BACK_ID, "TStatBar.pcx", widget::BITMAP_BORDER));
@@ -6716,18 +6831,18 @@ int TCastleWindow::WindowHandler(message& msg)
 // Summoning adds an eighth slot with a population and no growth.
 void townManager::SetupWell(TCastleWindow* wellWin)
 {
-    const short BUILDING_ICON_ID = 1;
-    const short BUILDING_NAME_ID = 9;
+    const short BUILDING_ICON_ID = FORT_BUILDING_ICON_ID;
+    const short BUILDING_NAME_ID = FORT_BUILDING_NAME_ID;
     // Never read. This window sets text and icons but leaves the borders alone.
     const short CREATURE_ID = TCastleWindow::ROW_FRAME_ID;
-    const short CREATURE_NAME_ID = 0x19;
+    const short CREATURE_NAME_ID = FORT_CREATURE_NAME_ID;
     const short AVAILABLE_ID = TCastleWindow::ROW_AVAILABLE_ID;
-    const short ATTACK_ID = 0x29;
-    const short DEFENSE_ID = 0x31;
+    const short ATTACK_ID = FORT_ATTACK_ID;
+    const short DEFENSE_ID = FORT_DEFENSE_ID;
     const short DAMAGE_ID = TCastleWindow::ROW_DAMAGE_ID;
-    const short HEALTH_ID = 0x71;
-    const short SPEED_ID = 0x79;
-    const short GROWTH_ID = 0x81;
+    const short HEALTH_ID = FORT_HEALTH_ID;
+    const short SPEED_ID = FORT_SPEED_ID;
+    const short GROWTH_ID = FORT_GROWTH_ID;
     message msg;
 
     castleOpen = 1;
@@ -6970,7 +7085,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     columnX + flagPosX[groupSize - 1][i - startIndex],
                     category * ROW_HEIGHT + flagPosY[groupSize - 1][i - startIndex]
                         + FIRST_ROW_Y,
-                    RANK_FLAG_WIDTH, RANK_FLAG_HEIGHT, -1,
+                    RANK_FLAG_WIDTH, RANK_FLAG_HEIGHT, NO_WIDGET_ID,
                     "itgflags.def",
                     index[i]));
                 AddWidget(Widgets.back(), APPEND_PRIORITY);
@@ -7024,7 +7139,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 FIRST_COLUMN_X + i * COLUMN_WIDTH - 53 / 2, SKILL_ROW_Y, 53, 44,
                 (*GameText)[GENERAL_TEXT_PRIMARY_SKILL_ABBREVIATIONS],
                 "tiny.fnt",
-                font::PRIMARY, -1, font::LEFT_JUSTIFIED));
+                font::PRIMARY, NO_WIDGET_ID, font::LEFT_JUSTIFIED));
             AddWidget(Widgets.back(), APPEND_PRIORITY);
 
             sprintf(gText, "%d",
@@ -7067,7 +7182,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             FIRST_COLUMN_X + i * COLUMN_WIDTH - COLUMN_WIDTH / 2,
             PERSONALITY_ROW_Y, 66, 20, gText,
             "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED));
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED));
         AddWidget(Widgets.back(), APPEND_PRIORITY);
         if (iThievesGuilds < GUILDS_FOR_BEST_CREATURE)
             goto nextPlayer;

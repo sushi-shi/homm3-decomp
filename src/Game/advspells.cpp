@@ -326,7 +326,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         if (who->currMobility < 0)
             who->currMobility = 0;
         who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
-        advWindow->UpdateHeroLocator(-1, true, true);
+        advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
         Reseed();
         ++who->dWalkSpellsCast;
         return;
@@ -347,7 +347,7 @@ void advManager::TownGate(TSkillMastery level)
         TELEPORT_MOVE_COST, EXPERT_TELEPORT_MOVE_COST
     };
     hero* who = gpGame->GetCurrHero();
-    int selectedTown = -1;
+    int selectedTown = NO_TOWN_ID;
 
     if (who->currMobility < movement_cost[level]) {
         if (gpGame->IsLocalHuman(who->playerOwner)) {
@@ -391,7 +391,7 @@ void advManager::TownGate(TSkillMastery level)
         TGWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
     } else {
-        int closest_town = -1;
+        int closest_town = NO_TOWN_ID;
         int closest_distance_2 = (std::numeric_limits<int>::max)();
         type_point hero_loc = who->get_location();
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
@@ -409,7 +409,7 @@ void advManager::TownGate(TSkillMastery level)
         selectedTown = closest_town;
     }
 
-    if (selectedTown == -1)
+    if (selectedTown == NO_TOWN_ID)
         return;
 
     town* destination = gpGame->GetTown(selectedTown);
@@ -426,7 +426,7 @@ void advManager::TownGate(TSkillMastery level)
     who->currMobility -= movement_cost[level];
     who->currMobility = ::max(who->currMobility, 0);
     who->UseSpell(who->GetManaCost(eSpellPortal));
-    advWindow->UpdateHeroLocator(-1, true, true);
+    advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
             who, destination->get_location())) {
         CheckEndGame(END_GAME_FORCE_NONE);

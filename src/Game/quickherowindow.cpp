@@ -146,7 +146,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 11,
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 11,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 } else {
@@ -155,7 +156,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                                   << std::ends;
                     Widgets.push_back(new textWidget(
                         army_pos[displaySlot][0],
-                        army_pos[displaySlot][1] + 34, 32, 11,
+                        army_pos[displaySlot][1] + SMALL_STACK_COUNT_OFFSET,
+                        SMALL_STACK_ICON_SIZE, 11,
                         quantity_text.str(), "tiny.fnt", font::WHITE,
                         widgetId++, font::CENTER_JUSTIFIED));
                 }

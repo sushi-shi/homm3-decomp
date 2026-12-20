@@ -111,7 +111,7 @@ void TGameTypeWindow::DoModal()
 
 static int GameTypeWindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     bool exitFlag = false;
     bool redraw = false;
@@ -182,7 +182,7 @@ static int GameTypeWindowHandler(message& msg)
                         widget::WIDGET_HIGHLIGHTED);
             }
 
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 g_gameTypeDlg->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }

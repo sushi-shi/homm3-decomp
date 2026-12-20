@@ -139,7 +139,7 @@ type_university_window::type_university_window(
             skills[i].m_topBar->x, skills[i].m_topBar->y,
             skills[i].m_topBar->width, skills[i].m_topBar->height,
             akSSkillTraits[skills[i].m_skill].m_name, "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         Widgets.push_back(skills[i].m_textWidget);
         selection_widgets.push_back(skills[i].m_textWidget);
 
@@ -147,14 +147,14 @@ type_university_window::type_university_window(
             skills[i].m_bottomBar->x, skills[i].m_bottomBar->y,
             skills[i].m_bottomBar->width, skills[i].m_bottomBar->height,
             gSecondarySkillLevels[0], "smalfont.fnt",
-            font::PRIMARY, -1, font::CENTER_JUSTIFIED);
+            font::PRIMARY, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         Widgets.push_back(new_widget);
         selection_widgets.push_back(new_widget);
     }
 
     Widgets.push_back(new bitmapBorder(
         199, 312, BUTTON_BOX_WIDTH, BUTTON_BOX_HEIGHT,
-        -1, "box64x30.pcx", widget::BITMAP_BORDER));
+        NO_WIDGET_ID, "box64x30.pcx", widget::BITMAP_BORDER));
     selection_widgets.push_back(Widgets.back());
 
     type_func_button* button = new type_func_button(
@@ -215,7 +215,7 @@ type_university_window::type_university_window(
 
     Widgets.push_back(new bitmapBorder(
         147, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
-        -1, "box64x32.pcx", widget::BITMAP_BORDER));
+        NO_WIDGET_ID, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     purchase_button = new type_func_button(
@@ -226,7 +226,7 @@ type_university_window::type_university_window(
 
     Widgets.push_back(new bitmapBorder(
         251, 299, BUTTON_BOX_WIDTH, TALL_BUTTON_BOX_HEIGHT,
-        -1, "box64x32.pcx", widget::BITMAP_BORDER));
+        NO_WIDGET_ID, "box64x32.pcx", widget::BITMAP_BORDER));
     purchase_widgets.push_back(Widgets.back());
 
     button = new type_func_button(

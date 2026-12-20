@@ -40,6 +40,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
+    // These two-frame buttons show frame 1 at rest and frame 0 when pressed.
     Widgets.push_back(new button(246, 298, 100, 48,
         TMainMenu::LOAD_GAME_ID, "soload.def", 1, 0, false, KEYCODE_L));
     Widgets.push_back(new button(357, 298, 100, 48,
@@ -56,13 +57,16 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     // Each volume control has ten separate clickable icons.
     for (i = 0; i < VOLUME_STEPS; i++) {
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 359, 18, 36, i + MUSIC_VOLUME_0_ID, "syslb.def"));
+            29 + i * (VOLUME_STEP_WIDTH + 1), 359,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
+            i + MUSIC_VOLUME_0_ID, "syslb.def"));
     }
 
     for (i = 0; i < VOLUME_STEPS; i++) {
         Widgets.push_back(new iconWidget(
-            29 + i * 19, 425, 18, 36, i + EFFECTS_VOLUME_0_ID,
-            "syslb.def"));
+            29 + i * (VOLUME_STEP_WIDTH + 1), 425,
+            VOLUME_STEP_WIDTH, VOLUME_STEP_HEIGHT,
+            i + EFFECTS_VOLUME_0_ID, "syslb.def"));
     }
 
     Widgets.push_back(new button(28, 77, 46, 32,
@@ -92,66 +96,72 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     Widgets.push_back(new button(124, 276, 94, 32,
         VIDEO_QUALITY_LOW, "sysob13.def"));
 
-    Widgets.push_back(new iconWidget(246, 55, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 55, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         SHOW_PATH_ID, "sysopchk.def"));
-    Widgets.push_back(new iconWidget(246, 87, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 87, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         MOVE_REMINDER_ID, "sysopchk.def"));
-    Widgets.push_back(new iconWidget(246, 119, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 119, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         QUICK_COMBAT_ID, "sysopchk.def"));
-    Widgets.push_back(new iconWidget(246, 151, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 151, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         VIDEO_SUBTITLES_ID, "sysopchk.def"));
-    Widgets.push_back(new iconWidget(246, 183, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 183, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         TOWN_OUTLINES_ID, "sysopchk.def"));
-    Widgets.push_back(new iconWidget(246, 215, 32, 24,
+    Widgets.push_back(new iconWidget(
+        246, 215, OPTION_CHECK_WIDTH, OPTION_CHECK_HEIGHT,
         ANIMATE_SPELLBOOK_ID, "sysopchk.def"));
 
     Widgets.push_back(new textWidget(
         26, 19, 432, 28, (*GameText)[GENERAL_TEXT_SYSTEM_OPTIONS], "bigfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 56, 193, 20, (*GameText)[GENERAL_TEXT_HERO_SPEED], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 122, 193, 20, (*GameText)[GENERAL_TEXT_ENEMY_SPEED], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 188, 193, 20, (*GameText)[GENERAL_TEXT_MAP_SCROLL_SPEED], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 254, 193, 20, (*GameText)[GENERAL_TEXT_VIDEO_QUALITY], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 339, 193, 20, (*GameText)[GENERAL_TEXT_MUSIC_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         26, 406, 193, 20, (*GameText)[GENERAL_TEXT_EFFECTS_VOLUME], "medfont.fnt",
-        font::HEADING, -1,
+        font::HEADING, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     Widgets.push_back(new textWidget(
         282, 55, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_MOVE_PATH], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         282, 87, 182, 24, (*GameText)[GENERAL_TEXT_SHOW_HERO_REMINDER], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         282, 119, 182, 24, (*GameText)[GENERAL_TEXT_QUICK_COMBAT], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         282, 151, 182, 24, (*GameText)[GENERAL_TEXT_VIDEO_SUBTITLES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         282, 183, 182, 24, (*GameText)[GENERAL_TEXT_TOWN_BUILDING_OUTLINES], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         282, 215, 182, 24, (*GameText)[GENERAL_TEXT_SPELL_BOOK_ANIMATION], "medfont.fnt",
-        font::PRIMARY, -1, font::VERT_CENTER_JUSTIFIED));
+        font::PRIMARY, NO_WIDGET_ID, font::VERT_CENTER_JUSTIFIED));
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -287,7 +297,7 @@ void TSystemOptionsWindow::DoModal()
 // remembers that something changed during the entire dialog.
 int TSystemOptionsWindow::WindowHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;

@@ -552,7 +552,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 -MORALE_LUCK_LIMIT, currHero->GetLuck(NULL, false, true),
                 MORALE_LUCK_LIMIT);
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                246, row * g_rowHeight + 52, 30, 20,
+                246, row * g_rowHeight + 52,
+                SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
                 rowWidgetId + OVERVIEW_HERO_LUCK_ID,
                 "ILCK30.def", luck + MORALE_LUCK_NEUTRAL_FRAME);
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -565,7 +566,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 -MORALE_LUCK_LIMIT, currHero->GetMorale(NULL, false, true),
                 MORALE_LUCK_LIMIT);
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                246, row * g_rowHeight + 77, 30, 20,
+                246, row * g_rowHeight + 77,
+                SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
                 rowWidgetId + OVERVIEW_HERO_MORALE_ID,
                 "IMRL30.def", morale + MORALE_LUCK_NEUTRAL_FRAME);
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -607,7 +609,8 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             (iconWidgetDynamic + row * g_rowSlots)[curIcon] = new iconWidget(
-                398, row * g_rowHeight + 30, 32, 32,
+                398, row * g_rowHeight + 30,
+                SMALL_SPECIALTY_ICON_SIZE, SMALL_SPECIALTY_ICON_SIZE,
                 rowWidgetId + OVERVIEW_HERO_SPECIALTY_ID,
                 "un32.def", currHero->id);
             if (!(iconWidgetDynamic + row * g_rowSlots)[curIcon])
@@ -1702,7 +1705,7 @@ TOverviewWindow::TOverviewWindow()
             "FlagPort.def"));
         countWidget = new textWidget(
             739, i * 57 + 81, 50, 16, "",
-            "smalfont.fnt", font::PRIMARY, -1, font::RIGHT_JUSTIFIED);
+            "smalfont.fnt", font::PRIMARY, NO_WIDGET_ID, font::RIGHT_JUSTIFIED);
         m_flaggableCountWidgets.push_back(countWidget);
         Widgets.push_back(countWidget);
     }

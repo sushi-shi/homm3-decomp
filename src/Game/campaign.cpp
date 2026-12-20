@@ -14,7 +14,7 @@
 #include "winmgr.h"
 
 // Hovered plate ID, or -1 while the pointer is over the background.
-static int g_campaignSetHoverId = -1;
+static int g_campaignSetHoverId = NO_WIDGET_ID;
 
 // Only the Restoration of Erathia, custom campaign and exit buttons
 // have stored rectangles. The constructor places the others directly.
@@ -180,11 +180,11 @@ int t_campaign_type_window::handle_message(message& msg)
         int hovered = findWidget(msg.mouseX, msg.mouseY);
         if (hovered != g_campaignSetHoverId) {
             hoverChanged = true;
-            if (g_campaignSetHoverId != -1)
+            if (g_campaignSetHoverId != NO_WIDGET_ID)
                 GetWidget(g_campaignSetHoverId)
                     ->send_message(widget::WIDGET_CLEAR_STATUS,
                                  widget::WIDGET_HIGHLIGHTED);
-            if (hovered != -1)
+            if (hovered != NO_WIDGET_ID)
                 GetWidget(hovered)->send_message(widget::WIDGET_SET_STATUS,
                                                  widget::WIDGET_HIGHLIGHTED);
             g_campaignSetHoverId = hovered;

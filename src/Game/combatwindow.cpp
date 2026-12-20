@@ -110,7 +110,7 @@ public:
 
         activated = false;
         ::SendChat(chatString.c_str(), toWho);
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
 
         g_combatWindow->OnChatActivate(false);
@@ -119,7 +119,7 @@ public:
     virtual int OnEscape(message msg)
     {
         activated = false;
-        parentWindow->SetFocus(-1);
+        parentWindow->SetFocus(NO_WIDGET_ID);
         SetFocus(false);
         Draw();
 

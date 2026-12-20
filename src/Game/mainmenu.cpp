@@ -102,7 +102,7 @@ void TMainMenu::DoModal()
 // Only the Windows version formats the generic message.
 static int MainMenuHandler(message& msg)
 {
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
     bool done = false;
     bool updatePlease = false;
     static bool check_disk_space = true;
@@ -196,7 +196,7 @@ static int MainMenuHandler(message& msg)
                     w->send_message(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
-            if (hoverID != -1) {
+            if (hoverID != NO_WIDGET_ID) {
                 MainMenu->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }

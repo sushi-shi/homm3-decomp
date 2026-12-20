@@ -932,7 +932,7 @@ int hero::save(TAbstractFile* outfile)
 hero::hero()
 {
     id = eHeroNone;
-    playerOwner = -1;
+    playerOwner = NO_PLAYER;
     mapX = 0;
     mapY = 0;
     hero_class = eClassKnight;
@@ -975,7 +975,7 @@ void hero::initialize(short index)
     portrait = static_cast<unsigned char>(index);
     m_sex = traits.m_sex;
     TownSpecialGrantedMask.reset();
-    playerOwner = -1;
+    playerOwner = NO_PLAYER;
     facing = MAP_DIRECTION_EAST;
 
     strncpy(name, akHeroTraits[index].m_name, sizeof(name));
@@ -1003,8 +1003,8 @@ void hero::initialize(short index)
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
         heroArmy.armies[i] = eCreatureNone;
-    targetY = -1;
-    targetX = -1;
+    targetY = NO_HERO_TARGET;
+    targetX = NO_HERO_TARGET;
     Level = 1;
 
     mana = static_cast<short>(GetMaxMana());
@@ -1318,7 +1318,7 @@ void hero::UseSpell(int cost)
     mana = max(mana - cost, 0);
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
         gpCurPlayer->IsLocalHuman())
-        gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocator(CURRENT_HERO_LOCATOR);
 }
 
 void hero::AddSpell(int whichSpell)
@@ -1576,7 +1576,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
 
     if (bGameLoaded && !remote_move) {
         SendMapChange(&CMCDeadHero(id, get_location()));
-        gpGame->record_hide_hero(this, -1, wasTownGarrison);
+        gpGame->record_hide_hero(this, NO_PLAYER, wasTownGarrison);
     }
 
     int oldOwner = playerOwner;
@@ -1648,9 +1648,9 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
         }
     }
 
-    playerOwner = -1;
-    targetY = -1;
-    targetX = -1;
+    playerOwner = NO_PLAYER;
+    targetY = NO_HERO_TARGET;
+    targetX = NO_HERO_TARGET;
     if (!(flags & HERO_FLAG_FLED_TO_TAVERN)) {
         mana = static_cast<short>(GetMaxMana());
         maxMobility = currMobility = GetMobility();
@@ -1858,7 +1858,7 @@ void hero::CheckLevel()
             // Show the next mastery. The current level is already the
             // zero-based frame within the offered skill's group.
             if (iSSSkillChoice[0] == eSecSkillNone) {
-                TLevelUpWindow level_up_window(this, stat, -1, -1);
+                TLevelUpWindow level_up_window(this, stat);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = DIALOG_TIMEOUT_MS;
@@ -1867,7 +1867,7 @@ void hero::CheckLevel()
                 TLevelUpWindow level_up_window(
                     this, stat,
                     (iSSSkillChoice[0] + 1) * kNumMasteries
-                        + SSLevel[iSSSkillChoice[0]], -1);
+                        + SSLevel[iSSSkillChoice[0]]);
                 if (gpGame->IsMultiplayer() &&
                     g_turnDuration.IsExpired())
                     giDialogTimeout = DIALOG_TIMEOUT_MS;
@@ -2882,7 +2882,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case KEYCODE_LEFT_SHIFT:
         case KEYCODE_RIGHT_SHIFT:
-            gpWindowManager->lastHover = -1;
+            gpWindowManager->lastHover = NO_WIDGET_ID;
             gpInputManager->ForceMouseMove();
         }
     }
@@ -2890,13 +2890,13 @@ int THeroScreenWindow::WindowHandler(message& msg)
         switch (msg.codeX) {
         case KEYCODE_LEFT_SHIFT:
         case KEYCODE_RIGHT_SHIFT:
-            gpWindowManager->lastHover = -1;
+            gpWindowManager->lastHover = NO_WIDGET_ID;
             gpInputManager->ForceMouseMove();
         }
     }
 
     if (msg.id == MESSAGE_WIDGET) {
-        gpWindowManager->lastHover = -1;
+        gpWindowManager->lastHover = NO_WIDGET_ID;
 
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
@@ -3082,7 +3082,7 @@ int THeroScreenWindow::WindowHandler(message& msg)
                     g_currentHero->HeroScreenUpdate();
                 }
                 if (!rightMouse) {
-                    gpWindowManager->lastHover = -1;
+                    gpWindowManager->lastHover = NO_WIDGET_ID;
                     UpdateHeroScreenStatusBar(msg);
                 }
                 break;
@@ -3520,6 +3520,8 @@ THeroScreenWindow::THeroScreenWindow()
         476, 357, artSize, artSize, BACKPACK_SLOT_3_ID, "artifact.def"));
     Widgets.push_back(new iconWidget(
         522, 357, artSize, artSize, BACKPACK_SLOT_4_ID, "artifact.def"));
+    // The morale and luck sprites are 42 by 38. Their hit areas use
+    // the same 44-pixel squares as the specialty icon.
     Widgets.push_back(new iconWidget(
         182, 184, 44, 44, MORALE_ID, "imrlb.def"));
     Widgets.push_back(new iconWidget(
@@ -3860,7 +3862,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = OWNER_CREST_ID;
     // The neutral crest follows the player colors.
-    msg.extra = g_currentHero->playerOwner == -1
+    msg.extra = g_currentHero->playerOwner == NO_PLAYER
         ? kNumPlayers : g_currentHero->playerOwner;
     BroadcastMessage(msg);
 
@@ -4855,7 +4857,7 @@ int hero::GetMobility(bool sea_movement) const
     if (sea_movement) {
         mobility = GetNavigationFactor();
 
-        if (playerOwner != -1)
+        if (playerOwner != NO_PLAYER)
             mobility += move_constants.m_lighthouseBonus *
                         gpGame->MineTypesOwned(playerOwner, mine::MINE_TYPE_LIGHTHOUSE);
 
@@ -5113,7 +5115,7 @@ boat* hero::find_summonable_boat() const
          candidate != gpGame->boatPool.end(); candidate++) {
         if (candidate->allocated && !candidate->occupied
             && (candidate->playerOwner == giCurPlayer
-                || candidate->playerOwner == -1)) {
+                || candidate->playerOwner == NO_PLAYER)) {
             distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (result && distance > closestDistance)
                 continue;

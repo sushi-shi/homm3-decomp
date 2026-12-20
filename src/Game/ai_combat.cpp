@@ -1261,7 +1261,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         value = 0;
 
     if (defending_hero || defending_town) {
-        short defenderPlayer = -1;
+        short defenderPlayer = NO_PLAYER;
         if (defending_hero)
             defenderPlayer = defending_hero->playerOwner;
         if (defending_town)

@@ -147,7 +147,8 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         kSwapRolloverPrimaryIcon3, "pskil32.def", ePriSkillKnowledge));
 
     Widgets.push_back(new iconWidget(
-        67, 45, 32, 32, kSwapRolloverSpecialtyLeft, "un32.def"));
+        67, 45, SMALL_SPECIALTY_ICON_SIZE, SMALL_SPECIALTY_ICON_SIZE,
+        kSwapRolloverSpecialtyLeft, "un32.def"));
     Widgets.push_back(new iconWidget(
         103, 45, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
         kSwapRolloverExperienceLeft, "pskil32.def", PRIMARY_ICON_EXPERIENCE));
@@ -155,9 +156,11 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         139, 45, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
         kSwapRolloverSpellPointsLeft, "pskil32.def", PRIMARY_ICON_MANA));
     Widgets.push_back(new iconWidget(
-        176, 45, 30, 20, kSwapRolloverMoraleLeft, "imrl30.def"));
+        176, 45, SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
+        kSwapRolloverMoraleLeft, "imrl30.def"));
     Widgets.push_back(new iconWidget(
-        212, 45, 30, 20, kSwapRolloverLuckLeft, "ilck30.def"));
+        212, 45, SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
+        kSwapRolloverLuckLeft, "ilck30.def"));
 
     Widgets.push_back(new textWidget(
         330, 27, 46, 20, NULL, "smalfont.fnt",
@@ -195,7 +198,8 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         "hsbtns5.def"));
 
     Widgets.push_back(new iconWidget(
-        558, 45, 32, 32, kSwapRolloverSpecialtyRight, "un32.def"));
+        558, 45, SMALL_SPECIALTY_ICON_SIZE, SMALL_SPECIALTY_ICON_SIZE,
+        kSwapRolloverSpecialtyRight, "un32.def"));
     Widgets.push_back(new iconWidget(
         593, 45, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
         kSwapRolloverExperienceRight, "pskil32.def", PRIMARY_ICON_EXPERIENCE));
@@ -203,9 +207,11 @@ TSwapWindow::TSwapWindow(hero* heroes[])
         629, 45, SMALL_PRIMARY_ICON_SIZE, SMALL_PRIMARY_ICON_SIZE,
         kSwapRolloverSpellPointsRight, "pskil32.def", PRIMARY_ICON_MANA));
     Widgets.push_back(new iconWidget(
-        666, 45, 30, 20, kSwapRolloverMoraleRight, "imrl30.def"));
+        666, 45, SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
+        kSwapRolloverMoraleRight, "imrl30.def"));
     Widgets.push_back(new iconWidget(
-        702, 45, 30, 20, kSwapRolloverLuckRight, "ilck30.def"));
+        702, 45, SMALL_MORALE_LUCK_WIDTH, SMALL_MORALE_LUCK_HEIGHT,
+        kSwapRolloverLuckRight, "ilck30.def"));
 
     Widgets.push_back(new textWidget(
         424, 26, 46, 20, NULL, "smalfont.fnt",

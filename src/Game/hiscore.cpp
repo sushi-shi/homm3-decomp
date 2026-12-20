@@ -333,11 +333,11 @@ public:
         header1 = new textWidget(
             13, 13, 205, 100, (*GameText)[GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT],
             "smalfont.fnt",
-            font::WHITE, -1, font::CENTER_JUSTIFIED);
+            font::WHITE, NO_WIDGET_ID, font::CENTER_JUSTIFIED);
         Widgets.push_back(field1);
         Widgets.push_back(header1);
         Widgets.push_back(new button(
-            84, 143, 64, 32, OKAY_ID,
+            84, 143, DIALOG_BUTTON_WIDTH, TALL_BUTTON_HEIGHT, OKAY_ID,
             "mubchck.def",
             button::eButtonNormal, button::eButtonSelected, false, KEYCODE_ENTER));
 
@@ -752,7 +752,7 @@ static int HighScoreWindowHandler(message& msg)
 {
     // Never read. The hover
     // ID starts at -1 and is never updated.
-    static int lastIMHoverID = -1;
+    static int lastIMHoverID = NO_WIDGET_ID;
 
     bool endDialog = false;
     PollSound();

@@ -46,7 +46,8 @@ bool army::ValidFlight(int destIndex, bool bLiteralTest) const
     if (!combatManager::ValidHex(destIndex))
         return false;
 
-    if (bLiteralTest || groupToAttack == -1 || indexToAttack == -1) {
+    if (bLiteralTest || groupToAttack == NO_COMBAT_STACK
+            || indexToAttack == NO_COMBAT_STACK) {
         if (combatManager::get_distance(gridIndex, destIndex) > GetSpeed()
                 && !gpCombatManager->InPlacementPhase)
             return false;

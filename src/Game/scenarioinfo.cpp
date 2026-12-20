@@ -370,11 +370,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
     Widgets.push_back(new textWidget(
         55, 18, 334, 59, (*GameText)[GENERAL_TEXT_SCENARIO_INFORMATION], "bigfont.fnt",
-        font::HEADING_HIGHLIGHT, -1,
+        font::HEADING_HIGHLIGHT, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
     Widgets.push_back(new textWidget(
         253, 550, 134, 18, TurnDurations[gpGame->sSetup.turnDuration],
-        "smalfont.fnt", font::WHITE, -1,
+        "smalfont.fnt", font::WHITE, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     // Skip inactive slots without leaving gaps. The display row sets
@@ -425,7 +425,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     }
 
     iconWidget* conditionIcon = new iconWidget(
-        417, 302, 32, 24, -1, "scnrvict.def");
+        417, 302, 32, 24, NO_WIDGET_ID, "scnrvict.def");
     if (vc->Type >= 0)
         conditionIcon->SetIconFrame(vc->Type);
     else
@@ -433,7 +433,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(conditionIcon);
 
     conditionIcon = new iconWidget(
-        417, 359, 32, 24, -1, "scnrloss.def");
+        417, 359, 32, 24, NO_WIDGET_ID, "scnrloss.def");
     if (lc->Type >= 0)
         conditionIcon->SetIconFrame(lc->Type);
     else

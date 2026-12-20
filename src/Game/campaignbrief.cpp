@@ -269,7 +269,7 @@ void TCampaignBrief::AddBonusIcons()
     Widgets.push_back(new textWidget(
         680, 425, 90, 30, (*GameText)[GENERAL_TEXT_DIFFICULTY_LEVEL],
         "medfont.fnt",
-        font::WHITE, -1,
+        font::WHITE, NO_WIDGET_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED));
 
     if (g_campaignBriefViewFromGame) {
@@ -510,7 +510,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                         "CBRESTB.DEF",
                         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_R));
         Widgets.push_back(new button(
-                        705, 214, 64, 30, VIDEO_ID,
+                        705, 214, DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT, VIDEO_ID,
                         "CBVIDEB.DEF",
                         button::eButtonNormal, button::eButtonSelected, false, KEYCODE_V));
     } else {
@@ -709,8 +709,8 @@ int TCampaignBrief::message_handler(message& msg)
 {
     // Never read. The two
     // hover IDs are initialized but the handler never consults them.
-    static int lastIzHoverID = -1;
-    static int lastIMHoverID = -1;
+    static int lastIzHoverID = NO_WIDGET_ID;
+    static int lastIMHoverID = NO_WIDGET_ID;
     static int flashLeft = 0;
     static unsigned long flashTime;
     // Unused. X and q.

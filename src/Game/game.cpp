@@ -163,7 +163,7 @@ bool InitializeRandomTavernText()
 // Start with the hero's normal traits and no map placement.
 void HeroExtra::initialize(THeroID heroId)
 {
-    Owner = -1;
+    Owner = NO_PLAYER;
     id = heroId;
     m_mapIdentifier = 0;
     location = NO_MAP_LOCATION;
@@ -183,12 +183,13 @@ void HeroExtra::initialize(THeroID heroId)
 }
 
 generator::generator()
-    : genClass(-1), genType(-1), mapX(-1), mapY(-1), mapZ(-1), playerOwner(-1)
+    : genClass(-1), genType(-1), mapX(-1), mapY(-1), mapZ(-1),
+      playerOwner(NO_PLAYER)
 {
     // Redundant.
-    // The initializer list already sets playerOwner to -1.
-    playerOwner = -1;
-    town_id = -1;
+    // The initializer list already leaves the dwelling unowned.
+    playerOwner = NO_PLAYER;
+    town_id = NO_TOWN_ID;
     for (short i = 0; i < GENERATOR_CREATURE_SLOTS; i++) {
         type[i] = eCreatureNone;
         population[i] = 0;
@@ -324,8 +325,8 @@ void generator::Initialize(long new_owner)
         count = GENERATOR_CREATURE_SLOTS;
     }
 
-    town_id = -1;
-    playerOwner = -1;
+    town_id = NO_TOWN_ID;
+    playerOwner = NO_PLAYER;
     while (count--) {
         type[count] = types[count];
     }
@@ -456,7 +457,7 @@ void game::calculate_production()
 
     for (i = 0; i < kNumHeroes; ++i) {
         const hero& currHero = heroPool[i];
-        if (currHero.playerOwner == -1)
+        if (currHero.playerOwner == NO_PLAYER)
             continue;
         if (currHero.heroArmy.get_creature_total(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currHero.playerOwner] = 1;
@@ -903,7 +904,7 @@ void playerData::Init()
     int hc;
     for (hc = 0; hc < HERO_SLOT_COUNT; ++hc)
         heroes[hc] = eHeroNone;
-    memset(towns, -1, sizeof(towns));
+    memset(towns, NO_TOWN_ID, sizeof(towns));
     isLocal = false;
     isHuman = false;
     quickCombat = 0;
@@ -1335,7 +1336,7 @@ int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
 
 int playerData::FindHero(int id) const
 {
-    if (id != -1) {
+    if (id != eHeroNone) {
         for (int i = 0; i < numHeroes; i++) {
             if (id == heroes[i])
                 return i;
@@ -1346,7 +1347,7 @@ int playerData::FindHero(int id) const
 
 int playerData::FindTown(int id) const
 {
-    if (id != -1) {
+    if (id != NO_TOWN_ID) {
         for (int i = 0; i < numTowns; i++) {
             if (id == towns[i])
                 return i;
@@ -1380,14 +1381,14 @@ int playerData::NextTown()
     // Retail bug: This uses the acting player's selection even when
     // looking through a different player's towns.
     if (numTowns <= 0)
-        return -1;
-    if (gpGame->GetCurrTownId() == -1)
+        return NO_TOWN_ID;
+    if (gpGame->GetCurrTownId() == NO_TOWN_ID)
         return towns[0];
     for (int i = 0; i < numTowns; i++) {
         if (gpGame->GetCurrTownId() == towns[i])
             return towns[(i + 1) % numTowns];
     }
-    return -1;
+    return NO_TOWN_ID;
 }
 
 bool playerData::HasMobileHero()
@@ -1868,7 +1869,7 @@ int game::GetTownId(int x, int y, int z)
         if (townPool[i].mapX == x && townPool[i].mapY == y && townPool[i].mapZ == z)
             return i;
     }
-    return -1;
+    return NO_TOWN_ID;
 }
 
 // Never called.
@@ -2424,7 +2425,7 @@ int game::Load(TAbstractFile* infile)
     if (saved.get_version() >= SAVE_FORMAT_GRAIL_FINDER) {
         iWhichPlayerFoundGrail = read_char(infile);
     } else {
-        iWhichPlayerFoundGrail = -1;
+        iWhichPlayerFoundGrail = NO_PLAYER;
     }
 
     if (saved.get_version() >= SAVE_FORMAT_FULL_ARTIFACT_TABLES) {
@@ -2937,7 +2938,7 @@ void game::SetupOrigData()
     int i;
 
     bDefeatedAllPlayers = false;
-    iWhichPlayerFoundGrail = -1;
+    iWhichPlayerFoundGrail = NO_PLAYER;
     difficultyRating = 1;
     giMonthType = g_monthEffectNormal;
     giMonthTypeExtra = 0;
@@ -3248,7 +3249,7 @@ void game::ValidateVictoryLossConditions(bool check_map_locations)
         }
         if (numHumanTeams > 1
             || IsComputerTeam(GetTeam(this_town->playerOwner))
-            || this_town->playerOwner == -1)
+            || this_town->playerOwner == NO_PLAYER)
             sMapHeader.m_lossCondition.Type = eLCNone;
     }
 }
@@ -3299,7 +3300,7 @@ void game::start_map(TAbstractFile& mapFile, THeroID* playerHeroFaces,
     for (i = 0; i < kNumPlayers; ++i) {
         player[i].color = static_cast<signed char>(i);
         player[i].numTowns = 0;
-        player[i].currTown = -1;
+        player[i].currTown = NO_TOWN_ID;
         player[i].numHeroes = 0;
         player[i].currHero = eHeroNone;
     }
@@ -4369,9 +4370,9 @@ void game::RandomizeEvents()
                     {
                         // Force the ownership change so ClaimShipyard also
                         // adds the yard to the player's list.
-                        if (tempCell->shipyard_info.owner != -1) {
+                        if (tempCell->shipyard_info.owner != NO_PLAYER) {
                             int new_owner = tempCell->shipyard_info.owner;
-                            tempCell->shipyard_info.owner = -1;
+                            tempCell->shipyard_info.owner = NO_PLAYER;
                             ClaimShipyard(type_point(x, y, z), new_owner);
                         }
                     }
@@ -5237,7 +5238,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         return -1;
     m_victoryCondition.Type = char_buffer;
     m_victoryCondition.GameWon = false;
-    m_victoryCondition.playerWinner = -1;
+    m_victoryCondition.playerWinner = NO_PLAYER;
     if (char_buffer != eVCNone)
         readVictoryCondition(char_buffer, infile);
 
@@ -5271,7 +5272,7 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
         return -1;
     m_lossCondition.Type = char_buffer;
     m_lossCondition.GameLost = false;
-    m_lossCondition.playerLoser = -1;
+    m_lossCondition.playerLoser = NO_PLAYER;
     if (char_buffer != eLCNone)
         readLossCondition(char_buffer, infile);
 
@@ -5651,7 +5652,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     m_victoryCondition.Type = char_buffer;
     m_victoryCondition.GameWon = false;
-    m_victoryCondition.playerWinner = -1;
+    m_victoryCondition.playerWinner = NO_PLAYER;
     if (char_buffer != eVCNone)
         loadVictoryCondition(char_buffer, infile, saveVersion);
 
@@ -5660,7 +5661,7 @@ int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
         return -1;
     m_lossCondition.Type = char_buffer;
     m_lossCondition.GameLost = false;
-    m_lossCondition.playerLoser = -1;
+    m_lossCondition.playerLoser = NO_PLAYER;
     if (char_buffer != eLCNone)
         loadLossCondition(char_buffer, infile, saveVersion);
 
@@ -5775,7 +5776,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         }
     }
 
-    if (thisTown->playerOwner != -1) {
+    if (thisTown->playerOwner != NO_PLAYER) {
         if (IsComputerTeam(GetTeam(thisTown->playerOwner))
             && IsHumanTeam(GetTeam(newPlayerOwner)))
             thisTown->builtThisTurn = 0;
@@ -5787,7 +5788,7 @@ void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
 
     thisTown->get_army().Initialize();
-    if (thisTown->playerOwner != -1) {
+    if (thisTown->playerOwner != NO_PLAYER) {
         player[newPlayerOwner].towns[player[newPlayerOwner].numTowns] =
             static_cast<char>(townId);
         player[newPlayerOwner].numTowns++;
@@ -5833,7 +5834,7 @@ void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_typ
         record_claim_mine(mineId, newPlayerOwner);
 
     current_mine.playerOwner = newPlayerOwner;
-    if (newPlayerOwner != -1)
+    if (newPlayerOwner != NO_PLAYER)
         SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
 
@@ -5848,7 +5849,7 @@ void game::ClaimGenerator(int generatorId, int newPlayerOwner)
     SendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
 
     current_generator.set_owner(newPlayerOwner);
-    if (newPlayerOwner != -1) {
+    if (newPlayerOwner != NO_PLAYER) {
         type_point location(current_generator.mapX, current_generator.mapY,
                             current_generator.mapZ);
         SetVisibility(location.x, location.y, location.z,
@@ -5868,7 +5869,7 @@ void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
     SendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
 
     current_garrison.playerOwner = newPlayerOwner;
-    if (newPlayerOwner != -1)
+    if (newPlayerOwner != NO_PLAYER)
         SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
 }
@@ -6277,7 +6278,7 @@ void game::ResetAllPlayerVisibility()
 {
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
-        if (heroPool[i].playerOwner != -1) {
+        if (heroPool[i].playerOwner != NO_PLAYER) {
             SetVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
                           heroPool[i].playerOwner, heroPool[i].GetVisibility(), false);
         }
@@ -6290,7 +6291,7 @@ void game::ResetAllPlayerVisibility()
             range = WATCHTOWER_VISIBILITY_RADIUS;
         }
 
-        if (townPool[i].playerOwner != -1) {
+        if (townPool[i].playerOwner != NO_PLAYER) {
             SetVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
                           townPool[i].playerOwner, range, false);
             if (day == 1 && week == 1 && month == 1
@@ -6307,7 +6308,7 @@ void game::ResetAllPlayerVisibility()
     }
 
     for (i = 0; i < minePool.size(); ++i) {
-        if (minePool[i].playerOwner != -1) {
+        if (minePool[i].playerOwner != NO_PLAYER) {
             SetVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
                           minePool[i].playerOwner,
                           FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
@@ -6315,7 +6316,7 @@ void game::ResetAllPlayerVisibility()
     }
 
     for (i = 0; i < generatorPool.size(); ++i) {
-        if (generatorPool[i].get_owner() != -1) {
+        if (generatorPool[i].get_owner() != NO_PLAYER) {
             SetVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
                           generatorPool[i].mapZ, generatorPool[i].get_owner(),
                           FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
@@ -6323,7 +6324,7 @@ void game::ResetAllPlayerVisibility()
     }
 
     for (i = 0; i < garrisonPool.size(); ++i) {
-        if (garrisonPool[i].playerOwner != -1) {
+        if (garrisonPool[i].playerOwner != NO_PLAYER) {
             SetVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
                           garrisonPool[i].mapZ, garrisonPool[i].playerOwner,
                           FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
@@ -6335,7 +6336,7 @@ void game::ResetAllPlayerVisibility()
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* tempCell = gpGame->worldMap.cell(x, y, z);
                 if (tempCell->is_trigger && tempCell->type == SHIPYARD
-                    && tempCell->shipyard_info.owner != -1) {
+                    && tempCell->shipyard_info.owner != NO_PLAYER) {
                     SetVisibility(x, y, z,
                                   tempCell->shipyard_info.owner,
                                   FLAGGED_OBJECT_VISIBILITY_RADIUS, false);
