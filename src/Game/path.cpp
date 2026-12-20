@@ -51,7 +51,7 @@ unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetInde
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int wDummy;
     int dirs = Is(creatureDoubleWide)
-        ? COMBAT_DIRECTION_WIDE_LOWER + 1 : COMBAT_DIRECTION_COUNT;
+        ? COMBAT_DIRECTION_WIDE_COUNT : COMBAT_DIRECTION_COUNT;
     unsigned bit = 1;
     for (int i = 0; i < dirs; i++) {
         if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &wDummy))
@@ -154,11 +154,11 @@ long army::get_adjacent_hex(long hex, long direction) const
     if (Is(creatureDoubleWide)) {
         if (facing == FACING_LEFT) {
             if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                hex += OffsetToFront(-1);
+                hex += OffsetToFront();
         } else if ((direction >= COMBAT_DIRECTION_NORTHEAST
                     && direction <= COMBAT_DIRECTION_SOUTHEAST)
                    || direction >= COMBAT_DIRECTION_COUNT) {
-            hex += OffsetToFront(-1);
+            hex += OffsetToFront();
         }
     }
     return GetAdjacentCellIndex(hex, direction);
@@ -187,7 +187,7 @@ DC_LOC(469, 7)
 int OppositeDirection(int direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
-        return (direction + 3) % COMBAT_DIRECTION_COUNT;
+        return (direction + COMBAT_DIRECTION_COUNT / 2) % COMBAT_DIRECTION_COUNT;
     if (direction == COMBAT_DIRECTION_WIDE_UPPER)
         return COMBAT_DIRECTION_WIDE_LOWER;
     return COMBAT_DIRECTION_WIDE_UPPER;
@@ -203,7 +203,7 @@ int army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {
     if (!combatManager::ValidHex(currIndex)
         || !combatManager::ValidHex(destIndex))
-        return -1;
+        return COMBAT_DIRECTION_NONE;
 
     int currX = combatManager::GridX(currIndex);
     int currY = combatManager::GridY(currIndex);
@@ -405,5 +405,5 @@ int army::GetBestDirection(int currIndex, int destIndex, int currMask)
                 return COMBAT_DIRECTION_WIDE_UPPER;
         }
     }
-    return -1;
+    return COMBAT_DIRECTION_NONE;
 }

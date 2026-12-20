@@ -44,12 +44,17 @@ DATA(0x00660868) int giWalkingFrom = -1;
 DATA(0x0066086c) int giWalkingFrom2 = -1;
 DATA(0x00660870) int giWalkingTo = -1;
 DATA(0x00660874) int giWalkingTo2 = -1;
-// Walk around both halves of a double-wide creature in ring order.
-// The order lists the eight directions clockwise from 0, with 7 after
-// 2 and 6 after 5 (see get_clockwise); the index is its inverse, each
-// direction's place on that ring.
-DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 4, 5, 6, 7, 3 };
-DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_LOWER + 1] = { 0, 1, 2, 7, 3, 4, 5, 6 };
+// RingIndex gives a direction's position in the clockwise walk.
+// RingOrder maps that position back to a direction (see get_clockwise).
+DATA(0x00660878) long g_wideDirectionRingIndex[COMBAT_DIRECTION_WIDE_COUNT] = {
+    0, 1, 2, 4, 5, 6, 7, 3
+};
+DATA(0x00660898) long g_wideDirectionRingOrder[COMBAT_DIRECTION_WIDE_COUNT] = {
+    COMBAT_DIRECTION_NORTHEAST, COMBAT_DIRECTION_EAST,
+    COMBAT_DIRECTION_SOUTHEAST, COMBAT_DIRECTION_WIDE_LOWER,
+    COMBAT_DIRECTION_SOUTHWEST, COMBAT_DIRECTION_WEST,
+    COMBAT_DIRECTION_NORTHWEST, COMBAT_DIRECTION_WIDE_UPPER
+};
 DATA(0x00693858) int giWalkingYMod = 0;
 
 #ifdef min
@@ -251,11 +256,11 @@ void army::Init(int armyId, int newNumTroops, const hero* owner, int side,
         cell->partOfDouble = -1;
         if (Is(creatureDoubleWide)) {
             hexcell& back_cell =
-                gpCombatManager->cell[gridIndex + OffsetToFront(-1)];
+                gpCombatManager->cell[gridIndex + OffsetToFront()];
             back_cell.armyGroup = static_cast<signed char>(group);
             back_cell.armyIndex = static_cast<signed char>(index);
-            back_cell.partOfDouble = facing != 0;
-            cell->partOfDouble = facing == 0;
+            back_cell.partOfDouble = facing != FACING_LEFT;
+            cell->partOfDouble = facing == FACING_LEFT;
         }
         add_aura();
     }
@@ -668,7 +673,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         long drawY = y - OFFSET_Y;
         gpCombatManager->DrawCreature(
             stdIcon, currFrameType, currFrameIndex, ulx, drawY, NULL,
-            gridIndex, facing == 0, gGamePalette->Palette[iFrameColor]);
+            gridIndex, facing == FACING_LEFT, gGamePalette->Palette[iFrameColor]);
 
         if (palette_was_modified)
             memcpy(stdIcon->GetPalette(), save_palette.Palette, sizeof(save_palette.Palette));
@@ -694,7 +699,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             xoff += COMBAT_HEX_WIDTH;
             ++hex_off;
         }
-        long neighborIndex = gridIndex + (facing == 0 ? -hex_off : hex_off);
+        long neighborIndex = gridIndex + (facing == FACING_LEFT ? -hex_off : hex_off);
         if ((gpCombatManager->cell[neighborIndex].HasArmy()
              && !gpCombatManager->cell[neighborIndex].get_army()->IsMoving)
             || (gpCombatManager->cell[neighborIndex].attributes & hexcell::IS_BLOCKED)) {
@@ -703,7 +708,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         } else {
             xoff += sMonFrameInfo.iExtraNumTroopsXOffset;
         }
-        long numboxX = x + (facing == 0 ? -xoff : xoff);
+        long numboxX = x + (facing == FACING_LEFT ? -xoff : xoff);
         long numboxY = y + yoff;
         if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
@@ -754,7 +759,8 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             }
             gpCombatManager->DrawSpellEffect(
                 gpCombatManager->gCurLoadedSpellIcon,
-                gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,
+                gpCombatManager->gCurSpellEffectFrame, powX, powY,
+                facing == FACING_LEFT,
                 (akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                      .m_flags
                  & SPELL_EFFECT_ALPHA_BLEND)
@@ -952,8 +958,8 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     giWalkingTo = next_cell;
     giWalkingYMod = 0;
     if (Is(creatureDoubleWide)) {
-        giWalkingFrom2 = gridIndex + OffsetToFront(-1);
-        giWalkingTo2 = next_cell + OffsetToFront(-1);
+        giWalkingFrom2 = gridIndex + OffsetToFront();
+        giWalkingTo2 = next_cell + OffsetToFront();
     } else {
         giWalkingFrom2 = -1;
         giWalkingTo2 = -1;
@@ -1297,7 +1303,7 @@ long army::get_clockwise(long direction) const
 {
     if (Is(creatureDoubleWide)) {
         direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + 1) % 8;
+        direction = (direction + 1) % COMBAT_DIRECTION_WIDE_COUNT;
         return g_wideDirectionRingOrder[direction];
     }
     return (direction + 1) % COMBAT_DIRECTION_COUNT;
@@ -1310,10 +1316,11 @@ long army::get_counter_clockwise(long direction) const
 {
     if (Is(creatureDoubleWide)) {
         direction = g_wideDirectionRingIndex[direction];
-        direction = (direction + 7) % 8;
+        direction = (direction + COMBAT_DIRECTION_WIDE_COUNT - 1)
+                  % COMBAT_DIRECTION_WIDE_COUNT;
         return g_wideDirectionRingOrder[direction];
     }
-    return (direction + 5) % COMBAT_DIRECTION_COUNT;
+    return (direction + COMBAT_DIRECTION_COUNT - 1) % COMBAT_DIRECTION_COUNT;
 }
 
 // A set bit skips a direction. The caller collects the damage,
@@ -1328,7 +1335,7 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
 {
     army* first_target = NULL;
     bool mixedTypes = false;
-    for (int i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
+    for (int i = 0; i < COMBAT_DIRECTION_WIDE_COUNT; i++) {
         if (!(attackMask & (1 << i))) {
             long hex = get_adjacent_hex(i);
             if (gpCombatManager->ValidHex(hex)) {
@@ -1932,7 +1939,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
         }
         if (Is(creatureDoubleWide)) {
             const int next_cell = GetAdjacentCellIndex(gridIndex, direction)
-                                 + OffsetToFront(-1);
+                                 + OffsetToFront();
             if (gpSearchArray
                     ->is_moat(static_cast<short>(next_cell))) {
                 stop = i;
@@ -2054,7 +2061,7 @@ long army::get_adjusted_defense(const army* enemy,
     }
     if (gpCombatManager->bMoatOn) {
         int secondHex = Is(creatureDoubleWide)
-            ? gridIndex + OffsetToFront(-1) : -1;
+            ? gridIndex + OffsetToFront() : -1;
         if (gpCombatManager->IsInMoat(gridIndex, NULL)
             || gpCombatManager->IsInMoat(secondHex, NULL))
             defense -= 3;
@@ -2777,7 +2784,7 @@ void army::ProcessDeath(int bFadeElementals)
     int iGI2;
     hexcell* cell2;
     if (Is(creatureDoubleWide)) {
-        iGI2 = gridIndex + OffsetToFront(-1);
+        iGI2 = gridIndex + OffsetToFront();
         cell2 = &gpCombatManager->cell[iGI2];
     }
     if (LeavesNoBody()) {
@@ -3232,15 +3239,15 @@ long army::get_attack_direction(long our_hex, const army* enemy,
     long direction;
     long secondHex = enemy_hex;
     if (enemy->Is(creatureDoubleWide))
-        secondHex += enemy->OffsetToFront(-1);
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+        secondHex += enemy->OffsetToFront();
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
             continue;
         hex = get_adjacent_hex(our_hex, direction);
         if (hex == enemy_hex || hex == secondHex)
             return direction;
     }
-    return -1;
+    return COMBAT_DIRECTION_NONE;
 }
 
 VA(0x004458b0, 0x9D)
@@ -3253,7 +3260,7 @@ long army::get_attack_direction(long our_hex, const army* enemy) const
     long hex;
     long direction;
     long best = -1;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !Is(creatureDoubleWide))
             continue;
         hex = get_adjacent_hex(our_hex, direction);
@@ -3730,7 +3737,7 @@ int army::get_second_grid_index() const
 {
     if (!Is(creatureDoubleWide))
         return gridIndex;
-    return gridIndex + OffsetToFront(-1);
+    return gridIndex + OffsetToFront();
 }
 
 VA(0x004466c0, 0x5A)

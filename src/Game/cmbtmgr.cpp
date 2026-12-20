@@ -2124,7 +2124,7 @@ void combatManager::KeepAttack(int iTowerPos)
             DrawFrame(true, true, false, ATTACK_PERIOD, true, true);
         }
     }
-    archer->Facing = 0;
+    archer->Facing = FACING_LEFT;
     archer->Sequence = cs_wait;
     archer->Frame = 0;
     DrawFrame(true, false, false, 0, true, false);
@@ -2547,7 +2547,7 @@ void combatManager::InitializeArchers()
         mainBuilding.Missile = ResourceManager::GetSprite(info.MissileName);
         mainBuilding.X = info.MainBuildingX;
         mainBuilding.Y = info.MainBuildingY;
-        mainBuilding.Facing = 0;
+        mainBuilding.Facing = FACING_LEFT;
         mainBuilding.Sequence = cs_wait;
         mainBuilding.Frame = 0;
 
@@ -2558,7 +2558,7 @@ void combatManager::InitializeArchers()
             lowerTower.Missile = ResourceManager::GetSprite(info.MissileName);
             lowerTower.X = info.LowerTowerX;
             lowerTower.Y = info.LowerTowerY;
-            lowerTower.Facing = 0;
+            lowerTower.Facing = FACING_LEFT;
             lowerTower.Sequence = cs_wait;
             lowerTower.Frame = 0;
 
@@ -2568,7 +2568,7 @@ void combatManager::InitializeArchers()
             upperTower.Missile = ResourceManager::GetSprite(info.MissileName);
             upperTower.X = info.UpperTowerX;
             upperTower.Y = info.UpperTowerY;
-            upperTower.Facing = 0;
+            upperTower.Facing = FACING_LEFT;
             upperTower.Sequence = cs_wait;
             upperTower.Frame = 0;
         }
@@ -2614,8 +2614,8 @@ void combatManager::MakeCreaturesVanish()
                 cell[stack.gridIndex].armyGroup = -1;
                 cell[stack.gridIndex].armyIndex = -1;
                 if (stack.sMonInfo.attributes & creatureDoubleWide) {
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyGroup = -1;
-                    cell[stack.gridIndex + stack.OffsetToFront(-1)].armyIndex = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyGroup = -1;
+                    cell[stack.gridIndex + stack.OffsetToFront()].armyIndex = -1;
                 }
             }
         }
@@ -2645,7 +2645,7 @@ bool combatManager::should_lower_door(army* this_army, long hex) const
         return true;
     if (!this_army->Is(creatureDoubleWide))
         return false;
-    long second = hex + this_army->OffsetToFront(-1);
+    long second = hex + this_army->OffsetToFront();
     if (second == DOOR_GRIDINDEX || second == COMBAT_HEX_GATE_MOAT
             || second == COMBAT_HEX_OUTER_MOAT)
         return true;
@@ -3139,7 +3139,7 @@ void combatManager::RemoveArmyFromGrid(const army& a)
     cell[a.gridIndex].armyGroup = -1;
     cell[a.gridIndex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        int hex = a.gridIndex + a.OffsetToFront(-1);
+        int hex = a.gridIndex + a.OffsetToFront();
         cell[hex].armyIndex = -1;
         cell[hex].armyGroup = -1;
         cell[hex].partOfDouble = -1;
@@ -3156,11 +3156,11 @@ void combatManager::PlaceArmyInGrid(const army& a, int hex)
     cell[hex].armyIndex = static_cast<signed char>(a.index);
     cell[hex].partOfDouble = -1;
     if (a.Is(creatureDoubleWide)) {
-        cell[hex].partOfDouble = a.facing == 0 ? 1 : 0;
-        int front_cell = hex + a.OffsetToFront(-1);
+        cell[hex].partOfDouble = a.facing == FACING_LEFT ? 1 : 0;
+        int front_cell = hex + a.OffsetToFront();
         cell[front_cell].armyGroup = static_cast<signed char>(a.group);
         cell[front_cell].armyIndex = static_cast<signed char>(a.index);
-        cell[front_cell].partOfDouble = a.facing != 0 ? 1 : 0;
+        cell[front_cell].partOfDouble = a.facing != FACING_LEFT ? 1 : 0;
     }
 }
 
@@ -3594,7 +3594,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
                                 int* missile_frame)
 {
     const SMonFrameInfo& sMonFrameInfo = gMonFrameInfo[army_type];
-    if (!facing)
+    if (facing == FACING_LEFT)
         *start_x = x - sMonFrameInfo.iMissileOffset[1][0];
     else
         *start_x = x + sMonFrameInfo.iMissileOffset[1][0];
@@ -3649,7 +3649,7 @@ void combatManager::GetMissileStartingPosition(int army_type, int x, int y, int 
         offset = 2;
     }
 
-    if (!facing)
+    if (facing == FACING_LEFT)
         *start_x = x - sMonFrameInfo.iMissileOffset[offset][0];
     else
         *start_x = x + sMonFrameInfo.iMissileOffset[offset][0];

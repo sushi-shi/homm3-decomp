@@ -273,8 +273,6 @@ src/Game/ai.cpp	bound	5	*get_AI_target_time() > 5*	a combat-AI horizon in turns 
 src/Game/monframeinfo.cpp	dimension	150	static SMonFrameInfo g_monFrameInfoTable[[]150];	one animation record per creature row (150 = kNumCreatureTypes plus the five war machines; retail extent 150 * 0x54)
 src/Game/creaturetype.cpp	dimension	150	*[[]150]*	one row per creature type including the five war machines (150; kNumCreatureTypes stops at the war machines); retail data
 src/Game/command.cpp	bound	4	*index < 4*	the four wall or tower targets the catapult command weighs (local walls[4], towers[4])
-src/Game/command.cpp	bound	3	if (targetIndex >= 2 && targetIndex <= 3)	the attack-angle indices that aim upward (combat geometry)
-src/Game/command.cpp	bound	6	if (distance > 6)	the six hex directions: an angle distance wraps past six
 src/Game/command.cpp	bound	3	*turn_number >= 3)) {	the computer's placement-phase turn limit (tactics)
 src/Game/command.cpp	bound	30	&& turn_number > 30)	the quick-combat round limit before auto-resolve
 src/Game/command.cpp	bound	51	*iFidgetFrequency > 51*	the fidget-frequency floor below which a stack never fidgets (animation tuning)
@@ -425,8 +423,6 @@ src/Game/viewarmywindow.cpp	size	3	MEMSET_LOCAL(Influence, -1, sizeof(Influence)
 include/Game/viewarmywindow.h	dimension	3	int [ID]*[[]3];	the three spell effects the view-army window lists (retail layout)
 include/Game/advmgr_objects.h	dimension	4	extern TCreatureType gCreatureGenerator4Types[[]][[]4];	a level-4 generator's four creature slots
 include/Game/army.h	dimension	3	signed char chance_to_inflict_damage[[]3];*	the three damage-chance columns of a ballistics row (BALLIST.TXT)
-include/Game/army.h	bound	[35]	if (direction >= 3 && direction <= 5)	the three left-facing hex directions (3..5 of COMBAT_DIRECTION_COUNT)
-include/Game/army.h	bound	3	*direction >= 3)*	the three left-facing hex directions (3..5 of COMBAT_DIRECTION_COUNT)
 include/Game/campaignmap.h	dimension	21	extern TCampaignMapTraits::TRegionTraits* const aaCampaignMapRegionTraits[[]21];	the campaign map table's length (one row per campaign ordinal through CAMPAIGN_CUSTOM; no count enumerator)
 include/Game/campaignwindow.h	dimension	2[01]	*[[]2[01]];	the campaign window's per-campaign tables (21 ordinals through CAMPAIGN_CUSTOM, 20 previews and file names); retail data
 include/Game/savegame.h	dimension	21	unsigned char bCampaignCompleted[[]21];	one flag per campaign ordinal through CAMPAIGN_CUSTOM (save layout)

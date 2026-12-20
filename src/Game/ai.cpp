@@ -732,7 +732,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
     } else {
         bestDanger = enemy_attacks[hex];
         if (current_army->Is(creatureDoubleWide)) {
-            second_hex = hex + current_army->OffsetToFront(-1);
+            second_hex = hex + current_army->OffsetToFront();
             bestDanger = min(bestDanger, enemy_attacks[second_hex]);
         }
         start_danger = bestDanger;
@@ -763,7 +763,7 @@ bool combatManager::move_toward(const army* current_army, long target_hex, const
         pathHex = gpSearchArray->get_hex(hex);
         if (pathHex->flight_cost == 0) {
             if (current_army->Is(creatureDoubleWide))
-                second_hex = hex + current_army->OffsetToFront(-1);
+                second_hex = hex + current_army->OffsetToFront();
             else
                 second_hex = hex;
             if (!((((step + 1) <= minimum_move && committed) || consider_waiting)
@@ -942,7 +942,7 @@ void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attac
         if (area_effect == 0 && meleeValue == 0)
             continue;
         if (friendly->Is(creatureDoubleWide))
-            direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+            direction = COMBAT_DIRECTION_WIDE_COUNT;
         else
             direction = COMBAT_DIRECTION_COUNT;
         while (direction-- > 0) {
@@ -1000,13 +1000,13 @@ static void find_attack_hexes(const army* our_army, const army* enemy, const sea
     result.clear();
     long sides;
     if (our_army->Is(creatureDoubleWide))
-        sides = COMBAT_DIRECTION_WIDE_LOWER + 1;
+        sides = COMBAT_DIRECTION_WIDE_COUNT;
     else
         sides = COMBAT_DIRECTION_COUNT;
     find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
                       enemy->GetSpeed(), search_array, result);
     if (enemy->Is(creatureDoubleWide)) {
-        long secondHex = our_army->gridIndex - enemy->OffsetToFront(-1);
+        long secondHex = our_army->gridIndex - enemy->OffsetToFront();
         if (enemy->facing == FACING_LEFT)
             find_attack_hexes(our_army, secondHex, 0, 3, enemy->GetSpeed(),
                               search_array, result);
@@ -1054,7 +1054,7 @@ void combatManager::mark_multiheaded_enemy(const army* our_army, const army* ene
             directions = enemy->get_multi_head_directions(
                     hex, allied_army, allied_army->gridIndex);
             if (enemy->Is(creatureDoubleWide))
-                direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+                direction = COMBAT_DIRECTION_WIDE_COUNT;
             else
                 direction = COMBAT_DIRECTION_COUNT;
             while (direction-- > 0) {
@@ -1189,7 +1189,7 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
 
     open_hexes = 0;
     best_hex = -1;
-    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
+    for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !client->Is(creatureDoubleWide))
             continue;
         hex = client->get_adjacent_hex(direction);
@@ -1208,7 +1208,7 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
             travelTime = search_array->get_travel_time(current_army, hex);
         if (current_army->Is(creatureDoubleWide)
                 && client->is_adjacent(
-                    hex + current_army->OffsetToFront(-1)))
+                    hex + current_army->OffsetToFront()))
             hexesCovered = 2;
         else
             hexesCovered = 1;
@@ -1335,7 +1335,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
         danger = enemy_attacks[hex];
         if (our_army->Is(creatureDoubleWide))
             danger = min(danger,
-                         enemy_attacks[hex + our_army->OffsetToFront(-1)]);
+                         enemy_attacks[hex + our_army->OffsetToFront()]);
         if (danger < worst_danger)
             continue;
         if (danger == worst_danger && best_distance < pathHex->cost)
@@ -1897,7 +1897,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
             if (gpSearchArray->get_hex(bestHex)->visited
                 && !IsInMoat(bestHex, NULL)
                 && (!current_army->Is(creatureDoubleWide)
-                    || !IsInMoat(bestHex + current_army->OffsetToFront(-1), NULL)))
+                    || !IsInMoat(bestHex + current_army->OffsetToFront(), NULL)))
                 break;
             bestHex--;
         }
@@ -1996,7 +1996,7 @@ void combatManager::place_shooter(const army* current_army)
         if (!pathHex->visited)
             continue;
         value = 0;
-        for (dir = 0; dir < COMBAT_DIRECTION_WIDE_LOWER + 1; dir++) {
+        for (dir = 0; dir < COMBAT_DIRECTION_WIDE_COUNT; dir++) {
             if (dir >= COMBAT_DIRECTION_COUNT && !current_army->Is(creatureDoubleWide))
                 continue;
             adjacent = current_army->get_adjacent_hex(new_hex, dir);
@@ -2172,7 +2172,7 @@ void combatManager::simulate_melee_attack(army* current_army, long hex,
     if (current_army->Is(creatureMultiHeaded)) {
         long directions = current_army->get_multi_head_directions(hex, target,
                                                                   enemy_hex);
-        long direction = COMBAT_DIRECTION_WIDE_LOWER + 1;
+        long direction = COMBAT_DIRECTION_WIDE_COUNT;
         long hit = 0;
         long adjacent;
         while (direction-- > 0) {

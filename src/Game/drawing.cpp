@@ -514,7 +514,7 @@ void combatManager::SetupGridForArmy(const army* thisArmy)
             iCurDrawGridShade[i] = 1;
         } else if (thisArmy->Is(creatureDoubleWide)
                    && i == thisArmy->gridIndex
-                       + thisArmy->OffsetToFront(-1)) {
+                       + thisArmy->OffsetToFront()) {
             iCurDrawGridShade[i] = 1;
         } else if (current.bValidMove || current.front_move) {
             if (current.HasArmy()) {
@@ -1112,7 +1112,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 
                         if (archer->Sprite) {
                             int drawX;
-                            if (!archer->Facing) {
+                            if (archer->Facing == FACING_LEFT) {
                                 drawX = archer->X
                                         - (archer->Sprite->GetWidth()
                                            - army::OFFSET_X);
@@ -1134,7 +1134,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                             DrawArcher(
                                 archer->Sprite, archer->Sequence, archer->Frame,
                                 drawX, drawY, NULL,
-                                !archer->Facing,
+                                archer->Facing == FACING_LEFT,
                                 archer->Sequence == cs_wait
                                     && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
                                     && currArmyIndex == archer->m_armySlot);
@@ -1231,7 +1231,7 @@ void combatManager::DrawOccupant(int index, int iDrawPriority,
             DrawMoatOverlay(index);
 
         if (occupant->Is(creatureDoubleWide)) {
-            int front = index + occupant->OffsetToFront(-1);
+            int front = index + occupant->OffsetToFront();
             if (front == moatCell[row]
                     || (moatIsWide && front == moat2Cell[row]))
                 DrawMoatOverlay(front);
@@ -1660,7 +1660,7 @@ void combatManager::ComputeMaxExtent()
             SaveBiggestExtent = true;
             ComputeExtentOnly = 1;
             int drawX;
-            if (!archer.Facing) {
+            if (archer.Facing == FACING_LEFT) {
                 drawX = archer.X
                         - (archer.Sprite->GetWidth() - army::OFFSET_X);
                 if (akCreatureTypeTraits[archer.type].attributes
@@ -1679,7 +1679,7 @@ void combatManager::ComputeMaxExtent()
             int drawY = archer.Y - army::OFFSET_Y;
             DrawArcher(archer.Sprite, archer.Sequence, archer.Frame,
                        drawX, drawY, NULL,
-                       !archer.Facing, false);
+                       archer.Facing == FACING_LEFT, false);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
         }

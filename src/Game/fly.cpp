@@ -127,7 +127,7 @@ int army::Fly(int destIndex)
     }
 
     if (Is(creatureDoubleWide) && turn)
-        destIndex += OffsetToFront(-1);
+        destIndex += OffsetToFront();
 
     SetupAnimation();
     if (turn)
@@ -252,7 +252,7 @@ int army::Teleport(int destIndex)
         turn = false;
 
     if (Is(creatureDoubleWide) && turn)
-        destIndex += OffsetToFront(-1);
+        destIndex += OffsetToFront();
 
     SetupAnimation();
     if (turn)

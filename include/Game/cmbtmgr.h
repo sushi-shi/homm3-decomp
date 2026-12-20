@@ -154,14 +154,12 @@ enum type_combat_cursor {
     const_select_tower_info = 22
 };
 
-// Each direction has two possible approaches. SetCombatDirections
-// handles the first and last angles of each half separately.
+// Two mouse sectors share each neighboring hex. The halves start at
+// the top and bottom of the target and run clockwise (see SetCombatDirections).
 enum ECombatAttackAngle {
-    COMBAT_ATTACK_ANGLE_0 = 0,
-    COMBAT_ATTACK_ANGLE_5 = 5,
-    COMBAT_ATTACK_ANGLE_6 = 6,
-    COMBAT_ATTACK_ANGLE_11 = 11,
-    COMBAT_ATTACK_ANGLE_COUNT = 12
+    COMBAT_ATTACK_ANGLE_COUNT = 2 * COMBAT_DIRECTION_COUNT,
+    COMBAT_ATTACK_HALF_TURN = COMBAT_ATTACK_ANGLE_COUNT / 2,
+    COMBAT_ATTACK_QUARTER_TURN = COMBAT_ATTACK_ANGLE_COUNT / 4
 };
 
 // A Citadel adds the keep and a Castle adds the two towers.
