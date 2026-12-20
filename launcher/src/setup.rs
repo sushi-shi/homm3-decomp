@@ -24,7 +24,7 @@ pub struct Setup {
 }
 
 impl Setup {
-    pub fn new(settings: &mut Settings, found: Discovery) -> Self {
+    pub fn new(store: &Storage, settings: &mut Settings, found: Discovery) -> Self {
         choose_if_empty(&mut settings.game, &found.games);
         choose_if_empty(&mut settings.assets, &found.assets);
         let mut setup = Self {
@@ -36,7 +36,7 @@ impl Setup {
             #[cfg(not(windows))]
             wine: String::new(),
         };
-        setup.refresh(settings);
+        setup.refresh(store, settings);
         setup
     }
 
@@ -49,9 +49,9 @@ impl Setup {
         }
     }
 
-    pub fn refresh(&mut self, settings: &Settings) {
+    pub fn refresh(&mut self, store: &Storage, settings: &Settings) {
         self.undo(settings);
-        self.report = launch::inspect(settings);
+        self.report = launch::inspect(store, settings);
         self.catalog = if self.report.pack.is_file() {
             Catalog::read(&self.report.pack).unwrap_or_else(|reason| {
                 self.report.problems.push(reason);
@@ -82,6 +82,11 @@ impl Setup {
 
     pub fn issues(&self, entries: &Selection) -> Vec<String> {
         let mut issues = self.report.problems.clone();
+        if !entries.is_empty()
+            && let Some(error) = &self.report.resource_error
+        {
+            issues.push(error.clone());
+        }
         if !self.catalog.scripts.is_empty() {
             issues.extend(self.catalog.check(entries, &self.report.installed));
         }

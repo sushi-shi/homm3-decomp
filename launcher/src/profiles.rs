@@ -145,6 +145,7 @@ impl Settings {
 
 pub struct Storage {
     root: PathBuf,
+    resource_override: Option<PathBuf>,
     // Settings writes and Play must not race another launcher instance.
     _lock: File,
 }
@@ -170,10 +171,21 @@ fn home() -> Option<PathBuf> {
 impl Storage {
     pub fn open() -> Result<Self, String> {
         let root = home().ok_or("Set H3ERA_HOME to a writable folder for profiles and saves.")?;
-        Self::at(root)
+        let resources = env::var_os("H3ERA_RESOURCES")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from);
+        Self::with_resources(root, resources)
     }
 
+    #[cfg(test)]
     pub(super) fn at(root: PathBuf) -> Result<Self, String> {
+        Self::with_resources(root, None)
+    }
+
+    pub(super) fn with_resources(
+        root: PathBuf,
+        resource_override: Option<PathBuf>,
+    ) -> Result<Self, String> {
         if !root.is_absolute() {
             return Err("H3ERA_HOME must be an absolute path.".into());
         }
@@ -190,11 +202,32 @@ impl Storage {
             fs::TryLockError::WouldBlock => "Another launcher is using these profiles.".to_owned(),
             fs::TryLockError::Error(e) => format!("Cannot lock {} ({e}).", root.display()),
         })?;
-        Ok(Self { root, _lock: lock })
+        Ok(Self {
+            root,
+            resource_override,
+            _lock: lock,
+        })
     }
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    // The installer can populate this shared folder after first launch.
+    // Recheck an explicit override on every scan so a disconnected drive
+    // can't silently switch the user's mods back to the default location.
+    pub fn resources(&self) -> Result<PathBuf, String> {
+        match &self.resource_override {
+            None => Ok(self.root.join("resources")),
+            Some(path) if !path.is_absolute() => {
+                Err("H3ERA_RESOURCES must be an absolute path.".into())
+            }
+            Some(path) if !path.is_dir() => Err(format!(
+                "H3ERA_RESOURCES does not point to a readable folder. {}",
+                path.display()
+            )),
+            Some(path) => Ok(path.clone()),
+        }
     }
 
     pub fn profile_dir(&self, profile: &Profile) -> PathBuf {

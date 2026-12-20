@@ -93,13 +93,114 @@ fn discovery_and_preflight_handle_mixed_case_and_mod_roots() {
         fs::copy(data.join("H3BITMAP.LOD"), wog.join("HmM35Wog.pac")).unwrap();
         fs::copy(data.join("H3SPRITE.LOD"), data.join("ERA SCRIPTS.PAC")).unwrap();
         fs::write(data.join("TarnumWS.pcx"), []).unwrap();
-        let report = inspect(s);
+        let report = inspect(storage, s);
         assert!(report.problems.is_empty(), "{:?}", report.problems);
         assert!(report.warnings.is_empty());
         assert_eq!(report.pack, s.game.join("era.pack"));
         assert_eq!(report.installed, [Asset::Wog, Asset::EraScripts]);
         fs::write(data.join("TarnumWL.pcx"), []).unwrap();
-        assert!(inspect(s).installed.contains(&Asset::Chronicles));
+        assert!(inspect(storage, s).installed.contains(&Asset::Chronicles));
+    });
+}
+
+// Make a single-entry PAC from the generated archive. Mounted roots can
+// point at a read-only Nix store path or a folder installed beside profiles.
+fn resource_pac(settings: &Settings, root: &Path, file: &str) {
+    let path = root.join(file);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::copy(settings.assets.join("dAta/H3BITMAP.LOD"), path).unwrap();
+}
+
+fn child_resources(launch: &Command) -> Option<&std::ffi::OsStr> {
+    launch
+        .get_envs()
+        .find(|(name, _)| *name == "H3ERA_RESOURCES")
+        .expect("the child must never inherit an unmapped resource path")
+        .1
+}
+
+#[test]
+fn existing_install_takes_priority_over_shared_resources() {
+    fixture(|storage, s| {
+        let root = storage.resources().unwrap();
+        assert_eq!(root, storage.root().join("resources"));
+        assert!(!root.exists());
+        resource_pac(s, &root, "Mods/WoG/Data/hmm35wog.pac");
+        resource_pac(s, &root, "Mods/Era scripts/dAtA/ERA Scripts.pac");
+        let report = inspect(storage, s);
+        assert!(report.problems.is_empty(), "{:?}", report.problems);
+        assert_eq!(report.installed, [Asset::Wog, Asset::EraScripts]);
+        assert!(!s.assets.join("Mods").exists());
+
+        let local = s.assets.join("Mods/WoG/Data");
+        fs::create_dir_all(&local).unwrap();
+        fs::write(local.join("hmm35wog.pac"), b"broken").unwrap();
+        let report = inspect(storage, s);
+        assert_eq!(report.installed, [Asset::EraScripts]);
+        assert!(report.warnings[0].contains("hmm35wog.pac"));
+        resource_pac(s, &s.assets, "dAta/HMM35WOG.PAC");
+        assert_eq!(
+            inspect(storage, s).installed,
+            [Asset::Wog, Asset::EraScripts]
+        );
+        s.assets.clear();
+        let preview = inspect(storage, s);
+        assert!(!preview.problems.is_empty());
+        assert_eq!(preview.installed, [Asset::Wog, Asset::EraScripts]);
+    });
+}
+
+#[test]
+fn resource_override_is_rechecked_before_play_and_cleared_for_vanilla() {
+    fixture(|storage, s| {
+        let custom = storage.root().join("Mount with spaces");
+        let store =
+            Storage::with_resources(storage.root().join("other"), Some(custom.clone())).unwrap();
+        resource_pac(
+            s,
+            &store.root().join("resources"),
+            "Mods/WoG/Data/hmm35wog.pac",
+        );
+        assert!(inspect(&store, s).resource_error.is_some());
+        assert!(inspect(&store, s).installed.is_empty());
+        resource_pac(s, &custom, "Mods/ERA Scripts/Data/ERA Scripts.pac");
+        assert_eq!(inspect(&store, s).installed, [Asset::EraScripts]);
+        let vanilla = prepare_command(&store, s, "").unwrap();
+        assert_eq!(child_resources(&vanilla), None);
+        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        let cfg = "quick_savings 1\n";
+        let launch = prepare_command(&store, s, cfg).unwrap();
+        let path = windows_folder(&custom, 187).unwrap();
+        assert_eq!(child_resources(&launch), Some(std::ffi::OsStr::new(&path)));
+        fs::rename(&custom, storage.root().join("offline")).unwrap();
+        assert!(
+            prepare_command(&store, s, cfg)
+                .unwrap_err()
+                .contains("H3ERA_RESOURCES")
+        );
+        s.select(0).unwrap();
+        assert_eq!(
+            child_resources(&prepare_command(&store, s, "").unwrap()),
+            None
+        );
+    });
+}
+
+#[test]
+fn invalid_resource_paths_cannot_write_a_mod_profile() {
+    fixture(|storage, s| {
+        s.add("Quick", vec![("quick_savings".into(), 1)]).unwrap();
+        let long = storage.root().join("x".repeat(178));
+        fs::create_dir_all(&long).unwrap();
+        for path in [PathBuf::from("relative"), long] {
+            let store = Storage::with_resources(storage.root().join("other"), Some(path)).unwrap();
+            let issue = inspect(&store, s).resource_error.unwrap();
+            assert_eq!(
+                prepare_command(&store, s, "quick_savings 1\n").unwrap_err(),
+                issue
+            );
+            assert!(!store.profile_dir(s.current()).exists());
+        }
     });
 }
 
@@ -110,7 +211,7 @@ fn mixed_builds_produce_one_diagnostic_before_play() {
         let last = runtime.len() - 2;
         runtime[last] = b'2';
         fs::write(s.game.join("EraLuau.dll"), runtime).unwrap();
-        let issues = inspect(s).problems;
+        let issues = inspect(storage, s).problems;
         assert_eq!(issues.len(), 1);
         assert!(issues[0].contains("Script API versions differ"));
         assert!(prepare_command(storage, s, "").is_err());
@@ -120,13 +221,13 @@ fn mixed_builds_produce_one_diagnostic_before_play() {
 
 #[test]
 fn damaged_or_incomplete_install_reports_actionable_names() {
-    fixture(|_, s| {
+    fixture(|storage, s| {
         fs::write(s.game.join("h3era.Exe"), &pe(false)[..128]).unwrap();
         fs::write(s.game.join("EraLuau.dll"), pe(false)).unwrap();
         fs::remove_file(s.assets.join("MSS32.DLL")).unwrap();
         fs::remove_file(s.assets.join("dAta/VIDEO.VID")).unwrap();
         fs::write(s.assets.join("dAta/H3AB_BMP.LOD"), b"broken").unwrap();
-        let issues = inspect(s).problems.join("\n");
+        let issues = inspect(storage, s).problems.join("\n");
         for issue in [
             "update H3ERA.EXE",
             "EraLuau.dll",
@@ -215,13 +316,13 @@ fn wine_game_preflight() {
         // reader, with full script preflight but no graphics or codecs.
         s.wine.clear();
         let data = s.assets.join("dAta");
-        for file in ["hmm35wog.pac", "ERA Scripts.pac"] {
-            fs::copy(data.join("H3BITMAP.LOD"), data.join(file)).unwrap();
-        }
+        let resources = storage.resources().unwrap();
+        resource_pac(s, &resources, "Mods/WoG/Data/hmm35wog.pac");
+        resource_pac(s, &resources, "Mods/ERA Scripts/Data/ERA Scripts.pac");
         let pack = s.game.join("era.pack");
         let catalog = Catalog::read(&pack).unwrap();
         assert_eq!(game_id, Some(catalog.schema));
-        let installed = inspect(s).installed;
+        let installed = inspect(storage, s).installed;
         // Closing the child handle is sufficient. Wine's background
         // services can retain inherited pipes long after the child exits.
         let run = |mut command: Command| {
@@ -252,10 +353,13 @@ fn wine_game_preflight() {
             let dir = storage.profile_dir(s.current());
             let name = windows_folder(&dir, 187).unwrap();
             let assets = windows_folder(&s.assets, 236).unwrap();
-            assert_eq!(
-                output,
-                format!("profile={name}\nsaves={name}\\Games\nassets={assets}\nmode={mode}\n")
-            );
+            let mut expected =
+                format!("profile={name}\nsaves={name}\\Games\nassets={assets}\nmode={mode}\n");
+            if mode == "modded" {
+                let windows = windows_folder(&resources, 187).unwrap();
+                expected.push_str(&format!("resources={windows}\n"));
+            }
+            assert_eq!(output, expected);
             assert!(dir.join("Games").is_dir());
             assert!(dir.join("random_maps").is_dir());
             assert!(!dir.join("playing.lock").exists());

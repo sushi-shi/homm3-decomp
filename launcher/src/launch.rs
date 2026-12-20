@@ -1,4 +1,4 @@
-//! Find and check the two roots separately. Game binaries and the checked
+//! Find and check each installation separately. Game binaries and the checked
 //! script pack stay together. The asset root becomes the game's working
 //! directory. The only files written by the launcher are under Storage.
 
@@ -25,6 +25,8 @@ pub struct Report {
     pub installed: Vec<Asset>,
     pub problems: Vec<String>,
     pub warnings: Vec<String>,
+    // Only modded profiles pass the optional resource folder to the game.
+    pub resource_error: Option<String>,
 }
 
 // Wine accepts the game's original case-insensitive filenames even on a
@@ -224,12 +226,12 @@ fn archive(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn inspect_assets(root: &Directory, report: &mut Report) {
+fn inspect_complete(root: &Directory, report: &mut Report) -> Option<Directory> {
     let Some(data) = root.child("Data") else {
         report
             .problems
             .push("Choose the Complete installation containing Data.".into());
-        return;
+        return None;
     };
     let mut missing = vec![];
     for name in DATA {
@@ -252,27 +254,40 @@ fn inspect_assets(root: &Directory, report: &mut Report) {
             .warnings
             .push("The installation has no Maps folder.".into());
     }
-    let mods = root.child("Mods");
+    Some(data)
+}
+
+// The same precedence as the game. A broken local file still shadows a
+// valid installed mod, so report the damage instead of assuming a fallback.
+fn inspect_assets(
+    complete: Option<&Directory>,
+    resources: Option<&Directory>,
+    report: &mut Report,
+) {
+    let data = complete.and_then(|dir| inspect_complete(dir, report));
+    let mods = [complete, resources].map(|root| root.and_then(|dir| dir.child("Mods")));
     for (asset, name, package) in [
         (Asset::Wog, "hmm35wog.pac", "WoG"),
         (Asset::EraScripts, "ERA Scripts.pac", "ERA Scripts"),
     ] {
-        let mut file = data.file(name);
-        if !file.is_file()
-            && let Some(nested) = mods
-                .as_ref()
-                .and_then(|m| m.child(package))
-                .and_then(|m| m.child("Data"))
-        {
-            file = nested.file(name);
-        }
-        if file.is_file() {
+        let file = data
+            .as_ref()
+            .map(|dir| dir.file(name))
+            .filter(|file| file.is_file())
+            .or_else(|| {
+                mods.iter().flatten().find_map(|dir| {
+                    let file = dir.child(package)?.child("Data")?.file(name);
+                    file.is_file().then_some(file)
+                })
+            });
+        if let Some(file) = file {
             match archive(&file) {
                 Ok(()) => report.installed.push(asset),
                 Err(e) => report.warnings.push(format!("Cannot read {name} ({e}).")),
             }
         }
     }
+    let Some(data) = data else { return };
     if "WUECBF".chars().any(|id| {
         ["S", "L"]
             .iter()
@@ -282,16 +297,42 @@ fn inspect_assets(root: &Directory, report: &mut Report) {
     }
 }
 
-fn plan(settings: &Settings) -> Result<(Report, Command), Report> {
+fn resource_folder(storage: &Storage) -> Result<Option<(Directory, String)>, String> {
+    let path = storage.resources()?;
+    let dir = match Directory::read(&path) {
+        Ok(dir) => dir,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => {
+            return Err(format!(
+                "Cannot open ERA resources at {} ({e}).",
+                path.display()
+            ));
+        }
+    };
+    let windows =
+        windows_folder(&dir.path, 187).map_err(|e| format!("Cannot use ERA resources. {e}"))?;
+    Ok(Some((dir, windows)))
+}
+
+fn plan(storage: &Storage, settings: &Settings) -> Result<(Report, Command), Report> {
     let mut report = Report::default();
     let game = folder(&settings.game, "H3ERA", &mut report);
     let assets = folder(&settings.assets, "Complete installation", &mut report);
     if let Some(dir) = &game {
         inspect_build(dir, &mut report);
     }
-    if let Some(dir) = &assets {
-        inspect_assets(dir, &mut report);
-    }
+    let resources = match resource_folder(storage) {
+        Ok(dir) => dir,
+        Err(error) => {
+            report.resource_error = Some(error);
+            None
+        }
+    };
+    inspect_assets(
+        assets.as_ref(),
+        resources.as_ref().map(|(dir, _)| dir),
+        &mut report,
+    );
     let (Some(game), Some(assets)) = (game, assets) else {
         return Err(report);
     };
@@ -314,7 +355,16 @@ fn plan(settings: &Settings) -> Result<(Report, Command), Report> {
     }
     match platform::command(&settings.wine, &game.file("H3ERA.EXE")) {
         Ok(mut launch) if report.problems.is_empty() => {
-            launch.current_dir(assets.path);
+            // Never inherit a native Unix path, or any mod folder at all
+            // for a vanilla game. Only the child gets the mapped drive.
+            launch
+                .current_dir(assets.path)
+                .env_remove("H3ERA_RESOURCES");
+            if !settings.current().entries.is_empty()
+                && let Some((_, windows)) = resources
+            {
+                launch.env("H3ERA_RESOURCES", windows);
+            }
             Ok((report, launch))
         }
         other => {
@@ -326,8 +376,8 @@ fn plan(settings: &Settings) -> Result<(Report, Command), Report> {
     }
 }
 
-pub fn inspect(settings: &Settings) -> Report {
-    match plan(settings) {
+pub fn inspect(storage: &Storage, settings: &Settings) -> Report {
+    match plan(storage, settings) {
         Ok((report, _)) | Err(report) => report,
     }
 }
@@ -337,8 +387,13 @@ fn prepare_command(
     settings: &Settings,
     config: &str,
 ) -> Result<Command, String> {
-    let (report, mut launch) = plan(settings).map_err(|r| r.problems.join("\n"))?;
+    let (report, mut launch) = plan(storage, settings).map_err(|r| r.problems.join("\n"))?;
     let profile = settings.current();
+    if !profile.entries.is_empty()
+        && let Some(error) = report.resource_error
+    {
+        return Err(error);
+    }
     let expected = Catalog::read(&report.pack)?
         .config(&profile.entries, &report.installed)
         .map_err(|problems| problems.join("\n"))?;
