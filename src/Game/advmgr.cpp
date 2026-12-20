@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_calendar.h"
 #include "era_magic.h"
 #include "era_landmarks.h"
 #include "era_input.h"
@@ -1782,6 +1783,8 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
 
             switch (temp) {
             case HERO:
+                if (Era::divineHero(gpGame->GetCurrHero(),tempId))
+                    break;
                 HeroQuickView(tempId, lastHoverX * 32, lastHoverY * 32, true);
                 break;
             case GARRISON:

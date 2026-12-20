@@ -15,6 +15,7 @@
 #include "kb.h"
 #include "winmgr.h"
 #include "era.h"
+#include "era_calendar.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
 #include "era_mortality.h"
@@ -263,6 +264,7 @@ bool loadState(TAbstractFile* in)
     unsigned header[3];
     unsigned count = in->read(header, sizeof(header));
     if (!count) {
+        clearWeek();
         clearState();
         return true;
     }
@@ -280,8 +282,10 @@ bool loadState(TAbstractFile* in)
         next[id] = value;
         previous = id;
     }
+    clearWeek();
     g_state.swap(next);
     restoreGrowth();
+    loadWeek();
     loadHeroes();
     return true;
 }
@@ -386,6 +390,7 @@ void beginMap()
 {
     setupHeroes();
     prepareRunes();
+    startCalendar();
     organizeSkills();
     classSetup();
     replaceNavigators();
@@ -526,6 +531,7 @@ void morningArmy(hero* who)
 
 void newDay()
 {
+    moveWanderers();
     invaders();
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1)
         expireSkills();

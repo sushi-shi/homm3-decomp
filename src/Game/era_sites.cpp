@@ -127,6 +127,19 @@ static void clearFootprint(NewfullMap& map, int id)
     }
 }
 
+void moveMonster(int id, int data, const type_point& point)
+{
+    NewfullMap& map = gpGame->worldMap;
+    CObject& object = map.Objects[id];
+    if (object.TypeID >= map.ObjectTypes.size())
+        return;
+    clearFootprint(map,id);
+    object.x = (unsigned char)point.x;
+    object.y = (unsigned char)point.y;
+    object.extraInfo = data;
+    map.PlaceObject(id,true);
+}
+
 // Replace an object in place using the requested trigger even when the new
 // template has a different lower right corner. The old object ID remains
 // stable for quests, saved site data and other overlapping objects.

@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_calendar.h"
 #include "era_input.h"
 #include "era_night.h"
 #include "era_sites.h"
@@ -433,7 +434,7 @@ void game::calculate_production()
             continue;
         player[current_mine.playerOwner]
             .ai.turnProductionResource[current_mine.type] +=
-                mine_production[current_mine.type];
+                Era::production(current_mine.type, mine_production[current_mine.type]);
     }
 
     int* silo_income;
@@ -3627,7 +3628,7 @@ static void RandomizeArtifact(NewmapCell* cell)
 // and again each week.
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = gpGame->GetRandomMonster(0, 6);
+    TCreatureType creature = TCreatureType(Era::refugee(gpGame->GetRandomMonster(0, 6)));
     cell->objectIndex = creature;
     cell->extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -6202,6 +6203,7 @@ void game::NextPlayer()
     }
 
     Era::dawn(giCurPlayer);
+    Era::revealWeek(giCurPlayer);
     Era::bountyTurn(giCurPlayer, true);
     if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
@@ -6274,7 +6276,7 @@ int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner == iWhichPlayer && minePool[i].type == GOLD)
-            iGold += 1000;
+            iGold += Era::production(GOLD, 1000);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -6415,6 +6417,7 @@ void game::PerDay()
         if (day > DAY_OF_WEEK_SUNDAY) {
             day = 1;
             PerWeek();
+            Era::populateWeek();
         }
         if (week > g_weeksPerMonth) {
             week = 1;
@@ -6477,6 +6480,7 @@ void game::PerDay()
         CheckEndGame(0);
 
     if (Era::restoreMana()) {
+        Era::recoverMystics();
         bGrailAsked = false;
         return;
     }
@@ -6516,6 +6520,7 @@ void game::PerDay()
         }
     }
 
+    Era::recoverMystics();
     bGrailAsked = false;
 }
 
@@ -6667,7 +6672,14 @@ void game::PerWeek()
     giWeekTypeExtra = Random(0, sizeof(gWeekNames) / sizeof(gWeekNames[0]) - 1);
     bonus_amount = g_creatureWeekGrowthBonus;
 
-    if (week != g_weeksPerMonth) {
+    if (Era::weekly()) {
+        int selected = Era::advanceWeek();
+        if (selected >= 0) {
+            giWeekType = weekTypeCreature;
+            giWeekTypeExtra = selected;
+            bonus_creature = TCreatureType(selected);
+        }
+    } else if (week != g_weeksPerMonth) {
         i = Random(1, g_specialWeekRollMax);
         if (i == 1) {
             giWeekType = weekTypeCreature;
@@ -6704,7 +6716,7 @@ void game::PerWeek()
         }
     }
 
-    for (i = 0; i < townPool.size(); ++i) {
+    for (i = 0; !Era::weekly() && i < townPool.size(); ++i) {
         if (townPool[i].townType == eTownInferno
             && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
             giWeekType = weekTypeInfernoGrail;
@@ -6843,7 +6855,10 @@ void game::PerMonth()
 
     ++month;
     i = Random(1, g_monthRollMax);
-    if (giWeekType == weekTypeInfernoGrail) {
+    if (Era::weekly()) {
+        giMonthType = g_monthEffectNormal;
+        giMonthTypeExtra = 0;
+    } else if (giWeekType == weekTypeInfernoGrail) {
         giMonthType = g_monthEffectCreature;
         giMonthTypeExtra = eCreatureImp;
     } else if (i <= g_monthNormalRollMax || is_tutorial) {
@@ -8460,7 +8475,9 @@ void game::DoNewTurn()
             else
                 strcpy(cSample, "newweek.wav");
 
-            if (week == 1 && giWeekType == weekTypeNormal) {
+            if (Era::weekMessage(gText)) {
+                // The calendar provides the new week's complete description.
+            } else if (week == 1 && giWeekType == weekTypeNormal) {
                 if (giMonthType == g_monthEffectNormal) {
                     sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
                 } else if (giMonthType == g_monthEffectCreature) {

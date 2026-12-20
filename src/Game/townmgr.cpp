@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_calendar.h"
 #include "era_input.h"
 #include "era_ranks.h"
 #include "era_bank.h"
@@ -4351,6 +4352,8 @@ int townManager::Main(message& msg)
             case MAGE_GUILD3_ID:
             case MAGE_GUILD4_ID:
             case MAGE_GUILD5_ID:
+                if (rightClick && Era::divineGuild(*currTown))
+                    break;
                 if (rightClick)
                     goto buildingPopup;
                 else if ((gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_SHIFT_KEYS)

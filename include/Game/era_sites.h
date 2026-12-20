@@ -9,6 +9,7 @@ struct type_point;
 
 namespace Era {
 bool hasTemplate(int kind, int subtype);
+void moveMonster(int id, int data, const type_point& point);
 bool replaceSite(NewmapCell* cell, const type_point& point, int kind, int subtype, int extra);
 int randomArtifact(int category, bool monster);
 bool veil();

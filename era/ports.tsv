@@ -184,7 +184,7 @@ Mods/WoG Scripts/Data/s/4 wog - summon elementals.erm	e9be55467c2777d55de640f2d8
 Mods/WoG Scripts/Data/s/40 wog - karmic battles.erm	d7bd0c5d64ebfe606917ab00ecc4eef68bd16d20	ported	wog_karmic_battles	Uses legal unoccupied hexes, with stock fallback for unavailable creatures.
 Mods/WoG Scripts/Data/s/41 wog - rebalanced factions.erm	efd7901be06a525a9a5112c5340490c3351ee0fe	pending	-	-
 Mods/WoG Scripts/Data/s/42 wog - mithril enhancements.erm	2f18fdaabd6baa6a0800031870eb7100ee406da8	pending	-	-
-Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	pending	-	-
+Mods/WoG Scripts/Data/s/43 wog - mysticism skill enhancement.erm	fc8ccb6ac547fbb6d9fd0e6d5d79deaa369914a2	ported	wog_mysticism	Read-only enemy summaries and town spell lists, weekly forecast and daily mana.
 Mods/WoG Scripts/Data/s/44 wog - cards of prophecy.erm	483f56ab5fce675046ca24566e9c472984e1198e	pending	-	-
 Mods/WoG Scripts/Data/s/45 wog - living scrolls.erm	9495135e01f00ccb8a889cb1b9ccb9ec62a2fc3e	pending	-	-
 Mods/WoG Scripts/Data/s/46 wog - summoning stones.erm	f2a8f5a3c1cce657d5e7a20984b85df97d3a4f04	pending	-	-
@@ -199,7 +199,7 @@ Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bb
 Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
 Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	pending	-	-
 Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	pending	-	-
-Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	pending	-	-
+Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	ported	wog_week_of_monsters	Four-phase calendar with optional placement and up to 48 wandering groups.
 Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-
 Mods/WoG Scripts/Data/s/6 wog - random hero.erm	cb7004c592e363acd134a984a2f51f60f238e970	pending	-	-
 Mods/WoG Scripts/Data/s/60 wog - alms house.erm	f75b47f5224a13ac107c95a1661d42d9834efc1e	ported	wog_alms_house	-

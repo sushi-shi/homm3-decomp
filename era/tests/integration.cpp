@@ -16,6 +16,7 @@
 #include "era_skills.h"
 #include "era_landmarks.h"
 #include "era_battle.h"
+#include "era_calendar.h"
 #include "era_sites.h"
 #include "initialize.h"
 #include "era_randomizer.h"
@@ -1927,6 +1928,55 @@ static void checkAdventureMagic()
     *who = old;
 }
 
+static void checkCalendar()
+{
+    int original[4];
+    for (int i = 0; i < 4; ++i)
+        original[i] = Era::read(Era::WeekSchedule,i);
+    int id = eCreaturePikeman;
+    const TCreatureTypeTraits& t = akCreatureTypeTraits[id];
+    int attack = t.attackSkill, growth = t.growthRate;
+    Era::store(Era::WeekSchedule,2,1);
+    Era::store(Era::WeekSchedule,3,id);
+    char text[512];
+    check(Era::advanceWeek() == id && Era::refugee(eCreatureBoar) == id &&
+          Era::weekMessage(text) && strstr(text,"Pikeman"),
+          "forecast is applied to refugee camps and the weekly report");
+    check(t.attackSkill == attack+attack/3 && t.growthRate == growth+growth/2 &&
+          Era::read(Era::WeekSchedule,2) == 2, "weekly attack and growth boost, resources next");
+    int resource = Era::read(Era::WeekSchedule,3);
+    {
+        TGzFile save("week-test.gz","wb6");
+        check(Era::saveState(&save), "save the forecast and active week");
+    }
+    {
+        TGzFile save("week-test.gz","rb");
+        check(Era::loadState(&save) && t.attackSkill == attack+attack/3 &&
+              t.growthRate == growth+growth/2 && Era::read(Era::WeekSchedule,3) == resource,
+              "reloading a weekly effect cannot apply it twice");
+    }
+    check(Era::advanceWeek() == -1 && t.attackSkill == attack && t.growthRate == growth &&
+          Era::refugee(eCreatureBoar) == eCreatureBoar && Era::production(resource,1000) == 2000 &&
+          Era::production((resource+1)%7,1000) == 1000, "resource week restores all bonuses and doubles selected mines");
+    Era::clearWeek();
+    for (i = 0; i < 4; ++i)
+        Era::store(Era::WeekSchedule,i,original[i]);
+    hero* who = gpGame->GetHero(eHeroRion);
+    hero old = *who;
+    who->initialize(eHeroRion);
+    who->SSLevel[eSecSkillMysticism] = 3;
+    who->SetPrimarySkill(ePriSkillKnowledge,10);
+    who->SSLevel[eSecSkillIntelligence] = eMasteryNone;
+    who->playerOwner = 5;
+    who->mana = 0;
+    Era::recoverMystics();
+    check(who->mana == 22, "AI gains twice the additional Mysticism regeneration");
+    who->mana = 201;
+    Era::recoverMystics();
+    check(who->mana == 201, "Mysticism preserves excess mana");
+    *who = old;
+}
+
 int __cdecl main()
 {
     setbuf(stdout, NULL);
@@ -1989,6 +2039,7 @@ int __cdecl main()
         checkTraits();
     if (data) checkEconomy();
     if (data) checkSites();
+    if (data) checkCalendar();
     if (data) checkAdventureMagic();
     if (data) checkLandmarks();
     if (data) checkCreatureBanks();

@@ -2283,6 +2283,76 @@ export type AdventureSummonResult = {
     notice: string,
 }
 
+export type Forecast = {
+    read current: "ordinary" | "monster" | "resource" | "player" | "inferno",
+    read subtype: number,
+    read grail: boolean,
+    read roll: number,
+    read playerUnit: number,
+    read eligible: { read [number]: boolean },
+    read fallback: { read [number]: boolean },
+}
+
+export type ForecastResult = {
+    kind: "ordinary" | "monster" | "resource" | "player" | "inferno",
+    subtype: number,
+}
+
+export type WeekEffect = {
+    read kind: "ordinary" | "monster" | "resource" | "player" | "inferno",
+    read subtype: number,
+    read width: number,
+    read week: number,
+    read stats: { read [number]: number },
+    read danger: boolean,
+    read banner: boolean,
+}
+
+export type WeekEffectResult = {
+    extra: { [number]: number },
+    refugees: boolean,
+    mines: boolean,
+    wandering: boolean,
+    banner: boolean,
+    placements: number,
+    minimum: number,
+    maximum: number,
+    report: string,
+    forecast: string,
+}
+
+export type Mysticism = {
+    read rank: number,
+    read level: number,
+    read mana: number,
+    read limit: number,
+    read specialist: boolean,
+    read human: boolean,
+}
+
+export type MysticismResult = {
+    mana: number,
+}
+
+export type Divination = {
+    read kind: "guild" | "hero" | "week",
+    read rank: number,
+    read guild: number,
+    read town: number,
+    read mana: number,
+    read name: string,
+    read dist2: number,
+    read radius: number,
+    read level: number,
+}
+
+export type DivinationResult = {
+    allow: boolean,
+    mana: number,
+    movement: boolean,
+    prompt: string,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -2427,6 +2497,10 @@ export type Handlers = {
     onSpellLoot: ((event: SpellLoot, result: SpellLootResult, setting: number) -> ())?,
     onRune: ((event: Rune, result: RuneResult, setting: number) -> ())?,
     onAdventureSummon: ((event: AdventureSummon, result: AdventureSummonResult, setting: number) -> ())?,
+    onForecast: ((event: Forecast, result: ForecastResult, setting: number) -> ())?,
+    onWeekEffect: ((event: WeekEffect, result: WeekEffectResult, setting: number) -> ())?,
+    onMysticism: ((event: Mysticism, result: MysticismResult, setting: number) -> ())?,
+    onDivination: ((event: Divination, result: DivinationResult, setting: number) -> ())?,
 }
 
 return {}

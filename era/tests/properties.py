@@ -1962,6 +1962,54 @@ def mapped_spells(vm, ref, rng, cases):
                 3,3,2*(rank>=4),2*(rank>=7),int(rank>=9)]
 
 
+def calendar(vm, ref, rng, cases):
+    assert "VR(nextType):S(currentType) +1" in ref.script("wog_week_of_monsters")
+    assert "Sy3 *y2 :20 -1 -y2" in ref.script("wog_mysticism")
+    with vm.profile("wog_week_of_monsters", "wog_mysticism"):
+        for i in range(cases):
+            e = records["Forecast"](i%5,rng.randrange(145),i%9==0,rng.randrange(65536),
+                                    rng.choice([-1,11,45]))
+            e.eligible[3] = e.eligible[5] = 1
+            e.fallback[42] = 1
+            r = vm.send("Forecast",e)
+            expected = 4 if e.grail else [1,2,3,1,1][i%5]
+            assert r.kind == expected
+            if expected == 2:
+                assert r.subtype == e.roll%7
+            elif expected == 3:
+                assert r.subtype == (42 if e.playerUnit==-1 else e.playerUnit)
+            elif expected == 1:
+                assert r.subtype in (3,5) and (e.current != 3 or r.subtype != e.subtype)
+            else:
+                assert r.subtype == 42
+            w = records["WeekEffect"](r.kind,r.subtype,rng.choice([36,72,108,144,252]),
+                                      rng.randint(1,500),danger=i%11==0,banner=1)
+            w.stats[:] = [rng.randrange(100) for _ in range(7)]
+            effect = vm.send("WeekEffect",w)
+            assert effect.forecast and effect.report
+            scale = min(12,max(1,2*((w.width-1)//36)))
+            if expected == 2:
+                assert not any(effect.extra) and effect.mines and not effect.refugees
+                assert effect.placements == 4*scale
+            else:
+                assert list(effect.extra) == [max(int(v>0),v//(2 if j==6 else 3))
+                                               for j,v in enumerate(w.stats)]
+                assert effect.refugees == (not w.danger)
+                assert effect.placements == (0 if w.danger else 2*scale)
+            m = records["Mysticism"](rng.randrange(4),rng.randint(1,60),rng.randrange(500),
+                                     rng.randint(1,500),rng.randrange(2),rng.randrange(2))
+            value = m.mana
+            if m.rank and m.mana < m.limit:
+                extra = m.limit*m.rank//20-1-m.rank+m.specialist*(m.limit*m.level//200)
+                value = max(1,min(m.limit,value+extra*(2-m.human)))
+            assert vm.send("Mysticism",m,mana=m.mana).mana == value
+            d = records["Divination"](1,m.rank,mana=rng.randrange(12),dist2=rng.randrange(100),
+                                      radius=rng.randrange(4,10))
+            allow = d.rank == 3 and d.mana >= 5 and (d.radius+1)**2 > d.dist2
+            result = vm.send("Divination",d)
+            assert result.allow == allow and result.mana == 5*allow
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -2020,6 +2068,7 @@ def main():
         preparation(vm, ref)
         shooting(vm, ref, rng, args.cases)
         mapped_spells(vm, ref, rng, args.cases)
+        calendar(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

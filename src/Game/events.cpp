@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_calendar.h"
 #include "era_magic.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
@@ -2888,6 +2889,7 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
     cell->monster_info.qty = amount;
 
     if (winner == COMBAT_WINNER_LEFT) {
+        Era::claimBanner(current_hero,cell,true);
         monsters_give_reward(current_hero, cell, human_player);
         Era::defeatedMonsters(current_hero, type, initial, human_player);
         Era::encounter(current_hero, cell, point, initial, Era::Won, human_player);

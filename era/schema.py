@@ -610,6 +610,23 @@ event("AdventureSummon", dict(spell=Range(-1,69), terrain=integer, power=integer
       dict(unit=creatureId, count=amount, cost=amount, notice=Text(240)))
 
 
+weekKind = Choice("ordinary monster resource player inferno")
+event("Forecast", dict(current=weekKind, subtype=integer, grail=bool, roll=Range(0,65535),
+                       playerUnit=creatureId, eligible=Array(bool,197), fallback=Array(bool,197)),
+      dict(kind=weekKind, subtype=Range(-1,196)))
+event("WeekEffect", dict(kind=weekKind, subtype=Range(0,196), width=integer, week=integer,
+                         stats=Array(integer,7), danger=bool, banner=bool),
+      dict(extra=Array(amount,7), refugees=bool, mines=bool, wandering=bool, banner=bool,
+           placements=Range(0,48), minimum=Range(0,4095), maximum=Range(0,4095),
+           report=Text(320), forecast=Text(140)))
+event("Mysticism", dict(rank=mastery, level=integer, mana=integer, limit=integer,
+                         specialist=bool, human=bool), dict(mana=integer))
+event("Divination", dict(kind=Choice("guild hero week"), rank=mastery, guild=integer,
+                          town=integer, mana=integer, name=Text(80),
+                          dist2=integer, radius=integer, level=integer),
+      dict(allow=bool, mana=amount, movement=bool, prompt=Text(240)))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

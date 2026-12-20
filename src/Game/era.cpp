@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "era_calendar.h"
 #include "era_battle.h"
 #include "era_landmarks.h"
 #include "era_skills.h"
@@ -117,6 +118,7 @@ bool dispatch(Event event, const void* input, unsigned inputSize, void* output, 
 
 void endScenario()
 {
+    clearWeek();
     clearMapState();
     restoreHeroes();
     restoreNavigators();
