@@ -30,8 +30,9 @@ Each reference carries a *role*, how the value met that declaration:
   alias    used to define another enumerator, with no destination key
   other    none of the above; no declaration
 
-``index``, ``bound`` and ``extent`` name the array's index domain (the key
-ends in ``[]``); ``arith`` relates two quantities without making them one
+``index``, ``bound`` and ``extent`` name a dimension of an array. The first
+subscript's key ends in ``[]``, the second's in ``[][]`` and so on.
+``arith`` relates two quantities without making them one
 (the key ends in ``+``). Every other role names the quantity itself, so two
 enums that meet one key under those roles feed the same field, parameter or
 return value.
@@ -70,7 +71,7 @@ import re
 import subprocess
 import sys
 
-FACTS_VERSION = 14
+FACTS_VERSION = 15
 FACTS_DIR = "build/gen/enums/resolved"
 #: Roles whose key is the array's index domain.
 INDEX_ROLES = frozenset({"index", "bound", "extent"})
@@ -134,7 +135,7 @@ class Scanner:
         self.displays: dict = {}       # key -> display
         self.refs: list = []
         self.literals: list = []
-        self.aliases: dict = {}        # local usr -> (key, display) or None when mixed
+        self.aliases: dict = {}        # local usr -> (value key, array key) or None when mixed
         self.subscripts: dict = defaultdict(list)   # local key -> [(array key, file, offset)]
         self._local_refs: list = []    # (ref, file, start offset, end offset)
         self._limit_keys: dict = {}
@@ -175,7 +176,7 @@ class Scanner:
             usr = decl.get_usr()
             if parent is not None and parent.kind in self.functions and not _is_static(decl):
                 if follow_alias and self.aliases.get(usr):
-                    return self.aliases[usr], decl.spelling
+                    return self.aliases[usr][0], decl.spelling
                 return self._note("L:" + usr, self.qualified(decl)), ""
             return self._note("F:" + usr, self.qualified(decl)), ""
         return "", ""
@@ -245,6 +246,69 @@ class Scanner:
             else:
                 return "", ""
         return "", ""
+
+    def _dimension(self, key, depth):
+        # pair_key appends the brackets for the subscript being examined.
+        if not key or depth <= 0:
+            return key
+        suffix = "[]" * depth
+        return self._note(key + suffix, self.displays[key] + suffix)
+
+    def _array_identity(self, expr):
+        """Which dimension does the next subscript select? A value read
+        from a[i][j] still belongs to a, regardless of the index keys."""
+        K = self.ci.CursorKind
+        depth = 0
+        while True:
+            if expr.kind == K.ARRAY_SUBSCRIPT_EXPR:
+                depth += 1
+                expr = next(expr.get_children(), None)
+                if expr is None:
+                    return "", ""
+            elif expr.kind in self.transparent or expr.kind == K.UNARY_OPERATOR:
+                if expr.kind == K.UNARY_OPERATOR:
+                    token = next(expr.get_tokens(), None)
+                    # Both a[i] and &a[i][0] point into the same row.
+                    if token and token.spelling == "&":
+                        depth -= 1
+                    elif token and token.spelling == "*":
+                        depth += 1
+                inner = list(expr.get_children())
+                if not inner:
+                    return "", ""
+                expr = inner[-1]
+            else:
+                break
+        key, via = self.identity(expr)
+        if via and expr.kind == K.DECL_REF_EXPR:
+            key = self.aliases[expr.referenced.get_usr()][1]
+        return self._dimension(key, depth), via
+
+    def _extent(self, decl, children, index, key):
+        """Identify the dimension of a bound in a declarator. libclang
+        visits bounds from the innermost out, even for a macro spelling
+        all the brackets at one location. An omitted first bound has no
+        child. Stop at a typedef, whose own bounds are declared elsewhere."""
+        T = self.ci.TypeKind
+        t = decl.type
+        axes = []
+        while t.kind in self.arrays or t.kind in (T.POINTER, T.LVALUEREFERENCE):
+            if t.kind in self.arrays:
+                axes.append(t.kind)
+                t = t.get_array_element_type()
+            else:
+                if t.kind == T.POINTER:
+                    axes.append(T.POINTER)
+                t = t.get_pointee()
+        if not axes:
+            return ""
+        bounds = [n for n, kind in enumerate(axes)
+                  if kind in self.arrays and kind != T.INCOMPLETEARRAY]
+        previous = sum(c.kind.is_expression() and c.location.offset >= decl.location.offset
+                       for c in children[:index])
+        if previous >= len(bounds):
+            return ""  # e.g. a parameter's default argument
+        return self._dimension(key, bounds[-1 - previous])
 
     def _ours(self, decl) -> bool:
         """Whether a function is declared in a project file."""
@@ -331,7 +395,7 @@ class Scanner:
             if kind == K.ARRAY_SUBSCRIPT_EXPR:
                 if index != 1:
                     return "other", "", ""
-                key, via = self.identity(children[0])
+                key, via = self._array_identity(children[0])
                 return ("index", key, via) if key else ("other", "", "")
             if kind == K.INIT_LIST_EXPR:
                 record = parent.type.get_canonical()
@@ -342,20 +406,23 @@ class Scanner:
                 through_list = True
                 at -= 1
                 continue
-            if kind == K.VAR_DECL:
+            if kind in (K.VAR_DECL, K.FIELD_DECL, K.PARM_DECL):
+                # In Bits<N> flags[M], N belongs to the element type.
+                # An inherited default argument can precede this entire
+                # declaration or live in a different file.
+                if parent.extent.start <= children[index].location < parent.location:
+                    return "other", "", ""
                 key, _ = self.declaration(parent, follow_alias=False)
                 if through_list:
                     return "init", key, ""
-                if parent.type.kind in self.arrays:
-                    return "extent", key, ""
-                return "store", key, ""
-            if kind == K.FIELD_DECL:
-                if parent.type.kind in self.arrays:
-                    return "extent", self.declaration(parent)[0], ""
+                extent = self._extent(parent, children, index, key)
+                if extent:
+                    return "extent", extent, ""
+                if kind == K.VAR_DECL:
+                    return "store", key, ""
+                if kind == K.PARM_DECL and key:
+                    return "arg", key, ""
                 return "other", "", ""
-            if kind == K.PARM_DECL:
-                key, _ = self.declaration(parent)
-                return ("arg", key, "") if key else ("other", "", "")
             if kind == K.CONSTRUCTOR:
                 if index and children[index - 1].kind == K.MEMBER_REF:
                     field = children[index - 1].referenced
@@ -562,10 +629,15 @@ class Scanner:
         key, _ = self.identity(source)
         if not key or key.startswith("L:"):
             return
+        T = self.ci.TypeKind
+        array = key
+        if target.type.kind in (T.POINTER, T.LVALUEREFERENCE):
+            array, _ = self._array_identity(source)
+        alias = key, array
         usr = target.get_usr()
         if usr not in self.aliases:
-            self.aliases[usr] = key
-        elif self.aliases[usr] != key:
+            self.aliases[usr] = alias
+        elif self.aliases[usr] != alias:
             self.aliases[usr] = None           # reused for another quantity
 
     def _subscript(self, cursor, children):
@@ -584,7 +656,7 @@ class Scanner:
         key, _ = self.declaration(index.referenced, follow_alias=False)
         if not key.startswith("L:"):
             return
-        array, _ = self.identity(children[0])
+        array, _ = self._array_identity(children[0])
         if array:
             start = cursor.extent.start
             self.subscripts[key].append((array, start.file.name if start.file else "",

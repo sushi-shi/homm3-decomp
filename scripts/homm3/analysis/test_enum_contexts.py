@@ -276,6 +276,41 @@ class ArrayTests(unittest.TestCase):
         self.assertEqual(_contexts(data, "NUM_B"), ["bound:T::m_b", "extent:T::m_b", "limit:"])
         self.assertEqual(_contexts(data, "INDEX_ONE"), ["index:T::m_a"])
 
+    def test_subscripts_through_a_row_keep_the_element_and_index_separate(self):
+        data, _ = _scan({"src/a.cpp": """
+            enum { SIDE = 0, SLOT = 0, VALUE = 7 };
+            struct T { int a[2][7]; };
+            void use(T& t, int i) {
+                int* row = t.a[SIDE];
+                int* other = &t.a[i][0];
+                row[SLOT] = VALUE;
+                other[SLOT] = VALUE;
+                t.a[i][SLOT] = VALUE;
+            }
+        """})
+        self.assertFalse(data["errors"], data["first_errors"])
+        self.assertEqual(_contexts(data, "SIDE"), ["index:T::a"])
+        self.assertEqual(_contexts(data, "SLOT"), ["index:T::a[]"] * 3)
+        self.assertEqual(_contexts(data, "VALUE"), ["store:T::a"] * 3)
+
+    def test_declared_dimensions_with_macros_omitted_bounds_and_parameters(self):
+        data, _ = _scan({"src/a.cpp": """
+            enum { X = 3, Y = 4, Z = 5, ZERO = 0 };
+            #define TABLE(a, b, c) name[a][b][c]
+            struct T { int TABLE(X, Y, Z); };
+            int grid[][Y] = {{ZERO}};
+            void fill(int cells[][Y], int (*ptr)[Z], int value = ZERO) {}
+            typedef int Row[4];
+            Row board[X];
+        """})
+        self.assertFalse(data["errors"], data["first_errors"])
+        self.assertEqual(_contexts(data, "X"), ["extent:T::name", "extent:board"])
+        self.assertEqual(_contexts(data, "Y"),
+                         ["extent:T::name[]", "extent:fill(#0 cells)[]", "extent:grid[]"])
+        self.assertEqual(_contexts(data, "Z"),
+                         ["extent:T::name[][]", "extent:fill(#1 ptr)[]"])
+        self.assertEqual(_contexts(data, "ZERO"), ["arg:fill(#2 value)", "init:grid"])
+
     def test_a_reused_counter_does_not_cross_loops(self):
         _, result = _scan({"src/a.cpp": self.SOURCE})
         joined = result.joined
@@ -284,6 +319,29 @@ class ArrayTests(unittest.TestCase):
             for key in joined.feeders}
         self.assertEqual(by_display["T::m_a[]"], ["INDEX_ONE", "NUM_A"])
         self.assertEqual(by_display["T::m_b[]"], ["NUM_B"])
+
+    def test_template_argument_in_element_type_is_not_an_extent_or_store(self):
+        data, _ = _scan({"src/a.cpp": """
+            enum { BITS = 8, COUNT = 4 };
+            template<int N> struct Bits { int bits; };
+            Bits<BITS> pool[COUNT];
+            void use(Bits<BITS> rows[][COUNT]) {}
+        """})
+        self.assertFalse(data["errors"], data["first_errors"])
+        self.assertEqual(_contexts(data, "BITS"), ["other:", "other:"])
+        self.assertEqual(_contexts(data, "COUNT"), ["extent:pool", "extent:use(#0 rows)[]"])
+
+    def test_parameter_default_from_an_earlier_declaration_is_an_argument(self):
+        data, _ = _scan({
+            "include/a.h": "enum { DEFAULT = 7 }; void step(int n = DEFAULT);",
+            "src/a.cpp": """#include "a.h"
+                void step(int n) {}
+                void set(int n = DEFAULT);
+                void set(int n) {}
+            """,
+        })
+        self.assertFalse(data["errors"], data["first_errors"])
+        self.assertEqual(set(_contexts(data, "DEFAULT")), {"arg:step(#0 n)", "arg:set(#0 n)"})
 
     def test_brace_initializer_names_the_column_field(self):
         data, _ = _scan({"src/a.cpp": """

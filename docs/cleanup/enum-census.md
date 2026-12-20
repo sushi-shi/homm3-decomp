@@ -69,7 +69,12 @@ The filters affect stdout. Each run writes the full reports under
   An array declared as `slots[7]` in a header can meet a loop bounded
   by `SLOT_COUNT` in a source file when the loop indexes `slots`.
   The report shows the declaration as `extent` and the loop as `bound`.
-  Check which dimension the index selects in multidimensional arrays.
+  Each subscript has its own key. In `Armies[side][slot]`, the side
+  belongs to `Armies[]` and the slot to `Armies[][]`. A zero in the
+  second subscript selects the first stack on either side. The report
+  also follows a row pointer assigned from `Armies[side]` or
+  `&Armies[side][0]`. Review pointer arithmetic and custom indexing
+  operators separately.
 - `constant_values.json` groups `members` and their `references`, `literals`
   and `collisions` by integer. Use `--value 5 --json` to extract just one
   group or `--cross-file --value 5 --json` for the ranked destinations.
