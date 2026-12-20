@@ -670,10 +670,14 @@ def run_checks(edge: Edge, tree: Path, root: Path, log, runner) -> bool:
 
 # ------------------------------------------------------------------ reporting
 
+def _say(line: str) -> None:
+    print(line, flush=True)     # before any child's output
+
+
 class Log:
     """Lines to the terminal and, once a run directory exists, to its log."""
 
-    def __init__(self, out=print):
+    def __init__(self, out=_say):
         self.out, self.stream = out, None
 
     def to(self, path: Path) -> None:
