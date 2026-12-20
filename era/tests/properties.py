@@ -3135,6 +3135,30 @@ def espionage(vm,ref,rng,cases):
         assert vm.send("SpyOrders",e).operations[:]==[1,1,1,0,0,1]
 
 
+def sorcery(vm,ref,rng,cases):
+    script=ref.script("wog_sorcery")
+    divisor,base=map(int,re.search(r"VR\(maxRange\):\s*:(\d+)\s*\+(\d+)",script).groups())
+    with vm.profile("wog_sorcery"):
+        for i in range(cases):
+            e=records["Scry"](object=rng.choice([55,61,100,32,109,112]),
+                level=rng.randrange(1,101),mastery=rng.randrange(4),
+                visible=int(i%11!=0),sameLevel=int(i%5!=0),ready=1,claimed=int(i%3==0))
+            radius=e.level//divisor+base+2*e.mastery
+            e.distanceSquared=radius**2+rng.randint(-2,1)
+            eligible=e.visible and e.sameLevel and e.mastery and e.distanceSquared<radius**2
+            assert vm.send("Scry",e).action==(3 if eligible and e.mastery==3 and not e.claimed else 1 if eligible else 0)
+            e.object=113
+            assert vm.send("Scry",e).action==(2 if eligible else 0)
+            x=records["EnrichPickup"](level=e.level,mastery=e.mastery,resource=rng.randrange(-1,8),
+                original=rng.randint(1,15)*500)
+            n=max(1,e.level//(4 if x.resource in (0,2,6) else 6))+(e.mastery==3)
+            if x.resource==6:
+                n*=100
+            elif x.resource<0:
+                n=min((e.mastery-1)*500,7500-x.original)
+            assert vm.send("EnrichPickup",x).extra==(n if e.mastery>1 else 0)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -3215,6 +3239,7 @@ def main():
         garrisons(vm,ref,rng,args.cases)
         investments(vm,ref,rng,args.cases)
         espionage(vm,ref,rng,args.cases)
+        sorcery(vm,ref,rng,args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

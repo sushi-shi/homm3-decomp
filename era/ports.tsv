@@ -197,7 +197,7 @@ Mods/WoG Scripts/Data/s/51 wog - spell book.erm	a13a981267cce904ba03fe23d29d2c8a
 Mods/WoG Scripts/Data/s/52 wog - artificer.erm	aa736a5de6e0b762eb03e5dd650042b69ddec361	ported	wog_artificer	-
 Mods/WoG Scripts/Data/s/53 wog - map options.erm	99a9d69fd8f9fd05aff1c38711179bbe80f634f6	pending	-	-
 Mods/WoG Scripts/Data/s/54 wog - enhanced dwelling hint text.erm	449ed5ca39e480a6b94d734d7a38e31d63145071	ported	wog_dwelling_hint	Uses the native right-click popup with stock and owner.
-Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	pending	-	-
+Mods/WoG Scripts/Data/s/55 wog - sorcery skill enhancement.erm	41aa9e6e5c25698af1d7f66e4fc5537d6d4b9978	ported	wog_sorcery	-
 Mods/WoG Scripts/Data/s/57 wog - freelancers guild.erm	9abfda2ed6c7cfb394430c2ac0265e9d9b63ef91	ported	wog_freelancers	-
 Mods/WoG Scripts/Data/s/58 wog - week of monsters.erm	a2db13c4e952657cc03330025752a55394ed3d3d	ported	wog_week_of_monsters	Four-phase calendar with optional placement and up to 48 wandering groups.
 Mods/WoG Scripts/Data/s/59 wog - masters of life.erm	567f0eedd0b7b425a4a3bfb102fcab352f373a04	ported	wog_masters_of_life	-

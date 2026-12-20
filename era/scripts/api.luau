@@ -3809,6 +3809,32 @@ export type SpyMissionResult = {
     retry: boolean,
 }
 
+export type Scry = {
+    read object: number,
+    read level: number,
+    read mastery: number,
+    read sameLevel: boolean,
+    read distanceSquared: number,
+    read visible: boolean,
+    read ready: boolean,
+    read claimed: boolean,
+}
+
+export type ScryResult = {
+    action: "none" | "inspect" | "reveal" | "visit",
+}
+
+export type EnrichPickup = {
+    read level: number,
+    read mastery: number,
+    read resource: number,
+    read original: number,
+}
+
+export type EnrichPickupResult = {
+    extra: number,
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -4028,6 +4054,8 @@ export type Handlers = {
     onTownExpansion: ((event: TownExpansion, result: TownExpansionResult, setting: number) -> ())?,
     onSpyOrders: ((event: SpyOrders, result: SpyOrdersResult, setting: number) -> ())?,
     onSpyMission: ((event: SpyMission, result: SpyMissionResult, setting: number) -> ())?,
+    onScry: ((event: Scry, result: ScryResult, setting: number) -> ())?,
+    onEnrichPickup: ((event: EnrichPickup, result: EnrichPickupResult, setting: number) -> ())?,
 }
 
 return {}

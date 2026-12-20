@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_cave.h"
 #include "era_site_battle.h"
 #include "era_commanders.h"
@@ -526,6 +527,8 @@ int cachedMithril(const NewmapCell* cell)
 bool takeMithril(hero* who, NewmapCell* cell, bool human)
 {
     int amount = cachedMithril(cell);
+    if (amount>0)
+        amount = enrich(who,7,amount);
     if (amount <= 0 || !who || unsigned(who->playerOwner) >= kNumPlayers)
         return false;
     int balance = read(Mithril,who->playerOwner);

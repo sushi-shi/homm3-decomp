@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_balance.h"
 #include "era_sites.h"
 #include "era_randomizer.h"
@@ -712,6 +713,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         }
     }
 
+    if (Era::scry(current_hero, destination, false))
+        return;
     giShowComputerRoute = 1;
     AI_AttemptMove(current_hero, destination, raw_value, explore_mode);
 

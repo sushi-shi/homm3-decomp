@@ -11,6 +11,7 @@
 #include "mapcell.h"
 #include "findpath.h"
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_spies.h"
 #include "era_town.h"
 #include "era_garrison.h"
@@ -3049,6 +3050,44 @@ static void checkSpies()
     bits=saved;
 }
 
+static void checkSorcery()
+{
+    hero mage;
+    mage.id=eHeroSolmyr;
+    mage.playerOwner=3;
+    mage.Level=13;
+    mage.SSLevel[eSecSkillSorcery]=eMasteryAdvanced;
+    check(Era::enrich(&mage,GOLD,400)==700 && Era::enrich(&mage,GEMS,3)==5 &&
+          Era::treasure(&mage,1500)==2000,"Advanced Sorcery prices");
+    mage.SSLevel[eSecSkillSorcery]=eMasteryExpert;
+    check(Era::enrich(&mage,7,5)==8 && Era::treasure(&mage,7000)==7500,"Expert Sorcery and chest limit");
+    type_point loc(16,19,0);
+    NewmapCell& c=*gpGame->worldMap.cell(16,19,0);
+    unsigned short& bits=*GetMapExtraPtr(16,19,0);
+    unsigned short saved=bits;
+    c.type=WITCH_HUT;
+    c.is_trigger=true;
+    c.extraInfo=0;
+    c.set_witch_skill(eSecSkillEstates);
+    mage.mapZ=0;
+    mage.mapX=7;
+    mage.mapY=19;
+    bits=0;
+    Era::scry(&mage,loc,false);
+    check(!c.PlayerKnowsCell(3),"Sorcery respects fog");
+    bits=8;
+    mage.mapX=6;
+    Era::scry(&mage,loc,false);
+    check(!c.PlayerKnowsCell(3),"Sorcery excludes the radius itself");
+    mage.mapX=7;
+    Era::scry(&mage,loc,false);
+    check(c.PlayerKnowsCell(3) && c.get_witch_skill()==eSecSkillEstates,"Sorcery shares a known skill without visiting");
+    bits=saved;
+    c.type=NOTHING;
+    c.is_trigger=false;
+    c.extraInfo=0;
+}
+
 #include "profiles.h"
 
 int __cdecl main(int argc, char** argv)
@@ -3198,6 +3237,7 @@ int __cdecl main(int argc, char** argv)
     if (data) testProfile("wog_garrisons 3\n",checkGarrisons);
     if (data) testProfile("wog_castle_upgrading\n",checkInvestment);
     if (data) testProfile("wog_espionage\n",checkSpies);
+    if (data) testProfile("wog_sorcery\n",checkSorcery);
     checkProfiles();
     iMPNetProtocol = MP_HOTSEAT;
     Era::beginScenario(false);

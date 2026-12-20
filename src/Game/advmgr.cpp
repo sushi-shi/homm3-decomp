@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_mithril.h"
 #include "era_gear.h"
 #include "era_commanders.h"
@@ -1766,6 +1767,13 @@ void advManager::ProcessMapSelect(const message& msg, type_point& trigger_point,
 
     NewmapCell* currCell = GetCell(point);
 
+    if (bVisible && (msg.qualifier & MESSAGE_MODIFIER_RIGHT) && gpCurPlayer == player &&
+        !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT)) &&
+        gpGame->GetCurrHeroId() >= 0 && Era::scry(gpGame->GetCurrHero(),point,true)) {
+        ForceNewHover();
+        Reseed(0,0);
+        return;
+    }
     bool purchase = msg.qualifier & MESSAGE_MODIFIER_RIGHT
         ? currCell->type != HERO && !(msg.qualifier & (MESSAGE_MODIFIER_SHIFT_KEYS | MESSAGE_MODIFIER_CONTROL_KEYS | MESSAGE_MODIFIER_ALT))
         : (gpInputManager->GetCurrQuals() & MESSAGE_MODIFIER_CONTROL_KEYS) != 0;

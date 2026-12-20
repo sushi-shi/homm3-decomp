@@ -14,6 +14,7 @@
 #include "winmgr.h"
 #include "misc.h"
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_commanders.h"
 #include "era_creatures.h"
 #include "era_classes.h"
@@ -119,6 +120,7 @@ bool achievements(hero* who)
 
 int treasure(const hero* who, int gold)
 {
+    gold=enrich(who,-1,gold);
     if (who && handles(onCavePowers) && read(HermitWealth,who->id)>=3)
         gold = gold>3750 ? 7500 : gold*2;
     int extra = merit(who, TreasureHunter);

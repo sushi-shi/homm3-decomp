@@ -936,6 +936,13 @@ event("SpyMission",dict(action=mission,hero=integer,town=Range(0,8),fort=mastery
       demolish=Range(-1,43),retry=bool))
 
 
+event("Scry",dict(object=integer,level=integer,mastery=mastery,sameLevel=bool,
+      distanceSquared=integer,visible=bool,ready=bool,claimed=bool),
+      dict(action=Choice("none inspect reveal visit")))
+event("EnrichPickup",dict(level=integer,mastery=mastery,resource=Range(-1,7),
+      original=damage),dict(extra=amount))
+
+
 def cpp_type(t):
     if isinstance(t, str):
         return t

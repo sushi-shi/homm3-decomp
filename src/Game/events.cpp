@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_sorcery.h"
 #include "era_garrison.h"
 #include "era_machines.h"
 #include "era_specialist.h"
@@ -2167,6 +2168,7 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
     int amount = cell->custom_resource_info.qty;
     if (type == GOLD)
         amount = amount * 100;
+    amount = Era::enrich(current_hero, type, amount);
     amount += Era::extraResources(current_hero, type);
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
@@ -2233,6 +2235,7 @@ void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
         amount = cell->extraInfo * 100;
     else
         amount = cell->extraInfo;
+    amount = Era::enrich(current_hero, type, amount);
     amount += Era::extraResources(current_hero, type);
     current_hero->GiveResource(type, amount);
     Era::achieve(current_hero, Era::Collector, human_player);
