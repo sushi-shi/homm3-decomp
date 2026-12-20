@@ -180,7 +180,7 @@ void clearMapState()
     // A campaign can change maps in memory or save after the victory screen.
     // Keep only the values captured with its pool of returning heroes.
     for (State::iterator it = g_state.begin(); it != g_state.end();) {
-        if ((it->first >> 24) == CarriedCredit)
+        if ((it->first >> 24) == CarriedCredit || (it->first >> 24) == CarriedScholar)
             ++it;
         else
             g_state.erase(it++);
@@ -190,11 +190,13 @@ void clearMapState()
 void carryHero(int id)
 {
     store(CarriedCredit, id, read(PrimaryCredit, id));
+    store(CarriedScholar, id, read(ScholarPool, id));
 }
 
 void transferHero(int id)
 {
     store(PrimaryCredit, id, read(CarriedCredit, id));
+    store(ScholarPool, id, read(CarriedScholar, id));
 }
 
 int tile(const type_point& point)
@@ -369,6 +371,9 @@ void beginMap()
 {
     replaceNavigators();
     initMines();
+    if (handles(onStartingArmy))
+        for (int h = 0; h < kNumHeroes; ++h)
+            prepareArmy(gpGame->GetHero(h), false);
     if (handles(onStartingTown))
         for (int i = 0; i < gpGame->townPool.size(); ++i)
             setupTown(gpGame->townPool[i]);
@@ -475,6 +480,16 @@ void transferRecruits(generator& source)
 
 void newDay()
 {
+    if (gpGame->day == 1 && handles(onStartingArmy))
+        for (int p = 0; p < kNumPlayers; ++p) {
+            if (gpGame->playerDead[p])
+                continue;
+            for (int i = 0; i < 2; ++i) {
+                int id = gpGame->player[p].recruits[i];
+                if (id >= 0 && id < kNumHeroes)
+                    prepareArmy(gpGame->GetHero(id), true);
+            }
+        }
     if (gpGame->day == 1 && gpGame->get_current_turn() > 1) {
         focusAI();
         if (handles(onCityCapacity))

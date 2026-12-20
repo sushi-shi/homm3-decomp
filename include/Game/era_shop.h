@@ -4,6 +4,14 @@
 class hero;
 
 namespace Era {
+struct UpgradeVisit {
+    const char* title;
+    int creatures[4];
+    int target(const hero* who, int creature, bool human, int& percent) const;
+    bool offer(hero* who, bool human) const;
+};
+float hillRate(const hero* who, int level);
+
 // The recruitment window, AI trade calculation and final debit all call
 // GetMonsterCost. Use the same price throughout one external visit.
 class Recruitment {

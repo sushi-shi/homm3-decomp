@@ -10,6 +10,9 @@
 #include "kb.h"
 #include "misc.h"
 #include "era.h"
+#include "creaturetype.h"
+#include "era_creatures.h"
+#include "winmgr.h"
 #include "bridge.h"
 #include "state.h"
 
@@ -18,6 +21,92 @@
 #include <string.h>
 
 namespace Era {
+static void teach(hero* teacher, hero* student, int credit, bool human)
+{
+    if (credit <= 0 || !teacher->SSLevel[eSecSkillMagicScholar])
+        return;
+    ShareExperience e = {0};
+    strncpy(e.teacher, teacher->name, sizeof(teacher->name));
+    strncpy(e.student, student->name, sizeof(student->name));
+    e.female = !teacher->IsMale();
+    e.mastery = teacher->SSLevel[eSecSkillMagicScholar];
+    e.credit = credit;
+    e.movement = teacher->currMobility;
+    e.available = student->currMobility;
+    e.human = human;
+    ShareExperienceResult r = {0};
+    if (!emit(e, r) || !r.experience || r.experience > credit ||
+        r.cost > e.available || r.cost > e.movement || student->experience > INT_MAX - r.experience)
+        return;
+    if (human) {
+        NormalDialog(r.prompt, NORMAL_DIALOG_YESNO, -1, -1, RES_EXPERIENCE, r.experience,
+                     -1, 0, -1, 0, -1, 0);
+        if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
+            return;
+    }
+    teacher->currMobility -= r.cost;
+    student->currMobility -= r.cost;
+    store(ScholarPool, teacher->id, read(ScholarPool, teacher->id) - r.experience);
+    student->GiveExperience(r.experience, true, true);
+}
+
+void heroMeeting(hero* first, hero* other, bool human)
+{
+    if (!handles(onShareExperience) || first == other || first->playerOwner < 0 ||
+        first->playerOwner != other->playerOwner)
+        return;
+    // Experience earned through this meeting is usable at the next one.
+    int firstCredit = read(ScholarPool, first->id);
+    int otherCredit = read(ScholarPool, other->id);
+    teach(first, other, firstCredit, human);
+    teach(other, first, otherCredit, human);
+}
+
+void prepareArmy(hero* who, bool tavern)
+{
+    if (!handles(onStartingArmy) || who->hero_class < 0 || who->hero_class >= kNumHeroClasses ||
+        (tavern && (who->playerOwner >= 0 || who->mapX > 0)) ||
+        (!tavern && who->playerOwner < 0))
+        return;
+    const THeroSpecificAbility& a = akHeroSpecificAbilities[who->id];
+    int type = a.m_type == eHeroAbilityCreatureUpgrade ? a.m_upgradeResult : a.m_subject;
+    int tier = unitAvailable(type) ? akCreatureTypeTraits[type].level : -1;
+    StartingArmy e = { a.m_type, a.m_subject, a.m_type == eHeroAbilityCreatureUpgrade ? type : -1,
+        tier, who->SSLevel[eSecSkillSiegeBallistics], who->SSLevel[eSecSkillBattlefieldBallistics],
+        who->SSLevel[eSecSkillFirstAid], false, tavern, gpGame->get_current_turn(),
+        read(TavernReturn, who->id) };
+    StartingArmyResult r = {0};
+    for (int i = 0; i < 3; ++i)
+        r.creatures[i] = gDwellingType[int(who->hero_class) / 2][i];
+    if (!emit(e, r) || !r.budget)
+        return;
+    ArmyBudget draw = {0};
+    for (i = 0; i < 3; ++i) {
+        if (!unitAvailable(r.creatures[i]))
+            return;
+        draw.fight[i] = akCreatureTypeTraits[r.creatures[i]].baseFightValue;
+    }
+    draw.budget = r.budget;
+    draw.third = Random(0, 32767);
+    draw.second = Random(0, 32767);
+    ArmyBudgetResult sizes = {0};
+    if (!emit(draw, sizes) || !sizes.counts[0] || !sizes.counts[1] || !sizes.counts[2])
+        return;
+    for (i = 0; i < 3; ++i) {
+        who->heroArmy.armies[i] = TCreatureType(r.creatures[i]);
+        who->heroArmy.numTroops[i] = sizes.counts[i];
+        TArtifactSlot slot = TArtifactSlot(eArtifactSlotWarMachine1 + i);
+        if (r.machines[i] && who->get_artifact(slot).type == eArtifactNone)
+            who->equip_artifact(TArtifact(eArtifactBallista + i), slot);
+    }
+}
+
+void returnToTavern(hero* who)
+{
+    if (handles(onStartingArmy))
+        store(TavernReturn, who->id, gpGame->get_current_turn() + 2);
+}
+
 
 bool levelUp(hero* who, int primary)
 {
@@ -34,6 +123,11 @@ bool levelUp(hero* who, int primary)
     LevelUpResult r = { -1 };
     if (!emit(e, r))
         return false;
+    if (r.lessons) {
+        int xp = read(ScholarPool, who->id);
+        if (xp >= 0 && xp <= INT_MAX - r.lessons)
+            store(ScholarPool, who->id, xp + r.lessons);
+    }
     if (r.extra >= 0 && who->GetPrimarySkill(r.extra) < 99)
         who->AdjustPrimarySkill(r.extra, 1);
     if (!e.human || !r.credit || !handles(onSpendPrimary))

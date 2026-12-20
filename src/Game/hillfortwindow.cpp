@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_shop.h"
 #include "text.h"
 #include "va.h"
 
@@ -44,8 +45,8 @@ const float hill_fort_discount[8] = {
     0.0f, 0.25f, 0.5f, 0.75f, 1.0f, 1.0f, 1.0f, 1.0f
 };
 
-THillFortWindow::THillFortWindow()
-    : heroWindow(50, 50, 652, 348, SAVEBACK)
+THillFortWindow::THillFortWindow(const Era::UpgradeVisit* visit)
+    : heroWindow(50, 50, 652, 348, SAVEBACK), m_visit(visit)
 {
     g_hillFortView = this;
     hero* currentHero = gpGame->GetCurrHero();
@@ -57,7 +58,7 @@ THillFortWindow::THillFortWindow()
         "APhlftBk.pcx",
         0x800));
     Widgets.push_back(new textWidget(
-        0, 20, 652, 348, gQuickViewText[HILL_FORT],
+        0, 20, 652, 348, m_visit ? m_visit->title : gQuickViewText[HILL_FORT],
         "bigfont.fnt",
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new bitmapBorder(
@@ -231,7 +232,9 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         s.m_resourceIndex = -1;
         s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
-        s.m_upgrade = TCreatureType(Era::hillFort(s.m_type));
+        int percent = 100;
+        s.m_upgrade = TCreatureType(m_visit ? m_visit->target(currHero, s.m_type, true, percent)
+                                           : Era::hillFort(s.m_type));
         s.m_level = s.m_type == eCreatureNone ? 0 : akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);
         ZeroMemory(s.m_cost, sizeof s.m_cost);
@@ -239,17 +242,14 @@ void THillFortWindow::Recalculate(bool DrawDimmedButtons)
         if (s.m_upgrade != eCreatureNone) {
             upgrade_all_valid = true;
             all_upgraded = false;
-            if (s.m_level == 0) {
+            if (m_visit == NULL && s.m_level == 0) {
                 strcpy(s.m_goldCost, (*GameText)[GENERAL_TEXT_FREE]);
                 strcpy(s.m_resourceCost, "");
             } else {
                 get_upgrade_cost(s.m_type,
                                  s.m_upgrade,
                                  s.m_count, s.m_cost);
-                float rate = hill_fort_discount[s.m_level];
-                int discount = Era::discount(currHero);
-                if (discount)
-                    rate *= (100 - discount) / 100.0f;
+                float rate = m_visit ? percent / 100.0f : Era::hillRate(currHero, s.m_level);
                 s.m_cost[GOLD] = static_cast<int>(s.m_cost[GOLD] * rate);
                 totalCost[GOLD] += s.m_cost[GOLD];
                 for (int r = 0; r < GOLD; r++) {

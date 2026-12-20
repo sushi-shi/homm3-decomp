@@ -758,6 +758,48 @@ def monsters(vm, ref, rng, cases):
             assert r.hostile and r.discount == 10 * (rank + artifacts)
 
 
+def hero_meetings(vm, ref, rng, cases):
+    exchange, upgrades, army = "es_experience_exchange", "es_external_upgrades", "es_balanced_army"
+    multiplier = int(re.search(r"VRy2:\*(\d+) \*y1;", ref.script(exchange))[1])
+    budget = int(re.search(r"VRy10:S(\d+);", ref.script(army))[1])
+    assert "VR(coef:y):S(diff) -1;" in ref.script(upgrades)
+    with vm.profile(exchange, upgrades, army):
+        for i in range(cases):
+            e = records["LevelUp"](scholar=i % 4, level=rng.randint(1, 74))
+            bank = vm.send("LevelUp", e, extra=-1).lessons
+            assert bank == multiplier * e.level * e.scholar
+            e = records["ShareExperience"](credit=bank, mastery=rng.randrange(4),
+                movement=rng.randrange(2500), available=rng.randrange(2500), human=i % 2)
+            result = vm.send("ShareExperience", e)
+            factor = (2 - e.human) * e.mastery
+            value = min(bank, factor * min(e.movement, e.available))
+            assert result.experience == value and result.cost == value // max(1, factor)
+            e = records["ExternalUpgrade"](creature=0, upgrade=1, discount=i % 7 * 10,
+                                          human=i % 2, difficulty=rng.randrange(5))
+            e.offers[:] = rng.choices(range(-1, 6), k=4)
+            r = vm.send("ExternalUpgrade", e, upgrade=-1)
+            assert r.upgrade == (1 if 1 in e.offers else -1)
+            if r.upgrade >= 0:
+                assert r.percent == (90 + e.difficulty * 10 - e.discount if e.human else 0)
+            e = records["StartingArmy"](ability=1, subject=8, tier=4,
+                                       aid=i % 2, artillery=i // 2 % 2, siege=i // 4 % 2)
+            defaults = records["StartingArmyResult"]()
+            defaults.creatures[:] = (0, 2, 4)
+            roster = vm.send("StartingArmy", e, defaults)
+            assert list(roster.creatures) == [0, 0, 9]
+            assert roster.budget == budget - 750 * e.aid - 1500 * e.artillery - 500 * e.siege
+            draw = records["ArmyBudget"](budget=roster.budget, second=rng.randrange(32768),
+                                          third=rng.randrange(32768))
+            draw.fight[:] = [rng.randint(1, 2000) for _ in range(3)]
+            result = vm.send("ArmyBudget", draw)
+            remaining = draw.budget
+            for index in (2, 1):
+                limit = remaining * (3 if index == 2 else 4) // 5 // draw.fight[index] - (index == 1)
+                assert max(1, limit // 2) <= result.counts[index] <= max(1, limit)
+                remaining = max(1, remaining - result.counts[index] * draw.fight[index])
+            assert result.counts[0] == max(1, remaining // draw.fight[0])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runtime", type=Path)
@@ -792,6 +834,7 @@ def main():
         economy(vm, ref, rng, args.cases)
         cities(vm, ref, rng, args.cases)
         monsters(vm, ref, rng, args.cases)
+        hero_meetings(vm, ref, rng, args.cases)
         print(f"{vm.calls} event comparisons passed")
 
 

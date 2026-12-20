@@ -1,4 +1,5 @@
 #include "era.h"
+#include "era_shop.h"
 #include "va.h"
 #include "includes.h"
 
@@ -2288,7 +2289,7 @@ static long value_of_hill_fort(const hero* current_hero,
         if (creature == eCreatureNone)
             continue;
 
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = TCreatureType(Era::hillFort(creature));
         if (upgrade == eCreatureNone)
             continue;
 
@@ -2296,7 +2297,7 @@ static long value_of_hill_fort(const hero* current_hero,
                          current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
 
         for (resource = 0; resource <= GOLD; ++resource) {
             if (cost[resource] > funds[resource])
@@ -2330,14 +2331,14 @@ void AI_visit_hill_fort(hero* current_hero)
         creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
-        upgrade = gpGame->get_upgraded_creature_type(creature);
+        upgrade = TCreatureType(Era::hillFort(creature));
         if (upgrade == eCreatureNone)
             continue;
 
         get_upgrade_cost(creature, upgrade,
                          current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
-            * hill_fort_discount[akCreatureTypeTraits[creature].level]);
+            * Era::hillRate(current_hero, akCreatureTypeTraits[creature].level));
 
         for (resource = 0; resource <= GOLD; resource++) {
             if (cost[resource] > gpCurPlayer->resources[resource])

@@ -193,7 +193,7 @@ event("StudyMovement", dict(movement=integer, learning=mastery, inTown=bool,
 event("LevelUp", dict(human=bool, profession=Range(0, 17), level=integer,
                       primary=Range(0, 3), scholar=mastery, difficulty=Range(0, 4),
                       gate=Range(0, 3), draw=Range(0, 5)),
-      dict(extra=Range(-1, 3), credit=Range(0, 1000)))
+      dict(extra=Range(-1, 3), credit=Range(0, 1000), lessons=damage))
 event("SpendPrimary", dict(credit=integer, primary=Range(0, 3)),
       dict(prompt=Text(140), title=Text(90), amount=Range(0, 99)))
 
@@ -263,6 +263,22 @@ event("DwellingExchange", dict(subtype=integer, hero=Text(64), creatures=Array(c
            prompt=Text(900)))
 event("Bargain", dict(mastery=mastery, artifacts=Range(0, 3)),
       dict(discount=Range(0, 90), hostile=bool))
+
+
+event("ShareExperience", dict(teacher=Text(64), student=Text(64), female=bool,
+                              mastery=mastery, credit=damage, movement=integer,
+                              available=integer, human=bool),
+      dict(experience=damage, cost=damage, prompt=Text(440)))
+event("ExternalUpgrade", dict(creature=creatureId, upgrade=creatureId,
+                              offers=Array(creatureId, 4), difficulty=integer,
+                              discount=Range(0, 90), human=bool),
+      dict(upgrade=creatureId, percent=Range(0, 300)))
+event("StartingArmy", dict(ability=integer, subject=integer, result=creatureId,
+                           tier=integer, siege=mastery, artillery=mastery, aid=mastery,
+                           neutralUpgrades=bool, tavern=bool, day=integer, returnDay=integer),
+      dict(creatures=Array(creatureId, 3), machines=Array(bool, 3), budget=amount))
+event("ArmyBudget", dict(fight=Array(integer, 3), budget=amount, second=Range(0, 32767),
+                         third=Range(0, 32767)), dict(counts=Array(amount, 3)))
 
 
 def cpp_type(t):

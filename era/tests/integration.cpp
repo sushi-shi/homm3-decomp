@@ -349,6 +349,28 @@ static void checkTraining()
     gpGame->sMapHeader.m_maxHeroLevel = 0;
     check(Era::levelUp(who, 0) && Era::read(Era::PrimaryCredit, who->id) == 125,
           "Scholar banks fractional primary skill points");
+    check(Era::read(Era::ScholarPool, who->id) == 25, "Scholar accrues experience separately");
+    hero* peer = gpGame->GetHero(eHeroRion);
+    peer->Level = 1;
+    peer->experience = 0;
+    peer->currMobility = 8;
+    peer->SSLevel[eSecSkillMagicScholar] = eMasteryAdvanced;
+    Era::store(Era::ScholarPool, peer->id, 12);
+    peer->playerOwner = 5;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 0 && peer->currMobility == 8, "allies cannot spend another owner's credit");
+    peer->playerOwner = 0;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 16 && !peer->currMobility && who->currMobility == 1991 &&
+          Era::read(Era::ScholarPool, who->id) == 9 && Era::read(Era::ScholarPool, peer->id) == 12,
+          "first lesson is limited by the slower hero");
+    peer->currMobility = 30;
+    Era::heroMeeting(who, peer, false);
+    check(peer->experience == 25 && who->experience == 12 && peer->currMobility == 23 &&
+          !Era::read(Era::ScholarPool, peer->id), "both directions use remaining movement");
+    peer->playerOwner = -1;
+    who->currMobility = 1999;
+    who->experience = 0;
     check(!Era::spendPrimary(who, 0, 2) && Era::spendPrimary(who, 0, 1) &&
           who->GetPrimarySkill(0) == 3 && Era::read(Era::PrimaryCredit, who->id) == 25,
           "primary spending rejects overdrafts and preserves remainder");
@@ -628,6 +650,29 @@ static void checkMonsters()
           who->heroArmy.numTroops[1] == 6 && who->heroArmy.armies[2] == eCreatureNone &&
           who->heroArmy.numTroops[5] == 3, "exchange includes every eligible source");
     check(!Era::exchange(who, 78, false), "exchange consumes its inputs once");
+    int percent = -1;
+    Era::UpgradeVisit shop = { "Archers", {eCreatureHeavyCrossbowman, -1, -1, -1} };
+    gpGame->sSetup.difficulty = 4;
+    check(shop.target(who, eCreatureLightCrossbowman, true, percent) == eCreatureHeavyCrossbowman &&
+          percent == 110 && shop.target(who, eCreaturePikeman, true, percent) == eCreatureNone,
+          "external upgrades use the offered creatures and additive discounts");
+    check(shop.offer(who, false) && who->heroArmy.armies[5] == eCreatureHeavyCrossbowman &&
+          who->heroArmy.numTroops[5] == 3 && !shop.offer(who, false), "free AI upgrade, once per stack");
+    who->hero_class = eClassCleric;
+    who->SSLevel[eSecSkillFirstAid] = eMasteryBasic;
+    Era::prepareArmy(who, false);
+    check(who->heroArmy.armies[0] == eCreaturePikeman &&
+          who->heroArmy.numTroops[1] > 0 && who->heroArmy.numTroops[2] > 0 &&
+          who->heroArmy.armies[5] == eCreatureHeavyCrossbowman &&
+          who->IsWieldingArtifact(eArtifactFirstAidTent), "balanced army retains slot six and grants first aid");
+    who->remove_artifact(eArtifactFirstAidTent);
+    who->playerOwner = -1;
+    who->mapX = 0;
+    Era::returnToTavern(who);
+    who->heroArmy.Initialize();
+    Era::prepareArmy(who, true);
+    check(!who->heroArmy.HasCreatures(), "no immediate refill for a fleeing hero");
+    who->playerOwner = 5;
 
     type_point point(1, 1, 0);
     NewmapCell* cell = gpGame->worldMap.cell(1, 1, 0);

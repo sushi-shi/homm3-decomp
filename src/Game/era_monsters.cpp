@@ -15,6 +15,7 @@
 #include "misc.h"
 #include "era.h"
 #include "era_shop.h"
+#include "hillfortwindow.h"
 #include "era_creatures.h"
 #include "bridge.h"
 #include "state.h"
@@ -24,6 +25,56 @@
 #include <string.h>
 
 namespace Era {
+int UpgradeVisit::target(const hero* who, int creature, bool human, int& percent) const
+{
+    if (!handles(onExternalUpgrade) || !unitAvailable(creature))
+        return eCreatureNone;
+    ExternalUpgrade e = { creature, gpGame->get_upgraded_creature_type(TCreatureType(creature)) };
+    if (e.upgrade < 0)
+        return eCreatureNone;
+    for (int i = 0; i < 4; ++i)
+        e.offers[i] = creatures[i];
+    e.difficulty = gpGame->sSetup.difficulty;
+    e.human = human;
+    e.discount = discount(who);
+    ExternalUpgradeResult r = { -1, 100 };
+    if (!emit(e, r) || !unitAvailable(r.upgrade) || r.upgrade == creature)
+        return eCreatureNone;
+    percent = r.percent;
+    return r.upgrade;
+}
+
+bool UpgradeVisit::offer(hero* who, bool human) const
+{
+    if (!handles(onExternalUpgrade))
+        return false;
+    bool upgraded = false;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        int percent;
+        int next = target(who, who->heroArmy.armies[i], human, percent);
+        if (next < 0)
+            continue;
+        if (human) {
+            THillFortWindow window(this);
+            window.CenterWindow(-1, -1);
+            window.DoModal();
+            return true;
+        }
+        if (!percent) {
+            who->heroArmy.armies[i] = TCreatureType(next);
+            upgraded = true;
+        }
+    }
+    return upgraded;
+}
+
+float hillRate(const hero* who, int level)
+{
+    int reduction = discount(who);
+    float rate = hill_fort_discount[level >= 0 && level < 8 ? level : 7];
+    return reduction ? rate * ((100 - reduction) / 100.0f) : rate;
+}
+
 
 // Filter the requested class before drawing. An exhausted or entirely
 // banned class must not fall through to a different tier.

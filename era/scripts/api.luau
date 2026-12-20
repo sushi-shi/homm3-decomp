@@ -577,6 +577,7 @@ export type LevelUp = {
 export type LevelUpResult = {
     extra: number,
     credit: number,
+    lessons: number,
 }
 
 export type SpendPrimary = {
@@ -883,6 +884,68 @@ export type BargainResult = {
     hostile: boolean,
 }
 
+export type ShareExperience = {
+    read teacher: string,
+    read student: string,
+    read female: boolean,
+    read mastery: number,
+    read credit: number,
+    read movement: number,
+    read available: number,
+    read human: boolean,
+}
+
+export type ShareExperienceResult = {
+    experience: number,
+    cost: number,
+    prompt: string,
+}
+
+export type ExternalUpgrade = {
+    read creature: number,
+    read upgrade: number,
+    read offers: { read [number]: number },
+    read difficulty: number,
+    read discount: number,
+    read human: boolean,
+}
+
+export type ExternalUpgradeResult = {
+    upgrade: number,
+    percent: number,
+}
+
+export type StartingArmy = {
+    read ability: number,
+    read subject: number,
+    read result: number,
+    read tier: number,
+    read siege: number,
+    read artillery: number,
+    read aid: number,
+    read neutralUpgrades: boolean,
+    read tavern: boolean,
+    read day: number,
+    read returnDay: number,
+}
+
+export type StartingArmyResult = {
+    creatures: { [number]: number },
+    machines: { [number]: boolean },
+    budget: number,
+}
+
+export type ArmyBudget = {
+    read fight: { read [number]: number },
+    read budget: number,
+    read second: number,
+    read third: number,
+}
+
+export type ArmyBudgetResult = {
+    counts: { [number]: number },
+}
+
 export type Handlers = {
     onNewGame: ((event: NewGame, result: NewGameResult, setting: number) -> ())?,
     onSave: ((event: Save, result: SaveResult, setting: number) -> ())?,
@@ -948,6 +1011,10 @@ export type Handlers = {
     onLootReminder: ((event: LootReminder, result: LootReminderResult, setting: number) -> ())?,
     onDwellingExchange: ((event: DwellingExchange, result: DwellingExchangeResult, setting: number) -> ())?,
     onBargain: ((event: Bargain, result: BargainResult, setting: number) -> ())?,
+    onShareExperience: ((event: ShareExperience, result: ShareExperienceResult, setting: number) -> ())?,
+    onExternalUpgrade: ((event: ExternalUpgrade, result: ExternalUpgradeResult, setting: number) -> ())?,
+    onStartingArmy: ((event: StartingArmy, result: StartingArmyResult, setting: number) -> ())?,
+    onArmyBudget: ((event: ArmyBudget, result: ArmyBudgetResult, setting: number) -> ())?,
 }
 
 return {}

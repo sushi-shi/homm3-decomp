@@ -1095,6 +1095,12 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
 
     generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
     currentGenerator = &gpGame->generatorPool[generatorId];
+    if (currentGenerator->get_owner() == giCurPlayer) {
+        Era::UpgradeVisit visit = { generator_name };
+        for (int offer = 0; offer < 4; ++offer)
+            visit.creatures[offer] = currentGenerator->type[offer];
+        visit.offer(current_hero, human_player);
+    }
 
     if (!gpGame->OnSameTeam(currentGenerator->get_owner(), giCurPlayer)) {
         if (currentGenerator->guards.HasCreatures()) {
@@ -1551,6 +1557,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
     }
 
     if (gpGame->OnSameTeam(target_hero->playerOwner, giCurPlayer)) {
+        Era::heroMeeting(current_hero, target_hero, human_player);
         exchange_spells(current_hero, target_hero);
         if (human_player)
             HeroSwap(current_hero, target_hero);
@@ -2092,6 +2099,10 @@ void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
 {
     if (!human_player && cell->extraInfo == 0)
         return;
+    if (cell->extraInfo) {
+        Era::UpgradeVisit visit = { gQuickViewText[cell->type], {cell->objectIndex, -1, -1, -1} };
+        visit.offer(current_hero, human_player);
+    }
     if (human_player) {
         if (cell->extraInfo == 0) {
             sprintf(gText,

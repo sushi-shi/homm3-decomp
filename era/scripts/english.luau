@@ -101,6 +101,13 @@ return table.freeze({
         spec = "{Navigation}\n\nIncreases the Navigation skill by 5% per level\nReduces the cost of boarding/landing by another 100 MP",
         logSpec = "{Logistics}\n\nReceives 5% per level bonus to Logistics skill percentage",
     }),
+    es774 = table.freeze({
+        desc1 = "\nThe hero collects an amount of experience that can be transmitted when leveling up",
+        desc2 = "\nThe hero collects an amount of experience that can be transmitted when leveling up (accumulates twice as much experience and the training time is reduced by half)",
+        desc3 = "\nThe hero collects an amount of experience that can be transmitted when leveling up (accumulates three times more experience and the training time is reduced threefold)",
+        maleDlg = "During many travels and battles @hero1@ has gained a lot of experience, part of which can be shared with an ally. But, it will take some time.\n\n{@hero1@ and @hero2@: -@movement@ movement points}\n{@hero2@: +@exp@ experience}\n\nStart learning?",
+        femaleDlg = "During many travels and battles @hero1@ has gained a lot of experience, part of which can be shared with an ally. But, it will take some time.\n\n{@hero1@ and @hero2@: -@movement@ movement points}\n{@hero2@: +@exp@ experience}\n\nStart learning?",
+    }),
     es775 = table.freeze({
         dwell73 = "Greetings, @hero@!\n\n{* hobbit-elder smiles *}\n\nI see you think that \"they\" are warriors, hehe! Well, some of them may be after a short course of Young Slingers. Give us some so we may try to teach them, but those who will not cope will have to work for us.\nDoes that sound good?\n\n{[You will receive: @num@ @mon@]}",
         dwell78 = "Hi, @hero@!\n\n{* bandit leader grins deviously *}\n\nYou were really going to fight with those jerks? Come on. Their work? Washing floors and cooking? Speaking of which, my guys have already dirtied the whole shebang. I need a few heads that can cook and clean better than this lot. Leave us these \"warriors\" and I'll give you a couple of my guys. Those scumbags are terrible people, but you will not regret it!\n\n{[You will receive: @num@ @mon@]}",

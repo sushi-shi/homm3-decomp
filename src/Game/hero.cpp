@@ -1618,6 +1618,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     gpGame->heroAllocInfo[id] = -1;
 
     if (gbRetreatWin || gbSurrenderWin) {
+        Era::returnToTavern(this);
         int slot = Random(0, 1);
         int other = gpGame->player[playerOwner].recruits[slot];
         if (other != -1
