@@ -725,7 +725,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     bool forceUpdate)
 {
     DATA(0x006772d8)
-    static int iLastMouseGridIndex = -1;
+    static int iLastMouseGridIndex = INVALID_HEX_INDEX;
     DATA_COMPGEN_GUARD(0x006969b0, oldMouseGridHexesGuard, old_hexes)
 
     VA_COMPGEN(0x00494370, 0x20, STATIC_DTOR, old_hexes)
@@ -833,7 +833,7 @@ void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
     std::vector<long> hexes;
     if (!ValidHex(iNewMouseGridIndex)
             || InInvisibleColumn(iNewMouseGridIndex))
-        iNewMouseGridIndex = -1;
+        iNewMouseGridIndex = INVALID_HEX_INDEX;
     else
         hexes.push_back(iNewMouseGridIndex);
 
@@ -1917,7 +1917,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
 {
     if (IsQuickCombat())
         return;
-    if (effect == -1)
+    if (effect == eSpellEffectNone)
         return;
     if (effect < 0 || effect >= kNumSpellEffects)
         return;
@@ -1968,7 +1968,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
 {
     if (IsQuickCombat())
         return;
-    if (effect == -1)
+    if (effect == eSpellEffectNone)
         return;
     if (effect < 0 || effect >= kNumSpellEffects)
         return;

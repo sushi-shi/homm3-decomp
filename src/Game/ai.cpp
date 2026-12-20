@@ -1201,7 +1201,7 @@ bool combatManager::choose_defense_hex(const army* current_army, const army* cli
     army* occupant;
 
     open_hexes = 0;
-    best_hex = -1;
+    best_hex = INVALID_HEX_INDEX;
     for (direction = 0; direction < COMBAT_DIRECTION_WIDE_COUNT; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !client->Is(creatureDoubleWide))
             continue;
@@ -1267,7 +1267,7 @@ bool combatManager::attempt_shooter_defense(const army* current_army, const sear
     long hex;
     long time;
     long bestTime = 0;
-    long best_hex = -1;
+    long best_hex = INVALID_HEX_INDEX;
     long best_value = 0;
     for (i = 0; i < numArmies[currControl]; i++, our_army++) {
         if (our_army->Is(creatureDead))
@@ -1338,7 +1338,7 @@ bool combatManager::choose_to_run(const army* our_army, const long* enemy_attack
         return false;
 
     best_distance = 0;
-    bestHex = -1;
+    bestHex = INVALID_HEX_INDEX;
     for (hex = 0; hex < COMBAT_GRID_CELLS; ++hex) {
         pathHex = search_array->get_hex(hex);
         if (!pathHex->visited || pathHex->flight_cost > 0
@@ -1440,7 +1440,7 @@ bool combatManager::choose_creature_spell(const army* current_army, long& best_v
     long side = estimate.get_group();
     long i = numArmies[side];
     const army* target;
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long value;
     long our_value = current_army->get_total_combat_value(
             estimate.lowest_attack, estimate.lowest_defense);
@@ -1492,7 +1492,7 @@ bool combatManager::choose_dragon_spell(
         const army* currentArmy, long& bestValue,
         type_AI_combat_parameters& estimate)
 {
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long value;
     long hex;
     type_AI_spellcaster caster(this, estimate.get_group(), true);
@@ -1526,7 +1526,7 @@ bool combatManager::choose_resurrect_action(const army* current_army, long& best
     long i;
     const army* target;
     long hex;
-    long best_target_hex = -1;
+    long best_target_hex = INVALID_HEX_INDEX;
     long value;
     if (!current_army->can_cast_resurrect())
         return false;
@@ -1746,7 +1746,7 @@ bool combatManager::choose_melee_target(const army* current_army, bool teleport,
     army* best_target = NULL;
     long best_value = 0;
     long best_time = 0;
-    long bestHex = -1;
+    long bestHex = INVALID_HEX_INDEX;
     long best_hex_value = 0;
     long change;
     bool is_blocking_action;
