@@ -6,9 +6,6 @@
 #include "text.h"
 
 #include <algorithm>
-#ifdef _WIN32
-#include <direct.h>
-#endif
 #include <string.h>
 #include <strstream>
 
@@ -1694,13 +1691,12 @@ bool t_campaign_header::open()
     clear();
 
     std::filebuf* fileBuf = new std::filebuf;
-    // Retail bug: the game records the current directory but always
-    // changes to ".." afterward, even if entering "maps" failed.
-    char currentDirectory[200];
-    getcwd(currentDirectory, sizeof(currentDirectory));
-    chdir("maps");
-    fileBuf->open(m_fileName.c_str(), std::ios::in | std::ios::binary);
-    chdir("..");
+    // Built-in campaigns can come from the archive even when Maps is
+    // absent. Keep the installation as the current directory either way.
+    std::string path(m_fileName);
+    if (path.find_first_of("\\/") != 0 && (path.size() < 2 || path[1] != ':'))
+        path.insert(0, "Maps\\");
+    fileBuf->open(path.c_str(), std::ios::in | std::ios::binary);
     if (fileBuf->is_open()) {
         m_stream = fileBuf;
     } else {

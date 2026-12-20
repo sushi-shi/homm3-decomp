@@ -2,10 +2,13 @@
 // and a different manual era.cfg beside it.
 #include "era_profile.h"
 #include "era_options.h"
+#include "customcampaign.h"
+#include "hiscore.h"
 #include "misc.h"
 
 extern char suffix[];
 bool SavedGameExists(char* filename);
+void WriteHighScores();
 
 // Launcher's end-to-end probe uses the actual Windows binary and DLL
 // without opening the game window or reading media archives.
@@ -27,6 +30,41 @@ static int inspectProfile()
     return 0;
 }
 
+static void checkCampaignFolder(const std::string& root)
+{
+    char before[MAX_PATH], current[MAX_PATH];
+    GetCurrentDirectoryA(MAX_PATH, before);
+    if (!SetCurrentDirectoryA(root.c_str())) {
+        check(false, "temporary game directory");
+        return;
+    }
+    t_campaign_header missing("profile.h3c");
+    bool found = missing.open();
+    GetCurrentDirectoryA(MAX_PATH, current);
+    check(!found && missing.get_error() == t_campaign_header::CAMPAIGN_FILE_OPEN_FAILED
+          && !stricmp(current, root.c_str()), "missing Maps folder preserves the asset directory");
+    if (CreateDirectoryA((root + "\\Maps").c_str(), NULL)) {
+        // A version below four proves that the campaign reader found
+        // this file and stops it before any region data is needed.
+        std::string fixture = root + "\\Maps\\profile.h3c";
+        {
+            TGzFile file(fixture.c_str(), "wb6");
+            int version = 3;
+            file.write(&version, sizeof(version));
+        }
+        {
+            t_campaign_header present("profile.h3c");
+            check(!present.open() && present.get_error() == t_campaign_header::CAMPAIGN_FILE_VERSION_UNSUPPORTED,
+                  "campaign file read from the installed Maps folder");
+        }
+        DeleteFileA(fixture.c_str());
+        RemoveDirectoryA((root + "\\Maps").c_str());
+    } else {
+        check(false, "temporary Maps directory");
+    }
+    SetCurrentDirectoryA(before);
+}
+
 static void checkProfileSlots(const std::string& vanilla, const std::string& modded)
 {
     char before[MAX_PATH], after[MAX_PATH], path[MAX_PATH];
@@ -35,7 +73,9 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(!Era::setupProfile(), "reject relative profile");
     std::string tooLong = modded + "x";
     SetEnvironmentVariableA("H3ERA_PROFILE", tooLong.c_str());
-    check(!Era::setupProfile(), "reject profile too long for a save name");
+    check(CreateDirectoryA(tooLong.c_str(), NULL) && !Era::setupProfile(),
+          "reject existing profile too long for a save name");
+    RemoveDirectoryA(tooLong.c_str());
 
     SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
     bool ok = Era::setupProfile();
@@ -51,6 +91,8 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     check(!Era::savePath(path, "..\\other.GM1") && !Era::savePath(path, "D:other.GM1")
           && !Era::savePath(path, ".") && !Era::savePath(path, ""),
           "save leaf stays inside the selected profile");
+
+    checkCampaignFolder(vanilla);
 
     // Exercise the file used by the save dialog, including the existence
     // check and an actual compressed header read through load(NULL).
@@ -78,6 +120,17 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
           "DLL reads selected config and pack beside executable");
     Era::endScenario();
     check(get_available_disk_space() != 0, "query free space on the profile drive");
+
+    highScoreManager scores;
+    highScoreManager* originalScores = gpHighScoreManager;
+    gpHighScoreManager = &scores;
+    memset(scores.m_highScores, 0, sizeof(scores.m_highScores));
+    scores.m_highScores[1][0].m_score = 278;
+    WriteHighScores();
+    gpHighScoreManager = originalScores;
+    scores.m_highScores[1][0].m_score = 0;
+    scores.Open(0);
+    check(scores.m_highScores[1][0].m_score == 278, "read scores from selected profile");
 
     std::string longest(61, 'a');
     longest += ".CGM";
@@ -117,6 +170,9 @@ static void checkProfileSlots(const std::string& vanilla, const std::string& mod
     SetEnvironmentVariableA("H3ERA_PROFILE", vanilla.c_str());
     check(Era::setupProfile() && !SavedGameExists(slot) && loaded.load(NULL) == -1,
           "same slot invisible in another profile");
+    scores.m_highScores[1][0].m_score = 0;
+    scores.Open(0);
+    check(scores.m_highScores[1][0].m_score == 0, "another profile keeps its own scores");
     GetCurrentDirectoryA(MAX_PATH, after);
     check(!strcmp(before, after), "save lookups preserve game directory on success and failure");
 
@@ -157,6 +213,7 @@ static void checkProfiles()
     DeleteFileA((modded + "\\Games\\Quick.GM1").c_str());
     DeleteFileA((modded + "\\era.cfg").c_str());
     DeleteFileA((modded + "\\era.log").c_str());
+    DeleteFileA((modded + "\\HiScore.dat").c_str());
     RemoveDirectoryA((modded + "\\Games").c_str());
     RemoveDirectoryA((modded + "\\random_maps").c_str());
     RemoveDirectoryA((vanilla + "\\Games").c_str());
