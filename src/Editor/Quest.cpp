@@ -161,14 +161,14 @@ TQuestBringCreatures::TQuestBringCreatures(const TCreatures& creatures) : _m_cre
 }
 
 VA(0x0049532f, 0x3d)
-TQuestBringResources::TQuestBringResources(const TArray<int, kNumGameResourceTypes>& aQuantity)
+TQuestBringResources::TQuestBringResources(const TArray<unsigned int, kNumGameResourceTypes>& aQuantity)
     : _m_aQuantity(aQuantity)
 {
 }
 
 // Evidence: Folded by /OPT:ICF onto
 // TQuestAchievePrimarySkillLevel::getLevel.
-int TQuestBringResources::getQuantity(TGameResourceType type) const
+unsigned int TQuestBringResources::getQuantity(TGameResourceType type) const
 {
     return _m_aQuantity[type];
 }

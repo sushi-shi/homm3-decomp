@@ -255,22 +255,22 @@ void TGetQuestDescFunc::visit(const TQuestBringCreatures& quest)
 VA(0x00497a2e, 0xf9)
 void TGetQuestDescFunc::visit(const TQuestBringResources& quest)
 {
-    const TArray<int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
+    const TArray<unsigned int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
     unsigned int numTypes = 0;
     unsigned int type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
-        if (unsigned(aQuantity[type]) > 0)
+        if (aQuantity[type] > 0)
             numTypes++;
     }
     if (numTypes == 1) {
-        for (type = 0; unsigned(aQuantity[type]) <= 0; type++)
+        for (type = 0; aQuantity[type] <= 0; type++)
             ;
         TFormattedString resource("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
         _m_desc.Format(kQuestReturnWithResourcesFmtStr, (LPCTSTR)resource);
     } else {
         _m_desc = kQuestReturnWithTheFollowingStr;
         for (type = 0; type < kNumGameResourceTypes; type++) {
-            if (unsigned(aQuantity[type]) > 0) {
+            if (aQuantity[type] > 0) {
                 TFormattedString line("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
                 _m_desc += "\r\n\t";
                 _m_desc += line;
@@ -447,16 +447,16 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringCreatures& quest)
 VA(0x00498346, 0x10a)
 void TGetDefaultQuestMessageFunc::visit(const TQuestBringResources& quest)
 {
-    const TArray<int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
+    const TArray<unsigned int, kNumGameResourceTypes>& aQuantity = quest.getQuantities();
     unsigned int numTypes = 0;
     unsigned int type;
     for (type = 0; type < kNumGameResourceTypes; type++) {
-        if (unsigned(aQuantity[type]) > 0)
+        if (aQuantity[type] > 0)
             numTypes++;
     }
     CString resources;
     type = 0;
-    while (unsigned(aQuantity[type]) <= 0)
+    while (aQuantity[type] <= 0)
         type++;
     for (;;) {
         resources += TFormattedString("%d %s", aQuantity[type], akGameResourceTypeTraits[type].m_name);
@@ -468,7 +468,7 @@ void TGetDefaultQuestMessageFunc::visit(const TQuestBringResources& quest)
             resources += ' ';
         } else
             resources += ", ";
-        while (unsigned(aQuantity[++type]) <= 0)
+        while (aQuantity[++type] <= 0)
             ;
     }
     _m_text.Format(getQuestText(kBringResourcesQuestTexts, _m_message, _m_column), (LPCTSTR)resources);

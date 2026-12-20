@@ -276,7 +276,7 @@ private:
 
     EGameVersion _m_mapVersion;
     unsigned int _m_numTypes;
-    TArray<int, kNumGameResourceTypes> _m_aQuantity;
+    TArray<unsigned int, kNumGameResourceTypes> _m_aQuantity;
     _TResourceControls _m_aResourceControls[kNumGameResourceTypes];
     bool _m_bCreated;
 };
@@ -1227,7 +1227,7 @@ void TQuestBringResourcesDlg::setQuest(const TQuestBringResources& quest)
     _m_aQuantity = quest.getQuantities();
     _m_numTypes = 0;
     for (int type = 0; type < kNumGameResourceTypes; type++) {
-        if (unsigned(_m_aQuantity[type]) > 0)
+        if (_m_aQuantity[type] > 0)
             _m_numTypes++;
         TFormattedString text("%d", _m_aQuantity[type]);
         _m_aResourceControls[type].m_edit.SetWindowText(text);

@@ -195,14 +195,23 @@ private:
     TCreatures _m_creatures;
 };
 
+// Bring resources: an amount of each of the seven resources.
+//
+// Evidence: the amounts are unsigned. The writer stores them unsigned and
+// every user tested them as unsigned; and the game keeps
+// TArray<unsigned int, 7>'s destructor from EditQuestDlg (h3maped
+// 0x412cf0) and its comparison from Quest (0x495abe), which BlackBox's
+// signed resource quantities fold onto, so neither object ahead of them
+// defined the signed instances first. Loki's editor has the unsigned
+// instance with its comparison.
 class TQuestBringResources : public TQuest {
 public:
-    TQuestBringResources(const TArray<int, kNumGameResourceTypes>& aQuantity);
+    TQuestBringResources(const TArray<unsigned int, kNumGameResourceTypes>& aQuantity);
 
     virtual void accept(TVisitor& visitor) const { visitor.visit(*this); }
 
-    int getQuantity(TGameResourceType type) const;
-    const TArray<int, kNumGameResourceTypes>& getQuantities() const { return _m_aQuantity; }
+    unsigned int getQuantity(TGameResourceType type) const;
+    const TArray<unsigned int, kNumGameResourceTypes>& getQuantities() const { return _m_aQuantity; }
 
     friend bool operator==(const TQuestBringResources& lhs, const TQuestBringResources& rhs)
     {
@@ -210,7 +219,7 @@ public:
     }
 
 private:
-    TArray<int, kNumGameResourceTypes> _m_aQuantity;
+    TArray<unsigned int, kNumGameResourceTypes> _m_aQuantity;
 };
 
 class TQuestBeASpecificHero : public TQuest {

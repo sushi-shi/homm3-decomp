@@ -151,7 +151,7 @@ void TQuestWriter::visit(const TQuestBringResources& quest)
 {
     writeType(eQuestBringResources);
     for (int type = 0; type < kNumGameResourceTypes; ++type)
-        *_m_pOStream << static_cast<unsigned int>(quest.getQuantity(TGameResourceType(type)));
+        *_m_pOStream << quest.getQuantity(TGameResourceType(type));
 }
 
 VA(0x00496529, 0x31)
@@ -252,7 +252,7 @@ TQuest* TQuestReader::readBringCreatures()
 VA(0x004968c2, 0x63)
 TQuest* TQuestReader::readBringResources()
 {
-    TArray<int, kNumGameResourceTypes> aQuantity;
+    TArray<unsigned int, kNumGameResourceTypes> aQuantity;
     for (int type = 0; type < kNumGameResourceTypes; ++type) {
         unsigned int quantity;
         *_m_pIStream >> quantity;
