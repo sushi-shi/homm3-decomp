@@ -39,6 +39,16 @@ LINK did not write from our objects:
   no longer the stock link's, so each round's own groups also name their
   survivors: the member of our objects whose code surrounds the retail
   body (`range_survivors`), ahead of the stock table's row for that body.
+* `members`: LINK loads a library's members in the order it meets their
+  names among the unresolved ones, and a name only a body retail dropped
+  gave first leaves its member late. For a default library the stock link
+  loads out of retail's order (`head_members`), the members retail placed
+  up to the last late one are copied byte for byte, in retail's order, into
+  one archive searched behind the image's own libraries
+  (homm3.build.link --head-members, from the marked copy where `fold`
+  marked one): it loads them in the stock order up to the late member,
+  which no earlier name of the archive holds back, and the library loads
+  the rest as before.
 
 Every other input is read unchanged, and LINK still decides folding,
 layout, padding and relocation. No byte of the output comes from the
@@ -68,7 +78,7 @@ from pathlib import Path
 from homm3.core.cc_wrap import HOMM3_DIR
 from homm3.core.images import path as _image_path
 
-KINDS = ("text", "data", "bss", "fold", "checksum")
+KINDS = ("text", "data", "bss", "fold", "checksum", "members")
 ROUNDS = 5
 STATE = "config/forced_link.tsv"
 STATE_HEADER = (
@@ -337,6 +347,56 @@ def checksum_rows(contribs: dict, originals: Path) -> tuple[list[str], list[str]
     return sorted(set(rows)), notes
 
 
+def head_members(log: Path, rsp: Path, contribs: dict) -> tuple[list[str], list[str]]:
+    """(`members` rows, notes) from a /VERBOSE link: for the first library
+    the link searches by default (not named in the response file) whose
+    members it loads out of retail's order, the members retail placed up to
+    and including the first one the link loaded behind a member retail
+    placed after it. A member's place is its first code address that no
+    other member's body shares (a folded copy names its survivor's place).
+    Later late members, and other libraries, are listed as notes."""
+    import re
+    explicit = {Path(line.strip().strip('"').replace("\\", "/")).name.lower()
+                for line in rsp.read_text().splitlines()
+                if line.strip().strip('"').lower().endswith(".lib")}
+    loaded: list[tuple[str, str]] = []
+    for line in log.read_text(errors="replace").splitlines():
+        hit = re.match(r"\s+Loaded (.*)\((.*)\)\s*$", line)
+        if hit and hit.group(1).lower() not in explicit and hit.group(2).lower().endswith(".obj"):
+            loaded.append((hit.group(1), hit.group(2)))
+    position = {(lib.lower(), member.lower()): n for n, (lib, member) in enumerate(loaded)}
+    names = {lib.lower(): lib for lib, _m in loaded}
+    owners: dict[int, set] = {}
+    bodies = []
+    for c in contribs.values():
+        if c.retail is None or not c.code or c.obj is None:
+            continue
+        stem, _sep, member = c.tag.rpartition(":")
+        key = (f"{stem.lower()}.lib", member.lower())
+        owners.setdefault(c.retail, set()).add(key if stem else c.tag.lower())
+        if key in position:
+            bodies.append((key, c.retail))
+    first: dict[tuple[str, str], int] = {}
+    for key, rva in bodies:
+        if len(owners[rva]) == 1:
+            first[key] = min(first.get(key, rva), rva)
+    rows, notes = [], []
+    for lib in dict.fromkeys(lib.lower() for lib, _m in loaded):
+        order = sorted((key for key in first if key[0] == lib), key=lambda key: first[key])
+        late = [i for i, key in enumerate(order)
+                if any(position[later] < position[key] for later in order[i + 1:])]
+        if not late:
+            continue
+        if rows:
+            notes.append(f"members: {names[lib]} also loads out of retail's order; not stated")
+            continue
+        rows = [f"{names[lib]}\t{member}" for _l, member in order[:late[0] + 1]]
+        if len(late) > 1:
+            notes.append(f"members: {len(late) - 1} later {names[lib]} member(s) out of "
+                         f"retail's order, from {order[late[1]][1]}; not stated")
+    return rows, notes
+
+
 def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
     """(plan rows, fold survivors, notes, ranged survivors) from the link
     that wrote `candidate` with /VERBOSE (its .link.log and .objs.rsp beside
@@ -368,7 +428,11 @@ def plan(candidate: Path, kinds: tuple[str, ...], survivors: bool = True):
     ranged = []
     if "fold" in kinds and "checksum" in kinds:
         ranged = range_survivors(VerboseLink.read(log, rsp), contribs)
-    return rows, table, notes, ranged
+    members = []
+    if "members" in kinds and survivors:
+        members, more = head_members(log, rsp, contribs)
+        notes += more
+    return rows, table, notes, ranged, members
 
 
 def _module_tag(module: str) -> str:
@@ -636,6 +700,7 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         return 1
     _show("round 0 (stock)", differences(exe))
     survivors = None
+    head: list[str] = []
     previous_marked = None
     stated: dict[tuple[str, str], str] = {}
     for number in range(1, rounds + 1):
@@ -643,7 +708,9 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         # references to each group's members (homm3.verify.icf_survivors)
         # are only as complete as the placed code that holds them, and the
         # stock link places the most. The ranged rows are each round's.
-        rows, table, notes, ranged = plan(exe, kinds, survivors is None)
+        rows, table, notes, ranged, members = plan(exe, kinds, survivors is None)
+        if survivors is None:
+            head = members      # read once, from the stock link, as the survivors are
         survivors = table if survivors is None else survivors
         # The round's own groups name their survivors where the stock
         # table, read from other groups, does not.
@@ -670,9 +737,13 @@ def run(kinds: tuple[str, ...] = KINDS, rounds: int = ROUNDS) -> int:
         argv = ["--out", str(exe), "--probe-layout", str(here / "plan.tsv")]
         if marked:
             argv += ["--fold-survivors", str(here / "survivors.tsv")]
+        if head:
+            (here / "members.tsv").write_text("".join(f"{row}\n" for row in head))
+            argv += ["--head-members", str(here / "members.tsv")]
         if link(argv + ["--", "/VERBOSE"]):
             return 1
-        _show(f"round {number} ({len(rows)} rows, {len(marked)} survivors)", differences(exe))
+        _show(f"round {number} ({len(rows)} rows, {len(marked)} survivors"
+              + (f", {len(head)} head members" if head else "") + ")", differences(exe))
     _view(exe.with_suffix(".objs.rsp"), exe.parent / "objects")
     if tuple(kinds) == KINDS:
         state = write_state(exe, differences(exe), previous or [], previous_marked or [])
