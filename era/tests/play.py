@@ -207,11 +207,26 @@ def intro_ready(pixels):
             red(620, 180) < 12 and red(180, 204) < 12 and red(368, 368) > 96)
 
 
+def select_entry():
+    click(625, 73)  # Single Scenario
+    # Creating the list can take longer than the menu transition. Wait
+    # for the gold Begin and Back buttons below the blue scenario details.
+    deadline = time.monotonic() + 35
+    while True:
+        pixels = sample()
+        gold = sum(pixels[(y // 4) * 200 + x // 4] > 170
+                   for y in range(536, 549, 4) for x in range(420, 748, 4))
+        if gold > 200 and pixels[(332 // 4) * 200 + 500 // 4] < 60:
+            break
+        require(time.monotonic() < deadline, "Scenario picker did not become ready")
+        time.sleep(.25)
+    time.sleep(.25)
+    click(486, 551)  # Begin with the only map or save
+
+
 def first_turn(out):
     click(632, 73)   # New Game
-    click(625, 73)   # Single Scenario
-    time.sleep(1)
-    click(483, 551)  # Begin
+    select_entry()
     # The scenario intro has a black inner border and an illuminated OK
     # button. Wait for it before pressing Enter, even on a cold Wine start.
     deadline = time.monotonic() + 35
@@ -232,9 +247,7 @@ def first_turn(out):
 
 def recruit(out, saved_map):
     click(641, 187)  # Load Game
-    click(625, 73)
-    time.sleep(1)
-    click(486, 551)  # The only save
+    select_entry()
     # The loading bar can still be active long after a fast reload would
     # have finished. Wait for the saved map to reappear before selecting Oslo.
     deadline = time.monotonic() + 35
