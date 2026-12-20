@@ -1,0 +1,370 @@
+#include "va.h"
+
+#include "button.h"
+
+#include "bitmap16.h"
+#include "inputmgr.h"
+#include "global.h"
+#include "kb.h"
+#include "kbwin.h"
+#include "message.h"
+#include "mousemgr.h"
+#include "palette.h"
+#include "resourcemanager.h"
+#include "sacrifice_window.h"
+#include "sample.h"
+#include "soundmgr.h"
+#include "window.h"
+#include "wingraph.h"
+#include "winmgr.h"
+#include "winmm_thunks.h"
+
+// homm2 BUTTON.cpp calls this delay REPEAT_DELAY_TICKS.
+enum { BUTTON_REPEAT_DELAY_TICKS = 60 };
+
+// The click sound and the saved mouse modifiers are shared by all buttons.
+sample* button::click_sample = NULL;
+
+static int g_leftRightSave = 0;
+
+button::button()
+    : widget(0, 0, 0, 0, 0, 0)
+{
+    buttonIcon = NULL;
+    normalFrame = 0;
+    selectedFrame = 0;
+    disabled_frame = eButtonDisabled;
+    m_highlightedFrame = eButtonHighlighted;
+    endDialog = false;
+}
+
+button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
+    : widget(x, y, w, h, id, style)
+{
+    disabled_frame = eButtonDisabled;
+    normalFrame = normal;
+    selectedFrame = selected;
+    m_highlightedFrame = eButtonHighlighted;
+    endDialog = end;
+    hotKeyCodes.push_back(hotkey);
+    buttonIcon = ResourceManager::GetSprite(image);
+}
+
+button::~button()
+{
+    ResourceManager::Dispose(buttonIcon);
+}
+
+void button::SetPalette(const char* palette_name)
+{
+    TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
+    if (newPalette) {
+        buttonIcon->SetPalette(newPalette->Palette);
+        ResourceManager::Dispose(newPalette);
+    }
+}
+
+void button::initialize(int x, int y, int w, int h, int id,
+                        const char* image, int normal, int selected,
+                        bool end, int hotkey, int style)
+{
+    widget::initialize(x, y, w, h, id, style);
+    disabled_frame = eButtonDisabled;
+    m_highlightedFrame = eButtonHighlighted;
+    normalFrame = normal;
+    selectedFrame = selected;
+    endDialog = end;
+    hotKeyCodes.push_back(hotkey);
+    buttonIcon = ResourceManager::GetSprite(image);
+}
+
+// Right-click help is available on disabled buttons. A left click
+// tracks the pointer until release, deselecting when it moves off
+// the button and selecting again when it returns.
+int button::Main(message& msg)
+{
+    short mouseX;
+    short mouseY;
+    if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)
+        && GameTime::ElapsedSince(glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT]) > 0)
+        return Deselect(msg);
+    if (is_asleep())
+        return 0;
+    if (!(status & WIDGET_ACTIVE)) {
+        if (msg.id == MESSAGE_WIDGET)
+            return widget::Main(msg);
+        return 0;
+    }
+    bool isDisabled = false;
+    if (status & WIDGET_DISABLED)
+        isDisabled = true;
+    switch (msg.id) {
+    case MESSAGE_WIDGET:
+        if (msg.codeY == id) {
+            switch (msg.codeX) {
+            case widget::WIDGET_SET_PALETTE:
+                SetPalette(reinterpret_cast<const char*>(msg.extra));
+                return MESSAGE_DISPATCH_CONSUME;
+            case widget::WIDGET_SET_ICON_NAME:
+                if (buttonIcon)
+                    ResourceManager::Dispose(buttonIcon);
+                buttonIcon = ResourceManager::GetSprite(reinterpret_cast<const char*>(msg.extra));
+                return MESSAGE_DISPATCH_CONSUME;
+            case widget::WIDGET_SET_TEXT:
+                SetText(reinterpret_cast<const char*>(msg.extra));
+                return MESSAGE_DISPATCH_CONSUME;
+            case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
+                SetPlayerPaletteColors(msg.extra);
+                return MESSAGE_DISPATCH_CONSUME;
+            }
+            break;
+        }
+        break;
+    case MESSAGE_KEY_DOWN: {
+        if (isDisabled)
+            return 0;
+        if (!(status & WIDGET_DRAWN))
+            break;
+        if (status & WIDGET_DIMMED)
+            break;
+        for (unsigned int key = 0; key < hotKeyCodes.size(); key++) {
+            if (hotKeyCodes[key] == msg.codeX)
+                return Select(msg);
+        }
+        return 0;
+    }
+    case MESSAGE_KEY_UP: {
+        if (isDisabled)
+            return 0;
+        if (!(status & WIDGET_DRAWN))
+            break;
+        if (status & WIDGET_DIMMED)
+            break;
+        for (unsigned int key = 0; key < hotKeyCodes.size(); key++) {
+            if (hotKeyCodes[key] == msg.codeX)
+                return Deselect(msg);
+        }
+        return 0;
+    }
+    case MESSAGE_RIGHT_BUTTON_DOWN:
+        if (!(status & WIDGET_DRAWN))
+            break;
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (mouseX >= x && mouseY >= y && mouseX < x + width
+            && mouseY < y + height) {
+            msg.id = MESSAGE_WIDGET;
+            msg.codeX = widget::WIDGET_RIGHT_SELECT;
+            msg.codeY = id;
+            msg.qualifier = MESSAGE_MODIFIER_RIGHT;
+            return MESSAGE_DISPATCH_FORWARD;
+        }
+        return 0;
+    case MESSAGE_LEFT_BUTTON_DOWN:
+        if (isDisabled)
+            return 0;
+        if (!(status & WIDGET_DRAWN))
+            break;
+        mouseX = msg.codeX - parentWindow->x;
+        mouseY = msg.codeY - parentWindow->y;
+        if (!(status & WIDGET_DIMMED) && mouseX >= x && mouseY >= y
+            && mouseX < x + width && mouseY < y + height) {
+            Select(msg);
+            while (msg.id != MESSAGE_LEFT_BUTTON_UP
+                   && msg.id != MESSAGE_RIGHT_BUTTON_UP) {
+                gpMouseManager->Main(msg);
+                if (msg.id == MESSAGE_MOUSE_MOVE) {
+                    mouseX = msg.codeX - parentWindow->x;
+                    mouseY = msg.codeY - parentWindow->y;
+                    if (mouseX >= x && mouseY >= y && mouseX < x + width
+                        && mouseY < y + height) {
+                        if (!(status & WIDGET_SELECTED))
+                            Select(msg);
+                    } else if (status & WIDGET_SELECTED) {
+                        Deselect(msg);
+                    }
+                }
+                Process1WindowsMessage();
+                PollSound();
+                msg = gpInputManager->GetEvent();
+            }
+            if (status & WIDGET_SELECTED) {
+                Deselect(msg);
+                return MESSAGE_DISPATCH_FORWARD;
+            }
+            return MESSAGE_DISPATCH_CONSUME;
+        }
+        return 0;
+    case MESSAGE_LEFT_BUTTON_UP:
+        if (isDisabled)
+            return 0;
+        if (!(status & WIDGET_DRAWN))
+            break;
+        if (status & WIDGET_SELECTED)
+            return Deselect(msg);
+        break;
+    default:
+        if (isDisabled)
+            return 0;
+        break;
+    }
+    return widget::Main(msg);
+}
+
+// Always play a loaded click sample, then restore the sound setting.
+// Remember which mouse button started the press until Deselect.
+int button::Select(message& msg)
+{
+    status |= WIDGET_SELECTED;
+    if (click_sample) {
+        int saved = gpSoundManager->m_playSounds;
+        gpSoundManager->m_playSounds = 1;
+        click_sample->memSample.memVolume = 0x40;
+        click_sample->memSample.memLooping = 1;
+        click_sample->memSample.memCindex = 3;
+        gpSoundManager->MemorySample(click_sample);
+        gpSoundManager->m_playSounds = saved;
+    }
+    Draw();
+    gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SELECT;
+    msg.codeY = id;
+    glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + BUTTON_REPEAT_DELAY_TICKS;
+    g_leftRightSave = msg.qualifier & MESSAGE_MODIFIER_MASK;
+    return MESSAGE_DISPATCH_FORWARD;
+}
+
+// Windows uses the parent window origin even on the combat screen.
+int button::Deselect(message& msg)
+{
+    if (!(status & WIDGET_SELECTED))
+        return 0;
+    status &= ~WIDGET_SELECTED;
+    Draw();
+    gpWindowManager->UpdateScreen(parentWindow->x + x, parentWindow->y + y, width, height);
+    msg.id = MESSAGE_WIDGET;
+    msg.codeY = id;
+    if (endDialog == true)
+        msg.codeX = widget::WIDGET_END_DIALOG;
+    else
+        msg.codeX = widget::WIDGET_DESELECT;
+    msg.qualifier = g_leftRightSave;
+    g_leftRightSave = 0;
+    return MESSAGE_DISPATCH_FORWARD;
+}
+
+// Report the sprite dimensions. The mouse tests in Main use the widget box.
+int button::GetRealWidth() const
+{
+    return buttonIcon->GetWidth();
+}
+
+int button::GetRealHeight() const
+{
+    return buttonIcon->GetHeight();
+}
+
+void button::zBufferDraw(unsigned short* zBuffer, int id) const
+{
+}
+
+// A selected button suppresses its hover frame. Use frame zero if
+// the sprite has no frame for the requested state.
+void button::Draw() const
+{
+    if (!(status & WIDGET_DRAWN))
+        return;
+    int frame = normalFrame;
+    int frameCount = buttonIcon->GetNumFrames(0);
+    if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED))
+        frame = m_highlightedFrame;
+    else if ((status & WIDGET_DIMMED) || (status & WIDGET_DISABLED))
+        frame = disabled_frame;
+    else if (status & WIDGET_SELECTED)
+        frame = selectedFrame;
+    if (frame >= frameCount)
+        frame = 0;
+    buttonIcon->DrawInterface(frame, 0, 0, buttonIcon->GetWidth(), buttonIcon->GetHeight(),
+                              gpWindowManager->screenBitmap,
+                              parentWindow->x + x, parentWindow->y + y,
+                              false);
+}
+
+// Draw already selects the dimmed frame.
+void button::Dim() const
+{
+}
+
+void button::SetPlayerPaletteColors(int whichPlayer)
+{
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
+}
+
+// The Windows button classes share this override of widget slot 12.
+void button::on_sleep(bool goToSleep)
+{
+    widget::on_sleep(goToSleep);
+}
+
+textButton::textButton() : button()
+{
+}
+
+textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color)
+    : button()
+{
+    initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
+    Text = text_;
+    Font = ResourceManager::GetFont(font_name);
+    textColor = new_color;
+}
+
+textButton::~textButton()
+{
+    ResourceManager::Dispose(Font);
+}
+
+void textButton::Draw() const
+{
+    if (!(status & WIDGET_DRAWN))
+        return;
+    button::Draw();
+    bool dimmed = (status & WIDGET_DIMMED) || (status & WIDGET_DISABLED);
+    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+        (status & WIDGET_SELECTED) ? parentWindow->x + x + 1 : parentWindow->x + x,
+        (status & WIDGET_SELECTED) ? parentWindow->y + y : parentWindow->y + y - 1,
+        width, height,
+        font::TColor(dimmed ? textColor + 2 : textColor),
+        font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
+}
+
+type_func_button::type_func_button(long _x, long _y, long _width,
+                                   long _height, long _id,
+                                   const char* _image,
+                                   handler_type _handler,
+                                   int _normal, int _selected)
+    : button(_x, _y, _width, _height, _id, _image,
+             _normal, _selected, false, 0, 2)
+{
+    m_handler = _handler;
+}
+
+type_func_button::type_func_button(const type_icon_definition& def, int _id,
+                                   handler_type _handler)
+    : button(def.m_x, def.m_y, def.m_width, def.m_height, _id, def.m_image,
+             0, 1, false, 0, 2)
+{
+    m_handler = _handler;
+}
+
+int type_func_button::Main(message& msg)
+{
+    int result = button::Main(msg);
+    if (result == MESSAGE_DISPATCH_CONSUME || !(status & WIDGET_ACTIVE) || is_asleep()
+        || msg.id != MESSAGE_WIDGET || msg.codeY != id)
+        return result;
+    msg.window = parentWindow;
+    return m_handler(msg);
+}

@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{4647c9ed-597f-5146-9133-ccac705a018f}</ProjectGuid>
+    <RootNamespace>ResourceManager</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>Release\</OutDir>
+    <IntDir>Release\</IntDir>
+    <TargetName>Libraries</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>..\..\include\Game;..\..\include\ResourceManager;..\..\include\Editor;..\..\include;..\..\vendor\victor-4.11;..\..\vendor\bink-0.5a\include;..\..\vendor\ifc-2.0.3\include;..\..\vendor\miles-5.0e\include;..\..\vendor\smacker-3.2h\include;..\..\vendor\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level1</WarningLevel>
+      <DebugInformationFormat>None</DebugInformationFormat>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </ClCompile>
+    <Lib>
+      <SuppressStartupBanner>true</SuppressStartupBanner>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="bitmap16.cpp" />
+    <ClCompile Include="bitmap24.cpp" />
+    <ClCompile Include="bitmap816.cpp" />
+    <ClCompile Include="csequence.cpp" />
+    <ClCompile Include="csprite.cpp" />
+    <ClCompile Include="cspriteframe.cpp" />
+    <ClCompile Include="font.cpp" />
+    <ClCompile Include="gamecontext.cpp" />
+    <ClCompile Include="genericresource.cpp" />
+    <ClCompile Include="lodfile.cpp">
+      <CallingConvention Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">FastCall</CallingConvention>
+    </ClCompile>
+    <ClCompile Include="palette.cpp" />
+    <ClCompile Include="resource.cpp" />
+    <ClCompile Include="resourcemanager.cpp" />
+    <ClCompile Include="sample.cpp" />
+    <ClCompile Include="textresource.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\include\Game\abstractfile.h" />
+    <ClInclude Include="..\..\include\Game\autoarrayptr.h" />
+    <ClInclude Include="..\..\include\ResourceManager\bitmap16.h" />
+    <ClInclude Include="..\..\include\ResourceManager\bitmap24.h" />
+    <ClInclude Include="..\..\include\ResourceManager\bitmap816.h" />
+    <ClInclude Include="..\..\include\Game\byteorder.h" />
+    <ClInclude Include="..\..\include\ResourceManager\csequence.h" />
+    <ClInclude Include="..\..\include\ResourceManager\csprite.h" />
+    <ClInclude Include="..\..\include\ResourceManager\cspriteframe.h" />
+    <ClInclude Include="..\..\include\ResourceManager\font.h" />
+    <ClInclude Include="..\..\include\ResourceManager\gamecontext.h" />
+    <ClInclude Include="..\..\include\ResourceManager\genericresource.h" />
+    <ClInclude Include="..\..\include\ResourceManager\hsv.h" />
+    <ClInclude Include="..\..\include\ResourceManager\lodfile.h" />
+    <ClInclude Include="..\..\include\ResourceManager\palette.h" />
+    <ClInclude Include="..\..\include\Game\platform.h" />
+    <ClInclude Include="..\..\include\ResourceManager\resource.h" />
+    <ClInclude Include="..\..\include\ResourceManager\resourcemanager.h" />
+    <ClInclude Include="..\..\include\ResourceManager\resourcemanager_archive.h" />
+    <ClInclude Include="..\..\include\ResourceManager\resourcemanager_sprite_headers.h" />
+    <ClInclude Include="..\..\include\Game\resourceptr.h" />
+    <ClInclude Include="..\..\include\ResourceManager\resrce.h" />
+    <ClInclude Include="..\..\include\ResourceManager\sample.h" />
+    <ClInclude Include="..\..\include\ResourceManager\screen.h" />
+    <ClInclude Include="..\..\include\ResourceManager\textresource.h" />
+    <ClInclude Include="..\..\include\Game\va.h" />
+    <ClInclude Include="..\..\include\ResourceManager\videogamestate.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\vendor\zlib-1.1.3\zlib.vcxproj">
+      <Project>{e4b1a0d6-e294-52f5-ac23-f79f00caff97}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

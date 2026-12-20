@@ -1,0 +1,62 @@
+// The secondary skills page of the hero prototype sheet. The secondary
+// skills dialog takes the frame control's place and size; OK stores its
+// skills when they changed.
+#include "Editor/stdafx.h"
+#include "Editor/common.h"
+#include "terrain.h"
+
+#include "exceptions.h"
+#include "va.h"
+#include "Editor/SecondarySkillsDlg.h"
+#include "Editor/Hero.h"
+#include "Editor/HeroPrototypePropsSecSkillsPage.h"
+#include "Editor/MapEditorText.h"
+
+THeroPrototypePropsSecSkillsPage::THeroPrototypePropsSecSkillsPage(const THeroPrototype& oldPrototype, THeroPrototype* pNewPrototype)
+    : CPropertyPage(THeroPrototypePropsSecSkillsPage::IDD),
+      _m_oldPrototype(oldPrototype),
+      _m_pNewPrototype(pNewPrototype),
+      _m_bModified(false)
+{
+    m_psp.pszTitle = m_strCaption = SHeroPrototypePropsSecSkillsPageText::kCaptionStr;
+    m_psp.dwFlags |= PSP_USETITLE;
+}
+
+THeroPrototypePropsSecSkillsPage::~THeroPrototypePropsSecSkillsPage()
+{
+}
+
+void THeroPrototypePropsSecSkillsPage::DoDataExchange(CDataExchange* pDX)
+{
+    CPropertyPage::DoDataExchange(pDX);
+}
+
+BEGIN_MESSAGE_MAP(THeroPrototypePropsSecSkillsPage, CPropertyPage)
+END_MESSAGE_MAP()
+
+BOOL THeroPrototypePropsSecSkillsPage::OnInitDialog()
+{
+    _m_bModified = false;
+    CPropertyPage::OnInitDialog();
+    _m_pSecondarySkillsDlg = std::auto_ptr<TSecondarySkillsDlg>(new TSecondarySkillsDlg(this));
+    if (!_m_pSecondarySkillsDlg.get())
+        throw TAllocationFailure();
+    CWnd* pFrame = GetDlgItem(IDC_FRAME);
+    CRect rect;
+    pFrame->GetWindowRect(&rect);
+    ScreenToClient(&rect);
+    _m_pSecondarySkillsDlg->SetWindowPos(pFrame, rect.left, rect.top, rect.Width(), rect.Height(), 0);
+    pFrame->DestroyWindow();
+    _m_pSecondarySkillsDlg->setSecondarySkills(_m_pNewPrototype->getSecondarySkills());
+    return TRUE;
+}
+
+void THeroPrototypePropsSecSkillsPage::OnOK()
+{
+    CPropertyPage::OnOK();
+    THeroPrototype::TSecondarySkills skills = _m_pSecondarySkillsDlg->getSecondarySkills();
+    if (!(skills == _m_pNewPrototype->getSecondarySkills())) {
+        _m_bModified = true;
+        _m_pNewPrototype->setSecondarySkills(skills);
+    }
+}

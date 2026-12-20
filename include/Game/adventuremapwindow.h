@@ -1,0 +1,139 @@
+#ifndef HOMM3_ADVENTUREMAPWINDOW_H
+#define HOMM3_ADVENTUREMAPWINDOW_H
+
+#include "va.h"
+
+#include "window.h"
+
+namespace force_feedback { class t_enclosure; }
+
+class CChatEdit;
+
+// DoCombat tests both GoSolo flags before replaying a battle.
+extern bool gbGoSoloTest;
+
+// Windows keeps the adventure map and locator controls in one window.
+class TAdventureMapWindow : public heroWindow {
+public:
+    enum EWidgetIDs {
+        MAP_ID = 0,
+        RADAR_ID = 1,
+        SELECTION_WINDOW_ID = 2,
+        KINGDOM_OVERVIEW_ID = 3,
+        ELEVATION_TOGGLE_ID = 4,
+        QUEST_LOG_ID = 5,
+        SLEEP_ID = 6,
+        MOVE_ID = 7,
+        CAST_SPELL_ID = 8,
+        ADVENTURE_OPTIONS_ID = 9,
+        SYSTEM_OPTIONS_ID = 10,
+        NEXT_HERO_ID = 11,
+        END_TURN_ID = 12,
+        HERO_UP_ID = 13,
+        HERO_DOWN_ID = 14,
+        HERO_0_ID = 15,
+        HERO_1_ID = 16,
+        HERO_2_ID = 17,
+        HERO_3_ID = 18,
+        HERO_4_ID = 19,
+        HERO_MOVEMENT_0_ID = 20,
+        HERO_MOVEMENT_1_ID = 21,
+        HERO_MOVEMENT_2_ID = 22,
+        HERO_MOVEMENT_3_ID = 23,
+        HERO_MOVEMENT_4_ID = 24,
+        HERO_MANA_0_ID = 25,
+        HERO_MANA_1_ID = 26,
+        HERO_MANA_2_ID = 27,
+        HERO_MANA_3_ID = 28,
+        HERO_MANA_4_ID = 29,
+        TOWN_UP_ID = 30,
+        TOWN_DOWN_ID = 31,
+        TOWN_0_ID = 32,
+        TOWN_1_ID = 33,
+        TOWN_2_ID = 34,
+        TOWN_3_ID = 35,
+        TOWN_4_ID = 36,
+        CHAT_TEXT_ID = 37,
+        CHAT_EDIT_ID = 38,
+        // These highlights overlay the five portraits and respond to
+        // clicks and rollover text for the same heroes.
+        HERO_LOCATOR_0_ID = 39,
+        HERO_LOCATOR_1_ID = 40,
+        HERO_LOCATOR_2_ID = 41,
+        HERO_LOCATOR_3_ID = 42,
+        HERO_LOCATOR_4_ID = 43,
+        NUM_HERO_BUTTONS = 5,
+        NUM_TOWN_BUTTONS = 5
+    };
+    enum EOtherWidgetIDs {
+        ROLLOVER_ID = 200
+    };
+
+    enum { NWIDGETS = 39 };
+
+    const widget* RadarWidget;
+    const widget* MapWidget;
+    textWidget* ChatTextWidget;  // CompleteDraw's chat update target
+    CChatEdit* chatEdit;
+    class TResourceDisplay* ResourceDisplay;
+
+    class bitmapBackedTextWidget* RolloverWidget;
+    int topHero;
+    int topTown;
+
+private:
+    bool animate_in_background;
+
+public:
+    class bitmapBorder* m_heroPortraits[5];
+    class bitmapBorder* m_heroLocators[5];
+
+private:
+    class type_bottom_view_window* bottom_view;
+
+public:
+    // OnSleep suspends and resumes the force feedback enclosure.
+    force_feedback::t_enclosure* m_immersion;
+    TAdventureMapWindow();
+    ~TAdventureMapWindow();
+    virtual int Open(int zOrder, bool update);
+    virtual void Close(bool update);
+
+protected:
+    virtual void OnSleep(bool goToSleep);
+
+public:
+    void SleepAllWidgets(bool put_to_sleep);
+    bool ProcessRightSelect(const message& msg);
+    bool ProcessHover(int hx, int hy);
+    void DoHeroKnob(bool up);
+    void DoTownKnob(bool up);
+    void UpdateHeroLocators(int top, bool drawWin, bool update);
+    void UpdateTownLocators(int top, bool drawWin, bool update);
+    void UpdateHeroLocator(int which, bool drawWinSect, bool update);
+    void UpdateTownLocator(int which, bool drawWinSect, bool update);
+    void HighlightLocators(bool update);
+    void UpdateSpellButton(const class hero* this_hero);
+    void UpdateSleepButton(const class hero* thisHero);
+    void UpdateQuestLogButton(bool update);
+    bool SetElevationToggleImage(int level);
+    void SetSleepImage(int image);
+    void animate_bottom_view(bool in_background);
+    void ClearBottomView();
+    void draw_bottom_view(bool update);
+    inline void set_background_animation(bool enable);
+    void set_bottom_view(class type_bottom_view_window* new_view);
+    void UpdateResourceDisplay(bool draw, bool update);
+    void DrawChatText(bool update);
+    void UpdateButtons(bool draw, bool update);
+
+private:
+    int convertID2HelpID(int id) const;
+};
+
+inline void TAdventureMapWindow::set_background_animation(bool enable)
+{
+    animate_in_background = enable;
+}
+
+#endif

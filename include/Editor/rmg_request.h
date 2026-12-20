@@ -1,0 +1,94 @@
+// Random-map request and result shared by the lobby and the generator.
+#ifndef HOMM3_RMG_REQUEST_H
+#define HOMM3_RMG_REQUEST_H
+
+#include "va.h"
+#include "playercount.h"
+#include "town_type.h"
+class TAbstractFile;
+class type_progress_bar;
+
+// Generation result; the lobby shows a general-text message for each failure.
+enum type_map_generator_error {
+    RANDOM_MAP_OK = 0,
+    RANDOM_MAP_OPEN_FAILED = 1,
+    RANDOM_MAP_WRITE_FAILED = 2,
+    RANDOM_MAP_GENERATION_FAILED = 3
+};
+
+// The player a neutral town belongs to: the town placers' player argument
+// (place_first_town, place_town).
+enum ERmgTownOwner {
+    RMG_NEUTRAL_PLAYER = -1
+};
+
+// Requested water content; the generator resolves RANDOM to one of the
+// other three.
+enum type_map_water {
+    RMG_WATER_NONE = 0,
+    RMG_WATER_NORMAL = 1,
+    RMG_WATER_ISLANDS = 2,
+    RMG_WATER_RANDOM = 3
+};
+
+// The map format the generator writes.
+enum type_release_version {
+    RMG_MAP_RESTORATION_OF_ERATHIA = 0,
+    RMG_MAP_ARMAGEDDONS_BLADE = 1,
+    RMG_MAP_SHADOW_OF_DEATH = 2
+};
+
+// Random-map settings chosen in the lobby and passed to the generator.
+//
+// The lobby sets the number of human and computer positions separately.
+// Each count travels with the number of teams in that group.
+class type_map_generator {
+public:
+    // Lobby human seats are 1; computer seats remain zero.
+    unsigned char m_isHumanSeat[kNumPlayers];
+    // eTownNeutral (-1) selects a random town.
+    TTownType m_townChoices[kNumPlayers];
+    // Map size in tiles; the lobby passes its map dimension for both.
+    int m_width;
+    int m_height;
+    // Map levels; the second is underground.
+    int m_levels;
+    // A team count of 0 gives each player its own team.
+    int m_humanPlayerCount;
+    int m_humanTeamCount;
+    int m_computerPlayerCount;
+    int m_computerTeamCount;
+    // RMG_WATER_RANDOM by default.
+    type_map_water m_waterContent;
+    // 0 is normal. The generator receives it plus RMG_ZONE_MONSTERS_AVERAGE
+    // (3), clamped to [1, 5].
+    int m_monsterStrength;
+    // Map format 0/1/2, using the EGameVersion ordinals.
+    type_release_version m_mapVersion;
+
+    type_map_generator(int width, int height, int levels);
+    // The requested numbers of computer and human players and of their
+    // teams.
+    void set_computer_positions(int players, int teams)
+    {
+        m_computerPlayerCount = players;
+        m_computerTeamCount = teams;
+    }
+    void set_release_version(type_release_version version) { m_mapVersion = version; }
+    void set_human_positions(int players, int teams)
+    {
+        m_humanPlayerCount = players;
+        m_humanTeamCount = teams;
+    }
+    void set_monster_level(int strength) { m_monsterStrength = strength; }
+    void set_human(int seat) { m_isHumanSeat[seat] = 1; }
+    void set_town(int seat, TTownType town) { m_townChoices[seat] = town; }
+    void set_water_level(type_map_water water) { m_waterContent = water; }
+
+    // The file overload sets both player counts to one when their sum is
+    // below two, even on later failure. Both borrow the progress sink.
+    type_map_generator_error make_map(const char* fileName, type_progress_bar* progress);
+    type_map_generator_error make_map(TAbstractFile* outfile, type_progress_bar* progress);
+};
+
+#endif

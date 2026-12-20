@@ -1,0 +1,20 @@
+--- a/gzio.c
++++ b/gzio.c
+@@ -11,6 +11,8 @@
+ 
+ #include "zutil.h"
+ 
++int errno = 0;
++
+ struct internal_state {int dummy;}; /* for buggy compilers */
+ 
+ #ifndef Z_BUFSIZE
+@@ -265,7 +267,7 @@
+ {
+     int method; /* method byte */
+     int flags;  /* flags byte */
+-    uInt len;
++    int len;
+     int c;
+ 
+     /* Check the gzip magic header */

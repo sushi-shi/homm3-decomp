@@ -1,0 +1,112 @@
+#ifndef HOMM3_TEXT_H
+#define HOMM3_TEXT_H
+
+#include "playercount.h"
+#include "primaryskill.h"
+#include "town_type.h"
+#include "window.h"
+
+// Shared text storage filled by the resource loaders in text.cpp.
+
+extern const char* gAbbSecondarySkillLevels[3];
+extern const char* gStatNames[kNumPrimarySkills];
+// Six fort cost columns and a format for the exit button.
+extern const char* cCastleInfo[7];
+// Town mouseover messages. The first 13 cover troop and hero selection,
+// 14..29 describe buildings, 30 and 31 report purchases or availability,
+// and 32..34 distinguish the visiting and garrison strips.
+extern const char* cTownCommand[36];
+extern char* gHighScoreCampaignDefault[11][4];
+extern const char* gNeutralBuildingNames[19];
+extern const char* gHeroBio[163];
+extern const char* gSecondarySkillLevels[3];
+extern const char* gQuickViewText[232];
+extern char* gHighScoreStandardDefault[11][4];
+extern const char* cHeroScreen[33];
+extern const char* cOverviewText[16];
+// Help rows pair rollover text with a right-click explanation.
+extern THelpText gAdventureWindowHelp[];
+extern THelpText gCombatWindowHelp[11];
+extern THelpText gRecruitHelp[3];
+extern THelpText gAdventureOptionsHelp[7];
+extern THelpText gViewArmyHelp[15];
+// The first three entries explain why recruiting is unavailable. The others
+// describe the recruit, portraits, thieves' guild, rumors and cancel button.
+extern const char* cTavernInfo[8];
+extern const char* gStatDesc[kNumPrimarySkills];
+extern const char* gWeekNames[15];
+extern const char* gMonthNames[10];
+extern const char* gArmySizeNames[9][3];
+extern THelpText gCampaignBriefHelp[62];
+extern THelpText gSingleSelectionHelp[245];
+extern THelpText gMultiSelectionHelp[25];
+extern THelpText gMPHelp[8];
+extern THelpText gMainMenuHelp[5];
+extern THelpText gNewGameHelp[5];
+extern THelpText gSpellbookHelp[11];
+extern THelpText gGiveResourceWindowHelp[5];
+extern THelpText gResourceWindowHelp[6];
+extern THelpText gSellArtifactWindowHelp[5];
+extern THelpText gBuyArtifactWindowHelp[5];
+extern THelpText gSellCreatureWindowHelp[5];
+extern THelpText gUniversityWindowHelp[4];
+extern const char* cLuckInfo[25];
+extern const char* cMoraleInfo[42];
+extern const char* gOwnedByColor[kNumPlayers];
+extern const char* cDirections[9];
+extern const char* cRumourTerrainDescriptions[10];
+extern const char* const_wise_tree_price_text[3];
+extern const char* cPersonality[4];
+extern const char* cNewTurn[8];
+
+// Other Arraytxt.txt and building-text destinations shared with their readers.
+extern const char* AGRText[3];
+extern const char* cDifficulty[5];
+extern const char* HandiText[3];
+extern const char* HumanCPU[3];
+extern const char* NewLoadSaveText[3];
+extern const char* gColors[kNumPlayers];
+// Resource pickup messages use a copy with the first letter lowercased.
+extern const char* gResourceNames[8];
+extern const char* gBuildingInfoSpecial[10][11];
+extern const char* cBuildingInfoNeutral[28];
+extern const char* gDwellingNames[10][14];
+extern const char* gDwellingInfo[10][14];
+
+// Each faction has eleven special building names in BLDGSPEC.TXT.
+extern const char* gSpecialBuildingNames[10][11];
+
+// The faction names start at index 1.
+extern const char* gTownTypeNames[10];
+
+bool InitializeGeneralText();
+bool InitializeCustomCampaignText();
+bool InitializeMineEventText();
+bool InitializeCampaignRegionNames();
+bool InitializeHighScoreDefaults();
+bool InitializeTerrainNames();
+bool InitializeAdvObjNames();
+bool InitializeResourceNames();
+bool InitializeMineNames();
+bool InitializePlayerColors();
+bool InitializePrimaryStatNames();
+bool InitializeSecondarySkillLevelNames();
+bool InitializeNeutralBuildingText();
+bool InitializeSpecialBuildingText();
+bool InitializeDwellingText();
+bool InitializeTownNameText();
+bool InitializeHeroBioText();
+bool InitializeCastleText();
+bool InitializeTavernText();
+bool InitializeHallText();
+bool InitializeTownText();
+bool InitializeOverviewText();
+bool InitializeHeroText();
+bool InitializeCampaignDialogText();
+bool InitializeCreditsText();
+// TentColr.txt supplies the eight names in gBorderGuardColors.
+bool InitializeBorderGuardColorsText();
+bool InitializeHelpText();
+bool InitializeArrayText();
+
+#endif

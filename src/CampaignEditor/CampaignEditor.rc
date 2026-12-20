@@ -1,0 +1,429 @@
+// The texts are placeholders: the editor loads every caption, label and menu
+// text at run time from its text file. The ICON and BITMAP files are the binary
+// inputs. MFC's own resources come from afxres.rc, with the AppWizard
+// exclusions.
+
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif
+
+128             ICON    DISCARDABLE     "res\\CampaignEditor.ico"
+
+128             BITMAP  DISCARDABLE     "res\\Toolbar.bmp"
+
+132             BITMAP  DISCARDABLE     "res\\Splash.bmp"
+
+128 TOOLBAR DISCARDABLE  16, 15
+BEGIN
+    BUTTON      57600
+    BUTTON      57601
+    BUTTON      57603
+    SEPARATOR
+    BUTTON      32773
+END
+
+128 MENU DISCARDABLE
+BEGIN
+    POPUP "."
+    BEGIN
+        MENUITEM ".", 57600
+        MENUITEM ".", 57601
+        MENUITEM ".", 57603
+        MENUITEM ".", 57604
+        MENUITEM SEPARATOR
+        MENUITEM ".", 32776
+        MENUITEM ".", 32777
+        MENUITEM SEPARATOR
+        MENUITEM ".", 32771
+        MENUITEM ".", 32772
+        MENUITEM SEPARATOR
+        MENUITEM ".", 57616, GRAYED
+        MENUITEM SEPARATOR
+        MENUITEM ".", 57665
+    END
+    POPUP "."
+    BEGIN
+        MENUITEM ".", 32774
+        MENUITEM ".", 32773
+    END
+    POPUP "."
+    BEGIN
+        MENUITEM ".", 57667
+        MENUITEM SEPARATOR
+        MENUITEM ".", 57664
+    END
+END
+
+151 MENU DISCARDABLE
+BEGIN
+    MENUITEM ".", 32773
+END
+
+128 ACCELERATORS PRELOAD MOVEABLE PURE
+BEGIN
+    "E",            32772, VIRTKEY, CONTROL, NOINVERT
+    "N",            57600, VIRTKEY, CONTROL, NOINVERT
+    "O",            57601, VIRTKEY, CONTROL, NOINVERT
+    "R",            32771, VIRTKEY, CONTROL, NOINVERT
+    "S",            57603, VIRTKEY, CONTROL, NOINVERT
+    VK_F1,          57670, VIRTKEY, NOINVERT
+    VK_RETURN,      32773, VIRTKEY, NOINVERT
+    VK_RETURN,      32774, VIRTKEY, CONTROL, NOINVERT
+END
+
+100 DIALOG 0, 0, 230, 151
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    ICON            128, -1, 7, 7, 21, 20
+    LTEXT           "", 1626, 35, 7, 188, 8
+    LTEXT           "", 1627, 35, 15, 188, 8
+    LTEXT           "", 1628, 35, 31, 188, 8
+    LTEXT           "", 1630, 35, 47, 188, 72
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 7, 126, 216, 1
+    DEFPUSHBUTTON   "", 1, 159, 131, 64, 14
+END
+
+130 DIALOG 0, 0, 257, 204
+STYLE DS_MODALFRAME | WS_POPUP | WS_VISIBLE | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "", 1105, 7, 7, 172, 39
+    CONTROL         "", 1849, "Button", BS_AUTORADIOBUTTON | WS_GROUP, 15, 18, 156, 10
+    CONTROL         "", 1922, "Button", BS_AUTORADIOBUTTON, 15, 30, 156, 10
+    LTEXT           "", 1076, 7, 51, 30, 8
+    LTEXT           "", 1000, 44, 51, 135, 8
+    LTEXT           "", 1077, 7, 65, 172, 8
+    EDITTEXT        1001, 7, 74, 172, 14, ES_AUTOHSCROLL
+    LTEXT           "", 1078, 7, 94, 172, 8
+    EDITTEXT        1002, 7, 102, 172, 62, ES_MULTILINE | ES_AUTOVSCROLL
+    LTEXT           "", 1104, 7, 171, 60, 8
+    COMBOBOX        1103, 74, 169, 105, 92, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "", 1068, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 7, 186, 243, 10
+    DEFPUSHBUTTON   "", 1, 186, 7, 64, 14
+    PUSHBUTTON      "", 2, 186, 24, 64, 14
+    PUSHBUTTON      "", 57670, 186, 41, 64, 14
+END
+
+131 DIALOG 0, 0, 226, 175
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "", 1105, 7, 7, 141, 39
+    CONTROL         "", 1849, "Button", BS_AUTORADIOBUTTON | WS_GROUP, 15, 18, 125, 10
+    CONTROL         "", 1922, "Button", BS_AUTORADIOBUTTON, 15, 30, 125, 10
+    LTEXT           "", 1089, 7, 49, 141, 8
+    LISTBOX         1008, 7, 60, 141, 108, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "", 1, 155, 7, 64, 14
+    PUSHBUTTON      "", 2, 155, 24, 64, 14
+    PUSHBUTTON      "", 57670, 155, 41, 64, 14
+END
+
+133 DIALOG 0, 0, 260, 246
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1090, 7, 7, 65, 8
+    LTEXT           "", 1015, 79, 7, 174, 8
+    LTEXT           "", 1091, 7, 20, 65, 8
+    COMBOBOX        1070, 79, 18, 100, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1092, 7, 33, 65, 8
+    LTEXT           "", 1021, 79, 33, 174, 8
+    GROUPBOX        "", 1093, 7, 45, 246, 43
+    LTEXT           "", 1016, 15, 55, 230, 8
+    PUSHBUTTON      "", 1017, 28, 67, 64, 14
+    PUSHBUTTON      "", 1018, 28, 67, 64, 14
+    PUSHBUTTON      "", 1019, 97, 67, 64, 14
+    PUSHBUTTON      "", 1020, 166, 67, 64, 14
+    LTEXT           "", 1094, 7, 94, 65, 8
+    COMBOBOX        1069, 79, 92, 100, 58, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1095, 7, 110, 246, 8
+    LISTBOX         1022, 7, 120, 246, 42, LBS_SORT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1096, 7, 166, 246, 8
+    EDITTEXT        1268, 7, 176, 246, 62, ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN
+END
+
+134 DIALOG 0, 0, 260, 217
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    GROUPBOX        "", 1097, 7, 7, 246, 128
+    CONTROL         "", 1023, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 15, 18, 111, 10
+    CONTROL         "", 1024, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 15, 30, 111, 10
+    CONTROL         "", 1025, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 15, 42, 111, 10
+    CONTROL         "", 1026, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 18, 111, 10
+    CONTROL         "", 1027, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 133, 30, 111, 10
+    LTEXT           "", 1098, 15, 56, 230, 8
+    LISTBOX         1028, 15, 66, 193, 60, LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_MULTICOLUMN | LBS_DISABLENOSCROLL | WS_HSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", 1029, 215, 66, 30, 14
+    PUSHBUTTON      "", 1030, 215, 82, 30, 14
+    LTEXT           "", 1099, 7, 139, 246, 8
+    LISTBOX         1031, 7, 149, 246, 60, LBS_SORT | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_MULTICOLUMN | LBS_DISABLENOSCROLL | WS_HSCROLL | WS_TABSTOP
+END
+
+135 DIALOGEX 0, 0, 260, 207
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif", 0, 0, 0x1
+BEGIN
+    CONTROL         "", 1032, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 7, 7, 246, 10
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 7, 21, 246, 1
+    LTEXT           "", 1039, 7, 26, 136, 8
+    CONTROL         "", 1038, "Static", SS_BITMAP, 7, 36, 136, 74, WS_EX_CLIENTEDGE
+    COMBOBOX        1036, 7, 112, 136, 96, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 150, 26, 1, 98
+    LTEXT           "", 1040, 158, 26, 95, 8
+    LISTBOX         1037, 158, 36, 95, 88, LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1041, 7, 128, 246, 8
+    EDITTEXT        1268, 7, 138, 246, 62, ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN
+END
+
+137 DIALOG 0, 0, 260, 180
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1081, 7, 7, 246, 8
+    CONTROL         "", 1042, "Button", BS_AUTORADIOBUTTON | WS_GROUP, 7, 17, 119, 10
+    CONTROL         "", 1043, "Button", BS_AUTORADIOBUTTON, 7, 29, 119, 10
+    CONTROL         "", 1044, "Button", BS_AUTORADIOBUTTON, 7, 41, 119, 10
+    CONTROL         "", 1045, "Button", BS_AUTORADIOBUTTON, 7, 53, 119, 10
+    CONTROL         "", 1063, "Button", BS_AUTORADIOBUTTON, 134, 17, 119, 10
+    CONTROL         "", 1046, "Button", BS_AUTORADIOBUTTON, 134, 29, 119, 10
+    CONTROL         "", 1047, "Button", BS_AUTORADIOBUTTON, 134, 41, 119, 10
+    CONTROL         "", 1075, "Button", BS_AUTORADIOBUTTON, 134, 53, 119, 10
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 7, 67, 246, 1
+    LTEXT           "", 1050, 7, 72, 246, 78, SS_SUNKEN
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 7, 153, 246, 1
+    DEFPUSHBUTTON   "", 1, 30, 159, 64, 14, WS_GROUP
+    PUSHBUTTON      "", 2, 98, 159, 64, 14
+    PUSHBUTTON      "", 57670, 166, 159, 64, 14
+END
+
+138 DIALOG 0, 0, 246, 28
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1082, 0, 2, 82, 8
+    COMBOBOX        1062, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1596, 0, 17, 82, 8
+    COMBOBOX        1429, 89, 15, 157, 96, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+END
+
+139 DIALOG 0, 0, 246, 45
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1082, 0, 2, 82, 8
+    COMBOBOX        1062, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1200, 0, 17, 80, 8
+    COMBOBOX        1537, 89, 15, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1631, 0, 33, 80, 8
+    EDITTEXT        1488, 89, 30, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin1", 1489, "msctls_updown32", 0xb6, 119, 30, 10, 14
+END
+
+140 DIALOG 0, 0, 246, 13
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1048, 0, 2, 82, 8
+    COMBOBOX        1049, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+END
+
+141 DIALOG 0, 0, 246, 78
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1082, 0, 2, 82, 8
+    COMBOBOX        1062, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1083, 0, 18, 82, 8
+    EDITTEXT        1456, 89, 15, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin1", 1460, "msctls_updown32", 0xb6, 119, 15, 10, 14
+    LTEXT           "", 1084, 0, 34, 82, 8
+    EDITTEXT        1457, 89, 31, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin2", 1461, "msctls_updown32", 0xb6, 119, 31, 10, 14
+    LTEXT           "", 1085, 0, 50, 82, 8
+    EDITTEXT        1458, 89, 47, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin3", 1462, "msctls_updown32", 0xb6, 119, 47, 10, 14
+    LTEXT           "", 1086, 0, 66, 82, 8
+    EDITTEXT        1459, 89, 63, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin4", 1463, "msctls_updown32", 0xb6, 119, 63, 10, 14
+END
+
+142 DIALOG 0, 0, 246, 44
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1082, 0, 2, 82, 8
+    COMBOBOX        1062, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1654, 0, 17, 82, 8
+    COMBOBOX        1533, 89, 15, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1655, 0, 32, 82, 8
+    COMBOBOX        1534, 89, 30, 157, 40, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+END
+
+143 DIALOG 0, 0, 246, 28
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1082, 0, 2, 82, 8
+    COMBOBOX        1062, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1669, 0, 17, 82, 8
+    COMBOBOX        1134, 89, 15, 157, 96, CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+END
+
+144 DIALOG 0, 0, 260, 138
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1100, 7, 7, 246, 8
+    CONTROL         "", 1055, "Button", BS_AUTORADIOBUTTON | WS_GROUP, 7, 17, 246, 10
+    CONTROL         "", 1056, "Button", BS_AUTORADIOBUTTON, 7, 29, 246, 10
+    CONTROL         "", 1064, "Button", BS_AUTORADIOBUTTON, 7, 41, 246, 10
+    CONTROL         "", -1, "Static", SS_BLACKRECT | SS_SUNKEN | WS_GROUP, 7, 55, 246, 1
+    LTEXT           "", 1050, 7, 60, 246, 72, SS_SUNKEN
+END
+
+145 DIALOG 0, 0, 230, 62
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1079, 7, 9, 70, 8
+    COMBOBOX        1055, 84, 7, 139, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1080, 7, 25, 70, 8
+    COMBOBOX        1054, 84, 23, 139, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "", 1, 14, 41, 64, 14
+    PUSHBUTTON      "", 2, 82, 41, 64, 14
+    PUSHBUTTON      "", 57670, 150, 41, 64, 14
+END
+
+146 DIALOG 0, 0, 246, 72
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1080, 0, 2, 70, 8
+    COMBOBOX        1054, 77, 0, 169, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1101, 0, 16, 246, 10, SS_SUNKEN
+    LISTBOX         1057, 0, 26, 246, 27, LBS_NOINTEGRALHEIGHT | LBS_WANTKEYBOARDINPUT | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", 1058, 0, 57, 78, 14
+    PUSHBUTTON      "", 1051, 83, 57, 78, 14
+    PUSHBUTTON      "", 1060, 166, 57, 79, 14
+END
+
+147 DIALOG 0, 0, 246, 56
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1079, 0, 0, 146, 10, SS_SUNKEN
+    LTEXT           "", 1080, 146, 0, 100, 10, SS_SUNKEN
+    LISTBOX         1061, 0, 10, 246, 27, LBS_USETABSTOPS | LBS_NOINTEGRALHEIGHT | LBS_WANTKEYBOARDINPUT | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", 1058, 0, 41, 78, 14
+    PUSHBUTTON      "", 1051, 83, 41, 78, 14
+    PUSHBUTTON      "", 1060, 166, 41, 79, 14
+END
+
+148 DIALOG 0, 0, 246, 56
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1102, 0, 0, 146, 10, SS_SUNKEN
+    LTEXT           "", 1080, 146, 0, 100, 10, SS_SUNKEN
+    LISTBOX         1065, 0, 10, 246, 27, LBS_USETABSTOPS | LBS_NOINTEGRALHEIGHT | LBS_WANTKEYBOARDINPUT | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "", 1058, 0, 41, 78, 14
+    PUSHBUTTON      "", 1051, 83, 41, 78, 14
+    PUSHBUTTON      "", 1060, 166, 41, 79, 14
+END
+
+149 DIALOG 0, 0, 230, 62
+STYLE DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION ""
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1088, 7, 9, 70, 8
+    COMBOBOX        1066, 84, 7, 139, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1080, 7, 25, 70, 8
+    COMBOBOX        1054, 84, 23, 139, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    DEFPUSHBUTTON   "", 1, 14, 41, 64, 14
+    PUSHBUTTON      "", 2, 82, 41, 64, 14
+    PUSHBUTTON      "", 57670, 150, 41, 64, 14
+END
+
+150 DIALOG 0, 0, 246, 30
+STYLE DS_CONTROL | WS_CHILD
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "", 1087, 0, 2, 82, 8
+    COMBOBOX        1071, 89, 0, 157, 96, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", 1631, 0, 18, 82, 8
+    EDITTEXT        1074, 89, 15, 40, 14, ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "Spin1", 1073, "msctls_updown32", 0xb6, 120, 15, 9, 14
+END
+
+1 VERSIONINFO
+ FILEVERSION 3,0,0,0
+ PRODUCTVERSION 3,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x4L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments", "New World Computing\256"
+            VALUE "CompanyName", "The 3DO Company"
+            VALUE "FileDescription", "Heroes of Might and Magic\256 III Campaign Editor"
+            VALUE "FileVersion", "3.00"
+            VALUE "InternalName", "Heroes III Campaign Editor"
+            VALUE "LegalCopyright", "\251 2000 The 3DO Company. All Rights Reserved."
+            VALUE "LegalTrademarks", "3DO, Heroes, Heroes of Might and Magic, New World Computing, The Shadow of Death, and their respective logos are trademarks and/or service marks of The 3DO Company in the U.S. and other countries.  All other trademarks belong to their respective owners."
+            VALUE "OriginalFilename", "H3CCMPED.EXE"
+            VALUE "PrivateBuild", ""
+            VALUE "ProductName", "Heroes of Might and Magic\256 III Campaign Editor"
+            VALUE "ProductVersion", "3.00"
+            VALUE "SpecialBuild", ""
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    128             "\n\nh3camp\n\n.h3c\nHeroes3CampaignEditor.Document\n"
+    61206           "Fatal run-time error!"
+END
+
+#endif
+
+#define _AFX_NO_SPLITTER_RESOURCES
+#define _AFX_NO_OLE_RESOURCES
+#define _AFX_NO_TRACKER_RESOURCES
+#define _AFX_NO_PROPERTY_RESOURCES
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE 9, 1
+#pragma code_page(1252)
+#endif
+#include "afxres.rc"         // Standard components
+#endif

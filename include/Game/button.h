@@ -1,0 +1,133 @@
+#ifndef HOMM3_BUTTON_H
+#define HOMM3_BUTTON_H
+
+#include "va.h"
+
+#include <string>
+#include <string.h>
+#include <vector>
+
+#include "csprite.h"
+#include "font.h"
+#include "inputmgr.h"
+#include "resource.h"
+#include "widget.h"
+
+class sample;
+
+// Windows adds a frame for the highlighted state.
+class button : public widget {
+public:
+    // The constructor and initialize use the last two values for the
+    // default disabled and hover frames.
+    enum TButtonStates {
+        eButtonNormal, eButtonSelected, eButtonDisabled, eButtonHighlighted
+    };
+
+    // textButton assigns and draws the inherited caption directly.
+    friend class textButton;
+
+private:
+    CSprite* buttonIcon;
+    int normalFrame;
+    int selectedFrame;
+    int disabled_frame;
+    int m_highlightedFrame;
+    bool endDialog;
+    std::vector<int> hotKeyCodes;
+    std::string Text;
+
+public:
+    button();
+    void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    void SetPalette(const char* palette_name);
+    static sample* click_sample;
+    button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
+    int Select(message& msg);
+    int Deselect(message& msg);
+
+    void set_disabled_frame(long frame);
+
+    void SetText(const char* new_text) { Text = new_text; }
+    // The random map window sets the highlight frame independently.
+    void set_highlighted_frame(long frame) { m_highlightedFrame = frame; }
+    virtual int Main(message& msg);
+
+    virtual int GetRealWidth() const;
+    virtual int GetRealHeight() const;
+    virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
+    virtual void Draw() const;
+    virtual void Dim() const;
+
+    virtual ~button();
+
+    void set_hotkey(int code);
+    void remove_hotkey(int index);
+    void clear_hotkeys();
+
+protected:
+    // The only override of widget slot 12 in the image.
+    virtual void on_sleep(bool goToSleep);
+
+public:
+    void SetPlayerPaletteColors(int whichPlayer);
+};
+
+inline void button::set_disabled_frame(long frame)
+{
+    disabled_frame = frame;
+}
+
+inline void button::set_hotkey(int code)
+{
+    hotKeyCodes.push_back(code);
+}
+
+// Never called. Whether the argument was an index or a key code is
+// unknown.
+//
+// Both a checked erase and a key search fit the Chinese order of the
+// vector helpers.
+inline void button::remove_hotkey(int index)
+{
+    if (static_cast<unsigned int>(index) < hotKeyCodes.size())
+        hotKeyCodes.erase(hotKeyCodes.begin() + index);
+}
+
+inline void button::clear_hotkeys()
+{
+    hotKeyCodes.clear();
+}
+
+class textButton : public button {
+public:
+    textButton();
+    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color);
+
+    virtual void Draw() const;
+
+    virtual ~textButton();
+
+    void SetText(const char* new_text) { Text = new_text; }
+
+private:
+    font* Font;
+    font::TColor textColor;
+};
+
+// The callback receives the original message with the parent window set.
+struct type_icon_definition;
+
+class type_func_button : public button {
+public:
+    typedef int (*handler_type)(message& msg);
+    handler_type m_handler;
+    type_func_button(long _x, long _y, long _width, long _height,
+                     long _id, const char* _image, handler_type _handler,
+                     int _normal, int _selected);
+    type_func_button(const type_icon_definition& def, int _id,
+                     handler_type _handler);
+    virtual int Main(message& msg);
+};
+
+#endif

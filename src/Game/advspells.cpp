@@ -1,0 +1,605 @@
+#include "prefs.h"
+#include "va.h"
+#include "includes.h"
+
+#include "advspells.h"
+
+#include <limits>
+
+#include "advmgr.h"
+#include "adventuremapwindow.h"
+#include "armygrp.h"
+#include "cursor.h"
+#include "dimensiondoorwindow.h"
+#include "exec.h"
+#include "findpath.h"
+#include "game.h"
+#include "global.h"
+#include "kb.h"
+#include "misc.h"
+#include "mousemgr.h"
+#include "soundmgr.h"
+#include "spellbookwindow.h"
+#include "terrain.h"
+#include "towngatewindow.h"
+#include "winmgr.h"
+#include "netmsg.h"
+
+void advManager::CheckCastSpell()
+{
+    if (gpGame->GetCurrHeroId() == -1)
+        return;
+
+    MobilizeCurrHero(0, false, true);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+
+    hero* currentHero = gpGame->GetCurrHero();
+    {
+        TSpellbookWindow spell_book_window(*currentHero, NULL,
+                                   TSpellbookWindow::eContextAdventure,
+                                   currentHero->get_location_special_terrain());
+        spell_book_window.DoModal(false);
+    }
+
+    if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
+        TAdventureObjectType objectType = currentHero->get_special_terrain();
+        if (objectType == CURSED_GROUND) {
+            if (akSpellTraits[gpWindowManager->dialogReturn].m_level > 1) {
+                NormalDialog(
+                    (*GameText)[GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL],
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            } else {
+                CastSpell(SpellID(gpWindowManager->dialogReturn));
+            }
+        } else if (objectType == GARRISON) {
+            NormalDialog((*GameText)[GENERAL_TEXT_ANTI_MAGIC_GARRISON],
+                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        } else {
+            CastSpell(SpellID(gpWindowManager->dialogReturn));
+        }
+
+        UpdBottomView(true, true, true);
+    }
+}
+
+// The mastery calculation uses the terrain under the hero. The View
+// spells spend mana here. The other spells handle their own costs.
+void advManager::CastSpell(SpellID whichSpell)
+{
+    hero* who = gpGame->GetCurrHero();
+    if (who == NULL)
+        return;
+
+    TSkillMastery level;
+    TSpecialTerrainType terrain = who->get_location_special_terrain();
+    level = who->get_spell_level(whichSpell, terrain);
+
+    switch (whichSpell) {
+    case eSpellSummonBoat:
+        SummonBoat(level);
+        break;
+    case eSpellSkuttleBoat:
+        SkuttleBoat(level);
+        break;
+    case eSpellIdentify:
+        Identify(level);
+        break;
+    case eSpellViewEarth:
+        launch_sample("view.wav",
+                      -1, 3);
+        ViewWorld(whichSpell, level);
+        who->UseSpell(who->GetManaCost(whichSpell));
+        break;
+    case eSpellDisguise:
+        Disguise(level);
+        break;
+    case eSpellViewAir:
+        launch_sample("view.wav",
+                      -1, 3);
+        ViewWorld(whichSpell, level);
+        who->UseSpell(who->GetManaCost(whichSpell));
+        break;
+    case eSpellFlight:
+        Flight(level);
+        break;
+    case eSpellWaterWalk:
+        WaterWalk(level);
+        break;
+    case eSpellDimensionWalk:
+        DimensionDoor(level);
+        break;
+    case eSpellPortal:
+        TownGate(level);
+        break;
+    }
+}
+
+// Use the first open water tile next to the hero. Move an available
+// boat there, or create one with advanced or expert mastery. A failed
+// roll still costs mana.
+void advManager::SummonBoat(TSkillMastery level)
+{
+    const TSpellTraits& traits = akSpellTraits[eSpellSummonBoat];
+
+    hero* who = gpGame->GetCurrHero();
+    if (who == NULL)
+        return;
+
+    type_point point(who->mapX, who->mapY, who->mapZ);
+    if (GetCell(point)->GroundSet == eTerrainWater) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            sprintf(gText,
+                    (*GameText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
+                    who->name);
+            NormalDialog(gText,
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    bool foundWater = false;
+    NewmapCell* cell;
+    int x;
+    int y;
+    for (int direction = 0; direction < MAP_DIRECTION_COUNT; direction++) {
+        x = who->mapX + normalDirTable[direction].m_x;
+        y = who->mapY + normalDirTable[direction].m_y;
+        if (x >= 0 && x < MAP_WIDTH && y >= 0
+            && y < MAP_HEIGHT) {
+            cell = GetCell(type_point(x, y, who->mapZ));
+            if (cell->type == NOTHING && cell->GroundSet == eTerrainWater) {
+                foundWater = true;
+                break;
+            }
+        }
+    }
+    if (!foundWater) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_SUMMON_BOAT_NO_WATER],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+    if (SRandom(1, 100) <= traits.m_mastery_bonus[level]) {
+        boat* theBoat = who->find_summonable_boat();
+        if (theBoat != NULL) {
+            theBoat->restore_cell();
+            // Fade out the old boat only if the player can see the tile.
+            if (theBoat->mapZ == map_origin.z
+                && theBoat->mapX >= map_origin.x
+                && theBoat->mapX < map_origin.x + COMPLETE_DRAW_LAST_X
+                && theBoat->mapY >= map_origin.y
+                && theBoat->mapY < map_origin.y + COMPLETE_DRAW_LAST_Y) {
+                SLimitData boat_limits(
+                    32 * (theBoat->mapX - map_origin.x) - 32,
+                    32 * (theBoat->mapY - map_origin.y) - 32,
+                    32 * (theBoat->mapX - map_origin.x) + 96,
+                    32 * (theBoat->mapY - map_origin.y) + 64);
+                boat_limits.Clip(mapLimits);
+                gpWindowManager->SaveFizzleSourceX(boat_limits);
+                CompleteDraw(false);
+                gpWindowManager->FizzleForwardX(boat_limits, -1);
+            }
+            theBoat->mapX = x;
+            theBoat->mapY = y;
+            theBoat->mapZ = who->mapZ;
+            theBoat->obscure_cell();
+        } else {
+            if (level < eMasteryAdvanced
+                || gpGame->CreateBoat(x, y, who->mapZ, who->playerOwner, false, 0)
+                       < 0) {
+                if (gpGame->IsLocalHuman(who->playerOwner)) {
+                    NormalDialog(
+                        (*GameText)[GENERAL_TEXT_SUMMON_BOAT_NONE_AVAILABLE],
+                        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+                }
+                return;
+            }
+        }
+
+        SLimitData boat_limits(
+            32 * (x - map_origin.x) - 32, 32 * (y - map_origin.y) - 32,
+            32 * (x - map_origin.x) + 96, 32 * (y - map_origin.y) + 64);
+        boat_limits.Clip(mapLimits);
+
+        SAMPLE2 sample = LoadPlaySample(traits.m_sample);
+        gpWindowManager->SaveFizzleSourceX(boat_limits);
+        CompleteDraw(false);
+        gpWindowManager->FizzleForwardX(boat_limits, -1);
+        UpdateScreen(0, 0);
+        Reseed(0, 0);
+        WaitEndSample(sample, -1);
+    } else if (gpGame->IsLocalHuman(who->playerOwner)) {
+        sprintf(gText,
+                (*GameText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
+                who->name);
+        NormalDialog(gText,
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+
+    who->UseSpell(who->GetManaCost(eSpellSummonBoat));
+}
+
+void advManager::SkuttleBoat(TSkillMastery level)
+{
+    const TSpellTraits& traits = akSpellTraits[eSpellSkuttleBoat];
+
+    {
+        TSkuttleBoatWindow skuttle_window;
+        skuttle_window.DoModal(false);
+    }
+
+    if (gpWindowManager->dialogReturn == 0) {
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return;
+    }
+
+    hero* who = gpGame->GetCurrHero();
+
+    if (SRandom(1, 100)
+        <= akSpellTraits[eSpellSkuttleBoat].m_mastery_bonus[level]) {
+        NewmapCell* cell = GetCell(get_mouse_map_point());
+        boat& theBoat = gpGame->boatPool[cell->extraInfo];
+        theBoat.restore_cell();
+
+        SLimitData boat_limits(
+            32 * (theBoat.mapX - map_origin.x) - 32,
+            32 * (theBoat.mapY - map_origin.y) - 32,
+            32 * (theBoat.mapX - map_origin.x) + 96,
+            32 * (theBoat.mapY - map_origin.y) + 64);
+        boat_limits.Clip(mapLimits);
+
+        SAMPLE2 sample = LoadPlaySample(traits.m_sample);
+        gpWindowManager->SaveFizzleSourceX(boat_limits);
+        CompleteDraw(false);
+        gpWindowManager->FizzleForwardX(boat_limits, -1);
+        theBoat.allocated = 0;
+        Reseed(0, 0);
+        WaitEndSample(sample, -1);
+    } else {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            sprintf(gText,
+                    (*GameText)[GENERAL_TEXT_SCUTTLE_BOAT_FAILED_FORMAT],
+                    who->name);
+            NormalDialog(gText,
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+    }
+
+    who->UseSpell(who->GetManaCost(eSpellSkuttleBoat));
+}
+
+// The daily limit uses the hero's spell level. A valid selection
+// costs movement and mana even when the terrain blocks the jump.
+void advManager::DimensionDoor(TSkillMastery level)
+{
+    const TSpellTraits& traits = akSpellTraits[eSpellDimensionWalk];
+    hero* who = gpGame->GetCurrHero();
+    if (who->currMobility <= 0) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    if (who->dWalkSpellsCast
+        >= traits.m_mastery_bonus[who->get_spell_level(eSpellDimensionWalk)]) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            sprintf(gText,
+                    (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_LIMIT_FORMAT],
+                    who->name);
+            NormalDialog(gText,
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    {
+        TDimensionDoorWindow doorWin;
+        doorWin.DoModal(false);
+    }
+
+    type_point destination = get_mouse_map_point();
+    if (destination.is_valid() && gpWindowManager->dialogReturn == 1) {
+        NewmapCell* cell = GetCell(destination);
+        if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
+             && cell->GroundSet != eTerrainWater)
+            || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
+                && cell->GroundSet == eTerrainWater)) {
+            if (gpGame->IsLocalHuman(who->playerOwner)) {
+                NormalDialog(
+                    (*GameText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
+                    NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+            }
+            UpdateRadar(true, true, false, false, false);
+        } else {
+            TeleportTo(who, destination, traits.m_sample, false, true, false);
+        }
+        who->currMobility -= level == eMasteryExpert ? 200 : 300;
+        if (who->currMobility < 0)
+            who->currMobility = 0;
+        who->UseSpell(who->GetManaCost(eSpellDimensionWalk));
+        advWindow->UpdateHeroLocator(-1, true, true);
+        Reseed(0, 0);
+        ++who->dWalkSpellsCast;
+        return;
+    }
+
+    UpdateRadar(true, true, false, false, false);
+    NormalDialog(
+        (*GameText)[GENERAL_TEXT_SPELL_CANCELLED],
+        NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+}
+
+// With advanced Town Portal the player chooses an unoccupied allied
+// town. At lower levels, choose the nearest allied town in the map
+// plane and only then check whether another hero is there.
+void advManager::TownGate(TSkillMastery level)
+{
+    const TSpellTraits& traits = akSpellTraits[eSpellPortal];
+    const int movement_cost[kNumMasteries + 1] = {300, 300, 300, 200};
+    hero* who = gpGame->GetCurrHero();
+    int selectedTown = -1;
+
+    if (who->currMobility < movement_cost[level]) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_SPELL_NEEDS_MOVEMENT],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    int numTowns = 0;
+    for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+        if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner))
+            numTowns++;
+    }
+    if (numTowns == 0) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_NO_TOWN],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_REQUIRES_LAND],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    if (level >= eMasteryAdvanced) {
+        TTownGateWindow TGWindow(true);
+        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+            if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
+                int townId = i;
+                if (gpGame->GetTown(townId)->occupyingHero == -1) {
+                    TGWindow.AddTown(townId);
+                }
+            }
+        }
+        TGWindow.DoModal();
+        selectedTown = gpWindowManager->dialogReturn;
+    } else {
+        int closest_town = -1;
+        int closest_distance_2 = (std::numeric_limits<int>::max)();
+        type_point hero_loc = who->get_location();
+        for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
+            if (gpGame->OnSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
+                int townId = i;
+                type_point town_loc = gpGame->GetTown(townId)->get_location();
+                if (hero_loc.DistanceSquared(town_loc)
+                    < closest_distance_2) {
+                    closest_distance_2
+                        = hero_loc.DistanceSquared(town_loc);
+                    closest_town = townId;
+                }
+            }
+        }
+        selectedTown = closest_town;
+    }
+
+    if (selectedTown == -1)
+        return;
+
+    town* destination = gpGame->GetTown(selectedTown);
+    if (destination->occupyingHero != -1) {
+        if (gpGame->IsLocalHuman(who->playerOwner)) {
+            NormalDialog(
+                (*GameText)[GENERAL_TEXT_TOWN_PORTAL_TOWN_OCCUPIED],
+                NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        }
+        return;
+    }
+
+    TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
+    destination->GiveSpells(NULL);
+    who->currMobility -= movement_cost[level];
+    who->currMobility = ::max(who->currMobility, 0);
+    who->UseSpell(who->GetManaCost(eSpellPortal));
+    advWindow->UpdateHeroLocator(-1, true, true);
+    if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
+            who, destination->get_location())) {
+        CheckEndGame(0);
+    }
+}
+
+void advManager::Identify(TSkillMastery level)
+{
+    const TSpellTraits* traits = &akSpellTraits[eSpellIdentify];
+    hero* who = gpGame->GetCurrHero();
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
+    who->set_identify_level(level);
+    if (gpGame->IsLocalHuman(who->playerOwner)) {
+        NormalDialog((*GameText)[GENERAL_TEXT_VISIONS_CAST],
+                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    }
+    who->UseSpell(who->GetManaCost(eSpellIdentify));
+    WaitEndSample(sample, -1);
+}
+
+// Boots of Levitation make the spell unnecessary on land.
+void advManager::WaterWalk(TSkillMastery level)
+{
+    const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
+    hero* who = gpGame->GetCurrHero();
+    if (who->CanWalkOnWater(false))
+        return;
+
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
+    who->WalkOnWater(level);
+    Reseed(0, 0);
+    who->UseSpell(who->GetManaCost(eSpellWaterWalk));
+    WaitEndSample(sample, -1);
+}
+
+void advManager::Disguise(TSkillMastery level)
+{
+    const TSpellTraits* traits = &akSpellTraits[eSpellDisguise];
+    hero* who = gpGame->GetCurrHero();
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
+    who->disguiseLevel = level;
+    who->UseSpell(who->GetManaCost(eSpellDisguise));
+    WaitEndSample(sample, -1);
+}
+
+// Fly charges the hero for the spell.
+void advManager::Flight(TSkillMastery level)
+{
+    const TSpellTraits* traits = &akSpellTraits[eSpellFlight];
+    hero* who = gpGame->GetCurrHero();
+    if (who->IsFlying(false))
+        return;
+
+    if ((who->flags & hero::HERO_FLAG_IN_BOAT) != 0) {
+        NormalDialog(
+            (*GameText)[GENERAL_TEXT_FLIGHT_BLOCKED_ON_BOAT],
+            NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+        return;
+    }
+
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
+    who->Fly(level);
+    Reseed(0, 0);
+    WaitEndSample(sample, -1);
+}
+
+// A remote move or replay skips transmission and recording. A remote
+// move also skips the camera change and fade. The local player hears
+// the sound even when drawing is disabled.
+//
+// Never read.
+// GetCell still runs for the old location, but the result goes unused.
+void advManager::TeleportTo(hero* who, type_point destination,
+                            const char* sample_name,
+                            bool bIsRemoteMove,
+                            bool draw_changes,
+                            bool is_replay)
+{
+    int bOldShowIt = bShowIt;
+    if (!draw_changes)
+        bShowIt = 0;
+
+    if (!bIsRemoteMove && !is_replay) {
+        SendMapChange(&CMCTeleportHero(who->id, destination));
+        gpGame->record_teleport(who, destination);
+    }
+
+    NewmapCell* newCell = GetCell(destination);
+    NewmapCell* oldCell =
+        GetCell(type_point(who->mapX, who->mapY, who->mapZ));
+
+    bool was_mobilized = bCurHeroMobile;
+    SetHeroContext(who->id, 0, false, draw_changes);
+
+    SAMPLE2 teleport_sample;
+    teleport_sample.playSample = NULL;
+    if (draw_changes || gpCurPlayer->IsLocalHuman()) {
+        teleport_sample = LoadPlaySample(sample_name);
+        CompleteDraw(false);
+    }
+    if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
+        if ((gConfig.BlackoutComputer == 0
+             && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
+                                           giCurWatchPlayerBit))
+            || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
+                                          destination.z,
+                                          giCurWatchPlayerBit)) {
+            bShowIt = 1;
+        } else {
+            bShowIt = 0;
+        }
+    }
+    if (bShowIt)
+        HideRoute(1, 1, 1);
+
+    if (!bIsRemoteMove) {
+        if (bShowIt || gpCurPlayer->IsLocalHuman()) {
+            map_origin.x = destination.x - HERO_VIEW_TILE_X;
+            map_origin.y = destination.y - HERO_VIEW_TILE_Y;
+            map_origin.z = destination.z;
+            advWindow->SetElevationToggleImage(map_origin.z);
+        }
+    }
+    if (bIsRemoteMove)
+        who->restore_cell();
+
+    who->mapX = destination.x;
+    who->mapY = destination.y;
+    who->mapZ = destination.z;
+    gpGame->SetVisibility(destination.x, destination.y, destination.z,
+                          giCurPlayer, who->GetVisibility(),
+                          bIsRemoteMove);
+
+    if ((bShowIt || gpCurPlayer->IsLocalHuman())
+        && !bIsRemoteMove) {
+        if (bShowIt) {
+            int fizzleWidth = ADVENTURE_VIEW_RIGHT - ADVENTURE_VIEW_LEFT;
+            int fizzleHeight = ADVENTURE_SCREEN_HEIGHT;
+            gpWindowManager->SaveFizzleSourceX(8, 8, fizzleWidth,
+                                               fizzleHeight);
+            gpAdvManager->RedrawAdvScreen(false, false);
+            gpWindowManager->FizzleForwardX(8, 8, fizzleWidth, fizzleHeight,
+                                            -1);
+            if (teleport_sample.playSample != NULL)
+                WaitEndSample(teleport_sample, -1);
+        }
+    } else {
+        cursorVisible = false;
+        if (bIsRemoteMove)
+            who->obscure_cell();
+    }
+
+    if (!was_mobilized)
+        DemobilizeCurrHero(false, draw_changes);
+
+    if (bShowIt) {
+        SetEnvironmentOrigin(get_map_center(), 1);
+    }
+
+    if (newCell->GroundSet != lastTerrain && bShowIt) {
+        lastTerrain = newCell->GroundSet;
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+    }
+
+    Reseed(0, 0);
+    if (bShowIt) {
+        UpdateRadar(true, true, false, false, false);
+        CompleteDraw(false);
+        ForceNewHover();
+    }
+
+    bShowIt = bOldShowIt;
+}

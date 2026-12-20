@@ -1,0 +1,455 @@
+#include "va.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+
+#include "lodfile.h"
+
+// Retail bug: clear frees dataBuffer without clearing it. The next
+// successful pointAt after reopening can free the old buffer again.
+void LODFile::clear()
+{
+    if (!opened)
+        return;
+    subindex.clear();
+    fclose(fileptr);
+    delete[] dataBuffer;
+    opened = 0;
+}
+
+int LODFile::GetFileSize()
+{
+    if (!opened)
+        return 0;
+
+    long position = ftell(fileptr);
+    fseek(fileptr, 0, SEEK_END);
+    long size = ftell(fileptr);
+    fseek(fileptr, position, SEEK_SET);
+    return size;
+}
+
+// New archives reserve space for 10,000 entries. Only the first
+// numEntries records belong to the directory.
+//
+//     byte 0       92                     320092
+//          | header | 10000 x 32-byte rows | item data ... |
+//                         offset --------->^
+int LODFile::create(const char* filename)
+{
+    if (opened)
+        return 1;
+
+    LODHeader newHeader;
+    strcpy(LODFileName, filename);
+    fileptr = fopen(LODFileName, "wb+");
+    if (!fileptr)
+        return 3;
+
+    LODEntry* entries = new LODEntry[10000];
+    memset(entries, 0, 10000 * sizeof(LODEntry));
+    fwrite(&newHeader, sizeof(newHeader), 1, fileptr);
+    fwrite(entries, sizeof(LODEntry), 10000, fileptr);
+    fclose(fileptr);
+    fileptr = NULL;
+    delete[] entries;
+    return 0;
+}
+
+// Position the archive stream at the start of the named item's data.
+FILE* LODFile::getDataPtr(const char* item_name)
+{
+    if (!opened)
+        return NULL;
+    Find(0, numEntries, item_name);
+    if (matchindex >= 0) {
+        fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
+        dataItemIndex = matchindex;
+        return fileptr;
+    }
+    return NULL;
+}
+
+LODEntry* LODFile::getItemIndex(const char* item_name)
+{
+    if (!opened)
+        return NULL;
+    Find(0, numEntries, item_name);
+    if (matchindex >= 0)
+        return &subindex[matchindex];
+    return NULL;
+}
+
+bool LODFile::exist(const char* item_name)
+{
+    Find(0, numEntries, item_name);
+    if (matchindex >= 0)
+        return true;
+    return false;
+}
+
+// Search the sorted range [begin,end). Scan the last four entries or
+// fewer directly. A miss always sets matchindex to -1.
+void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
+{
+    if (begin == end) {
+        matchindex = -1;
+        return;
+    }
+
+    unsigned half = (end - begin) / 2;
+    unsigned i;
+    int order = stricmp(item_name, subindex[begin + half].name);
+    if (order == 0) {
+        matchindex = begin + half;
+        return;
+    }
+    if (order < 0) {
+        if (end - begin > 4) {
+            Find(begin, begin + half, item_name);
+        } else {
+            for (i = begin; i < end; i++) {
+                if (stricmp(item_name, subindex[i].name) == 0) {
+                    matchindex = i;
+                    return;
+                }
+            }
+            matchindex = -1;
+        }
+    } else {
+        if (end - begin > 4) {
+            Find(begin + half, end, item_name);
+        } else {
+            for (i = begin; i < end; i++) {
+                if (stricmp(item_name, subindex[i].name) == 0) {
+                    matchindex = i;
+                    return;
+                }
+            }
+            matchindex = -1;
+        }
+    }
+}
+
+char* LODFile::getErrorString(int LODErr)
+{
+    switch (LODErr) {
+    case LOD_NO_ERROR: return "LOD File: No Error";
+    case LOD_NOT_OPEN: return "LOD File: no LOD file has been opened";
+    case LOD_ALREADY_EXISTS: return "LOD File: chapter or entry already exists";
+    case LOD_CHAPTER_NOT_FOUND: return "LOD File: chapter not found";
+    case LOD_ITEM_NOT_FOUND: return "LOD File: item not found";
+    case LOD_NO_IO_BUFFER: return "LOD File: IO buffer not set";
+    default: return "LOD File: Not a valid error code.";
+    }
+}
+
+// A replacement can reuse the old space if it fits. Otherwise append the
+// data and update the directory, leaving the old bytes in the file.
+int LODFile::addItem(LODEntry& entry, void* data, int failIfPresent, bool compressItem)
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    unsigned char* buffer;
+    unsigned long size = entry.size;
+    if (compressItem) {
+        size += (size >> 4) + 12;
+        buffer = new unsigned char[size];
+        compress(buffer, &size, static_cast<unsigned char*>(data), entry.size);
+        entry.csize = size;
+        if (size > static_cast<unsigned long>(entry.size)) {
+            size = entry.size;
+            memcpy(buffer, data, size);
+            entry.csize = 0;
+        }
+    } else {
+        size = entry.size;
+        buffer = new unsigned char[size];
+        memcpy(buffer, data, size);
+        entry.csize = 0;
+    }
+
+    unsigned long offset = 0;
+    int reuse = 0;
+    if (exist(entry.name)) {
+        if (!failIfPresent) {
+            Find(0, numEntries, entry.name);
+            if (matchindex >= 0) {
+                if (subindex[matchindex].csize > 0) {
+                    if (size <= static_cast<unsigned long>(subindex[matchindex].csize))
+                        reuse = 1;
+                } else if (size <= static_cast<unsigned long>(subindex[matchindex].size)) {
+                    reuse = 1;
+                }
+            }
+        } else {
+            // Retail bug: Rejecting a duplicate leaks the temporary buffer.
+            return 4;
+        }
+        if (reuse) {
+            fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
+        } else {
+            fseek(fileptr, 0, SEEK_END);
+            subindex[matchindex].offset = ftell(fileptr);
+        }
+        offset = ftell(fileptr);
+        fwrite(buffer, size, 1, fileptr);
+        subindex[matchindex].size = entry.size;
+        subindex[matchindex].csize = entry.csize;
+        subindex[matchindex].attrib = entry.attrib;
+    } else {
+        fseek(fileptr, 0, SEEK_END);
+        entry.offset = ftell(fileptr);
+        offset = ftell(fileptr);
+        fwrite(buffer, size, 1, fileptr);
+        subindex.push_back(entry);
+        header.numEntries = numEntries = subindex.size();
+        sort();
+    }
+
+    fseek(fileptr, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, fileptr);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
+    printf("%s added at file offset: %lu\n", entry.name, offset);
+    delete[] buffer;
+    return LOD_NO_ERROR;
+}
+
+// Never called.
+// Drop the directory record and clear the last slot. The item's data
+// stays in the archive.
+int LODFile::deleteItem(const char* item_name)
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    // Never read.
+    int unused1 = 0;
+    int unused2 = 0;
+
+    if (exist(item_name)) {
+        Find(0, numEntries, item_name);
+        if (matchindex < 0)
+            return LOD_ITEM_NOT_FOUND;
+    }
+
+    // Retail bug: On a miss, exist leaves matchindex at -1. The erase
+    // then points one entry before the directory.
+    subindex.erase(subindex.begin() + matchindex);
+    header.numEntries = numEntries = subindex.size();
+    fseek(fileptr, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, fileptr);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
+    LODEntry blank;
+    fwrite(&blank, sizeof(LODEntry), 1, fileptr);
+    printf("%s deleted\n", item_name);
+    return LOD_NO_ERROR;
+}
+
+// Only the first byte of an empty name is initialized.
+LODEntry::LODEntry()
+{
+    name[0] = 0;
+    offset = 0;
+    size = 0;
+    attrib = 0;
+    csize = 0;
+}
+
+LODFile::LODFile()
+{
+    fileptr = NULL;
+    opened = 0;
+    clear();
+    dataBuffer = NULL;
+}
+
+LODFile::~LODFile()
+{
+    clear();
+}
+
+// New archives use version 500, as in H3ab_bmp.lod. The reader also
+// accepts older headers such as version 200 in H3bitmap.lod.
+LODHeader::LODHeader()
+{
+    strcpy(LOD_ID, "LOD");
+    version = 500;
+    numEntries = 0;
+    memset(reserved, 0, sizeof(reserved));
+}
+
+int LODFile::open(const char* filename, int flags)
+{
+    if (opened)
+        clear();
+
+    if (flags & 1)
+        fileptr = fopen(filename,
+            "rb");
+    else
+        fileptr = fopen(filename,
+            "rb+");
+    if (!fileptr)
+        return 1;
+
+    strcpy(LODFileName, filename);
+    fread(&header, sizeof(header), 1, fileptr);
+    numEntries = header.numEntries;
+    subindex.resize(numEntries);
+    fread(&subindex[0], sizeof(LODEntry), numEntries, fileptr);
+    fseek(fileptr, 0, SEEK_SET);
+    opened = 1;
+    return 0;
+}
+
+int __cdecl compare(const void* arg1, const void* arg2)
+{
+    const LODEntry* entry1 = static_cast<const LODEntry*>(arg1);
+    const LODEntry* entry2 = static_cast<const LODEntry*>(arg2);
+    return _strcmpi(entry1->name, entry2->name);
+}
+
+void LODFile::sort()
+{
+    qsort(&subindex[0], numEntries, sizeof(LODEntry), compare);
+}
+
+// Never called.
+// Copy the stored bytes of each item into packed.lod, then remove
+// nameless and empty entries from the new directory.
+int LODFile::pack()
+{
+    int i;
+    FILE* packedFile;
+    if (!opened)
+        return 1;
+
+    LODHeader newHeader;
+    packedFile = fopen("packed.lod", "wb+");
+    if (!packedFile)
+        return 1;
+
+    LODEntry* entries = new LODEntry[10000];
+    memset(entries, 0, 10000 * sizeof(LODEntry));
+    fwrite(&newHeader, sizeof(newHeader), 1, packedFile);
+    fwrite(entries, sizeof(LODEntry), 10000, packedFile);
+    // Retail bug: Both arrays in this function use scalar delete.
+    delete entries;
+    entries = NULL;
+
+    int bufferSize = 0x20000;
+    unsigned char* buffer = new unsigned char[bufferSize];
+    for (i = 0; i < numEntries; i++) {
+        fseek(fileptr, subindex[i].offset, SEEK_SET);
+        int remaining = subindex[i].csize > 0 ? subindex[i].csize
+                                              : subindex[i].size;
+        int position = ftell(packedFile);
+        while (remaining > 0) {
+            int chunk = remaining > bufferSize ? bufferSize : remaining;
+            fread(buffer, 1, chunk, fileptr);
+            fwrite(buffer, 1, chunk, packedFile);
+            remaining -= chunk;
+        }
+        // Retail bug: The open archive now holds offsets into packed.lod.
+        subindex[i].offset = position;
+    }
+    delete buffer;
+
+    i = 0;
+    int oldCount = numEntries;
+    while (i < numEntries) {
+        if (!strlen(subindex[i].name) || !subindex[i].size) {
+            subindex.erase(subindex.begin() + i);
+            header.numEntries = subindex.size();
+            numEntries = header.numEntries;
+        } else {
+            i++;
+        }
+    }
+
+    fseek(packedFile, 0, SEEK_SET);
+    fwrite(&header, sizeof(header), 1, packedFile);
+    fwrite(&subindex[0], sizeof(LODEntry), numEntries, packedFile);
+    LODEntry emptyEntry;
+    for (i = 0; i < oldCount - numEntries; i++)
+        fwrite(&emptyEntry, sizeof(emptyEntry), 1, packedFile);
+    fclose(packedFile);
+    return 0;
+}
+
+// Rewrite every entry in place or append it, requesting compression.
+int LODFile::squishme()
+{
+    if (!opened)
+        return LOD_NOT_OPEN;
+
+    int i;
+    unsigned char* buffer = NULL;
+    LODEntry entry;
+    for (i = 0; i < numEntries; ++i) {
+        entry = subindex[i];
+        buffer = static_cast<unsigned char*>(realloc(buffer, entry.size));
+        pointAt(entry.name);
+        read(buffer, entry.size);
+        addItem(entry, buffer, 0, true);
+    }
+    // Retail bug: The buffer came from realloc.
+    delete[] buffer;
+    return LOD_NO_ERROR;
+}
+
+bool LODFile::pointAt(const char* itemName)
+{
+    if (!getDataPtr(itemName)) {
+        dataItemIndex = -1;
+        dataPos = -1;
+        return false;
+    } else {
+        dataItemIndex = matchindex;
+        dataPos = 0;
+        delete[] dataBuffer;
+        dataBuffer = NULL;
+        dataBufferSize = 0;
+        return true;
+    }
+}
+
+// A compressed item is unpacked in full on the first read. Later reads
+// use the same buffer until pointAt selects another item.
+//
+//   raw      fileptr -> [ requested bytes ] ...
+//   packed   fileptr -> [ csize bytes ] -> [ size bytes in memory ]
+//                                                ^ dataPos
+//
+// Retail bug: The caller must keep numBytes inside the current item.
+// A longer read can cross the file extent or overrun the unpacked buffer.
+int LODFile::read(void* dest, int numBytes)
+{
+    if (!opened)
+        return -1;
+    if (dataItemIndex == -1)
+        return -1;
+
+    LODEntry indexEntry = subindex[dataItemIndex];
+    bool compressed = indexEntry.csize != 0;
+    if (compressed) {
+        if (dataBuffer == NULL) {
+            dataBuffer = new unsigned char[indexEntry.size];
+            dataBufferSize = indexEntry.size;
+            dataPos = 0;
+            unsigned char* packed = new unsigned char[indexEntry.csize];
+            fread(packed, 1, indexEntry.csize, fileptr);
+            unsigned long bytesRead = dataBufferSize;
+            uncompress(dataBuffer, &bytesRead, packed, indexEntry.csize);
+            delete[] packed;
+        }
+        memcpy(dest, dataBuffer + dataPos, numBytes);
+        dataPos += numBytes;
+    } else {
+        fread(dest, 1, numBytes, fileptr);
+    }
+    return 0;
+}
