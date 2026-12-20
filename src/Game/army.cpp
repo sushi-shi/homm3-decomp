@@ -1704,6 +1704,8 @@ bool army::do_attack(army* armyToAttack, int direction)
         }
     } else {
         armyToAttack->hitByCreature = true;
+        // The stack behind the target is struck whichever side it fights
+        // for, so a breath can hit a friendly stack.
         if (Is(creatureHasExtendedAttack)) {
             int hex = get_adjacent_hex(direction);
             hex = GetAdjacentCellIndex(hex, direction);

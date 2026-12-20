@@ -279,7 +279,9 @@ enum type_adventure_cursor {
     ADV_SKUTTLE_BOAT_POINTER = 42
 };
 
-// The ninth bit of GetMapExtra marks an occupied monster square.
+// The ninth bit of GetMapExtra marks a square a monster guards: the
+// monster's own square and the neighbors FindAdjacentMonster counts as
+// guarded. SetupAdjacentMons sets and clears it across the whole map.
 enum EMapExtraFlag {
     MAP_EXTRA_MONSTER = 0x100
 };
