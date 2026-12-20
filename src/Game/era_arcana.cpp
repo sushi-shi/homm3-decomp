@@ -161,6 +161,7 @@ bool spellTurn(combatManager& b,const hero* caster,int spell)
         int team=r.speed>0 ? side : 1-side;
         for (i=0; i<b.numArmies[team]; ++i) {
             army& a=b.Armies[team][i];
+            // AC_Function_84 explicitly applies these two weeks only to IDs below 145.
             if (a.numTroops>0 && unsigned(a.armyType)<kNumCreatureTypes) {
                 int speed=a.sMonInfo.speed;
                 a.sMonInfo.speed=r.speed>0 ? speed+1 : max(2,speed-1);

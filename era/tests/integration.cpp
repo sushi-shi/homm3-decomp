@@ -4419,6 +4419,41 @@ static void checkGrimoire()
     int mana=caster->mana;
     Era::studyMagic(b,0,120);
     check(caster->mana==mana+10,"Week of Mana gives ten points on entering combat");
+    // AC_Function_84 limits the one-time speed change to monster IDs below
+    // 145. Spell effects still apply normally outside this weekly bonus.
+    int oldSpeed=ally.sMonInfo.speed, oldFoe=foe.sMonInfo.speed;
+    bool installed=Era::unitAvailable(eCreatureDracolich);
+    if (installed) {
+        b.Armies[0][1].Init(eCreatureDracolich,2,caster,0,1,104,1);
+        b.Armies[1][1].Init(eCreatureDracolich,2,NULL,1,1,114,4);
+        b.numArmies[0]=b.numArmies[1]=2;
+    }
+    int speed0=installed ? b.Armies[0][1].sMonInfo.speed : 0;
+    int speed1=installed ? b.Armies[1][1].sMonInfo.speed : 0;
+    Era::store(Era::CurrentMagicWeek,0,30);
+    Era::studyMagic(b,0,120);
+    Era::spellTurn(b,caster,eSpellTailWind);
+    ++b.turn_number;
+    Era::spellTurn(b,caster,eSpellTailWind);
+    check(ally.sMonInfo.speed==oldSpeed+1 && foe.sMonInfo.speed==oldFoe &&
+          (!installed || b.Armies[0][1].sMonInfo.speed==speed0),
+          "Haste week grants one speed to ordinary allies only, once per battle");
+    Era::store(Era::CurrentMagicWeek,0,29);
+    Era::studyMagic(b,0,120);
+    foe.sMonInfo.speed=2;
+    Era::spellTurn(b,caster,eSpellMuckAndMire);
+    check(foe.sMonInfo.speed==2 && ally.sMonInfo.speed==oldSpeed+1 &&
+          (!installed || b.Armies[1][1].sMonInfo.speed==speed1),
+          "Slow week respects the speed floor and ignores expansion enemies");
+    Era::studyMagic(b,0,120);
+    foe.sMonInfo.speed=oldFoe;
+    Era::spellTurn(b,caster,eSpellMuckAndMire);
+    ++b.turn_number;
+    Era::spellTurn(b,caster,eSpellMuckAndMire);
+    check(foe.sMonInfo.speed==oldFoe-1, "Slow week removes one speed only once per battle");
+    b.numArmies[0]=b.numArmies[1]=1;
+    ally.sMonInfo.speed=oldSpeed;
+    foe.sMonInfo.speed=oldFoe;
     Era::store(Era::CurrentMagicWeek,0,31);
     Era::studyMagic(b,0,120);
     Era::inheritMagic(b,0);
