@@ -107,10 +107,12 @@ cmake -S . -B build -G Ninja -DHOMM3_REPRODUCIBLE=ON \
 cmake --build build --target Heroes3
 ```
 
-The target is the image the original linker wrote. The GOG executable
-differs from it in 461 bytes changed after linking: the copy-protection
-header, the CD check, the import table and a few header fields. The decomp
-branch records [how far the build reproduces it](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
+The result is the image the original linker wrote, byte for byte:
+SHA-256 `be59a0885795071b482ed02400a699497781d9ee684865ccde193d4f1447fc27`,
+which `nix run .#exact` prints. The GOG executable differs from that image
+in 461 bytes changed after linking: the copy-protection header, the CD
+check, the import table and a few header fields. The decomp branch applies
+those edits too and [compares the result with the GOG file](https://github.com/sushi-shi/homm3-decomp/blob/decomp-complete-4.0/docs/tooling/clean-source.md#building-the-tree).
 
 ## Visual Studio
 
