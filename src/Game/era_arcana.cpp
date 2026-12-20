@@ -396,7 +396,7 @@ Practice::~Practice()
         }
     }
     for (i=0; i<4; ++i)
-        e.roll[i]=SRandom(0,65535);
+        e.roll[i]=roll16();
     SpellLessonResult r={e.progress,e.upgrade,e.spent};
     if (!emit(e,r) || r.spent>e.quota ||
         (r.progress==e.progress && r.upgrade==e.upgrade))

@@ -41,7 +41,7 @@ void teachSpell(hero* who, bool weekly, bool notify)
         if (!gpGame->m_spellDisabledInfo[spell] && !who->is_in_spellbook(SpellID(spell)))
             e.level[spell]=akSpellTraits[spell].m_level;
     for (int i=0; i<3; ++i)
-        e.draw[i]=Random(0,65535);
+        e.draw[i]=roll16();
     LessonResult r={-1,-1};
     if (!emit(e,r))
         return;
@@ -121,7 +121,7 @@ void skillMorning(hero* who,bool rivals)
         r.estate[i]=e.estate[i]=read(EstateGoods,who->id*3+i)-1;
     if (e.weekday==1 && e.skills[eSecSkillEstates])
         for (i=0; i<6; ++i)
-            e.roll[i]=Random(0,65535);
+            e.roll[i]=roll16();
     if (!emit(e,r))
         return;
     for (i=0; i<3; ++i)

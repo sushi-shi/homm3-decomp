@@ -106,7 +106,7 @@ void postGuards()
                     placed[v]=true;
                     ++e.ordinal;
                     e.terrain=c.GroundSet;
-                    e.roll=Random(0,65535);
+                    e.roll=roll16();
                     e.vertical=v;
                     e.anti=Random(0,2)==2;
                     GarrisonResult r={0};
@@ -161,7 +161,7 @@ void leavePass(int id, hero* victor)
     GarrisonLootResult r={0};
     r.artifact=-1;
     for (int i=0; i<9; ++i)
-        e.roll[i]=Random(0,65535);
+        e.roll[i]=roll16();
     if (!emit(e,r))
         return;
     store(FortGuard,id,2);

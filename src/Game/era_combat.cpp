@@ -171,11 +171,11 @@ void beginKarma(hero* who, bool human)
         return;
     Karma e = { read(KarmicBattles,who->id), Random(0,9), human, unitAvailable(eCreatureDracolich) };
     challenge(e.options);
-    e.seed = (Random(0, 32767) << 16) | Random(0,65535);
+    e.seed = (Random(0, 32767) << 16) | roll16();
     for (int i = 0; i < 112; ++i)
         e.roster[i] = gDwellingType[i/14][i%14];
     for (i = 0; i < 3; ++i)
-        e.random[i] = Random(0,65535);
+        e.random[i] = roll16();
     if (emit(e,s_karma))
         store(KarmicBattles,who->id,s_karma.counter);
 }

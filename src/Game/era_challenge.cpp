@@ -154,7 +154,7 @@ static void trainGuard(combatManager& b,army& a,const EncounterPlan& plan,
     observe(a,e.stats);
     memcpy(e.buffs,bonuses.buffs,sizeof(e.buffs));
     for (int i=0;i<10;++i)
-        e.roll[i]=SRandom(0,65535);
+        e.roll[i]=roll16();
     GuardTrainingResult r={0};
     r.stats=e.stats;
     if (!emit(e,r))
@@ -200,7 +200,7 @@ void beginChallenge(combatManager& b,const type_point& p)
             e.health=hp>=INT_MAX-e.health ? INT_MAX : e.health+int(hp);
         }
         for (int n=0;n<14;++n)
-            e.roll[n]=SRandom(0,65535);
+            e.roll[n]=roll16();
         if (emit(e,r) && e.free && r.commander>=eCreatureCommanderDefender &&
             r.commander<eCreatureCommanderDefender+9)
             visitor=placeCompanion(b,1,r.commander);
@@ -345,7 +345,7 @@ static void reward(hero* h,bool visitor)
     e.book=h->IsWieldingArtifact(eArtifactSpellbook);
     e.wisdom=h->SSLevel[eSecSkillWisdom];
     for (int i=0;i<6;++i)
-        e.roll[i]=SRandom(0,65535);
+        e.roll[i]=roll16();
     ChallengePrizeResult r={-1,0,-1};
     if (!emit(e,r))
         return;

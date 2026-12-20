@@ -186,7 +186,7 @@ bool chooseNeutralTown(TownExtra& data)
 {
     if (!handles(onTownSelection) || data.playerOwner>=0 || unsigned(data.townType)>=kNumTownTypes)
         return false;
-    TownSelection e = {data.townType,Random(0,65535)};
+    TownSelection e = {data.townType,roll16()};
     TownSelectionResult r = {-1};
     for (int i=0; i<7; ++i) {
         int id=data.bCustomArmies ? data.townArmy.armies[i] : -1;

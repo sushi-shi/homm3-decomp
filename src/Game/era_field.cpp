@@ -167,7 +167,7 @@ void battleSkills(combatManager& b)
         if (!e.luck && !(e.aboard && e.navigation))
             continue;
         for (int i=0; i<3; ++i) {
-            e.pick[i]=SRandom(0,65535);
+            e.pick[i]=roll16();
             e.roll[i]=SRandom(1,100);
         }
         for (i=0; i<b.numArmies[side]; ++i) {
@@ -316,7 +316,7 @@ bool scoutStep(hero* h)
     ScoutStep e={h->SSLevel[eSecSkillScouting],gpGame->IsLocalHuman(h->playerOwner),h->Level,
                  (gpGame->month-1)*4+gpGame->week,Random(0,2399)};
     for (int i=0; i<3; ++i)
-        e.roll[i]=Random(0,65535);
+        e.roll[i]=roll16();
     e.localTroop=-1;
     if (advanced) {
         e.hero=h->id;
@@ -328,7 +328,7 @@ bool scoutStep(hero* h)
         const THeroSpecificAbility& a=akHeroSpecificAbilities[e.hero];
         e.specialty=a.m_type==eHeroAbilitySecondarySkill && a.m_subject==eSecSkillScouting;
         e.mithril=hasMithril();
-        e.seed=Random(0,65535);
+        e.seed=roll16();
         for (i=0; i<kNumArtifactSlots; ++i) {
             int id=h->get_artifact(TArtifactSlot(i)).type;
             if (unsigned(id)<kNumArtifactTypes)

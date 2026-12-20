@@ -243,7 +243,7 @@ bool improveSpecies(hero* who, const type_point& point, bool human)
     e.choice = -1;
     e.total = s_count;
     for (int i=0; i<4; ++i)
-        e.roll[i] = Random(0,65535);
+        e.roll[i] = roll16();
     for (i=0; i<7; ++i) {
         examine(e.species[i],who->heroArmy,i);
         e.funds[i] = gpGame->player[who->playerOwner].resources[i];

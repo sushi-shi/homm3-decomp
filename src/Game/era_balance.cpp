@@ -162,7 +162,7 @@ static void prepareHero(hero* who, int id)
     e.owner = who->playerOwner;
     if (advancedClasses())
         for (int j=0; j<4; ++j)
-            e.roll[j]=SRandom(0,65535);
+            e.roll[j]=roll16();
     HeroStartResult r = {0};
     int i;
     for (i=0; i<4; ++i)

@@ -42,7 +42,7 @@ void wildStack(NewmapCell* cell)
     bool strong=unitAvailable(eCreatureBloodDragon) ?
         t.baseFightValue>=akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : t.baseFightValue>=10000;
     WildStack e={cell->objectIndex,t.level,strong,cell->monster_info.dont_grow,
-        cell->monster_info.qty,cell->monster_info.disposition,Random(0,65535)};
+        cell->monster_info.qty,cell->monster_info.disposition,roll16()};
     WildStackResult r={e.count,e.mood};
     if (emit(e,r) && r.count>0) {
         cell->monster_info.qty=r.count;
@@ -76,7 +76,7 @@ static void grow(GuardKind kind,int week,armyGroup& group,int faction=-1,
             }
         }
         if (kind==TownGuard || kind==MineGuard)
-            e.roll[i]=Random(0,65535);
+            e.roll[i]=roll16();
         if (bank) {
             int funds=bank->resources[i];
             r.rewards[i]=e.rewards[i]=funds>0 ? funds : 0;

@@ -336,7 +336,7 @@ void skillLoot(hero* who,armyGroup* troops,const int* units,const int* counts,bo
     int owner=who->playerOwner;
     bool show=gpGame->IsLocalHuman(owner);
     for (int i=0; i<12; ++i)
-        e.roll[i]=Random(0,65535);
+        e.roll[i]=roll16();
     for (i=0; i<7; ++i) {
         readCompany(e.troops[i],who,i);
         if (e.troops[i].unit>=0 && units[i]==e.troops[i].unit && counts[i]>e.troops[i].count) {

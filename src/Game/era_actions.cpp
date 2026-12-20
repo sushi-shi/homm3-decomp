@@ -234,7 +234,7 @@ static bool form(army& who, int phase, int victim, MetamorphResult& r)
         (!phase && who.armyType != base.type))
         return false;
     Metamorph e = {phase,base.type,who.armyType,base.count,who.origNumTroops,who.numTroops,
-                   victim,phase == 0 ? Random(0,65535) : 0};
+                   victim,phase == 0 ? roll16() : 0};
     for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
         if (!unitAvailable(i))
             continue;

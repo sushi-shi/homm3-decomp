@@ -4397,9 +4397,10 @@ static void checkRivals()
     ally.Init(eCreaturePikeman,90,lead,0,0,87,0);
     enemy.Init(eCreatureOgreMage,12,NULL,1,0,97,0);
     Era::store(Era::ChallengeChoice,1,1+2048+(4<<18));
-    // Four different rolls in the VC6 sequence select Ice Bolt, magic
-    // reduction, strike and return and double damage on a melee stack.
-    SRand(479);
+    // After the 14 encounter rolls, VC6 produces 12010, 3653, 42909,
+    // 56178. These pick magic reduction, double damage, strike and
+    // return, and Ice Bolt from the shrinking list of melee abilities.
+    SRand(14287);
     Era::beginChallenge(b,pnt);
     check(enemy.sMonInfo.m_numSpells==0,"Neutral casting option suppresses Ogre Mage Bloodlust");
     check(Era::guardReturn(&enemy) && Era::guardMagic(&enemy,24)==12,
@@ -5003,6 +5004,12 @@ int __cdecl main(int argc, char** argv)
     delete gpGame;
     gpGame = NULL;
     GameText = NULL;
+    // The test VM can supply arbitrary legal values. Also check what
+    // the actual VC6 game can produce before dispatch to a script.
+    int bands = 0;
+    for (int draw = 0; draw < 1024; ++draw)
+        bands |= 1 << (Era::roll16() >> 12);
+    check(bands == 0xffff, "native script rolls reach every sixteenth of the 16-bit range");
     printf("%d/%d game checks passed\n", checks - failures, checks);
     return failures ? 1 : 0;
 }

@@ -42,8 +42,8 @@ void seedChest(NewmapCell* cell, const type_point& point)
         return;
     store(Coffer,key,e.subtype);
     for (int i = 0; i < 5; ++i) {
-        unsigned a = Random(0,65535);
-        unsigned b = Random(0,65535);
+        unsigned a = roll16();
+        unsigned b = roll16();
         store(CofferSeed,key*8+i,(int)(a | (b << 16)));
     }
     if (e.subtype == 1 && !(point.x%4) && !(point.y%4)) {

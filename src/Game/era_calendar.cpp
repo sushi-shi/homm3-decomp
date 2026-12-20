@@ -99,7 +99,7 @@ static void forecast()
 {
     int ceiling = akCreatureTypeTraits[eCreatureAzureDragon].baseFightValue;
     int limit = unitAvailable(eCreatureBloodDragon) ? akCreatureTypeTraits[eCreatureBloodDragon].baseFightValue : ceiling;
-    Forecast e = {s_kind,s_subject,grail(),Random(0,65535),-1};
+    Forecast e = {s_kind,s_subject,grail(),roll16(),-1};
     if (s_kind == 2 && !e.grail)
         e.playerUnit = playerUnit(ceiling);
     for (int i = 0; i < kNumCreatureAndSiegeWeaponTypes; ++i) {
@@ -281,7 +281,7 @@ static bool roster()
         e.units[u] = unitAvailable(u) && hasTemplate(MONSTER,u);
     ContractsResult r;
     for (int i=0; i<6; ++i) {
-        e.roll[i] = Random(0,65535);
+        e.roll[i] = roll16();
         r.offers[i] = -1;
     }
     if (!emit(e,r))

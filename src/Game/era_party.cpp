@@ -182,8 +182,8 @@ void Cards::draw(hero* who, bool announce)
     ProphecyResult r = {0};
     for (int i = 0; i < 4; ++i)
         e.power[i] = r.power[i] = who->GetPrimarySkill(i);
-    e.pick = Random(0,65535);
-    e.shuffle = Random(0,65535);
+    e.pick = roll16();
+    e.shuffle = roll16();
     if (!emit(e,r))
         return;
     m_who = who;

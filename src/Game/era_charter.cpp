@@ -168,8 +168,8 @@ static int chooseRules(bool ask)
             e.conflux=true;
     e.banner=handles(onBattleExperience) && hasTemplate(ARTIFACT,eArtifactWarlordsBanner) &&
              !akArtifactTraits[eArtifactWarlordsBanner].m_disabled;
-    e.draw[0]=Random(0,65535);
-    e.draw[1]=Random(0,65535);
+    e.draw[0]=roll16();
+    e.draw[1]=roll16();
     MapCharterResult r={0};
     if (!emit(e,r))
         return 0;

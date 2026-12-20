@@ -258,7 +258,7 @@ void fieldTraining(combatManager& b,bool siege)
         e.luck=h->GetLuck(b.Heroes[1-side],false,false);
         e.morale=h->GetMorale(b.Heroes[1-side],false,false);
         for (int i=0; i<8; ++i)
-            e.roll[i]=SRandom(0,65535);
+            e.roll[i]=roll16();
         Military& field=s_army[side];
         BattleTrainingResult& r=field.bonuses;
         if (!emit(e,r))

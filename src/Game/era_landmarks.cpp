@@ -289,7 +289,7 @@ void placeLandmarks()
         e.subtype = cell->objectIndex;
         e.terrain = cell->GroundSet;
         e.roll = Random(0, 99);
-        e.pick = Random(0, 65535);
+        e.pick = roll16();
         PlacementResult r = {0};
         if (!emit(e, r))
             continue;
@@ -768,11 +768,11 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
     e.warfare = warfareIcon(who);
     if (read(LandmarkDay, e.site) != e.day) {
         store(LandmarkDay, e.site, e.day);
-        store(LandmarkRoll, e.site, Random(0, 65535));
+        store(LandmarkRoll, e.site, roll16());
     }
     e.daily = read(LandmarkRoll, e.site);
     for (int j = 0; j < 16; ++j)
-        e.roll[j] = Random(0, 65535);
+        e.roll[j] = roll16();
     for (j = 0; j < 14; ++j)
         e.roster[j] = unsigned(e.town) < kNumTownTypes ? gDwellingType[e.town][j] : -1;
     for (j = 0; j < kNumCreatureAndSiegeWeaponTypes; ++j) {
@@ -835,7 +835,7 @@ bool visitLandmark(hero* who, NewmapCell* cell, const type_point& point, bool hu
             return true;
         if (r.renew)
             for (j = 0; j < 16; ++j)
-                e.roll[j] = Random(0,65535);
+                e.roll[j] = roll16();
         e.phase = r.phase;
         if (r.action == 1) {
             if (!human)

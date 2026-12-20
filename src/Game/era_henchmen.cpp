@@ -164,7 +164,7 @@ static bool candidates(hero* who,int selected,bool human,HenchSelect& e,HenchSel
     e.human = human;
     e.slot = selected;
     e.hasBanner = banner(who)>=0;
-    e.roll = human ? 0 : SRandom(0,65535);
+    e.roll = human ? 0 : roll16();
     for (int i = 0; i < 7; ++i) {
         readCompany(e.troops[i],who,i);
         if (e.troops[i].unit>=0)
@@ -533,7 +533,7 @@ void finishHenchmen(combatManager& battle)
         e.tier = akCreatureTypeTraits[v.type].level;
         e.alive = isHench(v.stack) && v.stack->numTroops>0;
         e.gain = v.who->experience > v.initial ? v.who->experience-v.initial : 0;
-        e.roll = SRandom(0,65535);
+        e.roll = roll16();
         HenchRewardResult r = {0};
         r.npc = e.npc;
         if (emit(e,r))

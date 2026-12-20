@@ -201,7 +201,7 @@ void caveSale(hero* who,const NewmapCell* cell,const type_point& point,bool huma
         e.market=gpGame->GetTown(cell->extraInfo)->HasBuilding(MARKETPLACE_ID,true);
     if (e.trail)
         for (i=0; i<4; ++i)
-            e.roll[i]=Random(0,65535);
+            e.roll[i]=roll16();
     CaveSaleResult r={0};
     r.item=r.prizes[0]=r.prizes[1]=-1;
     if (!emit(e,r))

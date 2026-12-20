@@ -8,6 +8,7 @@
 #include "resourcemanager.h"
 #include "expansion.h"
 #include "era.h"
+#include "misc.h"
 #include "era_repairs.h"
 #include "era_festival.h"
 #include "era_career.h"
@@ -81,6 +82,15 @@ static bool findProfile(char (&folder)[MAX_PATH], char (&config)[MAX_PATH])
     }
     sprintf(config, "%sera.cfg", folder);
     return GetFileAttributesA(config) != (DWORD)-1;
+}
+
+// Both game RNG entry points use VC6 rand(), whose largest result is
+// 32767. Assemble a full 16-bit roll from two equally likely bytes for
+// script events and saved seeds. Keep the stock 15-bit rolls unchanged.
+unsigned short roll16()
+{
+    int high = Random(0, 255);
+    return static_cast<unsigned short>(high * 256 + Random(0, 255));
 }
 
 void prepareResources()

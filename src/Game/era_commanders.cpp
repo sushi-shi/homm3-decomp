@@ -187,7 +187,7 @@ bool commanderVisit(hero* who, CommanderSite place, town* city, int value, bool 
     e.stone = place == PowerStone ? value : 0;
     e.choice = -1;
     if (place == PowerStone || place == Sanctuary)
-        e.roll = Random(0,65535);
+        e.roll = roll16();
     playerData& p = gpGame->player[who->playerOwner];
     for (int i = 0; i < NUM_RESOURCES; ++i)
         e.funds[i] = p.resources[i];
@@ -256,7 +256,7 @@ void commanderXP(hero* who, int amount, bool interactive)
     e.human = interactive && gpGame->IsLocalHuman(who->playerOwner);
     for (int i = 0; i < 75; ++i) {
         e.choice = -1;
-        e.roll = Random(0,65535);
+        e.roll = roll16();
         CommanderLevelResult r = {0};
         r.npc = e.npc;
         if (!emit(e,r))
@@ -296,7 +296,7 @@ bool commanderStats(hero* who, CommanderStatsResult& r, bool deploy)
     e.npc.abilities |= commandAbility(*who);
     e.heroAttack = who->GetPrimarySkill(ePriSkillAttack);
     e.heroDefense = who->GetPrimarySkill(ePriSkillDefense);
-    e.roll = e.npc.faction==8 ? Random(0,65535) : 0;
+    e.roll = e.npc.faction==8 ? roll16() : 0;
     memset(&r,0,sizeof(r));
     r.spell = r.additional = -1;
     if (!emit(e,r))

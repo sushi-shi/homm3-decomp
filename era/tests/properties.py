@@ -3554,6 +3554,62 @@ def neutral_units(vm,ref,rng,cases):
                     assert b==a+max(a//10,int(week%3==0 and a>0))
 
 
+def neutral_replacements(vm, script):
+    """Compare every FU681 branch with the exact 2.306 FU682 calls."""
+    # Read just the tier, roll and type comparisons used by this table.
+    # Fail on a new condition instead of silently omitting that row.
+    table = script.split("!?FU681;", 1)[1].split("!?FU682;", 1)[0]
+    assert "!!VRx1&v957<80::2;" in table and "!!VRy1:S0 R2;" in table
+    assert "!!FU&(random)>=50:E;" in script
+    assert "!!VRy1&x2=1::2;" in script and "!!VRy1&x2=2::4;" in script
+    assert "!!VRy1&y1<1:S1;" in script
+    tests = {"=": int.__eq__, "<": int.__lt__, "<=": int.__le__, ">=": int.__ge__}
+    rules = []
+    for line in table.splitlines():
+        if not line.startswith("!!FU682&"):
+            continue
+        conditions, result = line.split(";", 1)[0][8:].split(":P")
+        checks = []
+        for term in conditions.split("/"):
+            name, op, number = re.fullmatch(r"(v955|v956|x1|x3|y1)(>=|<=|=|<)(\d+)", term).groups()
+            checks.append((name, tests[op], int(number)))
+        unit, size = map(int, result.split("/"))
+        rules.append((checks, unit, (1, 2, 4)[size]))
+    assert len(rules) == table.count("!!FU682&") and len(rules) > 20
+
+    def compare(source, level, width, percentile, extra, count=101, locked=0, mood=5):
+        e = records["WorldChange"](object=54, width=width, subtype=source, count=count,
+                                    tier=level-1, locked=locked, mood=mood)
+        e.draw[0], e.draw[1] = percentile, extra
+        expected = (0, 0, 0)
+        if percentile < 50 and source <= 144 and mood not in (0, 10) and not (locked and count == 1):
+            values = dict(v955=source, v956=level, x1=percentile // 2 if width < 80 else percentile,
+                          x3=int(bool(setting & 32)), y1=extra)
+            for checks, target, divisor in rules:
+                if target != 159 and not setting & 16:
+                    continue
+                if all(op(values[name], n) for name, op, n in checks):
+                    expected = (9, target, max(1, count // divisor))
+        got = vm.send("WorldChange", e)
+        assert (got.action, got.target, got.count) == expected, (
+            source, level, width, percentile, extra, count, locked, mood, setting, expected,
+            (got.action, got.target, got.count))
+
+    # Castle levels 1-7, both sides of the map-size threshold and every
+    # percentile. The independent switches include the launcher's WoG preset.
+    for setting in (16, 32, 127):
+        with vm.profile(f"wog_world {setting}"):
+            for level, width, draw in itertools.product(range(1, 8), (72, 80, 144), range(100)):
+                compare(2 * (level - 1), level, width, draw, 0)
+            for original, qty, third in itertools.product(
+                    (13, 27, 41, 55, 69, 83, 97, 111, 131, 134, 135, 150, 196),
+                    (1, 2, 3, 179, 4095), range(3)):
+                compare(original, 7, 144, 0, third, qty, locked=1)
+                compare(original, 7, 144, 49, third, qty)
+            for disposition in (0, 10):
+                compare(69, 7, 144, 0, 2, mood=disposition)
+
+
 def world_changes(vm,ref,rng,cases):
     script=ref.script("wogify")
     assert "WOG_IFY_InitExpereinceModifiers" in script and "wog.138.lostBottle0" in script
@@ -3574,23 +3630,8 @@ def world_changes(vm,ref,rng,cases):
             for city,human,value in [(1,0,25),(0,1,175),(0,0,338)]:
                 e=records["ExperienceRate"](earned=100,town=city,human=human,rates=rates)
                 assert vm.send("ExperienceRate",e).value==value
+    neutral_replacements(vm,script)
     with vm.profile("wog_world 511"):
-        for i in range(100):
-            for w in (72,144):
-                e=records["WorldChange"](object=54,width=w,subtype=4,count=101,tier=2,mood=5)
-                e.draw[0]=i
-                r=vm.send("WorldChange",e)
-                n=i//2 if w==72 else i
-                assert (r.action,r.target,r.count)==((0,0,0) if i>=50 or n>16 else
-                        (9,159,50) if n>=12 else (9,192,50) if n>=5 else (9,173,101))
-        for original,target in zip((13,27,41,55,69,83,97,111,131,134,135),
-                                  (150,151,152,153,154,155,156,157,158,133,132)):
-            for qty in (1,2,3,179,4095):
-                e=records["WorldChange"](object=54,width=144,subtype=original,
-                                            count=qty,tier=6,mood=4,locked=1)
-                r=vm.send("WorldChange",e)
-                if qty==1: assert not r.action
-                else: assert (r.target,r.count)==(target,qty if original==134 else qty//2)
         for i in range(cases):
             e=records["WorldChange"](object=93,level=i%5+1)
             e.draw[1],e.draw[2]=rng.randrange(65536),rng.randrange(65536)

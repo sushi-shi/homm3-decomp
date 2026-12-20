@@ -82,7 +82,7 @@ void configureGear(bool loading)
         for (int i = 0; i < kNumSecSkills; ++i)
             e.available[i] = !gpGame->m_ssDisabled[i];
         for (i = 0; i < 20; ++i)
-            e.draw[i] = Random(0,65535);
+            e.draw[i] = roll16();
         e.warfare = handles(onWarfare);
         for (i = 0; i < 10; ++i)
             r.lessons[i] = -1;
@@ -367,7 +367,7 @@ void weeklyGear(hero* who,bool human)
     int enemy = -1,count = 0;
     int rolls[6];
     for (int j = 0; j < 6; ++j)
-        rolls[j] = Random(0,65535);
+        rolls[j] = roll16();
     for (int phase = 0; phase <= (human ? 4 : 0); ++phase) {
         WeeklyGear e = {0};
         wear(e.worn,who);

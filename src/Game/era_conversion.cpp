@@ -45,7 +45,7 @@ static bool usable(int kind,int id)
 static void arrange(WorldChange& e)
 {
     for (int i=0; i<3; ++i)
-        e.draw[i]=Random(0,65535);
+        e.draw[i]=roll16();
 }
 
 static bool decorate(NewmapCell* c,const type_point& p,const WorldChange& e,const WorldChangeResult& r)

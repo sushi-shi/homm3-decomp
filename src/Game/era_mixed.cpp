@@ -45,7 +45,7 @@ void seedMix(NewmapCell* cell,const type_point& p)
         return;
     MixSeed e={cell->objectIndex,cell->monster_info.qty,p.x,p.y,p.z};
     e.preset=-1;
-    e.seed=Random(0,32767)*65536+Random(0,65535);
+    e.seed=Random(0,32767)*65536+roll16();
     for (int i=0;i<kNumCreatureAndSiegeWeaponTypes;++i) {
         if (!unitAvailable(i))
             continue;

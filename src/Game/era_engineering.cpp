@@ -68,7 +68,7 @@ static bool quote(hero* who,int page,int choice,bool promotion,ImprovementResult
         e.funds[i]=gpGame->player[who->playerOwner].resources[i];
     if (promotion)
         for (i=0; i<(e.leader.human ? 5 : 50); ++i)
-            e.roll[i]=Random(0,65535);
+            e.roll[i]=roll16();
     memset(&result,0,sizeof(result));
     return emit(e,result);
 }
@@ -229,7 +229,7 @@ void serviceEquipment(hero* h,int lost,bool attack)
         e.troops[i].count=max(0,h->heroArmy.numTroops[i]);
     }
     for (i=0; i<12; ++i)
-        e.roll[i]=Random(0,65535);
+        e.roll[i]=roll16();
     EquipmentCareResult r={0};
     r.unit=r.artifact=-1;
     if (!emit(e,r) || (r.restore&~e.lost))

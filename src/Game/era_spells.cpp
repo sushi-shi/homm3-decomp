@@ -43,7 +43,7 @@ void foundSpellbook(hero* who, const type_point& point, bool human)
         e.levels[i] = akSpellTraits[i].m_level;
     }
     for (i = 0; i < 11; ++i)
-        e.random[i] = Random(0,65535);
+        e.random[i] = roll16();
     SpellLootResult r = {0};
     if (!emit(e,r))
         return;
@@ -59,7 +59,7 @@ static bool rune(int id, bool human, RuneResult& r)
     if (!handles(onRune) || unsigned(id) >= sizeof(gpGame->obeliskPool))
         return false;
     int previous = read(RuneSpell,id);
-    Rune e = {previous ? 0 : Random(0,65535), previous, human};
+    Rune e = {previous ? 0 : roll16(), previous, human};
     for (int i = 0; i < kNumAdventureSpells; ++i)
         e.allowed[i] = !gpGame->m_spellDisabledInfo[i];
     if (!emit(e,r) || !r.spell || !e.allowed[r.spell])

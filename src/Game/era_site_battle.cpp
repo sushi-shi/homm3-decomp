@@ -285,7 +285,7 @@ void siteAction(combatManager& b,army* actor)
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK: e.action=3; break;
     case COMBAT_ACTION_ARMY_DEFENSE: e.action=4; break;
     }
-    e.roll = SRandom(0,65535);
+    e.roll = roll16();
     SiteBattleResult r = {0};
     r.weaken = r.terrain = -1;
     if (!emit(e,r))

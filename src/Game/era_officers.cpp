@@ -132,7 +132,7 @@ static void advanceOfficer(hero* who,bool ask)
     if (!commanderState(who,c) || !officerEvent(who,c,e))
         return;
     e.advance=1;
-    e.roll=SRandom(0,65535);
+    e.roll=roll16();
     if (!emit(e,r) || r.kills==e.leader.kills)
         return;
     if (ask && r.prompt[0]) {
@@ -155,7 +155,7 @@ void officerClue(hero* who,int number)
         !commanderState(who,c) || !officerEvent(who,c,e) || (e.unlock&2))
         return;
     e.clue=number+1;
-    e.roll=Random(0,65535);
+    e.roll=roll16();
     if (emit(e,r))
         message(r.message);
 }
