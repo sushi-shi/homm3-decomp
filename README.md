@@ -14,6 +14,11 @@ code in the original order with zero swaps. The [release edits](config/retail/po
 then reproduce the English GOG `HEROES3.EXE`.
 [Build commands and both hashes](docs/reference/link-layout.md#complete-link-result-2026-12-19)
 
+The [workaround index](docs/cleanup/levers.md#current-workarounds) links to
+each source choice we kept to match VC6 and explains why it matters.
+The [list of unidentified fields](docs/todos/unresolved-data-fields.md#open-fields)
+gives each field's offset and the evidence we still need to identify its purpose.
+
 <!-- match-score:start -->
 
 **Windows `HEROES3.EXE`: 100.00% matched (MAX)**
