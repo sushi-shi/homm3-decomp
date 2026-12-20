@@ -421,10 +421,14 @@ impl Editor {
         if !term.is_empty() {
             ids.retain(|id| {
                 id.contains(&term)
+                    || term.strip_suffix(".luau") == Some(*id)
                     || catalog.get(id).is_some_and(|s| {
                         [&s.title, &s.group, &s.description]
                             .iter()
                             .any(|v| v.to_lowercase().contains(&term))
+                            || s.sources
+                                .iter()
+                                .any(|path| path.to_lowercase().contains(&term))
                             || setting_mentions(s.setting, &term)
                     })
             });
@@ -490,7 +494,16 @@ fn details(
     let position = active.iter().position(|(key, _)| key == id);
     caption(ui, &s.group.to_uppercase());
     heading(ui, &s.title);
-    ui.label(RichText::new(id).monospace().small().color(MUTED));
+    ui.label(RichText::new(id).monospace().small().color(MUTED))
+        .on_hover_ui(|ui| {
+            ui.monospace(format!("{id}.luau"));
+            for source in s.sources.iter().take(4) {
+                ui.small(*source);
+            }
+            if s.sources.len() > 4 {
+                ui.small(format!("{} more ERM sources", s.sources.len() - 4));
+            }
+        });
     ui.add_space(2.0);
     ui.label(&s.description);
     ui.add_space(6.0);
@@ -680,14 +693,26 @@ fn related_settings(
         let battlefield = linked_setting(ui, catalog, active, "trainer_battlefield");
         return hints.or(battlefield);
     }
-    if id == "gem_settings" && catalog.get("gem_orders").is_some() {
-        ui.separator();
-        caption(ui, "ENHANCEMENT SCRIPTS");
-        muted(
-            ui,
-            "Enable Group orders for the Wait and Defend options. Other options need their matching scripts.",
-        );
-        return linked_setting(ui, catalog, active, "gem_orders");
+    if id == "gem_settings" {
+        let companions = [
+            "gem_scripts",
+            "gem_spell_research",
+            "gem_orders",
+            "gem_hints",
+        ];
+        if companions.iter().any(|id| catalog.get(id).is_some()) {
+            ui.separator();
+            caption(ui, "ENHANCEMENT SCRIPTS");
+            muted(
+                ui,
+                "Enable the scripts that use these options. Without Enhancement settings, they use the default switches.",
+            );
+            for key in companions {
+                if let Some(change) = linked_setting(ui, catalog, active, key) {
+                    return Some(change);
+                }
+            }
+        }
     }
     if id == "wog_world" && catalog.get("wogify").is_some() {
         ui.separator();

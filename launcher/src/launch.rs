@@ -266,10 +266,12 @@ fn inspect_assets(
 ) {
     let data = complete.and_then(|dir| inspect_complete(dir, report));
     let mods = [complete, resources].map(|root| root.and_then(|dir| dir.child("Mods")));
-    for (asset, name, package) in [
-        (Asset::Wog, "hmm35wog.pac", "WoG"),
-        (Asset::EraScripts, "ERA Scripts.pac", "ERA Scripts"),
+    for (asset, package) in [
+        (Asset::Wog, "WoG"),
+        (Asset::EraScripts, "ERA Scripts"),
+        (Asset::GemHota, "Game Enhancement Mod"),
     ] {
+        let name = asset.title();
         let local = data.as_ref().map(|dir| dir.file(name));
         let packages = mods
             .iter()

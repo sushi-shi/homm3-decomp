@@ -418,6 +418,18 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Darkness Dragon shroud",
             "Darkness Dragons hide the area around their hero at turn end. A radius of zero covers just the hero’s tile. Enemies keep sight of tiles near their heroes and towns.",
         ),
+        "gem_fixes" => (
+            "Gameplay fixes",
+            "Fix battle stats, AI decisions, border key hints, adventure shortcuts, level caps and the Griffin Cliff in campaigns. Assemble or split combination artifacts when two heroes meet.",
+        ),
+        "gem_hints" => (
+            "Map and artifact hints",
+            "Right-click known creature banks, Universities, Refugee Camps and Black Markets for guards, skills, recruits and prices. Enhancement settings also control artifact bonuses and combination parts.",
+        ),
+        "gem_hota" => (
+            "Mana Vortex and hero sprites",
+            "Click a Dungeon Mana Vortex to give the visiting hero twice their normal spell points. With no visitor, the garrison hero can use it. Optional gem_hota.pac adds battle sprites by hero class and sex.",
+        ),
         "gem_monoliths" => (
             "Monolith locator",
             "Ctrl+right-click a visible monolith to see each known link of the same color for 1.5 seconds. The map then returns to your starting view.",
@@ -426,9 +438,21 @@ pub(super) fn details(id: &str) -> Option<(&'static str, &'static str)> {
             "Group orders",
             "Order your stacks to wait with Alt+W or defend with Alt+D or Alt+Space. You can also Alt-click Wait or Defend. By default, orders skip siege weapons and stop when the opponent acts.",
         ),
+        "gem_scripts" => (
+            "Map, town and battle shortcuts",
+            "Hold A and click troops in town to upgrade them. Alt+right-click a map tile for travel cost. Right-click a hero in battle to inspect them. Ctrl+L loads a game. The April 1 town shuffle is optional.",
+        ),
         "gem_settings" => (
             "Enhancement settings",
             "Set defaults for the enhancement scripts you enable. Press the tilde key (~) on the adventure map to change them for this save. Right-click a switch there for details.",
+        ),
+        "gem_spell_research" => (
+            "Spell research",
+            "Click a Mage Guild scroll to replace a spell. Each town can pay for one attempt a day. Finish for free to let heroes learn the spell and lock the slot. Right-click the research button for eligible spells.",
+        ),
+        "gem_town" => (
+            "Town commands",
+            "Press the tilde key (~) in town or right-click the town name. Enabled scripts add commands for troop upgrades, spell research and settings. Advanced Classes adds workshop and Time Market commands for visiting heroes.",
         ),
         "human_ai" => (
             "Human AI",

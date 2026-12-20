@@ -86,7 +86,10 @@ of compatible scripts. Advanced Classes appears as available when the
 installed pack includes `advanced_classes`. **Duplicate** copies script
 settings into a separate profile with fresh saves. Edits save immediately.
 
-Open **Mod Manager** or **Scripts** and use Ctrl+F to search names, IDs, descriptions and settings.
+Open **Mod Manager** or **Scripts** and use Ctrl+F to search names, IDs,
+descriptions and settings. Search for a Luau filename or an original ERM
+filename associated with that module in the [port inventory](../era/ports.tsv).
+Hover over the script ID to see the filenames.
 Select a row to see its settings. Scroll the right pane for longer lists
 such as [Map rules](PLAYING.md#map-rules). Enabling a script adds its
 dependencies first. Removing a dependency asks you to review all affected
@@ -103,6 +106,25 @@ stay together. Renaming a profile preserves this directory. Keep the same
 script settings and archives when continuing an existing game.
 [Profile storage](PLAYING.md#profiles-and-saves) lists the platform paths.
 
+### Game Enhancement Mod
+
+Select **Game Enhancement Mod** in **Scripts**. Open **Enhancement settings**
+to choose defaults and enable the scripts that use them. Press the tilde
+key (~) on the adventure map to change these settings for the current
+save. If you disable **Enhancement settings**, the individual scripts
+run with all nine switches on.
+
+**Town commands** opens with the tilde key in town or a right-click on the
+town name. Its commands depend on enabled scripts. **Spell research** adds
+a list of eligible spells. **Map, town and battle shortcuts** adds a command
+to upgrade all troops. With **Advanced Classes**, visiting heroes can also
+reach the Blacksmith, Enchantment and Time Market commands.
+
+**Mana Vortex and hero sprites** lets you decide when to use a Dungeon's
+Mana Vortex. For the alternate battle sprites, add `gem_hota.pac` in
+`Data` or `Mods/Game Enhancement Mod/Data` or use the shared resources
+folder described above. The Mana Vortex works without the archive.
+
 ### Difficulty Mod
 
 Search for **Difficulty Mod** in **Scripts** to set these rules independently.
@@ -115,7 +137,8 @@ Search for **Difficulty Mod** in **Scripts** to set these rules independently.
   battle rewards. The growth cap starts at stage 2. Battle experience
   starts at 100% and can range from 10% to 200% in steps of 10%. Select
   **Apply the battle experience percentage to AI heroes** to give
-  computer heroes the same rate.
+  computer heroes the same rate. Random abilities need **Stack experience**.
+  Neutral Commanders use the WoG archive, `hmm35wog.pac`.
 - **Neutrals** sets the strength used for extra starting armies, town
   recruits and extra guards in creature banks. Its starting stat bonus
   can also apply to AI forces. This module replaces WoG neutral rules.

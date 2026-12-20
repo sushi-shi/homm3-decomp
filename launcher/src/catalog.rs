@@ -131,14 +131,18 @@ impl Preset {
 pub enum Asset {
     Wog,
     EraScripts,
+    GemHota,
     Chronicles,
 }
 
 impl Asset {
+    pub const ALL: [Self; 4] = [Self::Wog, Self::EraScripts, Self::GemHota, Self::Chronicles];
+
     pub fn title(self) -> &'static str {
         match self {
             Self::Wog => "hmm35wog.pac",
             Self::EraScripts => "ERA Scripts.pac",
+            Self::GemHota => "gem_hota.pac",
             Self::Chronicles => "Tarnum portraits",
         }
     }
@@ -200,6 +204,7 @@ impl Setting {
 #[derive(Debug, Clone)]
 pub struct Script {
     pub id: String,
+    pub sources: &'static [&'static str],
     pub title: String,
     pub description: String,
     pub group: String,
@@ -423,6 +428,44 @@ impl Catalog {
                 "Add ERA Scripts.pac to see spell names and descriptions that match ReMagic."
                     .into(),
             );
+        }
+        if let Some(guards) = value("difficulty_guards") {
+            if guards & difficulty::GUARD_ABILITIES != 0 && value("es_battle_experience").is_none()
+            {
+                tips.push("Enable Stack experience to give neutral stacks random abilities in Difficulty Mod guards.".into());
+            }
+            if guards & difficulty::GUARD_COMMANDERS != 0 && !assets.contains(&Asset::Wog) {
+                tips.push(
+                    "Add hmm35wog.pac for the neutral Commanders in Difficulty Mod guards.".into(),
+                );
+            }
+        }
+        if value("gem_hota").is_some() && !assets.contains(&Asset::GemHota) {
+            tips.push("Add gem_hota.pac in Data or Mods/Game Enhancement Mod/Data for hero battle sprites. The Mana Vortex works without it.".into());
+        }
+        let enhancements = value("gem_settings").unwrap_or(511);
+        if value("gem_spell_research").is_some() && enhancements & modules::GEM_RESEARCH == 0 {
+            tips.push(
+                "Check Spell research in Enhancement settings to replace Mage Guild spells.".into(),
+            );
+        }
+        if value("gem_hints").is_some() && enhancements & modules::GEM_HINTS == 0 {
+            tips.push(
+                "Select at least one hint in Enhancement settings to see map or artifact details."
+                    .into(),
+            );
+        }
+        if value("gem_town").is_some()
+            && [
+                "gem_settings",
+                "gem_spell_research",
+                "gem_scripts",
+                "advanced_classes",
+            ]
+            .iter()
+            .all(|id| value(id).is_none())
+        {
+            tips.push("The town menu needs a script that adds commands. Enable Enhancement settings, Spell research, Map, town and battle shortcuts or Advanced Classes.".into());
         }
         if value("gem_darkness").is_some() && !assets.contains(&Asset::Wog) {
             tips.push("Add hmm35wog.pac for the Darkness Dragons that shroud the map.".into());

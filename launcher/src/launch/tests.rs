@@ -120,6 +120,31 @@ fn child_resources(launch: &Command) -> Option<&std::ffi::OsStr> {
 }
 
 #[test]
+fn enhancement_sprites_use_the_same_local_and_shared_roots_as_the_game() {
+    fixture(|store, s| {
+        let shared = store.resources().unwrap();
+        let package = "Mods/Game Enhancement Mod/data/GEM_HOTA.PAC";
+        assert!(!inspect(store, s).installed.contains(&Asset::GemHota));
+        resource_pac(s, &shared, package);
+        assert!(inspect(store, s).installed.contains(&Asset::GemHota));
+        fs::write(shared.join(package), b"invalid").unwrap();
+        let report = inspect(store, s);
+        assert!(!report.installed.contains(&Asset::GemHota));
+        assert!(report.warnings[0].contains("GEM_HOTA.PAC"));
+
+        resource_pac(s, &s.assets, package);
+        let report = inspect(store, s);
+        assert_eq!(report.installed, [Asset::GemHota]);
+        assert!(report.warnings.is_empty());
+        fs::write(s.assets.join(package), b"invalid").unwrap();
+        resource_pac(s, &s.assets, "dAta/gem_hota.pac");
+        let report = inspect(store, s);
+        assert_eq!(report.installed, [Asset::GemHota]);
+        assert!(report.warnings.is_empty());
+    });
+}
+
+#[test]
 fn existing_install_takes_priority_over_shared_resources() {
     fixture(|storage, s| {
         let root = storage.resources().unwrap();

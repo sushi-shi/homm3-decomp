@@ -2,7 +2,7 @@ use super::*;
 use std::fs;
 use std::process::Command;
 
-const ASSETS: [Asset; 3] = [Asset::Wog, Asset::EraScripts, Asset::Chronicles];
+const ASSETS: [Asset; 4] = Asset::ALL;
 const HEADER: &str = "ERA-LUAU-1 2147483648\n";
 
 fn entry(id: &str, value: i32) -> (String, i32) {
@@ -406,6 +406,65 @@ fn game_enhancements_are_independent_and_allow_all_off_or_zero_radius() {
 }
 
 #[test]
+fn enhancement_modules_have_searchable_sources_and_work_in_isolation() {
+    let c = source_catalog();
+    for (id, original) in [
+        ("gem_fixes", "gem_fixes.erm"),
+        ("gem_hints", "gem_extra_hints.erm"),
+        ("gem_hota", "gem_hota.erm"),
+        ("gem_scripts", "gem_scripts.erm"),
+        ("gem_spell_research", "gem_spell_research.erm"),
+        ("gem_town", "gem_town_menu.erm"),
+    ] {
+        let script = c.get(id).unwrap();
+        assert_eq!(script.group, "Game Enhancement Mod");
+        assert_eq!(script.setting, Setting::Toggle);
+        assert!(script.sources.iter().any(|path| path.ends_with(original)));
+        let selected = c.with_enabled(&vec![], id).unwrap();
+        assert_eq!(selected, [entry(id, 1)]);
+        assert_eq!(c.config(&selected, &[]).unwrap(), format!("{id} 1\n"));
+    }
+    assert!(c.get("advanced_classes").unwrap().sources.len() > 1);
+    assert!(c.get("chronicles").unwrap().sources.len() > 4);
+    for library in ["gem_core", "gem_functions", "gem_april"] {
+        assert!(c.get(library).is_none());
+    }
+}
+
+#[test]
+fn enhancement_advice_respects_installed_sprites_commands_and_profile_switches() {
+    let c = source_catalog();
+    let sprites = vec![entry("gem_hota", 1)];
+    assert!(c.advice(&sprites, &[])[0].contains("gem_hota.pac"));
+    assert!(c.advice(&sprites, &[Asset::GemHota]).is_empty());
+
+    let menu = vec![entry("gem_town", 1)];
+    assert!(c.advice(&menu, &[])[0].contains("town menu"));
+    for id in [
+        "gem_spell_research",
+        "gem_settings",
+        "gem_scripts",
+        "advanced_classes",
+    ] {
+        let with_command = c.with_enabled(&menu, id).unwrap();
+        assert!(c.advice(&with_command, &[]).is_empty(), "{id}");
+    }
+    for (id, mask) in [("gem_spell_research", 2), ("gem_hints", 64 | 128 | 256)] {
+        let mut selected = vec![entry(id, 1)];
+        assert!(c.advice(&selected, &[]).is_empty());
+        for flags in 0..512 {
+            selected.truncate(1);
+            selected.push(entry("gem_settings", flags));
+            assert_eq!(
+                c.advice(&selected, &[]).is_empty(),
+                flags & mask != 0,
+                "{id} {flags}"
+            );
+        }
+    }
+}
+
+#[test]
 fn difficulty_mod_defaults_and_neutral_scaling_are_independent() {
     let mut pack = HEADER.to_owned();
     for (id, default) in [
@@ -439,6 +498,20 @@ fn difficulty_mod_defaults_and_neutral_scaling_are_independent() {
     }
     c.disable(&mut profile, "difficulty_guards");
     assert_eq!(c.config(&profile, &[]).unwrap(), "difficulty_ai 0\n");
+}
+
+#[test]
+fn difficulty_guard_advice_only_requests_assets_for_the_chosen_options() {
+    let c = source_catalog();
+    let mut profile = c.with_enabled(&vec![], "difficulty_guards").unwrap();
+    assert!(c.advice(&profile, &[]).is_empty());
+    profile[0].1 |= (1 << 7) | (3 << 18);
+    assert!(c.config(&profile, &[]).is_ok());
+    assert_eq!(c.advice(&profile, &[]).len(), 2);
+    assert!(c.advice(&profile, &[Asset::Wog])[0].contains("Stack experience"));
+    c.enable(&mut profile, "es_battle_experience").unwrap();
+    assert!(c.advice(&profile, &[])[0].contains("hmm35wog.pac"));
+    assert!(c.advice(&profile, &[Asset::Wog]).is_empty());
 }
 
 #[test]
@@ -1054,6 +1127,22 @@ fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
     let c = source_catalog();
     for s in &c.scripts {
         assert!(
+            descriptions::details(&s.id).is_some(),
+            "No catalog description for {}",
+            s.id
+        );
+        assert!(
+            !matches!(
+                s.setting,
+                Setting::Range {
+                    label: "Setting",
+                    ..
+                }
+            ),
+            "No setting controls for {}",
+            s.id
+        );
+        assert!(
             !s.title.trim().is_empty() && !s.description.trim().is_empty(),
             "{}",
             s.id
@@ -1087,6 +1176,31 @@ fn checked_in_modules_have_consistent_metadata_and_resolvable_dependencies() {
         assert!(c.check(&selected, installed).is_empty());
         assert!(c.advice(&selected, installed).is_empty());
     }
+}
+
+#[test]
+#[ignore = "Requires era.pack generated from the current Luau sources"]
+fn installed_pack_matches_checked_in_catalog() {
+    let pack = Path::new(env!("CARGO_MANIFEST_DIR")).join("../build/src/Game/era.pack");
+    let installed = Catalog::read(&pack).unwrap();
+    let sources = source_catalog();
+    assert_eq!(installed.scripts.len(), sources.scripts.len());
+    for script in &installed.scripts {
+        let source = sources.get(&script.id).unwrap();
+        assert_eq!(script.default, source.default, "{}", script.id);
+        assert_eq!(script.setting, source.setting, "{}", script.id);
+        assert!(descriptions::details(&script.id).is_some(), "{}", script.id);
+        let selected = installed.with_enabled(&vec![], &script.id).unwrap();
+        assert!(
+            installed.check(&selected, &ASSETS).is_empty(),
+            "{}",
+            script.id
+        );
+    }
+    eprintln!(
+        "Verified {} playable scripts in era.pack",
+        installed.scripts.len()
+    );
 }
 
 #[test]

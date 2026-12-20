@@ -90,6 +90,9 @@ pub(super) const AI: Setting = Setting::Difficulty {
     ],
 };
 
+pub(super) const GUARD_COMMANDERS: i32 = 1 << 7;
+pub(super) const GUARD_ABILITIES: i32 = 7 << 18;
+
 pub(super) const GUARDS: Setting = Setting::Difficulty {
     fields: &[
         Field {
@@ -105,7 +108,7 @@ pub(super) const GUARDS: Setting = Setting::Difficulty {
         Field {
             label: "Random abilities per neutral stack",
             input: Input::Count(4),
-            mask: 7 << 18,
+            mask: GUARD_ABILITIES,
         },
         Field {
             label: "Final battle experience",
@@ -136,7 +139,7 @@ pub(super) const GUARDS: Setting = Setting::Difficulty {
             values: &[
                 (1 << 4, "Make Karmic battles tougher"),
                 (1 << 5, "Give neutral armies a random leader"),
-                (1 << 7, "Allow neutral Commanders"),
+                (GUARD_COMMANDERS, "Allow neutral Commanders"),
                 (1 << 11, "Prevent neutrals from casting buffs"),
                 (1 << 12, "Grant extra battle rewards"),
             ],

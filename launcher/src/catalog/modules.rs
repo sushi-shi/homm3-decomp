@@ -1,3 +1,5 @@
+use std::{collections::BTreeMap, sync::LazyLock};
+
 use super::{
     ARMY_TRAINING, Asset, CUSTOM, FlagGroup, Script, Setting, TRAINING_RATES,
     descriptions::details, difficulty,
@@ -15,6 +17,23 @@ const EXCLUSIVE: &[&[&str]] = &[
         "wog_war_machines_3",
     ],
 ];
+
+// The inventory tracks upstream sources. Several source files can share one
+// implementation, and a module supplied by another pack can have no entry.
+fn source_files(id: &str) -> &'static [&'static str] {
+    static FILES: LazyLock<BTreeMap<&str, Vec<&str>>> = LazyLock::new(|| {
+        let inventory = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../era/ports.tsv"));
+        let mut files = BTreeMap::<_, Vec<_>>::new();
+        for row in inventory.lines().skip(1) {
+            let mut columns = row.split('\t');
+            if let (Some(path), Some(module)) = (columns.next(), columns.nth(2)) {
+                files.entry(module).or_default().push(path);
+            }
+        }
+        files
+    });
+    FILES.get(id).map_or(&[], Vec::as_slice)
+}
 
 /// The file remains authoritative for availability and the default setting.
 pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
@@ -107,6 +126,7 @@ pub(super) fn script(id: &str, default: i32, source: &[u8]) -> Script {
         });
     Script {
         id: id.into(),
+        sources: source_files(id),
         title,
         description,
         group: group.into(),
@@ -173,6 +193,8 @@ fn family(id: &str) -> (&'static str, &str) {
 }
 
 pub(super) const BAN_BANNERS: i32 = 1 << 20;
+pub(super) const GEM_RESEARCH: i32 = 2;
+pub(super) const GEM_HINTS: i32 = 64 | 128 | 256;
 pub(super) const MUTE_COMBAT: i32 = 1 << 2;
 pub(super) const WORLD_BUILDINGS: i32 = 1 | 2 | 4;
 pub(super) const WORLD_EXPANSION: i32 = WORLD_BUILDINGS | 16 | 32 | 64;
@@ -295,7 +317,7 @@ pub(super) fn controls(id: &str) -> Option<Setting> {
                     label: "Towns",
                     values: &[
                         (1, "Town upgrades · press A and click to upgrade troops"),
-                        (2, "Spell research · replace a Mage Guild spell"),
+                        (GEM_RESEARCH, "Spell research · replace a Mage Guild spell"),
                     ],
                 },
                 FlagGroup {

@@ -212,7 +212,7 @@ impl Setup {
         }
         ui.add_space(6.0);
         caption(ui, "OPTIONAL FILES");
-        for asset in [Asset::Wog, Asset::EraScripts, Asset::Chronicles] {
+        for asset in Asset::ALL {
             if self.report.installed.contains(&asset) {
                 ui.colored_label(GOOD, format!("Found {}", asset.title()));
             } else {

@@ -620,6 +620,66 @@ fn world_settings_share_the_existing_wogify_entry() {
 }
 
 #[test]
+fn script_search_accepts_upstream_names_and_luau_filenames() {
+    let ids = [
+        ("gem_hints", 1),
+        ("gem_town", 1),
+        ("gem_fixes", 1),
+        ("es_hero_limit", 5),
+    ];
+    for (query, expected) in [
+        ("GEM_EXTRA_HINTS.erm", ids[0]),
+        ("gem_town_menu.erm", ids[1]),
+        ("gem_fixes.luau", ids[2]),
+        ("option 732", ids[3]),
+    ] {
+        let mut window = Window::with_pack(vec2(830.0, 560.0), &ids);
+        window.click("Scripts");
+        window.key(Key::F, Modifiers::COMMAND);
+        window.frame(vec![Event::Text(query.into())]);
+        window.click("Enable");
+        let saved = window.app.store.load().unwrap();
+        assert_eq!(
+            saved.current().entries,
+            [(expected.0.to_owned(), expected.1)],
+            "{query}"
+        );
+    }
+}
+
+#[test]
+fn enhancement_settings_link_only_to_scripts_in_the_pack() {
+    let mut window = Window::with_pack(
+        vec2(830.0, 560.0),
+        &[
+            ("gem_settings", 511),
+            ("gem_scripts", 1),
+            ("gem_spell_research", 1),
+            ("gem_hints", 1),
+            ("gem_orders", 1),
+        ],
+    );
+    window.click("Scripts");
+    window.key(Key::F, Modifiers::COMMAND);
+    window.frame(vec![Event::Text("gem_settings.luau".into())]);
+    window.click("Enable");
+    window.scroll_settings(vec![
+        "Map, town and battle shortcuts",
+        "Spell research",
+        "Group orders",
+        "Map and artifact hints",
+    ]);
+    window.click("Map and artifact hints");
+    assert_eq!(
+        window.app.store.load().unwrap().current().entries,
+        [
+            ("gem_settings".to_owned(), 511),
+            ("gem_hints".to_owned(), 1)
+        ]
+    );
+}
+
+#[test]
 fn game_enhancement_group_preserves_pack_order_and_edits_darkness_radius() {
     let ids = [
         ("gem_darkness", 2),
